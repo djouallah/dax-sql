@@ -25,14 +25,19 @@ const ENGINES = [
 // plain SQL dax-sql keeps, or a Power BI quirk not copied), not supported yet, the engine's own (a
 // limit or bug of the engine: its name or an upstream issue), flaky or slow; anything else, a query
 // on no list among them, not explained.
+// By design and not supported yet are dax-sql's own, the same queries on every engine: those of the
+// shared list (dax-sql/known.json, DuckDB's). A query an engine's own list holds is the engine's own
+// (its limit or bug, whatever the list calls it), unless flaky or slow.
 const CATEGORIES = ['by design', 'not supported yet', "the engine's own", 'flaky or slow', 'not explained'];
-function category(reason, engine) {
-  const r = String(reason ?? '').toLowerCase();
-  if (!reason) return 'not explained';
-  if (r.startsWith('by design') || r.startsWith('power bi quirk')) return 'by design';
-  if (r.startsWith('not supported yet')) return 'not supported yet';
-  if (r.startsWith('flaky') || r.startsWith('slow')) return 'flaky or slow';
-  if (r.startsWith(`${engine.toLowerCase()}:`) || /[\w-]+\/[\w-]+#\d+|github\.com\/[^ ]+\/issues\/\d+/.test(r)) return "the engine's own";
+const SHARED = known(['dax-sql/known.json']);
+function category(id, reason) {
+  const shared = SHARED.get(id), r = String(shared ?? reason ?? '').toLowerCase();
+  if (shared != null || reason != null) {
+    if (r.startsWith('flaky') || r.startsWith('slow')) return 'flaky or slow';
+    if (shared == null) return "the engine's own";
+    if (r.startsWith('by design') || r.startsWith('power bi quirk')) return 'by design';
+    if (r.startsWith('not supported yet')) return 'not supported yet';
+  }
   return 'not explained';
 }
 
@@ -45,7 +50,7 @@ for (const e of ENGINES) {
   // known list's reason, else what the runner said, and its category.
   const misses = r.queries.filter(q => q.outcome !== 'match' && q.outcome !== 'pending' && q.outcome !== 'invalid').map(q => {
     const reason = q.known ? reasons.get(q.id) ?? null : null;
-    return { id: q.id, outcome: q.outcome, known: q.known, reason: reason ?? String(q.detail ?? '').split('\n')[0].slice(0, 300), category: category(reason, e.engine) };
+    return { id: q.id, outcome: q.outcome, known: q.known, reason: reason ?? String(q.detail ?? '').split('\n')[0].slice(0, 300), category: category(q.id, reason) };
   });
   const by = Object.fromEntries(CATEGORIES.map(c => [c, misses.filter(m => m.category === c).length]));
   rows.push({ engine: e.engine, path: e.path, total: r.total, queries: r.queries.length, differs: misses.length, by, misses });

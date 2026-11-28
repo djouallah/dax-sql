@@ -83,7 +83,8 @@ async function loadEngines() {
   const body = $('#eng-table tbody');
   try {
     const r = await fetch('results.json', { cache: 'no-cache' });
-    engines = (await r.json()).engines;
+    // By how many queries each answers otherwise than Power BI, fewest first (Power BI's own 0 at the top).
+    engines = (await r.json()).engines.sort((x, y) => (x.differs ?? x.misses.length) - (y.differs ?? y.misses.length));
   } catch {
     body.innerHTML = '<tr><td colspan="8">No results yet: CI writes them when the site is deployed.</td></tr>';
     return;

@@ -382,7 +382,10 @@ export function createCompiler(input, options = {}) {
         const scan = P.scan(t), col = scan.cols.find(x => x.lineage === c);
         if (!col) continue;
         const trimmed = { k: 'pop', op: 'call', name: 'rtrim', a: [P.ref(col)], t: 'string', nn: false };
-        items.push({ name: `s${items.length}`, expr: P.exists(P.select(scan, P.cmp('ne', P.ref(col), trimmed))), by: null, cast: null });
+        // Each with a character after it: SQL Server (and the SQL standard's PAD SPACE) compares text
+        // as if padded with spaces, so that 'a ' = 'a' there and <> would find none.
+        const dot = v => ({ k: 'pop', op: 'concat', a: [v, { k: 'lit', v: '.', t: 'string', nn: true }], t: 'string', nn: false });
+        items.push({ name: `s${items.length}`, expr: P.exists(P.select(scan, P.cmp('ne', dot(P.ref(col)), dot(trimmed)))), by: null, cast: null });
         columns.push({ key: `${t.name}|${c.name}`, table: t.name, column: c.name });
       }
     }

@@ -1,0 +1,46 @@
+name: Bug reports
+
+# The site's Bugs tab: docs/data/reports.json, what GitHub knows of every issue docs/data/bugs.json
+# lists (conformance/tools/reports.mjs), with the workflow's own token. Daily, and whenever the list
+# changes; the commit it makes deploys the site (pages.yml, on docs/**).
+
+on:
+  schedule:
+    - cron: "43 5 * * *"
+  push:
+    branches: [main]
+    paths: [docs/data/bugs.json, conformance/tools/reports.mjs]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: reports
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: node conformance/tools/reports.mjs
+      # Only the date moved: no commit. On a rejected push, regenerate on the new main (never rebase).
+      - name: Commit reports.json
+        run: |
+          if git diff --quiet -I '"updated"' -- docs/data/reports.json; then echo "no change"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3; do
+            git add docs/data/reports.json
+            git commit -q -m "Bug reports: what GitHub knows of each (reports.yml)"
+            git push -q && exit 0
+            git reset -q --hard HEAD~1 && git pull -q --ff-only && node conformance/tools/reports.mjs
+          done
+          exit 1

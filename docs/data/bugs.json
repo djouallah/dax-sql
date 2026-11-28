@@ -1,0 +1,17 @@
+{
+  "about": "The bugs dax-sql found in the engines and specs it compiles to, reported upstream: the one list. conformance/tools/reports.mjs (reports.yml, daily and whenever this file changes) adds what GitHub knows of each to docs/data/reports.json, which the site's Bugs tab shows.",
+  "reporter": "djouallah",
+  "engines": [
+    { "name": "Polars", "issues": [
+      "pola-rs/polars#29876", "pola-rs/polars#29877", "pola-rs/polars#29878", "pola-rs/polars#29879",
+      "pola-rs/polars#31034", "pola-rs/polars#31035", "pola-rs/polars#31041", "pola-rs/polars#31042",
+      "pola-rs/polars#31043", "pola-rs/polars#31044", "pola-rs/polars#31058", "pola-rs/polars#31059",
+      "pola-rs/polars#31067", "pola-rs/polars#31178", "pola-rs/polars#31179", "pola-rs/polars#31180",
+      "pola-rs/polars#31181", "pola-rs/polars#31182", "pola-rs/polars#31183", "pola-rs/polars#31184",
+      "pola-rs/polars#31185", "pola-rs/polars#31186", "pola-rs/polars#31187", "pola-rs/polars#31188",
+      "pola-rs/polars#31189", "pola-rs/polars#31190"
+    ] },
+    { "name": "DuckDB", "issues": ["duckdb/duckdb#29524", "duckdb/duckdb#29525"] },
+    { "name": "Apache Ossie", "issues": ["apache/ossie#580", "apache/ossie#770", "apache/ossie#821"] }
+  ]
+}

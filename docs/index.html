@@ -229,6 +229,29 @@ select { font: inherit; font-size: 13.5px; color: var(--ink); background: var(--
 kbd { font: 11px var(--mono); border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; }
 
 /* about */
+/* Bugs: big numbers, one dot per report per engine, the list in a pane of its own. */
+.bugs { height: calc(100vh - 200px); min-height: 420px; grid-template-rows: auto auto 1fr; overflow: hidden; }
+#bugs-body { display: grid; grid-template-rows: auto auto 1fr; gap: 14px; min-height: 0; }
+.bg-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.bg-tiles div { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; background: var(--sunken); }
+.bg-tiles b { display: block; font-size: 26px; letter-spacing: -.02em; color: var(--ink); }
+.bg-tiles span { color: var(--muted); font-size: 12.5px; }
+.bg-strip { display: grid; gap: 6px; }
+.bg-ln { display: grid; grid-template-columns: 130px 1fr 110px; align-items: center; gap: 10px; font-size: 13px; }
+.bg-ln .ct { color: var(--muted); text-align: right; }
+.bg-dots { display: flex; flex-wrap: wrap; gap: 5px; }
+.bg-dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--muted); display: inline-block; }
+.bg-dot.fixed { background: var(--good); border-color: var(--good); }
+.bg-dot.closed { border-color: var(--line-2); background: var(--line-2); }
+.bg-legend { display: flex; gap: 16px; color: var(--muted); font-size: 12px; align-items: center; }
+.bg-legend i { margin-right: 5px; vertical-align: -1px; }
+.bg-list { overflow: auto; min-height: 0; border: 1px solid var(--line); border-radius: 10px; }
+.bg-list table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.bg-list th { position: sticky; top: 0; background: var(--surface); text-align: left; color: var(--muted); font-weight: 600; font-size: 12px; }
+.bg-list th, .bg-list td { padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.bg-list td.st { white-space: nowrap; }
+.bg-list td.st.fixed { color: var(--good-ink); }
+.bg-list td.st.open { color: var(--warn-ink); }
 .plain { display: grid; gap: 12px; }
 .plain > p { max-width: 95ch; }
 .plain p, .plain li { color: var(--ink-2); font-size: 15px; line-height: 1.55; }
@@ -266,6 +289,7 @@ kbd { font: 11px var(--mono); border: 1px solid var(--line-2); border-bottom-wid
     <a class="brand" href="#problem"><span class="logo" aria-hidden="true"></span>dax-sql</a>
     <span class="tagline">a compiler for semantic models</span>
     <div class="toplinks">
+      <a href="#bugs">Bugs</a>
       <a href="#limitations">Limitations</a>
       <a href="#about" id="aboutlink">About</a>
       <button type="button" id="theme">Light</button>
@@ -281,6 +305,16 @@ kbd { font: 11px var(--mono); border: 1px solid var(--line-2); border-bottom-wid
 </div></div>
 
 <main class="wrap">
+
+<!-- ============================== bugs: what dax-sql found upstream (data/reports.json, reports.yml) -->
+<section id="bugs" class="view">
+  <div class="card plain bugs">
+    <h2>Bugs</h2>
+    <p>Bugs dax-sql found in the engines and specs it compiles to, each reported upstream with the smallest query that
+      shows it. Fixed means closed as completed on GitHub.</p>
+    <div id="bugs-body"><div class="sub">Loading…</div></div>
+  </div>
+</section>
 
 <!-- ============================== 0. limitations -->
 <section id="limitations" class="view">

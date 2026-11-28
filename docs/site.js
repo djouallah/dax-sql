@@ -45,6 +45,34 @@ function show() {
   moveInd();
   if (view.id === 'play') { loadEngine(); pgUpdate(); }
   if (view.id === 'engines') loadEngines();
+  if (view.id === 'bugs') loadBugs();
+}
+
+// ---------------------------------------------------------------- bugs (data/reports.json, reports.yml)
+let bugs = null;
+const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+const median = xs => { const s = [...xs].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+async function loadBugs() {
+  if (bugs) return;
+  bugs = true;
+  const body = $('#bugs-body');
+  let rep;
+  try { rep = await (await fetch('data/reports.json', { cache: 'no-cache' })).json(); } catch { body.innerHTML = '<div class="sub">Could not load data/reports.json.</div>'; return; }
+  const items = rep.items.filter(i => i.kind === 'issue').sort((a, b) => a.opened.localeCompare(b.opened));
+  const fixed = items.filter(i => i.state === 'fixed'), open = items.filter(i => i.state === 'open');
+  const groups = [...new Set(items.map(i => i.engine))].map(name => ({ name, items: items.filter(i => i.engine === name) }));
+  const tiles = [[items.length, 'reported upstream'], [fixed.length, 'fixed'], [open.length, 'open'],
+    [fixed.length ? `${median(fixed.map(i => daysBetween(i.opened, i.closed)))} days` : '–', 'median, from report to fix']];
+  const status = i => (i.state === 'fixed' ? `fixed in ${daysBetween(i.opened, i.closed)} days` : i.state === 'open' ? 'open' : esc(i.note ?? 'closed'));
+  body.innerHTML = `
+    <div class="bg-tiles">${tiles.map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join('')}</div>
+    <div class="bg-strip">
+      <div class="bg-legend"><span><i class="bg-dot fixed"></i>fixed</span><span><i class="bg-dot"></i>open</span><span><i class="bg-dot closed"></i>closed, not fixed</span><span>one dot per report, oldest first · GitHub, ${esc(rep.updated.slice(0, 10))}</span></div>
+      ${groups.map(g => `<div class="bg-ln"><b>${esc(g.name)}</b><div class="bg-dots">${g.items.map(i => `<a class="bg-dot ${i.state}" href="${esc(i.url)}" target="_blank" rel="noopener" title="${esc(i.id)}: ${esc(i.title)} (${status(i)})"></a>`).join('')}</div><span class="ct">${g.items.filter(i => i.state === 'fixed').length} of ${g.items.length} fixed</span></div>`).join('')}
+    </div>
+    <div class="bg-list"><table><thead><tr><th>Engine</th><th>Report</th><th>Opened</th><th>Status</th></tr></thead><tbody>
+      ${[...items].reverse().map(i => `<tr><td>${esc(i.engine)}</td><td><a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.id.split('/')[1])}</a> ${esc(i.title)}</td><td>${esc(i.opened)}</td><td class="st ${i.state}">${status(i)}</td></tr>`).join('')}
+    </tbody></table></div>`;
 }
 
 // ---------------------------------------------------------------- the engines (CI's results)

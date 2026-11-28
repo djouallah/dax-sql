@@ -62,10 +62,11 @@ values the data holds: a filter that keeps no row at SF10 says nothing of the SQ
 
 # The query plan
 
-- What the old emitter read off a level's groups the plan scans again: a total over what is selected
-  (`DIVIDE([m], CALCULATE([m], ALLSELECTED(t)))` next to the groups), and a subtotal level: its
-  aggregates scan the fact again, not read off the detail level's groups (two scans where the
-  emitter wrote one; one only beside a double's AVERAGE, which a fixed decimal's no longer is).
+- A shared grouping by a level key of many values and the dates (fuzz-0021: item price by date,
+  for a TOTALYTD of a YoY) is nearly the fact's size: read again for each mapping it took 2.5
+  times the two scans it replaced (A/B 46147114801, SF10). Without row counts the compiler cannot
+  tell it from category by date (paper q5, 0.7 times): share only when the host says the key is
+  small, or join the mappings tagged in one pass instead.
 
 `DAX → query plan → optimizer (every engine) → Substrait → engine passes (only what one needs) → SQL`.
 

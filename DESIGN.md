@@ -423,6 +423,10 @@ same table, relationship state, keys, and other filters (the filters compared as
   every group has and by columns of a joined table one group names a row of (a date's quarter
   and year are no more groups than its dates); its rows are those some group keeps (the union
   of their dates). Three scans of the fact for revenue, YoY and YTD by quarter were one.
+- **A subtotal read off the detail.** A group of a SUMMARIZECOLUMNS level under the same
+  conditions as another level's, by some of its keys, is that group's grouping added up again
+  (sums of sums, counts added up, the minimum of minima): the levels of ROLLUPADDISSUBTOTAL
+  (the detail, each subtotal, the total) read one scan of the fact, a definition.
 - **SUMMARIZECOLUMNS by one calculation group's column** is a level for each item, the item
   applied as it is, or one level whose measures are a CASE on the item, whichever SQL is
   smaller: a measure that sets the group's filter itself is the same for every item, and split,

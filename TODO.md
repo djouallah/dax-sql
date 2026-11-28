@@ -55,10 +55,9 @@ values the data holds: a filter that keeps no row at SF10 says nothing of the SQ
 
 # Wave 2: T-SQL
 
-- **The unnested plan on Fabric** (`tsql.yml`'s second step): the queries the compiled SQL takes
-  past 30 s answer through it (`known-compile.json`), and the suite adds up to half the time.
-  Left: `segmentation-bands-matrix-two-totals` near 30 s (26 s alone; the compiled SQL 10 s),
-  a measure's grouping read 8 times, which Fabric computes at each read.
+- [ ] Fabric's known list (`dax-sql-tsql/known.json`): its own entries checked against a run of
+  the suite now that the adapter gives the trailing spaces (2026-11-29): the infinities, FACT and
+  the exact decimal sum are the endpoint's; the "no blank row" ones are to read again.
 
 # Wave 3: Polars
 

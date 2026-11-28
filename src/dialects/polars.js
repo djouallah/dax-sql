@@ -107,10 +107,12 @@ export class PolarsDialect extends PostgresDialect {
           const v = `CAST(${x} AS DOUBLE PRECISION)`;
           return `(sign(${v}) * floor(abs(${v}) + 0.49999999999999994))`;
         }
-        // The value within ±1e28 before its cast to a decimal (Polars' holds 1e29 at most, a NaN or an
-        // infinity none): Polars computes a CASE's branches no row takes too, a 15-digit reading of 0
-        // among them (log10(0): REPT("ab", 0) failed), and a value past 1e28 failed the cast already.
-        const num = `CAST(LEAST(GREATEST(${x}, -1e28), 1e28) AS NUMERIC)`;
+        // A value Polars' decimal holds (1e29 at most, a NaN or an infinity none), else a blank: Polars
+        // computes a CASE's branches no row takes too, a 15-digit reading of 0 among them (log10(0):
+        // REPT("ab", 0) failed), and a whole number of that blank too (FORMAT of a measure: an
+        // infinity made 1e28 failed its cast to BIGINT). The value is written once (bounded, the
+        // bounds a blank); one past 1e28 is a blank, where its cast failed before.
+        const num = `CAST(NULLIF(NULLIF(LEAST(GREATEST(${x}, -1e28), 1e28), 1e28), -1e28) AS NUMERIC)`;
         if (n?.k === 'lit' && Number.isInteger(n.v)) return `CAST(round(${num}, ${n.v}) AS DOUBLE PRECISION)`;
         return `CAST(round(${num} * power(10, ${y})) / power(10, ${y}) AS DOUBLE PRECISION)`;
       }

@@ -39,12 +39,17 @@ jobs:
           DATAFUSION_PYTHON: python
           DAXSQL_TIMES: ${{ runner.temp }}/times.json
           NODE_OPTIONS: --max-old-space-size=6144
+        # Fails as the other engines' suites do: a query that does not answer as Power BI and is on no
+        # known list (the summary below still runs).
         run: |
+          set +e
           node conformance/runner/run.mjs --adapter "node conformance/engines/dax-sql-datafusion/adapter.mjs ." \
             --known conformance/engines/dax-sql-datafusion/known.json --known-shared conformance/engines/dax-sql/known.json \
-            --report "$RUNNER_TEMP/datafusion.json" > "$RUNNER_TEMP/run.txt" 2>&1 || true
+            --report "$RUNNER_TEMP/datafusion.json" > "$RUNNER_TEMP/run.txt" 2>&1
+          status=$?
           tail -40 "$RUNNER_TEMP/run.txt"
-          grep -E ": (timeout|crash)" "$RUNNER_TEMP/run.txt" || true
+          grep -E ": (timeout|crash)" "$RUNNER_TEMP/run.txt"
+          exit $status
       - name: Summary
         if: always()
         run: |

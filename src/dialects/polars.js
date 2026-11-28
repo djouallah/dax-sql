@@ -83,7 +83,9 @@ export class PolarsDialect extends PostgresDialect {
   fn(name, a, nodes = []) {
     if (name === 'divide') return super.fn(name, [a[0], `CAST(${a[1]} AS DOUBLE PRECISION)`, ...a.slice(2)], nodes);
     // What Polars SQL has no function for: a factorial, the time in a zone (timezone()).
-    if (name === 'fact' || name === 'utcnow' || name === 'utctoday') throw unsupported(`${name.toUpperCase()} on Polars (no function of it in its SQL)`);
+    // No factorial in Polars SQL: its values (base.js factTable). No time in a zone either.
+    if (name === 'fact') return this.factTable(a[0]);
+    if (name === 'utcnow' || name === 'utctoday') throw unsupported(`${name.toUpperCase()} on Polars (no function of it in its SQL)`);
     // PostgreSQL's functions of a date that give a DATE: a TIMESTAMP.
     if (DATES.has(name)) return `CAST(${super.fn(name, a, nodes)} AS TIMESTAMP)`;
     const [x, y, z] = a;
@@ -105,8 +107,12 @@ export class PolarsDialect extends PostgresDialect {
           const v = `CAST(${x} AS DOUBLE PRECISION)`;
           return `(sign(${v}) * floor(abs(${v}) + 0.49999999999999994))`;
         }
-        if (n?.k === 'lit' && Number.isInteger(n.v)) return `CAST(round(CAST(${x} AS NUMERIC), ${n.v}) AS DOUBLE PRECISION)`;
-        return `CAST(round(CAST(${x} AS NUMERIC) * power(10, ${y})) / power(10, ${y}) AS DOUBLE PRECISION)`;
+        // The value within ±1e28 before its cast to a decimal (Polars' holds 1e29 at most, a NaN or an
+        // infinity none): Polars computes a CASE's branches no row takes too, a 15-digit reading of 0
+        // among them (log10(0): REPT("ab", 0) failed), and a value past 1e28 failed the cast already.
+        const num = `CAST(LEAST(GREATEST(${x}, -1e28), 1e28) AS NUMERIC)`;
+        if (n?.k === 'lit' && Number.isInteger(n.v)) return `CAST(round(${num}, ${n.v}) AS DOUBLE PRECISION)`;
+        return `CAST(round(${num} * power(10, ${y})) / power(10, ${y}) AS DOUBLE PRECISION)`;
       }
       // A date less a date is a duration (its BIGINT microseconds): days as the days since 1970.
       case 'datediff': {

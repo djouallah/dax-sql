@@ -42,6 +42,13 @@ export class Dialect {
     return { int: 'BIGINT', double: 'DOUBLE PRECISION', decimal: 'DECIMAL(19,4)', string: 'VARCHAR', bool: 'BOOLEAN', datetime: 'TIMESTAMP' }[t];
   }
   cast(sql, t) { return `CAST(${sql} AS ${this.type(t)})`; }
+  // n! of a whole number n, for an engine with no factorial function: its values, 0! to 20! (the
+  // plan types FACT a whole number of 64 bits, which 21! is past); another n, a blank.
+  factTable(n) {
+    let f = 1n;
+    const whens = Array.from({ length: 21 }, (_, k) => { if (k) f *= BigInt(k); return `WHEN ${k} THEN ${f}`; });
+    return `CAST(CASE ${n} ${whens.join(' ')} END AS ${this.type('int')})`;
+  }
   // A parameter marker ($1, $name) of type t, which the engine binds when it runs the SQL. Only
   // a dialect that says how its engine binds one writes it.
   param(v) { throw new DaxError(`SQL: the parameter ${v}: ${this.name}'s SQL has no parameters here`, { code: 'UNSUPPORTED' }); }

@@ -291,7 +291,9 @@ export class TSqlDialect extends Dialect {
         return `CASE WHEN COALESCE(${y}, 0) = 0 THEN ${zero}
           ELSE CAST(SIGN(${n}) * SIGN(${d}) * FLOOR((2 * ABS(${n}) + ABS(${d})) / (2 * ABS(${d}))) / 10000 AS DECIMAL(19,4)) END`;
       });
-      case 'fact': case 'gcd': case 'lcm':
+      // No factorial in T-SQL: its values, a whole number of 64 bits (0! to 20!).
+      case 'fact': return this.factTable(x);
+      case 'gcd': case 'lcm':
         throw unsupported(`${name.toUpperCase()} on the SQL endpoint`);
     }
     return super.fn(name, a);

@@ -1492,7 +1492,75 @@ class Fusion {
   // its argument (COUNTROWS a count of CASE WHEN q THEN 1).
   relOf(g) {
     if (!this.scansShared) { this.scansShared = true; this.shareScans(); }
-    if (g.rel) return g.rel;
+    if (!g.rel) g.rel = this.rollUp(g) ?? this.relOf1(g);
+    this.finer(g);
+    return g.rel;
+  }
+
+  // A group is read off another level's (a subtotal's sums off the detail's groups, the total's
+  // off either): the same table under the same conditions, grouped by keys that are some of the
+  // other's, its aggregates the other's sums, counts, minima and maxima, added up again. The
+  // other's grouping is then read twice, one definition (passes/share.js): one scan of the
+  // table for the levels of a SUMMARIZECOLUMNS where each level was one.
+  rollUp(h) {
+    const R = this.rolled(h);
+    if (!R) return null;
+    for (const g of this.lw.finerGroups ?? []) {
+      const G = this.rolled(g);
+      if (!G || G.table !== R.table || G.conds !== R.conds || free(g.rel).size) continue;
+      const ki = R.keys.map(k => G.keys.indexOf(k));
+      const ai = R.aggs.map(a => G.aggs.indexOf(a));
+      if (ki.some(i => i < 0) || ai.some(i => i < 0) || R.keys.length >= G.keys.length) continue;
+      const OVER = { sum: 'sum', min: 'min', max: 'max', count: 'sum', countrows: 'sum' };
+      const rel = this.lw.shared(g, () => clone(g.rel).rel);
+      const n = g.keyExprs.length;
+      return P.aggregate(rel, ki.map((i, j) => ({ name: `g${j}`, expr: P.ref(rel.cols[i]) })),
+        h.aggs.map((a, j) => ({ col: a.col, fn: OVER[a.fn], arg: P.ref(rel.cols[n + ai[j]]), extra: { ...a.extra, t: a.col.t } })));
+    }
+    return null;
+  }
+
+  // Group g as rollUp compares it, or null: its table, its conditions, its keys and its aggregates
+  // as text, a column named by its model column and the joins that reach it (two joins to one
+  // table are two names).
+  rolled(g) {
+    if (g.rolledAs !== undefined) return g.rolledAs;
+    const OVER = new Set(['sum', 'min', 'max', 'count', 'countrows']);
+    const b = g.block;
+    const ok = b.from?.k === 'scan' && !b.applies.length && !b.late.length && !b.distinct && !b.qualify && !g.outer.length
+      && b.joins.every(j => !free(j.rel).size) && g.keyExprs.every(e => e.k === 'ref')
+      && g.aggs.every(a => OVER.has(a.fn) && !a.extra?.exact && !a.extra?.k && !a.extra?.delim && !a.extra?.order?.length
+        && a.conds.length === b.where.length && a.conds.every(c => b.where.includes(c)));
+    if (!ok) return (g.rolledAs = null);
+    const names = new Map();
+    names.deep = true;
+    for (const c of b.from.cols) names.set(c, `F.${c.lineage?.name ?? c.name}`);
+    for (const j of b.joins) {
+      const own = canon(j.rel);
+      const at = new Map(own.ids);
+      at.deep = true;
+      for (const c of scalarReads(j.on).cols) if (!own.ids.has(c)) { if (!names.has(c)) return (g.rolledAs = null); at.set(c, names.get(c)); }
+      const jn = `${own.key}|${j.kind}|${text(j.on, at)}`;
+      own.cols.forEach((c, i) => names.set(c, `J(${jn})#${i}`));
+    }
+    const T = e => text(e, names);
+    if (g.keyExprs.some(e => !names.has(e.col))) return (g.rolledAs = null);
+    return (g.rolledAs = {
+      table: g.sig.split('|').slice(0, 2).join('|'),
+      conds: b.where.map(T).sort().join(' AND '),
+      keys: g.keyExprs.map(T),
+      aggs: g.aggs.map(a => `${a.fn}|${a.arg ? T(a.arg) : ''}|${JSON.stringify(a.extra ?? {})}`),
+    });
+  }
+
+  // A group another level can read off (rollUp): its grouping is built, and reads no row around it.
+  finer(g) {
+    if (!this.rolled(g) || free(g.rel).size) return;
+    const list = (this.lw.finerGroups ??= []);
+    if (!list.includes(g)) list.push(g);
+  }
+
+  relOf1(g) {
     const common = g.block.where.filter(c => g.aggs.every(a => a.conds.includes(c)));
     const owns = g.aggs.map(a => a.conds.filter(c => !common.includes(c)));
     g.block.where = common;
@@ -1743,7 +1811,9 @@ class Fusion {
   // (the level's keys come from them) are definitions, read there too.
   finish(kb, keyOf, from = []) {
     for (const g of this.groups) {
-      if (from.includes(g)) {
+      // (A group another level may read off is read as a definition too: read once, it is written
+      // in place again, passes/inline.js.)
+      if (from.includes(g) || (g.keys.length && this.rolled(g) && !free(this.relOf(g)).size)) {
         // The columns of the grouping are its aggregates': each read of the definition reads them.
         const rd = this.lw.shared(g, () => clone(this.relOf(g)).rel);
         const n = g.keys.length;

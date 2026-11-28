@@ -85,13 +85,15 @@ async function loadEngines() {
     const r = await fetch('results.json', { cache: 'no-cache' });
     engines = (await r.json()).engines;
   } catch {
-    body.innerHTML = '<tr><td colspan="6">No results yet: CI writes them when the site is deployed.</td></tr>';
+    body.innerHTML = '<tr><td colspan="8">No results yet: CI writes them when the site is deployed.</td></tr>';
     return;
   }
+  // Differs: every query not answered as Power BI does, listed or not; then why, by its reason.
+  const CATS = ['by design', 'not supported yet', "the engine's own", 'flaky or slow', 'not explained'];
   body.innerHTML = engines.map((e, i) => {
-    const t = e.total;
+    const by = e.by ?? {};
     return `<tr data-i="${i}"><td><b>${esc(e.engine)}</b></td>
-      <td class="n"><b>${t.match}</b></td><td class="n">${t.fail}</td><td class="n">${t.error}</td><td class="n">${t.unsupported}</td><td class="n">${t.known}</td></tr>`;
+      <td class="n"><b>${e.total.match}</b></td><td class="n"><b>${e.differs ?? e.misses.length}</b></td>${CATS.map(c => `<td class="n${c === 'not explained' && by[c] ? ' bad' : ''}">${by[c] ?? 0}</td>`).join('')}</tr>`;
   }).join('');
   for (const tr of body.querySelectorAll('tr')) tr.addEventListener('click', () => engDetail(+tr.dataset.i));
 }
@@ -102,15 +104,15 @@ function engDetail(i) {
     $('#eng-detail').innerHTML = `<h4>Power BI</h4><p class="sub">The reference: each query's answer is Power BI's, recorded from Power BI itself. Every engine below is held to it.</p>`;
     return;
   }
-  const chip = o => (o === 'fail' ? '<span class="chip differs"><i>≠</i>differs</span>' : o === 'error' ? '<span class="chip refused"><i>!</i>error</span>' : '<span class="chip partial"><i>–</i>unsupported</span>');
+  const chip = o => (o === 'fail' ? '<span class="chip differs"><i>≠</i>other rows</span>' : o === 'error' ? '<span class="chip refused"><i>!</i>error</span>' : '<span class="chip partial"><i>–</i>unsupported</span>');
   const item = m => `<li>${chip(m.outcome)} <code>${esc(m.id)}</code>${m.reason ? `<span class="why">${esc(m.reason)}</span>` : ''}</li>`;
-  // Errors, then unsupported, then different rows; in each, those not on the engine's known list
-  // first (marked), then the known ones with their reasons.
-  const groups = [['error', 'Errors'], ['unsupported', 'Unsupported'], ['fail', 'Different rows']].map(([o, title]) => {
-    const ms = e.misses.filter(m => m.outcome === o).sort((a, b) => a.known - b.known);
-    return ms.length ? `<p class="sub"><b>${title} (${ms.length})</b></p><ul>${ms.map(m => item(m).replace('<code>', m.known ? '<code>' : '<b>not on its known list</b> <code>')).join('')}</ul>` : '';
+  // By why, the ones not explained first: each query with how it differs and its reason.
+  const order = ['not explained', 'by design', 'not supported yet', "the engine's own", 'flaky or slow'];
+  const groups = order.map(c => {
+    const ms = e.misses.filter(m => (m.category ?? (m.known ? 'by design' : 'not explained')) === c);
+    return ms.length ? `<p class="sub"><b>${c[0].toUpperCase() + c.slice(1)} (${ms.length})</b></p><ul>${ms.map(item).join('')}</ul>` : '';
   });
-  $('#eng-detail').innerHTML = `<h4>${esc(e.engine)}: the ${e.misses.length} queries it does not answer as Power BI does</h4>${groups.join('')}`;
+  $('#eng-detail').innerHTML = `<h4>${esc(e.engine)}: the ${e.misses.length} queries it does not answer as Power BI does, by why</h4>${groups.join('')}`;
 }
 addEventListener('hashchange', () => { show(); scrollTo({ top: 0 }); });
 addEventListener('resize', moveInd);

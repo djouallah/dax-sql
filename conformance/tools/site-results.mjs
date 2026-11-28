@@ -21,24 +21,42 @@ const ENGINES = [
   { engine: 'DataFusion', path: 'unnested by the compiler', artifact: 'datafusion-report', report: 'datafusion.json', known: ['dax-sql-datafusion/known.json', 'dax-sql/known.json'] },
 ];
 
+// Why a query does not answer as Power BI does, by its known list's reason: by design (a rule of
+// plain SQL dax-sql keeps, or a Power BI quirk not copied), not supported yet, the engine's own (a
+// limit or bug of the engine: its name or an upstream issue), flaky or slow; anything else, a query
+// on no list among them, not explained.
+const CATEGORIES = ['by design', 'not supported yet', "the engine's own", 'flaky or slow', 'not explained'];
+function category(reason, engine) {
+  const r = String(reason ?? '').toLowerCase();
+  if (!reason) return 'not explained';
+  if (r.startsWith('by design') || r.startsWith('power bi quirk')) return 'by design';
+  if (r.startsWith('not supported yet')) return 'not supported yet';
+  if (r.startsWith('flaky') || r.startsWith('slow')) return 'flaky or slow';
+  if (r.startsWith(`${engine.toLowerCase()}:`) || /[\w-]+\/[\w-]+#\d+|github\.com\/[^ ]+\/issues\/\d+/.test(r)) return "the engine's own";
+  return 'not explained';
+}
+
 const rows = [];
 for (const e of ENGINES) {
   const r = read(join(dir, e.artifact, e.report));
   if (!r) continue;
   const reasons = known(e.known);
-  rows.push({
-    engine: e.engine, path: e.path, total: r.total, queries: r.queries.length,
-    // What it does not answer as Power BI does, a known one with its reason.
-    misses: r.queries.filter(q => q.outcome !== 'match' && q.outcome !== 'pending' && q.outcome !== 'invalid')
-      .map(q => ({ id: q.id, outcome: q.outcome, known: q.known, reason: q.known ? reasons.get(q.id) ?? null : String(q.detail ?? '').split('\n')[0].slice(0, 300) })),
+  // What it does not answer as Power BI does (other rows, an error, unsupported), each with its
+  // known list's reason, else what the runner said, and its category.
+  const misses = r.queries.filter(q => q.outcome !== 'match' && q.outcome !== 'pending' && q.outcome !== 'invalid').map(q => {
+    const reason = q.known ? reasons.get(q.id) ?? null : null;
+    return { id: q.id, outcome: q.outcome, known: q.known, reason: reason ?? String(q.detail ?? '').split('\n')[0].slice(0, 300), category: category(reason, e.engine) };
   });
+  const by = Object.fromEntries(CATEGORIES.map(c => [c, misses.filter(m => m.category === c).length]));
+  rows.push({ engine: e.engine, path: e.path, total: r.total, queries: r.queries.length, differs: misses.length, by, misses });
 }
 // Power BI first: the answers the others are held to (its own, every one): the queries it answered
 // when the first engine's report was made (not one still pending, nor one it refused), so that
 // every row is of the same queries.
 if (rows.length) {
   const t = rows[0].total, n = t.match + t.fail + t.error + t.unsupported;
-  rows.unshift({ engine: 'Power BI', path: 'n/a', reference: true, total: { match: n, fail: 0, error: 0, unsupported: 0, known: 0 }, queries: n, misses: [] });
+  rows.unshift({ engine: 'Power BI', path: 'n/a', reference: true, total: { match: n, fail: 0, error: 0, unsupported: 0, known: 0 }, queries: n,
+    differs: 0, by: Object.fromEntries(CATEGORIES.map(c => [c, 0])), misses: [] });
 }
-writeFileSync(out, JSON.stringify({ built: new Date().toISOString(), engines: rows }));
+writeFileSync(out, JSON.stringify({ built: new Date().toISOString(), categories: CATEGORIES, engines: rows }));
 console.log(`${rows.length} engines: ${rows.map(r => `${r.engine} (${r.path}) ${r.total.match}/${r.queries}`).join('; ')}`);

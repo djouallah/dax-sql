@@ -252,6 +252,7 @@ kbd { font: 11px var(--mono); border: 1px solid var(--line-2); border-bottom-wid
 .bg-list td.st { white-space: nowrap; }
 .bg-list td.st.fixed { color: var(--good-ink); }
 .bg-list td.st.open { color: var(--warn-ink); }
+#eng-table td.n.bad { color: var(--crit); font-weight: 700; }
 .plain { display: grid; gap: 12px; }
 .plain > p { max-width: 95ch; }
 .plain p, .plain li { color: var(--ink-2); font-size: 15px; line-height: 1.55; }
@@ -422,10 +423,10 @@ kbd { font: 11px var(--mono); border: 1px solid var(--line-2); border-bottom-wid
 <section id="engines" class="view">
   <div class="engbar">
     <h2>The compiler on each engine</h2>
-    <span class="sub" id="eng-sub">The conformance suite's queries, each answered by Power BI, compiled by dax-sql and run on each engine (the latest CI run of each). Differs: the engine's rows are other than Power BI's.</span>
+    <span class="sub" id="eng-sub">The conformance suite's queries, each answered by Power BI, compiled by dax-sql and run on each engine (the latest CI run of each). Differs: every query whose answer is not Power BI's (other rows, an error, or unsupported), then why.</span>
   </div>
   <div class="enggrid">
-    <div class="engl tw"><table id="eng-table"><thead><tr><th>Engine</th><th class="n">Match</th><th class="n" title="Rows other than Power BI's">Differs</th><th class="n">Error</th><th class="n">Unsupported</th><th class="n">Of them known</th></tr></thead><tbody></tbody></table></div>
+    <div class="engl tw"><table id="eng-table"><thead><tr><th>Engine</th><th class="n">Match</th><th class="n" title="Every query not answered as Power BI does: other rows, an error, or unsupported">Differs</th><th class="n" title="A rule of plain SQL dax-sql keeps, or a Power BI quirk it does not copy">By design</th><th class="n">Not supported yet</th><th class="n" title="A limit or bug of the engine itself">The engine's own</th><th class="n">Flaky or slow</th><th class="n" title="No reason given: a bug to fix">Not explained</th></tr></thead><tbody></tbody></table></div>
     <div class="engr" id="eng-detail"><p class="sub">Choose an engine to see the queries it does not answer as Power BI does.</p></div>
   </div>
 </section>

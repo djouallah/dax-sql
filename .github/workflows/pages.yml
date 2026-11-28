@@ -37,6 +37,8 @@ jobs:
         run: |
           mkdir -p _site/formats _site/fixtures
           cp -r docs/. _site/
+          # The script by this commit: a browser holds no old one against a new page.
+          sed -i "s#src=\"site.js\"#src=\"site.js?v=${GITHUB_SHA::7}\"#" _site/index.html
           cp -r src _site/src
           cp formats/tmsl.js formats/ossie.js formats/ossie-sql.js formats/ossie-wide.js _site/formats/
           cp test/fixtures/contoso.js _site/fixtures/

@@ -139,7 +139,7 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
 #engines.view.on { gap: 14px; padding: 18px 0 12px; }
 .engbar { display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; }
 .engbar h2 { margin: 0; font-size: 18px; }
-.enggrid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; height: calc(100vh - 200px); min-height: 420px; }
+.enggrid { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: 16px; height: calc(100vh - 200px); min-height: 420px; }
 .engl, .engr { min-height: 0; overflow: auto; }
 .engl tbody tr { cursor: pointer; }
 .engl tbody tr[aria-selected="true"] td { background: var(--sunken); }
@@ -426,7 +426,7 @@ kbd { font: 11px var(--mono); border: 1px solid var(--line-2); border-bottom-wid
     <span class="sub" id="eng-sub">The conformance suite's queries, each answered by Power BI, compiled by dax-sql and run on each engine (the latest CI run of each). Differs: every query whose answer is not Power BI's (other rows, an error, or unsupported), then why.</span>
   </div>
   <div class="enggrid">
-    <div class="engl tw"><table id="eng-table"><thead><tr><th>Engine</th><th class="n">Match</th><th class="n" title="Every query not answered as Power BI does: other rows, an error, or unsupported">Differs</th><th class="n" title="A rule of plain SQL dax-sql keeps, or a Power BI quirk it does not copy">By design</th><th class="n">Not supported yet</th><th class="n" title="A limit or bug of the engine itself">The engine's own</th><th class="n">Flaky or slow</th><th class="n" title="No reason given: a bug to fix">Not explained</th></tr></thead><tbody></tbody></table></div>
+    <div class="engl tw"><table id="eng-table"><thead><tr><th>Engine</th><th class="n">Match</th><th class="n" title="Every query not answered as Power BI does: other rows, an error, or unsupported">Differs</th><th class="n" title="By design: a rule of plain SQL dax-sql keeps, or a Power BI quirk it does not copy">Design</th><th class="n" title="Not supported yet: the compiler refuses the query">Not yet</th><th class="n" title="A limit or bug of the engine itself">Engine</th><th class="n" title="Flaky or slow: right on some runs, or past the time limit">Flaky</th><th class="n" title="Not explained: no reason given, a bug to fix">Unexplained</th></tr></thead><tbody></tbody></table></div>
     <div class="engr" id="eng-detail"><p class="sub">Choose an engine to see the queries it does not answer as Power BI does.</p></div>
   </div>
 </section>

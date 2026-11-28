@@ -97,7 +97,18 @@ async function database({ run }, modelPath, dataDir) {
     sources.set(s.entityName, `(SELECT ${cols.map((c, i) => `${ident(safe(i, c))} AS ${ident(c)}`).join(', ')} FROM ${ident(SCHEMA)}.${ident(`${name}_${s.entityName.toLowerCase()}`)})`);
   }
   const tableSource = t => sources.get(t.source?.entity ?? t.name);
-  return { model: tmslToModel(bim), tableSource, compilers: new Map() };
+  const model = tmslToModel(bim);
+  // The text columns that hold trailing spaces, found with the compiler's own statement on the
+  // endpoint and given to it (the trailingSpaces option), as engines/dax-sql/adapter.mjs does:
+  // read trimmed, as Power BI loads them. DAXSQL_TRIM=0: not.
+  let padded = null;
+  const check = createCompiler(model, { dialect: 'tsql', tableSource }).trailingSpacesCheck();
+  if (check.columns.length && process.env.DAXSQL_TRIM !== '0') {
+    const row = (await run(check.sql)).rows[0] ?? [];
+    const keys = new Set(check.columns.filter((c, i) => row[i] === true || row[i] === 1).map(c => c.key));
+    if (keys.size) padded = c => keys.has(c.key);
+  }
+  return { model, tableSource, padded, compilers: new Map() };
 }
 
 function value(v, type) {
@@ -118,7 +129,7 @@ async function answer(ses, q) {
     const db = await ses.dbs.get(key);
     const roles = JSON.stringify(q.roles ?? null);
     if (!db.compilers.has(roles)) {
-      db.compilers.set(roles, createCompiler(db.model, { dialect: 'tsql', columnNames: 'dax', tableSource: db.tableSource, ...(q.roles ? { roles: q.roles } : {}) }));
+      db.compilers.set(roles, createCompiler(db.model, { dialect: 'tsql', columnNames: 'dax', tableSource: db.tableSource, ...(q.roles ? { roles: q.roles } : {}), ...(db.padded ? { trailingSpaces: db.padded } : {}) }));
     }
     // DAXSQL_PLAN=unnest: the SQL of the correlated plan unnested (src/passes/unnest.js), which
     // has no subquery of each row for Fabric to run as a loop.

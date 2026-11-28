@@ -144,8 +144,19 @@ export class PlanSql {
       }
       case 'aggregate': {
         const keys = r.keys.map(k => this.scalar(k.expr, EMPTY));
-        const sel = [...keys.map((k, i) => `${k} AS ${cn(r.keys[i].col)}`), ...r.aggs.map(a => `${this.aggSql(a)} AS ${cn(a.col)}`)];
-        return `SELECT ${sel.join(', ')} FROM ${read(r.src)}${keys.length ? ` GROUP BY ${keys.join(', ')}` : ''}`;
+        // An argument that holds a subquery (a value bound once, FIXED's on T-SQL), where the
+        // engine's aggregates take none: a column of the rows below, which the aggregate reads.
+        const below = [];
+        const args = r.aggs.map(a => {
+          const x = a.arg ? this.scalar(a.arg, EMPTY) : null;
+          if (x == null || this.d.subqueryInAggregate || !/\(SELECT\b/i.test(x)) return x;
+          const c = this.alias('x');
+          below.push(`${x} AS ${c}`);
+          return c;
+        });
+        const sel = [...keys.map((k, i) => `${k} AS ${cn(r.keys[i].col)}`), ...r.aggs.map((a, i) => `${this.aggSql(a, args[i])} AS ${cn(a.col)}`)];
+        const src = below.length ? `(SELECT *, ${below.join(', ')} FROM ${read(r.src)}) AS ${this.alias('s')}` : read(r.src);
+        return `SELECT ${sel.join(', ')} FROM ${src}${keys.length ? ` GROUP BY ${keys.join(', ')}` : ''}`;
       }
       case 'join': return `SELECT * FROM ${read(r)}`;
       case 'apply': {
@@ -196,8 +207,7 @@ export class PlanSql {
     return this.orderBy(v, o.desc);
   }
 
-  aggSql({ fn, arg, extra }) {
-    const x = arg ? this.scalar(arg, EMPTY) : null;
+  aggSql({ fn, arg, extra }, x = arg ? this.scalar(arg, EMPTY) : null) {
     // A value of a table of one row (a scalar subquery's): an error over more.
     if (fn === 'single') return `CASE WHEN COUNT(*) > 1 THEN ${this.d.fn('error', [this.d.str(MANY)], [])} ELSE MIN(${x}) END`;
     // The one value of its rows, or none.
@@ -239,12 +249,22 @@ export class PlanSql {
       const arith = x.op === 'add' || x.op === 'sub' || x.op === 'mul' || x.op === 'div';
       const A = x.a.map(v => this.scalar(v, scope, logic)).map((s, i) => (arith && this.d.operand ? this.d.operand(s, x.a[i].t, x.t) : s));
       const [a, b] = A;
+      // A text constant that ends in a space, compared where the engine pads text with spaces: each
+      // side with a character after it (TREATAS({"Desk Fan "}) is no "Desk Fan" in Power BI).
+      const spaced = v => v.k === 'lit' && typeof v.v === 'string' && v.v.endsWith(' ');
+      const pad = this.d.padSpace && (x.op === 'eq' || x.op === 'ne' || x.op === 'in') && x.a.some(spaced) ? this.d.padSpace : null;
+      const P = pad ? A.map(pad) : A;
       const s0 = {
-        eq: () => `(${a} = ${b})`, ne: () => `(${a} <> ${b})`, key: () => this.d.isNotDistinct(a, b, x.a[0].t),
+        eq: () => `(${P[0]} = ${P[1]})`, ne: () => `(${P[0]} <> ${P[1]})`, key: () => this.d.isNotDistinct(a, b, x.a[0].t),
         isnull: () => `(${a} IS NULL)`, notnull: () => `(${a} IS NOT NULL)`,
         lt: () => `(${a} < ${b})`, le: () => `(${a} <= ${b})`, gt: () => `(${a} > ${b})`, ge: () => `(${a} >= ${b})`,
         and: () => `(${a} AND ${b})`, or: () => `(${a} OR ${b})`, not: () => `(NOT ${a})`,
-        in: () => `(${a} IN (${A.slice(1).join(', ')}))`,
+        in: () => {
+          if (!pad) return `(${a} IN (${A.slice(1).join(', ')}))`;
+          const rest = A.slice(1).filter((_, i) => !spaced(x.a[i + 1]));
+          const exact = A.slice(1).filter((_, i) => spaced(x.a[i + 1])).map(v => `${P[0]} = ${pad(v)}`);
+          return `(${[...(rest.length ? [`${a} IN (${rest.join(', ')})`] : []), ...exact].join(' OR ')})`;
+        },
         add: () => `(${a} + ${b})`, sub: () => `(${a} - ${b})`, mul: () => `(${a} * ${b})`, div: () => this.d.div(a, b), neg: () => `(-${a})`,
         coalesce: () => `COALESCE(${A.join(', ')})`, nullif: () => `NULLIF(${a}, ${b})`,
         cast: () => this.d.cast(a, x.to), concat: () => this.d.concat(a, b),
@@ -294,7 +314,9 @@ export class PlanSql {
       // (T-SQL: CHARINDEX finds no empty text, which is at 1.)
       case 'strpos': return ts ? `CASE WHEN DATALENGTH(${y}) = 0 THEN 1 ELSE CHARINDEX(${y}, ${x}) END` : pg ? `strpos(${x}, ${y})` : `instr(${x}, ${y})`;
       case 'substring_from': return ts ? `SUBSTRING(${x}, ${y}, LEN(${x}))` : `substring(${x}, ${y})`;
-      case 'regexp_replace': return `regexp_replace(${x}, ${y}, ${z}, 'g')`;
+      // Every match (T-SQL's REGEXP_REPLACE replaces each by default; its fourth argument is where
+      // it starts, a number: 'g' failed as one).
+      case 'regexp_replace': return ts ? `REGEXP_REPLACE(${x}, ${y}, ${z})` : `regexp_replace(${x}, ${y}, ${z}, 'g')`;
       case 'extract_dow': return ts ? `(DATEPART(weekday, ${x}) - 1)` : pg ? `CAST(EXTRACT(DOW FROM ${x}) AS BIGINT)` : `dayofweek(${x})`;
       case 'make_date': return ts ? `DATEFROMPARTS(${a.join(', ')})` : pg ? `make_date(${a.map(v => `CAST(${v} AS INTEGER)`).join(', ')})` : `make_date(${a.join(', ')})`;
       case 'ceil': return ts ? `CEILING(${x})` : `ceil(${x})`;

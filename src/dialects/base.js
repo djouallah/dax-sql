@@ -114,6 +114,12 @@ export class Dialect {
   // Whether a subquery in a CASE's branch is decorrelated as one elsewhere is; without, the
   // SQL writer makes the branches' values a row the CASE reads.
   subqueryInCase = true;
+  // Whether an aggregate's argument can hold a subquery; without (T-SQL), the SQL writer computes
+  // such an argument as a column of the rows below the grouping.
+  subqueryInAggregate = true;
+  // Text as an engine that compares it padded with spaces ('a ' = 'a': SQL Server) reads it
+  // exactly: a character after it (a comparison with a text constant that ends in a space).
+  padSpace = null;
   // SUMMARIZECOLUMNS by one calculation group's column: 'split' (a level for each item) or
   // 'smaller' (that or one level of CASEs, whichever SQL is smaller; index.js).
   splitOneGroup = 'smaller';

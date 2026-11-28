@@ -31,7 +31,6 @@ values the data holds: a filter that keeps no row at SF10 says nothing of the SQ
 
 # Open
 
-- [ ] Probe Power BI: a DAX literal with a trailing space against a `trailingSpaces` column.
 - [ ] Issue #9 (feature request, left open).
 - [ ] `isNullable: false` (a model's own declaration, `mayHoldNull`/`neverBlank`): declared on tpcds's
   19 never-blank columns (keys, `d_date_sk_1`, `date_dim`, the facts' item and order numbers; A/B
@@ -55,9 +54,10 @@ values the data holds: a filter that keeps no row at SF10 says nothing of the SQ
 
 # Wave 2: T-SQL
 
-- [ ] Fabric's known list (`dax-sql-tsql/known.json`): its own entries checked against a run of
-  the suite now that the adapter gives the trailing spaces (2026-11-29): the infinities, FACT and
-  the exact decimal sum are the endpoint's; the "no blank row" ones are to read again.
+- [ ] FIXED inside an aggregate's argument over calculation items
+  (`iterators-calc-group-maxx-over-items`): tsql-format.js names each value in a scalar subquery,
+  which SQL Server writes out at each use (about 90 KB of one expression), past its expression
+  limit. Fewer nested names (the sign's branches each format the value again).
 
 # Wave 3: Polars
 

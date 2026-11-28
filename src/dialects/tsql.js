@@ -28,6 +28,8 @@ export class TSqlDialect extends Dialect {
   // merges the projections that read each once).
   nativeFns = new Set(['format_number', 'format_date', 'unicode', 'exact']);
   subqueryInCase = false;
+  subqueryInAggregate = false;
+  padSpace = s => `(${s} + '.')`;
 
   // Fabric drops a varchar literal's trailing spaces in a query over a table (', ' || x is ",x"),
   // but not a cast one's.

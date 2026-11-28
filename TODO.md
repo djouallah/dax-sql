@@ -19,6 +19,11 @@ values the data holds: a filter that keeps no row at SF10 says nothing of the SQ
 - [ ] `fuzz2-0109` 3 s at SF10 (hand 0.5 s; 15 s before 120913c): the RANKX's sums fused by the
   auto-exist tuple (class, colour), grouped before that mapping repeats them. Left: the level's
   and the rank's sums are separate groupings of the same rows.
+- [ ] A value `duckdb.js` binds once as a list (`[body FOR dax_x IN [v]][1]`: currency, cydiv,
+  SUBSTITUTE's k-th, PERCENTILE, a date as text, text as a date) written in place instead:
+  DuckDB computes a repeated expression once (common subexpressions), and the list costs 1.7
+  times that (20 M rows: 0.20 s against 0.12 s, DuckDB 2.0.1). Not a value that differs at each
+  evaluation (random()) or holds a subquery: those keep the list.
 - Not a target (a few times the hand's, which a compiler will not close): the fuzz3-0112,
   fuzz2-0043, fuzz3-0149, fuzz3-0139 group, 10–30 s, 3–4× the hand's.
 - Not the SQL's (the hand file reads a fact of the data, not a constant): fuzz2-0006, fuzz2-0106,

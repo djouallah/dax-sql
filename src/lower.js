@@ -1491,6 +1491,7 @@ class Fusion {
   // The scan keeps the conditions every aggregate has; an aggregate's others are a CASE WHEN in
   // its argument (COUNTROWS a count of CASE WHEN q THEN 1).
   relOf(g) {
+    if (!this.scansShared) { this.scansShared = true; this.shareScans(); }
     if (g.rel) return g.rel;
     const common = g.block.where.filter(c => g.aggs.every(a => a.conds.includes(c)));
     const owns = g.aggs.map(a => a.conds.filter(c => !common.includes(c)));
@@ -1505,6 +1506,147 @@ class Fusion {
     if (!below) this.semis(g);
     g.rel = below ?? (owns.some(o => o.length) ? null : this.belowMappings(g, aggs)) ?? P.aggregate(g.block.body(), g.keyExprs.map((e, j) => ({ name: `g${j}`, expr: e })), aggs);
     return g.rel;
+  }
+
+  // Groups of one table's rows that differ only in a mapping (the dates of the period a year back,
+  // the year to date) or in conditions on tables joined to its one side: one grouping of the scan's
+  // rows for all of them (a definition), by the columns their keys, mappings and own conditions
+  // read, and each group read off it: joined to its mapping, its own conditions, grouped again
+  // (sums of sums, the minimum of minima, counts added up). One scan of the table where each group
+  // was a scan of its own. The shared grouping is by the keys every group has, and by columns of a
+  // joined table that one of them names a row of (a date: its quarter and year are no more groups
+  // than its dates), never more. Its rows are those some group keeps: the scan's conditions every
+  // group has, and a key of a joined table one of the rows each group keeps (the union of their
+  // dates).
+  shareScans() {
+    const OVER = { sum: 'sum', min: 'min', max: 'max', count: 'sum', countrows: 'sum' };
+    const lw = this.lw;
+    const fit = g => {
+      const b = g.block;
+      return !g.rel && b.from?.k === 'scan' && !b.applies.length && !b.distinct && !b.qualify && !g.outer.length
+        && b.joins.every(j => j.kind === 'left' && !free(j.rel).size)
+        && b.late.every(j => j.mapping && j.kind === 'inner' && !free(j.rel).size)
+        && g.aggs.every(a => OVER[a.fn] && !a.extra?.exact && !a.extra?.k && !a.extra?.delim && !a.extra?.order?.length
+          && a.conds.length === b.where.length && a.conds.every(c => b.where.includes(c)));
+    };
+    const parts = new Map();
+    for (const g of this.groups) {
+      if (!fit(g)) continue;
+      const k = g.sig.split('|').slice(0, 2).join('|');
+      if (!parts.has(k)) parts.set(k, []);
+      parts.get(k).push(g);
+    }
+    for (const G of parts.values()) if (G.length > 1) this.shareScan(G, OVER);
+  }
+
+  shareScan(G, OVER) {
+    const lw = this.lw;
+    const unique = c => !!c.lineage && (c.lineage.unique || c.lineage.table?.key === c.lineage);
+    const { rel: from } = clone(G[0].block.from);
+    const base = new Set(from.cols);
+    const joins = [], joinOf = new Map(), ownerOf = new Map();
+    // Each group's columns as the shared scan's (its own joins as the shared ones: the same table
+    // joined the same way is one join).
+    const M = G.map(g => {
+      const m = new Map();
+      for (const c of g.block.from.cols) {
+        const to = from.cols.find(x => x.lineage === c.lineage);
+        if (!to) return null;
+        m.set(c, to);
+      }
+      for (const j of g.block.joins) {
+        const own = canon(j.rel);
+        const ids = new Map(own.ids);
+        for (const c of scalarReads(j.on).cols) {
+          if (own.ids.has(c)) continue;
+          if (!m.has(c)) return null;
+          ids.set(c, `B${m.get(c).id}`);
+        }
+        const sig = `${own.key}|${j.kind}|${text(j.on, ids)}`;
+        let e = joinOf.get(sig);
+        if (!e) {
+          const { rel, map } = clone(j.rel);
+          const on = subst(subst(j.on, map), m);
+          e = { kind: j.kind, rel, on, cols: canon(rel).cols };
+          joins.push(e);
+          joinOf.set(sig, e);
+          for (const c of rel.cols) ownerOf.set(c, e);
+        }
+        own.cols.forEach((c, i) => m.set(c, e.cols[i]));
+      }
+      return m;
+    });
+    if (M.some(m => !m)) return;
+    // An expression of group i as the shared scan's, or null when it reads what is not (the level's
+    // keys, a row around it). A mapping's columns stay its own.
+    const tx = (i, e) => {
+      const late = new Set(G[i].block.late.flatMap(j => j.rel.cols));
+      if ([...scalarReads(e).cols].some(c => !M[i].has(c) && !late.has(c))) return null;
+      return subst(e, M[i]);
+    };
+    const T = e => text(e, new Map());
+    const conds = G.map((g, i) => g.block.where.map(c => tx(i, c)));
+    if (conds.some(cs => cs.some(c => !c))) return;
+    const common = conds[0].filter(c => conds.every(cs => cs.some(d => T(d) === T(c))));
+    const own = conds.map(cs => cs.filter(c => !common.some(d => T(d) === T(c))));
+    const keyExprs = G.map((g, i) => g.keyExprs.map(e => tx(i, e)));
+    const ons = G.map((g, i) => g.block.late.map(j => tx(i, j.on)));
+    const args = G.map((g, i) => g.aggs.map(a => (a.arg ? tx(i, a.arg) : null)));
+    if ([...keyExprs, ...ons].some(es => es.some(e => !e)) || G.some((g, i) => g.aggs.some((a, k) => a.arg && !args[i][k]))) return;
+    const mine = c => base.has(c) || ownerOf.has(c);
+    const readsOf = es => new Set(es.flatMap(e => [...scalarReads(e).cols].filter(mine)));
+    // The keys: every group's, then the columns of a joined table one group names a row of.
+    const keysOf = G.map((g, i) => readsOf(keyExprs[i]));
+    const everyone = [...keysOf[0]].filter(c => keysOf.every(s => s.has(c)));
+    const all = new Set([...keysOf.flatMap(s => [...s]), ...G.flatMap((g, i) => [...readsOf([...ons[i], ...own[i]])])]);
+    const extra = [...all].filter(c => !everyone.includes(c));
+    const named = new Set(extra.filter(c => ownerOf.has(c) && unique(c)).map(c => ownerOf.get(c)));
+    if (extra.some(c => !ownerOf.has(c) || !named.has(ownerOf.get(c)))) return;
+    if (own.some(cs => cs.some(c => scalarReads(c).query))) return;
+    // Its rows: the conditions all have, as semi-joins too (the keys of a joined table they keep),
+    // and, on a key of the scan's own that every group keeps only some of, the union of those.
+    const semis = [];
+    const covered = new Set();
+    for (const c of common) {
+      const s = keptOf(lw, joins, base, c);
+      if (s) { semis.push(s); covered.add(s.on.a[0].col); }
+    }
+    const per = G.map((g, i) => {
+      const out = new Map();
+      const gbase = new Set(g.block.from.cols);
+      const add = s => { if (!s) return; const fk = M[i].get(s.on.a[0].col); if (fk && !covered.has(fk) && !out.has(fk)) out.set(fk, s); };
+      for (const j of g.block.late) add(memberOf(lw, g.block.joins, gbase, j.rel, j.on));
+      for (const c of g.block.where) add(keptOf(lw, g.block.joins, gbase, c));
+      return out;
+    });
+    for (const fk of per[0].keys()) {
+      if (!per.every(p => p.has(fk))) continue;
+      const rels = per.map(p => p.get(fk).rel);
+      const u = P.distinct(P.union(rels.map(r => P.project(r, [{ name: r.cols[0].name, expr: P.ref(r.cols[0]), t: r.cols[0].t }]))));
+      semis.push({ kind: 'inner', rel: u, on: P.eq(P.ref(fk), P.ref(u.cols[0])) });
+    }
+    let r = from;
+    for (const j of [...semis, ...joins]) r = P.join(j.kind, r, j.rel, j.on);
+    if (common.length) r = P.select(r, P.and(common));
+    const keys = [...all];
+    const aggs = [], at = G.map(() => []);
+    G.forEach((g, i) => g.aggs.forEach((a, k) => {
+      const sig = `${a.fn}|${args[i][k] ? T(args[i][k]) : ''}|${JSON.stringify(a.extra ?? {})}`;
+      let n = aggs.findIndex(x => x.sig === sig);
+      if (n < 0) { n = aggs.length; aggs.push({ sig, name: a.col.name, t: a.col.t, fn: a.fn, arg: args[i][k], extra: a.extra }); }
+      at[i][k] = n;
+    }));
+    const B = P.aggregate(r, keys.map(c => ({ name: c.name, expr: P.ref(c), lineage: c.lineage })), aggs);
+    const key = `scan|${canon(B, true).key}`;
+    G.forEach((g, i) => {
+      const s = lw.shared(key, () => B);
+      const sm = new Map(keys.map((c, k) => [c, s.cols[k]]));
+      let x = s;
+      g.block.late.forEach((j, k) => { x = P.join(j.kind, x, j.rel, subst(ons[i][k], sm)); });
+      if (own[i].length) x = P.select(x, P.and(own[i].map(c => subst(c, sm))));
+      g.rel = P.aggregate(x, keyExprs[i].map((e, j) => ({ name: `g${j}`, expr: subst(e, sm) })),
+        g.aggs.map((a, k) => ({ col: a.col, fn: OVER[a.fn], arg: P.ref(s.cols[keys.length + at[i][k]]), extra: { ...a.extra, t: a.col.t } })));
+    });
   }
 
   // The semi-joins of group g's scan (joins to the keys of a table joined to its one side that its

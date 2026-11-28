@@ -415,6 +415,14 @@ same table, relationship state, keys, and other filters (the filters compared as
   the values the level's filters keep (seven days, not the calendar). Fabric cannot plan a
   level that holds a mapping beside such a subquery the mapping does not take, or a mapping
   that holds one beside another mapping: on T-SQL that query is written with subqueries alone.
+- **One scan for the groups that differ only in their dates.** A level's groups of one table
+  (the same rows but for a mapping, or a condition on a table joined to its one side: a
+  quarter's sales, its sales a year back, its year to date) read one grouping of the table, a
+  definition, by the columns their keys, mappings and conditions read, each group joined to
+  its mapping and grouped again (sums of sums, counts added up). That grouping is by the keys
+  every group has and by columns of a joined table one group names a row of (a date's quarter
+  and year are no more groups than its dates); its rows are those some group keeps (the union
+  of their dates). Three scans of the fact for revenue, YoY and YTD by quarter were one.
 - **SUMMARIZECOLUMNS by one calculation group's column** is a level for each item, the item
   applied as it is, or one level whose measures are a CASE on the item, whichever SQL is
   smaller: a measure that sets the group's filter itself is the same for every item, and split,

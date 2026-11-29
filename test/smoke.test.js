@@ -134,8 +134,8 @@ test('DuckDB word sorting uses the model culture and distinguishes a hyphen on t
 
 test('a date difference is a timestamp until used as a number', async () => {
   const delta = '((DATE(2024,1,2)+0.25)-(DATE(2024,1,1)+0.75))';
-  const [r] = await h.run(`EVALUATE ROW("year",YEAR(${delta}),"hour",HOUR(${delta}),"days",1.0*${delta})`);
-  assert.deepEqual(Object.values(r), [1899, 12, 0.5]);
+  const [r] = await h.run(`EVALUATE ROW("year",YEAR(${delta}),"hour",HOUR(${delta}),"days",1.0*${delta},"abs",ABS(${delta}),"whole",INT(${delta}))`);
+  assert.deepEqual(Object.values(r), [1899, 12, 0.5, 0.5, 0]);
 });
 
 test('a decisive OR operand guards an invalid comparison without accepting it when needed', async () => {

@@ -9,9 +9,13 @@ const s = (c, a, env) => c.scalar(a, env);
 const opt = (c, a, env, dflt) => (a && a.k !== 'empty' ? c.scalar(a, env) : dflt);
 
 // A function of its arguments' values: blank in, blank out (`strict`) unless said otherwise.
-const plain = (name, t, { arity, strict = true, nn = false } = {}) => (c, args, env) => {
+const plain = (name, t, { arity, strict = true, nn = false, numeric = false } = {}) => (c, args, env) => {
   if (arity != null && args.length < arity) throw semantic(`${name.toUpperCase()} needs ${arity} argument(s)`);
-  const a = args.map(x => s(c, x, env));
+  const a = args.map(x => {
+    const v = s(c, x, env);
+    return numeric && c.options.duckdbSemantics && (v.t === 'date' || v.t === 'datetime')
+      ? ir.fn('date_serial', [v], 'double', { strict: true }) : v;
+  });
   return ir.fn(name, a, typeof t === 'function' ? t(a) : t, { strict, nn });
 };
 const first = a => (ir.isNum(a[0].t) ? a[0].t : 'double');
@@ -274,11 +278,11 @@ export const scalar = {
   ISLOGICAL: isType(t => t === 'bool'), ISEVEN: plain('iseven', 'bool'), ISODD: plain('isodd', 'bool'),
   USERNAME: user, USERPRINCIPALNAME: user,
   // math
-  ABS: plain('abs', first), SIGN: plain('sign', 'int'), SQRT: plain('sqrt', 'double'), EXP: plain('exp', 'double'),
+  ABS: plain('abs', first, { numeric: true }), SIGN: plain('sign', 'int'), SQRT: plain('sqrt', 'double'), EXP: plain('exp', 'double'),
   LN: plain('ln', 'double'), LOG: (c, args, env) => ir.fn('log', [s(c, args[0], env), opt(c, args[1], env, ir.lit(10))], 'double', { strict: true }),
   LOG10: plain('log10', 'double'), POWER: plain('power', 'double', { arity: 2 }), MOD: plain('mod', both, { arity: 2 }),
   QUOTIENT: plain('quotient', 'int', { arity: 2 }), ROUND: round('round'), ROUNDUP: round('roundup'), ROUNDDOWN: round('rounddown'),
-  INT: plain('int', 'int'), TRUNC: round('trunc'), CEILING: plain('ceiling', 'double'), FLOOR: plain('floor', 'double'),
+  INT: plain('int', 'int', { numeric: true }), TRUNC: round('trunc'), CEILING: plain('ceiling', 'double'), FLOOR: plain('floor', 'double'),
   'ISO.CEILING': plain('ceiling', 'double'), MROUND: plain('mround', 'double'), PI: () => ir.lit(Math.PI, 'double'),
   RAND: noSubstrait('RAND', 'a random number'), RANDBETWEEN: noSubstrait('RANDBETWEEN', 'a random number'),
   GCD: noSubstrait('GCD', 'a greatest common divisor'), LCM: noSubstrait('LCM', 'a least common multiple'), FACT: plain('fact', 'int'), EVEN: plain('even', 'int'), ODD: plain('odd', 'int'),

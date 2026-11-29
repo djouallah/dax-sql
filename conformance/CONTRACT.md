@@ -97,16 +97,14 @@ Each query ends up with one outcome:
 ## Running it
 
 ```sh
-node runner/run.mjs --adapter "<command>" [--known known.json] [--model m] [--family f] [--grep regex] [--report report.json]
+node runner/run.mjs --adapter "<command>" [--model m] [--family f] [--grep regex] [--report report.json]
 ```
 
-It prints a scoreboard per family. `--known` takes a list `[{ id, reason }]` of queries the
-engine is known to get wrong. The exit code is 1 in two cases:
+Each query matches Power BI's answer or does not: other rows, an error, unsupported, a missing or
+stale golden all do not. There is no list of excused queries. The exit code is 1 when one does not
+match.
 
-- a query fails, errs or is unsupported without being on that list;
-- a query on the list matches. The list only shrinks.
-
-The engines tested here are under `engines/`, each with its known list.
+The engines tested here are under `engines/`.
 
 | Engine | Adapter | Run |
 |---|---|---|

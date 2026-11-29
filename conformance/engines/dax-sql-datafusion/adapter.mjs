@@ -4,7 +4,7 @@
 // (db.mjs), so both hold the same values of the same types.
 //
 //   pip install -r engines/dax-sql-datafusion/requirements.txt
-//   node runner/run.mjs --adapter "node engines/dax-sql-datafusion/adapter.mjs .." --known engines/dax-sql-datafusion/known.json
+//   node runner/run.mjs --adapter "node engines/dax-sql-datafusion/adapter.mjs .."
 //
 // DATAFUSION_PYTHON: the Python to run run.py with (python). DAXSQL_TIMES: each query's time
 // (ms) to that file. The text columns that hold trailing spaces are found with the compiler's own

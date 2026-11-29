@@ -39,12 +39,10 @@ jobs:
           DATAFUSION_PYTHON: python
           DAXSQL_TIMES: ${{ runner.temp }}/times.json
           NODE_OPTIONS: --max-old-space-size=6144
-        # Fails as the other engines' suites do: a query that does not answer as Power BI and is on no
-        # known list (the summary below still runs).
+        # Fails when a query does not match Power BI's answer (the summary below still runs).
         run: |
           set +e
           node conformance/runner/run.mjs --adapter "node conformance/engines/dax-sql-datafusion/adapter.mjs ." \
-            --known conformance/engines/dax-sql-datafusion/known.json --known-shared conformance/engines/dax-sql/known.json \
             --report "$RUNNER_TEMP/datafusion.json" > "$RUNNER_TEMP/run.txt" 2>&1
           status=$?
           tail -40 "$RUNNER_TEMP/run.txt"
@@ -58,10 +56,10 @@ jobs:
             const fs = require("fs");
             const r = JSON.parse(fs.readFileSync(process.argv[1]));
             const t = r.total, out = [];
-            out.push("### DataFusion", "", "| match | fail | error | unsupported |", "|---|---|---|---|", `| ${t.match} | ${t.fail} | ${t.error} | ${t.unsupported} |`, "");
+            out.push("### DataFusion", "", "| match | not match |", "|---|---|", `| ${t.match} | ${t.notMatch} |`, "");
             const groups = {};
-            for (const q of r.queries.filter(q => q.outcome !== "match" && !q.known)) {
-              const k = `${q.outcome}: ${String(q.detail ?? "").split("\n")[0].replace(/\d+/g, "N").replace(/got .*/, "got …").slice(0, 160)}`;
+            for (const q of r.queries.filter(q => q.outcome !== "match")) {
+              const k = `${q.why}: ${String(q.detail ?? "").split("\n")[0].replace(/\d+/g, "N").replace(/got .*/, "got …").slice(0, 160)}`;
               groups[k] = (groups[k] ?? 0) + 1;
             }
             out.push("| queries | why |", "|---|---|", ...Object.entries(groups).sort((a, b) => b[1] - a[1]).slice(0, 40).map(([k, n]) => `| ${n} | ${k.replace(/\|/g, "\\|")} |`), "");

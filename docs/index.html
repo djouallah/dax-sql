@@ -324,43 +324,12 @@ kbd { font: 11px var(--mono); border: 1px solid var(--line-2); border-bottom-wid
 <section id="limitations" class="view">
   <div class="card plain">
     <h2>Limitations</h2>
-    <p>dax-sql returns the same answers as Power BI, except in the cases below. All of them are <b>by design</b>: dax-sql
-      follows plain SQL rules there, not Power BI's. They are not bugs, and they will not be "fixed".</p>
-
-    <div class="grid2">
-    <div class="stack">
-    <h3>By design, always</h3>
-    <ol>
-      <li><b>Text is case-sensitive.</b> <code>"Red"</code> and <code>"red"</code> are two different values. Power BI treats them as one.</li>
-      <li><b>Text sorts by the engine's rules.</b> On DuckDB that is character code order, not Power BI's language-aware order.</li>
-      <li><b>Trailing spaces count.</b> <code>"a "</code> and <code>"a"</code> are two different values. Power BI removes trailing spaces when it loads data.</li>
-      <li><b>The blank row only next to a fact's measures.</b> Sales whose key is missing from a dimension show as a blank group when sales are measured by that dimension's columns. A list of the dimension's values (<code>VALUES</code>, <code>ALL</code>) has no blank row.</li>
-      <li><b>A column that mixes numbers and text comes back as text.</b></li>
-      <li><b><code>IFERROR</code> returns its first argument.</b> SQL has no error values.</li>
-      <li><b><code>PATH</code> walks at most 32 levels.</b> A row deeper in its hierarchy gets a blank path. SQL plans have no recursion, so the levels are fixed.</li>
-      <li><b>Values come back unformatted.</b> Applying a measure's format string is up to you. <code>FORMAT</code> works in English (en-US) with a fixed pattern only.</li>
-    </ol>
-    </div>
-    <div class="stack">
-    <h3>By design, on Microsoft Fabric (T-SQL) only</h3>
-    <ol>
-      <li><b><code>1 / BLANK()</code> is blank,</b> not infinity. T-SQL has no infinity.</li>
-      <li><b>Sums of floating-point numbers are computed exactly,</b> so they can differ from Power BI's in the last digit.</li>
-    </ol>
-
-    <h3>DAX and Ossie SQL differ, by design</h3>
-    <ol>
-      <li><b>A blank in arithmetic:</b> DAX treats it as 0 (<code>[Sales] - [Returns]</code> is Sales). SQL keeps it: <code>NULL + 1</code> is NULL.</li>
-      <li><b>A count of no rows:</b> blank in DAX, 0 in SQL.</li>
-      <li><b>Fixed decimals:</b> DAX rounds to 4 places. SQL does not round.</li>
-      <li><b>Distinct counts:</b> DAX counts a blank as a value. SQL's <code>COUNT(DISTINCT)</code> skips NULL.</li>
-    </ol>
+    <p><b>The only guarantee:</b> on DuckDB, every query of the test suite (5,320 of them) returns the answer Power BI returns.
+      Nothing guarantees that a query outside the suite does. Each query matches Power BI or it does not: one that does not is a bug, whatever the reason.</p>
 
     <h3>Not supported</h3>
     <p>Anything not listed in <a href="https://github.com/djouallah/dax-sql/blob/main/DESIGN.md#what-it-does">DESIGN.md</a>.
       dax-sql then stops with an <code>UNSUPPORTED</code> error. It never returns a guessed answer.</p>
-    </div>
-    </div>
   </div>
 </section>
 
@@ -429,7 +398,7 @@ kbd { font: 11px var(--mono); border: 1px solid var(--line-2); border-bottom-wid
     <span class="sub" id="eng-sub">The conformance suite's queries, each answered by Power BI, compiled by dax-sql and run on each engine (the latest CI run of each). Differs: every query whose answer is not Power BI's (other rows, an error, or unsupported), then why.</span>
   </div>
   <div class="enggrid">
-    <div class="engl tw"><table id="eng-table"><thead><tr><th>Engine</th><th class="n">Match</th><th class="n" title="Every query not answered as Power BI does: other rows, an error, or unsupported">Differs</th><th class="n" title="By design: a rule of plain SQL dax-sql keeps, or a Power BI quirk it does not copy">Design</th><th class="n" title="Not supported yet: the compiler refuses the query">Not yet</th><th class="n" title="A limit or bug of the engine itself">Engine</th><th class="n" title="Flaky or slow: right on some runs, or past the time limit">Flaky</th><th class="n" title="Not explained: no reason given, a bug to fix">Unexplained</th></tr></thead><tbody></tbody></table></div>
+    <div class="engl tw"><table id="eng-table"><thead><tr><th>Engine</th><th class="n">Match</th><th class="n" title="Queries whose answer is not Power BI's: other rows, an error, or refused">Not match</th></tr></thead><tbody></tbody></table></div>
     <div class="engr" id="eng-detail"><p class="sub">Choose an engine to see the queries it does not answer as Power BI does.</p></div>
   </div>
 </section>

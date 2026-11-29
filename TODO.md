@@ -38,7 +38,7 @@ values the data holds: a filter that keeps no row at SF10 says nothing of the SQ
   overflow. Either a column holds NULLs at SF10, or the not-nullable path is wrong: find out which.
   (Its speed: none, 71.0 s against 70.8 s; a data check of blanks is not worth an option.)
 
-# DAX not supported yet (on the known lists, with their queries)
+# Mismatches on other engines (each a bug)
 
 - [ ] SUMMARIZE's group filter on a many-to-many column: Power BI filters by the tuple of the
   groups, the plan by each column alone (edges `fuzz3-0063`, `fuzz3-0098`).

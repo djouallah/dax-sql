@@ -7,7 +7,7 @@
 //   LAKEHOUSE_WS=<workspace id> LAKEHOUSE_ID=<lakehouse id> LAKEHOUSE_SQL_ENDPOINT=<its SQL endpoint id> \
 //     python engines/dax-sql-tsql/lakehouse.py          (once, and again when the data changes)
 //   TSQL_HOST=<x>.datawarehouse.fabric.microsoft.com TSQL_DB=<lakehouse> \
-//     node runner/run.mjs --adapter "node engines/dax-sql-tsql/adapter.mjs .." --known engines/dax-sql-tsql/known.json
+//     node runner/run.mjs --adapter "node engines/dax-sql-tsql/adapter.mjs .."
 //
 // A model whose tables were written from other data than the checkout's (lakehouse.py's hash of
 // its model.bim and data/) is refused: write them again.

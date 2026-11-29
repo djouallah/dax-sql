@@ -3,7 +3,7 @@ name: T-SQL
 # Runs the conformance suite with the tsql dialect on a Fabric lakehouse's SQL analytics endpoint
 # (conformance/engines/dax-sql-tsql/adapter.mjs): each query compiled to T-SQL and run by Fabric
 # over the suite's data as the lakehouse's Delta tables (written by lakehouse.py), held to Power
-# BI's answers and engines/dax-sql-tsql/known.json. A query has 30 s to answer.
+# BI's answers. A query has 30 s to answer.
 #
 # The identity is the Oracle's OIDC federated login (repository variables AZURE_CLIENT_ID,
 # AZURE_TENANT_ID); the endpoint is TSQL_HOST and its database TSQL_DB. It costs the capacity's
@@ -56,7 +56,7 @@ jobs:
           TSQL_TIMES: ${{ runner.temp }}/tsql-times.json
         run: |
           node conformance/runner/run.mjs --adapter "node conformance/engines/dax-sql-tsql/adapter.mjs ." \
-            --known conformance/engines/dax-sql-tsql/known.json --report "$RUNNER_TEMP/tsql.json"
+            --report "$RUNNER_TEMP/tsql.json"
       - name: The slowest queries
         if: always()
         run: |

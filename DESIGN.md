@@ -246,7 +246,7 @@ is expected (a scalar subquery's table), a percentile's rank outside 1..n are an
 in the branch of a CASE that takes them. Substrait has no error function: it is a named lambda
 whose body casts the message (a text no number reads as) to a number, which fails. Each dialect
 writes its own (DuckDB's `error()`, a failing cast on T-SQL); Polars and
-DataFusion compute a CASE's branches no row takes, so there it is a blank (their known lists). The optimizer's last pass (`passes/standard.js`) writes DAX's operators,
+DataFusion compute a CASE's branches no row takes, so there it is a blank (a mismatch there). The optimizer's last pass (`passes/standard.js`) writes DAX's operators,
 functions and aggregates with those: a blank compared as 0 is a COALESCE, DIVIDE a NULLIF, a count of no rows
 a NULLIF of COUNT, DISTINCTCOUNT a COUNT(DISTINCT) and a count of the blank, a fixed decimal a
 round to four places, a date's serial number microseconds from day zero, a percentile the
@@ -497,9 +497,8 @@ What says the SQL is right is the answers, not the SQL's text:
 - **DAX is held to Power BI.** The conformance suite (`conformance/`) is 1,262 queries over five
   models with their data. Power BI's own answers are its goldens, asked over XMLA by the `Oracle`
   workflow and never written by hand. On every push each query is compiled, run on DuckDB, and
-  its rows compared with Power BI's. A query that differs is on the engine's known list with
-  its reason, a departure by design or a Power BI quirk not copied; one off the list fails the
-  run, and so does one on it that matches.
+  its rows compared with Power BI's: it matches or it does not, and one that does not fails the
+  run. No list excuses a query.
 - **SQL over the datasets is held to Power BI too**: Apache Ossie's query compliance cases, its
   wide table cases that answer rows, and the view expander's grid of about 2,700 queries, each
   as the DAX the SQL front end writes, are queries of the suite (models `scott`, `retail`,
@@ -1389,7 +1388,7 @@ read as the same table written in place: `FILTER(KEEPFILTERS(VALUES(T[c])), …)
 conditions on the scan, and `TREATAS({"AR", "CA"}, T[c])` is `c IN ('AR', 'CA')`, which the
 engine can apply as it scans.
 
-**By design**, where T-SQL can't do what DAX does:
+Where T-SQL can't do what DAX does (each a mismatch, a bug):
 
 - `1 / BLANK()` is blank: T-SQL has no infinity.
 - A sum (and an average) of floating-point values is an exact decimal sum, the same in any
@@ -1408,8 +1407,7 @@ What T-SQL has no function for is written with what it has:
   the two around the rank interpolated. Not an ordered aggregate: Fabric takes no two of them
   with different orders in one SELECT.
 
-`conformance/engines/dax-sql-tsql` runs the suite on a Fabric lakehouse's SQL endpoint, with its
-known list (DuckDB's that T-SQL shares, infinity and an exact sum), over the suite's data as the
+`conformance/engines/dax-sql-tsql` runs the suite on a Fabric lakehouse's SQL endpoint, over the suite's data as the
 lakehouse's own Delta tables (`lakehouse.py` writes them with delta-rs, in schema `daxconf`):
 the tables a model reads, run by Fabric's distributed engine. It has its own driver, so the
 package depends on nothing new. `tsql.yml` runs it on each push that changes the compiler or the
@@ -1454,8 +1452,7 @@ Where it differs from PostgreSQL's:
   branches no row takes, and a failing cast there fails the query.
 
 `conformance/engines/dax-sql-polars/adapter.mjs` runs the suite on Polars over the CSVs
-(`worker.py`, one process for each model), against DuckDB's known lists (shared: a query it answers that
-DuckDB does not is no error) and its own (one query ordered by a float its rows tie at, flaky). `polars.yml` runs it on each push that changes the
+(`worker.py`, one process for each model), each query matching Power BI or not. `polars.yml` runs it on each push that changes the
 compiler or the suite, on Polars 2.2.0 from pip.
 
 ### Tests
@@ -1498,7 +1495,7 @@ In CI:
 
 - `conformance.yml`: the suite against Power BI's goldens (`conformance/`). A release waits for
   it. Its `plan` job runs the suite through the plan's other forms (correlated, unnested,
-  optimized: `DAXSQL_PLAN`), each written from Substrait, against the same known list, with
+  optimized: `DAXSQL_PLAN`), each written from Substrait, each query matching or not, with
   `DAXSQL_CHECK` set: each pass's plan checked (`src/check.js`: its columns its operator's, every
   column read one its inputs have, no DAX operator left after `standard`); its `substrait` job
   parses every plan with Substrait main's protos, and reads each back and writes it again, the
@@ -1524,7 +1521,7 @@ In CI:
 - `pages.yml`: the site (`docs/`, https://djouallah.github.io/dax-sql/), whose every example is
   compiled by the code on main before it is published.
 - `tsql.yml` (a push that changes the compiler or the suite): the suite as T-SQL on the Fabric
-  lakehouse's SQL endpoint, against its own known list, with the slowest queries in its summary.
+  lakehouse's SQL endpoint, each query matching or not, with the slowest queries in its summary.
 - `oracle.yml`, by hand: Power BI's answers for the suite's new or stale queries.
 - [analytics-as-code](https://github.com/djouallah/analytics-as-code) runs its model's measures
   and its dashboard's queries through this package on every push, and compares them with its

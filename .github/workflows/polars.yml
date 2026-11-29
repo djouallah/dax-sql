@@ -3,7 +3,7 @@ name: Polars
 # Runs the conformance suite on Polars 2.2.0 (pip): each query compiled with the `polars`
 # dialect through the query plan unnested (planSql { unnest: true }), run on Polars' SQLContext
 # over the suite's CSVs (conformance/engines/dax-sql-polars/adapter.mjs), held to Power BI's
-# answers and the known lists: DuckDB's (what holds for every engine) and Polars' own. Then the
+# answers, each query matching or not. Then the
 # plan correlated (POLARS_PLAN=correlated: Polars unnests correlated subqueries itself), a
 # measure beside it that does not fail the job: its matches, errors (those of SQL with a LATERAL
 # apart: Polars has none) and time.
@@ -55,7 +55,6 @@ jobs:
           DAXSQL_TIMES: ${{ runner.temp }}/polars-times.json
         run: |
           node conformance/runner/run.mjs --adapter "node conformance/engines/dax-sql-polars/adapter.mjs ." \
-            --known conformance/engines/dax-sql-polars/known.json --known-shared conformance/engines/dax-sql/known.json \
             --report "$RUNNER_TEMP/polars.json"
       - name: The suite on Polars, through the correlated query plan (a measure)
         if: always()
@@ -65,7 +64,6 @@ jobs:
           DAXSQL_TIMES: ${{ runner.temp }}/polars-correlated-times.json
         run: |
           node conformance/runner/run.mjs --adapter "node conformance/engines/dax-sql-polars/adapter.mjs ." \
-            --known conformance/engines/dax-sql-polars/known.json --known-shared conformance/engines/dax-sql/known.json \
             --report "$RUNNER_TEMP/polars-correlated.json" || true
       # Each plan's errors by kind (their text with names and numbers left out), the most frequent
       # first, and the time: what to fix next.
@@ -81,8 +79,8 @@ jobs:
               let tm = [];
               try { tm = JSON.parse(fs.readFileSync(`${dir}/${tim}`, "utf8")); } catch {}
               const lateral = new Set(tm.filter(x => x.lateral).map(x => x.id));
-              out.push(`### Polars, ${label} plan`, "", "| match | fail | error | unsupported | known |", "|---|---|---|---|---|", `| ${t.match} | ${t.fail} | ${t.error} | ${t.unsupported} | ${t.known} |`, "");
-              const errs = r.queries.filter(q => q.outcome === "error" && !q.known);
+              out.push(`### Polars, ${label} plan`, "", "| match | not match |", "|---|---|", `| ${t.match} | ${t.notMatch} |`, "");
+              const errs = r.queries.filter(q => q.why === "error");
               if (lateral.size) out.push(`**SQL with a LATERAL:** ${lateral.size} queries; ${errs.filter(q => lateral.has(q.id)).length} of the errors.`, "");
               const groups = new Map();
               for (const q of errs) {
@@ -91,7 +89,7 @@ jobs:
                 g.n++; groups.set(k, g);
               }
               out.push("| errors | kind | e.g. |", "|---|---|---|", ...[...groups].sort((a, b) => b[1].n - a[1].n).slice(0, 40).map(([k, g]) => `| ${g.n} | ${k.replace(/\|/g, "\|")} | ${g.ex} |`), "");
-              const fails = r.queries.filter(q => q.outcome === "fail" && !q.known).map(q => q.id);
+              const fails = r.queries.filter(q => q.why === "fail").map(q => q.id);
               out.push(`**Different answers (${fails.length}):** ${fails.slice(0, 40).join(", ")}`, "");
               if (tm.length) out.push(`**Time:** ${tm.length} queries, ${(tm.reduce((a, x) => a + x.ms, 0) / 1000).toFixed(1)} s added up; the slowest: ${tm.slice(0, 8).map(x => `${x.id} ${(x.ms / 1000).toFixed(1)} s`).join(", ")}`, "");
             }

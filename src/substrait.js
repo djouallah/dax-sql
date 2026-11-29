@@ -2,7 +2,7 @@
 // in its JSON form: what every dialect's SQL is written from (substrait-read.js reads it back).
 // Each relation and scalar is a Substrait relation or expression, each function one of
 // Substrait's own extension functions (comparison, boolean, arithmetic, rounding, logarithmic,
-// string, datetime, aggregate, table): no function of dax-sql's.
+// string, datetime, aggregate, table), except for the explicitly namespaced DuckDB scalar extensions.
 //
 // A plan function no single standard function means (DATEDIFF, TRUNC, EDATE, a part of a text,
 // FORMAT, ...) is a named lambda (Plan.named_lambdas): its body is its definition in standard
@@ -29,6 +29,7 @@
 
 export const VERSION = { minorNumber: 109, producer: 'dax-sql' };
 export const URN = {
+  dax: 'extension:dax-sql:duckdb_scalar',
   comparison: 'extension:io.substrait:functions_comparison',
   boolean: 'extension:io.substrait:functions_boolean',
   arithmetic: 'extension:io.substrait:functions_arithmetic',
@@ -58,7 +59,7 @@ export const FNS = {
   length: ['string', 'char_length'], left: ['string', 'left'], right: ['string', 'right'], trim: ['string', 'trim'], rtrim: ['string', 'rtrim'], contains: ['string', 'contains'],
   regexp_replace: ['string', 'regexp_replace'], rept: ['string', 'repeat'], fact: ['arithmetic', 'factorial'],
 };
-// dax-sql's own functions: none.
+// Legacy export; DuckDB scalar calls carry their own namespace in the plan.
 export const EXTENSION = {};
 export const AGGS = {
   sum: ['arithmetic', 'sum'], avg: ['arithmetic', 'avg'], min: ['arithmetic', 'min'], max: ['arithmetic', 'max'], product: ['arithmetic', 'product'],
@@ -109,6 +110,8 @@ export function readType(x) {
     case 'exists': return 'bool';
     case 'case': return readType(x.w[0][1]);
     case 'pop':
+      // Dialect extension calls carry their Substrait output type, not a named lambda.
+      if (x.op === 'call' && x.name.startsWith('dax_')) return real(x.t);
       if (asLambda(x)) return x.t;
       if (x.op === 'cast') return real(x.to);
       return real(x.t);
@@ -341,6 +344,7 @@ export function toSubstrait(plan, options = {}) {
     error: (p, x) => ({ cast: { type: typeOf(x.t), input: { cast: { type: typeOf('int'), input: p[0], failureBehavior: 'FAILURE_BEHAVIOR_THROW_EXCEPTION' } }, failureBehavior: 'FAILURE_BEHAVIOR_THROW_EXCEPTION' } }),
   };
   const named = (x, S) => {
+    if (x.name.startsWith('dax_')) return call(['dax', x.name], x.a.map(S), x.t, x.nn);
     if (FNS[x.name]) return call(FNS[x.name], x.a.map(S), x.t, x.nn);
     const m = /^(extract|date_trunc|date_diff)_(\w+)$/.exec(x.name);
     let body;
@@ -475,7 +479,7 @@ export function toSubstrait(plan, options = {}) {
   // An aggregate. An exact sum or average of floating-point values (passes/exact.js: the same in
   // any order) is of their values as decimals.
   const measure = (a, cols) => {
-    const f = AGGS[a.fn];
+    const f = AGGS[a.fn === 'ordered_sum' ? 'sum' : a.fn];
     if (!f) throw new Error(`substrait: aggregate ${a.fn}`);
     let args = a.fn === 'count_star' ? [] : [E(a.arg, cols)];
     if (a.extra?.exact && (a.fn === 'sum' || a.fn === 'avg') && a.extra.t === 'double') args = [{ cast: { type: type('decimal(38,15)'), input: args[0], failureBehavior: 'FAILURE_BEHAVIOR_THROW_EXCEPTION' } }];
@@ -483,7 +487,7 @@ export function toSubstrait(plan, options = {}) {
     const m = { functionReference: fn(f), arguments: args.map(value => ({ value })), outputType: typeOf(a.col.t, a.col.nn), phase: 'AGGREGATION_PHASE_INITIAL_TO_RESULT',
       invocation: a.fn === 'count_distinct' ? 'AGGREGATION_INVOCATION_DISTINCT' : 'AGGREGATION_INVOCATION_ALL' };
     if (/^(stdev|var)_/.test(a.fn)) m.options = [{ name: 'distribution', preference: [a.fn.endsWith('_s') ? 'SAMPLE' : 'POPULATION'] }];
-    if (a.fn === 'string_agg' && a.extra.order?.length) m.sorts = a.extra.order.map(o => ({ expr: E(o.expr, cols), direction: o.desc ? 'SORT_DIRECTION_DESC_NULLS_LAST' : 'SORT_DIRECTION_ASC_NULLS_FIRST' }));
+    if (a.extra.order?.length) m.sorts = a.extra.order.map(o => ({ expr: E(o.expr, cols), direction: o.desc ? 'SORT_DIRECTION_DESC_NULLS_LAST' : 'SORT_DIRECTION_ASC_NULLS_FIRST' }));
     return m;
   };
   // A window's order term (plan-sql.js term): as SQL orders it. DAX's order of a number (a blank
@@ -537,7 +541,7 @@ export function toSubstrait(plan, options = {}) {
     ...(lambdas.length ? { namedLambdas: lambdas } : {}),
     ...(context ? { executionBehavior: { variableEvalMode: 'VARIABLE_EVALUATION_MODE_PER_PLAN' } } : {}),
   };
-  return { plan: substrait, dax: [] };
+  return { plan: substrait, dax: [...fns.values()].filter(f => f.urn === urns.get('dax')).map(f => f.name) };
 }
 
 // The columns a scalar reads (its subqueries' too).

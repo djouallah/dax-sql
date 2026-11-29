@@ -5,9 +5,38 @@ import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { harness, sorted } from './helpers.js';
 import { bim, setup } from './fixtures/contoso.js';
+import { createCompiler } from '../src/index.js';
 
 let h;
 before(async () => { h = await harness(bim, setup); });
+
+test('table serialization keeps TOPN heap order and caps data rather than rowCount', async () => {
+  const [r] = await h.run(`EVALUATE VAR t = TOPN(4,{(4,"A"),(7,"B"),(1,"C"),(3,"D"),(9,"E")},[Value1],ASC)
+    RETURN ROW("doc", TOJSON(t,2), "csv", TOCSV({"a,b"},1))`);
+  assert.deepEqual(JSON.parse(r.doc), { header: ['[Value1]', '[Value2]'], rowCount: 4, data: [[7,'B'],[4,'A']] });
+  assert.equal(r.csv, '[Value]\n"a,b"');
+});
+
+test('NETWORKDAYS counts unique working holidays and reverses the sign with the interval', async () => {
+  const [r] = await h.run(`EVALUATE ROW("work", NETWORKDAYS(DATE(2023,1,9),DATE(2023,1,1),1,
+    {DATE(2023,1,2),DATE(2023,1,2),DATE(2023,1,8)}))`);
+  assert.equal(r.work, -5);
+});
+
+test('a hierarchy subtotal ranks its rolled-up sum against direct parent sums', async () => {
+  const c = createCompiler({ tables: [{ name: 'F', columns: [{ name: 'id', type: 'int', key: true },
+    { name: 'parent', type: 'string' }, { name: 'child', type: 'string' }, { name: 'v', type: 'double' }] }] });
+  const { sql } = c.compile(`DEFINE MEASURE F[net] = SUM(F[v])
+    EVALUATE SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(F[parent],"pt",F[child],"ct"),
+      "v",[net],"r",IF(ISINSCOPE(F[parent]),RANKX(ALLSELECTED(F[parent]),[net])))`);
+  for (const order of ['ASC', 'DESC']) {
+    await h.con.run(`CREATE OR REPLACE TEMP TABLE F AS SELECT * FROM (VALUES
+      (1,'A','x',1e16::DOUBLE),(2,'A','y',-1e16::DOUBLE),(3,'A','x',1),(4,'B','z',2)
+    ) t(id,parent,child,v) ORDER BY id ${order}`);
+    const ranks = (await h.sql(sql)).filter(r => !r.pt && r.ct).map(r => [r.parent, r.r]).sort();
+    assert.deepEqual(ranks, [['A', 3], ['B', 1]]);
+  }
+});
 
 const QUERIES = [
   'EVALUATE ROW("s", [Sales Amount])',

@@ -78,8 +78,25 @@ class Parser {
           const d = { kind, name: name.v, e: this.expr(), pos };
           if (kind === 'table' && this.isKw('WITH')) d.shape = this.visualShape();
           defines.push(d);
-        } else if (this.isKw('FUNCTION')) throw unsupported('DEFINE FUNCTION (a user-defined function)');
-        else break;
+        } else if (this.eat('FUNCTION')) {
+          const identifier = () => {
+            if (this.tok?.t !== 'id') throw this.err('expected an identifier');
+            return this.toks[this.i++].v;
+          };
+          const name = identifier(), params = [];
+          this.need('='); this.need('(');
+          if (!this.eat(')')) {
+            do {
+              const param = identifier(), type = this.eat(':') ? identifier().toUpperCase() : 'ANYVAL';
+              if (!['NUMERIC', 'ANYVAL', 'SCALAR', 'INT64', 'DOUBLE', 'STRING', 'BOOLEAN', 'DATETIME', 'DECIMAL'].includes(type)) throw unsupported(`FUNCTION parameter type ${type}`);
+              if (params.some(p => p.name.toUpperCase() === param.toUpperCase())) throw this.err(`duplicate parameter ${param}`);
+              params.push({ name: param, type });
+            } while (this.eat(','));
+            this.need(')');
+          }
+          this.need('=>');
+          defines.push({ kind: 'function', name, params, e: this.expr(), pos });
+        } else break;
       }
     }
     while (this.eat('EVALUATE')) {

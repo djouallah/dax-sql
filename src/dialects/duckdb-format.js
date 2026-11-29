@@ -46,24 +46,25 @@ function roundsToZero(sec, a, t) {
 }
 
 // a >= 0 in one section.
-function section(sec, a, t) {
+function section(sec, a, t, separators) {
   if (!hasDigits(sec)) return cat(sec.tokens.filter(x => x.t === 'lit').map(x => q(x.v)));
   const m = scaled(sec, a, t), n = sec.nFrac;
-  if (!sec.sci) return bind('dax_fr', digits(m, n, isWhole(sec, t)), assemble(sec, 'dax_fr', null));
+  if (!sec.sci) return bind('dax_fr', digits(m, n, isWhole(sec, t)), assemble(sec, 'dax_fr', null, separators));
   // The exponent puts nInt digits before the point; one more when rounding carries (9.996 -> 10.00).
   const k = Math.max(sec.nInt, 1);
   const e0 = `CASE WHEN ${m} = 0 THEN 0 ELSE CAST(floor(log10(${m})) AS INTEGER) - ${k - 1} END`;
   const e = `dax_fe0 + CASE WHEN ${m} > 0 AND ${rounded(`${m} / power(10, dax_fe0)`, n)} >= ${10 ** k} THEN 1 ELSE 0 END`;
-  return bind('dax_fe0', e0, bind('dax_fe', e, bind('dax_fr', digits(`${m} / power(10, dax_fe)`, n, false), assemble(sec, 'dax_fr', 'dax_fe'))));
+  return bind('dax_fe0', e0, bind('dax_fe', e, bind('dax_fr', digits(`${m} / power(10, dax_fe)`, n, false), assemble(sec, 'dax_fr', 'dax_fe', separators))));
 }
 
 // The section's text from r, the rounded digits ("1234.50"), and e, the exponent.
-function assemble(sec, r, e) {
+function assemble(sec, r, e, separators) {
   const n = sec.nFrac;
   const int = n ? `split_part(${r}, '.', 1)` : r;
   let d = `CASE WHEN ${int} = '0' THEN '' ELSE ${int} END`;   // "#.##" shows 0.5 as .5
   if (sec.nZeroInt) d = `lpad(${d}, CAST(greatest(length(${d}), ${sec.nZeroInt}) AS INTEGER), '0')`;
   if (sec.thousands && !sec.interleaved) d = `reverse(rtrim(regexp_replace(reverse(${d}), '(\\d{3})', '\\1,', 'g'), ','))`;
+  if (sec.thousands && separators) d = `replace(${d}, ',', ${q(separators.group)})`;
   let frac = `split_part(${r}, '.', 2)`;
   if (n > sec.nZeroFrac) frac = `regexp_replace(${frac}, '0{0,${n - sec.nZeroFrac}}$', '')`;
   const D = sec.interleaved ? 'dax_fd' : d;
@@ -79,7 +80,7 @@ function assemble(sec, r, e) {
         : `CASE WHEN length(${D}) > ${j} THEN substring(${D}, length(${D}) - ${j}, 1) ELSE '' END`);
       intDone = true;
     } else if (x.t === 'int') int0();
-    else if (x.t === 'point') { int0(); parts.push("'.'"); }
+    else if (x.t === 'point') { int0(); parts.push(q(separators?.decimal ?? '.')); }
     else if (x.t === 'frac') { if (!fracDone) parts.push(frac); fracDone = true; }
     else if (x.t === 'exp') {
       int0();
@@ -95,7 +96,8 @@ function assemble(sec, r, e) {
 }
 
 // FORMAT(number, pattern): spec from numberFormat; t the value's type.
-export function formatNumber(x, spec, t) {
+export function formatNumber(x, spec, t, locale) {
+  const separators = locale && Object.fromEntries(new Intl.NumberFormat(locale).formatToParts(1234.5).map(p => [p.type, p.value.replace('\u202f', '\u00a0')]));
   if (spec.general) return `COALESCE(${generalNumber(x, t)}, '')`;
   if (t === 'bool') { x = `CAST(${x} AS INTEGER)`; t = 'int'; }
   if (spec.bool) return bind('dax_fv', x, `CASE WHEN dax_fv IS NULL THEN '' WHEN dax_fv <> 0 THEN ${q(spec.bool[0])} ELSE ${q(spec.bool[1])} END`);
@@ -104,10 +106,10 @@ export function formatNumber(x, spec, t) {
   const v = 'dax_fv', minus = `(-${v})`;
   // Zero takes the third section (the first when there is none); a negative value the second,
   // or the first with a minus sign, and the zero one when it rounds to zero.
-  const z = section(zero ?? pos, vt === 'int' ? '0' : 'CAST(0 AS DOUBLE)', vt);
+  const z = section(zero ?? pos, vt === 'int' ? '0' : 'CAST(0 AS DOUBLE)', vt, separators);
   const negSec = neg ?? pos;
-  const negText = `CASE WHEN ${roundsToZero(negSec, minus, vt)} THEN ${z} ELSE ${neg ? '' : "'-' || "}${section(negSec, minus, vt)} END`;
-  const body = `CASE WHEN ${v} IS NULL THEN '' WHEN ${v} > 0 THEN ${section(pos, v, vt)} WHEN ${v} = 0 THEN ${z} ELSE ${negText} END`;
+  const negText = `CASE WHEN ${roundsToZero(negSec, minus, vt)} THEN ${z} ELSE ${neg ? '' : "'-' || "}${section(negSec, minus, vt, separators)} END`;
+  const body = `CASE WHEN ${v} IS NULL THEN '' WHEN ${v} > 0 THEN ${section(pos, v, vt, separators)} WHEN ${v} = 0 THEN ${z} ELSE ${negText} END`;
   return bind(v, vt === 'int' ? x : `CAST(${x} AS DOUBLE)`, body);
 }
 
@@ -128,12 +130,16 @@ export function generalDate(v) {
 }
 
 // FORMAT(date, pattern): tokens from dateFormat.
-export function formatDate(x, tokens) {
+export function formatDate(x, tokens, locale) {
   const v = 'dax_fv', pieces = [];
   const sql = s => pieces.push({ s });
   for (const x of tokens) {
     if (x.t === 'lit') pieces.push({ f: x.v.replace(/%/g, '%%') });
-    else if (STRFTIME[x.t]) pieces.push({ f: STRFTIME[x.t] });
+    else if (locale && ['ddd','dddd','mmm','mmmm'].includes(x.t)) {
+      const day = x.t[0] === 'd', fmt = new Intl.DateTimeFormat(locale, { [day ? 'weekday' : 'month']: x.t.length === 4 ? 'long' : 'short', timeZone: 'UTC' });
+      const labels = Array.from({ length: day ? 7 : 12 }, (_, i) => q(fmt.format(new Date(Date.UTC(2023, day ? 0 : i, day ? i + 1 : 1)))));
+      sql(`([${labels.join(',')}])[${day ? `dayofweek(${v})+1` : `month(${v})`}]`);
+    } else if (STRFTIME[x.t]) pieces.push({ f: STRFTIME[x.t] });
     else if (x.t === 'w') sql(`CAST(dayofweek(${v}) + 1 AS VARCHAR)`);
     else if (x.t === 'ww') sql(`CAST(CAST(floor((dayofyear(${v}) - 1 + dayofweek(make_date(year(${v}), 1, 1))) / 7) AS BIGINT) + 1 AS VARCHAR)`);
     else if (x.t === 'q') sql(`CAST(quarter(${v}) AS VARCHAR)`);

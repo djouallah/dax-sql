@@ -272,6 +272,8 @@ function rankX(c, args, env) {
   // An expression that reads nothing of the row (no column of it, no measure, whose context
   // transition would): the same value at every row, the value ranked among them: 1.
   if (!(args[2] && args[2].k !== 'empty') && !ir.freeRows(over.arg).has(row.id)) return ir.lit(1);
+  const subtotal = hierarchyRank(c, args, env, over);
+  if (subtotal) return subtotal;
   const arg = same(over.arg);
   const value = same(args[2] && args[2].k !== 'empty' ? c.scalar(args[2], env) : c.scalar(args[1], env));
   const desc = isDesc(args[3], true);
@@ -281,6 +283,32 @@ function rankX(c, args, env) {
   const w = byWindow(c, args, env);
   if (w) return { k: 'rankw', ...w, expr: value, all: src, desc, dense, fallback, t: 'int', nn: true };
   return pruned(c, args, env, value, desc, dense, same, src, row) ?? fallback;
+}
+
+// At a matrix subtotal the current additive measure is rolled up from its children;
+// ALLSELECTED evaluates each candidate directly at the parent grain. Those are two
+// different binary64 reductions, not the identical sum that `same` protects.
+function hierarchyRank(c, args, env, { src, row, arg }) {
+  const col = args[0]?.args?.[0];
+  if (!c.options.duckdbSemantics || !env.hierarchy?.size || args[0].fn !== 'ALLSELECTED' ||
+      args[0].args.length !== 1 || col.k !== 'col' || !col.table || (args[2] && args[2].k !== 'empty')) return null;
+  const child = env.hierarchy.get(c.model.findColumn(col.table, col.name));
+  if (!child || arg.k !== 'agg' || arg.fn !== 'sum' || arg.src.k !== 'scan' || arg.t !== 'double') return null;
+  const fact = arg.src.table;
+  if (!c.model.expand(fact, c.model.state(env.ctx.mods)).has(child.table.name)) return null;
+  const children = ir.values(child.table, env.ctx, [child], (t, ctx) => c.scan(t, ctx), c.blankRowRels(child.table).length > 0);
+  const r = ir.rowOf(children, 'table'), leaf = c.scalar(args[1], c.iter(env, r));
+  if (leaf.k !== 'agg' || leaf.fn !== 'sum' || leaf.src.table !== fact || !ir.freeRows(leaf).has(r.id)) return null;
+  const visible = k => !k.expr && !k.query && !c.model.isHidden(k);
+  const keys = fact.keys?.every(visible) ? fact.keys : fact.key && visible(fact.key) ? [fact.key] : fact.columns.filter(visible);
+  if (!keys.length) return null;
+  const stable = sum => ({ ...sum, fn: 'ordered_sum', order: keys.map(k => ({ expr: ir.col(sum.row, k), desc: false })) });
+  const candidate = stable(arg);
+  const current = ir.agg('ordered_sum', children, r, stable(leaf), 'double');
+  current.order = [{ expr: ir.col(r, 0), desc: false }];
+  const ahead = ir.op(isDesc(args[3], true) ? 'gt' : 'lt', candidate, current);
+  const dense = args[4]?.k === 'name' && args[4].name.toUpperCase() === 'DENSE';
+  return rankCount(candidate, current, src, row, ahead, dense);
 }
 
 // RANKX(ALL(T[c]), e) where e is blank whenever T has no rows (blankWithout): a value of T[c] that

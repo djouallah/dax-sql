@@ -1,5 +1,9 @@
 // DuckDB (1.1 and later; tested on 1.5).
 import { Dialect } from './base.js';
+import { mathSQL } from './duckdb-math.js';
+import { serializeSQL } from './duckdb-serialize.js';
+import { financialSQL } from './duckdb-financial.js';
+import { statisticalSQL } from './duckdb-statistical.js';
 import { formatNumber, formatDate, generalNumber, generalDate, dateSerial, serialDate } from './duckdb-format.js';
 
 const UNIT_SQL = { day: 'DAY', week: 'WEEK', month: 'MONTH', quarter: 'QUARTER', year: 'YEAR', hour: 'HOUR', minute: 'MINUTE', second: 'SECOND' };
@@ -49,6 +53,12 @@ export class DuckDBDialect extends Dialect {
   }
 
   fn(name, a, nodes = []) {
+    if (name.startsWith('dax_')) {
+      if (name === 'dax_format_number') return formatNumber(a[0], JSON.parse(nodes[1].v), nodes[0].t, nodes[2].v);
+      if (name === 'dax_format_date') return formatDate(a[0], JSON.parse(nodes[1].v), nodes[2].v);
+      const sql = mathSQL(name, a) ?? serializeSQL(this, name, a, nodes) ?? financialSQL(name, a, nodes) ?? statisticalSQL(name, a, nodes);
+      if (sql != null) return sql;
+    }
     // A text function given a number reads it as text, as DAX converts it.
     const TEXT = { left: [0], right: [0], mid: [0], len: [0], upper: [0], lower: [0], trim: [0], trim_ends: [0], substitute: [0, 1, 2], replace: [0, 3],
       search: [0, 1], find: [0, 1], rept: [0], exact: [0, 1], unicode: [0], containsstring: [0, 1], containsstringexact: [0, 1],
@@ -202,6 +212,7 @@ export class DuckDBDialect extends Dialect {
   agg(fn, x, extra = {}) {
     const f = extra.filter ? ` FILTER (WHERE ${extra.filter})` : '';
     switch (fn) {
+      case 'ordered_sum': return `SUM(${x} ORDER BY ${extra.order.join(', ')})${f}`;
       // extra.exact: a sum of floating-point values as a DECIMAL's, the same in any order (a
       // measure written twice and compared: a RANKX's row and the rows it ranks; 'groups': left a
       // DECIMAL, for the groups it is added up from).

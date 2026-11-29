@@ -3,6 +3,7 @@
 import * as ir from '../ir.js';
 import { rowsTable } from '../ir.js';
 import { Ctx } from '../context.js';
+import { isDateKey } from '../model.js';
 import { semantic, unsupported } from '../errors.js';
 import { isDesc, filtersTable } from './aggregate.js';
 
@@ -485,8 +486,24 @@ function nonBlank(fn) {
       col = src.cols.length === 1 ? src.cols[0].lineage : null;
       if (!col) throw semantic(`${fn === 'min' ? 'FIRSTNONBLANK' : 'LASTNONBLANK'} takes a column, or a table of one column of the model`);
     }
-    const row = ir.rowOf(src, 'table');
-    const e = c.scalar(args[1], c.iter(env, row));
+    let row = ir.rowOf(src, 'table');
+    let e = c.scalar(args[1], c.iter(env, row));
+    // A nonempty search over a date key tests the measure under each date's
+    // context transition. A SUMMARIZE cluster is not an explicit date selection:
+    // its date portion is replaced there, while external date filters still bound
+    // the search. A row-independent expression simply takes the visible dates.
+    if (c.options.duckdbSemantics && args[0].k === 'col' && isDateKey(c.model, col) && ir.freeRows(e).has(row.id)) {
+      const groups = new Set(env.ctx.filters.map(f => f.group).filter(Boolean));
+      if (groups.size) {
+        const filters = env.ctx.filters.flatMap(f => {
+          if (!(f.group || (f.kind === 'bind' && groups.has(f.val.row)))) return [f];
+          return new Ctx([f]).remove(k => k.table === col.table).filters;
+        });
+        src = ir.values(col.table, new Ctx(filters, env.ctx.mods), [col], (tb, ctx) => c.scan(tb, ctx));
+        row = ir.rowOf(src, 'table');
+        e = c.scalar(args[1], c.iter(env, row));
+      }
+    }
     const kept = ir.filter(src, row, ir.op('not', ir.fn('isblank', [e], 'bool', { nn: true })));
     const krow = ir.rowOf(kept, 'table');
     const v = ir.agg(fn, kept, krow, ir.col(krow, 0), col.type);
@@ -590,7 +607,16 @@ function summarizeColumns(c, args, env) {
     // ALL of one of its keys is a window over the level's groups (functions/aggregate.js).
     if (active.length) ctx.level = keyRow;
     const shadows = shadow.cols.size ? [...env.shadows, shadow] : env.shadows;
-    const inner = { ...env, ctx, rows: [], grouped: new Set([...active, ...fixed.keys()]), shadows };
+    // For an unrestricted hierarchy the subtotal can reuse the detail groups.
+    // A sliced matrix retains its explicitly filtered aggregation context.
+    const hierarchy = new Map();
+    for (const [i, ax] of (given || ctx0.filters.length ? [] : axes).entries()) {
+      if (depth[i] > 0 && depth[i] === ax.length - 1) {
+        const children = rolls[ax[depth[i]]].cols;
+        if (children.length === 1) for (const parent of rolls[ax[depth[i] - 1]].cols) hierarchy.set(parent, children[0]);
+      }
+    }
+    const inner = { ...env, ctx, rows: [], grouped: new Set([...active, ...fixed.keys()]), hierarchy, shadows };
     const items = exprs.map(([name, x]) => {
       const ignore = x.k === 'call' && (x.fn === 'IGNORE' || x.fn === 'NONVISUAL') ;
       const expr = c.scalar(ignore ? x.args[0] : x, inner);

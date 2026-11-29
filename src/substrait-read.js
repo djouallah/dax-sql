@@ -180,9 +180,10 @@ export function readSubstrait(plan, model, options = {}) {
     const arg = a0 && fn !== 'count_star' ? ex(a0, cs) : null;
     if (fn === 'count_star' || fn === 'count_values' || fn === 'count_distinct') return { fn, arg, extra: {} };
     const extra = { t: arg?.t, ...(exact ? { exact: true } : {}) };
+    if (fn === 'sum' && m.sorts?.length) fn = 'ordered_sum';
+    if (fn === 'ordered_sum' || fn === 'string_agg') extra.order = (m.sorts ?? []).map(s => ({ expr: ex(s.expr, cs), desc: /DESC/.test(s.direction) }));
     if (fn === 'string_agg') {
       extra.delim = ex(args[1], cs);
-      extra.order = (m.sorts ?? []).map(s => ({ expr: ex(s.expr, cs), desc: /DESC/.test(s.direction) }));
       extra.text = arg.t;
     }
     return { fn, arg, extra };
@@ -204,6 +205,7 @@ export function readSubstrait(plan, model, options = {}) {
       const op = INV_OPS.get(key(f.family, f.name));
       if (op) return { k: 'pop', op, a, t, nn };
       const name = INV_FNS.get(key(f.family, f.name));
+      if (f.family === 'dax' && f.name.startsWith('dax_')) return { k: 'pop', op: 'call', name: f.name, a, t, nn };
       if (name) return { k: 'pop', op: 'call', name, a, t, nn };
       throw new Error(`substrait-read: function ${f.family}:${f.name}`);
     }

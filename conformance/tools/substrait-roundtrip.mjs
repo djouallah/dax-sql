@@ -31,7 +31,7 @@ function firstDiff(a, b, path = '') {
 
 // The compiler's plan for `dax` in `mode` (MODES), and the plan it comes back as.
 export function roundTrip(compiler, dax, mode, options = {}) {
-  const s = compiler.substrait(dax, MODES[mode]);
+  const s = compiler.substrait(dax, { ...MODES[mode], duckdbExtensions: true });
   const once = JSON.parse(JSON.stringify(s.plan));
   const back = readSubstrait(JSON.parse(JSON.stringify(once)), compiler.model, { columns: s.columns, castOutput: options.castOutput });
   const twice = JSON.parse(JSON.stringify(toSubstrait(back).plan));

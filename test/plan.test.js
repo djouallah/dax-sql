@@ -30,8 +30,12 @@ const QUERIES = [
   'EVALUATE ADDCOLUMNS(VALUES(Product[Name]), "r", RANKX(ALL(Product[Name]), [Sales Amount]))',
   'EVALUATE UNION(EXCEPT(VALUES(Product[Color]), {"Red"}), INTERSECT(VALUES(Customer[City]), {"Paris"}))',
   'EVALUATE ROW("v", SELECTEDVALUE(Product[Color], "many"), "c", CONCATENATEX(VALUES(Customer[City]), Customer[City], ", "))',
+  'EVALUATE SELECTCOLUMNS(Product, "v", IF(Product[Price] > 100, Product[Color], Product[Price]))',
   'EVALUATE ADDCOLUMNS(VALUES(Product[Name]), "r", RANK(DENSE, ALL(Product[Name]), ORDERBY([Sales Amount], DESC)))',
   'EVALUATE ROW("f", FORMAT(1234.5, "#,##0.00"), "d", FORMAT(DATE(2024, 1, 5), "yyyy-mm-dd"), "t", "x" & BLANK())',
+  'DEFINE FUNCTION F = (v : NUMERIC) => SIN(v) EVALUATE SELECTCOLUMNS(Product, "v", F(Product[Price]))',
+  'EVALUATE ROW("d", NETWORKDAYS(DATE(2023,1,1),DATE(2024,1,1),1,{DATE(2023,1,2)}))',
+  'DEFINE MEASURE Sales[AmountFP] = SUMX(Sales, Sales[Qty] * 1.2) EVALUATE SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Category[Category], "ct", Product[Name], "pt"), "r", RANKX(ALLSELECTED(Category[Category]), [AmountFP]))',
   'EVALUATE TOPN(2, SUMMARIZECOLUMNS(Product[Name], "s", [Sales Amount]), [s], DESC) ORDER BY [s] DESC',
   'EVALUATE SUMMARIZECOLUMNS(Product[Color], "p", PERCENTILEX.INC(VALUES(Customer[City]), [Sales Amount], 0.3), "m", MEDIANX(VALUES(Customer[City]), [Sales Amount]))',
   'EVALUATE SUMMARIZECOLUMNS(Product[Color], "w", SWITCH(TRUE(), ISINSCOPE(Product[Color]), [Sales Amount], 1.5) / 3, "d", DIVIDE([Sales Amount], [Orders]))',
@@ -51,6 +55,12 @@ test('every plan is well formed: as lowered, and after each pipeline, with no DA
 
 test('every plan comes back from Substrait as it went: correlated, unnested, optimized', () => {
   for (const q of QUERIES) for (const mode of Object.keys(MODES)) assert.equal(roundTrip(c, q, mode), null, `${q} (${mode})`);
+});
+
+test('portable exports do not silently require DuckDB functions', () => {
+  const q = 'EVALUATE ROW("s", SIN(1))';
+  assert.throws(() => c.substrait(q), e => e.code === 'UNSUPPORTED' && /dax_sin/.test(e.message));
+  assert.deepEqual(c.substrait(q, { duckdbExtensions: true }).dax, ['dax_sin']);
 });
 
 // A plan broken one way, and what the check says of it.

@@ -298,12 +298,14 @@ export class PlanSql {
   // A value among values of other kinds, as text.
   variant(v, scope) {
     const s = this.scalar(v, scope);
+    if (this.d.name === 'duckdb' && v.t === 'variant') return s;
     return v.t === 'string' || v.t === 'blank' ? s : this.d.text(s, v.t);
   }
 
   // A standard function, as the dialect writes it.
   call(name, a, nodes, t) {
     const d = this.d, [x, y, z] = a, df = d.name === 'datafusion', pg = d.name === 'polars' || df, ts = d.name === 'tsql';
+    if (name === 'dax_variant' && d.name === 'duckdb') return `CAST(${x} AS VARIANT)`;
     // The last day of a month (EOMONTH, the end of a period: the month's start, q months on, a day
     // back) as DuckDB's last_day, which it pushes below a join as a condition on the column
     // (the month ends of SAMEPERIODLASTYEAR: 1.2 million rows tested after a join, 39 thousand so).

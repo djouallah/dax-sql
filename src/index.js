@@ -424,7 +424,9 @@ export function createCompiler(input, options = {}) {
       const p = onePlan(text);
       // unnest, correlated, or optimized: the plan planSql writes its SQL from.
       if (o.optimize === false) throw new DaxError('substrait: the plan as lowered (DAX functions in it) has no Substrait', { code: 'UNSUPPORTED' });
-      return { ...toSubstrait(trimScans(pick(p.plan, o), padded), o), columns: p.columns };
+      const result = toSubstrait(trimScans(pick(p.plan, o), padded), o);
+      if (result.dax.length && !o.duckdbExtensions) throw new DaxError(`substrait: this plan requires DuckDB extensions: ${result.dax.join(', ')}`, { code: 'UNSUPPORTED' });
+      return { ...result, columns: p.columns };
     },
     // One EVALUATE, or a SELECT over the model -> { sql, columns: [{ name, dax, type, lineage }] }.
     compile(dax) {

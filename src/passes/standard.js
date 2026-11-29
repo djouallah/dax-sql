@@ -225,7 +225,7 @@ function L0(x, pred) {
     case 'fn': return fn(x);
     // Values of different kinds together (a number or a text): as text, as DAX writes them.
     case 'case': {
-      const V = v => (x.t === 'variant' ? asText(L(v)) : L(v));
+      const V = v => x.nativeVariant ? call('dax_variant', [L(v)], 'variant', v.nn) : x.t === 'variant' ? asText(L(v)) : L(v);
       return { ...x, w: x.w.map(([c, v]) => [L(c, true), V(v)]), e: V(x.e) };
     }
     case 'pop': return { ...x, a: x.a.map(a => L(a, pred && (x.op === 'and' || x.op === 'or'))) };
@@ -377,6 +377,7 @@ function weeknum(d, type) {
 
 function fn(x) {
   const a = x.a.map(v => L(v));
+  if (x.name.startsWith('dax_')) return call(x.name, a, x.t, x.nn);
   const keep = () => ({ ...x, a });
   const T = i => asText(a[i]);
   const [p, q, s] = a;

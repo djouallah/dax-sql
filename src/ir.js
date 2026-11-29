@@ -48,7 +48,7 @@ export const NUMERIC = new Set(['int', 'double', 'decimal']);
 export const isNum = t => NUMERIC.has(t);
 
 // The type of values of several types together, as a CASE gives them: numbers widen (whole
-// to decimal to double); different kinds (a number and a text) are a variant, written as text.
+// to decimal to double); different kinds (a number and a text) are a variant.
 export function unify(types) {
   const ts = [...new Set(types.filter(t => t && t !== 'blank'))];
   if (!ts.length) return 'blank';
@@ -124,6 +124,29 @@ const fixed = (o, a, b) => {
   return o === 'div' && a === 'decimal' && n(b);
 };
 export const currency = x => fn('currency', [x], 'decimal', { strict: true });
+
+// Compare a variant by its selected DAX type. Native VARIANT sort order
+// distinguishes differently stored numeric types that DAX compares as numbers.
+export function compareVariant(o, a, b) {
+  const cmp = (l, r) => compareVariant(o, l, r);
+  if (a.k === 'case' && a.t === 'variant') return kase(a.w.map(([c, v]) => [c, cmp(v, b)]), cmp(a.e, b));
+  if (b.k === 'case' && b.t === 'variant') return kase(b.w.map(([c, v]) => [c, cmp(a, v)]), cmp(a, b.e));
+  const textLeft = a.t === 'string';
+  if ((textLeft && isNum(b.t)) || (b.t === 'string' && isNum(a.t))) {
+    const text = textLeft ? a : b;
+    const ordered = lit(o === 'ne' || (textLeft ? o === 'gt' || o === 'ge' : o === 'lt' || o === 'le'));
+    return text.nn ? ordered : kase([[fn('isblank', [text], 'bool'), textLeft ? op(o, BLANK, b) : op(o, a, BLANK)]], ordered);
+  }
+  return op(o, a, b);
+}
+
+// An inline numeric IF keeps the selected branch's fixed-decimal arithmetic.
+// Rounding on the CASE result instead would round the double branches as well.
+export function branchArithmetic(o, l, r) {
+  if (l.branchArithmetic) return kase(l.w.map(([c, v]) => [c, branchArithmetic(o, v, r)]), branchArithmetic(o, l.e, r));
+  if (r.branchArithmetic) return kase(r.w.map(([c, v]) => [c, branchArithmetic(o, l, v)]), branchArithmetic(o, l, r.e));
+  return op(o, l, r);
+}
 // The value of a constant: a literal, or numbers and logicals compared or combined by
 // operators. Undefined when it is not one, or not one worked out here (a blank or a text
 // inside, a division by zero), which then stays to SQL.

@@ -8,7 +8,7 @@
 //   op   an operator or punctuation
 import { DaxError, syntax } from './errors.js';
 
-// (=> and : are DEFINE FUNCTION's, which the parser reports as not supported.)
+// => and : belong to DEFINE FUNCTION.
 const OPS = ['==', '=>', ':', '&&', '||', '<>', '<=', '>=', '=', '<', '>', '+', '-', '*', '/', '^', '&', '(', ')', '{', '}', ','];
 
 export function lex(src) {

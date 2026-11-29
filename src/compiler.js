@@ -47,6 +47,7 @@ export class Compiler {
     // SUMMARIZECOLUMNS by one calculation group's column: split into a level for each item
     // (splitOne, table.js), or not (noSplit); index.js keeps the smaller.
     c.noSplit = this.noSplit;
+    c.functions = new Map();
     this.splitOne = false;
     const queryVars = new Map(), queryTables = new Map(), queryCols = [];
     const env0 = c.env({ vars: queryVars, queryTables, queryVarsTop: queryVars });
@@ -60,6 +61,10 @@ export class Compiler {
         if (d.kind === 'measure') {
           const table = model.table(d.table);
           model.measures.set(lc(d.name), { name: d.name, table, text: null, ast: d.e, query: true });
+        } else if (d.kind === 'function') {
+          const name = d.name.toUpperCase();
+          if (c.functions.has(name) || SCALAR.has(name) || TABLE.has(name)) throw semantic(`function ${name} is already defined`);
+          c.functions.set(name, d);
         } else if (d.kind === 'var') queryVars.set(lc(d.name), { ast: d.e, env: { ...env0, vars: new Map(queryVars) } });
         else if (d.kind === 'table') queryTables.set(lc(d.name), { ast: d.e, env: { ...env0, vars: new Map(queryVars) } });
         else if (d.kind === 'column') queryCols.push([model.addQueryColumn(model.table(d.table), d.name), d]);
@@ -206,7 +211,8 @@ export class Compiler {
     if (env.stack.includes(m)) throw semantic(`measure [${m.name}] refers to itself`);
     if (env.boolFilter) throw semantic(`a True/False filter of CALCULATE cannot use a measure ([${m.name}]): it has to be FILTER over a table`);
     const ctx = this.transition(env);
-    const x = this.applyGroups(m, { ...env, ctx, rows: [], cg: null }, 0);
+    let x = this.applyGroups(m, { ...env, ctx, rows: [], cg: null }, 0);
+    if (x.branchArithmetic) x = { ...x, branchArithmetic: false }; // a measure has its declared result type
     return x.decl ? { ...x, dax: x.decl } : x;
   }
   measureBody(m, env) {
@@ -273,7 +279,8 @@ export class Compiler {
   applyItem(m, env, it, applied) {
     it.ast ??= parse(it.text, `calculation item ${it.name}`);
     const now = new Set([...applied, it]);
-    return this.scalar(it.ast, { ...env, vars: new Map(), cg: { measure: m, applied: now }, cgApplied: now });
+    const value = this.scalar(it.ast, { ...env, vars: new Map(), cg: { measure: m, applied: now }, cgApplied: now });
+    return this.options.duckdbSemantics ? { ...value, calculationItem: true } : value;
   }
 
   // What the filter context selects of a calculation group: { kind: 'none' } when nothing
@@ -508,6 +515,9 @@ export class Compiler {
         if (o === 'and' && l.k === 'lit' && l.v === false) return ir.FALSE;
         if (o === 'or' && l.k === 'lit' && l.v === true) return ir.TRUE;
         const r = this.scalar(ast.r, env);
+        if (this.options.duckdbSemantics && COMPARE.has(o) && (l.calculationItem || r.calculationItem || l.t === 'variant' || r.t === 'variant'))
+          return ir.compareVariant(o, l, r);
+        if ((o === 'mul' || o === 'div') && (l.branchArithmetic || r.branchArithmetic)) return ir.branchArithmetic(o, l, r);
         const date = t => t === 'date' || t === 'datetime';
         if (this.options.duckdbSemantics && o === 'sub' && date(l.t) && date(r.t)) {
           return ir.fn('serial_date', [ir.op(o, l, r)], 'datetime');
@@ -519,7 +529,11 @@ export class Compiler {
         return ir.op(o, l, r);
       }
       case 'in': return this.inOp(ast, env);
-      case 'call': return this.call(ast, env);
+      case 'call': {
+        const x = this.call(ast, env);
+        return this.options.duckdbSemantics && ast.fn === 'IF' && x.k === 'case' && x.t === 'double'
+          && [...x.w.map(([, v]) => v), x.e].some(v => v.t === 'decimal') ? { ...x, branchArithmetic: true } : x;
+      }
       case 'table': return this.single(this.table(ast, env));
       case 'empty': return ir.BLANK;
       case 'row': throw semantic('a row (a, b) is only valid left of IN');
@@ -528,6 +542,23 @@ export class Compiler {
   }
 
   call(ast, env) {
+    const udf = this.functions?.get(ast.fn);
+    if (udf) {
+      if (ast.args.length !== udf.params.length) throw semantic(`${ast.fn} expects ${udf.params.length} arguments`);
+      const active = env.activeFunctions ?? [];
+      const vars = new Map(env.queryVarsTop);
+      for (const [i, p] of udf.params.entries()) {
+        const arg = ast.args[i];
+        if (this.isTable(arg, env)) throw semantic(`${ast.fn}: ${p.name} requires a scalar`);
+        let value = this.scalar(arg, env);
+        const type = { INT64: 'int', DOUBLE: 'double', DECIMAL: 'decimal', BOOLEAN: 'bool', STRING: 'string', DATETIME: 'datetime' }[p.type]
+          ?? (p.type === 'NUMERIC' && !ir.isNum(value.t) ? 'double' : null);
+        if (type && type !== value.t) value = ir.fn('cast', [value, ir.lit(type, 'string')], type, { strict: true });
+        vars.set(lc(p.name), { ast: arg, env, scalar: value });
+      }
+      if (active.includes(ast.fn)) throw semantic(`recursive function ${ast.fn}`);
+      return this.scalar(udf.e, { ...env, vars, activeFunctions: [...active, ast.fn] });
+    }
     // CURRENTGROUP() is the table of one of GROUPBY's aggregations only.
     if (ast.args?.[0]?.k === 'call' && ast.args[0].fn === 'CURRENTGROUP' && !GROUPBY_AGGREGATES.has(ast.fn))
       throw semantic(`GROUPBY's expressions aggregate CURRENTGROUP() with ${[...GROUPBY_AGGREGATES].join(', ')}, not ${ast.fn}`);
@@ -872,7 +903,7 @@ function enough(ast) {
   if ((ast.args?.length ?? 0) < n || got < Math.min(n, 1)) throw semantic(`Too few arguments were passed to the ${ast.fn} function. The minimum argument count for the function is ${n}.`);
 }
 
-const OPAQUE = new Set(['CALCULATE', 'CALCULATETABLE', 'FILTER', 'SUMX', 'AVERAGEX', 'MINX', 'MAXX', 'COUNTX', 'COUNTAX',
+const OPAQUE = new Set(['CALCULATE', 'CALCULATETABLE', 'FILTER', 'SUMX', 'AVERAGEX', 'MINX', 'MAXX', 'COUNTX', 'COUNTAX', 'XNPV', 'XIRR',
   'CONCATENATEX', 'PRODUCTX', 'MEDIANX', 'RANKX', 'RANK', 'ROWNUMBER', 'SUM', 'AVERAGE', 'AVERAGEA', 'MIN', 'MINA', 'MAX',
   'MAXA', 'COUNT', 'COUNTA', 'COUNTROWS', 'HASONEFILTER',
   'DISTINCTCOUNT', 'DISTINCTCOUNTNOBLANK', 'COUNTBLANK', 'VALUES', 'DISTINCT', 'ALL', 'SELECTEDVALUE', 'HASONEVALUE',

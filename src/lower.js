@@ -28,15 +28,20 @@ const when = (w, e, t) => ({ k: 'case', w, e, t, nn: false });
 
 // START AT: the rows from the first that is at or after the values, in the order (a blank comes
 // first ascending, last descending); each value counts within the rows equal on those before it.
-function startAt(keys, order, vals, lits) {
+function startAt(keys, order, vals, lits, typedCursor) {
   const after = i => {
     const k = keys[i], v = vals[i], blank = lits[i].v === null;
     if (order[i].desc) return blank ? P.FALSE : P.or([P.cmp('lt', k, v), P.isNull(k)]);
     return blank ? P.notNull(k) : P.cmp('gt', k, v);
   };
-  const same = i => P.key(keys[i], vals[i]);
+  // At equal numeric values the fixed-decimal member follows an integral cursor in
+  // ascending order (and precedes it in descending order).
+  const currencyTie = i => typedCursor && keys[i].t === 'decimal' && lits[i].t === 'int';
+  const same = i => currencyTie(i) ? P.FALSE : P.key(keys[i], vals[i]);
   const alts = vals.map((_, i) => P.and([...vals.slice(0, i).map((__, j) => same(j)), after(i)]));
   alts.push(P.and(vals.map((_, i) => same(i))));
+  for (let i = 0; i < vals.length; i++) if (currencyTie(i) && !order[i].desc)
+    alts.push(P.and([...vals.slice(0, i).map((_, j) => same(j)), P.key(keys[i], vals[i])]));
   return P.or(alts);
 }
 
@@ -93,7 +98,7 @@ export class Lowerer {
     const b = this.fromRendered(inner, table.cols);
     const scope = new Map([[row.id, b.res]]);
     const keys = order.map(o => this.scalar(o.expr, scope, b));
-    if (start.length) b.where.push(startAt(keys, order, start.map(v => this.scalar(v, scope, b)), start));
+    if (start.length) b.where.push(startAt(keys, order, start.map(v => this.scalar(v, scope, b)), start, this.options.duckdbSemantics));
     const by = typeof this.options.castOutput === 'object' ? this.options.castOutput : null;
     const cast = this.options.castOutput !== false;
     const items = table.cols.map((c, i) => ({
@@ -465,13 +470,18 @@ export class Lowerer {
     const minimal = covered.filter(V => !covered.some(W => W !== V && this.model.expand(W, state).has(V.name)));
     const settled = new Set(minimal.flatMap(W => [...this.model.expand(W, state).keys()]));
     const cols = [...minimal.map(V => V.key), ...D.filter(c => !settled.has(c.table.name))];
+    // A cluster may also reach this scan over a limited relationship. Match that
+    // relationship key in the same tuple as the regular dimensions, not independently.
+    const links = this.options.duckdbSemantics && f.group ? this.model.inbound(table, state)
+      .filter(e => e.rel.fromCard === 'many' && e.rel.toCard === 'many' && f.cols.includes(e.there)) : [];
     const b = this.open(this.table(f.src, scope));
-    b.setOut(cols.map(c => ({ name: c.name, lineage: c })), cols.map(c => b.res.meta(c)));
+    const source = [...cols, ...links.map(e => e.there)];
+    b.setOut(source.map(c => ({ name: c.name, lineage: c })), source.map(c => b.res.meta(c)));
     const sub = b.render();
     // A column read through a relationship is blank for rows that match no row of its table; one
     // that may hold a NULL can be blank on both sides.
     const blanks = cols.some(c => mayHoldNull(c) || this.blankSide(table, c, state, res) && this.blankSide(f.base, c, state));
-    return member(cols.map(c => res.meta(c)), sub.list.map(o => o.expr), sub.rel, blanks);
+    return member([...cols, ...links.map(e => e.here)].map(c => res.meta(c)), sub.list.map(o => o.expr), sub.rel, blanks || !!links.length);
   }
 
   // Values of a table's columns, unfiltered but for conditions on those columns alone
@@ -808,7 +818,11 @@ export class Lowerer {
     kb.setOut(x.cols, [
       ...x.keyCols.map((c, i) => (active.includes(i) ? refs.get(i) : ir.lit(L.consts?.has(i) ? L.consts.get(i) : null, c.type))),
       ...L.flags.map(f => ir.lit(f, 'bool')),
-      ...items.map((v, i) => (v.k === 'lit' && v.v === null ? ir.lit(null, x.cols[x.keyCols.length + L.flags.length + i]?.t ?? v.t) : v)),
+      ...items.map((v, i) => {
+        const t = x.cols[x.keyCols.length + L.flags.length + i]?.t ?? v.t;
+        if (this.options.duckdbSemantics && t === 'variant' && v.t !== 'variant') return ir.fn('dax_variant', [v], t);
+        return v.k === 'lit' && v.v === null ? ir.lit(null, t) : v;
+      }),
     ]);
     let r = kb.render();
     if (counted.length) {
@@ -898,7 +912,7 @@ export class Lowerer {
             return ir.fn('error', [ir.lit(e.message)], v.t);
           }
         };
-        return { ...x, shared: false, w: x.w.map(([c, v]) => [this.scalar(c, scope, blk), arm(v)]), e: arm(x.e) };
+        return { ...x, shared: false, nativeVariant: this.options.duckdbSemantics && x.t === 'variant', w: x.w.map(([c, v]) => [this.scalar(c, scope, blk), arm(v)]), e: arm(x.e) };
       }
       case 'agg': return this.agg(x, scope, blk);
       case 'exists': return P.exists(this.table(x.src, scope).render().rel);
@@ -1171,7 +1185,8 @@ export class Lowerer {
       extra.delim = this.scalar(x.a[0], scope, b);
       extra.order = (x.order ?? []).map(o => ({ expr: this.scalar(o.expr, scope, b), desc: o.desc }));
       extra.text = x.arg.t;
-    } else if (/^pctx?_/.test(x.fn)) extra.k = this.scalar(x.a[0], scope, b);
+    } else if (x.fn === 'ordered_sum') extra.order = x.order.map(o => ({ expr: this.scalar(o.expr, scope, b), desc: o.desc }));
+    else if (/^pctx?_/.test(x.fn)) extra.k = this.scalar(x.a[0], scope, b);
     return { fn: x.fn, arg, extra };
   }
 }

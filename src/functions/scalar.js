@@ -181,27 +181,36 @@ function combineValues(c, args, env) { return ir.fn('combinevalues', args.map(x 
 // (format.js reads them; the dialect writes them). A blank formats as "", text as itself.
 function format(c, args, env) {
   if (args.length < 2) throw semantic('FORMAT needs a value and a format string');
-  let x = s(c, args[0], env);
+  const x = s(c, args[0], env);
   const p = s(c, args[1], env);
-  if (p.k !== 'lit' || (p.v !== null && typeof p.v !== 'string')) throw unsupported('FORMAT with a format string that is not a constant');
+  let locale;
   if (args[2] && args[2].k !== 'empty') {
     const l = s(c, args[2], env);
-    if (l.k !== 'lit' || !/^en(-us)?$/i.test(String(l.v ?? ''))) throw unsupported('FORMAT with a locale other than en-US');
+    if (l.k !== 'lit' || typeof l.v !== 'string') throw unsupported('FORMAT with a nonconstant locale');
+    if (!/^en(-us)?$/i.test(l.v)) {
+      if (!c.options.duckdbSemantics || !/^(fr(-FR)?|de(-DE)?)$/i.test(l.v)) throw unsupported(`FORMAT locale ${l.v}`);
+      locale = l.v;
+    }
   }
-  return formatValue(x, p.v ?? '');
+  const byPattern = p => {
+    if (p.k === 'case') return ir.kase(p.w.map(([cond, v]) => [cond, byPattern(v)]), byPattern(p.e), 'string');
+    if (p.k !== 'lit' || (p.v !== null && typeof p.v !== 'string')) throw unsupported('FORMAT with an unbounded dynamic format string');
+    return formatValue(x, p.v ?? '', locale);
+  };
+  return byPattern(p);
 }
-function formatValue(x, fmt) {
+function formatValue(x, fmt, locale) {
   if (x.t === 'blank') return ir.lit('', 'string');
   // Values of several kinds (IF(c, 1.5, "x")): each branch formatted as its kind.
-  if (x.k === 'case' && x.t === 'variant') return ir.kase(x.w.map(([c, v]) => [c, formatValue(v, fmt)]), formatValue(x.e, fmt), 'string');
+  if (x.k === 'case' && x.t === 'variant') return ir.kase(x.w.map(([c, v]) => [c, formatValue(v, fmt, locale)]), formatValue(x.e, fmt, locale), 'string');
   if (x.t === 'string' || x.t === 'variant') return ir.fn('coalesce', [x, ir.lit('', 'string')], 'string', { nn: true });
   const date = x.t === 'datetime' || x.t === 'date', kind = formatKind(fmt);
   // A date with a number pattern is its serial number; a number with a date pattern, the date
   // of that serial number (as Visual Basic reads them).
   if (date && kind === 'number') x = ir.fn('date_serial', [x], 'double', { strict: true });
   else if (!date && x.t !== 'bool' && (kind === 'date' || isNamedDate(fmt))) x = ir.fn('serial_date', [x], 'datetime', { strict: true });
-  if (x.t === 'datetime' || x.t === 'date') return ir.fn('format_date', [x, ir.lit(JSON.stringify(dateFormat(fmt)), 'string')], 'string', { nn: true });
-  return ir.fn('format_number', [x, ir.lit(JSON.stringify(numberFormat(fmt)), 'string')], 'string', { nn: true });
+  const isDate = x.t === 'datetime' || x.t === 'date', fn = isDate ? 'format_date' : 'format_number';
+  return ir.fn(locale ? `dax_${fn}` : fn, [x, ir.lit(JSON.stringify(isDate ? dateFormat(fmt) : numberFormat(fmt)), 'string'), ...(locale ? [ir.lit(locale)] : [])], 'string', { nn: true });
 }
 
 // FIXED(number[, decimals[, no_commas]]): the number rounded to that many places (2; fewer

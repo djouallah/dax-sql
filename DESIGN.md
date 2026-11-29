@@ -337,6 +337,12 @@ FORMAT). Hints carry what the reader needs and no consumer does: each relation's
 (`alias`). CI checks that every plan parses as a `Plan` message of Substrait main's protos with
 each function one its extension file declares (`substrait_check.py`).
 
+DuckDB SQL can also execute typed scalar calls under `extension:dax-sql:duckdb_scalar`
+for semantics without a portable lowering. Portable `substrait()` export rejects a plan
+that needs these calls. Consumers that implement them can explicitly request
+`substrait(query, { duckdbExtensions: true })`; the returned `dax` list names every required
+extension. Other SQL dialects do not depend on these DuckDB implementations.
+
 ### The intermediate form
 
 `ir.js` defines two kinds of node:
@@ -949,13 +955,17 @@ and gives each aggregate the filters that reach its table.
   - A measure is its expression under CALCULATE. Its data type is the one DAX declares for
     the measure, which can be wider than the expression's inline: a measure that is `MAXX` of
     text (or an `IF` over one) is a variant, the same `MAXX` written in the query is text.
+    In DuckDB, mixed-kind conditional results and calculation items retain each row's native
+    type as `VARIANT`; a numeric branch is not formatted as text. An inline numeric `IF`
+    can have a fixed-decimal branch whose multiplication or division rounds to four places.
   - Context transition turns every row context into filters, one on each column of the row.
   - `EARLIER`, `RELATED` and `RELATEDTABLE` work. `RELATED` follows a relationship whichever
     way `CROSSFILTER` makes it filter, but not one it turns off (`None`).
   - SUMMARIZE's expressions have their group as its rows of the table, a table filter (on the
     expanded table, for a model table's rows), besides its values: a filter that removes or
     replaces a grouping column's keeps the group's rows. `ALLSELECTED`, putting back the
-    groups' shadow, removes them.
+    groups' shadow, removes them. In DuckDB a cluster entering a fact through both regular
+    and many-to-many relationships matches its related keys as tuples, not independent sets.
 - **Blanks follow DAX's rules:**
   - `BLANK() + 1` is 1, `BLANK() * 2` is blank, `BLANK() = 0` is true and `BLANK() == 0` is
     false.

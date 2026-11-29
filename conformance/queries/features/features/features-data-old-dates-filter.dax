@@ -1,0 +1,7 @@
+// note: filtering dates before 1900 against DATE() literals and a datetime literal
+EVALUATE
+	ROW(
+		"before 1900", COUNTROWS(FILTER(Edge, Edge[Old Date] < DATE(1900, 1, 1))),
+		"day zero", MAXX(FILTER(Edge, Edge[Old Date] = dt"1899-12-30"), Edge[Label]),
+		"between", CONCATENATEX(FILTER(Edge, Edge[Old Date] >= DATE(1899, 12, 29) && Edge[Old Date] <= DATE(1900, 3, 1)), Edge[Label], ",", Edge[Old Date], ASC)
+	)

@@ -1,0 +1,8 @@
+// note: START AT on a table sorted by a measure descending: the window starts at the first row not above the value
+DEFINE
+	VAR __DS0Core = SUMMARIZECOLUMNS('Product'[Name], "Sales_Amount", 'Sales'[Sales Amount])
+EVALUATE
+	__DS0Core
+ORDER BY
+	[Sales_Amount] DESC, 'Product'[Name]
+START AT 1600, "Mountain Bike"

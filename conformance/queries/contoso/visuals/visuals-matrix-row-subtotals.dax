@@ -1,0 +1,13 @@
+// note: matrix with two row levels (Category > Product) and a subtotal at each level
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Category'[Category], "IsGrandTotalRowTotal", 'Product'[Name], "IsDM1Total"),
+			"Sales_Amount", 'Sales'[Sales Amount],
+			"Share_of_Category", 'Sales'[Share of Category]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'Category'[Category], 1, [IsDM1Total], 0, 'Product'[Name], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Category'[Category], [IsDM1Total] DESC, 'Product'[Name]

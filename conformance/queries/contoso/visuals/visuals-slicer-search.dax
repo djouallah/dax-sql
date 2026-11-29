@@ -1,0 +1,10 @@
+// note: list slicer with a search box typed: FILTER(KEEPFILTERS(VALUES)) with SEARCH
+DEFINE
+	VAR __DS0FilterTable =
+		FILTER(KEEPFILTERS(VALUES('Customer'[Customer])), SEARCH("O", 'Customer'[Customer], 1, 0) >= 1)
+	VAR __DS0Core = SUMMARIZECOLUMNS('Customer'[Customer], __DS0FilterTable)
+	VAR __DS0PrimaryWindowed = TOPN(101, __DS0Core, 'Customer'[Customer], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	'Customer'[Customer]

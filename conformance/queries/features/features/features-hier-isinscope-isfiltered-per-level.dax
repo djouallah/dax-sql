@@ -1,0 +1,14 @@
+// note: ISINSCOPE, ISFILTERED and ISCROSSFILTERED of each Product Hierarchy level, at each level of a rollup, under a Subcategory filter
+DEFINE
+	MEASURE Sales[Flags] =
+		(IF(ISINSCOPE(Product[Category]), "S", "-") & IF(ISFILTERED(Product[Category]), "F", "-") & IF(ISCROSSFILTERED(Product[Category]), "X", "-")) & "|" &
+		(IF(ISINSCOPE(Product[Subcategory]), "S", "-") & IF(ISFILTERED(Product[Subcategory]), "F", "-") & IF(ISCROSSFILTERED(Product[Subcategory]), "X", "-")) & "|" &
+		(IF(ISINSCOPE(Product[Product]), "S", "-") & IF(ISFILTERED(Product[Product]), "F", "-") & IF(ISCROSSFILTERED(Product[Product]), "X", "-"))
+EVALUATE
+	SUMMARIZECOLUMNS(
+		ROLLUPADDISSUBTOTAL(Product[Category], "TotCat", Product[Product], "TotProd"),
+		TREATAS({"Mountain", "Headwear"}, Product[Subcategory]),
+		"Sales", [Sales Amount],
+		"Flags", [Flags]
+	)
+ORDER BY [TotCat] DESC, Product[Category], [TotProd] DESC, Product[Product]

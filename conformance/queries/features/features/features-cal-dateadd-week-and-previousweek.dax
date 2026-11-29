@@ -1,0 +1,4 @@
+// note: DATEADD(calendar, -1, WEEK) and PREVIOUSWEEK by week, where the previous week is missing from the sparse table (week 9 after week 4)
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Week], "Sales", [Sales Amount], "PW", [Sales PW], "Previous Week", [Sales Previous Week])
+ORDER BY 'Date'[Week]

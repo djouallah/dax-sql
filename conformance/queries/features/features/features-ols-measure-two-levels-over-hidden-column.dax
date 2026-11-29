@@ -1,0 +1,5 @@
+// note: Margin % reaches the hidden column two measures down
+// roles: No Cost
+// expect: error
+EVALUATE
+	SUMMARIZECOLUMNS(Store[Country], "m", [Margin %])

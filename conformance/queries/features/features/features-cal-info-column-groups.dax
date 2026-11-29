@@ -1,0 +1,14 @@
+// note: INFO.CALENDARCOLUMNGROUPS and INFO.CALENDARCOLUMNREFERENCES: each calendar's time units and their primary and associated columns
+DEFINE
+	VAR Cal = SELECTCOLUMNS(INFO.CALENDARS(), "CalID", [ID], "Calendar", [Name])
+	VAR Grp = SELECTCOLUMNS(INFO.CALENDARCOLUMNGROUPS(), "GID", [ID], "GCal", [CalendarID], "TimeUnit", [TimeUnit])
+	VAR Col = SELECTCOLUMNS(INFO.COLUMNS(), "ColID", [ID], "Column", [ExplicitName])
+EVALUATE
+	SELECTCOLUMNS(
+		INFO.CALENDARCOLUMNREFERENCES(),
+		"Calendar", VAR c = VAR __k = [CalendarColumnGroupID] RETURN MAXX(FILTER(Grp, [GID] = __k), [GCal]) RETURN MAXX(FILTER(Cal, [CalID] = c), [Calendar]),
+		"TimeUnit", VAR __k = [CalendarColumnGroupID] RETURN MAXX(FILTER(Grp, [GID] = __k), [TimeUnit]),
+		"Column", VAR __k = [ColumnID] RETURN MAXX(FILTER(Col, [ColID] = __k), [Column]),
+		"IsPrimary", [IsPrimaryColumn]
+	)
+ORDER BY [Calendar], [TimeUnit], [IsPrimary] DESC, [Column]

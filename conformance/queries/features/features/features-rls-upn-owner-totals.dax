@@ -1,0 +1,10 @@
+// note: under the Owner role: totals, ALL does not restore the hidden stores, COUNTROWS of Store
+// roles: Owner
+EVALUATE
+	ROW(
+		"stores", COUNTROWS(Store),
+		"all stores", CALCULATE(COUNTROWS(Store), ALL(Store)),
+		"sales", [Sales Amount],
+		"all sales", CALCULATE([Sales Amount], ALL(Sales)),
+		"sales rows", COUNTROWS(Sales)
+	)

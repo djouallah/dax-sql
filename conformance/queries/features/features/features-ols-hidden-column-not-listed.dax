@@ -1,0 +1,5 @@
+// note: INFO.VIEW.COLUMNS under a role hiding a column: Sales' visible columns
+// roles: No Cost
+EVALUATE
+	SELECTCOLUMNS(FILTER(INFO.VIEW.COLUMNS(), CONTAINSSTRING([Table], "Sales")), "Column", [Name])
+ORDER BY [Column]

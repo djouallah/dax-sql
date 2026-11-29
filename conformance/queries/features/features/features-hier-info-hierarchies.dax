@@ -1,0 +1,10 @@
+// note: INFO.HIERARCHIES of a model with three tables' user hierarchies: names, their table, hidden or not
+EVALUATE
+	SELECTCOLUMNS(
+		INFO.HIERARCHIES(),
+		"Table", VAR __k = [TableID] RETURN MAXX(FILTER(INFO.TABLES(), [ID] = __k), [Name]),
+		"Hierarchy", [Name],
+		"IsHidden", [IsHidden],
+		"HideMembers", [HideMembers]
+	)
+ORDER BY [Table], [Hierarchy]

@@ -1,0 +1,7 @@
+// note: DATESINPERIOD with the ISO week calendar, two weeks back from a date
+EVALUATE
+	ROW(
+		"dates", COUNTROWS(DATESINPERIOD('ISO Week Calendar', DATE(2025, 1, 15), -2, WEEK)),
+		"sales", CALCULATE([Sales Amount], DATESINPERIOD('ISO Week Calendar', DATE(2025, 1, 15), -2, WEEK)),
+		"first", MINX(DATESINPERIOD('ISO Week Calendar', DATE(2025, 1, 15), -2, WEEK), 'Date'[Date])
+	)

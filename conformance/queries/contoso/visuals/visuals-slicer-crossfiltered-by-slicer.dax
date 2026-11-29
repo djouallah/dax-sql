@@ -1,0 +1,10 @@
+// note: City slicer cross-filtered by a Category slicer through the fact: SUMMARIZECOLUMNS with a COUNTROWS of the fact
+DEFINE
+	VAR __DS0FilterTable = TREATAS({"Clothing"}, 'Category'[Category])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS('Customer'[City], __DS0FilterTable, "CountRowsSales", CALCULATE(COUNTROWS('Sales')))
+	VAR __DS0PrimaryWindowed = TOPN(101, __DS0Core, 'Customer'[City], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	'Customer'[City]

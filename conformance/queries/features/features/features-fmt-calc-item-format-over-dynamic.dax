@@ -1,0 +1,4 @@
+// note: a calculation item with its own format string (Thousands) applied to a measure with a dynamic one: the value only
+EVALUATE
+	SUMMARIZECOLUMNS(Store[Country], "thousands", CALCULATE([Sales Local], Fmt[Fmt] = "Thousands"), "value", [Sales Local])
+ORDER BY Store[Country]

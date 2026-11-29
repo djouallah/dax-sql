@@ -1,0 +1,3 @@
+// note: MIN, MAX and AVERAGEX of a time-only column with a blank
+EVALUATE
+	ROW("min", MIN(Edge[Clock]), "max", MAX(Edge[Clock]), "avg", AVERAGEX(Edge, Edge[Clock]), "count", COUNT(Edge[Clock]), "distinct", DISTINCTCOUNT(Edge[Clock]))

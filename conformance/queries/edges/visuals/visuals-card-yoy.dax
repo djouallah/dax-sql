@@ -1,0 +1,7 @@
+// note: card of a year-over-year % under a Year slicer, and the same card with no year picked
+DEFINE
+	VAR __DS0FilterTable = TREATAS({2024}, 'Date'[Year])
+EVALUATE
+	SUMMARIZECOLUMNS(__DS0FilterTable, "Sales_YoY__", IGNORE('Sales'[Sales YoY %]))
+EVALUATE
+	SUMMARIZECOLUMNS("Sales_YoY__", IGNORE('Sales'[Sales YoY %]))

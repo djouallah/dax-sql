@@ -1,0 +1,5 @@
+// note: START AT on a sort-by column: the query's order is the value's
+EVALUATE
+	VALUES('Date'[Month Name])
+ORDER BY 'Date'[Month Name]
+START AT "January"

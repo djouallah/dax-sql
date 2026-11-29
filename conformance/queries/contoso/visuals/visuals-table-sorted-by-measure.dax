@@ -1,0 +1,13 @@
+// note: table visual sorted by a measure descending (the user clicked the header), the grand total kept first
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Customer'[Customer], "IsGrandTotalRowTotal"),
+			"Sales_Amount", 'Sales'[Sales Amount],
+			"Customers", 'Sales'[Customers]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, [Sales_Amount], 0, 'Customer'[Customer], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, [Sales_Amount] DESC, 'Customer'[Customer]

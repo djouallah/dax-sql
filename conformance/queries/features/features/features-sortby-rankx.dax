@@ -1,0 +1,8 @@
+// note: RANKX over a sort-by column's values, ranking the text itself and ranking its sort-by number
+EVALUATE
+	ADDCOLUMNS(
+		VALUES('Date'[Day Name]),
+		"rank text", RANKX(ALL('Date'[Day Name]), CALCULATE(SELECTEDVALUE('Date'[Day Name])), , ASC),
+		"rank order", RANKX(ALL('Date'[Day Name]), CALCULATE(MIN('Date'[Day of Week])), , ASC)
+	)
+ORDER BY 'Date'[Day Name]

@@ -1,0 +1,5 @@
+// note: the Fmt calculation group over a visible measure under a role hiding Cost
+// roles: No Cost
+EVALUATE
+	SUMMARIZECOLUMNS(Fmt[Ordinal], Fmt[Fmt], "local", [Sales Local])
+ORDER BY Fmt[Ordinal]

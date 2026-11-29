@@ -1,0 +1,7 @@
+// note: DATEADD by a week at date level: each day against the same weekday a week before
+EVALUATE
+	CALCULATETABLE(
+		SUMMARIZECOLUMNS('Date'[Date], "Sales", [Sales Amount], "PW", [Sales PW]),
+		'Date'[Week] IN {202402, 202501}
+	)
+ORDER BY 'Date'[Date]

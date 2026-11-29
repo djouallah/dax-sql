@@ -1,0 +1,9 @@
+"ProductKey","Product","Category","Subcategory","Color","Color Order","List Price"
+1,"Road Bike","Bikes","Road","Red",1,1000
+2,"Mountain Bike","Bikes","Mountain","Black",3,800
+3,"Kids Bike","Bikes","Mountain","Blue",2,300
+4,"Jersey","Clothing","Tops","Red",1,50
+5,"Cap","Clothing","Headwear","Blue",2,20
+6,"Beanie","Clothing","Headwear","Black",3,15
+7,"Helmet","Accessories","Safety","White",4,60
+8,"Lock","Accessories","Security",,5,25

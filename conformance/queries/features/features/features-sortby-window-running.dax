@@ -1,0 +1,9 @@
+// note: WINDOW from the first to the current row over Day Name, ordered by Day Name and by Day of Week: two running totals
+EVALUATE
+	SUMMARIZECOLUMNS(
+		'Date'[Day of Week], 'Date'[Day Name],
+		"Sales", [Sales Amount],
+		"running by name", SUMX(WINDOW(1, ABS, 0, REL, SUMMARIZE(ALLSELECTED('Date'), 'Date'[Day Name], 'Date'[Day of Week]), ORDERBY('Date'[Day Name], ASC)), [Sales Amount]),
+		"running by order", SUMX(WINDOW(1, ABS, 0, REL, SUMMARIZE(ALLSELECTED('Date'), 'Date'[Day Name], 'Date'[Day of Week]), ORDERBY('Date'[Day of Week], ASC)), [Sales Amount])
+	)
+ORDER BY 'Date'[Day of Week]

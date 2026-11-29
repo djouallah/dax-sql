@@ -1,0 +1,14 @@
+// note: matrix with totals under a role (Paris): totals are of the rows the role keeps
+// roles: Paris
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Customer'[Customer], "IsGrandTotalRowTotal", 'Product'[Name], "IsDM1Total"),
+			"Sales_Amount", 'Sales'[Sales Amount],
+			"All_Sales", 'Sales'[All Sales]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'Customer'[Customer], 1, [IsDM1Total], 0, 'Product'[Name], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Customer'[Customer], [IsDM1Total] DESC, 'Product'[Name]

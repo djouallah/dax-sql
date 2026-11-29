@@ -1,0 +1,11 @@
+// note: multi-row card: several measures, one row, a slicer on Color
+DEFINE
+	VAR __DS0FilterTable = TREATAS({"Red", "Blue"}, 'Product'[Color])
+EVALUATE
+	SUMMARIZECOLUMNS(
+		__DS0FilterTable,
+		"Sales_Amount", IGNORE('Sales'[Sales Amount]),
+		"Orders", IGNORE('Sales'[Orders]),
+		"Customers", IGNORE('Sales'[Customers]),
+		"Return_Rate", IGNORE('Sales'[Return Rate])
+	)

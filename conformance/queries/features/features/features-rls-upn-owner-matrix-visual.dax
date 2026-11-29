@@ -1,0 +1,14 @@
+// note: a matrix visual under the Owner role: Geography levels with totals of the rows the role keeps
+// roles: Owner
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Store'[Country], "IsGrandTotalRowTotal", 'Store'[City], "IsDM1Total"),
+			"Sales_Amount", 'Sales'[Sales Amount],
+			"Sales_YTD", 'Sales'[Sales YTD]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'Store'[Country], 1, [IsDM1Total], 0, 'Store'[City], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Store'[Country], [IsDM1Total] DESC, 'Store'[City]

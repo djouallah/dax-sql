@@ -1,0 +1,12 @@
+// note: INFO.OBJECTTRANSLATIONS: each translated caption, description and display folder, by culture
+DEFINE
+	VAR Cu = SELECTCOLUMNS(INFO.CULTURES(), "CuID", [ID], "Culture", [Name])
+EVALUATE
+	SELECTCOLUMNS(
+		INFO.OBJECTTRANSLATIONS(),
+		"Culture", VAR __k = [CultureID] RETURN MAXX(FILTER(Cu, [CuID] = __k), [Culture]),
+		"ObjectType", [ObjectType],
+		"Property", [Property],
+		"Value", [Value]
+	)
+ORDER BY [Culture], [ObjectType], [Property], [Value]

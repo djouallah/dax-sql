@@ -4,21 +4,26 @@ Nothing here blocks a release.
 
 # Conformance queries still to write (each against Power BI's answer)
 
-- [ ] The DAX Power BI's own visuals send: queries captured from Performance Analyzer (`__DS0`
+- [x] The DAX Power BI's own visuals send: queries captured from Performance Analyzer (`__DS0`
   variables, TOPN with ROLLUPADDISSUBTOTAL for totals, KEEPFILTERS(TREATAS(...)) slicers,
   START AT paging, IGNORE and NONVISUAL together), over the suite's models.
-- [ ] Model features no model here has (each a change to a model, as `limits` got detail rows
-  and format string definitions):
-  - [ ] user hierarchies, and ISINSCOPE / ISFILTERED on their levels;
-  - [ ] calendar-based time intelligence (week calendars, custom periods);
-  - [ ] auto date/time tables;
-  - [ ] dynamic format strings on measures;
-  - [ ] perspectives, translations and cultures;
-  - [ ] field parameters of several columns.
-- [ ] Security: row-level security keyed on USERPRINCIPALNAME(); object-level security on measures.
-- [ ] Data, not only queries: time-only columns, dates before 1900, very long text, one column
-  loaded with mixed types.
-- [ ] Sort-by columns (Month Name by month number) under ORDER BY, TOPN, RANKX and the window
+  Family `visuals` of contoso and edges (50 queries).
+- [x] Model features no model here has: the `features` model (compatibility level 1701, for
+  calendars), its queries in `queries/features/features`:
+  - [x] user hierarchies, and ISINSCOPE / ISFILTERED on their levels;
+  - [x] calendar-based time intelligence (week calendars, custom periods);
+  - not Direct Lake: auto date/time tables (a Direct Lake model has none);
+  - [x] dynamic format strings on measures (read through a calculation item's
+    SELECTEDMEASUREFORMATSTRING and INFO; a query's cells carry no format);
+  - [x] perspectives, translations and cultures (what a query sees: INFO.*, USERCULTURE, and a
+    translated caption is not a name; a query cannot pick a perspective or a culture);
+  - [x] field parameters of several columns.
+- [x] Security: row-level security keyed on USERPRINCIPALNAME(); object-level security on measures.
+  TMSL has no permission on a measure: the queries hide the column a measure reaches.
+- [x] Data, not only queries: time-only columns, dates before 1900, very long text.
+  The time-only column is a timestamp on 1899-12-30 (Delta has no time type).
+  - not Direct Lake: one column loaded with mixed types (a Delta column has one type).
+- [x] Sort-by columns (Month Name by month number) under ORDER BY, TOPN, RANKX and the window
   functions.
 
 # Polars (2.2.0, polars.yml green 2026-11-28)

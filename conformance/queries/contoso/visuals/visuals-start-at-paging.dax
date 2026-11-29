@@ -1,0 +1,9 @@
+// note: the next window of a scrolled table: the same core, ORDER BY with START AT the last row shown
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS('Customer'[Customer], 'Customer'[City], "Sales_Amount", 'Sales'[Sales Amount])
+EVALUATE
+	__DS0Core
+ORDER BY
+	'Customer'[Customer], 'Customer'[City]
+START AT "Bob", "London"

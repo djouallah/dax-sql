@@ -1,0 +1,13 @@
+// note: matrix Brand > Product with Share In Scope (ISINSCOPE per level): the subtotal and grand total rows take other branches
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Product'[Brand], "IsGrandTotalRowTotal", 'Product'[Product], "IsDM1Total"),
+			"Sales_Amount", 'Sales'[Sales Amount],
+			"Share_In_Scope", 'Sales'[Share In Scope]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'Product'[Brand], 1, [IsDM1Total], 0, 'Product'[Product], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Product'[Brand], [IsDM1Total] DESC, 'Product'[Product]

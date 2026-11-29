@@ -1,0 +1,4 @@
+// note: TOTALWTD over the ISO week calendar by Day Name (an associated column of dayOfWeek, sorted by Day of Week) under one week
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Day of Week], 'Date'[Day Name], TREATAS({202409}, 'Date'[Week]), "Sales", [Sales Amount], "WTD", [Sales WTD])
+ORDER BY 'Date'[Day of Week]

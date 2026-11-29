@@ -1,0 +1,10 @@
+// note: arithmetic on a time-only column: plus an hour past midnight, as a number (a fraction of a day), differences in seconds
+EVALUATE
+	SELECTCOLUMNS(
+		Edge,
+		"Id", Edge[Id],
+		"plus 1h", Edge[Clock] + TIME(1, 0, 0),
+		"as number", CONVERT(Edge[Clock], DOUBLE),
+		"seconds from noon", DATEDIFF(TIME(12, 0, 0), Edge[Clock], SECOND)
+	)
+ORDER BY [Id]

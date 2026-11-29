@@ -1,0 +1,10 @@
+// note: dates around Power BI's day zero (1899-12-30) as numbers: negative before it, 1900-03-01 and the missing 1900-02-29
+EVALUATE
+	SELECTCOLUMNS(
+		Edge,
+		"Id", Edge[Id],
+		"double", CONVERT(Edge[Old Date], DOUBLE),
+		"int", INT(Edge[Old Date]),
+		"days to 1900-03-01", DATEDIFF(Edge[Old Date], DATE(1900, 3, 1), DAY)
+	)
+ORDER BY [Id]

@@ -1,0 +1,11 @@
+// note: a visual with the Metric parameter (Quantity picked) as its value and the Axis parameter (Subcategory picked) as its axis
+DEFINE
+	VAR __DS0FilterTable = TREATAS({"'Product'[Subcategory]"}, 'Axis'[Axis Fields])
+	VAR __DS0FilterTable2 = TREATAS({"'Sales'[Total Quantity]"}, 'Metric'[Metric Fields])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS('Product'[Subcategory], __DS0FilterTable, __DS0FilterTable2, "Total_Quantity", 'Sales'[Total Quantity], "Metric", 'Sales'[Metric])
+	VAR __DS0PrimaryWindowed = TOPN(1001, __DS0Core, [Total_Quantity], 0, 'Product'[Subcategory], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[Total_Quantity] DESC, 'Product'[Subcategory]

@@ -1,0 +1,5 @@
+// note: a role hiding the Access table: naming it fails
+// roles: No Access Table
+// expect: error
+EVALUATE
+	ROW("n", COUNTROWS(Access))

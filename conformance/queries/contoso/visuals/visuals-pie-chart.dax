@@ -1,0 +1,8 @@
+// note: pie chart by Category, sorted by its measure
+DEFINE
+	VAR __DS0Core = SUMMARIZECOLUMNS('Category'[Category], "Quantity", 'Sales'[Quantity])
+	VAR __DS0PrimaryWindowed = TOPN(1001, __DS0Core, [Quantity], 0, 'Category'[Category], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[Quantity] DESC, 'Category'[Category]

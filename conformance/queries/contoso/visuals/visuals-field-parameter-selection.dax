@@ -1,0 +1,14 @@
+// note: a visual on a field parameter with Color selected: Power BI groups by the selected field, the parameter's own column filtered by TREATAS
+DEFINE
+	VAR __DS0FilterTable = TREATAS({"'Product'[Color]"}, 'Fields'[Fields Fields])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Product'[Color], "IsGrandTotalRowTotal"),
+			__DS0FilterTable,
+			"Sales_Amount", 'Sales'[Sales Amount]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'Product'[Color], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Product'[Color]

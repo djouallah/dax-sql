@@ -1,0 +1,12 @@
+// note: INFO.FORMATSTRINGDEFINITIONS: the expression of each measure's and calculation item's dynamic format string
+DEFINE
+	VAR M = SELECTCOLUMNS(INFO.MEASURES(), "MID", [ID], "MName", [Name])
+	VAR I = SELECTCOLUMNS(INFO.CALCULATIONITEMS(), "IID", [ID], "IName", [Name])
+EVALUATE
+	SELECTCOLUMNS(
+		INFO.FORMATSTRINGDEFINITIONS(),
+		"ObjectType", [ObjectType],
+		"Object", IF([ObjectType] = 8, VAR __k = [ObjectID] RETURN MAXX(FILTER(M, [MID] = __k), [MName]), VAR __k = [ObjectID] RETURN MAXX(FILTER(I, [IID] = __k), [IName])),
+		"Expression", [Expression]
+	)
+ORDER BY [ObjectType], [Object]

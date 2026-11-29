@@ -1,0 +1,15 @@
+// note: a table visual with the Fmt calculation group picked in a slicer (Formatted): every measure's cell is its formatted text
+DEFINE
+	VAR __DS0FilterTable = TREATAS({"Formatted"}, 'Fmt'[Fmt])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Store'[Country], "IsGrandTotalRowTotal"),
+			__DS0FilterTable,
+			"Sales_Local", 'Sales'[Sales Local],
+			"Margin__", 'Sales'[Margin %]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'Store'[Country], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Store'[Country]

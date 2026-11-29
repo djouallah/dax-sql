@@ -1,0 +1,4 @@
+// note: Quarter Name (associated with the Gregorian quarter, sorted by Quarter) in a QTD visual
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Quarter Name], 'Date'[Quarter], "Sales", [Sales Amount], "QTD", [Sales QTD], "YTD", [Sales YTD])
+ORDER BY 'Date'[Quarter]

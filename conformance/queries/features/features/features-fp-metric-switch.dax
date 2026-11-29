@@ -1,0 +1,6 @@
+// note: the measure field parameter: Metric's SWITCH on the selected order, by Metric (each row selects one), then with none selected
+EVALUATE
+	SUMMARIZECOLUMNS(Metric[Metric Order], Metric[Metric], "v", [Metric])
+ORDER BY Metric[Metric Order]
+EVALUATE
+	ROW("v", [Metric])

@@ -1,0 +1,8 @@
+// note: a window function over a sort-by column alone with no ORDERBY: which order it takes (the value's, or the sort-by column's)
+EVALUATE
+	ADDCOLUMNS(
+		VALUES(Product[Color]),
+		"rownumber", ROWNUMBER(ALL(Product[Color])),
+		"prev", SELECTCOLUMNS(OFFSET(-1, ALL(Product[Color])), "c", Product[Color])
+	)
+ORDER BY Product[Color]

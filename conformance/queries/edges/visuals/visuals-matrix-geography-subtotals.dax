@@ -1,0 +1,14 @@
+// note: matrix Region > Country > Store with subtotals at each level; sales of a store key no store has (the blank row)
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Region'[Region], "IsGrandTotalRowTotal", 'Country'[Country], "IsDM1Total", 'Store'[Store], "IsDM2Total"),
+			"Sales_Amount", 'Sales'[Sales Amount],
+			"Lines", 'Sales'[Lines]
+		)
+	VAR __DS0PrimaryWindowed =
+		TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'Region'[Region], 1, [IsDM1Total], 0, 'Country'[Country], 1, [IsDM2Total], 0, 'Store'[Store], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Region'[Region], [IsDM1Total] DESC, 'Country'[Country], [IsDM2Total] DESC, 'Store'[Store]

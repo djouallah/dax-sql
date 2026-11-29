@@ -1,0 +1,8 @@
+// note: INFO.CALENDARS: the two calendars defined on the Date table
+EVALUATE
+	SELECTCOLUMNS(
+		INFO.CALENDARS(),
+		"Calendar", [Name],
+		"Table", VAR __k = [TableID] RETURN MAXX(FILTER(INFO.TABLES(), [ID] = __k), [Name])
+	)
+ORDER BY [Calendar]

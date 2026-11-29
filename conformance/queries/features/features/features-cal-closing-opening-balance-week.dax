@@ -1,0 +1,8 @@
+// note: CLOSINGBALANCEWEEK and OPENINGBALANCEWEEK with the ISO week calendar, by week
+EVALUATE
+	SUMMARIZECOLUMNS(
+		'Date'[Week],
+		"closing", CLOSINGBALANCEWEEK([Total Quantity], 'ISO Week Calendar'),
+		"opening", OPENINGBALANCEWEEK([Total Quantity], 'ISO Week Calendar')
+	)
+ORDER BY 'Date'[Week]

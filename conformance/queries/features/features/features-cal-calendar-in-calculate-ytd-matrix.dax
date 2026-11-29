@@ -1,0 +1,16 @@
+// note: a matrix by ISO week and Day Name with week-to-date, year-to-date and previous week, all from model measures
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL(ROLLUPGROUP('Date'[Week Name], 'Date'[Week]), "IsGrandTotalRowTotal", ROLLUPGROUP('Date'[Day Name], 'Date'[Day of Week]), "IsDM1Total"),
+			TREATAS({2025}, 'Date'[Week Year]),
+			TREATAS({202501, 202504}, 'Date'[Week]),
+			"Sales_Amount", 'Sales'[Sales Amount],
+			"Sales_WTD", 'Sales'[Sales WTD],
+			"Sales_Week_YTD", 'Sales'[Sales Week YTD],
+			"Sales_Previous_Week", 'Sales'[Sales Previous Week]
+		)
+EVALUATE
+	__DS0Core
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Date'[Week], 'Date'[Week Name], [IsDM1Total] DESC, 'Date'[Day of Week], 'Date'[Day Name]

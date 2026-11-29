@@ -1,0 +1,7 @@
+// note: SUMMARIZECOLUMNS by Month Name alone, ordered by it, and by Month Name with its sort-by column ordered by that
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Month Name], "Sales", [Sales Amount])
+ORDER BY 'Date'[Month Name]
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Month Name], 'Date'[Month Number], "Sales", [Sales Amount])
+ORDER BY 'Date'[Month Number]

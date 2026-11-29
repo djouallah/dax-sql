@@ -1,0 +1,8 @@
+// note: clustered bar chart, one axis, sorted by its measure descending (TOPN 1001 window)
+DEFINE
+	VAR __DS0Core = SUMMARIZECOLUMNS('Product'[Name], "Sales_Amount", 'Sales'[Sales Amount])
+	VAR __DS0PrimaryWindowed = TOPN(1001, __DS0Core, [Sales_Amount], 0, 'Product'[Name], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[Sales_Amount] DESC, 'Product'[Name]

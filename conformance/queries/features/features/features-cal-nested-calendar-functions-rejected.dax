@@ -1,0 +1,4 @@
+// note: calendar-based time intelligence functions cannot be nested (PREVIOUSDAY of PREVIOUSMONTH of a calendar)
+// expect: error
+EVALUATE
+	ROW("x", CALCULATE([Sales Amount], PREVIOUSDAY(PREVIOUSMONTH('Gregorian Calendar'))))

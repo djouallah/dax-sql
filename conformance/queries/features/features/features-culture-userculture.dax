@@ -1,0 +1,3 @@
+// note: USERCULTURE (the connection's culture, not one of the model's translations) and the model's culture as INFO.MODEL gives it
+EVALUATE
+	ROW("user culture", USERCULTURE(), "model culture", MAXX(INFO.MODEL(), [Culture]))

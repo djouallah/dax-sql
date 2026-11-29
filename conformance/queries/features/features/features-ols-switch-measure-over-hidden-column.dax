@@ -1,0 +1,5 @@
+// note: Metric names Margin in a SWITCH branch: the measure fails even where the branch taken is Sales Amount
+// roles: No Cost
+// expect: error
+EVALUATE
+	CALCULATETABLE(ROW("metric", [Metric]), Metric[Metric] = "Amount")

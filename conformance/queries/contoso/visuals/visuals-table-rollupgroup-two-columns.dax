@@ -1,0 +1,13 @@
+// note: table visual of two columns from two tables: ROLLUPGROUP inside ROLLUPADDISSUBTOTAL gives one grand total, no subtotals
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL(ROLLUPGROUP('Category'[Category], 'Product'[Color]), "IsGrandTotalRowTotal"),
+			"Sales_Amount", 'Sales'[Sales Amount],
+			"Orders", 'Sales'[Orders]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'Category'[Category], 1, 'Product'[Color], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Category'[Category], 'Product'[Color]

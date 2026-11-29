@@ -1,0 +1,13 @@
+// note: Brand slicer cross-filtered by a Segment slicer: Customer filters Sales both ways, Sales does not filter Product, so the count measure decides
+DEFINE
+	VAR __DS0FilterTable = TREATAS({"Wholesale"}, 'Customer'[Segment])
+	VAR __DS0Core = SUMMARIZECOLUMNS('Product'[Brand], __DS0FilterTable, "CountRowsSales", CALCULATE(COUNTROWS('Sales')))
+	VAR __DS0PrimaryWindowed = TOPN(101, __DS0Core, 'Product'[Brand], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	'Product'[Brand]
+EVALUATE
+	TOPN(101, SUMMARIZECOLUMNS('Product'[Brand], __DS0FilterTable), 'Product'[Brand], 1)
+ORDER BY
+	'Product'[Brand]

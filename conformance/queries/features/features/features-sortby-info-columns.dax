@@ -1,0 +1,10 @@
+// note: INFO.COLUMNS' SortByColumnID: which column each column sorts by
+DEFINE
+	VAR C = SELECTCOLUMNS(INFO.COLUMNS(), "CID", [ID], "CName", [ExplicitName])
+EVALUATE
+	SELECTCOLUMNS(
+		FILTER(INFO.COLUMNS(), NOT ISBLANK([SortByColumnID])),
+		"Column", [ExplicitName],
+		"Sort By", VAR __k = [SortByColumnID] RETURN MAXX(FILTER(C, [CID] = __k), [CName])
+	)
+ORDER BY [Column]

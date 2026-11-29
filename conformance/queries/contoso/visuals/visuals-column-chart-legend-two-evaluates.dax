@@ -1,0 +1,19 @@
+// note: stacked column chart, Year axis and Category legend: the series' EVALUATE, then the body with the series as a column index
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS('Date'[Year], 'Category'[Category], "Sales_Amount", 'Sales'[Sales Amount])
+	VAR __DS0Primary = TOPN(3502, SUMMARIZE(__DS0Core, 'Date'[Year]), 'Date'[Year], 1)
+	VAR __DS0Secondary = TOPN(60, SUMMARIZE(__DS0Core, 'Category'[Category]), 'Category'[Category], 1)
+	VAR __DS0BodyLimited =
+		NATURALLEFTOUTERJOIN(
+			__DS0Primary,
+			SUBSTITUTEWITHINDEX(__DS0Core, "ColumnIndex", __DS0Secondary, 'Category'[Category], ASC)
+		)
+EVALUATE
+	__DS0Secondary
+ORDER BY
+	'Category'[Category]
+EVALUATE
+	__DS0BodyLimited
+ORDER BY
+	'Date'[Year], [ColumnIndex]

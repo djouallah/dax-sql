@@ -1,0 +1,22 @@
+// note: INFO.PERSPECTIVECOLUMNS and INFO.PERSPECTIVEMEASURES: the columns and measures in each perspective
+DEFINE
+	VAR P = SELECTCOLUMNS(INFO.PERSPECTIVES(), "PID", [ID], "Perspective", [Name])
+	VAR PT = SELECTCOLUMNS(INFO.PERSPECTIVETABLES(), "PTID", [ID], "PTP", [PerspectiveID])
+	VAR C = SELECTCOLUMNS(INFO.COLUMNS(), "CID", [ID], "CName", [ExplicitName])
+	VAR M = SELECTCOLUMNS(INFO.MEASURES(), "MID", [ID], "MName", [Name])
+EVALUATE
+	UNION(
+		SELECTCOLUMNS(
+			INFO.PERSPECTIVECOLUMNS(),
+			"Perspective", VAR pid = VAR __k = [PerspectiveTableID] RETURN MAXX(FILTER(PT, [PTID] = __k), [PTP]) RETURN MAXX(FILTER(P, [PID] = pid), [Perspective]),
+			"Kind", "column",
+			"Object", VAR __k = [ColumnID] RETURN MAXX(FILTER(C, [CID] = __k), [CName])
+		),
+		SELECTCOLUMNS(
+			INFO.PERSPECTIVEMEASURES(),
+			"Perspective", VAR pid = VAR __k = [PerspectiveTableID] RETURN MAXX(FILTER(PT, [PTID] = __k), [PTP]) RETURN MAXX(FILTER(P, [PID] = pid), [Perspective]),
+			"Kind", "measure",
+			"Object", VAR __k = [MeasureID] RETURN MAXX(FILTER(M, [MID] = __k), [MName])
+		)
+	)
+ORDER BY [Perspective], [Kind], [Object]

@@ -1,0 +1,28 @@
+// note: matrix with a calculation group on columns (sorted by its Ordinal, so the ordinal is grouped too), three items picked in the filter pane
+DEFINE
+	VAR __DS0FilterTable = TREATAS({"Current", "YTD", "PY"}, 'Time Calc'[Time Calc])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Date'[Year], "IsGrandTotalRowTotal", 'Date'[Quarter], "IsDM1Total"),
+			'Time Calc'[Ordinal],
+			'Time Calc'[Time Calc],
+			__DS0FilterTable,
+			"Sales_Amount", 'Sales'[Sales Amount]
+		)
+	VAR __DS0Primary =
+		TOPN(102, SUMMARIZE(__DS0Core, 'Date'[Year], [IsGrandTotalRowTotal], 'Date'[Quarter], [IsDM1Total]), [IsGrandTotalRowTotal], 0, 'Date'[Year], 1, [IsDM1Total], 0, 'Date'[Quarter], 1)
+	VAR __DS0Secondary =
+		TOPN(102, SUMMARIZE(__DS0Core, 'Time Calc'[Ordinal], 'Time Calc'[Time Calc]), 'Time Calc'[Ordinal], 1, 'Time Calc'[Time Calc], 1)
+	VAR __DS0BodyLimited =
+		NATURALLEFTOUTERJOIN(
+			__DS0Primary,
+			SUBSTITUTEWITHINDEX(__DS0Core, "ColumnIndex", __DS0Secondary, 'Time Calc'[Ordinal], ASC, 'Time Calc'[Time Calc], ASC)
+		)
+EVALUATE
+	__DS0Secondary
+ORDER BY
+	'Time Calc'[Ordinal], 'Time Calc'[Time Calc]
+EVALUATE
+	__DS0BodyLimited
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Date'[Year], [IsDM1Total] DESC, 'Date'[Quarter], [ColumnIndex]

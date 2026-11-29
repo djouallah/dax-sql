@@ -1,0 +1,6 @@
+// note: the supported form of nesting: PREVIOUSDAY of the calendar inside CALCULATETABLE filtered by PREVIOUSMONTH
+EVALUATE
+	CALCULATETABLE(
+		ROW("prev day of prev month", CONCATENATEX(CALCULATETABLE(PREVIOUSDAY('Gregorian Calendar'), PREVIOUSMONTH('Gregorian Calendar')), FORMAT('Date'[Date], "yyyy-mm-dd"), ",")),
+		'Date'[Month] = 202501
+	)

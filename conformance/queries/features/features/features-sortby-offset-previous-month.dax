@@ -1,0 +1,9 @@
+// note: OFFSET -1 in a visual's grouping by Month Name and its sort-by column: the previous month by name and by number
+EVALUATE
+	SUMMARIZECOLUMNS(
+		'Date'[Month Name], 'Date'[Month Number],
+		"Sales", [Sales Amount],
+		"prev by name", CALCULATE([Sales Amount], OFFSET(-1, SUMMARIZE(ALLSELECTED('Date'), 'Date'[Month Name], 'Date'[Month Number]), ORDERBY('Date'[Month Name], ASC))),
+		"prev by number", CALCULATE([Sales Amount], OFFSET(-1, SUMMARIZE(ALLSELECTED('Date'), 'Date'[Month Name], 'Date'[Month Number]), ORDERBY('Date'[Month Number], ASC)))
+	)
+ORDER BY 'Date'[Month Number]

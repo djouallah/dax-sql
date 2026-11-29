@@ -1,0 +1,8 @@
+// note: INDEX 1 and -1 over a sort-by column, with ORDERBY the column and with no ORDERBY
+EVALUATE
+	ROW(
+		"first by name", SELECTCOLUMNS(INDEX(1, ALL('Date'[Month Name]), ORDERBY('Date'[Month Name], ASC)), "m", 'Date'[Month Name]),
+		"last by name", SELECTCOLUMNS(INDEX(-1, ALL('Date'[Month Name]), ORDERBY('Date'[Month Name], ASC)), "m", 'Date'[Month Name]),
+		"first default", SELECTCOLUMNS(INDEX(1, ALL('Date'[Month Name])), "m", 'Date'[Month Name]),
+		"first day default", SELECTCOLUMNS(INDEX(1, ALL('Date'[Day Name])), "d", 'Date'[Day Name])
+	)

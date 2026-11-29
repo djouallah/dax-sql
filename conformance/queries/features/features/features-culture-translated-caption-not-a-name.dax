@@ -1,0 +1,4 @@
+// note: a translated caption is not a name DAX resolves: the French caption of Sales Amount
+// expect: error
+EVALUATE
+	ROW("x", [Montant des ventes])

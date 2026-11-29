@@ -1,0 +1,17 @@
+// note: matrix on the Geography hierarchy (Country > City > Store) with subtotals, the share of the parent level
+DEFINE
+	MEASURE Sales[Geo Share] =
+		SWITCH(
+			TRUE(),
+			ISINSCOPE(Store[Store]), DIVIDE([Sales Amount], CALCULATE([Sales Amount], REMOVEFILTERS(Store[Store]))),
+			ISINSCOPE(Store[City]), DIVIDE([Sales Amount], CALCULATE([Sales Amount], REMOVEFILTERS(Store[City]))),
+			ISINSCOPE(Store[Country]), DIVIDE([Sales Amount], CALCULATE([Sales Amount], REMOVEFILTERS(Store[Country]))),
+			1
+		)
+EVALUATE
+	SUMMARIZECOLUMNS(
+		ROLLUPADDISSUBTOTAL(Store[Country], "T0", Store[City], "T1", Store[Store], "T2"),
+		"Sales", [Sales Amount],
+		"Share", [Geo Share]
+	)
+ORDER BY [T0] DESC, Store[Country], [T1] DESC, Store[City], [T2] DESC, Store[Store]

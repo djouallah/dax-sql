@@ -1,0 +1,12 @@
+// note: dates before 1900 (and 9999-12-31): YEAR, MONTH, DAY, WEEKDAY, WEEKNUM and FORMAT
+EVALUATE
+	SELECTCOLUMNS(
+		Edge,
+		"Id", Edge[Id],
+		"Old Date", Edge[Old Date],
+		"y", YEAR(Edge[Old Date]), "m", MONTH(Edge[Old Date]), "d", DAY(Edge[Old Date]),
+		"wd", WEEKDAY(Edge[Old Date], 2),
+		"wk", WEEKNUM(Edge[Old Date], 21),
+		"fmt", FORMAT(Edge[Old Date], "yyyy-mm-dd dddd")
+	)
+ORDER BY [Id]

@@ -1,0 +1,38 @@
+// note: matrix Category > Color on rows and Year > Quarter on columns, subtotals at every level of both axes, a slicer on Customer City
+DEFINE
+	VAR __DS0FilterTable = TREATAS({"Paris", "London"}, 'Customer'[City])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Category'[Category], "IsGrandTotalRowTotal", 'Product'[Color], "IsDM1Total"),
+			ROLLUPADDISSUBTOTAL('Date'[Year], "IsGrandTotalColumnTotal", 'Date'[Quarter], "IsDM3Total"),
+			__DS0FilterTable,
+			"Sales_Amount", 'Sales'[Sales Amount]
+		)
+	VAR __DS0Primary =
+		TOPN(
+			102,
+			SUMMARIZE(__DS0Core, 'Category'[Category], [IsGrandTotalRowTotal], 'Product'[Color], [IsDM1Total]),
+			[IsGrandTotalRowTotal], 0, 'Category'[Category], 1, [IsDM1Total], 0, 'Product'[Color], 1
+		)
+	VAR __DS0Secondary =
+		TOPN(
+			102,
+			SUMMARIZE(__DS0Core, 'Date'[Year], [IsGrandTotalColumnTotal], 'Date'[Quarter], [IsDM3Total]),
+			[IsGrandTotalColumnTotal], 1, 'Date'[Year], 1, [IsDM3Total], 1, 'Date'[Quarter], 1
+		)
+	VAR __DS0BodyLimited =
+		NATURALLEFTOUTERJOIN(
+			__DS0Primary,
+			SUBSTITUTEWITHINDEX(
+				__DS0Core, "ColumnIndex", __DS0Secondary,
+				[IsGrandTotalColumnTotal], ASC, 'Date'[Year], ASC, [IsDM3Total], ASC, 'Date'[Quarter], ASC
+			)
+		)
+EVALUATE
+	__DS0Secondary
+ORDER BY
+	[IsGrandTotalColumnTotal], 'Date'[Year], [IsDM3Total], 'Date'[Quarter]
+EVALUATE
+	__DS0BodyLimited
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Category'[Category], [IsDM1Total] DESC, 'Product'[Color], [ColumnIndex]

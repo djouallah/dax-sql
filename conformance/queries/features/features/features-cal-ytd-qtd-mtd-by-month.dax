@@ -1,0 +1,4 @@
+// note: TOTALYTD, TOTALQTD and TOTALMTD with the Gregorian calendar by month, on a sparse date table (weeks of 2024 and 2025)
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Month], "Sales", [Sales Amount], "YTD", [Sales YTD], "QTD", [Sales QTD], "MTD", [Sales MTD])
+ORDER BY 'Date'[Month]

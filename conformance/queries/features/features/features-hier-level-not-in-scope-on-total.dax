@@ -1,0 +1,10 @@
+// note: Level and Share of Parent in a ROW (no grouping) and grouped by a column outside the hierarchy
+EVALUATE
+	UNION(
+		ROW("Group", "none", "L", [Level], "S", [Share of Parent]),
+		SELECTCOLUMNS(
+			SUMMARIZECOLUMNS(Store[Country], "Lv", [Level], "Sh", [Share of Parent]),
+			"Group", Store[Country], "L", [Lv], "S", [Sh]
+		)
+	)
+ORDER BY [Group]

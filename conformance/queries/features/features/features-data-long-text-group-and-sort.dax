@@ -1,0 +1,4 @@
+// note: grouping by a long-text column and ordering by it, with the empty text and the blank
+EVALUATE
+	SUMMARIZECOLUMNS(Edge[Long Text], "rows", COUNTROWS(Edge), "ids", CONCATENATEX(Edge, Edge[Id], ",", Edge[Id], ASC))
+ORDER BY Edge[Long Text]

@@ -1,0 +1,4 @@
+// note: TOTALWTD with the Gregorian calendar, which has no week category
+// expect: error
+EVALUATE
+	ROW("x", TOTALWTD([Sales Amount], 'Gregorian Calendar'))

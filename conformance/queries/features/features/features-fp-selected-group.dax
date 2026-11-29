@@ -1,0 +1,8 @@
+// note: SELECTEDVALUE of the Axis Group column under selections of one, two of a group, and two groups
+EVALUATE
+	ROW(
+		"one", CALCULATE(SELECTEDVALUE(Axis[Axis Group], "many"), Axis[Axis] = "City"),
+		"same group", CALCULATE(SELECTEDVALUE(Axis[Axis Group], "many"), Axis[Axis] IN {"Country", "City"}),
+		"two groups", CALCULATE(SELECTEDVALUE(Axis[Axis Group], "many"), Axis[Axis] IN {"Country", "Category"}),
+		"count", CALCULATE(COUNTROWS(Axis), Axis[Axis Group] = "Product")
+	)

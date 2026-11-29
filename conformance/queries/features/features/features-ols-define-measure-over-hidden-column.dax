@@ -1,0 +1,7 @@
+// note: a query measure over the hidden column fails like a model one
+// roles: No Cost
+// expect: error
+DEFINE
+	MEASURE Sales[Cost Q] = SUM(Sales[Cost])
+EVALUATE
+	ROW("c", [Cost Q])

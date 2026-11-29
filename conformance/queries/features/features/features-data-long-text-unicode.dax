@@ -1,0 +1,9 @@
+// note: the accented 5 500-character value: UNICODE of its first character, LEN, UPPER's tail, and a count of one letter
+EVALUATE
+	SELECTCOLUMNS(
+		FILTER(Edge, Edge[Id] = 6),
+		"first", UNICODE(Edge[Long Text]),
+		"len", LEN(Edge[Long Text]),
+		"upper tail", RIGHT(UPPER(Edge[Long Text]), 11),
+		"umlauts", LEN(Edge[Long Text]) - LEN(SUBSTITUTE(Edge[Long Text], "ü", ""))
+	)

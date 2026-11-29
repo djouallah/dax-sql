@@ -1,0 +1,8 @@
+// note: ORDER BY a column with dates from 1066 to 9999, MIN and MAX of it, and DATEDIFF across it in years
+EVALUATE
+	ADDCOLUMNS(
+		SELECTCOLUMNS(Edge, "Label", Edge[Label], "Old Date", Edge[Old Date]),
+		"min", MIN(Edge[Old Date]),
+		"years after min", DATEDIFF(MIN(Edge[Old Date]), [Old Date], YEAR)
+	)
+ORDER BY [Old Date]

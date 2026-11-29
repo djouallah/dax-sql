@@ -1,0 +1,9 @@
+// note: INFO.MEASURES' FormatString and whether a dynamic format string is attached, for the measures that have one or the other
+EVALUATE
+	SELECTCOLUMNS(
+		FILTER(INFO.MEASURES(), NOT ISBLANK([FormatString]) || NOT ISBLANK([FormatStringDefinitionID])),
+		"Measure", [Name],
+		"FormatString", [FormatString],
+		"Dynamic", NOT ISBLANK([FormatStringDefinitionID])
+	)
+ORDER BY [Measure]

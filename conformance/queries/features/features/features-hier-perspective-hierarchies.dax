@@ -1,0 +1,12 @@
+// note: INFO.PERSPECTIVEHIERARCHIES: which hierarchies each perspective holds
+DEFINE
+	VAR PT = SELECTCOLUMNS(INFO.PERSPECTIVETABLES(), "PTID", [ID], "PID", [PerspectiveID])
+	VAR P = SELECTCOLUMNS(INFO.PERSPECTIVES(), "PID2", [ID], "Perspective", [Name])
+	VAR H = SELECTCOLUMNS(INFO.HIERARCHIES(), "HID", [ID], "Hierarchy", [Name])
+EVALUATE
+	SELECTCOLUMNS(
+		INFO.PERSPECTIVEHIERARCHIES(),
+		"Perspective", VAR pid = VAR __k = [PerspectiveTableID] RETURN MAXX(FILTER(PT, [PTID] = __k), [PID]) RETURN MAXX(FILTER(P, [PID2] = pid), [Perspective]),
+		"Hierarchy", VAR __k = [HierarchyID] RETURN MAXX(FILTER(H, [HID] = __k), [Hierarchy])
+	)
+ORDER BY [Perspective], [Hierarchy]

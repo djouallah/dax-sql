@@ -1,0 +1,13 @@
+// note: INFO.LEVELS joined to their hierarchy and column: each level's ordinal, name and column
+DEFINE
+	VAR H = SELECTCOLUMNS(INFO.HIERARCHIES(), "HID", [ID], "Hierarchy", [Name])
+	VAR C = SELECTCOLUMNS(INFO.COLUMNS(), "CID", [ID], "Column", [ExplicitName])
+EVALUATE
+	SELECTCOLUMNS(
+		INFO.LEVELS(),
+		"Hierarchy", VAR __k = [HierarchyID] RETURN MAXX(FILTER(H, [HID] = __k), [Hierarchy]),
+		"Ordinal", [Ordinal],
+		"Level", [Name],
+		"Column", VAR __k = [ColumnID] RETURN MAXX(FILTER(C, [CID] = __k), [Column])
+	)
+ORDER BY [Hierarchy], [Ordinal]

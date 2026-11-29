@@ -1,0 +1,14 @@
+// note: RANK and ROWNUMBER with ORDERBY a sort-by column (Month Name), and with ORDERBY its sort-by column
+EVALUATE
+	ADDCOLUMNS(
+		VALUES('Date'[Month Name]),
+		"rank by name", RANK(DENSE, ALL('Date'[Month Name]), ORDERBY('Date'[Month Name], ASC)),
+		"rownumber by name", ROWNUMBER(ALL('Date'[Month Name]), ORDERBY('Date'[Month Name], ASC))
+	)
+ORDER BY 'Date'[Month Name]
+EVALUATE
+	ADDCOLUMNS(
+		SUMMARIZE('Date', 'Date'[Month Name], 'Date'[Month Number]),
+		"rank by number", RANK(DENSE, SUMMARIZE(ALL('Date'), 'Date'[Month Name], 'Date'[Month Number]), ORDERBY('Date'[Month Number], ASC))
+	)
+ORDER BY 'Date'[Month Number]

@@ -1,0 +1,12 @@
+// note: a level filtered but not grouped is not in scope; the level below grouped is
+EVALUATE
+	CALCULATETABLE(
+		ADDCOLUMNS(
+			VALUES(Product[Subcategory]),
+			"cat in scope", ISINSCOPE(Product[Category]),
+			"sub in scope", ISINSCOPE(Product[Subcategory]),
+			"level", [Level]
+		),
+		Product[Category] = "Bikes"
+	)
+ORDER BY Product[Subcategory]

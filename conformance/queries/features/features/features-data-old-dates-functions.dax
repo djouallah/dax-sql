@@ -1,0 +1,11 @@
+// note: EOMONTH, EDATE, adding a day and DATE() of the parts, for dates before 1900 (the 9999-12-31 row left out of the day added)
+EVALUATE
+	SELECTCOLUMNS(
+		FILTER(Edge, Edge[Id] <> 9),
+		"Id", Edge[Id],
+		"eomonth", EOMONTH(Edge[Old Date], 0),
+		"edate +1", EDATE(Edge[Old Date], 1),
+		"plus 1", Edge[Old Date] + 1,
+		"roundtrip", DATE(YEAR(Edge[Old Date]), MONTH(Edge[Old Date]), DAY(Edge[Old Date])) = Edge[Old Date]
+	)
+ORDER BY [Id]

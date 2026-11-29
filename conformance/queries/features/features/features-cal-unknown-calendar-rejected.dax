@@ -1,0 +1,4 @@
+// note: a time intelligence function given a calendar the model does not have
+// expect: error
+EVALUATE
+	ROW("x", TOTALYTD([Sales Amount], 'Fiscal Calendar'))

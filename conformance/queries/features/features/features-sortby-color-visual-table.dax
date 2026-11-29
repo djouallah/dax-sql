@@ -1,0 +1,13 @@
+// note: a table visual on Color (sorted by Color Order) with a blank color: Power BI groups and orders by the sort-by column
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL(ROLLUPGROUP('Product'[Color], 'Product'[Color Order]), "IsGrandTotalRowTotal"),
+			"Sales_Amount", 'Sales'[Sales Amount],
+			"Total_Quantity", 'Sales'[Total Quantity]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'Product'[Color Order], 1, 'Product'[Color], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Product'[Color Order], 'Product'[Color]

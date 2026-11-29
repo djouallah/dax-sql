@@ -1,0 +1,8 @@
+// note: a time-only column compared with TIME(): afternoon rows, equality with TIME(12, 0, 0), and TIMEVALUE of text
+EVALUATE
+	ROW(
+		"afternoon", CONCATENATEX(FILTER(Edge, Edge[Clock] >= TIME(12, 0, 0)), Edge[Label], ",", Edge[Id], ASC),
+		"noon", COUNTROWS(FILTER(Edge, Edge[Clock] = TIME(12, 0, 0))),
+		"morning", COUNTROWS(FILTER(Edge, Edge[Clock] = TIMEVALUE("08:15:30"))),
+		"blank below", COUNTROWS(FILTER(Edge, Edge[Clock] < TIME(0, 0, 1)))
+	)

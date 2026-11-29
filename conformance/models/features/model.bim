@@ -1,0 +1,1034 @@
+{
+ "name": "features",
+ "compatibilityLevel": 1701,
+ "model": {
+  "name": "Model",
+  "culture": "en-US",
+  "discourageImplicitMeasures": true,
+  "defaultPowerBIDataSourceVersion": "powerBI_V3",
+  "tables": [
+   {
+    "name": "Date",
+    "columns": [
+     {
+      "name": "Date",
+      "dataType": "dateTime",
+      "sourceColumn": "Date",
+      "isKey": true,
+      "formatString": "yyyy-mm-dd"
+     },
+     {
+      "name": "Year",
+      "dataType": "int64",
+      "sourceColumn": "Year"
+     },
+     {
+      "name": "Quarter",
+      "dataType": "int64",
+      "sourceColumn": "Quarter"
+     },
+     {
+      "name": "Quarter Name",
+      "dataType": "string",
+      "sourceColumn": "Quarter Name",
+      "sortByColumn": "Quarter"
+     },
+     {
+      "name": "Month",
+      "dataType": "int64",
+      "sourceColumn": "Month"
+     },
+     {
+      "name": "Month Name",
+      "dataType": "string",
+      "sourceColumn": "Month Name",
+      "sortByColumn": "Month Number"
+     },
+     {
+      "name": "Month Number",
+      "dataType": "int64",
+      "sourceColumn": "Month Number"
+     },
+     {
+      "name": "Day of Month",
+      "dataType": "int64",
+      "sourceColumn": "Day of Month"
+     },
+     {
+      "name": "Week Year",
+      "dataType": "int64",
+      "sourceColumn": "Week Year"
+     },
+     {
+      "name": "Week",
+      "dataType": "int64",
+      "sourceColumn": "Week"
+     },
+     {
+      "name": "Week of Year",
+      "dataType": "int64",
+      "sourceColumn": "Week of Year"
+     },
+     {
+      "name": "Week Name",
+      "dataType": "string",
+      "sourceColumn": "Week Name",
+      "sortByColumn": "Week"
+     },
+     {
+      "name": "Day of Week",
+      "dataType": "int64",
+      "sourceColumn": "Day of Week"
+     },
+     {
+      "name": "Day Name",
+      "dataType": "string",
+      "sourceColumn": "Day Name",
+      "sortByColumn": "Day of Week"
+     },
+     {
+      "name": "Working Day",
+      "dataType": "boolean",
+      "sourceColumn": "Working Day"
+     }
+    ],
+    "hierarchies": [
+     {
+      "name": "Calendar Hierarchy",
+      "levels": [
+       {
+        "name": "Year",
+        "ordinal": 0,
+        "column": "Year"
+       },
+       {
+        "name": "Quarter",
+        "ordinal": 1,
+        "column": "Quarter Name"
+       },
+       {
+        "name": "Month",
+        "ordinal": 2,
+        "column": "Month Name"
+       },
+       {
+        "name": "Date",
+        "ordinal": 3,
+        "column": "Date"
+       }
+      ]
+     },
+     {
+      "name": "Week Hierarchy",
+      "levels": [
+       {
+        "name": "Week Year",
+        "ordinal": 0,
+        "column": "Week Year"
+       },
+       {
+        "name": "Week",
+        "ordinal": 1,
+        "column": "Week Name"
+       },
+       {
+        "name": "Day",
+        "ordinal": 2,
+        "column": "Day Name"
+       }
+      ]
+     }
+    ],
+    "calendars": [
+     {
+      "name": "Gregorian Calendar",
+      "calendarColumnGroups": [
+       {
+        "timeUnit": "year",
+        "primaryColumn": "Year"
+       },
+       {
+        "timeUnit": "quarter",
+        "primaryColumn": "Quarter",
+        "associatedColumns": [
+         "Quarter Name"
+        ]
+       },
+       {
+        "timeUnit": "month",
+        "primaryColumn": "Month"
+       },
+       {
+        "timeUnit": "monthOfYear",
+        "primaryColumn": "Month Number",
+        "associatedColumns": [
+         "Month Name"
+        ]
+       },
+       {
+        "timeUnit": "dayOfMonth",
+        "primaryColumn": "Day of Month"
+       },
+       {
+        "timeUnit": "date",
+        "primaryColumn": "Date"
+       }
+      ]
+     },
+     {
+      "name": "ISO Week Calendar",
+      "calendarColumnGroups": [
+       {
+        "timeUnit": "year",
+        "primaryColumn": "Week Year"
+       },
+       {
+        "timeUnit": "week",
+        "primaryColumn": "Week",
+        "associatedColumns": [
+         "Week Name"
+        ]
+       },
+       {
+        "timeUnit": "weekOfYear",
+        "primaryColumn": "Week of Year"
+       },
+       {
+        "timeUnit": "dayOfWeek",
+        "primaryColumn": "Day of Week",
+        "associatedColumns": [
+         "Day Name"
+        ]
+       },
+       {
+        "timeUnit": "date",
+        "primaryColumn": "Date"
+       },
+       {
+        "columns": [
+         "Working Day"
+        ]
+       }
+      ]
+     }
+    ],
+    "partitions": [
+     {
+      "name": "Date",
+      "source": {
+       "type": "entity",
+       "entityName": "Date"
+      }
+     }
+    ]
+   },
+   {
+    "name": "Product",
+    "columns": [
+     {
+      "name": "ProductKey",
+      "dataType": "int64",
+      "sourceColumn": "ProductKey",
+      "isKey": true
+     },
+     {
+      "name": "Product",
+      "dataType": "string",
+      "sourceColumn": "Product"
+     },
+     {
+      "name": "Category",
+      "dataType": "string",
+      "sourceColumn": "Category"
+     },
+     {
+      "name": "Subcategory",
+      "dataType": "string",
+      "sourceColumn": "Subcategory"
+     },
+     {
+      "name": "Color",
+      "dataType": "string",
+      "sourceColumn": "Color",
+      "sortByColumn": "Color Order"
+     },
+     {
+      "name": "Color Order",
+      "dataType": "int64",
+      "sourceColumn": "Color Order"
+     },
+     {
+      "name": "List Price",
+      "dataType": "decimal",
+      "sourceColumn": "List Price"
+     }
+    ],
+    "hierarchies": [
+     {
+      "name": "Product Hierarchy",
+      "levels": [
+       {
+        "name": "Category",
+        "ordinal": 0,
+        "column": "Category"
+       },
+       {
+        "name": "Subcategory",
+        "ordinal": 1,
+        "column": "Subcategory"
+       },
+       {
+        "name": "Product",
+        "ordinal": 2,
+        "column": "Product"
+       }
+      ]
+     }
+    ],
+    "partitions": [
+     {
+      "name": "Product",
+      "source": {
+       "type": "entity",
+       "entityName": "Product"
+      }
+     }
+    ]
+   },
+   {
+    "name": "Store",
+    "columns": [
+     {
+      "name": "StoreKey",
+      "dataType": "int64",
+      "sourceColumn": "StoreKey",
+      "isKey": true
+     },
+     {
+      "name": "Store",
+      "dataType": "string",
+      "sourceColumn": "Store"
+     },
+     {
+      "name": "City",
+      "dataType": "string",
+      "sourceColumn": "City"
+     },
+     {
+      "name": "Country",
+      "dataType": "string",
+      "sourceColumn": "Country"
+     },
+     {
+      "name": "Owner UPN",
+      "dataType": "string",
+      "sourceColumn": "Owner UPN"
+     }
+    ],
+    "hierarchies": [
+     {
+      "name": "Geography",
+      "levels": [
+       {
+        "name": "Country",
+        "ordinal": 0,
+        "column": "Country"
+       },
+       {
+        "name": "City",
+        "ordinal": 1,
+        "column": "City"
+       },
+       {
+        "name": "Store",
+        "ordinal": 2,
+        "column": "Store"
+       }
+      ]
+     }
+    ],
+    "partitions": [
+     {
+      "name": "Store",
+      "source": {
+       "type": "entity",
+       "entityName": "Store"
+      }
+     }
+    ]
+   },
+   {
+    "name": "Access",
+    "isHidden": true,
+    "columns": [
+     {
+      "name": "UPN",
+      "dataType": "string",
+      "sourceColumn": "UPN"
+     },
+     {
+      "name": "Country",
+      "dataType": "string",
+      "sourceColumn": "Country"
+     }
+    ],
+    "partitions": [
+     {
+      "name": "Access",
+      "source": {
+       "type": "entity",
+       "entityName": "Access"
+      }
+     }
+    ]
+   },
+   {
+    "name": "Sales",
+    "columns": [
+     {
+      "name": "Date",
+      "dataType": "dateTime",
+      "sourceColumn": "Date"
+     },
+     {
+      "name": "ProductKey",
+      "dataType": "int64",
+      "sourceColumn": "ProductKey"
+     },
+     {
+      "name": "StoreKey",
+      "dataType": "int64",
+      "sourceColumn": "StoreKey"
+     },
+     {
+      "name": "Quantity",
+      "dataType": "int64",
+      "sourceColumn": "Quantity"
+     },
+     {
+      "name": "Amount",
+      "dataType": "decimal",
+      "sourceColumn": "Amount"
+     },
+     {
+      "name": "Cost",
+      "dataType": "decimal",
+      "sourceColumn": "Cost"
+     }
+    ],
+    "measures": [
+     {
+      "name": "Sales Amount",
+      "expression": "SUM(Sales[Amount])",
+      "formatString": "#,##0.00"
+     },
+     {
+      "name": "Total Quantity",
+      "expression": "SUM(Sales[Quantity])",
+      "formatString": "#,##0"
+     },
+     {
+      "name": "Total Cost",
+      "expression": "SUM(Sales[Cost])"
+     },
+     {
+      "name": "Margin",
+      "expression": "[Sales Amount] - [Total Cost]",
+      "formatString": "#,##0.00"
+     },
+     {
+      "name": "Margin %",
+      "expression": "DIVIDE([Margin], [Sales Amount])",
+      "formatString": "0.0%",
+      "formatStringDefinition": {
+       "expression": "IF(ABS(SELECTEDMEASURE()) < 0.1, \"0.00%\", \"0%\")"
+      }
+     },
+     {
+      "name": "Sales Local",
+      "expression": "[Sales Amount]",
+      "formatString": "#,##0.00",
+      "formatStringDefinition": {
+       "expression": "SWITCH(SELECTEDVALUE(Store[Country]), \"France\", \"#,##0.00 €\", \"Germany\", \"#,##0.00 €\", \"Japan\", \"¥#,##0\", \"#,##0.00\")"
+      }
+     },
+     {
+      "name": "Sales Short",
+      "expression": "[Sales Amount]",
+      "formatStringDefinition": {
+       "expression": "SWITCH(TRUE(), SELECTEDMEASURE() >= 1000000, \"#,##0,,.0M\", SELECTEDMEASURE() >= 1000, \"#,##0,.0K\", \"#,##0\")"
+      }
+     },
+     {
+      "name": "Sales Dollars",
+      "expression": "[Sales Amount]",
+      "formatString": "$#,##0"
+     },
+     {
+      "name": "Level",
+      "expression": "SWITCH(TRUE(), ISINSCOPE(Product[Product]), \"Product\", ISINSCOPE(Product[Subcategory]), \"Subcategory\", ISINSCOPE(Product[Category]), \"Category\", \"Total\")"
+     },
+     {
+      "name": "Share of Parent",
+      "formatString": "0.00%",
+      "expression": "SWITCH(TRUE(), ISINSCOPE(Product[Product]), DIVIDE([Sales Amount], CALCULATE([Sales Amount], REMOVEFILTERS(Product[Product]))), ISINSCOPE(Product[Subcategory]), DIVIDE([Sales Amount], CALCULATE([Sales Amount], REMOVEFILTERS(Product[Subcategory]))), ISINSCOPE(Product[Category]), DIVIDE([Sales Amount], CALCULATE([Sales Amount], REMOVEFILTERS(Product[Category]))), 1)"
+     },
+     {
+      "name": "Sales YTD",
+      "expression": "TOTALYTD([Sales Amount], 'Gregorian Calendar')"
+     },
+     {
+      "name": "Sales QTD",
+      "expression": "TOTALQTD([Sales Amount], 'Gregorian Calendar')"
+     },
+     {
+      "name": "Sales MTD",
+      "expression": "TOTALMTD([Sales Amount], 'Gregorian Calendar')"
+     },
+     {
+      "name": "Sales WTD",
+      "expression": "TOTALWTD([Sales Amount], 'ISO Week Calendar')"
+     },
+     {
+      "name": "Sales Week YTD",
+      "expression": "TOTALYTD([Sales Amount], 'ISO Week Calendar')"
+     },
+     {
+      "name": "Sales PY",
+      "expression": "CALCULATE([Sales Amount], SAMEPERIODLASTYEAR('Gregorian Calendar'))"
+     },
+     {
+      "name": "Sales PY Weeks",
+      "expression": "CALCULATE([Sales Amount], SAMEPERIODLASTYEAR('ISO Week Calendar'))"
+     },
+     {
+      "name": "Sales PW",
+      "expression": "CALCULATE([Sales Amount], DATEADD('ISO Week Calendar', -1, WEEK))"
+     },
+     {
+      "name": "Sales Previous Week",
+      "expression": "CALCULATE([Sales Amount], PREVIOUSWEEK('ISO Week Calendar'))"
+     },
+     {
+      "name": "Metric",
+      "expression": "SWITCH(SELECTEDVALUE(Metric[Metric Order]), 0, [Sales Amount], 1, [Total Quantity], 2, [Margin])"
+     }
+    ],
+    "partitions": [
+     {
+      "name": "Sales",
+      "source": {
+       "type": "entity",
+       "entityName": "Sales"
+      }
+     }
+    ]
+   },
+   {
+    "name": "Edge",
+    "columns": [
+     {
+      "name": "Id",
+      "dataType": "int64",
+      "sourceColumn": "Id",
+      "isKey": true
+     },
+     {
+      "name": "Label",
+      "dataType": "string",
+      "sourceColumn": "Label"
+     },
+     {
+      "name": "Clock",
+      "dataType": "dateTime",
+      "sourceColumn": "Clock",
+      "formatString": "Long Time"
+     },
+     {
+      "name": "Old Date",
+      "dataType": "dateTime",
+      "sourceColumn": "Old Date",
+      "formatString": "yyyy-mm-dd"
+     },
+     {
+      "name": "Long Text",
+      "dataType": "string",
+      "sourceColumn": "Long Text"
+     }
+    ],
+    "partitions": [
+     {
+      "name": "Edge",
+      "source": {
+       "type": "entity",
+       "entityName": "Edge"
+      }
+     }
+    ]
+   },
+   {
+    "name": "Axis",
+    "columns": [
+     {
+      "name": "Axis",
+      "dataType": "string",
+      "type": "calculatedTableColumn",
+      "sourceColumn": "[Value1]",
+      "sortByColumn": "Axis Order"
+     },
+     {
+      "name": "Axis Fields",
+      "dataType": "string",
+      "type": "calculatedTableColumn",
+      "sourceColumn": "[Value2]",
+      "isHidden": true,
+      "extendedProperties": [
+       {
+        "type": "json",
+        "name": "ParameterMetadata",
+        "value": {
+         "version": 3,
+         "kind": 2
+        }
+       }
+      ]
+     },
+     {
+      "name": "Axis Order",
+      "dataType": "int64",
+      "type": "calculatedTableColumn",
+      "sourceColumn": "[Value3]",
+      "isHidden": true
+     },
+     {
+      "name": "Axis Group",
+      "dataType": "string",
+      "type": "calculatedTableColumn",
+      "sourceColumn": "[Value4]"
+     }
+    ],
+    "partitions": [
+     {
+      "name": "Axis",
+      "source": {
+       "type": "calculated",
+       "expression": "{ (\"Category\", NAMEOF('Product'[Category]), 0, \"Product\"), (\"Subcategory\", NAMEOF('Product'[Subcategory]), 1, \"Product\"), (\"Country\", NAMEOF('Store'[Country]), 2, \"Store\"), (\"City\", NAMEOF('Store'[City]), 3, \"Store\"), (\"Month\", NAMEOF('Date'[Month Name]), 4, \"Date\") }"
+      }
+     }
+    ]
+   },
+   {
+    "name": "Metric",
+    "columns": [
+     {
+      "name": "Metric",
+      "dataType": "string",
+      "type": "calculatedTableColumn",
+      "sourceColumn": "[Value1]",
+      "sortByColumn": "Metric Order"
+     },
+     {
+      "name": "Metric Fields",
+      "dataType": "string",
+      "type": "calculatedTableColumn",
+      "sourceColumn": "[Value2]",
+      "isHidden": true,
+      "extendedProperties": [
+       {
+        "type": "json",
+        "name": "ParameterMetadata",
+        "value": {
+         "version": 3,
+         "kind": 2
+        }
+       }
+      ]
+     },
+     {
+      "name": "Metric Order",
+      "dataType": "int64",
+      "type": "calculatedTableColumn",
+      "sourceColumn": "[Value3]",
+      "isHidden": true
+     }
+    ],
+    "partitions": [
+     {
+      "name": "Metric",
+      "source": {
+       "type": "calculated",
+       "expression": "{ (\"Amount\", NAMEOF('Sales'[Sales Amount]), 0), (\"Quantity\", NAMEOF('Sales'[Total Quantity]), 1), (\"Margin\", NAMEOF('Sales'[Margin]), 2) }"
+      }
+     }
+    ]
+   },
+   {
+    "name": "Fmt",
+    "calculationGroup": {
+     "precedence": 1,
+     "calculationItems": [
+      {
+       "name": "Value",
+       "expression": "SELECTEDMEASURE()",
+       "ordinal": 0
+      },
+      {
+       "name": "Format String",
+       "expression": "SELECTEDMEASUREFORMATSTRING()",
+       "ordinal": 1
+      },
+      {
+       "name": "Formatted",
+       "expression": "FORMAT(SELECTEDMEASURE(), SELECTEDMEASUREFORMATSTRING())",
+       "ordinal": 2
+      },
+      {
+       "name": "Thousands",
+       "expression": "SELECTEDMEASURE() / 1000",
+       "ordinal": 3,
+       "formatStringDefinition": {
+        "expression": "\"#,##0.000 K\""
+       }
+      }
+     ]
+    },
+    "columns": [
+     {
+      "name": "Fmt",
+      "dataType": "string",
+      "sourceColumn": "Name",
+      "sortByColumn": "Ordinal"
+     },
+     {
+      "name": "Ordinal",
+      "dataType": "int64",
+      "sourceColumn": "Ordinal"
+     }
+    ],
+    "partitions": [
+     {
+      "name": "Fmt Partition",
+      "source": {
+       "type": "calculationGroup"
+      }
+     }
+    ]
+   }
+  ],
+  "relationships": [
+   {
+    "name": "Sales Date",
+    "fromTable": "Sales",
+    "fromColumn": "Date",
+    "toTable": "Date",
+    "toColumn": "Date"
+   },
+   {
+    "name": "Sales Product",
+    "fromTable": "Sales",
+    "fromColumn": "ProductKey",
+    "toTable": "Product",
+    "toColumn": "ProductKey"
+   },
+   {
+    "name": "Sales Store",
+    "fromTable": "Sales",
+    "fromColumn": "StoreKey",
+    "toTable": "Store",
+    "toColumn": "StoreKey"
+   }
+  ],
+  "perspectives": [
+   {
+    "name": "Sales Only",
+    "tables": [
+     {
+      "name": "Sales",
+      "columns": [
+       {
+        "name": "Amount"
+       },
+       {
+        "name": "Quantity"
+       }
+      ],
+      "measures": [
+       {
+        "name": "Sales Amount"
+       },
+       {
+        "name": "Total Quantity"
+       }
+      ]
+     },
+     {
+      "name": "Product",
+      "columns": [
+       {
+        "name": "Category"
+       },
+       {
+        "name": "Subcategory"
+       },
+       {
+        "name": "Product"
+       }
+      ],
+      "hierarchies": [
+       {
+        "name": "Product Hierarchy"
+       }
+      ]
+     },
+     {
+      "name": "Date",
+      "columns": [
+       {
+        "name": "Date"
+       },
+       {
+        "name": "Year"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Stores",
+    "tables": [
+     {
+      "name": "Store",
+      "columns": [
+       {
+        "name": "Store"
+       },
+       {
+        "name": "City"
+       },
+       {
+        "name": "Country"
+       }
+      ],
+      "hierarchies": [
+       {
+        "name": "Geography"
+       }
+      ]
+     },
+     {
+      "name": "Sales",
+      "measures": [
+       {
+        "name": "Sales Amount"
+       },
+       {
+        "name": "Sales Local"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "cultures": [
+   {
+    "name": "fr-FR",
+    "translations": {
+     "model": {
+      "name": "Model",
+      "tables": [
+       {
+        "name": "Sales",
+        "translatedCaption": "Ventes",
+        "columns": [
+         {
+          "name": "Amount",
+          "translatedCaption": "Montant"
+         },
+         {
+          "name": "Quantity",
+          "translatedCaption": "Quantité"
+         }
+        ],
+        "measures": [
+         {
+          "name": "Sales Amount",
+          "translatedCaption": "Montant des ventes",
+          "translatedDisplayFolder": "Chiffres"
+         }
+        ]
+       },
+       {
+        "name": "Product",
+        "translatedCaption": "Produit",
+        "columns": [
+         {
+          "name": "Category",
+          "translatedCaption": "Catégorie"
+         },
+         {
+          "name": "Color",
+          "translatedCaption": "Couleur",
+          "translatedDescription": "La couleur du produit"
+         }
+        ],
+        "hierarchies": [
+         {
+          "name": "Product Hierarchy",
+          "translatedCaption": "Hiérarchie produit",
+          "levels": [
+           {
+            "name": "Category",
+            "translatedCaption": "Catégorie"
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "perspectives": [
+       {
+        "name": "Sales Only",
+        "translatedCaption": "Ventes seulement"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "name": "de-DE",
+    "translations": {
+     "model": {
+      "name": "Model",
+      "tables": [
+       {
+        "name": "Sales",
+        "translatedCaption": "Umsatz",
+        "measures": [
+         {
+          "name": "Sales Amount",
+          "translatedCaption": "Umsatzbetrag"
+         }
+        ]
+       },
+       {
+        "name": "Store",
+        "translatedCaption": "Filiale",
+        "columns": [
+         {
+          "name": "Country",
+          "translatedCaption": "Land"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   }
+  ],
+  "roles": [
+   {
+    "name": "Owner",
+    "modelPermission": "read",
+    "tablePermissions": [
+     {
+      "name": "Store",
+      "filterExpression": "Store[Owner UPN] = USERPRINCIPALNAME() || Store[Owner UPN] = \"*\""
+     }
+    ]
+   },
+   {
+    "name": "Signed In France",
+    "modelPermission": "read",
+    "tablePermissions": [
+     {
+      "name": "Store",
+      "filterExpression": "LEN(USERPRINCIPALNAME()) > 0 && Store[Country] = \"France\""
+     }
+    ]
+   },
+   {
+    "name": "Not The Owner",
+    "modelPermission": "read",
+    "tablePermissions": [
+     {
+      "name": "Store",
+      "filterExpression": "Store[Owner UPN] <> USERPRINCIPALNAME()"
+     }
+    ]
+   },
+   {
+    "name": "Access Lookup",
+    "modelPermission": "read",
+    "tablePermissions": [
+     {
+      "name": "Store",
+      "filterExpression": "Store[Country] IN CALCULATETABLE(VALUES(Access[Country]), Access[UPN] = USERPRINCIPALNAME() || Access[UPN] = \"everyone\")"
+     },
+     {
+      "name": "Access",
+      "filterExpression": "Access[UPN] = USERPRINCIPALNAME() || Access[UPN] = \"everyone\""
+     }
+    ]
+   },
+   {
+    "name": "No Cost",
+    "modelPermission": "read",
+    "tablePermissions": [
+     {
+      "name": "Sales",
+      "columnPermissions": [
+       {
+        "name": "Cost",
+        "metadataPermission": "none"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "No Owner Column",
+    "modelPermission": "read",
+    "tablePermissions": [
+     {
+      "name": "Store",
+      "columnPermissions": [
+       {
+        "name": "Owner UPN",
+        "metadataPermission": "none"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "No Access Table",
+    "modelPermission": "read",
+    "tablePermissions": [
+     {
+      "name": "Access",
+      "metadataPermission": "none"
+     }
+    ]
+   },
+   {
+    "name": "Owner No Cost",
+    "modelPermission": "read",
+    "tablePermissions": [
+     {
+      "name": "Store",
+      "filterExpression": "Store[Owner UPN] = USERPRINCIPALNAME() || Store[Owner UPN] = \"*\""
+     },
+     {
+      "name": "Sales",
+      "columnPermissions": [
+       {
+        "name": "Cost",
+        "metadataPermission": "none"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

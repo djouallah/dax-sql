@@ -1,0 +1,5 @@
+// note: card visual with a slicer: SUMMARIZECOLUMNS of no column, the filter table and an IGNOREd measure
+DEFINE
+	VAR __DS0FilterTable = TREATAS({"Bikes"}, 'Category'[Category])
+EVALUATE
+	SUMMARIZECOLUMNS(__DS0FilterTable, "Sales_Amount", IGNORE('Sales'[Sales Amount]))

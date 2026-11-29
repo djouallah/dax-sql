@@ -1,0 +1,5 @@
+// note: a role with row-level security on Store (UPN) and Cost hidden: the measures that work, under the row filter
+// roles: Owner No Cost
+EVALUATE
+	SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Store[Store], "Total"), "Sales", [Sales Amount], "Local", [Sales Local])
+ORDER BY [Total] DESC, Store[Store]

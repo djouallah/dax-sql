@@ -1,0 +1,5 @@
+// note: Owner UPN <> USERPRINCIPALNAME(): every store passes, the one with a blank owner too
+// roles: Not The Owner
+EVALUATE
+	SELECTCOLUMNS(Store, "Store", Store[Store], "Owner", Store[Owner UPN])
+ORDER BY [Store]

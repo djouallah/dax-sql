@@ -1,0 +1,5 @@
+// note: a role keyed on USERPRINCIPALNAME (the store's owner, or "*" for all): the caller owns no store, so only the shared ones
+// roles: Owner
+EVALUATE
+	SUMMARIZECOLUMNS(Store[Store], "Sales", [Sales Amount])
+ORDER BY Store[Store]

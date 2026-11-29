@@ -1,0 +1,9 @@
+// note: FORMAT of a measure with a dynamic format string takes the format given, not the measure's, and a value with no format argument
+EVALUATE
+	SUMMARIZECOLUMNS(
+		Store[Country],
+		"general", FORMAT([Sales Local], "General Number"),
+		"no format", FORMAT([Sales Local], ""),
+		"concat", [Sales Local] & ""
+	)
+ORDER BY Store[Country]

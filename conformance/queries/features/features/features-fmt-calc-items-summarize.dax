@@ -1,0 +1,10 @@
+// note: every Fmt item crossed with three measures (values of mixed types per item: numbers, format strings, formatted text)
+EVALUATE
+	SUMMARIZECOLUMNS(
+		Fmt[Ordinal], Fmt[Fmt],
+		TREATAS({"Japan"}, Store[Country]),
+		"local", [Sales Local],
+		"short", [Sales Short],
+		"quantity", [Total Quantity]
+	)
+ORDER BY Fmt[Ordinal]

@@ -1,0 +1,15 @@
+// note: matrix on the Product Hierarchy's three levels with a subtotal at each: Level (ISINSCOPE per level) and Share of Parent
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Product'[Category], "IsGrandTotalRowTotal", 'Product'[Subcategory], "IsDM1Total", 'Product'[Product], "IsDM2Total"),
+			"Sales_Amount", 'Sales'[Sales Amount],
+			"Level", 'Sales'[Level],
+			"Share_of_Parent", 'Sales'[Share of Parent]
+		)
+	VAR __DS0PrimaryWindowed =
+		TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'Product'[Category], 1, [IsDM1Total], 0, 'Product'[Subcategory], 1, [IsDM2Total], 0, 'Product'[Product], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Product'[Category], [IsDM1Total] DESC, 'Product'[Subcategory], [IsDM2Total] DESC, 'Product'[Product]

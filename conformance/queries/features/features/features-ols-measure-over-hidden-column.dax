@@ -1,0 +1,5 @@
+// note: measures cannot be secured themselves; a measure reaching a hidden column (Margin through Total Cost) fails
+// roles: No Cost
+// expect: error
+EVALUATE
+	ROW("margin", [Margin])

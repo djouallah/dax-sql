@@ -1,0 +1,4 @@
+// note: YTD grouped by Month Name (associated with monthOfYear) and Year: the associated column is in context, the primary does the work
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Year], 'Date'[Month Name], "Sales", [Sales Amount], "YTD", [Sales YTD], "QTD", [Sales QTD])
+ORDER BY 'Date'[Year], 'Date'[Month Name]

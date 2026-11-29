@@ -1,0 +1,12 @@
+// note: a table visual's first window smaller than its rows (TOPN of 3 over the core with its total): the grand total takes a place in the window
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Date'[Year], "IsGrandTotalRowTotal", 'Date'[Month], "IsDM1Total"),
+			"Sales_Amount", 'Sales'[Sales Amount]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(4, __DS0Core, [IsGrandTotalRowTotal], 0, 'Date'[Year], 1, [IsDM1Total], 0, 'Date'[Month], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Date'[Year], [IsDM1Total] DESC, 'Date'[Month]

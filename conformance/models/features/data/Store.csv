@@ -1,0 +1,6 @@
+"StoreKey","Store","City","Country","Owner UPN"
+1,"Paris Rivoli","Paris","France","alice@contoso.com"
+2,"Lyon Centre","Lyon","France","*"
+3,"Berlin Mitte","Berlin","Germany","bob@contoso.com"
+4,"Munich Ost","Munich","Germany",
+5,"Tokyo Ginza","Tokyo","Japan","*"

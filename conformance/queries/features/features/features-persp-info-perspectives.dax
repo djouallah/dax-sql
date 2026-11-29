@@ -1,0 +1,12 @@
+// note: INFO.PERSPECTIVES and INFO.PERSPECTIVETABLES: each perspective's tables
+DEFINE
+	VAR P = SELECTCOLUMNS(INFO.PERSPECTIVES(), "PID", [ID], "Perspective", [Name])
+	VAR T = SELECTCOLUMNS(INFO.TABLES(), "TID", [ID], "Table", [Name])
+EVALUATE
+	SELECTCOLUMNS(
+		INFO.PERSPECTIVETABLES(),
+		"Perspective", VAR __k = [PerspectiveID] RETURN MAXX(FILTER(P, [PID] = __k), [Perspective]),
+		"Table", VAR __k = [TableID] RETURN MAXX(FILTER(T, [TID] = __k), [Table]),
+		"IncludeAll", [IncludeAll]
+	)
+ORDER BY [Perspective], [Table]

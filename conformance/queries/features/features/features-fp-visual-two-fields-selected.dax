@@ -1,0 +1,14 @@
+// note: the Axis parameter with Category and City picked (two fields, two tables): the visual groups by both, in the parameter's order
+DEFINE
+	VAR __DS0FilterTable = TREATAS({"'Product'[Category]", "'Store'[City]"}, 'Axis'[Axis Fields])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Product'[Category], "IsGrandTotalRowTotal", 'Store'[City], "IsDM1Total"),
+			__DS0FilterTable,
+			"Sales_Amount", 'Sales'[Sales Amount]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'Product'[Category], 1, [IsDM1Total], 0, 'Store'[City], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Product'[Category], [IsDM1Total] DESC, 'Store'[City]

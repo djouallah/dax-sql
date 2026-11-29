@@ -1,0 +1,11 @@
+// note: PREVIOUSMONTH and NEXTMONTH with the Gregorian calendar from January 2025: December 2024 holds two days only
+EVALUATE
+	CALCULATETABLE(
+		ROW(
+			"prev month dates", COUNTROWS(PREVIOUSMONTH('Gregorian Calendar')),
+			"prev month sales", CALCULATE([Sales Amount], PREVIOUSMONTH('Gregorian Calendar')),
+			"next month dates", COUNTROWS(NEXTMONTH('Gregorian Calendar')),
+			"next month sales", CALCULATE([Sales Amount], NEXTMONTH('Gregorian Calendar'))
+		),
+		'Date'[Month] = 202501
+	)

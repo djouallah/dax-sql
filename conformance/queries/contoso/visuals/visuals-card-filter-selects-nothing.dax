@@ -1,0 +1,5 @@
+// note: card visual whose slicer selects a value no row holds: the IGNOREd measure's blank still gives a row
+DEFINE
+	VAR __DS0FilterTable = TREATAS({2030}, 'Date'[Year])
+EVALUATE
+	SUMMARIZECOLUMNS(__DS0FilterTable, "Sales_Amount", IGNORE('Sales'[Sales Amount]), "Orders", IGNORE('Sales'[Orders]))

@@ -1,0 +1,8 @@
+// note: slicer on Color, which holds a blank and an empty text: how the list orders and keeps them
+DEFINE
+	VAR __DS0Core = VALUES('Product'[Color])
+	VAR __DS0PrimaryWindowed = TOPN(101, __DS0Core, 'Product'[Color], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	'Product'[Color]

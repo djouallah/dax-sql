@@ -1,0 +1,9 @@
+// note: FIRSTNONBLANK and LASTNONBLANK of Month Name with a measure: the first and last month with sales, in the column's own order
+EVALUATE
+	SUMMARIZECOLUMNS(
+		'Date'[Year],
+		"first", FIRSTNONBLANK('Date'[Month Name], [Sales Amount]),
+		"last", LASTNONBLANK('Date'[Month Name], [Sales Amount]),
+		"first value", FIRSTNONBLANKVALUE('Date'[Month Name], [Sales Amount])
+	)
+ORDER BY 'Date'[Year]

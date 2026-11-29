@@ -1,0 +1,12 @@
+// note: NONVISUAL on a filter of the grouped column (a filter that does not count as the visual's): ALLSELECTED's share with it, then with the same filter visual
+DEFINE
+	VAR __DS0FilterTable = TREATAS({"Bikes", "Clothing"}, 'Category'[Category])
+	MEASURE 'Sales'[Share Selected] = DIVIDE([Sales Amount], CALCULATE([Sales Amount], ALLSELECTED()))
+EVALUATE
+	SUMMARIZECOLUMNS('Category'[Category], NONVISUAL(__DS0FilterTable), "Sales_Amount", 'Sales'[Sales Amount], "Share", [Share Selected])
+ORDER BY
+	'Category'[Category]
+EVALUATE
+	SUMMARIZECOLUMNS('Category'[Category], __DS0FilterTable, "Sales_Amount", 'Sales'[Sales Amount], "Share", [Share Selected])
+ORDER BY
+	'Category'[Category]

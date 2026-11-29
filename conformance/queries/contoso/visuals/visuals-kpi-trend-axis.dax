@@ -1,0 +1,10 @@
+// note: KPI visual: indicator, trend axis on Year and a target (two queries: the trend, then the indicator)
+DEFINE
+	VAR __DS0Core = SUMMARIZECOLUMNS('Date'[Year], "Sales_Amount", 'Sales'[Sales Amount], "Target_Total", 'CityTarget'[Target Total])
+	VAR __DS0PrimaryWindowed = TOPN(3502, __DS0Core, 'Date'[Year], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	'Date'[Year]
+EVALUATE
+	ROW("Sales_Amount", 'Sales'[Sales Amount], "Target_Total", 'CityTarget'[Target Total])

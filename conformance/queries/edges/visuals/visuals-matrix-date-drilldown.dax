@@ -1,0 +1,15 @@
+// note: matrix drilled down Year > Quarter > Month Name (sorted by Month), subtotals, a calculation item from a slicer
+DEFINE
+	VAR __DS0FilterTable = TREATAS({"YTD"}, 'Adjust'[Adjust])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Date'[Year], "IsGrandTotalRowTotal", 'Date'[Quarter], "IsDM1Total", ROLLUPGROUP('Date'[Month Name], 'Date'[Month]), "IsDM2Total"),
+			__DS0FilterTable,
+			"Sales_Amount", 'Sales'[Sales Amount]
+		)
+	VAR __DS0PrimaryWindowed =
+		TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'Date'[Year], 1, [IsDM1Total], 0, 'Date'[Quarter], 1, [IsDM2Total], 0, 'Date'[Month], 1, 'Date'[Month Name], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Date'[Year], [IsDM1Total] DESC, 'Date'[Quarter], [IsDM2Total] DESC, 'Date'[Month], 'Date'[Month Name]

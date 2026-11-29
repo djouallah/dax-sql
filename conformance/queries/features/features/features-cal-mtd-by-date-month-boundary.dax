@@ -1,0 +1,7 @@
+// note: TOTALMTD and TOTALYTD by date across the 2024/2025 year end (Gregorian calendar), where the ISO week straddles both years
+EVALUATE
+	CALCULATETABLE(
+		SUMMARIZECOLUMNS('Date'[Date], "Sales", [Sales Amount], "MTD", [Sales MTD], "YTD", [Sales YTD], "WTD", [Sales WTD], "Week YTD", [Sales Week YTD]),
+		'Date'[Week] = 202501
+	)
+ORDER BY 'Date'[Date]

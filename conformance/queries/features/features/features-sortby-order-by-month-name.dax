@@ -1,0 +1,4 @@
+// note: ORDER BY a column that sorts by another (Month Name by Month Number): the query orders by the value
+EVALUATE
+	VALUES('Date'[Month Name])
+ORDER BY 'Date'[Month Name]

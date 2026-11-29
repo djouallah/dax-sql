@@ -1,0 +1,8 @@
+// note: USERPRINCIPALNAME in a query, compared with the model's data: no store is the caller's, and the name is not blank
+EVALUATE
+	ROW(
+		"signed in", LEN(USERPRINCIPALNAME()) > 0,
+		"owned stores", COUNTROWS(FILTER(Store, Store[Owner UPN] = USERPRINCIPALNAME())) + 0,
+		"mapped", COUNTROWS(FILTER(Access, Access[UPN] = USERPRINCIPALNAME())) + 0,
+		"custom data empty", LEN(CUSTOMDATA()) = 0
+	)

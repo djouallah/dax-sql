@@ -1,0 +1,10 @@
+// note: CONCATENATEX ordered by a sort-by column, MIN and MAX of it, FIRSTNONBLANK and LASTNONBLANK over it
+EVALUATE
+	ROW(
+		"concat", CONCATENATEX(VALUES(Product[Color]), Product[Color], ",", Product[Color], ASC),
+		"concat by order", CONCATENATEX(VALUES(Product[Color]), Product[Color], ",", CALCULATE(MIN(Product[Color Order])), ASC),
+		"min", MIN(Product[Color]),
+		"max", MAX(Product[Color]),
+		"first nonblank", FIRSTNONBLANK(Product[Color], 1),
+		"last nonblank", LASTNONBLANK(Product[Color], 1)
+	)

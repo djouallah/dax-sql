@@ -1,0 +1,4 @@
+// note: INFO.CULTURES: the model's cultures (its translations)
+EVALUATE
+	SELECTCOLUMNS(INFO.CULTURES(), "Culture", [Name])
+ORDER BY [Culture]

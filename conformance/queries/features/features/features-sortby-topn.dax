@@ -1,0 +1,7 @@
+// note: TOPN ordered by a sort-by column (Month Name, Day Name, Color): which values come first
+EVALUATE
+	ROW(
+		"months", CONCATENATEX(TOPN(2, VALUES('Date'[Month Name]), 'Date'[Month Name], ASC), 'Date'[Month Name], ",", 'Date'[Month Name], ASC),
+		"days", CONCATENATEX(TOPN(3, VALUES('Date'[Day Name]), 'Date'[Day Name], ASC), 'Date'[Day Name], ",", 'Date'[Day Name], ASC),
+		"colors desc", CONCATENATEX(TOPN(2, VALUES(Product[Color]), Product[Color], DESC), Product[Color], ",", Product[Color], ASC)
+	)

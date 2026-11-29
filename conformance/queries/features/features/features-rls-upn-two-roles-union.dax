@@ -1,0 +1,5 @@
+// note: two UPN roles together (Owner and Signed In France): a store either role allows
+// roles: Owner, Signed In France
+EVALUATE
+	SUMMARIZECOLUMNS(Store[Country], Store[Store], "Sales", [Sales Amount])
+ORDER BY Store[Country], Store[Store]

@@ -1,0 +1,4 @@
+// note: the 10 000-character value itself, and the accented one, returned whole
+EVALUATE
+	SELECTCOLUMNS(FILTER(Edge, Edge[Id] IN {1, 6}), "Id", Edge[Id], "text", Edge[Long Text])
+ORDER BY [Id]

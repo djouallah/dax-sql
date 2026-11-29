@@ -1,0 +1,3 @@
+// note: INFO.LINGUISTICMETADATA: the cultures here carry no linguistic schema
+EVALUATE
+	ROW("rows", COUNTROWS(INFO.LINGUISTICMETADATA()) + 0)

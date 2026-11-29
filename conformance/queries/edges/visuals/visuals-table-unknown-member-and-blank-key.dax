@@ -1,0 +1,15 @@
+// note: table on Store with totals, a filter-pane "is not" on one store, and the sales of a store key no store has (the blank row)
+DEFINE
+	VAR __DS0FilterTable = FILTER(KEEPFILTERS(VALUES('Store'[Store])), NOT('Store'[Store] IN {"Paris Bercy"}))
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Store'[Store], "IsGrandTotalRowTotal"),
+			__DS0FilterTable,
+			"Sales_Amount", 'Sales'[Sales Amount],
+			"Target_Amount", 'Target'[Target Amount]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'Store'[Store], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Store'[Store]

@@ -1,0 +1,4 @@
+// note: SAMEPERIODLASTYEAR with the Gregorian calendar by month: Jan 2025 against Jan 2024, the leap February, a month absent in the prior year
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Year], 'Date'[Month Number], "Sales", [Sales Amount], "PY", [Sales PY])
+ORDER BY 'Date'[Year], 'Date'[Month Number]

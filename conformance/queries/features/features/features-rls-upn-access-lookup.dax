@@ -1,0 +1,8 @@
+// note: dynamic security through a mapping table: the countries mapped to the caller or to "everyone"; the mapping table itself secured
+// roles: Access Lookup
+EVALUATE
+	ROW(
+		"stores", CONCATENATEX(VALUES(Store[Store]), Store[Store], ",", Store[Store], ASC),
+		"access rows", COUNTROWS(Access),
+		"sales", [Sales Amount]
+	)

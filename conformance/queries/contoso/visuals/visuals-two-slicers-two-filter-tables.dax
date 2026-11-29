@@ -1,0 +1,22 @@
+// note: two slicers on two tables (Year, City) as two filter tables, and a visual filter on a measure (value filter over the grouped column)
+DEFINE
+	VAR __DS0FilterTable = TREATAS({2023, 2024}, 'Date'[Year])
+	VAR __DS0FilterTable2 = TREATAS({"Paris", "Rome"}, 'Customer'[City])
+	VAR __ValueFilterDM0 =
+		FILTER(
+			KEEPFILTERS(SUMMARIZECOLUMNS('Product'[Name], __DS0FilterTable, __DS0FilterTable2, "Sales_Amount", 'Sales'[Sales Amount])),
+			[Sales_Amount] > 100
+		)
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Product'[Name], "IsGrandTotalRowTotal"),
+			__DS0FilterTable,
+			__DS0FilterTable2,
+			__ValueFilterDM0,
+			"Sales_Amount", 'Sales'[Sales Amount]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'Product'[Name], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Product'[Name]

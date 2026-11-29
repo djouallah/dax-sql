@@ -1,0 +1,9 @@
+// note: a dynamic format string on the value's magnitude (Sales Short: K above a thousand), by product
+EVALUATE
+	SUMMARIZECOLUMNS(
+		Product[Product],
+		"value", CALCULATE([Sales Short], Fmt[Fmt] = "Value"),
+		"format string", CALCULATE([Sales Short], Fmt[Fmt] = "Format String"),
+		"formatted", CALCULATE([Sales Short], Fmt[Fmt] = "Formatted")
+	)
+ORDER BY Product[Product]

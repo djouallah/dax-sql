@@ -1,0 +1,4 @@
+// note: a table's translated caption is not a name DAX resolves ('Ventes' for Sales)
+// expect: error
+EVALUATE
+	ROW("x", COUNTROWS('Ventes'))

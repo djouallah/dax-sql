@@ -1,0 +1,26 @@
+// note: matrix with the Adjust calculation group on columns (by Ordinal), Segment on rows: an item that applies to some measures only
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Customer'[Segment], "IsGrandTotalRowTotal"),
+			'Adjust'[Ordinal],
+			'Adjust'[Adjust],
+			"Sales_Amount", 'Sales'[Sales Amount],
+			"Lines", 'Sales'[Lines]
+		)
+	VAR __DS0Primary =
+		TOPN(102, SUMMARIZE(__DS0Core, 'Customer'[Segment], [IsGrandTotalRowTotal]), [IsGrandTotalRowTotal], 0, 'Customer'[Segment], 1)
+	VAR __DS0Secondary = TOPN(102, SUMMARIZE(__DS0Core, 'Adjust'[Ordinal], 'Adjust'[Adjust]), 'Adjust'[Ordinal], 1, 'Adjust'[Adjust], 1)
+	VAR __DS0BodyLimited =
+		NATURALLEFTOUTERJOIN(
+			__DS0Primary,
+			SUBSTITUTEWITHINDEX(__DS0Core, "ColumnIndex", __DS0Secondary, 'Adjust'[Ordinal], ASC, 'Adjust'[Adjust], ASC)
+		)
+EVALUATE
+	__DS0Secondary
+ORDER BY
+	'Adjust'[Ordinal], 'Adjust'[Adjust]
+EVALUATE
+	__DS0BodyLimited
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Customer'[Segment], [ColumnIndex]

@@ -1,0 +1,9 @@
+// note: a measure's dynamic format string (formatStringDefinition on Sales Local, by country) read through a calculation item's SELECTEDMEASUREFORMATSTRING
+EVALUATE
+	SUMMARIZECOLUMNS(
+		ROLLUPADDISSUBTOTAL(Store[Country], "Total"),
+		"value", CALCULATE([Sales Local], Fmt[Fmt] = "Value"),
+		"format string", CALCULATE([Sales Local], Fmt[Fmt] = "Format String"),
+		"formatted", CALCULATE([Sales Local], Fmt[Fmt] = "Formatted")
+	)
+ORDER BY [Total] DESC, Store[Country]

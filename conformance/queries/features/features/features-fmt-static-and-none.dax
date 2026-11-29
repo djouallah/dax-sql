@@ -1,0 +1,9 @@
+// note: SELECTEDMEASUREFORMATSTRING of a measure with a static format string, one with none, and one with a dynamic one
+EVALUATE
+	ROW(
+		"dollars", CALCULATE([Sales Dollars], Fmt[Fmt] = "Format String"),
+		"dollars formatted", CALCULATE([Sales Dollars], Fmt[Fmt] = "Formatted"),
+		"no format", CALCULATE([Total Cost], Fmt[Fmt] = "Format String"),
+		"no format formatted", CALCULATE([Total Cost], Fmt[Fmt] = "Formatted"),
+		"short", CALCULATE([Sales Short], Fmt[Fmt] = "Format String")
+	)

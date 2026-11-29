@@ -1,0 +1,8 @@
+// note: STARTOFWEEK and ENDOFWEEK with the ISO week calendar, by week
+EVALUATE
+	ADDCOLUMNS(
+		VALUES('Date'[Week]),
+		"start", CALCULATE(STARTOFWEEK('ISO Week Calendar')),
+		"end", CALCULATE(ENDOFWEEK('ISO Week Calendar'))
+	)
+ORDER BY 'Date'[Week]

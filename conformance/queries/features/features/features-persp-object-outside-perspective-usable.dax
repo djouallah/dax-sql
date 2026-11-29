@@ -1,0 +1,3 @@
+// note: a DAX query sees the whole model: objects in no perspective (Edge, Store[Owner UPN]) answer as any other
+EVALUATE
+	ROW("edges", COUNTROWS(Edge), "owners", DISTINCTCOUNT(Store[Owner UPN]), "margin", [Margin])

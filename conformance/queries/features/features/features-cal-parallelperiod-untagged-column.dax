@@ -1,0 +1,6 @@
+// note: a column not tagged in the calendar (Day of Month is in the Gregorian calendar only) keeps its filter under the ISO calendar's PARALLELPERIOD
+DEFINE
+	MEASURE Sales[PP Year] = CALCULATE([Sales Amount], PARALLELPERIOD('ISO Week Calendar', -1, YEAR))
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Week Year], TREATAS({1, 2, 3}, 'Date'[Day of Month]), "Sales", [Sales Amount], "PP", [PP Year])
+ORDER BY 'Date'[Week Year]

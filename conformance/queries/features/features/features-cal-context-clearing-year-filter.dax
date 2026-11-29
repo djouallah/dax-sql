@@ -1,0 +1,4 @@
+// note: a filter on Year (Gregorian) and the ISO calendar's YTD: the filter on a column of the table's other calendar
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Week], TREATAS({2024}, 'Date'[Year]), "Sales", [Sales Amount], "Week YTD", [Sales Week YTD], "Greg YTD", [Sales YTD])
+ORDER BY 'Date'[Week]

@@ -1,0 +1,8 @@
+// note: START AT a text value with accents in a table of customers sorted by name
+DEFINE
+	VAR __DS0Core = SUMMARIZECOLUMNS('Customer'[Customer], "Sales_Amount", 'Sales'[Sales Amount])
+EVALUATE
+	__DS0Core
+ORDER BY
+	'Customer'[Customer]
+START AT "Łukasz"

@@ -1,0 +1,8 @@
+// note: line chart on dates with more points than the sampling limit asks: SAMPLE over the core (the limit above the rows here)
+DEFINE
+	VAR __DS0Core = SUMMARIZECOLUMNS('Date'[Date], "Sales_Amount", 'Sales'[Sales Amount])
+	VAR __DS0PrimaryWindowed = SAMPLE(3500, __DS0Core, 'Date'[Date], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	'Date'[Date]

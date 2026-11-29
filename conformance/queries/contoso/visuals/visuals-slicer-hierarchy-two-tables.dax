@@ -1,0 +1,8 @@
+// note: hierarchy slicer Category > Product (two tables) with no measure: SUMMARIZECOLUMNS of the two columns
+DEFINE
+	VAR __DS0Core = SUMMARIZECOLUMNS('Category'[Category], 'Product'[Name])
+	VAR __DS0PrimaryWindowed = TOPN(101, __DS0Core, 'Category'[Category], 1, 'Product'[Name], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	'Category'[Category], 'Product'[Name]

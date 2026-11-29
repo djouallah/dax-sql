@@ -1,0 +1,12 @@
+// note: a time-only column (stored on 1899-12-30, as Power BI keeps a time): HOUR, MINUTE, SECOND, FORMAT and its date part
+EVALUATE
+	SELECTCOLUMNS(
+		Edge,
+		"Id", Edge[Id],
+		"Clock", Edge[Clock],
+		"h", HOUR(Edge[Clock]), "m", MINUTE(Edge[Clock]), "s", SECOND(Edge[Clock]),
+		"fmt", FORMAT(Edge[Clock], "hh:nn:ss"),
+		"long time", FORMAT(Edge[Clock], "Long Time"),
+		"year", YEAR(Edge[Clock])
+	)
+ORDER BY [Id]

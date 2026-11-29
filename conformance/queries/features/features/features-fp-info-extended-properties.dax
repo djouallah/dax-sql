@@ -1,0 +1,13 @@
+// note: INFO.EXTENDEDPROPERTIES: the ParameterMetadata marking each parameter's fields column
+DEFINE
+	VAR C = SELECTCOLUMNS(INFO.COLUMNS(), "CID", [ID], "Column", [ExplicitName])
+EVALUATE
+	SELECTCOLUMNS(
+		INFO.EXTENDEDPROPERTIES(),
+		"Column", VAR __k = [ObjectID] RETURN MAXX(FILTER(C, [CID] = __k), [Column]),
+		"ObjectType", [ObjectType],
+		"Name", [Name],
+		"Type", [Type],
+		"Value", [Value]
+	)
+ORDER BY [Column]

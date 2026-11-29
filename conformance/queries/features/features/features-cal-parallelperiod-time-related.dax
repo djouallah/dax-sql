@@ -1,0 +1,7 @@
+// note: Working Day is time-related in the ISO calendar: PARALLELPERIOD clears its filter, DATEADD and SAMEPERIODLASTYEAR keep it
+DEFINE
+	MEASURE Sales[PP Year] = CALCULATE([Sales Amount], PARALLELPERIOD('ISO Week Calendar', -1, YEAR))
+	MEASURE Sales[DA Year] = CALCULATE([Sales Amount], DATEADD('ISO Week Calendar', -1, YEAR))
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Week Year], 'Date'[Working Day], "Sales", [Sales Amount], "PP", [PP Year], "DA", [DA Year], "SPLY", [Sales PY Weeks])
+ORDER BY 'Date'[Week Year], 'Date'[Working Day]

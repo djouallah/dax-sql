@@ -1,0 +1,9 @@
+// note: DATESWTD and DATESMTD with calendars as tables: the dates each returns for one day
+EVALUATE
+	VAR d = DATE(2025, 1, 2)
+	RETURN
+		ROW(
+			"wtd dates", CALCULATE(CONCATENATEX(DATESWTD('ISO Week Calendar'), FORMAT('Date'[Date], "yyyy-mm-dd"), ",", 'Date'[Date], ASC), 'Date'[Date] = d),
+			"mtd dates", CALCULATE(CONCATENATEX(DATESMTD('Gregorian Calendar'), FORMAT('Date'[Date], "yyyy-mm-dd"), ",", 'Date'[Date], ASC), 'Date'[Date] = d),
+			"ytd count", CALCULATE(COUNTROWS(DATESYTD('ISO Week Calendar')), 'Date'[Date] = d)
+		)

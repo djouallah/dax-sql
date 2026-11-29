@@ -1,0 +1,3 @@
+// note: card visual: one measure, no grouping, as ROW
+EVALUATE
+	ROW("Sales_Amount", 'Sales'[Sales Amount])

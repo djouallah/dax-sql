@@ -1,0 +1,12 @@
+// note: the Week Hierarchy (Week Year > Week Name > Day Name) with week-to-date sales and subtotals
+DEFINE
+	VAR __DS0FilterTable = TREATAS({2025}, 'Date'[Week Year])
+EVALUATE
+	SUMMARIZECOLUMNS(
+		ROLLUPADDISSUBTOTAL(ROLLUPGROUP('Date'[Week Name], 'Date'[Week]), "TW", ROLLUPGROUP('Date'[Day Name], 'Date'[Day of Week]), "TD"),
+		__DS0FilterTable,
+		TREATAS({202501, 202502}, 'Date'[Week]),
+		"Sales", [Sales Amount],
+		"WTD", [Sales WTD]
+	)
+ORDER BY [TW] DESC, 'Date'[Week], [TD] DESC, 'Date'[Day of Week]

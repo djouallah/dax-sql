@@ -1,0 +1,11 @@
+// note: line chart on Date filtered to February 2024 by a date range filter, with Sales PY on the second line
+DEFINE
+	VAR __DS0FilterTable =
+		FILTER(KEEPFILTERS(VALUES('Date'[Date])), AND('Date'[Date] >= DATE(2024, 2, 1), 'Date'[Date] < DATE(2024, 3, 1)))
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS('Date'[Date], __DS0FilterTable, "Sales_Amount", 'Sales'[Sales Amount], "Sales_PY", 'Sales'[Sales PY])
+	VAR __DS0PrimaryWindowed = TOPN(3502, __DS0Core, 'Date'[Date], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	'Date'[Date]

@@ -1,0 +1,14 @@
+// note: IGNORE on one measure: a row whose other measures are blank is dropped even where the IGNOREd one is not
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			'Product'[Name],
+			'Date'[Year],
+			"Sales_Amount", 'Sales'[Sales Amount],
+			"All_Sales", IGNORE('Sales'[All Sales])
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, 'Product'[Name], 1, 'Date'[Year], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	'Product'[Name], 'Date'[Year]

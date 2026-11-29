@@ -1,0 +1,5 @@
+// note: under a role hiding Sales[Cost], a measure that does not reach Cost answers
+// roles: No Cost
+EVALUATE
+	SUMMARIZECOLUMNS(Store[Country], "Sales", [Sales Amount], "Quantity", [Total Quantity])
+ORDER BY Store[Country]

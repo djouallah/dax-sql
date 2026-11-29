@@ -1,0 +1,5 @@
+// note: a role whose filter needs LEN(USERPRINCIPALNAME()) > 0: true for any signed-in caller, so France's stores
+// roles: Signed In France
+EVALUATE
+	SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Store[City], "Total"), "Sales", [Sales Amount], "Quantity", [Total Quantity])
+ORDER BY [Total] DESC, Store[City]

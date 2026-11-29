@@ -1,0 +1,9 @@
+// note: Margin % with a dynamic format string on its own value (SELECTEDMEASURE inside formatStringDefinition), by subcategory
+EVALUATE
+	SUMMARIZECOLUMNS(
+		Product[Subcategory],
+		"margin %", [Margin %],
+		"format string", CALCULATE([Margin %], Fmt[Fmt] = "Format String"),
+		"formatted", CALCULATE([Margin %], Fmt[Fmt] = "Formatted")
+	)
+ORDER BY Product[Subcategory]

@@ -1,0 +1,1021 @@
+{
+ "adv-info-calcdependency-margin-pct": {
+  "hash": "cd35c5d60bb660184889fa02363c34119fa57cc0",
+  "columns": [
+   "[ObjectType]",
+   "[Table]",
+   "[Object]",
+   "[ReferencedType]",
+   "[ReferencedTable]",
+   "[ReferencedObject]"
+  ],
+  "rows": [
+   [
+    "QUERY",
+    null,
+    null,
+    "COLUMN",
+    "Sales",
+    "Quantity"
+   ],
+   [
+    "QUERY",
+    null,
+    null,
+    "COLUMN",
+    "Sales",
+    "RowNumber-2662979B-1795-4F74-8F37-6A1BA8059B61"
+   ],
+   [
+    "QUERY",
+    null,
+    null,
+    "COLUMN",
+    "Sales",
+    "Unit Cost"
+   ],
+   [
+    "QUERY",
+    null,
+    null,
+    "COLUMN",
+    "Sales",
+    "Unit Price"
+   ],
+   [
+    "QUERY",
+    null,
+    null,
+    "MEASURE",
+    "Sales",
+    "Margin %"
+   ],
+   [
+    "QUERY",
+    null,
+    null,
+    "TABLE",
+    "Sales",
+    "Sales"
+   ]
+  ]
+ },
+ "adv-info-calculation-group-precedence": {
+  "hash": "53dae8208d775d05fa7c8f55ae01c89027fff2cb",
+  "columns": [
+   "[Table]",
+   "[Precedence]"
+  ],
+  "rows": [
+   [
+    "Adjust",
+    10
+   ]
+  ]
+ },
+ "adv-info-calculation-items": {
+  "hash": "f72cf65bb365420722b82ddfdcc4cb165e2a20cd",
+  "columns": [
+   "[Ordinal]",
+   "[Item]",
+   "[Expression]"
+  ],
+  "rows": [
+   [
+    0,
+    "Current",
+    "SELECTEDMEASURE()"
+   ],
+   [
+    1,
+    "PY",
+    "CALCULATE(SELECTEDMEASURE(), SAMEPERIODLASTYEAR('Date'[Date]))"
+   ],
+   [
+    2,
+    "YTD",
+    "CALCULATE(SELECTEDMEASURE(), DATESYTD('Date'[Date]))"
+   ],
+   [
+    3,
+    "Shipped",
+    "CALCULATE(SELECTEDMEASURE(), USERELATIONSHIP(Sales[Ship Date], 'Date'[Date]))"
+   ],
+   [
+    4,
+    "Per Customer",
+    "IF(ISSELECTEDMEASURE([Sales Amount], [Margin], [Total Quantity]), DIVIDE(SELECTEDMEASURE(), [Customers No Blank]), SELECTEDMEASURE())"
+   ]
+  ]
+ },
+ "adv-info-calculation-items-isselectedmeasure": {
+  "hash": "fc24c98a5e117d43bdd331de6c98e990fc9ae2c5",
+  "columns": [
+   "[Item]"
+  ],
+  "rows": [
+   [
+    "Per Customer"
+   ]
+  ]
+ },
+ "adv-info-columns-calculated": {
+  "hash": "bad07b5da7ce4eec5c1eb9893c20ac0aa5ad9d65",
+  "columns": [
+   "[Table]",
+   "[Column]",
+   "[DataType]",
+   "[Expression]"
+  ],
+  "rows": [
+   [
+    "Product",
+    "Units Sold",
+    6,
+    "CALCULATE(SUM(Sales[Quantity]))"
+   ],
+   [
+    "Sales",
+    "Line Amount",
+    8,
+    "Sales[Quantity] * Sales[Unit Price]"
+   ],
+   [
+    "Sales",
+    "Store Region",
+    2,
+    "RELATED(Region[Region])"
+   ]
+  ]
+ },
+ "adv-info-columns-keys": {
+  "hash": "1fc61886e41d9e09ceda5242d73500228191ef86",
+  "columns": [
+   "[Table]",
+   "[Column]",
+   "[DataType]",
+   "[IsUnique]",
+   "[IsNullable]"
+  ],
+  "rows": [
+   [
+    "Adjust",
+    "RowNumber-2662979B-1795-4F74-8F37-6A1BA8059B61",
+    6,
+    true,
+    false
+   ],
+   [
+    "Country",
+    "CountryKey",
+    6,
+    false,
+    true
+   ],
+   [
+    "Customer",
+    "CustomerKey",
+    6,
+    false,
+    true
+   ],
+   [
+    "Date",
+    "Date",
+    9,
+    false,
+    true
+   ],
+   [
+    "Product",
+    "ProductKey",
+    6,
+    false,
+    true
+   ],
+   [
+    "Region",
+    "RegionKey",
+    6,
+    false,
+    true
+   ],
+   [
+    "Sales",
+    "RowNumber-2662979B-1795-4F74-8F37-6A1BA8059B61",
+    6,
+    true,
+    false
+   ],
+   [
+    "Store",
+    "StoreKey",
+    2,
+    false,
+    true
+   ],
+   [
+    "StoreProfile",
+    "StoreKey",
+    2,
+    false,
+    true
+   ],
+   [
+    "StoreVisit",
+    "RowNumber-2662979B-1795-4F74-8F37-6A1BA8059B61",
+    6,
+    true,
+    false
+   ],
+   [
+    "Target",
+    "RowNumber-2662979B-1795-4F74-8F37-6A1BA8059B61",
+    6,
+    true,
+    false
+   ]
+  ]
+ },
+ "adv-info-columns-sales-types": {
+  "hash": "4a9c42daf8f4e045254877742a215693ab7b635d",
+  "columns": [
+   "[Column]",
+   "[DataType]",
+   "[Type]",
+   "[SourceColumn]"
+  ],
+  "rows": [
+   [
+    "CustomerKey",
+    6,
+    1,
+    "CustomerKey"
+   ],
+   [
+    "Discount",
+    8,
+    1,
+    "Discount"
+   ],
+   [
+    "Line Amount",
+    8,
+    2,
+    null
+   ],
+   [
+    "Line Number",
+    6,
+    1,
+    "Line Number"
+   ],
+   [
+    "Loyalty Points",
+    6,
+    1,
+    "Loyalty Points"
+   ],
+   [
+    "Order Date",
+    9,
+    1,
+    "Order Date"
+   ],
+   [
+    "Order Number",
+    6,
+    1,
+    "Order Number"
+   ],
+   [
+    "ProductKey",
+    6,
+    1,
+    "ProductKey"
+   ],
+   [
+    "Promo",
+    11,
+    1,
+    "Promo"
+   ],
+   [
+    "Quantity",
+    6,
+    1,
+    "Quantity"
+   ],
+   [
+    "Ship Date",
+    9,
+    1,
+    "Ship Date"
+   ],
+   [
+    "Store Region",
+    2,
+    2,
+    null
+   ],
+   [
+    "StoreKey",
+    2,
+    1,
+    "StoreKey"
+   ],
+   [
+    "Unit Cost",
+    10,
+    1,
+    "Unit Cost"
+   ],
+   [
+    "Unit Price",
+    8,
+    1,
+    "Unit Price"
+   ]
+  ]
+ },
+ "adv-info-columns-sort-by": {
+  "hash": "6fd6e5e866f4a3aad643729b4bdae633daa2d513",
+  "columns": [
+   "[Table]",
+   "[Column]",
+   "[SortBy]"
+  ],
+  "rows": [
+   [
+    "Adjust",
+    "Adjust",
+    "Ordinal"
+   ],
+   [
+    "Date",
+    "Day Name",
+    "Weekday"
+   ],
+   [
+    "Date",
+    "Month Name",
+    "Month"
+   ]
+  ]
+ },
+ "adv-info-dependencies-related-column": {
+  "hash": "4b6b56b5ae3d5392e9c8630a8c5229e1a93f7fbe",
+  "columns": [
+   "[ObjectType]",
+   "[Table]",
+   "[Object]",
+   "[ReferencedType]",
+   "[ReferencedTable]",
+   "[ReferencedObject]"
+  ],
+  "rows": [
+   [
+    "CALC_COLUMN",
+    "Sales",
+    "Store Region",
+    "ACTIVE_RELATIONSHIP",
+    "Country",
+    "Country_RegionKey_Region"
+   ],
+   [
+    "CALC_COLUMN",
+    "Sales",
+    "Store Region",
+    "ACTIVE_RELATIONSHIP",
+    "Sales",
+    "Sales_StoreKey_Store"
+   ],
+   [
+    "CALC_COLUMN",
+    "Sales",
+    "Store Region",
+    "ACTIVE_RELATIONSHIP",
+    "Store",
+    "Store_CountryKey_Country"
+   ],
+   [
+    "CALC_COLUMN",
+    "Sales",
+    "Store Region",
+    "COLUMN",
+    "Region",
+    "Region"
+   ],
+   [
+    "CALC_COLUMN",
+    "Sales",
+    "Store Region",
+    "TABLE",
+    "Sales",
+    "Sales"
+   ]
+  ]
+ },
+ "adv-info-dependencies-yoy": {
+  "hash": "ec6d656efd0ca143932d1385958b5517910b6930",
+  "columns": [
+   "[ObjectType]",
+   "[Table]",
+   "[Object]",
+   "[ReferencedType]",
+   "[ReferencedTable]",
+   "[ReferencedObject]"
+  ],
+  "rows": [
+   [
+    "MEASURE",
+    "Sales",
+    "Sales YoY %",
+    "MEASURE",
+    "Sales",
+    "Sales Amount"
+   ],
+   [
+    "MEASURE",
+    "Sales",
+    "Sales YoY %",
+    "MEASURE",
+    "Sales",
+    "Sales PY"
+   ]
+  ]
+ },
+ "adv-info-info-view-tables-under-role": {
+  "hash": "850903f2859017e9951ec5b59a415c08741cc0a8",
+  "columns": [
+   "[Tables]"
+  ],
+  "rows": [
+   [
+    11
+   ]
+  ]
+ },
+ "adv-info-measures-all": {
+  "hash": "f37dc14351172e9ce0885f35b2fbb180a0fc6b00",
+  "columns": [
+   "[Table]",
+   "[Measure]",
+   "[Expression]"
+  ],
+  "rows": [
+   [
+    "Sales",
+    "Avg Per Customer",
+    "AVERAGEX(VALUES(Customer[CustomerKey]), [Sales Amount])"
+   ],
+   [
+    "Sales",
+    "Big Customers",
+    "COUNTROWS(FILTER(Customer, [Sales Amount] > 1000))"
+   ],
+   [
+    "Sales",
+    "Customers",
+    "DISTINCTCOUNT(Sales[CustomerKey])"
+   ],
+   [
+    "Sales",
+    "Customers No Blank",
+    "DISTINCTCOUNTNOBLANK(Sales[CustomerKey])"
+   ],
+   [
+    "Sales",
+    "Lines",
+    "COUNTROWS(Sales)"
+   ],
+   [
+    "Sales",
+    "Margin",
+    "[Sales Amount] - [Total Cost]"
+   ],
+   [
+    "Sales",
+    "Margin %",
+    "DIVIDE([Margin], [Sales Amount])"
+   ],
+   [
+    "Sales",
+    "Quantity Or Zero",
+    "COALESCE([Total Quantity], 0)"
+   ],
+   [
+    "Sales",
+    "Sales Amount",
+    "SUMX(Sales, Sales[Quantity] * Sales[Unit Price])"
+   ],
+   [
+    "Sales",
+    "Sales PY",
+    "CALCULATE([Sales Amount], SAMEPERIODLASTYEAR('Date'[Date]))"
+   ],
+   [
+    "Sales",
+    "Sales YoY %",
+    "VAR cur = [Sales Amount] VAR py = [Sales PY] RETURN IF(NOT ISBLANK(py), DIVIDE(cur - py, py))"
+   ],
+   [
+    "Sales",
+    "Sales YTD",
+    "TOTALYTD([Sales Amount], 'Date'[Date])"
+   ],
+   [
+    "Sales",
+    "Share In Scope",
+    "SWITCH(TRUE(), ISINSCOPE(Product[Product]), DIVIDE([Sales Amount], CALCULATE([Sales Amount], REMOVEFILTERS(Product[Product]))), ISINSCOPE(Product[Brand]), DIVIDE([Sales Amount], CALCULATE([Sales Amount], REMOVEFILTERS(Product[Brand]))), 1)"
+   ],
+   [
+    "Sales",
+    "Shipped Amount",
+    "CALCULATE([Sales Amount], USERELATIONSHIP(Sales[Ship Date], 'Date'[Date]))"
+   ],
+   [
+    "Sales",
+    "Total Cost",
+    "SUMX(Sales, Sales[Quantity] * Sales[Unit Cost])"
+   ],
+   [
+    "Sales",
+    "Total Quantity",
+    "SUM(Sales[Quantity])"
+   ],
+   [
+    "Sales",
+    "Total Weight",
+    "SUMX(Sales, Sales[Quantity] * RELATED(Product[Weight]))"
+   ],
+   [
+    "Sales",
+    "Unshipped Lines",
+    "CALCULATE(COUNTROWS(Sales), ISBLANK(Sales[Ship Date]))"
+   ],
+   [
+    "Target",
+    "Sales vs Target",
+    "DIVIDE([Sales Amount], [Target Amount])"
+   ],
+   [
+    "Target",
+    "Target Amount",
+    "SUM(Target[Target])"
+   ]
+  ]
+ },
+ "adv-info-measures-isinscope": {
+  "hash": "e8b8b6bceaf0f661cdc4504097d5d3f49f94655b",
+  "columns": [
+   "[Measure]"
+  ],
+  "rows": [
+   [
+    "Sales YoY %"
+   ],
+   [
+    "Share In Scope"
+   ],
+   [
+    "Unshipped Lines"
+   ]
+  ]
+ },
+ "adv-info-partitions-by-type": {
+  "hash": "81bcd9a49840a257e2cfb7e939c41d9fc38ff8d8",
+  "columns": [
+   "[Type]",
+   "[Partitions]"
+  ],
+  "rows": [
+   [
+    4,
+    10
+   ],
+   [
+    7,
+    1
+   ]
+  ]
+ },
+ "adv-info-relationships-both-directions": {
+  "hash": "d4b02d36e6e6f0ee376e26d1529be7de2a4911c0",
+  "columns": [
+   "[Name]",
+   "[CrossFilteringBehavior]"
+  ],
+  "rows": [
+   [
+    "Sales_CustomerKey_Customer",
+    "BothDirections"
+   ],
+   [
+    "StoreProfile_StoreKey_Store",
+    "BothDirections"
+   ],
+   [
+    "StoreProfile_StoreKey_Store",
+    "BothDirections"
+   ]
+  ]
+ },
+ "adv-info-relationships-joined-names": {
+  "hash": "976ddfa6db9d8d0e09317f111745a12a1a5b599b",
+  "columns": [
+   "[Relationships]",
+   "[Mismatched]"
+  ],
+  "rows": [
+   [
+    12,
+    null
+   ]
+  ]
+ },
+ "adv-info-relationships-one-to-one": {
+  "hash": "bb421847e6ebb6751cf25ebec2e00b6c03076f7d",
+  "columns": [
+   "[Name]",
+   "[FromCardinality]",
+   "[ToCardinality]",
+   "[CrossFilteringBehavior]"
+  ],
+  "rows": [
+   [
+    "StoreProfile_StoreKey_Store",
+    1,
+    1,
+    2
+   ],
+   [
+    "Target_Brand_Product",
+    2,
+    2,
+    1
+   ]
+  ]
+ },
+ "adv-info-relationships-snowflake-chain": {
+  "hash": "87a9fae095be14dbf1e70eb6af2682fa53b97578",
+  "columns": [
+   "[Hop1]",
+   "[Hop2]",
+   "[Hop3]"
+  ],
+  "rows": [
+   [
+    "Store",
+    "StoreProfile",
+    "Store"
+   ]
+  ]
+ },
+ "adv-info-roles-filters": {
+  "hash": "71f676b6c3ccaa9df75cc748b5a640d491ceda68",
+  "columns": [
+   "[Role]",
+   "[Table]",
+   "[FilterExpression]"
+  ],
+  "rows": [
+   [
+    "Europe",
+    "Region",
+    "Region[Region] = \"Europe\""
+   ],
+   [
+    "Retail",
+    "Customer",
+    "Customer[Segment] = \"Retail\""
+   ]
+  ]
+ },
+ "adv-info-tables-described": {
+  "hash": "8113f058416304be85f1102ba4545aa7d4f71c43",
+  "columns": [
+   "[Name]",
+   "[DescriptionStart]"
+  ],
+  "rows": [
+   [
+    "StoreVisit",
+    "Visitors counted at a store ke"
+   ]
+  ]
+ },
+ "adv-info-view-columns-date": {
+  "hash": "2654b06470d0de667808e650d68a5f496f75c285",
+  "columns": [
+   "[Name]",
+   "[DataType]",
+   "[SortByColumn]",
+   "[IsKey]"
+  ],
+  "rows": [
+   [
+    "Date",
+    "Date",
+    null,
+    true
+   ],
+   [
+    "Day Name",
+    "Text",
+    "Weekday",
+    false
+   ],
+   [
+    "Day Of Year",
+    "Integer",
+    null,
+    false
+   ],
+   [
+    "Month",
+    "Integer",
+    null,
+    false
+   ],
+   [
+    "Month Name",
+    "Text",
+    "Month",
+    false
+   ],
+   [
+    "Quarter",
+    "Text",
+    null,
+    false
+   ],
+   [
+    "Weekday",
+    "Integer",
+    null,
+    false
+   ],
+   [
+    "Weekend",
+    "True/False",
+    null,
+    false
+   ],
+   [
+    "Year",
+    "Integer",
+    null,
+    false
+   ],
+   [
+    "Year Month",
+    "Text",
+    null,
+    false
+   ],
+   [
+    "YearMonth",
+    "Integer",
+    null,
+    false
+   ]
+  ]
+ },
+ "adv-info-view-measures-per-region": {
+  "hash": "779698505fff215b842227a32c1482891a1093ac",
+  "columns": [
+   "Region[Region]",
+   "[Measures]",
+   "[Sales]"
+  ],
+  "rows": [
+   [
+    null,
+    20,
+    233.99
+   ],
+   [
+    "Africa",
+    20,
+    null
+   ],
+   [
+    "Americas",
+    20,
+    23021.44
+   ],
+   [
+    "Antarctica",
+    20,
+    null
+   ],
+   [
+    "Asia Pacific",
+    20,
+    1258800.5300000003
+   ],
+   [
+    "Europe",
+    20,
+    33373.07
+   ]
+  ]
+ },
+ "adv-info-view-relationships": {
+  "hash": "65e2788e31a7ef47c2f649903a224a7cde496d68",
+  "columns": [
+   "[Name]",
+   "[From]",
+   "[FromCardinality]",
+   "[To]",
+   "[ToCardinality]",
+   "[IsActive]",
+   "[CrossFilteringBehavior]"
+  ],
+  "rows": [
+   [
+    "Country_RegionKey_Region",
+    "Country[RegionKey]",
+    "Many",
+    "Region[RegionKey]",
+    "One",
+    true,
+    "OneDirection"
+   ],
+   [
+    "Sales_CustomerKey_Customer",
+    "Sales[CustomerKey]",
+    "Many",
+    "Customer[CustomerKey]",
+    "One",
+    true,
+    "BothDirections"
+   ],
+   [
+    "Sales_Order_Date_Date",
+    "Sales[Order Date]",
+    "Many",
+    "Date[Date]",
+    "One",
+    true,
+    "OneDirection"
+   ],
+   [
+    "Sales_ProductKey_Product",
+    "Sales[ProductKey]",
+    "Many",
+    "Product[ProductKey]",
+    "One",
+    true,
+    "OneDirection"
+   ],
+   [
+    "Sales_Ship_Date_Date",
+    "Sales[Ship Date]",
+    "Many",
+    "Date[Date]",
+    "One",
+    false,
+    "OneDirection"
+   ],
+   [
+    "Sales_StoreKey_Store",
+    "Sales[StoreKey]",
+    "Many",
+    "Store[StoreKey]",
+    "One",
+    true,
+    "OneDirection"
+   ],
+   [
+    "Store_CountryKey_Country",
+    "Store[CountryKey]",
+    "Many",
+    "Country[CountryKey]",
+    "One",
+    true,
+    "OneDirection"
+   ],
+   [
+    "StoreProfile_StoreKey_Store",
+    "StoreProfile[StoreKey]",
+    "One",
+    "Store[StoreKey]",
+    "One",
+    true,
+    "BothDirections"
+   ],
+   [
+    "StoreProfile_StoreKey_Store",
+    "Store[StoreKey]",
+    "One",
+    "StoreProfile[StoreKey]",
+    "One",
+    true,
+    "BothDirections"
+   ],
+   [
+    "StoreVisit_StoreKey_Store",
+    "StoreVisit[StoreKey]",
+    "Many",
+    "Store[StoreKey]",
+    "One",
+    true,
+    "OneDirection"
+   ],
+   [
+    "Target_Brand_Product",
+    "Target[Brand]",
+    "Many",
+    "Product[Brand]",
+    "Many",
+    true,
+    "OneDirection"
+   ],
+   [
+    "Target_Date_Date",
+    "Target[Date]",
+    "Many",
+    "Date[Date]",
+    "One",
+    true,
+    "OneDirection"
+   ],
+   [
+    "Target_StoreKey_Store",
+    "Target[StoreKey]",
+    "Many",
+    "Store[StoreKey]",
+    "One",
+    true,
+    "OneDirection"
+   ]
+  ]
+ },
+ "adv-info-view-tables-description": {
+  "hash": "3b5635067b2535af2b5801175fa36b046ffc6b6e",
+  "columns": [
+   "[Name]",
+   "[Description]",
+   "[DataCategory]"
+  ],
+  "rows": [
+   [
+    "Adjust",
+    null,
+    "Regular"
+   ],
+   [
+    "Country",
+    null,
+    "Regular"
+   ],
+   [
+    "Customer",
+    null,
+    "Regular"
+   ],
+   [
+    "Date",
+    null,
+    "Time"
+   ],
+   [
+    "Product",
+    null,
+    "Regular"
+   ],
+   [
+    "Region",
+    null,
+    "Regular"
+   ],
+   [
+    "Sales",
+    null,
+    "Regular"
+   ],
+   [
+    "Store",
+    null,
+    "Regular"
+   ],
+   [
+    "StoreProfile",
+    null,
+    "Regular"
+   ],
+   [
+    "StoreVisit",
+    "Visitors counted at a store key: a fact on the many side of Store (one direction), with a NULL key, an empty-string key and a key Store lacks, as the many side of Sales holds (probes of Store's blank row reached from both facts).",
+    "Regular"
+   ],
+   [
+    "Target",
+    null,
+    "Regular"
+   ]
+  ]
+ }
+}

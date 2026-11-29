@@ -1,0 +1,4010 @@
+{
+ "adv-info-annotations-on-tables": {
+  "hash": "d045ae478cf1a09ba46810305f64a9a9f79f4029",
+  "columns": [
+   "[Empty]"
+  ],
+  "rows": [
+   [
+    true
+   ]
+  ]
+ },
+ "adv-info-attribute-hierarchies-count": {
+  "hash": "77ee660559b019d9899e3229df52348299239294",
+  "columns": [
+   "[AttributeHierarchies]",
+   "[Columns]",
+   "[ColumnsWithHierarchy]"
+  ],
+  "rows": [
+   [
+    56,
+    56,
+    56
+   ]
+  ]
+ },
+ "adv-info-calcdependency-object-restriction": {
+  "hash": "27330154283c106ea0c120c1fc1b36338683f965",
+  "error": "Query (2, 70) 'OBJECT' is not a valid restriction name."
+ },
+ "adv-info-calcdependency-query": {
+  "hash": "bd39300e89dce390f8417662af1a64b63db97aab",
+  "columns": [
+   "[ObjectType]",
+   "[Table]",
+   "[Object]",
+   "[ReferencedType]",
+   "[ReferencedTable]",
+   "[ReferencedObject]"
+  ],
+  "rows": [
+   [
+    "QUERY",
+    null,
+    null,
+    "COLUMN",
+    "Returns",
+    "ReturnQty"
+   ],
+   [
+    "QUERY",
+    null,
+    null,
+    "COLUMN",
+    "Returns",
+    "RowNumber-2662979B-1795-4F74-8F37-6A1BA8059B61"
+   ],
+   [
+    "QUERY",
+    null,
+    null,
+    "COLUMN",
+    "Sales",
+    "Qty"
+   ],
+   [
+    "QUERY",
+    null,
+    null,
+    "COLUMN",
+    "Sales",
+    "RowNumber-2662979B-1795-4F74-8F37-6A1BA8059B61"
+   ],
+   [
+    "QUERY",
+    null,
+    null,
+    "MEASURE",
+    "Sales",
+    "Return Rate"
+   ],
+   [
+    "QUERY",
+    null,
+    null,
+    "TABLE",
+    "Returns",
+    "Returns"
+   ],
+   [
+    "QUERY",
+    null,
+    null,
+    "TABLE",
+    "Sales",
+    "Sales"
+   ]
+  ]
+ },
+ "adv-info-calculation-groups-joined": {
+  "hash": "62feeaccf041866cd723cd6f5e42b7e9030fbcd9",
+  "columns": [
+   "[Table Name]",
+   "[Description]",
+   "[Precedence]"
+  ],
+  "rows": [
+   [
+    "Time Calc",
+    null,
+    10
+   ],
+   [
+    "Scale",
+    null,
+    20
+   ]
+  ]
+ },
+ "adv-info-calculation-items-joined": {
+  "hash": "437b1ac347cc67f6b0f1c709bf29de0487463810",
+  "columns": [
+   "[Group]",
+   "[Item]",
+   "[Ordinal]",
+   "[Expression]"
+  ],
+  "rows": [
+   [
+    "Scale",
+    "x2",
+    0,
+    "SELECTEDMEASURE() * 2"
+   ],
+   [
+    "Scale",
+    "plus1",
+    1,
+    "SELECTEDMEASURE() + 1"
+   ],
+   [
+    "Time Calc",
+    "Current",
+    0,
+    "SELECTEDMEASURE()"
+   ],
+   [
+    "Time Calc",
+    "YTD",
+    1,
+    "CALCULATE(SELECTEDMEASURE(), DATESYTD('Date'[Date]))"
+   ],
+   [
+    "Time Calc",
+    "PY",
+    2,
+    "CALCULATE(SELECTEDMEASURE(), SAMEPERIODLASTYEAR('Date'[Date]))"
+   ],
+   [
+    "Time Calc",
+    "YOY",
+    3,
+    "SELECTEDMEASURE() - CALCULATE(SELECTEDMEASURE(), 'Time Calc'[Time Calc] = \"PY\")"
+   ],
+   [
+    "Time Calc",
+    "Name",
+    4,
+    "SELECTEDMEASURENAME()"
+   ],
+   [
+    "Time Calc",
+    "Tenfold",
+    5,
+    "[Sales Amount] * 10"
+   ]
+  ]
+ },
+ "adv-info-calculation-items-restriction-name": {
+  "hash": "40833c87fa589ccaaa59d1978f0ff695563d5b30",
+  "columns": [
+   "[Item]",
+   "[Ordinal]",
+   "[Expression]"
+  ],
+  "rows": [
+   [
+    "YTD",
+    1,
+    "CALCULATE(SELECTEDMEASURE(), DATESYTD('Date'[Date]))"
+   ]
+  ]
+ },
+ "adv-info-calculation-items-selectedmeasure": {
+  "hash": "dab64ac5be489573b897b1f9d63471dd9a0deb3f",
+  "columns": [
+   "[Item]",
+   "[Expression]"
+  ],
+  "rows": [
+   [
+    "Name",
+    "SELECTEDMEASURENAME()"
+   ],
+   [
+    "Tenfold",
+    "[Sales Amount] * 10"
+   ]
+  ]
+ },
+ "adv-info-calculation-items-under-calc-item-filter": {
+  "hash": "44d74a1ff87a0e272523deb857c8b442a90ba371",
+  "columns": [
+   "[Items]",
+   "[Sales]"
+  ],
+  "rows": [
+   [
+    8,
+    null
+   ]
+  ]
+ },
+ "adv-info-calculation-items-vs-column-values-union": {
+  "hash": "f6ed7d425acc203f5f858368d55d09e26d80400a",
+  "columns": [
+   "[ItemsNotValues]",
+   "[ValuesNotItems]"
+  ],
+  "rows": [
+   [
+    null,
+    null
+   ]
+  ]
+ },
+ "adv-info-catalogs-this-model": {
+  "hash": "bb5e54f5b5469e31fcc76d0101d124c2d0fa59f8",
+  "columns": [
+   "[Catalog]",
+   "[CompatibilityLevel]"
+  ],
+  "rows": [
+   [
+    "dax-conformance-contoso",
+    1604
+   ]
+  ]
+ },
+ "adv-info-changed-properties-callable": {
+  "hash": "b2d92109e8ff74291283aa9b3777c3b63aad72e5",
+  "columns": [
+   "[Empty]"
+  ],
+  "rows": [
+   [
+    true
+   ]
+  ]
+ },
+ "adv-info-column-permissions-joined": {
+  "hash": "fb59ecc48a9d5da031e173d31a2b1a77b7ff9fa6",
+  "columns": [
+   "[Role]",
+   "[Table]",
+   "[Column]",
+   "[MetadataPermission]"
+  ],
+  "rows": [
+   [
+    "NoPrice",
+    "Product",
+    "Price",
+    1
+   ],
+   [
+    "ParisNoPrice",
+    "Product",
+    "Price",
+    1
+   ]
+  ]
+ },
+ "adv-info-columns-all": {
+  "hash": "57a57aacb7fd1e821a1e924f9980fd894c1f9ab1",
+  "columns": [
+   "[Table]",
+   "[Column]",
+   "[DataType]",
+   "[Type]"
+  ],
+  "rows": [
+   [
+    "Big Products",
+    "Name",
+    2,
+    4
+   ],
+   [
+    "Big Products",
+    "Price",
+    8,
+    4
+   ],
+   [
+    "Big Products",
+    "ProductKey",
+    6,
+    4
+   ],
+   [
+    "Category",
+    "Category",
+    2,
+    1
+   ],
+   [
+    "Category",
+    "CategoryKey",
+    6,
+    1
+   ],
+   [
+    "CityTarget",
+    "City",
+    2,
+    1
+   ],
+   [
+    "CityTarget",
+    "Target",
+    6,
+    1
+   ],
+   [
+    "Customer",
+    "City",
+    2,
+    1
+   ],
+   [
+    "Customer",
+    "Customer",
+    2,
+    1
+   ],
+   [
+    "Customer",
+    "CustomerKey",
+    6,
+    1
+   ],
+   [
+    "Customer",
+    "Flag",
+    6,
+    2
+   ],
+   [
+    "Customer",
+    "Total Sales",
+    8,
+    2
+   ],
+   [
+    "Date",
+    "Date",
+    9,
+    1
+   ],
+   [
+    "Date",
+    "Month",
+    6,
+    1
+   ],
+   [
+    "Date",
+    "Quarter",
+    6,
+    1
+   ],
+   [
+    "Date",
+    "Year",
+    6,
+    1
+   ],
+   [
+    "Days",
+    "Date",
+    9,
+    4
+   ],
+   [
+    "Fields",
+    "Fields",
+    2,
+    4
+   ],
+   [
+    "Fields",
+    "Fields Fields",
+    2,
+    4
+   ],
+   [
+    "Fields",
+    "Fields Order",
+    6,
+    4
+   ],
+   [
+    "Product",
+    "CategoryKey",
+    6,
+    1
+   ],
+   [
+    "Product",
+    "Color",
+    2,
+    1
+   ],
+   [
+    "Product",
+    "Name",
+    2,
+    1
+   ],
+   [
+    "Product",
+    "Price",
+    8,
+    1
+   ],
+   [
+    "Product",
+    "PriceBand",
+    2,
+    2
+   ],
+   [
+    "Product",
+    "ProductKey",
+    6,
+    1
+   ],
+   [
+    "Returns",
+    "Date",
+    9,
+    1
+   ],
+   [
+    "Returns",
+    "ProductKey",
+    6,
+    1
+   ],
+   [
+    "Returns",
+    "ReturnQty",
+    6,
+    1
+   ],
+   [
+    "Sales",
+    "Amount",
+    10,
+    1
+   ],
+   [
+    "Sales",
+    "CustomerKey",
+    6,
+    1
+   ],
+   [
+    "Sales",
+    "LineValue",
+    8,
+    2
+   ],
+   [
+    "Sales",
+    "OrderDate",
+    9,
+    1
+   ],
+   [
+    "Sales",
+    "ProductKey",
+    6,
+    1
+   ],
+   [
+    "Sales",
+    "Qty",
+    6,
+    1
+   ],
+   [
+    "Sales",
+    "ShipDate",
+    9,
+    1
+   ],
+   [
+    "Scale",
+    "Ordinal",
+    6,
+    1
+   ],
+   [
+    "Scale",
+    "Scale",
+    2,
+    1
+   ],
+   [
+    "Staff",
+    "ManagerKey",
+    6,
+    1
+   ],
+   [
+    "Staff",
+    "Name",
+    2,
+    1
+   ],
+   [
+    "Staff",
+    "StaffKey",
+    6,
+    1
+   ],
+   [
+    "Time Calc",
+    "Ordinal",
+    6,
+    1
+   ],
+   [
+    "Time Calc",
+    "Time Calc",
+    2,
+    1
+   ]
+  ]
+ },
+ "adv-info-columns-calculated": {
+  "hash": "e0c600f74d4c74ebdc80f730001cdc7cefd3ba0e",
+  "columns": [
+   "[Table]",
+   "[Column]",
+   "[Expression]"
+  ],
+  "rows": [
+   [
+    "Customer",
+    "Flag",
+    "1"
+   ],
+   [
+    "Customer",
+    "Total Sales",
+    "CALCULATE(SUM(Sales[Amount]))"
+   ],
+   [
+    "Product",
+    "PriceBand",
+    "IF(Product[Price] >= 100, \"High\", \"Low\")"
+   ],
+   [
+    "Sales",
+    "LineValue",
+    "Sales[Qty] * RELATED(Product[Price])"
+   ]
+  ]
+ },
+ "adv-info-columns-calculated-table-columns": {
+  "hash": "c56039fa6eb45d537e57ec5a8b67fdb07e2f7993",
+  "columns": [
+   "[Table]",
+   "[Column]",
+   "[SourceColumn]",
+   "[DataType]"
+  ],
+  "rows": [
+   [
+    "Big Products",
+    "Name",
+    "[Name]",
+    2
+   ],
+   [
+    "Big Products",
+    "Price",
+    "[Price]",
+    8
+   ],
+   [
+    "Big Products",
+    "ProductKey",
+    "[ProductKey]",
+    6
+   ],
+   [
+    "Days",
+    "Date",
+    "[Date]",
+    9
+   ],
+   [
+    "Fields",
+    "Fields",
+    "[Value1]",
+    2
+   ],
+   [
+    "Fields",
+    "Fields Fields",
+    "[Value2]",
+    2
+   ],
+   [
+    "Fields",
+    "Fields Order",
+    "[Value3]",
+    6
+   ]
+  ]
+ },
+ "adv-info-columns-count-per-table": {
+  "hash": "2058758ad313af0bf0e77dc8abec407536ecdd85",
+  "columns": [
+   "[Table]",
+   "[Columns]"
+  ],
+  "rows": [
+   [
+    "Big Products",
+    3
+   ],
+   [
+    "Category",
+    2
+   ],
+   [
+    "CityTarget",
+    2
+   ],
+   [
+    "Customer",
+    5
+   ],
+   [
+    "Date",
+    4
+   ],
+   [
+    "Days",
+    1
+   ],
+   [
+    "Fields",
+    3
+   ],
+   [
+    "Product",
+    6
+   ],
+   [
+    "Returns",
+    3
+   ],
+   [
+    "Sales",
+    7
+   ],
+   [
+    "Scale",
+    2
+   ],
+   [
+    "Staff",
+    3
+   ],
+   [
+    "Time Calc",
+    2
+   ]
+  ]
+ },
+ "adv-info-columns-datatype-distribution": {
+  "hash": "bac2ca8cbf7940c803cd8672da44ee31c9a95073",
+  "columns": [
+   "[ExplicitDataType]",
+   "[Columns]"
+  ],
+  "rows": [
+   [
+    2,
+    13
+   ],
+   [
+    6,
+    20
+   ],
+   [
+    8,
+    4
+   ],
+   [
+    9,
+    5
+   ],
+   [
+    10,
+    1
+   ]
+  ]
+ },
+ "adv-info-columns-intersect-tables": {
+  "hash": "23f80e7c0da72b765f6763ece9bce33de885d473",
+  "columns": [
+   "[Column]"
+  ],
+  "rows": [
+   [
+    "Name"
+   ],
+   [
+    "Price"
+   ],
+   [
+    "ProductKey"
+   ],
+   [
+    "RowNumber-2662979B-1795-4F74-8F37-6A1BA8059B61"
+   ]
+  ]
+ },
+ "adv-info-columns-keys": {
+  "hash": "595a0ff6263a7ed87e762132772792c65ac0b996",
+  "columns": [
+   "[Table]",
+   "[Column]",
+   "[IsUnique]",
+   "[IsNullable]"
+  ],
+  "rows": [
+   [
+    "Big Products",
+    "RowNumber-2662979B-1795-4F74-8F37-6A1BA8059B61",
+    true,
+    false
+   ],
+   [
+    "Category",
+    "CategoryKey",
+    false,
+    true
+   ],
+   [
+    "CityTarget",
+    "RowNumber-2662979B-1795-4F74-8F37-6A1BA8059B61",
+    true,
+    false
+   ],
+   [
+    "Customer",
+    "CustomerKey",
+    false,
+    true
+   ],
+   [
+    "Date",
+    "Date",
+    false,
+    true
+   ],
+   [
+    "Days",
+    "RowNumber-2662979B-1795-4F74-8F37-6A1BA8059B61",
+    true,
+    false
+   ],
+   [
+    "Fields",
+    "RowNumber-2662979B-1795-4F74-8F37-6A1BA8059B61",
+    true,
+    false
+   ],
+   [
+    "Product",
+    "ProductKey",
+    false,
+    true
+   ],
+   [
+    "Returns",
+    "RowNumber-2662979B-1795-4F74-8F37-6A1BA8059B61",
+    true,
+    false
+   ],
+   [
+    "Sales",
+    "RowNumber-2662979B-1795-4F74-8F37-6A1BA8059B61",
+    true,
+    false
+   ],
+   [
+    "Scale",
+    "RowNumber-2662979B-1795-4F74-8F37-6A1BA8059B61",
+    true,
+    false
+   ],
+   [
+    "Staff",
+    "StaffKey",
+    false,
+    true
+   ],
+   [
+    "Time Calc",
+    "RowNumber-2662979B-1795-4F74-8F37-6A1BA8059B61",
+    true,
+    false
+   ]
+  ]
+ },
+ "adv-info-columns-name-column": {
+  "hash": "56386312195eda8239f7adde3016172414041bdf",
+  "error": "Query (2, 50) Column '<oii>Name</oii>' cannot be found or may not be used in this expression."
+ },
+ "adv-info-columns-product": {
+  "hash": "3465df710b3ec67ea74da2228f9758eb3ea64fa9",
+  "columns": [
+   "[Column]",
+   "[DataType]",
+   "[Type]",
+   "[IsKey]",
+   "[SourceColumn]",
+   "[Expression]"
+  ],
+  "rows": [
+   [
+    "CategoryKey",
+    6,
+    1,
+    false,
+    "CategoryKey",
+    null
+   ],
+   [
+    "Color",
+    2,
+    1,
+    false,
+    "Color",
+    null
+   ],
+   [
+    "Name",
+    2,
+    1,
+    false,
+    "Name",
+    null
+   ],
+   [
+    "Price",
+    8,
+    1,
+    false,
+    "Price",
+    null
+   ],
+   [
+    "PriceBand",
+    2,
+    2,
+    false,
+    null,
+    "IF(Product[Price] >= 100, \"High\", \"Low\")"
+   ],
+   [
+    "ProductKey",
+    6,
+    1,
+    true,
+    "ProductKey",
+    null
+   ]
+  ]
+ },
+ "adv-info-columns-restriction-name": {
+  "hash": "8944a4f0717fb24aadd48cfac4f7680446d5e8a0",
+  "columns": [
+   "[Column]",
+   "[DataType]",
+   "[Type]"
+  ],
+  "rows": [
+   [
+    "Price",
+    8,
+    1
+   ],
+   [
+    "Price",
+    8,
+    4
+   ]
+  ]
+ },
+ "adv-info-columns-sales-summarize-by": {
+  "hash": "688398ae7ccf4d714b203d7fe279391408658d14",
+  "columns": [
+   "[Column]",
+   "[SummarizeBy]",
+   "[IsAvailableInMDX]",
+   "[Alignment]"
+  ],
+  "rows": [
+   [
+    "Amount",
+    1,
+    true,
+    1
+   ],
+   [
+    "CustomerKey",
+    1,
+    true,
+    1
+   ],
+   [
+    "LineValue",
+    1,
+    true,
+    1
+   ],
+   [
+    "OrderDate",
+    1,
+    true,
+    1
+   ],
+   [
+    "ProductKey",
+    1,
+    true,
+    1
+   ],
+   [
+    "Qty",
+    1,
+    true,
+    1
+   ],
+   [
+    "ShipDate",
+    1,
+    true,
+    1
+   ]
+  ]
+ },
+ "adv-info-columns-same-name-across-tables": {
+  "hash": "0601f6f5551b8c13c7aed027db446902b128b420",
+  "columns": [
+   "[ExplicitName]",
+   "[Tables]"
+  ],
+  "rows": [
+   [
+    "CategoryKey",
+    2
+   ],
+   [
+    "City",
+    2
+   ],
+   [
+    "CustomerKey",
+    2
+   ],
+   [
+    "Date",
+    3
+   ],
+   [
+    "Name",
+    3
+   ],
+   [
+    "Ordinal",
+    2
+   ],
+   [
+    "Price",
+    2
+   ],
+   [
+    "ProductKey",
+    4
+   ]
+  ]
+ },
+ "adv-info-columns-sort-by": {
+  "hash": "979960545f7b9c94c59c4250f9a2daf53ae681b4",
+  "columns": [
+   "[Table]",
+   "[Column]",
+   "[SortBy]"
+  ],
+  "rows": [
+   [
+    "Scale",
+    "Scale",
+    "Ordinal"
+   ],
+   [
+    "Time Calc",
+    "Time Calc",
+    "Ordinal"
+   ]
+  ]
+ },
+ "adv-info-dependencies-calculated-column": {
+  "hash": "eca11ec5ac9e6935f91bdd462a322f06dae53a57",
+  "columns": [
+   "[ObjectType]",
+   "[Table]",
+   "[Object]",
+   "[ReferencedType]",
+   "[ReferencedTable]",
+   "[ReferencedObject]"
+  ],
+  "rows": [
+   [
+    "CALC_COLUMN",
+    "Sales",
+    "LineValue",
+    "ACTIVE_RELATIONSHIP",
+    "Sales",
+    "sales_product"
+   ],
+   [
+    "CALC_COLUMN",
+    "Sales",
+    "LineValue",
+    "COLUMN",
+    "Product",
+    "Price"
+   ],
+   [
+    "CALC_COLUMN",
+    "Sales",
+    "LineValue",
+    "COLUMN",
+    "Sales",
+    "Qty"
+   ],
+   [
+    "CALC_COLUMN",
+    "Sales",
+    "LineValue",
+    "TABLE",
+    "Sales",
+    "Sales"
+   ]
+  ]
+ },
+ "adv-info-dependencies-cross-table-measures": {
+  "hash": "14d3be53ace073c997230a8763173ecc74ef3459",
+  "columns": [
+   "[ObjectType]",
+   "[Table]",
+   "[Object]",
+   "[ReferencedType]",
+   "[ReferencedTable]",
+   "[ReferencedObject]"
+  ],
+  "rows": [
+   [
+    "MEASURE",
+    "Sales",
+    "Return Rate",
+    "MEASURE",
+    "Returns",
+    "Returned"
+   ]
+  ]
+ },
+ "adv-info-dependencies-on-sales-amount": {
+  "hash": "5ee1592331edd2281d348c6b89fa3c6154906c25",
+  "columns": [
+   "[ObjectType]",
+   "[Table]",
+   "[Object]"
+  ],
+  "rows": [
+   [
+    "CALC_TABLE",
+    "Fields",
+    "Fields"
+   ],
+   [
+    "CALCULATION_ITEM",
+    "Time Calc",
+    "Tenfold"
+   ],
+   [
+    "MEASURE",
+    "Sales",
+    "All Sales"
+   ],
+   [
+    "MEASURE",
+    "Sales",
+    "Best Customer Sales"
+   ],
+   [
+    "MEASURE",
+    "Sales",
+    "Products Sold"
+   ],
+   [
+    "MEASURE",
+    "Sales",
+    "Red Sales"
+   ],
+   [
+    "MEASURE",
+    "Sales",
+    "Red Sales Kept"
+   ],
+   [
+    "MEASURE",
+    "Sales",
+    "Sales by Ship Date"
+   ],
+   [
+    "MEASURE",
+    "Sales",
+    "Sales PY"
+   ],
+   [
+    "MEASURE",
+    "Sales",
+    "Sales YTD"
+   ],
+   [
+    "MEASURE",
+    "Sales",
+    "Share of Category"
+   ]
+  ]
+ },
+ "adv-info-dependencies-share-of-category": {
+  "hash": "8d7aed29c964952d0f40ea109ddd118351a2d8a8",
+  "columns": [
+   "[ObjectType]",
+   "[Table]",
+   "[Object]",
+   "[ReferencedType]",
+   "[ReferencedTable]",
+   "[ReferencedObject]"
+  ],
+  "rows": [
+   [
+    "MEASURE",
+    "Sales",
+    "Share of Category",
+    "COLUMN",
+    "Category",
+    "Category"
+   ],
+   [
+    "MEASURE",
+    "Sales",
+    "Share of Category",
+    "MEASURE",
+    "Sales",
+    "Sales Amount"
+   ],
+   [
+    "MEASURE",
+    "Sales",
+    "Share of Category",
+    "TABLE",
+    "Category",
+    "Category"
+   ],
+   [
+    "MEASURE",
+    "Sales",
+    "Share of Category",
+    "TABLE",
+    "Product",
+    "Product"
+   ]
+  ]
+ },
+ "adv-info-dependencies-userelationship": {
+  "hash": "7fff939e7727b281fd7a67bbdaeb4317b3c4ae1d",
+  "columns": [
+   "[ObjectType]",
+   "[Table]",
+   "[Object]",
+   "[ReferencedType]",
+   "[ReferencedTable]",
+   "[ReferencedObject]"
+  ],
+  "rows": [
+   [
+    "MEASURE",
+    "Sales",
+    "Sales by Ship Date",
+    "COLUMN",
+    "Date",
+    "Date"
+   ],
+   [
+    "MEASURE",
+    "Sales",
+    "Sales by Ship Date",
+    "COLUMN",
+    "Sales",
+    "ShipDate"
+   ],
+   [
+    "MEASURE",
+    "Sales",
+    "Sales by Ship Date",
+    "MEASURE",
+    "Sales",
+    "Sales Amount"
+   ],
+   [
+    "MEASURE",
+    "Sales",
+    "Sales by Ship Date",
+    "TABLE",
+    "Date",
+    "Date"
+   ],
+   [
+    "MEASURE",
+    "Sales",
+    "Sales by Ship Date",
+    "TABLE",
+    "Sales",
+    "Sales"
+   ]
+  ]
+ },
+ "adv-info-empty-definitions": {
+  "hash": "8f072ce0d0068343d31c148462af6b8ab23cf701",
+  "columns": [
+   "[DETAILROWSDEFINITIONS]",
+   "[FORMATSTRINGDEFINITIONS]",
+   "[ALTERNATEOFDEFINITIONS]",
+   "[DATACOVERAGEDEFINITIONS]",
+   "[GROUPBYCOLUMNS]",
+   "[RELATEDCOLUMNDETAILS]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ "adv-info-empty-hierarchies": {
+  "hash": "43cfb3354aaf3d3cc95a361b0e5ec530f4618f9d",
+  "error": "The operation cannot be performed because it references an object or property that is unavailable in the current edition of the server or the compatibility level of the database."
+ },
+ "adv-info-empty-perspectives": {
+  "hash": "9df464d6cbca5e9315bd8378314158248e4bf039",
+  "columns": [
+   "[PERSPECTIVES]",
+   "[PERSPECTIVETABLES]",
+   "[PERSPECTIVECOLUMNS]",
+   "[PERSPECTIVEMEASURES]",
+   "[PERSPECTIVEHIERARCHIES]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ "adv-info-empty-sources": {
+  "hash": "df33b1e96c15a2652968e75ae884bb8f900f8132",
+  "error": "The operation cannot be performed because it references an object or property that is unavailable in the current edition of the server or the compatibility level of the database."
+ },
+ "adv-info-empty-translations": {
+  "hash": "a0ffeeae3d7e45e60db14c8ba9c9f37557c8ffed",
+  "columns": [
+   "[CULTURES]",
+   "[OBJECTTRANSLATIONS]",
+   "[LINGUISTICMETADATA]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ "adv-info-error-odd-restriction-arguments": {
+  "hash": "1fe2d131132e3746e2585edc95fe07f58c2beb68",
+  "error": "Query (3, 22) The 'INFO.TABLES' function requires an even number of arguments, consisting of pairs of restriction names and their corresponding values."
+ },
+ "adv-info-error-unknown-info-function": {
+  "hash": "7a387947a5341e640ecbd79b2c61766fa135ef10",
+  "error": "Query (3, 10) Failed to resolve name '<ccon>INFO.NOSUCHTHING</ccon>'. It is not a valid table, variable, or function name."
+ },
+ "adv-info-error-view-with-arguments": {
+  "hash": "41777c6b4dc0b276c6523fd05ed2d61397d68bec",
+  "error": "Query (3, 27) Too many arguments were passed to the INFO.VIEW.TABLES function. The maximum argument count for the function is 0."
+ },
+ "adv-info-extended-properties": {
+  "hash": "243b51376f87e9734c7b171d2884f654aaa20459",
+  "columns": [
+   "[Object]",
+   "[ObjectType]",
+   "[Name]",
+   "[Type]",
+   "[Value]"
+  ],
+  "rows": [
+   [
+    "Fields Fields",
+    4,
+    "ParameterMetadata",
+    1,
+    "{\n  \"version\": 3,\n  \"kind\": 2\n}"
+   ]
+  ]
+ },
+ "adv-info-functions-known": {
+  "hash": "fc6a9b9c24fd4a562f3a6f7626fe5aaa6d47af7d",
+  "columns": [
+   "[Function]"
+  ],
+  "rows": [
+   [
+    "CALCULATE"
+   ],
+   [
+    "SUM"
+   ],
+   [
+    "SUMMARIZECOLUMNS"
+   ],
+   [
+    "SUMX"
+   ]
+  ]
+ },
+ "adv-info-functions-restriction": {
+  "hash": "fc95011c2ba62ffa8bf1566bbaa6a3013d65dacc",
+  "columns": [
+   "[Function]",
+   "[Origin]"
+  ],
+  "rows": [
+   [
+    "CALCULATE",
+    3
+   ]
+  ]
+ },
+ "adv-info-info-tables-under-rls-role": {
+  "hash": "5dbc0833ca12ffcf193cee88df7ca94dca01494b",
+  "error": "User '<euii>app:60c5e39e-f3bd-4e7b-9cbb-14a691125e29@4a86d5bb-4173-45ee-bfd5-a3b56ee2d3d5</euii>' needs to be an administrator to read the metadata of the database '95123227-d0a6-4e9b-87d4-95c6f6128eba'."
+ },
+ "adv-info-info-view-columns-under-ols-role": {
+  "hash": "9daff4b07bcf041122d3e7f004fcd82b4e1b343d",
+  "columns": [
+   "[Name]"
+  ],
+  "rows": [
+   [
+    "CategoryKey"
+   ],
+   [
+    "Color"
+   ],
+   [
+    "Name"
+   ],
+   [
+    "PriceBand"
+   ],
+   [
+    "ProductKey"
+   ]
+  ]
+ },
+ "adv-info-info-view-measures-under-rls-role": {
+  "hash": "c65a6191831d444b507d82d093bec04ccb607013",
+  "columns": [
+   "[Name]"
+  ],
+  "rows": [
+   [
+    "Avg Price"
+   ],
+   [
+    "Product Count"
+   ]
+  ]
+ },
+ "adv-info-info-view-tables-under-ols-role": {
+  "hash": "d6924f1190703fa5f5487df738fca68a6498785e",
+  "columns": [
+   "[Name]"
+  ],
+  "rows": [
+   [
+    "Big Products"
+   ],
+   [
+    "Category"
+   ],
+   [
+    "CityTarget"
+   ],
+   [
+    "Customer"
+   ],
+   [
+    "Date"
+   ],
+   [
+    "Days"
+   ],
+   [
+    "Fields"
+   ],
+   [
+    "Product"
+   ],
+   [
+    "Sales"
+   ],
+   [
+    "Scale"
+   ],
+   [
+    "Staff"
+   ],
+   [
+    "Time Calc"
+   ]
+  ]
+ },
+ "adv-info-measures-all": {
+  "hash": "b1af971aed96c8b3e9ab5afeb6512d52cfb8eb37",
+  "columns": [
+   "[Name]",
+   "[Expression]"
+  ],
+  "rows": [
+   [
+    "All Sales",
+    "CALCULATE([Sales Amount], ALL(Sales))"
+   ],
+   [
+    "Avg Price",
+    "AVERAGE(Product[Price])"
+   ],
+   [
+    "Best Customer Sales",
+    "MAXX(VALUES(Customer[Customer]), [Sales Amount])"
+   ],
+   [
+    "Big Orders",
+    "CALCULATE([Orders], FILTER(Sales, Sales[Amount] > 100))"
+   ],
+   [
+    "Customers",
+    "DISTINCTCOUNT(Sales[CustomerKey])"
+   ],
+   [
+    "Line Value",
+    "SUMX(Sales, Sales[Qty] * RELATED(Product[Price]))"
+   ],
+   [
+    "Line Value Column",
+    "SUM(Sales[LineValue])"
+   ],
+   [
+    "Orders",
+    "COUNTROWS(Sales)"
+   ],
+   [
+    "Product Count",
+    "COUNTROWS(Product)"
+   ],
+   [
+    "Products Sold",
+    "COUNTROWS(FILTER(Product, [Sales Amount] > 0))"
+   ],
+   [
+    "Quantity",
+    "SUM(Sales[Qty])"
+   ],
+   [
+    "Red Sales",
+    "CALCULATE([Sales Amount], Product[Color] = \"Red\")"
+   ],
+   [
+    "Red Sales Kept",
+    "CALCULATE([Sales Amount], KEEPFILTERS(Product[Color] = \"Red\"))"
+   ],
+   [
+    "Return Rate",
+    "DIVIDE([Returned], [Quantity])"
+   ],
+   [
+    "Returned",
+    "SUM(Returns[ReturnQty])"
+   ],
+   [
+    "Sales Amount",
+    "SUM(Sales[Amount])"
+   ],
+   [
+    "Sales by Ship Date",
+    "CALCULATE([Sales Amount], USERELATIONSHIP(Sales[ShipDate], 'Date'[Date]))"
+   ],
+   [
+    "Sales PY",
+    "CALCULATE([Sales Amount], SAMEPERIODLASTYEAR('Date'[Date]))"
+   ],
+   [
+    "Sales YTD",
+    "TOTALYTD([Sales Amount], 'Date'[Date])"
+   ],
+   [
+    "Share of Category",
+    "DIVIDE([Sales Amount], CALCULATE([Sales Amount], ALLEXCEPT(Product, Category[Category])))"
+   ],
+   [
+    "Target Total",
+    "SUM(CityTarget[Target])"
+   ]
+  ]
+ },
+ "adv-info-measures-query-measure-not-listed": {
+  "hash": "95b77aa077a44400bb74c58e737374b13ec79547",
+  "columns": [
+   "[Measures]",
+   "[HasQueryOnly]",
+   "[QueryOnly]"
+  ],
+  "rows": [
+   [
+    21,
+    false,
+    1
+   ]
+  ]
+ },
+ "adv-info-measures-referencing-sales-amount": {
+  "hash": "735fe9d5942e72f0106a7d41174e31c2b9b2433d",
+  "columns": [
+   "[Measure]"
+  ],
+  "rows": [
+   [
+    "All Sales"
+   ],
+   [
+    "Best Customer Sales"
+   ],
+   [
+    "Products Sold"
+   ],
+   [
+    "Red Sales"
+   ],
+   [
+    "Red Sales Kept"
+   ],
+   [
+    "Sales by Ship Date"
+   ],
+   [
+    "Sales PY"
+   ],
+   [
+    "Sales YTD"
+   ],
+   [
+    "Share of Category"
+   ]
+  ]
+ },
+ "adv-info-measures-restriction-name": {
+  "hash": "b252959159232a0ecd89c429b65e2b7d420cb063",
+  "columns": [
+   "[Measure]",
+   "[Expression]"
+  ],
+  "rows": [
+   [
+    "Sales Amount",
+    "SUM(Sales[Amount])"
+   ]
+  ]
+ },
+ "adv-info-measures-using-calculate": {
+  "hash": "120420880039939f08dede2e66995ec7e5c78b1d",
+  "columns": [
+   "[Measure]"
+  ],
+  "rows": [
+   [
+    "All Sales"
+   ],
+   [
+    "Big Orders"
+   ],
+   [
+    "Red Sales"
+   ],
+   [
+    "Red Sales Kept"
+   ],
+   [
+    "Sales by Ship Date"
+   ],
+   [
+    "Sales PY"
+   ],
+   [
+    "Share of Category"
+   ]
+  ]
+ },
+ "adv-info-measures-with-table": {
+  "hash": "0d155228fd26c88bc36b767b92a632d23a16ceea",
+  "columns": [
+   "[Table]",
+   "[Measure]"
+  ],
+  "rows": [
+   [
+    "CityTarget",
+    "Target Total"
+   ],
+   [
+    "Product",
+    "Avg Price"
+   ],
+   [
+    "Product",
+    "Product Count"
+   ],
+   [
+    "Returns",
+    "Returned"
+   ],
+   [
+    "Sales",
+    "All Sales"
+   ],
+   [
+    "Sales",
+    "Best Customer Sales"
+   ],
+   [
+    "Sales",
+    "Big Orders"
+   ],
+   [
+    "Sales",
+    "Customers"
+   ],
+   [
+    "Sales",
+    "Line Value"
+   ],
+   [
+    "Sales",
+    "Line Value Column"
+   ],
+   [
+    "Sales",
+    "Orders"
+   ],
+   [
+    "Sales",
+    "Products Sold"
+   ],
+   [
+    "Sales",
+    "Quantity"
+   ],
+   [
+    "Sales",
+    "Red Sales"
+   ],
+   [
+    "Sales",
+    "Red Sales Kept"
+   ],
+   [
+    "Sales",
+    "Return Rate"
+   ],
+   [
+    "Sales",
+    "Sales Amount"
+   ],
+   [
+    "Sales",
+    "Sales by Ship Date"
+   ],
+   [
+    "Sales",
+    "Sales PY"
+   ],
+   [
+    "Sales",
+    "Sales YTD"
+   ],
+   [
+    "Sales",
+    "Share of Category"
+   ]
+  ]
+ },
+ "adv-info-model-properties": {
+  "hash": "532f2c32ad4b02a3812dfd6c297bd4903db7286d",
+  "columns": [
+   "[Culture]",
+   "[DiscourageImplicitMeasures]",
+   "[DefaultPowerBIDataSourceVersion]",
+   "[Description]"
+  ],
+  "rows": [
+   [
+    "en-US",
+    true,
+    2,
+    null
+   ]
+  ]
+ },
+ "adv-info-partitions-calculated-query": {
+  "hash": "f98d28bf7643c0e448e7bbbbe29eb92405ff1703",
+  "columns": [
+   "[Partition]",
+   "[QueryDefinition]"
+  ],
+  "rows": [
+   [
+    "Big Products",
+    "SELECTCOLUMNS(FILTER(Product, Product[Price] >= 100), \"ProductKey\", Product[ProductKey], \"Name\", Product[Name], \"Price\", Product[Price])"
+   ],
+   [
+    "Days",
+    "CALENDARAUTO()"
+   ],
+   [
+    "Fields",
+    "{ (\"Sales\", NAMEOF('Sales'[Sales Amount]), 0), (\"Quantity\", NAMEOF('Sales'[Quantity]), 1), (\"Color\", NAMEOF('Product'[Color]), 2) }"
+   ]
+  ]
+ },
+ "adv-info-partitions-joined": {
+  "hash": "0c73b225c1486912753708e02c0aa7f5b988c674",
+  "columns": [
+   "[Table Name]",
+   "[Partition Name]",
+   "[Type]",
+   "[Mode]"
+  ],
+  "rows": [
+   [
+    "Big Products",
+    "Big Products",
+    2,
+    2
+   ],
+   [
+    "Category",
+    "Category",
+    4,
+    0
+   ],
+   [
+    "CityTarget",
+    "CityTarget",
+    4,
+    0
+   ],
+   [
+    "Customer",
+    "Customer",
+    4,
+    0
+   ],
+   [
+    "Date",
+    "Date",
+    4,
+    0
+   ],
+   [
+    "Days",
+    "Days",
+    2,
+    2
+   ],
+   [
+    "Fields",
+    "Fields",
+    2,
+    2
+   ],
+   [
+    "Product",
+    "Product",
+    4,
+    0
+   ],
+   [
+    "Returns",
+    "Returns",
+    4,
+    0
+   ],
+   [
+    "Sales",
+    "Sales",
+    4,
+    0
+   ],
+   [
+    "Scale",
+    "Scale Partition",
+    7,
+    2
+   ],
+   [
+    "Staff",
+    "Staff",
+    4,
+    0
+   ],
+   [
+    "Time Calc",
+    "Time Calc Partition",
+    7,
+    2
+   ]
+  ]
+ },
+ "adv-info-properties-catalog": {
+  "hash": "ebf334ad9502f74c87ea2411e3ce4674385f9676",
+  "columns": [
+   "[PropertyName]",
+   "[Value]"
+  ],
+  "rows": [
+   [
+    "Catalog",
+    "dax-conformance-contoso"
+   ]
+  ]
+ },
+ "adv-info-relationships-degree": {
+  "hash": "13a64e83c63f514011fa06f349e182a5d8fe766f",
+  "columns": [
+   "[Table]",
+   "[Degree]"
+  ],
+  "rows": [
+   [
+    "Big Products",
+    1
+   ],
+   [
+    "Category",
+    1
+   ],
+   [
+    "CityTarget",
+    1
+   ],
+   [
+    "Customer",
+    2
+   ],
+   [
+    "Date",
+    3
+   ],
+   [
+    "Product",
+    3
+   ],
+   [
+    "Returns",
+    2
+   ],
+   [
+    "Sales",
+    5
+   ]
+  ]
+ },
+ "adv-info-relationships-inactive": {
+  "hash": "4ee28ed6fdc4cb1636efe3454bf2944f8d86c062",
+  "columns": [
+   "[Name]"
+  ],
+  "rows": [
+   [
+    "sales_shipdate"
+   ]
+  ]
+ },
+ "adv-info-relationships-joined-names": {
+  "hash": "33fb07a320e8a477809ed8355e6cdc42b22bc4d4",
+  "columns": [
+   "[Name]",
+   "[From Table]",
+   "[From Column]",
+   "[To Table]",
+   "[To Column]",
+   "[IsActive]",
+   "[Type]",
+   "[CrossFilteringBehavior]",
+   "[FromCardinality]",
+   "[ToCardinality]"
+  ],
+  "rows": [
+   [
+    "product_category",
+    "Product",
+    "CategoryKey",
+    "Category",
+    "CategoryKey",
+    true,
+    1,
+    1,
+    2,
+    1
+   ],
+   [
+    "returns_date",
+    "Returns",
+    "Date",
+    "Date",
+    "Date",
+    true,
+    1,
+    1,
+    2,
+    1
+   ],
+   [
+    "returns_product",
+    "Returns",
+    "ProductKey",
+    "Product",
+    "ProductKey",
+    true,
+    1,
+    1,
+    2,
+    1
+   ],
+   [
+    "sales_big",
+    "Sales",
+    "ProductKey",
+    "Big Products",
+    "ProductKey",
+    true,
+    1,
+    1,
+    2,
+    1
+   ],
+   [
+    "sales_customer",
+    "Sales",
+    "CustomerKey",
+    "Customer",
+    "CustomerKey",
+    true,
+    1,
+    1,
+    2,
+    1
+   ],
+   [
+    "sales_orderdate",
+    "Sales",
+    "OrderDate",
+    "Date",
+    "Date",
+    true,
+    1,
+    1,
+    2,
+    1
+   ],
+   [
+    "sales_product",
+    "Sales",
+    "ProductKey",
+    "Product",
+    "ProductKey",
+    true,
+    1,
+    1,
+    2,
+    1
+   ],
+   [
+    "sales_shipdate",
+    "Sales",
+    "ShipDate",
+    "Date",
+    "Date",
+    false,
+    1,
+    1,
+    2,
+    1
+   ],
+   [
+    "target_city",
+    "CityTarget",
+    "City",
+    "Customer",
+    "City",
+    true,
+    1,
+    1,
+    2,
+    2
+   ]
+  ]
+ },
+ "adv-info-relationships-many-to-many": {
+  "hash": "1540dadf95add8d9f7d48551ad9ea26e6fe577a1",
+  "columns": [
+   "[Name]",
+   "[FromCardinality]",
+   "[CrossFilteringBehavior]"
+  ],
+  "rows": [
+   [
+    "target_city",
+    "Many",
+    "OneDirection"
+   ]
+  ]
+ },
+ "adv-info-relationships-natural-join": {
+  "hash": "d8d77178f9df5945ddfd233be85ebae9111b6d56",
+  "columns": [
+   "[Relationship Name]",
+   "[From Table]",
+   "[From Column]",
+   "[To Table]",
+   "[To Column]",
+   "[Is Active]"
+  ],
+  "rows": [
+   [
+    "product_category",
+    "Product",
+    "CategoryKey",
+    "Category",
+    "CategoryKey",
+    true
+   ],
+   [
+    "returns_date",
+    "Returns",
+    "Date",
+    "Date",
+    "Date",
+    true
+   ],
+   [
+    "returns_product",
+    "Returns",
+    "ProductKey",
+    "Product",
+    "ProductKey",
+    true
+   ],
+   [
+    "sales_big",
+    "Sales",
+    "ProductKey",
+    "Big Products",
+    "ProductKey",
+    true
+   ],
+   [
+    "sales_customer",
+    "Sales",
+    "CustomerKey",
+    "Customer",
+    "CustomerKey",
+    true
+   ],
+   [
+    "sales_orderdate",
+    "Sales",
+    "OrderDate",
+    "Date",
+    "Date",
+    true
+   ],
+   [
+    "sales_product",
+    "Sales",
+    "ProductKey",
+    "Product",
+    "ProductKey",
+    true
+   ],
+   [
+    "sales_shipdate",
+    "Sales",
+    "ShipDate",
+    "Date",
+    "Date",
+    false
+   ],
+   [
+    "target_city",
+    "CityTarget",
+    "City",
+    "Customer",
+    "City",
+    true
+   ]
+  ]
+ },
+ "adv-info-relationships-per-to-table": {
+  "hash": "442d0179c782ff7ab1fe9d8232517bd35fdef3ca",
+  "columns": [
+   "[ToTable]",
+   "[Relationships]",
+   "[Active]"
+  ],
+  "rows": [
+   [
+    "Big Products",
+    1,
+    1
+   ],
+   [
+    "Category",
+    1,
+    1
+   ],
+   [
+    "Customer",
+    2,
+    2
+   ],
+   [
+    "Date",
+    3,
+    2
+   ],
+   [
+    "Product",
+    2,
+    2
+   ]
+  ]
+ },
+ "adv-info-relationships-restriction-name": {
+  "hash": "626870286fac8a6ab1df29e10210cb48a717c0bc",
+  "columns": [
+   "[Name]",
+   "[IsActive]",
+   "[CrossFilteringBehavior]",
+   "[JoinOnDateBehavior]"
+  ],
+  "rows": [
+   [
+    "sales_shipdate",
+    false,
+    1,
+    1
+   ]
+  ]
+ },
+ "adv-info-relationships-security-and-ri": {
+  "hash": "9a526119fee4e9a2a5ebe0e5d8565341b999f387",
+  "columns": [
+   "[Name]",
+   "[SecurityFilteringBehavior]",
+   "[RelyOnReferentialIntegrity]",
+   "[State]"
+  ],
+  "rows": [
+   [
+    "product_category",
+    "Single",
+    false,
+    "Ready"
+   ],
+   [
+    "returns_date",
+    "Single",
+    false,
+    "Ready"
+   ],
+   [
+    "returns_product",
+    "Single",
+    false,
+    "Ready"
+   ],
+   [
+    "sales_big",
+    "Single",
+    false,
+    "Ready"
+   ],
+   [
+    "sales_customer",
+    "Single",
+    false,
+    "Ready"
+   ],
+   [
+    "sales_orderdate",
+    "Single",
+    false,
+    "Ready"
+   ],
+   [
+    "sales_product",
+    "Single",
+    false,
+    "Ready"
+   ],
+   [
+    "sales_shipdate",
+    "Single",
+    false,
+    "Ready"
+   ],
+   [
+    "target_city",
+    "Single",
+    false,
+    "Ready"
+   ]
+  ]
+ },
+ "adv-info-role-memberships-per-role": {
+  "hash": "7c3a227fbf5f1c3042bcf4dc12d4ae0ffe2a4e88",
+  "columns": [
+   "[Role]",
+   "[Members]"
+  ],
+  "rows": [
+   [
+    "Me",
+    null
+   ],
+   [
+    "NoPrice",
+    null
+   ],
+   [
+    "NoReturns",
+    null
+   ],
+   [
+    "Paris",
+    null
+   ],
+   [
+    "ParisNoPrice",
+    null
+   ],
+   [
+    "RedOnly",
+    null
+   ]
+  ]
+ },
+ "adv-info-roles": {
+  "hash": "c409af449203886c8dc1cf1c812aad9089ccf97b",
+  "columns": [
+   "[Name]",
+   "[ModelPermission]",
+   "[Description]"
+  ],
+  "rows": [
+   [
+    "Me",
+    2,
+    null
+   ],
+   [
+    "NoPrice",
+    2,
+    null
+   ],
+   [
+    "NoReturns",
+    2,
+    null
+   ],
+   [
+    "Paris",
+    2,
+    null
+   ],
+   [
+    "ParisNoPrice",
+    2,
+    null
+   ],
+   [
+    "RedOnly",
+    2,
+    null
+   ]
+  ]
+ },
+ "adv-info-roles-restriction-name": {
+  "hash": "e837e62207b8c466fdb6536b29fca1488f62b0f5",
+  "columns": [
+   "[Name]",
+   "[ModelPermission]"
+  ],
+  "rows": [
+   [
+    "Paris",
+    2
+   ]
+  ]
+ },
+ "adv-info-roles-with-object-security": {
+  "hash": "a638319e86d7e8bd26e380c62ffcfc9d4d98129a",
+  "columns": [
+   "[Role]"
+  ],
+  "rows": [
+   [
+    "NoPrice"
+   ],
+   [
+    "NoReturns"
+   ],
+   [
+    "ParisNoPrice"
+   ]
+  ]
+ },
+ "adv-info-storage-direct-lake-has-rows": {
+  "hash": "b273a9c614b8be929c310d9593483c84acedea98",
+  "columns": [
+   "[PARQUETFILESTORAGES]",
+   "[DELTATABLEMETADATASTORAGES]",
+   "[GENERALSEGMENTMAPSEGMENTMETADATASTORAGES]"
+  ],
+  "rows": [
+   [
+    false,
+    false,
+    false
+   ]
+  ]
+ },
+ "adv-info-storage-import-has-rows": {
+  "hash": "bd4eeb894dae549863a1a0316e7b61277c6dc803",
+  "error": "An unexpected error occurred (file 'xldc.cpp', line 4012, function 'XLAggImpl_Set<11,1>::Accumulate')."
+ },
+ "adv-info-table-permissions-joined": {
+  "hash": "356aed895614855be3695daf2befbab88eab053e",
+  "columns": [
+   "[Role]",
+   "[Table]",
+   "[FilterExpression]",
+   "[MetadataPermission]",
+   "[State]"
+  ],
+  "rows": [
+   [
+    "Me",
+    "Customer",
+    "Customer[Customer] = USERPRINCIPALNAME()",
+    0,
+    1
+   ],
+   [
+    "NoPrice",
+    "Product",
+    null,
+    0,
+    1
+   ],
+   [
+    "NoReturns",
+    "Returns",
+    null,
+    1,
+    1
+   ],
+   [
+    "Paris",
+    "Customer",
+    "Customer[City] = \"Paris\"",
+    0,
+    1
+   ],
+   [
+    "ParisNoPrice",
+    "Customer",
+    "Customer[City] = \"Paris\"",
+    0,
+    1
+   ],
+   [
+    "ParisNoPrice",
+    "Product",
+    null,
+    0,
+    1
+   ],
+   [
+    "RedOnly",
+    "Product",
+    "Product[Color] = \"Red\"",
+    0,
+    1
+   ]
+  ]
+ },
+ "adv-info-table-permissions-rls-count": {
+  "hash": "bd509d6eb737fca06062e96653d0cf0e23c15d2b",
+  "columns": [
+   "[Permissions]",
+   "[WithFilter]"
+  ],
+  "rows": [
+   [
+    7,
+    4
+   ]
+  ]
+ },
+ "adv-info-tables-calculation-group-id": {
+  "hash": "c41b8f7961672100e27aea6fdf3aec71fd14ed24",
+  "columns": [
+   "[Name]"
+  ],
+  "rows": [
+   [
+    "Scale"
+   ],
+   [
+    "Time Calc"
+   ]
+  ]
+ },
+ "adv-info-tables-count": {
+  "hash": "cab9766ab875dbdd69af54a3febdc1ff689e51a3",
+  "columns": [
+   "[Tables]"
+  ],
+  "rows": [
+   [
+    13
+   ]
+  ]
+ },
+ "adv-info-tables-description-blank-or-empty": {
+  "hash": "d8a5054e8397584c8da084594c5040e93df65963",
+  "columns": [
+   "[blank]",
+   "[emptyString]",
+   "[all]"
+  ],
+  "rows": [
+   [
+    13,
+    null,
+    13
+   ]
+  ]
+ },
+ "adv-info-tables-in-query-measure": {
+  "hash": "e0fc22d498757f44eddeade3aeefda85e00f8b2c",
+  "columns": [
+   "[Table Count]"
+  ],
+  "rows": [
+   [
+    13
+   ]
+  ]
+ },
+ "adv-info-tables-names": {
+  "hash": "c055180c2abee42b4d1cbfe375a1328a7cc06828",
+  "columns": [
+   "[Name]",
+   "[IsHidden]",
+   "[DataCategory]"
+  ],
+  "rows": [
+   [
+    "Big Products",
+    false,
+    null
+   ],
+   [
+    "Category",
+    false,
+    null
+   ],
+   [
+    "CityTarget",
+    false,
+    null
+   ],
+   [
+    "Customer",
+    false,
+    null
+   ],
+   [
+    "Date",
+    false,
+    "Time"
+   ],
+   [
+    "Days",
+    false,
+    null
+   ],
+   [
+    "Fields",
+    false,
+    null
+   ],
+   [
+    "Product",
+    false,
+    null
+   ],
+   [
+    "Returns",
+    false,
+    null
+   ],
+   [
+    "Sales",
+    false,
+    null
+   ],
+   [
+    "Scale",
+    false,
+    null
+   ],
+   [
+    "Staff",
+    false,
+    null
+   ],
+   [
+    "Time Calc",
+    false,
+    null
+   ]
+  ]
+ },
+ "adv-info-tables-restriction-name": {
+  "hash": "84b6f0fe5951eba28ed127fd64d1c2a2cb19e384",
+  "columns": [
+   "[Name]",
+   "[IsHidden]",
+   "[IsPrivate]"
+  ],
+  "rows": [
+   [
+    "Sales",
+    false,
+    false
+   ]
+  ]
+ },
+ "adv-info-tables-restriction-no-match": {
+  "hash": "2c6ecf5e426f7025c470212c2546332d529b341c",
+  "columns": [
+   "[n]",
+   "[empty]"
+  ],
+  "rows": [
+   [
+    null,
+    true
+   ]
+  ]
+ },
+ "adv-info-tables-time-category": {
+  "hash": "4c5d31dbdff0388e22c8a4f9b8ede57eca8d7d82",
+  "columns": [
+   "[Name]"
+  ],
+  "rows": [
+   [
+    "Date"
+   ]
+  ]
+ },
+ "adv-info-tables-visible-count": {
+  "hash": "d327e0aa5c9028e82a9a2344e797b57a7a8507ed",
+  "columns": [
+   "[Visible]"
+  ],
+  "rows": [
+   [
+    13
+   ]
+  ]
+ },
+ "adv-info-tables-without-measures": {
+  "hash": "44cfe6f96655b4002abb1607e33c7e1be3364352",
+  "columns": [
+   "[Table]"
+  ],
+  "rows": [
+   [
+    "Big Products"
+   ],
+   [
+    "Category"
+   ],
+   [
+    "Customer"
+   ],
+   [
+    "Date"
+   ],
+   [
+    "Days"
+   ],
+   [
+    "Fields"
+   ],
+   [
+    "Scale"
+   ],
+   [
+    "Staff"
+   ],
+   [
+    "Time Calc"
+   ]
+  ]
+ },
+ "adv-info-tables-without-relationships": {
+  "hash": "d9d3b8bbc652969b4ad145f6d64fa8f228cb6603",
+  "columns": [
+   "[Table]"
+  ],
+  "rows": [
+   [
+    "Days"
+   ],
+   [
+    "Fields"
+   ],
+   [
+    "Scale"
+   ],
+   [
+    "Staff"
+   ],
+   [
+    "Time Calc"
+   ]
+  ]
+ },
+ "adv-info-view-columns-calculated-type-label": {
+  "hash": "ff67a9798aaa1b5dbc5a0e0009ed3881ed159915",
+  "columns": [
+   "[Table]",
+   "[Name]",
+   "[Type]",
+   "[SourceColumn]"
+  ],
+  "rows": [
+   [
+    "Big Products",
+    "Name",
+    "CalculatedTableColumn",
+    "Name"
+   ],
+   [
+    "Big Products",
+    "Price",
+    "CalculatedTableColumn",
+    "Price"
+   ],
+   [
+    "Big Products",
+    "ProductKey",
+    "CalculatedTableColumn",
+    "ProductKey"
+   ],
+   [
+    "Customer",
+    "City",
+    "Data",
+    "City"
+   ],
+   [
+    "Customer",
+    "Customer",
+    "Data",
+    "Customer"
+   ],
+   [
+    "Customer",
+    "CustomerKey",
+    "Data",
+    "CustomerKey"
+   ],
+   [
+    "Customer",
+    "Flag",
+    "Calculated",
+    null
+   ],
+   [
+    "Customer",
+    "Total Sales",
+    "Calculated",
+    null
+   ]
+  ]
+ },
+ "adv-info-view-columns-extended-properties": {
+  "hash": "11aaf137e23f17f86dab1aeb76af7506ba0933bf",
+  "columns": [
+   "[Name]",
+   "[ExtendedProperties]"
+  ],
+  "rows": [
+   [
+    "Fields",
+    null
+   ],
+   [
+    "Fields Fields",
+    "{\"ParameterMetadata\":{\n  \"version\": 3,\n  \"kind\": 2\n}}"
+   ],
+   [
+    "Fields Order",
+    null
+   ]
+  ]
+ },
+ "adv-info-view-columns-filter-model-table": {
+  "hash": "90eb094ac8cf1844db3c1a899e084557b5118909",
+  "columns": [
+   "Product[Color]"
+  ],
+  "rows": [
+   [
+    "Black"
+   ],
+   [
+    "Blue"
+   ],
+   [
+    "Red"
+   ]
+  ]
+ },
+ "adv-info-view-columns-measure-per-color": {
+  "hash": "82567eea9e47d0c2dd493c16c0c5481b8c0b8aaa",
+  "columns": [
+   "Product[Color]",
+   "[Columns]",
+   "[Sales]"
+  ],
+  "rows": [
+   [
+    "Black",
+    56,
+    1600.0
+   ],
+   [
+    "Blue",
+    56,
+    180.0
+   ],
+   [
+    "Red",
+    56,
+    4350.0
+   ]
+  ]
+ },
+ "adv-info-view-columns-no-rownumber": {
+  "hash": "9da8ddf010a68dc3197cfd32d06fbf456db2d33b",
+  "columns": [
+   "[Table]",
+   "[Column]",
+   "[DAX formula]",
+   "[DataCategory]",
+   "[DataType]",
+   "[IsHidden]"
+  ],
+  "rows": [
+   [
+    "Big Products",
+    "Name",
+    null,
+    "Regular",
+    "Text",
+    false
+   ],
+   [
+    "Big Products",
+    "Price",
+    null,
+    "Regular",
+    "Number",
+    false
+   ],
+   [
+    "Big Products",
+    "ProductKey",
+    null,
+    "Regular",
+    "Integer",
+    false
+   ],
+   [
+    "Category",
+    "Category",
+    null,
+    "Regular",
+    "Text",
+    false
+   ],
+   [
+    "Category",
+    "CategoryKey",
+    null,
+    "Regular",
+    "Integer",
+    false
+   ],
+   [
+    "CityTarget",
+    "City",
+    null,
+    "Regular",
+    "Text",
+    false
+   ],
+   [
+    "CityTarget",
+    "Target",
+    null,
+    "Regular",
+    "Integer",
+    false
+   ],
+   [
+    "Customer",
+    "City",
+    null,
+    "Regular",
+    "Text",
+    false
+   ],
+   [
+    "Customer",
+    "Customer",
+    null,
+    "Regular",
+    "Text",
+    false
+   ],
+   [
+    "Customer",
+    "CustomerKey",
+    null,
+    "Regular",
+    "Integer",
+    false
+   ],
+   [
+    "Customer",
+    "Flag",
+    "1",
+    "Regular",
+    "Integer",
+    false
+   ],
+   [
+    "Customer",
+    "Total Sales",
+    "CALCULATE(SUM(Sales[Amount]))",
+    "Regular",
+    "Number",
+    false
+   ],
+   [
+    "Date",
+    "Date",
+    null,
+    "Regular",
+    "Date",
+    false
+   ],
+   [
+    "Date",
+    "Month",
+    null,
+    "Regular",
+    "Integer",
+    false
+   ],
+   [
+    "Date",
+    "Quarter",
+    null,
+    "Regular",
+    "Integer",
+    false
+   ],
+   [
+    "Date",
+    "Year",
+    null,
+    "Regular",
+    "Integer",
+    false
+   ],
+   [
+    "Days",
+    "Date",
+    null,
+    "Regular",
+    "Date",
+    false
+   ],
+   [
+    "Fields",
+    "Fields",
+    null,
+    "Regular",
+    "Text",
+    false
+   ],
+   [
+    "Fields",
+    "Fields Fields",
+    null,
+    "Regular",
+    "Text",
+    false
+   ],
+   [
+    "Fields",
+    "Fields Order",
+    null,
+    "Regular",
+    "Integer",
+    false
+   ],
+   [
+    "Product",
+    "CategoryKey",
+    null,
+    "Regular",
+    "Integer",
+    false
+   ],
+   [
+    "Product",
+    "Color",
+    null,
+    "Regular",
+    "Text",
+    false
+   ],
+   [
+    "Product",
+    "Name",
+    null,
+    "Regular",
+    "Text",
+    false
+   ],
+   [
+    "Product",
+    "Price",
+    null,
+    "Regular",
+    "Number",
+    false
+   ],
+   [
+    "Product",
+    "PriceBand",
+    "IF(Product[Price] >= 100, \"High\", \"Low\")",
+    "Regular",
+    "Text",
+    false
+   ],
+   [
+    "Product",
+    "ProductKey",
+    null,
+    "Regular",
+    "Integer",
+    false
+   ],
+   [
+    "Returns",
+    "Date",
+    null,
+    "Regular",
+    "Date",
+    false
+   ],
+   [
+    "Returns",
+    "ProductKey",
+    null,
+    "Regular",
+    "Integer",
+    false
+   ],
+   [
+    "Returns",
+    "ReturnQty",
+    null,
+    "Regular",
+    "Integer",
+    false
+   ],
+   [
+    "Sales",
+    "Amount",
+    null,
+    "Regular",
+    "Currency",
+    false
+   ],
+   [
+    "Sales",
+    "CustomerKey",
+    null,
+    "Regular",
+    "Integer",
+    false
+   ],
+   [
+    "Sales",
+    "LineValue",
+    "Sales[Qty] * RELATED(Product[Price])",
+    "Regular",
+    "Number",
+    false
+   ],
+   [
+    "Sales",
+    "OrderDate",
+    null,
+    "Regular",
+    "Date",
+    false
+   ],
+   [
+    "Sales",
+    "ProductKey",
+    null,
+    "Regular",
+    "Integer",
+    false
+   ],
+   [
+    "Sales",
+    "Qty",
+    null,
+    "Regular",
+    "Integer",
+    false
+   ],
+   [
+    "Sales",
+    "ShipDate",
+    null,
+    "Regular",
+    "Date",
+    false
+   ],
+   [
+    "Scale",
+    "Ordinal",
+    null,
+    "Regular",
+    "Integer",
+    false
+   ],
+   [
+    "Scale",
+    "Scale",
+    null,
+    "Regular",
+    "Text",
+    false
+   ],
+   [
+    "Staff",
+    "ManagerKey",
+    null,
+    "Regular",
+    "Integer",
+    false
+   ],
+   [
+    "Staff",
+    "Name",
+    null,
+    "Regular",
+    "Text",
+    false
+   ],
+   [
+    "Staff",
+    "StaffKey",
+    null,
+    "Regular",
+    "Integer",
+    false
+   ],
+   [
+    "Time Calc",
+    "Ordinal",
+    null,
+    "Regular",
+    "Integer",
+    false
+   ],
+   [
+    "Time Calc",
+    "Time Calc",
+    null,
+    "Regular",
+    "Text",
+    false
+   ]
+  ]
+ },
+ "adv-info-view-columns-product": {
+  "hash": "69fb5acbc3c19e3b2fe023a8d6e8adce639aef48",
+  "columns": [
+   "[Name]",
+   "[DataType]",
+   "[Type]",
+   "[IsKey]",
+   "[Expression]"
+  ],
+  "rows": [
+   [
+    "CategoryKey",
+    "Integer",
+    "Data",
+    false,
+    null
+   ],
+   [
+    "Color",
+    "Text",
+    "Data",
+    false,
+    null
+   ],
+   [
+    "Name",
+    "Text",
+    "Data",
+    false,
+    null
+   ],
+   [
+    "Price",
+    "Number",
+    "Data",
+    false,
+    null
+   ],
+   [
+    "PriceBand",
+    "Text",
+    "Calculated",
+    false,
+    "IF(Product[Price] >= 100, \"High\", \"Low\")"
+   ],
+   [
+    "ProductKey",
+    "Integer",
+    "Data",
+    true,
+    null
+   ],
+   [
+    "RowNumber-2662979B-1795-4F74-8F37-6A1BA8059B61",
+    "Integer",
+    "RowNumber",
+    false,
+    null
+   ]
+  ]
+ },
+ "adv-info-view-columns-sort-by": {
+  "hash": "5492df30b72959de7bf09c577ffd489f594ffe34",
+  "columns": [
+   "[Table]",
+   "[Name]",
+   "[SortByColumn]"
+  ],
+  "rows": [
+   [
+    "Scale",
+    "Scale",
+    "Ordinal"
+   ],
+   [
+    "Time Calc",
+    "Time Calc",
+    "Ordinal"
+   ]
+  ]
+ },
+ "adv-info-view-columns-text-count": {
+  "hash": "e173c231b93c930513fc8f83e30d18e95a20d5d0",
+  "columns": [
+   "[Number of text columns]"
+  ],
+  "rows": [
+   [
+    13
+   ]
+  ]
+ },
+ "adv-info-view-measures": {
+  "hash": "b75af8fd0c2aeadf28bc050156ed7bb6c535383f",
+  "columns": [
+   "[Table]",
+   "[Measure]",
+   "[Expression]",
+   "[FormatString]",
+   "[IsHidden]",
+   "[DisplayFolder]"
+  ],
+  "rows": [
+   [
+    "CityTarget",
+    "Target Total",
+    "SUM(CityTarget[Target])",
+    null,
+    false,
+    null
+   ],
+   [
+    "Product",
+    "Avg Price",
+    "AVERAGE(Product[Price])",
+    null,
+    false,
+    null
+   ],
+   [
+    "Product",
+    "Product Count",
+    "COUNTROWS(Product)",
+    null,
+    false,
+    null
+   ],
+   [
+    "Returns",
+    "Returned",
+    "SUM(Returns[ReturnQty])",
+    null,
+    false,
+    null
+   ],
+   [
+    "Sales",
+    "All Sales",
+    "CALCULATE([Sales Amount], ALL(Sales))",
+    null,
+    false,
+    null
+   ],
+   [
+    "Sales",
+    "Best Customer Sales",
+    "MAXX(VALUES(Customer[Customer]), [Sales Amount])",
+    null,
+    false,
+    null
+   ],
+   [
+    "Sales",
+    "Big Orders",
+    "CALCULATE([Orders], FILTER(Sales, Sales[Amount] > 100))",
+    null,
+    false,
+    null
+   ],
+   [
+    "Sales",
+    "Customers",
+    "DISTINCTCOUNT(Sales[CustomerKey])",
+    null,
+    false,
+    null
+   ],
+   [
+    "Sales",
+    "Line Value",
+    "SUMX(Sales, Sales[Qty] * RELATED(Product[Price]))",
+    null,
+    false,
+    null
+   ],
+   [
+    "Sales",
+    "Line Value Column",
+    "SUM(Sales[LineValue])",
+    null,
+    false,
+    null
+   ],
+   [
+    "Sales",
+    "Orders",
+    "COUNTROWS(Sales)",
+    null,
+    false,
+    null
+   ],
+   [
+    "Sales",
+    "Products Sold",
+    "COUNTROWS(FILTER(Product, [Sales Amount] > 0))",
+    null,
+    false,
+    null
+   ],
+   [
+    "Sales",
+    "Quantity",
+    "SUM(Sales[Qty])",
+    null,
+    false,
+    null
+   ],
+   [
+    "Sales",
+    "Red Sales",
+    "CALCULATE([Sales Amount], Product[Color] = \"Red\")",
+    null,
+    false,
+    null
+   ],
+   [
+    "Sales",
+    "Red Sales Kept",
+    "CALCULATE([Sales Amount], KEEPFILTERS(Product[Color] = \"Red\"))",
+    null,
+    false,
+    null
+   ],
+   [
+    "Sales",
+    "Return Rate",
+    "DIVIDE([Returned], [Quantity])",
+    null,
+    false,
+    null
+   ],
+   [
+    "Sales",
+    "Sales Amount",
+    "SUM(Sales[Amount])",
+    null,
+    false,
+    null
+   ],
+   [
+    "Sales",
+    "Sales by Ship Date",
+    "CALCULATE([Sales Amount], USERELATIONSHIP(Sales[ShipDate], 'Date'[Date]))",
+    null,
+    false,
+    null
+   ],
+   [
+    "Sales",
+    "Sales PY",
+    "CALCULATE([Sales Amount], SAMEPERIODLASTYEAR('Date'[Date]))",
+    null,
+    false,
+    null
+   ],
+   [
+    "Sales",
+    "Sales YTD",
+    "TOTALYTD([Sales Amount], 'Date'[Date])",
+    null,
+    false,
+    null
+   ],
+   [
+    "Sales",
+    "Share of Category",
+    "DIVIDE([Sales Amount], CALCULATE([Sales Amount], ALLEXCEPT(Product, Category[Category])))",
+    null,
+    false,
+    null
+   ]
+  ]
+ },
+ "adv-info-view-measures-per-table": {
+  "hash": "fee09fe738f1ee3eb488344121ea2df109fba0c5",
+  "columns": [
+   "[Table]",
+   "[Measures]"
+  ],
+  "rows": [
+   [
+    "CityTarget",
+    1
+   ],
+   [
+    "Product",
+    2
+   ],
+   [
+    "Returns",
+    1
+   ],
+   [
+    "Sales",
+    17
+   ]
+  ]
+ },
+ "adv-info-view-measures-state": {
+  "hash": "84ee8e9b29fdecda85d68be5b2329e7a2e721f5a",
+  "columns": [
+   "[Measure]",
+   "[State]"
+  ],
+  "rows": [
+   [
+    "All Sales",
+    "Valid"
+   ],
+   [
+    "Avg Price",
+    "Valid"
+   ],
+   [
+    "Best Customer Sales",
+    "Valid"
+   ],
+   [
+    "Big Orders",
+    "Valid"
+   ],
+   [
+    "Customers",
+    "Valid"
+   ],
+   [
+    "Line Value",
+    "Valid"
+   ],
+   [
+    "Line Value Column",
+    "Valid"
+   ],
+   [
+    "Orders",
+    "Valid"
+   ],
+   [
+    "Product Count",
+    "Valid"
+   ],
+   [
+    "Products Sold",
+    "Valid"
+   ],
+   [
+    "Quantity",
+    "Valid"
+   ],
+   [
+    "Red Sales",
+    "Valid"
+   ],
+   [
+    "Red Sales Kept",
+    "Valid"
+   ],
+   [
+    "Return Rate",
+    "Valid"
+   ],
+   [
+    "Returned",
+    "Valid"
+   ],
+   [
+    "Sales Amount",
+    "Valid"
+   ],
+   [
+    "Sales by Ship Date",
+    "Valid"
+   ],
+   [
+    "Sales PY",
+    "Valid"
+   ],
+   [
+    "Sales YTD",
+    "Valid"
+   ],
+   [
+    "Share of Category",
+    "Valid"
+   ],
+   [
+    "Target Total",
+    "Valid"
+   ]
+  ]
+ },
+ "adv-info-view-relationships": {
+  "hash": "8560aa07a0068356a46fa7ea69c78f21f03d1d91",
+  "columns": [
+   "[Name]",
+   "[FromTable]",
+   "[FromColumn]",
+   "[FromCardinality]",
+   "[ToTable]",
+   "[ToColumn]",
+   "[ToCardinality]",
+   "[IsActive]",
+   "[CrossFilteringBehavior]"
+  ],
+  "rows": [
+   [
+    "product_category",
+    "Product",
+    "CategoryKey",
+    "Many",
+    "Category",
+    "CategoryKey",
+    "One",
+    true,
+    "OneDirection"
+   ],
+   [
+    "returns_date",
+    "Returns",
+    "Date",
+    "Many",
+    "Date",
+    "Date",
+    "One",
+    true,
+    "OneDirection"
+   ],
+   [
+    "returns_product",
+    "Returns",
+    "ProductKey",
+    "Many",
+    "Product",
+    "ProductKey",
+    "One",
+    true,
+    "OneDirection"
+   ],
+   [
+    "sales_big",
+    "Sales",
+    "ProductKey",
+    "Many",
+    "Big Products",
+    "ProductKey",
+    "One",
+    true,
+    "OneDirection"
+   ],
+   [
+    "sales_customer",
+    "Sales",
+    "CustomerKey",
+    "Many",
+    "Customer",
+    "CustomerKey",
+    "One",
+    true,
+    "OneDirection"
+   ],
+   [
+    "sales_orderdate",
+    "Sales",
+    "OrderDate",
+    "Many",
+    "Date",
+    "Date",
+    "One",
+    true,
+    "OneDirection"
+   ],
+   [
+    "sales_product",
+    "Sales",
+    "ProductKey",
+    "Many",
+    "Product",
+    "ProductKey",
+    "One",
+    true,
+    "OneDirection"
+   ],
+   [
+    "sales_shipdate",
+    "Sales",
+    "ShipDate",
+    "Many",
+    "Date",
+    "Date",
+    "One",
+    false,
+    "OneDirection"
+   ],
+   [
+    "target_city",
+    "CityTarget",
+    "City",
+    "Many",
+    "Customer",
+    "City",
+    "Many",
+    true,
+    "OneDirection"
+   ]
+  ]
+ },
+ "adv-info-view-relationships-descriptive": {
+  "hash": "de2e1e9306753c55f201a03de9e0f454b44b5b5a",
+  "columns": [
+   "[Relationship]",
+   "[IsActive]"
+  ],
+  "rows": [
+   [
+    "'CityTarget'[City] *[<-]* 'Customer'[City]",
+    true
+   ],
+   [
+    "'Product'[CategoryKey] *[<-]1 'Category'[CategoryKey]",
+    true
+   ],
+   [
+    "'Returns'[Date] *[<-]1 'Date'[Date]",
+    true
+   ],
+   [
+    "'Returns'[ProductKey] *[<-]1 'Product'[ProductKey]",
+    true
+   ],
+   [
+    "'Sales'[CustomerKey] *[<-]1 'Customer'[CustomerKey]",
+    true
+   ],
+   [
+    "'Sales'[OrderDate] *[<-]1 'Date'[Date]",
+    true
+   ],
+   [
+    "'Sales'[ProductKey] *[<-]1 'Big Products'[ProductKey]",
+    true
+   ],
+   [
+    "'Sales'[ProductKey] *[<-]1 'Product'[ProductKey]",
+    true
+   ],
+   [
+    "'Sales'[ShipDate] *[<-]1 'Date'[Date]",
+    false
+   ]
+  ]
+ },
+ "adv-info-view-tables": {
+  "hash": "2cfd204e9304e4fe98bf3b2340ab148ce04a07ed",
+  "columns": [
+   "[Name]",
+   "[DataCategory]",
+   "[IsHidden]",
+   "[StorageMode]"
+  ],
+  "rows": [
+   [
+    "Big Products",
+    "Regular",
+    false,
+    "Import"
+   ],
+   [
+    "Category",
+    "Regular",
+    false,
+    "Import"
+   ],
+   [
+    "CityTarget",
+    "Regular",
+    false,
+    "Import"
+   ],
+   [
+    "Customer",
+    "Regular",
+    false,
+    "Import"
+   ],
+   [
+    "Date",
+    "Time",
+    false,
+    "Import"
+   ],
+   [
+    "Days",
+    "Regular",
+    false,
+    "Import"
+   ],
+   [
+    "Fields",
+    "Regular",
+    false,
+    "Import"
+   ],
+   [
+    "Product",
+    "Regular",
+    false,
+    "Import"
+   ],
+   [
+    "Returns",
+    "Regular",
+    false,
+    "Import"
+   ],
+   [
+    "Sales",
+    "Regular",
+    false,
+    "Import"
+   ],
+   [
+    "Scale",
+    "Regular",
+    false,
+    "Import"
+   ],
+   [
+    "Staff",
+    "Regular",
+    false,
+    "Import"
+   ],
+   [
+    "Time Calc",
+    "Regular",
+    false,
+    "Import"
+   ]
+  ]
+ },
+ "adv-info-view-tables-calc-group-precedence": {
+  "hash": "8a2e18c25f52254f88f17729b511b6827798b33d",
+  "columns": [
+   "[Name]",
+   "[Precedence]"
+  ],
+  "rows": [
+   [
+    "Time Calc",
+    10
+   ],
+   [
+    "Scale",
+    20
+   ]
+  ]
+ },
+ "adv-info-view-tables-expression": {
+  "hash": "86a29e55fddbf6c2a17d074028427c3042a72b12",
+  "columns": [
+   "[Name]",
+   "[Expression]"
+  ],
+  "rows": [
+   [
+    "Big Products",
+    "SELECTCOLUMNS(FILTER(Product, Product[Price] >= 100), \"ProductKey\", Product[ProductKey], \"Name\", Product[Name], \"Price\", Product[Price])"
+   ],
+   [
+    "Days",
+    "CALENDARAUTO()"
+   ],
+   [
+    "Fields",
+    "{ (\"Sales\", NAMEOF('Sales'[Sales Amount]), 0), (\"Quantity\", NAMEOF('Sales'[Quantity]), 1), (\"Color\", NAMEOF('Product'[Color]), 2) }"
+   ]
+  ]
+ },
+ "adv-info-view-tables-measure-calculated-count": {
+  "hash": "551e78d384adae90eb163106655f9cf9ecc2c8d1",
+  "columns": [
+   "[Number of calculated tables]"
+  ],
+  "rows": [
+   [
+    3
+   ]
+  ]
+ },
+ "adv-info-view-tables-per-category": {
+  "hash": "de12cc3a2fc22b4acebc54f12e86e49909d2e682",
+  "columns": [
+   "Category[Category]",
+   "[Tables]"
+  ],
+  "rows": [
+   [
+    "Accessories",
+    13
+   ],
+   [
+    "Bikes",
+    13
+   ],
+   [
+    "Clothing",
+    13
+   ]
+  ]
+ },
+ "adv-info-view-tables-table-type": {
+  "hash": "7b251084484d6c8a7c976487dd33b3bab12f5bf4",
+  "columns": [
+   "[Table]",
+   "[Calc table DAX formula]",
+   "[Calc group precedence]",
+   "[DataCategory]",
+   "[Table type]"
+  ],
+  "rows": [
+   [
+    "Big Products",
+    "SELECTCOLUMNS(FILTER(Product, Product[Price] >= 100), \"ProductKey\", Product[ProductKey], \"Name\", Product[Name], \"Price\", Product[Price])",
+    null,
+    "Regular",
+    "Calculated (DAX) table"
+   ],
+   [
+    "Category",
+    null,
+    null,
+    "Regular",
+    "Regular"
+   ],
+   [
+    "CityTarget",
+    null,
+    null,
+    "Regular",
+    "Regular"
+   ],
+   [
+    "Customer",
+    null,
+    null,
+    "Regular",
+    "Regular"
+   ],
+   [
+    "Date",
+    null,
+    null,
+    "Time",
+    "Date table"
+   ],
+   [
+    "Days",
+    "CALENDARAUTO()",
+    null,
+    "Regular",
+    "Calculated (DAX) table"
+   ],
+   [
+    "Fields",
+    "{ (\"Sales\", NAMEOF('Sales'[Sales Amount]), 0), (\"Quantity\", NAMEOF('Sales'[Quantity]), 1), (\"Color\", NAMEOF('Product'[Color]), 2) }",
+    null,
+    "Regular",
+    "Calculated (DAX) table"
+   ],
+   [
+    "Product",
+    null,
+    null,
+    "Regular",
+    "Regular"
+   ],
+   [
+    "Returns",
+    null,
+    null,
+    "Regular",
+    "Regular"
+   ],
+   [
+    "Sales",
+    null,
+    null,
+    "Regular",
+    "Regular"
+   ],
+   [
+    "Scale",
+    null,
+    20,
+    "Regular",
+    "Calculation group"
+   ],
+   [
+    "Staff",
+    null,
+    null,
+    "Regular",
+    "Regular"
+   ],
+   [
+    "Time Calc",
+    null,
+    10,
+    "Regular",
+    "Calculation group"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,998 @@
+{
+ "adv-info-calcdependency-sales-usd": {
+  "hash": "3936159ca78c1f2d85942a23a2dbecb5e713e54d",
+  "columns": [
+   "[ObjectType]",
+   "[Table]",
+   "[Object]",
+   "[ReferencedType]",
+   "[ReferencedTable]",
+   "[ReferencedObject]"
+  ],
+  "rows": [
+   [
+    "QUERY",
+    null,
+    null,
+    "ACTIVE_RELATIONSHIP",
+    "ExchangeRate",
+    "ExchangeRate_CurrencyCode_Currency"
+   ],
+   [
+    "QUERY",
+    null,
+    null,
+    "ACTIVE_RELATIONSHIP",
+    "ExchangeRate",
+    "ExchangeRate_Date_Date"
+   ],
+   [
+    "QUERY",
+    null,
+    null,
+    "ACTIVE_RELATIONSHIP",
+    "Sales",
+    "Sales_CurrencyCode_Currency"
+   ],
+   [
+    "QUERY",
+    null,
+    null,
+    "ACTIVE_RELATIONSHIP",
+    "Sales",
+    "Sales_Order_Date_Date"
+   ],
+   [
+    "QUERY",
+    null,
+    null,
+    "COLUMN",
+    "Currency",
+    "CurrencyCode"
+   ],
+   [
+    "QUERY",
+    null,
+    null,
+    "COLUMN",
+    "Date",
+    "Date"
+   ],
+   [
+    "QUERY",
+    null,
+    null,
+    "COLUMN",
+    "ExchangeRate",
+    "Rate"
+   ],
+   [
+    "QUERY",
+    null,
+    null,
+    "COLUMN",
+    "ExchangeRate",
+    "RowNumber-2662979B-1795-4F74-8F37-6A1BA8059B61"
+   ],
+   [
+    "QUERY",
+    null,
+    null,
+    "COLUMN",
+    "Sales",
+    "Net Price"
+   ],
+   [
+    "QUERY",
+    null,
+    null,
+    "COLUMN",
+    "Sales",
+    "Quantity"
+   ],
+   [
+    "QUERY",
+    null,
+    null,
+    "COLUMN",
+    "Sales",
+    "RowNumber-2662979B-1795-4F74-8F37-6A1BA8059B61"
+   ],
+   [
+    "QUERY",
+    null,
+    null,
+    "MEASURE",
+    "Sales",
+    "Sales USD"
+   ],
+   [
+    "QUERY",
+    null,
+    null,
+    "TABLE",
+    "Date",
+    "Date"
+   ],
+   [
+    "QUERY",
+    null,
+    null,
+    "TABLE",
+    "ExchangeRate",
+    "ExchangeRate"
+   ],
+   [
+    "QUERY",
+    null,
+    null,
+    "TABLE",
+    "Sales",
+    "Sales"
+   ]
+  ]
+ },
+ "adv-info-calculation-items": {
+  "hash": "23e29338aee7e660229476f4ece225611b00f35b",
+  "columns": [
+   "[Ordinal]",
+   "[Item]",
+   "[Expression]"
+  ],
+  "rows": [
+   [
+    0,
+    "Current",
+    "SELECTEDMEASURE()"
+   ],
+   [
+    1,
+    "PY",
+    "CALCULATE(SELECTEDMEASURE(), SAMEPERIODLASTYEAR('Date'[Date]))"
+   ],
+   [
+    2,
+    "YoY",
+    "VAR cur = SELECTEDMEASURE() VAR py = CALCULATE(SELECTEDMEASURE(), SAMEPERIODLASTYEAR('Date'[Date])) RETURN IF(NOT ISBLANK(cur) && NOT ISBLANK(py), cur - py)"
+   ],
+   [
+    3,
+    "YoY %",
+    "DIVIDE(CALCULATE(SELECTEDMEASURE(), 'Time Intelligence'[Time Intelligence] = \"YoY\"), CALCULATE(SELECTEDMEASURE(), 'Time Intelligence'[Time Intelligence] = \"PY\"))"
+   ],
+   [
+    4,
+    "YTD",
+    "CALCULATE(SELECTEDMEASURE(), DATESYTD('Date'[Date]))"
+   ],
+   [
+    5,
+    "MAT",
+    "CALCULATE(SELECTEDMEASURE(), DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -1, YEAR))"
+   ]
+  ]
+ },
+ "adv-info-calculation-items-referencing-items": {
+  "hash": "c703044b76cd995bb2a30b719cc73669f6d4d634",
+  "columns": [
+   "[Item]"
+  ],
+  "rows": [
+   [
+    "YoY %"
+   ]
+  ]
+ },
+ "adv-info-columns-boolean": {
+  "hash": "bf9f12fe2609272bc4eca89526d326a50717d049",
+  "columns": [
+   "[Table]",
+   "[Column]"
+  ],
+  "rows": [
+   [
+    "Date",
+    "Working Day"
+   ]
+  ]
+ },
+ "adv-info-columns-calculated": {
+  "hash": "911efd4a1f8d0035f3ad8710998dbb6dfc2b6ecd",
+  "columns": [
+   "[Table]",
+   "[Column]",
+   "[DataType]",
+   "[Expression]"
+  ],
+  "rows": [
+   [
+    "Customer",
+    "First Order",
+    9,
+    "CALCULATE(MIN(Sales[Order Date]))"
+   ],
+   [
+    "Product",
+    "Category",
+    2,
+    "RELATED(Category[Category])"
+   ],
+   [
+    "Product",
+    "Price Band",
+    2,
+    "SWITCH(TRUE(), Product[Unit Price] >= 1000, \"Premium\", Product[Unit Price] >= 100, \"Mid\", \"Budget\")"
+   ],
+   [
+    "Sales",
+    "Line Amount",
+    8,
+    "Sales[Quantity] * Sales[Net Price]"
+   ]
+  ]
+ },
+ "adv-info-columns-shared-names": {
+  "hash": "27a2e6f36673a9726b9e3876cf9ebf2764c8e909",
+  "columns": [
+   "[Name]",
+   "[Tables]",
+   "[Which]"
+  ],
+  "rows": [
+   [
+    "AccountKey",
+    2,
+    "Account,AccountCustomer"
+   ],
+   [
+    "Category",
+    2,
+    "Category,Product"
+   ],
+   [
+    "CategoryKey",
+    3,
+    "Budget,Category,Subcategory"
+   ],
+   [
+    "CurrencyCode",
+    3,
+    "Currency,ExchangeRate,Sales"
+   ],
+   [
+    "CustomerKey",
+    3,
+    "AccountCustomer,Customer,Sales"
+   ],
+   [
+    "Date",
+    3,
+    "Date,ExchangeRate,Inventory"
+   ],
+   [
+    "EmployeeKey",
+    2,
+    "Employee,Sales"
+   ],
+   [
+    "ProductKey",
+    3,
+    "Inventory,Product,Sales"
+   ],
+   [
+    "SubcategoryKey",
+    2,
+    "Product,Subcategory"
+   ],
+   [
+    "Unit Cost",
+    2,
+    "Product,Sales"
+   ],
+   [
+    "YearMonth",
+    2,
+    "Budget,Date"
+   ]
+  ]
+ },
+ "adv-info-columns-sort-by": {
+  "hash": "4299802457c6df04263c0abdf2a7ad456b1641d3",
+  "columns": [
+   "[Table]",
+   "[Name]",
+   "[SortByColumn]"
+  ],
+  "rows": [
+   [
+    "Date",
+    "Day Name",
+    "Weekday"
+   ],
+   [
+    "Date",
+    "Month Name",
+    "Month"
+   ],
+   [
+    "Metric",
+    "Metric",
+    "Metric Order"
+   ],
+   [
+    "Segments",
+    "Segment",
+    "Segment Order"
+   ],
+   [
+    "Time Intelligence",
+    "Time Intelligence",
+    "Ordinal"
+   ]
+  ]
+ },
+ "adv-info-dependencies-basket": {
+  "hash": "e60eb29868b4439a5beb4695fbd24d7375976b70",
+  "columns": [
+   "[ObjectType]",
+   "[Table]",
+   "[Object]",
+   "[ReferencedType]",
+   "[ReferencedTable]",
+   "[ReferencedObject]"
+  ],
+  "rows": [
+   [
+    "MEASURE",
+    "Sales",
+    "Basket Bike Attach %",
+    "MEASURE",
+    "Sales",
+    "Basket Orders With Bikes"
+   ],
+   [
+    "MEASURE",
+    "Sales",
+    "Basket Bike Attach %",
+    "MEASURE",
+    "Sales",
+    "Orders"
+   ]
+  ]
+ },
+ "adv-info-dependencies-cross-table-measures": {
+  "hash": "435898ec2b6bf464c4dc48cba71acd2ae56ea8a5",
+  "columns": [
+   "[ObjectType]",
+   "[Table]",
+   "[Object]",
+   "[ReferencedType]",
+   "[ReferencedTable]",
+   "[ReferencedObject]"
+  ],
+  "rows": [
+   [
+    "MEASURE",
+    "Budget",
+    "Budget Allocated to Product",
+    "MEASURE",
+    "Sales",
+    "Sales Amount"
+   ],
+   [
+    "MEASURE",
+    "Sales",
+    "Sales USD",
+    "MEASURE",
+    "ExchangeRate",
+    "Exchange Rate"
+   ]
+  ]
+ },
+ "adv-info-dependencies-most-referenced": {
+  "hash": "495b9bb0838d9ea64e75b2a9b2695280390938f3",
+  "columns": [
+   "[REFERENCED_OBJECT]",
+   "[Users]"
+  ],
+  "rows": [
+   [
+    "Sales Amount",
+    61
+   ],
+   [
+    "Budget Amount",
+    5
+   ],
+   [
+    "Margin",
+    3
+   ]
+  ]
+ },
+ "adv-info-field-parameter": {
+  "hash": "3966915ecb6360fc9e3c79b7557d8ccc4f8ab87c",
+  "columns": [
+   "[Name]",
+   "[Type]",
+   "[SourceColumn]",
+   "[SortByColumn]",
+   "[ExtendedProperties]"
+  ],
+  "rows": [
+   [
+    "Metric",
+    "CalculatedTableColumn",
+    "Metric",
+    "Metric Order",
+    null
+   ],
+   [
+    "Metric Fields",
+    "CalculatedTableColumn",
+    "Metric Fields",
+    null,
+    "{\"ParameterMetadata\":{\n  \"version\": 3,\n  \"kind\": 2\n}}"
+   ],
+   [
+    "Metric Order",
+    "CalculatedTableColumn",
+    "Metric Order",
+    null,
+    null
+   ]
+  ]
+ },
+ "adv-info-field-parameter-partition": {
+  "hash": "49cdf6dc7075cd8a43337dd637575d459121f3ef",
+  "columns": [
+   "[Partition]",
+   "[Type]",
+   "[QueryDefinition]"
+  ],
+  "rows": [
+   [
+    "Metric",
+    2,
+    "{ (\"Sales\", NAMEOF('Sales'[Sales Amount]), 0), (\"Margin\", NAMEOF('Sales'[Margin]), 1), (\"Quantity\", NAMEOF('Sales'[Total Quantity]), 2) }"
+   ]
+  ]
+ },
+ "adv-info-info-under-role": {
+  "hash": "734a17b781ceb97533c2108330942c0689a15dea",
+  "columns": [
+   "[Name]"
+  ],
+  "rows": [
+   [
+    "Birth Year"
+   ],
+   [
+    "City"
+   ],
+   [
+    "Country"
+   ],
+   [
+    "Customer"
+   ],
+   [
+    "CustomerKey"
+   ],
+   [
+    "First Order"
+   ],
+   [
+    "Gender"
+   ]
+  ]
+ },
+ "adv-info-measures-multiline": {
+  "hash": "6707238db6dc50d05d2cd7a468b450c34d227c1e",
+  "columns": [
+   "[Measure]"
+  ],
+  "rows": [
+   [
+    "Basket Orders With Bikes"
+   ],
+   [
+    "Customers Avg Active Months"
+   ],
+   [
+    "Customers Avg Days Between Orders"
+   ],
+   [
+    "Customers Lost 90d"
+   ],
+   [
+    "Customers New"
+   ],
+   [
+    "Customers New Lineage"
+   ],
+   [
+    "Customers New Sales"
+   ],
+   [
+    "Customers New Static"
+   ],
+   [
+    "Customers Recovered 90d"
+   ],
+   [
+    "Customers Repeat"
+   ],
+   [
+    "Customers Returning"
+   ],
+   [
+    "Customers To Date"
+   ]
+  ]
+ },
+ "adv-info-measures-per-table": {
+  "hash": "d31a61698affe41e3d2613b5114da17de11016f1",
+  "columns": [
+   "[Table]",
+   "[Measures]"
+  ],
+  "rows": [
+   [
+    "Account",
+    2
+   ],
+   [
+    "Budget",
+    6
+   ],
+   [
+    "Customer",
+    3
+   ],
+   [
+    "ExchangeRate",
+    2
+   ],
+   [
+    "Inventory",
+    8
+   ],
+   [
+    "Sales",
+    88
+   ]
+  ]
+ },
+ "adv-info-measures-time-intelligence-functions": {
+  "hash": "bc34a4dacfc39aa07d238f2db202d3783303d008",
+  "columns": [
+   "[Fn]",
+   "[Measures]"
+  ],
+  "rows": [
+   [
+    "DATEADD",
+    3
+   ],
+   [
+    "DATESINPERIOD",
+    2
+   ],
+   [
+    "DATESYTD",
+    2
+   ],
+   [
+    "LASTNONBLANK",
+    4
+   ],
+   [
+    "PARALLELPERIOD",
+    2
+   ],
+   [
+    "SAMEPERIODLASTYEAR",
+    1
+   ],
+   [
+    "TOTALMTD",
+    1
+   ]
+  ]
+ },
+ "adv-info-measures-userelationship": {
+  "hash": "6313162ee2e52d0a53f2d3c1145e0484e7af0ca4",
+  "columns": [
+   "[Measure]",
+   "[e]",
+   "[Uses]"
+  ],
+  "rows": [
+   [
+    "Accounts Held Bridge",
+    "CALCULATE(COUNTROWS(Account), CROSSFILTER(AccountCustomer[AccountKey], Account[AccountKey], BOTH))",
+    "CROSSFILTER"
+   ],
+   [
+    "Accounts with Sales Bridge",
+    "CALCULATE(COUNTROWS(Account), CROSSFILTER(Sales[CustomerKey], Customer[CustomerKey], BOTH), CROSSFILTER(AccountCustomer[AccountKey], Account[AccountKey], BOTH))",
+    "CROSSFILTER"
+   ],
+   [
+    "Cumulative Sales Delivered",
+    "VAR d = MAX('Date'[Date]) RETURN CALCULATE([Sales Amount], USERELATIONSHIP(Sales[Delivery Date], 'Date'[Date]), 'Date'[Date] <= d, REMOVEFILTERS('Date'))",
+    "USERELATIONSHIP"
+   ],
+   [
+    "Customers with Sales Relationship",
+    "CALCULATE(COUNTROWS(Customer), CROSSFILTER(Sales[CustomerKey], Customer[CustomerKey], BOTH))",
+    "CROSSFILTER"
+   ],
+   [
+    "Sales By Delivery Date",
+    "CALCULATE([Sales Amount], USERELATIONSHIP(Sales[Delivery Date], 'Date'[Date]))",
+    "USERELATIONSHIP"
+   ],
+   [
+    "Sales Delivered via Relationship",
+    "CALCULATE([Sales Amount], USERELATIONSHIP(Sales[Delivery Date], 'Date'[Date]))",
+    "USERELATIONSHIP"
+   ],
+   [
+    "Sales Ignoring Date Relationship",
+    "CALCULATE([Sales Amount], CROSSFILTER(Sales[Order Date], 'Date'[Date], NONE))",
+    "CROSSFILTER"
+   ],
+   [
+    "Sales USD Delivered Relationship",
+    "CALCULATE([Sales USD], USERELATIONSHIP(Sales[Delivery Date], 'Date'[Date]))",
+    "USERELATIONSHIP"
+   ]
+  ]
+ },
+ "adv-info-measures-window-functions": {
+  "hash": "27af03a74afd6e0ee68492a04fba213d06f145d4",
+  "columns": [
+   "[Measure]"
+  ],
+  "rows": [
+   [
+    "Cumulative Sales Window"
+   ],
+   [
+    "Visual Best Subcategory"
+   ],
+   [
+    "Visual Moving Avg 3M"
+   ],
+   [
+    "Visual Prev Month Sales"
+   ],
+   [
+    "Visual Running Sales"
+   ]
+  ]
+ },
+ "adv-info-relationships": {
+  "hash": "2ce9cac8b4443c49f8bc38a8f8751ff6b3194af9",
+  "columns": [
+   "[Name]",
+   "[IsActive]",
+   "[FromCardinality]",
+   "[ToCardinality]",
+   "[CrossFilteringBehavior]"
+  ],
+  "rows": [
+   [
+    "AccountCustomer_CustomerKey_Customer",
+    true,
+    "Many",
+    "One",
+    "BothDirections"
+   ],
+   [
+    "Budget_YearMonth_Date",
+    true,
+    "Many",
+    "Many",
+    "OneDirection"
+   ],
+   [
+    "Sales_Delivery_Date_Date",
+    false,
+    "Many",
+    "One",
+    "OneDirection"
+   ]
+  ]
+ },
+ "adv-info-relationships-degree": {
+  "hash": "274fd3942030a821af8eaf79665b668e1cc65666",
+  "columns": [
+   "[Table]",
+   "[Degree]"
+  ],
+  "rows": [
+   [
+    "Sales",
+    6
+   ],
+   [
+    "Date",
+    5
+   ],
+   [
+    "Product",
+    3
+   ],
+   [
+    "AccountCustomer",
+    2
+   ],
+   [
+    "Budget",
+    2
+   ],
+   [
+    "Category",
+    2
+   ],
+   [
+    "Currency",
+    2
+   ],
+   [
+    "Customer",
+    2
+   ],
+   [
+    "ExchangeRate",
+    2
+   ],
+   [
+    "Inventory",
+    2
+   ],
+   [
+    "Subcategory",
+    2
+   ],
+   [
+    "Account",
+    1
+   ],
+   [
+    "Employee",
+    1
+   ]
+  ]
+ },
+ "adv-info-roles": {
+  "hash": "018f1e793d6ea02436d721cf9ed3309d690dcfc4",
+  "columns": [
+   "[Role]",
+   "[Filter]"
+  ],
+  "rows": [
+   [
+    "Bikes",
+    "Category[Category] = \"Bikes\""
+   ],
+   [
+    "France",
+    "Customer[Country] = \"France\""
+   ]
+  ]
+ },
+ "adv-info-tables": {
+  "hash": "ac788823496c5f564cb33f25246a4392b6aa9f84",
+  "columns": [
+   "[Name]",
+   "[DataCategory]",
+   "[Precedence]"
+  ],
+  "rows": [
+   [
+    "Account",
+    "Regular",
+    null
+   ],
+   [
+    "AccountCustomer",
+    "Regular",
+    null
+   ],
+   [
+    "Budget",
+    "Regular",
+    null
+   ],
+   [
+    "Category",
+    "Regular",
+    null
+   ],
+   [
+    "Currency",
+    "Regular",
+    null
+   ],
+   [
+    "Customer",
+    "Regular",
+    null
+   ],
+   [
+    "Date",
+    "Time",
+    null
+   ],
+   [
+    "Employee",
+    "Regular",
+    null
+   ],
+   [
+    "ExchangeRate",
+    "Regular",
+    null
+   ],
+   [
+    "Inventory",
+    "Regular",
+    null
+   ],
+   [
+    "Metric",
+    "Regular",
+    null
+   ],
+   [
+    "Product",
+    "Regular",
+    null
+   ],
+   [
+    "Sales",
+    "Regular",
+    null
+   ],
+   [
+    "Segments",
+    "Regular",
+    null
+   ],
+   [
+    "Subcategory",
+    "Regular",
+    null
+   ],
+   [
+    "Time Intelligence",
+    "Regular",
+    10
+   ]
+  ]
+ },
+ "adv-info-tables-columns-measures": {
+  "hash": "b6902879708a2d329980dff157eeeae931766efa",
+  "columns": [
+   "[Table]",
+   "[Columns]",
+   "[Measures]"
+  ],
+  "rows": [
+   [
+    "Account",
+    3,
+    2
+   ],
+   [
+    "AccountCustomer",
+    2,
+    null
+   ],
+   [
+    "Budget",
+    3,
+    6
+   ],
+   [
+    "Category",
+    2,
+    null
+   ],
+   [
+    "Currency",
+    2,
+    null
+   ],
+   [
+    "Customer",
+    7,
+    3
+   ],
+   [
+    "Date",
+    16,
+    null
+   ],
+   [
+    "Employee",
+    4,
+    null
+   ],
+   [
+    "ExchangeRate",
+    3,
+    2
+   ],
+   [
+    "Inventory",
+    3,
+    8
+   ],
+   [
+    "Metric",
+    3,
+    null
+   ],
+   [
+    "Product",
+    9,
+    null
+   ],
+   [
+    "Sales",
+    12,
+    88
+   ],
+   [
+    "Segments",
+    4,
+    null
+   ],
+   [
+    "Subcategory",
+    3,
+    null
+   ],
+   [
+    "Time Intelligence",
+    2,
+    null
+   ]
+  ]
+ },
+ "adv-info-view-measures-in-summarizecolumns": {
+  "hash": "34d8af6ef1af6144187c740dbc5f0fc2b3962251",
+  "columns": [
+   "Category[Category]",
+   "[Sales]",
+   "[SalesMeasures]"
+  ],
+  "rows": [
+   [
+    "Accessories",
+    191652.88000000003,
+    88
+   ],
+   [
+    "Bikes",
+    1913841.8799999978,
+    88
+   ],
+   [
+    "Clothing",
+    266314.7900000005,
+    88
+   ],
+   [
+    "Components",
+    992038.0799999993,
+    88
+   ]
+  ]
+ }
+}

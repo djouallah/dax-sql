@@ -134,3 +134,8 @@ test('an iterator over KEEPFILTERS keeps the tuple restriction of the filters on
   assert.deepEqual((await con.runAndReadAll(k.compile(q('KEEPFILTERS')).sql)).getRows(), [[1001n]]);
   assert.deepEqual((await con.runAndReadAll(k.compile(q('')).sql)).getRows(), [[1111n]]);
 });
+
+test('T-SQL: a text that says COALESCE((SELECT ..)) is left as written', () => {
+  const t = createCompiler({ tables: [] }, { dialect: 'tsql' });
+  assert.match(t.compile('EVALUATE ROW("Label","COALESCE((SELECT 1), 0)")').sql, /'COALESCE\(\(SELECT 1\), 0\)'/);
+});

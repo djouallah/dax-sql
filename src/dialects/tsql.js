@@ -107,7 +107,11 @@ export class TSqlDialect extends Dialect {
   finish(sql) {
     const blanks = new Set(['0', "''", 'CAST(0 AS BIT)', "CAST('1899-12-30' AS DATE)"]);
     const at = [];
+    // (Not what a text literal or a quoted name says: 'COALESCE((SELECT 1), 0)' is data.)
+    const quoted = [];
+    for (const m of sql.matchAll(/'(?:[^']|'')*'|"(?:[^"]|"")*"/g)) quoted.push([m.index, m.index + m[0].length]);
     for (const m of sql.matchAll(/\bCOALESCE\(/g)) {
+      if (quoted.some(([from, to]) => m.index >= from && m.index < to)) continue;
       const args = callArgs(sql, m.index + m[0].length);
       if (args?.length === 2 && /^\(\s*SELECT\b/i.test(args[0]) && closes(args[0]) && blanks.has(args[1])) at.push(m.index);
     }

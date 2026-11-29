@@ -254,7 +254,10 @@ export class PlanSql {
       const arith = x.op === 'add' || x.op === 'sub' || x.op === 'mul' || x.op === 'div';
       const A = x.a.map(v => this.scalar(v, scope, logic)).map((s, i) => (arith && this.d.operand ? this.d.operand(s, x.a[i].t, x.t) : s));
       // A blank member's projected NULL can have an inferred integer SQL type even for a text key.
-      if (this.d.name === 'duckdb' && x.a[0]?.t === 'string' && textComparisons.has(x.op)) A[0] = `(CAST(${A[0]} AS VARCHAR) COLLATE NOCASE)`;
+      if (this.d.name === 'duckdb' && x.a[0]?.t === 'string' && textComparisons.has(x.op)
+        // (IS NOT DISTINCT FROM of two columns: a group's key read back, grouped as it is; collated it
+        // keeps DuckDB from decorrelating, 2x slower)
+        && !(x.op === 'key' && x.a.every(v => v.k === 'ref'))) A[0] = x.a[0].k === 'lit' || x.a[0].k === 'ref' && x.a.every(v => v.k === 'ref') ? `(${A[0]} COLLATE NOCASE)` : `(CAST(${A[0]} AS VARCHAR) COLLATE NOCASE)`;
       const [a, b] = A;
       // A text constant that ends in a space, compared where the engine pads text with spaces: each
       // side with a character after it (TREATAS({"Desk Fan "}) is no "Desk Fan" in Power BI).

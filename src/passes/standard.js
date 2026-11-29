@@ -178,6 +178,8 @@ function plainAggregates(r) {
       // Several values where one is expected: DAX's error.
       case 'single': v = caseOf([[cond('gt', [agg('count_star', null), one]), error(MANY, a.col.t)]], agg('min', x, a.col.t), a.col.t); break;
       case 'concat': aggs.push({ ...a, fn: 'string_agg' }); break;
+      // RANKX's sum in a fixed order: the standard sum with its order (Substrait's sorts).
+      case 'ordered_sum': aggs.push({ ...a, fn: 'sum' }); break;
     }
     if (v) out.push({ col: a.col, expr: v });
     else if (aggs.length === n) aggs.push(a);   // DAX's (a percentile, a count of several columns)

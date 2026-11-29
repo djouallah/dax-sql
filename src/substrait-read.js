@@ -180,8 +180,8 @@ export function readSubstrait(plan, model, options = {}) {
     const arg = a0 && fn !== 'count_star' ? ex(a0, cs) : null;
     if (fn === 'count_star' || fn === 'count_values' || fn === 'count_distinct') return { fn, arg, extra: {} };
     const extra = { t: arg?.t, ...(exact ? { exact: true } : {}) };
-    if (fn === 'sum' && m.sorts?.length) fn = 'ordered_sum';
-    if (fn === 'ordered_sum' || fn === 'string_agg') extra.order = (m.sorts ?? []).map(s => ({ expr: ex(s.expr, cs), desc: /DESC/.test(s.direction) }));
+    // (a sum with sorts stays the standard sum, its order in extra)
+    if ((fn === 'sum' && m.sorts?.length) || fn === 'string_agg') extra.order = (m.sorts ?? []).map(s => ({ expr: ex(s.expr, cs), desc: /DESC/.test(s.direction) }));
     if (fn === 'string_agg') {
       extra.delim = ex(args[1], cs);
       extra.text = arg.t;

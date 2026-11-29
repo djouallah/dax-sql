@@ -216,7 +216,8 @@ export class DuckDBDialect extends Dialect {
       // extra.exact: a sum of floating-point values as a DECIMAL's, the same in any order (a
       // measure written twice and compared: a RANKX's row and the rows it ranks; 'groups': left a
       // DECIMAL, for the groups it is added up from).
-      case 'sum': return extra.exact && extra.t === 'double'
+      case 'sum': if (extra.order?.length) return `SUM(${x} ORDER BY ${extra.order.join(', ')})${f}`;
+        return extra.exact && extra.t === 'double'
         ? (extra.exact === 'groups' ? `SUM(CAST(${x} AS DECIMAL(38,15)))${f}` : `CAST(SUM(CAST(${x} AS DECIMAL(38,15)))${f} AS DOUBLE)`) : `SUM(${x})${f}`;
       // A sum of fixed decimals (x is the value before it is made one): each rounded to four
       // places, and an error if one is out of range, as currency() does row by row; the range

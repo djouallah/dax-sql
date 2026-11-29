@@ -467,7 +467,7 @@ export class Compiler {
     row.open = false;
     const cols = new Map(row.cols.map((c, i) => [c.lineage, i]).filter(([l]) => l));
     const dates = new Set([...cols.keys()].filter(l => isDateKey(this.model, l)).map(l => l.table));
-    ctx = ctx.remove(x => cols.has(x) || dates.has(x.table));
+    if (!row.src?.keep) ctx = ctx.remove(x => cols.has(x) || dates.has(x.table));
     for (const [l, i] of cols) ctx = ctx.add({ kind: 'bind', cols: [l], val: ir.col(row, row.kind === 'virtual' ? l : i) });
     return ctx;
   }

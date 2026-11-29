@@ -123,3 +123,14 @@ test('DIVIDE of a fixed decimal by a whole number keeps its last ten-thousandth'
   const sql = m.compile('EVALUATE ROW("n",CONVERT((DIVIDE(MAX(M[money]),1)-9000000000000)*10000,INTEGER))').sql;
   assert.deepEqual((await con.runAndReadAll(sql)).getRows(), [[1n]]);
 });
+
+test('an iterator over KEEPFILTERS keeps the tuple restriction of the filters on its columns', async () => {
+  await con.run(`CREATE TABLE KD(id BIGINT,m BIGINT,y BIGINT); INSERT INTO KD VALUES (1,1,1),(2,2,1),(3,1,2),(4,2,2),(5,3,2);
+    CREATE TABLE KF(fk BIGINT, amount BIGINT); INSERT INTO KF VALUES (1,1),(2,10),(3,100),(4,1000),(5,10000),(NULL,100000)`);
+  const col = (name, m = {}) => ({ name, type: 'int', ...m });
+  const k = createCompiler({ tables: [{ name: 'KF', columns: [col('fk'), col('amount')] }, { name: 'KD', columns: [col('id', { key: true }), col('m'), col('y')] }],
+    relationships: [{ name: 'r', from: { table: 'KF', column: 'fk' }, to: { table: 'KD', column: 'id' } }] });
+  const q = f => `EVALUATE ROW("a",CALCULATE(SUMX(${f}(VALUES(KD[m])), CALCULATE(SUM(KF[amount]))), TREATAS({(1,1),(2,2)}, KD[m], KD[y])))`;
+  assert.deepEqual((await con.runAndReadAll(k.compile(q('KEEPFILTERS')).sql)).getRows(), [[1001n]]);
+  assert.deepEqual((await con.runAndReadAll(k.compile(q('')).sql)).getRows(), [[1111n]]);
+});

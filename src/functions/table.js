@@ -464,7 +464,9 @@ function treatAs(c, args, env, ast) {
   return ir.filter(out, row, ir.exists(ir.filter(scan, srow, same)));
 }
 
-function keepFiltersTable(c, args, env) { return c.table(args[0], env); }
+// KEEPFILTERS(table) as an iterated table: its rows' values are added to the filters on their
+// columns in context transition, not put in their place.
+function keepFiltersTable(c, args, env) { const t = c.table(args[0], env); return t.k === 'scan' ? t : { ...t, keep: true }; }
 
 function filters(c, args, env) { return filtersTable(c, c.modelColumn(args[0], env), env); }
 

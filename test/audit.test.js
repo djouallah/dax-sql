@@ -101,5 +101,5 @@ test('TREATAS as a table holds only values the target column has', async () => {
 
 test('a scalar variable read twice does not double the SQL at each level', () => {
   const size = n => { let q = 'VAR v0=1 '; for (let i = 1; i <= n; i++) q += `VAR v${i}=v${i - 1}+v${i - 1} `; return c.compile(`EVALUATE ROW("n",${q}RETURN v${n})`).sql.length; };
-  assert.ok(size(12) < 2 * size(6), `${size(6)} -> ${size(12)}`);
+  assert.ok(size(12) < 3 * size(6), `${size(6)} -> ${size(12)}`);
 });

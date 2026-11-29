@@ -68,7 +68,7 @@ It writes one JSON object per line to stdout, one for each query, in any order:
 
 ```json
 { "id": "patterns/time/time-ytd", "columns": ["'Date'[Year]", "[Sales]"], "rows": [[2024, 1234.5]] }
-{ "id": "patterns/gaps/gaps-path", "error": "PATH is not supported", "unsupported": true }
+{ "id": "patterns/gaps/gaps-path", "error": "DAX: function PATH" }
 ```
 
 Column names are informative. Answers are compared by position.
@@ -79,20 +79,11 @@ Column names are informative. Answers are compared by position.
   equal.
 - **Order:** rows are compared in order when the query has `ORDER BY`, and as a multiset
   otherwise.
-- **Errors:** when Power BI rejects a query, any error from the engine counts as a match.
-  Rows are a `fail` when the query says `expect: error`. Otherwise the query is `invalid`
-  and has to be fixed.
+- **Errors:** when Power BI rejects a query that says `expect: error`, an error from the engine
+  is Power BI's answer. A query Power BI rejects without saying so is a query to fix.
 
-Each query ends up with one outcome:
-
-| Outcome | Meaning |
-|---|---|
-| `match` | the engine's rows are Power BI's |
-| `fail` | other rows |
-| `error` | the engine failed where Power BI answered |
-| `unsupported` | the engine says it does not handle the query |
-| `pending` | no golden yet, or a stale one: the query, its model or a measure it uses changed since Power BI was asked |
-| `invalid` | Power BI rejected the query |
+Each query works or it does not. It works when the engine gives Power BI's answer. Anything else
+does not: other rows, an error where Power BI answered, no Power BI answer for the query yet.
 
 ## Running it
 
@@ -100,8 +91,7 @@ Each query ends up with one outcome:
 node runner/run.mjs --adapter "<command>" [--model m] [--family f] [--grep regex] [--report report.json]
 ```
 
-Each query matches Power BI's answer or does not: other rows, an error, unsupported, a missing or
-stale golden all do not. There is no list of excused queries. The exit code is 1 when one does not
+Each query works or it does not, as above. There is no list of excused queries. The exit code is 1 when one does not
 match.
 
 The engines tested here are under `engines/`.

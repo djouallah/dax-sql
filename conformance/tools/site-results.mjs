@@ -24,7 +24,7 @@ for (const e of ENGINES) {
   if (!r) continue;
   // (A report from before the runner scored match or not match: its other outcomes are not matches.)
   const misses = r.queries.filter(q => q.outcome !== 'match')
-    .map(q => ({ id: q.id, why: q.why ?? q.outcome, detail: String(q.detail ?? '').split('\n')[0].slice(0, 300) }));
+    .map(q => ({ id: q.id, detail: String(q.detail ?? '').split('\n')[0].slice(0, 300) }));
   rows.push({ engine: e.engine, path: e.path, queries: r.queries.length, match: r.queries.length - misses.length, notMatch: misses.length, misses });
 }
 // Power BI first: the answers the others are held to.

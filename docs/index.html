@@ -327,9 +327,7 @@ kbd { font: 11px var(--mono); border: 1px solid var(--line-2); border-bottom-wid
     <p><b>The only guarantee:</b> on DuckDB, every query of the test suite (5,320 of them) returns the answer Power BI returns.
       Nothing guarantees that a query outside the suite does. Each query matches Power BI or it does not: one that does not is a bug, whatever the reason.</p>
 
-    <h3>Not supported</h3>
-    <p>Anything not listed in <a href="https://github.com/djouallah/dax-sql/blob/main/DESIGN.md#what-it-does">DESIGN.md</a>.
-      dax-sql then stops with an <code>UNSUPPORTED</code> error. It never returns a guessed answer.</p>
+    <p>A query that does not work stops with an error. dax-sql never returns a guessed answer.</p>
   </div>
 </section>
 

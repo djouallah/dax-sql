@@ -142,7 +142,7 @@ async function answer(ses, q) {
     return { id: q.id, columns: columns.map(c => c.name), rows: r.rows.map(row => row.map((v, i) => value(v, r.cols[i]))) };
   } catch (e) {
     const said = e.message || (e.errors ?? []).map(x => x.message).join('; ') || String(e);
-    return { id: q.id, error: `${e.code ? `${e.code}: ` : ''}${said.split('\n')[0]}`, ...(e.code === 'UNSUPPORTED' ? { unsupported: true } : {}) };
+    return { id: q.id, error: `${e.code ? `${e.code}: ` : ''}${said.split('\n')[0]}` };
   }
 }
 

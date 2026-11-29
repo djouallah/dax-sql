@@ -1,6 +1,6 @@
 // dax-sql's adapter: reads the request (models, their data as CSV, DAX queries), compiles each
 // query with the dax-sql checkout it is given and runs the SQL on DuckDB over that data, and
-// writes one JSON answer per line: { id, columns, rows } or { id, error, unsupported? }.
+// writes one JSON answer per line: { id, columns, rows } or { id, error }.
 //
 //   node engines/dax-sql/adapter.mjs <dax-sql checkout> <request.json>
 //
@@ -55,7 +55,7 @@ for (const q of request.queries) {
     times.push({ id: q.id, ms: Math.round(performance.now() - t0), bytes: sql.length });
     answer = { id: q.id, columns: columns.map(c => c.name), rows: reader.getRowsJS().map(r => r.map(value)) };
   } catch (err) {
-    answer = { id: q.id, error: `${err.code ? `${err.code}: ` : ''}${err.message.split('\n')[0]}`, ...(err.code === 'UNSUPPORTED' ? { unsupported: true } : {}) };
+    answer = { id: q.id, error: `${err.code ? `${err.code}: ` : ''}${err.message.split('\n')[0]}` };
   }
   process.stdout.write(`${JSON.stringify(answer)}\n`);
 }

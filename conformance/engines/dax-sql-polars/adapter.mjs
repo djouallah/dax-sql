@@ -46,7 +46,7 @@ for (const q of request.queries) {
   byModel.get(q.model).push(q);
 }
 const out = a => process.stdout.write(`${JSON.stringify(a)}\n`);
-const failed = (q, err) => out({ id: q.id, error: `${err.code ? `${err.code}: ` : ''}${String(err.message ?? err).split('\n')[0]}`, ...(err.code === 'UNSUPPORTED' ? { unsupported: true } : {}) });
+const failed = (q, err) => out({ id: q.id, error: `${err.code ? `${err.code}: ` : ''}${String(err.message ?? err).split('\n')[0]}` });
 
 for (const [modelPath, qs] of byModel) {
   const dir = dirname(modelPath), name = basename(dir);

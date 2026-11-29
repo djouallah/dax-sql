@@ -54,7 +54,7 @@ for (const q of request.queries) {
     const { sql, columns } = db.compilers.get(roles).planSql(q.dax, { unnest: true });
     jobs.push({ id: q.id, model: db.name, sql, columns: columns.map(x => x.name) });
   } catch (err) {
-    answers.set(q.id, { id: q.id, error: `${err.code ? `${err.code}: ` : ''}${err.message.split('\n')[0]}`, ...(err.code === 'UNSUPPORTED' ? { unsupported: true } : {}) });
+    answers.set(q.id, { id: q.id, error: `${err.code ? `${err.code}: ` : ''}${err.message.split('\n')[0]}` });
   }
 }
 // run.py ends at a query past its time (exit code 3, that query answered as timed out), or

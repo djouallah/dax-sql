@@ -9,7 +9,7 @@
 // HAND_DUCKDB=<file>: the tables are that DuckDB file's (read only: tools/tpcds/scale.mjs writes
 // it, the file dax-sql's SQL runs on at scale), not the request's CSVs. HAND_TIMEOUT (seconds): a
 // query past it is interrupted. DAXSQL_TIMES: each query's time and its SQL's size, to that file.
-// A query with no file is unsupported.
+// A query with no file has no answer: an error.
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,7 +30,7 @@ for (const q of request.queries) {
   // The runner's ids name the model (tpcds/bench/<id>), tools/tpcds/scale-engine.mjs's do not
   // (bench/<id>): the file under a model's folder.
   const file = [q.id, ...models.map(m => `${m}/${q.id}`)].map(p => join(here, `${p}.sql`)).find(existsSync);
-  if (!file) answer = { id: q.id, error: 'no hand-written SQL', unsupported: true };
+  if (!file) answer = { id: q.id, error: 'no hand-written SQL' };
   else {
     const sql = readFileSync(file, 'utf8');
     let timer;

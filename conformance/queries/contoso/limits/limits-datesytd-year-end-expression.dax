@@ -1,2 +1,3 @@
-// note: DATESYTD with a year end that is an expression
+// expect: error
+// note: a year end that is an expression is an error in Power BI
 EVALUATE ROW("n", CALCULATE(COUNTROWS(DATESYTD('Date'[Date], "6/" & "30")), 'Date'[Date] = MAX('Date'[Date])))

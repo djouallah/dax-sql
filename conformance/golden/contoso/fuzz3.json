@@ -92,7 +92,7 @@
   ]
  },
  "fuzz3-0004": {
-  "hash": "ff8ef8d609e64329f754edc12f366be809ff312c",
+  "hash": "dcfcc780d0f106f3305bd92f84ff1131c8966282",
   "columns": [
    "Scale[Scale]",
    "[m0]"
@@ -615,7 +615,7 @@
   ]
  },
  "fuzz3-0016": {
-  "hash": "0dfcfbca1923f0477303675294131aafbae12842",
+  "hash": "03d270cfe96d9b1315fb10ff23a7d6f736f18c94",
   "columns": [
    "Scale[Scale]",
    "Date[Quarter]",
@@ -811,7 +811,7 @@
   ]
  },
  "fuzz3-0023": {
-  "hash": "f25fed10d92821743f025498cccce6cd2a6bec80",
+  "hash": "8fd7bffe654bba78e35080a4ce8769aab68d5609",
   "error": "Query (2, 85) Cannot convert value '<ccon>Line Value</ccon>' of type Text to type Numeric."
  },
  "fuzz3-0024": {
@@ -2588,7 +2588,7 @@
   ]
  },
  "fuzz3-0052": {
-  "hash": "534d3ae6763c9c661ecf6138ba5b832a6e317b7f",
+  "hash": "406ed186a7b7f1d2c8a7bf04a9fc2982b2b33745",
   "columns": [
    "Time Calc[Time Calc]",
    "Customer[Customer]",
@@ -3191,7 +3191,7 @@
   ]
  },
  "fuzz3-0075": {
-  "hash": "614f41c524085563749feaecd826725faaecdd74",
+  "hash": "4264fdb66a9265e429fdd49657dc052b450793f4",
   "columns": [
    "Scale[Scale]",
    "Date[Quarter]",
@@ -3951,7 +3951,7 @@
   ]
  },
  "fuzz3-0097": {
-  "hash": "32dcc137781f14aebd9630c60cc00f23f4383322",
+  "hash": "45c04f05366e1e3348e5bd5b1a43557c92075c53",
   "columns": [
    "Scale[Scale]",
    "Product[Price]",
@@ -4443,7 +4443,7 @@
   ]
  },
  "fuzz3-0099": {
-  "hash": "ca5636e1cdbe5b5e1f37e4e9681ca483816ce177",
+  "hash": "3b0cfa310fc893cfbfea9941cc1511871b99a7c8",
   "columns": [
    "Time Calc[Time Calc]",
    "Product[PriceBand]",
@@ -4675,7 +4675,7 @@
   ]
  },
  "fuzz3-0104": {
-  "hash": "945dcef06166054b6d3cb40304a166ad34c0a817",
+  "hash": "bf4c1694bc304f64201a03d880f436ccd25a2a1b",
   "columns": [
    "Time Calc[Time Calc]",
    "[m0]"
@@ -5226,7 +5226,7 @@
   ]
  },
  "fuzz3-0111": {
-  "hash": "96d150ee9f6283b80bb3b15f8827c1cf1917dab4",
+  "hash": "bedbc6134b722561b647de6d7befa4381bb233b5",
   "columns": [
    "Time Calc[Time Calc]",
    "Product[Price]",
@@ -6106,7 +6106,7 @@
   "error": "Query (2, 10) The column '<oii>City</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
  },
  "fuzz3-0121": {
-  "hash": "6bdcac7d0f1e99a4efd174f2a8c881b76abe2323",
+  "hash": "87693ab829466ba2a82002ee7adea886021642f0",
   "columns": [
    "Scale[Scale]",
    "Product[Color]",
@@ -21636,7 +21636,7 @@
   ]
  },
  "fuzz3-0148": {
-  "hash": "56d83ec9630d016508a6d1bc2edc42b9d083078d",
+  "hash": "440d3a47fb3651f5082cfaa593fbe12b9b6e9518",
   "columns": [
    "Scale[Scale]",
    "[m0]"

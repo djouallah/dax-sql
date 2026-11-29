@@ -303,7 +303,7 @@
   ]
  },
  "filters-calcgroup-item-as-calculate-filter": {
-  "hash": "773044481c5d58b36d24cdf0667becaf9140351d",
+  "hash": "a37bb64de7a300e661872dd95ee939efc4988c6b",
   "columns": [
    "Date[Year Month]",
    "[Sales]",
@@ -438,7 +438,7 @@
   ]
  },
  "filters-calcgroup-items-by-year": {
-  "hash": "d04f847381a28ebb15f45526145febf8c2c5e58b",
+  "hash": "538605161d5d72be3c882d7c085b9e44fad86e2c",
   "columns": [
    "Date[Year]",
    "Adjust[Adjust]",
@@ -531,7 +531,7 @@
   ]
  },
  "filters-calcgroup-per-customer-by-store": {
-  "hash": "11e1b4bc2cff6126864e9ce3732f4542b0ee0982",
+  "hash": "b2694d60d4916149ee300dd1a36d8df4aa4fb13c",
   "columns": [
    "Store[StoreKey]",
    "[Sales]",
@@ -626,7 +626,7 @@
   ]
  },
  "filters-calcgroup-ytd-weekend-keepfilters": {
-  "hash": "4ff50f3b70a7665ab4f5979d217c6076343d22d3",
+  "hash": "5902e69e02df97be0845f39a0bd0a6db36aed51c",
   "columns": [
    "Date[Month]",
    "[Sales]",

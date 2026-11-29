@@ -91,6 +91,23 @@
    ]
   ]
  },
+ "audit-nonvisual-tuple-control": {
+  "hash": "63409492fd289bde02fad0c7a7f3b50f0dc95c42",
+  "columns": [
+   "Date[Month]",
+   "[q]"
+  ],
+  "rows": [
+   [
+    1,
+    81
+   ]
+  ]
+ },
+ "audit-nonvisual-tuple-ungrouped-coordinate": {
+  "hash": "87d26c2d9c288965a61e6faa2e1d4a2b08921021",
+  "error": "Query (3, 1) NONVISUAL function cannot be applied on non group-by columns."
+ },
  "audit-outer-cast-keeps-unmatched-row": {
   "hash": "91c02a5afb7c22a2d104f093932de41a5606758f",
   "columns": [

@@ -911,7 +911,7 @@
   ]
  },
  "customers-calc-group-item-override": {
-  "hash": "8564d6d9203207e83a7e2bbde2a6b4410b91b3e1",
+  "hash": "97fb3eac2ad3fac9165f7220c16f19009a3f2012",
   "columns": [
    "Time Intelligence[Time Intelligence]",
    "Time Intelligence[Ordinal]",
@@ -2341,7 +2341,7 @@
   ]
  },
  "customers-new-calc-group-ytd": {
-  "hash": "ed45e229c2d968fec8843676994b2f5509b7e1b5",
+  "hash": "b5ddc36aa6c445948819b631614ee224ad55cf46",
   "columns": [
    "Date[Month]",
    "Time Intelligence[Time Intelligence]",
@@ -4736,7 +4736,7 @@
   ]
  },
  "customers-returning-calc-group-all": {
-  "hash": "f06ebef09754bc28b3f379d778810bf325bca282",
+  "hash": "22fd967032c13abf58c1a433096f25bdb3413b80",
   "columns": [
    "Date[Year]",
    "Time Intelligence[Time Intelligence]",

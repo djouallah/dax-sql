@@ -251,7 +251,7 @@
   ]
  },
  "queries-calcgroup-calculate-item-override": {
-  "hash": "dffd789659b95c75e8d17130d410257400d68bda",
+  "hash": "38b15d2c222531279f634dc44d53a49048e9f8aa",
   "columns": [
    "Time Intelligence[Time Intelligence]",
    "Time Intelligence[Ordinal]",
@@ -312,7 +312,7 @@
   ]
  },
  "queries-calcgroup-items-as-rows": {
-  "hash": "963c926c41cc1b5a5d76151b1f76e4bbd0ba70be",
+  "hash": "f54e0879f7224963f446c04f1be80ae902aeef15",
   "columns": [
    "Time Intelligence[Time Intelligence]",
    "Time Intelligence[Ordinal]",
@@ -359,7 +359,7 @@
   ]
  },
  "queries-calcgroup-matrix-columns": {
-  "hash": "576e86b56accd5c93d569380f1ace7905083bf4c",
+  "hash": "31bc12729493b0ab1d3ee88719dea2ede2acfa5b",
   "columns": [
    "Category[Category]",
    "Time Intelligence[Time Intelligence]",
@@ -476,7 +476,7 @@
   ]
  },
  "queries-calcgroup-ordinal-rows-name-filter": {
-  "hash": "950d249381dba09051872739a094ca9e79daee39",
+  "hash": "85086ef2483c45ecb100ad2dcc977b6cc25449da",
   "columns": [
    "Time Intelligence[Ordinal]",
    "[Items]",
@@ -537,7 +537,7 @@
   ]
  },
  "queries-calcgroup-x-field-parameter": {
-  "hash": "2dffecf05e72155e432804b8fd47c9e25156cd2a",
+  "hash": "56b1b8d7c303f018568e013c52bab3b47ea99329",
   "columns": [
    "Metric[Metric]",
    "Metric[Metric Order]",
@@ -633,7 +633,7 @@
   ]
  },
  "queries-calcgroup-ytd-slicer": {
-  "hash": "c18a1447972c7cf5f6858702b57369472c28ec40",
+  "hash": "9f2ab6e8276f977be982ad1fc8c49c0a47f1f3ba",
   "columns": [
    "Date[Month]",
    "[Sales_Amount]",

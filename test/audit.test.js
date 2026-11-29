@@ -2,7 +2,7 @@
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DuckDBInstance } from '@duckdb/node-api';
-import { createCompiler } from '../src/index.js';
+import { createCompiler, Model } from '../src/index.js';
 
 const db = await DuckDBInstance.create(':memory:');
 const con = await db.connect();
@@ -102,4 +102,17 @@ test('TREATAS as a table holds only values the target column has', async () => {
 test('a scalar variable read twice grows polynomially, not exponentially', () => {
   const size = n => { let q = 'VAR v0=1 '; for (let i = 1; i <= n; i++) q += `VAR v${i}=v${i - 1}+v${i - 1} `; return c.compile(`EVALUATE ROW("n",${q}RETURN v${n})`).sql.length; };
   assert.ok(size(12) < 5 * size(6), `${size(6)} -> ${size(12)}`);
+});
+
+test('a column a query defines is not visible to another compilation made in its callback', () => {
+  const model = new Model({ tables: [{ name: 'T', columns: [{ name: 'k', type: 'int' }] }] });
+  const other = createCompiler(model);
+  let seen = false;
+  const a = createCompiler(model, { tableSource() {
+    try { other.compile('EVALUATE VALUES(T[OnlyHere])'); seen = true; } catch (e) { if (e.code !== 'SEMANTIC') throw e; }
+    return 'T';
+  } });
+  a.compile('DEFINE COLUMN T[OnlyHere]=T[k]+1 EVALUATE VALUES(T[OnlyHere])');
+  assert.equal(seen, false);
+  assert.throws(() => other.compile('EVALUATE VALUES(T[OnlyHere])'), { code: 'SEMANTIC' });
 });

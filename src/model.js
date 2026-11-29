@@ -134,14 +134,17 @@ export class Model {
   hasTable(name) { return this.tables.has(lc(name)); }
   column(table, name) {
     const t = typeof table === 'string' ? this.table(table) : table;
-    const c = t.colMap.get(lc(name));
+    const c = this.visible(t.colMap.get(lc(name)));
     if (!c) throw semantic(`the model has no column '${t.name}'[${name}]`);
     return c;
   }
   findColumn(table, name) {
     const t = this.tables.get(lc(table));
-    return t?.colMap.get(lc(name)) ?? null;
+    return this.visible(t?.colMap.get(lc(name)));
   }
+  // A column a query defines is that query's own (its copy of the model, see fork): another
+  // compilation of the same model, in a callback of this one, does not see it.
+  visible(c) { return c && c.owner && c.owner !== this ? null : c ?? null; }
   measure(name) { return this.measures.get(lc(name)) ?? null; }
 
   // A copy for one query: DEFINE MEASURE adds to it, not to the model. With `hidden` (object-level
@@ -184,7 +187,7 @@ export class Model {
   addQueryColumn(table, name) {
     if (table.colMap.has(lc(name))) throw semantic(`DEFINE COLUMN: '${table.name}' already has a column [${name}]`);
     const col = { table, name, id: `${lc(table.name)}[${lc(name)}]`, type: 'variant', source: name, expr: name,
-      unique: false, dataCategory: null, fieldParameter: false, query: {} };
+      unique: false, dataCategory: null, fieldParameter: false, query: {}, owner: this };
     table.columns.push(col);
     table.colMap.set(lc(name), col);
     return col;

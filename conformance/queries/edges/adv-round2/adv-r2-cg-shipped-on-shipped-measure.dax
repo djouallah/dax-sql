@@ -1,0 +1,7 @@
+// note: the Shipped item (USERELATIONSHIP) applied to Shipped Amount, which already activates the same relationship, and to Unshipped Lines, by quarter
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year], 'Date'[Quarter],
+    "Shipped Shipped", CALCULATE([Shipped Amount], 'Adjust'[Adjust] = "Shipped"),
+    "Shipped Unshipped", CALCULATE([Unshipped Lines], 'Adjust'[Adjust] = "Shipped"),
+    "Shipped YTD", CALCULATE([Sales YTD], 'Adjust'[Adjust] = "Shipped"))
+ORDER BY 'Date'[Year], 'Date'[Quarter]

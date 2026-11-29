@@ -1,0 +1,10 @@
+// note: the PY item applied with CALCULATE around query measures that remove the calculation group's filter (ALLSELECTED or ALL): does the inner measure reference still get PY
+DEFINE
+    MEASURE Sales[Under Allselected] = CALCULATE([Sales Amount], ALLSELECTED('Time Calc'))
+    MEASURE Sales[Under All] = CALCULATE([Sales Amount], ALL('Time Calc'))
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year],
+    "PY Allselected", CALCULATE([Under Allselected], 'Time Calc'[Time Calc] = "PY"),
+    "PY All", CALCULATE([Under All], 'Time Calc'[Time Calc] = "PY"),
+    "PY", CALCULATE([Sales Amount], 'Time Calc'[Time Calc] = "PY"))
+ORDER BY 'Date'[Year]

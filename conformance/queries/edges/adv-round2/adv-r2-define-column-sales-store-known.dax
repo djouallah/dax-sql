@@ -1,0 +1,5 @@
+// note: a query COLUMN on the fact flagging rows whose store is known (RELATED returns blank for unknown, empty and blank keys), as a grouping column
+DEFINE COLUMN Sales[Store Known] = NOT ISBLANK(RELATED(Store[Store]))
+EVALUATE
+SUMMARIZECOLUMNS(Sales[Store Known], 'Date'[Year], "Lines", [Lines], "Sales", [Sales Amount])
+ORDER BY Sales[Store Known], 'Date'[Year]

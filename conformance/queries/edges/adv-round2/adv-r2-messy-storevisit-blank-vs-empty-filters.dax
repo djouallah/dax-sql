@@ -1,0 +1,12 @@
+// note: StoreVisit has a blank key, an empty-string key and an unknown key: =, ==, ISBLANK, IN and TREATAS with BLANK() and "" pick which rows
+EVALUATE
+ROW(
+    "Eq Empty", CALCULATE(SUM(StoreVisit[Visitors]), StoreVisit[StoreKey] = ""),
+    "Eq Blank", CALCULATE(SUM(StoreVisit[Visitors]), StoreVisit[StoreKey] = BLANK()),
+    "Strict Empty", CALCULATE(SUM(StoreVisit[Visitors]), StoreVisit[StoreKey] == ""),
+    "Strict Blank", CALCULATE(SUM(StoreVisit[Visitors]), StoreVisit[StoreKey] == BLANK()),
+    "IsBlank", CALCULATE(SUM(StoreVisit[Visitors]), ISBLANK(StoreVisit[StoreKey])),
+    "In Blank", CALCULATE(SUM(StoreVisit[Visitors]), StoreVisit[StoreKey] IN {BLANK()}),
+    "Treatas Blank", CALCULATE(SUM(StoreVisit[Visitors]), TREATAS({BLANK()}, StoreVisit[StoreKey])),
+    "Treatas Empty", CALCULATE(SUM(StoreVisit[Visitors]), TREATAS({""}, StoreVisit[StoreKey])),
+    "Store Blank Row", CALCULATE(SUM(StoreVisit[Visitors]), ISBLANK(Store[StoreKey])))

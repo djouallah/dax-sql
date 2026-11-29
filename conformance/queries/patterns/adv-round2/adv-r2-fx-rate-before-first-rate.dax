@@ -1,0 +1,6 @@
+// note: the first exchange rate is on 2022-01-03: the two days before have no earlier rate, so the conversion is blank
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Date], Currency[CurrencyCode],
+    TREATAS({DATE(2022, 1, 1), DATE(2022, 1, 2), DATE(2022, 1, 3)}, 'Date'[Date]),
+    "Rate", [Exchange Rate], "Has Rate", NOT ISBLANK([Exchange Rate]))
+ORDER BY 'Date'[Date], Currency[CurrencyCode]

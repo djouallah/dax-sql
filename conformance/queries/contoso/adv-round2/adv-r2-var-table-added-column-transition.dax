@@ -1,0 +1,7 @@
+// note: context transition over a VAR table with an added column: only the column with lineage (Customer) becomes a filter, the @s column does not
+DEFINE MEASURE Sales[Via Var] =
+    VAR t = ADDCOLUMNS(VALUES(Customer[Customer]), "@s", [Sales Amount])
+    RETURN SUMX(t, CALCULATE([Quantity])) + SUMX(FILTER(t, [@s] > 500), [@s])
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year], "Via Var", [Via Var], "Qty", [Quantity])
+ORDER BY 'Date'[Year]

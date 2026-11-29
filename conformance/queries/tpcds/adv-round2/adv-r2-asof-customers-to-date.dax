@@ -1,0 +1,6 @@
+// note: as-of distinct customers to date (all dates up to the period's last) against each quarter's own, by quarter
+EVALUATE
+SUMMARIZECOLUMNS(date_dim[d_year], date_dim[d_qoy],
+    "To Date", CALCULATE([Store Distinct Customers], FILTER(ALL(date_dim), date_dim[d_date] <= MAX(date_dim[d_date]))),
+    "Quarter", [Store Distinct Customers])
+ORDER BY date_dim[d_year], date_dim[d_qoy]

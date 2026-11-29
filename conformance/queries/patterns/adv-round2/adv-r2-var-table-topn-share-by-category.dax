@@ -1,0 +1,7 @@
+// note: a VAR TOPN of the three best products reused for their share of sales and of margin, by category and year
+DEFINE MEASURE Sales[Top3 Share] =
+    VAR top = TOPN(3, VALUES(Product[ProductKey]), [Sales Amount], DESC, Product[ProductKey], ASC)
+    RETURN DIVIDE(CALCULATE([Sales Amount], top), [Sales Amount]) + ROUND(DIVIDE(CALCULATE([Margin], top), [Margin]), 4) * 10
+EVALUATE
+SUMMARIZECOLUMNS(Category[Category], 'Date'[Year], "Top3", [Top3 Share])
+ORDER BY Category[Category], 'Date'[Year]

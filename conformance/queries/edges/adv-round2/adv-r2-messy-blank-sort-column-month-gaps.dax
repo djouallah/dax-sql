@@ -1,0 +1,6 @@
+// note: the Month Name (sorted by Month) grouped with the blank-dated rows of the inactive ship date: sales by ship month name with TOPN by sales and tie-break on name
+EVALUATE
+TOPN(5,
+    SUMMARIZECOLUMNS('Date'[Month Name], "Shipped", [Shipped Amount]),
+    [Shipped], DESC, 'Date'[Month Name], ASC)
+ORDER BY [Shipped] DESC, 'Date'[Month Name]

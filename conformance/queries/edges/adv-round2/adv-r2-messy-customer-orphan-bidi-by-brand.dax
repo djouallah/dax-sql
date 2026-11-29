@@ -1,0 +1,8 @@
+// note: Customer is bidirectional from Sales and fact rows have unknown and blank customer keys: by brand, COUNTROWS(Customer), VALUES and DISTINCTCOUNT variants
+EVALUATE
+SUMMARIZECOLUMNS(Product[Brand],
+    "Customer Rows", COUNTROWS(Customer),
+    "Customer Values", COUNTROWS(VALUES(Customer[CustomerKey])),
+    "Customer Distinct", COUNTROWS(DISTINCT(Customer[CustomerKey])),
+    "DC", [Customers], "DCNB", [Customers No Blank])
+ORDER BY Product[Brand]

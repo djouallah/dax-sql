@@ -1,0 +1,5 @@
+// note: a running total with WINDOW ordered by product name, where names have duplicates (Gadget), leading spaces, an empty and a blank value
+DEFINE MEASURE Sales[Cum Window] = CALCULATE([Sales Amount], WINDOW(1, ABS, 0, REL, ALLSELECTED(Product[Product]), ORDERBY(Product[Product], ASC)))
+EVALUATE
+SUMMARIZECOLUMNS(Product[Product], "Sales", [Sales Amount], "Cum", [Cum Window], "Is Blank", SELECTEDVALUE(Product[Product]) == BLANK())
+ORDER BY Product[Product], [Is Blank]

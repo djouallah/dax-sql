@@ -1,0 +1,5 @@
+// note: a query MEASURE overriding Quantity: does the model's Return Rate (Returned / Quantity) divide by the overridden value or the model's
+DEFINE MEASURE Sales[Quantity] = SUM(Sales[Qty]) * 2
+EVALUATE
+SUMMARIZECOLUMNS(Category[Category], "Rate", [Return Rate], "Qty", [Quantity], "Returned", [Returned])
+ORDER BY Category[Category]

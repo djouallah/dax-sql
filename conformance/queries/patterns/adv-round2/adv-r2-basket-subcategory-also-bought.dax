@@ -1,0 +1,7 @@
+// note: for orders holding a road bike, the subcategories also bought in the same orders (order numbers applied as a filter with lineage), by year
+DEFINE MEASURE Sales[Also Bought] =
+    VAR roadOrders = CALCULATETABLE(VALUES(Sales[Order Number]), REMOVEFILTERS(Product), REMOVEFILTERS(Subcategory), REMOVEFILTERS(Category), Subcategory[Subcategory] = "Road Bikes")
+    RETURN CALCULATE([Orders], roadOrders)
+EVALUATE
+SUMMARIZECOLUMNS(Subcategory[Subcategory], 'Date'[Year], "Also Bought", [Also Bought])
+ORDER BY Subcategory[Subcategory], 'Date'[Year]

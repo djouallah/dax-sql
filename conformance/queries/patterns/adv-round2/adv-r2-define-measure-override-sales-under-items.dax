@@ -1,0 +1,10 @@
+// note: a query MEASURE overriding Sales Amount: the Time Intelligence items, the Metric field parameter's SWITCH measure and Margin all reference it
+DEFINE MEASURE Sales[Sales Amount] = SUM(Sales[Quantity])
+EVALUATE
+SUMMARIZECOLUMNS(Category[Category],
+    TREATAS({2024}, 'Date'[Year]),
+    "Sales", [Sales Amount],
+    "Sales PY", CALCULATE([Sales Amount], 'Time Intelligence'[Time Intelligence] = "PY"),
+    "Metric Sales", CALCULATE([Visual Metric Value], Metric[Metric] = "Sales"),
+    "Margin", [Margin])
+ORDER BY Category[Category]

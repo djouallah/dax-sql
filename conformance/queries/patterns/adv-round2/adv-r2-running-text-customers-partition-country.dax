@@ -1,0 +1,6 @@
+// note: a running total over customer names (text order) partitioned by country with WINDOW, for two countries
+DEFINE MEASURE Sales[Cum Name In Country] =
+    CALCULATE([Sales Amount], WINDOW(1, ABS, 0, REL, ALLSELECTED(Customer[Country], Customer[Customer]), ORDERBY(Customer[Customer], ASC), PARTITIONBY(Customer[Country])))
+EVALUATE
+SUMMARIZECOLUMNS(Customer[Country], Customer[Customer], TREATAS({"France", "Germany"}, Customer[Country]), "Sales", [Sales Amount], "Cum", [Cum Name In Country])
+ORDER BY Customer[Country], Customer[Customer]

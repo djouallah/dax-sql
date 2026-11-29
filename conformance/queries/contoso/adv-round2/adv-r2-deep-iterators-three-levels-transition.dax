@@ -1,0 +1,6 @@
+// note: SUMX over cities of SUMX over colors of MAXX over years of a measure: a context transition at each level, by category
+EVALUATE
+SUMMARIZECOLUMNS(Category[Category],
+    "Nested", SUMX(VALUES(Customer[City]), SUMX(VALUES(Product[Color]), MAXX(VALUES('Date'[Year]), [Sales Amount]))),
+    "Flat", [Sales Amount])
+ORDER BY Category[Category]

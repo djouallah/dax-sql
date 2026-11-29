@@ -1,0 +1,7 @@
+// note: one VAR table of products filtered by a measure, reused as a filter in two CALCULATEs and counted: the table is evaluated once, in the row's context
+DEFINE MEASURE Sales[Reused] =
+    VAR t = FILTER(ALL(Product), [Sales Amount] > 500)
+    RETURN CALCULATE([Sales Amount], t) + CALCULATE([Quantity], t) * 1000 + COUNTROWS(t) * 1000000
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year], Customer[City], "Reused", [Reused])
+ORDER BY 'Date'[Year], Customer[City]

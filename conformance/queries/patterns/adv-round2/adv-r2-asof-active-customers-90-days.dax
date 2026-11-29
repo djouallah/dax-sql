@@ -1,0 +1,7 @@
+// note: as-of active customers: distinct customers with an order in the 90 days up to each month end, against the month's own customers and the cumulative count
+EVALUATE
+SUMMARIZECOLUMNS('Date'[YearMonth],
+    TREATAS({2024}, 'Date'[Year]),
+    "Active 90d", CALCULATE([Customers], DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -90, DAY)),
+    "Month", [Customers], "To Date", [Customers To Date])
+ORDER BY 'Date'[YearMonth]

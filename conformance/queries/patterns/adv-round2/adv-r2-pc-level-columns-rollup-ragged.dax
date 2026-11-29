@@ -1,0 +1,9 @@
+// note: parent-child: query columns for levels 1 to 3 (LOOKUPVALUE of PATHITEM), sales grouped down the ragged hierarchy with subtotals; deeper employees fall on blank levels
+DEFINE
+    COLUMN Employee[EPath] = PATH(Employee[EmployeeKey], Employee[ParentEmployeeKey])
+    COLUMN Employee[L1] = LOOKUPVALUE(Employee[Employee], Employee[EmployeeKey], PATHITEM(Employee[EPath], 1, INTEGER))
+    COLUMN Employee[L2] = LOOKUPVALUE(Employee[Employee], Employee[EmployeeKey], PATHITEM(Employee[EPath], 2, INTEGER))
+    COLUMN Employee[L3] = LOOKUPVALUE(Employee[Employee], Employee[EmployeeKey], PATHITEM(Employee[EPath], 3, INTEGER))
+EVALUATE
+SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Employee[L1], "T1", Employee[L2], "T2", Employee[L3], "T3"), "Sales", [Sales Amount], "Orders", [Orders])
+ORDER BY [T1], Employee[L1], [T2], Employee[L2], [T3], Employee[L3]

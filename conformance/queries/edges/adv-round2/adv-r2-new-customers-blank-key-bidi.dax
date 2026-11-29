@@ -1,0 +1,7 @@
+// note: new customers by year (first order on or after the year's start), where the fact's blank and unknown customer keys count as customers of their own
+DEFINE MEASURE Sales[New Customers] =
+    VAR minD = MIN('Date'[Date])
+    RETURN COUNTROWS(FILTER(VALUES(Sales[CustomerKey]), CALCULATE(MIN(Sales[Order Date]), REMOVEFILTERS('Date')) >= minD))
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year], "New", [New Customers], "Customers", [Customers], "No Blank", [Customers No Blank])
+ORDER BY 'Date'[Year]

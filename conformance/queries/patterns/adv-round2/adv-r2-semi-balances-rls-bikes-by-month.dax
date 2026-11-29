@@ -1,0 +1,7 @@
+// note: under the Bikes role, opening quarter, closing month, closing fiscal year and LASTNONBLANK stock by month of 2024
+// roles: Bikes
+EVALUATE
+SUMMARIZECOLUMNS('Date'[YearMonth],
+    TREATAS({2024}, 'Date'[Year]),
+    "Open Q", [Inventory Opening Quarter], "Close M", [Inventory Closing Month], "Close FY", [Inventory Closing Fiscal Year], "Stock", [Stock On Hand])
+ORDER BY 'Date'[YearMonth]

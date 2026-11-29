@@ -1,0 +1,8 @@
+// note: a query MEASURE overriding Sales Amount: the Tenfold calculation item names [Sales Amount] in its body: does it take the query's definition or the model's
+DEFINE MEASURE Sales[Sales Amount] = SUM(Sales[Qty])
+EVALUATE
+SUMMARIZECOLUMNS('Time Calc'[Time Calc], 'Time Calc'[Ordinal],
+    KEEPFILTERS(TREATAS({"Current", "Tenfold", "PY"}, 'Time Calc'[Time Calc])),
+    TREATAS({2024}, 'Date'[Year]),
+    "Amount", [Sales Amount], "Orders", [Orders])
+ORDER BY 'Time Calc'[Ordinal]

@@ -1,0 +1,8 @@
+// note: parent-child: for each person, the number of descendants (PATHCONTAINS over all staff), whether they are a leaf, and the third item from the end of the path
+EVALUATE
+ADDCOLUMNS(
+    Staff,
+    "Descendants", VAR k = Staff[StaffKey] RETURN COUNTROWS(FILTER(ALL(Staff), PATHCONTAINS(PATH(Staff[StaffKey], Staff[ManagerKey]), k))) - 1,
+    "Leaf", VAR k = Staff[StaffKey] RETURN ISEMPTY(FILTER(ALL(Staff), Staff[ManagerKey] = k)),
+    "Third From End", PATHITEMREVERSE(PATH(Staff[StaffKey], Staff[ManagerKey]), 3, INTEGER))
+ORDER BY Staff[StaffKey]

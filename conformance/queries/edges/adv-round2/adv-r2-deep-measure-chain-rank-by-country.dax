@@ -1,0 +1,10 @@
+// note: five query measures on top of Margin % (itself two levels deep): average over brands, without stores, the difference, then RANKX over countries including the blank country of unknown stores
+DEFINE
+    MEASURE Sales[M1] = [Margin %]
+    MEASURE Sales[M2] = AVERAGEX(VALUES(Product[Brand]), [M1])
+    MEASURE Sales[M3] = CALCULATE([M2], REMOVEFILTERS(Store))
+    MEASURE Sales[M4] = [M2] - [M3]
+    MEASURE Sales[M5] = RANKX(ALL(Country[Country]), [M4], , DESC, DENSE)
+EVALUATE
+SUMMARIZECOLUMNS(Country[Country], "M2", [M2], "M4", [M4], "Rank", [M5])
+ORDER BY Country[Country]

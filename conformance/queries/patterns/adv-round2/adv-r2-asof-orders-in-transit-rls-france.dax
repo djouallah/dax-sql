@@ -1,0 +1,7 @@
+// note: under France, orders in transit at each month end of 2024 (ordered on or before, delivered after) against orders active in the month
+// roles: France
+EVALUATE
+SUMMARIZECOLUMNS('Date'[YearMonth],
+    TREATAS({2024}, 'Date'[Year]),
+    "In Transit", [Orders In Transit EOP], "Active", [Orders Active In Period], "Orders", [Orders])
+ORDER BY 'Date'[YearMonth]

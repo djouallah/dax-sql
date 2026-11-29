@@ -1,0 +1,8 @@
+// note: the MAT and PY items on a WINDOW running total over ALLSELECTED months: the item's date filter and the window's ALLSELECTED together, by month of 2024
+EVALUATE
+SUMMARIZECOLUMNS('Date'[YearMonth],
+    TREATAS({2024}, 'Date'[Year]),
+    "Running", [Visual Running Sales],
+    "Running MAT", CALCULATE([Visual Running Sales], 'Time Intelligence'[Time Intelligence] = "MAT"),
+    "Running PY", CALCULATE([Visual Running Sales], 'Time Intelligence'[Time Intelligence] = "PY"))
+ORDER BY 'Date'[YearMonth]

@@ -1,0 +1,7 @@
+// note: under the RedOnly role, Time Calc items (Current, PY, YOY) crossed with both Scale items: precedence 20 wraps precedence 10, rows of red products only
+// roles: RedOnly
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year], 'Time Calc'[Time Calc], 'Scale'[Scale],
+    KEEPFILTERS(TREATAS({"Current", "PY", "YOY"}, 'Time Calc'[Time Calc])),
+    "Qty", [Quantity])
+ORDER BY 'Date'[Year], 'Time Calc'[Time Calc], 'Scale'[Scale]

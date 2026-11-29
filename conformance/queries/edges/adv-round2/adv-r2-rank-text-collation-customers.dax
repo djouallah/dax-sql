@@ -1,0 +1,6 @@
+// note: RANK DENSE over customer names in text order (accents, Ł, Ø, Ō, quotes, digits, blank and empty)
+EVALUATE
+ADDCOLUMNS(ALL(Customer[Customer]),
+    "Rank", RANK(DENSE, ALL(Customer[Customer]), ORDERBY(Customer[Customer], ASC)),
+    "Is Blank", Customer[Customer] == BLANK())
+ORDER BY [Rank], [Is Blank]

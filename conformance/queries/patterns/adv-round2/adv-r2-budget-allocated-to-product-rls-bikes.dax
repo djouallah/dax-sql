@@ -1,0 +1,5 @@
+// note: under the Bikes role, the budget allocated to products and the raw budget by subcategory: the role's filter on Category reaches Budget and Subcategory
+// roles: Bikes
+EVALUATE
+SUMMARIZECOLUMNS(Subcategory[Subcategory], "Allocated", [Budget Allocated to Product], "Budget", [Budget Amount], "Sales", [Sales Amount])
+ORDER BY Subcategory[Subcategory]

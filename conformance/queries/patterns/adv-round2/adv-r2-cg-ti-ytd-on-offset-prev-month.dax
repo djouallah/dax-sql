@@ -1,0 +1,7 @@
+// note: the YTD item on an OFFSET previous-month measure, by month of 2023
+EVALUATE
+SUMMARIZECOLUMNS('Date'[YearMonth],
+    TREATAS({2023}, 'Date'[Year]),
+    "Prev", [Visual Prev Month Sales],
+    "Prev YTD", CALCULATE([Visual Prev Month Sales], 'Time Intelligence'[Time Intelligence] = "YTD"))
+ORDER BY 'Date'[YearMonth]

@@ -1,0 +1,8 @@
+// note: a VAR table of the 2023 customers reused in several CALCULATEs: their 2024 sales, how many came back, and their 2024 orders, by country
+DEFINE MEASURE Sales[Cohort 2023] =
+    VAR cohort = CALCULATETABLE(VALUES(Sales[CustomerKey]), REMOVEFILTERS('Date'), 'Date'[Year] = 2023)
+    VAR back = CALCULATE([Customers], cohort, REMOVEFILTERS('Date'), 'Date'[Year] = 2024)
+    RETURN FORMAT(COUNTROWS(cohort), "0") & "/" & FORMAT(back, "0") & "/" & FORMAT(CALCULATE([Orders], cohort, REMOVEFILTERS('Date'), 'Date'[Year] = 2024), "0")
+EVALUATE
+SUMMARIZECOLUMNS(Customer[Country], "Cohort", [Cohort 2023])
+ORDER BY Customer[Country]

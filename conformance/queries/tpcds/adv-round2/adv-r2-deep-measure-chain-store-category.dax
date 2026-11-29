@@ -1,0 +1,11 @@
+// note: six query measures chained over Store Net Profit: share of all items, rank across categories, average over stores, difference and a final branch, by category
+DEFINE
+    MEASURE store_sales[P1] = [Store Profit % by Item Category]
+    MEASURE store_sales[P2] = RANKX(ALL(item[i_category]), [P1], , DESC, DENSE)
+    MEASURE store_sales[P3] = AVERAGEX(VALUES(store[s_store_sk]), [P1])
+    MEASURE store_sales[P4] = [P1] - [P3]
+    MEASURE store_sales[P5] = CALCULATE([P4], REMOVEFILTERS(date_dim))
+    MEASURE store_sales[P6] = IF([P2] <= 3, [P5], [P4] * 100)
+EVALUATE
+SUMMARIZECOLUMNS(item[i_category], TREATAS({2025}, date_dim[d_year]), "P1", [P1], "P2", [P2], "P3", [P3], "P6", [P6])
+ORDER BY item[i_category]

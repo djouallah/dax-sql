@@ -1,0 +1,4 @@
+// note: Target has a store key no store has (ZZZ-00), Sales an unknown, an empty and blank store keys: target, sales and their ratio by store, both facts on the blank row
+EVALUATE
+SUMMARIZECOLUMNS(Store[StoreKey], "Target", [Target Amount], "Sales", [Sales Amount], "Ratio", [Sales vs Target])
+ORDER BY Store[StoreKey]

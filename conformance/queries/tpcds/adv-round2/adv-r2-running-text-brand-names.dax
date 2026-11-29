@@ -1,0 +1,7 @@
+// note: a running total of store revenue over brand names in text order (names with spaces and '#'), with WINDOW and with a <= FILTER
+DEFINE
+    MEASURE store_sales[Cum Window] = CALCULATE([Store Revenue], WINDOW(1, ABS, 0, REL, ALLSELECTED(item[i_brand]), ORDERBY(item[i_brand], ASC)))
+    MEASURE store_sales[Cum Filter] = VAR b = MAX(item[i_brand]) RETURN CALCULATE([Store Revenue], FILTER(ALLSELECTED(item[i_brand]), item[i_brand] <= b))
+EVALUATE
+SUMMARIZECOLUMNS(item[i_brand], "Revenue", [Store Revenue], "Window", [Cum Window], "Filter", [Cum Filter])
+ORDER BY item[i_brand]

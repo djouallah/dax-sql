@@ -1,0 +1,9 @@
+// note: the ABC class of bikes (ALLSELECTED inside a cumulative measure) under the PY item and in the current year, for 2024
+EVALUATE
+SUMMARIZECOLUMNS(Product[Product],
+    TREATAS({2024}, 'Date'[Year]),
+    TREATAS({"Bikes"}, Category[Category]),
+    "Class", [ABC Product Class],
+    "Class PY", CALCULATE([ABC Product Class], 'Time Intelligence'[Time Intelligence] = "PY"),
+    "Cum % PY", CALCULATE([ABC Product Cumulative %], 'Time Intelligence'[Time Intelligence] = "PY"))
+ORDER BY Product[Product]

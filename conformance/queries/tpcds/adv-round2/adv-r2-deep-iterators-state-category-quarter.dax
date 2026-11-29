@@ -1,0 +1,6 @@
+// note: SUMX over states of MAXX over categories of AVERAGEX over quarters of the net profit: three nested context transitions, by year
+EVALUATE
+SUMMARIZECOLUMNS(date_dim[d_year],
+    "Nested", SUMX(VALUES(store[s_state]), MAXX(VALUES(item[i_category]), AVERAGEX(VALUES(date_dim[d_qoy]), [Store Net Profit]))),
+    "Profit", [Store Net Profit])
+ORDER BY date_dim[d_year]

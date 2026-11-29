@@ -1,0 +1,8 @@
+// note: dynamic segmentation of customers on the Segments table, measured by whichever metric the Metric field parameter picks (the parameter's filter survives the context transition over customers)
+DEFINE MEASURE Sales[Customers In Band By Metric] =
+    VAR lo = MIN(Segments[Min Sales])
+    VAR hi = MAX(Segments[Max Sales])
+    RETURN COUNTROWS(FILTER(VALUES(Customer[CustomerKey]), VAR v = [Visual Metric Value] RETURN NOT ISBLANK(v) && v >= lo && v < hi))
+EVALUATE
+SUMMARIZECOLUMNS(Metric[Metric], Metric[Metric Order], Segments[Segment], Segments[Segment Order], "Customers", [Customers In Band By Metric])
+ORDER BY Metric[Metric Order], Segments[Segment Order]

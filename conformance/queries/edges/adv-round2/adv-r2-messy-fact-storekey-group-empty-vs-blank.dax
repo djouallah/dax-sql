@@ -1,0 +1,4 @@
+// note: grouping by the fact's StoreKey: is the empty-string key its own group, apart from the blank keys
+EVALUATE
+SUMMARIZECOLUMNS(Sales[StoreKey], "Lines", [Lines], "Known Store", CALCULATE(COUNTROWS(Store), Sales))
+ORDER BY Sales[StoreKey], [Lines]

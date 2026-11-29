@@ -1,0 +1,4 @@
+// note: the fact's own StoreKey grouped with Country across the snowflake: unknown, empty and blank store keys land on the blank country
+EVALUATE
+SUMMARIZECOLUMNS(Sales[StoreKey], Country[Country], "Lines", [Lines], "Qty", [Total Quantity])
+ORDER BY Sales[StoreKey], Country[Country], [Lines]

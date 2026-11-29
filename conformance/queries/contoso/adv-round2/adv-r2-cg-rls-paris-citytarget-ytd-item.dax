@@ -1,0 +1,8 @@
+// note: under Paris, the YTD and PY items on the many-to-many CityTarget measure, which has no date relationship: the items' date filters do not reach it
+// roles: Paris
+EVALUATE
+SUMMARIZECOLUMNS(CityTarget[City], 'Time Calc'[Time Calc], 'Time Calc'[Ordinal],
+    TREATAS({2024}, 'Date'[Year]),
+    KEEPFILTERS(TREATAS({"Current", "YTD", "PY"}, 'Time Calc'[Time Calc])),
+    "Target", [Target Total], "Sales", [Sales Amount])
+ORDER BY CityTarget[City], 'Time Calc'[Ordinal]

@@ -1,0 +1,8 @@
+// note: a query COLUMN on a model table (Product), used as a CALCULATE filter by customer city
+DEFINE COLUMN Product[Tier] = IF(Product[Price] >= 800, "Bike", "Other")
+EVALUATE
+SUMMARIZECOLUMNS(Customer[City],
+    "Bike", CALCULATE([Sales Amount], Product[Tier] = "Bike"),
+    "Other", CALCULATE([Sales Amount], Product[Tier] = "Other"),
+    "Tiers", CALCULATE(DISTINCTCOUNT(Product[Tier]), Sales))
+ORDER BY Customer[City]

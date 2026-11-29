@@ -1,0 +1,7 @@
+// note: a VAR TOPN of the two best stores by revenue, reused for revenue, profit and distinct customers, by year
+DEFINE MEASURE store_sales[Top Stores] =
+    VAR top = TOPN(2, ALL(store[s_store_sk]), [Store Revenue], DESC, store[s_store_sk], ASC)
+    RETURN FORMAT(CALCULATE([Store Revenue], top), "0.00") & "|" & FORMAT(CALCULATE([Store Net Profit], top), "0.00") & "|" & FORMAT(CALCULATE([Store Distinct Customers], top), "0")
+EVALUATE
+SUMMARIZECOLUMNS(date_dim[d_year], "Top", [Top Stores])
+ORDER BY date_dim[d_year]

@@ -1,0 +1,5 @@
+// note: under France, sales converted at the daily rate (SUMX over date and currency) by year and currency, with the local amount
+// roles: France
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year], Currency[CurrencyCode], "Local", [Sales Amount], "USD", [Sales USD])
+ORDER BY 'Date'[Year], Currency[CurrencyCode]

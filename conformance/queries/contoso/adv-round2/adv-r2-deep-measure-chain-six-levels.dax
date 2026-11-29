@@ -1,0 +1,11 @@
+// note: six query measures, each referencing the previous one with its own CALCULATE modifier or iterator, by customer
+DEFINE
+    MEASURE Sales[L1] = [Sales Amount]
+    MEASURE Sales[L2] = CALCULATE([L1], REMOVEFILTERS(Customer))
+    MEASURE Sales[L3] = DIVIDE([L1], [L2])
+    MEASURE Sales[L4] = SUMX(VALUES(Product[Color]), [L3])
+    MEASURE Sales[L5] = MAXX(VALUES('Date'[Year]), [L4])
+    MEASURE Sales[L6] = IF([L5] > 0.3, [L5] - [L3], [L3])
+EVALUATE
+SUMMARIZECOLUMNS(Customer[Customer], "L3", [L3], "L4", [L4], "L5", [L5], "L6", [L6])
+ORDER BY Customer[Customer]

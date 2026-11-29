@@ -1,0 +1,7 @@
+// note: catalog revenue by state through the active bill-address relationship and through the inactive ship-address one (USERELATIONSHIP deactivates the other)
+EVALUATE
+SUMMARIZECOLUMNS(customer_address[ca_state],
+    "Bill", [Catalog Revenue],
+    "Ship", CALCULATE([Catalog Revenue], USERELATIONSHIP(catalog_sales[cs_ship_addr_sk], customer_address[ca_address_sk])),
+    "Store", [Store Revenue])
+ORDER BY customer_address[ca_state]

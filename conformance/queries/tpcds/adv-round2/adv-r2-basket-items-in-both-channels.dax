@@ -1,0 +1,7 @@
+// note: items sold in both the store and the catalog channel per year: INTERSECT of the two facts' item keys, and EXCEPT for store-only items
+EVALUATE
+SUMMARIZECOLUMNS(date_dim[d_year],
+    "Both", COUNTROWS(INTERSECT(VALUES(store_sales[ss_item_sk]), VALUES(catalog_sales[cs_item_sk]))),
+    "Store Only", COUNTROWS(EXCEPT(VALUES(store_sales[ss_item_sk]), VALUES(catalog_sales[cs_item_sk]))),
+    "Both Revenue", CALCULATE([Store Revenue], INTERSECT(VALUES(store_sales[ss_item_sk]), VALUES(catalog_sales[cs_item_sk]))))
+ORDER BY date_dim[d_year]

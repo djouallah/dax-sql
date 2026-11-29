@@ -1,0 +1,8 @@
+// note: the YTD item on a ratio measure (Margin %) and on Sales YoY % (a measure with VARs and its own SAMEPERIODLASTYEAR), by month of 2024
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Month], 'Date'[Month Name],
+    TREATAS({2024}, 'Date'[Year]),
+    "Margin % YTD", CALCULATE([Margin %], 'Adjust'[Adjust] = "YTD"),
+    "YoY % YTD", CALCULATE([Sales YoY %], 'Adjust'[Adjust] = "YTD"),
+    "YoY % PY", CALCULATE([Sales YoY %], 'Adjust'[Adjust] = "PY"))
+ORDER BY 'Date'[Month]

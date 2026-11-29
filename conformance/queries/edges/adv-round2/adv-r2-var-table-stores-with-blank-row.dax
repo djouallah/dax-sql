@@ -1,0 +1,7 @@
+// note: a VAR table FILTER(ALL(Store), ...) that keeps the blank row (orphan lines) and a store without sales, reused in three CALCULATEs and counted, by year
+DEFINE MEASURE Sales[Small Stores] =
+    VAR stores = FILTER(ALL(Store), [Lines] < 100)
+    RETURN FORMAT(COUNTROWS(stores), "0") & "|" & FORMAT(CALCULATE([Lines], stores), "0") & "|" & FORMAT(CALCULATE([Total Quantity], stores, KEEPFILTERS(Sales[Quantity] > 1)), "0")
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year], "Small", [Small Stores])
+ORDER BY 'Date'[Year]

@@ -1,0 +1,8 @@
+// note: a user-defined function taking a table and using it as a CALCULATE filter: one-column tables and a whole filtered Product table
+DEFINE FUNCTION SalesIn = (t : TABLE) => CALCULATE([Sales Amount], t)
+EVALUATE
+SUMMARIZECOLUMNS(Customer[City],
+    "Red", SalesIn(FILTER(ALL(Product[Color]), Product[Color] = "Red")),
+    "Pricey", SalesIn(FILTER(ALL(Product), Product[Price] > 100)),
+    "2023", SalesIn(FILTER(ALL('Date'[Year]), 'Date'[Year] = 2023)))
+ORDER BY Customer[City]

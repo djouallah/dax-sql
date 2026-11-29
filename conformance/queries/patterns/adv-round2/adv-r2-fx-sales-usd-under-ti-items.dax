@@ -1,0 +1,8 @@
+// note: the PY and YoY % items on the currency-converted sales (a SUMX over SUMMARIZE of the fact with a nested rate measure), by category in 2024
+EVALUATE
+SUMMARIZECOLUMNS(Category[Category],
+    TREATAS({2024}, 'Date'[Year]),
+    "USD", [Sales USD],
+    "USD PY", CALCULATE([Sales USD], 'Time Intelligence'[Time Intelligence] = "PY"),
+    "USD YoY %", CALCULATE([Sales USD], 'Time Intelligence'[Time Intelligence] = "YoY %"))
+ORDER BY Category[Category]

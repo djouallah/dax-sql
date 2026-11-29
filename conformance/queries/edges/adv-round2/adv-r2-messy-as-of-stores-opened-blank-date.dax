@@ -1,0 +1,6 @@
+// note: as-of count of stores opened by each year's end: Sydney has no opening date, and a blank compares as the earliest date
+DEFINE MEASURE Sales[Stores Open] = VAR d = MAX('Date'[Date]) RETURN CALCULATE(COUNTROWS(Store), Store[Opened] <= d, REMOVEFILTERS(Sales))
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year], "Open", [Stores Open],
+    "Open Strict", VAR d = MAX('Date'[Date]) RETURN COUNTROWS(FILTER(ALL(Store), NOT ISBLANK(Store[Opened]) && Store[Opened] <= d)))
+ORDER BY 'Date'[Year]

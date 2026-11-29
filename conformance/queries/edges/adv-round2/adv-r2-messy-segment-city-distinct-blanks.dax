@@ -1,0 +1,9 @@
+// note: Customer's Segment and City have both blanks and empty strings: by segment, DISTINCTCOUNT, DISTINCTCOUNTNOBLANK and COUNTROWS(VALUES) of the city
+EVALUATE
+SUMMARIZECOLUMNS(Customer[Segment],
+    "DC City", DISTINCTCOUNT(Customer[City]),
+    "DCNB City", DISTINCTCOUNTNOBLANK(Customer[City]),
+    "Values City", COUNTROWS(VALUES(Customer[City])),
+    "Customers", COUNTROWS(Customer),
+    "Keys", CONCATENATEX(Customer, Customer[CustomerKey], ",", Customer[CustomerKey], ASC))
+ORDER BY Customer[Segment], [Keys]

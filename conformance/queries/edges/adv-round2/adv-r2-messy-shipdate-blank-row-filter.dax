@@ -1,0 +1,7 @@
+// note: under USERELATIONSHIP on ship date, filtering Date's blank row (ISBLANK on the date) against order date's blank row
+EVALUATE
+ROW(
+    "Ship Blank Row", CALCULATE([Lines], USERELATIONSHIP(Sales[Ship Date], 'Date'[Date]), ISBLANK('Date'[Date])),
+    "Order Blank Row", CALCULATE([Lines], ISBLANK('Date'[Date])),
+    "Ship Values", CALCULATE(COUNTROWS(VALUES('Date'[Date])), USERELATIONSHIP(Sales[Ship Date], 'Date'[Date]), Sales[Quantity] > 0),
+    "Unshipped", [Unshipped Lines])

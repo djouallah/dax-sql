@@ -1,0 +1,4 @@
+// note: the number of customers making 80% of sales, by category with a grand total (not additive)
+EVALUATE
+SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Category[Category], "Total"), "Pareto 80", [Pareto 80 Customer Count], "Customers", [Customers])
+ORDER BY [Total], Category[Category]

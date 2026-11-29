@@ -1,0 +1,11 @@
+// note: market basket: for each pair of brands (text comparison A < B), the orders holding both, by INTERSECT of the two order lists
+EVALUATE
+VAR pairs = FILTER(
+    CROSSJOIN(SELECTCOLUMNS(VALUES(Product[Brand]), "A", Product[Brand]), SELECTCOLUMNS(VALUES(Product[Brand]), "B", Product[Brand])),
+    [A] < [B])
+RETURN ADDCOLUMNS(pairs,
+    "Orders Both", VAR a = [A] VAR b = [B]
+        RETURN COUNTROWS(INTERSECT(
+            CALCULATETABLE(VALUES(Sales[Order Number]), Product[Brand] = a),
+            CALCULATETABLE(VALUES(Sales[Order Number]), Product[Brand] = b))))
+ORDER BY [A], [B]

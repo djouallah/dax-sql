@@ -1,0 +1,8 @@
+// note: parent-child: query columns PATH, depth and level-2 manager name, the later ones built on the first; staff grouped by level-2 manager and depth
+DEFINE
+    COLUMN Staff[Path] = PATH(Staff[StaffKey], Staff[ManagerKey])
+    COLUMN Staff[Depth] = PATHLENGTH(Staff[Path])
+    COLUMN Staff[Level2] = LOOKUPVALUE(Staff[Name], Staff[StaffKey], PATHITEM(Staff[Path], 2, INTEGER))
+EVALUATE
+SUMMARIZECOLUMNS(Staff[Level2], Staff[Depth], "Staff", COUNTROWS(Staff), "Names", CONCATENATEX(Staff, Staff[Name], ",", Staff[Name], ASC))
+ORDER BY Staff[Level2], Staff[Depth]

@@ -1,0 +1,14 @@
+// note: parent-child pattern that hides ragged levels: level columns repeat the parent's name past the leaf, and the measure is blank when the browsed depth exceeds the employee's depth
+DEFINE
+    COLUMN Employee[EPath] = PATH(Employee[EmployeeKey], Employee[ParentEmployeeKey])
+    COLUMN Employee[Depth] = PATHLENGTH(Employee[EPath])
+    COLUMN Employee[Lv1] = LOOKUPVALUE(Employee[Employee], Employee[EmployeeKey], PATHITEM(Employee[EPath], 1, INTEGER))
+    COLUMN Employee[Lv2] = VAR k = PATHITEM(Employee[EPath], 2, INTEGER) RETURN IF(ISBLANK(k), Employee[Lv1], LOOKUPVALUE(Employee[Employee], Employee[EmployeeKey], k))
+    COLUMN Employee[Lv3] = VAR k = PATHITEM(Employee[EPath], 3, INTEGER) RETURN IF(ISBLANK(k), Employee[Lv2], LOOKUPVALUE(Employee[Employee], Employee[EmployeeKey], k))
+    MEASURE Sales[Team Sales] =
+        VAR browse = ISINSCOPE(Employee[Lv1]) + ISINSCOPE(Employee[Lv2]) + ISINSCOPE(Employee[Lv3])
+        VAR depth = MAX(Employee[Depth])
+        RETURN IF(browse <= depth, [Sales Amount])
+EVALUATE
+SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Employee[Lv1], "T1", Employee[Lv2], "T2", Employee[Lv3], "T3"), "Team Sales", [Team Sales])
+ORDER BY [T1], Employee[Lv1], [T2], Employee[Lv2], [T3], Employee[Lv3]

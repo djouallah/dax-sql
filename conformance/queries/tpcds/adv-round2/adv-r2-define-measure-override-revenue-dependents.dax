@@ -1,0 +1,6 @@
+// note: a query MEASURE overriding Store Revenue (list price instead of sales price): do the model's YoY, YTD and same-period measures built on it follow
+DEFINE MEASURE store_sales[Store Revenue] = SUM(store_sales[ss_ext_list_price])
+EVALUATE
+SUMMARIZECOLUMNS(date_dim[d_year],
+    "Revenue", [Store Revenue], "LY", [Store Revenue Same Period LY], "YoY", [Store Revenue YoY], "YTD", [Store Revenue YTD])
+ORDER BY date_dim[d_year]

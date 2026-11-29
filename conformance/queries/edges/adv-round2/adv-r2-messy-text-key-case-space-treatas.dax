@@ -1,0 +1,6 @@
+// note: TREATAS of store keys typed in other case and with leading or trailing spaces onto Store[StoreKey]: which keys match
+EVALUATE
+SUMMARIZECOLUMNS(Store[StoreKey], Store[Store],
+    TREATAS({"ams-01", "PAR-01 ", " NYC-01", "Sfo-01", "tyo-01  "}, Store[StoreKey]),
+    "Lines", [Lines], "Stores", COUNTROWS(Store))
+ORDER BY Store[StoreKey]

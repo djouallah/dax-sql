@@ -1,0 +1,8 @@
+// note: a user-defined function with an EXPR parameter evaluated inside the function's CALCULATE while the caller iterates Product names
+DEFINE FUNCTION InYear = (y : INT64, m : ANYVAL EXPR) => CALCULATE(m, 'Date'[Year] = y)
+EVALUATE
+ADDCOLUMNS(VALUES(Product[Name]),
+    "2023", InYear(2023, [Sales Amount]),
+    "2024", InYear(2024, [Sales Amount]),
+    "2024 Qty", InYear(2024, SUMX(RELATEDTABLE(Sales), Sales[Qty])))
+ORDER BY Product[Name]

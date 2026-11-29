@@ -1,0 +1,6 @@
+// note: AVERAGEX over countries of MAXX over the fact's order numbers of SUMX over brands of Margin: a transition on a fact column inside two others, by year
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year],
+    "Nested", AVERAGEX(VALUES(Customer[Country]), MAXX(VALUES(Sales[Order Number]), SUMX(VALUES(Product[Brand]), [Margin]))),
+    "Biggest Order", MAXX(VALUES(Sales[Order Number]), [Sales Amount]))
+ORDER BY 'Date'[Year]

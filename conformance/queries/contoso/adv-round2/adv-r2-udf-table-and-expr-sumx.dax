@@ -1,0 +1,7 @@
+// note: a user-defined function iterating a table parameter with an EXPR parameter: the expression sees each row (RELATED on Sales, a measure on Product)
+DEFINE FUNCTION SumOver = (t : TABLE, e : ANYVAL EXPR) => SUMX(t, e)
+EVALUATE
+ROW(
+    "Line Value", SumOver(Sales, Sales[Qty] * RELATED(Product[Price])),
+    "Per Product", SumOver(Product, [Sales Amount]),
+    "Per Product Max", SumOver(Product, MAXX(RELATEDTABLE(Sales), Sales[Amount])))

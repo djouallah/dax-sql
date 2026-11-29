@@ -1,0 +1,8 @@
+// note: a user-defined function counting customers whose sales fall in [lo, hi), called with the Segments table's columns from ADDCOLUMNS' row context, in 2024
+DEFINE FUNCTION CountInBand = (lo : NUMERIC, hi : NUMERIC) =>
+    COUNTROWS(FILTER(VALUES(Customer[CustomerKey]), VAR s = [Sales Amount] RETURN NOT ISBLANK(s) && s >= lo && s < hi))
+EVALUATE
+CALCULATETABLE(
+    ADDCOLUMNS(Segments, "Customers", CountInBand(Segments[Min Sales], Segments[Max Sales])),
+    'Date'[Year] = 2024)
+ORDER BY Segments[Segment Order]

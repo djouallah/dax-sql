@@ -1,0 +1,10 @@
+// note: a VAR table of brands with a margin above 30%, reused plainly and under KEEPFILTERS by color, and as an iterator
+DEFINE MEASURE Sales[Good Brands Sales] =
+    VAR good = FILTER(ALL(Product[Brand]), [Margin %] > 0.3)
+    RETURN CALCULATE([Sales Amount], good)
+MEASURE Sales[Good Brands Kept] =
+    VAR good = FILTER(ALL(Product[Brand]), [Margin %] > 0.3)
+    RETURN CALCULATE([Sales Amount], KEEPFILTERS(good)) + COUNTROWS(good) / 1000
+EVALUATE
+SUMMARIZECOLUMNS(Product[Color], "Plain", [Good Brands Sales], "Kept", [Good Brands Kept])
+ORDER BY Product[Color]

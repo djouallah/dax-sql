@@ -1,0 +1,8 @@
+// note: under Bikes, the Metric field parameter crossed with the YTD, MAT and YoY % items in 2024: role, parameter and calculation group together
+// roles: Bikes
+EVALUATE
+SUMMARIZECOLUMNS(Metric[Metric], Metric[Metric Order], 'Time Intelligence'[Time Intelligence], 'Time Intelligence'[Ordinal],
+    TREATAS({2024}, 'Date'[Year]),
+    KEEPFILTERS(TREATAS({"Current", "YTD", "MAT", "YoY %"}, 'Time Intelligence'[Time Intelligence])),
+    "Value", [Visual Metric Value])
+ORDER BY Metric[Metric Order], 'Time Intelligence'[Ordinal]

@@ -1,0 +1,8 @@
+// note: a VAR table of ship modes with catalog quantity above the average, reused as a filter for revenue and profit and counted, by catalog page type
+DEFINE MEASURE catalog_sales[Busy Modes] =
+    VAR avgQ = AVERAGEX(ALL(ship_mode[sm_ship_mode_sk]), [Catalog Sales Quantity])
+    VAR busy = FILTER(ALL(ship_mode[sm_ship_mode_sk]), [Catalog Sales Quantity] > avgQ)
+    RETURN FORMAT(COUNTROWS(busy), "0") & "|" & FORMAT(CALCULATE([Catalog Revenue], busy), "0.00") & "|" & FORMAT(CALCULATE([Catalog Net Profit], busy), "0.00")
+EVALUATE
+SUMMARIZECOLUMNS(catalog_page[cp_type], "Busy", [Busy Modes])
+ORDER BY catalog_page[cp_type]

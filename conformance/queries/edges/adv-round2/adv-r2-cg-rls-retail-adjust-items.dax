@@ -1,0 +1,7 @@
+// note: under the Retail role (on the bidirectional customer), the Adjust items Current, PY and Per Customer on Sales Amount and Lines (Lines is not in the item's ISSELECTEDMEASURE list)
+// roles: Retail
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year], 'Adjust'[Adjust], 'Adjust'[Ordinal],
+    KEEPFILTERS(TREATAS({"Current", "PY", "Per Customer"}, 'Adjust'[Adjust])),
+    "Sales", [Sales Amount], "Lines", [Lines])
+ORDER BY 'Date'[Year], 'Adjust'[Ordinal]

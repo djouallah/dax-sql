@@ -1,0 +1,7 @@
+// note: through the inactive ship-date relationship, blank ship dates and one past the date table (2025-01-03) fall on Date's blank row: shipped amount and lines by year
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year],
+    "Shipped", [Shipped Amount],
+    "Shipped Lines", CALCULATE([Lines], USERELATIONSHIP(Sales[Ship Date], 'Date'[Date])),
+    "Order Lines", [Lines])
+ORDER BY 'Date'[Year]

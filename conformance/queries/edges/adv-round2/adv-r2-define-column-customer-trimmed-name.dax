@@ -1,0 +1,6 @@
+// note: a query COLUMN TRIM(Customer[Customer]) as a grouping column: padded, empty and blank names
+DEFINE COLUMN Customer[Clean Name] = TRIM(Customer[Customer])
+EVALUATE
+SUMMARIZECOLUMNS(Customer[Clean Name], "Customers", COUNTROWS(Customer), "Len", MAXX(Customer, LEN(Customer[Clean Name])),
+    "Keys", CONCATENATEX(Customer, Customer[CustomerKey], ",", Customer[CustomerKey], ASC))
+ORDER BY Customer[Clean Name], [Keys]

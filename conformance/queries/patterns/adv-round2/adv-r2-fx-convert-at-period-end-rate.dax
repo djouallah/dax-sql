@@ -1,0 +1,6 @@
+// note: converting at the period's closing rate (rate on the last date of the period, per currency) against the daily-rate conversion, by quarter
+DEFINE MEASURE Sales[USD At Closing Rate] =
+    SUMX(VALUES(Currency[CurrencyCode]), [Sales Amount] * CALCULATE([Exchange Rate], LASTDATE('Date'[Date])))
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year], 'Date'[Quarter], "Daily", [Sales USD], "Closing", [USD At Closing Rate])
+ORDER BY 'Date'[Year], 'Date'[Quarter]

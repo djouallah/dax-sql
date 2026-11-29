@@ -1,0 +1,11 @@
+// note: a VAR table of cities that bought red, used as a CALCULATE filter plainly and with KEEPFILTERS, by customer city
+DEFINE
+    MEASURE Sales[Red Cities Sales] =
+        VAR t = CALCULATETABLE(VALUES(Customer[City]), Product[Color] = "Red", REMOVEFILTERS(Customer))
+        RETURN CALCULATE([Sales Amount], t)
+    MEASURE Sales[Red Cities Sales Kept] =
+        VAR t = CALCULATETABLE(VALUES(Customer[City]), Product[Color] = "Red", REMOVEFILTERS(Customer))
+        RETURN CALCULATE([Sales Amount], KEEPFILTERS(t))
+EVALUATE
+SUMMARIZECOLUMNS(Customer[City], "Plain", [Red Cities Sales], "Kept", [Red Cities Sales Kept])
+ORDER BY Customer[City]

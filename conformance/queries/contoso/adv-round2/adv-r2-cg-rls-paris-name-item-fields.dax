@@ -1,0 +1,7 @@
+// note: under Paris, the Name item (SELECTEDMEASURENAME) through a field-parameter SWITCH: each parameter row names the measure the SWITCH reaches
+// roles: Paris
+EVALUATE
+SUMMARIZECOLUMNS(Fields[Fields], Fields[Fields Order],
+    TREATAS({"Name"}, 'Time Calc'[Time Calc]),
+    "Measure", SWITCH(SELECTEDVALUE(Fields[Fields Order]), 0, [Sales Amount], 1, [Quantity], 2, [Orders]))
+ORDER BY Fields[Fields Order]

@@ -1,0 +1,8 @@
+// note: a user-defined YoY % function on an EXPR parameter, evaluated once in a VAR (current dates) and once inside CALCULATE with SAMEPERIODLASTYEAR
+DEFINE FUNCTION YoYPct = (m : ANYVAL EXPR) =>
+    VAR cur = m
+    VAR py = CALCULATE(m, SAMEPERIODLASTYEAR('Date'[Date]))
+    RETURN IF(NOT ISBLANK(cur) && NOT ISBLANK(py), DIVIDE(cur - py, py))
+EVALUATE
+SUMMARIZECOLUMNS(Category[Category], 'Date'[Year], "Sales YoY", YoYPct([Sales Amount]), "Margin YoY", YoYPct([Margin]), "Model", [Sales YoY % DateAdd])
+ORDER BY Category[Category], 'Date'[Year]

@@ -1,0 +1,6 @@
+// note: sales through the customer/account bridge by account type under the PY and YoY items, by year
+EVALUATE
+SUMMARIZECOLUMNS(Account[Account Type], 'Date'[Year], 'Time Intelligence'[Time Intelligence], 'Time Intelligence'[Ordinal],
+    KEEPFILTERS(TREATAS({"Current", "PY", "YoY"}, 'Time Intelligence'[Time Intelligence])),
+    "Sales", [Sales Amount], "Via Iteration", [Sales via Account Iteration])
+ORDER BY Account[Account Type], 'Date'[Year], 'Time Intelligence'[Ordinal]

@@ -1,0 +1,8 @@
+// note: a running total over subcategory names in text order with FILTER(ALLSELECTED(...), name <= current), against RANK on the name
+DEFINE MEASURE Sales[Cum Subcategory] =
+    VAR cur = SELECTEDVALUE(Subcategory[Subcategory])
+    RETURN CALCULATE([Sales Amount], FILTER(ALLSELECTED(Subcategory[Subcategory]), Subcategory[Subcategory] <= cur))
+EVALUATE
+SUMMARIZECOLUMNS(Subcategory[Subcategory], "Sales", [Sales Amount], "Cum", [Cum Subcategory],
+    "Pos", RANK(DENSE, ALLSELECTED(Subcategory[Subcategory]), ORDERBY(Subcategory[Subcategory], ASC)))
+ORDER BY Subcategory[Subcategory]

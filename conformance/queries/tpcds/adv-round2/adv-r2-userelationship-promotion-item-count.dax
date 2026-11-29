@@ -1,0 +1,7 @@
+// note: the inactive promotion-to-item relationship activated with USERELATIONSHIP: promotions and their cost by item category, against the active path (none)
+EVALUATE
+SUMMARIZECOLUMNS(item[i_category],
+    "Promos", CALCULATE(COUNTROWS(promotion), USERELATIONSHIP(promotion[p_item_sk], item[i_item_sk])),
+    "Cost", CALCULATE(SUM(promotion[p_cost]), USERELATIONSHIP(promotion[p_item_sk], item[i_item_sk])),
+    "Inactive", COUNTROWS(promotion))
+ORDER BY item[i_category]

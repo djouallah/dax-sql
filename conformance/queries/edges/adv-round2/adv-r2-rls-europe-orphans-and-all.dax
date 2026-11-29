@@ -1,0 +1,11 @@
+// note: under Europe, the security filter on Region removes the orphan fact rows too: lines, ALL(Sales), store values with and without the blank row
+// roles: Europe
+EVALUATE
+ROW(
+    "Lines", [Lines],
+    "All Lines", CALCULATE([Lines], ALL(Sales)),
+    "Store Values", COUNTROWS(VALUES(Store[StoreKey])),
+    "Store Distinct", COUNTROWS(DISTINCT(Store[StoreKey])),
+    "All Store", COUNTROWS(ALL(Store)),
+    "Store Visits", SUM(StoreVisit[Visitors]),
+    "Targets", [Target Amount])

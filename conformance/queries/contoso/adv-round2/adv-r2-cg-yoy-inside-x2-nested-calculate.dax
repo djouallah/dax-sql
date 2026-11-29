@@ -1,0 +1,7 @@
+// note: YOY and x2 set by nested CALCULATEs in both orders and in one: Scale (precedence 20) wraps Time Calc whatever the nesting; YOY's sideways PY filter happens inside the item
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year],
+    "YOY x2", CALCULATE(CALCULATE([Sales Amount], 'Scale'[Scale] = "x2"), 'Time Calc'[Time Calc] = "YOY"),
+    "x2 YOY", CALCULATE(CALCULATE([Sales Amount], 'Time Calc'[Time Calc] = "YOY"), 'Scale'[Scale] = "x2"),
+    "YOY plus1", CALCULATE([Sales Amount], 'Time Calc'[Time Calc] = "YOY", 'Scale'[Scale] = "plus1"))
+ORDER BY 'Date'[Year]

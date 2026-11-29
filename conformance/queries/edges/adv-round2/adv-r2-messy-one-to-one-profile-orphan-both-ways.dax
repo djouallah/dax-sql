@@ -1,0 +1,8 @@
+// note: one-to-one bidirectional Store/StoreProfile with a profile for a store that does not exist (BER-01) and a store without profile (SYD-01): by store, profile sums and counts, with a total
+EVALUATE
+SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Store[Store], "Total"),
+    "Floors", SUM(StoreProfile[Floors]),
+    "Profiles", COUNTROWS(StoreProfile),
+    "Stores", COUNTROWS(Store),
+    "All Profiles", CALCULATE(COUNTROWS(StoreProfile), ALL(StoreProfile)))
+ORDER BY [Total], Store[Store]

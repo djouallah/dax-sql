@@ -1,0 +1,5 @@
+// note: a query TABLE of colors (DATATABLE, one color that no product has) applied as a filter with TREATAS in SUMMARIZECOLUMNS
+DEFINE TABLE Picks = DATATABLE("Color", STRING, {{"Red"}, {"Blue"}, {"Green"}})
+EVALUATE
+SUMMARIZECOLUMNS(Category[Category], TREATAS(Picks, Product[Color]), "Sales", [Sales Amount], "Products", [Product Count])
+ORDER BY Category[Category]

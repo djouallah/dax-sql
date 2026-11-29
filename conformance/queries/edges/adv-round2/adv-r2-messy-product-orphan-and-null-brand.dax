@@ -1,0 +1,8 @@
+// note: product 15 has no brand and fact rows have unknown and blank product keys: the blank brand group merges both; product counts and fact distinct keys
+EVALUATE
+SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Product[Brand], "Total"),
+    "Lines", [Lines],
+    "Products", COUNTROWS(Product),
+    "Product Values", COUNTROWS(VALUES(Product[ProductKey])),
+    "Fact Keys", DISTINCTCOUNT(Sales[ProductKey]))
+ORDER BY [Total], Product[Brand]

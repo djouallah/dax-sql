@@ -1,0 +1,7 @@
+// note: a user-defined rolling-months function with an EXPR measure and a month count, 3 and 6 months, by month of 2024
+DEFINE FUNCTION RollingMonths = (m : ANYVAL EXPR, n : INT64) => CALCULATE(m, DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -n, MONTH))
+EVALUATE
+SUMMARIZECOLUMNS('Date'[YearMonth],
+    TREATAS({2024}, 'Date'[Year]),
+    "R3", RollingMonths([Sales Amount], 3), "R6", RollingMonths([Sales Amount], 6), "R3 Orders", RollingMonths([Orders], 3))
+ORDER BY 'Date'[YearMonth]

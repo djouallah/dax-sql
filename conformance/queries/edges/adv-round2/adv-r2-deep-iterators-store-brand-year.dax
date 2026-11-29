@@ -1,0 +1,6 @@
+// note: SUMX over stores (with the blank row) of MAXX over brands of AVERAGEX over years of Margin: three nested context transitions, by region
+EVALUATE
+SUMMARIZECOLUMNS(Region[Region],
+    "Nested", SUMX(VALUES(Store[StoreKey]), MAXX(VALUES(Product[Brand]), AVERAGEX(VALUES('Date'[Year]), [Margin]))),
+    "Margin", [Margin])
+ORDER BY Region[Region]

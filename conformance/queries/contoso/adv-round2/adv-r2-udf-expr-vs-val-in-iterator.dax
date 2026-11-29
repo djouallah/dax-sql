@@ -1,0 +1,7 @@
+// note: a user-defined function averaging its parameter over customers: an EXPR parameter is evaluated per customer (context transition), a VAL parameter once
+DEFINE
+    FUNCTION PerCustomerExpr = (m : ANYVAL EXPR) => AVERAGEX(VALUES(Customer[Customer]), m)
+    FUNCTION PerCustomerVal = (m : ANYVAL VAL) => AVERAGEX(VALUES(Customer[Customer]), m)
+EVALUATE
+SUMMARIZECOLUMNS(Customer[City], "Expr", PerCustomerExpr([Sales Amount]), "Val", PerCustomerVal([Sales Amount]))
+ORDER BY Customer[City]

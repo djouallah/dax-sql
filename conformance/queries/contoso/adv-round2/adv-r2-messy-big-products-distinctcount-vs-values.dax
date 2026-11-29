@@ -1,0 +1,11 @@
+// note: Big Products holds only the two bikes, so Sales rows of other products fall on its blank row: DISTINCTCOUNT, DISTINCTCOUNTNOBLANK, COUNTROWS(VALUES), COUNTROWS(DISTINCT) and COUNTBLANK per year, plainly and filtered by the expanded Sales table
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year],
+    "DC", DISTINCTCOUNT('Big Products'[Name]),
+    "DCNB", DISTINCTCOUNTNOBLANK('Big Products'[Name]),
+    "Values", COUNTROWS(VALUES('Big Products'[Name])),
+    "Distinct", COUNTROWS(DISTINCT('Big Products'[Name])),
+    "Blanks", COUNTBLANK('Big Products'[Name]),
+    "DC Sold", CALCULATE(DISTINCTCOUNT('Big Products'[Name]), Sales),
+    "Values Sold", CALCULATE(COUNTROWS(VALUES('Big Products'[Name])), Sales))
+ORDER BY 'Date'[Year]

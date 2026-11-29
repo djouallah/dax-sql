@@ -1,0 +1,7 @@
+// note: Scale plus1 and x2 on Share of Category, whose denominator is a CALCULATE with ALLEXCEPT: is the item applied to the outer measure only, or to its nested Sales Amount references too
+EVALUATE
+SUMMARIZECOLUMNS(Product[Name],
+    "Share", [Share of Category],
+    "Share Plus1", CALCULATE([Share of Category], 'Scale'[Scale] = "plus1"),
+    "Share x2", CALCULATE([Share of Category], 'Scale'[Scale] = "x2"))
+ORDER BY Product[Name]

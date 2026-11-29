@@ -1,0 +1,7 @@
+// note: user-defined functions taking a measure by VAL and by EXPR, both wrapping it in CALCULATE(REMOVEFILTERS(Product)): VAL is evaluated before, EXPR inside
+DEFINE
+    FUNCTION AllProductsVal = (m : ANYVAL VAL) => CALCULATE(m, REMOVEFILTERS(Product))
+    FUNCTION AllProductsExpr = (m : ANYVAL EXPR) => CALCULATE(m, REMOVEFILTERS(Product))
+EVALUATE
+SUMMARIZECOLUMNS(Product[Color], "Val", AllProductsVal([Sales Amount]), "Expr", AllProductsExpr([Sales Amount]))
+ORDER BY Product[Color]

@@ -1,0 +1,8 @@
+// note: under Paris, the Fields field parameter crossed with Time Calc items in 2024: a SWITCH over the parameter's order, each branch's measure reference transformed by the item; the Color row has no value
+// roles: Paris
+EVALUATE
+SUMMARIZECOLUMNS(Fields[Fields], Fields[Fields Order], 'Time Calc'[Time Calc], 'Time Calc'[Ordinal],
+    TREATAS({2024}, 'Date'[Year]),
+    KEEPFILTERS(TREATAS({"Current", "PY", "YTD", "YOY"}, 'Time Calc'[Time Calc])),
+    "Value", SWITCH(SELECTEDVALUE(Fields[Fields Order]), 0, [Sales Amount], 1, [Quantity]))
+ORDER BY Fields[Fields Order], 'Time Calc'[Ordinal]

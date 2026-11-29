@@ -1,0 +1,4 @@
+// note: from the profile side of the one-to-one: by manager, how many stores and sales lines; the orphan profile's manager and the profile-less store's blank manager
+EVALUATE
+SUMMARIZECOLUMNS(StoreProfile[Manager], "Stores", COUNTROWS(Store), "Lines", [Lines], "Visitors", SUM(StoreVisit[Visitors]))
+ORDER BY StoreProfile[Manager]

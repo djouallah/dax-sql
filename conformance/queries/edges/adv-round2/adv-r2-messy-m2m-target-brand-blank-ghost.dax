@@ -1,0 +1,5 @@
+// note: the many-to-many brand target has a blank brand and a brand no product has (Ghost), while one product has a blank brand: target and sales by brand with a total
+EVALUATE
+SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Product[Brand], "Total"),
+    "Target", [Target Amount], "Sales", [Sales Amount], "Ratio", [Sales vs Target])
+ORDER BY [Total], Product[Brand]

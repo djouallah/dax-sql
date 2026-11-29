@@ -1,0 +1,8 @@
+// note: under France, each employee's team sales (all employees whose path contains them) by year: PATHCONTAINS over ALL(Employee) inside CALCULATE
+// roles: France
+EVALUATE
+SUMMARIZECOLUMNS(Employee[Employee], Employee[Title], 'Date'[Year],
+    "Own", [Sales Amount],
+    "Team", VAR k = SELECTEDVALUE(Employee[EmployeeKey])
+        RETURN CALCULATE([Sales Amount], FILTER(ALL(Employee), PATHCONTAINS(PATH(Employee[EmployeeKey], Employee[ParentEmployeeKey]), k))))
+ORDER BY Employee[Employee], 'Date'[Year]

@@ -1,0 +1,10 @@
+// note: dynamic segmentation of customers on a query DATATABLE of bands, one below zero: customers per band by year
+DEFINE
+    TABLE Bands = DATATABLE("Band", STRING, "Lo", DOUBLE, "Hi", DOUBLE, {{"Negative", -1000000000, 0}, {"Small", 0, 100}, {"Mid", 100, 1000}, {"Large", 1000, 1000000000000}})
+    MEASURE Sales[Customers In Band] =
+        COUNTROWS(FILTER(VALUES(Customer[CustomerKey]),
+            VAR s = [Sales Amount]
+            RETURN NOT ISBLANK(s) && NOT ISEMPTY(FILTER(Bands, s >= Bands[Lo] && s < Bands[Hi]))))
+EVALUATE
+SUMMARIZECOLUMNS(Bands[Band], 'Date'[Year], "Customers", [Customers In Band])
+ORDER BY Bands[Band], 'Date'[Year]

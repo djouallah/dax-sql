@@ -1,0 +1,7 @@
+// note: SUMX and MAXX over Customer of a measure under the YTD item set outside the iterator: the item applies to the measure reference inside each context transition
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year], 'Date'[Quarter],
+    "SUMX YTD", CALCULATE(SUMX(Customer, [Sales Amount]), 'Time Calc'[Time Calc] = "YTD"),
+    "MAXX YTD", CALCULATE(MAXX(Customer, [Sales Amount]), 'Time Calc'[Time Calc] = "YTD"),
+    "YTD", CALCULATE([Sales Amount], 'Time Calc'[Time Calc] = "YTD"))
+ORDER BY 'Date'[Year], 'Date'[Quarter]

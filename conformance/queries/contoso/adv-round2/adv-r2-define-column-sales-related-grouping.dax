@@ -1,0 +1,5 @@
+// note: a query COLUMN on the fact combining two RELATED values, used as a grouping column next to the year
+DEFINE COLUMN Sales[City Color] = RELATED(Customer[City]) & "-" & RELATED(Product[Color])
+EVALUATE
+SUMMARIZECOLUMNS(Sales[City Color], 'Date'[Year], "Sales", [Sales Amount], "Orders", [Orders])
+ORDER BY Sales[City Color], 'Date'[Year]

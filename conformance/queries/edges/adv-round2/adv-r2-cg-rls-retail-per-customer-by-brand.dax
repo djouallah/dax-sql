@@ -1,0 +1,9 @@
+// note: under Retail, Per Customer by brand: the role's customer filter reaches products back through the bidirectional relationship, and the item divides by Customers No Blank
+// roles: Retail
+EVALUATE
+SUMMARIZECOLUMNS(Product[Brand],
+    "Sales", [Sales Amount],
+    "Per Customer", CALCULATE([Sales Amount], 'Adjust'[Adjust] = "Per Customer"),
+    "Margin Per Customer", CALCULATE([Margin], 'Adjust'[Adjust] = "Per Customer"),
+    "Products", COUNTROWS(Product))
+ORDER BY Product[Brand]

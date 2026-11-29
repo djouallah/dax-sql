@@ -1,0 +1,6 @@
+// note: fiscal year-to-date (year ending June 30) of budget and sales by fiscal year and quarter, and their ratio
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Fiscal Year], 'Date'[Fiscal Quarter],
+    "Budget FYTD", [Budget Fiscal YTD], "Sales FYTD", [Sales Fiscal YTD],
+    "Ratio", DIVIDE([Sales Fiscal YTD], [Budget Fiscal YTD]))
+ORDER BY 'Date'[Fiscal Year], 'Date'[Fiscal Quarter]

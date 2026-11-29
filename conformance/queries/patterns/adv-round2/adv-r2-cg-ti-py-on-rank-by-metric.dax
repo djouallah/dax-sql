@@ -1,0 +1,7 @@
+// note: the PY item on Category Rank By Metric (RANKX over ALLSELECTED of a SWITCH on the Metric parameter), by metric and category in 2024
+EVALUATE
+SUMMARIZECOLUMNS(Metric[Metric], Metric[Metric Order], Category[Category],
+    TREATAS({2024}, 'Date'[Year]),
+    "Rank", [Category Rank By Metric],
+    "Rank PY", CALCULATE([Category Rank By Metric], 'Time Intelligence'[Time Intelligence] = "PY"))
+ORDER BY Metric[Metric Order], Category[Category]

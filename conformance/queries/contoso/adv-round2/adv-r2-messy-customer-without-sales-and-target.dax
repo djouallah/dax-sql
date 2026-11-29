@@ -1,0 +1,5 @@
+// note: Dan (Berlin) has no sales and Berlin no CityTarget row; customers grouped by city with subtotals: target, sales and customer counts
+EVALUATE
+SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Customer[City], "City Total", Customer[Customer], "Customer Total"),
+    "Target", [Target Total], "Sales", [Sales Amount], "Customers", COUNTROWS(Customer))
+ORDER BY [City Total], Customer[City], [Customer Total], Customer[Customer]

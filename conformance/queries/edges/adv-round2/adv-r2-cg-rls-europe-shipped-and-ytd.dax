@@ -1,0 +1,8 @@
+// note: under the Europe role, the Shipped and YTD items by store: the region's security reaches stores through the snowflake, and the items change only dates
+// roles: Europe
+EVALUATE
+SUMMARIZECOLUMNS(Store[Store], 'Adjust'[Adjust], 'Adjust'[Ordinal],
+    TREATAS({2024}, 'Date'[Year]),
+    KEEPFILTERS(TREATAS({"Current", "Shipped", "YTD"}, 'Adjust'[Adjust])),
+    "Sales", [Sales Amount], "Units", [Total Quantity])
+ORDER BY Store[Store], 'Adjust'[Ordinal]

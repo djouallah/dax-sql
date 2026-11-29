@@ -1,0 +1,7 @@
+// note: the Time Intelligence items Current, PY and YoY on the LASTNONBLANK stock measure, by quarter
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year], 'Date'[Quarter], 'Time Intelligence'[Time Intelligence], 'Time Intelligence'[Ordinal],
+    KEEPFILTERS(TREATAS({"Current", "PY", "YoY"}, 'Time Intelligence'[Time Intelligence])),
+    TREATAS({2023, 2024}, 'Date'[Year]),
+    "Stock", [Stock On Hand])
+ORDER BY 'Date'[Year], 'Date'[Quarter], 'Time Intelligence'[Ordinal]

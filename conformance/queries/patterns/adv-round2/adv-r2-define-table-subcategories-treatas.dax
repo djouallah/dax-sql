@@ -1,0 +1,7 @@
+// note: a query TABLE of the bike subcategories (CALCULATETABLE of VALUES), mapped back with TREATAS in a measure and counted, by year
+DEFINE
+    TABLE BikeSubs = CALCULATETABLE(VALUES(Subcategory[Subcategory]), Category[Category] = "Bikes")
+    MEASURE Sales[Bike Subs Sales] = CALCULATE([Sales Amount], TREATAS(BikeSubs, Subcategory[Subcategory]))
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year], "Bike Subs", [Bike Subs Sales], "N", COUNTROWS(BikeSubs), "All", [Sales Amount])
+ORDER BY 'Date'[Year]

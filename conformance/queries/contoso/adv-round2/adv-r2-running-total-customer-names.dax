@@ -1,0 +1,5 @@
+// note: a running total over customer names sorted as text, inside ALLSELECTED of a four-name selection (Dan has no sales)
+DEFINE MEASURE Sales[Cum By Name] = VAR c = MAX(Customer[Customer]) RETURN CALCULATE([Sales Amount], Customer[Customer] <= c, ALLSELECTED(Customer[Customer]))
+EVALUATE
+SUMMARIZECOLUMNS(Customer[Customer], TREATAS({"Alice", "Chloe", "Erin", "Dan"}, Customer[Customer]), "Sales", [Sales Amount], "Cum", [Cum By Name])
+ORDER BY Customer[Customer]

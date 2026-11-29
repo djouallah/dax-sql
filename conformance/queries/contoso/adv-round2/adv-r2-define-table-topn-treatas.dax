@@ -1,0 +1,7 @@
+// note: a query TABLE of the top two customers by sales, mapped back onto Customer with TREATAS inside a measure, by year
+DEFINE
+    TABLE TopCust = TOPN(2, VALUES(Customer[Customer]), [Sales Amount], DESC, Customer[Customer], ASC)
+    MEASURE Sales[Top Sales] = CALCULATE([Sales Amount], TREATAS(TopCust, Customer[Customer]))
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year], "Top", [Top Sales], "All", [Sales Amount], "N", COUNTROWS(TopCust))
+ORDER BY 'Date'[Year]

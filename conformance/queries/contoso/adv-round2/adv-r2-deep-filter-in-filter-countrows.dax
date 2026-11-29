@@ -1,0 +1,5 @@
+// note: customers having at least two products each over 100 of sales, counted per year: FILTER over Customer with a FILTER over Product inside, both with context transition
+DEFINE MEASURE Sales[Broad Customers] = COUNTROWS(FILTER(Customer, COUNTROWS(FILTER(Product, [Sales Amount] > 100)) >= 2))
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year], "Broad", [Broad Customers], "Customers", [Customers])
+ORDER BY 'Date'[Year]

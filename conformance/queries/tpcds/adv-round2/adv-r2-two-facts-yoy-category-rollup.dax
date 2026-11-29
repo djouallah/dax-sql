@@ -1,0 +1,6 @@
+// note: both facts' year-over-year by category with subtotals in 2025: SAMEPERIODLASTYEAR through each fact's date-key relationship
+EVALUATE
+SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(item[i_category], "Total"),
+    TREATAS({2025}, date_dim[d_year]),
+    "Store YoY", [Store Revenue YoY], "Catalog YoY", [Catalog Sales YoY], "Catalog LY", [Catalog Sales Same Period LY])
+ORDER BY [Total], item[i_category]

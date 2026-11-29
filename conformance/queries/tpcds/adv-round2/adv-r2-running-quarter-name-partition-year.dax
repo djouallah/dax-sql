@@ -1,0 +1,6 @@
+// note: a running total of catalog revenue over the text quarter name, restarting each year with PARTITIONBY
+DEFINE MEASURE catalog_sales[Cum Quarter] =
+    CALCULATE([Catalog Revenue], WINDOW(1, ABS, 0, REL, ALLSELECTED(date_dim[d_year], date_dim[d_quarter_name]), ORDERBY(date_dim[d_quarter_name], ASC), PARTITIONBY(date_dim[d_year])))
+EVALUATE
+SUMMARIZECOLUMNS(date_dim[d_year], date_dim[d_quarter_name], "Revenue", [Catalog Revenue], "Cum", [Cum Quarter])
+ORDER BY date_dim[d_year], date_dim[d_quarter_name]

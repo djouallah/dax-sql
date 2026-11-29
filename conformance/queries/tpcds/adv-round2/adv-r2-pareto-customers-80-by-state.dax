@@ -1,0 +1,9 @@
+// note: the number of top customers needed to reach 80% of store revenue, by store state with a total
+DEFINE MEASURE store_sales[Pareto 80] =
+    VAR c = ADDCOLUMNS(VALUES(store_sales[ss_customer_sk]), "@r", [Store Revenue])
+    VAR tot = SUMX(c, [@r])
+    VAR withCum = ADDCOLUMNS(c, "@cum", VAR r = [@r] RETURN SUMX(FILTER(c, [@r] >= r), [@r]))
+    RETURN COUNTROWS(FILTER(withCum, [@cum] - [@r] < 0.8 * tot))
+EVALUATE
+SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(store[s_state], "Total"), "Pareto 80", [Pareto 80], "Customers", [Store Distinct Customers])
+ORDER BY [Total], store[s_state]

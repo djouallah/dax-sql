@@ -1,0 +1,7 @@
+// note: a query COLUMN on the fact (list price band), as a grouping column and as a CALCULATE filter, by year
+DEFINE COLUMN store_sales[Price Band] = IF(store_sales[ss_list_price] >= 100, "High", IF(store_sales[ss_list_price] >= 30, "Mid", "Low"))
+EVALUATE
+SUMMARIZECOLUMNS(store_sales[Price Band], date_dim[d_year],
+    "Revenue", [Store Revenue],
+    "Share High", DIVIDE(CALCULATE([Store Revenue], store_sales[Price Band] = "High"), CALCULATE([Store Revenue], REMOVEFILTERS(store_sales[Price Band]))))
+ORDER BY store_sales[Price Band], date_dim[d_year]

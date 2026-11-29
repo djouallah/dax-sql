@@ -1,0 +1,7 @@
+// note: a query COLUMN on Customer (age band from birth year), as a grouping column and as a CALCULATE filter, with new customers by year
+DEFINE COLUMN Customer[Age Band] = SWITCH(TRUE(), Customer[Birth Year] >= 1990, "Under 35", Customer[Birth Year] >= 1970, "35-54", "55+")
+EVALUATE
+SUMMARIZECOLUMNS(Customer[Age Band], 'Date'[Year],
+    "New", [Customers New], "Customers", [Customers],
+    "Young Share", DIVIDE(CALCULATE([Sales Amount], Customer[Age Band] = "Under 35"), CALCULATE([Sales Amount], REMOVEFILTERS(Customer[Age Band]))))
+ORDER BY Customer[Age Band], 'Date'[Year]

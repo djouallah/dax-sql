@@ -1,0 +1,10 @@
+// note: budget allocation to subcategories by each month's share of the category's sales; the raw budget does not follow a Subcategory filter (Budget relates to Category only)
+DEFINE MEASURE Budget[Budget By Sales Share] =
+    SUMX(VALUES('Date'[YearMonth]),
+        DIVIDE([Sales Amount], CALCULATE([Sales Amount], REMOVEFILTERS(Subcategory), REMOVEFILTERS(Product)))
+        * CALCULATE([Budget Amount], REMOVEFILTERS(Subcategory), REMOVEFILTERS(Product)))
+EVALUATE
+SUMMARIZECOLUMNS(Category[Category], Subcategory[Subcategory],
+    TREATAS({2024}, 'Date'[Year]),
+    "Share Budget", [Budget By Sales Share], "Raw Budget", [Budget Amount])
+ORDER BY Category[Category], Subcategory[Subcategory]

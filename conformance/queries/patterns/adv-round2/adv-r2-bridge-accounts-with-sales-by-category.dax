@@ -1,0 +1,4 @@
+// note: accounts whose holders bought, by category: two CROSSFILTER BOTH modifiers in one CALCULATE carry the product filter from Sales to Customer to the bridge to Account
+EVALUATE
+SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Category[Category], "Total"), "Accounts", [Accounts with Sales Bridge], "Held", [Accounts Held Bridge], "Without Bridge", [Sales without Account Bridge])
+ORDER BY [Total], Category[Category]

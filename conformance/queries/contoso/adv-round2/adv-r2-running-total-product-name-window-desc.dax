@@ -1,0 +1,5 @@
+// note: a running total over product names in descending text order with WINDOW: Helmet has no sales but a running value
+DEFINE MEASURE Sales[Cum Desc] = CALCULATE([Sales Amount], WINDOW(1, ABS, 0, REL, ALLSELECTED(Product[Name]), ORDERBY(Product[Name], DESC)))
+EVALUATE
+SUMMARIZECOLUMNS(Product[Name], "Sales", [Sales Amount], "Cum", [Cum Desc])
+ORDER BY Product[Name] DESC

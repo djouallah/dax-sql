@@ -1,0 +1,9 @@
+// note: dynamic segmentation of customers on revenue bands from a query DATATABLE, by year
+DEFINE
+    TABLE Bands = DATATABLE("Band", STRING, "Lo", DOUBLE, "Hi", DOUBLE, {{"Low", -1000000, 500}, {"Mid", 500, 2000}, {"High", 2000, 1000000000}})
+    MEASURE store_sales[Band Customers] =
+        VAR lo = MIN(Bands[Lo]) VAR hi = MAX(Bands[Hi])
+        RETURN COUNTROWS(FILTER(VALUES(store_sales[ss_customer_sk]), VAR r = [Store Revenue] RETURN r >= lo && r < hi))
+EVALUATE
+SUMMARIZECOLUMNS(Bands[Band], date_dim[d_year], "Customers", [Band Customers])
+ORDER BY Bands[Band], date_dim[d_year]

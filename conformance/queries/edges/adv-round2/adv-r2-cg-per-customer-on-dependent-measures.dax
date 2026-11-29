@@ -1,0 +1,7 @@
+// note: Per Customer applies only to measures named by ISSELECTEDMEASURE: Margin % and Avg Per Customer reference listed measures (Sales Amount, Margin) inside, by segment
+EVALUATE
+SUMMARIZECOLUMNS(Customer[Segment],
+    "Margin %", CALCULATE([Margin %], 'Adjust'[Adjust] = "Per Customer"),
+    "Avg Per Customer", CALCULATE([Avg Per Customer], 'Adjust'[Adjust] = "Per Customer"),
+    "Margin", CALCULATE([Margin], 'Adjust'[Adjust] = "Per Customer"))
+ORDER BY Customer[Segment], [Margin]

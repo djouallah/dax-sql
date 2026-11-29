@@ -1,0 +1,6 @@
+// note: under France, by account (joint accounts hold customers of several countries): sales through the bridge, bridge rows, and the accounts measure with CROSSFILTER BOTH
+// roles: France
+EVALUATE
+SUMMARIZECOLUMNS(Account[Account], Account[Account Type],
+    "Sales", [Sales Amount], "Bridge Rows", COUNTROWS(AccountCustomer), "Customers", COUNTROWS(Customer), "Held", [Accounts Held Bridge])
+ORDER BY Account[Account]

@@ -1,0 +1,9 @@
+// note: the YoY and YoY % items on percent-of-ALLSELECTED by category, with a category selection in the query: ALLSELECTED inside an item's shifted dates
+EVALUATE
+SUMMARIZECOLUMNS(Category[Category],
+    TREATAS({2024}, 'Date'[Year]),
+    TREATAS({"Bikes", "Clothing", "Accessories"}, Category[Category]),
+    "Pct", [Context Pct Of Selected],
+    "Pct PY", CALCULATE([Context Pct Of Selected], 'Time Intelligence'[Time Intelligence] = "PY"),
+    "Pct YoY", CALCULATE([Context Pct Of Selected], 'Time Intelligence'[Time Intelligence] = "YoY"))
+ORDER BY Category[Category]

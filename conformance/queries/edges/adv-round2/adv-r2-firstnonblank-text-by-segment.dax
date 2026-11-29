@@ -1,0 +1,8 @@
+// note: FIRSTNONBLANK and LASTNONBLANK over customer names (text collation) by segment, and FIRSTNONBLANKVALUE of the sales
+EVALUATE
+SUMMARIZECOLUMNS(Customer[Segment],
+    "First", FIRSTNONBLANK(Customer[Customer], [Sales Amount]),
+    "Last", LASTNONBLANK(Customer[Customer], [Sales Amount]),
+    "First Value", FIRSTNONBLANKVALUE(Customer[Customer], [Sales Amount]),
+    "Last Value", LASTNONBLANKVALUE(Customer[Customer], [Sales Amount]))
+ORDER BY Customer[Segment], [First]

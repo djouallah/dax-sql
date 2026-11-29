@@ -1,0 +1,5 @@
+// note: a user-defined function taking a column reference (ANYREF): MAX - MIN of the column it is given, in each category's filter context
+DEFINE FUNCTION Spread = (c : ANYREF) => MAX(c) - MIN(c)
+EVALUATE
+SUMMARIZECOLUMNS(Category[Category], "Price Spread", Spread(Product[Price]), "Qty Spread", Spread(Sales[Qty]))
+ORDER BY Category[Category]

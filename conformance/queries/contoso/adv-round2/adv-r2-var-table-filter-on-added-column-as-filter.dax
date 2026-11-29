@@ -1,0 +1,7 @@
+// note: FILTER over a VAR table with an added measure column, used as a CALCULATE filter: the added column carries no lineage, the Customer column does
+DEFINE MEASURE Sales[Big Buyers Sales] =
+    VAR t = ADDCOLUMNS(ALL(Customer[Customer]), "@s", CALCULATE([Sales Amount], REMOVEFILTERS('Date')))
+    RETURN CALCULATE([Sales Amount], FILTER(t, [@s] > 1000))
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year], Product[Color], "Big Buyers", [Big Buyers Sales], "All", [Sales Amount])
+ORDER BY 'Date'[Year], Product[Color]

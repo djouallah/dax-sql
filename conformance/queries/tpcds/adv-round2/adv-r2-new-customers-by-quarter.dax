@@ -1,0 +1,7 @@
+// note: new store customers by quarter: the first purchase (smallest sold-date key over all dates) on or after the quarter's first date key
+DEFINE MEASURE store_sales[New Customers] =
+    VAR firstKey = MIN(date_dim[d_date_sk_1])
+    RETURN COUNTROWS(FILTER(VALUES(store_sales[ss_customer_sk]), CALCULATE(MIN(store_sales[ss_sold_date_sk]), REMOVEFILTERS(date_dim)) >= firstKey))
+EVALUATE
+SUMMARIZECOLUMNS(date_dim[d_year], date_dim[d_qoy], "New", [New Customers], "Customers", [Store Distinct Customers])
+ORDER BY date_dim[d_year], date_dim[d_qoy]

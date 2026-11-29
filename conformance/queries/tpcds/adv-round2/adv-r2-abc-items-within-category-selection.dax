@@ -1,0 +1,10 @@
+// note: ABC classification of items by cumulative share of store revenue inside an ALLSELECTED category selection, by item
+DEFINE
+    MEASURE store_sales[Cum Share] =
+        VAR cur = [Store Revenue]
+        VAR items = ADDCOLUMNS(ALLSELECTED(item[i_item_sk]), "@r", [Store Revenue])
+        RETURN IF(NOT ISBLANK(cur), DIVIDE(SUMX(FILTER(items, [@r] >= cur), [@r]), SUMX(items, [@r])))
+    MEASURE store_sales[ABC] = VAR p = [Cum Share] RETURN IF(NOT ISBLANK(p), IF(p <= 0.7, "A", IF(p <= 0.9, "B", "C")))
+EVALUATE
+SUMMARIZECOLUMNS(item[i_item_sk], item[i_category], TREATAS({"Books", "Electronics", "Home", "Children"}, item[i_category]), "Revenue", [Store Revenue], "Cum", [Cum Share], "Class", [ABC])
+ORDER BY item[i_item_sk]

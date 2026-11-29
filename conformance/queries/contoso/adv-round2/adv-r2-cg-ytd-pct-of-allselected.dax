@@ -1,0 +1,7 @@
+// note: a percent-of-ALLSELECTED query measure under the YTD item picked by a SUMMARIZECOLUMNS filter: ALLSELECTED() keeps the calculation group's own filter
+DEFINE MEASURE Sales[Pct Selected] = DIVIDE([Sales Amount], CALCULATE([Sales Amount], ALLSELECTED()))
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year], Category[Category],
+    TREATAS({"YTD"}, 'Time Calc'[Time Calc]),
+    "YTD", [Sales Amount], "Pct", [Pct Selected])
+ORDER BY 'Date'[Year], Category[Category]

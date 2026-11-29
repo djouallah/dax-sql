@@ -1,0 +1,6 @@
+// note: SUMX over Sales rows of a measure (context transition on fact rows) inside AVERAGEX over customers, by year
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year],
+    "Avg Of Row Sums", AVERAGEX(VALUES(Customer[Customer]), SUMX(Sales, [Sales Amount] * Sales[Qty])),
+    "Max Row", MAXX(Sales, [Sales Amount]))
+ORDER BY 'Date'[Year]

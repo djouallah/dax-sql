@@ -1,0 +1,12 @@
+// note: the fact's text StoreKey holds an empty string, blanks and an unknown key: COUNTBLANK, COUNTA, DISTINCTCOUNT, DISTINCTCOUNTNOBLANK, COUNTROWS(VALUES) and the three ways to test for blank
+EVALUATE
+ROW(
+    "CountBlank", COUNTBLANK(Sales[StoreKey]),
+    "CountA", COUNTA(Sales[StoreKey]),
+    "DC", DISTINCTCOUNT(Sales[StoreKey]),
+    "DCNB", DISTINCTCOUNTNOBLANK(Sales[StoreKey]),
+    "Values", COUNTROWS(VALUES(Sales[StoreKey])),
+    "Eq Empty", COUNTROWS(FILTER(Sales, Sales[StoreKey] = "")),
+    "IsBlank", COUNTROWS(FILTER(Sales, ISBLANK(Sales[StoreKey]))),
+    "Strict Blank", COUNTROWS(FILTER(Sales, Sales[StoreKey] == BLANK())),
+    "Strict Empty", COUNTROWS(FILTER(Sales, Sales[StoreKey] == "")))

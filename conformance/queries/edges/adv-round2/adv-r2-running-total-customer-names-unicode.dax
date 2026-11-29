@@ -1,0 +1,5 @@
+// note: a running total over customer names sorted as text with accents, Ł, Ø, Ō, leading spaces, an empty and a blank name
+DEFINE MEASURE Sales[Cum By Name] = VAR c = MAX(Customer[Customer]) RETURN CALCULATE([Sales Amount], Customer[Customer] <= c, ALLSELECTED(Customer))
+EVALUATE
+SUMMARIZECOLUMNS(Customer[Customer], Customer[CustomerKey], "Sales", [Sales Amount], "Cum", [Cum By Name])
+ORDER BY Customer[Customer], Customer[CustomerKey]

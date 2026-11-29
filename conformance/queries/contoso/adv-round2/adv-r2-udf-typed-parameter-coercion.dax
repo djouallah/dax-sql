@@ -1,0 +1,6 @@
+// note: user-defined functions with typed scalar parameters: decimals passed to INT64 (halves and signs), a number passed to STRING
+DEFINE
+    FUNCTION AsInt = (x : INT64) => x
+    FUNCTION AsText = (x : STRING) => x & "!"
+EVALUATE
+ROW("2.5", AsInt(2.5), "-2.5", AsInt(-2.5), "3.7", AsInt(3.7), "Text", AsText(12))

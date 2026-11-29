@@ -1,0 +1,8 @@
+// note: the PY item on returning and new customers (MIN date of the period read inside the measure) by quarter of 2024
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year], 'Date'[Quarter],
+    TREATAS({2024}, 'Date'[Year]),
+    "Returning", [Customers Returning],
+    "Returning PY", CALCULATE([Customers Returning], 'Time Intelligence'[Time Intelligence] = "PY"),
+    "New PY", CALCULATE([Customers New], 'Time Intelligence'[Time Intelligence] = "PY"))
+ORDER BY 'Date'[Year], 'Date'[Quarter]

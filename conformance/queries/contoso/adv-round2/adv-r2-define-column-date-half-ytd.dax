@@ -1,0 +1,5 @@
+// note: a query COLUMN on the date table (half-year), grouped with the year: TOTALYTD and SAMEPERIODLASTYEAR under a filter on the query column
+DEFINE COLUMN 'Date'[Half] = IF('Date'[Month] <= 6, "H1", "H2")
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year], 'Date'[Half], "Sales", [Sales Amount], "YTD", [Sales YTD], "PY", [Sales PY])
+ORDER BY 'Date'[Year], 'Date'[Half]

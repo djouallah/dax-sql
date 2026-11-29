@@ -1,0 +1,7 @@
+// note: under RedOnly, the Tenfold item replaces any selected measure by [Sales Amount] * 10; ALL(Sales) inside All Sales still keeps the role's filter
+// roles: RedOnly
+EVALUATE
+SUMMARIZECOLUMNS('Time Calc'[Time Calc], 'Time Calc'[Ordinal],
+    KEEPFILTERS(TREATAS({"Current", "Tenfold"}, 'Time Calc'[Time Calc])),
+    "All Sales", [All Sales], "Orders", [Orders], "Products Sold", [Products Sold])
+ORDER BY 'Time Calc'[Ordinal]

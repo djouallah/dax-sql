@@ -1,0 +1,8 @@
+// note: user-defined functions calling one another, with a VAR inside, applied per category
+DEFINE
+    FUNCTION WithTax = (x : NUMERIC) => x * 1.2
+    FUNCTION TaxOnly = (x : NUMERIC) => VAR gross = WithTax(x) RETURN gross - x
+    FUNCTION Ratio = (a : NUMERIC, b : NUMERIC) => DIVIDE(TaxOnly(a), WithTax(b))
+EVALUATE
+SUMMARIZECOLUMNS(Category[Category], "Tax", TaxOnly([Sales Amount]), "Ratio", Ratio([Sales Amount], [Quantity]))
+ORDER BY Category[Category]

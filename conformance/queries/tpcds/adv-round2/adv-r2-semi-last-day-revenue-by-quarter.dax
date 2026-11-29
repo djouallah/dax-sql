@@ -1,0 +1,7 @@
+// note: semi-additive: revenue of the last day with sales in each quarter (LASTNONBLANK) and LASTNONBLANKVALUE, against LASTDATE
+EVALUATE
+SUMMARIZECOLUMNS(date_dim[d_year], date_dim[d_qoy],
+    "Last Day", CALCULATE([Store Revenue], LASTNONBLANK(date_dim[d_date], [Store Revenue])),
+    "Last Value", LASTNONBLANKVALUE(date_dim[d_date], [Store Revenue]),
+    "Last Date", CALCULATE([Store Revenue], LASTDATE(date_dim[d_date])))
+ORDER BY date_dim[d_year], date_dim[d_qoy]

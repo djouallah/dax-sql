@@ -1,0 +1,7 @@
+// note: under the Paris role, the Time Calc YTD item by year and month: the running year total only counts Paris customers
+// roles: Paris
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year], 'Date'[Month],
+    TREATAS({"YTD"}, 'Time Calc'[Time Calc]),
+    "YTD", [Sales Amount], "Qty YTD", [Quantity])
+ORDER BY 'Date'[Year], 'Date'[Month]

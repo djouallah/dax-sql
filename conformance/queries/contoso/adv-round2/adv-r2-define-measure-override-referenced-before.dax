@@ -1,0 +1,7 @@
+// note: a query measure that references Sales Amount, defined before the query measure that overrides Sales Amount; plus model measures built on it
+DEFINE
+    MEASURE Sales[Double] = [Sales Amount] * 2
+    MEASURE Sales[Sales Amount] = SUM(Sales[Qty])
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year], "Double", [Double], "YTD", [Sales YTD], "Share", [Share of Category], "Best", [Best Customer Sales])
+ORDER BY 'Date'[Year]

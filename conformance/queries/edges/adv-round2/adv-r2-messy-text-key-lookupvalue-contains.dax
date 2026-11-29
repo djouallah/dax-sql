@@ -1,0 +1,10 @@
+// note: LOOKUPVALUE, CONTAINS and IN on the text key with other case and trailing spaces, and a lookup of the store whose name has a trailing space
+EVALUATE
+ROW(
+    "Lower", LOOKUPVALUE(Store[Store], Store[StoreKey], "par-01"),
+    "Trailing", LOOKUPVALUE(Store[Store], Store[StoreKey], "PAR-01 "),
+    "Leading", LOOKUPVALUE(Store[Store], Store[StoreKey], " PAR-01"),
+    "By Name", LOOKUPVALUE(Store[StoreKey], Store[Store], "Sydney Harbour"),
+    "By Name Space", LOOKUPVALUE(Store[StoreKey], Store[Store], "sydney harbour "),
+    "Contains", CONTAINS(Store, Store[StoreKey], "syd-01 "),
+    "In", "nyc-01" IN VALUES(Store[StoreKey]))

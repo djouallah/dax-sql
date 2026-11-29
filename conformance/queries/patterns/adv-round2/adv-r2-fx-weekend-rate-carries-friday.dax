@@ -1,0 +1,6 @@
+// note: exchange rates exist on weekdays only: on a weekend, the Exchange Rate measure takes the last earlier rate (LASTNONBLANK over dates up to the day), per currency
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Date], 'Date'[Day Name], Currency[CurrencyCode],
+    TREATAS({DATE(2024, 6, 7), DATE(2024, 6, 8), DATE(2024, 6, 9), DATE(2024, 6, 10)}, 'Date'[Date]),
+    "Rate", [Exchange Rate], "Raw", AVERAGE(ExchangeRate[Rate]))
+ORDER BY 'Date'[Date], Currency[CurrencyCode]

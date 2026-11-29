@@ -1,0 +1,5 @@
+// note: a user-defined function wrapping its EXPR parameter in USERELATIONSHIP on ship date, applied to a measure and to an inline COUNTROWS
+DEFINE FUNCTION ByShip = (m : ANYVAL EXPR) => CALCULATE(m, USERELATIONSHIP(Sales[Ship Date], 'Date'[Date]))
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year], "Shipped Sales", ByShip([Sales Amount]), "Shipped Lines", ByShip(COUNTROWS(Sales)), "Lines", [Lines])
+ORDER BY 'Date'[Year]

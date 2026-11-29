@@ -1,0 +1,8 @@
+// note: a query measure reading SELECTEDVALUE of the calculation group column while an item is applied: the measure body sees which item is selected
+DEFINE MEASURE Sales[Item Seen] = SELECTEDVALUE('Time Calc'[Time Calc], "none") & ":" & FORMAT([Orders], "0")
+EVALUATE
+SUMMARIZECOLUMNS('Time Calc'[Time Calc], 'Time Calc'[Ordinal],
+    KEEPFILTERS(TREATAS({"Current", "PY", "YTD"}, 'Time Calc'[Time Calc])),
+    TREATAS({2024}, 'Date'[Year]),
+    "Seen", [Item Seen])
+ORDER BY 'Time Calc'[Ordinal]

@@ -1,0 +1,5 @@
+// note: under France, orders holding a bike and the attach rate by category: the basket measure removes product filters but not the role
+// roles: France
+EVALUATE
+SUMMARIZECOLUMNS(Category[Category], "With Bikes", [Basket Orders With Bikes], "Attach", [Basket Bike Attach %], "Orders", [Orders])
+ORDER BY Category[Category]

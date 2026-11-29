@@ -1,0 +1,4 @@
+// note: semi-additive stock by brand and year: LASTNONBLANK over all products' snapshots against the sum of each product's own last snapshot (products with gaps differ)
+EVALUATE
+SUMMARIZECOLUMNS(Product[Brand], 'Date'[Year], "Stock", [Stock On Hand], "Per Product", [Inventory Last Per Product], "Snapshots", [Snapshots])
+ORDER BY Product[Brand], 'Date'[Year]

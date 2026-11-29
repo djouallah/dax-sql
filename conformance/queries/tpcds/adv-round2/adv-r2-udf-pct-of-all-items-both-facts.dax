@@ -1,0 +1,5 @@
+// note: a user-defined function taking an EXPR measure and dividing it by itself without item filters, applied to both facts' measures by category
+DEFINE FUNCTION PctOfAllItems = (m : ANYVAL EXPR) => DIVIDE(m, CALCULATE(m, REMOVEFILTERS(item)))
+EVALUATE
+SUMMARIZECOLUMNS(item[i_category], "Store %", PctOfAllItems([Store Revenue]), "Catalog %", PctOfAllItems([Catalog Revenue]), "Model", [Store Profit % by Item Category])
+ORDER BY item[i_category]

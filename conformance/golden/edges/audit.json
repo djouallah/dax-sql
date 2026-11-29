@@ -105,8 +105,8 @@
   ]
  },
  "audit-nonvisual-tuple-ungrouped-coordinate": {
-  "hash": "87d26c2d9c288965a61e6faa2e1d4a2b08921021",
-  "error": "Query (3, 1) NONVISUAL function cannot be applied on non group-by columns."
+  "hash": "86855db7a3ec4739b149b610bf418be4a82fbbd7",
+  "error": "Query (4, 1) NONVISUAL function cannot be applied on non group-by columns."
  },
  "audit-outer-cast-keeps-unmatched-row": {
   "hash": "91c02a5afb7c22a2d104f093932de41a5606758f",

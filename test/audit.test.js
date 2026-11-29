@@ -8,6 +8,7 @@ const db = await DuckDBInstance.create(':memory:');
 const con = await db.connect();
 after(() => { con.closeSync(); db.closeSync(); });
 await con.run(`
+  CREATE TABLE N(k BIGINT); INSERT INTO N VALUES (9007199254740992),(9007199254740992),(9007199254740993);
   CREATE TABLE T(k BIGINT, flag BOOLEAN, y BIGINT);
   INSERT INTO T VALUES (1,TRUE,99),(2,FALSE,99),(3,NULL,99);
   CREATE TABLE DimDate AS SELECT CAST(d AS DATE) AS d FROM
@@ -16,6 +17,7 @@ await con.run(`
 const c = createCompiler({ tables: [
   { name: 'T', columns: [{ name: 'k', type: 'int' }, { name: 'flag', type: 'bool' }, { name: 'y', type: 'int' }] },
   { name: 'DimDate', columns: [{ name: 'd', type: 'datetime', key: true }] },
+  { name: 'N', columns: [{ name: 'k', type: 'int' }] },
 ] });
 const run = async q => (await con.runAndReadAll(c.compile(q).sql)).getRows();
 const row = e => `EVALUATE ROW("n",${e})`;
@@ -61,4 +63,10 @@ test('PARTITIONBY on a related table\'s column is an error', () => {
     relationships: [{ name: 'r', from: { table: 'F', column: 'fk' }, to: { table: 'D', column: 'id' } }],
   };
   assert.throws(() => createCompiler(m).compile(row('COUNTROWS(INDEX(1, ALL(F), ORDERBY(F[amount]), PARTITIONBY(D[id])))')), { code: 'SEMANTIC' });
+});
+
+test('a whole number past 2^53 is exact: strict filter, MOD and QUOTIENT', async () => {
+  assert.deepEqual(await run(row('CALCULATE(COUNTROWS(N),N[k] == 9007199254740993)')), [[1n]]);
+  assert.deepEqual(await run('EVALUATE ROW("m",MOD(MAX(N[k]),2),"q",QUOTIENT(MAX(N[k]),1),"m2",MOD(-7,3),"m3",MOD(7,-3),"q2",QUOTIENT(-7,2))'),
+    [[1n, 9007199254740993n, 2n, -2n, -3n]]);
 });

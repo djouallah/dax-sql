@@ -465,7 +465,7 @@ export class Compiler {
 
   scalar(ast, env) {
     switch (ast.k) {
-      case 'num': return ir.lit(Number(ast.v), /[.eE]/.test(ast.v) ? 'double' : 'int');
+      case 'num': return /[.eE]/.test(ast.v) ? ir.lit(Number(ast.v), 'double') : ir.lit(wholeOf(ast.v), 'int');
       case 'str': return ir.lit(ast.v, 'string');
       case 'bool': return ir.lit(ast.v, 'bool');
       case 'date': return dateLit(ast.v);
@@ -837,6 +837,10 @@ function valuesCtx(x) {
 
 // The model columns an expression names directly (not inside an aggregate or an iterator):
 // the columns of a boolean filter.
+// A whole number token: a BigInt past a double's exact range (and within 64 bits), so that a
+// neighbouring key is not the same number.
+const wholeOf = v => (Number.isSafeInteger(Number(v)) || BigInt(v) > 9223372036854775807n ? Number(v) : BigInt(v));
+
 // A call with fewer arguments than its function takes: DAX's error.
 function enough(ast) {
   const n = minArgs(ast.fn), got = (ast.args ?? []).filter(a => a && a.k !== 'empty').length;

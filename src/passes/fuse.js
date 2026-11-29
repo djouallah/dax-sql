@@ -118,7 +118,7 @@ export function text(x, ids) {
   const S = y => text(y, ids);
   switch (x.k) {
     case 'ref': return ids.has(x.col) ? `#${ids.get(x.col)}` : `@${x.col.id}`;
-    case 'lit': return `${x.t}:${JSON.stringify(x.v)}`;
+    case 'lit': return `${x.t}:${typeof x.v === 'bigint' ? `${x.v}n` : JSON.stringify(x.v)}`;
     case 'param': return `param:${x.t}:${x.v}`;
     case 'op': return `${x.op}(${x.a.map(S).join(',')})`;
     case 'fn': return `${x.name}(${x.a.map(S).join(',')})`;

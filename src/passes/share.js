@@ -114,7 +114,7 @@ function text(x, at, key) {
   const S = y => text(y, at, key);
   switch (x.k) {
     case 'ref': return at.has(x.col) ? `#${at.get(x.col)}` : `@${x.col.id}`;
-    case 'lit': return `${x.t}:${JSON.stringify(x.v)}`;
+    case 'lit': return `${x.t}:${typeof x.v === 'bigint' ? `${x.v}n` : JSON.stringify(x.v)}`;
     case 'param': return `param:${x.t}:${x.v}`;
     case 'op': case 'fn': return `${x.k}${x.op ?? x.name}(${x.a.map(S).join(',')})`;
     case 'pop': return `${x.op}${x.name ?? ''}${x.to ?? ''}:${x.t}(${x.a.map(S).join(',')})`;

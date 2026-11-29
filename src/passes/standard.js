@@ -424,8 +424,16 @@ function fn(x) {
     case 'abs': case 'sign': case 'sqrt': case 'exp': case 'ln': case 'log10': case 'power': return call(x.name, a, x.t);
     case 'log': return pop('div', [call('ln', [p], 'double'), call('ln', [q], 'double')], 'double');
     // DAX's MOD: the sign of the divisor.
-    case 'mod': return pop('sub', [p, pop('mul', [q, call('floor', [pop('div', [p, q], 'double')], 'double')], x.t)], x.t);
-    case 'quotient': return cast(call('trunc', [pop('div', [p, q], 'double')], 'double'), 'int');
+    case 'mod': {
+      // Whole operands stay whole: a double quotient loses the low bit of a key past 2^53.
+      if (p.t === 'int' && q.t === 'int' && x.t === 'int') {
+        const m = bind(call('mod', [p, q], 'int'), 'mdm'), z = lit(0, 'int');
+        const off = cond('or', [cond('and', [cond('lt', [m, z]), cond('gt', [q, z])]), cond('and', [cond('gt', [m, z]), cond('lt', [q, z])])]);
+        return caseOf([[off, pop('add', [m, q], 'int')]], m, 'int');
+      }
+      return pop('sub', [p, pop('mul', [q, call('floor', [pop('div', [p, q], 'double')], 'double')], x.t)], x.t);
+    }
+    case 'quotient': if (p.t === 'int' && q.t === 'int') return call('idiv', [p, q], 'int'); return cast(call('trunc', [pop('div', [p, q], 'double')], 'double'), 'int');
     case 'int': return cast(call('floor', [p], 'double'), 'int');
     // Half away from zero, of the value read to 15 digits (ROUND(1.005, 2) is 1.01: 1.005 is
     // 1.00499… in binary, which an engine's round takes down).

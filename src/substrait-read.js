@@ -287,7 +287,7 @@ export function readSubstrait(plan, model, options = {}) {
 // A Substrait literal as the plan's.
 function literalOf(l) {
   if ('null' in l) return lit(null, kindOf(l.null).t);
-  if ('i64' in l) return lit(Number(l.i64), 'int');
+  if ('i64' in l) return lit(Number.isSafeInteger(Number(l.i64)) ? Number(l.i64) : BigInt(l.i64), 'int');
   if ('fp64' in l) return lit(Number(l.fp64), 'double');
   if ('boolean' in l) return lit(l.boolean, 'bool');
   if ('string' in l) return lit(l.string, 'string');

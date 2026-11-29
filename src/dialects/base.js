@@ -34,6 +34,7 @@ export class Dialect {
     if (t === 'datetime' || t === 'date') return this.datetime(v);
     if (typeof v === 'boolean') return this.bool(v);
     if (typeof v === 'number') return this.num(v);
+    if (typeof v === 'bigint') return String(v);
     return this.str(v);
   }
 

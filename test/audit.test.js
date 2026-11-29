@@ -146,3 +146,8 @@ test('a series whose bounds read the row unnests: each row its own range, on eve
   for (const o of [{ correlated: true }, {}, { unnest: true }]) assert.deepEqual((await con.runAndReadAll(c.planSql(q, o).sql)).getRows(), want);
   assert.doesNotThrow(() => createCompiler({ tables: [] }, { dialect: 'tsql' }).compile(q));
 });
+
+test('NONVISUAL on a column the query does not group by is Power BI\'s error', () => {
+  const m = createCompiler({ tables: [{ name: 'T', columns: [{ name: 'a', type: 'int' }, { name: 'b', type: 'int' }] }] });
+  assert.throws(() => m.compile('EVALUATE SUMMARIZECOLUMNS(T[a], NONVISUAL(TREATAS({(1,2)}, T[a], T[b])), "n", COUNTROWS(T))'), { code: 'SEMANTIC' });
+});

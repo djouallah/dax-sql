@@ -1,3 +1,4 @@
+// expect: error
 // note: a NONVISUAL tuple on month and year, grouped by month only: the group is month 1, its measure is read over every year or only the tuple's
 EVALUATE
 SUMMARIZECOLUMNS('Date'[Month], NONVISUAL(TREATAS({(1, 2023)}, 'Date'[Month], 'Date'[Year])), "q", SUM(Sales[Quantity]))

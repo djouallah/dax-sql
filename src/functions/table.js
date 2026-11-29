@@ -539,6 +539,8 @@ function summarizeColumns(c, args, env) {
   // groups and the expressions, but are not part of that shadow: it covers their columns
   // too, with the values the other filters leave them, so ALLSELECTED takes them off.
   const nonvisual = ctx0.filters.filter(f => f.nonvisual);
+  // (Power BI: NONVISUAL is for the columns the query groups by.)
+  if (nonvisual.some(f => f.cols.some(x => !keyCols.includes(x)))) throw semantic('NONVISUAL function cannot be applied on non group-by columns.');
   const shadowCols = new Set([...keyCols, ...nonvisual.flatMap(f => f.cols)]);
   const shadow = { cols: shadowCols, src: null,
     ctx: new Ctx(ctx0.filters.filter(f => !f.nonvisual), ctx0.mods).remove(x => !shadowCols.has(x)) };

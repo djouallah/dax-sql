@@ -159,7 +159,9 @@ function ev(x, nulls) {
       if (a === undefined || b === undefined) return undefined;
       return b !== null && a === b ? null : a;
     }
-    case 'cast': case 'neg': { const v = ev(x.a[0], nulls); return v === null ? null : v === undefined ? undefined : x.op === 'neg' ? -v : v; }
+    // (A cast of a value is another value: CAST(0 AS VARCHAR) is '0', never 0; only NULL stays.)
+    case 'cast': { const v = ev(x.a[0], nulls); return v === null ? null : undefined; }
+    case 'neg': { const v = ev(x.a[0], nulls); return v === null ? null : v === undefined ? undefined : -v; }
     case 'call': { if (!STRICT.has(x.name)) return undefined; return A().some(v => v === null) ? null : undefined; }
     case 'in': { const v = ev(x.a[0], nulls); return v === null ? null : undefined; }
   }

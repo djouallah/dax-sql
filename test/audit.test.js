@@ -70,3 +70,12 @@ test('a whole number past 2^53 is exact: strict filter, MOD and QUOTIENT', async
   assert.deepEqual(await run('EVALUATE ROW("m",MOD(MAX(N[k]),2),"q",QUOTIENT(MAX(N[k]),1),"m2",MOD(-7,3),"m3",MOD(7,-3),"q2",QUOTIENT(-7,2))'),
     [[1n, 9007199254740993n, 2n, -2n, -3n]]);
 });
+
+test('a cast after a left join keeps the unmatched row on every plan route', async () => {
+  await con.run('CREATE TABLE U(k BIGINT, b BIGINT); INSERT INTO U VALUES (1,1),(1,2),(2,0),(NULL,3)');
+  const u = createCompiler({ tables: [{ name: 'U', columns: [{ name: 'k', type: 'int' }, { name: 'b', type: 'int' }] }] });
+  const q = `EVALUATE FILTER(GENERATEALL(SELECTCOLUMNS({1,2,99},"x",[Value]),
+    VAR v=[x] RETURN SELECTCOLUMNS(FILTER(U,U[k]==v),"y",U[b])), CONVERT(COALESCE([y],0),STRING)="0") ORDER BY [x]`;
+  for (const sql of [u.compile(q).sql, u.planSql(q).sql, u.planSql(q, { unnest: true }).sql])
+    assert.deepEqual((await con.runAndReadAll(sql)).getRows(), [[2n, 0n], [99n, null]]);
+});

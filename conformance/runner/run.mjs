@@ -47,6 +47,7 @@ const golden = q => {
   if (!goldens.has(k)) goldens.set(k, loadGoldens(q.model, q.family));
   return goldens.get(k)[q.id];
 };
+const strict = args.includes('--strict');
 
 // --- the adapter ---
 
@@ -105,11 +106,27 @@ function outcome(q) {
   if (g.error) return a.error && !a.unsupported ? { kind: 'match' } : { kind: 'invalid', detail: g.error };
   if (a.unsupported) return { kind: 'unsupported', detail: a.error };
   if (a.error) return { kind: 'error', detail: a.error };
+  if (strict && (!Array.isArray(a.rows) || !Array.isArray(a.columns) || a.columns.length !== g.columns.length
+    || !a.rows.every(row => Array.isArray(row) && row.length === g.columns.length))) {
+    return { kind: 'fail', detail: 'adapter result does not have the expected table shape' };
+  }
   if (sameRows(a.rows ?? [], g.rows, ordered(q.dax))) return { kind: 'match' };
   return { kind: 'fail', detail: `got ${JSON.stringify(a.rows).slice(0, 400)}\n    want ${JSON.stringify(g.rows).slice(0, 400)}` };
 }
 
 const KINDS = ['match', 'fail', 'error', 'unsupported', 'pending', 'invalid'];
+if (strict) {
+  const queriesReport = queries.map(q => {
+    const o = outcome(q);
+    return { id: q.key, outcome: o.kind === 'match' ? 'match' : 'notMatch', detail: o.detail ?? null };
+  });
+  const notMatch = queriesReport.filter(q => q.outcome === 'notMatch');
+  for (const q of notMatch) console.log(`NOT MATCH ${q.id}: ${q.detail}`);
+  const total = { match: queriesReport.length - notMatch.length, notMatch: notMatch.length };
+  console.log(`match ${total.match}, not match ${total.notMatch}`);
+  if (opt('report')) writeFileSync(opt('report'), JSON.stringify({ total, queries: queriesReport }, null, 1));
+  process.exit(adapterCode !== 0 || !queriesReport.length || total.notMatch ? 1 : 0);
+}
 const score = new Map();
 const report = [];
 let bad = adapterCode ? 1 : 0;

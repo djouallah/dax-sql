@@ -162,9 +162,8 @@ side holds a key the table lacks, a blank one too (`orphans`), whether the relat
 referential integrity or not (a flag of DirectQuery's), under the filters, row-level security and
 the row's own blanks; option `assumeIntegrity` leaves it out.
 `DISTINCTCOUNT` is `COUNTROWS(DISTINCT(...))`: it does not count it. Knowing whether the row is
-there takes a scan of each such table for the keys the dimension lacks; a statement that reads
-one table only (a dimension listed alone) is compiled again without it (`readsOneTable`), a
-departure from DAX: it lists the dimension's own rows.
+there takes a scan for missing keys unless the caller supplies relationship facts. DuckDB
+keeps that check for a dimension listed alone; other dialects still omit it for that case.
 
 A blank in a table filter must match the fact rows that have no row of the table, and a NULL
 stored in a column, so membership (`member`) is null-safe where both sides can be blank
@@ -446,11 +445,8 @@ those groups' keys. Otherwise they are the combinations of the keys' values (eac
 existing combinations, cross-joined) and the expressions are evaluated on each. `ROLLUPADDISSUBTOTAL` is a `UNION ALL` of the levels; each call is an axis,
 and the levels of several are crossed.
 
-**Text** is compared as the engine compares it (a departure from DAX, which compares without
-regard to case): by case on DuckDB, by the database's collation on T-SQL. A comparison,
-`IN`, a bind and a table filter's membership are plain SQL, as grouping, `DISTINCT` and the
-relationships' joins are. The engine can then use its statistics and hash joins on text, and a
-measure answers the same whether it is fused into a GROUP BY or stays a subquery. `SEARCH` and
+**Text:** DuckDB comparison predicates and `IN` on text use `COLLATE NOCASE`; T-SQL uses the
+database's collation. Grouping, `DISTINCT` and ordering still use native collation. `SEARCH` and
 `CONTAINSSTRING` are without regard to case, as they are defined.
 
 **One value as a table.** `VALUES(c)` under a bind on `c` is `onerow(v, exists)`, not a scan.
@@ -1005,7 +1001,7 @@ and gives each aggregate the filters that reach its table.
   - Filter tables, `ROLLUPADDISSUBTOTAL`/`ROLLUPGROUP`, and `ISINSCOPE` are supported.
   - A filter table wrapped in `NONVISUAL` filters the groups and the expressions, but is not
     part of the selection: `ALLSELECTED` removes it.
-- **No blank row in a statement that reads one table only** (a dimension listed alone): it
+- **Outside DuckDB, no blank row in a statement that reads one table only** (a dimension listed alone): it
   lists the dimension's own rows, without the scan of the facts that would tell whether DAX's
   blank row is there (The blank row). Any statement that reads a fact has it as Power BI does.
 - **Dates as numbers:** a date plus or minus whole days is a date; plus any other number, a

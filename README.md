@@ -8,8 +8,8 @@ Compiles a DAX or SQL query over a semantic model to one SQL `SELECT` for DuckDB
 
 DAX is tested against Power BI's answers ([conformance/](conformance/README.md)), SQL too, Apache Ossie's compliance cases among it; blanks are DAX's in SQL too (`NULL + 1` is 1, a NULL key meets a NULL key), as Power BI answers. Errors: `SYNTAX`, `SEMANTIC`, `UNSUPPORTED`, `INPUT`; `CATALOG` for semantic views. The API is a strict [contract](DESIGN.md#contract); the SQL it writes is not, and keeps getting better.
 
-## Departures from DAX, by design
+## Open compatibility gaps
 
-- Text is compared as the engine's collation does it (`"red"` is not `"Red"` on DuckDB); trailing spaces are dropped only in the columns `trailingSpaces` names (`trailingSpacesCheck()` finds them).
+- DuckDB text comparison predicates ignore case. Grouping and sorting still use the engine's collation; trailing spaces are dropped only in the columns `trailingSpaces` names (`trailingSpacesCheck()` finds them).
 - A column mixing numbers and text comes back as text; a date minus a date as days; `IFERROR` returns its first argument. Values come back unformatted; `FORMAT` is en-US, with a constant pattern. `PATH` walks at most 32 levels: a deeper row's path is blank.
-- A statement that reads one table only (a dimension listed alone) has no blank row; any that reads a fact has it as Power BI does.
+- Outside DuckDB, a dimension listed alone can omit the relationship's blank row.

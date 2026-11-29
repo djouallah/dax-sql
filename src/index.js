@@ -272,10 +272,10 @@ export function createCompiler(input, options = {}) {
     if (out) return out;
     const make = planned(opts);
     out = base.query(dax, make);
-    // A statement that reads one table only (a dimension listed alone) lists that table's rows,
+    // Outside DuckDB, a statement that reads one table only lists that table's rows,
     // with no blank row: the check for one reads the tables related to it, which the statement
     // does not (DESIGN.md).
-    if (out.some(r => r.one)) {
+    if (dialect.name !== 'duckdb' && out.some(r => r.one)) {
       const again = plainCompiler().query(dax, planned({ ...opts, blankRows: false }));
       out = out.map((r, n) => (r.one ? again[n] : r));
     }
@@ -338,7 +338,7 @@ export function createCompiler(input, options = {}) {
     // A statement that reads one table only: lowered again without the blank row, as compileAll.
     const lower1 = q => {
       const out = base.query(q, statements => statements.map(s => { const lw = new Lowerer(model, opts), p = lw.query(s); return { ...p, one: lw.readsOneTable() }; }));
-      if (!out.some(p => p.one)) return out;
+      if (dialect.name === 'duckdb' || !out.some(p => p.one)) return out;
       const again = plainCompiler().query(q, statements => statements.map(s => new Lowerer(model, { ...opts, blankRows: false }).query(s)));
       return out.map((p, n) => (p.one ? again[n] : p));
     };

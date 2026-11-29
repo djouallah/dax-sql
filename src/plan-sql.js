@@ -11,6 +11,7 @@ import { DaxError } from './errors.js';
 
 const EMPTY = new Map();
 const MANY = 'A table of multiple values was supplied where a single value was expected.';
+const textComparisons = new Set(['eq', 'ne', 'key', 'in', 'lt', 'le', 'gt', 'ge']);
 const lc = s => String(s).toLowerCase();
 const isQuery = s => /\bSELECT\b/i.test(s ?? '');
 // A partition's schemaName as the names it is a path of: a catalog's schema ("lh"."dbo", or lh.dbo
@@ -248,6 +249,8 @@ export class PlanSql {
       // that keeps a decimal times a double a decimal, Polars, casts it).
       const arith = x.op === 'add' || x.op === 'sub' || x.op === 'mul' || x.op === 'div';
       const A = x.a.map(v => this.scalar(v, scope, logic)).map((s, i) => (arith && this.d.operand ? this.d.operand(s, x.a[i].t, x.t) : s));
+      // A blank member's projected NULL can have an inferred integer SQL type even for a text key.
+      if (this.d.name === 'duckdb' && x.a[0]?.t === 'string' && textComparisons.has(x.op)) A[0] = `(CAST(${A[0]} AS VARCHAR) COLLATE NOCASE)`;
       const [a, b] = A;
       // A text constant that ends in a space, compared where the engine pads text with spaces: each
       // side with a character after it (TREATAS({"Desk Fan "}) is no "Desk Fan" in Power BI).

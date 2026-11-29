@@ -113,28 +113,26 @@ test('text in arithmetic is its number; TIME carries past 23 hours and 59 minute
   assert.ok(Object.values(p)[0] >= 1e10);
 });
 
-test('text is compared as the engine compares it (DuckDB: by case): a comparison, IN, a table filter', async () => {
+test('DuckDB compares text filters without regard to case', async () => {
   const colors = (await h.sql(`SELECT DISTINCT "Color" FROM "Product" WHERE "Color" IS NOT NULL`)).map(r => r.Color);
   const one = colors[0], other = one === one.toLowerCase() ? one.toUpperCase() : one.toLowerCase();
   assert.notEqual(one, other);
   const n = async f => Object.values((await h.run(`EVALUATE ROW("n", COUNTROWS(CALCULATETABLE(Product, ${f})))`))[0])[0];
   for (const f of [v => `Product[Color] = "${v}"`, v => `Product[Color] IN {"${v}"}`, v => `TREATAS({"${v}"}, Product[Color])`, v => `FILTER(ALL(Product[Color]), Product[Color] == "${v}")`]) {
     assert.ok(await n(f(one)) > 0, f(one));
-    assert.equal(await n(f(other)), null, f(other));
-    assert.doesNotMatch(h.dax.compile(`EVALUATE CALCULATETABLE(Product, ${f(other)})`).sql, /COLLATE|lower\(/i);
+    assert.equal(await n(f(other)), await n(f(one)), f(other));
   }
   // SEARCH and CONTAINSSTRING are without regard to case by definition.
-  const [r] = await h.run(`EVALUATE ROW("s", SEARCH("${other}", "${one}"), "c", CONTAINSSTRING("${one}", "${other}"))`);
-  assert.deepEqual(Object.values(r), [1, true]);
+  const [r] = await h.run(`EVALUATE ROW("s", SEARCH("${other}", "${one}"), "c", CONTAINSSTRING("${one}", "${other}"), "exact", EXACT("${one}", "${other}"))`);
+  assert.deepEqual(Object.values(r), [1, true, false]);
 });
 
-test('the blank row: a dimension listed alone has none, with no scan of the facts; with the facts it has the blank row, and the facts grouped by it the blank group', async () => {
+test('VALUES includes the orphan member with or without a fact measure; DISTINCT does not', async () => {
   // Customer 99 has sales and no row in Customer.
   const alone = `EVALUATE VALUES(Customer[City])`;
-  const { sql } = h.dax.compile(alone);
-  assert.doesNotMatch(sql, /"Sales"|UNION/, sql);
   const cities = (await h.sql(`SELECT DISTINCT "City" FROM "Customer"`)).map(r => r.City);
-  assert.deepEqual(sorted(await h.run(alone)).map(r => Object.values(r)[0]), sorted(cities.map(City => ({ City }))).map(r => r.City));
+  assert.deepEqual(new Set((await h.run(alone)).map(r => Object.values(r)[0])), new Set([...cities, null]));
+  assert.deepEqual(new Set((await h.run('EVALUATE DISTINCT(Customer[City])')).map(r => Object.values(r)[0])), new Set(cities));
   // With a fact's measure, the blank row is a value: the sales of the customer it lacks.
   const [blank] = await h.sql(`SELECT SUM(s."Amount") AS s FROM "Sales" s WHERE NOT EXISTS (SELECT 1 FROM "Customer" c WHERE c."CustomerKey" = s."CustomerKey")`);
   const listed = await h.run(`EVALUATE ADDCOLUMNS(VALUES(Customer[City]), "s", [Sales Amount])`);

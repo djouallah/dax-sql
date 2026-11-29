@@ -243,9 +243,7 @@ export class Lowerer {
   }
 
   // DAX's blank row: the row of blanks Power BI adds to a table on the one side of a
-  // relationship whose many side holds keys the table lacks (model.oneSides). A statement that
-  // reads one table only (a dimension listed alone) has none: knowing whether it is there takes
-  // a scan of the tables related to it (index.js compiles such a statement again without it).
+  // relationship whose many side holds keys the table lacks (model.oneSides).
   hasBlankRow(table) { return this.options.blankRows !== false && !this.options.assumeIntegrity && this.model.blankCapable(table, this.hint); }
 
   // The blank row under the filter context, when the table has one: a block over one row of

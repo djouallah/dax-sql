@@ -6,7 +6,8 @@ query in; the engine's rows out, compared with what Power BI answers.
 - **In:** `models/<model>/` (`model.bim` and its data as CSV), and `queries/<model>/<family>/<id>.dax`.
 - **Out:** the engine's adapter answers each query with `{ id, columns, rows }`, or `{ id, error }`.
 - **Expected:** `golden/`, Power BI's answers, written only by the `Oracle` workflow.
-- **Outcomes:** match, fail, error, unsupported, pending, invalid.
+- **DuckDB CI:** `--strict` reports only `match` or `notMatch`. Known lists never waive a difference. Missing/stale goldens, empty selections and adapter failures cannot pass.
+- **Other runners:** match, fail, error, unsupported, pending, invalid.
 
 Details, and how to run it: [CONTRACT.md](CONTRACT.md).
 

@@ -10,7 +10,7 @@ export function renames(root) {
   const R = (r, parent, outer = c => c) => {
     const maps = [];
     let rel;
-    const K = (k, i) => { const o = R(k, r, outer); maps[i] = o.map; return o.rel; };
+    const K = (k, i) => { const o = R(k, r.k === 'select' ? parent : r, outer); maps[i] = o.map; return o.rel; };   // (a filter is no cover: a distinct above it still reads every column below)
     switch (r.k) {
       case 'select': case 'distinct': case 'project': case 'aggregate': case 'window': case 'output': rel = { ...r, src: K(r.src, 0) }; break;
       case 'join': rel = { ...r, left: K(r.left, 0), right: K(r.right, 1) }; break;

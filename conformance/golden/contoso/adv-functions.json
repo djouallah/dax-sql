@@ -1,0 +1,4248 @@
+{
+ "adv-fn-accrint": {
+  "hash": "b91cc22f41d6c95bfd3411687365b535002072f6",
+  "columns": [
+   "[default]",
+   "[from first]",
+   "[basis1]"
+  ],
+  "rows": [
+   [
+    16.666666666666664,
+    16.666666666666664,
+    16.57608695652174
+   ]
+  ]
+ },
+ "adv-fn-accrint-long": {
+  "hash": "da2f5a8f2fe71615b5d355e5af1160b22fe17641",
+  "columns": [
+   "[q]",
+   "[a]"
+  ],
+  "rows": [
+   [
+    123.19444444444446,
+    123.01369863013699
+   ]
+  ]
+ },
+ "adv-fn-addmissingitems": {
+  "hash": "1a6774221ece6e92485bcaf11179bfb2fc3720e2",
+  "columns": [
+   "Product[Color]",
+   "[Returned]"
+  ],
+  "rows": [
+   [
+    "Black",
+    1
+   ],
+   [
+    "Blue",
+    2
+   ],
+   [
+    "Red",
+    1
+   ]
+  ]
+ },
+ "adv-fn-amordegrc": {
+  "hash": "70430eb63923c701c79c58501b402c564b1ede9d",
+  "columns": [
+   "[Value]",
+   "[dep]"
+  ],
+  "rows": [
+   [
+    0,
+    330
+   ],
+   [
+    1,
+    776
+   ],
+   [
+    2,
+    485
+   ],
+   [
+    3,
+    303
+   ],
+   [
+    4,
+    190
+   ],
+   [
+    5,
+    158
+   ],
+   [
+    6,
+    0
+   ]
+  ]
+ },
+ "adv-fn-amorlinc": {
+  "hash": "dbb6cce7d96c4de323657ac63b6f065101a17abf",
+  "columns": [
+   "[Value]",
+   "[dep]"
+  ],
+  "rows": [
+   [
+    0,
+    131.8032786885246
+   ],
+   [
+    1,
+    360.0
+   ],
+   [
+    2,
+    360.0
+   ],
+   [
+    3,
+    360.0
+   ],
+   [
+    4,
+    360.0
+   ],
+   [
+    5,
+    360.0
+   ],
+   [
+    6,
+    168.19672131147536
+   ],
+   [
+    7,
+    0.0
+   ],
+   [
+    8,
+    0.0
+   ]
+  ]
+ },
+ "adv-fn-and-or-blank": {
+  "hash": "567568cd7ba91ebee5621ccf143ad3ddde3ba914",
+  "columns": [
+   "[and]",
+   "[or]",
+   "[not]",
+   "[&&]",
+   "[||]",
+   "[num]",
+   "[zero]"
+  ],
+  "rows": [
+   [
+    false,
+    false,
+    true,
+    false,
+    true,
+    true,
+    false
+   ]
+  ]
+ },
+ "adv-fn-approximatedistinctcount": {
+  "hash": "3ebc8ceaea3305a852dd0673ffe11d61ffb41fce",
+  "columns": [
+   "Date[Year]",
+   "[exact]",
+   "[approx]"
+  ],
+  "rows": [
+   [
+    2023,
+    3,
+    3
+   ],
+   [
+    2024,
+    4,
+    4
+   ]
+  ]
+ },
+ "adv-fn-approximatedistinctcount-empty": {
+  "hash": "4529ac773232cfda8f58e28cbef50cbbe7fa7755",
+  "columns": [
+   "[none]",
+   "[blank col]"
+  ],
+  "rows": [
+   [
+    null,
+    3
+   ]
+  ]
+ },
+ "adv-fn-bitwise-edges": {
+  "hash": "c85b4c92eecfd12a50f2597e177d80a82eb41eb5",
+  "columns": [
+   "[and neg]",
+   "[or neg]",
+   "[xor neg]",
+   "[l63]",
+   "[l64]",
+   "[r neg]",
+   "[l negshift]",
+   "[r negshift]",
+   "[dec]"
+  ],
+  "rows": [
+   [
+    0,
+    -7,
+    -6,
+    -9223372036854775808,
+    1,
+    -4,
+    2,
+    8,
+    2
+   ]
+  ]
+ },
+ "adv-fn-blank-arithmetic": {
+  "hash": "5334694109d416ae9044793f10077f5628312423",
+  "columns": [
+   "[plus]",
+   "[times]",
+   "[minus]",
+   "[neg]",
+   "[div]",
+   "[date]",
+   "[pow]",
+   "[bb]"
+  ],
+  "rows": [
+   [
+    1,
+    true,
+    5,
+    true,
+    true,
+    "2024-01-01",
+    true,
+    true
+   ]
+  ]
+ },
+ "adv-fn-blank-column-aggregates": {
+  "hash": "8b09019591358072162ca2278ead52d6fb062294",
+  "columns": [
+   "[count]",
+   "[counta]",
+   "[countblank]",
+   "[min]",
+   "[mina]",
+   "[avg]",
+   "[avga]",
+   "[dc]",
+   "[dcnb]"
+  ],
+  "rows": [
+   [
+    4,
+    4,
+    1,
+    1,
+    1,
+    2.0,
+    2.0,
+    4,
+    3
+   ]
+  ]
+ },
+ "adv-fn-blank-comparisons": {
+  "hash": "72524ed43774cd68fcddc690f17207baa4871a3d",
+  "columns": [
+   "[=0]",
+   "[==0]",
+   "[=empty]",
+   "[==empty]",
+   "[<1]",
+   "[<-1]",
+   "[>-1]",
+   "[<>0]",
+   "[=false]"
+  ],
+  "rows": [
+   [
+    true,
+    false,
+    true,
+    false,
+    true,
+    false,
+    true,
+    false,
+    true
+   ]
+  ]
+ },
+ "adv-fn-calendar-datetime-bounds": {
+  "hash": "876233f673af775c1fdc2e5c0211a75a0b793b63",
+  "columns": [
+   "[Date]"
+  ],
+  "rows": [
+   [
+    "2024-02-28"
+   ],
+   [
+    "2024-02-29"
+   ],
+   [
+    "2024-03-01"
+   ]
+  ]
+ },
+ "adv-fn-calendar-reversed": {
+  "hash": "d701b642d0111860ad6e56aff4dc784bc1636a18",
+  "error": "Query (3, 10) The start date in Calendar function can not be later than the end date."
+ },
+ "adv-fn-ceiling-floor-signs": {
+  "hash": "66899990a62dff9590163f962e79e0a4b785c638",
+  "columns": [
+   "[c]",
+   "[c neg sig]",
+   "[f]",
+   "[f neg sig]",
+   "[c dec]",
+   "[c0]",
+   "[iso]",
+   "[iso sig]",
+   "[f mixed]"
+  ],
+  "rows": [
+   [
+    -2,
+    -4,
+    -4,
+    -2,
+    4.45,
+    0,
+    -4,
+    6,
+    -999
+   ]
+  ]
+ },
+ "adv-fn-closingbalanceweek-date-column": {
+  "hash": "8aca0dac40e90a3963e895b9e37b8577ae6aaf0f",
+  "error": "Query (3, 19) The last argument must be one of these keywords: DAY, MONTH, QUARTER, or YEAR."
+ },
+ "adv-fn-coalesce-edges": {
+  "hash": "4f520f29edc53ac5545c9910e2ab34a8367308f2",
+  "columns": [
+   "[allb]",
+   "[zero]",
+   "[empty]",
+   "[measure]"
+  ],
+  "rows": [
+   [
+    true,
+    0,
+    "",
+    -1
+   ]
+  ]
+ },
+ "adv-fn-columnstatistics": {
+  "hash": "57286e2d5d853bfab92a5a79cd0623f6c710575f",
+  "columns": [
+   "[Column]",
+   "[Cardinality]",
+   "[Max Length]"
+  ],
+  "rows": [
+   [
+    "CategoryKey",
+    3,
+    null
+   ],
+   [
+    "Color",
+    3,
+    5
+   ],
+   [
+    "Name",
+    5,
+    13
+   ],
+   [
+    "Price",
+    5,
+    null
+   ],
+   [
+    "PriceBand",
+    2,
+    4
+   ],
+   [
+    "ProductKey",
+    5,
+    null
+   ]
+  ]
+ },
+ "adv-fn-columnstatistics-in-filter": {
+  "hash": "6429a811ff2ed4d8136e9bac4c319904e84a2c61",
+  "error": "Query (3, 25) COLUMNSTATISTICS() cannot be used with a filter context."
+ },
+ "adv-fn-combinevalues-edges": {
+  "hash": "4afe0ae54f3610ebdadcc925aebe0d9a0ed35dff",
+  "columns": [
+   "[b]",
+   "[n]",
+   "[d]",
+   "[allb]"
+  ],
+  "rows": [
+   [
+    "a||c",
+    "1,2.5,TRUE",
+    "1/2/2024-x",
+    false
+   ]
+  ]
+ },
+ "adv-fn-concatenate-blank": {
+  "hash": "0d8b2ea94785bbbaea6cd192f2c33a3b3a3d7e3d",
+  "columns": [
+   "[b]",
+   "[isb]",
+   "[n]",
+   "[bool]",
+   "[amp]"
+  ],
+  "rows": [
+   [
+    null,
+    true,
+    "12",
+    "FALSEx",
+    true
+   ]
+  ]
+ },
+ "adv-fn-concatenatex-empty-and-numbers": {
+  "hash": "63ab6fa36b598dbc3dd2b85464a759a644e795f1",
+  "columns": [
+   "[empty]",
+   "[nums]",
+   "[blanks]"
+  ],
+  "rows": [
+   [
+    true,
+    "6.6667;16.6667;20;33.3333;33.3333;66.6667;266.6667;266.6667;333.3333;333.3333;666.6667",
+    ",1,1,2,4"
+   ]
+  ]
+ },
+ "adv-fn-concatenatex-order": {
+  "hash": "f1a1f2e84c5a855313be28755b2fd8cac7c5521f",
+  "columns": [
+   "[desc]",
+   "[two keys]",
+   "[nodelim]"
+  ],
+  "rows": [
+   [
+    "Road Bike, Mountain Bike, Helmet, Jersey, Cap",
+    "Black/Black/Blue/Red/Red",
+    "RedBlackBlue"
+   ]
+  ]
+ },
+ "adv-fn-contains-blank": {
+  "hash": "8cac213e4d3906b922f28ab8d2ce54b853aaa0dc",
+  "columns": [
+   "[row blank]",
+   "[row zero]",
+   "[contains]",
+   "[in]",
+   "[text in]"
+  ],
+  "rows": [
+   [
+    true,
+    false,
+    true,
+    false,
+    true
+   ]
+  ]
+ },
+ "adv-fn-containsstring-wildcards": {
+  "hash": "386447cc2ab4d2639bfa49c338dc74acbfda0a81",
+  "columns": [
+   "[star]",
+   "[q]",
+   "[case]",
+   "[esc]",
+   "[exact case]",
+   "[exact star]",
+   "[empty]",
+   "[blank]"
+  ],
+  "rows": [
+   [
+    true,
+    true,
+    true,
+    true,
+    false,
+    false,
+    true,
+    false
+   ]
+  ]
+ },
+ "adv-fn-convert-edges": {
+  "hash": "1cab27e459d74fc98422fca91149e3f24d1f045f",
+  "columns": [
+   "[text int]",
+   "[1.7]",
+   "[2.5]",
+   "[3.5]",
+   "[-2.5]",
+   "[date dbl]",
+   "[dt]",
+   "[bool]",
+   "[str]",
+   "[bad]"
+  ],
+  "rows": [
+   [
+    12,
+    2,
+    3,
+    4,
+    -3,
+    45292.0,
+    "2023-03-15 12:00:00",
+    1,
+    "1.5",
+    -1
+   ]
+  ]
+ },
+ "adv-fn-coupon-bases": {
+  "hash": "d7f5f266891718b9188097473f6fa68597d4c519",
+  "columns": [
+   "[Value]",
+   "[days]",
+   "[daybs]",
+   "[num]",
+   "[ncd]"
+  ],
+  "rows": [
+   [
+    0,
+    180.0,
+    70,
+    10,
+    "2024-08-31"
+   ],
+   [
+    1,
+    182.0,
+    71,
+    10,
+    "2024-08-31"
+   ],
+   [
+    2,
+    180.0,
+    71,
+    10,
+    "2024-08-31"
+   ],
+   [
+    3,
+    182.5,
+    71,
+    10,
+    "2024-08-31"
+   ],
+   [
+    4,
+    180.0,
+    70,
+    10,
+    "2024-08-31"
+   ]
+  ]
+ },
+ "adv-fn-currency-division-sum": {
+  "hash": "0dd9a06d9587e8dd8fca5f0486d8d00f8235e606",
+  "columns": [
+   "[sevenths]",
+   "[cur]",
+   "[avg]",
+   "[avgx]"
+  ],
+  "rows": [
+   [
+    875.7141,
+    875.7141,
+    557.2727,
+    185.7576
+   ]
+  ]
+ },
+ "adv-fn-currency-precision": {
+  "hash": "9181ecad49056fc2e6767b3b42ab713122231a60",
+  "columns": [
+   "[4dp]",
+   "[half]",
+   "[half2]",
+   "[neg]",
+   "[div]",
+   "[mul]",
+   "[text]"
+  ],
+  "rows": [
+   [
+    1.2346,
+    0.0001,
+    0.0001,
+    -1.2346,
+    3.3333,
+    2.25,
+    2.5
+   ]
+  ]
+ },
+ "adv-fn-customdata": {
+  "hash": "bcc5629c303ea9a939f123b3c11130e466811e09",
+  "columns": [
+   "[blank]",
+   "[len]"
+  ],
+  "rows": [
+   [
+    true,
+    null
+   ]
+  ]
+ },
+ "adv-fn-datatable-types": {
+  "hash": "da74c5d607dde1fc62163259a9d3840e5526572d",
+  "columns": [
+   "[n]",
+   "[c]",
+   "[b]",
+   "[d]",
+   "[s]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   [
+    1,
+    1.2346,
+    true,
+    "2024-02-29",
+    "a"
+   ],
+   [
+    3,
+    -0.5,
+    false,
+    "2024-01-01 13:30:00",
+    ""
+   ]
+  ]
+ },
+ "adv-fn-date-arithmetic": {
+  "hash": "1d125ad603e05ac78eca5d0cb8d134effc300a8e",
+  "columns": [
+   "[minus1]",
+   "[half]",
+   "[diff]",
+   "[days int]",
+   "[as num]",
+   "[cmp]",
+   "[neg]"
+  ],
+  "rows": [
+   [
+    "2024-02-29",
+    "2024-03-01 12:00:00",
+    "1900-01-28",
+    366,
+    45292.0,
+    true,
+    "1899-12-29"
+   ]
+  ]
+ },
+ "adv-fn-date-overflow": {
+  "hash": "99673a2de73f77edc15ae9a35ddb4c18a399721d",
+  "error": "Query (2, 70) An argument of function 'DATE' has the wrong data type or the result is too large or too small."
+ },
+ "adv-fn-date-parts-of-blank": {
+  "hash": "7c28b86916ac5cfc9c9a8e6e063454992ae88356",
+  "columns": [
+   "[year]",
+   "[month]",
+   "[day]",
+   "[quarter]",
+   "[hour]",
+   "[weekday]",
+   "[weeknum]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ "adv-fn-date-parts-of-numbers-text": {
+  "hash": "b567af80219c7a279cad4a7edbabd1e04e70a98d",
+  "columns": [
+   "[y num]",
+   "[m num]",
+   "[d text]",
+   "[h frac]",
+   "[min frac]",
+   "[sec round]",
+   "[neg]"
+  ],
+  "rows": [
+   [
+    2024,
+    2,
+    29,
+    18,
+    1,
+    59,
+    1899
+   ]
+  ]
+ },
+ "adv-fn-date-year-range": {
+  "hash": "e850c9726380592b857a2aaa9c637a5eb1136e9d",
+  "columns": [
+   "[10000]",
+   "[neg]",
+   "[9999]"
+  ],
+  "rows": [
+   [
+    null,
+    "1899-01-01",
+    "9999-12-31"
+   ]
+  ]
+ },
+ "adv-fn-dateadd-month-ends": {
+  "hash": "e1b5dc2a056ffaefed9b87c8185d56d6d047774e",
+  "columns": [
+   "[mar31-1m]",
+   "[feb29+1y]",
+   "[q]"
+  ],
+  "rows": [
+   [
+    "2024-02-29",
+    "2023-02-28",
+    92
+   ]
+  ]
+ },
+ "adv-fn-dateadd-off-table": {
+  "hash": "cf01a6667bdb948a776837c2be656b89941e1408",
+  "columns": [
+   "[prev]",
+   "[next]",
+   "[sales]"
+  ],
+  "rows": [
+   [
+    21,
+    null,
+    4120.0
+   ]
+  ]
+ },
+ "adv-fn-datediff-blank": {
+  "hash": "6d9603ac2bc56c5306e5eef342c53dd7767d392c",
+  "columns": [
+   "[start]",
+   "[end]",
+   "[both]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    true
+   ]
+  ]
+ },
+ "adv-fn-datediff-intervals": {
+  "hash": "f683d34376ec16fa20b4e4e73e8692094b28e6db",
+  "columns": [
+   "[sec]",
+   "[min]",
+   "[hour]",
+   "[day]",
+   "[week]",
+   "[month]",
+   "[quarter]",
+   "[year]",
+   "[back]"
+  ],
+  "rows": [
+   [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    -14
+   ]
+  ]
+ },
+ "adv-fn-datesbetween-blank-bounds": {
+  "hash": "1f5278092bebe75ccfdb8992df8b2263f6a9c8d8",
+  "columns": [
+   "[blank start]",
+   "[blank end]",
+   "[reversed]"
+  ],
+  "rows": [
+   [
+    10,
+    7,
+    null
+   ]
+  ]
+ },
+ "adv-fn-datesinperiod-negative": {
+  "hash": "1bca03486931815ff5a4c2bda50dcb193fc68350",
+  "columns": [
+   "[back]",
+   "[fwd]",
+   "[year]",
+   "[first]"
+  ],
+  "rows": [
+   [
+    31,
+    29,
+    2410.0,
+    "2023-03-01"
+   ]
+  ]
+ },
+ "adv-fn-dateswtd-date-column": {
+  "hash": "680b09923dbadfc5de675820a47ca56d5fc665e1",
+  "error": "Query (3, 54) DATESWTD's parameter 1 must be a calendar reference."
+ },
+ "adv-fn-depreciation-edges": {
+  "hash": "9829e77d048ce10d5f223104dc0d87fa8523d1d1",
+  "columns": [
+   "[db month]",
+   "[db last]",
+   "[ddb factor]",
+   "[vdb noswitch]",
+   "[vdb switch]",
+   "[vdb frac]",
+   "[sln0]"
+  ],
+  "rows": [
+   [
+    186083.33333333334,
+    15845.098473848073,
+    306.0,
+    329.1456000000005,
+    329.1456000000001,
+    432.0,
+    -1.0
+   ]
+  ]
+ },
+ "adv-fn-detailrows": {
+  "hash": "6f5958c84b4b59fa69604930e39309910979a269",
+  "columns": [
+   "[all]",
+   "[2024]"
+  ],
+  "rows": [
+   [
+    11,
+    6
+   ]
+  ]
+ },
+ "adv-fn-distributions-pdf-cdf": {
+  "hash": "42191458ef92b4025293c806bdda03e818b647f2",
+  "columns": [
+   "[norm pdf]",
+   "[norm cdf]",
+   "[expon0]",
+   "[poisson0]",
+   "[poisson cum]",
+   "[beta bounds]",
+   "[tdist]",
+   "[chisq]"
+  ],
+  "rows": [
+   [
+    0.3989422804014327,
+    0.9750021048517795,
+    1.0,
+    0.1353352832366127,
+    0.8571234604985469,
+    0.5390946502057612,
+    0.1955011094778853,
+    0.5
+   ]
+  ]
+ },
+ "adv-fn-divide-edges": {
+  "hash": "01cbae75cb2a57021cd011a3be521c64da67ddd7",
+  "columns": [
+   "[1/0]",
+   "[alt]",
+   "[0/0]",
+   "[b/1]",
+   "[1/b]",
+   "[b/b]",
+   "[neg]"
+  ],
+  "rows": [
+   [
+    null,
+    -1.0,
+    -2.0,
+    null,
+    -3.0,
+    null,
+    -3.5
+   ]
+  ]
+ },
+ "adv-fn-edate-edges": {
+  "hash": "218eefdada9e4c95e6fddbbc6dd92a1a0b6381d5",
+  "columns": [
+   "[jan31]",
+   "[feb29]",
+   "[mar31]",
+   "[frac]",
+   "[time]",
+   "[blank]"
+  ],
+  "rows": [
+   [
+    "2024-02-29",
+    "2025-02-28",
+    "2024-02-29",
+    "2024-03-15",
+    "2024-02-15",
+    null
+   ]
+  ]
+ },
+ "adv-fn-empty-aggregates": {
+  "hash": "26703e9eee6640cbd8c58f6e3b300ff1bc82c653",
+  "columns": [
+   "[sum]",
+   "[avg]",
+   "[count]",
+   "[rows]",
+   "[product]",
+   "[countblank]"
+  ],
+  "rows": [
+   [
+    true,
+    true,
+    true,
+    true,
+    true,
+    null
+   ]
+  ]
+ },
+ "adv-fn-eomonth-edges": {
+  "hash": "6e919e958c5f37767679d153cd42060f7ce2364b",
+  "columns": [
+   "[feb]",
+   "[frac]",
+   "[fracneg]",
+   "[neg]",
+   "[zero]",
+   "[text]",
+   "[blank]"
+  ],
+  "rows": [
+   [
+    "2024-02-29",
+    "2024-03-31",
+    "2023-11-30",
+    "2023-02-28",
+    "2023-02-28",
+    "2024-01-31",
+    null
+   ]
+  ]
+ },
+ "adv-fn-evaluateandlog-passthrough": {
+  "hash": "ab5a31c7f0b8bb5eb5762858736231fb99b64fcd",
+  "columns": [
+   "Product[Color]",
+   "[s]",
+   "[l]"
+  ],
+  "rows": [
+   [
+    "Black",
+    1600.0,
+    2
+   ],
+   [
+    "Blue",
+    180.0,
+    9
+   ],
+   [
+    "Red",
+    4350.0,
+    11
+   ]
+  ]
+ },
+ "adv-fn-even-odd-signs": {
+  "hash": "62d3a1903978d2e14c26a9a8f915332765792aff",
+  "columns": [
+   "[even-1.5]",
+   "[odd-1.5]",
+   "[odd0]",
+   "[even0]",
+   "[even3]",
+   "[odd2]",
+   "[even blank]"
+  ],
+  "rows": [
+   [
+    -2.0,
+    -3.0,
+    1,
+    0,
+    4,
+    3,
+    null
+   ]
+  ]
+ },
+ "adv-fn-exact-edges": {
+  "hash": "90e6c46446064799e519543c9cd5b42715e4f847",
+  "columns": [
+   "[blank empty]",
+   "[case]",
+   "[num text]",
+   "[dec]",
+   "[spaces]",
+   "[bb]"
+  ],
+  "rows": [
+   [
+    true,
+    false,
+    true,
+    true,
+    false,
+    true
+   ]
+  ]
+ },
+ "adv-fn-except-intersect-duplicates": {
+  "hash": "c713ca29c306ef5ad051b3e10971a826ef429265",
+  "columns": [
+   "[except]",
+   "[intersect]",
+   "[distinct except]",
+   "[blank]"
+  ],
+  "rows": [
+   [
+    3,
+    2,
+    2,
+    1
+   ]
+  ]
+ },
+ "adv-fn-externalmeasure": {
+  "hash": "229d861832b80b0ab6d36296577f1d7c95326ce8",
+  "error": "Query (3, 19) Failed to resolve name '<ccon>EXTERNALMEASURE</ccon>'. It is not a valid table, variable, or function name."
+ },
+ "adv-fn-fact-combin-edges": {
+  "hash": "ed84dbff53c54765e76727a13177d0eff744cd41",
+  "columns": [
+   "[fact0]",
+   "[fact2.9]",
+   "[fact170]",
+   "[factneg]",
+   "[combin dec]",
+   "[combina00]",
+   "[permut0]",
+   "[combin bad]"
+  ],
+  "rows": [
+   [
+    1.0,
+    2.0,
+    true,
+    -1.0,
+    165.0,
+    1.0,
+    1.0,
+    -1.0
+   ]
+  ]
+ },
+ "adv-fn-find-edges": {
+  "hash": "9d89233a7067809cf78c1e457c2886924e0ac154",
+  "columns": [
+   "[case]",
+   "[nocase]",
+   "[wild]",
+   "[start]",
+   "[empty]",
+   "[blank within]",
+   "[num]"
+  ],
+  "rows": [
+   [
+    2,
+    0,
+    2,
+    3,
+    1,
+    -1,
+    3
+   ]
+  ]
+ },
+ "adv-fn-find-start-past-end": {
+  "hash": "6d70034c4ffead4fb61d43e49c045f7cc8b22158",
+  "columns": [
+   "[x]",
+   "[nf]"
+  ],
+  "rows": [
+   [
+    -99,
+    -1
+   ]
+  ]
+ },
+ "adv-fn-firstnonblank-lastnonblank": {
+  "hash": "dcb9a81dd3211f9c61a6a1459c7159b365b2cfbb",
+  "columns": [
+   "Date[Year]",
+   "[first]",
+   "[last]",
+   "[first val]",
+   "[last val]"
+  ],
+  "rows": [
+   [
+    2023,
+    "2023-01-15",
+    "2023-02-15",
+    1000.0,
+    1
+   ],
+   [
+    2024,
+    "2024-01-10",
+    "2024-03-20",
+    2000.0,
+    1
+   ]
+  ]
+ },
+ "adv-fn-fixed-edges": {
+  "hash": "56c177368aab41057c4727d77ce29873dbf9a5c3",
+  "columns": [
+   "[default]",
+   "[neg]",
+   "[nocomma]",
+   "[half]",
+   "[neghalf]",
+   "[zero]",
+   "[blank]",
+   "[big]"
+  ],
+  "rows": [
+   [
+    "1,234.57",
+    "1,200",
+    "1234567.9",
+    "3",
+    "-3",
+    "0.00",
+    "0.00",
+    "1,000,000,000,000,000.00"
+   ]
+  ]
+ },
+ "adv-fn-format-edges": {
+  "hash": "48eb82aa4e0288cf257ff4f43e59be849ecf4596",
+  "columns": [
+   "[blank]",
+   "[negzero]",
+   "[half]",
+   "[half3]",
+   "[pct]",
+   "[gen]",
+   "[bool]",
+   "[date]",
+   "[sections]",
+   "[zero]"
+  ],
+  "rows": [
+   [
+    "",
+    "0.00",
+    "3",
+    "4",
+    "13%",
+    "1E+15",
+    "True",
+    "Thursday Feb 29 2024",
+    "(5)",
+    "zero"
+   ]
+  ]
+ },
+ "adv-fn-gcd-lcm-edges": {
+  "hash": "24c995219d74a61d44d1c1a449dd975a67fb7f20",
+  "columns": [
+   "[gcd0]",
+   "[gcd dec]",
+   "[lcm0]",
+   "[lcm]",
+   "[gcd neg]"
+  ],
+  "rows": [
+   [
+    5,
+    1,
+    0,
+    12,
+    -1
+   ]
+  ]
+ },
+ "adv-fn-generateseries-dates": {
+  "hash": "b55020fef00f647f6c0bc08ab99da6766d385618",
+  "columns": [
+   "[Value]"
+  ],
+  "rows": [
+   [
+    "2024-02-27"
+   ],
+   [
+    "2024-02-27 12:00:00"
+   ],
+   [
+    "2024-02-28"
+   ],
+   [
+    "2024-02-28 12:00:00"
+   ],
+   [
+    "2024-02-29"
+   ],
+   [
+    "2024-02-29 12:00:00"
+   ],
+   [
+    "2024-03-01"
+   ]
+  ]
+ },
+ "adv-fn-generateseries-edges": {
+  "hash": "87b7399332ade982e359ba32c7080ce95589d301",
+  "error": "Query (2, 223) GenerateSeries function cannot have an IncrementValue less than or equal to zero."
+ },
+ "adv-fn-generateseries-zero-step": {
+  "hash": "c1c448771d876b2820a4f76a4b77d03e99943422",
+  "error": "Query (3, 10) GenerateSeries function cannot have an IncrementValue less than or equal to zero."
+ },
+ "adv-fn-geomean-edges": {
+  "hash": "9007c80577dc619464916dbb85aff29f84735c75",
+  "columns": [
+   "[with zero]",
+   "[blanks]",
+   "[neg]"
+  ],
+  "rows": [
+   [
+    0.0,
+    1.681792830507429,
+    0.0
+   ]
+  ]
+ },
+ "adv-fn-groupby-currentgroup": {
+  "hash": "5f73f2b93e26725db4d80b2b4162b771ba08a171",
+  "columns": [
+   "Product[Color]",
+   "[max]",
+   "[n]",
+   "[total]"
+  ],
+  "rows": [
+   [
+    "Black",
+    800.0,
+    2,
+    1720.0
+   ],
+   [
+    "Blue",
+    20.0,
+    1,
+    40.0
+   ],
+   [
+    "Red",
+    1000.0,
+    2,
+    2100.0
+   ]
+  ]
+ },
+ "adv-fn-groupcrossapply": {
+  "hash": "e6761beeb1d1a5851e08f208f01eb9a8fedd806d",
+  "columns": [
+   "Product[Color]",
+   "Customer[City]",
+   "[Sales]",
+   "[Products]"
+  ],
+  "rows": [
+   [
+    "Blue",
+    "Paris",
+    160.0,
+    1
+   ],
+   [
+    "Blue",
+    "Rome",
+    20.0,
+    1
+   ],
+   [
+    "Red",
+    "Paris",
+    3300.0,
+    2
+   ],
+   [
+    "Red",
+    "Rome",
+    null,
+    2
+   ]
+  ]
+ },
+ "adv-fn-hash-distinct": {
+  "hash": "7135575d285ae96e0a43cbd20f329450e3d2e272",
+  "columns": [
+   "[hashes]",
+   "[pairs]"
+  ],
+  "rows": [
+   [
+    3,
+    5
+   ]
+  ]
+ },
+ "adv-fn-hash-equalities": {
+  "hash": "f4dce0a5b611d3cd1e191cb9610eb6f95cad8ca0",
+  "columns": [
+   "[case]",
+   "[trail]",
+   "[lead]",
+   "[int-text]",
+   "[int-bool]",
+   "[order]",
+   "[same]"
+  ],
+  "rows": [
+   [
+    true,
+    true,
+    false,
+    false,
+    false,
+    false,
+    true
+   ]
+  ]
+ },
+ "adv-fn-if-blank-condition": {
+  "hash": "1aa07d9e74e9fabd42a68a2a1849aab9f1b8d02f",
+  "columns": [
+   "[blank]",
+   "[zero]",
+   "[num]",
+   "[neg]",
+   "[no else]",
+   "[eager]"
+  ],
+  "rows": [
+   [
+    2,
+    2,
+    1,
+    1,
+    true,
+    2
+   ]
+  ]
+ },
+ "adv-fn-ignore": {
+  "hash": "ca09ecc4c6b240db3e9c717299c50e914302712c",
+  "columns": [
+   "Customer[Customer]",
+   "[Sales]",
+   "[Rows]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    2000.0,
+    1
+   ],
+   [
+    "Bob",
+    1850.0,
+    1
+   ],
+   [
+    "Chloe",
+    2260.0,
+    1
+   ],
+   [
+    "Erin",
+    20.0,
+    1
+   ]
+  ]
+ },
+ "adv-fn-ignore-only": {
+  "hash": "b7be6ce9775fc22be36b18027e1ebdab02cf5028",
+  "columns": [
+   "Customer[Customer]",
+   "[Sales]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    2000.0
+   ],
+   [
+    "Bob",
+    1850.0
+   ],
+   [
+    "Chloe",
+    2260.0
+   ],
+   [
+    "Dan",
+    null
+   ],
+   [
+    "Erin",
+    20.0
+   ]
+  ]
+ },
+ "adv-fn-ignore-outside-summarizecolumns": {
+  "hash": "b0fa3d51c7dbd8a6cd80920ae9d9fd802cce649f",
+  "error": "Query (3, 54) IGNORE function can only be used in the SUMMARIZECOLUMNS function."
+ },
+ "adv-fn-int-trunc": {
+  "hash": "8de68313b254039123af0a74f563ede94fa96dc4",
+  "columns": [
+   "[int]",
+   "[trunc]",
+   "[t2]",
+   "[tneg]",
+   "[int big]",
+   "[blank]"
+  ],
+  "rows": [
+   [
+    -2,
+    -1.0,
+    1.23,
+    1200,
+    1000000000000000,
+    null
+   ]
+  ]
+ },
+ "adv-fn-int64-overflow": {
+  "hash": "ab301afa469af5c6837fb89ff44c62f1b980312e",
+  "columns": [
+   "[max]",
+   "[plus1]",
+   "[times]",
+   "[neg]"
+  ],
+  "rows": [
+   [
+    9223372036854775807,
+    -9223372036854775808,
+    -9223372036854775808,
+    -9223372036854775808
+   ]
+  ]
+ },
+ "adv-fn-inverse-distributions-bounds": {
+  "hash": "e4e2c5d0874670e3a2836fff9a0aaa81afef372b",
+  "columns": [
+   "[norm.inv0]",
+   "[norm.s.inv1]",
+   "[norm.s.inv.5]",
+   "[t.inv.2t]",
+   "[chisq.inv.rt]",
+   "[beta.inv]",
+   "[conf.t1]",
+   "[conf.norm]"
+  ],
+  "rows": [
+   [
+    -999.0,
+    -999.0,
+    0.0,
+    2.2281388519862744,
+    3.8414588206941236,
+    1.771455136264779,
+    -999.0,
+    0.6929519121748386
+   ]
+  ]
+ },
+ "adv-fn-ipmt-ppmt-edges": {
+  "hash": "5e4ec02f9a0996c324f0ad7b02cfde2a4c4bf609",
+  "columns": [
+   "[ipmt1]",
+   "[ipmt1 t1]",
+   "[ppmt12]",
+   "[ipmt bad]",
+   "[ispmt]",
+   "[cumipmt t1]"
+  ],
+  "rows": [
+   [
+    -9.999999999999998,
+    0.0,
+    -87.9690977013284,
+    -1.0,
+    -10.0,
+    -55.62917241594084
+   ]
+  ]
+ },
+ "adv-fn-is-functions-blank": {
+  "hash": "13321d7193c64190d2b0aeeabc980561cd362768",
+  "columns": [
+   "[isnumber]",
+   "[istext]",
+   "[istext b]",
+   "[isnontext]",
+   "[islogical]",
+   "[iseven]",
+   "[isodd]",
+   "[iseven dec]",
+   "[isblank empty]"
+  ],
+  "rows": [
+   [
+    false,
+    true,
+    false,
+    true,
+    false,
+    true,
+    true,
+    false,
+    false
+   ]
+  ]
+ },
+ "adv-fn-isafter": {
+  "hash": "c7f6df1c5d6e4571f43876cb307b9514073b13d4",
+  "columns": [
+   "Product[ProductKey]",
+   "Product[Name]",
+   "Product[Color]",
+   "Product[CategoryKey]",
+   "Product[Price]",
+   "Product[PriceBand]"
+  ],
+  "rows": [
+   [
+    1,
+    "Road Bike",
+    "Red",
+    1,
+    1000.0,
+    "High"
+   ],
+   [
+    2,
+    "Mountain Bike",
+    "Black",
+    1,
+    800.0,
+    "High"
+   ]
+  ]
+ },
+ "adv-fn-isafter-blank": {
+  "hash": "5d20b7a560f2ebd90ae0471c5cde6281b648fa86",
+  "columns": [
+   "[b0]",
+   "[0b]",
+   "[neg-b]",
+   "[bb]",
+   "[text]"
+  ],
+  "rows": [
+   [
+    false,
+    true,
+    false,
+    false,
+    true
+   ]
+  ]
+ },
+ "adv-fn-isafter-desc": {
+  "hash": "0231fdc63812d850b72ee98cf3da87ba3980a8c0",
+  "columns": [
+   "Product[Price]"
+  ],
+  "rows": [
+   [
+    20.0
+   ],
+   [
+    50.0
+   ]
+  ]
+ },
+ "adv-fn-isafter-multi": {
+  "hash": "6671907024c11826bf0dad4df94c7140a042f111",
+  "columns": [
+   "Date[Year]",
+   "Date[Month]"
+  ],
+  "rows": [
+   [
+    2023,
+    12
+   ],
+   [
+    2024,
+    1
+   ],
+   [
+    2024,
+    2
+   ],
+   [
+    2024,
+    3
+   ],
+   [
+    2024,
+    6
+   ],
+   [
+    2024,
+    7
+   ]
+  ]
+ },
+ "adv-fn-isboolean": {
+  "hash": "5cfebb4d78983b38df6215f3b52a9591ca512589",
+  "columns": [
+   "[t]",
+   "[cmp]",
+   "[n]",
+   "[s]",
+   "[b]"
+  ],
+  "rows": [
+   [
+    true,
+    true,
+    false,
+    false,
+    false
+   ]
+  ]
+ },
+ "adv-fn-iscurrency": {
+  "hash": "c50908b6f409977421cb424e5ea5c56bc77ae4ad",
+  "columns": [
+   "[sum]",
+   "[times2]",
+   "[div]",
+   "[dbl]"
+  ],
+  "rows": [
+   [
+    true,
+    true,
+    true,
+    false
+   ]
+  ]
+ },
+ "adv-fn-isdatetime": {
+  "hash": "ffcf7cfe371bba133ae300d43d2389b3b9f3e411",
+  "columns": [
+   "[d]",
+   "[col]",
+   "[n]",
+   "[s]",
+   "[b]",
+   "[t]"
+  ],
+  "rows": [
+   [
+    true,
+    true,
+    false,
+    false,
+    false,
+    true
+   ]
+  ]
+ },
+ "adv-fn-isdecimal": {
+  "hash": "ba124f1814e4119dc6d6a7d5d9788389096a3934",
+  "columns": [
+   "[amount]",
+   "[currency]",
+   "[price]",
+   "[lit]",
+   "[int]",
+   "[b]"
+  ],
+  "rows": [
+   [
+    true,
+    true,
+    false,
+    false,
+    false,
+    false
+   ]
+  ]
+ },
+ "adv-fn-isdouble": {
+  "hash": "0703881dfd07f6008c4dffed96cf5ad272a993ac",
+  "columns": [
+   "[price]",
+   "[lit]",
+   "[int]",
+   "[div]",
+   "[divide]",
+   "[amount]"
+  ],
+  "rows": [
+   [
+    true,
+    true,
+    false,
+    true,
+    true,
+    false
+   ]
+  ]
+ },
+ "adv-fn-iserror-iferror": {
+  "hash": "ec6c35fa77919a05e95a081508e6418db6639d92",
+  "columns": [
+   "[value]",
+   "[error]",
+   "[inf]",
+   "[blank]",
+   "[iferror blank]",
+   "[iferror]",
+   "[date]"
+  ],
+  "rows": [
+   [
+    true,
+    true,
+    true,
+    false,
+    true,
+    7,
+    true
+   ]
+  ]
+ },
+ "adv-fn-isint64": {
+  "hash": "d3b6a974c0158f48e98f9ac35b4e8a908ac6b8cf",
+  "columns": [
+   "[qty]",
+   "[rows]",
+   "[int]",
+   "[dec]",
+   "[whole]",
+   "[b]"
+  ],
+  "rows": [
+   [
+    true,
+    true,
+    true,
+    false,
+    true,
+    false
+   ]
+  ]
+ },
+ "adv-fn-isinteger": {
+  "hash": "398a0eaa6642e6fa335b55f89ad4c9f86be613c7",
+  "columns": [
+   "[plus]",
+   "[datediff]",
+   "[price]",
+   "[round]"
+  ],
+  "rows": [
+   [
+    true,
+    true,
+    false,
+    false
+   ]
+  ]
+ },
+ "adv-fn-isnumeric": {
+  "hash": "7cbcdf5b6b35b44779c8aee63edce92168f1e645",
+  "columns": [
+   "[i]",
+   "[d]",
+   "[c]",
+   "[s]",
+   "[bool]",
+   "[date]",
+   "[b]"
+  ],
+  "rows": [
+   [
+    true,
+    true,
+    true,
+    false,
+    false,
+    false,
+    false
+   ]
+  ]
+ },
+ "adv-fn-isonorafter-desc": {
+  "hash": "cbc3760089a1041e47791b047c7d76f60c2b5db3",
+  "columns": [
+   "Date[Year]",
+   "Date[Month]"
+  ],
+  "rows": [
+   [
+    2023,
+    1
+   ],
+   [
+    2023,
+    2
+   ],
+   [
+    2023,
+    6
+   ],
+   [
+    2023,
+    12
+   ],
+   [
+    2024,
+    1
+   ],
+   [
+    2024,
+    2
+   ]
+  ]
+ },
+ "adv-fn-isstring": {
+  "hash": "308f968eec7cc50627969631d18dc6f4199808e9",
+  "columns": [
+   "[s]",
+   "[empty]",
+   "[n]",
+   "[b]",
+   "[col]",
+   "[concat]"
+  ],
+  "rows": [
+   [
+    true,
+    true,
+    false,
+    false,
+    true,
+    true
+   ]
+  ]
+ },
+ "adv-fn-istype-row-context": {
+  "hash": "44002285f29e2cdb027d15a979341f4c3c0f7bd4",
+  "columns": [
+   "Product[ProductKey]",
+   "Product[Name]",
+   "Product[Color]",
+   "Product[CategoryKey]",
+   "Product[Price]",
+   "Product[PriceBand]",
+   "[s]",
+   "[dbl]",
+   "[int]",
+   "[num]"
+  ],
+  "rows": [
+   [
+    1,
+    "Road Bike",
+    "Red",
+    1,
+    1000.0,
+    "High",
+    true,
+    true,
+    true,
+    false
+   ],
+   [
+    2,
+    "Mountain Bike",
+    "Black",
+    1,
+    800.0,
+    "High",
+    true,
+    true,
+    true,
+    false
+   ],
+   [
+    3,
+    "Jersey",
+    "Red",
+    2,
+    50.0,
+    "Low",
+    true,
+    true,
+    true,
+    false
+   ],
+   [
+    4,
+    "Cap",
+    "Blue",
+    2,
+    20.0,
+    "Low",
+    true,
+    true,
+    true,
+    false
+   ],
+   [
+    5,
+    "Helmet",
+    "Black",
+    3,
+    60.0,
+    "Low",
+    true,
+    true,
+    true,
+    false
+   ]
+  ]
+ },
+ "adv-fn-left-right-edges": {
+  "hash": "d212009d8e48bac6f9e51f1160891ab15d27bb2b",
+  "columns": [
+   "[l]",
+   "[r]",
+   "[l0]",
+   "[l9]",
+   "[rnum]",
+   "[lb]",
+   "[ldec]",
+   "[lneg]"
+  ],
+  "rows": [
+   [
+    "a",
+    "c",
+    "",
+    "abc",
+    "45",
+    null,
+    "1.5",
+    "err"
+   ]
+  ]
+ },
+ "adv-fn-len-of-numbers": {
+  "hash": "dbb7d524837dfd6edf3ec9fc2a8e919d35e1ac03",
+  "columns": [
+   "[dec]",
+   "[third]",
+   "[big]",
+   "[tiny]",
+   "[bool]",
+   "[blank]",
+   "[cur]"
+  ],
+  "rows": [
+   [
+    3,
+    17,
+    5,
+    9,
+    4,
+    null,
+    3
+   ]
+  ]
+ },
+ "adv-fn-linest": {
+  "hash": "3323d42a98c9e346d6fbb3c4ff4850205940ba4b",
+  "columns": [
+   "[Slope]",
+   "[Intercept]",
+   "[R2]",
+   "[Rows]"
+  ],
+  "rows": [
+   [
+    -145.49999999999997,
+    848.2727272727273,
+    0.1077251784450417,
+    9.0
+   ]
+  ]
+ },
+ "adv-fn-linest-no-constant": {
+  "hash": "5fde52a15943d41b5dddbf83cfe9205c75fd63d1",
+  "error": "Query (2, 98) Column '<oii>Intercept</oii>' cannot be found or may not be used in this expression."
+ },
+ "adv-fn-linest-two-x": {
+  "hash": "55e8499a6830bc6e037b58b430ae75eaef6e4513",
+  "columns": [
+   "[Slope1]",
+   "[Slope2]",
+   "[Intercept]",
+   "[SE1]"
+  ],
+  "rows": [
+   [
+    78.8888888888889,
+    -498.6419753086419,
+    1668.7654320987651,
+    85.71078618005575
+   ]
+  ]
+ },
+ "adv-fn-linestx-filtered": {
+  "hash": "021b29be1344676f1bba0e6c7dc0f8ba5c2e1d75",
+  "columns": [
+   "[Slope]",
+   "[Intercept]",
+   "[F]"
+  ],
+  "rows": [
+   [
+    -110.99999999999997,
+    475.99999999999994,
+    1.9496134544961345
+   ]
+  ]
+ },
+ "adv-fn-lookup-in-query": {
+  "hash": "3ef984c440a3ffabca8cc9ebf3893e2af44c1cf0",
+  "error": "Query (3, 50) LOOKUP can only be used in the expression of a visual calculation."
+ },
+ "adv-fn-lookupvalue-edges": {
+  "hash": "ade0385834251f0021202bca14763ba2a0006dff",
+  "columns": [
+   "[nomatch]",
+   "[alt]",
+   "[one]"
+  ],
+  "rows": [
+   [
+    true,
+    "many",
+    "Jersey"
+   ]
+  ]
+ },
+ "adv-fn-lookupvalue-many-error": {
+  "hash": "9abe3ac6a6821355fd7b3960bb559648292a66fa",
+  "error": "Query (3, 31) A table of multiple values was supplied where a single value was expected for column '<oii>Product</oii>'[<oii>Name</oii>]."
+ },
+ "adv-fn-lookupwithtotals-in-query": {
+  "hash": "4592789b564445f21dcdd5f6de0374e934a5ee56",
+  "error": "Query (3, 83) Function LOOKUPWITHTOTALS expects a column reference as argument number 2."
+ },
+ "adv-fn-mduration": {
+  "hash": "1221a4ddae9eeac1d9a96c84f52804cecb9f47c5",
+  "columns": [
+   "[semi]",
+   "[annual]",
+   "[dur]"
+  ],
+  "rows": [
+   [
+    5.735669813918839,
+    5.641346685113069,
+    5.993774955545186
+   ]
+  ]
+ },
+ "adv-fn-median-percentile": {
+  "hash": "47b77c2d817621fc7c45e963d72cb19de1c4cd89",
+  "error": "Query (2, 276) The percentile value should be in the range 1/(N+1)..N/(N+1) inclusive, where N is the number of data values."
+ },
+ "adv-fn-mid-bad-start": {
+  "hash": "a3f81d8ae578e5aba54e3e54b0cbc2f712fabb6d",
+  "columns": [
+   "[start0]",
+   "[neglen]"
+  ],
+  "rows": [
+   [
+    "err",
+    "err"
+   ]
+  ]
+ },
+ "adv-fn-mid-edges": {
+  "hash": "9755ea46acc87f7c3097b392e01a5da4ba86336c",
+  "columns": [
+   "[past]",
+   "[long]",
+   "[num]",
+   "[blank]",
+   "[zero len]",
+   "[dec]"
+  ],
+  "rows": [
+   [
+    "",
+    "bc",
+    "23",
+    null,
+    "",
+    "cd"
+   ]
+  ]
+ },
+ "adv-fn-min-max-scalars": {
+  "hash": "94c57c69502f5f4f0576922cb1654e330f7b2d29",
+  "columns": [
+   "[min b 1]",
+   "[min b -1]",
+   "[max -1 b]",
+   "[max b b]",
+   "[min dates]"
+  ],
+  "rows": [
+   [
+    null,
+    -1,
+    null,
+    true,
+    "2023-06-01"
+   ]
+  ]
+ },
+ "adv-fn-mod-by-zero": {
+  "hash": "e15ffefe46fcdce6ca3fe017148fbf72eab6d01e",
+  "columns": [
+   "[mod]",
+   "[quotient]"
+  ],
+  "rows": [
+   [
+    -1,
+    -1
+   ]
+  ]
+ },
+ "adv-fn-mod-quotient-signs": {
+  "hash": "42d3e11591a30c65d99507b0614d5e46560c42d9",
+  "columns": [
+   "[mod -3 2]",
+   "[mod 3 -2]",
+   "[mod dec]",
+   "[mod -5.5 2]",
+   "[q -7 2]",
+   "[q 7 -2]",
+   "[q dec]",
+   "[mod blank]"
+  ],
+  "rows": [
+   [
+    1,
+    -1,
+    1.5,
+    0.5,
+    -3,
+    -3,
+    3,
+    null
+   ]
+  ]
+ },
+ "adv-fn-mround-edges": {
+  "hash": "177363a9eb18d51f3e98333751dfe62524d28e81",
+  "columns": [
+   "[a]",
+   "[neg]",
+   "[dec]",
+   "[zero]",
+   "[half]",
+   "[mixed]",
+   "[blank]"
+  ],
+  "rows": [
+   [
+    9,
+    -9,
+    1.4000000000000001,
+    0,
+    10,
+    -999,
+    null
+   ]
+  ]
+ },
+ "adv-fn-nameof": {
+  "hash": "8d1847d2490cf6c7a1b2a92871d082df3d767e0a",
+  "columns": [
+   "[col]",
+   "[measure]",
+   "[qualified]",
+   "[space]"
+  ],
+  "rows": [
+   [
+    "'Product'[Color]",
+    "'Sales'[Sales Amount]",
+    "'Sales'[Orders]",
+    "'Big Products'[Price]"
+   ]
+  ]
+ },
+ "adv-fn-naturalinnerjoin-no-common": {
+  "hash": "27fb102a256d5f5b7eaff9e91cb979f723c9b80e",
+  "error": "Query (3, 37) No common join columns detected. The join function 'NATURALINNERJOIN' requires at-least one common join column."
+ },
+ "adv-fn-networkdays-weekends-holidays": {
+  "hash": "090e62ca5a8c8d0a3533be31f43b8b97d6e8094b",
+  "columns": [
+   "[default]",
+   "[fri sat]",
+   "[sun only]",
+   "[hol]",
+   "[rev]",
+   "[same sat]"
+  ],
+  "rows": [
+   [
+    23,
+    23,
+    27,
+    22,
+    -23,
+    0
+   ]
+  ]
+ },
+ "adv-fn-nextday-at-end": {
+  "hash": "ed39d16a9064081471bf7a8f3767728677738127",
+  "columns": [
+   "[nextday]",
+   "[nextyear]",
+   "[prevday]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ "adv-fn-nonvisual": {
+  "hash": "1c98c5da227788fb125da50e479cfc7be4c8b209",
+  "columns": [
+   "Date[Year]",
+   "[Sales]",
+   "[All Selected]"
+  ],
+  "rows": [
+   [
+    2024,
+    4120.0,
+    6130.0
+   ]
+  ]
+ },
+ "adv-fn-nonvisual-outside": {
+  "hash": "0878cd4d68de3bac60ed3afe3d27ed2490bf31f5",
+  "error": "Query (3, 59) 'TREATAS' function can only be used as a value filter of SUMMARIZECOLUMNS."
+ },
+ "adv-fn-nonvisual-vs-visual": {
+  "hash": "8e3c7240e07f93343f47593ae41f73eeb19cc462",
+  "columns": [
+   "Date[Year]",
+   "[Sales]",
+   "[All Selected]"
+  ],
+  "rows": [
+   [
+    2024,
+    4120.0,
+    4120.0
+   ]
+  ]
+ },
+ "adv-fn-number-to-text": {
+  "hash": "ac6678d7799ad07ce65e73c35cc5f93043a7b38b",
+  "columns": [
+   "[third]",
+   "[float]",
+   "[big]",
+   "[small]",
+   "[cur]",
+   "[date]",
+   "[dt]",
+   "[bool]"
+  ],
+  "rows": [
+   [
+    "0.333333333333333",
+    "0.3",
+    "1E+20",
+    "0.0000001",
+    "1.2346",
+    "2/29/2024",
+    "2/29/2024 1:05:00 PM",
+    "TRUE"
+   ]
+  ]
+ },
+ "adv-fn-oddfprice": {
+  "hash": "94ac29c073dfb858eb0a55141c03dfa374592a8a",
+  "columns": [
+   "[p]"
+  ],
+  "rows": [
+   [
+    113.59771747407883
+   ]
+  ]
+ },
+ "adv-fn-oddfyield": {
+  "hash": "50f993b2564fe886c3608214fcca7ce9322ba745",
+  "columns": [
+   "[y]"
+  ],
+  "rows": [
+   [
+    0.07724554159729888
+   ]
+  ]
+ },
+ "adv-fn-oddlprice": {
+  "hash": "1065d51be5c15ac468097ec8a8491ab783c9b1c8",
+  "columns": [
+   "[p]"
+  ],
+  "rows": [
+   [
+    99.87828601472134
+   ]
+  ]
+ },
+ "adv-fn-oddlyield": {
+  "hash": "ed228b2c0d64367013ac629c346f0a364332e00a",
+  "columns": [
+   "[y]"
+  ],
+  "rows": [
+   [
+    0.04519223562916916
+   ]
+  ]
+ },
+ "adv-fn-offset-index-edges": {
+  "hash": "149b9703f814d2daadf24fe5ca911822cd70979f",
+  "columns": [
+   "Date[Year]",
+   "[prev]",
+   "[next2]",
+   "[last]",
+   "[out]"
+  ],
+  "rows": [
+   [
+    2023,
+    null,
+    null,
+    4120.0,
+    null
+   ],
+   [
+    2024,
+    2010.0,
+    null,
+    4120.0,
+    null
+   ]
+  ]
+ },
+ "adv-fn-opening-closing-balance": {
+  "hash": "d594a0e7790daac24edfa5c80c4fda96d9f59ceb",
+  "columns": [
+   "Date[Year]",
+   "Date[Month]",
+   "[open y]",
+   "[close m]",
+   "[open q fiscal]"
+  ],
+  "rows": [
+   [
+    2024,
+    1,
+    8,
+    null,
+    null
+   ],
+   [
+    2024,
+    2,
+    8,
+    200.0,
+    null
+   ],
+   [
+    2024,
+    3,
+    8,
+    null,
+    null
+   ],
+   [
+    2024,
+    4,
+    8,
+    null,
+    null
+   ],
+   [
+    2024,
+    5,
+    8,
+    null,
+    null
+   ],
+   [
+    2024,
+    6,
+    8,
+    1000.0,
+    null
+   ],
+   [
+    2024,
+    7,
+    8,
+    null,
+    1000.0
+   ],
+   [
+    2024,
+    8,
+    8,
+    null,
+    1000.0
+   ],
+   [
+    2024,
+    9,
+    8,
+    null,
+    1000.0
+   ],
+   [
+    2024,
+    10,
+    8,
+    null,
+    1000.0
+   ],
+   [
+    2024,
+    11,
+    8,
+    null,
+    1000.0
+   ],
+   [
+    2024,
+    12,
+    8,
+    null,
+    1000.0
+   ]
+  ]
+ },
+ "adv-fn-parallelperiod-and-sply-leap": {
+  "hash": "72a8ac8a0dfe563dfbff1fc6a524ec45d63e632c",
+  "columns": [
+   "[pp]",
+   "[pp days]",
+   "[sply]",
+   "[pp q]"
+  ],
+  "rows": [
+   [
+    2010.0,
+    365,
+    "2023-02-28",
+    91
+   ]
+  ]
+ },
+ "adv-fn-path-edges": {
+  "hash": "2f1a7e0bf034896ad879763db703b889d8096c32",
+  "columns": [
+   "Staff[StaffKey]",
+   "Staff[Name]",
+   "Staff[ManagerKey]",
+   "[path]",
+   "[len]",
+   "[item2]",
+   "[item9]",
+   "[rev1]",
+   "[has 2]",
+   "[item0]"
+  ],
+  "rows": [
+   [
+    1,
+    "Ann",
+    null,
+    "1",
+    1,
+    0,
+    true,
+    "1",
+    false,
+    true
+   ],
+   [
+    2,
+    "Ben",
+    1,
+    "1|2",
+    2,
+    2,
+    true,
+    "2",
+    true,
+    true
+   ],
+   [
+    3,
+    "Cy",
+    1,
+    "1|3",
+    2,
+    3,
+    true,
+    "3",
+    false,
+    true
+   ],
+   [
+    4,
+    "Di",
+    2,
+    "1|2|4",
+    3,
+    2,
+    true,
+    "4",
+    true,
+    true
+   ],
+   [
+    5,
+    "Ed",
+    4,
+    "1|2|4|5",
+    4,
+    2,
+    true,
+    "5",
+    true,
+    true
+   ]
+  ]
+ },
+ "adv-fn-path-literal": {
+  "hash": "f9eaa109b7d407aca092de3c09663810c4d9350a",
+  "columns": [
+   "[len]",
+   "[empty]",
+   "[item]",
+   "[rev]",
+   "[contains]",
+   "[neg]"
+  ],
+  "rows": [
+   [
+    3,
+    1,
+    "b",
+    "a",
+    false,
+    true
+   ]
+  ]
+ },
+ "adv-fn-percentilex-medianx-blanks": {
+  "hash": "4dfef16491f20b57fdaf80fd572c431c19af366a",
+  "columns": [
+   "[medianx]",
+   "[pincx]",
+   "[pexcx]",
+   "[medianx measure]"
+  ],
+  "rows": [
+   [
+    1,
+    1,
+    1850.0,
+    1850.0
+   ]
+  ]
+ },
+ "adv-fn-pmt-zero-rate": {
+  "hash": "05d105af0d0c23cd42d644033b39747c51f279db",
+  "columns": [
+   "[pmt]",
+   "[fv]",
+   "[pv]",
+   "[nper]",
+   "[pmt type1]",
+   "[fv type1]"
+  ],
+  "rows": [
+   [
+    -100.0,
+    1200.0,
+    1200.0,
+    12.0,
+    -87.9690977013284,
+    2407.7578344648646
+   ]
+  ]
+ },
+ "adv-fn-power-edges": {
+  "hash": "d189534be0fb9420af85ee92f9a180db54fa2b4c",
+  "error": "Query (2, 21) An argument of function 'POWER' has the wrong data type or the result is too large or too small."
+ },
+ "adv-fn-previousmonth-multi": {
+  "hash": "224eb70fb83a187f86337ccdf63a5b0719ec26a8",
+  "columns": [
+   "[rows]",
+   "[first]",
+   "[prevq]"
+  ],
+  "rows": [
+   [
+    29,
+    "2024-02-01",
+    92
+   ]
+  ]
+ },
+ "adv-fn-previousweek-date-column": {
+  "hash": "91573be97dc197ff35a2deaa16acde67ef6e5cf6",
+  "error": "Query (3, 58) PREVIOUSWEEK's parameter 1 must be a calendar reference."
+ },
+ "adv-fn-price-yield-roundtrip": {
+  "hash": "bb32ac30f47b0795d312e0c715293bebbba8b13d",
+  "columns": [
+   "[price]",
+   "[yield]",
+   "[one period]"
+  ],
+  "rows": [
+   [
+    94.68252233321965,
+    0.05932677611080464,
+    99.58333333333334
+   ]
+  ]
+ },
+ "adv-fn-pricemat": {
+  "hash": "065ae102633e87339b03c4408930a41196aed4e6",
+  "columns": [
+   "[p]",
+   "[basis1]"
+  ],
+  "rows": [
+   [
+    99.98449887555694,
+    99.98459776456947
+   ]
+  ]
+ },
+ "adv-fn-product-overflow": {
+  "hash": "045ea3472f75bdbebcde4ca3870f6ced08bece0f",
+  "columns": [
+   "[amount]",
+   "[price]",
+   "[qty]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    1.5359999999999903e+26,
+    48000000000.00004,
+    239.99999999999997,
+    1.5359999999999903e+26
+   ]
+  ]
+ },
+ "adv-fn-randbetween-fixed": {
+  "hash": "1ec3b00ffdede5afcf9c02cc6ec878b62973144b",
+  "columns": [
+   "[rb]",
+   "[rand]",
+   "[rb range]"
+  ],
+  "rows": [
+   [
+    5,
+    true,
+    true
+   ]
+  ]
+ },
+ "adv-fn-range-in-query": {
+  "hash": "dadd4a205e21c103258ad35c60c375d3c29cd057",
+  "error": "RANGE can only be used in the expression of a visual calculation."
+ },
+ "adv-fn-rank-window-ties": {
+  "hash": "cdc37fd83caa3cab170bd198a9a95554f62e15f2",
+  "columns": [
+   "Customer[Customer]",
+   "[skip]",
+   "[dense]",
+   "[sales]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    3,
+    3,
+    2
+   ],
+   [
+    "Bob",
+    2,
+    2,
+    3
+   ],
+   [
+    "Chloe",
+    3,
+    3,
+    1
+   ],
+   [
+    "Dan",
+    1,
+    1,
+    5
+   ],
+   [
+    "Erin",
+    5,
+    4,
+    4
+   ]
+  ]
+ },
+ "adv-fn-rankx-blank-measure": {
+  "hash": "d7eba27190a7ac106a887ef04960260a83caceee",
+  "columns": [
+   "Customer[Customer]",
+   "[rank]",
+   "[asc]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    2,
+    4
+   ],
+   [
+    "Bob",
+    3,
+    3
+   ],
+   [
+    "Chloe",
+    1,
+    5
+   ],
+   [
+    "Dan",
+    5,
+    1
+   ],
+   [
+    "Erin",
+    4,
+    2
+   ]
+  ]
+ },
+ "adv-fn-rankx-ties": {
+  "hash": "ee82072d62c1dfd221d4bb77f2c4f25763aee9de",
+  "columns": [
+   "Product[Name]",
+   "[skip]",
+   "[dense]",
+   "[qty]",
+   "[val]"
+  ],
+  "rows": [
+   [
+    "Cap",
+    2,
+    2,
+    1,
+    3
+   ],
+   [
+    "Helmet",
+    1,
+    3,
+    5,
+    3
+   ],
+   [
+    "Jersey",
+    2,
+    2,
+    2,
+    3
+   ],
+   [
+    "Mountain Bike",
+    4,
+    1,
+    4,
+    3
+   ],
+   [
+    "Road Bike",
+    4,
+    1,
+    3,
+    3
+   ]
+  ]
+ },
+ "adv-fn-rate-guess": {
+  "hash": "cae7c56c6e5a6f5a6d5939842ef89c624ef7d5de",
+  "columns": [
+   "[rate]",
+   "[guess]",
+   "[fv]",
+   "[type1]"
+  ],
+  "rows": [
+   [
+    0.007701472488201368,
+    0.007701472488447894,
+    0.07177346253644194,
+    0.01623132817506065
+   ]
+  ]
+ },
+ "adv-fn-rept-edges": {
+  "hash": "28650fcc5224ce62746ee14469206753e768f19f",
+  "columns": [
+   "[zero]",
+   "[frac]",
+   "[num]",
+   "[blank]",
+   "[empty]",
+   "[neg]"
+  ],
+  "rows": [
+   [
+    "",
+    "ababab",
+    "121212",
+    null,
+    "",
+    "err"
+   ]
+  ]
+ },
+ "adv-fn-rollupaddissubtotal": {
+  "hash": "89898066a10cad5d8ee5b1840a191a8cd6fbd8a0",
+  "columns": [
+   "Product[Color]",
+   "[Is Total]",
+   "[Sales]"
+  ],
+  "rows": [
+   [
+    "Black",
+    false,
+    1600.0
+   ],
+   [
+    "Blue",
+    false,
+    180.0
+   ],
+   [
+    "Red",
+    false,
+    4350.0
+   ],
+   [
+    null,
+    true,
+    6130.0
+   ]
+  ]
+ },
+ "adv-fn-rollupaddissubtotal-grandtotal-filter": {
+  "hash": "4c5da4587abbc966a6ca45f08dff2ffbde7d49eb",
+  "columns": [
+   "Product[Color]",
+   "[Is Total]",
+   "[Sales]"
+  ],
+  "rows": [
+   [
+    "Black",
+    false,
+    1600.0
+   ],
+   [
+    "Blue",
+    false,
+    180.0
+   ],
+   [
+    "Red",
+    false,
+    4350.0
+   ],
+   [
+    null,
+    true,
+    4350.0
+   ]
+  ]
+ },
+ "adv-fn-rollupaddissubtotal-two-levels": {
+  "hash": "373c72b913d053097273439e9fd2738ddbcd485a",
+  "columns": [
+   "Category[Category]",
+   "Product[Color]",
+   "[Cat Total]",
+   "[Color Total]",
+   "[Sales]"
+  ],
+  "rows": [
+   [
+    "Bikes",
+    "Black",
+    false,
+    false,
+    1600.0
+   ],
+   [
+    "Bikes",
+    "Red",
+    false,
+    false,
+    4000.0
+   ],
+   [
+    "Bikes",
+    null,
+    false,
+    true,
+    5600.0
+   ],
+   [
+    "Clothing",
+    "Blue",
+    false,
+    false,
+    180.0
+   ],
+   [
+    "Clothing",
+    "Red",
+    false,
+    false,
+    350.0
+   ],
+   [
+    "Clothing",
+    null,
+    false,
+    true,
+    530.0
+   ],
+   [
+    null,
+    null,
+    true,
+    true,
+    6130.0
+   ]
+  ]
+ },
+ "adv-fn-rollupgroup": {
+  "hash": "688ebed369458def0a4222165ced486c5d8ad5c5",
+  "columns": [
+   "Date[Year]",
+   "Product[Color]",
+   "[Sales]",
+   "[Year Total]",
+   "[Color Total]"
+  ],
+  "rows": [
+   [
+    2023,
+    "Black",
+    800.0,
+    false,
+    false
+   ],
+   [
+    2023,
+    "Blue",
+    60.0,
+    false,
+    false
+   ],
+   [
+    2023,
+    "Red",
+    1150.0,
+    false,
+    false
+   ],
+   [
+    2024,
+    "Black",
+    800.0,
+    false,
+    false
+   ],
+   [
+    2024,
+    "Blue",
+    120.0,
+    false,
+    false
+   ],
+   [
+    2024,
+    "Red",
+    3200.0,
+    false,
+    false
+   ],
+   [
+    null,
+    null,
+    6130.0,
+    true,
+    true
+   ]
+  ]
+ },
+ "adv-fn-rollupgroup-summarizecolumns": {
+  "hash": "1f5e171b99fa6327a4f71cdd1592d04ce5d77559",
+  "columns": [
+   "Category[Category]",
+   "Product[Color]",
+   "[Is Total]",
+   "[Sales]"
+  ],
+  "rows": [
+   [
+    "Bikes",
+    "Black",
+    false,
+    1600.0
+   ],
+   [
+    "Bikes",
+    "Red",
+    false,
+    4000.0
+   ],
+   [
+    "Clothing",
+    "Blue",
+    false,
+    180.0
+   ],
+   [
+    "Clothing",
+    "Red",
+    false,
+    350.0
+   ],
+   [
+    null,
+    null,
+    true,
+    6130.0
+   ]
+  ]
+ },
+ "adv-fn-rollupissubtotal": {
+  "hash": "00f312b76d1ea6fd5105cd98016659904839fe1a",
+  "error": "Query (2, 26) ROLLUPISSUBTOTAL function can only be used on groupBy_ColumnName parameters of the ADDMISSINGITEMS function."
+ },
+ "adv-fn-round-halves": {
+  "hash": "de47a3850772cc1334dd2d2155c31f42ce3817bb",
+  "columns": [
+   "[2.5]",
+   "[-2.5]",
+   "[neg digits]",
+   "[float]",
+   "[1.005]",
+   "[up neg]",
+   "[down neg]",
+   "[up digits]",
+   "[blank]",
+   "[frac digits]"
+  ],
+  "rows": [
+   [
+    3.0,
+    -3.0,
+    1300,
+    0.29,
+    1.01,
+    -2.0,
+    -1.0,
+    1300.0,
+    null,
+    1.235
+   ]
+  ]
+ },
+ "adv-fn-rownumber-ties": {
+  "hash": "5df2f12afad47db750328c9653241ae0117332d0",
+  "columns": [
+   "Product[Color]",
+   "Product[Name]",
+   "[n]"
+  ],
+  "rows": [
+   [
+    "Black",
+    "Helmet",
+    1
+   ],
+   [
+    "Black",
+    "Mountain Bike",
+    2
+   ],
+   [
+    "Blue",
+    "Cap",
+    3
+   ],
+   [
+    "Red",
+    "Jersey",
+    4
+   ],
+   [
+    "Red",
+    "Road Bike",
+    5
+   ]
+  ]
+ },
+ "adv-fn-sample": {
+  "hash": "7161705d0935c67c80acc36e96c90a963b0bf38d",
+  "columns": [
+   "Sales[OrderDate]",
+   "Sales[ShipDate]",
+   "Sales[ProductKey]",
+   "Sales[CustomerKey]",
+   "Sales[Qty]",
+   "Sales[Amount]",
+   "Sales[LineValue]"
+  ],
+  "rows": [
+   [
+    "2023-01-15",
+    "2023-01-20",
+    1,
+    1,
+    1,
+    1000.0,
+    1000.0
+   ],
+   [
+    "2024-01-10",
+    "2024-01-12",
+    1,
+    3,
+    2,
+    2000.0,
+    2000.0
+   ],
+   [
+    "2024-07-01",
+    "2024-07-05",
+    4,
+    99,
+    1,
+    20.0,
+    20.0
+   ]
+  ]
+ },
+ "adv-fn-sample-desc-two-keys": {
+  "hash": "a6978350051160bbc1940c2b587d49ab562ef7e1",
+  "columns": [
+   "Product[ProductKey]",
+   "Product[Name]",
+   "Product[Color]",
+   "Product[CategoryKey]",
+   "Product[Price]",
+   "Product[PriceBand]"
+  ],
+  "rows": [
+   [
+    1,
+    "Road Bike",
+    "Red",
+    1,
+    1000.0,
+    "High"
+   ],
+   [
+    4,
+    "Cap",
+    "Blue",
+    2,
+    20.0,
+    "Low"
+   ]
+  ]
+ },
+ "adv-fn-sample-zero-and-oversize": {
+  "hash": "60e1cb6879b46b72fa56bbb52795615d5fddafd8",
+  "error": "SAMPLE function can only be used with a non-negative sample size argument."
+ },
+ "adv-fn-search-not-found-error": {
+  "hash": "90ac0ac6785310d61261d6556402b4117a37c8c2",
+  "error": "Query (3, 19) The search Text provided to function 'SEARCH' could not be found in the given text."
+ },
+ "adv-fn-search-wildcards": {
+  "hash": "ac9491f541614095ed0846301711de58c662755c",
+  "columns": [
+   "[q]",
+   "[star]",
+   "[esc]",
+   "[case]",
+   "[start]",
+   "[nf]",
+   "[nfb]",
+   "[empty]"
+  ],
+  "rows": [
+   [
+    2,
+    3,
+    2,
+    2,
+    3,
+    -1,
+    null,
+    1
+   ]
+  ]
+ },
+ "adv-fn-selectedvalue-alt": {
+  "hash": "1d15cde68708586769afee1a068cb26d70ebea74",
+  "columns": [
+   "[one]",
+   "[many]",
+   "[alt]",
+   "[blank only]"
+  ],
+  "rows": [
+   [
+    "Blue",
+    true,
+    "several",
+    null
+   ]
+  ]
+ },
+ "adv-fn-sign-abs-blank": {
+  "hash": "2744a116bc2e66817502f1e0f7df2b1a5bd7417d",
+  "columns": [
+   "[sign b]",
+   "[abs b]",
+   "[isb]",
+   "[sign tiny]",
+   "[abs cur]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    true,
+    -1,
+    1.2346
+   ]
+  ]
+ },
+ "adv-fn-slash-infinity": {
+  "hash": "0cc18bd56c16c1043f0005d11faf9173b1828e99",
+  "columns": [
+   "[pos]",
+   "[neg]",
+   "[isinf]",
+   "[blank den]",
+   "[nan err]"
+  ],
+  "rows": [
+   [
+    "Infinity",
+    "-Infinity",
+    true,
+    true,
+    true
+   ]
+  ]
+ },
+ "adv-fn-sqrt-log-domain": {
+  "hash": "681a1655be4dd8385dac2cb23256cd9793d7c104",
+  "columns": [
+   "[sqrt-1]",
+   "[ln0]",
+   "[log8 2]",
+   "[log default]",
+   "[log10]",
+   "[logbase1]",
+   "[exp blank]",
+   "[sqrtpi]"
+  ],
+  "rows": [
+   [
+    -999.0,
+    -999.0,
+    3.0,
+    3.0,
+    -3.0,
+    -999.0,
+    1.0,
+    2.5066282746310002
+   ]
+  ]
+ },
+ "adv-fn-startofweek-date-column": {
+  "hash": "7fafd8cd439ac0722efd499782af6ddd7d649943",
+  "error": "Query (3, 22) STARTOFWEEK's parameter 1 must be a calendar reference."
+ },
+ "adv-fn-startofyear-year-end": {
+  "hash": "95cc93e9cfe9f4502d6b6f75402e470ab5609991",
+  "columns": [
+   "Date[Year]",
+   "[start]",
+   "[end]"
+  ],
+  "rows": [
+   [
+    2023,
+    "2023-01-01",
+    "2024-03-31"
+   ],
+   [
+    2024,
+    "2023-04-01",
+    "2024-12-31"
+   ]
+  ]
+ },
+ "adv-fn-stdev-var-small": {
+  "hash": "badb18b0edc2b819b3f6e57f54dfee14518c00e2",
+  "error": "A division by zero has been encountered."
+ },
+ "adv-fn-substitute-edges": {
+  "hash": "824f994636350f5ff40ef79349131b1d9f614025",
+  "columns": [
+   "[2nd]",
+   "[9th]",
+   "[case]",
+   "[emptyold]",
+   "[overlap]",
+   "[num]",
+   "[blank]"
+  ],
+  "rows": [
+   [
+    "a-b+c-d",
+    "a-b",
+    "xAx",
+    "abc",
+    "bb",
+    "1991",
+    null
+   ]
+  ]
+ },
+ "adv-fn-substitutewithindex": {
+  "hash": "edfd31a48495d631f71332f944b2c336ddadbe80",
+  "columns": [
+   "Product[Name]",
+   "[ColorIndex]"
+  ],
+  "rows": [
+   [
+    "Jersey",
+    0
+   ],
+   [
+    "Road Bike",
+    0
+   ],
+   [
+    "Cap",
+    1
+   ],
+   [
+    "Helmet",
+    2
+   ],
+   [
+    "Mountain Bike",
+    2
+   ]
+  ]
+ },
+ "adv-fn-switch-blank-vs-zero": {
+  "hash": "e7a9a2c23727946a9172e1e48ba5f7ab6e4dafeb",
+  "columns": [
+   "[0 first]",
+   "[empty]",
+   "[zero vs blank]"
+  ],
+  "rows": [
+   [
+    "else",
+    "else",
+    "else"
+   ]
+  ]
+ },
+ "adv-fn-switch-edges": {
+  "hash": "4cc164a2eadb7b817d4eb5a2377edd2305e8f65d",
+  "columns": [
+   "[nomatch]",
+   "[blank value]",
+   "[true]",
+   "[text]"
+  ],
+  "rows": [
+   [
+    true,
+    "blank",
+    "b",
+    "lower"
+   ]
+  ]
+ },
+ "adv-fn-tableof": {
+  "hash": "cf4cef69e1194ab4238547dc9e8e37b21f77a6b4",
+  "columns": [
+   "[all]",
+   "[red]",
+   "[name]"
+  ],
+  "rows": [
+   [
+    5,
+    2,
+    "'Product'"
+   ]
+  ]
+ },
+ "adv-fn-tableof-measure": {
+  "hash": "c676a0921197235f704c181cf12adb28455fa1dd",
+  "columns": [
+   "[rows]",
+   "[name]"
+  ],
+  "rows": [
+   [
+    6,
+    "'Returns'"
+   ]
+  ]
+ },
+ "adv-fn-text-column-aggregates": {
+  "hash": "fde05d947b9dd46e64c2117591376aed85bf957d",
+  "columns": [
+   "[count]",
+   "[counta]",
+   "[min]",
+   "[max]",
+   "[countblank]"
+  ],
+  "rows": [
+   [
+    5,
+    5,
+    "Cap",
+    "Red",
+    null
+   ]
+  ]
+ },
+ "adv-fn-textcontains-no-index": {
+  "hash": "5cb9fd7e3f1c702c86fec19cb736a61945275c4b",
+  "error": "Full-text search functions (TEXTCONTAINS, TEXTSIMILARITY) require model compatibility level 1708 or higher. The current model compatibility level is 1604. Upgrade the model, set the column's 'fullTextIndexingBehavior' property to 'Full', and refresh the model to build the index before retrying the query."
+ },
+ "adv-fn-time-overflow": {
+  "hash": "0787fc48ff154f235bc97243b677e0a4950f1565",
+  "error": "Query (2, 133) An argument of function 'TIME' has the wrong data type or the result is too large or too small."
+ },
+ "adv-fn-timevalue-datevalue-edges": {
+  "hash": "68d3699503546e5e8f176a6e107e87f7753f947a",
+  "columns": [
+   "[2400]",
+   "[pm]",
+   "[am12]",
+   "[names]",
+   "[iso]",
+   "[bad]",
+   "[dt]"
+  ],
+  "rows": [
+   [
+    null,
+    "1899-12-30 13:30:00",
+    "1899-12-30 00:15:00",
+    "2024-02-29",
+    "2024-02-29",
+    null,
+    "2024-02-29"
+   ]
+  ]
+ },
+ "adv-fn-topn-no-order": {
+  "hash": "18b9cc2bc918cb126d4791296731cbdeda859813",
+  "columns": [
+   "[n]"
+  ],
+  "rows": [
+   [
+    2
+   ]
+  ]
+ },
+ "adv-fn-topn-ties-zero": {
+  "hash": "2394cf90a708fa29507a0c64ed7e438db7796da8",
+  "columns": [
+   "[ties]",
+   "[zero]",
+   "[neg]",
+   "[dec]"
+  ],
+  "rows": [
+   [
+    2,
+    null,
+    null,
+    3
+   ]
+  ]
+ },
+ "adv-fn-totalwtd-date-column": {
+  "hash": "c232bcf288184cda822ba8ad67c2f491cd08c37c",
+  "error": "Query (3, 44) TOTALWTD's parameter 2 must be a calendar reference."
+ },
+ "adv-fn-totalytd-year-end": {
+  "hash": "46c1f3022fe9f1fcf0e46952bab60d0e0e20cf5d",
+  "columns": [
+   "Date[Year]",
+   "Date[Month]",
+   "[ytd jun]",
+   "[ytd feb]",
+   "[first]"
+  ],
+  "rows": [
+   [
+    2023,
+    1,
+    1000.0,
+    1000.0,
+    "2023-01-01"
+   ],
+   [
+    2023,
+    2,
+    1900.0,
+    1900.0,
+    "2023-01-01"
+   ],
+   [
+    2023,
+    3,
+    1900.0,
+    null,
+    "2023-03-01"
+   ],
+   [
+    2023,
+    4,
+    1900.0,
+    null,
+    "2023-03-01"
+   ],
+   [
+    2023,
+    5,
+    1900.0,
+    null,
+    "2023-03-01"
+   ],
+   [
+    2023,
+    6,
+    1960.0,
+    60.0,
+    "2023-03-01"
+   ],
+   [
+    2023,
+    7,
+    null,
+    60.0,
+    "2023-03-01"
+   ],
+   [
+    2023,
+    8,
+    null,
+    60.0,
+    "2023-03-01"
+   ],
+   [
+    2023,
+    9,
+    null,
+    60.0,
+    "2023-03-01"
+   ],
+   [
+    2023,
+    10,
+    null,
+    60.0,
+    "2023-03-01"
+   ],
+   [
+    2023,
+    11,
+    null,
+    60.0,
+    "2023-03-01"
+   ],
+   [
+    2023,
+    12,
+    50.0,
+    110.0,
+    "2023-03-01"
+   ],
+   [
+    2024,
+    1,
+    2050.0,
+    2110.0,
+    "2023-03-01"
+   ],
+   [
+    2024,
+    2,
+    2350.0,
+    200.0,
+    "2024-02-29"
+   ],
+   [
+    2024,
+    3,
+    3150.0,
+    1000.0,
+    "2024-02-29"
+   ],
+   [
+    2024,
+    4,
+    3150.0,
+    1000.0,
+    "2024-02-29"
+   ],
+   [
+    2024,
+    5,
+    3150.0,
+    1000.0,
+    "2024-02-29"
+   ],
+   [
+    2024,
+    6,
+    4150.0,
+    2000.0,
+    "2024-02-29"
+   ],
+   [
+    2024,
+    7,
+    20.0,
+    2020.0,
+    "2024-02-29"
+   ],
+   [
+    2024,
+    8,
+    20.0,
+    2020.0,
+    "2024-02-29"
+   ],
+   [
+    2024,
+    9,
+    20.0,
+    2020.0,
+    "2024-02-29"
+   ],
+   [
+    2024,
+    10,
+    20.0,
+    2020.0,
+    "2024-02-29"
+   ],
+   [
+    2024,
+    11,
+    20.0,
+    2020.0,
+    "2024-02-29"
+   ],
+   [
+    2024,
+    12,
+    20.0,
+    2020.0,
+    "2024-02-29"
+   ]
+  ]
+ },
+ "adv-fn-treatas-blank": {
+  "hash": "2c1829b136cdc864b90b868b8ab4b6ea6f63f2e0",
+  "columns": [
+   "[blank]",
+   "[missing]",
+   "[two cols]"
+  ],
+  "rows": [
+   [
+    1,
+    4350.0,
+    4180.0
+   ]
+  ]
+ },
+ "adv-fn-trig-domain": {
+  "hash": "a0074ea7a10493ee21656d5109b7bf58adc9d109",
+  "columns": [
+   "[cot0]",
+   "[acos2]",
+   "[atanb]",
+   "[acoth]",
+   "[atanh1]",
+   "[tanpi2]",
+   "[deg]",
+   "[rad]"
+  ],
+  "rows": [
+   [
+    -999.0,
+    -999.0,
+    null,
+    -999.0,
+    -999.0,
+    true,
+    180.0,
+    -3.141592653589793
+   ]
+  ]
+ },
+ "adv-fn-trim-edges": {
+  "hash": "a5c1f80359bb1bc88f94dddc8c42e8119b725013",
+  "columns": [
+   "[inner]",
+   "[len]",
+   "[tab]",
+   "[nbsp]",
+   "[num]",
+   "[blank]"
+  ],
+  "rows": [
+   [
+    "a b",
+    3,
+    3,
+    3,
+    "12",
+    null
+   ]
+  ]
+ },
+ "adv-fn-unichar-unicode": {
+  "hash": "37a9dba5000dfdebd39a20fef87909d9fddce47d",
+  "columns": [
+   "[A]",
+   "[euro]",
+   "[emoji]",
+   "[code]",
+   "[emoji code]",
+   "[empty]",
+   "[zero]",
+   "[len emoji]"
+  ],
+  "rows": [
+   [
+    "A",
+    "€",
+    "😀",
+    8364,
+    128512,
+    null,
+    "err",
+    2
+   ]
+  ]
+ },
+ "adv-fn-union-types": {
+  "hash": "ba169132b5e4049feb8a50ca0f962d4acf51060a",
+  "columns": [
+   "[v]"
+  ],
+  "rows": [
+   [
+    "1"
+   ],
+   [
+    "1"
+   ],
+   [
+    "a"
+   ]
+  ]
+ },
+ "adv-fn-upper-lower-unicode": {
+  "hash": "1f8b9dcc9e102f8130dfc7737573d25deb301323",
+  "columns": [
+   "[u]",
+   "[l]",
+   "[greek]",
+   "[num]",
+   "[blank]",
+   "[turkish]"
+  ],
+  "rows": [
+   [
+    "STRAßE",
+    "école",
+    "ΣΟΦΊΑ",
+    "1.5",
+    null,
+    "i"
+   ]
+  ]
+ },
+ "adv-fn-userculture": {
+  "hash": "0cc945e5f150c2d180772ee696f203393282e70c",
+  "columns": [
+   "[text]",
+   "[has dash]"
+  ],
+  "rows": [
+   [
+    true,
+    true
+   ]
+  ]
+ },
+ "adv-fn-userobjectid": {
+  "hash": "cebe51c65bd3b62b399631b9b6238311b2744342",
+  "columns": [
+   "[text]",
+   "[nonempty]"
+  ],
+  "rows": [
+   [
+    true,
+    true
+   ]
+  ]
+ },
+ "adv-fn-value-edges": {
+  "hash": "e48736654a70b7f9294e011b7d42a9071f5f8c2e",
+  "columns": [
+   "[sep]",
+   "[space]",
+   "[exp]",
+   "[cur]",
+   "[pct]",
+   "[neg]",
+   "[date]",
+   "[bad]",
+   "[num]"
+  ],
+  "rows": [
+   [
+    1234.5,
+    12.0,
+    1000.0,
+    10.0,
+    -1.0,
+    -5.0,
+    45292.0,
+    -1.0,
+    7.0
+   ]
+  ]
+ },
+ "adv-fn-value-empty": {
+  "hash": "c81ce2fcc607c269889637248a4fb061ec2032bf",
+  "columns": [
+   "[empty]",
+   "[blank]",
+   "[isb]"
+  ],
+  "rows": [
+   [
+    -1.0,
+    null,
+    true
+   ]
+  ]
+ },
+ "adv-fn-weekday-bad-type": {
+  "hash": "9320594c0e408253c57ae8e2ef746fe11e5c9622",
+  "columns": [
+   "[x]"
+  ],
+  "rows": [
+   [
+    1
+   ]
+  ]
+ },
+ "adv-fn-weekday-types": {
+  "hash": "c726ca92a18cceb83b8b47c656b32d3dbaa0a71a",
+  "columns": [
+   "[Date]",
+   "[t]",
+   "[t1]",
+   "[t2]",
+   "[t3]"
+  ],
+  "rows": [
+   [
+    "2024-02-25",
+    1,
+    1,
+    7,
+    6
+   ],
+   [
+    "2024-02-26",
+    2,
+    2,
+    1,
+    0
+   ],
+   [
+    "2024-02-27",
+    3,
+    3,
+    2,
+    1
+   ],
+   [
+    "2024-02-28",
+    4,
+    4,
+    3,
+    2
+   ],
+   [
+    "2024-02-29",
+    5,
+    5,
+    4,
+    3
+   ],
+   [
+    "2024-03-01",
+    6,
+    6,
+    5,
+    4
+   ],
+   [
+    "2024-03-02",
+    7,
+    7,
+    6,
+    5
+   ]
+  ]
+ },
+ "adv-fn-window-abs-rel": {
+  "hash": "5b53f69b0550b0fafba75ed2af270fc0d38290b2",
+  "columns": [
+   "Date[Year]",
+   "Date[Month]",
+   "[cum]",
+   "[last2]",
+   "[to end]"
+  ],
+  "rows": [
+   [
+    2023,
+    1,
+    1000.0,
+    1000.0,
+    6130.0
+   ],
+   [
+    2023,
+    2,
+    1900.0,
+    1900.0,
+    5130.0
+   ],
+   [
+    2023,
+    6,
+    1960.0,
+    960.0,
+    4230.0
+   ],
+   [
+    2023,
+    12,
+    2010.0,
+    110.0,
+    4170.0
+   ],
+   [
+    2024,
+    1,
+    2000.0,
+    2050.0,
+    4120.0
+   ],
+   [
+    2024,
+    2,
+    2300.0,
+    2300.0,
+    2120.0
+   ],
+   [
+    2024,
+    3,
+    3100.0,
+    1100.0,
+    1820.0
+   ],
+   [
+    2024,
+    6,
+    4100.0,
+    1800.0,
+    1020.0
+   ],
+   [
+    2024,
+    7,
+    4120.0,
+    1020.0,
+    20.0
+   ]
+  ]
+ },
+ "adv-fn-xirr-no-sign-change": {
+  "hash": "f788e1a099792874bceacccac7d842d6c63a7c33",
+  "columns": [
+   "[x]"
+  ],
+  "rows": [
+   [
+    -1.0
+   ]
+  ]
+ },
+ "adv-fn-xnpv-unsorted": {
+  "hash": "003794e8e71eac0a54cadcf0b6fc2aad770681e7",
+  "columns": [
+   "[xnpv]",
+   "[xirr]"
+  ],
+  "rows": [
+   [
+    121.96406118278401,
+    0.2983089685440061
+   ]
+  ]
+ },
+ "adv-fn-yearfrac-bases": {
+  "hash": "3ee8ffbb18cb1a38fed6edc31d069291d5f5f7dc",
+  "columns": [
+   "[b0]",
+   "[b1]",
+   "[b2]",
+   "[b3]",
+   "[b4]",
+   "[rev]",
+   "[b1 multi]"
+  ],
+  "rows": [
+   [
+    0.16666666666666666,
+    0.2103825136612022,
+    1.0138888888888888,
+    1.0,
+    0.5027777777777778,
+    0.16666666666666666,
+    2.0009124087591244
+   ]
+  ]
+ },
+ "adv-fn-yieldmat": {
+  "hash": "b9fe5342df8054b6c09db0e94fb8414247bec526",
+  "columns": [
+   "[y]"
+  ],
+  "rows": [
+   [
+    0.06095433369153867
+   ]
+  ]
+ }
+}

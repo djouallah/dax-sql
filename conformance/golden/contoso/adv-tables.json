@@ -1,0 +1,2334 @@
+{
+ "adv-tb-addcolumns-name-of-existing-column": {
+  "hash": "ca760c64e31ca430862a9fc5961c52dd2d3f600d",
+  "error": "Query (3, 10) Function 'ADDCOLUMNS' cannot add column [<oii>Color</oii>] since it already exists."
+ },
+ "adv-tb-addcolumns-same-name-twice": {
+  "hash": "0568b0e3d22bfb7ef91bb83231ed8b54ce0b78cb",
+  "error": "Query (3, 10) Function 'ADDCOLUMNS' cannot add column <oii>[x]</oii>, as it has the same name with an existing column."
+ },
+ "adv-tb-addmissingitems-two-tables": {
+  "hash": "d7a881a8fde5a7a234c76547f4c96b8ad4432fa4",
+  "columns": [
+   "Product[Color]",
+   "Date[Year]",
+   "[s]"
+  ],
+  "rows": [
+   [
+    "Black",
+    2023,
+    800.0
+   ],
+   [
+    "Black",
+    2024,
+    800.0
+   ],
+   [
+    "Blue",
+    2023,
+    null
+   ],
+   [
+    "Blue",
+    2024,
+    null
+   ],
+   [
+    "Red",
+    2023,
+    1150.0
+   ],
+   [
+    "Red",
+    2024,
+    3200.0
+   ]
+  ]
+ },
+ "adv-tb-constructor-boolean-arithmetic": {
+  "hash": "fdaa1e0f86a52d4d27630a512cd18aded6be2986",
+  "columns": [
+   "[Value1]",
+   "[Value2]",
+   "[x]",
+   "[y]"
+  ],
+  "rows": [
+   [
+    0,
+    false,
+    1,
+    false
+   ],
+   [
+    1,
+    true,
+    2,
+    true
+   ]
+  ]
+ },
+ "adv-tb-constructor-date-and-number": {
+  "hash": "cd534a46ff01a1b7baaff2678a4af0f478925cee",
+  "columns": [
+   "[Value]",
+   "[plus]"
+  ],
+  "rows": [
+   [
+    1.0,
+    2.0
+   ],
+   [
+    45292.0,
+    45293.0
+   ]
+  ]
+ },
+ "adv-tb-constructor-mixed-int-double-blank": {
+  "hash": "55b1e69a07ba0d34ecaf65504171cde73bf63678",
+  "columns": [
+   "[Value1]",
+   "[Value2]",
+   "[x]",
+   "[y]"
+  ],
+  "rows": [
+   [
+    null,
+    "c",
+    null,
+    "c!"
+   ],
+   [
+    1.0,
+    "a",
+    2.0,
+    "a!"
+   ],
+   [
+    2.5,
+    null,
+    5.0,
+    "!"
+   ]
+  ]
+ },
+ "adv-tb-constructor-mixed-types": {
+  "hash": "fc8361dd8a8f6bb9c2b4b129ed67cb234f8315b8",
+  "columns": [
+   "[Value]",
+   "[len]"
+  ],
+  "rows": [
+   [
+    "1",
+    1
+   ],
+   [
+    "a",
+    1
+   ],
+   [
+    "2.5",
+    3
+   ]
+  ]
+ },
+ "adv-tb-contains-multi-column": {
+  "hash": "6794556f9e04cb54a0b7fd8735d5d9d7eb3aad3e",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]"
+  ],
+  "rows": [
+   [
+    true,
+    false,
+    true
+   ]
+  ]
+ },
+ "adv-tb-containsrow-blank-zero-empty": {
+  "hash": "4038f4c61b4426e71070701ff31f8088a2646bb7",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]"
+  ],
+  "rows": [
+   [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  ]
+ },
+ "adv-tb-crossjoin-as-filter": {
+  "hash": "ec21a61b181a3fdeb298809ccc8c6d725e95a843",
+  "columns": [
+   "Customer[City]",
+   "[s]"
+  ],
+  "rows": [
+   [
+    "London",
+    1000.0
+   ],
+   [
+    "Paris",
+    2300.0
+   ],
+   [
+    "Rome",
+    20.0
+   ]
+  ]
+ },
+ "adv-tb-crossjoin-same-column-rejected": {
+  "hash": "e62a5d65b275671b732298f495a3bcad2fd9c470",
+  "error": "Query (3, 44) Function CROSSJOIN does not allow two columns with the same name '<oii>Product</oii>'[<oii>Color</oii>]."
+ },
+ "adv-tb-datatable-blank-values": {
+  "hash": "b31d77bd31acf2f34749a59b1c34be539b7e5422",
+  "columns": [
+   "[i]",
+   "[s]",
+   "[d]",
+   "[i1]",
+   "[ds]"
+  ],
+  "rows": [
+   [
+    null,
+    "b",
+    null,
+    1,
+    true
+   ],
+   [
+    1,
+    null,
+    "2024-01-01",
+    2,
+    false
+   ]
+  ]
+ },
+ "adv-tb-datatable-boolean-currency": {
+  "hash": "a75a1c424ab7842c7200682dcf6673ed2253bcb9",
+  "columns": [
+   "[b]",
+   "[c]",
+   "[x]",
+   "[nb]"
+  ],
+  "rows": [
+   [
+    false,
+    -2.5,
+    -7.5,
+    true
+   ],
+   [
+    true,
+    1.2346,
+    3.7038,
+    false
+   ]
+  ]
+ },
+ "adv-tb-distinct-of-union": {
+  "hash": "55c7298e7af4c1c6ff80f5ffe16f4db5835761ba",
+  "columns": [
+   "[Value]"
+  ],
+  "rows": [
+   [
+    null
+   ],
+   [
+    1
+   ],
+   [
+    2
+   ],
+   [
+    3
+   ]
+  ]
+ },
+ "adv-tb-except-blank-and-zero": {
+  "hash": "0b8101db92e4d9db9ec66db93745b8ddd93175e8",
+  "columns": [
+   "[Value]"
+  ],
+  "rows": [
+   [
+    0
+   ]
+  ]
+ },
+ "adv-tb-except-keeps-left-duplicates": {
+  "hash": "f76e494a8419ab1c02b6d7183fa020056b89bb6f",
+  "columns": [
+   "[Value]"
+  ],
+  "rows": [
+   [
+    1
+   ],
+   [
+    1
+   ],
+   [
+    2
+   ],
+   [
+    2
+   ]
+  ]
+ },
+ "adv-tb-generate-topn-per-category": {
+  "hash": "82f400512f2ff7db32b8491aaf7a0f632fa0e3c8",
+  "columns": [
+   "Category[Category]",
+   "Product[Name]"
+  ],
+  "rows": [
+   [
+    "Accessories",
+    "Helmet"
+   ],
+   [
+    "Bikes",
+    "Road Bike"
+   ],
+   [
+    "Clothing",
+    "Jersey"
+   ]
+  ]
+ },
+ "adv-tb-generateall-empty-inner": {
+  "hash": "eee4d9abab256af6caff090773137323b2ea39b6",
+  "columns": [
+   "Category[Category]",
+   "Customer[City]"
+  ],
+  "rows": [
+   [
+    "Accessories",
+    null
+   ],
+   [
+    "Bikes",
+    "London"
+   ],
+   [
+    "Bikes",
+    "Paris"
+   ],
+   [
+    "Clothing",
+    null
+   ]
+  ]
+ },
+ "adv-tb-groupby-blank-group-key": {
+  "hash": "48391d6953702bec99d6cc5e8ce9f05ebbe7d3b3",
+  "columns": [
+   "[r]",
+   "[n]"
+  ],
+  "rows": [
+   [
+    null,
+    2
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    2,
+    1
+   ]
+  ]
+ },
+ "adv-tb-groupby-calculate-rejected": {
+  "hash": "2c2bf197078561a507fb395856d7b8d6ca81d9ed",
+  "error": "Query (3, 10) Function 'GROUPBY' scalar expressions have to be Aggregation functions over CurrentGroup(). The expression of each Aggregation has to be either a constant or directly reference the columns in CurrentGroup()."
+ },
+ "adv-tb-groupby-constant-rejected": {
+  "hash": "2603a9325452274dba37efcf0dae4037ebc37c36",
+  "error": "Query (3, 10) Function 'GROUPBY' scalar expressions have to be Aggregation functions over CurrentGroup(). The expression of each Aggregation has to be either a constant or directly reference the columns in CurrentGroup()."
+ },
+ "adv-tb-groupby-nested": {
+  "hash": "6d565f41d6a130d18b074ddb7f34ebac64ee0869",
+  "columns": [
+   "Customer[City]",
+   "[best]",
+   "[colors]"
+  ],
+  "rows": [
+   [
+    "London",
+    1050.0,
+    2
+   ],
+   [
+    "Paris",
+    3300.0,
+    3
+   ],
+   [
+    "Rome",
+    20.0,
+    1
+   ]
+  ]
+ },
+ "adv-tb-in-case-insensitive": {
+  "hash": "95b3b3806bbbe2a28fb2b92d909a6242221dc037",
+  "columns": [
+   "Product[Color]"
+  ],
+  "rows": [
+   [
+    "Blue"
+   ],
+   [
+    "Red"
+   ]
+  ]
+ },
+ "adv-tb-in-tuple-table-columns": {
+  "hash": "5583dbec4e340f908e049e6602ebd935761e09bb",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]"
+  ],
+  "rows": [
+   [
+    true,
+    true,
+    false
+   ]
+  ]
+ },
+ "adv-tb-intersect-keeps-left-duplicates": {
+  "hash": "c421395bbd59668d1ab010576478d90d06b7c5be",
+  "columns": [
+   "[Value]"
+  ],
+  "rows": [
+   [
+    1
+   ],
+   [
+    1
+   ],
+   [
+    3
+   ]
+  ]
+ },
+ "adv-tb-intersect-text-case": {
+  "hash": "3a7373fe890ed3191ce3a13c19c72c8443d03a1c",
+  "columns": [
+   "[Value]"
+  ],
+  "rows": [
+   [
+    "BLUE"
+   ],
+   [
+    "red"
+   ]
+  ]
+ },
+ "adv-tb-naturalinnerjoin-blank-keys": {
+  "hash": "f70614c1538d1d04983dd1e0175784f05aed0026",
+  "columns": [
+   "[k]",
+   "[l]",
+   "[r]"
+  ],
+  "rows": [
+   [
+    null,
+    "left",
+    "right"
+   ],
+   [
+    1,
+    "left",
+    "right"
+   ]
+  ]
+ },
+ "adv-tb-naturalinnerjoin-model-tables": {
+  "hash": "baef82e07a3d3ef22784ad081fb5636bf2cbbe9a",
+  "columns": [
+   "[Name]",
+   "[Category]"
+  ],
+  "rows": [
+   [
+    "Cap",
+    "Clothing"
+   ],
+   [
+    "Helmet",
+    "Accessories"
+   ],
+   [
+    "Jersey",
+    "Clothing"
+   ],
+   [
+    "Mountain Bike",
+    "Bikes"
+   ],
+   [
+    "Road Bike",
+    "Bikes"
+   ]
+  ]
+ },
+ "adv-tb-naturalinnerjoin-no-common-column": {
+  "hash": "b3a267fbf6322132c6e11e028b68bec5628266be",
+  "error": "Query (3, 77) No common join columns detected. The join function 'NATURALINNERJOIN' requires at-least one common join column."
+ },
+ "adv-tb-naturalleftouterjoin-product-returns": {
+  "hash": "76ee485488437f0572a98daa3840a8653fc7d0d3",
+  "columns": [
+   "[Name]",
+   "[Qty]"
+  ],
+  "rows": [
+   [
+    "Cap",
+    2
+   ],
+   [
+    "Helmet",
+    null
+   ],
+   [
+    "Jersey",
+    1
+   ],
+   [
+    "Mountain Bike",
+    1
+   ],
+   [
+    "Road Bike",
+    null
+   ]
+  ]
+ },
+ "adv-tb-q-deep-nesting": {
+  "hash": "0dcac638cb411470c815f99fa9e58efb1069012b",
+  "columns": [
+   "[n]",
+   "[ratio]",
+   "[r]"
+  ],
+  "rows": [
+   [
+    "Cap",
+    20.0,
+    2
+   ],
+   [
+    "Jersey",
+    50.0,
+    1
+   ],
+   [
+    "Mountain Bike",
+    800.0,
+    1
+   ],
+   [
+    "Road Bike",
+    1000.0,
+    null
+   ]
+  ]
+ },
+ "adv-tb-q-define-column-measure-and-rankx": {
+  "hash": "5a3f8a8fc2df5bb211e4f57f5aff6f09df7d372e",
+  "error": "The Variant data type was set on column: '<oii>S</oii>'. Columns do not support the Variant data type."
+ },
+ "adv-tb-q-define-table-loses-lineage": {
+  "hash": "5678b14d7128f4201c8fb5d1811480a5433cdd49",
+  "columns": [
+   "[n]",
+   "[s]"
+  ],
+  "rows": [
+   [
+    3,
+    6130.0
+   ]
+  ]
+ },
+ "adv-tb-q-define-var-keeps-lineage": {
+  "hash": "b63dcf5efaaa39fe75165b343416a7dc85b83235",
+  "columns": [
+   "[n]",
+   "[s]"
+  ],
+  "rows": [
+   [
+    3,
+    5600.0
+   ]
+  ]
+ },
+ "adv-tb-q-evaluate-scalar-braces": {
+  "hash": "6d5f4f4e3c445896c8b09a6bd5e2ce3459442b44",
+  "columns": [
+   "[Value]"
+  ],
+  "rows": [
+   [
+    22
+   ],
+   [
+    6130.0
+   ]
+  ]
+ },
+ "adv-tb-q-function-expr-parameter": {
+  "hash": "6a6930b50affa39af37d86778a9ba9af8c6571a1",
+  "columns": [
+   "Customer[City]",
+   "[r]"
+  ],
+  "rows": [
+   [
+    "London",
+    1050.0
+   ],
+   [
+    "Paris",
+    3300.0
+   ]
+  ]
+ },
+ "adv-tb-q-function-table-parameter": {
+  "hash": "6d220fe5da48da0ab4e57e6a93dee4a4780f187a",
+  "columns": [
+   "[p]",
+   "[f]"
+  ],
+  "rows": [
+   [
+    5,
+    2
+   ]
+  ]
+ },
+ "adv-tb-q-measure-override": {
+  "hash": "7c2e5a2c758610915a66c594004f891e48de13b8",
+  "columns": [
+   "[s]",
+   "[all]",
+   "[red]",
+   "[best]"
+  ],
+  "rows": [
+   [
+    22,
+    6130.0,
+    4350.0,
+    2260.0
+   ]
+  ]
+ },
+ "adv-tb-q-order-by-expression": {
+  "hash": "6d3bbea49860becb82489ebcba835a1cadda6f37",
+  "columns": [
+   "Product[Name]"
+  ],
+  "rows": [
+   [
+    "Mountain Bike"
+   ],
+   [
+    "Road Bike"
+   ],
+   [
+    "Helmet"
+   ],
+   [
+    "Jersey"
+   ],
+   [
+    "Cap"
+   ]
+  ]
+ },
+ "adv-tb-q-start-at-both-columns-desc": {
+  "hash": "5ebdb8168e0ff6d7a040d33c65b70338b8bf068b",
+  "columns": [
+   "Customer[City]",
+   "Product[Color]",
+   "[s]"
+  ],
+  "rows": [
+   [
+    "Paris",
+    "Blue",
+    160.0
+   ],
+   [
+    "Paris",
+    "Black",
+    800.0
+   ],
+   [
+    "Rome",
+    "Blue",
+    20.0
+   ]
+  ]
+ },
+ "adv-tb-q-start-at-first-of-two": {
+  "hash": "ef17705f59b8915d4e433c1057eec520ad1c5da3",
+  "columns": [
+   "Customer[City]",
+   "Product[Color]",
+   "[s]"
+  ],
+  "rows": [
+   [
+    "Paris",
+    "Black",
+    800.0
+   ],
+   [
+    "Paris",
+    "Blue",
+    160.0
+   ],
+   [
+    "Paris",
+    "Red",
+    3300.0
+   ],
+   [
+    "Rome",
+    "Blue",
+    20.0
+   ]
+  ]
+ },
+ "adv-tb-q-wide-row": {
+  "hash": "8ef6c6f722bf535dbdc2abd562ec892dac8dd860",
+  "columns": [
+   "[c1]",
+   "[c2]",
+   "[c3]",
+   "[c4]",
+   "[c5]",
+   "[c6]",
+   "[c7]",
+   "[c8]",
+   "[c9]",
+   "[c10]",
+   "[c11]",
+   "[c12]",
+   "[c13]",
+   "[c14]",
+   "[c15]",
+   "[c16]",
+   "[c17]",
+   "[c18]",
+   "[c19]",
+   "[c20]",
+   "[c21]",
+   "[c22]",
+   "[c23]",
+   "[c24]",
+   "[c25]",
+   "[c26]",
+   "[c27]",
+   "[c28]",
+   "[c29]",
+   "[c30]"
+  ],
+  "rows": [
+   [
+    6130.0,
+    22,
+    11,
+    4,
+    6130.0,
+    4350.0,
+    4350.0,
+    6130.0,
+    6,
+    2260.0,
+    4,
+    6130.0,
+    6130.0,
+    0.18181818181818182,
+    4,
+    8000,
+    386.0,
+    5,
+    278.6364,
+    22,
+    5,
+    5,
+    "2024-07-01",
+    "2023-01-20",
+    5,
+    2260.0,
+    "Black,Blue,Red",
+    2010.0,
+    4120.0,
+    3
+   ]
+  ]
+ },
+ "adv-tb-row-blank-and-types": {
+  "hash": "5fa63fd2b79300e772fdf459a2e4d361917b2f22",
+  "columns": [
+   "[b]",
+   "[t]",
+   "[d]",
+   "[c]",
+   "[i]"
+  ],
+  "rows": [
+   [
+    null,
+    true,
+    "2024-02-29",
+    1.2346,
+    -3
+   ]
+  ]
+ },
+ "adv-tb-sample-three-of-five": {
+  "hash": "d4ec41fbdd6cc3dfdfb74acf49865d0afa441c89",
+  "columns": [
+   "Product[Name]"
+  ],
+  "rows": [
+   [
+    "Cap"
+   ],
+   [
+    "Jersey"
+   ],
+   [
+    "Road Bike"
+   ]
+  ]
+ },
+ "adv-tb-sc-empty-string-keeps-every-row": {
+  "hash": "b3ae55477a722abbee9ae1027f385f4a4357b49e",
+  "columns": [
+   "Product[Name]",
+   "[e]"
+  ],
+  "rows": [
+   [
+    "Cap",
+    "180"
+   ],
+   [
+    "Helmet",
+    ""
+   ],
+   [
+    "Jersey",
+    "350"
+   ],
+   [
+    "Mountain Bike",
+    "1600"
+   ],
+   [
+    "Road Bike",
+    "4000"
+   ]
+  ]
+ },
+ "adv-tb-sc-filter-on-fact-column": {
+  "hash": "b7591419060649f6383c796c2bb2e7c602df0fa1",
+  "columns": [
+   "Product[Color]",
+   "[s]"
+  ],
+  "rows": [
+   [
+    "Blue",
+    160.0
+   ],
+   [
+    "Red",
+    2300.0
+   ]
+  ]
+ },
+ "adv-tb-sc-ignore-every-expression": {
+  "hash": "409c5c51ffaf80fba69d2e5b2fe259584e0b338f",
+  "columns": [
+   "Product[Name]",
+   "[s]"
+  ],
+  "rows": [
+   [
+    "Cap",
+    180.0
+   ],
+   [
+    "Helmet",
+    null
+   ],
+   [
+    "Jersey",
+    350.0
+   ],
+   [
+    "Mountain Bike",
+    1600.0
+   ],
+   [
+    "Road Bike",
+    4000.0
+   ]
+  ]
+ },
+ "adv-tb-sc-no-measure-snowflake": {
+  "hash": "2b3ca7b141cf45967c699b0b7c703d025ed27cb2",
+  "columns": [
+   "Category[Category]",
+   "Product[Color]"
+  ],
+  "rows": [
+   [
+    "Accessories",
+    "Black"
+   ],
+   [
+    "Accessories",
+    "Blue"
+   ],
+   [
+    "Accessories",
+    "Red"
+   ],
+   [
+    "Bikes",
+    "Black"
+   ],
+   [
+    "Bikes",
+    "Blue"
+   ],
+   [
+    "Bikes",
+    "Red"
+   ],
+   [
+    "Clothing",
+    "Black"
+   ],
+   [
+    "Clothing",
+    "Blue"
+   ],
+   [
+    "Clothing",
+    "Red"
+   ]
+  ]
+ },
+ "adv-tb-sc-no-measure-unrelated-dimensions": {
+  "hash": "e96d83470cecff721d9186a6894059ba432772d1",
+  "columns": [
+   "Date[Year]",
+   "Customer[City]"
+  ],
+  "rows": [
+   [
+    2023,
+    "Berlin"
+   ],
+   [
+    2023,
+    "London"
+   ],
+   [
+    2023,
+    "Paris"
+   ],
+   [
+    2023,
+    "Rome"
+   ],
+   [
+    2024,
+    "Berlin"
+   ],
+   [
+    2024,
+    "London"
+   ],
+   [
+    2024,
+    "Paris"
+   ],
+   [
+    2024,
+    "Rome"
+   ]
+  ]
+ },
+ "adv-tb-sc-nonvisual-rollup-total": {
+  "hash": "2294ea24e21be16d1df6a1a8ce2318fed1aaa154",
+  "error": "Query (2, 10) NONVISUAL function cannot be applied on non group-by columns."
+ },
+ "adv-tb-sc-only-blank-expression": {
+  "hash": "f2672bbcd37817a7bc1f9c1a5e82f58d34ae553e",
+  "columns": [
+   "Product[Color]",
+   "[b]"
+  ],
+  "rows": []
+ },
+ "adv-tb-sc-rollup-blank-total": {
+  "hash": "4091dc65a0b318a3cfc8c6b446e112b5f2018d01",
+  "columns": [
+   "Product[Color]",
+   "[t]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "Black",
+    false,
+    1600.0
+   ],
+   [
+    "Blue",
+    false,
+    180.0
+   ],
+   [
+    "Red",
+    false,
+    4350.0
+   ]
+  ]
+ },
+ "adv-tb-sc-rollup-grandtotal-filter": {
+  "hash": "08c93c82364046709bd79632e7db4080b3f57828",
+  "columns": [
+   "Product[Color]",
+   "[t]",
+   "[s]"
+  ],
+  "rows": [
+   [
+    "Black",
+    false,
+    1600.0
+   ],
+   [
+    "Blue",
+    false,
+    180.0
+   ],
+   [
+    "Red",
+    false,
+    4350.0
+   ],
+   [
+    null,
+    true,
+    4350.0
+   ]
+  ]
+ },
+ "adv-tb-sc-rollup-grouplevel-filter": {
+  "hash": "e086239d97c862d938e3b168a9b7fc98455d2dde",
+  "columns": [
+   "Category[Category]",
+   "Product[Name]",
+   "[ct]",
+   "[nt]",
+   "[s]"
+  ],
+  "rows": [
+   [
+    "Bikes",
+    "Mountain Bike",
+    false,
+    false,
+    1600.0
+   ],
+   [
+    "Bikes",
+    "Road Bike",
+    false,
+    false,
+    4000.0
+   ],
+   [
+    "Bikes",
+    null,
+    false,
+    true,
+    4000.0
+   ],
+   [
+    "Clothing",
+    "Cap",
+    false,
+    false,
+    180.0
+   ],
+   [
+    "Clothing",
+    "Jersey",
+    false,
+    false,
+    350.0
+   ],
+   [
+    "Clothing",
+    null,
+    false,
+    true,
+    350.0
+   ],
+   [
+    null,
+    null,
+    true,
+    true,
+    6130.0
+   ]
+  ]
+ },
+ "adv-tb-sc-rollup-rollupgroup-second-level": {
+  "hash": "1cbf167b268f5d4e0ec75e378733a316b18ba022",
+  "columns": [
+   "Category[Category]",
+   "Product[Color]",
+   "Product[Name]",
+   "[ct]",
+   "[pt]",
+   "[s]"
+  ],
+  "rows": [
+   [
+    "Bikes",
+    "Black",
+    "Mountain Bike",
+    false,
+    false,
+    1600.0
+   ],
+   [
+    "Bikes",
+    "Red",
+    "Road Bike",
+    false,
+    false,
+    4000.0
+   ],
+   [
+    "Bikes",
+    null,
+    null,
+    false,
+    true,
+    5600.0
+   ],
+   [
+    "Clothing",
+    "Blue",
+    "Cap",
+    false,
+    false,
+    180.0
+   ],
+   [
+    "Clothing",
+    "Red",
+    "Jersey",
+    false,
+    false,
+    350.0
+   ],
+   [
+    "Clothing",
+    null,
+    null,
+    false,
+    true,
+    530.0
+   ],
+   [
+    null,
+    null,
+    null,
+    true,
+    true,
+    6130.0
+   ]
+  ]
+ },
+ "adv-tb-sc-treatas-tuples-two-tables": {
+  "hash": "2c7c3331f327fa6b06d4f9d0a9deed18259dcdde",
+  "columns": [
+   "Customer[City]",
+   "[s]"
+  ],
+  "rows": [
+   [
+    "London",
+    50.0
+   ],
+   [
+    "Paris",
+    1200.0
+   ],
+   [
+    "Rome",
+    20.0
+   ]
+  ]
+ },
+ "adv-tb-sc-two-measures-either-nonblank": {
+  "hash": "8ab5ad8e9b723190a44a1c4b10453c02d006a027",
+  "columns": [
+   "Product[Name]",
+   "[s]",
+   "[r]"
+  ],
+  "rows": [
+   [
+    "Cap",
+    180.0,
+    2
+   ],
+   [
+    "Jersey",
+    350.0,
+    1
+   ],
+   [
+    "Mountain Bike",
+    1600.0,
+    1
+   ],
+   [
+    "Road Bike",
+    4000.0,
+    null
+   ]
+  ]
+ },
+ "adv-tb-selectcolumns-expression-treatas": {
+  "hash": "68fbd5b66ec548967e0cb8a9fc099cabd3dc5b0b",
+  "columns": [
+   "[s]"
+  ],
+  "rows": [
+   [
+    5600.0
+   ]
+  ]
+ },
+ "adv-tb-selectcolumns-same-name-twice": {
+  "hash": "dd96e07d70e494e4e673e7124cfd7cb0ad2ada2c",
+  "error": "Query (3, 10) Function 'SELECTCOLUMNS' cannot add column <oii>[x]</oii>, as it has the same name with an existing column."
+ },
+ "adv-tb-substitutewithindex-descending": {
+  "hash": "3b6023010f9a5dc8b616119cf31878d7be5f4eea",
+  "columns": [
+   "Category[Category]",
+   "[s]",
+   "[ci]"
+  ],
+  "rows": [
+   [
+    "Bikes",
+    4000.0,
+    0
+   ],
+   [
+    "Clothing",
+    350.0,
+    0
+   ],
+   [
+    "Clothing",
+    180.0,
+    1
+   ],
+   [
+    "Bikes",
+    1600.0,
+    2
+   ]
+  ]
+ },
+ "adv-tb-summarize-added-column-group": {
+  "hash": "8e076b89d0989d485f3c7782ea9ca4b55d2ae91e",
+  "columns": [
+   "[Big]",
+   "Product[Color]"
+  ],
+  "rows": [
+   [
+    false,
+    "Black"
+   ],
+   [
+    false,
+    "Blue"
+   ],
+   [
+    false,
+    "Red"
+   ],
+   [
+    true,
+    "Red"
+   ]
+  ]
+ },
+ "adv-tb-summarize-rollup-rollupgroup-with-year": {
+  "hash": "ef819ad27f1010ec9961b2c3eea6d30a3bfcf448",
+  "columns": [
+   "Date[Year]",
+   "Category[Category]",
+   "Product[Color]",
+   "[s]",
+   "[sub]"
+  ],
+  "rows": [
+   [
+    2023,
+    "Bikes",
+    "Black",
+    800.0,
+    false
+   ],
+   [
+    2023,
+    "Bikes",
+    "Red",
+    1000.0,
+    false
+   ],
+   [
+    2023,
+    "Clothing",
+    "Blue",
+    60.0,
+    false
+   ],
+   [
+    2023,
+    "Clothing",
+    "Red",
+    150.0,
+    false
+   ],
+   [
+    2023,
+    null,
+    null,
+    2010.0,
+    true
+   ],
+   [
+    2024,
+    "Bikes",
+    "Black",
+    800.0,
+    false
+   ],
+   [
+    2024,
+    "Bikes",
+    "Red",
+    3000.0,
+    false
+   ],
+   [
+    2024,
+    "Clothing",
+    "Blue",
+    120.0,
+    false
+   ],
+   [
+    2024,
+    "Clothing",
+    "Red",
+    200.0,
+    false
+   ],
+   [
+    2024,
+    null,
+    null,
+    4120.0,
+    true
+   ]
+  ]
+ },
+ "adv-tb-topn-ascending-blanks-first": {
+  "hash": "222b9c75a7a2e02a9f7201d44bf2eba1e9bb1ea3",
+  "columns": [
+   "Product[Name]"
+  ],
+  "rows": [
+   [
+    "Helmet"
+   ],
+   [
+    "Road Bike"
+   ]
+  ]
+ },
+ "adv-tb-topn-fractional-count": {
+  "hash": "04df311c7cff7e9ad53b2a9d4fe6dd50c5123df6",
+  "columns": [
+   "Product[Name]"
+  ],
+  "rows": [
+   [
+    "Cap"
+   ],
+   [
+    "Helmet"
+   ],
+   [
+    "Jersey"
+   ]
+  ]
+ },
+ "adv-tb-topn-ties-at-cut": {
+  "hash": "4de61b795fe6b8466c0e18b9f2dd28d1449c0a91",
+  "columns": [
+   "Product[Name]"
+  ],
+  "rows": [
+   [
+    "Cap"
+   ],
+   [
+    "Jersey"
+   ],
+   [
+    "Mountain Bike"
+   ]
+  ]
+ },
+ "adv-tb-topn-zero-rows": {
+  "hash": "65ddbc911b8bc2874cf8a5663b2190149283b19f",
+  "columns": [
+   "Product[ProductKey]",
+   "Product[Name]",
+   "Product[Color]",
+   "Product[CategoryKey]",
+   "Product[Price]",
+   "Product[PriceBand]"
+  ],
+  "rows": []
+ },
+ "adv-tb-topnskip-measure-desc": {
+  "hash": "82c9d4cee1e33d21829e6840282ca147990e00eb",
+  "error": "The TOPNSKIP function is incompatible with the DirectQuery data source, as it does not support skipping rows before returning the result rows."
+ },
+ "adv-tb-union-integer-and-double": {
+  "hash": "ff1ea90df75dcbcf8a7748c269cc2ebd35555f63",
+  "columns": [
+   "[Value]",
+   "[half]"
+  ],
+  "rows": [
+   [
+    1.0,
+    0.5
+   ],
+   [
+    2.5,
+    1.25
+   ]
+  ]
+ },
+ "adv-tb-union-integer-and-text": {
+  "hash": "5c063222fa1ee6092daf5fa9ecb53a90128b5c86",
+  "columns": [
+   "[Value]"
+  ],
+  "rows": [
+   [
+    "1"
+   ],
+   [
+    "a"
+   ]
+  ]
+ },
+ "adv-tb-union-keeps-duplicates": {
+  "hash": "be832aa2e0d4899f4874120b871e48a0ee7b3aaa",
+  "columns": [
+   "Product[Color]"
+  ],
+  "rows": [
+   [
+    "Red"
+   ],
+   [
+    "Black"
+   ],
+   [
+    "Blue"
+   ],
+   [
+    "Red"
+   ],
+   [
+    "Black"
+   ],
+   [
+    "Blue"
+   ],
+   [
+    "Red"
+   ]
+  ]
+ },
+ "adv-tb-union-lineage-as-filter": {
+  "hash": "5cae67959033f69fd565cc2c97d7563071db458f",
+  "columns": [
+   "[s]"
+  ],
+  "rows": [
+   [
+    4530.0
+   ]
+  ]
+ },
+ "adv-tb-vc-collapse-share-two-levels": {
+  "hash": "88b60695dae6005fecc3570b2ab1798f92b9c813",
+  "columns": [
+   "V[calc]",
+   "V[cat]",
+   "V[T1]",
+   "V[color]",
+   "V[T2]",
+   "V[s]",
+   "V[IsDensifiedRow]"
+  ],
+  "rows": [
+   [
+    0.2857142857142857,
+    "Bikes",
+    false,
+    "Black",
+    false,
+    1600.0,
+    false
+   ],
+   [
+    0.7142857142857143,
+    "Bikes",
+    false,
+    "Red",
+    false,
+    4000.0,
+    false
+   ],
+   [
+    0.9135399673735726,
+    "Bikes",
+    false,
+    null,
+    true,
+    5600.0,
+    false
+   ],
+   [
+    0.33962264150943394,
+    "Clothing",
+    false,
+    "Blue",
+    false,
+    180.0,
+    false
+   ],
+   [
+    0.660377358490566,
+    "Clothing",
+    false,
+    "Red",
+    false,
+    350.0,
+    false
+   ],
+   [
+    0.0864600326264274,
+    "Clothing",
+    false,
+    null,
+    true,
+    530.0,
+    false
+   ],
+   [
+    1.0,
+    null,
+    true,
+    null,
+    true,
+    6130.0,
+    false
+   ]
+  ]
+ },
+ "adv-tb-vc-movingaverage-blank-values": {
+  "hash": "74b185b073ce99fc4fa4ad11d55c015953d74ed9",
+  "columns": [
+   "V[calc]",
+   "V[name]",
+   "V[T]",
+   "V[s]",
+   "V[r]",
+   "V[IsDensifiedRow]"
+  ],
+  "rows": [
+   [
+    2.0,
+    "Cap",
+    false,
+    180.0,
+    2,
+    false
+   ],
+   [
+    1.5,
+    "Jersey",
+    false,
+    350.0,
+    1,
+    false
+   ],
+   [
+    1.0,
+    "Mountain Bike",
+    false,
+    1600.0,
+    1,
+    false
+   ],
+   [
+    1.0,
+    "Road Bike",
+    false,
+    4000.0,
+    null,
+    false
+   ],
+   [
+    4.0,
+    null,
+    true,
+    6130.0,
+    4,
+    false
+   ]
+  ]
+ },
+ "adv-tb-vc-rank-dense-ties": {
+  "hash": "c9a57f4f621c4917a7fdf21410fd57c3064c5afa",
+  "columns": [
+   "V[calc]",
+   "V[cust]",
+   "V[T]",
+   "V[b]",
+   "V[IsDensifiedRow]"
+  ],
+  "rows": [
+   [
+    1,
+    "Alice",
+    false,
+    2000.0,
+    false
+   ],
+   [
+    2,
+    "Bob",
+    false,
+    1000.0,
+    false
+   ],
+   [
+    1,
+    "Chloe",
+    false,
+    2000.0,
+    false
+   ],
+   [
+    3,
+    "Erin",
+    false,
+    0.0,
+    false
+   ],
+   [
+    1,
+    null,
+    true,
+    6000.0,
+    false
+   ]
+  ]
+ },
+ "adv-tb-vc-runningsum-descending": {
+  "hash": "a90b7aa6ab99ab6db63299045e53c9437f25c3c5",
+  "columns": [
+   "V[calc]",
+   "V[color]",
+   "V[T]",
+   "V[s]",
+   "V[IsDensifiedRow]"
+  ],
+  "rows": [
+   [
+    6130.0,
+    "Black",
+    false,
+    1600.0,
+    false
+   ],
+   [
+    4530.0,
+    "Blue",
+    false,
+    180.0,
+    false
+   ],
+   [
+    4350.0,
+    "Red",
+    false,
+    4350.0,
+    false
+   ],
+   [
+    6130.0,
+    null,
+    true,
+    6130.0,
+    false
+   ]
+  ]
+ },
+ "adv-tb-win-index-zero": {
+  "hash": "dc6ce2504b09432be4f9a5e5a673e41b787dd6b4",
+  "columns": [
+   "[n]",
+   "[far]"
+  ],
+  "rows": [
+   [
+    null,
+    null
+   ]
+  ]
+ },
+ "adv-tb-win-offset-blanks-first": {
+  "hash": "53ba68589bee1d33b681d0ce167faa926ae9a7b8",
+  "error": "Query (3, 85) Blanks parameter is not allowed in this context in OFFSET function."
+ },
+ "adv-tb-win-offset-matchby": {
+  "hash": "c3431c12fe054ca70f32e53f6efa26a777478f17",
+  "columns": [
+   "Product[Name]",
+   "Product[Price]",
+   "[prev]"
+  ],
+  "rows": [
+   [
+    "Cap",
+    20.0,
+    null
+   ],
+   [
+    "Jersey",
+    50.0,
+    "Cap"
+   ],
+   [
+    "Helmet",
+    60.0,
+    "Jersey"
+   ],
+   [
+    "Mountain Bike",
+    800.0,
+    "Helmet"
+   ],
+   [
+    "Road Bike",
+    1000.0,
+    "Mountain Bike"
+   ]
+  ]
+ },
+ "adv-tb-win-offset-relation-omitted": {
+  "hash": "eb0b4e00852823cbc53106a618c1fc59b852f451",
+  "columns": [
+   "Product[Color]",
+   "[s]",
+   "[prev]"
+  ],
+  "rows": [
+   [
+    "Black",
+    1600.0,
+    null
+   ],
+   [
+    "Blue",
+    180.0,
+    1600.0
+   ],
+   [
+    "Red",
+    4350.0,
+    180.0
+   ]
+  ]
+ },
+ "adv-tb-win-rank-skip-dense-ties": {
+  "hash": "91445d7e10b54b687a2640d429080d08128dc940",
+  "columns": [
+   "Customer[Customer]",
+   "[b]",
+   "[skip]",
+   "[dense]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    2000.0,
+    1,
+    1
+   ],
+   [
+    "Bob",
+    1000.0,
+    3,
+    2
+   ],
+   [
+    "Chloe",
+    2000.0,
+    1,
+    1
+   ],
+   [
+    "Dan",
+    null,
+    5,
+    4
+   ],
+   [
+    "Erin",
+    0.0,
+    4,
+    3
+   ]
+  ]
+ },
+ "adv-tb-win-rank-two-partitions": {
+  "hash": "8747c8991d89eca3df6ebfc82f3aa4e650ad426e",
+  "columns": [
+   "Product[CategoryKey]",
+   "Product[Color]",
+   "Product[Name]",
+   "Product[Price]",
+   "[r]"
+  ],
+  "rows": [
+   [
+    1,
+    "Black",
+    "Mountain Bike",
+    800.0,
+    1
+   ],
+   [
+    1,
+    "Red",
+    "Road Bike",
+    1000.0,
+    1
+   ],
+   [
+    2,
+    "Blue",
+    "Cap",
+    20.0,
+    1
+   ],
+   [
+    2,
+    "Red",
+    "Jersey",
+    50.0,
+    1
+   ],
+   [
+    3,
+    "Black",
+    "Helmet",
+    60.0,
+    1
+   ]
+  ]
+ },
+ "adv-tb-win-rankx-allselected-rollup": {
+  "hash": "59b492054b4e356bb9d0ea309aa435923b30fda1",
+  "columns": [
+   "Product[Name]",
+   "[t]",
+   "[s]",
+   "[r]"
+  ],
+  "rows": [
+   [
+    "Cap",
+    false,
+    180.0,
+    4
+   ],
+   [
+    "Helmet",
+    false,
+    null,
+    5
+   ],
+   [
+    "Jersey",
+    false,
+    350.0,
+    3
+   ],
+   [
+    "Mountain Bike",
+    false,
+    1600.0,
+    2
+   ],
+   [
+    "Road Bike",
+    false,
+    4000.0,
+    1
+   ],
+   [
+    null,
+    true,
+    6130.0,
+    1
+   ]
+  ]
+ },
+ "adv-tb-win-rankx-ties-skip-dense": {
+  "hash": "071c71afa3c6d99659a8e702be2170216af1a777",
+  "columns": [
+   "Customer[Customer]",
+   "[skip]",
+   "[dense]",
+   "[asc]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    1,
+    1,
+    4
+   ],
+   [
+    "Bob",
+    3,
+    2,
+    3
+   ],
+   [
+    "Chloe",
+    1,
+    1,
+    4
+   ],
+   [
+    "Dan",
+    4,
+    3,
+    1
+   ],
+   [
+    "Erin",
+    4,
+    3,
+    1
+   ]
+  ]
+ },
+ "adv-tb-win-rankx-value-parameter": {
+  "hash": "2143ac633a283b73ae1e8f08316507844bdd2afb",
+  "columns": [
+   "[r1000]",
+   "[r1600]",
+   "[r1600d]",
+   "[r0asc]",
+   "[r9999]"
+  ],
+  "rows": [
+   [
+    3,
+    2,
+    2,
+    1,
+    1
+   ]
+  ]
+ },
+ "adv-tb-win-rownumber-ties-broken": {
+  "hash": "1a080b3031e7039d059dfcb0d9e71a64fa28b3b7",
+  "columns": [
+   "Customer[Customer]",
+   "[rn]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    1
+   ],
+   [
+    "Chloe",
+    2
+   ],
+   [
+    "Bob",
+    3
+   ],
+   [
+    "Erin",
+    4
+   ],
+   [
+    "Dan",
+    5
+   ]
+  ]
+ },
+ "adv-tb-win-window-current-to-end": {
+  "hash": "29a96bb02d0d43ba03dd02efcc8fbc95601bb96c",
+  "columns": [
+   "Product[Name]",
+   "[rest]"
+  ],
+  "rows": [
+   [
+    "Cap",
+    6130.0
+   ],
+   [
+    "Helmet",
+    5950.0
+   ],
+   [
+    "Jersey",
+    5950.0
+   ],
+   [
+    "Mountain Bike",
+    5600.0
+   ],
+   [
+    "Road Bike",
+    4000.0
+   ]
+  ]
+ },
+ "adv-tb-win-window-empty-range": {
+  "hash": "db8e63402e07996766858891b1b88ff6d33f0cce",
+  "columns": [
+   "Product[Name]",
+   "[x]",
+   "[n]"
+  ],
+  "rows": [
+   [
+    "Cap",
+    null,
+    null
+   ],
+   [
+    "Helmet",
+    null,
+    null
+   ],
+   [
+    "Jersey",
+    null,
+    null
+   ],
+   [
+    "Mountain Bike",
+    null,
+    null
+   ],
+   [
+    "Road Bike",
+    null,
+    null
+   ]
+  ]
+ },
+ "adv-tb-win-window-last-two-absolute": {
+  "hash": "dfd621c0b0ec943c19b37e5bfa5fdb0312bbbdd2",
+  "columns": [
+   "Product[Name]",
+   "[last2]"
+  ],
+  "rows": [
+   [
+    "Cap",
+    "Mountain Bike,Road Bike"
+   ],
+   [
+    "Helmet",
+    "Mountain Bike,Road Bike"
+   ],
+   [
+    "Jersey",
+    "Mountain Bike,Road Bike"
+   ],
+   [
+    "Mountain Bike",
+    "Mountain Bike,Road Bike"
+   ],
+   [
+    "Road Bike",
+    "Mountain Bike,Road Bike"
+   ]
+  ]
+ },
+ "adv-tb-win-window-ytd-partition-year": {
+  "hash": "53e2ce8c51cc499f6745e8063de1ce4c678f1c0a",
+  "columns": [
+   "Date[Year]",
+   "Date[Month]",
+   "[s]",
+   "[ytd]",
+   "[tytd]"
+  ],
+  "rows": [
+   [
+    2023,
+    1,
+    1000.0,
+    1000.0,
+    1000.0
+   ],
+   [
+    2023,
+    2,
+    900.0,
+    1900.0,
+    1900.0
+   ],
+   [
+    2023,
+    3,
+    null,
+    1900.0,
+    1900.0
+   ],
+   [
+    2023,
+    4,
+    null,
+    1900.0,
+    1900.0
+   ],
+   [
+    2023,
+    5,
+    null,
+    1900.0,
+    1900.0
+   ],
+   [
+    2023,
+    6,
+    60.0,
+    1960.0,
+    1960.0
+   ],
+   [
+    2023,
+    7,
+    null,
+    1960.0,
+    1960.0
+   ],
+   [
+    2023,
+    8,
+    null,
+    1960.0,
+    1960.0
+   ],
+   [
+    2023,
+    9,
+    null,
+    1960.0,
+    1960.0
+   ],
+   [
+    2023,
+    10,
+    null,
+    1960.0,
+    1960.0
+   ],
+   [
+    2023,
+    11,
+    null,
+    1960.0,
+    1960.0
+   ],
+   [
+    2023,
+    12,
+    50.0,
+    2010.0,
+    2010.0
+   ],
+   [
+    2024,
+    1,
+    2000.0,
+    2000.0,
+    2000.0
+   ],
+   [
+    2024,
+    2,
+    300.0,
+    2300.0,
+    2300.0
+   ],
+   [
+    2024,
+    3,
+    800.0,
+    3100.0,
+    3100.0
+   ],
+   [
+    2024,
+    4,
+    null,
+    3100.0,
+    3100.0
+   ],
+   [
+    2024,
+    5,
+    null,
+    3100.0,
+    3100.0
+   ],
+   [
+    2024,
+    6,
+    1000.0,
+    4100.0,
+    4100.0
+   ],
+   [
+    2024,
+    7,
+    20.0,
+    4120.0,
+    4120.0
+   ],
+   [
+    2024,
+    8,
+    null,
+    4120.0,
+    4120.0
+   ],
+   [
+    2024,
+    9,
+    null,
+    4120.0,
+    4120.0
+   ],
+   [
+    2024,
+    10,
+    null,
+    4120.0,
+    4120.0
+   ],
+   [
+    2024,
+    11,
+    null,
+    4120.0,
+    4120.0
+   ],
+   [
+    2024,
+    12,
+    null,
+    4120.0,
+    4120.0
+   ]
+  ]
+ }
+}

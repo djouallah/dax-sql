@@ -1,0 +1,2258 @@
+{
+ "adv-tb-addmissingitems-brand-blank": {
+  "hash": "8266a328f414d377e658471f754cb47fbf044c2f",
+  "columns": [
+   "Product[Brand]",
+   "[q]"
+  ],
+  "rows": [
+   [
+    null,
+    null
+   ],
+   [
+    "Contoso",
+    620
+   ],
+   [
+    "Fabrikam",
+    822
+   ],
+   [
+    "Ünïcorn",
+    null
+   ]
+  ]
+ },
+ "adv-tb-contains-blank-and-empty": {
+  "hash": "8b19a52fcf81d043c06076bd1b7190e0c4f00116",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]"
+  ],
+  "rows": [
+   [
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  ]
+ },
+ "adv-tb-except-empty-string-color": {
+  "hash": "ce3c000bde26f475c933adb550d160c1a6502c83",
+  "columns": [
+   "Product[Color]"
+  ],
+  "rows": [
+   [
+    null
+   ],
+   [
+    "Black"
+   ],
+   [
+    "Blue"
+   ],
+   [
+    "Céladon"
+   ],
+   [
+    "Green"
+   ],
+   [
+    "Grey"
+   ],
+   [
+    "Red"
+   ],
+   [
+    "Silver"
+   ],
+   [
+    "White"
+   ]
+  ]
+ },
+ "adv-tb-filter-large-condition": {
+  "hash": "c155f8f680dc338d429e462e3373e592cfb1c100",
+  "columns": [
+   "Customer[Customer]",
+   "Product[Brand]",
+   "[q]",
+   "[m]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    1,
+    91.34440000000001
+   ],
+   [
+    "",
+    null,
+    8,
+    746.5976
+   ],
+   [
+    "  Padded Name",
+    null,
+    6,
+    755.2846
+   ],
+   [
+    "  Padded Name",
+    "Contoso",
+    21,
+    138.04860000000002
+   ],
+   [
+    "  Padded Name",
+    "Fabrikam",
+    57,
+    1411.6739000000002
+   ],
+   [
+    "  Padded Name",
+    "Ünïcorn",
+    22,
+    137.0223
+   ],
+   [
+    "12345",
+    null,
+    2,
+    245.1006
+   ],
+   [
+    "12345",
+    "Contoso",
+    25,
+    198.8777
+   ],
+   [
+    "12345",
+    "Fabrikam",
+    46,
+    584.2428
+   ],
+   [
+    "12345",
+    "Ünïcorn",
+    11,
+    22.709699999999998
+   ],
+   [
+    "Chloé Dubois",
+    null,
+    19,
+    1398.1203999999998
+   ],
+   [
+    "Chloé Dubois",
+    "Contoso",
+    22,
+    191.11120000000008
+   ],
+   [
+    "Chloé Dubois",
+    "Fabrikam",
+    53,
+    1393.7745999999997
+   ],
+   [
+    "Customer 16",
+    null,
+    8,
+    625.9002
+   ],
+   [
+    "Customer 16",
+    "Fabrikam",
+    36,
+    500.98490000000004
+   ],
+   [
+    "Customer 17",
+    null,
+    2,
+    262.8044
+   ],
+   [
+    "Customer 17",
+    "Contoso",
+    43,
+    350.4234
+   ],
+   [
+    "Customer 17",
+    "Fabrikam",
+    28,
+    529.3452999999998
+   ],
+   [
+    "Customer 18",
+    null,
+    5,
+    498.64700000000005
+   ],
+   [
+    "Customer 18",
+    "Contoso",
+    17,
+    145.29740000000004
+   ],
+   [
+    "Customer 18",
+    "Fabrikam",
+    38,
+    553.9016
+   ],
+   [
+    "Customer 19",
+    "Contoso",
+    37,
+    74.7423
+   ],
+   [
+    "Customer 19",
+    "Fabrikam",
+    53,
+    960.2575999999997
+   ],
+   [
+    "Customer 19",
+    "Ünïcorn",
+    17,
+    28.2153
+   ],
+   [
+    "Customer 22",
+    null,
+    11,
+    1008.5645999999999
+   ],
+   [
+    "Customer 22",
+    "Contoso",
+    27,
+    202.01080000000002
+   ],
+   [
+    "Customer 22",
+    "Fabrikam",
+    28,
+    807.7175
+   ],
+   [
+    "Customer 23",
+    null,
+    2,
+    156.67860000000002
+   ],
+   [
+    "Customer 23",
+    "Contoso",
+    40,
+    292.9537
+   ],
+   [
+    "Customer 23",
+    "Fabrikam",
+    35,
+    385.20070000000004
+   ],
+   [
+    "Customer 23",
+    "Ünïcorn",
+    22,
+    134.4335
+   ],
+   [
+    "Customer 24",
+    null,
+    7,
+    597.0414000000001
+   ],
+   [
+    "Customer 24",
+    "Contoso",
+    28,
+    150.64760000000004
+   ],
+   [
+    "Customer 24",
+    "Fabrikam",
+    45,
+    431.33889999999997
+   ],
+   [
+    "Customer 24",
+    "Ünïcorn",
+    22,
+    159.471
+   ],
+   [
+    "Dvořák & Sons",
+    null,
+    3,
+    419.0475
+   ],
+   [
+    "Dvořák & Sons",
+    "Contoso",
+    45,
+    374.11460000000005
+   ],
+   [
+    "Dvořák & Sons",
+    "Fabrikam",
+    47,
+    1159.9345
+   ],
+   [
+    "Dvořák & Sons",
+    "Ünïcorn",
+    33,
+    247054.1144999999
+   ],
+   [
+    "José Núñez",
+    "Contoso",
+    49,
+    411.4402000000001
+   ],
+   [
+    "José Núñez",
+    "Fabrikam",
+    56,
+    1252.5983999999999
+   ],
+   [
+    "José Núñez",
+    "Ünïcorn",
+    15,
+    120.9151
+   ],
+   [
+    "Łukasz Żółć",
+    null,
+    10,
+    961.8629000000001
+   ],
+   [
+    "Łukasz Żółć",
+    "Contoso",
+    44,
+    376.5119000000001
+   ],
+   [
+    "Łukasz Żółć",
+    "Fabrikam",
+    34,
+    881.0719999999999
+   ],
+   [
+    "Müller GmbH",
+    null,
+    4,
+    479.7164
+   ],
+   [
+    "Müller GmbH",
+    "Contoso",
+    20,
+    103.0178
+   ],
+   [
+    "Müller GmbH",
+    "Fabrikam",
+    20,
+    241.68120000000005
+   ],
+   [
+    "Nguyễn Văn An",
+    null,
+    4,
+    340.2504
+   ],
+   [
+    "Nguyễn Văn An",
+    "Contoso",
+    31,
+    229.70600000000002
+   ],
+   [
+    "Nguyễn Văn An",
+    "Fabrikam",
+    26,
+    963.6248
+   ],
+   [
+    "Ōsaka Trading",
+    null,
+    13,
+    1500.5569
+   ],
+   [
+    "Ōsaka Trading",
+    "Contoso",
+    63,
+    542.0128
+   ],
+   [
+    "Ōsaka Trading",
+    "Fabrikam",
+    46,
+    542.2158
+   ],
+   [
+    "Ōsaka Trading",
+    "Ünïcorn",
+    11,
+    95.0256
+   ],
+   [
+    "Søren Kierkegaard",
+    "Fabrikam",
+    33,
+    854.7921000000001
+   ],
+   [
+    "The \"Best\" Co",
+    null,
+    6,
+    679.9761
+   ],
+   [
+    "The \"Best\" Co",
+    "Contoso",
+    22,
+    198.27150000000003
+   ],
+   [
+    "The \"Best\" Co",
+    "Fabrikam",
+    28,
+    535.1337999999998
+   ],
+   [
+    "Zoë Ångström",
+    null,
+    9,
+    752.8166000000001
+   ],
+   [
+    "Zoë Ångström",
+    "Contoso",
+    34,
+    148.28289999999998
+   ],
+   [
+    "Zoë Ångström",
+    "Fabrikam",
+    39,
+    708.3791999999999
+   ],
+   [
+    "Zoë Ångström",
+    "Ünïcorn",
+    9,
+    0.0
+   ]
+  ]
+ },
+ "adv-tb-generateall-top-product-per-brand": {
+  "hash": "b6bc31f359923ef7cdc21636a16544a089d76ef6",
+  "columns": [
+   "Product[Brand]",
+   "Product[Product]"
+  ],
+  "rows": [
+   [
+    null,
+    "Ångström Gauge"
+   ],
+   [
+    "Contoso",
+    "Crème Brûlée Torch"
+   ],
+   [
+    "Fabrikam",
+    "Naïve Notebook"
+   ],
+   [
+    "Ünïcorn",
+    "Gadget"
+   ]
+  ]
+ },
+ "adv-tb-groupby-segment-blank-and-empty": {
+  "hash": "775030f440067104ab13e54d94463c46972812e2",
+  "columns": [
+   "Customer[Segment]",
+   "[q]",
+   "[n]"
+  ],
+  "rows": [
+   [
+    null,
+    72,
+    27
+   ],
+   [
+    "",
+    133,
+    45
+   ],
+   [
+    "Online",
+    517,
+    203
+   ],
+   [
+    "Retail",
+    740,
+    276
+   ],
+   [
+    "Wholesale",
+    351,
+    134
+   ]
+  ]
+ },
+ "adv-tb-in-blank-color": {
+  "hash": "39431e74535f923e82c20b5d8a9df5221f370315",
+  "columns": [
+   "Product[Color]"
+  ],
+  "rows": [
+   [
+    null
+   ]
+  ]
+ },
+ "adv-tb-index-ties-and-blank-row": {
+  "hash": "39f81122fc3ccc4f7e26193167d6be8d79adec34",
+  "columns": [
+   "Product[Product]",
+   "Product[List Price]"
+  ],
+  "rows": [
+   [
+    null,
+    null
+   ],
+   [
+    "Free Sample",
+    0.0
+   ],
+   [
+    "Zero Price Promo",
+    0.0
+   ]
+  ]
+ },
+ "adv-tb-naturalinnerjoin-one-to-one": {
+  "hash": "28d077fafea9fd7d01b5e93444fe02f86e67a7c9",
+  "columns": [
+   "[Store]",
+   "[Manager]",
+   "[Floors]"
+  ],
+  "rows": [
+   [
+    "Amsterdam Centraal",
+    "Anouk de Vries",
+    2
+   ],
+   [
+    "Lyon Part-Dieu",
+    "Inès Moreau",
+    1
+   ],
+   [
+    "New York 5th Ave",
+    "Dana Whitfield",
+    4
+   ],
+   [
+    "Paris Bercy",
+    "Théo Martin",
+    1
+   ],
+   [
+    "Paris Rivoli",
+    "Hélène Lefèvre",
+    3
+   ],
+   [
+    "San Francisco",
+    "Miguel Ángel Ruiz",
+    1
+   ],
+   [
+    "Tōkyō Ginza",
+    "佐藤 健",
+    0
+   ]
+  ]
+ },
+ "adv-tb-naturalleftouterjoin-store-visit": {
+  "hash": "43f91f8a26bc2edc0fc384f5dc86962c2b5f1c06",
+  "columns": [
+   "[Store]",
+   "[Visitors]"
+  ],
+  "rows": [
+   [
+    "Amsterdam Centraal",
+    100
+   ],
+   [
+    "Lyon Part-Dieu",
+    null
+   ],
+   [
+    "New York 5th Ave",
+    null
+   ],
+   [
+    "Paris Bercy",
+    null
+   ],
+   [
+    "Paris Rivoli",
+    null
+   ],
+   [
+    "San Francisco",
+    50
+   ],
+   [
+    "Sydney Harbour",
+    null
+   ],
+   [
+    "Tōkyō Ginza",
+    null
+   ]
+  ]
+ },
+ "adv-tb-naturalleftouterjoin-text-keys-blank": {
+  "hash": "72359fa456a0bf27cb4652c144ca011b522e3214",
+  "columns": [
+   "[k]",
+   "[v]",
+   "[s]"
+  ],
+  "rows": [
+   [
+    "QQQ-00",
+    3,
+    null
+   ],
+   [
+    "",
+    5,
+    null
+   ],
+   [
+    "",
+    7,
+    null
+   ],
+   [
+    "SFO-01",
+    50,
+    "San Francisco"
+   ],
+   [
+    "AMS-01",
+    100,
+    "Amsterdam Centraal"
+   ]
+  ]
+ },
+ "adv-tb-offset-month-name-sort-by": {
+  "hash": "6019b955ca3e564be57587d6f159bb6ce1bbbd51",
+  "columns": [
+   "Date[Year]",
+   "Date[Month Name]",
+   "[q]",
+   "[prev]"
+  ],
+  "rows": [
+   [
+    2023,
+    "April",
+    105,
+    null
+   ],
+   [
+    2023,
+    "August",
+    null,
+    105
+   ],
+   [
+    2023,
+    "December",
+    80,
+    null
+   ],
+   [
+    2023,
+    "February",
+    91,
+    80
+   ],
+   [
+    2023,
+    "January",
+    81,
+    91
+   ],
+   [
+    2023,
+    "July",
+    70,
+    81
+   ],
+   [
+    2023,
+    "June",
+    108,
+    70
+   ],
+   [
+    2023,
+    "March",
+    69,
+    108
+   ],
+   [
+    2023,
+    "May",
+    100,
+    69
+   ],
+   [
+    2023,
+    "November",
+    74,
+    100
+   ],
+   [
+    2023,
+    "October",
+    90,
+    74
+   ],
+   [
+    2023,
+    "September",
+    79,
+    90
+   ],
+   [
+    2024,
+    "April",
+    146,
+    null
+   ],
+   [
+    2024,
+    "August",
+    119,
+    146
+   ],
+   [
+    2024,
+    "December",
+    60,
+    119
+   ],
+   [
+    2024,
+    "February",
+    57,
+    60
+   ],
+   [
+    2024,
+    "January",
+    59,
+    57
+   ],
+   [
+    2024,
+    "July",
+    64,
+    59
+   ],
+   [
+    2024,
+    "June",
+    41,
+    64
+   ],
+   [
+    2024,
+    "March",
+    87,
+    41
+   ],
+   [
+    2024,
+    "May",
+    57,
+    87
+   ],
+   [
+    2024,
+    "November",
+    67,
+    57
+   ],
+   [
+    2024,
+    "October",
+    76,
+    67
+   ],
+   [
+    2024,
+    "September",
+    33,
+    76
+   ]
+  ]
+ },
+ "adv-tb-offset-unicode-city-order": {
+  "hash": "3b507e39ea92b399265ce9d844d04b99e67be365",
+  "columns": [
+   "Customer[City]",
+   "[next]"
+  ],
+  "rows": [
+   [
+    null,
+    ""
+   ],
+   [
+    "",
+    "Austin"
+   ],
+   [
+    "Austin",
+    "Boston"
+   ],
+   [
+    "Boston",
+    "Brisbane"
+   ],
+   [
+    "Brisbane",
+    "Hà Nội"
+   ],
+   [
+    "Hà Nội",
+    "København"
+   ],
+   [
+    "København",
+    "Kraków"
+   ],
+   [
+    "Kraków",
+    "Kyoto"
+   ],
+   [
+    "Kyoto",
+    "Lyon"
+   ],
+   [
+    "Lyon",
+    "Malmö"
+   ],
+   [
+    "Malmö",
+    "München"
+   ],
+   [
+    "München",
+    "Nice"
+   ],
+   [
+    "Nice",
+    "Ōsaka"
+   ],
+   [
+    "Ōsaka",
+    "Paris"
+   ],
+   [
+    "Paris",
+    "Perth"
+   ],
+   [
+    "Perth",
+    "Praha"
+   ],
+   [
+    "Praha",
+    "Seattle"
+   ],
+   [
+    "Seattle",
+    "Sevilla"
+   ],
+   [
+    "Sevilla",
+    "Utrecht"
+   ],
+   [
+    "Utrecht",
+    null
+   ]
+  ]
+ },
+ "adv-tb-order-by-unicode-customer": {
+  "hash": "f175b925fe2d8f249f7928ba6d9bbec87371d34d",
+  "columns": [
+   "Customer[Customer]"
+  ],
+  "rows": [
+   [
+    null
+   ],
+   [
+    ""
+   ],
+   [
+    "  Padded Name"
+   ],
+   [
+    "12345"
+   ],
+   [
+    "Chloé Dubois"
+   ],
+   [
+    "Customer 16"
+   ],
+   [
+    "Customer 17"
+   ],
+   [
+    "Customer 18"
+   ],
+   [
+    "Customer 19"
+   ],
+   [
+    "Customer 20"
+   ],
+   [
+    "Customer 21"
+   ],
+   [
+    "Customer 22"
+   ],
+   [
+    "Customer 23"
+   ],
+   [
+    "Customer 24"
+   ],
+   [
+    "Dvořák & Sons"
+   ],
+   [
+    "José Núñez"
+   ],
+   [
+    "Łukasz Żółć"
+   ],
+   [
+    "Müller GmbH"
+   ],
+   [
+    "Never Bought"
+   ],
+   [
+    "Nguyễn Văn An"
+   ],
+   [
+    "Ōsaka Trading"
+   ],
+   [
+    "Søren Kierkegaard"
+   ],
+   [
+    "The \"Best\" Co"
+   ],
+   [
+    "Zoë Ångström"
+   ]
+  ]
+ },
+ "adv-tb-rank-skip-dense-price-ties-blank-row": {
+  "hash": "9d990451ce360976f7006d3bf65249a981d754b0",
+  "columns": [
+   "Product[ProductKey]",
+   "Product[List Price]",
+   "[skip]",
+   "[dense]"
+  ],
+  "rows": [
+   [
+    14,
+    1234567.8912,
+    1,
+    1
+   ],
+   [
+    15,
+    249.9999,
+    2,
+    2
+   ],
+   [
+    17,
+    149.0,
+    3,
+    3
+   ],
+   [
+    4,
+    89.5,
+    4,
+    4
+   ],
+   [
+    5,
+    59.9999,
+    5,
+    5
+   ],
+   [
+    2,
+    39.99,
+    6,
+    6
+   ],
+   [
+    6,
+    25.0,
+    7,
+    7
+   ],
+   [
+    7,
+    25.0,
+    7,
+    7
+   ],
+   [
+    16,
+    15.0,
+    9,
+    8
+   ],
+   [
+    1,
+    12.5,
+    10,
+    9
+   ],
+   [
+    8,
+    10.0,
+    11,
+    10
+   ],
+   [
+    9,
+    10.0,
+    11,
+    10
+   ],
+   [
+    10,
+    5.0,
+    13,
+    11
+   ],
+   [
+    11,
+    5.0,
+    13,
+    11
+   ],
+   [
+    3,
+    4.1234,
+    15,
+    12
+   ],
+   [
+    13,
+    0.0001,
+    16,
+    13
+   ],
+   [
+    12,
+    0.0,
+    17,
+    14
+   ],
+   [
+    18,
+    0.0,
+    17,
+    14
+   ],
+   [
+    null,
+    null,
+    19,
+    15
+   ]
+  ]
+ },
+ "adv-tb-rankx-brand-blank-and-blank-row": {
+  "hash": "24ef8dab2431ef64f8ae6ef4d5da1cb790b0c605",
+  "columns": [
+   "Product[Brand]",
+   "[q]",
+   "[r]"
+  ],
+  "rows": [
+   [
+    null,
+    120,
+    4
+   ],
+   [
+    "Contoso",
+    620,
+    2
+   ],
+   [
+    "Fabrikam",
+    822,
+    1
+   ],
+   [
+    "Ünïcorn",
+    251,
+    3
+   ]
+  ]
+ },
+ "adv-tb-rankx-weight-extremes": {
+  "hash": "79ac240a45765f0c5d4b15eaa60dcad29b5bc5c8",
+  "columns": [
+   "Product[ProductKey]",
+   "Product[Weight]",
+   "[r]"
+  ],
+  "rows": [
+   [
+    13,
+    2.5e-08,
+    1
+   ],
+   [
+    12,
+    1e-06,
+    2
+   ],
+   [
+    15,
+    0.002,
+    3
+   ],
+   [
+    6,
+    0.1,
+    4
+   ],
+   [
+    7,
+    0.1,
+    4
+   ],
+   [
+    18,
+    0.2,
+    5
+   ],
+   [
+    3,
+    0.25,
+    6
+   ],
+   [
+    1,
+    0.35,
+    7
+   ],
+   [
+    10,
+    0.5,
+    8
+   ],
+   [
+    11,
+    0.5,
+    8
+   ],
+   [
+    2,
+    0.8,
+    9
+   ],
+   [
+    8,
+    1.0,
+    10
+   ],
+   [
+    9,
+    1.0,
+    10
+   ],
+   [
+    16,
+    1.2,
+    11
+   ],
+   [
+    4,
+    2.5,
+    12
+   ],
+   [
+    17,
+    3.3,
+    13
+   ],
+   [
+    5,
+    4.75,
+    14
+   ],
+   [
+    14,
+    220000000000.0,
+    15
+   ]
+  ]
+ },
+ "adv-tb-rownumber-ties-broken-by-name": {
+  "hash": "2102753e2e38be04cf9b7ee5431c76f40d04a0e7",
+  "columns": [
+   "Product[Product]",
+   "Product[List Price]",
+   "[rn]"
+  ],
+  "rows": [
+   [
+    "Container Ship",
+    1234567.8912,
+    1
+   ],
+   [
+    "Ångström Gauge",
+    249.9999,
+    2
+   ],
+   [
+    "Šunka Slicer",
+    149.0,
+    3
+   ],
+   [
+    " Spaced Lamp",
+    89.5,
+    4
+   ],
+   [
+    "Desk Fan",
+    59.9999,
+    5
+   ],
+   [
+    "Crème Brûlée Torch",
+    39.99,
+    6
+   ],
+   [
+    "Gadget",
+    25.0,
+    7
+   ],
+   [
+    "Never Sold",
+    15.0,
+    8
+   ],
+   [
+    "Café Crème Mug",
+    12.5,
+    9
+   ],
+   [
+    "Twin A",
+    10.0,
+    10
+   ],
+   [
+    "Twin B",
+    10.0,
+    11
+   ],
+   [
+    null,
+    5.0,
+    12
+   ],
+   [
+    "",
+    5.0,
+    13
+   ],
+   [
+    "Naïve Notebook",
+    4.1234,
+    14
+   ],
+   [
+    "Dust Mote",
+    0.0001,
+    15
+   ],
+   [
+    "Free Sample",
+    0.0,
+    16
+   ],
+   [
+    "Zero Price Promo",
+    0.0,
+    17
+   ]
+  ]
+ },
+ "adv-tb-sample-four-keys": {
+  "hash": "55c9f87a896be25fac1eacc40454da3d9886e749",
+  "columns": [
+   "Product[ProductKey]"
+  ],
+  "rows": [
+   [
+    1
+   ],
+   [
+    7
+   ],
+   [
+    12
+   ],
+   [
+    18
+   ]
+  ]
+ },
+ "adv-tb-sc-boolean-groups-blank": {
+  "hash": "5e9aa23dbb23a837ac72e5420a81c088b4a5a07a",
+  "columns": [
+   "Sales[Promo]",
+   "Date[Weekend]",
+   "[l]"
+  ],
+  "rows": [
+   [
+    null,
+    false,
+    40
+   ],
+   [
+    null,
+    true,
+    18
+   ],
+   [
+    false,
+    false,
+    287
+   ],
+   [
+    false,
+    true,
+    109
+   ],
+   [
+    true,
+    false,
+    173
+   ],
+   [
+    true,
+    true,
+    58
+   ]
+  ]
+ },
+ "adv-tb-sc-rollup-brand-color": {
+  "hash": "9d70719411f6108182b4b465098f743bd7650404",
+  "columns": [
+   "Product[Brand]",
+   "Product[Color]",
+   "[bt]",
+   "[ct]",
+   "[q]",
+   "[m]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    false,
+    false,
+    4,
+    0.5614656164262325
+   ],
+   [
+    null,
+    "Silver",
+    false,
+    false,
+    116,
+    0.42140213701149426
+   ],
+   [
+    null,
+    null,
+    false,
+    true,
+    120,
+    0.4219818252346387
+   ],
+   [
+    "Contoso",
+    "Black",
+    false,
+    false,
+    396,
+    0.4034158353617172
+   ],
+   [
+    "Contoso",
+    "Red",
+    false,
+    false,
+    84,
+    0.40629291955531854
+   ],
+   [
+    "Contoso",
+    "White",
+    false,
+    false,
+    140,
+    null
+   ],
+   [
+    "Contoso",
+    null,
+    false,
+    true,
+    620,
+    0.403670882623542
+   ],
+   [
+    "Fabrikam",
+    null,
+    false,
+    false,
+    123,
+    0.3805332749817651
+   ],
+   [
+    "Fabrikam",
+    "",
+    false,
+    false,
+    138,
+    0.3924420765895626
+   ],
+   [
+    "Fabrikam",
+    "Black",
+    false,
+    false,
+    127,
+    0.42253139293139297
+   ],
+   [
+    "Fabrikam",
+    "Blue",
+    false,
+    false,
+    152,
+    0.41792741922168863
+   ],
+   [
+    "Fabrikam",
+    "Céladon",
+    false,
+    false,
+    145,
+    0.41707580600041094
+   ],
+   [
+    "Fabrikam",
+    "Grey",
+    false,
+    false,
+    137,
+    0.9723333333333334
+   ],
+   [
+    "Fabrikam",
+    null,
+    false,
+    true,
+    822,
+    0.4038901167791544
+   ],
+   [
+    "Ünïcorn",
+    "Blue",
+    false,
+    false,
+    10,
+    0.55
+   ],
+   [
+    "Ünïcorn",
+    "Green",
+    false,
+    false,
+    100,
+    null
+   ],
+   [
+    "Ünïcorn",
+    "Grey",
+    false,
+    false,
+    1,
+    0.19999999198099988
+   ],
+   [
+    "Ünïcorn",
+    "Silver",
+    false,
+    false,
+    140,
+    0.392660729125833
+   ],
+   [
+    "Ünïcorn",
+    null,
+    false,
+    true,
+    251,
+    0.20052456559105256
+   ],
+   [
+    null,
+    null,
+    true,
+    true,
+    1813,
+    0.21289091339272015
+   ]
+  ]
+ },
+ "adv-tb-sc-store-blank-row-two-facts": {
+  "hash": "bbad773fd6445d64da03d47e60d64b8df0fcb6b3",
+  "columns": [
+   "Store[Store]",
+   "[l]",
+   "[v]"
+  ],
+  "rows": [
+   [
+    null,
+    4,
+    15
+   ],
+   [
+    "Amsterdam Centraal",
+    73,
+    100
+   ],
+   [
+    "New York 5th Ave",
+    86,
+    null
+   ],
+   [
+    "Paris Bercy",
+    131,
+    null
+   ],
+   [
+    "Paris Rivoli",
+    99,
+    null
+   ],
+   [
+    "San Francisco",
+    90,
+    50
+   ],
+   [
+    "Sydney Harbour",
+    107,
+    null
+   ],
+   [
+    "Tōkyō Ginza",
+    95,
+    null
+   ]
+  ]
+ },
+ "adv-tb-substitutewithindex-accented-color": {
+  "hash": "c311e258a3288ddfc7e3bf0f01bf9e1598fd4de5",
+  "columns": [
+   "Product[Brand]",
+   "[q]",
+   "[ci]"
+  ],
+  "rows": [
+   [
+    null,
+    4,
+    0
+   ],
+   [
+    "Fabrikam",
+    123,
+    0
+   ],
+   [
+    "Fabrikam",
+    138,
+    1
+   ],
+   [
+    "Contoso",
+    396,
+    2
+   ],
+   [
+    "Fabrikam",
+    127,
+    2
+   ],
+   [
+    "Fabrikam",
+    152,
+    3
+   ],
+   [
+    "Ünïcorn",
+    10,
+    3
+   ],
+   [
+    "Fabrikam",
+    145,
+    4
+   ],
+   [
+    "Ünïcorn",
+    100,
+    5
+   ],
+   [
+    "Fabrikam",
+    137,
+    6
+   ],
+   [
+    "Ünïcorn",
+    1,
+    6
+   ],
+   [
+    "Contoso",
+    84,
+    7
+   ],
+   [
+    null,
+    116,
+    8
+   ],
+   [
+    "Ünïcorn",
+    140,
+    8
+   ],
+   [
+    "Contoso",
+    140,
+    9
+   ]
+  ]
+ },
+ "adv-tb-summarize-segment-blank-and-empty": {
+  "hash": "291f4b5e39447f8bb41144732c3ba34cac02547e",
+  "columns": [
+   "Customer[Segment]",
+   "[q]",
+   "[c]"
+  ],
+  "rows": [
+   [
+    null,
+    72,
+    3
+   ],
+   [
+    "",
+    133,
+    1
+   ],
+   [
+    "Online",
+    517,
+    7
+   ],
+   [
+    "Retail",
+    740,
+    10
+   ],
+   [
+    "Wholesale",
+    351,
+    4
+   ]
+  ]
+ },
+ "adv-tb-topn-blank-and-empty-text": {
+  "hash": "4a458c0e88b42054c50aade30719a850479c5896",
+  "columns": [
+   "Product[Product]"
+  ],
+  "rows": [
+   [
+    null
+   ],
+   [
+    ""
+   ],
+   [
+    " Spaced Lamp"
+   ]
+  ]
+ },
+ "adv-tb-topn-price-ties-at-cut": {
+  "hash": "564e103543b5b7b2655da1bbcb7e82719612fd7a",
+  "columns": [
+   "Product[ProductKey]",
+   "Product[List Price]"
+  ],
+  "rows": [
+   [
+    12,
+    0.0
+   ],
+   [
+    18,
+    0.0
+   ],
+   [
+    13,
+    0.0001
+   ],
+   [
+    3,
+    4.1234
+   ],
+   [
+    10,
+    5.0
+   ],
+   [
+    11,
+    5.0
+   ]
+  ]
+ },
+ "adv-tb-topnskip-desc-blank-key": {
+  "hash": "a5bc2e140e103a38598e3352a155dd46f6a7d408",
+  "columns": [
+   "Product[ProductKey]"
+  ],
+  "rows": [
+   [
+    null
+   ],
+   [
+    1
+   ],
+   [
+    2
+   ]
+  ]
+ },
+ "adv-tb-union-distinct-blank-empty": {
+  "hash": "4ddc593628a88ce0f0f521a3eede2377810e8bdb",
+  "columns": [
+   "[u]",
+   "[d]",
+   "[v]"
+  ],
+  "rows": [
+   [
+    12,
+    10,
+    10
+   ]
+  ]
+ },
+ "adv-tb-values-distinct-all-store-blank-row": {
+  "hash": "c54e444559acb3e255db0a1a42d6f73a84ed1b0c",
+  "columns": [
+   "[values]",
+   "[distinct]",
+   "[all]",
+   "[nobl]",
+   "[vk]",
+   "[dk]"
+  ],
+  "rows": [
+   [
+    9,
+    8,
+    9,
+    8,
+    9,
+    8
+   ]
+  ]
+ },
+ "adv-tb-vc-previous-next-colors": {
+  "hash": "0ffcd310849593b9a2e3bc9e54d92dd5e18baa0b",
+  "columns": [
+   "V[prev]",
+   "V[next]",
+   "V[color]",
+   "V[T]",
+   "V[q]",
+   "V[IsDensifiedRow]"
+  ],
+  "rows": [
+   [
+    null,
+    138,
+    null,
+    false,
+    127,
+    false
+   ],
+   [
+    127,
+    523,
+    "",
+    false,
+    138,
+    false
+   ],
+   [
+    138,
+    162,
+    "Black",
+    false,
+    523,
+    false
+   ],
+   [
+    523,
+    145,
+    "Blue",
+    false,
+    162,
+    false
+   ],
+   [
+    162,
+    100,
+    "Céladon",
+    false,
+    145,
+    false
+   ],
+   [
+    145,
+    138,
+    "Green",
+    false,
+    100,
+    false
+   ],
+   [
+    100,
+    84,
+    "Grey",
+    false,
+    138,
+    false
+   ],
+   [
+    138,
+    256,
+    "Red",
+    false,
+    84,
+    false
+   ],
+   [
+    84,
+    140,
+    "Silver",
+    false,
+    256,
+    false
+   ],
+   [
+    256,
+    null,
+    "White",
+    false,
+    140,
+    false
+   ],
+   [
+    null,
+    null,
+    null,
+    true,
+    1813,
+    false
+   ]
+  ]
+ },
+ "adv-tb-vc-runningsum-brand-color-blanks": {
+  "hash": "f951393d94a01dfb1785a26f7e8abfbdd941b6c9",
+  "columns": [
+   "V[calc]",
+   "V[brand]",
+   "V[T1]",
+   "V[color]",
+   "V[T2]",
+   "V[q]",
+   "V[IsDensifiedRow]"
+  ],
+  "rows": [
+   [
+    4,
+    null,
+    false,
+    null,
+    false,
+    4,
+    false
+   ],
+   [
+    120,
+    null,
+    false,
+    "Silver",
+    false,
+    116,
+    false
+   ],
+   [
+    120,
+    null,
+    false,
+    null,
+    true,
+    120,
+    false
+   ],
+   [
+    516,
+    "Contoso",
+    false,
+    "Black",
+    false,
+    396,
+    false
+   ],
+   [
+    600,
+    "Contoso",
+    false,
+    "Red",
+    false,
+    84,
+    false
+   ],
+   [
+    740,
+    "Contoso",
+    false,
+    "White",
+    false,
+    140,
+    false
+   ],
+   [
+    740,
+    "Contoso",
+    false,
+    null,
+    true,
+    620,
+    false
+   ],
+   [
+    863,
+    "Fabrikam",
+    false,
+    null,
+    false,
+    123,
+    false
+   ],
+   [
+    1001,
+    "Fabrikam",
+    false,
+    "",
+    false,
+    138,
+    false
+   ],
+   [
+    1128,
+    "Fabrikam",
+    false,
+    "Black",
+    false,
+    127,
+    false
+   ],
+   [
+    1280,
+    "Fabrikam",
+    false,
+    "Blue",
+    false,
+    152,
+    false
+   ],
+   [
+    1425,
+    "Fabrikam",
+    false,
+    "Céladon",
+    false,
+    145,
+    false
+   ],
+   [
+    1562,
+    "Fabrikam",
+    false,
+    "Grey",
+    false,
+    137,
+    false
+   ],
+   [
+    1562,
+    "Fabrikam",
+    false,
+    null,
+    true,
+    822,
+    false
+   ],
+   [
+    1572,
+    "Ünïcorn",
+    false,
+    "Blue",
+    false,
+    10,
+    false
+   ],
+   [
+    1672,
+    "Ünïcorn",
+    false,
+    "Green",
+    false,
+    100,
+    false
+   ],
+   [
+    1673,
+    "Ünïcorn",
+    false,
+    "Grey",
+    false,
+    1,
+    false
+   ],
+   [
+    1813,
+    "Ünïcorn",
+    false,
+    "Silver",
+    false,
+    140,
+    false
+   ],
+   [
+    1813,
+    "Ünïcorn",
+    false,
+    null,
+    true,
+    251,
+    false
+   ],
+   [
+    1813,
+    null,
+    true,
+    null,
+    true,
+    1813,
+    false
+   ]
+  ]
+ },
+ "adv-tb-window-running-partition-brand": {
+  "hash": "2ec3d8c9ce61168a4999a21a16f128138fece55c",
+  "columns": [
+   "Product[Brand]",
+   "Product[Product]",
+   "[cum]"
+  ],
+  "rows": [
+   [
+    null,
+    "Ångström Gauge",
+    116
+   ],
+   [
+    "Contoso",
+    "",
+    79
+   ],
+   [
+    "Contoso",
+    "Café Crème Mug",
+    163
+   ],
+   [
+    "Contoso",
+    "Crème Brûlée Torch",
+    323
+   ],
+   [
+    "Contoso",
+    "Free Sample",
+    463
+   ],
+   [
+    "Contoso",
+    "Gadget",
+    620
+   ],
+   [
+    "Contoso",
+    "Never Sold",
+    620
+   ],
+   [
+    "Fabrikam",
+    null,
+    127
+   ],
+   [
+    "Fabrikam",
+    " Spaced Lamp",
+    265
+   ],
+   [
+    "Fabrikam",
+    "Desk Fan",
+    388
+   ],
+   [
+    "Fabrikam",
+    "Dust Mote",
+    525
+   ],
+   [
+    "Fabrikam",
+    "Naïve Notebook",
+    677
+   ],
+   [
+    "Fabrikam",
+    "Šunka Slicer",
+    822
+   ],
+   [
+    "Ünïcorn",
+    "Container Ship",
+    1
+   ],
+   [
+    "Ünïcorn",
+    "Gadget",
+    141
+   ],
+   [
+    "Ünïcorn",
+    "Twin A",
+    146
+   ],
+   [
+    "Ünïcorn",
+    "Twin B",
+    151
+   ],
+   [
+    "Ünïcorn",
+    "Zero Price Promo",
+    251
+   ]
+  ]
+ }
+}

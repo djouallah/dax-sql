@@ -25,8 +25,8 @@
   "error": "Query (4, 39) Column '<oii>Price</oii>' in table '<oii>Product</oii>' cannot be found or may not be used in this expression."
  },
  "ols-hidden-column-in-row-context": {
-  "hash": "f69a65e5f4f836045e9874762bcbe8b83569aef3",
-  "error": "Query (3, 33) Column '<oii>Price</oii>' in table '<oii>Product</oii>' cannot be found or may not be used in this expression."
+  "hash": "74c96078cb4c6b819db9b2465d3ca84232d50832",
+  "error": "Query (4, 33) Column '<oii>Price</oii>' in table '<oii>Product</oii>' cannot be found or may not be used in this expression."
  },
  "ols-hidden-column-named": {
   "hash": "aa257572eaf380ee26f18d84e5b718259daea25f",

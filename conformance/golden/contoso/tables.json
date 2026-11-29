@@ -450,12 +450,12 @@
   ]
  },
  "tables-naturalleftouterjoin-measure-if-maxx": {
-  "hash": "b835f6205c37d1ae2121eaaef4c5e20f830298fc",
-  "error": "Query (3, 79) An incompatible join column, ('<oii></oii>'[<oii>Name</oii>]) was detected. 'NATURALLEFTOUTERJOIN' doesn't support joins by using columns with different data types or lineage."
+  "hash": "32450621c3c7595adbda17c48f76522417d55c4c",
+  "error": "Query (4, 79) An incompatible join column, ('<oii></oii>'[<oii>Name</oii>]) was detected. 'NATURALLEFTOUTERJOIN' doesn't support joins by using columns with different data types or lineage."
  },
  "tables-naturalleftouterjoin-measure-maxx": {
-  "hash": "96eafb6b24f22a7fc2bb0f89f7e3fdfcb88c9553",
-  "error": "Query (3, 76) An incompatible join column, ('<oii></oii>'[<oii>Name</oii>]) was detected. 'NATURALLEFTOUTERJOIN' doesn't support joins by using columns with different data types or lineage."
+  "hash": "a9f49f324a658cfd13c9477c469763b5204f1f96",
+  "error": "Query (4, 76) An incompatible join column, ('<oii></oii>'[<oii>Name</oii>]) was detected. 'NATURALLEFTOUTERJOIN' doesn't support joins by using columns with different data types or lineage."
  },
  "tables-order-by-measure-desc": {
   "hash": "ff376e51ae39abd89125ec17f960b9bee66f5779",

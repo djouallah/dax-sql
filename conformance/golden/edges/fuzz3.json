@@ -1,7 +1,7 @@
 {
  "fuzz3-0001": {
-  "hash": "d17a40888eae835f9437c5075588089ed02e4f8f",
-  "error": "Query (2, 140) Function CROSSJOIN does not allow two columns with the same name '<oii>Region</oii>'[<oii>Region</oii>]."
+  "hash": "ac1384d4a90e3717b2c34dd17e544418d971713a",
+  "error": "Query (3, 140) Function CROSSJOIN does not allow two columns with the same name '<oii>Region</oii>'[<oii>Region</oii>]."
  },
  "fuzz3-0002": {
   "hash": "eddc7a7af64d06e32ecf5e50cd4d47840e941af1",
@@ -6892,8 +6892,8 @@
   ]
  },
  "fuzz3-0051": {
-  "hash": "c3d75cda31930bcc6198d25bbe50b503c030f037",
-  "error": "Query (2, 10) The column '<oii>Segment</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
+  "hash": "ef63aa15396dc7692a5c4d2c8788536f9e9d533a",
+  "error": "Query (3, 10) The column '<oii>Segment</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
  },
  "fuzz3-0052": {
   "hash": "28ce5d2566b1eaceea972a89667b39cd1cd74b32",
@@ -7574,8 +7574,8 @@
   ]
  },
  "fuzz3-0066": {
-  "hash": "6ddc446a267a3c63e6f91d9269946bfcf9f2ae99",
-  "error": "Query (2, 10) The column '<oii>Brand</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
+  "hash": "33ba6d6f00fe39a0bb64cb157ebb472f50c19b58",
+  "error": "Query (3, 10) The column '<oii>Brand</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
  },
  "fuzz3-0067": {
   "hash": "55f6bb0efe0a087a00c9ffa2d0b39b59511f8e44",
@@ -9464,8 +9464,8 @@
   ]
  },
  "fuzz3-0080": {
-  "hash": "0d8ec5e29d22a0cfe3405aa803489cefd2fa85f2",
-  "error": "Query (2, 10) The column '<oii>City</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
+  "hash": "4025fff0e0db7b021e1d5f70c54377a95b2ef487",
+  "error": "Query (3, 10) The column '<oii>City</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
  },
  "fuzz3-0081": {
   "hash": "a9e16f0cb4ab465c33f7b3c3477a715629310226",

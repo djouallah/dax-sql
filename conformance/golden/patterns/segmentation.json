@@ -3473,8 +3473,8 @@
   ]
  },
  "segmentation-lookupvalue-france-role-keys": {
-  "hash": "a9319bd165b7799efd0a77e09049151ce6fa9cf4",
-  "error": "Query (7, 94) Column '<oii>Key</oii>' cannot be found or may not be used in this expression."
+  "hash": "ca3094c56197dfb9fd6b45c40c11fe93b8d1ac00",
+  "error": "Query (8, 94) Column '<oii>Key</oii>' cannot be found or may not be used in this expression."
  },
  "segmentation-lookupvalue-segment-ignores-filters": {
   "hash": "56a2db0c1abbc46fba0127b781e951bd45d59b6d",

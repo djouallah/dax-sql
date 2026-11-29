@@ -37487,8 +37487,8 @@
   ]
  },
  "fuzz3-0088": {
-  "hash": "72650549eac0381e0141f86a1be3746a19242551",
-  "error": "Query (2, 72) Cannot convert value '<ccon>Total</ccon>' of type Text to type Numeric."
+  "hash": "cabc157167499061d400f21008a2ea3ad4a96f09",
+  "error": "Query (3, 72) Cannot convert value '<ccon>Total</ccon>' of type Text to type Numeric."
  },
  "fuzz3-0089": {
   "hash": "ec9010d553086c11965aecf16f37fa0f8bb02f09",
@@ -47904,8 +47904,8 @@
   ]
  },
  "fuzz3-0132": {
-  "hash": "46e5697884504394639224abbc4b7f5669d4f242",
-  "error": "Query (2, 10) The column '<oii>Currency</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
+  "hash": "fb06dcf46aa439f8127fee99900bc23410bfd3cb",
+  "error": "Query (3, 10) The column '<oii>Currency</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
  },
  "fuzz3-0133": {
   "hash": "1900f42d29ebb3dec5e19c95c1640b87c3360286",
@@ -48250,8 +48250,8 @@
   ]
  },
  "fuzz3-0136": {
-  "hash": "f982e927bfb865474f5a354104659ce4df0092ca",
-  "error": "Query (2, 10) The column '<oii>Gender</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
+  "hash": "586d528b991e178ea681ba498b61c4ada0c6ebfb",
+  "error": "Query (3, 10) The column '<oii>Gender</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
  },
  "fuzz3-0137": {
   "hash": "cec7b5ac4f35dc1e44739c692858f6eaa6092f7e",
@@ -48375,8 +48375,8 @@
   ]
  },
  "fuzz3-0142": {
-  "hash": "a80a64a880fadff6d88b454934ffe42c8789e7e0",
-  "error": "Query (2, 10) The column '<oii>City</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
+  "hash": "8556723c35ece6bd04979f12980645de3bd64a9e",
+  "error": "Query (3, 10) The column '<oii>City</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
  },
  "fuzz3-0143": {
   "hash": "5659dbbee4f802de70ea31943dd0a7301910be90",

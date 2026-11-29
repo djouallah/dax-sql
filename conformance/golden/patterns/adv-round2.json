@@ -4173,7 +4173,7 @@
   ]
  },
  "adv-r2-var-table-topn-share-by-category": {
-  "hash": "10cff8f99dab8c8d549028dd57aa718a44c19327",
-  "error": "Query (3, 9) The syntax for '<ccon>top</ccon>' is incorrect. (<ccon>// note: a VAR TOPN of the three best products reused for their share of sales and of margin, by category and year"
+  "hash": "aa0817e0fe19bfaf5d58af68ac2b052af3a4f061",
+  "error": "Query (4, 9) The syntax for '<ccon>top</ccon>' is incorrect. (<ccon>// expect: error"
  }
 }

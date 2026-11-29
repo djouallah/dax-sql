@@ -1306,7 +1306,7 @@
   ]
  },
  "adv-info-empty-sources": {
-  "hash": "df33b1e96c15a2652968e75ae884bb8f900f8132",
+  "hash": "4fe607c849507211d2055da470c8f3ae222bffa8",
   "error": "The operation cannot be performed because it references an object or property that is unavailable in the current edition of the server or the compatibility level of the database."
  },
  "adv-info-empty-translations": {
@@ -2404,7 +2404,7 @@
   ]
  },
  "adv-info-storage-import-has-rows": {
-  "hash": "bd4eeb894dae549863a1a0316e7b61277c6dc803",
+  "hash": "a298cfc5fb78f9b49644905caa9566ff1bdf640a",
   "error": "An unexpected error occurred (file 'xldc.cpp', line 4012, function 'XLAggImpl_Set<11,1>::Accumulate')."
  },
  "adv-info-table-permissions-joined": {

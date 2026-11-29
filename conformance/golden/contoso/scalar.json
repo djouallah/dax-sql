@@ -293,7 +293,7 @@
   ]
  },
  "scalar-literal-past-double-range": {
-  "hash": "809fc5b7cc9078f79d3aded7daaa5160b9c3899d",
+  "hash": "4584ae1a32cc94502d2bd51d5c8c030e81543e19",
   "error": "The following system error occurred:  Out of present range. "
  },
  "scalar-lookupvalue-ignores-filter-context": {
@@ -456,8 +456,8 @@
   ]
  },
  "scalar-row-in-empty-table": {
-  "hash": "7f1a0b7f597bc5dfe75730e52ee6dfb133c6b839",
-  "error": "Query (2, 38) The number of arguments is invalid. Function CONTAINSROW must have a value for each column in the table expression."
+  "hash": "12311e61e49d43d0acce8d32622c8ad05f217d4b",
+  "error": "Query (3, 38) The number of arguments is invalid. Function CONTAINSROW must have a value for each column in the table expression."
  },
  "scalar-selectedvalue-alternate": {
   "hash": "58f29ce46b8154f3f6ead0f31860e5c32fd30457",
@@ -523,20 +523,20 @@
   ]
  },
  "scalar-text-column-gt-number": {
-  "hash": "c8b167c53dc62f4cc15e56f9225e1814a7930e6a",
-  "error": "Query (2, 50) DAX comparison operations do not support comparing values of type Text with values of type Integer. Consider using the VALUE or FORMAT function to convert one of the values."
+  "hash": "8d96401bdedaa78bafec5b833eafce6262c2a03f",
+  "error": "Query (3, 50) DAX comparison operations do not support comparing values of type Text with values of type Integer. Consider using the VALUE or FORMAT function to convert one of the values."
  },
  "scalar-text-eq-number": {
-  "hash": "07c27e854019aa0ec9adbe718391580950eff07c",
-  "error": "Query (2, 19) DAX comparison operations do not support comparing values of type Text with values of type Integer. Consider using the VALUE or FORMAT function to convert one of the values."
+  "hash": "84a5545b42c3be3b53f6145d7a3a10286c3ab113",
+  "error": "Query (3, 19) DAX comparison operations do not support comparing values of type Text with values of type Integer. Consider using the VALUE or FORMAT function to convert one of the values."
  },
  "scalar-text-gt-number-five": {
-  "hash": "078e034eae24582dc50e76e60db295d318010bc9",
-  "error": "Query (2, 19) DAX comparison operations do not support comparing values of type Text with values of type Integer. Consider using the VALUE or FORMAT function to convert one of the values."
+  "hash": "cbd40547510fe361e002367a9371b16dda4d9ee1",
+  "error": "Query (3, 19) DAX comparison operations do not support comparing values of type Text with values of type Integer. Consider using the VALUE or FORMAT function to convert one of the values."
  },
  "scalar-text-gt-number-zero": {
-  "hash": "9f131945e019ffb9ef284ac76209e1d6274ec4c0",
-  "error": "Query (2, 19) DAX comparison operations do not support comparing values of type Text with values of type Integer. Consider using the VALUE or FORMAT function to convert one of the values."
+  "hash": "7d827dd2668d2710e4777a746595811520cf95c3",
+  "error": "Query (3, 19) DAX comparison operations do not support comparing values of type Text with values of type Integer. Consider using the VALUE or FORMAT function to convert one of the values."
  },
  "scalar-text-in-arithmetic": {
   "hash": "6e19fe23e79fd4011cb1eb2622c12837f92ab54e",

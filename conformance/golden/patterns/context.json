@@ -2614,7 +2614,7 @@
   ]
  },
  "context-rls-crossfilter-both-customer-quarters": {
-  "hash": "92c89ab227ae213028eab5fa0b0fa60a3024ee87",
+  "hash": "bc55876ffb1f12eb0c1e10d9f456c01768fb8cb5",
   "error": "Join paths are expected to form a tree, but the table '<oii>Customer</oii>' has two join paths to table '<oii>Customer</oii>': <oii>'Customer'</oii> and <oii>'Customer'->'Sales'->'Customer'</oii>."
  },
  "context-rls-france-crossfilter-both-blank-product": {

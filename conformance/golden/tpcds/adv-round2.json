@@ -1,7 +1,7 @@
 {
  "adv-r2-abc-items-within-category-selection": {
-  "hash": "27dc538a2345a62723f6dc907e6f46de6228c411",
-  "error": "Query (5, 44) The syntax for '<ccon>item</ccon>' is incorrect. (<ccon>// note: ABC classification of items by cumulative share of store revenue inside an ALLSELECTED category selection, by item"
+  "hash": "defab95148809121f80de52bc99938cc1f85f2ff",
+  "error": "Query (6, 44) The syntax for '<ccon>item</ccon>' is incorrect. (<ccon>// expect: error"
  },
  "adv-r2-asof-customers-to-date": {
   "hash": "e6ac5d0123dcf1db4f620788b6ba4492ff01fab0",
@@ -116,16 +116,16 @@
   ]
  },
  "adv-r2-deep-iterators-state-category-quarter": {
-  "hash": "5615981939be5262d9436f8496ddc6150ea656d7",
-  "error": "Query (4, 56) The syntax for '<ccon>item</ccon>' is incorrect. (<ccon>// note: SUMX over states of MAXX over categories of AVERAGEX over quarters of the net profit: three nested context transitions, by year"
+  "hash": "8d8db5a676d67c974945bf15ca8330e2bbf11d6b",
+  "error": "Query (5, 56) The syntax for '<ccon>item</ccon>' is incorrect. (<ccon>// expect: error"
  },
  "adv-r2-deep-measure-chain-store-category": {
-  "hash": "dceb6166504251cc050d46e695e273a021580746",
-  "error": "Query (4, 41) The syntax for '<ccon>item</ccon>' is incorrect. (<ccon>// note: six query measures chained over Store Net Profit: share of all items, rank across categories, average over stores, difference and a final branch, by category"
+  "hash": "248f99cd19da1e32c455a8feb0be98c4e2877251",
+  "error": "Query (5, 41) The syntax for '<ccon>item</ccon>' is incorrect. (<ccon>// expect: error"
  },
  "adv-r2-define-column-brand-family": {
-  "hash": "456bc29a91271746a8d69efcf0aa61fd1c5e5907",
-  "error": "Query (2, 15) The syntax for '<ccon>item</ccon>' is incorrect. (<ccon>// note: a query COLUMN on item (the brand's first word, LEFT of SEARCH), grouping both facts"
+  "hash": "3615f0538b7fdbf1cfb6778686c8d9ae0314662f",
+  "error": "Query (3, 15) The syntax for '<ccon>item</ccon>' is incorrect. (<ccon>// expect: error"
  },
  "adv-r2-define-column-fact-price-band": {
   "hash": "e32c954f06519e3c8498267802d6ee69c2fad945",
@@ -427,8 +427,8 @@
   ]
  },
  "adv-r2-running-text-brand-names": {
-  "hash": "1c86b12f5512a942be8eb95ffb1f7af917d8debf",
-  "error": "Query (3, 101) The syntax for '<ccon>item</ccon>' is incorrect. (<ccon>// note: a running total of store revenue over brand names in text order (names with spaces and '#'), with WINDOW and with a <= FILTER"
+  "hash": "8868fa67eff788c63d1b4dcf6cd1e07d4608f02c",
+  "error": "Query (4, 101) The syntax for '<ccon>item</ccon>' is incorrect. (<ccon>// expect: error"
  },
  "adv-r2-segmentation-customers-revenue-bands": {
   "hash": "4470727f925e264b7f6c592466c5b16ccce4cda1",
@@ -582,16 +582,16 @@
   ]
  },
  "adv-r2-two-facts-yoy-category-rollup": {
-  "hash": "8d1dd06cc086c7b6277c20fdcaee5dd39d4f8586",
-  "error": "Query (3, 38) The syntax for '<ccon>item</ccon>' is incorrect. (<ccon>// note: both facts' year-over-year by category with subtotals in 2025: SAMEPERIODLASTYEAR through each fact's date-key relationship"
+  "hash": "c1530d45c95a55e44d2861fad23baa974c297f2b",
+  "error": "Query (4, 38) The syntax for '<ccon>item</ccon>' is incorrect. (<ccon>// expect: error"
  },
  "adv-r2-udf-pct-of-all-items-both-facts": {
-  "hash": "c18b77fed0eb753c4405db1946cd4184e36579e2",
-  "error": "Query (2, 91) The syntax for '<ccon>item</ccon>' is incorrect. (<ccon>// note: a user-defined function taking an EXPR measure and dividing it by itself without item filters, applied to both facts' measures by category"
+  "hash": "e90ecdea73ba8b925475dac1f17e7e94489777db",
+  "error": "Query (3, 91) The syntax for '<ccon>item</ccon>' is incorrect. (<ccon>// expect: error"
  },
  "adv-r2-userelationship-promotion-item-count": {
-  "hash": "79dbe7ebb8adc466f40ac2df822bad2707a280b1",
-  "error": "Query (3, 18) The syntax for '<ccon>item</ccon>' is incorrect. (<ccon>// note: the inactive promotion-to-item relationship activated with USERELATIONSHIP: promotions and their cost by item category, against the active path (none)"
+  "hash": "69a787651bbf83d1e4cb2de5c0598acf1d2f85ef",
+  "error": "Query (4, 18) The syntax for '<ccon>item</ccon>' is incorrect. (<ccon>// expect: error"
  },
  "adv-r2-userelationship-ship-vs-bill-address": {
   "hash": "f28899ad6eb7ca4068e71e5334ac24cdc0c1ec50",
@@ -656,7 +656,7 @@
   ]
  },
  "adv-r2-var-table-top-stores-reused": {
-  "hash": "23f11162703973213ae86aba2dd57a5170f69f21",
-  "error": "Query (3, 9) The syntax for '<ccon>top</ccon>' is incorrect. (<ccon>// note: a VAR TOPN of the two best stores by revenue, reused for revenue, profit and distinct customers, by year"
+  "hash": "8c913b6bd5aa5aa8bb62e22a3e0bd347a8f5de67",
+  "error": "Query (4, 9) The syntax for '<ccon>top</ccon>' is incorrect. (<ccon>// expect: error"
  }
 }

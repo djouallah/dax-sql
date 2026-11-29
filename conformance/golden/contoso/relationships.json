@@ -81,8 +81,8 @@
   ]
  },
  "relationships-crossfilter-number-4": {
-  "hash": "7edf3884f8b5408b44c51bef722d07727f9ddd48",
-  "error": "Query (3, 58) The CROSSFILTER function cannot be used to enable only the many-side of a many-to-one relationship to filter the one-side."
+  "hash": "068da80431c9afd123d0bf9af025c5b7146fa7ec",
+  "error": "Query (4, 58) The CROSSFILTER function cannot be used to enable only the many-side of a many-to-one relationship to filter the one-side."
  },
  "relationships-many-to-many-target-by-customer": {
   "hash": "caaaaabdb179688bb9a52ddbd1c49d1e9ce8cdb9",

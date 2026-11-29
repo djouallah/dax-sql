@@ -811,8 +811,8 @@
   ]
  },
  "fuzz3-0023": {
-  "hash": "8fd7bffe654bba78e35080a4ce8769aab68d5609",
-  "error": "Query (2, 85) Cannot convert value '<ccon>Line Value</ccon>' of type Text to type Numeric."
+  "hash": "0a852ecf23208be6bcc4a9e323e8dc8469a01aed",
+  "error": "Query (3, 85) Cannot convert value '<ccon>Line Value</ccon>' of type Text to type Numeric."
  },
  "fuzz3-0024": {
   "hash": "d6ef3d6bcb8ab131ae8c9e05c686aae06c710424",
@@ -915,8 +915,8 @@
   ]
  },
  "fuzz3-0026": {
-  "hash": "b58595abe955dfecfb2cffd52400ecc6019d025d",
-  "error": "Query (2, 247) Function GENERATE does not allow two columns with the same name '<oii>Product</oii>'[<oii>Price</oii>]."
+  "hash": "39dbf5bc7034d6c6b5ed61ed16c0b650c57911dd",
+  "error": "Query (3, 247) Function GENERATE does not allow two columns with the same name '<oii>Product</oii>'[<oii>Price</oii>]."
  },
  "fuzz3-0027": {
   "hash": "de18e1a0ca75508ba55efabcb6c083096c97fd51",
@@ -2886,8 +2886,8 @@
   ]
  },
  "fuzz3-0062": {
-  "hash": "fee1ea5f147f07ae5af6243bd8f61d40df0ef779",
-  "error": "Query (2, 10) The column '<oii>City</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
+  "hash": "7da981b920cbd2c6f1fa2ca22fb3382b70293884",
+  "error": "Query (3, 10) The column '<oii>City</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
  },
  "fuzz3-0063": {
   "hash": "a8b576c9a8edb0fac38c21eb23ded8877ebd7483",
@@ -2919,8 +2919,8 @@
   ]
  },
  "fuzz3-0064": {
-  "hash": "12ed19787f488164b456caa8b2dd7127b1777e18",
-  "error": "Query (2, 10) The column '<oii>City</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
+  "hash": "59e89fafd50e1d38aefe9de238ec8d7336e28678",
+  "error": "Query (3, 10) The column '<oii>City</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
  },
  "fuzz3-0065": {
   "hash": "2d33c0db085c99d311ae111b502329b2324c45e4",
@@ -6102,8 +6102,8 @@
   ]
  },
  "fuzz3-0120": {
-  "hash": "920c17f8d8b0a1059df627f098a4fa1aab1561ea",
-  "error": "Query (2, 10) The column '<oii>City</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
+  "hash": "48c7cdb010faa5027afbd888b95eb4de9e1f1b3b",
+  "error": "Query (3, 10) The column '<oii>City</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
  },
  "fuzz3-0121": {
   "hash": "87693ab829466ba2a82002ee7adea886021642f0",
@@ -21305,8 +21305,8 @@
   ]
  },
  "fuzz3-0133": {
-  "hash": "2e852568df64ae716f3b5888ea48f33a166d757a",
-  "error": "Query (2, 10) The column '<oii>City</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
+  "hash": "618915b5721f53cd1c869d3b0368332ad6dffa2f",
+  "error": "Query (3, 10) The column '<oii>City</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
  },
  "fuzz3-0134": {
   "hash": "282b06488b479da014ccabe67aa206af977a5c8a",
@@ -21399,8 +21399,8 @@
   ]
  },
  "fuzz3-0137": {
-  "hash": "4cf076c6d278186e78829bbb01b43f893b546253",
-  "error": "Query (2, 10) The column '<oii>Customer</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
+  "hash": "015ef3019ef866071bc9f95f3fc86af4109a249d",
+  "error": "Query (3, 10) The column '<oii>Customer</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
  },
  "fuzz3-0138": {
   "hash": "7cf1ce01455102a6abdfbfb0289ccb112c70499a",

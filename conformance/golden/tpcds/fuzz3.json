@@ -5284,8 +5284,8 @@
   ]
  },
  "fuzz3-0074": {
-  "hash": "618603e70b40f75277e68c740b6d6ddc41d6f4de",
-  "error": "Query (2, 10) The column '<oii>s_city</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
+  "hash": "b044ae140f9fa6da625249a9c20fbc304bb84337",
+  "error": "Query (3, 10) The column '<oii>s_city</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
  },
  "fuzz3-0075": {
   "hash": "ce7d9bc7562a626ed937dc6b371f7ace7c10001b",
@@ -5559,8 +5559,8 @@
   ]
  },
  "fuzz3-0078": {
-  "hash": "45f6e2c7da82e84e37288c7ae1b2d231921a3758",
-  "error": "Query (2, 10) The column '<oii>s_city</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
+  "hash": "8d13da7421ed90e74f188d55d424f608739104e8",
+  "error": "Query (3, 10) The column '<oii>s_city</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
  },
  "fuzz3-0079": {
   "hash": "9b7b487b505088d4dbe5342afd2f9fb7fce6043b",
@@ -5682,8 +5682,8 @@
   ]
  },
  "fuzz3-0084": {
-  "hash": "73acce378afc47e2a99bc7cd8eec9a94e68520fc",
-  "error": "Query (2, 10) The column '<oii>s_state</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
+  "hash": "cfdf92ed00f43bb28100625881ac0027ca7fb2aa",
+  "error": "Query (3, 10) The column '<oii>s_state</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
  },
  "fuzz3-0085": {
   "hash": "733eec3447fe9f2d4425b1eee07517813e88a84f",
@@ -6646,8 +6646,8 @@
   ]
  },
  "fuzz3-0091": {
-  "hash": "6bdd6926c00de337c0833fbf493312c769508071",
-  "error": "Query (2, 10) The column '<oii>s_city</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
+  "hash": "59933ae8976804904f007bdf3bbd2321f9d42884",
+  "error": "Query (3, 10) The column '<oii>s_city</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
  },
  "fuzz3-0092": {
   "hash": "8bfa86731fa4b426ee348c13a3d28643ef29305a",
@@ -17585,8 +17585,8 @@
   "rows": []
  },
  "fuzz3-0121": {
-  "hash": "00f2adf63256510617b8be21b87ffccdf67f3cd2",
-  "error": "Query (2, 389) The column '<oii>s_store_name</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
+  "hash": "f2ca7187495edff16d1aa48cb7984792defb0c20",
+  "error": "Query (3, 389) The column '<oii>s_store_name</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
  },
  "fuzz3-0122": {
   "hash": "e5358bc1ecba203d5f1f2697bee10513bf7a825c",

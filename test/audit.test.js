@@ -85,3 +85,12 @@ test('ALLEXCEPT keeps a calculated column of the current row under context trans
   const v = createCompiler({ tables: [{ name: 'V', columns: [{ name: 'k', type: 'int', key: true }, { name: 'Bucket', type: 'int', dax: 'MOD(V[k],2)' }] }] });
   assert.deepEqual((await con.runAndReadAll(v.compile(row('SUMX(V,CALCULATE(COUNTROWS(V),ALLEXCEPT(V,V[Bucket])))')).sql)).getRows(), [[5n]]);
 });
+
+test('context transition of a fact row reaches its dimension row, and through it the sibling fact', async () => {
+  await con.run(`CREATE TABLE F(id BIGINT, fk BIGINT); CREATE TABLE G(id BIGINT, fk BIGINT); CREATE TABLE D(id BIGINT);
+    INSERT INTO D VALUES(1),(2); INSERT INTO F VALUES (11,1),(12,1),(13,2),(14,99); INSERT INTO G VALUES (21,1),(22,1),(23,2),(24,77),(25,88)`);
+  const col = (name, m = {}) => ({ name, type: 'int', ...m });
+  const m = createCompiler({ tables: [{ name: 'F', columns: [col('id', { key: true }), col('fk')] }, { name: 'G', columns: [col('id', { key: true }), col('fk')] }, { name: 'D', columns: [col('id', { key: true })] }],
+    relationships: [{ name: 'r', from: { table: 'F', column: 'fk' }, to: { table: 'D', column: 'id' } }, { name: 'r2', from: { table: 'G', column: 'fk' }, to: { table: 'D', column: 'id' } }] });
+  assert.deepEqual((await con.runAndReadAll(m.compile('EVALUATE ROW("a",SUMX(F,CALCULATE(COUNTROWS(D))),"b",SUMX(F,CALCULATE(COUNTROWS(G))))').sql)).getRows(), [[3n, 7n]]);
+});

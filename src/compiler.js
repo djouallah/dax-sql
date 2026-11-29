@@ -450,6 +450,16 @@ export class Compiler {
       const key = t.key && !t.key.expr ? { kind: 'bind', cols: [t.key], val: ir.col(row, t.key) } : null;
       if (key) ctx = ctx.add(key);
       for (const c of cols) if (!key || c !== t.key) ctx = ctx.add({ kind: 'bind', cols: [c], val: ir.col(row, c), implied: key });
+      // The row is of its expanded table: the one-side rows it reaches (the dimension row its
+      // foreign key names, or the unknown member) are as much its row as its own columns.
+      for (const [name] of this.model.expand(t, this.model.state(ctx.mods))) {
+        const o = this.model.table(name);
+        if (o === t) continue;
+        ctx = ctx.remove(c => c.table === o);
+        const ok = o.key && !o.key.expr ? { kind: 'bind', cols: [o.key], val: ir.col(row, o.key) } : null;
+        if (ok) ctx = ctx.add(ok);
+        for (const c of o.columns) if (!c.expr && (!ok || c !== o.key)) ctx = ctx.add({ kind: 'bind', cols: [c], val: ir.col(row, c), implied: ok });
+      }
       return ctx;
     }
     // Each column's value replaces the filters on it; a date table's date, like a filter

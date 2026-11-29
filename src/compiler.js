@@ -714,7 +714,10 @@ export class Compiler {
       if (m) { enough(ast); return [m(this, ast.args, env, ast)].flat(); }
     }
     if (this.isTable(ast, env)) {
-      const f = this.tableFilter(this.table(ast, env), env.ctx);
+      const prev = this.asFilter;
+      this.asFilter = ast;
+      let f;
+      try { f = this.tableFilter(this.table(ast, env), env.ctx); } finally { this.asFilter = prev; }
       return [f].flat().filter(Boolean).map(filter => ({ kind: 'filter', filter, keep }));
     }
     return [{ kind: 'filter', filter: this.boolFilter(ast, env), keep }];

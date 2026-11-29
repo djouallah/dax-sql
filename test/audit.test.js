@@ -94,3 +94,12 @@ test('context transition of a fact row reaches its dimension row, and through it
     relationships: [{ name: 'r', from: { table: 'F', column: 'fk' }, to: { table: 'D', column: 'id' } }, { name: 'r2', from: { table: 'G', column: 'fk' }, to: { table: 'D', column: 'id' } }] });
   assert.deepEqual((await con.runAndReadAll(m.compile('EVALUATE ROW("a",SUMX(F,CALCULATE(COUNTROWS(D))),"b",SUMX(F,CALCULATE(COUNTROWS(G))))').sql)).getRows(), [[3n, 7n]]);
 });
+
+test('TREATAS as a table holds only values the target column has', async () => {
+  assert.deepEqual(await run('EVALUATE ROW("f",CALCULATE(COUNTROWS(T),TREATAS({1,999},T[k])),"t",COUNTROWS(TREATAS({1,999},T[k])))'), [[1n, 1n]]);
+});
+
+test('a scalar variable read twice does not double the SQL at each level', () => {
+  const size = n => { let q = 'VAR v0=1 '; for (let i = 1; i <= n; i++) q += `VAR v${i}=v${i - 1}+v${i - 1} `; return c.compile(`EVALUATE ROW("n",${q}RETURN v${n})`).sql.length; };
+  assert.ok(size(12) < 2 * size(6), `${size(6)} -> ${size(12)}`);
+});

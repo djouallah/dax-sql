@@ -865,6 +865,16 @@ export class Lowerer {
   // A value, over the columns of the rows in scope; an aggregate it takes is an apply on block
   // `blk` (the block whose expressions it is in).
   scalar(x, scope, blk) {
+    // A node read twice in the same scope (a variable used twice) is lowered once, so that the plan
+    // holds one node, read twice, not two copies of it.
+    if (x.k !== 'op' && x.k !== 'fn' && x.k !== 'case') return this.scalar0(x, scope, blk);
+    const memo = (this.scalarMemo ??= new Map()).get(x);
+    if (memo && memo.scope === scope && memo.blk === blk) return memo.out;
+    const out = this.scalar0(x, scope, blk);
+    this.scalarMemo.set(x, { scope, blk, out });
+    return out;
+  }
+  scalar0(x, scope, blk) {
     switch (x.k) {
       case 'lit': case 'param': return x;
       case 'col': {

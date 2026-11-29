@@ -16,6 +16,7 @@ import { definitions, refsIn } from './text.js';
 // relation whose scalars read it (one projection for each depth of them); where no relation is
 // in hand (a join's condition, a row of constants), written where it is read.
 let lets = null;
+let seen = null;   // the scalars of this relation already written (a value read twice is bound the second time)
 function bind(expr, name = 'v') {
   if (!lets || expr.k === 'ref' || expr.k === 'lit') return expr;
   const reads = refsIn(expr);
@@ -46,8 +47,9 @@ export function standard(root) {
 
 function R(r) {
   r = mapKids(r, R);
-  const outer = lets;
+  const outer = lets, outerSeen = seen;
   lets = SCOPED.has(r.k) ? [] : null;
+  seen = lets ? new Map() : null;
   let out;
   try {
     if (r.k === 'select') out = { ...r, pred: L(r.pred, true) };
@@ -62,7 +64,7 @@ function R(r) {
       }) };
     } else out = mapScalars(r, x => L(x, false));
     if (lets?.length) out = hoist(r, out, lets);
-  } finally { lets = outer; }
+  } finally { lets = outer; seen = outerSeen; }
   return out.k === 'aggregate' ? aggregates(out) : out;
 }
 
@@ -207,6 +209,17 @@ const cmpJs = (o, a, b) => ({ eq: a === b, ne: a !== b, lt: a < b, le: a <= b, g
 
 // A scalar, lowered; `pred`: where it is a condition of a σ or a join (unknown keeps no row).
 export function L(x, pred = false) {
+  // The same node of the plan read again (a DAX variable used twice, itself made of such): the
+  // second reading is a column bound once, not the expression written again.
+  if (!seen || pred || (x.k !== 'op' && x.k !== 'fn' && x.k !== 'case')) return L0(x, pred);
+  const prior = seen.get(x);
+  if (prior) { if (!prior.ref) prior.ref = bind(prior.out, 'v'); return prior.ref; }
+  const entry = { out: null, ref: null };
+  seen.set(x, entry);
+  entry.out = L0(x, pred);
+  return entry.out;
+}
+function L0(x, pred) {
   switch (x.k) {
     case 'op': return op(x, pred);
     case 'fn': return fn(x);

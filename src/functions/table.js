@@ -451,11 +451,17 @@ function calendar(c, args, env) {
   return { k: 'series', start, end, step: ir.lit(1), cols: [{ name: 'Date', lineage: null, t: 'datetime' }], base: null };
 }
 
-function treatAs(c, args, env) {
+function treatAs(c, args, env, ast) {
   const t = c.table(args[0], env);
   const cols = args.slice(1).map(a => c.modelColumn(a, env));
   if (cols.length !== t.cols.length) throw semantic(`TREATAS: the table has ${t.cols.length} column(s) and ${cols.length} are named`);
-  return { ...t, cols: t.cols.map((x, i) => ({ ...x, lineage: cols[i] })), base: null };
+  const out = { ...t, cols: t.cols.map((x, i) => ({ ...x, lineage: cols[i] })), base: null };
+  // As a filter, a value the columns do not hold selects nothing, so the rows are left as they are;
+  // as a table its rows are those that exist in the columns.
+  if (c.asFilter === ast || cols.some(x => x.table !== cols[0].table)) return out;
+  const row = ir.rowOf(out), scan = c.scan(cols[0].table, new Ctx([], env.ctx.mods)), srow = ir.rowOf(scan);
+  const same = cols.reduce((p, x, i) => ir.op('and', p, ir.op('eq', ir.col(srow, x), ir.col(row, i))), ir.TRUE);
+  return ir.filter(out, row, ir.exists(ir.filter(scan, srow, same)));
 }
 
 function keepFiltersTable(c, args, env) { return c.table(args[0], env); }

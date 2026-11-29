@@ -1,0 +1,2 @@
+// note: INFO.ROLES with a restriction pair: the role named Paris
+EVALUATE SELECTCOLUMNS(INFO.ROLES("Name", "Paris"), "Name", [Name], "ModelPermission", [ModelPermission])

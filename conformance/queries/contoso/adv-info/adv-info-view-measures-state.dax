@@ -1,0 +1,3 @@
+// note: INFO.VIEW.MEASURES: the state of each measure (a measure over another table, Return Rate, included)
+EVALUATE SELECTCOLUMNS(INFO.VIEW.MEASURES(), "Measure", [Name], "State", [State])
+ORDER BY [Measure]

@@ -1,0 +1,4 @@
+// note: INFO.VIEW.COLUMNS asked as a member of a row-level security role: the Customer columns
+// roles: France
+EVALUATE SELECTCOLUMNS(FILTER(INFO.VIEW.COLUMNS(), [Table] = "Customer" && [DataCategory] <> "RowNumber"), "Name", [Name])
+ORDER BY [Name]

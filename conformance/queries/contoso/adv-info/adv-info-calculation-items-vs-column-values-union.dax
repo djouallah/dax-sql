@@ -1,0 +1,4 @@
+// note: INFO.CALCULATIONITEMS names against the values of both calculation group columns
+EVALUATE ROW(
+    "ItemsNotValues", COUNTROWS(EXCEPT(SELECTCOLUMNS(INFO.CALCULATIONITEMS(), "N", [Name]), UNION(SELECTCOLUMNS(ALL('Time Calc'[Time Calc]), "N", 'Time Calc'[Time Calc]), SELECTCOLUMNS(ALL(Scale[Scale]), "N", Scale[Scale])))),
+    "ValuesNotItems", COUNTROWS(EXCEPT(UNION(SELECTCOLUMNS(ALL('Time Calc'[Time Calc]), "N", 'Time Calc'[Time Calc]), SELECTCOLUMNS(ALL(Scale[Scale]), "N", Scale[Scale])), SELECTCOLUMNS(INFO.CALCULATIONITEMS(), "N", [Name]))))

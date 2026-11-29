@@ -1,0 +1,3 @@
+// note: INFO.VIEW.COLUMNS: the Date table columns with data types (a boolean among them) and sort-by columns
+EVALUATE SELECTCOLUMNS(FILTER(INFO.VIEW.COLUMNS(), [Table] = "Date" && [DataCategory] <> "RowNumber"), "Name", [Name], "DataType", [DataType], "SortByColumn", [SortByColumn], "IsKey", [IsKey])
+ORDER BY [Name]

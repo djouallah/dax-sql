@@ -1,0 +1,7 @@
+// note: INFO.COLUMNS: each column sorted by another, the sort column looked up by id
+EVALUATE
+VAR _t = SELECTCOLUMNS(INFO.TABLES(), "TableID", [ID], "Table", [Name])
+VAR _c = NATURALLEFTOUTERJOIN(INFO.COLUMNS(), _t)
+RETURN SELECTCOLUMNS(FILTER(_c, NOT ISBLANK([SortByColumnID])), "Table", [Table], "Column", [ExplicitName],
+    "SortBy", VAR s = [SortByColumnID] RETURN MAXX(FILTER(INFO.COLUMNS(), [ID] = s), [ExplicitName]))
+ORDER BY [Table], [Column]

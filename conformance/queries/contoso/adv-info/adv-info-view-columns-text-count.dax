@@ -1,0 +1,3 @@
+// note: INFO.VIEW.COLUMNS in a query measure: the number of text columns
+DEFINE MEASURE Sales[Number of text columns] = COUNTROWS(FILTER(INFO.VIEW.COLUMNS(), [DataType] = "Text"))
+EVALUATE SUMMARIZECOLUMNS("Number of text columns", [Number of text columns])

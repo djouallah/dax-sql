@@ -1,0 +1,4 @@
+// note: INFO.VIEW.TABLES asked as a member of a role whose object-level security hides Returns
+// roles: NoReturns
+EVALUATE SELECTCOLUMNS(INFO.VIEW.TABLES(), "Name", [Name])
+ORDER BY [Name]

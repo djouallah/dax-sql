@@ -1,0 +1,2 @@
+// note: INFO.TABLES restricted to a name no table has: an empty table, COUNTROWS blank
+EVALUATE ROW("n", COUNTROWS(INFO.TABLES("Name", "NoSuchTable")), "empty", ISEMPTY(INFO.TABLES("Name", "NoSuchTable")))

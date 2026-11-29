@@ -1,0 +1,6 @@
+// note: INFO.COLUMNS: SummarizeBy, IsAvailableInMDX and alignment of the Sales columns
+EVALUATE
+VAR _t = SELECTCOLUMNS(INFO.TABLES(), "TableID", [ID], "Table", [Name])
+VAR _c = NATURALLEFTOUTERJOIN(INFO.COLUMNS(), _t)
+RETURN SELECTCOLUMNS(FILTER(_c, [Table] = "Sales" && [Type] <> 3), "Column", [ExplicitName], "SummarizeBy", [SummarizeBy], "IsAvailableInMDX", [IsAvailableInMDX], "Alignment", [Alignment])
+ORDER BY [Column]

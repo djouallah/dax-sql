@@ -1,0 +1,4 @@
+// note: INFO.VIEW.COLUMNS in a query measure grouped by Product[Color]: the count ignores the filter context
+DEFINE MEASURE Sales[Column Count] = COUNTROWS(INFO.VIEW.COLUMNS())
+EVALUATE SUMMARIZECOLUMNS(Product[Color], "Columns", [Column Count], "Sales", [Sales Amount])
+ORDER BY Product[Color]

@@ -1,0 +1,3 @@
+// note: INFO.VIEW.RELATIONSHIPS: the descriptive Relationship text with the active flag
+EVALUATE SELECTCOLUMNS(INFO.VIEW.RELATIONSHIPS(), [Relationship], [IsActive])
+ORDER BY [Relationship]

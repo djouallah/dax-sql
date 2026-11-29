@@ -1,0 +1,6 @@
+// note: INFO.CALCULATIONITEMS with its group table name: each item, ordinal and expression
+EVALUATE
+VAR _g = SELECTCOLUMNS(INFO.CALCULATIONGROUPS(), "CalculationGroupID", [ID], "TableID", [TableID])
+VAR _t = SELECTCOLUMNS(INFO.TABLES(), "TableID", [ID], "Group", [Name])
+RETURN SELECTCOLUMNS(NATURALLEFTOUTERJOIN(NATURALLEFTOUTERJOIN(INFO.CALCULATIONITEMS(), _g), _t), "Group", [Group], "Item", [Name], "Ordinal", [Ordinal], "Expression", [Expression])
+ORDER BY [Group], [Ordinal]

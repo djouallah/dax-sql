@@ -1,0 +1,6 @@
+// note: INFO.COLUMNS: the calculated columns (Type 2) with their DAX expression
+EVALUATE
+VAR _t = SELECTCOLUMNS(INFO.TABLES(), "TableID", [ID], "Table", [Name])
+VAR _c = NATURALLEFTOUTERJOIN(INFO.COLUMNS(), _t)
+RETURN SELECTCOLUMNS(FILTER(_c, [Type] = 2), "Table", [Table], "Column", [ExplicitName], "Expression", [Expression])
+ORDER BY [Table], [Column]

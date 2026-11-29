@@ -1,0 +1,7 @@
+// note: INFO.ROLES whose table or column permissions restrict metadata (object-level security)
+EVALUATE
+VAR _olsTable = SELECTCOLUMNS(FILTER(INFO.TABLEPERMISSIONS(), [MetadataPermission] = 1), "RoleID", [RoleID])
+VAR _olsColumn = SELECTCOLUMNS(NATURALINNERJOIN(SELECTCOLUMNS(INFO.TABLEPERMISSIONS(), "TablePermissionID", [ID], "RoleID", [RoleID]), SELECTCOLUMNS(INFO.COLUMNPERMISSIONS(), "TablePermissionID", [TablePermissionID], "CP", [MetadataPermission])), "RoleID", [RoleID])
+VAR _ids = DISTINCT(UNION(_olsTable, _olsColumn))
+RETURN SELECTCOLUMNS(FILTER(INFO.ROLES(), VAR i = [ID] RETURN CONTAINS(_ids, [RoleID], i)), "Role", [Name])
+ORDER BY [Role]

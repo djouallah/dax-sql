@@ -1,0 +1,6 @@
+// note: INFO.ROLES with their row filters from INFO.TABLEPERMISSIONS and the filtered table
+EVALUATE
+VAR _r = SELECTCOLUMNS(INFO.ROLES(), "RoleID", [ID], "Role", [Name])
+VAR _t = SELECTCOLUMNS(INFO.TABLES(), "TableID", [ID], "Table", [Name])
+RETURN SELECTCOLUMNS(NATURALINNERJOIN(NATURALINNERJOIN(INFO.TABLEPERMISSIONS(), _r), _t), "Role", [Role], "Table", [Table], "FilterExpression", [FilterExpression])
+ORDER BY [Role]

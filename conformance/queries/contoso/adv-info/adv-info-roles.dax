@@ -1,0 +1,3 @@
+// note: INFO.ROLES: each role with its model permission and description
+EVALUATE SELECTCOLUMNS(INFO.ROLES(), "Name", [Name], "ModelPermission", [ModelPermission], "Description", [Description])
+ORDER BY [Name]

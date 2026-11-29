@@ -1,0 +1,9 @@
+// note: INFO.VIEW.TABLES: the documented table-type classification (calculation group, calculated table, date table)
+EVALUATE ADDCOLUMNS(
+    SELECTCOLUMNS(INFO.VIEW.TABLES(), "Table", [Name], "Calc table DAX formula", [Expression], "Calc group precedence", [CalculationGroupPrecedence], [DataCategory]),
+    "Table type", SWITCH(TRUE(),
+        NOT ISBLANK([Calc group precedence]), "Calculation group",
+        NOT ISBLANK([Calc table DAX formula]), "Calculated (DAX) table",
+        [DataCategory] = "Time", "Date table",
+        [DataCategory]))
+ORDER BY [Table]

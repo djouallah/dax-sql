@@ -1,0 +1,5 @@
+// note: INFO.TABLES: a description never set: is it BLANK or an empty string
+EVALUATE ROW(
+    "blank", COUNTROWS(FILTER(INFO.TABLES(), ISBLANK([Description]))),
+    "emptyString", COUNTROWS(FILTER(INFO.TABLES(), [Description] == "")),
+    "all", COUNTROWS(INFO.TABLES()))

@@ -1,0 +1,3 @@
+// note: INFO.ATTRIBUTEHIERARCHIES: one attribute hierarchy per column?
+EVALUATE ROW("AttributeHierarchies", COUNTROWS(INFO.ATTRIBUTEHIERARCHIES()), "Columns", COUNTROWS(INFO.COLUMNS()),
+    "ColumnsWithHierarchy", COUNTROWS(FILTER(INFO.COLUMNS(), NOT ISBLANK([AttributeHierarchyID]))))

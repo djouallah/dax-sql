@@ -1,0 +1,2 @@
+// note: INFO.RELATIONSHIPS with a restriction pair: the ship-date relationship
+EVALUATE SELECTCOLUMNS(INFO.RELATIONSHIPS("Name", "sales_shipdate"), "Name", [Name], "IsActive", [IsActive], "CrossFilteringBehavior", [CrossFilteringBehavior], "JoinOnDateBehavior", [JoinOnDateBehavior])

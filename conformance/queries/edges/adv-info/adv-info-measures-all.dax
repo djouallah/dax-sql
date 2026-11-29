@@ -1,0 +1,3 @@
+// note: INFO.VIEW.MEASURES: every measure with its home table and formula
+EVALUATE SELECTCOLUMNS(INFO.VIEW.MEASURES(), "Table", [Table], "Measure", [Name], "Expression", [Expression])
+ORDER BY [Table], [Measure]

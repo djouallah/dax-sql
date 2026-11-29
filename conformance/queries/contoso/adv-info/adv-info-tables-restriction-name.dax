@@ -1,0 +1,2 @@
+// note: INFO.TABLES with a restriction pair: only the table named Sales
+EVALUATE SELECTCOLUMNS(INFO.TABLES("Name", "Sales"), "Name", [Name], "IsHidden", [IsHidden], "IsPrivate", [IsPrivate])

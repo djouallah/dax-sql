@@ -1,0 +1,3 @@
+// note: INFO.TABLES inside a query measure (DEFINE MEASURE), evaluated by SUMMARIZECOLUMNS
+DEFINE MEASURE Sales[Table Count] = COUNTROWS(INFO.TABLES())
+EVALUATE SUMMARIZECOLUMNS("Table Count", [Table Count])

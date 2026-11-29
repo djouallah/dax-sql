@@ -1,0 +1,3 @@
+// note: INFO.DEPENDENCIES: what the calculated column Sales[LineValue] references (a column through RELATED)
+EVALUATE SELECTCOLUMNS(FILTER(INFO.DEPENDENCIES(), [TABLE] = "Sales" && [OBJECT] = "LineValue"), "ObjectType", [OBJECT_TYPE], "Table", [TABLE], "Object", [OBJECT], "ReferencedType", [REFERENCED_OBJECT_TYPE], "ReferencedTable", [REFERENCED_TABLE], "ReferencedObject", [REFERENCED_OBJECT])
+ORDER BY [ObjectType], [Table], [Object], [ReferencedType], [ReferencedTable], [ReferencedObject]

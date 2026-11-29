@@ -1,0 +1,3 @@
+// note: INFO.MEASURES: every model measure with its expression
+EVALUATE SELECTCOLUMNS(INFO.MEASURES(), "Name", [Name], "Expression", [Expression])
+ORDER BY [Name]

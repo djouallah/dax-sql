@@ -1,0 +1,4 @@
+// note: INFO.VIEW.MEASURES in a query measure grouped by Region[Region]: the same count on every row, sales alongside
+DEFINE MEASURE Sales[Measure Count] = COUNTROWS(INFO.VIEW.MEASURES())
+EVALUATE SUMMARIZECOLUMNS(Region[Region], "Measures", [Measure Count], "Sales", [Sales Amount])
+ORDER BY Region[Region]

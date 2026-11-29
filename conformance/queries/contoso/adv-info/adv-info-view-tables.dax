@@ -1,0 +1,3 @@
+// note: INFO.VIEW.TABLES: name, data category, hidden flag and storage mode of each table
+EVALUATE SELECTCOLUMNS(INFO.VIEW.TABLES(), "Name", [Name], "DataCategory", [DataCategory], "IsHidden", [IsHidden], "StorageMode", [StorageMode])
+ORDER BY [Name]

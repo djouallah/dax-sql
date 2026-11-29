@@ -1,0 +1,6 @@
+// note: INFO.COLUMNS: the key columns of the model
+EVALUATE
+VAR _t = SELECTCOLUMNS(INFO.TABLES(), "TableID", [ID], "Table", [Name])
+VAR _c = NATURALLEFTOUTERJOIN(INFO.COLUMNS(), _t)
+RETURN SELECTCOLUMNS(FILTER(_c, [IsKey]), "Table", [Table], "Column", [ExplicitName], "IsUnique", [IsUnique], "IsNullable", [IsNullable])
+ORDER BY [Table], [Column]

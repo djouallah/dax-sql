@@ -1,0 +1,3 @@
+// note: INFO.COLUMNS grouped by name: the column names more than one table uses
+EVALUATE FILTER(GROUPBY(FILTER(INFO.COLUMNS(), [Type] <> 3), [ExplicitName], "Tables", COUNTX(CURRENTGROUP(), 1)), [Tables] > 1)
+ORDER BY [ExplicitName]

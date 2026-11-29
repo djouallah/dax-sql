@@ -1,0 +1,6 @@
+// note: INFO.COLUMNS: the boolean columns (ExplicitDataType of a logical column)
+EVALUATE
+VAR _t = SELECTCOLUMNS(INFO.TABLES(), "TableID", [ID], "Table", [Name])
+VAR _c = NATURALLEFTOUTERJOIN(INFO.COLUMNS(), _t)
+RETURN SELECTCOLUMNS(FILTER(_c, [ExplicitDataType] = 11), "Table", [Table], "Column", [ExplicitName])
+ORDER BY [Table], [Column]

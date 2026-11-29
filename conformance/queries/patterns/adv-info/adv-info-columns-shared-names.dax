@@ -1,0 +1,6 @@
+// note: INFO.VIEW.COLUMNS: column names shared by several tables, with the tables listed
+EVALUATE
+VAR c = FILTER(INFO.VIEW.COLUMNS(), [DataCategory] <> "RowNumber")
+VAR g = FILTER(GROUPBY(c, [Name], "Tables", COUNTX(CURRENTGROUP(), 1)), [Tables] > 1)
+RETURN ADDCOLUMNS(g, "Which", VAR n = [Name] RETURN CONCATENATEX(FILTER(c, [Name] = n), [Table], ",", [Table], ASC))
+ORDER BY [Name]

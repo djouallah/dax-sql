@@ -1,0 +1,3 @@
+// note: INFO.VIEW.TABLES: the precedence of each calculation group
+EVALUATE SELECTCOLUMNS(FILTER(INFO.VIEW.TABLES(), NOT ISBLANK([CalculationGroupPrecedence])), "Name", [Name], "Precedence", [CalculationGroupPrecedence])
+ORDER BY [Precedence]

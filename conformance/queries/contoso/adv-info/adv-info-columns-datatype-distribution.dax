@@ -1,0 +1,3 @@
+// note: INFO.COLUMNS grouped by ExplicitDataType: how many columns of each data type
+EVALUATE GROUPBY(FILTER(INFO.COLUMNS(), [Type] <> 3), [ExplicitDataType], "Columns", COUNTX(CURRENTGROUP(), 1))
+ORDER BY [ExplicitDataType]

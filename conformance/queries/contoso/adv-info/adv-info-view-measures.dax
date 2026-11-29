@@ -1,0 +1,3 @@
+// note: INFO.VIEW.MEASURES: home table, expression, format string, hidden flag and display folder
+EVALUATE SELECTCOLUMNS(INFO.VIEW.MEASURES(), "Table", [Table], "Measure", [Name], "Expression", [Expression], "FormatString", [FormatString], "IsHidden", [IsHidden], "DisplayFolder", [DisplayFolder])
+ORDER BY [Table], [Measure]

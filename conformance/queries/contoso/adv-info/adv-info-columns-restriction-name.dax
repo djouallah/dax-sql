@@ -1,0 +1,3 @@
+// note: INFO.COLUMNS with a restriction pair: the columns named Price (Product and Big Products)
+EVALUATE SELECTCOLUMNS(INFO.COLUMNS("ExplicitName", "Price"), "Column", [ExplicitName], "DataType", [ExplicitDataType], "Type", [Type])
+ORDER BY [Type]

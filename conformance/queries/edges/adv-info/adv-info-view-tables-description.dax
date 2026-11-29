@@ -1,0 +1,3 @@
+// note: INFO.VIEW.TABLES: the one table with a description (StoreVisit) and the rest blank
+EVALUATE SELECTCOLUMNS(INFO.VIEW.TABLES(), "Name", [Name], "Description", [Description], "DataCategory", [DataCategory])
+ORDER BY [Name]

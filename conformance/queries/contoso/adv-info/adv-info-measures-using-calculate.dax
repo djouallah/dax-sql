@@ -1,0 +1,3 @@
+// note: INFO.MEASURES: the measures whose expression contains CALCULATE
+EVALUATE SELECTCOLUMNS(FILTER(INFO.MEASURES(), CONTAINSSTRING([Expression], "CALCULATE")), "Measure", [Name])
+ORDER BY [Measure]

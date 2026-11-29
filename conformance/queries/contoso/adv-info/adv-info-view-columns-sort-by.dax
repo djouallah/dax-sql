@@ -1,0 +1,3 @@
+// note: INFO.VIEW.COLUMNS: the columns sorted by another column, by name
+EVALUATE SELECTCOLUMNS(FILTER(INFO.VIEW.COLUMNS(), NOT ISBLANK([SortByColumn])), "Table", [Table], "Name", [Name], "SortByColumn", [SortByColumn])
+ORDER BY [Table], [Name]

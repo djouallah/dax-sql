@@ -1,0 +1,3 @@
+// note: INFO.CALCDEPENDENCY restricted to a query over Sales USD: measures and columns it reaches
+EVALUATE SELECTCOLUMNS(INFO.CALCDEPENDENCY("QUERY", "EVALUATE { [Sales USD] }"), "ObjectType", [OBJECT_TYPE], "Table", [TABLE], "Object", [OBJECT], "ReferencedType", [REFERENCED_OBJECT_TYPE], "ReferencedTable", [REFERENCED_TABLE], "ReferencedObject", [REFERENCED_OBJECT])
+ORDER BY [ObjectType], [Table], [Object], [ReferencedType], [ReferencedTable], [ReferencedObject]

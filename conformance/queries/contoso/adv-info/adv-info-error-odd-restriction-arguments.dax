@@ -1,0 +1,3 @@
+// note: INFO.TABLES with a restriction name and no value: restrictions come in pairs
+// expect: error
+EVALUATE INFO.TABLES("Name")

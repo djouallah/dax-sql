@@ -1,0 +1,3 @@
+// note: INFO.VIEW.COLUMNS: the field parameter column carries its ParameterMetadata extended property
+EVALUATE SELECTCOLUMNS(FILTER(INFO.VIEW.COLUMNS(), [Table] = "Fields" && [DataCategory] <> "RowNumber"), "Name", [Name], "ExtendedProperties", [ExtendedProperties])
+ORDER BY [Name]

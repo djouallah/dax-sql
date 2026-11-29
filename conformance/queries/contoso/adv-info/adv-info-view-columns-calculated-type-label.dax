@@ -1,0 +1,3 @@
+// note: INFO.VIEW.COLUMNS: the Type label of calculated and calculated-table columns
+EVALUATE SELECTCOLUMNS(FILTER(INFO.VIEW.COLUMNS(), [Table] IN {"Customer", "Big Products"} && [DataCategory] <> "RowNumber"), "Table", [Table], "Name", [Name], "Type", [Type], "SourceColumn", [SourceColumn])
+ORDER BY [Table], [Name]

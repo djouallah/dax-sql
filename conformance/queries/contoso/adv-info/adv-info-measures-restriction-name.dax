@@ -1,0 +1,2 @@
+// note: INFO.MEASURES with a restriction pair: the measure named Sales Amount
+EVALUATE SELECTCOLUMNS(INFO.MEASURES("Name", "Sales Amount"), "Measure", [Name], "Expression", [Expression])

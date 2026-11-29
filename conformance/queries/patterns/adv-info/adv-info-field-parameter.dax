@@ -1,0 +1,3 @@
+// note: INFO.VIEW.COLUMNS and INFO.EXTENDEDPROPERTIES: the Metric field parameter columns and their parameter metadata
+EVALUATE SELECTCOLUMNS(FILTER(INFO.VIEW.COLUMNS(), [Table] = "Metric" && [DataCategory] <> "RowNumber"), "Name", [Name], "Type", [Type], "SourceColumn", [SourceColumn], "SortByColumn", [SortByColumn], "ExtendedProperties", [ExtendedProperties])
+ORDER BY [Name]

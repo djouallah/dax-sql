@@ -1,0 +1,3 @@
+// note: an INFO function Power BI does not have
+// expect: error
+EVALUATE INFO.NOSUCHTHING()

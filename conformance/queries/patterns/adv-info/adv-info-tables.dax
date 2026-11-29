@@ -1,0 +1,3 @@
+// note: INFO.VIEW.TABLES: each table with data category and calculation-group precedence
+EVALUATE SELECTCOLUMNS(INFO.VIEW.TABLES(), "Name", [Name], "DataCategory", [DataCategory], "Precedence", [CalculationGroupPrecedence])
+ORDER BY [Name]

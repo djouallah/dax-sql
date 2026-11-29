@@ -1,0 +1,3 @@
+// note: INFO.PARTITIONS: the DAX query definition of the calculated-table partitions
+EVALUATE SELECTCOLUMNS(FILTER(INFO.PARTITIONS(), [Type] = 2), "Partition", [Name], "QueryDefinition", [QueryDefinition])
+ORDER BY [Partition]

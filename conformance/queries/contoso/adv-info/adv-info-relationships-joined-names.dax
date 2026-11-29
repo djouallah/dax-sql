@@ -1,0 +1,10 @@
+// note: INFO.RELATIONSHIPS with from/to table and column names looked up in INFO.TABLES and INFO.COLUMNS by id
+EVALUATE SELECTCOLUMNS(INFO.RELATIONSHIPS(),
+    "Name", [Name],
+    "From Table", VAR i = [FromTableID] RETURN MAXX(FILTER(INFO.TABLES(), [ID] = i), [Name]),
+    "From Column", VAR i = [FromColumnID] RETURN MAXX(FILTER(INFO.COLUMNS(), [ID] = i), [ExplicitName]),
+    "To Table", VAR i = [ToTableID] RETURN MAXX(FILTER(INFO.TABLES(), [ID] = i), [Name]),
+    "To Column", VAR i = [ToColumnID] RETURN MAXX(FILTER(INFO.COLUMNS(), [ID] = i), [ExplicitName]),
+    "IsActive", [IsActive], "Type", [Type], "CrossFilteringBehavior", [CrossFilteringBehavior],
+    "FromCardinality", [FromCardinality], "ToCardinality", [ToCardinality])
+ORDER BY [Name]

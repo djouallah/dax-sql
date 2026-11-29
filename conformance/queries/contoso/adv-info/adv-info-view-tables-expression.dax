@@ -1,0 +1,3 @@
+// note: INFO.VIEW.TABLES: the DAX formula of the calculated tables (blank elsewhere)
+EVALUATE SELECTCOLUMNS(FILTER(INFO.VIEW.TABLES(), NOT ISBLANK([Expression])), "Name", [Name], "Expression", [Expression])
+ORDER BY [Name]

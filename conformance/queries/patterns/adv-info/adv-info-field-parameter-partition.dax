@@ -1,0 +1,2 @@
+// note: INFO.PARTITIONS: the DAX query of the Metric calculated table
+EVALUATE SELECTCOLUMNS(FILTER(INFO.PARTITIONS(), [Name] = "Metric"), "Partition", [Name], "Type", [Type], "QueryDefinition", [QueryDefinition])

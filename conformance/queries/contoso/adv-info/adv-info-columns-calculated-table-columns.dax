@@ -1,0 +1,6 @@
+// note: INFO.COLUMNS: the columns of calculated tables (Type 4) with their source column
+EVALUATE
+VAR _t = SELECTCOLUMNS(INFO.TABLES(), "TableID", [ID], "Table", [Name])
+VAR _c = NATURALLEFTOUTERJOIN(INFO.COLUMNS(), _t)
+RETURN SELECTCOLUMNS(FILTER(_c, [Type] = 4), "Table", [Table], "Column", [ExplicitName], "SourceColumn", [SourceColumn], "DataType", [ExplicitDataType])
+ORDER BY [Table], [Column]

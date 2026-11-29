@@ -1,0 +1,4 @@
+// note: INFO.VIEW.COLUMNS without the RowNumber columns: table, column, data category, data type, hidden flag
+EVALUATE SELECTCOLUMNS(FILTER(INFO.VIEW.COLUMNS(), [DataCategory] <> "RowNumber"),
+    [Table], "Column", [Name], "DAX formula", [Expression], [DataCategory], [DataType], [IsHidden])
+ORDER BY [Table], [Column]

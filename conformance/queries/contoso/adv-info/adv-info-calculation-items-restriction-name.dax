@@ -1,0 +1,2 @@
+// note: INFO.CALCULATIONITEMS with a restriction pair: the items named YTD
+EVALUATE SELECTCOLUMNS(INFO.CALCULATIONITEMS("Name", "YTD"), "Item", [Name], "Ordinal", [Ordinal], "Expression", [Expression])

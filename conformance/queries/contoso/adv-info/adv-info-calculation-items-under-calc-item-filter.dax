@@ -1,0 +1,2 @@
+// note: INFO.CALCULATIONITEMS counted inside CALCULATETABLE that applies the YTD calculation item: a table, not a measure, so the item does not change it
+EVALUATE CALCULATETABLE(ROW("Items", COUNTROWS(INFO.CALCULATIONITEMS()), "Sales", [Sales Amount]), 'Time Calc'[Time Calc] = "YTD", 'Date'[Year] = 2022)

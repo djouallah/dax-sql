@@ -1,0 +1,3 @@
+// note: INFO.VIEW.MEASURES grouped by home table
+EVALUATE GROUPBY(INFO.VIEW.MEASURES(), [Table], "Measures", COUNTX(CURRENTGROUP(), 1))
+ORDER BY [Table]

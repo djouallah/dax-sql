@@ -1,0 +1,3 @@
+// note: INFO.VIEW.RELATIONSHIPS: security filtering behavior, rely-on-referential-integrity and state
+EVALUATE SELECTCOLUMNS(INFO.VIEW.RELATIONSHIPS(), "Name", [Name], "SecurityFilteringBehavior", [SecurityFilteringBehavior], "RelyOnReferentialIntegrity", [RelyOnReferentialIntegrity], "State", [State])
+ORDER BY [Name]

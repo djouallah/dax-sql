@@ -1,0 +1,3 @@
+// note: INFO.DEPENDENCIES: what the calculated column Sales[Store Region] references (RELATED over three hops)
+EVALUATE SELECTCOLUMNS(FILTER(INFO.DEPENDENCIES(), [TABLE] = "Sales" && [OBJECT] = "Store Region"), "ObjectType", [OBJECT_TYPE], "Table", [TABLE], "Object", [OBJECT], "ReferencedType", [REFERENCED_OBJECT_TYPE], "ReferencedTable", [REFERENCED_TABLE], "ReferencedObject", [REFERENCED_OBJECT])
+ORDER BY [ObjectType], [Table], [Object], [ReferencedType], [ReferencedTable], [ReferencedObject]

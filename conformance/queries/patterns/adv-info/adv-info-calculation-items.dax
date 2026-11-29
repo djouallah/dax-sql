@@ -1,0 +1,3 @@
+// note: INFO.CALCULATIONITEMS: the Time Intelligence items with ordinals and expressions
+EVALUATE SELECTCOLUMNS(INFO.CALCULATIONITEMS(), "Ordinal", [Ordinal], "Item", [Name], "Expression", [Expression])
+ORDER BY [Ordinal]

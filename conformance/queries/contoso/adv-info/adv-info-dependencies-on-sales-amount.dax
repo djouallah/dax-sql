@@ -1,0 +1,3 @@
+// note: INFO.DEPENDENCIES: every object that references the Sales Amount measure (measures and calculation items)
+EVALUATE SELECTCOLUMNS(FILTER(INFO.DEPENDENCIES(), [REFERENCED_OBJECT] = "Sales Amount"), "ObjectType", [OBJECT_TYPE], "Table", [TABLE], "Object", [OBJECT])
+ORDER BY [ObjectType], [Table], [Object]

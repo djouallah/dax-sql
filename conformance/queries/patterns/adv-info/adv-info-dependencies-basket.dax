@@ -1,0 +1,3 @@
+// note: INFO.DEPENDENCIES: what Basket Bike Attach % references
+EVALUATE SELECTCOLUMNS(FILTER(INFO.DEPENDENCIES(), [OBJECT] = "Basket Bike Attach %"), "ObjectType", [OBJECT_TYPE], "Table", [TABLE], "Object", [OBJECT], "ReferencedType", [REFERENCED_OBJECT_TYPE], "ReferencedTable", [REFERENCED_TABLE], "ReferencedObject", [REFERENCED_OBJECT])
+ORDER BY [ObjectType], [Table], [Object], [ReferencedType], [ReferencedTable], [ReferencedObject]

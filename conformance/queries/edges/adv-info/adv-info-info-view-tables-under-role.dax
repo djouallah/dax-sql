@@ -1,0 +1,3 @@
+// note: INFO.VIEW.TABLES asked as a member of a row-level security role: no table is hidden by it
+// roles: Europe
+EVALUATE ROW("Tables", COUNTROWS(INFO.VIEW.TABLES()))

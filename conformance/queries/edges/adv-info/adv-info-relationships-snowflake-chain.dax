@@ -1,0 +1,7 @@
+// note: INFO.VIEW.RELATIONSHIPS walked from Sales to Region: Store, then Country, then Region
+EVALUATE
+VAR r = INFO.VIEW.RELATIONSHIPS()
+VAR s1 = MAXX(FILTER(r, [FromTable] = "Sales" && [FromColumn] = "StoreKey"), [ToTable])
+VAR s2 = MAXX(FILTER(r, [FromTable] = s1 && [IsActive]), [ToTable])
+VAR s3 = MAXX(FILTER(r, [FromTable] = s2 && [IsActive]), [ToTable])
+RETURN ROW("Hop1", s1, "Hop2", s2, "Hop3", s3)

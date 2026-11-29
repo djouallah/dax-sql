@@ -1,0 +1,3 @@
+// note: INFO.VIEW.RELATIONSHIPS grouped by the one-side table
+EVALUATE GROUPBY(INFO.VIEW.RELATIONSHIPS(), [ToTable], "Relationships", COUNTX(CURRENTGROUP(), 1), "Active", SUMX(CURRENTGROUP(), IF([IsActive], 1, 0)))
+ORDER BY [ToTable]

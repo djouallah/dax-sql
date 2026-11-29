@@ -1,0 +1,3 @@
+// note: INFO.VIEW.MEASURES: the measures whose formula references [Sales Amount] (SEARCH, not found = 0)
+EVALUATE SELECTCOLUMNS(FILTER(INFO.VIEW.MEASURES(), SEARCH("[Sales Amount]", [Expression], 1, 0) > 0), "Measure", [Name])
+ORDER BY [Measure]

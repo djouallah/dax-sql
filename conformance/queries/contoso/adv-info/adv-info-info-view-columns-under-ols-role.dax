@@ -1,0 +1,4 @@
+// note: INFO.VIEW.COLUMNS of Product asked as a member of a role that hides Product[Price]
+// roles: NoPrice
+EVALUATE SELECTCOLUMNS(FILTER(INFO.VIEW.COLUMNS(), [Table] = "Product" && [DataCategory] <> "RowNumber"), "Name", [Name])
+ORDER BY [Name]

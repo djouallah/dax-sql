@@ -1,0 +1,4 @@
+// note: INFO.VIEW.RELATIONSHIPS: from and to table and column, cardinalities, active flag and cross-filtering of each relationship
+EVALUATE SELECTCOLUMNS(INFO.VIEW.RELATIONSHIPS(), "Name", [Name], "FromTable", [FromTable], "FromColumn", [FromColumn], "FromCardinality", [FromCardinality],
+    "ToTable", [ToTable], "ToColumn", [ToColumn], "ToCardinality", [ToCardinality], "IsActive", [IsActive], "CrossFilteringBehavior", [CrossFilteringBehavior])
+ORDER BY [Name]

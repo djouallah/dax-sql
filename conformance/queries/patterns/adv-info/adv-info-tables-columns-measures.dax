@@ -1,0 +1,5 @@
+// note: INFO.VIEW.TABLES with the number of columns (no RowNumber) and measures of each
+EVALUATE ADDCOLUMNS(SELECTCOLUMNS(INFO.VIEW.TABLES(), "Table", [Name]),
+    "Columns", VAR t = [Table] RETURN COUNTROWS(FILTER(INFO.VIEW.COLUMNS(), [Table] = t && [DataCategory] <> "RowNumber")),
+    "Measures", VAR t = [Table] RETURN COUNTROWS(FILTER(INFO.VIEW.MEASURES(), [Table] = t)))
+ORDER BY [Table]

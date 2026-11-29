@@ -1,0 +1,3 @@
+// note: INFO.EXTENDEDPROPERTIES with the column it is set on: the field parameter metadata
+EVALUATE SELECTCOLUMNS(INFO.EXTENDEDPROPERTIES(), "Object", VAR o = [ObjectID] RETURN MAXX(FILTER(INFO.COLUMNS(), [ID] = o), [ExplicitName]), "ObjectType", [ObjectType], "Name", [Name], "Type", [Type], "Value", [Value])
+ORDER BY [Object], [Name]

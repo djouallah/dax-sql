@@ -1,0 +1,12 @@
+// note: INFO.RELATIONSHIPS chained NATURALLEFTOUTERJOINs to renamed INFO.TABLES and INFO.COLUMNS, as the documentation does
+EVALUATE
+VAR _Relationships = SELECTCOLUMNS(INFO.RELATIONSHIPS(), "Relationship Name", [Name], "Is Active", [IsActive],
+    "FromTableID", [FromTableID], "FromColumnID", [FromColumnID], "ToTableID", [ToTableID], "ToColumnID", [ToColumnID])
+VAR _FromTables = SELECTCOLUMNS(INFO.TABLES(), "FromTableID", [ID], "From Table Name", [Name])
+VAR _ToTables = SELECTCOLUMNS(INFO.TABLES(), "ToTableID", [ID], "To Table Name", [Name])
+VAR _FromColumns = SELECTCOLUMNS(INFO.COLUMNS(), "FromColumnID", [ID], "From Column Name", [ExplicitName])
+VAR _ToColumns = SELECTCOLUMNS(INFO.COLUMNS(), "ToColumnID", [ID], "To Column Name", [ExplicitName])
+VAR _j = NATURALLEFTOUTERJOIN(NATURALLEFTOUTERJOIN(NATURALLEFTOUTERJOIN(NATURALLEFTOUTERJOIN(_Relationships, _FromTables), _ToTables), _FromColumns), _ToColumns)
+RETURN SELECTCOLUMNS(_j, "Relationship Name", [Relationship Name], "From Table", [From Table Name], "From Column", [From Column Name],
+    "To Table", [To Table Name], "To Column", [To Column Name], "Is Active", [Is Active])
+ORDER BY [Relationship Name]

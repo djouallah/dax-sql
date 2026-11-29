@@ -1,0 +1,3 @@
+// note: INFO.VIEW.TABLES per Category row: an INFO.VIEW function evaluated in a filter context it ignores
+EVALUATE ADDCOLUMNS(VALUES(Category[Category]), "Tables", COUNTROWS(INFO.VIEW.TABLES()))
+ORDER BY [Category]

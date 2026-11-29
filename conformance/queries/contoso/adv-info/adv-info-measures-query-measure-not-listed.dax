@@ -1,0 +1,3 @@
+// note: INFO.VIEW.MEASURES lists model measures only: a DEFINE MEASURE of the query is not among them
+DEFINE MEASURE Sales[Query Only] = 1
+EVALUATE ROW("Measures", COUNTROWS(INFO.VIEW.MEASURES()), "HasQueryOnly", CONTAINS(INFO.VIEW.MEASURES(), [Name], "Query Only"), "QueryOnly", [Query Only])

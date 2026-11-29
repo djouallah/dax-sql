@@ -1,0 +1,3 @@
+// note: INFO.VIEW.RELATIONSHIPS: the bidirectional relationships
+EVALUATE SELECTCOLUMNS(FILTER(INFO.VIEW.RELATIONSHIPS(), CONTAINSSTRING([CrossFilteringBehavior], "Both")), "Name", [Name], "CrossFilteringBehavior", [CrossFilteringBehavior])
+ORDER BY [Name]

@@ -1,0 +1,4 @@
+// note: INFO.VIEW.MEASURES asked as a member of a row-level security role: the measure names
+// roles: RedOnly
+EVALUATE SELECTCOLUMNS(FILTER(INFO.VIEW.MEASURES(), [Table] = "Product"), "Name", [Name])
+ORDER BY [Name]

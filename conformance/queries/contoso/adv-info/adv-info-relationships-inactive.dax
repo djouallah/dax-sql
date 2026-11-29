@@ -1,0 +1,3 @@
+// note: INFO.RELATIONSHIPS: the inactive relationships
+EVALUATE SELECTCOLUMNS(FILTER(INFO.RELATIONSHIPS(), NOT [IsActive]), "Name", [Name])
+ORDER BY [Name]

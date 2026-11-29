@@ -1,0 +1,4 @@
+// note: INFO.VIEW.RELATIONSHIPS: inactive delivery date, many-to-many budget and the bidirectional bridge
+EVALUATE SELECTCOLUMNS(FILTER(INFO.VIEW.RELATIONSHIPS(), NOT [IsActive] || [FromCardinality] = [ToCardinality] || CONTAINSSTRING([CrossFilteringBehavior], "Both")),
+    "Name", [Name], "IsActive", [IsActive], "FromCardinality", [FromCardinality], "ToCardinality", [ToCardinality], "CrossFilteringBehavior", [CrossFilteringBehavior])
+ORDER BY [Name]

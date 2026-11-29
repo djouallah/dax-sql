@@ -1,0 +1,3 @@
+// note: INFO.MEASURES: the measures that use WINDOW, OFFSET or INDEX
+EVALUATE SELECTCOLUMNS(FILTER(INFO.MEASURES(), CONTAINSSTRING([Expression], "WINDOW(") || CONTAINSSTRING([Expression], "OFFSET(") || CONTAINSSTRING([Expression], "INDEX(")), "Measure", [Name])
+ORDER BY [Measure]

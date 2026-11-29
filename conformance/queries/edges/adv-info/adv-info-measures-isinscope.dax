@@ -1,0 +1,3 @@
+// note: INFO.MEASURES: the measures that call ISINSCOPE or ISBLANK
+EVALUATE SELECTCOLUMNS(FILTER(INFO.MEASURES(), CONTAINSSTRING([Expression], "ISINSCOPE") || CONTAINSSTRING([Expression], "ISBLANK")), "Measure", [Name])
+ORDER BY [Measure]

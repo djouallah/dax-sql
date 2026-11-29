@@ -1,0 +1,3 @@
+// note: INFO.DEPENDENCIES: what Sales YoY % references (a VAR-based measure over another measure)
+EVALUATE SELECTCOLUMNS(FILTER(INFO.DEPENDENCIES(), [OBJECT] = "Sales YoY %"), "ObjectType", [OBJECT_TYPE], "Table", [TABLE], "Object", [OBJECT], "ReferencedType", [REFERENCED_OBJECT_TYPE], "ReferencedTable", [REFERENCED_TABLE], "ReferencedObject", [REFERENCED_OBJECT])
+ORDER BY [ObjectType], [Table], [Object], [ReferencedType], [ReferencedTable], [ReferencedObject]

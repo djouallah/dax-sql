@@ -1,0 +1,2 @@
+// note: INFO.ANNOTATIONS: annotations the model sets on tables (none in the definition)
+EVALUATE ROW("Empty", ISEMPTY(FILTER(INFO.ANNOTATIONS(), [ObjectType] = 3 && [Name] = "dax-sql")))

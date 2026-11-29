@@ -1,0 +1,4 @@
+// note: INFO.TABLEPERMISSIONS: how many permissions carry a row filter
+EVALUATE ROW(
+    "Permissions", COUNTROWS(INFO.TABLEPERMISSIONS()),
+    "WithFilter", COUNTROWS(FILTER(INFO.TABLEPERMISSIONS(), NOT ISBLANK([FilterExpression]) && [FilterExpression] <> "")))

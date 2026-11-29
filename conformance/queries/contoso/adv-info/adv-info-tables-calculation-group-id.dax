@@ -1,0 +1,3 @@
+// note: INFO.TABLES: which tables carry a calculation group (CalculationGroupID not blank)
+EVALUATE SELECTCOLUMNS(FILTER(INFO.TABLES(), NOT ISBLANK([CalculationGroupID])), "Name", [Name])
+ORDER BY [Name]

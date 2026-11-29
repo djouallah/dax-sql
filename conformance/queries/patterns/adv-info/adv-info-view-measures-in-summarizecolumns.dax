@@ -1,0 +1,4 @@
+// note: INFO.VIEW.MEASURES in a query measure next to a model measure, grouped by Category[Category]
+DEFINE MEASURE Sales[Measures In Table] = COUNTROWS(FILTER(INFO.VIEW.MEASURES(), [Table] = "Sales"))
+EVALUATE SUMMARIZECOLUMNS(Category[Category], "Sales", [Sales Amount], "SalesMeasures", [Measures In Table])
+ORDER BY Category[Category]

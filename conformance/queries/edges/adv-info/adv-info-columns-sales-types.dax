@@ -1,0 +1,6 @@
+// note: INFO.COLUMNS: data types of the Sales columns (int64, double, decimal, boolean, dateTime, string)
+EVALUATE
+VAR _t = SELECTCOLUMNS(INFO.TABLES(), "TableID", [ID], "Table", [Name])
+VAR _c = NATURALLEFTOUTERJOIN(INFO.COLUMNS(), _t)
+RETURN SELECTCOLUMNS(FILTER(_c, [Table] = "Sales" && [Type] <> 3), "Column", [ExplicitName], "DataType", [ExplicitDataType], "Type", [Type], "SourceColumn", [SourceColumn])
+ORDER BY [Column]

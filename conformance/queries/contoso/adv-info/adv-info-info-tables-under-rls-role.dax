@@ -1,0 +1,3 @@
+// note: INFO.TABLES (a DMV function, model admins only) asked as a member of a row-level security role
+// roles: Paris
+EVALUATE ROW("Tables", COUNTROWS(INFO.TABLES()))

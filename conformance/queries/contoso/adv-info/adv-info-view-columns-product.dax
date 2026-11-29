@@ -1,0 +1,3 @@
+// note: INFO.VIEW.COLUMNS: the Product columns with data type, type, key flag and expression
+EVALUATE SELECTCOLUMNS(FILTER(INFO.VIEW.COLUMNS(), [Table] = "Product"), "Name", [Name], "DataType", [DataType], "Type", [Type], "IsKey", [IsKey], "Expression", [Expression])
+ORDER BY [Name]

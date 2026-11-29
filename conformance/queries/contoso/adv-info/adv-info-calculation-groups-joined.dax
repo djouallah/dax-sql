@@ -1,0 +1,5 @@
+// note: INFO.CALCULATIONGROUPS joined to INFO.TABLES: each calculation group table with its precedence
+EVALUATE
+VAR _t = SELECTCOLUMNS(INFO.TABLES(), "TableID", [ID], "Table Name", [Name])
+RETURN SELECTCOLUMNS(NATURALLEFTOUTERJOIN(INFO.CALCULATIONGROUPS(), _t), "Table Name", [Table Name], "Description", [Description], "Precedence", [Precedence])
+ORDER BY [Precedence]

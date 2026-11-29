@@ -1,0 +1,3 @@
+// note: INFO.TABLES: every table of the model with its hidden flag and data category
+EVALUATE SELECTCOLUMNS(INFO.TABLES(), "Name", [Name], "IsHidden", [IsHidden], "DataCategory", [DataCategory])
+ORDER BY [Name]

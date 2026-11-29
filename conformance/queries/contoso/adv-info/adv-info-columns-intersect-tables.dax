@@ -1,0 +1,5 @@
+// note: INFO.VIEW.COLUMNS: INTERSECT of the column names of Product and Big Products
+EVALUATE INTERSECT(
+    SELECTCOLUMNS(FILTER(INFO.VIEW.COLUMNS(), [Table] = "Product"), "Column", [Name]),
+    SELECTCOLUMNS(FILTER(INFO.VIEW.COLUMNS(), [Table] = "Big Products"), "Column", [Name]))
+ORDER BY [Column]

@@ -1,0 +1,3 @@
+// note: INFO.MEASURES: formulas that start with a line break keep it (Expression begins with a newline)
+EVALUATE SELECTCOLUMNS(FILTER(INFO.MEASURES(), LEFT([Expression], 1) = UNICHAR(10)), "Measure", [Name])
+ORDER BY [Measure]

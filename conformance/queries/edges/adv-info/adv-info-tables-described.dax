@@ -1,0 +1,3 @@
+// note: INFO.TABLES: the tables whose description is set
+EVALUATE SELECTCOLUMNS(FILTER(INFO.TABLES(), LEN([Description]) > 0), "Name", [Name], "DescriptionStart", LEFT([Description], 30))
+ORDER BY [Name]

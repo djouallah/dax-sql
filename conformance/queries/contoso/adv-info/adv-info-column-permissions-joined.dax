@@ -1,0 +1,9 @@
+// note: INFO.COLUMNPERMISSIONS through INFO.TABLEPERMISSIONS, INFO.ROLES, INFO.TABLES and INFO.COLUMNS: who cannot see which column
+EVALUATE
+VAR _tp = SELECTCOLUMNS(INFO.TABLEPERMISSIONS(), "TablePermissionID", [ID], "RoleID", [RoleID], "TableID", [TableID])
+VAR _r = SELECTCOLUMNS(INFO.ROLES(), "RoleID", [ID], "Role", [Name])
+VAR _t = SELECTCOLUMNS(INFO.TABLES(), "TableID", [ID], "Table", [Name])
+VAR _c = SELECTCOLUMNS(INFO.COLUMNS(), "ColumnID", [ID], "Column", [ExplicitName])
+VAR _j = NATURALLEFTOUTERJOIN(NATURALLEFTOUTERJOIN(NATURALLEFTOUTERJOIN(NATURALLEFTOUTERJOIN(INFO.COLUMNPERMISSIONS(), _tp), _r), _t), _c)
+RETURN SELECTCOLUMNS(_j, "Role", [Role], "Table", [Table], "Column", [Column], "MetadataPermission", [MetadataPermission])
+ORDER BY [Role], [Table], [Column]

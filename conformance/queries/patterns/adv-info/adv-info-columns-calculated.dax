@@ -1,0 +1,6 @@
+// note: INFO.COLUMNS: calculated columns (RELATED, CALCULATE, SWITCH) with expressions
+EVALUATE
+VAR _t = SELECTCOLUMNS(INFO.TABLES(), "TableID", [ID], "Table", [Name])
+VAR _c = NATURALLEFTOUTERJOIN(INFO.COLUMNS(), _t)
+RETURN SELECTCOLUMNS(FILTER(_c, [Type] = 2), "Table", [Table], "Column", [ExplicitName], "DataType", [ExplicitDataType], "Expression", [Expression])
+ORDER BY [Table], [Column]

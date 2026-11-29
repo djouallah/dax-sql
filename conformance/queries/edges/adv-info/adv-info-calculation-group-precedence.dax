@@ -1,0 +1,2 @@
+// note: INFO.CALCULATIONGROUPS: the precedence of the single calculation group, with its table name
+EVALUATE SELECTCOLUMNS(INFO.CALCULATIONGROUPS(), "Table", VAR t = [TableID] RETURN MAXX(FILTER(INFO.TABLES(), [ID] = t), [Name]), "Precedence", [Precedence])

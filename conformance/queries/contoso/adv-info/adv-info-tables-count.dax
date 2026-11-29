@@ -1,0 +1,2 @@
+// note: INFO.TABLES: how many tables the model has (calculated tables and calculation groups included)
+EVALUATE ROW("Tables", COUNTROWS(INFO.TABLES()))

@@ -1,0 +1,7 @@
+// note: INFO.COLUMNS joined to INFO.TABLES: the columns of Product with type, data type, key flag, source and expression
+EVALUATE
+VAR _t = SELECTCOLUMNS(INFO.TABLES(), "TableID", [ID], "Table", [Name])
+VAR _c = NATURALLEFTOUTERJOIN(INFO.COLUMNS(), _t)
+RETURN SELECTCOLUMNS(FILTER(_c, [Table] = "Product" && [Type] <> 3),
+    "Column", [ExplicitName], "DataType", [ExplicitDataType], "Type", [Type], "IsKey", [IsKey], "SourceColumn", [SourceColumn], "Expression", [Expression])
+ORDER BY [Column]

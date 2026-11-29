@@ -1,0 +1,3 @@
+// note: INFO.CALCDEPENDENCY restricted to a query: the dependency closure of EVALUATE { [Return Rate] }
+EVALUATE SELECTCOLUMNS(INFO.CALCDEPENDENCY("QUERY", "EVALUATE { [Return Rate] }"), "ObjectType", [OBJECT_TYPE], "Table", [TABLE], "Object", [OBJECT], "ReferencedType", [REFERENCED_OBJECT_TYPE], "ReferencedTable", [REFERENCED_TABLE], "ReferencedObject", [REFERENCED_OBJECT])
+ORDER BY [ObjectType], [Table], [Object], [ReferencedType], [ReferencedTable], [ReferencedObject]

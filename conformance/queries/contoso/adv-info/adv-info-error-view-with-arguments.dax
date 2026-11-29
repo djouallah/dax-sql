@@ -1,0 +1,3 @@
+// note: INFO.VIEW.TABLES takes no argument
+// expect: error
+EVALUATE INFO.VIEW.TABLES("Name", "Sales")

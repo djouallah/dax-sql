@@ -1,0 +1,3 @@
+// note: INFO.ROLES joined to their row filters
+EVALUATE SELECTCOLUMNS(INFO.ROLES(), "Role", [Name], "Filter", VAR i = [ID] RETURN MAXX(FILTER(INFO.TABLEPERMISSIONS(), [RoleID] = i), [FilterExpression]))
+ORDER BY [Role]

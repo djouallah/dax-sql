@@ -1,0 +1,2 @@
+// note: INFO.TABLES: a stable count, the tables not hidden
+EVALUATE ROW("Visible", COUNTROWS(FILTER(INFO.TABLES(), NOT [IsHidden])))

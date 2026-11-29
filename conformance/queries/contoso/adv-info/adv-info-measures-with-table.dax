@@ -1,0 +1,5 @@
+// note: INFO.MEASURES joined to INFO.TABLES on TableID: each measure with its home table
+EVALUATE
+VAR _t = SELECTCOLUMNS(INFO.TABLES(), "TableID", [ID], "Table", [Name])
+RETURN SELECTCOLUMNS(NATURALLEFTOUTERJOIN(INFO.MEASURES(), _t), "Table", [Table], "Measure", [Name])
+ORDER BY [Table], [Measure]

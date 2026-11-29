@@ -1,0 +1,3 @@
+// note: INFO.TABLES: the tables whose data category is Time (the date table)
+EVALUATE SELECTCOLUMNS(FILTER(INFO.TABLES(), [DataCategory] = "Time"), "Name", [Name])
+ORDER BY [Name]

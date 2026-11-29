@@ -1,0 +1,5 @@
+// note: INFO.VIEW.RELATIONSHIPS: how many relationships touch each table, from either side
+EVALUATE GROUPBY(
+    UNION(SELECTCOLUMNS(INFO.VIEW.RELATIONSHIPS(), "Table", [FromTable]), SELECTCOLUMNS(INFO.VIEW.RELATIONSHIPS(), "Table", [ToTable])),
+    [Table], "Degree", COUNTX(CURRENTGROUP(), 1))
+ORDER BY [Table]

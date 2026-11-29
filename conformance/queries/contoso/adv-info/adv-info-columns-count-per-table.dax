@@ -1,0 +1,6 @@
+// note: INFO.COLUMNS counted per INFO.TABLES row in ADDCOLUMNS (a VAR carries the outer table id)
+EVALUATE SELECTCOLUMNS(
+    ADDCOLUMNS(SELECTCOLUMNS(INFO.TABLES(), "TableID", [ID], "Table", [Name]),
+        "Columns", VAR t = [TableID] RETURN COUNTROWS(FILTER(INFO.COLUMNS(), [TableID] = t && [Type] <> 3))),
+    "Table", [Table], "Columns", [Columns])
+ORDER BY [Table]

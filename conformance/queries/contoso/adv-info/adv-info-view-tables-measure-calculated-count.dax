@@ -1,0 +1,3 @@
+// note: INFO.VIEW.TABLES in a query measure: the number of calculated tables
+DEFINE MEASURE Sales[Number of calculated tables] = COUNTROWS(FILTER(INFO.VIEW.TABLES(), NOT ISBLANK([Expression])))
+EVALUATE SUMMARIZECOLUMNS("Number of calculated tables", [Number of calculated tables])

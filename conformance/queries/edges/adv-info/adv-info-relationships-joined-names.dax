@@ -1,0 +1,7 @@
+// note: INFO.RELATIONSHIPS with names looked up in INFO.TABLES and INFO.COLUMNS, held against INFO.VIEW.RELATIONSHIPS
+EVALUATE
+VAR _info = SELECTCOLUMNS(INFO.RELATIONSHIPS(), "Name", [Name],
+    "From", VAR t = [FromTableID] VAR c = [FromColumnID] RETURN MAXX(FILTER(INFO.TABLES(), [ID] = t), [Name]) & "[" & MAXX(FILTER(INFO.COLUMNS(), [ID] = c), [ExplicitName]) & "]",
+    "To", VAR t = [ToTableID] VAR c = [ToColumnID] RETURN MAXX(FILTER(INFO.TABLES(), [ID] = t), [Name]) & "[" & MAXX(FILTER(INFO.COLUMNS(), [ID] = c), [ExplicitName]) & "]")
+VAR _view = SELECTCOLUMNS(INFO.VIEW.RELATIONSHIPS(), "Name", [Name], "From", [FromTable] & "[" & [FromColumn] & "]", "To", [ToTable] & "[" & [ToColumn] & "]")
+RETURN ROW("Relationships", COUNTROWS(_info), "Mismatched", COUNTROWS(EXCEPT(_info, _view)))

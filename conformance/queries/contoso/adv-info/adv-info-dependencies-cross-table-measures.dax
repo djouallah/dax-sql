@@ -1,0 +1,3 @@
+// note: INFO.DEPENDENCIES: measures that reference a measure of another table
+EVALUATE SELECTCOLUMNS(FILTER(INFO.DEPENDENCIES(), [OBJECT_TYPE] = "MEASURE" && [REFERENCED_OBJECT_TYPE] = "MEASURE" && [TABLE] <> [REFERENCED_TABLE]), "ObjectType", [OBJECT_TYPE], "Table", [TABLE], "Object", [OBJECT], "ReferencedType", [REFERENCED_OBJECT_TYPE], "ReferencedTable", [REFERENCED_TABLE], "ReferencedObject", [REFERENCED_OBJECT])
+ORDER BY [ObjectType], [Table], [Object], [ReferencedType], [ReferencedTable], [ReferencedObject]

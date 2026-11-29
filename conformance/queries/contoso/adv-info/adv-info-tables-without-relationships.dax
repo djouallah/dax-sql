@@ -1,0 +1,5 @@
+// note: INFO.VIEW.TABLES EXCEPT every table a relationship touches: the islands of the model
+EVALUATE EXCEPT(
+    SELECTCOLUMNS(INFO.VIEW.TABLES(), "Table", [Name]),
+    UNION(SELECTCOLUMNS(INFO.VIEW.RELATIONSHIPS(), "Table", [FromTable]), SELECTCOLUMNS(INFO.VIEW.RELATIONSHIPS(), "Table", [ToTable])))
+ORDER BY [Table]

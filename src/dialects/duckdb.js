@@ -18,6 +18,13 @@ export class DuckDBDialect extends Dialect {
   materialized = 'MATERIALIZED ';
 
   type(t) { return t === 'double' ? 'DOUBLE' : super.type(t); }
+  textSortKey(sql, culture) {
+    const locale = this.str(culture.replaceAll('-', '_')), text = `lower(CAST(${sql} AS VARCHAR))`;
+    // Word sorting ignores hyphens and apostrophes at the primary level. Prefer the
+    // unpunctuated spelling on ties, then distinguish the original spellings.
+    const word = `translate(${text}, '-''', '')`;
+    return `(icu_sort_key(${word}, ${locale}) || '00' || CASE WHEN ${word} = ${text} THEN '0' ELSE '1' END || icu_sort_key(${text}, ${locale}))`;
+  }
   // A parameter as DuckDB binds one ($1, $name), cast to its type: whatever is bound, the SQL
   // reads it as the value it is compared with.
   param(v, t) { return this.cast(v, t === 'date' ? 'datetime' : t); }

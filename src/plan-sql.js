@@ -43,6 +43,9 @@ export class PlanSql {
 
   alias(p) { return `${p}${++this.n}`; }
   ident(n) { return this.d.ident(n); }
+  sortValue(v, t) {
+    return t === 'string' && this.d.textSortKey ? this.d.textSortKey(v, this.model.culture) : v;
+  }
   // An ORDER BY term as DAX orders: a blank first ascending, last descending.
   orderBy(v, desc) { return desc ? this.d.order(v, 'DESC', 'LAST') : this.d.order(v, 'ASC', 'FIRST'); }
 
@@ -91,7 +94,7 @@ export class PlanSql {
       return `${s} AS ${this.ident(i.name)}`;
     });
     let sql = `SELECT ${items.join(', ') || '1 AS one'} FROM (${this.rel(root.src)}) AS ${a}`;
-    if (root.order.length) sql += ` ORDER BY ${root.order.map(o => this.orderBy(this.scalar(o.expr, EMPTY), o.desc)).join(', ')}`;
+    if (root.order.length) sql += ` ORDER BY ${root.order.map(o => this.orderBy(this.sortValue(this.scalar(o.expr, EMPTY), o.expr.t), o.desc)).join(', ')}`;
     if (root.limit) sql += this.d.limit(root.limit.n, root.limit.offset, root.order.length > 0);
     // The definitions, each evaluated once. The same as its CTEs and the SELECT that reads them
     // (parts), for an engine that cannot nest a WITH (compileStatement lifts them).
@@ -202,7 +205,7 @@ export class PlanSql {
 
   // An order term of a window.
   term(o) {
-    const v = this.scalar(o.expr, EMPTY);
+    const v = this.sortValue(this.scalar(o.expr, EMPTY), o.expr.t);
     if (o.mode === 'term') return orderTerm(this.d, v, o);
     if (o.mode === 'plain') return this.d.order(v, 'ASC', 'FIRST');
     return this.orderBy(v, o.desc);
@@ -220,7 +223,8 @@ export class PlanSql {
     if (fn === 'string_agg') fn = 'concat';
     const e = { t: extra.t, ...(extra.exact ? { exact: true } : {}) };
     if (extra.delim) e.delim = this.scalar(extra.delim, EMPTY);
-    if (extra.order) e.order = extra.order.map(o => this.orderBy(this.scalar(o.expr, EMPTY), o.desc));
+    if (extra.order) e.order = extra.order.map(o => this.orderBy(this.sortValue(this.scalar(o.expr, EMPTY), o.expr.t), o.desc));
+    if ((fn === 'min' || fn === 'max') && arg?.t === 'string' && this.d.textSortKey) return `arg_${fn}(${x}, ${this.sortValue(x, 'string')})`;
     if (extra.k) e.k = this.scalar(extra.k, EMPTY);
     return this.d.agg(fn, fn === 'concat' ? this.d.text(x, extra.text) : x, e);
   }

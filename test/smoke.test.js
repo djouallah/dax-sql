@@ -127,6 +127,23 @@ test('DuckDB compares text filters without regard to case', async () => {
   assert.deepEqual(Object.values(r), [1, true, false]);
 });
 
+test('DuckDB word sorting uses the model culture and distinguishes a hyphen on ties', async () => {
+  const rows = await h.run(`EVALUATE {"a-2","A1","7","-7","B","\u00c5"} ORDER BY [Value]`);
+  assert.deepEqual(rows.map(r => Object.values(r)[0]), ['7', '-7', '\u00c5', 'A1', 'a-2', 'B']);
+});
+
+test('a date difference is a timestamp until used as a number', async () => {
+  const delta = '((DATE(2024,1,2)+0.25)-(DATE(2024,1,1)+0.75))';
+  const [r] = await h.run(`EVALUATE ROW("year",YEAR(${delta}),"hour",HOUR(${delta}),"days",1.0*${delta})`);
+  assert.deepEqual(Object.values(r), [1899, 12, 0.5]);
+});
+
+test('a decisive OR operand guards an invalid comparison without accepting it when needed', async () => {
+  const expr = guard => `EVALUATE ROW("v",OR("text">1000,${guard}))`;
+  assert.deepEqual(Object.values((await h.run(expr('TRUE()')))[0]), [true]);
+  await assert.rejects(h.run(expr('FALSE()')), /comparison operations do not support/);
+});
+
 test('VALUES includes the orphan member with or without a fact measure; DISTINCT does not', async () => {
   // Customer 99 has sales and no row in Customer.
   const alone = `EVALUATE VALUES(Customer[City])`;

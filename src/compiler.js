@@ -507,7 +507,16 @@ export class Compiler {
         // && and || on a constant do not look at the other side.
         if (o === 'and' && l.k === 'lit' && l.v === false) return ir.FALSE;
         if (o === 'or' && l.k === 'lit' && l.v === true) return ir.TRUE;
-        return ir.op(o, l, this.scalar(ast.r, env));
+        const r = this.scalar(ast.r, env);
+        const date = t => t === 'date' || t === 'datetime';
+        if (this.options.duckdbSemantics && o === 'sub' && date(l.t) && date(r.t)) {
+          return ir.fn('serial_date', [ir.op(o, l, r)], 'datetime');
+        }
+        if (this.options.duckdbSemantics && ['mul', 'div', 'pow'].includes(o) && (date(l.t) || date(r.t))) {
+          const number = v => date(v.t) ? ir.fn('date_serial', [v], 'double') : v;
+          return ir.op(o, number(l), number(r));
+        }
+        return ir.op(o, l, r);
       }
       case 'in': return this.inOp(ast, env);
       case 'call': return this.call(ast, env);

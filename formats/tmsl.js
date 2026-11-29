@@ -90,6 +90,7 @@ export function tmslToModel(bim) {
   const name = (bim.model ? bim.name : null) ?? m.name ?? null;
   return {
     ...(name != null ? { name: String(name) } : {}),
+    ...(m.culture ? { culture: m.culture } : {}),
     ...(m.description != null ? { description: text(m.description) } : {}),
     tables: m.tables.map(table),
     relationships: (m.relationships ?? []).map(relationship),

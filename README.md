@@ -10,6 +10,6 @@ DAX is tested against Power BI's answers ([conformance/](conformance/README.md))
 
 ## Open compatibility gaps
 
-- DuckDB text comparison predicates ignore case. Grouping and sorting still use the engine's collation; trailing spaces are dropped only in the columns `trailingSpaces` names (`trailingSpacesCheck()` finds them).
-- A column mixing numbers and text comes back as text; a date minus a date as days; `IFERROR` returns its first argument. Values come back unformatted; `FORMAT` is en-US, with a constant pattern. `PATH` walks at most 32 levels: a deeper row's path is blank.
+- DuckDB text predicates ignore case. Ordering uses ICU word-sort keys for the model culture; grouping still uses native collation. Trailing spaces are dropped only in the columns `trailingSpaces` names (`trailingSpacesCheck()` finds them).
+- A column mixing numbers and text comes back as text; outside DuckDB a date minus a date comes back as days. `IFERROR` returns its first argument. Values come back unformatted; `FORMAT` is en-US, with a constant pattern. `PATH` walks at most 32 levels: a deeper row's path is blank.
 - Outside DuckDB, a dimension listed alone can omit the relationship's blank row.

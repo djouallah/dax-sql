@@ -446,7 +446,9 @@ existing combinations, cross-joined) and the expressions are evaluated on each. 
 and the levels of several are crossed.
 
 **Text:** DuckDB comparison predicates and `IN` on text use `COLLATE NOCASE`; T-SQL uses the
-database's collation. Grouping, `DISTINCT` and ordering still use native collation. `SEARCH` and
+database's collation. DuckDB text ordering, including MIN/MAX and CONCATENATEX's order,
+uses ICU word-sort keys for the model culture (en-US by default). Grouping and `DISTINCT`
+still use native collation. `SEARCH` and
 `CONTAINSSTRING` are without regard to case, as they are defined.
 
 **One value as a table.** `VALUES(c)` under a bind on `c` is `onerow(v, exists)`, not a scan.
@@ -1006,8 +1008,8 @@ and gives each aggregate the filters that reach its table.
   blank row is there (The blank row). Any statement that reads a fact has it as Power BI does.
 - **Dates as numbers:** a date plus or minus whole days is a date; plus any other number, a
   date and time (`DATE(2024, 1, 1) + 0.5` is noon). A date minus a date is the days between
-  them, with the fraction a time makes (a departure from DAX, which types it a date and time
-  after 1899-12-30).
+  them, with the fraction a time makes. DuckDB types this as date/time relative to 1899-12-30;
+  multiplication and division use its numeric serial value. Other dialects return the days.
 - **TOPN** keeps rows tied with the last one. **ORDER BY** puts blanks first when ascending.
 - `DEFINE MEASURE`, `DEFINE VAR`, `DEFINE TABLE` and `DEFINE COLUMN` are supported, as are
   several `EVALUATE`s and lazy `VAR`s. Calculated columns are evaluated per row in an empty

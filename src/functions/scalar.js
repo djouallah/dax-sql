@@ -84,7 +84,17 @@ function switchFn(c, args, env) {
 function logical(o) {
   return (c, args, env) => {
     if (args.length !== 2) throw semantic(`${o.toUpperCase()} takes two arguments (use && or || for more)`);
-    return ir.op(o, s(c, args[0], env), s(c, args[1], env));
+    const a = args.map(x => s(c, x, env));
+    if (c.options.duckdbSemantics) {
+      // An OR already true (AND already false) needs no result from an invalid comparison.
+      const bad = a.findIndex(v => v.k === 'op' && ['lt', 'le', 'gt', 'ge', 'eq', 'ne'].includes(v.op)
+        && v.a.some(x => x.t === 'string') && v.a.some(x => ir.isNum(x.t)));
+      if (bad >= 0) {
+        const fail = ir.fn('error', [ir.lit('DAX: comparison operations do not support comparing text with a number')], 'bool');
+        return o === 'or' ? ir.kase([[a[1 - bad], ir.TRUE]], fail) : ir.kase([[a[1 - bad], fail]], ir.FALSE);
+      }
+    }
+    return ir.op(o, ...a);
   };
 }
 

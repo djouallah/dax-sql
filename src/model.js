@@ -50,6 +50,7 @@ export class Model {
       for (const side of ['from', 'to']) if (!r?.[side]?.table || !r[side].column) throw semantic(`the model's relationship ${i} has no ${side} table and column (relationships[${i}].${side})`);
     });
     this.name = model.name ?? null;
+    this.culture = model.culture ?? 'en-US';
     this.description = model.description ?? null;
     this.tables = new Map();
     this.measures = new Map();

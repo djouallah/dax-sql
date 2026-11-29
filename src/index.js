@@ -139,7 +139,7 @@ export function createCompiler(input, options = {}) {
   const model = input instanceof Model ? input : new Model(input);
   const dialect = options.dialect instanceof Dialect ? options.dialect : DIALECTS[options.dialect ?? 'duckdb']?.();
   if (!dialect) throw inputError(`createCompiler: no dialect ${options.dialect} (one of ${Object.keys(DIALECTS).join(', ')}, or a Dialect)`);
-  const base = new Compiler(model, options);
+  const base = new Compiler(model, { ...options, duckdbSemantics: dialect.name === 'duckdb' });
 
   // A calculated column: its expression on a row of its table, in an empty filter context.
   const calc = new Map();
@@ -252,7 +252,7 @@ export function createCompiler(input, options = {}) {
     return found ? prune(plan) : plan;
   };
   const planned = opts => statements => statements.map(s => {
-    const o = { ...opts, calcColumn, calcTable, security };
+    const o = { ...opts, calcColumn, calcTable, security, duckdbSemantics: dialect.name === 'duckdb' };
     const lw = new Lowerer(model, o), p = lw.query(s);
     const passed = pipeline(p.plan);
     const plan = readBack(engine(readSubstrait(JSON.parse(JSON.stringify(toSubstrait(trimScans(passed, padded)).plan)), model, { columns: p.columns, castOutput: options.castOutput })));
@@ -334,7 +334,7 @@ export function createCompiler(input, options = {}) {
   function plans(text) {
     query(text);
     if (rolesError) throw semantic(rolesError);
-    const opts = { ...options, calcColumn, calcTable, security };
+    const opts = { ...options, calcColumn, calcTable, security, duckdbSemantics: dialect.name === 'duckdb' };
     // A statement that reads one table only: lowered again without the blank row, as compileAll.
     const lower1 = q => {
       const out = base.query(q, statements => statements.map(s => { const lw = new Lowerer(model, opts), p = lw.query(s); return { ...p, one: lw.readsOneTable() }; }));

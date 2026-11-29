@@ -11,7 +11,7 @@
 import * as ir from './ir.js';
 import * as P from './plan.js';
 import { Ctx, narrow, EMPTY_CTX } from './context.js';
-import { semantic, unsupported } from './errors.js';
+import { DaxError, semantic, unsupported } from './errors.js';
 import { outputNames, daxName } from './plan-sql.js';
 import { canon, text } from './passes/fuse.js';
 import { free, subst, conjuncts } from './passes/decorrelate.js';
@@ -22,6 +22,7 @@ const lc = s => String(s).toLowerCase();
 const withRow = (scope, row, res) => { const s = new Map(scope); s.set(row.id, res); return s; };
 const isTrue = x => x.k === 'lit' && x.v === true;
 const int = v => ir.lit(v, 'int');
+class AmbiguousSecurityPath extends DaxError {}
 // The SQL CASE of the plan's own operators: { w: [[cond, value]], e }, typed t.
 const when = (w, e, t) => ({ k: 'case', w, e, t, nn: false });
 
@@ -364,7 +365,7 @@ export class Lowerer {
       const two = this.model.securityPaths(f.table, table, state, rel);
       if (!two) continue;
       const path = p => p.map(t => `'${t.name}'`).join('->');
-      throw semantic(`join paths must form a tree, but '${f.table.name}' has two join paths to '${table.name}' under row-level security: ${path(two[0])} and ${path(two[1])}`);
+      throw new AmbiguousSecurityPath(`DAX: join paths must form a tree, but '${f.table.name}' has two join paths to '${table.name}' under row-level security: ${path(two[0])} and ${path(two[1])}`);
     }
   }
 
@@ -889,7 +890,16 @@ export class Lowerer {
         }
         return { ...x, shared: false, a: x.a.map(v => this.scalar(v, scope, blk)) };
       }
-      case 'case': return { ...x, shared: false, w: x.w.map(([c, v]) => [this.scalar(c, scope, blk), this.scalar(v, scope, blk)]), e: this.scalar(x.e, scope, blk) };
+      case 'case': {
+        const arm = v => {
+          try { return this.scalar(v, scope, blk); } catch (e) {
+            if (!this.options.duckdbSemantics || !(e instanceof AmbiguousSecurityPath)) throw e;
+            // Replace the forbidden arm with an error, never with an unrestricted scan.
+            return ir.fn('error', [ir.lit(e.message)], v.t);
+          }
+        };
+        return { ...x, shared: false, w: x.w.map(([c, v]) => [this.scalar(c, scope, blk), arm(v)]), e: arm(x.e) };
+      }
       case 'agg': return this.agg(x, scope, blk);
       case 'exists': return P.exists(this.table(x.src, scope).render().rel);
       case 'blankexists': {

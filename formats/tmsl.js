@@ -38,6 +38,7 @@ function table(t) {
   if (t.description != null) out.description = text(t.description);
   if (autoDate(t)) out.autoDate = true;
   if (t.dataCategory) out.dataCategory = t.dataCategory;
+  if (t.partitions?.[0]?.name) out.partition = t.partitions[0].name;
   const s = t.partitions?.[0]?.source;
   if (s?.type === 'calculated') out.dax = text(s.expression);
   else if (s?.type === 'entity' || s?.entityName) out.source = { schema: s.schemaName ?? null, entity: s.entityName };
@@ -53,6 +54,8 @@ function table(t) {
     ...(c.dataCategory ? { dataCategory: c.dataCategory } : {}),
     // Power BI marks the fields column of a field parameter in its extended properties.
     fieldParameter: (c.extendedProperties ?? []).some(p => p.name === 'ParameterMetadata'),
+    ...(c.sortByColumn ? { sortBy: c.sortByColumn } : {}),
+    ...(c.extendedProperties?.length ? { extendedProperties: c.extendedProperties.map(p => ({ name: p.name, type: p.type ?? 'string', value: p.value })) } : {}),
     ...shown(c),
     ...(c.formatString ? { formatString: c.formatString } : {}),
   }));
@@ -91,11 +94,15 @@ export function tmslToModel(bim) {
   return {
     ...(name != null ? { name: String(name) } : {}),
     ...(m.culture ? { culture: m.culture } : {}),
+    ...(bim.compatibilityLevel != null ? { compatibilityLevel: bim.compatibilityLevel } : {}),
+    ...(m.discourageImplicitMeasures != null ? { discourageImplicitMeasures: !!m.discourageImplicitMeasures } : {}),
     ...(m.description != null ? { description: text(m.description) } : {}),
     tables: m.tables.map(table),
     relationships: (m.relationships ?? []).map(relationship),
     roles: (m.roles ?? []).map(r => ({
       name: r.name,
+      ...(r.modelPermission ? { modelPermission: r.modelPermission } : {}),
+      ...(r.description != null ? { description: text(r.description) } : {}),
       filters: (r.tablePermissions ?? []).map(p => ({ table: p.name, dax: text(p.filterExpression) })),
       // Object-level security: the tables and the columns the role hides.
       hidden: (r.tablePermissions ?? []).flatMap(p => [

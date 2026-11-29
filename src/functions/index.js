@@ -9,12 +9,13 @@ import * as tableFns from './table.js';
 import * as timeFns from './time.js';
 import * as windowFns from './window.js';
 import * as visualFns from './visual.js';
+import * as infoFns from './info.js';
 import { duckScalars } from './duck-scalars.js';
 import { financial } from './financial.js';
 import { statistical, statisticalTables } from './statistical.js';
 
 export const SCALAR = new Map(Object.entries({ ...scalarFns.scalar, ...aggregateFns.scalar, ...timeFns.scalar, ...windowFns.scalar, ...visualFns.scalar, ...duckScalars, ...financial, ...statistical }));
-export const TABLE = new Map(Object.entries({ ...tableFns.table, ...timeFns.table, ...windowFns.table, ...statisticalTables }));
+export const TABLE = new Map(Object.entries({ ...tableFns.table, ...timeFns.table, ...windowFns.table, ...statisticalTables, ...infoFns.table }));
 export const MODIFIERS = new Map(Object.entries(tableFns.modifiers));
 
 // The fewest arguments a function takes, where it reads one it may not have been given: fewer is

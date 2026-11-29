@@ -1,0 +1,2 @@
+// note: IFERROR returns its alternate when the value is an error; ISERROR says so
+EVALUATE ROW("iferror", IFERROR(VALUE("abc"), 7), "iferror ok", IFERROR(VALUE("12"), 7), "iserror", ISERROR(VALUE("abc")), "iserror ok", ISERROR(1))

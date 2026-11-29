@@ -1,0 +1,2 @@
+// note: USERNAME and USERPRINCIPALNAME answer something
+EVALUATE ROW("u", LEN(USERNAME()) > 0, "upn", LEN(USERPRINCIPALNAME()) > 0)

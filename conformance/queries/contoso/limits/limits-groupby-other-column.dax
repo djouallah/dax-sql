@@ -1,0 +1,3 @@
+// note: GROUPBY whose expression reads a column of the group's rows it is not grouped by
+EVALUATE GROUPBY(Sales, Product[Color], "max qty x price", MAXX(CURRENTGROUP(), Sales[Qty] * RELATED(Product[Price])))
+ORDER BY Product[Color]

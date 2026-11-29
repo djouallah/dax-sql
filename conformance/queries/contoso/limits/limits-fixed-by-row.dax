@@ -1,0 +1,3 @@
+// note: FIXED with decimals from the row
+EVALUATE SELECTCOLUMNS(Product, "Name", Product[Name], "p", FIXED(Product[Price], Product[ProductKey], TRUE()))
+ORDER BY [Name]

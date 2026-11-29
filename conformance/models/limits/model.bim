@@ -1,0 +1,58 @@
+{
+ "name": "limits",
+ "compatibilityLevel": 1604,
+ "model": {
+  "culture": "en-US",
+  "discourageImplicitMeasures": true,
+  "defaultPowerBIDataSourceVersion": "powerBI_V3",
+  "tables": [
+   {
+    "name": "Node",
+    "columns": [
+     {
+      "name": "Key",
+      "dataType": "int64",
+      "sourceColumn": "Key",
+      "isKey": true
+     },
+     {
+      "name": "Parent",
+      "dataType": "int64",
+      "sourceColumn": "Parent"
+     }
+    ],
+    "measures": [],
+    "partitions": [
+     {
+      "name": "Node",
+      "source": {
+       "type": "entity",
+       "entityName": "Node"
+      }
+     }
+    ]
+   },
+   {
+    "name": "Big",
+    "columns": [
+     {
+      "name": "K",
+      "dataType": "int64",
+      "sourceColumn": "K"
+     }
+    ],
+    "measures": [],
+    "partitions": [
+     {
+      "name": "Big",
+      "source": {
+       "type": "entity",
+       "entityName": "Big"
+      }
+     }
+    ]
+   }
+  ],
+  "relationships": []
+ }
+}

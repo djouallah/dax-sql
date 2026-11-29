@@ -1,0 +1,2 @@
+// note: stored whole numbers past 2^53: exact filter, MOD, QUOTIENT and the key itself
+EVALUATE ROW("count", CALCULATE(COUNTROWS(Big), Big[K] = 9007199254740993), "max minus", MAX(Big[K]) - 9007199254740992, "distinct", DISTINCTCOUNT(Big[K]))

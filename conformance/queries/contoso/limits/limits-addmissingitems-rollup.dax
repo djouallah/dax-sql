@@ -1,0 +1,3 @@
+// note: ADDMISSINGITEMS over a SUMMARIZECOLUMNS with a subtotal
+EVALUATE ADDMISSINGITEMS(Product[Color], SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Product[Color], "Is Total"), "s", [Sales Amount]), ROLLUPADDISSUBTOTAL(Product[Color], "Is Total"))
+ORDER BY [Is Total], Product[Color]

@@ -1,0 +1,3 @@
+// note: SUBSTITUTE with an instance number from the row
+EVALUATE SELECTCOLUMNS(Product, "Name", Product[Name], "s", SUBSTITUTE("a-b-c-d", "-", "+", MOD(Product[ProductKey], 3) + 1))
+ORDER BY [Name]

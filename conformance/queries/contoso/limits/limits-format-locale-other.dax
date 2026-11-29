@@ -1,0 +1,2 @@
+// note: FORMAT with locales other than fr-FR and de-DE
+EVALUATE ROW("gb", FORMAT(1234.5, "#,##0.00", "en-GB"), "es", FORMAT(1234.5, "#,##0.00", "es-ES"), "ch", FORMAT(1234.5, "#,##0.00", "de-CH"), "month", FORMAT(DATE(2024, 3, 5), "mmmm", "es-ES"))

@@ -1,0 +1,2 @@
+// note: GCD and LCM
+EVALUATE ROW("gcd", GCD(12, 18), "gcd3", GCD(24, 36, 60), "lcm", LCM(4, 6), "lcm3", LCM(2, 3, 4))

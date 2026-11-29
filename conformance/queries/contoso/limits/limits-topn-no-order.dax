@@ -1,0 +1,2 @@
+// note: TOPN without an order: N rows, any of them
+EVALUATE ROW("n", COUNTROWS(TOPN(2, Product)))

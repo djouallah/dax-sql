@@ -1,0 +1,2 @@
+// note: DATESYTD with a year end that is an expression
+EVALUATE ROW("n", CALCULATE(COUNTROWS(DATESYTD('Date'[Date], "6/" & "30")), 'Date'[Date] = MAX('Date'[Date])))

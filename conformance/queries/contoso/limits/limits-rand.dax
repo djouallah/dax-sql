@@ -1,0 +1,2 @@
+// note: RAND is in [0, 1); RANDBETWEEN of equal bounds is that bound
+EVALUATE ROW("rand in range", RAND() >= 0 && RAND() < 1, "randbetween", RANDBETWEEN(3, 3))

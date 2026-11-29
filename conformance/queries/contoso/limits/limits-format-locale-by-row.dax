@@ -1,0 +1,3 @@
+// note: FORMAT with a locale that is not a constant
+EVALUATE SELECTCOLUMNS(Product, "Name", Product[Name], "p", FORMAT(Product[Price], "#,##0.00", IF(Product[Price] > 100, "fr-FR", "en-US")))
+ORDER BY [Name]

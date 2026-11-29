@@ -1,0 +1,2 @@
+// note: UNICHAR
+EVALUATE ROW("a", UNICHAR(65), "euro", UNICHAR(8364))

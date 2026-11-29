@@ -1,0 +1,2 @@
+// note: FORMAT with more than 22 decimal places
+EVALUATE ROW("p", FORMAT(1 / 3, "0.0000000000000000000000000"))

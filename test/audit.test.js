@@ -139,3 +139,10 @@ test('T-SQL: a text that says COALESCE((SELECT ..)) is left as written', () => {
   const t = createCompiler({ tables: [] }, { dialect: 'tsql' });
   assert.match(t.compile('EVALUATE ROW("Label","COALESCE((SELECT 1), 0)")').sql, /'COALESCE\(\(SELECT 1\), 0\)'/);
 });
+
+test('a series whose bounds read the row unnests: each row its own range, on every plan route', async () => {
+  const q = 'EVALUATE GENERATE(SELECTCOLUMNS({1,3},"x",[Value]),GENERATESERIES(1,[x])) ORDER BY [x],[Value]';
+  const want = [[1n, 1n], [3n, 1n], [3n, 2n], [3n, 3n]];
+  for (const o of [{ correlated: true }, {}, { unnest: true }]) assert.deepEqual((await con.runAndReadAll(c.planSql(q, o).sql)).getRows(), want);
+  assert.doesNotThrow(() => createCompiler({ tables: [] }, { dialect: 'tsql' }).compile(q));
+});

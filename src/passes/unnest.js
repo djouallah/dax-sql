@@ -388,6 +388,18 @@ class Unnest {
         return { rel: out, dc: new Map(F.map((f, i) => [f, out.cols[r.cols.length + i]])), op: new Map(F.map(f => [f, 'key'])) };
       }
     }
+    // GENERATESERIES whose bounds read the row (GENERATE(…, GENERATESERIES(1, [x]))): its range for
+    // each distinct value of F, in D's rows; the series stays a lateral read of them (one range
+    // for each, not for each row of L).
+    if (r.k === 'series' && !r.src) {
+      const F = ctx.F.filter(f => fr.has(f));
+      const d = this.D(ctx, F);
+      const gen = P.series(this.S(r.start, d.at), this.S(r.end, d.at), this.S(r.step, d.at), r.t, r.cols[0].name);
+      const rel = P.apply(d.rel, gen);
+      const out = P.projectAs(rel, [...r.cols.map((c, i) => ({ col: c, expr: P.ref(gen.cols[i]) })), ...F.map(f => ({ col: P.newCol(f.name, f.t, { lineage: f.lineage }), expr: P.ref(d.at.get(f)) }))]);
+      const n = r.cols.length;
+      return { rel: out, dc: new Map(F.map((f, i) => [f, out.cols[n + i]])), op: new Map(F.map(f => [f, 'key'])) };
+    }
     throw new Error(`unnest: ${r.k} reading a row from outside it`);
   }
 

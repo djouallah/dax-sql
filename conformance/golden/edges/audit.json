@@ -74,6 +74,23 @@
    ]
   ]
  },
+ "audit-mod-quotient-signs": {
+  "hash": "affe70c9224831db34e033906522a092446221f6",
+  "columns": [
+   "[Mod]",
+   "[Mod negative divisor]",
+   "[Quotient]",
+   "[Quotient whole]"
+  ],
+  "rows": [
+   [
+    2,
+    -2,
+    -3,
+    7
+   ]
+  ]
+ },
  "audit-outer-cast-keeps-unmatched-row": {
   "hash": "91c02a5afb7c22a2d104f093932de41a5606758f",
   "columns": [
@@ -150,7 +167,18 @@
   ]
  },
  "audit-whole-number-past-2-53": {
-  "hash": "b4a2dbfa3b9f5ad9667af4668f4027ec7f302488",
-  "error": "Query (5, 12) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
+  "hash": "1f92b9d2e697c8c0e844913b8fea1fe9ee683f29",
+  "columns": [
+   "[Equal]",
+   "[Same]",
+   "[Less]"
+  ],
+  "rows": [
+   [
+    false,
+    true,
+    true
+   ]
+  ]
  }
 }

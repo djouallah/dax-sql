@@ -985,7 +985,7 @@
   ]
  },
  "adv-ctx-define-column-transition": {
-  "hash": "21de3351427eba4b6f76268c709c1b74128ada46",
+  "hash": "b219551c84553f9943c7a5dac903d9e87352c487",
   "error": "The Variant data type was set on column: '<oii>Measure Col</oii>'. Columns do not support the Variant data type."
  },
  "adv-ctx-earlier-two-levels": {
@@ -2066,7 +2066,7 @@
   ]
  },
  "adv-ctx-rls-paris-citytarget-and-crossfilter": {
-  "hash": "2f435b471e3ed0f3c6bd19f8f1025731dfec433d",
+  "hash": "8c3130272745736d21de4499f37761bf1f79e81e",
   "error": "Join paths are expected to form a tree, but the table '<oii>Customer</oii>' has two join paths to table '<oii>Customer</oii>': <oii>'Customer'</oii> and <oii>'Customer'->'CityTarget'->'Customer'</oii>."
  },
  "adv-ctx-rls-paris-crossfilter-both-products": {
@@ -2629,7 +2629,7 @@
   ]
  },
  "adv-ctx-transition-on-fact-row-not-dimensions": {
-  "hash": "f2a57eed70943c3f9a1b3abdfad8fd5176c81ce3",
+  "hash": "95317bfd459a3905e6773defb56f72f266c28fc6",
   "error": "There are ambiguous paths between '<oii>Sales</oii>' and '<oii>Returns</oii>': <oii>'Sales'->'Date'->'Returns'</oii> and <oii>'Sales'->'Product'->'Returns'</oii>"
  },
  "adv-ctx-transition-on-sales-row-dimension-values": {

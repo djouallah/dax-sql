@@ -701,8 +701,8 @@
   ]
  },
  "adv-fn-date-overflow": {
-  "hash": "99673a2de73f77edc15ae9a35ddb4c18a399721d",
-  "error": "Query (2, 70) An argument of function 'DATE' has the wrong data type or the result is too large or too small."
+  "hash": "cd15545b201cadf38f39679e4f82f87dcc6149d1",
+  "error": "Query (3, 70) An argument of function 'DATE' has the wrong data type or the result is too large or too small."
  },
  "adv-fn-date-parts-of-blank": {
   "hash": "7c28b86916ac5cfc9c9a8e6e063454992ae88356",
@@ -1302,8 +1302,8 @@
   ]
  },
  "adv-fn-generateseries-edges": {
-  "hash": "87b7399332ade982e359ba32c7080ce95589d301",
-  "error": "Query (2, 223) GenerateSeries function cannot have an IncrementValue less than or equal to zero."
+  "hash": "2ee63d1cae6f0319ce8a16130b3a703a6f6f428e",
+  "error": "Query (3, 223) GenerateSeries function cannot have an IncrementValue less than or equal to zero."
  },
  "adv-fn-generateseries-zero-step": {
   "hash": "c1c448771d876b2820a4f76a4b77d03e99943422",
@@ -2094,8 +2094,8 @@
   ]
  },
  "adv-fn-linest-no-constant": {
-  "hash": "5fde52a15943d41b5dddbf83cfe9205c75fd63d1",
-  "error": "Query (2, 98) Column '<oii>Intercept</oii>' cannot be found or may not be used in this expression."
+  "hash": "effc214fab4c939eb4610aa7dd3d035873c79b6f",
+  "error": "Query (3, 98) Column '<oii>Intercept</oii>' cannot be found or may not be used in this expression."
  },
  "adv-fn-linest-two-x": {
   "hash": "55e8499a6830bc6e037b58b430ae75eaef6e4513",
@@ -2172,8 +2172,8 @@
   ]
  },
  "adv-fn-median-percentile": {
-  "hash": "47b77c2d817621fc7c45e963d72cb19de1c4cd89",
-  "error": "Query (2, 276) The percentile value should be in the range 1/(N+1)..N/(N+1) inclusive, where N is the number of data values."
+  "hash": "52cec5d9318d8c3de8fb5cc38f47b7061a6a365e",
+  "error": "Query (3, 276) The percentile value should be in the range 1/(N+1)..N/(N+1) inclusive, where N is the number of data values."
  },
  "adv-fn-mid-bad-start": {
   "hash": "a3f81d8ae578e5aba54e3e54b0cbc2f712fabb6d",
@@ -2725,8 +2725,8 @@
   ]
  },
  "adv-fn-power-edges": {
-  "hash": "d189534be0fb9420af85ee92f9a180db54fa2b4c",
-  "error": "Query (2, 21) An argument of function 'POWER' has the wrong data type or the result is too large or too small."
+  "hash": "906382715c1763ca5273b70e6ee721e138b662eb",
+  "error": "Query (3, 21) An argument of function 'POWER' has the wrong data type or the result is too large or too small."
  },
  "adv-fn-previousmonth-multi": {
   "hash": "224eb70fb83a187f86337ccdf63a5b0719ec26a8",
@@ -3196,8 +3196,8 @@
   ]
  },
  "adv-fn-rollupissubtotal": {
-  "hash": "00f312b76d1ea6fd5105cd98016659904839fe1a",
-  "error": "Query (2, 26) ROLLUPISSUBTOTAL function can only be used on groupBy_ColumnName parameters of the ADDMISSINGITEMS function."
+  "hash": "9bfd78b9c6ba4003cbbb49cda09a2b8f18e6e3ab",
+  "error": "Query (3, 26) ROLLUPISSUBTOTAL function can only be used on groupBy_ColumnName parameters of the ADDMISSINGITEMS function."
  },
  "adv-fn-round-halves": {
   "hash": "de47a3850772cc1334dd2d2155c31f42ce3817bb",
@@ -3334,7 +3334,7 @@
   ]
  },
  "adv-fn-sample-zero-and-oversize": {
-  "hash": "60e1cb6879b46b72fa56bbb52795615d5fddafd8",
+  "hash": "6cc25963e73597a405bc797d25ef71c28f312b2c",
   "error": "SAMPLE function can only be used with a non-negative sample size argument."
  },
  "adv-fn-search-not-found-error": {
@@ -3471,7 +3471,7 @@
   ]
  },
  "adv-fn-stdev-var-small": {
-  "hash": "badb18b0edc2b819b3f6e57f54dfee14518c00e2",
+  "hash": "49076ceba9175eef1680af4e703e6f5226988aac",
   "error": "A division by zero has been encountered."
  },
  "adv-fn-substitute-edges": {
@@ -3610,8 +3610,8 @@
   "error": "Full-text search functions (TEXTCONTAINS, TEXTSIMILARITY) require model compatibility level 1708 or higher. The current model compatibility level is 1604. Upgrade the model, set the column's 'fullTextIndexingBehavior' property to 'Full', and refresh the model to build the index before retrying the query."
  },
  "adv-fn-time-overflow": {
-  "hash": "0787fc48ff154f235bc97243b677e0a4950f1565",
-  "error": "Query (2, 133) An argument of function 'TIME' has the wrong data type or the result is too large or too small."
+  "hash": "5e297b454010c990ef14c94e0cc4d5d8728dec35",
+  "error": "Query (3, 133) An argument of function 'TIME' has the wrong data type or the result is too large or too small."
  },
  "adv-fn-timevalue-datevalue-edges": {
   "hash": "68d3699503546e5e8f176a6e107e87f7753f947a",

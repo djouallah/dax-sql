@@ -134,8 +134,8 @@
   ]
  },
  "adv-ty-boolean-arithmetic": {
-  "hash": "a52cc59ee4fa23567ee82d271ab4ff4b347c868e",
-  "error": "Query (3, 95) The function SUMX cannot work with values of type Boolean."
+  "hash": "4de0ed7d278c888bbf496f858b5c30e4d09d03f9",
+  "error": "Query (4, 95) The function SUMX cannot work with values of type Boolean."
  },
  "adv-ty-boolean-comparisons": {
   "hash": "e81c64ccaec8ccc83a408c8661f55a1532b45188",
@@ -559,8 +559,8 @@
   ]
  },
  "adv-ty-date-rollover": {
-  "hash": "cad998f11d62fdb38f340421c547ed963e89d2d7",
-  "error": "Query (2, 66) An argument of function 'DATE' has the wrong data type or the result is too large or too small."
+  "hash": "6264d9b9b4a18ac41041436d425643a1f29d2de9",
+  "error": "Query (3, 66) An argument of function 'DATE' has the wrong data type or the result is too large or too small."
  },
  "adv-ty-date-serials": {
   "hash": "00bacd984f385cab47a4c120ce995bf4317244cd",
@@ -1612,8 +1612,8 @@
   "error": "Query (3, 19) An argument of function 'MID' has the wrong data type or has an invalid value."
  },
  "adv-ty-mod-quotient-negatives": {
-  "hash": "916e5439f5ead9a8c7f1b0bdccb3c534f773cb7f",
-  "error": "Query (3, 59) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
+  "hash": "bafb74f478b90ef0b81982da541d451545f01950",
+  "error": "Query (4, 59) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
  },
  "adv-ty-mround-ties-signs": {
   "hash": "3b302318a517d1a700fc0f6a0afbb6db4dadd029",
@@ -1736,8 +1736,8 @@
   ]
  },
  "adv-ty-power-edges": {
-  "hash": "2072586fd154c8053162ce5e7fdace89297076df",
-  "error": "Query (2, 19) An argument of function 'POWER' has the wrong data type or the result is too large or too small."
+  "hash": "a0d92ae5578b2fca8ea7bceb366006ac49e0f40a",
+  "error": "Query (3, 19) An argument of function 'POWER' has the wrong data type or the result is too large or too small."
  },
  "adv-ty-previous-next-grains": {
   "hash": "0300f635b0503567522b70f08635e6e8d769c45f",
@@ -2227,8 +2227,8 @@
   ]
  },
  "adv-ty-time-negative-carry": {
-  "hash": "b0e53708a2ba1860b47f74ba12c0a3d73aebe728",
-  "error": "Query (2, 84) An argument of function 'TIME' has the wrong data type or the result is too large or too small."
+  "hash": "c44a2395ab60273cb112e9ea049fc4b5aedc99d9",
+  "error": "Query (3, 84) An argument of function 'TIME' has the wrong data type or the result is too large or too small."
  },
  "adv-ty-time-parts-rounding": {
   "hash": "1554d78bcd9ae29e5eeb6f4264d5a4a41dacfb83",
@@ -2256,8 +2256,8 @@
   ]
  },
  "adv-ty-timevalue-forms": {
-  "hash": "02a84800d46cb72f4c5ef6b11acabcc07fe95a6d",
-  "error": "Query (3, 10) Cannot convert value '<ccon>14:30:15.5</ccon>' of type Text to type Date."
+  "hash": "8e6d9a836729f74e83cb57972ea1d82fd76ec857",
+  "error": "Query (4, 10) Cannot convert value '<ccon>14:30:15.5</ccon>' of type Text to type Date."
  },
  "adv-ty-totalqtd-totalmtd-by-month": {
   "hash": "09e27b9dad3bd4a57444ef4ba29a2c39347cb4da",
@@ -2475,8 +2475,8 @@
   ]
  },
  "adv-ty-unicode-surrogates": {
-  "hash": "bcc55c5db14416e8b2e588bdf067a93c60dbb583",
-  "error": "Query (3, 36) An argument of function 'UNICODE' has the wrong data type or has an invalid value."
+  "hash": "2406e4baca57cbe1523e50a4adf3024f017b3889",
+  "error": "Query (4, 36) An argument of function 'UNICODE' has the wrong data type or has an invalid value."
  },
  "adv-ty-upper-lower-unicode": {
   "hash": "52403c8fea4a30a611743ad16686b0f76594e01e",

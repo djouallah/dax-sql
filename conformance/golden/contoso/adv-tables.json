@@ -571,7 +571,7 @@
   ]
  },
  "adv-tb-q-define-column-measure-and-rankx": {
-  "hash": "5a3f8a8fc2df5bb211e4f57f5aff6f09df7d372e",
+  "hash": "cab43d9e411465d7e6255d003c866763e599b04a",
   "error": "The Variant data type was set on column: '<oii>S</oii>'. Columns do not support the Variant data type."
  },
  "adv-tb-q-define-table-loses-lineage": {
@@ -1006,8 +1006,8 @@
   ]
  },
  "adv-tb-sc-nonvisual-rollup-total": {
-  "hash": "2294ea24e21be16d1df6a1a8ce2318fed1aaa154",
-  "error": "Query (2, 10) NONVISUAL function cannot be applied on non group-by columns."
+  "hash": "53b2f3501129de53096cee030ecb8be24bd4ac81",
+  "error": "Query (3, 10) NONVISUAL function cannot be applied on non group-by columns."
  },
  "adv-tb-sc-only-blank-expression": {
   "hash": "f2672bbcd37817a7bc1f9c1a5e82f58d34ae553e",
@@ -1466,7 +1466,7 @@
   "rows": []
  },
  "adv-tb-topnskip-measure-desc": {
-  "hash": "82c9d4cee1e33d21829e6840282ca147990e00eb",
+  "hash": "d67cb829a99dad703c1323b3cd2d7bdd443aeade",
   "error": "The TOPNSKIP function is incompatible with the DirectQuery data source, as it does not support skipping rows before returning the result rows."
  },
  "adv-tb-union-integer-and-double": {
@@ -1771,8 +1771,8 @@
   ]
  },
  "adv-tb-win-offset-blanks-first": {
-  "hash": "53ba68589bee1d33b681d0ce167faa926ae9a7b8",
-  "error": "Query (3, 85) Blanks parameter is not allowed in this context in OFFSET function."
+  "hash": "5b112b3c590e7140c5a33f37a729ab005f911e09",
+  "error": "Query (4, 85) Blanks parameter is not allowed in this context in OFFSET function."
  },
  "adv-tb-win-offset-matchby": {
   "hash": "c3431c12fe054ca70f32e53f6efa26a777478f17",

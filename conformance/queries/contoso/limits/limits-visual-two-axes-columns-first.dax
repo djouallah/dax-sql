@@ -1,0 +1,18 @@
+// note: a visual calculation over columns then rows
+DEFINE
+	COLUMN 'V'[calc] = RUNNINGSUM([s], COLUMNS ROWS)
+	TABLE 'V' =
+		SELECTCOLUMNS(
+			SUMMARIZECOLUMNS(Category[Category], 'Date'[Year], "s", [Sales Amount]),
+			"cat", Category[Category], "year", 'Date'[Year], "s", [s]
+		)
+		WITH VISUAL SHAPE
+		AXIS rows
+			GROUP [cat]
+			ORDER BY [cat] ASC
+		AXIS columns
+			GROUP [year]
+			ORDER BY [year] ASC
+		DENSIFY "IsDensifiedRow"
+EVALUATE 'V'
+ORDER BY 'V'[cat], 'V'[year]

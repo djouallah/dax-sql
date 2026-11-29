@@ -1,0 +1,3 @@
+// note: DETAILROWS under a filter
+EVALUATE CALCULATETABLE(DETAILROWS([Nodes]), Node[Key] <= 3)
+ORDER BY [Key]

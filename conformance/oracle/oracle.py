@@ -9,7 +9,8 @@
 2. Asks it, over XMLA (ADOMD.NET under pythonnet), every query whose golden is missing, stale
    (its hash is not the query's) or an error, or every query with --all. A query with roles is asked on a
    connection with those roles.
-3. Writes golden/<model>/<family>.json: by id, { hash, columns, rows } or { hash, error }.
+3. Writes golden/<model>/<family>.json: by id, { hash, columns, rows } or { hash, error }; a query of several
+   EVALUATEs, { hash, results: [{ columns, rows }, ...] }, one for each in order.
    Goldens of queries no longer in the suite are dropped.
 
 Needs `az login` as an identity that can create items in the workspace (fabric-cicd), and
@@ -126,11 +127,17 @@ def ask(conn, dax):
     cmd.CommandTimeout = 300
     reader = cmd.ExecuteReader()
     try:
-        columns = [reader.GetName(i) for i in range(reader.FieldCount)]
-        rows = []
-        while reader.Read():
-            rows.append([value(reader.GetValue(i)) for i in range(reader.FieldCount)])
-        return {"columns": columns, "rows": rows}
+        # One result set for each EVALUATE, in order.
+        results = []
+        while True:
+            columns = [reader.GetName(i) for i in range(reader.FieldCount)]
+            rows = []
+            while reader.Read():
+                rows.append([value(reader.GetValue(i)) for i in range(reader.FieldCount)])
+            results.append({"columns": columns, "rows": rows})
+            if not reader.NextResult():
+                break
+        return results[0] if len(results) == 1 else {"results": results}
     finally:
         reader.Close()
 
@@ -179,7 +186,7 @@ def main():
             if key not in conns:
                 conns[key] = connect(workspace_name, names[q["model"]], list(key[1]))
             answer = ask(conns[key], q["dax"])
-            print(f"{where}: {len(answer['rows'])} rows", flush=True)
+            print(f"{where}: {sum(len(r['rows']) for r in answer.get('results', [answer]))} rows", flush=True)
         except Exception as e:  # noqa: BLE001  (a .NET exception: its text is the evidence)
             text = str(e).strip()
             answer = {"error": (text.splitlines()[0] if text else type(e).__name__)[:1000]}

@@ -1,0 +1,2 @@
+// note: GEOMEANX of an expression that is a number on some rows and a numeric text on others
+EVALUATE ROW("g", GEOMEANX(Product, IF(Product[Price] > 100, Product[Price], FORMAT(Product[Price], "0"))))

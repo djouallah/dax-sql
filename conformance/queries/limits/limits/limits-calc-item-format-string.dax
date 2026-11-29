@@ -1,0 +1,3 @@
+// note: calculation items with format string expressions (static and dynamic, SELECTEDMEASUREFORMATSTRING) applied to measures
+EVALUATE SUMMARIZECOLUMNS(Fmt[Fmt], "nodes", [Nodes], "depth", [Depth])
+ORDER BY Fmt[Fmt]

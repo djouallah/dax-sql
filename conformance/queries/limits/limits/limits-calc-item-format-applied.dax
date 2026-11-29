@@ -1,0 +1,2 @@
+// note: FORMAT of a measure under a calculation item that sets its format string
+EVALUATE ROW("plain", CALCULATE(FORMAT([Nodes], "#,##0"), Fmt[Fmt] = "Plain"), "percent", CALCULATE([Nodes], Fmt[Fmt] = "Percent"), "dynamic", CALCULATE([Depth], Fmt[Fmt] = "Dynamic"))

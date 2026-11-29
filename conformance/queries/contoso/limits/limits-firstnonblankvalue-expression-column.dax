@@ -1,0 +1,2 @@
+// note: FIRSTNONBLANKVALUE and LASTNONBLANKVALUE over the column of a table expression
+EVALUATE ROW("first", FIRSTNONBLANKVALUE('Date'[Year], CALCULATE([Sales Amount], 'Date'[Month] > 6)), "last", LASTNONBLANKVALUE('Date'[Year], IF([Sales Amount] > 1000, [Sales Amount])))

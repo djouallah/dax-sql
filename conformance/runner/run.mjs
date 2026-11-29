@@ -88,6 +88,16 @@ function outcome(q) {
     return a.error ? { match: true } : no(`rows where Power BI raises: ${g.error}`);
   }
   if (a.error) return no(a.error);
+  // Several EVALUATEs: each result Power BI's, in order.
+  if (g.results) {
+    if (!Array.isArray(a.results) || a.results.length !== g.results.length) return no(`${g.results.length} results (one for each EVALUATE), got ${a.results?.length ?? 1}`);
+    for (let i = 0; i < g.results.length; i++) {
+      const x = a.results[i], w = g.results[i];
+      if (!Array.isArray(x.rows) || x.columns?.length !== w.columns.length) return no(`result ${i + 1}: the answer does not have the shape of the table`);
+      if (!sameRows(x.rows, w.rows, ordered(q.dax))) return no(`result ${i + 1}: got ${JSON.stringify(x.rows).slice(0, 300)}\n    want ${JSON.stringify(w.rows).slice(0, 300)}`);
+    }
+    return { match: true };
+  }
   if (!Array.isArray(a.rows) || !Array.isArray(a.columns) || a.columns.length !== g.columns.length
     || !a.rows.every(row => Array.isArray(row) && row.length === g.columns.length)) return no('the answer does not have the shape of a table');
   if (sameRows(a.rows, g.rows, ordered(q.dax))) return { match: true };

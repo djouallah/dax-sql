@@ -1,0 +1,3 @@
+// note: DETAILROWS of a measure over keys past 2^53
+EVALUATE DETAILROWS([Total K])
+ORDER BY [K]

@@ -1,0 +1,5 @@
+// note: several EVALUATEs over the limits model
+EVALUATE ROW("nodes", [Nodes])
+EVALUATE TOPN(3, Node, Node[Key], ASC)
+ORDER BY Node[Key]
+EVALUATE ROW("k", [Total K])

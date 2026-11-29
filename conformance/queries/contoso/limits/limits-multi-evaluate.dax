@@ -1,0 +1,9 @@
+// note: several EVALUATEs in one query, sharing a DEFINE
+DEFINE
+	MEASURE Sales[Twice] = [Sales Amount] * 2
+	VAR Top2 = TOPN(2, VALUES(Product[Color]), [Sales Amount], DESC)
+EVALUATE ROW("total", [Sales Amount], "twice", [Twice])
+EVALUATE SUMMARIZECOLUMNS(Category[Category], "s", [Sales Amount], "t", [Twice])
+ORDER BY Category[Category]
+EVALUATE Top2
+ORDER BY Product[Color]

@@ -1,0 +1,4 @@
+// note: several EVALUATEs, each with its own filter
+EVALUATE CALCULATETABLE(ROW("s", [Sales Amount]), Product[Color] = "Red")
+EVALUATE CALCULATETABLE(ROW("s", [Sales Amount]), Product[Color] = "Blue")
+EVALUATE ROW("n", COUNTROWS(Product))

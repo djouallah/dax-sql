@@ -21,7 +21,20 @@
       "sourceColumn": "Parent"
      }
     ],
-    "measures": [],
+    "measures": [
+     {
+      "name": "Nodes",
+      "expression": "COUNTROWS(Node)",
+      "formatString": "#,##0",
+      "detailRowsDefinition": {
+       "expression": "SELECTCOLUMNS(Node, \"Key\", Node[Key], \"Parent\", Node[Parent])"
+      }
+     },
+     {
+      "name": "Depth",
+      "expression": "MAXX(Node, PATHLENGTH(PATH(Node[Key], Node[Parent])))"
+     }
+    ],
     "partitions": [
      {
       "name": "Node",
@@ -41,13 +54,71 @@
       "sourceColumn": "K"
      }
     ],
-    "measures": [],
+    "measures": [
+     {
+      "name": "Total K",
+      "expression": "SUM(Big[K])",
+      "detailRowsDefinition": {
+       "expression": "SELECTCOLUMNS(Big, \"K\", Big[K])"
+      }
+     }
+    ],
     "partitions": [
      {
       "name": "Big",
       "source": {
        "type": "entity",
        "entityName": "Big"
+      }
+     }
+    ]
+   },
+   {
+    "name": "Fmt",
+    "calculationGroup": {
+     "precedence": 1,
+     "calculationItems": [
+      {
+       "name": "Plain",
+       "expression": "SELECTEDMEASURE()",
+       "ordinal": 0
+      },
+      {
+       "name": "Percent",
+       "expression": "SELECTEDMEASURE() / 100",
+       "ordinal": 1,
+       "formatStringDefinition": {
+        "expression": "\"0.00%\""
+       }
+      },
+      {
+       "name": "Dynamic",
+       "expression": "SELECTEDMEASURE()",
+       "ordinal": 2,
+       "formatStringDefinition": {
+        "expression": "IF(SELECTEDMEASURE() > 10, \"#,##0.0\", SELECTEDMEASUREFORMATSTRING() & \" units\")"
+       }
+      }
+     ]
+    },
+    "columns": [
+     {
+      "name": "Fmt",
+      "dataType": "string",
+      "sourceColumn": "Name",
+      "sortByColumn": "Ordinal"
+     },
+     {
+      "name": "Ordinal",
+      "dataType": "int64",
+      "sourceColumn": "Ordinal"
+     }
+    ],
+    "partitions": [
+     {
+      "name": "Fmt Partition",
+      "source": {
+       "type": "calculationGroup"
       }
      }
     ]

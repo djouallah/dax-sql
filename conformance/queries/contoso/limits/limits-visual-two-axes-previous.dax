@@ -1,0 +1,18 @@
+// note: PREVIOUS along columns in a visual calculation with two axes
+DEFINE
+	COLUMN 'V'[calc] = [s] - PREVIOUS([s], COLUMNS)
+	TABLE 'V' =
+		SELECTCOLUMNS(
+			SUMMARIZECOLUMNS(Category[Category], 'Date'[Year], "s", [Sales Amount]),
+			"cat", Category[Category], "year", 'Date'[Year], "s", [s]
+		)
+		WITH VISUAL SHAPE
+		AXIS rows
+			GROUP [cat]
+			ORDER BY [cat] ASC
+		AXIS columns
+			GROUP [year]
+			ORDER BY [year] ASC
+		DENSIFY "IsDensifiedRow"
+EVALUATE 'V'
+ORDER BY 'V'[cat], 'V'[year]

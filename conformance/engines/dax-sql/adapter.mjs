@@ -49,11 +49,16 @@ for (const q of request.queries) {
     const roles = JSON.stringify(q.roles ?? null);
     if (!db.compilers.has(roles)) db.compilers.set(roles, e.createCompiler(db.model, { columnNames: 'dax', ...(q.roles ? { roles: q.roles } : {}), ...(db.orphans ? { orphans: db.orphans } : {}), ...(db.padded ? { trailingSpaces: db.padded } : {}) }));
     const c = db.compilers.get(roles);
-    const { sql, columns } = PLAN ? c.planSql(q.dax, PLAN === 'correlated' ? { correlated: true } : PLAN === 'unnest' ? { unnest: true } : {}) : c.compile(q.dax);
-    const t0 = performance.now();
-    const reader = await db.con.runAndReadAll(sql);
-    times.push({ id: q.id, ms: Math.round(performance.now() - t0), bytes: sql.length });
-    answer = { id: q.id, columns: columns.map(c => c.name), rows: reader.getRowsJS().map(r => r.map(value)) };
+    // Each EVALUATE of the query, in order (compileAll); one is the answer itself, several its results.
+    const all = PLAN ? [c.planSql(q.dax, PLAN === 'correlated' ? { correlated: true } : PLAN === 'unnest' ? { unnest: true } : {})] : c.compileAll(q.dax);
+    const results = [];
+    for (const { sql, columns } of all) {
+      const t0 = performance.now();
+      const reader = await db.con.runAndReadAll(sql);
+      times.push({ id: q.id, ms: Math.round(performance.now() - t0), bytes: sql.length });
+      results.push({ columns: columns.map(c => c.name), rows: reader.getRowsJS().map(r => r.map(value)) });
+    }
+    answer = results.length === 1 ? { id: q.id, ...results[0] } : { id: q.id, results };
   } catch (err) {
     answer = { id: q.id, error: `${err.code ? `${err.code}: ` : ''}${err.message.split('\n')[0]}` };
   }

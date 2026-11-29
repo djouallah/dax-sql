@@ -71,7 +71,8 @@ It writes one JSON object per line to stdout, one for each query, in any order:
 { "id": "patterns/gaps/gaps-path", "error": "DAX: function PATH" }
 ```
 
-Column names are informative. Answers are compared by position.
+Column names are informative. Answers are compared by position. A query of several `EVALUATE`s
+is answered `{ "id": ..., "results": [{ "columns": [...], "rows": [...] }, ...] }`, one for each, in order.
 
 ### How answers are compared
 

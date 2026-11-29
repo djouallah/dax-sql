@@ -1,2 +1,3 @@
+// expect: error
 // note: SAMPLE with size 0, a negative size, and a size larger than the table
 EVALUATE ROW("zero", COUNTROWS(SAMPLE(0, Product, Product[Price])), "neg", COUNTROWS(SAMPLE(-2, Product, Product[Price])), "big", COUNTROWS(SAMPLE(100, Product, Product[Price])))

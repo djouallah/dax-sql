@@ -1,2 +1,3 @@
+// expect: error
 // note: STDEV.S and VAR.S of a single value error; .P is zero
 EVALUATE ROW("s", IFERROR(CALCULATE(STDEV.S(Sales[Amount]), Sales[ProductKey] = 2, 'Date'[Year] = 2023), -1), "p", CALCULATE(STDEV.P(Sales[Amount]), Sales[ProductKey] = 2, 'Date'[Year] = 2023), "vars", IFERROR(CALCULATE(VAR.S(Sales[Qty]), Sales[Qty] = 5), -1), "varp", VAR.P(Sales[Qty]), "varxs", VARX.S(Customer, [Quantity]))

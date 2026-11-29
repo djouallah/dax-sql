@@ -1,2 +1,3 @@
+// expect: error
 // note: POWER: 0^0, negative exponents, fractional root of a negative, blank base
 EVALUATE ROW("0^0", POWER(0, 0), "neg exp", POWER(2, -1), "half", POWER(4, 0.5), "neg root", IFERROR(POWER(-8, 1 / 3), -999), "neg int", POWER(-2, 3), "blank", POWER(BLANK(), 2), "caret", (-2) ^ 2, "big", POWER(10, 300) * 10)

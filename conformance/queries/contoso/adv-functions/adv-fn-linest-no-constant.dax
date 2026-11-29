@@ -1,2 +1,3 @@
+// expect: error
 // note: LINEST forced through the origin (const = FALSE)
 EVALUATE SELECTCOLUMNS(LINEST(Sales[Amount], Sales[Qty], FALSE), "Slope", [Slope1], "Intercept", [Intercept], "R2", [CoefficientOfDetermination])

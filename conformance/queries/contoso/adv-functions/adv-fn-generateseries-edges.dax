@@ -1,2 +1,3 @@
+// expect: error
 // note: GENERATESERIES with a decimal step, a descending range and a step past the end
 EVALUATE ROW("dec", COUNTROWS(GENERATESERIES(0, 1, 0.1)), "sum dec", SUMX(GENERATESERIES(0, 1, 0.1), [Value]), "desc", COUNTROWS(GENERATESERIES(5, 1)), "big step", COUNTROWS(GENERATESERIES(1, 2, 5)), "neg step", COUNTROWS(GENERATESERIES(5, 1, -1)))

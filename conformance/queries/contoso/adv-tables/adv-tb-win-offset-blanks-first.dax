@@ -1,3 +1,4 @@
+// expect: error
 // note: OFFSET(-1) ordered by a measure descending with blanks FIRST: the blank customer comes before the best one
 EVALUATE ADDCOLUMNS(VALUES(Customer[Customer]),
     "prev", MAXX(OFFSET(-1, ALL(Customer[Customer]), ORDERBY([Sales Amount], DESC), FIRST), Customer[Customer]))

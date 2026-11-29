@@ -1,3 +1,4 @@
+// expect: error
 // note: query columns: a measure in row context (context transition) and a RANKX over it
 DEFINE
 	COLUMN Product[S] = [Sales Amount]

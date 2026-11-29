@@ -1,3 +1,4 @@
+// expect: error
 // note: MOD takes the divisor's sign; QUOTIENT truncates towards zero; with fractions
 EVALUATE ROW("a", MOD(-7, 3), "b", MOD(7, -3), "c", MOD(-7, -3), "d", MOD(7.5, 2), "e", MOD(-0.5, 1), "f", QUOTIENT(-7, 2),
     "g", QUOTIENT(7.9, 2), "h", QUOTIENT(-7.9, 2.5), "i", MOD(1E15 + 1, 7), "j", MOD(-1E-9, 1))

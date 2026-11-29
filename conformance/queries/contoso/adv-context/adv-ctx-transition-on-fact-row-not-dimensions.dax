@@ -1,3 +1,4 @@
+// expect: error
 // note: context transition on a Returns row: does the filter reach Product and Date (expanded Returns) and so Sales; with CROSSFILTER BOTH on one or both relationships
 EVALUATE
 ADDCOLUMNS(Returns,

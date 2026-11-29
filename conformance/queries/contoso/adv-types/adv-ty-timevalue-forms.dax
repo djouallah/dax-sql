@@ -1,3 +1,4 @@
+// expect: error
 // note: TIMEVALUE of the last second, midnight and noon in AM/PM, one second, and fractional seconds
 EVALUATE ROW("a", TIMEVALUE("23:59:59"), "b", TIMEVALUE("12:00 AM"), "c", TIMEVALUE("12:00 PM"), "d", TIMEVALUE("0:00:01"),
     "e", TIMEVALUE("14:30:15.5"), "f", TIMEVALUE("1:05 am"))

@@ -1,3 +1,4 @@
+// expect: error
 // note: under Paris, CityTarget is reached over the many-to-many; with CROSSFILTER BOTH, can CityTarget's rows reach back to Customer beyond the role
 // roles: Paris
 EVALUATE

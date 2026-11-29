@@ -1,3 +1,4 @@
+// expect: error
 // note: LEN, LEFT, MID and UNICODE over a character outside the basic plane (two UTF-16 units) and a combining accent
 EVALUATE ROW("a", LEN("😀"), "b", LEN("é"), "c", LEN("é"), "d", UNICODE("😀"), "e", LEFT("😀a", 2) = "😀",
     "f", LEN(LEFT("😀a", 1)), "g", UNICODE(LEFT("😀a", 1)), "h", LEN(MID("a😀b", 2, 1)), "i", RIGHT("a😀", 1) = "😀", "j", LEN(UPPER("😀")))

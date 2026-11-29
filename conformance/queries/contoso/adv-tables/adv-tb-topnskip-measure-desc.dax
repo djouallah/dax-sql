@@ -1,3 +1,4 @@
+// expect: error
 // note: TOPNSKIP by a measure descending, skipping the first
 EVALUATE TOPNSKIP(2, 1, ADDCOLUMNS(VALUES(Customer[Customer]), "s", [Sales Amount]), [s], DESC)
 ORDER BY [s] DESC

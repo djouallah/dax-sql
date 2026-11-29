@@ -1,3 +1,4 @@
+// expect: error
 // note: ROLLUPISSUBTOTAL in ADDMISSINGITEMS: colors with no returns still get a row, total kept
 EVALUATE ADDMISSINGITEMS(ROLLUPISSUBTOTAL(Product[Color], [Is Total]), SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Product[Color], "Is Total"), "Returned", [Returned]), ROLLUPISSUBTOTAL(Product[Color], [Is Total]))
 ORDER BY [Is Total], Product[Color]

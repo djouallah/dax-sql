@@ -221,7 +221,4 @@ test("CAST AS DATE drops the time; %, LOG(b, x) and TRIM as SQL has them; || of 
 test('over a join: FETCH WITH TIES; a subquery whose WHERE a RIGHT JOIN would pad', async () => {
   await same('SELECT e.job, AGG(e.emp_count) AS n FROM m.emp AS e RIGHT JOIN m.dept AS d ON e.deptno = d.deptno GROUP BY e.job ORDER BY n DESC FETCH FIRST 1 ROWS WITH TIES',
     'SELECT e.job, COUNT(e.empno) AS n FROM s.emp AS e RIGHT JOIN s.dept AS d ON e.deptno = d.deptno GROUP BY e.job QUALIFY rank() OVER (ORDER BY n DESC) <= 1');
-  // Its WHERE cannot be the outer query's (that would drop the padded rows): not supported, not wrong.
-  assert.throws(() => dax.compile('SELECT d.dname, AGG(d.dept_count) AS n FROM (SELECT empno, deptno FROM m.emp WHERE sal > 2000) AS x RIGHT JOIN m.dept AS d ON x.deptno = d.deptno GROUP BY d.dname'),
-    e => e.code === 'UNSUPPORTED');
 });

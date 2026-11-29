@@ -124,14 +124,14 @@ test('SQL errors carry their codes', async () => {
   await fails(`SELECT Color FROM m WHERE AGG("Sales Amount") > 1 GROUP BY ALL`, 'SEMANTIC');
   await fails(`SELECT Color, AGG(Orders) FROM m GROUP BY ALL HAVING Customer.City = 'Paris'`, 'SEMANTIC');
   await fails('SELECT Color, AGG(Orders) AS Color FROM m GROUP BY ALL', 'SEMANTIC');
-  await fails('SELECT * FROM m', 'UNSUPPORTED');
-  await fails('SELECT DISTINCT Color FROM m', 'UNSUPPORTED');
-  await fails('SELECT Color FROM Sales JOIN Product ON 1 = 1', 'UNSUPPORTED');
-  await fails('SELECT COUNT(*) FROM m', 'UNSUPPORTED');
-  await fails('SELECT UPPER(Color), AGG(Orders) FROM m GROUP BY ALL', 'UNSUPPORTED');
-  await fails(`SELECT AGG(Orders) FROM m WHERE Product.Name LIKE 'a_c'`, 'UNSUPPORTED');
-  await fails('SELECT Color, AGG(Orders) FROM m GROUP BY ALL ORDER BY Color NULLS LAST', 'UNSUPPORTED');
-  await fails('SELECT Color, AGG(Orders) FROM m GROUP BY ALL ORDER BY ALL NULLS LAST', 'UNSUPPORTED');
+  await fails('SELECT * FROM m', 'ERROR');
+  await fails('SELECT DISTINCT Color FROM m', 'ERROR');
+  await fails('SELECT Color FROM Sales JOIN Product ON 1 = 1', 'ERROR');
+  await fails('SELECT COUNT(*) FROM m', 'ERROR');
+  await fails('SELECT UPPER(Color), AGG(Orders) FROM m GROUP BY ALL', 'ERROR');
+  await fails(`SELECT AGG(Orders) FROM m WHERE Product.Name LIKE 'a_c'`, 'ERROR');
+  await fails('SELECT Color, AGG(Orders) FROM m GROUP BY ALL ORDER BY Color NULLS LAST', 'ERROR');
+  await fails('SELECT Color, AGG(Orders) FROM m GROUP BY ALL ORDER BY ALL NULLS LAST', 'ERROR');
   await fails('SELECT Color, AGG(Orders) FROM m GROUP BY ROLLUP(Color)', 'SEMANTIC');
   await fails('SELECT Color, AGG(Orders), GROUPING(Color) g FROM m GROUP BY ALL', 'SEMANTIC');
   await fails('SELECT Color, AGG(Orders), GROUPING(Color) g FROM m GROUP BY Color, ROLLUP(Color)', 'SEMANTIC');
@@ -199,8 +199,8 @@ test('the model is named only as a relation', () => {
   fails('SELECT * FROM (SELECT Nope, AGG(Orders) FROM model GROUP BY ALL)', 'SEMANTIC');
   fails('SELECT * FROM (SELECT 1', 'SYNTAX');
   fails("SELECT 'x", 'SYNTAX');
-  fails('EVALUATE ROW("x", 1)', 'UNSUPPORTED');
-  fails('DEFINE MEASURE Sales[x] = 1 EVALUATE ROW("x", [x])', 'UNSUPPORTED');
+  fails('EVALUATE ROW("x", 1)', 'ERROR');
+  fails('DEFINE MEASURE Sales[x] = 1 EVALUATE ROW("x", [x])', 'ERROR');
 });
 
 // The SQL front end's join of a fact with no key (contoso grid-0291's shape): the fact's rows
@@ -255,5 +255,5 @@ test('a parameter marker (?, $1, $name) is bound by the engine as the value writ
   const fails = (f, code, re) => assert.throws(f, e => e.code === code && re.test(e.message), re);
   fails(() => h.dax.compileStatement(`SELECT AGG(Orders) + ? AS o FROM model`), 'SEMANTIC', /the parameter \$1: its type is not known here \(write CAST/);
   fails(() => h.dax.compileStatement(`SELECT AGG(Orders) FROM model WHERE Customer.City = ? AND Product.Color = $1`), 'SYNTAX', /\? and \$ together/);
-  fails(() => createCompiler(tmslToModel(bim), { dialect: 'tsql' }).compileStatement(`SELECT AGG(Orders) FROM model WHERE Customer.City = ?`), 'UNSUPPORTED', /tsql's SQL has no parameters/);
+  fails(() => createCompiler(tmslToModel(bim), { dialect: 'tsql' }).compileStatement(`SELECT AGG(Orders) FROM model WHERE Customer.City = ?`), 'ERROR', /tsql's SQL has no parameters/);
 });

@@ -258,7 +258,7 @@ point where the exponent puts it; a date en-US), FORMAT and FIXED (the pattern, 
 out), COMBINEVALUES, SUBSTITUTE's instance number, text read as a date (en-US forms too), UNICODE.
 TODAY, NOW, UTCTODAY and UTCNOW are Substrait's execution context (its current date, its
 current timestamp read in the session's zone or in UTC, once for the plan), each named for the
-engine's own. RAND, RANDBETWEEN, GCD, LCM and UNICHAR are refused (UNSUPPORTED): Substrait has no
+engine's own. RAND, RANDBETWEEN, GCD, LCM and UNICHAR do not work (an `ERROR`): Substrait has no
 function or expression of any, and every SQL is written from its plan.
 A value a definition reads more than once is bound: a column of a projection the standard pass
 puts below the relation whose scalars read it. A double is never cast to text (engines each write
@@ -892,7 +892,7 @@ Errors are `DaxError` with a `code`:
 - `SYNTAX`: the text is not DAX. The error gives the line and column.
 - `SEMANTIC`: valid DAX that is wrong for this model, such as an unknown column or a column
   with no row context.
-- `UNSUPPORTED`: valid DAX this compiler does not translate.
+- `ERROR`: valid DAX this compiler cannot compile yet: a query that does not work.
 - `CATALOG`: a semantic view that is missing or already there.
 - `INPUT`: a call the API does not take (an unknown option, a value of the wrong kind).
 - `TOO_LARGE`: `substrait(…, { inline: true })` of a plan too large to write out.
@@ -1111,7 +1111,7 @@ and gives each aggregate the filters that reach its table.
     `OFFSET` and `INDEX` over those rows; `COLLAPSE` and `COLLAPSEALL` are the value at the
     parent and the grand total; `ISATLEVEL`, whether the row is not a total of a column's
     group. `EXPAND` of a column is an error, as in DAX; other `EXPAND`s and `EXPANDALL` are
-    not supported.
+    do not work yet.
 - **Tables:**
   - building and shaping: `FILTER`, `VALUES`, `DISTINCT`, `ALL…`, `SUMMARIZE`,
     `SUMMARIZECOLUMNS`, `ADDCOLUMNS`, `SELECTCOLUMNS`, `GROUPBY`/`CURRENTGROUP` (the table of
@@ -1225,7 +1225,7 @@ LIMIT 10
   equal to 0 or `""`.
 - A measure keeps its definition: nothing changes the filter context but `WHERE`. Over the
   model (`FROM model`), `SELECT *`, `DISTINCT`, joins, subqueries, `UNION`, window functions
-  and `COUNT(*)` are not supported; over its datasets, joins and subqueries are (below).
+  and `COUNT(*)` do not work; over its datasets, joins and subqueries are (below).
 
 **Over the model's datasets.** A `FROM` that names the model's tables (`emp`, or
 `scott_model.emp`, each with an optional alias) instead of the model reads them as the
@@ -1248,7 +1248,7 @@ they differ from a DAX query's:
   never repeat a row of a measure: `AGG(e.m)` is `m` over the rows of `e`'s table that the
   group's joined rows come from, each once, and none for the rows an outer join pads.
 - `WITH`'s queries, and subqueries in `FROM` that only pass rows through, are put in place:
-  their relations join the query's, their `WHERE` is its (not supported when a later `RIGHT`
+  their relations join the query's, their `WHERE` is its (it does not work when a later `RIGHT`
   or `FULL` join pads the subquery's rows), and a measure keeps its identity when renamed. A join to a subquery whose columns only its `ON` reads is a filter of the
   other side (a top N, a list of keys). A scalar subquery is computed once, outside the query's
   filters; `IN (SELECT ...)` too.
@@ -1280,7 +1280,7 @@ queries and the SQL around them), since a model's SQL may write a value twice; `
 statement are a `SYNTAX` error, as DuckDB has it. A value bound is compared as DAX compares (a
 NULL is a blank: `= ?` bound to NULL keeps the blank and empty values). In the plan a marker is a
 value of its own (`param`), in Substrait a `DynamicParameter` (in a lambda `param:<marker>/0:<type>`,
-which names it). DuckDB writes them; another dialect refuses one (`UNSUPPORTED`) until its
+which names it). DuckDB writes them; another dialect gives an `ERROR` for one until its
 binding is written.
 
 **In a statement of the engine's SQL** (`compileStatement`), a `SELECT` over the model is a
@@ -1480,10 +1480,10 @@ npm test
 - `errors.test.js`: any text is SQL or a `DaxError`: every function and modifier with 0 to 4
   arguments of each kind on every dialect (too few is DAX's error, `minArgs` in
   `functions/index.js`), the suite's queries broken on purpose (`conformance/tools/mutate.mjs`),
-  a query that is no text; what Substrait has nothing for refused by name.
+  a query that is no text; what Substrait has compiles on every dialect.
 - `plan.test.js`: every plan well formed (`src/check.js`) as lowered and after each pipeline,
   and the same after its Substrait round trip; the check finds a plan broken each way it looks.
-- `tsql.test.js`: every conformance query is T-SQL with nothing Fabric lacks, or refused by
+- `tsql.test.js`: every conformance query is T-SQL with nothing Fabric lacks, or an `ERROR` by
   name; the shapes Fabric needs.
 - `formats/test/formats.test.js`: TMSL to Ossie and back answers every measure as the TMSL
   does, on DuckDB, for contoso and aac (`conformance/models/aac`, whose `ossie.yaml` is its

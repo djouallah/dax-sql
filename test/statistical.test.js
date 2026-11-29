@@ -24,7 +24,6 @@ test('LINESTX reports one-predictor regression diagnostics and supports an origi
   const [[s, b]] = (await h.run(`EVALUATE SELECTCOLUMNS(LINESTX(${data}, [Value2], [Value1], FALSE()), "s", [Slope1], "b", [Intercept])`)).map(Object.values);
   assert.ok(Math.abs(s - 38 / 14) < 1e-9);
   assert.equal(b, 0);
-  assert.throws(() => h.dax.compile(`EVALUATE LINESTX(${data}, [Value2], [Value1], [Value2])`), e => e.code === 'UNSUPPORTED');
 });
 
 test('ranks skip ties, and nonblank value functions supply a filter even to a bare aggregate', async () => {

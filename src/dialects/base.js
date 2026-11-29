@@ -24,7 +24,7 @@ export class Dialect {
   ident(name) { return `"${String(name).replace(/"/g, '""')}"`; }
   str(v) { return `'${String(v).replace(/'/g, "''")}'`; }
   num(v) {
-    if (!Number.isFinite(v)) throw new DaxError(`DAX: a number past a double's range (${v}) is not supported`, { code: 'UNSUPPORTED' });
+    if (!Number.isFinite(v)) throw new DaxError(`DAX: a number past a double's range (${v}) is not supported`, { code: 'ERROR' });
     return String(v);
   }
   bool(v) { return v ? 'TRUE' : 'FALSE'; }
@@ -52,7 +52,7 @@ export class Dialect {
   }
   // A parameter marker ($1, $name) of type t, which the engine binds when it runs the SQL. Only
   // a dialect that says how its engine binds one writes it.
-  param(v) { throw new DaxError(`SQL: the parameter ${v}: ${this.name}'s SQL has no parameters here`, { code: 'UNSUPPORTED' }); }
+  param(v) { throw new DaxError(`SQL: the parameter ${v}: ${this.name}'s SQL has no parameters here`, { code: 'ERROR' }); }
   // A blank of type t where a column is one (a subtotal's key): NULL, which the engine types.
   nullOf() { return 'NULL'; }
 

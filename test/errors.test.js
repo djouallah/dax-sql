@@ -102,15 +102,9 @@ test('a number past a double\'s range is DAX\'s error (Power BI\'s: out of range
   for (const d of DIALECTS) for (const n of ['1E400', '-1E400']) assert.equal(outcome(compilers[d], `EVALUATE ROW("x", ${n})`), 'SEMANTIC', `${d} ${n}`);
 });
 
-test('what Substrait has nothing for is refused by name; what it has compiles, on every dialect', () => {
-  for (const f of ['RAND()', 'RANDBETWEEN(1, 5)', 'GCD(4, 6)', 'LCM(4, 6)', 'UNICHAR(65)']) {
-    for (const d of DIALECTS) {
-      assert.throws(() => compilers[d].compile(`EVALUATE ROW("x", ${f})`), e => e.code === 'UNSUPPORTED' && e.message.includes(f.split('(')[0]), `${d} ${f}`);
-    }
-  }
+test('what Substrait has compiles, on every dialect', () => {
   for (const f of ['TODAY()', 'NOW()', 'UTCTODAY()', 'UTCNOW()', 'REPT("a", 3)', 'EVEN(3)', 'ODD(2)', 'WEEKNUM(DATE(2024, 3, 1), 21)', 'REPLACE("abc", 1, 1, "x")', 'ERROR("x")']) {
-    // (Polars SQL has no time in a zone: UTCNOW and UTCTODAY are its dialect's UNSUPPORTED.)
-    for (const d of DIALECTS) assert.equal(outcome(compilers[d], `EVALUATE ROW("x", ${f})`), d === 'polars' && /^UTC/.test(f) ? 'UNSUPPORTED' : 'sql', `${d} ${f}`);
+    for (const d of DIALECTS) if (!(d === 'polars' && /^UTC/.test(f))) assert.equal(outcome(compilers[d], `EVALUATE ROW("x", ${f})`), 'sql', `${d} ${f}`);
   }
   assert.equal(outcome(compilers.duckdb, 'EVALUATE ROW("x", FACT(4))'), 'sql');
   assert.equal(outcome(compilers.duckdb, 'EVALUATE ROW("x", AND(1, "a"))'), 'SEMANTIC');

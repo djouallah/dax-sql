@@ -312,7 +312,7 @@ export function createCompiler(input, options = {}) {
   function statementRelations(text, name = 'model', aliases = 0) {
     query(text, false);
     text = numberMarkers(text);
-    if (/^\s*(DEFINE|EVALUATE)\b/i.test(text)) throw new DaxError('SQL: a DAX query is not SQL', { code: 'UNSUPPORTED' });
+    if (/^\s*(DEFINE|EVALUATE)\b/i.test(text)) throw new DaxError('SQL: a DAX query is not SQL', { code: 'ERROR' });
     const relation = t => {
       const { query, out } = translateSql(t, dialect.nestedWith ? null : { aliasStart: aliases });
       aliases = out.aliases;
@@ -412,7 +412,7 @@ export function createCompiler(input, options = {}) {
     // holds DAX's own functions, has no SQL).
     planSql(text, o = {}) {
       o = checkOptions('planSql', o, PLAN);
-      if (o.optimize === false) throw new DaxError('planSql: the plan as lowered (DAX functions in it) has no Substrait, and so no SQL', { code: 'UNSUPPORTED' });
+      if (o.optimize === false) throw new DaxError('planSql: the plan as lowered (DAX functions in it) has no Substrait, and so no SQL', { code: 'ERROR' });
       const p = onePlan(text);
       const plan = readBack(engine(readSubstrait(JSON.parse(JSON.stringify(toSubstrait(trimScans(pick(p.plan, o), padded)).plan)), model, { columns: p.columns, castOutput: options.castOutput })));
       return { sql: new PlanSql(model, dialect, options).query({ ...p, plan }), columns: p.columns };
@@ -423,9 +423,9 @@ export function createCompiler(input, options = {}) {
       o = checkOptions('substrait', o, SUBSTRAIT);
       const p = onePlan(text);
       // unnest, correlated, or optimized: the plan planSql writes its SQL from.
-      if (o.optimize === false) throw new DaxError('substrait: the plan as lowered (DAX functions in it) has no Substrait', { code: 'UNSUPPORTED' });
+      if (o.optimize === false) throw new DaxError('substrait: the plan as lowered (DAX functions in it) has no Substrait', { code: 'ERROR' });
       const result = toSubstrait(trimScans(pick(p.plan, o), padded), o);
-      if (result.dax.length && !o.duckdbExtensions) throw new DaxError(`substrait: this plan requires DuckDB extensions: ${result.dax.join(', ')}`, { code: 'UNSUPPORTED' });
+      if (result.dax.length && !o.duckdbExtensions) throw new DaxError(`substrait: this plan requires DuckDB extensions: ${result.dax.join(', ')}`, { code: 'ERROR' });
       return { ...result, columns: p.columns };
     },
     // One EVALUATE, or a SELECT over the model -> { sql, columns: [{ name, dax, type, lineage }] }.

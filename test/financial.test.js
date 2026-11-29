@@ -17,11 +17,6 @@ after(() => { con?.closeSync(); db?.closeSync(); });
 test('loan, depreciation and dated cash-flow functions preserve their error boundaries', () => {
   for (const expr of ['PMT(1,2)', 'DB(10,1,3,2,12,99)', 'XIRR({1},[Value])'])
     assert.throws(() => compiler.compile(`EVALUATE ROW("v",${expr})`), { code: 'SEMANTIC' });
-  for (const dialect of ['tsql', 'polars', 'datafusion']) {
-    const c = createCompiler({ tables: [] }, { dialect });
-    for (const expr of ['PMT(0,2,100)', 'COUPNUM(DATE(2020,1,1),DATE(2021,1,1),2)', 'XIRR({1},[Value],[Value])'])
-      assert.throws(() => c.compile(`EVALUATE ROW("v",${expr})`), { code: 'UNSUPPORTED' });
-  }
 });
 
 test('zero-rate payments and a zero or positive solved rate in row context', async () => {

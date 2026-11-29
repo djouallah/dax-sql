@@ -1,7 +1,7 @@
 // Errors the compiler raises. `code` says which kind:
 //   SYNTAX       the text is not DAX
 //   SEMANTIC     DAX, but wrong for this model (an unknown table, a column with no row context)
-//   UNSUPPORTED  valid DAX that this compiler does not translate
+//   ERROR        valid DAX this compiler cannot compile (yet): a query that does not work
 //   CATALOG      a semantic view that is missing or already there (views.js)
 //   INPUT        a call the API does not take: an unknown option, a value of the wrong kind
 //   TOO_LARGE    a plan too large to write out where each definition is read (substrait inline)
@@ -21,4 +21,4 @@ function where(src, pos) {
 
 export const syntax = (msg, pos, src) => new DaxError(`DAX syntax: ${msg}`, { code: 'SYNTAX', pos, src });
 export const semantic = msg => new DaxError(`DAX: ${msg}`, { code: 'SEMANTIC' });
-export const unsupported = msg => new DaxError(`DAX: ${msg} is not supported`, { code: 'UNSUPPORTED' });
+export const unsupported = msg => new DaxError(`DAX: ${msg} does not work yet`, { code: 'ERROR' });

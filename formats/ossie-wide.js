@@ -9,7 +9,7 @@
 //                                                       options).compileStatement)
 //
 // An error is a DaxError whose message starts with the code of Section 8 (`wide` holds it):
-// E_INVALID_QUERY is SYNTAX, E_DEFERRED_WINDOWED_METRIC UNSUPPORTED, every other SEMANTIC.
+// E_INVALID_QUERY is SYNTAX, E_DEFERRED_WINDOWED_METRIC ERROR, every other SEMANTIC.
 import { DaxError } from '../src/errors.js';
 import { parseSql } from '../src/sql.js';
 import { createCompiler } from '../src/index.js';
@@ -17,7 +17,7 @@ import { ossieToModel } from './ossie.js';
 import { sqlName } from './ossie-sql.js';
 
 const fail = (wide, msg) => {
-  const code = wide === 'E_INVALID_QUERY' ? 'SYNTAX' : wide === 'E_DEFERRED_WINDOWED_METRIC' ? 'UNSUPPORTED' : 'SEMANTIC';
+  const code = wide === 'E_INVALID_QUERY' ? 'SYNTAX' : wide === 'E_DEFERRED_WINDOWED_METRIC' ? 'ERROR' : 'SEMANTIC';
   const e = new DaxError(`${wide}: ${msg}`, { code });
   e.wide = wide;
   throw e;

@@ -91,7 +91,7 @@ test('errors carry their codes', async () => {
   const fails = async (dax, code) => {
     await assert.rejects(() => h.run(dax), e => e.name === 'DaxError' && e.code === code, dax);
   };
-  await fails('EVALUATE ROW("x", NOSUCHFUNCTION(1))', 'UNSUPPORTED');
+  await fails('EVALUATE ROW("x", NOSUCHFUNCTION(1))', 'ERROR');
   await fails('EVALUATE ROW("x", [No such measure])', 'SEMANTIC');
   await fails('EVALUATE ROW("x", Sales[Qty])', 'SEMANTIC');
   await fails('EVALUATE ROW("x", SUM(Sales[Qty]', 'SYNTAX');

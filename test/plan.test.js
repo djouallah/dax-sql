@@ -59,7 +59,7 @@ test('every plan comes back from Substrait as it went: correlated, unnested, opt
 
 test('portable exports do not silently require DuckDB functions', () => {
   const q = 'EVALUATE ROW("s", SIN(1))';
-  assert.throws(() => c.substrait(q), e => e.code === 'UNSUPPORTED' && /dax_sin/.test(e.message));
+  assert.throws(() => c.substrait(q), e => e.code === 'ERROR' && /dax_sin/.test(e.message));
   assert.deepEqual(c.substrait(q, { duckdbExtensions: true }).dax, ['dax_sin']);
 });
 

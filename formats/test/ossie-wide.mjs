@@ -58,7 +58,7 @@ for (const file of cases) {
   } catch (e) {
     if (e.wide === wantError) { r.outcome = 'match'; r.detail = e.message.split('\n')[0]; }
     else if (e.wide) { r.outcome = 'fail'; r.detail = `${e.wide} where Ossie raises ${wantError}: ${e.message.split('\n')[0]}`; }
-    else { r.outcome = e.code === 'UNSUPPORTED' ? 'unsupported' : 'error'; r.detail = `${e.code ? `${e.code}: ` : ''}${e.message.split('\n')[0]}`; }
+    else { r.outcome = 'error'; r.detail = `${e.code ? `${e.code}: ` : ''}${e.message.split('\n')[0]}`; }
   }
 }
 

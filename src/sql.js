@@ -29,7 +29,7 @@ import { DaxError } from './errors.js';
 const lc = s => String(s).toLowerCase();
 const sqlSyntax = (msg, pos, src) => new DaxError(`SQL syntax: ${msg}`, { code: 'SYNTAX', pos, src });
 const sqlSemantic = msg => new DaxError(`SQL: ${msg}`, { code: 'SEMANTIC' });
-const sqlUnsupported = msg => new DaxError(`SQL: ${msg} is not supported`, { code: 'UNSUPPORTED' });
+const sqlUnsupported = msg => new DaxError(`SQL: ${msg} does not work yet`, { code: 'ERROR' });
 
 // --- tokens ------------------------------------------------------------------------------
 //   num, str ('text'), id (a bare name), qid ("name", [name], `name`), op, marker ($1, $name;

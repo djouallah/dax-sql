@@ -1,5 +1,5 @@
 // The T-SQL dialect, as text: every conformance query compiles to T-SQL (or is refused as
-// UNSUPPORTED), and none of what Fabric's T-SQL lacks is in it. Whether its answers are DAX's is
+// ERROR), and none of what Fabric's T-SQL lacks is in it. Whether its answers are DAX's is
 // the conformance suite's, run on a Fabric SQL endpoint (conformance/engines/dax-sql-tsql).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

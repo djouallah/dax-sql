@@ -8,7 +8,7 @@
 // A query that disagrees fails the run; it is kept (minimized by hand) as a query of the suite,
 // for Power BI to answer.
 //   node conformance/tools/agree.mjs [--count 300] [--seed 1] [--mutations 300] [--models a,b] [--report file]
-import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { engine, value } from '../engines/dax-sql/db.mjs';
 import { ROOT, modelDir } from './suite.mjs';

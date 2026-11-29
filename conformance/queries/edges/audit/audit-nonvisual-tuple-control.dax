@@ -1,0 +1,3 @@
+// note: the same tuple without NONVISUAL, as the control
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Month], TREATAS({(1, 2023)}, 'Date'[Month], 'Date'[Year]), "q", SUM(Sales[Quantity]))

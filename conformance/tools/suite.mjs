@@ -20,20 +20,34 @@ export const readBim = model => JSON.parse(readFileSync(join(modelDir(model), 'm
 
 function modelInfo(model) {
   const bim = readBim(model);
-  const measures = new Map();
+  const measures = new Map(), groups = [];
   for (const t of bim.model.tables) for (const m of t.measures ?? []) measures.set(m.name.toLowerCase(), m.expression);
+  // A calculation group's items rewrite the measures of any query that names its table or a column of it.
+  for (const t of bim.model.tables) {
+    if (!t.calculationGroup) continue;
+    const names = [t.name, ...(t.columns ?? []).map(c => c.name)].map(n => n.toLowerCase());
+    const items = (t.calculationGroup.calculationItems ?? []).map(i => `${i.name}=${[i.expression].flat().join(' ')}`);
+    groups.push({ names, items });
+  }
   const dataDir = join(modelDir(model), 'data');
   const data = readdirSync(dataDir).sort().map(f => f + readFileSync(join(dataDir, f), 'utf8')).join('\n');
   const tables = bim.model.tables.map(t => ({ ...t, measures: undefined }));
   const structure = sha(JSON.stringify({ ...bim, model: { ...bim.model, tables } }) + data);
-  return { measures, structure };
+  return { measures, groups, structure };
 }
 
 // The measures a text names, and those they name, as [name, expression].
-function closure(measures, text) {
-  const seen = new Map(), todo = [text];
+function closure(measures, text, groups = []) {
+  const seen = new Map(), todo = [text], used = new Set();
+  const esc = n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   while (todo.length) {
-    for (const [, name] of todo.pop().matchAll(/\[([^\]]+)\]/g)) {
+    const t = todo.pop(), low = t.toLowerCase();
+    for (const g of groups) {
+      if (used.has(g) || !g.names.some(n => new RegExp(`(^|[^a-z0-9_])${esc(n)}($|[^a-z0-9_])`).test(low))) continue;
+      used.add(g);
+      for (const item of g.items) { seen.set(`calc item ${item.split('=')[0].toLowerCase()}`, item); todo.push(item); }
+    }
+    for (const [, name] of t.matchAll(/\[([^\]]+)\]/g)) {
       const key = name.toLowerCase(), expr = measures.get(key);
       if (expr != null && !seen.has(key)) { seen.set(key, expr); todo.push(expr); }
     }
@@ -62,7 +76,7 @@ export function loadQueries({ model: only } = {}) {
       for (const file of readdirSync(dir).filter(f => f.endsWith('.dax')).sort()) {
         const dax = readFileSync(join(dir, file), 'utf8').replace(/\r\n/g, '\n');
         const { note, roles, expect } = parseQuery(dax);
-        const hash = sha(JSON.stringify([info.structure, dax, roles, closure(info.measures, dax)]));
+        const hash = sha(JSON.stringify([info.structure, dax, roles, closure(info.measures, dax, info.groups)]));
         out.push({ model, family, id: file.slice(0, -4), dax, note, roles, expect, hash });
       }
     }

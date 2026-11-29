@@ -1,3 +1,4 @@
+// expect: error
 // note: CROSSFILTER OneWay_LeftFiltersRight on the one-to-one StoreProfile <-> Store (both directions in the model): which side filters the other
 EVALUATE ROW("profiles of country 2", CALCULATE(COUNTROWS(StoreProfile), CROSSFILTER(StoreProfile[StoreKey], Store[StoreKey], OneWay_LeftFiltersRight), Store[CountryKey] = 2),
     "stores of flagships", CALCULATE(COUNTROWS(Store), CROSSFILTER(StoreProfile[StoreKey], Store[StoreKey], OneWay_LeftFiltersRight), StoreProfile[Format] = "Flagship"),

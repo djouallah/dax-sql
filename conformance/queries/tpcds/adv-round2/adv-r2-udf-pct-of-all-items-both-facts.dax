@@ -1,3 +1,4 @@
+// expect: error
 // note: a user-defined function taking an EXPR measure and dividing it by itself without item filters, applied to both facts' measures by category
 DEFINE FUNCTION PctOfAllItems = (m : ANYVAL EXPR) => DIVIDE(m, CALCULATE(m, REMOVEFILTERS(item)))
 EVALUATE

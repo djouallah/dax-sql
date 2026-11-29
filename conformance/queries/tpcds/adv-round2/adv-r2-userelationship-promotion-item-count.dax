@@ -1,3 +1,4 @@
+// expect: error
 // note: the inactive promotion-to-item relationship activated with USERELATIONSHIP: promotions and their cost by item category, against the active path (none)
 EVALUATE
 SUMMARIZECOLUMNS(item[i_category],

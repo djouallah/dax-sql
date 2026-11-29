@@ -1,3 +1,4 @@
+// expect: error
 // note: six query measures chained over Store Net Profit: share of all items, rank across categories, average over stores, difference and a final branch, by category
 DEFINE
     MEASURE store_sales[P1] = [Store Profit % by Item Category]

@@ -1,3 +1,4 @@
+// expect: error
 // note: a VAR TOPN of the three best products reused for their share of sales and of margin, by category and year
 DEFINE MEASURE Sales[Top3 Share] =
     VAR top = TOPN(3, VALUES(Product[ProductKey]), [Sales Amount], DESC, Product[ProductKey], ASC)

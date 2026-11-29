@@ -1,3 +1,4 @@
+// expect: error
 // note: a running total of store revenue over brand names in text order (names with spaces and '#'), with WINDOW and with a <= FILTER
 DEFINE
     MEASURE store_sales[Cum Window] = CALCULATE([Store Revenue], WINDOW(1, ABS, 0, REL, ALLSELECTED(item[i_brand]), ORDERBY(item[i_brand], ASC)))

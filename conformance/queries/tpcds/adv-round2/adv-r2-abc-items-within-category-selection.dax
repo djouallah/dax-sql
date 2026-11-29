@@ -1,3 +1,4 @@
+// expect: error
 // note: ABC classification of items by cumulative share of store revenue inside an ALLSELECTED category selection, by item
 DEFINE
     MEASURE store_sales[Cum Share] =

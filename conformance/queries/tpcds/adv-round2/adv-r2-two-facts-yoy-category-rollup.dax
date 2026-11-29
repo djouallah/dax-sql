@@ -1,3 +1,4 @@
+// expect: error
 // note: both facts' year-over-year by category with subtotals in 2025: SAMEPERIODLASTYEAR through each fact's date-key relationship
 EVALUATE
 SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(item[i_category], "Total"),

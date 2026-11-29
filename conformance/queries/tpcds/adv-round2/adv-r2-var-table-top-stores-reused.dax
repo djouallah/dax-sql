@@ -1,3 +1,4 @@
+// expect: error
 // note: a VAR TOPN of the two best stores by revenue, reused for revenue, profit and distinct customers, by year
 DEFINE MEASURE store_sales[Top Stores] =
     VAR top = TOPN(2, ALL(store[s_store_sk]), [Store Revenue], DESC, store[s_store_sk], ASC)

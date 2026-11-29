@@ -1,3 +1,4 @@
+// expect: error
 // note: a query COLUMN on item (the brand's first word, LEFT of SEARCH), grouping both facts
 DEFINE COLUMN item[Brand Family] = LEFT(item[i_brand], SEARCH(" ", item[i_brand] & " ") - 1)
 EVALUATE

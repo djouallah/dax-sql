@@ -1,3 +1,4 @@
+// expect: error
 // note: SUMX over states of MAXX over categories of AVERAGEX over quarters of the net profit: three nested context transitions, by year
 EVALUATE
 SUMMARIZECOLUMNS(date_dim[d_year],

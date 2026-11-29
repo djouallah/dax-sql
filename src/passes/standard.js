@@ -428,6 +428,16 @@ function fn(x) {
       const up = caseOf([[cond('ge', [pop('mul', [lit(2, 'int'), call('mod', [an, ad], 'int')], 'int'), ad]), lit(1, 'int')]], lit(0, 'int'), 'int');
       const signed = pop('mul', [pop('mul', [call('sign', [n], 'int'), call('sign', [d], 'int')], 'int'), pop('add', [call('idiv', [an, ad], 'int'), up], 'int')], 'int');
       const zero = x.name === 'cydiv' ? pop('div', [cast(call('sign', [n], 'int'), 'double'), lit(0, 'int')], 'double') : (s ?? lit(null, 'double'));
+      // DIVIDE's quotient stays exact: its whole part and its ten-thousandths as fixed decimals, added
+      // (a double holds no 17 digits: 9000000000000.0001 / 1 lost its last tick).
+      if (x.name === 'cydivide') {
+        const sg = pop('mul', [call('sign', [n], 'int'), call('sign', [d], 'int')], 'int');
+        const m = pop('add', [call('idiv', [an, ad], 'int'), up], 'int');
+        const whole = pop('mul', [sg, call('idiv', [m, lit(10000, 'int')], 'int')], 'int');
+        const ticks = pop('mul', [sg, call('mod', [m, lit(10000, 'int')], 'int')], 'int');
+        const exact = pop('add', [cast(whole, 'decimal'), cast(pop('div', [ticks, lit(10000, 'int')], 'double'), 'decimal')], 'decimal');
+        return caseOf([[cond('eq', [coalesce(d, lit(0, 'int')), lit(0, 'int')]), cast(zero, 'decimal')]], exact, 'decimal');
+      }
       return caseOf([[cond('eq', [coalesce(d, lit(0, 'int')), lit(0, 'int')]), zero]], pop('div', [signed, lit(10000, 'int')], 'double'), 'double');
     }
     case 'iseven': case 'isodd': {

@@ -116,3 +116,10 @@ test('a column a query defines is not visible to another compilation made in its
   assert.equal(seen, false);
   assert.throws(() => other.compile('EVALUATE VALUES(T[OnlyHere])'), { code: 'SEMANTIC' });
 });
+
+test('DIVIDE of a fixed decimal by a whole number keeps its last ten-thousandth', async () => {
+  await con.run('CREATE TABLE M(money DECIMAL(19,4)); INSERT INTO M VALUES (9000000000000.0001)');
+  const m = createCompiler({ tables: [{ name: 'M', columns: [{ name: 'money', type: 'decimal' }] }] });
+  const sql = m.compile('EVALUATE ROW("n",CONVERT((DIVIDE(MAX(M[money]),1)-9000000000000)*10000,INTEGER))').sql;
+  assert.deepEqual((await con.runAndReadAll(sql)).getRows(), [[1n]]);
+});

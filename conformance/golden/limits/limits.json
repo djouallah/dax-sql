@@ -1,6 +1,6 @@
 {
  "limits-bigint-keys": {
-  "hash": "dde04ccd10597b03c4fac126d050a75fbde82d61",
+  "hash": "c28883b3dc2185b770e1e0b92cfa2723bc712957",
   "columns": [
    "[count]",
    "[max minus]",
@@ -14,8 +14,300 @@
    ]
   ]
  },
+ "limits-calc-item-format-applied": {
+  "hash": "6df89131308e2b30326263391c56db1650372fa5",
+  "columns": [
+   "[plain]",
+   "[percent]",
+   "[dynamic]"
+  ],
+  "rows": [
+   [
+    "40",
+    0.4,
+    40
+   ]
+  ]
+ },
+ "limits-calc-item-format-string": {
+  "hash": "2e3040020750807d883cffaaf3d012b15d4249d3",
+  "columns": [
+   "Fmt[Fmt]",
+   "[nodes]",
+   "[depth]"
+  ],
+  "rows": [
+   [
+    "Dynamic",
+    40,
+    40
+   ],
+   [
+    "Percent",
+    0.4,
+    0.4
+   ],
+   [
+    "Plain",
+    40,
+    40
+   ]
+  ]
+ },
+ "limits-detailrows": {
+  "hash": "9091ead7acc3891ddc126c316da1d946b7188096",
+  "columns": [
+   "[Key]",
+   "[Parent]"
+  ],
+  "rows": [
+   [
+    1,
+    null
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    4,
+    3
+   ],
+   [
+    5,
+    4
+   ],
+   [
+    6,
+    5
+   ],
+   [
+    7,
+    6
+   ],
+   [
+    8,
+    7
+   ],
+   [
+    9,
+    8
+   ],
+   [
+    10,
+    9
+   ],
+   [
+    11,
+    10
+   ],
+   [
+    12,
+    11
+   ],
+   [
+    13,
+    12
+   ],
+   [
+    14,
+    13
+   ],
+   [
+    15,
+    14
+   ],
+   [
+    16,
+    15
+   ],
+   [
+    17,
+    16
+   ],
+   [
+    18,
+    17
+   ],
+   [
+    19,
+    18
+   ],
+   [
+    20,
+    19
+   ],
+   [
+    21,
+    20
+   ],
+   [
+    22,
+    21
+   ],
+   [
+    23,
+    22
+   ],
+   [
+    24,
+    23
+   ],
+   [
+    25,
+    24
+   ],
+   [
+    26,
+    25
+   ],
+   [
+    27,
+    26
+   ],
+   [
+    28,
+    27
+   ],
+   [
+    29,
+    28
+   ],
+   [
+    30,
+    29
+   ],
+   [
+    31,
+    30
+   ],
+   [
+    32,
+    31
+   ],
+   [
+    33,
+    32
+   ],
+   [
+    34,
+    33
+   ],
+   [
+    35,
+    34
+   ],
+   [
+    36,
+    35
+   ],
+   [
+    37,
+    36
+   ],
+   [
+    38,
+    37
+   ],
+   [
+    39,
+    38
+   ],
+   [
+    40,
+    39
+   ]
+  ]
+ },
+ "limits-detailrows-big": {
+  "hash": "f40425a31b70cccafde2454cc679adc028783782",
+  "columns": [
+   "[K]"
+  ],
+  "rows": [
+   [
+    9007199254740992
+   ],
+   [
+    9007199254740992
+   ],
+   [
+    9007199254740992
+   ]
+  ]
+ },
+ "limits-detailrows-filtered": {
+  "hash": "a49a94fd1dda12edcbc5239900a220b9eedfd9ba",
+  "columns": [
+   "[Key]",
+   "[Parent]"
+  ],
+  "rows": [
+   [
+    1,
+    null
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    2
+   ]
+  ]
+ },
+ "limits-multi-evaluate-limits": {
+  "hash": "f7785bf62dd9372c76ac730678275b846620cf2f",
+  "results": [
+   {
+    "columns": [
+     "[nodes]"
+    ],
+    "rows": [
+     [
+      40
+     ]
+    ]
+   },
+   {
+    "columns": [
+     "Node[Key]",
+     "Node[Parent]"
+    ],
+    "rows": [
+     [
+      1,
+      null
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      2
+     ]
+    ]
+   },
+   {
+    "columns": [
+     "[k]"
+    ],
+    "rows": [
+     [
+      27021597764222976
+     ]
+    ]
+   }
+  ]
+ },
  "limits-path-deep": {
-  "hash": "b56f85a2ba1513b20297cbc7d570fcc2da036733",
+  "hash": "b11798fb12e94a3ffda68072de7b0277f8b54ec0",
   "columns": [
    "[Key]",
    "[len]",

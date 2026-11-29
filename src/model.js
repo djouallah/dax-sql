@@ -45,7 +45,7 @@ export class Model {
     model.tables.forEach((t, i) => {
       if (!t || typeof t !== 'object' || typeof t.name !== 'string' || !t.name) throw semantic(`the model's table ${i} has no name (tables[${i}].name)`);
     });
-    if (model.relationships != null && !Array.isArray(model.relationships)) throw semantic('the model's relationships are not a list');
+    if (model.relationships != null && !Array.isArray(model.relationships)) throw semantic('the relationships of the model are not a list');
     (model.relationships ?? []).forEach((r, i) => {
       for (const side of ['from', 'to']) if (!r?.[side]?.table || !r[side].column) throw semantic(`the model's relationship ${i} has no ${side} table and column (relationships[${i}].${side})`);
     });

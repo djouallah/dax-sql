@@ -7,7 +7,10 @@
 //   node runner/run.mjs --adapter "node engines/dax-sql-datafusion/adapter.mjs .." --known engines/dax-sql-datafusion/known.json
 //
 // DATAFUSION_PYTHON: the Python to run run.py with (python). DAXSQL_TIMES: each query's time
-// (ms) to that file.
+// (ms) to that file. The text columns that hold trailing spaces are found with the compiler's own
+// statement (trailingSpacesCheck, on the DuckDB that writes the Parquet: the same values) and given
+// to it (the trailingSpaces option), as a host does: read trimmed, as Power BI loads them.
+// DAXSQL_TRIM=0: not.
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -40,11 +43,14 @@ for (const q of request.queries) {
         tables[s.entityName] = path;
       }
       models[name] = tables;
-      dbs.set(key, { ...db, name, compilers: new Map() });
+      const check = process.env.DAXSQL_TRIM === '0' ? { columns: [] } : e.createCompiler(db.model).trailingSpacesCheck();
+      const row = check.columns.length ? (await db.con.runAndReadAll(check.sql)).getRowsJS()[0] : [];
+      const keys = new Set(check.columns.filter((c, i) => row[i] === true).map(c => c.key));
+      dbs.set(key, { ...db, name, compilers: new Map(), padded: keys.size ? (c => keys.has(c.key)) : null });
     }
     const db = dbs.get(key);
     const roles = JSON.stringify(q.roles ?? null);
-    if (!db.compilers.has(roles)) db.compilers.set(roles, e.createCompiler(db.model, { dialect: 'datafusion', columnNames: 'dax', tableSource: t => ident(t.source?.entity ?? t.name), ...(q.roles ? { roles: q.roles } : {}) }));
+    if (!db.compilers.has(roles)) db.compilers.set(roles, e.createCompiler(db.model, { dialect: 'datafusion', columnNames: 'dax', tableSource: t => ident(t.source?.entity ?? t.name), ...(q.roles ? { roles: q.roles } : {}), ...(db.padded ? { trailingSpaces: db.padded } : {}) }));
     const { sql, columns } = db.compilers.get(roles).planSql(q.dax, { unnest: true });
     jobs.push({ id: q.id, model: db.name, sql, columns: columns.map(x => x.name) });
   } catch (err) {

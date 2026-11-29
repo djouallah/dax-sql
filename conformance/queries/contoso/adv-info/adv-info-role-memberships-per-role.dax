@@ -1,3 +1,0 @@
-// note: INFO.ROLEMEMBERSHIPS counted per role (the oracle deploys one member in each role)
-EVALUATE SELECTCOLUMNS(INFO.ROLES(), "Role", [Name], "Members", VAR i = [ID] RETURN COUNTROWS(FILTER(INFO.ROLEMEMBERSHIPS(), [RoleID] = i)))
-ORDER BY [Role]

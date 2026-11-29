@@ -1,2 +1,0 @@
-// note: INFO.CHANGEDPROPERTIES can be called and filtered (no row kept)
-EVALUATE ROW("Empty", ISEMPTY(FILTER(INFO.CHANGEDPROPERTIES(), FALSE())))

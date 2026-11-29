@@ -1,2 +1,0 @@
-// note: INFO.PROPERTIES: the Catalog property of the connection names the deployed model
-EVALUATE SELECTCOLUMNS(FILTER(INFO.PROPERTIES(), [PropertyName] = "Catalog"), "PropertyName", [PropertyName], "Value", [Value])

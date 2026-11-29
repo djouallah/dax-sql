@@ -1,0 +1,156 @@
+{
+ "audit-date-two-digit-year-dynamic": {
+  "hash": "b0502be3f5e423e4658d924e8847056cfc040da0",
+  "columns": [
+   "[Literal]",
+   "[Dynamic]",
+   "[Dynamic 100]"
+  ],
+  "rows": [
+   [
+    1999,
+    1999,
+    100
+   ]
+  ]
+ },
+ "audit-divide-currency-whole": {
+  "hash": "9280d0bc2475956ac1bccb5339fe45bc4b8faff0",
+  "columns": [
+   "[Half]",
+   "[Tick]"
+  ],
+  "rows": [
+   [
+    617283.9456,
+    8912
+   ]
+  ]
+ },
+ "audit-extra-arguments-error": {
+  "hash": "88363476d0c6862063c8ea84c3d816175cb25b9d",
+  "error": "Query (4, 27) Too many arguments were passed to the IF function. The maximum argument count for the function is 3."
+ },
+ "audit-fiscal-ytd-march-year-end": {
+  "hash": "38be07ddad52f4ca5cf01c3b07b95eb1e36c4960",
+  "columns": [
+   "[Mar]",
+   "[Sep]",
+   "[Jun]"
+  ],
+  "rows": [
+   [
+    2,
+    2,
+    2
+   ]
+  ]
+ },
+ "audit-isnumber-date-column": {
+  "hash": "772e73e681e1ff171739ad872a6d6d8a912e0bd7",
+  "columns": [
+   "[Dates not numbers]",
+   "[MinA]",
+   "[MaxA]"
+  ],
+  "rows": [
+   [
+    null,
+    "0",
+    "1"
+   ]
+  ]
+ },
+ "audit-keepfilters-iterator-pairs": {
+  "hash": "9c2c15c5f63dcd9fab8a89b30d9db815f82c07ae",
+  "columns": [
+   "[Keep]",
+   "[Plain]"
+  ],
+  "rows": [
+   [
+    138,
+    288
+   ]
+  ]
+ },
+ "audit-outer-cast-keeps-unmatched-row": {
+  "hash": "91c02a5afb7c22a2d104f093932de41a5606758f",
+  "columns": [
+   "[x]",
+   "[y]"
+  ],
+  "rows": [
+   [
+    99,
+    null
+   ]
+  ]
+ },
+ "audit-partitionby-related-column-error": {
+  "hash": "5b5e1b5df2ada11c1b808035e092724f4dd9bdb3",
+  "error": "Query (4, 79) PartitionBy column '<oii>ProductKey</oii>' could not be found in INDEX's Relation parameter."
+ },
+ "audit-series-fractional-step": {
+  "hash": "6b0cb8dc2811ccc4ff00f04f411e13b6e9a8cb1f",
+  "columns": [
+   "[Value]"
+  ],
+  "rows": [
+   [
+    0.0
+   ],
+   [
+    0.1
+   ],
+   [
+    0.2
+   ]
+  ]
+ },
+ "audit-transition-reaches-dimension-row": {
+  "hash": "972260162dc0ac0873ae0583f305b90181b04254",
+  "columns": [
+   "[Product rows]",
+   "[Sales rows]",
+   "[Customer rows]"
+  ],
+  "rows": [
+   [
+    682,
+    685,
+    682
+   ]
+  ]
+ },
+ "audit-transition-sibling-fact": {
+  "hash": "5929749da6c27147a074cbb5c9c83a39b025c444",
+  "columns": [
+   "[Profiles]",
+   "[Sales]"
+  ],
+  "rows": [
+   [
+    2,
+    175
+   ]
+  ]
+ },
+ "audit-treatas-table-count": {
+  "hash": "3f6f20c261356e0f0a7125b6121b0f93a4fe895a",
+  "columns": [
+   "[Filter]",
+   "[Table]"
+  ],
+  "rows": [
+   [
+    1,
+    1
+   ]
+  ]
+ },
+ "audit-whole-number-past-2-53": {
+  "hash": "b4a2dbfa3b9f5ad9667af4668f4027ec7f302488",
+  "error": "Query (5, 12) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
+ }
+}

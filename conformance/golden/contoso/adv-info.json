@@ -26,8 +26,8 @@
   ]
  },
  "adv-info-calcdependency-object-restriction": {
-  "hash": "27330154283c106ea0c120c1fc1b36338683f965",
-  "error": "Query (2, 70) 'OBJECT' is not a valid restriction name."
+  "hash": "9bdf226bae229b5c466ffe55d07049bfd960ae7c",
+  "error": "Query (3, 70) 'OBJECT' is not a valid restriction name."
  },
  "adv-info-calcdependency-query": {
   "hash": "bd39300e89dce390f8417662af1a64b63db97aab",
@@ -834,8 +834,8 @@
   ]
  },
  "adv-info-columns-name-column": {
-  "hash": "56386312195eda8239f7adde3016172414041bdf",
-  "error": "Query (2, 50) Column '<oii>Name</oii>' cannot be found or may not be used in this expression."
+  "hash": "f8c6bb604d23573a37a0dfca3461f978d133ea05",
+  "error": "Query (3, 50) Column '<oii>Name</oii>' cannot be found or may not be used in this expression."
  },
  "adv-info-columns-product": {
   "hash": "3465df710b3ec67ea74da2228f9758eb3ea64fa9",
@@ -1283,7 +1283,7 @@
   ]
  },
  "adv-info-empty-hierarchies": {
-  "hash": "43cfb3354aaf3d3cc95a361b0e5ec530f4618f9d",
+  "hash": "054cbf3df504cafad9ee176a0c49443f8dbf6009",
   "error": "The operation cannot be performed because it references an object or property that is unavailable in the current edition of the server or the compatibility level of the database."
  },
  "adv-info-empty-perspectives": {
@@ -1389,7 +1389,7 @@
   ]
  },
  "adv-info-info-tables-under-rls-role": {
-  "hash": "5dbc0833ca12ffcf193cee88df7ca94dca01494b",
+  "hash": "30291ff2f209235b28260fcd0bb51033532a730d",
   "error": "User '<euii>app:60c5e39e-f3bd-4e7b-9cbb-14a691125e29@4a86d5bb-4173-45ee-bfd5-a3b56ee2d3d5</euii>' needs to be an administrator to read the metadata of the database '95123227-d0a6-4e9b-87d4-95c6f6128eba'."
  },
  "adv-info-info-view-columns-under-ols-role": {

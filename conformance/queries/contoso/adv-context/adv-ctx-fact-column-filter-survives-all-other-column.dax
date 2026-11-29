@@ -1,0 +1,8 @@
+// note: a filter on Sales[Amount] stays under ALL(Sales[Qty]) and goes under ALL(Sales); ALLEXCEPT(Sales, Sales[Amount]) keeps it while clearing Product
+EVALUATE
+CALCULATETABLE(
+    ROW("Filtered", [Sales Amount],
+        "All Qty", CALCULATE([Sales Amount], ALL(Sales[Qty])),
+        "All Sales", CALCULATE([Sales Amount], ALL(Sales)),
+        "Allexcept Amount", CALCULATE([Sales Amount], ALLEXCEPT(Sales, Sales[Amount]))),
+    Sales[Amount] > 100, Product[Color] = "Red")

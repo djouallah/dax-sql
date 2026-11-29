@@ -1,0 +1,8 @@
+// note: SUMX over all colors with KEEPFILTERS: the outer color filter stays, so colors outside it are blank; without KEEPFILTERS each color replaces it
+EVALUATE
+CALCULATETABLE(
+    ROW("Kept", SUMX(ALL(Product[Color]), CALCULATE([Sales Amount], KEEPFILTERS(Product[Color] = "Red"))),
+        "Iterated Kept", SUMX(ALL(Product[Color]), CALCULATE([Sales Amount], KEEPFILTERS(VALUES(Product[Color])))),
+        "Iterated", SUMX(ALL(Product[Color]), [Sales Amount]),
+        "Selected", [Sales Amount]),
+    Product[Color] IN {"Red", "Blue"})

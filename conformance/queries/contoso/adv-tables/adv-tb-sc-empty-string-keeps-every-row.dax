@@ -1,0 +1,3 @@
+// note: "" & a blank measure is an empty string, not blank: the product without sales stays
+EVALUATE SUMMARIZECOLUMNS(Product[Name], "e", "" & [Sales Amount])
+ORDER BY Product[Name]

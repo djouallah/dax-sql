@@ -1,0 +1,3 @@
+// note: INTERSECT of a lowercase constant with the colors: text comparison ignores case in Power BI
+EVALUATE INTERSECT({"red", "BLUE", "green"}, VALUES(Product[Color]))
+ORDER BY [Value]

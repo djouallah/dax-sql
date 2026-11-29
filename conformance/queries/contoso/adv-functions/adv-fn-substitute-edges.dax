@@ -1,0 +1,2 @@
+// note: SUBSTITUTE: one instance, an instance past the count, case, empty old text, overlapping, numbers
+EVALUATE ROW("2nd", SUBSTITUTE("a-b-c-d", "-", "+", 2), "9th", SUBSTITUTE("a-b", "-", "+", 9), "case", SUBSTITUTE("aAa", "a", "x"), "emptyold", SUBSTITUTE("abc", "", "x"), "overlap", SUBSTITUTE("aaaa", "aa", "b"), "num", SUBSTITUTE(1001, 0, 9), "blank", SUBSTITUTE(BLANK(), "a", "b"))

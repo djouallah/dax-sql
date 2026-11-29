@@ -1,0 +1,7 @@
+// note: a fact table as a CALCULATE filter filters its expanded table: the products and dates of Returns, and Category through Product
+EVALUATE
+ROW("Products", CALCULATE([Product Count], Returns),
+    "Dates", CALCULATE(COUNTROWS('Date'), Returns),
+    "Categories", CALCULATE(COUNTROWS(Category), Returns),
+    "Customers By Sales", CALCULATE(COUNTROWS(Customer), Sales),
+    "Sales On Return Rows", CALCULATE([Sales Amount], Returns))

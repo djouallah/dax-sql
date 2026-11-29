@@ -1,0 +1,6 @@
+// note: the many-to-many target per customer repeats the city's target; the total counts each city once, and SUMX over customers counts it per customer
+EVALUATE
+ROW("Total", [Target Total],
+    "Sumx Customers", SUMX(VALUES(Customer[Customer]), [Target Total]),
+    "Sumx Cities", SUMX(VALUES(Customer[City]), [Target Total]),
+    "Paris Customers", CALCULATE(SUMX(VALUES(Customer[Customer]), [Target Total]), Customer[City] = "Paris"))

@@ -1,0 +1,4 @@
+// note: a rolling 12 months by DATESINPERIOD against one by EDATE, by month
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Date'[Year Month], "dip", CALCULATE([Sales Amount], DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -12, MONTH)),
+    "manual", [Sales Rolling 12M Manual]), 'Date'[Year] = 2024)
+ORDER BY 'Date'[Year Month]

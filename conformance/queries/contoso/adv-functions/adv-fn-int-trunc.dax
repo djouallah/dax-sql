@@ -1,0 +1,2 @@
+// note: INT against TRUNC on negatives, TRUNC with positive and negative digits
+EVALUATE ROW("int", INT(-1.5), "trunc", TRUNC(-1.5), "t2", TRUNC(1.2399, 2), "tneg", TRUNC(1299, -2), "int big", INT(1E+15 + 0.5), "blank", INT(BLANK()))

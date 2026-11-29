@@ -1,0 +1,2 @@
+// note: EOMONTH: leap February, fractional months, negative months, blank start
+EVALUATE ROW("feb", EOMONTH(DATE(2024, 1, 31), 1), "frac", EOMONTH(DATE(2024, 1, 15), 1.9), "fracneg", EOMONTH(DATE(2024, 1, 15), -1.9), "neg", EOMONTH(DATE(2024, 3, 31), -13), "zero", EOMONTH(DATE(2023, 2, 1), 0), "text", EOMONTH("2024-01-15", 0), "blank", EOMONTH(BLANK(), 0))

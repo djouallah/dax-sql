@@ -1,0 +1,6 @@
+// note: the same two filters in CALCULATETABLE are not combined: ALL(Product[Color]) leaves all four names
+EVALUATE
+CALCULATETABLE(
+    ROW("Sales", [Sales Amount], "All Colors", CALCULATE([Sales Amount], ALL(Product[Color]))),
+    TREATAS({"Red", "Black"}, Product[Color]),
+    TREATAS({"Road Bike", "Mountain Bike", "Jersey", "Cap"}, Product[Name]))

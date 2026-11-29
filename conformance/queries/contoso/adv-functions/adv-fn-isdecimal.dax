@@ -1,0 +1,2 @@
+// note: ISDECIMAL: a fixed-decimal column value, CURRENCY(), a double column value, a literal and an integer
+EVALUATE ROW("amount", ISDECIMAL(MAX(Sales[Amount])), "currency", ISDECIMAL(CURRENCY(1.5)), "price", ISDECIMAL(MAX(Product[Price])), "lit", ISDECIMAL(1.5), "int", ISDECIMAL(1), "b", ISDECIMAL(BLANK()))

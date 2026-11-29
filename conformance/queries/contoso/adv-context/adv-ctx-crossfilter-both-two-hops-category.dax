@@ -1,0 +1,7 @@
+// note: CROSSFILTER BOTH on Sales-Product and Product-Category lets a customer filter reach Category
+EVALUATE
+ADDCOLUMNS(VALUES(Customer[Customer]),
+    "Categories Plain", COUNTROWS(Category),
+    "Categories One Hop", CALCULATE(COUNTROWS(Category), CROSSFILTER(Sales[ProductKey], Product[ProductKey], BOTH)),
+    "Categories Two Hops", CALCULATE(COUNTROWS(Category), CROSSFILTER(Sales[ProductKey], Product[ProductKey], BOTH), CROSSFILTER(Product[CategoryKey], Category[CategoryKey], BOTH)))
+ORDER BY Customer[Customer]

@@ -1,0 +1,2 @@
+// note: IF with a blank, zero or numeric condition
+EVALUATE ROW("blank", IF(BLANK(), 1, 2), "zero", IF(0, 1, 2), "num", IF(0.1, 1, 2), "neg", IF(-1, 1, 2), "no else", ISBLANK(IF(FALSE(), 1)), "eager", IF.EAGER(BLANK(), 1, 2))

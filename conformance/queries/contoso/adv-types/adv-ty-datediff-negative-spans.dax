@@ -1,0 +1,5 @@
+// note: DATEDIFF with the end before the start, and across month, quarter and year boundaries by one day
+EVALUATE ROW("a", DATEDIFF(dt"2024-03-31", dt"2024-01-31", MONTH), "b", DATEDIFF(dt"2024-12-31", dt"2025-01-01", YEAR),
+    "c", DATEDIFF(dt"2024-01-01", dt"2023-12-31", QUARTER), "d", DATEDIFF(dt"2024-01-31", dt"2024-02-01", MONTH),
+    "e", DATEDIFF(dt"2024-02-29", dt"2025-02-28", YEAR), "f", DATEDIFF(dt"2025-01-01", dt"2024-12-31", YEAR),
+    "g", DATEDIFF(dt"2024-03-31", dt"2024-04-01", QUARTER), "h", DATEDIFF(dt"2024-01-01", dt"2024-01-01", DAY), "i", DATEDIFF(dt"2024-05-15", dt"2023-01-20", DAY))

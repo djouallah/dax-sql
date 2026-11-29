@@ -1,0 +1,3 @@
+// note: ROUND at ties of either sign (half away from zero), at binary near-ties, and with a fractional digits argument
+EVALUATE ROW("a", ROUND(-2.5, 0), "b", ROUND(-0.5, 0), "c", ROUND(0.5, 0), "d", ROUND(-1.45, 1), "e", ROUND(1.45, 1),
+    "f", ROUND(2.345, 2), "g", ROUND(-2.345, 2), "h", ROUND(0.285, 2), "i", ROUND(2.567, 1.9))

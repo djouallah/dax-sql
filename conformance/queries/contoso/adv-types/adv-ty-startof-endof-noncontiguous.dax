@@ -1,0 +1,3 @@
+// note: STARTOF / ENDOF month, quarter and March year of two separate days in different months and quarters
+EVALUATE CALCULATETABLE(ROW("soy", STARTOFYEAR('Date'[Date], "3/31"), "eoy", ENDOFYEAR('Date'[Date], "3/31"), "som", STARTOFMONTH('Date'[Date]),
+    "eom", ENDOFMONTH('Date'[Date]), "soq", STARTOFQUARTER('Date'[Date]), "eoq", ENDOFQUARTER('Date'[Date])), 'Date'[Date] IN {dt"2024-02-10", dt"2024-05-20"})

@@ -1,0 +1,8 @@
+// note: a table variable keeps the rows it had where it was defined (the category's colors); CALCULATE with ALL does not change them, and they still filter
+EVALUATE
+SUMMARIZECOLUMNS(Category[Category],
+    "Colors In Var", VAR c = VALUES(Product[Color]) RETURN CALCULATE(COUNTROWS(c), ALL(Product)),
+    "Colors Fresh", CALCULATE(COUNTROWS(VALUES(Product[Color])), ALL(Product)),
+    "Var As Filter", VAR c = VALUES(Product[Color]) RETURN CALCULATE([Sales Amount], ALL(Product), c),
+    "Var Kept", VAR c = VALUES(Product[Color]) RETURN CALCULATE([Sales Amount], ALL(Product), KEEPFILTERS(c)))
+ORDER BY Category[Category]

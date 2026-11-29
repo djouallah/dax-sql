@@ -1,0 +1,6 @@
+// note: nested CALCULATE: the inner filter on Color replaces the outer one; with KEEPFILTERS it intersects and gives blank; an outer filter on another column stays
+EVALUATE
+ROW("Inner Wins", CALCULATE(CALCULATE([Sales Amount], Product[Color] = "Red"), Product[Color] = "Blue"),
+    "Inner Kept", CALCULATE(CALCULATE([Sales Amount], KEEPFILTERS(Product[Color] = "Red")), Product[Color] = "Blue"),
+    "Outer Other Column", CALCULATE(CALCULATE([Sales Amount], Product[Color] = "Red"), Product[Name] = "Jersey"),
+    "Outer Kept Other", CALCULATE(CALCULATE([Sales Amount], Product[Color] = "Red"), KEEPFILTERS(Product[Name] = "Cap")))

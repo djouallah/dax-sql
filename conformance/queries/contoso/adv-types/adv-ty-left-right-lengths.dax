@@ -1,0 +1,3 @@
+// note: LEFT and RIGHT past the length, of 0, by default, of numbers and dates (as text), with fractional lengths
+EVALUATE ROW("a", LEFT("abc", 10), "b", RIGHT("abc", 10), "c", LEFT("abc", 0), "d", RIGHT("abc", 0), "e", LEFT("abc"), "f", RIGHT(12345, 2),
+    "g", LEFT("abc", 1.9), "h", RIGHT("abc", 2.5), "i", LEFT(dt"2024-01-05", 4), "j", RIGHT(1 / 3, 3), "k", ISBLANK(LEFT("abc", 0)))

@@ -1,0 +1,15 @@
+// note: visual calculation over colors ordered descending: RUNNINGSUM follows the visual order
+DEFINE
+	COLUMN 'V'[calc] = RUNNINGSUM([s])
+	TABLE 'V' =
+		SELECTCOLUMNS(
+			SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Product[Color], "T"), "s", [Sales Amount]),
+			"color", Product[Color], "T", [T], "s", [s]
+		)
+		WITH VISUAL SHAPE
+		AXIS rows
+			GROUP [color] TOTAL [T]
+			ORDER BY [color] DESC
+		DENSIFY "IsDensifiedRow"
+EVALUATE 'V'
+ORDER BY 'V'[T], 'V'[color]

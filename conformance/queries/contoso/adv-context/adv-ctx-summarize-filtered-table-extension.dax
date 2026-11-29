@@ -1,0 +1,5 @@
+// note: SUMMARIZE over a filtered fact: its extension column sees only the filtered rows of each group; ADDCOLUMNS over the same groups sees every row of the color
+EVALUATE
+VAR Groups = SUMMARIZE(FILTER(Sales, Sales[Qty] > 1), Product[Color], "In Summarize", [Sales Amount])
+RETURN ADDCOLUMNS(Groups, "In Addcolumns", [Sales Amount])
+ORDER BY Product[Color]

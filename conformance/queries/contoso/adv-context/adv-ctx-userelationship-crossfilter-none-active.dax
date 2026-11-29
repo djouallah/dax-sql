@@ -1,0 +1,6 @@
+// note: CROSSFILTER NONE on the active date relationship: a year no longer filters Sales; with USERELATIONSHIP the ship date still does
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year],
+    "None", CALCULATE([Sales Amount], CROSSFILTER(Sales[OrderDate], 'Date'[Date], NONE)),
+    "None And Ship", CALCULATE([Sales Amount], CROSSFILTER(Sales[OrderDate], 'Date'[Date], NONE), USERELATIONSHIP(Sales[ShipDate], 'Date'[Date])))
+ORDER BY 'Date'[Year]

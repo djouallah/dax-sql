@@ -1,0 +1,3 @@
+// note: SUBSTITUTEWITHINDEX by color ascending, with an accented color and the empty one
+EVALUATE SUBSTITUTEWITHINDEX(SUMMARIZECOLUMNS(Product[Color], Product[Brand], "q", [Total Quantity]), "ci", ALLNOBLANKROW(Product[Color]), Product[Color], ASC)
+ORDER BY [ci], Product[Brand]

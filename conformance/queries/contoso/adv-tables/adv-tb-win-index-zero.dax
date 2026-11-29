@@ -1,0 +1,2 @@
+// note: INDEX(0) is out of range: an empty table
+EVALUATE ROW("n", COUNTROWS(INDEX(0, ALL(Product[Name]), ORDERBY(Product[Name]))), "far", COUNTROWS(INDEX(9, ALL(Product[Name]), ORDERBY(Product[Name]))))

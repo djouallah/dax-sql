@@ -1,0 +1,3 @@
+// note: UPPER and LOWER of German sharp s, dotted capital I, accented letters, a ligature, and a Greek final sigma
+EVALUATE ROW("a", UPPER("straße"), "b", LEN(LOWER("İ")), "c", UPPER("ß"), "d", UPPER("éàç"), "e", LOWER("ÀÉÎ"), "f", UPPER("ﬁ"),
+    "g", LEN(UPPER("straße")), "h", LOWER("ΣΑΣ"), "i", UPPER("ı"))

@@ -1,0 +1,2 @@
+// note: a text with a thousands separator in arithmetic
+EVALUATE ROW("a", "1,000" + 0)

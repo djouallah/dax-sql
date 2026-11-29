@@ -1,0 +1,7 @@
+// note: the one-to-one bidirectional profile filters Store: Format = BLANK() takes the stored blank and the empty text, ISBLANK only the stored blank
+EVALUATE
+ROW("Equals Blank", CALCULATE([Sales Amount], StoreProfile[Format] = BLANK()),
+    "Isblank", CALCULATE([Sales Amount], ISBLANK(StoreProfile[Format])),
+    "Strict Empty", CALCULATE([Sales Amount], StoreProfile[Format] == ""),
+    "Flagship", CALCULATE([Sales Amount], StoreProfile[Format] = "Flagship"),
+    "Stores Flagship", CALCULATE(COUNTROWS(Store), StoreProfile[Format] = "Flagship"))

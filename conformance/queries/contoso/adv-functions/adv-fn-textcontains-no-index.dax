@@ -1,0 +1,3 @@
+// note: TEXTCONTAINS needs a full-text index on the column (none in this model)
+// expect: error
+EVALUATE FILTER(Product, TEXTCONTAINS(Product[Name], "bike"))

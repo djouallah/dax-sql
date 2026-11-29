@@ -1,0 +1,3 @@
+// note: DATE with a year past 9999
+// expect: error
+EVALUATE ROW("a", DATE(10000, 1, 1))

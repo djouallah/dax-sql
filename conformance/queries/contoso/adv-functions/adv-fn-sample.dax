@@ -1,0 +1,3 @@
+// note: SAMPLE: first, last and evenly spaced rows of Sales by order date
+EVALUATE SAMPLE(3, Sales, Sales[OrderDate], ASC)
+ORDER BY Sales[OrderDate]

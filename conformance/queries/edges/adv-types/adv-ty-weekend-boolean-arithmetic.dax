@@ -1,0 +1,3 @@
+// note: a boolean column added to 0, filtered = TRUE, and compared with a computed boolean
+EVALUATE ROW("sum", SUMX('Date', 'Date'[Weekend] + 0), "cnt", CALCULATE(COUNTROWS('Date'), 'Date'[Weekend] = TRUE()),
+    "check", COUNTROWS(FILTER('Date', 'Date'[Weekend] <> (WEEKDAY('Date'[Date], 2) > 5))), "max", MAXX('Date', 'Date'[Weekend] * 2))

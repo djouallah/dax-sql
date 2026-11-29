@@ -1,0 +1,3 @@
+// note: functions over a fixed decimal: INT, ROUND to 3 places, ABS, SQRT, division by a decimal, MOD and POWER
+EVALUATE ROW("a", INT(CURRENCY(2.5)), "b", ROUND(CURRENCY(2.55555), 3), "c", ABS(CURRENCY(-1.5)), "d", SQRT(CURRENCY(2)),
+    "e", CURRENCY(7) / 0.3, "f", MOD(CURRENCY(10), 3), "g", POWER(CURRENCY(1.1), 2), "h", CURRENCY(1.00005) + CURRENCY(1.00005))

@@ -1,0 +1,2 @@
+// note: integer arithmetic at the int64 limit
+EVALUATE ROW("max", 9223372036854775807, "plus1", IFERROR(9223372036854775807 + 1, -1), "times", IFERROR(4611686018427387904 * 2, -1), "neg", -9223372036854775807 - 1)

@@ -1,0 +1,4 @@
+// note: math functions of a blank: which return blank and which return a number
+EVALUATE ROW("abs", ABS(BLANK()), "sign", SIGN(BLANK()), "int", INT(BLANK()), "round", ROUND(BLANK(), 2), "sqrt", SQRT(BLANK()),
+    "exp", EXP(BLANK()), "pow", POWER(BLANK(), 2), "mod", MOD(BLANK(), 3), "trunc", TRUNC(BLANK()), "ceil", CEILING(BLANK(), 1),
+    "floor", FLOOR(BLANK(), 1), "mround", MROUND(BLANK(), 2), "even", EVEN(BLANK()), "quot", QUOTIENT(BLANK(), 2))

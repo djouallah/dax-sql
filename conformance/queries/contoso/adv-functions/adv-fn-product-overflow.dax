@@ -1,0 +1,2 @@
+// note: PRODUCT of a fixed-decimal column beyond the currency range, and of a double
+EVALUATE ROW("amount", IFERROR(PRODUCT(Sales[Amount]), -1), "price", PRODUCT(Product[Price]), "qty", PRODUCT(Sales[Qty]), "x", IFERROR(PRODUCTX(Sales, Sales[Amount] * 1.0), -1))

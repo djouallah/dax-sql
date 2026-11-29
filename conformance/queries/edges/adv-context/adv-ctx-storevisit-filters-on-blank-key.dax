@@ -1,0 +1,7 @@
+// note: filters on Store's key reaching StoreVisit: ISBLANK, = "" (blank equals empty text) and == "" (strict)
+EVALUATE
+ROW("Isblank", CALCULATE(SUM(StoreVisit[Visitors]), ISBLANK(Store[StoreKey])),
+    "Equals Empty", CALCULATE(SUM(StoreVisit[Visitors]), Store[StoreKey] = ""),
+    "Strict Empty", CALCULATE(SUM(StoreVisit[Visitors]), Store[StoreKey] == ""),
+    "Treatas Blank", CALCULATE(SUM(StoreVisit[Visitors]), TREATAS({BLANK()}, Store[StoreKey])),
+    "Own Blank Key", CALCULATE(SUM(StoreVisit[Visitors]), ISBLANK(StoreVisit[StoreKey])))

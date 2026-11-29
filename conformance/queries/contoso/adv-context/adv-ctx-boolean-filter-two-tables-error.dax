@@ -1,0 +1,4 @@
+// note: a boolean CALCULATE filter cannot name columns of two tables
+// expect: error
+EVALUATE
+ROW("x", CALCULATE([Sales Amount], Product[Color] = "Red" || Customer[City] = "Paris"))

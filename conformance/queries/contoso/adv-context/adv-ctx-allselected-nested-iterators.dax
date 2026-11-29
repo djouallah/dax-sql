@@ -1,0 +1,5 @@
+// note: ALLSELECTED() with no argument inside two nested iterators (category, then color): it restores the last shadow filters
+EVALUATE
+ROW("Nested", SUMX(VALUES(Category[Category]), SUMX(VALUES(Product[Color]), CALCULATE([Sales Amount], ALLSELECTED()))),
+    "Nested Column", SUMX(VALUES(Category[Category]), SUMX(VALUES(Product[Color]), CALCULATE([Sales Amount], ALLSELECTED(Product[Color])))),
+    "Single", SUMX(VALUES(Product[Color]), CALCULATE([Sales Amount], ALLSELECTED())))

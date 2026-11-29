@@ -1,0 +1,2 @@
+// note: EXACT: blank against empty text, case, numbers against text
+EVALUATE ROW("blank empty", EXACT(BLANK(), ""), "case", EXACT("a", "A"), "num text", EXACT(1, "1"), "dec", EXACT(1.0, "1"), "spaces", EXACT("a ", "a"), "bb", EXACT(BLANK(), BLANK()))

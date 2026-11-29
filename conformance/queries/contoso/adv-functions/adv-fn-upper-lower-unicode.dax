@@ -1,0 +1,2 @@
+// note: UPPER and LOWER on accents, sharp s, Greek and numbers
+EVALUATE ROW("u", UPPER("straße"), "l", LOWER("ÉCOLE"), "greek", UPPER("σοφία"), "num", UPPER(1.5), "blank", LOWER(BLANK()), "turkish", LOWER("İ"))

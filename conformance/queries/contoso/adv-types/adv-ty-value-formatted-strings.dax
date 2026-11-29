@@ -1,0 +1,2 @@
+// note: VALUE of texts with spaces, an exponent, a thousands separator, a currency symbol, a negative zero, a leading dot, and of a number
+EVALUATE ROW("a", VALUE(" 12 "), "b", VALUE("1e3"), "c", VALUE("1,234.5"), "d", VALUE("$1,000"), "e", VALUE("-0"), "f", VALUE(".5"), "g", VALUE(12))

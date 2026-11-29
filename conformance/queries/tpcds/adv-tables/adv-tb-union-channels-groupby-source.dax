@@ -1,0 +1,4 @@
+// note: UNION of store and catalog item rows, then GROUPBY the constant source column
+EVALUATE GROUPBY(UNION(SELECTCOLUMNS('store_sales', "item", 'store_sales'[ss_item_sk], "src", "store"), SELECTCOLUMNS('catalog_sales', "item", 'catalog_sales'[cs_item_sk], "src", "catalog")),
+    [src], "n", COUNTX(CURRENTGROUP(), [item]), "maxItem", MAXX(CURRENTGROUP(), [item]))
+ORDER BY [src]

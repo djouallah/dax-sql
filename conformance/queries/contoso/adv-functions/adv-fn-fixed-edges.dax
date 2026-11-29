@@ -1,0 +1,2 @@
+// note: FIXED: default decimals, negative decimals, no commas, rounding of halves, blank
+EVALUATE ROW("default", FIXED(1234.567), "neg", FIXED(1234.567, -2), "nocomma", FIXED(1234567.891, 1, TRUE), "half", FIXED(2.5, 0), "neghalf", FIXED(-2.5, 0), "zero", FIXED(-0.004, 2), "blank", FIXED(BLANK(), 2), "big", FIXED(1E+15, 2))

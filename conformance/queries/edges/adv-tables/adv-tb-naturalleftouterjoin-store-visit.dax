@@ -1,0 +1,3 @@
+// note: NATURALLEFTOUTERJOIN of Store and StoreVisit: stores without visits kept with blank visitors
+EVALUATE SELECTCOLUMNS(NATURALLEFTOUTERJOIN(Store, StoreVisit), "Store", [Store], "Visitors", [Visitors])
+ORDER BY [Store]

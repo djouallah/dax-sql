@@ -1,0 +1,4 @@
+// note: TOTALQTD and TOTALMTD by month, and quarter to date of the previous year
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Date'[Month], "qtd", TOTALQTD([Sales Amount], 'Date'[Date]), "mtd", TOTALMTD([Sales Amount], 'Date'[Date]),
+    "pyqtd", CALCULATE([Sales Amount], DATESQTD(SAMEPERIODLASTYEAR('Date'[Date])))), 'Date'[Year] = 2024)
+ORDER BY 'Date'[Month]

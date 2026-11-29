@@ -1,0 +1,9 @@
+// note: under Bikes, the role on Category reaches Subcategory and Product and Sales; Budget is reached through Category, Inventory through Product
+// roles: Bikes
+EVALUATE
+ROW("Subcategories", COUNTROWS(Subcategory),
+    "Products", COUNTROWS(Product),
+    "Budget", [Budget Amount],
+    "Snapshots", [Snapshots],
+    "Customers", COUNTROWS(Customer),
+    "Customers Both", CALCULATE(COUNTROWS(Customer), CROSSFILTER(Sales[CustomerKey], Customer[CustomerKey], BOTH)))

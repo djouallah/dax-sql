@@ -1,0 +1,5 @@
+// note: RANK SKIP and DENSE on a rounded measure with ties (Alice and Chloe), a zero and a blank
+DEFINE MEASURE Sales[Band] = ROUNDDOWN([Sales Amount], -3)
+EVALUATE ADDCOLUMNS(VALUES(Customer[Customer]), "b", [Band],
+    "skip", RANK(SKIP, ALL(Customer[Customer]), ORDERBY([Band], DESC)), "dense", RANK(DENSE, ALL(Customer[Customer]), ORDERBY([Band], DESC)))
+ORDER BY Customer[Customer]

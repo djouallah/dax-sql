@@ -1,0 +1,3 @@
+// note: TOTALWTD takes a calendar, not a date column (the model has no calendar)
+// expect: error
+EVALUATE ROW("x", TOTALWTD([Sales Amount], 'Date'[Date]))

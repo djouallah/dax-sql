@@ -1,0 +1,5 @@
+// note: under RedOnly, grouped by Category: a category with no red product has no sales and no products
+// roles: RedOnly
+EVALUATE
+SUMMARIZECOLUMNS(Category[Category], "Products", [Product Count], "Sales", [Sales Amount], "Avg Price", [Avg Price])
+ORDER BY Category[Category]

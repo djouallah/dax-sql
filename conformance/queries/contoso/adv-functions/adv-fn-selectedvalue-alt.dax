@@ -1,0 +1,2 @@
+// note: SELECTEDVALUE with one value, several values, an alternate and blank
+EVALUATE ROW("one", CALCULATE(SELECTEDVALUE(Product[Color]), Product[Name] = "Cap"), "many", ISBLANK(SELECTEDVALUE(Product[Color])), "alt", SELECTEDVALUE(Product[Color], "several"), "blank only", CALCULATE(SELECTEDVALUE(Staff[ManagerKey], -1), Staff[StaffKey] = 1))

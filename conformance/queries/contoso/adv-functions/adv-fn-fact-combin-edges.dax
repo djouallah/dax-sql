@@ -1,0 +1,2 @@
+// note: FACT, COMBIN, COMBINA and PERMUT with zeros and truncated decimals
+EVALUATE ROW("fact0", FACT(0), "fact2.9", FACT(2.9), "fact170", FACT(170) > 1E+306, "factneg", IFERROR(FACT(-1), -1), "combin dec", COMBIN(10.9, 3.2), "combina00", COMBINA(0, 0), "permut0", PERMUT(5, 0), "combin bad", IFERROR(COMBIN(2, 3), -1))

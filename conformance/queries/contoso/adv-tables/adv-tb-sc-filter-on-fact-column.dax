@@ -1,0 +1,3 @@
+// note: a filter table on a fact column (quantity of 2 or more) narrows the measures of the color groups; Black has none and goes
+EVALUATE SUMMARIZECOLUMNS(Product[Color], FILTER(ALL(Sales[Qty]), Sales[Qty] >= 2), "s", [Sales Amount])
+ORDER BY Product[Color]

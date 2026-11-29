@@ -1,0 +1,4 @@
+// note: the first and last text under the culture order: MINX / MAXX of accented product names, brands and cities
+EVALUATE ROW("minp", MINX(FILTER(Product, LEN(Product[Product]) > 0), Product[Product]), "maxp", MAXX(Product, Product[Product]),
+    "maxc", MAXX(Customer, Customer[City]), "minb", MINX(FILTER(Product, LEN(Product[Brand]) > 0), Product[Brand]), "maxb", MAXX(Product, Product[Brand]),
+    "minc", MINX(FILTER(Customer, LEN(Customer[City]) > 0), Customer[City]), "maxcol", MAXX(Product, Product[Color]))

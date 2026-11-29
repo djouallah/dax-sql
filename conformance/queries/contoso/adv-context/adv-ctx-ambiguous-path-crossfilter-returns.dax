@@ -1,0 +1,7 @@
+// note: CROSSFILTER BOTH between Returns and Product opens a second path from Date to Sales (Date to Returns to Product to Sales) beside the direct one
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year],
+    "Plain", [Sales Amount],
+    "Both", CALCULATE([Sales Amount], CROSSFILTER(Returns[ProductKey], Product[ProductKey], BOTH)),
+    "Products Both", CALCULATE([Product Count], CROSSFILTER(Returns[ProductKey], Product[ProductKey], BOTH)))
+ORDER BY 'Date'[Year]

@@ -1,0 +1,3 @@
+// note: FLOOR of a positive number with a negative significance is an error
+// expect: error
+EVALUATE ROW("a", FLOOR(2.5, -1))

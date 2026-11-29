@@ -1,0 +1,3 @@
+// note: OPENINGBALANCE year (calendar and June end), quarter and month of the last visible date, in May 2024
+EVALUATE CALCULATETABLE(ROW("y", OPENINGBALANCEYEAR(MAX('Date'[Date]), 'Date'[Date]), "fy", OPENINGBALANCEYEAR(MAX('Date'[Date]), 'Date'[Date], "6/30"),
+    "q", OPENINGBALANCEQUARTER(MAX('Date'[Date]), 'Date'[Date]), "m", OPENINGBALANCEMONTH(MAX('Date'[Date]), 'Date'[Date])), 'Date'[Year] = 2024, 'Date'[Month] = 5)

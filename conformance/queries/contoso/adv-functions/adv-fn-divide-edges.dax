@@ -1,0 +1,2 @@
+// note: DIVIDE by zero and blank, with and without the alternate result
+EVALUATE ROW("1/0", DIVIDE(1, 0), "alt", DIVIDE(1, 0, -1), "0/0", DIVIDE(0, 0, -2), "b/1", DIVIDE(BLANK(), 1), "1/b", DIVIDE(1, BLANK(), -3), "b/b", DIVIDE(BLANK(), BLANK(), -4), "neg", DIVIDE(-7, 2))

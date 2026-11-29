@@ -1,0 +1,3 @@
+// note: two fact tables' measures grouped by item category: rows kept when either is non-blank
+EVALUATE SUMMARIZECOLUMNS('item'[i_category], 'date_dim'[d_year], "s", [Store Revenue], "c", [Catalog Revenue])
+ORDER BY 'item'[i_category], 'date_dim'[d_year]

@@ -1,0 +1,3 @@
+// note: ISAFTER over two columns in ascending order: year/months strictly after June 2023
+EVALUATE FILTER(SUMMARIZE(Sales, 'Date'[Year], 'Date'[Month]), ISAFTER('Date'[Year], 2023, ASC, 'Date'[Month], 6, ASC))
+ORDER BY 'Date'[Year], 'Date'[Month]

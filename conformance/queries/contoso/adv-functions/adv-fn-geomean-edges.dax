@@ -1,0 +1,2 @@
+// note: GEOMEAN with a zero value and over blanks
+EVALUATE ROW("with zero", IFERROR(GEOMEANX(GENERATESERIES(0, 3), [Value]), -1), "blanks", GEOMEAN(Staff[ManagerKey]), "neg", IFERROR(GEOMEANX(GENERATESERIES(-1, 1), [Value]), -1))

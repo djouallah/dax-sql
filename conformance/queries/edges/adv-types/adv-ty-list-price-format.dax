@@ -1,0 +1,4 @@
+// note: FORMAT of 4-decimal fixed decimals with 0.00, Currency and General Number, and as text by &
+EVALUATE SELECTCOLUMNS(Product, "k", Product[ProductKey], "f", FORMAT(Product[List Price], "0.00"), "c", FORMAT(Product[List Price], "Currency"),
+    "t", Product[List Price] & "", "g", FORMAT(Product[List Price], "General Number"))
+ORDER BY [k]

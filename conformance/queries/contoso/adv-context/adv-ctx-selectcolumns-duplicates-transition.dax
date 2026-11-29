@@ -1,0 +1,5 @@
+// note: SELECTCOLUMNS of a plain column keeps its lineage and its duplicates; the measure's context transition on each duplicate row filters the same product, so a product's sales count once per sale line
+EVALUATE
+ROW("Per Line", SUMX(SELECTCOLUMNS(Sales, "P", Sales[ProductKey]), [Sales Amount]),
+    "Per Product", SUMX(VALUES(Sales[ProductKey]), [Sales Amount]),
+    "Total", [Sales Amount])

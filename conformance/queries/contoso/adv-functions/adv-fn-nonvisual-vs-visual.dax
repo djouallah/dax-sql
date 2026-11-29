@@ -1,0 +1,3 @@
+// note: the same filter without NONVISUAL: ALLSELECTED sees it
+EVALUATE SUMMARIZECOLUMNS('Date'[Year], TREATAS({2024}, 'Date'[Year]), "Sales", [Sales Amount], "All Selected", CALCULATE([Sales Amount], ALLSELECTED()))
+ORDER BY 'Date'[Year]

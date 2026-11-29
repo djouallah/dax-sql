@@ -1,0 +1,3 @@
+// note: a DEFINE VAR table keeps the lineage of Product: as a CALCULATE filter it filters
+DEFINE VAR hi = FILTER(ALL(Product[Name], Product[Price]), Product[Price] >= 60)
+EVALUATE ROW("n", COUNTROWS(hi), "s", CALCULATE([Sales Amount], hi))

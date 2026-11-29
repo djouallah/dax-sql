@@ -1,0 +1,2 @@
+// note: TIME with hours, minutes and seconds out of range
+EVALUATE ROW("h25", TIME(25, 0, 0), "m90", TIME(0, 90, 0), "s-1", IFERROR(TIME(0, 0, -1), BLANK()), "m-1", TIME(1, -1, 0), "big s", TIME(0, 0, 86401), "dec", TIME(1.9, 30.5, 0))

@@ -1,0 +1,3 @@
+// note: FORMAT of numbers past double precision and past 1E15 with whole and grouped patterns, Standard, General Number, many decimals
+EVALUATE ROW("a", FORMAT(9007199254740993, "0"), "b", FORMAT(123456789012345678, "#,##0"), "c", FORMAT(1E21, "0"), "d", FORMAT(-1E15, "Standard"),
+    "e", FORMAT(1E21, "General Number"), "f", FORMAT(123456789.123456789, "0.000000000"), "g", FORMAT(1E-7, "0.0000000000"))

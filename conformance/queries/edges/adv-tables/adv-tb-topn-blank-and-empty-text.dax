@@ -1,0 +1,3 @@
+// note: TOPN(3) by product name ascending: the blank name, the empty name and a name starting with a space
+EVALUATE TOPN(3, VALUES(Product[Product]), Product[Product], ASC)
+ORDER BY Product[Product]

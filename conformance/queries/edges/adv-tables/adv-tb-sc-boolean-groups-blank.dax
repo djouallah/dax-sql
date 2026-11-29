@@ -1,0 +1,3 @@
+// note: grouped by a boolean fact column with blanks and a boolean date column
+EVALUATE SUMMARIZECOLUMNS(Sales[Promo], 'Date'[Weekend], "l", [Lines])
+ORDER BY Sales[Promo], 'Date'[Weekend]

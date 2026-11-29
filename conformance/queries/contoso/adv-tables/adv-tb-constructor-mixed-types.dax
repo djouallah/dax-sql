@@ -1,0 +1,3 @@
+// note: a table constructor with a number and a text in one column: the column becomes text (or variant)
+EVALUATE ADDCOLUMNS({1, "a", 2.5}, "len", LEN([Value]))
+ORDER BY [len]

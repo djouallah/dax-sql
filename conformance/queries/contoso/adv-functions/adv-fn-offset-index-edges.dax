@@ -1,0 +1,7 @@
+// note: OFFSET past the edge, INDEX from the end, INDEX out of range
+EVALUATE ADDCOLUMNS(VALUES('Date'[Year]),
+    "prev", CALCULATE([Sales Amount], OFFSET(-1, ALL('Date'[Year]), ORDERBY('Date'[Year]))),
+    "next2", CALCULATE([Sales Amount], OFFSET(2, ALL('Date'[Year]), ORDERBY('Date'[Year]))),
+    "last", CALCULATE([Sales Amount], INDEX(-1, ALL('Date'[Year]), ORDERBY('Date'[Year]))),
+    "out", CALCULATE([Sales Amount], INDEX(5, ALL('Date'[Year]), ORDERBY('Date'[Year]))))
+ORDER BY 'Date'[Year]

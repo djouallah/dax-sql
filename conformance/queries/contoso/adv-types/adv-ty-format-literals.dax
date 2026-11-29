@@ -1,0 +1,3 @@
+// note: FORMAT with escaped and quoted literals, CJK literals in a date, a euro sign, an exclamation mark, letters that are not tokens
+EVALUATE ROW("a", FORMAT(5, "\#0"), "b", FORMAT(5, "0 \u\n\i\t"), "c", FORMAT(5, "0 ""a;b"""), "d", FORMAT(dt"2024-03-05", "yyyy""年""m""月""d""日"""),
+    "e", FORMAT(5, "0 €"), "f", FORMAT(5, "0!"), "g", FORMAT(5, "x0x"), "h", FORMAT(5, "0 ""%""") )

@@ -1,0 +1,7 @@
+// note: CROSSFILTER ONEWAY on the bidirectional Sales-Customer relationship: Customer is no longer filtered by a brand
+EVALUATE
+SUMMARIZECOLUMNS(Product[Brand],
+    "Both", COUNTROWS(Customer),
+    "Oneway", CALCULATE(COUNTROWS(Customer), CROSSFILTER(Sales[CustomerKey], Customer[CustomerKey], ONEWAY)),
+    "None", CALCULATE(COUNTROWS(Customer), CROSSFILTER(Sales[CustomerKey], Customer[CustomerKey], NONE)))
+ORDER BY Product[Brand]

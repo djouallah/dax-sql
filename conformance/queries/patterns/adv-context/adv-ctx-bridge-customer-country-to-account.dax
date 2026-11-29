@@ -1,0 +1,8 @@
+// note: Customer reaches AccountCustomer (one way, Customer is the one side) but not Account; CROSSFILTER BOTH on the bridge's account key lets it reach Account
+EVALUATE
+SUMMARIZECOLUMNS(Customer[Country],
+    "Accounts Plain", COUNTROWS(Account),
+    "Accounts Held", [Accounts Held Bridge],
+    "Bridge Rows", COUNTROWS(AccountCustomer),
+    "CF Account", ISCROSSFILTERED(Account[Account]))
+ORDER BY Customer[Country]

@@ -1,0 +1,2 @@
+// note: PREVIOUSMONTH of a multi-month selection is the month before the first
+EVALUATE ROW("rows", CALCULATE(COUNTROWS('Date'), PREVIOUSMONTH(DATESBETWEEN('Date'[Date], DATE(2024, 3, 15), DATE(2024, 5, 10)))), "first", CALCULATE(MIN('Date'[Date]), PREVIOUSMONTH(DATESBETWEEN('Date'[Date], DATE(2024, 3, 15), DATE(2024, 5, 10)))), "prevq", CALCULATE(COUNTROWS('Date'), PREVIOUSQUARTER(DATESBETWEEN('Date'[Date], DATE(2024, 3, 15), DATE(2024, 5, 10)))))

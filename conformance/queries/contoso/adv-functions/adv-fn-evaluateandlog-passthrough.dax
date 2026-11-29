@@ -1,0 +1,3 @@
+// note: EVALUATEANDLOG returns its value unchanged, with and without a label
+EVALUATE ADDCOLUMNS(VALUES(Product[Color]), "s", EVALUATEANDLOG([Sales Amount]), "l", EVALUATEANDLOG([Quantity], "qty", 5))
+ORDER BY Product[Color]

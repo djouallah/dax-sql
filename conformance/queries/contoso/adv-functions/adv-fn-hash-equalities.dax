@@ -1,0 +1,2 @@
+// note: HASH: text ignores case and trailing spaces, types matter (1, 1.0, TRUE, "1"), argument order matters
+EVALUATE ROW("case", HASH("abc") = HASH("ABC"), "trail", HASH("abc") = HASH("abc  "), "lead", HASH("abc") = HASH(" abc"), "int-text", HASH(1) = HASH("1"), "int-bool", HASH(1) = HASH(TRUE()), "order", HASH(1, 2) = HASH(2, 1), "same", HASH(1, "a") = HASH(1, "a"))

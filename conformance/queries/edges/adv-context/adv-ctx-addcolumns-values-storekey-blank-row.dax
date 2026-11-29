@@ -1,0 +1,4 @@
+// note: ADDCOLUMNS over VALUES(Store[StoreKey]) includes the blank row; its transition reaches the unknown stores' sales
+EVALUATE
+ADDCOLUMNS(VALUES(Store[StoreKey]), "Sales", [Sales Amount], "Lines", [Lines])
+ORDER BY Store[StoreKey]

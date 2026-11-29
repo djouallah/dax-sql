@@ -1,0 +1,4 @@
+// note: SAMEPERIODLASTYEAR of three separate days including 29 February: the days a year back
+EVALUATE CALCULATETABLE(ROW("n", COUNTROWS(SAMEPERIODLASTYEAR('Date'[Date])),
+    "list", CONCATENATEX(SAMEPERIODLASTYEAR('Date'[Date]), FORMAT('Date'[Date], "yyyy-mm-dd"), ",", 'Date'[Date], ASC), "py", [Sales PY]),
+    'Date'[Date] IN {dt"2024-01-10", dt"2024-02-29", dt"2024-03-31"})

@@ -1,0 +1,3 @@
+// note: ISAFTER with DESC: prices that come after 60 in descending order (lower prices)
+EVALUATE FILTER(VALUES(Product[Price]), ISAFTER(Product[Price], 60, DESC))
+ORDER BY Product[Price]

@@ -1,0 +1,3 @@
+// note: NATURALINNERJOIN of Store and StoreProfile (one-to-one): stores without a profile and the profile without a store drop
+EVALUATE SELECTCOLUMNS(NATURALINNERJOIN(Store, StoreProfile), "Store", [Store], "Manager", [Manager], "Floors", [Floors])
+ORDER BY [Store]

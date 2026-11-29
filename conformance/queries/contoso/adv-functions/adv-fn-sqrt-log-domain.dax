@@ -1,0 +1,2 @@
+// note: SQRT, LN, LOG and LOG10 at and outside their domains
+EVALUATE ROW("sqrt-1", IFERROR(SQRT(-1), -999), "ln0", IFERROR(LN(0), -999), "log8 2", LOG(8, 2), "log default", LOG(1000), "log10", LOG10(0.001), "logbase1", IFERROR(LOG(8, 1), -999), "exp blank", EXP(BLANK()), "sqrtpi", SQRTPI(2))

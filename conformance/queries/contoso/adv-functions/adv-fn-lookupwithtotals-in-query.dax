@@ -1,0 +1,3 @@
+// note: LOOKUPWITHTOTALS is a visual-calculation function: a DAX query rejects it
+// expect: error
+EVALUATE ADDCOLUMNS(VALUES(Product[Color]), "x", LOOKUPWITHTOTALS([Sales Amount], Product[Color], "Red"))

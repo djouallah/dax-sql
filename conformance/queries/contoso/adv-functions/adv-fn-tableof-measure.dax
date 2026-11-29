@@ -1,0 +1,2 @@
+// note: TABLEOF of a measure: its home table
+EVALUATE ROW("rows", CALCULATE(COUNTROWS(TABLEOF([Sales Amount])), 'Date'[Year] = 2024), "name", NAMEOF(TABLEOF([Returned])))

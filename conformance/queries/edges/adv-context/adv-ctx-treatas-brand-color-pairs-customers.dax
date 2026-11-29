@@ -1,0 +1,6 @@
+// note: a two-column TREATAS on Product (brand, color) filters Sales, which reaches Customer both ways
+EVALUATE
+SUMMARIZECOLUMNS(Customer[Segment],
+    TREATAS({("Contoso", "Black"), ("Fabrikam", "Blue"), ("Ünïcorn", "Silver")}, Product[Brand], Product[Color]),
+    "Sales", [Sales Amount], "Customers", COUNTROWS(Customer))
+ORDER BY Customer[Segment]

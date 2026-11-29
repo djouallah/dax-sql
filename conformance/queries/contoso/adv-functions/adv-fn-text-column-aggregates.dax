@@ -1,0 +1,2 @@
+// note: aggregates over a text column: COUNT, COUNTA, MIN, MAX, MINA
+EVALUATE ROW("count", COUNT(Product[Name]), "counta", COUNTA(Product[Name]), "min", MIN(Product[Name]), "max", MAX(Product[Color]), "countblank", COUNTBLANK(Product[Color]))

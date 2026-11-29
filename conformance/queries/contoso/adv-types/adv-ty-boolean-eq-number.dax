@@ -1,0 +1,3 @@
+// note: a boolean compared with a number
+// expect: error
+EVALUATE ROW("a", TRUE() = 1)

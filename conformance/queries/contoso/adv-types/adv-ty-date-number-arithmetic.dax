@@ -1,0 +1,4 @@
+// note: a date minus a number across a leap day, date minus date (negative too), a datetime minus its date, and a number plus a date
+EVALUATE ROW("a", dt"2024-03-01" - 1, "b", dt"2024-01-01" - dt"2023-01-01", "c", DATE(2024, 1, 1) + TIME(6, 0, 0) - DATE(2024, 1, 1),
+    "d", dt"2024-01-01" - dt"2024-01-10", "e", INT(dt"2024-01-02" - dt"2024-01-01 12:00:00"), "f", dt"2024-01-31" + 29,
+    "g", 1 + dt"2024-02-28", "h", dt"2024-01-01" * 1 + 0.5, "i", dt"2024-01-01" * 2)

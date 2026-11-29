@@ -1,0 +1,4 @@
+// note: a measure blank at the total (ISINSCOPE): the total row is all-blank and removed
+DEFINE MEASURE Sales[LeafOnly] = IF(ISINSCOPE(Product[Color]), [Sales Amount])
+EVALUATE SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Product[Color], "t"), "x", [LeafOnly])
+ORDER BY [t], Product[Color]

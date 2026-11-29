@@ -1,0 +1,2 @@
+// note: SWITCH matches blank against 0 and empty text the way = does
+EVALUATE ROW("0 first", SWITCH(BLANK(), 0, "zero", "else"), "empty", SWITCH(BLANK(), "", "empty", "else"), "zero vs blank", SWITCH(0, BLANK(), "blank", "else"))

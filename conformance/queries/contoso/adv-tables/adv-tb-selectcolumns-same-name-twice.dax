@@ -1,0 +1,3 @@
+// note: SELECTCOLUMNS with the same name twice is rejected
+// expect: error
+EVALUATE SELECTCOLUMNS(Product, "x", Product[Name], "x", Product[Color])

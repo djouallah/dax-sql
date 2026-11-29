@@ -1,0 +1,4 @@
+// note: FORMAT of negatives that round to zero ("-0"), ties at the last digit (half away from zero, or binary), a tiny exponent
+EVALUATE ROW("a", FORMAT(-0.4, "0"), "b", FORMAT(-0.004, "0.00"), "c", FORMAT(-0.5, "0"), "d", FORMAT(0.5, "0"), "e", FORMAT(1.5, "0"),
+    "f", FORMAT(0.125, "0.00"), "g", FORMAT(0.375, "0.00"), "h", FORMAT(-0.125, "0.00"), "i", FORMAT(1E-20, "0.00E+00"), "j", FORMAT(-0.0, "0.0"),
+    "k", FORMAT(2.675, "0.00"), "l", FORMAT(1.005, "#,##0.00"))

@@ -1,0 +1,17 @@
+// note: eight nested table functions (FILTER, ADDCOLUMNS, SELECTCOLUMNS, TOPN, CALCULATETABLE)
+EVALUATE SELECTCOLUMNS(
+  FILTER(
+    ADDCOLUMNS(
+      TOPN(4,
+        FILTER(
+          ADDCOLUMNS(
+            CALCULATETABLE(
+              SELECTCOLUMNS(FILTER(ADDCOLUMNS(VALUES(Product[Name]), "s", [Sales Amount]), NOT ISBLANK([s])), "Name", Product[Name], "s", [s]),
+              REMOVEFILTERS(Product)),
+            "q", CALCULATE([Quantity]), "r", CALCULATE([Returned])),
+          [q] > 1),
+        [s], DESC),
+      "ratio", DIVIDE([s], [q])),
+    [ratio] > 10),
+  "n", [Name], "ratio", [ratio], "r", [r])
+ORDER BY [n]

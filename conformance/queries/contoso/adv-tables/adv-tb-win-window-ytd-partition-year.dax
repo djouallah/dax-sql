@@ -1,0 +1,5 @@
+// note: WINDOW running total by month PARTITIONBY year over ALLSELECTED, compared with TOTALYTD
+EVALUATE SUMMARIZECOLUMNS('Date'[Year], 'Date'[Month], "s", [Sales Amount],
+    "ytd", CALCULATE([Sales Amount], WINDOW(1, ABS, 0, REL, ALLSELECTED('Date'[Year], 'Date'[Month]), ORDERBY('Date'[Month]), PARTITIONBY('Date'[Year]))),
+    "tytd", [Sales YTD])
+ORDER BY 'Date'[Year], 'Date'[Month]

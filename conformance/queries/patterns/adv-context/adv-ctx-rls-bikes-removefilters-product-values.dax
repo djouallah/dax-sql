@@ -1,0 +1,7 @@
+// note: under Bikes, the role on Category reaches Product and Sales; REMOVEFILTERS() does not lift it
+// roles: Bikes
+EVALUATE
+ROW("Sales", [Sales Amount],
+    "Product Values", COUNTROWS(VALUES(Product[ProductKey])),
+    "Blank Product Sales", CALCULATE([Sales Amount], ISBLANK(Product[ProductKey])),
+    "Removefilters", CALCULATE([Sales Amount], REMOVEFILTERS()))

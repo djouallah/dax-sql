@@ -1,0 +1,6 @@
+// note: CALCULATE with FILTER(Sales, measure) as the filter: each Sales row transitions, then the kept rows filter the measure; and a FILTER over customer keys
+EVALUATE
+ROW("Rows Over 100", CALCULATE([Orders], FILTER(Sales, [Sales Amount] > 100)),
+    "Rows Over 100 Column", CALCULATE([Orders], FILTER(Sales, Sales[Amount] > 100)),
+    "Customers Over 1000", CALCULATE([Orders], FILTER(VALUES(Sales[CustomerKey]), [Sales Amount] > 1000)),
+    "Big Orders Measure", [Big Orders])

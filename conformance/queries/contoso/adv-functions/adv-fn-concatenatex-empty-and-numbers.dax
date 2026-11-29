@@ -1,0 +1,2 @@
+// note: CONCATENATEX of an empty table, of numbers and of blanks
+EVALUATE ROW("empty", ISBLANK(CONCATENATEX(FILTER(Product, Product[Price] > 5000), Product[Name], ",")), "nums", CONCATENATEX(Sales, Sales[Amount] / 3, ";", Sales[Amount], ASC), "blanks", CONCATENATEX(Staff, Staff[ManagerKey], ",", Staff[StaffKey], ASC))

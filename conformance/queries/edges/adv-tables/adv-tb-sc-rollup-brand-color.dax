@@ -1,0 +1,3 @@
+// note: two-level ROLLUPADDISSUBTOTAL of brand then color, blanks at both levels
+EVALUATE SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Product[Brand], "bt", Product[Color], "ct"), "q", [Total Quantity], "m", [Margin %])
+ORDER BY [bt], Product[Brand], [ct], Product[Color]

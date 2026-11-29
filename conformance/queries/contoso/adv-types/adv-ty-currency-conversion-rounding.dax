@@ -1,0 +1,3 @@
+// note: CURRENCY rounds to 4 decimals: at ties of either sign, below the 4th decimal, and of a text
+EVALUATE ROW("a", CURRENCY(1.23455), "b", CURRENCY(-1.23455), "c", CURRENCY(1.00005), "d", CURRENCY(1.00015), "e", CURRENCY(0.00004),
+    "f", CURRENCY(-0.00005), "g", CURRENCY("12.345678"), "h", CURRENCY(2.00025))

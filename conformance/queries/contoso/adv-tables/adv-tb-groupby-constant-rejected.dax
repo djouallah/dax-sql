@@ -1,0 +1,3 @@
+// note: GROUPBY with a constant expression instead of an aggregation over CURRENTGROUP() is rejected
+// expect: error
+EVALUATE GROUPBY(Sales, Product[Color], "x", 1)

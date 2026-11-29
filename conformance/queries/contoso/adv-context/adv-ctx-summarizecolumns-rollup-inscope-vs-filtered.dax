@@ -1,0 +1,10 @@
+// note: rollup rows: ISINSCOPE is false on a subtotal row, ISFILTERED stays true when an outer filter holds the column
+EVALUATE
+CALCULATETABLE(
+    SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Category[Category], "Is Cat Total", Product[Color], "Is Color Total"),
+        "Sales", [Sales Amount],
+        "In Scope Color", ISINSCOPE(Product[Color]),
+        "Filtered Color", ISFILTERED(Product[Color]),
+        "In Scope Cat", ISINSCOPE(Category[Category])),
+    Product[Color] IN {"Red", "Blue"})
+ORDER BY [Is Cat Total], Category[Category], [Is Color Total], Product[Color]

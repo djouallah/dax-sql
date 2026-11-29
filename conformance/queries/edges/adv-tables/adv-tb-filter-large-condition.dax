@@ -1,0 +1,4 @@
+// note: FILTER of a SUMMARIZECOLUMNS with a condition mixing measures, blanks, text length and CONTAINSSTRING
+EVALUATE FILTER(SUMMARIZECOLUMNS(Customer[Customer], Product[Brand], "q", [Total Quantity], "m", [Margin]),
+    ([q] > 10 && NOT ISBLANK([m]) && LEN(Customer[Customer]) > 3) || (ISBLANK(Product[Brand]) && [q] <> 0) || CONTAINSSTRING(Customer[Customer], "ö"))
+ORDER BY Customer[Customer], Product[Brand]

@@ -1,0 +1,5 @@
+// note: ADDCOLUMNS over a table variable: running share by sales descending computed with FILTER over the same variable
+EVALUATE VAR t = ADDCOLUMNS(VALUES(Subcategory[Subcategory]), "s", [Sales Amount])
+VAR tot = SUMX(t, [s])
+RETURN ADDCOLUMNS(t, "cum", VAR cur = [s] RETURN DIVIDE(SUMX(FILTER(t, [s] >= cur), [s]), tot))
+ORDER BY [s] DESC

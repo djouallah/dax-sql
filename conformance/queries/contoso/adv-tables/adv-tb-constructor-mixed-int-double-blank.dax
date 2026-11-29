@@ -1,0 +1,3 @@
+// note: a two-column table constructor mixing integer, decimal and blank
+EVALUATE ADDCOLUMNS({(1, "a"), (2.5, BLANK()), (BLANK(), "c")}, "x", [Value1] * 2, "y", [Value2] & "!")
+ORDER BY [Value1]

@@ -1,0 +1,2 @@
+// note: ISSTRING: text, empty text, a number, blank and a text column value
+EVALUATE ROW("s", ISSTRING("a"), "empty", ISSTRING(""), "n", ISSTRING(1), "b", ISSTRING(BLANK()), "col", ISSTRING(MAX(Product[Name])), "concat", ISSTRING(1 & ""))

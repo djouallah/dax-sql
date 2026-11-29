@@ -1,0 +1,2 @@
+// note: EDATE clamps month ends: Jan 31 + 1, Feb 29 + 12, Mar 31 - 1, fractions, time kept or dropped
+EVALUATE ROW("jan31", EDATE(DATE(2024, 1, 31), 1), "feb29", EDATE(DATE(2024, 2, 29), 12), "mar31", EDATE(DATE(2024, 3, 31), -1), "frac", EDATE(DATE(2024, 1, 15), 1.9), "time", EDATE(DATE(2024, 1, 15) + TIME(12, 0, 0), 1), "blank", EDATE(BLANK(), 1))

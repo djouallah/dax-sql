@@ -1,0 +1,2 @@
+// note: DATEDIFF with a blank start or end
+EVALUATE ROW("start", DATEDIFF(BLANK(), DATE(2024, 1, 1), YEAR), "end", DATEDIFF(DATE(2024, 1, 1), BLANK(), DAY), "both", ISBLANK(DATEDIFF(BLANK(), BLANK(), DAY)))

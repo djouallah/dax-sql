@@ -1,0 +1,4 @@
+// note: DATEDIFF from order to delivery in every interval, summed over all lines
+EVALUATE ROW("d", SUMX(Sales, DATEDIFF(Sales[Order Date], Sales[Delivery Date], DAY)), "w", SUMX(Sales, DATEDIFF(Sales[Order Date], Sales[Delivery Date], WEEK)),
+    "m", SUMX(Sales, DATEDIFF(Sales[Order Date], Sales[Delivery Date], MONTH)), "q", SUMX(Sales, DATEDIFF(Sales[Order Date], Sales[Delivery Date], QUARTER)),
+    "y", SUMX(Sales, DATEDIFF(Sales[Order Date], Sales[Delivery Date], YEAR)), "h", SUMX(Sales, DATEDIFF(Sales[Order Date], Sales[Delivery Date], HOUR)))

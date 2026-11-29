@@ -1,0 +1,7 @@
+// note: as filter-args-outer-context-intersect, in SUMMARIZECOLUMNS cells: the filter arguments now see the cell's color, intersect with Color = "Red" and replace the cell's color
+EVALUATE
+SUMMARIZECOLUMNS(Product[Color],
+    "Both", CALCULATE([Sales Amount], FILTER(VALUES(Product[Color]), [Sales Amount] > 100), Product[Color] = "Red"),
+    "Values Only", CALCULATE([Sales Amount], FILTER(VALUES(Product[Color]), [Sales Amount] > 100)),
+    "All Only", CALCULATE([Sales Amount], FILTER(ALL(Product[Color]), [Sales Amount] > 100)))
+ORDER BY Product[Color]

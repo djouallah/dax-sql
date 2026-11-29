@@ -1,0 +1,5 @@
+// note: RANK SKIP and DENSE by list price descending over ALL (the blank row included, ranked last), with ties
+EVALUATE ADDCOLUMNS(ALL(Product[ProductKey], Product[List Price]),
+    "skip", RANK(SKIP, ALL(Product[ProductKey], Product[List Price]), ORDERBY(Product[List Price], DESC)),
+    "dense", RANK(DENSE, ALL(Product[ProductKey], Product[List Price]), ORDERBY(Product[List Price], DESC)))
+ORDER BY [skip], Product[ProductKey]

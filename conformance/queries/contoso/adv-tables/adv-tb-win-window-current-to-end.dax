@@ -1,0 +1,3 @@
+// note: WINDOW(0, REL, -1, ABS): from the current name to the last, a reverse running total
+EVALUATE ADDCOLUMNS(VALUES(Product[Name]), "rest", CALCULATE([Sales Amount], WINDOW(0, REL, -1, ABS, ALL(Product[Name]), ORDERBY(Product[Name]))))
+ORDER BY Product[Name]

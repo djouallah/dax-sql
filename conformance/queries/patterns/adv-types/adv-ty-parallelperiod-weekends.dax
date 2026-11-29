@@ -1,0 +1,3 @@
+// note: PARALLELPERIOD a year and a quarter back from the weekend days of two months: whole periods
+EVALUATE CALCULATETABLE(ROW("pp", COUNTROWS(PARALLELPERIOD('Date'[Date], -1, YEAR)), "s", [Sales PY Parallel], "pq", COUNTROWS(PARALLELPERIOD('Date'[Date], -1, QUARTER)),
+    "pqs", [Sales PQ Parallel]), 'Date'[Year] = 2024, 'Date'[Working Day] = FALSE(), 'Date'[Month] IN {2, 8})

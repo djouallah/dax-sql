@@ -1,0 +1,4 @@
+// note: a measure in ADDCOLUMNS inside GENERATE transitions both row contexts (category and name)
+EVALUATE
+GENERATE(VALUES(Category[Category]), ADDCOLUMNS(VALUES(Product[Color]), "s", [Sales Amount], "n", [Product Count]))
+ORDER BY Category[Category], Product[Color]

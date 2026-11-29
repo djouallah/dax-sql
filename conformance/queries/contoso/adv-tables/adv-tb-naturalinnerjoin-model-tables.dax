@@ -1,0 +1,3 @@
+// note: NATURALINNERJOIN of Product and Category, joined through their relationship
+EVALUATE SELECTCOLUMNS(NATURALINNERJOIN(Product, Category), "Name", [Name], "Category", [Category])
+ORDER BY [Name]

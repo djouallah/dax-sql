@@ -1,0 +1,4 @@
+// note: WINDOW running quantity by product name within each brand
+EVALUATE ADDCOLUMNS(ALLNOBLANKROW(Product[Brand], Product[Product]),
+    "cum", CALCULATE([Total Quantity], WINDOW(1, ABS, 0, REL, ALLNOBLANKROW(Product[Brand], Product[Product]), ORDERBY(Product[Product]), PARTITIONBY(Product[Brand]))))
+ORDER BY Product[Brand], Product[Product]

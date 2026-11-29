@@ -1,0 +1,3 @@
+// note: DATATABLE with BLANK() values in typed columns
+EVALUATE ADDCOLUMNS(DATATABLE("i", INTEGER, "s", STRING, "d", DATETIME, {{1, BLANK(), "2024-01-01"}, {BLANK(), "b", BLANK()}}), "i1", [i] + 1, "ds", ISBLANK([d]))
+ORDER BY [i]

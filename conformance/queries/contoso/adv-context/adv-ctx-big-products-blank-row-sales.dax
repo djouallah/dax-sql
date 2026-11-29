@@ -1,0 +1,7 @@
+// note: grouped by Big Products' name, the blank row holds the sales of the cheaper products; filtering it with ISBLANK reaches them
+EVALUATE
+ROW("Blank Row Sales", CALCULATE([Sales Amount], ISBLANK('Big Products'[Name])),
+    "Allnoblankrow", CALCULATE([Sales Amount], ALLNOBLANKROW('Big Products')),
+    "Filter Distinct", CALCULATE([Sales Amount], DISTINCT('Big Products'[ProductKey])),
+    "Filter Values", CALCULATE([Sales Amount], VALUES('Big Products'[ProductKey])),
+    "Not Road Bike", CALCULATE([Sales Amount], 'Big Products'[Name] <> "Road Bike"))

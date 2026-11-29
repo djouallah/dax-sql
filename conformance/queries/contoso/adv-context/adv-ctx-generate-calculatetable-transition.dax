@@ -1,0 +1,6 @@
+// note: GENERATE's second table: CALCULATETABLE turns the color row into a filter (the customers who bought it); a bare VALUES ignores the row
+EVALUATE
+VAR WithTransition = SELECTCOLUMNS(GENERATE(VALUES(Product[Color]), CALCULATETABLE(VALUES(Customer[Customer]), CROSSFILTER(Sales[CustomerKey], Customer[CustomerKey], BOTH))), "Color", Product[Color], "Customer", Customer[Customer], "Kind", "transition")
+VAR WithoutTransition = SELECTCOLUMNS(GENERATE(VALUES(Product[Color]), VALUES(Customer[Customer])), "Color", Product[Color], "Customer", Customer[Customer], "Kind", "plain")
+RETURN UNION(WithTransition, WithoutTransition)
+ORDER BY [Kind], [Color], [Customer]

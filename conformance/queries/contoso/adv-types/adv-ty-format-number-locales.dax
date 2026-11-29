@@ -1,0 +1,4 @@
+// note: FORMAT of numbers with a locale: currency symbols and placement, Swiss grouping, French percent, German General Number
+EVALUATE ROW("a", FORMAT(1234.5, "Currency", "en-GB"), "b", FORMAT(1234.5, "Currency", "ja-JP"), "c", FORMAT(1234.5, "Standard", "fr-CH"),
+    "d", FORMAT(0.25, "Percent", "fr-FR"), "e", FORMAT(-1234.5, "Currency", "de-DE"), "f", FORMAT(1234.5, "General Number", "de-DE"),
+    "g", FORMAT(1234567.5, "#,##0.0", "en-IN"))

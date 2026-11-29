@@ -1,0 +1,2 @@
+// note: FIND is case-sensitive, takes no wildcards, start positions, empty and blank
+EVALUATE ROW("case", FIND("B", "aBc"), "nocase", FIND("b", "aBc", 1, 0), "wild", FIND("?", "a?c", 1, 0), "start", FIND("a", "aaa", 3), "empty", FIND("", "abc"), "blank within", FIND("a", BLANK(), 1, -1), "num", FIND(3, 12345))

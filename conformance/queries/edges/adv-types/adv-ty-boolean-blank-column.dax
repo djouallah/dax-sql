@@ -1,0 +1,4 @@
+// note: a boolean column with blanks: as a filter, under NOT, against FALSE with = and ==, ISBLANK, and IF
+EVALUATE ROW("true", COUNTROWS(FILTER(Sales, Sales[Promo])), "not", COUNTROWS(FILTER(Sales, NOT Sales[Promo])), "eqfalse", COUNTROWS(FILTER(Sales, Sales[Promo] = FALSE())),
+    "strictfalse", COUNTROWS(FILTER(Sales, Sales[Promo] == FALSE())), "blank", COUNTROWS(FILTER(Sales, ISBLANK(Sales[Promo]))),
+    "if", SUMX(Sales, IF(Sales[Promo], 1, 0)), "calc", CALCULATE(COUNTROWS(Sales), Sales[Promo] = FALSE()))

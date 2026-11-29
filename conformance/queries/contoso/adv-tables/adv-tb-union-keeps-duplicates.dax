@@ -1,0 +1,2 @@
+// note: UNION keeps duplicate rows
+EVALUATE UNION(VALUES(Product[Color]), VALUES(Product[Color]), {"Red"})

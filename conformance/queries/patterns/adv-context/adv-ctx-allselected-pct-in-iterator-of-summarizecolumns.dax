@@ -1,0 +1,9 @@
+// note: Context Pct Of Selected (ALLSELECTED()) evaluated inside a query iterator over subcategories, within a SUMMARIZECOLUMNS cell by category with a color filter
+DEFINE
+    MEASURE Sales[Best Sub Pct] = MAXX(VALUES(Subcategory[Subcategory]), [Context Pct Of Selected])
+EVALUATE
+SUMMARIZECOLUMNS(Category[Category],
+    TREATAS({"Red", "Black"}, Product[Color]),
+    "Pct", [Context Pct Of Selected],
+    "Best Sub Pct", [Best Sub Pct])
+ORDER BY Category[Category]

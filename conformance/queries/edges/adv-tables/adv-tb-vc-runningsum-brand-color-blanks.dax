@@ -1,0 +1,16 @@
+// note: visual calculation, brand then color, blanks at both levels: RUNNINGSUM in the visual order
+DEFINE
+	COLUMN 'V'[calc] = RUNNINGSUM([q])
+	TABLE 'V' =
+		SELECTCOLUMNS(
+			SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Product[Brand], "T1", Product[Color], "T2"), "q", [Total Quantity]),
+			"brand", Product[Brand], "T1", [T1], "color", Product[Color], "T2", [T2], "q", [q]
+		)
+		WITH VISUAL SHAPE
+		AXIS rows
+			GROUP [brand] TOTAL [T1]
+			GROUP [color] TOTAL [T2]
+			ORDER BY [brand] ASC, [color] ASC
+		DENSIFY "IsDensifiedRow"
+EVALUATE 'V'
+ORDER BY 'V'[T1], 'V'[brand], 'V'[T2], 'V'[color]

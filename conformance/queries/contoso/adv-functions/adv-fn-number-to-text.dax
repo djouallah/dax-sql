@@ -1,0 +1,2 @@
+// note: implicit number-to-text conversion with &: precision, large, small, currency, dates
+EVALUATE ROW("third", "" & 1 / 3, "float", "" & (0.1 + 0.2), "big", "" & 1E+20, "small", "" & 1E-7, "cur", "" & CURRENCY(1.23456), "date", "" & DATE(2024, 2, 29), "dt", "" & (DATE(2024, 2, 29) + TIME(13, 5, 0)), "bool", "" & TRUE())

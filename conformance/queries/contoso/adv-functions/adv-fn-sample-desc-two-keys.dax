@@ -1,0 +1,3 @@
+// note: SAMPLE ordered by two columns, descending price
+EVALUATE SAMPLE(2, Product, Product[Price], DESC, Product[Name], ASC)
+ORDER BY Product[Price] DESC

@@ -1,0 +1,4 @@
+// note: Big Customers iterates Customer, which the brand filters through Sales both ways; each customer's sales are then for that brand only
+EVALUATE
+SUMMARIZECOLUMNS(Product[Brand], "Big Customers", [Big Customers], "Avg Per Customer", [Avg Per Customer], "Customers", [Customers])
+ORDER BY Product[Brand]

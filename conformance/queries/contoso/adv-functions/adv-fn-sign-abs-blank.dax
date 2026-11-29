@@ -1,0 +1,2 @@
+// note: SIGN and ABS of blank and of tiny values
+EVALUATE ROW("sign b", SIGN(BLANK()), "abs b", ABS(BLANK()), "isb", ISBLANK(ABS(BLANK())), "sign tiny", SIGN(-1E-300), "abs cur", ABS(CURRENCY(-1.23456)))

@@ -1,0 +1,4 @@
+// note: RANKX over ALLSELECTED brands under a category filter, the model measure and an inline ascending DENSE rank
+EVALUATE SUMMARIZECOLUMNS(Product[Brand], TREATAS({"Bikes"}, Category[Category]), "s", [Sales Amount], "r", [Context Brand Rank],
+    "r2", RANKX(ALLSELECTED(Product[Brand]), [Sales Amount], , ASC, DENSE))
+ORDER BY Product[Brand]

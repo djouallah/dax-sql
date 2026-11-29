@@ -1,0 +1,7 @@
+// note: ALL on the fact's foreign key column removes a filter on that column only; the filter on the dimension still reaches Sales over the relationship
+EVALUATE
+SUMMARIZECOLUMNS(Product[Color],
+    "All Key", CALCULATE([Sales Amount], ALL(Sales[ProductKey])),
+    "All Product Key", CALCULATE([Sales Amount], ALL(Product[ProductKey])),
+    "All Sales", CALCULATE([Sales Amount], ALL(Sales)))
+ORDER BY Product[Color]

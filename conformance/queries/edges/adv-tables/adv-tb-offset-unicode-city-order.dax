@@ -1,0 +1,3 @@
+// note: OFFSET(1) by city: the next city in Power BI's collation (accents, the empty and blank cities)
+EVALUATE ADDCOLUMNS(VALUES(Customer[City]), "next", MAXX(OFFSET(1, ALL(Customer[City]), ORDERBY(Customer[City])), Customer[City]))
+ORDER BY Customer[City]

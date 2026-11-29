@@ -1,0 +1,8 @@
+// note: a query column is computed without the query's filters; grouping by it and filtering on it
+DEFINE
+    COLUMN Product[Units] = CALCULATE(SUM(Sales[Qty]))
+EVALUATE
+CALCULATETABLE(
+    SUMMARIZECOLUMNS(Product[Units], "Products", [Product Count], "Sales", [Sales Amount]),
+    'Date'[Year] = 2023)
+ORDER BY Product[Units]

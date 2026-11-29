@@ -1,0 +1,4 @@
+// note: UPPER, LOWER, LEN, TRIM and LEFT over accented, padded, numeric, empty and blank customer names
+EVALUATE SELECTCOLUMNS(Customer, "k", Customer[CustomerKey], "u", UPPER(Customer[Customer]), "l", LOWER(Customer[City]), "n", LEN(Customer[Customer]),
+    "t", LEN(TRIM(Customer[Customer])), "first", LEFT(Customer[Customer], 1))
+ORDER BY [k]

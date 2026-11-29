@@ -1,0 +1,4 @@
+// note: RANKX with the value parameter: where 1000, 1600 and 0 would rank among the product sales
+EVALUATE ROW("r1000", RANKX(ALL(Product[Name]), [Sales Amount], 1000), "r1600", RANKX(ALL(Product[Name]), [Sales Amount], 1600),
+    "r1600d", RANKX(ALL(Product[Name]), [Sales Amount], 1600, DESC, DENSE), "r0asc", RANKX(ALL(Product[Name]), [Sales Amount], 0, ASC),
+    "r9999", RANKX(ALL(Product[Name]), [Sales Amount], 9999))

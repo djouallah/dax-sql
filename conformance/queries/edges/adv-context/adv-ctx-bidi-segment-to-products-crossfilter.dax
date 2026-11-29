@@ -1,0 +1,7 @@
+// note: a segment reaches Product only if Sales-Product is opened both ways; orphan product keys reach Product's blank row
+EVALUATE
+SUMMARIZECOLUMNS(Customer[Segment],
+    "Products Plain", COUNTROWS(Product),
+    "Products Both", CALCULATE(COUNTROWS(Product), CROSSFILTER(Sales[ProductKey], Product[ProductKey], BOTH)),
+    "Product Values Both", CALCULATE(COUNTROWS(VALUES(Product[ProductKey])), CROSSFILTER(Sales[ProductKey], Product[ProductKey], BOTH)))
+ORDER BY Customer[Segment]

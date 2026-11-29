@@ -1,0 +1,4 @@
+// note: division by zero and by blank: / gives infinity (not an error), DIVIDE gives blank or the alternate, a blank numerator
+EVALUATE ROW("a", ISERROR(1 / 0), "b", 1 / 0 > 1E308, "c", DIVIDE(0, 0), "d", ISBLANK(DIVIDE(1, 0)), "e", DIVIDE(1, BLANK(), 7),
+    "f", -1 / 0 < -1E308, "g", DIVIDE(BLANK(), 0, 5), "h", DIVIDE(BLANK(), 2), "i", DIVIDE(0, 5, 9), "j", BLANK() / 2,
+    "k", ISBLANK(BLANK() / BLANK()), "l", ISERROR(0 / 0))

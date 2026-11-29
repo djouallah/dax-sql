@@ -1,0 +1,8 @@
+// note: with CROSSFILTER BOTH between Sales and Customer, a filter on the product name crossfilters Customer, and SELECTEDVALUE sees the cities reached
+EVALUATE
+ADDCOLUMNS(VALUES(Product[Name]),
+    "CF City", CALCULATE(ISCROSSFILTERED(Customer[City]), CROSSFILTER(Sales[CustomerKey], Customer[CustomerKey], BOTH)),
+    "CF City Plain", ISCROSSFILTERED(Customer[City]),
+    "One City", CALCULATE(SELECTEDVALUE(Customer[City], "many"), CROSSFILTER(Sales[CustomerKey], Customer[CustomerKey], BOTH)),
+    "Customers", CALCULATE(COUNTROWS(Customer), CROSSFILTER(Sales[CustomerKey], Customer[CustomerKey], BOTH)))
+ORDER BY Product[Name]

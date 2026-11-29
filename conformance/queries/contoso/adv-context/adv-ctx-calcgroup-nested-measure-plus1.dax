@@ -1,0 +1,8 @@
+// note: Scale plus1 applied to a measure that references two measures (Return Rate = Returned / Quantity): is the item applied to the inner references as well
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year],
+    "Rate", [Return Rate],
+    "Rate Plus1", CALCULATE([Return Rate], 'Scale'[Scale] = "plus1"),
+    "Returned Plus1", CALCULATE([Returned], 'Scale'[Scale] = "plus1"),
+    "Quantity Plus1", CALCULATE([Quantity], 'Scale'[Scale] = "plus1"))
+ORDER BY 'Date'[Year]

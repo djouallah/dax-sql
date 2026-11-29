@@ -1,0 +1,3 @@
+// note: equality of doubles that differ in the last bits (0.1 + 0.2 and 0.3): exact or within a tolerance
+EVALUATE ROW("a", 0.1 + 0.2 = 0.3, "b", 0.1 + 0.2 == 0.3, "c", 1 / 3 * 3 = 1, "d", 1E15 + 0.3 = 1E15, "e", 0.1 * 3 - 0.3,
+    "f", (0.1 + 0.2) - 0.3 = 0, "g", 1 - 0.9 = 0.1, "h", IF(0.1 + 0.2 > 0.3, "gt", "le"), "i", 0.1 + 0.2 IN {0.3})

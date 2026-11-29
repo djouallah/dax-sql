@@ -1,0 +1,4 @@
+// note: a product name with a trailing space and one with a leading space, filtered by the name with and without the space
+EVALUATE ROW("a", CALCULATE(COUNTROWS(Product), Product[Product] = "Desk Fan"), "b", CALCULATE(COUNTROWS(Product), Product[Product] = "Desk Fan "),
+    "c", COUNTROWS(FILTER(Product, Product[Product] == "Desk Fan")), "d", CALCULATE(COUNTROWS(Product), Product[Product] = "Spaced Lamp"),
+    "e", CALCULATE(COUNTROWS(Store), Store[Store] = "Sydney Harbour"), "f", COUNTROWS(FILTER(Product, Product[Product] IN {"Desk Fan"})))

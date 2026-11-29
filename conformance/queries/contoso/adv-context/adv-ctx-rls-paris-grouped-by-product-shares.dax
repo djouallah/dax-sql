@@ -1,0 +1,8 @@
+// note: under Paris, a share of all sales: ALL(Sales) still sees only Paris rows
+// roles: Paris
+EVALUATE
+SUMMARIZECOLUMNS(Product[Name],
+    "Sales", [Sales Amount],
+    "Share", DIVIDE([Sales Amount], [All Sales]),
+    "Share Of Category", [Share of Category])
+ORDER BY Product[Name]

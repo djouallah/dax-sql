@@ -1,0 +1,15 @@
+// note: visual calculation: MOVINGAVERAGE over two rows of a measure blank for some names
+DEFINE
+	COLUMN 'V'[calc] = MOVINGAVERAGE([r], 2)
+	TABLE 'V' =
+		SELECTCOLUMNS(
+			SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Product[Name], "T"), "s", [Sales Amount], "r", [Returned]),
+			"name", Product[Name], "T", [T], "s", [s], "r", [r]
+		)
+		WITH VISUAL SHAPE
+		AXIS rows
+			GROUP [name] TOTAL [T]
+			ORDER BY [name] ASC
+		DENSIFY "IsDensifiedRow"
+EVALUATE 'V'
+ORDER BY 'V'[T], 'V'[name]

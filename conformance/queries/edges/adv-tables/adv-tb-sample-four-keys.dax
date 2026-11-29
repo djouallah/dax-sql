@@ -1,0 +1,3 @@
+// note: SAMPLE(4) of the product keys: which rows it picks
+EVALUATE SAMPLE(4, ALLNOBLANKROW(Product[ProductKey]), Product[ProductKey], ASC)
+ORDER BY Product[ProductKey]

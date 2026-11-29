@@ -1,0 +1,4 @@
+// note: GROUPBY over GROUPBY: city and color totals, then per city the best color total and the count of colors
+EVALUATE GROUPBY(GROUPBY(Sales, Customer[City], Product[Color], "s", SUMX(CURRENTGROUP(), Sales[Amount])),
+    Customer[City], "best", MAXX(CURRENTGROUP(), [s]), "colors", COUNTX(CURRENTGROUP(), [s]))
+ORDER BY Customer[City]

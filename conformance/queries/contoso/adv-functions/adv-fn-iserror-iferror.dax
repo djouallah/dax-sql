@@ -1,0 +1,2 @@
+// note: ISERROR and IFERROR on conversion errors, ERROR(), infinity and blank
+EVALUATE ROW("value", ISERROR(VALUE("x")), "error", ISERROR(ERROR("boom")), "inf", ISERROR(1 / 0), "blank", ISERROR(BLANK()), "iferror blank", ISBLANK(IFERROR(BLANK(), 1)), "iferror", IFERROR(ERROR("boom"), 7), "date", ISERROR(DATEVALUE("2024-02-30")))

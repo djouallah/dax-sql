@@ -1,0 +1,2 @@
+// note: MID past the end, longer than the text, on a number and on blank
+EVALUATE ROW("past", MID("abc", 5, 2), "long", MID("abc", 2, 100), "num", MID(12345, 2, 2), "blank", MID(BLANK(), 1, 1), "zero len", MID("abc", 1, 0), "dec", MID("abcdef", 2.7, 2.2))

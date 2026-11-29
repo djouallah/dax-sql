@@ -1,0 +1,3 @@
+// note: DATESINPERIOD from a date past either end of the date table: only the days inside it
+EVALUATE ROW("a", COUNTROWS(DATESINPERIOD('Date'[Date], dt"2025-01-15", -1, MONTH)), "b", COUNTROWS(DATESINPERIOD('Date'[Date], dt"2022-12-15", 1, MONTH)),
+    "c", MINX(DATESINPERIOD('Date'[Date], dt"2025-01-15", -1, MONTH), 'Date'[Date]), "d", COUNTROWS(DATESINPERIOD('Date'[Date], dt"2030-01-01", -1, YEAR)))

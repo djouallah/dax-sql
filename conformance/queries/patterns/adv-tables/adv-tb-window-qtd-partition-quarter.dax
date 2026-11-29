@@ -1,0 +1,4 @@
+// note: WINDOW running total by YearMonth PARTITIONBY quarter over ALLSELECTED, one year
+EVALUATE SUMMARIZECOLUMNS('Date'[Quarter], 'Date'[YearMonth], TREATAS({2023}, 'Date'[Year]), "s", [Sales Amount],
+    "qtd", CALCULATE([Sales Amount], WINDOW(1, ABS, 0, REL, ALLSELECTED('Date'[Quarter], 'Date'[YearMonth]), ORDERBY('Date'[YearMonth]), PARTITIONBY('Date'[Quarter]))))
+ORDER BY 'Date'[YearMonth]

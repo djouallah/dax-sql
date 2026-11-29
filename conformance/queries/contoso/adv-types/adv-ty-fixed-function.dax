@@ -1,0 +1,3 @@
+// note: FIXED with decimals, negative decimals, no commas, at ties and by default
+EVALUATE ROW("a", FIXED(1234.567, 1), "b", FIXED(1234.567, -1), "c", FIXED(1234.567, 2, TRUE()), "d", FIXED(-0.5, 0), "e", FIXED(2.5, 0),
+    "f", FIXED(0.125, 2), "g", FIXED(1234567.891), "h", FIXED(-1234.5, 1, FALSE()), "i", FIXED(-0.04, 1))

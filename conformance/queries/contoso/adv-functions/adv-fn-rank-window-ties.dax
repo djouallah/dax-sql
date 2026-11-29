@@ -1,0 +1,6 @@
+// note: RANK with ties under SKIP and DENSE, and blanks last
+EVALUATE ADDCOLUMNS(ALL(Customer[Customer]),
+    "skip", RANK(SKIP, ALL(Customer[Customer]), ORDERBY(CALCULATE(MAX(Customer[City])), ASC)),
+    "dense", RANK(DENSE, ALL(Customer[Customer]), ORDERBY(CALCULATE(MAX(Customer[City])), ASC)),
+    "sales", RANK(DENSE, ALL(Customer[Customer]), ORDERBY([Sales Amount], DESC), LAST))
+ORDER BY Customer[Customer]

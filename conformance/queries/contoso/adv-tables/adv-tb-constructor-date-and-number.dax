@@ -1,0 +1,3 @@
+// note: a table constructor mixing a date and a number in one column
+EVALUATE ADDCOLUMNS({DATE(2024, 1, 1), 1}, "plus", [Value] + 1)
+ORDER BY [Value]

@@ -1,0 +1,7 @@
+// note: grouped by name, Color has one value by cross-filtering but no filter of its own: HASONEVALUE true, HASONEFILTER and ISFILTERED false
+EVALUATE
+SUMMARIZECOLUMNS(Product[Name],
+    "HOV", HASONEVALUE(Product[Color]), "HOF", HASONEFILTER(Product[Color]),
+    "ISF", ISFILTERED(Product[Color]), "SV", SELECTEDVALUE(Product[Color]),
+    "Category", SELECTEDVALUE(Category[Category], "none"))
+ORDER BY Product[Name]

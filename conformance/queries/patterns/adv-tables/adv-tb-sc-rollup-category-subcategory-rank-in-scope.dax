@@ -1,0 +1,4 @@
+// note: two-level ROLLUPADDISSUBTOTAL with a rank measure that switches on ISINSCOPE, one year
+EVALUATE SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Category[Category], "t1", Subcategory[Subcategory], "t2"), TREATAS({2023}, 'Date'[Year]),
+    "s", [Sales Amount], "r", [Subcategory Rank In Scope])
+ORDER BY [t1], Category[Category], [t2], Subcategory[Subcategory]

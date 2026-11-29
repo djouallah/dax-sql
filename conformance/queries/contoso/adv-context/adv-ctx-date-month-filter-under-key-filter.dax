@@ -1,0 +1,8 @@
+// note: an outer filter on 'Date'[Date] (a month of days) and an inner filter on Year: the inner year replaces only Year, the days stay
+EVALUATE
+CALCULATETABLE(
+    ROW("Days", [Sales Amount],
+        "Year 2023", CALCULATE([Sales Amount], 'Date'[Year] = 2023),
+        "All Years", CALCULATE([Sales Amount], ALL('Date'[Year])),
+        "All Date", CALCULATE([Sales Amount], ALL('Date'))),
+    DATESBETWEEN('Date'[Date], DATE(2024, 2, 1), DATE(2024, 2, 29)))

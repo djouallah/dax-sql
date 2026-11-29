@@ -1,0 +1,4 @@
+// note: DATEDIFF in seconds between datetimes with fractions of a second
+EVALUATE ROW("a", DATEDIFF(DATE(2024, 1, 1), DATE(2024, 1, 1) + 1.5 / 86400, SECOND),
+    "b", DATEDIFF(DATE(2024, 1, 1) + 0.4 / 86400, DATE(2024, 1, 1) + 1.4 / 86400, SECOND),
+    "c", DATEDIFF(DATE(2024, 1, 1) + 59.6 / 86400, DATE(2024, 1, 1) + 60 / 86400, MINUTE))

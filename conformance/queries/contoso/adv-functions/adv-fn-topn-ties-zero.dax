@@ -1,0 +1,2 @@
+// note: TOPN keeps ties, TOPN 0 and a negative count return nothing
+EVALUATE ROW("ties", COUNTROWS(TOPN(1, Product, Product[Color], ASC)), "zero", COUNTROWS(TOPN(0, Product, Product[Price])), "neg", COUNTROWS(TOPN(-1, Product, Product[Price])), "dec", COUNTROWS(TOPN(2.7, Product, Product[Price])))

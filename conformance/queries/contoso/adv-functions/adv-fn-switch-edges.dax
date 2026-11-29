@@ -1,0 +1,2 @@
+// note: SWITCH with no match and no else, a blank value, SWITCH(TRUE()) order
+EVALUATE ROW("nomatch", ISBLANK(SWITCH(3, 1, "a", 2, "b")), "blank value", SWITCH(BLANK(), 0, "zero", BLANK(), "blank", "else"), "true", SWITCH(TRUE(), 1 > 2, "a", 2 > 1, "b", "c"), "text", SWITCH("B", "b", "lower", "B", "upper"))

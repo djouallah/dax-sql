@@ -1,0 +1,2 @@
+// note: ISDOUBLE: a double column value, a literal with decimals, an integer, a division of integers, a fixed decimal
+EVALUATE ROW("price", ISDOUBLE(MAX(Product[Price])), "lit", ISDOUBLE(1.5), "int", ISDOUBLE(1), "div", ISDOUBLE(10 / 5), "divide", ISDOUBLE(DIVIDE(10, 5)), "amount", ISDOUBLE(MAX(Sales[Amount])))

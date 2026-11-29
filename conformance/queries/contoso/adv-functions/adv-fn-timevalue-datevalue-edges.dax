@@ -1,0 +1,2 @@
+// note: TIMEVALUE and DATEVALUE of edge text: 24:00, AM/PM, month names, invalid days
+EVALUATE ROW("2400", IFERROR(TIMEVALUE("24:00"), BLANK()), "pm", TIMEVALUE("1:30 PM"), "am12", TIMEVALUE("12:15 AM"), "names", DATEVALUE("29 Feb 2024"), "iso", DATEVALUE("2024-02-29"), "bad", IFERROR(DATEVALUE("2023-02-29"), BLANK()), "dt", DATEVALUE("2024-02-29 13:45"))

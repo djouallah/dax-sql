@@ -1,0 +1,2 @@
+// note: ISAFTER with blank on either side and with negative numbers
+EVALUATE ROW("b0", ISAFTER(BLANK(), 0), "0b", ISAFTER(0, BLANK()), "neg-b", ISAFTER(-1, BLANK()), "bb", ISAFTER(BLANK(), BLANK()), "text", ISAFTER("b", "a"))

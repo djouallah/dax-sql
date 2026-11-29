@@ -1,0 +1,3 @@
+// note: FIRSTNONBLANK and LASTNONBLANK of dates against a measure, by year
+EVALUATE ADDCOLUMNS(VALUES('Date'[Year]), "first", CALCULATE(MIN('Date'[Date]), FIRSTNONBLANK('Date'[Date], [Sales Amount])), "last", CALCULATE(MAX('Date'[Date]), LASTNONBLANK('Date'[Date], [Returned])), "first val", FIRSTNONBLANKVALUE('Date'[Date], [Sales Amount]), "last val", LASTNONBLANKVALUE('Date'[Date], [Returned]))
+ORDER BY 'Date'[Year]

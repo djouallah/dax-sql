@@ -1,0 +1,2 @@
+// note: IPMT and PPMT at the first and last period, type 1, out of range
+EVALUATE ROW("ipmt1", IPMT(0.01, 1, 12, 1000), "ipmt1 t1", IPMT(0.01, 1, 12, 1000, 0, 1), "ppmt12", PPMT(0.01, 12, 12, 1000), "ipmt bad", IFERROR(IPMT(0.01, 13, 12, 1000), -1), "ispmt", ISPMT(0.01, 0, 12, 1000), "cumipmt t1", CUMIPMT(0.01, 12, 1000, 1, 12, 1))

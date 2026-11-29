@@ -1,0 +1,2 @@
+// note: PMT, FV, PV and NPER with a zero rate
+EVALUATE ROW("pmt", PMT(0, 12, 1200), "fv", FV(0, 12, -100), "pv", PV(0, 12, -100), "nper", NPER(0, -100, 1200), "pmt type1", PMT(0.01, 12, 1000, 0, 1), "fv type1", FV(0.01, 12, -100, -1000, 1))

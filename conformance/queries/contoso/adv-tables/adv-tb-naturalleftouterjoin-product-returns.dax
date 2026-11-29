@@ -1,0 +1,3 @@
+// note: NATURALLEFTOUTERJOIN of Product and Returns: products without returns kept with a blank quantity
+EVALUATE SELECTCOLUMNS(NATURALLEFTOUTERJOIN(Product, Returns), "Name", [Name], "Qty", [ReturnQty])
+ORDER BY [Name]

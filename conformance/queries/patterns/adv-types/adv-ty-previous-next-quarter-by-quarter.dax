@@ -1,0 +1,4 @@
+// note: PREVIOUSQUARTER, NEXTQUARTER and NEXTYEAR sales by year and quarter, at the table's ends too
+EVALUATE SUMMARIZECOLUMNS('Date'[Year], 'Date'[Quarter], "pq", CALCULATE([Sales Amount], PREVIOUSQUARTER('Date'[Date])),
+    "nq", CALCULATE([Sales Amount], NEXTQUARTER('Date'[Date])), "ny", CALCULATE([Sales Amount], NEXTYEAR('Date'[Date])))
+ORDER BY 'Date'[Year], 'Date'[Quarter]

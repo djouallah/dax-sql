@@ -1,0 +1,3 @@
+// note: NONVISUAL outside SUMMARIZECOLUMNS
+// expect: error
+EVALUATE CALCULATETABLE(VALUES(Product[Color]), NONVISUAL(TREATAS({"Red"}, Product[Color])))

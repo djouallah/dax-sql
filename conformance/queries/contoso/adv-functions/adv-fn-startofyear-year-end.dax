@@ -1,0 +1,3 @@
+// note: STARTOFYEAR and ENDOFYEAR with a year end date
+EVALUATE ADDCOLUMNS(VALUES('Date'[Year]), "start", CALCULATE(MIN('Date'[Date]), STARTOFYEAR('Date'[Date], "3/31")), "end", CALCULATE(MAX('Date'[Date]), ENDOFYEAR('Date'[Date], "3/31")))
+ORDER BY 'Date'[Year]

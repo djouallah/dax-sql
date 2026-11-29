@@ -1,0 +1,6 @@
+// note: ALLEXCEPT(Sales, Customer[City]) clears every filter on expanded Sales but the city; grouped by city and color, the color is cleared
+EVALUATE
+SUMMARIZECOLUMNS(Customer[City], Product[Color],
+    "Sales", [Sales Amount],
+    "City Only", CALCULATE([Sales Amount], ALLEXCEPT(Sales, Customer[City])))
+ORDER BY Customer[City], Product[Color]

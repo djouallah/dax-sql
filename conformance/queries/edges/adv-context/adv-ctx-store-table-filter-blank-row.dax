@@ -1,0 +1,8 @@
+// note: the Store table, VALUES(Store) and DISTINCT(Store) as CALCULATE filters: do they keep the blank row and with it the unknown stores' sales
+EVALUATE
+ROW("Total", [Sales Amount],
+    "Table", CALCULATE([Sales Amount], Store),
+    "Values", CALCULATE([Sales Amount], VALUES(Store)),
+    "Distinct", CALCULATE([Sales Amount], DISTINCT(Store)),
+    "Filter True", CALCULATE([Sales Amount], FILTER(Store, TRUE())),
+    "Filter All True", CALCULATE([Sales Amount], FILTER(ALL(Store), TRUE())))

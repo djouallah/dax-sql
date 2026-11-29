@@ -1,0 +1,4 @@
+// note: OFFSET(-1) ordered by Month Name (sorted by Month in the model): previous month's quantity within the year
+EVALUATE SUMMARIZECOLUMNS('Date'[Year], 'Date'[Month Name], "q", [Total Quantity],
+    "prev", CALCULATE([Total Quantity], OFFSET(-1, ALLSELECTED('Date'[Year], 'Date'[Month Name]), ORDERBY('Date'[Month Name]), PARTITIONBY('Date'[Year]))))
+ORDER BY 'Date'[Year], 'Date'[Month Name]

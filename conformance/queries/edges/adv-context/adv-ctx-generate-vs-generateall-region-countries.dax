@@ -1,0 +1,6 @@
+// note: GENERATE with RELATEDTABLE drops a region without countries; GENERATEALL keeps it with blanks
+EVALUATE
+VAR G = SELECTCOLUMNS(GENERATE(Region, SELECTCOLUMNS(RELATEDTABLE(Country), "Country", Country[Country])), "Region", Region[Region], "Country", [Country], "Kind", "generate")
+VAR GA = SELECTCOLUMNS(GENERATEALL(Region, SELECTCOLUMNS(RELATEDTABLE(Country), "Country", Country[Country])), "Region", Region[Region], "Country", [Country], "Kind", "generateall")
+RETURN UNION(G, GA)
+ORDER BY [Kind], [Region], [Country]

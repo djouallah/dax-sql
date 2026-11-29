@@ -1,0 +1,2 @@
+// note: SUMMARIZECOLUMNS whose only expression is BLANK(): every row is all-blank and removed, an empty table
+EVALUATE SUMMARIZECOLUMNS(Product[Color], "b", BLANK())

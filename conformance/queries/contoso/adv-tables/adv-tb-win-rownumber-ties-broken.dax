@@ -1,0 +1,4 @@
+// note: ROWNUMBER over ties of the ORDERBY (Alice and Chloe): the ties are broken by the relation's other columns
+DEFINE MEASURE Sales[Band] = ROUNDDOWN([Sales Amount], -3)
+EVALUATE ADDCOLUMNS(VALUES(Customer[Customer]), "rn", ROWNUMBER(ALL(Customer[Customer]), ORDERBY([Band], DESC)))
+ORDER BY [rn]

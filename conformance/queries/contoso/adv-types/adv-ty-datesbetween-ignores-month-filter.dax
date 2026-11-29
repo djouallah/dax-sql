@@ -1,0 +1,3 @@
+// note: DATESBETWEEN under a month filter: whether it returns the whole range or only the visible dates
+EVALUATE CALCULATETABLE(ROW("n", COUNTROWS(DATESBETWEEN('Date'[Date], dt"2024-01-01", dt"2024-12-31")), "s", CALCULATE([Sales Amount], DATESBETWEEN('Date'[Date], dt"2024-01-01", dt"2024-12-31"))),
+    'Date'[Month] = 1)

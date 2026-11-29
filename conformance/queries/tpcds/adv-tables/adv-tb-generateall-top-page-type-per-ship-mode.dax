@@ -1,0 +1,3 @@
+// note: GENERATEALL with TOPN(1) catalog page type by revenue per ship mode type
+EVALUATE GENERATEALL(VALUES('ship_mode'[sm_type]), TOPN(1, CALCULATETABLE(VALUES('catalog_page'[cp_type])), [Catalog Revenue], DESC, 'catalog_page'[cp_type], ASC))
+ORDER BY 'ship_mode'[sm_type]

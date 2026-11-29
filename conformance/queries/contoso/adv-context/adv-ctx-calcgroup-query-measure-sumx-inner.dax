@@ -1,0 +1,9 @@
+// note: a query measure iterating colors with a model measure inside, under Scale plus1: the item applies to the outer measure, and to the measure the iterator evaluates per row
+DEFINE
+    MEASURE Sales[Color Sum] = SUMX(VALUES(Product[Color]), [Sales Amount])
+    MEASURE Sales[Color Sum Inline] = SUMX(VALUES(Product[Color]), CALCULATE(SUM(Sales[Amount])))
+EVALUATE
+ROW("Plain", [Color Sum],
+    "Plus1", CALCULATE([Color Sum], 'Scale'[Scale] = "plus1"),
+    "Plus1 Inline", CALCULATE([Color Sum Inline], 'Scale'[Scale] = "plus1"),
+    "Plus1 Model", CALCULATE([Sales Amount], 'Scale'[Scale] = "plus1"))

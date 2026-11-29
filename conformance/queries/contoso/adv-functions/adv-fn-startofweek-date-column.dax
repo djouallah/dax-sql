@@ -1,0 +1,3 @@
+// note: STARTOFWEEK takes a calendar, not a date column
+// expect: error
+EVALUATE STARTOFWEEK('Date'[Date])

@@ -1,0 +1,6 @@
+// note: PARALLELPERIOD by a month back from mid-month, two quarters forward from one day, a year back from days in two years, zero months
+EVALUATE ROW("pm", CALCULATE(COUNTROWS(PARALLELPERIOD('Date'[Date], -1, MONTH)), DATESBETWEEN('Date'[Date], dt"2024-03-10", dt"2024-03-15")),
+    "nq", CALCULATE(COUNTROWS(PARALLELPERIOD('Date'[Date], 2, QUARTER)), 'Date'[Date] = dt"2024-05-15"),
+    "py", CALCULATE(COUNTROWS(PARALLELPERIOD('Date'[Date], -1, YEAR)), 'Date'[Date] IN {dt"2023-06-01", dt"2024-06-01"}),
+    "zero", CALCULATE(COUNTROWS(PARALLELPERIOD('Date'[Date], 0, MONTH)), 'Date'[Date] = dt"2024-02-10"),
+    "span", CALCULATE(COUNTROWS(PARALLELPERIOD('Date'[Date], 1, MONTH)), DATESBETWEEN('Date'[Date], dt"2024-01-20", dt"2024-02-10")))

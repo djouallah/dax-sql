@@ -1,0 +1,4 @@
+// note: ORDER BY of texts that differ by spaces, hyphens, symbols and digits
+EVALUATE DATATABLE("t", STRING, {{"apple"}, {"Apple2"}, {" leading"}, {"apple pie"}, {"apple-pie"}, {"applepie"}, {"9 lives"}, {"#tag"},
+    {"@at"}, {"~t"}, {"apple_pie"}, {"apples"}, {"Äpple"}, {"$5"}, {"(x)"}})
+ORDER BY [t]

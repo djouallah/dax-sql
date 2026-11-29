@@ -1,0 +1,8 @@
+// note: under Retail, Customer is secured; Sales follows; Product (not bidirectional) keeps all rows, and CROSSFILTER BOTH shows the products the visible sales reach
+// roles: Retail
+EVALUATE
+ROW("Products", COUNTROWS(Product),
+    "Products Both", CALCULATE(COUNTROWS(Product), CROSSFILTER(Sales[ProductKey], Product[ProductKey], BOTH)),
+    "Customers", COUNTROWS(Customer),
+    "Lines", [Lines],
+    "Blank Customer Lines", CALCULATE([Lines], ISBLANK(Customer[CustomerKey])))

@@ -1,0 +1,3 @@
+// note: GENERATESERIES with a zero step is an error
+// expect: error
+EVALUATE GENERATESERIES(1, 5, 0)

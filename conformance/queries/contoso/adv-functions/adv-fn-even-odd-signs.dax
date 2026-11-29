@@ -1,0 +1,2 @@
+// note: EVEN and ODD round away from zero, including negatives and zero
+EVALUATE ROW("even-1.5", EVEN(-1.5), "odd-1.5", ODD(-1.5), "odd0", ODD(0), "even0", EVEN(0), "even3", EVEN(3), "odd2", ODD(2), "even blank", EVEN(BLANK()))

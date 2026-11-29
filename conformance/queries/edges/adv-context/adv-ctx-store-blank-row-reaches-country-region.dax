@@ -1,0 +1,4 @@
+// note: the unknown stores' sales go to the blank rows of Country and Region too, through the blank row of Store
+EVALUATE
+SUMMARIZECOLUMNS(Region[Region], Country[Country], "Sales", [Sales Amount], "Lines", [Lines])
+ORDER BY Region[Region], Country[Country]

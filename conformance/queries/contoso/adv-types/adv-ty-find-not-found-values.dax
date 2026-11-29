@@ -1,0 +1,3 @@
+// note: FIND and SEARCH with a not-found value: a blank, 0, a start past the end, an empty text
+EVALUATE ROW("a", FIND("z", "abc", 1, BLANK()), "b", SEARCH("z", "abc", 1, 0), "c", FIND("c", "abc", 4, -1), "d", SEARCH("a", "abc", 10, -1),
+    "e", FIND("a", "", 1, -2), "f", ISBLANK(FIND("z", "abc", 1, BLANK())))

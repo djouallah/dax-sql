@@ -1,0 +1,3 @@
+// note: ORDER BY of product codes that look like numbers: text order under the culture
+EVALUATE VALUES(Product[Code])
+ORDER BY Product[Code]

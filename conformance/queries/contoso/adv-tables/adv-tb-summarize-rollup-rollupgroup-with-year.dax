@@ -1,0 +1,3 @@
+// note: SUMMARIZE by year with ROLLUP(ROLLUPGROUP(category, color)): one subtotal per year for the pair
+EVALUATE SUMMARIZE(Sales, 'Date'[Year], ROLLUP(ROLLUPGROUP(Category[Category], Product[Color])), "s", [Sales Amount], "sub", ISSUBTOTAL(Product[Color]))
+ORDER BY 'Date'[Year], [sub], Category[Category], Product[Color]

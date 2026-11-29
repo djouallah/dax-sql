@@ -1,0 +1,9 @@
+// note: a filter on Account crossfilters Customer through the bidirectional bridge, but does not reach Product
+EVALUATE
+CALCULATETABLE(
+    ROW("CF Customer", ISCROSSFILTERED(Customer[City]),
+        "CF Sales", ISCROSSFILTERED(Sales),
+        "CF Product", ISCROSSFILTERED(Product[Color]),
+        "Customers", COUNTROWS(Customer),
+        "Sales Customers", [Customers]),
+    Account[Account Type] = "Joint")

@@ -1,0 +1,8 @@
+// note: the calculation group column under a filter: SELECTEDVALUE and ISFILTERED see it, the measure is transformed
+EVALUATE
+SUMMARIZECOLUMNS('Scale'[Scale],
+    "Item", SELECTEDVALUE('Scale'[Scale]),
+    "Filtered", ISFILTERED('Scale'[Scale]),
+    "Count", COUNTROWS('Scale'),
+    "Orders", [Orders])
+ORDER BY 'Scale'[Scale]

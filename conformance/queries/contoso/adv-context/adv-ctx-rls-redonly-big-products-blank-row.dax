@@ -1,0 +1,5 @@
+// note: under RedOnly, sales grouped by Big Products' name: Jersey's sales go to the blank row, Mountain Bike's are secured away
+// roles: RedOnly
+EVALUATE
+SUMMARIZECOLUMNS('Big Products'[Name], "Sales", [Sales Amount])
+ORDER BY 'Big Products'[Name]

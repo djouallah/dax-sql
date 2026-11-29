@@ -1,0 +1,6 @@
+// note: Budget per weekday and per single date: each takes the full month of every month it touches
+EVALUATE
+ROW("Monday", CALCULATE([Budget Amount], 'Date'[Weekday] = 2),
+    "One Date", CALCULATE([Budget Amount], 'Date'[Date] = DATE(2024, 3, 15)),
+    "Two Dates", CALCULATE([Budget Amount], 'Date'[Date] IN {DATE(2024, 3, 15), DATE(2024, 4, 1)}),
+    "Total", [Budget Amount])

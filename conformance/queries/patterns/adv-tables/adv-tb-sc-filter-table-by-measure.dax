@@ -1,0 +1,3 @@
+// note: a filter table computed with a measure (brands over 100000) applied to the country groups
+EVALUATE SUMMARIZECOLUMNS(Customer[Country], FILTER(VALUES(Product[Brand]), [Sales Amount] > 100000), "s", [Sales Amount])
+ORDER BY Customer[Country]

@@ -1,0 +1,2 @@
+// note: LINEST with two explanatory columns
+EVALUATE SELECTCOLUMNS(LINEST(Sales[Amount], Sales[Qty], Sales[ProductKey]), "Slope1", [Slope1], "Slope2", [Slope2], "Intercept", [Intercept], "SE1", [StandardErrorSlope1])

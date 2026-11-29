@@ -1,0 +1,2 @@
+// note: PATH functions on literal paths with spaces and empty items
+EVALUATE ROW("len", PATHLENGTH("a|b|c"), "empty", PATHLENGTH(""), "item", PATHITEM("a|b|c", 2), "rev", PATHITEMREVERSE("a|b|c", 3), "contains", PATHCONTAINS("1|12|3", "2"), "neg", ISBLANK(PATHITEM("a|b", -1)))

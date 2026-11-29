@@ -1,0 +1,3 @@
+// note: CONCATENATEX of computed numbers (repeating fractions, fixed decimals) converted to text
+EVALUATE ROW("a", CONCATENATEX(Product, Product[Price] / 3, ";", Product[ProductKey], ASC),
+    "b", CONCATENATEX(Sales, Sales[Amount] / 7, "|", Sales[OrderDate], ASC))

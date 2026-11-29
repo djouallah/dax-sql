@@ -1,0 +1,6 @@
+// note: query columns: a measure in row context (context transition) and a RANKX over it
+DEFINE
+	COLUMN Product[S] = [Sales Amount]
+	COLUMN Product[R] = RANKX(ALL(Product[Name], Product[S]), Product[S])
+EVALUATE SELECTCOLUMNS(Product, "n", Product[Name], "s", Product[S], "r", Product[R])
+ORDER BY [n]

@@ -1,0 +1,3 @@
+// note: FORMAT of fixed decimals: many decimals, the Currency format of a measure, General Number, an empty pattern, a quotient's decimals
+EVALUATE ROW("a", FORMAT(CURRENCY(1.23456), "0.000000"), "b", FORMAT([Sales Amount], "Currency"), "c", FORMAT(CURRENCY(-0.00005), "General Number"),
+    "d", FORMAT(CURRENCY(1.5), ""), "e", FORMAT(SUM(Sales[Amount]) / 7, "0.000000"), "f", FORMAT(CURRENCY(-1234.5), "Currency"))

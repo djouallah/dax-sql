@@ -1,0 +1,4 @@
+// note: OFFSET(-1) by price with MATCHBY the name: the next cheaper product's name
+EVALUATE ADDCOLUMNS(ALL(Product[Name], Product[Price]),
+    "prev", MAXX(OFFSET(-1, ALL(Product[Name], Product[Price]), ORDERBY(Product[Price]), , , MATCHBY(Product[Name])), Product[Name]))
+ORDER BY Product[Price]

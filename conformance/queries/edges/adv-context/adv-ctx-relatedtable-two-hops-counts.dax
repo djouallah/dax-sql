@@ -1,0 +1,7 @@
+// note: RELATEDTABLE from Region reaches Store over two hops and Sales over three; the row context transitions
+EVALUATE
+ADDCOLUMNS(Region,
+    "Stores", COUNTROWS(RELATEDTABLE(Store)),
+    "Lines", COUNTROWS(RELATEDTABLE(Sales)),
+    "Sales", [Sales Amount])
+ORDER BY Region[RegionKey]

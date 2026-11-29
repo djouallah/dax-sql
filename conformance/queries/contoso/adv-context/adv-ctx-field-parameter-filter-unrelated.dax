@@ -1,0 +1,4 @@
+// note: the field parameter table has no relationship: grouping by it alone, a measure is the same in every row; COUNTROWS(Fields) sees the row
+EVALUATE
+SUMMARIZECOLUMNS(Fields[Fields], Fields[Fields Order], "Sales", [Sales Amount], "Rows", COUNTROWS(Fields))
+ORDER BY Fields[Fields Order]

@@ -1,0 +1,2 @@
+// note: UNION of two TREATAS of the same column keeps the lineage: it filters as Red or Blue
+EVALUATE ROW("s", CALCULATE([Sales Amount], UNION(TREATAS({"Red"}, Product[Color]), TREATAS({"Blue"}, Product[Color]))))

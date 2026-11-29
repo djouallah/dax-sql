@@ -1,0 +1,2 @@
+// note: VALUE of empty text and blank
+EVALUATE ROW("empty", IFERROR(VALUE(""), -1), "blank", VALUE(BLANK()), "isb", ISBLANK(VALUE(BLANK())))

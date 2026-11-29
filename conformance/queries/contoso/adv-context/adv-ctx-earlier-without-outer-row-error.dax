@@ -1,0 +1,4 @@
+// note: EARLIER with no outer row context on its column's table is an error
+// expect: error
+EVALUATE
+ADDCOLUMNS(Category, "x", EARLIER(Category[CategoryKey]))

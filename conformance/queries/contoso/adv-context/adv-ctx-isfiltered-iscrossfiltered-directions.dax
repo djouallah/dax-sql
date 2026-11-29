@@ -1,0 +1,8 @@
+// note: a filter on Color: ISFILTERED only for Color; ISCROSSFILTERED for other Product columns and Sales, not for Category (upstream) or Customer (no bidirectional path)
+EVALUATE
+CALCULATETABLE(
+    ROW("F Color", ISFILTERED(Product[Color]), "F Name", ISFILTERED(Product[Name]),
+        "CF Name", ISCROSSFILTERED(Product[Name]), "CF Sales", ISCROSSFILTERED(Sales),
+        "CF Sales Qty", ISCROSSFILTERED(Sales[Qty]), "CF Category", ISCROSSFILTERED(Category[Category]),
+        "CF Customer", ISCROSSFILTERED(Customer[City]), "F Product", ISFILTERED(Product)),
+    Product[Color] = "Red")

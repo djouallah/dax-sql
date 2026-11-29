@@ -1,0 +1,8 @@
+// note: auto-exist: two SUMMARIZECOLUMNS filters on Product (Color, Name) are combined into existing pairs; ALL(Product[Color]) then leaves only the names that exist with the colors, dropping Cap
+EVALUATE
+SUMMARIZECOLUMNS(Category[Category],
+    TREATAS({"Red", "Black"}, Product[Color]),
+    TREATAS({"Road Bike", "Mountain Bike", "Jersey", "Cap"}, Product[Name]),
+    "Sales", [Sales Amount],
+    "All Colors", CALCULATE([Sales Amount], ALL(Product[Color])))
+ORDER BY Category[Category]

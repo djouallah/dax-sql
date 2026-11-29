@@ -1,0 +1,4 @@
+// note: a fixed decimal times a whole number and times a double, summed per brand; a double minus a fixed decimal; DIVIDE of a fixed decimal
+EVALUATE SUMMARIZECOLUMNS(Product[Brand], "cost", [Total Cost], "disc", SUMX(Sales, Sales[Unit Cost] * Sales[Discount]), "margin", [Margin],
+    "perunit", DIVIDE([Total Cost], [Total Quantity]))
+ORDER BY Product[Brand]

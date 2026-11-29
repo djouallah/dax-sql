@@ -1,0 +1,7 @@
+// note: Account to AccountCustomer to Customer (both ways) to Sales: a customer on accounts of two types counts in both, so the types do not add up to the total
+EVALUATE
+ROW("Total", [Sales Amount],
+    "Sum Of Types", SUMX(VALUES(Account[Account Type]), [Sales Amount]),
+    "Sum Of Accounts", SUMX(VALUES(Account[Account]), [Sales Amount]),
+    "Via Iteration", [Sales via Account Iteration],
+    "Without Bridge", [Sales without Account Bridge])

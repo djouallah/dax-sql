@@ -1,0 +1,2 @@
+// note: NEXTDAY and NEXTYEAR at the end of the date table are empty
+EVALUATE ROW("nextday", CALCULATE(COUNTROWS('Date'), NEXTDAY(DATESBETWEEN('Date'[Date], DATE(2024, 12, 31), DATE(2024, 12, 31)))), "nextyear", CALCULATE(COUNTROWS('Date'), NEXTYEAR(DATESBETWEEN('Date'[Date], DATE(2024, 6, 1), DATE(2024, 6, 1)))), "prevday", CALCULATE(COUNTROWS('Date'), PREVIOUSDAY(DATESBETWEEN('Date'[Date], DATE(2023, 1, 1), DATE(2023, 1, 1)))))

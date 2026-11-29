@@ -1,0 +1,4 @@
+// note: Products Sold counts products with a measure test per product; grouped by city, the city filter applies inside the test
+EVALUATE
+SUMMARIZECOLUMNS(Customer[City], "Products Sold", [Products Sold], "Big Orders", [Big Orders], "Best", [Best Customer Sales])
+ORDER BY Customer[City]

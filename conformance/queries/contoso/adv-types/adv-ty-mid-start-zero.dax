@@ -1,0 +1,3 @@
+// note: MID with a start position of 0
+// expect: error
+EVALUATE ROW("a", MID("abc", 0, 1))

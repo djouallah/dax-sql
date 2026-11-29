@@ -1,0 +1,4 @@
+// note: a user-defined function with an EXPR parameter, evaluated lazily inside CALCULATE
+DEFINE FUNCTION InRed = (m : ANYVAL EXPR) => CALCULATE(m, Product[Color] = "Red")
+EVALUATE SUMMARIZECOLUMNS(Customer[City], "r", InRed([Sales Amount]))
+ORDER BY Customer[City]

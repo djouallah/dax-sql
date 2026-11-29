@@ -1,0 +1,3 @@
+// note: ROLLUPADDISSUBTOTAL of category then a ROLLUPGROUP of color and name: one subtotal per category for the pair, and a grand total
+EVALUATE SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Category[Category], "ct", ROLLUPGROUP(Product[Color], Product[Name]), "pt"), "s", [Sales Amount])
+ORDER BY [ct], Category[Category], [pt], Product[Color], Product[Name]

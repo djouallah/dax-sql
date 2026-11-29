@@ -1,0 +1,3 @@
+// note: SUMMARIZE with ROLLUP of category and subcategory beside a year column
+EVALUATE SUMMARIZE(Sales, ROLLUP(Category[Category], Subcategory[Subcategory]), 'Date'[Year], "s", [Sales Amount], "st", ISSUBTOTAL(Subcategory[Subcategory]), "ct", ISSUBTOTAL(Category[Category]))
+ORDER BY 'Date'[Year], [ct], Category[Category], [st], Subcategory[Subcategory]

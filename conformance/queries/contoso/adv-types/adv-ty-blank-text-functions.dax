@@ -1,0 +1,5 @@
+// note: text functions of a blank, and a blank against an empty text
+EVALUATE ROW("len", LEN(BLANK()), "left", LEFT(BLANK(), 2), "upper", UPPER(BLANK()), "trim", TRIM(BLANK()), "amp", BLANK() & BLANK(),
+    "concat", CONCATENATE(BLANK(), BLANK()), "rept", REPT(BLANK(), 3), "subst", SUBSTITUTE(BLANK(), "a", "b"), "isblank", ISBLANK(""),
+    "eq", "" = BLANK(), "lenempty", LEN(""), "ampblank", ISBLANK(BLANK() & ""), "mid", MID(BLANK(), 1, 2), "find", FIND("a", BLANK(), 1, -1),
+    "exact", EXACT(BLANK(), ""))

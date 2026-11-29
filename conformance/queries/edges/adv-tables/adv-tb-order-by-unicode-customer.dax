@@ -1,0 +1,3 @@
+// note: ORDER BY a text column with accents, quotes, digits, spaces, empty and blank values
+EVALUATE VALUES(Customer[Customer])
+ORDER BY Customer[Customer]

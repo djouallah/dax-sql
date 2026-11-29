@@ -1,0 +1,8 @@
+// note: a SUMMARIZECOLUMNS grouping column (Name) and a filter on Color of the same table: rows only for names of the filtered colors, and REMOVEFILTERS on Color per row
+EVALUATE
+SUMMARIZECOLUMNS(Product[Name],
+    TREATAS({"Red", "Blue"}, Product[Color]),
+    "Sales", [Sales Amount],
+    "Any Color", CALCULATE([Sales Amount], REMOVEFILTERS(Product[Color])),
+    "Colors Visible", COUNTROWS(VALUES(Product[Color])))
+ORDER BY Product[Name]

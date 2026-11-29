@@ -1,0 +1,4 @@
+// note: FORMAT General Number and the empty pattern for small, repeating, 12-digit and 16-digit numbers
+EVALUATE ROW("a", FORMAT(0.0000123, "General Number"), "b", FORMAT(1 / 3, "General Number"), "c", FORMAT(-1E-10, "General Number"),
+    "d", FORMAT(123456789012, "General Number"), "e", FORMAT(1E15, "General Number"), "f", FORMAT(1E16, "General Number"), "g", FORMAT(2 / 3, ""),
+    "h", FORMAT(1E-5, ""))

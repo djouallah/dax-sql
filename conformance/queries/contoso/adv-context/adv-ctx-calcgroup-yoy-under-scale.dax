@@ -1,0 +1,7 @@
+// note: YOY (SELECTEDMEASURE minus the PY item) under Scale x2 and plus1: plus1 is applied around YOY, and maybe again on the PY item's measure reference
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year],
+    "YOY", CALCULATE([Sales Amount], 'Time Calc'[Time Calc] = "YOY"),
+    "YOY x2", CALCULATE([Sales Amount], 'Time Calc'[Time Calc] = "YOY", 'Scale'[Scale] = "x2"),
+    "YOY plus1", CALCULATE([Sales Amount], 'Time Calc'[Time Calc] = "YOY", 'Scale'[Scale] = "plus1"))
+ORDER BY 'Date'[Year]

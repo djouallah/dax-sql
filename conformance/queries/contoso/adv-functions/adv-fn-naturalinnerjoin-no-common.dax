@@ -1,0 +1,3 @@
+// note: NATURALINNERJOIN of two tables with no common column is an error
+// expect: error
+EVALUATE NATURALINNERJOIN(Category, Staff)

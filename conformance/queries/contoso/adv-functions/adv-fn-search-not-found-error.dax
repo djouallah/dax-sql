@@ -1,0 +1,3 @@
+// note: SEARCH without a not-found value errors when the text is absent
+// expect: error
+EVALUATE ROW("x", SEARCH("x", "abc"))

@@ -1,0 +1,4 @@
+// note: grouped by the profile's manager: the bidirectional one-to-one passes the filter on to Store and on to Sales
+EVALUATE
+SUMMARIZECOLUMNS(StoreProfile[Manager], "Sales", [Sales Amount], "Stores", COUNTROWS(Store), "Visitors", SUM(StoreVisit[Visitors]))
+ORDER BY StoreProfile[Manager]

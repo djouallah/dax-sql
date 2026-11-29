@@ -1,0 +1,3 @@
+// note: GENERATEALL with TOPN(1) per brand by quantity, the blank brand and blank row included
+EVALUATE GENERATEALL(VALUES(Product[Brand]), TOPN(1, CALCULATETABLE(VALUES(Product[Product])), [Total Quantity], DESC, Product[Product], ASC))
+ORDER BY Product[Brand]

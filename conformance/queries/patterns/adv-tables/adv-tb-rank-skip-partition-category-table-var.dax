@@ -1,0 +1,4 @@
+// note: RANK SKIP of products by sales within each category, over a SUMMARIZECOLUMNS table variable
+EVALUATE VAR t = SUMMARIZECOLUMNS(Category[Category], Product[Product], TREATAS({2024}, 'Date'[Year]), "s", [Sales Amount])
+RETURN ADDCOLUMNS(t, "r", RANK(SKIP, t, ORDERBY([s], DESC), PARTITIONBY(Category[Category])))
+ORDER BY Category[Category], [r], Product[Product]

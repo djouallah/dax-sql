@@ -1,0 +1,2 @@
+// note: TOPN(0) is an empty table
+EVALUATE TOPN(0, Product, Product[Price])

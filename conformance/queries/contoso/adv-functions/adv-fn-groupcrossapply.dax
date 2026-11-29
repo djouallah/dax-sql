@@ -1,0 +1,3 @@
+// note: GROUPCROSSAPPLY: no auto-exist across filter tables, all-blank rows dropped
+EVALUATE GROUPCROSSAPPLY(Product[Color], Customer[City], TREATAS({"Red", "Blue"}, Product[Color]), TREATAS({"Paris", "Rome"}, Customer[City]), "Sales", [Sales Amount], "Products", COUNTROWS(Product) + 0)
+ORDER BY Product[Color], Customer[City]

@@ -1,0 +1,4 @@
+// note: SEARCH and FIND of accented letters in city names, an unaccented O against Ō, SUBSTITUTE of ø, CONTAINSSTRING of Ö
+EVALUATE SELECTCOLUMNS(FILTER(Customer, Customer[CustomerKey] <= 14), "k", Customer[CustomerKey], "s", SEARCH("ö", Customer[City], 1, 0), "f", FIND("Ö", Customer[City], 1, 0),
+    "o", SEARCH("O", Customer[City], 1, 0), "sub", SUBSTITUTE(Customer[Customer], "ø", "o"), "has", CONTAINSSTRING(Customer[Customer], "Ö"))
+ORDER BY [k]

@@ -1,0 +1,6 @@
+// note: Per Customer's divisor (Customers No Blank) under a segment and a color: the bidirectional relationship plays no part in the divisor
+EVALUATE
+SUMMARIZECOLUMNS(Customer[Segment], Product[Color],
+    KEEPFILTERS(TREATAS({"Red", "Blue"}, Product[Color])),
+    "Per Customer", CALCULATE([Sales Amount], Adjust[Adjust] = "Per Customer"))
+ORDER BY Customer[Segment], Product[Color]

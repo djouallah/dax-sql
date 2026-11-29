@@ -1,0 +1,3 @@
+// note: NATURALINNERJOIN of items and promotions on a computed item key: items with several promotions repeat
+EVALUATE NATURALINNERJOIN(SELECTCOLUMNS('item', "k", 'item'[i_item_sk] + 0, "brand", 'item'[i_brand]), SELECTCOLUMNS('promotion', "k", 'promotion'[p_item_sk] + 0, "promo", 'promotion'[p_promo_name]))
+ORDER BY [k], [promo]

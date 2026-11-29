@@ -1,0 +1,4 @@
+// note: FORMAT of dates with a locale: British, German, Japanese and Spanish named and custom patterns
+EVALUATE ROW("a", FORMAT(dt"2024-03-05", "Short Date", "en-GB"), "b", FORMAT(dt"2024-03-05", "Long Date", "de-DE"), "c", FORMAT(dt"2024-03-05", "mmmm", "ja-JP"),
+    "d", FORMAT(dt"2024-03-05", "dddd", "es-ES"), "e", FORMAT(dt"2024-03-05 19:08:00", "General Date", "en-GB"), "f", FORMAT(dt"2024-03-05", "Short Date", "ja-JP"),
+    "g", FORMAT(dt"2024-03-05 19:08:00", "Long Time", "de-DE"))

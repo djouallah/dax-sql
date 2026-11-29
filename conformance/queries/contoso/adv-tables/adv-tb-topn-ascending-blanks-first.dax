@@ -1,0 +1,3 @@
+// note: TOPN(2) by Returned ascending: blanks sort first, Road Bike and Helmet tie
+EVALUATE TOPN(2, VALUES(Product[Name]), [Returned], ASC)
+ORDER BY Product[Name]

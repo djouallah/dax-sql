@@ -1,0 +1,8 @@
+// note: Sales filters Customer both ways: per color, the customers reached, with orphan sales lines reaching Customer's blank row
+EVALUATE
+SUMMARIZECOLUMNS(Product[Color],
+    "Countrows", COUNTROWS(Customer),
+    "Values", COUNTROWS(VALUES(Customer[CustomerKey])),
+    "Distinct", COUNTROWS(DISTINCT(Customer[CustomerKey])),
+    "Customers", [Customers])
+ORDER BY Product[Color]

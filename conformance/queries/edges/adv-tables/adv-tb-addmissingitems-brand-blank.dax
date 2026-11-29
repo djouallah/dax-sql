@@ -1,0 +1,3 @@
+// note: ADDMISSINGITEMS adds back the brands the filter removed, the blank brand among them
+EVALUATE ADDMISSINGITEMS(Product[Brand], FILTER(SUMMARIZECOLUMNS(Product[Brand], "q", [Total Quantity]), [q] > 500), Product[Brand])
+ORDER BY Product[Brand]

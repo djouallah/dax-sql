@@ -1,0 +1,3 @@
+// note: ROWNUMBER where the ORDERBY has ties: the other relation columns break them
+EVALUATE ADDCOLUMNS(ALL(Product[Color], Product[Name]), "n", ROWNUMBER(ALL(Product[Color], Product[Name]), ORDERBY(Product[Color])))
+ORDER BY Product[Color], Product[Name]

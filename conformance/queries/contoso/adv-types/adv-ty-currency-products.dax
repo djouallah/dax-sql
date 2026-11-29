@@ -1,0 +1,3 @@
+// note: fixed decimals multiplied and divided by fixed decimals and by numbers: where the 4-decimal rounding happens
+EVALUATE ROW("a", CURRENCY(1.0001) * CURRENCY(1.0001), "b", CURRENCY(0.3333) * 3, "c", CURRENCY(10) / 3, "d", CURRENCY(10) / CURRENCY(3),
+    "e", CURRENCY(2.5) * 0.5, "f", CURRENCY(0.0001) * CURRENCY(0.0001), "g", CURRENCY(1) - 0.00001, "h", CURRENCY(0.0001) / 3 * 3)

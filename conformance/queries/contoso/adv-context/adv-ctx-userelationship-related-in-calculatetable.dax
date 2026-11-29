@@ -1,0 +1,6 @@
+// note: RELATED in a row context opened inside CALCULATETABLE with USERELATIONSHIP follows the ship-date relationship; outside it follows the order date
+EVALUATE
+ADDCOLUMNS(
+    CALCULATETABLE(ADDCOLUMNS(Sales, "Ship Year", RELATED('Date'[Year])), USERELATIONSHIP(Sales[ShipDate], 'Date'[Date])),
+    "Order Year", RELATED('Date'[Year]))
+ORDER BY Sales[OrderDate]

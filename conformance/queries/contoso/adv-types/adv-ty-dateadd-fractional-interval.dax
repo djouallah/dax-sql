@@ -1,0 +1,2 @@
+// note: DATEADD with a fractional number of months
+EVALUATE CALCULATETABLE(ROW("n", COUNTROWS(DATEADD('Date'[Date], 1.7, MONTH)), "min", MINX(DATEADD('Date'[Date], 1.7, MONTH), 'Date'[Date])), 'Date'[Date] = dt"2024-01-15")

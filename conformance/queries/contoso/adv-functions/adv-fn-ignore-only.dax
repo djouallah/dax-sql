@@ -1,0 +1,3 @@
+// note: IGNORE on the only expression: which rows survive
+EVALUATE SUMMARIZECOLUMNS(Customer[Customer], "Sales", IGNORE([Sales Amount]))
+ORDER BY Customer[Customer]

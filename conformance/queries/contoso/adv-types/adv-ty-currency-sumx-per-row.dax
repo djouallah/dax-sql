@@ -1,0 +1,3 @@
+// note: a fixed decimal column divided per row then summed (each row rounded to 4 places) against the total divided once
+EVALUATE ROW("rows", SUMX(Sales, Sales[Amount] / 3), "total", SUM(Sales[Amount]) / 3, "rows7", SUMX(Sales, Sales[Amount] / 7),
+    "avg", AVERAGE(Sales[Amount]) / 7, "mult", SUMX(Sales, Sales[Amount] * 0.33333), "avgx", AVERAGEX(Sales, Sales[Amount] / 3))

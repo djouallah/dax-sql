@@ -1,0 +1,3 @@
+// note: WINDOW(-2, ABS, -1, ABS): the last two names, the same for every row
+EVALUATE ADDCOLUMNS(VALUES(Product[Name]), "last2", CONCATENATEX(WINDOW(-2, ABS, -1, ABS, ALL(Product[Name]), ORDERBY(Product[Name])), Product[Name], ",", Product[Name]))
+ORDER BY Product[Name]

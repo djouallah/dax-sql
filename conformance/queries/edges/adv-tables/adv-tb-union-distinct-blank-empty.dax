@@ -1,0 +1,3 @@
+// note: UNION and DISTINCT of colors with "" and BLANK(): whether DISTINCT tells them apart
+EVALUATE ROW("u", COUNTROWS(UNION(VALUES(Product[Color]), {"", BLANK()})), "d", COUNTROWS(DISTINCT(UNION(VALUES(Product[Color]), {"", BLANK()}))),
+    "v", COUNTROWS(VALUES(Product[Color])))

@@ -1,0 +1,7 @@
+// note: EARLIER and a variable give the outer row's value inside FILTER; a bare column there is the inner row's
+EVALUATE
+ADDCOLUMNS(Product,
+    "Earlier", COUNTROWS(FILTER(Product, Product[Price] >= EARLIER(Product[Price]))),
+    "Var", VAR p = Product[Price] RETURN COUNTROWS(FILTER(Product, Product[Price] >= p)),
+    "Inner Only", COUNTROWS(FILTER(Product, Product[Price] >= Product[Price])))
+ORDER BY Product[ProductKey]

@@ -1,0 +1,3 @@
+// note: COLUMNSTATISTICS: cardinality and max length of the Product columns
+EVALUATE SELECTCOLUMNS(FILTER(COLUMNSTATISTICS(), [Table Name] = "Product" && NOT CONTAINSSTRING([Column Name], "RowNumber")), "Column", [Column Name], "Cardinality", [Cardinality], "Max Length", [Max Length])
+ORDER BY [Column]

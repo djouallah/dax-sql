@@ -1,0 +1,2 @@
+// note: DATESBETWEEN with a blank start or end uses the table edges
+EVALUATE ROW("blank start", CALCULATE(COUNTROWS('Date'), DATESBETWEEN('Date'[Date], BLANK(), DATE(2023, 1, 10))), "blank end", CALCULATE(COUNTROWS('Date'), DATESBETWEEN('Date'[Date], DATE(2024, 12, 25), BLANK())), "reversed", CALCULATE(COUNTROWS('Date'), DATESBETWEEN('Date'[Date], DATE(2024, 2, 1), DATE(2024, 1, 1))))

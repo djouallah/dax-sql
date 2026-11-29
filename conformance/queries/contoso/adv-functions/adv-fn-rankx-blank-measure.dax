@@ -1,0 +1,3 @@
+// note: RANKX where some rows have a blank measure
+EVALUATE ADDCOLUMNS(VALUES(Customer[Customer]), "rank", RANKX(ALL(Customer[Customer]), [Sales Amount]), "asc", RANKX(ALL(Customer[Customer]), [Sales Amount], , ASC))
+ORDER BY Customer[Customer]

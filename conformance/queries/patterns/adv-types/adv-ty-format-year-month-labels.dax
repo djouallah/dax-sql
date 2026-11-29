@@ -1,0 +1,4 @@
+// note: FORMAT labels by month: mmm-yy, an escaped Q with the quarter, the week of the year and the day of the year
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Date'[Year Month], "lbl", FORMAT(MIN('Date'[Date]), "mmm-yy"), "q", FORMAT(MIN('Date'[Date]), "\Qq yyyy"),
+    "w", FORMAT(MIN('Date'[Date]), "ww"), "y", FORMAT(MAX('Date'[Date]), "y")), 'Date'[Year] = 2023)
+ORDER BY 'Date'[Year Month]

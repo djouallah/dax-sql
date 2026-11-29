@@ -1,0 +1,3 @@
+// note: UNION of number and text columns, and of tables with duplicates
+EVALUATE UNION(ROW("v", 1), ROW("v", "a"), ROW("v", 1))
+ORDER BY [v]

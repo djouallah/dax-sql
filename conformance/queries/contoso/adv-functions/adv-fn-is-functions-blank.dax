@@ -1,0 +1,2 @@
+// note: the IS functions on blank and empty text
+EVALUATE ROW("isnumber", ISNUMBER(BLANK()), "istext", ISTEXT(""), "istext b", ISTEXT(BLANK()), "isnontext", ISNONTEXT(BLANK()), "islogical", ISLOGICAL(BLANK()), "iseven", ISEVEN(BLANK()), "isodd", ISODD(-3), "iseven dec", ISEVEN(2.9), "isblank empty", ISBLANK(""))

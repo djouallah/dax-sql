@@ -1,0 +1,4 @@
+// note: a two-column TREATAS keeps pairs; the same values as two one-column filters make a cross product
+EVALUATE
+ROW("Pairs", CALCULATE([Sales Amount], TREATAS({("Red", "Paris"), ("Black", "London")}, Product[Color], Customer[City])),
+    "Crossed", CALCULATE([Sales Amount], TREATAS({"Red", "Black"}, Product[Color]), TREATAS({"Paris", "London"}, Customer[City])))

@@ -1,0 +1,3 @@
+// note: ORDER BY of accented, spaced and duplicated product names
+EVALUATE FILTER(VALUES(Product[Product]), LEN(Product[Product]) > 0)
+ORDER BY Product[Product]

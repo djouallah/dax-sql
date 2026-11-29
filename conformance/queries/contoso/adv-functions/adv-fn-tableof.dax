@@ -1,0 +1,2 @@
+// note: TABLEOF of a column: the table it lives in, under the current filter
+EVALUATE ROW("all", COUNTROWS(TABLEOF(Product[Color])), "red", CALCULATE(COUNTROWS(TABLEOF(Product[Color])), Product[Color] = "Red"), "name", NAMEOF(TABLEOF(Product[Color])))

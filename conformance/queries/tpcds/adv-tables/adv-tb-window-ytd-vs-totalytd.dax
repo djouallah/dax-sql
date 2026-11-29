@@ -1,0 +1,5 @@
+// note: WINDOW running revenue by month PARTITIONBY year, against TOTALYTD
+EVALUATE SUMMARIZECOLUMNS('date_dim'[d_year], 'date_dim'[d_moy], "r", [Store Revenue],
+    "win", CALCULATE([Store Revenue], WINDOW(1, ABS, 0, REL, ALLSELECTED('date_dim'[d_year], 'date_dim'[d_moy]), ORDERBY('date_dim'[d_moy]), PARTITIONBY('date_dim'[d_year]))),
+    "ytd", [Store Revenue YTD])
+ORDER BY 'date_dim'[d_year], 'date_dim'[d_moy]

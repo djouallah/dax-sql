@@ -1,0 +1,3 @@
+// note: SUMMARIZE grouping by a column ADDCOLUMNS added and a related column
+EVALUATE SUMMARIZE(ADDCOLUMNS(Sales, "Big", Sales[Amount] >= 1000), [Big], Product[Color])
+ORDER BY [Big], Product[Color]

@@ -1,0 +1,2 @@
+// note: the largest whole number plus one
+EVALUATE ROW("a", 9223372036854775807 + 1)

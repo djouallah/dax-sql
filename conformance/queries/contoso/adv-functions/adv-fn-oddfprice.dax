@@ -1,0 +1,2 @@
+// note: ODDFPRICE: price with an odd first period
+EVALUATE ROW("p", ODDFPRICE(DATE(2008, 11, 11), DATE(2021, 3, 1), DATE(2008, 10, 15), DATE(2009, 3, 1), 0.0785, 0.0625, 100, 2, 1))

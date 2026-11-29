@@ -1,0 +1,4 @@
+// note: year to date by month with a September and a March year end
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Date'[Year Month], "sep", CALCULATE([Sales Amount], DATESYTD('Date'[Date], "9/30")),
+    "mar", TOTALYTD([Sales Amount], 'Date'[Date], "3/31")), 'Date'[Year] = 2023)
+ORDER BY 'Date'[Year Month]

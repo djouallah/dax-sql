@@ -1,0 +1,3 @@
+// note: SUBSTITUTEWITHINDEX replaces the color by its position
+EVALUATE SUBSTITUTEWITHINDEX(SUMMARIZE(Product, Product[Color], Product[Name]), "ColorIndex", VALUES(Product[Color]), Product[Color], DESC)
+ORDER BY [ColorIndex], Product[Name]

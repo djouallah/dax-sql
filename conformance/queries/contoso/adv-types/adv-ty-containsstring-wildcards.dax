@@ -1,0 +1,4 @@
+// note: CONTAINSSTRING with * and ? wildcards and ~ escape, CONTAINSSTRINGEXACT case, an empty search, accents, a blank text
+EVALUATE ROW("a", CONTAINSSTRING("abc", "a*c"), "b", CONTAINSSTRING("abc", "a?c"), "c", CONTAINSSTRING("a*b", "~*"), "d", CONTAINSSTRINGEXACT("abc", "A"),
+    "e", CONTAINSSTRINGEXACT("abc", "b"), "f", CONTAINSSTRING("abc", ""), "g", CONTAINSSTRING("Café", "CAFÉ"), "h", CONTAINSSTRING(BLANK(), "a"),
+    "i", CONTAINSSTRING("Cafe", "café"), "j", CONTAINSSTRINGEXACT("a*c", "*"))

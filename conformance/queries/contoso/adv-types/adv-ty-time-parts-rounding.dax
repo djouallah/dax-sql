@@ -1,0 +1,3 @@
+// note: SECOND / MINUTE / HOUR of fractions of a day that sit between whole seconds: rounded or truncated
+EVALUATE ROW("a", SECOND(59.6 / 86400), "b", MINUTE(59.6 / 86400), "c", SECOND(0.4 / 86400), "d", HOUR(0.999999), "e", HOUR(1.25),
+    "f", MINUTE(0.0104166666666667), "g", SECOND(TIME(0, 0, 1) + 0.5 / 86400), "h", HOUR(0.99999999))

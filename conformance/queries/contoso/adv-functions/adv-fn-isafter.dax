@@ -1,0 +1,3 @@
+// note: ISAFTER in FILTER: products priced strictly after 60
+EVALUATE FILTER(Product, ISAFTER(Product[Price], 60))
+ORDER BY Product[ProductKey]

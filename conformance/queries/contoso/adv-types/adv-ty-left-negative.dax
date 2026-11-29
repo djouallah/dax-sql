@@ -1,0 +1,3 @@
+// note: LEFT with a negative length
+// expect: error
+EVALUATE ROW("a", LEFT("abc", -1))

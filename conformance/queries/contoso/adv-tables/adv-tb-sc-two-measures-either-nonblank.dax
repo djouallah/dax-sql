@@ -1,0 +1,3 @@
+// note: a row is kept when any expression is non-blank: products with sales or returns, Helmet (neither) removed
+EVALUATE SUMMARIZECOLUMNS(Product[Name], "s", [Sales Amount], "r", [Returned])
+ORDER BY Product[Name]

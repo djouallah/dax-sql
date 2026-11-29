@@ -1,0 +1,3 @@
+// note: SAMPLE(3) of five names ordered ascending: which rows it picks
+EVALUATE SAMPLE(3, VALUES(Product[Name]), Product[Name], ASC)
+ORDER BY Product[Name]

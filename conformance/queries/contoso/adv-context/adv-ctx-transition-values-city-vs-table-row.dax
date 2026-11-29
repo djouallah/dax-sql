@@ -1,0 +1,6 @@
+// note: context transition over VALUES(Customer[City]) filters the city (every customer in it); over Customer rows it filters one customer
+EVALUATE
+ROW("Max City", MAXX(VALUES(Customer[City]), [Sales Amount]),
+    "Max Customer", MAXX(Customer, [Sales Amount]),
+    "Best Customer", [Best Customer Sales],
+    "Min City Nonblank", MINX(FILTER(VALUES(Customer[City]), NOT ISBLANK([Sales Amount])), [Sales Amount]))

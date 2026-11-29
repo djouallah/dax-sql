@@ -1,0 +1,3 @@
+// note: SEARCH is case-insensitive with wildcards, FIND case-sensitive without; empty find text; a start position; an escaped wildcard
+EVALUATE ROW("a", SEARCH("B", "abc"), "b", FIND("B", "abc", 1, -1), "c", SEARCH("b", "abcb", 3), "d", FIND("", "abc"), "e", SEARCH("", "abc", 2),
+    "f", SEARCH("?c", "abc"), "g", SEARCH("a*c", "xxabc"), "h", SEARCH("~*", "a*b"), "i", FIND("*", "a*b"), "j", SEARCH("É", "café"))

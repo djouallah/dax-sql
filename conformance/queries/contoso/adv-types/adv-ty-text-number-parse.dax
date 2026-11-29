@@ -1,0 +1,2 @@
+// note: texts in arithmetic with spaces, an exponent, a leading dot, a plus sign and leading zeros
+EVALUATE ROW("a", " 3 " + 1, "b", "1e3" + 0, "c", "-.5" * 2, "d", "+7" + 0, "e", "0012" + 0, "f", "1E-2" * 100)

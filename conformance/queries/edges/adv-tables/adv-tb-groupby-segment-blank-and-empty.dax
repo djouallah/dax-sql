@@ -1,0 +1,3 @@
+// note: GROUPBY a related segment: the empty segment, the blank segment and the blank row of unknown customers
+EVALUATE GROUPBY(Sales, Customer[Segment], "q", SUMX(CURRENTGROUP(), Sales[Quantity]), "n", COUNTX(CURRENTGROUP(), Sales[Quantity]))
+ORDER BY Customer[Segment]

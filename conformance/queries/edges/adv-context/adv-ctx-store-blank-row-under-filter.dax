@@ -1,0 +1,6 @@
+// note: the blank row of Store is visible only while unmatched Sales rows can be; a filter on Store's name hides it
+EVALUATE
+ROW("Under Name", CALCULATE(COUNTROWS(VALUES(Store[StoreKey])), Store[Store] IN {"Paris Rivoli", "Paris Bercy"}),
+    "Under Country", CALCULATE(COUNTROWS(VALUES(Store[StoreKey])), Country[Country] = "France"),
+    "Under Product", CALCULATE(COUNTROWS(VALUES(Store[StoreKey])), Product[Color] = "Red"),
+    "Under Promo", CALCULATE(COUNTROWS(VALUES(Store[StoreKey])), Sales[Promo] = TRUE()))

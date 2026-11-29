@@ -1,0 +1,2 @@
+// note: YEAR, MONTH, DAY, QUARTER, HOUR, WEEKDAY and WEEKNUM of blank (day zero, 1899-12-30)
+EVALUATE ROW("year", YEAR(BLANK()), "month", MONTH(BLANK()), "day", DAY(BLANK()), "quarter", QUARTER(BLANK()), "hour", HOUR(BLANK()), "weekday", WEEKDAY(BLANK()), "weeknum", WEEKNUM(BLANK()))

@@ -1,0 +1,4 @@
+// note: YEARFRAC from and to the end of February (30/360 rules), actual/actual over one and two years
+EVALUATE ROW("a", YEARFRAC(dt"2024-02-29", dt"2025-02-28", 0), "b", YEARFRAC(dt"2024-02-29", dt"2025-02-28", 1), "c", YEARFRAC(dt"2023-02-28", dt"2024-02-29", 0),
+    "d", YEARFRAC(dt"2023-02-28", dt"2024-02-29", 4), "e", YEARFRAC(dt"2023-12-31", dt"2024-12-31", 1), "f", YEARFRAC(dt"2023-07-01", dt"2025-07-01", 1),
+    "g", YEARFRAC(dt"2024-01-30", dt"2024-02-29", 0))

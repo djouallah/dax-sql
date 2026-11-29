@@ -1,0 +1,2 @@
+// note: ISINT64: an integer column value, COUNTROWS, INT() of a decimal, a decimal literal and blank
+EVALUATE ROW("qty", ISINT64(MAX(Sales[Qty])), "rows", ISINT64(COUNTROWS(Sales)), "int", ISINT64(INT(2.5)), "dec", ISINT64(2.5), "whole", ISINT64(2), "b", ISINT64(BLANK()))

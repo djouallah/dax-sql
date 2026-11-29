@@ -1,0 +1,7 @@
+// note: under Paris, CityTarget is reached over the many-to-many; with CROSSFILTER BOTH, can CityTarget's rows reach back to Customer beyond the role
+// roles: Paris
+EVALUATE
+SUMMARIZECOLUMNS(CityTarget[City],
+    "Target", [Target Total],
+    "Customers Both", CALCULATE(COUNTROWS(Customer), CROSSFILTER(CityTarget[City], Customer[City], BOTH)))
+ORDER BY CityTarget[City]

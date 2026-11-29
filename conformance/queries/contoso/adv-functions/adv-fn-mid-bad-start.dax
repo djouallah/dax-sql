@@ -1,0 +1,2 @@
+// note: MID with a start of 0 and a negative length
+EVALUATE ROW("start0", IFERROR(MID("abc", 0, 1), "err"), "neglen", IFERROR(MID("abc", 1, -1), "err"))

@@ -1,0 +1,3 @@
+// note: stores with lines and visitors; the blank row gathers the unknown keys of both fact tables
+EVALUATE SUMMARIZECOLUMNS(Store[Store], "l", [Lines], "v", SUM(StoreVisit[Visitors]))
+ORDER BY Store[Store]

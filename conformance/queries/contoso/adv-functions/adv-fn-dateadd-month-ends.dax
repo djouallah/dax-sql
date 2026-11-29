@@ -1,0 +1,2 @@
+// note: DATEADD by months from month ends: Mar 31 back to Feb, Feb 29 forward a year
+EVALUATE ROW("mar31-1m", CALCULATE(MIN('Date'[Date]), DATEADD(DATESBETWEEN('Date'[Date], DATE(2024, 3, 31), DATE(2024, 3, 31)), -1, MONTH)), "feb29+1y", CALCULATE(MAX('Date'[Date]), DATEADD(DATESBETWEEN('Date'[Date], DATE(2024, 2, 29), DATE(2024, 2, 29)), -1, YEAR)), "q", CALCULATE(COUNTROWS('Date'), DATEADD(DATESBETWEEN('Date'[Date], DATE(2024, 1, 1), DATE(2024, 3, 31)), -1, QUARTER)))

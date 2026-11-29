@@ -1,0 +1,8 @@
+// note: grouped by year: USERELATIONSHIP inside the measure, and an extra filter on the order date column of Sales stays alongside it
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year],
+    "Ship", [Sales by Ship Date],
+    "Ship Ordered 2023", CALCULATE([Sales by Ship Date], Sales[OrderDate] < DATE(2024, 1, 1)),
+    "Order", [Sales Amount],
+    "Ship Then Order", CALCULATE(CALCULATE([Sales Amount], USERELATIONSHIP(Sales[OrderDate], 'Date'[Date])), USERELATIONSHIP(Sales[ShipDate], 'Date'[Date])))
+ORDER BY 'Date'[Year]

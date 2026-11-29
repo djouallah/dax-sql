@@ -1,0 +1,2 @@
+// note: blank in arithmetic, text and dates
+EVALUATE ROW("plus", BLANK() + 1, "times", ISBLANK(BLANK() * 1), "minus", 5 - BLANK(), "neg", ISBLANK(-BLANK()), "div", ISBLANK(BLANK() / 1), "date", BLANK() + DATE(2024, 1, 1), "pow", ISBLANK(BLANK() ^ 2), "bb", ISBLANK(BLANK() + BLANK()))

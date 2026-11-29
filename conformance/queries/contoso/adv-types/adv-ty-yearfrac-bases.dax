@@ -1,0 +1,4 @@
+// note: YEARFRAC between two month ends in every basis (0 to 4), and with the dates reversed
+EVALUATE ROW("b0", YEARFRAC(dt"2024-01-31", dt"2024-03-31", 0), "b1", YEARFRAC(dt"2024-01-31", dt"2024-03-31", 1), "b2", YEARFRAC(dt"2024-01-31", dt"2024-03-31", 2),
+    "b3", YEARFRAC(dt"2024-01-31", dt"2024-03-31", 3), "b4", YEARFRAC(dt"2024-01-31", dt"2024-03-31", 4), "rev", YEARFRAC(dt"2024-03-31", dt"2024-01-31", 1),
+    "rev0", YEARFRAC(dt"2024-03-31", dt"2024-01-31"))

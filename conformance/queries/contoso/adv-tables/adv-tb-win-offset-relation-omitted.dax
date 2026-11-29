@@ -1,0 +1,3 @@
+// note: OFFSET with the relation omitted inside SUMMARIZECOLUMNS: the previous color of the query's colors
+EVALUATE SUMMARIZECOLUMNS(Product[Color], "s", [Sales Amount], "prev", CALCULATE([Sales Amount], OFFSET(-1, ORDERBY(Product[Color]))))
+ORDER BY Product[Color]

@@ -1,0 +1,2 @@
+// note: COALESCE when everything is blank, with zero, and with empty text
+EVALUATE ROW("allb", ISBLANK(COALESCE(BLANK(), BLANK())), "zero", COALESCE(BLANK(), 0, 5), "empty", COALESCE("", "x"), "measure", COALESCE(CALCULATE([Sales Amount], 'Date'[Year] = 2020), -1))

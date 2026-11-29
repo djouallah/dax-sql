@@ -1,0 +1,4 @@
+// note: WINDOW(1, REL, -1, REL) starts after it ends: an empty window, a blank sum
+EVALUATE ADDCOLUMNS(VALUES(Product[Name]), "x", CALCULATE([Sales Amount], WINDOW(1, REL, -1, REL, ALL(Product[Name]), ORDERBY(Product[Name]))),
+    "n", COUNTROWS(WINDOW(1, REL, -1, REL, ALL(Product[Name]), ORDERBY(Product[Name]))))
+ORDER BY Product[Name]

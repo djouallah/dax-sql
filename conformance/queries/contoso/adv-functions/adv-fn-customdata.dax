@@ -1,0 +1,2 @@
+// note: CUSTOMDATA is blank when the connection sets none
+EVALUATE ROW("blank", ISBLANK(CUSTOMDATA()), "len", LEN(CUSTOMDATA()))

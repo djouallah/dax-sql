@@ -1,0 +1,3 @@
+// note: a blank compared with numbers, texts, booleans and dates, with = and ==
+EVALUATE ROW("a", BLANK() < 1, "b", BLANK() > -1, "c", BLANK() = "", "d", BLANK() == "", "e", BLANK() = FALSE(), "f", BLANK() == FALSE(),
+    "g", BLANK() < "a", "h", BLANK() <> 0, "i", BLANK() >= 0, "j", BLANK() = dt"1899-12-30", "k", BLANK() < dt"1900-01-01", "l", BLANK() <= BLANK())

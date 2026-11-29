@@ -1,0 +1,7 @@
+// note: in SUMMARIZE's extension, a filter on another dimension column (City) combines with the group's rows; ALL(Customer) does not bring back rows of the group
+EVALUATE
+SUMMARIZE(Sales, Product[Color],
+    "Paris", CALCULATE([Sales Amount], Customer[City] = "Paris"),
+    "All Customer", CALCULATE([Sales Amount], ALL(Customer)),
+    "Customers", CALCULATE(COUNTROWS(Customer), CROSSFILTER(Sales[CustomerKey], Customer[CustomerKey], BOTH)))
+ORDER BY Product[Color]

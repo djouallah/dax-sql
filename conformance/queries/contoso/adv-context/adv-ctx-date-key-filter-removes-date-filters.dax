@@ -1,0 +1,8 @@
+// note: on a table marked as a date table, a CALCULATE filter on its key 'Date'[Date] also removes the other Date filters (the year of the row); a filter on Month does not
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year],
+    "Sales", [Sales Amount],
+    "From 2024 Key", CALCULATE([Sales Amount], 'Date'[Date] >= DATE(2024, 1, 1)),
+    "Month 1", CALCULATE([Sales Amount], 'Date'[Month] = 1),
+    "Key Filter Table", CALCULATE([Sales Amount], FILTER(ALL('Date'[Date]), 'Date'[Date] >= DATE(2024, 1, 1))))
+ORDER BY 'Date'[Year]

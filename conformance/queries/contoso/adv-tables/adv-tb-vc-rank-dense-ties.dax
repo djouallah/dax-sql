@@ -1,0 +1,16 @@
+// note: visual calculation: RANK DENSE of a rounded measure with ties, over customers
+DEFINE
+	MEASURE Sales[Band] = ROUNDDOWN([Sales Amount], -3)
+	COLUMN 'V'[calc] = RANK(DENSE, ORDERBY([b], DESC))
+	TABLE 'V' =
+		SELECTCOLUMNS(
+			SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Customer[Customer], "T"), "b", [Band]),
+			"cust", Customer[Customer], "T", [T], "b", [b]
+		)
+		WITH VISUAL SHAPE
+		AXIS rows
+			GROUP [cust] TOTAL [T]
+			ORDER BY [cust] ASC
+		DENSIFY "IsDensifiedRow"
+EVALUATE 'V'
+ORDER BY 'V'[T], 'V'[cust]

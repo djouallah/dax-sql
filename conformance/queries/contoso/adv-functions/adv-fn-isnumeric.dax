@@ -1,0 +1,2 @@
+// note: ISNUMERIC: integer, double, fixed decimal, number text, boolean, date and blank
+EVALUATE ROW("i", ISNUMERIC(1), "d", ISNUMERIC(1.5), "c", ISNUMERIC(CURRENCY(2)), "s", ISNUMERIC("1"), "bool", ISNUMERIC(TRUE()), "date", ISNUMERIC(DATE(2024, 1, 1)), "b", ISNUMERIC(BLANK()))

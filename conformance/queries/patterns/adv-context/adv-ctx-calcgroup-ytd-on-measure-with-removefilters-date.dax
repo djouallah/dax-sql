@@ -1,0 +1,7 @@
+// note: the YTD item wraps Cumulative Customers Distinct, whose REMOVEFILTERS('Date') inside clears the YTD dates again
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year], 'Date'[Quarter],
+    "Cumulative", [Cumulative Customers Distinct],
+    "Cumulative YTD", CALCULATE([Cumulative Customers Distinct], 'Time Intelligence'[Time Intelligence] = "YTD"),
+    "Customers YTD", CALCULATE([Customers], 'Time Intelligence'[Time Intelligence] = "YTD"))
+ORDER BY 'Date'[Year], 'Date'[Quarter]

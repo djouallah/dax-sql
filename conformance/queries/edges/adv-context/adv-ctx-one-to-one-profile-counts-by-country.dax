@@ -1,0 +1,7 @@
+// note: Country filters Store, Store filters StoreProfile; BER-01's profile has no store and SYD-01's store no profile
+EVALUATE
+SUMMARIZECOLUMNS(Country[Country],
+    "Profiles", COUNTROWS(StoreProfile),
+    "Stores", COUNTROWS(Store),
+    "Floors", SUM(StoreProfile[Floors]))
+ORDER BY Country[Country]

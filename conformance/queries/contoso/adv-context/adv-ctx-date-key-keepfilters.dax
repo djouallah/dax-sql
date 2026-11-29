@@ -1,0 +1,6 @@
+// note: KEEPFILTERS on a filter of the date key keeps the year of the row, unlike the plain filter on the marked date table's key
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year],
+    "Kept", CALCULATE([Sales Amount], KEEPFILTERS('Date'[Date] >= DATE(2023, 6, 1))),
+    "Plain", CALCULATE([Sales Amount], 'Date'[Date] >= DATE(2023, 6, 1)))
+ORDER BY 'Date'[Year]

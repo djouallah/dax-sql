@@ -1,0 +1,2 @@
+// note: DATESYTD with a year end that names a year ("2023-06-30"): the year is ignored
+EVALUATE CALCULATETABLE(ROW("n", COUNTROWS(DATESYTD('Date'[Date], "2023-06-30")), "first", MINX(DATESYTD('Date'[Date], "2023-06-30"), 'Date'[Date])), 'Date'[Year] = 2024, 'Date'[Month] = 5)

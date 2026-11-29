@@ -1,0 +1,3 @@
+// note: APPROXIMATEDISTINCTCOUNT next to DISTINCTCOUNT by year (exact at this size)
+EVALUATE SUMMARIZECOLUMNS('Date'[Year], "exact", DISTINCTCOUNT(Sales[CustomerKey]), "approx", APPROXIMATEDISTINCTCOUNT(Sales[CustomerKey]))
+ORDER BY 'Date'[Year]

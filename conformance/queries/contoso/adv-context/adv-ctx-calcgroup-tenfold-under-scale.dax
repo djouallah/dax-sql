@@ -1,0 +1,5 @@
+// note: Tenfold names [Sales Amount] instead of SELECTEDMEASURE: under Scale plus1, which measure references get the higher-precedence item
+EVALUATE
+ROW("Tenfold Qty", CALCULATE([Quantity], 'Time Calc'[Time Calc] = "Tenfold"),
+    "Tenfold Qty plus1", CALCULATE([Quantity], 'Time Calc'[Time Calc] = "Tenfold", 'Scale'[Scale] = "plus1"),
+    "Tenfold Qty x2", CALCULATE([Quantity], 'Time Calc'[Time Calc] = "Tenfold", 'Scale'[Scale] = "x2"))

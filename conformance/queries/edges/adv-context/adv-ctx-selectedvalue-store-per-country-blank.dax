@@ -1,0 +1,4 @@
+// note: per country: SELECTEDVALUE of the store, with the blank country holding only the blank store
+EVALUATE
+SUMMARIZECOLUMNS(Country[Country], "Store", SELECTEDVALUE(Store[Store], "several"), "Has One", HASONEVALUE(Store[Store]), "Sales", [Sales Amount])
+ORDER BY Country[Country]

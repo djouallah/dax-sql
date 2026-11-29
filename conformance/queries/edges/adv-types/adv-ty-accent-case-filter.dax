@@ -1,0 +1,5 @@
+// note: filters on accented text: case-insensitive, accent-sensitive
+EVALUATE ROW("a", CALCULATE(COUNTROWS(Product), Product[Brand] = "ünïcorn"), "b", CALCULATE(COUNTROWS(Product), Product[Brand] = "unicorn"),
+    "c", CALCULATE(COUNTROWS(Product), Product[Color] = "CÉLADON"), "d", CALCULATE(COUNTROWS(Product), Product[Color] = "celadon"),
+    "e", CALCULATE(COUNTROWS(Customer), Customer[City] = "MALMÖ"), "f", CALCULATE(COUNTROWS(Customer), Customer[City] = "malmo"),
+    "g", COUNTROWS(FILTER(Customer, Customer[City] = "ōsaka")))

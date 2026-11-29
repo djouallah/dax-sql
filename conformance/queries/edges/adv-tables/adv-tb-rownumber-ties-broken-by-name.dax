@@ -1,0 +1,4 @@
+// note: ROWNUMBER by list price descending: ties (Twin A and B, the empty and blank names) broken by the name
+EVALUATE ADDCOLUMNS(ALLNOBLANKROW(Product[Product], Product[List Price]),
+    "rn", ROWNUMBER(ALLNOBLANKROW(Product[Product], Product[List Price]), ORDERBY(Product[List Price], DESC)))
+ORDER BY [rn]

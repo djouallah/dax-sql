@@ -1,0 +1,3 @@
+// note: line amounts after a discount: rounded per row to 2 places, unrounded, as fixed decimals per row, and ROUNDUP per row
+EVALUATE ROW("r2", SUMX(Sales, ROUND(Sales[Quantity] * Sales[Unit Price] * (1 - Sales[Discount]), 2)), "raw", SUMX(Sales, Sales[Quantity] * Sales[Unit Price] * (1 - Sales[Discount])),
+    "cur", SUMX(Sales, CURRENCY(Sales[Quantity] * Sales[Unit Price] * (1 - Sales[Discount]))), "up", SUMX(Sales, ROUNDUP(Sales[Unit Price] * Sales[Discount], 1)))

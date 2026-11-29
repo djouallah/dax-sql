@@ -1,0 +1,4 @@
+// note: a blank ship date against the order date: a blank date compares as the earliest date, DATEDIFF and subtraction from it
+EVALUATE ROW("unshipped", COUNTROWS(FILTER(Sales, ISBLANK(Sales[Ship Date]))), "lt", COUNTROWS(FILTER(Sales, Sales[Ship Date] < Sales[Order Date])),
+    "diffmin", MINX(Sales, DATEDIFF(Sales[Order Date], Sales[Ship Date], DAY)), "submin", MINX(Sales, Sales[Ship Date] - Sales[Order Date]),
+    "avgdays", AVERAGEX(FILTER(Sales, NOT ISBLANK(Sales[Ship Date])), DATEDIFF(Sales[Order Date], Sales[Ship Date], DAY)))

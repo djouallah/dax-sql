@@ -1,0 +1,10 @@
+// note: Sales has store keys missing from Store, so Store has a blank row: VALUES and ALL count it, DISTINCT and ALLNOBLANKROW do not, the table itself neither
+EVALUATE
+ROW("Values", COUNTROWS(VALUES(Store[Store])),
+    "Distinct", COUNTROWS(DISTINCT(Store[Store])),
+    "All", COUNTROWS(ALL(Store[Store])),
+    "Allnoblankrow", COUNTROWS(ALLNOBLANKROW(Store[Store])),
+    "Table", COUNTROWS(Store),
+    "Values Table", COUNTROWS(VALUES(Store)),
+    "All Table", COUNTROWS(ALL(Store)),
+    "Distinctcount", DISTINCTCOUNT(Store[StoreKey]))

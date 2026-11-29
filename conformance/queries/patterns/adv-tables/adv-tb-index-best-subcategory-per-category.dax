@@ -1,0 +1,3 @@
+// note: INDEX(1) by sales inside a measure, per category and at the total
+EVALUATE SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Category[Category], "t"), "best", [Visual Best Subcategory])
+ORDER BY [t], Category[Category]

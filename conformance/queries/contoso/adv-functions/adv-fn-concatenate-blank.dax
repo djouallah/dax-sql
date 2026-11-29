@@ -1,0 +1,2 @@
+// note: CONCATENATE with blank, numbers and booleans
+EVALUATE ROW("b", CONCATENATE(BLANK(), BLANK()), "isb", ISBLANK(CONCATENATE(BLANK(), BLANK())), "n", CONCATENATE(1, 2), "bool", CONCATENATE(FALSE(), "x"), "amp", ISBLANK(BLANK() & BLANK()))

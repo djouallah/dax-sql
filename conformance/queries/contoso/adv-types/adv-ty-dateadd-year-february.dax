@@ -1,0 +1,5 @@
+// note: DATEADD a year from all of February 2023 (gains 29 February), back from all of February 2024, and from the end of February 2023
+EVALUATE ROW("fwd", CALCULATE(COUNTROWS(DATEADD('Date'[Date], 1, YEAR)), 'Date'[Year] = 2023, 'Date'[Month] = 2),
+    "back", CALCULATE(COUNTROWS(DATEADD('Date'[Date], -1, YEAR)), 'Date'[Year] = 2024, 'Date'[Month] = 2),
+    "part", CALCULATE(COUNTROWS(DATEADD('Date'[Date], 1, YEAR)), DATESBETWEEN('Date'[Date], dt"2023-02-20", dt"2023-02-28")),
+    "last", CALCULATE(MAXX(DATEADD('Date'[Date], 1, YEAR), 'Date'[Date]), DATESBETWEEN('Date'[Date], dt"2023-02-20", dt"2023-02-28")))

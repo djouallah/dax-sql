@@ -1,0 +1,3 @@
+// note: a filter table of categories over 20000 revenue (computed with no filter) applied to the states
+EVALUATE SUMMARIZECOLUMNS('store'[s_state], FILTER(VALUES('item'[i_category]), [Store Revenue] > 20000), "r", [Store Revenue], "p", [Store Profit % by Item Category])
+ORDER BY 'store'[s_state]

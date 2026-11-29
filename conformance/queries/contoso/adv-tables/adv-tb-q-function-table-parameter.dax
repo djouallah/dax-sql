@@ -1,0 +1,3 @@
+// note: a user-defined function with a table parameter
+DEFINE FUNCTION CountOf = (t : TABLE) => COUNTROWS(t)
+EVALUATE ROW("p", CountOf(Product), "f", CountOf(FILTER(Product, Product[Price] > 100)))

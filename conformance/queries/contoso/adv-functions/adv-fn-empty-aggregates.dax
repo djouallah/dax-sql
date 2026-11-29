@@ -1,0 +1,2 @@
+// note: aggregates over no rows: SUM, AVERAGE, COUNT, COUNTROWS, PRODUCT, COUNTBLANK
+EVALUATE ROW("sum", ISBLANK(CALCULATE(SUM(Sales[Qty]), Sales[Qty] > 99)), "avg", ISBLANK(CALCULATE(AVERAGE(Sales[Qty]), Sales[Qty] > 99)), "count", ISBLANK(CALCULATE(COUNT(Sales[Qty]), Sales[Qty] > 99)), "rows", ISBLANK(CALCULATE(COUNTROWS(Sales), Sales[Qty] > 99)), "product", ISBLANK(CALCULATE(PRODUCT(Sales[Qty]), Sales[Qty] > 99)), "countblank", CALCULATE(COUNTBLANK(Sales[Qty]), Sales[Qty] > 99))

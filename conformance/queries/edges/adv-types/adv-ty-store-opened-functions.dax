@@ -1,0 +1,4 @@
+// note: date functions of store opening dates, one on 29 February and one blank; length of a name with a trailing space
+EVALUATE SELECTCOLUMNS(Store, "k", Store[StoreKey], "anniv", EDATE(Store[Opened], 12), "eom", EOMONTH(Store[Opened], 0), "y", YEAR(Store[Opened]),
+    "age", DATEDIFF(Store[Opened], dt"2024-12-31", YEAR), "wd", WEEKDAY(Store[Opened], 2), "len", LEN(Store[Store]), "trim", LEN(TRIM(Store[Store])))
+ORDER BY [k]

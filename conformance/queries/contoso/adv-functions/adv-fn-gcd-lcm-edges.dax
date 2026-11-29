@@ -1,0 +1,2 @@
+// note: GCD and LCM with zero and truncated decimals
+EVALUATE ROW("gcd0", GCD(0, 5), "gcd dec", GCD(24.9, 36), "lcm0", LCM(0, 5), "lcm", LCM(4, 6), "gcd neg", IFERROR(GCD(-4, 6), -1))

@@ -1,0 +1,2 @@
+// note: a text that reads as a date, plus a number
+EVALUATE ROW("a", "2024-01-05" + 1)

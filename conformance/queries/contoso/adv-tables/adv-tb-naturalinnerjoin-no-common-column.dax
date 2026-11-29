@@ -1,0 +1,3 @@
+// note: NATURALINNERJOIN of two tables with no common column is rejected
+// expect: error
+EVALUATE NATURALINNERJOIN(SELECTCOLUMNS(Category, "a", Category[Category]), SELECTCOLUMNS(Customer, "b", Customer[City]))

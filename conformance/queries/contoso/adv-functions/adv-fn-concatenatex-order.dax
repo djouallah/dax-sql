@@ -1,0 +1,2 @@
+// note: CONCATENATEX ordered by price descending with a tie broken by name
+EVALUATE ROW("desc", CONCATENATEX(Product, Product[Name], ", ", Product[Price], DESC), "two keys", CONCATENATEX(Product, Product[Color], "/", Product[Color], ASC, Product[Price], DESC), "nodelim", CONCATENATEX(VALUES(Product[Color]), Product[Color]))

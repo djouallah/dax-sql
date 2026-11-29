@@ -1,0 +1,3 @@
+// note: EOMONTH with fractional months (either sign), a year on from a leap February, a datetime, and back past a year
+EVALUATE ROW("a", EOMONTH(dt"2024-01-15", -1.5), "b", EOMONTH(dt"2024-02-10", 12), "c", EOMONTH(dt"2023-02-10", 1.9),
+    "d", EOMONTH(dt"2024-12-31 18:00:00", 0), "e", EOMONTH(dt"2024-01-31", -13), "f", EOMONTH(dt"2024-03-15", -0.9))

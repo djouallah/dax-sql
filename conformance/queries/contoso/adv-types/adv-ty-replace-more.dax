@@ -1,0 +1,3 @@
+// note: REPLACE with a blank new text, of a number, a fractional start, into an empty text, and over a surrogate pair
+EVALUATE ROW("a", REPLACE("abc", 2, 1, BLANK()), "b", REPLACE(12345, 2, 2, "x"), "c", REPLACE("abc", 1.5, 1, "x"), "d", REPLACE("", 1, 0, "x"),
+    "e", LEN(REPLACE("😀a", 2, 1, "x")), "f", REPLACE("abc", 2, 1.9, "x"))

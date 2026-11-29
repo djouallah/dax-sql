@@ -1,0 +1,3 @@
+// note: SAMEPERIODLASTYEAR and DATEADD a month back from the working days of March 2024 (not a whole month)
+EVALUATE CALCULATETABLE(ROW("cur", [Sales Amount], "py", [Sales PY SPLY], "days", COUNTROWS(SAMEPERIODLASTYEAR('Date'[Date])), "pm", [Sales PM DateAdd],
+    "pmdays", COUNTROWS(DATEADD('Date'[Date], -1, MONTH))), 'Date'[Year] = 2024, 'Date'[Month] = 3, 'Date'[Working Day] = TRUE())

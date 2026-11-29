@@ -1,0 +1,4 @@
+// note: ADDMISSINGITEMS over a store and a date column: every state and year pair the filter dropped
+EVALUATE ADDMISSINGITEMS('store'[s_state], 'date_dim'[d_year],
+    FILTER(SUMMARIZECOLUMNS('store'[s_state], 'date_dim'[d_year], "r", [Store Revenue]), [r] > 20000), 'store'[s_state], 'date_dim'[d_year])
+ORDER BY 'store'[s_state], 'date_dim'[d_year]

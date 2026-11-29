@@ -1,0 +1,9 @@
+// note: FILTER(ALL(Product), ...) as a CALCULATE filter in a category cell: does the filter (an expanded Product table) replace the Category filter as ALL(Product) does
+EVALUATE
+SUMMARIZECOLUMNS(Category[Category],
+    "Sales", [Sales Amount],
+    "Red Via Filter All", CALCULATE([Sales Amount], FILTER(ALL(Product), Product[Color] = "Red")),
+    "Red Via Filter Color", CALCULATE([Sales Amount], FILTER(ALL(Product[Color]), Product[Color] = "Red")),
+    "Red After All Product", CALCULATE([Sales Amount], ALL(Product), Product[Color] = "Red"),
+    "All Product", CALCULATE([Sales Amount], ALL(Product)))
+ORDER BY Category[Category]

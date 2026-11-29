@@ -1,0 +1,2 @@
+// note: CONCATENATEX of the cities in culture order, with accented, empty and blank cities
+EVALUATE ROW("c", CONCATENATEX(VALUES(Customer[City]), Customer[City], "; ", Customer[City], ASC))

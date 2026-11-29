@@ -1,0 +1,6 @@
+// note: WINDOW mixing an absolute start and a relative end, partitioned by year
+EVALUATE ADDCOLUMNS(SUMMARIZE(Sales, 'Date'[Year], 'Date'[Month]),
+    "cum", CALCULATE([Sales Amount], WINDOW(1, ABS, 0, REL, SUMMARIZE(ALL(Sales), 'Date'[Year], 'Date'[Month]), ORDERBY('Date'[Month]), PARTITIONBY('Date'[Year]))),
+    "last2", CALCULATE([Sales Amount], WINDOW(-1, REL, 0, REL, SUMMARIZE(ALL(Sales), 'Date'[Year], 'Date'[Month]), ORDERBY('Date'[Year], ASC, 'Date'[Month], ASC))),
+    "to end", CALCULATE([Sales Amount], WINDOW(0, REL, -1, ABS, SUMMARIZE(ALL(Sales), 'Date'[Year], 'Date'[Month]), ORDERBY('Date'[Year], ASC, 'Date'[Month], ASC))))
+ORDER BY 'Date'[Year], 'Date'[Month]

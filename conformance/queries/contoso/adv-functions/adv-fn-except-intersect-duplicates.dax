@@ -1,0 +1,2 @@
+// note: EXCEPT and INTERSECT keep duplicates of the left table
+EVALUATE ROW("except", COUNTROWS(EXCEPT({1, 1, 2, 3}, {2})), "intersect", COUNTROWS(INTERSECT({1, 1, 2}, {1})), "distinct except", COUNTROWS(DISTINCT(EXCEPT({1, 1, 2, 3}, {2}))), "blank", COUNTROWS(INTERSECT({BLANK(), 1}, {BLANK()})))

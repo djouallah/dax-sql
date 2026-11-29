@@ -1,0 +1,2 @@
+// note: HASH of a column groups the same values: one hash per color
+EVALUATE ROW("hashes", COUNTROWS(DISTINCT(SELECTCOLUMNS(Product, "h", HASH(Product[Color])))), "pairs", COUNTROWS(DISTINCT(SELECTCOLUMNS(Product, "h", HASH(Product[Color], Product[CategoryKey])))))

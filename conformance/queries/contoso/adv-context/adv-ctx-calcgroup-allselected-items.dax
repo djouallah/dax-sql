@@ -1,0 +1,8 @@
+// note: ALLSELECTED on the calculation group column with an outer item filter: the outer item is restored, so the measure gets it
+EVALUATE
+CALCULATETABLE(
+    ROW("Selected", [Quantity],
+        "All Calc", CALCULATE([Quantity], ALL('Scale')),
+        "Allselected Calc", CALCULATE([Quantity], ALLSELECTED('Scale'[Scale])),
+        "Removefilters Calc", CALCULATE([Quantity], REMOVEFILTERS('Scale'[Scale]))),
+    'Scale'[Scale] = "x2")

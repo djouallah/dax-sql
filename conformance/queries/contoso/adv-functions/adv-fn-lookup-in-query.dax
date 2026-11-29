@@ -1,0 +1,3 @@
+// note: LOOKUP is a visual-calculation function: a DAX query rejects it
+// expect: error
+EVALUATE ADDCOLUMNS(VALUES(Product[Color]), "x", LOOKUP([Sales Amount], Product[Color], "Red"))

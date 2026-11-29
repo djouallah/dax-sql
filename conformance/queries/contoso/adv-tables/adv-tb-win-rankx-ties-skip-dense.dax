@@ -1,0 +1,5 @@
+// note: RANKX SKIP and DENSE on a rounded measure with ties, a zero and a blank
+DEFINE MEASURE Sales[Band] = ROUNDDOWN([Sales Amount], -3)
+EVALUATE ADDCOLUMNS(VALUES(Customer[Customer]), "skip", RANKX(ALL(Customer[Customer]), [Band]), "dense", RANKX(ALL(Customer[Customer]), [Band], , DESC, DENSE),
+    "asc", RANKX(ALL(Customer[Customer]), [Band], , ASC, SKIP))
+ORDER BY Customer[Customer]

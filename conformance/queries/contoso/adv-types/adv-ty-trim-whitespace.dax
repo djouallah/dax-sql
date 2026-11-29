@@ -1,0 +1,3 @@
+// note: TRIM collapses inner spaces, removes only spaces: not a no-break space, a tab or an ideographic space
+EVALUATE ROW("a", TRIM("  a   b  "), "b", LEN(TRIM(" a")), "c", LEN(TRIM("	a")), "d", TRIM(" "), "e", LEN(TRIM("  ")),
+    "f", LEN(TRIM("a　")), "g", ISBLANK(TRIM(" ")), "h", TRIM("a  b") = "a b")

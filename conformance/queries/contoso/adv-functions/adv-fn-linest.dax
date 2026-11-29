@@ -1,0 +1,2 @@
+// note: LINEST: least squares of amount over quantity
+EVALUATE SELECTCOLUMNS(LINEST(Sales[Amount], Sales[Qty]), "Slope", [Slope1], "Intercept", [Intercept], "R2", [CoefficientOfDetermination], "Rows", [DegreesOfFreedom])

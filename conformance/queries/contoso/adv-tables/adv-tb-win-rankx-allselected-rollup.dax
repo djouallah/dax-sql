@@ -1,0 +1,3 @@
+// note: RANKX over ALLSELECTED names with ROLLUPADDISSUBTOTAL: the total row ranks its own grand total among the names
+EVALUATE SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Product[Name], "t"), "s", [Sales Amount], "r", RANKX(ALLSELECTED(Product[Name]), [Sales Amount]))
+ORDER BY [t], Product[Name]

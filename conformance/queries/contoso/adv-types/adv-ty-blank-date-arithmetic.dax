@@ -1,0 +1,3 @@
+// note: a blank added to or subtracted from a date, EOMONTH / EDATE of a blank, DATEDIFF from or to a blank
+EVALUATE ROW("a", DATE(2024, 1, 1) + BLANK(), "b", dt"2024-01-01" - BLANK(), "c", BLANK() - dt"2024-01-01", "d", BLANK() + TIME(6, 0, 0),
+    "e", EOMONTH(BLANK(), 0), "f", EDATE(BLANK(), 1), "g", DATEDIFF(BLANK(), dt"2024-01-01", DAY), "h", DATEDIFF(dt"2024-01-01", BLANK(), MONTH))

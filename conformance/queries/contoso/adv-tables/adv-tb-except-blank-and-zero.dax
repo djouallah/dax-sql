@@ -1,0 +1,2 @@
+// note: EXCEPT of {0, blank} minus {blank}: whether set operations tell 0 from BLANK
+EVALUATE EXCEPT({0, BLANK()}, {BLANK()})

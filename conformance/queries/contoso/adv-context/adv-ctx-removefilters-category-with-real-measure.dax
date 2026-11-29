@@ -1,0 +1,6 @@
+// note: as removefilters-category-crossjoin-rows with the plain measure beside it: the rows are those where either measure is not blank
+EVALUATE
+SUMMARIZECOLUMNS(Category[Category], Product[Color],
+    "Sales", [Sales Amount],
+    "No Category", CALCULATE([Sales Amount], REMOVEFILTERS(Category)))
+ORDER BY Category[Category], Product[Color]

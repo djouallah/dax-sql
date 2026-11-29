@@ -1,0 +1,8 @@
+// note: in ADDCOLUMNS over VALUES(Color), a measure reference transitions, an inline SUM does not, and CALCULATE around SUM does
+EVALUATE
+ADDCOLUMNS(VALUES(Product[Color]),
+    "Measure", [Sales Amount],
+    "Inline Sum", SUM(Sales[Amount]),
+    "Calculate Sum", CALCULATE(SUM(Sales[Amount])),
+    "Sumx Related", SUMX(Sales, IF(RELATED(Product[Color]) = Product[Color], Sales[Amount])))
+ORDER BY Product[Color]

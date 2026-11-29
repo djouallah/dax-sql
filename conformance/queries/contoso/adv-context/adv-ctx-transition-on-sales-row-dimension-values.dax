@@ -1,0 +1,8 @@
+// note: context transition on a Sales row: are Product and Customer filtered to the row's product and customer (expanded Sales)
+EVALUATE
+ADDCOLUMNS(Sales,
+    "Color", CALCULATE(SELECTEDVALUE(Product[Color], "many")),
+    "Customers", CALCULATE(COUNTROWS(Customer)),
+    "Category", CALCULATE(SELECTEDVALUE(Category[Category], "many")),
+    "Returned", CALCULATE([Returned]))
+ORDER BY Sales[OrderDate]

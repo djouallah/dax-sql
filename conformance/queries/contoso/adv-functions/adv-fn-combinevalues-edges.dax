@@ -1,0 +1,2 @@
+// note: COMBINEVALUES with blanks, numbers and dates
+EVALUATE ROW("b", COMBINEVALUES("|", "a", BLANK(), "c"), "n", COMBINEVALUES(",", 1, 2.5, TRUE()), "d", COMBINEVALUES("-", DATE(2024, 1, 2), "x"), "allb", ISBLANK(COMBINEVALUES("|", BLANK(), BLANK())))

@@ -1,0 +1,7 @@
+// note: FILTER over ALL(Product) with a measure, in a category cell: does each row's context transition keep or replace the outer filter on Category (part of expanded Product)
+EVALUATE
+SUMMARIZECOLUMNS(Category[Category],
+    "Big Products", COUNTROWS(FILTER(ALL(Product), [Sales Amount] > 300)),
+    "Big Products Anywhere", COUNTROWS(FILTER(ALL(Product), CALCULATE([Sales Amount], REMOVEFILTERS(Category)) > 300)),
+    "Rows", COUNTROWS(ALL(Product)))
+ORDER BY Category[Category]

@@ -1,0 +1,3 @@
+// note: DATESMTD, DATESQTD and DATESYTD of a selection that spans the end of a quarter
+EVALUATE CALCULATETABLE(ROW("mtd", COUNTROWS(DATESMTD('Date'[Date])), "qtd", COUNTROWS(DATESQTD('Date'[Date])), "ytd", COUNTROWS(DATESYTD('Date'[Date])),
+    "s", CALCULATE([Sales Amount], DATESQTD('Date'[Date]))), DATESBETWEEN('Date'[Date], dt"2024-03-25", dt"2024-04-05"))

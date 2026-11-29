@@ -1,0 +1,2 @@
+// note: LOOKUPVALUE: no match, alternate result, multiple matches resolved by alternate
+EVALUATE ROW("nomatch", ISBLANK(LOOKUPVALUE(Product[Name], Product[Color], "Purple")), "alt", LOOKUPVALUE(Product[Name], Product[Color], "Red", "many"), "one", LOOKUPVALUE(Product[Name], Product[Color], "Red", Product[CategoryKey], 2))

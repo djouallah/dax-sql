@@ -1,0 +1,3 @@
+// note: CLOSINGBALANCEWEEK / OPENINGBALANCEWEEK take a calendar, not a date column
+// expect: error
+EVALUATE ROW("x", CLOSINGBALANCEWEEK([Sales Amount], 'Date'[Date]))

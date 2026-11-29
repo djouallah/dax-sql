@@ -1,0 +1,2 @@
+// note: DATEADD shifting past the date table returns only dates that exist
+EVALUATE ROW("prev", CALCULATE(COUNTROWS('Date'), DATEADD(DATESBETWEEN('Date'[Date], DATE(2023, 1, 1), DATE(2023, 1, 31)), -10, DAY)), "next", CALCULATE(COUNTROWS('Date'), DATEADD(DATESBETWEEN('Date'[Date], DATE(2024, 12, 1), DATE(2024, 12, 31)), 1, MONTH)), "sales", CALCULATE([Sales Amount], DATEADD('Date'[Date], 12, MONTH)))

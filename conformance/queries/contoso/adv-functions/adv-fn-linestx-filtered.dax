@@ -1,0 +1,2 @@
+// note: LINESTX over a filtered table with expressions for y and x
+EVALUATE SELECTCOLUMNS(LINESTX(FILTER(Sales, Sales[ProductKey] <> 1), Sales[Amount] / Sales[Qty], Sales[Qty]), "Slope", [Slope1], "Intercept", [Intercept], "F", [FStatistic])

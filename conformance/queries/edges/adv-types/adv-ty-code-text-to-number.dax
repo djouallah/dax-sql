@@ -1,0 +1,3 @@
+// note: product codes (text) read as numbers: leading zeros, exponents, a negative, a thousands-separated code, codes that are not numbers
+EVALUATE SELECTCOLUMNS(Product, "k", Product[ProductKey], "code", Product[Code], "v", IFERROR(VALUE(Product[Code]), BLANK()), "n", IFERROR(Product[Code] + 0, -1))
+ORDER BY [k]

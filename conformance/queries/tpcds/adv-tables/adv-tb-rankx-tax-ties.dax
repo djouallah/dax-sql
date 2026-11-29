@@ -1,0 +1,5 @@
+// note: RANKX SKIP descending and DENSE ascending of stores by tax rate: two stores tie at 0.1
+EVALUATE ADDCOLUMNS(ALL('store'[s_store_name], 'store'[s_tax_percentage]),
+    "r", RANKX(ALL('store'[s_store_name], 'store'[s_tax_percentage]), 'store'[s_tax_percentage]),
+    "d", RANKX(ALL('store'[s_store_name], 'store'[s_tax_percentage]), 'store'[s_tax_percentage], , ASC, DENSE))
+ORDER BY [r], 'store'[s_store_name]

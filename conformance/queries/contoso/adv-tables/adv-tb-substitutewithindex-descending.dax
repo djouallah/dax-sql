@@ -1,0 +1,4 @@
+// note: SUBSTITUTEWITHINDEX with the color index table ordered descending
+EVALUATE SUBSTITUTEWITHINDEX(SUMMARIZECOLUMNS(Product[Color], Category[Category], "s", [Sales Amount]), "ci",
+    VALUES(Product[Color]), Product[Color], DESC)
+ORDER BY [ci], Category[Category]

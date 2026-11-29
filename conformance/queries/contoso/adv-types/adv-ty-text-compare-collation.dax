@@ -1,0 +1,3 @@
+// note: text comparisons under Power BI's collation: accents, sharp s, case order, hyphens, digits, an empty text, a ligature
+EVALUATE ROW("a", "é" = "e", "b", "ß" = "ss", "c", "a" < "B", "d", "Z" < "a", "e", "é" < "f", "f", "æ" = "ae", "g", "Å" = "å",
+    "h", "ı" = "I", "i", "a-b" < "ab", "j", "10" < "9", "k", "" < " ", "l", "é" = "é")

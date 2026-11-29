@@ -1,0 +1,3 @@
+// note: dates compared with numbers (their serial), and MIN / MAX of a date and a number
+EVALUATE ROW("a", DATE(2024, 1, 1) = 45292, "b", DATE(2024, 1, 1) > 45000, "c", dt"2024-01-01 12:00:00" > 45292,
+    "d", MAX(DATE(2024, 1, 1), 45293), "e", MIN(dt"2024-01-01", 10), "f", DATE(2024, 1, 1) IN {45292})

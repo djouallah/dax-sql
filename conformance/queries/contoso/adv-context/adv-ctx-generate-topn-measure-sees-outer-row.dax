@@ -1,0 +1,4 @@
+// note: TOPN over unfiltered VALUES(Product[Name]) inside GENERATE: the measure's transition includes the outer category row, so other categories' products are blank; a category with no sales ties every product
+EVALUATE
+GENERATE(VALUES(Category[Category]), TOPN(1, VALUES(Product[Name]), [Sales Amount]))
+ORDER BY Category[Category], Product[Name]

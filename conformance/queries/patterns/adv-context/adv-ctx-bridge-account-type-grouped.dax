@@ -1,0 +1,5 @@
+// note: grouped by account type: the bridge passes the filter to Customer; customers with no account are only in the total
+EVALUATE
+SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Account[Account Type], "Is Total"),
+    "Sales", [Sales Amount], "Customers", [Customers], "Accounts", COUNTROWS(Account))
+ORDER BY [Is Total], Account[Account Type]

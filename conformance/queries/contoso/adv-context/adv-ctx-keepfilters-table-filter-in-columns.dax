@@ -1,0 +1,6 @@
+// note: KEEPFILTERS around a FILTER table intersects with the color of the row; without it the color of the row is replaced
+EVALUATE
+ADDCOLUMNS(ALL(Product[Color]),
+    "Kept", CALCULATE([Sales Amount], KEEPFILTERS(FILTER(ALL(Product[Color]), Product[Color] IN {"Red", "Blue"}))),
+    "Replaced", CALCULATE([Sales Amount], FILTER(ALL(Product[Color]), Product[Color] IN {"Red", "Blue"})))
+ORDER BY Product[Color]

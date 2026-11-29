@@ -1,0 +1,9 @@
+// note: a filter on a Product column crossfilters Customer through the bidirectional Sales relationship, but not Store
+EVALUATE
+CALCULATETABLE(
+    ROW("CF Customer", ISCROSSFILTERED(Customer[Segment]),
+        "F Customer", ISFILTERED(Customer[Segment]),
+        "CF Store", ISCROSSFILTERED(Store[Store]),
+        "CF Sales", ISCROSSFILTERED(Sales),
+        "One Segment", SELECTEDVALUE(Customer[Segment], "several")),
+    Product[Product] = "Container Ship")

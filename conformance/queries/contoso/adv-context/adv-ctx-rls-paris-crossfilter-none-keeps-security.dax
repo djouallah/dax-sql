@@ -1,0 +1,8 @@
+// note: under Paris, CROSSFILTER NONE on Sales-Customer in a query does not undo the role: Sales still holds only Paris rows
+// roles: Paris
+EVALUATE
+ROW("Sales", [Sales Amount],
+    "None", CALCULATE([Sales Amount], CROSSFILTER(Sales[CustomerKey], Customer[CustomerKey], NONE)),
+    "All Customer", CALCULATE([Sales Amount], ALL(Customer)),
+    "All Sales", [All Sales],
+    "Orders", [Orders])

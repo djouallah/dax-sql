@@ -1,0 +1,7 @@
+// note: a boolean CALCULATE filter on Color replaces only the filter on Color: per product name the name filter stays, so a non-red product is blank under Color = "Red", and KEEPFILTERS changes nothing
+EVALUATE
+ADDCOLUMNS(VALUES(Product[Name]),
+    "Red", [Red Sales],
+    "Red Kept", [Red Sales Kept],
+    "All Colors", CALCULATE([Sales Amount], ALL(Product[Color])))
+ORDER BY Product[Name]

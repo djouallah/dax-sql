@@ -1,0 +1,3 @@
+// note: a DEFINE TABLE is a new table: used as a CALCULATE filter it does not filter Product
+DEFINE TABLE Hi = FILTER(ALL(Product[Name], Product[Price]), Product[Price] >= 60)
+EVALUATE ROW("n", COUNTROWS(Hi), "s", CALCULATE([Sales Amount], Hi))

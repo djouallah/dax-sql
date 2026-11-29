@@ -1,0 +1,2 @@
+// note: SELECTCOLUMNS of an expression has no lineage; TREATAS gives it Product[Name]'s
+EVALUATE ROW("s", CALCULATE([Sales Amount], TREATAS(SELECTCOLUMNS(FILTER(Product, Product[Price] > 500), "x", Product[Name] & ""), Product[Name])))

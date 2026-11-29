@@ -1,0 +1,7 @@
+// note: ALLEXCEPT(Product, Product[Color]) clears the Category filter (part of expanded Product); ALL(Product) with VALUES(Product[Color]) keeps the colors the category leaves visible
+EVALUATE
+SUMMARIZECOLUMNS(Category[Category],
+    "Allexcept", CALCULATE([Sales Amount], ALLEXCEPT(Product, Product[Color])),
+    "All Values", CALCULATE([Sales Amount], ALL(Product), VALUES(Product[Color])),
+    "Removefilters Values", CALCULATE([Sales Amount], REMOVEFILTERS(Product), VALUES(Product[Color])))
+ORDER BY Category[Category]

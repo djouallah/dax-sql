@@ -1,0 +1,4 @@
+// note: quarter to date by month, and the previous quarter's same span
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Date'[Year Month], "qtd", TOTALQTD([Sales Amount], 'Date'[Date]),
+    "pqtd", CALCULATE([Sales Amount], DATEADD(DATESQTD('Date'[Date]), -1, QUARTER))), 'Date'[Year] = 2024)
+ORDER BY 'Date'[Year Month]

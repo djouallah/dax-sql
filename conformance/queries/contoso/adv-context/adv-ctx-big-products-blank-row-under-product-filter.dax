@@ -1,0 +1,7 @@
+// note: the blank row of Big Products appears only where unmatched Sales rows are visible
+EVALUATE
+ADDCOLUMNS(VALUES(Product[Color]),
+    "Big Names", CALCULATE(COUNTROWS(VALUES('Big Products'[Name])), CROSSFILTER(Sales[ProductKey], 'Big Products'[ProductKey], BOTH)),
+    "Big Names Plain", COUNTROWS(VALUES('Big Products'[Name])),
+    "Blank Row Sales", CALCULATE([Sales Amount], ISBLANK('Big Products'[ProductKey])))
+ORDER BY Product[Color]

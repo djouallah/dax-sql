@@ -1,0 +1,4 @@
+// note: WEEKDAY, ISO WEEKNUM, DAY and QUARTER of every date against the stored columns: the count of dates that differ
+EVALUATE ROW("wd", COUNTROWS(FILTER('Date', WEEKDAY('Date'[Date]) <> 'Date'[Weekday])), "iso", COUNTROWS(FILTER('Date', WEEKNUM('Date'[Date], 21) <> 'Date'[ISO Week])),
+    "day", COUNTROWS(FILTER('Date', DAY('Date'[Date]) <> 'Date'[Day])), "q", COUNTROWS(FILTER('Date', QUARTER('Date'[Date]) <> 'Date'[Quarter])),
+    "isoyear", COUNTROWS(FILTER('Date', YEAR('Date'[Date] - WEEKDAY('Date'[Date], 3) + 3) <> 'Date'[ISO Year])))

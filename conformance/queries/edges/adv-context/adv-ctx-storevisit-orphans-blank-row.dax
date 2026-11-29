@@ -1,0 +1,4 @@
+// note: StoreVisit has keys that are blank, empty text and unknown; grouped by Store they all fall into its blank row
+EVALUATE
+SUMMARIZECOLUMNS(Store[StoreKey], "Visitors", SUM(StoreVisit[Visitors]), "Visits", COUNTROWS(StoreVisit))
+ORDER BY Store[StoreKey]

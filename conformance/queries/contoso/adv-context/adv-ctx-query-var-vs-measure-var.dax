@@ -1,0 +1,12 @@
+// note: a query variable is evaluated once, in the empty context; the same table in a measure is evaluated per year
+DEFINE
+    VAR BigColors = FILTER(VALUES(Product[Color]), [Sales Amount] > 1000)
+    MEASURE Sales[Big Colors Here] = COUNTROWS(FILTER(VALUES(Product[Color]), [Sales Amount] > 1000))
+    MEASURE Sales[Big Color Sales Here] = CALCULATE([Sales Amount], FILTER(VALUES(Product[Color]), [Sales Amount] > 1000))
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year],
+    "Query Var Count", COUNTROWS(BigColors),
+    "Query Var Sales", CALCULATE([Sales Amount], BigColors),
+    "Measure Count", [Big Colors Here],
+    "Measure Sales", [Big Color Sales Here])
+ORDER BY 'Date'[Year]

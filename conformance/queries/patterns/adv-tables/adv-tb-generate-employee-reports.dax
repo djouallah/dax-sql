@@ -1,0 +1,4 @@
+// note: GENERATE of each employee with its direct reports, the outer column read inside FILTER
+EVALUATE GENERATE(SELECTCOLUMNS(Employee, "m", Employee[EmployeeKey], "mn", Employee[Employee]),
+    SELECTCOLUMNS(FILTER(ALL(Employee), Employee[ParentEmployeeKey] = [m]), "r", Employee[Employee]))
+ORDER BY [m], [r]

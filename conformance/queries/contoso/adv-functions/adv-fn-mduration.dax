@@ -1,0 +1,2 @@
+// note: MDURATION: modified Macaulay duration, semiannual and annual
+EVALUATE ROW("semi", MDURATION(DATE(2008, 1, 1), DATE(2016, 1, 1), 0.08, 0.09, 2, 1), "annual", MDURATION(DATE(2008, 1, 1), DATE(2016, 1, 1), 0.08, 0.09, 1), "dur", DURATION(DATE(2008, 1, 1), DATE(2016, 1, 1), 0.08, 0.09, 2, 1))

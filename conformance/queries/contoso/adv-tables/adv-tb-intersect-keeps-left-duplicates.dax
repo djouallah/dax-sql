@@ -1,0 +1,3 @@
+// note: INTERSECT keeps the duplicates of its first table
+EVALUATE INTERSECT({1, 1, 2, 3}, {1, 3, 3})
+ORDER BY [Value]

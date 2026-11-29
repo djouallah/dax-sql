@@ -1,0 +1,3 @@
+// note: TOTALYTD with a June year end, and the days in DATESQTD, by fiscal year and fiscal quarter
+EVALUATE SUMMARIZECOLUMNS('Date'[Fiscal Year], 'Date'[Fiscal Quarter], "ytd", TOTALYTD([Sales Amount], 'Date'[Date], "6/30"), "qtddays", COUNTROWS(DATESQTD('Date'[Date])))
+ORDER BY 'Date'[Fiscal Year], 'Date'[Fiscal Quarter]

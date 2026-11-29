@@ -1,0 +1,2 @@
+// note: VALUE of formatted text: separators, spaces, exponent, currency, percent, dates
+EVALUATE ROW("sep", VALUE("1,234.5"), "space", VALUE(" 12 "), "exp", VALUE("1e3"), "cur", IFERROR(VALUE("$10"), -1), "pct", IFERROR(VALUE("10%"), -1), "neg", IFERROR(VALUE("(5)"), -1), "date", IFERROR(VALUE("2024-01-01"), -1), "bad", IFERROR(VALUE("abc"), -1), "num", VALUE(7))

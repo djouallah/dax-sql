@@ -1,0 +1,2 @@
+// note: SEARCH with ? and * wildcards, ~ escapes, case-insensitivity, start position and not-found value
+EVALUATE ROW("q", SEARCH("b?d", "abcd"), "star", SEARCH("c*f", "abcdef"), "esc", SEARCH("~?", "a?b"), "case", SEARCH("B", "abc"), "start", SEARCH("a", "abab", 2), "nf", SEARCH("x", "abc", 1, -1), "nfb", SEARCH("x", "abc", 1, BLANK()), "empty", SEARCH("", "abc"))

@@ -1,0 +1,3 @@
+// note: TOPN(2) by Returned descending: Jersey and Mountain Bike tie at the cut, three rows
+EVALUATE TOPN(2, VALUES(Product[Name]), [Returned], DESC)
+ORDER BY Product[Name]

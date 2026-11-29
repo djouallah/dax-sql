@@ -1,0 +1,3 @@
+// note: RANKX DENSE ascending over weights from 2.5e-8 to 2.2e11 with ties
+EVALUATE ADDCOLUMNS(ALLNOBLANKROW(Product[ProductKey], Product[Weight]), "r", RANKX(ALLNOBLANKROW(Product[ProductKey], Product[Weight]), Product[Weight], , ASC, DENSE))
+ORDER BY [r], Product[ProductKey]

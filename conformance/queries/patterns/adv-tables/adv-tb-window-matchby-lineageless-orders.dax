@@ -1,0 +1,4 @@
+// note: WINDOW running amount over a lineage-free table of order lines, MATCHBY the order and line
+EVALUATE VAR t = SELECTCOLUMNS(FILTER(Sales, Sales[Order Number] <= 15), "o", Sales[Order Number], "l", Sales[Line Number], "amt", Sales[Quantity] * Sales[Net Price])
+RETURN ADDCOLUMNS(t, "cum", SUMX(WINDOW(1, ABS, 0, REL, t, ORDERBY([o], ASC, [l], ASC), , , MATCHBY([o], [l])), [amt]))
+ORDER BY [o], [l]

@@ -1,0 +1,2 @@
+// note: date parts of a serial number and of date text
+EVALUATE ROW("y num", YEAR(45351), "m num", MONTH(45351.9), "d text", DAY("2024-02-29"), "h frac", HOUR(0.75), "min frac", MINUTE(0.75 + 1 / 1440), "sec round", SECOND(TIME(1, 59, 59) + 0.6 / 86400), "neg", IFERROR(YEAR(-1), -1))

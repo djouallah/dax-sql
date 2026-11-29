@@ -1,0 +1,3 @@
+// note: ROUND, ROUNDUP, ROUNDDOWN and TRUNC to negative digits (tens, hundreds), of negatives and at ties
+EVALUATE ROW("a", ROUND(1234.5678, -2), "b", ROUND(-1250, -2), "c", ROUNDUP(1201, -2), "d", ROUNDDOWN(-1299, -2), "e", TRUNC(-1299.9, -2),
+    "f", ROUND(5, -1), "g", ROUND(-15, -1), "h", ROUNDUP(-1201, -2))

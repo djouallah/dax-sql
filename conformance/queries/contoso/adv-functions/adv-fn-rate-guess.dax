@@ -1,0 +1,2 @@
+// note: RATE with and without a guess, and with a future value
+EVALUATE ROW("rate", RATE(48, -200, 8000), "guess", RATE(48, -200, 8000, 0, 0, 0.5), "fv", RATE(10, 0, -1000, 2000), "type1", RATE(12, -100, 1100, 0, 1))

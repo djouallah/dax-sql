@@ -1,0 +1,4 @@
+// note: a NONVISUAL color filter with ROLLUPADDISSUBTOTAL: the total row and an ALLSELECTED column under the non-visual filter
+EVALUATE SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Product[Color], "t"), NONVISUAL(TREATAS({"Red", "Blue"}, Product[Color])),
+    "s", [Sales Amount], "sel", CALCULATE([Sales Amount], ALLSELECTED(Product[Color])))
+ORDER BY [t], Product[Color]

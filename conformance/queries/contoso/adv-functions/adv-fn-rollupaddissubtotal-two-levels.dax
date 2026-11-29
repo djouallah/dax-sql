@@ -1,0 +1,3 @@
+// note: ROLLUPADDISSUBTOTAL over category then color: subtotals at both levels
+EVALUATE SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Category[Category], "Cat Total", Product[Color], "Color Total"), "Sales", [Sales Amount])
+ORDER BY [Cat Total], Category[Category], [Color Total], Product[Color]

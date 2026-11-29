@@ -1,0 +1,10 @@
+// note: context transition on a Returns row: does the filter reach Product and Date (expanded Returns) and so Sales; with CROSSFILTER BOTH on one or both relationships
+EVALUATE
+ADDCOLUMNS(Returns,
+    "Sales", [Sales Amount],
+    "Product Sales", CALCULATE([Sales Amount], CROSSFILTER(Returns[ProductKey], Product[ProductKey], BOTH)),
+    "Product Date Sales", CALCULATE([Sales Amount], CROSSFILTER(Returns[ProductKey], Product[ProductKey], BOTH), CROSSFILTER(Returns[Date], 'Date'[Date], BOTH)),
+    "Products", CALCULATE(COUNTROWS(Product)),
+    "Years", CALCULATE(COUNTROWS(VALUES('Date'[Year]))),
+    "Returned", [Returned])
+ORDER BY Returns[Date]

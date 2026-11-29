@@ -1,0 +1,3 @@
+// note: DATESYTD in May 2024 with the calendar year end and with June, March and September year ends: days and the first date
+EVALUATE CALCULATETABLE(ROW("dec", COUNTROWS(DATESYTD('Date'[Date])), "jun", COUNTROWS(DATESYTD('Date'[Date], "6/30")), "mar", COUNTROWS(DATESYTD('Date'[Date], "3/31")),
+    "sep", COUNTROWS(DATESYTD('Date'[Date], "9/30")), "first", MINX(DATESYTD('Date'[Date], "3/31"), 'Date'[Date])), 'Date'[Year] = 2024, 'Date'[Month] = 5)

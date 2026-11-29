@@ -1,0 +1,3 @@
+// note: CROSSJOIN of a column with itself: two columns of the same name, rejected
+// expect: error
+EVALUATE CROSSJOIN(VALUES(Product[Color]), VALUES(Product[Color]))

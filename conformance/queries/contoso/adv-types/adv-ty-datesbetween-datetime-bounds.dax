@@ -1,0 +1,3 @@
+// note: DATESBETWEEN with bounds that have a time of day: which whole dates fall inside
+EVALUATE ROW("n", COUNTROWS(DATESBETWEEN('Date'[Date], dt"2024-01-01 12:00:00", dt"2024-01-03 06:00:00")),
+    "min", MINX(DATESBETWEEN('Date'[Date], dt"2024-01-01 12:00:00", dt"2024-01-03 06:00:00"), 'Date'[Date]))

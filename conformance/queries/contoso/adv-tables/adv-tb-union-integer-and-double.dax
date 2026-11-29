@@ -1,0 +1,3 @@
+// note: UNION of an integer and a decimal column: the integer becomes a double
+EVALUATE ADDCOLUMNS(UNION({1}, {2.5}), "half", [Value] / 2)
+ORDER BY [Value]

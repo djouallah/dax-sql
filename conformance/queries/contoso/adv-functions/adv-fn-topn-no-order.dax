@@ -1,0 +1,2 @@
+// note: TOPN without an order expression
+EVALUATE ROW("n", COUNTROWS(TOPN(2, VALUES(Product[Color]))))

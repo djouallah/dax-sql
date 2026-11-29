@@ -1,0 +1,8 @@
+// note: Target grouped by Store with a brand filter on Product: the many-to-many intersects with the store
+EVALUATE
+SUMMARIZECOLUMNS(Store[Store],
+    "Target", [Target Amount],
+    "Contoso", CALCULATE([Target Amount], Product[Brand] = "Contoso"),
+    "Contoso Kept", CALCULATE([Target Amount], KEEPFILTERS(Product[Brand] = "Contoso")),
+    "Vs Target", [Sales vs Target])
+ORDER BY Store[Store]

@@ -1,0 +1,3 @@
+// note: SAMPLE(5) of the quarter names descending: which rows it picks
+EVALUATE SAMPLE(5, VALUES('date_dim'[d_quarter_name]), 'date_dim'[d_quarter_name], DESC)
+ORDER BY 'date_dim'[d_quarter_name]

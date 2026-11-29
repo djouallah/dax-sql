@@ -1,0 +1,2 @@
+// note: blank compared to 0, empty text, negatives with = and ==
+EVALUATE ROW("=0", BLANK() = 0, "==0", BLANK() == 0, "=empty", BLANK() = "", "==empty", BLANK() == "", "<1", BLANK() < 1, "<-1", BLANK() < -1, ">-1", BLANK() > -1, "<>0", BLANK() <> 0, "=false", BLANK() = FALSE())

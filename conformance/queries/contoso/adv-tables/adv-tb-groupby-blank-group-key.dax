@@ -1,0 +1,3 @@
+// note: GROUPBY an added measure column that is blank for some names: the blank is a group of its own
+EVALUATE GROUPBY(ADDCOLUMNS(VALUES(Product[Name]), "r", [Returned]), [r], "n", COUNTX(CURRENTGROUP(), 1))
+ORDER BY [r]

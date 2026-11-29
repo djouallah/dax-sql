@@ -1,0 +1,3 @@
+// note: TOPN(5) by list price ascending: two products at 0 and two at 5 tie at the cut, six rows
+EVALUATE TOPN(5, ALLNOBLANKROW(Product[ProductKey], Product[List Price]), Product[List Price], ASC)
+ORDER BY Product[List Price], Product[ProductKey]

@@ -1,0 +1,3 @@
+// note: DATATABLE with BOOLEAN and CURRENCY columns: currency keeps four decimals
+EVALUATE ADDCOLUMNS(DATATABLE("b", BOOLEAN, "c", CURRENCY, {{TRUE, 1.23456}, {FALSE, -2.5}}), "x", [c] * 3, "nb", NOT [b])
+ORDER BY [c]

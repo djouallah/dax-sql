@@ -1,0 +1,3 @@
+// note: MID starting past the end, running past the end, of zero length, with fractional start and length
+EVALUATE ROW("a", MID("abc", 5, 2), "b", MID("abc", 2, 100), "c", MID("abc", 3, 0), "d", MID("abc", 1, 1.9), "e", MID("abc", 1.9, 1),
+    "f", MID("abc", 4, 1), "g", LEN(MID("abc", 5, 2)), "h", ISBLANK(MID("abc", 5, 2)), "i", MID(12345, 2, 3))

@@ -1,0 +1,7 @@
+// note: both calculation groups as grouping columns with a year filter: precedence 20 (Scale) wraps 10 (Time Calc), YOY uses PY sideways; the text item Name is left out
+EVALUATE
+SUMMARIZECOLUMNS('Time Calc'[Time Calc], 'Scale'[Scale],
+    TREATAS({2024}, 'Date'[Year]),
+    TREATAS({"Current", "YTD", "PY", "YOY", "Tenfold"}, 'Time Calc'[Time Calc]),
+    "Quantity", [Quantity])
+ORDER BY 'Time Calc'[Time Calc], 'Scale'[Scale]

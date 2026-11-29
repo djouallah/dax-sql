@@ -1,0 +1,6 @@
+// note: TREATAS with two columns of two tables (Color, City) filters by the pairs only; grouped by color and city
+EVALUATE
+SUMMARIZECOLUMNS(Product[Color], Customer[City],
+    TREATAS({("Red", "Paris"), ("Black", "London"), ("Blue", "Berlin")}, Product[Color], Customer[City]),
+    "Sales", [Sales Amount], "Orders", [Orders])
+ORDER BY Product[Color], Customer[City]

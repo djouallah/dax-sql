@@ -1,0 +1,5 @@
+// note: SUMMARIZE's extension under ALL('Date'): the group's Sales rows still hold the year; ADDCOLUMNS over the same groups does not
+EVALUATE
+VAR S = SUMMARIZE(Sales, 'Date'[Year], "In Summarize", CALCULATE([Sales Amount], ALL('Date')))
+RETURN ADDCOLUMNS(S, "In Addcolumns", CALCULATE([Sales Amount], ALL('Date')))
+ORDER BY 'Date'[Year]

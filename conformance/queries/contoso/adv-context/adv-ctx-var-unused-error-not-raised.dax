@@ -1,0 +1,5 @@
+// note: a variable that is never used is not evaluated, so its ERROR is not raised; nor is the branch IF does not take
+EVALUATE
+ROW("Unused Var", VAR e = ERROR("boom") RETURN 1,
+    "If Branch", VAR e = ERROR("boom") RETURN IF(TRUE(), 2, e),
+    "Switch Branch", SWITCH(1, 1, 3, 2, ERROR("boom")))

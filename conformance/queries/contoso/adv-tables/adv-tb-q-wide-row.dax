@@ -1,0 +1,7 @@
+// note: a ROW of 30 columns of measures and expressions
+EVALUATE ROW("c1", [Sales Amount], "c2", [Quantity], "c3", [Orders], "c4", [Customers], "c5", [All Sales], "c6", [Red Sales],
+    "c7", [Red Sales Kept], "c8", [Sales by Ship Date], "c9", [Big Orders], "c10", [Best Customer Sales], "c11", [Products Sold],
+    "c12", [Line Value], "c13", [Line Value Column], "c14", [Return Rate], "c15", [Returned], "c16", [Target Total], "c17", [Avg Price],
+    "c18", [Product Count], "c19", [Sales Amount] / [Quantity], "c20", [Orders] * 2, "c21", COUNTROWS(Customer), "c22", COUNTROWS(Product),
+    "c23", MAX(Sales[OrderDate]), "c24", MIN(Sales[ShipDate]), "c25", SUM(Customer[Flag]), "c26", MAX(Customer[Total Sales]),
+    "c27", CONCATENATEX(VALUES(Product[Color]), Product[Color], ",", Product[Color]), "c28", [Sales PY], "c29", [Sales YTD], "c30", COUNTROWS(Returns))

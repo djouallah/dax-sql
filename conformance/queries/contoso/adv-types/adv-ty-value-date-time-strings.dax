@@ -1,0 +1,2 @@
+// note: VALUE of a time, a date in ISO and en-US forms, a time with PM: the serial number
+EVALUATE ROW("a", VALUE("12:00"), "b", VALUE("2024-01-01"), "c", VALUE("6/30/2024"), "d", VALUE("3:00 PM"))

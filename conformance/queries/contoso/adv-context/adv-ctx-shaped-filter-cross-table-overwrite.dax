@@ -1,0 +1,8 @@
+// note: an arbitrarily shaped filter over Color and Year (two tables); an inner filter on Year removes Year from the tuples, leaving the colors of all pairs; KEEPFILTERS keeps the shape
+DEFINE
+    VAR Pairs = TREATAS({("Red", 2023), ("Black", 2024)}, Product[Color], 'Date'[Year])
+EVALUATE
+ROW("Shaped", CALCULATE([Sales Amount], Pairs),
+    "Year Replaced", CALCULATE(CALCULATE([Sales Amount], 'Date'[Year] = 2024), Pairs),
+    "Year Kept", CALCULATE(CALCULATE([Sales Amount], KEEPFILTERS('Date'[Year] = 2024)), Pairs),
+    "Color Removed", CALCULATE(CALCULATE([Sales Amount], ALL(Product[Color])), Pairs))

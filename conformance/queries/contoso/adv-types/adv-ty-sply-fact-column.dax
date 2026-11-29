@@ -1,0 +1,3 @@
+// note: SAMEPERIODLASTYEAR over the fact table's order dates (not the date table): only order dates of the year before
+EVALUATE CALCULATETABLE(ROW("n", COUNTROWS(SAMEPERIODLASTYEAR(Sales[OrderDate])),
+    "list", CONCATENATEX(SAMEPERIODLASTYEAR(Sales[OrderDate]), FORMAT(Sales[OrderDate], "yyyy-mm-dd"), ",", Sales[OrderDate], ASC)), 'Date'[Year] = 2024)

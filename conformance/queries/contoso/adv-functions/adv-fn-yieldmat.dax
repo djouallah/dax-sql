@@ -1,0 +1,2 @@
+// note: YIELDMAT: yield of a security paying interest at maturity
+EVALUATE ROW("y", YIELDMAT(DATE(2008, 3, 15), DATE(2008, 11, 3), DATE(2007, 11, 8), 0.0625, 100.0123, 0))

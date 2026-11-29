@@ -1,0 +1,4 @@
+// note: DATEADD by a quarter from the last days of a 31-day month into a shorter one, and forward into a 30-day month
+EVALUATE ROW("a", CALCULATE(CONCATENATEX(DATEADD('Date'[Date], -1, QUARTER), FORMAT('Date'[Date], "mm-dd"), ",", 'Date'[Date], ASC), DATESBETWEEN('Date'[Date], dt"2024-05-29", dt"2024-05-31")),
+    "b", CALCULATE(CONCATENATEX(DATEADD('Date'[Date], -1, QUARTER), FORMAT('Date'[Date], "mm-dd"), ",", 'Date'[Date], ASC), DATESBETWEEN('Date'[Date], dt"2024-11-29", dt"2024-11-30")),
+    "c", CALCULATE(CONCATENATEX(DATEADD('Date'[Date], 1, QUARTER), FORMAT('Date'[Date], "mm-dd"), ",", 'Date'[Date], ASC), DATESBETWEEN('Date'[Date], dt"2024-08-30", dt"2024-08-31")))

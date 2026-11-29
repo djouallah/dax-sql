@@ -1,0 +1,7 @@
+// note: the same ALL(Product[Color]) column three ways: ADDCOLUMNS over SUMMARIZE, SUMMARIZECOLUMNS and SUMMARIZE's own extension
+EVALUATE
+VAR A = ADDCOLUMNS(SUMMARIZE(Sales, Product[Color]), "Addcolumns", CALCULATE([Sales Amount], ALL(Product[Color])))
+VAR B = SUMMARIZECOLUMNS(Product[Color], "Summarizecolumns", CALCULATE([Sales Amount], ALL(Product[Color])))
+VAR C = SUMMARIZE(Sales, Product[Color], "Summarize", CALCULATE([Sales Amount], ALL(Product[Color])))
+RETURN NATURALINNERJOIN(NATURALINNERJOIN(A, B), C)
+ORDER BY Product[Color]

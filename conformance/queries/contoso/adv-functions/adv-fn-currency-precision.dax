@@ -1,0 +1,2 @@
+// note: CURRENCY rounds to four decimals; fixed-decimal arithmetic
+EVALUATE ROW("4dp", CURRENCY(1.23456), "half", CURRENCY(0.00005), "half2", CURRENCY(0.00015), "neg", CURRENCY(-1.23455), "div", CURRENCY(10) / 3, "mul", CURRENCY(1.5) * CURRENCY(1.5), "text", CURRENCY("2.5"))

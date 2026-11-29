@@ -1,0 +1,3 @@
+// note: OPENINGBALANCEYEAR and CLOSINGBALANCEMONTH of a running quantity
+EVALUATE SUMMARIZECOLUMNS('Date'[Year], 'Date'[Month], "open y", OPENINGBALANCEYEAR(CALCULATE([Quantity], FILTER(ALL('Date'), 'Date'[Date] <= MAX('Date'[Date]))), 'Date'[Date]), "close m", CLOSINGBALANCEMONTH([Sales Amount], 'Date'[Date]), "open q fiscal", OPENINGBALANCEYEAR([Sales Amount], 'Date'[Date], ALL(Product), "6/30"))
+ORDER BY 'Date'[Year], 'Date'[Month]

@@ -1,0 +1,3 @@
+// note: no expression, columns of two related dimensions: which category and color pairs come back
+EVALUATE SUMMARIZECOLUMNS(Category[Category], Product[Color])
+ORDER BY Category[Category], Product[Color]

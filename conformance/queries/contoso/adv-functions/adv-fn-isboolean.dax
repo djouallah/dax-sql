@@ -1,0 +1,2 @@
+// note: ISBOOLEAN (alias of ISLOGICAL) on a boolean, a comparison, a number, text and blank
+EVALUATE ROW("t", ISBOOLEAN(TRUE()), "cmp", ISBOOLEAN(1 > 0), "n", ISBOOLEAN(1), "s", ISBOOLEAN("TRUE"), "b", ISBOOLEAN(BLANK()))

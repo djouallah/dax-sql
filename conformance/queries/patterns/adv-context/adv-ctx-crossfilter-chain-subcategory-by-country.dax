@@ -1,0 +1,9 @@
+// note: four customers reach Subcategory only with CROSSFILTER BOTH on both Sales-Product and Product-Subcategory
+EVALUATE
+CALCULATETABLE(
+    ADDCOLUMNS(VALUES(Customer[Customer]),
+        "Subcats Plain", CALCULATE(COUNTROWS(Subcategory)),
+        "Subcats One", CALCULATE(COUNTROWS(Subcategory), CROSSFILTER(Sales[ProductKey], Product[ProductKey], BOTH)),
+        "Subcats Two", CALCULATE(COUNTROWS(Subcategory), CROSSFILTER(Sales[ProductKey], Product[ProductKey], BOTH), CROSSFILTER(Product[SubcategoryKey], Subcategory[SubcategoryKey], BOTH))),
+    Customer[CustomerKey] IN {1, 2, 3, 0})
+ORDER BY Customer[Customer]

@@ -1,0 +1,6 @@
+// note: a SUMMARIZECOLUMNS filter replaces an outer CALCULATETABLE filter on the same column; wrapped in KEEPFILTERS it intersects
+EVALUATE
+VAR Replaced = CALCULATETABLE(SUMMARIZECOLUMNS(Product[Color], TREATAS({"Red", "Black"}, Product[Color]), "Replaced", [Sales Amount]), Product[Color] IN {"Red", "Blue"})
+VAR Kept = CALCULATETABLE(SUMMARIZECOLUMNS(Product[Color], KEEPFILTERS(TREATAS({"Red", "Black"}, Product[Color])), "Kept", [Sales Amount]), Product[Color] IN {"Red", "Blue"})
+RETURN NATURALLEFTOUTERJOIN(Replaced, Kept)
+ORDER BY Product[Color]

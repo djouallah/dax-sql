@@ -1,0 +1,5 @@
+// note: DATEADD by days off either end of the date table: only the days inside it
+EVALUATE ROW("fwd", CALCULATE(COUNTROWS(DATEADD('Date'[Date], 10, DAY)), DATESBETWEEN('Date'[Date], dt"2024-12-20", dt"2024-12-31")),
+    "fwdmin", CALCULATE(MINX(DATEADD('Date'[Date], 10, DAY), 'Date'[Date]), DATESBETWEEN('Date'[Date], dt"2024-12-20", dt"2024-12-31")),
+    "back", CALCULATE(COUNTROWS(DATEADD('Date'[Date], -400, DAY)), 'Date'[Year] = 2024, 'Date'[Month] = 1),
+    "out", CALCULATE(COUNTROWS(DATEADD('Date'[Date], 1, DAY)), 'Date'[Date] = dt"2024-12-31"))

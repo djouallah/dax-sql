@@ -1,0 +1,2 @@
+// note: MEDIANX and PERCENTILEX skip blank values
+EVALUATE ROW("medianx", MEDIANX(Staff, Staff[ManagerKey]), "pincx", PERCENTILEX.INC(Staff, Staff[ManagerKey], 0.5), "pexcx", PERCENTILEX.EXC(Customer, [Sales Amount], 0.5), "medianx measure", MEDIANX(Customer, [Sales Amount]))

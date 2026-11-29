@@ -1,0 +1,3 @@
+// note: IN compares text without case: "RED" and "blue" find Red and Blue
+EVALUATE FILTER(VALUES(Product[Color]), Product[Color] IN {"RED", "blue"})
+ORDER BY Product[Color]

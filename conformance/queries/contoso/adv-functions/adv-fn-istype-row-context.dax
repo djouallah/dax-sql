@@ -1,0 +1,3 @@
+// note: the ISxxx type checks on columns in a row context (they transition the context)
+EVALUATE ADDCOLUMNS(Product, "s", ISSTRING(Product[Name]), "dbl", ISDOUBLE(Product[Price]), "int", ISINT64(Product[ProductKey]), "num", ISNUMERIC(Product[Color]))
+ORDER BY Product[ProductKey]

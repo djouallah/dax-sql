@@ -1,0 +1,4 @@
+// note: a (key, name) tuple IN a two-column SELECTCOLUMNS, exact and with other case and a decimal key
+EVALUATE ROW("a", (1, "Bikes") IN SELECTCOLUMNS(Category, "k", Category[CategoryKey], "c", Category[Category]),
+    "b", (1.0, "BIKES") IN SELECTCOLUMNS(Category, "k", Category[CategoryKey], "c", Category[Category]),
+    "c", (2, "Bikes") IN SELECTCOLUMNS(Category, "k", Category[CategoryKey], "c", Category[Category]))

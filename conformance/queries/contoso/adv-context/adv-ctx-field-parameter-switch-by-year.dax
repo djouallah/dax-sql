@@ -1,0 +1,6 @@
+// note: the field parameter table as a grouping column with a SWITCH on its order: each row picks a measure
+DEFINE
+    MEASURE Sales[Picked] = SWITCH(SELECTEDVALUE(Fields[Fields Order]), 0, [Sales Amount], 1, [Quantity], 2, DISTINCTCOUNT(Product[Color]))
+EVALUATE
+SUMMARIZECOLUMNS(Fields[Fields], 'Date'[Year], "Picked", [Picked])
+ORDER BY Fields[Fields], 'Date'[Year]

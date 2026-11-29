@@ -1,0 +1,3 @@
+// note: no expression, columns of two dimensions related only through the fact table: a cross join or the existing pairs
+EVALUATE SUMMARIZECOLUMNS('Date'[Year], Customer[City])
+ORDER BY 'Date'[Year], Customer[City]

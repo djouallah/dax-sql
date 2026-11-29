@@ -1,0 +1,7 @@
+// note: under Paris, Sales rows are secured; CROSSFILTER BOTH from Sales to Product: are products filtered by the secured Sales rows with no other filter
+// roles: Paris
+EVALUATE
+ROW("Products", COUNTROWS(Product),
+    "Products Both", CALCULATE(COUNTROWS(Product), CROSSFILTER(Sales[ProductKey], Product[ProductKey], BOTH)),
+    "Products Both Year", CALCULATE(COUNTROWS(Product), CROSSFILTER(Sales[ProductKey], Product[ProductKey], BOTH), 'Date'[Year] = 2023),
+    "Products Expanded Sales", CALCULATE(COUNTROWS(Product), Sales))

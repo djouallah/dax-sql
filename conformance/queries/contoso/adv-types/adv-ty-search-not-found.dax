@@ -1,0 +1,3 @@
+// note: SEARCH with no match and no not-found value
+// expect: error
+EVALUATE ROW("a", SEARCH("z", "abc"))

@@ -1,0 +1,7 @@
+// note: two products named Gadget of two brands: the many-to-many brand target takes both brands; per product only its own
+EVALUATE
+ROW("Gadget", CALCULATE([Target Amount], Product[Product] = "Gadget"),
+    "Gadget Ünïcorn", CALCULATE([Target Amount], Product[Product] = "Gadget", Product[Brand] = "Ünïcorn"),
+    "Red", CALCULATE([Target Amount], Product[Color] = "Red"),
+    "No Brand Product", CALCULATE([Target Amount], Product[ProductKey] = 15),
+    "Total", [Target Amount])

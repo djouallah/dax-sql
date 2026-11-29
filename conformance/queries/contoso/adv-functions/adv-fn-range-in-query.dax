@@ -1,0 +1,3 @@
+// note: RANGE is a visual-calculation function: a DAX query rejects it
+// expect: error
+EVALUATE ADDCOLUMNS(VALUES('Date'[Year]), "x", CALCULATE([Sales Amount], RANGE(-1)))

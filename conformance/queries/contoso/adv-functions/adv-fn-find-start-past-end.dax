@@ -1,0 +1,2 @@
+// note: FIND with a start position past the end of the text
+EVALUATE ROW("x", IFERROR(FIND("a", "abc", 10), -99), "nf", FIND("a", "abc", 10, -1))

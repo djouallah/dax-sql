@@ -1,0 +1,3 @@
+// note: COLUMNSTATISTICS refuses a filter context
+// expect: error
+EVALUATE CALCULATETABLE(COLUMNSTATISTICS(), Product[Color] = "Red")

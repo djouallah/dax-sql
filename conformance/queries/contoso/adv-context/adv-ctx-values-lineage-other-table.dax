@@ -1,0 +1,6 @@
+// note: VALUES(Returns[ProductKey]) as a filter has Returns' lineage and does not reach Sales; TREATAS to Product[ProductKey] does
+EVALUATE
+ROW("Returns Lineage", CALCULATE([Sales Amount], VALUES(Returns[ProductKey])),
+    "Treatas", CALCULATE([Sales Amount], TREATAS(VALUES(Returns[ProductKey]), Product[ProductKey])),
+    "Selectcolumns Lineage", CALCULATE([Sales Amount], SELECTCOLUMNS(Returns, "k", Returns[ProductKey])),
+    "Computed No Lineage", CALCULATE([Sales Amount], TREATAS(SELECTCOLUMNS(Returns, "k", Returns[ProductKey] + 0), Product[ProductKey])))

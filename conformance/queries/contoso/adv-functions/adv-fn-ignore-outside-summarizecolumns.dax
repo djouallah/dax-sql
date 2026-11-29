@@ -1,0 +1,3 @@
+// note: IGNORE is only allowed in SUMMARIZECOLUMNS
+// expect: error
+EVALUATE ADDCOLUMNS(VALUES(Product[Color]), "Sales", IGNORE([Sales Amount]))

@@ -1,0 +1,4 @@
+// note: Budget joins Date over the many-to-many YearMonth: a day-of-month filter selects every month that has that day, so most days show the whole budget
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Day], "Budget", [Budget Amount])
+ORDER BY 'Date'[Day]

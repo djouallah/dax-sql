@@ -1,0 +1,2 @@
+// note: MOD by zero is an error
+EVALUATE ROW("mod", IFERROR(MOD(3, 0), -1), "quotient", IFERROR(QUOTIENT(3, 0), -1))

@@ -1,0 +1,4 @@
+// note: an empty name and a blank name in a text column: = "" matches both, == "" and ISBLANK tell them apart
+EVALUATE ROW("len", SUMX(Customer, LEN(Customer[Customer])), "eq", COUNTROWS(FILTER(Customer, Customer[Customer] = "")),
+    "isblank", COUNTROWS(FILTER(Customer, ISBLANK(Customer[Customer]))), "strict", COUNTROWS(FILTER(Customer, Customer[Customer] == "")),
+    "calc", CALCULATE(COUNTROWS(Customer), Customer[Customer] = ""), "blankcalc", CALCULATE(COUNTROWS(Customer), Customer[Customer] = BLANK()))

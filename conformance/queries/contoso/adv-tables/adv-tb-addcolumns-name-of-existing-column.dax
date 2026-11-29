@@ -1,0 +1,3 @@
+// note: ADDCOLUMNS cannot add a column named like one the table already has (Color)
+// expect: error
+EVALUATE ADDCOLUMNS(VALUES(Product[Color]), "Color", 1)

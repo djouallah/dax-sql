@@ -1,0 +1,3 @@
+// note: TIME with negative minutes or seconds that borrow from the hours, 24 hours, a day of seconds, and past two days
+EVALUATE ROW("a", TIME(12, -30, 0), "b", TIME(1, 0, -1), "c", TIME(24, 0, 0), "d", TIME(0, 0, 86399), "e", TIME(48, 0, 1),
+    "f", HOUR(TIME(12, -30, 0)), "g", TIME(0, 0, 0.5))

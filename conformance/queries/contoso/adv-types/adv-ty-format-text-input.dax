@@ -1,0 +1,3 @@
+// note: FORMAT of texts: a numeric text with a number pattern, a date text with a date pattern, and @ < > text patterns
+EVALUATE ROW("a", FORMAT("12.5", "0.00"), "b", FORMAT("2024-01-05", "yyyy"), "c", FORMAT("abc", "@"), "d", FORMAT("abc", ">"), "e", FORMAT("ABC", "<"),
+    "f", FORMAT(12, "@"))

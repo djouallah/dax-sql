@@ -1,0 +1,6 @@
+// note: a boolean filter on two columns of a table (Color or Price) filters both columns together; grouped by PriceBand, the band filter stays and intersects
+EVALUATE
+SUMMARIZECOLUMNS(Product[PriceBand],
+    "Red Or Cheap", CALCULATE([Sales Amount], Product[Color] = "Red" || Product[Price] < 30),
+    "Sales", [Sales Amount])
+ORDER BY Product[PriceBand]

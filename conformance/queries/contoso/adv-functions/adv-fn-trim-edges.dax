@@ -1,0 +1,2 @@
+// note: TRIM collapses inner spaces; tabs and non-breaking spaces
+EVALUATE ROW("inner", TRIM("  a   b  "), "len", LEN(TRIM("  a   b  ")), "tab", LEN(TRIM(UNICHAR(9) & "a" & UNICHAR(9))), "nbsp", LEN(TRIM(UNICHAR(160) & "a" & UNICHAR(160))), "num", TRIM(12), "blank", TRIM(BLANK()))

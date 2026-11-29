@@ -1,0 +1,2 @@
+// note: DATE past year 9999 and a negative year
+EVALUATE ROW("10000", IFERROR(DATE(10000, 1, 1), BLANK()), "neg", IFERROR(DATE(-1, 1, 1), BLANK()), "9999", DATE(9999, 12, 31))

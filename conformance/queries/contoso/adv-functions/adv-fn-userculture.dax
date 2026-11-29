@@ -1,0 +1,2 @@
+// note: USERCULTURE returns a culture name (checked for shape, not the value)
+EVALUATE ROW("text", ISTEXT(USERCULTURE()), "has dash", CONTAINSSTRING(USERCULTURE(), "-"))

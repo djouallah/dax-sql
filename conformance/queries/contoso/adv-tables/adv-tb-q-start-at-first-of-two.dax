@@ -1,0 +1,4 @@
+// note: START AT with one value for two ORDER BY columns: from the first Paris row on
+EVALUATE SUMMARIZECOLUMNS(Customer[City], Product[Color], "s", [Sales Amount])
+ORDER BY Customer[City], Product[Color]
+START AT "Paris"

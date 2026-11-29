@@ -1,0 +1,3 @@
+// note: EXCEPT of the colors minus {""}: whether the blank color goes with the empty one
+EVALUATE EXCEPT(VALUES(Product[Color]), {""})
+ORDER BY [Color]

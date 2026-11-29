@@ -1,0 +1,2 @@
+// note: AND, OR, NOT, && and || with blank operands
+EVALUATE ROW("and", AND(BLANK(), TRUE()), "or", OR(BLANK(), BLANK()), "not", NOT(BLANK()), "&&", BLANK() && TRUE(), "||", BLANK() || TRUE(), "num", AND(1, 2), "zero", OR(0, 0))

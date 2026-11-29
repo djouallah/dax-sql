@@ -1,0 +1,4 @@
+// note: tiny and huge doubles and 4-decimal fixed decimals as text, ROUND to 6 places, General Number
+EVALUATE SELECTCOLUMNS(FILTER(Product, Product[ProductKey] IN {3, 5, 12, 13, 14, 15}), "k", Product[ProductKey], "t", Product[Weight] & "",
+    "r", ROUND(Product[Weight], 6), "p", Product[List Price] & "", "f", FORMAT(Product[Weight], "General Number"))
+ORDER BY [k]

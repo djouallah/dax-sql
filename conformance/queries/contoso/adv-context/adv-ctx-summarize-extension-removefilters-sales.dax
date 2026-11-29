@@ -1,0 +1,7 @@
+// note: in SUMMARIZE's extension, REMOVEFILTERS(Sales) clears the group's rows of Sales, ALL(Product) does not (the group is a filter on Sales rows), ALL(Product[Color]) neither
+EVALUATE
+SUMMARIZE(Sales, Product[Color],
+    "Group", [Sales Amount],
+    "No Sales Filter", CALCULATE([Sales Amount], REMOVEFILTERS(Sales)),
+    "All Product", CALCULATE([Sales Amount], ALL(Product)))
+ORDER BY Product[Color]

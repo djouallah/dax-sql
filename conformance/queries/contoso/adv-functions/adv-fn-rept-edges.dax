@@ -1,0 +1,2 @@
+// note: REPT: zero times, a fractional count, a number, blank and empty text
+EVALUATE ROW("zero", REPT("ab", 0), "frac", REPT("ab", 2.7), "num", REPT(12, 3), "blank", REPT(BLANK(), 3), "empty", REPT("", 5), "neg", IFERROR(REPT("a", -1), "err"))

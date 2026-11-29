@@ -1,0 +1,3 @@
+// note: CONVERT to INTEGER of fractions: rounded (and how ties go) or truncated; of a text and a boolean
+EVALUATE ROW("a", CONVERT(2.5, INTEGER), "b", CONVERT(-2.5, INTEGER), "c", CONVERT(3.5, INTEGER), "d", CONVERT(2.4999, INTEGER),
+    "e", CONVERT(-0.5, INTEGER), "f", CONVERT("7.6", INTEGER), "g", CONVERT(TRUE(), INTEGER), "h", CONVERT(dt"2024-01-01 18:00:00", INTEGER))

@@ -1,0 +1,8 @@
+// note: a query column with a measure gets context transition per product; one with SUM does not and repeats the total
+DEFINE
+    COLUMN Product[Measure Col] = [Sales Amount]
+    COLUMN Product[Sum Col] = SUM(Sales[Amount])
+    COLUMN Product[Calc Col] = CALCULATE(SUM(Sales[Amount]))
+EVALUATE
+SELECTCOLUMNS(Product, "Name", Product[Name], "M", Product[Measure Col], "S", Product[Sum Col], "C", Product[Calc Col])
+ORDER BY [Name]

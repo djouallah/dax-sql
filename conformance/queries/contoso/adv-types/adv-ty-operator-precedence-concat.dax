@@ -1,0 +1,2 @@
+// note: & binds looser than arithmetic: which side a sum, product, power or sign lands on
+EVALUATE ROW("a", 1 + 2 & 3, "b", 2 * 3 & 4 & 5, "c", "1" & "2" + 3, "d", -1 & "", "e", 2 ^ 3 & "", "f", 10 - 2 & 1)

@@ -1,0 +1,4 @@
+// note: TOTALYTD by month with a June year end, with a filter argument, and with both
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Date'[Month], "fy", TOTALYTD([Sales Amount], 'Date'[Date], "6/30"),
+    "red", TOTALYTD([Sales Amount], 'Date'[Date], Product[Color] = "Red"), "both", TOTALYTD([Sales Amount], 'Date'[Date], Product[Color] = "Red", "6/30")), 'Date'[Year] = 2024)
+ORDER BY 'Date'[Month]

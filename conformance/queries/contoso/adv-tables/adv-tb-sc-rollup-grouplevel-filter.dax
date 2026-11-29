@@ -1,0 +1,3 @@
+// note: ROLLUPADDISSUBTOTAL with a group-level filter after the first level: it narrows the category subtotals, not the leaf rows
+EVALUATE SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Category[Category], "ct", TREATAS({"Red"}, Product[Color]), Product[Name], "nt"), "s", [Sales Amount])
+ORDER BY [ct], Category[Category], [nt], Product[Name]

@@ -1,0 +1,2 @@
+// note: the / operator divides by zero into infinity, not blank
+EVALUATE ROW("pos", 1 / 0, "neg", -1 / 0, "isinf", 1 / 0 > 1E+308, "blank den", 1 / BLANK() > 0, "nan err", ISERROR(0 / 0))

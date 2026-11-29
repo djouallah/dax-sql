@@ -1,0 +1,5 @@
+// note: DATEDIFF in hours, minutes and seconds across a boundary by one second, a leap year in seconds, and backwards
+EVALUATE ROW("h", DATEDIFF(dt"2024-01-01 10:59:59", dt"2024-01-01 11:00:00", HOUR), "m", DATEDIFF(dt"2024-01-01 10:59:59", dt"2024-01-01 11:00:00", MINUTE),
+    "s", DATEDIFF(dt"2024-01-01 10:59:59", dt"2024-01-01 11:00:00", SECOND), "ys", DATEDIFF(dt"2024-01-01", dt"2025-01-01", SECOND),
+    "d", DATEDIFF(dt"2024-01-01 23:00:00", dt"2024-01-02 01:00:00", DAY), "hb", DATEDIFF(dt"2024-01-02 01:00:00", dt"2024-01-01 23:00:00", HOUR),
+    "t", DATEDIFF(TIME(10, 0, 0), TIME(9, 30, 0), MINUTE))

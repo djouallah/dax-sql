@@ -1,0 +1,2 @@
+// note: trig functions at singular points and with blank
+EVALUATE ROW("cot0", IFERROR(COT(0), -999), "acos2", IFERROR(ACOS(2), -999), "atanb", ATAN(BLANK()), "acoth", IFERROR(ACOTH(0.5), -999), "atanh1", IFERROR(ATANH(1), -999), "tanpi2", TAN(PI() / 2) > 1E+15, "deg", DEGREES(PI()), "rad", RADIANS(-180))

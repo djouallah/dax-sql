@@ -1,0 +1,3 @@
+// note: an IGNOREd share-of-selection beside a distinct count, with a total row
+EVALUATE SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Customer[Gender], "t"), "c", [Customers], "pct", IGNORE([Context Pct Of Selected]))
+ORDER BY [t], Customer[Gender]

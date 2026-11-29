@@ -1,0 +1,3 @@
+// note: UNICHAR and UNICODE round trips, UNICODE of a longer text (its first character), and of a space
+EVALUATE ROW("a", UNICHAR(233), "b", UNICODE("é"), "c", UNICODE("ABC"), "d", UNICHAR(65) & UNICHAR(66), "e", UNICODE(" "), "f", UNICHAR(8364),
+    "g", UNICHAR(65.9))

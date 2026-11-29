@@ -1,0 +1,6 @@
+// note: SELECTEDMEASURE in a measure (not a calculation item) is an error
+// expect: error
+DEFINE
+    MEASURE Sales[Self] = SELECTEDMEASURE()
+EVALUATE
+ROW("x", [Self])

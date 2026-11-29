@@ -1,0 +1,9 @@
+// note: under RedOnly, Product is secured; Category is not (upstream), Big Products is not (another table), but their sales come from red products only
+// roles: RedOnly
+EVALUATE
+ROW("Categories", COUNTROWS(Category),
+    "Big Products", COUNTROWS('Big Products'),
+    "Big Product Values", COUNTROWS(VALUES('Big Products'[Name])),
+    "Products", COUNTROWS(Product),
+    "Sales", [Sales Amount],
+    "Returns", [Returned])

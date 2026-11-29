@@ -1,0 +1,4 @@
+// note: ORDER BY of texts with accents, digits, punctuation, hyphens and other alphabets: culture order, not code points
+EVALUATE DATATABLE("t", STRING, {{"b"}, {"A"}, {"é"}, {"e"}, {"Z"}, {"_x"}, {"1"}, {"10"}, {"2"}, {"-c"}, {"ä"}, {"co-op"}, {"coop"},
+    {"Ö"}, {"ø"}, {"ß"}, {"st"}, {"Ł"}, {"m"}, {"ñ"}, {"n"}, {"Ω"}, {"я"}})
+ORDER BY [t]

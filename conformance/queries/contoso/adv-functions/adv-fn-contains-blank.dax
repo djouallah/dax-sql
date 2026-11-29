@@ -1,0 +1,2 @@
+// note: CONTAINSROW and CONTAINS matching blank against 0
+EVALUATE ROW("row blank", CONTAINSROW(VALUES(Staff[ManagerKey]), BLANK()), "row zero", CONTAINSROW(VALUES(Staff[ManagerKey]), 0), "contains", CONTAINS(Staff, Staff[ManagerKey], BLANK()), "in", 0 IN VALUES(Staff[ManagerKey]), "text in", "red" IN VALUES(Product[Color]))

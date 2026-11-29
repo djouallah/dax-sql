@@ -1,0 +1,3 @@
+// note: texts that differ only by a trailing or leading space compared with =, ==, <, IN and EXACT
+EVALUATE ROW("a", "a " = "a", "b", "a " == "a", "c", LEN("a "), "d", "a" < "a ", "e", " a" = "a", "f", EXACT("a ", "a"), "g", "a " IN {"a"},
+    "h", MAX("a ", "a") & "|")

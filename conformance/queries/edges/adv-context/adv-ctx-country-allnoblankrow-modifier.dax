@@ -1,0 +1,7 @@
+// note: ALLNOBLANKROW on Country's column removes filters but keeps the blank row out of its own values only; does it drop the unknown stores' sales
+EVALUATE
+ROW("Total", [Sales Amount],
+    "Allnoblankrow Country Column", CALCULATE([Sales Amount], ALLNOBLANKROW(Country[Country])),
+    "Filter Allnoblankrow Country", CALCULATE([Sales Amount], FILTER(ALLNOBLANKROW(Country[Country]), TRUE())),
+    "Filter Allnoblankrow Store", CALCULATE([Sales Amount], FILTER(ALLNOBLANKROW(Store[StoreKey]), TRUE())),
+    "Region Not Blank", CALCULATE([Sales Amount], NOT ISBLANK(Region[Region])))

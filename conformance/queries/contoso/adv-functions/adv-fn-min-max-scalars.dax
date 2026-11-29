@@ -1,0 +1,2 @@
+// note: MIN and MAX of two scalars with blank and negatives
+EVALUATE ROW("min b 1", MIN(BLANK(), 1), "min b -1", MIN(BLANK(), -1), "max -1 b", MAX(-1, BLANK()), "max b b", ISBLANK(MAX(BLANK(), BLANK())), "min dates", MIN(DATE(2024, 1, 1), DATE(2023, 6, 1)))

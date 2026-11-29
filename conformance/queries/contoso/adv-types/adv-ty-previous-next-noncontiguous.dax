@@ -1,0 +1,4 @@
+// note: PREVIOUSMONTH (from the first date), NEXTMONTH and NEXTDAY (from the last), and PREVIOUSYEAR of two separate days
+EVALUATE CALCULATETABLE(ROW("pm", MINX(PREVIOUSMONTH('Date'[Date]), 'Date'[Date]), "pmn", COUNTROWS(PREVIOUSMONTH('Date'[Date])),
+    "nm", MINX(NEXTMONTH('Date'[Date]), 'Date'[Date]), "nmn", COUNTROWS(NEXTMONTH('Date'[Date])), "py", COUNTROWS(PREVIOUSYEAR('Date'[Date])),
+    "nd", NEXTDAY('Date'[Date])), 'Date'[Date] IN {dt"2024-01-15", dt"2024-04-15"})

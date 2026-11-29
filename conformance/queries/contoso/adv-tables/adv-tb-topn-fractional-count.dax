@@ -1,0 +1,3 @@
+// note: TOPN with a fractional count (2.5): whether it rounds or truncates
+EVALUATE TOPN(2.5, VALUES(Product[Name]), Product[Name], ASC)
+ORDER BY Product[Name]

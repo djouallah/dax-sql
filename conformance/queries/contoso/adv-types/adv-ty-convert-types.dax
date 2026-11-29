@@ -1,0 +1,4 @@
+// note: CONVERT between number, date, currency, boolean and text
+EVALUATE ROW("a", CONVERT(45292, DATETIME), "b", CONVERT(dt"2024-01-01 12:00:00", DOUBLE), "c", CONVERT(1.23456789, CURRENCY),
+    "d", CONVERT(0, BOOLEAN), "e", CONVERT(12, STRING), "f", CONVERT(0.1 + 0.2, STRING), "g", CONVERT(dt"2024-01-05", STRING),
+    "h", CONVERT("2024-02-29", DATETIME), "i", CONVERT(-1.5, DATETIME), "j", CONVERT(0.25, BOOLEAN))

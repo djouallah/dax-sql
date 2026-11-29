@@ -1,0 +1,4 @@
+// note: USERELATIONSHIP on two columns no relationship joins is an error
+// expect: error
+EVALUATE
+ROW("x", CALCULATE([Sales Amount], USERELATIONSHIP(Sales[OrderDate], Returns[Date])))

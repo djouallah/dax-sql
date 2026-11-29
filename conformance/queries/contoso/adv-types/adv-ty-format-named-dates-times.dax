@@ -1,0 +1,4 @@
+// note: FORMAT with Medium Date, Medium Time, Short Time and Long Time; a time alone and serial 0 as General Date; a number as Long Time
+EVALUATE ROW("a", FORMAT(dt"2024-03-05 19:08:09", "Medium Date"), "b", FORMAT(dt"2024-03-05 19:08:09", "Medium Time"), "c", FORMAT(dt"2024-03-05 19:08:09", "Short Time"),
+    "d", FORMAT(TIME(0, 0, 0), "Long Time"), "e", FORMAT(0, "General Date"), "f", FORMAT(TIME(13, 0, 0), "General Date"), "g", FORMAT(0.5, "Long Time"),
+    "h", FORMAT(dt"1899-12-30 06:00:00", "Short Date"), "i", FORMAT(dt"2024-03-05 19:08:09", "Long Date"))

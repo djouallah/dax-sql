@@ -1,0 +1,3 @@
+// note: ISONORAFTER with DESC and a second key
+EVALUATE FILTER(SUMMARIZE(Sales, 'Date'[Year], 'Date'[Month]), ISONORAFTER('Date'[Year], 2024, DESC, 'Date'[Month], 2, DESC))
+ORDER BY 'Date'[Year], 'Date'[Month]

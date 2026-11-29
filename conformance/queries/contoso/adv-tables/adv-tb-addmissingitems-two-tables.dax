@@ -1,0 +1,4 @@
+// note: ADDMISSINGITEMS over columns of two tables: every color and year pair the filtered table lacks
+EVALUATE ADDMISSINGITEMS(Product[Color], 'Date'[Year],
+    FILTER(SUMMARIZECOLUMNS(Product[Color], 'Date'[Year], "s", [Sales Amount]), [s] > 500), Product[Color], 'Date'[Year])
+ORDER BY Product[Color], 'Date'[Year]

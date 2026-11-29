@@ -1,0 +1,3 @@
+// note: GROUPBY expressions must be X aggregations over CURRENTGROUP(); CALCULATE is rejected
+// expect: error
+EVALUATE GROUPBY(Sales, Product[Color], "s", CALCULATE(SUM(Sales[Amount])))

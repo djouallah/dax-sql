@@ -1,0 +1,2 @@
+// note: LEFT and RIGHT: default count, zero, past the length, numbers, blank
+EVALUATE ROW("l", LEFT("abc"), "r", RIGHT("abc"), "l0", LEFT("abc", 0), "l9", LEFT("abc", 9), "rnum", RIGHT(12345, 2), "lb", LEFT(BLANK(), 2), "ldec", LEFT(1.5, 3), "lneg", IFERROR(LEFT("abc", -1), "err"))

@@ -1,0 +1,16 @@
+// note: visual calculation over colors (blank and empty ones included): PREVIOUS and NEXT
+DEFINE
+	COLUMN 'V'[prev] = PREVIOUS([q])
+	COLUMN 'V'[next] = NEXT([q])
+	TABLE 'V' =
+		SELECTCOLUMNS(
+			SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Product[Color], "T"), "q", [Total Quantity]),
+			"color", Product[Color], "T", [T], "q", [q]
+		)
+		WITH VISUAL SHAPE
+		AXIS rows
+			GROUP [color] TOTAL [T]
+			ORDER BY [color] ASC
+		DENSIFY "IsDensifiedRow"
+EVALUATE 'V'
+ORDER BY 'V'[T], 'V'[color]

@@ -1,0 +1,4 @@
+// note: NATURALINNERJOIN of a DATATABLE with a lineage-free copy of Category on a text column
+EVALUATE NATURALINNERJOIN(DATATABLE("Category", STRING, "Goal", INTEGER, {{"Bikes", 100}, {"Clothing", 50}, {"Other", 1}}),
+    SELECTCOLUMNS(Category, "Category", Category[Category] & "", "k", Category[CategoryKey]))
+ORDER BY [Category]

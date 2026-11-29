@@ -1,0 +1,3 @@
+// note: DATEVALUE of a leap day in ISO, month-name and slash forms, of a date with a time, a month and year alone, and with slashes in ISO order
+EVALUATE ROW("a", DATEVALUE("2024-02-29"), "b", DATEVALUE("Feb 29, 2024"), "c", DATEVALUE("2/29/2024"), "d", DATEVALUE("2024-03-05 13:45"),
+    "e", DATEVALUE("March 2024"), "f", DATEVALUE("29-Feb-2024"), "g", DATEVALUE("2024/03/05"))

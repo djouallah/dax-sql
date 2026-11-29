@@ -1,0 +1,9 @@
+// note: per city of VALUES: the row context alone filters nothing; CALCULATE transitions the city, and REMOVEFILTERS on the city takes it away again
+EVALUATE
+ADDCOLUMNS(VALUES(Customer[City]),
+    "One Customer Row", HASONEVALUE(Customer[Customer]),
+    "One Customer", CALCULATE(HASONEVALUE(Customer[Customer])),
+    "Name", CALCULATE(SELECTEDVALUE(Customer[Customer], "several")),
+    "Customers", CALCULATE(COUNTROWS(Customer)),
+    "City Removed", CALCULATE(COUNTROWS(Customer), REMOVEFILTERS(Customer[City])))
+ORDER BY Customer[City]

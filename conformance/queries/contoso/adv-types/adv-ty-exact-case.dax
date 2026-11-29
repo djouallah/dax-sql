@@ -1,0 +1,3 @@
+// note: EXACT is case-sensitive, compares a number with its text, a blank with an empty text, and composed with decomposed accents
+EVALUATE ROW("a", EXACT("a", "A"), "b", EXACT("a ", "a"), "c", EXACT(1, "1"), "d", EXACT(BLANK(), ""), "e", EXACT("é", "é"),
+    "f", EXACT("ß", "ss"), "g", EXACT("é", "é"), "h", EXACT(1.50, "1.5"))

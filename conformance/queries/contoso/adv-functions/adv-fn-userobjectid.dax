@@ -1,0 +1,2 @@
+// note: USEROBJECTID returns a non-empty identifier
+EVALUATE ROW("text", ISTEXT(USEROBJECTID()), "nonempty", LEN(USEROBJECTID()) > 0)

@@ -1,0 +1,6 @@
+// note: CROSSFILTER BOTH on the many-to-many brand: a target's store filter reaches Product (the brands with targets there)
+EVALUATE
+SUMMARIZECOLUMNS(Store[Store],
+    "Products Plain", COUNTROWS(Product),
+    "Products Both", CALCULATE(COUNTROWS(Product), CROSSFILTER(Target[Brand], Product[Brand], BOTH)))
+ORDER BY Store[Store]

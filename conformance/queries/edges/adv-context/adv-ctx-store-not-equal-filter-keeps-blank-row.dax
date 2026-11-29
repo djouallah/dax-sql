@@ -1,0 +1,7 @@
+// note: a filter Store[Store] <> "Paris Rivoli" keeps the blank row (blank is not that name), so the unknown stores' sales stay; NOT IN and ALLNOBLANKROW compared
+EVALUATE
+ROW("Total", [Sales Amount],
+    "Not Rivoli", CALCULATE([Sales Amount], Store[Store] <> "Paris Rivoli"),
+    "Not In", CALCULATE([Sales Amount], NOT Store[Store] IN {"Paris Rivoli"}),
+    "Not Rivoli No Blank Row", CALCULATE([Sales Amount], Store[Store] <> "Paris Rivoli", ALLNOBLANKROW(Store)),
+    "Rivoli", CALCULATE([Sales Amount], Store[Store] = "Paris Rivoli"))

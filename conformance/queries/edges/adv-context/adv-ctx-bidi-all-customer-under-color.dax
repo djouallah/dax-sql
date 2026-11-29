@@ -1,0 +1,7 @@
+// note: ALL(Customer) under a color filter: Sales is still filtered by the color, but the customers reached are restored
+EVALUATE
+SUMMARIZECOLUMNS(Product[Color],
+    "Sales All Customer", CALCULATE([Sales Amount], ALL(Customer)),
+    "Customers All", CALCULATE(COUNTROWS(Customer), ALL(Customer)),
+    "Customers Allselected", CALCULATE(COUNTROWS(Customer), ALLSELECTED(Customer)))
+ORDER BY Product[Color]

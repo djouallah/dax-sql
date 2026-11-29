@@ -1,0 +1,4 @@
+// note: STARTOFMONTH, ENDOFQUARTER and the June fiscal STARTOFYEAR / ENDOFYEAR by month, cut by the date table's start
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Date'[Year Month], "som", STARTOFMONTH('Date'[Date]), "eoq", ENDOFQUARTER('Date'[Date]),
+    "soy", STARTOFYEAR('Date'[Date], "6/30"), "eoy", ENDOFYEAR('Date'[Date], "6/30")), 'Date'[Year] = 2022)
+ORDER BY 'Date'[Year Month]

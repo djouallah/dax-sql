@@ -1,0 +1,3 @@
+// note: SUMMARIZE of Sales by segment with a measure: the empty, the blank segment and the blank row
+EVALUATE SUMMARIZE(Sales, Customer[Segment], "q", [Total Quantity], "c", [Customers])
+ORDER BY Customer[Segment]

@@ -1,0 +1,9 @@
+// note: every Sales key matches its dimension here (product 999 exists), so no blank row: VALUES equals DISTINCT, filters on blank keys and blank categories find nothing
+EVALUATE
+ROW("Categories Values", COUNTROWS(VALUES(Category[Category])),
+    "Categories Distinct", COUNTROWS(DISTINCT(Category[Category])),
+    "Blank Category Sales", CALCULATE([Sales Amount], ISBLANK(Category[Category])),
+    "Blank Calc Column Sales", CALCULATE([Sales Amount], ISBLANK(Product[Category])),
+    "Blank Subcategory Sales", CALCULATE([Sales Amount], ISBLANK(Subcategory[SubcategoryKey])),
+    "Countrows Product", COUNTROWS(Product),
+    "Countrows Values Product", COUNTROWS(VALUES(Product)))

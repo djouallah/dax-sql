@@ -1,0 +1,6 @@
+// note: grouped by Color, a boolean filter naming Color and Price replaces the row's color: each row shows the same value; KEEPFILTERS intersects
+EVALUATE
+SUMMARIZECOLUMNS(Product[Color],
+    "Red Or Cheap", CALCULATE([Sales Amount], Product[Color] = "Red" || Product[Price] < 30),
+    "Red Or Cheap Kept", CALCULATE([Sales Amount], KEEPFILTERS(Product[Color] = "Red" || Product[Price] < 30)))
+ORDER BY Product[Color]

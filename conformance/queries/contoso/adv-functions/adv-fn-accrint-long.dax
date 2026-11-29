@@ -1,0 +1,2 @@
+// note: ACCRINT over several coupon periods, quarterly, actual/360
+EVALUATE ROW("q", ACCRINT(DATE(2020, 1, 15), DATE(2020, 4, 15), DATE(2022, 7, 1), 0.05, 1000, 4, 2), "a", ACCRINT(DATE(2020, 1, 15), DATE(2020, 7, 15), DATE(2022, 7, 1), 0.05, 1000, 1, 3))

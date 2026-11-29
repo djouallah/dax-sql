@@ -1,0 +1,3 @@
+// note: FORMAT with percent: rounding, negatives that round to zero, sections, a leading %, an escaped % (no scaling)
+EVALUATE ROW("a", FORMAT(0.5, "0%"), "b", FORMAT(-0.005, "0.0%"), "c", FORMAT(1, "Percent"), "d", FORMAT(0.12345, "0.00%"), "e", FORMAT(0, "0%;-0%;""zero"""),
+    "f", FORMAT(0.00049, "0.0%"), "g", FORMAT(-0.0004, "0%"), "h", FORMAT(0.5, "%0"), "i", FORMAT(0.5, "0.0\%"), "j", FORMAT(-0.125, "Percent"))

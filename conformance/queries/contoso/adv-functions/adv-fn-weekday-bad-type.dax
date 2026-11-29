@@ -1,0 +1,2 @@
+// note: WEEKDAY with a return type that does not exist
+EVALUATE ROW("x", IFERROR(WEEKDAY(DATE(2024, 1, 1), 11), -1))

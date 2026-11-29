@@ -1,0 +1,3 @@
+// note: RANKX of brands by quantity: the blank brand and the blank row of unknown products are one value
+EVALUATE SUMMARIZECOLUMNS(Product[Brand], "q", [Total Quantity], "r", RANKX(ALL(Product[Brand]), [Total Quantity]))
+ORDER BY Product[Brand]

@@ -1,0 +1,5 @@
+// note: CONCATENATEX over an empty table, with a blank delimiter, and of blank values (kept as empty pieces or skipped)
+EVALUATE ROW("empty", ISBLANK(CONCATENATEX(FILTER(Product, FALSE()), Product[Name])),
+    "nodelim", CONCATENATEX(Product, Product[Name], BLANK(), Product[ProductKey], ASC),
+    "blanks", CONCATENATEX(Product, IF(Product[Price] > 100, Product[Name]), ",", Product[ProductKey], ASC),
+    "allblank", CONCATENATEX(Product, BLANK(), ",", Product[ProductKey], ASC))

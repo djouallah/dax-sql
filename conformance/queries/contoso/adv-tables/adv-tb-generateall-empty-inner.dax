@@ -1,0 +1,3 @@
+// note: GENERATEALL keeps a category whose inner table is empty, with a blank city
+EVALUATE GENERATEALL(VALUES(Category[Category]), FILTER(VALUES(Customer[City]), CALCULATE([Sales Amount]) > 500))
+ORDER BY Category[Category], Customer[City]

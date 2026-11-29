@@ -1,0 +1,6 @@
+// note: a rank by price within the subcategory with EARLIER, against RANKX over a FILTER with the row's subcategory
+EVALUATE
+ADDCOLUMNS(Product,
+    "Earlier Rank", COUNTROWS(FILTER(Product, Product[SubcategoryKey] = EARLIER(Product[SubcategoryKey]) && Product[Unit Price] > EARLIER(Product[Unit Price]))) + 1,
+    "Rankx", VAR s = Product[SubcategoryKey] RETURN RANKX(FILTER(ALL(Product), Product[SubcategoryKey] = s), Product[Unit Price]))
+ORDER BY Product[ProductKey]

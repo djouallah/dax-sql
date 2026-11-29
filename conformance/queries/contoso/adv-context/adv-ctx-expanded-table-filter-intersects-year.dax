@@ -1,0 +1,6 @@
+// note: a fact table filter (expanded Returns) with a Year filter in the same CALCULATE, against the Year filter outside it: which returns, and so which products, are kept
+EVALUATE
+ROW("Inside", CALCULATE([Product Count], Returns, 'Date'[Year] = 2024),
+    "Outside", CALCULATE(CALCULATE([Product Count], Returns), 'Date'[Year] = 2024),
+    "Outside Inner All", CALCULATE(CALCULATE([Product Count], ALL(Returns)), 'Date'[Year] = 2024),
+    "Outside Filter Table", CALCULATE(CALCULATE([Product Count], FILTER(Returns, Returns[ReturnQty] >= 1)), 'Date'[Year] = 2023))

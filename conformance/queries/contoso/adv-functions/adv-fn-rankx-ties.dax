@@ -1,0 +1,7 @@
+// note: RANKX with ties: SKIP against DENSE, ascending, and a value argument
+EVALUATE ADDCOLUMNS(VALUES(Product[Name]),
+    "skip", RANKX(ALL(Product[Name]), CALCULATE(MAX(Product[CategoryKey]))),
+    "dense", RANKX(ALL(Product[Name]), CALCULATE(MAX(Product[CategoryKey])), , ASC, DENSE),
+    "qty", RANKX(ALL(Product[Name]), [Quantity], , DESC, SKIP),
+    "val", RANKX(ALL(Product[Name]), [Quantity], 4))
+ORDER BY Product[Name]

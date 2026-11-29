@@ -1,0 +1,7 @@
+// note: FILTER over a CROSSJOIN of two dimensions with a measure: each pair transitions; counted per year
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year],
+    "Color City Pairs", COUNTROWS(FILTER(CROSSJOIN(VALUES(Product[Color]), VALUES(Customer[City])), [Sales Amount] > 0)),
+    "All Pairs", COUNTROWS(CROSSJOIN(VALUES(Product[Color]), VALUES(Customer[City]))),
+    "Pair Sum", SUMX(CROSSJOIN(VALUES(Product[Color]), VALUES(Customer[City])), [Sales Amount]))
+ORDER BY 'Date'[Year]

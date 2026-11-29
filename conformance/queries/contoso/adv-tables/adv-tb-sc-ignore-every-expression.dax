@@ -1,0 +1,3 @@
+// note: every expression wrapped in IGNORE: whether rows that are blank everywhere are still removed
+EVALUATE SUMMARIZECOLUMNS(Product[Name], "s", IGNORE([Sales Amount]))
+ORDER BY Product[Name]

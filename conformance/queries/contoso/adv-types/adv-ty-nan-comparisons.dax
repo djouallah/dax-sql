@@ -1,0 +1,3 @@
+// note: 0 / 0 (not a number) compared with itself and with 0, tested by ISNUMBER and ISBLANK
+DEFINE VAR n = 0 / 0
+EVALUATE ROW("eq", n = n, "isnum", ISNUMBER(n), "blank", ISBLANK(n), "gt", n > 0, "lt", n < 0, "label", IF(n = n, "num", "nan"))

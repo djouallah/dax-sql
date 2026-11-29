@@ -1,0 +1,3 @@
+// note: ROLLUPADDISSUBTOTAL with a grand-total filter (Red): the color rows are unfiltered, the total row only is narrowed
+EVALUATE SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(TREATAS({"Red"}, Product[Color]), Product[Color], "t"), "s", [Sales Amount])
+ORDER BY [t], Product[Color]

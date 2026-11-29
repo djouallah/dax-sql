@@ -1,0 +1,15 @@
+// note: visual calculation over states ordered descending: RUNNINGSUM follows the visual order
+DEFINE
+	COLUMN 'V'[calc] = RUNNINGSUM([Rev])
+	TABLE 'V' =
+		SELECTCOLUMNS(
+			SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL('store'[s_state], "T"), "Rev", [Store Revenue]),
+			"state", 'store'[s_state], "T", [T], "Rev", [Rev]
+		)
+		WITH VISUAL SHAPE
+		AXIS rows
+			GROUP [state] TOTAL [T]
+			ORDER BY [state] DESC
+		DENSIFY "IsDensifiedRow"
+EVALUATE 'V'
+ORDER BY 'V'[T], 'V'[state]

@@ -1,0 +1,3 @@
+// note: WEEKDAY with return types 1, 2 and 3 across a week
+EVALUATE ADDCOLUMNS(CALENDAR(DATE(2024, 2, 25), DATE(2024, 3, 2)), "t", WEEKDAY([Date]), "t1", WEEKDAY([Date], 1), "t2", WEEKDAY([Date], 2), "t3", WEEKDAY([Date], 3))
+ORDER BY [Date]

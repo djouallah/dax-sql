@@ -1,0 +1,2 @@
+// note: date plus and minus numbers and dates, fractional days, comparison to numbers
+EVALUATE ROW("minus1", DATE(2024, 3, 1) - 1, "half", DATE(2024, 3, 1) + 0.5, "diff", DATE(2024, 3, 1) - DATE(2024, 2, 1), "days int", INT(DATE(2024, 3, 1) - DATE(2023, 3, 1)), "as num", DATE(2024, 1, 1) * 1, "cmp", DATE(2024, 1, 1) > 45000, "neg", DATE(1899, 12, 30) - 1)

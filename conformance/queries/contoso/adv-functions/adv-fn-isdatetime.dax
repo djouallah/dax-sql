@@ -1,0 +1,2 @@
+// note: ISDATETIME on a date, a datetime column value, a number, date text and blank
+EVALUATE ROW("d", ISDATETIME(DATE(2024, 1, 1)), "col", ISDATETIME(MAX(Sales[OrderDate])), "n", ISDATETIME(45000), "s", ISDATETIME("2024-01-01"), "b", ISDATETIME(BLANK()), "t", ISDATETIME(TIME(1, 2, 3)))

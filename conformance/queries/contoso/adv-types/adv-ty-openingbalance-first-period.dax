@@ -1,0 +1,3 @@
+// note: OPENINGBALANCE year, quarter and month in the first month of the date table: the day before is outside it
+EVALUATE CALCULATETABLE(ROW("y", OPENINGBALANCEYEAR(MAX('Date'[Date]), 'Date'[Date]), "q", OPENINGBALANCEQUARTER(COUNTROWS('Date'), 'Date'[Date]),
+    "m", OPENINGBALANCEMONTH([Sales Amount], 'Date'[Date]), "cm", CLOSINGBALANCEMONTH(MAX('Date'[Date]), 'Date'[Date])), 'Date'[Year] = 2023, 'Date'[Month] = 1)

@@ -1,0 +1,16 @@
+// note: visual calculation, category then color: the share of the parent with COLLAPSE
+DEFINE
+	COLUMN 'V'[calc] = DIVIDE([s], COLLAPSE([s], ROWS))
+	TABLE 'V' =
+		SELECTCOLUMNS(
+			SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Category[Category], "T1", Product[Color], "T2"), "s", [Sales Amount]),
+			"cat", Category[Category], "T1", [T1], "color", Product[Color], "T2", [T2], "s", [s]
+		)
+		WITH VISUAL SHAPE
+		AXIS rows
+			GROUP [cat] TOTAL [T1]
+			GROUP [color] TOTAL [T2]
+			ORDER BY [cat] ASC, [color] ASC
+		DENSIFY "IsDensifiedRow"
+EVALUATE 'V'
+ORDER BY 'V'[T1], 'V'[cat], 'V'[T2], 'V'[color]

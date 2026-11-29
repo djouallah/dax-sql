@@ -1,0 +1,7 @@
+// note: ADDCOLUMNS over the Time Calc items: the measure's transition selects each item in turn; within 2024
+EVALUATE
+CALCULATETABLE(
+    ADDCOLUMNS(FILTER(VALUES('Time Calc'[Time Calc]), 'Time Calc'[Time Calc] IN {"Current", "YTD", "PY", "YOY"}),
+        "Quantity", [Quantity], "Orders", [Orders]),
+    'Date'[Year] = 2024, 'Date'[Month] = 2)
+ORDER BY 'Time Calc'[Time Calc]

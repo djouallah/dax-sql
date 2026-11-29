@@ -1,0 +1,2 @@
+// note: XIRR with only positive cash flows has no solution
+EVALUATE ROW("x", IFERROR(XIRR({(DATE(2024, 1, 1), 100), (DATE(2024, 6, 1), 50)}, [Value2], [Value1]), -1))

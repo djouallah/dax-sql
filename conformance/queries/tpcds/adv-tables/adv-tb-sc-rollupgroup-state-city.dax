@@ -1,0 +1,3 @@
+// note: ROLLUPADDISSUBTOTAL of ROLLUPGROUP(state, city): the pairs and a grand total only
+EVALUATE SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(ROLLUPGROUP('store'[s_state], 'store'[s_city]), "t"), "r", [Store Revenue])
+ORDER BY [t], 'store'[s_state], 'store'[s_city]

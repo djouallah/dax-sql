@@ -1,0 +1,3 @@
+// note: DATESYTD of two separate days: from the year start to the last day
+EVALUATE CALCULATETABLE(ROW("days", COUNTROWS(DATESYTD('Date'[Date])), "s", CALCULATE([Sales Amount], DATESYTD('Date'[Date])), "ytd", [Sales YTD]),
+    'Date'[Date] IN {dt"2024-02-10", dt"2024-07-15"})

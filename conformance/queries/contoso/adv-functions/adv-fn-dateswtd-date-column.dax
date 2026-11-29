@@ -1,0 +1,3 @@
+// note: DATESWTD takes a calendar, not a date column
+// expect: error
+EVALUATE ROW("x", CALCULATE([Sales Amount], DATESWTD('Date'[Date])))

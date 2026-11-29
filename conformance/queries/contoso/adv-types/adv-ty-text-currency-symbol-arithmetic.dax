@@ -1,0 +1,2 @@
+// note: a text with a currency symbol in arithmetic
+EVALUATE ROW("a", "$5" + 0)

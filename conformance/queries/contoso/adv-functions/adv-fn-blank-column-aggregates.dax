@@ -1,0 +1,2 @@
+// note: aggregates over a column with a blank: COUNT, COUNTA, COUNTBLANK, MINA, AVERAGEA, DISTINCTCOUNT
+EVALUATE ROW("count", COUNT(Staff[ManagerKey]), "counta", COUNTA(Staff[ManagerKey]), "countblank", COUNTBLANK(Staff[ManagerKey]), "min", MIN(Staff[ManagerKey]), "mina", MINA(Staff[ManagerKey]), "avg", AVERAGE(Staff[ManagerKey]), "avga", AVERAGEA(Staff[ManagerKey]), "dc", DISTINCTCOUNT(Staff[ManagerKey]), "dcnb", DISTINCTCOUNTNOBLANK(Staff[ManagerKey]))

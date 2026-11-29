@@ -1,0 +1,2 @@
+// note: MOD and QUOTIENT with negative and decimal operands
+EVALUATE ROW("mod -3 2", MOD(-3, 2), "mod 3 -2", MOD(3, -2), "mod dec", MOD(5.5, 2), "mod -5.5 2", MOD(-5.5, 2), "q -7 2", QUOTIENT(-7, 2), "q 7 -2", QUOTIENT(7, -2), "q dec", QUOTIENT(7.9, 2.1), "mod blank", MOD(BLANK(), 3))

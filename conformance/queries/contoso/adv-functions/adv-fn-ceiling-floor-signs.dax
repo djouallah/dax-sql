@@ -1,0 +1,2 @@
+// note: CEILING, FLOOR and ISO.CEILING with negative numbers and significance
+EVALUATE ROW("c", CEILING(-2.5, 2), "c neg sig", CEILING(-2.5, -2), "f", FLOOR(-2.5, 2), "f neg sig", FLOOR(-2.5, -2), "c dec", CEILING(4.42, 0.05), "c0", CEILING(2.5, 0), "iso", ISO.CEILING(-4.3), "iso sig", ISO.CEILING(4.3, -2), "f mixed", IFERROR(FLOOR(2.5, -2), -999))

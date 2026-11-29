@@ -1,0 +1,7 @@
+// note: CALCULATE's filter arguments are evaluated before the row's context transition: FILTER(VALUES(Color)) sees every color, Color = "Red" intersects with it, and both replace the transitioned color of the row
+EVALUATE
+ADDCOLUMNS(VALUES(Product[Color]),
+    "Both", CALCULATE([Sales Amount], FILTER(VALUES(Product[Color]), [Sales Amount] > 100), Product[Color] = "Red"),
+    "Values Only", CALCULATE([Sales Amount], FILTER(VALUES(Product[Color]), [Sales Amount] > 100)),
+    "All Only", CALCULATE([Sales Amount], FILTER(ALL(Product[Color]), [Sales Amount] > 100)))
+ORDER BY Product[Color]

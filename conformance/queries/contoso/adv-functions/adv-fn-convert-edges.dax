@@ -1,0 +1,2 @@
+// note: CONVERT between types: rounding to integer, dates, booleans, text
+EVALUATE ROW("text int", CONVERT("12", INTEGER), "1.7", CONVERT(1.7, INTEGER), "2.5", CONVERT(2.5, INTEGER), "3.5", CONVERT(3.5, INTEGER), "-2.5", CONVERT(-2.5, INTEGER), "date dbl", CONVERT(DATE(2024, 1, 1), DOUBLE), "dt", CONVERT(45000.5, DATETIME), "bool", CONVERT(TRUE(), INTEGER), "str", CONVERT(1.5, STRING), "bad", IFERROR(CONVERT("abc", INTEGER), -1))

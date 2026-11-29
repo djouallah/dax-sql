@@ -1,0 +1,9 @@
+// note: SUMMARIZECOLUMNS by color with a filter on City: ALLSELECTED(Product[Color]) keeps the city, ALLSELECTED(Customer) the visible cities, ALL(Customer) none
+EVALUATE
+SUMMARIZECOLUMNS(Product[Color],
+    TREATAS({"Paris"}, Customer[City]),
+    "Sales", [Sales Amount],
+    "All Colors", CALCULATE([Sales Amount], ALLSELECTED(Product[Color])),
+    "All Cities", CALCULATE([Sales Amount], ALL(Customer)),
+    "Selected Cities", CALCULATE([Sales Amount], ALLSELECTED(Customer)))
+ORDER BY Product[Color]

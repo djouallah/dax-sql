@@ -1,0 +1,4 @@
+// note: PREVIOUSMONTH from a month end, NEXTMONTH from 31 January, PREVIOUSQUARTER, NEXTQUARTER past the table, PREVIOUSDAY before it
+EVALUATE ROW("pm", CALCULATE(COUNTROWS(PREVIOUSMONTH('Date'[Date])), 'Date'[Date] = dt"2024-03-31"), "nm", CALCULATE(COUNTROWS(NEXTMONTH('Date'[Date])), 'Date'[Date] = dt"2024-01-31"),
+    "pq", CALCULATE(COUNTROWS(PREVIOUSQUARTER('Date'[Date])), 'Date'[Date] = dt"2024-05-15"), "nq", CALCULATE(COUNTROWS(NEXTQUARTER('Date'[Date])), 'Date'[Date] = dt"2024-11-30"),
+    "pd", CALCULATE(COUNTROWS(PREVIOUSDAY('Date'[Date])), 'Date'[Date] = dt"2023-01-01"), "ny", CALCULATE(COUNTROWS(NEXTYEAR('Date'[Date])), 'Date'[Date] = dt"2023-02-28"))

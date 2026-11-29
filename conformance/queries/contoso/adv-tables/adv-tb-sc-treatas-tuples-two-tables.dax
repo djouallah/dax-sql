@@ -1,0 +1,3 @@
+// note: TREATAS of (color, year) pairs over columns of two tables: a tuple filter, not the cross product of its values
+EVALUATE SUMMARIZECOLUMNS(Customer[City], TREATAS({("Red", 2023), ("Blue", 2024)}, Product[Color], 'Date'[Year]), "s", [Sales Amount])
+ORDER BY Customer[City]

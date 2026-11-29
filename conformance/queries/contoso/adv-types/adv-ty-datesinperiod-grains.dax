@@ -1,0 +1,5 @@
+// note: DATESINPERIOD a year back and forward from a leap day, a month from 31 January, a quarter back from a month end, days, zero days
+EVALUATE ROW("yback", COUNTROWS(DATESINPERIOD('Date'[Date], dt"2024-02-29", -1, YEAR)), "yfwd", COUNTROWS(DATESINPERIOD('Date'[Date], dt"2024-02-29", 1, YEAR)),
+    "mfwd", COUNTROWS(DATESINPERIOD('Date'[Date], dt"2024-01-31", 1, MONTH)), "qback", COUNTROWS(DATESINPERIOD('Date'[Date], dt"2024-05-31", -1, QUARTER)),
+    "dback", COUNTROWS(DATESINPERIOD('Date'[Date], dt"2024-01-10", -7, DAY)), "zero", COUNTROWS(DATESINPERIOD('Date'[Date], dt"2024-01-10", 0, DAY)),
+    "ybackmin", MINX(DATESINPERIOD('Date'[Date], dt"2024-02-29", -1, YEAR), 'Date'[Date]))

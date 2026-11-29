@@ -1,0 +1,7 @@
+// note: under Paris, LOOKUPVALUE of a customer the role hides gives blank; of a visible one its city
+// roles: Paris
+EVALUATE
+ROW("Bob", LOOKUPVALUE(Customer[City], Customer[Customer], "Bob"),
+    "Alice", LOOKUPVALUE(Customer[City], Customer[Customer], "Alice"),
+    "Max Key", MAXX(ALL(Customer), Customer[CustomerKey]),
+    "Cities", CONCATENATEX(ALL(Customer[City]), Customer[City], ","))

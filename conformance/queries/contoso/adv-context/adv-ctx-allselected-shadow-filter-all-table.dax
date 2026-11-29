@@ -1,0 +1,7 @@
+// note: ALLSELECTED(Product) inside an iterator over FILTER(ALL(Product), ...) restores the iterated rows (the shadow filter), not all products
+EVALUATE
+ADDCOLUMNS(FILTER(ALL(Product), Product[Price] > 50),
+    "Allselected", CALCULATE([Product Count], ALLSELECTED(Product)),
+    "All", CALCULATE([Product Count], ALL(Product)),
+    "Allselected Sales", CALCULATE([Sales Amount], ALLSELECTED(Product)))
+ORDER BY Product[ProductKey]

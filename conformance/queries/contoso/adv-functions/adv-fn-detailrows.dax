@@ -1,0 +1,2 @@
+// note: DETAILROWS of a measure with no detail rows expression returns rows of its table
+EVALUATE ROW("all", COUNTROWS(DETAILROWS([Sales Amount])), "2024", CALCULATE(COUNTROWS(DETAILROWS([Sales Amount])), 'Date'[Year] = 2024))

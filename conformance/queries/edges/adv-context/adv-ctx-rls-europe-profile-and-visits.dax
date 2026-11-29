@@ -1,0 +1,9 @@
+// note: under Europe, the role on Region reaches Store; does it reach StoreProfile over the bidirectional one-to-one, and the orphan StoreVisit rows
+// roles: Europe
+EVALUATE
+ROW("Stores", COUNTROWS(Store),
+    "Profiles", COUNTROWS(StoreProfile),
+    "Visits", COUNTROWS(StoreVisit),
+    "Visitors", SUM(StoreVisit[Visitors]),
+    "Sales Lines", COUNTROWS(Sales),
+    "Targets", COUNTROWS(Target))

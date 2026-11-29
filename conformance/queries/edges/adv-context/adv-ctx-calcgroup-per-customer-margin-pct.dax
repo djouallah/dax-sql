@@ -1,0 +1,8 @@
+// note: Per Customer divides only the measures ISSELECTEDMEASURE names; Margin % is not named, but it references Margin and Sales Amount, which are
+EVALUATE
+SUMMARIZECOLUMNS(Product[Brand],
+    "Margin %", [Margin %],
+    "Margin % Per Customer", CALCULATE([Margin %], Adjust[Adjust] = "Per Customer"),
+    "Margin Per Customer", CALCULATE([Margin], Adjust[Adjust] = "Per Customer"),
+    "Lines Per Customer", CALCULATE([Lines], Adjust[Adjust] = "Per Customer"))
+ORDER BY Product[Brand]

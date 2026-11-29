@@ -1,0 +1,4 @@
+// note: START AT two values with the second column descending
+EVALUATE SUMMARIZECOLUMNS(Customer[City], Product[Color], "s", [Sales Amount])
+ORDER BY Customer[City], Product[Color] DESC
+START AT "Paris", "Blue"

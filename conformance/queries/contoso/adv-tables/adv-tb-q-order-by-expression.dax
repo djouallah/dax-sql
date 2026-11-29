@@ -1,0 +1,3 @@
+// note: ORDER BY an expression over the result's columns (the length of the name), then the name
+EVALUATE VALUES(Product[Name])
+ORDER BY LEN(Product[Name]) DESC, Product[Name]

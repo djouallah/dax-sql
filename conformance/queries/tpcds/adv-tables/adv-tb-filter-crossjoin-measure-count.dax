@@ -1,0 +1,3 @@
+// note: FILTER over a CROSSJOIN of two dimensions by a measure, counted, and the pairs listed
+EVALUATE FILTER(CROSSJOIN(VALUES('store'[s_state]), VALUES('item'[i_category])), [Store Revenue] > 5000)
+ORDER BY 'store'[s_state], 'item'[i_category]

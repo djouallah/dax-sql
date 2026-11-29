@@ -1,0 +1,8 @@
+// note: USERELATIONSHIP on the delivery date with an outer year: the year now filters deliveries; a filter on Sales[Order Date] beside it restricts orders
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year],
+    "Ordered", [Sales Amount],
+    "Delivered", [Sales Delivered via Relationship],
+    "Delivered Treatas", [Sales Delivered via Treatas],
+    "Ordered And Delivered", [Sales Ordered and Delivered in Period])
+ORDER BY 'Date'[Year]

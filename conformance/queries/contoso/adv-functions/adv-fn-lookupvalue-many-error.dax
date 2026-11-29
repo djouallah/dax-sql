@@ -1,0 +1,3 @@
+// note: LOOKUPVALUE with several different matches and no alternate is an error
+// expect: error
+EVALUATE ROW("x", LOOKUPVALUE(Product[Name], Product[Color], "Red"))

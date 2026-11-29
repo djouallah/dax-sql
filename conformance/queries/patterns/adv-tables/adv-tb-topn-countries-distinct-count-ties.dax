@@ -1,0 +1,3 @@
+// note: TOPN(3) countries by distinct customers: ties at the cut
+EVALUATE TOPN(3, VALUES(Customer[Country]), [Customers], DESC)
+ORDER BY Customer[Country]

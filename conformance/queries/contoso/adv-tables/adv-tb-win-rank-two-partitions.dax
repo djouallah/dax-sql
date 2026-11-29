@@ -1,0 +1,4 @@
+// note: RANK of names by price within (category, color) partitions
+EVALUATE ADDCOLUMNS(ALL(Product[CategoryKey], Product[Color], Product[Name], Product[Price]),
+    "r", RANK(DENSE, ALL(Product[CategoryKey], Product[Color], Product[Name], Product[Price]), ORDERBY(Product[Price], DESC), , PARTITIONBY(Product[CategoryKey], Product[Color])))
+ORDER BY Product[CategoryKey], Product[Color], [r]

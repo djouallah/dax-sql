@@ -1,0 +1,6 @@
+// note: under a calculation item, a measure in FILTER's predicate is also a measure reference the item applies to (x2 lowers the bar)
+EVALUATE
+ROW("Plain", COUNTROWS(FILTER(Product, [Sales Amount] > 300)),
+    "Under x2", CALCULATE(COUNTROWS(FILTER(Product, [Sales Amount] > 300)), 'Scale'[Scale] = "x2"),
+    "Implicit Under x2", CALCULATE(SUM(Sales[Amount]), 'Scale'[Scale] = "x2"),
+    "Var Before", VAR s = [Sales Amount] RETURN CALCULATE(s, 'Scale'[Scale] = "x2"))

@@ -1,0 +1,2 @@
+// note: ODDLYIELD: yield with an odd last period
+EVALUATE ROW("y", ODDLYIELD(DATE(2008, 4, 20), DATE(2008, 6, 15), DATE(2007, 12, 24), 0.0375, 99.875, 100, 2, 0))

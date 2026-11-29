@@ -1,0 +1,3 @@
+// note: booleans in arithmetic and concatenation: TRUE is 1, FALSE is 0
+EVALUATE ROW("a", TRUE() + 1, "b", TRUE() * 5, "c", FALSE() - 1, "d", TRUE() + TRUE(), "e", -TRUE(), "f", TRUE() / 2,
+    "g", TRUE() & FALSE(), "h", (1 = 1) * 10, "i", SUMX(FILTER(Product, Product[Price] > 50), Product[Price] > 500))

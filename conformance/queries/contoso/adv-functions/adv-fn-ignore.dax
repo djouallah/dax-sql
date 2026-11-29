@@ -1,0 +1,3 @@
+// note: IGNORE: a customer with no sales is dropped even though the ignored count is not blank
+EVALUATE SUMMARIZECOLUMNS(Customer[Customer], "Sales", [Sales Amount], "Rows", IGNORE(COUNTROWS(Customer)))
+ORDER BY Customer[Customer]

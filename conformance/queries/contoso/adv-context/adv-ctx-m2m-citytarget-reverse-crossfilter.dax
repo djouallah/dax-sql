@@ -1,0 +1,8 @@
+// note: grouped by CityTarget's city: the many-to-many relationship filters CityTarget from Customer, not back; CROSSFILTER BOTH lets the target city reach Customer and Sales
+EVALUATE
+SUMMARIZECOLUMNS(CityTarget[City],
+    "Target", [Target Total],
+    "Sales Plain", [Sales Amount],
+    "Sales Both", CALCULATE([Sales Amount], CROSSFILTER(CityTarget[City], Customer[City], BOTH)),
+    "Customers Both", CALCULATE(COUNTROWS(Customer), CROSSFILTER(CityTarget[City], Customer[City], BOTH)))
+ORDER BY CityTarget[City]

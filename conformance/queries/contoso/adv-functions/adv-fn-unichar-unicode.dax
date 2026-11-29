@@ -1,0 +1,2 @@
+// note: UNICHAR and UNICODE: ASCII, euro, emoji outside the BMP, first character only, empty text
+EVALUATE ROW("A", UNICHAR(65), "euro", UNICHAR(8364), "emoji", UNICHAR(128512), "code", UNICODE("€uro"), "emoji code", UNICODE(UNICHAR(128512)), "empty", IFERROR(UNICODE(""), -1), "zero", IFERROR(UNICHAR(0), "err"), "len emoji", LEN(UNICHAR(128512)))

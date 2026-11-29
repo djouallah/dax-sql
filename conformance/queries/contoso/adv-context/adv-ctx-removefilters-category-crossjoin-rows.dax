@@ -1,0 +1,5 @@
+// note: grouping columns of two tables are crossed and kept where a measure is not blank; removing the Category filter makes every category show each color's total, even a category without that color
+EVALUATE
+SUMMARIZECOLUMNS(Category[Category], Product[Color],
+    "No Category", CALCULATE([Sales Amount], REMOVEFILTERS(Category)))
+ORDER BY Category[Category], Product[Color]

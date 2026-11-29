@@ -1,0 +1,2 @@
+// note: ODDLPRICE: price with an odd last period
+EVALUATE ROW("p", ODDLPRICE(DATE(2008, 2, 7), DATE(2008, 6, 15), DATE(2007, 10, 15), 0.0375, 0.0405, 100, 2, 0))

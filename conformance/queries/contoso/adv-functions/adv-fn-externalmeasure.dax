@@ -1,0 +1,3 @@
+// note: EXTERNALMEASURE needs a composite model with a remote model connection
+// expect: error
+EVALUATE ROW("x", EXTERNALMEASURE("Sales Amount", CURRENCY))

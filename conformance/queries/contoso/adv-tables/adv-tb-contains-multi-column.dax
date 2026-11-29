@@ -1,0 +1,3 @@
+// note: CONTAINS over two column-value pairs, a match with other case and a decimal for an integer price
+EVALUATE ROW("a", CONTAINS(Product, Product[Color], "Red", Product[CategoryKey], 2), "b", CONTAINS(Product, Product[Color], "Red", Product[CategoryKey], 3),
+    "c", CONTAINS(Product, Product[Color], "rEd", Product[Price], 50.0))

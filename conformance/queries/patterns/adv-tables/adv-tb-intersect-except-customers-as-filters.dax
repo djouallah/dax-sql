@@ -1,0 +1,5 @@
+// note: INTERSECT and EXCEPT of customer keys of two years, used as CALCULATE filters (lineage kept)
+EVALUATE VAR c23 = CALCULATETABLE(VALUES(Sales[CustomerKey]), 'Date'[Year] = 2023)
+VAR c24 = CALCULATETABLE(VALUES(Sales[CustomerKey]), 'Date'[Year] = 2024)
+RETURN ROW("both", COUNTROWS(INTERSECT(c23, c24)), "lost", COUNTROWS(EXCEPT(c23, c24)),
+    "bothSales", CALCULATE([Sales Amount], INTERSECT(c23, c24)), "newSales2024", CALCULATE([Sales Amount], EXCEPT(c24, c23), 'Date'[Year] = 2024))

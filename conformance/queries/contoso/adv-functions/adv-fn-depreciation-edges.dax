@@ -1,0 +1,2 @@
+// note: DB with a month argument, DDB with a factor, VDB with no_switch, SLN with zero life
+EVALUATE ROW("db month", DB(1000000, 100000, 6, 1, 7), "db last", DB(1000000, 100000, 6, 7, 7), "ddb factor", DDB(2400, 300, 10, 2, 1.5), "vdb noswitch", VDB(2400, 300, 10, 6, 10, 2, TRUE), "vdb switch", VDB(2400, 300, 10, 6, 10, 2, FALSE), "vdb frac", VDB(2400, 300, 10, 0.5, 1.5), "sln0", IFERROR(SLN(1000, 100, 0), -1))

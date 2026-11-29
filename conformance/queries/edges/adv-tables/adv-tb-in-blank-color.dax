@@ -1,0 +1,2 @@
+// note: FILTER colors IN {BLANK()}: the blank color, and whether the empty color matches
+EVALUATE FILTER(VALUES(Product[Color]), Product[Color] IN {BLANK()})

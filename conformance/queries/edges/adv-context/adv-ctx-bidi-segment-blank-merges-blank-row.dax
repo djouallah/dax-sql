@@ -1,0 +1,4 @@
+// note: Customer's segment has a stored blank and an empty text, and the blank row of Customer: target by segment (Target is not reached) and sales
+EVALUATE
+SUMMARIZECOLUMNS(Customer[Segment], "Target", [Target Amount], "Sales", [Sales Amount], "Customers", COUNTROWS(Customer))
+ORDER BY Customer[Segment]

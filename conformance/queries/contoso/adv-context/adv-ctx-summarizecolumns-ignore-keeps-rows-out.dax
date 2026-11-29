@@ -1,0 +1,6 @@
+// note: IGNORE leaves a measure out of the non-blank test: customers without sales drop out though they have a target
+EVALUATE
+SUMMARIZECOLUMNS(Customer[Customer],
+    "Sales", [Sales Amount],
+    "Target", IGNORE([Target Total]))
+ORDER BY Customer[Customer]

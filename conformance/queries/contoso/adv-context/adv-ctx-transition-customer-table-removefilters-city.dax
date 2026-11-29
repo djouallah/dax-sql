@@ -1,0 +1,7 @@
+// note: transition on a Customer row filters every column of the row; REMOVEFILTERS on the city leaves the key, so the customer's sales remain
+EVALUATE
+ADDCOLUMNS(Customer,
+    "Sales", [Sales Amount],
+    "No City", CALCULATE([Sales Amount], REMOVEFILTERS(Customer[City])),
+    "City Only", CALCULATE([Sales Amount], ALLEXCEPT(Customer, Customer[City])))
+ORDER BY Customer[CustomerKey]

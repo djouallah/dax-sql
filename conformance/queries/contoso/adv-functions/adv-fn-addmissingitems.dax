@@ -1,0 +1,3 @@
+// note: ADDMISSINGITEMS restores colors with no returns
+EVALUATE ADDMISSINGITEMS(Product[Color], SUMMARIZECOLUMNS(Product[Color], "Returned", [Returned]), Product[Color])
+ORDER BY Product[Color]

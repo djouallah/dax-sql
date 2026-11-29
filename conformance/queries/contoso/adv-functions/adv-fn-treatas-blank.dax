@@ -1,0 +1,2 @@
+// note: TREATAS with a blank value and a value not in the column
+EVALUATE ROW("blank", CALCULATE(COUNTROWS(Staff), TREATAS({BLANK()}, Staff[ManagerKey])), "missing", CALCULATE([Sales Amount], TREATAS({"Purple", "Red"}, Product[Color])), "two cols", CALCULATE([Sales Amount], TREATAS({("Red", 1), ("Blue", 2)}, Product[Color], Product[CategoryKey])))

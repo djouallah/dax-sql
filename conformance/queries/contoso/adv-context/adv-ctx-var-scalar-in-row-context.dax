@@ -1,0 +1,5 @@
+// note: a variable defined inside the iterator is evaluated per row; one defined outside keeps the outer value
+EVALUATE
+ROW("Outside", VAR s = [Sales Amount] RETURN SUMX(VALUES(Product[Color]), s),
+    "Inside", SUMX(VALUES(Product[Color]), VAR s = [Sales Amount] RETURN s),
+    "Inside Share", SUMX(VALUES(Product[Color]), VAR s = [Sales Amount] VAR t = CALCULATE([Sales Amount], ALL(Product)) RETURN DIVIDE(s, t)))

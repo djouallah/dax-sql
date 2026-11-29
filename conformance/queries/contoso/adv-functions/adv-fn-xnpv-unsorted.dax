@@ -1,0 +1,2 @@
+// note: XNPV and XIRR with dates out of order and a guess
+EVALUATE ROW("xnpv", XNPV({(DATE(2024, 6, 1), 600), (DATE(2024, 1, 1), -1000), (DATE(2025, 1, 1), 600)}, [Value2], [Value1], 0.1), "xirr", XIRR({(DATE(2024, 6, 1), 600), (DATE(2024, 1, 1), -1000), (DATE(2025, 1, 1), 600)}, [Value2], [Value1], 0.2))

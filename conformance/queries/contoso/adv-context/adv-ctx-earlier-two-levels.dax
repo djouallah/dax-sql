@@ -1,0 +1,7 @@
+// note: EARLIER with its second argument: three row contexts on Product, EARLIER(Price, 2) is the outermost one
+EVALUATE
+ADDCOLUMNS(Product,
+    "Same Category Cheaper Pairs",
+        SUMX(FILTER(Product, Product[CategoryKey] = EARLIER(Product[CategoryKey])),
+            COUNTROWS(FILTER(Product, Product[Price] < EARLIER(Product[Price]) && Product[Price] < EARLIER(Product[Price], 2)))))
+ORDER BY Product[ProductKey]

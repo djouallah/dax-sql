@@ -1,0 +1,2 @@
+// note: APPROXIMATEDISTINCTCOUNT is blank when no row is in the filter
+EVALUATE ROW("none", CALCULATE(APPROXIMATEDISTINCTCOUNT(Sales[CustomerKey]), Sales[Qty] > 100), "blank col", APPROXIMATEDISTINCTCOUNT(Staff[ManagerKey]))

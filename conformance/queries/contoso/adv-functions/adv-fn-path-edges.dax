@@ -1,0 +1,3 @@
+// note: PATHITEM as integer, out of range, from the end, PATHCONTAINS with a number
+EVALUATE ADDCOLUMNS(Staff, "path", PATH(Staff[StaffKey], Staff[ManagerKey]), "len", PATHLENGTH(PATH(Staff[StaffKey], Staff[ManagerKey])), "item2", PATHITEM(PATH(Staff[StaffKey], Staff[ManagerKey]), 2, INTEGER) + 0, "item9", ISBLANK(PATHITEM(PATH(Staff[StaffKey], Staff[ManagerKey]), 9)), "rev1", PATHITEMREVERSE(PATH(Staff[StaffKey], Staff[ManagerKey]), 1), "has 2", PATHCONTAINS(PATH(Staff[StaffKey], Staff[ManagerKey]), 2), "item0", ISBLANK(PATHITEM(PATH(Staff[StaffKey], Staff[ManagerKey]), 0)))
+ORDER BY Staff[StaffKey]

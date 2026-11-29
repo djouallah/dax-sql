@@ -1,0 +1,5 @@
+// note: FORMAT with every day, month, year, hour, minute and second token, AMPM, ttttt, and w / q / y on one datetime
+EVALUATE ROW("d", FORMAT(dt"2024-03-05 07:08:09", "d dd ddd dddd"), "m", FORMAT(dt"2024-03-05 07:08:09", "m mm mmm mmmm"),
+    "y", FORMAT(dt"2024-03-05 07:08:09", "yy yyyy"), "t", FORMAT(dt"2024-03-05 07:08:09", "h hh n nn s ss"),
+    "ampm", FORMAT(dt"2024-03-05 19:08:09", "hh:nn:ss AMPM"), "ttttt", FORMAT(dt"2024-03-05 19:08:09", "ttttt"),
+    "wqy", FORMAT(dt"2024-03-05", "w q y"), "ap", FORMAT(dt"2024-03-05 00:30:00", "h:nn am/pm"))

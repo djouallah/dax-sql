@@ -1,0 +1,3 @@
+// note: EDATE back to February, a leap day a year on and back, fractional months, a datetime, and across years
+EVALUATE ROW("a", EDATE(dt"2024-03-31", -1), "b", EDATE(dt"2024-02-29", 12), "c", EDATE(dt"2024-02-29", -12), "d", EDATE(dt"2024-05-31", 1.9),
+    "e", EDATE(dt"2024-05-31", -0.5), "f", EDATE(dt"2024-01-15 13:30:00", 1), "g", EDATE(dt"2024-08-31", -6), "h", EDATE(dt"2023-01-31", 13))

@@ -1,0 +1,2 @@
+// note: FORMAT: blank, tiny negatives, halves, percent, General Number of a large value, booleans, dates
+EVALUATE ROW("blank", FORMAT(BLANK(), "0"), "negzero", FORMAT(-0.004, "0.00"), "half", FORMAT(2.5, "0"), "half3", FORMAT(3.5, "0"), "pct", FORMAT(0.125, "0%"), "gen", FORMAT(1E+15, "General Number"), "bool", FORMAT(TRUE(), "True/False"), "date", FORMAT(DATE(2024, 2, 29), "dddd mmm d yyyy"), "sections", FORMAT(-5, "0;(0);zero"), "zero", FORMAT(0, "0;(0);zero"))

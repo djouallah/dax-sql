@@ -1,0 +1,4 @@
+// note: INDEX(1) and INDEX(2) by list price ascending over ALL: the blank row sorts first, then the zero-price tie broken by name
+EVALUATE UNION(INDEX(1, ALL(Product[Product], Product[List Price]), ORDERBY(Product[List Price], ASC)),
+    INDEX(2, ALL(Product[Product], Product[List Price]), ORDERBY(Product[List Price], ASC)),
+    INDEX(3, ALL(Product[Product], Product[List Price]), ORDERBY(Product[List Price], ASC)))

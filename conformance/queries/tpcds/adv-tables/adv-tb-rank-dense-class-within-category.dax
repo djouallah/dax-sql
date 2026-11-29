@@ -1,0 +1,4 @@
+// note: RANK DENSE of classes by revenue within each category, over a SUMMARIZECOLUMNS table variable
+EVALUATE VAR t = SUMMARIZECOLUMNS('item'[i_category], 'item'[i_class], "r", [Store Revenue])
+RETURN ADDCOLUMNS(t, "rk", RANK(DENSE, t, ORDERBY([r], DESC), PARTITIONBY('item'[i_category])))
+ORDER BY 'item'[i_category], [rk], 'item'[i_class]

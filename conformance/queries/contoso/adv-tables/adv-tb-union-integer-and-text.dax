@@ -1,0 +1,2 @@
+// note: UNION of an integer and a text column: the type the column takes
+EVALUATE UNION({1}, {"a"})

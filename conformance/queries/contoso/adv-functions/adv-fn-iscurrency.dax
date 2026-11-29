@@ -1,0 +1,2 @@
+// note: ISCURRENCY (alias of ISDECIMAL): sum of a fixed-decimal column, a ratio of it, and a double
+EVALUATE ROW("sum", ISCURRENCY([Sales Amount]), "times2", ISCURRENCY([Sales Amount] * 2), "div", ISCURRENCY([Sales Amount] / 3), "dbl", ISCURRENCY(AVERAGE(Product[Price])))

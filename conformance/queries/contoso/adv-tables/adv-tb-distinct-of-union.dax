@@ -1,0 +1,3 @@
+// note: DISTINCT of a UNION with duplicates
+EVALUATE DISTINCT(UNION({1, 1, 2}, {2, 3, BLANK()}))
+ORDER BY [Value]

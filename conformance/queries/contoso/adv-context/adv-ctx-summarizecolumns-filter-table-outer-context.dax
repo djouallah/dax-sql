@@ -1,0 +1,7 @@
+// note: a SUMMARIZECOLUMNS filter table with a measure is evaluated before grouping, in the outer context: the big colors overall, not per city
+EVALUATE
+SUMMARIZECOLUMNS(Customer[City],
+    FILTER(VALUES(Product[Color]), [Sales Amount] > 1000),
+    "Sales", [Sales Amount],
+    "Colors", COUNTROWS(VALUES(Product[Color])))
+ORDER BY Customer[City]

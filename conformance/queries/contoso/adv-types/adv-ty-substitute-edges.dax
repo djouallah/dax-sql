@@ -1,0 +1,3 @@
+// note: SUBSTITUTE of overlapping matches, an empty old text, case-sensitive, the second of non-overlapping matches, deleting, of numbers, with a blank
+EVALUATE ROW("a", SUBSTITUTE("aaa", "aa", "b"), "b", SUBSTITUTE("abc", "", "x"), "c", SUBSTITUTE("Abc", "a", "x"), "d", SUBSTITUTE("aaaa", "aa", "b", 2),
+    "e", SUBSTITUTE("a.b.c", ".", ""), "f", SUBSTITUTE(1231, 1, 9), "g", SUBSTITUTE("abc", "b", BLANK()), "h", SUBSTITUTE("aaa", "a", "b", 1.5))

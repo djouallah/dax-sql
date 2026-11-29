@@ -1,0 +1,3 @@
+// note: CONTAINS and CONTAINSROW with BLANK() and "" over a column holding both
+EVALUATE ROW("a", CONTAINS(Product, Product[Color], BLANK()), "b", CONTAINS(Product, Product[Color], ""), "c", CONTAINSROW(VALUES(Product[Color]), ""),
+    "d", CONTAINSROW(VALUES(Product[Color]), BLANK()), "e", "céladon" IN VALUES(Product[Color]))

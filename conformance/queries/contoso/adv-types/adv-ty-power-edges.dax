@@ -1,0 +1,3 @@
+// note: POWER and ^ of zero, of fractions, negative exponents, whole-number results past 2^63, and a blank base
+EVALUATE ROW("a", POWER(0, 0), "b", 0 ^ 0, "c", POWER(2, 0.5), "d", POWER(-2, 3), "e", POWER(4, -0.5), "f", POWER(BLANK(), 0),
+    "g", SQRT(0), "h", 10 ^ -2, "i", 2 ^ 62, "j", 2 ^ 63, "k", 2 ^ 0.5 * 2 ^ 0.5 = 2, "l", (-8) ^ 2)

@@ -1,0 +1,3 @@
+// note: NATURALLEFTOUTERJOIN on text keys without lineage: the blank and empty visit keys and an unknown one stay unmatched
+EVALUATE NATURALLEFTOUTERJOIN(SELECTCOLUMNS(StoreVisit, "k", StoreVisit[StoreKey] & "", "v", StoreVisit[Visitors]), SELECTCOLUMNS(Store, "k", Store[StoreKey] & "", "s", Store[Store]))
+ORDER BY [v]

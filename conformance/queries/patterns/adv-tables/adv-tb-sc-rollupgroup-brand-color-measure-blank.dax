@@ -1,0 +1,4 @@
+// note: ROLLUPADDISSUBTOTAL of a ROLLUPGROUP (brand, color) with a margin measure, one category
+EVALUATE SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(ROLLUPGROUP(Product[Brand], Product[Color]), "t"), TREATAS({"Accessories"}, Category[Category]),
+    "m", [Margin], "mp", [Margin %])
+ORDER BY [t], Product[Brand], Product[Color]

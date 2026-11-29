@@ -1,0 +1,7 @@
+// note: filters on 'Date'[Date] by TREATAS, DATESBETWEEN and a table of its lineage, in a year cell
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year],
+    "Treatas", CALCULATE([Sales Amount], TREATAS({DATE(2024, 1, 10), DATE(2023, 1, 15)}, 'Date'[Date])),
+    "Datesbetween", CALCULATE([Sales Amount], DATESBETWEEN('Date'[Date], DATE(2023, 12, 1), DATE(2024, 1, 31))),
+    "Values", CALCULATE([Sales Amount], CALCULATETABLE(VALUES('Date'[Date]), 'Date'[Month] = 1, ALL('Date'))))
+ORDER BY 'Date'[Year]

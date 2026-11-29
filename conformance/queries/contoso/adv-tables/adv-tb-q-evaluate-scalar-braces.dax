@@ -1,0 +1,3 @@
+// note: EVALUATE of a table constructor of two measures
+EVALUATE {[Sales Amount], [Quantity]}
+ORDER BY [Value]

@@ -1,0 +1,9 @@
+// note: an outer filter (Year 2024), then an iterator over all colors: ALLSELECTED(Product[Color]) gives back the iterated colors, the year stays
+EVALUATE
+CALCULATETABLE(
+    ADDCOLUMNS(ALL(Product[Color]),
+        "Sales", [Sales Amount],
+        "Allselected Color", CALCULATE([Sales Amount], ALLSELECTED(Product[Color])),
+        "Allselected All", CALCULATE([Sales Amount], ALLSELECTED())),
+    'Date'[Year] = 2024, Product[Color] <> "Blue")
+ORDER BY Product[Color]

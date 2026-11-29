@@ -1,0 +1,7 @@
+// note: the Shipped item (USERELATIONSHIP) applied to a TOTALYTD measure and to a measure that already uses USERELATIONSHIP
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year],
+    "YTD Shipped", CALCULATE([Sales YTD], Adjust[Adjust] = "Shipped"),
+    "Shipped Shipped", CALCULATE([Shipped Amount], Adjust[Adjust] = "Shipped"),
+    "PY Shipped", CALCULATE([Sales PY], Adjust[Adjust] = "Shipped"))
+ORDER BY 'Date'[Year]

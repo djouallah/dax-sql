@@ -1,0 +1,3 @@
+// note: GROUPBY with CURRENTGROUP: max, count and concatenation per color
+EVALUATE GROUPBY(Product, Product[Color], "max", MAXX(CURRENTGROUP(), Product[Price]), "n", COUNTX(CURRENTGROUP(), Product[Name]), "total", SUMX(CURRENTGROUP(), Product[Price] * 2))
+ORDER BY Product[Color]

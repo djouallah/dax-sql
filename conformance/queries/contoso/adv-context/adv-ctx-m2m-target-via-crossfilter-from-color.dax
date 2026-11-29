@@ -1,0 +1,7 @@
+// note: a color reaches CityTarget only if Sales filters Customer: with CROSSFILTER BOTH, Color to Sales to Customer to CityTarget over the many-to-many city
+EVALUATE
+SUMMARIZECOLUMNS(Product[Color],
+    "Target Plain", [Target Total],
+    "Target Both", CALCULATE([Target Total], CROSSFILTER(Sales[CustomerKey], Customer[CustomerKey], BOTH)),
+    "Sales", [Sales Amount])
+ORDER BY Product[Color]

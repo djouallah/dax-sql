@@ -1,0 +1,3 @@
+// note: EXCEPT keeps the duplicates of its first table
+EVALUATE EXCEPT({1, 1, 2, 2, 3}, {3})
+ORDER BY [Value]

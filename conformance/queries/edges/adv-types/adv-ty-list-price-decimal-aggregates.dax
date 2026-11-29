@@ -1,0 +1,4 @@
+// note: a fixed decimal column with 4 decimals: SUM, AVERAGE, per-row division and multiplication summed, ROUND of the sum
+EVALUATE ROW("sum", SUM(Product[List Price]), "avg", AVERAGE(Product[List Price]), "third", SUMX(Product, Product[List Price] / 3),
+    "x15", SUMX(Product, Product[List Price] * 1.5), "r2", ROUND(SUM(Product[List Price]), 2), "avgx", AVERAGEX(Product, Product[List Price] / 7),
+    "min", MINX(Product, Product[List Price] / 7))

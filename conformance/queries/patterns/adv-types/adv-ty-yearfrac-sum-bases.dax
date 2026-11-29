@@ -1,0 +1,4 @@
+// note: YEARFRAC from order to delivery in every basis, summed over all lines
+EVALUATE ROW("b0", ROUND(SUMX(Sales, YEARFRAC(Sales[Order Date], Sales[Delivery Date], 0)), 6), "b1", ROUND(SUMX(Sales, YEARFRAC(Sales[Order Date], Sales[Delivery Date], 1)), 6),
+    "b2", ROUND(SUMX(Sales, YEARFRAC(Sales[Order Date], Sales[Delivery Date], 2)), 6), "b3", ROUND(SUMX(Sales, YEARFRAC(Sales[Order Date], Sales[Delivery Date], 3)), 6),
+    "b4", ROUND(SUMX(Sales, YEARFRAC(Sales[Order Date], Sales[Delivery Date], 4)), 6))

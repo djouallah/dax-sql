@@ -1,0 +1,2 @@
+// note: YEARFRAC with every basis across a leap day, and reversed dates
+EVALUATE ROW("b0", YEARFRAC(DATE(2024, 1, 31), DATE(2024, 3, 31)), "b1", YEARFRAC(DATE(2023, 12, 15), DATE(2024, 3, 1), 1), "b2", YEARFRAC(DATE(2024, 1, 1), DATE(2024, 12, 31), 2), "b3", YEARFRAC(DATE(2024, 1, 1), DATE(2024, 12, 31), 3), "b4", YEARFRAC(DATE(2024, 2, 29), DATE(2024, 8, 31), 4), "rev", YEARFRAC(DATE(2024, 3, 31), DATE(2024, 1, 31)), "b1 multi", YEARFRAC(DATE(2023, 6, 1), DATE(2025, 6, 1), 1))

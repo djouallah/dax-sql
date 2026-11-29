@@ -1,0 +1,3 @@
+// note: the blank row of Store (sales of unknown and blank store keys): VALUES and ALL count it, DISTINCT and ALLNOBLANKROW do not
+EVALUATE ROW("values", COUNTROWS(VALUES(Store)), "distinct", COUNTROWS(DISTINCT(Store)), "all", COUNTROWS(ALL(Store)),
+    "nobl", COUNTROWS(ALLNOBLANKROW(Store)), "vk", COUNTROWS(VALUES(Store[StoreKey])), "dk", COUNTROWS(DISTINCT(Store[StoreKey])))

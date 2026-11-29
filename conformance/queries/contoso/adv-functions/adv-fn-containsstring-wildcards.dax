@@ -1,0 +1,2 @@
+// note: CONTAINSSTRING takes wildcards and ignores case; the EXACT form does neither
+EVALUATE ROW("star", CONTAINSSTRING("abc", "a*c"), "q", CONTAINSSTRING("abc", "a?c"), "case", CONTAINSSTRING("abc", "B"), "esc", CONTAINSSTRING("a*c", "~*"), "exact case", CONTAINSSTRINGEXACT("abc", "B"), "exact star", CONTAINSSTRINGEXACT("abc", "a*c"), "empty", CONTAINSSTRING("abc", ""), "blank", CONTAINSSTRING(BLANK(), ""))

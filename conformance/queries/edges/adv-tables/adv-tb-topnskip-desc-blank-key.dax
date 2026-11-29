@@ -1,0 +1,3 @@
+// note: TOPNSKIP by product key descending: the blank key of the blank row sorts last
+EVALUATE TOPNSKIP(3, 16, VALUES(Product[ProductKey]), Product[ProductKey], DESC)
+ORDER BY Product[ProductKey]

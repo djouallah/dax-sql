@@ -1,0 +1,6 @@
+// note: YoY % calls YoY and PY items sideways, and YoY itself evaluates SELECTEDMEASURE and a PY CALCULATE
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year], 'Time Intelligence'[Time Intelligence],
+    KEEPFILTERS(TREATAS({"PY", "YoY", "YoY %"}, 'Time Intelligence'[Time Intelligence])),
+    "Margin", [Margin], "Orders", [Orders])
+ORDER BY 'Date'[Year], 'Time Intelligence'[Time Intelligence]

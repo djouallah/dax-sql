@@ -1,0 +1,2 @@
+// note: PRICE and YIELD at a coupon date, annual and quarterly
+EVALUATE ROW("price", PRICE(DATE(2024, 2, 29), DATE(2030, 8, 31), 0.05, 0.06, 100, 2, 1), "yield", YIELD(DATE(2024, 2, 29), DATE(2030, 8, 31), 0.05, 95, 100, 4, 0), "one period", PRICE(DATE(2024, 1, 1), DATE(2024, 6, 1), 0.05, 0.06, 100, 2))

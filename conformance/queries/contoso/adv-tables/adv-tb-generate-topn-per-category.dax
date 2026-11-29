@@ -1,0 +1,3 @@
+// note: GENERATE with TOPN(1) per category by sales; Accessories' only product has no sales and still comes back
+EVALUATE GENERATE(VALUES(Category[Category]), TOPN(1, CALCULATETABLE(VALUES(Product[Name])), [Sales Amount], DESC))
+ORDER BY Category[Category]

@@ -1,0 +1,4 @@
+// note: DATESBETWEEN with a blank start (from the first date), a blank end (to the last), both blank, the start after the end
+EVALUATE ROW("a", COUNTROWS(DATESBETWEEN('Date'[Date], BLANK(), dt"2023-01-05")), "b", COUNTROWS(DATESBETWEEN('Date'[Date], dt"2024-12-28", BLANK())),
+    "c", COUNTROWS(DATESBETWEEN('Date'[Date], BLANK(), BLANK())), "d", COUNTROWS(DATESBETWEEN('Date'[Date], dt"2024-02-01", dt"2024-01-01")),
+    "e", CALCULATE([Sales Amount], DATESBETWEEN('Date'[Date], BLANK(), dt"2023-06-30")))

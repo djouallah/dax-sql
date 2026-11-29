@@ -1,0 +1,7 @@
+// note: ISNUMBER of a DateTime column is true; MINA and MAXA of a logical column are numbers
+EVALUATE
+ROW(
+    "Dates not numbers", COUNTROWS(FILTER('Date', NOT(ISNUMBER('Date'[Date])))),
+    "MinA", MINA(Sales[Promo]) & "",
+    "MaxA", MAXA(Sales[Promo]) & ""
+)

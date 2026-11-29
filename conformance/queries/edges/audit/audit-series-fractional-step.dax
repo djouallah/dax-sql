@@ -1,0 +1,3 @@
+// note: GENERATESERIES with a fractional step reaches its end
+EVALUATE
+GENERATESERIES(0, 0.3, 0.1)

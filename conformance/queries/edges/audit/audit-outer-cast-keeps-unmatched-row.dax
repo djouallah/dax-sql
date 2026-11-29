@@ -1,0 +1,10 @@
+// note: a left-generated row with no match survives a filter on a conversion of its blank
+EVALUATE
+FILTER(
+    GENERATEALL(
+        SELECTCOLUMNS({1, 2, 99}, "x", [Value]),
+        VAR v = [x] RETURN SELECTCOLUMNS(FILTER(Product, Product[ProductKey] = v), "y", Product[Weight])
+    ),
+    CONVERT(COALESCE([y], 0), STRING) = "0"
+)
+ORDER BY [x]

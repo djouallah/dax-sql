@@ -1,0 +1,7 @@
+// note: DATE of a year below 100 gives the same year for a constant and for a value read from the model
+EVALUATE
+ROW(
+    "Literal", YEAR(DATE(99, 1, 1)),
+    "Dynamic", YEAR(DATE(MIN('Product'[ProductKey]) + 98, 1, 1)),
+    "Dynamic 100", YEAR(DATE(MIN('Product'[ProductKey]) + 99, 1, 1))
+)

@@ -1,0 +1,4 @@
+// expect: error
+// note: a fixed-arity function with an extra argument is an error, not the extra argument dropped
+EVALUATE
+ROW("x", IF(TRUE(), 1, 2, 3))

@@ -1,0 +1,6 @@
+// note: DIVIDE of a fixed decimal by a whole number is a fixed decimal, exact to its last ten-thousandth
+EVALUATE
+ROW(
+    "Half", DIVIDE(MAX(Product[List Price]), 2),
+    "Tick", CONVERT((DIVIDE(MAX(Product[List Price]), 1) - INT(MAX(Product[List Price]))) * 10000, INTEGER)
+)

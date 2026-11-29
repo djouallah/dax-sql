@@ -1,0 +1,4 @@
+// expect: error
+// note: PARTITIONBY takes columns of the relation, not of a table related to it
+EVALUATE
+ROW("x", COUNTROWS(INDEX(1, ALL(Sales), ORDERBY(Sales[Quantity]), PARTITIONBY(Product[ProductKey]))))

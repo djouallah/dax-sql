@@ -1,0 +1,6 @@
+// note: TREATAS as a table holds only values the column has, as a filter it selects the same rows
+EVALUATE
+ROW(
+    "Filter", CALCULATE(COUNTROWS(Product), TREATAS({1, 9999}, Product[ProductKey])),
+    "Table", COUNTROWS(TREATAS({1, 9999}, Product[ProductKey]))
+)

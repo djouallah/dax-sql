@@ -1,0 +1,7 @@
+// note: the row of a fact in context transition is also its product row, so COUNTROWS of Product is one for each sale
+EVALUATE
+ROW(
+    "Product rows", SUMX(Sales, CALCULATE(COUNTROWS(Product))),
+    "Sales rows", COUNTROWS(Sales),
+    "Customer rows", SUMX(Sales, CALCULATE(COUNTROWS(Customer)))
+)

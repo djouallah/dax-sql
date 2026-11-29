@@ -1,0 +1,7 @@
+// note: DATESYTD with a March year end on the second day of the fiscal year holds April 1 and 2 only, for each year end month
+EVALUATE
+ROW(
+    "Mar", CALCULATE(COUNTROWS(DATESYTD('Date'[Date], "3/31")), 'Date'[Date] = DATE(2023, 4, 2)),
+    "Sep", CALCULATE(COUNTROWS(DATESYTD('Date'[Date], "9/30")), 'Date'[Date] = DATE(2023, 10, 2)),
+    "Jun", CALCULATE(COUNTROWS(DATESYTD('Date'[Date], "6/30")), 'Date'[Date] = DATE(2023, 7, 2))
+)

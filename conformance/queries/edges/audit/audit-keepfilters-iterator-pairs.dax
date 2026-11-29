@@ -1,0 +1,6 @@
+// note: SUMX over KEEPFILTERS(VALUES(..)) keeps the selected month and year pairs, the unwrapped iterator takes every combination
+EVALUATE
+ROW(
+    "Keep", CALCULATE(SUMX(KEEPFILTERS(VALUES('Date'[Month])), CALCULATE(SUM(Sales[Quantity]))), TREATAS({(1, 2023), (2, 2024)}, 'Date'[Month], 'Date'[Year])),
+    "Plain", CALCULATE(SUMX(VALUES('Date'[Month]), CALCULATE(SUM(Sales[Quantity]))), TREATAS({(1, 2023), (2, 2024)}, 'Date'[Month], 'Date'[Year]))
+)

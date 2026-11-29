@@ -1,0 +1,6 @@
+// note: the row of a store visit selects its store, and through it the profile rows of that store
+EVALUATE
+ROW(
+    "Profiles", SUMX(StoreVisit, CALCULATE(COUNTROWS(StoreProfile))),
+    "Sales", SUMX(StoreVisit, CALCULATE(COUNTROWS(Sales)))
+)

@@ -1,3 +1,4 @@
+// expect: error
 // note: INFO.CALCDEPENDENCY restricted to one object by OBJECT and OBJECT_TYPE
 EVALUATE SELECTCOLUMNS(INFO.CALCDEPENDENCY("OBJECT_TYPE", "MEASURE", "OBJECT", "Sales YTD"), "ObjectType", [OBJECT_TYPE], "Table", [TABLE], "Object", [OBJECT], "ReferencedType", [REFERENCED_OBJECT_TYPE], "ReferencedTable", [REFERENCED_TABLE], "ReferencedObject", [REFERENCED_OBJECT])
 ORDER BY [ObjectType], [Table], [Object], [ReferencedType], [ReferencedTable], [ReferencedObject]

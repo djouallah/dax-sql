@@ -1,0 +1,3 @@
+// note: INFO.PARTITIONS grouped by type
+EVALUATE GROUPBY(INFO.PARTITIONS(), [Type], "Partitions", COUNTX(CURRENTGROUP(), 1))
+ORDER BY [Type]

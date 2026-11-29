@@ -1,3 +1,4 @@
+// expect: error
 // note: INFO.COLUMNS has ExplicitName but no Name column: SELECTCOLUMNS of [Name]
 EVALUATE SELECTCOLUMNS(INFO.COLUMNS(), "Column", [Name])
 ORDER BY [Column]

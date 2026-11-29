@@ -1,0 +1,2 @@
+// note: INFO.CATALOGS: the catalog of the deployed contoso model and its compatibility level
+EVALUATE SELECTCOLUMNS(FILTER(INFO.CATALOGS(), [CATALOG_NAME] = "dax-conformance-contoso"), "Catalog", [CATALOG_NAME], "CompatibilityLevel", [COMPATIBILITY_LEVEL])

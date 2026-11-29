@@ -1,0 +1,2 @@
+// note: INFO.MODEL: culture, implicit-measure setting and default Power BI data source version
+EVALUATE SELECTCOLUMNS(INFO.MODEL(), "Culture", [Culture], "DiscourageImplicitMeasures", [DiscourageImplicitMeasures], "DefaultPowerBIDataSourceVersion", [DefaultPowerBIDataSourceVersion], "Description", [Description])

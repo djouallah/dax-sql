@@ -1,0 +1,662 @@
+{
+ "adv-r2-abc-items-within-category-selection": {
+  "hash": "27dc538a2345a62723f6dc907e6f46de6228c411",
+  "error": "Query (5, 44) The syntax for '<ccon>item</ccon>' is incorrect. (<ccon>// note: ABC classification of items by cumulative share of store revenue inside an ALLSELECTED category selection, by item"
+ },
+ "adv-r2-asof-customers-to-date": {
+  "hash": "e6ac5d0123dcf1db4f620788b6ba4492ff01fab0",
+  "columns": [
+   "date_dim[d_year]",
+   "date_dim[d_qoy]",
+   "[To Date]",
+   "[Quarter]"
+  ],
+  "rows": [
+   [
+    2024,
+    1,
+    18,
+    18
+   ],
+   [
+    2024,
+    2,
+    28,
+    15
+   ],
+   [
+    2024,
+    3,
+    29,
+    11
+   ],
+   [
+    2024,
+    4,
+    32,
+    17
+   ],
+   [
+    2025,
+    1,
+    36,
+    21
+   ],
+   [
+    2025,
+    2,
+    39,
+    25
+   ],
+   [
+    2025,
+    3,
+    40,
+    27
+   ],
+   [
+    2025,
+    4,
+    40,
+    28
+   ],
+   [
+    2026,
+    1,
+    40,
+    24
+   ],
+   [
+    2026,
+    2,
+    40,
+    23
+   ],
+   [
+    2026,
+    3,
+    40,
+    26
+   ],
+   [
+    2026,
+    4,
+    40,
+    26
+   ]
+  ]
+ },
+ "adv-r2-basket-items-in-both-channels": {
+  "hash": "ac51ccb4a982332eab446b7a76233a5c9df740b5",
+  "columns": [
+   "date_dim[d_year]",
+   "[Both]",
+   "[Store Only]",
+   "[Both Revenue]"
+  ],
+  "rows": [
+   [
+    2024,
+    15,
+    null,
+    26326.63
+   ],
+   [
+    2025,
+    16,
+    null,
+    71843.52
+   ],
+   [
+    2026,
+    16,
+    null,
+    69397.34
+   ]
+  ]
+ },
+ "adv-r2-deep-iterators-state-category-quarter": {
+  "hash": "5615981939be5262d9436f8496ddc6150ea656d7",
+  "error": "Query (4, 56) The syntax for '<ccon>item</ccon>' is incorrect. (<ccon>// note: SUMX over states of MAXX over categories of AVERAGEX over quarters of the net profit: three nested context transitions, by year"
+ },
+ "adv-r2-deep-measure-chain-store-category": {
+  "hash": "dceb6166504251cc050d46e695e273a021580746",
+  "error": "Query (4, 41) The syntax for '<ccon>item</ccon>' is incorrect. (<ccon>// note: six query measures chained over Store Net Profit: share of all items, rank across categories, average over stores, difference and a final branch, by category"
+ },
+ "adv-r2-define-column-brand-family": {
+  "hash": "456bc29a91271746a8d69efcf0aa61fd1c5e5907",
+  "error": "Query (2, 15) The syntax for '<ccon>item</ccon>' is incorrect. (<ccon>// note: a query COLUMN on item (the brand's first word, LEFT of SEARCH), grouping both facts"
+ },
+ "adv-r2-define-column-fact-price-band": {
+  "hash": "e32c954f06519e3c8498267802d6ee69c2fad945",
+  "columns": [
+   "store_sales[Price Band]",
+   "date_dim[d_year]",
+   "[Revenue]",
+   "[Share High]"
+  ],
+  "rows": [
+   [
+    "High",
+    2024,
+    7478.93,
+    0.2840823151311049
+   ],
+   [
+    "High",
+    2025,
+    26884.35,
+    0.37420702660448707
+   ],
+   [
+    "High",
+    2026,
+    14377.95,
+    0.20718301306649506
+   ],
+   [
+    "Low",
+    2024,
+    2676.63,
+    0.2840823151311049
+   ],
+   [
+    "Low",
+    2025,
+    4574.46,
+    0.37420702660448707
+   ],
+   [
+    "Low",
+    2026,
+    5690.69,
+    0.20718301306649506
+   ],
+   [
+    "Mid",
+    2024,
+    16171.07,
+    0.2840823151311049
+   ],
+   [
+    "Mid",
+    2025,
+    40384.71,
+    0.37420702660448707
+   ],
+   [
+    "Mid",
+    2026,
+    49328.7,
+    0.20718301306649506
+   ]
+  ]
+ },
+ "adv-r2-define-measure-override-revenue-dependents": {
+  "hash": "e02d093649a6c7da7f8cebaef837336f92bd59eb",
+  "columns": [
+   "date_dim[d_year]",
+   "[Revenue]",
+   "[LY]",
+   "[YoY]",
+   "[YTD]"
+  ],
+  "rows": [
+   [
+    2024,
+    35855.35,
+    null,
+    null,
+    26326.63
+   ],
+   [
+    2025,
+    96331.9,
+    26326.63,
+    1.728929604738624,
+    71843.52
+   ],
+   [
+    2026,
+    90627.04,
+    71843.52,
+    -0.03404872144349275,
+    69397.34
+   ]
+  ]
+ },
+ "adv-r2-new-customers-by-quarter": {
+  "hash": "6fca1afff92124020333133fecd13baa856f0782",
+  "columns": [
+   "date_dim[d_year]",
+   "date_dim[d_qoy]",
+   "[New]",
+   "[Customers]"
+  ],
+  "rows": [
+   [
+    2024,
+    1,
+    18,
+    18
+   ],
+   [
+    2024,
+    2,
+    10,
+    15
+   ],
+   [
+    2024,
+    3,
+    1,
+    11
+   ],
+   [
+    2024,
+    4,
+    3,
+    17
+   ],
+   [
+    2025,
+    1,
+    4,
+    21
+   ],
+   [
+    2025,
+    2,
+    3,
+    25
+   ],
+   [
+    2025,
+    3,
+    1,
+    27
+   ],
+   [
+    2025,
+    4,
+    null,
+    28
+   ],
+   [
+    2026,
+    1,
+    null,
+    24
+   ],
+   [
+    2026,
+    2,
+    null,
+    23
+   ],
+   [
+    2026,
+    3,
+    null,
+    26
+   ],
+   [
+    2026,
+    4,
+    null,
+    26
+   ]
+  ]
+ },
+ "adv-r2-pareto-customers-80-by-state": {
+  "hash": "3148eba3b444169bd487853deb915e0501e1cb59",
+  "columns": [
+   "store[s_state]",
+   "[Total]",
+   "[Pareto 80]",
+   "[Customers]"
+  ],
+  "rows": [
+   [
+    "GA",
+    false,
+    22,
+    40
+   ],
+   [
+    "TN",
+    false,
+    23,
+    40
+   ],
+   [
+    "TX",
+    false,
+    14,
+    29
+   ],
+   [
+    null,
+    true,
+    27,
+    40
+   ]
+  ]
+ },
+ "adv-r2-running-quarter-name-partition-year": {
+  "hash": "c79aeba7e21167c9009611b4eadcce53cc914325",
+  "columns": [
+   "date_dim[d_year]",
+   "date_dim[d_quarter_name]",
+   "[Revenue]",
+   "[Cum]"
+  ],
+  "rows": [
+   [
+    2024,
+    "2024Q1",
+    35267.82,
+    35267.82
+   ],
+   [
+    2024,
+    "2024Q2",
+    16121.43,
+    51389.25
+   ],
+   [
+    2024,
+    "2024Q3",
+    34665.22,
+    86054.47
+   ],
+   [
+    2024,
+    "2024Q4",
+    34768.29,
+    120822.76
+   ],
+   [
+    2025,
+    "2025Q1",
+    56425.62,
+    56425.62
+   ],
+   [
+    2025,
+    "2025Q2",
+    56950.44,
+    113376.06
+   ],
+   [
+    2025,
+    "2025Q3",
+    50661.39,
+    164037.45
+   ],
+   [
+    2025,
+    "2025Q4",
+    60059.37,
+    224096.82
+   ],
+   [
+    2026,
+    "2026Q1",
+    51795.3,
+    51795.3
+   ],
+   [
+    2026,
+    "2026Q2",
+    65419.41,
+    117214.71
+   ],
+   [
+    2026,
+    "2026Q3",
+    32973.11,
+    150187.82
+   ],
+   [
+    2026,
+    "2026Q4",
+    59921.42,
+    210109.24
+   ]
+  ]
+ },
+ "adv-r2-running-text-brand-names": {
+  "hash": "1c86b12f5512a942be8eb95ffb1f7af917d8debf",
+  "error": "Query (3, 101) The syntax for '<ccon>item</ccon>' is incorrect. (<ccon>// note: a running total of store revenue over brand names in text order (names with spaces and '#'), with WINDOW and with a <= FILTER"
+ },
+ "adv-r2-segmentation-customers-revenue-bands": {
+  "hash": "4470727f925e264b7f6c592466c5b16ccce4cda1",
+  "columns": [
+   "Bands[Band]",
+   "date_dim[d_year]",
+   "[Customers]"
+  ],
+  "rows": [
+   [
+    "High",
+    2024,
+    2
+   ],
+   [
+    "High",
+    2025,
+    15
+   ],
+   [
+    "High",
+    2026,
+    14
+   ],
+   [
+    "Low",
+    2024,
+    12
+   ],
+   [
+    "Low",
+    2025,
+    6
+   ],
+   [
+    "Low",
+    2026,
+    7
+   ],
+   [
+    "Mid",
+    2024,
+    18
+   ],
+   [
+    "Mid",
+    2025,
+    19
+   ],
+   [
+    "Mid",
+    2026,
+    17
+   ]
+  ]
+ },
+ "adv-r2-semi-last-day-revenue-by-quarter": {
+  "hash": "99e1fc4d210c0ce11013612406703b4df4675940",
+  "columns": [
+   "date_dim[d_year]",
+   "date_dim[d_qoy]",
+   "[Last Day]",
+   "[Last Value]",
+   "[Last Date]"
+  ],
+  "rows": [
+   [
+    2024,
+    1,
+    541.81,
+    541.81,
+    null
+   ],
+   [
+    2024,
+    2,
+    108.9,
+    108.9,
+    null
+   ],
+   [
+    2024,
+    3,
+    729.4,
+    729.4,
+    null
+   ],
+   [
+    2024,
+    4,
+    614.24,
+    614.24,
+    null
+   ],
+   [
+    2025,
+    1,
+    276.09,
+    276.09,
+    null
+   ],
+   [
+    2025,
+    2,
+    35.14,
+    35.14,
+    35.14
+   ],
+   [
+    2025,
+    3,
+    1587.27,
+    1587.27,
+    null
+   ],
+   [
+    2025,
+    4,
+    1257.11,
+    1257.11,
+    1257.11
+   ],
+   [
+    2026,
+    1,
+    335.46,
+    335.46,
+    335.46
+   ],
+   [
+    2026,
+    2,
+    569.83,
+    569.83,
+    569.83
+   ],
+   [
+    2026,
+    3,
+    161.87,
+    161.87,
+    161.87
+   ],
+   [
+    2026,
+    4,
+    846.39,
+    846.39,
+    846.39
+   ]
+  ]
+ },
+ "adv-r2-two-facts-yoy-category-rollup": {
+  "hash": "8d1dd06cc086c7b6277c20fdcaee5dd39d4f8586",
+  "error": "Query (3, 38) The syntax for '<ccon>item</ccon>' is incorrect. (<ccon>// note: both facts' year-over-year by category with subtotals in 2025: SAMEPERIODLASTYEAR through each fact's date-key relationship"
+ },
+ "adv-r2-udf-pct-of-all-items-both-facts": {
+  "hash": "c18b77fed0eb753c4405db1946cd4184e36579e2",
+  "error": "Query (2, 91) The syntax for '<ccon>item</ccon>' is incorrect. (<ccon>// note: a user-defined function taking an EXPR measure and dividing it by itself without item filters, applied to both facts' measures by category"
+ },
+ "adv-r2-userelationship-promotion-item-count": {
+  "hash": "79dbe7ebb8adc466f40ac2df822bad2707a280b1",
+  "error": "Query (3, 18) The syntax for '<ccon>item</ccon>' is incorrect. (<ccon>// note: the inactive promotion-to-item relationship activated with USERELATIONSHIP: promotions and their cost by item category, against the active path (none)"
+ },
+ "adv-r2-userelationship-ship-vs-bill-address": {
+  "hash": "f28899ad6eb7ca4068e71e5334ac24cdc0c1ec50",
+  "columns": [
+   "customer_address[ca_state]",
+   "[Bill]",
+   "[Ship]",
+   "[Store]"
+  ],
+  "rows": [
+   [
+    "AR",
+    140563.03,
+    157595.5,
+    49917.75
+   ],
+   [
+    "CA",
+    141669.42,
+    136182.65,
+    48126.01
+   ],
+   [
+    "CO",
+    151108.0,
+    109324.42,
+    40440.7
+   ],
+   [
+    "GA",
+    69583.07,
+    89271.97,
+    11583.95
+   ],
+   [
+    "TX",
+    52105.3,
+    62654.28,
+    17499.08
+   ]
+  ]
+ },
+ "adv-r2-var-table-reused-ship-mode-filter": {
+  "hash": "6bbcc14e01d8aa8836f08c431b2c6aca7ee53834",
+  "columns": [
+   "catalog_page[cp_type]",
+   "[Busy]"
+  ],
+  "rows": [
+   [
+    "bi-annual",
+    "2|81045.55|-3919.86"
+   ],
+   [
+    "monthly",
+    "3|94911.08|-2430.58"
+   ],
+   [
+    "quarterly",
+    "2|165341.96|4962.56"
+   ]
+  ]
+ },
+ "adv-r2-var-table-top-stores-reused": {
+  "hash": "23f11162703973213ae86aba2dd57a5170f69f21",
+  "error": "Query (3, 9) The syntax for '<ccon>top</ccon>' is incorrect. (<ccon>// note: a VAR TOPN of the two best stores by revenue, reused for revenue, profit and distinct customers, by year"
+ }
+}

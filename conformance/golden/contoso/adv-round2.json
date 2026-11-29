@@ -1,0 +1,1648 @@
+{
+ "adv-r2-cg-allselected-vs-all-calcgroup-inside": {
+  "hash": "4b40e7b42d99a01776f053358d2e930f06f21bda",
+  "columns": [
+   "Date[Year]",
+   "[PY Allselected]",
+   "[PY All]",
+   "[PY]"
+  ],
+  "rows": [
+   [
+    2024,
+    2010.0,
+    2010.0,
+    2010.0
+   ]
+  ]
+ },
+ "adv-r2-cg-plus1-on-share-of-category": {
+  "hash": "a4b23e3b89c99349146a08ea61ec242edd4fa8e8",
+  "columns": [
+   "Product[Name]",
+   "[Share]",
+   "[Share Plus1]",
+   "[Share x2]"
+  ],
+  "rows": [
+   [
+    "Cap",
+    0.02936378466557912,
+    1.0293637846655792,
+    0.05872756933115824
+   ],
+   [
+    "Helmet",
+    null,
+    1,
+    null
+   ],
+   [
+    "Jersey",
+    0.057096247960848286,
+    1.0570962479608483,
+    0.11419249592169657
+   ],
+   [
+    "Mountain Bike",
+    0.26101141924959215,
+    1.2610114192495923,
+    0.5220228384991843
+   ],
+   [
+    "Road Bike",
+    0.6525285481239804,
+    1.6525285481239804,
+    1.3050570962479608
+   ]
+  ]
+ },
+ "adv-r2-cg-rls-paris-citytarget-ytd-item": {
+  "hash": "d23e461af6993b12782b529bbe03474ac039e7fb",
+  "columns": [
+   "CityTarget[City]",
+   "Time Calc[Time Calc]",
+   "Time Calc[Ordinal]",
+   "[Target]",
+   "[Sales]"
+  ],
+  "rows": [
+   [
+    "Paris",
+    "Current",
+    0,
+    5000,
+    3100.0
+   ],
+   [
+    "Paris",
+    "YTD",
+    1,
+    5000,
+    3100.0
+   ],
+   [
+    "Paris",
+    "PY",
+    2,
+    5000,
+    1160.0
+   ]
+  ]
+ },
+ "adv-r2-cg-rls-paris-fields-x-timecalc": {
+  "hash": "0ef3b381d3b8d8bfaea04dcfebf34a5afba6baba",
+  "columns": [
+   "Fields[Fields]",
+   "Fields[Fields Order]",
+   "Time Calc[Time Calc]",
+   "Time Calc[Ordinal]",
+   "[Value]"
+  ],
+  "rows": [
+   [
+    "Sales",
+    0,
+    "Current",
+    0,
+    3100.0
+   ],
+   [
+    "Sales",
+    0,
+    "YTD",
+    1,
+    3100.0
+   ],
+   [
+    "Sales",
+    0,
+    "PY",
+    2,
+    1160.0
+   ],
+   [
+    "Sales",
+    0,
+    "YOY",
+    3,
+    1940.0
+   ],
+   [
+    "Quantity",
+    1,
+    "Current",
+    0,
+    12
+   ],
+   [
+    "Quantity",
+    1,
+    "YTD",
+    1,
+    12
+   ],
+   [
+    "Quantity",
+    1,
+    "PY",
+    2,
+    6
+   ],
+   [
+    "Quantity",
+    1,
+    "YOY",
+    3,
+    6
+   ]
+  ]
+ },
+ "adv-r2-cg-rls-paris-name-item-fields": {
+  "hash": "b503d7931b12512c1697b95027bbd167f3120962",
+  "columns": [
+   "Fields[Fields]",
+   "Fields[Fields Order]",
+   "[Measure]"
+  ],
+  "rows": [
+   [
+    "Sales",
+    0,
+    "Sales Amount"
+   ],
+   [
+    "Quantity",
+    1,
+    "Quantity"
+   ],
+   [
+    "Color",
+    2,
+    "Orders"
+   ]
+  ]
+ },
+ "adv-r2-cg-rls-paris-ytd-by-month": {
+  "hash": "05b93f81dafd168fa28783e872b55e6288b3b016",
+  "columns": [
+   "Date[Year]",
+   "Date[Month]",
+   "[YTD]",
+   "[Qty YTD]"
+  ],
+  "rows": [
+   [
+    2023,
+    1,
+    1000.0,
+    1
+   ],
+   [
+    2023,
+    2,
+    1100.0,
+    3
+   ],
+   [
+    2023,
+    3,
+    1100.0,
+    3
+   ],
+   [
+    2023,
+    4,
+    1100.0,
+    3
+   ],
+   [
+    2023,
+    5,
+    1100.0,
+    3
+   ],
+   [
+    2023,
+    6,
+    1160.0,
+    6
+   ],
+   [
+    2023,
+    7,
+    1160.0,
+    6
+   ],
+   [
+    2023,
+    8,
+    1160.0,
+    6
+   ],
+   [
+    2023,
+    9,
+    1160.0,
+    6
+   ],
+   [
+    2023,
+    10,
+    1160.0,
+    6
+   ],
+   [
+    2023,
+    11,
+    1160.0,
+    6
+   ],
+   [
+    2023,
+    12,
+    1160.0,
+    6
+   ],
+   [
+    2024,
+    1,
+    2000.0,
+    2
+   ],
+   [
+    2024,
+    2,
+    2300.0,
+    11
+   ],
+   [
+    2024,
+    3,
+    3100.0,
+    12
+   ],
+   [
+    2024,
+    4,
+    3100.0,
+    12
+   ],
+   [
+    2024,
+    5,
+    3100.0,
+    12
+   ],
+   [
+    2024,
+    6,
+    3100.0,
+    12
+   ],
+   [
+    2024,
+    7,
+    3100.0,
+    12
+   ],
+   [
+    2024,
+    8,
+    3100.0,
+    12
+   ],
+   [
+    2024,
+    9,
+    3100.0,
+    12
+   ],
+   [
+    2024,
+    10,
+    3100.0,
+    12
+   ],
+   [
+    2024,
+    11,
+    3100.0,
+    12
+   ],
+   [
+    2024,
+    12,
+    3100.0,
+    12
+   ]
+  ]
+ },
+ "adv-r2-cg-rls-redonly-tenfold-all-sales": {
+  "hash": "6158e2e96b9a24e53b6c671dab83dc329de46946",
+  "columns": [
+   "Time Calc[Time Calc]",
+   "Time Calc[Ordinal]",
+   "[All Sales]",
+   "[Orders]",
+   "[Products Sold]"
+  ],
+  "rows": [
+   [
+    "Current",
+    0,
+    4350.0,
+    6,
+    2
+   ],
+   [
+    "Tenfold",
+    5,
+    43500.0,
+    43500.0,
+    43500.0
+   ]
+  ]
+ },
+ "adv-r2-cg-rls-redonly-timecalc-x-scale": {
+  "hash": "2e72f2745f8acbeba66774f71d7027b164c9a665",
+  "columns": [
+   "Date[Year]",
+   "Time Calc[Time Calc]",
+   "Scale[Scale]",
+   "[Qty]"
+  ],
+  "rows": [
+   [
+    2023,
+    "Current",
+    "plus1",
+    5
+   ],
+   [
+    2023,
+    "Current",
+    "x2",
+    8
+   ],
+   [
+    2023,
+    "PY",
+    "plus1",
+    1
+   ],
+   [
+    2023,
+    "YOY",
+    "plus1",
+    5
+   ],
+   [
+    2023,
+    "YOY",
+    "x2",
+    8
+   ],
+   [
+    2024,
+    "Current",
+    "plus1",
+    8
+   ],
+   [
+    2024,
+    "Current",
+    "x2",
+    14
+   ],
+   [
+    2024,
+    "PY",
+    "plus1",
+    5
+   ],
+   [
+    2024,
+    "PY",
+    "x2",
+    8
+   ],
+   [
+    2024,
+    "YOY",
+    "plus1",
+    4
+   ],
+   [
+    2024,
+    "YOY",
+    "x2",
+    6
+   ]
+  ]
+ },
+ "adv-r2-cg-selectedvalue-of-item-inside-measure": {
+  "hash": "652ee1168fedf5e901f45a215a774bf234764839",
+  "columns": [
+   "Time Calc[Time Calc]",
+   "Time Calc[Ordinal]",
+   "[Seen]"
+  ],
+  "rows": [
+   [
+    "Current",
+    0,
+    "Current:6"
+   ],
+   [
+    "YTD",
+    1,
+    "YTD:6"
+   ],
+   [
+    "PY",
+    2,
+    "PY:5"
+   ]
+  ]
+ },
+ "adv-r2-cg-tenfold-with-overridden-sales-amount": {
+  "hash": "2e1a87e18d750f9d0578af002845b91fcae273f5",
+  "columns": [
+   "Time Calc[Time Calc]",
+   "Time Calc[Ordinal]",
+   "[Amount]",
+   "[Orders]"
+  ],
+  "rows": [
+   [
+    "Current",
+    0,
+    14,
+    6
+   ],
+   [
+    "PY",
+    2,
+    8,
+    5
+   ],
+   [
+    "Tenfold",
+    5,
+    41200.0,
+    41200.0
+   ]
+  ]
+ },
+ "adv-r2-cg-yoy-inside-x2-nested-calculate": {
+  "hash": "58c60267d97f301274bce2510d7c3c3f61592e25",
+  "columns": [
+   "Date[Year]",
+   "[YOY x2]",
+   "[x2 YOY]",
+   "[YOY plus1]"
+  ],
+  "rows": [
+   [
+    2023,
+    4020.0,
+    4020.0,
+    2011.0
+   ],
+   [
+    2024,
+    4220.0,
+    4220.0,
+    2111.0
+   ]
+  ]
+ },
+ "adv-r2-cg-ytd-around-iterator-of-measures": {
+  "hash": "a591e66b2e0d1ca13d97dab2c61a8bfefe9e85c0",
+  "columns": [
+   "Date[Year]",
+   "Date[Quarter]",
+   "[SUMX YTD]",
+   "[MAXX YTD]",
+   "[YTD]"
+  ],
+  "rows": [
+   [
+    2023,
+    1,
+    1900.0,
+    1100.0,
+    1900.0
+   ],
+   [
+    2023,
+    2,
+    1960.0,
+    1100.0,
+    1960.0
+   ],
+   [
+    2023,
+    3,
+    1960.0,
+    1100.0,
+    1960.0
+   ],
+   [
+    2023,
+    4,
+    2010.0,
+    1100.0,
+    2010.0
+   ],
+   [
+    2024,
+    1,
+    3100.0,
+    2200.0,
+    3100.0
+   ],
+   [
+    2024,
+    2,
+    4100.0,
+    2200.0,
+    4100.0
+   ],
+   [
+    2024,
+    3,
+    4120.0,
+    2200.0,
+    4120.0
+   ],
+   [
+    2024,
+    4,
+    4120.0,
+    2200.0,
+    4120.0
+   ]
+  ]
+ },
+ "adv-r2-cg-ytd-pct-of-allselected": {
+  "hash": "8297346eab9cbfd632deff636bb18134bbcbd55a",
+  "columns": [
+   "Date[Year]",
+   "Category[Category]",
+   "[YTD]",
+   "[Pct]"
+  ],
+  "rows": [
+   [
+    2023,
+    "Bikes",
+    1800.0,
+    0.8955223880597015
+   ],
+   [
+    2023,
+    "Clothing",
+    210.0,
+    0.1044776119402985
+   ],
+   [
+    2024,
+    "Bikes",
+    3800.0,
+    0.9223300970873787
+   ],
+   [
+    2024,
+    "Clothing",
+    320.0,
+    0.07766990291262135
+   ]
+  ]
+ },
+ "adv-r2-deep-filter-in-filter-countrows": {
+  "hash": "f64fe04d5f3989d61bc4fac0052348ac16f01b39",
+  "columns": [
+   "Date[Year]",
+   "[Broad]",
+   "[Customers]"
+  ],
+  "rows": [
+   [
+    2023,
+    null,
+    3
+   ],
+   [
+    2024,
+    1,
+    4
+   ]
+  ]
+ },
+ "adv-r2-deep-iterator-over-sales-rows-measure": {
+  "hash": "154d5c6a4ef387f68dc3d693fe09ea5fd7ce0a45",
+  "columns": [
+   "Date[Year]",
+   "[Avg Of Row Sums]",
+   "[Max Row]"
+  ],
+  "rows": [
+   [
+    2023,
+    2230.0,
+    1000.0
+   ],
+   [
+    2024,
+    7120.0,
+    2000.0
+   ]
+  ]
+ },
+ "adv-r2-deep-iterators-three-levels-transition": {
+  "hash": "b459bf20cc53473b44455110115e0e6bd745d924",
+  "columns": [
+   "Category[Category]",
+   "[Nested]",
+   "[Flat]"
+  ],
+  "rows": [
+   [
+    "Bikes",
+    4600.0,
+    5600.0
+   ],
+   [
+    "Clothing",
+    370.0,
+    530.0
+   ]
+  ]
+ },
+ "adv-r2-deep-measure-chain-six-levels": {
+  "hash": "ff0f209d9aea727770a2f08bcee015906ac2864d",
+  "columns": [
+   "Customer[Customer]",
+   "[L3]",
+   "[L4]",
+   "[L5]",
+   "[L6]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    0.3262642740619902,
+    1.3084291187739465,
+    1.8333333333333335,
+    1.5070690592713434
+   ],
+   [
+    "Bob",
+    0.30179445350734097,
+    0.7413793103448276,
+    1.0434782608695652,
+    0.7416838073622243
+   ],
+   [
+    "Chloe",
+    0.36867862969004894,
+    0.8390804597701149,
+    1.0,
+    0.6313213703099511
+   ],
+   [
+    "Erin",
+    0.0032626427406199023,
+    0.1111111111111111,
+    0.16666666666666666,
+    0.0032626427406199023
+   ]
+  ]
+ },
+ "adv-r2-define-column-chain-staff-levels": {
+  "hash": "80fe093d0f33625671af86880ef5f47383280313",
+  "columns": [
+   "Staff[Level2]",
+   "Staff[Depth]",
+   "[Staff]",
+   "[Names]"
+  ],
+  "rows": [
+   [
+    null,
+    1,
+    1,
+    "Ann"
+   ],
+   [
+    "Ben",
+    2,
+    1,
+    "Ben"
+   ],
+   [
+    "Ben",
+    3,
+    1,
+    "Di"
+   ],
+   [
+    "Ben",
+    4,
+    1,
+    "Ed"
+   ],
+   [
+    "Cy",
+    2,
+    1,
+    "Cy"
+   ]
+  ]
+ },
+ "adv-r2-define-column-date-half-ytd": {
+  "hash": "7e3b04b51e0deb651e27f7cf4b506cee3d40e2cc",
+  "columns": [
+   "Date[Year]",
+   "Date[Half]",
+   "[Sales]",
+   "[YTD]",
+   "[PY]"
+  ],
+  "rows": [
+   [
+    2023,
+    "H1",
+    1960.0,
+    1960.0,
+    null
+   ],
+   [
+    2023,
+    "H2",
+    50.0,
+    2010.0,
+    null
+   ],
+   [
+    2024,
+    "H1",
+    4100.0,
+    4100.0,
+    1960.0
+   ],
+   [
+    2024,
+    "H2",
+    20.0,
+    4120.0,
+    50.0
+   ]
+  ]
+ },
+ "adv-r2-define-column-product-filter": {
+  "hash": "7b662d0510d996af2af01fa5aa1789c53c851902",
+  "columns": [
+   "Customer[City]",
+   "[Bike]",
+   "[Other]",
+   "[Tiers]"
+  ],
+  "rows": [
+   [
+    "London",
+    1800.0,
+    50.0,
+    2
+   ],
+   [
+    "Paris",
+    3800.0,
+    460.0,
+    2
+   ],
+   [
+    "Rome",
+    null,
+    20.0,
+    1
+   ]
+  ]
+ },
+ "adv-r2-define-column-rankx-filter": {
+  "hash": "f64d0f45f13791be9ece96daa6aeae0bb4c9f3d9",
+  "columns": [
+   "Customer[Sales Rank]",
+   "[Customers]",
+   "[Sales]",
+   "[Top2 Sales]"
+  ],
+  "rows": [
+   [
+    1,
+    1,
+    2260.0,
+    4260.0
+   ],
+   [
+    2,
+    1,
+    2000.0,
+    4260.0
+   ],
+   [
+    3,
+    1,
+    1850.0,
+    4260.0
+   ],
+   [
+    4,
+    1,
+    20.0,
+    4260.0
+   ],
+   [
+    5,
+    1,
+    null,
+    4260.0
+   ]
+  ]
+ },
+ "adv-r2-define-column-sales-related-grouping": {
+  "hash": "3e03c39ff67e2b3bf58eb254aa3e57db7f971972",
+  "columns": [
+   "Sales[City Color]",
+   "Date[Year]",
+   "[Sales]",
+   "[Orders]"
+  ],
+  "rows": [
+   [
+    "London-Black",
+    2023,
+    800.0,
+    1
+   ],
+   [
+    "London-Red",
+    2023,
+    50.0,
+    1
+   ],
+   [
+    "London-Red",
+    2024,
+    1000.0,
+    1
+   ],
+   [
+    "Paris-Black",
+    2024,
+    800.0,
+    1
+   ],
+   [
+    "Paris-Blue",
+    2023,
+    60.0,
+    1
+   ],
+   [
+    "Paris-Blue",
+    2024,
+    100.0,
+    1
+   ],
+   [
+    "Paris-Red",
+    2023,
+    1100.0,
+    2
+   ],
+   [
+    "Paris-Red",
+    2024,
+    2200.0,
+    2
+   ],
+   [
+    "Rome-Blue",
+    2024,
+    20.0,
+    1
+   ]
+  ]
+ },
+ "adv-r2-define-measure-override-in-filter-measure": {
+  "hash": "72b1a16bcaa6c424367c35ed73455ab9694f6162",
+  "columns": [
+   "Customer[Customer]",
+   "[Products Sold]",
+   "[Total Sales Column]",
+   "[Sales]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    4,
+    2000.0,
+    1500.0
+   ],
+   [
+    "Bob",
+    3,
+    1850.0,
+    1350.0
+   ],
+   [
+    "Chloe",
+    3,
+    2260.0,
+    1760.0
+   ],
+   [
+    "Dan",
+    null,
+    null,
+    -500.0
+   ],
+   [
+    "Erin",
+    1,
+    20.0,
+    -480.0
+   ]
+  ]
+ },
+ "adv-r2-define-measure-override-quantity-in-ratio": {
+  "hash": "9d7c75bf3457be56c12414f4e1e6366a32f50fbb",
+  "columns": [
+   "Category[Category]",
+   "[Rate]",
+   "[Qty]",
+   "[Returned]"
+  ],
+  "rows": [
+   [
+    "Bikes",
+    0.16666666666666666,
+    12,
+    1
+   ],
+   [
+    "Clothing",
+    0.1875,
+    32,
+    3
+   ]
+  ]
+ },
+ "adv-r2-define-measure-override-referenced-before": {
+  "hash": "471e6475b1582f95f0571c4ed5fc2b0946125687",
+  "columns": [
+   "Date[Year]",
+   "[Double]",
+   "[YTD]",
+   "[Share]",
+   "[Best]"
+  ],
+  "rows": [
+   [
+    2023,
+    16,
+    2010.0,
+    1.0,
+    1100.0
+   ],
+   [
+    2024,
+    28,
+    4120.0,
+    1.0,
+    2200.0
+   ]
+  ]
+ },
+ "adv-r2-define-table-topn-treatas": {
+  "hash": "0f3b4687981a8f55c5ee98b37b0ee8d4f55bd2e7",
+  "columns": [
+   "Date[Year]",
+   "[Top]",
+   "[All]",
+   "[N]"
+  ],
+  "rows": [
+   [
+    2023,
+    1160.0,
+    2010.0,
+    2
+   ],
+   [
+    2024,
+    3100.0,
+    4120.0,
+    2
+   ]
+  ]
+ },
+ "adv-r2-define-table-treatas-filter": {
+  "hash": "7b60684acfdf395d5e1524822c997d1949acab00",
+  "columns": [
+   "Category[Category]",
+   "[Sales]",
+   "[Products]"
+  ],
+  "rows": [
+   [
+    "Bikes",
+    4000.0,
+    1
+   ],
+   [
+    "Clothing",
+    530.0,
+    2
+   ]
+  ]
+ },
+ "adv-r2-messy-big-products-distinctcount-vs-values": {
+  "hash": "0cfd00663a2bce2841a87333d223d485a46f7d09",
+  "columns": [
+   "Date[Year]",
+   "[DC]",
+   "[DCNB]",
+   "[Values]",
+   "[Distinct]",
+   "[Blanks]",
+   "[DC Sold]",
+   "[Values Sold]"
+  ],
+  "rows": [
+   [
+    2023,
+    2,
+    2,
+    3,
+    2,
+    null,
+    2,
+    3
+   ],
+   [
+    2024,
+    2,
+    2,
+    3,
+    2,
+    null,
+    2,
+    3
+   ]
+  ]
+ },
+ "adv-r2-messy-customer-without-sales-and-target": {
+  "hash": "fbe51a8d46ebd0b0335682ccc859550e3e86ed54",
+  "columns": [
+   "Customer[City]",
+   "Customer[Customer]",
+   "[City Total]",
+   "[Customer Total]",
+   "[Target]",
+   "[Sales]",
+   "[Customers]"
+  ],
+  "rows": [
+   [
+    "Berlin",
+    "Dan",
+    false,
+    false,
+    null,
+    null,
+    1
+   ],
+   [
+    "Berlin",
+    null,
+    false,
+    true,
+    null,
+    null,
+    1
+   ],
+   [
+    "London",
+    "Bob",
+    false,
+    false,
+    2000,
+    1850.0,
+    1
+   ],
+   [
+    "London",
+    null,
+    false,
+    true,
+    2000,
+    1850.0,
+    1
+   ],
+   [
+    "Paris",
+    "Alice",
+    false,
+    false,
+    5000,
+    2000.0,
+    1
+   ],
+   [
+    "Paris",
+    "Chloe",
+    false,
+    false,
+    5000,
+    2260.0,
+    1
+   ],
+   [
+    "Paris",
+    null,
+    false,
+    true,
+    5000,
+    4260.0,
+    2
+   ],
+   [
+    "Rome",
+    "Erin",
+    false,
+    false,
+    1000,
+    20.0,
+    1
+   ],
+   [
+    "Rome",
+    null,
+    false,
+    true,
+    1000,
+    20.0,
+    1
+   ],
+   [
+    null,
+    null,
+    true,
+    true,
+    8000,
+    6130.0,
+    5
+   ]
+  ]
+ },
+ "adv-r2-running-total-customer-names": {
+  "hash": "a78cc13d803e5943b58a7fba6887541bb19ee0db",
+  "columns": [
+   "Customer[Customer]",
+   "[Sales]",
+   "[Cum]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    2000.0,
+    2000.0
+   ],
+   [
+    "Chloe",
+    2260.0,
+    6110.0
+   ],
+   [
+    "Dan",
+    null,
+    6110.0
+   ],
+   [
+    "Erin",
+    20.0,
+    6130.0
+   ]
+  ]
+ },
+ "adv-r2-running-total-product-name-window-desc": {
+  "hash": "c394ee05d9f81f24b24747bc0a24813dfb5f8e99",
+  "columns": [
+   "Product[Name]",
+   "[Sales]",
+   "[Cum]"
+  ],
+  "rows": [
+   [
+    "Road Bike",
+    4000.0,
+    4000.0
+   ],
+   [
+    "Mountain Bike",
+    1600.0,
+    5600.0
+   ],
+   [
+    "Jersey",
+    350.0,
+    5950.0
+   ],
+   [
+    "Helmet",
+    null,
+    5950.0
+   ],
+   [
+    "Cap",
+    180.0,
+    6130.0
+   ]
+  ]
+ },
+ "adv-r2-staff-descendants-and-leaf": {
+  "hash": "aa7b67c46ecc1236085489e00456814602a94a8d",
+  "columns": [
+   "Staff[StaffKey]",
+   "Staff[Name]",
+   "Staff[ManagerKey]",
+   "[Descendants]",
+   "[Leaf]",
+   "[Third From End]"
+  ],
+  "rows": [
+   [
+    1,
+    "Ann",
+    null,
+    4,
+    false,
+    null
+   ],
+   [
+    2,
+    "Ben",
+    1,
+    2,
+    false,
+    null
+   ],
+   [
+    3,
+    "Cy",
+    1,
+    0,
+    true,
+    null
+   ],
+   [
+    4,
+    "Di",
+    2,
+    1,
+    false,
+    1
+   ],
+   [
+    5,
+    "Ed",
+    4,
+    0,
+    true,
+    2
+   ]
+  ]
+ },
+ "adv-r2-udf-anyref-column": {
+  "hash": "99352a58968f7e1f4de6a424456bcb1a547e1391",
+  "columns": [
+   "Category[Category]",
+   "[Price Spread]",
+   "[Qty Spread]"
+  ],
+  "rows": [
+   [
+    "Accessories",
+    0.0,
+    null
+   ],
+   [
+    "Bikes",
+    200.0,
+    1
+   ],
+   [
+    "Clothing",
+    30.0,
+    4
+   ]
+  ]
+ },
+ "adv-r2-udf-calls-udf-and-var": {
+  "hash": "c001a843078b59dd43b4bd82f83d611e1f0a6bfa",
+  "columns": [
+   "Category[Category]",
+   "[Tax]",
+   "[Ratio]"
+  ],
+  "rows": [
+   [
+    "Bikes",
+    1120.0,
+    155.5556
+   ],
+   [
+    "Clothing",
+    106.0,
+    5.5208
+   ]
+  ]
+ },
+ "adv-r2-udf-expr-in-caller-row-context": {
+  "hash": "f069a09a75580353553a23baf5665b4452e57bf5",
+  "columns": [
+   "Product[Name]",
+   "[2023]",
+   "[2024]",
+   "[2024 Qty]"
+  ],
+  "rows": [
+   [
+    "Cap",
+    60.0,
+    120.0,
+    6
+   ],
+   [
+    "Helmet",
+    null,
+    null,
+    null
+   ],
+   [
+    "Jersey",
+    150.0,
+    200.0,
+    4
+   ],
+   [
+    "Mountain Bike",
+    800.0,
+    800.0,
+    1
+   ],
+   [
+    "Road Bike",
+    1000.0,
+    3000.0,
+    3
+   ]
+  ]
+ },
+ "adv-r2-udf-expr-vs-val-in-iterator": {
+  "hash": "e52c3f4d3b12f1478008752822a52456ab4a9cee",
+  "columns": [
+   "Customer[City]",
+   "[Expr]",
+   "[Val]"
+  ],
+  "rows": [
+   [
+    "London",
+    1850.0,
+    1850.0
+   ],
+   [
+    "Paris",
+    2130.0,
+    4260.0
+   ],
+   [
+    "Rome",
+    20.0,
+    20.0
+   ]
+  ]
+ },
+ "adv-r2-udf-table-and-expr-sumx": {
+  "hash": "60e517f682d313efb992d189d7ad17c66f2a3ed8",
+  "columns": [
+   "[Line Value]",
+   "[Per Product]",
+   "[Per Product Max]"
+  ],
+  "rows": [
+   [
+    6130.0,
+    6130.0,
+    3100.0
+   ]
+  ]
+ },
+ "adv-r2-udf-table-param-as-filter": {
+  "hash": "554bc1e3634a4cf8b97eb154e2dabedecd590b2f",
+  "columns": [
+   "Customer[City]",
+   "[Red]",
+   "[Pricey]",
+   "[2023]"
+  ],
+  "rows": [
+   [
+    "London",
+    1050.0,
+    1800.0,
+    850.0
+   ],
+   [
+    "Paris",
+    3300.0,
+    3800.0,
+    1160.0
+   ]
+  ]
+ },
+ "adv-r2-udf-typed-parameter-coercion": {
+  "hash": "be31e9a5599b95ca0b3ef86d4a2d9e2ba7df1c43",
+  "columns": [
+   "[2.5]",
+   "[-2.5]",
+   "[3.7]",
+   "[Text]"
+  ],
+  "rows": [
+   [
+    3,
+    -3,
+    4,
+    "12!"
+   ]
+  ]
+ },
+ "adv-r2-udf-val-vs-expr-removefilters": {
+  "hash": "594e95f99ec5e823c0ce9334fe92afe970eec331",
+  "columns": [
+   "Product[Color]",
+   "[Val]",
+   "[Expr]"
+  ],
+  "rows": [
+   [
+    "Black",
+    1600.0,
+    6130.0
+   ],
+   [
+    "Blue",
+    180.0,
+    6130.0
+   ],
+   [
+    "Red",
+    4350.0,
+    6130.0
+   ]
+  ]
+ },
+ "adv-r2-var-table-added-column-transition": {
+  "hash": "a3d231382b4953975813371e1f893477bc781986",
+  "columns": [
+   "Date[Year]",
+   "[Via Var]",
+   "[Qty]"
+  ],
+  "rows": [
+   [
+    2023,
+    1958.0,
+    8
+   ],
+   [
+    2024,
+    4114.0,
+    14
+   ]
+  ]
+ },
+ "adv-r2-var-table-filter-on-added-column-as-filter": {
+  "hash": "54a6b1afe18f15576de16ea04d0adc982a28cf1f",
+  "columns": [
+   "Date[Year]",
+   "Product[Color]",
+   "[Big Buyers]",
+   "[All]"
+  ],
+  "rows": [
+   [
+    2023,
+    "Black",
+    null,
+    800.0
+   ],
+   [
+    2023,
+    "Blue",
+    null,
+    60.0
+   ],
+   [
+    2023,
+    "Red",
+    1150.0,
+    1150.0
+   ],
+   [
+    2024,
+    "Black",
+    null,
+    800.0
+   ],
+   [
+    2024,
+    "Blue",
+    null,
+    120.0
+   ],
+   [
+    2024,
+    "Red",
+    3200.0,
+    3200.0
+   ]
+  ]
+ },
+ "adv-r2-var-table-overwrite-vs-keepfilters": {
+  "hash": "f7db24bc50916f6b32c18018ff4f776534741e40",
+  "columns": [
+   "Customer[City]",
+   "[Plain]",
+   "[Kept]"
+  ],
+  "rows": [
+   [
+    "Berlin",
+    6130.0,
+    null
+   ],
+   [
+    "London",
+    6130.0,
+    1850.0
+   ],
+   [
+    "Paris",
+    6130.0,
+    4260.0
+   ],
+   [
+    "Rome",
+    6130.0,
+    20.0
+   ]
+  ]
+ },
+ "adv-r2-var-table-reused-in-calculates": {
+  "hash": "c1f82d56ef43efdf8ac5008b5def4adb0eb56309",
+  "columns": [
+   "Date[Year]",
+   "Customer[City]",
+   "[Reused]"
+  ],
+  "rows": [
+   [
+    2023,
+    "London",
+    1001800.0
+   ],
+   [
+    2023,
+    "Paris",
+    1002000.0
+   ],
+   [
+    2024,
+    "London",
+    1002000.0
+   ],
+   [
+    2024,
+    "Paris",
+    2005800.0
+   ]
+  ]
+ }
+}

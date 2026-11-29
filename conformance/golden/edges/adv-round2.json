@@ -1,0 +1,2164 @@
+{
+ "adv-r2-abc-products-with-ties": {
+  "hash": "0a85904e8817205974d32d8a3a342773b4cbe076",
+  "columns": [
+   "Product[ProductKey]",
+   "Product[Product]",
+   "[Sales]",
+   "[Cum]",
+   "[Class]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    112.99000000000001,
+    1.0,
+    "C"
+   ],
+   [
+    1,
+    "Café Crème Mug",
+    975.0799999999999,
+    1.0,
+    "C"
+   ],
+   [
+    2,
+    "Crème Brûlée Torch",
+    5972.399999999997,
+    1.0,
+    "C"
+   ],
+   [
+    3,
+    "Naïve Notebook",
+    605.6700000000003,
+    1.0,
+    "C"
+   ],
+   [
+    4,
+    " Spaced Lamp",
+    11013.25,
+    1.0,
+    "C"
+   ],
+   [
+    5,
+    "Desk Fan",
+    6855.0,
+    1.0,
+    "C"
+   ],
+   [
+    6,
+    "Gadget",
+    3671.25,
+    0.535167638483965,
+    "A"
+   ],
+   [
+    7,
+    "Gadget",
+    3188.75,
+    1.0,
+    "C"
+   ],
+   [
+    8,
+    "Twin A",
+    50.0,
+    1.0,
+    "C"
+   ],
+   [
+    9,
+    "Twin B",
+    50.0,
+    1.0,
+    "C"
+   ],
+   [
+    10,
+    "",
+    380.75,
+    1.0,
+    "C"
+   ],
+   [
+    11,
+    null,
+    601.25,
+    0.8418038754480287,
+    "B"
+   ],
+   [
+    12,
+    "Free Sample",
+    0.0,
+    null,
+    null
+   ],
+   [
+    13,
+    "Dust Mote",
+    0.30000000000000004,
+    1.0,
+    "C"
+   ],
+   [
+    14,
+    "Container Ship",
+    1234567.89,
+    1.0,
+    "C"
+   ],
+   [
+    15,
+    "Ångström Gauge",
+    27187.5,
+    1.0,
+    "C"
+   ],
+   [
+    17,
+    "Šunka Slicer",
+    20196.95,
+    1.0,
+    "C"
+   ],
+   [
+    18,
+    "Zero Price Promo",
+    0.0,
+    null,
+    null
+   ]
+  ]
+ },
+ "adv-r2-cg-per-customer-on-dependent-measures": {
+  "hash": "561d6db8087575740f439565697540db9e0d57c8",
+  "columns": [
+   "Customer[Segment]",
+   "[Margin %]",
+   "[Avg Per Customer]",
+   "[Margin]"
+  ],
+  "rows": [
+   [
+    null,
+    0.41293360389820216,
+    1934.225,
+    798.7065
+   ],
+   [
+    "",
+    0.46424797786697664,
+    5772.37,
+    2679.8111
+   ],
+   [
+    "Online",
+    0.40926782217339164,
+    3131.0114285714285,
+    1281.4222285714281
+   ],
+   [
+    "Retail",
+    0.3956201813674363,
+    3508.1270000000004,
+    1387.8858400000004
+   ],
+   [
+    "Wholesale",
+    0.20252955096864741,
+    312197.46499999997,
+    63229.21240000002
+   ]
+  ]
+ },
+ "adv-r2-cg-rls-europe-shipped-and-ytd": {
+  "hash": "b6d674045e00bfac0286a1f94a6ff9dde805475e",
+  "columns": [
+   "Store[Store]",
+   "Adjust[Adjust]",
+   "Adjust[Ordinal]",
+   "[Sales]",
+   "[Units]"
+  ],
+  "rows": [
+   [
+    "Amsterdam Centraal",
+    "Current",
+    0,
+    2833.6199999999994,
+    78
+   ],
+   [
+    "Amsterdam Centraal",
+    "YTD",
+    2,
+    2833.6199999999994,
+    78
+   ],
+   [
+    "Amsterdam Centraal",
+    "Shipped",
+    3,
+    2021.12,
+    71
+   ],
+   [
+    "Paris Bercy",
+    "Current",
+    0,
+    5285.15,
+    174
+   ],
+   [
+    "Paris Bercy",
+    "YTD",
+    2,
+    5285.15,
+    174
+   ],
+   [
+    "Paris Bercy",
+    "Shipped",
+    3,
+    5285.15,
+    174
+   ],
+   [
+    "Paris Rivoli",
+    "Current",
+    0,
+    6011.3099999999995,
+    142
+   ],
+   [
+    "Paris Rivoli",
+    "YTD",
+    2,
+    6011.3099999999995,
+    142
+   ],
+   [
+    "Paris Rivoli",
+    "Shipped",
+    3,
+    5126.36,
+    117
+   ]
+  ]
+ },
+ "adv-r2-cg-rls-retail-adjust-items": {
+  "hash": "c6bea229e03275add6b8aad8bb17a2545b67d2dd",
+  "columns": [
+   "Date[Year]",
+   "Adjust[Adjust]",
+   "Adjust[Ordinal]",
+   "[Sales]",
+   "[Lines]"
+  ],
+  "rows": [
+   [
+    2023,
+    "Current",
+    0,
+    15683.039999999997,
+    135
+   ],
+   [
+    2023,
+    "Per Customer",
+    4,
+    1568.3039999999996,
+    135
+   ],
+   [
+    2024,
+    "Current",
+    0,
+    19398.23,
+    141
+   ],
+   [
+    2024,
+    "PY",
+    1,
+    15683.04,
+    135
+   ],
+   [
+    2024,
+    "Per Customer",
+    4,
+    1939.8229999999999,
+    141
+   ]
+  ]
+ },
+ "adv-r2-cg-rls-retail-per-customer-by-brand": {
+  "hash": "ecb4604ab7fb5459ba38bd71a57415c964cb5c5f",
+  "columns": [
+   "Product[Brand]",
+   "[Sales]",
+   "[Per Customer]",
+   "[Margin Per Customer]",
+   "[Products]"
+  ],
+  "rows": [
+   [
+    null,
+    13415.5,
+    1676.9375,
+    655.884775,
+    1
+   ],
+   [
+    "Contoso",
+    3930.9699999999993,
+    436.7744444444444,
+    174.7095555555555,
+    6
+   ],
+   [
+    "Fabrikam",
+    17258.550000000003,
+    1917.616666666667,
+    764.6408222222225,
+    6
+   ],
+   [
+    "Ünïcorn",
+    476.25,
+    47.625,
+    17.76268,
+    5
+   ]
+  ]
+ },
+ "adv-r2-cg-shipped-on-shipped-measure": {
+  "hash": "5e0a5ae3e40fdb92c1f8c20f3d1eeaa5c1f45fd0",
+  "columns": [
+   "Date[Year]",
+   "Date[Quarter]",
+   "[Shipped Shipped]",
+   "[Shipped Unshipped]",
+   "[Shipped YTD]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    10732.009999999998,
+    68,
+    null
+   ],
+   [
+    2023,
+    "Q1",
+    10799.609999999999,
+    null,
+    10799.61
+   ],
+   [
+    2023,
+    "Q2",
+    10683.589999999997,
+    null,
+    21483.2
+   ],
+   [
+    2023,
+    "Q3",
+    3992.419999999999,
+    null,
+    25475.620000000006
+   ],
+   [
+    2023,
+    "Q4",
+    9843.680000000004,
+    null,
+    35319.30000000001
+   ],
+   [
+    2024,
+    "Q1",
+    7161.68,
+    null,
+    7161.680000000001
+   ],
+   [
+    2024,
+    "Q2",
+    1243362.39,
+    null,
+    1250524.07
+   ],
+   [
+    2024,
+    "Q3",
+    11400.72,
+    null,
+    1261924.7899999998
+   ],
+   [
+    2024,
+    "Q4",
+    7452.929999999999,
+    null,
+    1269377.7199999997
+   ]
+  ]
+ },
+ "adv-r2-cg-ytd-on-ratio-by-month": {
+  "hash": "a40c7d06f497c558a3453dceeec8de13419e9f8e",
+  "columns": [
+   "Date[Month]",
+   "Date[Month Name]",
+   "[Margin % YTD]",
+   "[YoY % YTD]",
+   "[YoY % PY]"
+  ],
+  "rows": [
+   [
+    1,
+    "January",
+    0.4202181093487104,
+    -0.2488711656441717,
+    null
+   ],
+   [
+    2,
+    "February",
+    0.4255592967699863,
+    -0.3972139771021237,
+    null
+   ],
+   [
+    3,
+    "March",
+    0.20171426292310296,
+    94.97008031973581,
+    null
+   ],
+   [
+    4,
+    "April",
+    0.20288794660152107,
+    66.14077890589482,
+    null
+   ],
+   [
+    5,
+    "May",
+    0.2030613973062818,
+    54.65851907727705,
+    null
+   ],
+   [
+    6,
+    "June",
+    0.2033952232005101,
+    46.137972137236034,
+    null
+   ],
+   [
+    7,
+    "July",
+    0.20388770872423215,
+    44.03679612609799,
+    null
+   ],
+   [
+    8,
+    "August",
+    0.20525440199713038,
+    44.283023467952795,
+    null
+   ],
+   [
+    9,
+    "September",
+    0.20544696918744484,
+    40.96954874649225,
+    null
+   ],
+   [
+    10,
+    "October",
+    0.20560557933707135,
+    34.88483514891381,
+    null
+   ],
+   [
+    11,
+    "November",
+    0.20628269217241568,
+    32.73634715588937,
+    null
+   ],
+   [
+    12,
+    "December",
+    0.20656658596420552,
+    30.152700447033414,
+    null
+   ]
+  ]
+ },
+ "adv-r2-deep-iterators-store-brand-year": {
+  "hash": "566a17cca294b802302662d23b0315a0605f9848",
+  "columns": [
+   "Region[Region]",
+   "[Nested]",
+   "[Margin]"
+  ],
+  "rows": [
+   [
+    null,
+    78.9293,
+    127.28600000000002
+   ],
+   [
+    "Americas",
+    2622.39775,
+    9450.630299999999
+   ],
+   [
+    "Asia Pacific",
+    125145.57929999995,
+    256324.85620000027
+   ],
+   [
+    "Europe",
+    3360.4344999999994,
+    14140.1152
+   ]
+  ]
+ },
+ "adv-r2-deep-measure-chain-rank-by-country": {
+  "hash": "010b6850be76dfabdbdd78609a4aed4d560285ac",
+  "columns": [
+   "Country[Country]",
+   "[M2]",
+   "[M4]",
+   "[Rank]"
+  ],
+  "rows": [
+   [
+    null,
+    0.5776271288268133,
+    0.22011028126971643,
+    1
+   ],
+   [
+    "Australia",
+    0.31516941862006237,
+    -0.042347428937034526,
+    6
+   ],
+   [
+    "Côte d'Ivoire",
+    null,
+    -0.3575168475570969,
+    7
+   ],
+   [
+    "France",
+    0.41346790412484813,
+    0.055951056567751234,
+    3
+   ],
+   [
+    "Japan",
+    0.40710555354769395,
+    0.04958870599059706,
+    4
+   ],
+   [
+    "Netherlands",
+    0.4307471289085859,
+    0.07323028135148901,
+    2
+   ],
+   [
+    "United States",
+    0.4039498817377989,
+    0.04643303418070199,
+    5
+   ]
+  ]
+ },
+ "adv-r2-define-column-customer-trimmed-name": {
+  "hash": "ed4686b8c856af0ac903f0efb5a27118a79b01af",
+  "columns": [
+   "Customer[Clean Name]",
+   "[Customers]",
+   "[Len]",
+   "[Keys]"
+  ],
+  "rows": [
+   [
+    null,
+    1,
+    null,
+    "10"
+   ],
+   [
+    "",
+    1,
+    0,
+    "9"
+   ],
+   [
+    "12345",
+    1,
+    5,
+    "8"
+   ],
+   [
+    "Chloé Dubois",
+    1,
+    12,
+    "5"
+   ],
+   [
+    "Customer 16",
+    1,
+    11,
+    "16"
+   ],
+   [
+    "Customer 17",
+    1,
+    11,
+    "17"
+   ],
+   [
+    "Customer 18",
+    1,
+    11,
+    "18"
+   ],
+   [
+    "Customer 19",
+    1,
+    11,
+    "19"
+   ],
+   [
+    "Customer 20",
+    1,
+    11,
+    "20"
+   ],
+   [
+    "Customer 21",
+    1,
+    11,
+    "21"
+   ],
+   [
+    "Customer 22",
+    1,
+    11,
+    "22"
+   ],
+   [
+    "Customer 23",
+    1,
+    11,
+    "23"
+   ],
+   [
+    "Customer 24",
+    1,
+    11,
+    "24"
+   ],
+   [
+    "Dvořák & Sons",
+    1,
+    13,
+    "13"
+   ],
+   [
+    "José Núñez",
+    1,
+    10,
+    "2"
+   ],
+   [
+    "Łukasz Żółć",
+    1,
+    11,
+    "3"
+   ],
+   [
+    "Müller GmbH",
+    1,
+    11,
+    "6"
+   ],
+   [
+    "Never Bought",
+    1,
+    12,
+    "15"
+   ],
+   [
+    "Nguyễn Văn An",
+    1,
+    13,
+    "12"
+   ],
+   [
+    "Ōsaka Trading",
+    1,
+    13,
+    "11"
+   ],
+   [
+    "Padded Name",
+    1,
+    11,
+    "7"
+   ],
+   [
+    "Søren Kierkegaard",
+    1,
+    17,
+    "4"
+   ],
+   [
+    "The \"Best\" Co",
+    1,
+    13,
+    "14"
+   ],
+   [
+    "Zoë Ångström",
+    1,
+    12,
+    "1"
+   ]
+  ]
+ },
+ "adv-r2-define-column-sales-store-known": {
+  "hash": "e5f0fbffa708284f2ff2353b60635ce1283a0ece",
+  "columns": [
+   "Sales[Store Known]",
+   "Date[Year]",
+   "[Lines]",
+   "[Sales]"
+  ],
+  "rows": [
+   [
+    false,
+    2023,
+    1,
+    9.99
+   ],
+   [
+    false,
+    2024,
+    3,
+    224.0
+   ],
+   [
+    true,
+    2023,
+    359,
+    40901.939999999995
+   ],
+   [
+    true,
+    2024,
+    322,
+    1274293.1000000006
+   ]
+  ]
+ },
+ "adv-r2-firstnonblank-text-by-segment": {
+  "hash": "f677c4c2aae6d5eee1a4cc375c2b147edb9b838c",
+  "columns": [
+   "Customer[Segment]",
+   "[First]",
+   "[Last]",
+   "[First Value]",
+   "[Last Value]"
+  ],
+  "rows": [
+   [
+    null,
+    "Nguyễn Văn An",
+    "Nguyễn Văn An",
+    3821.24,
+    3821.24
+   ],
+   [
+    "",
+    "Ōsaka Trading",
+    "Ōsaka Trading",
+    5772.37,
+    5772.37
+   ],
+   [
+    "Online",
+    "  Padded Name",
+    "Søren Kierkegaard",
+    5784.929999999999,
+    2519.6099999999997
+   ],
+   [
+    "Retail",
+    "12345",
+    "Zoë Ångström",
+    2987.62,
+    4313.6
+   ],
+   [
+    "Wholesale",
+    "",
+    "Müller GmbH",
+    3083.79,
+    2091.97
+   ]
+  ]
+ },
+ "adv-r2-messy-as-of-stores-opened-blank-date": {
+  "hash": "83cc8f4109c5c47e0da8efdef7351b036ff17e4a",
+  "columns": [
+   "Date[Year]",
+   "[Open]",
+   "[Open Strict]"
+  ],
+  "rows": [
+   [
+    null,
+    1,
+    null
+   ],
+   [
+    2023,
+    7,
+    6
+   ],
+   [
+    2024,
+    8,
+    7
+   ]
+  ]
+ },
+ "adv-r2-messy-blank-sort-column-month-gaps": {
+  "hash": "0ebb651aa7a01882d7a8fc7b8ca60e2430dfc04c",
+  "columns": [
+   "Date[Month Name]",
+   "[Shipped]"
+  ],
+  "rows": [
+   [
+    "April",
+    1244196.29
+   ],
+   [
+    null,
+    10732.009999999998
+   ],
+   [
+    "March",
+    8210.349999999999
+   ],
+   [
+    "November",
+    7705.0199999999995
+   ],
+   [
+    "August",
+    6508.69
+   ]
+  ]
+ },
+ "adv-r2-messy-customer-orphan-bidi-by-brand": {
+  "hash": "3af1998c1951771b0be444d1df84d8a4eca0b030",
+  "columns": [
+   "Product[Brand]",
+   "[Customer Rows]",
+   "[Customer Values]",
+   "[Customer Distinct]",
+   "[DC]",
+   "[DCNB]"
+  ],
+  "rows": [
+   [
+    null,
+    18,
+    19,
+    18,
+    19,
+    18
+   ],
+   [
+    "Contoso",
+    21,
+    22,
+    21,
+    22,
+    22
+   ],
+   [
+    "Fabrikam",
+    21,
+    22,
+    21,
+    22,
+    21
+   ],
+   [
+    "Ünïcorn",
+    23,
+    23,
+    23,
+    23,
+    23
+   ]
+  ]
+ },
+ "adv-r2-messy-fact-storekey-group-empty-vs-blank": {
+  "hash": "5dd2c925048f65aa3b2de3d1a4d47a4515d538d4",
+  "columns": [
+   "Sales[StoreKey]",
+   "[Lines]",
+   "[Known Store]"
+  ],
+  "rows": [
+   [
+    null,
+    2,
+    null
+   ],
+   [
+    "",
+    1,
+    null
+   ],
+   [
+    "AMS-01",
+    73,
+    1
+   ],
+   [
+    "NYC-01",
+    86,
+    1
+   ],
+   [
+    "PAR-01",
+    99,
+    1
+   ],
+   [
+    "PAR-02",
+    131,
+    1
+   ],
+   [
+    "SFO-01",
+    90,
+    1
+   ],
+   [
+    "SYD-01",
+    107,
+    1
+   ],
+   [
+    "TYO-01",
+    95,
+    1
+   ],
+   [
+    "XXX-99",
+    1,
+    null
+   ]
+  ]
+ },
+ "adv-r2-messy-fact-storekey-with-country": {
+  "hash": "c16cf0b1a00c39690f842adb9a40b249efc44ca1",
+  "columns": [
+   "Sales[StoreKey]",
+   "Country[Country]",
+   "[Lines]",
+   "[Qty]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    2,
+    2
+   ],
+   [
+    "",
+    null,
+    1,
+    1
+   ],
+   [
+    "AMS-01",
+    "Netherlands",
+    73,
+    175
+   ],
+   [
+    "NYC-01",
+    "United States",
+    86,
+    235
+   ],
+   [
+    "PAR-01",
+    "France",
+    99,
+    274
+   ],
+   [
+    "PAR-02",
+    "France",
+    131,
+    389
+   ],
+   [
+    "SFO-01",
+    "United States",
+    90,
+    232
+   ],
+   [
+    "SYD-01",
+    "Australia",
+    107,
+    270
+   ],
+   [
+    "TYO-01",
+    "Japan",
+    95,
+    233
+   ],
+   [
+    "XXX-99",
+    null,
+    1,
+    2
+   ]
+  ]
+ },
+ "adv-r2-messy-fact-text-key-blank-counts": {
+  "hash": "0504d2a470cdb5675e0d15b7cd99a9e7bad8525a",
+  "columns": [
+   "[CountBlank]",
+   "[CountA]",
+   "[DC]",
+   "[DCNB]",
+   "[Values]",
+   "[Eq Empty]",
+   "[IsBlank]",
+   "[Strict Blank]",
+   "[Strict Empty]"
+  ],
+  "rows": [
+   [
+    3,
+    683,
+    10,
+    9,
+    10,
+    3,
+    2,
+    2,
+    1
+   ]
+  ]
+ },
+ "adv-r2-messy-m2m-target-brand-blank-ghost": {
+  "hash": "b6b4dbcd96ab90bf8e0c836610df0be7c56f485f",
+  "columns": [
+   "Product[Brand]",
+   "[Total]",
+   "[Target]",
+   "[Sales]",
+   "[Ratio]"
+  ],
+  "rows": [
+   [
+    null,
+    false,
+    750.25,
+    27300.489999999998,
+    36.38852382539153
+   ],
+   [
+    "Contoso",
+    false,
+    219195.8064,
+    10999.479999999996,
+    0.05018106952250523
+   ],
+   [
+    "Fabrikam",
+    false,
+    184681.0671,
+    39272.420000000006,
+    0.21264995170693385
+   ],
+   [
+    "Ünïcorn",
+    false,
+    241344.3464,
+    1237856.64,
+    5.129006162623745
+   ],
+   [
+    null,
+    true,
+    646971.4699,
+    1315429.0299999998,
+    2.0332102591839494
+   ]
+  ]
+ },
+ "adv-r2-messy-one-to-one-profile-manager-store-count": {
+  "hash": "cb84aa86e94fec44a74ffbee658b8a193052ded8",
+  "columns": [
+   "StoreProfile[Manager]",
+   "[Stores]",
+   "[Lines]",
+   "[Visitors]"
+  ],
+  "rows": [
+   [
+    null,
+    1,
+    111,
+    15
+   ],
+   [
+    "Anouk de Vries",
+    1,
+    73,
+    100
+   ],
+   [
+    "Dana Whitfield",
+    1,
+    86,
+    null
+   ],
+   [
+    "Hélène Lefèvre",
+    1,
+    99,
+    null
+   ],
+   [
+    "Inès Moreau",
+    1,
+    null,
+    null
+   ],
+   [
+    "Miguel Ángel Ruiz",
+    1,
+    90,
+    50
+   ],
+   [
+    "Théo Martin",
+    1,
+    131,
+    null
+   ],
+   [
+    "佐藤 健",
+    1,
+    95,
+    null
+   ]
+  ]
+ },
+ "adv-r2-messy-one-to-one-profile-orphan-both-ways": {
+  "hash": "cd9bfad5536de8f5ca824b905e824c969bcaddd1",
+  "columns": [
+   "Store[Store]",
+   "[Total]",
+   "[Floors]",
+   "[Profiles]",
+   "[Stores]",
+   "[All Profiles]"
+  ],
+  "rows": [
+   [
+    null,
+    false,
+    2,
+    1,
+    null,
+    8
+   ],
+   [
+    "Amsterdam Centraal",
+    false,
+    2,
+    1,
+    1,
+    8
+   ],
+   [
+    "Lyon Part-Dieu",
+    false,
+    1,
+    1,
+    1,
+    8
+   ],
+   [
+    "New York 5th Ave",
+    false,
+    4,
+    1,
+    1,
+    8
+   ],
+   [
+    "Paris Bercy",
+    false,
+    1,
+    1,
+    1,
+    8
+   ],
+   [
+    "Paris Rivoli",
+    false,
+    3,
+    1,
+    1,
+    8
+   ],
+   [
+    "San Francisco",
+    false,
+    1,
+    1,
+    1,
+    8
+   ],
+   [
+    "Sydney Harbour",
+    false,
+    null,
+    null,
+    1,
+    8
+   ],
+   [
+    "Tōkyō Ginza",
+    false,
+    0,
+    1,
+    1,
+    8
+   ],
+   [
+    null,
+    true,
+    14,
+    8,
+    8,
+    8
+   ]
+  ]
+ },
+ "adv-r2-messy-product-orphan-and-null-brand": {
+  "hash": "cc9443bd0024a371f0766b066373d873cedc5022",
+  "columns": [
+   "Product[Brand]",
+   "[Total]",
+   "[Lines]",
+   "[Products]",
+   "[Product Values]",
+   "[Fact Keys]"
+  ],
+  "rows": [
+   [
+    null,
+    false,
+    45,
+    1,
+    2,
+    3
+   ],
+   [
+    "Contoso",
+    false,
+    233,
+    6,
+    6,
+    5
+   ],
+   [
+    "Fabrikam",
+    false,
+    313,
+    6,
+    6,
+    6
+   ],
+   [
+    "Ünïcorn",
+    false,
+    94,
+    5,
+    5,
+    5
+   ],
+   [
+    null,
+    true,
+    685,
+    18,
+    19,
+    19
+   ]
+  ]
+ },
+ "adv-r2-messy-segment-city-distinct-blanks": {
+  "hash": "5507a718a99b3e985f9dc2d98ede9739d3960074",
+  "columns": [
+   "Customer[Segment]",
+   "[DC City]",
+   "[DCNB City]",
+   "[Values City]",
+   "[Customers]",
+   "[Keys]"
+  ],
+  "rows": [
+   [
+    null,
+    1,
+    1,
+    2,
+    1,
+    "12"
+   ],
+   [
+    "",
+    1,
+    1,
+    1,
+    1,
+    "11"
+   ],
+   [
+    "Online",
+    7,
+    6,
+    7,
+    8,
+    "4,7,15,17,21,22,23,24"
+   ],
+   [
+    "Retail",
+    9,
+    9,
+    9,
+    10,
+    "1,3,5,8,10,14,16,18,19,20"
+   ],
+   [
+    "Wholesale",
+    4,
+    4,
+    4,
+    4,
+    "2,6,9,13"
+   ]
+  ]
+ },
+ "adv-r2-messy-shipdate-blank-row-filter": {
+  "hash": "73ed65b5055e787756b522fd17455e31cddf38e0",
+  "columns": [
+   "[Ship Blank Row]",
+   "[Order Blank Row]",
+   "[Ship Values]",
+   "[Unshipped]"
+  ],
+  "rows": [
+   [
+    71,
+    null,
+    732,
+    68
+   ]
+  ]
+ },
+ "adv-r2-messy-shipdate-outside-date-table-userelationship": {
+  "hash": "eea83762bb915efd949465f84dde3e1821637154",
+  "columns": [
+   "Date[Year]",
+   "[Shipped]",
+   "[Shipped Lines]",
+   "[Order Lines]"
+  ],
+  "rows": [
+   [
+    null,
+    10732.009999999998,
+    71,
+    null
+   ],
+   [
+    2023,
+    35319.3,
+    325,
+    360
+   ],
+   [
+    2024,
+    1269377.7200000004,
+    289,
+    325
+   ]
+  ]
+ },
+ "adv-r2-messy-storevisit-blank-vs-empty-filters": {
+  "hash": "40414713d7e6f7c6d8d7813cd00690a4812572cc",
+  "columns": [
+   "[Eq Empty]",
+   "[Eq Blank]",
+   "[Strict Empty]",
+   "[Strict Blank]",
+   "[IsBlank]",
+   "[In Blank]",
+   "[Treatas Blank]",
+   "[Treatas Empty]",
+   "[Store Blank Row]"
+  ],
+  "rows": [
+   [
+    12,
+    12,
+    5,
+    7,
+    7,
+    7,
+    7,
+    5,
+    15
+   ]
+  ]
+ },
+ "adv-r2-messy-target-orphan-store-blank-row": {
+  "hash": "1e893f34ce7d610041f85b2f5bc99d37dcd669a8",
+  "columns": [
+   "Store[StoreKey]",
+   "[Target]",
+   "[Sales]",
+   "[Ratio]"
+  ],
+  "rows": [
+   [
+    null,
+    333.3333,
+    233.99,
+    0.7019700701970071
+   ],
+   [
+    "AMS-01",
+    110316.9196,
+    6628.489999999999,
+    0.06008588731478683
+   ],
+   [
+    "NYC-01",
+    136328.4465,
+    13774.55,
+    0.10103944080372104
+   ],
+   [
+    "PAR-01",
+    121341.6163,
+    11451.75,
+    0.09437611224567148
+   ],
+   [
+    "PAR-02",
+    null,
+    15292.829999999998,
+    null
+   ],
+   [
+    "SFO-01",
+    null,
+    9246.89,
+    null
+   ],
+   [
+    "SYD-01",
+    140808.9235,
+    1245833.48,
+    8.847688406622893
+   ],
+   [
+    "TYO-01",
+    137842.2307,
+    12967.050000000001,
+    0.09407167842648677
+   ]
+  ]
+ },
+ "adv-r2-messy-text-key-case-space-treatas": {
+  "hash": "7127422998c70283acb413e09821002a0053f32c",
+  "columns": [
+   "Store[StoreKey]",
+   "Store[Store]",
+   "[Lines]",
+   "[Stores]"
+  ],
+  "rows": [
+   [
+    "AMS-01",
+    "Amsterdam Centraal",
+    73,
+    1
+   ],
+   [
+    "SFO-01",
+    "San Francisco",
+    90,
+    1
+   ]
+  ]
+ },
+ "adv-r2-messy-text-key-lookupvalue-contains": {
+  "hash": "34bcb37e43525132e08d6032b61387c266937424",
+  "columns": [
+   "[Lower]",
+   "[Trailing]",
+   "[Leading]",
+   "[By Name]",
+   "[By Name Space]",
+   "[Contains]",
+   "[In]"
+  ],
+  "rows": [
+   [
+    "Paris Rivoli",
+    null,
+    null,
+    "SYD-01",
+    null,
+    false,
+    true
+   ]
+  ]
+ },
+ "adv-r2-new-customers-blank-key-bidi": {
+  "hash": "eaf3beb382a5dafd72ac394058a0198327da7a34",
+  "columns": [
+   "Date[Year]",
+   "[New]",
+   "[Customers]",
+   "[No Blank]"
+  ],
+  "rows": [
+   [
+    2023,
+    24,
+    24,
+    23
+   ],
+   [
+    2024,
+    1,
+    25,
+    24
+   ]
+  ]
+ },
+ "adv-r2-rank-text-collation-customers": {
+  "hash": "015bf2ec96936680342f1c69541a314f06637704",
+  "columns": [
+   "Customer[Customer]",
+   "[Rank]",
+   "[Is Blank]"
+  ],
+  "rows": [
+   [
+    null,
+    1,
+    true
+   ],
+   [
+    "",
+    2,
+    false
+   ],
+   [
+    "  Padded Name",
+    3,
+    false
+   ],
+   [
+    "12345",
+    4,
+    false
+   ],
+   [
+    "Chloé Dubois",
+    5,
+    false
+   ],
+   [
+    "Customer 16",
+    6,
+    false
+   ],
+   [
+    "Customer 17",
+    7,
+    false
+   ],
+   [
+    "Customer 18",
+    8,
+    false
+   ],
+   [
+    "Customer 19",
+    9,
+    false
+   ],
+   [
+    "Customer 20",
+    10,
+    false
+   ],
+   [
+    "Customer 21",
+    11,
+    false
+   ],
+   [
+    "Customer 22",
+    12,
+    false
+   ],
+   [
+    "Customer 23",
+    13,
+    false
+   ],
+   [
+    "Customer 24",
+    14,
+    false
+   ],
+   [
+    "Dvořák & Sons",
+    15,
+    false
+   ],
+   [
+    "José Núñez",
+    16,
+    false
+   ],
+   [
+    "Łukasz Żółć",
+    17,
+    false
+   ],
+   [
+    "Müller GmbH",
+    18,
+    false
+   ],
+   [
+    "Never Bought",
+    19,
+    false
+   ],
+   [
+    "Nguyễn Văn An",
+    20,
+    false
+   ],
+   [
+    "Ōsaka Trading",
+    21,
+    false
+   ],
+   [
+    "Søren Kierkegaard",
+    22,
+    false
+   ],
+   [
+    "The \"Best\" Co",
+    23,
+    false
+   ],
+   [
+    "Zoë Ångström",
+    24,
+    false
+   ]
+  ]
+ },
+ "adv-r2-rls-europe-orphans-and-all": {
+  "hash": "e7064430c4c39f9a1c8f1ce56cb6bcb99d0d6c91",
+  "columns": [
+   "[Lines]",
+   "[All Lines]",
+   "[Store Values]",
+   "[Store Distinct]",
+   "[All Store]",
+   "[Store Visits]",
+   "[Targets]"
+  ],
+  "rows": [
+   [
+    303,
+    303,
+    4,
+    4,
+    4,
+    100,
+    231658.5359
+   ]
+  ]
+ },
+ "adv-r2-running-total-customer-names-unicode": {
+  "hash": "97d54625a671a2129149abf84654ce7b327e9ebe",
+  "columns": [
+   "Customer[Customer]",
+   "Customer[CustomerKey]",
+   "[Sales]",
+   "[Cum]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    47.21,
+    5594.91
+   ],
+   [
+    null,
+    10,
+    2463.91,
+    5594.91
+   ],
+   [
+    "",
+    9,
+    3083.79,
+    5594.91
+   ],
+   [
+    "  Padded Name",
+    7,
+    5784.929999999999,
+    11379.84
+   ],
+   [
+    "12345",
+    8,
+    2987.62,
+    14367.46
+   ],
+   [
+    "Chloé Dubois",
+    5,
+    7772.46,
+    22139.92
+   ],
+   [
+    "Customer 16",
+    16,
+    3098.72,
+    25238.64
+   ],
+   [
+    "Customer 17",
+    17,
+    2810.8499999999995,
+    28049.489999999998
+   ],
+   [
+    "Customer 18",
+    18,
+    2999.66,
+    31049.149999999998
+   ],
+   [
+    "Customer 19",
+    19,
+    2233.5499999999997,
+    33282.7
+   ],
+   [
+    "Customer 20",
+    20,
+    50.0,
+    33332.7
+   ],
+   [
+    "Customer 21",
+    21,
+    50.0,
+    33382.7
+   ],
+   [
+    "Customer 22",
+    22,
+    4741.169999999999,
+    38123.869999999995
+   ],
+   [
+    "Customer 23",
+    23,
+    2444.47,
+    40568.34
+   ],
+   [
+    "Customer 24",
+    24,
+    3566.0499999999997,
+    44134.39
+   ],
+   [
+    "Dvořák & Sons",
+    13,
+    1239572.72,
+    1283707.1099999999
+   ],
+   [
+    "José Núñez",
+    2,
+    4041.379999999999,
+    1287748.49
+   ],
+   [
+    "Łukasz Żółć",
+    3,
+    5827.4,
+    1293575.89
+   ],
+   [
+    "Müller GmbH",
+    6,
+    2091.97,
+    1295667.8599999999
+   ],
+   [
+    "Never Bought",
+    15,
+    null,
+    1295667.8599999999
+   ],
+   [
+    "Nguyễn Văn An",
+    12,
+    3821.24,
+    1299489.0999999999
+   ],
+   [
+    "Ōsaka Trading",
+    11,
+    5772.37,
+    1305261.47
+   ],
+   [
+    "Søren Kierkegaard",
+    4,
+    2519.6099999999997,
+    1307781.0799999998
+   ],
+   [
+    "The \"Best\" Co",
+    14,
+    3334.35,
+    1311115.43
+   ],
+   [
+    "Zoë Ångström",
+    1,
+    4313.6,
+    1315429.03
+   ]
+  ]
+ },
+ "adv-r2-running-total-product-window-text": {
+  "hash": "74003155a827c81c01058b682c71ca2f0ba74de1",
+  "columns": [
+   "Product[Product]",
+   "[Sales]",
+   "[Cum]",
+   "[Is Blank]"
+  ],
+  "rows": [
+   [
+    null,
+    714.24,
+    714.24,
+    true
+   ],
+   [
+    "",
+    380.75,
+    1094.99,
+    false
+   ],
+   [
+    " Spaced Lamp",
+    11013.25,
+    12108.24,
+    false
+   ],
+   [
+    "Ångström Gauge",
+    27187.5,
+    39295.74,
+    false
+   ],
+   [
+    "Café Crème Mug",
+    975.0799999999999,
+    40270.82,
+    false
+   ],
+   [
+    "Container Ship",
+    1234567.89,
+    1274838.71,
+    false
+   ],
+   [
+    "Crème Brûlée Torch",
+    5972.399999999997,
+    1280811.1099999999,
+    false
+   ],
+   [
+    "Desk Fan",
+    6855.0,
+    1287666.1099999999,
+    false
+   ],
+   [
+    "Dust Mote",
+    0.30000000000000004,
+    1287666.41,
+    false
+   ],
+   [
+    "Free Sample",
+    0.0,
+    1287666.41,
+    false
+   ],
+   [
+    "Gadget",
+    6860.0,
+    1294526.41,
+    false
+   ],
+   [
+    "Naïve Notebook",
+    605.6700000000003,
+    1295132.0799999998,
+    false
+   ],
+   [
+    "Never Sold",
+    null,
+    1295132.0799999998,
+    false
+   ],
+   [
+    "Šunka Slicer",
+    20196.95,
+    1315329.0299999998,
+    false
+   ],
+   [
+    "Twin A",
+    50.0,
+    1315379.0299999998,
+    false
+   ],
+   [
+    "Twin B",
+    50.0,
+    1315429.0299999998,
+    false
+   ],
+   [
+    "Zero Price Promo",
+    0.0,
+    1315429.0299999998,
+    false
+   ]
+  ]
+ },
+ "adv-r2-segmentation-datatable-bands-negative": {
+  "hash": "9945de887453b72ddd1ab3782e68d9c03ad794d9",
+  "columns": [
+   "Bands[Band]",
+   "Date[Year]",
+   "[Customers]"
+  ],
+  "rows": [
+   [
+    "Large",
+    2023,
+    18
+   ],
+   [
+    "Large",
+    2024,
+    18
+   ],
+   [
+    "Mid",
+    2023,
+    3
+   ],
+   [
+    "Mid",
+    2024,
+    3
+   ],
+   [
+    "Small",
+    2023,
+    3
+   ],
+   [
+    "Small",
+    2024,
+    3
+   ]
+  ]
+ },
+ "adv-r2-udf-expr-userelationship": {
+  "hash": "c86553895b1240594485a62581ec4356708ee755",
+  "columns": [
+   "Date[Year]",
+   "[Shipped Sales]",
+   "[Shipped Lines]",
+   "[Lines]"
+  ],
+  "rows": [
+   [
+    null,
+    10732.009999999998,
+    71,
+    null
+   ],
+   [
+    2023,
+    35319.3,
+    325,
+    360
+   ],
+   [
+    2024,
+    1269377.7200000004,
+    289,
+    325
+   ]
+  ]
+ },
+ "adv-r2-var-table-brands-reused-keepfilters": {
+  "hash": "99054c31aa8a55c49d51229f6995a7c20bee52ed",
+  "columns": [
+   "Product[Color]",
+   "[Plain]",
+   "[Kept]"
+  ],
+  "rows": [
+   [
+    null,
+    6967.99,
+    6967.992
+   ],
+   [
+    "",
+    11013.25,
+    11013.251
+   ],
+   [
+    "Black",
+    10625.649999999996,
+    10625.651999999996
+   ],
+   [
+    "Blue",
+    705.6700000000003,
+    705.6720000000003
+   ],
+   [
+    "Céladon",
+    20196.95,
+    20196.951
+   ],
+   [
+    "Grey",
+    0.30000000000000004,
+    0.30100000000000005
+   ],
+   [
+    "Red",
+    975.0799999999999,
+    975.0809999999999
+   ],
+   [
+    "Silver",
+    30376.25,
+    30376.252
+   ]
+  ]
+ },
+ "adv-r2-var-table-stores-with-blank-row": {
+  "hash": "d98d3433317491838fc6f4cc47f38c7bf52f8f78",
+  "columns": [
+   "Date[Year]",
+   "[Small]"
+  ],
+  "rows": [
+   [
+    null,
+    "9||"
+   ],
+   [
+    2023,
+    "9|360|910"
+   ],
+   [
+    2024,
+    "9|325|845"
+   ]
+  ]
+ }
+}

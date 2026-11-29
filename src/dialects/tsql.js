@@ -138,7 +138,7 @@ export class TSqlDialect extends Dialect {
 
 
   series(start, end, step, t) {
-    const n = `CAST(FLOOR(${fl(`(${end}) - (${start})`)} / (${step}) + 1e-9) AS BIGINT)`;
+    const n = `CAST(FLOOR(${fl(`(${end}) - (${start})`)} / (${step})) AS BIGINT)`;
     if (t === 'datetime') {
       const days = `CAST(FLOOR(${fl(`DATEDIFF(DAY, ${start}, ${end})`)} / (${step}) + 1e-9) AS BIGINT)`;
       return `(SELECT CAST(DATEADD(DAY, CAST(value * (${step}) AS INT), CAST(${start} AS DATETIME2(6))) AS DATE) AS v FROM GENERATE_SERIES(CAST(0 AS BIGINT), ${days}))`;

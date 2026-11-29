@@ -38,7 +38,7 @@ export class DuckDBDialect extends Dialect {
     if (t === 'datetime') return `(SELECT CAST(unnest(generate_series(CAST(${start} AS TIMESTAMP), CAST(${end} AS TIMESTAMP), INTERVAL (${step}) DAY)) AS DATE) AS v)`;
     if (t === 'int') return `(SELECT unnest(generate_series(${start}, ${end}, ${step})) AS v)`;
     // A step with a fraction: start + step * i.
-    return `(SELECT ${start} + ${step} * i AS v FROM range(0, CAST(floor((${end} - (${start})) / (${step}) + 1e-9) AS BIGINT) + 1) r(i))`;
+    return `(SELECT ${start} + ${step} * i AS v FROM range(0, CAST(floor((${end} - (${start})) / (${step})) AS BIGINT) + 1) r(i))`;
   }
 
   fn(name, a, nodes = []) {

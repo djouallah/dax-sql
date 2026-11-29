@@ -31,14 +31,14 @@ export class DataFusionDialect extends PostgresDialect {
   series(start, end, step, t) {
     const constant = v => /^\(*-?[\d.]+\)*$|^(DATE|TIMESTAMP) '[^']*'$/.test(String(v).trim());
     if (![start, end, step].every(constant)) {
-      const n = t === 'datetime' ? `(${days(end)} - ${days(start)}) / ${int(step)}` : `floor(CAST((${end}) - (${start}) AS DOUBLE) / (${step}) + 1e-9)`;
+      const n = t === 'datetime' ? `(${days(end)} - ${days(start)}) / ${int(step)}` : `floor(CAST((${end}) - (${start}) AS DOUBLE) / (${step}))`;
       const v = t === 'datetime' ? `CAST(CAST(${start} AS DATE) + ${every(`value * ${int(step)}`, 'days')} AS DATE)` : `${start} + ${step} * value`;
       return `(SELECT ${v} AS v FROM generate_series(0, ${SERIES_STEPS}) WHERE value <= ${n})`;
     }
     if (t === 'datetime') return `(SELECT CAST(value AS DATE) AS v FROM generate_series(CAST(${start} AS TIMESTAMP), CAST(${end} AS TIMESTAMP), ${every(int(step), 'days')}))`;
     if (t === 'int') return `(SELECT value AS v FROM generate_series(CAST(${start} AS BIGINT), CAST(${end} AS BIGINT), CAST(${step} AS BIGINT)))`;
     // A step with a fraction: start + step * i.
-    return `(SELECT ${start} + ${step} * value AS v FROM generate_series(0, CAST(floor(CAST((${end}) - (${start}) AS DOUBLE) / (${step}) + 1e-9) AS BIGINT)))`;
+    return `(SELECT ${start} + ${step} * value AS v FROM generate_series(0, CAST(floor(CAST((${end}) - (${start}) AS DOUBLE) / (${step})) AS BIGINT)))`;
   }
 
   fn(name, a, nodes = []) {

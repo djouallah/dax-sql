@@ -64,7 +64,7 @@ export class PostgresDialect extends Dialect {
     if (t === 'datetime') return `(SELECT CAST(generate_series(CAST(${start} AS TIMESTAMP), CAST(${end} AS TIMESTAMP), make_interval(days => ${int(step)})) AS DATE) AS v)`;
     if (t === 'int') return `(SELECT generate_series(CAST(${start} AS BIGINT), CAST(${end} AS BIGINT), CAST(${step} AS BIGINT)) AS v)`;
     // A step with a fraction: start + step * i.
-    return `(SELECT ${start} + ${step} * i AS v FROM generate_series(0, CAST(floor(${fl(`(${end}) - (${start})`)} / (${step}) + 1e-9) AS BIGINT)) AS r(i))`;
+    return `(SELECT ${start} + ${step} * i AS v FROM generate_series(0, CAST(floor(${fl(`(${end}) - (${start})`)} / (${step})) AS BIGINT)) AS r(i))`;
   }
 
   fn(name, a, nodes = []) {

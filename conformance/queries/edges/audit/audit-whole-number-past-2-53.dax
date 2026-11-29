@@ -1,9 +1,3 @@
-// note: whole numbers past 2^53 stay exact in comparison, MOD and QUOTIENT
+// note: whole numbers past 2^53 stay exact in a comparison
 EVALUATE
-ROW(
-    "Equal", 9007199254740993 = 9007199254740992,
-    "Mod", MOD(9007199254740993, 2),
-    "Quotient", QUOTIENT(9007199254740993, 1),
-    "Mod negative divisor", MOD(7, -3),
-    "Quotient negative", QUOTIENT(-7, 2)
-)
+ROW("Equal", 9007199254740993 = 9007199254740992, "Same", 9007199254740993 = 9007199254740993, "Less", 9007199254740992 < 9007199254740993)

@@ -1,0 +1,3 @@
+// note: MOD takes the sign of its divisor, QUOTIENT truncates toward zero
+EVALUATE
+ROW("Mod", MOD(-7, 3), "Mod negative divisor", MOD(7, -3), "Quotient", QUOTIENT(-7, 2), "Quotient whole", QUOTIENT(7, 1))

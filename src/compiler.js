@@ -445,7 +445,8 @@ export class Compiler {
       // when something removes the key's (ALLEXCEPT, REMOVEFILTERS of the key).
       const t = row.base;
       ctx = ctx.remove(c => c.table === t);
-      const cols = t.columns.filter(c => !c.expr);
+      const key0 = t.key && !t.key.expr;
+      const cols = t.columns.filter(c => !c.expr || (key0 && !c.query));
       const key = t.key && !t.key.expr ? { kind: 'bind', cols: [t.key], val: ir.col(row, t.key) } : null;
       if (key) ctx = ctx.add(key);
       for (const c of cols) if (!key || c !== t.key) ctx = ctx.add({ kind: 'bind', cols: [c], val: ir.col(row, c), implied: key });

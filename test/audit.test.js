@@ -79,3 +79,9 @@ test('a cast after a left join keeps the unmatched row on every plan route', asy
   for (const sql of [u.compile(q).sql, u.planSql(q).sql, u.planSql(q, { unnest: true }).sql])
     assert.deepEqual((await con.runAndReadAll(sql)).getRows(), [[2n, 0n], [99n, null]]);
 });
+
+test('ALLEXCEPT keeps a calculated column of the current row under context transition', async () => {
+  await con.run('CREATE TABLE V(k BIGINT); INSERT INTO V VALUES (1),(2),(3)');
+  const v = createCompiler({ tables: [{ name: 'V', columns: [{ name: 'k', type: 'int', key: true }, { name: 'Bucket', type: 'int', dax: 'MOD(V[k],2)' }] }] });
+  assert.deepEqual((await con.runAndReadAll(v.compile(row('SUMX(V,CALCULATE(COUNTROWS(V),ALLEXCEPT(V,V[Bucket])))')).sql)).getRows(), [[5n]]);
+});

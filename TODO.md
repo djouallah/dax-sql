@@ -1,6 +1,25 @@
 # To do
 
-Nothing here blocks a release. DAX on DuckDB has nothing left but speed; T-SQL is the last wave.
+Nothing here blocks a release.
+
+# Conformance queries still to write (each against Power BI's answer)
+
+- [ ] The DAX Power BI's own visuals send: queries captured from Performance Analyzer (`__DS0`
+  variables, TOPN with ROLLUPADDISSUBTOTAL for totals, KEEPFILTERS(TREATAS(...)) slicers,
+  START AT paging, IGNORE and NONVISUAL together), over the suite's models.
+- [ ] Model features no model here has (each a change to a model, as `limits` got detail rows
+  and format string definitions):
+  - [ ] user hierarchies, and ISINSCOPE / ISFILTERED on their levels;
+  - [ ] calendar-based time intelligence (week calendars, custom periods);
+  - [ ] auto date/time tables;
+  - [ ] dynamic format strings on measures;
+  - [ ] perspectives, translations and cultures;
+  - [ ] field parameters of several columns.
+- [ ] Security: row-level security keyed on USERPRINCIPALNAME(); object-level security on measures.
+- [ ] Data, not only queries: time-only columns, dates before 1900, very long text, one column
+  loaded with mixed types.
+- [ ] Sort-by columns (Month Name by month number) under ORDER BY, TOPN, RANKX and the window
+  functions.
 
 # Polars (2.2.0, polars.yml green 2026-11-28)
 

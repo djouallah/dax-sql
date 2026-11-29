@@ -259,7 +259,8 @@ out), COMBINEVALUES, SUBSTITUTE's instance number, text read as a date (en-US fo
 TODAY, NOW, UTCTODAY and UTCNOW are Substrait's execution context (its current date, its
 current timestamp read in the session's zone or in UTC, once for the plan), each named for the
 engine's own. RAND, RANDBETWEEN, GCD, LCM and UNICHAR do not work (an `ERROR`): Substrait has no
-function or expression of any, and every SQL is written from its plan.
+function or expression of any, and every SQL is written from its plan. UNICHAR of a constant is
+its character, a constant too.
 A value a definition reads more than once is bound: a column of a projection the standard pass
 puts below the relation whose scalars read it. A double is never cast to text (engines each write
 one their own way), only a whole number.
@@ -533,7 +534,8 @@ What the README leaves out: the API, what the compiler does, and how.
 - `tables`: `{ name, source: { schema, entity }, dax, hidden, dataCategory, columns,
   measures, calculationGroup }`. A table has a `source` (a table of the lakehouse; its name
   by default) or `dax` (a calculated table).
-  - `columns`: `{ name, type, source, dax, key, nullable, dataCategory, fieldParameter }`.
+  - `columns`: `{ name, type, source, dax, key, nullable, dataCategory, fieldParameter, sortBy,
+    extendedProperties }`.
     `type` is one of `string int double decimal datetime bool variant`. `source` is the
     stored column (its name by default) and `dax` a calculated column's expression.
   - `measures`: `{ name, dax, formatString, sql }`; `sql`, optional, the SQL of the Ossie
@@ -546,6 +548,10 @@ What the README leaves out: the API, what the compiler does, and how.
   defaults are active, `single`, many to one, no assumption and `single`.
 - `roles`: `{ name, filters: [{ table, dax }], hidden: [{ table, column }] }`; `hidden` is
   object-level security, a whole table when `column` is left out.
+- What only the INFO functions read: the model's `compatibilityLevel` and
+  `discourageImplicitMeasures`, a table's `partition` (its name), a column's `sortBy` (a column of
+  its table) and `extendedProperties` (`[{ name, type: json|string, value }]`), a role's
+  `modelPermission` and `description`.
 
 Only a name, a measure's `dax` and a relationship's ends are required. `src/model.js` says
 the same at its top.
@@ -1137,6 +1143,28 @@ and gives each aggregate the filters that reach its table.
   - `STARTOF…`, `ENDOF…`, `FIRSTDATE`, `LASTDATE`, `OPENING/CLOSINGBALANCE…` (as `CALCULATE`
     of the period's date and the filter argument: a filter on the date table is kept);
   - a year end (`"6/30"`) on the functions of a year that take one.
+- **INFO functions** (`functions/info.js`): every `INFO.*` on Microsoft's list but `CSDLMETADATA`, as
+  Power BI names and orders their columns and codes their values (data types 2 text, 6 whole
+  number, 8 number, 9 date, 10 decimal, 11 true/false; column types 1 data, 2 calculated, 3 row
+  number, 4 calculated table column; cardinalities 1 one, 2 many, …). The compiler knows the model,
+  so each is a constant table, written at compile time: it works wherever a table does (a `VAR`,
+  `FILTER`, a join, a measure) and no filter context changes it.
+  - IDs number the objects in the model's order: a table, its RowNumber column (each table has
+    one, a key when it has no other), its columns, its partition, measures and calculation group.
+  - Restrictions are pairs of a column's name and a value (`INFO.TABLES("Name", "Sales")`); an
+    odd count or an unknown name is Power BI's error. `INFO.VIEW.*` take none and list names for
+    IDs (a one-to-one relationship both ways round); they are the only ones a role may call, and
+    object-level security hides from them what it hides.
+  - `INFO.DEPENDENCIES` and `INFO.CALCDEPENDENCY`: what each measure, calculated column,
+    calculated table and calculation item references (a column, and its table where it is a
+    table's filter; a measure; a table; the active relationships `RELATED` follows). With
+    `"QUERY", "<query>"`, what a query needs: the measures it names and, through them, the
+    columns, the tables they scan (with their RowNumber column) and the active relationships from
+    those to the columns read.
+  - What the model object does not hold (storage, data sources, perspectives, translations,
+    hierarchies, the deployed catalog) is a table of no rows, or of what the model says (the
+    catalog's name and compatibility level); calendars and user-defined functions are Power BI's
+    error below the compatibility level that has them.
 - **Values:** logic (`IF`, `SWITCH`, `COALESCE`, `DIVIDE`, …), math, text, dates, `CONVERT`,
   `NAMEOF`.
 - **Parent-child hierarchies:** `PATHLENGTH`, `PATHITEM`, `PATHITEMREVERSE` (`TEXT` or

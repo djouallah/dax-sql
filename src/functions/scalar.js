@@ -269,6 +269,12 @@ function blankFn() { return ir.BLANK; }
 // A function Substrait (every SQL is written from its plan) has nothing for, of its standard
 // functions and expressions: refused, by name.
 const noSubstrait = (name, what) => () => { throw unsupported(`${name} (Substrait has no function or expression of ${what})`); };
+// UNICHAR of a constant is the character, written as text; of anything else, refused.
+function unichar(c, args, env) {
+  const x = args[0] && s(c, args[0], env);
+  if (x?.k === 'lit' && Number.isInteger(x.v) && x.v > 0 && x.v <= 0x10ffff) return ir.lit(String.fromCodePoint(x.v), 'string');
+  return noSubstrait('UNICHAR', 'the character of a code')();
+}
 function error(c, args, env) { return ir.fn('error', [s(c, args[0], env)], 'variant'); }
 function ifError(c, args, env) { return s(c, args[0], env); }   // SQL has no error values: the value
 function isType(test) { return (c, args, env) => ir.lit(test(s(c, args[0], env).t)); }
@@ -302,7 +308,7 @@ export const scalar = {
   // TRIM from SQL (`ends`): the ends only, as SQL's.
   TRIM: (c, args, env, ast) => plain(ast?.ends ? 'trim_ends' : 'trim', 'string')(c, args, env), SUBSTITUTE: substitute, REPLACE: plain('replace', 'string', { arity: 4 }),
   SEARCH: search('search'), FIND: search('find'), REPT: plain('rept', 'string'),
-  EXACT: plain('exact', 'bool', { strict: false, nn: true }), UNICHAR: noSubstrait('UNICHAR', 'the character of a code'), UNICODE: plain('unicode', 'int'),
+  EXACT: plain('exact', 'bool', { strict: false, nn: true }), UNICHAR: unichar, UNICODE: plain('unicode', 'int'),
   CONTAINSSTRING: plain('containsstring', 'bool', { strict: false, nn: true }),
   CONTAINSSTRINGEXACT: plain('containsstringexact', 'bool', { strict: false, nn: true }), FORMAT: format,
   // parent-child hierarchies

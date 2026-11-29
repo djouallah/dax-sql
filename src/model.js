@@ -14,13 +14,15 @@
 //
 // The model object is no file format: a reader turns one into it (formats/: TMSL, Apache
 // Ossie). Its shape (DESIGN.md, "The model"), every property optional unless said:
-//   { name, description,
+//   { name, description, culture, compatibilityLevel, discourageImplicitMeasures,
 //     tables: [{ name (required), source: { schema, entity }, dax (a calculated table),
 //       hidden, dataCategory, description, autoDate (Power BI's auto date/time table),
+//       partition (the name of its partition),
 //       columns: [{ name (required), type: string|int|double|decimal|datetime|bool|variant,
 //         source (the stored column; its name by default), dax (a calculated column), key,
 //         nullable, dataCategory, fieldParameter (the fields column of a field parameter),
-//         hidden, description, formatString, displayFolder }],
+//         hidden, description, formatString, displayFolder, sortBy (a column of its table),
+//         extendedProperties: [{ name, type: json|string, value }] }],
 //       measures: [{ name (required), dax (required), formatString, hidden, description,
 //         displayFolder }],
 //       calculationGroup: { precedence, items: [{ name, ordinal, dax, formatString }],
@@ -28,7 +30,8 @@
 //     relationships: [{ name, from: { table, column }, to: { table, column } (required),
 //       active (true), crossFilter: single|both (single), fromCardinality: many|one (many),
 //       toCardinality: many|one (one), assumeIntegrity, securityFilter: single|both|none }],
-//     roles: [{ name, filters: [{ table, dax }], hidden: [{ table, column }] }] }   (hidden: object-level
+//     roles: [{ name, description, modelPermission (read), filters: [{ table, dax }],
+//       hidden: [{ table, column }] }] }   (hidden: object-level
 //       security, a table, or a column of one)
 // A table is one of the lakehouse (`source`, else its name), calculated (`dax`: `calc` here)
 // or a calculation group (`calcGroup`: its items); `roles` hold the row-level security
@@ -49,6 +52,8 @@ export class Model {
     (model.relationships ?? []).forEach((r, i) => {
       for (const side of ['from', 'to']) if (!r?.[side]?.table || !r[side].column) throw semantic(`the model's relationship ${i} has no ${side} table and column (relationships[${i}].${side})`);
     });
+    // The model object as given: INFO.* (functions/info.js) reads what it describes from it.
+    this.def = model;
     this.name = model.name ?? null;
     this.culture = model.culture ?? 'en-US';
     this.description = model.description ?? null;

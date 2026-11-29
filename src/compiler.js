@@ -21,7 +21,7 @@ import { Ctx, EMPTY_CTX, narrow } from './context.js';
 import { isDateKey, Model, orphanHint } from './model.js';
 import * as ir from './ir.js';
 import { dateLit, rowsTable } from './ir.js';
-import { SCALAR, TABLE, MODIFIERS, minArgs } from './functions/index.js';
+import { SCALAR, TABLE, MODIFIERS, minArgs, maxArgs } from './functions/index.js';
 import { visualTable } from './functions/visual.js';
 
 const lc = s => String(s).toLowerCase();
@@ -840,6 +840,7 @@ function valuesCtx(x) {
 // A call with fewer arguments than its function takes: DAX's error.
 function enough(ast) {
   const n = minArgs(ast.fn), got = (ast.args ?? []).filter(a => a && a.k !== 'empty').length;
+  if ((ast.args?.length ?? 0) > maxArgs(ast.fn)) throw semantic(`Too many arguments were passed to the ${ast.fn} function. The maximum argument count for the function is ${maxArgs(ast.fn)}.`);
   if ((ast.args?.length ?? 0) < n || got < Math.min(n, 1)) throw semantic(`Too few arguments were passed to the ${ast.fn} function. The minimum argument count for the function is ${n}.`);
 }
 

@@ -1,0 +1,64 @@
+// Regressions from the independent audit (DuckDB): each asserts the intended behavior.
+import { after, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { DuckDBInstance } from '@duckdb/node-api';
+import { createCompiler } from '../src/index.js';
+
+const db = await DuckDBInstance.create(':memory:');
+const con = await db.connect();
+after(() => { con.closeSync(); db.closeSync(); });
+await con.run(`
+  CREATE TABLE T(k BIGINT, flag BOOLEAN, y BIGINT);
+  INSERT INTO T VALUES (1,TRUE,99),(2,FALSE,99),(3,NULL,99);
+  CREATE TABLE DimDate AS SELECT CAST(d AS DATE) AS d FROM
+    generate_series(DATE '2022-01-01', DATE '2024-12-31', INTERVAL 1 DAY) days(d)
+`);
+const c = createCompiler({ tables: [
+  { name: 'T', columns: [{ name: 'k', type: 'int' }, { name: 'flag', type: 'bool' }, { name: 'y', type: 'int' }] },
+  { name: 'DimDate', columns: [{ name: 'd', type: 'datetime', key: true }] },
+] });
+const run = async q => (await con.runAndReadAll(c.compile(q).sql)).getRows();
+const row = e => `EVALUATE ROW("n",${e})`;
+
+test('DATESYTD starts on the first day of the fiscal year, for every year-end month', async () => {
+  const counts = [];
+  for (let month = 1; month <= 12; month++) {
+    const last = new Date(Date.UTC(2023, month, 0)).getUTCDate();
+    const asOf = new Date(Date.UTC(2023, month, 2)).toISOString().slice(0, 10);
+    const [[n]] = await run(row(`CALCULATE(COUNTROWS(DATESYTD(DimDate[d],"${month}/${last}")),DimDate[d]=dt"${asOf}")`));
+    counts.push(n);
+  }
+  assert.deepEqual(counts, Array(12).fill(2n));
+});
+
+test('DATE gives the same century for a constant and a row-derived year', async () => {
+  assert.deepEqual(await run('EVALUATE ROW("a",YEAR(DATE(99,1,1)),"b",YEAR(DATE(MAX(T[y]),1,1)),"c",YEAR(DATE(MAX(T[y])+1,1,1)))'), [[1999n, 1999n, 100n]]);
+});
+
+test('MINA and MAXA of a logical column are numbers; ISNUMBER of a date is true', async () => {
+  assert.deepEqual(await run('EVALUATE ROW("lo",MINA(T[flag]) & "","hi",MAXA(T[flag]) & "")'), [['0', '1']]);
+  assert.deepEqual(await run('EVALUATE ROW("n",COUNTROWS(FILTER(DimDate,NOT(ISNUMBER(DimDate[d]))))+0)'), [[0n]]);
+});
+
+test('fixed-arity calls reject extra arguments', () => {
+  for (const e of ['IF(TRUE(),1,2,3)', 'ISBLANK(1,2)']) assert.throws(() => c.compile(row(e)), { code: 'SEMANTIC' });
+});
+
+test('a failed calculated-column bind does not become a cycle on retry', () => {
+  const x = createCompiler({ tables: [{ name: 'T', columns: [{ name: 'X', type: 'int' }, { name: 'Y', type: 'int', dax: '[Nonexistent]' }] }] });
+  for (let i = 0; i < 2; i++) assert.throws(() => x.compile('EVALUATE VALUES(T[Y])'), e => e.code === 'SEMANTIC' && e.message.includes('Nonexistent'));
+});
+
+test('an invalid model is refused with a classified error', () => {
+  for (const m of [{ tables: [{}] }, { tables: [null] }, { tables: [], relationships: [{}] }])
+    assert.throws(() => createCompiler(m), e => e.name === 'DaxError' && ['SEMANTIC', 'INPUT'].includes(e.code));
+});
+
+test('PARTITIONBY on a related table\'s column is an error', () => {
+  const m = {
+    tables: [{ name: 'F', columns: [{ name: 'id', type: 'int', key: true }, { name: 'fk', type: 'int' }, { name: 'amount', type: 'int' }] },
+      { name: 'D', columns: [{ name: 'id', type: 'int', key: true }] }],
+    relationships: [{ name: 'r', from: { table: 'F', column: 'fk' }, to: { table: 'D', column: 'id' } }],
+  };
+  assert.throws(() => createCompiler(m).compile(row('COUNTROWS(INDEX(1, ALL(F), ORDERBY(F[amount]), PARTITIONBY(D[id])))')), { code: 'SEMANTIC' });
+});

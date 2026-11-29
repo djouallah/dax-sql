@@ -42,6 +42,13 @@ const lc = s => String(s).toLowerCase();
 export class Model {
   constructor(model) {
     if (!Array.isArray(model?.tables)) throw semantic('the model has no tables (a model object: { tables, relationships, roles })');
+    model.tables.forEach((t, i) => {
+      if (!t || typeof t !== 'object' || typeof t.name !== 'string' || !t.name) throw semantic(`the model's table ${i} has no name (tables[${i}].name)`);
+    });
+    if (model.relationships != null && !Array.isArray(model.relationships)) throw semantic('the model's relationships are not a list');
+    (model.relationships ?? []).forEach((r, i) => {
+      for (const side of ['from', 'to']) if (!r?.[side]?.table || !r[side].column) throw semantic(`the model's relationship ${i} has no ${side} table and column (relationships[${i}].${side})`);
+    });
     this.name = model.name ?? null;
     this.description = model.description ?? null;
     this.tables = new Map();

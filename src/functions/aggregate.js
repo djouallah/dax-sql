@@ -79,6 +79,13 @@ function minMax(fn) {
   };
 }
 
+// MINA and MAXA read a logical as a number (TRUE is 1, FALSE 0): their result is one.
+const minMaxA = fn => (c, args, env) => {
+  const { src, row, arg } = overColumn(c, args[0], env);
+  if (arg.t !== 'bool') return ir.agg(fn, src, row, arg, arg.t);
+  return ir.agg(fn, src, row, ir.fn('cast', [arg, ir.lit('int', 'string')], 'int', { strict: true }), 'int');
+};
+
 function concatenateX(c, args, env) {
   const { src, row, arg, inner } = overTable(c, args, env);
   const delim = args[2] && args[2].k !== 'empty' ? c.scalar(args[2], env) : ir.lit('', 'string');
@@ -438,7 +445,7 @@ export const scalar = {
   DISTINCTCOUNT: distinctCount, DISTINCTCOUNTNOBLANK: column('dcountnb', int),
   PRODUCT: column('product', num), MEDIAN: column('median', dbl),
   'STDEV.S': column('stdev_s', dbl), 'STDEV.P': column('stdev_p', dbl), 'VAR.S': column('var_s', dbl), 'VAR.P': column('var_p', dbl),
-  MINA: minMax('min'), MAXA: minMax('max'), AVERAGEA: average(column),
+  MINA: minMaxA('min'), MAXA: minMaxA('max'), AVERAGEA: average(column),
   SUMX: iterator('sum', num), AVERAGEX: average(iterator), MINX: iterator('min', same), MAXX: iterator('max', same),
   COUNTX: iterator('count', int), COUNTAX: iterator('count', int), PRODUCTX: iterator('product', num), MEDIANX: medianX,
   'STDEVX.S': iterator('stdev_s', dbl), 'STDEVX.P': iterator('stdev_p', dbl), 'VARX.S': iterator('var_s', dbl), 'VARX.P': iterator('var_p', dbl),

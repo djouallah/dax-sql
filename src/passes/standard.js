@@ -475,7 +475,7 @@ function fn(x) {
       const d = dow(p), monday = call('mod', [pop('add', [d, int(6)], 'int'), int(7)], 'int');
       return caseOf([[cond('eq', [cast(q, 'int'), int(2)]), pop('add', [monday, int(1)], 'int')], [cond('eq', [cast(q, 'int'), int(3)]), monday]], pop('add', [d, int(1)], 'int'), 'int');
     }
-    case 'date': return call('add_days', [call('add_months', [call('make_date', [cast(p, 'int'), int(1), int(1)], 'date'), pop('sub', [cast(q, 'int'), int(1)], 'int')], 'date'), pop('sub', [cast(s, 'int'), int(1)], 'int')], 'date');
+    case 'date': return call('add_days', [call('add_months', [call('make_date', [caseOf([[cond('and', [cond('ge', [cast(p, 'int'), int(0)]), cond('le', [cast(p, 'int'), int(99)])]), pop('add', [cast(p, 'int'), int(1900)], 'int')]], cast(p, 'int'), 'int'), int(1), int(1)], 'date'), pop('sub', [cast(q, 'int'), int(1)], 'int')], 'date'), pop('sub', [cast(s, 'int'), int(1)], 'int')], 'date');
     // A time is a date and time on day zero; hours, minutes and seconds past a day carry, the
     // day they make dropped.
     case 'time': {

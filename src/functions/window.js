@@ -74,7 +74,9 @@ function windowArgs(c, args, env, fn) {
   const index = (a, what) => {
     if (a.k !== 'col') throw semantic(`${fn}: ${what} takes columns`);
     let i = a.table ? rel.cols.findIndex(x => x.lineage && lc(x.lineage.table.name) === lc(a.table) && lc(x.lineage.name) === lc(a.name)) : -1;
-    if (i < 0) i = rel.cols.findIndex(x => lc(x.name) === lc(a.name));
+    // A bare name stands in for a qualified one only when the qualifier is no model table (a
+    // virtual table's alias): D[id] is never F[id].
+    if (i < 0 && !(a.table && c.model.hasTable(a.table))) i = rel.cols.findIndex(x => lc(x.name) === lc(a.name));
     if (i < 0) throw semantic(`${fn}: the relation has no column ${a.table ? `'${a.table}'` : ''}[${a.name}]`);
     return i;
   };

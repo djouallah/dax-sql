@@ -260,7 +260,7 @@ export const scalar = {
   NOT: (c, args, env) => ir.op('not', s(c, args[0], env)),
   TRUE: () => ir.TRUE, FALSE: () => ir.FALSE, BLANK: blankFn,
   COALESCE: coalesce, DIVIDE: divide, ISBLANK: isBlank, ERROR: error, IFERROR: ifError, ISERROR: () => ir.FALSE,
-  ISNUMBER: isType(t => ir.isNum(t)), ISTEXT: isType(t => t === 'string'), ISNONTEXT: isType(t => t !== 'string'),
+  ISNUMBER: isType(t => ir.isNum(t) || t === 'datetime'), ISTEXT: isType(t => t === 'string'), ISNONTEXT: isType(t => t !== 'string'),
   ISLOGICAL: isType(t => t === 'bool'), ISEVEN: plain('iseven', 'bool'), ISODD: plain('isodd', 'bool'),
   USERNAME: user, USERPRINCIPALNAME: user,
   // math

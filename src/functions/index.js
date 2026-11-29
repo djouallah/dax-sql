@@ -52,3 +52,14 @@ const AT_LEAST = {
 };
 const MIN = new Map(Object.entries(AT_LEAST).flatMap(([n, fs]) => fs.map(f => [f, Number(n)])));
 export const minArgs = name => MIN.get(name) ?? 0;
+
+// The most arguments a fixed-arity function takes; more is DAX's error, not arguments dropped.
+// Functions with optional or variadic tails are not listed.
+const AT_MOST = {
+  1: ['ISBLANK', 'ISNUMBER', 'ISTEXT', 'ISNONTEXT', 'ISLOGICAL', 'ISEVEN', 'ISODD', 'ABS', 'INT', 'LEN', 'UPPER', 'LOWER',
+    'TRIM', 'YEAR', 'MONTH', 'DAY', 'HOUR', 'MINUTE', 'SECOND', 'QUARTER', 'NOT', 'EVEN', 'ODD', 'UNICODE', 'DATEVALUE'],
+  2: ['EXACT', 'CONCATENATE', 'EDATE', 'EOMONTH', 'MROUND', 'USERELATIONSHIP'],
+  3: ['IF', 'IF.EAGER', 'DATE', 'TIME'],
+};
+const MAX = new Map(Object.entries(AT_MOST).flatMap(([n, fs]) => fs.map(f => [f, Number(n)])));
+export const maxArgs = name => MAX.get(name) ?? Infinity;

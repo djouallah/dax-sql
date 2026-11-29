@@ -39,7 +39,7 @@ function fiscalShift(ast) {
   if (ast.k !== 'str') throw unsupported('a year-end date that is not a constant');
   const m = /^(\d{1,2})[/-](\d{1,2})$/.exec(ast.v.trim());
   if (!m) throw unsupported(`year-end "${ast.v}" (use "M/D", the last day of a month)`);
-  return (12 - Number(m[1])) % 12;
+  return Number(m[1]) % 12;
 }
 function startOfYear(d, months) {
   return months ? shift(startOf(shift(d, -months, 'month'), 'year'), months, 'month') : startOf(d, 'year');
@@ -196,7 +196,7 @@ function balance(unit, side) {
 function calendarAuto(c, args, env) {
   const end = args[0] && args[0].k !== 'empty' ? Number(args[0].v) : 12;
   if (!(end >= 1 && end <= 12)) throw semantic('CALENDARAUTO takes a month, 1 to 12');
-  const months = (12 - end) % 12;
+  const months = end % 12;
   const cols = [...c.model.tables.values()].filter(t => !t.calc && !t.calcGroup)
     .flatMap(t => t.columns.filter(x => x.type === 'datetime' && !x.expr));
   if (!cols.length) throw semantic('CALENDARAUTO: the model has no date column');

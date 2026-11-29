@@ -156,7 +156,7 @@ export function createCompiler(input, options = {}) {
         if (e instanceof DaxError) e.message = `calculated column '${col.table.name}'[${col.name}]: ${e.message}`;
         throw e;
       }
-      c = { row, expr: base.scalar(ast, base.env({ rows: [row] })) };
+      try { c = { row, expr: base.scalar(ast, base.env({ rows: [row] })) }; } catch (e) { calc.delete(col); throw e; }
       calc.set(col, c);
     }
     if (c.busy) throw new DaxError(`calculated column '${col.table.name}'[${col.name}] refers to itself`);

@@ -93,8 +93,10 @@ const { map: answers, code: adapterCode } = await new Promise((done, fail) => {
 // (tools/rows.mjs: as a multiset unless the query has an ORDER BY, numbers within 1e-9.)
 
 function outcome(q) {
-  const g = golden(q), a = answers.get(q.key) ?? { error: 'no answer from the adapter' };
+  const g = golden(q), a = answers.get(q.key) ?? { error: 'no answer from the adapter', missing: true };
   if (!g || g.hash !== q.hash) return { kind: 'pending', detail: a.error ? `engine: ${a.error}` : `engine: ${a.rows?.length} rows` };
+  // No answer is the adapter failing, never a rejection that matches Power BI's.
+  if (a.missing && !a.unsupported) return { kind: 'error', detail: a.error };
   if (g.error && q.expect === 'error') {
     // A query that tests a rule of DAX: the engine has to reject it, as Power BI does.
     if (a.unsupported) return { kind: 'unsupported', detail: a.error };

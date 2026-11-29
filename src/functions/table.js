@@ -458,10 +458,11 @@ function treatAs(c, args, env, ast) {
   const out = { ...t, cols: t.cols.map((x, i) => ({ ...x, lineage: cols[i] })), base: null };
   // As a filter, a value the columns do not hold selects nothing, so the rows are left as they are;
   // as a table its rows are those that exist in the columns.
-  if (c.asFilter === ast || cols.some(x => x.table !== cols[0].table)) return out;
+  if (cols.some(x => x.table !== cols[0].table)) return out;
   const row = ir.rowOf(out), scan = c.scan(cols[0].table, new Ctx([], env.ctx.mods)), srow = ir.rowOf(scan);
   const same = cols.reduce((p, x, i) => ir.op('and', p, ir.op('eq', ir.col(srow, x), ir.col(row, i))), ir.TRUE);
-  return ir.filter(out, row, ir.exists(ir.filter(scan, srow, same)));
+  // (As a filter it is the table it restricts: tableFilter reads `whole`.)
+  return { ...ir.filter(out, row, ir.exists(ir.filter(scan, srow, same))), whole: out };
 }
 
 // KEEPFILTERS(table) as an iterated table: its rows' values are added to the filters on their

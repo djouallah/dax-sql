@@ -580,7 +580,7 @@ export class Compiler {
       const t = this.table(v.ast, v.env);
       // A scan, or a value as a table, is cheap to write where it is used; anything else is
       // written once when nothing outside it varies.
-      v.table = t.k === 'scan' || t.k === 'onerow' || t.k === 'prefix' ? t : { k: 'shared', src: t, cols: t.cols, base: t.base };
+      v.table = t.k === 'scan' || t.k === 'onerow' || t.k === 'prefix' ? t : { k: 'shared', src: t, cols: t.cols, base: t.base, ...(t.whole ? { whole: { k: 'shared', src: t.whole, cols: t.whole.cols, base: t.whole.base } } : {}) };
     }
     return v.table;
   }
@@ -726,6 +726,7 @@ export class Compiler {
   // A table as a filter: on the columns it has lineage for. Rows of a model table filter its
   // expanded table.
   tableFilter(t, ctx) {
+    if (t.whole) t = t.whole;
     // A row of values is those values: binds, each guarded by its condition.
     if (t.k === 'onerow') return t.cols.map((c, i) => c.lineage && { kind: 'bind', cols: [c.lineage], val: t.vals[i], guard: t.cond }).filter(Boolean);
     // Values before a table: those values, and the table on its own columns.

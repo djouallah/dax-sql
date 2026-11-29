@@ -8,6 +8,10 @@ Compiles a DAX or SQL query over a semantic model to one SQL `SELECT` for DuckDB
 
 DAX is tested against Power BI's answers ([conformance/](conformance/README.md)), SQL too, Apache Ossie's compliance cases among it; blanks are DAX's in SQL too (`NULL + 1` is 1, a NULL key meets a NULL key), as Power BI answers. Errors: `SYNTAX`, `SEMANTIC`, `UNSUPPORTED`, `INPUT`; `CATALOG` for semantic views. The API is a strict [contract](DESIGN.md#contract); the SQL it writes is not, and keeps getting better.
 
+## Generated SQL
+
+The SQL is written by a compiler that sees the model and the query, never the data: no row counts, no cardinalities, no statistics. It writes the same SQL whatever the data, and it can be correct and still be slow. A native engine plans with the data in view; here, the engine's optimizer has to make up for it.
+
 ## Limitations
 
 - The only guarantee: on DuckDB, every query of the test suite (5,320, [conformance/](conformance/README.md)) returns Power BI's answer. Nothing guarantees a query outside it does.

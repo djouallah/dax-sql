@@ -447,7 +447,7 @@ export function toSubstrait(plan, options = {}) {
           const [s, e, st] = [r.start, r.end, r.step].map(v => E(v, srcCols));
           const steps = r.t === 'datetime'
             ? call(['arithmetic', 'divide'], [call(['arithmetic', 'subtract'], [count('day', e), count('day', s)], 'int'), { cast: { type: typeOf('int'), input: st, failureBehavior: 'FAILURE_BEHAVIOR_THROW_EXCEPTION' } }], 'int')
-            : { cast: { type: typeOf('int'), input: call(['rounding', 'floor'], [call(['arithmetic', 'divide'], [call(['arithmetic', 'subtract'], [e, s], 'double'), st], 'double')], 'double'), failureBehavior: 'FAILURE_BEHAVIOR_THROW_EXCEPTION' } };
+            : { cast: { type: typeOf('int'), input: call(['rounding', 'floor'], [call(['arithmetic', 'add'], [call(['arithmetic', 'divide'], [call(['arithmetic', 'subtract'], [e, s], 'double'), st], 'double'), { literal: { fp64: 1e-9 } }], 'double')], 'double'), failureBehavior: 'FAILURE_BEHAVIOR_THROW_EXCEPTION' } };
           const tf = { tableFunction: { function: { functionReference: fn(['table', 'generate_series']), arguments: [{ value: I(0) }, { value: steps }, { value: I(1) }], schema: { types: [typeOf('int', true)], nullability: REQ } } } };
           const k = field(0);
           const value = r.t === 'datetime' ? call(['datetime', 'add'], [s, interval(call(['arithmetic', 'multiply'], [k, { cast: { type: typeOf('int'), input: st, failureBehavior: 'FAILURE_BEHAVIOR_THROW_EXCEPTION' } }], 'int'), DAY1)], r.t)

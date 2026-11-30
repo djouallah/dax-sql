@@ -17,7 +17,11 @@ mkdirSync(out, { recursive: true });
 const compilers = new Map();
 let n = 0, refused = 0;
 const lost = [];
+// The queries come a model at a time: a model's compilers (each with its cache of compiled
+// queries) are let go once the next model starts, or 7,000 queries outgrow the heap.
+let model;
 for (const q of loadQueries()) {
+  if (q.model !== model) { compilers.clear(); model = q.model; }
   const k = `${q.model}|${JSON.stringify(q.roles ?? null)}`;
   if (!compilers.has(k)) compilers.set(k, createCompiler(tmslToModel(JSON.parse(readFileSync(join(modelDir(q.model), 'model.bim'), 'utf8'))), { columnNames: 'dax', ...(q.roles ? { roles: q.roles } : {}) }));
   for (const mode of Object.keys(MODES)) {

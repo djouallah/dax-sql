@@ -221,7 +221,11 @@ export class Compiler {
     if (env.stack.includes(m)) throw semantic(`measure [${m.name}] refers to itself`);
     if (env.boolFilter) throw semantic(`a True/False filter of CALCULATE cannot use a measure ([${m.name}]): it has to be FILTER over a table`);
     const ctx = this.transition(env);
-    let x = this.applyGroups(m, { ...env, ctx, rows: [], cg: null }, 0);
+    // The columns of a table of values iterated (ADDCOLUMNS(VALUES(T[c]), ...)): grouped by in
+    // the measure, as its context transition makes them (ISINSCOPE: Power BI's answers).
+    const iterated = env.rows.filter(r => r.kind !== 'scan').flatMap(r => r.cols.map(c => c.lineage).filter(Boolean));
+    const grouped = iterated.length ? new Set([...(env.grouped ?? []), ...iterated]) : env.grouped;
+    let x = this.applyGroups(m, { ...env, ctx, rows: [], cg: null, grouped }, 0);
     if (x.branchArithmetic) x = { ...x, branchArithmetic: false }; // a measure has its declared result type
     return x.decl ? { ...x, dax: x.decl } : x;
   }

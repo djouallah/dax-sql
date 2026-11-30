@@ -643,12 +643,16 @@ function fn(x) {
         : call('strpos', [low(within), low(coalesce(T(0), lit('', 'string')))], 'int');
       return caseOf([[cond('eq', [pos, int(0)]), a[3]]], pop('add', [pos, pop('sub', [s, int(1)], 'int')], 'int'), 'int');
     }
-    // (An instance number below 1: DAX's error.)
-    case 'substitute': return a.length === 3 ? call('replace', [T(0), T(1), T(2)], 'string')
-      : caseOf([[cond('lt', [a[3], int(1)]), error('DAX: SUBSTITUTE: the instance number must be 1 or more', 'string')]], DEF.replaceNth(T(0), T(1), T(2), a[3]), 'string');
-    // A path's items ("|" between them): "" holds none, a blank path's length is blank, a
-    // position past either end is blank.
-    case 'pathlength': return caseOf([[cond('eq', [T(0), lit('', 'string')]), int(0)]], pop('add', [pop('sub', [call('length', [T(0)], 'int'), call('length', [call('replace', [T(0), lit('|', 'string'), lit('', 'string')], 'string')], 'int')], 'int'), int(1)], 'int'), 'int');
+    // (An instance number below 1: DAX's error.) A blank new text is "" (Power BI:
+    // SUBSTITUTE("abc", "b", BLANK()) is "ac").
+    case 'substitute': {
+      const neu = T(2).k === 'lit' && T(2).v != null ? T(2) : coalesce(T(2), lit('', 'string'));
+      return a.length === 3 ? call('replace', [T(0), T(1), neu], 'string')
+        : caseOf([[cond('lt', [a[3], int(1)]), error('DAX: SUBSTITUTE: the instance number must be 1 or more', 'string')]], DEF.replaceNth(T(0), T(1), neu, a[3]), 'string');
+    }
+    // A path's items ("|" between them): "" holds one (Power BI: PATHLENGTH("") is 1), a blank
+    // path's length is blank, a position past either end is blank.
+    case 'pathlength': return pop('add', [pop('sub', [call('length', [T(0)], 'int'), call('length', [call('replace', [T(0), lit('|', 'string'), lit('', 'string')], 'string')], 'int')], 'int'), int(1)], 'int');
     case 'pathitem': case 'pathitemreverse': {
       const len = fn({ ...x, name: 'pathlength', a: [x.a[0]] });
       const at = x.name === 'pathitem' ? cast(q, 'int') : pop('add', [pop('sub', [len, cast(q, 'int')], 'int'), int(1)], 'int');

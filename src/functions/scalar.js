@@ -189,9 +189,10 @@ function search(name) {
     return ir.fn(name, [s(c, args[0], env), s(c, args[1], env), opt(c, args[2], env, ir.lit(1)), none], 'int');
   };
 }
-// Every occurrence of the old text, or only the one an instance number gives.
+// Every occurrence of the old text, or only the one an instance number gives (a whole number:
+// Power BI's SUBSTITUTE("aaa", "a", "b", 1.5) is "aba").
 function substitute(c, args, env) {
-  return ir.fn('substitute', args.slice(0, args[3] ? 4 : 3).map(x => s(c, x, env)), 'string', { strict: true });
+  return ir.fn('substitute', args.slice(0, args[3] ? 4 : 3).map((x, i) => (i === 3 ? whole(s(c, x, env)) : s(c, x, env))), 'string', { strict: true });
 }
 function concatenate(c, args, env) { return ir.op('concat', s(c, args[0], env), s(c, args[1], env)); }
 function combineValues(c, args, env) { return ir.fn('combinevalues', args.map(x => s(c, x, env)), 'string', { nn: true }); }
@@ -223,6 +224,8 @@ function formatValue(x, fmt, locale) {
   // Values of several kinds (IF(c, 1.5, "x")): each branch formatted as its kind.
   if (x.k === 'case' && x.t === 'variant') return ir.kase(x.w.map(([c, v]) => [c, formatValue(v, fmt, locale)]), formatValue(x.e, fmt, locale), 'string');
   if (x.t === 'string' || x.t === 'variant') return ir.fn('coalesce', [x, ir.lit('', 'string')], 'string', { nn: true });
+  // "@" alone, the text placeholder: a number's text (Power BI: FORMAT(12, "@") is "12").
+  if (fmt === '@' && ir.isNum(x.t)) return ir.fn('coalesce', [ir.fn('cast', [x, ir.lit('string')], 'string', { strict: true }), ir.lit('', 'string')], 'string', { nn: true });
   const date = x.t === 'datetime' || x.t === 'date', kind = formatKind(fmt);
   // A date with a number pattern is its serial number; a number with a date pattern, the date
   // of that serial number (as Visual Basic reads them).

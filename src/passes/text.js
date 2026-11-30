@@ -96,13 +96,18 @@ export function definitions(bind) {
   function coalesce(t) { return pop('coalesce', [t, S('')], 'string', true); }
 
   // SUBSTITUTE(text, old, new, n): the n-th occurrence's position by each one's after the one
-  // before (n a constant: that many; else up to 10, the n-th of them).
+  // before (n a constant: that many; else up to 10, the n-th of them). Each occurrence is looked
+  // for from the character after the one before's start, so they overlap (Power BI:
+  // SUBSTITUTE("aaaa", "aa", "b", 2) is "aba").
   function replaceNth(x0, old0, neu, n) {
     const x = bind(x0, 'x'), old = bind(old0, 'old'), lo = bind(len(old), 'lo');
     const k = n.k === 'lit' && Number.isInteger(n.v) ? n.v : null;
     // A far occurrence of constant texts: one regular expression (k - 1 occurrences skipped,
-    // the k-th replaced), not a chain of k positions.
-    if (k > 10 && k <= 1000 && old0.k === 'lit' && typeof old0.v === 'string' && old0.v && neu.k === 'lit' && typeof neu.v === 'string' && !/[\\$]/.test(neu.v)) {
+    // the k-th replaced), not a chain of k positions; only for an old text two occurrences of
+    // which cannot overlap (no end of it is also its start), where the counts are the same.
+    const o0 = old0.k === 'lit' && typeof old0.v === 'string' ? old0.v : '';
+    const overlaps = Array.from({ length: o0.length }, (_, j) => j).some(j => j > 0 && o0.slice(j) === o0.slice(0, o0.length - j));
+    if (k > 10 && k <= 1000 && o0 && !overlaps && neu.k === 'lit' && typeof neu.v === 'string' && !/[\\$]/.test(neu.v)) {
       const o = old0.v.replace(/[\\^$.|?*+()[\]{}]/g, '\\$&');
       return call('regexp_replace', [x0, S(`^((?:[\\s\\S]*?${o}){${k - 1}}[\\s\\S]*?)${o}`), S(`\\1${neu.v}`)], 'string');
     }
@@ -111,8 +116,8 @@ export function definitions(bind) {
     for (let i = 0; i < Math.max(count, 0); i++) {
       if (!i) { at.push(bind(pos(x, old), 'p')); continue; }
       const prev = at[i - 1];
-      const q = bind(caseOf([[eq(prev, I(0)), I(0)]], pos(from(x, add(prev, lo)), old), 'int'), 'q');
-      at.push(bind(caseOf([[eq(q, I(0)), I(0)]], add(sub(add(prev, lo), I(1)), q), 'int'), 'p'));
+      const q = bind(caseOf([[eq(prev, I(0)), I(0)]], pos(from(x, add(prev, I(1))), old), 'int'), 'q');
+      at.push(bind(caseOf([[eq(q, I(0)), I(0)]], add(prev, q), 'int'), 'p'));
     }
     const p = k != null ? (k >= 1 ? at[k - 1] : null) : bind(caseOf(at.map((v, i) => [eq(n, I(i + 1)), v]), I(0), 'int'), 'p');
     if (!p) return lit(null, 'string');   // an instance below 1: DAX's error (a plan raises none)

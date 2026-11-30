@@ -111,7 +111,9 @@ const minMaxA = fn => (c, args, env) => {
 
 function concatenateX(c, args, env) {
   const { src, row, arg, inner } = overTable(c, args, env);
-  const delim = args[2] && args[2].k !== 'empty' ? c.scalar(args[2], env) : ir.lit('', 'string');
+  // (A blank delimiter is none: Power BI joins the values with nothing between them.)
+  const d0 = args[2] && args[2].k !== 'empty' ? c.scalar(args[2], env) : null;
+  const delim = !d0 || (d0.k === 'lit' && d0.v == null) ? ir.lit('', 'string') : d0;
   const order = [];
   for (let i = 3; i < args.length; i += 2) {
     const d = args[i + 1];

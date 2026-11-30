@@ -122,10 +122,11 @@ export class DuckDBDialect extends Dialect {
       case 'right': return `right(${x}, ${y ?? 1})`;
       case 'mid': return `substring(${x}, ${y}, ${z})`;
       case 'len': return `length(${x})`;
-      case 'upper': return `upper(${x})`;
+      // (ß kept: DuckDB's upper makes it ẞ, Power BI's UPPER("straße") is "STRAßE".)
+      case 'upper': return `array_to_string(list_transform(string_split(${x}, 'ß'), lambda dax_u: upper(dax_u)), 'ß')`;
       case 'lower': return `lower(${x})`;
-      case 'trim': return `regexp_replace(trim(${x}), ' {2,}', ' ', 'g')`;
-      case 'trim_ends': return `trim(${x})`;
+      case 'trim': return `regexp_replace(trim(${x}, ' '), ' {2,}', ' ', 'g')`;
+      case 'trim_ends': return `trim(${x}, ' ')`;
       case 'substitute': {
         if (w === undefined) return `replace(${x}, ${y}, ${z})`;
         // The w-th occurrence only: it starts after the first w pieces of the text split on the

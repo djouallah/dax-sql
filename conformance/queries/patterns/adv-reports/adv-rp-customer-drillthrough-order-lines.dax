@@ -1,0 +1,16 @@
+// note: customer page, drill-through from Customer 005 to the order lines page: order number, date and product grouped together, a total row
+DEFINE
+	VAR __DS0FilterTable = TREATAS({"Customer 005"}, 'Customer'[Customer])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL(ROLLUPGROUP('Sales'[Order Number], 'Date'[Date], 'Product'[Product]), "IsGrandTotalRowTotal"),
+			__DS0FilterTable,
+			"Sales_Amount", 'Sales'[Sales Amount],
+			"Total_Quantity", 'Sales'[Total Quantity],
+			"Margin", 'Sales'[Margin]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'Sales'[Order Number], 1, 'Date'[Date], 1, 'Product'[Product], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Sales'[Order Number], 'Date'[Date], 'Product'[Product]

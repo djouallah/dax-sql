@@ -1,0 +1,18 @@
+// note: budget page, date "between" slicer from 2024-03-10 to 2024-04-20 (partial months): budget allocated by day, at valid grain (blank for partial months), the raw budget, per category
+DEFINE
+	VAR __DS0FilterTable =
+		FILTER(KEEPFILTERS(VALUES('Date'[Date])), AND('Date'[Date] >= DATE(2024, 3, 10), 'Date'[Date] < DATE(2024, 4, 21)))
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Category'[Category], "IsGrandTotalRowTotal"),
+			__DS0FilterTable,
+			"Budget_Allocated_by_Day", 'Budget'[Budget Allocated by Day],
+			"Budget_at_Valid_Grain", 'Budget'[Budget at Valid Grain],
+			"Budget_Amount", 'Budget'[Budget Amount],
+			"Sales_Amount", 'Sales'[Sales Amount]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'Category'[Category], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Category'[Category]

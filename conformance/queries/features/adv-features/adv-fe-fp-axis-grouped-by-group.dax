@@ -1,0 +1,9 @@
+// note: the Axis parameter table grouped by Axis Group: the count, the fields in order, the first by Axis Order
+EVALUATE
+	ADDCOLUMNS(
+		VALUES('Axis'[Axis Group]),
+		"n", CALCULATE(COUNTROWS('Axis')),
+		"fields", CALCULATE(CONCATENATEX('Axis', 'Axis'[Axis Fields], "|", 'Axis'[Axis Order], ASC)),
+		"first", CALCULATE(MINX(TOPN(1, 'Axis', 'Axis'[Axis Order], ASC), 'Axis'[Axis]))
+	)
+ORDER BY 'Axis'[Axis Group]

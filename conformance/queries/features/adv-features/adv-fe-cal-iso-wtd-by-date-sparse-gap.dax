@@ -1,0 +1,9 @@
+// note: TOTALWTD and DATESWTD by date for the last week of February 2024 and the week before (the table jumps from week 4 to week 9)
+DEFINE
+	MEASURE Sales[WTD Days] = COUNTROWS(DATESWTD('ISO Week Calendar'))
+EVALUATE
+	CALCULATETABLE(
+		SUMMARIZECOLUMNS('Date'[Date], "Sales", [Sales Amount], "WTD", [Sales WTD], "days", [WTD Days]),
+		DATESBETWEEN('Date'[Date], DATE(2024, 1, 26), DATE(2024, 2, 28))
+	)
+ORDER BY 'Date'[Date]

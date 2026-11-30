@@ -1,0 +1,9 @@
+// note: SELECTEDMEASUREFORMATSTRING of model measures without a format string (calendar YTD, previous week) and the formatted text
+EVALUATE
+	ROW(
+		"ytd format", CALCULATE([Sales YTD], Fmt[Fmt] = "Format String"),
+		"ytd formatted", CALCULATE([Sales YTD], Fmt[Fmt] = "Formatted"),
+		"pw formatted", CALCULATE([Sales PW], Fmt[Fmt] = "Formatted"),
+		"margin formatted", CALCULATE([Margin], Fmt[Fmt] = "Formatted"),
+		"share formatted", CALCULATE([Share of Parent], Fmt[Fmt] = "Formatted")
+	)

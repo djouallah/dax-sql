@@ -1,0 +1,9 @@
+// note: MIN, MAX, FIRSTNONBLANK and TOPN over the long-text column: the comparison of long values that share a prefix
+EVALUATE
+	ROW(
+		"min len", LEN(MIN(Edge[Long Text])),
+		"max", MAX(Edge[Long Text]),
+		"first nonblank len", LEN(FIRSTNONBLANK(Edge[Long Text], 1)),
+		"top1 len", LEN(MAXX(TOPN(1, Edge, Edge[Long Text], DESC), Edge[Long Text])),
+		"maxx left", LEFT(MAXX(Edge, Edge[Long Text]), 3)
+	)

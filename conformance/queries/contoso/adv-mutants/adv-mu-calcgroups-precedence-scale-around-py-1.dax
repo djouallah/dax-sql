@@ -1,0 +1,2 @@
+// note: mutant of calcgroups-precedence-scale-around-py: a measure of measures (Return Rate) and plus1 around PY: the items apply to the measure referenced, once
+EVALUATE CALCULATETABLE(ROW("rr", [Return Rate], "q", [Quantity], "r", [Returned]), 'Time Calc'[Time Calc] = "PY", Scale[Scale] = "plus1", 'Date'[Year] = 2024)

@@ -1,0 +1,8 @@
+// note: the Fmt items grouped by Fmt (sorted by Ordinal) against Sales Short and Margin % per Category: a mixed-type column per item
+EVALUATE
+	SUMMARIZECOLUMNS(
+		Fmt[Fmt], Fmt[Ordinal], Product[Category],
+		"short", [Sales Short],
+		"margin %", [Margin %]
+	)
+ORDER BY Fmt[Ordinal], Product[Category]

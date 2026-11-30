@@ -1,0 +1,14 @@
+// note: item page, item table with implicit measures on dimension columns (average current price and wholesale cost) next to revenue, sorted by the average price
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('item'[i_manufact], "IsGrandTotalRowTotal"),
+			"AverageCurrentPrice", CALCULATE(AVERAGE('item'[i_current_price])),
+			"AverageWholesale", CALCULATE(AVERAGE('item'[i_wholesale_cost])),
+			"Store_Revenue", 'store_sales'[Store Revenue]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, [AverageCurrentPrice], 0, 'item'[i_manufact], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, [AverageCurrentPrice] DESC, 'item'[i_manufact]

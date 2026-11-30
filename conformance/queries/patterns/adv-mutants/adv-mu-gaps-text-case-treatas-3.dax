@@ -1,0 +1,7 @@
+// note: mutant of gaps-text-case-treatas: case in IN, =, == and EXACT filters: EXACT alone tells the cases apart
+EVALUATE
+ROW("In", CALCULATE([Sales Amount], Customer[Country] IN { "FRANCE" }),
+    "Eq", CALCULATE([Sales Amount], Customer[Country] = "fRaNcE"),
+    "Strict", CALCULATE([Sales Amount], FILTER(VALUES(Customer[Country]), Customer[Country] == "france")),
+    "Exact", CALCULATE([Sales Amount], FILTER(VALUES(Customer[Country]), EXACT(Customer[Country], "france"))),
+    "France", CALCULATE([Sales Amount], Customer[Country] = "France"))

@@ -1,0 +1,9 @@
+// note: Share of Parent (format 0.00%) through the Fmt items Format String and Formatted, at each level of the Product Hierarchy
+EVALUATE
+	SUMMARIZECOLUMNS(
+		ROLLUPADDISSUBTOTAL(Product[Category], "TC", Product[Subcategory], "TS"),
+		"Share", [Share of Parent],
+		"format", CALCULATE([Share of Parent], Fmt[Fmt] = "Format String"),
+		"formatted", CALCULATE([Share of Parent], Fmt[Fmt] = "Formatted")
+	)
+ORDER BY [TC] DESC, Product[Category], [TS] DESC, Product[Subcategory]

@@ -1,0 +1,4 @@
+// note: MTD with the Gregorian calendar by Month and Day of Month for the first three days of each month (a dayOfMonth filter)
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Month], 'Date'[Day of Month], TREATAS({1, 2, 3}, 'Date'[Day of Month]), "Sales", [Sales Amount], "MTD", [Sales MTD])
+ORDER BY 'Date'[Month], 'Date'[Day of Month]

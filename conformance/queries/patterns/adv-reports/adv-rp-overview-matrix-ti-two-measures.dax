@@ -1,0 +1,27 @@
+// note: overview page, matrix Year rows with every Time Intelligence item on columns and two measures (Margin % and Orders): YoY % of a ratio, YTD and MAT of a distinct count
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Date'[Year], "IsGrandTotalRowTotal"),
+			'Time Intelligence'[Ordinal],
+			'Time Intelligence'[Time Intelligence],
+			"Margin__", 'Sales'[Margin %],
+			"Orders", 'Sales'[Orders]
+		)
+	VAR __DS0Primary =
+		TOPN(102, SUMMARIZE(__DS0Core, 'Date'[Year], [IsGrandTotalRowTotal]), [IsGrandTotalRowTotal], 0, 'Date'[Year], 1)
+	VAR __DS0Secondary =
+		TOPN(102, SUMMARIZE(__DS0Core, 'Time Intelligence'[Ordinal], 'Time Intelligence'[Time Intelligence]), 'Time Intelligence'[Ordinal], 1, 'Time Intelligence'[Time Intelligence], 1)
+	VAR __DS0BodyLimited =
+		NATURALLEFTOUTERJOIN(
+			__DS0Primary,
+			SUBSTITUTEWITHINDEX(__DS0Core, "ColumnIndex", __DS0Secondary, 'Time Intelligence'[Ordinal], ASC, 'Time Intelligence'[Time Intelligence], ASC)
+		)
+EVALUATE
+	__DS0Secondary
+ORDER BY
+	'Time Intelligence'[Ordinal], 'Time Intelligence'[Time Intelligence]
+EVALUATE
+	__DS0BodyLimited
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Date'[Year], [ColumnIndex]

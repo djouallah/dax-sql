@@ -1,0 +1,11 @@
+// note: customer page, numeric range slicer on Birth Year (1960 to 1989) and a column chart by gender with sales and customers
+DEFINE
+	VAR __DS0FilterTable =
+		FILTER(KEEPFILTERS(VALUES('Customer'[Birth Year])), AND('Customer'[Birth Year] >= 1960, 'Customer'[Birth Year] <= 1989))
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS('Customer'[Gender], __DS0FilterTable, "Sales_Amount", 'Sales'[Sales Amount], "Customers", 'Sales'[Customers], "Avg_Order_Value", 'Sales'[Avg Order Value])
+	VAR __DS0PrimaryWindowed = TOPN(1001, __DS0Core, 'Customer'[Gender], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	'Customer'[Gender]

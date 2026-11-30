@@ -1,0 +1,8 @@
+// note: PREVIOUSMONTH, PREVIOUSQUARTER and PREVIOUSYEAR with the Gregorian calendar by month, over the sparse months
+DEFINE
+	MEASURE Sales[PM] = CALCULATE([Sales Amount], PREVIOUSMONTH('Gregorian Calendar'))
+	MEASURE Sales[PQ] = CALCULATE([Sales Amount], PREVIOUSQUARTER('Gregorian Calendar'))
+	MEASURE Sales[PYr] = CALCULATE([Sales Amount], PREVIOUSYEAR('Gregorian Calendar'))
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Month], "Sales", [Sales Amount], "PM", [PM], "PQ", [PQ], "PY", [PYr])
+ORDER BY 'Date'[Month]

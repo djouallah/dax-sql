@@ -1,0 +1,4 @@
+// note: mutant of adv-tb-index-ties-and-blank-row: from the end (INDEX -1 and -2): the most expensive products, with the two Gadgets at the same price as one row of ALL
+EVALUATE UNION(INDEX(-1, ALL(Product[Product], Product[List Price]), ORDERBY(Product[List Price], ASC)),
+    INDEX(-2, ALL(Product[Product], Product[List Price]), ORDERBY(Product[List Price], ASC)),
+    INDEX(-3, ALL(Product[Product], Product[List Price]), ORDERBY(Product[List Price], ASC)))

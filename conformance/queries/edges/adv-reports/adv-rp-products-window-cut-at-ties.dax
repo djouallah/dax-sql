@@ -1,0 +1,14 @@
+// note: products page, a table whose first window (TOPN 5 by list price) cuts inside tied prices: TOPN keeps every tie, the ORDER BY breaks them by key
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			'Product'[ProductKey],
+			'Product'[Product],
+			"AverageList_Price", CALCULATE(AVERAGE('Product'[List Price])),
+			"Lines", 'Sales'[Lines]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(5, __DS0Core, [AverageList_Price], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[AverageList_Price], 'Product'[ProductKey]

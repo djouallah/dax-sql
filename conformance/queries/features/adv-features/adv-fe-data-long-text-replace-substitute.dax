@@ -1,0 +1,11 @@
+// note: REPLACE and SUBSTITUTE on the long values: the instance argument near the end, REPLACE beyond the end, the length after
+EVALUATE
+	SELECTCOLUMNS(
+		FILTER(Edge, LEN(Edge[Long Text]) >= 10),
+		"Id", Edge[Id],
+		"substitute 999th", RIGHT(SUBSTITUTE(Edge[Long Text], "0", "#", 999), 22),
+		"replace end", LEN(REPLACE(Edge[Long Text], LEN(Edge[Long Text]) + 1, 0, "++")),
+		"replace head", LEFT(REPLACE(Edge[Long Text], 1, 3, ""), 5),
+		"count ghij", (LEN(Edge[Long Text]) - LEN(SUBSTITUTE(Edge[Long Text], "ghij", ""))) / 4
+	)
+ORDER BY [Id]

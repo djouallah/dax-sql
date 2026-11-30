@@ -1,0 +1,7 @@
+// note: DATEADD with the ISO week calendar one week forward by week: 2024-W13 to 2025-W01 across the sparse gap
+DEFINE
+	MEASURE Sales[NW] = CALCULATE([Sales Amount], DATEADD('ISO Week Calendar', 1, WEEK))
+	MEASURE Sales[NW Name] = CALCULATE(SELECTEDVALUE('Date'[Week Name]), DATEADD('ISO Week Calendar', 1, WEEK))
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Week], "Sales", [Sales Amount], "NW", [NW], "NW name", [NW Name])
+ORDER BY 'Date'[Week]

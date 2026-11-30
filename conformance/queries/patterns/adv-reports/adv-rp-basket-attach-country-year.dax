@@ -1,0 +1,29 @@
+// note: basket page, matrix Country rows and Year columns: orders, orders with bikes and the bike attach %, under a Category slicer on Accessories (the measure removes Category filters)
+DEFINE
+	VAR __DS0FilterTable = TREATAS({"Accessories"}, 'Category'[Category])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Customer'[Country], "IsGrandTotalRowTotal"),
+			ROLLUPADDISSUBTOTAL('Date'[Year], "IsGrandTotalColumnTotal"),
+			__DS0FilterTable,
+			"Orders", 'Sales'[Orders],
+			"Basket_Orders_With_Bikes", 'Sales'[Basket Orders With Bikes],
+			"Basket_Bike_Attach", 'Sales'[Basket Bike Attach %]
+		)
+	VAR __DS0Primary =
+		TOPN(102, SUMMARIZE(__DS0Core, 'Customer'[Country], [IsGrandTotalRowTotal]), [IsGrandTotalRowTotal], 0, 'Customer'[Country], 1)
+	VAR __DS0Secondary =
+		TOPN(102, SUMMARIZE(__DS0Core, 'Date'[Year], [IsGrandTotalColumnTotal]), [IsGrandTotalColumnTotal], 1, 'Date'[Year], 1)
+	VAR __DS0BodyLimited =
+		NATURALLEFTOUTERJOIN(
+			__DS0Primary,
+			SUBSTITUTEWITHINDEX(__DS0Core, "ColumnIndex", __DS0Secondary, [IsGrandTotalColumnTotal], ASC, 'Date'[Year], ASC)
+		)
+EVALUATE
+	__DS0Secondary
+ORDER BY
+	[IsGrandTotalColumnTotal], 'Date'[Year]
+EVALUATE
+	__DS0BodyLimited
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Customer'[Country], [ColumnIndex]

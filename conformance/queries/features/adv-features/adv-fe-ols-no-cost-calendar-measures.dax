@@ -1,0 +1,5 @@
+// note: under No Cost (Sales[Cost] hidden) the calendar measures over Sales Amount answer, by Quarter Name
+// roles: No Cost
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Quarter Name], 'Date'[Quarter], "Sales", [Sales Amount], "YTD", [Sales YTD], "PY", [Sales PY])
+ORDER BY 'Date'[Quarter]

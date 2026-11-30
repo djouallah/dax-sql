@@ -1,0 +1,18 @@
+// note: time page, date "between" slicer from 2025-11-15 to 2026-02-14 and a table by quarter name: YTD restarts in 2026, SPLY of partial quarters
+DEFINE
+	VAR __DS0FilterTable =
+		FILTER(KEEPFILTERS(VALUES('date_dim'[d_date])), AND('date_dim'[d_date] >= DATE(2025, 11, 15), 'date_dim'[d_date] < DATE(2026, 2, 15)))
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('date_dim'[d_quarter_name], "IsGrandTotalRowTotal"),
+			__DS0FilterTable,
+			"Store_Revenue", 'store_sales'[Store Revenue],
+			"Store_Revenue_YTD", 'store_sales'[Store Revenue YTD],
+			"Store_Revenue_Same_Period_LY", 'store_sales'[Store Revenue Same Period LY],
+			"Catalog_Sales_Same_Period_LY", 'catalog_sales'[Catalog Sales Same Period LY]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'date_dim'[d_quarter_name], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'date_dim'[d_quarter_name]

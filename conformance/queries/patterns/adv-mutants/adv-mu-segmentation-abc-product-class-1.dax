@@ -1,0 +1,10 @@
+// note: mutant of segmentation-abc-product-class: under the Bikes role: ALLSELECTED in the measure holds only the bikes
+// roles: Bikes
+EVALUATE
+SUMMARIZECOLUMNS(
+    Product[Product],
+    "Sales", [Sales Amount],
+    "Cumulative %", [ABC Product Cumulative %],
+    "Class", [ABC Product Class]
+)
+ORDER BY [Sales] DESC, Product[Product]

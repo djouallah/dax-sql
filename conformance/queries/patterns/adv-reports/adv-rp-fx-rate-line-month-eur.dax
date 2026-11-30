@@ -1,0 +1,10 @@
+// note: FX page, line chart of the exchange rate by Year Month with a Currency slicer (EUR): the last known rate at month end and the average daily rate
+DEFINE
+	VAR __DS0FilterTable = TREATAS({"EUR"}, 'Currency'[CurrencyCode])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS('Date'[Year Month], __DS0FilterTable, "Exchange_Rate", 'ExchangeRate'[Exchange Rate], "Avg_Daily_Rate_Relationship", 'ExchangeRate'[Avg Daily Rate Relationship])
+	VAR __DS0PrimaryWindowed = TOPN(3502, __DS0Core, 'Date'[Year Month], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	'Date'[Year Month]

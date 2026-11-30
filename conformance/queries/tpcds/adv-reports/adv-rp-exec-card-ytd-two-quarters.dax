@@ -1,0 +1,11 @@
+// note: executive page, YTD and YoY cards under a hierarchy slicer with two quarters of different years picked (2025 Q4, 2026 Q1): TOTALYTD from the last date's year start, SAMEPERIODLASTYEAR of both quarters
+DEFINE
+	VAR __DS0FilterTable = TREATAS({(2025, 4), (2026, 1)}, 'date_dim'[d_year], 'date_dim'[d_qoy])
+EVALUATE
+	SUMMARIZECOLUMNS(
+		__DS0FilterTable,
+		"Store_Revenue", 'store_sales'[Store Revenue],
+		"Store_Revenue_YTD", 'store_sales'[Store Revenue YTD],
+		"Store_Revenue_Same_Period_LY", 'store_sales'[Store Revenue Same Period LY],
+		"Store_Revenue_YoY", 'store_sales'[Store Revenue YoY]
+	)

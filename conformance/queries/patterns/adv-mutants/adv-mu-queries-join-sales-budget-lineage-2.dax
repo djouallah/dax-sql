@@ -1,0 +1,7 @@
+// note: mutant of queries-join-sales-budget-lineage: NATURALINNERJOIN at the month grain of 2024: the budget over the many-to-many YearMonth relationship
+DEFINE
+	VAR s = SUMMARIZECOLUMNS('Date'[Year], 'Date'[Month], 'Category'[Category], TREATAS({2024}, 'Date'[Year]), "Sales", [Sales Amount])
+	VAR b = SUMMARIZECOLUMNS('Date'[Year], 'Date'[Month], 'Category'[Category], TREATAS({2024}, 'Date'[Year]), "Budget", [Budget Amount])
+EVALUATE
+NATURALINNERJOIN(s, b)
+ORDER BY 'Date'[Year], 'Date'[Month], 'Category'[Category]

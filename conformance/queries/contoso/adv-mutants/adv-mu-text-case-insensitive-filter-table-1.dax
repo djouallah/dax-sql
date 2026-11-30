@@ -1,0 +1,4 @@
+// note: mutant of text-case-insensitive-filter-table: DISTINCT and GROUPBY of a union of one text in three cases: how many rows remain
+EVALUATE ROW("distinct", COUNTROWS(DISTINCT(UNION(ROW("c", "Red"), ROW("c", "RED"), ROW("c", "red"), ROW("c", "Blue")))),
+    "groupby", COUNTROWS(GROUPBY(UNION(ROW("c", "Red"), ROW("c", "RED"), ROW("c", "red"), ROW("c", "Blue")), [c])),
+    "values", COUNTROWS(DISTINCT(SELECTCOLUMNS(UNION(ROW("c", "Red"), ROW("c", "RED")), "c2", [c]))))

@@ -1,0 +1,14 @@
+// note: store page, filled map by store state: revenue as the color saturation, net profit and distinct customers in the tooltip
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			'store'[s_state],
+			"Store_Revenue", 'store_sales'[Store Revenue],
+			"Store_Net_Profit", 'store_sales'[Store Net Profit],
+			"Store_Distinct_Customers", 'store_sales'[Store Distinct Customers]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(3500, __DS0Core, 'store'[s_state], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	'store'[s_state]

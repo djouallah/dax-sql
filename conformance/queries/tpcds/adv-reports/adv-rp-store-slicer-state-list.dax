@@ -1,0 +1,8 @@
+// note: store page, state list slicer: VALUES in a TOPN window
+DEFINE
+	VAR __DS0Core = VALUES('store'[s_state])
+	VAR __DS0PrimaryWindowed = TOPN(101, __DS0Core, 'store'[s_state], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	'store'[s_state]

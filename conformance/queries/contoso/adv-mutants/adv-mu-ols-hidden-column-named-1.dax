@@ -1,0 +1,4 @@
+// note: mutant of ols-hidden-column-named: a model measure (Avg Price = AVERAGE(Product[Price])) over the column the role hides
+// roles: NoPrice
+// expect: error
+EVALUATE ROW("p", [Avg Price])

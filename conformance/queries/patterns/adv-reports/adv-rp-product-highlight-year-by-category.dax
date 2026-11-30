@@ -1,0 +1,11 @@
+// note: product page, Year column chart highlighted by a click on Clothing: full bars and the highlighted part joined on the year, with the brand rank measure in both
+DEFINE
+	VAR __DS0FilterTable = TREATAS({"Clothing"}, 'Category'[Category])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS('Date'[Year], "Sales_Amount", 'Sales'[Sales Amount], "Margin", 'Sales'[Margin])
+	VAR __DS0CoreHighlight =
+		SUMMARIZECOLUMNS('Date'[Year], __DS0FilterTable, "Sales_Amount_H", 'Sales'[Sales Amount], "Margin_H", 'Sales'[Margin])
+EVALUATE
+	NATURALLEFTOUTERJOIN(__DS0Core, __DS0CoreHighlight)
+ORDER BY
+	'Date'[Year]

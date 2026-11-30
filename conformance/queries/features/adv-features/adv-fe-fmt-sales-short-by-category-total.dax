@@ -1,0 +1,8 @@
+// note: Sales Short's magnitude format by Category with the grand total (42 251 is K), and by Country
+EVALUATE
+	SUMMARIZECOLUMNS(
+		ROLLUPADDISSUBTOTAL(Product[Category], "T"),
+		"format", CALCULATE([Sales Short], Fmt[Fmt] = "Format String"),
+		"formatted", CALCULATE([Sales Short], Fmt[Fmt] = "Formatted")
+	)
+ORDER BY [T] DESC, Product[Category]

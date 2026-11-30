@@ -1,0 +1,9 @@
+// note: RANKX of Month Name (sorted by Month Number) by sales, and by its sort-by column descending with DENSE
+EVALUATE
+	ADDCOLUMNS(
+		VALUES('Date'[Month Name]),
+		"Sales", [Sales Amount],
+		"rank sales", RANKX(ALL('Date'[Month Name]), [Sales Amount]),
+		"rank number desc", RANKX(ALL('Date'[Month Name]), CALCULATE(MIN('Date'[Month Number])), , DESC, DENSE)
+	)
+ORDER BY 'Date'[Month Name]

@@ -1,0 +1,4 @@
+// note: mutant of rls-paris-many-to-many-target: a second grouping column from Customer next to CityTarget[City] over the many-to-many
+// roles: Paris
+EVALUATE SUMMARIZECOLUMNS(CityTarget[City], Customer[Customer], "t", [Target Total], "s", [Sales Amount])
+ORDER BY CityTarget[City], Customer[Customer]

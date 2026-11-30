@@ -1,0 +1,17 @@
+// note: channel page, matrix of item categories with store and catalog revenue and profit side by side, a report measure of the catalog share, total row
+DEFINE
+	MEASURE 'catalog_sales'[Catalog Share] = DIVIDE([Catalog Revenue], [Catalog Revenue] + [Store Revenue])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('item'[i_category], "IsGrandTotalRowTotal"),
+			"Store_Revenue", 'store_sales'[Store Revenue],
+			"Catalog_Revenue", 'catalog_sales'[Catalog Revenue],
+			"Store_Net_Profit", 'store_sales'[Store Net Profit],
+			"Catalog_Net_Profit", 'catalog_sales'[Catalog Net Profit],
+			"Catalog_Share", 'catalog_sales'[Catalog Share]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'item'[i_category], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'item'[i_category]

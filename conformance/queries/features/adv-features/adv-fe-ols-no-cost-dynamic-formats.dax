@@ -1,0 +1,10 @@
+// note: under No Cost the dynamic format strings of Sales Local and Sales Short (no cost reached) through the Fmt items
+// roles: No Cost
+EVALUATE
+	SUMMARIZECOLUMNS(
+		Store[Country],
+		"local", CALCULATE([Sales Local], Fmt[Fmt] = "Formatted"),
+		"short", CALCULATE([Sales Short], Fmt[Fmt] = "Formatted"),
+		"short format", CALCULATE([Sales Short], Fmt[Fmt] = "Format String")
+	)
+ORDER BY Store[Country]

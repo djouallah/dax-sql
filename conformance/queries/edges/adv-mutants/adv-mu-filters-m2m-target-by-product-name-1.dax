@@ -1,0 +1,14 @@
+// note: mutant of filters-m2m-target-by-product-name: under the Retail role on Customer, which reaches Sales but not Target
+// roles: Retail
+EVALUATE
+SUMMARIZECOLUMNS(
+    Product[Product],
+    TREATAS({"Gadget", "Twin A", "Never Sold", "Ångström Gauge", "Container Ship", "Šunka Slicer"}, Product[Product]),
+    "Sales", [Sales Amount],
+    "Target", [Target Amount],
+    "Brands", CONCATENATEX(VALUES(Product[Brand]), Product[Brand], ", ", Product[Brand], ASC),
+    "Target No Product Filter", CALCULATE([Target Amount], REMOVEFILTERS(Product[Product])),
+    "Target ALLSELECTED", CALCULATE([Target Amount], ALLSELECTED(Product)),
+    "Sales vs Target", [Sales vs Target]
+)
+ORDER BY Product[Product]

@@ -1,0 +1,10 @@
+// note: the Owner role with RANKX over ALL(Store[Store]): only the visible stores rank
+// roles: Owner
+EVALUATE
+	ADDCOLUMNS(
+		ALL(Store[Store]),
+		"Sales", [Sales Amount],
+		"rank", RANKX(ALL(Store[Store]), [Sales Amount]),
+		"all count", COUNTROWS(ALL(Store))
+	)
+ORDER BY Store[Store]

@@ -1,0 +1,10 @@
+// note: RANKX of Color by quantity (Red and Blue tie at 40) with DENSE and SKIP, the blank color included
+EVALUATE
+	ADDCOLUMNS(
+		VALUES(Product[Color]),
+		"qty", [Total Quantity],
+		"skip", RANKX(ALL(Product[Color]), [Total Quantity], , DESC, SKIP),
+		"dense", RANKX(ALL(Product[Color]), [Total Quantity], , DESC, DENSE),
+		"asc", RANKX(ALL(Product[Color]), [Total Quantity], , ASC)
+	)
+ORDER BY Product[Color]

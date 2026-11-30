@@ -1,0 +1,4 @@
+// note: TOTALMTD with the ISO week calendar, which has no month category
+// expect: error
+EVALUATE
+	ROW("x", TOTALMTD([Sales Amount], 'ISO Week Calendar'))

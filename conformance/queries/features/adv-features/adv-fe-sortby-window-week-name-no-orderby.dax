@@ -1,0 +1,8 @@
+// note: ROWNUMBER and OFFSET over Week Name (sorted by Week) with no ORDERBY, grouped by Week Name alone
+EVALUATE
+	ADDCOLUMNS(
+		VALUES('Date'[Week Name]),
+		"rownumber", ROWNUMBER(ALL('Date'[Week Name])),
+		"prev", SELECTCOLUMNS(OFFSET(-1, ALL('Date'[Week Name])), "w", 'Date'[Week Name])
+	)
+ORDER BY 'Date'[Week Name]

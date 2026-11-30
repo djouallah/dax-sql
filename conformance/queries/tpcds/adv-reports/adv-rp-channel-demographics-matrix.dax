@@ -1,0 +1,26 @@
+// note: channel page, matrix education status on rows and marital status on columns, both channels' revenue in each cell, totals both ways
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('customer_demographics'[cd_education_status], "IsGrandTotalRowTotal"),
+			ROLLUPADDISSUBTOTAL('customer_demographics'[cd_marital_status], "IsGrandTotalColumnTotal"),
+			"Store_Revenue", 'store_sales'[Store Revenue],
+			"Catalog_Revenue", 'catalog_sales'[Catalog Revenue]
+		)
+	VAR __DS0Primary =
+		TOPN(102, SUMMARIZE(__DS0Core, 'customer_demographics'[cd_education_status], [IsGrandTotalRowTotal]), [IsGrandTotalRowTotal], 0, 'customer_demographics'[cd_education_status], 1)
+	VAR __DS0Secondary =
+		TOPN(102, SUMMARIZE(__DS0Core, 'customer_demographics'[cd_marital_status], [IsGrandTotalColumnTotal]), [IsGrandTotalColumnTotal], 1, 'customer_demographics'[cd_marital_status], 1)
+	VAR __DS0BodyLimited =
+		NATURALLEFTOUTERJOIN(
+			__DS0Primary,
+			SUBSTITUTEWITHINDEX(__DS0Core, "ColumnIndex", __DS0Secondary, [IsGrandTotalColumnTotal], ASC, 'customer_demographics'[cd_marital_status], ASC)
+		)
+EVALUATE
+	__DS0Secondary
+ORDER BY
+	[IsGrandTotalColumnTotal], 'customer_demographics'[cd_marital_status]
+EVALUATE
+	__DS0BodyLimited
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'customer_demographics'[cd_education_status], [ColumnIndex]

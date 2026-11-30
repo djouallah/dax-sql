@@ -1,0 +1,25 @@
+// note: time page, matrix year on rows and month on columns: catalog revenue and store revenue per cell, a column total but no row total
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			'date_dim'[d_year],
+			ROLLUPADDISSUBTOTAL('date_dim'[d_moy], "IsGrandTotalColumnTotal"),
+			"Store_Revenue", 'store_sales'[Store Revenue],
+			"Catalog_Revenue", 'catalog_sales'[Catalog Revenue]
+		)
+	VAR __DS0Primary = TOPN(102, SUMMARIZE(__DS0Core, 'date_dim'[d_year]), 'date_dim'[d_year], 1)
+	VAR __DS0Secondary =
+		TOPN(102, SUMMARIZE(__DS0Core, 'date_dim'[d_moy], [IsGrandTotalColumnTotal]), [IsGrandTotalColumnTotal], 1, 'date_dim'[d_moy], 1)
+	VAR __DS0BodyLimited =
+		NATURALLEFTOUTERJOIN(
+			__DS0Primary,
+			SUBSTITUTEWITHINDEX(__DS0Core, "ColumnIndex", __DS0Secondary, [IsGrandTotalColumnTotal], ASC, 'date_dim'[d_moy], ASC)
+		)
+EVALUATE
+	__DS0Secondary
+ORDER BY
+	[IsGrandTotalColumnTotal], 'date_dim'[d_moy]
+EVALUATE
+	__DS0BodyLimited
+ORDER BY
+	'date_dim'[d_year], [ColumnIndex]

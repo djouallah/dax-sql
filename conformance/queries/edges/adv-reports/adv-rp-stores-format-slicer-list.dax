@@ -1,0 +1,8 @@
+// note: stores page, Format list slicer: VALUES of a column with "", a missing value and the profile-less stores' blank
+DEFINE
+	VAR __DS0Core = SUMMARIZECOLUMNS('StoreProfile'[Format])
+	VAR __DS0PrimaryWindowed = TOPN(101, __DS0Core, 'StoreProfile'[Format], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	'StoreProfile'[Format]

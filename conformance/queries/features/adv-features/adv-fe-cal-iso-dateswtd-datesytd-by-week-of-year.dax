@@ -1,0 +1,9 @@
+// note: DATESYTD of the ISO week calendar grouped by Week of Year (the weekOfYear unit) across both week years
+EVALUATE
+	SUMMARIZECOLUMNS(
+		'Date'[Week of Year],
+		"Sales", [Sales Amount],
+		"Week YTD", [Sales Week YTD],
+		"ytd days", COUNTROWS(DATESYTD('ISO Week Calendar'))
+	)
+ORDER BY 'Date'[Week of Year]

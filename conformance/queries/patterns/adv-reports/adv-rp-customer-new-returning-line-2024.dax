@@ -1,0 +1,16 @@
+// note: customer page, line chart by Year Month of 2024: new, returning and new customers' sales
+DEFINE
+	VAR __DS0FilterTable = TREATAS({2024}, 'Date'[Year])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			'Date'[Year Month],
+			__DS0FilterTable,
+			"Customers_New", 'Sales'[Customers New],
+			"Customers_Returning", 'Sales'[Customers Returning],
+			"Customers_New_Sales", 'Sales'[Customers New Sales]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(3502, __DS0Core, 'Date'[Year Month], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	'Date'[Year Month]

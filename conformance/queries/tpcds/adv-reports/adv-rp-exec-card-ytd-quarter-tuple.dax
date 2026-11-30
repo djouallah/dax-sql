@@ -1,0 +1,5 @@
+// note: executive page, YTD card under a Year > Quarter hierarchy slicer with 2025 Q3 picked: TREATAS of a (year, quarter) tuple, TOTALYTD up to the quarter's last date
+DEFINE
+	VAR __DS0FilterTable = TREATAS({(2025, 3)}, 'date_dim'[d_year], 'date_dim'[d_qoy])
+EVALUATE
+	SUMMARIZECOLUMNS(__DS0FilterTable, "Store_Revenue_YTD", IGNORE('store_sales'[Store Revenue YTD]))

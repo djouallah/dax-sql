@@ -1,0 +1,9 @@
+// note: RANKX and INDEX over the Axis column: by its own text and by its sort-by column
+EVALUATE
+	ADDCOLUMNS(
+		VALUES('Axis'[Axis]),
+		"rank text", RANKX(ALL('Axis'[Axis]), CALCULATE(SELECTEDVALUE('Axis'[Axis])), , ASC),
+		"rank order", RANKX(ALL('Axis'[Axis]), CALCULATE(MIN('Axis'[Axis Order])), , ASC),
+		"next default", SELECTCOLUMNS(OFFSET(1, ALL('Axis'[Axis])), "a", 'Axis'[Axis])
+	)
+ORDER BY 'Axis'[Axis]

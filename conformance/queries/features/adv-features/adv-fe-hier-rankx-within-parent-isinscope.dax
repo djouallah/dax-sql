@@ -1,0 +1,15 @@
+// note: a rank within the parent level chosen by ISINSCOPE: products within subcategory, subcategories within category, in a rollup
+DEFINE
+	MEASURE Sales[Rank In Parent] =
+		SWITCH(
+			TRUE(),
+			ISINSCOPE(Product[Product]), RANKX(ALL(Product[Product]), [Sales Amount], , DESC, DENSE),
+			ISINSCOPE(Product[Subcategory]), RANKX(ALL(Product[Subcategory]), [Sales Amount], , DESC, DENSE),
+			ISINSCOPE(Product[Category]), RANKX(ALL(Product[Category]), [Sales Amount], , DESC, DENSE)
+		)
+EVALUATE
+	SUMMARIZECOLUMNS(
+		ROLLUPADDISSUBTOTAL(Product[Category], "TC", Product[Subcategory], "TS", Product[Product], "TP"),
+		"Sales", [Sales Amount], "Rank", [Rank In Parent]
+	)
+ORDER BY [TC] DESC, Product[Category], [TS] DESC, Product[Subcategory], [TP] DESC, Product[Product]

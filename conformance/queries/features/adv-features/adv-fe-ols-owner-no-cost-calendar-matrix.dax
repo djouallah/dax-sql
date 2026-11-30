@@ -1,0 +1,5 @@
+// note: Owner No Cost (row filter and hidden Cost in one role): YTD and WTD over the kept stores by Quarter Name
+// roles: Owner No Cost
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Quarter Name], "Sales", [Sales Amount], "YTD", [Sales YTD], "short", CALCULATE([Sales Short], Fmt[Fmt] = "Formatted"))
+ORDER BY 'Date'[Quarter Name]

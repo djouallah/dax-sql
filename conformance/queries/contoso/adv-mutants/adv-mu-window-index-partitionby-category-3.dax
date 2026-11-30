@@ -1,0 +1,3 @@
+// note: mutant of window-index-partitionby-category: ordered by an added measure column (quantity) with the name as tie-breaker; the unsold product has a blank
+EVALUATE INDEX(1, ADDCOLUMNS(ALL(Product[Name], Product[CategoryKey]), "q", [Quantity]), ORDERBY([q], ASC, Product[Name], ASC), PARTITIONBY(Product[CategoryKey]))
+ORDER BY Product[CategoryKey]

@@ -1,0 +1,9 @@
+// note: a year-to-date running total with WINDOW PARTITIONBY Year ORDERBY Month Name (alphabetical) against ORDERBY Month Number, beside the calendar YTD
+EVALUATE
+	SUMMARIZECOLUMNS(
+		'Date'[Year], 'Date'[Month Name], 'Date'[Month Number],
+		"Sales", [Sales Amount],
+		"by name", SUMX(WINDOW(1, ABS, 0, REL, SUMMARIZE(ALLSELECTED('Date'), 'Date'[Year], 'Date'[Month Name], 'Date'[Month Number]), ORDERBY('Date'[Month Name], ASC), PARTITIONBY('Date'[Year])), [Sales Amount]),
+		"by number", SUMX(WINDOW(1, ABS, 0, REL, SUMMARIZE(ALLSELECTED('Date'), 'Date'[Year], 'Date'[Month Name], 'Date'[Month Number]), ORDERBY('Date'[Month Number], ASC), PARTITIONBY('Date'[Year])), [Sales Amount])
+	)
+ORDER BY 'Date'[Year], 'Date'[Month Number]

@@ -1,0 +1,7 @@
+// note: PARALLELPERIOD with the ISO week calendar by week interval (a week back) and by year, at day grain in 2025-W03
+DEFINE
+	MEASURE Sales[PP Week] = CALCULATE([Sales Amount], PARALLELPERIOD('ISO Week Calendar', -1, WEEK))
+	MEASURE Sales[PP Year] = CALCULATE([Sales Amount], PARALLELPERIOD('ISO Week Calendar', -1, YEAR))
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Date], TREATAS({202503}, 'Date'[Week]), "Sales", [Sales Amount], "PP week", [PP Week], "PP year", [PP Year])
+ORDER BY 'Date'[Date]

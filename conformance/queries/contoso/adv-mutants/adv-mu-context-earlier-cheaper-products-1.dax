@@ -1,0 +1,5 @@
+// note: mutant of context-earlier-cheaper-products: EARLIER on two columns: cheaper products of the same color, over the whole Product table
+EVALUATE SELECTCOLUMNS(Product, "k", Product[ProductKey], "c", Product[Color],
+    "sameColorCheaper", COUNTROWS(FILTER(Product, Product[Color] = EARLIER(Product[Color]) && Product[Price] < EARLIER(Product[Price]))),
+    "transitionTrap", COUNTROWS(FILTER(ALL(Product), Product[Price] < CALCULATE(MAX(Product[Price])))))
+ORDER BY [k]

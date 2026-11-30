@@ -1,0 +1,10 @@
+// note: Signed In France keeps one country: at the grand total SELECTEDVALUE(Store[Country]) is France, so Sales Local's total takes the euro format
+// roles: Signed In France
+EVALUATE
+	SUMMARIZECOLUMNS(
+		ROLLUPADDISSUBTOTAL(Store[City], "T"),
+		"country", SELECTEDVALUE(Store[Country]),
+		"format", CALCULATE([Sales Local], Fmt[Fmt] = "Format String"),
+		"formatted", CALCULATE([Sales Local], Fmt[Fmt] = "Formatted")
+	)
+ORDER BY [T] DESC, Store[City]

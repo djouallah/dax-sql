@@ -1,0 +1,12 @@
+// note: mutant of time-best-month-per-fiscal-year: the two worst months (ascending): months without sales, a blank measure, come first
+EVALUATE
+GENERATE(
+    VALUES('Date'[Fiscal Year]),
+    TOPN(
+        2,
+        ADDCOLUMNS(CALCULATETABLE(VALUES('Date'[Year Month])), "Sales", [Sales Amount]),
+        [Sales], ASC,
+        'Date'[Year Month], ASC
+    )
+)
+ORDER BY 'Date'[Fiscal Year], 'Date'[Year Month]

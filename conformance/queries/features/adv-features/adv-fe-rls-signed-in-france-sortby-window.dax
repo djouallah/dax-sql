@@ -1,0 +1,9 @@
+// note: Signed In France with a running total over Month Name ordered by its sort-by column
+// roles: Signed In France
+EVALUATE
+	SUMMARIZECOLUMNS(
+		'Date'[Month Name], 'Date'[Month Number],
+		"Sales", [Sales Amount],
+		"running", SUMX(WINDOW(1, ABS, 0, REL, SUMMARIZE(ALLSELECTED('Date'), 'Date'[Month Name], 'Date'[Month Number]), ORDERBY('Date'[Month Number], ASC)), [Sales Amount])
+	)
+ORDER BY 'Date'[Month Number]

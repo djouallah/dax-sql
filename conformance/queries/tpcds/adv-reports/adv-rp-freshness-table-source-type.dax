@@ -1,0 +1,15 @@
+// note: data freshness page, table by source type with files, rows, first and last archive time, a total row
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('stg_tpcds_archive_log'[source_type], "IsGrandTotalRowTotal"),
+			"Archive_Files", 'stg_tpcds_archive_log'[Archive Files],
+			"Archive_Source_Rows", 'stg_tpcds_archive_log'[Archive Source Rows],
+			"MinArchivedAt", CALCULATE(MIN('stg_tpcds_archive_log'[archived_at])),
+			"MaxArchivedAt", CALCULATE(MAX('stg_tpcds_archive_log'[archived_at]))
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'stg_tpcds_archive_log'[source_type], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'stg_tpcds_archive_log'[source_type]

@@ -1,0 +1,15 @@
+// note: products page, scatter by product: total weight (RELATED weight, a 2.2e11 kg container ship) on x, sales on y, average list price as the size
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			'Product'[ProductKey],
+			'Product'[Product],
+			"Total_Weight", 'Sales'[Total Weight],
+			"Sales_Amount", 'Sales'[Sales Amount],
+			"AverageList_Price", CALCULATE(AVERAGE('Product'[List Price]))
+		)
+	VAR __DS0PrimaryWindowed = TOPN(3500, __DS0Core, 'Product'[ProductKey], 1, 'Product'[Product], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	'Product'[ProductKey], 'Product'[Product]

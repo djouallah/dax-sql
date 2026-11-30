@@ -1,0 +1,5 @@
+// note: Signed In France with the ISO week-to-date by date over 2025-W01 (the week straddling the year end)
+// roles: Signed In France
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Date], TREATAS({202501}, 'Date'[Week]), "Sales", [Sales Amount], "WTD", [Sales WTD], "Week YTD", [Sales Week YTD])
+ORDER BY 'Date'[Date]

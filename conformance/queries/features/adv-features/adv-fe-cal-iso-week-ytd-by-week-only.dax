@@ -1,0 +1,4 @@
+// note: TOTALYTD with the ISO week calendar by week, alone (no Gregorian measure): the week year resets the total
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Week Year], 'Date'[Week], "Sales", [Sales Amount], "Week YTD", [Sales Week YTD])
+ORDER BY 'Date'[Week]

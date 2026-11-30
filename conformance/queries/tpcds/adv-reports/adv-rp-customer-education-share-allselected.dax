@@ -1,0 +1,12 @@
+// note: customer page, 100% bar per education status: a report measure of the share of ALLSELECTED revenue under a marital status slicer (S) and a Year slicer
+DEFINE
+	MEASURE 'store_sales'[Share of Selected] = DIVIDE([Store Revenue], CALCULATE([Store Revenue], ALLSELECTED()))
+	VAR __DS0FilterTable = TREATAS({"S"}, 'customer_demographics'[cd_marital_status])
+	VAR __DS0FilterTable2 = TREATAS({2024}, 'date_dim'[d_year])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS('customer_demographics'[cd_education_status], __DS0FilterTable, __DS0FilterTable2, "Store_Revenue", 'store_sales'[Store Revenue], "Share_of_Selected", 'store_sales'[Share of Selected])
+	VAR __DS0PrimaryWindowed = TOPN(1001, __DS0Core, [Store_Revenue], 0, 'customer_demographics'[cd_education_status], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[Store_Revenue] DESC, 'customer_demographics'[cd_education_status]

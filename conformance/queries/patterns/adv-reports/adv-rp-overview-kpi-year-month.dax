@@ -1,0 +1,12 @@
+// note: overview page, KPI visual: trend on Year Month for 2024, the goal the same period last year; the trend query then the indicator row
+DEFINE
+	VAR __DS0FilterTable = TREATAS({2024}, 'Date'[Year])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS('Date'[Year Month], __DS0FilterTable, "Sales_Amount", 'Sales'[Sales Amount], "Sales_PY_SPLY", 'Sales'[Sales PY SPLY])
+	VAR __DS0PrimaryWindowed = TOPN(3502, __DS0Core, 'Date'[Year Month], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	'Date'[Year Month]
+EVALUATE
+	SUMMARIZECOLUMNS(__DS0FilterTable, "Sales_Amount", 'Sales'[Sales Amount], "Sales_PY_SPLY", 'Sales'[Sales PY SPLY])

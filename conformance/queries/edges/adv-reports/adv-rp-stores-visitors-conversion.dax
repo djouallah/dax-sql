@@ -1,0 +1,16 @@
+// note: stores page, table of stores with implicit sums of visitors (StoreVisit) and square meters, a report measure of sales per square meter (a store with 0 m2 divides by zero)
+DEFINE
+	MEASURE 'Sales'[Sales per m2] = DIVIDE([Sales Amount], SUM('Store'[Square Meters]))
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Store'[Store], "IsGrandTotalRowTotal"),
+			"SumVisitors", CALCULATE(SUM('StoreVisit'[Visitors])),
+			"SumSquare_Meters", CALCULATE(SUM('Store'[Square Meters])),
+			"Sales_Amount", 'Sales'[Sales Amount],
+			"Sales_per_m2", 'Sales'[Sales per m2]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, [Sales_Amount], 0, 'Store'[Store], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, [Sales_Amount] DESC, 'Store'[Store]

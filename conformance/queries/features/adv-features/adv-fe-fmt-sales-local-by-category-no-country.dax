@@ -1,0 +1,7 @@
+// note: Sales Local by Category with no country filter (the default format), then under a France slicer (the euro format)
+EVALUATE
+	SUMMARIZECOLUMNS(Product[Category], "formatted", CALCULATE([Sales Local], Fmt[Fmt] = "Formatted"))
+ORDER BY Product[Category]
+EVALUATE
+	SUMMARIZECOLUMNS(Product[Category], TREATAS({"France"}, Store[Country]), "formatted", CALCULATE([Sales Local], Fmt[Fmt] = "Formatted"))
+ORDER BY Product[Category]

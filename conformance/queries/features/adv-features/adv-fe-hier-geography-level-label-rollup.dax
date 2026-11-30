@@ -1,0 +1,10 @@
+// note: a Geography level label from ISINSCOPE per level in a Country > City > Store rollup, with the store count under each node
+DEFINE
+	MEASURE Sales[Geo Level] = SWITCH(TRUE(), ISINSCOPE(Store[Store]), "Store", ISINSCOPE(Store[City]), "City", ISINSCOPE(Store[Country]), "Country", "Total")
+	MEASURE Sales[Stores] = COUNTROWS(Store)
+EVALUATE
+	SUMMARIZECOLUMNS(
+		ROLLUPADDISSUBTOTAL(Store[Country], "T0", Store[City], "T1", Store[Store], "T2"),
+		"level", [Geo Level], "stores", [Stores], "Sales", [Sales Amount]
+	)
+ORDER BY [T0] DESC, Store[Country], [T1] DESC, Store[City], [T2] DESC, Store[Store]

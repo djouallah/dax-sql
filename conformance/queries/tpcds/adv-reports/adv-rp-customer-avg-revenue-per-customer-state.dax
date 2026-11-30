@@ -1,0 +1,11 @@
+// note: customer page, bar chart of average store revenue per customer by customer address state, from a report measure AVERAGEX over the customer keys
+DEFINE
+	MEASURE 'store_sales'[Avg Revenue per Customer] = AVERAGEX(VALUES('store_sales'[ss_customer_sk]), [Store Revenue])
+	VAR __DS0FilterTable = TREATAS({2025, 2026}, 'date_dim'[d_year])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS('customer_address'[ca_state], __DS0FilterTable, "Avg_Revenue_per_Customer", 'store_sales'[Avg Revenue per Customer], "Store_Distinct_Customers", 'store_sales'[Store Distinct Customers])
+	VAR __DS0PrimaryWindowed = TOPN(1001, __DS0Core, [Avg_Revenue_per_Customer], 0, 'customer_address'[ca_state], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[Avg_Revenue_per_Customer] DESC, 'customer_address'[ca_state]

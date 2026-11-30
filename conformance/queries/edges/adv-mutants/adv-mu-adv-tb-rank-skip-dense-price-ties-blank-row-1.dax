@@ -1,0 +1,5 @@
+// note: mutant of adv-tb-rank-skip-dense-price-ties-blank-row: ascending, the blank row placed LAST for SKIP and FIRST for DENSE
+EVALUATE ADDCOLUMNS(ALL(Product[ProductKey], Product[List Price]),
+    "skip", RANK(SKIP, ALL(Product[ProductKey], Product[List Price]), ORDERBY(Product[List Price], ASC), LAST),
+    "dense", RANK(DENSE, ALL(Product[ProductKey], Product[List Price]), ORDERBY(Product[List Price], ASC), FIRST))
+ORDER BY [skip], Product[ProductKey]

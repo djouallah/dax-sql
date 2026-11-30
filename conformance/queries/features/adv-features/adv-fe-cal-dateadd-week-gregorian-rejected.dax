@@ -1,0 +1,4 @@
+// note: DATEADD by WEEK with the Gregorian calendar, which has no week category
+// expect: error
+EVALUATE
+	ROW("x", CALCULATE([Sales Amount], DATEADD('Gregorian Calendar', -1, WEEK)))

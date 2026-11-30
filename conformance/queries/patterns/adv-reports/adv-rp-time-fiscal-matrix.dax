@@ -1,0 +1,15 @@
+// note: time page, matrix Fiscal Year > Fiscal Quarter with subtotals: fiscal YTD (DATESYTD with 6/30), the manual fiscal YTD, the manual fiscal PY
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Date'[Fiscal Year], "IsGrandTotalRowTotal", 'Date'[Fiscal Quarter], "IsDM1Total"),
+			"Sales_Amount", 'Sales'[Sales Amount],
+			"Sales_Fiscal_YTD", 'Sales'[Sales Fiscal YTD],
+			"Sales_Fiscal_YTD_Manual", 'Sales'[Sales Fiscal YTD Manual],
+			"Sales_Fiscal_PY_Manual", 'Sales'[Sales Fiscal PY Manual]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'Date'[Fiscal Year], 1, [IsDM1Total], 0, 'Date'[Fiscal Quarter], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Date'[Fiscal Year], [IsDM1Total] DESC, 'Date'[Fiscal Quarter]

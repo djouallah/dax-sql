@@ -1,0 +1,4 @@
+// note: mutant of relationships-empty-string-vs-null-store-key: grouped by Store[StoreKey]: the unknown, empty and NULL keys of both facts land in Store's blank row
+EVALUATE
+SUMMARIZECOLUMNS(Store[StoreKey], "Lines", [Lines], "Visitors", SUM(StoreVisit[Visitors]), "Visit Rows", COUNTROWS(StoreVisit))
+ORDER BY Store[StoreKey]

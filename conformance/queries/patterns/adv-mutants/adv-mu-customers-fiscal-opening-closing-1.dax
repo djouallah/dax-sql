@@ -1,0 +1,13 @@
+// note: mutant of customers-fiscal-opening-closing: the fiscal year ends 3/31 instead of 6/30
+DEFINE
+    MEASURE Sales[Cust2 FY Opening To Date] = OPENINGBALANCEYEAR([Customers To Date], 'Date'[Date], "3/31")
+    MEASURE Sales[Cust2 FY Closing To Date] = CLOSINGBALANCEYEAR([Customers To Date], 'Date'[Date], "3/31")
+EVALUATE
+SUMMARIZECOLUMNS(
+    'Date'[Fiscal Year],
+    'Date'[Fiscal Quarter],
+    "To Date", [Customers To Date],
+    "Opening", [Cust2 FY Opening To Date],
+    "Closing", [Cust2 FY Closing To Date]
+)
+ORDER BY 'Date'[Fiscal Year], 'Date'[Fiscal Quarter]

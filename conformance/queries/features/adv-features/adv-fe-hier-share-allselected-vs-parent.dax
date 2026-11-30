@@ -1,0 +1,11 @@
+// note: Share of Parent against a share of ALLSELECTED, by Subcategory under a Category slicer and a Color filter
+DEFINE
+	MEASURE Sales[Share Selected] = DIVIDE([Sales Amount], CALCULATE([Sales Amount], ALLSELECTED(Product)))
+EVALUATE
+	SUMMARIZECOLUMNS(
+		ROLLUPADDISSUBTOTAL(Product[Subcategory], "TS"),
+		TREATAS({"Bikes", "Accessories"}, Product[Category]),
+		TREATAS({"Red", "Black", "White"}, Product[Color]),
+		"Sales", [Sales Amount], "Share", [Share of Parent], "Share Selected", [Share Selected]
+	)
+ORDER BY [TS] DESC, Product[Subcategory]

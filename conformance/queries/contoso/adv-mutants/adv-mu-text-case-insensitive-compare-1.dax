@@ -1,0 +1,6 @@
+// note: mutant of text-case-insensitive-compare: case-different names and accents: a CALCULATE predicate, LOOKUPVALUE, CONTAINSROW and IN of a column, and "e" against "é"
+EVALUATE ROW("pred", CALCULATE(COUNTROWS(Product), Product[Name] = "JERSEY"),
+    "accent", "e" = "é", "accentLt", "é" < "f",
+    "lookup", LOOKUPVALUE(Product[Price], Product[Name], "ROAD BIKE"),
+    "containsrow", CONTAINSROW(VALUES(Product[Color]), "rEd"),
+    "in", "RED" IN VALUES(Product[Color]))

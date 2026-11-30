@@ -1,0 +1,3 @@
+// note: mutant of grouping-by-category-snowflake: a second grouping column from Customer, and Returned, which the customer does not filter
+EVALUATE SUMMARIZECOLUMNS(Category[Category], Customer[City], "s", [Sales Amount], "r", [Returned])
+ORDER BY Category[Category], Customer[City]

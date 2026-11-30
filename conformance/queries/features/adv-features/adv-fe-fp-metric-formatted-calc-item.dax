@@ -1,0 +1,10 @@
+// note: the Metric measure (no format string) and the measures it switches to, through the Fmt items, by Metric
+EVALUATE
+	SUMMARIZECOLUMNS(
+		Metric[Metric Order], Metric[Metric],
+		"v", [Metric],
+		"format", CALCULATE([Metric], Fmt[Fmt] = "Format String"),
+		"formatted", CALCULATE([Metric], Fmt[Fmt] = "Formatted"),
+		"thousands", CALCULATE([Metric], Fmt[Fmt] = "Thousands")
+	)
+ORDER BY Metric[Metric Order]

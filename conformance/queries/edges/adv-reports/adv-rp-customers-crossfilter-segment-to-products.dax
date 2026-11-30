@@ -1,0 +1,16 @@
+// note: customers page, product table cross-filtered by a click on the Wholesale segment bar: the customer filter reaches Product through Sales only for measures
+DEFINE
+	VAR __DS0FilterTable = TREATAS({"Wholesale"}, 'Customer'[Segment])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL(ROLLUPGROUP('Product'[ProductKey], 'Product'[Product]), "IsGrandTotalRowTotal"),
+			__DS0FilterTable,
+			"Sales_Amount", 'Sales'[Sales Amount],
+			"Customers", 'Sales'[Customers],
+			"SumUnits_Sold", CALCULATE(SUM('Product'[Units Sold]))
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'Product'[ProductKey], 1, 'Product'[Product], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Product'[ProductKey], 'Product'[Product]

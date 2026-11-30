@@ -1,0 +1,12 @@
+// note: the text a Formatted item returns used in arithmetic-free text functions: LEN and RIGHT of it, by country
+DEFINE
+	MEASURE Sales[Local Text] = CALCULATE([Sales Local], Fmt[Fmt] = "Formatted")
+EVALUATE
+	SUMMARIZECOLUMNS(
+		Store[Country],
+		"text", [Local Text],
+		"len", LEN([Local Text]),
+		"last", RIGHT([Local Text], 1),
+		"upper", UPPER([Local Text] & " total")
+	)
+ORDER BY Store[Country]

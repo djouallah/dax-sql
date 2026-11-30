@@ -1,0 +1,11 @@
+// note: the dates PREVIOUSWEEK, NEXTWEEK and PREVIOUSDAY of the ISO week calendar return for 2025-W01
+EVALUATE
+	CALCULATETABLE(
+		ROW(
+			"prev week", CONCATENATEX(PREVIOUSWEEK('ISO Week Calendar'), FORMAT('Date'[Date], "yyyy-mm-dd"), ",", 'Date'[Date], ASC),
+			"next week first", MINX(NEXTWEEK('ISO Week Calendar'), 'Date'[Date]),
+			"prev day", MINX(PREVIOUSDAY('ISO Week Calendar'), 'Date'[Date]),
+			"next day", MINX(NEXTDAY('ISO Week Calendar'), 'Date'[Date])
+		),
+		'Date'[Week] = 202501
+	)

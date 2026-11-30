@@ -1,0 +1,12 @@
+// note: executive page, multi-row card of five measures across both channels under a Year slicer of two years
+DEFINE
+	VAR __DS0FilterTable = TREATAS({2025, 2026}, 'date_dim'[d_year])
+EVALUATE
+	SUMMARIZECOLUMNS(
+		__DS0FilterTable,
+		"Store_Revenue", 'store_sales'[Store Revenue],
+		"Store_Net_Profit", 'store_sales'[Store Net Profit],
+		"Store_Distinct_Customers", 'store_sales'[Store Distinct Customers],
+		"Catalog_Revenue", 'catalog_sales'[Catalog Revenue],
+		"Catalog_Net_Profit", 'catalog_sales'[Catalog Net Profit]
+	)

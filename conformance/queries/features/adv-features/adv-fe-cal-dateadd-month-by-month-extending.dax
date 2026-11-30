@@ -1,0 +1,8 @@
+// note: DATEADD with the Gregorian calendar a month back by month, precise against extending against end-aligned, as sales
+DEFINE
+	MEASURE Sales[PM Precise] = CALCULATE([Sales Amount], DATEADD('Gregorian Calendar', -1, MONTH, PRECISE))
+	MEASURE Sales[PM Extending] = CALCULATE([Sales Amount], DATEADD('Gregorian Calendar', -1, MONTH, EXTENDING))
+	MEASURE Sales[PM Endaligned] = CALCULATE([Sales Amount], DATEADD('Gregorian Calendar', -1, MONTH, ENDALIGNED))
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Month], "Sales", [Sales Amount], "precise", [PM Precise], "extending", [PM Extending], "endaligned", [PM Endaligned])
+ORDER BY 'Date'[Month]

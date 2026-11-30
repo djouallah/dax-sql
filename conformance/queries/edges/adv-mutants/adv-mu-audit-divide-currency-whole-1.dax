@@ -1,0 +1,4 @@
+// note: mutant of audit-divide-currency-whole: per product row: a fixed decimal divided by 3, by a double weight, and by zero with an alternate
+EVALUATE
+SELECTCOLUMNS(Product, "k", Product[ProductKey], "Third", DIVIDE(Product[List Price], 3), "Per Weight", DIVIDE(Product[List Price], Product[Weight]), "Zero", DIVIDE(Product[List Price], Product[List Price] - Product[List Price], -1))
+ORDER BY [k]

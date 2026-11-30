@@ -1,0 +1,13 @@
+// note: mutant of iterators-one-to-one-profile-format-sumx-related: under the Europe role, which reaches StoreProfile through Store and the both-directions one-to-one
+// roles: Europe
+EVALUATE
+SUMMARIZECOLUMNS(
+    StoreProfile[Format],
+    "Format Is Blank", ISBLANK(SELECTEDVALUE(StoreProfile[Format])),
+    "Stores", COUNTROWS(Store),
+    "Profiles", COUNTROWS(StoreProfile),
+    "Lines", [Lines],
+    "Lines Times Floors", SUMX(Store, [Lines] * RELATED(StoreProfile[Floors])),
+    "Managers", CONCATENATEX(StoreProfile, StoreProfile[Manager], ", ", StoreProfile[StoreKey], ASC)
+)
+ORDER BY StoreProfile[Format], [Format Is Blank]

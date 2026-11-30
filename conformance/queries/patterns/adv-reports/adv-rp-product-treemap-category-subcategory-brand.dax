@@ -1,0 +1,9 @@
+// note: product page, treemap Category > Subcategory as the group, Brand as the details: three grouped columns, the largest tiles first
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS('Category'[Category], 'Subcategory'[Subcategory], 'Product'[Brand], "Sales_Amount", 'Sales'[Sales Amount])
+	VAR __DS0PrimaryWindowed = TOPN(1001, __DS0Core, [Sales_Amount], 0, 'Category'[Category], 1, 'Subcategory'[Subcategory], 1, 'Product'[Brand], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[Sales_Amount] DESC, 'Category'[Category], 'Subcategory'[Subcategory], 'Product'[Brand]

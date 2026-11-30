@@ -1,0 +1,9 @@
+// note: Sales Local formatted in a Geography rollup: Country rows take their format, City and Store rows their country's, the total the default
+EVALUATE
+	SUMMARIZECOLUMNS(
+		ROLLUPADDISSUBTOTAL(Store[Country], "T0", Store[City], "T1"),
+		TREATAS({"Formatted"}, Fmt[Fmt]),
+		"local", [Sales Local],
+		"short", [Sales Short]
+	)
+ORDER BY [T0] DESC, Store[Country], [T1] DESC, Store[City]

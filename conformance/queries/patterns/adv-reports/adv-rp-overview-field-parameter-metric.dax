@@ -1,0 +1,16 @@
+// note: overview page, bar chart driven by the Metric field parameter with Margin picked: Power BI sends the picked measure plus the parameter's filter; the rank-by-metric measure reads the selection
+DEFINE
+	VAR __DS0FilterTable = TREATAS({"Margin"}, 'Metric'[Metric])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			'Category'[Category],
+			__DS0FilterTable,
+			"Margin", 'Sales'[Margin],
+			"Category_Rank_By_Metric", 'Sales'[Category Rank By Metric],
+			"Visual_Metric_Value", 'Sales'[Visual Metric Value]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(1001, __DS0Core, [Margin], 0, 'Category'[Category], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[Margin] DESC, 'Category'[Category]

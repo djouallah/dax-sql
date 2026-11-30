@@ -1,0 +1,11 @@
+// note: DATEADD with the ISO week calendar a week back from Thursday to Sunday of 2025-W02, each extension and truncation
+EVALUATE
+	CALCULATETABLE(
+		ROW(
+			"precise", CONCATENATEX(DATEADD('ISO Week Calendar', -1, WEEK, PRECISE), FORMAT('Date'[Date], "mm-dd"), ",", 'Date'[Date], ASC),
+			"extended", CONCATENATEX(DATEADD('ISO Week Calendar', -1, WEEK, EXTENDING), FORMAT('Date'[Date], "mm-dd"), ",", 'Date'[Date], ASC),
+			"endaligned", CONCATENATEX(DATEADD('ISO Week Calendar', -1, WEEK, ENDALIGNED), FORMAT('Date'[Date], "mm-dd"), ",", 'Date'[Date], ASC),
+			"anchored", CONCATENATEX(DATEADD('ISO Week Calendar', -1, WEEK, PRECISE, ANCHORED), FORMAT('Date'[Date], "mm-dd"), ",", 'Date'[Date], ASC)
+		),
+		DATESBETWEEN('Date'[Date], DATE(2025, 1, 9), DATE(2025, 1, 12))
+	)

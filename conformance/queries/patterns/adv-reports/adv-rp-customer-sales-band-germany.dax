@@ -1,0 +1,18 @@
+// note: customer page, customer table under a Country slicer (Germany) and Year slicer (2024): the customer's sales band, first purchase date and sales, sorted by sales
+DEFINE
+	VAR __DS0FilterTable = TREATAS({"Germany"}, 'Customer'[Country])
+	VAR __DS0FilterTable2 = TREATAS({2024}, 'Date'[Year])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			'Customer'[Customer],
+			__DS0FilterTable,
+			__DS0FilterTable2,
+			"Sales_Amount", 'Sales'[Sales Amount],
+			"Customer_Sales_Band", 'Sales'[Customer Sales Band],
+			"Customer_First_Purchase", 'Sales'[Customer First Purchase]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [Sales_Amount], 0, 'Customer'[Customer], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[Sales_Amount] DESC, 'Customer'[Customer]

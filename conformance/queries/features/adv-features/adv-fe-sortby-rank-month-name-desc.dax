@@ -1,0 +1,8 @@
+// note: RANK with ORDERBY Month Name DESC and with ORDERBY Month Number DESC over the same relation
+EVALUATE
+	ADDCOLUMNS(
+		SUMMARIZE('Date', 'Date'[Month Name], 'Date'[Month Number]),
+		"by name desc", RANK(DENSE, SUMMARIZE(ALL('Date'), 'Date'[Month Name], 'Date'[Month Number]), ORDERBY('Date'[Month Name], DESC)),
+		"by number desc", RANK(DENSE, SUMMARIZE(ALL('Date'), 'Date'[Month Name], 'Date'[Month Number]), ORDERBY('Date'[Month Number], DESC))
+	)
+ORDER BY 'Date'[Month Number]

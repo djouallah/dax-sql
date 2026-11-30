@@ -1,0 +1,4 @@
+// note: mutant of window-offset-previous-month: OFFSET(-1) ordered by month and partitioned by year: January has no previous month
+EVALUATE SUMMARIZECOLUMNS('Date'[Year], 'Date'[Month], "s", [Sales Amount],
+    "prev", CALCULATE([Sales Amount], OFFSET(-1, ALLSELECTED('Date'[Year], 'Date'[Month]), ORDERBY('Date'[Month], ASC), PARTITIONBY('Date'[Year]))))
+ORDER BY 'Date'[Year], 'Date'[Month]

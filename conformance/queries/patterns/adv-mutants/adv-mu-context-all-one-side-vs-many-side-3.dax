@@ -1,0 +1,9 @@
+// note: mutant of context-all-one-side-vs-many-side: ALL(Category) inside an iterator over subcategories (context transition keeps the subcategory)
+EVALUATE
+SUMMARIZECOLUMNS(
+    Category[Category],
+    "Sales", [Sales Amount],
+    "Max Subcategory All Category", MAXX(VALUES(Subcategory[Subcategory]), CALCULATE([Sales Amount], ALL(Category))),
+    "Sum Subcategory All Subcategory", SUMX(VALUES(Subcategory[Subcategory]), CALCULATE([Sales Amount], ALL(Subcategory)))
+)
+ORDER BY Category[Category]

@@ -1,0 +1,14 @@
+// note: store page, table of market managers with an implicit average of the stores' tax percentage next to revenue (an implicit measure over a dimension column)
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('store'[s_market_manager], "IsGrandTotalRowTotal"),
+			"AverageTax", CALCULATE(AVERAGE('store'[s_tax_percentage])),
+			"CountStores", CALCULATE(COUNTA('store'[s_store_name])),
+			"Store_Revenue", 'store_sales'[Store Revenue]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'store'[s_market_manager], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'store'[s_market_manager]

@@ -1,0 +1,10 @@
+// note: ENDOFMONTH with the Gregorian calendar under a filter of two days in February 2024: the month's end, not the filter's
+EVALUATE
+	CALCULATETABLE(
+		ROW(
+			"end", MINX(ENDOFMONTH('Gregorian Calendar'), 'Date'[Date]),
+			"start", MINX(STARTOFMONTH('Gregorian Calendar'), 'Date'[Date]),
+			"end count", COUNTROWS(ENDOFMONTH('Gregorian Calendar'))
+		),
+		DATESBETWEEN('Date'[Date], DATE(2024, 2, 27), DATE(2024, 2, 28))
+	)

@@ -1,0 +1,12 @@
+// note: FORMAT of old dates with named and custom patterns: Long Date, Short Date, dddd, mmmm, yy, q and the week of year
+EVALUATE
+	SELECTCOLUMNS(
+		Edge,
+		"Id", Edge[Id],
+		"long", FORMAT(Edge[Old Date], "Long Date"),
+		"short", FORMAT(Edge[Old Date], "Short Date"),
+		"custom", FORMAT(Edge[Old Date], "ddd d mmm yy"),
+		"q", FORMAT(Edge[Old Date], "q"),
+		"ww", FORMAT(Edge[Old Date], "ww")
+	)
+ORDER BY [Id]

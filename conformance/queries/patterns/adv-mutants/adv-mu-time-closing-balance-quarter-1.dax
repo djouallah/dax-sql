@@ -1,0 +1,11 @@
+// note: mutant of time-closing-balance-quarter: a second grouping column from the product snowflake (Category)
+DEFINE
+    MEASURE Inventory[Snapshot Sum] = SUM(Inventory[On Hand])
+EVALUATE
+SUMMARIZECOLUMNS(
+    'Date'[Year], 'Date'[Quarter], Category[Category],
+    "Summed", [Snapshot Sum],
+    "Closing Month", [Inventory Closing Month],
+    "Last Date", [Inventory Last Date]
+)
+ORDER BY 'Date'[Year], 'Date'[Quarter], Category[Category]

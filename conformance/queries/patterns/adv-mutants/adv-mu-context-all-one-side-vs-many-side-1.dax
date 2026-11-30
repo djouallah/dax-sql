@@ -1,0 +1,11 @@
+// note: mutant of context-all-one-side-vs-many-side: under the Bikes role on Category: ALL(Category) and ALL(Subcategory) cannot reach the other categories
+// roles: Bikes
+EVALUATE
+SUMMARIZECOLUMNS(
+    Category[Category],
+    Subcategory[Subcategory],
+    "Sales", [Sales Amount],
+    "All Category", IF(NOT ISBLANK([Sales Amount]), CALCULATE([Sales Amount], ALL(Category))),
+    "All Subcategory", IF(NOT ISBLANK([Sales Amount]), CALCULATE([Sales Amount], ALL(Subcategory)))
+)
+ORDER BY Category[Category], Subcategory[Subcategory]

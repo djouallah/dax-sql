@@ -1,0 +1,2 @@
+// note: mutant of calcgroups-filter-by-ordinal: the ordinal filter lets two items through (PY and YOY): no item applies
+EVALUATE CALCULATETABLE(ROW("s", [Sales Amount]), FILTER(ALL('Time Calc'), 'Time Calc'[Ordinal] IN {2, 3}), 'Date'[Year] = 2024)

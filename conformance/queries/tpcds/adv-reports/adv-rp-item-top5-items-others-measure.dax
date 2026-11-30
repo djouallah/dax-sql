@@ -1,0 +1,20 @@
+// note: item page, table of brands where a report measure shows the brand's revenue only inside the top 5 (RANKX over ALLSELECTED brands) and an "Others" measure carries the rest; total row included
+DEFINE
+	MEASURE 'store_sales'[Brand Rank] = RANKX(ALLSELECTED('item'[i_brand]), [Store Revenue], , DESC, SKIP)
+	MEASURE 'store_sales'[Top 5 Revenue] = IF(ISINSCOPE('item'[i_brand]), IF([Brand Rank] <= 5, [Store Revenue]), SUMX(FILTER(ALLSELECTED('item'[i_brand]), [Brand Rank] <= 5), [Store Revenue]))
+	MEASURE 'store_sales'[Others Revenue] = IF(ISINSCOPE('item'[i_brand]), IF([Brand Rank] > 5, [Store Revenue]), SUMX(FILTER(ALLSELECTED('item'[i_brand]), [Brand Rank] > 5), [Store Revenue]))
+	VAR __DS0FilterTable = TREATAS({2026}, 'date_dim'[d_year])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('item'[i_brand], "IsGrandTotalRowTotal"),
+			__DS0FilterTable,
+			"Store_Revenue", 'store_sales'[Store Revenue],
+			"Brand_Rank", 'store_sales'[Brand Rank],
+			"Top_5_Revenue", 'store_sales'[Top 5 Revenue],
+			"Others_Revenue", 'store_sales'[Others Revenue]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, [Store_Revenue], 0, 'item'[i_brand], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, [Store_Revenue] DESC, 'item'[i_brand]

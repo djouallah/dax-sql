@@ -1,0 +1,3 @@
+// note: mutant of calcgroups-filter-by-ordinal: grouped by the ordinal column only, not the item name: each row applies its item
+EVALUATE SUMMARIZECOLUMNS('Time Calc'[Ordinal], TREATAS({2024}, 'Date'[Year]), "s", [Sales Amount], "q", [Quantity])
+ORDER BY 'Time Calc'[Ordinal]

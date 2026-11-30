@@ -1,0 +1,4 @@
+// note: mutant of customers-avg-days-between-orders-by-country: grouped by category instead (another table): the customer iteration runs within each category
+EVALUATE
+SUMMARIZECOLUMNS(Category[Category], "Avg Days Between Orders", [Customers Avg Days Between Orders], "Repeat", [Customers Repeat], "Customers", [Customers])
+ORDER BY Category[Category]

@@ -1,0 +1,3 @@
+// note: mutant of time-totalytd-by-month: by quarter under a KEEPFILTERS month filter (1, 5, 7): YTD runs to the last selected day
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Date'[Quarter], "s", [Sales Amount], "ytd", [Sales YTD]), 'Date'[Year] = 2024, KEEPFILTERS('Date'[Month] IN {1, 5, 7}))
+ORDER BY 'Date'[Quarter]

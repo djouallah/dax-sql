@@ -1,0 +1,5 @@
+// note: mutant of customers-avg-days-between-orders-by-country: under the France role, with gender as a second grouping column
+// roles: France
+EVALUATE
+SUMMARIZECOLUMNS(Customer[Country], Customer[Gender], "Avg Days Between Orders", [Customers Avg Days Between Orders], "Customers", [Customers])
+ORDER BY Customer[Country], Customer[Gender]

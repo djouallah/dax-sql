@@ -1,0 +1,8 @@
+// note: SELECTEDVALUE of the hidden fields column under a Metric pick, the Metric measure under an Axis pick (unrelated tables do not filter)
+EVALUATE
+	ROW(
+		"field", CALCULATE(SELECTEDVALUE(Metric[Metric Fields]), Metric[Metric] = "Margin"),
+		"axis field", CALCULATE(SELECTEDVALUE('Axis'[Axis Fields]), 'Axis'[Axis Order] = 4),
+		"metric under axis", CALCULATE([Metric], 'Axis'[Axis] = "City"),
+		"metric count", COUNTROWS(Metric)
+	)

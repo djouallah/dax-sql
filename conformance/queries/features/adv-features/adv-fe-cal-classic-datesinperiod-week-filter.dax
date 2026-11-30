@@ -1,0 +1,6 @@
+// note: column-based DATESINPERIOD 14 days back from each ISO week's last date, by Week Name
+DEFINE
+	MEASURE Sales[C 14D] = CALCULATE([Sales Amount], DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -14, DAY))
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Week Name], "Sales", [Sales Amount], "14 days", [C 14D])
+ORDER BY 'Date'[Week Name]

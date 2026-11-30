@@ -1,0 +1,7 @@
+// note: SAMEPERIODLASTYEAR, PREVIOUSYEAR and NEXTYEAR with the ISO week calendar by week year: 30-31 December 2024 belong to 2025
+DEFINE
+	MEASURE Sales[ISO PrevY] = CALCULATE([Sales Amount], PREVIOUSYEAR('ISO Week Calendar'))
+	MEASURE Sales[ISO NextY] = CALCULATE([Sales Amount], NEXTYEAR('ISO Week Calendar'))
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Week Year], "Sales", [Sales Amount], "SPLY", [Sales PY Weeks], "PY", [ISO PrevY], "NY", [ISO NextY])
+ORDER BY 'Date'[Week Year]

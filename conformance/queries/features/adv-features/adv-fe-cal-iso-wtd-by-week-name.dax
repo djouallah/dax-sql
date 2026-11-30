@@ -1,0 +1,4 @@
+// note: TOTALWTD with the ISO week calendar grouped by Week Name (associated with the week): the whole week
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Week Name], "Sales", [Sales Amount], "WTD", [Sales WTD])
+ORDER BY 'Date'[Week Name]

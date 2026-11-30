@@ -1,0 +1,4 @@
+// note: mutant of rls-paris-many-to-many-target: the role on Product instead: it reaches Sales but not CityTarget
+// roles: RedOnly
+EVALUATE SUMMARIZECOLUMNS(CityTarget[City], "t", [Target Total], "s", [Sales Amount])
+ORDER BY CityTarget[City]

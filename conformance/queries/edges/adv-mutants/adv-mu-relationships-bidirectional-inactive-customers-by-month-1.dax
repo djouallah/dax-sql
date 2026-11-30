@@ -1,0 +1,8 @@
+// note: mutant of relationships-bidirectional-inactive-customers-by-month: the inactive ship-date relationship: customers active by ship month, through the both-directions Customer relationship
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year Month], TREATAS({2024}, 'Date'[Year]),
+    "Lines", [Lines],
+    "Active Customers", COUNTROWS(Customer),
+    "Active By Ship", CALCULATE(COUNTROWS(Customer), USERELATIONSHIP(Sales[Ship Date], 'Date'[Date])),
+    "Shipped", [Shipped Amount])
+ORDER BY 'Date'[Year Month]

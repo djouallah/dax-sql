@@ -1,0 +1,11 @@
+// note: ISINSCOPE inside SUMMARIZE with ROLLUP: the rollup rows of Category and Subcategory, with ISSUBTOTAL
+EVALUATE
+	SUMMARIZE(
+		Sales,
+		ROLLUP(Product[Category], Product[Subcategory]),
+		"Sales", [Sales Amount],
+		"Level", [Level],
+		"sub total", ISSUBTOTAL(Product[Subcategory]),
+		"cat total", ISSUBTOTAL(Product[Category])
+	)
+ORDER BY [cat total], Product[Category], [sub total], Product[Subcategory]

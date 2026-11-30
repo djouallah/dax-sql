@@ -1,0 +1,11 @@
+// note: the Axis parameter with City picked and the Metric parameter with Margin picked: Metric resolves to Margin per city
+DEFINE
+	VAR __DS0FilterTable = TREATAS({"'Store'[City]"}, 'Axis'[Axis Fields])
+	VAR __DS0FilterTable2 = TREATAS({"'Sales'[Margin]"}, 'Metric'[Metric Fields])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL('Store'[City], "IsGrandTotalRowTotal"), __DS0FilterTable, __DS0FilterTable2, "Margin", 'Sales'[Margin], "Metric", 'Sales'[Metric])
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, [Margin], 0, 'Store'[City], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, [Margin] DESC, 'Store'[City]

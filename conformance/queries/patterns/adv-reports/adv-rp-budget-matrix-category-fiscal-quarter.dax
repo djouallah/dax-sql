@@ -1,0 +1,29 @@
+// note: budget page, matrix Category rows and Fiscal Quarter columns for fiscal 2024: budget, sales and budget at valid grain (the many-to-many YearMonth relationship), totals both ways
+DEFINE
+	VAR __DS0FilterTable = TREATAS({2024}, 'Date'[Fiscal Year])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Category'[Category], "IsGrandTotalRowTotal"),
+			ROLLUPADDISSUBTOTAL('Date'[Fiscal Quarter], "IsGrandTotalColumnTotal"),
+			__DS0FilterTable,
+			"Budget_Amount", 'Budget'[Budget Amount],
+			"Sales_Amount", 'Sales'[Sales Amount],
+			"Budget_at_Valid_Grain", 'Budget'[Budget at Valid Grain]
+		)
+	VAR __DS0Primary =
+		TOPN(102, SUMMARIZE(__DS0Core, 'Category'[Category], [IsGrandTotalRowTotal]), [IsGrandTotalRowTotal], 0, 'Category'[Category], 1)
+	VAR __DS0Secondary =
+		TOPN(102, SUMMARIZE(__DS0Core, 'Date'[Fiscal Quarter], [IsGrandTotalColumnTotal]), [IsGrandTotalColumnTotal], 1, 'Date'[Fiscal Quarter], 1)
+	VAR __DS0BodyLimited =
+		NATURALLEFTOUTERJOIN(
+			__DS0Primary,
+			SUBSTITUTEWITHINDEX(__DS0Core, "ColumnIndex", __DS0Secondary, [IsGrandTotalColumnTotal], ASC, 'Date'[Fiscal Quarter], ASC)
+		)
+EVALUATE
+	__DS0Secondary
+ORDER BY
+	[IsGrandTotalColumnTotal], 'Date'[Fiscal Quarter]
+EVALUATE
+	__DS0BodyLimited
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Category'[Category], [ColumnIndex]

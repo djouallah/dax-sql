@@ -1,0 +1,11 @@
+// note: Margin %'s format by its own value: for Lock (blank) and with a query measure that scales margin below 10%
+DEFINE
+	MEASURE Sales[Tenth Margin] = [Margin %] / 10
+EVALUATE
+	SUMMARIZECOLUMNS(
+		Product[Product],
+		"m", [Margin %],
+		"format", CALCULATE([Margin %], Fmt[Fmt] = "Format String"),
+		"tenth formatted", CALCULATE([Tenth Margin], Fmt[Fmt] = "Formatted")
+	)
+ORDER BY Product[Product]

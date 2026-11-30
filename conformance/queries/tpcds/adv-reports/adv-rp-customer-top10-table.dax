@@ -1,0 +1,17 @@
+// note: customer page, table of customer keys with a visual Top N filter (top 10 by revenue, ties broken by key) and their ticket count as an implicit distinct count
+DEFINE
+	VAR __DS0FilterTable =
+		TOPN(10, SUMMARIZECOLUMNS('store_sales'[ss_customer_sk], "Store_Revenue", 'store_sales'[Store Revenue]), [Store_Revenue], 0, 'store_sales'[ss_customer_sk], 1)
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('store_sales'[ss_customer_sk], "IsGrandTotalRowTotal"),
+			__DS0FilterTable,
+			"Store_Revenue", 'store_sales'[Store Revenue],
+			"CountDistinctTickets", CALCULATE(DISTINCTCOUNT('store_sales'[ss_ticket_number])),
+			"Store_Net_Profit", 'store_sales'[Store Net Profit]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, [Store_Revenue], 0, 'store_sales'[ss_customer_sk], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, [Store_Revenue] DESC, 'store_sales'[ss_customer_sk]

@@ -1,0 +1,10 @@
+// note: SAMEPERIODLASTYEAR on the column against the Gregorian calendar's, by date at the end of February 2025
+DEFINE
+	MEASURE Sales[C SPLY] = CALCULATE([Sales Amount], SAMEPERIODLASTYEAR('Date'[Date]))
+	MEASURE Sales[C SPLY Dates] = CONCATENATEX(SAMEPERIODLASTYEAR('Date'[Date]), FORMAT('Date'[Date], "mm-dd"), ",", 'Date'[Date], ASC)
+EVALUATE
+	CALCULATETABLE(
+		SUMMARIZECOLUMNS('Date'[Date], "column", [C SPLY], "column dates", [C SPLY Dates], "calendar", [Sales PY]),
+		DATESBETWEEN('Date'[Date], DATE(2025, 2, 26), DATE(2025, 3, 1))
+	)
+ORDER BY 'Date'[Date]

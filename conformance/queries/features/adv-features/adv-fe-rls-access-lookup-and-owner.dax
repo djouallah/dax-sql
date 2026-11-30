@@ -1,0 +1,5 @@
+// note: Access Lookup and Owner together: Japan (mapped) union the shared stores (Lyon, Tokyo), with Sales Local formatted
+// roles: Access Lookup, Owner
+EVALUATE
+	SUMMARIZECOLUMNS(Store[Country], Store[Store], "Sales", [Sales Amount], "formatted", CALCULATE([Sales Local], Fmt[Fmt] = "Formatted"))
+ORDER BY Store[Country], Store[Store]

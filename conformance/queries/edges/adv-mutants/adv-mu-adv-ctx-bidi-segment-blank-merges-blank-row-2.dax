@@ -1,0 +1,4 @@
+// note: mutant of adv-ctx-bidi-segment-blank-merges-blank-row: a second grouping column from Store: Customer is reached from Store only back through Sales
+EVALUATE
+SUMMARIZECOLUMNS(Customer[Segment], Store[Store], "Sales", [Sales Amount], "Customers", COUNTROWS(Customer))
+ORDER BY Customer[Segment], Store[Store]

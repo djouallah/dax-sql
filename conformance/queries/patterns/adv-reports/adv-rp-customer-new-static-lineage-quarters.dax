@@ -1,0 +1,15 @@
+// note: customer page, column chart by Year > Quarter: new customers by the static first-order column, by the lineage measure and the dynamic one
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			'Date'[Year],
+			'Date'[Quarter],
+			"Customers_New_Static", 'Customer'[Customers New Static],
+			"Customers_New_Lineage", 'Sales'[Customers New Lineage],
+			"Customers_New", 'Sales'[Customers New]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(1001, __DS0Core, 'Date'[Year], 1, 'Date'[Quarter], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	'Date'[Year], 'Date'[Quarter]

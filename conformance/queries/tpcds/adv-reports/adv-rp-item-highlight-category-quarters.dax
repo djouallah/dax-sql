@@ -1,0 +1,12 @@
+// note: item page, quarter column chart highlighted by a click on the Electronics bar: full and highlighted values as two cores joined on the quarter
+DEFINE
+	VAR __DS0FilterTable = TREATAS({2026}, 'date_dim'[d_year])
+	VAR __DS0FilterTable2 = TREATAS({"Electronics"}, 'item'[i_category])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS('date_dim'[d_qoy], __DS0FilterTable, "Store_Revenue", 'store_sales'[Store Revenue], "Store_Profit_Pct", 'store_sales'[Store Profit % by Item Category])
+	VAR __DS0CoreHighlight =
+		SUMMARIZECOLUMNS('date_dim'[d_qoy], __DS0FilterTable, __DS0FilterTable2, "Store_Revenue_H", 'store_sales'[Store Revenue], "Store_Profit_Pct_H", 'store_sales'[Store Profit % by Item Category])
+EVALUATE
+	NATURALLEFTOUTERJOIN(__DS0Core, __DS0CoreHighlight)
+ORDER BY
+	'date_dim'[d_qoy]

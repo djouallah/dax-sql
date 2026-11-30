@@ -1,0 +1,5 @@
+// note: mutant of calcgroups-sumx-over-items: grouped by category, the SUMX over a FILTER of ALL items instead of the filter context
+EVALUATE SUMMARIZECOLUMNS(Category[Category], TREATAS({2024}, 'Date'[Year]),
+    "s", SUMX(FILTER(ALL('Time Calc'[Time Calc]), 'Time Calc'[Time Calc] IN {"Current", "PY"}), [Sales Amount]),
+    "plain", [Sales Amount])
+ORDER BY Category[Category]

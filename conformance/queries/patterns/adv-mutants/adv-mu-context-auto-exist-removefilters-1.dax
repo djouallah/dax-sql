@@ -1,0 +1,11 @@
+// note: mutant of context-auto-exist-removefilters: the second filter on another table (Customer[Country]): no auto-exist between them
+EVALUATE
+SUMMARIZECOLUMNS(
+    Product[Brand],
+    TREATAS({"Red"}, Product[Color]),
+    TREATAS({"Germany"}, Customer[Country]),
+    "Sales", [Sales Amount],
+    "Color Removed", CALCULATE([Sales Amount], REMOVEFILTERS(Product[Color])),
+    "Country Removed", CALCULATE([Sales Amount], REMOVEFILTERS(Customer[Country]))
+)
+ORDER BY Product[Brand]

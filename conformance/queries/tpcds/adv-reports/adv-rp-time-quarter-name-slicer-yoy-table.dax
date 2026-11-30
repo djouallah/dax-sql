@@ -1,0 +1,16 @@
+// note: time page, table by store state under a quarter-name slicer (2025Q4, 2026Q4): revenue, the model's SPLY and YoY, total row
+DEFINE
+	VAR __DS0FilterTable = TREATAS({"2025Q4", "2026Q4"}, 'date_dim'[d_quarter_name])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('store'[s_state], "IsGrandTotalRowTotal"),
+			__DS0FilterTable,
+			"Store_Revenue", 'store_sales'[Store Revenue],
+			"Store_Revenue_Same_Period_LY", 'store_sales'[Store Revenue Same Period LY],
+			"Store_Revenue_YoY", 'store_sales'[Store Revenue YoY]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'store'[s_state], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'store'[s_state]

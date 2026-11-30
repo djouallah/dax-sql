@@ -1,0 +1,7 @@
+// note: mutant of relationships-empty-string-vs-null-store-key: predicates on the fact key: = BLANK(), ISBLANK, == "", LEN = 0 and IN {""}
+EVALUATE
+ROW("Eq Blank", CALCULATE([Lines], Sales[StoreKey] = BLANK()),
+    "Isblank", CALCULATE([Lines], ISBLANK(Sales[StoreKey])),
+    "Strict Empty", CALCULATE([Lines], Sales[StoreKey] == ""),
+    "Len 0", CALCULATE([Lines], LEN(Sales[StoreKey]) = 0),
+    "In Empty", CALCULATE([Lines], Sales[StoreKey] IN {""}))

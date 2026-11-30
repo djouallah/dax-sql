@@ -1,0 +1,8 @@
+// note: PARALLELPERIOD with the Gregorian calendar by month: one month, one quarter and one year back (whole periods)
+DEFINE
+	MEASURE Sales[PP Month] = CALCULATE([Sales Amount], PARALLELPERIOD('Gregorian Calendar', -1, MONTH))
+	MEASURE Sales[PP Quarter] = CALCULATE([Sales Amount], PARALLELPERIOD('Gregorian Calendar', -1, QUARTER))
+	MEASURE Sales[PP Year] = CALCULATE([Sales Amount], PARALLELPERIOD('Gregorian Calendar', -1, YEAR))
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Month], "Sales", [Sales Amount], "PP M", [PP Month], "PP Q", [PP Quarter], "PP Y", [PP Year])
+ORDER BY 'Date'[Month]

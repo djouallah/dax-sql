@@ -1,0 +1,7 @@
+// note: mutant of filters-m2m-target-by-product-name: REMOVEFILTERS of the brand under a product filter, and TREATAS of the brands onto Target[Brand] with Product removed
+EVALUATE
+SUMMARIZECOLUMNS(Product[Product], TREATAS({"Gadget", "Twin A", "Never Sold", "Ångström Gauge"}, Product[Product]),
+    "Target", [Target Amount],
+    "No Brand Filter", CALCULATE([Target Amount], REMOVEFILTERS(Product[Brand])),
+    "Via Treatas", CALCULATE([Target Amount], TREATAS(VALUES(Product[Brand]), Target[Brand]), REMOVEFILTERS(Product)))
+ORDER BY Product[Product]

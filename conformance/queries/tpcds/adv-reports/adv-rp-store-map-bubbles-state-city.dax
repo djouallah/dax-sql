@@ -1,0 +1,10 @@
+// note: store page, bubble map with Location = state and city (both grouped), bubble size revenue, a 2026 Year slicer
+DEFINE
+	VAR __DS0FilterTable = TREATAS({2026}, 'date_dim'[d_year])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS('store'[s_state], 'store'[s_city], __DS0FilterTable, "Store_Revenue", 'store_sales'[Store Revenue])
+	VAR __DS0PrimaryWindowed = TOPN(3500, __DS0Core, [Store_Revenue], 0, 'store'[s_state], 1, 'store'[s_city], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[Store_Revenue] DESC, 'store'[s_state], 'store'[s_city]

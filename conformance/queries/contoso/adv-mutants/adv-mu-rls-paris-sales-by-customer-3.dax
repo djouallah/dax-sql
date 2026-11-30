@@ -1,0 +1,4 @@
+// note: mutant of rls-paris-sales-by-customer: ADDCOLUMNS over ALL(Customer[Customer]) instead of SUMMARIZECOLUMNS: ALL and ALLSELECTED still see only the role's customers
+// roles: Paris
+EVALUATE ADDCOLUMNS(ALL(Customer[Customer]), "s", [Sales Amount], "n", CALCULATE(COUNTROWS(Customer), ALL(Customer)), "sel", CALCULATE([Sales Amount], ALLSELECTED()))
+ORDER BY Customer[Customer]

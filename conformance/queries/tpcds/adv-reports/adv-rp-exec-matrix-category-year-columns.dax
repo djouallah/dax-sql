@@ -1,0 +1,26 @@
+// note: executive page, matrix item category on rows and year on columns with totals both ways: the column headers' EVALUATE, then the body with SUBSTITUTEWITHINDEX
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('item'[i_category], "IsGrandTotalRowTotal"),
+			ROLLUPADDISSUBTOTAL('date_dim'[d_year], "IsGrandTotalColumnTotal"),
+			"Store_Revenue", 'store_sales'[Store Revenue],
+			"Store_Profit_Pct", 'store_sales'[Store Profit % by Item Category]
+		)
+	VAR __DS0Primary =
+		TOPN(102, SUMMARIZE(__DS0Core, 'item'[i_category], [IsGrandTotalRowTotal]), [IsGrandTotalRowTotal], 0, 'item'[i_category], 1)
+	VAR __DS0Secondary =
+		TOPN(102, SUMMARIZE(__DS0Core, 'date_dim'[d_year], [IsGrandTotalColumnTotal]), [IsGrandTotalColumnTotal], 1, 'date_dim'[d_year], 1)
+	VAR __DS0BodyLimited =
+		NATURALLEFTOUTERJOIN(
+			__DS0Primary,
+			SUBSTITUTEWITHINDEX(__DS0Core, "ColumnIndex", __DS0Secondary, [IsGrandTotalColumnTotal], ASC, 'date_dim'[d_year], ASC)
+		)
+EVALUATE
+	__DS0Secondary
+ORDER BY
+	[IsGrandTotalColumnTotal], 'date_dim'[d_year]
+EVALUATE
+	__DS0BodyLimited
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'item'[i_category], [ColumnIndex]

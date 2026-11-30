@@ -1,0 +1,14 @@
+// note: mutant of filters-calcgroup-per-customer-by-store: two items selected (Shipped and Per Customer): neither applies
+EVALUATE
+SUMMARIZECOLUMNS(
+    Store[StoreKey],
+    TREATAS({"Shipped", "Per Customer"}, Adjust[Adjust]),
+    "Sales", [Sales Amount],
+    "Margin", [Margin],
+    "Quantity", [Total Quantity],
+    "Margin %", [Margin %],
+    "Lines", [Lines],
+    "Customers", [Customers],
+    "Customers No Blank", [Customers No Blank]
+)
+ORDER BY Store[StoreKey]

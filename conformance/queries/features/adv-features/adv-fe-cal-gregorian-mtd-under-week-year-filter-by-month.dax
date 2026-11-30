@@ -1,0 +1,4 @@
+// note: the Gregorian MTD grouped by Month under a filter on the ISO Week Year: does a year-category column of the other calendar need the week category too
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Month], TREATAS({2025}, 'Date'[Week Year]), "Sales", [Sales Amount], "MTD", [Sales MTD])
+ORDER BY 'Date'[Month]

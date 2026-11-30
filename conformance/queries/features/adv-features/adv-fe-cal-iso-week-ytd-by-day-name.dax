@@ -1,0 +1,4 @@
+// note: the ISO week year-to-date grouped by Day Name (dayOfWeek associated) under week year 2025: each weekday's last date across the year's weeks
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Day of Week], 'Date'[Day Name], TREATAS({2025}, 'Date'[Week Year]), "Sales", [Sales Amount], "Week YTD", [Sales Week YTD], "WTD", [Sales WTD])
+ORDER BY 'Date'[Day of Week]

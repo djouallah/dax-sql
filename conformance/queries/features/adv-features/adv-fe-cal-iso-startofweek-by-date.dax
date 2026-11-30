@@ -1,0 +1,13 @@
+// note: STARTOFWEEK and ENDOFWEEK with the ISO week calendar by date (each day's week), and the sales on those dates
+EVALUATE
+	CALCULATETABLE(
+		SUMMARIZECOLUMNS(
+			'Date'[Date],
+			"start", MINX(STARTOFWEEK('ISO Week Calendar'), 'Date'[Date]),
+			"end", MINX(ENDOFWEEK('ISO Week Calendar'), 'Date'[Date]),
+			"start sales", CALCULATE([Sales Amount], STARTOFWEEK('ISO Week Calendar')),
+			"end sales", CALCULATE([Sales Amount], ENDOFWEEK('ISO Week Calendar'))
+		),
+		DATESBETWEEN('Date'[Date], DATE(2024, 12, 31), DATE(2025, 1, 7))
+	)
+ORDER BY 'Date'[Date]

@@ -1,0 +1,4 @@
+// note: YTD and MTD with the Gregorian calendar grouped by Day of Month under February of both years (the leap day in 2024 only)
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Year], 'Date'[Day of Month], TREATAS({2}, 'Date'[Month Number]), "Sales", [Sales Amount], "MTD", [Sales MTD], "YTD", [Sales YTD])
+ORDER BY 'Date'[Year], 'Date'[Day of Month]

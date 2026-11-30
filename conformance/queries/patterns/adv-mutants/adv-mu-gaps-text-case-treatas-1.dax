@@ -1,0 +1,4 @@
+// note: mutant of gaps-text-case-treatas: TREATAS values with a trailing and a leading space
+EVALUATE
+SUMMARIZECOLUMNS(Customer[Country], TREATAS({ "france ", " Germany", "GERMANY" }, Customer[Country]), "Sales", [Sales Amount])
+ORDER BY Customer[Country]

@@ -1,0 +1,10 @@
+// note: the two calendars side by side by date in the week straddling the year end: Gregorian YTD resets on 1 January, ISO week YTD on 30 December
+DEFINE
+	MEASURE Sales[Greg PD] = CALCULATE([Sales Amount], PREVIOUSDAY('Gregorian Calendar'))
+	MEASURE Sales[ISO PD] = CALCULATE([Sales Amount], PREVIOUSDAY('ISO Week Calendar'))
+EVALUATE
+	CALCULATETABLE(
+		SUMMARIZECOLUMNS('Date'[Date], "YTD", [Sales YTD], "Week YTD", [Sales Week YTD], "greg prev day", [Greg PD], "iso prev day", [ISO PD]),
+		DATESBETWEEN('Date'[Date], DATE(2024, 12, 30), DATE(2025, 1, 2))
+	)
+ORDER BY 'Date'[Date]

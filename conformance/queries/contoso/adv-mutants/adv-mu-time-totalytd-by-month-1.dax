@@ -1,0 +1,5 @@
+// note: mutant of time-totalytd-by-month: the inactive ship-date relationship: YTD of the ship-date measure, and TOTALYTD under USERELATIONSHIP
+EVALUATE SUMMARIZECOLUMNS('Date'[Month], TREATAS({2024}, 'Date'[Year]), "ship", [Sales by Ship Date],
+    "shipYtd", CALCULATE([Sales by Ship Date], DATESYTD('Date'[Date])),
+    "ytdShip", CALCULATE(TOTALYTD([Sales Amount], 'Date'[Date]), USERELATIONSHIP(Sales[ShipDate], 'Date'[Date])))
+ORDER BY 'Date'[Month]

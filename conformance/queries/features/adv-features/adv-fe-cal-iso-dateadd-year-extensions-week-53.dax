@@ -1,0 +1,6 @@
+// note: DATEADD with the ISO week calendar a year forward from 2024-W13 (Monday to Wednesday) and from 2024-W09: the week of 2025 holding the same weekday
+EVALUATE
+	ROW(
+		"w13", CALCULATE(CONCATENATEX(DATEADD('ISO Week Calendar', 1, YEAR), FORMAT('Date'[Date], "yyyy-mm-dd"), ",", 'Date'[Date], ASC), DATESBETWEEN('Date'[Date], DATE(2024, 3, 25), DATE(2024, 3, 27))),
+		"w09 extended", CALCULATE(CONCATENATEX(DATEADD('ISO Week Calendar', 1, YEAR, EXTENDING), FORMAT('Date'[Date], "yyyy-mm-dd"), ",", 'Date'[Date], ASC), DATESBETWEEN('Date'[Date], DATE(2024, 2, 29), DATE(2024, 3, 1)))
+	)

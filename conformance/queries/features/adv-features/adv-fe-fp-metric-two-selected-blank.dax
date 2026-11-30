@@ -1,0 +1,9 @@
+// note: the Metric measure with two metrics selected (SELECTEDVALUE has no single value) and with one, by country
+EVALUATE
+	SUMMARIZECOLUMNS(
+		Store[Country],
+		"two", CALCULATE([Metric], Metric[Metric] IN {"Amount", "Quantity"}),
+		"quantity", CALCULATE([Metric], Metric[Metric] = "Quantity"),
+		"by fields", CALCULATE([Metric], TREATAS({"'Sales'[Margin]"}, Metric[Metric Fields]))
+	)
+ORDER BY Store[Country]

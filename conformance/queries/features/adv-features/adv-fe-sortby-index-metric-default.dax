@@ -1,0 +1,9 @@
+// note: INDEX and OFFSET over the Metric parameter's column (sorted by its hidden Metric Order) with no ORDERBY
+EVALUATE
+	ADDCOLUMNS(
+		VALUES(Metric[Metric]),
+		"rownumber", ROWNUMBER(ALL(Metric[Metric])),
+		"first", SELECTCOLUMNS(INDEX(1, ALL(Metric[Metric])), "m", Metric[Metric]),
+		"next", SELECTCOLUMNS(OFFSET(1, ALL(Metric[Metric])), "m", Metric[Metric])
+	)
+ORDER BY Metric[Metric]

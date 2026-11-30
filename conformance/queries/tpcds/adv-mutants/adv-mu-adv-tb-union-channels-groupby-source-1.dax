@@ -1,0 +1,5 @@
+// note: mutant of adv-tb-union-channels-groupby-source: a promotion and a quantity column added, aggregated per source
+EVALUATE GROUPBY(UNION(SELECTCOLUMNS('store_sales', "promo", 'store_sales'[ss_promo_sk], "qty", 'store_sales'[ss_quantity], "src", "store"),
+    SELECTCOLUMNS('catalog_sales', "promo", 'catalog_sales'[cs_promo_sk], "qty", 'catalog_sales'[cs_quantity], "src", "catalog")),
+    [src], [promo], "n", COUNTX(CURRENTGROUP(), [qty]), "q", SUMX(CURRENTGROUP(), [qty]))
+ORDER BY [src], [promo]

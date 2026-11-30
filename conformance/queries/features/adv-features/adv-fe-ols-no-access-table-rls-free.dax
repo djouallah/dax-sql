@@ -1,0 +1,7 @@
+// note: under No Access Table, Store and the field parameters answer: Axis-driven visual by Country
+// roles: No Access Table
+DEFINE
+	VAR __DS0FilterTable = TREATAS({"'Store'[Country]"}, 'Axis'[Axis Fields])
+EVALUATE
+	SUMMARIZECOLUMNS(Store[Country], __DS0FilterTable, "Sales", [Sales Amount], "metric", CALCULATE([Metric], Metric[Metric] = "Quantity"))
+ORDER BY Store[Country]

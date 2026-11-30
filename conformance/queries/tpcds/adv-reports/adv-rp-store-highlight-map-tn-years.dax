@@ -1,0 +1,11 @@
+// note: store page, year column chart highlighted by a click on Tennessee in the map: the full bars and the highlighted part as two cores joined on the year
+DEFINE
+	VAR __DS0FilterTable = TREATAS({"TN"}, 'store'[s_state])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS('date_dim'[d_year], "Store_Revenue", 'store_sales'[Store Revenue])
+	VAR __DS0CoreHighlight =
+		SUMMARIZECOLUMNS('date_dim'[d_year], __DS0FilterTable, "Store_Revenue_Highlight", 'store_sales'[Store Revenue])
+EVALUATE
+	NATURALLEFTOUTERJOIN(__DS0Core, __DS0CoreHighlight)
+ORDER BY
+	'date_dim'[d_year]

@@ -1,0 +1,9 @@
+// note: the Access Lookup role: the mapping table's visible rows, and ALL over it (security still applies)
+// roles: Access Lookup
+EVALUATE
+	ROW(
+		"upns", CONCATENATEX(VALUES(Access[UPN]), Access[UPN], ",", Access[UPN], ASC),
+		"all rows", COUNTROWS(ALL(Access)),
+		"countries", CONCATENATEX(VALUES(Store[Country]), Store[Country], ","),
+		"all stores", CALCULATE(COUNTROWS(Store), REMOVEFILTERS())
+	)

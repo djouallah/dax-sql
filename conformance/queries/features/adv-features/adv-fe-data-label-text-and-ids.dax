@@ -1,0 +1,10 @@
+// note: the short Edge columns together: Label with its Id formatted, COMBINEVALUES with a date and a time, the blank row
+EVALUATE
+	SELECTCOLUMNS(
+		Edge,
+		"Id", Edge[Id],
+		"label", Edge[Label] & "#" & FORMAT(Edge[Id], "00"),
+		"combined", COMBINEVALUES("|", Edge[Label], Edge[Old Date], Edge[Clock]),
+		"proper", UPPER(LEFT(Edge[Label], 1)) & MID(Edge[Label], 2, 100)
+	)
+ORDER BY [Id]

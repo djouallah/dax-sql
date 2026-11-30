@@ -1,0 +1,11 @@
+// note: DATEADD with the Gregorian calendar a year back from 24 February to 2 March 2025, precise against end-aligned (which takes 29 February 2024?)
+EVALUATE
+	CALCULATETABLE(
+		ROW(
+			"precise", CONCATENATEX(DATEADD('Gregorian Calendar', -1, YEAR, PRECISE), FORMAT('Date'[Date], "yyyy-mm-dd"), ",", 'Date'[Date], ASC),
+			"endaligned", CONCATENATEX(DATEADD('Gregorian Calendar', -1, YEAR, ENDALIGNED), FORMAT('Date'[Date], "yyyy-mm-dd"), ",", 'Date'[Date], ASC),
+			"sales precise", CALCULATE([Sales Amount], DATEADD('Gregorian Calendar', -1, YEAR, PRECISE)),
+			"sales endaligned", CALCULATE([Sales Amount], DATEADD('Gregorian Calendar', -1, YEAR, ENDALIGNED))
+		),
+		DATESBETWEEN('Date'[Date], DATE(2025, 2, 24), DATE(2025, 3, 2))
+	)

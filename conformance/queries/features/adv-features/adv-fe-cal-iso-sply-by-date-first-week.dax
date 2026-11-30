@@ -1,0 +1,9 @@
+// note: SAMEPERIODLASTYEAR with the ISO week calendar by date in 2025-W01: each day against the same weekday of 2024-W01
+DEFINE
+	MEASURE Sales[PY Date] = MINX(SAMEPERIODLASTYEAR('ISO Week Calendar'), 'Date'[Date])
+EVALUATE
+	CALCULATETABLE(
+		SUMMARIZECOLUMNS('Date'[Date], "Sales", [Sales Amount], "PY", [Sales PY Weeks], "PY date", [PY Date]),
+		DATESBETWEEN('Date'[Date], DATE(2024, 12, 30), DATE(2025, 1, 5))
+	)
+ORDER BY 'Date'[Date]

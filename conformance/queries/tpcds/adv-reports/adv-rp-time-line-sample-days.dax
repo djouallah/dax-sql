@@ -1,0 +1,9 @@
+// note: time page, line chart on every date of the three years with two series (store, catalog): SAMPLE over the core with a limit above the row count
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS('date_dim'[d_date], "Store_Revenue", 'store_sales'[Store Revenue], "Catalog_Revenue", 'catalog_sales'[Catalog Revenue])
+	VAR __DS0PrimaryWindowed = SAMPLE(3500, __DS0Core, 'date_dim'[d_date], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	'date_dim'[d_date]

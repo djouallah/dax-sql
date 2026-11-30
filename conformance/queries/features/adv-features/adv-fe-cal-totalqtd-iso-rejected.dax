@@ -1,0 +1,4 @@
+// note: TOTALQTD with the ISO week calendar, which has no quarter category
+// expect: error
+EVALUATE
+	ROW("x", TOTALQTD([Sales Amount], 'ISO Week Calendar'))

@@ -1,0 +1,6 @@
+// note: a rolling three-month total with DATESINPERIOD of the Gregorian calendar from the month's last date, by month
+DEFINE
+	MEASURE Sales[Rolling 3M] = CALCULATE([Sales Amount], DATESINPERIOD('Gregorian Calendar', MAX('Date'[Date]), -3, MONTH))
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Year], 'Date'[Month Name], 'Date'[Month Number], "Sales", [Sales Amount], "Rolling", [Rolling 3M])
+ORDER BY 'Date'[Year], 'Date'[Month Number]

@@ -1,0 +1,5 @@
+// note: under No Owner Column, a query naming the hidden Store[Owner UPN] fails
+// roles: No Owner Column
+// expect: error
+EVALUATE
+	SUMMARIZECOLUMNS(Store[Owner UPN], "Sales", [Sales Amount])

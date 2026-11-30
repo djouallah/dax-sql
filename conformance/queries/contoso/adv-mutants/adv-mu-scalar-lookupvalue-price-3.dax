@@ -1,0 +1,5 @@
+// note: mutant of scalar-lookupvalue-price: LOOKUPVALUE keyed by a column of the iterated row, nested through two tables, and a key with a trailing space
+EVALUATE ADDCOLUMNS(VALUES(Sales[ProductKey]), "price", LOOKUPVALUE(Product[Price], Product[ProductKey], Sales[ProductKey]),
+    "cat", LOOKUPVALUE(Category[Category], Category[CategoryKey], LOOKUPVALUE(Product[CategoryKey], Product[ProductKey], Sales[ProductKey])),
+    "space", LOOKUPVALUE(Product[Price], Product[Name], "Cap "), "case", LOOKUPVALUE(Product[Price], Product[Name], "CAP"))
+ORDER BY Sales[ProductKey]

@@ -1,0 +1,16 @@
+// note: mutant of segmentation-best-day-previous-month: 2022, the first year: January's previous month is before the date table
+EVALUATE
+SUMMARIZECOLUMNS(
+    'Date'[Year Month],
+    TREATAS({ 2022 }, 'Date'[Year]),
+    "Sales", [Sales Amount],
+    "Best Day Previous Month",
+        VAR lo = EOMONTH(MIN('Date'[Date]), -2) + 1
+        VAR hi = EOMONTH(MIN('Date'[Date]), -1)
+        RETURN MAXX(FILTER(ALL('Date'[Date]), 'Date'[Date] >= lo && 'Date'[Date] <= hi), [Sales Amount]),
+    "Selling Days Previous Month",
+        VAR lo = EOMONTH(MIN('Date'[Date]), -2) + 1
+        VAR hi = EOMONTH(MIN('Date'[Date]), -1)
+        RETURN COUNTROWS(FILTER(FILTER(ALL('Date'[Date]), 'Date'[Date] >= lo && 'Date'[Date] <= hi), NOT ISBLANK([Sales Amount])))
+)
+ORDER BY 'Date'[Year Month]

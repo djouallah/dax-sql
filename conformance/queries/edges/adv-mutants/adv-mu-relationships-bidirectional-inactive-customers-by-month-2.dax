@@ -1,0 +1,10 @@
+// note: mutant of relationships-bidirectional-inactive-customers-by-month: under the Retail role: ALL(Customer[CustomerKey]) sees only the role's customers
+// roles: Retail
+EVALUATE
+SUMMARIZECOLUMNS(
+    'Date'[Year Month],
+    "Lines", [Lines],
+    "Active Customers", COUNTROWS(Customer),
+    "Inactive Customers", COUNTROWS(EXCEPT(ALL(Customer[CustomerKey]), VALUES(Customer[CustomerKey])))
+)
+ORDER BY 'Date'[Year Month]

@@ -1,0 +1,9 @@
+// note: Level and Share of Parent in ADDCOLUMNS over SUMMARIZE (no SUMMARIZECOLUMNS grouping): context transition filters, is any level in scope
+EVALUATE
+	ADDCOLUMNS(
+		SUMMARIZE(Sales, Product[Category], Product[Subcategory]),
+		"Level", [Level],
+		"Share", [Share of Parent],
+		"cat in scope", ISINSCOPE(Product[Category])
+	)
+ORDER BY Product[Category], Product[Subcategory]

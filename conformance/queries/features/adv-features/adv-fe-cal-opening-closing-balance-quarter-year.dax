@@ -1,0 +1,10 @@
+// note: OPENINGBALANCEQUARTER, CLOSINGBALANCEQUARTER, OPENINGBALANCEYEAR and CLOSINGBALANCEYEAR with the Gregorian calendar, by Quarter Name
+EVALUATE
+	SUMMARIZECOLUMNS(
+		'Date'[Quarter Name], 'Date'[Quarter],
+		"open q", OPENINGBALANCEQUARTER([Sales Amount], 'Gregorian Calendar'),
+		"close q", CLOSINGBALANCEQUARTER([Sales Amount], 'Gregorian Calendar'),
+		"open y", OPENINGBALANCEYEAR([Sales Amount], 'Gregorian Calendar'),
+		"close y", CLOSINGBALANCEYEAR([Sales Amount], 'Gregorian Calendar')
+	)
+ORDER BY 'Date'[Quarter]

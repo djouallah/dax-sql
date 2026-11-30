@@ -1,0 +1,4 @@
+// note: mutant of text-case-insensitive-compare: per name: SEARCH (case-insensitive) against FIND, EXACT, CONTAINSSTRING and CONTAINSSTRINGEXACT
+EVALUATE ADDCOLUMNS(VALUES(Product[Name]), "search", SEARCH("BIKE", Product[Name], 1, 0), "find", FIND("BIKE", Product[Name], 1, 0),
+    "exact", EXACT(Product[Name], "jersey"), "contains", CONTAINSSTRING(Product[Name], "BIKE"), "containsExact", CONTAINSSTRINGEXACT(Product[Name], "Bike"))
+ORDER BY Product[Name]

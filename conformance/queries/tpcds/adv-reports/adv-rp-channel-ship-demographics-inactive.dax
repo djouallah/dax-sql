@@ -1,0 +1,16 @@
+// note: channel page, catalog revenue by the ship-to demographic (inactive relationship activated in a report measure) next to the bill-to one, filtered to married customers
+DEFINE
+	MEASURE 'catalog_sales'[Catalog Revenue Ship Demo] = CALCULATE([Catalog Revenue], USERELATIONSHIP('catalog_sales'[cs_ship_cdemo_sk], 'customer_demographics'[cd_demo_sk]))
+	VAR __DS0FilterTable = TREATAS({"M"}, 'customer_demographics'[cd_marital_status])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('customer_demographics'[cd_education_status], "IsGrandTotalRowTotal"),
+			__DS0FilterTable,
+			"Catalog_Revenue", 'catalog_sales'[Catalog Revenue],
+			"Catalog_Revenue_Ship_Demo", 'catalog_sales'[Catalog Revenue Ship Demo]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'customer_demographics'[cd_education_status], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'customer_demographics'[cd_education_status]

@@ -1,0 +1,9 @@
+// note: DATESINPERIOD with the Gregorian calendar by quarter, year and day intervals, from dates absent in the table
+EVALUATE
+	ROW(
+		"quarter", COUNTROWS(DATESINPERIOD('Gregorian Calendar', DATE(2024, 12, 15), -1, QUARTER)),
+		"year", COUNTROWS(DATESINPERIOD('Gregorian Calendar', DATE(2025, 2, 1), -1, YEAR)),
+		"year first", MINX(DATESINPERIOD('Gregorian Calendar', DATE(2025, 2, 1), -1, YEAR), 'Date'[Date]),
+		"days", COUNTROWS(DATESINPERIOD('Gregorian Calendar', DATE(2025, 1, 1), -10, DAY)),
+		"days sales", CALCULATE([Sales Amount], DATESINPERIOD('Gregorian Calendar', DATE(2025, 1, 1), -10, DAY))
+	)

@@ -1,0 +1,3 @@
+// note: mutant of filters-all-column-keeps-other-filters: model measures with a color filter (replacing, and KEEPFILTERS) under a name filter
+EVALUATE CALCULATETABLE(ROW("k", CALCULATE([Sales Amount], KEEPFILTERS(Product[Color] = "Red")), "rk", [Red Sales Kept], "r", [Red Sales]),
+    Product[Name] IN {"Jersey", "Cap"})

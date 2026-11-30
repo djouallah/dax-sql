@@ -1,0 +1,11 @@
+// note: time page, area chart of a running total by month inside the selected years (report measure: dates up to the month's last date within ALLSELECTED dates), years 2025-2026 picked
+DEFINE
+	MEASURE 'store_sales'[Running Revenue] = VAR d = MAX('date_dim'[d_date]) RETURN CALCULATE([Store Revenue], 'date_dim'[d_date] <= d, ALLSELECTED('date_dim'))
+	VAR __DS0FilterTable = TREATAS({2025, 2026}, 'date_dim'[d_year])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS('date_dim'[d_year], 'date_dim'[d_moy], __DS0FilterTable, "Store_Revenue", 'store_sales'[Store Revenue], "Running_Revenue", 'store_sales'[Running Revenue])
+	VAR __DS0PrimaryWindowed = TOPN(3502, __DS0Core, 'date_dim'[d_year], 1, 'date_dim'[d_moy], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	'date_dim'[d_year], 'date_dim'[d_moy]

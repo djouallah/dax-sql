@@ -1,0 +1,7 @@
+// note: DATEADD with the Gregorian calendar a quarter back and four quarters back, by month
+DEFINE
+	MEASURE Sales[Q-1] = CALCULATE([Sales Amount], DATEADD('Gregorian Calendar', -1, QUARTER))
+	MEASURE Sales[Q-4] = CALCULATE([Sales Amount], DATEADD('Gregorian Calendar', -4, QUARTER))
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Month], "Sales", [Sales Amount], "Q-1", [Q-1], "Q-4", [Q-4])
+ORDER BY 'Date'[Month]

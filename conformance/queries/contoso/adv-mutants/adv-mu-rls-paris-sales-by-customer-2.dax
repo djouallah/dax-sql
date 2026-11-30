@@ -1,0 +1,4 @@
+// note: mutant of rls-paris-sales-by-customer: two roles on two tables (Customer and Product): each table shows the rows either role lets through, grouped by customer and color
+// roles: Paris, RedOnly
+EVALUATE SUMMARIZECOLUMNS(Customer[Customer], Product[Color], "s", [Sales Amount], "q", [Quantity])
+ORDER BY Customer[Customer], Product[Color]

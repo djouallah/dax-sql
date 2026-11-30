@@ -1,0 +1,9 @@
+// note: under No Owner Column the rest of Store answers: the Geography rollup with Sales Local formatted
+// roles: No Owner Column
+EVALUATE
+	SUMMARIZECOLUMNS(
+		ROLLUPADDISSUBTOTAL(Store[Country], "T0", Store[Store], "T1"),
+		"Sales", [Sales Amount],
+		"formatted", CALCULATE([Sales Local], Fmt[Fmt] = "Formatted")
+	)
+ORDER BY [T0] DESC, Store[Country], [T1] DESC, Store[Store]

@@ -1,0 +1,3 @@
+// note: mutant of check-average-fixed-decimal-half: averages of a measure over stores and items, AVERAGE of the profit and MEDIAN of the price
+EVALUATE ROW("avg store rev", AVERAGEX(VALUES(store[s_store_sk]), [Store Revenue]), "avg item rev", AVERAGEX(VALUES(item[i_item_sk]), [Store Revenue]),
+    "avg net", AVERAGE(store_sales[ss_net_profit]), "median", MEDIAN(store_sales[ss_ext_sales_price]))

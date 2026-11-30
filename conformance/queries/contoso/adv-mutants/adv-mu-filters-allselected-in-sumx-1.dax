@@ -1,0 +1,4 @@
+// note: mutant of filters-allselected-in-sumx: ALLSELECTED(Customer) and ALLSELECTED() inside SUMX over customers, under color and city filters
+EVALUATE CALCULATETABLE(ROW("x", SUMX(VALUES(Customer[Customer]), CALCULATE([Sales Amount], ALLSELECTED(Customer))),
+    "y", SUMX(VALUES(Customer[Customer]), CALCULATE([Sales Amount], ALLSELECTED()))),
+    Product[Color] IN {"Red", "Blue"}, Customer[City] = "Paris")

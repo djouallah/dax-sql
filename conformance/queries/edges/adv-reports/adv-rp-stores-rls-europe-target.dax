@@ -1,0 +1,15 @@
+// note: stores page under the Europe role: country table with sales, target and sales vs target, totals of the rows the role keeps
+// roles: Europe
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Country'[Country], "IsGrandTotalRowTotal"),
+			"Sales_Amount", 'Sales'[Sales Amount],
+			"Target_Amount", 'Target'[Target Amount],
+			"Sales_vs_Target", 'Target'[Sales vs Target]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'Country'[Country], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Country'[Country]

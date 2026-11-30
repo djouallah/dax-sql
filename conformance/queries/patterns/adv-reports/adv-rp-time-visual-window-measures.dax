@@ -1,0 +1,17 @@
+// note: time page, line chart by YearMonth under a Year slicer (2023): previous month via OFFSET, running sales and 3-month moving average via WINDOW over ALLSELECTED months
+DEFINE
+	VAR __DS0FilterTable = TREATAS({2023}, 'Date'[Year])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			'Date'[YearMonth],
+			__DS0FilterTable,
+			"Sales_Amount", 'Sales'[Sales Amount],
+			"Visual_Prev_Month_Sales", 'Sales'[Visual Prev Month Sales],
+			"Visual_Running_Sales", 'Sales'[Visual Running Sales],
+			"Visual_Moving_Avg_3M", 'Sales'[Visual Moving Avg 3M]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(3502, __DS0Core, 'Date'[YearMonth], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	'Date'[YearMonth]

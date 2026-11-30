@@ -1,0 +1,4 @@
+// note: PREVIOUSWEEK with the Gregorian calendar, which has no week category
+// expect: error
+EVALUATE
+	ROW("x", CALCULATE([Sales Amount], PREVIOUSWEEK('Gregorian Calendar')))

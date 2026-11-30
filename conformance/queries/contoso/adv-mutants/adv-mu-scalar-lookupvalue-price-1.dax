@@ -1,0 +1,2 @@
+// note: mutant of scalar-lookupvalue-price: LOOKUPVALUE on a color two products share, with an alternate result: the alternate
+EVALUATE ROW("p", LOOKUPVALUE(Product[Price], Product[Color], "Red", -1), "same", LOOKUPVALUE(Product[CategoryKey], Product[Color], "Black", -1))

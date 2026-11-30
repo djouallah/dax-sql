@@ -1,0 +1,5 @@
+// note: under No Cost the hierarchy measures Level and Share of Parent (no cost reached) in a product rollup
+// roles: No Cost
+EVALUATE
+	SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Product[Category], "TC"), "Level", [Level], "Share", [Share of Parent], "qty", [Total Quantity])
+ORDER BY [TC] DESC, Product[Category]

@@ -1,0 +1,16 @@
+// note: products page, table by Brand and Color: sales and the brand-level target through the many-to-many Brand relationship (repeated per color, blank brand gets none)
+DEFINE
+	VAR __DS0FilterTable = TREATAS({2024}, 'Date'[Year])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Product'[Brand], "IsGrandTotalRowTotal", 'Product'[Color], "IsDM1Total"),
+			__DS0FilterTable,
+			"Sales_Amount", 'Sales'[Sales Amount],
+			"Target_Amount", 'Target'[Target Amount],
+			"Sales_vs_Target", 'Target'[Sales vs Target]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'Product'[Brand], 1, [IsDM1Total], 0, 'Product'[Color], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Product'[Brand], [IsDM1Total] DESC, 'Product'[Color]

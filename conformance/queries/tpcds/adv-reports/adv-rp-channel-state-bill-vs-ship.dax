@@ -1,0 +1,15 @@
+// note: channel page, customer state map tooltip: store revenue, catalog revenue by billing address (active) and by shipping address (a report measure activating the inactive relationship)
+DEFINE
+	MEASURE 'catalog_sales'[Catalog Revenue Ship To] = CALCULATE([Catalog Revenue], USERELATIONSHIP('catalog_sales'[cs_ship_addr_sk], 'customer_address'[ca_address_sk]))
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			'customer_address'[ca_state],
+			"Store_Revenue", 'store_sales'[Store Revenue],
+			"Catalog_Revenue", 'catalog_sales'[Catalog Revenue],
+			"Catalog_Revenue_Ship_To", 'catalog_sales'[Catalog Revenue Ship To]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(3500, __DS0Core, 'customer_address'[ca_state], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	'customer_address'[ca_state]

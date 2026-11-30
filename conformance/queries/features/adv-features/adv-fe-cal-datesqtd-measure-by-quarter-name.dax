@@ -1,0 +1,6 @@
+// note: CALCULATE over DATESQTD of the Gregorian calendar grouped by Quarter Name alone (associated with the quarter)
+DEFINE
+	MEASURE Sales[QTD Qty] = CALCULATE([Total Quantity], DATESQTD('Gregorian Calendar'))
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Quarter Name], "Qty", [Total Quantity], "QTD Qty", [QTD Qty])
+ORDER BY 'Date'[Quarter Name]

@@ -1,0 +1,8 @@
+// note: the Metric measure grouped by the Metric parameter and Category, with subtotals on both
+EVALUATE
+	SUMMARIZECOLUMNS(
+		ROLLUPADDISSUBTOTAL(ROLLUPGROUP(Metric[Metric], Metric[Metric Order]), "TM"),
+		ROLLUPADDISSUBTOTAL(Product[Category], "TC"),
+		"v", [Metric]
+	)
+ORDER BY [TM] DESC, Metric[Metric Order], [TC] DESC, Product[Category]

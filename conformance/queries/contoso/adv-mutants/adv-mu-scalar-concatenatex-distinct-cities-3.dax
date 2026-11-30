@@ -1,0 +1,5 @@
+// note: mutant of scalar-concatenatex-distinct-cities: grouped by color: products by price, and cities, which a Product filter does not reach
+EVALUATE SUMMARIZECOLUMNS(Product[Color], "names", CONCATENATEX(Product, Product[Name], ",", Product[Price], DESC),
+    "cities", CONCATENATEX(VALUES(Customer[City]), Customer[City], ",", Customer[City], ASC),
+    "buyers", CONCATENATEX(FILTER(VALUES(Customer[Customer]), NOT ISBLANK([Sales Amount])), Customer[Customer], ",", Customer[Customer], ASC))
+ORDER BY Product[Color]

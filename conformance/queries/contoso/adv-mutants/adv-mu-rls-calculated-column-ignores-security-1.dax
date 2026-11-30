@@ -1,0 +1,4 @@
+// note: mutant of rls-calculated-column-ignores-security: the Paris role on Customer itself: the calculated column against the measure for each visible customer
+// roles: Paris
+EVALUATE SELECTCOLUMNS(Customer, "c", Customer[Customer], "t", Customer[Total Sales], "m", [Sales Amount])
+ORDER BY [c]

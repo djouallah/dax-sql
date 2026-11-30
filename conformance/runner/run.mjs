@@ -39,13 +39,14 @@ const golden = q => {
 
 const dir = mkdtempSync(join(tmpdir(), 'dax-conformance-'));
 const requestFile = join(dir, 'request.json');
-writeFileSync(requestFile, JSON.stringify({
-  version: 1,
-  queries: queries.map(q => ({
-    id: q.key, model: resolve(modelDir(q.model), 'model.bim'), data: resolve(modelDir(q.model), 'data'), dax: q.dax, roles: q.roles,
-  })),
-}));
-const { map: answers, code: adapterCode } = await new Promise((done, fail) => {
+// The adapter, over `list`: its answers by id, and its exit code. It answers in the request's order.
+const runAdapter = list => new Promise((done, fail) => {
+  writeFileSync(requestFile, JSON.stringify({
+    version: 1,
+    queries: list.map(q => ({
+      id: q.key, model: resolve(modelDir(q.model), 'model.bim'), data: resolve(modelDir(q.model), 'data'), dax: q.dax, roles: q.roles,
+    })),
+  }));
   const child = spawn(`${adapter} "${requestFile}"`, { shell: true, stdio: ['ignore', 'pipe', 'inherit'] });
   let out = '';
   // Progress, on stderr every 15 s: the queries answered so far, those with an error, the time.
@@ -57,7 +58,7 @@ const { map: answers, code: adapterCode } = await new Promise((done, fail) => {
     pending = lines.pop();
     for (const l of lines) if (l.trim()) { answered++; if (l.includes('"error"')) errors++; }
   });
-  const say = () => console.error(`… ${answered}/${queries.length} answered (${errors} with an error), ${Math.round((Date.now() - t0) / 1000)} s`);
+  const say = () => console.error(`… ${answered}/${list.length} answered (${errors} with an error), ${Math.round((Date.now() - t0) / 1000)} s`);
   const tick = setInterval(say, 15000);
   child.on('error', fail);
   child.on('close', code => {
@@ -74,6 +75,20 @@ const { map: answers, code: adapterCode } = await new Promise((done, fail) => {
     done({ map, code });
   });
 });
+// A crash (out of memory, a stack overflow) is the query it was answering not working, not every
+// query after it: that query is the first without an answer; the adapter starts again on the rest.
+const answers = new Map();
+let adapterCode = 0;
+for (let rest = queries; rest.length;) {
+  const { map, code } = await runAdapter(rest);
+  for (const [k, v] of map) answers.set(k, v);
+  const left = rest.filter(q => !answers.has(q.key));
+  if (code === 0 || !left.length) { adapterCode = code; break; }
+  const crashed = left[0];
+  console.error(`the adapter stopped (exit ${code}) on ${crashed.key}: that query does not work; going on with the ${left.length - 1} after it`);
+  answers.set(crashed.key, { id: crashed.key, error: `the adapter stopped (exit ${code}) on this query` });
+  rest = left.slice(1);
+}
 
 // --- comparing ---
 

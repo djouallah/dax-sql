@@ -1,0 +1,12 @@
+// note: time page, clustered bar of weekend versus weekday revenue: report measures filtering d_dow (0 and 6 weekend) by quarter of 2025
+DEFINE
+	MEASURE 'store_sales'[Weekend Revenue] = CALCULATE([Store Revenue], KEEPFILTERS('date_dim'[d_dow] IN {0, 6}))
+	MEASURE 'store_sales'[Weekday Revenue] = CALCULATE([Store Revenue], KEEPFILTERS(NOT('date_dim'[d_dow] IN {0, 6})))
+	VAR __DS0FilterTable = TREATAS({2025}, 'date_dim'[d_year])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS('date_dim'[d_qoy], __DS0FilterTable, "Weekend_Revenue", 'store_sales'[Weekend Revenue], "Weekday_Revenue", 'store_sales'[Weekday Revenue])
+	VAR __DS0PrimaryWindowed = TOPN(1001, __DS0Core, 'date_dim'[d_qoy], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	'date_dim'[d_qoy]

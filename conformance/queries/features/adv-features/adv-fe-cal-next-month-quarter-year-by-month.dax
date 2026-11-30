@@ -1,0 +1,8 @@
+// note: NEXTMONTH, NEXTQUARTER and NEXTYEAR with the Gregorian calendar by month
+DEFINE
+	MEASURE Sales[NM] = CALCULATE([Sales Amount], NEXTMONTH('Gregorian Calendar'))
+	MEASURE Sales[NQ] = CALCULATE([Sales Amount], NEXTQUARTER('Gregorian Calendar'))
+	MEASURE Sales[NY] = CALCULATE([Sales Amount], NEXTYEAR('Gregorian Calendar'))
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Month], "Sales", [Sales Amount], "NM", [NM], "NQ", [NQ], "NY", [NY])
+ORDER BY 'Date'[Month]

@@ -1,0 +1,3 @@
+// note: mutant of scalar-concatenatex-distinct-cities: under the Paris role, of ALL(Customer[City]) and of the Customer rows ordered by key descending
+// roles: Paris
+EVALUATE ROW("c", CONCATENATEX(ALL(Customer[City]), Customer[City], ", ", Customer[City], ASC), "cu", CONCATENATEX(ALL(Customer), Customer[Customer], "|", Customer[CustomerKey], DESC))

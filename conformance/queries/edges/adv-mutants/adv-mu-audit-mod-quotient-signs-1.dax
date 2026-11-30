@@ -1,0 +1,4 @@
+// note: mutant of audit-mod-quotient-signs: MOD and QUOTIENT of a column value, the blank row's blank key included
+EVALUATE
+ADDCOLUMNS(VALUES(Product[ProductKey]), "Mod", MOD(Product[ProductKey] - 10, 3), "Mod Negative", MOD(Product[ProductKey], -4), "Quotient", QUOTIENT(Product[ProductKey] - 10, 4))
+ORDER BY Product[ProductKey]

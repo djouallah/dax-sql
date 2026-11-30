@@ -1,0 +1,11 @@
+// note: customer page, address city slicer with "on" typed in the search box, cross-filtered by a county slicer (Barrow County): search filter and selection together
+DEFINE
+	VAR __DS0FilterTable = TREATAS({"Barrow County"}, 'customer_address'[ca_county])
+	VAR __DS0FilterTable2 =
+		FILTER(KEEPFILTERS(VALUES('customer_address'[ca_city])), SEARCH("on", 'customer_address'[ca_city], 1, 0) >= 1)
+	VAR __DS0Core = SUMMARIZECOLUMNS('customer_address'[ca_city], __DS0FilterTable, __DS0FilterTable2)
+	VAR __DS0PrimaryWindowed = TOPN(101, __DS0Core, 'customer_address'[ca_city], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	'customer_address'[ca_city]

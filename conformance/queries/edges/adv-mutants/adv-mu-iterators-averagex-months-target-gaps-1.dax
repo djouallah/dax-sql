@@ -1,0 +1,13 @@
+// note: mutant of iterators-averagex-months-target-gaps: a KEEPFILTERS brand filter that reaches the targets over the many-to-many on Brand
+EVALUATE
+SUMMARIZECOLUMNS(
+    'Date'[Year],
+    Store[Store],
+    KEEPFILTERS(TREATAS({"Contoso"}, Product[Brand])),
+    "Target", [Target Amount],
+    "Avg Monthly Target", AVERAGEX(VALUES('Date'[YearMonth]), [Target Amount]),
+    "Avg Monthly Target Gaps As Zero", AVERAGEX(VALUES('Date'[YearMonth]), [Target Amount] + 0),
+    "Months With Target", COUNTX(VALUES('Date'[YearMonth]), [Target Amount]),
+    "Min Month Target", MINX(VALUES('Date'[YearMonth]), [Target Amount])
+)
+ORDER BY 'Date'[Year], Store[Store]

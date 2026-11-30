@@ -1,0 +1,11 @@
+// note: store page, category bar chart cross-filtered by a click on Georgia in the map: the selection as a TREATAS filter table, plus the page's Year slicer
+DEFINE
+	VAR __DS0FilterTable = TREATAS({2025, 2026}, 'date_dim'[d_year])
+	VAR __DS0FilterTable2 = TREATAS({"GA"}, 'store'[s_state])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS('item'[i_category], __DS0FilterTable, __DS0FilterTable2, "Store_Revenue", 'store_sales'[Store Revenue], "Store_Profit_Pct", 'store_sales'[Store Profit % by Item Category])
+	VAR __DS0PrimaryWindowed = TOPN(1001, __DS0Core, [Store_Revenue], 0, 'item'[i_category], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[Store_Revenue] DESC, 'item'[i_category]

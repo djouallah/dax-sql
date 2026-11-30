@@ -1,0 +1,11 @@
+// note: FORMAT of the time-only column: AM/PM, General Date, Short Time, h:nn, and the text concatenation
+EVALUATE
+	SELECTCOLUMNS(
+		Edge,
+		"Id", Edge[Id],
+		"ampm", FORMAT(Edge[Clock], "h:nn AM/PM"),
+		"general", FORMAT(Edge[Clock], "General Date"),
+		"short time", FORMAT(Edge[Clock], "Short Time"),
+		"concat", "t=" & Edge[Clock]
+	)
+ORDER BY [Id]

@@ -1,0 +1,8 @@
+// note: stores page, Region list slicer with no measure: VALUES of the column (the blank member appears for the unmatched sales keys) in a TOPN window
+DEFINE
+	VAR __DS0Core = VALUES('Region'[Region])
+	VAR __DS0PrimaryWindowed = TOPN(101, __DS0Core, 'Region'[Region], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	'Region'[Region]

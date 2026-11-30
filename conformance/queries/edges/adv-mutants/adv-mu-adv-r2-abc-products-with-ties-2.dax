@@ -1,0 +1,11 @@
+// note: mutant of adv-r2-abc-products-with-ties: under the Europe role
+// roles: Europe
+DEFINE
+    MEASURE Sales[Cum %] =
+        VAR cur = [Sales Amount]
+        VAR items = ADDCOLUMNS(ALLSELECTED(Product[ProductKey]), "@s", [Sales Amount])
+        RETURN IF(NOT ISBLANK(cur), DIVIDE(SUMX(FILTER(items, [@s] >= cur), [@s]), SUMX(items, [@s])))
+    MEASURE Sales[Class] = VAR p = [Cum %] RETURN IF(NOT ISBLANK(p), IF(p <= 0.7, "A", IF(p <= 0.9, "B", "C")))
+EVALUATE
+SUMMARIZECOLUMNS(Product[ProductKey], Product[Product], "Sales", [Sales Amount], "Cum", [Cum %], "Class", [Class])
+ORDER BY Product[ProductKey]

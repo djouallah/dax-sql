@@ -1,0 +1,10 @@
+// note: channel page, catalog YoY card under a quarter-name slicer with 2026Q2 and 2026Q3 picked (SAMEPERIODLASTYEAR of the dates under a quarter-name filter)
+DEFINE
+	VAR __DS0FilterTable = TREATAS({"2026Q2", "2026Q3"}, 'date_dim'[d_quarter_name])
+EVALUATE
+	SUMMARIZECOLUMNS(
+		__DS0FilterTable,
+		"Catalog_Sales_Quantity", 'catalog_sales'[Catalog Sales Quantity],
+		"Catalog_Sales_Same_Period_LY", 'catalog_sales'[Catalog Sales Same Period LY],
+		"Catalog_Sales_YoY", 'catalog_sales'[Catalog Sales YoY]
+	)

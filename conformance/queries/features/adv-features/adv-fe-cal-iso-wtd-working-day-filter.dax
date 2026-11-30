@@ -1,0 +1,4 @@
+// note: TOTALWTD under a Working Day filter (time-related in the ISO calendar) by date in one week: is the filter cleared
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Date], TREATAS({202502}, 'Date'[Week]), TREATAS({TRUE}, 'Date'[Working Day]), "Sales", [Sales Amount], "WTD", [Sales WTD], "PW", [Sales PW])
+ORDER BY 'Date'[Date]

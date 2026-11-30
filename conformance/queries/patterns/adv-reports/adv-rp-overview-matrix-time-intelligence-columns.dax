@@ -1,0 +1,30 @@
+// note: overview page, matrix Category on rows, the Time Intelligence calculation group on columns (Current, PY, YoY, YoY %), a 2024 Year slicer, Sales Amount as the measure
+DEFINE
+	VAR __DS0FilterTable = TREATAS({2024}, 'Date'[Year])
+	VAR __DS0FilterTable2 = TREATAS({"Current", "PY", "YoY", "YoY %"}, 'Time Intelligence'[Time Intelligence])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Category'[Category], "IsGrandTotalRowTotal"),
+			'Time Intelligence'[Ordinal],
+			'Time Intelligence'[Time Intelligence],
+			__DS0FilterTable,
+			__DS0FilterTable2,
+			"Sales_Amount", 'Sales'[Sales Amount]
+		)
+	VAR __DS0Primary =
+		TOPN(102, SUMMARIZE(__DS0Core, 'Category'[Category], [IsGrandTotalRowTotal]), [IsGrandTotalRowTotal], 0, 'Category'[Category], 1)
+	VAR __DS0Secondary =
+		TOPN(102, SUMMARIZE(__DS0Core, 'Time Intelligence'[Ordinal], 'Time Intelligence'[Time Intelligence]), 'Time Intelligence'[Ordinal], 1, 'Time Intelligence'[Time Intelligence], 1)
+	VAR __DS0BodyLimited =
+		NATURALLEFTOUTERJOIN(
+			__DS0Primary,
+			SUBSTITUTEWITHINDEX(__DS0Core, "ColumnIndex", __DS0Secondary, 'Time Intelligence'[Ordinal], ASC, 'Time Intelligence'[Time Intelligence], ASC)
+		)
+EVALUATE
+	__DS0Secondary
+ORDER BY
+	'Time Intelligence'[Ordinal], 'Time Intelligence'[Time Intelligence]
+EVALUATE
+	__DS0BodyLimited
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Category'[Category], [ColumnIndex]

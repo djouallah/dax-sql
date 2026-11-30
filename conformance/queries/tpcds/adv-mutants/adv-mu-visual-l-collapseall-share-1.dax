@@ -1,0 +1,16 @@
+// note: mutant of visual-l-collapseall-share: COLLAPSE (the parent level) instead of COLLAPSEALL
+DEFINE
+	COLUMN 'V'[calc] = DIVIDE([Rev], COLLAPSE([Rev], ROWS))
+	TABLE 'V' =
+		SELECTCOLUMNS(
+			SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL('store'[s_state], "T1", 'store'[s_store_name], "T2"), "Rev", [Store Revenue]),
+			"state", 'store'[s_state], "T1", [T1], "store", 'store'[s_store_name], "T2", [T2], "Rev", [Rev]
+		)
+		WITH VISUAL SHAPE
+		AXIS rows
+			GROUP [state] TOTAL [T1]
+			GROUP [store] TOTAL [T2]
+			ORDER BY [state] ASC, [store] ASC
+		DENSIFY "IsDensifiedRow"
+EVALUATE 'V'
+ORDER BY 'V'[T1], 'V'[state], 'V'[T2], 'V'[store]

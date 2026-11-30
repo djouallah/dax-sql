@@ -1,0 +1,10 @@
+// note: customer page under the France role: cards of customers, new customers and the bridge account counts (the role filters Customer, the bridges cross-filter both ways)
+// roles: France
+EVALUATE
+	SUMMARIZECOLUMNS(
+		TREATAS({2024}, 'Date'[Year]),
+		"Customers", 'Sales'[Customers],
+		"Customers_New", 'Sales'[Customers New],
+		"Accounts_Held_Bridge", 'Account'[Accounts Held Bridge],
+		"Customers_Via_Expanded_Sales", 'Customer'[Customers Via Expanded Sales]
+	)

@@ -1,0 +1,17 @@
+// note: products page, a numeric range slicer on the Units Sold calculated column (1 to 50) and a product table with list price and quantity or zero
+DEFINE
+	VAR __DS0FilterTable =
+		FILTER(KEEPFILTERS(VALUES('Product'[Units Sold])), AND('Product'[Units Sold] >= 1, 'Product'[Units Sold] <= 50))
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL(ROLLUPGROUP('Product'[ProductKey], 'Product'[Product]), "IsGrandTotalRowTotal"),
+			__DS0FilterTable,
+			"SumUnits_Sold", CALCULATE(SUM('Product'[Units Sold])),
+			"Quantity_Or_Zero", 'Sales'[Quantity Or Zero],
+			"Sales_Amount", 'Sales'[Sales Amount]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'Product'[ProductKey], 1, 'Product'[Product], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Product'[ProductKey], 'Product'[Product]

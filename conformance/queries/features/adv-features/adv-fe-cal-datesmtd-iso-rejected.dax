@@ -1,0 +1,4 @@
+// note: DATESMTD with the ISO week calendar, which has no month category
+// expect: error
+EVALUATE
+	ROW("x", COUNTROWS(DATESMTD('ISO Week Calendar')))

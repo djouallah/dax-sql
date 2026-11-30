@@ -1,0 +1,6 @@
+// note: TOTALYTD with the Gregorian calendar and a filter argument (Bikes only), by month, beside the unfiltered YTD
+DEFINE
+	MEASURE Sales[Bikes YTD] = TOTALYTD([Sales Amount], 'Gregorian Calendar', Product[Category] = "Bikes")
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Month], "YTD", [Sales YTD], "Bikes YTD", [Bikes YTD])
+ORDER BY 'Date'[Month]

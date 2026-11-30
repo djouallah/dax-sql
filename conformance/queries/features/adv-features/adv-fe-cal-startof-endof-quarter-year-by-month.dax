@@ -1,0 +1,10 @@
+// note: STARTOFQUARTER, ENDOFQUARTER, STARTOFYEAR and ENDOFYEAR with the Gregorian calendar by month
+EVALUATE
+	SUMMARIZECOLUMNS(
+		'Date'[Month],
+		"q start", MINX(STARTOFQUARTER('Gregorian Calendar'), 'Date'[Date]),
+		"q end", MINX(ENDOFQUARTER('Gregorian Calendar'), 'Date'[Date]),
+		"y start", MINX(STARTOFYEAR('Gregorian Calendar'), 'Date'[Date]),
+		"y end", MINX(ENDOFYEAR('Gregorian Calendar'), 'Date'[Date])
+	)
+ORDER BY 'Date'[Month]

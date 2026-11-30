@@ -1,0 +1,14 @@
+// note: mutant of relationships-blank-customer-crossfilter-products: under the France role: the blank customer row is hidden
+// roles: France
+EVALUATE
+CALCULATETABLE(
+    ADDCOLUMNS(
+        VALUES(Product[ProductKey]),
+        "Product", CALCULATE(SELECTEDVALUE(Product[Product])),
+        "Lines", [Order Lines],
+        "Quantity", [Total Quantity]
+    ),
+    CROSSFILTER(Sales[ProductKey], Product[ProductKey], BOTH),
+    FILTER(ALL(Customer[CustomerKey]), ISBLANK(Customer[CustomerKey]))
+)
+ORDER BY Product[ProductKey]

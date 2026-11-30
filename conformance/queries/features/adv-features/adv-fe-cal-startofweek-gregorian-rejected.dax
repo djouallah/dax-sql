@@ -1,0 +1,4 @@
+// note: STARTOFWEEK with the Gregorian calendar, which has no week category
+// expect: error
+EVALUATE
+	ROW("x", MINX(STARTOFWEEK('Gregorian Calendar'), 'Date'[Date]))

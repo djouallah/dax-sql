@@ -1,0 +1,8 @@
+// note: the Owner role with the ISO week measures by Week Year and Week, with a week-year subtotal
+// roles: Owner
+EVALUATE
+	SUMMARIZECOLUMNS(
+		ROLLUPADDISSUBTOTAL('Date'[Week Year], "TY", 'Date'[Week], "TW"),
+		"Sales", [Sales Amount], "Week YTD", [Sales Week YTD], "PW", [Sales PW]
+	)
+ORDER BY [TY] DESC, 'Date'[Week Year], [TW] DESC, 'Date'[Week]

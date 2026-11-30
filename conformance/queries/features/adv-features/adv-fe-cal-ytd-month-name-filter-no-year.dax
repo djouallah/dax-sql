@@ -1,0 +1,6 @@
+// note: YTD with the Gregorian calendar under a Month Name filter (March) and no year: grouped by Year, and with no grouping at all
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Year], TREATAS({"March"}, 'Date'[Month Name]), "Sales", [Sales Amount], "YTD", [Sales YTD], "QTD", [Sales QTD])
+ORDER BY 'Date'[Year]
+EVALUATE
+	CALCULATETABLE(ROW("YTD", [Sales YTD], "MTD", [Sales MTD]), 'Date'[Month Name] = "March")

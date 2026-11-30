@@ -1,0 +1,8 @@
+// note: INDEX over Color (sorted by Color Order, with a blank color) ordered by Color DESC, by Color Order, and by default
+EVALUATE
+	ROW(
+		"first desc", SELECTCOLUMNS(INDEX(1, ALL(Product[Color]), ORDERBY(Product[Color], DESC)), "c", Product[Color]),
+		"last desc", SELECTCOLUMNS(INDEX(-1, ALL(Product[Color]), ORDERBY(Product[Color], DESC)), "c", Product[Color]),
+		"first by order", SELECTCOLUMNS(INDEX(1, SUMMARIZE(ALL(Product), Product[Color], Product[Color Order]), ORDERBY(Product[Color Order], DESC)), "c", Product[Color]),
+		"second default", SELECTCOLUMNS(INDEX(2, ALL(Product[Color])), "c", Product[Color])
+	)

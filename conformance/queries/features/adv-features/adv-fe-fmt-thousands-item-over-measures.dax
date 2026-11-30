@@ -1,0 +1,12 @@
+// note: the Thousands item (its own static format string) over each kind of measure: static, none, dynamic, by country
+EVALUATE
+	SUMMARIZECOLUMNS(
+		ROLLUPADDISSUBTOTAL(Store[Country], "T"),
+		Fmt[Fmt],
+		TREATAS({"Thousands", "Format String"}, Fmt[Fmt]),
+		"amount", [Sales Amount],
+		"cost", [Total Cost],
+		"local", [Sales Local],
+		"margin %", [Margin %]
+	)
+ORDER BY [T] DESC, Store[Country], Fmt[Fmt]

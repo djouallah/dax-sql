@@ -1,0 +1,27 @@
+// note: stores page, matrix Region rows and Year columns: sales, target and sales vs target (the target's many-to-many Brand relationship), totals both ways
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Region'[Region], "IsGrandTotalRowTotal"),
+			ROLLUPADDISSUBTOTAL('Date'[Year], "IsGrandTotalColumnTotal"),
+			"Sales_Amount", 'Sales'[Sales Amount],
+			"Target_Amount", 'Target'[Target Amount],
+			"Sales_vs_Target", 'Target'[Sales vs Target]
+		)
+	VAR __DS0Primary =
+		TOPN(102, SUMMARIZE(__DS0Core, 'Region'[Region], [IsGrandTotalRowTotal]), [IsGrandTotalRowTotal], 0, 'Region'[Region], 1)
+	VAR __DS0Secondary =
+		TOPN(102, SUMMARIZE(__DS0Core, 'Date'[Year], [IsGrandTotalColumnTotal]), [IsGrandTotalColumnTotal], 1, 'Date'[Year], 1)
+	VAR __DS0BodyLimited =
+		NATURALLEFTOUTERJOIN(
+			__DS0Primary,
+			SUBSTITUTEWITHINDEX(__DS0Core, "ColumnIndex", __DS0Secondary, [IsGrandTotalColumnTotal], ASC, 'Date'[Year], ASC)
+		)
+EVALUATE
+	__DS0Secondary
+ORDER BY
+	[IsGrandTotalColumnTotal], 'Date'[Year]
+EVALUATE
+	__DS0BodyLimited
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Region'[Region], [ColumnIndex]

@@ -1,0 +1,9 @@
+// note: SAMEPERIODLASTYEAR with the Gregorian calendar by date, from 24 February to 2 March 2025: 28 February against 28 (and 29?) February 2024
+DEFINE
+	MEASURE Sales[PY Dates] = CONCATENATEX(SAMEPERIODLASTYEAR('Gregorian Calendar'), FORMAT('Date'[Date], "mm-dd"), ",", 'Date'[Date], ASC)
+EVALUATE
+	CALCULATETABLE(
+		SUMMARIZECOLUMNS('Date'[Date], "Sales", [Sales Amount], "PY", [Sales PY], "PY dates", [PY Dates]),
+		DATESBETWEEN('Date'[Date], DATE(2025, 2, 24), DATE(2025, 3, 2))
+	)
+ORDER BY 'Date'[Date]

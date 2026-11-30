@@ -1,0 +1,9 @@
+// note: column-based STARTOFYEAR, ENDOFMONTH, FIRSTDATE and LASTDATE over the Edge table's old dates (1066 to 9999)
+EVALUATE
+	ROW(
+		"first", FIRSTDATE(Edge[Old Date]),
+		"last", LASTDATE(Edge[Old Date]),
+		"start of year", STARTOFYEAR(Edge[Old Date]),
+		"end of month", ENDOFMONTH(Edge[Old Date]),
+		"n", COUNTROWS(DATESBETWEEN(Edge[Old Date], DATE(1800, 1, 1), DATE(1950, 1, 1)))
+	)

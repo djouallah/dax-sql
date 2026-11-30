@@ -1,0 +1,19 @@
+// note: channel page, stacked column chart Year axis with the promotion as the legend: the legend's values in a first EVALUATE, then the body, catalog revenue
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS('date_dim'[d_year], 'promotion'[p_promo_name], "Catalog_Revenue", 'catalog_sales'[Catalog Revenue])
+	VAR __DS0Primary = TOPN(100, SUMMARIZE(__DS0Core, 'date_dim'[d_year]), 'date_dim'[d_year], 1)
+	VAR __DS0Secondary = TOPN(60, SUMMARIZE(__DS0Core, 'promotion'[p_promo_name]), 'promotion'[p_promo_name], 1)
+	VAR __DS0BodyLimited =
+		NATURALLEFTOUTERJOIN(
+			__DS0Primary,
+			SUBSTITUTEWITHINDEX(__DS0Core, "ColumnIndex", __DS0Secondary, 'promotion'[p_promo_name], ASC)
+		)
+EVALUATE
+	__DS0Secondary
+ORDER BY
+	'promotion'[p_promo_name]
+EVALUATE
+	__DS0BodyLimited
+ORDER BY
+	'date_dim'[d_year], [ColumnIndex]

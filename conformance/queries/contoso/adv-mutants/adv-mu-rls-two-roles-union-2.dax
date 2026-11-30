@@ -1,0 +1,5 @@
+// note: mutant of rls-two-roles-union: CROSSFILTER BOTH from Sales to Customer under the two roles: the customers reached by the sales either role keeps
+// roles: Paris, RedOnly
+EVALUATE ROW("s", CALCULATE([Sales Amount], CROSSFILTER(Sales[CustomerKey], Customer[CustomerKey], BOTH)),
+    "c", CALCULATE(COUNTROWS(Customer), CROSSFILTER(Sales[CustomerKey], Customer[CustomerKey], BOTH)),
+    "p", CALCULATE(COUNTROWS(Product), CROSSFILTER(Sales[ProductKey], Product[ProductKey], BOTH)))

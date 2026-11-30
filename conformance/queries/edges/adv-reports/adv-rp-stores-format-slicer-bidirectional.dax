@@ -1,0 +1,15 @@
+// note: stores page, store table under a Format slicer (Flagship) on StoreProfile (one-to-one, both directions): the profile filters Store, then Sales
+DEFINE
+	VAR __DS0FilterTable = TREATAS({"Flagship"}, 'StoreProfile'[Format])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL(ROLLUPGROUP('Store'[Store], 'StoreProfile'[Manager]), "IsGrandTotalRowTotal"),
+			__DS0FilterTable,
+			"Sales_Amount", 'Sales'[Sales Amount],
+			"Customers", 'Sales'[Customers]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'Store'[Store], 1, 'StoreProfile'[Manager], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Store'[Store], 'StoreProfile'[Manager]

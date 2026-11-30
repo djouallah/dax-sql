@@ -1,0 +1,10 @@
+// note: the accented value: LOWER and UPPER lengths, UNICHAR round trip of its first character, the position of ü with FIND, a SUBSTITUTE of Å
+EVALUATE
+	SELECTCOLUMNS(
+		FILTER(Edge, Edge[Id] = 6),
+		"lower len", LEN(LOWER(Edge[Long Text])),
+		"unichar", UNICHAR(UNICODE(Edge[Long Text])),
+		"find ü", FIND("ü", Edge[Long Text]),
+		"count Å", LEN(Edge[Long Text]) - LEN(SUBSTITUTE(Edge[Long Text], "Å", "")),
+		"lower head", LEFT(LOWER(Edge[Long Text]), 8)
+	)

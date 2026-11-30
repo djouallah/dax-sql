@@ -1,0 +1,12 @@
+// note: overview page, YoY cards under a Year > Month hierarchy slicer with 2024 March and April picked: DATEADD and SAMEPERIODLASTYEAR prior years, the YoY %
+DEFINE
+	VAR __DS0FilterTable = TREATAS({(2024, 3), (2024, 4)}, 'Date'[Year], 'Date'[Month])
+EVALUATE
+	SUMMARIZECOLUMNS(
+		__DS0FilterTable,
+		"Sales_Amount", 'Sales'[Sales Amount],
+		"Sales_PY_DateAdd", 'Sales'[Sales PY DateAdd],
+		"Sales_PY_SPLY", 'Sales'[Sales PY SPLY],
+		"Sales_PY_Parallel", 'Sales'[Sales PY Parallel],
+		"Sales_YoY_DateAdd", 'Sales'[Sales YoY % DateAdd]
+	)

@@ -1,0 +1,14 @@
+// note: executive page, line chart on a Year > Month axis (both columns grouped), this year and the same period last year
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			'date_dim'[d_year],
+			'date_dim'[d_moy],
+			"Store_Revenue", 'store_sales'[Store Revenue],
+			"Store_Revenue_Same_Period_LY", 'store_sales'[Store Revenue Same Period LY]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(3502, __DS0Core, 'date_dim'[d_year], 1, 'date_dim'[d_moy], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	'date_dim'[d_year], 'date_dim'[d_moy]

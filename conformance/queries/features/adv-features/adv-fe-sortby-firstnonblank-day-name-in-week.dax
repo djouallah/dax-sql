@@ -1,0 +1,9 @@
+// note: FIRSTNONBLANK and LASTNONBLANK of Day Name with a measure, by week: alphabetical among the days with sales
+EVALUATE
+	SUMMARIZECOLUMNS(
+		'Date'[Week],
+		"first", FIRSTNONBLANK('Date'[Day Name], [Sales Amount]),
+		"last", LASTNONBLANK('Date'[Day Name], [Sales Amount]),
+		"last value", LASTNONBLANKVALUE('Date'[Day Name], [Sales Amount])
+	)
+ORDER BY 'Date'[Week]

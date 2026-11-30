@@ -1,0 +1,4 @@
+// note: mutant of relationships-null-store-key-meets-null-store-key: grouped by Store[Store] instead of SUMMARIZE of Sales lines
+EVALUATE
+SUMMARIZECOLUMNS(Store[Store], "Lines", [Lines], "Visitors", SUM(StoreVisit[Visitors]), "Visits", COUNTROWS(StoreVisit))
+ORDER BY Store[Store]

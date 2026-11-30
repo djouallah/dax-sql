@@ -1,0 +1,11 @@
+// note: mutant of time-firstnonblank-filter-all-dates-sparse: FIRSTNONBLANKVALUE and LASTNONBLANKVALUE: the sales of those days instead of the days
+EVALUATE
+SUMMARIZECOLUMNS(
+    'Date'[Year Month],
+    TREATAS({2024}, 'Date'[Year]),
+    TREATAS({"Touring Bike C"}, Product[Product]),
+    "Sales", [Sales Amount],
+    "Next Sale Day", VAR lo = MIN('Date'[Date]) RETURN FIRSTNONBLANKVALUE(FILTER(ALL('Date'[Date]), 'Date'[Date] >= lo), [Sales Amount]),
+    "Last Sale Day", VAR hi = MAX('Date'[Date]) RETURN LASTNONBLANKVALUE(FILTER(ALL('Date'[Date]), 'Date'[Date] <= hi), [Sales Amount])
+)
+ORDER BY 'Date'[Year Month]

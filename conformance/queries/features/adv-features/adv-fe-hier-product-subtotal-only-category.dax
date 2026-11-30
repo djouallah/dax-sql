@@ -1,0 +1,8 @@
+// note: Category with a subtotal and Subcategory without one (ROLLUPGROUP only at the top): Level and Share of Parent
+EVALUATE
+	SUMMARIZECOLUMNS(
+		ROLLUPADDISSUBTOTAL(Product[Category], "TC"),
+		Product[Subcategory],
+		"Sales", [Sales Amount], "Level", [Level], "Share", [Share of Parent]
+	)
+ORDER BY [TC] DESC, Product[Category], Product[Subcategory]

@@ -1,0 +1,16 @@
+// note: the Owner role with the Geography hierarchy: ISINSCOPE levels and the share of each node in its visible parent
+// roles: Owner
+DEFINE
+	MEASURE Sales[Geo Share] =
+		SWITCH(
+			TRUE(),
+			ISINSCOPE(Store[City]), DIVIDE([Sales Amount], CALCULATE([Sales Amount], REMOVEFILTERS(Store[City]))),
+			ISINSCOPE(Store[Country]), DIVIDE([Sales Amount], CALCULATE([Sales Amount], REMOVEFILTERS(Store[Country]))),
+			1
+		)
+EVALUATE
+	SUMMARIZECOLUMNS(
+		ROLLUPADDISSUBTOTAL(Store[Country], "T0", Store[City], "T1"),
+		"Sales", [Sales Amount], "Share", [Geo Share], "Stores", COUNTROWS(Store)
+	)
+ORDER BY [T0] DESC, Store[Country], [T1] DESC, Store[City]

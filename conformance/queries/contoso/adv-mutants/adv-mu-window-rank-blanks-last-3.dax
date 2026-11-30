@@ -1,0 +1,4 @@
+// note: mutant of window-rank-blanks-last: RANKX under a color filter: the ranked names keep the color through the transition, so most tie on a blank
+EVALUATE CALCULATETABLE(ADDCOLUMNS(ALL(Product[Name]), "r", RANKX(ALL(Product[Name]), [Sales Amount], , ASC), "rd", RANKX(ALL(Product[Name]), [Sales Amount], , ASC, DENSE)),
+    Product[Color] = "Red")
+ORDER BY Product[Name]

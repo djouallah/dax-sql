@@ -1,0 +1,10 @@
+// note: mutant of context-auto-exist-removefilters: under the Bikes role: the subcategory key 7 (Helmets) is hidden
+// roles: Bikes
+EVALUATE
+SUMMARIZECOLUMNS(
+    Product[Brand],
+    TREATAS({"Red"}, Product[Color]),
+    TREATAS({1, 7}, Product[SubcategoryKey]),
+    "Sales", [Sales Amount],
+    "Color Removed", CALCULATE([Sales Amount], REMOVEFILTERS(Product[Color]))
+)

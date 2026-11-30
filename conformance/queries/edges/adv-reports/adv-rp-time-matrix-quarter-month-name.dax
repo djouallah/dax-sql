@@ -1,0 +1,27 @@
+// note: time page, matrix Year > Quarter (a text column) rows and Month Name columns (sorted by Month), sales per cell, totals both ways, 2024 only
+DEFINE
+	VAR __DS0FilterTable = TREATAS({2024}, 'Date'[Year])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Date'[Quarter], "IsGrandTotalRowTotal"),
+			ROLLUPADDISSUBTOTAL(ROLLUPGROUP('Date'[Month Name], 'Date'[Month]), "IsGrandTotalColumnTotal"),
+			__DS0FilterTable,
+			"Sales_Amount", 'Sales'[Sales Amount]
+		)
+	VAR __DS0Primary =
+		TOPN(102, SUMMARIZE(__DS0Core, 'Date'[Quarter], [IsGrandTotalRowTotal]), [IsGrandTotalRowTotal], 0, 'Date'[Quarter], 1)
+	VAR __DS0Secondary =
+		TOPN(102, SUMMARIZE(__DS0Core, 'Date'[Month Name], 'Date'[Month], [IsGrandTotalColumnTotal]), [IsGrandTotalColumnTotal], 1, 'Date'[Month], 1, 'Date'[Month Name], 1)
+	VAR __DS0BodyLimited =
+		NATURALLEFTOUTERJOIN(
+			__DS0Primary,
+			SUBSTITUTEWITHINDEX(__DS0Core, "ColumnIndex", __DS0Secondary, [IsGrandTotalColumnTotal], ASC, 'Date'[Month], ASC, 'Date'[Month Name], ASC)
+		)
+EVALUATE
+	__DS0Secondary
+ORDER BY
+	[IsGrandTotalColumnTotal], 'Date'[Month], 'Date'[Month Name]
+EVALUATE
+	__DS0BodyLimited
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Date'[Quarter], [ColumnIndex]

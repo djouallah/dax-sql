@@ -1,0 +1,4 @@
+// note: mutant of bench-raw-archive-log: the latest archive time and the file stems ordered by time descending
+EVALUATE SUMMARIZECOLUMNS(stg_tpcds_archive_log[source_type], "Files", [Archive Files], "Last", MAX(stg_tpcds_archive_log[archived_at]),
+    "Stems", CONCATENATEX(stg_tpcds_archive_log, stg_tpcds_archive_log[file_stem], ",", stg_tpcds_archive_log[archived_at], DESC, stg_tpcds_archive_log[file_stem], ASC))
+ORDER BY stg_tpcds_archive_log[source_type]

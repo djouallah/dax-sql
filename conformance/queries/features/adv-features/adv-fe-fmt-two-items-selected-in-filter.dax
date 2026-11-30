@@ -1,0 +1,7 @@
+// note: two Fmt items selected in a filter, not grouped: does the calculation group apply either
+EVALUATE
+	CALCULATETABLE(
+		SUMMARIZECOLUMNS(Store[Country], "local", [Sales Local], "qty", [Total Quantity]),
+		Fmt[Fmt] IN {"Value", "Thousands"}
+	)
+ORDER BY Store[Country]

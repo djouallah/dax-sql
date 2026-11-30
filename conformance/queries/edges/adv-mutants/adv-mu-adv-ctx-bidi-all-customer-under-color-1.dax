@@ -1,0 +1,8 @@
+// note: mutant of adv-ctx-bidi-all-customer-under-color: under the Retail role: ALL(Customer) cannot restore the customers the role hides
+// roles: Retail
+EVALUATE
+SUMMARIZECOLUMNS(Product[Color],
+    "Sales All Customer", CALCULATE([Sales Amount], ALL(Customer)),
+    "Customers All", CALCULATE(COUNTROWS(Customer), ALL(Customer)),
+    "Customers Allselected", CALCULATE(COUNTROWS(Customer), ALLSELECTED(Customer)))
+ORDER BY Product[Color]

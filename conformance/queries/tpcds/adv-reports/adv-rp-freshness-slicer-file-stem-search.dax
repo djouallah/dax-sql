@@ -1,0 +1,17 @@
+// note: data freshness page, file stem slicer with "sales" typed in the search box, then the files table under the searched values
+DEFINE
+	VAR __DS0FilterTable =
+		FILTER(KEEPFILTERS(VALUES('stg_tpcds_archive_log'[file_stem])), SEARCH("sales", 'stg_tpcds_archive_log'[file_stem], 1, 0) >= 1)
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			'stg_tpcds_archive_log'[file_stem],
+			'stg_tpcds_archive_log'[source_type],
+			__DS0FilterTable,
+			"Archive_Files", 'stg_tpcds_archive_log'[Archive Files],
+			"Archive_Source_Rows", 'stg_tpcds_archive_log'[Archive Source Rows]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, 'stg_tpcds_archive_log'[file_stem], 1, 'stg_tpcds_archive_log'[source_type], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	'stg_tpcds_archive_log'[file_stem], 'stg_tpcds_archive_log'[source_type]

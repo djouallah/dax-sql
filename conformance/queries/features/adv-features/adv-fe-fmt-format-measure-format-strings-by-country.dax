@@ -1,0 +1,11 @@
+// note: FORMAT with the format strings Sales Local uses, by country, against the calculation item's Formatted
+EVALUATE
+	SUMMARIZECOLUMNS(
+		Store[Country],
+		"euro", FORMAT([Sales Amount], "#,##0.00 €"),
+		"yen", FORMAT([Sales Amount], "¥#,##0"),
+		"K", FORMAT([Sales Amount], "#,##0,.0K"),
+		"M", FORMAT([Sales Amount], "#,##0,,.0M"),
+		"item", CALCULATE([Sales Local], Fmt[Fmt] = "Formatted")
+	)
+ORDER BY Store[Country]

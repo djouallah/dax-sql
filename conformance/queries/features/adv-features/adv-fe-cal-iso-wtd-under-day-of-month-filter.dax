@@ -1,0 +1,4 @@
+// note: the ISO week-to-date by Week under a Day of Month filter (tagged only in the Gregorian calendar, so kept?)
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Week], TREATAS({1, 2, 3, 4, 5}, 'Date'[Day of Month]), "Sales", [Sales Amount], "WTD", [Sales WTD], "PW", [Sales PW])
+ORDER BY 'Date'[Week]

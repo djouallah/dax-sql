@@ -1,0 +1,4 @@
+// note: Working Day is tagged in the ISO calendar only: the Gregorian YTD under a Working Day filter, by month
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Month], TREATAS({TRUE}, 'Date'[Working Day]), "Sales", [Sales Amount], "YTD", [Sales YTD], "MTD", [Sales MTD])
+ORDER BY 'Date'[Month]

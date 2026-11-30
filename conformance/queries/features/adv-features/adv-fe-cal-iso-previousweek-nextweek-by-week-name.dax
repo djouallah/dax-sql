@@ -1,0 +1,8 @@
+// note: PREVIOUSWEEK and NEXTWEEK with the ISO week calendar by Week Name, over the sparse weeks and the week-year boundary
+DEFINE
+	MEASURE Sales[Next Week] = CALCULATE([Sales Amount], NEXTWEEK('ISO Week Calendar'))
+	MEASURE Sales[Next Week Start] = MINX(NEXTWEEK('ISO Week Calendar'), 'Date'[Date])
+	MEASURE Sales[Prev Week Start] = MINX(PREVIOUSWEEK('ISO Week Calendar'), 'Date'[Date])
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Week Name], 'Date'[Week], "prev", [Sales Previous Week], "prev start", [Prev Week Start], "next", [Next Week], "next start", [Next Week Start])
+ORDER BY 'Date'[Week]

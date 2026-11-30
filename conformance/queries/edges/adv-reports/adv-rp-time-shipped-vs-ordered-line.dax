@@ -1,0 +1,14 @@
+// note: time page, line chart by Year Month: sales by order date, shipped amount by ship date (USERELATIONSHIP), unshipped lines
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			'Date'[Year Month],
+			"Sales_Amount", 'Sales'[Sales Amount],
+			"Shipped_Amount", 'Sales'[Shipped Amount],
+			"Unshipped_Lines", 'Sales'[Unshipped Lines]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(3502, __DS0Core, 'Date'[Year Month], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	'Date'[Year Month]

@@ -1,0 +1,5 @@
+// note: under No Cost, Total Cost (SUM over the hidden column) in a calendar function
+// roles: No Cost
+// expect: error
+EVALUATE
+	ROW("c", TOTALYTD([Total Cost], 'Gregorian Calendar'))

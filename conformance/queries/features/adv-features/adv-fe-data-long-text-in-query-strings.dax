@@ -1,0 +1,9 @@
+// note: text built in a query, not stored: LEN of REPT past 32 766 characters, the concatenation of two stored 10 000-character values
+EVALUATE
+	ROW(
+		"rept 40000", LEN(REPT("abcdefghij", 4000)),
+		"rept 100000", LEN(REPT("x", 100000)),
+		"concat two", LEN(MAXX(FILTER(Edge, Edge[Id] = 1), Edge[Long Text]) & MAXX(FILTER(Edge, Edge[Id] = 8), Edge[Long Text])),
+		"concatx all", LEN(CONCATENATEX(Edge, Edge[Long Text], "")),
+		"concatx ids", CONCATENATEX(Edge, LEN(Edge[Long Text]), ",", Edge[Id], ASC)
+	)

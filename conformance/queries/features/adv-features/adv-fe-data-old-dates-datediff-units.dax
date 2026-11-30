@@ -1,0 +1,12 @@
+// note: DATEDIFF from each old date to 2000-01-01 in days, weeks, months, quarters and years (1066 to 9999, the 9999 row negative)
+EVALUATE
+	SELECTCOLUMNS(
+		Edge,
+		"Id", Edge[Id],
+		"days", DATEDIFF(Edge[Old Date], DATE(2000, 1, 1), DAY),
+		"weeks", DATEDIFF(Edge[Old Date], DATE(2000, 1, 1), WEEK),
+		"months", DATEDIFF(Edge[Old Date], DATE(2000, 1, 1), MONTH),
+		"quarters", DATEDIFF(Edge[Old Date], DATE(2000, 1, 1), QUARTER),
+		"years", DATEDIFF(Edge[Old Date], DATE(2000, 1, 1), YEAR)
+	)
+ORDER BY [Id]

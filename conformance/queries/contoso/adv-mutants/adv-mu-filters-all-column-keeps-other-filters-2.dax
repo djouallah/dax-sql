@@ -1,0 +1,5 @@
+// note: mutant of filters-all-column-keeps-other-filters: ALL on the color next to a FILTER(Product) table filter, which brings the color filter back
+EVALUATE CALCULATETABLE(ROW("s", CALCULATE([Sales Amount], ALL(Product[Color])),
+    "t", CALCULATE([Sales Amount], ALL(Product[Color]), FILTER(Product, Product[Price] < 100)),
+    "u", CALCULATE([Sales Amount], FILTER(ALL(Product), Product[Price] < 100))),
+    Product[Color] = "Red")

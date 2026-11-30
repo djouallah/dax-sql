@@ -1,0 +1,10 @@
+// note: DATEADD with the ISO week calendar by day across the year end: 31 December 2024 and 1 January 2025 in the same ISO week
+DEFINE
+	MEASURE Sales[ISO Prev Day] = CALCULATE([Sales Amount], DATEADD('ISO Week Calendar', -1, DAY))
+	MEASURE Sales[ISO Next Day Date] = MINX(DATEADD('ISO Week Calendar', 1, DAY), 'Date'[Date])
+EVALUATE
+	CALCULATETABLE(
+		SUMMARIZECOLUMNS('Date'[Date], "Sales", [Sales Amount], "prev", [ISO Prev Day], "next date", [ISO Next Day Date]),
+		DATESBETWEEN('Date'[Date], DATE(2024, 3, 30), DATE(2025, 1, 2))
+	)
+ORDER BY 'Date'[Date]

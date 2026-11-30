@@ -1,0 +1,7 @@
+// note: YTD, QTD and MTD with the Gregorian calendar grouped by the associated columns only (Quarter Name, Month Name) with their sort-by columns
+EVALUATE
+	SUMMARIZECOLUMNS(
+		'Date'[Quarter Name], 'Date'[Quarter], 'Date'[Month Name], 'Date'[Month Number],
+		"Sales", [Sales Amount], "YTD", [Sales YTD], "QTD", [Sales QTD], "MTD", [Sales MTD]
+	)
+ORDER BY 'Date'[Quarter], 'Date'[Month Number]

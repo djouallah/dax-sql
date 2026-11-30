@@ -1,0 +1,4 @@
+// note: mutant of adv-tb-index-ties-and-blank-row: ordered by the product name, where the blank row, a NULL name, an empty name and a leading space sort first
+EVALUATE ADDCOLUMNS(UNION(INDEX(1, ALL(Product[Product]), ORDERBY(Product[Product], ASC)),
+    INDEX(2, ALL(Product[Product]), ORDERBY(Product[Product], ASC)),
+    INDEX(3, ALL(Product[Product]), ORDERBY(Product[Product], ASC))), "Is Blank", ISBLANK([Product]), "Len", LEN([Product]))

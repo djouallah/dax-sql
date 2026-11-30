@@ -1,0 +1,5 @@
+// note: executive page, revenue card under a Year slicer (2025): SUMMARIZECOLUMNS of no column with the slicer's filter table, the measure IGNOREd
+DEFINE
+	VAR __DS0FilterTable = TREATAS({2025}, 'date_dim'[d_year])
+EVALUATE
+	SUMMARIZECOLUMNS(__DS0FilterTable, "Store_Revenue", IGNORE('store_sales'[Store Revenue]))

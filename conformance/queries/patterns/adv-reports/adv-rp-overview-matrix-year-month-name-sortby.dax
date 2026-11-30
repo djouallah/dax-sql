@@ -1,0 +1,16 @@
+// note: overview page, matrix Year > Month Name (sorted by Month, so the sort-by column is grouped too) with subtotals, sales, MTD and prior MTD
+DEFINE
+	VAR __DS0FilterTable = TREATAS({2023, 2024}, 'Date'[Year])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Date'[Year], "IsGrandTotalRowTotal", ROLLUPGROUP('Date'[Month Name], 'Date'[Month]), "IsDM1Total"),
+			__DS0FilterTable,
+			"Sales_Amount", 'Sales'[Sales Amount],
+			"Sales_PM_DateAdd", 'Sales'[Sales PM DateAdd],
+			"Sales_PQ_Parallel", 'Sales'[Sales PQ Parallel]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'Date'[Year], 1, [IsDM1Total], 0, 'Date'[Month], 1, 'Date'[Month Name], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Date'[Year], [IsDM1Total] DESC, 'Date'[Month], 'Date'[Month Name]

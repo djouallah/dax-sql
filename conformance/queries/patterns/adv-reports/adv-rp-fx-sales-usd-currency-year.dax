@@ -1,0 +1,27 @@
+// note: FX page, matrix Currency rows and Year columns: sales in the transaction currency, in USD through the daily rate, and the average daily rate
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Currency'[Currency], "IsGrandTotalRowTotal"),
+			ROLLUPADDISSUBTOTAL('Date'[Year], "IsGrandTotalColumnTotal"),
+			"Sales_Amount", 'Sales'[Sales Amount],
+			"Sales_USD", 'Sales'[Sales USD],
+			"Avg_Daily_Rate_Relationship", 'ExchangeRate'[Avg Daily Rate Relationship]
+		)
+	VAR __DS0Primary =
+		TOPN(102, SUMMARIZE(__DS0Core, 'Currency'[Currency], [IsGrandTotalRowTotal]), [IsGrandTotalRowTotal], 0, 'Currency'[Currency], 1)
+	VAR __DS0Secondary =
+		TOPN(102, SUMMARIZE(__DS0Core, 'Date'[Year], [IsGrandTotalColumnTotal]), [IsGrandTotalColumnTotal], 1, 'Date'[Year], 1)
+	VAR __DS0BodyLimited =
+		NATURALLEFTOUTERJOIN(
+			__DS0Primary,
+			SUBSTITUTEWITHINDEX(__DS0Core, "ColumnIndex", __DS0Secondary, [IsGrandTotalColumnTotal], ASC, 'Date'[Year], ASC)
+		)
+EVALUATE
+	__DS0Secondary
+ORDER BY
+	[IsGrandTotalColumnTotal], 'Date'[Year]
+EVALUATE
+	__DS0BodyLimited
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Currency'[Currency], [ColumnIndex]

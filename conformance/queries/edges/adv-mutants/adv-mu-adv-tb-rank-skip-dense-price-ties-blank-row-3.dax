@@ -1,0 +1,4 @@
+// note: mutant of adv-tb-rank-skip-dense-price-ties-blank-row: RANK by a measure partitioned by brand, ties broken by key, over SUMMARIZE of ALL(Product) (the blank row included)
+EVALUATE ADDCOLUMNS(SUMMARIZE(Product, Product[Brand], Product[ProductKey]), "q", [Total Quantity],
+    "r", RANK(SKIP, SUMMARIZE(ALL(Product), Product[Brand], Product[ProductKey]), ORDERBY([Total Quantity], DESC, Product[ProductKey], ASC), DEFAULT, PARTITIONBY(Product[Brand])))
+ORDER BY Product[Brand], [r], Product[ProductKey]

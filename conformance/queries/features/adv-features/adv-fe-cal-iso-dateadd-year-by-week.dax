@@ -1,0 +1,6 @@
+// note: DATEADD with the ISO week calendar a year back by week: 2025-Wn against 2024-Wn
+DEFINE
+	MEASURE Sales[ISO PY] = CALCULATE([Sales Amount], DATEADD('ISO Week Calendar', -1, YEAR))
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Week], "Sales", [Sales Amount], "ISO PY", [ISO PY])
+ORDER BY 'Date'[Week]

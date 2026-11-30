@@ -1,0 +1,4 @@
+// note: mutant of rls-calculated-column-ignores-security: the calculated column summed by context transition per customer, next to the measure the role filters
+// roles: RedOnly
+EVALUATE ADDCOLUMNS(VALUES(Customer[Customer]), "calc", CALCULATE(SUM(Customer[Total Sales])), "meas", [Sales Amount], "line", [Line Value Column])
+ORDER BY Customer[Customer]

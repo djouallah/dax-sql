@@ -1,0 +1,11 @@
+// note: YEARFRAC from each old date to 1900-03-01 (basis 0 and 1), and EOMONTH -1 and EDATE -12
+EVALUATE
+	SELECTCOLUMNS(
+		FILTER(Edge, Edge[Id] <> 9),
+		"Id", Edge[Id],
+		"yearfrac", YEARFRAC(Edge[Old Date], DATE(1900, 3, 1)),
+		"yearfrac actual", YEARFRAC(Edge[Old Date], DATE(1900, 3, 1), 1),
+		"eom -1", EOMONTH(Edge[Old Date], -1),
+		"edate -12", EDATE(Edge[Old Date], -12)
+	)
+ORDER BY [Id]

@@ -1,0 +1,25 @@
+// note: mutant of visuals-matrix-day-name-columns: the COALESCE(..., 0) measure instead of Total Quantity: every brand and day cell has a value, the blank brand too
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Product'[Brand], "IsGrandTotalRowTotal"),
+			ROLLUPADDISSUBTOTAL(ROLLUPGROUP('Date'[Weekday], 'Date'[Day Name]), "IsGrandTotalColumnTotal"),
+			"Total_Quantity", 'Sales'[Quantity Or Zero]
+		)
+	VAR __DS0Primary =
+		TOPN(102, SUMMARIZE(__DS0Core, 'Product'[Brand], [IsGrandTotalRowTotal]), [IsGrandTotalRowTotal], 0, 'Product'[Brand], 1)
+	VAR __DS0Secondary =
+		TOPN(102, SUMMARIZE(__DS0Core, 'Date'[Weekday], 'Date'[Day Name], [IsGrandTotalColumnTotal]), [IsGrandTotalColumnTotal], 1, 'Date'[Weekday], 1, 'Date'[Day Name], 1)
+	VAR __DS0BodyLimited =
+		NATURALLEFTOUTERJOIN(
+			__DS0Primary,
+			SUBSTITUTEWITHINDEX(__DS0Core, "ColumnIndex", __DS0Secondary, [IsGrandTotalColumnTotal], ASC, 'Date'[Weekday], ASC, 'Date'[Day Name], ASC)
+		)
+EVALUATE
+	__DS0Secondary
+ORDER BY
+	[IsGrandTotalColumnTotal], 'Date'[Weekday], 'Date'[Day Name]
+EVALUATE
+	__DS0BodyLimited
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Product'[Brand], [ColumnIndex]

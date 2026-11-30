@@ -1,0 +1,15 @@
+// note: executive page, matrix Year > Quarter > Month on rows with a subtotal at each level: revenue, YoY and YTD (YTD at a year subtotal is the whole year, at the grand total the last year's)
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('date_dim'[d_year], "IsGrandTotalRowTotal", 'date_dim'[d_qoy], "IsDM1Total", 'date_dim'[d_moy], "IsDM2Total"),
+			"Store_Revenue", 'store_sales'[Store Revenue],
+			"Store_Revenue_YoY", 'store_sales'[Store Revenue YoY],
+			"Store_Revenue_YTD", 'store_sales'[Store Revenue YTD]
+		)
+	VAR __DS0PrimaryWindowed =
+		TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'date_dim'[d_year], 1, [IsDM1Total], 0, 'date_dim'[d_qoy], 1, [IsDM2Total], 0, 'date_dim'[d_moy], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'date_dim'[d_year], [IsDM1Total] DESC, 'date_dim'[d_qoy], [IsDM2Total] DESC, 'date_dim'[d_moy]

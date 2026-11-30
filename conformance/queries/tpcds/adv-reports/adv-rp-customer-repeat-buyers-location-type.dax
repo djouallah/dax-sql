@@ -1,0 +1,16 @@
+// note: customer page, table by address location type: customers with more than 4 tickets (a report measure) and their share of the distinct customers
+DEFINE
+	MEASURE 'store_sales'[Repeat Customers] = COUNTROWS(FILTER(VALUES('store_sales'[ss_customer_sk]), CALCULATE(DISTINCTCOUNT('store_sales'[ss_ticket_number])) > 4))
+	MEASURE 'store_sales'[Repeat Share] = DIVIDE([Repeat Customers], [Store Distinct Customers])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('customer_address'[ca_location_type], "IsGrandTotalRowTotal"),
+			"Repeat_Customers", 'store_sales'[Repeat Customers],
+			"Repeat_Share", 'store_sales'[Repeat Share],
+			"Store_Distinct_Customers", 'store_sales'[Store Distinct Customers]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'customer_address'[ca_location_type], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'customer_address'[ca_location_type]

@@ -1,0 +1,4 @@
+// note: mutant of rls-two-roles-union: grouped by color, with the rows of Customer and Product each role keeps counted
+// roles: Paris, RedOnly
+EVALUATE SUMMARIZECOLUMNS(Product[Color], "s", [Sales Amount], "cust", COUNTROWS(Customer), "prod", COUNTROWS(Product))
+ORDER BY Product[Color]

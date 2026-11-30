@@ -1,0 +1,13 @@
+// note: mutant of queries-crossfilter-both-customer-countries-by-category: the years 2022 and 2023 instead of 2024
+EVALUATE
+SUMMARIZECOLUMNS(
+	Category[Category],
+	TREATAS({2022, 2023}, 'Date'[Year]),
+	"Sales", [Sales Amount],
+	"Country Values", CALCULATE(COUNTROWS(VALUES(Customer[Country])), CROSSFILTER(Sales[CustomerKey], Customer[CustomerKey], BOTH)),
+	"Country Distinct", CALCULATE(DISTINCTCOUNT(Customer[Country]), CROSSFILTER(Sales[CustomerKey], Customer[CustomerKey], BOTH)),
+	"Customer Rows", CALCULATE(COUNTROWS(Customer), CROSSFILTER(Sales[CustomerKey], Customer[CustomerKey], BOTH)),
+	"Customer Key Values", CALCULATE(COUNTROWS(VALUES(Customer[CustomerKey])), CROSSFILTER(Sales[CustomerKey], Customer[CustomerKey], BOTH)),
+	"Countries", CALCULATE(CONCATENATEX(VALUES(Customer[Country]), Customer[Country], "|", Customer[Country], ASC), CROSSFILTER(Sales[CustomerKey], Customer[CustomerKey], BOTH))
+)
+ORDER BY Category[Category]

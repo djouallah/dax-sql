@@ -1,0 +1,8 @@
+// note: Level and Share of Parent grouped by Color and its sort-by column under Bikes: a column outside the hierarchy, the hierarchy filtered
+EVALUATE
+	SUMMARIZECOLUMNS(
+		ROLLUPADDISSUBTOTAL(ROLLUPGROUP(Product[Color], Product[Color Order]), "T"),
+		TREATAS({"Bikes"}, Product[Category]),
+		"Sales", [Sales Amount], "Level", [Level], "Share", [Share of Parent]
+	)
+ORDER BY [T] DESC, Product[Color Order], Product[Color]

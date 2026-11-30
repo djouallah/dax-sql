@@ -1,0 +1,7 @@
+// note: mutant of relationships-bidirectional-inactive-customers-by-month: by year with a KEEPFILTERS segment filter holding Retail and the empty segment
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Year], KEEPFILTERS(TREATAS({"Retail", ""}, Customer[Segment])),
+    "Lines", [Lines],
+    "Active Customers", COUNTROWS(Customer),
+    "Inactive Customers", COUNTROWS(EXCEPT(ALL(Customer[CustomerKey]), VALUES(Customer[CustomerKey]))))
+ORDER BY 'Date'[Year]

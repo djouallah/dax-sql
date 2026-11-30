@@ -1,0 +1,11 @@
+// note: Sales Short formatted by month, and its YTD through a query measure (CALCULATE over the calendar keeps no format string)
+DEFINE
+	MEASURE Sales[Short YTD] = CALCULATE([Sales Short], DATESYTD('Gregorian Calendar'))
+EVALUATE
+	SUMMARIZECOLUMNS(
+		'Date'[Month],
+		"formatted", CALCULATE([Sales Short], Fmt[Fmt] = "Formatted"),
+		"ytd formatted", CALCULATE([Short YTD], Fmt[Fmt] = "Formatted"),
+		"ytd format", CALCULATE([Short YTD], Fmt[Fmt] = "Format String")
+	)
+ORDER BY 'Date'[Month]

@@ -1,0 +1,18 @@
+// note: customer page, column chart of customer counts per revenue band by year: report measures banding each customer's yearly revenue (under 300, 300 to 1000, over 1000)
+DEFINE
+	MEASURE 'store_sales'[Customers Low] = COUNTROWS(FILTER(VALUES('store_sales'[ss_customer_sk]), [Store Revenue] < 300))
+	MEASURE 'store_sales'[Customers Mid] = COUNTROWS(FILTER(VALUES('store_sales'[ss_customer_sk]), [Store Revenue] >= 300 && [Store Revenue] < 1000))
+	MEASURE 'store_sales'[Customers High] = COUNTROWS(FILTER(VALUES('store_sales'[ss_customer_sk]), [Store Revenue] >= 1000))
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			'date_dim'[d_year],
+			"Customers_Low", 'store_sales'[Customers Low],
+			"Customers_Mid", 'store_sales'[Customers Mid],
+			"Customers_High", 'store_sales'[Customers High],
+			"Store_Distinct_Customers", 'store_sales'[Store Distinct Customers]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(1001, __DS0Core, 'date_dim'[d_year], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	'date_dim'[d_year]

@@ -1,0 +1,5 @@
+// note: under No Owner Column, the Store table as a whole: which columns EVALUATE of the table returns
+// roles: No Owner Column
+EVALUATE
+	Store
+ORDER BY Store[StoreKey]

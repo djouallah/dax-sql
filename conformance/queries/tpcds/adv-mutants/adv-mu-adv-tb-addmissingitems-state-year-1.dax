@@ -1,0 +1,4 @@
+// note: mutant of adv-tb-addmissingitems-state-year: a store and an item column instead of a date column
+EVALUATE ADDMISSINGITEMS('store'[s_state], 'item'[i_category],
+    FILTER(SUMMARIZECOLUMNS('store'[s_state], 'item'[i_category], "r", [Store Revenue]), [r] > 3000), 'store'[s_state], 'item'[i_category])
+ORDER BY 'store'[s_state], 'item'[i_category]

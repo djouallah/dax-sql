@@ -1,0 +1,8 @@
+// note: a matrix crossing the Product Hierarchy's Category on rows with the Geography's Country on columns, with Level on each cell and subtotals on both axes
+EVALUATE
+	SUMMARIZECOLUMNS(
+		ROLLUPADDISSUBTOTAL(Product[Category], "TC"),
+		ROLLUPADDISSUBTOTAL(Store[Country], "TK"),
+		"Sales", [Sales Amount], "Level", [Level], "Share", [Share of Parent]
+	)
+ORDER BY [TC] DESC, Product[Category], [TK] DESC, Store[Country]

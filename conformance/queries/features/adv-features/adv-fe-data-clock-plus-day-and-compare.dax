@@ -1,0 +1,11 @@
+// note: the time-only column plus a day and minus a second (midnight goes back a day), compared with times on another date
+EVALUATE
+	SELECTCOLUMNS(
+		FILTER(Edge, NOT ISBLANK(Edge[Clock])),
+		"Id", Edge[Id],
+		"plus day", Edge[Clock] + 1,
+		"minus second", Edge[Clock] - TIME(0, 0, 1),
+		"after time today", Edge[Clock] > DATE(1899, 12, 30) + TIME(12, 0, 0),
+		"year minus", YEAR(Edge[Clock] - TIME(0, 0, 1))
+	)
+ORDER BY [Id]

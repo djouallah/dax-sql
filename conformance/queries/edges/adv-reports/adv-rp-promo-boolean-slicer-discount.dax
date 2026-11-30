@@ -1,0 +1,16 @@
+// note: promotions page, Promo slicer (true) on a boolean fact column and a brand table with the implicit average discount, sum of loyalty points and the margin %
+DEFINE
+	VAR __DS0FilterTable = TREATAS({TRUE}, 'Sales'[Promo])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Product'[Brand], "IsGrandTotalRowTotal"),
+			__DS0FilterTable,
+			"AverageDiscount", CALCULATE(AVERAGE('Sales'[Discount])),
+			"SumLoyalty_Points", CALCULATE(SUM('Sales'[Loyalty Points])),
+			"Margin__", 'Sales'[Margin %]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'Product'[Brand], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Product'[Brand]

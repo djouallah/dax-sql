@@ -1,0 +1,3 @@
+// note: YTD, QTD, MTD and PY with the Gregorian calendar with no filter: the last date of the table decides the period
+EVALUATE
+	ROW("YTD", [Sales YTD], "QTD", [Sales QTD], "MTD", [Sales MTD], "PY", [Sales PY], "Week YTD", [Sales Week YTD], "WTD", [Sales WTD])

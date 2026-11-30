@@ -1,0 +1,5 @@
+// note: mutant of filters-allselected-in-sumx: grouped by color under a KEEPFILTERS color list with a color that does not exist, with an inner SUMX over names
+EVALUATE SUMMARIZECOLUMNS(Product[Color], KEEPFILTERS(TREATAS({"Red", "Blue", "Green"}, Product[Color])), "s", [Sales Amount],
+    "sel", CALCULATE([Sales Amount], ALLSELECTED(Product[Color])),
+    "x", SUMX(VALUES(Product[Name]), CALCULATE([Sales Amount], ALLSELECTED(Product[Name]))))
+ORDER BY Product[Color]

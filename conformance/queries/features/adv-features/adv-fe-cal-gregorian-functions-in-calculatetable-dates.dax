@@ -1,0 +1,11 @@
+// note: the dates PREVIOUSMONTH, NEXTQUARTER and SAMEPERIODLASTYEAR return for March 2025, listed through CALCULATETABLE
+EVALUATE
+	CALCULATETABLE(
+		ROW(
+			"prev month", CONCATENATEX(PREVIOUSMONTH('Gregorian Calendar'), FORMAT('Date'[Date], "mm-dd"), ",", 'Date'[Date], ASC),
+			"next quarter", COUNTROWS(NEXTQUARTER('Gregorian Calendar')) + 0,
+			"sply", COUNTROWS(SAMEPERIODLASTYEAR('Gregorian Calendar')),
+			"sply first", MINX(SAMEPERIODLASTYEAR('Gregorian Calendar'), 'Date'[Date])
+		),
+		'Date'[Month] = 202503
+	)

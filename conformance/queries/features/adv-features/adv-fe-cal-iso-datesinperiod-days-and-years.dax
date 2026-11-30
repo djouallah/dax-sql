@@ -1,0 +1,9 @@
+// note: DATESINPERIOD with the ISO week calendar by days across the sparse gap, and by year from a date in ISO 2025 but calendar 2024
+EVALUATE
+	ROW(
+		"10 days back", COUNTROWS(DATESINPERIOD('ISO Week Calendar', DATE(2024, 2, 27), -10, DAY)),
+		"10 days first", MINX(DATESINPERIOD('ISO Week Calendar', DATE(2024, 2, 27), -10, DAY), 'Date'[Date]),
+		"year back", COUNTROWS(DATESINPERIOD('ISO Week Calendar', DATE(2024, 12, 31), -1, YEAR)),
+		"year back first", MINX(DATESINPERIOD('ISO Week Calendar', DATE(2024, 12, 31), -1, YEAR), 'Date'[Date]),
+		"weeks fwd", COUNTROWS(DATESINPERIOD('ISO Week Calendar', DATE(2024, 1, 24), 3, WEEK))
+	)

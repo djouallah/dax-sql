@@ -1,0 +1,7 @@
+// note: YTD, QTD and MTD by date over the last week of Q1 2025 (the date table stops on 30 March), filtered by a date range
+EVALUATE
+	CALCULATETABLE(
+		SUMMARIZECOLUMNS('Date'[Date], "Sales", [Sales Amount], "YTD", [Sales YTD], "QTD", [Sales QTD], "MTD", [Sales MTD]),
+		DATESBETWEEN('Date'[Date], DATE(2025, 3, 24), DATE(2025, 3, 30))
+	)
+ORDER BY 'Date'[Date]

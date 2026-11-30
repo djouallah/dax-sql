@@ -1,0 +1,6 @@
+// note: mutant of time-datesinperiod-three-months-back: from the leap day: twelve months and one year back, their day counts and first days
+EVALUATE ROW("m12", CALCULATE([Sales Amount], DATESINPERIOD('Date'[Date], dt"2024-02-29", -12, MONTH)),
+    "y1", CALCULATE([Sales Amount], DATESINPERIOD('Date'[Date], dt"2024-02-29", -1, YEAR)),
+    "n", COUNTROWS(DATESINPERIOD('Date'[Date], dt"2024-02-29", -1, YEAR)),
+    "first", MINX(DATESINPERIOD('Date'[Date], dt"2024-02-29", -1, YEAR), 'Date'[Date]),
+    "firstM", MINX(DATESINPERIOD('Date'[Date], dt"2024-02-29", -12, MONTH), 'Date'[Date]))

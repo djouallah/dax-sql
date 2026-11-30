@@ -1,0 +1,4 @@
+// note: mutant of time-datesinperiod-three-months-back: the end date from the context (MAX of each month) instead of a constant
+EVALUATE SUMMARIZECOLUMNS('Date'[Year], 'Date'[Month], TREATAS({2024}, 'Date'[Year]),
+    "r3", CALCULATE([Sales Amount], DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -3, MONTH)))
+ORDER BY 'Date'[Year], 'Date'[Month]

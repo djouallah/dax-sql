@@ -1,0 +1,29 @@
+// note: time page, matrix Category rows with Day Name columns (sorted by Weekday) under a Working Day slicer (true): weekend columns drop out
+DEFINE
+	VAR __DS0FilterTable = TREATAS({TRUE}, 'Date'[Working Day])
+	VAR __DS0FilterTable2 = TREATAS({2024}, 'Date'[Year])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Category'[Category], "IsGrandTotalRowTotal"),
+			ROLLUPADDISSUBTOTAL(ROLLUPGROUP('Date'[Day Name], 'Date'[Weekday]), "IsGrandTotalColumnTotal"),
+			__DS0FilterTable,
+			__DS0FilterTable2,
+			"Sales_Amount", 'Sales'[Sales Amount]
+		)
+	VAR __DS0Primary =
+		TOPN(102, SUMMARIZE(__DS0Core, 'Category'[Category], [IsGrandTotalRowTotal]), [IsGrandTotalRowTotal], 0, 'Category'[Category], 1)
+	VAR __DS0Secondary =
+		TOPN(102, SUMMARIZE(__DS0Core, 'Date'[Day Name], 'Date'[Weekday], [IsGrandTotalColumnTotal]), [IsGrandTotalColumnTotal], 1, 'Date'[Weekday], 1, 'Date'[Day Name], 1)
+	VAR __DS0BodyLimited =
+		NATURALLEFTOUTERJOIN(
+			__DS0Primary,
+			SUBSTITUTEWITHINDEX(__DS0Core, "ColumnIndex", __DS0Secondary, [IsGrandTotalColumnTotal], ASC, 'Date'[Weekday], ASC, 'Date'[Day Name], ASC)
+		)
+EVALUATE
+	__DS0Secondary
+ORDER BY
+	[IsGrandTotalColumnTotal], 'Date'[Weekday], 'Date'[Day Name]
+EVALUATE
+	__DS0BodyLimited
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Category'[Category], [ColumnIndex]

@@ -1,0 +1,7 @@
+// note: a rolling four-week total with DATESINPERIOD of the ISO week calendar from each week's last date
+DEFINE
+	MEASURE Sales[Rolling 4W] = CALCULATE([Sales Amount], DATESINPERIOD('ISO Week Calendar', MAX('Date'[Date]), -4, WEEK))
+	MEASURE Sales[Rolling 4W Days] = COUNTROWS(DATESINPERIOD('ISO Week Calendar', MAX('Date'[Date]), -4, WEEK))
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Week], "Sales", [Sales Amount], "rolling", [Rolling 4W], "days", [Rolling 4W Days])
+ORDER BY 'Date'[Week]

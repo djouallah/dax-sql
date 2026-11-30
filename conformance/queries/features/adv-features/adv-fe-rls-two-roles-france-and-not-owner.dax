@@ -1,0 +1,5 @@
+// note: two roles together (Signed In France and Not The Owner): the union, every store
+// roles: Signed In France, Not The Owner
+EVALUATE
+	SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Store[Country], "T"), "Sales", [Sales Amount], "stores", COUNTROWS(Store))
+ORDER BY [T] DESC, Store[Country]

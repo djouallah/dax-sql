@@ -1,0 +1,11 @@
+// note: PREVIOUSDAY and NEXTDAY with the Gregorian calendar by date around the year end: 30 December's previous day is not in the table
+DEFINE
+	MEASURE Sales[Prev Day] = MINX(PREVIOUSDAY('Gregorian Calendar'), 'Date'[Date])
+	MEASURE Sales[Next Day] = MINX(NEXTDAY('Gregorian Calendar'), 'Date'[Date])
+	MEASURE Sales[Prev Day Sales] = CALCULATE([Sales Amount], PREVIOUSDAY('Gregorian Calendar'))
+EVALUATE
+	CALCULATETABLE(
+		SUMMARIZECOLUMNS('Date'[Date], "prev", [Prev Day], "next", [Next Day], "prev sales", [Prev Day Sales]),
+		DATESBETWEEN('Date'[Date], DATE(2024, 3, 30), DATE(2025, 1, 2))
+	)
+ORDER BY 'Date'[Date]

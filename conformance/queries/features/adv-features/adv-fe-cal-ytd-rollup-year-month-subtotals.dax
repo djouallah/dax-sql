@@ -1,0 +1,7 @@
+// note: YTD and SAMEPERIODLASTYEAR with the Gregorian calendar in a Year > Month rollup: the year subtotal and grand total
+EVALUATE
+	SUMMARIZECOLUMNS(
+		ROLLUPADDISSUBTOTAL('Date'[Year], "TY", 'Date'[Month], "TM"),
+		"Sales", [Sales Amount], "YTD", [Sales YTD], "QTD", [Sales QTD], "PY", [Sales PY]
+	)
+ORDER BY [TY] DESC, 'Date'[Year], [TM] DESC, 'Date'[Month]

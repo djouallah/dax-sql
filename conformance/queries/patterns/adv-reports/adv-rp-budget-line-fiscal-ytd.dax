@@ -1,0 +1,16 @@
+// note: budget page, line chart by Year Month: fiscal YTD sales against fiscal YTD budget (year end 6/30) and the manual fiscal YTD, months of 2023 and 2024
+DEFINE
+	VAR __DS0FilterTable = TREATAS({2023, 2024}, 'Date'[Year])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			'Date'[Year Month],
+			__DS0FilterTable,
+			"Sales_Fiscal_YTD", 'Sales'[Sales Fiscal YTD],
+			"Budget_Fiscal_YTD", 'Budget'[Budget Fiscal YTD],
+			"Sales_Fiscal_YTD_Manual", 'Sales'[Sales Fiscal YTD Manual]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(3502, __DS0Core, 'Date'[Year Month], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	'Date'[Year Month]

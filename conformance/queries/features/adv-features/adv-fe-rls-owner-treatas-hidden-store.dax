@@ -1,0 +1,9 @@
+// note: the Owner role with a filter on a store it hides (Paris Rivoli) and one it keeps
+// roles: Owner
+EVALUATE
+	ROW(
+		"hidden", CALCULATE([Sales Amount], TREATAS({"Paris Rivoli"}, Store[Store])) + 0,
+		"kept", CALCULATE([Sales Amount], TREATAS({"Lyon Centre"}, Store[Store])),
+		"hidden rows", COUNTROWS(FILTER(ALL(Store), Store[Store] = "Paris Rivoli")) + 0,
+		"sales rows paris", CALCULATE(COUNTROWS(Sales), Sales[StoreKey] = 1) + 0
+	)

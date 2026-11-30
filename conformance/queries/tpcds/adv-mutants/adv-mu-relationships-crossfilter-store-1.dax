@@ -1,0 +1,3 @@
+// note: mutant of relationships-crossfilter-store: a second grouping column from date_dim
+EVALUATE SUMMARIZECOLUMNS('item'[i_category], 'date_dim'[d_year], "sold there", CALCULATE(COUNTROWS(store), CROSSFILTER(store_sales[ss_store_sk], store[s_store_sk], BOTH)), "rev", [Store Revenue])
+ORDER BY 'item'[i_category], 'date_dim'[d_year]

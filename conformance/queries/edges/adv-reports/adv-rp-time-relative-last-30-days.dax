@@ -1,0 +1,11 @@
+// note: time page, a relative date filter "in the last 30 days" resolved to 2024-12-02 .. 2024-12-31 (today taken as 2024-12-31): a line by Day Of Year with sales and YTD
+DEFINE
+	VAR __DS0FilterTable =
+		FILTER(KEEPFILTERS(VALUES('Date'[Date])), AND('Date'[Date] >= DATE(2024, 12, 2), 'Date'[Date] < DATE(2025, 1, 1)))
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS('Date'[Day Of Year], __DS0FilterTable, "Sales_Amount", 'Sales'[Sales Amount], "Sales_YTD", 'Sales'[Sales YTD], "Sales_PY", 'Sales'[Sales PY])
+	VAR __DS0PrimaryWindowed = TOPN(3502, __DS0Core, 'Date'[Day Of Year], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	'Date'[Day Of Year]

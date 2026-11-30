@@ -1,0 +1,26 @@
+// note: customer page, matrix Segment rows (with its sort-by column) and Year columns: the dynamic segment count (yearly sales) next to the fixed one (all-time sales)
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL(ROLLUPGROUP('Segments'[Segment], 'Segments'[Segment Order]), "IsGrandTotalRowTotal"),
+			ROLLUPADDISSUBTOTAL('Date'[Year], "IsGrandTotalColumnTotal"),
+			"Segment_Customer_Count", 'Sales'[Segment Customer Count],
+			"Segment_Customer_Count_Fixed", 'Sales'[Segment Customer Count Fixed]
+		)
+	VAR __DS0Primary =
+		TOPN(102, SUMMARIZE(__DS0Core, 'Segments'[Segment], 'Segments'[Segment Order], [IsGrandTotalRowTotal]), [IsGrandTotalRowTotal], 0, 'Segments'[Segment Order], 1, 'Segments'[Segment], 1)
+	VAR __DS0Secondary =
+		TOPN(102, SUMMARIZE(__DS0Core, 'Date'[Year], [IsGrandTotalColumnTotal]), [IsGrandTotalColumnTotal], 1, 'Date'[Year], 1)
+	VAR __DS0BodyLimited =
+		NATURALLEFTOUTERJOIN(
+			__DS0Primary,
+			SUBSTITUTEWITHINDEX(__DS0Core, "ColumnIndex", __DS0Secondary, [IsGrandTotalColumnTotal], ASC, 'Date'[Year], ASC)
+		)
+EVALUATE
+	__DS0Secondary
+ORDER BY
+	[IsGrandTotalColumnTotal], 'Date'[Year]
+EVALUATE
+	__DS0BodyLimited
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Segments'[Segment Order], 'Segments'[Segment], [ColumnIndex]

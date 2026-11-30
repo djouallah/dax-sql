@@ -1,0 +1,7 @@
+// note: data freshness page, cards: the last archive time (an implicit MAX over a datetime column), the archived files and source rows
+EVALUATE
+	SUMMARIZECOLUMNS(
+		"MaxArchivedAt", IGNORE(CALCULATE(MAX('stg_tpcds_archive_log'[archived_at]))),
+		"Archive_Files", IGNORE('stg_tpcds_archive_log'[Archive Files]),
+		"Archive_Source_Rows", IGNORE('stg_tpcds_archive_log'[Archive Source Rows])
+	)

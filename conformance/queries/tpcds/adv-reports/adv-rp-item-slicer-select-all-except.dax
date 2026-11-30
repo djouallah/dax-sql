@@ -1,0 +1,16 @@
+// note: item page, category slicer with Select all then Books and Music unticked: Power BI sends the exclusion as FILTER(KEEPFILTERS(VALUES)) with NOT IN
+DEFINE
+	VAR __DS0FilterTable =
+		FILTER(KEEPFILTERS(VALUES('item'[i_category])), NOT('item'[i_category] IN {"Books", "Music"}))
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('item'[i_category], "IsGrandTotalRowTotal"),
+			__DS0FilterTable,
+			"Store_Revenue", 'store_sales'[Store Revenue],
+			"Store_Profit_Pct", 'store_sales'[Store Profit % by Item Category]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'item'[i_category], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'item'[i_category]

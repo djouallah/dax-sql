@@ -1,0 +1,8 @@
+// note: the Calendar Hierarchy's four levels for December 2024 (two dates): Year > Quarter Name > Month Name > Date with MTD and subtotals
+EVALUATE
+	SUMMARIZECOLUMNS(
+		ROLLUPADDISSUBTOTAL('Date'[Year], "TY", ROLLUPGROUP('Date'[Quarter Name], 'Date'[Quarter]), "TQ", ROLLUPGROUP('Date'[Month Name], 'Date'[Month Number]), "TM", 'Date'[Date], "TD"),
+		TREATAS({202412}, 'Date'[Month]),
+		"Sales", [Sales Amount], "MTD", [Sales MTD], "YTD", [Sales YTD]
+	)
+ORDER BY [TY] DESC, 'Date'[Year], [TQ] DESC, 'Date'[Quarter], [TM] DESC, 'Date'[Month Number], [TD] DESC, 'Date'[Date]

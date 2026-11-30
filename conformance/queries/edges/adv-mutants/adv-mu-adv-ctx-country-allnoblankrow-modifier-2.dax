@@ -1,0 +1,8 @@
+// note: mutant of adv-ctx-country-allnoblankrow-modifier: under the Europe role, whose filter on Region hides the unknown stores
+// roles: Europe
+EVALUATE
+ROW("Total", [Sales Amount],
+    "Allnoblankrow Country Column", CALCULATE([Sales Amount], ALLNOBLANKROW(Country[Country])),
+    "Filter Allnoblankrow Country", CALCULATE([Sales Amount], FILTER(ALLNOBLANKROW(Country[Country]), TRUE())),
+    "Filter Allnoblankrow Store", CALCULATE([Sales Amount], FILTER(ALLNOBLANKROW(Store[StoreKey]), TRUE())),
+    "Region Not Blank", CALCULATE([Sales Amount], NOT ISBLANK(Region[Region])))

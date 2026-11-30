@@ -1,0 +1,13 @@
+// note: mutant of relationships-blank-customer-crossfilter-products: TREATAS({BLANK()}) on the customer key instead of FILTER(ALL(...), ISBLANK(...))
+EVALUATE
+CALCULATETABLE(
+    ADDCOLUMNS(
+        VALUES(Product[ProductKey]),
+        "Product", CALCULATE(SELECTEDVALUE(Product[Product])),
+        "Lines", [Order Lines],
+        "Quantity", [Total Quantity]
+    ),
+    CROSSFILTER(Sales[ProductKey], Product[ProductKey], BOTH),
+    TREATAS({BLANK()}, Customer[CustomerKey])
+)
+ORDER BY Product[ProductKey]

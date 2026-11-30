@@ -1,0 +1,27 @@
+// note: time page, matrix quarter on rows and day of week on columns (d_dow), 2026, revenue per cell, totals both ways
+DEFINE
+	VAR __DS0FilterTable = TREATAS({2026}, 'date_dim'[d_year])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('date_dim'[d_qoy], "IsGrandTotalRowTotal"),
+			ROLLUPADDISSUBTOTAL('date_dim'[d_dow], "IsGrandTotalColumnTotal"),
+			__DS0FilterTable,
+			"Store_Revenue", 'store_sales'[Store Revenue]
+		)
+	VAR __DS0Primary =
+		TOPN(102, SUMMARIZE(__DS0Core, 'date_dim'[d_qoy], [IsGrandTotalRowTotal]), [IsGrandTotalRowTotal], 0, 'date_dim'[d_qoy], 1)
+	VAR __DS0Secondary =
+		TOPN(102, SUMMARIZE(__DS0Core, 'date_dim'[d_dow], [IsGrandTotalColumnTotal]), [IsGrandTotalColumnTotal], 1, 'date_dim'[d_dow], 1)
+	VAR __DS0BodyLimited =
+		NATURALLEFTOUTERJOIN(
+			__DS0Primary,
+			SUBSTITUTEWITHINDEX(__DS0Core, "ColumnIndex", __DS0Secondary, [IsGrandTotalColumnTotal], ASC, 'date_dim'[d_dow], ASC)
+		)
+EVALUATE
+	__DS0Secondary
+ORDER BY
+	[IsGrandTotalColumnTotal], 'date_dim'[d_dow]
+EVALUATE
+	__DS0BodyLimited
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'date_dim'[d_qoy], [ColumnIndex]

@@ -1,0 +1,10 @@
+// note: the 40 000-character value as stored (Power BI keeps 32 766): MID past the stored end, FIND near it, EXACT against REPT, its UNICODE tail
+EVALUATE
+	SELECTCOLUMNS(
+		FILTER(Edge, Edge[Id] = 3),
+		"len", LEN(Edge[Long Text]),
+		"mid end", MID(Edge[Long Text], 32760, 20),
+		"find last j", FIND("FORTYK", Edge[Long Text], 30000, 0),
+		"exact rept", EXACT(Edge[Long Text], LEFT(REPT("abcdefghij", 4000), 32766)),
+		"last char code", UNICODE(RIGHT(Edge[Long Text], 1))
+	)

@@ -1,0 +1,9 @@
+// note: Sales Local's format string by Store: the store filter cross-filters Country to one value, so each store takes its country's format
+EVALUATE
+	SUMMARIZECOLUMNS(
+		Store[Store],
+		"value", [Sales Local],
+		"format", CALCULATE([Sales Local], Fmt[Fmt] = "Format String"),
+		"formatted", CALCULATE([Sales Local], Fmt[Fmt] = "Formatted")
+	)
+ORDER BY Store[Store]

@@ -1,0 +1,19 @@
+// note: product page, table under a Category > Subcategory hierarchy slicer with Bikes/Road Bikes and Accessories (whole) picked: FILTER(KEEPFILTERS(SUMMARIZE)) over the pairs with an OR of the two picks
+DEFINE
+	VAR __DS0FilterTable =
+		FILTER(
+			KEEPFILTERS(SUMMARIZE(VALUES('Subcategory'), 'Category'[Category], 'Subcategory'[Subcategory])),
+			OR('Category'[Category] = "Accessories", AND('Category'[Category] = "Bikes", 'Subcategory'[Subcategory] = "Road Bikes"))
+		)
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Subcategory'[Subcategory], "IsGrandTotalRowTotal"),
+			__DS0FilterTable,
+			"Sales_Amount", 'Sales'[Sales Amount],
+			"Orders", 'Sales'[Orders]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'Subcategory'[Subcategory], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Subcategory'[Subcategory]

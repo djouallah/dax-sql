@@ -1,0 +1,5 @@
+// note: mutant of filters-calcgroup-per-customer-by-store: the item applied to a measure inside SUMX over stores: outside the SUMX, inside each transition, and on the plain measure
+EVALUATE
+ROW("Item Around Sumx", CALCULATE(SUMX(VALUES(Store[StoreKey]), [Sales Amount]), TREATAS({"Per Customer"}, Adjust[Adjust])),
+    "Item Inside Sumx", SUMX(VALUES(Store[StoreKey]), CALCULATE([Sales Amount], Adjust[Adjust] = "Per Customer")),
+    "Plain", CALCULATE([Sales Amount], Adjust[Adjust] = "Per Customer"))

@@ -1,0 +1,11 @@
+// note: mutant of context-auto-exist-removefilters: ALL on the color instead of REMOVEFILTERS, with a second color, and a column of the snowflake (Subcategory) grouped
+EVALUATE
+SUMMARIZECOLUMNS(
+    Subcategory[Subcategory],
+    TREATAS({"Red", "Yellow"}, Product[Color]),
+    TREATAS({1, 7}, Product[SubcategoryKey]),
+    "Sales", [Sales Amount],
+    "All Color", CALCULATE([Sales Amount], ALL(Product[Color])),
+    "All Subcategory Key", CALCULATE([Sales Amount], ALL(Product[SubcategoryKey]))
+)
+ORDER BY Subcategory[Subcategory]

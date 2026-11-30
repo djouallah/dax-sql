@@ -1,0 +1,5 @@
+// note: mutant of relationships-null-store-key-meets-null-store-key: under the Europe role, grouped by the fact key: the lines of keys Store lacks are hidden with Store's blank row
+// roles: Europe
+EVALUATE
+SUMMARIZECOLUMNS(Sales[StoreKey], "Lines", [Lines], "Visitors", SUM(StoreVisit[Visitors]))
+ORDER BY Sales[StoreKey]

@@ -1,0 +1,28 @@
+// note: executive page, matrix category > class on rows, quarter on columns, a 2025 Year slicer, revenue and YoY in every cell
+DEFINE
+	VAR __DS0FilterTable = TREATAS({2025}, 'date_dim'[d_year])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('item'[i_category], "IsGrandTotalRowTotal", 'item'[i_class], "IsDM1Total"),
+			ROLLUPADDISSUBTOTAL('date_dim'[d_qoy], "IsGrandTotalColumnTotal"),
+			__DS0FilterTable,
+			"Store_Revenue", 'store_sales'[Store Revenue],
+			"Store_Revenue_YoY", 'store_sales'[Store Revenue YoY]
+		)
+	VAR __DS0Primary =
+		TOPN(102, SUMMARIZE(__DS0Core, 'item'[i_category], [IsGrandTotalRowTotal], 'item'[i_class], [IsDM1Total]), [IsGrandTotalRowTotal], 0, 'item'[i_category], 1, [IsDM1Total], 0, 'item'[i_class], 1)
+	VAR __DS0Secondary =
+		TOPN(102, SUMMARIZE(__DS0Core, 'date_dim'[d_qoy], [IsGrandTotalColumnTotal]), [IsGrandTotalColumnTotal], 1, 'date_dim'[d_qoy], 1)
+	VAR __DS0BodyLimited =
+		NATURALLEFTOUTERJOIN(
+			__DS0Primary,
+			SUBSTITUTEWITHINDEX(__DS0Core, "ColumnIndex", __DS0Secondary, [IsGrandTotalColumnTotal], ASC, 'date_dim'[d_qoy], ASC)
+		)
+EVALUATE
+	__DS0Secondary
+ORDER BY
+	[IsGrandTotalColumnTotal], 'date_dim'[d_qoy]
+EVALUATE
+	__DS0BodyLimited
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'item'[i_category], [IsDM1Total] DESC, 'item'[i_class], [ColumnIndex]

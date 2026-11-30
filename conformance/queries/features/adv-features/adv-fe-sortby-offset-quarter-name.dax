@@ -1,0 +1,9 @@
+// note: OFFSET -1 over Quarter Name (sorted by Quarter) with ORDERBY Quarter Name and ORDERBY Quarter: same order here
+EVALUATE
+	SUMMARIZECOLUMNS(
+		'Date'[Quarter Name], 'Date'[Quarter],
+		"Sales", [Sales Amount],
+		"prev by name", CALCULATE([Sales Amount], OFFSET(-1, SUMMARIZE(ALLSELECTED('Date'), 'Date'[Quarter Name], 'Date'[Quarter]), ORDERBY('Date'[Quarter Name], ASC))),
+		"next by quarter", CALCULATE([Sales Amount], OFFSET(1, SUMMARIZE(ALLSELECTED('Date'), 'Date'[Quarter Name], 'Date'[Quarter]), ORDERBY('Date'[Quarter], ASC)))
+	)
+ORDER BY 'Date'[Quarter]

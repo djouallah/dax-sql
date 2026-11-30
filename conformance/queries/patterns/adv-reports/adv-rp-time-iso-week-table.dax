@@ -1,0 +1,19 @@
+// note: time page, table ISO Year > ISO Week for ISO weeks 1 to 8 (a "between" slicer on ISO Week): ISO YTD and the same ISO week last year
+DEFINE
+	VAR __DS0FilterTable =
+		FILTER(KEEPFILTERS(VALUES('Date'[ISO Week])), AND('Date'[ISO Week] >= 1, 'Date'[ISO Week] <= 8))
+	VAR __DS0FilterTable2 = TREATAS({2023, 2024}, 'Date'[ISO Year])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Date'[ISO Year], "IsGrandTotalRowTotal", 'Date'[ISO Week], "IsDM1Total"),
+			__DS0FilterTable,
+			__DS0FilterTable2,
+			"Sales_Amount", 'Sales'[Sales Amount],
+			"Sales_ISO_YTD", 'Sales'[Sales ISO YTD],
+			"Sales_ISO_Week_PY", 'Sales'[Sales ISO Week PY]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'Date'[ISO Year], 1, [IsDM1Total], 0, 'Date'[ISO Week], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Date'[ISO Year], [IsDM1Total] DESC, 'Date'[ISO Week]

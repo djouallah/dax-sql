@@ -1,0 +1,28 @@
+// note: inventory page, matrix Category rows and 2024 months on columns (Month Name sorted by Month): stock on hand at the last snapshot, totals both ways
+DEFINE
+	VAR __DS0FilterTable = TREATAS({2024}, 'Date'[Year])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Category'[Category], "IsGrandTotalRowTotal"),
+			ROLLUPADDISSUBTOTAL(ROLLUPGROUP('Date'[Month Name], 'Date'[Month]), "IsGrandTotalColumnTotal"),
+			__DS0FilterTable,
+			"Stock_On_Hand", 'Inventory'[Stock On Hand],
+			"Inventory_Last_Per_Product", 'Inventory'[Inventory Last Per Product]
+		)
+	VAR __DS0Primary =
+		TOPN(102, SUMMARIZE(__DS0Core, 'Category'[Category], [IsGrandTotalRowTotal]), [IsGrandTotalRowTotal], 0, 'Category'[Category], 1)
+	VAR __DS0Secondary =
+		TOPN(102, SUMMARIZE(__DS0Core, 'Date'[Month Name], 'Date'[Month], [IsGrandTotalColumnTotal]), [IsGrandTotalColumnTotal], 1, 'Date'[Month], 1, 'Date'[Month Name], 1)
+	VAR __DS0BodyLimited =
+		NATURALLEFTOUTERJOIN(
+			__DS0Primary,
+			SUBSTITUTEWITHINDEX(__DS0Core, "ColumnIndex", __DS0Secondary, [IsGrandTotalColumnTotal], ASC, 'Date'[Month], ASC, 'Date'[Month Name], ASC)
+		)
+EVALUATE
+	__DS0Secondary
+ORDER BY
+	[IsGrandTotalColumnTotal], 'Date'[Month], 'Date'[Month Name]
+EVALUATE
+	__DS0BodyLimited
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Category'[Category], [ColumnIndex]

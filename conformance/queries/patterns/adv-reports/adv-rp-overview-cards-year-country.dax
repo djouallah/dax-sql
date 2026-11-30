@@ -1,0 +1,14 @@
+// note: overview page, multi-row card under a Year slicer (2024) and a Country slicer (France, Germany): sales, margin %, orders, customers, average order value
+DEFINE
+	VAR __DS0FilterTable = TREATAS({2024}, 'Date'[Year])
+	VAR __DS0FilterTable2 = TREATAS({"France", "Germany"}, 'Customer'[Country])
+EVALUATE
+	SUMMARIZECOLUMNS(
+		__DS0FilterTable,
+		__DS0FilterTable2,
+		"Sales_Amount", 'Sales'[Sales Amount],
+		"Margin__", 'Sales'[Margin %],
+		"Orders", 'Sales'[Orders],
+		"Customers", 'Sales'[Customers],
+		"Avg_Order_Value", 'Sales'[Avg Order Value]
+	)

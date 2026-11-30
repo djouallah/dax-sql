@@ -1,0 +1,5 @@
+// note: executive page, YoY % card for 2026: the model's Store Revenue YoY, SAMEPERIODLASTYEAR of the slicer's whole year
+DEFINE
+	VAR __DS0FilterTable = TREATAS({2026}, 'date_dim'[d_year])
+EVALUATE
+	SUMMARIZECOLUMNS(__DS0FilterTable, "Store_Revenue_YoY", IGNORE('store_sales'[Store Revenue YoY]))

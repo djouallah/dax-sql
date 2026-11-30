@@ -1,0 +1,4 @@
+// note: mutant of gaps-text-case-treatas: under the France role: the lower-case france passes, Germany is hidden
+// roles: France
+EVALUATE
+SUMMARIZECOLUMNS(Customer[Country], TREATAS({ "france", "GERMANY" }, Customer[Country]), "Sales", [Sales Amount])

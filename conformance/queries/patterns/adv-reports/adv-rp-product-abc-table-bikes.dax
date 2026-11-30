@@ -1,0 +1,16 @@
+// note: product page, ABC table of products under a Category slicer (Bikes): sales, the cumulative % over ALLSELECTED products and the class, sorted by sales
+DEFINE
+	VAR __DS0FilterTable = TREATAS({"Bikes"}, 'Category'[Category])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Product'[Product], "IsGrandTotalRowTotal"),
+			__DS0FilterTable,
+			"Sales_Amount", 'Sales'[Sales Amount],
+			"ABC_Product_Cumulative", 'Sales'[ABC Product Cumulative %],
+			"ABC_Product_Class", 'Sales'[ABC Product Class]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, [Sales_Amount], 0, 'Product'[Product], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, [Sales_Amount] DESC, 'Product'[Product]

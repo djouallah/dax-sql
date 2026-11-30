@@ -1,0 +1,9 @@
+// note: a Week Hierarchy level label and the ISO previous week in a Week Year > Week Name rollup over both week years
+DEFINE
+	MEASURE Sales[Week Level] = SWITCH(TRUE(), ISINSCOPE('Date'[Day Name]), "Day", ISINSCOPE('Date'[Week Name]), "Week", ISINSCOPE('Date'[Week Year]), "Week Year", "Total")
+EVALUATE
+	SUMMARIZECOLUMNS(
+		ROLLUPADDISSUBTOTAL('Date'[Week Year], "TY", ROLLUPGROUP('Date'[Week Name], 'Date'[Week]), "TW"),
+		"level", [Week Level], "Sales", [Sales Amount], "PW", [Sales Previous Week], "Week YTD", [Sales Week YTD]
+	)
+ORDER BY [TY] DESC, 'Date'[Week Year], [TW] DESC, 'Date'[Week]

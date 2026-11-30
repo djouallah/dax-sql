@@ -1,0 +1,16 @@
+// note: operations page, matrix Year > Quarter: sales by order date, by delivery date (USERELATIONSHIP and TREATAS variants), ordered and delivered in the period, cumulative delivered
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Date'[Year], "IsGrandTotalRowTotal", 'Date'[Quarter], "IsDM1Total"),
+			"Sales_Amount", 'Sales'[Sales Amount],
+			"Sales_By_Delivery_Date", 'Sales'[Sales By Delivery Date],
+			"Sales_Delivered_via_Treatas", 'Sales'[Sales Delivered via Treatas],
+			"Sales_Ordered_and_Delivered_in_Period", 'Sales'[Sales Ordered and Delivered in Period],
+			"Cumulative_Sales_Delivered", 'Sales'[Cumulative Sales Delivered]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'Date'[Year], 1, [IsDM1Total], 0, 'Date'[Quarter], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Date'[Year], [IsDM1Total] DESC, 'Date'[Quarter]

@@ -1,0 +1,8 @@
+// note: TOPN over the Axis table by Axis Order descending, and by the Axis column (sorted by Axis Order) descending
+EVALUATE
+	ROW(
+		"by order", CONCATENATEX(TOPN(2, 'Axis', 'Axis'[Axis Order], DESC), 'Axis'[Axis], ",", 'Axis'[Axis Order], ASC),
+		"by axis", CONCATENATEX(TOPN(2, 'Axis', 'Axis'[Axis], DESC), 'Axis'[Axis], ",", 'Axis'[Axis], ASC),
+		"max", MAX('Axis'[Axis]),
+		"last nonblank", LASTNONBLANK('Axis'[Axis], 1)
+	)

@@ -1,0 +1,4 @@
+// note: mutant of time-sameperiodlastyear-by-year: February only, by year and month: the leap day 2024-02-29 has no day a year back
+EVALUATE SUMMARIZECOLUMNS('Date'[Year], 'Date'[Month], TREATAS({2}, 'Date'[Month]), "s", [Sales Amount], "py", [Sales PY],
+    "pyDays", CALCULATE(COUNTROWS('Date'), SAMEPERIODLASTYEAR('Date'[Date])), "days", COUNTROWS('Date'))
+ORDER BY 'Date'[Year], 'Date'[Month]

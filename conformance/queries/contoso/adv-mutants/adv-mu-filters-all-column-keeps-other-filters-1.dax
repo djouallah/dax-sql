@@ -1,0 +1,3 @@
+// note: mutant of filters-all-column-keeps-other-filters: ALLEXCEPT(Product, Product[Name]) instead of ALL on the color: only the name filter stays
+EVALUATE CALCULATETABLE(ROW("s", CALCULATE([Sales Amount], ALLEXCEPT(Product, Product[Name])), "a", CALCULATE([Sales Amount], ALL(Product[Color]))),
+    Product[Color] = "Black", Product[Name] = "Jersey")

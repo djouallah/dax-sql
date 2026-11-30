@@ -1,0 +1,11 @@
+// note: SEARCH with wildcards (?, *) and an escaped ~ over the long and accented values, CONTAINSSTRING and its case
+EVALUATE
+	SELECTCOLUMNS(
+		Edge,
+		"Id", Edge[Id],
+		"wild ?", SEARCH("8?TEN", Edge[Long Text], 1, -1),
+		"wild *", SEARCH("str*-ü", Edge[Long Text], 1, -1),
+		"contains", CONTAINSSTRING(Edge[Long Text], "ÅNGSTRÖM"),
+		"contains exact", CONTAINSSTRINGEXACT(Edge[Long Text], "Ångström")
+	)
+ORDER BY [Id]

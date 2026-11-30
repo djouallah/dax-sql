@@ -1,0 +1,17 @@
+// note: time page, line chart by Year Month under a month slicer (Year Month 2023-10 to 2024-03 picked): cumulative sales of all dates, in the selection, by window, distinct customers
+DEFINE
+	VAR __DS0FilterTable = TREATAS({"2023-10", "2023-11", "2023-12", "2024-01", "2024-02", "2024-03"}, 'Date'[Year Month])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			'Date'[Year Month],
+			__DS0FilterTable,
+			"Cumulative_Sales_All_Dates", 'Sales'[Cumulative Sales All Dates],
+			"Cumulative_Sales_In_Selection", 'Sales'[Cumulative Sales In Selection],
+			"Cumulative_Sales_Window", 'Sales'[Cumulative Sales Window],
+			"Cumulative_Customers_Distinct", 'Sales'[Cumulative Customers Distinct]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(3502, __DS0Core, 'Date'[Year Month], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	'Date'[Year Month]

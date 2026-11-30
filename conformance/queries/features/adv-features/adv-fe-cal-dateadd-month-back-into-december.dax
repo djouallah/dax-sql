@@ -1,0 +1,11 @@
+// note: DATEADD with the Gregorian calendar a month back from 1-5 January 2025 into December 2024 (only 30 and 31 are in the table), each truncation
+EVALUATE
+	CALCULATETABLE(
+		ROW(
+			"precise", CONCATENATEX(DATEADD('Gregorian Calendar', -1, MONTH), FORMAT('Date'[Date], "mm-dd"), ",", 'Date'[Date], ASC),
+			"anchored", CONCATENATEX(DATEADD('Gregorian Calendar', -1, MONTH, PRECISE, ANCHORED), FORMAT('Date'[Date], "mm-dd"), ",", 'Date'[Date], ASC),
+			"blanks", COUNTROWS(DATEADD('Gregorian Calendar', -1, MONTH, PRECISE, BLANKS)),
+			"sales", CALCULATE([Sales Amount], DATEADD('Gregorian Calendar', -1, MONTH))
+		),
+		DATESBETWEEN('Date'[Date], DATE(2025, 1, 1), DATE(2025, 1, 5))
+	)

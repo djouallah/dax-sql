@@ -1,0 +1,17 @@
+// note: product page, matrix Category > Subcategory with subtotals: rank in scope (ISINSCOPE picks the level), percent of parent, the level label, under a Year slicer
+DEFINE
+	VAR __DS0FilterTable = TREATAS({2023}, 'Date'[Year])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Category'[Category], "IsGrandTotalRowTotal", 'Subcategory'[Subcategory], "IsDM1Total"),
+			__DS0FilterTable,
+			"Sales_Amount", 'Sales'[Sales Amount],
+			"Subcategory_Rank_In_Scope", 'Sales'[Subcategory Rank In Scope],
+			"Context_Pct_Of_Parent", 'Sales'[Context Pct Of Parent],
+			"Context_Level", 'Sales'[Context Level]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'Category'[Category], 1, [IsDM1Total], 0, 'Subcategory'[Subcategory], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Category'[Category], [IsDM1Total] DESC, 'Subcategory'[Subcategory]

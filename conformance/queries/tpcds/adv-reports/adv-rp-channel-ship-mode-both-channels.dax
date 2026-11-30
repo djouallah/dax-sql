@@ -1,0 +1,13 @@
+// note: channel page, table of ship modes (related to the catalog only): catalog revenue per mode and the store revenue the ship mode cannot filter (the same total on every row)
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('ship_mode'[sm_type], "IsGrandTotalRowTotal"),
+			"Catalog_Revenue", 'catalog_sales'[Catalog Revenue],
+			"Store_Revenue", 'store_sales'[Store Revenue]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'ship_mode'[sm_type], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'ship_mode'[sm_type]

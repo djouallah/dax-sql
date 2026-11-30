@@ -1,0 +1,28 @@
+// note: time page, matrix Brand rows with every Adjust item on columns (Current, PY, YTD, Shipped, Per Customer) for two measures, Sales Amount and Lines (Per Customer leaves Lines alone), 2024
+DEFINE
+	VAR __DS0FilterTable = TREATAS({2024}, 'Date'[Year])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Product'[Brand], "IsGrandTotalRowTotal"),
+			'Adjust'[Ordinal],
+			'Adjust'[Adjust],
+			__DS0FilterTable,
+			"Sales_Amount", 'Sales'[Sales Amount],
+			"Lines", 'Sales'[Lines]
+		)
+	VAR __DS0Primary =
+		TOPN(102, SUMMARIZE(__DS0Core, 'Product'[Brand], [IsGrandTotalRowTotal]), [IsGrandTotalRowTotal], 0, 'Product'[Brand], 1)
+	VAR __DS0Secondary = TOPN(102, SUMMARIZE(__DS0Core, 'Adjust'[Ordinal], 'Adjust'[Adjust]), 'Adjust'[Ordinal], 1, 'Adjust'[Adjust], 1)
+	VAR __DS0BodyLimited =
+		NATURALLEFTOUTERJOIN(
+			__DS0Primary,
+			SUBSTITUTEWITHINDEX(__DS0Core, "ColumnIndex", __DS0Secondary, 'Adjust'[Ordinal], ASC, 'Adjust'[Adjust], ASC)
+		)
+EVALUATE
+	__DS0Secondary
+ORDER BY
+	'Adjust'[Ordinal], 'Adjust'[Adjust]
+EVALUATE
+	__DS0BodyLimited
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Product'[Brand], [ColumnIndex]

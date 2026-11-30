@@ -1,0 +1,6 @@
+// note: mutant of filters-m2m-target-by-product-name: by brand with a KEEPFILTERS list mixing an accented brand and its unaccented, lower-case spelling
+EVALUATE
+SUMMARIZECOLUMNS(Product[Brand], KEEPFILTERS(TREATAS({"Contoso", "unicorn", "ÜNÏCORN"}, Product[Brand])),
+    "Target", [Target Amount], "Sales", [Sales Amount],
+    "Target Allselected", CALCULATE([Target Amount], ALLSELECTED(Product)))
+ORDER BY Product[Brand]

@@ -1,0 +1,5 @@
+// note: mutant of time-sameperiodlastyear-by-year: one day selected, the leap day back a year and 2023-02-28 forward a year: inside the expression (COUNTROWS of DATEADD) the shift sees the one day, as a CALCULATE filter argument it is evaluated in the outer context and meets the day filter on the same column
+EVALUATE ROW("py", CALCULATE([Sales Amount], SAMEPERIODLASTYEAR('Date'[Date]), 'Date'[Date] = dt"2024-02-29"),
+    "pyDay", CALCULATE(MAX('Date'[Date]), SAMEPERIODLASTYEAR('Date'[Date]), 'Date'[Date] = dt"2024-02-29"),
+    "fwd", CALCULATE(COUNTROWS(DATEADD('Date'[Date], 1, YEAR)), 'Date'[Date] = dt"2023-02-28"),
+    "fwdDay", CALCULATE(MAX('Date'[Date]), DATEADD('Date'[Date], 1, YEAR), 'Date'[Date] = dt"2023-02-28"))

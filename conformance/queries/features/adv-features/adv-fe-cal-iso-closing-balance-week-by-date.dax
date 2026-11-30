@@ -1,0 +1,7 @@
+// note: CLOSINGBALANCEWEEK and OPENINGBALANCEWEEK by date across 2024-W13 and 2025-W01 (the opening is the previous week's last date)
+EVALUATE
+	CALCULATETABLE(
+		SUMMARIZECOLUMNS('Date'[Date], "qty", [Total Quantity], "closing", CLOSINGBALANCEWEEK([Total Quantity], 'ISO Week Calendar'), "opening", OPENINGBALANCEWEEK([Total Quantity], 'ISO Week Calendar')),
+		'Date'[Week] IN {202413, 202501}
+	)
+ORDER BY 'Date'[Date]

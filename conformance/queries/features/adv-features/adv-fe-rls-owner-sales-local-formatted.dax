@@ -1,0 +1,10 @@
+// note: the Owner role (Lyon and Tokyo) with Sales Local's dynamic format by country and at the total (two countries visible)
+// roles: Owner
+EVALUATE
+	SUMMARIZECOLUMNS(
+		ROLLUPADDISSUBTOTAL(Store[Country], "T"),
+		"format", CALCULATE([Sales Local], Fmt[Fmt] = "Format String"),
+		"formatted", CALCULATE([Sales Local], Fmt[Fmt] = "Formatted"),
+		"short", CALCULATE([Sales Short], Fmt[Fmt] = "Formatted")
+	)
+ORDER BY [T] DESC, Store[Country]

@@ -1,0 +1,15 @@
+// note: product page, products with a visual-level filter keeping class A only (ABC Product Class is "A"): the value filter over the class measure, Accessories and Clothing picked
+DEFINE
+	VAR __DS0FilterTable = TREATAS({"Accessories", "Clothing"}, 'Category'[Category])
+	VAR __ValueFilterDM0 =
+		FILTER(
+			KEEPFILTERS(SUMMARIZECOLUMNS('Product'[Product], __DS0FilterTable, "ABC_Product_Class", 'Sales'[ABC Product Class])),
+			[ABC_Product_Class] = "A"
+		)
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS('Product'[Product], __DS0FilterTable, __ValueFilterDM0, "Sales_Amount", 'Sales'[Sales Amount], "ABC_Product_Cumulative", 'Sales'[ABC Product Cumulative %])
+	VAR __DS0PrimaryWindowed = TOPN(1001, __DS0Core, [Sales_Amount], 0, 'Product'[Product], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[Sales_Amount] DESC, 'Product'[Product]

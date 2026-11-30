@@ -1,0 +1,17 @@
+// note: mutant of visuals-table-month-name-sort-by: 2023, with a slicer on the (Blank) brand: the NULL-brand product and the unknown product key
+DEFINE
+	VAR __DS0FilterTable = TREATAS({2023}, 'Date'[Year])
+	VAR __DS0FilterTable2 = TREATAS({BLANK()}, 'Product'[Brand])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL(ROLLUPGROUP('Date'[Month Name], 'Date'[Month]), "IsGrandTotalRowTotal"),
+			__DS0FilterTable,
+			__DS0FilterTable2,
+			"Sales_Amount", 'Sales'[Sales Amount],
+			"Margin__", 'Sales'[Margin %]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'Date'[Month], 1, 'Date'[Month Name], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Date'[Month], 'Date'[Month Name]

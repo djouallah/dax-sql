@@ -1,0 +1,10 @@
+// note: column-based ENDOFMONTH, STARTOFQUARTER and OPENINGBALANCEMONTH on 'Date'[Date] by month of the sparse table
+EVALUATE
+	SUMMARIZECOLUMNS(
+		'Date'[Month],
+		"eom", ENDOFMONTH('Date'[Date]),
+		"soq", STARTOFQUARTER('Date'[Date]),
+		"opening", OPENINGBALANCEMONTH([Total Quantity], 'Date'[Date]),
+		"closing", CLOSINGBALANCEMONTH([Total Quantity], 'Date'[Date])
+	)
+ORDER BY 'Date'[Month]

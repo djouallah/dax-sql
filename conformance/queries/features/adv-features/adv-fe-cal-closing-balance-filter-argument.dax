@@ -1,0 +1,8 @@
+// note: CLOSINGBALANCEQUARTER with a filter argument (Store 2 only) beside one without, by Quarter Name
+EVALUATE
+	SUMMARIZECOLUMNS(
+		'Date'[Quarter Name],
+		"closing", CLOSINGBALANCEQUARTER([Total Quantity], 'Gregorian Calendar'),
+		"closing lyon", CLOSINGBALANCEQUARTER([Total Quantity], 'Gregorian Calendar', Store[StoreKey] = 2)
+	)
+ORDER BY 'Date'[Quarter Name]

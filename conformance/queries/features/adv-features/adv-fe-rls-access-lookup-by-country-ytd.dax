@@ -1,0 +1,5 @@
+// note: the Access Lookup role (Japan via "everyone") with the Gregorian YTD by Year and Month Name
+// roles: Access Lookup
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Year], 'Date'[Month Name], 'Date'[Month Number], "Sales", [Sales Amount], "YTD", [Sales YTD])
+ORDER BY 'Date'[Year], 'Date'[Month Number]

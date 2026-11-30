@@ -1,0 +1,4 @@
+// note: mutant of window-offset-previous-month: OFFSET(1) over product names ordered by a measure, ties broken by name
+EVALUATE SUMMARIZECOLUMNS(Product[Name], "s", [Sales Amount],
+    "next", CALCULATE([Sales Amount], OFFSET(1, ALLSELECTED(Product[Name]), ORDERBY([Sales Amount], DESC, Product[Name], ASC))))
+ORDER BY Product[Name]

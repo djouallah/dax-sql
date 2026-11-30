@@ -1,0 +1,9 @@
+// note: DATESINPERIOD with the Gregorian calendar three months back from 15 March 2025 and two months forward from 1 December 2024
+EVALUATE
+	ROW(
+		"back dates", COUNTROWS(DATESINPERIOD('Gregorian Calendar', DATE(2025, 3, 15), -3, MONTH)),
+		"back first", MINX(DATESINPERIOD('Gregorian Calendar', DATE(2025, 3, 15), -3, MONTH), 'Date'[Date]),
+		"back sales", CALCULATE([Sales Amount], DATESINPERIOD('Gregorian Calendar', DATE(2025, 3, 15), -3, MONTH)),
+		"fwd dates", COUNTROWS(DATESINPERIOD('Gregorian Calendar', DATE(2024, 12, 1), 2, MONTH)),
+		"fwd last", MAXX(DATESINPERIOD('Gregorian Calendar', DATE(2024, 12, 1), 2, MONTH), 'Date'[Date])
+	)

@@ -1,0 +1,11 @@
+// note: DATEADD with the Gregorian calendar one day forward and back, by date across the year end of a sparse table
+DEFINE
+	MEASURE Sales[Next Day Sales] = CALCULATE([Sales Amount], DATEADD('Gregorian Calendar', 1, DAY))
+	MEASURE Sales[Prev Day Sales] = CALCULATE([Sales Amount], DATEADD('Gregorian Calendar', -1, DAY))
+	MEASURE Sales[Prev Day Date] = MINX(DATEADD('Gregorian Calendar', -1, DAY), 'Date'[Date])
+EVALUATE
+	CALCULATETABLE(
+		SUMMARIZECOLUMNS('Date'[Date], "Sales", [Sales Amount], "next", [Next Day Sales], "prev", [Prev Day Sales], "prev date", [Prev Day Date]),
+		DATESBETWEEN('Date'[Date], DATE(2024, 12, 30), DATE(2025, 1, 3))
+	)
+ORDER BY 'Date'[Date]

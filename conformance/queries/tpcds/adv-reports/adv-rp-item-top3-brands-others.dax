@@ -1,0 +1,15 @@
+// note: item page, bar chart of the top 3 brands by revenue plus an "Others" bar: brands ranked over ALLSELECTED inside the core, the rest regrouped with GROUPBY (ties broken by brand name)
+DEFINE
+	VAR __DS0FilterTable = TREATAS({2025}, 'date_dim'[d_year])
+	VAR __Brands =
+		SUMMARIZECOLUMNS('item'[i_brand], __DS0FilterTable, "Store_Revenue", 'store_sales'[Store Revenue])
+	VAR __Ranked =
+		ADDCOLUMNS(
+			__Brands,
+			"@Rank", COUNTROWS(FILTER(__Brands, [Store_Revenue] > EARLIER([Store_Revenue]) || ([Store_Revenue] = EARLIER([Store_Revenue]) && 'item'[i_brand] < EARLIER('item'[i_brand])))) + 1
+		)
+	VAR __Labeled = ADDCOLUMNS(__Ranked, "@Label", IF([@Rank] <= 3, 'item'[i_brand], "Others"), "@Order", IF([@Rank] <= 3, [@Rank], 4))
+EVALUATE
+	GROUPBY(__Labeled, [@Label], [@Order], "Store_Revenue", SUMX(CURRENTGROUP(), [Store_Revenue]), "Brands", COUNTX(CURRENTGROUP(), [@Rank]))
+ORDER BY
+	[@Order], [@Label]

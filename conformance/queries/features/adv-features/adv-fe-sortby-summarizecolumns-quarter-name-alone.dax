@@ -1,0 +1,7 @@
+// note: SUMMARIZECOLUMNS by Quarter Name alone and by Day Name alone, each ordered by itself (the value's order)
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Quarter Name], "Sales", [Sales Amount])
+ORDER BY 'Date'[Quarter Name] DESC
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Day Name], "Sales", [Sales Amount], "Qty", [Total Quantity])
+ORDER BY 'Date'[Day Name]

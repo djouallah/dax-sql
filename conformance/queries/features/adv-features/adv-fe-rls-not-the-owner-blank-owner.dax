@@ -1,0 +1,5 @@
+// note: Not The Owner keeps every store: grouped by Owner UPN with the blank owner, sales and store counts
+// roles: Not The Owner
+EVALUATE
+	SUMMARIZECOLUMNS(Store[Owner UPN], "stores", COUNTROWS(Store), "Sales", [Sales Amount])
+ORDER BY Store[Owner UPN]

@@ -1,0 +1,9 @@
+// note: promotions page, brand column chart highlighted by a click on Europe in a region donut: full and highlighted values as two cores joined on the brand (blank brand included)
+DEFINE
+	VAR __DS0FilterTable = TREATAS({"Europe"}, 'Region'[Region])
+	VAR __DS0Core = SUMMARIZECOLUMNS('Product'[Brand], "Sales_Amount", 'Sales'[Sales Amount])
+	VAR __DS0CoreHighlight = SUMMARIZECOLUMNS('Product'[Brand], __DS0FilterTable, "Sales_Amount_H", 'Sales'[Sales Amount])
+EVALUATE
+	NATURALLEFTOUTERJOIN(__DS0Core, __DS0CoreHighlight)
+ORDER BY
+	'Product'[Brand]

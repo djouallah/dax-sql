@@ -1,0 +1,2 @@
+// note: mutant of calcgroups-precedence-scale-around-py: x2 around Tenfold, an item that ignores the selected measure and names Sales Amount itself
+EVALUATE CALCULATETABLE(ROW("q", [Quantity], "o", [Orders], "s", [Sales Amount]), 'Time Calc'[Time Calc] = "Tenfold", Scale[Scale] = "x2", 'Date'[Year] = 2024)

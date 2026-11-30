@@ -1,0 +1,8 @@
+// note: Share of Parent by Subcategory under a filter of two categories: the parent total respects the category filter
+EVALUATE
+	SUMMARIZECOLUMNS(
+		ROLLUPADDISSUBTOTAL(Product[Category], "TC", Product[Subcategory], "TS"),
+		TREATAS({"Bikes", "Clothing"}, Product[Category]),
+		"Sales", [Sales Amount], "Level", [Level], "Share", [Share of Parent]
+	)
+ORDER BY [TC] DESC, Product[Category], [TS] DESC, Product[Subcategory]

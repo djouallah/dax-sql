@@ -1,0 +1,4 @@
+// note: mutant of time-datesinperiod-three-months-back: three months forward from 2024-11-30, past the end of the date table
+EVALUATE ROW("fwd", CALCULATE([Sales Amount], DATESINPERIOD('Date'[Date], dt"2024-11-30", 3, MONTH)),
+    "n", COUNTROWS(DATESINPERIOD('Date'[Date], dt"2024-11-30", 3, MONTH)),
+    "last", MAXX(DATESINPERIOD('Date'[Date], dt"2024-11-30", 3, MONTH), 'Date'[Date]))

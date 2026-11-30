@@ -1,0 +1,2 @@
+// note: mutant of measures-catalog-sales-same-period-ly: a filter on the month number and year columns only (not the date): SAMEPERIODLASTYEAR of a marked date table
+EVALUATE CALCULATETABLE(ROW("LY", [Catalog Sales Same Period LY], "Q", [Catalog Sales Quantity]), date_dim[d_moy] = 2, date_dim[d_year] = 2025)

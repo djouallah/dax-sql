@@ -1,0 +1,15 @@
+// note: customer page, bar chart of the Segments table (sorted by Segment Order, so it is grouped too): customers and sales per segment of their 2024 sales, a total row
+DEFINE
+	VAR __DS0FilterTable = TREATAS({2024}, 'Date'[Year])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL(ROLLUPGROUP('Segments'[Segment], 'Segments'[Segment Order]), "IsGrandTotalRowTotal"),
+			__DS0FilterTable,
+			"Segment_Customer_Count", 'Sales'[Segment Customer Count],
+			"Segment_Customer_Sales", 'Sales'[Segment Customer Sales]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'Segments'[Segment Order], 1, 'Segments'[Segment], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Segments'[Segment Order], 'Segments'[Segment]

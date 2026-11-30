@@ -1,0 +1,17 @@
+// note: time page, table by date with a "between" slicer from 2024-03-01 to 2024-03-15: MTD, prior MTD and the day name (sorted by weekday, grouped too)
+DEFINE
+	VAR __DS0FilterTable =
+		FILTER(KEEPFILTERS(VALUES('Date'[Date])), AND('Date'[Date] >= DATE(2024, 3, 1), 'Date'[Date] < DATE(2024, 3, 16)))
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL(ROLLUPGROUP('Date'[Date], 'Date'[Day Name], 'Date'[Weekday]), "IsGrandTotalRowTotal"),
+			__DS0FilterTable,
+			"Sales_Amount", 'Sales'[Sales Amount],
+			"Sales_Month_To_Date", 'Sales'[Sales Month To Date],
+			"Sales_Prior_Month_To_Date", 'Sales'[Sales Prior Month To Date]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'Date'[Date], 1, 'Date'[Weekday], 1, 'Date'[Day Name], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Date'[Date], 'Date'[Weekday], 'Date'[Day Name]

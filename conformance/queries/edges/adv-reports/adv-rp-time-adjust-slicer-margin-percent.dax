@@ -1,0 +1,16 @@
+// note: time page, a slicer on the Adjust calculation group with Per Customer picked, a region table of Margin and Margin % (Margin is in the item's list, Margin % is not, but it calls Margin)
+DEFINE
+	VAR __DS0FilterTable = TREATAS({"Per Customer"}, 'Adjust'[Adjust])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Region'[Region], "IsGrandTotalRowTotal"),
+			__DS0FilterTable,
+			"Margin", 'Sales'[Margin],
+			"Margin__", 'Sales'[Margin %],
+			"Customers_No_Blank", 'Sales'[Customers No Blank]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'Region'[Region], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Region'[Region]

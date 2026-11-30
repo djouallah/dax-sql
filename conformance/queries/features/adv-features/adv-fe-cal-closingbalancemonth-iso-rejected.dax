@@ -1,0 +1,4 @@
+// note: CLOSINGBALANCEMONTH with the ISO week calendar, which has no month category
+// expect: error
+EVALUATE
+	ROW("x", CLOSINGBALANCEMONTH([Total Quantity], 'ISO Week Calendar'))

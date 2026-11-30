@@ -1,0 +1,4 @@
+// note: mutant of bench-catalog-by-page-type: the inactive ship-demographics relationship, by education status
+EVALUATE SUMMARIZECOLUMNS(customer_demographics[cd_education_status], "Bill Quantity", [Catalog Sales Quantity],
+    "Ship Quantity", CALCULATE([Catalog Sales Quantity], USERELATIONSHIP(catalog_sales[cs_ship_cdemo_sk], customer_demographics[cd_demo_sk])))
+ORDER BY customer_demographics[cd_education_status]

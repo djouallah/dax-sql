@@ -1,0 +1,5 @@
+// note: under No Cost, Margin % (two measures above the hidden column) inside a Fmt item
+// roles: No Cost
+// expect: error
+EVALUATE
+	ROW("m", CALCULATE([Margin %], Fmt[Fmt] = "Formatted"))

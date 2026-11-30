@@ -1,0 +1,9 @@
+// note: a calendar function as a CALCULATE filter over another: the ISO week YTD evaluated on the dates of the Gregorian previous month
+EVALUATE
+	CALCULATETABLE(
+		ROW(
+			"week ytd in prev month", CALCULATE([Sales Week YTD], PREVIOUSMONTH('Gregorian Calendar')),
+			"ytd in prev week", CALCULATE([Sales YTD], PREVIOUSWEEK('ISO Week Calendar'))
+		),
+		DATESBETWEEN('Date'[Date], DATE(2025, 1, 6), DATE(2025, 1, 12))
+	)

@@ -1,0 +1,17 @@
+// note: product page, scatter of products: average unit price (implicit, a dimension column) on x, sales on y, quantity as the size, the subcategory as the legend
+DEFINE
+	VAR __DS0FilterTable = TREATAS({2024}, 'Date'[Year])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			'Product'[Product],
+			'Subcategory'[Subcategory],
+			__DS0FilterTable,
+			"AverageUnitPrice", CALCULATE(AVERAGE('Product'[Unit Price])),
+			"Sales_Amount", 'Sales'[Sales Amount],
+			"Total_Quantity", 'Sales'[Total Quantity]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(3500, __DS0Core, 'Product'[Product], 1, 'Subcategory'[Subcategory], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	'Product'[Product], 'Subcategory'[Subcategory]

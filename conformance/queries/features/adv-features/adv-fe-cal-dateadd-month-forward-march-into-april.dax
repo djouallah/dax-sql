@@ -1,0 +1,10 @@
+// note: DATEADD with the Gregorian calendar a month forward from late March 2025 into April, which the date table does not hold
+EVALUATE
+	CALCULATETABLE(
+		ROW(
+			"count", COUNTROWS(DATEADD('Gregorian Calendar', 1, MONTH)),
+			"anchored", COUNTROWS(DATEADD('Gregorian Calendar', 1, MONTH, PRECISE, ANCHORED)),
+			"sales", CALCULATE([Sales Amount], DATEADD('Gregorian Calendar', 1, MONTH)) + 0
+		),
+		DATESBETWEEN('Date'[Date], DATE(2025, 3, 28), DATE(2025, 3, 30))
+	)

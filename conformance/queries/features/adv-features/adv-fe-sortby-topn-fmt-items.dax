@@ -1,0 +1,8 @@
+// note: TOPN and CONCATENATEX over the calculation group column Fmt (sorted by Ordinal), by its text and by Ordinal
+EVALUATE
+	ROW(
+		"by text", CONCATENATEX(TOPN(2, VALUES(Fmt[Fmt]), Fmt[Fmt], ASC), Fmt[Fmt], ",", Fmt[Fmt], ASC),
+		"by ordinal", CONCATENATEX(VALUES(Fmt[Fmt]), Fmt[Fmt], ",", CALCULATE(MIN(Fmt[Ordinal])), ASC),
+		"first", FIRSTNONBLANK(Fmt[Fmt], 1),
+		"n", COUNTROWS(Fmt)
+	)

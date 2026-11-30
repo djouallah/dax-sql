@@ -1,0 +1,9 @@
+// note: OPENINGBALANCEMONTH and CLOSINGBALANCEMONTH of quantity with the Gregorian calendar, by month
+EVALUATE
+	SUMMARIZECOLUMNS(
+		'Date'[Month],
+		"qty", [Total Quantity],
+		"opening", OPENINGBALANCEMONTH([Total Quantity], 'Gregorian Calendar'),
+		"closing", CLOSINGBALANCEMONTH([Total Quantity], 'Gregorian Calendar')
+	)
+ORDER BY 'Date'[Month]

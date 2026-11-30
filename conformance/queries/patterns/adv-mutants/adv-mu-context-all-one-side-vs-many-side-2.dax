@@ -1,0 +1,12 @@
+// note: mutant of context-all-one-side-vs-many-side: ALLEXCEPT(Product, Category[Category]) and REMOVEFILTERS of the subcategory column, under a year filter
+EVALUATE
+SUMMARIZECOLUMNS(
+    Category[Category],
+    Subcategory[Subcategory],
+    TREATAS({2024}, 'Date'[Year]),
+    "Sales", [Sales Amount],
+    "Allexcept Product Category", CALCULATE([Sales Amount], ALLEXCEPT(Product, Category[Category])),
+    "Remove Subcategory Column", CALCULATE([Sales Amount], REMOVEFILTERS(Subcategory[Subcategory])),
+    "All Sales Table", CALCULATE([Sales Amount], ALL(Sales))
+)
+ORDER BY Category[Category], Subcategory[Subcategory]

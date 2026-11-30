@@ -1,0 +1,4 @@
+// note: mutant of gaps-text-case-treatas: KEEPFILTERS of cities in other cases, grouped by country and city
+EVALUATE
+SUMMARIZECOLUMNS(Customer[Country], Customer[City], KEEPFILTERS(TREATAS({ "BERLIN", "boston" }, Customer[City])), "Sales", [Sales Amount])
+ORDER BY Customer[Country], Customer[City]

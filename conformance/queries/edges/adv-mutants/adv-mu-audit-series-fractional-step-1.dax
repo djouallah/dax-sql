@@ -1,0 +1,3 @@
+// note: mutant of audit-series-fractional-step: across zero and to 1 by 0.1: the row count and the last value
+EVALUATE
+ROW("n", COUNTROWS(GENERATESERIES(0, 1, 0.1)), "last", MAXX(GENERATESERIES(0, 1, 0.1), [Value]), "nNeg", COUNTROWS(GENERATESERIES(-0.3, 0.3, 0.1)), "sumNeg", SUMX(GENERATESERIES(-0.3, 0.3, 0.1), [Value]))

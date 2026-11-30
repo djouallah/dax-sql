@@ -1,0 +1,9 @@
+// note: DATEADD with the ISO week calendar 2, 4 and 13 weeks back, by week: are weeks counted on the calendar or on the table's rows
+DEFINE
+	MEASURE Sales[W-2] = CALCULATE([Sales Amount], DATEADD('ISO Week Calendar', -2, WEEK))
+	MEASURE Sales[W-4] = CALCULATE([Sales Amount], DATEADD('ISO Week Calendar', -4, WEEK))
+	MEASURE Sales[W-13] = CALCULATE([Sales Amount], DATEADD('ISO Week Calendar', -13, WEEK))
+	MEASURE Sales[W-2 Start] = MINX(DATEADD('ISO Week Calendar', -2, WEEK), 'Date'[Date])
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Week], "Sales", [Sales Amount], "W-2", [W-2], "W-2 start", [W-2 Start], "W-4", [W-4], "W-13", [W-13])
+ORDER BY 'Date'[Week]

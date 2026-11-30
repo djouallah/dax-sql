@@ -1,0 +1,9 @@
+// note: CONCATENATEX over Week Name ordered by Week Name DESC and by Week DESC, under week year 2025
+EVALUATE
+	CALCULATETABLE(
+		ROW(
+			"by name desc", CONCATENATEX(VALUES('Date'[Week Name]), 'Date'[Week Name], ",", 'Date'[Week Name], DESC),
+			"by week desc", CONCATENATEX(SUMMARIZE('Date', 'Date'[Week Name], 'Date'[Week]), 'Date'[Week Name], ",", 'Date'[Week], DESC)
+		),
+		'Date'[Week Year] = 2025
+	)

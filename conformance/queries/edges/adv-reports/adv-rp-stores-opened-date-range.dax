@@ -1,0 +1,11 @@
+// note: stores page, a "between" slicer on the store Opened date (2015-01-01 to 2020-12-31): stores without an open date drop out, sales by country
+DEFINE
+	VAR __DS0FilterTable =
+		FILTER(KEEPFILTERS(VALUES('Store'[Opened])), AND('Store'[Opened] >= DATE(2015, 1, 1), 'Store'[Opened] < DATE(2021, 1, 1)))
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS('Country'[Country], __DS0FilterTable, "Sales_Amount", 'Sales'[Sales Amount], "Sales_YoY", 'Sales'[Sales YoY %])
+	VAR __DS0PrimaryWindowed = TOPN(1001, __DS0Core, [Sales_Amount], 0, 'Country'[Country], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[Sales_Amount] DESC, 'Country'[Country]

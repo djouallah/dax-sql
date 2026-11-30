@@ -1,0 +1,10 @@
+// note: mutant of segmentation-abc-product-class: a year filter (2023) added
+EVALUATE
+SUMMARIZECOLUMNS(
+    Product[Product],
+    TREATAS({2023}, 'Date'[Year]),
+    "Sales", [Sales Amount],
+    "Cumulative %", [ABC Product Cumulative %],
+    "Class", [ABC Product Class]
+)
+ORDER BY [Sales] DESC, Product[Product]

@@ -1,0 +1,7 @@
+// note: PREVIOUSDAY with the Gregorian calendar at month grain: the day before the month's first date
+DEFINE
+	MEASURE Sales[Prev Day] = MINX(PREVIOUSDAY('Gregorian Calendar'), 'Date'[Date])
+	MEASURE Sales[Next Day] = MINX(NEXTDAY('Gregorian Calendar'), 'Date'[Date])
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Month], "prev", [Prev Day], "next", [Next Day])
+ORDER BY 'Date'[Month]

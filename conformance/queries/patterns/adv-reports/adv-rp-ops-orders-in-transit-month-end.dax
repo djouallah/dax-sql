@@ -1,0 +1,16 @@
+// note: operations page, line chart by Year Month of 2024: orders in transit at the period end (two definitions) and orders active in the period
+DEFINE
+	VAR __DS0FilterTable = TREATAS({2024}, 'Date'[Year])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			'Date'[Year Month],
+			__DS0FilterTable,
+			"Orders_In_Transit_EOP", 'Sales'[Orders In Transit EOP],
+			"Orders_in_Transit_Relationship", 'Sales'[Orders in Transit Relationship],
+			"Orders_Active_In_Period", 'Sales'[Orders Active In Period]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(3502, __DS0Core, 'Date'[Year Month], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	'Date'[Year Month]

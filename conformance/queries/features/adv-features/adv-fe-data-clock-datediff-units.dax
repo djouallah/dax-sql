@@ -1,0 +1,11 @@
+// note: DATEDIFF of the time-only Clock column from midnight in hours, minutes and seconds, and between consecutive Ids
+EVALUATE
+	SELECTCOLUMNS(
+		FILTER(Edge, NOT ISBLANK(Edge[Clock])),
+		"Id", Edge[Id],
+		"hours", DATEDIFF(TIME(0, 0, 0), Edge[Clock], HOUR),
+		"minutes", DATEDIFF(TIME(0, 0, 0), Edge[Clock], MINUTE),
+		"seconds", DATEDIFF(TIME(0, 0, 0), Edge[Clock], SECOND),
+		"days", DATEDIFF(TIME(0, 0, 0), Edge[Clock], DAY)
+	)
+ORDER BY [Id]

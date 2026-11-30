@@ -1,0 +1,5 @@
+// note: mutant of adv-tb-rankx-tax-ties: RANKX with a value argument (0.05) not among the rates
+EVALUATE ADDCOLUMNS(ALL('store'[s_store_name], 'store'[s_tax_percentage]),
+    "r", RANKX(ALL('store'[s_store_name], 'store'[s_tax_percentage]), 'store'[s_tax_percentage], 0.05),
+    "d", RANKX(ALL('store'[s_store_name], 'store'[s_tax_percentage]), 'store'[s_tax_percentage], 0.05, ASC, DENSE))
+ORDER BY 'store'[s_store_name]

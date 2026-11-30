@@ -1,0 +1,15 @@
+// note: products page, a drill-through carrying "Desk Fan" and "Spaced Lamp" while the stored names are "Desk Fan " and " Spaced Lamp": TREATAS against padded text
+DEFINE
+	VAR __DS0FilterTable = TREATAS({"Desk Fan", "Spaced Lamp"}, 'Product'[Product])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Product'[ProductKey], "IsGrandTotalRowTotal"),
+			__DS0FilterTable,
+			"Sales_Amount", 'Sales'[Sales Amount],
+			"Total_Quantity", 'Sales'[Total Quantity]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'Product'[ProductKey], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Product'[ProductKey]

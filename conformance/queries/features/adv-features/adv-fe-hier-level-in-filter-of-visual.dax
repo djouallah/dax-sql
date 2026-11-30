@@ -1,0 +1,8 @@
+// note: Level and Share of Parent grouped by Product under a Subcategory slicer: the level above filtered, not grouped
+EVALUATE
+	SUMMARIZECOLUMNS(
+		Product[Product],
+		TREATAS({"Mountain"}, Product[Subcategory]),
+		"Sales", [Sales Amount], "Level", [Level], "Share", [Share of Parent]
+	)
+ORDER BY Product[Product]

@@ -1,0 +1,9 @@
+// note: mutant of context-auto-exist-removefilters: the color filter wrapped in KEEPFILTERS
+EVALUATE
+SUMMARIZECOLUMNS(
+    Product[Brand],
+    KEEPFILTERS(TREATAS({"Red"}, Product[Color])),
+    TREATAS({1, 7}, Product[SubcategoryKey]),
+    "Sales", [Sales Amount],
+    "Color Removed", CALCULATE([Sales Amount], REMOVEFILTERS(Product[Color]))
+)

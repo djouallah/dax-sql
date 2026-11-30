@@ -1,0 +1,7 @@
+// note: TOPN 2 of Color ascending (the blank color first?), and TOPN of products by Color, ties kept
+EVALUATE
+	ROW(
+		"colors asc", CONCATENATEX(TOPN(2, VALUES(Product[Color]), Product[Color], ASC), Product[Color], ",", Product[Color], ASC),
+		"products by color", CONCATENATEX(TOPN(2, Product, Product[Color], ASC), Product[Product], ",", Product[Product], ASC),
+		"count", COUNTROWS(TOPN(2, Product, Product[Color], ASC))
+	)

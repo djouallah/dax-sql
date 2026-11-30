@@ -1,0 +1,9 @@
+// note: grouping old dates by YEAR in an ADDCOLUMNS over GROUPBY: counts and the first Id per century
+EVALUATE
+	GROUPBY(
+		ADDCOLUMNS(Edge, "century", INT(YEAR(Edge[Old Date]) / 100)),
+		[century],
+		"n", COUNTX(CURRENTGROUP(), 1),
+		"first id", MINX(CURRENTGROUP(), Edge[Id])
+	)
+ORDER BY [century]

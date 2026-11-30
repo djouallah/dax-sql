@@ -1,0 +1,8 @@
+// note: ORDER BY Day Name DESC with START AT, and ORDER BY Color with the blank
+EVALUATE
+	VALUES('Date'[Day Name])
+ORDER BY 'Date'[Day Name] DESC
+START AT "Thursday"
+EVALUATE
+	VALUES(Product[Color])
+ORDER BY Product[Color] DESC

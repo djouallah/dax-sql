@@ -1,0 +1,4 @@
+// note: mutant of audit-series-fractional-step: a series of dates across the leap day, used as a filter through TREATAS
+EVALUATE
+ROW("Days", COUNTROWS(GENERATESERIES(DATE(2024, 2, 27), DATE(2024, 3, 2), 1)),
+    "Lines", CALCULATE([Lines], TREATAS(GENERATESERIES(DATE(2024, 2, 27), DATE(2024, 3, 2), 1), 'Date'[Date])))

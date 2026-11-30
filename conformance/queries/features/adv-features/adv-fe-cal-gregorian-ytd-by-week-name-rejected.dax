@@ -1,0 +1,5 @@
+// expect: error
+// note: the Gregorian YTD grouped by Week Name (associated with the ISO calendar's week): the week category must be tagged
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Week Name], "YTD", [Sales YTD])
+ORDER BY 'Date'[Week Name]

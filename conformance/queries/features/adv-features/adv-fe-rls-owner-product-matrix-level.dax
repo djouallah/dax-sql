@@ -1,0 +1,8 @@
+// note: the Owner role with the Product Hierarchy matrix: Level and Share of Parent over the shared stores' sales
+// roles: Owner
+EVALUATE
+	SUMMARIZECOLUMNS(
+		ROLLUPADDISSUBTOTAL(Product[Category], "TC", Product[Subcategory], "TS"),
+		"Sales", [Sales Amount], "Level", [Level], "Share", [Share of Parent]
+	)
+ORDER BY [TC] DESC, Product[Category], [TS] DESC, Product[Subcategory]

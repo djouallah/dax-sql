@@ -1,0 +1,27 @@
+// note: channel page, matrix catalog page type on rows and year on columns: catalog quantity, the same period last year and the YoY
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('catalog_page'[cp_type], "IsGrandTotalRowTotal"),
+			ROLLUPADDISSUBTOTAL('date_dim'[d_year], "IsGrandTotalColumnTotal"),
+			"Catalog_Sales_Quantity", 'catalog_sales'[Catalog Sales Quantity],
+			"Catalog_Sales_Same_Period_LY", 'catalog_sales'[Catalog Sales Same Period LY],
+			"Catalog_Sales_YoY", 'catalog_sales'[Catalog Sales YoY]
+		)
+	VAR __DS0Primary =
+		TOPN(102, SUMMARIZE(__DS0Core, 'catalog_page'[cp_type], [IsGrandTotalRowTotal]), [IsGrandTotalRowTotal], 0, 'catalog_page'[cp_type], 1)
+	VAR __DS0Secondary =
+		TOPN(102, SUMMARIZE(__DS0Core, 'date_dim'[d_year], [IsGrandTotalColumnTotal]), [IsGrandTotalColumnTotal], 1, 'date_dim'[d_year], 1)
+	VAR __DS0BodyLimited =
+		NATURALLEFTOUTERJOIN(
+			__DS0Primary,
+			SUBSTITUTEWITHINDEX(__DS0Core, "ColumnIndex", __DS0Secondary, [IsGrandTotalColumnTotal], ASC, 'date_dim'[d_year], ASC)
+		)
+EVALUATE
+	__DS0Secondary
+ORDER BY
+	[IsGrandTotalColumnTotal], 'date_dim'[d_year]
+EVALUATE
+	__DS0BodyLimited
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'catalog_page'[cp_type], [ColumnIndex]

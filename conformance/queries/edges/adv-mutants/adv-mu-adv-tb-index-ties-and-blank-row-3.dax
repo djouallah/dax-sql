@@ -1,0 +1,3 @@
+// note: mutant of adv-tb-index-ties-and-blank-row: partitioned by brand (the blank brand of the NULL-brand product and of the blank row together), the most expensive of each
+EVALUATE INDEX(1, ALL(Product[Brand], Product[Product], Product[List Price]), ORDERBY(Product[List Price], DESC, Product[Product], ASC), PARTITIONBY(Product[Brand]))
+ORDER BY Product[Brand]

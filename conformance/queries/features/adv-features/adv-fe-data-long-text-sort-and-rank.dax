@@ -1,0 +1,11 @@
+// note: RANKX of the text values (long ones, the empty text, the blank) by the text itself and by their length
+EVALUATE
+	SELECTCOLUMNS(
+		Edge,
+		"Id", Edge[Id],
+		"rank text", RANKX(Edge, Edge[Long Text], , ASC, DENSE),
+		"rank len", RANKX(Edge, LEN(Edge[Long Text]), , DESC, DENSE),
+		"is blank", ISBLANK(Edge[Long Text]),
+		"is empty", Edge[Long Text] = ""
+	)
+ORDER BY [Id]

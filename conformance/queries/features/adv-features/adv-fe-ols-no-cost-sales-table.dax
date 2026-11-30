@@ -1,0 +1,5 @@
+// note: under No Cost, the Sales table as a whole for one date: the hidden column left out of the result
+// roles: No Cost
+EVALUATE
+	FILTER(Sales, Sales[Date] = DATE(2025, 1, 2))
+ORDER BY Sales[ProductKey]

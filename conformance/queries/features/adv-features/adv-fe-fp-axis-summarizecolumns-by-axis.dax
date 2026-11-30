@@ -1,0 +1,4 @@
+// note: SUMMARIZECOLUMNS by the Axis column (sorted by the hidden Axis Order) and its group, with a count measure
+EVALUATE
+	SUMMARIZECOLUMNS('Axis'[Axis], 'Axis'[Axis Group], "n", COUNTROWS('Axis'), "order", MIN('Axis'[Axis Order]))
+ORDER BY 'Axis'[Axis]

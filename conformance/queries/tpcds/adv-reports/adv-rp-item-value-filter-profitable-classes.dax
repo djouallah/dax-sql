@@ -1,0 +1,21 @@
+// note: item page, table of classes with a visual-level filter "net profit is greater than 0": the __ValueFilterDM0 table fed back into the core
+DEFINE
+	VAR __DS0FilterTable = TREATAS({2025}, 'date_dim'[d_year])
+	VAR __ValueFilterDM0 =
+		FILTER(
+			KEEPFILTERS(SUMMARIZECOLUMNS('item'[i_class], __DS0FilterTable, "Store_Net_Profit", 'store_sales'[Store Net Profit])),
+			[Store_Net_Profit] > 0
+		)
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('item'[i_class], "IsGrandTotalRowTotal"),
+			__DS0FilterTable,
+			__ValueFilterDM0,
+			"Store_Net_Profit", 'store_sales'[Store Net Profit],
+			"Store_Revenue", 'store_sales'[Store Revenue]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'item'[i_class], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'item'[i_class]

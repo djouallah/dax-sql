@@ -1,0 +1,15 @@
+// note: product page under the Bikes role: subcategory matrix with totals, the share of selected and the basket attach measure that removes Category filters (the role still holds)
+// roles: Bikes
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Category'[Category], "IsGrandTotalRowTotal", 'Subcategory'[Subcategory], "IsDM1Total"),
+			"Sales_Amount", 'Sales'[Sales Amount],
+			"Visual_Share_of_Selected", 'Sales'[Visual Share of Selected],
+			"Basket_Bike_Attach", 'Sales'[Basket Bike Attach %]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'Category'[Category], 1, [IsDM1Total], 0, 'Subcategory'[Subcategory], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Category'[Category], [IsDM1Total] DESC, 'Subcategory'[Subcategory]

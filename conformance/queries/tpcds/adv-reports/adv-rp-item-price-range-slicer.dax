@@ -1,0 +1,16 @@
+// note: item page, numeric "between" slicer on current price (20 to 60): FILTER(KEEPFILTERS(VALUES(price))) with two bounds, a table of items' brands and prices
+DEFINE
+	VAR __DS0FilterTable =
+		FILTER(KEEPFILTERS(VALUES('item'[i_current_price])), AND('item'[i_current_price] >= 20, 'item'[i_current_price] <= 60))
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL(ROLLUPGROUP('item'[i_brand], 'item'[i_current_price]), "IsGrandTotalRowTotal"),
+			__DS0FilterTable,
+			"Store_Revenue", 'store_sales'[Store Revenue],
+			"SumQuantity", CALCULATE(SUM('store_sales'[ss_quantity]))
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'item'[i_current_price], 0, 'item'[i_brand], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'item'[i_current_price] DESC, 'item'[i_brand]

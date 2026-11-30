@@ -1,0 +1,7 @@
+// note: mutant of adv-ctx-country-allnoblankrow-modifier: grouped by Region: ALL(Country) and ALLNOBLANKROW(Country) remove the region filter too (Country's expanded table holds Region)
+EVALUATE
+SUMMARIZECOLUMNS(Region[Region], "Sales", [Sales Amount],
+    "All Country", CALCULATE([Sales Amount], ALL(Country)),
+    "Allnoblankrow Country", CALCULATE([Sales Amount], ALLNOBLANKROW(Country)),
+    "All Country Column", CALCULATE([Sales Amount], ALL(Country[Country])))
+ORDER BY Region[Region]

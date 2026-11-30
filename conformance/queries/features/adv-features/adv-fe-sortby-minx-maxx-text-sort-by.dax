@@ -1,0 +1,10 @@
+// note: MINX and MAXX of sort-by text columns (Month Name, Day Name, Quarter Name, Color): the text order, not the sort-by column's
+EVALUATE
+	ROW(
+		"min month", MINX(VALUES('Date'[Month Name]), 'Date'[Month Name]),
+		"max month", MAXX(VALUES('Date'[Month Name]), 'Date'[Month Name]),
+		"min day", MIN('Date'[Day Name]),
+		"max quarter", MAX('Date'[Quarter Name]),
+		"min color", MINX(VALUES(Product[Color]), Product[Color]),
+		"minA color", MINA(Product[Color Order])
+	)

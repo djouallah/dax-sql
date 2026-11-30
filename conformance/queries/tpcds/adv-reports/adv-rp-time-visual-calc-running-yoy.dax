@@ -1,0 +1,16 @@
+// note: time page, a matrix by year > quarter with visual calculations: a RUNNINGSUM of revenue reset per year and PREVIOUS quarter's revenue
+DEFINE
+	COLUMN 'V'[Running] = RUNNINGSUM([Rev], HIGHESTPARENT)
+	COLUMN 'V'[Prev] = PREVIOUS([Rev])
+	TABLE 'V' =
+		SELECTCOLUMNS(
+			SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL('date_dim'[d_year], "TY", 'date_dim'[d_qoy], "TQ"), "Rev", [Store Revenue]),
+			"year", 'date_dim'[d_year], "TY", [TY], "qoy", 'date_dim'[d_qoy], "TQ", [TQ], "Rev", [Rev]
+		)
+		WITH VISUAL SHAPE
+		AXIS rows
+			GROUP [year] TOTAL [TY]
+			GROUP [qoy] TOTAL [TQ]
+			ORDER BY [year] ASC, [qoy] ASC
+EVALUATE 'V'
+ORDER BY 'V'[TY] DESC, 'V'[year], 'V'[TQ] DESC, 'V'[qoy]

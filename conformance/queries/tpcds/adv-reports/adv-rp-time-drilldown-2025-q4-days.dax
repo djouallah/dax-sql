@@ -1,0 +1,10 @@
+// note: time page, a column chart drilled down from 2025 Q4 to its months and days: the drilled path as a TREATAS tuple filter, axis month > day of month
+DEFINE
+	VAR __DS0FilterTable = TREATAS({(2025, 4)}, 'date_dim'[d_year], 'date_dim'[d_qoy])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS('date_dim'[d_moy], 'date_dim'[d_dom], __DS0FilterTable, "Store_Revenue", 'store_sales'[Store Revenue], "Store_Revenue_YTD", 'store_sales'[Store Revenue YTD])
+	VAR __DS0PrimaryWindowed = TOPN(1001, __DS0Core, 'date_dim'[d_moy], 1, 'date_dim'[d_dom], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	'date_dim'[d_moy], 'date_dim'[d_dom]

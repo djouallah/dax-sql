@@ -1,0 +1,13 @@
+// note: time page, cards under a Year slicer (2024): sales, PY, YoY %, YTD, shipped amount by ship date, unshipped lines
+DEFINE
+	VAR __DS0FilterTable = TREATAS({2024}, 'Date'[Year])
+EVALUATE
+	SUMMARIZECOLUMNS(
+		__DS0FilterTable,
+		"Sales_Amount", 'Sales'[Sales Amount],
+		"Sales_PY", 'Sales'[Sales PY],
+		"Sales_YoY", 'Sales'[Sales YoY %],
+		"Sales_YTD", 'Sales'[Sales YTD],
+		"Shipped_Amount", 'Sales'[Shipped Amount],
+		"Unshipped_Lines", 'Sales'[Unshipped Lines]
+	)

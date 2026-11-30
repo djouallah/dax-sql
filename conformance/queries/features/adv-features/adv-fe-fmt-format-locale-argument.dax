@@ -1,0 +1,11 @@
+// note: FORMAT with a locale argument (the model's cultures fr-FR and de-DE, and ja-JP) of an amount, a date and a percent
+EVALUATE
+	ROW(
+		"fr", FORMAT([Sales Amount], "#,##0.00", "fr-FR"),
+		"de", FORMAT([Sales Amount], "#,##0.00", "de-DE"),
+		"us", FORMAT([Sales Amount], "#,##0.00", "en-US"),
+		"fr date", FORMAT(DATE(2024, 2, 29), "dddd d mmmm yyyy", "fr-FR"),
+		"de date", FORMAT(DATE(2024, 2, 29), "Long Date", "de-DE"),
+		"fr pct", FORMAT([Margin %], "0.0%", "fr-FR"),
+		"ja currency", FORMAT(8393.75, "Currency", "ja-JP")
+	)

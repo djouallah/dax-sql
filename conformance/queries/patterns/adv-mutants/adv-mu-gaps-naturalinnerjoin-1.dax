@@ -1,0 +1,6 @@
+// note: mutant of gaps-naturalinnerjoin: NATURALLEFTOUTERJOIN with the Components subcategories left out of the right side: their products keep a blank subcategory
+EVALUATE
+NATURALLEFTOUTERJOIN(
+    SELECTCOLUMNS(Product, "SubcategoryKey", Product[SubcategoryKey] + 0, "Product", Product[Product]),
+    SELECTCOLUMNS(FILTER(Subcategory, Subcategory[CategoryKey] <> 4), "SubcategoryKey", Subcategory[SubcategoryKey] + 0, "Subcategory", Subcategory[Subcategory])
+)

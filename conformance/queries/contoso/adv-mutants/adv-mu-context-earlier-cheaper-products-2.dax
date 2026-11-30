@@ -1,0 +1,4 @@
+// note: mutant of context-earlier-cheaper-products: EARLIER on a text column: colors sorting at or before the row's, compared without regard to case
+EVALUATE ADDCOLUMNS(VALUES(Product[Color]), "n", COUNTROWS(FILTER(ALL(Product[Color]), Product[Color] <= EARLIER(Product[Color]))),
+    "upper", COUNTROWS(FILTER(ALL(Product[Color]), UPPER(Product[Color]) = EARLIER(Product[Color]))))
+ORDER BY Product[Color]

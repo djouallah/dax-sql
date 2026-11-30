@@ -1,0 +1,5 @@
+// note: mutant of adv-ctx-bidi-segment-blank-merges-blank-row: under the Retail role: the blank segment, the empty one and the blank row are all hidden
+// roles: Retail
+EVALUATE
+SUMMARIZECOLUMNS(Customer[Segment], "Target", [Target Amount], "Sales", [Sales Amount], "Customers", COUNTROWS(Customer))
+ORDER BY Customer[Segment]

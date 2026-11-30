@@ -1,0 +1,9 @@
+// note: DATEVALUE of an old date's FORMAT (yyyy-mm-dd) back to a date, and VALUE of its year text
+EVALUATE
+	SELECTCOLUMNS(
+		FILTER(Edge, Edge[Id] <> 5),
+		"Id", Edge[Id],
+		"roundtrip", DATEVALUE(FORMAT(Edge[Old Date], "yyyy-mm-dd")) = Edge[Old Date],
+		"year value", VALUE(FORMAT(Edge[Old Date], "yyyy")) + 1
+	)
+ORDER BY [Id]

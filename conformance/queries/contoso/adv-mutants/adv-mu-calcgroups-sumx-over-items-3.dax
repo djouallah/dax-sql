@@ -1,0 +1,4 @@
+// note: mutant of calcgroups-sumx-over-items: inside the SUMX, KEEPFILTERS of one item: the iterated item and the kept one intersect
+EVALUATE CALCULATETABLE(ROW("s", SUMX(VALUES('Time Calc'[Time Calc]), CALCULATE([Sales Amount], KEEPFILTERS('Time Calc'[Time Calc] = "YTD"))),
+    "r", SUMX(VALUES('Time Calc'[Time Calc]), CALCULATE([Sales Amount], 'Time Calc'[Time Calc] = "YTD"))),
+    'Time Calc'[Time Calc] IN {"Current", "YTD", "PY"}, 'Date'[Year] = 2024)

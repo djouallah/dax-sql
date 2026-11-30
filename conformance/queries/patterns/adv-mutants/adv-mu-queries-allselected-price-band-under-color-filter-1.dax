@@ -1,0 +1,15 @@
+// note: mutant of queries-allselected-price-band-under-color-filter: under the Bikes role
+// roles: Bikes
+EVALUATE
+SUMMARIZECOLUMNS(
+	Product[Price Band],
+	TREATAS({"Blue", "Silver"}, Product[Color]),
+	TREATAS({2024}, 'Date'[Year]),
+	"Sales", [Sales Amount],
+	"Sales Allselected", CALCULATE([Sales Amount], ALLSELECTED(Product[Price Band])),
+	"Share", DIVIDE([Sales Amount], CALCULATE([Sales Amount], ALLSELECTED(Product[Price Band]))),
+	"Products Allselected", CALCULATE(COUNTROWS(Product), ALLSELECTED(Product[Price Band])),
+	"Bands Allselected", CALCULATE(CONCATENATEX(VALUES(Product[Price Band]), Product[Price Band], ", ", Product[Price Band], ASC), ALLSELECTED(Product[Price Band])),
+	"Colors Allselected", CALCULATE(CONCATENATEX(VALUES(Product[Color]), Product[Color], ", ", Product[Color], ASC), ALLSELECTED(Product[Price Band]))
+)
+ORDER BY Product[Price Band]

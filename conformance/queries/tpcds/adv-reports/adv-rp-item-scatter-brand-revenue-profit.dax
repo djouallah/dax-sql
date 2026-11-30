@@ -1,0 +1,15 @@
+// note: item page, scatter chart: one point per brand, revenue on x, net profit on y, distinct customers as the size, the category as the legend
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			'item'[i_brand],
+			'item'[i_category],
+			"Store_Revenue", 'store_sales'[Store Revenue],
+			"Store_Net_Profit", 'store_sales'[Store Net Profit],
+			"Store_Distinct_Customers", 'store_sales'[Store Distinct Customers]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(3500, __DS0Core, 'item'[i_brand], 1, 'item'[i_category], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	'item'[i_brand], 'item'[i_category]

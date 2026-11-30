@@ -1,0 +1,6 @@
+// note: the Metric measure (Quantity picked) as a calendar function's expression: TOTALYTD of Metric with the Gregorian calendar by month
+DEFINE
+	MEASURE Sales[Metric YTD] = TOTALYTD([Metric], 'Gregorian Calendar')
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Month], TREATAS({"Quantity"}, Metric[Metric]), "metric", [Metric], "metric ytd", [Metric YTD])
+ORDER BY 'Date'[Month]

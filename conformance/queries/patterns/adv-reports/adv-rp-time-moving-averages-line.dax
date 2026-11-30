@@ -1,0 +1,17 @@
+// note: time page, line chart by Year Month of 2024 with 3-month moving average, rolling 30 days, rolling 12 months and the last day with sales
+DEFINE
+	VAR __DS0FilterTable = TREATAS({2024}, 'Date'[Year])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			'Date'[Year Month],
+			__DS0FilterTable,
+			"Sales_Moving_Avg_3M", 'Sales'[Sales Moving Avg 3M],
+			"Sales_Rolling_30D", 'Sales'[Sales Rolling 30D],
+			"Sales_Rolling_12M_Manual", 'Sales'[Sales Rolling 12M Manual],
+			"Sales_Last_Day_With_Sales", 'Sales'[Sales Last Day With Sales]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(3502, __DS0Core, 'Date'[Year Month], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	'Date'[Year Month]

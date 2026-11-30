@@ -1,0 +1,8 @@
+// note: promotions page, the next window of a scrolled store table sorted by store name (Tōkyō, trailing spaces): ORDER BY with START AT the last shown name
+DEFINE
+	VAR __DS0Core = SUMMARIZECOLUMNS('Store'[Store], "Sales_Amount", 'Sales'[Sales Amount], "Lines", 'Sales'[Lines])
+EVALUATE
+	__DS0Core
+ORDER BY
+	'Store'[Store]
+START AT "Paris Bercy"

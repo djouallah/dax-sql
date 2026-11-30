@@ -1,0 +1,9 @@
+// note: column-based time intelligence on 'Date'[Date] (no calendar) by month of the sparse table: SAMEPERIODLASTYEAR, DATEADD a month back, PREVIOUSMONTH
+DEFINE
+	MEASURE Sales[C SPLY] = CALCULATE([Sales Amount], SAMEPERIODLASTYEAR('Date'[Date]))
+	MEASURE Sales[C PM DA] = CALCULATE([Sales Amount], DATEADD('Date'[Date], -1, MONTH))
+	MEASURE Sales[C PM] = CALCULATE([Sales Amount], PREVIOUSMONTH('Date'[Date]))
+	MEASURE Sales[C YTD] = TOTALYTD([Sales Amount], 'Date'[Date])
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Month], "Sales", [Sales Amount], "sply", [C SPLY], "dateadd", [C PM DA], "prev month", [C PM], "ytd", [C YTD])
+ORDER BY 'Date'[Month]

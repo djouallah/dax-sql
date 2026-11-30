@@ -1,0 +1,9 @@
+// note: grouping the time-only column by HOUR: rows per hour bucket, the blank one included, and the latest time per bucket
+EVALUATE
+	GROUPBY(
+		ADDCOLUMNS(Edge, "hour", HOUR(Edge[Clock])),
+		[hour],
+		"n", COUNTX(CURRENTGROUP(), 1),
+		"latest", MAXX(CURRENTGROUP(), Edge[Clock])
+	)
+ORDER BY [hour]

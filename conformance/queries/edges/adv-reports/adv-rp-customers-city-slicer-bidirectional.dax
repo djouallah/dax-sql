@@ -1,0 +1,9 @@
+// note: customers page, City slicer cross-filtered by a Brand slicer (Contoso) through the both-directions Sales-Customer relationship, no measure
+DEFINE
+	VAR __DS0FilterTable = TREATAS({"Contoso"}, 'Product'[Brand])
+	VAR __DS0Core = SUMMARIZECOLUMNS('Customer'[City], __DS0FilterTable, "CountRowsSales", CALCULATE(COUNTROWS('Sales')))
+	VAR __DS0PrimaryWindowed = TOPN(101, __DS0Core, 'Customer'[City], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	'Customer'[City]

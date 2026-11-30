@@ -1,0 +1,8 @@
+// note: mutant of adv-ctx-bidi-segment-blank-merges-blank-row: the blank segment selected by = BLANK(), ISBLANK, == "", = "" and == BLANK(): which ones take the empty text and the blank row
+EVALUATE
+ROW("Eq Blank", CALCULATE([Sales Amount], Customer[Segment] = BLANK()),
+    "Isblank", CALCULATE([Sales Amount], ISBLANK(Customer[Segment])),
+    "Strict Empty", CALCULATE([Sales Amount], Customer[Segment] == ""),
+    "Eq Empty", CALCULATE([Sales Amount], Customer[Segment] = ""),
+    "Strict Blank", CALCULATE([Sales Amount], Customer[Segment] == BLANK()),
+    "Lines Strict Blank", CALCULATE([Lines], Customer[Segment] == BLANK()))

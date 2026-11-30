@@ -1,0 +1,12 @@
+// note: time page, cards under a relative date filter "in the last 12 months including today" (to 2026-11-30): revenue, SPLY and YoY over a window crossing a year boundary
+DEFINE
+	VAR __DS0FilterTable =
+		FILTER(KEEPFILTERS(VALUES('date_dim'[d_date])), AND('date_dim'[d_date] >= DATE(2025, 12, 1), 'date_dim'[d_date] < DATE(2026, 12, 1)))
+EVALUATE
+	SUMMARIZECOLUMNS(
+		__DS0FilterTable,
+		"Store_Revenue", 'store_sales'[Store Revenue],
+		"Store_Revenue_Same_Period_LY", 'store_sales'[Store Revenue Same Period LY],
+		"Store_Revenue_YoY", 'store_sales'[Store Revenue YoY],
+		"Store_Revenue_YTD", 'store_sales'[Store Revenue YTD]
+	)

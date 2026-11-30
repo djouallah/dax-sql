@@ -1,0 +1,10 @@
+// note: stores page, a cross-filter from another report page carrying "Sydney Harbour" (stored with a trailing space) and "Tōkyō Ginza": sales by year
+DEFINE
+	VAR __DS0FilterTable = TREATAS({"Sydney Harbour", "Tōkyō Ginza"}, 'Store'[Store])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS('Date'[Year], __DS0FilterTable, "Sales_Amount", 'Sales'[Sales Amount], "Lines", 'Sales'[Lines])
+	VAR __DS0PrimaryWindowed = TOPN(1001, __DS0Core, 'Date'[Year], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	'Date'[Year]

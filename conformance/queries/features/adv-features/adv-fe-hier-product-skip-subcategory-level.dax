@@ -1,0 +1,7 @@
+// note: the Product Hierarchy's Category and Product grouped, Subcategory skipped: Level and Share of Parent (which divides by the Product level's parent, the subcategory)
+EVALUATE
+	SUMMARIZECOLUMNS(
+		ROLLUPADDISSUBTOTAL(Product[Category], "TC", Product[Product], "TP"),
+		"Sales", [Sales Amount], "Level", [Level], "Share", [Share of Parent]
+	)
+ORDER BY [TC] DESC, Product[Category], [TP] DESC, Product[Product]

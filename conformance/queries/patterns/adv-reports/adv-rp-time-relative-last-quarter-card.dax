@@ -1,0 +1,12 @@
+// note: time page, a relative date filter "in the last 1 calendar quarter" resolved to 2024 Q4 (today taken as 2025-01-15 on this model's calendar): cards of sales, the PQ and the YoY
+DEFINE
+	VAR __DS0FilterTable =
+		FILTER(KEEPFILTERS(VALUES('Date'[Date])), AND('Date'[Date] >= DATE(2024, 10, 1), 'Date'[Date] < DATE(2025, 1, 1)))
+EVALUATE
+	SUMMARIZECOLUMNS(
+		__DS0FilterTable,
+		"Sales_Amount", 'Sales'[Sales Amount],
+		"Sales_PQ_Parallel", 'Sales'[Sales PQ Parallel],
+		"Sales_YoY_DateAdd", 'Sales'[Sales YoY % DateAdd],
+		"Customers_New", 'Sales'[Customers New]
+	)

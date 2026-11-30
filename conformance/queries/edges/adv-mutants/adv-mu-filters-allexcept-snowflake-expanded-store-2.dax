@@ -1,0 +1,8 @@
+// note: mutant of filters-allexcept-snowflake-expanded-store: a filter on Store keys instead of Region, grouped by Country: ALLEXCEPT(Store, Country[Country]) against REMOVEFILTERS(Country) and ALL(Store)
+EVALUATE
+SUMMARIZECOLUMNS(Country[Country], TREATAS({"PAR-01", "PAR-02", "AMS-01"}, Store[StoreKey]),
+    "Sales", [Sales Amount],
+    "ALLEXCEPT Store Country", CALCULATE([Sales Amount], ALLEXCEPT(Store, Country[Country])),
+    "REMOVEFILTERS Country", CALCULATE([Sales Amount], REMOVEFILTERS(Country)),
+    "ALL Store", CALCULATE([Sales Amount], ALL(Store)))
+ORDER BY Country[Country]

@@ -1,0 +1,15 @@
+// note: stores page, Format slicer with (Blank) ticked: the blank format as a BLANK() value in TREATAS, sales of stores without a format
+DEFINE
+	VAR __DS0FilterTable = TREATAS({BLANK()}, 'StoreProfile'[Format])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Store'[Store], "IsGrandTotalRowTotal"),
+			__DS0FilterTable,
+			"Sales_Amount", 'Sales'[Sales Amount],
+			"Lines", 'Sales'[Lines]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'Store'[Store], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Store'[Store]

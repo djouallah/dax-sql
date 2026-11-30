@@ -1,0 +1,10 @@
+// note: STARTOFMONTH and ENDOFMONTH with the Gregorian calendar by month: the first and last dates the sparse table holds (or the calendar's month)
+EVALUATE
+	SUMMARIZECOLUMNS(
+		'Date'[Month],
+		"start", MINX(STARTOFMONTH('Gregorian Calendar'), 'Date'[Date]),
+		"end", MINX(ENDOFMONTH('Gregorian Calendar'), 'Date'[Date]),
+		"start sales", CALCULATE([Sales Amount], STARTOFMONTH('Gregorian Calendar')),
+		"end sales", CALCULATE([Sales Amount], ENDOFMONTH('Gregorian Calendar'))
+	)
+ORDER BY 'Date'[Month]

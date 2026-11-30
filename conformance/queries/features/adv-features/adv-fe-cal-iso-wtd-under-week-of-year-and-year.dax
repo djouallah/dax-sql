@@ -1,0 +1,4 @@
+// note: TOTALWTD and the ISO SAMEPERIODLASTYEAR grouped by Week Year and Week of Year
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Week Year], 'Date'[Week of Year], "Sales", [Sales Amount], "WTD", [Sales WTD], "SPLY", [Sales PY Weeks])
+ORDER BY 'Date'[Week Year], 'Date'[Week of Year]

@@ -1,0 +1,7 @@
+// note: column-based TOTALYTD and DATEADD a week (7 days) back on 'Date'[Date] by ISO week: no calendar rules apply to columns
+DEFINE
+	MEASURE Sales[C YTD] = TOTALYTD([Sales Amount], 'Date'[Date])
+	MEASURE Sales[C PW] = CALCULATE([Sales Amount], DATEADD('Date'[Date], -7, DAY))
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Week], "Sales", [Sales Amount], "ytd", [C YTD], "dateadd -7 days", [C PW], "calendar PW", [Sales PW])
+ORDER BY 'Date'[Week]

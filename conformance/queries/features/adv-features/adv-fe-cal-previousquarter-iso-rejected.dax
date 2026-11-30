@@ -1,0 +1,4 @@
+// note: PREVIOUSQUARTER with the ISO week calendar, which has no quarter category
+// expect: error
+EVALUATE
+	ROW("x", CALCULATE([Sales Amount], PREVIOUSQUARTER('ISO Week Calendar')))

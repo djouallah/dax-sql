@@ -1,0 +1,13 @@
+// note: products page, bar of the top 3 products by sales plus "Others": ranked by GROUPBY over the core, ties broken by product key (duplicate and blank product names)
+DEFINE
+	VAR __Products = SUMMARIZECOLUMNS('Product'[ProductKey], 'Product'[Product], "Sales_Amount", 'Sales'[Sales Amount])
+	VAR __Ranked =
+		ADDCOLUMNS(
+			__Products,
+			"@Rank", COUNTROWS(FILTER(__Products, [Sales_Amount] > EARLIER([Sales_Amount]) || ([Sales_Amount] = EARLIER([Sales_Amount]) && 'Product'[ProductKey] < EARLIER('Product'[ProductKey])))) + 1
+		)
+	VAR __Labeled = ADDCOLUMNS(__Ranked, "@Label", IF([@Rank] <= 3, 'Product'[Product], "Others"), "@Order", IF([@Rank] <= 3, [@Rank], 4))
+EVALUATE
+	GROUPBY(__Labeled, [@Order], [@Label], "Sales_Amount", SUMX(CURRENTGROUP(), [Sales_Amount]), "Products", COUNTX(CURRENTGROUP(), [@Rank]))
+ORDER BY
+	[@Order]

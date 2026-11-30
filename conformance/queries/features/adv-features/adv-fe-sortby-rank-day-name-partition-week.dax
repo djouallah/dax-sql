@@ -1,0 +1,8 @@
+// note: ROWNUMBER of days within each ISO week, PARTITIONBY Week and ORDERBY Day Name against ORDERBY Day of Week
+EVALUATE
+	ADDCOLUMNS(
+		CALCULATETABLE(SUMMARIZE('Date', 'Date'[Week], 'Date'[Day Name], 'Date'[Day of Week]), 'Date'[Week] IN {202409, 202501}),
+		"by name", ROWNUMBER(SUMMARIZE(ALL('Date'), 'Date'[Week], 'Date'[Day Name], 'Date'[Day of Week]), ORDERBY('Date'[Day Name], ASC), PARTITIONBY('Date'[Week])),
+		"by weekday", ROWNUMBER(SUMMARIZE(ALL('Date'), 'Date'[Week], 'Date'[Day Name], 'Date'[Day of Week]), ORDERBY('Date'[Day of Week], ASC), PARTITIONBY('Date'[Week]))
+	)
+ORDER BY 'Date'[Week], 'Date'[Day of Week]

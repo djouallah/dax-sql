@@ -1,0 +1,4 @@
+// note: SAMEPERIODLASTYEAR with the Gregorian calendar by Quarter Name: 2025 Q1 against 2024 Q1, 2024 Q4 against a quarter absent
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Quarter Name], 'Date'[Quarter], "Sales", [Sales Amount], "PY", [Sales PY])
+ORDER BY 'Date'[Quarter]

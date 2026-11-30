@@ -1,0 +1,11 @@
+// note: arithmetic on dates before 1900: the difference of two dates as a number of days, adding half a day, INT of a date minus day zero
+EVALUATE
+	SELECTCOLUMNS(
+		FILTER(Edge, Edge[Id] <> 9),
+		"Id", Edge[Id],
+		"days to day zero", INT(DATE(1899, 12, 30) - Edge[Old Date]),
+		"plus half", Edge[Old Date] + 0.5,
+		"times 1", Edge[Old Date] * 1,
+		"minus date", Edge[Old Date] - DATE(1900, 1, 1)
+	)
+ORDER BY [Id]

@@ -1,0 +1,7 @@
+// note: CLOSINGBALANCEMONTH by date: each day of December 2024 and January 2025 shows its month's last date's quantity
+EVALUATE
+	CALCULATETABLE(
+		SUMMARIZECOLUMNS('Date'[Date], "qty", [Total Quantity], "closing", CLOSINGBALANCEMONTH([Total Quantity], 'Gregorian Calendar'), "opening", OPENINGBALANCEMONTH([Total Quantity], 'Gregorian Calendar')),
+		DATESBETWEEN('Date'[Date], DATE(2024, 12, 30), DATE(2025, 1, 5))
+	)
+ORDER BY 'Date'[Date]

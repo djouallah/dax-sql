@@ -1,0 +1,15 @@
+// note: customer page, table by country: average days between orders, average active months, distinct products, the pareto 80 customer count, total row
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Customer'[Country], "IsGrandTotalRowTotal"),
+			"Customers_Avg_Days_Between_Orders", 'Sales'[Customers Avg Days Between Orders],
+			"Customers_Avg_Active_Months", 'Sales'[Customers Avg Active Months],
+			"Customer_Distinct_Products", 'Sales'[Customer Distinct Products],
+			"Pareto_80_Customer_Count", 'Sales'[Pareto 80 Customer Count]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'Customer'[Country], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Customer'[Country]

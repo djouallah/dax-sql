@@ -1,0 +1,7 @@
+// note: mutant of adv-ctx-bidi-all-customer-under-color: a second grouping column (Brand) and CROSSFILTER ONEWAY, which stops the color from reaching Customer
+EVALUATE
+SUMMARIZECOLUMNS(Product[Color], Product[Brand],
+    "Customers", COUNTROWS(Customer),
+    "Customers One Way", CALCULATE(COUNTROWS(Customer), CROSSFILTER(Sales[CustomerKey], Customer[CustomerKey], ONEWAY)),
+    "Sales", [Sales Amount])
+ORDER BY Product[Color], Product[Brand]

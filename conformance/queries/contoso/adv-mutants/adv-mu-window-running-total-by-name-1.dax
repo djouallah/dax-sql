@@ -1,0 +1,4 @@
+// note: mutant of window-running-total-by-name: a two-column relation (category key descending, then name) for the running total
+EVALUATE ADDCOLUMNS(ALL(Product[Name], Product[CategoryKey]), "running",
+    CALCULATE([Sales Amount], WINDOW(1, ABS, 0, REL, ALL(Product[Name], Product[CategoryKey]), ORDERBY(Product[CategoryKey], DESC, Product[Name], ASC))))
+ORDER BY Product[CategoryKey] DESC, Product[Name]

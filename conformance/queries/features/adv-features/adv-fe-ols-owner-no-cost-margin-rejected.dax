@@ -1,0 +1,5 @@
+// note: Owner No Cost: Margin reaches the hidden column
+// roles: Owner No Cost
+// expect: error
+EVALUATE
+	SUMMARIZECOLUMNS(Store[Store], "m", [Margin])

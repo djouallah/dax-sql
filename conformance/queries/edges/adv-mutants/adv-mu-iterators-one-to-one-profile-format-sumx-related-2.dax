@@ -1,0 +1,4 @@
+// note: mutant of iterators-one-to-one-profile-format-sumx-related: a second grouping column from Product: Product reaches Sales, not Store or StoreProfile
+EVALUATE
+SUMMARIZECOLUMNS(StoreProfile[Format], Product[Brand], "Lines", [Lines], "Stores", COUNTROWS(Store), "Profiles", COUNTROWS(StoreProfile))
+ORDER BY StoreProfile[Format], Product[Brand]

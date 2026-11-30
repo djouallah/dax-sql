@@ -1,0 +1,5 @@
+// note: mutant of window-running-total-by-name: partitioned by category under a color filter, over ALLSELECTED
+EVALUATE CALCULATETABLE(ADDCOLUMNS(SUMMARIZE(Product, Product[CategoryKey], Product[Name]), "running",
+    CALCULATE([Quantity], WINDOW(1, ABS, 0, REL, ALLSELECTED(Product[CategoryKey], Product[Name]), ORDERBY(Product[Name]), PARTITIONBY(Product[CategoryKey])))),
+    Product[Color] <> "Blue")
+ORDER BY Product[CategoryKey], Product[Name]

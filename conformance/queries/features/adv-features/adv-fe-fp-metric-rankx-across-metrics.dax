@@ -1,0 +1,8 @@
+// note: RANKX of the Metric measure across the Metric parameter's rows, per Country (amounts outrank quantities)
+EVALUATE
+	SUMMARIZECOLUMNS(
+		Store[Country], Metric[Metric],
+		"v", [Metric],
+		"rank", RANKX(ALL(Metric[Metric]), [Metric])
+	)
+ORDER BY Store[Country], Metric[Metric]

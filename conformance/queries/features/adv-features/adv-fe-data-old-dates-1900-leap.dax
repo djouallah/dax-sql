@@ -1,0 +1,9 @@
+// note: the 1900 leap day that does not exist: DATE(1900, 2, 29), the day after 1900-02-28, DATEDIFF across February 1900
+EVALUATE
+	ROW(
+		"date 1900-02-29", DATE(1900, 2, 29),
+		"after 02-28", MAXX(FILTER(Edge, Edge[Id] = 6), Edge[Old Date] + 1),
+		"diff feb", DATEDIFF(DATE(1900, 2, 28), DATE(1900, 3, 1), DAY),
+		"eomonth feb 1900", EOMONTH(DATE(1900, 2, 1), 0),
+		"weekday 1900-03-01", WEEKDAY(DATE(1900, 3, 1))
+	)

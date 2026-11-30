@@ -1,0 +1,15 @@
+// note: customer page, matrix Year > Quarter with subtotals: customers lost after 90 days, recovered, repeat, and customers to date
+DEFINE
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Date'[Year], "IsGrandTotalRowTotal", 'Date'[Quarter], "IsDM1Total"),
+			"Customers_Lost_90d", 'Sales'[Customers Lost 90d],
+			"Customers_Recovered_90d", 'Sales'[Customers Recovered 90d],
+			"Customers_Repeat", 'Sales'[Customers Repeat],
+			"Customers_To_Date", 'Sales'[Customers To Date]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'Date'[Year], 1, [IsDM1Total], 0, 'Date'[Quarter], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Date'[Year], [IsDM1Total] DESC, 'Date'[Quarter]

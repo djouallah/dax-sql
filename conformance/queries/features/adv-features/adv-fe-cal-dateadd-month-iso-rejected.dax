@@ -1,0 +1,4 @@
+// note: DATEADD by MONTH with the ISO week calendar, which has no month category
+// expect: error
+EVALUATE
+	ROW("x", CALCULATE([Sales Amount], DATEADD('ISO Week Calendar', -1, MONTH)))

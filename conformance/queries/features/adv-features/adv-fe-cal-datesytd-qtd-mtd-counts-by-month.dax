@@ -1,0 +1,10 @@
+// note: COUNTROWS of DATESYTD, DATESQTD and DATESMTD with the Gregorian calendar, by month of the sparse date table
+EVALUATE
+	SUMMARIZECOLUMNS(
+		'Date'[Month],
+		"ytd days", COUNTROWS(DATESYTD('Gregorian Calendar')),
+		"qtd days", COUNTROWS(DATESQTD('Gregorian Calendar')),
+		"mtd days", COUNTROWS(DATESMTD('Gregorian Calendar')),
+		"ytd first", MINX(DATESYTD('Gregorian Calendar'), 'Date'[Date])
+	)
+ORDER BY 'Date'[Month]

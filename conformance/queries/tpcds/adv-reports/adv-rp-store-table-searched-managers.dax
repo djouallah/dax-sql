@@ -1,0 +1,16 @@
+// note: store page, store table under the manager slicer's search result picked whole (select all after searching "br"): the searched values as a FILTER over KEEPFILTERS(VALUES)
+DEFINE
+	VAR __DS0FilterTable =
+		FILTER(KEEPFILTERS(VALUES('store'[s_manager])), SEARCH("br", 'store'[s_manager], 1, 0) >= 1)
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('store'[s_store_name], "IsGrandTotalRowTotal"),
+			__DS0FilterTable,
+			"Store_Revenue", 'store_sales'[Store Revenue],
+			"Store_Revenue_YoY", 'store_sales'[Store Revenue YoY]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'store'[s_store_name], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'store'[s_store_name]

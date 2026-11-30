@@ -1,0 +1,10 @@
+// note: a Calendar Hierarchy level label (ISINSCOPE of Year, Quarter Name, Month Name, Date) beside the Gregorian YTD, Q4 2024 and Q1 2025 drilled to month
+DEFINE
+	MEASURE Sales[Cal Level] = SWITCH(TRUE(), ISINSCOPE('Date'[Date]), "Date", ISINSCOPE('Date'[Month Name]), "Month", ISINSCOPE('Date'[Quarter Name]), "Quarter", ISINSCOPE('Date'[Year]), "Year", "Total")
+EVALUATE
+	SUMMARIZECOLUMNS(
+		ROLLUPADDISSUBTOTAL('Date'[Year], "TY", ROLLUPGROUP('Date'[Quarter Name], 'Date'[Quarter]), "TQ", ROLLUPGROUP('Date'[Month Name], 'Date'[Month Number]), "TM"),
+		TREATAS({20244, 20251}, 'Date'[Quarter]),
+		"level", [Cal Level], "Sales", [Sales Amount], "YTD", [Sales YTD], "QTD", [Sales QTD]
+	)
+ORDER BY [TY] DESC, 'Date'[Year], [TQ] DESC, 'Date'[Quarter], [TM] DESC, 'Date'[Month Number]

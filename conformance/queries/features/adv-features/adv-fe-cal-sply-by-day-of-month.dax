@@ -1,0 +1,4 @@
+// note: SAMEPERIODLASTYEAR with the Gregorian calendar grouped by Day of Month (the dayOfMonth unit) under January 2025
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Day of Month], TREATAS({202501}, 'Date'[Month]), "Sales", [Sales Amount], "PY", [Sales PY])
+ORDER BY 'Date'[Day of Month]

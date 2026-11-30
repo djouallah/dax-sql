@@ -1,0 +1,17 @@
+// note: customer page, new and returning customers per quarter: a customer is new in the period of their first store purchase (the MIN sold date key over all dates against the period first date key), returning otherwise
+DEFINE
+	MEASURE 'store_sales'[First Purchase] = CALCULATE(MIN('store_sales'[ss_sold_date_sk]), REMOVEFILTERS('date_dim'))
+	MEASURE 'store_sales'[New Customers] = VAR lo = MIN('date_dim'[d_date_sk_1]) RETURN COUNTROWS(FILTER(VALUES('store_sales'[ss_customer_sk]), [First Purchase] >= lo))
+	MEASURE 'store_sales'[Returning Customers] = VAR lo = MIN('date_dim'[d_date_sk_1]) RETURN COUNTROWS(FILTER(VALUES('store_sales'[ss_customer_sk]), [First Purchase] < lo))
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('date_dim'[d_year], "IsGrandTotalRowTotal", 'date_dim'[d_qoy], "IsDM1Total"),
+			"New_Customers", 'store_sales'[New Customers],
+			"Returning_Customers", 'store_sales'[Returning Customers],
+			"Store_Distinct_Customers", 'store_sales'[Store Distinct Customers]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'date_dim'[d_year], 1, [IsDM1Total], 0, 'date_dim'[d_qoy], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'date_dim'[d_year], [IsDM1Total] DESC, 'date_dim'[d_qoy]

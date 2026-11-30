@@ -1,0 +1,4 @@
+// note: mutant of rls-paris-sales-by-customer: a second grouping column from Product and ALL(Customer), which cannot restore the customers the role hides
+// roles: Paris
+EVALUATE SUMMARIZECOLUMNS(Customer[City], Product[Color], "s", [Sales Amount], "all", CALCULATE([Sales Amount], ALL(Customer)))
+ORDER BY Customer[City], Product[Color]

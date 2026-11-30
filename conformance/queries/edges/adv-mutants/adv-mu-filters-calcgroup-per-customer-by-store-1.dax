@@ -1,0 +1,6 @@
+// note: mutant of filters-calcgroup-per-customer-by-store: by segment under the Retail role
+// roles: Retail
+EVALUATE
+SUMMARIZECOLUMNS(Customer[Segment], TREATAS({"Per Customer"}, Adjust[Adjust]),
+    "Sales", [Sales Amount], "Margin %", [Margin %], "Customers No Blank", [Customers No Blank])
+ORDER BY Customer[Segment]

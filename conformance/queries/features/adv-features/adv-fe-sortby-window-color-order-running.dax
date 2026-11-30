@@ -1,0 +1,9 @@
+// note: a running total over Color ordered by Color Order and by Color, in a visual grouping both
+EVALUATE
+	SUMMARIZECOLUMNS(
+		Product[Color], Product[Color Order],
+		"Sales", [Sales Amount],
+		"running by order", SUMX(WINDOW(1, ABS, 0, REL, SUMMARIZE(ALLSELECTED(Product), Product[Color], Product[Color Order]), ORDERBY(Product[Color Order], ASC)), [Sales Amount]),
+		"running by color", SUMX(WINDOW(1, ABS, 0, REL, SUMMARIZE(ALLSELECTED(Product), Product[Color], Product[Color Order]), ORDERBY(Product[Color], ASC)), [Sales Amount])
+	)
+ORDER BY Product[Color Order], Product[Color]

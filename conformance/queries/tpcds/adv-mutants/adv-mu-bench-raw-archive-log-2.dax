@@ -1,0 +1,4 @@
+// note: mutant of bench-raw-archive-log: the source type compared in upper case and grouped by the hour of the archive time
+EVALUATE ADDCOLUMNS(VALUES(stg_tpcds_archive_log[source_type]), "Facts", CALCULATE([Archive Files], stg_tpcds_archive_log[source_type] = "FACT"),
+    "Hours", CONCATENATEX(VALUES(stg_tpcds_archive_log[archived_at]), HOUR(stg_tpcds_archive_log[archived_at]), ",", stg_tpcds_archive_log[archived_at], ASC))
+ORDER BY stg_tpcds_archive_log[source_type]

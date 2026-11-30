@@ -1,0 +1,14 @@
+// note: product page, bar chart of the top 5 products of 2024 by sales plus an "Others" bar, the rest regrouped with GROUPBY (rank ties broken by product name)
+DEFINE
+	VAR __DS0FilterTable = TREATAS({2024}, 'Date'[Year])
+	VAR __Products = SUMMARIZECOLUMNS('Product'[Product], __DS0FilterTable, "Sales_Amount", 'Sales'[Sales Amount])
+	VAR __Ranked =
+		ADDCOLUMNS(
+			__Products,
+			"@Rank", COUNTROWS(FILTER(__Products, [Sales_Amount] > EARLIER([Sales_Amount]) || ([Sales_Amount] = EARLIER([Sales_Amount]) && 'Product'[Product] < EARLIER('Product'[Product])))) + 1
+		)
+	VAR __Labeled = ADDCOLUMNS(__Ranked, "@Label", IF([@Rank] <= 5, 'Product'[Product], "Others"), "@Order", IF([@Rank] <= 5, [@Rank], 6))
+EVALUATE
+	GROUPBY(__Labeled, [@Label], [@Order], "Sales_Amount", SUMX(CURRENTGROUP(), [Sales_Amount]), "Products", COUNTX(CURRENTGROUP(), [@Rank]))
+ORDER BY
+	[@Order], [@Label]

@@ -1,0 +1,7 @@
+// note: mutant of relationships-empty-string-vs-null-store-key: TREATAS of {""} and {BLANK()} onto the fact key and onto the dimension key
+EVALUATE
+ROW("Treatas Empty Sales", CALCULATE([Lines], TREATAS({""}, Sales[StoreKey])),
+    "Treatas Blank Sales", CALCULATE([Lines], TREATAS({BLANK()}, Sales[StoreKey])),
+    "Treatas Empty Store", CALCULATE([Lines], TREATAS({""}, Store[StoreKey])),
+    "Treatas Blank Store", CALCULATE([Lines], TREATAS({BLANK()}, Store[StoreKey])),
+    "Visitors Blank Store", CALCULATE(SUM(StoreVisit[Visitors]), TREATAS({BLANK()}, Store[StoreKey])))

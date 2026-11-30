@@ -1,0 +1,15 @@
+// note: item page, matrix category > class with subtotals: net profit and the model's profit share across item categories (REMOVEFILTERS of item makes every level a share of the grand total)
+DEFINE
+	VAR __DS0FilterTable = TREATAS({"TN", "TX"}, 'store'[s_state])
+	VAR __DS0Core =
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('item'[i_category], "IsGrandTotalRowTotal", 'item'[i_class], "IsDM1Total"),
+			__DS0FilterTable,
+			"Store_Net_Profit", 'store_sales'[Store Net Profit],
+			"Store_Profit_Pct", 'store_sales'[Store Profit % by Item Category]
+		)
+	VAR __DS0PrimaryWindowed = TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'item'[i_category], 1, [IsDM1Total], 0, 'item'[i_class], 1)
+EVALUATE
+	__DS0PrimaryWindowed
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'item'[i_category], [IsDM1Total] DESC, 'item'[i_class]

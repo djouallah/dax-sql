@@ -1,0 +1,5 @@
+// note: the Owner role (shared stores only) with the Gregorian YTD, QTD and PY by month
+// roles: Owner
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Month], "Sales", [Sales Amount], "YTD", [Sales YTD], "QTD", [Sales QTD], "PY", [Sales PY])
+ORDER BY 'Date'[Month]

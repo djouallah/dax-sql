@@ -1,0 +1,9 @@
+// note: STARTOFYEAR and ENDOFYEAR with the ISO week calendar by week year: 2025 starts on 30 December 2024
+EVALUATE
+	SUMMARIZECOLUMNS(
+		'Date'[Week Year],
+		"start", MINX(STARTOFYEAR('ISO Week Calendar'), 'Date'[Date]),
+		"end", MINX(ENDOFYEAR('ISO Week Calendar'), 'Date'[Date]),
+		"start sales", CALCULATE([Sales Amount], STARTOFYEAR('ISO Week Calendar'))
+	)
+ORDER BY 'Date'[Week Year]

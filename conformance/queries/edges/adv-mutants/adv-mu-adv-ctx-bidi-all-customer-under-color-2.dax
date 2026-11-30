@@ -1,0 +1,8 @@
+// note: mutant of adv-ctx-bidi-all-customer-under-color: a segment filter and REMOVEFILTERS of the segment column instead of ALL(Customer): the color still reaches Customer back through Sales
+EVALUATE
+SUMMARIZECOLUMNS(Product[Color], TREATAS({"Retail", "Online"}, Customer[Segment]),
+    "Sales", [Sales Amount],
+    "No Segment", CALCULATE([Sales Amount], REMOVEFILTERS(Customer[Segment])),
+    "Customers", COUNTROWS(Customer),
+    "Customers No Segment", CALCULATE(COUNTROWS(Customer), REMOVEFILTERS(Customer[Segment])))
+ORDER BY Product[Color]

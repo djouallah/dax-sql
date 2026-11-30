@@ -1,0 +1,4 @@
+// note: SAMEPERIODLASTYEAR with the ISO week calendar by week, alone (no Gregorian measure): week n of 2025 against week n of 2024
+EVALUATE
+	SUMMARIZECOLUMNS('Date'[Week], 'Date'[Week Name], "Sales", [Sales Amount], "PY Weeks", [Sales PY Weeks])
+ORDER BY 'Date'[Week]

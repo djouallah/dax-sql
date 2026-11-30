@@ -1,0 +1,2 @@
+// note: mutant of scalar-concatenatex-distinct-cities: ordered by a measure descending (a tie on blank) then by city
+EVALUATE ROW("c", CONCATENATEX(VALUES(Customer[City]), Customer[City], ", ", [Sales Amount], DESC, Customer[City], ASC))

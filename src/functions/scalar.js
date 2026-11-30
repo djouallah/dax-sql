@@ -442,7 +442,15 @@ function user(c) {
   return ir.lit(String(u), 'string');
 }
 
+// CUSTOMDATA(): the connection's custom data, blank where it sets none (Power BI's, as dax-sql
+// sets none: adv-fn-customdata).
+function customData(c, args) {
+  if (args.length) throw semantic('CUSTOMDATA takes no argument');
+  return ir.lit(null, 'string');
+}
+
 export const scalar = {
+  CUSTOMDATA: customData,
   IF: iff, 'IF.EAGER': iff, SWITCH: switchFn, AND: logical('and'), OR: logical('or'),
   NOT: (c, args, env) => ir.op('not', s(c, args[0], env)),
   TRUE: () => ir.TRUE, FALSE: () => ir.FALSE, BLANK: blankFn,

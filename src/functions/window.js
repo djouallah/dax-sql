@@ -142,6 +142,8 @@ const allCols = w => w.rel.cols.map((_, i) => i);
 const partCols = w => (w.visual ? allCols(w) : w.parts);
 
 function offset(c, args, env) {
+  // Blanks FIRST or LAST: Power BI's error (adv-tb-win-offset-blanks-first); RANK takes them.
+  if (args.slice(1).some(a => word(a, ['FIRST', 'LAST']))) throw semantic('Blanks parameter is not allowed in this context in OFFSET function.');
   const delta = c.scalar(args[0], env);
   const w = windowArgs(c, args.slice(1), env, 'OFFSET');
   return node('window', 'offset', w, currentRow(c, env, w.rel, w.matched ?? allCols(w)), { delta, needCur: true });

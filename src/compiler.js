@@ -209,10 +209,13 @@ export class Compiler {
       const idx = row.cols.findIndex(x => lc(x.name) === lc(name) && (!x.lineage || lc(x.lineage.name) !== lc(name)));
       if (idx >= 0) return ir.col(row, idx);
     }
-    const m = this.measureNamed(name, env);
-    if (m) return this.measureRef(m, env);
+    // A model column of a row context before a measure of its name (Power BI: in
+    // CONCATENATEX(ALL(Metric[Metric]), [Metric]) [Metric] is the column, though a measure is
+    // named so too: adv-fe-fp-metric-rankx-values).
     const c = this.rowColumn(env, null, name);
     if (c) return this.visible(c, null, name);
+    const m = this.measureNamed(name, env);
+    if (m) return this.measureRef(m, env);
     throw semantic(`there is no column or measure [${name}] here`);
   }
 

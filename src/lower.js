@@ -1538,6 +1538,9 @@ class Fusion {
       block.late.push({ kind: 'inner', rel: m.rel, on: P.and(on), mapping: true });
     }
     const keyList = [...keys].sort((a, b) => a - b);
+    // A key the scan's row does not reach (a calculated column of Product, a Budget scan mapped to
+    // Category by TREATAS): not fused, the aggregate is its own.
+    if (keyList.some(i => !keyExpr.has(i) && !lw.isolated(() => block.res.reaches(this.keyCols[i])))) return null;
     const keyExprs = lw.isolated(() => [...keyList.map(i => keyExpr.get(i) ?? block.res.meta(this.keyCols[i])), ...outer.map(o => block.res.meta(o.col)), ...byOuter.map(o => o.expr)]);
     const c = canon(block.body(), true);
     const outerSig = [...outer.map(o => `${o.col.table.name}.${o.col.name}=${text(o.val, new Map())}`), ...byOuter.map(o => `~${text(o.val, new Map())}`)].join(',');
@@ -2435,6 +2438,16 @@ class Res {
       if (path?.length && this.own(path[0].from) != null) return this.via(path, m);
     }
     throw semantic(`'${m.table.name}'[${m.name}] cannot be reached from this row`);
+  }
+  // Whether meta(m) finds the column (joining nothing).
+  reaches(m) {
+    const has = y => (this instanceof ScanRes ? y.table === this.table : this.own(y) != null);
+    if (has(m)) return true;
+    for (const t of this.anchors()) {
+      const path = this.lw.model.expand(t, this.state, null, true).get(m.table.name);
+      if (path?.length && has(path[0].from)) return true;
+    }
+    return false;
   }
   // Through the joins of `path` to column m of its last table; a foreign key stands for the key
   // it references when the model is assumed whole (assumeIntegrity: no orphan key).

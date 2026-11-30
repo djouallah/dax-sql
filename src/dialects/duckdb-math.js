@@ -20,7 +20,7 @@ export function mathSQL(name, [x, y, z, h]) {
     case 'combin': case 'combina': case 'permut': {
       const n = `CAST(round(${x}) AS BIGINT)`, k = `CAST(round(${y}) AS BIGINT)`;
       const total = f === 'combina' ? `(${n} + ${k} - 1)` : n;
-      return `CASE WHEN ${n} < 0 OR ${k} < 0 OR (${k} <> 0 AND ${total} < ${k}) THEN ${err('invalid combinatorial arguments')}
+      return `CASE WHEN ${n} < 0 OR ${k} < 0 OR (${k} <> 0 AND ${total} < ${k}) THEN 'NaN'::DOUBLE
         WHEN ${k} = 0 THEN 1 ELSE round(exp(lgamma(${total} + 1) - lgamma(${total} - ${k} + 1)${f === 'permut' ? '' : ` - lgamma(${k} + 1)`})) END`;
     }
     case 'timevalue': {

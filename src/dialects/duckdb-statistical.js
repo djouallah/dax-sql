@@ -5,7 +5,7 @@ const fold = (range, state, i, start, body) =>
   `list_reduce((${range})::DOUBLE[], lambda ${state}, ${i}: ${body}, (${start})::DOUBLE)`;
 const pack = obj => `struct_pack(${Object.entries(obj).map(([k, v]) => `${k} := (${v})`).join(', ')})`;
 const pdfNormal = z => `(exp(-0.5*pow(${z},2))/sqrt(2*pi()))`;
-const domain = (test, expr, name) => `(CASE WHEN ${test} THEN ${expr} ELSE error('${name}: argument outside distribution domain') END)`;
+const domain = (test, expr, name) => `(CASE WHEN ${test} THEN ${expr} ELSE 'NaN'::DOUBLE END)`;
 // Bound per-row list allocation for enormous shape parameters rather than exhausting the engine.
 const backwards = n => `range(cast(if(${n}<=32768,ceil(${n}),error('distribution exceeds numerical iteration limit')) AS BIGINT),0,-1)`;
 

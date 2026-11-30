@@ -381,7 +381,7 @@ export const scalar = {
   // ISO.CEILING: to the multiple's size, whatever its sign.
   'ISO.CEILING': (c, args, env) => ir.fn('ceiling', [s(c, args[0], env), ...(args[1] && args[1].k !== 'empty' ? [ir.fn('abs', [s(c, args[1], env)], 'double', { strict: true })] : [])], 'double', { strict: true }), MROUND: plain('mround', 'double'), PI: () => ir.lit(Math.PI, 'double'),
   RAND: noSubstrait('RAND', 'a random number'), RANDBETWEEN: noSubstrait('RANDBETWEEN', 'a random number'),
-  GCD: noSubstrait('GCD', 'a greatest common divisor'), LCM: noSubstrait('LCM', 'a least common multiple'), FACT: plain('fact', 'int'), EVEN: plain('even', 'int'), ODD: plain('odd', 'int'),
+  GCD: noSubstrait('GCD', 'a greatest common divisor'), LCM: noSubstrait('LCM', 'a least common multiple'), FACT: plain('fact', 'double'), EVEN: plain('even', 'int'), ODD: plain('odd', 'int'),
   CONVERT: convert, CURRENCY: castTo('decimal'), VALUE: plain('value', 'double'), FIXED: fixed,
   // text
   CONCATENATE: concatenate, COMBINEVALUES: combineValues, LEFT: plain('left', 'string', { counts: [1] }), RIGHT: plain('right', 'string', { counts: [1] }),

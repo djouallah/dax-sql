@@ -58,6 +58,7 @@ export const FNS = {
   upper: ['string', 'upper'], lower: ['string', 'lower'], replace: ['string', 'replace'], strpos: ['string', 'strpos'], substring: ['string', 'substring'],
   length: ['string', 'char_length'], left: ['string', 'left'], right: ['string', 'right'], trim: ['string', 'trim'], rtrim: ['string', 'rtrim'], contains: ['string', 'contains'],
   regexp_replace: ['string', 'regexp_replace'], rept: ['string', 'repeat'], fact: ['arithmetic', 'factorial'],
+  isnan: ['comparison', 'is_nan'],
 };
 // Legacy export; DuckDB scalar calls carry their own namespace in the plan.
 export const EXTENSION = {};

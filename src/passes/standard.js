@@ -11,6 +11,7 @@ import { semantic, unsupported } from '../errors.js';
 import { mapKids, mapScalars } from './decorrelate.js';
 import { clone } from './clone.js';
 import { definitions, refsIn } from './text.js';
+import { financialArgs } from '../functions/financial.js';
 
 // A value a definition reads more than once (text.js): bound, a column of a projection below the
 // relation whose scalars read it (one projection for each depth of them); where no relation is
@@ -439,6 +440,12 @@ const DOMAIN = {
   dax_atanh: v => cond('ge', [call('abs', [v], 'double'), int(1)]), dax_acoth: v => cond('le', [call('abs', [v], 'double'), int(1)]),
   dax_acosh: v => cond('lt', [v, int(1)]),
 };
+const FALLIBLE = new Map([
+  ...Object.keys(financialArgs), 'COMBIN', 'COMBINA', 'PERMUT',
+  'NORM.DIST', 'NORM.INV', 'NORM.S.DIST', 'NORM.S.INV', 'EXPON.DIST', 'POISSON.DIST', 'T.DIST', 'T.DIST.2T',
+  'T.DIST.RT', 'T.INV', 'T.INV.2T', 'CHISQ.DIST', 'CHISQ.DIST.RT', 'CHISQ.INV', 'CHISQ.INV.RT',
+  'BETA.DIST', 'BETA.INV', 'CONFIDENCE.NORM', 'CONFIDENCE.T',
+].map(n => [`dax_${n.toLowerCase().replaceAll('.', '_')}`, n]));
 const domainError = (name, bad, v, t) => caseOf([[bad, error(`DAX: An argument of function '${name}' has the wrong data type or the result is too large or too small`, t)]], v, t);
 
 // VALUE of a text (and a text in arithmetic), as Power BI reads one (en-US): spaces around it,
@@ -512,7 +519,14 @@ function fn(x) {
   const a = x.a.map(v => L(v));
   if (x.name.startsWith('dax_')) {
     const v = call(x.name, a, x.t, x.nn), bad = DOMAIN[x.name]?.(a[0]);
-    return bad ? domainError(x.name.slice(4).toUpperCase(), bad, v, x.t) : v;
+    if (bad) return domainError(x.name.slice(4).toUpperCase(), bad, v, x.t);
+    // A financial or statistical function's arguments it has no answer for (each dialect's
+    // definition gives NaN for them): DAX's error, which IFERROR catches.
+    if (x.t === 'double' && FALLIBLE.has(x.name)) {
+      const b = bind(v, 'fx');
+      return domainError(FALLIBLE.get(x.name), call('isnan', [b], 'bool'), b, x.t);
+    }
+    return v;
   }
   const keep = () => ({ ...x, a });
   const T = i => asText(a[i]);
@@ -527,7 +541,11 @@ function fn(x) {
     // REPT of the count rounded (REPT("ab", 2.7) is "ababab"), FACT of the number's whole part
     // (FACT(5.9) is 120): Power BI's (contoso/functions/functions-fact-rept).
     case 'rept': return domainError('REPT', cond('lt', [q, int(0)]), call('rept', [T(0), cast(halfAway(q), 'int')], 'string'), 'string');
-    case 'fact': return call('fact', [cast(call('trunc', [p], 'double'), 'int')], 'int');
+    // A number (FACT(170) is past a 64-bit whole number); of a negative number, DAX's error.
+    case 'fact': {
+      const n = bind(cast(call('trunc', [p], 'double'), 'int'), 'fn');
+      return domainError('FACT', cond('lt', [n, int(0)]), call('fact', [n], 'double'), 'double');
+    }
     // EVEN and ODD: away from zero, to the next even or odd whole number (ODD(0) is 1).
     case 'even': return cast(pop('mul', [pop('mul', [call('sign', [p], 'double'), call('ceil', [pop('div', [call('abs', [p], 'double'), int(2)], 'double')], 'double')], 'double'), int(2)], 'double'), 'int');
     case 'odd': {

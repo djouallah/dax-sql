@@ -6,7 +6,11 @@ const sum = (list, expr, v = 'k') => `list_sum(list_transform(${list}, lambda ${
 const annuity = (r, n) => `(CASE WHEN ${r} = 0 THEN ${n}
   WHEN abs(${r}) * greatest(1,abs(${n})) < 1e-5 THEN ${n}*(1+(${n}-1)*${r}/2*(1+(${n}-2)*${r}/3))
   ELSE (pow(1+${r},${n})-1)/${r} END)`;
-const checked = (name, valid, expr) => `CASE WHEN ${valid} THEN ${expr} ELSE error('${name}: invalid financial arguments') END`;
+// Arguments a function has no answer for: NaN, which the plan reads as DAX's error (IFERROR
+// catches it); a date has no NaN, so a coupon date's is the error itself.
+const checked = (name, valid, expr) => `CASE WHEN ${valid} THEN ${expr} ELSE ${['COUPPCD', 'COUPNCD'].includes(name)
+  ? `error('${name}: invalid financial arguments')` : NAN} END`;
+const NAN = "'NaN'::DOUBLE";
 
 // Each stage can refer to the columns named by its predecessor. In particular, expensive
 // input expressions (and expressions reading an outer row) appear only once.
@@ -58,7 +62,7 @@ function loan(name, stage) {
       const da = `(CASE WHEN abs(z)*greatest(1,n)<1e-5 THEN n*(n-1)/2*(1+2*(n-2)*z/3)
         ELSE (${dg}*z-(${gr}-1))/(z*z) END)`;
       return ck(`n>0 AND guess > -1 AND ${due}`, solve('guess', `pv*${gr}+pay*(1+z*due)*${ann}+fv`,
-        `pv*${dg}+pay*(due*${ann}+(1+z*due)*${da})`, '-1', "error('RATE: failed to converge')"));
+        `pv*${dg}+pay*(due*${ann}+(1+z*due)*${da})`, '-1', NAN));
     }
     case 'ISPMT': return ck('n<>0', '-pv*r*(1-per/n)');
     case 'EFFECT': return ck('r>0 AND trunc(n)>=1', 'pow(1+r/trunc(n),trunc(n))-1');
@@ -171,7 +175,7 @@ function bonds(name, stage) {
     ELSE ${pv('yld')} END)-cp*elapsed/period_days`, 'coupon>=0 AND yld>=0 AND redeem>0');
   stage('price+cp*elapsed/period_days AS dirty');
   return ck(`CASE WHEN nc=1 THEN ((redeem+cp)/dirty-1)*freq/w ELSE
-    ${solve('0.05', `${pv('z')}-dirty`, sum(list, `-(k+w)*${discounted('z')}/(freq+z)`), '-freq', "error('YIELD: failed to converge')")} END`,
+    ${solve('0.05', `${pv('z')}-dirty`, sum(list, `-(k+w)*${discounted('z')}/(freq+z)`), '-freq', NAN)} END`,
   'coupon>=0 AND price>0 AND redeem>0');
 }
 
@@ -181,7 +185,7 @@ function cashflows(name, args) {
   const slope = sum('flows', '-((f.dt-first_dt)/365.0)*f.amount/pow(1+z,1+(f.dt-first_dt)/365.0)', 'f');
   const inputs = [`CAST('[' || ${flows} || ']' AS JSON)::STRUCT(amount DOUBLE, dt DATE)[] AS flows`, `CAST(${rate} AS DOUBLE) AS rr`];
   if (alt !== undefined) inputs.push(`CAST(${alt} AS DOUBLE) AS alternate`);
-  const failure = alt === undefined ? "error('XIRR: no convergent rate for the cash flows')" : 'alternate';
+  const failure = alt === undefined ? NAN : 'alternate';
   // XIRR's rate accuracy is 0.000001 percentage points; do not report the last
   // few machine-dependent solver digits as additional financial precision.
   const body = name === 'XNPV' ? checked(name, 'rr > -1', val('rr'))

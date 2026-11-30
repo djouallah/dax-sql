@@ -1,0 +1,2 @@
+// note: VAR.S over one row, inside IFERROR: Amount under product 2 and customer 2, two other columns of its table (whether VAR.S's division by zero escapes IFERROR: under Sales[Qty] = 5 of Qty it does not, under product 2 in 2023 of Amount it does)
+EVALUATE ROW("v", IFERROR(CALCULATE(VAR.S(Sales[Amount]), Sales[ProductKey] = 2, Sales[CustomerKey] = 2), -1))

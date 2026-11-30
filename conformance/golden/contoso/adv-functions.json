@@ -2511,9 +2511,20 @@
    ]
   ]
  },
+ "adv-fn-mod-limit-1e12-by-1": {
+  "hash": "4d69d6c6b63390cd3f0ab9ad38635bdf397a7eb3",
+  "columns": [
+   "[m]"
+  ],
+  "rows": [
+   [
+    0.0
+   ]
+  ]
+ },
  "adv-fn-mod-limit-1e12-by-tenth": {
-  "hash": "a10e55b1b0d38cd3c5ad1dc59c0c04e3f5b5f393",
-  "error": "Query (2, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
+  "hash": "64971823b23d633de5d85c8f1fcd2cc6e3e6f52a",
+  "error": "Query (3, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
  },
  "adv-fn-mod-limit-1e13": {
   "hash": "ecf42033da87d2b558ccf082c0fd9bcdc7cc6c97",
@@ -2534,6 +2545,39 @@
    ]
   ]
  },
+ "adv-fn-mod-limit-2p40-by-1": {
+  "hash": "da473be0896ce833258a3505cfc8e4879808a867",
+  "columns": [
+   "[m]"
+  ],
+  "rows": [
+   [
+    0
+   ]
+  ]
+ },
+ "adv-fn-mod-limit-2p40-by-half": {
+  "hash": "fa2126b637c8277d8e970e552a781be804966a08",
+  "columns": [
+   "[m]"
+  ],
+  "rows": [
+   [
+    0.0
+   ]
+  ]
+ },
+ "adv-fn-mod-limit-2p40-less-1-by-1": {
+  "hash": "f8a8c0f94836630b17fd16d5ffb8b89f67103001",
+  "columns": [
+   "[m]"
+  ],
+  "rows": [
+   [
+    0
+   ]
+  ]
+ },
  "adv-fn-mod-limit-2p42": {
   "hash": "cc9bc679bf3127d37fe9a938f1a1bdc69129ec85",
   "columns": [
@@ -2546,12 +2590,12 @@
   ]
  },
  "adv-fn-mod-limit-2p43": {
-  "hash": "4b3c386013267a418e3053b608beb4ed41d2ed0c",
-  "error": "Query (2, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
+  "hash": "49892e9aeb078b641023043fa1d80436e5352254",
+  "error": "Query (3, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
  },
  "adv-fn-mod-limit-2p43-less-1": {
-  "hash": "f46f552dccc4195f1879fc5a81195fe3c7037de5",
-  "error": "Query (2, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
+  "hash": "d382cf29d2c3d1476e797e9f91b36665bbb343e6",
+  "error": "Query (3, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
  },
  "adv-fn-mod-limit-2p48": {
   "hash": "bd1d6f7a32863d122f024560892d3cd138800787",
@@ -2569,15 +2613,26 @@
   ]
  },
  "adv-fn-mod-limit-6e12-by-1": {
-  "hash": "19baab16ba321984f5dcc458646980c7bd790732",
-  "error": "Query (2, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
+  "hash": "0f2750826664909641594f60c084af1e75157f1a",
+  "error": "Query (3, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
  },
  "adv-fn-mod-limit-8e12-by-7": {
-  "hash": "3aff3905291ca0be1aba32d1dc0b95079db4ff44",
-  "error": "Query (2, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
+  "hash": "af2f6733e1cc0927c5693a8e1e91a5ca36995dfd",
+  "error": "Query (3, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
  },
  "adv-fn-mod-limit-9e12-by-1000": {
   "hash": "3cbfb02d68e358940dd918835d1b101a580d6c45",
+  "columns": [
+   "[m]"
+  ],
+  "rows": [
+   [
+    0.0
+   ]
+  ]
+ },
+ "adv-fn-mod-limit-9p9e11-by-1": {
+  "hash": "f698fdd2fd03d69f5d21f456c5cfa76de178beac",
   "columns": [
    "[m]"
   ],
@@ -2610,8 +2665,8 @@
   ]
  },
  "adv-fn-mod-limit-column": {
-  "hash": "db696c4d6753b52a0b47d651e5181a40f5736d7e",
-  "error": "Query (2, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
+  "hash": "03e9747e8614d33aee0ceefc56369dd72eeb690e",
+  "error": "Query (3, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
  },
  "adv-fn-mod-limit-large": {
   "hash": "d1bf8886a1728d38eb1dff1c4f76acd2305b12c4",

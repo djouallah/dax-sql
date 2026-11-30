@@ -61,8 +61,12 @@ function table(t) {
   }));
   out.measures = (t.measures ?? []).map(m => {
     const sql = ossieSql(m);
-    return { name: m.name, dax: text(m.expression), formatString: m.formatString ?? null, ...(sql != null ? { sql } : {}), ...shown(m) };
+    const dyn = expr(m.formatStringDefinition);
+    return { name: m.name, dax: text(m.expression), formatString: m.formatString ?? null, ...(dyn != null ? { formatExpression: dyn } : {}), ...(sql != null ? { sql } : {}), ...shown(m) };
   });
+  // User hierarchies (INFO.HIERARCHIES, INFO.LEVELS): their levels in order, each of a column.
+  if (t.hierarchies?.length) out.hierarchies = t.hierarchies.map(h => ({ name: h.name, ...(h.isHidden ? { hidden: true } : {}),
+    levels: (h.levels ?? []).map((l, i) => ({ name: l.name, ordinal: l.ordinal ?? i, column: l.column })) }));
   if (t.calendars?.length) out.calendars = t.calendars.map(k => ({ name: k.name,
     groups: (k.calendarColumnGroups ?? []).map(g => ({ unit: g.timeUnit ?? null, primary: g.primaryColumn ?? null,
       associated: g.associatedColumns ?? [], columns: g.columns ?? [] })) }));
@@ -101,6 +105,10 @@ export function tmslToModel(bim) {
     ...(m.discourageImplicitMeasures != null ? { discourageImplicitMeasures: !!m.discourageImplicitMeasures } : {}),
     ...(m.description != null ? { description: text(m.description) } : {}),
     tables: m.tables.map(table),
+    // Perspectives (INFO.PERSPECTIVE*): each table's columns, measures and hierarchies by name.
+    ...(m.perspectives?.length ? { perspectives: m.perspectives.map(p => ({ name: p.name, tables: (p.tables ?? []).map(t => ({ name: t.name,
+      ...(t.includeAll ? { includeAll: true } : {}), columns: (t.columns ?? []).map(c => c.name), measures: (t.measures ?? []).map(x => x.name),
+      hierarchies: (t.hierarchies ?? []).map(h => h.name) })) })) } : {}),
     relationships: (m.relationships ?? []).map(relationship),
     roles: (m.roles ?? []).map(r => ({
       name: r.name,

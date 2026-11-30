@@ -454,9 +454,15 @@ function inItem(env, fn) {
   return env.cg.measure;
 }
 function selectedMeasureName(c, args, env) { return ir.lit(inItem(env, 'SELECTEDMEASURENAME').name, 'string'); }
+// The measure's format string: its dynamic one (its DAX, in the context here, SELECTEDMEASURE()
+// in it the measure), else its static one.
 function selectedMeasureFormat(c, args, env) {
-  const f = inItem(env, 'SELECTEDMEASUREFORMATSTRING').formatString;
-  return f == null ? ir.BLANK : ir.lit(f, 'string');
+  const m = inItem(env, 'SELECTEDMEASUREFORMATSTRING');
+  if (m.formatExpression) {
+    m.formatAst ??= parseExpression(m.formatExpression);
+    return c.scalar(m.formatAst, { ...env, vars: new Map() });
+  }
+  return m.formatString == null ? ir.BLANK : ir.lit(m.formatString, 'string');
 }
 function isSelectedMeasure(c, args, env) {
   const m = inItem(env, 'ISSELECTEDMEASURE');

@@ -93,6 +93,31 @@ function catalog(model) {
   for (const c of cat.columns) for (const p of c.def.extendedProperties ?? []) cat.properties.push({ id: id(), column: c, ...p });
   // Calendars (calendar-based time intelligence): each a table's, its groups of columns by time
   // unit (TOM's TimeUnit; 0 the time-related columns), each column of a group referenced.
+  // A measure's dynamic format string: a format string definition of its own.
+  for (const m of cat.measures) if (m.def.formatExpression) m.format = { id: id(), text: m.def.formatExpression };
+  // User hierarchies and their levels; perspectives, their tables and what each shows.
+  cat.hierarchies = []; cat.levels = [];
+  for (const T of cat.tables) for (const hd of T.def.hierarchies ?? []) {
+    const H = { id: id(), table: T, name: hd.name, def: hd };
+    cat.hierarchies.push(H);
+    for (const ld of hd.levels ?? []) cat.levels.push({ id: id(), hierarchy: H, name: ld.name, ordinal: ld.ordinal,
+      column: T.columns.find(x => x.kind !== 'rownumber' && lc(x.name) === lc(ld.column)) ?? null });
+  }
+  cat.perspectives = []; cat.perspectiveTables = []; cat.perspectiveObjects = [];
+  for (const pd of def.perspectives ?? []) {
+    const Pe = { id: id(), name: pd.name, def: pd };
+    cat.perspectives.push(Pe);
+    for (const td of pd.tables ?? []) {
+      const T = tableOf(td.name);
+      if (!T) continue;
+      const PT = { id: id(), perspective: Pe, table: T, includeAll: !!td.includeAll };
+      cat.perspectiveTables.push(PT);
+      const add = (kind, names, list) => { for (const n of names ?? []) { const o = list.find(x => x.kind !== 'rownumber' && lc(x.name) === lc(n)); if (o) cat.perspectiveObjects.push({ id: id(), kind, pt: PT, object: o }); } };
+      add('column', td.columns, T.columns);
+      add('measure', td.measures, T.measures);
+      add('hierarchy', td.hierarchies, cat.hierarchies.filter(h => h.table === T));
+    }
+  }
   cat.calendars = []; cat.calendarGroups = []; cat.calendarRefs = [];
   for (const T of cat.tables) for (const kd of T.def.calendars ?? []) {
     const K = { id: id(), table: T, name: kd.name, def: kd };
@@ -154,6 +179,7 @@ function measureType(m, c) {
 const measuresRows = (cat, c) => cat.measures.map(m => ({
   ID: m.id, TableID: m.table.id, Name: m.name, Description: m.def.description || null, DataType: DATA_TYPE[measureType(m, c)] ?? null, Expression: m.text,
   FormatString: m.def.formatString ?? null, IsHidden: !!m.def.hidden, State: 1, IsSimpleMeasure: false, DisplayFolder: m.def.displayFolder ?? null,
+  FormatStringDefinitionID: m.format?.id ?? null,
 }));
 
 const relationshipsRows = cat => cat.relationships.map(R => ({
@@ -180,7 +206,10 @@ const itemsRows = cat => cat.items.map(it => ({
   ID: it.id, CalculationGroupID: it.group.id, Name: it.name, Description: null, State: 1, Expression: it.text,
   FormatStringDefinitionID: it.format?.id ?? null, Ordinal: it.ordinal,
 }));
-const formatStringsRows = cat => cat.items.filter(it => it.format).map(it => ({ ID: it.format.id, ObjectID: it.id, ObjectType: 47, Expression: it.format.text, State: 1 }));
+const formatStringsRows = cat => [
+  ...cat.measures.filter(m => m.format).map(m => ({ ID: m.format.id, ObjectID: m.id, ObjectType: 8, Expression: m.format.text, State: 1 })),
+  ...cat.items.filter(it => it.format).map(it => ({ ID: it.format.id, ObjectID: it.id, ObjectType: 47, Expression: it.format.text, State: 1 })),
+];
 
 const partitionsRows = cat => cat.tables.map(T => {
   const type = T.def.dax != null ? 2 : T.group ? 7 : 4;
@@ -193,6 +222,12 @@ const partitionsRows = cat => cat.tables.map(T => {
 const TIME_UNIT = Object.fromEntries(['', 'year', 'semester', 'semesterofyear', 'quarter', 'quarterofyear', 'quarterofsemester',
   'month', 'monthofyear', 'monthofsemester', 'monthofquarter', 'week', 'weekofyear', 'weekofsemester', 'weekofquarter',
   'weekofmonth', 'date', 'dayofyear', 'dayofsemester', 'dayofquarter', 'dayofmonth', 'dayofweek'].map((u, i) => [u, i]));
+const userHierarchiesRows = cat => cat.hierarchies.map(H => ({ ID: H.id, TableID: H.table.id, Name: H.name, Description: H.def.description ?? null,
+  IsHidden: !!H.def.hidden, State: 1, DisplayFolder: H.def.displayFolder ?? null, HideMembers: 0 }));
+const levelsRows = cat => cat.levels.map(L => ({ ID: L.id, HierarchyID: L.hierarchy.id, Ordinal: L.ordinal, Name: L.name, ColumnID: L.column?.id ?? null }));
+const perspectivesRows = cat => cat.perspectives.map(Pe => ({ ID: Pe.id, ModelID: cat.modelId, Name: Pe.name, Description: Pe.def.description ?? null }));
+const perspectiveTablesRows = cat => cat.perspectiveTables.map(PT => ({ ID: PT.id, PerspectiveID: PT.perspective.id, TableID: PT.table.id, IncludeAll: PT.includeAll }));
+const perspectiveRows = (kind, key) => cat => cat.perspectiveObjects.filter(o => o.kind === kind).map(o => ({ ID: o.id, PerspectiveTableID: o.pt.id, [key]: o.object.id }));
 const calendarsRows = cat => cat.calendars.map(K => ({ ID: K.id, TableID: K.table.id, Name: K.name, Description: K.def.description ?? null }));
 const calendarGroupsRows = cat => cat.calendarGroups.map(G => ({ ID: G.id, CalendarID: G.calendar.id, TimeUnit: G.unit }));
 const calendarRefsRows = cat => cat.calendarRefs.map(R => ({ ID: R.id, CalendarColumnGroupID: R.group.id, ColumnID: R.column.id, IsPrimaryColumn: R.primary }));
@@ -452,15 +487,15 @@ const FUNCTIONS = {
   'INFO.ATTRIBUTEHIERARCHIES': ['ID:i ColumnID:i State:i AttributeHierarchyStorageID:i ModifiedTime:d RefreshedTime:d', hierarchiesRows],
   'INFO.EXTENDEDPROPERTIES': ['ID:i ObjectID:i ObjectType:i Name:s Type:i Value:s ModifiedTime:d', propertiesRows],
   'INFO.ANNOTATIONS': ['ID:i ObjectID:i ObjectType:i Name:s Value:s ModifiedTime:d'],
-  'INFO.HIERARCHIES': ['ID:i TableID:i Name:s Description:s IsHidden:b State:i DisplayFolder:s StructureModifiedTime:d ModifiedTime:d RefreshedTime:d HierarchyStorageID:i HideMembers:i LineageTag:s SourceLineageTag:s'],
-  'INFO.LEVELS': ['ID:i HierarchyID:i Ordinal:i Name:s Description:s ColumnID:i ModifiedTime:d LineageTag:s SourceLineageTag:s'],
+  'INFO.HIERARCHIES': ['ID:i TableID:i Name:s Description:s IsHidden:b State:i DisplayFolder:s StructureModifiedTime:d ModifiedTime:d RefreshedTime:d HierarchyStorageID:i HideMembers:i LineageTag:s SourceLineageTag:s', userHierarchiesRows],
+  'INFO.LEVELS': ['ID:i HierarchyID:i Ordinal:i Name:s Description:s ColumnID:i ModifiedTime:d LineageTag:s SourceLineageTag:s', levelsRows],
   'INFO.KPIS': ['ID:i MeasureID:i Description:s TargetDescription:s TargetExpression:s TargetFormatString:s StatusGraphic:s StatusDescription:s StatusExpression:s TrendGraphic:s TrendDescription:s TrendExpression:s ModifiedTime:d'],
   'INFO.VARIATIONS': ['ID:i ColumnID:i Name:s Description:s RelationshipID:i DefaultHierarchyID:i DefaultColumnID:i IsDefault:b'],
-  'INFO.PERSPECTIVES': ['ID:i ModelID:i Name:s Description:s ModifiedTime:d'],
-  'INFO.PERSPECTIVETABLES': ['ID:i PerspectiveID:i TableID:i IncludeAll:b ModifiedTime:d'],
-  'INFO.PERSPECTIVECOLUMNS': ['ID:i PerspectiveTableID:i ColumnID:i ModifiedTime:d'],
-  'INFO.PERSPECTIVEMEASURES': ['ID:i PerspectiveTableID:i MeasureID:i ModifiedTime:d'],
-  'INFO.PERSPECTIVEHIERARCHIES': ['ID:i PerspectiveTableID:i HierarchyID:i ModifiedTime:d'],
+  'INFO.PERSPECTIVES': ['ID:i ModelID:i Name:s Description:s ModifiedTime:d', perspectivesRows],
+  'INFO.PERSPECTIVETABLES': ['ID:i PerspectiveID:i TableID:i IncludeAll:b ModifiedTime:d', perspectiveTablesRows],
+  'INFO.PERSPECTIVECOLUMNS': ['ID:i PerspectiveTableID:i ColumnID:i ModifiedTime:d', perspectiveRows('column', 'ColumnID')],
+  'INFO.PERSPECTIVEMEASURES': ['ID:i PerspectiveTableID:i MeasureID:i ModifiedTime:d', perspectiveRows('measure', 'MeasureID')],
+  'INFO.PERSPECTIVEHIERARCHIES': ['ID:i PerspectiveTableID:i HierarchyID:i ModifiedTime:d', perspectiveRows('hierarchy', 'HierarchyID')],
   'INFO.CULTURES': ['ID:i ModelID:i Name:s LinguisticMetadataID:i ModifiedTime:d StructureModifiedTime:d'],
   'INFO.OBJECTTRANSLATIONS': ['ID:i CultureID:i ObjectID:i ObjectType:i Property:i Value:s ModifiedTime:d Altered:b'],
   'INFO.LINGUISTICMETADATA': ['ID:i CultureID:i Content:s ModifiedTime:d ContentType:i'],

@@ -116,7 +116,7 @@ function parseTree(text) {
     if (prop) {
       const { value, next } = below(d + 1, prop[2].trim());
       // A calendar's column group names its columns one line each (associatedColumn, column).
-      if (LISTS.has(prop[1])) (parent.props[prop[1]] ??= []).push(value);
+      if (LISTS.has(prop[1]) && parent.type === 'calendarColumnGroup') (parent.props[prop[1]] ??= []).push(value);
       else parent.props[prop[1]] = NUMBERS.has(prop[1]) && /^-?\d+(\.\d+)?$/.test(value) ? Number(value) : value;
       i = next;
       continue;
@@ -213,7 +213,14 @@ function partition(n) {
   return { name: n.name, ...propsOf(n, ['source']), source };
 }
 function hierarchy(n) {
-  return { name: n.name, ...propsOf(n), levels: kidsOf(n, 'level').map(l => ({ name: l.name, ...propsOf(l) })) };
+  return { name: n.name, ...propsOf(n), levels: kidsOf(n, 'level').map((l, i) => ({ name: l.name, ordinal: i, ...propsOf(l) })) };
+}
+// perspective P / perspectiveTable T / perspectiveColumn C, perspectiveMeasure M, perspectiveHierarchy H.
+function perspective(n) {
+  return { name: n.name, tables: kidsOf(n, 'perspectiveTable').map(t => ({ name: t.name, ...propsOf(t),
+    columns: some(kidsOf(t, 'perspectiveColumn').map(c => ({ name: c.name }))),
+    measures: some(kidsOf(t, 'perspectiveMeasure').map(c => ({ name: c.name }))),
+    hierarchies: some(kidsOf(t, 'perspectiveHierarchy').map(c => ({ name: c.name }))) })) };
 }
 function calendar(n) {
   return { name: n.name, ...propsOf(n), calendarColumnGroups: kidsOf(n, 'calendarColumnGroup').map(g => ({
@@ -284,6 +291,7 @@ export function tmdlToTmsl(text) {
       tables: tables.map(table),
       relationships: some(all('relationship').map(relationship)),
       roles: some(all('role').map(role)),
+      perspectives: some(all('perspective').map(perspective)),
       expressions: some(all('expression').map(expression)),
     },
   });
@@ -312,7 +320,7 @@ const W = (() => {
   const after = (e, at) => (text(e).includes('\n') ? '\n' + text(e).split('\n').map(l => T(at) + l).join('\n') : ' ' + text(e));
   const SKIP = new Set(['name', 'description', 'type', 'expression', 'columns', 'measures', 'partitions', 'calculationGroup',
     'calculationItems', 'annotations', 'extendedProperties', 'tablePermissions', 'columnPermissions', 'filterExpression', 'kind',
-    'tables', 'relationships', 'roles', 'expressions', 'calendars', 'calendarColumnGroups']);
+    'tables', 'relationships', 'roles', 'expressions', 'calendars', 'calendarColumnGroups', 'hierarchies', 'levels', 'perspectives']);
   function obj(d, type, name, value, o = {}, kids = []) {
     let out = o.description ? text(o.description).split('\n').map(l => `${T(d)}/// ${l}\n`).join('') : '';
     out += `${T(d)}${type}${name != null ? ' ' + q(name) : ''}${value != null ? ' =' + after(value, d + 2) : ''}\n`;
@@ -347,6 +355,8 @@ const W = (() => {
     ...(t.calculationGroup ? [calculationGroup(t.calculationGroup, d + 1)] : []),
     ...(t.columns ?? []).map(c => column(c, d + 1)),
     ...(t.calendars ?? []).map(k => calendar(k, d + 1)),
+    ...(t.hierarchies ?? []).map(h => obj(d + 1, 'hierarchy', h.name, null, h,
+      (h.levels ?? []).map(l => obj(d + 2, 'level', l.name, null, { column: l.column })))),
     ...(t.measures ?? []).map(m => measure(m, d + 1)),
     ...(t.partitions ?? []).map(p => partition(p, d + 1)),
     ...(t.annotations ?? []).map(a => note(a, d + 1)),
@@ -357,12 +367,18 @@ const W = (() => {
     obj(d + 1, 'tablePermission', p.name, p.filterExpression ?? null, p,
       (p.columnPermissions ?? []).map(c => obj(d + 2, 'columnPermission', c.name, null, c)))));
   const expression = (e, d) => obj(d, 'expression', e.name, e.expression ?? '', e, (e.annotations ?? []).map(a => note(a, d + 1)));
+  const perspective = (p, d) => obj(d, 'perspective', p.name, null, {}, (p.tables ?? []).map(t => obj(d + 1, 'perspectiveTable', t.name, null, { includeAll: t.includeAll }, [
+    ...(t.columns ?? []).map(c => obj(d + 2, 'perspectiveColumn', c.name, null)),
+    ...(t.measures ?? []).map(c => obj(d + 2, 'perspectiveMeasure', c.name, null)),
+    ...(t.hierarchies ?? []).map(c => obj(d + 2, 'perspectiveHierarchy', c.name, null)),
+  ])));
   const modelOf = bim => ({ culture: 'en-US', ...(bim.model ?? {}) });
   const parts = (bim, d) => [
     ...(bim.model?.tables ?? []).map(t => table(t, d)),
     ...(bim.model?.relationships ?? []).map((r, i) => relationship(r, i, d)),
     ...(bim.model?.expressions ?? []).map(e => expression(e, d)),
     ...(bim.model?.roles ?? []).map(r => role(r, d)),
+    ...(bim.model?.perspectives ?? []).map(p => perspective(p, d)),
   ];
   const script = bim => 'createOrReplace\n\n' + obj(1, 'database', bim.name ?? 'Model', null, { compatibilityLevel: bim.compatibilityLevel }, [
     obj(2, 'model', 'Model', null, modelOf(bim), parts(bim, 3))]);
@@ -373,6 +389,7 @@ const W = (() => {
     ...(bim.model?.relationships?.length ? { 'relationships.tmdl': bim.model.relationships.map((r, i) => relationship(r, i, 0)).join('') } : {}),
     ...(bim.model?.expressions?.length ? { 'expressions.tmdl': bim.model.expressions.map(e => expression(e, 0)).join('') } : {}),
     ...Object.fromEntries((bim.model?.roles ?? []).map(r => [`roles/${r.name}.tmdl`, role(r, 0)])),
+    ...Object.fromEntries((bim.model?.perspectives ?? []).map(p => [`perspectives/${p.name}.tmdl`, perspective(p, 0)])),
   });
   return { script, folder };
 })();

@@ -306,8 +306,23 @@ export function dateLit(v) {
   return lit(m[4] ? `${d} ${p(m[4])}:${m[5]}:${m[6] ?? '00'}` : d, 'datetime');
 }
 
+// The type of a column of values of these types, as a table constructor or UNION types it:
+// numbers the widest; text with anything, text ({1, "a"} is "1", "a"); dates with numbers,
+// numbers (their serial numbers).
+export function columnType(types) {
+  const ts = types.filter(x => x && x !== 'blank');
+  if (!ts.length) return 'blank';
+  if (ts.every(t => t === ts[0])) return ts[0];
+  if (ts.every(isNum)) return unify(ts);
+  if (ts.includes('string')) return 'string';
+  if (ts.every(t => isNum(t) || t === 'datetime' || t === 'date')) return 'double';
+  return ts[0];
+}
 export function rowsTable(names, rows) {
-  const t = names.map((n, i) => rows.map(r => r[i].t).find(x => x !== 'blank') ?? 'blank');
+  // A column's type: its values', numbers of several types the widest ({1, 2.5} is decimal).
+  const t = names.map((n, i) => columnType(rows.map(r => r[i].t)));
+  // A date in a column of numbers is its serial number.
+  rows = rows.map(r => r.map((v, i) => (isNum(t[i]) && (v.t === 'datetime' || v.t === 'date') ? fn('date_serial', [v], 'double', { strict: true }) : v)));
   return { k: 'rows', rows, cols: names.map((name, i) => ({ name, lineage: null, t: t[i] })), base: null };
 }
 

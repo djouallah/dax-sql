@@ -272,7 +272,8 @@ function op(x, pred) {
     }
     case 'mul': return pop('mul', [N(l), N(r)], x.t, x.nn);
     // x / BLANK() is x / 0; BLANK() / x is blank.
-    case 'div': return pop('div', [l, r.nn ? r : coalesce(r, lit(0, 'int'))], x.t);
+    // (Marked DAX's: to ISERROR and IFERROR, a division by zero is an error, though its value is infinity.)
+    case 'div': return pop('div', [l, r.nn ? r : coalesce(r, lit(0, 'int'))], x.t, false, { dax: true });
     case 'pow': return call('power', [l, r], x.t);
     case 'neg': return pop('neg', [N(l)], x.t, x.nn);
     case 'eq': case 'ne': case 'lt': case 'le': case 'gt': case 'ge': return compare(x.op, l, r, pred);
@@ -424,6 +425,8 @@ function split(e) {
     if (e.op === 'coalesce') {
       for (let i = parts.length - 1; i >= 0; i--) err = i === parts.length - 1 ? parts[i].err : orElse(parts[i].err, isFalse(err) ? FALSE : cond('and', [cond('isnull', [parts[i].v]), err]));
     } else for (const q of parts) err = orElse(err, q.err);
+    // DAX's / by zero (ISERROR(1 / 0) is TRUE).
+    if (e.op === 'div' && e.dax) err = orElse(err, cond('eq', [parts[1].v, int(0)]));
     return { v: { ...e, a: parts.map(q => q.v) }, err };
   }
   return holdsError(e) ? null : { v: e, err: FALSE };
@@ -552,7 +555,8 @@ function fn(x) {
     // Values of different kinds together (a number or a text): as text, as DAX writes them.
     case 'coalesce': return x.t === 'variant' ? coalesce(...a.map(asText)) : coalesce(...a);
     case 'divide': return a.length === 2 ? pop('div', [p, pop('nullif', [q, lit(0, 'int')], q.t)], x.t)
-      : caseOf([[cond('eq', [coalesce(q, lit(0, 'int')), lit(0, 'int')]), s]], pop('div', [p, q], x.t), x.t);
+      // (A blank numerator: a blank, whatever the alternative: DIVIDE(BLANK(), 0, 5) is blank.)
+      : caseOf([[cond('isnull', [p]), lit(null, x.t)], [cond('eq', [coalesce(q, lit(0, 'int')), lit(0, 'int')]), s]], pop('div', [p, q], x.t), x.t);
     // A fixed decimal over a whole number: the exact quotient of ten-thousandths, rounded half
     // away from zero, in whole numbers (|n| div |d|, and one more when twice the remainder is at
     // least |d|). Over 0 (or, for DIVIDE, a blank): as / and DIVIDE do with any number.
@@ -699,7 +703,9 @@ function fn(x) {
     case 'combinevalues': return DEF.combineValues(T(0), a.slice(1).map(asText));
     case 'year': case 'month': case 'day': case 'hour': case 'minute': case 'second': case 'quarter':
       // Of a number: its date's (a serial number); of anything else, the value as a date and time.
-      return call(`extract_${x.name}`, [isDate(p.t) ? p : isNum(p.t) ? fromSerial(p) : cast(p, 'datetime')], 'int');
+      // (A number's time to 1/300 of a second first, then its parts: SECOND(59.6 / 86400) is 59,
+      // HOUR(0.999999) 23 and HOUR(0.99999999) the next day's 0: Power BI's answers.)
+      return call(`extract_${x.name}`, [isDate(p.t) ? p : isNum(p.t) ? fromSerial(pop('div', [call('round', [pop('mul', [cast(p, 'double'), lit(86400 * 300, 'double')], 'double'), int(0)], 'double'), lit(86400 * 300, 'double')], 'double')) : cast(p, 'datetime')], 'int');
     case 'cast': {
       const to = q?.v;
       // Text as a date: an ISO literal (YYYY-MM-DD) a cast; else parse_datetime (DAX's en-US

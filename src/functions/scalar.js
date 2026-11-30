@@ -171,7 +171,11 @@ function dateDiff(c, args, env) {
   return ir.fn('datediff', [s(c, args[0], env), s(c, args[1], env), ir.lit(unitArg(args[2], 'DATEDIFF'), 'string')], 'int', { strict: true });
 }
 function eomonth(c, args, env) { return ir.fn('eomonth', [s(c, args[0], env), s(c, args[1], env)], 'datetime', { strict: true }); }
-function edate(c, args, env) { return ir.fn('add_interval', [s(c, args[0], env), s(c, args[1], env), ir.lit('month', 'string')], 'datetime', { strict: true }); }
+// EDATE: a date, its time left out (EDATE(2024-01-15 13:30, 1) is 2024-02-15).
+function edate(c, args, env) {
+  const v = ir.fn('add_interval', [s(c, args[0], env), s(c, args[1], env), ir.lit('month', 'string')], 'datetime', { strict: true });
+  return ir.fn('start_of', [v, ir.lit('day', 'string')], 'datetime', { strict: true });
+}
 function weekday(c, args, env) { return ir.fn('weekday', [s(c, args[0], env), opt(c, args[1], env, ir.lit(1))], 'int', { strict: true }); }
 function weeknum(c, args, env) { return ir.fn('weeknum', [s(c, args[0], env), opt(c, args[1], env, ir.lit(1))], 'int', { strict: true }); }
 

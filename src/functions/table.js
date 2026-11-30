@@ -240,7 +240,10 @@ function currentGroup(c, args, env) {
 }
 
 function topN(c, args, env) {
-  const n = c.scalar(args[0], env), src = c.table(args[1], env), row = ir.rowOf(src);
+  // The count rounded to a whole number (TOPN(2.5, ...) is 3 rows).
+  let n = c.scalar(args[0], env);
+  if (n.k === 'lit' && typeof n.v === 'number' && !Number.isInteger(n.v)) n = ir.lit(Math.sign(n.v) * Math.round(Math.abs(n.v)), 'int');
+  const src = c.table(args[1], env), row = ir.rowOf(src);
   const inner = c.iter(env, row), order = [];
   for (let i = 2; i < args.length; i += 2) order.push({ expr: c.scalar(args[i], inner), desc: isDesc(args[i + 1], true) });
   if (!order.length) throw unsupported('TOPN without an order');
@@ -419,7 +422,9 @@ function setOp(k) {
     }
     if (srcs.some(s => s.cols.length !== n)) throw semantic(`${k.toUpperCase()}: the tables have different numbers of columns`);
     // UNION keeps a column's lineage when every table agrees on it; the others the first's.
+    // A column of numbers of several types is of the widest (UNION({1}, {2.5}) is decimal).
     const cols = srcs[0].cols.map((col, i) => ({ ...col,
+      t: k === 'union' ? ir.columnType(srcs.map(s => s.cols[i].t)) : col.t,
       lineage: k !== 'union' || srcs.every(s => s.cols[i].lineage === col.lineage) ? col.lineage : null }));
     return { k, srcs, cols, base: k === 'union' ? null : srcs[0].base };
   };

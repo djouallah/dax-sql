@@ -1,0 +1,3 @@
+-- A date before 1677 (or after 2262) as a TIMESTAMP, and a timestamp of a Parquet file's µs.
+SELECT CAST(DATE '1067-03-01' AS TIMESTAMP) AS a, CAST(DATE '9999-12-31' AS TIMESTAMP) AS b;
+SELECT CAST(TIMESTAMP '1500-01-01 10:00:00' AS DATE) AS c;

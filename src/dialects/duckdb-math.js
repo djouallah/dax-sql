@@ -6,6 +6,10 @@ export function mathSQL(name, [x, y, z, h]) {
   const f = name.slice(4);
   if (trig.has(f)) return `${f}(CAST(${x} AS DOUBLE))`;
   switch (f) {
+    case 'gcd': case 'lcm': return `${f}(CAST(${x} AS BIGINT), CAST(${y} AS BIGINT))`;
+    case 'rand': return 'random()';
+    case 'randbetween': return `CAST(floor(random() * (floor(${y}) - ceil(${x}) + 1)) + ceil(${x}) AS BIGINT)`;
+    case 'unichar': return `chr(CAST(${x} AS INTEGER))`;
     case 'acot': return `atan2(1, ${x})`;
     case 'coth': return `(1 / tanh(${x}))`;
     case 'acoth': return `atanh(1 / ${x})`;
@@ -23,9 +27,11 @@ export function mathSQL(name, [x, y, z, h]) {
       return `CASE WHEN ${n} < 0 OR ${k} < 0 OR (${k} <> 0 AND ${total} < ${k}) THEN ${err('invalid combinatorial arguments')}
         WHEN ${k} = 0 THEN 1 ELSE round(exp(lgamma(${total} + 1) - lgamma(${total} - ${k} + 1)${f === 'permut' ? '' : ` - lgamma(${k} + 1)`})) END`;
     }
+    // A time of day (13:30, 1:30 PM, 0:00:01), or a date and time's; a blank where the text is
+    // none (24:00, a fraction of a second).
     case 'timevalue': {
-      const text = `trim(CAST(${x} AS VARCHAR))`;
-      return `(DATE '1899-12-30' + coalesce(try_cast(${text} AS TIME), cast(try_strptime(${text}, ['%I:%M %p','%I:%M:%S %p','%m/%d/%Y %I:%M %p','%m/%d/%Y %I:%M:%S %p']) AS TIME), cast(cast(${text} AS TIMESTAMP) AS TIME)))`;
+      const times = ['%H:%M', '%H:%M:%S', '%I:%M %p', '%I:%M:%S %p', '%m/%d/%Y %I:%M %p', '%m/%d/%Y %I:%M:%S %p', '%m/%d/%Y %H:%M', '%m/%d/%Y %H:%M:%S'];
+      return `[(DATE '1899-12-30' + CAST(COALESCE(try_strptime(dax_t, [${times.map(f => `'${f}'`).join(', ')}]), TRY_CAST(dax_t AS TIMESTAMP)) AS TIME)) FOR dax_t IN [trim(CAST(${x} AS VARCHAR))]][1]`;
     }
     case 'holiday_workday': case 'networkdays': {
       const s = date(`coalesce(${x}, DATE '1899-12-30')`), e = date(`coalesce(${y}, DATE '1899-12-30')`), w = z ? integer(z) : '1';

@@ -246,9 +246,19 @@ function bool(v, pred) {
   throw semantic(`a ${v.t} cannot be used as TRUE/FALSE`);
 }
 
+// Whole numbers in arithmetic: 64 bits that wrap around, as Power BI's do (9223372036854775807 + 1
+// is -9223372036854775808). Of constants, the constant it comes to.
+const intLit = v => v?.k === 'lit' && v.t === 'int' && (typeof v.v === 'bigint' || Number.isSafeInteger(v.v));
+const INT_OPS = { add: (a, b) => a + b, sub: (a, b) => a - b, mul: (a, b) => a * b, neg: a => -a };
+function wrapped(o, args) {
+  const n = BigInt.asIntN(64, INT_OPS[o](...args.map(v => BigInt(v.v))));
+  return lit(n >= BigInt(Number.MIN_SAFE_INTEGER) && n <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(n) : n, 'int');
+}
+
 function op(x, pred) {
   const keep = () => ({ ...x, a: x.a.map(a => L(a)) });
   const [l, r] = x.a.map(a => L(a, pred && (x.op === 'and' || x.op === 'or')));
+  if (INT_OPS[x.op] && x.t === 'int' && intLit(l) && (x.op === 'neg' || intLit(r))) return wrapped(x.op, x.op === 'neg' ? [l] : [l, r]);
   switch (x.op) {
     case 'add': case 'sub': {
       const name = x.op;
@@ -293,7 +303,11 @@ function op(x, pred) {
     }
     case 'in': {
       // Compared with ==: a blank is only a blank.
-      const v = l, vals = x.a.slice(1).map(a => L(a));
+      // A date and numbers: the date's serial number (DATE(2024, 1, 1) IN {45292}); a number
+      // among dates, theirs.
+      let v = l, vals = x.a.slice(1).map(a => L(a));
+      if (isDate(v.t) && vals.some(y => isNum(y.t))) v = serialOf(v);
+      if (isNum(v.t)) vals = vals.map(y => (isDate(y.t) ? serialOf(y) : y));
       const isNull = y => y.k === 'lit' && y.v === null;
       const sure = vals.filter(y => !isNull(y) && (y.k === 'lit' || y.nn)), maybe = vals.filter(y => !isNull(y) && !(y.k === 'lit' || y.nn));
       const parts = [];
@@ -374,6 +388,10 @@ const fromSerial = n => {
     : caseOf([[cond('lt', [n, int(0)]), pop('sub', [pop('mul', [int(2), call('trunc', [n], 'double')], 'double'), n], 'double')]], n, 'double');
   return call('add_microseconds', [Z0, cast(call('round', [pop('mul', [days, MICRO], 'double'), int(0)], 'double'), 'int')], 'datetime');
 };
+// A value as a date and time, for its parts: a number is its date's (a serial number, its time to
+// 1/300 of a second first: SECOND(59.6 / 86400) is 59, HOUR(0.999999) 23 and HOUR(0.99999999) the
+// next day's 0: Power BI's answers); anything else, the value as a date and time.
+const asDatetime = p => (isDate(p.t) ? p : isNum(p.t) ? fromSerial(pop('div', [call('round', [pop('mul', [cast(p, 'double'), lit(86400 * 300, 'double')], 'double'), int(0)], 'double'), lit(86400 * 300, 'double')], 'double')) : cast(p, 'datetime'));
 const dow = v => call('extract_dow', [v], 'int');   // Sunday 0 .. Saturday 6
 // IFERROR(value, alternative) and ISERROR(value): the value lowered as one expression (nothing
 // bound below it), then split in two: the value with each of DAX's errors in it a blank, and
@@ -468,6 +486,25 @@ function textValue(p) {
     [cond('or', [is(t, '^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}$'), is(t, '^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}$')]), serialOf(DEF.parseDatetime(t))],
     [is(t, '^[0-9]{1,2}:[0-9]{2}(:[0-9]{2})? ?([AaPp][Mm])?$'), time],
   ], error('DAX: Cannot convert value of type Text to type Number', 'double'), 'double');
+}
+
+// Text as a date and time: an ISO constant (YYYY-MM-DD) a cast, or DAX's error where it is no
+// date (2023-02-29); else parse_datetime (DAX's en-US forms too: 3/5/2024, March 5, 2024),
+// named, as an engine with its own parser of dates writes it. A text it reads as no date is
+// DAX's error (a blank where the parser has none: IFERROR(DATEVALUE("2023-02-29"), ...) takes the
+// alternative).
+const NOT_DATE = 'DAX: Cannot convert value of type Text to type Date';
+function textDate(p) {
+  const m = p.k === 'lit' ? /^(\d{4})-(\d\d)-(\d\d)(?:[ T](\d\d):(\d\d)(?::(\d\d))?)?$/.exec(p.v) : null;
+  if (m) {
+    const [y, mo, d, h = 0, mi = 0, sec = 0] = m.slice(1).map(v => (v === undefined ? undefined : Number(v)));
+    const at = new Date(Date.UTC(y, mo - 1, d));
+    const valid = at.getUTCFullYear() === y && at.getUTCMonth() === mo - 1 && at.getUTCDate() === d && h < 24 && mi < 60 && sec < 60;
+    return valid ? cast(p, 'datetime') : error(NOT_DATE, 'datetime');
+  }
+  const t = bind(p, 'dtx');
+  const v = bind(P.defined('parse_datetime', [t], DEF.parseDatetime(t)), 'dtv');
+  return caseOf([[cond('and', [cond('notnull', [t]), cond('isnull', [v])]), error(NOT_DATE, 'datetime')]], v, 'datetime');
 }
 
 // A SEARCH pattern as a regular expression: ? any one character, * any run of them, ~ the
@@ -659,7 +696,7 @@ function fn(x) {
     }
     case 'pathcontains': return coalesce(cond('gt', [call('strpos', [tcat(lit('|', 'string'), pop('nullif', [T(0), lit('', 'string')], 'string'), lit('|', 'string')), tcat(lit('|', 'string'), T(1), lit('|', 'string'))], 'int'), int(0)]), lit(false, 'bool'));
     case 'weekday': {
-      const d = dow(p), monday = call('mod', [pop('add', [d, int(6)], 'int'), int(7)], 'int');
+      const d = dow(asDatetime(p)), monday = call('mod', [pop('add', [d, int(6)], 'int'), int(7)], 'int');
       return caseOf([[cond('eq', [cast(q, 'int'), int(2)]), pop('add', [monday, int(1)], 'int')], [cond('eq', [cast(q, 'int'), int(3)]), monday]], pop('add', [d, int(1)], 'int'), 'int');
     }
     // DATE: a year below 100 is that many years after 1900 (DATE(-1, 1, 1) is 1899-01-01); months past 12 or before 1 roll into the years around,
@@ -708,12 +745,12 @@ function fn(x) {
       // Of a number: its date's (a serial number); of anything else, the value as a date and time.
       // (A number's time to 1/300 of a second first, then its parts: SECOND(59.6 / 86400) is 59,
       // HOUR(0.999999) 23 and HOUR(0.99999999) the next day's 0: Power BI's answers.)
-      return call(`extract_${x.name}`, [isDate(p.t) ? p : isNum(p.t) ? fromSerial(pop('div', [call('round', [pop('mul', [cast(p, 'double'), lit(86400 * 300, 'double')], 'double'), int(0)], 'double'), lit(86400 * 300, 'double')], 'double')) : cast(p, 'datetime')], 'int');
+      return call(`extract_${x.name}`, [asDatetime(p)], 'int');
     case 'cast': {
       const to = q?.v;
       // Text as a date: an ISO literal (YYYY-MM-DD) a cast; else parse_datetime (DAX's en-US
       // forms too: 3/5/2024, March 5, 2024), as each dialect reads it.
-      if (to === 'datetime' && p.t === 'string') return p.k === 'lit' && /^\d{4}-\d\d-\d\d([ T]\d\d:\d\d(:\d\d)?)?$/.test(p.v) ? cast(p, to) : DEF.parseDatetime(p);
+      if (to === 'datetime' && p.t === 'string') return textDate(p);
       if (to === 'string') return asText(p);
       // A date as a number is its serial number (days since 1899-12-30, the time a fraction of
       // one); a number as a date the date of that serial number.

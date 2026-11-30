@@ -145,7 +145,9 @@ function convert(c, args, env) {
   const map = { INTEGER: 'int', INT64: 'int', DOUBLE: 'double', DECIMAL: 'decimal', CURRENCY: 'decimal', STRING: 'string',
     BOOLEAN: 'bool', DATETIME: 'datetime' };
   if (!map[to]) throw semantic('CONVERT(value, INTEGER | DOUBLE | CURRENCY | STRING | BOOLEAN | DATETIME)');
-  return ir.fn('cast', [x, ir.lit(map[to], 'string')], map[to], { strict: true });
+  // Text as a number is read as VALUE reads it: "abc" is DAX's error (IFERROR takes it).
+  const v = x.t === 'string' && ir.isNum(map[to]) ? ir.fn('value', [x], 'double', { strict: true }) : x;
+  return ir.fn('cast', [v, ir.lit(map[to], 'string')], map[to], { strict: true });
 }
 const castTo = t => (c, args, env) => ir.fn('cast', [s(c, args[0], env), ir.lit(t, 'string')], t, { strict: true });
 
@@ -288,11 +290,35 @@ function blankFn() { return ir.BLANK; }
 // A function Substrait (every SQL is written from its plan) has nothing for, of its standard
 // functions and expressions: refused, by name.
 const noSubstrait = (name, what) => () => { throw unsupported(`${name} (Substrait has no function or expression of ${what})`); };
-// UNICHAR of a constant is the character, written as text; of anything else, refused.
-function unichar(c, args, env) {
-  const x = args[0] && s(c, args[0], env);
-  if (x?.k === 'lit' && Number.isInteger(x.v) && x.v > 0 && x.v <= 0x10ffff) return ir.lit(String.fromCodePoint(x.v), 'string');
-  return noSubstrait('UNICHAR', 'the character of a code')();
+// A function Substrait has nothing for that DuckDB has (GCD, RAND, the character of a code): on
+// DuckDB, its own function, of the namespaced DuckDB scalars (dax_*); elsewhere refused, by name.
+const duckOr = (name, what, build) => (c, args, env) => (c.options.duckdbSemantics ? build(c, args, env) : noSubstrait(name, what)());
+const rangeError = name => `An argument of function '${name}' has the wrong data type or the result is too large or too small`;
+// UNICHAR of a number rounded to a whole one (UNICHAR(65.9) is "B"); a code outside 1 to 0x10FFFF
+// is DAX's error. Of a constant, the character, written as text.
+function unicharOf(c, args, env) {
+  const x = args[0] && whole(s(c, args[0], env));
+  if (x?.k === 'lit' && typeof x.v === 'number') {
+    if (x.v >= 1 && x.v <= 0x10ffff) return ir.lit(String.fromCodePoint(x.v), 'string');
+    return ir.fn('error', [ir.lit(rangeError('UNICHAR'), 'string')], 'string');
+  }
+  if (!c.options.duckdbSemantics) return noSubstrait('UNICHAR', 'the character of a code')();
+  const bad = ir.op('or', ir.op('lt', x, ir.lit(1)), ir.op('gt', x, ir.lit(0x10ffff)));
+  return guard('UNICHAR', bad, ir.fn('dax_unichar', [x], 'string', { strict: true }));
+}
+// GCD and LCM of numbers rounded to whole ones (Power BI: GCD(24.9, 36) is 1), a blank 0; a
+// negative one is DAX's error.
+const gcdLcm = name => (c, args, env) => {
+  if (args.length < 1) throw semantic(`${name} needs at least 1 argument(s)`);
+  const a = args.map(x => whole(ir.fn('coalesce', [s(c, x, env), ir.lit(0)], 'double', { nn: true })));
+  const bad = a.map(x => ir.op('lt', x, ir.lit(0))).reduce((p, q) => ir.op('or', p, q));
+  const v = a.slice(1).reduce((p, q) => ir.fn(`dax_${name.toLowerCase()}`, [p, q], 'int', { nn: true }), a[0]);
+  return guard(name, bad, v);
+};
+// RANDBETWEEN(bottom, top): a whole number from bottom to top.
+function randBetween(c, args, env) {
+  if (args.length < 2) throw semantic('RANDBETWEEN needs 2 argument(s)');
+  return ir.fn('dax_randbetween', [s(c, args[0], env), s(c, args[1], env)], 'int', { strict: true });
 }
 function error(c, args, env) { return ir.fn('error', [s(c, args[0], env)], 'variant'); }
 // A value DAX's function has no result for (a square root of a negative number, a logarithm
@@ -380,8 +406,9 @@ export const scalar = {
   INT: plain('int', 'int', { numeric: true }), TRUNC: round('trunc'), CEILING: plain('ceiling', 'double'), FLOOR: plain('floor', 'double'),
   // ISO.CEILING: to the multiple's size, whatever its sign.
   'ISO.CEILING': (c, args, env) => ir.fn('ceiling', [s(c, args[0], env), ...(args[1] && args[1].k !== 'empty' ? [ir.fn('abs', [s(c, args[1], env)], 'double', { strict: true })] : [])], 'double', { strict: true }), MROUND: plain('mround', 'double'), PI: () => ir.lit(Math.PI, 'double'),
-  RAND: noSubstrait('RAND', 'a random number'), RANDBETWEEN: noSubstrait('RANDBETWEEN', 'a random number'),
-  GCD: noSubstrait('GCD', 'a greatest common divisor'), LCM: noSubstrait('LCM', 'a least common multiple'), FACT: plain('fact', 'int'), EVEN: plain('even', 'int'), ODD: plain('odd', 'int'),
+  RAND: duckOr('RAND', 'a random number', () => ir.fn('dax_rand', [], 'double', { nn: true })),
+  RANDBETWEEN: duckOr('RANDBETWEEN', 'a random number', randBetween),
+  GCD: duckOr('GCD', 'a greatest common divisor', gcdLcm('GCD')), LCM: duckOr('LCM', 'a least common multiple', gcdLcm('LCM')), FACT: plain('fact', 'int'), EVEN: plain('even', 'int'), ODD: plain('odd', 'int'),
   CONVERT: convert, CURRENCY: castTo('decimal'), VALUE: plain('value', 'double'), FIXED: fixed,
   // text
   CONCATENATE: concatenate, COMBINEVALUES: combineValues, LEFT: plain('left', 'string', { counts: [1] }), RIGHT: plain('right', 'string', { counts: [1] }),
@@ -389,7 +416,7 @@ export const scalar = {
   // TRIM from SQL (`ends`): the ends only, as SQL's.
   TRIM: (c, args, env, ast) => plain(ast?.ends ? 'trim_ends' : 'trim', 'string')(c, args, env), SUBSTITUTE: substitute, REPLACE: plain('replace', 'string', { arity: 4, counts: [1, 2] }),
   SEARCH: search('search'), FIND: search('find'), REPT: plain('rept', 'string'),
-  EXACT: plain('exact', 'bool', { strict: false, nn: true }), UNICHAR: unichar, UNICODE: plain('unicode', 'int'),
+  EXACT: plain('exact', 'bool', { strict: false, nn: true }), UNICHAR: unicharOf, UNICODE: plain('unicode', 'int'),
   CONTAINSSTRING: plain('containsstring', 'bool', { strict: false, nn: true }),
   CONTAINSSTRINGEXACT: plain('containsstringexact', 'bool', { strict: false, nn: true }), FORMAT: format,
   // parent-child hierarchies
@@ -402,7 +429,8 @@ export const scalar = {
   WEEKDAY: weekday, WEEKNUM: weeknum, EOMONTH: eomonth, EDATE: edate, DATEDIFF: dateDiff,
   TODAY: () => ir.fn('today', [], 'datetime', { nn: true }), NOW: () => ir.fn('now', [], 'datetime', { nn: true }),
   UTCTODAY: () => ir.fn('utctoday', [], 'datetime', { nn: true }), UTCNOW: () => ir.fn('utcnow', [], 'datetime', { nn: true }),
-  DATEVALUE: castTo('datetime'), TIMEVALUE: unsupportedFn('TIMEVALUE'),
+  // DATEVALUE: the date alone, a time in the text left out (DATEVALUE("2024-03-05 13:45") is 2024-03-05).
+  DATEVALUE: (c, args, env) => ir.fn('start_of', [castTo('datetime')(c, args, env), ir.lit('day', 'string')], 'datetime', { strict: true }), TIMEVALUE: unsupportedFn('TIMEVALUE'),
 };
 
 function unsupportedFn(name) { return () => { throw unsupported(name); }; }

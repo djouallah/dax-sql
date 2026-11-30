@@ -217,7 +217,10 @@ export class Lowerer {
         const b = this.wrap(this.table(x.srcs[0], scope));
         for (const s of x.srcs.slice(1)) {
           const r = this.table(s, scope).render();
-          const has = P.exists(P.select(r.rel, P.and(x.cols.map((_, i) => P.same(r.list[i].expr, b.res.col(i))))));
+          // A column of r never blank matched by = (a blank fails it as it fails ≡): text compared
+          // as Power BI compares it, whatever its case (INTERSECT(…, {"black"}) keeps "Black").
+          const match = (e, o) => (e.k === 'ref' && neverBlank(r.rel, e.col) ? P.eq(e, o) : P.same(e, o));
+          const has = P.exists(P.select(r.rel, P.and(x.cols.map((_, i) => match(r.list[i].expr, b.res.col(i))))));
           b.where.push(x.k === 'except' ? P.not(has) : has);
         }
         return b;

@@ -11,7 +11,7 @@ import { DaxError } from './errors.js';
 
 const EMPTY = new Map();
 const MANY = 'A table of multiple values was supplied where a single value was expected.';
-const textComparisons = new Set(['eq', 'ne', 'key', 'in', 'lt', 'le', 'gt', 'ge']);
+const textComparisons = new Set(['eq', 'ne', 'key', 'in', 'lt', 'le', 'gt', 'ge']), equalities = new Set(['eq', 'ne', 'key', 'in']);
 const lc = s => String(s).toLowerCase();
 const isQuery = s => /\bSELECT\b/i.test(s ?? '');
 // A partition's schemaName as the names it is a path of: a catalog's schema ("lh"."dbo", or lh.dbo
@@ -257,7 +257,15 @@ export class PlanSql {
       if (this.d.name === 'duckdb' && x.a[0]?.t === 'string' && textComparisons.has(x.op)
         // (IS NOT DISTINCT FROM of two columns: a group's key read back, grouped as it is; collated it
         // keeps DuckDB from decorrelating, 2x slower)
-        && !(x.op === 'key' && x.a.every(v => v.k === 'ref'))) A[0] = x.a[0].k === 'lit' || x.a[0].k === 'ref' && x.a.every(v => v.k === 'ref') ? `(${A[0]} COLLATE NOCASE)` : `(CAST(${A[0]} AS VARCHAR) COLLATE NOCASE)`;
+        && !(x.op === 'key' && x.a.every(v => v.k === 'ref'))) {
+        const plain = x.a[0].k === 'lit' || x.a[0].k === 'ref' && x.a.every(v => v.k === 'ref');
+        // Equal as Power BI has text equal: whatever the case of a letter of ASCII, but é is no É
+        // ("ünïcorn" is no "Ünïcorn", "black" is "Black"): each side with its ASCII letters lower.
+        if (equalities.has(x.op)) for (let i = 0; i < A.length; i++) A[i] = this.d.asciiLower(i === 0 && !plain ? `CAST(${A[i]} AS VARCHAR)` : A[i]);
+        // Before and after as text sorts (MIN and MAX's order): "Łukasz" after "Lyon", before "Müller".
+        else if (this.d.textSortKey) for (let i = 0; i < A.length; i++) A[i] = this.sortValue(A[i], 'string');
+        else A[0] = plain ? `(${A[0]} COLLATE NOCASE)` : `(CAST(${A[0]} AS VARCHAR) COLLATE NOCASE)`;
+      }
       const [a, b] = A;
       // A text constant that ends in a space, compared where the engine pads text with spaces: each
       // side with a character after it (TREATAS({"Desk Fan "}) is no "Desk Fan" in Power BI).
@@ -382,7 +390,9 @@ export class PlanSql {
         if (at >= 0 && rest.every(ownOnly)) {
           const [col, v] = terms[at].a;
           const where = rest.length ? ` WHERE ${rest.map(c => this.scalar(c, EMPTY, true)).join(' AND ')}` : '';
-          const s = `${this.scalar(v, EMPTY)} IN (SELECT ${this.cn(col.col)} FROM (${this.rel(r.src)}) AS ${this.alias('i')}${where})`;
+          // (Text equal as Power BI has it equal: the dialect's asciiLower of each side.)
+          const fold = sql => (col.t === 'string' && this.d.asciiLower ? this.d.asciiLower(sql) : sql);
+          const s = `${fold(this.scalar(v, EMPTY))} IN (SELECT ${fold(this.cn(col.col))} FROM (${this.rel(r.src)}) AS ${this.alias('i')}${where})`;
           return pred ? `(${s})` : this.d.orFalse(s);
         }
       }

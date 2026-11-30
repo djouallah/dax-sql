@@ -29,6 +29,8 @@ export class DuckDBDialect extends Dialect {
     const word = `translate(${text}, '-''', '')`;
     return `(icu_sort_key(${word}, ${locale}) || '00' || CASE WHEN ${word} = ${text} THEN '0' ELSE '1' END || icu_sort_key(${text}, ${locale}))`;
   }
+  // Text with its letters of ASCII lower case, the others as they are (lower() lowers them all).
+  asciiLower(sql) { return `translate(${sql}, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz')`; }
   // A parameter as DuckDB binds one ($1, $name), cast to its type: whatever is bound, the SQL
   // reads it as the value it is compared with.
   param(v, t) { return this.cast(v, t === 'date' ? 'datetime' : t); }

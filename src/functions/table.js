@@ -104,9 +104,19 @@ function filterFn(c, args, env) {
   return ir.filter(src, row, c.scalar(args[1], c.iter(env, row)));
 }
 
+// A column a function adds with the name of one it has, or of another it adds: DAX's error.
+function uniqueNames(fn, names, have = []) {
+  const seen = new Set(have.map(n => String(n).toLowerCase()));
+  for (const n of names) {
+    if (seen.has(String(n).toLowerCase())) throw semantic(`Function '${fn}' cannot add column [${n}], as it has the same name with an existing column`);
+    seen.add(String(n).toLowerCase());
+  }
+}
 function addColumns(c, args, env) {
   const src = c.table(args[0], env), row = ir.rowOf(src), inner = c.iter(env, row);
-  return ir.project(src, row, pairs(args, 1, 'ADDCOLUMNS').map(([n, x]) => item(c, n, x, inner)), true);
+  const p = pairs(args, 1, 'ADDCOLUMNS');
+  uniqueNames('ADDCOLUMNS', p.map(([n]) => n), src.cols.map(x => x.name));
+  return ir.project(src, row, p.map(([n, x]) => item(c, n, x, inner)), true);
 }
 
 function selectColumns(c, args, env) {
@@ -122,6 +132,7 @@ function selectColumns(c, args, env) {
     items.push(item(c, args[i].name, args[i], inner));
     i++;
   }
+  uniqueNames('SELECTCOLUMNS', items.map(x => x.name));
   return ir.project(src, row, items);
 }
 
@@ -444,11 +455,13 @@ function dataTable(c, args, env) {
 
 function series(c, args, env) {
   const start = c.scalar(args[0], env), end = c.scalar(args[1], env), step = args[2] ? c.scalar(args[2], env) : ir.lit(1);
+  if (step.k === 'lit' && typeof step.v === 'number' && step.v <= 0) throw semantic('GenerateSeries function cannot have an IncrementValue less than or equal to zero');
   const t = [start, end, step].every(x => x.t === 'int') ? 'int' : 'double';
   return { k: 'series', start, end, step, cols: [{ name: 'Value', lineage: null, t }], base: null };
 }
 function calendar(c, args, env) {
   const start = c.scalar(args[0], env), end = c.scalar(args[1], env);
+  if (start.k === 'lit' && end.k === 'lit' && start.v != null && end.v != null && String(start.v) > String(end.v)) throw semantic('The start date in Calendar function can not be later than the end date');
   return { k: 'series', start, end, step: ir.lit(1), cols: [{ name: 'Date', lineage: null, t: 'datetime' }], base: null };
 }
 

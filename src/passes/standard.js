@@ -368,6 +368,18 @@ const fromSerial = n => {
   return call('add_microseconds', [Z0, cast(call('round', [pop('mul', [days, MICRO], 'double'), int(0)], 'double'), 'int')], 'datetime');
 };
 const dow = v => call('extract_dow', [v], 'int');   // Sunday 0 .. Saturday 6
+// A SEARCH pattern as a regular expression: ? any one character, * any run of them, ~ the
+// character after it as itself; the rest as themselves.
+const wildcard = p => {
+  let out = '';
+  for (let i = 0; i < p.length; i++) {
+    const ch = p[i];
+    if (ch === '~' && i + 1 < p.length) { out += esc(p[++i]); continue; }
+    out += ch === '?' ? '[\\s\\S]' : ch === '*' ? '[\\s\\S]*?' : esc(ch);
+  }
+  return out;
+};
+const esc = ch => (/[\\^$.|?*+()[\]{}]/.test(ch) ? '\\' + ch : ch);
 const tcat = (...xs) => xs.reduce((l, r) => pop('concat', [l, r], 'string', true));
 
 // WEEKNUM(date, type): weeks of the year from the week holding January 1, starting on Sunday
@@ -513,7 +525,14 @@ function fn(x) {
     case 'find': case 'search': {
       const low = v => (x.name === 'search' ? call('lower', [v], 'string') : v);
       const within = call('substring_from', [coalesce(T(1), lit('', 'string')), s], 'string');
-      const pos = call('strpos', [low(within), low(coalesce(T(0), lit('', 'string')))], 'int');
+      // SEARCH's wildcards (? one character, * any, ~ the next literally) in a constant: the
+      // first match marked by a character no text holds, its place that character's.
+      // An empty text to find is found at 1, whatever the start (Power BI: SEARCH("", "abc", 2) is 1).
+      if (a[0].k === 'lit' && a[0].v === '' ) return int(1);
+      const wild = x.name === 'search' && a[0].k === 'lit' && typeof a[0].v === 'string' && /[?*~]/.test(a[0].v) ? wildcard(a[0].v.toLowerCase()) : null;
+      const pos = wild != null
+        ? call('strpos', [call('regexp_replace', [low(within), lit(`^([\\s\\S]*?)${wild}[\\s\\S]*$`, 'string'), lit('\\1\u0001', 'string')], 'string'), lit('\u0001', 'string')], 'int')
+        : call('strpos', [low(within), low(coalesce(T(0), lit('', 'string')))], 'int');
       return caseOf([[cond('eq', [pos, int(0)]), a[3]]], pop('add', [pos, pop('sub', [s, int(1)], 'int')], 'int'), 'int');
     }
     // (An instance number below 1: DAX's error.)

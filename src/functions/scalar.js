@@ -176,8 +176,13 @@ function weeknum(c, args, env) { return ir.fn('weeknum', [s(c, args[0], env), op
 
 // FIND and SEARCH read a blank as "": nothing is found in a blank text (the NotFoundValue), and
 // a blank to find is found where the search starts.
+// Without a NotFoundValue, text not found is DAX's error.
 function search(name) {
-  return (c, args, env) => ir.fn(name, [s(c, args[0], env), s(c, args[1], env), opt(c, args[2], env, ir.lit(1)), opt(c, args[3], env, ir.BLANK)], 'int');
+  return (c, args, env) => {
+    const none = args[3] && args[3].k !== 'empty' ? s(c, args[3], env)
+      : ir.fn('error', [ir.lit(`The search Text provided to function '${name.toUpperCase()}' could not be found in the given text`, 'string')], 'int');
+    return ir.fn(name, [s(c, args[0], env), s(c, args[1], env), opt(c, args[2], env, ir.lit(1)), none], 'int');
+  };
 }
 // Every occurrence of the old text, or only the one an instance number gives.
 function substitute(c, args, env) {

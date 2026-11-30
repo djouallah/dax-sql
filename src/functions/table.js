@@ -696,6 +696,23 @@ function summarizeColumns(c, args, env) {
   return { k: 'sc', keyRow, keyCols, rolls, levels, ctx0, outer: env.ctx.filters, cols, base: null };
 }
 
+// GROUPCROSSAPPLY(columns, filter tables, "name", expr, ...): SUMMARIZECOLUMNS without its
+// auto-exist across filter tables. Where that cannot differ (each column grouped by and each
+// filter table of a table of its own) it is SUMMARIZECOLUMNS; otherwise refused.
+function groupCrossApply(c, args, env) {
+  let i = 0;
+  const keys = [];
+  for (; i < args.length && args[i].k === 'col' && args[i].table && c.model.findColumn(args[i].table, args[i].name); i++) keys.push(c.modelColumn(args[i], env));
+  const filters = [];
+  for (; i < args.length && args[i].k !== 'str'; i++) filters.push(c.table(args[i], { ...env, rows: [] }));
+  const own = t => (t.cols.every(x => x.lineage) ? new Set(t.cols.map(x => x.lineage.table)) : null);
+  const tables = filters.map(own);
+  if (new Set(keys.map(k => k.table)).size < keys.length || tables.some(t => !t || t.size !== 1)
+    || new Set(tables.map(t => [...t][0])).size < tables.length)
+    throw unsupported('GROUPCROSSAPPLY with columns or filter tables of one table');
+  return summarizeColumns(c, args, env);
+}
+
 // The type of a column the levels write: theirs, a blank level's none; numbers of several kinds a
 // double (a calculation item's split: Current a whole number, YoY % a double).
 function levelType(ts) {
@@ -869,7 +886,7 @@ export const table = {
   ALL: all, ALLNOBLANKROW: all, ALLEXCEPT: allExcept, ALLSELECTED: allSelected, ALLCROSSFILTERED: all,
   VALUES: valuesFn, DISTINCT: valuesFn, CALCULATETABLE: calculateTable, RELATEDTABLE: relatedTable,
   FILTER: filterFn, ADDCOLUMNS: addColumns, SELECTCOLUMNS: selectColumns, SUMMARIZE: summarize, GROUPBY: groupBy,
-  CURRENTGROUP: currentGroup, SUMMARIZECOLUMNS: summarizeColumns, TOPN: topN, SAMPLE: sample, CROSSJOIN: crossJoin,
+  CURRENTGROUP: currentGroup, SUMMARIZECOLUMNS: summarizeColumns, GROUPCROSSAPPLY: groupCrossApply, TOPN: topN, SAMPLE: sample, CROSSJOIN: crossJoin,
   UNION: setOp('union'), INTERSECT: setOp('intersect'), EXCEPT: setOp('except'),
   GENERATE: generate(false), GENERATEALL: generate(true), ROW: rowFn, DATATABLE: dataTable,
   GENERATESERIES: series, CALENDAR: calendar, TREATAS: treatAs, KEEPFILTERS: keepFiltersTable, FILTERS: filters,

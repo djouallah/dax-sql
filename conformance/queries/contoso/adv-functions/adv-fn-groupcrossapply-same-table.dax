@@ -1,0 +1,3 @@
+// note: GROUPCROSSAPPLY over two columns of one table: only the combinations Product holds, or every pair
+EVALUATE GROUPCROSSAPPLY(Product[Color], Product[PriceBand], "Products", COUNTROWS(Product) + 0)
+ORDER BY Product[Color], Product[PriceBand]

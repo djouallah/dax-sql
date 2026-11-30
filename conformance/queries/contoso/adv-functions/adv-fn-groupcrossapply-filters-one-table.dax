@@ -1,0 +1,3 @@
+// note: GROUPCROSSAPPLY with two filter tables on one table (Color and Name): each filter alone, or the combinations Product holds under both
+EVALUATE GROUPCROSSAPPLY(Product[Name], TREATAS({"Red"}, Product[Color]), TREATAS({"Cap", "Road Bike"}, Product[Name]), "Products", COUNTROWS(Product) + 0, "Colors", CALCULATE(COUNTROWS(VALUES(Product[Color])), REMOVEFILTERS(Product[Name])) + 0)
+ORDER BY Product[Name]

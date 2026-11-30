@@ -436,6 +436,35 @@ const DOMAIN = {
 };
 const domainError = (name, bad, v, t) => caseOf([[bad, error(`DAX: An argument of function '${name}' has the wrong data type or the result is too large or too small`, t)]], v, t);
 
+// VALUE of a text (and a text in arithmetic), as Power BI reads one (en-US): spaces around it,
+// thousands separators and a dollar sign left out, (5) as -5, an exponent; a date (2024-01-01,
+// 6/30/2024) its serial number, a time (12:00, 3:00 PM) its fraction of a day; anything else
+// ("", "abc", "10%") DAX's error.
+function textValue(p) {
+  const t = call('trim', [p], 'string');
+  const S = v => lit(v, 'string');
+  // x matches re whole: replaced by a character no text holds, it is that character alone.
+  const is = (x, re) => cond('eq', [call('regexp_replace', [x, S(re), S('')], 'string'), S('')]);
+  const grab = (re, k = '\\1') => call('regexp_replace', [t, S(re), S(k)], 'string');
+  const s1 = call('replace', [call('replace', [t, S(','), S('')], 'string'), S('$'), S('')], 'string');
+  const neg = is(s1, '^\\(.*\\)$');
+  const inner = caseOf([[neg, call('substring', [s1, int(2), pop('sub', [call('length', [s1], 'int'), int(2)], 'int')], 'string')]], s1, 'string');
+  const number = '^[-+]?([0-9]+[.]?[0-9]*|[.][0-9]+)([eE][-+]?[0-9]+)?$';
+  // (Cast only what is a number: an engine may compute a branch's constant it does not take.)
+  const n = cast(caseOf([[is(inner, number), inner]], lit(null, 'string'), 'string'), 'double');
+  const h = cast(grab('^([0-9]+):[\\s\\S]*$'), 'int'), m = cast(grab('^[0-9]+:([0-9]+)[\\s\\S]*$'), 'int');
+  const sec = caseOf([[is(t, '^[0-9]+:[0-9]+:[0-9]+[\\s\\S]*$'), cast(grab('^[0-9]+:[0-9]+:([0-9]+)[\\s\\S]*$'), 'int')]], int(0), 'int');
+  const pm = is(t, '^[\\s\\S]*[Pp][Mm]$'), am = is(t, '^[\\s\\S]*[Aa][Mm]$');
+  const hour = caseOf([[cond('and', [pm, cond('lt', [h, int(12)])]), pop('add', [h, int(12)], 'int')], [cond('and', [am, cond('eq', [h, int(12)])]), int(0)]], h, 'int');
+  const time = pop('div', [pop('add', [pop('add', [pop('mul', [hour, int(3600)], 'int'), pop('mul', [m, int(60)], 'int')], 'int'), sec], 'int'), lit(86400, 'double')], 'double');
+  return caseOf([
+    [cond('isnull', [p]), lit(null, 'double')],
+    [is(inner, number), caseOf([[neg, pop('neg', [n], 'double')]], n, 'double')],
+    [cond('or', [is(t, '^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}$'), is(t, '^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}$')]), serialOf(DEF.parseDatetime(t))],
+    [is(t, '^[0-9]{1,2}:[0-9]{2}(:[0-9]{2})? ?([AaPp][Mm])?$'), time],
+  ], error('DAX: Cannot convert value of type Text to type Number', 'double'), 'double');
+}
+
 // A SEARCH pattern as a regular expression: ? any one character, * any run of them, ~ the
 // character after it as itself; the rest as themselves.
 const wildcard = p => {
@@ -570,7 +599,7 @@ function fn(x) {
       const r = pop('div', [halfAway(pop('mul', [p, k], 'double')), k], 'double');
       return x.t === 'double' ? r : cast(r, x.t);
     }
-    case 'value': return cast(p, 'double');
+    case 'value': return p.t === 'string' ? textValue(p) : cast(p, 'double');
     case 'greatest': case 'least': return call(x.name, x.t === 'variant' ? a.map(asText) : a, x.t);
     case 'upper': case 'lower': return call(x.name, [T(0)], 'string');
     case 'len': return call('length', [T(0)], 'int');

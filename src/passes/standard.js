@@ -401,7 +401,8 @@ function fn(x) {
       return cast(caseOf([[cond('lt', [p, int(0)]), pop('neg', [up(call('abs', [p], 'double'))], 'double')]], up(p), 'double'), 'int');
     }
     // REPLACE: num characters from start replaced by the new text.
-    case 'replace': return tcat(call('left', [T(0), pop('sub', [q, int(1)], 'int')], 'string'), T(3), call('substring_from', [T(0), pop('add', [q, s], 'int')], 'string'));
+    // A blank new text is "" (REPLACE("abc", 2, 1, BLANK()) is "ac").
+    case 'replace': return tcat(call('left', [T(0), pop('sub', [q, int(1)], 'int')], 'string'), coalesce(T(3), lit('', 'string')), call('substring_from', [T(0), pop('add', [q, s], 'int')], 'string'));
     case 'weeknum': return weeknum(p, q);
     // A fixed decimal: four places; past its range (922337203685477.5808, as 922337203685477 and
     // 0.5808: each a double exactly) DAX's error. The value bound once (named twice, an engine
@@ -472,8 +473,17 @@ function fn(x) {
     case 'greatest': case 'least': return call(x.name, x.t === 'variant' ? a.map(asText) : a, x.t);
     case 'upper': case 'lower': return call(x.name, [T(0)], 'string');
     case 'len': return call('length', [T(0)], 'int');
-    case 'left': case 'right': return call(x.name, [T(0), q ?? int(1)], 'string');
-    case 'mid': return call('substring', [T(0), q, s], 'string');
+    // A negative count, and MID's start before the first character, are DAX's error ("An argument
+    // of function 'LEFT' has the wrong data type or has an invalid value").
+    case 'left': case 'right': {
+      const n = q ?? int(1), v = call(x.name, [T(0), n], 'string');
+      return n.k === 'lit' && n.v >= 0 ? v : caseOf([[cond('lt', [n, int(0)]), error(`DAX: ${x.name.toUpperCase()}: the number of characters is negative`, 'string')]], v, 'string');
+    }
+    case 'mid': {
+      const v = call('substring', [T(0), q, s], 'string');
+      const bad = [...(q.k === 'lit' && q.v >= 1 ? [] : [cond('lt', [q, int(1)])]), ...(s.k === 'lit' && s.v >= 0 ? [] : [cond('lt', [s, int(0)])])];
+      return bad.length ? caseOf(bad.map(b => [b, error('DAX: MID: the start is before the first character, or the length negative', 'string')]), v, 'string') : v;
+    }
     case 'trim_ends': return call('trim', [T(0)], 'string');
     // DAX's TRIM: the spaces at the ends gone, and each run of them inside one space.
     case 'trim': return call('regexp_replace', [call('trim', [T(0)], 'string'), lit(' {2,}', 'string'), lit(' ', 'string')], 'string');

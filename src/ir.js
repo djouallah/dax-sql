@@ -79,6 +79,8 @@ const isLit = (x, v) => x.k === 'lit' && (v === undefined || x.v === v);
 export function op(o, ...a) {
   // Text in arithmetic is the number it reads as ("3" * 2 is 6), as VALUE gives.
   if (ARITHMETIC.has(o) && a.some(x => x.t === 'string')) a = a.map(x => (x.t === 'string' ? fn('value', [x], 'double', { nn: x.nn }) : x));
+  // TRUE and FALSE in arithmetic are 1 and 0 (TRUE + TRUE is 2).
+  if (ARITHMETIC.has(o) && a.some(x => x.t === 'bool')) a = a.map(x => (x.t === 'bool' ? (x.k === 'lit' ? lit(x.v ? 1 : 0) : fn('cast', [x, lit('int', 'string')], 'int', { nn: x.nn, strict: true })) : x));
   const [l, r] = a;
   // Constants fold: the conditions ISFILTERED and its kind settle at compile time.
   if (o === 'and') {

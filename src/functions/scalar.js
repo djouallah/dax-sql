@@ -9,10 +9,18 @@ const s = (c, a, env) => c.scalar(a, env);
 const opt = (c, a, env, dflt) => (a && a.k !== 'empty' ? c.scalar(a, env) : dflt);
 
 // A function of its arguments' values: blank in, blank out (`strict`) unless said otherwise.
-const plain = (name, t, { arity, strict = true, nn = false, numeric = false } = {}) => (c, args, env) => {
+// A count a text function takes (LEFT's, MID's start and length): a number rounded to a whole
+// one, half away from zero (Power BI: LEFT("abc", 1.9) is "ab", RIGHT("abc", 2.5) "abc").
+const whole = v => {
+  if (v.t === 'int' || !ir.isNum(v.t)) return v;
+  if (v.k === 'lit' && typeof v.v === 'number') return ir.lit(Math.sign(v.v) * Math.round(Math.abs(v.v)), 'int');
+  return ir.fn('cast', [ir.fn('round', [v, ir.lit(0)], 'double', { strict: true }), ir.lit('int', 'string')], 'int', { strict: true, nn: v.nn });
+};
+const plain = (name, t, { arity, strict = true, nn = false, numeric = false, counts = [] } = {}) => (c, args, env) => {
   if (arity != null && args.length < arity) throw semantic(`${name.toUpperCase()} needs ${arity} argument(s)`);
-  const a = args.map(x => {
+  const a = args.map((x, i) => {
     const v = s(c, x, env);
+    if (counts.includes(i)) return whole(v);
     return numeric && c.options.duckdbSemantics && (v.t === 'date' || v.t === 'datetime')
       ? ir.fn('date_serial', [v], 'double', { strict: true }) : v;
   });
@@ -303,10 +311,10 @@ export const scalar = {
   GCD: noSubstrait('GCD', 'a greatest common divisor'), LCM: noSubstrait('LCM', 'a least common multiple'), FACT: plain('fact', 'int'), EVEN: plain('even', 'int'), ODD: plain('odd', 'int'),
   CONVERT: convert, CURRENCY: castTo('decimal'), VALUE: plain('value', 'double'), FIXED: fixed,
   // text
-  CONCATENATE: concatenate, COMBINEVALUES: combineValues, LEFT: plain('left', 'string'), RIGHT: plain('right', 'string'),
-  MID: plain('mid', 'string', { arity: 3 }), LEN: plain('len', 'int'), UPPER: plain('upper', 'string'), LOWER: plain('lower', 'string'),
+  CONCATENATE: concatenate, COMBINEVALUES: combineValues, LEFT: plain('left', 'string', { counts: [1] }), RIGHT: plain('right', 'string', { counts: [1] }),
+  MID: plain('mid', 'string', { arity: 3, counts: [1, 2] }), LEN: plain('len', 'int'), UPPER: plain('upper', 'string'), LOWER: plain('lower', 'string'),
   // TRIM from SQL (`ends`): the ends only, as SQL's.
-  TRIM: (c, args, env, ast) => plain(ast?.ends ? 'trim_ends' : 'trim', 'string')(c, args, env), SUBSTITUTE: substitute, REPLACE: plain('replace', 'string', { arity: 4 }),
+  TRIM: (c, args, env, ast) => plain(ast?.ends ? 'trim_ends' : 'trim', 'string')(c, args, env), SUBSTITUTE: substitute, REPLACE: plain('replace', 'string', { arity: 4, counts: [1, 2] }),
   SEARCH: search('search'), FIND: search('find'), REPT: plain('rept', 'string'),
   EXACT: plain('exact', 'bool', { strict: false, nn: true }), UNICHAR: unichar, UNICODE: plain('unicode', 'int'),
   CONTAINSSTRING: plain('containsstring', 'bool', { strict: false, nn: true }),

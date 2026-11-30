@@ -272,7 +272,13 @@ function balance(unit, side) {
     if (side === 'closing') {
       const end = last(visible);
       at = last(dates(c, col, env, x => between(x, periodStart(end, unit, months), periodEnd(end, unit, months))));
-    } else at = shift(periodStart(first(visible), unit, months), -1, 'day');
+    } else {
+      // The day before the period; on a date table not marked as one (gaps), the column's last
+      // date before it (Power BI: February's opening balance on a table whose January ends on
+      // the 28th is the 28th's: adv-fe-cal-classic-endofmonth-openingbalance).
+      const start = periodStart(first(visible), unit, months);
+      at = col.table.dataCategory === 'Time' ? shift(start, -1, 'day') : last(dates(c, col, env, x => ir.op('lt', x, start)));
+    }
     const t = dates(c, col, env, x => ir.op('eq', x, at));
     // CALCULATE(expr, t, filter): t replaces the filters on its column (on a date table, on the
     // whole table), and the filter argument is applied with it.

@@ -630,6 +630,12 @@ function summarizeColumns(c, args, env) {
   const filterArgs = [];
   for (; i < args.length && args[i].k !== 'str'; i++) filterArgs.push(args[i]);
   const exprs = pairs(args, i, 'SUMMARIZECOLUMNS');
+  // A column added under the name of a column it groups by, whatever the case: Power BI's error
+  // (adv-fe-cal-classic-openingbalance-date: "month" beside 'Date'[Month]).
+  for (const [n] of exprs) {
+    const k = keyCols.find(x => x.name.toLowerCase() === String(n).toLowerCase());
+    if (k) throw semantic(`Function 'SUMMARIZECOLUMNS' cannot add column [${k.name}] since it already exists.`);
+  }
   const given = filterArgs.length ? c.calculateCtx(filterArgs, { ...env, rows: [] }, true) : null;
   const ctx0 = given ? autoExist(c, given, env.ctx, []) : env.ctx;
   // Its groups are a shadow filter context on the columns it groups by: their values under

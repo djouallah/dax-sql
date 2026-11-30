@@ -495,8 +495,8 @@ writes it:
 
 What says the SQL is right is the answers, not the SQL's text:
 
-- **DAX is held to Power BI.** The conformance suite (`conformance/`) is 1,262 queries over five
-  models with their data. Power BI's own answers are its goldens, asked over XMLA by the `Oracle`
+- **DAX is held to Power BI.** The conformance suite (`conformance/`) is queries over the
+  models of `conformance/models/` with their data (how many, and how many match, on the site). Power BI's own answers are its goldens, asked over XMLA by the `Oracle`
   workflow and never written by hand. On every push each query is compiled, run on DuckDB, and
   its rows compared with Power BI's: it matches or it does not, and one that does not fails the
   run. No list excuses a query.

@@ -324,7 +324,7 @@ kbd { font: 11px var(--mono); border: 1px solid var(--line-2); border-bottom-wid
 <section id="limitations" class="view">
   <div class="card plain">
     <h2>Limitations</h2>
-    <p><b>The only guarantee:</b> on DuckDB, every query of the test suite (5,320 of them) returns the answer Power BI returns.
+    <p><b>The only guarantee</b> is the test suite, and not every query of it matches Power BI's answer. The latest CI run: <span id="lim-live">see the engines tab</span>.
       Nothing guarantees that a query outside the suite does. Each query matches Power BI or it does not: one that does not is a bug, whatever the reason.</p>
 
     <p>A query that does not work stops with an error. dax-sql never returns a guessed answer.</p>

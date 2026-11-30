@@ -29,5 +29,8 @@ for (const e of ENGINES) {
 }
 // Power BI first: the answers the others are held to.
 if (rows.length) rows.unshift({ engine: 'Power BI', path: 'n/a', reference: true, queries: rows[0].queries, match: rows[0].queries, notMatch: 0, misses: [] });
-writeFileSync(out, JSON.stringify({ built: new Date().toISOString(), engines: rows }));
+// One line per engine for the README's badges (shields.io reads a path, not a filter).
+const n = x => x.toLocaleString('en-US');
+const badges = Object.fromEntries(rows.map(r => [r.engine.replace(/\W/g, ''), `${n(r.match)} of ${n(r.queries)} match, ${n(r.notMatch)} do not`]));
+writeFileSync(out, JSON.stringify({ built: new Date().toISOString(), engines: rows, badges }));
 console.log(`${rows.length} engines: ${rows.map(r => `${r.engine} ${r.match}/${r.queries}`).join('; ')}`);

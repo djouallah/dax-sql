@@ -500,3 +500,11 @@ show();
 document.documentElement.classList.add('ready');
 // ?run: load the engine at once, so a shared link opens with its rows.
 if (new URLSearchParams(location.search).has('run')) loadEngine();
+
+// The Limitations line: each engine's numbers from the latest CI run, never written by hand.
+fetch('results.json', { cache: 'no-cache' }).then(r => r.json()).then(j => {
+  const n = x => x.toLocaleString('en-US');
+  const live = j.engines.filter(e => !e.reference)
+    .map(e => `${e.engine} ${n(e.match)} of ${n(e.queries)} match, ${n(e.notMatch)} do not`).join('; ');
+  if (live) $('#lim-live').textContent = live;
+}).catch(() => {});

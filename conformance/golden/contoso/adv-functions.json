@@ -108,6 +108,50 @@
   "hash": "d7c67adaaf90885e986155eec0571c4c2f4cff8e",
   "error": "Query (3, 50) An argument of function 'AMORDEGRC' has the wrong data type or the result is too large or too small."
  },
+ "adv-fn-amordegrc-life-2p5": {
+  "hash": "32f627c33e34e0c3b6a464fe4296f458889bce93",
+  "columns": [
+   "[dep]"
+  ],
+  "rows": [
+   [
+    937
+   ]
+  ]
+ },
+ "adv-fn-amordegrc-life-3": {
+  "hash": "d697c8714586ab9f40d77b20bb1118d013d94ff9",
+  "columns": [
+   "[dep]"
+  ],
+  "rows": [
+   [
+    981
+   ]
+  ]
+ },
+ "adv-fn-amordegrc-life-4": {
+  "hash": "cfcff8a0262bd5dae7d5d671142a2af48721a5cf",
+  "columns": [
+   "[dep]"
+  ],
+  "rows": [
+   [
+    776
+   ]
+  ]
+ },
+ "adv-fn-amordegrc-life-4p5": {
+  "hash": "8d99c06ba9812580316a29308a1aeed358141e8e",
+  "columns": [
+   "[dep]"
+  ],
+  "rows": [
+   [
+    893
+   ]
+  ]
+ },
  "adv-fn-amorlinc": {
   "hash": "dbb6cce7d96c4de323657ac63b6f065101a17abf",
   "columns": [

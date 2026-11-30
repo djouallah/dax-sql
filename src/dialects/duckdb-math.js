@@ -18,7 +18,7 @@ export function mathSQL(name, [x, y, z, h]) {
       // A number rounded to a whole one (Power BI: BITAND(5.7, 3) is 2); a shift the other way
       // when negative, by its count's low six bits (BITLSHIFT(1, 64) is 1), as .NET's shifts.
       const shift = f === 'bitlshift' || f === 'bitrshift';
-      const a = `CAST(round(${x}) AS BIGINT)`, b = `CAST(${shift ? 'trunc' : 'round'}(${y}) AS BIGINT)`;
+      const a = `CAST(round(${x}) AS BIGINT)`, b = `CAST(round(${y}) AS BIGINT)`;
       if (f === 'bitxor') return `xor(${a}, ${b})`;
       if (f === 'bitand' || f === 'bitor') return `(${a} ${f === 'bitand' ? '&' : '|'} ${b})`;
       const width = `(abs(${b}) % 64)`, left = `CAST(CAST(${a} AS BIT) << CAST(${width} AS INTEGER) AS BIGINT)`;

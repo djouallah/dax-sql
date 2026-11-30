@@ -39,8 +39,14 @@ function geomean(iterator) {
     }
     if (x.t === 'variant') throw unsupported('GEOMEANX of a variant expression');
     if (!ir.isNum(x.t)) return ir.lit(null, 'double');
-    const log = ir.fn('ln', [x], 'double', { strict: true });
-    const mean = ir.fn('exp', [ir.agg('avg', src, row, log, 'double')], 'double', { strict: true });
+    // Of the values' sizes; an even count of negative values multiplies to a positive product
+    // (Power BI: GEOMEANX({-2, -8}, [Value]) is 4), an odd one is DAX's error (of {-1, 2}).
+    const log = ir.fn('ln', [ir.fn('abs', [x], 'double', { strict: true })], 'double', { strict: true });
+    const negatives = ir.agg('count0', src, row, ir.kase([[ir.op('lt', x, ir.lit(0)), ir.lit(1)]], ir.BLANK, 'int'), 'int');
+    const odd = ir.op('eq', ir.fn('mod', [negatives, ir.lit(2)], 'int', { strict: true }), ir.lit(1));
+    const name = iterator ? 'GEOMEANX' : 'GEOMEAN';
+    const mean = ir.kase([[odd, ir.fn('error', [ir.lit(`An argument of function '${name}' has the wrong data type or the result is too large or too small.`, 'string')], 'double')]],
+      ir.fn('exp', [ir.agg('avg', src, row, log, 'double')], 'double', { strict: true }), 'double');
     // A zero among the values makes it 0, a negative one with it too (Power BI:
     // GEOMEANX(GENERATESERIES(-1, 1), [Value]) is 0).
     const zeros = ir.agg('count0', src, row, ir.kase([[ir.op('eqs', x, ir.lit(0)), ir.lit(1)]], ir.BLANK, 'int'), 'int');

@@ -693,7 +693,17 @@ function fn(x) {
     // EXACT: named, as T-SQL's (its = takes no trailing spaces, by its collation) is its own.
     case 'exact': return P.defined('exact', [T(0), T(1)], cond('eq', [coalesce(T(0), lit('', 'string')), coalesce(T(1), lit('', 'string'))]));
     case 'containsstringexact': return call('contains', [coalesce(T(0), lit('', 'string')), coalesce(T(1), lit('', 'string'))], 'bool', true);
-    case 'containsstring': return call('contains', [call('lower', [coalesce(T(0), lit('', 'string'))], 'string'), call('lower', [coalesce(T(1), lit('', 'string'))], 'string')], 'bool', true);
+    // CONTAINSSTRING: without regard to case, SEARCH's wildcards (? one character, * any, ~ the
+    // next literally) in a constant; a blank text holds nothing, "" neither (Power BI:
+    // CONTAINSSTRING(BLANK(), "") is FALSE, CONTAINSSTRING("abc", "") TRUE).
+    case 'containsstring': {
+      const within = call('lower', [T(0)], 'string');
+      const wild = a[1].k === 'lit' && typeof a[1].v === 'string' && /[?*~]/.test(a[1].v) ? wildcard(a[1].v.toLowerCase()) : null;
+      const found = wild != null
+        ? call('contains', [call('regexp_replace', [within, lit(wild, 'string'), lit('\u0001', 'string')], 'string'), lit('\u0001', 'string')], 'bool', true)
+        : call('contains', [within, call('lower', [coalesce(T(1), lit('', 'string'))], 'string')], 'bool', true);
+      return caseOf([[cond('isnull', [T(0)]), lit(false, 'bool')]], found, 'bool');
+    }
     // UNICODE: named, as an engine's own function of a character's code (any character) is.
     case 'unicode': return P.defined('unicode', [T(0)], DEF.codePoint(T(0)));
     // FIND(text, within, start, notfound), and SEARCH without regard to case.
@@ -732,7 +742,16 @@ function fn(x) {
     case 'weekday': {
       const d = dow(asDatetime(p)), monday = call('mod', [pop('add', [d, int(6)], 'int'), int(7)], 'int');
       // (11: Monday 1 to Sunday 7, as 2: Power BI's WEEKDAY(DATE(2024, 1, 1), 11) is 1.)
-      return caseOf([[cond('or', [cond('eq', [cast(q, 'int'), int(2)]), cond('eq', [cast(q, 'int'), int(11)])]), pop('add', [monday, int(1)], 'int')], [cond('eq', [cast(q, 'int'), int(3)]), monday]], pop('add', [d, int(1)], 'int'), 'int');
+      // 12 to 17: Tuesday 1 .. Sunday 1 (Power BI: WEEKDAY(DATE(2024, 1, 1), 12) is 7, 17 is 2); any
+      // other type DAX's error (WEEKDAY(DATE(2024, 1, 1), 4) raises).
+      const k = cast(q, 'int');
+      const from = call('mod', [pop('add', [pop('sub', [monday, pop('sub', [k, int(11)], 'int')], 'int'), int(7)], 'int'), int(7)], 'int');
+      return caseOf([
+        [cond('eq', [k, int(1)]), pop('add', [d, int(1)], 'int')],
+        [cond('eq', [k, int(2)]), pop('add', [monday, int(1)], 'int')],
+        [cond('eq', [k, int(3)]), monday],
+        [cond('and', [cond('ge', [k, int(11)]), cond('le', [k, int(17)])]), pop('add', [from, int(1)], 'int')],
+      ], error("An argument of function 'WEEKDAY' has the wrong data type or has an invalid value.", 'int'), 'int');
     }
     // DATE: a year below 100 is that many years after 1900 (DATE(-1, 1, 1) is 1899-01-01); months past 12 or before 1 roll into the years around,
     // days past the month's end into the months after. A day before 1, or a year past 9999, is

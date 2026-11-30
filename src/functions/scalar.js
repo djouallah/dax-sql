@@ -330,15 +330,16 @@ const noSubstrait = (name, what) => () => { throw unsupported(`${name} (Substrai
 const duckOr = (name, what, build) => (c, args, env) => (c.options.duckdbSemantics ? build(c, args, env) : noSubstrait(name, what)());
 const rangeError = name => `An argument of function '${name}' has the wrong data type or the result is too large or too small`;
 // UNICHAR of a number rounded to a whole one (UNICHAR(65.9) is "B"); a code outside 1 to 0x10FFFF
-// is DAX's error. Of a constant, the character, written as text.
+// is DAX's error, and so is a number below 1 before it is rounded (Power BI: UNICHAR(0.6) raises).
+// Of a constant, the character, written as text.
 function unicharOf(c, args, env) {
-  const x = args[0] && whole(s(c, args[0], env));
-  if (x?.k === 'lit' && typeof x.v === 'number') {
-    if (x.v >= 1 && x.v <= 0x10ffff) return ir.lit(String.fromCodePoint(x.v), 'string');
+  const raw = args[0] && s(c, args[0], env), x = raw && whole(raw);
+  if (x?.k === 'lit' && typeof x.v === 'number' && raw.k === 'lit' && typeof raw.v === 'number') {
+    if (raw.v >= 1 && x.v <= 0x10ffff) return ir.lit(String.fromCodePoint(x.v), 'string');
     return ir.fn('error', [ir.lit(rangeError('UNICHAR'), 'string')], 'string');
   }
   if (!c.options.duckdbSemantics) return noSubstrait('UNICHAR', 'the character of a code')();
-  const bad = ir.op('or', ir.op('lt', x, ir.lit(1)), ir.op('gt', x, ir.lit(0x10ffff)));
+  const bad = ir.op('or', ir.op('lt', raw, ir.lit(1)), ir.op('gt', x, ir.lit(0x10ffff)));
   return guard('UNICHAR', bad, ir.fn('dax_unichar', [x], 'string', { strict: true }));
 }
 // GCD and LCM of numbers rounded to whole ones (Power BI: GCD(24.9, 36) is 1), a blank 0; a

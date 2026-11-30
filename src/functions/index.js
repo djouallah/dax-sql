@@ -23,7 +23,7 @@ export const MODIFIERS = new Map(Object.entries(tableFns.modifiers));
 // test/errors.test.js calls every function with too few, and with each kind of argument.
 const AT_LEAST = {
   1: [
-    'SWITCH', 'COALESCE', 'ISBLANK', 'ERROR', 'ISERROR', 'SQRT', 'LN', 'LOG10', 'EXP', 'ISNUMBER', 'ISTEXT', 'ISNONTEXT',
+    'SWITCH', 'COALESCE', 'UNICHAR', 'APPROXIMATEDISTINCTCOUNT', 'ISBLANK', 'ERROR', 'ISERROR', 'SQRT', 'LN', 'LOG10', 'EXP', 'ISNUMBER', 'ISTEXT', 'ISNONTEXT',
     'ISLOGICAL', 'ISEVEN', 'ISODD', 'ABS', 'LOG', 'ROUND', 'ROUNDUP', 'ROUNDDOWN', 'INT', 'TRUNC',
     'ISBOOLEAN', 'ISSTRING', 'ISDATETIME', 'ISINT64', 'ISINTEGER', 'ISDOUBLE', 'ISDECIMAL', 'ISCURRENCY', 'ISNUMERIC',
     'CEILING', 'FLOOR', 'ISO.CEILING', 'FACT', 'EVEN', 'ODD', 'CONVERT', 'CURRENCY', 'VALUE',

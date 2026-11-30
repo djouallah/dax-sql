@@ -30,7 +30,13 @@ function geomean(iterator) {
     arity(iterator ? 'GEOMEANX' : 'GEOMEAN', args, iterator ? 2 : 1);
     const col = iterator ? null : c.modelColumn(args[0], env);
     const src = col ? c.scan(col.table, env.ctx) : c.table(args[0], env), row = ir.rowOf(src);
-    const x = col ? ir.col(row, col) : c.scalar(args[1], c.iter(env, row));
+    let x = col ? ir.col(row, col) : c.scalar(args[1], c.iter(env, row));
+    // A number on some rows and text on others: the text left out, as a blank is (Power BI:
+    // limits-geomeanx-mixed-types).
+    if (x.t === 'variant' && x.k === 'case' && [...x.w.map(w => w[1]), x.e].every(v => ir.isNum(v.t) || v.t === 'string' || v.t === 'blank')) {
+      const num = v => (v.t === 'string' ? ir.lit(null, 'double') : dbl(v));
+      x = ir.kase(x.w.map(([cond, v]) => [cond, num(v)]), num(x.e), 'double');
+    }
     if (x.t === 'variant') throw unsupported('GEOMEANX of a variant expression');
     if (!ir.isNum(x.t)) return ir.lit(null, 'double');
     const log = ir.fn('ln', [x], 'double', { strict: true });

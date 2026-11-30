@@ -167,6 +167,8 @@ export function createCompiler(input, options = {}) {
   // A calculated table: its expression in an empty filter context.
   const tables = new Map();
   const calcTable = table => {
+    // A table the query defines: its expression compiled with the query (Compiler.compile).
+    if (table.queryIr) return table.queryIr;
     let t = tables.get(table);
     if (t === 'busy') throw new DaxError(`calculated table '${table.name}' refers to itself`);
     if (!t) {

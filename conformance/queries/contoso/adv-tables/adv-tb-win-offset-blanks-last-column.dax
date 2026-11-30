@@ -1,0 +1,4 @@
+// note: OFFSET with the blanks argument LAST, ordered by a column, not a measure (OFFSET's FIRST over a measure is an error): an error too, or the previous color
+EVALUATE ADDCOLUMNS(VALUES(Product[Color]),
+    "prev", MAXX(OFFSET(-1, ALL(Product[Color]), ORDERBY(Product[Color], ASC), LAST), Product[Color]))
+ORDER BY Product[Color]

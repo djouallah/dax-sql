@@ -238,6 +238,21 @@ export class Model {
     table.colMap.set(lc(name), col);
     return col;
   }
+  // DEFINE TABLE: a calculated table for the time of one query (as DEFINE COLUMN's columns,
+  // until dropQueryTables), its rows `ir` (the table's expression compiled with the query), its
+  // columns named as the table's.
+  addQueryTable(name, ir) {
+    if (this.tables.has(lc(name))) throw semantic(`DEFINE TABLE: the model has a table '${name}' already`);
+    const strip = s => String(s).replace(/^.*\[(.*)\]$/, '$1');
+    const table = this.addTable({ name, dax: '', columns: ir.cols.map(c => ({ name: strip(c.name), type: c.t })) });
+    table.queryIr = ir;
+    table.calc = true;
+    for (const c of table.columns) c.owner = this;
+    return table;
+  }
+  dropQueryTables(tables) {
+    for (const t of tables) if (this.tables.get(lc(t.name)) === t) this.tables.delete(lc(t.name));
+  }
   dropQueryColumns(cols) {
     for (const col of cols) {
       const t = col.table, i = t.columns.indexOf(col);
@@ -287,7 +302,8 @@ export class Model {
   // one of them crosses relationship `only`, which `state` (a CROSSFILTER) makes filter from its
   // many side to its one side for the query only; null otherwise. Security moves along the
   // relationships as securityState says, and the secured rows of that many side filter its
-  // one side. DAX joins the tables that filter a table as a tree, so a second path is an
+  // one side (either side of a many-to-many one, the other way to the one its security takes).
+  // DAX joins the tables that filter a table as a tree, so a second path is an
   // error: a secured table that filters a fact table is filtered back by it, say. Each path
   // is the list of its tables.
   securityPaths(from, to, state, only) {
@@ -298,7 +314,8 @@ export class Model {
       if (cross === 'both') edges.push({ a: rel.from.table, b: rel.to.table, query: false });
     }
     for (const { rel, active, cross } of state) {
-      if (rel !== only || !active || rel.fromCard !== 'many' || rel.toCard !== 'one' || rel.cross !== 'single') continue;
+      const mm = rel.fromCard === 'many' && rel.toCard === 'many';
+      if (rel !== only || !active || rel.fromCard !== 'many' || rel.toCard !== 'one' && !mm || rel.cross !== 'single') continue;
       if (rel.security === 'both' || cross !== 'both' && cross !== 'reverse') continue;
       edges.push({ a: rel.from.table, b: rel.to.table, query: true });
     }
@@ -308,7 +325,9 @@ export class Model {
       for (const e of edges) {
         if (e.a !== t) continue;
         if (e.b === to) paths.push({ path: [...path, to], query: query || e.query });
-        else if (!path.includes(e.b)) walk(e.b, [...path, e.b], query || e.query);
+        // On past `to` too: a table the role reaches may reach itself again (Category's rows reach
+        // Product, which with Sales-Product both ways reaches Product again through Sales).
+        if (!path.includes(e.b)) walk(e.b, [...path, e.b], query || e.query);
       }
     };
     walk(from, [from], false);

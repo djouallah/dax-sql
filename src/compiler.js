@@ -49,7 +49,7 @@ export class Compiler {
     c.noSplit = this.noSplit;
     c.functions = new Map();
     this.splitOne = false;
-    const queryVars = new Map(), queryTables = new Map(), queryCols = [];
+    const queryVars = new Map(), queryTables = new Map(), queryCols = [], queryDefs = [], addedTables = [];
     const env0 = c.env({ vars: queryVars, queryTables, queryVarsTop: queryVars });
     // A table WITH VISUAL SHAPE and the COLUMNs defined on it are a visual calculation's.
     const visuals = new Map(q.defines.filter(d => d.kind === 'table' && d.shape).map(d => [lc(d.name), []]));
@@ -68,11 +68,15 @@ export class Compiler {
           const name = d.name.toUpperCase();
           if (c.functions.has(name) || SCALAR.has(name) || TABLE.has(name)) throw semantic(`function ${name} is already defined`);
           c.functions.set(name, d);
-        } else if (d.kind === 'var') queryVars.set(lc(d.name), { ast: d.e, env: { ...env0, vars: new Map(queryVars) } });
-        else if (d.kind === 'table') queryTables.set(lc(d.name), { ast: d.e, env: { ...env0, vars: new Map(queryVars) } });
+        } else if (d.kind === 'var') keepFiltersVar(d), queryVars.set(lc(d.name), { ast: d.e, env: { ...env0, vars: new Map(queryVars) } });
+        else if (d.kind === 'table' && d.e.k === 'visualtable') queryTables.set(lc(d.name), { ast: d.e, env: { ...env0, vars: new Map(queryVars) } });
+        // A table the query defines is a table of the model for the query: its columns columns
+        // a filter or a group is on (SUMMARIZECOLUMNS(Bands[Band], ...)), its rows filtered.
+        else if (d.kind === 'table') queryDefs.push([d, new Map(queryVars)]);
         else if (d.kind === 'column') queryCols.push([model.addQueryColumn(model.table(d.table), d.name), d]);
         else throw unsupported(`DEFINE ${d.kind.toUpperCase()}`);
       }
+      for (const [d, vars] of queryDefs) addedTables.push(model.addQueryTable(d.name, c.table(d.e, { ...env0, vars })));
       // A column defined in the query is a calculated column: its expression on a row of its
       // table, in an empty filter context. Unlike the model's, it is computed with the query,
       // so under its row-level security (lower.js).
@@ -95,6 +99,7 @@ export class Compiler {
       return then(evs);
     } finally {
       model.dropQueryColumns(queryCols.map(([col]) => col));
+      model.dropQueryTables(addedTables);
     }
   }
 
@@ -420,9 +425,10 @@ export class Compiler {
   }
 
   // SELECTEDMEASURE(): the measure, as a measure reference (context transition), with the
-  // groups applied that are not yet.
+  // groups applied that are not yet. Outside a calculation item, blank (Power BI: a measure
+  // MEASURE Sales[Self] = SELECTEDMEASURE() is blank in ROW).
   selectedMeasure(env) {
-    if (!env.cg) throw semantic('SELECTEDMEASURE() is only valid in a calculation item');
+    if (!env.cg) return ir.BLANK;
     const ctx = this.transition(env);
     return this.applyGroups(env.cg.measure, { ...env, ctx, rows: [], cg: null, cgApplied: env.cg.applied }, 0);
   }
@@ -634,6 +640,7 @@ export class Compiler {
     const vars = new Map(env.vars);
     let e = { ...env, vars };
     for (const d of defs) {
+      keepFiltersVar(d);
       vars.set(lc(d.name), { ast: d.e, env: { ...e, vars: new Map(vars) } });
     }
     return e;
@@ -908,6 +915,13 @@ export class Compiler {
 
 const GROUPBY_AGGREGATES = new Set(['SUMX', 'AVERAGEX', 'MINX', 'MAXX', 'COUNTX', 'COUNTAX', 'PRODUCTX',
   'STDEVX.S', 'STDEVX.P', 'VARX.S', 'VARX.P']);
+// A variable that is KEEPFILTERS(...) itself: Power BI's error (visuals-between-slicer-keepfilters-
+// filter-all), KEEPFILTERS being a filter argument of CALCULATE or a table a function scans.
+function keepFiltersVar(d) {
+  if (d.e?.k === 'call' && d.e.fn === 'KEEPFILTERS')
+    throw semantic('KEEPFILTERS function can only be used as a top level filter argument of CALCULATE and CALCULATETABLE or with a table argument of a function performing a table scan.');
+}
+
 const BINOPS = { '+': 'add', '-': 'sub', '*': 'mul', '/': 'div', '^': 'pow', '&': 'concat', '=': 'eq', '==': 'eqs',
   '<>': 'ne', '<': 'lt', '<=': 'le', '>': 'gt', '>=': 'ge', '&&': 'and', '||': 'or' };
 const COMPARE = new Set(['eq', 'eqs', 'ne', 'lt', 'le', 'gt', 'ge']);

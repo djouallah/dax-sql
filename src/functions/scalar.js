@@ -73,7 +73,7 @@ function switchFn(c, args, env) {
   let i = 1, ruled = false;
   for (; i + 1 < args.length; i += 2) {
     const v = s(c, args[i], env);
-    const cond = isTrue ? v : ir.op('eq', e, v);
+    const cond = isTrue ? v : ir.op('eqs', e, v);
     const known = settled(cond, args[0], args[i]);
     if (known !== undefined) {
       ruled = holds(known);
@@ -153,6 +153,10 @@ const castTo = t => (c, args, env) => ir.fn('cast', [s(c, args[0], env), ir.lit(
 function date(c, args, env) {
   // Its parts rounded to whole numbers (Power BI: DATE(2024, 2.9, 1.9) is 2024-03-02).
   const a = args.map(x => whole(s(c, x, env)));
+  // 29 February 1900, the day Excel's serials count and DAX's do not: Power BI's error
+  // (adv-fe-data-old-dates-1900-leap).
+  if (a.every(x => x.k === 'lit') && a[0].v === 1900 && a[1].v === 2 && a[2].v === 29)
+    throw semantic(`An argument of function 'DATE' has the wrong data type or the result is too large or too small.`);
   if (a.every(x => x.k === 'lit' && typeof x.v === 'number') && a[2].v >= 1 && a[0].v <= 9999) {
     const d = new Date(Date.UTC(a[0].v, a[1].v - 1, a[2].v));
     if (a[0].v >= 1 && a[0].v <= 9999) return dateLit(d.toISOString().slice(0, 10));

@@ -461,6 +461,10 @@ export class Lowerer {
       } else if (f.kind === 'pred' && D.length === f.cols.length) out.push(this.scalar(f.pred, withRow(scope, f.row, res), blk));
       else out.push(this.relCond(f.kind === 'pred' ? narrow(f, D) : f, D, table, res, scope, state));
     }
+    // The table whose filters reach the scan over each of those edges: a CROSSFILTER that lets a
+    // table's filters in by two of them makes two paths from it, an error (a Returns row's
+    // filter reaches Sales through Product and through Date with both relationships both ways).
+    const via = new Map();
     for (const name of exp.keys()) {
       for (const e of this.model.inbound(this.model.table(name), state)) {
         const X = e.there.table;
@@ -468,6 +472,11 @@ export class Lowerer {
         const skip = new Set([...(excluded ?? []), ...exp.keys()]);
         if (!this.unsecured(() => this.scanBlock(X, ctx, scope, skip)).where.length) continue;
         this.securityTree(this.model.table(name), e.rel, state);
+        const query = state.find(s => s.rel === e.rel)?.cross !== e.rel.cross, seen = via.get(X.name);
+        if (seen && seen.name !== name && (seen.query || query)) {
+          throw new AmbiguousSecurityPath(`DAX: there are ambiguous paths between '${table.name}' and '${X.name}': '${table.name}'->'${seen.name}'->'${X.name}' and '${table.name}'->'${name}'->'${X.name}'`);
+        }
+        if (!seen) via.set(X.name, { name, query });
         const sb = this.scanBlock(X, ctx, scope, skip);
         sb.setOut([{ name: 'k', lineage: null }], [sb.res.meta(e.there)]);
         const sub = sb.render(), k = sub.list[0].expr, here = res.meta(e.here);
@@ -1529,6 +1538,9 @@ class Fusion {
       block.late.push({ kind: 'inner', rel: m.rel, on: P.and(on), mapping: true });
     }
     const keyList = [...keys].sort((a, b) => a - b);
+    // A key the scan's row does not reach (a calculated column of Product, a Budget scan mapped to
+    // Category by TREATAS): not fused, the aggregate is its own.
+    if (keyList.some(i => !keyExpr.has(i) && !lw.isolated(() => block.res.reaches(this.keyCols[i])))) return null;
     const keyExprs = lw.isolated(() => [...keyList.map(i => keyExpr.get(i) ?? block.res.meta(this.keyCols[i])), ...outer.map(o => block.res.meta(o.col)), ...byOuter.map(o => o.expr)]);
     const c = canon(block.body(), true);
     const outerSig = [...outer.map(o => `${o.col.table.name}.${o.col.name}=${text(o.val, new Map())}`), ...byOuter.map(o => `~${text(o.val, new Map())}`)].join(',');
@@ -2426,6 +2438,16 @@ class Res {
       if (path?.length && this.own(path[0].from) != null) return this.via(path, m);
     }
     throw semantic(`'${m.table.name}'[${m.name}] cannot be reached from this row`);
+  }
+  // Whether meta(m) finds the column (joining nothing).
+  reaches(m) {
+    const has = y => (this instanceof ScanRes ? y.table === this.table : this.own(y) != null);
+    if (has(m)) return true;
+    for (const t of this.anchors()) {
+      const path = this.lw.model.expand(t, this.state, null, true).get(m.table.name);
+      if (path?.length && has(path[0].from)) return true;
+    }
+    return false;
   }
   // Through the joins of `path` to column m of its last table; a foreign key stands for the key
   // it references when the model is assumed whole (assumeIntegrity: no orphan key).

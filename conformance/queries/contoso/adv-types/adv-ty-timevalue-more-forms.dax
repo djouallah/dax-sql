@@ -1,0 +1,2 @@
+// note: TIMEVALUE of a date and time, of hours alone with AM, of seconds with PM, of a time past 24 hours, and of a date alone
+EVALUATE ROW("a", IFERROR(TIMEVALUE("2024-01-01 13:45"), BLANK()), "b", IFERROR(TIMEVALUE("3 PM"), BLANK()), "c", IFERROR(TIMEVALUE("1:02:03 PM"), BLANK()), "d", IFERROR(TIMEVALUE("25:00"), BLANK()), "e", IFERROR(TIMEVALUE("2024-01-01"), BLANK()), "f", IFERROR(TIMEVALUE("13:45:00"), BLANK()))

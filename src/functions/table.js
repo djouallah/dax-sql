@@ -511,6 +511,14 @@ function dataTable(c, args, env) {
 function series(c, args, env) {
   const start = c.scalar(args[0], env), end = c.scalar(args[1], env), step = args[2] ? c.scalar(args[2], env) : ir.lit(1);
   if (step.k === 'lit' && typeof step.v === 'number' && step.v <= 0) throw semantic('GenerateSeries function cannot have an IncrementValue less than or equal to zero');
+  // Of dates: dates and times, the series of their serial numbers (a step of 0.5 is half a day).
+  const isDate = x => x.t === 'datetime' || x.t === 'date';
+  if (isDate(start) || isDate(end)) {
+    const num = x => (isDate(x) ? ir.fn('date_serial', [x], 'double', { strict: true }) : x);
+    const days = { k: 'series', start: num(start), end: num(end), step, cols: [{ name: 'Value', lineage: null, t: 'double' }], base: null };
+    const row = ir.rowOf(days);
+    return ir.project(days, row, [{ name: 'Value', expr: ir.fn('serial_date', [ir.col(row, 0)], 'datetime', { strict: true }), lineage: null, t: 'datetime' }]);
+  }
   const t = [start, end, step].every(x => x.t === 'int') ? 'int' : 'double';
   return { k: 'series', start, end, step, cols: [{ name: 'Value', lineage: null, t }], base: null };
 }

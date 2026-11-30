@@ -1,0 +1,2 @@
+// note: UNICHAR of a code with a half (65.5, 66.5) and of a fraction below 1: rounded away from zero, to even, or cut
+EVALUATE ROW("a", IFERROR(UNICHAR(65.5), "err"), "b", IFERROR(UNICHAR(66.5), "err"), "c", IFERROR(UNICHAR(0.6), "err"), "d", IFERROR(UNICHAR(1114112), "err"))

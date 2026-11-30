@@ -13,12 +13,12 @@ const g15 = v => `CAST(printf('%.15g', CAST(${v} AS DOUBLE)) AS DOUBLE)`;
 // The forms of a date as text, after ISO's (strptime takes a month or a day of one digit).
 const EN_US_DATES = ['%m/%d/%Y', '%m/%d/%Y %I:%M:%S %p', '%m/%d/%Y %I:%M %p', '%m/%d/%Y %H:%M:%S', '%m/%d/%Y %H:%M',
   '%B %d, %Y', '%b %d, %Y', '%B %d, %Y %I:%M:%S %p', '%B %d, %Y %I:%M %p', '%B %d, %Y %H:%M:%S', '%B %d, %Y %H:%M',
-  '%d %B %Y', '%d %b %Y', '%B %Y', '%b %Y'];
+  '%d %B %Y', '%d %b %Y', '%B %Y', '%b %Y', '%d-%B-%Y', '%d-%b-%Y', '%Y/%m/%d', '%Y/%m/%d %H:%M:%S', '%Y/%m/%d %H:%M', '%Y-%m-%d'];
 
 export class DuckDBDialect extends Dialect {
   name = 'duckdb';
   // The plan's defined functions DuckDB has its own of (FORMAT's, UNICODE: unicode()).
-  nativeFns = new Set(['format_number', 'format_date', 'unicode', 'exact']);
+  nativeFns = new Set(['format_number', 'format_date', 'unicode', 'exact', 'parse_datetime']);
   materialized = 'MATERIALIZED ';
 
   type(t) { return t === 'double' ? 'DOUBLE' : super.type(t); }
@@ -118,6 +118,10 @@ export class DuckDBDialect extends Dialect {
       case 'even': return `CAST(sign(${x}) * ceil(abs(${x}) / 2) * 2 AS BIGINT)`;
       case 'odd': return `CAST(sign(${x}) * (ceil((abs(${x}) + 1) / 2) * 2 - 1) AS BIGINT)`;
       case 'value': return `CAST(${x} AS DOUBLE)`;
+      // Text as a date and time: ISO, or as en-US writes one (3/5/2024, March 5, 2024, 29-Feb-2024,
+      // with a time); a blank where it is none (the plan raises DAX's error there).
+      case 'parse_datetime':
+        return `[COALESCE(TRY_CAST(dax_d AS TIMESTAMP), try_strptime(dax_d, [${EN_US_DATES.map(f => `'${f}'`).join(', ')}])) FOR dax_d IN [trim(${x})]][1]`;
       case 'cast': {
         const t = JSON.parse(y.replace(/^'|'$/g, '"'));
         // Text as a date: ISO, or as en-US writes one (3/5/2024, March 5, 2024, with a time).
@@ -129,7 +133,13 @@ export class DuckDBDialect extends Dialect {
       case 'left': return `left(${x}, ${y ?? 1})`;
       case 'right': return `right(${x}, ${y ?? 1})`;
       case 'mid': return `substring(${x}, ${y}, ${z})`;
-      case 'len': return `length(${x})`;
+      // In UTF-16 code units, as DAX counts: a character past U+FFFF is two (LEN of an emoji is
+      // 2). Only a text with a character of four bytes in UTF-8 (three more than its count of
+      // characters, at least) is searched for them.
+      case 'len': {
+        const n = v => `(length(${v}) + CASE WHEN strlen(${v}) - length(${v}) >= 3 THEN length(regexp_replace(${v}, '[^\\x{10000}-\\x{10FFFF}]', '', 'g')) ELSE 0 END)`;
+        return /^[\w."]+$/.test(x) ? n(x) : `[${n('dax_l')} FOR dax_l IN [${x}]][1]`;
+      }
       case 'upper': return `upper(${x})`;
       case 'lower': return `lower(${x})`;
       case 'trim': return `regexp_replace(trim(${x}), ' {2,}', ' ', 'g')`;
@@ -155,7 +165,8 @@ export class DuckDBDialect extends Dialect {
       case 'rept': return `repeat(${x}, CAST(${y} AS INTEGER))`;
       case 'exact': return `(COALESCE(${x}, '') = COALESCE(${y}, ''))`;
       case 'unichar': return `chr(CAST(${x} AS INTEGER))`;
-      case 'unicode': return `unicode(${x})`;
+      // Of "", a blank (DuckDB's is -1).
+      case 'unicode': return `NULLIF(unicode(${x}), -1)`;
       case 'containsstring': return `contains(lower(COALESCE(${x}, '')), lower(COALESCE(${y}, '')))`;
       case 'containsstringexact': return `contains(COALESCE(${x}, ''), COALESCE(${y}, ''))`;
       // A path's items: "" is a path of none, and a blank path's length is blank; a position past
@@ -202,7 +213,8 @@ export class DuckDBDialect extends Dialect {
         if (u === 'week') return `(date_diff('day', CAST(${x} AS DATE) - CAST(dayofweek(${x}) AS INTEGER), CAST(${y} AS DATE) - CAST(dayofweek(${y}) AS INTEGER)) // 7)`;
         return `date_diff('${u}', ${x}, ${y})`;
       }
-      case 'start_of': return `CAST(date_trunc('${unit(y).toLowerCase()}', ${x}) AS DATE)`;
+      // (Of a blank constant, the error IFERROR takes out of DATEVALUE's: DuckDB types no NULL.)
+      case 'start_of': return x === 'NULL' ? 'CAST(NULL AS DATE)' : `CAST(date_trunc('${unit(y).toLowerCase()}', ${x}) AS DATE)`;
       case 'end_of': {
         const u = unit(y);
         if (u === 'MONTH') return `last_day(${x})`;

@@ -1,0 +1,2 @@
+// note: DATEVALUE of a day before a month name, a month name without a comma, dots, a two-digit year, a time alone and a number
+EVALUATE ROW("a", IFERROR(DATEVALUE("1 March 2024"), BLANK()), "b", IFERROR(DATEVALUE("March 5 2024"), BLANK()), "c", IFERROR(DATEVALUE("05.03.2024"), BLANK()), "d", IFERROR(DATEVALUE("3/5/24"), BLANK()), "e", IFERROR(DATEVALUE("12:30"), BLANK()), "f", IFERROR(DATEVALUE("45292"), BLANK()))

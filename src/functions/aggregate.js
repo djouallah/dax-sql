@@ -168,7 +168,9 @@ function medianX(c, args, env) {
 // SF1 parted on 79 groups of tpcds fuzz-0013 so).
 const average = make => (c, args, env) => {
   const x = make('avg', dbl)(c, args, env);
-  if (x.arg.t !== 'decimal') return x;
+  // Of dates: the average of their serial numbers (a time-only column's is a fraction of a day).
+  if (x.arg && (x.arg.t === 'datetime' || x.arg.t === 'date')) return { ...x, arg: ir.fn('date_serial', [x.arg], 'double', { strict: true }) };
+  if (x.arg?.t !== 'decimal') return x;
   return ir.op('div', { ...x, fn: 'sum', t: 'decimal' }, { ...x, fn: 'count', t: 'int' });
 };
 

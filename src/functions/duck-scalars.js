@@ -22,7 +22,12 @@ export const duckScalars = Object.fromEntries(Object.entries(arities).map(([name
     const holidays = ir.agg('dcountnb', src, row, ir.kase([[when, date]], ir.BLANK, date.t), 'int');
     return ir.fn('dax_networkdays', [...a, holidays], 'int');
   }
-  return ir.fn(`dax_${name.toLowerCase()}`, a, name === 'TIMEVALUE' ? 'datetime' : name.startsWith('BIT') || name === 'NETWORKDAYS' ? 'int' : 'double');
+  if (name === 'TIMEVALUE') {
+    // A text that is no time (24:00, 14:30:15.5): DAX's error (the function a blank there).
+    const v = ir.fn('dax_timevalue', a, 'datetime'), blank = x => ir.fn('isblank', [x], 'bool', { nn: true });
+    return ir.kase([[ir.op('and', ir.op('not', blank(a[0])), blank(v)), ir.fn('error', [ir.lit('DAX: Cannot convert value of type Text to type Date', 'string')], 'datetime')]], v, 'datetime');
+  }
+  return ir.fn(`dax_${name.toLowerCase()}`, a, name.startsWith('BIT') || name === 'NETWORKDAYS' ? 'int' : 'double');
 }]));
 
 duckScalars.EVALUATEANDLOG = (c, args, env) => {

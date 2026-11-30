@@ -1,0 +1,2 @@
+// note: GCD and LCM of a blank, and of numbers with a half: whether a blank is 0 and a half rounds away from zero, to even or is cut
+EVALUATE ROW("gcd blank", IFERROR(GCD(BLANK(), 6), -1), "lcm blank", IFERROR(LCM(BLANK(), 6), -1), "gcd half", IFERROR(GCD(2.5, 6), -1), "gcd half 2", IFERROR(GCD(3.5, 14), -1), "gcd neg", IFERROR(GCD(-0.4, 6), -1))

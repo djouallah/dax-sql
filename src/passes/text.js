@@ -50,7 +50,10 @@ export function definitions(bind) {
     const e0 = bind(cast(call('floor', [call('log10', [caseOf([[eq(a, D(0)), D(1)]], a, 'double')], 'double')], 'double'), 'int'), 'e0');
     // |v|'s 15 digits as a whole number, and the exponent after rounding (999.99999999999999 is
     // 1000): 10^14 <= M < 10^15.
-    const m0 = bind(cast(call('round', [pop('mul', [a, call('power', [D(10), sub(I(14), e0)], 'double')], 'double'), I(0)], 'double'), 'int'), 'm0');
+    // (10^k in two factors past 10^300: of a subnormal, 1E-320, 10^k is past a double's range.)
+    const k14 = sub(I(14), e0), h = call('least', [k14, I(300)], 'int');
+    const scaled = pop('mul', [pop('mul', [a, call('power', [D(10), sub(k14, h)], 'double')], 'double'), call('power', [D(10), h], 'double')], 'double');
+    const m0 = bind(cast(call('round', [scaled, I(0)], 'double'), 'int'), 'm0');
     const carry = bind(ge(m0, I(1e15)), 'carry');
     const M = bind(caseOf([[carry, I(1e14)]], m0, 'int'), 'm');
     const ex = bind(add(e0, caseOf([[carry, I(1)]], I(0), 'int')), 'ex');

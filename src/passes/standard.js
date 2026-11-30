@@ -368,6 +368,70 @@ const fromSerial = n => {
   return call('add_microseconds', [Z0, cast(call('round', [pop('mul', [days, MICRO], 'double'), int(0)], 'double'), 'int')], 'datetime');
 };
 const dow = v => call('extract_dow', [v], 'int');   // Sunday 0 .. Saturday 6
+// IFERROR(value, alternative) and ISERROR(value): the value lowered as one expression (nothing
+// bound below it), then split in two: the value with each of DAX's errors in it a blank, and
+// the condition under which an error is reached (a CASE takes only the branch its conditions
+// choose). A value whose errors are in a relation inside it (a subquery) cannot be split: it
+// stays as it is, an error failing the query.
+function tryOf(x) {
+  const outer = [lets, seen];
+  let v;
+  lets = null; seen = null;
+  try { v = L(x.a[0]); } finally { [lets, seen] = outer; }
+  const sp = split(v);
+  if (x.name === 'iserror') return sp ? sp.err : lit(false, 'bool');
+  if (!sp || isFalse(sp.err)) return sp ? sp.v : v;
+  return caseOf([[sp.err, L(x.a[1])]], sp.v, x.t);
+}
+const FALSE = lit(false, 'bool'), TRUE = lit(true, 'bool');
+const isFalse = e => e.k === 'lit' && e.v === false;
+const orElse = (a, b) => (isFalse(a) ? b : isFalse(b) ? a : cond('or', [a, b]));
+const isError = e => e?.k === 'pop' && e.op === 'call' && e.name === 'error';
+function holdsError(e, met = new Set()) {
+  if (!e || typeof e !== 'object' || met.has(e)) return false;
+  met.add(e);
+  if (isError(e)) return true;
+  return Object.values(e).some(v => holdsError(v, met));
+}
+function split(e) {
+  if (!e || typeof e !== 'object' || e.k === 'lit' || e.k === 'ref') return { v: e, err: FALSE };
+  if (isError(e)) return { v: lit(null, e.t), err: TRUE };
+  if (e.k === 'case') {
+    const w = [], errs = [];
+    for (const [c, val] of e.w) {
+      const sc = split(c), sv = split(val);
+      if (!sc || !sv) return null;
+      if (!isFalse(sc.err)) errs.push([sc.err, TRUE]);
+      errs.push([sc.v, sv.err]);
+      w.push([sc.v, sv.v]);
+    }
+    const se = split(e.e ?? lit(null, e.t));
+    if (!se) return null;
+    const none = errs.every(([, v]) => isFalse(v)) && isFalse(se.err);
+    return { v: { ...e, w, e: se.v }, err: none ? FALSE : { k: 'case', w: errs, e: se.err, t: 'bool', nn: true } };
+  }
+  if (e.k === 'pop') {
+    const parts = e.a.map(split);
+    if (parts.some(q => !q)) return null;
+    let err = FALSE;
+    // COALESCE takes an argument only when those before it are blank.
+    if (e.op === 'coalesce') {
+      for (let i = parts.length - 1; i >= 0; i--) err = i === parts.length - 1 ? parts[i].err : orElse(parts[i].err, isFalse(err) ? FALSE : cond('and', [cond('isnull', [parts[i].v]), err]));
+    } else for (const q of parts) err = orElse(err, q.err);
+    return { v: { ...e, a: parts.map(q => q.v) }, err };
+  }
+  return holdsError(e) ? null : { v: e, err: FALSE };
+}
+// The values a function of DAX's has no result for: its error (SQL gives NaN or infinity).
+const outside = (v, lo, hi) => cond('or', [cond('lt', [v, lit(lo, 'double')]), cond('gt', [v, lit(hi, 'double')])]);
+const DOMAIN = {
+  dax_asin: v => outside(v, -1, 1), dax_acos: v => outside(v, -1, 1),
+  dax_cot: v => cond('eq', [v, int(0)]), dax_coth: v => cond('eq', [v, int(0)]),
+  dax_atanh: v => cond('ge', [call('abs', [v], 'double'), int(1)]), dax_acoth: v => cond('le', [call('abs', [v], 'double'), int(1)]),
+  dax_acosh: v => cond('lt', [v, int(1)]),
+};
+const domainError = (name, bad, v, t) => caseOf([[bad, error(`DAX: An argument of function '${name}' has the wrong data type or the result is too large or too small`, t)]], v, t);
+
 // A SEARCH pattern as a regular expression: ? any one character, * any run of them, ~ the
 // character after it as itself; the rest as themselves.
 const wildcard = p => {
@@ -406,8 +470,12 @@ function weeknum(d, type) {
 }
 
 function fn(x) {
+  if (x.name === 'iferror' || x.name === 'iserror') return tryOf(x);
   const a = x.a.map(v => L(v));
-  if (x.name.startsWith('dax_')) return call(x.name, a, x.t, x.nn);
+  if (x.name.startsWith('dax_')) {
+    const v = call(x.name, a, x.t, x.nn), bad = DOMAIN[x.name]?.(a[0]);
+    return bad ? domainError(x.name.slice(4).toUpperCase(), bad, v, x.t) : v;
+  }
   const keep = () => ({ ...x, a });
   const T = i => asText(a[i]);
   const [p, q, s] = a;
@@ -420,7 +488,7 @@ function fn(x) {
     case 'today': case 'now': case 'utctoday': case 'utcnow': return call(x.name, [], 'datetime', true);
     // REPT of the count rounded (REPT("ab", 2.7) is "ababab"), FACT of the number's whole part
     // (FACT(5.9) is 120): Power BI's (contoso/functions/functions-fact-rept).
-    case 'rept': return call('rept', [T(0), cast(halfAway(q), 'int')], 'string');
+    case 'rept': return domainError('REPT', cond('lt', [q, int(0)]), call('rept', [T(0), cast(halfAway(q), 'int')], 'string'), 'string');
     case 'fact': return call('fact', [cast(call('trunc', [p], 'double'), 'int')], 'int');
     // EVEN and ODD: away from zero, to the next even or odd whole number (ODD(0) is 1).
     case 'even': return cast(pop('mul', [pop('mul', [call('sign', [p], 'double'), call('ceil', [pop('div', [call('abs', [p], 'double'), int(2)], 'double')], 'double')], 'double'), int(2)], 'double'), 'int');
@@ -477,7 +545,8 @@ function fn(x) {
       return cond(x.name === 'iseven' ? 'eq' : 'ne', [call('mod', [n, lit(2, 'int')], 'int'), lit(0, 'int')]);
     }
     case 'abs': case 'sign': case 'sqrt': case 'exp': case 'ln': case 'log10': case 'power': return call(x.name, a, x.t);
-    case 'log': return pop('div', [call('ln', [p], 'double'), call('ln', [q], 'double')], 'double');
+    // To base 10, log10's (exact at powers of ten: LOG(1000) is 3).
+    case 'log': return q.k === 'lit' && q.v === 10 ? call('log10', [p], 'double') : pop('div', [call('ln', [p], 'double'), call('ln', [q], 'double')], 'double');
     // DAX's MOD: the sign of the divisor.
     case 'mod': {
       // Whole operands stay whole: a double quotient loses the low bit of a key past 2^53.
@@ -554,11 +623,11 @@ function fn(x) {
       const d = dow(p), monday = call('mod', [pop('add', [d, int(6)], 'int'), int(7)], 'int');
       return caseOf([[cond('eq', [cast(q, 'int'), int(2)]), pop('add', [monday, int(1)], 'int')], [cond('eq', [cast(q, 'int'), int(3)]), monday]], pop('add', [d, int(1)], 'int'), 'int');
     }
-    // DATE: a year 0 to 99 is 1900 on; months past 12 or before 1 roll into the years around,
+    // DATE: a year below 100 is that many years after 1900 (DATE(-1, 1, 1) is 1899-01-01); months past 12 or before 1 roll into the years around,
     // days past the month's end into the months after. A day before 1, or a year past 9999, is
     // DAX's error (Power BI's answers: DATE(2024, 3, 0) and DATE(10000, 1, 1) raise).
     case 'date': {
-      const y = caseOf([[cond('and', [cond('ge', [cast(p, 'int'), int(0)]), cond('le', [cast(p, 'int'), int(99)])]), pop('add', [cast(p, 'int'), int(1900)], 'int')]], cast(p, 'int'), 'int');
+      const y = caseOf([[cond('le', [cast(p, 'int'), int(99)]), pop('add', [cast(p, 'int'), int(1900)], 'int')]], cast(p, 'int'), 'int');
       const v = call('add_days', [call('add_months', [call('make_date', [y, int(1), int(1)], 'date'), pop('sub', [cast(q, 'int'), int(1)], 'int')], 'date'), pop('sub', [cast(s, 'int'), int(1)], 'int')], 'date');
       const bad = [...(s.k === 'lit' && s.v >= 1 ? [] : [cond('lt', [cast(s, 'int'), int(1)])]), ...(p.k === 'lit' && p.v <= 9999 ? [] : [cond('gt', [cast(p, 'int'), int(9999)])])];
       return bad.length ? caseOf(bad.map(b => [b, error("DAX: An argument of function 'DATE' has the wrong data type or the result is too large or too small", 'date')]), v, 'date') : v;
@@ -574,11 +643,18 @@ function fn(x) {
     case 'serial_date': return fromSerial(p);
     case 'roundup': { const k = call('power', [int(10), q], 'double'); return pop('div', [pop('mul', [call('sign', [p], 'int'), call('ceil', [g15(pop('mul', [call('abs', [p], 'double'), k], 'double'))], 'double')], 'double'), k], 'double'); }
     case 'rounddown': case 'trunc': { const k = call('power', [int(10), q], 'double'); return pop('div', [call('trunc', [g15(pop('mul', [p, k], 'double'))], 'double'), k], 'double'); }
+    // CEILING and FLOOR to a multiple: of 0, 0; a positive number to a negative multiple, DAX's error.
     case 'ceiling': case 'floor': {
       const f = x.name === 'ceiling' ? 'ceil' : 'floor';
-      return q ? pop('mul', [call(f, [g15(pop('div', [p, q], 'double'))], 'double'), q], 'double') : call(f, [p], 'double');
+      if (!q) return call(f, [p], 'double');
+      const v = caseOf([[cond('eq', [q, int(0)]), lit(0, 'double')]], pop('mul', [call(f, [g15(pop('div', [p, q], 'double'))], 'double'), q], 'double'), 'double');
+      return domainError(x.name.toUpperCase(), cond('and', [cond('gt', [p, int(0)]), cond('lt', [q, int(0)])]), v, 'double');
     }
-    case 'mround': return pop('mul', [halfAway(pop('div', [p, q], 'double')), q], 'double');
+    // MROUND to 0 is 0; a number and a multiple of different signs, DAX's error.
+    case 'mround': {
+      const v = caseOf([[cond('eq', [q, int(0)]), lit(0, 'double')]], pop('mul', [halfAway(pop('div', [p, q], 'double')), q], 'double'), 'double');
+      return domainError('MROUND', cond('lt', [pop('mul', [call('sign', [p], 'int'), call('sign', [q], 'int')], 'int'), int(0)]), v, 'double');
+    }
     // FORMAT: a number or a date by a pattern (parsed: its sections, digits, separators, the
     // names of days and months), as text; COMBINEVALUES: values joined by a separator.
     // FORMAT: the pattern (parsed, as JSON) written out as standard functions (text.js).

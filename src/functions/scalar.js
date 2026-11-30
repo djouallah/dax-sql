@@ -290,7 +290,23 @@ function unichar(c, args, env) {
   return noSubstrait('UNICHAR', 'the character of a code')();
 }
 function error(c, args, env) { return ir.fn('error', [s(c, args[0], env)], 'variant'); }
-function ifError(c, args, env) { return s(c, args[0], env); }   // SQL has no error values: the value
+// A value DAX's function has no result for (a square root of a negative number, a logarithm
+// of 0): its error, where SQL would give NaN or infinity.
+function guard(name, bad, v) {
+  return ir.kase([[bad, ir.fn('error', [ir.lit(`An argument of function '${name}' has the wrong data type or the result is too large or too small`, 'string')], v.t)]], v, v.t);
+}
+const domain = (name, bad) => (c, args, env) => {
+  const x = s(c, args[0], env);
+  return guard(name.toUpperCase(), bad(x), ir.fn(name, [x], 'double', { strict: true }));
+};
+// IFERROR and ISERROR: the value and its errors split where it is lowered (passes/standard.js).
+function ifError(c, args, env) {
+  const x = s(c, args[0], env), alt = s(c, args[1], env);
+  // An ERROR() has no type of its own: the alternative's.
+  if (x.k === 'fn' && x.name === 'error') return alt;
+  return ir.fn('iferror', [x, alt], x.t === alt.t || alt.t === 'blank' ? x.t : x.t === 'blank' ? alt.t : ir.unify([x.t, alt.t]));
+}
+function isError(c, args, env) { return ir.fn('iserror', [s(c, args[0], env)], 'bool', { nn: true }); }
 function isType(test) { return (c, args, env) => ir.lit(test(s(c, args[0], env).t)); }
 function user(c) {
   const u = c.options.user;
@@ -302,7 +318,7 @@ export const scalar = {
   IF: iff, 'IF.EAGER': iff, SWITCH: switchFn, AND: logical('and'), OR: logical('or'),
   NOT: (c, args, env) => ir.op('not', s(c, args[0], env)),
   TRUE: () => ir.TRUE, FALSE: () => ir.FALSE, BLANK: blankFn,
-  COALESCE: coalesce, DIVIDE: divide, ISBLANK: isBlank, ERROR: error, IFERROR: ifError, ISERROR: () => ir.FALSE,
+  COALESCE: coalesce, DIVIDE: divide, ISBLANK: isBlank, ERROR: error, IFERROR: ifError, ISERROR: isError,
   ISNUMBER: isType(t => ir.isNum(t) || t === 'datetime'), ISTEXT: isType(t => t === 'string'), ISNONTEXT: isType(t => t !== 'string'),
   ISLOGICAL: isType(t => t === 'bool'), ISBOOLEAN: isType(t => t === 'bool'), ISSTRING: isType(t => t === 'string'),
   ISDATETIME: isType(t => t === 'datetime' || t === 'date'), ISINT64: isType(t => t === 'int'), ISINTEGER: isType(t => t === 'int'),
@@ -310,12 +326,18 @@ export const scalar = {
   ISNUMERIC: isType(t => ir.isNum(t)), ISEVEN: plain('iseven', 'bool'), ISODD: plain('isodd', 'bool'),
   USERNAME: user, USERPRINCIPALNAME: user,
   // math
-  ABS: plain('abs', first, { numeric: true }), SIGN: plain('sign', 'int'), SQRT: plain('sqrt', 'double'), EXP: plain('exp', 'double'),
-  LN: plain('ln', 'double'), LOG: (c, args, env) => ir.fn('log', [s(c, args[0], env), opt(c, args[1], env, ir.lit(10))], 'double', { strict: true }),
-  LOG10: plain('log10', 'double'), POWER: plain('power', 'double', { arity: 2 }), MOD: plain('mod', both, { arity: 2 }),
+  ABS: plain('abs', first, { numeric: true }), SIGN: plain('sign', 'int'), SQRT: domain('sqrt', x => ir.op('lt', x, ir.lit(0))),
+  EXP: (c, args, env) => ir.fn('exp', [ir.fn('coalesce', [s(c, args[0], env), ir.lit(0)], 'double', { nn: true })], 'double', { nn: true }),
+  LN: domain('ln', x => ir.op('le', x, ir.lit(0))),
+  LOG: (c, args, env) => {
+    const x = s(c, args[0], env), b = opt(c, args[1], env, ir.lit(10));
+    return guard('LOG', ir.op('or', ir.op('le', x, ir.lit(0)), ir.op('or', ir.op('le', b, ir.lit(0)), ir.op('eq', b, ir.lit(1)))), ir.fn('log', [x, b], 'double', { strict: true }));
+  },
+  LOG10: domain('log10', x => ir.op('le', x, ir.lit(0))), POWER: plain('power', 'double', { arity: 2 }), MOD: plain('mod', both, { arity: 2 }),
   QUOTIENT: plain('quotient', 'int', { arity: 2 }), ROUND: round('round'), ROUNDUP: round('roundup'), ROUNDDOWN: round('rounddown'),
   INT: plain('int', 'int', { numeric: true }), TRUNC: round('trunc'), CEILING: plain('ceiling', 'double'), FLOOR: plain('floor', 'double'),
-  'ISO.CEILING': plain('ceiling', 'double'), MROUND: plain('mround', 'double'), PI: () => ir.lit(Math.PI, 'double'),
+  // ISO.CEILING: to the multiple's size, whatever its sign.
+  'ISO.CEILING': (c, args, env) => ir.fn('ceiling', [s(c, args[0], env), ...(args[1] && args[1].k !== 'empty' ? [ir.fn('abs', [s(c, args[1], env)], 'double', { strict: true })] : [])], 'double', { strict: true }), MROUND: plain('mround', 'double'), PI: () => ir.lit(Math.PI, 'double'),
   RAND: noSubstrait('RAND', 'a random number'), RANDBETWEEN: noSubstrait('RANDBETWEEN', 'a random number'),
   GCD: noSubstrait('GCD', 'a greatest common divisor'), LCM: noSubstrait('LCM', 'a least common multiple'), FACT: plain('fact', 'int'), EVEN: plain('even', 'int'), ODD: plain('odd', 'int'),
   CONVERT: convert, CURRENCY: castTo('decimal'), VALUE: plain('value', 'double'), FIXED: fixed,

@@ -105,8 +105,8 @@
   ]
  },
  "adv-fn-amordegrc-coefficients": {
-  "hash": "e1c27078a92345f08d8dc35baad13fce281045b3",
-  "error": "Query (2, 50) An argument of function 'AMORDEGRC' has the wrong data type or the result is too large or too small."
+  "hash": "d7c67adaaf90885e986155eec0571c4c2f4cff8e",
+  "error": "Query (3, 50) An argument of function 'AMORDEGRC' has the wrong data type or the result is too large or too small."
  },
  "adv-fn-amorlinc": {
   "hash": "dbb6cce7d96c4de323657ac63b6f065101a17abf",
@@ -1529,8 +1529,8 @@
   ]
  },
  "adv-fn-groupcrossapply-same-table": {
-  "hash": "67e1db95e65ed5dfd953ce7cfc0380ed40e71f6a",
-  "error": "Query (2, 10) The column '<oii>Color</oii>' specified in the 'GROUPCROSSAPPLY' function was not found in the input table."
+  "hash": "b46cfac13ff01d23d0d4588e156b10b731de5109",
+  "error": "Query (3, 10) The column '<oii>Color</oii>' specified in the 'GROUPCROSSAPPLY' function was not found in the input table."
  },
  "adv-fn-hash-distinct": {
   "hash": "7135575d285ae96e0a43cbd20f329450e3d2e272",
@@ -2458,12 +2458,12 @@
   ]
  },
  "adv-fn-mod-limit-1e13": {
-  "hash": "666e8a7abdac61665432d67377fe188855b06792",
-  "error": "Query (2, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
+  "hash": "ecf42033da87d2b558ccf082c0fd9bcdc7cc6c97",
+  "error": "Query (3, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
  },
  "adv-fn-mod-limit-1e14": {
-  "hash": "c19bd0765ec7cb507cecea72e8aa671418602482",
-  "error": "Query (2, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
+  "hash": "9827e524bf17a96b014fa4fb9ae62cfe396f675b",
+  "error": "Query (3, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
  },
  "adv-fn-mod-limit-2p40": {
   "hash": "73562ca5d1392d3fdb0feb405eb95821ac7becb7",
@@ -2476,9 +2476,35 @@
    ]
   ]
  },
- "adv-fn-mod-limit-2p48": {
-  "hash": "6a0d49b5795c1652002f0eb91d4d0761252dae41",
+ "adv-fn-mod-limit-2p42": {
+  "hash": "cc9bc679bf3127d37fe9a938f1a1bdc69129ec85",
+  "columns": [
+   "[m]"
+  ],
+  "rows": [
+   [
+    1
+   ]
+  ]
+ },
+ "adv-fn-mod-limit-2p43": {
+  "hash": "4b3c386013267a418e3053b608beb4ed41d2ed0c",
   "error": "Query (2, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
+ },
+ "adv-fn-mod-limit-2p48": {
+  "hash": "bd1d6f7a32863d122f024560892d3cd138800787",
+  "error": "Query (3, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
+ },
+ "adv-fn-mod-limit-5e12": {
+  "hash": "7de41c67d6aad0600dea976ebda7838fbeadfc11",
+  "columns": [
+   "[m]"
+  ],
+  "rows": [
+   [
+    5.0
+   ]
+  ]
  },
  "adv-fn-mod-limit-at": {
   "hash": "5296066a11918da809d9dbecd634367f35355903",
@@ -4429,7 +4455,7 @@
   ]
  },
  "adv-fn-var-one-product": {
-  "hash": "48dc40486f7c772b7f75c43b14881825b3681a9a",
+  "hash": "5f05b9484e2547bba8086a576c0c05e8b8cac9e8",
   "error": "A division by zero has been encountered."
  },
  "adv-fn-var-small-p": {

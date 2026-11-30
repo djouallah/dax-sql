@@ -652,8 +652,8 @@
   ]
  },
  "adv-ty-dateadd-fact-column-two-months": {
-  "hash": "6fbc019dceb151c77393db127aff91cb36a7a698",
-  "error": "Query (2, 50) Function 'DATEADD' expects a contiguous selection when the date column is not unique, has gaps or it contains time portion."
+  "hash": "c7d09f30c5dcae4d29909f8875318bedc497348f",
+  "error": "Query (3, 50) Function 'DATEADD' expects a contiguous selection when the date column is not unique, has gaps or it contains time portion."
  },
  "adv-ty-dateadd-fractional-interval": {
   "hash": "12d0dbfc170361f2723c2fd75bebed4363c5669d",
@@ -1679,8 +1679,8 @@
   ]
  },
  "adv-ty-gcd-three-args": {
-  "hash": "2b00c1c18df538d4435947fb27373fb0dbff8fe3",
-  "error": "Query (2, 33) Too many arguments were passed to the GCD function. The maximum argument count for the function is 2."
+  "hash": "0235e8bef22f801380a6d4ca95c873d07863a4d1",
+  "error": "Query (3, 33) Too many arguments were passed to the GCD function. The maximum argument count for the function is 2."
  },
  "adv-ty-int64-add-overflow": {
   "hash": "d19b20c64f867f9a2288cf4da27e8ff70e47cbee",
@@ -1953,8 +1953,8 @@
   ]
  },
  "adv-ty-randbetween-fraction": {
-  "hash": "90763ca398ef748bb6afaf1237ef3cdbbd10dffb",
-  "error": "Query (2, 35) An argument of function 'RANDBETWEEN' has the wrong data type or the result is too large or too small."
+  "hash": "b7228ad41bc76ab707b98504ec7a9618cf16e134",
+  "error": "Query (3, 35) An argument of function 'RANDBETWEEN' has the wrong data type or the result is too large or too small."
  },
  "adv-ty-replace-more": {
   "hash": "b1ce5e9a3ee826ef62a00a8802fa3f439d88a243",

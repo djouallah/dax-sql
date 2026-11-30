@@ -1839,8 +1839,8 @@
   ]
  },
  "adv-tb-win-blanks-index-window": {
-  "hash": "17d9f3b8cd99518c10ca6155f7eb146677a1b241",
-  "error": "Query (4, 100) Blanks parameter is not allowed in this context in WINDOW function."
+  "hash": "7700835f0ba644554b26e2a5796301080ddb8b41",
+  "error": "Query (5, 100) Blanks parameter is not allowed in this context in WINDOW function."
  },
  "adv-tb-win-index-zero": {
   "hash": "dc6ce2504b09432be4f9a5e5a673e41b787dd6b4",
@@ -1860,8 +1860,8 @@
   "error": "Query (4, 85) Blanks parameter is not allowed in this context in OFFSET function."
  },
  "adv-tb-win-offset-blanks-last-column": {
-  "hash": "989f8d755e20f92dc0d18747094cc94bee10c908",
-  "error": "Query (3, 80) Blanks parameter is not allowed in this context in OFFSET function."
+  "hash": "a903b54fb26735b8c6c4d9db8bafe8e00fd1a744",
+  "error": "Query (4, 80) Blanks parameter is not allowed in this context in OFFSET function."
  },
  "adv-tb-win-offset-matchby": {
   "hash": "c3431c12fe054ca70f32e53f6efa26a777478f17",

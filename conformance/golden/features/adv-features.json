@@ -260,8 +260,8 @@
   ]
  },
  "adv-fe-cal-classic-openingbalance-date": {
-  "hash": "1c69d7e4f5ceb1202a86493c46dad4ec7b1a8de0",
-  "error": "Query (3, 2) Function 'SUMMARIZECOLUMNS' cannot add column [<oii>Month</oii>] since it already exists."
+  "hash": "f6eb6f34b207fba852d38802b1606cbab2e2ee64",
+  "error": "Query (4, 2) Function 'SUMMARIZECOLUMNS' cannot add column [<oii>Month</oii>] since it already exists."
  },
  "adv-fe-cal-classic-ti-by-week": {
   "hash": "4153ace2c1347cc35bb1596f2fcc2587431fcde9",
@@ -4612,12 +4612,12 @@
   "error": "Query (5, 12) An invalid numeric representation of a date value was encountered."
  },
  "adv-fe-data-old-dates-classic-ti-from-1900": {
-  "hash": "a8de35ffc8c698293ed1e5f1edd778f5bf7eb17d",
-  "error": "Query (4, 22) An invalid numeric representation of a date value was encountered."
+  "hash": "002f4383b4906274fc14ca372a4526d62432930c",
+  "error": "Query (5, 22) An invalid numeric representation of a date value was encountered."
  },
  "adv-fe-data-old-dates-classic-ti-without-max": {
-  "hash": "5ff5e5ad74116ec5ae3310574230b7417b4e5a13",
-  "error": "Query (4, 22) An invalid numeric representation of a date value was encountered."
+  "hash": "41b14099c035810a4ceb7ecda4c44f3f7e068760",
+  "error": "Query (5, 22) An invalid numeric representation of a date value was encountered."
  },
  "adv-fe-data-old-dates-concat-and-text": {
   "hash": "42f7055fd1ec893929e32cc4c024cd952f46c4b8",

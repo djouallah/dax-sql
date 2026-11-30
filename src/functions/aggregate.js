@@ -533,11 +533,12 @@ export const scalar = {
   DISTINCTCOUNT: distinctCount, DISTINCTCOUNTNOBLANK: column('dcountnb', int),
   // Exact in VertiPaq (Power BI's answers: a blank not counted, no row a blank).
   APPROXIMATEDISTINCTCOUNT: column('dcountnb', int),
-  PRODUCT: column('product', num), MEDIAN: column('median', dbl),
+  // A number of any kind (Power BI: PRODUCT of a whole number column is 239.99999999999997).
+  PRODUCT: column('product', dbl), MEDIAN: column('median', dbl),
   'STDEV.S': column('stdev_s', dbl), 'STDEV.P': column('stdev_p', dbl), 'VAR.S': column('var_s', dbl), 'VAR.P': column('var_p', dbl),
   MINA: minMaxA('min'), MAXA: minMaxA('max'), AVERAGEA: average(column),
   SUMX: iterator('sum', num), AVERAGEX: average(iterator), MINX: iterator('min', same), MAXX: iterator('max', same),
-  COUNTX: iterator('count', int), COUNTAX: iterator('count', int), PRODUCTX: iterator('product', num), MEDIANX: medianX,
+  COUNTX: iterator('count', int), COUNTAX: iterator('count', int), PRODUCTX: iterator('product', dbl), MEDIANX: medianX,
   'STDEVX.S': iterator('stdev_s', dbl), 'STDEVX.P': iterator('stdev_p', dbl), 'VARX.S': iterator('var_s', dbl), 'VARX.P': iterator('var_p', dbl),
   'PERCENTILE.INC': percentile('pct_inc', false), 'PERCENTILE.EXC': percentile('pct_exc', false),
   'PERCENTILEX.INC': percentile('pct_inc', true), 'PERCENTILEX.EXC': percentile('pct_exc', true),

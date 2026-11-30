@@ -131,7 +131,8 @@ export class DuckDBDialect extends Dialect {
       case 'randbetween': return `CAST(floor(random() * (${y} - ${x} + 1)) + ${x} AS BIGINT)`;
       // n! as a double: 1 * 2 * .. * n in that order (exact to 22!, which DuckDB's HUGEINT
       // factorial would overflow at 34!).
-      case 'fact': return `coalesce(list_product(CAST(range(1, CAST(${x} AS BIGINT) + 1) AS DOUBLE[])), 1)`;
+      // Multiplied from n down, as Power BI does (FACT(25) is 1.5511210043330984E+25, not …986).
+      case 'fact': return `coalesce(list_product(CAST(range(CAST(${x} AS BIGINT), 0, -1) AS DOUBLE[])), 1)`;
       case 'even': return `CAST(sign(${x}) * ceil(abs(${x}) / 2) * 2 AS BIGINT)`;
       case 'odd': return `CAST(sign(${x}) * (ceil((abs(${x}) + 1) / 2) * 2 - 1) AS BIGINT)`;
       case 'value': return `CAST(${x} AS DOUBLE)`;
@@ -280,7 +281,16 @@ export class DuckDBDialect extends Dialect {
       case 'dcountnb': return `NULLIF(COUNT(DISTINCT ${x})${f}, 0)`;
       case 'countblank': return `NULLIF(COUNT(*) FILTER (WHERE ${x} IS NULL${extra.filter ? ` AND ${extra.filter}` : ''}), 0)`;
       case 'hasone': return `COALESCE(COUNT(DISTINCT ${x})${f} + MAX(CASE WHEN ${x} IS NULL THEN 1 ELSE 0 END)${f} = 1, FALSE)`;
-      case 'product': return `product(${x}${extra.t === 'double' ? inOrder : ''})${f}`;
+      // As Power BI multiplies: the size from the sum of logarithms (PRODUCT of 1..5 and 2 is
+      // 239.99999999999997), a fixed decimal's of the whole number of ten-thousandths it holds;
+      // the sign from the negatives counted, 0 when one is 0.
+      case 'product': {
+        const where = c => `COUNT(*) FILTER (WHERE ${c}${extra.filter ? ` AND ${extra.filter}` : ''})`;
+        const size = extra.argT === 'decimal'
+          ? `exp(SUM(ln(abs(CAST(${x} AS DOUBLE)) * 10000) ORDER BY ${x})${f} - COUNT(${x})${f} * ln(10000))`
+          : `exp(SUM(ln(abs(CAST(${x} AS DOUBLE))) ORDER BY ${x})${f})`;
+        return `CASE WHEN COUNT(${x})${f} = 0 THEN NULL WHEN ${where(`${x} = 0`)} > 0 THEN 0 ELSE (1 - 2 * (${where(`${x} < 0`)} % 2)) * ${size} END`;
+      }
       case 'median': return `median(${x})${f}`;
       case 'stdev_s': return `stddev_samp(${x}${inOrder})${f}`;
       case 'stdev_p': return `stddev_pop(${x}${inOrder})${f}`;

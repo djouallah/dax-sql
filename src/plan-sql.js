@@ -221,7 +221,7 @@ export class PlanSql {
     if (fn === 'count_values') return this.d.agg('count0', x, {});
     if (fn === 'count_distinct') return this.d.agg('dcount0', x, {});
     if (fn === 'string_agg') fn = 'concat';
-    const e = { t: extra.t, ...(extra.exact ? { exact: true } : {}) };
+    const e = { t: extra.t, argT: arg?.t, ...(extra.exact ? { exact: true } : {}) };
     if (extra.delim) e.delim = this.scalar(extra.delim, EMPTY);
     if (extra.order) e.order = extra.order.map(o => this.orderBy(this.sortValue(this.scalar(o.expr, EMPTY), o.expr.t), o.desc));
     if ((fn === 'min' || fn === 'max') && arg?.t === 'string' && this.d.textSortKey) return `arg_${fn}(${x}, ${this.sortValue(x, 'string')})`;

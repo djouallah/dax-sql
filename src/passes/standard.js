@@ -587,10 +587,11 @@ function fn(x) {
     // REPT of the count rounded (REPT("ab", 2.7) is "ababab"), FACT of the number's whole part
     // (FACT(5.9) is 120): Power BI's (contoso/functions/functions-fact-rept).
     case 'rept': return domainError('REPT', cond('lt', [q, int(0)]), call('rept', [T(0), cast(halfAway(q), 'int')], 'string'), 'string');
-    // A number (FACT(170) is past a 64-bit whole number); of a negative number, DAX's error.
+    // A number (FACT(170) is past a 64-bit whole number); of a negative number, or of one past
+    // 170 (past a double), DAX's error (Power BI: FACT(171) raises).
     case 'fact': {
       const n = bind(cast(call('trunc', [p], 'double'), 'int'), 'fn');
-      return domainError('FACT', cond('lt', [n, int(0)]), call('fact', [n], 'double'), 'double');
+      return domainError('FACT', cond('or', [cond('lt', [n, int(0)]), cond('gt', [n, int(170)])]), call('fact', [n], 'double'), 'double');
     }
     // EVEN and ODD: away from zero, to the next even or odd whole number (ODD(0) is 1).
     case 'even': return cast(pop('mul', [pop('mul', [call('sign', [p], 'double'), call('ceil', [pop('div', [call('abs', [p], 'double'), int(2)], 'double')], 'double')], 'double'), int(2)], 'double'), 'int');

@@ -503,6 +503,8 @@ function dataTable(c, args, env) {
     const cells = r.length === 1 && r[0]?.k === 'table' ? r[0].rows.map(x => x[0]) : r;
     // A row left out ({ {1}, , {2} }): DAX's syntax error, not a row.
     if (!cells.length || cells.some(x => !x || x.k === 'empty')) throw semantic('DATATABLE: a row of its rows is empty');
+    // A value for each column, no more and no fewer: DAX's error.
+    if (cells.length !== names.length) throw semantic(`DATATABLE: a row of ${cells.length} value(s) in a table of ${names.length} column(s)`);
     return cells.map((x, i) => c.scalar(types[i] ? { k: 'call', fn: 'CONVERT', args: [x, types[i]] } : x, env));
   });
   return rowsTable(names, rows);

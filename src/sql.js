@@ -750,7 +750,9 @@ export class SqlTranslator {
     if (/[%_]/.test(inner)) throw sqlUnsupported(`LIKE '${p}' (only 'x', 'x%', '%x' and '%x%')`);
     const x = this.dax(e.e, ctx), s = D.str(inner), n = D.num([...inner].length);
     const starts = p.startsWith('%'), ends = p.length > 1 && p.endsWith('%');
-    const c = starts && ends ? D.call('CONTAINSSTRING', x, s) : ends ? D.bin('=', D.call('LEFT', x, n), s)
+    // (CONTAINSSTRING's own: a blank holds nothing and ? * ~ are wildcards; LIKE's: a blank is "",
+    // the pattern's characters themselves.)
+    const c = starts && ends ? D.call('CONTAINSSTRING', D.bin('&', x, D.str('')), D.str(inner.replace(/[?*~]/g, '~$&'))) : ends ? D.bin('=', D.call('LEFT', x, n), s)
       : starts ? D.bin('=', D.call('RIGHT', x, n), s) : D.bin('=', x, s);
     return { x, c };
   }

@@ -3,9 +3,9 @@
     node oracle/export.mjs out
     WS_ID=... ADOMD_DIR=... POWERBI_TOKEN=... PYTHONNET_RUNTIME=coreclr python oracle/oracle.py out [--all] [--no-publish]
 
-1. Publishes each model of out/ (an Import model whose tables are M #table literals) to the
-   workspace with fabric-cicd, and refreshes it. It has no data source, so the refresh needs
-   no credentials.
+1. Publishes each model of out/ (a Direct Lake model over the lakehouse's Delta tables) to the
+   workspace with fabric-cicd, and refreshes (frames) it, as the probe of Direct Lake did
+   (oracle/directlake_probe.py): no credentials bound.
 2. Asks it, over XMLA (ADOMD.NET under pythonnet), every query whose golden is missing, stale
    (its hash is not the query's) or an error, or every query with --all. A query with roles is asked on a
    connection with those roles.

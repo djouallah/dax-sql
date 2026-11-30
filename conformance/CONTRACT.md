@@ -116,9 +116,12 @@ A golden whose hash differs is stale.
 
 The `Oracle` workflow (manual, since it costs capacity) does the rest:
 
-1. It publishes each model to a Fabric workspace as an Import model with its rows inside, as
-   M `#table` literals, so it needs no data source (`oracle/export.mjs`).
-2. It refreshes the model, and asks it over XMLA every query whose golden is missing, stale or an error
+1. It writes each model's rows to the lakehouse `TSQL_DB` as Delta tables
+   (`oracle/lakehouse_env.py`), and publishes each model to a Fabric workspace as a Direct Lake
+   model over them, with no fallback to DirectQuery (`oracle/export.mjs`): Direct Lake is the
+   Power BI dax-sql answers for. A model holds no calculated column and no calculated table built
+   from its tables, which Direct Lake does not have.
+2. It refreshes (frames) the model, and asks it over XMLA every query whose golden is missing, stale or an error
    (`oracle/oracle.py`).
 3. It commits the goldens.
 
@@ -126,7 +129,7 @@ Goldens are never written by hand.
 
 **Setup** for the workflow:
 
-- repository variables `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` and `WS_ID`;
+- repository variables `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `WS_ID` and `TSQL_DB` (the workspace's lakehouse the Delta tables go to, the T-SQL suite's);
 - a federated credential on that app registration for
   `repo:djouallah/dax-sql:ref:refs/heads/main`;
 - the app able to create items in the workspace. The published model makes it a member of every

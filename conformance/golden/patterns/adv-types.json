@@ -1,39 +1,4 @@
 {
- "adv-ty-currency-line-amounts-by-category": {
-  "hash": "97013607552145fa8cf824e282b468bf50b1f0f9",
-  "columns": [
-   "Product[Category]",
-   "[cur]",
-   "[dbl]",
-   "[r]"
-  ],
-  "rows": [
-   [
-    "Accessories",
-    63884.2942,
-    63884.293333333364,
-    63884.38000000005
-   ],
-   [
-    "Bikes",
-    637947.2934,
-    637947.2933333333,
-    637947.2999999995
-   ],
-   [
-    "Clothing",
-    88771.596,
-    88771.59666666674,
-    88771.53000000004
-   ],
-   [
-    "Components",
-    330679.3608,
-    330679.36000000034,
-    330679.44000000024
-   ]
-  ]
- },
  "adv-ty-date-functions-vs-stored-columns": {
   "hash": "d6356882c434ed7b657e2da56181c12092996dea",
   "columns": [

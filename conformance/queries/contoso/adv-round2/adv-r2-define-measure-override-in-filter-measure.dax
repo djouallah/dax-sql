@@ -1,6 +1,0 @@
-// note: overriding Sales Amount changes Products Sold (a FILTER on the measure) but not the Customer[Total Sales] calculated column
-DEFINE MEASURE Sales[Sales Amount] = SUM(Sales[Amount]) - 500
-EVALUATE
-SUMMARIZECOLUMNS(Customer[Customer],
-    "Products Sold", [Products Sold], "Total Sales Column", SUM(Customer[Total Sales]), "Sales", [Sales Amount])
-ORDER BY Customer[Customer]

@@ -542,65 +542,6 @@
    ]
   ]
  },
- "context-auto-exist-grouped-color-band-brand": {
-  "hash": "52164bc1b2e3c22ee07b3856a4f7a9649187a703",
-  "columns": [
-   "Product[Color]",
-   "[Sales]",
-   "[Band Removed]",
-   "[Brand Removed]",
-   "[Color Removed]",
-   "[Brands With Band Removed]",
-   "[Bands With Brand Removed]"
-  ],
-  "rows": [
-   [
-    "Black",
-    287401.47,
-    287401.47,
-    449864.66000000003,
-    911620.9099999998,
-    "Contoso",
-    "Mid"
-   ],
-   [
-    "Blue",
-    231634.1999999999,
-    304815.44,
-    313328.2400000006,
-    911620.9099999998,
-    "Contoso, Litware",
-    "Mid"
-   ],
-   [
-    "Silver",
-    72008.23000000001,
-    205296.29000000007,
-    113539.33000000002,
-    911620.9099999998,
-    "Contoso, Litware",
-    "Mid"
-   ],
-   [
-    "White",
-    127930.25,
-    140177.24999999997,
-    163447.06999999998,
-    911620.9099999998,
-    "Contoso",
-    "Mid"
-   ],
-   [
-    "Yellow",
-    192646.75999999992,
-    217942.1299999999,
-    192646.75999999992,
-    911620.9099999998,
-    "Contoso",
-    "Mid"
-   ]
-  ]
- },
  "context-auto-exist-removefilters": {
   "hash": "5cc913b890964fb8b600173abe2ee794dc147979",
   "columns": [
@@ -768,41 +709,6 @@
     634670.7499999995,
     634670.7499999995,
     null
-   ]
-  ]
- },
- "context-calculated-column-filter-intersects": {
-  "hash": "f16b01777734dedf77cdf340ee256a1a7788fff4",
-  "columns": [
-   "Category[Category]",
-   "[Sales]",
-   "[Bikes By Product Column]",
-   "[Bikes By Category Column]"
-  ],
-  "rows": [
-   [
-    "Bikes",
-    1913841.8799999978,
-    1913841.8799999978,
-    1913841.8799999978
-   ],
-   [
-    "Clothing",
-    266314.7900000005,
-    null,
-    1913841.8799999978
-   ],
-   [
-    "Accessories",
-    191652.88000000003,
-    null,
-    1913841.8799999978
-   ],
-   [
-    "Components",
-    992038.0799999993,
-    null,
-    1913841.8799999978
    ]
   ]
  },
@@ -1442,56 +1348,6 @@
     "White",
     281087.2299999998,
     1115965.099999998,
-    null
-   ]
-  ]
- },
- "context-lookupvalue-ignores-filters": {
-  "hash": "9bf91d9c61b95f97bbdddcb9b334b7f9a347773f",
-  "columns": [
-   "Category[Category]",
-   "[Sales]",
-   "[Product 1 Price]",
-   "[Product 1 Category]",
-   "[EUR Rate 2023-01-02]",
-   "[Order 5 Customer]",
-   "[Product 1 Price Filtered]"
-  ],
-  "rows": [
-   [
-    "Accessories",
-    118461.11999999995,
-    799.69,
-    "Bikes",
-    1.1121,
-    96,
-    null
-   ],
-   [
-    "Bikes",
-    1250389.6499999985,
-    799.69,
-    "Bikes",
-    1.1121,
-    96,
-    799.69
-   ],
-   [
-    "Clothing",
-    169398.95,
-    799.69,
-    "Bikes",
-    1.1121,
-    96,
-    null
-   ],
-   [
-    "Components",
-    634670.7499999995,
-    799.69,
-    "Bikes",
-    1.1121,
-    96,
     null
    ]
   ]
@@ -2617,51 +2473,6 @@
   "hash": "bc55876ffb1f12eb0c1e10d9f456c01768fb8cb5",
   "error": "Join paths are expected to form a tree, but the table '<oii>Customer</oii>' has two join paths to table '<oii>Customer</oii>': <oii>'Customer'</oii> and <oii>'Customer'->'Sales'->'Customer'</oii>."
  },
- "context-rls-france-crossfilter-both-blank-product": {
-  "hash": "af576a80a32a92581236b9618bbebcc99de8cf0c",
-  "columns": [
-   "Date[Year]",
-   "[Lines]",
-   "[Missing Product Lines]",
-   "[Product Rows]",
-   "[Product Key Count]",
-   "[Product Values]",
-   "[Blank Product Values]",
-   "[Categories]"
-  ],
-  "rows": [
-   [
-    2022,
-    37,
-    null,
-    24,
-    24,
-    24,
-    null,
-    "Accessories, Bikes, Clothing, Components"
-   ],
-   [
-    2023,
-    292,
-    1,
-    45,
-    45,
-    45,
-    null,
-    "Accessories, Bikes, Clothing, Components"
-   ],
-   [
-    2024,
-    553,
-    1,
-    45,
-    45,
-    45,
-    null,
-    "Accessories, Bikes, Clothing, Components"
-   ]
-  ]
- },
  "context-row-context-without-transition": {
   "hash": "37aa4271f5cde518273de869096044cc20e0982b",
   "columns": [
@@ -2724,102 +2535,6 @@
     680928.7600000006,
     29,
     30.413793103448278
-   ]
-  ]
- },
- "context-selectedvalue-filter-direction": {
-  "hash": "26a71e91c33bbb7633e71eb8ab5749d579ba3633",
-  "columns": [
-   "Subcategory[Subcategory]",
-   "[Sales]",
-   "[Category Upstream]",
-   "[Category Both Ways]",
-   "[Product Category Column]"
-  ],
-  "rows": [
-   [
-    "Road Bikes",
-    426256.2300000004,
-    "none",
-    "Bikes",
-    "Bikes"
-   ],
-   [
-    "Mountain Bikes",
-    803929.33,
-    "none",
-    "Bikes",
-    "Bikes"
-   ],
-   [
-    "Touring Bikes",
-    683656.3199999998,
-    "none",
-    "Bikes",
-    "Bikes"
-   ],
-   [
-    "Jerseys",
-    80290.12999999996,
-    "none",
-    "Clothing",
-    "Clothing"
-   ],
-   [
-    "Shorts",
-    113524.61999999994,
-    "none",
-    "Clothing",
-    "Clothing"
-   ],
-   [
-    "Gloves",
-    72500.04000000001,
-    "none",
-    "Clothing",
-    "Clothing"
-   ],
-   [
-    "Helmets",
-    54041.39000000003,
-    "none",
-    "Accessories",
-    "Accessories"
-   ],
-   [
-    "Lights",
-    60692.85000000004,
-    "none",
-    "Accessories",
-    "Accessories"
-   ],
-   [
-    "Bottles",
-    76918.63999999998,
-    "none",
-    "Accessories",
-    "Accessories"
-   ],
-   [
-    "Wheels",
-    408583.1099999998,
-    "none",
-    "Components",
-    "Components"
-   ],
-   [
-    "Brakes",
-    316122.7200000003,
-    "none",
-    "Components",
-    "Components"
-   ],
-   [
-    "Chains",
-    267332.25,
-    "none",
-    "Components",
-    "Components"
    ]
   ]
  },

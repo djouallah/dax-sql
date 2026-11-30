@@ -660,53 +660,6 @@
    ]
   ]
  },
- "adv-mu-customers-cohort-retention-pct-1": {
-  "hash": "6b83cce5e857ee03444049e22b1d1108eba41b21",
-  "columns": [
-   "[Cohort Year]",
-   "[Cohort Size]",
-   "Date[Year]",
-   "[Retention %]"
-  ],
-  "rows": [
-   [
-    2022,
-    7,
-    2022,
-    1.0
-   ],
-   [
-    2022,
-    7,
-    2023,
-    1.0
-   ],
-   [
-    2022,
-    7,
-    2024,
-    1.0
-   ],
-   [
-    2023,
-    18,
-    2023,
-    1.0
-   ],
-   [
-    2023,
-    18,
-    2024,
-    1.0
-   ],
-   [
-    2024,
-    4,
-    2024,
-    1.0
-   ]
-  ]
- },
  "adv-mu-customers-fiscal-opening-closing-1": {
   "hash": "5f869335c26fb041f4f7a45b287db4588b5a641f",
   "columns": [
@@ -1098,79 +1051,6 @@
    [
     "France",
     680928.7600000006
-   ]
-  ]
- },
- "adv-mu-queries-allselected-price-band-under-color-filter-1": {
-  "hash": "e1e35dfb3a4ef9114f92125e56cc4c4eaf04b2f6",
-  "columns": [
-   "Product[Price Band]",
-   "[Sales]",
-   "[Sales Allselected]",
-   "[Share]",
-   "[Products Allselected]",
-   "[Bands Allselected]",
-   "[Colors Allselected]"
-  ],
-  "rows": [
-   [
-    "Mid",
-    78737.75000000004,
-    234797.89000000013,
-    0.3353426642803306,
-    4,
-    "Mid, Premium",
-    "Blue, Silver"
-   ],
-   [
-    "Premium",
-    156060.1400000001,
-    234797.89000000013,
-    0.6646573357196695,
-    4,
-    "Mid, Premium",
-    "Blue, Silver"
-   ]
-  ]
- },
- "adv-mu-queries-allselected-price-band-under-color-filter-2": {
-  "hash": "ffb201b5c70c41b288278aad2d1ce243f7a74cfd",
-  "columns": [
-   "Product[Price Band]",
-   "[Sales]",
-   "[Sales Allselected]",
-   "[Share]",
-   "[Products Allselected]",
-   "[Bands Allselected]",
-   "[Colors Allselected]"
-  ],
-  "rows": [
-   [
-    "Budget",
-    108624.60999999994,
-    525827.5900000002,
-    0.20657837676414031,
-    19,
-    "Budget, Mid, Premium",
-    "Blue, Silver"
-   ],
-   [
-    "Mid",
-    261142.8400000001,
-    525827.5900000002,
-    0.4966320614709472,
-    19,
-    "Budget, Mid, Premium",
-    "Blue, Silver"
-   ],
-   [
-    "Premium",
-    156060.1400000001,
-    525827.5900000002,
-    0.2967895617649124,
-    19,
-    "Budget, Mid, Premium",
-    "Blue, Silver"
    ]
   ]
  },

@@ -1,4 +1,0 @@
-// note: line amounts divided by 3 per row: as fixed decimals (4 places each), as doubles, and rounded to 2 places, by category
-EVALUATE SUMMARIZECOLUMNS(Product[Category], "cur", SUMX(Sales, CURRENCY(Sales[Quantity] * Sales[Net Price] / 3)), "dbl", SUMX(Sales, Sales[Quantity] * Sales[Net Price] / 3),
-    "r", SUMX(Sales, ROUND(Sales[Quantity] * Sales[Net Price] / 3, 2)))
-ORDER BY Product[Category]

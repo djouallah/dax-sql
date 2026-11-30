@@ -60,12 +60,6 @@
             "name": "Price",
             "dataType": "double",
             "sourceColumn": "Price"
-          },
-          {
-            "name": "PriceBand",
-            "dataType": "string",
-            "type": "calculated",
-            "expression": "IF(Product[Price] >= 100, \"High\", \"Low\")"
           }
         ],
         "measures": [
@@ -106,18 +100,6 @@
             "name": "City",
             "dataType": "string",
             "sourceColumn": "City"
-          },
-          {
-            "name": "Flag",
-            "dataType": "int64",
-            "type": "calculated",
-            "expression": "1"
-          },
-          {
-            "name": "Total Sales",
-            "dataType": "double",
-            "type": "calculated",
-            "expression": "CALCULATE(SUM(Sales[Amount]))"
           }
         ],
         "measures": [],
@@ -200,12 +182,6 @@
             "name": "Amount",
             "dataType": "decimal",
             "sourceColumn": "Amount"
-          },
-          {
-            "name": "LineValue",
-            "dataType": "double",
-            "type": "calculated",
-            "expression": "Sales[Qty] * RELATED(Product[Price])"
           }
         ],
         "measures": [
@@ -268,10 +244,6 @@
           {
             "name": "Line Value",
             "expression": "SUMX(Sales, Sales[Qty] * RELATED(Product[Price]))"
-          },
-          {
-            "name": "Line Value Column",
-            "expression": "SUM(Sales[LineValue])"
           },
           {
             "name": "Return Rate",
@@ -380,58 +352,6 @@
             "source": {
               "type": "entity",
               "entityName": "Staff"
-            }
-          }
-        ]
-      },
-      {
-        "name": "Big Products",
-        "columns": [
-          {
-            "name": "ProductKey",
-            "dataType": "int64",
-            "type": "calculatedTableColumn",
-            "sourceColumn": "[ProductKey]"
-          },
-          {
-            "name": "Name",
-            "dataType": "string",
-            "type": "calculatedTableColumn",
-            "sourceColumn": "[Name]"
-          },
-          {
-            "name": "Price",
-            "dataType": "double",
-            "type": "calculatedTableColumn",
-            "sourceColumn": "[Price]"
-          }
-        ],
-        "partitions": [
-          {
-            "name": "Big Products",
-            "source": {
-              "type": "calculated",
-              "expression": "SELECTCOLUMNS(FILTER(Product, Product[Price] >= 100), \"ProductKey\", Product[ProductKey], \"Name\", Product[Name], \"Price\", Product[Price])"
-            }
-          }
-        ]
-      },
-      {
-        "name": "Days",
-        "columns": [
-          {
-            "name": "Date",
-            "dataType": "dateTime",
-            "type": "calculatedTableColumn",
-            "sourceColumn": "[Date]"
-          }
-        ],
-        "partitions": [
-          {
-            "name": "Days",
-            "source": {
-              "type": "calculated",
-              "expression": "CALENDARAUTO()"
             }
           }
         ]
@@ -636,13 +556,6 @@
         "toColumn": "City",
         "fromCardinality": "many",
         "toCardinality": "many"
-      },
-      {
-        "name": "sales_big",
-        "fromTable": "Sales",
-        "fromColumn": "ProductKey",
-        "toTable": "Big Products",
-        "toColumn": "ProductKey"
       }
     ],
     "roles": [

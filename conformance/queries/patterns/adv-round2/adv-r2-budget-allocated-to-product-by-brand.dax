@@ -1,4 +1,0 @@
-// note: category budget allocated to products by their share of the category's sales, by brand and year (no budget in 2022)
-EVALUATE
-SUMMARIZECOLUMNS(Product[Brand], 'Date'[Year], "Allocated", [Budget Allocated to Product], "Sales", [Sales Amount])
-ORDER BY Product[Brand], 'Date'[Year]

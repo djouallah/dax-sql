@@ -1,2 +1,0 @@
-// note: LINESTX with two predictors
-EVALUATE SELECTCOLUMNS(LINESTX(Sales, Sales[Amount], Sales[Qty], Sales[LineValue]), "s1", [Slope1], "s2", [Slope2], "i", [Intercept])

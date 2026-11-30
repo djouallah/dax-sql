@@ -779,36 +779,6 @@
    ]
   ]
  },
- "gaps-percentile-exc": {
-  "hash": "0e2c66bd24befa6c073c7b1468815bf342ac5eea",
-  "columns": [
-   "Category[Category]",
-   "[P50]",
-   "[P50 Qty]"
-  ],
-  "rows": [
-   [
-    "Bikes",
-    2063.17,
-    1
-   ],
-   [
-    "Components",
-    779.04,
-    3
-   ],
-   [
-    "Accessories",
-    142.44,
-    3
-   ],
-   [
-    "Clothing",
-    251.415,
-    4
-   ]
-  ]
- },
  "gaps-substitute-instance": {
   "hash": "a1603898ab209e5a339bd344937cdc4e4d00a43d",
   "columns": [

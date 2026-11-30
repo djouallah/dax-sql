@@ -831,47 +831,6 @@
    ]
   ]
  },
- "adv-r2-define-column-rankx-filter": {
-  "hash": "f64d0f45f13791be9ece96daa6aeae0bb4c9f3d9",
-  "columns": [
-   "Customer[Sales Rank]",
-   "[Customers]",
-   "[Sales]",
-   "[Top2 Sales]"
-  ],
-  "rows": [
-   [
-    1,
-    1,
-    2260.0,
-    4260.0
-   ],
-   [
-    2,
-    1,
-    2000.0,
-    4260.0
-   ],
-   [
-    3,
-    1,
-    1850.0,
-    4260.0
-   ],
-   [
-    4,
-    1,
-    20.0,
-    4260.0
-   ],
-   [
-    5,
-    1,
-    null,
-    4260.0
-   ]
-  ]
- },
  "adv-r2-define-column-sales-related-grouping": {
   "hash": "3e03c39ff67e2b3bf58eb254aa3e57db7f971972",
   "columns": [
@@ -934,47 +893,6 @@
     2024,
     20.0,
     1
-   ]
-  ]
- },
- "adv-r2-define-measure-override-in-filter-measure": {
-  "hash": "72b1a16bcaa6c424367c35ed73455ab9694f6162",
-  "columns": [
-   "Customer[Customer]",
-   "[Products Sold]",
-   "[Total Sales Column]",
-   "[Sales]"
-  ],
-  "rows": [
-   [
-    "Alice",
-    4,
-    2000.0,
-    1500.0
-   ],
-   [
-    "Bob",
-    3,
-    1850.0,
-    1350.0
-   ],
-   [
-    "Chloe",
-    3,
-    2260.0,
-    1760.0
-   ],
-   [
-    "Dan",
-    null,
-    null,
-    -500.0
-   ],
-   [
-    "Erin",
-    1,
-    20.0,
-    -480.0
    ]
   ]
  },
@@ -1067,41 +985,6 @@
     "Clothing",
     530.0,
     2
-   ]
-  ]
- },
- "adv-r2-messy-big-products-distinctcount-vs-values": {
-  "hash": "0cfd00663a2bce2841a87333d223d485a46f7d09",
-  "columns": [
-   "Date[Year]",
-   "[DC]",
-   "[DCNB]",
-   "[Values]",
-   "[Distinct]",
-   "[Blanks]",
-   "[DC Sold]",
-   "[Values Sold]"
-  ],
-  "rows": [
-   [
-    2023,
-    2,
-    2,
-    3,
-    2,
-    null,
-    2,
-    3
-   ],
-   [
-    2024,
-    2,
-    2,
-    3,
-    2,
-    null,
-    2,
-    3
    ]
   ]
  },

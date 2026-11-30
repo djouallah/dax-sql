@@ -1,8 +1,13 @@
 // What the oracle (oracle/oracle.py) needs, in a folder:
-//   <out>/<name>.SemanticModel/  each model with its data inside, as a Fabric item (.platform,
-//                                definition.pbism, model.bim): an Import model whose tables
-//                                are M #table literals, so it refreshes with no data source
-//                                and no credentials
+//   <out>/<name>.SemanticModel/  each model as a Fabric item (.platform, definition.pbism,
+//                                model.bim): a Direct Lake model, each table a Direct Lake
+//                                partition over its Delta table in the lakehouse
+//                                (oracle/lakehouse_env.py wrote them; DIRECTLAKE_HOST and
+//                                DIRECTLAKE_ENDPOINT its SQL endpoint), with no fallback to
+//                                DirectQuery. Direct Lake is what dax-sql answers for: what it
+//                                loads (a text cut to 32,764 characters) is what Power BI reads.
+//                                Without DIRECTLAKE_HOST, an Import model whose tables are M
+//                                #table literals (no data source, no credentials)
 //   <out>/queries.json           the deployed name of each model, and every query:
 //                                { model, family, id, dax, roles, hash }
 //
@@ -28,6 +33,10 @@ const mValue = (v, type) => {
   return String(v);
 };
 
+// A column's name in its Delta table, as engines/dax-sql-tsql/lakehouse.py writes it (safe()).
+const safe = (i, name) => `c${i}_` + name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40);
+const { DIRECTLAKE_HOST: dlHost, DIRECTLAKE_ENDPOINT: dlEndpoint } = process.env;
+
 function powerbiBim(model) {
   const bim = readBim(model);
   // Power BI applies roles over XMLA only to a member of them: the oracle's app is one of each.
@@ -37,6 +46,13 @@ function powerbiBim(model) {
   for (const t of bim.model.tables) {
     const p = t.partitions?.[0];
     if (p?.source?.type !== 'entity') continue;
+    if (dlHost) {
+      // Direct Lake over daxconf.<model>_<entity>: each data column read from its safe name.
+      t.columns.filter(c => !c.type || c.type === 'data').forEach((c, i) => { c.sourceColumn = safe(i, c.sourceColumn ?? c.name); });
+      t.partitions = [{ name: p.name, mode: 'directLake',
+        source: { type: 'entity', entityName: `${model}_${p.source.entityName.toLowerCase()}`, schemaName: 'daxconf', expressionSource: 'DatabaseQuery' } }];
+      continue;
+    }
     const types = new Map(t.columns.filter(c => !c.type || c.type === 'data').map(c => [c.sourceColumn ?? c.name, c.dataType]));
     const file = join(modelDir(model), 'data', `${p.source.entityName}.csv`);
     const { columns, rows } = parseCsv(readFileSync(file, 'utf8'), c => types.get(c));
@@ -56,6 +72,12 @@ function powerbiBim(model) {
         ],
       },
     }];
+  }
+  if (dlHost) {
+    bim.model.expressions = [...(bim.model.expressions ?? []).filter(e => e.name !== 'DatabaseQuery'), { name: 'DatabaseQuery', kind: 'm',
+      expression: ['let', `    database = Sql.Database("${dlHost}", "${dlEndpoint}")`, 'in', '    database'] }];
+    // An answer Direct Lake cannot give is an error, not DirectQuery's answer.
+    bim.model.directLakeBehavior = 'directLakeOnly';
   }
   return bim;
 }

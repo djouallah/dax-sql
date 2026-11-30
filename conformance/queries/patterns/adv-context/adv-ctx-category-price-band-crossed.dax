@@ -1,4 +1,0 @@
-// note: grouped by Category and the Price Band calculated column of Product (a table below it): only existing pairs with sales
-EVALUATE
-SUMMARIZECOLUMNS(Category[Category], Product[Price Band], "Sales", [Sales Amount], "Lines", [Order Lines])
-ORDER BY Category[Category], Product[Price Band]

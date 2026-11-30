@@ -363,59 +363,6 @@
    ]
   ]
  },
- "adv-info-dependencies-related-column": {
-  "hash": "4b6b56b5ae3d5392e9c8630a8c5229e1a93f7fbe",
-  "columns": [
-   "[ObjectType]",
-   "[Table]",
-   "[Object]",
-   "[ReferencedType]",
-   "[ReferencedTable]",
-   "[ReferencedObject]"
-  ],
-  "rows": [
-   [
-    "CALC_COLUMN",
-    "Sales",
-    "Store Region",
-    "ACTIVE_RELATIONSHIP",
-    "Country",
-    "Country_RegionKey_Region"
-   ],
-   [
-    "CALC_COLUMN",
-    "Sales",
-    "Store Region",
-    "ACTIVE_RELATIONSHIP",
-    "Sales",
-    "Sales_StoreKey_Store"
-   ],
-   [
-    "CALC_COLUMN",
-    "Sales",
-    "Store Region",
-    "ACTIVE_RELATIONSHIP",
-    "Store",
-    "Store_CountryKey_Country"
-   ],
-   [
-    "CALC_COLUMN",
-    "Sales",
-    "Store Region",
-    "COLUMN",
-    "Region",
-    "Region"
-   ],
-   [
-    "CALC_COLUMN",
-    "Sales",
-    "Store Region",
-    "TABLE",
-    "Sales",
-    "Sales"
-   ]
-  ]
- },
  "adv-info-dependencies-yoy": {
   "hash": "ec6d656efd0ca143932d1385958b5517910b6930",
   "columns": [

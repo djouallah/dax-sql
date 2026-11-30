@@ -1032,51 +1032,6 @@
    ]
   ]
  },
- "adv-info-dependencies-calculated-column": {
-  "hash": "eca11ec5ac9e6935f91bdd462a322f06dae53a57",
-  "columns": [
-   "[ObjectType]",
-   "[Table]",
-   "[Object]",
-   "[ReferencedType]",
-   "[ReferencedTable]",
-   "[ReferencedObject]"
-  ],
-  "rows": [
-   [
-    "CALC_COLUMN",
-    "Sales",
-    "LineValue",
-    "ACTIVE_RELATIONSHIP",
-    "Sales",
-    "sales_product"
-   ],
-   [
-    "CALC_COLUMN",
-    "Sales",
-    "LineValue",
-    "COLUMN",
-    "Product",
-    "Price"
-   ],
-   [
-    "CALC_COLUMN",
-    "Sales",
-    "LineValue",
-    "COLUMN",
-    "Sales",
-    "Qty"
-   ],
-   [
-    "CALC_COLUMN",
-    "Sales",
-    "LineValue",
-    "TABLE",
-    "Sales",
-    "Sales"
-   ]
-  ]
- },
  "adv-info-dependencies-cross-table-measures": {
   "hash": "14d3be53ace073c997230a8763173ecc74ef3459",
   "columns": [

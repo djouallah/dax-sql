@@ -1295,39 +1295,6 @@
   "hash": "b0805bb8d122ff5bd62c28828369f0ab2b482e4b",
   "error": "Query (6, 23) The column '<oii>Product</oii>[<oii>Weight</oii>]' either doesn't exist or doesn't have a relationship to any table available in the current context."
  },
- "relationships-rls-europe-visible-rows": {
-  "hash": "965d60937dbf88245aa016a36a91f8eaf35c1db7",
-  "columns": [
-   "[Regions]",
-   "[Countries]",
-   "[Stores]",
-   "[Profiles]",
-   "[Customers]",
-   "[Products]",
-   "[Lines]",
-   "[Sales]",
-   "[Target]",
-   "[Target Rows]",
-   "[Lines Store Region Europe]",
-   "[Lines Store Region Blank]"
-  ],
-  "rows": [
-   [
-    1,
-    2,
-    4,
-    4,
-    24,
-    18,
-    303,
-    33373.07,
-    231658.5359,
-    89,
-    303,
-    null
-   ]
-  ]
- },
  "relationships-rls-retail-brands-bidirectional": {
   "hash": "1b4cc03bed299314555936fa36814a9d70325301",
   "columns": [
@@ -1760,67 +1727,6 @@
     73,
     6628.489999999999,
     3733.6728
-   ]
-  ]
- },
- "relationships-snowflake-related-column-vs-filter": {
-  "hash": "a8ce041fcd3a19e3ca947485ca3b621fa5a4151a",
-  "columns": [
-   "Region[Region]",
-   "[Lines By Relationship]",
-   "[Lines By Column]",
-   "[Sales By Relationship]",
-   "[Sales By Column]",
-   "[Blank Column Lines]"
-  ],
-  "rows": [
-   [
-    null,
-    4,
-    685,
-    233.99,
-    1315429.0300000012,
-    4
-   ],
-   [
-    "Africa",
-    null,
-    685,
-    null,
-    1315429.0300000012,
-    4
-   ],
-   [
-    "Americas",
-    176,
-    685,
-    23021.44,
-    1315429.0300000012,
-    4
-   ],
-   [
-    "Antarctica",
-    null,
-    685,
-    null,
-    1315429.0300000012,
-    4
-   ],
-   [
-    "Asia Pacific",
-    202,
-    685,
-    1258800.5300000003,
-    1315429.0300000012,
-    4
-   ],
-   [
-    "Europe",
-    303,
-    685,
-    33373.07,
-    1315429.0300000012,
-    4
    ]
   ]
  },

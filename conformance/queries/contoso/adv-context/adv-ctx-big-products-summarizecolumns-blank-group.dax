@@ -1,4 +1,0 @@
-// note: SUMMARIZECOLUMNS by Big Products' name and Product's color: two tables crossed through Sales, with the blank-row name group
-EVALUATE
-SUMMARIZECOLUMNS('Big Products'[Name], Product[Color], "Sales", [Sales Amount])
-ORDER BY 'Big Products'[Name], Product[Color]

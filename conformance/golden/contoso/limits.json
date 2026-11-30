@@ -243,21 +243,6 @@
    ]
   ]
  },
- "limits-linestx-two-predictors": {
-  "hash": "b265bb37f8351cbfc9262d792f2f865087273976",
-  "columns": [
-   "[s1]",
-   "[s2]",
-   "[i]"
-  ],
-  "rows": [
-   [
-    0.0,
-    1.0,
-    0.0
-   ]
-  ]
- },
  "limits-mod-past-2-53": {
   "hash": "a10eaa30f58ec1e82262ad08c0d254f14c544cb5",
   "error": "Query (3, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."

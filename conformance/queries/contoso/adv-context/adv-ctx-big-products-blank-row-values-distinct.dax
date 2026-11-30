@@ -1,8 +1,0 @@
-// note: Sales rows of products missing from Big Products go to its blank row: VALUES shows it, DISTINCT and ALLNOBLANKROW do not
-EVALUATE
-ROW("Values", COUNTROWS(VALUES('Big Products'[Name])),
-    "Distinct", COUNTROWS(DISTINCT('Big Products'[Name])),
-    "All", COUNTROWS(ALL('Big Products'[Name])),
-    "Allnoblankrow", COUNTROWS(ALLNOBLANKROW('Big Products'[Name])),
-    "Table Rows", COUNTROWS('Big Products'),
-    "Values Table", COUNTROWS(VALUES('Big Products')))

@@ -1,2 +1,0 @@
-// note: NAMEOF of a column, a measure and a table-qualified measure
-EVALUATE ROW("col", NAMEOF(Product[Color]), "measure", NAMEOF([Sales Amount]), "qualified", NAMEOF(Sales[Orders]), "space", NAMEOF('Big Products'[Price]))

@@ -37,18 +37,8 @@ const COLUMN_EXTRA = {
   Currency: { CurrencyCode: { isKey: true } },
   Segments: { Segment: { sortByColumn: 'Segment Order' } },
 };
-const CALCULATED = {
-  Product: [
-    ['Price Band', 'string', 'SWITCH(TRUE(), Product[Unit Price] >= 1000, "Premium", Product[Unit Price] >= 100, "Mid", "Budget")'],
-    ['Category', 'string', 'RELATED(Category[Category])'],
-  ],
-  Sales: [
-    ['Line Amount', 'double', 'Sales[Quantity] * Sales[Net Price]'],
-  ],
-  Customer: [
-    ['First Order', 'dateTime', 'CALCULATE(MIN(Sales[Order Date]))'],
-  ],
-};
+// None: Power BI asks a Direct Lake model, which holds no calculated column.
+const CALCULATED = {};
 const TABLE_EXTRA = { Date: { dataCategory: 'Time' } };
 
 const calcGroup = (name, precedence, items) => ({

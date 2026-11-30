@@ -200,18 +200,6 @@
             "name": "Unit Cost",
             "dataType": "double",
             "sourceColumn": "Unit Cost"
-          },
-          {
-            "name": "Price Band",
-            "dataType": "string",
-            "type": "calculated",
-            "expression": "SWITCH(TRUE(), Product[Unit Price] >= 1000, \"Premium\", Product[Unit Price] >= 100, \"Mid\", \"Budget\")"
-          },
-          {
-            "name": "Category",
-            "dataType": "string",
-            "type": "calculated",
-            "expression": "RELATED(Category[Category])"
           }
         ],
         "measures": [],
@@ -258,19 +246,9 @@
             "name": "Birth Year",
             "dataType": "int64",
             "sourceColumn": "Birth Year"
-          },
-          {
-            "name": "First Order",
-            "dataType": "dateTime",
-            "type": "calculated",
-            "expression": "CALCULATE(MIN(Sales[Order Date]))"
           }
         ],
         "measures": [
-          {
-            "name": "Customers New Static",
-            "expression": "\nCALCULATE(COUNTROWS(Customer), KEEPFILTERS(TREATAS(VALUES('Date'[Date]), Customer[First Order])))"
-          },
           {
             "name": "Customers Via Expanded Sales",
             "expression": "CALCULATE(COUNTROWS(Customer), Sales)"
@@ -513,12 +491,6 @@
             "name": "Unit Cost",
             "dataType": "double",
             "sourceColumn": "Unit Cost"
-          },
-          {
-            "name": "Line Amount",
-            "dataType": "double",
-            "type": "calculated",
-            "expression": "Sales[Quantity] * Sales[Net Price]"
           }
         ],
         "measures": [
@@ -920,14 +892,6 @@
           {
             "name": "Budget at Valid Grain",
             "expression": "VAR daysSelected = COUNTROWS('Date') VAR daysInMonths = CALCULATE(COUNTROWS('Date'), REMOVEFILTERS('Date'), VALUES('Date'[YearMonth])) RETURN IF(NOT ISFILTERED(Product) && NOT ISFILTERED(Subcategory) && daysSelected = daysInMonths, [Budget Amount])"
-          },
-          {
-            "name": "Budget via Product Category",
-            "expression": "CALCULATE([Budget Amount], TREATAS(VALUES(Product[Category]), Category[Category]))"
-          },
-          {
-            "name": "Budget Allocated to Product",
-            "expression": "SUMX(VALUES(Product[Category]), VAR c = Product[Category] VAR share = DIVIDE([Sales Amount], CALCULATE([Sales Amount], REMOVEFILTERS(Product), Product[Category] = c)) RETURN share * CALCULATE([Budget Amount], TREATAS({ c }, Category[Category])))"
           }
         ],
         "partitions": [

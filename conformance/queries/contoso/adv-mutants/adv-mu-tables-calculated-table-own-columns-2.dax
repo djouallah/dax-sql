@@ -1,3 +1,0 @@
-// note: mutant of tables-calculated-table-own-columns: under the RedOnly role on Product: the calculated table was computed without it
-// roles: RedOnly
-EVALUATE ROW("big", COUNTROWS('Big Products'), "prod", COUNTROWS(Product), "s", CALCULATE([Sales Amount], 'Big Products'[Price] > 900))

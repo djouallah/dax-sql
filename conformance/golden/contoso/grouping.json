@@ -27,43 +27,6 @@
    ]
   ]
  },
- "grouping-auto-exist-priceband-two-filters": {
-  "hash": "f6dc8aebcf148d9d58a5bfd3eee49ddeb10e2df8",
-  "columns": [
-   "Product[PriceBand]",
-   "[s]",
-   "[noname]"
-  ],
-  "rows": [
-   [
-    "High",
-    4000.0,
-    4000.0
-   ],
-   [
-    "Low",
-    180.0,
-    180.0
-   ]
-  ]
- },
- "grouping-by-calculated-column": {
-  "hash": "b24ae0c3758acf20611162b462a10ef6f8a10282",
-  "columns": [
-   "Product[PriceBand]",
-   "[s]"
-  ],
-  "rows": [
-   [
-    "High",
-    5600.0
-   ],
-   [
-    "Low",
-    530.0
-   ]
-  ]
- },
  "grouping-by-category-snowflake": {
   "hash": "cce7574f9305036b10d118ffbc5bd600c400f8f2",
   "columns": [

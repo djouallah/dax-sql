@@ -27,17 +27,8 @@ const COLUMN_EXTRA = {
   Product: { ProductKey: { isKey: true } },
   Customer: { CustomerKey: { isKey: true } },
 };
-const CALCULATED = {
-  Sales: [
-    ['Line Amount', 'double', 'Sales[Quantity] * Sales[Unit Price]'],
-    // RELATED across the whole snowflake; blank for a store Store lacks.
-    ['Store Region', 'string', 'RELATED(Region[Region])'],
-  ],
-  Product: [
-    // Context transition: blank for the product nothing sold.
-    ['Units Sold', 'int64', 'CALCULATE(SUM(Sales[Quantity]))'],
-  ],
-};
+// None: Power BI asks a Direct Lake model, which holds no calculated column.
+const CALCULATED = {};
 const TABLE_EXTRA = { Date: { dataCategory: 'Time' } };
 
 const calcGroup = (name, precedence, items) => ({

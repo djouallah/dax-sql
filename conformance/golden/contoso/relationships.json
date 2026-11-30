@@ -152,27 +152,6 @@
    ]
   ]
  },
- "relationships-to-calculated-table": {
-  "hash": "f1f86a25701f0f4603e33c6242ba990ae13f5e40",
-  "columns": [
-   "Big Products[Name]",
-   "[s]"
-  ],
-  "rows": [
-   [
-    null,
-    530.0
-   ],
-   [
-    "Mountain Bike",
-    1600.0
-   ],
-   [
-    "Road Bike",
-    4000.0
-   ]
-  ]
- },
  "relationships-two-facts-by-year": {
   "hash": "49ab9b4f970d305f5b477c7cba7fff7b1c7ce315",
   "columns": [

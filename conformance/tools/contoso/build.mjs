@@ -4,14 +4,12 @@
 //   Sales (11 rows) -> Product -> Category, Sales -> Customer, Sales -> Date by OrderDate (active)
 //   and by ShipDate (inactive); Returns -> Product, Returns -> Date. Sale 11 is to customer 99,
 //   Erin of Rome, the city CityTarget has and no other customer. CityTarget <-> Customer many-to-many on the city, Customer filtering it.
-//   Calculated tables Big Products (Sales -> Big Products) and Days (CALENDARAUTO), calculation
-//   groups Time Calc (10) and Scale (20), a field parameter (Fields), roles Paris, RedOnly and
+//   Calculation groups Time Calc (10) and Scale (20), a field parameter (Fields), roles Paris, RedOnly and
 //   Me (USERPRINCIPALNAME()), roles with object-level security (NoPrice, NoReturns, ParisNoPrice), and a disconnected parent-child table, Staff.
 //
-// Folded in from tests that extend the fixture: the Sales -> Big Products relationship, Time
-// Calc's Tenfold item, Customer's calculated columns Flag and Total Sales, and Staff.
-// Adapted for Power BI: Big Products selects its three columns (a FILTER of Product would have
-// all of Product's), and the model sets culture, discourageImplicitMeasures (which calculation
+// Folded in from tests that extend the fixture: Time Calc's Tenfold item, and Staff. No calculated
+// column, and no calculated table built from the model's tables: Power BI asks a Direct Lake
+// model, which holds neither. Adapted for Power BI: the model sets culture, discourageImplicitMeasures (which calculation
 // groups need) and the Power BI data source version, as models/patterns does.
 //
 //   node tools/contoso/build.mjs
@@ -47,22 +45,18 @@ const bim = {
       table('Product', [
         col('ProductKey', 'int64', { isKey: true }), col('Name', 'string'), col('Color', 'string'),
         col('CategoryKey', 'int64'), col('Price', 'double'),
-        { name: 'PriceBand', dataType: 'string', type: 'calculated', expression: 'IF(Product[Price] >= 100, "High", "Low")' },
       ], [
         ['Avg Price', 'AVERAGE(Product[Price])'],
         ['Product Count', 'COUNTROWS(Product)'],
       ]),
       table('Customer', [
         col('CustomerKey', 'int64', { isKey: true }), col('Customer', 'string'), col('City', 'string'),
-        { name: 'Flag', dataType: 'int64', type: 'calculated', expression: '1' },
-        { name: 'Total Sales', dataType: 'double', type: 'calculated', expression: 'CALCULATE(SUM(Sales[Amount]))' },
       ]),
       table('Date', [col('Date', 'dateTime', { isKey: true }), col('Year', 'int64'), col('Month', 'int64'), col('Quarter', 'int64')],
         [], { dataCategory: 'Time' }),
       table('Sales', [
         col('OrderDate', 'dateTime'), col('ShipDate', 'dateTime'), col('ProductKey', 'int64'), col('CustomerKey', 'int64'),
         col('Qty', 'int64'), col('Amount', 'decimal'),
-        { name: 'LineValue', dataType: 'double', type: 'calculated', expression: 'Sales[Qty] * RELATED(Product[Price])' },
       ], [
         ['Sales Amount', 'SUM(Sales[Amount])'],
         ['Quantity', 'SUM(Sales[Qty])'],
@@ -79,17 +73,12 @@ const bim = {
         ['Best Customer Sales', 'MAXX(VALUES(Customer[Customer]), [Sales Amount])'],
         ['Products Sold', 'COUNTROWS(FILTER(Product, [Sales Amount] > 0))'],
         ['Line Value', 'SUMX(Sales, Sales[Qty] * RELATED(Product[Price]))'],
-        ['Line Value Column', 'SUM(Sales[LineValue])'],
         ['Return Rate', 'DIVIDE([Returned], [Quantity])'],
       ]),
       table('Returns', [col('Date', 'dateTime'), col('ProductKey', 'int64'), col('ReturnQty', 'int64')],
         [['Returned', 'SUM(Returns[ReturnQty])']]),
       table('CityTarget', [col('City', 'string'), col('Target', 'int64')], [['Target Total', 'SUM(CityTarget[Target])']]),
       table('Staff', [col('StaffKey', 'int64', { isKey: true }), col('Name', 'string'), col('ManagerKey', 'int64')]),
-      calcTable('Big Products',
-        'SELECTCOLUMNS(FILTER(Product, Product[Price] >= 100), "ProductKey", Product[ProductKey], "Name", Product[Name], "Price", Product[Price])', [
-          ['ProductKey', 'int64', '[ProductKey]'], ['Name', 'string', '[Name]'], ['Price', 'double', '[Price]']]),
-      calcTable('Days', 'CALENDARAUTO()', [['Date', 'dateTime', '[Date]']]),
       calcGroup('Time Calc', 10, [
         ['Current', 'SELECTEDMEASURE()'],
         ['YTD', "CALCULATE(SELECTEDMEASURE(), DATESYTD('Date'[Date]))"],
@@ -114,7 +103,6 @@ const bim = {
       { name: 'returns_date', fromTable: 'Returns', fromColumn: 'Date', toTable: 'Date', toColumn: 'Date' },
       { name: 'target_city', fromTable: 'CityTarget', fromColumn: 'City', toTable: 'Customer', toColumn: 'City',
         fromCardinality: 'many', toCardinality: 'many' },
-      { name: 'sales_big', fromTable: 'Sales', fromColumn: 'ProductKey', toTable: 'Big Products', toColumn: 'ProductKey' },
     ],
     roles: [
       { name: 'Paris', modelPermission: 'read', tablePermissions: [{ name: 'Customer', filterExpression: 'Customer[City] = "Paris"' }] },

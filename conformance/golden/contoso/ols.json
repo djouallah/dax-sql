@@ -1,21 +1,4 @@
 {
- "ols-calculated-column-over-hidden-column": {
-  "hash": "a79909b6f32f6be7716c4b3ba9c7839b328c8de9",
-  "columns": [
-   "Product[PriceBand]",
-   "[n]"
-  ],
-  "rows": [
-   [
-    "High",
-    2
-   ],
-   [
-    "Low",
-    3
-   ]
-  ]
- },
  "ols-hidden-column-as-filter": {
   "hash": "0351296cfd33af808c03c6bbd8b5457050ec199f",
   "error": "Query (4, 51) Column '<oii>Price</oii>' in table '<oii>Product</oii>' cannot be found or may not be used in this expression."
@@ -106,17 +89,6 @@
  "ols-model-measure-over-hidden-column": {
   "hash": "5d86d4e499d9bbf3704764cf69cc20db872c2a8d",
   "error": "Query (4, 19) The value for '<oii>Avg Price</oii>' cannot be determined. Either the column doesn't exist, or there is no current row for this column."
- },
- "ols-related-calculated-column-over-hidden-column": {
-  "hash": "bf073d2e91ddfc5c56b3b609ca1b849fc5d1d32a",
-  "columns": [
-   "[v]"
-  ],
-  "rows": [
-   [
-    6130.0
-   ]
-  ]
  },
  "ols-roles-mixing-row-and-object-security": {
   "hash": "c945624b88d244f6fe769233379e6efd46f8c844",

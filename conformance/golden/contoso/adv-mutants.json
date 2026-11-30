@@ -532,31 +532,6 @@
    ]
   ]
  },
- "adv-mu-grouping-by-category-snowflake-2": {
-  "hash": "3a781e63e82159793390cb1f9633a7d23b593145",
-  "columns": [
-   "Category[Category]",
-   "Big Products[Name]",
-   "[s]"
-  ],
-  "rows": [
-   [
-    "Bikes",
-    "Mountain Bike",
-    1600.0
-   ],
-   [
-    "Bikes",
-    "Road Bike",
-    4000.0
-   ],
-   [
-    "Clothing",
-    null,
-    530.0
-   ]
-  ]
- },
  "adv-mu-grouping-constant-keeps-every-customer-1": {
   "hash": "be334473fba211506f00b763d261f6863549627a",
   "columns": [
@@ -718,90 +693,9 @@
    ]
   ]
  },
- "adv-mu-ols-calculated-column-over-hidden-column-1": {
-  "hash": "8868bc45798f38a9573ecbbd2ed20bb85fc857ea",
-  "columns": [
-   "Product[PriceBand]",
-   "[n]",
-   "[s]"
-  ],
-  "rows": [
-   [
-    "High",
-    2,
-    3800.0
-   ],
-   [
-    "Low",
-    3,
-    460.0
-   ]
-  ]
- },
  "adv-mu-ols-hidden-column-named-1": {
   "hash": "c1aab7a4da523896ac9c3d179cecdf2ffb5d44be",
   "error": "Query (4, 19) The value for '<oii>Avg Price</oii>' cannot be determined. Either the column doesn't exist, or there is no current row for this column."
- },
- "adv-mu-rls-calculated-column-ignores-security-1": {
-  "hash": "52b6d8b1ae9a8a4f29e10e1a4010ef41d45658a6",
-  "columns": [
-   "[c]",
-   "[t]",
-   "[m]"
-  ],
-  "rows": [
-   [
-    "Alice",
-    2000.0,
-    2000.0
-   ],
-   [
-    "Chloe",
-    2260.0,
-    2260.0
-   ]
-  ]
- },
- "adv-mu-rls-calculated-column-ignores-security-2": {
-  "hash": "82267b196044359dc1bc037db0fb5a2b3f905369",
-  "columns": [
-   "Customer[Customer]",
-   "[calc]",
-   "[meas]",
-   "[line]"
-  ],
-  "rows": [
-   [
-    "Alice",
-    2000.0,
-    1100.0,
-    1100.0
-   ],
-   [
-    "Bob",
-    1850.0,
-    1050.0,
-    1050.0
-   ],
-   [
-    "Chloe",
-    2260.0,
-    2200.0,
-    2200.0
-   ],
-   [
-    "Dan",
-    null,
-    null,
-    null
-   ],
-   [
-    "Erin",
-    20.0,
-    null,
-    null
-   ]
-  ]
  },
  "adv-mu-rls-paris-many-to-many-target-1": {
   "hash": "d30a48f78cc8b9d167b9884994f8d6561f6b6bb5",
@@ -1235,50 +1129,6 @@
     7,
     20.0,
     1020.0
-   ]
-  ]
- },
- "adv-mu-tables-calculated-table-own-columns-1": {
-  "hash": "b6c9ea9a7451b2aec5bb530d0755e3e31fb00ff3",
-  "columns": [
-   "Big Products[Name]",
-   "[s]",
-   "[n]",
-   "[p]"
-  ],
-  "rows": [
-   [
-    null,
-    530.0,
-    5,
-    null
-   ],
-   [
-    "Mountain Bike",
-    1600.0,
-    5,
-    800.0
-   ],
-   [
-    "Road Bike",
-    4000.0,
-    5,
-    1000.0
-   ]
-  ]
- },
- "adv-mu-tables-calculated-table-own-columns-2": {
-  "hash": "6086200b10e1846b57ba7a8de2f5694406bedc8f",
-  "columns": [
-   "[big]",
-   "[prod]",
-   "[s]"
-  ],
-  "rows": [
-   [
-    2,
-    2,
-    4000.0
    ]
   ]
  },

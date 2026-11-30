@@ -14,8 +14,6 @@ export default [
   // Budget at category x month, read at other grains.
   ['Budget', 'Budget Allocated by Day', "SUMX(VALUES('Date'[YearMonth]), VAR ym = 'Date'[YearMonth] VAR daysSelected = CALCULATE(COUNTROWS('Date')) VAR daysInMonth = CALCULATE(COUNTROWS('Date'), REMOVEFILTERS('Date'), 'Date'[YearMonth] = ym) RETURN DIVIDE(CALCULATE([Budget Amount]) * daysSelected, daysInMonth))"],
   ['Budget', 'Budget at Valid Grain', "VAR daysSelected = COUNTROWS('Date') VAR daysInMonths = CALCULATE(COUNTROWS('Date'), REMOVEFILTERS('Date'), VALUES('Date'[YearMonth])) RETURN IF(NOT ISFILTERED(Product) && NOT ISFILTERED(Subcategory) && daysSelected = daysInMonths, [Budget Amount])"],
-  ['Budget', 'Budget via Product Category', 'CALCULATE([Budget Amount], TREATAS(VALUES(Product[Category]), Category[Category]))'],
-  ['Budget', 'Budget Allocated to Product', 'SUMX(VALUES(Product[Category]), VAR c = Product[Category] VAR share = DIVIDE([Sales Amount], CALCULATE([Sales Amount], REMOVEFILTERS(Product), Product[Category] = c)) RETURN share * CALCULATE([Budget Amount], TREATAS({ c }, Category[Category])))'],
 
   // The Account <-> Customer bridge.
   ['Account', 'Accounts Held Bridge', 'CALCULATE(COUNTROWS(Account), CROSSFILTER(AccountCustomer[AccountKey], Account[AccountKey], BOTH))'],

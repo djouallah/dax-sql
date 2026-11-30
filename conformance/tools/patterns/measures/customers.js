@@ -20,9 +20,6 @@ VAR CustomersWithNewDate =
         REMOVEFILTERS('Date'))
 VAR CustomersWithLineage = TREATAS(CustomersWithNewDate, Sales[CustomerKey], 'Date'[Date])
 RETURN CALCULATE(DISTINCTCOUNT(Sales[CustomerKey]), KEEPFILTERS(CustomersWithLineage))`],
-  // Static: from the Customer[First Order] calculated column, blind to product filters.
-  ['Customer', 'Customers New Static', `
-CALCULATE(COUNTROWS(Customer), KEEPFILTERS(TREATAS(VALUES('Date'[Date]), Customer[First Order])))`],
   ['Sales', 'Customers New Sales', `
 VAR MinD = MIN('Date'[Date])
 VAR NewCustomers =

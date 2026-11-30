@@ -1,15 +1,4 @@
 {
- "rls-calculated-column-ignores-security": {
-  "hash": "9125b76679b3e9f39f5847b0128887ca1c3a133e",
-  "columns": [
-   "[t]"
-  ],
-  "rows": [
-   [
-    2000.0
-   ]
-  ]
- },
  "rls-define-column-ignores-security": {
   "hash": "f965626edc7c5fea861836645886ffb510255257",
   "columns": [

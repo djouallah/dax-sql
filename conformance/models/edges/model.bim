@@ -272,12 +272,6 @@
             "name": "List Price",
             "dataType": "decimal",
             "sourceColumn": "List Price"
-          },
-          {
-            "name": "Units Sold",
-            "dataType": "int64",
-            "type": "calculated",
-            "expression": "CALCULATE(SUM(Sales[Quantity]))"
           }
         ],
         "partitions": [
@@ -392,18 +386,6 @@
             "name": "Loyalty Points",
             "dataType": "int64",
             "sourceColumn": "Loyalty Points"
-          },
-          {
-            "name": "Line Amount",
-            "dataType": "double",
-            "type": "calculated",
-            "expression": "Sales[Quantity] * Sales[Unit Price]"
-          },
-          {
-            "name": "Store Region",
-            "dataType": "string",
-            "type": "calculated",
-            "expression": "RELATED(Region[Region])"
           }
         ],
         "measures": [

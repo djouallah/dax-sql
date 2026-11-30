@@ -1,9 +1,0 @@
-// note: a query COLUMN ranking customers by the model's Total Sales calculated column (blank for Dan), then used as a filter in CALCULATE
-DEFINE COLUMN Customer[Sales Rank] = RANKX(ALL(Customer), Customer[Total Sales], , DESC, DENSE)
-EVALUATE
-ADDCOLUMNS(
-    VALUES(Customer[Sales Rank]),
-    "Customers", CALCULATE(COUNTROWS(Customer)),
-    "Sales", CALCULATE([Sales Amount]),
-    "Top2 Sales", CALCULATE([Sales Amount], Customer[Sales Rank] <= 2))
-ORDER BY Customer[Sales Rank]

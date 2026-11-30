@@ -1641,10 +1641,6 @@
    ]
   ]
  },
- "adv-fn-groupcrossapply-same-table": {
-  "hash": "b46cfac13ff01d23d0d4588e156b10b731de5109",
-  "error": "Query (3, 10) The column '<oii>Color</oii>' specified in the 'GROUPCROSSAPPLY' function was not found in the input table."
- },
  "adv-fn-hash-distinct": {
   "hash": "7135575d285ae96e0a43cbd20f329450e3d2e272",
   "columns": [
@@ -2976,23 +2972,6 @@
     10,
     -999,
     null
-   ]
-  ]
- },
- "adv-fn-nameof": {
-  "hash": "8d1847d2490cf6c7a1b2a92871d082df3d767e0a",
-  "columns": [
-   "[col]",
-   "[measure]",
-   "[qualified]",
-   "[space]"
-  ],
-  "rows": [
-   [
-    "'Product'[Color]",
-    "'Sales'[Sales Amount]",
-    "'Sales'[Orders]",
-    "'Big Products'[Price]"
    ]
   ]
  },

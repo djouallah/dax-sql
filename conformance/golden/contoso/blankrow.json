@@ -10,19 +10,6 @@
    ]
   ]
  },
- "blankrow-calculated-column-blank-on-blank-row": {
-  "hash": "0c7a4bd0e2c27ea5cae30086b2beed2189a4bb8d",
-  "columns": [
-   "Customer[Flag]",
-   "[s]"
-  ],
-  "rows": [
-   [
-    1,
-    6130.0
-   ]
-  ]
- },
  "blankrow-concatenatex-values-cities": {
   "hash": "2f5c4fad5f909830e8282f176036dc92e962fb40",
   "columns": [

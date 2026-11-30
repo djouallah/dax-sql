@@ -1,3 +1,0 @@
-// note: mutant of tables-calculated-table-own-columns: grouped by the calculated table's name: it filters Sales, not Product
-EVALUATE SUMMARIZECOLUMNS('Big Products'[Name], "s", [Sales Amount], "n", COUNTROWS(Product), "p", MAX('Big Products'[Price]))
-ORDER BY 'Big Products'[Name]

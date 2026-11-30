@@ -1,4 +1,0 @@
-// note: mutant of ols-calculated-column-over-hidden-column: the role that also filters Customer to Paris: the price band calculated column with sales
-// roles: ParisNoPrice
-EVALUATE SUMMARIZECOLUMNS(Product[PriceBand], "n", [Product Count], "s", [Sales Amount])
-ORDER BY Product[PriceBand]

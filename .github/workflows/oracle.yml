@@ -1,8 +1,9 @@
 name: Oracle
 
 # Asks Power BI the suite's queries and commits its answers (conformance/golden/), what every engine is held
-# to. Publishes each model with its data inside (an Import model, conformance/oracle/export.mjs) to the
-# workspace, refreshes it, and asks it over XMLA every query whose golden is missing, stale or an error
+# to. Writes each model's data to the lakehouse TSQL_DB as Delta tables (conformance/oracle/lakehouse_env.py),
+# publishes each model as a Direct Lake model over them (conformance/oracle/export.mjs) to the
+# workspace, refreshes (frames) it, and asks it over XMLA every query whose golden is missing, stale or an error
 # (conformance/oracle/oracle.py).
 #
 # Manual only: it creates or updates a Fabric item and costs the capacity's CU. The identity is
@@ -43,6 +44,7 @@ jobs:
     timeout-minutes: ${{ (inputs.all || inputs.repeat) && 240 || 90 }}
     env:
       WS_ID: ${{ vars.WS_ID }}
+      TSQL_DB: ${{ vars.TSQL_DB }}
       AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
       AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
     steps:
@@ -53,7 +55,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install -q "fabric-cicd==1.3.0" "pythonnet==3.1.0"
+      - run: pip install -q "fabric-cicd==1.3.0" "pythonnet==3.1.0" duckdb pyarrow deltalake
       - name: Install the ADOMD.NET client
         # The .NET Core build runs on Linux under pythonnet; publishing a throwaway project
         # that references it puts the DLL and what it depends on in one folder.
@@ -77,6 +79,8 @@ jobs:
           TOKEN=$(az account get-access-token --resource https://analysis.windows.net/powerbi/api --query accessToken -o tsv)
           echo "::add-mask::$TOKEN"
           echo "POWERBI_TOKEN=$TOKEN" >> "$GITHUB_ENV"
+      - name: The data in the lakehouse, as Delta tables
+        run: python conformance/oracle/lakehouse_env.py
       - name: Ask Power BI
         env:
           PYTHONNET_RUNTIME: coreclr

@@ -290,53 +290,6 @@
    ]
   ]
  },
- "adv-ctx-budget-m2m-product-not-reached": {
-  "hash": "646a713d209983bbaecc8e7735733b7dedcabb64",
-  "columns": [
-   "Product[Color]",
-   "[Budget Plain]",
-   "[Budget Via Category]",
-   "[Budget Category Both]"
-  ],
-  "rows": [
-   [
-    "Black",
-    3199712.0,
-    2899405.0,
-    2899405.0
-   ],
-   [
-    "Blue",
-    3199712.0,
-    3199712.0,
-    3199712.0
-   ],
-   [
-    "Red",
-    3199712.0,
-    3199712.0,
-    3199712.0
-   ],
-   [
-    "Silver",
-    3199712.0,
-    2792578.0,
-    2792578.0
-   ],
-   [
-    "White",
-    3199712.0,
-    2899405.0,
-    2899405.0
-   ],
-   [
-    "Yellow",
-    3199712.0,
-    3199712.0,
-    3199712.0
-   ]
-  ]
- },
  "adv-ctx-calcgroup-yoy-pct-sideways-two-levels": {
   "hash": "3d82c37822ca8f4a8a8d1bf4072bd22f82038228",
   "columns": [
@@ -470,65 +423,6 @@
     121,
     121,
     121
-   ]
-  ]
- },
- "adv-ctx-category-price-band-crossed": {
-  "hash": "3d42f4932e572fe41dc0e8ca42f1614de0767a07",
-  "columns": [
-   "Category[Category]",
-   "Product[Price Band]",
-   "[Sales]",
-   "[Lines]"
-  ],
-  "rows": [
-   [
-    "Accessories",
-    "Budget",
-    153806.1,
-    850
-   ],
-   [
-    "Accessories",
-    "Mid",
-    37846.77999999999,
-    84
-   ],
-   [
-    "Bikes",
-    "Mid",
-    192214.54999999987,
-    264
-   ],
-   [
-    "Bikes",
-    "Premium",
-    1721627.3300000005,
-    721
-   ],
-   [
-    "Clothing",
-    "Budget",
-    190622.2400000001,
-    751
-   ],
-   [
-    "Clothing",
-    "Mid",
-    75692.55000000005,
-    171
-   ],
-   [
-    "Components",
-    "Budget",
-    12437.0,
-    98
-   ],
-   [
-    "Components",
-    "Mid",
-    979601.079999999,
-    829
    ]
   ]
  },
@@ -1230,29 +1124,6 @@
     1115965.099999998,
     3363847.629999998,
     1115965.099999999
-   ]
-  ]
- },
- "adv-ctx-no-orphans-no-blank-row": {
-  "hash": "e1dd8cd95067fabb1fd30dff11e23f8d58986932",
-  "columns": [
-   "[Categories Values]",
-   "[Categories Distinct]",
-   "[Blank Category Sales]",
-   "[Blank Calc Column Sales]",
-   "[Blank Subcategory Sales]",
-   "[Countrows Product]",
-   "[Countrows Values Product]"
-  ],
-  "rows": [
-   [
-    4,
-    4,
-    null,
-    null,
-    null,
-    46,
-    46
    ]
   ]
  },

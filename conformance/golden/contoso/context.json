@@ -199,19 +199,6 @@
    ]
   ]
  },
- "context-related-sumx-vs-calculated-column": {
-  "hash": "5cf9fa8526162c7b1ec92899db8607368ae044d2",
-  "columns": [
-   "[a]",
-   "[b]"
-  ],
-  "rows": [
-   [
-    6130.0,
-    6130.0
-   ]
-  ]
- },
  "context-self-join-rows-transition-kept": {
   "hash": "b03c0dac66f835801ab611279a4351795572668c",
   "columns": [

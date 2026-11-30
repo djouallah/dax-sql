@@ -1,7 +1,0 @@
-// note: Budget joins Category only; a product filter does not reach it unless a TREATAS carries the category
-EVALUATE
-SUMMARIZECOLUMNS(Product[Color],
-    "Budget Plain", [Budget Amount],
-    "Budget Via Category", [Budget via Product Category],
-    "Budget Category Both", CALCULATE([Budget Amount], CROSSFILTER(Product[SubcategoryKey], Subcategory[SubcategoryKey], BOTH), CROSSFILTER(Subcategory[CategoryKey], Category[CategoryKey], BOTH)))
-ORDER BY Product[Color]

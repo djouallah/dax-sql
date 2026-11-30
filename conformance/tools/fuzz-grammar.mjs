@@ -17,7 +17,7 @@ import { modelDir, readBim } from './suite.mjs';
 // tables, the calculation groups' columns, the roles that keep rows (none that hides a column).
 export const CONFIG = {
   contoso: {
-    dims: ['Product[Name]', 'Product[Color]', 'Product[PriceBand]', 'Product[Price]', 'Category[Category]', 'Customer[Customer]', 'Customer[City]', 'Date[Year]', 'Date[Month]', 'Date[Quarter]'],
+    dims: ['Product[Name]', 'Product[Color]', 'Product[Price]', 'Category[Category]', 'Customer[Customer]', 'Customer[City]', 'Date[Year]', 'Date[Month]', 'Date[Quarter]'],
     date: 'Date[Date]',
     facts: ['Sales[Qty]', 'Sales[Amount]', 'Returns[ReturnQty]'],
     countTables: ['Sales', 'Returns', 'Product', 'Customer'],
@@ -39,9 +39,9 @@ export const CONFIG = {
     roles: [],
   },
   patterns: {
-    dims: ['Product[Product]', 'Product[Color]', 'Product[Brand]', 'Product[Price Band]', 'Subcategory[Subcategory]', 'Category[Category]', 'Customer[City]', 'Customer[Country]', 'Customer[Gender]', 'Date[Year]', 'Date[Quarter]', 'Date[Month]', 'Date[Day Name]', 'Employee[Title]', 'Currency[Currency]'],
+    dims: ['Product[Product]', 'Product[Color]', 'Product[Brand]', 'Subcategory[Subcategory]', 'Category[Category]', 'Customer[City]', 'Customer[Country]', 'Customer[Gender]', 'Date[Year]', 'Date[Quarter]', 'Date[Month]', 'Date[Day Name]', 'Employee[Title]', 'Currency[Currency]'],
     date: 'Date[Date]',
-    facts: ['Sales[Quantity]', 'Sales[Net Price]', 'Sales[Line Amount]', 'Inventory[On Hand]', 'Budget[Budget]'],
+    facts: ['Sales[Quantity]', 'Sales[Net Price]', 'Inventory[On Hand]', 'Budget[Budget]'],
     countTables: ['Sales', 'Product', 'Customer', 'Inventory'],
     tables: ['Product', 'Customer', 'Category', 'Date', 'Sales', 'Subcategory'],
     inactive: ['Sales[Delivery Date]', 'Date[Date]'],

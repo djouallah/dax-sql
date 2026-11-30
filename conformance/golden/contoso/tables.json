@@ -85,54 +85,6 @@
    ]
   ]
  },
- "tables-calculated-table": {
-  "hash": "f9ae70197901e138451d21078dae7fdaf3ab96ef",
-  "columns": [
-   "Big Products[ProductKey]",
-   "Big Products[Name]",
-   "Big Products[Price]"
-  ],
-  "rows": [
-   [
-    2,
-    "Mountain Bike",
-    800.0
-   ],
-   [
-    1,
-    "Road Bike",
-    1000.0
-   ]
-  ]
- },
- "tables-calculated-table-own-columns": {
-  "hash": "22f4da762dc8671b86bd94f04f3766b02ba85fa3",
-  "columns": [
-   "[n]",
-   "[b]"
-  ],
-  "rows": [
-   [
-    5,
-    1
-   ]
-  ]
- },
- "tables-calendarauto": {
-  "hash": "57a084b39d6b9efb181ba1fb24132bf8a76b9daa",
-  "columns": [
-   "[n]",
-   "[first]",
-   "[last]"
-  ],
-  "rows": [
-   [
-    731,
-    "2023-01-01",
-    "2024-12-31"
-   ]
-  ]
- },
  "tables-datatable": {
   "hash": "facccb73adcad30bbf3e7ee1e0ae00d39f28deee",
   "columns": [

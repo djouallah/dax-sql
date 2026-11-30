@@ -1,0 +1,2 @@
+// note: LINESTX through the origin (const FALSE) with two predictors: the columns it gives (an Intercept, a StandardErrorIntercept or none), and their values
+EVALUATE LINESTX(Sales, Sales[Amount], Sales[Qty], Sales[ProductKey], FALSE)

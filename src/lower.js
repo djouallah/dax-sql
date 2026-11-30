@@ -461,6 +461,10 @@ export class Lowerer {
       } else if (f.kind === 'pred' && D.length === f.cols.length) out.push(this.scalar(f.pred, withRow(scope, f.row, res), blk));
       else out.push(this.relCond(f.kind === 'pred' ? narrow(f, D) : f, D, table, res, scope, state));
     }
+    // The table whose filters reach the scan over each of those edges: a CROSSFILTER that lets a
+    // table's filters in by two of them makes two paths from it, an error (a Returns row's
+    // filter reaches Sales through Product and through Date with both relationships both ways).
+    const via = new Map();
     for (const name of exp.keys()) {
       for (const e of this.model.inbound(this.model.table(name), state)) {
         const X = e.there.table;
@@ -468,6 +472,11 @@ export class Lowerer {
         const skip = new Set([...(excluded ?? []), ...exp.keys()]);
         if (!this.unsecured(() => this.scanBlock(X, ctx, scope, skip)).where.length) continue;
         this.securityTree(this.model.table(name), e.rel, state);
+        const query = state.find(s => s.rel === e.rel)?.cross !== e.rel.cross, seen = via.get(X.name);
+        if (seen && seen.name !== name && (seen.query || query)) {
+          throw new AmbiguousSecurityPath(`DAX: there are ambiguous paths between '${table.name}' and '${X.name}': '${table.name}'->'${seen.name}'->'${X.name}' and '${table.name}'->'${name}'->'${X.name}'`);
+        }
+        if (!seen) via.set(X.name, { name, query });
         const sb = this.scanBlock(X, ctx, scope, skip);
         sb.setOut([{ name: 'k', lineage: null }], [sb.res.meta(e.there)]);
         const sub = sb.render(), k = sub.list[0].expr, here = res.meta(e.here);

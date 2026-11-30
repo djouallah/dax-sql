@@ -142,10 +142,10 @@ filters on its expanded table's columns only.
   it does, and a secured table reaches the filtered table that way and another (it filters
   the table that filters it back), that is DAX's error that join paths must form a tree
   (`securityTree`, where the filter comes back: `conds`, and a fused group's keys).
-- **PATH** walks at most 32 levels (`ir.PATH_LEVELS`), a limitation: a hierarchy of unknown
+- **PATH** walks at most 64 levels (`ir.PATH_LEVELS`), a limitation: a hierarchy of unknown
   depth is a transitive closure, which relational algebra (and Substrait, which has no recursive
   relation) cannot express, so the plan joins the table's (key, parent) rows to themselves level
-  by level, 32 levels, with no recursion (`Lowerer.paths`; the compiled SQL: `Dialect.paths`).
+  by level, 64 levels, with no recursion (`Lowerer.paths`; the compiled SQL: `Dialect.paths`).
   A row whose parents reach no blank parent within them (deeper, an orphan, a cycle: an error in
   DAX) has a blank path. The other path functions (PATHITEM, PATHLENGTH, …) are functions of its
   text.
@@ -1187,7 +1187,7 @@ and gives each aggregate the filters that reach its table.
 - **Values:** logic (`IF`, `SWITCH`, `COALESCE`, `DIVIDE`, …), math, text, dates, `CONVERT`,
   `NAMEOF`.
 - **Parent-child hierarchies:** `PATHLENGTH`, `PATHITEM`, `PATHITEMREVERSE` (`TEXT` or
-  `INTEGER`) and `PATHCONTAINS`, over `PATH` (32 levels at most) or a path column of the source.
+  `INTEGER`) and `PATHCONTAINS`, over `PATH` (64 levels at most) or a path column of the source.
 - **FORMAT** writes numbers and dates as DAX does in en-US:
   - the named formats: `General Number`, `Currency`, `Fixed`, `Standard`, `Percent`,
     `Scientific`, `Yes/No`, `True/False`, `On/Off`, `General Date`, `Long Date`, `Medium

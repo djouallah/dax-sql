@@ -36,7 +36,7 @@
 //                                    context binds to one value), else none
 //   prefix   { vals, cond, src }     the rows of src after those values, when cond holds
 //   paths    { key, parent }         a row per row of a parent-child table, over all its rows:
-//                                    its key and PATH(key, parent), 32 levels at most
+//                                    its key and PATH(key, parent), 64 levels at most
 
 import { semantic } from './errors.js';
 

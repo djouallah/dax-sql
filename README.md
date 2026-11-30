@@ -16,6 +16,6 @@ Compiles a DAX or SQL query over a semantic model to one SQL `SELECT` for DuckDB
 
 The API is fixed: function names, options, result format, dialects and error codes (`SYNTAX`, `SEMANTIC`, `ERROR`, `INPUT`, and `CATALOG` for semantic views).
 
-The generated SQL is not part of the contract. It can change in any release as the compiler improves; the results stay the same. The compiler never looks at the data, so a query can return the right answer and still be slow, sometimes very slow :)
+The generated SQL is not part of the contract. It can change in any release as the compiler improves; the results stay the same. The compiler never looks at the data, so a query can return the right answer and still be slow, sometimes very slow :) Generating good SQL is very hard, even for AI, but it will get better.
 
 Initially written by [N.S. Devaraj](https://github.com/nsdevaraj).

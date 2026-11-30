@@ -2548,8 +2548,21 @@
   ]
  },
  "features-fp-selected-group": {
-  "hash": "dc0b88a83390be4d66ddddf854ca4286a20f4bab",
-  "error": "Query (7, 32) The syntax for '<ccon>Axis</ccon>' is incorrect. (<ccon>// note: SELECTEDVALUE of the Axis Group column under selections of one, two of a group, and two groups"
+  "hash": "de7d61815006fec7e14be642bfcf926bfacce710",
+  "columns": [
+   "[one]",
+   "[same group]",
+   "[two groups]",
+   "[count]"
+  ],
+  "rows": [
+   [
+    "Store",
+    "Store",
+    "many",
+    2
+   ]
+  ]
  },
  "features-fp-visual-one-field-selected": {
   "hash": "91379bcb317794ff4d93f3a24fbb176e4d4b31b1",

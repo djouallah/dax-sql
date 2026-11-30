@@ -1,0 +1,2 @@
+// note: GCD and LCM of three numbers: whether they take more than two
+EVALUATE ROW("gcd", GCD(12, 18, 24), "lcm", LCM(2, 3, 4))

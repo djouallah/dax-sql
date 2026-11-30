@@ -1,0 +1,2 @@
+// note: CONVERT of text to INTEGER and DOUBLE: a fraction, spaces around it, an exponent, a thousands separator, and a date
+EVALUATE ROW("a", IFERROR(CONVERT("12.5", INTEGER), -1), "b", IFERROR(CONVERT(" 12 ", INTEGER), -1), "c", IFERROR(CONVERT("1e3", INTEGER), -1), "d", IFERROR(CONVERT("1,234", DOUBLE), -1), "e", IFERROR(CONVERT("2024-01-01", DOUBLE), -1), "f", IFERROR(CONVERT("", INTEGER), -1))

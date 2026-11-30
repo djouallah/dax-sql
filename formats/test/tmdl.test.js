@@ -186,7 +186,7 @@ test('a calculation group and a role with object-level security, as Power BI wri
       { name: 'Current', ordinal: 0, dax: 'SELECTEDMEASURE()', formatString: null },
       { name: 'YTD', ordinal: 1, dax: "CALCULATE(SELECTEDMEASURE(),\n\tDATESYTD('Date'[Date]))", formatString: '"0.00"' },
     ] });
-  assert.deepEqual(model.roles, [{ name: 'West only',
+  assert.deepEqual(model.roles, [{ name: 'West only', modelPermission: 'read',
     filters: [{ table: 'Customer', dax: 'Customer[Region] = "West"' }, { table: 'Product', dax: '' }, { table: 'Sales', dax: '' }],
     hidden: [{ table: 'Product' }, { table: 'Sales', column: 'Cost' }] }]);
 });

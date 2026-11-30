@@ -1,0 +1,2 @@
+// note: DATE(1900, 2, 29) is an error; are other ways to 29 February 1900 errors too, or March 1900: DATE(1900, 2, 30), DATE(1900, 1, 60)
+EVALUATE ROW("feb 30", DATE(1900, 2, 30), "jan 60", DATE(1900, 1, 60))

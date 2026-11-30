@@ -1,0 +1,8 @@
+// note: column-based FIRSTDATE, LASTDATE, STARTOFYEAR and ENDOFMONTH over Edge's dates from March 1900, 9999-12-31 among them (with the older ones, an invalid numeric representation of a date)
+EVALUATE
+	ROW(
+		"first", CALCULATE(FIRSTDATE(Edge[Old Date]), Edge[Id] IN {7, 8, 9}),
+		"last", CALCULATE(LASTDATE(Edge[Old Date]), Edge[Id] IN {7, 8, 9}),
+		"start of year", CALCULATE(STARTOFYEAR(Edge[Old Date]), Edge[Id] IN {7, 8, 9}),
+		"end of month", CALCULATE(ENDOFMONTH(Edge[Old Date]), Edge[Id] IN {7, 8, 9})
+	)

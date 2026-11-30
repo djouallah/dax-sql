@@ -1464,6 +1464,9 @@ class Fusion {
       // (None of them: the filter is the same for every group, the stores' under catalog sales.)
       const refs = all.filter(i => used.has(i));
       if (!outerIds.length && all.length && !refs.length) continue;
+      // (One that reads the group where its keys are not to be found, in a window's current rows
+      // under a context of its own: not the scan's columns, the group's.)
+      if (free.has(kid) && !all.length) return null;
       if (!outerIds.length && refs.every(i => keys.has(i))) { readsKeys = true; continue; }
       // The column the mapping is on: the filter's one column, or the key of the one table whose
       // columns it holds (FILTER(ALL('Date'), ...): the key says which row).

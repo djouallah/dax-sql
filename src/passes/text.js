@@ -63,7 +63,7 @@ export function definitions(bind) {
     const k = bind(sub(I(15), zeros), 'k');
     const s = bind(left(digits, k), 's');
     const Z = n => left(S('0'.repeat(40)), n);
-    // -40 <= ex < 15: the point where the exponent puts it (Power BI: 1E-10 & "" is 0.0000000001).
+    // ex < 15: the point where the exponent puts it (Power BI: 1E-10 & "" is 0.0000000001).
     const whole = caseOf([[gt(k, add(ex, I(1))), left(s, add(ex, I(1)))]], cat(s, Z(sub(add(ex, I(1)), k))), 'string');
     const frac = caseOf([[gt(k, add(ex, I(1))), cat(S('.'), from(s, add(ex, I(2))))]], S(''), 'string');
     const plain = caseOf([[ge(ex, I(0)), cat(whole, frac)]], cat(S('0.'), Z(sub(I(-1), ex)), s), 'string');
@@ -74,7 +74,9 @@ export function definitions(bind) {
     return caseOf([
       [cond('isnull', [v]), lit(null, 'string')],
       [eq(a, D(0)), S('0')],
-      [or(lt(ex, I(-40)), ge(ex, I(15))), cat(sign, sci)],
+      // Below 1, with an exponent where its zeros after the point and its digits are past 15
+      // (0.040531914893617, but 4.02808988764045E-02: Power BI's).
+      [or(and(lt(ex, I(0)), gt(sub(k, ex), I(16))), ge(ex, I(15))), cat(sign, sci)],
     ], cat(sign, plain), 'string');
   }
 

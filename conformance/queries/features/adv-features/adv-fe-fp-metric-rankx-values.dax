@@ -1,0 +1,9 @@
+// note: probe: the values RANKX(ALL(Metric[Metric]), [Metric]) ranks, by country and metric (adv-fe-fp-metric-rankx-across-metrics: Power BI ranks each 4th of 3)
+EVALUATE
+	SUMMARIZECOLUMNS(
+		Store[Country], Metric[Metric],
+		"v", [Metric],
+		"values", CONCATENATEX(ALL(Metric[Metric]), Metric[Metric] & "=" & [Metric], ",", Metric[Metric], ASC),
+		"order", SELECTEDVALUE(Metric[Metric Order])
+	)
+ORDER BY Store[Country], Metric[Metric]

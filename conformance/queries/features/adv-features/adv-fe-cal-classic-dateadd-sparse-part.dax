@@ -1,0 +1,7 @@
+// note: probe: DATEADD a month back of part of a sparse month: its first two dates (2024-02-26, 27), its last two (2025-01-25, 26) and its last alone (2025-01-26)
+EVALUATE
+	ROW(
+		"first two", CONCATENATEX(DATEADD(FILTER(ALL('Date'[Date]), 'Date'[Date] IN {DATE(2024, 2, 26), DATE(2024, 2, 27)}), -1, MONTH), FORMAT('Date'[Date], "yyyy-mm-dd"), ",", 'Date'[Date], ASC),
+		"last two", CONCATENATEX(DATEADD(FILTER(ALL('Date'[Date]), 'Date'[Date] IN {DATE(2025, 1, 25), DATE(2025, 1, 26)}), -1, MONTH), FORMAT('Date'[Date], "yyyy-mm-dd"), ",", 'Date'[Date], ASC),
+		"last alone", CONCATENATEX(DATEADD(FILTER(ALL('Date'[Date]), 'Date'[Date] = DATE(2025, 1, 26)), -1, MONTH), FORMAT('Date'[Date], "yyyy-mm-dd"), ",", 'Date'[Date], ASC)
+	)

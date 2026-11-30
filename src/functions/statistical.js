@@ -78,7 +78,8 @@ function endValue(desc) {
     const inner = { ...env, ctx: c.transitionRow(env.ctx, row) };
     const value = c.scalar(args[1], inner);
     const pairs = ir.project(src, row, [ir.itemOf(row, 0), item('value', value)]);
-    const p = ir.rowOf(pairs), kept = ir.filter(pairs, p, nonblank(ir.col(p, 1)));
+    // (A blank value of the column is none, as MIN and MAX take none: only the values' own.)
+    const p = ir.rowOf(pairs), kept = ir.filter(pairs, p, ir.op('and', nonblank(ir.col(p, 0)), nonblank(ir.col(p, 1))));
     const r = ir.rowOf(kept);
     const top = { k: 'topn', src: kept, row: r, n: ir.lit(1), order: [{ expr: ir.col(r, 0), desc }], cols: kept.cols };
     const one = ir.rowOf(top);

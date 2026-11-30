@@ -1,0 +1,8 @@
+// note: probe: the dates DATEADD a month back and SAMEPERIODLASTYEAR give on the sparse 'Date' table, for each month's dates (all the month holds, not the calendar's whole month)
+EVALUATE
+	SUMMARIZECOLUMNS(
+		'Date'[Month],
+		"back a month", CONCATENATEX(DATEADD('Date'[Date], -1, MONTH), FORMAT('Date'[Date], "yyyy-mm-dd"), ",", 'Date'[Date], ASC),
+		"last year", CONCATENATEX(SAMEPERIODLASTYEAR('Date'[Date]), FORMAT('Date'[Date], "yyyy-mm-dd"), ",", 'Date'[Date], ASC)
+	)
+ORDER BY 'Date'[Month]

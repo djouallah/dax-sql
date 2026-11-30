@@ -108,6 +108,21 @@
   "hash": "d7c67adaaf90885e986155eec0571c4c2f4cff8e",
   "error": "Query (3, 50) An argument of function 'AMORDEGRC' has the wrong data type or the result is too large or too small."
  },
+ "adv-fn-amordegrc-life-1p5": {
+  "hash": "e2f2fbae131aa1409595f35d166ac463c2a4da2a",
+  "error": "Query (2, 21) An argument of function 'AMORDEGRC' has the wrong data type or the result is too large or too small."
+ },
+ "adv-fn-amordegrc-life-2p2": {
+  "hash": "76a61e2b2b65d15c2841cdc16321b6a1646b1657",
+  "columns": [
+   "[dep]"
+  ],
+  "rows": [
+   [
+    901
+   ]
+  ]
+ },
  "adv-fn-amordegrc-life-2p5": {
   "hash": "32f627c33e34e0c3b6a464fe4296f458889bce93",
   "columns": [
@@ -2872,16 +2887,49 @@
   ]
  },
  "adv-fn-mod-limit-q4": {
-  "hash": "2bb770d671bf4bba24c14a947eaed343d55fdbe0",
-  "error": "Query (2, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
+  "hash": "34e4c74e04d0c035d5707d7000c2f9a4b42e3174",
+  "error": "Query (3, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
  },
  "adv-fn-mod-limit-q5": {
-  "hash": "0cc9d7588d912555ea2920dc6b00f06ddbccee6b",
-  "error": "Query (2, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
+  "hash": "6aa6d1b1737d09ba5abdfea11f0703bf37538edf",
+  "error": "Query (3, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
  },
  "adv-fn-mod-limit-q6": {
-  "hash": "f9d3424e9849ab24b4e82dfeddd569274eac71d1",
-  "error": "Query (2, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
+  "hash": "424d164e5704303c22e228a659b9e54957a3476d",
+  "error": "Query (3, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
+ },
+ "adv-fn-mod-limit-r1": {
+  "hash": "74b3e930176b71fe9172d9e7517782382893d02c",
+  "columns": [
+   "[m]"
+  ],
+  "rows": [
+   [
+    0
+   ]
+  ]
+ },
+ "adv-fn-mod-limit-r2": {
+  "hash": "23f730c98b9663eeb903bfb385837ef7a0088ff1",
+  "columns": [
+   "[m]"
+  ],
+  "rows": [
+   [
+    0
+   ]
+  ]
+ },
+ "adv-fn-mod-limit-r3": {
+  "hash": "358d3c788282fbcc3867adc209ef05f2ee33095f",
+  "columns": [
+   "[m]"
+  ],
+  "rows": [
+   [
+    0
+   ]
+  ]
  },
  "adv-fn-mod-quotient-signs": {
   "hash": "42d3e11591a30c65d99507b0614d5e46560c42d9",

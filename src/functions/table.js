@@ -897,8 +897,7 @@ function columnStatistics(c, args, env) {
       + `"Cardinality", ${all(`DISTINCTCOUNT(${ref})`)}, "Max Length", ${len})`);
   }
   if (!rows.length) throw unsupported('COLUMNSTATISTICS of a model of no columns');
-  c.columnStatistics ??= parseExpression(rows.length === 1 ? rows[0] : `UNION(${rows.join(', ')})`);
-  return c.table(c.columnStatistics, { ...env, rows: [], vars: new Map() });
+  return c.table(parseExpression(rows.length === 1 ? rows[0] : `UNION(${rows.join(', ')})`), { ...env, rows: [], vars: new Map() });
 }
 
 export const table = {

@@ -32,11 +32,14 @@ const column = (fn, type) => (c, args, env) => {
   return sample(fn, src, row, arg, ir.agg(fn, src, row, arg, type(arg.t)));
 };
 // A sample's variance or deviation (VAR.S, STDEV.S and their X forms) of one value divides by
-// zero: Power BI's error (adv-fn-var-small-s, adv-fn-stdev-small-s); of none it is blank.
+// zero: Power BI's error (adv-fn-var-small-s, adv-fn-stdev-small-s); of none it is blank. Of
+// fixed decimals, one IFERROR does not catch (Power BI: VAR.S of Sales[Amount] over one row
+// escapes it whatever the filter, of Sales[Qty] it is caught: adv-fn-var-one-*).
 function sample(fn, src, row, arg, x) {
   if (fn !== 'var_s' && fn !== 'stdev_s') return x;
   const one = ir.op('eq', ir.agg('count', src, row, arg, 'int'), ir.lit(1));
-  return ir.kase([[one, ir.fn('error', [ir.lit('A division by zero has been encountered.', 'string')], x.t)]], x, x.t);
+  const error = ir.fn('error', [ir.lit('A division by zero has been encountered.', 'string')], x.t);
+  return ir.kase([[one, arg.t === 'decimal' ? { ...error, escapes: true } : error]], x, x.t);
 }
 // MINX and MAXX of text are text, but a measure of them is declared a variant (`decl`: the
 // type a measure of the expression has, where it is not the expression's; see measureRef).

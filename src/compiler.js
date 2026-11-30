@@ -492,7 +492,7 @@ export class Compiler {
       case 'col': return this.ref(ast, env);
       case 'name': {
         const v = env.vars.get(lc(ast.name));
-        if (v) return this.varValue(v, ast.name);
+        if (v) return this.varValue(v, ast.name, env);
         if (this.isTable(ast, env)) return this.single(this.table(ast, env));
         throw semantic(`there is no variable ${ast.name}`);
       }
@@ -546,9 +546,18 @@ export class Compiler {
     if (udf) {
       if (ast.args.length !== udf.params.length) throw semantic(`${ast.fn} expects ${udf.params.length} arguments`);
       const active = env.activeFunctions ?? [];
-      const vars = new Map(env.queryVarsTop);
+      const vars = new Map(env.queryVarsTop), refs = new Map();
       for (const [i, p] of udf.params.entries()) {
         const arg = ast.args[i];
+        // EXPR (and a reference): the argument as written, evaluated where the parameter is used,
+        // in the context there, its names the caller's. TABLE: a table, as a VAR of one.
+        if (p.type === 'ANYREF' || p.type.endsWith('REF')) { refs.set(lc(p.name), arg); continue; }
+        if (p.mode === 'EXPR') { vars.set(lc(p.name), { ast: arg, env, lazy: true }); continue; }
+        if (p.type === 'TABLE') {
+          if (!this.isTable(arg, env)) throw semantic(`${ast.fn}: ${p.name} requires a table`);
+          vars.set(lc(p.name), { ast: arg, env });
+          continue;
+        }
         if (this.isTable(arg, env)) throw semantic(`${ast.fn}: ${p.name} requires a scalar`);
         let value = this.scalar(arg, env);
         const type = { INT64: 'int', DOUBLE: 'double', DECIMAL: 'decimal', BOOLEAN: 'bool', STRING: 'string', DATETIME: 'datetime' }[p.type]
@@ -557,7 +566,9 @@ export class Compiler {
         vars.set(lc(p.name), { ast: arg, env, scalar: value });
       }
       if (active.includes(ast.fn)) throw semantic(`recursive function ${ast.fn}`);
-      return this.scalar(udf.e, { ...env, vars, activeFunctions: [...active, ast.fn] });
+      // A reference (ANYREF, COLUMNREF, ...) is the name it is given, written in the body in its place.
+      const body = refs.size ? substitute(udf.e, refs) : udf.e;
+      return this.scalar(body, { ...env, vars, activeFunctions: [...active, ast.fn] });
     }
     // CURRENTGROUP() is the table of one of GROUPBY's aggregations only.
     if (ast.args?.[0]?.k === 'call' && ast.args[0].fn === 'CURRENTGROUP' && !GROUPBY_AGGREGATES.has(ast.fn))
@@ -602,7 +613,8 @@ export class Compiler {
   }
 
   // A variable is compiled the first time it is named, where it was defined.
-  varValue(v, name) {
+  varValue(v, name, env) {
+    if (v.lazy) return this.scalar(v.ast, { ...env, vars: v.env.vars });
     if (this.isTable(v.ast, v.env)) {
       const t = this.varTable(v);
       return this.single(t);
@@ -633,6 +645,7 @@ export class Compiler {
         const v = env.vars.get(lc(ast.name));
         if (v) {
           if (!this.isTable(v.ast, v.env)) throw semantic(`variable ${ast.name} is a value, not a table`);
+          if (v.lazy) return this.table(v.ast, { ...env, vars: v.env.vars });
           return this.varTable(v);
         }
         const qt = env.queryTables.get(lc(ast.name));
@@ -875,6 +888,14 @@ const COMPARE = new Set(['eq', 'eqs', 'ne', 'lt', 'le', 'gt', 'ge']);
 const isMarker = a => a?.k === 'marker';
 const MARKER_TYPES = { INTEGER: 'int', DOUBLE: 'double', STRING: 'string', BOOLEAN: 'bool', DATETIME: 'datetime' };
 const MARKER_TYPES_OK = new Set(['int', 'double', 'decimal', 'string', 'bool', 'datetime', 'date']);
+
+// `ast` with each name of `refs` replaced by its expression.
+function substitute(ast, refs) {
+  if (Array.isArray(ast)) return ast.map(x => substitute(x, refs));
+  if (!ast || typeof ast !== 'object') return ast;
+  if (ast.k === 'name' && refs.has(lc(ast.name))) return refs.get(lc(ast.name));
+  return Object.fromEntries(Object.entries(ast).map(([k, v]) => [k, substitute(v, refs)]));
+}
 
 function parse(text, what) {
   try { return parseExpression(text); } catch (e) {

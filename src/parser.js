@@ -17,6 +17,9 @@
 // and a table WITH VISUAL SHAPE (a visual calculation's) also has
 //   shape: { axes: [{ name, groups: [{ cols, total }], order: [{ col, desc }] }], densify }
 import { lex } from './lexer.js';
+// A FUNCTION parameter's type, subtype and mode words.
+const PARAM_WORDS = new Set(['ANYVAL', 'SCALAR', 'TABLE', 'ANYREF', 'VARIANT', 'INT64', 'DECIMAL', 'DOUBLE', 'STRING', 'DATETIME',
+  'BOOLEAN', 'NUMERIC', 'COLUMNREF', 'TABLEREF', 'MEASUREREF', 'CALENDARREF', 'VAL', 'EXPR']);
 import { syntax, unsupported } from './errors.js';
 
 // Words that cannot be a bare name. (ASC and DESC can: they are arguments of TOPN, RANKX.)
@@ -87,10 +90,20 @@ class Parser {
           this.need('='); this.need('(');
           if (!this.eat(')')) {
             do {
-              const param = identifier(), type = this.eat(':') ? identifier().toUpperCase() : 'ANYVAL';
-              if (!['NUMERIC', 'ANYVAL', 'SCALAR', 'INT64', 'DOUBLE', 'STRING', 'BOOLEAN', 'DATETIME', 'DECIMAL'].includes(type)) throw unsupported(`FUNCTION parameter type ${type}`);
+              // name [: [type] [subtype] [VAL|EXPR]]: `m : EXPR`, `n : SCALAR INT64 VAL`, `t : TABLE`.
+              const param = identifier();
+              let type = 'ANYVAL', mode = 'VAL';
+              if (this.eat(':')) {
+                const words = [];
+                while (this.tok?.t === 'id' && !this.tok.q && PARAM_WORDS.has(this.tok.v.toUpperCase())) words.push(this.toks[this.i++].v.toUpperCase());
+                if (!words.length) throw unsupported(`FUNCTION parameter type ${this.tok?.v ?? ''}`.trim());
+                for (const w of words) {
+                  if (w === 'VAL' || w === 'EXPR') mode = w;
+                  else if (w !== 'SCALAR' || type === 'ANYVAL') type = w;
+                }
+              }
               if (params.some(p => p.name.toUpperCase() === param.toUpperCase())) throw this.err(`duplicate parameter ${param}`);
-              params.push({ name: param, type });
+              params.push({ name: param, type, mode });
             } while (this.eat(','));
             this.need(')');
           }

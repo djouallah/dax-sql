@@ -1,3 +1,4 @@
+// expect: error
 // note: column-based STARTOFYEAR, ENDOFMONTH, FIRSTDATE and LASTDATE over the Edge table's old dates (1066 to 9999)
 EVALUATE
 	ROW(

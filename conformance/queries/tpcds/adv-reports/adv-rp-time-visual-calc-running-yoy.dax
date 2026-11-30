@@ -12,5 +12,6 @@ DEFINE
 			GROUP [year] TOTAL [TY]
 			GROUP [qoy] TOTAL [TQ]
 			ORDER BY [year] ASC, [qoy] ASC
+		DENSIFY "IsDensifiedRow"
 EVALUATE 'V'
 ORDER BY 'V'[TY] DESC, 'V'[year], 'V'[TQ] DESC, 'V'[qoy]

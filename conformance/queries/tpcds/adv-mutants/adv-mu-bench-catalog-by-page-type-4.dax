@@ -1,4 +1,4 @@
 // note: mutant of bench-catalog-by-page-type: the inactive promotion to item relationship: promotions counted by item category
-EVALUATE SUMMARIZECOLUMNS(item[i_category], "Promotions", COUNTROWS(promotion),
-    "Promotions Of Item", CALCULATE(COUNTROWS(promotion), USERELATIONSHIP(promotion[p_item_sk], item[i_item_sk])))
-ORDER BY item[i_category]
+EVALUATE SUMMARIZECOLUMNS('item'[i_category], "Promotions", COUNTROWS(promotion),
+    "Promotions Of Item", CALCULATE(COUNTROWS(promotion), USERELATIONSHIP(promotion[p_item_sk], 'item'[i_item_sk])))
+ORDER BY 'item'[i_category]

@@ -1,3 +1,4 @@
+// expect: error
 // note: mutant of relationships-empty-string-vs-null-store-key: under the Europe role: the lines of no store are hidden with Store's blank row
 // roles: Europe
 EVALUATE

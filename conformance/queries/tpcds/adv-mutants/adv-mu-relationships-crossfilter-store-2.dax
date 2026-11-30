@@ -1,5 +1,5 @@
 // note: mutant of relationships-crossfilter-store: two CROSSFILTER BOTH in a chain: catalog page to items through catalog_sales, then items to stores through store_sales
 EVALUATE SUMMARIZECOLUMNS(catalog_page[cp_type],
-    "items", CALCULATE(COUNTROWS(item), CROSSFILTER(catalog_sales[cs_item_sk], item[i_item_sk], BOTH)),
-    "stores", CALCULATE(COUNTROWS(store), CROSSFILTER(catalog_sales[cs_item_sk], item[i_item_sk], BOTH), CROSSFILTER(store_sales[ss_store_sk], store[s_store_sk], BOTH)))
+    "items", CALCULATE(COUNTROWS(item), CROSSFILTER(catalog_sales[cs_item_sk], 'item'[i_item_sk], BOTH)),
+    "stores", CALCULATE(COUNTROWS(store), CROSSFILTER(catalog_sales[cs_item_sk], 'item'[i_item_sk], BOTH), CROSSFILTER(store_sales[ss_store_sk], store[s_store_sk], BOTH)))
 ORDER BY catalog_page[cp_type]

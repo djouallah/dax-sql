@@ -1,3 +1,4 @@
+// expect: error
 // note: mutant of context-crossfilter-both-blank-rows-by-date: under the France role on Customer: the blank customer row is hidden, and the CROSSFILTER BOTH from Sales cannot reach it
 // roles: France
 EVALUATE

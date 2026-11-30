@@ -1,3 +1,4 @@
+// expect: error
 // note: the 1900 leap day that does not exist: DATE(1900, 2, 29), the day after 1900-02-28, DATEDIFF across February 1900
 EVALUATE
 	ROW(

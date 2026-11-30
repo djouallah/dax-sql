@@ -1,3 +1,4 @@
+// expect: error
 // note: the ISO TOTALWTD grouped by the Gregorian Month: does the month column need a month category in the ISO calendar
 EVALUATE
 	SUMMARIZECOLUMNS('Date'[Month], "Sales", [Sales Amount], "WTD", [Sales WTD])

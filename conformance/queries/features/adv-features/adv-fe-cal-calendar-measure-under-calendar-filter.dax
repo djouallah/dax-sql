@@ -1,3 +1,4 @@
+// expect: error
 // note: a calendar function as a CALCULATE filter over another: the ISO week YTD evaluated on the dates of the Gregorian previous month
 EVALUATE
 	CALCULATETABLE(

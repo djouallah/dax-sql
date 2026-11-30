@@ -1,3 +1,4 @@
+// expect: error
 // note: mutant of context-crossfilter-both-blank-rows-by-date: under the Bikes role on Category: the fact rows of a missing product are hidden
 // roles: Bikes
 EVALUATE

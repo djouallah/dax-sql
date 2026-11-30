@@ -1,3 +1,4 @@
+// expect: error
 // note: mutant of queries-crossfilter-both-customer-countries-by-category: under the France role: CROSSFILTER BOTH cannot reach the hidden customers or the blank row
 // roles: France
 EVALUATE

@@ -326,9 +326,14 @@ function rankX(c, args, env) {
   // Text ranks a blank before "" (Power BI's): they compare equal, but are two values.
   const text = arg.t === 'string' && value.t === 'string';
   const blankOf = x => ir.fn('isblank', [x], 'bool', { nn: true }), empty = x => ir.op('and', ir.op('not', blankOf(x)), ir.op('eq', x, ir.lit('', 'string')));
-  const ahead = !text ? ir.op(desc ? 'gt' : 'lt', arg, value)
+  // A number ranked among texts: every text after a number, as DAX sorts (Power BI: a measure's
+  // value ranked among the Metric parameter's names is 4th of 3, adv-fe-fp-metric-rankx-across-metrics).
+  const numAmongText = arg.t === 'string' && ir.isNum(value.t);
+  const ahead = numAmongText ? (desc ? ir.op('not', blankOf(arg)) : ir.lit(false, 'bool'))
+    : !text ? ir.op(desc ? 'gt' : 'lt', arg, value)
     : ir.op('or', ir.op(desc ? 'gt' : 'lt', arg, value), desc ? ir.op('and', empty(arg), blankOf(value)) : ir.op('and', blankOf(arg), empty(value)));
   const fallback = rankCount(arg, value, src, row, ahead, dense, text);
+  if (numAmongText) return fallback;
   const w = byWindow(c, args, env);
   if (w) return { k: 'rankw', ...w, expr: value, all: src, desc, dense, fallback, t: 'int', nn: true };
   return pruned(c, args, env, value, desc, dense, same, src, row) ?? fallback;

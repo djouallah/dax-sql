@@ -304,6 +304,43 @@ const domain = (name, bad) => (c, args, env) => {
   const x = s(c, args[0], env);
   return guard(name.toUpperCase(), bad(x), ir.fn(name, [x], 'double', { strict: true }));
 };
+// MOD and QUOTIENT by 0: DAX's error.
+const byZero = (name, t) => (c, args, env) => {
+  if (args.length < 2) throw semantic(`${name.toUpperCase()} needs 2 argument(s)`);
+  const a = [s(c, args[0], env), s(c, args[1], env)];
+  return guard(name.toUpperCase(), ir.op('eq', a[1], ir.lit(0)), ir.fn(name, a, t(a), { strict: true }));
+};
+// POWER of 0 to 0 or less, and of a negative number to a fraction: DAX's error (POWER(0, 0) raises).
+function power(c, args, env) {
+  if (args.length < 2) throw semantic('POWER needs 2 argument(s)');
+  const x = s(c, args[0], env), y = s(c, args[1], env);
+  const bad = ir.op('or', ir.op('and', ir.op('eq', x, ir.lit(0)), ir.op('le', y, ir.lit(0))),
+    ir.op('and', ir.op('lt', x, ir.lit(0)), ir.op('ne', y, ir.fn('trunc', [y, ir.lit(0)], 'double', { strict: true }))));
+  return guard('POWER', bad, ir.fn('power', [x, y], 'double', { strict: true }));
+}
+// ISAFTER(a1, b1[, ASC|DESC], a2, b2, ...): whether the a's come after the b's in that order, the
+// first pair that differs deciding. A blank is 0 there, just before it (ISAFTER(0, BLANK()) is
+// TRUE, ISAFTER(-1, BLANK()) FALSE).
+function isAfter(c, args, env) {
+  const pairs = [];
+  for (let i = 0; i < args.length;) {
+    if (!args[i + 1]) throw semantic('ISAFTER takes pairs of values');
+    const a = s(c, args[i], env), b = s(c, args[i + 1], env);
+    let desc = false;
+    i += 2;
+    if (args[i]?.k === 'name' && ['ASC', 'DESC'].includes(args[i].name.toUpperCase())) { desc = args[i].name.toUpperCase() === 'DESC'; i++; }
+    pairs.push({ a, b, desc });
+  }
+  const blank = v => ir.fn('isblank', [v], 'bool', { nn: true });
+  const w = [];
+  for (const { a, b, desc } of pairs) {
+    const [x, y] = desc ? [b, a] : [a, b];
+    const after = ir.op('or', ir.op('gt', x, y), ir.op('and', ir.op('eq', x, y), ir.op('and', ir.op('not', blank(x)), blank(y))));
+    const same = ir.op('and', ir.op('eq', a, b), ir.op('eq', blank(a), blank(b)));
+    w.push([after, ir.TRUE], [ir.op('not', same), ir.FALSE]);
+  }
+  return ir.kase(w, ir.FALSE, 'bool');
+}
 // IFERROR and ISERROR: the value and its errors split where it is lowered (passes/standard.js).
 function ifError(c, args, env) {
   const x = s(c, args[0], env), alt = s(c, args[1], env);
@@ -338,8 +375,8 @@ export const scalar = {
     const x = s(c, args[0], env), b = opt(c, args[1], env, ir.lit(10));
     return guard('LOG', ir.op('or', ir.op('le', x, ir.lit(0)), ir.op('or', ir.op('le', b, ir.lit(0)), ir.op('eq', b, ir.lit(1)))), ir.fn('log', [x, b], 'double', { strict: true }));
   },
-  LOG10: domain('log10', x => ir.op('le', x, ir.lit(0))), POWER: plain('power', 'double', { arity: 2 }), MOD: plain('mod', both, { arity: 2 }),
-  QUOTIENT: plain('quotient', 'int', { arity: 2 }), ROUND: round('round'), ROUNDUP: round('roundup'), ROUNDDOWN: round('rounddown'),
+  LOG10: domain('log10', x => ir.op('le', x, ir.lit(0))), POWER: power, MOD: byZero('mod', both), ISAFTER: isAfter,
+  QUOTIENT: byZero('quotient', () => 'int'), ROUND: round('round'), ROUNDUP: round('roundup'), ROUNDDOWN: round('rounddown'),
   INT: plain('int', 'int', { numeric: true }), TRUNC: round('trunc'), CEILING: plain('ceiling', 'double'), FLOOR: plain('floor', 'double'),
   // ISO.CEILING: to the multiple's size, whatever its sign.
   'ISO.CEILING': (c, args, env) => ir.fn('ceiling', [s(c, args[0], env), ...(args[1] && args[1].k !== 'empty' ? [ir.fn('abs', [s(c, args[1], env)], 'double', { strict: true })] : [])], 'double', { strict: true }), MROUND: plain('mround', 'double'), PI: () => ir.lit(Math.PI, 'double'),

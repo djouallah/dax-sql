@@ -49,9 +49,14 @@ const between = (v, lo, hi) => and(ir.op('ge', v, lo), ir.op('le', v, hi));
 function fiscalShift(ast) {
   if (!ast || ast.k === 'empty') return 0;
   if (ast.k !== 'str') throw unsupported('a year-end date that is not a constant');
-  const m = /^(\d{1,2})[/-](\d{1,2})$/.exec(ast.v.trim());
-  if (!m) throw unsupported(`year-end "${ast.v}" (use "M/D", the last day of a month)`);
-  return Number(m[1]) % 12;
+  // "6/30", "6-30", "June 30", "Jun 30", or with a year (whose year is ignored): "2023-06-30", "6/30/2023".
+  const v = ast.v.trim();
+  const md = /^(\d{1,2})[/-](\d{1,2})(?:[/-]\d{2,4})?$/.exec(v), ymd = /^\d{4}-(\d{1,2})-\d{1,2}$/.exec(v);
+  const named = /^([A-Za-z]+)\.? +\d{1,2}(?:,? *\d{4})?$/.exec(v);
+  const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+  const month = md ? Number(md[1]) : ymd ? Number(ymd[1]) : named ? MONTHS.indexOf(named[1].slice(0, 3).toLowerCase()) + 1 : 0;
+  if (!(month >= 1 && month <= 12)) throw unsupported(`year-end "${ast.v}" (a month and day: "6/30", "June 30")`);
+  return month % 12;
 }
 function startOfYear(d, months) {
   return months ? shift(startOf(shift(d, -months, 'month'), 'year'), months, 'month') : startOf(d, 'year');

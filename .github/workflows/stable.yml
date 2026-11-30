@@ -155,6 +155,9 @@ jobs:
     env:
       DAXSQL_ORPHANS: ${{ matrix.facts == 'orphans' && '1' || '' }}
       DAXSQL_UNORDERED: ${{ matrix.facts == 'unordered' && '1' || '' }}
+      # This commit's legs other than plain at 2 threads, where DuckDB's parallel order moves most
+      # (a floating-point sum's last digit with it: adv-r2-abc-class-under-py-item).
+      DAXSQL_THREADS: ${{ matrix.compiler == 'this' && matrix.facts != 'plain' && '2' || '' }}
     steps:
       - uses: actions/checkout@v4
         with:

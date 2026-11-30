@@ -211,6 +211,12 @@ export class DuckDBDialect extends Dialect {
 
   agg(fn, x, extra = {}) {
     const f = extra.filter ? ` FILTER (WHERE ${extra.filter})` : '';
+    // A floating-point aggregate added up in the order of its values: DuckDB adds in parallel, in
+    // an order that moves from run to run, and a sum's last digit with it; the same values added
+    // in their order are the same sum every time. A measure computed twice and compared (a
+    // product's sales against each product's, to sum those selling as much or more:
+    // adv-r2-abc-class-under-py-item) then equals itself, as in Power BI.
+    const inOrder = ` ORDER BY ${x}`;
     switch (fn) {
       case 'ordered_sum': return `SUM(${x} ORDER BY ${extra.order.join(', ')})${f}`;
       // extra.exact: a sum of floating-point values as a DECIMAL's, the same in any order (a
@@ -218,12 +224,13 @@ export class DuckDBDialect extends Dialect {
       // DECIMAL, for the groups it is added up from).
       case 'sum': if (extra.order?.length) return `SUM(${x} ORDER BY ${extra.order.join(', ')})${f}`;
         return extra.exact && extra.t === 'double'
-        ? (extra.exact === 'groups' ? `SUM(CAST(${x} AS DECIMAL(38,15)))${f}` : `CAST(SUM(CAST(${x} AS DECIMAL(38,15)))${f} AS DOUBLE)`) : `SUM(${x})${f}`;
+        ? (extra.exact === 'groups' ? `SUM(CAST(${x} AS DECIMAL(38,15)))${f}` : `CAST(SUM(CAST(${x} AS DECIMAL(38,15)))${f} AS DOUBLE)`)
+        : extra.t === 'double' ? `SUM(${x}${inOrder})${f}` : `SUM(${x})${f}`;
       // A sum of fixed decimals (x is the value before it is made one): each rounded to four
       // places, and an error if one is out of range, as currency() does row by row; the range
       // checked once, on the largest.
       case 'sum_currency': return `CASE WHEN MAX(abs(${x}))${f} >= 922337203685477.5808 THEN error('DAX: the result of a conversion or arithmetic operation is too large or too small for a fixed decimal number') ELSE SUM(round(${x}, 4))${f} END`;
-      case 'avg': return extra.exact && extra.t === 'double' ? `CAST(AVG(CAST(${x} AS DECIMAL(38,15)))${f} AS DOUBLE)` : `AVG(${x})${f}`;
+      case 'avg': return extra.exact && extra.t === 'double' ? `CAST(AVG(CAST(${x} AS DECIMAL(38,15)))${f} AS DOUBLE)` : `AVG(${x}${inOrder})${f}`;
       case 'min': return `MIN(${x})${f}`;
       case 'max': return `MAX(${x})${f}`;
       case 'count': return `NULLIF(COUNT(${x})${f}, 0)`;
@@ -235,12 +242,12 @@ export class DuckDBDialect extends Dialect {
       case 'dcountnb': return `NULLIF(COUNT(DISTINCT ${x})${f}, 0)`;
       case 'countblank': return `NULLIF(COUNT(*) FILTER (WHERE ${x} IS NULL${extra.filter ? ` AND ${extra.filter}` : ''}), 0)`;
       case 'hasone': return `COALESCE(COUNT(DISTINCT ${x})${f} + MAX(CASE WHEN ${x} IS NULL THEN 1 ELSE 0 END)${f} = 1, FALSE)`;
-      case 'product': return `product(${x})${f}`;
+      case 'product': return `product(${x}${extra.t === 'double' ? inOrder : ''})${f}`;
       case 'median': return `median(${x})${f}`;
-      case 'stdev_s': return `stddev_samp(${x})${f}`;
-      case 'stdev_p': return `stddev_pop(${x})${f}`;
-      case 'var_s': return `var_samp(${x})${f}`;
-      case 'var_p': return `var_pop(${x})${f}`;
+      case 'stdev_s': return `stddev_samp(${x}${inOrder})${f}`;
+      case 'stdev_p': return `stddev_pop(${x}${inOrder})${f}`;
+      case 'var_s': return `var_samp(${x}${inOrder})${f}`;
+      case 'var_p': return `var_pop(${x}${inOrder})${f}`;
       case 'concat': return `string_agg(COALESCE(${x}, ''), ${extra.delim}${extra.order?.length ? ` ORDER BY ${extra.order.join(', ')}` : ''})${f}`;
       // The value at rank k(n - 1) + 1 (INC) or k(n + 1) (EXC) of the n values in order,
       // between the two around it as that rank is between theirs. A column's blanks are left

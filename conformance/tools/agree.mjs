@@ -15,6 +15,8 @@ import { ROOT, modelDir } from './suite.mjs';
 import { CONFIG, generator } from './fuzz-grammar.mjs';
 import { mutations } from './mutate.mjs';
 import { sameRows, ordered } from './rows.mjs';
+// The caller, as the Oracle's app is to Power BI: a name, which no row of the suite's data holds.
+const ORACLE_USER = 'oracle@dax-sql.invalid';
 
 const args = process.argv.slice(2);
 const opt = (name, d) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : d; };
@@ -34,7 +36,7 @@ for (const model of MODELS) {
   const compilers = new Map();
   const compiler = (roles, dialect = 'duckdb') => {
     const k = `${dialect}|${roles?.join(',') ?? ''}`;
-    if (!compilers.has(k)) compilers.set(k, e.createCompiler(db.model, { dialect, columnNames: 'dax', ...(roles ? { roles } : {}) }));
+    if (!compilers.has(k)) compilers.set(k, e.createCompiler(db.model, { dialect, columnNames: 'dax', user: ORACLE_USER, ...(roles ? { roles } : {}) }));
     return compilers.get(k);
   };
   // A way of writing the query's SQL, run: { rows } or { error, dax: whether a DaxError }.

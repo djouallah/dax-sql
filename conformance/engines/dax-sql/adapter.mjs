@@ -14,6 +14,8 @@
 // as Power BI loads them. DAXSQL_TRIM=0: not.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { engine, value } from './db.mjs';
+// The caller, as the Oracle's app is to Power BI: a name, which no row of the suite's data holds.
+const ORACLE_USER = 'oracle@dax-sql.invalid';
 
 const e = await engine(process.argv[2]);
 const PLAN = process.env.DAXSQL_PLAN;
@@ -47,7 +49,7 @@ for (const q of request.queries) {
     }
     const db = dbs.get(key);
     const roles = JSON.stringify(q.roles ?? null);
-    if (!db.compilers.has(roles)) db.compilers.set(roles, e.createCompiler(db.model, { columnNames: 'dax', ...(q.roles ? { roles: q.roles } : {}), ...(db.orphans ? { orphans: db.orphans } : {}), ...(db.padded ? { trailingSpaces: db.padded } : {}) }));
+    if (!db.compilers.has(roles)) db.compilers.set(roles, e.createCompiler(db.model, { columnNames: 'dax', user: ORACLE_USER, ...(q.roles ? { roles: q.roles } : {}), ...(db.orphans ? { orphans: db.orphans } : {}), ...(db.padded ? { trailingSpaces: db.padded } : {}) }));
     const c = db.compilers.get(roles);
     // Each EVALUATE of the query, in order (compileAll); one is the answer itself, several its results.
     const all = PLAN ? [c.planSql(q.dax, PLAN === 'correlated' ? { correlated: true } : PLAN === 'unnest' ? { unnest: true } : {})] : c.compileAll(q.dax);

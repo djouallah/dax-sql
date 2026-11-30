@@ -20,6 +20,8 @@ import { createRequire } from 'node:module';
 import { join, resolve, dirname, basename } from 'node:path';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
+// The caller, as the Oracle's app is to Power BI: a name, which no row of the suite's data holds.
+const ORACLE_USER = 'oracle@dax-sql.invalid';
 
 const here = createRequire(import.meta.url);
 const { Connection, Request } = here('tedious');
@@ -129,7 +131,7 @@ async function answer(ses, q) {
     const db = await ses.dbs.get(key);
     const roles = JSON.stringify(q.roles ?? null);
     if (!db.compilers.has(roles)) {
-      db.compilers.set(roles, createCompiler(db.model, { dialect: 'tsql', columnNames: 'dax', tableSource: db.tableSource, ...(q.roles ? { roles: q.roles } : {}), ...(db.padded ? { trailingSpaces: db.padded } : {}) }));
+      db.compilers.set(roles, createCompiler(db.model, { dialect: 'tsql', columnNames: 'dax', user: ORACLE_USER, tableSource: db.tableSource, ...(q.roles ? { roles: q.roles } : {}), ...(db.padded ? { trailingSpaces: db.padded } : {}) }));
     }
     // DAXSQL_PLAN=unnest: the SQL of the correlated plan unnested (src/passes/unnest.js), which
     // has no subquery of each row for Fabric to run as a loop.

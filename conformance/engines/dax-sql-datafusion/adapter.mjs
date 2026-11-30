@@ -17,6 +17,8 @@ import { dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { engine } from '../dax-sql/db.mjs';
+// The caller, as the Oracle's app is to Power BI: a name, which no row of the suite's data holds.
+const ORACLE_USER = 'oracle@dax-sql.invalid';
 
 const e = await engine(process.argv[2]);
 const request = JSON.parse(readFileSync(process.argv[3], 'utf8'));
@@ -50,7 +52,7 @@ for (const q of request.queries) {
     }
     const db = dbs.get(key);
     const roles = JSON.stringify(q.roles ?? null);
-    if (!db.compilers.has(roles)) db.compilers.set(roles, e.createCompiler(db.model, { dialect: 'datafusion', columnNames: 'dax', tableSource: t => ident(t.source?.entity ?? t.name), ...(q.roles ? { roles: q.roles } : {}), ...(db.padded ? { trailingSpaces: db.padded } : {}) }));
+    if (!db.compilers.has(roles)) db.compilers.set(roles, e.createCompiler(db.model, { dialect: 'datafusion', columnNames: 'dax', user: ORACLE_USER, tableSource: t => ident(t.source?.entity ?? t.name), ...(q.roles ? { roles: q.roles } : {}), ...(db.padded ? { trailingSpaces: db.padded } : {}) }));
     const { sql, columns } = db.compilers.get(roles).planSql(q.dax, { unnest: true });
     jobs.push({ id: q.id, model: db.name, sql, columns: columns.map(x => x.name) });
   } catch (err) {

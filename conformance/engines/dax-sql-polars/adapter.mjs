@@ -16,6 +16,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+// The caller, as the Oracle's app is to Power BI: a name, which no row of the suite's data holds.
+const ORACLE_USER = 'oracle@dax-sql.invalid';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(process.argv[2]);
@@ -71,7 +73,7 @@ for (const [modelPath, qs] of byModel) {
   const compilers = new Map();
   const compiler = roles => {
     const k = JSON.stringify(roles ?? null);
-    if (!compilers.has(k)) compilers.set(k, createCompiler(model, { dialect: 'polars', columnNames: 'dax', tableSource: source, ...(roles ? { roles } : {}), ...(padded ? { trailingSpaces: padded } : {}) }));
+    if (!compilers.has(k)) compilers.set(k, createCompiler(model, { dialect: 'polars', columnNames: 'dax', user: ORACLE_USER, tableSource: source, ...(roles ? { roles } : {}), ...(padded ? { trailingSpaces: padded } : {}) }));
     return compilers.get(k);
   };
   for (const q of qs) {

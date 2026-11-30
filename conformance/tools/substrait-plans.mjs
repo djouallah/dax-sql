@@ -11,6 +11,8 @@ import { createCompiler } from '../../src/index.js';
 import { tmslToModel } from '../../formats/tmsl.js';
 import { loadQueries, modelDir } from './suite.mjs';
 import { roundTrip, MODES } from './substrait-roundtrip.mjs';
+// The caller, as the Oracle's app is to Power BI: a name, which no row of the suite's data holds.
+const ORACLE_USER = 'oracle@dax-sql.invalid';
 
 const out = process.argv[2];
 mkdirSync(out, { recursive: true });
@@ -23,7 +25,7 @@ let model;
 for (const q of loadQueries()) {
   if (q.model !== model) { compilers.clear(); model = q.model; }
   const k = `${q.model}|${JSON.stringify(q.roles ?? null)}`;
-  if (!compilers.has(k)) compilers.set(k, createCompiler(tmslToModel(JSON.parse(readFileSync(join(modelDir(q.model), 'model.bim'), 'utf8'))), { columnNames: 'dax', ...(q.roles ? { roles: q.roles } : {}) }));
+  if (!compilers.has(k)) compilers.set(k, createCompiler(tmslToModel(JSON.parse(readFileSync(join(modelDir(q.model), 'model.bim'), 'utf8'))), { columnNames: 'dax', user: ORACLE_USER, ...(q.roles ? { roles: q.roles } : {}) }));
   for (const mode of Object.keys(MODES)) {
     let plan;
     try { ({ plan } = compilers.get(k).substrait(q.dax, MODES[mode])); } catch { refused++; continue; }

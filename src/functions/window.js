@@ -157,6 +157,8 @@ function index(c, args, env) {
 }
 
 function windowFn(c, args, env) {
+  // Blanks FIRST or LAST: Power BI's error, as OFFSET's (adv-tb-win-blanks-index-window).
+  if (args.slice(2).some(a => word(a, ['FIRST', 'LAST']))) throw semantic('Blanks parameter is not allowed in this context in WINDOW function.');
   // WINDOW(from[, ABS|REL], to[, ABS|REL], ...)
   let i = 0;
   const from = c.scalar(args[i++], env);

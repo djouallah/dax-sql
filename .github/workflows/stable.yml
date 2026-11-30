@@ -10,13 +10,15 @@ name: Stable
 #   scale        the tpcds queries at TPC-DS SF1 by the stable commit's compiler and by this one,
 #                on one runner, 30 s a query at most (a timeout is the query's error): no query that
 #                runs at stable may fail now, or take more than twice as long and 1 s more. A query
-#                that already took over 30 s (or failed) at stable is not protected.
+#                that already took over 30 s (or failed) at stable is not protected
 #   conformance  the suite on DuckDB by this commit and by the stable commit's compiler, against
 #                the same queries and Power BI answers, plain and with the facts a host passes
 #                (orphans known): no query the stable commit matches may stop matching or be
-#                missing. Full conformance is not asked; no regression is. A query the stable
-#                commit matched in one leg and not the other (its code gave two answers in one run)
-#                is not protected; the summary lists each one.
+#                missing. Full conformance is not asked; no regression is.
+#   determinism  this commit's answers the same in every leg: plain, with the orphans known (a fact
+#                true of the data changes no answer), and with DuckDB free to give rows in any order
+#                where the SQL sets none (conformance/tools/determinism.mjs). An answer that moves
+#                matches Power BI by chance or misses it by chance: either stops stable.
 #   contract     the public surface (conformance/tools/contract.mjs: exports, methods, the shapes
 #                compileStatement, rewrite and factsCheck return, options, error codes) the same as
 #                at stable, unless the run is dispatched with accept_contract
@@ -145,8 +147,14 @@ jobs:
       matrix:
         compiler: [this, stable]
         facts: [plain, orphans]
+        # This commit's answers once more, DuckDB free to give rows in any order where the SQL sets
+        # none: held to be the plain ones (determinism.mjs).
+        include:
+          - compiler: this
+            facts: unordered
     env:
       DAXSQL_ORPHANS: ${{ matrix.facts == 'orphans' && '1' || '' }}
+      DAXSQL_UNORDERED: ${{ matrix.facts == 'unordered' && '1' || '' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -174,13 +182,15 @@ jobs:
       - name: The suite on DuckDB
         run: |
           node conformance/runner/run.mjs --adapter "node conformance/engines/dax-sql/adapter.mjs ${{ steps.dir.outputs.dir }}" \
-            --report "$RUNNER_TEMP/${{ matrix.compiler }}-${{ matrix.facts }}.json" > /dev/null || true
+            --report "$RUNNER_TEMP/${{ matrix.compiler }}-${{ matrix.facts }}.json"             --answers "$RUNNER_TEMP/answers-${{ matrix.compiler }}-${{ matrix.facts }}.json" > /dev/null || true
           node -e 'const r = require(process.argv[1]); r.sha = process.argv[2]; require("fs").writeFileSync(process.argv[1], JSON.stringify(r))' \
             "$RUNNER_TEMP/${{ matrix.compiler }}-${{ matrix.facts }}.json" "${{ steps.dir.outputs.sha }}"
       - uses: actions/upload-artifact@v4
         with:
           name: suite-${{ matrix.compiler }}-${{ matrix.facts }}
-          path: ${{ runner.temp }}/${{ matrix.compiler }}-${{ matrix.facts }}.json
+          path: |
+            ${{ runner.temp }}/${{ matrix.compiler }}-${{ matrix.facts }}.json
+            ${{ runner.temp }}/answers-${{ matrix.compiler }}-${{ matrix.facts }}.json
 
   stable:
     needs: [test, ossie, substrait, speed, scale, conformance]

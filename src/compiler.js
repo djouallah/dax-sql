@@ -79,6 +79,10 @@ export class Compiler {
       for (const [col, d] of queryCols) {
         const row = ir.newRow(col.table.columns.map(x => ({ name: x.name, lineage: x, t: x.type })), 'scan', { base: col.table });
         let expr;
+        // A column that is a measure's reference alone has no type of its own: Power BI refuses it
+        // (adv-ctx-define-column-transition; [m] * 1, or CALCULATE([m]), is one).
+        if (d.e.k === 'col' && !d.e.table && model.measures.has(lc(d.e.name)) && !col.table.columns.some(x => x !== col && lc(x.name) === lc(d.e.name)))
+          throw semantic(`The Variant data type was set on column: '${col.name}'. Columns do not support the Variant data type.`);
         try { expr = c.scalar(d.e, { ...env0, rows: [row] }); } catch (e) {
           if (e instanceof DaxError) e.message = `column '${col.table.name}'[${col.name}]: ${e.message}`;
           throw e;

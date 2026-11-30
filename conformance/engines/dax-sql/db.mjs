@@ -41,7 +41,11 @@ export async function engine(dir, { DuckDBInstance: duck } = {}) {
   async function database(modelPath, dataDir, con = null) {
     const bim = await readModel(modelPath);
     if (!con) {
-      con = await (await DuckDBInstance.create(':memory:')).connect();
+      // DAXSQL_THREADS: DuckDB's threads; DAXSQL_UNORDERED=1: rows in any order where the SQL
+      // sets none (preserve_insertion_order off). tools/determinism.mjs holds the answers the same.
+      const config = { ...(process.env.DAXSQL_THREADS ? { threads: process.env.DAXSQL_THREADS } : {}),
+        ...(process.env.DAXSQL_UNORDERED ? { preserve_insertion_order: 'false' } : {}) };
+      con = await (await DuckDBInstance.create(':memory:', config)).connect();
       for (const t of bim.model.tables) {
         const s = t.partitions?.[0]?.source;
         if (s?.type !== 'entity') continue;

@@ -3,9 +3,9 @@
 // the stable commit's, plain and with orphans known), the SF1 reports (both compilers, one runner),
 // and the public surface of both (contract.mjs). Writes a table to the run's summary, and fails when:
 //   - a job failed;
-//   - a query the stable commit matched no longer matches, or is missing from the report (a query
-//     the stable commit matched in one leg and not the other, its own code giving two answers in
-//     one run, is not protected: it matched by chance; the summary lists each one);
+//   - a query the stable commit matched no longer matches, or is missing from the report;
+//   - an answer of this commit's differs between its legs: plain, orphans known, rows in any order
+//     where the SQL sets none (determinism.mjs);
 //   - at SF1, a query that ran at stable fails or times out now, takes more than twice as long and
 //     1 s more, or is missing;
 //   - the public surface changed, unless the run was told the change is meant (ACCEPT_CONTRACT).
@@ -13,6 +13,7 @@
 //   RESULTS='{...}' ACCEPT_CONTRACT=false node conformance/tools/stable-answer.mjs <suite dir> <scale dir> <contract dir>
 import { existsSync, readFileSync, appendFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { differences } from './determinism.mjs';
 
 const [suiteDir, scaleDir, contractDir] = process.argv.slice(2);
 const needs = JSON.parse(process.env.RESULTS ?? '{}');
@@ -26,14 +27,6 @@ for (const [job, r] of Object.entries(needs)) {
   if (r.result !== 'success') fail.push(job);
 }
 
-// Queries the stable commit answered differently in its two legs: matched by chance, not protected.
-const legs = ['plain', 'orphans'].map(f => read(join(suiteDir, `stable-${f}.json`)));
-const unsettled = new Set();
-if (legs[0] && legs[1]) {
-  const [p, o] = legs.map(r => new Map(r.queries.map(q => [q.id, q.outcome === 'match'])));
-  for (const id of new Set([...p.keys(), ...o.keys()])) if (p.get(id) !== o.get(id) && (p.get(id) || o.get(id))) unsettled.add(id);
-}
-
 // The suite, plain and with orphans known.
 for (const facts of ['plain', 'orphans']) {
   const name = `conformance (${facts})`;
@@ -42,19 +35,24 @@ for (const facts of ['plain', 'orphans']) {
   const m = r => new Map(r.queries.map(q => [q.id, q.outcome]));
   const a = m(base), b = m(now), count = x => [...x.values()].filter(o => o === 'match').length;
   const missing = [...a].filter(([id, o]) => o === 'match' && !b.has(id)).map(([id]) => id);
-  const lost = [...a].filter(([id, o]) => o === 'match' && b.has(id) && b.get(id) !== 'match' && !unsettled.has(id)).map(([id]) => id);
+  const lost = [...a].filter(([id, o]) => o === 'match' && b.has(id) && b.get(id) !== 'match').map(([id]) => id);
   const gained = [...b].filter(([id, o]) => o === 'match' && a.get(id) !== 'match').length;
-  out.push(`| ${name} | ${count(b)} of ${b.size} match (stable ${base.sha.slice(0, 7)}: ${count(a)}); ${gained} more, ${lost.length} regressed, ${missing.length} missing from the report, ${unsettled.size} not protected |`);
+  out.push(`| ${name} | ${count(b)} of ${b.size} match (stable ${base.sha.slice(0, 7)}: ${count(a)}); ${gained} more, ${lost.length} regressed, ${missing.length} missing from the report |`);
   if (lost.length || missing.length) fail.push(name);
   if (lost.length) notes.push('', `Regressed, ${facts} (matched at the stable commit, not now):`, ...lost.map(id => `- ${id}`));
   if (missing.length) notes.push('', `Missing from this commit's report, ${facts} (the run stopped before them?):`, ...missing.map(id => `- ${id}`));
 }
 
-if (unsettled.size) {
-  const now = ['plain', 'orphans'].map(f => read(join(suiteDir, `this-${f}.json`)));
-  const at = (r, id) => r?.queries.find(q => q.id === id)?.outcome ?? 'missing';
-  notes.push('', 'Not protected (the stable commit matched them in one leg only; stable plain / orphans, now plain / orphans):',
-    ...[...unsettled].sort().map(id => `- ${id}: ${at(legs[0], id)} / ${at(legs[1], id)}, now ${at(now[0], id)} / ${at(now[1], id)}`));
+// Determinism: this commit's answers the same in every leg.
+{
+  const plain = read(join(suiteDir, 'answers-this-plain.json'));
+  for (const leg of ['orphans', 'unordered']) {
+    const name = `determinism (plain vs ${leg})`, other = read(join(suiteDir, `answers-this-${leg}.json`));
+    if (!plain || !other) { out.push(`| ${name} | no answers |`); fail.push(name); continue; }
+    const { total, differ } = differences(plain, other);
+    out.push(`| ${name} | ${total - differ.length} of ${total} the same, ${differ.length} differ |`);
+    if (differ.length) { fail.push(name); notes.push('', `Answers that differ, plain vs ${leg}:`, ...differ.map(d => `- ${d.id}\n  plain: \`${d.a}\`\n  ${leg}: \`${d.b}\``)); }
+  }
 }
 
 // SF1: both compilers on one runner. (A timeout is the query's error: scale-run sets it.)

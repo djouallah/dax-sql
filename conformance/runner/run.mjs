@@ -2,7 +2,10 @@
 // BI's (golden/). The engine is a black box: the runner knows only the adapter protocol
 // (CONTRACT.md).
 //
-//   node runner/run.mjs --adapter "<command>" [--model m] [--family f] [--grep regex] [--report report.json]
+//   node runner/run.mjs --adapter "<command>" [--model m] [--family f] [--grep regex] [--report report.json] [--answers answers.json]
+//
+// --answers writes the engine's answers as they came (by id: rows, results or error), for
+// tools/determinism.mjs to hold two runs' to be the same.
 //
 // Each query works or it does not: it works when the engine gives Power BI's answer (its rows, or an
 // error where Power BI raises one). Anything else does not: other rows, an error where Power BI
@@ -127,5 +130,9 @@ const notMatch = report.filter(q => q.outcome === 'notMatch');
 for (const q of notMatch) console.log(`NOT MATCH ${q.id}: ${q.detail}`);
 const total = { match: report.length - notMatch.length, notMatch: notMatch.length };
 console.log(`match ${total.match}, not match ${total.notMatch}`);
+if (opt('answers')) writeFileSync(opt('answers'), JSON.stringify(Object.fromEntries(queries.map(q => {
+  const { id, ...a } = answers.get(q.key) ?? { error: 'no answer from the adapter' };
+  return [q.key, { ordered: ordered(q.dax), ...a }];
+}))));
 if (opt('report')) writeFileSync(opt('report'), JSON.stringify({ total, queries: report }, null, 1));
 process.exit(adapterCode !== 0 || !report.length || total.notMatch ? 1 : 0);

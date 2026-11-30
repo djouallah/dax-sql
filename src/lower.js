@@ -263,7 +263,7 @@ export class Lowerer {
       case 'withblank': {
         // VALUES, ALL: the rows, and the table's blank row when it has one.
         const r = this.table(x.src, scope).render();
-        const blank = this.blankRow(x.table, x.ctx, scope, bb => { bb.setOut(x.cols, x.lineage.map(l => bb.res.meta(l))); return bb.render(); });
+        const blank = this.blankRow(x.table, x.ctx, scope, bb => { bb.setOut(x.cols, x.lineage.map(l => bb.res.listed(l))); return bb.render(); });
         if (!blank) return this.fromRendered(r, x.cols);
         return this.fromRel(P.distinct(P.union([this.exact(r), this.exact(blank)])), x.cols);
       }
@@ -2353,7 +2353,7 @@ class Block {
   }
   outList() {
     if (this.out) return this.out;
-    return this.cols.map((c, i) => ({ expr: this.res.col(i), name: c.name, lineage: c.lineage ?? null, t: c.t }));
+    return this.cols.map((c, i) => ({ expr: this.res instanceof ScanRes ? this.res.listed(this.res.table.columns[i]) : this.res.col(i), name: c.name, lineage: c.lineage ?? null, t: c.t }));
   }
   setOut(cols, exprs) {
     this.cols = cols;
@@ -2435,6 +2435,10 @@ class Res {
       return path.length === 1 ? this.own(last.from) : this.via(path.slice(0, -1), last.from);
     return this.physical(this.join(path), m);
   }
+  // Column m as a table's rows list it. The rows as one of the table's own calculated columns sees
+  // them (RANKX(ALL(T), ..) in T[c]'s expression) are without c: its value is not computed (a
+  // blank), as it is not there to read; c read by name is still a column that depends on itself.
+  listed(m) { return m?.expr && this.lw.calcBusy.has(m) ? ir.lit(null, m.type) : this.meta(m); }
   join(path) {
     const key = path.map(h => `${h.rel.name}${h.from === h.rel.from ? '>' : '<'}`).join('/');
     const seen = this.joinRel.get(key);

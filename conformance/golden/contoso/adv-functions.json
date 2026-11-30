@@ -4605,9 +4605,51 @@
    ]
   ]
  },
+ "adv-fn-var-one-amount-by-amount-year": {
+  "hash": "6a001fd88351bb9a6c7aca1b113619ca27464b74",
+  "error": "A division by zero has been encountered."
+ },
+ "adv-fn-var-one-amount-by-date": {
+  "hash": "59b0409e2eeeabdf5af9f4f55d83a60e986ebf3b",
+  "error": "A division by zero has been encountered."
+ },
+ "adv-fn-var-one-amount-by-orderdate": {
+  "hash": "117486b48284e9035fd708307c6bc2204a8619da",
+  "error": "A division by zero has been encountered."
+ },
+ "adv-fn-var-one-amount-by-product-customer": {
+  "hash": "0749c1aaacce380fbd8117b6b11a5726a18a68b2",
+  "error": "A division by zero has been encountered."
+ },
+ "adv-fn-var-one-amount-by-qty": {
+  "hash": "ca5e1cc725242129ec7e7e7e325da7fb10476e61",
+  "error": "A division by zero has been encountered."
+ },
  "adv-fn-var-one-product": {
   "hash": "5f05b9484e2547bba8086a576c0c05e8b8cac9e8",
   "error": "A division by zero has been encountered."
+ },
+ "adv-fn-var-one-qty-by-product-customer": {
+  "hash": "873c93d2feb151e74c9ba0068ad019daff672ccf",
+  "columns": [
+   "[v]"
+  ],
+  "rows": [
+   [
+    -1.0
+   ]
+  ]
+ },
+ "adv-fn-var-one-qty-by-product-year": {
+  "hash": "159483adc31c56635efb980f4b78761da64f1e98",
+  "columns": [
+   "[v]"
+  ],
+  "rows": [
+   [
+    -1.0
+   ]
+  ]
  },
  "adv-fn-var-small-p": {
   "hash": "b462f9e85a6ee271100bf55a93d3f577432220ec",

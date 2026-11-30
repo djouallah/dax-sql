@@ -2241,6 +2241,65 @@
    ]
   ]
  },
+ "adv-fn-mod-limit-at": {
+  "hash": "5296066a11918da809d9dbecd634367f35355903",
+  "columns": [
+   "[m]"
+  ],
+  "rows": [
+   [
+    0
+   ]
+  ]
+ },
+ "adv-fn-mod-limit-below": {
+  "hash": "d2b3d0b649b965778186a58503ba5952099afb45",
+  "columns": [
+   "[m]"
+  ],
+  "rows": [
+   [
+    6
+   ]
+  ]
+ },
+ "adv-fn-mod-limit-large": {
+  "hash": "d1bf8886a1728d38eb1dff1c4f76acd2305b12c4",
+  "columns": [
+   "[m]"
+  ],
+  "rows": [
+   [
+    4.0
+   ]
+  ]
+ },
+ "adv-fn-mod-limit-negative": {
+  "hash": "7a396b85d415a6844063d9b7b7551b06fd16a6b6",
+  "columns": [
+   "[a]",
+   "[b]"
+  ],
+  "rows": [
+   [
+    0,
+    0
+   ]
+  ]
+ },
+ "adv-fn-mod-limit-one": {
+  "hash": "edf76723df523269493a14ded97bf1c8b9e9beb6",
+  "columns": [
+   "[a]",
+   "[b]"
+  ],
+  "rows": [
+   [
+    0,
+    0
+   ]
+  ]
+ },
  "adv-fn-mod-quotient-signs": {
   "hash": "42d3e11591a30c65d99507b0614d5e46560c42d9",
   "columns": [
@@ -3470,6 +3529,21 @@
    ]
   ]
  },
+ "adv-fn-stdev-small-p": {
+  "hash": "d8e32b702c54b2343c154ad2d0404b235c135c58",
+  "columns": [
+   "[p]"
+  ],
+  "rows": [
+   [
+    0.0
+   ]
+  ]
+ },
+ "adv-fn-stdev-small-s": {
+  "hash": "5dcd2867c28fd4bc87865e713150bfdacc3416ea",
+  "error": "A division by zero has been encountered."
+ },
  "adv-fn-stdev-var-small": {
   "hash": "49076ceba9175eef1680af4e703e6f5226988aac",
   "error": "A division by zero has been encountered."
@@ -4037,6 +4111,39 @@
     -1.0,
     null,
     true
+   ]
+  ]
+ },
+ "adv-fn-var-small-p": {
+  "hash": "b462f9e85a6ee271100bf55a93d3f577432220ec",
+  "columns": [
+   "[varp]"
+  ],
+  "rows": [
+   [
+    1.8181818181818183
+   ]
+  ]
+ },
+ "adv-fn-var-small-s": {
+  "hash": "8f47d3f6ad0b8949bd2d463ccc80156300b5d5e5",
+  "columns": [
+   "[vars]"
+  ],
+  "rows": [
+   [
+    -1.0
+   ]
+  ]
+ },
+ "adv-fn-varx-small-s": {
+  "hash": "ad89ac2b86c731139cad1437fe4616acb5bb89ae",
+  "columns": [
+   "[varxs]"
+  ],
+  "rows": [
+   [
+    17.0
    ]
   ]
  },

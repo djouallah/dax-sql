@@ -1469,6 +1469,37 @@
   "hash": "d67cb829a99dad703c1323b3cd2d7bdd443aeade",
   "error": "The TOPNSKIP function is incompatible with the DirectQuery data source, as it does not support skipping rows before returning the result rows."
  },
+ "adv-tb-treatas-column-name": {
+  "hash": "315342935d104fd2b4ed19f1d5165d19d478daec",
+  "columns": [
+   "Product[Color]"
+  ],
+  "rows": [
+   [
+    "Red"
+   ],
+   [
+    "Blue"
+   ]
+  ]
+ },
+ "adv-tb-treatas-column-names": {
+  "hash": "1b99b3e0b055546d1c48b797bddeb59f9cfce4cc",
+  "columns": [
+   "Product[Color]",
+   "Date[Year]"
+  ],
+  "rows": [
+   [
+    "Blue",
+    2024
+   ],
+   [
+    "Red",
+    2024
+   ]
+  ]
+ },
  "adv-tb-union-integer-and-double": {
   "hash": "ff1ea90df75dcbcf8a7748c269cc2ebd35555f63",
   "columns": [

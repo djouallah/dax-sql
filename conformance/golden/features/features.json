@@ -291,16 +291,36 @@
   ]
  },
  "features-cal-context-clearing-year-filter": {
-  "hash": "bd5e93e75f4cc9a9bafd0ee5137086da096e006a",
+  "hash": "21ac32c4f91f1ff9c421a1d0f218b78fc28af5cf",
   "error": "MdxScript(Model) (1, 1) Calculation error in measure '<oii>Sales</oii>'[<oii>Sales YTD</oii>]: 'TOTALYTD' uses calendar 'Gregorian Calendar', which does not define all the categories that are required for this operation. Based on the input columns to the function, the 'Week' category must be tagged."
  },
  "features-cal-dateadd-month-extension": {
-  "hash": "f92f29ca76198921fdb771fe4aee42a3aa1d0b36",
-  "error": "Query (6, 29) The DATEADD's parameter for extension must be one of these keywords: Extending, Precise, EndAligned."
+  "hash": "6a41e96df12848ff7fab4f557334783514c8c0df",
+  "columns": [
+   "[precise]",
+   "[extended]",
+   "[endaligned]"
+  ],
+  "rows": [
+   [
+    "03-01,03-02,03-03,03-25",
+    "03-01,03-02,03-03,03-25,03-26,03-27,03-28,03-29,03-30,03-31",
+    "03-01,03-02,03-03,03-31"
+   ]
+  ]
  },
  "features-cal-dateadd-month-truncation": {
-  "hash": "25a277462c3827f80657467abae8160f4f0e471c",
-  "error": "Query (6, 81) The syntax for '<ccon>)</ccon>' is incorrect. (<ccon>// note: DATEADD with the Gregorian calendar a month back from late March 2024, truncation anchored or blank"
+  "hash": "8c2aad720f78adb9d5d85b49ae1a83ab9e3f08c0",
+  "columns": [
+   "[anchored]",
+   "[blank]"
+  ],
+  "rows": [
+   [
+    "02-29,02-29,02-29",
+    null
+   ]
+  ]
  },
  "features-cal-dateadd-week-and-previousweek": {
   "hash": "336b2ac3b5db649a6ed363e6261e19fa65fe4b42",
@@ -839,19 +859,85 @@
   ]
  },
  "features-cal-sameperiodlastyear-iso-weeks": {
-  "hash": "43baad6850c4a1d3837330eda679c6ca3b0c3791",
+  "hash": "230905b3e8d9ad5e403f6a61085abd2179be7f09",
   "error": "MdxScript(Model) (1, 27) Calculation error in measure '<oii>Sales</oii>'[<oii>Sales PY</oii>]: 'SAMEPERIODLASTYEAR' uses calendar 'Gregorian Calendar', which does not define all the categories that are required for this operation. Based on the input columns to the function, the 'Week' category must be tagged."
  },
  "features-cal-startofweek-endofweek": {
-  "hash": "2e9752322c591b0c11c01f92d3130e5d960e98ec",
-  "error": "Query (6, 20) The expression refers to multiple columns. Multiple columns cannot be converted to a scalar value."
+  "hash": "41ee87a12469929d841b54844551a9fef1d3c5d9",
+  "columns": [
+   "Date[Week]",
+   "[start]",
+   "[end]"
+  ],
+  "rows": [
+   [
+    202401,
+    "2024-01-01",
+    "2024-01-07"
+   ],
+   [
+    202402,
+    "2024-01-08",
+    "2024-01-14"
+   ],
+   [
+    202403,
+    "2024-01-15",
+    "2024-01-21"
+   ],
+   [
+    202404,
+    "2024-01-22",
+    "2024-01-28"
+   ],
+   [
+    202409,
+    "2024-02-26",
+    "2024-03-03"
+   ],
+   [
+    202413,
+    "2024-03-25",
+    "2024-03-31"
+   ],
+   [
+    202501,
+    "2024-12-30",
+    "2025-01-05"
+   ],
+   [
+    202502,
+    "2025-01-06",
+    "2025-01-12"
+   ],
+   [
+    202503,
+    "2025-01-13",
+    "2025-01-19"
+   ],
+   [
+    202504,
+    "2025-01-20",
+    "2025-01-26"
+   ],
+   [
+    202509,
+    "2025-02-24",
+    "2025-03-02"
+   ],
+   [
+    202513,
+    "2025-03-24",
+    "2025-03-30"
+   ]
+  ]
  },
  "features-cal-unknown-calendar-rejected": {
   "hash": "53c82fa8dda4bddc478f65e4e34c27374a56cd53",
   "error": "Query (4, 36) Cannot find table '<oii>Fiscal Calendar</oii>'."
  },
  "features-cal-week-ytd-by-week": {
-  "hash": "803966516b50829e35c819fab3422f19dc8924b5",
+  "hash": "97dc28b5ed4a9c3a131916c73ee66678487ff848",
   "error": "MdxScript(Model) (1, 1) Calculation error in measure '<oii>Sales</oii>'[<oii>Sales YTD</oii>]: 'TOTALYTD' uses calendar 'Gregorian Calendar', which does not define all the categories that are required for this operation. Based on the input columns to the function, the 'Week' category must be tagged."
  },
  "features-cal-wtd-by-day-name": {
@@ -2291,12 +2377,60 @@
   ]
  },
  "features-fp-axis-sorted-by-order": {
-  "hash": "b276abfcb81e0fd10e233b0ab171514839df6e72",
-  "error": "Query (4, 28) The syntax for '<ccon>Axis</ccon>' is incorrect. (<ccon>// note: the Axis column sorts by Axis Order: ORDER BY the column itself, TOPN on it, and CONCATENATEX in its order"
+  "hash": "5923fadf34016f45c09e3d6bc5c4bdada26495ef",
+  "columns": [
+   "[by value]",
+   "[by order]",
+   "[top 2]"
+  ],
+  "rows": [
+   [
+    "Category,City,Country,Month,Subcategory",
+    "Category,Subcategory,Country,City,Month",
+    "Category,City"
+   ]
+  ]
  },
  "features-fp-axis-table": {
-  "hash": "a644e4098f0f8d27a57898e40507a1559b76cdb1",
-  "error": "Query (3, 2) The syntax for '<ccon>Axis</ccon>' is incorrect. (<ccon>// note: a field parameter of five columns from three tables (NAMEOF), with an order and a group column"
+  "hash": "60f071948208f17a689f13aa7a2c31bdc4cb87a8",
+  "columns": [
+   "Axis[Axis]",
+   "Axis[Axis Fields]",
+   "Axis[Axis Order]",
+   "Axis[Axis Group]"
+  ],
+  "rows": [
+   [
+    "Category",
+    "'Product'[Category]",
+    0,
+    "Product"
+   ],
+   [
+    "Subcategory",
+    "'Product'[Subcategory]",
+    1,
+    "Product"
+   ],
+   [
+    "Country",
+    "'Store'[Country]",
+    2,
+    "Store"
+   ],
+   [
+    "City",
+    "'Store'[City]",
+    3,
+    "Store"
+   ],
+   [
+    "Month",
+    "'Date'[Month Name]",
+    4,
+    "Date"
+   ]
+  ]
  },
  "features-fp-info-extended-properties": {
   "hash": "c38a919b80f4f4153706ae969a19ee7ae9e58833",
@@ -2399,12 +2533,23 @@
   ]
  },
  "features-fp-nameof-lookup": {
-  "hash": "543d8f1717d1229a0f799bba27468764b9499a08",
-  "error": "Query (4, 23) The syntax for '<ccon>Axis</ccon>' is incorrect. (<ccon>// note: a field parameter's fields column holds NAMEOF's text: matched against NAMEOF in a query, and the Month field (a sort-by column)"
+  "hash": "7f22053589918a543c6d2dd230e93e266769f0b5",
+  "columns": [
+   "[city]",
+   "[month]",
+   "[text]"
+  ],
+  "rows": [
+   [
+    "City",
+    4,
+    "'Date'[Month Name]"
+   ]
+  ]
  },
  "features-fp-selected-group": {
-  "hash": "c4dd9beef7fdec747f392fda158e35209b9844e1",
-  "error": "Query (4, 34) The syntax for '<ccon>Axis</ccon>' is incorrect. (<ccon>// note: SELECTEDVALUE of the Axis Group column under selections of one, two of a group, and two groups"
+  "hash": "dc0b88a83390be4d66ddddf854ca4286a20f4bab",
+  "error": "Query (7, 32) The syntax for '<ccon>Axis</ccon>' is incorrect. (<ccon>// note: SELECTEDVALUE of the Axis Group column under selections of one, two of a group, and two groups"
  },
  "features-fp-visual-one-field-selected": {
   "hash": "91379bcb317794ff4d93f3a24fbb176e4d4b31b1",
@@ -3637,7 +3782,7 @@
   ]
  },
  "features-ols-hidden-filter-column-other-role": {
-  "hash": "139828d38e8dae8b82277bd68a81a6f21ffaba5f",
+  "hash": "d5367739ec217fcfea3cd6f260784eda45f3dbe9",
   "error": "The combination of active roles results in a dynamic security configuration that is currently not supported. Please contact the administrator of the database to resolve this issue."
  },
  "features-ols-hidden-table-referenced": {

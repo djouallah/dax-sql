@@ -45,8 +45,8 @@
   ]
  },
  "visuals-between-slicer-keepfilters-filter-all": {
-  "hash": "e68a490921089b8dd2ca8bfaffadd725452294c0",
-  "error": "Query (3, 25) KEEPFILTERS function can only be used as a top level filter argument of CALCULATE and CALCULATETABLE or with a table argument of a function performing a table scan."
+  "hash": "d0f2adc202e59c176aae0c52e3e9871912730acf",
+  "error": "Query (4, 25) KEEPFILTERS function can only be used as a top level filter argument of CALCULATE and CALCULATETABLE or with a table argument of a function performing a table scan."
  },
  "visuals-card-filter-selects-nothing": {
   "hash": "ae8f3646a3cdbb51d1ec61c539b7aa9bd8c7a757",

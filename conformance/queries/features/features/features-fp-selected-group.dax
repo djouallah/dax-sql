@@ -4,5 +4,5 @@ EVALUATE
 		"one", CALCULATE(SELECTEDVALUE('Axis'[Axis Group], "many"), 'Axis'[Axis] = "City"),
 		"same group", CALCULATE(SELECTEDVALUE('Axis'[Axis Group], "many"), 'Axis'[Axis] IN {"Country", "City"}),
 		"two groups", CALCULATE(SELECTEDVALUE('Axis'[Axis Group], "many"), 'Axis'[Axis] IN {"Country", "Category"}),
-		"count", CALCULATE(COUNTROWS(Axis), 'Axis'[Axis Group] = "Product")
+		"count", CALCULATE(COUNTROWS('Axis'), 'Axis'[Axis Group] = "Product")
 	)

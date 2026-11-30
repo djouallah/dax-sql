@@ -49,7 +49,7 @@ export class Compiler {
     c.noSplit = this.noSplit;
     c.functions = new Map();
     this.splitOne = false;
-    const queryVars = new Map(), queryTables = new Map(), queryCols = [];
+    const queryVars = new Map(), queryTables = new Map(), queryCols = [], queryDefs = [], addedTables = [];
     const env0 = c.env({ vars: queryVars, queryTables, queryVarsTop: queryVars });
     // A table WITH VISUAL SHAPE and the COLUMNs defined on it are a visual calculation's.
     const visuals = new Map(q.defines.filter(d => d.kind === 'table' && d.shape).map(d => [lc(d.name), []]));
@@ -69,10 +69,14 @@ export class Compiler {
           if (c.functions.has(name) || SCALAR.has(name) || TABLE.has(name)) throw semantic(`function ${name} is already defined`);
           c.functions.set(name, d);
         } else if (d.kind === 'var') keepFiltersVar(d), queryVars.set(lc(d.name), { ast: d.e, env: { ...env0, vars: new Map(queryVars) } });
-        else if (d.kind === 'table') queryTables.set(lc(d.name), { ast: d.e, env: { ...env0, vars: new Map(queryVars) } });
+        else if (d.kind === 'table' && d.e.k === 'visualtable') queryTables.set(lc(d.name), { ast: d.e, env: { ...env0, vars: new Map(queryVars) } });
+        // A table the query defines is a table of the model for the query: its columns columns
+        // a filter or a group is on (SUMMARIZECOLUMNS(Bands[Band], ...)), its rows filtered.
+        else if (d.kind === 'table') queryDefs.push([d, new Map(queryVars)]);
         else if (d.kind === 'column') queryCols.push([model.addQueryColumn(model.table(d.table), d.name), d]);
         else throw unsupported(`DEFINE ${d.kind.toUpperCase()}`);
       }
+      for (const [d, vars] of queryDefs) addedTables.push(model.addQueryTable(d.name, c.table(d.e, { ...env0, vars })));
       // A column defined in the query is a calculated column: its expression on a row of its
       // table, in an empty filter context. Unlike the model's, it is computed with the query,
       // so under its row-level security (lower.js).
@@ -95,6 +99,7 @@ export class Compiler {
       return then(evs);
     } finally {
       model.dropQueryColumns(queryCols.map(([col]) => col));
+      model.dropQueryTables(addedTables);
     }
   }
 

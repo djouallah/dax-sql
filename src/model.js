@@ -237,6 +237,21 @@ export class Model {
     table.colMap.set(lc(name), col);
     return col;
   }
+  // DEFINE TABLE: a calculated table for the time of one query (as DEFINE COLUMN's columns,
+  // until dropQueryTables), its rows `ir` (the table's expression compiled with the query), its
+  // columns named as the table's.
+  addQueryTable(name, ir) {
+    if (this.tables.has(lc(name))) throw semantic(`DEFINE TABLE: the model has a table '${name}' already`);
+    const strip = s => String(s).replace(/^.*\[(.*)\]$/, '$1');
+    const table = this.addTable({ name, dax: '', columns: ir.cols.map(c => ({ name: strip(c.name), type: c.t })) });
+    table.queryIr = ir;
+    table.calc = true;
+    for (const c of table.columns) c.owner = this;
+    return table;
+  }
+  dropQueryTables(tables) {
+    for (const t of tables) if (this.tables.get(lc(t.name)) === t) this.tables.delete(lc(t.name));
+  }
   dropQueryColumns(cols) {
     for (const col of cols) {
       const t = col.table, i = t.columns.indexOf(col);

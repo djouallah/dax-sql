@@ -1,0 +1,2 @@
+// note: DATESINPERIOD over the fact table's order dates from a date no order has (2023-03-01, between 2023-02-20 and 2023-06-05), a month on and a month back
+EVALUATE ROW("on", CONCATENATEX(DATESINPERIOD(Sales[OrderDate], dt"2023-03-01", 1, MONTH), FORMAT(Sales[OrderDate], "yyyy-mm-dd"), ",", Sales[OrderDate], ASC), "back", CONCATENATEX(DATESINPERIOD(Sales[OrderDate], dt"2023-03-01", -1, MONTH), FORMAT(Sales[OrderDate], "yyyy-mm-dd"), ",", Sales[OrderDate], ASC))

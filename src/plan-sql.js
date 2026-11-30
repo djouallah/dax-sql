@@ -277,7 +277,7 @@ export class PlanSql {
         },
         add: () => `(${a} + ${b})`, sub: () => `(${a} - ${b})`, mul: () => `(${a} * ${b})`, div: () => this.d.div(a, b), neg: () => `(-${a})`,
         coalesce: () => `COALESCE(${A.join(', ')})`, nullif: () => `NULLIF(${a}, ${b})`,
-        cast: () => this.d.cast(a, x.to), concat: () => this.d.concat(a, b),
+        cast: () => this.d.cast(a, x.to, x.a[0].t), concat: () => this.d.concat(a, b),
         call: () => this.call(x.name, A, x.a, x.t),
         true: () => this.d.always, false: () => this.d.never,
       }[x.op]();
@@ -316,7 +316,7 @@ export class PlanSql {
       const [m, k] = nodes, call = (v, n) => v?.k === 'pop' && v.op === 'call' && v.name === n;
       if (k?.k === 'lit' && k.v === -1 && call(m, 'add_months') && call(m.a[0], 'date_trunc_month')) {
         const p = this.scalar(m.a[0].a[0], EMPTY), q = m.a[1];
-        return q.k === 'lit' && q.v === 1 ? `last_day(${p})` : `last_day(${p} + to_months(CAST((${this.scalar(q, EMPTY)}) - 1 AS INTEGER)))`;
+        return q.k === 'lit' && q.v === 1 ? `last_day(${p})` : `last_day(${p} + to_months(CAST(round(${this.scalar(q, EMPTY)}) - 1 AS INTEGER)))`;
       }
     }
     switch (name) {
@@ -382,7 +382,9 @@ export class PlanSql {
         if (at >= 0 && rest.every(ownOnly)) {
           const [col, v] = terms[at].a;
           const where = rest.length ? ` WHERE ${rest.map(c => this.scalar(c, EMPTY, true)).join(' AND ')}` : '';
-          const s = `${this.scalar(v, EMPTY)} IN (SELECT ${this.cn(col.col)} FROM (${this.rel(r.src)}) AS ${this.alias('i')}${where})`;
+          // (Text matched without regard to case, as = matches it: "RED" IN VALUES(Product[Color]).)
+          const lhs = this.scalar(v, EMPTY), ci = this.d.name === 'duckdb' && col.t === 'string' ? `(CAST(${lhs} AS VARCHAR) COLLATE NOCASE)` : lhs;
+          const s = `${ci} IN (SELECT ${this.cn(col.col)} FROM (${this.rel(r.src)}) AS ${this.alias('i')}${where})`;
           return pred ? `(${s})` : this.d.orFalse(s);
         }
       }

@@ -634,8 +634,11 @@ function fn(x) {
       }
       return caseOf([[cond('eq', [coalesce(d, lit(0, 'int')), lit(0, 'int')]), zero]], pop('div', [signed, lit(10000, 'int')], 'double'), 'double');
     }
+    // The number rounded to a whole one, a blank as 0 (Power BI: ISEVEN(2.9) is false,
+    // ISEVEN(BLANK()) true).
     case 'iseven': case 'isodd': {
-      const n = cast(call('trunc', [p], 'double'), 'int');
+      const v = coalesce(p, lit(0, 'int'));
+      const n = p.t === 'int' ? v : cast(halfAway(cast(v, 'double')), 'int');
       return cond(x.name === 'iseven' ? 'eq' : 'ne', [call('mod', [n, lit(2, 'int')], 'int'), lit(0, 'int')]);
     }
     case 'abs': case 'sign': case 'sqrt': case 'exp': case 'ln': case 'log10': case 'power': return call(x.name, a, x.t);
@@ -698,12 +701,16 @@ function fn(x) {
         : call('strpos', [low(within), low(coalesce(T(0), lit('', 'string')))], 'int');
       return caseOf([[cond('eq', [pos, int(0)]), a[3]]], pop('add', [pos, pop('sub', [s, int(1)], 'int')], 'int'), 'int');
     }
-    // (An instance number below 1: DAX's error.)
-    case 'substitute': return a.length === 3 ? call('replace', [T(0), T(1), T(2)], 'string')
-      : caseOf([[cond('lt', [a[3], int(1)]), error('DAX: SUBSTITUTE: the instance number must be 1 or more', 'string')]], DEF.replaceNth(T(0), T(1), T(2), a[3]), 'string');
-    // A path's items ("|" between them): "" holds none, a blank path's length is blank, a
-    // position past either end is blank.
-    case 'pathlength': return caseOf([[cond('eq', [T(0), lit('', 'string')]), int(0)]], pop('add', [pop('sub', [call('length', [T(0)], 'int'), call('length', [call('replace', [T(0), lit('|', 'string'), lit('', 'string')], 'string')], 'int')], 'int'), int(1)], 'int'), 'int');
+    // (An instance number below 1: DAX's error.) A blank new text is "" (Power BI:
+    // SUBSTITUTE("abc", "b", BLANK()) is "ac").
+    case 'substitute': {
+      const neu = T(2).k === 'lit' && T(2).v != null ? T(2) : coalesce(T(2), lit('', 'string'));
+      return a.length === 3 ? call('replace', [T(0), T(1), neu], 'string')
+        : caseOf([[cond('lt', [a[3], int(1)]), error('DAX: SUBSTITUTE: the instance number must be 1 or more', 'string')]], DEF.replaceNth(T(0), T(1), neu, a[3]), 'string');
+    }
+    // A path's items ("|" between them): "" holds one (Power BI: PATHLENGTH("") is 1), a blank
+    // path's length is blank, a position past either end is blank.
+    case 'pathlength': return pop('add', [pop('sub', [call('length', [T(0)], 'int'), call('length', [call('replace', [T(0), lit('|', 'string'), lit('', 'string')], 'string')], 'int')], 'int'), int(1)], 'int');
     case 'pathitem': case 'pathitemreverse': {
       const len = fn({ ...x, name: 'pathlength', a: [x.a[0]] });
       const at = x.name === 'pathitem' ? cast(q, 'int') : pop('add', [pop('sub', [len, cast(q, 'int')], 'int'), int(1)], 'int');
@@ -715,7 +722,8 @@ function fn(x) {
     case 'pathcontains': return coalesce(cond('gt', [call('strpos', [tcat(lit('|', 'string'), pop('nullif', [T(0), lit('', 'string')], 'string'), lit('|', 'string')), tcat(lit('|', 'string'), T(1), lit('|', 'string'))], 'int'), int(0)]), lit(false, 'bool'));
     case 'weekday': {
       const d = dow(asDatetime(p)), monday = call('mod', [pop('add', [d, int(6)], 'int'), int(7)], 'int');
-      return caseOf([[cond('eq', [cast(q, 'int'), int(2)]), pop('add', [monday, int(1)], 'int')], [cond('eq', [cast(q, 'int'), int(3)]), monday]], pop('add', [d, int(1)], 'int'), 'int');
+      // (11: Monday 1 to Sunday 7, as 2: Power BI's WEEKDAY(DATE(2024, 1, 1), 11) is 1.)
+      return caseOf([[cond('or', [cond('eq', [cast(q, 'int'), int(2)]), cond('eq', [cast(q, 'int'), int(11)])]), pop('add', [monday, int(1)], 'int')], [cond('eq', [cast(q, 'int'), int(3)]), monday]], pop('add', [d, int(1)], 'int'), 'int');
     }
     // DATE: a year below 100 is that many years after 1900 (DATE(-1, 1, 1) is 1899-01-01); months past 12 or before 1 roll into the years around,
     // days past the month's end into the months after. A day before 1, or a year past 9999, is
@@ -768,6 +776,12 @@ function fn(x) {
       const to = q?.v;
       // Text as a date: an ISO literal (YYYY-MM-DD) a cast; else parse_datetime (DAX's en-US
       // forms too: 3/5/2024, March 5, 2024), as each dialect reads it.
+      // A literal of a day no month has (2024-02-30) is DAX's error, as the conversion raises it
+      // (Power BI: ISERROR(DATEVALUE("2024-02-30")) is true).
+      if (to === 'datetime' && p.t === 'string' && p.k === 'lit' && /^\d{4}-\d\d-\d\d([ T]\d\d:\d\d(:\d\d)?)?$/.test(p.v)) {
+        const [y, m, d] = p.v.slice(0, 10).split('-').map(Number), day = new Date(Date.UTC(y, m - 1, d));
+        return day.getUTCMonth() === m - 1 && day.getUTCDate() === d ? cast(p, to) : error(`DAX: cannot convert the text '${p.v}' to a date`, 'datetime');
+      }
       if (to === 'datetime' && p.t === 'string') return textDate(p);
       if (to === 'string') return asText(p);
       // A date as a number is its serial number (days since 1899-12-30, the time a fraction of

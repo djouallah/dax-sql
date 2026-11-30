@@ -1,0 +1,2 @@
+// note: DATEADD a month of one order date that is not the first of its month in the fact table (2023-02-20, after 2023-02-10)
+EVALUATE CALCULATETABLE(ROW("list", CONCATENATEX(DATEADD(Sales[OrderDate], 1, MONTH), FORMAT(Sales[OrderDate], "yyyy-mm-dd"), ",", Sales[OrderDate], ASC)), Sales[OrderDate] = dt"2023-02-20")

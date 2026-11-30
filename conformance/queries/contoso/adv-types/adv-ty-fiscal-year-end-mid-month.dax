@@ -1,0 +1,2 @@
+// note: a year end in the middle of a month ("6/15"), and "2/29" on dates of a leap and a common year
+EVALUATE ROW("soy 6/15", CALCULATE(STARTOFYEAR('Date'[Date], "6/15"), 'Date'[Date] = dt"2024-06-20"), "eoy 6/15", CALCULATE(ENDOFYEAR('Date'[Date], "6/15"), 'Date'[Date] = dt"2023-06-10"), "soy 2/29 2024", CALCULATE(STARTOFYEAR('Date'[Date], "2/29"), 'Date'[Date] = dt"2024-03-01"), "soy 2/29 2023", CALCULATE(STARTOFYEAR('Date'[Date], "2/29"), 'Date'[Date] = dt"2023-03-01"))

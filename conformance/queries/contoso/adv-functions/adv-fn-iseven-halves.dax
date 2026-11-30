@@ -1,0 +1,2 @@
+// note: ISEVEN and ISODD of halves and fractions: how a number with a fraction is made whole (ISEVEN(2.9) is false)
+EVALUATE ROW("2.5", ISEVEN(2.5), "-2.5", ISEVEN(-2.5), "3.5", ISEVEN(3.5), "0.5", ISODD(0.5), "-0.4", ISEVEN(-0.4), "1.5", ISODD(1.5))

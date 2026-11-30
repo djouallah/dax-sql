@@ -119,7 +119,9 @@ const minMaxA = fn => (c, args, env) => {
 
 function concatenateX(c, args, env) {
   const { src, row, arg, inner } = overTable(c, args, env);
-  const delim = args[2] && args[2].k !== 'empty' ? c.scalar(args[2], env) : ir.lit('', 'string');
+  // (A blank delimiter is none: Power BI joins the values with nothing between them.)
+  const d0 = args[2] && args[2].k !== 'empty' ? c.scalar(args[2], env) : null;
+  const delim = !d0 || (d0.k === 'lit' && d0.v == null) ? ir.lit('', 'string') : d0;
   const order = [];
   for (let i = 3; i < args.length; i += 2) {
     const d = args[i + 1];
@@ -474,10 +476,12 @@ function rankCount(arg, value, src, row, ahead, dense) {
   return ir.op('add', ir.op('add', distinct, blank), ir.lit(1));
 }
 
+// CONTAINS matches each value as == does: a blank only a blank (Power BI: CONTAINS({0}, [Value],
+// BLANK()) is false).
 function contains(c, args, env) {
   const src = c.table(args[0], env), row = ir.rowOf(src), inner = c.iter(env, row);
   let pred = ir.TRUE;
-  for (let i = 1; i + 1 < args.length; i += 2) pred = ir.op('and', pred, ir.op('eq', c.scalar(args[i], inner), c.scalar(args[i + 1], env)));
+  for (let i = 1; i + 1 < args.length; i += 2) pred = ir.op('and', pred, ir.op('eqs', c.scalar(args[i], inner), c.scalar(args[i + 1], env)));
   return ir.exists(ir.filter(src, row, pred));
 }
 function containsRow(c, args, env) {

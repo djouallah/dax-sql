@@ -40,7 +40,11 @@ function geomean(iterator) {
     if (x.t === 'variant') throw unsupported('GEOMEANX of a variant expression');
     if (!ir.isNum(x.t)) return ir.lit(null, 'double');
     const log = ir.fn('ln', [x], 'double', { strict: true });
-    return ir.fn('exp', [ir.agg('avg', src, row, log, 'double')], 'double', { strict: true });
+    const mean = ir.fn('exp', [ir.agg('avg', src, row, log, 'double')], 'double', { strict: true });
+    // A zero among the values makes it 0, a negative one with it too (Power BI:
+    // GEOMEANX(GENERATESERIES(-1, 1), [Value]) is 0).
+    const zeros = ir.agg('count0', src, row, ir.kase([[ir.op('eqs', x, ir.lit(0)), ir.lit(1)]], ir.BLANK, 'int'), 'int');
+    return ir.kase([[ir.op('gt', zeros, ir.lit(0)), ir.lit(0, 'double')]], mean, 'double');
   };
 }
 

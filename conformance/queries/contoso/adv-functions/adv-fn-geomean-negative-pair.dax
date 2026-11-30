@@ -1,0 +1,2 @@
+// note: GEOMEANX of a negative and a positive value, no zero (with a zero it is 0)
+EVALUATE ROW("g", IFERROR(GEOMEANX({-1, 2}, [Value]), -1), "e", ISERROR(GEOMEANX({-1, 2}, [Value])))

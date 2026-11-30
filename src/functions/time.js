@@ -45,23 +45,38 @@ function dates(c, col, env, pred) {
 }
 const between = (v, lo, hi) => and(ir.op('ge', v, lo), ir.op('le', v, hi));
 
-// A fiscal year that ends on `yearEnd` ("6/30"): the months it is shifted by.
+// A fiscal year that ends on `yearEnd` ("6/30"): the months it is shifted by, when it ends at a
+// month's end; else its last month and day ({ month, day }), the year starting the day after
+// that day (Power BI: with "2/28", 29 February 2024 starts a year).
+const MONTH_DAYS = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 function fiscalShift(ast) {
   if (!ast || ast.k === 'empty') return 0;
   if (ast.k !== 'str') throw unsupported('a year-end date that is not a constant');
   // "6/30", "6-30", "June 30", "Jun 30", or with a year (whose year is ignored): "2023-06-30", "6/30/2023".
   const v = ast.v.trim();
-  const md = /^(\d{1,2})[/-](\d{1,2})(?:[/-]\d{2,4})?$/.exec(v), ymd = /^\d{4}-(\d{1,2})-\d{1,2}$/.exec(v);
-  const named = /^([A-Za-z]+)\.? +\d{1,2}(?:,? *\d{4})?$/.exec(v);
+  const md = /^(\d{1,2})[/-](\d{1,2})(?:[/-]\d{2,4})?$/.exec(v), ymd = /^\d{4}-(\d{1,2})-(\d{1,2})$/.exec(v);
+  const named = /^([A-Za-z]+)\.? +(\d{1,2})(?:,? *\d{4})?$/.exec(v);
   const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
   const month = md ? Number(md[1]) : ymd ? Number(ymd[1]) : named ? MONTHS.indexOf(named[1].slice(0, 3).toLowerCase()) + 1 : 0;
   if (!(month >= 1 && month <= 12)) throw unsupported(`year-end "${ast.v}" (a month and day: "6/30", "June 30")`);
+  const day = Number((md ?? ymd ?? named)[2]);
+  if (day >= 1 && day < MONTH_DAYS[month - 1]) return { month, day };
   return month % 12;
 }
+// The year-end day in the year of `d`, for a year that ends within a month.
+const yearEndIn = (d, end) => shift(shift(startOf(d, 'year'), end.month - 1, 'month'), end.day - 1, 'day');
 function startOfYear(d, months) {
+  if (typeof months === 'object') {
+    const e = yearEndIn(d, months);
+    return ir.kase([[ir.op('gt', startOf(d, 'day'), e), shift(e, 1, 'day')]], shift(shift(e, -1, 'year'), 1, 'day'), 'datetime');
+  }
   return months ? shift(startOf(shift(d, -months, 'month'), 'year'), months, 'month') : startOf(d, 'year');
 }
 function endOfYear(d, months) {
+  if (typeof months === 'object') {
+    const e = yearEndIn(d, months);
+    return ir.kase([[ir.op('le', startOf(d, 'day'), e), e]], shift(e, 1, 'year'), 'datetime');
+  }
   return months ? shift(shift(startOfYear(d, months), 12, 'month'), -1, 'day') : endOf(d, 'year');
 }
 // The first (last) day of the period of `d`; a year ends on the year-end argument.
@@ -92,7 +107,15 @@ function datesBetween(c, args, env) {
 // moved month, as DATEADD does: from April 30, three months back is January 31, not 30.
 function datesInPeriod(c, args, env) {
   const { col } = datesOf(c, args[0], env, 'DATESINPERIOD');
-  const start = c.scalar(args[1], env), n = c.scalar(args[2], env), unit = unitArg(args[3], 'DATESINPERIOD');
+  const n = c.scalar(args[2], env), unit = unitArg(args[3], 'DATESINPERIOD');
+  // A start before the column's first date starts there; one past its last date gives no dates
+  // (Power BI: from 2022-12-15, a month on is the 31 days of January 2023, the date table's
+  // first month; from 2025-01-15, a month back is none).
+  const all = ir.values(col.table, new Ctx([], env.ctx.mods), [col], (t, x) => c.scan(t, x));
+  const bound = f => { const r = ir.rowOf(all, 'table'); return ir.agg(f, all, r, ir.col(r, 0), 'datetime'); };
+  const lo = bound('min'), hi = bound('max');
+  const given = c.scalar(args[1], env);
+  const start = ir.kase([[ir.op('gt', given, hi), ir.lit(null, 'datetime')], [ir.op('lt', given, lo), lo]], given, 'datetime');
   let end = shift(start, n, unit);
   if (unit === 'month' || unit === 'quarter' || unit === 'year') end = ir.kase([[ir.op('eq', start, endOf(start, 'month')), endOf(end, 'month')]], end, 'datetime');
   const back = v => and(ir.op('gt', v, end), ir.op('le', v, start)), fwd = v => and(ir.op('ge', v, start), ir.op('lt', v, end));

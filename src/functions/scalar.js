@@ -383,7 +383,7 @@ const byZero = (name, t) => (c, args, env) => {
   const a = [s(c, args[0], env), s(c, args[1], env)];
   const v = guard(name.toUpperCase(), ir.op('eq', a[1], ir.lit(0)), ir.fn(name, a, t(a), { strict: true }));
   // MOD of a quotient of 1.1259E12 or more, whatever the dividend: DAX's error (Power BI:
-  // MOD(1125899910000, 1), MOD(5E12, 7) and MOD(9E12, 1000) answer, MOD(1.1259E12, 1),
+  // MOD(1125899999999, 1), MOD(5E12, 7) and MOD(9E12, 1000) answer, MOD(1.1259E12, 1),
   // MOD(8E12, 7) and MOD(1E12, 0.1) raise).
   if (name !== 'mod') return v;
   const quotient = ir.fn('abs', [ir.op('div', ir.fn('cast', [a[0], ir.lit('double', 'string')], 'double', { strict: true }), a[1])], 'double', { strict: true });

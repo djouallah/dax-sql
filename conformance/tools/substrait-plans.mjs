@@ -31,7 +31,9 @@ for (const q of loadQueries()) {
     try { ({ plan } = compilers.get(k).substrait(q.dax, MODES[mode])); } catch { refused++; continue; }
     writeFileSync(join(out, `${q.model}__${q.family}__${q.id}__${mode}.json`), JSON.stringify(plan));
     n++;
-    const diff = roundTrip(compilers.get(k), q.dax, mode);
+    // A round trip that throws is one that does not come back the same, named.
+    let diff;
+    try { diff = roundTrip(compilers.get(k), q.dax, mode); } catch (e) { diff = `the round trip throws: ${e.message}`; }
     if (diff) lost.push(`${q.model}/${q.family}/${q.id} (${mode}): ${diff}`);
   }
 }

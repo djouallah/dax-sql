@@ -17,6 +17,10 @@ on:
         description: "Ask every query again, not only those whose golden is missing or stale"
         type: boolean
         default: false
+      repeat:
+        description: "Ask every query again and check Power BI gives the committed answers (commits nothing)"
+        type: boolean
+        default: false
       publish:
         description: "Publish and refresh the model first (off: ask the model as deployed)"
         type: boolean
@@ -36,7 +40,7 @@ permissions:
 jobs:
   oracle:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: ${{ (inputs.all || inputs.repeat) && 240 || 90 }}
     env:
       WS_ID: ${{ vars.WS_ID }}
       AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
@@ -80,8 +84,16 @@ jobs:
           set -euo pipefail
           node conformance/oracle/export.mjs "$RUNNER_TEMP/oracle"
           python conformance/oracle/oracle.py "$RUNNER_TEMP/oracle" \
-            ${{ inputs.all && '--all' || '' }} ${{ !inputs.publish && '--no-publish' || '' }}
+            ${{ (inputs.all || inputs.repeat) && '--all' || '' }} ${{ !inputs.publish && '--no-publish' || '' }}
+      # repeat: the answers asked again held to the committed ones (conformance/tools/oracle-repeat.mjs):
+      # a golden Power BI does not give twice is no answer to hold an engine to.
+      - name: Power BI's answers again, against the goldens
+        if: inputs.repeat
+        run: |
+          set -o pipefail
+          node conformance/tools/oracle-repeat.mjs | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Commit the goldens
+        if: ${{ !inputs.repeat }}
         run: |
           set -euo pipefail
           git add conformance/golden

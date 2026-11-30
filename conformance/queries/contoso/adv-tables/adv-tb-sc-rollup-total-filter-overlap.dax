@@ -1,0 +1,3 @@
+// note: ROLLUPADDISSUBTOTAL with a grand-total filter on a column a filter argument filters too: whether the total row takes the one, the other, or both
+EVALUATE SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(TREATAS({"Red"}, Product[Color]), Product[Color], "t"), TREATAS({"Red", "Blue"}, Product[Color]), "s", [Sales Amount])
+ORDER BY [t], Product[Color]

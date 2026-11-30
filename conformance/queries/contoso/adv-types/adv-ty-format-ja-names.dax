@@ -1,0 +1,2 @@
+// note: FORMAT of day names and short month names in ja-JP (its long month name is the en-US one)
+EVALUATE ROW("dddd", FORMAT(dt"2024-03-05", "dddd", "ja-JP"), "ddd", FORMAT(dt"2024-03-05", "ddd", "ja-JP"), "mmm", FORMAT(dt"2024-03-05", "mmm", "ja-JP"))

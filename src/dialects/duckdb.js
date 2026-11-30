@@ -56,6 +56,11 @@ export class DuckDBDialect extends Dialect {
     if (name.startsWith('dax_')) {
       if (name === 'dax_format_number') return formatNumber(a[0], JSON.parse(nodes[1].v), nodes[0].t, nodes[2].v);
       if (name === 'dax_format_date') return formatDate(a[0], JSON.parse(nodes[1].v), nodes[2].v);
+      // HASH: each value with its type; text as DAX compares it (no case, no trailing spaces).
+      if (name === 'dax_hash') return `CAST(hash(${a.map((v, i) => {
+        const t = nodes[i]?.t ?? 'variant';
+        return `${this.str(t)}, ${t === 'string' ? `rtrim(lower(${v}), ' ')` : v}`;
+      }).join(', ')}) >> 1 AS BIGINT)`;
       const sql = mathSQL(name, a) ?? serializeSQL(this, name, a, nodes) ?? financialSQL(name, a, nodes) ?? statisticalSQL(name, a, nodes);
       if (sql != null) return sql;
     }

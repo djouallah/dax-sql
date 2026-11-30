@@ -3,6 +3,7 @@
 import * as ir from '../ir.js';
 import { parseExpression } from '../parser.js';
 import { semantic } from '../errors.js';
+import { tableOfRef } from './table.js';
 
 const lc = s => String(s).toLowerCase();
 const numType = t => (t === 'int' || t === 'decimal' ? t : 'double');
@@ -507,6 +508,8 @@ function isSelectedMeasure(c, args, env) {
   return ir.lit(args.some(a => a.k === 'col' && lc(a.name) === lc(m.name)));
 }
 function nameOf(c, args) {
+  // NAMEOF(TABLEOF(x)): the table's name, quoted.
+  if (args[0]?.k === 'call' && args[0].fn === 'TABLEOF' && args[0].args.length === 1) return ir.lit(`'${tableOfRef(c, args[0].args[0], 'TABLEOF').name}'`, 'string');
   if (args[0]?.k !== 'col') throw semantic('NAMEOF takes a column or a measure');
   return ir.lit(c.model.nameOf(args[0]), 'string');
 }
@@ -517,6 +520,8 @@ export const scalar = {
   SUM: column('sum', num), AVERAGE: average(column), MIN: minMax('min'), MAX: minMax('max'),
   COUNT: column('count', int), COUNTA: column('count', int), COUNTBLANK: column('countblank', int),
   DISTINCTCOUNT: distinctCount, DISTINCTCOUNTNOBLANK: column('dcountnb', int),
+  // Exact in VertiPaq (Power BI's answers: a blank not counted, no row a blank).
+  APPROXIMATEDISTINCTCOUNT: column('dcountnb', int),
   PRODUCT: column('product', num), MEDIAN: column('median', dbl),
   'STDEV.S': column('stdev_s', dbl), 'STDEV.P': column('stdev_p', dbl), 'VAR.S': column('var_s', dbl), 'VAR.P': column('var_p', dbl),
   MINA: minMaxA('min'), MAXA: minMaxA('max'), AVERAGEA: average(column),

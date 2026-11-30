@@ -584,7 +584,7 @@ function nonBlank(fn) {
 // every level of the others (a row total by each column, a column total by each row, the
 // corner).
 function summarizeColumns(c, args, env) {
-  const plain = [], rolls = [], axes = [], keyCols = [];
+  const plain = [], rolls = [], axes = [], keyCols = [], totals = [];
   let i = 0;
   for (; i < args.length; i++) {
     const a = args[i];
@@ -592,6 +592,7 @@ function summarizeColumns(c, args, env) {
     if (a.k === 'call' && a.fn === 'ROLLUPADDISSUBTOTAL') {
       const r = rollup(c, a.args, env);
       axes.push(r.map((_, n) => rolls.length + n));
+      totals.push(r.total);
       rolls.push(...r);
       keyCols.push(...r.flatMap(x => x.cols));
       continue;
@@ -650,7 +651,7 @@ function summarizeColumns(c, args, env) {
   const itemValue = (g, it, k) => (k === g.ordinal ? it.ordinal : it.name);
   let picks = [[]];
   for (const [g, s] of splits) picks = picks.flatMap(p => s.items.map(it => [...p, { g, it, keys: s.keys }]));
-  const levels = [];
+  const levels = [], levelFilters = totals.some(t => t.length) || rolls.some(r => r.filters.length);
   for (const depth of depths) for (const pick of picks) {
     const kept = axes.flatMap((ax, n) => ax.slice(0, depth[n]));
     const on = new Set([...plain, ...kept.flatMap(r => rolls[r].cols)]);
@@ -661,6 +662,14 @@ function summarizeColumns(c, args, env) {
     let ctx = given && active.length ? autoExist(c, given, env.ctx, active, binds) : ctx0;
     for (const f of binds) ctx = ctx.add(f);
     for (const [k, v] of fixed) ctx = ctx.add({ kind: 'bind', cols: [k], val: ir.lit(v, k.type) });
+    // The filters of ROLLUPADDISSUBTOTAL for this level: an axis' total's, or its last kept level's.
+    const own = axes.flatMap((ax, n) => depth[n] === 0 ? totals[n] : depth[n] < ax.length ? rolls[ax[depth[n] - 1]].filters : []);
+    if (own.length) {
+      const before = ctx;
+      ctx = c.calculateCtx(own, { ...env, ctx, rows: [] });
+      // On a column the level is already filtered on (a key, a filter argument, the context outside): refused.
+      if (before.filters.some(f => f.cols.some(x => ctx.cleared(x)))) throw unsupported('ROLLUPADDISSUBTOTAL with a filter on a column filtered already');
+    }
     // The level's own context (what an expression of it sees before any CALCULATE): RANKX over
     // ALL of one of its keys is a window over the level's groups (functions/aggregate.js).
     if (active.length) ctx.level = keyRow;
@@ -668,7 +677,7 @@ function summarizeColumns(c, args, env) {
     // For an unrestricted hierarchy the subtotal can reuse the detail groups.
     // A sliced matrix retains its explicitly filtered aggregation context.
     const hierarchy = new Map();
-    for (const [i, ax] of (given || ctx0.filters.length ? [] : axes).entries()) {
+    for (const [i, ax] of (given || ctx0.filters.length || levelFilters ? [] : axes).entries()) {
       if (depth[i] > 0 && depth[i] === ax.length - 1) {
         const children = rolls[ax[depth[i]]].cols;
         if (children.length === 1) for (const parent of rolls[ax[depth[i] - 1]].cols) hierarchy.set(parent, children[0]);
@@ -687,6 +696,23 @@ function summarizeColumns(c, args, env) {
     ...rolls.map(r => ({ name: r.flag, lineage: null, t: 'bool' })),
     ...exprs.map(([name], n) => ({ name, lineage: null, t: levelType(levels.map(L => L.items[n].t)) }))];
   return { k: 'sc', keyRow, keyCols, rolls, levels, ctx0, outer: env.ctx.filters, cols, base: null };
+}
+
+// GROUPCROSSAPPLY(columns, filter tables, "name", expr, ...): SUMMARIZECOLUMNS without its
+// auto-exist across filter tables. Where that cannot differ (each column grouped by and each
+// filter table of a table of its own) it is SUMMARIZECOLUMNS; otherwise refused.
+function groupCrossApply(c, args, env) {
+  let i = 0;
+  const keys = [];
+  for (; i < args.length && args[i].k === 'col' && args[i].table && c.model.findColumn(args[i].table, args[i].name); i++) keys.push(c.modelColumn(args[i], env));
+  const filters = [];
+  for (; i < args.length && args[i].k !== 'str'; i++) filters.push(c.table(args[i], { ...env, rows: [] }));
+  const own = t => (t.cols.every(x => x.lineage) ? new Set(t.cols.map(x => x.lineage.table)) : null);
+  const tables = filters.map(own);
+  if (new Set(keys.map(k => k.table)).size < keys.length || tables.some(t => !t || t.size !== 1)
+    || new Set(tables.map(t => [...t][0])).size < tables.length)
+    throw unsupported('GROUPCROSSAPPLY with columns or filter tables of one table');
+  return summarizeColumns(c, args, env);
 }
 
 // The type of a column the levels write: theirs, a blank level's none; numbers of several kinds a
@@ -732,22 +758,31 @@ function autoExist(c, ctx, outer, keys, binds = []) {
   return ctx;
 }
 
-// ROLLUPADDISSUBTOTAL(col | ROLLUPGROUP(cols), "flag", ...) -> [{ cols, flag }].
+// ROLLUPADDISSUBTOTAL([total filter], col | ROLLUPGROUP(cols), "flag", [level filter], ...)
+// -> [{ cols, flag, filters }], with `total` the filters before the first column. A filter
+// before the first column is the grand total's only; one after a level's name, that level's
+// subtotals only (the rows where it is the last kept: Power BI, adv-tb-sc-rollup-grouplevel-filter).
+// After the last level's name (its detail rows?) it is refused.
 function rollup(c, args, env) {
   const out = [];
-  for (let i = 0; i < args.length;) {
+  const isLevel = a => a.k === 'col' || (a.k === 'call' && a.fn === 'ROLLUPGROUP');
+  let i = 0;
+  const total = [];
+  while (i < args.length && !isLevel(args[i])) total.push(args[i++]);
+  while (i < args.length) {
     const a = args[i];
     let cols;
     if (a.k === 'call' && a.fn === 'ROLLUPGROUP') cols = a.args.map(x => c.modelColumn(x, env));
-    else if (a.k === 'col') cols = [c.modelColumn(a, env)];
-    else throw unsupported('ROLLUPADDISSUBTOTAL with a filter');
+    else cols = [c.modelColumn(a, env)];
     if (args[i + 1]?.k !== 'str') throw semantic('ROLLUPADDISSUBTOTAL(column, "name", ...)');
-    out.push({ cols, flag: args[i + 1].v });
+    const level = { cols, flag: args[i + 1].v, filters: [] };
+    out.push(level);
     i += 2;
-    // A group-level filter table after the name is not supported.
-    if (i < args.length && args[i].k !== 'col' && !(args[i].k === 'call' && args[i].fn === 'ROLLUPGROUP'))
-      throw unsupported('ROLLUPADDISSUBTOTAL with a filter');
+    while (i < args.length && !isLevel(args[i])) level.filters.push(args[i++]);
   }
+  if (!out.length) throw semantic('ROLLUPADDISSUBTOTAL(column, "name", ...)');
+  if (out.at(-1).filters.length) throw unsupported('ROLLUPADDISSUBTOTAL with a filter after its last level');
+  out.total = total;
   return out;
 }
 
@@ -823,11 +858,56 @@ function crossFilter(c, args, env) {
   return { kind: 'mods', change: mods => mods.cross.set(rel.name, cross) };
 }
 
+// TABLEOF(column or measure): the table the column lives in, or the measure's home table, as
+// its name is: its rows under the filter context.
+export function tableOfRef(c, a, what) {
+  if (a?.k !== 'col') throw semantic(`${what} takes a column or a measure`);
+  const m = !a.table || !c.model.findColumn(a.table, a.name) ? c.model.measure(a.name) : null;
+  return m ? m.table : c.model.column(a.table, a.name).table;
+}
+function tableOf(c, args, env) {
+  if (args.length !== 1) throw semantic('TABLEOF takes a column or a measure');
+  return c.scan(tableOfRef(c, args[0], 'TABLEOF'), env.ctx);
+}
+// DETAILROWS([measure]): the measure's detail rows expression evaluated as the measure is (its
+// filter context, the row context turned into filters), or without one, the rows of its home
+// table there.
+function detailRows(c, args, env) {
+  if (args.length !== 1 || args[0]?.k !== 'col' || (args[0].table && c.model.findColumn(args[0].table, args[0].name)))
+    throw semantic('DETAILROWS takes a measure');
+  const m = c.measureNamed(args[0].name, env);
+  if (!m) throw semantic(`DETAILROWS: there is no measure [${args[0].name}]`);
+  const ctx = c.transition(env);
+  if (m.detailRows == null) return c.scan(m.table, ctx);
+  m.detailRowsAst ??= parseExpression(m.detailRows);
+  return c.table(m.detailRowsAst, { ...env, ctx, rows: [], vars: new Map(), modelExpr: true });
+}
+
+// COLUMNSTATISTICS(): a row for each column of each table of the model, its values' least and
+// greatest, how many distinct ones it holds (a blank one of them), and a text's greatest
+// length. (Power BI's own RowNumber columns are not the model's.)
+function columnStatistics(c, args, env) {
+  if (args.length) throw semantic('COLUMNSTATISTICS takes no argument');
+  // As Power BI: under a filter (adv-fn-columnstatistics-in-filter), its error.
+  if (env.ctx.filters.length) throw semantic('COLUMNSTATISTICS() cannot be used with a filter context.');
+  const str = v => `"${String(v).replace(/"/g, '""')}"`;
+  const rows = [];
+  for (const t of c.model.tables.values()) for (const col of t.columns) {
+    const ref = `'${t.name.replace(/'/g, "''")}'[${col.name.replace(/]/g, ']]')}]`, all = x => `CALCULATE(${x}, REMOVEFILTERS())`;
+    const len = col.type === 'string' ? all(`MAXX(VALUES(${ref}), LEN(${ref}))`) : 'BLANK()';
+    rows.push(`ROW("Table Name", ${str(t.name)}, "Column Name", ${str(col.name)}, "Min", ${all(`MIN(${ref})`)}, "Max", ${all(`MAX(${ref})`)}, `
+      + `"Cardinality", ${all(`DISTINCTCOUNT(${ref})`)}, "Max Length", ${len})`);
+  }
+  if (!rows.length) throw unsupported('COLUMNSTATISTICS of a model of no columns');
+  return c.table(parseExpression(rows.length === 1 ? rows[0] : `UNION(${rows.join(', ')})`), { ...env, rows: [], vars: new Map() });
+}
+
 export const table = {
+  TABLEOF: tableOf, DETAILROWS: detailRows, COLUMNSTATISTICS: columnStatistics,
   ALL: all, ALLNOBLANKROW: all, ALLEXCEPT: allExcept, ALLSELECTED: allSelected, ALLCROSSFILTERED: all,
   VALUES: valuesFn, DISTINCT: valuesFn, CALCULATETABLE: calculateTable, RELATEDTABLE: relatedTable,
   FILTER: filterFn, ADDCOLUMNS: addColumns, SELECTCOLUMNS: selectColumns, SUMMARIZE: summarize, GROUPBY: groupBy,
-  CURRENTGROUP: currentGroup, SUMMARIZECOLUMNS: summarizeColumns, TOPN: topN, SAMPLE: sample, CROSSJOIN: crossJoin,
+  CURRENTGROUP: currentGroup, SUMMARIZECOLUMNS: summarizeColumns, GROUPCROSSAPPLY: groupCrossApply, TOPN: topN, SAMPLE: sample, CROSSJOIN: crossJoin,
   UNION: setOp('union'), INTERSECT: setOp('intersect'), EXCEPT: setOp('except'),
   GENERATE: generate(false), GENERATEALL: generate(true), ROW: rowFn, DATATABLE: dataTable,
   GENERATESERIES: series, CALENDAR: calendar, TREATAS: treatAs, KEEPFILTERS: keepFiltersTable, FILTERS: filters,

@@ -5,6 +5,8 @@
 // 15 significant digits first (printf %.14e), then half away from zero at the decimal places
 // the pattern shows, in DECIMAL arithmetic, so 1.005 with "0.00" is "1.01".
 
+import { cultureNamed, generalDateOf, dateFormat } from '../format.js';
+
 const q = s => `'${String(s).replace(/'/g, "''")}'`;
 const bind = (name, value, body) => `[${body} FOR ${name} IN [${value}]][1]`;
 const cat = parts => (parts.length ? (parts.length === 1 ? parts[0] : `(${parts.join(' || ')})`) : "''");
@@ -26,8 +28,12 @@ function digits(m, n, whole) {
   const zeros = n ? ` || '.${'0'.repeat(n)}'` : '';
   if (whole) return `(CAST(${m} AS VARCHAR)${zeros})`;
   const e = `printf('%.14e', ${m})`;
+  // Past 22 places: below 1 in 37 places; from 1 on the 15 digits end within 22, zeros after.
+  const fine = n <= 22 ? `CAST(round(CAST(${e} AS DECIMAL(38,22)), ${n}) AS VARCHAR)`
+    : `CASE WHEN ${m} < 1 THEN CAST(round(CAST(${e} AS DECIMAL(38,37)), ${n}) AS VARCHAR)
+      ELSE CAST(round(CAST(${e} AS DECIMAL(38,22)), 22) AS VARCHAR) || '${'0'.repeat(n - 22)}' END`;
   // Beyond 15 digits there is no fraction left: the 15 digits, then zeros.
-  return `CASE WHEN ${m} < 1e15 THEN CAST(round(CAST(${e} AS DECIMAL(38,22)), ${n}) AS VARCHAR)
+  return `CASE WHEN ${m} < 1e15 THEN ${fine}
     ELSE replace(split_part(${e}, 'e', 1), '.', '') || repeat('0', CAST(split_part(${e}, 'e', 2) AS INTEGER) - 14)${zeros} END`;
 }
 const rounded = (m, n) => `CASE WHEN ${m} < 1e15 THEN round(CAST(printf('%.14e', ${m}) AS DECIMAL(38,22)), ${n}) ELSE ${m} END`;
@@ -100,8 +106,8 @@ function assemble(sec, r, e, separators) {
 
 // FORMAT(number, pattern): spec from numberFormat; t the value's type.
 export function formatNumber(x, spec, t, locale) {
-  const separators = locale && Object.fromEntries(new Intl.NumberFormat(locale).formatToParts(1234.5).map(p => [p.type, p.value.replace('\u202f', '\u00a0')]));
-  if (spec.general) return `COALESCE(${generalNumber(x, t)}, '')`;
+  const cul = cultureNamed(locale), separators = cul && { decimal: cul.decimal, group: cul.group };
+  if (spec.general) return separators && separators.decimal !== '.' ? `replace(COALESCE(${generalNumber(x, t)}, ''), '.', ${q(separators.decimal)})` : `COALESCE(${generalNumber(x, t)}, '')`;
   if (t === 'bool') { x = `CAST(${x} AS INTEGER)`; t = 'int'; }
   if (spec.bool) return bind('dax_fv', x, `CASE WHEN dax_fv IS NULL THEN '' WHEN dax_fv <> 0 THEN ${q(spec.bool[0])} ELSE ${q(spec.bool[1])} END`);
   const vt = t === 'int' ? 'int' : 'double';
@@ -112,7 +118,9 @@ export function formatNumber(x, spec, t, locale) {
   const z = section(zero ?? pos, vt === 'int' ? '0' : 'CAST(0 AS DOUBLE)', vt, separators);
   const negSec = neg ?? pos;
   const negText = `CASE WHEN ${roundsToZero(negSec, minus, vt)} THEN ${z} ELSE ${neg ? '' : "'-' || "}${section(negSec, minus, vt, separators)} END`;
-  const body = `CASE WHEN ${v} IS NULL THEN '' WHEN ${v} > 0 THEN ${section(pos, v, vt, separators)} WHEN ${v} = 0 THEN ${z} ELSE ${negText} END`;
+  // A positive value that rounds to zero takes the zero section too, when there is one (0.004 with "0.00;;z" is z).
+  const posText = zero ? `CASE WHEN ${roundsToZero(pos, v, vt)} THEN ${z} ELSE ${section(pos, v, vt, separators)} END` : section(pos, v, vt, separators);
+  const body = `CASE WHEN ${v} IS NULL THEN '' WHEN ${v} > 0 THEN ${posText} WHEN ${v} = 0 THEN ${z} ELSE ${negText} END`;
   return bind(v, vt === 'int' ? x : `CAST(${x} AS DOUBLE)`, body);
 }
 
@@ -135,12 +143,22 @@ export function generalDate(v) {
 
 // FORMAT(date, pattern): tokens from dateFormat.
 export function formatDate(x, tokens, locale) {
-  const v = 'dax_fv', pieces = [];
+  const v = 'dax_fv';
+  return bind(v, x, `CASE WHEN ${v} IS NULL THEN '' ELSE ${dateBody(v, tokens, cultureNamed(locale))} END`);
+}
+// The text of v by the tokens, in a culture (cul) or en-US's.
+function dateBody(v, tokens, cul) {
+  const pieces = [];
   const sql = s => pieces.push({ s });
   for (const x of tokens) {
     if (x.t === 'lit') pieces.push({ f: x.v.replace(/%/g, '%%') });
-    else if (locale && ['ddd','dddd','mmm','mmmm'].includes(x.t)) {
-      const day = x.t[0] === 'd', fmt = new Intl.DateTimeFormat(locale, { [day ? 'weekday' : 'month']: x.t.length === 4 ? 'long' : 'short', timeZone: 'UTC' });
+    else if (cul && x.t === 'c') {
+      // The culture's General Date: its short date, with its long time when it is not midnight; on day zero the time alone.
+      const g = generalDateOf(cul), date = dateBody(v, g.date, cul), time = dateBody(v, g.time, cul);
+      sql(`CASE WHEN CAST(${v} AS DATE) = DATE '1899-12-30' THEN ${time} WHEN CAST(${v} AS TIMESTAMP) = CAST(CAST(${v} AS DATE) AS TIMESTAMP) THEN ${date} ELSE ${date} || ' ' || ${time} END`);
+    } else if (cul && (x.t === 'ddddd' || x.t === 'dddddd')) sql(dateBody(v, dateFormat(cul.dates[x.t === 'ddddd' ? 'short date' : 'long date']), cul));
+    else if (cul?.names === 'intl' && ['ddd','dddd','mmm','mmmm'].includes(x.t)) {
+      const day = x.t[0] === 'd', fmt = new Intl.DateTimeFormat(cul.name, { [day ? 'weekday' : 'month']: x.t.length === 4 ? 'long' : 'short', timeZone: 'UTC' });
       const labels = Array.from({ length: day ? 7 : 12 }, (_, i) => q(fmt.format(new Date(Date.UTC(2023, day ? 0 : i, day ? i + 1 : 1)))));
       sql(`([${labels.join(',')}])[${day ? `dayofweek(${v})+1` : `month(${v})`}]`);
     } else if (STRFTIME[x.t]) pieces.push({ f: STRFTIME[x.t] });
@@ -159,8 +177,7 @@ export function formatDate(x, tokens, locale) {
     if (p.f !== undefined && parts.length && parts.at(-1).f !== undefined) parts.at(-1).f += p.f;
     else parts.push({ ...p });
   }
-  const body = cat(parts.map(p => (p.f !== undefined ? `strftime(${v}, ${q(p.f)})` : p.s)));
-  return bind(v, x, `CASE WHEN ${v} IS NULL THEN '' ELSE ${body} END`);
+  return cat(parts.map(p => (p.f !== undefined ? `strftime(${v}, ${q(p.f)})` : p.s)));
 }
 
 // A date's serial number (days since 1899-12-30), for a number pattern; and back.

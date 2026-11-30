@@ -24,7 +24,8 @@
 //         hidden, description, formatString, displayFolder, sortBy (a column of its table),
 //         extendedProperties: [{ name, type: json|string, value }] }],
 //       measures: [{ name (required), dax (required), formatString, formatExpression (a
-//         dynamic format string: DAX), hidden, description, displayFolder }],
+//         dynamic format string: DAX), detailRows (its detail rows expression: DAX, a table),
+//         hidden, description, displayFolder }],
 //       calculationGroup: { precedence, items: [{ name, ordinal, dax, formatString }],
 //         multipleOrEmpty, noSelection },
 //       calendars: [{ name (required), groups: [{ unit (year, quarter, month, week, date,
@@ -150,7 +151,7 @@ export class Model {
   addMeasure(table, name, expression, formatString = null, sql = null, shown = {}) {
     this.measures.set(lc(name), { name, table, text: expression, ast: null, formatString: formatString ?? null, sql: sql ?? null,
       hidden: !!shown.hidden, description: shown.description ?? null, displayFolder: shown.displayFolder ?? null,
-      formatExpression: shown.formatExpression ?? null });
+      formatExpression: shown.formatExpression ?? null, detailRows: shown.detailRows ?? null });
   }
 
   relationship(r, i) {

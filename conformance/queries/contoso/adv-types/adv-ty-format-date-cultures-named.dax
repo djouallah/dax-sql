@@ -1,0 +1,4 @@
+// note: FORMAT named formats in cultures dax-sql writes from .NET culture data, unchecked: Long Date en-GB, es-ES, ja-JP, fr-FR; Short Date fr-FR, de-DE; General Date de-DE, ja-JP; Long Time ja-JP
+EVALUATE ROW("a", FORMAT(dt"2024-03-05", "Long Date", "en-GB"), "b", FORMAT(dt"2024-03-05", "Long Date", "es-ES"), "c", FORMAT(dt"2024-03-05", "Long Date", "ja-JP"), "d", FORMAT(dt"2024-03-05", "Long Date", "fr-FR"),
+    "e", FORMAT(dt"2024-03-05", "Short Date", "fr-FR"), "f", FORMAT(dt"2024-03-05", "Short Date", "de-DE"), "g", FORMAT(dt"2024-03-05 07:08:09", "General Date", "de-DE"), "h", FORMAT(dt"2024-03-05 07:08:09", "General Date", "ja-JP"),
+    "i", FORMAT(dt"2024-03-05 07:08:09", "Long Time", "ja-JP"), "j", FORMAT(dt"2024-03-05 07:08:09", "Long Time", "es-ES"))

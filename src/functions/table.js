@@ -881,8 +881,28 @@ function detailRows(c, args, env) {
   return c.table(m.detailRowsAst, { ...env, ctx, rows: [], vars: new Map(), modelExpr: true });
 }
 
+// COLUMNSTATISTICS(): a row for each column of each table of the model, its values' least and
+// greatest, how many distinct ones it holds (a blank one of them), and a text's greatest
+// length. (Power BI's own RowNumber columns are not the model's.)
+function columnStatistics(c, args, env) {
+  if (args.length) throw semantic('COLUMNSTATISTICS takes no argument');
+  // As Power BI: under a filter (adv-fn-columnstatistics-in-filter), its error.
+  if (env.ctx.filters.length) throw semantic('COLUMNSTATISTICS() cannot be used with a filter context.');
+  const str = v => `"${String(v).replace(/"/g, '""')}"`;
+  const rows = [];
+  for (const t of c.model.tables.values()) for (const col of t.columns) {
+    const ref = `'${t.name.replace(/'/g, "''")}'[${col.name.replace(/]/g, ']]')}]`, all = x => `CALCULATE(${x}, REMOVEFILTERS())`;
+    const len = col.type === 'string' ? all(`MAXX(VALUES(${ref}), LEN(${ref}))`) : 'BLANK()';
+    rows.push(`ROW("Table Name", ${str(t.name)}, "Column Name", ${str(col.name)}, "Min", ${all(`MIN(${ref})`)}, "Max", ${all(`MAX(${ref})`)}, `
+      + `"Cardinality", ${all(`DISTINCTCOUNT(${ref})`)}, "Max Length", ${len})`);
+  }
+  if (!rows.length) throw unsupported('COLUMNSTATISTICS of a model of no columns');
+  c.columnStatistics ??= parseExpression(rows.length === 1 ? rows[0] : `UNION(${rows.join(', ')})`);
+  return c.table(c.columnStatistics, { ...env, rows: [], vars: new Map() });
+}
+
 export const table = {
-  TABLEOF: tableOf, DETAILROWS: detailRows,
+  TABLEOF: tableOf, DETAILROWS: detailRows, COLUMNSTATISTICS: columnStatistics,
   ALL: all, ALLNOBLANKROW: all, ALLEXCEPT: allExcept, ALLSELECTED: allSelected, ALLCROSSFILTERED: all,
   VALUES: valuesFn, DISTINCT: valuesFn, CALCULATETABLE: calculateTable, RELATEDTABLE: relatedTable,
   FILTER: filterFn, ADDCOLUMNS: addColumns, SELECTCOLUMNS: selectColumns, SUMMARIZE: summarize, GROUPBY: groupBy,

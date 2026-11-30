@@ -1,0 +1,3 @@
+// note: COLUMNSTATISTICS of Staff: Min, Max and Cardinality of a column that holds a blank (ManagerKey), and of a text column
+EVALUATE SELECTCOLUMNS(FILTER(COLUMNSTATISTICS(), [Table Name] = "Staff" && NOT CONTAINSSTRING([Column Name], "RowNumber")), "Column", [Column Name], "Min", [Min], "Max", [Max], "Cardinality", [Cardinality], "Max Length", [Max Length])
+ORDER BY [Column]

@@ -246,6 +246,8 @@ export function toSubstrait(plan, options = {}) {
     const args = x.a.slice(0, x.argc), body = x.a[x.argc];
     const free = [...refs(body)].filter(c => !args.some(a => a.k === 'ref' && a.col === c));
     const at = new Map(args.map((a, i) => [a, i]));
+    // A column an argument reads as it is: that argument, wherever the body reads the column.
+    args.forEach((a, i) => { if (a.k === 'ref' && !at.has(a.col)) at.set(a.col, i); });
     free.forEach((c, j) => at.set(c, x.argc + j));
     const ps = [...args.map(a => typeOf(readType(a))), ...free.map(c => typeOf(c.t))];
     // The body over the parameters: its arguments (as written) and the columns it reads.

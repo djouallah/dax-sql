@@ -1,2 +1,3 @@
 // note: VAR.S over one row, inside IFERROR: Amount under Sales[OrderDate] = 2023-02-20, a date column of its table (whether VAR.S's division by zero escapes IFERROR: under Sales[Qty] = 5 of Qty it does not, under product 2 in 2023 of Amount it does)
+// expect: error
 EVALUATE ROW("v", IFERROR(CALCULATE(VAR.S(Sales[Amount]), Sales[OrderDate] = dt"2023-02-20"), -1))

@@ -1133,6 +1133,31 @@
    ]
   ]
  },
+ "adv-tb-sc-rollup-lastlevel-filter": {
+  "hash": "2cc82814a64f47c5624f5813fa6fcd93f10ee417",
+  "columns": [
+   "Category[Category]",
+   "[ct]",
+   "[s]"
+  ],
+  "rows": [
+   [
+    "Bikes",
+    false,
+    4000.0
+   ],
+   [
+    "Clothing",
+    false,
+    350.0
+   ],
+   [
+    null,
+    true,
+    6130.0
+   ]
+  ]
+ },
  "adv-tb-sc-rollup-rollupgroup-second-level": {
   "hash": "1cbf167b268f5d4e0ec75e378733a316b18ba022",
   "columns": [
@@ -1199,6 +1224,31 @@
     true,
     true,
     6130.0
+   ]
+  ]
+ },
+ "adv-tb-sc-rollup-total-filter-overlap": {
+  "hash": "e04899577bfebd233c48cb290ae91b6169aa4822",
+  "columns": [
+   "Product[Color]",
+   "[t]",
+   "[s]"
+  ],
+  "rows": [
+   [
+    "Blue",
+    false,
+    180.0
+   ],
+   [
+    "Red",
+    false,
+    4350.0
+   ],
+   [
+    null,
+    true,
+    4350.0
    ]
   ]
  },
@@ -1788,6 +1838,10 @@
    ]
   ]
  },
+ "adv-tb-win-blanks-index-window": {
+  "hash": "17d9f3b8cd99518c10ca6155f7eb146677a1b241",
+  "error": "Query (4, 100) Blanks parameter is not allowed in this context in WINDOW function."
+ },
  "adv-tb-win-index-zero": {
   "hash": "dc6ce2504b09432be4f9a5e5a673e41b787dd6b4",
   "columns": [
@@ -1804,6 +1858,10 @@
  "adv-tb-win-offset-blanks-first": {
   "hash": "5b112b3c590e7140c5a33f37a729ab005f911e09",
   "error": "Query (4, 85) Blanks parameter is not allowed in this context in OFFSET function."
+ },
+ "adv-tb-win-offset-blanks-last-column": {
+  "hash": "989f8d755e20f92dc0d18747094cc94bee10c908",
+  "error": "Query (3, 80) Blanks parameter is not allowed in this context in OFFSET function."
  },
  "adv-tb-win-offset-matchby": {
   "hash": "c3431c12fe054ca70f32e53f6efa26a777478f17",

@@ -2244,6 +2244,21 @@
    ]
   ]
  },
+ "adv-ctx-selectedmeasurename-outside-item": {
+  "hash": "6ca40eb89e3f113e4b3611fc1196f6575c46834f",
+  "columns": [
+   "[name]",
+   "[is]",
+   "[format]"
+  ],
+  "rows": [
+   [
+    "Self Name",
+    false,
+    null
+   ]
+  ]
+ },
  "adv-ctx-shaped-filter-cross-table-overwrite": {
   "hash": "5f3d1d70812ec69ca0454f5c8e47e75d46f5d56d",
   "columns": [

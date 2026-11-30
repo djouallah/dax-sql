@@ -78,6 +78,56 @@
    ]
   ]
  },
+ "adv-fe-cal-classic-dateadd-sparse-dates": {
+  "hash": "57e68488f766f9341e45032c4942472999355e9a",
+  "columns": [
+   "Date[Month]",
+   "[back a month]",
+   "[last year]"
+  ],
+  "rows": [
+   [
+    202402,
+    "2024-01-01,2024-01-02,2024-01-03,2024-01-04,2024-01-05,2024-01-06,2024-01-07,2024-01-08,2024-01-09,2024-01-10,2024-01-11,2024-01-12,2024-01-13,2024-01-14,2024-01-15,2024-01-16,2024-01-17,2024-01-18,2024-01-19,2024-01-20,2024-01-21,2024-01-22,2024-01-23,2024-01-24,2024-01-25,2024-01-26,2024-01-27,2024-01-28",
+    null
+   ],
+   [
+    202403,
+    "2024-02-26,2024-02-27,2024-02-28,2024-02-29",
+    null
+   ],
+   [
+    202501,
+    "2024-12-30,2024-12-31",
+    "2024-01-01,2024-01-02,2024-01-03,2024-01-04,2024-01-05,2024-01-06,2024-01-07,2024-01-08,2024-01-09,2024-01-10,2024-01-11,2024-01-12,2024-01-13,2024-01-14,2024-01-15,2024-01-16,2024-01-17,2024-01-18,2024-01-19,2024-01-20,2024-01-21,2024-01-22,2024-01-23,2024-01-24,2024-01-25,2024-01-26,2024-01-27,2024-01-28"
+   ],
+   [
+    202502,
+    "2025-01-01,2025-01-02,2025-01-03,2025-01-04,2025-01-05,2025-01-06,2025-01-07,2025-01-08,2025-01-09,2025-01-10,2025-01-11,2025-01-12,2025-01-13,2025-01-14,2025-01-15,2025-01-16,2025-01-17,2025-01-18,2025-01-19,2025-01-20,2025-01-21,2025-01-22,2025-01-23,2025-01-24,2025-01-25,2025-01-26",
+    "2024-02-26,2024-02-27,2024-02-28,2024-02-29"
+   ],
+   [
+    202503,
+    "2025-02-24,2025-02-25,2025-02-26,2025-02-27,2025-02-28",
+    "2024-03-01,2024-03-02,2024-03-03,2024-03-25,2024-03-26,2024-03-27,2024-03-28,2024-03-29,2024-03-30,2024-03-31"
+   ]
+  ]
+ },
+ "adv-fe-cal-classic-dateadd-sparse-part": {
+  "hash": "41da344b7a8f9ceb22bb4cb55d3d2878f087ac24",
+  "columns": [
+   "[first two]",
+   "[last two]",
+   "[last alone]"
+  ],
+  "rows": [
+   [
+    "2024-01-01,2024-01-02,2024-01-03,2024-01-04,2024-01-05,2024-01-06,2024-01-07,2024-01-08,2024-01-09,2024-01-10,2024-01-11,2024-01-12,2024-01-13,2024-01-14,2024-01-15,2024-01-16,2024-01-17,2024-01-18,2024-01-19,2024-01-20,2024-01-21,2024-01-22,2024-01-23,2024-01-24,2024-01-25,2024-01-26,2024-01-27",
+    "2024-12-30,2024-12-31",
+    null
+   ]
+  ]
+ },
  "adv-fe-cal-classic-datesinperiod-week-filter": {
   "hash": "0ad093a6dc8d7dece5a70c1200ff63ae16cd1d9b",
   "columns": [
@@ -208,6 +258,10 @@
     null
    ]
   ]
+ },
+ "adv-fe-cal-classic-openingbalance-date": {
+  "hash": "1c69d7e4f5ceb1202a86493c46dad4ec7b1a8de0",
+  "error": "Query (3, 2) Function 'SUMMARIZECOLUMNS' cannot add column [<oii>Month</oii>] since it already exists."
  },
  "adv-fe-cal-classic-ti-by-week": {
   "hash": "4153ace2c1347cc35bb1596f2fcc2587431fcde9",
@@ -4468,6 +4522,19 @@
    ]
   ]
  },
+ "adv-fe-data-old-dates-1900-feb-rollover": {
+  "hash": "6ba4b47a323cdd2dffc3f242aa0a9bb89519398b",
+  "columns": [
+   "[feb 30]",
+   "[jan 60]"
+  ],
+  "rows": [
+   [
+    "1900-03-02",
+    "1900-03-01"
+   ]
+  ]
+ },
  "adv-fe-data-old-dates-1900-leap": {
   "hash": "801197689ab4b42a937b7f98d2b8cda974ed61a1",
   "error": "Query (5, 22) An argument of function 'DATE' has the wrong data type or the result is too large or too small."
@@ -4543,6 +4610,14 @@
  "adv-fe-data-old-dates-classic-ti": {
   "hash": "1ebd1fdb58515eb392fcf52a4119d93cadfec379",
   "error": "Query (5, 12) An invalid numeric representation of a date value was encountered."
+ },
+ "adv-fe-data-old-dates-classic-ti-from-1900": {
+  "hash": "a8de35ffc8c698293ed1e5f1edd778f5bf7eb17d",
+  "error": "Query (4, 22) An invalid numeric representation of a date value was encountered."
+ },
+ "adv-fe-data-old-dates-classic-ti-without-max": {
+  "hash": "5ff5e5ad74116ec5ae3310574230b7417b4e5a13",
+  "error": "Query (4, 22) An invalid numeric representation of a date value was encountered."
  },
  "adv-fe-data-old-dates-concat-and-text": {
   "hash": "42f7055fd1ec893929e32cc4c024cd952f46c4b8",
@@ -5860,6 +5935,81 @@
     "Quantity",
     25,
     4
+   ]
+  ]
+ },
+ "adv-fe-fp-metric-rankx-values": {
+  "hash": "43eef74c122b904caed0b1beeae2ec1e5f05fbe2",
+  "columns": [
+   "Store[Country]",
+   "Metric[Metric]",
+   "[v]",
+   "[values]",
+   "[order]"
+  ],
+  "rows": [
+   [
+    "France",
+    "Amount",
+    18044.25,
+    "Amount=Amount,Margin=Margin,Quantity=Quantity",
+    0
+   ],
+   [
+    "France",
+    "Margin",
+    7444.45,
+    "Amount=Amount,Margin=Margin,Quantity=Quantity",
+    2
+   ],
+   [
+    "France",
+    "Quantity",
+    65,
+    "Amount=Amount,Margin=Margin,Quantity=Quantity",
+    1
+   ],
+   [
+    "Germany",
+    "Amount",
+    15813.0,
+    "Amount=Amount,Margin=Margin,Quantity=Quantity",
+    0
+   ],
+   [
+    "Germany",
+    "Margin",
+    6325.2,
+    "Amount=Amount,Margin=Margin,Quantity=Quantity",
+    2
+   ],
+   [
+    "Germany",
+    "Quantity",
+    50,
+    "Amount=Amount,Margin=Margin,Quantity=Quantity",
+    1
+   ],
+   [
+    "Japan",
+    "Amount",
+    8393.75,
+    "Amount=Amount,Margin=Margin,Quantity=Quantity",
+    0
+   ],
+   [
+    "Japan",
+    "Margin",
+    3357.5,
+    "Amount=Amount,Margin=Margin,Quantity=Quantity",
+    2
+   ],
+   [
+    "Japan",
+    "Quantity",
+    25,
+    "Amount=Amount,Margin=Margin,Quantity=Quantity",
+    1
    ]
   ]
  },

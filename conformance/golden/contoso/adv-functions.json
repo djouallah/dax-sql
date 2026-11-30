@@ -14,6 +14,25 @@
    ]
   ]
  },
+ "adv-fn-accrint-calc-method": {
+  "hash": "2a426c845406b00ee19d34afae623b30208131c1",
+  "columns": [
+   "[false after]",
+   "[true after]",
+   "[b2 partial]",
+   "[b3 partial]",
+   "[eom]"
+  ],
+  "rows": [
+   [
+    52.22222222222223,
+    52.22222222222223,
+    48.88888888888889,
+    48.83561643835617,
+    33.92857142857143
+   ]
+  ]
+ },
  "adv-fn-accrint-long": {
   "hash": "da2f5a8f2fe71615b5d355e5af1160b22fe17641",
   "columns": [
@@ -84,6 +103,10 @@
     0
    ]
   ]
+ },
+ "adv-fn-amordegrc-coefficients": {
+  "hash": "e1c27078a92345f08d8dc35baad13fce281045b3",
+  "error": "Query (2, 50) An argument of function 'AMORDEGRC' has the wrong data type or the result is too large or too small."
  },
  "adv-fn-amorlinc": {
   "hash": "dbb6cce7d96c4de323657ac63b6f065101a17abf",
@@ -183,6 +206,27 @@
    [
     null,
     3
+   ]
+  ]
+ },
+ "adv-fn-bitand-halves": {
+  "hash": "f395c88d9134a7a4fbc9b23c62ac8887098be5b2",
+  "columns": [
+   "[2.5]",
+   "[3.5]",
+   "[l1.9]",
+   "[l65]",
+   "[r64]",
+   "[l-65]"
+  ],
+  "rows": [
+   [
+    3,
+    4,
+    4,
+    2,
+    -8,
+    4
    ]
   ]
  },
@@ -396,6 +440,39 @@
    ],
    [
     "ProductKey",
+    5,
+    null
+   ]
+  ]
+ },
+ "adv-fn-columnstatistics-blank": {
+  "hash": "0e325f6a29f37697b0b594296093ee744177a9d4",
+  "columns": [
+   "[Column]",
+   "[Min]",
+   "[Max]",
+   "[Cardinality]",
+   "[Max Length]"
+  ],
+  "rows": [
+   [
+    "ManagerKey",
+    1,
+    4,
+    4,
+    null
+   ],
+   [
+    "Name",
+    "Ann",
+    "Ed",
+    5,
+    3
+   ],
+   [
+    "StaffKey",
+    1,
+    5,
     5,
     null
    ]
@@ -1137,6 +1214,23 @@
    ]
   ]
  },
+ "adv-fn-fact-large": {
+  "hash": "2f723788a66633eb2291cefa805398d5ed691740",
+  "columns": [
+   "[f21]",
+   "[f25]",
+   "[f100]",
+   "[f171]"
+  ],
+  "rows": [
+   [
+    5.109094217170944e+19,
+    1.5511210043330984e+25,
+    9.332621544394418e+157,
+    -1.0
+   ]
+  ]
+ },
  "adv-fn-find-edges": {
   "hash": "9d89233a7067809cf78c1e457c2886924e0ac154",
   "columns": [
@@ -1324,6 +1418,32 @@
    ]
   ]
  },
+ "adv-fn-geomean-negative-pair": {
+  "hash": "15385eb4beb3e09798dab2bfaa00dabea13f6911",
+  "columns": [
+   "[g]",
+   "[e]"
+  ],
+  "rows": [
+   [
+    -1.0,
+    true
+   ]
+  ]
+ },
+ "adv-fn-geomean-negatives": {
+  "hash": "1a95968ddae4d62cbd2cb55c1a3e892fb6ec5a20",
+  "columns": [
+   "[g]",
+   "[e]"
+  ],
+  "rows": [
+   [
+    4.0,
+    false
+   ]
+  ]
+ },
  "adv-fn-groupby-currentgroup": {
   "hash": "5f73f2b93e26725db4d80b2b4162b771ba08a171",
   "columns": [
@@ -1387,6 +1507,30 @@
     2
    ]
   ]
+ },
+ "adv-fn-groupcrossapply-filters-one-table": {
+  "hash": "aa7cce4e0de1823122f7e971d0c1ff557ba480e1",
+  "columns": [
+   "Product[Name]",
+   "[Products]",
+   "[Colors]"
+  ],
+  "rows": [
+   [
+    "Cap",
+    0,
+    1
+   ],
+   [
+    "Road Bike",
+    1,
+    1
+   ]
+  ]
+ },
+ "adv-fn-groupcrossapply-same-table": {
+  "hash": "67e1db95e65ed5dfd953ce7cfc0380ed40e71f6a",
+  "error": "Query (2, 10) The column '<oii>Color</oii>' specified in the 'GROUPCROSSAPPLY' function was not found in the input table."
  },
  "adv-fn-hash-distinct": {
   "hash": "7135575d285ae96e0a43cbd20f329450e3d2e272",
@@ -1836,6 +1980,27 @@
    ]
   ]
  },
+ "adv-fn-iseven-halves": {
+  "hash": "413e60e2ecb2f9d898f142a85d0728fa4228e903",
+  "columns": [
+   "[2.5]",
+   "[-2.5]",
+   "[3.5]",
+   "[0.5]",
+   "[-0.4]",
+   "[1.5]"
+  ],
+  "rows": [
+   [
+    false,
+    false,
+    true,
+    true,
+    true,
+    false
+   ]
+  ]
+ },
  "adv-fn-isint64": {
   "hash": "d3b6a974c0158f48e98f9ac35b4e8a908ac6b8cf",
   "columns": [
@@ -2129,6 +2294,35 @@
    ]
   ]
  },
+ "adv-fn-linestx-no-constant-columns": {
+  "hash": "756e1b29d8c21439a7e5f5610acc071b3d9407af",
+  "columns": [
+   "[Slope1]",
+   "[Slope2]",
+   "[StandardErrorSlope1]",
+   "[StandardErrorSlope2]",
+   "[CoefficientOfDetermination]",
+   "[StandardError]",
+   "[FStatistic]",
+   "[DegreesOfFreedom]",
+   "[RegressionSumOfSquares]",
+   "[ResidualSumOfSquares]"
+  ],
+  "rows": [
+   [
+    172.83033620015644,
+    -26.32525410476935,
+    211.13432761811575,
+    182.1376005240379,
+    0.18782088261780178,
+    814.2258685980553,
+    1.0406497208452279,
+    9.0,
+    1379826.1141516808,
+    5966673.885848319
+   ]
+  ]
+ },
  "adv-fn-lookup-in-query": {
   "hash": "3ef984c440a3ffabca8cc9ebf3893e2af44c1cf0",
   "error": "Query (3, 50) LOOKUP can only be used in the expression of a visual calculation."
@@ -2240,6 +2434,51 @@
     -1
    ]
   ]
+ },
+ "adv-fn-mod-limit-1e11": {
+  "hash": "8e537c15beaf5f8221dd3832dbd795287514c2cc",
+  "columns": [
+   "[m]"
+  ],
+  "rows": [
+   [
+    5.0
+   ]
+  ]
+ },
+ "adv-fn-mod-limit-1e12": {
+  "hash": "b2d0025f8c51b7fac0e8d8c86d9a95c68e6010e0",
+  "columns": [
+   "[m]"
+  ],
+  "rows": [
+   [
+    1.0
+   ]
+  ]
+ },
+ "adv-fn-mod-limit-1e13": {
+  "hash": "666e8a7abdac61665432d67377fe188855b06792",
+  "error": "Query (2, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
+ },
+ "adv-fn-mod-limit-1e14": {
+  "hash": "c19bd0765ec7cb507cecea72e8aa671418602482",
+  "error": "Query (2, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
+ },
+ "adv-fn-mod-limit-2p40": {
+  "hash": "73562ca5d1392d3fdb0feb405eb95821ac7becb7",
+  "columns": [
+   "[m]"
+  ],
+  "rows": [
+   [
+    2
+   ]
+  ]
+ },
+ "adv-fn-mod-limit-2p48": {
+  "hash": "6a0d49b5795c1652002f0eb91d4d0761252dae41",
+  "error": "Query (2, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
  },
  "adv-fn-mod-limit-at": {
   "hash": "5296066a11918da809d9dbecd634367f35355903",
@@ -2475,6 +2714,23 @@
    ]
   ]
  },
+ "adv-fn-oddfprice-long-first": {
+  "hash": "d0f482f1e27b089218e1cdc597364fdf1c442fdd",
+  "columns": [
+   "[p0]",
+   "[p1]",
+   "[p3]",
+   "[y0]"
+  ],
+  "rows": [
+   [
+    113.51389964651818,
+    113.78076401453852,
+    113.55322587217567,
+    0.07713662198302146
+   ]
+  ]
+ },
  "adv-fn-oddfyield": {
   "hash": "50f993b2564fe886c3608214fcca7ce9322ba745",
   "columns": [
@@ -2494,6 +2750,21 @@
   "rows": [
    [
     99.87828601472134
+   ]
+  ]
+ },
+ "adv-fn-oddlprice-long-last": {
+  "hash": "565d3c12e2231bd97c9ee0d1584c421cc309b88d",
+  "columns": [
+   "[p1]",
+   "[p2]",
+   "[y1]"
+  ],
+  "rows": [
+   [
+    99.71317735307845,
+    99.77245890637805,
+    0.03855864266158126
    ]
   ]
  },
@@ -2831,6 +3102,23 @@
    [
     99.98449887555694,
     99.98459776456947
+   ]
+  ]
+ },
+ "adv-fn-pricemat-yieldmat-basis1-years": {
+  "hash": "bfc50f6fd3ac7ba248cfbe80503de4733a47f557",
+  "columns": [
+   "[p leap issue]",
+   "[y leap issue]",
+   "[p across]",
+   "[y across]"
+  ],
+  "rows": [
+   [
+    99.9446473531312,
+    0.08828039374488915,
+    100.72838712498907,
+    0.06503274864943279
    ]
   ]
  },
@@ -3529,6 +3817,17 @@
    ]
   ]
  },
+ "adv-fn-stdev-one-qty": {
+  "hash": "37a7f714fcc129e6d0ce6aa3d959d25241c9cdd8",
+  "columns": [
+   "[s]"
+  ],
+  "rows": [
+   [
+    -1.0
+   ]
+  ]
+ },
  "adv-fn-stdev-small-p": {
   "hash": "d8e32b702c54b2343c154ad2d0404b235c135c58",
   "columns": [
@@ -3541,7 +3840,7 @@
   ]
  },
  "adv-fn-stdev-small-s": {
-  "hash": "5dcd2867c28fd4bc87865e713150bfdacc3416ea",
+  "hash": "e77c1d1f82ae3b00039c96ed04d9e9faa805d070",
   "error": "A division by zero has been encountered."
  },
  "adv-fn-stdev-var-small": {
@@ -3568,6 +3867,21 @@
     "bb",
     "1991",
     null
+   ]
+  ]
+ },
+ "adv-fn-substitute-instance-halves": {
+  "hash": "1c972c6f27052d39cf8942064c977decd21f08e9",
+  "columns": [
+   "[2.5]",
+   "[1.4]",
+   "[3.5]"
+  ],
+  "rows": [
+   [
+    "aaba",
+    "baaa",
+    "aaab"
    ]
   ]
  },
@@ -4114,6 +4428,10 @@
    ]
   ]
  },
+ "adv-fn-var-one-product": {
+  "hash": "48dc40486f7c772b7f75c43b14881825b3681a9a",
+  "error": "A division by zero has been encountered."
+ },
  "adv-fn-var-small-p": {
   "hash": "b462f9e85a6ee271100bf55a93d3f577432220ec",
   "columns": [
@@ -4155,6 +4473,17 @@
   "rows": [
    [
     1
+   ]
+  ]
+ },
+ "adv-fn-weekday-type-4": {
+  "hash": "dbd895a147ff8432009b46e6e6e13d4c7f555330",
+  "columns": [
+   "[x]"
+  ],
+  "rows": [
+   [
+    -1
    ]
   ]
  },
@@ -4216,6 +4545,27 @@
     7,
     6,
     5
+   ]
+  ]
+ },
+ "adv-fn-weekday-types-12-17": {
+  "hash": "3b59d020c498db483727b1a6167644857caf0ba6",
+  "columns": [
+   "[12]",
+   "[13]",
+   "[14]",
+   "[15]",
+   "[16]",
+   "[17]"
+  ],
+  "rows": [
+   [
+    7,
+    6,
+    5,
+    4,
+    3,
+    2
    ]
   ]
  },

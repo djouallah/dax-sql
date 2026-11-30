@@ -335,6 +335,27 @@
    ]
   ]
  },
+ "adv-ty-convert-text-number": {
+  "hash": "ca4470a570e229dca6f551590af7980208dca9e7",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]"
+  ],
+  "rows": [
+   [
+    12,
+    12,
+    1000,
+    1234.0,
+    45292.0,
+    -1
+   ]
+  ]
+ },
  "adv-ty-convert-types": {
   "hash": "58977f1f9a2ab99e6e7c0f747795de9d753bd8e5",
   "columns": [
@@ -619,6 +640,21 @@
    ]
   ]
  },
+ "adv-ty-dateadd-fact-column-one-date": {
+  "hash": "0591b3400f79da583c5ec8429f2cef903c5916f4",
+  "columns": [
+   "[list]"
+  ],
+  "rows": [
+   [
+    null
+   ]
+  ]
+ },
+ "adv-ty-dateadd-fact-column-two-months": {
+  "hash": "6fbc019dceb151c77393db127aff91cb36a7a698",
+  "error": "Query (2, 50) Function 'DATEADD' expects a contiguous selection when the date column is not unique, has gaps or it contains time portion."
+ },
  "adv-ty-dateadd-fractional-interval": {
   "hash": "12d0dbfc170361f2723c2fd75bebed4363c5669d",
   "columns": [
@@ -785,6 +821,19 @@
    ]
   ]
  },
+ "adv-ty-datesinperiod-fact-column-gap": {
+  "hash": "d87ec2a9e6b0b69665e91f1a44f4eea7096d6c6f",
+  "columns": [
+   "[on]",
+   "[back]"
+  ],
+  "rows": [
+   [
+    null,
+    null
+   ]
+  ]
+ },
  "adv-ty-datesinperiod-grains": {
   "hash": "dbffb583176c5955519da6bbade8977faf36ad22",
   "columns": [
@@ -922,6 +971,27 @@
     "2024-03-01",
     "2024-02-29",
     "2024-03-05"
+   ]
+  ]
+ },
+ "adv-ty-datevalue-more-forms": {
+  "hash": "423febcab1ab63abd0dbcbd130a0ce5e376e5a77",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]"
+  ],
+  "rows": [
+   [
+    "2024-03-01",
+    "2024-03-05",
+    null,
+    "2024-03-05",
+    "1899-12-30",
+    null
    ]
   ]
  },
@@ -1105,6 +1175,23 @@
    ]
   ]
  },
+ "adv-ty-fiscal-year-end-mid-month": {
+  "hash": "087fe53b22801cc82ebd6688329704a0198feb14",
+  "columns": [
+   "[soy 6/15]",
+   "[eoy 6/15]",
+   "[soy 2/29 2024]",
+   "[soy 2/29 2023]"
+  ],
+  "rows": [
+   [
+    "2024-06-16",
+    "2023-06-15",
+    "2024-02-02",
+    "2023-02-02"
+   ]
+  ]
+ },
  "adv-ty-fixed-function": {
   "hash": "8aad7fef95727306f0edc952ae94c249d2f9fe28",
   "columns": [
@@ -1163,6 +1250,23 @@
   "hash": "e2be4e4902daab20e88730cb1b75b87917db55fc",
   "error": "Query (3, 19) An argument of function 'FLOOR' has the wrong data type or the result is too large or too small."
  },
+ "adv-ty-format-currency-cultures": {
+  "hash": "de860cc9e0ec82497f874756b43f76d8990e800e",
+  "columns": [
+   "[gb]",
+   "[ja]",
+   "[fr]",
+   "[es]"
+  ],
+  "rows": [
+   [
+    "-£1,234.50",
+    "-¥1,235",
+    "1 234,50 €",
+    "1.234,50 €"
+   ]
+  ]
+ },
  "adv-ty-format-currency-values": {
   "hash": "5bdcc6078f69ec022589ecd32b43f5a601093276",
   "columns": [
@@ -1181,6 +1285,35 @@
     "1.5",
     "875.714300",
     "($1,234.50)"
+   ]
+  ]
+ },
+ "adv-ty-format-date-cultures-named": {
+  "hash": "a02e6e54a129b1d3a3ec25285b91007723ae43d4",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]",
+   "[h]",
+   "[i]",
+   "[j]"
+  ],
+  "rows": [
+   [
+    "05 March 2024",
+    "martes, 5 de marzo de 2024",
+    "2024年3月5日",
+    "mardi 5 mars 2024",
+    "05/03/2024",
+    "05.03.2024",
+    "05.03.2024 07:08:09",
+    "2024/03/05 7:08:09",
+    "7:08:09",
+    "7:08:09"
    ]
   ]
  },
@@ -1275,6 +1408,21 @@
     "1E+16",
     "0.666666666666667",
     "0.00001"
+   ]
+  ]
+ },
+ "adv-ty-format-ja-names": {
+  "hash": "afafe0c4b99ae184b23002d3c941b67565e3ce8f",
+  "columns": [
+   "[dddd]",
+   "[ddd]",
+   "[mmm]"
+  ],
+  "rows": [
+   [
+    "Tuesday",
+    "Tue",
+    "Mar"
    ]
   ]
  },
@@ -1510,6 +1658,29 @@
     "2024-03-05 07:08:09"
    ]
   ]
+ },
+ "adv-ty-gcd-blank-half": {
+  "hash": "2744d86b034113795cf6d724a9aff3c8ecf402ff",
+  "columns": [
+   "[gcd blank]",
+   "[lcm blank]",
+   "[gcd half]",
+   "[gcd half 2]",
+   "[gcd neg]"
+  ],
+  "rows": [
+   [
+    6,
+    0,
+    3,
+    2,
+    6
+   ]
+  ]
+ },
+ "adv-ty-gcd-three-args": {
+  "hash": "2b00c1c18df538d4435947fb27373fb0dbff8fe3",
+  "error": "Query (2, 33) Too many arguments were passed to the GCD function. The maximum argument count for the function is 2."
  },
  "adv-ty-int64-add-overflow": {
   "hash": "d19b20c64f867f9a2288cf4da27e8ff70e47cbee",
@@ -1780,6 +1951,10 @@
     "2024-04-16"
    ]
   ]
+ },
+ "adv-ty-randbetween-fraction": {
+  "hash": "90763ca398ef748bb6afaf1237ef3cdbbd10dffb",
+  "error": "Query (2, 35) An argument of function 'RANDBETWEEN' has the wrong data type or the result is too large or too small."
  },
  "adv-ty-replace-more": {
   "hash": "b1ce5e9a3ee826ef62a00a8802fa3f439d88a243",
@@ -2259,6 +2434,27 @@
   "hash": "8e6d9a836729f74e83cb57972ea1d82fd76ec857",
   "error": "Query (4, 10) Cannot convert value '<ccon>14:30:15.5</ccon>' of type Text to type Date."
  },
+ "adv-ty-timevalue-more-forms": {
+  "hash": "5a1f210ec52ca98256e8984c6589c8c21ee6fb76",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]"
+  ],
+  "rows": [
+   [
+    "1899-12-30 13:45:00",
+    "1899-12-30 15:00:00",
+    "1899-12-30 13:02:03",
+    null,
+    "1899-12-30",
+    "1899-12-30 13:45:00"
+   ]
+  ]
+ },
  "adv-ty-totalqtd-totalmtd-by-month": {
   "hash": "09e27b9dad3bd4a57444ef4ba29a2c39347cb4da",
   "columns": [
@@ -2448,6 +2644,23 @@
     2,
     false,
     false
+   ]
+  ]
+ },
+ "adv-ty-unichar-half": {
+  "hash": "84acf8fa0a94e2d76de0520758835ed15e0b5172",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]"
+  ],
+  "rows": [
+   [
+    "B",
+    "C",
+    "err",
+    "err"
    ]
   ]
  },

@@ -275,10 +275,14 @@ function topNSkip(c, args, env) {
 // The columns two tables join on, as [left position, right position]: those of the same
 // lineage, and those of the same name that both lack one. Those must be of the same kind of
 // data type (DAX's: a variant is none of the others).
-function joinColumns(l, r, what) {
+// Columns of model tables match by lineage, or by a relationship between them (NATURALINNERJOIN(
+// Product, Category) joins on the CategoryKey their relationship links).
+function joinColumns(l, r, what, model = null) {
   const on = [];
+  const related = (a, b) => model?.relationships.some(x => (x.from === a && x.to === b) || (x.from === b && x.to === a));
   l.cols.forEach((a, i) => {
-    const j = r.cols.findIndex(b => (a.lineage ? b.lineage === a.lineage : !b.lineage && lc(b.name) === lc(a.name)));
+    let j = r.cols.findIndex(b => (a.lineage ? b.lineage === a.lineage : !b.lineage && lc(b.name) === lc(a.name)));
+    if (j < 0 && a.lineage) j = r.cols.findIndex(b => b.lineage && related(a.lineage, b.lineage));
     if (j < 0) return;
     const [ka, kb] = [a, r.cols[j]].map(kindOf);
     if (ka && kb && ka !== kb) throw semantic(`${what}: the join column [${a.name}] has different data types on the two sides (${ka}, ${kb})`);
@@ -301,7 +305,7 @@ function naturalJoin(outer) {
   return (c, args, env) => {
     const what = outer ? 'NATURALLEFTOUTERJOIN' : 'NATURALINNERJOIN';
     const left = c.table(args[0], env), right = c.table(args[1], env);
-    const on = joinColumns(left, right, what);
+    const on = joinColumns(left, right, what, c.model);
     const rest = right.cols.map((_, j) => j).filter(j => !on.some(p => p[1] === j));
     return { k: 'join', left, right, on, rest, outer, cols: [...left.cols, ...rest.map(j => right.cols[j])], base: null };
   };

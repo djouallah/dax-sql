@@ -60,7 +60,10 @@ export class Compiler {
         if (d.kind === 'table' && d.shape) d = { ...d, e: { k: 'visualtable', input: d.e, shape: d.shape, columns: visuals.get(lc(d.name)), pos: d.pos } };
         if (d.kind === 'measure') {
           const table = model.table(d.table);
-          model.measures.set(lc(d.name), { name: d.name, table, text: null, ast: d.e, query: true });
+          // A query measure of a model measure's name replaces it for the query's expressions;
+          // the model's own measures keep the model's (Power BI's answers).
+          const prev = model.measures.get(lc(d.name));
+          model.measures.set(lc(d.name), { name: d.name, table, text: null, ast: d.e, query: true, original: prev && !prev.query ? prev : prev?.original ?? null });
         } else if (d.kind === 'function') {
           const name = d.name.toUpperCase();
           if (c.functions.has(name) || SCALAR.has(name) || TABLE.has(name)) throw semantic(`function ${name} is already defined`);
@@ -185,7 +188,7 @@ export class Compiler {
     const { table, name } = ast;
     if (table) {
       const t = env.vars.get(lc(table)) || env.queryTables.get(lc(table));
-      const m = this.model.measure(name);
+      const m = this.measureNamed(name, env);
       if (!t && m && !this.model.findColumn(table, name)) return this.measureRef(m, env);
       const c = this.rowColumn(env, t ? null : table, name) ?? (t ? this.rowColumn(env, table, name) : null);
       if (c) return this.visible(c, table, name);
@@ -197,11 +200,19 @@ export class Compiler {
       const idx = row.cols.findIndex(x => lc(x.name) === lc(name) && (!x.lineage || lc(x.lineage.name) !== lc(name)));
       if (idx >= 0) return ir.col(row, idx);
     }
-    const m = this.model.measure(name);
+    const m = this.measureNamed(name, env);
     if (m) return this.measureRef(m, env);
     const c = this.rowColumn(env, null, name);
     if (c) return this.visible(c, null, name);
     throw semantic(`there is no column or measure [${name}] here`);
+  }
+
+  // The measure a name is here: in a model measure's expression, the model's, not a query
+  // measure that replaces it.
+  measureNamed(name, env) {
+    const m = this.model.measure(name);
+    const inner = env.stack?.at(-1);
+    return m?.query && m.original && inner && !inner.query ? m.original : m;
   }
 
   // [Measure]: its expression under CALCULATE, through the calculation groups the filter

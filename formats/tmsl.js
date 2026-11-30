@@ -61,8 +61,9 @@ function table(t) {
   }));
   out.measures = (t.measures ?? []).map(m => {
     const sql = ossieSql(m);
-    const dyn = expr(m.formatStringDefinition);
-    return { name: m.name, dax: text(m.expression), formatString: m.formatString ?? null, ...(dyn != null ? { formatExpression: dyn } : {}), ...(sql != null ? { sql } : {}), ...shown(m) };
+    const dyn = expr(m.formatStringDefinition), detail = expr(m.detailRowsDefinition);
+    return { name: m.name, dax: text(m.expression), formatString: m.formatString ?? null, ...(dyn != null ? { formatExpression: dyn } : {}),
+      ...(detail != null ? { detailRows: detail } : {}), ...(sql != null ? { sql } : {}), ...shown(m) };
   });
   // User hierarchies (INFO.HIERARCHIES, INFO.LEVELS): their levels in order, each of a column.
   if (t.hierarchies?.length) out.hierarchies = t.hierarchies.map(h => ({ name: h.name, ...(h.isHidden ? { hidden: true } : {}),

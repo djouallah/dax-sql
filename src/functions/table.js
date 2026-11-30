@@ -821,7 +821,33 @@ function crossFilter(c, args, env) {
   return { kind: 'mods', change: mods => mods.cross.set(rel.name, cross) };
 }
 
+// TABLEOF(column or measure): the table the column lives in, or the measure's home table, as
+// its name is: its rows under the filter context.
+export function tableOfRef(c, a, what) {
+  if (a?.k !== 'col') throw semantic(`${what} takes a column or a measure`);
+  const m = !a.table || !c.model.findColumn(a.table, a.name) ? c.model.measure(a.name) : null;
+  return m ? m.table : c.model.column(a.table, a.name).table;
+}
+function tableOf(c, args, env) {
+  if (args.length !== 1) throw semantic('TABLEOF takes a column or a measure');
+  return c.scan(tableOfRef(c, args[0], 'TABLEOF'), env.ctx);
+}
+// DETAILROWS([measure]): the measure's detail rows expression evaluated as the measure is (its
+// filter context, the row context turned into filters), or without one, the rows of its home
+// table there.
+function detailRows(c, args, env) {
+  if (args.length !== 1 || args[0]?.k !== 'col' || (args[0].table && c.model.findColumn(args[0].table, args[0].name)))
+    throw semantic('DETAILROWS takes a measure');
+  const m = c.measureNamed(args[0].name, env);
+  if (!m) throw semantic(`DETAILROWS: there is no measure [${args[0].name}]`);
+  const ctx = c.transition(env);
+  if (m.detailRows == null) return c.scan(m.table, ctx);
+  m.detailRowsAst ??= parseExpression(m.detailRows);
+  return c.table(m.detailRowsAst, { ...env, ctx, rows: [], vars: new Map(), modelExpr: true });
+}
+
 export const table = {
+  TABLEOF: tableOf, DETAILROWS: detailRows,
   ALL: all, ALLNOBLANKROW: all, ALLEXCEPT: allExcept, ALLSELECTED: allSelected, ALLCROSSFILTERED: all,
   VALUES: valuesFn, DISTINCT: valuesFn, CALCULATETABLE: calculateTable, RELATEDTABLE: relatedTable,
   FILTER: filterFn, ADDCOLUMNS: addColumns, SELECTCOLUMNS: selectColumns, SUMMARIZE: summarize, GROUPBY: groupBy,

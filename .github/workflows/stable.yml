@@ -1,0 +1,54 @@
+name: Stable
+
+# The `stable` branch: the latest commit of main that CI vouches for (conformance/tools/stable.mjs
+# says what that takes: Test and Ossie green, Conformance's substrait and agree jobs green, the
+# DuckDB suite losing no query stable matched). A project depending on dax-sql follows `stable`,
+# not main. Run when a Conformance run on main ends, or by hand for a commit of main.
+
+on:
+  workflow_run:
+    workflows: [Conformance]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "A commit of main (its Conformance run is the latest one on it)"
+        required: true
+
+permissions:
+  contents: write   # pushes stable
+  actions: read     # reads the runs and their reports
+
+# One at a time, in order: stable only moves forward.
+concurrency:
+  group: stable
+  cancel-in-progress: false
+
+jobs:
+  stable:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion != 'cancelled')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Move stable, if this commit earns it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = workflow_dispatch ]; then
+            sha="${{ inputs.sha }}"
+            run=$(gh run list -R "$GITHUB_REPOSITORY" -w Conformance --commit "$sha" --status completed -L 1 --json databaseId --jq '.[0].databaseId')
+          else
+            sha="${{ github.event.workflow_run.head_sha }}"
+            run="${{ github.event.workflow_run.id }}"
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          node conformance/tools/stable.mjs "$sha" "$run"

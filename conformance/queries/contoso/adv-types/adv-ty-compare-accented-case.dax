@@ -1,0 +1,2 @@
+// note: text equality of accented letters in two cases, and of ß with ss, between constants
+EVALUATE ROW("Ü ü", "Ünïcorn" = "ünïcorn", "É é", "É" = "é", "ß SS", "ß" = "SS", "Ø ø", "Ø" = "ø")

@@ -1,0 +1,2 @@
+// note: ALLSELECTED of a plain column under an outer CALCULATETABLE filter on it, no iterator: whether the outer filter is put back (adv-ctx-calcgroup-allselected-items: on a calculation group column it is)
+EVALUATE CALCULATETABLE(ROW("sel", [Quantity], "allselected", CALCULATE([Quantity], ALLSELECTED(Product[Color])), "removefilters", CALCULATE([Quantity], REMOVEFILTERS(Product[Color]))), Product[Color] = "Red")

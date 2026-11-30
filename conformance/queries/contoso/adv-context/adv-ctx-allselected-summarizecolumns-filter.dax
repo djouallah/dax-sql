@@ -1,0 +1,2 @@
+// note: ALLSELECTED of a plain column in a SUMMARIZECOLUMNS filter table, no iterator over it: the filter put back
+EVALUATE SUMMARIZECOLUMNS(TREATAS({"Red", "Black"}, Product[Color]), "sel", [Quantity], "allselected", CALCULATE([Quantity], ALLSELECTED(Product[Color])))

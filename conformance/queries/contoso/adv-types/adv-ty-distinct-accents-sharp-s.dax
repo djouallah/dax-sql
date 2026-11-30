@@ -1,0 +1,2 @@
+// note: DISTINCT of texts that differ by the case of an accented letter, by an accent, by ß and ss, by æ and ae: how many rows each keeps
+EVALUATE ROW("Å å", COUNTROWS(DISTINCT(UNION(ROW("c", "Å"), ROW("c", "å")))), "é e", COUNTROWS(DISTINCT(UNION(ROW("c", "é"), ROW("c", "e")))), "ß ss", COUNTROWS(DISTINCT(UNION(ROW("c", "ß"), ROW("c", "ss")))), "æ ae", COUNTROWS(DISTINCT(UNION(ROW("c", "æ"), ROW("c", "ae")))), "Ü ü", COUNTROWS(DISTINCT(UNION(ROW("c", "Ünïcorn"), ROW("c", "ünïcorn")))))

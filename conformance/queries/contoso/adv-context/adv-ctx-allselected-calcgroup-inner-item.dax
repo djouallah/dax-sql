@@ -1,0 +1,2 @@
+// note: ALLSELECTED of a calculation group column under an outer CALCULATETABLE filter, with an item filter inside too: which item the measure gets
+EVALUATE CALCULATETABLE(ROW("inner x1 then allselected", CALCULATE(CALCULATE([Quantity], ALLSELECTED('Scale'[Scale])), 'Scale'[Scale] = "x1")), 'Scale'[Scale] = "x2")

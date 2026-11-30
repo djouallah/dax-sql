@@ -15,10 +15,15 @@ const cat = parts => (parts.length ? (parts.length === 1 ? parts[0] : `(${parts.
 export function generalNumber(x, t) {
   if (t === 'int') return `CAST(${x} AS VARCHAR)`;
   if (t === 'bool') return `CASE ${x} WHEN TRUE THEN 'True' WHEN FALSE THEN 'False' END`;
-  // Below 1E-04, written out too (Power BI: 0.0000123, not 1.23E-05): the 15 digits after the zeros.
+  // Below 1, written out where its zeros after the point and its digits (15 at most) are 15 at
+  // most (Power BI: 0.0000123, not 1.23E-05; 0.040531914893617), else with an exponent of two
+  // digits at least (4.02808988764045E-02: sixteen; 9.99988867182683E-321).
   const v = `CAST(${x} AS DOUBLE)`, e = `printf('%.14e', abs(${v}))`;
-  const small = `(CASE WHEN ${v} < 0 THEN '-' ELSE '' END || '0.' || repeat('0', -CAST(split_part(${e}, 'e', 2) AS INTEGER) - 1) || rtrim(replace(split_part(${e}, 'e', 1), '.', ''), '0'))`;
-  return `CASE WHEN ${v} <> 0 AND abs(${v}) < 1e-4 THEN ${small} ELSE upper(printf('%.15g', ${v})) END`;
+  const digits = `rtrim(replace(split_part(${e}, 'e', 1), '.', ''), '0')`, zeros = `(-CAST(split_part(${e}, 'e', 2) AS INTEGER) - 1)`;
+  const sign = `CASE WHEN ${v} < 0 THEN '-' ELSE '' END`;
+  const fixed = `(${sign} || '0.' || repeat('0', ${zeros}) || ${digits})`;
+  const sci = `(${sign} || rtrim(rtrim(split_part(${e}, 'e', 1), '0'), '.') || 'E-' || lpad(CAST(${zeros} + 1 AS VARCHAR), 2, '0'))`;
+  return `CASE WHEN ${v} <> 0 AND ${zeros} >= 0 THEN CASE WHEN ${zeros} + length(${digits}) <= 15 THEN ${fixed} ELSE ${sci} END ELSE upper(printf('%.15g', ${v})) END`;
 }
 
 // m >= 0 rounded to n places, as text with n decimals ("1234.50").

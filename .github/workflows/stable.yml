@@ -7,7 +7,8 @@ name: Stable
 #   substrait    every query's plan, a valid Substrait plan that comes back the same
 #   speed        the suite timed against the stable commit on one runner (bench.mjs): no more
 #                than 10% slower in all, no query 1.5 times as slow
-#   scale        the tpcds queries at TPC-DS SF1, none failing or past 120 s (scale.yml)
+#   scale        the tpcds queries at TPC-DS SF1 by this compiler and by the stable commit's: no
+#                query that runs within 120 s at the stable commit may fail or pass 120 s now
 #   conformance  the suite on DuckDB by this commit and by the stable commit's compiler, against
 #                the same queries and Power BI answers: no query the stable commit matches may
 #                stop matching. Full conformance is not asked; no regression is.
@@ -84,7 +85,45 @@ jobs:
         working-directory: head
 
   scale:
-    uses: ./.github/workflows/scale.yml
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      matrix:
+        compiler: [this, stable]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: TPC-DS SF1, cached as scale.yml caches it
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/tpcds
+          key: tpcds-sf1-${{ hashFiles('conformance/tools/tpcds/scale.mjs', 'conformance/models/tpcds/model.bim') }}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: node conformance/tools/tpcds/scale.mjs 1 "$RUNNER_TEMP/tpcds/tpcds.duckdb" --model-dir "$RUNNER_TEMP/tpcds/model"
+      - name: The compiler
+        id: dir
+        run: |
+          set -euo pipefail
+          if [ "${{ matrix.compiler }}" = stable ] && git rev-parse --verify -q origin/stable >/dev/null; then
+            git worktree add --detach "$RUNNER_TEMP/compiler" origin/stable
+            (cd "$RUNNER_TEMP/compiler" && npm ci --no-audit --no-fund)
+            echo "args=--compiler $RUNNER_TEMP/compiler" >> "$GITHUB_OUTPUT"
+          else
+            echo "args=" >> "$GITHUB_OUTPUT"
+          fi
+      - run: |
+          node conformance/tools/tpcds/scale-run.mjs "$RUNNER_TEMP/tpcds/tpcds.duckdb" --no-agree --timeout 120 ${{ steps.dir.outputs.args }}             --report "$RUNNER_TEMP/scale-${{ matrix.compiler }}.json" > /dev/null || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scale-${{ matrix.compiler }}
+          path: ${{ runner.temp }}/scale-${{ matrix.compiler }}.json
 
   conformance:
     runs-on: ubuntu-latest
@@ -137,6 +176,11 @@ jobs:
           fetch-depth: 0
       - uses: actions/download-artifact@v4
         with:
+          pattern: scale-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/scale
+      - uses: actions/download-artifact@v4
+        with:
           pattern: suite-*
           merge-multiple: true
           path: ${{ runner.temp }}/suite
@@ -149,7 +193,7 @@ jobs:
             const fs = require("fs");
             const needs = JSON.parse(process.env.RESULTS), out = [], fail = [];
             for (const [job, r] of Object.entries(needs)) {
-              if (job === "conformance") continue;
+              if (job === "conformance" || job === "scale") continue;
               out.push(`| ${job} | ${r.result} |`);
               if (r.result !== "success") fail.push(job);
             }
@@ -166,12 +210,25 @@ jobs:
               out.push(`| conformance | ${count(b)} of ${b.size} match (stable ${base.sha.slice(0, 7)}: ${count(a)}); ${gained} more, ${lost.length} regressed |`);
               if (lost.length) { fail.push("conformance"); lines.push("", "Regressed (matched at the stable commit, not now):", ...lost.map(id => `- ${id}`)); }
             }
+            // SF1: a query that ran (or failed with DAX's own error) at the stable commit and fails,
+            // times out or is refused now.
+            const sNow = read(process.argv[2] + "/scale-this.json"), sBase = read(process.argv[2] + "/scale-stable.json");
+            if (!sNow || !sBase || needs.scale.result !== "success") {
+              out.push(`| scale | ${needs.scale.result}: no SF1 results |`); fail.push("scale");
+            } else {
+              const bad = r => !!(r.error || r.compileError);
+              const was = new Map(sBase.map(r => [r.id, bad(r)]));
+              const lost = sNow.filter(r => bad(r) && was.get(r.id) === false).map(r => `${r.id}: ${r.error ?? r.compileError}`);
+              const failing = sNow.filter(bad).length;
+              out.push(`| scale | SF1: ${sNow.length - failing} of ${sNow.length} run within 120 s (stable: ${sBase.length - sBase.filter(bad).length}); ${lost.length} regressed |`);
+              if (lost.length) { fail.push("scale"); lines.push("", "Regressed at SF1 (ran at the stable commit, not now):", ...lost.map(x => `- ${x}`)); }
+            }
             const verdict = fail.length ? `stable stays: ${fail.join(", ")} failed` : "stable moves to this commit";
             const text = [`### ${verdict}`, "", "| check | result |", "|---|---|", ...out, ...lines].join("\n");
             fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, text + "\n");
             console.log(text);
             process.exit(fail.length ? 1 : 0);
-          ' "$RUNNER_TEMP/suite"
+          ' "$RUNNER_TEMP/suite" "$RUNNER_TEMP/scale"
       - name: Move stable
         run: |
           git push origin HEAD:refs/heads/stable

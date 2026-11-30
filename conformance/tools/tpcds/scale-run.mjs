@@ -36,12 +36,15 @@ const agree = !flag('--no-agree');
 const maxRows = Number(opt('--max-rows', 100000));
 const gate = flag('--gate');
 const answersFile = opt('--answers', null);
+// --compiler <dir>: another dax-sql checkout's compiler (Stable: the stable commit's), run on this
+// one's queries and data.
+const compilerDir = opt('--compiler', null);
 const answers = {};
 const [file] = args;
 if (!file) throw new Error('usage: scale-run.mjs <sf.duckdb> [--timeout 120] [--grep regex] [--no-agree] [--report out.json]');
 
 const root = new URL('../../../', import.meta.url);
-const e = await engine(root.pathname.replace(/^\/([A-Za-z]:)/, '$1'));
+const e = await engine(compilerDir ?? root.pathname.replace(/^\/([A-Za-z]:)/, '$1'));
 const require = createRequire(new URL('package.json', root));
 const { DuckDBInstance, JSDuckDBValueConverter } = require('@duckdb/node-api');
 const con = await (await DuckDBInstance.create(file, { access_mode: 'READ_ONLY' })).connect();

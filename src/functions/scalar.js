@@ -299,7 +299,7 @@ function fixed(c, args, env) {
 // PATH(T[key], T[parent]): the keys from the hierarchy's root down to the row's, joined by
 // "|". It is computed as a calculated column is, over all of T's rows (no filter, no
 // security), once for the pair of columns (ir.paths), and read on the row by its key. No
-// recursion: each row's parents are joined level by level, 32 levels at most (PATH_LEVELS). A
+// recursion: each row's parents are joined level by level, 64 levels at most (PATH_LEVELS). A
 // row whose chain of parents reaches no blank parent within them (deeper, an orphan, a cycle:
 // an error in DAX) has none.
 function path(c, args, env) {

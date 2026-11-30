@@ -288,7 +288,7 @@ export const prefix = (vals, cond, lineages, src) => ({ k: 'prefix', vals, cond,
 // The paths of a parent-child hierarchy (PATH): columns key and path, one table per pair of
 // columns, so that a query writes them once.
 // PATH's levels: a row deeper in its hierarchy than this has no path (README, DESIGN.md).
-export const PATH_LEVELS = 32;
+export const PATH_LEVELS = 64;
 const _paths = new WeakMap();
 export function paths(key, parent) {
   let m = _paths.get(key);

@@ -286,7 +286,9 @@ function op(x, pred) {
     case 'concat': {
       const a = asText(l), b = asText(r);
       const t = v => (v.nn ? v : coalesce(v, lit('', 'string')));
-      return pop('concat', [t(a), t(b)], 'string', true);
+      const v = pop('concat', [t(a), t(b)], 'string', true);
+      // A blank and a blank are a blank (BLANK() & BLANK()); either text, the texts.
+      return a.nn || b.nn ? v : caseOf([[cond('and', [cond('isnull', [a]), cond('isnull', [b])]), lit(null, 'string')]], v, 'string');
     }
     case 'in': {
       // Compared with ==: a blank is only a blank.

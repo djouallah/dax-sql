@@ -134,7 +134,8 @@ function isBlank(c, args, env) { return ir.fn('isblank', [s(c, args[0], env)], '
 function round(name) {
   return (c, args, env) => {
     const x = s(c, args[0], env);
-    return ir.fn(name, [x, opt(c, args[1], env, ir.lit(0))], name === 'round' && x.t === 'decimal' ? 'decimal' : 'double', { strict: true });
+    // The digits rounded to a whole number (ROUND(2.567, 1.9) is to 2 places).
+    return ir.fn(name, [x, whole(opt(c, args[1], env, ir.lit(0)))], name === 'round' && x.t === 'decimal' ? 'decimal' : 'double', { strict: true });
   };
 }
 

@@ -59,8 +59,8 @@ export function definitions(bind) {
     const zeros = caseOf(Array.from({ length: 14 }, (_, i) => [eq(call('mod', [M, I(10 ** (14 - i))], 'int'), I(0)), I(14 - i)]), I(0), 'int');
     const k = bind(sub(I(15), zeros), 'k');
     const s = bind(left(digits, k), 's');
-    const Z = n => left(S('00000000000000000000'), n);
-    // -4 <= ex < 15: the point where the exponent puts it.
+    const Z = n => left(S('0'.repeat(40)), n);
+    // -40 <= ex < 15: the point where the exponent puts it (Power BI: 1E-10 & "" is 0.0000000001).
     const whole = caseOf([[gt(k, add(ex, I(1))), left(s, add(ex, I(1)))]], cat(s, Z(sub(add(ex, I(1)), k))), 'string');
     const frac = caseOf([[gt(k, add(ex, I(1))), cat(S('.'), from(s, add(ex, I(2))))]], S(''), 'string');
     const plain = caseOf([[ge(ex, I(0)), cat(whole, frac)]], cat(S('0.'), Z(sub(I(-1), ex)), s), 'string');
@@ -71,7 +71,7 @@ export function definitions(bind) {
     return caseOf([
       [cond('isnull', [v]), lit(null, 'string')],
       [eq(a, D(0)), S('0')],
-      [or(lt(ex, I(-4)), ge(ex, I(15))), cat(sign, sci)],
+      [or(lt(ex, I(-40)), ge(ex, I(15))), cat(sign, sci)],
     ], cat(sign, plain), 'string');
   }
 

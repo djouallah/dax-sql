@@ -1,0 +1,7 @@
+// note: SELECTEDMEASURENAME, ISSELECTEDMEASURE and SELECTEDMEASUREFORMATSTRING in a query measure, outside a calculation item (SELECTEDMEASURE there is blank): blank, FALSE or an error
+DEFINE
+    MEASURE Sales[Self Name] = SELECTEDMEASURENAME()
+    MEASURE Sales[Self Is] = ISSELECTEDMEASURE([Sales Amount])
+    MEASURE Sales[Self Format] = SELECTEDMEASUREFORMATSTRING()
+EVALUATE
+ROW("name", [Self Name], "is", [Self Is], "format", [Self Format])

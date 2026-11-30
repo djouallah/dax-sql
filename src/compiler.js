@@ -420,9 +420,10 @@ export class Compiler {
   }
 
   // SELECTEDMEASURE(): the measure, as a measure reference (context transition), with the
-  // groups applied that are not yet.
+  // groups applied that are not yet. Outside a calculation item, blank (Power BI: a measure
+  // MEASURE Sales[Self] = SELECTEDMEASURE() is blank in ROW).
   selectedMeasure(env) {
-    if (!env.cg) throw semantic('SELECTEDMEASURE() is only valid in a calculation item');
+    if (!env.cg) return ir.BLANK;
     const ctx = this.transition(env);
     return this.applyGroups(env.cg.measure, { ...env, ctx, rows: [], cg: null, cgApplied: env.cg.applied }, 0);
   }

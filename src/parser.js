@@ -39,11 +39,17 @@ export function parseQuery(src) {
   return q;
 }
 
+// Words DAX reserves: unquoted, no name ('item' quoted is a table; Power BI: "The syntax for
+// 'item' is incorrect").
+const RESERVED = new Set(['ITEM', 'TOP']);
+
 class Parser {
   constructor(src) {
     this.src = src;
     this.toks = lex(src);
     this.i = 0;
+    const bad = this.toks.findIndex(t => t.t === 'id' && !t.q && RESERVED.has(t.v.toUpperCase()));
+    if (bad >= 0) { this.i = bad; throw this.err(`The syntax for '${this.toks[bad].v}' is incorrect`); }
   }
   get tok() { return this.toks[this.i]; }
   pos() { return this.tok?.at ?? this.src.length; }

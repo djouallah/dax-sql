@@ -393,6 +393,15 @@ export class Compiler {
       case 'onerow':
         if (src.vals[i]?.k !== 'lit') return null;
         return { items: g.items.filter(it => sameValue(value(it, col), src.vals[i].v)), exact: src.cond.k === 'lit' && src.cond.v === true };
+      // A column of a crossjoin is a column of one of its tables.
+      case 'cross': {
+        let at = i;
+        for (const part of src.srcs) {
+          if (at < part.cols.length) return this.itemsOfTable(g, part, at, col);
+          at -= part.cols.length;
+        }
+        return null;
+      }
       case 'union': {
         const parts = src.srcs.map(s => this.itemsOfTable(g, s, i, col));
         if (parts.some(p => !p)) return null;

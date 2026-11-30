@@ -100,6 +100,12 @@ export function definitions(bind) {
   function replaceNth(x0, old0, neu, n) {
     const x = bind(x0, 'x'), old = bind(old0, 'old'), lo = bind(len(old), 'lo');
     const k = n.k === 'lit' && Number.isInteger(n.v) ? n.v : null;
+    // A far occurrence of constant texts: one regular expression (k - 1 occurrences skipped,
+    // the k-th replaced), not a chain of k positions.
+    if (k > 10 && k <= 1000 && old0.k === 'lit' && typeof old0.v === 'string' && old0.v && neu.k === 'lit' && typeof neu.v === 'string' && !/[\\$]/.test(neu.v)) {
+      const o = old0.v.replace(/[\\^$.|?*+()[\]{}]/g, '\\$&');
+      return call('regexp_replace', [x0, S(`^((?:[\\s\\S]*?${o}){${k - 1}}[\\s\\S]*?)${o}`), S(`\\1${neu.v}`)], 'string');
+    }
     const count = k ?? 10;
     const at = [];
     for (let i = 0; i < Math.max(count, 0); i++) {

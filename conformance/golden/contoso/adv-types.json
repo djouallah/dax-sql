@@ -216,6 +216,23 @@
    ]
   ]
  },
+ "adv-ty-compare-accented-case": {
+  "hash": "6052c397779a4d9ee1b587fd5ea8e2fb597751de",
+  "columns": [
+   "[Ü ü]",
+   "[É é]",
+   "[ß SS]",
+   "[Ø ø]"
+  ],
+  "rows": [
+   [
+    true,
+    true,
+    true,
+    true
+   ]
+  ]
+ },
  "adv-ty-concat-number-text": {
   "hash": "addf8404a2f3a18fb22c19077d0d5cb42119a4ba",
   "columns": [
@@ -1028,6 +1045,49 @@
     "2024-03-05",
     "1899-12-30",
     null
+   ]
+  ]
+ },
+ "adv-ty-distinct-accents-sharp-s": {
+  "hash": "da905e0484113ec99b2167f674ed3ce570664960",
+  "columns": [
+   "[Å å]",
+   "[é e]",
+   "[ß ss]",
+   "[æ ae]",
+   "[Ü ü]"
+  ],
+  "rows": [
+   [
+    2,
+    2,
+    2,
+    2,
+    2
+   ]
+  ]
+ },
+ "adv-ty-distinct-case-kept": {
+  "hash": "888018597cd7eeb9d2555c74623101e07fd258a2",
+  "columns": [
+   "[kept]",
+   "[n]"
+  ],
+  "rows": [
+   [
+    "Red",
+    1
+   ]
+  ]
+ },
+ "adv-ty-distinct-case-kept-upper-first": {
+  "hash": "9666cd8662d5ee92595776dc33d689dc71700750",
+  "columns": [
+   "[kept]"
+  ],
+  "rows": [
+   [
+    "RED"
    ]
   ]
  },

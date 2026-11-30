@@ -151,6 +151,32 @@
    ]
   ]
  },
+ "adv-ctx-allselected-calcgroup-inner-item": {
+  "hash": "222ad26c074fbfdbc1fbdbcdeb3d0d43a6b1bd51",
+  "columns": [
+   "[inner x1 then allselected]"
+  ],
+  "rows": [
+   [
+    22
+   ]
+  ]
+ },
+ "adv-ctx-allselected-column-outer-calculatetable": {
+  "hash": "d10a02b5f9cf870a94e75a2d358667a6dc3732ca",
+  "columns": [
+   "[sel]",
+   "[allselected]",
+   "[removefilters]"
+  ],
+  "rows": [
+   [
+    11,
+    11,
+    22
+   ]
+  ]
+ },
  "adv-ctx-allselected-nested-iterators": {
   "hash": "79606e793a2134703420f8ef9e9402b862c680af",
   "columns": [
@@ -212,6 +238,19 @@
     3,
     5,
     5600.0
+   ]
+  ]
+ },
+ "adv-ctx-allselected-summarizecolumns-filter": {
+  "hash": "d4345d030257bde5799205c75d1b8580982939f0",
+  "columns": [
+   "[sel]",
+   "[allselected]"
+  ],
+  "rows": [
+   [
+    13,
+    13
    ]
   ]
  },

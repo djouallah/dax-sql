@@ -259,6 +259,10 @@ function op(x, pred) {
       // time plus another: the second's time since day zero added to the first.
       if (name === 'sub' && isDate(l.t) && isDate(r.t)) return pop('sub', [serial(l), serial(r)], 'double');
       if (isDate(l.t) && isDate(r.t)) return caseOf([[cond('and', [cond('isnull', [l]), cond('isnull', [r])]), lit(null, 'datetime')]], fromSerial(pop('add', [coalesce(serial(l), int(0)), coalesce(serial(r), int(0))], 'double')), 'datetime');
+      // A blank and a date: the blank is day zero's 0 (a date plus a blank is the date; a blank
+      // less a date is minus its serial number).
+      if (l.t === 'blank' && isDate(r.t)) return name === 'add' ? r : pop('neg', [serialOf(r)], 'double');
+      if (isDate(l.t) && r.t === 'blank') return l;
       if (isDate(l.t) || isDate(r.t)) return keep();
       if (l.nn && r.nn) return pop(name, [N(l), N(r)], x.t, true);
       if (l.nn) return pop(name, [N(l), coalesce(r, lit(0, 'int'))], x.t, true);

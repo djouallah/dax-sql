@@ -269,6 +269,19 @@ function sample(c, args, env) {
   return c.table(parseExpression(text), { ...env, vars });
 }
 
+// SAMPLEAXISWITHLOCALMINMAX(size, table, axis, measure, ..., minResolution, ...): a line chart's
+// sample of the table along its axis. A table of no more rows than the size is itself (Power BI's
+// answers, visuals-line-chart-sampleaxis); a larger one, sampled, does not work yet.
+function sampleAxis(c, args, env) {
+  if (args.length < 5) throw semantic('SAMPLEAXISWITHLOCALMINMAX(size, table, axis, measure, minResolution, ...)');
+  const text = `FILTER(__sample_t, IF(COUNTROWS(__sample_t) <= __sample_n, TRUE(),
+    ERROR("SAMPLEAXISWITHLOCALMINMAX over more rows than its size does not work yet")))`;
+  const vars = new Map(env.vars);
+  vars.set('__sample_t', { ast: args[1], env });
+  vars.set('__sample_n', { ast: args[0], env });
+  return c.table(parseExpression(text), { ...env, vars });
+}
+
 function topN(c, args, env) {
   // The count rounded to a whole number (TOPN(2.5, ...) is 3 rows).
   let n = c.scalar(args[0], env);
@@ -825,7 +838,7 @@ export const table = {
   ALL: all, ALLNOBLANKROW: all, ALLEXCEPT: allExcept, ALLSELECTED: allSelected, ALLCROSSFILTERED: all,
   VALUES: valuesFn, DISTINCT: valuesFn, CALCULATETABLE: calculateTable, RELATEDTABLE: relatedTable,
   FILTER: filterFn, ADDCOLUMNS: addColumns, SELECTCOLUMNS: selectColumns, SUMMARIZE: summarize, GROUPBY: groupBy,
-  CURRENTGROUP: currentGroup, SUMMARIZECOLUMNS: summarizeColumns, TOPN: topN, SAMPLE: sample, CROSSJOIN: crossJoin,
+  CURRENTGROUP: currentGroup, SUMMARIZECOLUMNS: summarizeColumns, TOPN: topN, SAMPLE: sample, SAMPLEAXISWITHLOCALMINMAX: sampleAxis, CROSSJOIN: crossJoin,
   UNION: setOp('union'), INTERSECT: setOp('intersect'), EXCEPT: setOp('except'),
   GENERATE: generate(false), GENERATEALL: generate(true), ROW: rowFn, DATATABLE: dataTable,
   GENERATESERIES: series, CALENDAR: calendar, TREATAS: treatAs, KEEPFILTERS: keepFiltersTable, FILTERS: filters,

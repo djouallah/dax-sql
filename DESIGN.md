@@ -1180,8 +1180,10 @@ and gives each aggregate the filters that reach its table.
     `"QUERY", "<query>"`, what a query needs: the measures it names and, through them, the
     columns, the tables they scan (with their RowNumber column) and the active relationships from
     those to the columns read.
-  - What the model object does not hold (storage, data sources, perspectives, translations,
-    hierarchies, the deployed catalog) is a table of no rows, or of what the model says (the
+  - Perspectives, hierarchies and cultures (`INFO.CULTURES`, `INFO.OBJECTTRANSLATIONS`: each
+    translated caption, description and display folder) are the model's, as its TMSL has them.
+  - What the model object does not hold (storage, data sources, the deployed catalog) is a
+    table of no rows, or of what the model says (the
     catalog's name and compatibility level); calendars and user-defined functions are Power BI's
     error below the compatibility level that has them.
 - **Values:** logic (`IF`, `SWITCH`, `COALESCE`, `DIVIDE`, …), math, text, dates, `CONVERT`,

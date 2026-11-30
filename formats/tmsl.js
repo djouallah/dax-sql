@@ -94,6 +94,25 @@ const relationship = (r, i) => ({
   securityFilter: r.securityFilteringBehavior === 'bothDirections' ? 'both' : r.securityFilteringBehavior === 'none' ? 'none' : 'single',
 });
 
+// A culture's translations as a list: { kind, table, name, hierarchy, property, value }.
+function translations(tm) {
+  const out = [];
+  const add = (kind, o, at) => {
+    for (const [key, property] of [['translatedCaption', 'caption'], ['translatedDescription', 'description'], ['translatedDisplayFolder', 'displayFolder']])
+      if (o?.[key] != null) out.push({ kind, name: o.name, ...at, property, value: text(o[key]) });
+  };
+  for (const t of tm?.tables ?? []) {
+    add('table', t, {});
+    for (const c of t.columns ?? []) add('column', c, { table: t.name });
+    for (const x of t.measures ?? []) add('measure', x, { table: t.name });
+    for (const h of t.hierarchies ?? []) {
+      add('hierarchy', h, { table: t.name });
+      for (const l of h.levels ?? []) add('level', l, { table: t.name, hierarchy: h.name });
+    }
+  }
+  for (const p of tm?.perspectives ?? []) add('perspective', p, {});
+  return out;
+}
 export function tmslToModel(bim) {
   const m = bim.model ?? bim;
   if (!Array.isArray(m?.tables)) throw new Error('not a TMSL model: it has no tables');
@@ -110,6 +129,9 @@ export function tmslToModel(bim) {
     ...(m.perspectives?.length ? { perspectives: m.perspectives.map(p => ({ name: p.name, tables: (p.tables ?? []).map(t => ({ name: t.name,
       ...(t.includeAll ? { includeAll: true } : {}), columns: (t.columns ?? []).map(c => c.name), measures: (t.measures ?? []).map(x => x.name),
       hierarchies: (t.hierarchies ?? []).map(h => h.name) })) })) } : {}),
+    // Cultures (INFO.CULTURES, INFO.OBJECTTRANSLATIONS): each translated caption, description
+    // and display folder, by the object it translates.
+    ...(m.cultures?.length ? { cultures: m.cultures.map(cu => ({ name: cu.name, translations: translations(cu.translations?.model) })) } : {}),
     relationships: (m.relationships ?? []).map(relationship),
     roles: (m.roles ?? []).map(r => ({
       name: r.name,

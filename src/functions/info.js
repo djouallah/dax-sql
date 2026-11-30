@@ -118,6 +118,23 @@ function catalog(model) {
       add('hierarchy', td.hierarchies, cat.hierarchies.filter(h => h.table === T));
     }
   }
+  // Cultures and their translations: each of a table, column, measure, hierarchy, level or
+  // perspective found by its names.
+  cat.cultures = []; cat.translations = [];
+  for (const cd of def.cultures ?? []) {
+    const Cu = { id: id(), name: cd.name };
+    cat.cultures.push(Cu);
+    for (const td of cd.translations ?? []) {
+      const T = td.table != null ? tableOf(td.table) : null;
+      const named = list => list.find(x => x.kind !== 'rownumber' && lc(x.name) === lc(td.name));
+      const H = T && td.hierarchy != null ? cat.hierarchies.find(h => h.table === T && lc(h.name) === lc(td.hierarchy)) : null;
+      const o = td.kind === 'table' ? tableOf(td.name) : td.kind === 'column' ? T && named(T.columns) : td.kind === 'measure' ? T && named(T.measures)
+        : td.kind === 'hierarchy' ? T && cat.hierarchies.find(h => h.table === T && lc(h.name) === lc(td.name))
+        : td.kind === 'level' ? H && cat.levels.find(l => l.hierarchy === H && lc(l.name) === lc(td.name))
+        : td.kind === 'perspective' ? cat.perspectives.find(x => lc(x.name) === lc(td.name)) : null;
+      if (o) cat.translations.push({ id: id(), culture: Cu, object: o, kind: td.kind, property: td.property, value: td.value });
+    }
+  }
   cat.calendars = []; cat.calendarGroups = []; cat.calendarRefs = [];
   for (const T of cat.tables) for (const kd of T.def.calendars ?? []) {
     const K = { id: id(), table: T, name: kd.name, def: kd };
@@ -225,6 +242,12 @@ const TIME_UNIT = Object.fromEntries(['', 'year', 'semester', 'semesterofyear', 
 const userHierarchiesRows = cat => cat.hierarchies.map(H => ({ ID: H.id, TableID: H.table.id, Name: H.name, Description: H.def.description ?? null,
   IsHidden: !!H.def.hidden, State: 1, DisplayFolder: H.def.displayFolder ?? null, HideMembers: 0 }));
 const levelsRows = cat => cat.levels.map(L => ({ ID: L.id, HierarchyID: L.hierarchy.id, Ordinal: L.ordinal, Name: L.name, ColumnID: L.column?.id ?? null }));
+// TOM's object types and translated properties, as INFO.OBJECTTRANSLATIONS numbers them.
+const OBJECT_TYPE = { table: 3, column: 4, measure: 8, hierarchy: 9, level: 10, perspective: 29 };
+const PROPERTY = { caption: 1, description: 2, displayFolder: 3 };
+const culturesRows = cat => cat.cultures.map(Cu => ({ ID: Cu.id, ModelID: cat.modelId, Name: Cu.name }));
+const translationsRows = cat => cat.translations.map(X => ({ ID: X.id, CultureID: X.culture.id, ObjectID: X.object.id,
+  ObjectType: OBJECT_TYPE[X.kind], Property: PROPERTY[X.property], Value: X.value, Altered: false }));
 const perspectivesRows = cat => cat.perspectives.map(Pe => ({ ID: Pe.id, ModelID: cat.modelId, Name: Pe.name, Description: Pe.def.description ?? null }));
 const perspectiveTablesRows = cat => cat.perspectiveTables.map(PT => ({ ID: PT.id, PerspectiveID: PT.perspective.id, TableID: PT.table.id, IncludeAll: PT.includeAll }));
 const perspectiveRows = (kind, key) => cat => cat.perspectiveObjects.filter(o => o.kind === kind).map(o => ({ ID: o.id, PerspectiveTableID: o.pt.id, [key]: o.object.id }));
@@ -496,8 +519,8 @@ const FUNCTIONS = {
   'INFO.PERSPECTIVECOLUMNS': ['ID:i PerspectiveTableID:i ColumnID:i ModifiedTime:d', perspectiveRows('column', 'ColumnID')],
   'INFO.PERSPECTIVEMEASURES': ['ID:i PerspectiveTableID:i MeasureID:i ModifiedTime:d', perspectiveRows('measure', 'MeasureID')],
   'INFO.PERSPECTIVEHIERARCHIES': ['ID:i PerspectiveTableID:i HierarchyID:i ModifiedTime:d', perspectiveRows('hierarchy', 'HierarchyID')],
-  'INFO.CULTURES': ['ID:i ModelID:i Name:s LinguisticMetadataID:i ModifiedTime:d StructureModifiedTime:d'],
-  'INFO.OBJECTTRANSLATIONS': ['ID:i CultureID:i ObjectID:i ObjectType:i Property:i Value:s ModifiedTime:d Altered:b'],
+  'INFO.CULTURES': ['ID:i ModelID:i Name:s LinguisticMetadataID:i ModifiedTime:d StructureModifiedTime:d', culturesRows],
+  'INFO.OBJECTTRANSLATIONS': ['ID:i CultureID:i ObjectID:i ObjectType:i Property:i Value:s ModifiedTime:d Altered:b', translationsRows],
   'INFO.LINGUISTICMETADATA': ['ID:i CultureID:i Content:s ModifiedTime:d ContentType:i'],
   'INFO.EXPRESSIONS': ['ID:i ModelID:i Name:s Description:s Kind:i Expression:s ModifiedTime:d QueryGroupID:i LineageTag:s SourceLineageTag:s MAttributes:s ExpressionSourceID:i RemoteParameterName:s ParameterValuesColumnID:i'],
   'INFO.QUERYGROUPS': ['ID:i ModelID:i Folder:s Description:s'],

@@ -4821,23 +4821,23 @@
   ]
  },
  "adv-fn-var-one-amount-by-amount-year": {
-  "hash": "6a001fd88351bb9a6c7aca1b113619ca27464b74",
+  "hash": "c4d9e122586e5695956b988a7c3c9ea1ee981640",
   "error": "A division by zero has been encountered."
  },
  "adv-fn-var-one-amount-by-date": {
-  "hash": "59b0409e2eeeabdf5af9f4f55d83a60e986ebf3b",
+  "hash": "d6537cbe646f5403f5a4a95fe608721fc6d5ec1c",
   "error": "A division by zero has been encountered."
  },
  "adv-fn-var-one-amount-by-orderdate": {
-  "hash": "117486b48284e9035fd708307c6bc2204a8619da",
+  "hash": "8edd0a8d7a44833dd8c5b7234cfb32223669a71f",
   "error": "A division by zero has been encountered."
  },
  "adv-fn-var-one-amount-by-product-customer": {
-  "hash": "0749c1aaacce380fbd8117b6b11a5726a18a68b2",
+  "hash": "2bb9961c9a7d06b0019d42351e7c2ad7393fd5d0",
   "error": "A division by zero has been encountered."
  },
  "adv-fn-var-one-amount-by-qty": {
-  "hash": "ca5e1cc725242129ec7e7e7e325da7fb10476e61",
+  "hash": "ecaa8d184be5c70753eb60e754bb40d5e8a2c64c",
   "error": "A division by zero has been encountered."
  },
  "adv-fn-var-one-product": {

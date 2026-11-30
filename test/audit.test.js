@@ -65,10 +65,12 @@ test('PARTITIONBY on a related table\'s column is an error', () => {
   assert.throws(() => createCompiler(m).compile(row('COUNTROWS(INDEX(1, ALL(F), ORDERBY(F[amount]), PARTITIONBY(D[id])))')), { code: 'SEMANTIC' });
 });
 
-test('a whole number past 2^53 is exact: strict filter, MOD and QUOTIENT', async () => {
+test('a whole number past 2^53 is exact: strict filter and QUOTIENT; MOD of it raises, as Power BI\'s', async () => {
   assert.deepEqual(await run(row('CALCULATE(COUNTROWS(N),N[k] == 9007199254740993)')), [[1n]]);
-  assert.deepEqual(await run('EVALUATE ROW("m",MOD(MAX(N[k]),2),"q",QUOTIENT(MAX(N[k]),1),"m2",MOD(-7,3),"m3",MOD(7,-3),"q2",QUOTIENT(-7,2))'),
-    [[1n, 9007199254740993n, 2n, -2n, -3n]]);
+  assert.deepEqual(await run('EVALUATE ROW("q",QUOTIENT(MAX(N[k]),1),"m2",MOD(-7,3),"m3",MOD(7,-3),"q2",QUOTIENT(-7,2))'),
+    [[9007199254740993n, 2n, -2n, -3n]]);
+  // A quotient past 2^40 (limits-mod-past-2-53: Power BI's MOD(9007199254740993, 2) raises).
+  await assert.rejects(run('EVALUATE ROW("m",MOD(MAX(N[k]),2))'), /MOD/);
 });
 
 test('a cast after a left join keeps the unmatched row on every plan route', async () => {

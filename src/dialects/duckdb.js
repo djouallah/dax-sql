@@ -13,7 +13,12 @@ const g15 = v => `CAST(printf('%.15g', CAST(${v} AS DOUBLE)) AS DOUBLE)`;
 // The forms of a date as text, after ISO's (strptime takes a month or a day of one digit).
 const EN_US_DATES = ['%m/%d/%Y', '%m/%d/%Y %I:%M:%S %p', '%m/%d/%Y %I:%M %p', '%m/%d/%Y %H:%M:%S', '%m/%d/%Y %H:%M',
   '%B %d, %Y', '%b %d, %Y', '%B %d, %Y %I:%M:%S %p', '%B %d, %Y %I:%M %p', '%B %d, %Y %H:%M:%S', '%B %d, %Y %H:%M',
-  '%d %B %Y', '%d %b %Y', '%B %Y', '%b %Y', '%d-%B-%Y', '%d-%b-%Y', '%Y/%m/%d', '%Y/%m/%d %H:%M:%S', '%Y/%m/%d %H:%M', '%Y-%m-%d'];
+  '%B %d %Y', '%b %d %Y', '%d %B %Y', '%d %b %Y', '%B %Y', '%b %Y', '%d-%B-%Y', '%d-%b-%Y', '%Y/%m/%d', '%Y/%m/%d %H:%M:%S', '%Y/%m/%d %H:%M', '%Y-%m-%d'];
+// Text as a date and time (dax_d): M/D/YY in this century (DuckDB's cast reads 3/5/24 as the year
+// 3), a time alone on 1899-12-30 (Power BI: DATEVALUE("12:30")), ISO, then as en-US writes one.
+const enUsDate = last => `CASE WHEN regexp_full_match(dax_d, '[0-9]{1,2}/[0-9]{1,2}/[0-9]{2}') THEN try_strptime(dax_d, '%m/%d/%y')
+  WHEN regexp_full_match(dax_d, '[0-9]{1,2}:[0-9]{2}(:[0-9]{2})?') THEN TIMESTAMP '1899-12-30'
+  ELSE COALESCE(TRY_CAST(dax_d AS TIMESTAMP), try_strptime(dax_d, [${EN_US_DATES.map(f => `'${f}'`).join(', ')}])${last}) END`;
 
 export class DuckDBDialect extends Dialect {
   name = 'duckdb';
@@ -133,12 +138,12 @@ export class DuckDBDialect extends Dialect {
       // Text as a date and time: ISO, or as en-US writes one (3/5/2024, March 5, 2024, 29-Feb-2024,
       // with a time); a blank where it is none (the plan raises DAX's error there).
       case 'parse_datetime':
-        return `[COALESCE(TRY_CAST(dax_d AS TIMESTAMP), try_strptime(dax_d, [${EN_US_DATES.map(f => `'${f}'`).join(', ')}])) FOR dax_d IN [trim(${x})]][1]`;
+        return `[${enUsDate('')} FOR dax_d IN [trim(${x})]][1]`;
       case 'cast': {
         const t = JSON.parse(y.replace(/^'|'$/g, '"'));
         // Text as a date: ISO, or as en-US writes one (3/5/2024, March 5, 2024, with a time).
         if (t === 'datetime' && nodes[0]?.t === 'string')
-          return `[COALESCE(TRY_CAST(dax_d AS TIMESTAMP), try_strptime(dax_d, [${EN_US_DATES.map(f => `'${f}'`).join(', ')}]), CAST(dax_d AS TIMESTAMP)) FOR dax_d IN [${x}]][1]`;
+          return `[${enUsDate(', CAST(dax_d AS TIMESTAMP)')} FOR dax_d IN [${x}]][1]`;
         return this.cast(x, t);
       }
       // text

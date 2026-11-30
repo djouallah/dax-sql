@@ -30,10 +30,10 @@ export function mathSQL(name, [x, y, z, h]) {
       return `CASE WHEN ${n} < 0 OR ${k} < 0 OR (${k} <> 0 AND ${total} < ${k}) THEN 'NaN'::DOUBLE
         WHEN ${k} = 0 THEN 1 ELSE round(exp(lgamma(${total} + 1) - lgamma(${total} - ${k} + 1)${f === 'permut' ? '' : ` - lgamma(${k} + 1)`})) END`;
     }
-    // A time of day (13:30, 1:30 PM, 0:00:01), or a date and time's; a blank where the text is
+    // A time of day (13:30, 3 PM, 1:30 PM, 0:00:01), or a date and time's; a blank where the text is
     // none (24:00, a fraction of a second).
     case 'timevalue': {
-      const times = ['%H:%M', '%H:%M:%S', '%I:%M %p', '%I:%M:%S %p', '%m/%d/%Y %I:%M %p', '%m/%d/%Y %I:%M:%S %p', '%m/%d/%Y %H:%M', '%m/%d/%Y %H:%M:%S'];
+      const times = ['%H:%M', '%H:%M:%S', '%I %p', '%I:%M %p', '%I:%M:%S %p', '%m/%d/%Y %I:%M %p', '%m/%d/%Y %I:%M:%S %p', '%m/%d/%Y %H:%M', '%m/%d/%Y %H:%M:%S'];
       return `[(DATE '1899-12-30' + CAST(COALESCE(try_strptime(dax_t, [${times.map(f => `'${f}'`).join(', ')}]), TRY_CAST(dax_t AS TIMESTAMP)) AS TIME)) FOR dax_t IN [trim(CAST(${x} AS VARCHAR))]][1]`;
     }
     case 'holiday_workday': case 'networkdays': {

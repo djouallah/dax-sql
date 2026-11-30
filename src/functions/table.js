@@ -511,7 +511,9 @@ function treatAs(c, args, env, ast) {
   const t = c.table(args[0], env);
   const cols = args.slice(1).map(a => c.modelColumn(a, env));
   if (cols.length !== t.cols.length) throw semantic(`TREATAS: the table has ${t.cols.length} column(s) and ${cols.length} are named`);
-  const out = { ...t, cols: t.cols.map((x, i) => ({ ...x, lineage: cols[i] })), base: null };
+  // Its columns are those it is treated as, their names too (Power BI's: adv-tb-treatas-column-names,
+  // a CROSSJOIN of two TREATAS of table constructors).
+  const out = { ...t, cols: t.cols.map((x, i) => ({ ...x, name: cols[i].name, lineage: cols[i] })), base: null };
   // As a filter, a value the columns do not hold selects nothing, so the rows are left as they are;
   // as a table its rows are those that exist in the columns.
   if (cols.some(x => x.table !== cols[0].table)) return out;

@@ -28,8 +28,15 @@ function overTable(c, args, env) {
 
 const column = (fn, type) => (c, args, env) => {
   const { src, row, arg } = overColumn(c, args[0], env);
-  return ir.agg(fn, src, row, arg, type(arg.t));
+  return sample(fn, src, row, arg, ir.agg(fn, src, row, arg, type(arg.t)));
 };
+// A sample's variance or deviation (VAR.S, STDEV.S and their X forms) of one value divides by
+// zero: Power BI's error (adv-fn-var-small-s, adv-fn-stdev-small-s); of none it is blank.
+function sample(fn, src, row, arg, x) {
+  if (fn !== 'var_s' && fn !== 'stdev_s') return x;
+  const one = ir.op('eq', ir.agg('count', src, row, arg, 'int'), ir.lit(1));
+  return ir.kase([[one, ir.fn('error', [ir.lit('A division by zero has been encountered.', 'string')], x.t)]], x, x.t);
+}
 // MINX and MAXX of text are text, but a measure of them is declared a variant (`decl`: the
 // type a measure of the expression has, where it is not the expression's; see measureRef).
 // SUMX(FILTER(t, t[x] >= outer[x]), t[y]) in a row of t itself (ADDCOLUMNS(t, ...)): the running
@@ -57,7 +64,7 @@ const iterator = (fn, type) => (c, args, env) => {
   if (fn === 'sum') { const run = runningSum(c, env, src, row, arg); if (run) return run; }
   // A sum of logicals is DAX's error (TRUE + TRUE is 2, but not SUMX of them).
   if (fn === 'sum' && arg.t === 'bool') throw semantic('The function SUMX cannot work with values of type Boolean');
-  const x = ir.agg(fn, src, row, arg, type(arg.t));
+  const x = sample(fn, src, row, arg, ir.agg(fn, src, row, arg, type(arg.t)));
   return (fn === 'min' || fn === 'max') && arg.t === 'string' ? { ...x, decl: 'variant' } : x;
 };
 const same = t => t, num = t => numType(t), dbl = () => 'double', int = () => 'int';

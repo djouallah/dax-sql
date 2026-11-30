@@ -1,0 +1,2 @@
+// note: MOD of 2^48 by 7: the size MOD takes
+EVALUATE ROW("m", MOD(281474976710656, 7))

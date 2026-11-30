@@ -1,0 +1,2 @@
+// note: VAR.S over the one row of product 2 in 2023, inside IFERROR: whether VAR.S's division by zero is caught whatever the filter (STDEV.S's escapes)
+EVALUATE ROW("v", IFERROR(CALCULATE(VAR.S(Sales[Amount]), Sales[ProductKey] = 2, 'Date'[Year] = 2023), -1))

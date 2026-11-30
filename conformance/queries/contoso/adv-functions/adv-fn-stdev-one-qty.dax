@@ -1,0 +1,2 @@
+// note: STDEV.S over the one row of Qty = 5, inside IFERROR: whether STDEV.S's division by zero escapes IFERROR whatever the filter (VAR.S's does not)
+EVALUATE ROW("s", IFERROR(CALCULATE(STDEV.S(Sales[Qty]), Sales[Qty] = 5), -1))

@@ -229,6 +229,9 @@ function groupBy(c, args, env) {
   const keys = refs.map(r => ir.itemOf(row, keyRef(row, src, r)));
   const inner = { ...env, rows: env.rows, currentGroup: { src, row } };
   const items = pairs(args, i, 'GROUPBY').map(([n, x]) => {
+    // Each an aggregation over CURRENTGROUP() (adv-tb-groupby-constant-rejected: a constant is not).
+    if (!(x.k === 'call' && x.args?.[0]?.k === 'call' && x.args[0].fn.toUpperCase() === 'CURRENTGROUP'))
+      throw semantic("Function 'GROUPBY' scalar expressions have to be Aggregation functions over CurrentGroup(). The expression of each Aggregation has to be either a constant or directly reference the columns in CurrentGroup().");
     const expr = c.scalar(x, inner);
     return { name: n, expr, t: expr.t };
   });
@@ -608,8 +611,9 @@ function summarizeColumns(c, args, env) {
   // groups and the expressions, but are not part of that shadow: it covers their columns
   // too, with the values the other filters leave them, so ALLSELECTED takes them off.
   const nonvisual = ctx0.filters.filter(f => f.nonvisual);
-  // (Power BI: NONVISUAL is for the columns the query groups by.)
-  if (nonvisual.some(f => f.cols.some(x => !keyCols.includes(x)))) throw semantic('NONVISUAL function cannot be applied on non group-by columns.');
+  // (Power BI: NONVISUAL is for the columns the query groups by, not by ROLLUPADDISSUBTOTAL:
+  // adv-tb-sc-nonvisual-rollup-total.)
+  if (nonvisual.some(f => f.cols.some(x => !plain.includes(x)))) throw semantic('NONVISUAL function cannot be applied on non group-by columns.');
   const shadowCols = new Set([...keyCols, ...nonvisual.flatMap(f => f.cols)]);
   const shadow = { cols: shadowCols, src: null,
     ctx: new Ctx(ctx0.filters.filter(f => !f.nonvisual), ctx0.mods).remove(x => !shadowCols.has(x)) };

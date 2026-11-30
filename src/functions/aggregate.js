@@ -248,9 +248,16 @@ function lookupValue(c, args, env) {
     const s = c.modelColumn(args[i], env), v = c.scalar(args[i + 1], env);
     ctx = ctx.add({ kind: 'bind', cols: [s], val: v });
   }
-  const alt = i < args.length && args[i].k !== 'empty' ? c.scalar(args[i], env) : ir.BLANK;
+  const given = i < args.length && args[i].k !== 'empty';
+  const alt = given ? c.scalar(args[i], env) : ir.BLANK;
   const src = c.scan(result.table, ctx), row = ir.rowOf(src), value = ir.col(row, result);
-  return ir.kase([[ir.agg('hasone', src, row, value, 'bool'), ir.agg('min', src, row, value, value.t)]], alt);
+  const one = [ir.agg('hasone', src, row, value, 'bool'), ir.agg('min', src, row, value, value.t)];
+  if (given) return ir.kase([one], alt);
+  // No alternate: rows of several values are Power BI's error (adv-fn-lookupvalue-many-error); no
+  // row is a blank.
+  const several = ir.op('gt', ir.agg('countrows', src, row, null, 'int'), ir.lit(0));
+  const fail = ir.fn('error', [ir.lit(`A table of multiple values was supplied where a single value was expected for column '${result.table.name}'[${result.name}].`, 'string')], value.t);
+  return ir.kase([one, [several, fail]], ir.BLANK);
 }
 
 // RELATED follows the active relationships, whichever way they filter, but not one CROSSFILTER

@@ -76,7 +76,8 @@ function toDate(unit) {
 
 function datesBetween(c, args, env) {
   const { col } = datesOf(c, args[0], env, 'DATESBETWEEN');
-  const lo = c.scalar(args[1], env), hi = c.scalar(args[2], env);
+  // The bounds' dates (2024-01-01 12:00 takes in 2024-01-01).
+  const lo = startOf(c.scalar(args[1], env), 'day'), hi = startOf(c.scalar(args[2], env), 'day');
   const blank = x => ir.fn('isblank', [x], 'bool', { nn: true });
   return dates(c, col, env, v => and(ir.op('or', blank(lo), ir.op('ge', v, lo)), ir.op('or', blank(hi), ir.op('le', v, hi))));
 }

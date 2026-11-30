@@ -465,7 +465,9 @@ function series(c, args, env) {
   return { k: 'series', start, end, step, cols: [{ name: 'Value', lineage: null, t }], base: null };
 }
 function calendar(c, args, env) {
-  const start = c.scalar(args[0], env), end = c.scalar(args[1], env);
+  // The dates of the bounds, their times left out.
+  const day = v => (v.k === 'lit' ? v : ir.fn('start_of', [v, ir.lit('day', 'string')], 'datetime', { strict: true }));
+  const start = day(c.scalar(args[0], env)), end = day(c.scalar(args[1], env));
   if (start.k === 'lit' && end.k === 'lit' && start.v != null && end.v != null && String(start.v) > String(end.v)) throw semantic('The start date in Calendar function can not be later than the end date');
   return { k: 'series', start, end, step: ir.lit(1), cols: [{ name: 'Date', lineage: null, t: 'datetime' }], base: null };
 }

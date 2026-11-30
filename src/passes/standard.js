@@ -676,7 +676,10 @@ function fn(x) {
     case 'time': {
       const secs = pop('add', [pop('add', [pop('mul', [cast(p, 'int'), int(3600)], 'int'), pop('mul', [cast(q, 'int'), int(60)], 'int')], 'int'), cast(s, 'double')], 'double');
       const day = pop('sub', [secs, pop('mul', [lit(86400, 'int'), call('floor', [pop('div', [secs, lit(86400, 'int')], 'double')], 'double')], 'double')], 'double');
-      return fromSerial(pop('div', [day, lit(86400, 'int')], 'double'));
+      const v = fromSerial(pop('div', [day, lit(86400, 'int')], 'double'));
+      // A part past 32,767 is DAX's error (TIME(0, 0, 86399) raises; TIME(25, 0, 0) is 1:00).
+      const over = [p, q, s].filter(a => !(a.k === 'lit' && typeof a.v === 'number' && a.v <= 32767)).map(a => cond('gt', [a, int(32767)]));
+      return over.length ? domainError('TIME', over.reduce((x, y) => cond('or', [x, y])), v, 'datetime') : v;
     }
     case 'date_serial': return serial(cast(p, 'datetime'));
     case 'serial_date': return fromSerial(p);

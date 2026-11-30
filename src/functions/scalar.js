@@ -73,7 +73,8 @@ function switchFn(c, args, env) {
   let i = 1, ruled = false;
   for (; i + 1 < args.length; i += 2) {
     const v = s(c, args[i], env);
-    const cond = isTrue ? v : ir.op('eq', e, v);
+    // (Matched as == matches: a blank only a blank, no 0 or "": SWITCH(BLANK(), 0, …) is no 0.)
+    const cond = isTrue ? v : ir.op('eqs', e, v);
     const known = settled(cond, args[0], args[i]);
     if (known !== undefined) {
       ruled = holds(known);

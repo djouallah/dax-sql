@@ -1,0 +1,69 @@
+name: Direct Lake probe
+
+# One model's table published as a Direct Lake model over the lakehouse's Delta tables (the
+# T-SQL engine's: lakehouse.py), asked the queries the Oracle's Import model answered: where the
+# two differ, the Import load changed the data (a text past 32,766 characters). The answers go to
+# the run's summary and an artifact; the goldens are not changed (conformance/oracle/directlake_probe.py).
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "The suite's model"
+        default: features
+      table:
+        description: "Its table (the queries must read only it)"
+        default: Edge
+      queries:
+        description: "A regex of the query ids to ask"
+        default: long-text
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+permissions:
+  contents: read
+  id-token: write   # OIDC federated login to Azure
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      WS_ID: ${{ vars.WS_ID }}
+      TSQL_DB: ${{ vars.TSQL_DB }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q "fabric-cicd==1.3.0" "pythonnet==3.1.0" duckdb pyarrow deltalake
+      - name: Install the ADOMD.NET client
+        run: |
+          set -euo pipefail
+          proj="$RUNNER_TEMP/adomd"
+          mkdir -p "$proj" && cd "$proj"
+          dotnet new console -o . --force >/dev/null
+          dotnet add package Microsoft.AnalysisServices.AdomdClient.NetCore.retail.amd64 --version 19.84.1 >/dev/null
+          dotnet publish -c Release -o publish >/dev/null
+          echo "ADOMD_DIR=$proj/publish" >> "$GITHUB_ENV"
+      - name: Azure federated login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+      - name: Mint Power BI token
+        run: |
+          TOKEN=$(az account get-access-token --resource https://analysis.windows.net/powerbi/api --query accessToken -o tsv)
+          echo "::add-mask::$TOKEN"
+          echo "POWERBI_TOKEN=$TOKEN" >> "$GITHUB_ENV"
+      - name: Ask Direct Lake
+        env:
+          PYTHONNET_RUNTIME: coreclr
+        run: python conformance/oracle/directlake_probe.py "$RUNNER_TEMP/probe" "${{ inputs.model }}" "${{ inputs.table }}" "${{ inputs.queries }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: directlake-probe
+          path: ${{ runner.temp }}/probe/directlake.json

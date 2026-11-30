@@ -1,0 +1,4580 @@
+{
+ "features-cal-calendar-in-calculate-ytd-matrix": {
+  "hash": "aa162568d8f2bff3f1e2c543faef437f44398e8b",
+  "columns": [
+   "Date[Week Name]",
+   "Date[Week]",
+   "Date[Day Name]",
+   "Date[Day of Week]",
+   "[IsGrandTotalRowTotal]",
+   "[IsDM1Total]",
+   "[Sales_Amount]",
+   "[Sales_WTD]",
+   "[Sales_Week_YTD]",
+   "[Sales_Previous_Week]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    null,
+    null,
+    true,
+    true,
+    5994.5,
+    2631.0,
+    16355.5,
+    2352.0
+   ],
+   [
+    "2025-W01",
+    202501,
+    null,
+    null,
+    false,
+    true,
+    3363.5,
+    3363.5,
+    3363.5,
+    2352.0
+   ],
+   [
+    "2025-W01",
+    202501,
+    "Monday",
+    1,
+    false,
+    false,
+    900.0,
+    900.0,
+    900.0,
+    2352.0
+   ],
+   [
+    "2025-W01",
+    202501,
+    "Tuesday",
+    2,
+    false,
+    false,
+    1360.0,
+    2260.0,
+    2260.0,
+    2352.0
+   ],
+   [
+    "2025-W01",
+    202501,
+    "Wednesday",
+    3,
+    false,
+    false,
+    900.0,
+    3160.0,
+    3160.0,
+    2352.0
+   ],
+   [
+    "2025-W01",
+    202501,
+    "Thursday",
+    4,
+    false,
+    false,
+    107.5,
+    3267.5,
+    3267.5,
+    2352.0
+   ],
+   [
+    "2025-W01",
+    202501,
+    "Friday",
+    5,
+    false,
+    false,
+    36.0,
+    3303.5,
+    3303.5,
+    2352.0
+   ],
+   [
+    "2025-W01",
+    202501,
+    "Saturday",
+    6,
+    false,
+    false,
+    null,
+    3303.5,
+    3303.5,
+    2352.0
+   ],
+   [
+    "2025-W01",
+    202501,
+    "Sunday",
+    7,
+    false,
+    false,
+    60.0,
+    3363.5,
+    3363.5,
+    2352.0
+   ],
+   [
+    "2025-W04",
+    202504,
+    null,
+    null,
+    false,
+    true,
+    2631.0,
+    2631.0,
+    16355.5,
+    5510.5
+   ],
+   [
+    "2025-W04",
+    202504,
+    "Monday",
+    1,
+    false,
+    false,
+    850.0,
+    850.0,
+    14574.5,
+    5510.5
+   ],
+   [
+    "2025-W04",
+    202504,
+    "Tuesday",
+    2,
+    false,
+    false,
+    1600.0,
+    2450.0,
+    16174.5,
+    5510.5
+   ],
+   [
+    "2025-W04",
+    202504,
+    "Wednesday",
+    3,
+    false,
+    false,
+    null,
+    2450.0,
+    16174.5,
+    5510.5
+   ],
+   [
+    "2025-W04",
+    202504,
+    "Thursday",
+    4,
+    false,
+    false,
+    45.0,
+    2495.0,
+    16219.5,
+    5510.5
+   ],
+   [
+    "2025-W04",
+    202504,
+    "Friday",
+    5,
+    false,
+    false,
+    34.0,
+    2529.0,
+    16253.5,
+    5510.5
+   ],
+   [
+    "2025-W04",
+    202504,
+    "Saturday",
+    6,
+    false,
+    false,
+    45.0,
+    2574.0,
+    16298.5,
+    5510.5
+   ],
+   [
+    "2025-W04",
+    202504,
+    "Sunday",
+    7,
+    false,
+    false,
+    57.0,
+    2631.0,
+    16355.5,
+    5510.5
+   ]
+  ]
+ },
+ "features-cal-closing-opening-balance-week": {
+  "hash": "be89b44e92de92b759b5fa1374fbb9cc95a403ab",
+  "columns": [
+   "Date[Week]",
+   "[closing]",
+   "[opening]"
+  ],
+  "rows": [
+   [
+    202401,
+    1,
+    null
+   ],
+   [
+    202402,
+    2,
+    1
+   ],
+   [
+    202403,
+    4,
+    2
+   ],
+   [
+    202404,
+    1,
+    4
+   ],
+   [
+    202409,
+    2,
+    1
+   ],
+   [
+    202413,
+    null,
+    2
+   ],
+   [
+    202501,
+    1,
+    null
+   ],
+   [
+    202502,
+    3,
+    1
+   ],
+   [
+    202503,
+    3,
+    3
+   ],
+   [
+    202504,
+    1,
+    3
+   ],
+   [
+    202509,
+    2,
+    1
+   ],
+   [
+    202513,
+    null,
+    2
+   ]
+  ]
+ },
+ "features-cal-context-clearing-year-filter": {
+  "hash": "bd5e93e75f4cc9a9bafd0ee5137086da096e006a",
+  "error": "MdxScript(Model) (1, 1) Calculation error in measure '<oii>Sales</oii>'[<oii>Sales YTD</oii>]: 'TOTALYTD' uses calendar 'Gregorian Calendar', which does not define all the categories that are required for this operation. Based on the input columns to the function, the 'Week' category must be tagged."
+ },
+ "features-cal-dateadd-month-extension": {
+  "hash": "f92f29ca76198921fdb771fe4aee42a3aa1d0b36",
+  "error": "Query (6, 29) The DATEADD's parameter for extension must be one of these keywords: Extending, Precise, EndAligned."
+ },
+ "features-cal-dateadd-month-truncation": {
+  "hash": "25a277462c3827f80657467abae8160f4f0e471c",
+  "error": "Query (6, 81) The syntax for '<ccon>)</ccon>' is incorrect. (<ccon>// note: DATEADD with the Gregorian calendar a month back from late March 2024, truncation anchored or blank"
+ },
+ "features-cal-dateadd-week-and-previousweek": {
+  "hash": "336b2ac3b5db649a6ed363e6261e19fa65fe4b42",
+  "columns": [
+   "Date[Week]",
+   "[Sales]",
+   "[PW]",
+   "[Previous Week]"
+  ],
+  "rows": [
+   [
+    202401,
+    3516.5,
+    null,
+    null
+   ],
+   [
+    202402,
+    4664.0,
+    3516.5,
+    3516.5
+   ],
+   [
+    202403,
+    4523.5,
+    4664.0,
+    4664.0
+   ],
+   [
+    202404,
+    3569.5,
+    4523.5,
+    4523.5
+   ],
+   [
+    202409,
+    2552.25,
+    3569.5,
+    3569.5
+   ],
+   [
+    202413,
+    2352.0,
+    2552.25,
+    2552.25
+   ],
+   [
+    202501,
+    3363.5,
+    2352.0,
+    2352.0
+   ],
+   [
+    202502,
+    4850.5,
+    3363.5,
+    3363.5
+   ],
+   [
+    202503,
+    5510.5,
+    4850.5,
+    4850.5
+   ],
+   [
+    202504,
+    2631.0,
+    5510.5,
+    5510.5
+   ],
+   [
+    202509,
+    3231.75,
+    2631.0,
+    2631.0
+   ],
+   [
+    202513,
+    1486.0,
+    3231.75,
+    3231.75
+   ]
+  ]
+ },
+ "features-cal-dateadd-week-by-date": {
+  "hash": "e9fc177a45b773dcc00c76bf77397bfec9d8796d",
+  "columns": [
+   "Date[Date]",
+   "[Sales]",
+   "[PW]"
+  ],
+  "rows": [
+   [
+    "2024-01-08",
+    1700.0,
+    1050.0
+   ],
+   [
+    "2024-01-09",
+    2400.0,
+    1520.0
+   ],
+   [
+    "2024-01-10",
+    285.0,
+    810.0
+   ],
+   [
+    "2024-01-11",
+    150.0,
+    42.5
+   ],
+   [
+    "2024-01-12",
+    null,
+    40.0
+   ],
+   [
+    "2024-01-13",
+    15.0,
+    null
+   ],
+   [
+    "2024-01-14",
+    114.0,
+    54.0
+   ],
+   [
+    "2024-12-30",
+    900.0,
+    null
+   ],
+   [
+    "2024-12-31",
+    1360.0,
+    800.0
+   ],
+   [
+    "2025-01-01",
+    900.0,
+    570.0
+   ],
+   [
+    "2025-01-02",
+    107.5,
+    135.0
+   ],
+   [
+    "2025-01-03",
+    36.0,
+    17.0
+   ],
+   [
+    "2025-01-04",
+    null,
+    830.0
+   ],
+   [
+    "2025-01-05",
+    60.0,
+    null
+   ]
+  ]
+ },
+ "features-cal-datesinperiod-weeks": {
+  "hash": "a8ca1dd444929942b3194be269523c969c06461f",
+  "columns": [
+   "[dates]",
+   "[sales]",
+   "[first]"
+  ],
+  "rows": [
+   [
+    14,
+    9354.0,
+    "2025-01-02"
+   ]
+  ]
+ },
+ "features-cal-dateswtd-table": {
+  "hash": "f2acb9e07817f3d2f10413fb070e317f758948e2",
+  "columns": [
+   "[wtd dates]",
+   "[mtd dates]",
+   "[ytd count]"
+  ],
+  "rows": [
+   [
+    "2024-12-30,2024-12-31,2025-01-01,2025-01-02",
+    "2025-01-01,2025-01-02",
+    4
+   ]
+  ]
+ },
+ "features-cal-info-calendars": {
+  "hash": "18f79d33f70e9e286ffa7f5e7faf3a5b3a808ed8",
+  "columns": [
+   "[Calendar]",
+   "[Table]"
+  ],
+  "rows": [
+   [
+    "Gregorian Calendar",
+    "Date"
+   ],
+   [
+    "ISO Week Calendar",
+    "Date"
+   ]
+  ]
+ },
+ "features-cal-info-column-groups": {
+  "hash": "2621a8d1e6f16d4ffd289519e2c83b28ec81635d",
+  "columns": [
+   "[Calendar]",
+   "[TimeUnit]",
+   "[Column]",
+   "[IsPrimary]"
+  ],
+  "rows": [
+   [
+    "Gregorian Calendar",
+    1,
+    "Year",
+    true
+   ],
+   [
+    "Gregorian Calendar",
+    4,
+    "Quarter",
+    true
+   ],
+   [
+    "Gregorian Calendar",
+    4,
+    "Quarter Name",
+    false
+   ],
+   [
+    "Gregorian Calendar",
+    7,
+    "Month",
+    true
+   ],
+   [
+    "Gregorian Calendar",
+    8,
+    "Month Number",
+    true
+   ],
+   [
+    "Gregorian Calendar",
+    8,
+    "Month Name",
+    false
+   ],
+   [
+    "Gregorian Calendar",
+    16,
+    "Date",
+    true
+   ],
+   [
+    "Gregorian Calendar",
+    20,
+    "Day of Month",
+    true
+   ],
+   [
+    "ISO Week Calendar",
+    0,
+    "Working Day",
+    false
+   ],
+   [
+    "ISO Week Calendar",
+    1,
+    "Week Year",
+    true
+   ],
+   [
+    "ISO Week Calendar",
+    11,
+    "Week",
+    true
+   ],
+   [
+    "ISO Week Calendar",
+    11,
+    "Week Name",
+    false
+   ],
+   [
+    "ISO Week Calendar",
+    12,
+    "Week of Year",
+    true
+   ],
+   [
+    "ISO Week Calendar",
+    16,
+    "Date",
+    true
+   ],
+   [
+    "ISO Week Calendar",
+    21,
+    "Day of Week",
+    true
+   ],
+   [
+    "ISO Week Calendar",
+    21,
+    "Day Name",
+    false
+   ]
+  ]
+ },
+ "features-cal-mtd-by-date-month-boundary": {
+  "hash": "6acc38839c6d9df4a2400bd07b61a1e1210aad52",
+  "columns": [
+   "Date[Date]",
+   "[Sales]",
+   "[MTD]",
+   "[YTD]",
+   "[WTD]",
+   "[Week YTD]"
+  ],
+  "rows": [
+   [
+    "2024-12-30",
+    900.0,
+    900.0,
+    22077.75,
+    900.0,
+    900.0
+   ],
+   [
+    "2024-12-31",
+    1360.0,
+    2260.0,
+    23437.75,
+    2260.0,
+    2260.0
+   ],
+   [
+    "2025-01-01",
+    900.0,
+    900.0,
+    900.0,
+    3160.0,
+    3160.0
+   ],
+   [
+    "2025-01-02",
+    107.5,
+    1007.5,
+    1007.5,
+    3267.5,
+    3267.5
+   ],
+   [
+    "2025-01-03",
+    36.0,
+    1043.5,
+    1043.5,
+    3303.5,
+    3303.5
+   ],
+   [
+    "2025-01-04",
+    null,
+    1043.5,
+    1043.5,
+    3303.5,
+    3303.5
+   ],
+   [
+    "2025-01-05",
+    60.0,
+    1103.5,
+    1103.5,
+    3363.5,
+    3363.5
+   ]
+  ]
+ },
+ "features-cal-nested-calendar-functions-rejected": {
+  "hash": "b17b3c5843835eb4b3e34d3ed1230efd512e8f0e",
+  "error": "Query (4, 37) A table expression containing more than one column was specified in the call to function 'PREVIOUSDAY'. This is not supported."
+ },
+ "features-cal-nested-via-calculatetable": {
+  "hash": "33b2e196cf610fc7551e13f225936bc6dcf1a67a",
+  "columns": [
+   "[prev day of prev month]"
+  ],
+  "rows": [
+   [
+    "2024-03-31"
+   ]
+  ]
+ },
+ "features-cal-parallelperiod-time-related": {
+  "hash": "5e897af4880842b59f6860cc70166a47c9d7e1d3",
+  "columns": [
+   "Date[Week Year]",
+   "Date[Working Day]",
+   "[Sales]",
+   "[PP]",
+   "[DA]",
+   "[SPLY]"
+  ],
+  "rows": [
+   [
+    2024,
+    false,
+    1732.25,
+    null,
+    null,
+    null
+   ],
+   [
+    2024,
+    true,
+    19445.5,
+    null,
+    null,
+    null
+   ],
+   [
+    2025,
+    false,
+    1727.75,
+    21177.75,
+    1732.25,
+    1732.25
+   ],
+   [
+    2025,
+    true,
+    19345.5,
+    21177.75,
+    19445.5,
+    19445.5
+   ]
+  ]
+ },
+ "features-cal-parallelperiod-untagged-column": {
+  "hash": "559e60b64c25976c861c67b4adbcb2831bb439a1",
+  "columns": [
+   "Date[Week Year]",
+   "[Sales]",
+   "[PP]"
+  ],
+  "rows": [
+   [
+    2024,
+    3562.25,
+    null
+   ],
+   [
+    2025,
+    1976.25,
+    21177.75
+   ]
+  ]
+ },
+ "features-cal-previousmonth-sparse": {
+  "hash": "85646be74b10f01082ca90e3f2867487b5a40b0c",
+  "columns": [
+   "[prev month dates]",
+   "[prev month sales]",
+   "[next month dates]",
+   "[next month sales]"
+  ],
+  "rows": [
+   [
+    2,
+    2260.0,
+    5,
+    2299.0
+   ]
+  ]
+ },
+ "features-cal-sameperiodlastyear-gregorian-months": {
+  "hash": "8c9340620bf2e356251e685110caa44835491687",
+  "columns": [
+   "Date[Year]",
+   "Date[Month Number]",
+   "[Sales]",
+   "[PY]"
+  ],
+  "rows": [
+   [
+    2024,
+    1,
+    16273.5,
+    null
+   ],
+   [
+    2024,
+    2,
+    2370.0,
+    null
+   ],
+   [
+    2024,
+    3,
+    2534.25,
+    null
+   ],
+   [
+    2024,
+    12,
+    2260.0,
+    null
+   ],
+   [
+    2025,
+    1,
+    14095.5,
+    16273.5
+   ],
+   [
+    2025,
+    2,
+    2299.0,
+    2370.0
+   ],
+   [
+    2025,
+    3,
+    2418.75,
+    2534.25
+   ]
+  ]
+ },
+ "features-cal-sameperiodlastyear-iso-weeks": {
+  "hash": "43baad6850c4a1d3837330eda679c6ca3b0c3791",
+  "error": "MdxScript(Model) (1, 27) Calculation error in measure '<oii>Sales</oii>'[<oii>Sales PY</oii>]: 'SAMEPERIODLASTYEAR' uses calendar 'Gregorian Calendar', which does not define all the categories that are required for this operation. Based on the input columns to the function, the 'Week' category must be tagged."
+ },
+ "features-cal-startofweek-endofweek": {
+  "hash": "2e9752322c591b0c11c01f92d3130e5d960e98ec",
+  "error": "Query (6, 20) The expression refers to multiple columns. Multiple columns cannot be converted to a scalar value."
+ },
+ "features-cal-unknown-calendar-rejected": {
+  "hash": "53c82fa8dda4bddc478f65e4e34c27374a56cd53",
+  "error": "Query (4, 36) Cannot find table '<oii>Fiscal Calendar</oii>'."
+ },
+ "features-cal-week-ytd-by-week": {
+  "hash": "803966516b50829e35c819fab3422f19dc8924b5",
+  "error": "MdxScript(Model) (1, 1) Calculation error in measure '<oii>Sales</oii>'[<oii>Sales YTD</oii>]: 'TOTALYTD' uses calendar 'Gregorian Calendar', which does not define all the categories that are required for this operation. Based on the input columns to the function, the 'Week' category must be tagged."
+ },
+ "features-cal-wtd-by-day-name": {
+  "hash": "51b730b8f565a38dbd9c9f8b395cb1db841646c5",
+  "columns": [
+   "Date[Day of Week]",
+   "Date[Day Name]",
+   "[Sales]",
+   "[WTD]"
+  ],
+  "rows": [
+   [
+    1,
+    "Monday",
+    2000.0,
+    2000.0
+   ],
+   [
+    2,
+    "Tuesday",
+    null,
+    2000.0
+   ],
+   [
+    3,
+    "Wednesday",
+    285.0,
+    2285.0
+   ],
+   [
+    4,
+    "Thursday",
+    85.0,
+    2370.0
+   ],
+   [
+    5,
+    "Friday",
+    60.0,
+    2430.0
+   ],
+   [
+    6,
+    "Saturday",
+    14.25,
+    2444.25
+   ],
+   [
+    7,
+    "Sunday",
+    108.0,
+    2552.25
+   ]
+  ]
+ },
+ "features-cal-wtd-without-week-rejected": {
+  "hash": "9be1fbc0b5df39ad76f75c7e03f6dbd92667f132",
+  "error": "Query (4, 11) 'TOTALWTD' uses calendar 'Gregorian Calendar', which does not define all the categories that are required for this operation. At minimum, ensure the 'Week' category is tagged."
+ },
+ "features-cal-ytd-by-associated-month-name": {
+  "hash": "ddcac316f6b9df4b0b5fc7a9906f65f945c12a26",
+  "columns": [
+   "Date[Year]",
+   "Date[Month Name]",
+   "[Sales]",
+   "[YTD]",
+   "[QTD]"
+  ],
+  "rows": [
+   [
+    2024,
+    "December",
+    2260.0,
+    23437.75,
+    2260.0
+   ],
+   [
+    2024,
+    "February",
+    2370.0,
+    18643.5,
+    18643.5
+   ],
+   [
+    2024,
+    "January",
+    16273.5,
+    16273.5,
+    16273.5
+   ],
+   [
+    2024,
+    "March",
+    2534.25,
+    21177.75,
+    21177.75
+   ],
+   [
+    2025,
+    "February",
+    2299.0,
+    16394.5,
+    16394.5
+   ],
+   [
+    2025,
+    "January",
+    14095.5,
+    14095.5,
+    14095.5
+   ],
+   [
+    2025,
+    "March",
+    2418.75,
+    18813.25,
+    18813.25
+   ]
+  ]
+ },
+ "features-cal-ytd-qtd-mtd-by-month": {
+  "hash": "ce544e8ddcf4e3b94cb7017a472501f4014bf879",
+  "columns": [
+   "Date[Month]",
+   "[Sales]",
+   "[YTD]",
+   "[QTD]",
+   "[MTD]"
+  ],
+  "rows": [
+   [
+    202401,
+    16273.5,
+    16273.5,
+    16273.5,
+    16273.5
+   ],
+   [
+    202402,
+    2370.0,
+    18643.5,
+    18643.5,
+    2370.0
+   ],
+   [
+    202403,
+    2534.25,
+    21177.75,
+    21177.75,
+    2534.25
+   ],
+   [
+    202412,
+    2260.0,
+    23437.75,
+    2260.0,
+    2260.0
+   ],
+   [
+    202501,
+    14095.5,
+    14095.5,
+    14095.5,
+    14095.5
+   ],
+   [
+    202502,
+    2299.0,
+    16394.5,
+    16394.5,
+    2299.0
+   ],
+   [
+    202503,
+    2418.75,
+    18813.25,
+    18813.25,
+    2418.75
+   ]
+  ]
+ },
+ "features-culture-info-cultures": {
+  "hash": "e12386769737ee27c0f0261209d163252f536a1d",
+  "columns": [
+   "[Culture]"
+  ],
+  "rows": [
+   [
+    "de-DE"
+   ],
+   [
+    "fr-FR"
+   ]
+  ]
+ },
+ "features-culture-info-linguisticmetadata": {
+  "hash": "dc348f9da15930dbe3e00a1b2ba258244adb8c0a",
+  "columns": [
+   "[rows]"
+  ],
+  "rows": [
+   [
+    0
+   ]
+  ]
+ },
+ "features-culture-info-objecttranslations": {
+  "hash": "9f11045ce9d79eeb6d893e0dd72b92d7887a495c",
+  "columns": [
+   "[Culture]",
+   "[ObjectType]",
+   "[Property]",
+   "[Value]"
+  ],
+  "rows": [
+   [
+    "de-DE",
+    3,
+    1,
+    "Filiale"
+   ],
+   [
+    "de-DE",
+    3,
+    1,
+    "Umsatz"
+   ],
+   [
+    "de-DE",
+    4,
+    1,
+    "Land"
+   ],
+   [
+    "de-DE",
+    8,
+    1,
+    "Umsatzbetrag"
+   ],
+   [
+    "fr-FR",
+    3,
+    1,
+    "Produit"
+   ],
+   [
+    "fr-FR",
+    3,
+    1,
+    "Ventes"
+   ],
+   [
+    "fr-FR",
+    4,
+    1,
+    "Catégorie"
+   ],
+   [
+    "fr-FR",
+    4,
+    1,
+    "Couleur"
+   ],
+   [
+    "fr-FR",
+    4,
+    1,
+    "Montant"
+   ],
+   [
+    "fr-FR",
+    4,
+    1,
+    "Quantité"
+   ],
+   [
+    "fr-FR",
+    4,
+    2,
+    "La couleur du produit"
+   ],
+   [
+    "fr-FR",
+    8,
+    1,
+    "Montant des ventes"
+   ],
+   [
+    "fr-FR",
+    8,
+    3,
+    "Chiffres"
+   ],
+   [
+    "fr-FR",
+    9,
+    1,
+    "Hiérarchie produit"
+   ],
+   [
+    "fr-FR",
+    10,
+    1,
+    "Catégorie"
+   ],
+   [
+    "fr-FR",
+    29,
+    1,
+    "Ventes seulement"
+   ]
+  ]
+ },
+ "features-culture-translated-caption-not-a-name": {
+  "hash": "d77eda2f2b6d82d76298cf6550a24194adcd76d7",
+  "error": "Query (4, 11) The value for '<oii>Montant des ventes</oii>' cannot be determined. Either the column doesn't exist, or there is no current row for this column."
+ },
+ "features-culture-translated-table-caption-not-a-name": {
+  "hash": "7644bbd70cf20056b1e64e5d7b0975e27d932a9f",
+  "error": "Query (4, 21) Cannot find table '<oii>Ventes</oii>'."
+ },
+ "features-culture-userculture": {
+  "hash": "9f9b096e8df5b887f8ecf57f8d199f14d6c5266c",
+  "columns": [
+   "[user culture]",
+   "[model culture]"
+  ],
+  "rows": [
+   [
+    "en-US",
+    "en-US"
+   ]
+  ]
+ },
+ "features-data-long-text-equality": {
+  "hash": "9b233ddc0a91727b66649ff86c39b6a6234b8c01",
+  "columns": [
+   "[rept match]",
+   "[distinct]",
+   "[values]",
+   "[upper match]"
+  ],
+  "rows": [
+   [
+    2,
+    8,
+    8,
+    null
+   ]
+  ]
+ },
+ "features-data-long-text-group-and-sort": {
+  "hash": "66652871b955b0218f08c23757d29cbbc01768a6",
+  "columns": [
+   "Edge[Long Text]",
+   "[rows]",
+   "[ids]"
+  ],
+  "rows": [
+   [
+    null,
+    1,
+    "5"
+   ],
+   [
+    "",
+    1,
+    "4"
+   ],
+   [
+    "012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789TENTHOUSA!",
+    2,
+    "1,8"
+   ],
+   [
+    "a",
+    1,
+    "2"
+   ],
+   [
+    "abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdef",
+    1,
+    "3"
+   ],
+   [
+    "Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-",
+    1,
+    "6"
+   ],
+   [
+    "short text",
+    1,
+    "7"
+   ],
+   [
+    "z",
+    1,
+    "9"
+   ]
+  ]
+ },
+ "features-data-long-text-lengths": {
+  "hash": "aeed1f54c4a6dc753f1310a6b43b67f59cb2f3d8",
+  "columns": [
+   "[Id]",
+   "[len]",
+   "[left]",
+   "[right]"
+  ],
+  "rows": [
+   [
+    1,
+    10000,
+    "01234",
+    "TENTHOUSA!"
+   ],
+   [
+    2,
+    1,
+    "a",
+    "a"
+   ],
+   [
+    3,
+    32766,
+    "abcde",
+    "ghijabcdef"
+   ],
+   [
+    4,
+    0,
+    "",
+    ""
+   ],
+   [
+    5,
+    null,
+    null,
+    null
+   ],
+   [
+    6,
+    5500,
+    "Ångst",
+    "ngström-ü-"
+   ],
+   [
+    7,
+    10,
+    "short",
+    "short text"
+   ],
+   [
+    8,
+    10000,
+    "01234",
+    "TENTHOUSA!"
+   ],
+   [
+    9,
+    1,
+    "z",
+    "z"
+   ]
+  ]
+ },
+ "features-data-long-text-search": {
+  "hash": "5778b3f9f1748b77303f6bb2aaac1de856198714",
+  "columns": [
+   "[Id]",
+   "[search]",
+   "[find]",
+   "[mid]",
+   "[substituted len]"
+  ],
+  "rows": [
+   [
+    1,
+    9991,
+    -1,
+    "456789TENTHOUSA!",
+    9001
+   ],
+   [
+    3,
+    -1,
+    -1,
+    "efghijabcdefghijabcd",
+    32766
+   ],
+   [
+    6,
+    -1,
+    -1,
+    "",
+    5500
+   ],
+   [
+    8,
+    9991,
+    -1,
+    "456789TENTHOUSA!",
+    9001
+   ]
+  ]
+ },
+ "features-data-long-text-unicode": {
+  "hash": "720288338acf8ef4c8b29310299ff9a7f91945a4",
+  "columns": [
+   "[first]",
+   "[len]",
+   "[upper tail]",
+   "[umlauts]"
+  ],
+  "rows": [
+   [
+    197,
+    5500,
+    "ÅNGSTRÖM-Ü-",
+    500
+   ]
+  ]
+ },
+ "features-data-long-text-value": {
+  "hash": "781f92d1d843d833aa79fdb1d0c3ee97bbe5a861",
+  "columns": [
+   "[Id]",
+   "[text]"
+  ],
+  "rows": [
+   [
+    1,
+    "012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789TENTHOUSA!"
+   ],
+   [
+    6,
+    "Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-Ångström-ü-"
+   ]
+  ]
+ },
+ "features-data-old-dates-filter": {
+  "hash": "e987aabf4409a831ffa94fddf497b066e379ffab",
+  "columns": [
+   "[before 1900]",
+   "[day zero]",
+   "[between]"
+  ],
+  "rows": [
+   [
+    5,
+    "evening",
+    "noon,evening,blank,leap,march"
+   ]
+  ]
+ },
+ "features-data-old-dates-functions": {
+  "hash": "13188f6a51607458e8d17da7072a49222eaa6702",
+  "columns": [
+   "[Id]",
+   "[eomonth]",
+   "[edate +1]",
+   "[plus 1]",
+   "[roundtrip]"
+  ],
+  "rows": [
+   [
+    1,
+    "1066-10-31",
+    "1066-11-14",
+    "1066-10-15",
+    true
+   ],
+   [
+    2,
+    "1753-01-31",
+    "1753-02-01",
+    "1753-01-02",
+    true
+   ],
+   [
+    3,
+    "1899-12-31",
+    "1900-01-29",
+    "1899-12-30",
+    true
+   ],
+   [
+    4,
+    "1899-12-31",
+    "1900-01-30",
+    "1899-12-31",
+    true
+   ],
+   [
+    5,
+    "1899-12-31",
+    "1900-01-31",
+    "1900-01-01",
+    true
+   ],
+   [
+    6,
+    "1900-02-28",
+    "1900-03-28",
+    "1900-03-01",
+    true
+   ],
+   [
+    7,
+    "1900-03-31",
+    "1900-04-01",
+    "1900-03-02",
+    true
+   ],
+   [
+    8,
+    "2024-02-29",
+    "2024-03-29",
+    "2024-03-01",
+    true
+   ]
+  ]
+ },
+ "features-data-old-dates-order-and-extremes": {
+  "hash": "83b9c02e1b66c3770ffa39ae769105e6bd55874f",
+  "columns": [
+   "[Label]",
+   "[Old Date]",
+   "[min]",
+   "[years after min]"
+  ],
+  "rows": [
+   [
+    "midnight",
+    "1066-10-14",
+    "1066-10-14",
+    0
+   ],
+   [
+    "morning",
+    "1753-01-01",
+    "1066-10-14",
+    687
+   ],
+   [
+    "noon",
+    "1899-12-29",
+    "1066-10-14",
+    833
+   ],
+   [
+    "evening",
+    "1899-12-30",
+    "1066-10-14",
+    833
+   ],
+   [
+    "blank",
+    "1899-12-31",
+    "1066-10-14",
+    833
+   ],
+   [
+    "leap",
+    "1900-02-28",
+    "1066-10-14",
+    834
+   ],
+   [
+    "march",
+    "1900-03-01",
+    "1066-10-14",
+    834
+   ],
+   [
+    "modern",
+    "2024-02-29",
+    "1066-10-14",
+    958
+   ],
+   [
+    "max",
+    "9999-12-31",
+    "1066-10-14",
+    8933
+   ]
+  ]
+ },
+ "features-data-old-dates-parts": {
+  "hash": "869add348fc97827fe8dfdf549e2dbb29433040a",
+  "columns": [
+   "[Id]",
+   "[Old Date]",
+   "[y]",
+   "[m]",
+   "[d]",
+   "[wd]",
+   "[wk]",
+   "[fmt]"
+  ],
+  "rows": [
+   [
+    1,
+    "1066-10-14",
+    1066,
+    10,
+    14,
+    7,
+    41,
+    "1066-10-14 Sunday"
+   ],
+   [
+    2,
+    "1753-01-01",
+    1753,
+    1,
+    1,
+    1,
+    1,
+    "1753-01-01 Monday"
+   ],
+   [
+    3,
+    "1899-12-29",
+    1899,
+    12,
+    29,
+    5,
+    52,
+    "1899-12-29 Friday"
+   ],
+   [
+    4,
+    "1899-12-30",
+    1899,
+    12,
+    30,
+    6,
+    52,
+    "1899-12-30 Saturday"
+   ],
+   [
+    5,
+    "1899-12-31",
+    1899,
+    12,
+    31,
+    7,
+    52,
+    "1899-12-31 Sunday"
+   ],
+   [
+    6,
+    "1900-02-28",
+    1900,
+    2,
+    28,
+    3,
+    9,
+    "1900-02-28 Wednesday"
+   ],
+   [
+    7,
+    "1900-03-01",
+    1900,
+    3,
+    1,
+    4,
+    9,
+    "1900-03-01 Thursday"
+   ],
+   [
+    8,
+    "2024-02-29",
+    2024,
+    2,
+    29,
+    4,
+    9,
+    "2024-02-29 Thursday"
+   ],
+   [
+    9,
+    "9999-12-31",
+    9999,
+    12,
+    31,
+    5,
+    52,
+    "9999-12-31 Friday"
+   ]
+  ]
+ },
+ "features-data-old-dates-serial": {
+  "hash": "9d01fedabe308288d2017a12a02e7aa5c4ff77ad",
+  "columns": [
+   "[Id]",
+   "[double]",
+   "[int]",
+   "[days to 1900-03-01]"
+  ],
+  "rows": [
+   [
+    1,
+    -304324.0,
+    -304324,
+    304385
+   ],
+   [
+    2,
+    -53688.0,
+    -53688,
+    53749
+   ],
+   [
+    3,
+    -1.0,
+    -1,
+    62
+   ],
+   [
+    4,
+    0.0,
+    0,
+    61
+   ],
+   [
+    5,
+    1.0,
+    1,
+    60
+   ],
+   [
+    6,
+    60.0,
+    60,
+    1
+   ],
+   [
+    7,
+    61.0,
+    61,
+    0
+   ],
+   [
+    8,
+    45351.0,
+    45351,
+    -45290
+   ],
+   [
+    9,
+    2958465.0,
+    2958465,
+    -2958404
+   ]
+  ]
+ },
+ "features-data-time-aggregates": {
+  "hash": "8308b2d7a8251072a909c5017fa6075fc25e5a45",
+  "columns": [
+   "[min]",
+   "[max]",
+   "[avg]",
+   "[count]",
+   "[distinct]"
+  ],
+  "rows": [
+   [
+    "1899-12-30",
+    "1899-12-30 23:59:59",
+    0.4271267361111111,
+    8,
+    9
+   ]
+  ]
+ },
+ "features-data-time-arithmetic": {
+  "hash": "8d9bff2e2ee68f56ef38b2c6dc8446d91fdf0418",
+  "columns": [
+   "[Id]",
+   "[plus 1h]",
+   "[as number]",
+   "[seconds from noon]"
+  ],
+  "rows": [
+   [
+    1,
+    "1899-12-30 01:00:00",
+    0.0,
+    -43200
+   ],
+   [
+    2,
+    "1899-12-30 09:15:30",
+    0.3440972222222222,
+    -13470
+   ],
+   [
+    3,
+    "1899-12-30 13:00:00",
+    0.5,
+    0
+   ],
+   [
+    4,
+    "1899-12-31 00:59:59",
+    0.999988425925926,
+    43199
+   ],
+   [
+    5,
+    "1899-12-30 01:00:00",
+    null,
+    null
+   ],
+   [
+    6,
+    "1899-12-30 19:00:00",
+    0.75,
+    21600
+   ],
+   [
+    7,
+    "1899-12-30 07:00:00",
+    0.25,
+    -21600
+   ],
+   [
+    8,
+    "1899-12-30 14:45:00",
+    0.5729166666666666,
+    6300
+   ],
+   [
+    9,
+    "1899-12-30 01:00:01",
+    1.1574074074074073e-05,
+    -43199
+   ]
+  ]
+ },
+ "features-data-time-compare-time-function": {
+  "hash": "b4d4b4d32e1fca72344f1e8e23a71573145815d1",
+  "columns": [
+   "[afternoon]",
+   "[noon]",
+   "[morning]",
+   "[blank below]"
+  ],
+  "rows": [
+   [
+    "noon,evening,leap,modern",
+    1,
+    1,
+    2
+   ]
+  ]
+ },
+ "features-data-time-parts": {
+  "hash": "82f04136c18f2468681bb6b25cfcd938e0135f13",
+  "columns": [
+   "[Id]",
+   "[Clock]",
+   "[h]",
+   "[m]",
+   "[s]",
+   "[fmt]",
+   "[long time]",
+   "[year]"
+  ],
+  "rows": [
+   [
+    1,
+    "1899-12-30",
+    0,
+    0,
+    0,
+    "00:00:00",
+    "12:00:00 AM",
+    1899
+   ],
+   [
+    2,
+    "1899-12-30 08:15:30",
+    8,
+    15,
+    30,
+    "08:15:30",
+    "8:15:30 AM",
+    1899
+   ],
+   [
+    3,
+    "1899-12-30 12:00:00",
+    12,
+    0,
+    0,
+    "12:00:00",
+    "12:00:00 PM",
+    1899
+   ],
+   [
+    4,
+    "1899-12-30 23:59:59",
+    23,
+    59,
+    59,
+    "23:59:59",
+    "11:59:59 PM",
+    1899
+   ],
+   [
+    5,
+    null,
+    null,
+    null,
+    null,
+    "",
+    "",
+    null
+   ],
+   [
+    6,
+    "1899-12-30 18:00:00",
+    18,
+    0,
+    0,
+    "18:00:00",
+    "6:00:00 PM",
+    1899
+   ],
+   [
+    7,
+    "1899-12-30 06:00:00",
+    6,
+    0,
+    0,
+    "06:00:00",
+    "6:00:00 AM",
+    1899
+   ],
+   [
+    8,
+    "1899-12-30 13:45:00",
+    13,
+    45,
+    0,
+    "13:45:00",
+    "1:45:00 PM",
+    1899
+   ],
+   [
+    9,
+    "1899-12-30 00:00:01",
+    0,
+    0,
+    1,
+    "00:00:01",
+    "12:00:01 AM",
+    1899
+   ]
+  ]
+ },
+ "features-fmt-calc-item-format-over-dynamic": {
+  "hash": "7f35bfe36e56d0e22e09b779a26946cdf9f2878d",
+  "columns": [
+   "Store[Country]",
+   "[thousands]",
+   "[value]"
+  ],
+  "rows": [
+   [
+    "France",
+    18.0443,
+    18044.25
+   ],
+   [
+    "Germany",
+    15.813,
+    15813.0
+   ],
+   [
+    "Japan",
+    8.3938,
+    8393.75
+   ]
+  ]
+ },
+ "features-fmt-calc-items-summarize": {
+  "hash": "fb3f469495aea843716e6b36f10674776add6336",
+  "columns": [
+   "Fmt[Ordinal]",
+   "Fmt[Fmt]",
+   "[local]",
+   "[short]",
+   "[quantity]"
+  ],
+  "rows": [
+   [
+    0,
+    "Value",
+    8393.75,
+    8393.75,
+    25
+   ],
+   [
+    1,
+    "Format String",
+    "¥#,##0",
+    "#,##0,.0K",
+    "#,##0"
+   ],
+   [
+    2,
+    "Formatted",
+    "¥8,394",
+    "8.4K",
+    "25"
+   ],
+   [
+    3,
+    "Thousands",
+    8.3938,
+    8.3938,
+    0.025
+   ]
+  ]
+ },
+ "features-fmt-format-function-ignores-measure-format": {
+  "hash": "ba7e41eb76bbb42c53f3d81586480c681e63b64f",
+  "columns": [
+   "Store[Country]",
+   "[general]",
+   "[no format]",
+   "[concat]"
+  ],
+  "rows": [
+   [
+    "France",
+    "18044.25",
+    "18044.25",
+    "18044.25"
+   ],
+   [
+    "Germany",
+    "15813",
+    "15813",
+    "15813"
+   ],
+   [
+    "Japan",
+    "8393.75",
+    "8393.75",
+    "8393.75"
+   ]
+  ]
+ },
+ "features-fmt-format-string-by-country": {
+  "hash": "f01c22b244f6c698b440dae70d7e6b8aef80acfb",
+  "columns": [
+   "Store[Country]",
+   "[Total]",
+   "[value]",
+   "[format string]",
+   "[formatted]"
+  ],
+  "rows": [
+   [
+    null,
+    true,
+    42251.0,
+    "#,##0.00",
+    "42,251.00"
+   ],
+   [
+    "France",
+    false,
+    18044.25,
+    "#,##0.00 €",
+    "18,044.25 €"
+   ],
+   [
+    "Germany",
+    false,
+    15813.0,
+    "#,##0.00 €",
+    "15,813.00 €"
+   ],
+   [
+    "Japan",
+    false,
+    8393.75,
+    "¥#,##0",
+    "¥8,394"
+   ]
+  ]
+ },
+ "features-fmt-format-string-by-magnitude": {
+  "hash": "a45f7acd679390152c5bec8ca91f8522d6b65e5d",
+  "columns": [
+   "Product[Product]",
+   "[value]",
+   "[format string]",
+   "[formatted]"
+  ],
+  "rows": [
+   [
+    "Beanie",
+    267.0,
+    "#,##0",
+    "267"
+   ],
+   [
+    "Cap",
+    376.0,
+    "#,##0",
+    "376"
+   ],
+   [
+    "Helmet",
+    1188.0,
+    "#,##0,.0K",
+    "1.2K"
+   ],
+   [
+    "Jersey",
+    940.0,
+    "#,##0",
+    "940"
+   ],
+   [
+    "Kids Bike",
+    5640.0,
+    "#,##0,.0K",
+    "5.6K"
+   ],
+   [
+    "Lock",
+    null,
+    "#,##0",
+    ""
+   ],
+   [
+    "Mountain Bike",
+    15040.0,
+    "#,##0,.0K",
+    "15.0K"
+   ],
+   [
+    "Road Bike",
+    18800.0,
+    "#,##0,.0K",
+    "18.8K"
+   ]
+  ]
+ },
+ "features-fmt-info-formatstringdefinitions": {
+  "hash": "d4637c484948dd8fca43327b01fdfbc9cb864552",
+  "columns": [
+   "[ObjectType]",
+   "[Object]",
+   "[Expression]"
+  ],
+  "rows": [
+   [
+    8,
+    "Margin %",
+    "IF(ABS(SELECTEDMEASURE()) < 0.1, \"0.00%\", \"0%\")"
+   ],
+   [
+    8,
+    "Sales Local",
+    "SWITCH(SELECTEDVALUE(Store[Country]), \"France\", \"#,##0.00 €\", \"Germany\", \"#,##0.00 €\", \"Japan\", \"¥#,##0\", \"#,##0.00\")"
+   ],
+   [
+    8,
+    "Sales Short",
+    "SWITCH(TRUE(), SELECTEDMEASURE() >= 1000000, \"#,##0,,.0M\", SELECTEDMEASURE() >= 1000, \"#,##0,.0K\", \"#,##0\")"
+   ],
+   [
+    47,
+    "Thousands",
+    "\"#,##0.000 K\""
+   ]
+  ]
+ },
+ "features-fmt-info-measures-format": {
+  "hash": "d829d157119a016b8ab4eae81d9087816ebd8575",
+  "columns": [
+   "[Measure]",
+   "[FormatString]",
+   "[Dynamic]"
+  ],
+  "rows": [
+   [
+    "Margin",
+    "#,##0.00",
+    false
+   ],
+   [
+    "Margin %",
+    null,
+    true
+   ],
+   [
+    "Sales Amount",
+    "#,##0.00",
+    false
+   ],
+   [
+    "Sales Dollars",
+    "$#,##0",
+    false
+   ],
+   [
+    "Sales Local",
+    null,
+    true
+   ],
+   [
+    "Sales Short",
+    null,
+    true
+   ],
+   [
+    "Share of Parent",
+    "0.00%",
+    false
+   ],
+   [
+    "Total Quantity",
+    "#,##0",
+    false
+   ]
+  ]
+ },
+ "features-fmt-margin-percent-dynamic": {
+  "hash": "eb58a551172d85975a6e0c5c12e75a3adfba57c9",
+  "columns": [
+   "Product[Subcategory]",
+   "[margin %]",
+   "[format string]",
+   "[formatted]"
+  ],
+  "rows": [
+   [
+    "Headwear",
+    0.4042768273716952,
+    "0%",
+    "40%"
+   ],
+   [
+    "Mountain",
+    0.4053191489361702,
+    "0%",
+    "41%"
+   ],
+   [
+    "Road",
+    0.4053191489361702,
+    "0%",
+    "41%"
+   ],
+   [
+    "Safety",
+    0.4075757575757576,
+    "0%",
+    "41%"
+   ],
+   [
+    "Security",
+    null,
+    "0.00%",
+    ""
+   ],
+   [
+    "Tops",
+    0.4053191489361702,
+    "0%",
+    "41%"
+   ]
+  ]
+ },
+ "features-fmt-static-and-none": {
+  "hash": "6391d680537d5d1b1e595e59531f19d9a2bfa27e",
+  "columns": [
+   "[dollars]",
+   "[dollars formatted]",
+   "[no format]",
+   "[no format formatted]",
+   "[short]"
+  ],
+  "rows": [
+   [
+    "$#,##0",
+    "$42,251",
+    null,
+    "25123.85",
+    "#,##0,.0K"
+   ]
+  ]
+ },
+ "features-fmt-visual-with-calc-group-slicer": {
+  "hash": "e07247e3a7a0f140857f7db657914a084340568d",
+  "columns": [
+   "Store[Country]",
+   "[IsGrandTotalRowTotal]",
+   "[Sales_Local]",
+   "[Margin__]"
+  ],
+  "rows": [
+   [
+    null,
+    true,
+    "42,251.00",
+    "41%"
+   ],
+   [
+    "France",
+    false,
+    "18,044.25 €",
+    "41%"
+   ],
+   [
+    "Germany",
+    false,
+    "15,813.00 €",
+    "40%"
+   ],
+   [
+    "Japan",
+    false,
+    "¥8,394",
+    "40%"
+   ]
+  ]
+ },
+ "features-fp-axis-sorted-by-order": {
+  "hash": "b276abfcb81e0fd10e233b0ab171514839df6e72",
+  "error": "Query (4, 28) The syntax for '<ccon>Axis</ccon>' is incorrect. (<ccon>// note: the Axis column sorts by Axis Order: ORDER BY the column itself, TOPN on it, and CONCATENATEX in its order"
+ },
+ "features-fp-axis-table": {
+  "hash": "a644e4098f0f8d27a57898e40507a1559b76cdb1",
+  "error": "Query (3, 2) The syntax for '<ccon>Axis</ccon>' is incorrect. (<ccon>// note: a field parameter of five columns from three tables (NAMEOF), with an order and a group column"
+ },
+ "features-fp-info-extended-properties": {
+  "hash": "c38a919b80f4f4153706ae969a19ee7ae9e58833",
+  "columns": [
+   "[Column]",
+   "[ObjectType]",
+   "[Name]",
+   "[Type]",
+   "[Value]"
+  ],
+  "rows": [
+   [
+    "Axis Fields",
+    4,
+    "ParameterMetadata",
+    1,
+    "{\n  \"version\": 3,\n  \"kind\": 2\n}"
+   ],
+   [
+    "Metric Fields",
+    4,
+    "ParameterMetadata",
+    1,
+    "{\n  \"version\": 3,\n  \"kind\": 2\n}"
+   ]
+  ]
+ },
+ "features-fp-metric-by-axis-visual": {
+  "hash": "e9386dc44aae1832641f3d1bb03044090442e74d",
+  "columns": [
+   "Product[Subcategory]",
+   "[Total_Quantity]",
+   "[Metric]"
+  ],
+  "rows": [
+   [
+    "Mountain",
+    40,
+    40
+   ],
+   [
+    "Headwear",
+    39,
+    39
+   ],
+   [
+    "Safety",
+    21,
+    21
+   ],
+   [
+    "Road",
+    20,
+    20
+   ],
+   [
+    "Tops",
+    20,
+    20
+   ]
+  ]
+ },
+ "features-fp-metric-switch": {
+  "hash": "017d4fdb1f3ab435ca2cec5767ed9c88a07ae746",
+  "results": [
+   {
+    "columns": [
+     "Metric[Metric Order]",
+     "Metric[Metric]",
+     "[v]"
+    ],
+    "rows": [
+     [
+      0,
+      "Amount",
+      42251.0
+     ],
+     [
+      1,
+      "Quantity",
+      140
+     ],
+     [
+      2,
+      "Margin",
+      17127.15
+     ]
+    ]
+   },
+   {
+    "columns": [
+     "[v]"
+    ],
+    "rows": [
+     [
+      null
+     ]
+    ]
+   }
+  ]
+ },
+ "features-fp-nameof-lookup": {
+  "hash": "543d8f1717d1229a0f799bba27468764b9499a08",
+  "error": "Query (4, 23) The syntax for '<ccon>Axis</ccon>' is incorrect. (<ccon>// note: a field parameter's fields column holds NAMEOF's text: matched against NAMEOF in a query, and the Month field (a sort-by column)"
+ },
+ "features-fp-selected-group": {
+  "hash": "c4dd9beef7fdec747f392fda158e35209b9844e1",
+  "error": "Query (4, 34) The syntax for '<ccon>Axis</ccon>' is incorrect. (<ccon>// note: SELECTEDVALUE of the Axis Group column under selections of one, two of a group, and two groups"
+ },
+ "features-fp-visual-one-field-selected": {
+  "hash": "91379bcb317794ff4d93f3a24fbb176e4d4b31b1",
+  "columns": [
+   "Store[Country]",
+   "[IsGrandTotalRowTotal]",
+   "[Sales_Amount]",
+   "[Total_Quantity]"
+  ],
+  "rows": [
+   [
+    null,
+    true,
+    42251.0,
+    140
+   ],
+   [
+    "France",
+    false,
+    18044.25,
+    65
+   ],
+   [
+    "Germany",
+    false,
+    15813.0,
+    50
+   ],
+   [
+    "Japan",
+    false,
+    8393.75,
+    25
+   ]
+  ]
+ },
+ "features-fp-visual-two-fields-selected": {
+  "hash": "125ca647b3416f40babf71e4d2f3f446fedc837d",
+  "columns": [
+   "Product[Category]",
+   "Store[City]",
+   "[IsGrandTotalRowTotal]",
+   "[IsDM1Total]",
+   "[Sales_Amount]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    true,
+    true,
+    42251.0
+   ],
+   [
+    "Accessories",
+    null,
+    false,
+    true,
+    1188.0
+   ],
+   [
+    "Accessories",
+    "Berlin",
+    false,
+    false,
+    165.0
+   ],
+   [
+    "Accessories",
+    "Lyon",
+    false,
+    false,
+    393.0
+   ],
+   [
+    "Accessories",
+    "Munich",
+    false,
+    false,
+    174.0
+   ],
+   [
+    "Accessories",
+    "Paris",
+    false,
+    false,
+    282.0
+   ],
+   [
+    "Accessories",
+    "Tokyo",
+    false,
+    false,
+    174.0
+   ],
+   [
+    "Bikes",
+    null,
+    false,
+    true,
+    39480.0
+   ],
+   [
+    "Bikes",
+    "Berlin",
+    false,
+    false,
+    7895.0
+   ],
+   [
+    "Bikes",
+    "Lyon",
+    false,
+    false,
+    10680.0
+   ],
+   [
+    "Bikes",
+    "Munich",
+    false,
+    false,
+    7125.0
+   ],
+   [
+    "Bikes",
+    "Paris",
+    false,
+    false,
+    5910.0
+   ],
+   [
+    "Bikes",
+    "Tokyo",
+    false,
+    false,
+    7870.0
+   ],
+   [
+    "Clothing",
+    null,
+    false,
+    true,
+    1583.0
+   ],
+   [
+    "Clothing",
+    "Berlin",
+    false,
+    false,
+    200.0
+   ],
+   [
+    "Clothing",
+    "Lyon",
+    false,
+    false,
+    391.0
+   ],
+   [
+    "Clothing",
+    "Munich",
+    false,
+    false,
+    254.0
+   ],
+   [
+    "Clothing",
+    "Paris",
+    false,
+    false,
+    388.25
+   ],
+   [
+    "Clothing",
+    "Tokyo",
+    false,
+    false,
+    349.75
+   ]
+  ]
+ },
+ "features-hier-calendar-drilldown-sort-by": {
+  "hash": "f6692db12bfecf381752482fec75bfd9ddf6d4d1",
+  "columns": [
+   "Date[Year]",
+   "Date[Quarter Name]",
+   "Date[Quarter]",
+   "Date[Month Name]",
+   "Date[Month Number]",
+   "[IsGrandTotalRowTotal]",
+   "[IsDM1Total]",
+   "[IsDM2Total]",
+   "[Sales_Amount]",
+   "[Sales_YTD]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    null,
+    null,
+    null,
+    true,
+    true,
+    true,
+    42251.0,
+    18813.25
+   ],
+   [
+    2024,
+    null,
+    null,
+    null,
+    null,
+    false,
+    true,
+    true,
+    23437.75,
+    23437.75
+   ],
+   [
+    2024,
+    "2024 Q1",
+    20241,
+    null,
+    null,
+    false,
+    false,
+    true,
+    21177.75,
+    21177.75
+   ],
+   [
+    2024,
+    "2024 Q1",
+    20241,
+    "January",
+    1,
+    false,
+    false,
+    false,
+    16273.5,
+    16273.5
+   ],
+   [
+    2024,
+    "2024 Q1",
+    20241,
+    "February",
+    2,
+    false,
+    false,
+    false,
+    2370.0,
+    18643.5
+   ],
+   [
+    2024,
+    "2024 Q1",
+    20241,
+    "March",
+    3,
+    false,
+    false,
+    false,
+    2534.25,
+    21177.75
+   ],
+   [
+    2024,
+    "2024 Q4",
+    20244,
+    null,
+    null,
+    false,
+    false,
+    true,
+    2260.0,
+    23437.75
+   ],
+   [
+    2024,
+    "2024 Q4",
+    20244,
+    "December",
+    12,
+    false,
+    false,
+    false,
+    2260.0,
+    23437.75
+   ],
+   [
+    2025,
+    null,
+    null,
+    null,
+    null,
+    false,
+    true,
+    true,
+    18813.25,
+    18813.25
+   ],
+   [
+    2025,
+    "2025 Q1",
+    20251,
+    null,
+    null,
+    false,
+    false,
+    true,
+    18813.25,
+    18813.25
+   ],
+   [
+    2025,
+    "2025 Q1",
+    20251,
+    "January",
+    1,
+    false,
+    false,
+    false,
+    14095.5,
+    14095.5
+   ],
+   [
+    2025,
+    "2025 Q1",
+    20251,
+    "February",
+    2,
+    false,
+    false,
+    false,
+    2299.0,
+    16394.5
+   ],
+   [
+    2025,
+    "2025 Q1",
+    20251,
+    "March",
+    3,
+    false,
+    false,
+    false,
+    2418.75,
+    18813.25
+   ]
+  ]
+ },
+ "features-hier-geography-matrix-share": {
+  "hash": "5481eefe7796eeea53e1cae3ca3b6097e06638b3",
+  "columns": [
+   "Store[Country]",
+   "Store[City]",
+   "Store[Store]",
+   "[T0]",
+   "[T1]",
+   "[T2]",
+   "[Sales]",
+   "[Share]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    null,
+    true,
+    true,
+    true,
+    42251.0,
+    1
+   ],
+   [
+    "France",
+    null,
+    null,
+    false,
+    true,
+    true,
+    18044.25,
+    0.42707273200634305
+   ],
+   [
+    "France",
+    "Lyon",
+    null,
+    false,
+    false,
+    true,
+    11464.0,
+    0.6353270432409216
+   ],
+   [
+    "France",
+    "Lyon",
+    "Lyon Centre",
+    false,
+    false,
+    false,
+    11464.0,
+    1.0
+   ],
+   [
+    "France",
+    "Paris",
+    null,
+    false,
+    false,
+    true,
+    6580.25,
+    0.3646729567590784
+   ],
+   [
+    "France",
+    "Paris",
+    "Paris Rivoli",
+    false,
+    false,
+    false,
+    6580.25,
+    1.0
+   ],
+   [
+    "Germany",
+    null,
+    null,
+    false,
+    true,
+    true,
+    15813.0,
+    0.37426333104541903
+   ],
+   [
+    "Germany",
+    "Berlin",
+    null,
+    false,
+    false,
+    true,
+    8260.0,
+    0.5223550243470563
+   ],
+   [
+    "Germany",
+    "Berlin",
+    "Berlin Mitte",
+    false,
+    false,
+    false,
+    8260.0,
+    1.0
+   ],
+   [
+    "Germany",
+    "Munich",
+    null,
+    false,
+    false,
+    true,
+    7553.0,
+    0.4776449756529438
+   ],
+   [
+    "Germany",
+    "Munich",
+    "Munich Ost",
+    false,
+    false,
+    false,
+    7553.0,
+    1.0
+   ],
+   [
+    "Japan",
+    null,
+    null,
+    false,
+    true,
+    true,
+    8393.75,
+    0.19866393694823792
+   ],
+   [
+    "Japan",
+    "Tokyo",
+    null,
+    false,
+    false,
+    true,
+    8393.75,
+    1.0
+   ],
+   [
+    "Japan",
+    "Tokyo",
+    "Tokyo Ginza",
+    false,
+    false,
+    false,
+    8393.75,
+    1.0
+   ]
+  ]
+ },
+ "features-hier-info-hierarchies": {
+  "hash": "f0b702fea5da9102b5666e54db88f6f4c5f5e1c3",
+  "columns": [
+   "[Table]",
+   "[Hierarchy]",
+   "[IsHidden]",
+   "[HideMembers]"
+  ],
+  "rows": [
+   [
+    "Date",
+    "Calendar Hierarchy",
+    false,
+    0
+   ],
+   [
+    "Date",
+    "Week Hierarchy",
+    false,
+    0
+   ],
+   [
+    "Product",
+    "Product Hierarchy",
+    false,
+    0
+   ],
+   [
+    "Store",
+    "Geography",
+    false,
+    0
+   ]
+  ]
+ },
+ "features-hier-info-levels": {
+  "hash": "f806ceec88a809cd9b25f7f62a74584528b45469",
+  "columns": [
+   "[Hierarchy]",
+   "[Ordinal]",
+   "[Level]",
+   "[Column]"
+  ],
+  "rows": [
+   [
+    "Calendar Hierarchy",
+    0,
+    "Year",
+    "Year"
+   ],
+   [
+    "Calendar Hierarchy",
+    1,
+    "Quarter",
+    "Quarter Name"
+   ],
+   [
+    "Calendar Hierarchy",
+    2,
+    "Month",
+    "Month Name"
+   ],
+   [
+    "Calendar Hierarchy",
+    3,
+    "Date",
+    "Date"
+   ],
+   [
+    "Geography",
+    0,
+    "Country",
+    "Country"
+   ],
+   [
+    "Geography",
+    1,
+    "City",
+    "City"
+   ],
+   [
+    "Geography",
+    2,
+    "Store",
+    "Store"
+   ],
+   [
+    "Product Hierarchy",
+    0,
+    "Category",
+    "Category"
+   ],
+   [
+    "Product Hierarchy",
+    1,
+    "Subcategory",
+    "Subcategory"
+   ],
+   [
+    "Product Hierarchy",
+    2,
+    "Product",
+    "Product"
+   ],
+   [
+    "Week Hierarchy",
+    0,
+    "Week Year",
+    "Week Year"
+   ],
+   [
+    "Week Hierarchy",
+    1,
+    "Week",
+    "Week Name"
+   ],
+   [
+    "Week Hierarchy",
+    2,
+    "Day",
+    "Day Name"
+   ]
+  ]
+ },
+ "features-hier-isinscope-filtered-not-grouped": {
+  "hash": "6809628cc780d8e9a37f29f2972b354654026639",
+  "columns": [
+   "Product[Subcategory]",
+   "[cat in scope]",
+   "[sub in scope]",
+   "[level]"
+  ],
+  "rows": [
+   [
+    "Mountain",
+    false,
+    false,
+    "Subcategory"
+   ],
+   [
+    "Road",
+    false,
+    false,
+    "Subcategory"
+   ]
+  ]
+ },
+ "features-hier-isinscope-isfiltered-per-level": {
+  "hash": "b8d6f57bfc1073d2e4f7918fae881092c58a9186",
+  "columns": [
+   "Product[Category]",
+   "Product[Product]",
+   "[TotCat]",
+   "[TotProd]",
+   "[Sales]",
+   "[Flags]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    true,
+    true,
+    21323.0,
+    "--X|-FX|--X"
+   ],
+   [
+    "Bikes",
+    null,
+    false,
+    true,
+    20680.0,
+    "SFX|-FX|--X"
+   ],
+   [
+    "Bikes",
+    "Kids Bike",
+    false,
+    false,
+    5640.0,
+    "SFX|-FX|SFX"
+   ],
+   [
+    "Bikes",
+    "Mountain Bike",
+    false,
+    false,
+    15040.0,
+    "SFX|-FX|SFX"
+   ],
+   [
+    "Clothing",
+    null,
+    false,
+    true,
+    643.0,
+    "SFX|-FX|--X"
+   ],
+   [
+    "Clothing",
+    "Beanie",
+    false,
+    false,
+    267.0,
+    "SFX|-FX|SFX"
+   ],
+   [
+    "Clothing",
+    "Cap",
+    false,
+    false,
+    376.0,
+    "SFX|-FX|SFX"
+   ]
+  ]
+ },
+ "features-hier-level-not-in-scope-on-total": {
+  "hash": "b83cceb696129a5ce07b45a4f315e0cf0dd29ba3",
+  "columns": [
+   "[Group]",
+   "[L]",
+   "[S]"
+  ],
+  "rows": [
+   [
+    "France",
+    "Total",
+    1
+   ],
+   [
+    "Germany",
+    "Total",
+    1
+   ],
+   [
+    "Japan",
+    "Total",
+    1
+   ],
+   [
+    "none",
+    "Total",
+    1
+   ]
+  ]
+ },
+ "features-hier-perspective-hierarchies": {
+  "hash": "c90ce862d33a61af6366e5f55805022fd4a0682f",
+  "columns": [
+   "[Perspective]",
+   "[Hierarchy]"
+  ],
+  "rows": [
+   [
+    "Sales Only",
+    "Product Hierarchy"
+   ],
+   [
+    "Stores",
+    "Geography"
+   ]
+  ]
+ },
+ "features-hier-product-matrix-levels": {
+  "hash": "89ea1ab0beeb0c3305218c087e963bbfc43283a3",
+  "columns": [
+   "Product[Category]",
+   "Product[Subcategory]",
+   "Product[Product]",
+   "[IsGrandTotalRowTotal]",
+   "[IsDM1Total]",
+   "[IsDM2Total]",
+   "[Sales_Amount]",
+   "[Level]",
+   "[Share_of_Parent]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    null,
+    true,
+    true,
+    true,
+    42251.0,
+    "Total",
+    1
+   ],
+   [
+    "Accessories",
+    null,
+    null,
+    false,
+    true,
+    true,
+    1188.0,
+    "Category",
+    0.028117677688102055
+   ],
+   [
+    "Accessories",
+    "Safety",
+    null,
+    false,
+    false,
+    true,
+    1188.0,
+    "Subcategory",
+    1.0
+   ],
+   [
+    "Accessories",
+    "Safety",
+    "Helmet",
+    false,
+    false,
+    false,
+    1188.0,
+    "Product",
+    1.0
+   ],
+   [
+    "Accessories",
+    "Security",
+    null,
+    false,
+    false,
+    true,
+    null,
+    "Subcategory",
+    null
+   ],
+   [
+    "Accessories",
+    "Security",
+    "Lock",
+    false,
+    false,
+    false,
+    null,
+    "Product",
+    null
+   ],
+   [
+    "Bikes",
+    null,
+    null,
+    false,
+    true,
+    true,
+    39480.0,
+    "Category",
+    0.9344157534732905
+   ],
+   [
+    "Bikes",
+    "Mountain",
+    null,
+    false,
+    false,
+    true,
+    20680.0,
+    "Subcategory",
+    0.5238095238095238
+   ],
+   [
+    "Bikes",
+    "Mountain",
+    "Kids Bike",
+    false,
+    false,
+    false,
+    5640.0,
+    "Product",
+    0.2727272727272727
+   ],
+   [
+    "Bikes",
+    "Mountain",
+    "Mountain Bike",
+    false,
+    false,
+    false,
+    15040.0,
+    "Product",
+    0.7272727272727273
+   ],
+   [
+    "Bikes",
+    "Road",
+    null,
+    false,
+    false,
+    true,
+    18800.0,
+    "Subcategory",
+    0.47619047619047616
+   ],
+   [
+    "Bikes",
+    "Road",
+    "Road Bike",
+    false,
+    false,
+    false,
+    18800.0,
+    "Product",
+    1.0
+   ],
+   [
+    "Clothing",
+    null,
+    null,
+    false,
+    true,
+    true,
+    1583.0,
+    "Category",
+    0.03746656883860737
+   ],
+   [
+    "Clothing",
+    "Headwear",
+    null,
+    false,
+    false,
+    true,
+    643.0,
+    "Subcategory",
+    0.4061907770056854
+   ],
+   [
+    "Clothing",
+    "Headwear",
+    "Beanie",
+    false,
+    false,
+    false,
+    267.0,
+    "Product",
+    0.4152410575427683
+   ],
+   [
+    "Clothing",
+    "Headwear",
+    "Cap",
+    false,
+    false,
+    false,
+    376.0,
+    "Product",
+    0.5847589424572317
+   ],
+   [
+    "Clothing",
+    "Tops",
+    null,
+    false,
+    false,
+    true,
+    940.0,
+    "Subcategory",
+    0.5938092229943146
+   ],
+   [
+    "Clothing",
+    "Tops",
+    "Jersey",
+    false,
+    false,
+    false,
+    940.0,
+    "Product",
+    1.0
+   ]
+  ]
+ },
+ "features-hier-week-hierarchy-wtd": {
+  "hash": "be9d51e167920500739c9a66f1719a73af9c9ab7",
+  "columns": [
+   "Date[Week Name]",
+   "Date[Week]",
+   "Date[Day Name]",
+   "Date[Day of Week]",
+   "[TW]",
+   "[TD]",
+   "[Sales]",
+   "[WTD]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    null,
+    null,
+    true,
+    true,
+    8214.0,
+    4850.5
+   ],
+   [
+    "2025-W01",
+    202501,
+    null,
+    null,
+    false,
+    true,
+    3363.5,
+    3363.5
+   ],
+   [
+    "2025-W01",
+    202501,
+    "Monday",
+    1,
+    false,
+    false,
+    900.0,
+    900.0
+   ],
+   [
+    "2025-W01",
+    202501,
+    "Tuesday",
+    2,
+    false,
+    false,
+    1360.0,
+    2260.0
+   ],
+   [
+    "2025-W01",
+    202501,
+    "Wednesday",
+    3,
+    false,
+    false,
+    900.0,
+    3160.0
+   ],
+   [
+    "2025-W01",
+    202501,
+    "Thursday",
+    4,
+    false,
+    false,
+    107.5,
+    3267.5
+   ],
+   [
+    "2025-W01",
+    202501,
+    "Friday",
+    5,
+    false,
+    false,
+    36.0,
+    3303.5
+   ],
+   [
+    "2025-W01",
+    202501,
+    "Saturday",
+    6,
+    false,
+    false,
+    null,
+    3303.5
+   ],
+   [
+    "2025-W01",
+    202501,
+    "Sunday",
+    7,
+    false,
+    false,
+    60.0,
+    3363.5
+   ],
+   [
+    "2025-W02",
+    202502,
+    null,
+    null,
+    false,
+    true,
+    4850.5,
+    4850.5
+   ],
+   [
+    "2025-W02",
+    202502,
+    "Monday",
+    1,
+    false,
+    false,
+    1900.0,
+    1900.0
+   ],
+   [
+    "2025-W02",
+    202502,
+    "Tuesday",
+    2,
+    false,
+    false,
+    2180.0,
+    4080.0
+   ],
+   [
+    "2025-W02",
+    202502,
+    "Wednesday",
+    3,
+    false,
+    false,
+    255.0,
+    4335.0
+   ],
+   [
+    "2025-W02",
+    202502,
+    "Thursday",
+    4,
+    false,
+    false,
+    100.0,
+    4435.0
+   ],
+   [
+    "2025-W02",
+    202502,
+    "Friday",
+    5,
+    false,
+    false,
+    null,
+    4435.0
+   ],
+   [
+    "2025-W02",
+    202502,
+    "Saturday",
+    6,
+    false,
+    false,
+    13.5,
+    4448.5
+   ],
+   [
+    "2025-W02",
+    202502,
+    "Sunday",
+    7,
+    false,
+    false,
+    402.0,
+    4850.5
+   ]
+  ]
+ },
+ "features-ols-calc-group-over-visible-measure": {
+  "hash": "10205e4be9fec9b5741d66b9edde7dc2d9ed6878",
+  "columns": [
+   "Fmt[Ordinal]",
+   "Fmt[Fmt]",
+   "[local]"
+  ],
+  "rows": [
+   [
+    0,
+    "Value",
+    42251.0
+   ],
+   [
+    1,
+    "Format String",
+    "#,##0.00"
+   ],
+   [
+    2,
+    "Formatted",
+    "42,251.00"
+   ],
+   [
+    3,
+    "Thousands",
+    42.251
+   ]
+  ]
+ },
+ "features-ols-define-measure-over-hidden-column": {
+  "hash": "7cf84c28594828eed2620ae30d0c1d03dc12d6e2",
+  "error": "Query (5, 30) Column '<oii>Cost</oii>' in table '<oii>Sales</oii>' cannot be found or may not be used in this expression."
+ },
+ "features-ols-hidden-column-not-listed": {
+  "hash": "b81204f1ef4480b24a9f995dd56251ec8f22a90c",
+  "columns": [
+   "[Column]"
+  ],
+  "rows": [
+   [
+    "Amount"
+   ],
+   [
+    "Date"
+   ],
+   [
+    "ProductKey"
+   ],
+   [
+    "Quantity"
+   ],
+   [
+    "RowNumber-2662979B-1795-4F74-8F37-6A1BA8059B61"
+   ],
+   [
+    "StoreKey"
+   ]
+  ]
+ },
+ "features-ols-hidden-filter-column-other-role": {
+  "hash": "139828d38e8dae8b82277bd68a81a6f21ffaba5f",
+  "error": "The combination of active roles results in a dynamic security configuration that is currently not supported. Please contact the administrator of the database to resolve this issue."
+ },
+ "features-ols-hidden-table-referenced": {
+  "hash": "157f21b5437d6d9795ac92df8220c9bc93e1da54",
+  "error": "Query (5, 21) Failed to resolve name '<ccon>Access</ccon>'. It is not a valid table, variable, or function name."
+ },
+ "features-ols-measure-not-over-hidden-column": {
+  "hash": "19c282409df0989fdb7460242d3ef82ecb94f68b",
+  "columns": [
+   "Store[Country]",
+   "[Sales]",
+   "[Quantity]"
+  ],
+  "rows": [
+   [
+    "France",
+    18044.25,
+    65
+   ],
+   [
+    "Germany",
+    15813.0,
+    50
+   ],
+   [
+    "Japan",
+    8393.75,
+    25
+   ]
+  ]
+ },
+ "features-ols-measure-over-hidden-column": {
+  "hash": "d64f888de3afaf4f180a7fcd38484336f80aeef5",
+  "error": "Query (5, 16) The value for '<oii>Margin</oii>' cannot be determined. Either the column doesn't exist, or there is no current row for this column."
+ },
+ "features-ols-measure-two-levels-over-hidden-column": {
+  "hash": "045b89e126ae46929e4175b843660f58c24dba1f",
+  "error": "Query (5, 40) The value for '<oii>Margin %</oii>' cannot be determined. Either the column doesn't exist, or there is no current row for this column."
+ },
+ "features-ols-row-and-object-one-role": {
+  "hash": "c96ad329d2ac1de54e0107e3ababcd0b876a8259",
+  "columns": [
+   "Store[Store]",
+   "[Total]",
+   "[Sales]",
+   "[Local]"
+  ],
+  "rows": [
+   [
+    null,
+    true,
+    19857.75,
+    19857.75
+   ],
+   [
+    "Lyon Centre",
+    false,
+    11464.0,
+    11464.0
+   ],
+   [
+    "Tokyo Ginza",
+    false,
+    8393.75,
+    8393.75
+   ]
+  ]
+ },
+ "features-ols-switch-measure-over-hidden-column": {
+  "hash": "7c321523d4cea9ad0c0bf2600c2b9e4569bfae22",
+  "error": "Query (5, 31) The value for '<oii>Metric</oii>' cannot be determined. Either the column doesn't exist, or there is no current row for this column."
+ },
+ "features-persp-info-columns-measures": {
+  "hash": "b219207a58b995e27d06db54218980de696f1825",
+  "columns": [
+   "[Perspective]",
+   "[Kind]",
+   "[Object]"
+  ],
+  "rows": [
+   [
+    "Sales Only",
+    "column",
+    "Amount"
+   ],
+   [
+    "Sales Only",
+    "column",
+    "Category"
+   ],
+   [
+    "Sales Only",
+    "column",
+    "Date"
+   ],
+   [
+    "Sales Only",
+    "column",
+    "Product"
+   ],
+   [
+    "Sales Only",
+    "column",
+    "Quantity"
+   ],
+   [
+    "Sales Only",
+    "column",
+    "Subcategory"
+   ],
+   [
+    "Sales Only",
+    "column",
+    "Year"
+   ],
+   [
+    "Sales Only",
+    "measure",
+    "Sales Amount"
+   ],
+   [
+    "Sales Only",
+    "measure",
+    "Total Quantity"
+   ],
+   [
+    "Stores",
+    "column",
+    "City"
+   ],
+   [
+    "Stores",
+    "column",
+    "Country"
+   ],
+   [
+    "Stores",
+    "column",
+    "Store"
+   ],
+   [
+    "Stores",
+    "measure",
+    "Sales Amount"
+   ],
+   [
+    "Stores",
+    "measure",
+    "Sales Local"
+   ]
+  ]
+ },
+ "features-persp-info-perspectives": {
+  "hash": "86612b98cb7d14deedb421b69945d3e15945f4d4",
+  "columns": [
+   "[Perspective]",
+   "[Table]",
+   "[IncludeAll]"
+  ],
+  "rows": [
+   [
+    "Sales Only",
+    "Date",
+    false
+   ],
+   [
+    "Sales Only",
+    "Product",
+    false
+   ],
+   [
+    "Sales Only",
+    "Sales",
+    false
+   ],
+   [
+    "Stores",
+    "Sales",
+    false
+   ],
+   [
+    "Stores",
+    "Store",
+    false
+   ]
+  ]
+ },
+ "features-persp-object-outside-perspective-usable": {
+  "hash": "e2a7c481587b8f10f3eda52955d0b81699f6ac38",
+  "columns": [
+   "[edges]",
+   "[owners]",
+   "[margin]"
+  ],
+  "rows": [
+   [
+    9,
+    4,
+    17127.15
+   ]
+  ]
+ },
+ "features-rls-upn-access-lookup": {
+  "hash": "6153e869dcc6ef5aaeb34570135ab237ff03695b",
+  "columns": [
+   "[stores]",
+   "[access rows]",
+   "[sales]"
+  ],
+  "rows": [
+   [
+    "Tokyo Ginza",
+    1,
+    8393.75
+   ]
+  ]
+ },
+ "features-rls-upn-in-query": {
+  "hash": "ec5bd2635610bc2fe1890f7e476a38f00995a17d",
+  "columns": [
+   "[signed in]",
+   "[owned stores]",
+   "[mapped]",
+   "[custom data empty]"
+  ],
+  "rows": [
+   [
+    true,
+    0,
+    0,
+    true
+   ]
+  ]
+ },
+ "features-rls-upn-not-the-owner-blank": {
+  "hash": "1bdc0013a056e024122e94c633e40d09764e7334",
+  "columns": [
+   "[Store]",
+   "[Owner]"
+  ],
+  "rows": [
+   [
+    "Berlin Mitte",
+    "bob@contoso.com"
+   ],
+   [
+    "Lyon Centre",
+    "*"
+   ],
+   [
+    "Munich Ost",
+    null
+   ],
+   [
+    "Paris Rivoli",
+    "alice@contoso.com"
+   ],
+   [
+    "Tokyo Ginza",
+    "*"
+   ]
+  ]
+ },
+ "features-rls-upn-owner-matrix-visual": {
+  "hash": "0a71ec1420082b6119ab8db6cec06090ff7a26da",
+  "columns": [
+   "Store[Country]",
+   "Store[City]",
+   "[IsGrandTotalRowTotal]",
+   "[IsDM1Total]",
+   "[Sales_Amount]",
+   "[Sales_YTD]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    true,
+    true,
+    19857.75,
+    5983.0
+   ],
+   [
+    "France",
+    null,
+    false,
+    true,
+    11464.0,
+    3673.0
+   ],
+   [
+    "France",
+    "Lyon",
+    false,
+    false,
+    11464.0,
+    3673.0
+   ],
+   [
+    "Japan",
+    null,
+    false,
+    true,
+    8393.75,
+    2310.0
+   ],
+   [
+    "Japan",
+    "Tokyo",
+    false,
+    false,
+    8393.75,
+    2310.0
+   ]
+  ]
+ },
+ "features-rls-upn-owner-stores": {
+  "hash": "0c6514f20eec21343384ee0ba90c86feef131765",
+  "columns": [
+   "Store[Store]",
+   "[Sales]"
+  ],
+  "rows": [
+   [
+    "Lyon Centre",
+    11464.0
+   ],
+   [
+    "Tokyo Ginza",
+    8393.75
+   ]
+  ]
+ },
+ "features-rls-upn-owner-totals": {
+  "hash": "fa96ce6601f50e2ddfb38b92cba32a6ab997ccc6",
+  "columns": [
+   "[stores]",
+   "[all stores]",
+   "[sales]",
+   "[all sales]",
+   "[sales rows]"
+  ],
+  "rows": [
+   [
+    2,
+    2,
+    19857.75,
+    19857.75,
+    42
+   ]
+  ]
+ },
+ "features-rls-upn-signed-in-france": {
+  "hash": "4208b2eba2cbf81d1b351f50650cca6cf69fa32a",
+  "columns": [
+   "Store[City]",
+   "[Total]",
+   "[Sales]",
+   "[Quantity]"
+  ],
+  "rows": [
+   [
+    null,
+    true,
+    18044.25,
+    65
+   ],
+   [
+    "Lyon",
+    false,
+    11464.0,
+    40
+   ],
+   [
+    "Paris",
+    false,
+    6580.25,
+    25
+   ]
+  ]
+ },
+ "features-rls-upn-two-roles-union": {
+  "hash": "2cd9fa1a4f1bdc0bbce4ce866b7c3436e3c4a651",
+  "columns": [
+   "Store[Country]",
+   "Store[Store]",
+   "[Sales]"
+  ],
+  "rows": [
+   [
+    "France",
+    "Lyon Centre",
+    11464.0
+   ],
+   [
+    "France",
+    "Paris Rivoli",
+    6580.25
+   ],
+   [
+    "Japan",
+    "Tokyo Ginza",
+    8393.75
+   ]
+  ]
+ },
+ "features-sortby-calendar-associated-sorted": {
+  "hash": "8f6e1847817bbdcb668b5a3096834b3d04c0ea40",
+  "columns": [
+   "Date[Quarter Name]",
+   "Date[Quarter]",
+   "[Sales]",
+   "[QTD]",
+   "[YTD]"
+  ],
+  "rows": [
+   [
+    "2024 Q1",
+    20241,
+    21177.75,
+    21177.75,
+    21177.75
+   ],
+   [
+    "2024 Q4",
+    20244,
+    2260.0,
+    2260.0,
+    23437.75
+   ],
+   [
+    "2025 Q1",
+    20251,
+    18813.25,
+    18813.25,
+    18813.25
+   ]
+  ]
+ },
+ "features-sortby-color-visual-table": {
+  "hash": "eada5ac194a8bec9f758a4c9f1deaad94a73cf52",
+  "columns": [
+   "Product[Color]",
+   "Product[Color Order]",
+   "[IsGrandTotalRowTotal]",
+   "[Sales_Amount]",
+   "[Total_Quantity]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    true,
+    42251.0,
+    140
+   ],
+   [
+    "Red",
+    1,
+    false,
+    19740.0,
+    40
+   ],
+   [
+    "Blue",
+    2,
+    false,
+    6016.0,
+    40
+   ],
+   [
+    "Black",
+    3,
+    false,
+    15307.0,
+    39
+   ],
+   [
+    "White",
+    4,
+    false,
+    1188.0,
+    21
+   ]
+  ]
+ },
+ "features-sortby-concatenatex-min-firstnonblank": {
+  "hash": "620b2d476c98a87c52a60da65e4e028ac60fd878",
+  "columns": [
+   "[concat]",
+   "[concat by order]",
+   "[min]",
+   "[max]",
+   "[first nonblank]",
+   "[last nonblank]"
+  ],
+  "rows": [
+   [
+    ",Black,Blue,Red,White",
+    "Red,Blue,Black,White,",
+    "Black",
+    "White",
+    "Black",
+    "White"
+   ]
+  ]
+ },
+ "features-sortby-firstnonblank-measure": {
+  "hash": "5f4ff8f7a1114c642b2a1a18d2ce936af9313cea",
+  "columns": [
+   "Date[Year]",
+   "[first]",
+   "[last]",
+   "[first value]"
+  ],
+  "rows": [
+   [
+    2024,
+    "December",
+    "March",
+    2260.0
+   ],
+   [
+    2025,
+    "February",
+    "March",
+    2299.0
+   ]
+  ]
+ },
+ "features-sortby-index-first-last": {
+  "hash": "2ba7a2bc116543582fbee0c09d5f0f43cbee98f8",
+  "columns": [
+   "[first by name]",
+   "[last by name]",
+   "[first default]",
+   "[first day default]"
+  ],
+  "rows": [
+   [
+    "December",
+    "March",
+    "December",
+    "Friday"
+   ]
+  ]
+ },
+ "features-sortby-info-columns": {
+  "hash": "b9ca3d2f82d50faa149699d159258182a1b458b1",
+  "columns": [
+   "[Column]",
+   "[Sort By]"
+  ],
+  "rows": [
+   [
+    "Axis",
+    "Axis Order"
+   ],
+   [
+    "Color",
+    "Color Order"
+   ],
+   [
+    "Day Name",
+    "Day of Week"
+   ],
+   [
+    "Fmt",
+    "Ordinal"
+   ],
+   [
+    "Metric",
+    "Metric Order"
+   ],
+   [
+    "Month Name",
+    "Month Number"
+   ],
+   [
+    "Quarter Name",
+    "Quarter"
+   ],
+   [
+    "Week Name",
+    "Week"
+   ]
+  ]
+ },
+ "features-sortby-offset-previous-month": {
+  "hash": "534f7ebfe97b2ce135113432c658bbc9c476f468",
+  "columns": [
+   "Date[Month Name]",
+   "Date[Month Number]",
+   "[Sales]",
+   "[prev by name]",
+   "[prev by number]"
+  ],
+  "rows": [
+   [
+    "January",
+    1,
+    30369.0,
+    4669.0,
+    null
+   ],
+   [
+    "February",
+    2,
+    4669.0,
+    2260.0,
+    30369.0
+   ],
+   [
+    "March",
+    3,
+    4953.0,
+    30369.0,
+    4669.0
+   ],
+   [
+    "December",
+    12,
+    2260.0,
+    null,
+    4953.0
+   ]
+  ]
+ },
+ "features-sortby-order-by-month-name": {
+  "hash": "94d6aef5f2d5faf81c7fcf708dee30610d4010a8",
+  "columns": [
+   "Date[Month Name]"
+  ],
+  "rows": [
+   [
+    "December"
+   ],
+   [
+    "February"
+   ],
+   [
+    "January"
+   ],
+   [
+    "March"
+   ]
+  ]
+ },
+ "features-sortby-rank-window": {
+  "hash": "9c94a129c62e3f3953f282873a6300655c90528e",
+  "results": [
+   {
+    "columns": [
+     "Date[Month Name]",
+     "[rank by name]",
+     "[rownumber by name]"
+    ],
+    "rows": [
+     [
+      "December",
+      1,
+      1
+     ],
+     [
+      "February",
+      2,
+      2
+     ],
+     [
+      "January",
+      3,
+      3
+     ],
+     [
+      "March",
+      4,
+      4
+     ]
+    ]
+   },
+   {
+    "columns": [
+     "Date[Month Name]",
+     "Date[Month Number]",
+     "[rank by number]"
+    ],
+    "rows": [
+     [
+      "January",
+      1,
+      1
+     ],
+     [
+      "February",
+      2,
+      2
+     ],
+     [
+      "March",
+      3,
+      3
+     ],
+     [
+      "December",
+      12,
+      4
+     ]
+    ]
+   }
+  ]
+ },
+ "features-sortby-rankx": {
+  "hash": "507f4a49bb8a6f79e030868ebb857f6207ebf02f",
+  "columns": [
+   "Date[Day Name]",
+   "[rank text]",
+   "[rank order]"
+  ],
+  "rows": [
+   [
+    "Friday",
+    1,
+    5
+   ],
+   [
+    "Monday",
+    2,
+    1
+   ],
+   [
+    "Saturday",
+    3,
+    6
+   ],
+   [
+    "Sunday",
+    4,
+    7
+   ],
+   [
+    "Thursday",
+    5,
+    4
+   ],
+   [
+    "Tuesday",
+    6,
+    2
+   ],
+   [
+    "Wednesday",
+    7,
+    3
+   ]
+  ]
+ },
+ "features-sortby-start-at-month-name": {
+  "hash": "d0e777bbdddfda38aa19266f08f56f59d5c139a8",
+  "columns": [
+   "Date[Month Name]"
+  ],
+  "rows": [
+   [
+    "January"
+   ],
+   [
+    "March"
+   ]
+  ]
+ },
+ "features-sortby-summarizecolumns-month-name": {
+  "hash": "763e9eb6b296235252d60cd16dc0f7022c03cb43",
+  "results": [
+   {
+    "columns": [
+     "Date[Month Name]",
+     "[Sales]"
+    ],
+    "rows": [
+     [
+      "December",
+      2260.0
+     ],
+     [
+      "February",
+      4669.0
+     ],
+     [
+      "January",
+      30369.0
+     ],
+     [
+      "March",
+      4953.0
+     ]
+    ]
+   },
+   {
+    "columns": [
+     "Date[Month Name]",
+     "Date[Month Number]",
+     "[Sales]"
+    ],
+    "rows": [
+     [
+      "January",
+      1,
+      30369.0
+     ],
+     [
+      "February",
+      2,
+      4669.0
+     ],
+     [
+      "March",
+      3,
+      4953.0
+     ],
+     [
+      "December",
+      12,
+      2260.0
+     ]
+    ]
+   }
+  ]
+ },
+ "features-sortby-topn": {
+  "hash": "9872863f8ec3d056596ed2201d22196818c3d172",
+  "columns": [
+   "[months]",
+   "[days]",
+   "[colors desc]"
+  ],
+  "rows": [
+   [
+    "December,February",
+    "Friday,Monday,Saturday",
+    "Red,White"
+   ]
+  ]
+ },
+ "features-sortby-window-no-orderby-alone": {
+  "hash": "212f77e7c3e8d97925102530f8faea67b0c5428b",
+  "columns": [
+   "Product[Color]",
+   "[rownumber]",
+   "[prev]"
+  ],
+  "rows": [
+   [
+    null,
+    1,
+    null
+   ],
+   [
+    "Black",
+    2,
+    null
+   ],
+   [
+    "Blue",
+    3,
+    "Black"
+   ],
+   [
+    "Red",
+    4,
+    "Blue"
+   ],
+   [
+    "White",
+    5,
+    "Red"
+   ]
+  ]
+ },
+ "features-sortby-window-running": {
+  "hash": "5d8679eadf210a1e8607e485c0aa6ab491275550",
+  "columns": [
+   "Date[Day of Week]",
+   "Date[Day Name]",
+   "[Sales]",
+   "[running by name]",
+   "[running by order]"
+  ],
+  "rows": [
+   [
+    1,
+    "Monday",
+    16900.0,
+    19236.0,
+    16900.0
+   ],
+   [
+    2,
+    "Tuesday",
+    13480.0,
+    37196.0,
+    30380.0
+   ],
+   [
+    3,
+    "Wednesday",
+    5055.0,
+    42251.0,
+    35435.0
+   ],
+   [
+    4,
+    "Thursday",
+    1020.0,
+    23716.0,
+    36455.0
+   ],
+   [
+    5,
+    "Friday",
+    2336.0,
+    2336.0,
+    38791.0
+   ],
+   [
+    6,
+    "Saturday",
+    1852.0,
+    21088.0,
+    40643.0
+   ],
+   [
+    7,
+    "Sunday",
+    1608.0,
+    22696.0,
+    42251.0
+   ]
+  ]
+ }
+}

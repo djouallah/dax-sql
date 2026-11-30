@@ -150,8 +150,9 @@ const castTo = t => (c, args, env) => ir.fn('cast', [s(c, args[0], env), ir.lit(
 
 // DATE(y, m, d) and TIME(h, m, s): out-of-range parts roll over, as in DAX.
 function date(c, args, env) {
-  const a = args.map(x => s(c, x, env));
-  if (a.every(x => x.k === 'lit' && typeof x.v === 'number')) {
+  // Its parts rounded to whole numbers (Power BI: DATE(2024, 2.9, 1.9) is 2024-03-02).
+  const a = args.map(x => whole(s(c, x, env)));
+  if (a.every(x => x.k === 'lit' && typeof x.v === 'number') && a[2].v >= 1 && a[0].v <= 9999) {
     const d = new Date(Date.UTC(a[0].v, a[1].v - 1, a[2].v));
     if (a[0].v >= 1 && a[0].v <= 9999) return dateLit(d.toISOString().slice(0, 10));
   }
@@ -298,7 +299,10 @@ export const scalar = {
   TRUE: () => ir.TRUE, FALSE: () => ir.FALSE, BLANK: blankFn,
   COALESCE: coalesce, DIVIDE: divide, ISBLANK: isBlank, ERROR: error, IFERROR: ifError, ISERROR: () => ir.FALSE,
   ISNUMBER: isType(t => ir.isNum(t) || t === 'datetime'), ISTEXT: isType(t => t === 'string'), ISNONTEXT: isType(t => t !== 'string'),
-  ISLOGICAL: isType(t => t === 'bool'), ISEVEN: plain('iseven', 'bool'), ISODD: plain('isodd', 'bool'),
+  ISLOGICAL: isType(t => t === 'bool'), ISBOOLEAN: isType(t => t === 'bool'), ISSTRING: isType(t => t === 'string'),
+  ISDATETIME: isType(t => t === 'datetime' || t === 'date'), ISINT64: isType(t => t === 'int'), ISINTEGER: isType(t => t === 'int'),
+  ISDOUBLE: isType(t => t === 'double'), ISDECIMAL: isType(t => t === 'decimal'), ISCURRENCY: isType(t => t === 'decimal'),
+  ISNUMERIC: isType(t => ir.isNum(t)), ISEVEN: plain('iseven', 'bool'), ISODD: plain('isodd', 'bool'),
   USERNAME: user, USERPRINCIPALNAME: user,
   // math
   ABS: plain('abs', first, { numeric: true }), SIGN: plain('sign', 'int'), SQRT: plain('sqrt', 'double'), EXP: plain('exp', 'double'),

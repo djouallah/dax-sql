@@ -34,6 +34,8 @@ const column = (fn, type) => (c, args, env) => {
 // type a measure of the expression has, where it is not the expression's; see measureRef).
 const iterator = (fn, type) => (c, args, env) => {
   const { src, row, arg } = overTable(c, args, env);
+  // A sum of logicals is DAX's error (TRUE + TRUE is 2, but not SUMX of them).
+  if (fn === 'sum' && arg.t === 'bool') throw semantic('The function SUMX cannot work with values of type Boolean');
   const x = ir.agg(fn, src, row, arg, type(arg.t));
   return (fn === 'min' || fn === 'max') && arg.t === 'string' ? { ...x, decl: 'variant' } : x;
 };

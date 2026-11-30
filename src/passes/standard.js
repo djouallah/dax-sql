@@ -308,6 +308,14 @@ function compare(o, l, r, pred) {
   if ((l.t === 'string') !== (r.t === 'string') && KIND[l.t] && KIND[r.t]) {
     throw semantic(`comparison operations do not support comparing values of type ${KIND[l.t]} with values of type ${KIND[r.t]}. Consider using the VALUE or FORMAT function to convert one of the values.`);
   }
+  // A date and a number: the date's serial number (days since 1899-12-30) and the number.
+  if (isDate(l.t) && isNum(r.t)) l = serialOf(l);
+  else if (isNum(l.t) && isDate(r.t)) r = serialOf(r);
+  // A logical and a number: DAX's error too (TRUE() = 1 does not compare).
+  if ((l.t === 'bool' && isNum(r.t)) || (isNum(l.t) && r.t === 'bool')) {
+    const [b, n] = l.t === 'bool' ? [l, r] : [r, l];
+    throw semantic(`DAX comparison operations do not support comparing values of type True/False with values of type ${KIND[n.t]}. Consider using the VALUE or FORMAT function to convert one of the values.`);
+  }
   const t = [l.t, r.t].find(y => y !== 'blank' && y !== 'variant') ?? 'int';
   if (l.nn && r.nn) return cond(o, [l, r]);
   const constant = (v, side) => (v.k === 'lit' && v.v !== null ? side : null);
@@ -350,7 +358,15 @@ const halfAway = v => pop('mul', [call('sign', [v], 'double'), call('floor', [po
 const Z0 = lit('1899-12-30 00:00:00', 'datetime');
 const MICRO = lit(86400000000, 'int');
 const serial = v => pop('div', [call('date_diff_microsecond', [Z0, v], 'int'), MICRO], 'double');
-const fromSerial = n => call('add_microseconds', [Z0, cast(call('round', [pop('mul', [n, MICRO], 'double'), int(0)], 'double'), 'int')], 'datetime');
+// A date's serial number, keeping a blank one blank.
+const serialOf = v => serial(v.t === 'date' ? cast(v, 'datetime') : v);
+// Before day zero, a serial number's whole part counts days back and its fraction the time
+// forward (OLE dates: -1.5 is 1899-12-29 12:00): 2 * trunc(n) - n days from day zero.
+const fromSerial = n => {
+  const days = n.k === 'lit' && typeof n.v === 'number' && n.v >= 0 ? n
+    : caseOf([[cond('lt', [n, int(0)]), pop('sub', [pop('mul', [int(2), call('trunc', [n], 'double')], 'double'), n], 'double')]], n, 'double');
+  return call('add_microseconds', [Z0, cast(call('round', [pop('mul', [days, MICRO], 'double'), int(0)], 'double'), 'int')], 'datetime');
+};
 const dow = v => call('extract_dow', [v], 'int');   // Sunday 0 .. Saturday 6
 const tcat = (...xs) => xs.reduce((l, r) => pop('concat', [l, r], 'string', true));
 
@@ -519,7 +535,15 @@ function fn(x) {
       const d = dow(p), monday = call('mod', [pop('add', [d, int(6)], 'int'), int(7)], 'int');
       return caseOf([[cond('eq', [cast(q, 'int'), int(2)]), pop('add', [monday, int(1)], 'int')], [cond('eq', [cast(q, 'int'), int(3)]), monday]], pop('add', [d, int(1)], 'int'), 'int');
     }
-    case 'date': return call('add_days', [call('add_months', [call('make_date', [caseOf([[cond('and', [cond('ge', [cast(p, 'int'), int(0)]), cond('le', [cast(p, 'int'), int(99)])]), pop('add', [cast(p, 'int'), int(1900)], 'int')]], cast(p, 'int'), 'int'), int(1), int(1)], 'date'), pop('sub', [cast(q, 'int'), int(1)], 'int')], 'date'), pop('sub', [cast(s, 'int'), int(1)], 'int')], 'date');
+    // DATE: a year 0 to 99 is 1900 on; months past 12 or before 1 roll into the years around,
+    // days past the month's end into the months after. A day before 1, or a year past 9999, is
+    // DAX's error (Power BI's answers: DATE(2024, 3, 0) and DATE(10000, 1, 1) raise).
+    case 'date': {
+      const y = caseOf([[cond('and', [cond('ge', [cast(p, 'int'), int(0)]), cond('le', [cast(p, 'int'), int(99)])]), pop('add', [cast(p, 'int'), int(1900)], 'int')]], cast(p, 'int'), 'int');
+      const v = call('add_days', [call('add_months', [call('make_date', [y, int(1), int(1)], 'date'), pop('sub', [cast(q, 'int'), int(1)], 'int')], 'date'), pop('sub', [cast(s, 'int'), int(1)], 'int')], 'date');
+      const bad = [...(s.k === 'lit' && s.v >= 1 ? [] : [cond('lt', [cast(s, 'int'), int(1)])]), ...(p.k === 'lit' && p.v <= 9999 ? [] : [cond('gt', [cast(p, 'int'), int(9999)])])];
+      return bad.length ? caseOf(bad.map(b => [b, error("DAX: An argument of function 'DATE' has the wrong data type or the result is too large or too small", 'date')]), v, 'date') : v;
+    }
     // A time is a date and time on day zero; hours, minutes and seconds past a day carry, the
     // day they make dropped.
     case 'time': {
@@ -552,6 +576,10 @@ function fn(x) {
       // forms too: 3/5/2024, March 5, 2024), as each dialect reads it.
       if (to === 'datetime' && p.t === 'string') return p.k === 'lit' && /^\d{4}-\d\d-\d\d([ T]\d\d:\d\d(:\d\d)?)?$/.test(p.v) ? cast(p, to) : DEF.parseDatetime(p);
       if (to === 'string') return asText(p);
+      // A date as a number is its serial number (days since 1899-12-30, the time a fraction of
+      // one); a number as a date the date of that serial number.
+      if (isDate(p.t) && isNum(to)) return to === 'double' ? serialOf(p) : cast(serialOf(p), to);
+      if (to === 'datetime' && isNum(p.t)) return fromSerial(p);
       return ['int', 'double', 'decimal', 'bool', 'datetime'].includes(to) ? cast(p, to) : keep();
     }
     case 'add_interval': {

@@ -5,6 +5,18 @@ import * as ir from '../ir.js';
 import { Ctx } from '../context.js';
 import { semantic, unsupported } from '../errors.js';
 import { unitArg } from './scalar.js';
+import * as K from './calendar.js';
+
+// A function that takes a calendar in place of its dates (argument `i`) does what calendar.js
+// says with one; `classic` with a date column (null: only a calendar, the week functions).
+function cal(classic, calendar, i = 0) {
+  return (c, args, env, ast) => {
+    const k = K.calendarArg(c, args[i], env);
+    if (k) return calendar(c, k, args, env, ast);
+    if (!classic) throw semantic(`${ast.fn} needs a calendar (calendar-based time intelligence)`);
+    return classic(c, args, env, ast);
+  };
+}
 
 // The dates argument: a date column or a table of dates. A column is
 // CALCULATETABLE(DISTINCT(column)), as DAX reads it: in a row context, the context
@@ -208,21 +220,39 @@ function calendarAuto(c, args, env) {
 
 export const table = {
   CALENDARAUTO: calendarAuto,
-  DATESYTD: toDate('year'), DATESQTD: toDate('quarter'), DATESMTD: toDate('month'),
-  DATESBETWEEN: datesBetween, DATESINPERIOD: datesInPeriod, DATEADD: dateAdd, SAMEPERIODLASTYEAR: dateAdd,
-  PARALLELPERIOD: parallelPeriod,
-  PREVIOUSDAY: period('day', -1, 'first'), PREVIOUSMONTH: period('month', -1, 'first'),
-  PREVIOUSQUARTER: period('quarter', -1, 'first'), PREVIOUSYEAR: period('year', -1, 'first'),
-  NEXTDAY: period('day', 1, 'last'), NEXTMONTH: period('month', 1, 'last'),
-  NEXTQUARTER: period('quarter', 1, 'last'), NEXTYEAR: period('year', 1, 'last'),
-  STARTOFMONTH: edge('month', 'start'), STARTOFQUARTER: edge('quarter', 'start'), STARTOFYEAR: edge('year', 'start'),
-  ENDOFMONTH: edge('month', 'end'), ENDOFQUARTER: edge('quarter', 'end'), ENDOFYEAR: edge('year', 'end'),
-  FIRSTDATE: edge(null, 'start'), LASTDATE: edge(null, 'end'),
+  DATESYTD: cal(toDate('year'), K.toDate('year', 'DATESYTD')), DATESQTD: cal(toDate('quarter'), K.toDate('quarter', 'DATESQTD')),
+  DATESMTD: cal(toDate('month'), K.toDate('month', 'DATESMTD')), DATESWTD: cal(null, K.toDate('week', 'DATESWTD')),
+  DATESBETWEEN: cal(datesBetween, K.datesBetween), DATESINPERIOD: cal(datesInPeriod, K.datesInPeriod),
+  DATEADD: cal(dateAdd, K.dateAdd), SAMEPERIODLASTYEAR: cal(dateAdd, K.dateAdd),
+  PARALLELPERIOD: cal(parallelPeriod, K.parallelPeriod),
+  PREVIOUSDAY: cal(period('day', -1, 'first'), K.period('day', -1, 'PREVIOUSDAY')),
+  PREVIOUSWEEK: cal(null, K.period('week', -1, 'PREVIOUSWEEK')),
+  PREVIOUSMONTH: cal(period('month', -1, 'first'), K.period('month', -1, 'PREVIOUSMONTH')),
+  PREVIOUSQUARTER: cal(period('quarter', -1, 'first'), K.period('quarter', -1, 'PREVIOUSQUARTER')),
+  PREVIOUSYEAR: cal(period('year', -1, 'first'), K.period('year', -1, 'PREVIOUSYEAR')),
+  NEXTDAY: cal(period('day', 1, 'last'), K.period('day', 1, 'NEXTDAY')),
+  NEXTWEEK: cal(null, K.period('week', 1, 'NEXTWEEK')),
+  NEXTMONTH: cal(period('month', 1, 'last'), K.period('month', 1, 'NEXTMONTH')),
+  NEXTQUARTER: cal(period('quarter', 1, 'last'), K.period('quarter', 1, 'NEXTQUARTER')),
+  NEXTYEAR: cal(period('year', 1, 'last'), K.period('year', 1, 'NEXTYEAR')),
+  STARTOFWEEK: cal(null, K.edge('week', 'start', 'STARTOFWEEK')), ENDOFWEEK: cal(null, K.edge('week', 'end', 'ENDOFWEEK')),
+  STARTOFMONTH: cal(edge('month', 'start'), K.edge('month', 'start', 'STARTOFMONTH')),
+  STARTOFQUARTER: cal(edge('quarter', 'start'), K.edge('quarter', 'start', 'STARTOFQUARTER')),
+  STARTOFYEAR: cal(edge('year', 'start'), K.edge('year', 'start', 'STARTOFYEAR')),
+  ENDOFMONTH: cal(edge('month', 'end'), K.edge('month', 'end', 'ENDOFMONTH')),
+  ENDOFQUARTER: cal(edge('quarter', 'end'), K.edge('quarter', 'end', 'ENDOFQUARTER')),
+  ENDOFYEAR: cal(edge('year', 'end'), K.edge('year', 'end', 'ENDOFYEAR')),
+  FIRSTDATE: cal(edge(null, 'start'), K.edge(null, 'start', 'FIRSTDATE')), LASTDATE: cal(edge(null, 'end'), K.edge(null, 'end', 'LASTDATE')),
 };
 
 export const scalar = {
-  TOTALYTD: total('DATESYTD'), TOTALQTD: total('DATESQTD'), TOTALMTD: total('DATESMTD'),
-  CLOSINGBALANCEMONTH: balance('month', 'closing'), CLOSINGBALANCEQUARTER: balance('quarter', 'closing'),
-  CLOSINGBALANCEYEAR: balance('year', 'closing'), OPENINGBALANCEMONTH: balance('month', 'opening'),
-  OPENINGBALANCEQUARTER: balance('quarter', 'opening'), OPENINGBALANCEYEAR: balance('year', 'opening'),
+  TOTALYTD: total('DATESYTD'), TOTALQTD: total('DATESQTD'), TOTALMTD: total('DATESMTD'), TOTALWTD: total('DATESWTD'),
+  CLOSINGBALANCEWEEK: cal(null, K.balance('week', 'closing', 'CLOSINGBALANCEWEEK'), 1),
+  OPENINGBALANCEWEEK: cal(null, K.balance('week', 'opening', 'OPENINGBALANCEWEEK'), 1),
+  CLOSINGBALANCEMONTH: cal(balance('month', 'closing'), K.balance('month', 'closing', 'CLOSINGBALANCEMONTH'), 1),
+  CLOSINGBALANCEQUARTER: cal(balance('quarter', 'closing'), K.balance('quarter', 'closing', 'CLOSINGBALANCEQUARTER'), 1),
+  CLOSINGBALANCEYEAR: cal(balance('year', 'closing'), K.balance('year', 'closing', 'CLOSINGBALANCEYEAR'), 1),
+  OPENINGBALANCEMONTH: cal(balance('month', 'opening'), K.balance('month', 'opening', 'OPENINGBALANCEMONTH'), 1),
+  OPENINGBALANCEQUARTER: cal(balance('quarter', 'opening'), K.balance('quarter', 'opening', 'OPENINGBALANCEQUARTER'), 1),
+  OPENINGBALANCEYEAR: cal(balance('year', 'opening'), K.balance('year', 'opening', 'OPENINGBALANCEYEAR'), 1),
 };

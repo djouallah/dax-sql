@@ -91,6 +91,24 @@ function catalog(model) {
   }
   cat.properties = [];
   for (const c of cat.columns) for (const p of c.def.extendedProperties ?? []) cat.properties.push({ id: id(), column: c, ...p });
+  // Calendars (calendar-based time intelligence): each a table's, its groups of columns by time
+  // unit (TOM's TimeUnit; 0 the time-related columns), each column of a group referenced.
+  cat.calendars = []; cat.calendarGroups = []; cat.calendarRefs = [];
+  for (const T of cat.tables) for (const kd of T.def.calendars ?? []) {
+    const K = { id: id(), table: T, name: kd.name, def: kd };
+    cat.calendars.push(K);
+    for (const g of kd.groups ?? []) {
+      const G = { id: id(), calendar: K, unit: TIME_UNIT[lc(g.unit ?? '')] ?? 0 };
+      cat.calendarGroups.push(G);
+      const ref = (name, primary) => {
+        const col = T.columns.find(x => x.kind !== 'rownumber' && lc(x.name) === lc(name));
+        if (col) cat.calendarRefs.push({ id: id(), group: G, column: col, primary });
+      };
+      if (g.primary) ref(g.primary, true);
+      for (const n of g.associated ?? []) ref(n, false);
+      for (const n of g.columns ?? []) ref(n, false);
+    }
+  }
   catalogs.set(model.tables, cat);
   return cat;
 }
@@ -172,6 +190,12 @@ const partitionsRows = cat => cat.tables.map(T => {
   };
 });
 
+const TIME_UNIT = Object.fromEntries(['', 'year', 'semester', 'semesterofyear', 'quarter', 'quarterofyear', 'quarterofsemester',
+  'month', 'monthofyear', 'monthofsemester', 'monthofquarter', 'week', 'weekofyear', 'weekofsemester', 'weekofquarter',
+  'weekofmonth', 'date', 'dayofyear', 'dayofsemester', 'dayofquarter', 'dayofmonth', 'dayofweek'].map((u, i) => [u, i]));
+const calendarsRows = cat => cat.calendars.map(K => ({ ID: K.id, TableID: K.table.id, Name: K.name, Description: K.def.description ?? null }));
+const calendarGroupsRows = cat => cat.calendarGroups.map(G => ({ ID: G.id, CalendarID: G.calendar.id, TimeUnit: G.unit }));
+const calendarRefsRows = cat => cat.calendarRefs.map(R => ({ ID: R.id, CalendarColumnGroupID: R.group.id, ColumnID: R.column.id, IsPrimaryColumn: R.primary }));
 const hierarchiesRows = cat => cat.columns.map(col => ({ ID: col.hierarchy, ColumnID: col.id, State: 1 }));
 const propertiesRows = cat => cat.properties.map(p => ({
   ID: p.id, ObjectID: p.column.id, ObjectType: 4, Name: p.name, Type: p.type === 'json' ? 1 : 0, Value: propValue(p),
@@ -243,7 +267,8 @@ const TABLE_ARGS = new Set(['ALL', 'ALLEXCEPT', 'ALLNOBLANKROW', 'ALLSELECTED', 
   'SAMEPERIODLASTYEAR', 'DATEADD', 'PARALLELPERIOD', 'DATESINPERIOD', 'DATESBETWEEN', 'PREVIOUSDAY', 'PREVIOUSMONTH', 'PREVIOUSQUARTER',
   'PREVIOUSYEAR', 'NEXTDAY', 'NEXTMONTH', 'NEXTQUARTER', 'NEXTYEAR', 'STARTOFMONTH', 'STARTOFQUARTER', 'STARTOFYEAR', 'ENDOFMONTH',
   'ENDOFQUARTER', 'ENDOFYEAR', 'FIRSTDATE', 'LASTDATE', 'OPENINGBALANCEMONTH', 'OPENINGBALANCEQUARTER', 'OPENINGBALANCEYEAR',
-  'CLOSINGBALANCEMONTH', 'CLOSINGBALANCEQUARTER', 'CLOSINGBALANCEYEAR']);
+  'CLOSINGBALANCEMONTH', 'CLOSINGBALANCEQUARTER', 'CLOSINGBALANCEYEAR', 'DATESWTD', 'TOTALWTD', 'PREVIOUSWEEK', 'NEXTWEEK',
+  'STARTOFWEEK', 'ENDOFWEEK', 'OPENINGBALANCEWEEK', 'CLOSINGBALANCEWEEK']);
 const COLUMN_SCANS = new Set(['SUM', 'AVERAGE', 'AVERAGEA', 'COUNT', 'COUNTA', 'COUNTBLANK', 'DISTINCTCOUNT', 'DISTINCTCOUNTNOBLANK',
   'PRODUCT', 'MEDIAN', 'STDEV.S', 'STDEV.P', 'VAR.S', 'VAR.P', 'PERCENTILE.INC', 'PERCENTILE.EXC']);
 const ITERATORS = new Set(['SUMX', 'AVERAGEX', 'MINX', 'MAXX', 'COUNTX', 'COUNTAX', 'PRODUCTX', 'MEDIANX', 'STDEVX.S', 'STDEVX.P',
@@ -450,9 +475,9 @@ const FUNCTIONS = {
   'INFO.RELATEDCOLUMNDETAILS': ['ID:i ColumnID:i ModifiedTime:d'],
   'INFO.CHANGEDPROPERTIES': ['ID:i ObjectID:i ObjectType:i Property:s'],
   'INFO.EXCLUDEDARTIFACTS': ['ID:i ObjectID:i ObjectType:i ArtifactType:i Reference:s'],
-  'INFO.CALENDARS': ['ID:i TableID:i Name:s Description:s ModifiedTime:d LineageTag:s SourceLineageTag:s', null, { level: 1701 }],
-  'INFO.CALENDARCOLUMNGROUPS': ['ID:i CalendarID:i TimeUnit:i ModifiedTime:d', null, { level: 1701 }],
-  'INFO.CALENDARCOLUMNREFERENCES': ['ID:i CalendarColumnGroupID:i ColumnID:i IsPrimaryColumn:b ModifiedTime:d', null, { level: 1701 }],
+  'INFO.CALENDARS': ['ID:i TableID:i Name:s Description:s ModifiedTime:d LineageTag:s SourceLineageTag:s', calendarsRows, { level: 1701 }],
+  'INFO.CALENDARCOLUMNGROUPS': ['ID:i CalendarID:i TimeUnit:i ModifiedTime:d', calendarGroupsRows, { level: 1701 }],
+  'INFO.CALENDARCOLUMNREFERENCES': ['ID:i CalendarColumnGroupID:i ColumnID:i IsPrimaryColumn:b ModifiedTime:d', calendarRefsRows, { level: 1701 }],
   'INFO.USERDEFINEDFUNCTIONS': ['ID:i ModelID:i Name:s Description:s Expression:s IsHidden:b State:i ErrorMessage:s ModifiedTime:d StructureModifiedTime:d LineageTag:s SourceLineageTag:s', null, { level: 1702 }],
   'INFO.TABLESTORAGES': ['ID:i TableID:i Name:s Version:i Settings:i RIViolationCount:i'],
   'INFO.COLUMNSTORAGES': ['ID:i ColumnID:i Name:s StoragePosition:i DictionaryStorageID:i Settings:i ColumnFlags:i Collation:s OrderByColumn:s Locale:i BinaryCharacters:i Statistics_DistinctStates:i Statistics_MinDataID:i Statistics_MaxDataID:i Statistics_OriginalMinSegmentDataID:i Statistics_RLESortOrder:i Statistics_RowCount:i Statistics_HasNulls:b Statistics_RLERuns:i Statistics_OthersRLERuns:i Statistics_Usage:i Statistics_DBType:i Statistics_XMType:i Statistics_CompressionType:i Statistics_CompressionParam:i Statistics_EncodingHint:i'],

@@ -718,8 +718,10 @@ export class Compiler {
         // A filter on a date table's date removes the filters on the rest of that table. One
         // on a calculation group's name does not remove the one on its ordinal: grouped by
         // both, the row's ordinal stays, and the item applied follows the name (selection).
-        if (isDateKey(this.model, c)) for (const x of c.table.columns) replaced.add(x);
+        // A calendar's dates clear what the calendar says (f.clears), not the whole table.
+        if (!f.clears && isDateKey(this.model, c)) for (const x of c.table.columns) replaced.add(x);
       }
+      if (f.clears) for (const x of f.clears) replaced.add(x);
     }
     if (replaced.size) ctx = ctx.remove(c => replaced.has(c));
     for (const { filter: f } of filters) ctx = ctx.add(f);
@@ -784,6 +786,8 @@ export class Compiler {
       if (c.lineage && !cols.includes(c.lineage)) { cols.push(c.lineage); idx.push(i); }
     });
     if (!cols.length) return null;
+    // A calendar function's dates (functions/calendar.js) clear the calendar's columns.
+    if (t.calendarClears) return { kind: 'rel', cols, src: t, idx, base: null, clears: t.calendarClears, calendar: t.calendar };
     return { kind: 'rel', cols, src: t, idx, base: null };
   }
 

@@ -281,6 +281,9 @@ class Parser {
       // ORDERBY's order: ASC or DESC, then BLANKS FIRST, BLANKS LAST or BLANKS DEFAULT.
       if (!t.q && (up === 'ASC' || up === 'DESC' || up === 'BLANKS')) {
         const blanks = up === 'BLANKS' ? t : this.tok?.t === 'id' && !this.tok.q && this.tok.v.toUpperCase() === 'BLANKS' ? this.tok : null;
+        // BLANKS alone is a name: DATEADD's truncation (BLANKS or ANCHORED).
+        const order = w => w?.t === 'id' && !w.q && ['FIRST', 'LAST', 'DEFAULT'].includes(w.v.toUpperCase());
+        if (blanks === t && !order(this.tok)) return { k: 'name', name: t.v, pos };
         if (blanks) {
           if (blanks !== t) this.i++;
           const w = this.tok;

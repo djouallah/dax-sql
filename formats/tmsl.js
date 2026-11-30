@@ -63,6 +63,9 @@ function table(t) {
     const sql = ossieSql(m);
     return { name: m.name, dax: text(m.expression), formatString: m.formatString ?? null, ...(sql != null ? { sql } : {}), ...shown(m) };
   });
+  if (t.calendars?.length) out.calendars = t.calendars.map(k => ({ name: k.name,
+    groups: (k.calendarColumnGroups ?? []).map(g => ({ unit: g.timeUnit ?? null, primary: g.primaryColumn ?? null,
+      associated: g.associatedColumns ?? [], columns: g.columns ?? [] })) }));
   const g = t.calculationGroup;
   if (g) out.calculationGroup = {
     precedence: g.precedence ?? 0,

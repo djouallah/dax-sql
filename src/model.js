@@ -26,7 +26,10 @@
 //       measures: [{ name (required), dax (required), formatString, hidden, description,
 //         displayFolder }],
 //       calculationGroup: { precedence, items: [{ name, ordinal, dax, formatString }],
-//         multipleOrEmpty, noSelection } }],
+//         multipleOrEmpty, noSelection },
+//       calendars: [{ name (required), groups: [{ unit (year, quarter, month, week, date,
+//         quarterOfYear, monthOfYear, ...; none: time-related columns), primary, associated: [],
+//         columns: [] }] }] (calendar-based time intelligence: columns of the table, by name) }],
 //     relationships: [{ name, from: { table, column }, to: { table, column } (required),
 //       active (true), crossFilter: single|both (single), fromCardinality: many|one (many),
 //       toCardinality: many|one (one), assumeIntegrity, securityFilter: single|both|none }],
@@ -41,6 +44,34 @@ import { semantic } from './errors.js';
 const TYPES = new Set(['string', 'int', 'double', 'decimal', 'datetime', 'bool', 'variant']);
 
 const lc = s => String(s).toLowerCase();
+
+// A calendar (calendar-based time intelligence): its units, each with its primary column and
+// those associated with it (the same unit: Month Name with Month), and its time-related
+// columns. `unitOf` is the unit a column has in any calendar of its table (a filter on it
+// is at that unit, whichever calendar a function uses).
+const UNITS = new Set(['year', 'quarter', 'month', 'week', 'date', 'quarterOfYear', 'monthOfQuarter', 'monthOfYear',
+  'weekOfQuarter', 'weekOfMonth', 'weekOfYear', 'dayOfYear', 'dayOfQuarter', 'dayOfMonth', 'dayOfWeek']);
+function calendarOf(k, table) {
+  if (typeof k?.name !== 'string' || !k.name) throw semantic(`a calendar of '${table.name}' has no name`);
+  const col = n => {
+    const c = table.colMap.get(lc(n));
+    if (!c) throw semantic(`calendar '${k.name}': '${table.name}' has no column [${n}]`);
+    return c;
+  };
+  const units = new Map(), related = [];
+  for (const g of k.groups ?? []) {
+    if (!g.unit) { related.push(...(g.columns ?? []).map(col)); continue; }
+    const unit = [...UNITS].find(u => lc(u) === lc(g.unit));
+    if (!unit) throw semantic(`calendar '${k.name}': no time unit ${g.unit}`);
+    if (!g.primary) throw semantic(`calendar '${k.name}': the ${unit} unit has no primary column`);
+    units.set(unit, { primary: col(g.primary), cols: [col(g.primary), ...(g.associated ?? []).map(col)] });
+  }
+  table.unitOf ??= new Map();
+  table.timeRelated ??= new Set();
+  for (const [u, { cols }] of units) for (const c of cols) if (!table.unitOf.has(c)) table.unitOf.set(c, u);
+  for (const c of related) table.timeRelated.add(c);
+  return { name: k.name, table, units, related };
+}
 
 export class Model {
   constructor(model) {
@@ -59,6 +90,7 @@ export class Model {
     this.description = model.description ?? null;
     this.tables = new Map();
     this.measures = new Map();
+    this.calendars = new Map();
     for (const t of model.tables) this.addTable(t);
     this.relationships = (model.relationships ?? []).map((r, i) => this.relationship(r, i));
     // Calculation groups, the one with the highest precedence first (it is applied outermost).
@@ -104,6 +136,11 @@ export class Model {
       table.key = null;
     }
     if (t.calculationGroup) table.calcGroup = calcGroupOf(t.calculationGroup, table);
+    table.calendars = (t.calendars ?? []).map(k => calendarOf(k, table));
+    for (const k of table.calendars) {
+      if (this.calendars.has(lc(k.name))) throw semantic(`the model has two calendars '${k.name}'`);
+      this.calendars.set(lc(k.name), k);
+    }
     this.tables.set(lc(t.name), table);
     for (const ms of t.measures ?? []) this.addMeasure(table, ms.name, ms.dax, ms.formatString, ms.sql, ms);
     return table;
@@ -152,6 +189,7 @@ export class Model {
   // compilation of the same model, in a callback of this one, does not see it.
   visible(c) { return c && c.owner && c.owner !== this ? null : c ?? null; }
   measure(name) { return this.measures.get(lc(name)) ?? null; }
+  calendar(name) { return this.calendars.get(lc(name)) ?? null; }
 
   // A copy for one query: DEFINE MEASURE adds to it, not to the model. With `hidden` (object-level
   // security: { tables, columns }, Sets), the names a query writes do not reach what it hides: a

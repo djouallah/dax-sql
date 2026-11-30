@@ -22,6 +22,15 @@ export class DuckDBDialect extends Dialect {
   materialized = 'MATERIALIZED ';
 
   type(t) { return t === 'double' ? 'DOUBLE' : super.type(t); }
+  // A double to a whole number half away from zero, as DAX converts one (CONVERT(2.5, INTEGER)
+  // is 3, of -0.5 -1): DuckDB's cast takes a half to the even number.
+  cast(sql, t, from) { return t === 'int' && from === 'double' ? `CAST(round(${sql}) AS BIGINT)` : super.cast(sql, t); }
+  // A number with a fraction as a DOUBLE (0.1e0): DuckDB reads 0.1 as a DECIMAL, its sums exact
+  // (0.1 + 0.2 = 0.3, which DAX's doubles are not).
+  literal(v, t) {
+    if (typeof v === 'number' && t === 'double' && !Number.isInteger(v)) { const s = this.num(v); return /e/i.test(s) ? s : `${s}e0`; }
+    return super.literal(v, t);
+  }
   textSortKey(sql, culture) {
     const locale = this.str(culture.replaceAll('-', '_')), text = `lower(CAST(${sql} AS VARCHAR))`;
     // Word sorting ignores hyphens and apostrophes at the primary level. Prefer the
@@ -163,7 +172,7 @@ export class DuckDBDialect extends Dialect {
       case 'date_serial': return dateSerial(x);
       case 'serial_date': return serialDate(x);
       // dates
-      case 'date': return `CAST(make_date(CAST(${x} AS BIGINT), 1, 1) + to_months(CAST(${y} AS INTEGER) - 1) + to_days(CAST(${z} AS INTEGER) - 1) AS DATE)`;
+      case 'date': return `CAST(make_date(CAST(${x} AS BIGINT), 1, 1) + to_months(CAST(round(${y}) AS INTEGER) - 1) + to_days(CAST(round(${z}) AS INTEGER) - 1) AS DATE)`;
       // A time is a date and time on day zero (1899-12-30), as in DAX.
       // Hours past 23, minutes and seconds past 59 carry, and the day they make is dropped.
       case 'time': return `(TIMESTAMP '1899-12-30' + to_microseconds(CAST(round(((CAST(${x} AS BIGINT) * 3600 + CAST(${y} AS BIGINT) * 60 + CAST(${z} AS DOUBLE)) % 86400) * 1000000) AS BIGINT)))`;
@@ -178,7 +187,7 @@ export class DuckDBDialect extends Dialect {
       case 'weeknum': return `CASE WHEN CAST(${y} AS INTEGER) = 21 THEN weekofyear(${x})
         WHEN CAST(${y} AS INTEGER) = 2 THEN CAST(floor((dayofyear(${x}) - 1 + isodow(make_date(year(${x}), 1, 1)) - 1) / 7) + 1 AS BIGINT)
         ELSE CAST(floor((dayofyear(${x}) - 1 + dayofweek(make_date(year(${x}), 1, 1))) / 7) + 1 AS BIGINT) END`;
-      case 'eomonth': return `last_day(${x} + to_months(CAST(${y} AS INTEGER)))`;
+      case 'eomonth': return `last_day(${x} + to_months(CAST(round(${y}) AS INTEGER)))`;
       case 'add_interval': {
         const u = unit(z);
         // A date moved by days or months stays a DATE (DATE + INTERVAL is a TIMESTAMP, and a
@@ -186,7 +195,7 @@ export class DuckDBDialect extends Dialect {
         const asDate = v => (nodes[0]?.t === 'date' ? `CAST(${v} AS DATE)` : v);
         if (u === 'DAY') return asDate(`(${x} + to_days(CAST(${y} AS INTEGER)))`);
         if (u === 'WEEK') return asDate(`(${x} + to_days(7 * CAST(${y} AS INTEGER)))`);
-        if (u === 'MONTH' || u === 'QUARTER' || u === 'YEAR') return asDate(`(${x} + to_months(${u === 'YEAR' ? 12 : u === 'QUARTER' ? 3 : 1} * CAST(${y} AS INTEGER)))`);
+        if (u === 'MONTH' || u === 'QUARTER' || u === 'YEAR') return asDate(`(${x} + to_months(${u === 'YEAR' ? 12 : u === 'QUARTER' ? 3 : 1} * CAST(round(${y}) AS INTEGER)))`);
         return `(${x} + INTERVAL (${y}) ${u})`;
       }
       case 'datediff': {

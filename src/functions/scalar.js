@@ -370,7 +370,7 @@ export const scalar = {
   ISLOGICAL: isType(t => t === 'bool'), ISBOOLEAN: isType(t => t === 'bool'), ISSTRING: isType(t => t === 'string'),
   ISDATETIME: isType(t => t === 'datetime' || t === 'date'), ISINT64: isType(t => t === 'int'), ISINTEGER: isType(t => t === 'int'),
   ISDOUBLE: isType(t => t === 'double'), ISDECIMAL: isType(t => t === 'decimal'), ISCURRENCY: isType(t => t === 'decimal'),
-  ISNUMERIC: isType(t => ir.isNum(t)), ISEVEN: plain('iseven', 'bool'), ISODD: plain('isodd', 'bool'),
+  ISNUMERIC: isType(t => ir.isNum(t)), ISEVEN: plain('iseven', 'bool', { strict: false, nn: true }), ISODD: plain('isodd', 'bool', { strict: false, nn: true }),
   USERNAME: user, USERPRINCIPALNAME: user,
   // math
   ABS: plain('abs', first, { numeric: true }), SIGN: plain('sign', 'int'), SQRT: domain('sqrt', x => ir.op('lt', x, ir.lit(0))),

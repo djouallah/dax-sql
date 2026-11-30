@@ -579,8 +579,11 @@ function fn(x) {
       }
       return caseOf([[cond('eq', [coalesce(d, lit(0, 'int')), lit(0, 'int')]), zero]], pop('div', [signed, lit(10000, 'int')], 'double'), 'double');
     }
+    // The number rounded to a whole one, a blank as 0 (Power BI: ISEVEN(2.9) is false,
+    // ISEVEN(BLANK()) true).
     case 'iseven': case 'isodd': {
-      const n = cast(call('trunc', [p], 'double'), 'int');
+      const v = coalesce(p, lit(0, 'int'));
+      const n = p.t === 'int' ? v : cast(halfAway(cast(v, 'double')), 'int');
       return cond(x.name === 'iseven' ? 'eq' : 'ne', [call('mod', [n, lit(2, 'int')], 'int'), lit(0, 'int')]);
     }
     case 'abs': case 'sign': case 'sqrt': case 'exp': case 'ln': case 'log10': case 'power': return call(x.name, a, x.t);
@@ -664,7 +667,8 @@ function fn(x) {
     case 'pathcontains': return coalesce(cond('gt', [call('strpos', [tcat(lit('|', 'string'), pop('nullif', [T(0), lit('', 'string')], 'string'), lit('|', 'string')), tcat(lit('|', 'string'), T(1), lit('|', 'string'))], 'int'), int(0)]), lit(false, 'bool'));
     case 'weekday': {
       const d = dow(p), monday = call('mod', [pop('add', [d, int(6)], 'int'), int(7)], 'int');
-      return caseOf([[cond('eq', [cast(q, 'int'), int(2)]), pop('add', [monday, int(1)], 'int')], [cond('eq', [cast(q, 'int'), int(3)]), monday]], pop('add', [d, int(1)], 'int'), 'int');
+      // (11: Monday 1 to Sunday 7, as 2: Power BI's WEEKDAY(DATE(2024, 1, 1), 11) is 1.)
+      return caseOf([[cond('or', [cond('eq', [cast(q, 'int'), int(2)]), cond('eq', [cast(q, 'int'), int(11)])]), pop('add', [monday, int(1)], 'int')], [cond('eq', [cast(q, 'int'), int(3)]), monday]], pop('add', [d, int(1)], 'int'), 'int');
     }
     // DATE: a year below 100 is that many years after 1900 (DATE(-1, 1, 1) is 1899-01-01); months past 12 or before 1 roll into the years around,
     // days past the month's end into the months after. A day before 1, or a year past 9999, is
@@ -717,7 +721,13 @@ function fn(x) {
       const to = q?.v;
       // Text as a date: an ISO literal (YYYY-MM-DD) a cast; else parse_datetime (DAX's en-US
       // forms too: 3/5/2024, March 5, 2024), as each dialect reads it.
-      if (to === 'datetime' && p.t === 'string') return p.k === 'lit' && /^\d{4}-\d\d-\d\d([ T]\d\d:\d\d(:\d\d)?)?$/.test(p.v) ? cast(p, to) : DEF.parseDatetime(p);
+      // A literal of a day no month has (2024-02-30) is DAX's error, as the conversion raises it
+      // (Power BI: ISERROR(DATEVALUE("2024-02-30")) is true).
+      if (to === 'datetime' && p.t === 'string' && p.k === 'lit' && /^\d{4}-\d\d-\d\d([ T]\d\d:\d\d(:\d\d)?)?$/.test(p.v)) {
+        const [y, m, d] = p.v.slice(0, 10).split('-').map(Number), day = new Date(Date.UTC(y, m - 1, d));
+        return day.getUTCMonth() === m - 1 && day.getUTCDate() === d ? cast(p, to) : error(`DAX: cannot convert the text '${p.v}' to a date`, 'datetime');
+      }
+      if (to === 'datetime' && p.t === 'string') return DEF.parseDatetime(p);
       if (to === 'string') return asText(p);
       // A date as a number is its serial number (days since 1899-12-30, the time a fraction of
       // one); a number as a date the date of that serial number.

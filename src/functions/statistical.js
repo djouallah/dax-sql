@@ -82,40 +82,93 @@ function endValue(desc) {
   };
 }
 
-// One predictor: center the paired observations before forming the normal equations. This
-// avoids subtracting two large raw second moments for data far from zero.
-function linestX(c, args, env) {
-  const flag = args[3];
-  const boolCall = flag?.k === 'call' && /^(TRUE|FALSE)$/.test(flag.fn) && !flag.args.length;
-  if (args.length > 4 || (args.length === 4 && flag.k !== 'bool' && !boolCall))
-    throw unsupported('LINESTX with multiple predictors or a nonliteral intercept flag');
-  arity('LINESTX', args, 3, 4);
-  const intercept = boolCall ? flag.fn === 'TRUE' : flag?.v ?? true;
-  const src = c.table(args[0], env), row = ir.rowOf(src), inner = c.iter(env, row);
-  const pairs = ir.project(src, row, [item('x', dbl(c.scalar(args[2], inner))), item('y', dbl(c.scalar(args[1], inner)))]);
-  const p = ir.rowOf(pairs), data = ir.filter(pairs, p, ir.op('and', nonblank(ir.col(p, 0)), nonblank(ir.col(p, 1))));
-  const r = ir.rowOf(data), x = ir.col(r, 0), y = ir.col(r, 1);
+// An intercept flag: a constant TRUE or FALSE (undefined: none given, or not a constant).
+function flagOf(a) {
+  if (a?.k === 'bool') return a.v;
+  if (a?.k === 'call' && /^(TRUE|FALSE)$/.test(a.fn) && !a.args.length) return a.fn === 'TRUE';
+}
+
+// Least squares of y over the predictors xs, the rows where none is blank. Center the
+// observations before forming the normal equations (avoids subtracting two large raw second
+// moments for data far from zero); solve them by the cofactors of their matrix (Cramer).
+function regression(src, row, y, xs, intercept) {
+  const k = xs.length;
+  const pairs = ir.project(src, row, [...xs.map((x, i) => item(`x${i}`, dbl(x))), item('y', dbl(y))]);
+  const p = ir.rowOf(pairs), kept = pairs.cols.map((_, i) => nonblank(ir.col(p, i)));
+  const data = ir.filter(pairs, p, kept.reduce((a, b) => ir.op('and', a, b)));
+  const r = ir.rowOf(data), X = xs.map((_, i) => ir.col(r, i)), Y = ir.col(r, k);
   const agg = (f, e, t = 'double') => ir.agg(f, data, r, e, t);
   const zero = ir.lit(0, 'double');
-  const mx = intercept ? agg('avg', x) : zero, my = intercept ? agg('avg', y) : zero;
-  const sub = (a, b) => ir.op('sub', a, b), mul = (a, b) => ir.op('mul', a, b);
-  const dx = sub(x, mx), dy = sub(y, my);
-  const moments = ir.rowsTable(['n', 'mx', 'my', 'xx', 'xy', 'yy'], [[agg('count0', x, 'int'), mx, my,
-    agg('sum', mul(dx, dx)), agg('sum', mul(dx, dy)), agg('sum', mul(dy, dy))]]);
-  const mr = ir.rowOf(moments), [n, ax, ay, xx, xy, yy] = moments.cols.map((_, i) => ir.col(mr, i));
-  const div = (a, b) => ir.fn('divide', [a, b], 'double');
+  const sub = (a, b) => ir.op('sub', a, b), mul = (a, b) => ir.op('mul', a, b), add = (a, b) => ir.op('add', a, b);
+  const center = v => sub(v, intercept ? agg('avg', v) : zero);
+  const dX = X.map(center), dY = center(Y);
+  // The moments: n, the means, the predictors' cross products (i <= j), each with y, y with y.
+  const names = ['n', ...X.map((_, i) => `m${i}`), 'my'], aggs = [agg('count0', X[0], 'int'), ...X.map(v => intercept ? agg('avg', v) : zero), intercept ? agg('avg', Y) : zero];
+  for (let i = 0; i < k; i++) for (let j = i; j < k; j++) { names.push(`s${i}_${j}`); aggs.push(agg('sum', mul(dX[i], dX[j]))); }
+  X.forEach((_, i) => { names.push(`s${i}y`); aggs.push(agg('sum', mul(dX[i], dY))); });
+  names.push('yy'); aggs.push(agg('sum', mul(dY, dY)));
+  const moments = ir.rowsTable(names, [aggs]);
+  const mr = ir.rowOf(moments), m = Object.fromEntries(names.map((name, i) => [name, ir.col(mr, i)]));
+  const S = (i, j) => m[`s${Math.min(i, j)}_${Math.max(i, j)}`];
+  // Products with 1 (null) left out: one predictor's is the plain quotient of its moments.
+  const times = (a, b) => a === null ? b : b === null ? a : mul(a, b);
+  // A determinant of the rows and columns left (Laplace along its first row); of none, 1.
+  const minor = (rowsLeft, colsLeft) => {
+    if (!rowsLeft.length) return null;
+    const [r0, ...rr] = rowsLeft;
+    let out;
+    colsLeft.forEach((col, c) => {
+      const term = times(S(r0, col), minor(rr, colsLeft.filter(x => x !== col)));
+      out = out === undefined ? term : c % 2 ? sub(out, term) : add(out, term);
+    });
+    return out;
+  };
+  const all = [...Array(k).keys()];
+  const D = minor(all, all);
+  // The cofactor of (i, j): the sign of i + j by the determinant without row i and column j.
+  const cof = (i, j) => {
+    const v = minor(all.filter(x => x !== i), all.filter(x => x !== j));
+    return (i + j) % 2 ? (v === null ? ir.lit(-1, 'double') : ir.op('neg', v)) : v;
+  };
+  const div = (a, b) => ir.fn('divide', [a ?? ir.lit(1, 'double'), b], 'double');
   const sqrt = a => ir.fn('sqrt', [a], 'double', { strict: true });
-  const slope = div(xy, xx), ss = mul(slope, xy);
-  const residual = ir.fn('greatest', [zero, sub(yy, ss)], 'double');
-  const df = sub(n, ir.lit(intercept ? 2 : 1)), variance = ir.kase([[ir.op('gt', df, ir.lit(0)), div(residual, df)]], ir.BLANK);
+  const sumOf = terms => terms.reduce((a, b) => add(a, b));
+  const slopes = all.map(i => div(sumOf(all.map(j => times(cof(i, j), m[`s${j}y`]))), D));
+  const ss = sumOf(all.map(i => mul(slopes[i], m[`s${i}y`])));
+  const residual = ir.fn('greatest', [zero, sub(m.yy, ss)], 'double');
+  const df = sub(m.n, ir.lit(k + (intercept ? 1 : 0))), variance = ir.kase([[ir.op('gt', df, ir.lit(0)), div(residual, df)]], ir.BLANK);
+  const means = all.map(i => m[`m${i}`]);
+  const shift = sumOf(all.map(i => mul(slopes[i], means[i])));
+  const lever = div(sumOf(all.flatMap(i => all.map(j => times(cof(i, j), i === j ? mul(means[i], means[i]) : mul(means[i], means[j]))))), D);
   return ir.project(moments, mr, [
-    item('Slope1', slope), item('Intercept', intercept ? sub(ay, mul(slope, ax)) : zero),
-    item('StandardErrorSlope1', sqrt(div(variance, xx))),
-    item('StandardErrorIntercept', intercept ? sqrt(mul(variance, ir.op('add', div(ir.lit(1), n), div(mul(ax, ax), xx)))) : zero),
-    item('CoefficientOfDetermination', div(ss, yy)), item('StandardError', sqrt(variance)),
-    item('FStatistic', div(ss, variance)), item('DegreesOfFreedom', df), item('RegressionSumOfSquares', ss),
-    item('ResidualSumOfSquares', residual),
+    // Through the origin (const FALSE), no intercept: Power BI has no column for it
+    // (adv-fn-linest-no-constant).
+    ...slopes.map((b, i) => item(`Slope${i + 1}`, b)), ...(intercept ? [item('Intercept', sub(m.my, shift))] : []),
+    ...all.map(i => item(`StandardErrorSlope${i + 1}`, sqrt(div(times(variance, cof(i, i)), D)))),
+    ...(intercept ? [item('StandardErrorIntercept', sqrt(mul(variance, add(div(ir.lit(1), m.n), lever))))] : []),
+    item('CoefficientOfDetermination', div(ss, m.yy)), item('StandardError', sqrt(variance)),
+    item('FStatistic', div(k === 1 ? ss : ir.op('div', ss, ir.lit(k, 'double')), variance)), item('DegreesOfFreedom', df),
+    item('RegressionSumOfSquares', ss), item('ResidualSumOfSquares', residual),
   ]);
+}
+
+// LINESTX(table, y, x1, .., [const]): y and the xs of each of the table's rows.
+function linestX(c, args, env) {
+  const given = flagOf(args.at(-1)), n = args.length - (given === undefined ? 0 : 1);
+  if (n < 3) arity('LINESTX', args, 3);
+  const src = c.table(args[0], env), row = ir.rowOf(src), inner = c.iter(env, row);
+  const xs = args.slice(2, n).map(a => c.scalar(a, inner));
+  return regression(src, row, c.scalar(args[1], inner), xs, given ?? true);
+}
+
+// LINEST(y, x1, .., [const]): columns of one table, its rows in the filter context.
+function linest(c, args, env) {
+  const given = flagOf(args.at(-1)), n = args.length - (given === undefined ? 0 : 1);
+  if (n < 2) arity('LINEST', args, 2);
+  const cols = args.slice(0, n).map(a => c.modelColumn(a, env));
+  if (cols.some(col => col.table !== cols[0].table)) throw unsupported('LINEST of columns of several tables');
+  const src = c.scan(cols[0].table, env.ctx), row = ir.rowOf(src);
+  return regression(src, row, ir.col(row, cols[0]), cols.slice(1).map(col => ir.col(row, col)), given ?? true);
 }
 
 const duckOnly = handlers => Object.fromEntries(Object.entries(handlers).map(([name, handler]) => [name, (c, args, env) => {
@@ -124,4 +177,4 @@ const duckOnly = handlers => Object.fromEntries(Object.entries(handlers).map(([n
 }]));
 export const statistical = duckOnly({ ...dist, GEOMEAN: geomean(false), GEOMEANX: geomean(true), 'RANK.EQ': rankEq,
   FIRSTNONBLANKVALUE: endValue(false), LASTNONBLANKVALUE: endValue(true) });
-export const statisticalTables = duckOnly({ LINESTX: linestX });
+export const statisticalTables = duckOnly({ LINESTX: linestX, LINEST: linest });

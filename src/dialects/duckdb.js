@@ -72,6 +72,7 @@ export class DuckDBDialect extends Dialect {
     const [x, y, z, w] = a;
     switch (name) {
       case 'isblank': return `(${x} IS NULL)`;
+      case 'isnan': return `isnan(${x})`;
       case 'coalesce': return `COALESCE(${a.join(', ')})`;
       case 'greatest': return `greatest(${a.join(', ')})`;
       case 'least': return `least(${a.join(', ')})`;
@@ -111,7 +112,9 @@ export class DuckDBDialect extends Dialect {
       case 'mround': return `(round(${g15(`${x} / ${y}`)}) * ${y})`;
       case 'rand': return 'random()';
       case 'randbetween': return `CAST(floor(random() * (${y} - ${x} + 1)) + ${x} AS BIGINT)`;
-      case 'fact': return `factorial(CAST(${x} AS INTEGER))`;
+      // n! as a double: 1 * 2 * .. * n in that order (exact to 22!, which DuckDB's HUGEINT
+      // factorial would overflow at 34!).
+      case 'fact': return `coalesce(list_product(CAST(range(1, CAST(${x} AS BIGINT) + 1) AS DOUBLE[])), 1)`;
       case 'even': return `CAST(sign(${x}) * ceil(abs(${x}) / 2) * 2 AS BIGINT)`;
       case 'odd': return `CAST(sign(${x}) * (ceil((abs(${x}) + 1) / 2) * 2 - 1) AS BIGINT)`;
       case 'value': return `CAST(${x} AS DOUBLE)`;

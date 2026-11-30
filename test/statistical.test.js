@@ -13,7 +13,7 @@ test('distribution inverses round trip row-dependent probabilities in either tai
     "b", BETA.DIST(BETA.INV([Value], 2, 5, -1, 2), 2, 5, TRUE, -1, 2),
     "c", CHISQ.DIST.RT(CHISQ.INV.RT([Value], 6), 6)) ORDER BY [p]`);
   assert.deepEqual(rows.map(Object.values), [0.01, 0.3, 0.99].map(p => Array(5).fill(p)));
-  await assert.rejects(h.run('EVALUATE { NORM.INV(1.1, 0, 1) }'), /outside distribution domain/);
+  await assert.rejects(h.run('EVALUATE { NORM.INV(1.1, 0, 1) }'), /function 'NORM.INV' has the wrong data type or the result is too large or too small/);
 });
 
 test('LINESTX reports one-predictor regression diagnostics and supports an origin constraint', async () => {
@@ -21,9 +21,10 @@ test('LINESTX reports one-predictor regression diagnostics and supports an origi
   const [[slope, r2, ss, df]] = (await h.run(`EVALUATE SELECTCOLUMNS(LINESTX(${data}, [Value2], [Value1]),
     "s", [Slope1], "r", [CoefficientOfDetermination], "ss", [RegressionSumOfSquares], "d", [DegreesOfFreedom])`)).map(Object.values);
   assert.deepEqual([slope, r2, ss, df], [2, 0.75, 8, 1]);
-  const [[s, b]] = (await h.run(`EVALUATE SELECTCOLUMNS(LINESTX(${data}, [Value2], [Value1], FALSE()), "s", [Slope1], "b", [Intercept])`)).map(Object.values);
+  const [[s]] = (await h.run(`EVALUATE SELECTCOLUMNS(LINESTX(${data}, [Value2], [Value1], FALSE()), "s", [Slope1])`)).map(Object.values);
   assert.ok(Math.abs(s - 38 / 14) < 1e-9);
-  assert.equal(b, 0);
+  // Through the origin there is no Intercept column (Power BI: adv-fn-linest-no-constant).
+  await assert.rejects(h.run(`EVALUATE SELECTCOLUMNS(LINESTX(${data}, [Value2], [Value1], FALSE()), "b", [Intercept])`), /Intercept/);
 });
 
 test('ranks skip ties, and nonblank value functions supply a filter even to a bare aggregate', async () => {

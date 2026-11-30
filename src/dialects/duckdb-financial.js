@@ -1,4 +1,4 @@
-import { financialArgs } from '../functions/financial.js';
+import { financialArgs, financialDates } from '../functions/financial.js';
 
 const bigint = x => `CAST(trunc(${x}) AS BIGINT)`;
 const sequence = (end, start = '0') => `range(${bigint(start)}, ${bigint(end)})`;
@@ -6,7 +6,11 @@ const sum = (list, expr, v = 'k') => `list_sum(list_transform(${list}, lambda ${
 const annuity = (r, n) => `(CASE WHEN ${r} = 0 THEN ${n}
   WHEN abs(${r}) * greatest(1,abs(${n})) < 1e-5 THEN ${n}*(1+(${n}-1)*${r}/2*(1+(${n}-2)*${r}/3))
   ELSE (pow(1+${r},${n})-1)/${r} END)`;
-const checked = (name, valid, expr) => `CASE WHEN ${valid} THEN ${expr} ELSE error('${name}: invalid financial arguments') END`;
+// Arguments a function has no answer for: NaN, which the plan reads as DAX's error (IFERROR
+// catches it); a date has no NaN, so a coupon date's is the error itself.
+const checked = (name, valid, expr) => `CASE WHEN ${valid} THEN ${expr} ELSE ${['COUPPCD', 'COUPNCD'].includes(name)
+  ? `error('${name}: invalid financial arguments')` : NAN} END`;
+const NAN = "'NaN'::DOUBLE";
 
 // Each stage can refer to the columns named by its predecessor. In particular, expensive
 // input expressions (and expressions reading an outer row) appear only once.
@@ -58,7 +62,7 @@ function loan(name, stage) {
       const da = `(CASE WHEN abs(z)*greatest(1,n)<1e-5 THEN n*(n-1)/2*(1+2*(n-2)*z/3)
         ELSE (${dg}*z-(${gr}-1))/(z*z) END)`;
       return ck(`n>0 AND guess > -1 AND ${due}`, solve('guess', `pv*${gr}+pay*(1+z*due)*${ann}+fv`,
-        `pv*${dg}+pay*(due*${ann}+(1+z*due)*${da})`, '-1', "error('RATE: failed to converge')"));
+        `pv*${dg}+pay*(due*${ann}+(1+z*due)*${da})`, '-1', NAN));
     }
     case 'ISPMT': return ck('n<>0', '-pv*r*(1-per/n)');
     case 'EFFECT': return ck('r>0 AND trunc(n)>=1', 'pow(1+r/trunc(n),trunc(n))-1');
@@ -104,15 +108,15 @@ function days30(a, b) {
     ELSE (CASE WHEN ${us2} THEN 30 ELSE day(${b}) END)-(CASE WHEN ${us1} THEN 30 ELSE day(${a}) END) END)`;
 }
 const days = (a, b) => `(CASE WHEN basis IN (0,4) THEN ${days30(a, b)} ELSE ${b}-${a} END)`;
-function yearFraction() {
+function yearFraction(dt = 'dt', mat = 'mat') {
   // Actual/actual: up to a year use the leap-day rule; over a year use the average
   // length of the calendar years touched (including the year of maturity).
   const leap = d => `day(last_day(make_date(year(${d}),2,1)))=29`;
-  return `(${days('dt', 'mat')}/(CASE WHEN basis IN (0,2,4) THEN 360 WHEN basis=3 THEN 365
-    WHEN mat > dt + INTERVAL 1 YEAR THEN
-      (make_date(year(mat)+1,1,1)-make_date(year(dt),1,1))/(year(mat)-year(dt)+1)
-    WHEN (year(dt)=year(mat) AND ${leap('dt')}) OR (${leap('dt')} AND month(dt)<=2)
-      OR (${leap('mat')} AND mat>=last_day(make_date(year(mat),2,1))) THEN 366 ELSE 365 END))`;
+  return `(${days(dt, mat)}/(CASE WHEN basis IN (0,2,4) THEN 360 WHEN basis=3 THEN 365
+    WHEN ${mat} > ${dt} + INTERVAL 1 YEAR THEN
+      (make_date(year(${mat})+1,1,1)-make_date(year(${dt}),1,1))/(year(${mat})-year(${dt})+1)
+    WHEN (year(${dt})=year(${mat}) AND ${leap(dt)}) OR (${leap(dt)} AND month(${dt})<=2)
+      OR (${leap(mat)} AND ${mat}>=last_day(make_date(year(${mat}),2,1))) THEN 366 ELSE 365 END))`;
 }
 
 function security(name, stage) {
@@ -144,7 +148,7 @@ function security(name, stage) {
 }
 
 function bonds(name, stage) {
-  if (!name.startsWith('COUP') && !['PRICE', 'YIELD', 'DURATION'].includes(name)) return;
+  if (!name.startsWith('COUP') && !['PRICE', 'YIELD', 'DURATION', 'MDURATION'].includes(name)) return;
   const valid = 'mat>dt AND basis IN (0,1,2,3,4) AND freq IN (1,2,4)';
   const ck = (expr, cond = 'TRUE') => checked(name, `${valid} AND ${cond}`, expr);
   stage(`CAST(12/nullif(freq,0) AS INTEGER) AS months_step`);
@@ -163,16 +167,107 @@ function bonds(name, stage) {
   if (name === 'COUPDAYBS') return ck('elapsed');
   if (name === 'COUPDAYSNC') return ck('left_days');
   stage('100*coupon/freq AS cp, left_days/period_days AS w');
-  const cash = name === 'DURATION' ? '(cp+CASE WHEN k=nc-1 THEN 100 ELSE 0 END)' : '(cp+CASE WHEN k=nc-1 THEN redeem ELSE 0 END)';
+  const cash = name.endsWith('DURATION') ? '(cp+CASE WHEN k=nc-1 THEN 100 ELSE 0 END)' : '(cp+CASE WHEN k=nc-1 THEN redeem ELSE 0 END)';
   const discounted = z => `${cash}/pow(1+${z}/freq,k+w)`;
   const list = sequence('nc'), pv = z => sum(list, discounted(z));
-  if (name === 'DURATION') return ck(`${sum(list, `(k+w)*${discounted('yld')}`)}/(${pv('yld')}*freq)`, 'coupon>=0 AND yld>=0');
+  // MDURATION: DURATION over 1 + yld / freq.
+  if (name.endsWith('DURATION')) return ck(`${sum(list, `(k+w)*${discounted('yld')}`)}/(${pv('yld')}*freq)${name === 'MDURATION' ? '/(1+yld/freq)' : ''}`, 'coupon>=0 AND yld>=0');
   if (name === 'PRICE') return ck(`(CASE WHEN nc=1 THEN (redeem+cp)/(1+w*yld/freq)
     ELSE ${pv('yld')} END)-cp*elapsed/period_days`, 'coupon>=0 AND yld>=0 AND redeem>0');
   stage('price+cp*elapsed/period_days AS dirty');
   return ck(`CASE WHEN nc=1 THEN ((redeem+cp)/dirty-1)*freq/w ELSE
-    ${solve('0.05', `${pv('z')}-dirty`, sum(list, `-(k+w)*${discounted('z')}/(freq+z)`), '-freq', "error('YIELD: failed to converge')")} END`,
+    ${solve('0.05', `${pv('z')}-dirty`, sum(list, `-(k+w)*${discounted('z')}/(freq+z)`), '-freq', NAN)} END`,
   'coupon>=0 AND price>0 AND redeem>0');
+}
+
+// A coupon date k periods of months_step months from an anchor coupon (k < 0 before it); an
+// anchor at the end of a month keeps its schedule at the ends of months.
+const shifted = (anchor, k) => `(CASE WHEN ${anchor}=last_day(${anchor}) THEN last_day(CAST(${anchor}+to_months(CAST((${k})*months_step AS INTEGER)) AS DATE))
+  ELSE CAST(${anchor}+to_months(CAST((${k})*months_step AS INTEGER)) AS DATE) END)`;
+// A coupon period's normal length in days, of its start a and end b.
+const normal = (a, b) => `(CASE WHEN basis=1 THEN (${b})-(${a}) WHEN basis=3 THEN 365/freq ELSE 360/freq END)`;
+// The coupon periods [a, b] around an anchor coupon, from k0 to k1 periods from it.
+const periods = (anchor, k0, k1) => `list_transform(range(CAST(${k0} AS BIGINT), CAST(${k1} AS BIGINT)+1),
+  lambda k: struct_pack(a := ${shifted(anchor, 'k-1')}, b := ${shifted(anchor, 'k')}))`;
+// The days of [lo, hi] (none when hi is not after lo).
+const span = (lo, hi) => `(CASE WHEN ${hi}>${lo} THEN ${days(lo, hi)} ELSE 0 END)`;
+// The periods from the anchor to the one holding d (a whole number, either side).
+const reach = (anchor, d) => `CAST(floor(date_diff('month',${anchor},${d})/months_step) AS BIGINT)`;
+const validBond = 'basis IN (0,1,2,3,4) AND freq IN (1,2,4)';
+
+function interestAndOdd(name, stage) {
+  switch (name) {
+    case 'PRICEMAT': case 'YIELDMAT': {
+      // Actual/actual: the days over the days of issue's year (adv-fn-pricemat, issue in 2007:
+      // 365, though maturity is past February 29, 2008).
+      const frac = (a, b) => `(CASE WHEN basis=1 THEN (${b}-${a})/(make_date(year(issue)+1,1,1)-make_date(year(issue),1,1))
+        ELSE ${yearFraction(a, b)} END)`;
+      stage(`${frac('issue', 'mat')} AS fim, ${frac('issue', 'dt')} AS fis, ${frac('dt', 'mat')} AS fsm`);
+      const valid = 'mat>dt AND dt>=issue AND basis IN (0,1,2,3,4) AND rate>=0';
+      if (name === 'PRICEMAT') return checked(name, `${valid} AND yld>=0`, '100*((1+fim*rate)/(1+fsm*yld)-fis*rate)');
+      return checked(name, `${valid} AND price>0`, '((1+fim*rate)/(price/100+fis*rate)-1)/fsm');
+    }
+    case 'AMORLINC': case 'AMORDEGRC': {
+      const valid = 'basis IN (0,1,3,4) AND rate>0 AND cost>=0 AND salvage>=0 AND per>=0 AND fper>=bought';
+      stage(`${yearFraction('bought', 'fper')} AS yf, trunc(per) AS p`);
+      if (name === 'AMORLINC') {
+        // The first period its share of a year, then whole periods of cost * rate, then the rest.
+        stage('cost*rate AS one, yf*rate*cost AS first_dep');
+        stage('trunc((cost-salvage-first_dep)/one) AS whole');
+        return checked(name, valid, `CASE WHEN p=0 THEN first_dep WHEN p<=whole THEN one
+          WHEN p=whole+1 THEN cost-salvage-one*whole-first_dep ELSE 0 END`);
+      }
+      // The rate by the asset's life (1 / rate years), each period's depreciation rounded; when
+      // what is left would go below the salvage, half the book value, then nothing.
+      stage('rate*CASE WHEN 1/rate<3 THEN 1 WHEN 1/rate<5 THEN 1.5 WHEN 1/rate<=6 THEN 2 ELSE 2.5 END AS rr');
+      stage('round(yf*rr*cost) AS first_dep');
+      return checked(name, valid, `(WITH RECURSIVE fin_amor(n, book, rest, dep, res) AS (
+        SELECT 0, cost-first_dep, cost-first_dep-salvage, first_dep, CAST(NULL AS DOUBLE)
+        UNION ALL SELECT n+1, book-nd, rest-nd, nd, CASE WHEN rest-nd<0 THEN CASE WHEN p-n<=1 THEN round(book*0.5) ELSE 0 END END
+        FROM fin_amor CROSS JOIN LATERAL (SELECT round(rr*book) AS nd) AS fin_nd WHERE n<p AND res IS NULL)
+        SELECT coalesce(res, dep) FROM fin_amor ORDER BY n DESC LIMIT 1)`);
+    }
+    case 'ACCRINT': {
+      // Each coupon period from issue (or, calc_method FALSE, the first coupon) to settlement: a
+      // whole one 1, part of one its days over its normal length.
+      stage('CAST(12/nullif(freq,0) AS INTEGER) AS months_step, CASE WHEN calc=0 AND dt>fcoup THEN fcoup ELSE issue END AS st');
+      const part = `list_sum(list_transform(${periods('fcoup', `${reach('fcoup', 'st')}-1`, `${reach('fcoup', 'dt')}+2`)}, lambda q:
+        CASE WHEN least(dt,q.b)<=greatest(st,q.a) THEN 0 WHEN q.a>=st AND q.b<=dt THEN 1
+        ELSE ${span('greatest(st,q.a)', 'least(dt,q.b)')}/${normal('q.a', 'q.b')} END))`;
+      return checked(name, `${validBond} AND dt>issue AND rate>0 AND par>0`, `par*rate/freq*${part}`);
+    }
+    case 'ODDFPRICE': case 'ODDFYIELD': {
+      // The quasi-coupon periods before the first coupon back to the one holding issue: of each
+      // what is from issue (DC), what from issue to settlement (A); of the one holding
+      // settlement its days to its end (DSC) over its length (E), with Nq whole ones after it.
+      stage('CAST(12/nullif(freq,0) AS INTEGER) AS months_step, 100*rate/freq AS cp');
+      stage(`list_filter(${periods('fcoup', `${reach('fcoup', 'issue')}-1`, '0')}, lambda q: q.b>issue) AS odd,
+        date_diff('month',fcoup,mat)//months_step AS m`);
+      stage(`list_sum(list_transform(odd, lambda q: ${span('greatest(issue,q.a)', 'q.b')}/${normal('q.a', 'q.b')})) AS dc,
+        list_sum(list_transform(odd, lambda q: ${span('greatest(issue,q.a)', 'least(dt,q.b)')}/${normal('q.a', 'q.b')})) AS acc,
+        list_filter(odd, lambda q: q.a<=dt AND dt<q.b)[1] AS sq, len(list_filter(odd, lambda q: q.a>dt)) AS nq`);
+      stage(`nq+${span('dt', 'sq.b')}/${normal('sq.a', 'sq.b')} AS lead`);
+      const price = z => `(redeem/pow(1+${z}/freq,m+lead)+cp*dc/pow(1+${z}/freq,lead)
+        +${sum('range(1,m+1)', `cp/pow(1+${z}/freq,k+lead)`)}-cp*acc)`;
+      const valid = `${validBond} AND mat>fcoup AND fcoup>dt AND dt>issue AND rate>=0 AND redeem>0`;
+      if (name === 'ODDFPRICE') return checked(name, `${valid} AND yld>=0`, price('yld'));
+      const h = '1e-7';
+      return checked(name, `${valid} AND price>0`, solve('0.1', `${price('z')}-price`,
+        `(${price(`(z+${h})`)}-${price('z')})/${h}`, '-freq', NAN));
+    }
+    case 'ODDLPRICE': case 'ODDLYIELD': {
+      // The quasi-coupon periods from the last coupon to maturity: of each what is before
+      // maturity (DC), before settlement (A), from settlement to maturity (DSC).
+      stage('CAST(12/nullif(freq,0) AS INTEGER) AS months_step, 100*rate/freq AS cp');
+      stage(`list_filter(${periods('lcoup', '1', `${reach('lcoup', 'mat')}+2`)}, lambda q: q.a<mat) AS odd`);
+      stage(`list_sum(list_transform(odd, lambda q: ${span('q.a', 'least(mat,q.b)')}/${normal('q.a', 'q.b')})) AS dc,
+        list_sum(list_transform(odd, lambda q: ${span('q.a', 'least(dt,q.b)')}/${normal('q.a', 'q.b')})) AS acc,
+        list_sum(list_transform(odd, lambda q: ${span('greatest(dt,q.a)', 'least(mat,q.b)')}/${normal('q.a', 'q.b')})) AS dsc`);
+      const valid = `${validBond} AND mat>dt AND dt>lcoup AND rate>=0 AND redeem>0`;
+      if (name === 'ODDLPRICE') return checked(name, `${valid} AND yld>=0`, '(redeem+dc*cp)/(1+dsc*yld/freq)-acc*cp');
+      return checked(name, `${valid} AND price>0`, '((redeem+dc*cp)/(price+acc*cp)-1)*freq/dsc');
+    }
+  }
 }
 
 function cashflows(name, args) {
@@ -181,7 +276,7 @@ function cashflows(name, args) {
   const slope = sum('flows', '-((f.dt-first_dt)/365.0)*f.amount/pow(1+z,1+(f.dt-first_dt)/365.0)', 'f');
   const inputs = [`CAST('[' || ${flows} || ']' AS JSON)::STRUCT(amount DOUBLE, dt DATE)[] AS flows`, `CAST(${rate} AS DOUBLE) AS rr`];
   if (alt !== undefined) inputs.push(`CAST(${alt} AS DOUBLE) AS alternate`);
-  const failure = alt === undefined ? "error('XIRR: no convergent rate for the cash flows')" : 'alternate';
+  const failure = alt === undefined ? NAN : 'alternate';
   // XIRR's rate accuracy is 0.000001 percentage points; do not report the last
   // few machine-dependent solver digits as additional financial precision.
   const body = name === 'XNPV' ? checked(name, 'rr > -1', val('rr'))
@@ -202,7 +297,7 @@ export function financialSQL(fn, args, nodes = []) {
   if (!spec) return;
   if (name === 'XNPV' || name === 'XIRR') return cashflows(name, args);
   const ids = spec.split(' ').map(s => s.split('=')[0]);
-  const inputs = args.map((sql, i) => `${['dt', 'mat'].includes(ids[i]) ? dateArg(sql, nodes[i]?.t) : `CAST(${sql} AS DOUBLE)`} AS ${ids[i]}`);
+  const inputs = args.map((sql, i) => `${financialDates.has(ids[i]) ? dateArg(sql, nodes[i]?.t) : `CAST(${sql} AS DOUBLE)`} AS ${ids[i]}`);
   const stages = [], stage = s => stages.push(s);
-  return bind(inputs, stages, loan(name, stage) ?? depreciation(name, stage) ?? security(name, stage) ?? bonds(name, stage));
+  return bind(inputs, stages, loan(name, stage) ?? depreciation(name, stage) ?? security(name, stage) ?? bonds(name, stage) ?? interestAndOdd(name, stage));
 }

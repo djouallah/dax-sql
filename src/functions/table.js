@@ -500,7 +500,9 @@ function dataTable(c, args, env) {
   // { { 1, "a" }, { 2, "b" } }: each inner { } is a row; each value of the type its column
   // declares (a DATETIME written as text, a DOUBLE as a whole number).
   const rows = data.rows.map(r => {
-    const cells = r.length === 1 && r[0].k === 'table' ? r[0].rows.map(x => x[0]) : r;
+    const cells = r.length === 1 && r[0]?.k === 'table' ? r[0].rows.map(x => x[0]) : r;
+    // A row left out ({ {1}, , {2} }): DAX's syntax error, not a row.
+    if (!cells.length || cells.some(x => !x || x.k === 'empty')) throw semantic('DATATABLE: a row of its rows is empty');
     return cells.map((x, i) => c.scalar(types[i] ? { k: 'call', fn: 'CONVERT', args: [x, types[i]] } : x, env));
   });
   return rowsTable(names, rows);

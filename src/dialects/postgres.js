@@ -76,6 +76,7 @@ export class PostgresDialect extends Dialect {
     const [x, y, z, w] = a;
     switch (name) {
       case 'isblank': return `(${x} IS NULL)`;
+      case 'isnan': return `(${x} = 'NaN'::float8)`;
       case 'coalesce': return `COALESCE(${a.join(', ')})`;
       case 'greatest': return `greatest(${a.join(', ')})`;
       case 'least': return `least(${a.join(', ')})`;
@@ -115,7 +116,7 @@ export class PostgresDialect extends Dialect {
       case 'mround': return this.bind([y], y => `(round(CAST(${g15(`${fl(x)} / ${y}`)} AS NUMERIC)) * ${y})`);
       case 'rand': return 'random()';
       case 'randbetween': return `CAST(floor(random() * (${y} - ${x} + 1)) + ${x} AS BIGINT)`;
-      case 'fact': return `factorial(CAST(${x} AS BIGINT))`;
+      case 'fact': return `CAST(factorial(CAST(${x} AS BIGINT)) AS DOUBLE PRECISION)`;
       case 'even': return `CAST(sign(${x}) * ceil(abs(${fl(x)}) / 2) * 2 AS BIGINT)`;
       case 'odd': return `CAST(sign(${x}) * (ceil((abs(${fl(x)}) + 1) / 2) * 2 - 1) AS BIGINT)`;
       case 'value': return fl(x);

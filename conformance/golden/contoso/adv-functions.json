@@ -109,8 +109,8 @@
   "error": "Query (3, 50) An argument of function 'AMORDEGRC' has the wrong data type or the result is too large or too small."
  },
  "adv-fn-amordegrc-life-1p5": {
-  "hash": "e2f2fbae131aa1409595f35d166ac463c2a4da2a",
-  "error": "Query (2, 21) An argument of function 'AMORDEGRC' has the wrong data type or the result is too large or too small."
+  "hash": "6f68b0f0af5ae29e368de2001d139f88499a4f7f",
+  "error": "Query (3, 21) An argument of function 'AMORDEGRC' has the wrong data type or the result is too large or too small."
  },
  "adv-fn-amordegrc-life-2p2": {
   "hash": "76a61e2b2b65d15c2841cdc16321b6a1646b1657",

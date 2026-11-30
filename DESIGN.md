@@ -601,7 +601,7 @@ A file is read into a model object by a reader in `formats/`, exported as `dax-s
   not, as Fabric publishes a semantic view) or a folder's files (a PBIP's `definition/`: their
   texts as an array, or `{ path: text }`). It reads tables, columns, measures and their
   annotations, partitions, calculation groups, relationships, roles (filters and object-level
-  security) and expressions; lineage tags, perspectives and cultures are left out.
+  security), expressions, perspectives and cultures (their translations); lineage tags are left out.
   `tmslToTmdl(bim)` goes the other way: one file, a script as Fabric publishes a semantic view,
   or with `{ folder: true }` a PBIP's `definition/` as `{ path: text }` (`database.tmdl`,
   `model.tmdl`, `tables/<name>.tmdl`, `relationships.tmdl`, `expressions.tmdl`, `roles/<name>.tmdl`):

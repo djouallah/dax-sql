@@ -12,7 +12,7 @@
 //     each holding objects at its root (`tables/Sales.tmdl`, `relationships.tmdl`, `roles/*.tmdl`).
 // Read: tables (columns, measures and theirs and the tables' annotations, partitions, hierarchies, a calculation
 // group and its items), relationships, roles (a table's filter, object-level security) and
-// expressions, with their properties as written. Left out: lineage tags, perspectives, cultures.
+// expressions, with their properties as written. Left out: lineage tags.
 
 import { tmslToModel } from './tmsl.js';
 import { DaxError } from '../src/errors.js';
@@ -222,6 +222,22 @@ function perspective(n) {
     measures: some(kidsOf(t, 'perspectiveMeasure').map(c => ({ name: c.name }))),
     hierarchies: some(kidsOf(t, 'perspectiveHierarchy').map(c => ({ name: c.name }))) })) };
 }
+// cultureInfo C / model / table T (caption, description, displayFolder) / column, measure,
+// hierarchy / level; perspective P: the culture's translations, as TMSL holds them.
+const TRANSLATED = { caption: 'translatedCaption', description: 'translatedDescription', displayFolder: 'translatedDisplayFolder' };
+function translated(n) {
+  const p = propsOf(n), out = { name: n.name };
+  for (const [k, t] of Object.entries(TRANSLATED)) if (p[k] != null) out[t] = p[k];
+  return out;
+}
+function culture(n) {
+  const m = kidsOf(n, 'model')[0] ?? kidsOf(kidsOf(n, 'translations')[0] ?? { kids: [] }, 'model')[0];
+  if (!m) return { name: n.name };
+  return { name: n.name, translations: { model: { name: m.name, tables: kidsOf(m, 'table').map(t => ({ ...translated(t),
+    columns: some(kidsOf(t, 'column').map(translated)), measures: some(kidsOf(t, 'measure').map(translated)),
+    hierarchies: some(kidsOf(t, 'hierarchy').map(h => ({ ...translated(h), levels: some(kidsOf(h, 'level').map(translated)) }))) })),
+    perspectives: some(kidsOf(m, 'perspective').map(translated)) } } };
+}
 function calendar(n) {
   return { name: n.name, ...propsOf(n), calendarColumnGroups: kidsOf(n, 'calendarColumnGroup').map(g => ({
     ...(g.value ? { timeUnit: g.value } : {}),
@@ -292,6 +308,7 @@ export function tmdlToTmsl(text) {
       relationships: some(all('relationship').map(relationship)),
       roles: some(all('role').map(role)),
       perspectives: some(all('perspective').map(perspective)),
+      cultures: some(all('cultureInfo').map(culture)),
       expressions: some(all('expression').map(expression)),
     },
   });
@@ -320,7 +337,7 @@ const W = (() => {
   const after = (e, at) => (text(e).includes('\n') ? '\n' + text(e).split('\n').map(l => T(at) + l).join('\n') : ' ' + text(e));
   const SKIP = new Set(['name', 'description', 'type', 'expression', 'columns', 'measures', 'partitions', 'calculationGroup',
     'calculationItems', 'annotations', 'extendedProperties', 'tablePermissions', 'columnPermissions', 'filterExpression', 'kind',
-    'tables', 'relationships', 'roles', 'expressions', 'calendars', 'calendarColumnGroups', 'hierarchies', 'levels', 'perspectives']);
+    'tables', 'relationships', 'roles', 'expressions', 'calendars', 'calendarColumnGroups', 'hierarchies', 'levels', 'perspectives', 'cultures']);
   function obj(d, type, name, value, o = {}, kids = []) {
     let out = o.description ? text(o.description).split('\n').map(l => `${T(d)}/// ${l}\n`).join('') : '';
     out += `${T(d)}${type}${name != null ? ' ' + q(name) : ''}${value != null ? ' =' + after(value, d + 2) : ''}\n`;
@@ -372,6 +389,15 @@ const W = (() => {
     ...(t.measures ?? []).map(c => obj(d + 2, 'perspectiveMeasure', c.name, null)),
     ...(t.hierarchies ?? []).map(c => obj(d + 2, 'perspectiveHierarchy', c.name, null)),
   ])));
+  const tr = (o, d, type, kids = []) => obj(d, type, o.name, null, { caption: o.translatedCaption, description: o.translatedDescription, displayFolder: o.translatedDisplayFolder }, kids);
+  const cultureInfo = (cu, d) => obj(d, 'cultureInfo', cu.name, null, {}, cu.translations?.model ? [obj(d + 1, 'model', cu.translations.model.name ?? 'Model', null, {}, [
+    ...(cu.translations.model.tables ?? []).map(t => tr(t, d + 2, 'table', [
+      ...(t.columns ?? []).map(c => tr(c, d + 3, 'column')),
+      ...(t.measures ?? []).map(m => tr(m, d + 3, 'measure')),
+      ...(t.hierarchies ?? []).map(h => tr(h, d + 3, 'hierarchy', (h.levels ?? []).map(l => tr(l, d + 4, 'level')))),
+    ])),
+    ...(cu.translations.model.perspectives ?? []).map(p => tr(p, d + 2, 'perspective')),
+  ])] : []);
   const modelOf = bim => ({ culture: 'en-US', ...(bim.model ?? {}) });
   const parts = (bim, d) => [
     ...(bim.model?.tables ?? []).map(t => table(t, d)),
@@ -379,6 +405,7 @@ const W = (() => {
     ...(bim.model?.expressions ?? []).map(e => expression(e, d)),
     ...(bim.model?.roles ?? []).map(r => role(r, d)),
     ...(bim.model?.perspectives ?? []).map(p => perspective(p, d)),
+    ...(bim.model?.cultures ?? []).map(cu => cultureInfo(cu, d)),
   ];
   const script = bim => 'createOrReplace\n\n' + obj(1, 'database', bim.name ?? 'Model', null, { compatibilityLevel: bim.compatibilityLevel }, [
     obj(2, 'model', 'Model', null, modelOf(bim), parts(bim, 3))]);
@@ -390,6 +417,7 @@ const W = (() => {
     ...(bim.model?.expressions?.length ? { 'expressions.tmdl': bim.model.expressions.map(e => expression(e, 0)).join('') } : {}),
     ...Object.fromEntries((bim.model?.roles ?? []).map(r => [`roles/${r.name}.tmdl`, role(r, 0)])),
     ...Object.fromEntries((bim.model?.perspectives ?? []).map(p => [`perspectives/${p.name}.tmdl`, perspective(p, 0)])),
+    ...Object.fromEntries((bim.model?.cultures ?? []).map(cu => [`cultures/${cu.name}.tmdl`, cultureInfo(cu, 0)])),
   });
   return { script, folder };
 })();

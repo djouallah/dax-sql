@@ -52,7 +52,7 @@ for (const q of request.queries) {
     if (!db.compilers.has(roles)) db.compilers.set(roles, e.createCompiler(db.model, { columnNames: 'dax', user: ORACLE_USER, ...(q.roles ? { roles: q.roles } : {}), ...(db.orphans ? { orphans: db.orphans } : {}), ...(db.padded ? { trailingSpaces: db.padded } : {}) }));
     const c = db.compilers.get(roles);
     // Each EVALUATE of the query, in order (compileAll); one is the answer itself, several its results.
-    const all = PLAN ? [c.planSql(q.dax, PLAN === 'correlated' ? { correlated: true } : PLAN === 'unnest' ? { unnest: true } : {})] : c.compileAll(q.dax);
+    const all = PLAN ? c.planSqlAll(q.dax, PLAN === 'correlated' ? { correlated: true } : PLAN === 'unnest' ? { unnest: true } : {}) : c.compileAll(q.dax);
     const results = [];
     for (const { sql, columns } of all) {
       const t0 = performance.now();

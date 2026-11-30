@@ -468,6 +468,11 @@ export function createCompiler(input, options = {}) {
     }
     return { items, columns };
   };
+  // A statement's plan -> { sql, columns }: written as Substrait and read back (planSql).
+  const sqlOf = (p, o) => {
+    const plan = readBack(engine(readSubstrait(JSON.parse(JSON.stringify(toSubstrait(trimScans(pick(p.plan, o), padded)).plan)), model, { columns: p.columns, castOutput: options.castOutput })));
+    return { sql: new PlanSql(model, dialect, options).query({ ...p, plan }), columns: p.columns };
+  };
   const onePlan = text => {
     const out = plans(text);
     if (out.length !== 1) throw new DaxError(`the query has ${out.length} EVALUATE statements`);
@@ -490,9 +495,13 @@ export function createCompiler(input, options = {}) {
     planSql(text, o = {}) {
       o = checkOptions('planSql', o, PLAN);
       if (o.optimize === false) throw new DaxError('planSql: the plan as lowered (DAX functions in it) has no Substrait, and so no SQL', { code: 'ERROR' });
-      const p = onePlan(text);
-      const plan = readBack(engine(readSubstrait(JSON.parse(JSON.stringify(toSubstrait(trimScans(pick(p.plan, o), padded)).plan)), model, { columns: p.columns, castOutput: options.castOutput })));
-      return { sql: new PlanSql(model, dialect, options).query({ ...p, plan }), columns: p.columns };
+      return sqlOf(onePlan(text), o);
+    },
+    // Each EVALUATE's planSql, in order, as compileAll gives: [{ sql, columns }]. Its options planSql's.
+    planSqlAll(text, o = {}) {
+      o = checkOptions('planSqlAll', o, PLAN);
+      if (o.optimize === false) throw new DaxError('planSqlAll: the plan as lowered (DAX functions in it) has no Substrait, and so no SQL', { code: 'ERROR' });
+      return plans(text).map(p => sqlOf(p, o));
     },
     // The query plan as a Substrait plan (substrait.js): { plan (its JSON form), dax (dax-sql's
     // functions it uses), columns }. o: optimize, inline, tableName, tableSchema.

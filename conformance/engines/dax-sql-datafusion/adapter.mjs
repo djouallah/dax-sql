@@ -26,7 +26,7 @@ const request = JSON.parse(readFileSync(process.argv[3], 'utf8'));
 const work = mkdtempSync(join(tmpdir(), 'dax-datafusion-'));
 const ident = s => `"${String(s).replace(/"/g, '""')}"`;
 
-const models = {}, jobs = [], answers = new Map();
+const models = {}, jobs = [], answers = new Map(), several = new Map();
 const dbs = new Map();
 for (const q of request.queries) {
   try {
@@ -54,8 +54,10 @@ for (const q of request.queries) {
     const db = dbs.get(key);
     const roles = JSON.stringify(q.roles ?? null);
     if (!db.compilers.has(roles)) db.compilers.set(roles, e.createCompiler(db.model, { dialect: 'datafusion', columnNames: 'dax', user: ORACLE_USER, tableSource: t => ident(t.source?.entity ?? t.name), ...(q.roles ? { roles: q.roles } : {}), ...(db.padded ? { trailingSpaces: db.padded } : {}) }));
-    const { sql, columns } = db.compilers.get(roles).planSql(q.dax, { unnest: true });
-    jobs.push({ id: q.id, model: db.name, sql, columns: columns.map(x => x.name) });
+    // Each EVALUATE of the query, in order: one is the answer itself, several its results (a job each).
+    const all = db.compilers.get(roles).planSqlAll(q.dax, { unnest: true });
+    all.forEach(({ sql, columns }, n) => jobs.push({ id: all.length === 1 ? q.id : `${q.id}#${n}`, model: db.name, sql, columns: columns.map(x => x.name) }));
+    if (all.length > 1) several.set(q.id, all.length);
   } catch (err) {
     answers.set(q.id, { id: q.id, error: `${err.code ? `${err.code}: ` : ''}${err.message.split('\n')[0]}` });
   }
@@ -87,6 +89,13 @@ while (left.length) {
     process.stderr.write(`${at.id}: ${error}\n`);
   }
   left = left.filter(j => !answers.has(j.id));
+}
+// A query of several EVALUATEs: its results in order, or the first statement's error.
+for (const [id, count] of several) {
+  if (answers.has(id)) continue;
+  const parts = Array.from({ length: count }, (_, n) => answers.get(`${id}#${n}`) ?? { error: 'no answer from DataFusion' });
+  const failed = parts.find(x => x.error);
+  answers.set(id, failed ? { id, error: failed.error } : { id, results: parts.map(x => ({ columns: x.columns, rows: x.rows })) });
 }
 for (const q of request.queries) process.stdout.write(`${JSON.stringify(answers.get(q.id) ?? { id: q.id, error: 'no answer from DataFusion' })}\n`);
 if (process.env.DAXSQL_TIMES) writeFileSync(process.env.DAXSQL_TIMES, JSON.stringify(times.sort((a, b) => b.ms - a.ms), null, 1));

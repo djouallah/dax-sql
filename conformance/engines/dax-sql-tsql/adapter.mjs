@@ -136,12 +136,17 @@ async function answer(ses, q) {
     // DAXSQL_PLAN=unnest: the SQL of the correlated plan unnested (src/passes/unnest.js), which
     // has no subquery of each row for Fabric to run as a loop.
     const c = db.compilers.get(roles);
-    const { sql, columns } = process.env.DAXSQL_PLAN === 'unnest' ? c.planSql(q.dax, { unnest: true }) : c.compile(q.dax);
-    if (process.env.TSQL_SHOW) console.error(`${q.id}\n${sql}\n`);
-    const t0 = performance.now();
-    const r = await ses.run(sql);
-    times.push({ id: q.id, ms: Math.round(performance.now() - t0), bytes: sql.length });
-    return { id: q.id, columns: columns.map(c => c.name), rows: r.rows.map(row => row.map((v, i) => value(v, r.cols[i]))) };
+    // Each EVALUATE of the query, in order: one is the answer itself, several its results.
+    const all = process.env.DAXSQL_PLAN === 'unnest' ? c.planSqlAll(q.dax, { unnest: true }) : c.compileAll(q.dax);
+    const results = [];
+    for (const { sql, columns } of all) {
+      if (process.env.TSQL_SHOW) console.error(`${q.id}\n${sql}\n`);
+      const t0 = performance.now();
+      const r = await ses.run(sql);
+      times.push({ id: q.id, ms: Math.round(performance.now() - t0), bytes: sql.length });
+      results.push({ columns: columns.map(c => c.name), rows: r.rows.map(row => row.map((v, i) => value(v, r.cols[i]))) });
+    }
+    return results.length === 1 ? { id: q.id, ...results[0] } : { id: q.id, results };
   } catch (e) {
     const said = e.message || (e.errors ?? []).map(x => x.message).join('; ') || String(e);
     return { id: q.id, error: `${e.code ? `${e.code}: ` : ''}${said.split('\n')[0]}` };

@@ -77,20 +77,27 @@ for (const [modelPath, qs] of byModel) {
     return compilers.get(k);
   };
   for (const q of qs) {
-    let sql, columns;
-    try { ({ sql, columns } = compiler(q.roles).planSql(q.dax, PLAN)); } catch (err) { failed(q, err); continue; }
-    const t0 = performance.now();
-    const got = await w.ask({ sql }, TIMEOUT_MS);
-    if (got.timeout) {
-      failed(q, new Error(`timeout: past ${TIMEOUT_MS / 1000} s`));
-      w.p.kill();
-      w = worker(dir, name);
-      await w.ask(null, 300000);
-      continue;
+    // Each EVALUATE of the query, in order: one is the answer itself, several its results.
+    let all;
+    try { all = compiler(q.roles).planSqlAll(q.dax, PLAN); } catch (err) { failed(q, err); continue; }
+    const results = [];
+    let bad = null;
+    for (const { sql, columns } of all) {
+      const t0 = performance.now();
+      const got = await w.ask({ sql }, TIMEOUT_MS);
+      if (got.timeout) {
+        bad = new Error(`timeout: past ${TIMEOUT_MS / 1000} s`);
+        w.p.kill();
+        w = worker(dir, name);
+        await w.ask(null, 300000);
+        break;
+      }
+      times.push({ id: q.id, ms: Math.round(performance.now() - t0), bytes: sql.length, ...(/\bLATERAL\b/.test(sql) ? { lateral: true } : {}) });
+      if (got.error) { bad = new Error(got.error); break; }
+      results.push({ columns: columns.map(c => c.name), rows: got.rows });
     }
-    times.push({ id: q.id, ms: Math.round(performance.now() - t0), bytes: sql.length, ...(/\bLATERAL\b/.test(sql) ? { lateral: true } : {}) });
-    if (got.error) { failed(q, new Error(got.error)); continue; }
-    out({ id: q.id, columns: columns.map(c => c.name), rows: got.rows });
+    if (bad) { failed(q, bad); continue; }
+    out(results.length === 1 ? { id: q.id, ...results[0] } : { id: q.id, results });
   }
   w.p.stdin.end();
 }

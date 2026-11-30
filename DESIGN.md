@@ -769,7 +769,8 @@ const { sql, columns } = dax.compile(`
   it puts these columns or measures in the query where the parameter goes.
 - `explain(query)`: the query plan ([The query plan](#the-query-plan)) drawn as a tree, one
   per `EVALUATE`; `plan(query)` is the plan itself (`src/plan.js` says its nodes), and
-  `planSql(query)` its SQL, `{ sql, columns }` as `compile` gives. Each takes a SQL `SELECT`
+  `planSql(query)` its SQL, `{ sql, columns }` as `compile` gives; `planSqlAll(query)` each
+  `EVALUATE`'s, in order, as `compileAll` gives. Each takes a SQL `SELECT`
   over the model too; `plan` and `explain` take `{ optimize: false }` for the plan before the
   optimizer's passes (which has no SQL).
 - `orphanCheck()`: the statement that answers the `orphans` option for every relationship,
@@ -825,7 +826,7 @@ const { sql, columns } = dax.compile(`
   cardinalities `many` or `one`, `crossFilter` `single` or `both`, a table's to itself not
   active. `dimensionsOf(measure)`: the tables whose filters reach the measure's, as
   `describe()` lists them (`SHOW SEMANTIC DIMENSIONS … FOR METRIC`).
-- `plan`, `explain`, `planSql` take `{ optimize, correlated, unnest }`; `substrait` also
+- `plan`, `explain`, `planSql`, `planSqlAll` take `{ optimize, correlated, unnest }`; `substrait` also
   `{ inline, tableName, tableSchema }`.
 - `model`: the model as read; `dialect`: the dialect it writes (neither is the contract: read
   `describe()`).

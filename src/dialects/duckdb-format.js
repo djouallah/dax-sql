@@ -125,10 +125,11 @@ const STRFTIME = {
   ttttt: '%-I:%M:%S %p', 'AM/PM': '%p', AMPM: '%p',
 };
 
-// A date as DAX writes it by default: the date, with the time when it is not midnight.
+// A date as DAX writes it by default: the date, with the time when it is not midnight; on day
+// zero the time alone (midnight too: 12:00:00 AM).
 export function generalDate(v) {
-  return `CASE WHEN CAST(${v} AS TIMESTAMP) = CAST(CAST(${v} AS DATE) AS TIMESTAMP) THEN strftime(${v}, '%-m/%-d/%Y')
-    WHEN CAST(${v} AS DATE) = DATE '1899-12-30' THEN strftime(${v}, '%-I:%M:%S %p')
+  return `CASE WHEN CAST(${v} AS DATE) = DATE '1899-12-30' THEN strftime(${v}, '%-I:%M:%S %p')
+    WHEN CAST(${v} AS TIMESTAMP) = CAST(CAST(${v} AS DATE) AS TIMESTAMP) THEN strftime(${v}, '%-m/%-d/%Y')
     ELSE strftime(${v}, '%-m/%-d/%Y %-I:%M:%S %p') END`;
 }
 

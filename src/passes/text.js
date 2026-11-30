@@ -85,8 +85,8 @@ export function definitions(bind) {
     const time = cat(str(h12), S(':'), two(mi), S(':'), two(se), caseOf([[lt(h, I(12)), S(' AM')]], S(' PM'), 'string'));
     return caseOf([
       [cond('isnull', [v]), lit(null, 'string')],
-      [and(eq(h, I(0)), eq(mi, I(0)), eq(se, I(0))), date],
       [and(eq(y, I(1899)), eq(mo, I(12)), eq(d, I(30))), time],
+      [and(eq(h, I(0)), eq(mi, I(0)), eq(se, I(0))), date],
     ], cat(date, S(' '), time), 'string');
   }
 

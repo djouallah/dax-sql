@@ -168,8 +168,8 @@ const quoted = s => `"${String(s).replace(/[\\"]/g, c => `\\${c}`)}"`;
 
 // A date as DAX writes it by default: the date, with the time when it is not midnight.
 export function generalDate(v) {
-  return `CASE WHEN CAST(${v} AS TIMESTAMP) = CAST(CAST(${v} AS DATE) AS TIMESTAMP) THEN to_char(${v}, 'FMMM/FMDD/YYYY')
-    WHEN CAST(${v} AS DATE) = DATE '1899-12-30' THEN to_char(${v}, 'FMHH12:MI:SS AM')
+  return `CASE WHEN CAST(${v} AS DATE) = DATE '1899-12-30' THEN to_char(${v}, 'FMHH12:MI:SS AM')
+    WHEN CAST(${v} AS TIMESTAMP) = CAST(CAST(${v} AS DATE) AS TIMESTAMP) THEN to_char(${v}, 'FMMM/FMDD/YYYY')
     ELSE to_char(${v}, 'FMMM/FMDD/YYYY FMHH12:MI:SS AM') END`;
 }
 

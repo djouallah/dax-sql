@@ -29,10 +29,10 @@ const NUMBER_NAMES = {
 const DATE_NAMES = {
   'general date': 'c',
   'long date': 'dddd, mmmm d, yyyy',
-  'medium date': 'dddd, mmmm d, yyyy',
+  'medium date': 'dd-mmm-yy',
   'short date': 'm/d/yyyy',
   'long time': 'h:nn:ss AM/PM',
-  'medium time': 'h:nn:ss AM/PM',
+  'medium time': 'hh:nn AM/PM',
   'short time': 'hh:nn',
 };
 

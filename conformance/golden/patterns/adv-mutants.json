@@ -1,0 +1,3313 @@
+{
+ "adv-mu-context-all-one-side-vs-many-side-1": {
+  "hash": "d4430689f28de682be35baa759e926a03c6879cd",
+  "columns": [
+   "Category[Category]",
+   "Subcategory[Subcategory]",
+   "[Sales]",
+   "[All Category]",
+   "[All Subcategory]"
+  ],
+  "rows": [
+   [
+    "Bikes",
+    "Mountain Bikes",
+    803929.33,
+    803929.33,
+    1913841.8799999978
+   ],
+   [
+    "Bikes",
+    "Road Bikes",
+    426256.2300000004,
+    426256.2300000004,
+    1913841.8799999978
+   ],
+   [
+    "Bikes",
+    "Touring Bikes",
+    683656.3199999998,
+    683656.3199999998,
+    1913841.8799999978
+   ]
+  ]
+ },
+ "adv-mu-context-all-one-side-vs-many-side-2": {
+  "hash": "b8f1145014bd47a1c7ff6ded4dff045fbfb8d79a",
+  "columns": [
+   "Category[Category]",
+   "Subcategory[Subcategory]",
+   "[Sales]",
+   "[Allexcept Product Category]",
+   "[Remove Subcategory Column]",
+   "[All Sales Table]"
+  ],
+  "rows": [
+   [
+    "Accessories",
+    "Bottles",
+    47798.99,
+    118461.12,
+    118461.12,
+    3363847.6299999966
+   ],
+   [
+    "Accessories",
+    "Brakes",
+    null,
+    118461.12,
+    118461.12,
+    3363847.6299999966
+   ],
+   [
+    "Accessories",
+    "Chains",
+    null,
+    118461.12,
+    118461.12,
+    3363847.6299999966
+   ],
+   [
+    "Accessories",
+    "Gloves",
+    null,
+    118461.12,
+    118461.12,
+    3363847.6299999966
+   ],
+   [
+    "Accessories",
+    "Helmets",
+    32583.559999999998,
+    118461.12,
+    118461.12,
+    3363847.6299999966
+   ],
+   [
+    "Accessories",
+    "Jerseys",
+    null,
+    118461.12,
+    118461.12,
+    3363847.6299999966
+   ],
+   [
+    "Accessories",
+    "Lights",
+    38078.56999999999,
+    118461.12,
+    118461.12,
+    3363847.6299999966
+   ],
+   [
+    "Accessories",
+    "Mountain Bikes",
+    null,
+    118461.12,
+    118461.12,
+    3363847.6299999966
+   ],
+   [
+    "Accessories",
+    "Road Bikes",
+    null,
+    118461.12,
+    118461.12,
+    3363847.6299999966
+   ],
+   [
+    "Accessories",
+    "Shorts",
+    null,
+    118461.12,
+    118461.12,
+    3363847.6299999966
+   ],
+   [
+    "Accessories",
+    "Touring Bikes",
+    null,
+    118461.12,
+    118461.12,
+    3363847.6299999966
+   ],
+   [
+    "Accessories",
+    "Wheels",
+    null,
+    118461.12,
+    118461.12,
+    3363847.6299999966
+   ],
+   [
+    "Bikes",
+    "Bottles",
+    null,
+    1250389.649999999,
+    1250389.649999999,
+    3363847.6299999966
+   ],
+   [
+    "Bikes",
+    "Brakes",
+    null,
+    1250389.649999999,
+    1250389.649999999,
+    3363847.6299999966
+   ],
+   [
+    "Bikes",
+    "Chains",
+    null,
+    1250389.649999999,
+    1250389.649999999,
+    3363847.6299999966
+   ],
+   [
+    "Bikes",
+    "Gloves",
+    null,
+    1250389.649999999,
+    1250389.649999999,
+    3363847.6299999966
+   ],
+   [
+    "Bikes",
+    "Helmets",
+    null,
+    1250389.649999999,
+    1250389.649999999,
+    3363847.6299999966
+   ],
+   [
+    "Bikes",
+    "Jerseys",
+    null,
+    1250389.649999999,
+    1250389.649999999,
+    3363847.6299999966
+   ],
+   [
+    "Bikes",
+    "Lights",
+    null,
+    1250389.649999999,
+    1250389.649999999,
+    3363847.6299999966
+   ],
+   [
+    "Bikes",
+    "Mountain Bikes",
+    502674.21999999986,
+    1250389.649999999,
+    1250389.649999999,
+    3363847.6299999966
+   ],
+   [
+    "Bikes",
+    "Road Bikes",
+    274062.95,
+    1250389.649999999,
+    1250389.649999999,
+    3363847.6299999966
+   ],
+   [
+    "Bikes",
+    "Shorts",
+    null,
+    1250389.649999999,
+    1250389.649999999,
+    3363847.6299999966
+   ],
+   [
+    "Bikes",
+    "Touring Bikes",
+    473652.4799999991,
+    1250389.649999999,
+    1250389.649999999,
+    3363847.6299999966
+   ],
+   [
+    "Bikes",
+    "Wheels",
+    null,
+    1250389.649999999,
+    1250389.649999999,
+    3363847.6299999966
+   ],
+   [
+    "Clothing",
+    "Bottles",
+    null,
+    169398.94999999998,
+    169398.94999999998,
+    3363847.6299999966
+   ],
+   [
+    "Clothing",
+    "Brakes",
+    null,
+    169398.94999999998,
+    169398.94999999998,
+    3363847.6299999966
+   ],
+   [
+    "Clothing",
+    "Chains",
+    null,
+    169398.94999999998,
+    169398.94999999998,
+    3363847.6299999966
+   ],
+   [
+    "Clothing",
+    "Gloves",
+    45557.64999999997,
+    169398.94999999998,
+    169398.94999999998,
+    3363847.6299999966
+   ],
+   [
+    "Clothing",
+    "Helmets",
+    null,
+    169398.94999999998,
+    169398.94999999998,
+    3363847.6299999966
+   ],
+   [
+    "Clothing",
+    "Jerseys",
+    48247.46999999999,
+    169398.94999999998,
+    169398.94999999998,
+    3363847.6299999966
+   ],
+   [
+    "Clothing",
+    "Lights",
+    null,
+    169398.94999999998,
+    169398.94999999998,
+    3363847.6299999966
+   ],
+   [
+    "Clothing",
+    "Mountain Bikes",
+    null,
+    169398.94999999998,
+    169398.94999999998,
+    3363847.6299999966
+   ],
+   [
+    "Clothing",
+    "Road Bikes",
+    null,
+    169398.94999999998,
+    169398.94999999998,
+    3363847.6299999966
+   ],
+   [
+    "Clothing",
+    "Shorts",
+    75593.83000000003,
+    169398.94999999998,
+    169398.94999999998,
+    3363847.6299999966
+   ],
+   [
+    "Clothing",
+    "Touring Bikes",
+    null,
+    169398.94999999998,
+    169398.94999999998,
+    3363847.6299999966
+   ],
+   [
+    "Clothing",
+    "Wheels",
+    null,
+    169398.94999999998,
+    169398.94999999998,
+    3363847.6299999966
+   ],
+   [
+    "Components",
+    "Bottles",
+    null,
+    634670.7500000001,
+    634670.7500000001,
+    3363847.6299999966
+   ],
+   [
+    "Components",
+    "Brakes",
+    215874.77,
+    634670.7500000001,
+    634670.7500000001,
+    3363847.6299999966
+   ],
+   [
+    "Components",
+    "Chains",
+    170038.57000000004,
+    634670.7500000001,
+    634670.7500000001,
+    3363847.6299999966
+   ],
+   [
+    "Components",
+    "Gloves",
+    null,
+    634670.7500000001,
+    634670.7500000001,
+    3363847.6299999966
+   ],
+   [
+    "Components",
+    "Helmets",
+    null,
+    634670.7500000001,
+    634670.7500000001,
+    3363847.6299999966
+   ],
+   [
+    "Components",
+    "Jerseys",
+    null,
+    634670.7500000001,
+    634670.7500000001,
+    3363847.6299999966
+   ],
+   [
+    "Components",
+    "Lights",
+    null,
+    634670.7500000001,
+    634670.7500000001,
+    3363847.6299999966
+   ],
+   [
+    "Components",
+    "Mountain Bikes",
+    null,
+    634670.7500000001,
+    634670.7500000001,
+    3363847.6299999966
+   ],
+   [
+    "Components",
+    "Road Bikes",
+    null,
+    634670.7500000001,
+    634670.7500000001,
+    3363847.6299999966
+   ],
+   [
+    "Components",
+    "Shorts",
+    null,
+    634670.7500000001,
+    634670.7500000001,
+    3363847.6299999966
+   ],
+   [
+    "Components",
+    "Touring Bikes",
+    null,
+    634670.7500000001,
+    634670.7500000001,
+    3363847.6299999966
+   ],
+   [
+    "Components",
+    "Wheels",
+    248757.41000000003,
+    634670.7500000001,
+    634670.7500000001,
+    3363847.6299999966
+   ]
+  ]
+ },
+ "adv-mu-context-all-one-side-vs-many-side-3": {
+  "hash": "b9b01ad829c19a85ed9692a7aa0e93865dd02d16",
+  "columns": [
+   "Category[Category]",
+   "[Sales]",
+   "[Max Subcategory All Category]",
+   "[Sum Subcategory All Subcategory]"
+  ],
+  "rows": [
+   [
+    "Accessories",
+    191652.88000000003,
+    76918.63999999998,
+    10091542.889999991
+   ],
+   [
+    "Bikes",
+    1913841.8799999978,
+    803929.33,
+    10091542.889999991
+   ],
+   [
+    "Clothing",
+    266314.7900000005,
+    113524.61999999994,
+    10091542.889999991
+   ],
+   [
+    "Components",
+    992038.0799999993,
+    408583.1099999998,
+    10091542.889999991
+   ]
+  ]
+ },
+ "adv-mu-context-auto-exist-removefilters-1": {
+  "hash": "20bd1d6a2350bd81078400459c61f7cd52b63a8c",
+  "columns": [
+   "Product[Brand]",
+   "[Sales]",
+   "[Color Removed]",
+   "[Country Removed]"
+  ],
+  "rows": [
+   [
+    "Contoso",
+    3141.59,
+    205514.74000000008,
+    16725.160000000003
+   ],
+   [
+    "Fabrikam",
+    57189.06000000001,
+    187131.94000000018,
+    248896.58000000016
+   ],
+   [
+    "Litware",
+    94848.72000000006,
+    197248.66999999995,
+    379002.31999999966
+   ],
+   [
+    "Northwind",
+    22419.71,
+    219563.46000000005,
+    72294.86000000002
+   ]
+  ]
+ },
+ "adv-mu-context-auto-exist-removefilters-2": {
+  "hash": "505f876de6f3dd030f9d627b2ac7c408f7537549",
+  "columns": [
+   "Product[Brand]",
+   "[Sales]",
+   "[Color Removed]"
+  ],
+  "rows": [
+   [
+    "Litware",
+    34587.99999999999,
+    34588.0
+   ]
+  ]
+ },
+ "adv-mu-context-auto-exist-removefilters-3": {
+  "hash": "84696baa133c78e621ecfc3a464743c7c025d71e",
+  "columns": [
+   "Subcategory[Subcategory]",
+   "[Sales]",
+   "[All Color]",
+   "[All Subcategory Key]"
+  ],
+  "rows": [
+   [
+    "Chains",
+    null,
+    null,
+    138268.05000000002
+   ],
+   [
+    "Gloves",
+    null,
+    null,
+    49744.009999999995
+   ],
+   [
+    "Helmets",
+    39850.77999999999,
+    54041.39000000003,
+    39850.77999999999
+   ],
+   [
+    "Jerseys",
+    null,
+    null,
+    31772.89999999999
+   ],
+   [
+    "Lights",
+    null,
+    null,
+    19721.06
+   ],
+   [
+    "Mountain Bikes",
+    null,
+    null,
+    272862.9299999999
+   ],
+   [
+    "Road Bikes",
+    54378.70999999997,
+    426256.2300000004,
+    54378.70999999997
+   ],
+   [
+    "Shorts",
+    null,
+    null,
+    25295.370000000014
+   ],
+   [
+    "Touring Bikes",
+    null,
+    null,
+    578263.1599999995
+   ],
+   [
+    "Wheels",
+    null,
+    null,
+    52528.9
+   ]
+  ]
+ },
+ "adv-mu-context-auto-exist-removefilters-4": {
+  "hash": "ea99382c6660e1348ced146f100a4888a25d4344",
+  "columns": [
+   "Product[Brand]",
+   "[Sales]",
+   "[Color Removed]"
+  ],
+  "rows": []
+ },
+ "adv-mu-context-crossfilter-both-blank-rows-by-date-1": {
+  "hash": "959c3b5941b4f3fa0377eb2ae63200705f3b08e5",
+  "error": "Join paths are expected to form a tree, but the table '<oii>Customer</oii>' has two join paths to table '<oii>Customer</oii>': <oii>'Customer'</oii> and <oii>'Customer'->'Sales'->'Customer'</oii>."
+ },
+ "adv-mu-context-crossfilter-both-blank-rows-by-date-2": {
+  "hash": "3a5962fc61c0f65eb0e3a934a01feb75cb911809",
+  "error": "Join paths are expected to form a tree, but the table '<oii>Product</oii>' has two join paths to table '<oii>Product</oii>': <oii>'Product'</oii> and <oii>'Product'->'Sales'->'Product'</oii>."
+ },
+ "adv-mu-customers-avg-days-between-orders-by-country-1": {
+  "hash": "6aab5e10934e0d1fc4cbe54ad3605d56b129c5bd",
+  "columns": [
+   "Customer[Country]",
+   "Customer[Gender]",
+   "[Avg Days Between Orders]",
+   "[Customers]"
+  ],
+  "rows": [
+   [
+    "France",
+    "F",
+    62.049658119658126,
+    10
+   ],
+   [
+    "France",
+    "M",
+    71.97769043821677,
+    19
+   ]
+  ]
+ },
+ "adv-mu-customers-avg-days-between-orders-by-country-2": {
+  "hash": "bbe9b694815d6ded454cc44c3c194a45dc3d293e",
+  "columns": [
+   "Category[Category]",
+   "[Avg Days Between Orders]",
+   "[Repeat]",
+   "[Customers]"
+  ],
+  "rows": [
+   [
+    "Accessories",
+    117.71482838149502,
+    117,
+    120
+   ],
+   [
+    "Bikes",
+    109.06159873553939,
+    118,
+    120
+   ],
+   [
+    "Clothing",
+    112.57931127253158,
+    118,
+    121
+   ],
+   [
+    "Components",
+    109.15176860974275,
+    116,
+    121
+   ]
+  ]
+ },
+ "adv-mu-customers-cohort-retention-pct-1": {
+  "hash": "6b83cce5e857ee03444049e22b1d1108eba41b21",
+  "columns": [
+   "[Cohort Year]",
+   "[Cohort Size]",
+   "Date[Year]",
+   "[Retention %]"
+  ],
+  "rows": [
+   [
+    2022,
+    7,
+    2022,
+    1.0
+   ],
+   [
+    2022,
+    7,
+    2023,
+    1.0
+   ],
+   [
+    2022,
+    7,
+    2024,
+    1.0
+   ],
+   [
+    2023,
+    18,
+    2023,
+    1.0
+   ],
+   [
+    2023,
+    18,
+    2024,
+    1.0
+   ],
+   [
+    2024,
+    4,
+    2024,
+    1.0
+   ]
+  ]
+ },
+ "adv-mu-customers-fiscal-opening-closing-1": {
+  "hash": "5f869335c26fb041f4f7a45b287db4588b5a641f",
+  "columns": [
+   "Date[Fiscal Year]",
+   "Date[Fiscal Quarter]",
+   "[To Date]",
+   "[Opening]",
+   "[Closing]"
+  ],
+  "rows": [
+   [
+    2022,
+    4,
+    6,
+    null,
+    58
+   ],
+   [
+    2023,
+    1,
+    19,
+    null,
+    58
+   ],
+   [
+    2023,
+    2,
+    36,
+    null,
+    58
+   ],
+   [
+    2023,
+    3,
+    58,
+    null,
+    58
+   ],
+   [
+    2023,
+    4,
+    81,
+    58,
+    113
+   ],
+   [
+    2024,
+    1,
+    101,
+    58,
+    113
+   ],
+   [
+    2024,
+    2,
+    106,
+    58,
+    113
+   ],
+   [
+    2024,
+    3,
+    113,
+    58,
+    113
+   ],
+   [
+    2024,
+    4,
+    120,
+    113,
+    121
+   ],
+   [
+    2025,
+    1,
+    121,
+    113,
+    121
+   ],
+   [
+    2025,
+    2,
+    121,
+    113,
+    121
+   ]
+  ]
+ },
+ "adv-mu-gaps-naturalinnerjoin-1": {
+  "hash": "3c6adcb0d311c2b1b64c76736f2d5daaa537e924",
+  "columns": [
+   "[SubcategoryKey]",
+   "[Product]",
+   "[Subcategory]"
+  ],
+  "rows": [
+   [
+    1,
+    "Road Bike A",
+    "Road Bikes"
+   ],
+   [
+    1,
+    "Road Bike B",
+    "Road Bikes"
+   ],
+   [
+    1,
+    "Road Bike C",
+    "Road Bikes"
+   ],
+   [
+    1,
+    "Road Bike D",
+    "Road Bikes"
+   ],
+   [
+    2,
+    "Mountain Bike A",
+    "Mountain Bikes"
+   ],
+   [
+    2,
+    "Mountain Bike B",
+    "Mountain Bikes"
+   ],
+   [
+    2,
+    "Mountain Bike C",
+    "Mountain Bikes"
+   ],
+   [
+    2,
+    "Mountain Bike D",
+    "Mountain Bikes"
+   ],
+   [
+    3,
+    "Touring Bike A",
+    "Touring Bikes"
+   ],
+   [
+    3,
+    "Touring Bike B",
+    "Touring Bikes"
+   ],
+   [
+    3,
+    "Touring Bike C",
+    "Touring Bikes"
+   ],
+   [
+    4,
+    "Jersey A",
+    "Jerseys"
+   ],
+   [
+    4,
+    "Jersey B",
+    "Jerseys"
+   ],
+   [
+    4,
+    "Jersey C",
+    "Jerseys"
+   ],
+   [
+    4,
+    "Jersey D",
+    "Jerseys"
+   ],
+   [
+    5,
+    "Short A",
+    "Shorts"
+   ],
+   [
+    5,
+    "Short B",
+    "Shorts"
+   ],
+   [
+    5,
+    "Short C",
+    "Shorts"
+   ],
+   [
+    5,
+    "Short D",
+    "Shorts"
+   ],
+   [
+    6,
+    "Glove A",
+    "Gloves"
+   ],
+   [
+    6,
+    "Glove B",
+    "Gloves"
+   ],
+   [
+    6,
+    "Glove C",
+    "Gloves"
+   ],
+   [
+    7,
+    "Helmet A",
+    "Helmets"
+   ],
+   [
+    7,
+    "Helmet B",
+    "Helmets"
+   ],
+   [
+    7,
+    "Helmet C",
+    "Helmets"
+   ],
+   [
+    7,
+    "Helmet D",
+    "Helmets"
+   ],
+   [
+    8,
+    "Light A",
+    "Lights"
+   ],
+   [
+    8,
+    "Light B",
+    "Lights"
+   ],
+   [
+    8,
+    "Light C",
+    "Lights"
+   ],
+   [
+    8,
+    "Light D",
+    "Lights"
+   ],
+   [
+    9,
+    "Bottle A",
+    "Bottles"
+   ],
+   [
+    9,
+    "Bottle B",
+    "Bottles"
+   ],
+   [
+    9,
+    "Bottle C",
+    "Bottles"
+   ],
+   [
+    10,
+    "Wheel A",
+    null
+   ],
+   [
+    10,
+    "Wheel B",
+    null
+   ],
+   [
+    10,
+    "Wheel C",
+    null
+   ],
+   [
+    10,
+    "Wheel D",
+    null
+   ],
+   [
+    11,
+    "Brake A",
+    null
+   ],
+   [
+    11,
+    "Brake B",
+    null
+   ],
+   [
+    11,
+    "Brake C",
+    null
+   ],
+   [
+    11,
+    "Brake D",
+    null
+   ],
+   [
+    12,
+    "Chain A",
+    null
+   ],
+   [
+    12,
+    "Chain B",
+    null
+   ],
+   [
+    12,
+    "Chain C",
+    null
+   ],
+   [
+    12,
+    "Unsold Widget",
+    null
+   ],
+   [
+    12,
+    "Clearance Lot",
+    null
+   ]
+  ]
+ },
+ "adv-mu-gaps-text-case-treatas-1": {
+  "hash": "a4bbe1306d1accdacf39ab8f395dd4a6fd0645ac",
+  "columns": [
+   "Customer[Country]",
+   "[Sales]"
+  ],
+  "rows": [
+   [
+    "Germany",
+    809458.8099999999
+   ]
+  ]
+ },
+ "adv-mu-gaps-text-case-treatas-2": {
+  "hash": "501fe326f8edbd29d65809f8bfbaf15b12130a84",
+  "columns": [
+   "Customer[Country]",
+   "Customer[City]",
+   "[Sales]"
+  ],
+  "rows": [
+   [
+    "Germany",
+    "Berlin",
+    467548.01999999944
+   ],
+   [
+    "United States",
+    "Boston",
+    147143.43000000002
+   ]
+  ]
+ },
+ "adv-mu-gaps-text-case-treatas-3": {
+  "hash": "64efd7b1af25ec95b7b34094c18e5bcbfed39e84",
+  "columns": [
+   "[In]",
+   "[Eq]",
+   "[Strict]",
+   "[Exact]",
+   "[France]"
+  ],
+  "rows": [
+   [
+    680928.76,
+    680928.76,
+    680928.76,
+    null,
+    680928.76
+   ]
+  ]
+ },
+ "adv-mu-gaps-text-case-treatas-4": {
+  "hash": "4fe88c536909f29ce87439de1ae12923cecc076e",
+  "columns": [
+   "Customer[Country]",
+   "[Sales]"
+  ],
+  "rows": [
+   [
+    "France",
+    680928.7600000006
+   ]
+  ]
+ },
+ "adv-mu-queries-allselected-price-band-under-color-filter-1": {
+  "hash": "e1e35dfb3a4ef9114f92125e56cc4c4eaf04b2f6",
+  "columns": [
+   "Product[Price Band]",
+   "[Sales]",
+   "[Sales Allselected]",
+   "[Share]",
+   "[Products Allselected]",
+   "[Bands Allselected]",
+   "[Colors Allselected]"
+  ],
+  "rows": [
+   [
+    "Mid",
+    78737.75000000004,
+    234797.89000000013,
+    0.3353426642803306,
+    4,
+    "Mid, Premium",
+    "Blue, Silver"
+   ],
+   [
+    "Premium",
+    156060.1400000001,
+    234797.89000000013,
+    0.6646573357196695,
+    4,
+    "Mid, Premium",
+    "Blue, Silver"
+   ]
+  ]
+ },
+ "adv-mu-queries-allselected-price-band-under-color-filter-2": {
+  "hash": "ffb201b5c70c41b288278aad2d1ce243f7a74cfd",
+  "columns": [
+   "Product[Price Band]",
+   "[Sales]",
+   "[Sales Allselected]",
+   "[Share]",
+   "[Products Allselected]",
+   "[Bands Allselected]",
+   "[Colors Allselected]"
+  ],
+  "rows": [
+   [
+    "Budget",
+    108624.60999999994,
+    525827.5900000002,
+    0.20657837676414031,
+    19,
+    "Budget, Mid, Premium",
+    "Blue, Silver"
+   ],
+   [
+    "Mid",
+    261142.8400000001,
+    525827.5900000002,
+    0.4966320614709472,
+    19,
+    "Budget, Mid, Premium",
+    "Blue, Silver"
+   ],
+   [
+    "Premium",
+    156060.1400000001,
+    525827.5900000002,
+    0.2967895617649124,
+    19,
+    "Budget, Mid, Premium",
+    "Blue, Silver"
+   ]
+  ]
+ },
+ "adv-mu-queries-crossfilter-both-customer-countries-by-category-1": {
+  "hash": "8ea23b49ad6e4a595a2594d0c0aa3637334585da",
+  "error": "Join paths are expected to form a tree, but the table '<oii>Customer</oii>' has two join paths to table '<oii>Customer</oii>': <oii>'Customer'</oii> and <oii>'Customer'->'Sales'->'Customer'</oii>."
+ },
+ "adv-mu-queries-crossfilter-both-customer-countries-by-category-2": {
+  "hash": "ed5b1d46432b9b0a35c590e65a0b20670c490cd3",
+  "columns": [
+   "Category[Category]",
+   "[Sales]",
+   "[Country Values]",
+   "[Country Distinct]",
+   "[Customer Rows]",
+   "[Customer Key Values]",
+   "[Countries]"
+  ],
+  "rows": [
+   [
+    "Accessories",
+    73191.76000000001,
+    4,
+    4,
+    92,
+    92,
+    "Australia|France|Germany|United States"
+   ],
+   [
+    "Bikes",
+    663452.2299999988,
+    4,
+    4,
+    93,
+    93,
+    "Australia|France|Germany|United States"
+   ],
+   [
+    "Clothing",
+    96915.84,
+    4,
+    4,
+    93,
+    93,
+    "Australia|France|Germany|United States"
+   ],
+   [
+    "Components",
+    357367.3300000003,
+    4,
+    4,
+    95,
+    95,
+    "Australia|France|Germany|United States"
+   ]
+  ]
+ },
+ "adv-mu-queries-join-sales-budget-lineage-1": {
+  "hash": "dfd69303904af13b27a4e8bd75ec2417bff3f90f",
+  "columns": [
+   "Date[Year]",
+   "Category[Category]",
+   "[Sales]",
+   "[Budget]"
+  ],
+  "rows": [
+   [
+    2022,
+    "Bikes",
+    130102.53000000004,
+    null
+   ],
+   [
+    2023,
+    "Bikes",
+    533349.6999999998,
+    1157875.0
+   ],
+   [
+    2024,
+    "Bikes",
+    1250389.6499999985,
+    1334396.0
+   ]
+  ]
+ },
+ "adv-mu-queries-join-sales-budget-lineage-2": {
+  "hash": "fec03b0bbc02c4933e9fb19aacbae394b58d60da",
+  "columns": [
+   "Date[Year]",
+   "Date[Month]",
+   "Category[Category]",
+   "[Sales]",
+   "[Budget]"
+  ],
+  "rows": [
+   [
+    2024,
+    1,
+    "Accessories",
+    7242.390000000001,
+    6466.0
+   ],
+   [
+    2024,
+    1,
+    "Bikes",
+    79700.61999999998,
+    108962.0
+   ],
+   [
+    2024,
+    1,
+    "Clothing",
+    9471.319999999998,
+    6572.0
+   ],
+   [
+    2024,
+    1,
+    "Components",
+    59113.5,
+    14455.0
+   ],
+   [
+    2024,
+    2,
+    "Accessories",
+    12615.34,
+    4699.0
+   ],
+   [
+    2024,
+    2,
+    "Bikes",
+    116240.71000000004,
+    105380.0
+   ],
+   [
+    2024,
+    2,
+    "Clothing",
+    14061.760000000002,
+    5688.0
+   ],
+   [
+    2024,
+    2,
+    "Components",
+    48156.880000000005,
+    19967.0
+   ],
+   [
+    2024,
+    3,
+    "Accessories",
+    7951.460000000001,
+    6435.0
+   ],
+   [
+    2024,
+    3,
+    "Bikes",
+    82193.89000000003,
+    130498.0
+   ],
+   [
+    2024,
+    3,
+    "Clothing",
+    11193.670000000004,
+    8150.0
+   ],
+   [
+    2024,
+    3,
+    "Components",
+    41443.75,
+    19323.0
+   ],
+   [
+    2024,
+    4,
+    "Accessories",
+    9524.91,
+    6625.0
+   ],
+   [
+    2024,
+    4,
+    "Bikes",
+    114364.88,
+    115141.0
+   ],
+   [
+    2024,
+    4,
+    "Clothing",
+    17568.75,
+    8458.0
+   ],
+   [
+    2024,
+    4,
+    "Components",
+    48286.05,
+    20388.0
+   ],
+   [
+    2024,
+    5,
+    "Accessories",
+    5475.180000000001,
+    4677.0
+   ],
+   [
+    2024,
+    5,
+    "Bikes",
+    63264.90999999999,
+    93406.0
+   ],
+   [
+    2024,
+    5,
+    "Clothing",
+    12927.900000000001,
+    5751.0
+   ],
+   [
+    2024,
+    5,
+    "Components",
+    32909.509999999995,
+    16668.0
+   ],
+   [
+    2024,
+    6,
+    "Accessories",
+    10123.77,
+    5363.0
+   ],
+   [
+    2024,
+    6,
+    "Bikes",
+    75306.69,
+    134167.0
+   ],
+   [
+    2024,
+    6,
+    "Clothing",
+    10624.359999999999,
+    8399.0
+   ],
+   [
+    2024,
+    6,
+    "Components",
+    37283.329999999994,
+    14930.0
+   ],
+   [
+    2024,
+    7,
+    "Accessories",
+    9287.93,
+    5100.0
+   ],
+   [
+    2024,
+    7,
+    "Bikes",
+    92401.71000000004,
+    123882.0
+   ],
+   [
+    2024,
+    7,
+    "Clothing",
+    13236.819999999998,
+    8743.0
+   ],
+   [
+    2024,
+    7,
+    "Components",
+    57332.86,
+    16003.0
+   ],
+   [
+    2024,
+    8,
+    "Accessories",
+    9386.65,
+    5026.0
+   ],
+   [
+    2024,
+    8,
+    "Bikes",
+    99714.91,
+    114116.0
+   ],
+   [
+    2024,
+    8,
+    "Clothing",
+    14255.249999999998,
+    8190.0
+   ],
+   [
+    2024,
+    8,
+    "Components",
+    81987.75000000001,
+    21020.0
+   ],
+   [
+    2024,
+    9,
+    "Accessories",
+    10260.109999999999,
+    7207.0
+   ],
+   [
+    2024,
+    9,
+    "Bikes",
+    106465.79000000001,
+    97505.0
+   ],
+   [
+    2024,
+    9,
+    "Clothing",
+    9898.590000000002,
+    6198.0
+   ],
+   [
+    2024,
+    9,
+    "Components",
+    48652.71999999999,
+    16684.0
+   ],
+   [
+    2024,
+    10,
+    "Accessories",
+    10400.279999999999,
+    6453.0
+   ],
+   [
+    2024,
+    10,
+    "Bikes",
+    103071.59000000004,
+    112548.0
+   ],
+   [
+    2024,
+    10,
+    "Clothing",
+    13943.66,
+    8550.0
+   ],
+   [
+    2024,
+    10,
+    "Components",
+    44045.71999999998,
+    21394.0
+   ],
+   [
+    2024,
+    11,
+    "Accessories",
+    13106.409999999998,
+    7014.0
+   ],
+   [
+    2024,
+    11,
+    "Bikes",
+    154819.2199999999,
+    83536.0
+   ],
+   [
+    2024,
+    11,
+    "Clothing",
+    17798.59000000001,
+    8324.0
+   ],
+   [
+    2024,
+    11,
+    "Components",
+    52397.31000000001,
+    21967.0
+   ],
+   [
+    2024,
+    12,
+    "Accessories",
+    13086.690000000004,
+    4828.0
+   ],
+   [
+    2024,
+    12,
+    "Bikes",
+    162844.73,
+    115255.0
+   ],
+   [
+    2024,
+    12,
+    "Clothing",
+    24418.279999999995,
+    6653.0
+   ],
+   [
+    2024,
+    12,
+    "Components",
+    83061.36999999998,
+    20999.0
+   ]
+  ]
+ },
+ "adv-mu-relationships-blank-customer-crossfilter-products-1": {
+  "hash": "c5b2a2099f03ba11b9adcb977c227e17f74b009f",
+  "columns": [
+   "Product[ProductKey]",
+   "[Product]",
+   "[Lines]",
+   "[Quantity]"
+  ],
+  "rows": []
+ },
+ "adv-mu-relationships-blank-customer-crossfilter-products-2": {
+  "hash": "c0c875dcb9034ff41c5b48a6849458a964ba7392",
+  "columns": [
+   "Product[ProductKey]",
+   "[Product]",
+   "[Lines]",
+   "[Quantity]"
+  ],
+  "rows": []
+ },
+ "adv-mu-relationships-blank-customer-crossfilter-products-3": {
+  "hash": "decb777257527893dfd68a47adf388eeeb152e6f",
+  "columns": [
+   "Product[ProductKey]",
+   "[Product]",
+   "[Lines]",
+   "[Quantity]"
+  ],
+  "rows": []
+ },
+ "adv-mu-relationships-budget-allocated-iso-week-1": {
+  "hash": "7d6e91c31d5e041a75b2336e847dc7acba4ce355",
+  "columns": [
+   "Date[ISO Year]",
+   "Date[ISO Week]",
+   "[Budget]",
+   "[Allocated]",
+   "[Sales]"
+  ],
+  "rows": [
+   [
+    2024,
+    1,
+    108962.0,
+    24604.3226,
+    8936.77
+   ],
+   [
+    2024,
+    2,
+    108962.0,
+    24604.3226,
+    16292.939999999999
+   ],
+   [
+    2024,
+    3,
+    108962.0,
+    24604.3226,
+    22070.18
+   ],
+   [
+    2024,
+    4,
+    108962.0,
+    24604.3226,
+    21618.87
+   ],
+   [
+    2024,
+    5,
+    214342.0,
+    25079.8821,
+    24978.87
+   ],
+   [
+    2024,
+    6,
+    105380.0,
+    25436.5517,
+    36717.36
+   ],
+   [
+    2024,
+    7,
+    105380.0,
+    25436.5517,
+    18833.0
+   ],
+   [
+    2024,
+    8,
+    105380.0,
+    25436.5517,
+    24464.390000000007
+   ],
+   [
+    2024,
+    9,
+    235878.0,
+    27164.0111,
+    24162.73
+   ],
+   [
+    2024,
+    10,
+    130498.0,
+    29467.2903,
+    18269.190000000002
+   ],
+   [
+    2024,
+    11,
+    130498.0,
+    29467.2903,
+    37238.79
+   ],
+   [
+    2024,
+    12,
+    130498.0,
+    29467.2903,
+    11536.29
+   ],
+   [
+    2024,
+    13,
+    130498.0,
+    29467.2903,
+    13015.84
+   ]
+  ]
+ },
+ "adv-mu-relationships-budget-allocated-iso-week-2": {
+  "hash": "dc28f7c0a7b6e257ebf07a285bf18aa7037d3f84",
+  "columns": [
+   "Date[ISO Year]",
+   "Date[ISO Week]",
+   "[Budget]",
+   "[Allocated]",
+   "[Sales]"
+  ],
+  "rows": [
+   [
+    2024,
+    40,
+    148945.0,
+    28828.0645,
+    36934.3
+   ],
+   [
+    2024,
+    41,
+    148945.0,
+    33632.7419,
+    20162.22
+   ],
+   [
+    2024,
+    42,
+    148945.0,
+    33632.7419,
+    50343.91999999999
+   ],
+   [
+    2024,
+    43,
+    148945.0,
+    33632.7419,
+    37396.78999999999
+   ],
+   [
+    2024,
+    44,
+    269786.0,
+    31302.8097,
+    64311.630000000034
+   ],
+   [
+    2024,
+    45,
+    120841.0,
+    28196.2333,
+    41283.130000000005
+   ],
+   [
+    2024,
+    46,
+    120841.0,
+    28196.2333,
+    61140.48000000002
+   ],
+   [
+    2024,
+    47,
+    120841.0,
+    28196.2333,
+    44241.23
+   ],
+   [
+    2024,
+    48,
+    268576.0,
+    28933.8452,
+    60838.41000000002
+   ],
+   [
+    2024,
+    49,
+    147735.0,
+    33359.5161,
+    41252.689999999995
+   ],
+   [
+    2024,
+    50,
+    147735.0,
+    33359.5161,
+    81435.01999999997
+   ],
+   [
+    2024,
+    51,
+    147735.0,
+    33359.5161,
+    90008.75999999997
+   ],
+   [
+    2024,
+    52,
+    147735.0,
+    33359.5161,
+    52474.58
+   ],
+   [
+    2025,
+    1,
+    147735.0,
+    9531.2903,
+    11170.689999999999
+   ]
+  ]
+ },
+ "adv-mu-relationships-calc-group-forced-item-budget-1": {
+  "hash": "ce1bb30dd1aa22eb12eebce17d967273c549cc18",
+  "columns": [
+   "Time Intelligence[Time Intelligence]",
+   "Time Intelligence[Ordinal]",
+   "[Budget]",
+   "[Budget Forced YTD]",
+   "[Budget Forced Current]"
+  ],
+  "rows": [
+   [
+    "Current",
+    0,
+    1249993.0,
+    1249993.0,
+    1249993.0
+   ],
+   [
+    "PY",
+    1,
+    595436.0,
+    1249993.0,
+    1249993.0
+   ],
+   [
+    "YoY",
+    2,
+    654557.0,
+    1249993.0,
+    1249993.0
+   ],
+   [
+    "YoY %",
+    3,
+    1.0992902679717047,
+    1249993.0,
+    1249993.0
+   ],
+   [
+    "YTD",
+    4,
+    687554.0,
+    1249993.0,
+    1249993.0
+   ],
+   [
+    "MAT",
+    5,
+    1249993.0,
+    1249993.0,
+    1249993.0
+   ]
+  ]
+ },
+ "adv-mu-relationships-calc-group-forced-item-budget-2": {
+  "hash": "fe28d1ded514359600856f9c07c256b4ad9d712b",
+  "columns": [
+   "Time Intelligence[Time Intelligence]",
+   "Time Intelligence[Ordinal]",
+   "[Budget]",
+   "[Budget Forced YTD]",
+   "[Budget Forced Current]"
+  ],
+  "rows": [
+   [
+    "Current",
+    0,
+    1249993.0,
+    687554.0,
+    1249993.0
+   ],
+   [
+    "PY",
+    1,
+    595436.0,
+    687554.0,
+    1249993.0
+   ],
+   [
+    "YoY",
+    2,
+    654557.0,
+    687554.0,
+    1249993.0
+   ],
+   [
+    "YoY %",
+    3,
+    1.0992902679717047,
+    687554.0,
+    1249993.0
+   ],
+   [
+    "YTD",
+    4,
+    687554.0,
+    687554.0,
+    1249993.0
+   ],
+   [
+    "MAT",
+    5,
+    1249993.0,
+    687554.0,
+    1249993.0
+   ]
+  ]
+ },
+ "adv-mu-segmentation-abc-product-class-1": {
+  "hash": "86b197213bf240ce4866aa6e5656a51fb948cea8",
+  "columns": [
+   "Product[Product]",
+   "[Sales]",
+   "[Cumulative %]",
+   "[Class]"
+  ],
+  "rows": [
+   [
+    "Touring Bike C",
+    329366.57999999943,
+    0.17209707000454996,
+    "A"
+   ],
+   [
+    "Mountain Bike D",
+    272862.9299999999,
+    0.31467046274481125,
+    "A"
+   ],
+   [
+    "Mountain Bike A",
+    272102.1700000001,
+    0.4568463513819646,
+    "A"
+   ],
+   [
+    "Touring Bike A",
+    248896.58000000016,
+    0.5868971056271377,
+    "A"
+   ],
+   [
+    "Road Bike D",
+    234041.68000000008,
+    0.7091860378768595,
+    "B"
+   ],
+   [
+    "Mountain Bike C",
+    151397.31000000008,
+    0.7882925260262358,
+    "B"
+   ],
+   [
+    "Mountain Bike B",
+    107566.92000000004,
+    0.8444972319238829,
+    "B"
+   ],
+   [
+    "Touring Bike B",
+    105393.15999999999,
+    0.8995661282111771,
+    "B"
+   ],
+   [
+    "Road Bike A",
+    81694.04000000007,
+    0.9422520161383449,
+    "C"
+   ],
+   [
+    "Road Bike C",
+    56141.79999999995,
+    0.9715866234466559,
+    "C"
+   ],
+   [
+    "Road Bike B",
+    54378.70999999997,
+    1.0,
+    "C"
+   ]
+  ]
+ },
+ "adv-mu-segmentation-abc-product-class-2": {
+  "hash": "20540d989e19232776cd47725a63f2c8c0d3a629",
+  "columns": [
+   "Product[Product]",
+   "[Sales]",
+   "[Cumulative %]",
+   "[Class]"
+  ],
+  "rows": [
+   [
+    "Mountain Bike A",
+    89841.73,
+    0.09236496915856948,
+    "A"
+   ],
+   [
+    "Touring Bike C",
+    88580.58,
+    0.1834333684397075,
+    "A"
+   ],
+   [
+    "Mountain Bike D",
+    76115.70000000001,
+    0.2616868068249983,
+    "A"
+   ],
+   [
+    "Wheel C",
+    67653.90999999999,
+    0.3312408026196767,
+    "A"
+   ],
+   [
+    "Road Bike D",
+    66121.62,
+    0.3992194734668949,
+    "A"
+   ],
+   [
+    "Wheel D",
+    51841.090000000004,
+    0.452516540197429,
+    "A"
+   ],
+   [
+    "Mountain Bike C",
+    50390.93000000001,
+    0.5043227186327912,
+    "A"
+   ],
+   [
+    "Touring Bike A",
+    48838.15,
+    0.5545325066512498,
+    "A"
+   ],
+   [
+    "Chain C",
+    38220.0,
+    0.5938259298883193,
+    "A"
+   ],
+   [
+    "Mountain Bike B",
+    33490.02,
+    0.6282565298380295,
+    "A"
+   ],
+   [
+    "Brake A",
+    30860.020000000008,
+    0.6599832652374128,
+    "A"
+   ],
+   [
+    "Road Bike A",
+    29039.84999999999,
+    0.68983871047004,
+    "A"
+   ],
+   [
+    "Brake B",
+    27216.139999999996,
+    0.7178192261136648,
+    "B"
+   ],
+   [
+    "Chain A",
+    21764.42,
+    0.7401949081275147,
+    "B"
+   ],
+   [
+    "Touring Bike B",
+    20404.890000000003,
+    0.7611728772242139,
+    "B"
+   ],
+   [
+    "Road Bike C",
+    19368.140000000003,
+    0.7810849788028329,
+    "B"
+   ],
+   [
+    "Chain B",
+    17241.840000000004,
+    0.7988110624372085,
+    "B"
+   ],
+   [
+    "Brake C",
+    15046.309999999998,
+    0.8142799537764589,
+    "B"
+   ],
+   [
+    "Short D",
+    13904.619999999999,
+    0.828575090317815,
+    "B"
+   ],
+   [
+    "Road Bike B",
+    11158.089999999998,
+    0.8400465595194713,
+    "B"
+   ],
+   [
+    "Wheel B",
+    10940.75,
+    0.8512945846445621,
+    "B"
+   ],
+   [
+    "Light C",
+    10901.199999999997,
+    0.8625019489928598,
+    "B"
+   ],
+   [
+    "Bottle C",
+    10733.92,
+    0.8735373352187324,
+    "B"
+   ],
+   [
+    "Glove C",
+    10570.429999999998,
+    0.884404639765771,
+    "B"
+   ],
+   [
+    "Wheel A",
+    10160.7,
+    0.8948507068899177,
+    "B"
+   ],
+   [
+    "Helmet B",
+    9787.020000000004,
+    0.9049125990691346,
+    "C"
+   ],
+   [
+    "Bottle A",
+    9744.89,
+    0.9149311780112772,
+    "C"
+   ],
+   [
+    "Jersey D",
+    8542.959999999997,
+    0.9237140702922126,
+    "C"
+   ],
+   [
+    "Short A",
+    7708.379999999998,
+    0.9316389430764136,
+    "C"
+   ],
+   [
+    "Glove B",
+    7362.839999999999,
+    0.9392085712382876,
+    "C"
+   ],
+   [
+    "Short C",
+    7068.959999999999,
+    0.9464760656685837,
+    "C"
+   ],
+   [
+    "Jersey B",
+    6719.129999999999,
+    0.9533839049902709,
+    "C"
+   ],
+   [
+    "Jersey A",
+    6689.529999999999,
+    0.9602613129846999,
+    "C"
+   ],
+   [
+    "Glove A",
+    5579.47,
+    0.9659974845218148,
+    "C"
+   ],
+   [
+    "Jersey C",
+    5318.54,
+    0.9714653977406343,
+    "C"
+   ],
+   [
+    "Light B",
+    4888.09,
+    0.9764907716074813,
+    "C"
+   ],
+   [
+    "Helmet D",
+    4287.5,
+    0.9808986876757423,
+    "C"
+   ],
+   [
+    "Brake D",
+    3618.369999999999,
+    0.9846186809734481,
+    "C"
+   ],
+   [
+    "Short B",
+    3563.3,
+    0.9882820576092579,
+    "C"
+   ],
+   [
+    "Bottle B",
+    3472.770000000001,
+    0.9918523616755844,
+    "C"
+   ],
+   [
+    "Helmet A",
+    2536.44,
+    0.9944600385577255,
+    "C"
+   ],
+   [
+    "Light A",
+    2375.5599999999995,
+    0.9969023170638756,
+    "C"
+   ],
+   [
+    "Helmet C",
+    2069.69,
+    0.999030135094737,
+    "C"
+   ],
+   [
+    "Light D",
+    852.3699999999999,
+    0.9999064442303879,
+    "C"
+   ],
+   [
+    "Clearance Lot",
+    91.0,
+    1.0,
+    "C"
+   ]
+  ]
+ },
+ "adv-mu-segmentation-best-day-previous-month-1": {
+  "hash": "2081f30a6d0f5b1c72ca4b8f14fc77ce2a7c85b5",
+  "columns": [
+   "Date[Year Month]",
+   "[Sales]",
+   "[Best Day Previous Month]",
+   "[Selling Days Previous Month]"
+  ],
+  "rows": [
+   [
+    "2022-05",
+    3546.29,
+    null,
+    null
+   ],
+   [
+    "2022-06",
+    8850.369999999999,
+    3546.29,
+    1
+   ],
+   [
+    "2022-07",
+    14626.15,
+    5462.35,
+    4
+   ],
+   [
+    "2022-08",
+    32193.450000000004,
+    6499.68,
+    4
+   ],
+   [
+    "2022-09",
+    27195.329999999998,
+    9948.62,
+    7
+   ],
+   [
+    "2022-10",
+    46854.56999999999,
+    10439.8,
+    6
+   ],
+   [
+    "2022-11",
+    20462.52,
+    8586.06,
+    14
+   ],
+   [
+    "2022-12",
+    64516.61999999998,
+    5013.52,
+    8
+   ]
+  ]
+ },
+ "adv-mu-segmentation-best-day-previous-month-2": {
+  "hash": "be9b6eae32faa9792d1b73e1c9a7624e78a82bc7",
+  "columns": [
+   "Date[Year Month]",
+   "[Sales]",
+   "[Best Day Previous Month]",
+   "[Selling Days Previous Month]"
+  ],
+  "rows": [
+   [
+    "2024-01",
+    36260.53999999999,
+    9108.039999999999,
+    13
+   ],
+   [
+    "2024-02",
+    67533.14,
+    10985.36,
+    8
+   ],
+   [
+    "2024-03",
+    9446.210000000001,
+    10481.440000000002,
+    16
+   ],
+   [
+    "2024-04",
+    38217.95999999999,
+    6333.110000000001,
+    5
+   ],
+   [
+    "2024-05",
+    18988.79,
+    8364.890000000001,
+    10
+   ],
+   [
+    "2024-06",
+    32382.469999999998,
+    7225.38,
+    9
+   ],
+   [
+    "2024-07",
+    39248.079999999994,
+    6820.769999999999,
+    11
+   ],
+   [
+    "2024-08",
+    49767.340000000004,
+    7397.72,
+    11
+   ],
+   [
+    "2024-09",
+    34351.06999999999,
+    10554.52,
+    13
+   ],
+   [
+    "2024-10",
+    13724.429999999998,
+    5736.760000000001,
+    14
+   ],
+   [
+    "2024-11",
+    62001.66000000002,
+    3175.64,
+    11
+   ],
+   [
+    "2024-12",
+    43853.57,
+    11042.220000000001,
+    14
+   ]
+  ]
+ },
+ "adv-mu-segmentation-cumulative-ranked-products-1": {
+  "hash": "54f7a947447d4ea3ed08baa97b7e16df57139bb7",
+  "columns": [
+   "Subcategory[Subcategory]",
+   "Product[Product]",
+   "[Sales]",
+   "[Rank]",
+   "[Cumulative Sales]"
+  ],
+  "rows": [
+   [
+    "Mountain Bikes",
+    "Mountain Bike D",
+    57733.36,
+    1,
+    57733.36
+   ],
+   [
+    "Mountain Bikes",
+    "Mountain Bike A",
+    49757.58000000001,
+    2,
+    107490.94
+   ],
+   [
+    "Mountain Bikes",
+    "Mountain Bike C",
+    31520.539999999997,
+    3,
+    139011.48
+   ],
+   [
+    "Mountain Bikes",
+    "Mountain Bike B",
+    26418.199999999997,
+    4,
+    165429.68
+   ],
+   [
+    "Road Bikes",
+    "Road Bike D",
+    43179.81,
+    1,
+    43179.81
+   ],
+   [
+    "Road Bikes",
+    "Road Bike C",
+    13932.710000000001,
+    2,
+    57112.52
+   ],
+   [
+    "Road Bikes",
+    "Road Bike A",
+    11971.66,
+    3,
+    69084.18
+   ],
+   [
+    "Road Bikes",
+    "Road Bike B",
+    10604.12,
+    4,
+    79688.29999999999
+   ],
+   [
+    "Touring Bikes",
+    "Touring Bike C",
+    73817.26999999999,
+    1,
+    73817.26999999999
+   ],
+   [
+    "Touring Bikes",
+    "Touring Bike A",
+    49154.53,
+    2,
+    122971.79999999999
+   ],
+   [
+    "Touring Bikes",
+    "Touring Bike B",
+    24908.549999999996,
+    3,
+    147880.34999999998
+   ]
+  ]
+ },
+ "adv-mu-time-best-month-per-fiscal-year-1": {
+  "hash": "c99f82c03bbcfbdea24e70e0c45ef6f20c97fb99",
+  "columns": [
+   "Date[Fiscal Year]",
+   "Date[Year Month]",
+   "[Sales]"
+  ],
+  "rows": [
+   [
+    2022,
+    "2022-01",
+    null
+   ],
+   [
+    2022,
+    "2022-02",
+    null
+   ],
+   [
+    2023,
+    "2022-07",
+    14626.15
+   ],
+   [
+    2023,
+    "2022-11",
+    20462.52
+   ],
+   [
+    2024,
+    "2023-07",
+    90989.31000000001
+   ],
+   [
+    2024,
+    "2023-08",
+    64123.51000000001
+   ],
+   [
+    2025,
+    "2024-07",
+    172259.3200000001
+   ],
+   [
+    2025,
+    "2024-10",
+    171461.25
+   ]
+  ]
+ },
+ "adv-mu-time-best-month-per-fiscal-year-2": {
+  "hash": "8118efa77b17c014386ec063e8b1922d2c9aac2b",
+  "columns": [
+   "Date[Fiscal Year]",
+   "Date[Year Month]",
+   "[Sales]"
+  ],
+  "rows": [
+   [
+    2022,
+    "2022-06",
+    5969.5
+   ],
+   [
+    2023,
+    "2022-12",
+    42855.77
+   ],
+   [
+    2024,
+    "2024-02",
+    116240.71000000004
+   ],
+   [
+    2025,
+    "2024-12",
+    162844.73
+   ]
+  ]
+ },
+ "adv-mu-time-closing-balance-quarter-1": {
+  "hash": "e3be946ba9389558f6adc76bd570f3894c491b50",
+  "columns": [
+   "Date[Year]",
+   "Date[Quarter]",
+   "Category[Category]",
+   "[Summed]",
+   "[Closing Month]",
+   "[Last Date]"
+  ],
+  "rows": [
+   [
+    2022,
+    1,
+    "Accessories",
+    1300,
+    485,
+    485
+   ],
+   [
+    2022,
+    1,
+    "Bikes",
+    1250,
+    470,
+    470
+   ],
+   [
+    2022,
+    1,
+    "Clothing",
+    1192,
+    382,
+    382
+   ],
+   [
+    2022,
+    1,
+    "Components",
+    1004,
+    332,
+    332
+   ],
+   [
+    2022,
+    2,
+    "Accessories",
+    1480,
+    557,
+    557
+   ],
+   [
+    2022,
+    2,
+    "Bikes",
+    1587,
+    599,
+    599
+   ],
+   [
+    2022,
+    2,
+    "Clothing",
+    1375,
+    519,
+    519
+   ],
+   [
+    2022,
+    2,
+    "Components",
+    1100,
+    313,
+    313
+   ],
+   [
+    2022,
+    3,
+    "Accessories",
+    1602,
+    479,
+    479
+   ],
+   [
+    2022,
+    3,
+    "Bikes",
+    1459,
+    464,
+    464
+   ],
+   [
+    2022,
+    3,
+    "Clothing",
+    1479,
+    441,
+    441
+   ],
+   [
+    2022,
+    3,
+    "Components",
+    1233,
+    483,
+    483
+   ],
+   [
+    2022,
+    4,
+    "Accessories",
+    1462,
+    507,
+    507
+   ],
+   [
+    2022,
+    4,
+    "Bikes",
+    1769,
+    538,
+    538
+   ],
+   [
+    2022,
+    4,
+    "Clothing",
+    1545,
+    501,
+    501
+   ],
+   [
+    2022,
+    4,
+    "Components",
+    1641,
+    665,
+    665
+   ],
+   [
+    2023,
+    1,
+    "Accessories",
+    1735,
+    469,
+    469
+   ],
+   [
+    2023,
+    1,
+    "Bikes",
+    1693,
+    502,
+    502
+   ],
+   [
+    2023,
+    1,
+    "Clothing",
+    1529,
+    586,
+    586
+   ],
+   [
+    2023,
+    1,
+    "Components",
+    1907,
+    649,
+    649
+   ],
+   [
+    2023,
+    2,
+    "Accessories",
+    2123,
+    769,
+    769
+   ],
+   [
+    2023,
+    2,
+    "Bikes",
+    2175,
+    798,
+    798
+   ],
+   [
+    2023,
+    2,
+    "Clothing",
+    1648,
+    657,
+    657
+   ],
+   [
+    2023,
+    2,
+    "Components",
+    2118,
+    703,
+    703
+   ],
+   [
+    2023,
+    3,
+    "Accessories",
+    2130,
+    788,
+    788
+   ],
+   [
+    2023,
+    3,
+    "Bikes",
+    2345,
+    951,
+    951
+   ],
+   [
+    2023,
+    3,
+    "Clothing",
+    2068,
+    794,
+    794
+   ],
+   [
+    2023,
+    3,
+    "Components",
+    2279,
+    648,
+    648
+   ],
+   [
+    2023,
+    4,
+    "Accessories",
+    2365,
+    790,
+    790
+   ],
+   [
+    2023,
+    4,
+    "Bikes",
+    2540,
+    821,
+    821
+   ],
+   [
+    2023,
+    4,
+    "Clothing",
+    2245,
+    760,
+    760
+   ],
+   [
+    2023,
+    4,
+    "Components",
+    2269,
+    795,
+    795
+   ],
+   [
+    2024,
+    1,
+    "Accessories",
+    2595,
+    931,
+    931
+   ],
+   [
+    2024,
+    1,
+    "Bikes",
+    2102,
+    661,
+    661
+   ],
+   [
+    2024,
+    1,
+    "Clothing",
+    1990,
+    654,
+    654
+   ],
+   [
+    2024,
+    1,
+    "Components",
+    2571,
+    893,
+    893
+   ],
+   [
+    2024,
+    2,
+    "Accessories",
+    2597,
+    770,
+    770
+   ],
+   [
+    2024,
+    2,
+    "Bikes",
+    3081,
+    1056,
+    1056
+   ],
+   [
+    2024,
+    2,
+    "Clothing",
+    2219,
+    597,
+    597
+   ],
+   [
+    2024,
+    2,
+    "Components",
+    2532,
+    720,
+    720
+   ],
+   [
+    2024,
+    3,
+    "Accessories",
+    2566,
+    1016,
+    1016
+   ],
+   [
+    2024,
+    3,
+    "Bikes",
+    2905,
+    1097,
+    1097
+   ],
+   [
+    2024,
+    3,
+    "Clothing",
+    2233,
+    774,
+    774
+   ],
+   [
+    2024,
+    3,
+    "Components",
+    2092,
+    625,
+    625
+   ],
+   [
+    2024,
+    4,
+    "Accessories",
+    2551,
+    947,
+    947
+   ],
+   [
+    2024,
+    4,
+    "Bikes",
+    2944,
+    918,
+    918
+   ],
+   [
+    2024,
+    4,
+    "Clothing",
+    2416,
+    744,
+    744
+   ],
+   [
+    2024,
+    4,
+    "Components",
+    2623,
+    985,
+    985
+   ]
+  ]
+ },
+ "adv-mu-time-closing-balance-quarter-2": {
+  "hash": "e9f0c396edb90d0794bad5bae8e5f6bc0191c122",
+  "columns": [
+   "Date[Year]",
+   "Date[Quarter]",
+   "[Summed]",
+   "[Closing Month]",
+   "[Last Date]",
+   "[Opening Quarter]",
+   "[Stock On Hand]"
+  ],
+  "rows": [
+   [
+    2022,
+    1,
+    4746,
+    1669,
+    1669,
+    null,
+    1669
+   ],
+   [
+    2022,
+    2,
+    5542,
+    1988,
+    1988,
+    1669,
+    1988
+   ],
+   [
+    2022,
+    3,
+    5773,
+    1867,
+    1867,
+    1988,
+    1867
+   ],
+   [
+    2022,
+    4,
+    6417,
+    2211,
+    2211,
+    1867,
+    2211
+   ],
+   [
+    2023,
+    1,
+    6864,
+    2206,
+    2206,
+    2211,
+    2206
+   ],
+   [
+    2023,
+    2,
+    8064,
+    2927,
+    2927,
+    2206,
+    2927
+   ],
+   [
+    2023,
+    3,
+    8822,
+    3181,
+    3181,
+    2927,
+    3181
+   ],
+   [
+    2023,
+    4,
+    9419,
+    3166,
+    3166,
+    3181,
+    3166
+   ],
+   [
+    2024,
+    1,
+    9258,
+    3139,
+    3139,
+    3166,
+    3139
+   ],
+   [
+    2024,
+    2,
+    10429,
+    3143,
+    3143,
+    3139,
+    3143
+   ],
+   [
+    2024,
+    3,
+    9796,
+    3512,
+    3512,
+    3143,
+    3512
+   ],
+   [
+    2024,
+    4,
+    10534,
+    3594,
+    3594,
+    3512,
+    3594
+   ]
+  ]
+ },
+ "adv-mu-time-firstnonblank-filter-all-dates-sparse-1": {
+  "hash": "48e3ac6059938cfb35b44c254fdddfc2594780c4",
+  "columns": [
+   "Date[Year Month]",
+   "[Sales]",
+   "[Next Sale Day]",
+   "[Last Sale Day]"
+  ],
+  "rows": [
+   [
+    "2024-01",
+    13504.57,
+    3107.22,
+    4453.52
+   ],
+   [
+    "2024-02",
+    14518.210000000001,
+    2715.85,
+    5811.68
+   ],
+   [
+    "2024-03",
+    15947.810000000001,
+    4498.0,
+    2471.35
+   ],
+   [
+    "2024-04",
+    21991.079999999998,
+    2603.57,
+    4338.48
+   ],
+   [
+    "2024-05",
+    16648.940000000002,
+    2749.24,
+    4332.43
+   ],
+   [
+    "2024-06",
+    11460.96,
+    2929.68,
+    2925.82
+   ],
+   [
+    "2024-07",
+    14089.18,
+    4211.47,
+    4228.66
+   ],
+   [
+    "2024-08",
+    12341.77,
+    7023.18,
+    2522.09
+   ],
+   [
+    "2024-09",
+    21140.520000000004,
+    4255.3,
+    2529.85
+   ],
+   [
+    "2024-10",
+    9750.33,
+    2789.5,
+    2789.5
+   ],
+   [
+    "2024-11",
+    36088.22,
+    2771.33,
+    2743.2
+   ],
+   [
+    "2024-12",
+    19737.4,
+    3797.01,
+    2723.96
+   ]
+  ]
+ },
+ "adv-mu-time-firstnonblank-filter-all-dates-sparse-2": {
+  "hash": "b9772a83c03e7ddf98ec9cfa7d56098985882ed3",
+  "columns": [
+   "Date[Year Month]",
+   "[Sales]",
+   "[Next Sale Day]",
+   "[Last Sale Day]"
+  ],
+  "rows": [
+   [
+    "2024-01",
+    13504.57,
+    "2024-01-11",
+    "2024-01-25"
+   ],
+   [
+    "2024-02",
+    14518.210000000001,
+    "2024-02-03",
+    "2024-02-19"
+   ],
+   [
+    "2024-03",
+    15947.810000000001,
+    "2024-03-07",
+    "2024-03-13"
+   ],
+   [
+    "2024-04",
+    21991.079999999998,
+    "2024-04-12",
+    "2024-04-29"
+   ],
+   [
+    "2024-05",
+    16648.940000000002,
+    "2024-05-06",
+    "2024-05-28"
+   ],
+   [
+    "2024-06",
+    11460.96,
+    "2024-06-10",
+    "2024-06-27"
+   ],
+   [
+    "2024-07",
+    14089.18,
+    "2024-07-09",
+    "2024-07-23"
+   ],
+   [
+    "2024-08",
+    12341.77,
+    "2024-08-15",
+    "2024-08-23"
+   ],
+   [
+    "2024-09",
+    21140.520000000004,
+    "2024-09-01",
+    "2024-09-29"
+   ],
+   [
+    "2024-10",
+    9750.33,
+    "2024-10-09",
+    "2024-10-26"
+   ],
+   [
+    "2024-11",
+    36088.22,
+    "2024-11-03",
+    "2024-11-26"
+   ],
+   [
+    "2024-12",
+    19737.4,
+    "2024-12-04",
+    "2024-12-29"
+   ]
+  ]
+ }
+}

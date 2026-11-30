@@ -1,0 +1,4400 @@
+{
+ "adv-rp-customers-city-slicer-bidirectional": {
+  "hash": "699130735a3cc1ad79fe22a815ac2700a70594a2",
+  "columns": [
+   "Customer[City]",
+   "[CountRowsSales]"
+  ],
+  "rows": [
+   [
+    null,
+    13
+   ],
+   [
+    "",
+    2
+   ],
+   [
+    "Austin",
+    9
+   ],
+   [
+    "Boston",
+    8
+   ],
+   [
+    "Brisbane",
+    8
+   ],
+   [
+    "Hà Nội",
+    10
+   ],
+   [
+    "København",
+    6
+   ],
+   [
+    "Kraków",
+    15
+   ],
+   [
+    "Kyoto",
+    14
+   ],
+   [
+    "Lyon",
+    14
+   ],
+   [
+    "Malmö",
+    14
+   ],
+   [
+    "München",
+    9
+   ],
+   [
+    "Nice",
+    7
+   ],
+   [
+    "Ōsaka",
+    18
+   ],
+   [
+    "Paris",
+    10
+   ],
+   [
+    "Praha",
+    14
+   ],
+   [
+    "Seattle",
+    34
+   ],
+   [
+    "Sevilla",
+    16
+   ],
+   [
+    "Utrecht",
+    12
+   ]
+  ]
+ },
+ "adv-rp-customers-city-slicer-lower-case-pick": {
+  "hash": "5c653be88081e87f24d10327236e60a7f9eb6dd8",
+  "columns": [
+   "Customer[Customer]",
+   "[IsGrandTotalRowTotal]",
+   "[Sales_Amount]",
+   "[Lines]"
+  ],
+  "rows": [
+   [
+    null,
+    true,
+    10921.18,
+    72
+   ],
+   [
+    "Chloé Dubois",
+    false,
+    7772.46,
+    40
+   ],
+   [
+    "Customer 16",
+    false,
+    3098.72,
+    30
+   ],
+   [
+    "Customer 20",
+    false,
+    50.0,
+    2
+   ]
+  ]
+ },
+ "adv-rp-customers-crossfilter-segment-to-products": {
+  "hash": "1f06e6e6477ddc18a99822aa5026b0925620aa33",
+  "columns": [
+   "Product[ProductKey]",
+   "Product[Product]",
+   "[IsGrandTotalRowTotal]",
+   "[Sales_Amount]",
+   "[Customers]",
+   "[SumUnits_Sold]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    true,
+    1248789.86,
+    4,
+    1809
+   ],
+   [
+    1,
+    "Café Crème Mug",
+    false,
+    248.18,
+    3,
+    84
+   ],
+   [
+    2,
+    "Crème Brûlée Torch",
+    false,
+    967.7500000000001,
+    3,
+    160
+   ],
+   [
+    3,
+    "Naïve Notebook",
+    false,
+    81.58,
+    4,
+    152
+   ],
+   [
+    4,
+    " Spaced Lamp",
+    false,
+    2004.8599999999997,
+    4,
+    138
+   ],
+   [
+    5,
+    "Desk Fan",
+    false,
+    1347.0,
+    4,
+    123
+   ],
+   [
+    6,
+    "Gadget",
+    false,
+    903.75,
+    4,
+    157
+   ],
+   [
+    7,
+    "Gadget",
+    false,
+    1176.25,
+    4,
+    140
+   ],
+   [
+    8,
+    "Twin A",
+    false,
+    null,
+    null,
+    5
+   ],
+   [
+    9,
+    "Twin B",
+    false,
+    null,
+    null,
+    5
+   ],
+   [
+    10,
+    "",
+    false,
+    28.5,
+    3,
+    79
+   ],
+   [
+    11,
+    null,
+    false,
+    130.25,
+    3,
+    127
+   ],
+   [
+    12,
+    "Free Sample",
+    false,
+    0.0,
+    3,
+    140
+   ],
+   [
+    13,
+    "Dust Mote",
+    false,
+    0.0,
+    4,
+    137
+   ],
+   [
+    14,
+    "Container Ship",
+    false,
+    1234567.89,
+    1,
+    1
+   ],
+   [
+    15,
+    "Ångström Gauge",
+    false,
+    3437.5,
+    3,
+    116
+   ],
+   [
+    17,
+    "Šunka Slicer",
+    false,
+    3896.35,
+    4,
+    145
+   ],
+   [
+    18,
+    "Zero Price Promo",
+    false,
+    0.0,
+    2,
+    100
+   ]
+  ]
+ },
+ "adv-rp-customers-segment-bar-blank": {
+  "hash": "2cb7cc3c3fe69f73b0d8cf9a92a797a54f00c82c",
+  "columns": [
+   "Customer[Segment]",
+   "[Customers]",
+   "[Customers_No_Blank]",
+   "[Avg_Per_Customer]",
+   "[Big_Customers]"
+  ],
+  "rows": [
+   [
+    "Retail",
+    10,
+    10,
+    3508.1270000000004,
+    9
+   ],
+   [
+    "Online",
+    7,
+    7,
+    3131.0114285714285,
+    6
+   ],
+   [
+    "Wholesale",
+    4,
+    4,
+    312197.46499999997,
+    4
+   ],
+   [
+    null,
+    3,
+    2,
+    1934.225,
+    1
+   ],
+   [
+    "",
+    1,
+    1,
+    5772.37,
+    1
+   ]
+  ]
+ },
+ "adv-rp-customers-top5-margin-ties": {
+  "hash": "60098975dafd26242042ccb46c85fbecbbef857d",
+  "columns": [
+   "Customer[CustomerKey]",
+   "Customer[Customer]",
+   "[IsGrandTotalRowTotal]",
+   "[Margin]",
+   "[SumLoyalty_Points]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    true,
+    259332.65919999988,
+    5000031160
+   ],
+   [
+    13,
+    "Dvořák & Sons",
+    false,
+    249007.21109999996,
+    5000005273
+   ],
+   [
+    5,
+    "Chloé Dubois",
+    false,
+    2978.4898000000003,
+    7825
+   ],
+   [
+    11,
+    "Ōsaka Trading",
+    false,
+    2679.8111,
+    6112
+   ],
+   [
+    7,
+    "  Padded Name",
+    false,
+    2442.0293999999994,
+    6001
+   ],
+   [
+    3,
+    "Łukasz Żółć",
+    false,
+    2225.1177999999995,
+    5949
+   ]
+  ]
+ },
+ "adv-rp-products-brand-target-many-many": {
+  "hash": "3c0e602e20dacb6c36830c9091a794b23eaa3767",
+  "columns": [
+   "Product[Brand]",
+   "Product[Color]",
+   "[IsGrandTotalRowTotal]",
+   "[IsDM1Total]",
+   "[Sales_Amount]",
+   "[Target_Amount]",
+   "[Sales_vs_Target]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    true,
+    true,
+    1274517.0999999999,
+    316626.2718,
+    4.025304320941064
+   ],
+   [
+    null,
+    null,
+    false,
+    true,
+    14550.0,
+    750.25,
+    19.39353548817061
+   ],
+   [
+    null,
+    null,
+    false,
+    false,
+    null,
+    750.25,
+    null
+   ],
+   [
+    null,
+    "Silver",
+    false,
+    false,
+    14550.0,
+    750.25,
+    19.39353548817061
+   ],
+   [
+    "Contoso",
+    null,
+    false,
+    true,
+    6018.669999999997,
+    98436.314,
+    0.06114278110819953
+   ],
+   [
+    "Contoso",
+    "Black",
+    false,
+    false,
+    5604.879999999997,
+    98436.314,
+    0.05693914950939749
+   ],
+   [
+    "Contoso",
+    "Red",
+    false,
+    false,
+    413.78999999999996,
+    98436.314,
+    0.004203631598802044
+   ],
+   [
+    "Contoso",
+    "White",
+    false,
+    false,
+    0.0,
+    98436.314,
+    0.0
+   ],
+   [
+    "Fabrikam",
+    null,
+    false,
+    true,
+    17684.29,
+    83457.9617,
+    0.2118945830904471
+   ],
+   [
+    "Fabrikam",
+    null,
+    false,
+    false,
+    2652.0,
+    83457.9617,
+    0.03177647699488448
+   ],
+   [
+    "Fabrikam",
+    "",
+    false,
+    false,
+    5795.22,
+    83457.9617,
+    0.06943879148201149
+   ],
+   [
+    "Fabrikam",
+    "Black",
+    false,
+    false,
+    171.0,
+    83457.9617,
+    0.002048935733833049
+   ],
+   [
+    "Fabrikam",
+    "Blue",
+    false,
+    false,
+    312.32000000000005,
+    83457.9617,
+    0.003742243323922444
+   ],
+   [
+    "Fabrikam",
+    "Céladon",
+    false,
+    false,
+    8753.75,
+    83457.9617,
+    0.10488813555579563
+   ],
+   [
+    "Fabrikam",
+    "Grey",
+    false,
+    false,
+    0.0,
+    83457.9617,
+    0.0
+   ],
+   [
+    "Ünïcorn",
+    null,
+    false,
+    true,
+    1236264.14,
+    133981.7461,
+    9.22710873671768
+   ],
+   [
+    "Ünïcorn",
+    "Blue",
+    false,
+    false,
+    40.0,
+    133981.7461,
+    0.0002985481318488355
+   ],
+   [
+    "Ünïcorn",
+    "Green",
+    false,
+    false,
+    0.0,
+    133981.7461,
+    0.0
+   ],
+   [
+    "Ünïcorn",
+    "Grey",
+    false,
+    false,
+    1234567.89,
+    133981.7461,
+    9.214448430001466
+   ],
+   [
+    "Ünïcorn",
+    "Silver",
+    false,
+    false,
+    1656.25,
+    133981.7461,
+    0.012361758584365846
+   ]
+  ]
+ },
+ "adv-rp-products-code-slicer-numeric-looking": {
+  "hash": "0eefdd24b9f4d47905ed849df6ee11160fc37207",
+  "columns": [
+   "Product[Code]",
+   "Product[Product]",
+   "[Sales_Amount]",
+   "[Quantity_Or_Zero]"
+  ],
+  "rows": [
+   [
+    "007",
+    "Gadget",
+    3671.25,
+    157
+   ],
+   [
+    "1e3",
+    "Naïve Notebook",
+    605.6700000000003,
+    152
+   ],
+   [
+    "42",
+    "Crème Brûlée Torch",
+    5972.399999999997,
+    160
+   ]
+  ]
+ },
+ "adv-rp-products-color-is-not-blank-filter": {
+  "hash": "76a9f981941c2f8ba8d19f0b03275856d4d54716",
+  "columns": [
+   "Product[Brand]",
+   "[Sales_Amount]",
+   "[Lines]"
+  ],
+  "rows": [
+   [
+    "Ünïcorn",
+    1237856.64,
+    94
+   ],
+   [
+    "Fabrikam",
+    32417.420000000006,
+    266
+   ],
+   [
+    null,
+    27187.5,
+    42
+   ],
+   [
+    "Contoso",
+    10999.479999999996,
+    233
+   ]
+  ]
+ },
+ "adv-rp-products-color-select-all-except-grey": {
+  "hash": "6a90e481ecb08015b049d46932a1165c0a3b1f9f",
+  "columns": [
+   "Product[Color]",
+   "[IsGrandTotalRowTotal]",
+   "[Sales_Amount]",
+   "[Total_Weight]"
+  ],
+  "rows": [
+   [
+    null,
+    true,
+    60663.89,
+    1287.58214
+   ],
+   [
+    null,
+    false,
+    6967.99,
+    584.25
+   ],
+   [
+    "",
+    false,
+    11013.25,
+    345.0
+   ],
+   [
+    "Black",
+    false,
+    10625.649999999996,
+    246.69999999999993
+   ],
+   [
+    "Blue",
+    false,
+    705.6700000000003,
+    48.0
+   ],
+   [
+    "Green",
+    false,
+    0.0,
+    20.000000000000004
+   ],
+   [
+    "Red",
+    false,
+    975.0799999999999,
+    29.400000000000002
+   ],
+   [
+    "Silver",
+    false,
+    30376.25,
+    14.231999999999998
+   ],
+   [
+    "White",
+    false,
+    0.0,
+    0.00013999999999999993
+   ]
+  ]
+ },
+ "adv-rp-products-matrix-brand-color-share": {
+  "hash": "d9e8fab9d8a5016b749d268e8b0959ba462c837d",
+  "columns": [
+   "Product[Brand]",
+   "Product[Product]",
+   "[IsGrandTotalRowTotal]",
+   "[IsDM1Total]",
+   "[Sales_Amount]",
+   "[Share_In_Scope]",
+   "[SumUnits_Sold]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    true,
+    true,
+    1315429.0299999998,
+    1,
+    1809
+   ],
+   [
+    null,
+    null,
+    false,
+    true,
+    27300.49,
+    0.0207540577084573,
+    116
+   ],
+   [
+    null,
+    null,
+    false,
+    false,
+    112.99000000000001,
+    0.004138753553507648,
+    null
+   ],
+   [
+    null,
+    "Ångström Gauge",
+    false,
+    false,
+    27187.5,
+    0.9958612464464923,
+    116
+   ],
+   [
+    "Contoso",
+    null,
+    false,
+    true,
+    10999.479999999996,
+    0.008361895434221943,
+    620
+   ],
+   [
+    "Contoso",
+    "",
+    false,
+    false,
+    380.75,
+    0.03461527272198323,
+    79
+   ],
+   [
+    "Contoso",
+    "Café Crème Mug",
+    false,
+    false,
+    975.0799999999999,
+    0.08864782698818492,
+    84
+   ],
+   [
+    "Contoso",
+    "Crème Brûlée Torch",
+    false,
+    false,
+    5972.399999999997,
+    0.5429711222712346,
+    160
+   ],
+   [
+    "Contoso",
+    "Free Sample",
+    false,
+    false,
+    0.0,
+    0.0,
+    140
+   ],
+   [
+    "Contoso",
+    "Gadget",
+    false,
+    false,
+    3671.25,
+    0.33376577801859736,
+    157
+   ],
+   [
+    "Fabrikam",
+    null,
+    false,
+    true,
+    39272.42,
+    0.029855217654729732,
+    822
+   ],
+   [
+    "Fabrikam",
+    null,
+    false,
+    false,
+    601.25,
+    0.01530972626591384,
+    127
+   ],
+   [
+    "Fabrikam",
+    " Spaced Lamp",
+    false,
+    false,
+    11013.25,
+    0.2804321709739303,
+    138
+   ],
+   [
+    "Fabrikam",
+    "Desk Fan",
+    false,
+    false,
+    6855.0,
+    0.17454997680305925,
+    123
+   ],
+   [
+    "Fabrikam",
+    "Dust Mote",
+    false,
+    false,
+    0.30000000000000004,
+    7.638948656589028e-06,
+    137
+   ],
+   [
+    "Fabrikam",
+    "Naïve Notebook",
+    false,
+    false,
+    605.6700000000003,
+    0.015422273442787593,
+    152
+   ],
+   [
+    "Fabrikam",
+    "Šunka Slicer",
+    false,
+    false,
+    20196.95,
+    0.5142782135656525,
+    145
+   ],
+   [
+    "Ünïcorn",
+    null,
+    false,
+    true,
+    1237856.64,
+    0.9410288292025911,
+    251
+   ],
+   [
+    "Ünïcorn",
+    "Container Ship",
+    false,
+    false,
+    1234567.89,
+    0.9973431899189877,
+    1
+   ],
+   [
+    "Ünïcorn",
+    "Gadget",
+    false,
+    false,
+    3188.75,
+    0.0025760252818937098,
+    140
+   ],
+   [
+    "Ünïcorn",
+    "Twin A",
+    false,
+    false,
+    50.0,
+    4.0392399559289845e-05,
+    5
+   ],
+   [
+    "Ünïcorn",
+    "Twin B",
+    false,
+    false,
+    50.0,
+    4.0392399559289845e-05,
+    5
+   ],
+   [
+    "Ünïcorn",
+    "Zero Price Promo",
+    false,
+    false,
+    0.0,
+    0.0,
+    100
+   ]
+  ]
+ },
+ "adv-rp-products-name-only-table-duplicates": {
+  "hash": "67a2646f2e7adc4703812596d0f6928e3d325027",
+  "columns": [
+   "Product[Product]",
+   "[IsGrandTotalRowTotal]",
+   "[Sales_Amount]",
+   "[Lines]",
+   "[CountProducts]"
+  ],
+  "rows": [
+   [
+    null,
+    true,
+    1315429.0299999998,
+    685,
+    18
+   ],
+   [
+    "Container Ship",
+    false,
+    1234567.89,
+    1,
+    1
+   ],
+   [
+    "Ångström Gauge",
+    false,
+    27187.5,
+    42,
+    1
+   ],
+   [
+    "Šunka Slicer",
+    false,
+    20196.95,
+    59,
+    1
+   ],
+   [
+    " Spaced Lamp",
+    false,
+    11013.25,
+    54,
+    1
+   ],
+   [
+    "Gadget",
+    false,
+    6860.0,
+    104,
+    2
+   ],
+   [
+    "Desk Fan",
+    false,
+    6855.0,
+    47,
+    1
+   ],
+   [
+    "Crème Brûlée Torch",
+    false,
+    5972.399999999997,
+    57,
+    1
+   ],
+   [
+    "Café Crème Mug",
+    false,
+    975.0799999999999,
+    40,
+    1
+   ],
+   [
+    null,
+    false,
+    714.24,
+    52,
+    1
+   ],
+   [
+    "Naïve Notebook",
+    false,
+    605.6700000000003,
+    52,
+    1
+   ],
+   [
+    "",
+    false,
+    380.75,
+    32,
+    1
+   ],
+   [
+    "Twin A",
+    false,
+    50.0,
+    2,
+    1
+   ],
+   [
+    "Twin B",
+    false,
+    50.0,
+    2,
+    1
+   ],
+   [
+    "Dust Mote",
+    false,
+    0.30000000000000004,
+    52,
+    1
+   ],
+   [
+    "Free Sample",
+    false,
+    0.0,
+    53,
+    1
+   ],
+   [
+    "Zero Price Promo",
+    false,
+    0.0,
+    36,
+    1
+   ],
+   [
+    "Never Sold",
+    false,
+    null,
+    null,
+    1
+   ]
+  ]
+ },
+ "adv-rp-products-pick-without-trailing-space": {
+  "hash": "e00fdb7655ffdc9114779ec5f9abe837cc0caf80",
+  "columns": [
+   "Product[ProductKey]",
+   "[IsGrandTotalRowTotal]",
+   "[Sales_Amount]",
+   "[Total_Quantity]"
+  ],
+  "rows": [
+   [
+    null,
+    true,
+    6855.0,
+    123
+   ],
+   [
+    5,
+    false,
+    6855.0,
+    123
+   ]
+  ]
+ },
+ "adv-rp-products-quantity-or-zero-years": {
+  "hash": "03e3d6e1cddda67e46e497443c26e506768af4ee",
+  "results": [
+   {
+    "columns": [
+     "Date[Year]",
+     "[IsGrandTotalColumnTotal]"
+    ],
+    "rows": [
+     [
+      null,
+      false
+     ],
+     [
+      2023,
+      false
+     ],
+     [
+      2024,
+      false
+     ],
+     [
+      null,
+      true
+     ]
+    ]
+   },
+   {
+    "columns": [
+     "Product[ProductKey]",
+     "Product[Product]",
+     "[IsGrandTotalRowTotal]",
+     "[Quantity_Or_Zero]",
+     "[ColumnIndex]"
+    ],
+    "rows": [
+     [
+      null,
+      null,
+      true,
+      0,
+      0
+     ],
+     [
+      null,
+      null,
+      true,
+      947,
+      1
+     ],
+     [
+      null,
+      null,
+      true,
+      866,
+      2
+     ],
+     [
+      null,
+      null,
+      true,
+      1813,
+      3
+     ],
+     [
+      null,
+      null,
+      false,
+      0,
+      0
+     ],
+     [
+      null,
+      null,
+      false,
+      4,
+      1
+     ],
+     [
+      null,
+      null,
+      false,
+      0,
+      2
+     ],
+     [
+      null,
+      null,
+      false,
+      4,
+      3
+     ],
+     [
+      1,
+      "Café Crème Mug",
+      false,
+      0,
+      0
+     ],
+     [
+      1,
+      "Café Crème Mug",
+      false,
+      48,
+      1
+     ],
+     [
+      1,
+      "Café Crème Mug",
+      false,
+      36,
+      2
+     ],
+     [
+      1,
+      "Café Crème Mug",
+      false,
+      84,
+      3
+     ],
+     [
+      2,
+      "Crème Brûlée Torch",
+      false,
+      0,
+      0
+     ],
+     [
+      2,
+      "Crème Brûlée Torch",
+      false,
+      73,
+      1
+     ],
+     [
+      2,
+      "Crème Brûlée Torch",
+      false,
+      87,
+      2
+     ],
+     [
+      2,
+      "Crème Brûlée Torch",
+      false,
+      160,
+      3
+     ],
+     [
+      3,
+      "Naïve Notebook",
+      false,
+      0,
+      0
+     ],
+     [
+      3,
+      "Naïve Notebook",
+      false,
+      73,
+      1
+     ],
+     [
+      3,
+      "Naïve Notebook",
+      false,
+      79,
+      2
+     ],
+     [
+      3,
+      "Naïve Notebook",
+      false,
+      152,
+      3
+     ],
+     [
+      4,
+      " Spaced Lamp",
+      false,
+      0,
+      0
+     ],
+     [
+      4,
+      " Spaced Lamp",
+      false,
+      68,
+      1
+     ],
+     [
+      4,
+      " Spaced Lamp",
+      false,
+      70,
+      2
+     ],
+     [
+      4,
+      " Spaced Lamp",
+      false,
+      138,
+      3
+     ],
+     [
+      5,
+      "Desk Fan",
+      false,
+      0,
+      0
+     ],
+     [
+      5,
+      "Desk Fan",
+      false,
+      73,
+      1
+     ],
+     [
+      5,
+      "Desk Fan",
+      false,
+      50,
+      2
+     ],
+     [
+      5,
+      "Desk Fan",
+      false,
+      123,
+      3
+     ],
+     [
+      6,
+      "Gadget",
+      false,
+      0,
+      0
+     ],
+     [
+      6,
+      "Gadget",
+      false,
+      68,
+      1
+     ],
+     [
+      6,
+      "Gadget",
+      false,
+      89,
+      2
+     ],
+     [
+      6,
+      "Gadget",
+      false,
+      157,
+      3
+     ],
+     [
+      7,
+      "Gadget",
+      false,
+      0,
+      0
+     ],
+     [
+      7,
+      "Gadget",
+      false,
+      68,
+      1
+     ],
+     [
+      7,
+      "Gadget",
+      false,
+      72,
+      2
+     ],
+     [
+      7,
+      "Gadget",
+      false,
+      140,
+      3
+     ],
+     [
+      8,
+      "Twin A",
+      false,
+      0,
+      0
+     ],
+     [
+      8,
+      "Twin A",
+      false,
+      3,
+      1
+     ],
+     [
+      8,
+      "Twin A",
+      false,
+      2,
+      2
+     ],
+     [
+      8,
+      "Twin A",
+      false,
+      5,
+      3
+     ],
+     [
+      9,
+      "Twin B",
+      false,
+      0,
+      0
+     ],
+     [
+      9,
+      "Twin B",
+      false,
+      3,
+      1
+     ],
+     [
+      9,
+      "Twin B",
+      false,
+      2,
+      2
+     ],
+     [
+      9,
+      "Twin B",
+      false,
+      5,
+      3
+     ],
+     [
+      10,
+      "",
+      false,
+      0,
+      0
+     ],
+     [
+      10,
+      "",
+      false,
+      45,
+      1
+     ],
+     [
+      10,
+      "",
+      false,
+      34,
+      2
+     ],
+     [
+      10,
+      "",
+      false,
+      79,
+      3
+     ],
+     [
+      11,
+      null,
+      false,
+      0,
+      0
+     ],
+     [
+      11,
+      null,
+      false,
+      91,
+      1
+     ],
+     [
+      11,
+      null,
+      false,
+      36,
+      2
+     ],
+     [
+      11,
+      null,
+      false,
+      127,
+      3
+     ],
+     [
+      12,
+      "Free Sample",
+      false,
+      0,
+      0
+     ],
+     [
+      12,
+      "Free Sample",
+      false,
+      77,
+      1
+     ],
+     [
+      12,
+      "Free Sample",
+      false,
+      63,
+      2
+     ],
+     [
+      12,
+      "Free Sample",
+      false,
+      140,
+      3
+     ],
+     [
+      13,
+      "Dust Mote",
+      false,
+      0,
+      0
+     ],
+     [
+      13,
+      "Dust Mote",
+      false,
+      80,
+      1
+     ],
+     [
+      13,
+      "Dust Mote",
+      false,
+      57,
+      2
+     ],
+     [
+      13,
+      "Dust Mote",
+      false,
+      137,
+      3
+     ],
+     [
+      14,
+      "Container Ship",
+      false,
+      0,
+      0
+     ],
+     [
+      14,
+      "Container Ship",
+      false,
+      0,
+      1
+     ],
+     [
+      14,
+      "Container Ship",
+      false,
+      1,
+      2
+     ],
+     [
+      14,
+      "Container Ship",
+      false,
+      1,
+      3
+     ],
+     [
+      15,
+      "Ångström Gauge",
+      false,
+      0,
+      0
+     ],
+     [
+      15,
+      "Ångström Gauge",
+      false,
+      54,
+      1
+     ],
+     [
+      15,
+      "Ångström Gauge",
+      false,
+      62,
+      2
+     ],
+     [
+      15,
+      "Ångström Gauge",
+      false,
+      116,
+      3
+     ],
+     [
+      16,
+      "Never Sold",
+      false,
+      0,
+      0
+     ],
+     [
+      16,
+      "Never Sold",
+      false,
+      0,
+      1
+     ],
+     [
+      16,
+      "Never Sold",
+      false,
+      0,
+      2
+     ],
+     [
+      16,
+      "Never Sold",
+      false,
+      0,
+      3
+     ],
+     [
+      17,
+      "Šunka Slicer",
+      false,
+      0,
+      0
+     ],
+     [
+      17,
+      "Šunka Slicer",
+      false,
+      82,
+      1
+     ],
+     [
+      17,
+      "Šunka Slicer",
+      false,
+      63,
+      2
+     ],
+     [
+      17,
+      "Šunka Slicer",
+      false,
+      145,
+      3
+     ],
+     [
+      18,
+      "Zero Price Promo",
+      false,
+      0,
+      0
+     ],
+     [
+      18,
+      "Zero Price Promo",
+      false,
+      37,
+      1
+     ],
+     [
+      18,
+      "Zero Price Promo",
+      false,
+      63,
+      2
+     ],
+     [
+      18,
+      "Zero Price Promo",
+      false,
+      100,
+      3
+     ]
+    ]
+   }
+  ]
+ },
+ "adv-rp-products-search-creme": {
+  "hash": "0504c603c0f0d914c246111b813ac75915c28e53",
+  "columns": [
+   "Product[Product]"
+  ],
+  "rows": []
+ },
+ "adv-rp-products-search-creme-accented-upper": {
+  "hash": "9affceee880c24b7e4e3be3e9dcb4177610ba3ed",
+  "columns": [
+   "Product[Product]",
+   "[Sales_Amount]"
+  ],
+  "rows": [
+   [
+    "Café Crème Mug",
+    975.0799999999999
+   ],
+   [
+    "Crème Brûlée Torch",
+    5972.399999999997
+   ]
+  ]
+ },
+ "adv-rp-products-search-unicorn-brand-table": {
+  "hash": "18913a736bd551c8fab90e64a7322af03200995d",
+  "columns": [
+   "Product[Color]",
+   "[IsGrandTotalRowTotal]",
+   "[Sales_Amount]",
+   "[Total_Quantity]"
+  ],
+  "rows": []
+ },
+ "adv-rp-products-search-unicorn-lower-accented": {
+  "hash": "b492fd4f060f8967a6f3fe1cd6653d63d4e47921",
+  "columns": [
+   "Product[Color]",
+   "[IsGrandTotalRowTotal]",
+   "[Sales_Amount]"
+  ],
+  "rows": [
+   [
+    null,
+    true,
+    1237856.64
+   ],
+   [
+    "Blue",
+    false,
+    100.0
+   ],
+   [
+    "Green",
+    false,
+    0.0
+   ],
+   [
+    "Grey",
+    false,
+    1234567.89
+   ],
+   [
+    "Silver",
+    false,
+    3188.75
+   ]
+  ]
+ },
+ "adv-rp-products-top3-others": {
+  "hash": "925e2aff80b4beb5f44f3e361ffa244585fe77dd",
+  "columns": [
+   "[@Order]",
+   "[@Label]",
+   "[Sales_Amount]",
+   "[Products]"
+  ],
+  "rows": [
+   [
+    1,
+    "Container Ship",
+    1234567.89,
+    1
+   ],
+   [
+    2,
+    "Ångström Gauge",
+    27187.5,
+    1
+   ],
+   [
+    3,
+    "Šunka Slicer",
+    20196.95,
+    1
+   ],
+   [
+    4,
+    "Others",
+    33476.69,
+    15
+   ]
+  ]
+ },
+ "adv-rp-products-units-sold-range-slicer": {
+  "hash": "dfe3f824f7eccb87a51bae59755b70fefbd266e6",
+  "columns": [
+   "Product[ProductKey]",
+   "Product[Product]",
+   "[IsGrandTotalRowTotal]",
+   "[SumUnits_Sold]",
+   "[Quantity_Or_Zero]",
+   "[Sales_Amount]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    true,
+    11,
+    11,
+    1234667.89
+   ],
+   [
+    8,
+    "Twin A",
+    false,
+    5,
+    5,
+    50.0
+   ],
+   [
+    9,
+    "Twin B",
+    false,
+    5,
+    5,
+    50.0
+   ],
+   [
+    14,
+    "Container Ship",
+    false,
+    1,
+    1,
+    1234567.89
+   ]
+  ]
+ },
+ "adv-rp-products-weight-scatter": {
+  "hash": "2f1fbcdc5d84d8c423c9b6e7d3a6cd728b763cd7",
+  "columns": [
+   "Product[ProductKey]",
+   "Product[Product]",
+   "[Total_Weight]",
+   "[Sales_Amount]",
+   "[AverageList_Price]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    null,
+    112.99000000000001,
+    null
+   ],
+   [
+    1,
+    "Café Crème Mug",
+    29.400000000000002,
+    975.0799999999999,
+    12.5
+   ],
+   [
+    2,
+    "Crème Brûlée Torch",
+    127.99999999999999,
+    5972.399999999997,
+    39.99
+   ],
+   [
+    3,
+    "Naïve Notebook",
+    38.0,
+    605.6700000000003,
+    4.1234
+   ],
+   [
+    4,
+    " Spaced Lamp",
+    345.0,
+    11013.25,
+    89.5
+   ],
+   [
+    5,
+    "Desk Fan",
+    584.25,
+    6855.0,
+    59.9999
+   ],
+   [
+    6,
+    "Gadget",
+    15.7,
+    3671.25,
+    25.0
+   ],
+   [
+    7,
+    "Gadget",
+    13.999999999999998,
+    3188.75,
+    25.0
+   ],
+   [
+    8,
+    "Twin A",
+    5.0,
+    50.0,
+    10.0
+   ],
+   [
+    9,
+    "Twin B",
+    5.0,
+    50.0,
+    10.0
+   ],
+   [
+    10,
+    "",
+    39.5,
+    380.75,
+    5.0
+   ],
+   [
+    11,
+    null,
+    63.5,
+    601.25,
+    5.0
+   ],
+   [
+    12,
+    "Free Sample",
+    0.00013999999999999993,
+    0.0,
+    0.0
+   ],
+   [
+    13,
+    "Dust Mote",
+    3.4250000000000015e-06,
+    0.30000000000000004,
+    0.0001
+   ],
+   [
+    14,
+    "Container Ship",
+    220000000000.0,
+    1234567.89,
+    1234567.8912
+   ],
+   [
+    15,
+    "Ångström Gauge",
+    0.23200000000000012,
+    27187.5,
+    249.9999
+   ],
+   [
+    16,
+    "Never Sold",
+    null,
+    null,
+    15.0
+   ],
+   [
+    17,
+    "Šunka Slicer",
+    478.50000000000006,
+    20196.95,
+    149.0
+   ],
+   [
+    18,
+    "Zero Price Promo",
+    20.000000000000004,
+    0.0,
+    0.0
+   ]
+  ]
+ },
+ "adv-rp-products-window-cut-at-ties": {
+  "hash": "e6b891ec3ad10855f4d3cbd6d3e6694eb83be7d6",
+  "columns": [
+   "Product[ProductKey]",
+   "Product[Product]",
+   "[AverageList_Price]",
+   "[Lines]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    null,
+    3
+   ],
+   [
+    12,
+    "Free Sample",
+    0.0,
+    53
+   ],
+   [
+    18,
+    "Zero Price Promo",
+    0.0,
+    36
+   ],
+   [
+    13,
+    "Dust Mote",
+    0.0001,
+    52
+   ],
+   [
+    3,
+    "Naïve Notebook",
+    4.1234,
+    52
+   ]
+  ]
+ },
+ "adv-rp-promo-boolean-slicer-discount": {
+  "hash": "80e058284941981a0b20ae06354893af6824412e",
+  "columns": [
+   "Product[Brand]",
+   "[IsGrandTotalRowTotal]",
+   "[AverageDiscount]",
+   "[SumLoyalty_Points]",
+   "[Margin__]"
+  ],
+  "rows": [
+   [
+    null,
+    true,
+    0.17965367965367965,
+    5000025313,
+    0.20235581456763985
+   ],
+   [
+    null,
+    false,
+    0.2125,
+    7241,
+    0.31846926047358826
+   ],
+   [
+    "Contoso",
+    false,
+    0.17875000000000002,
+    3407,
+    0.3128499461139374
+   ],
+   [
+    "Fabrikam",
+    false,
+    0.17688679245283018,
+    13623,
+    0.3235361076645531
+   ],
+   [
+    "Ünïcorn",
+    false,
+    0.1787878787878788,
+    5000001042,
+    0.20013701960863145
+   ]
+  ]
+ },
+ "adv-rp-promo-highlight-region-by-brand": {
+  "hash": "cdb8d05326bd874f5c30966d94d234b05b58cf6b",
+  "columns": [
+   "Product[Brand]",
+   "[Sales_Amount]",
+   "[Sales_Amount_H]"
+  ],
+  "rows": [
+   [
+    null,
+    27300.489999999998,
+    9715.5
+   ],
+   [
+    "Contoso",
+    10999.479999999996,
+    5682.589999999997
+   ],
+   [
+    "Fabrikam",
+    39272.420000000006,
+    16014.980000000001
+   ],
+   [
+    "Ünïcorn",
+    1237856.64,
+    1960.0
+   ]
+  ]
+ },
+ "adv-rp-promo-unicode-start-at-store-table": {
+  "hash": "67b5a1e6255db658380df5fd3da95292ba6ed7f5",
+  "columns": [
+   "Store[Store]",
+   "[Sales_Amount]",
+   "[Lines]"
+  ],
+  "rows": [
+   [
+    "Paris Bercy",
+    15292.829999999998,
+    131
+   ],
+   [
+    "Paris Rivoli",
+    11451.75,
+    99
+   ],
+   [
+    "San Francisco",
+    9246.89,
+    90
+   ],
+   [
+    "Sydney Harbour",
+    1245833.48,
+    107
+   ],
+   [
+    "Tōkyō Ginza",
+    12967.050000000001,
+    95
+   ]
+  ]
+ },
+ "adv-rp-promo-value-filter-negative-margin": {
+  "hash": "22baae53996dcfe4c94da8161503f409e0b57f06",
+  "columns": [
+   "Product[ProductKey]",
+   "Product[Product]",
+   "[IsGrandTotalRowTotal]",
+   "[Margin]",
+   "[AverageDiscount]"
+  ],
+  "rows": []
+ },
+ "adv-rp-stores-drillthrough-par01-2024": {
+  "hash": "c0cf0b31699a9815b82258f729c77dc19ba4c790",
+  "columns": [
+   "Sales[Order Number]",
+   "Sales[Line Number]",
+   "Product[Product]",
+   "Customer[Customer]",
+   "[IsGrandTotalRowTotal]",
+   "[Sales_Amount]",
+   "[Margin]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    null,
+    null,
+    true,
+    6011.3099999999995,
+    2551.6947999999993
+   ],
+   [
+    21,
+    1,
+    "Free Sample",
+    "Customer 23",
+    false,
+    0.0,
+    0.0
+   ],
+   [
+    21,
+    2,
+    "",
+    "Customer 23",
+    false,
+    13.5,
+    4.3245000000000005
+   ],
+   [
+    28,
+    1,
+    "Dust Mote",
+    "Customer 23",
+    false,
+    0.0,
+    0.0
+   ],
+   [
+    28,
+    2,
+    "Zero Price Promo",
+    "Customer 23",
+    false,
+    0.0,
+    0.0
+   ],
+   [
+    28,
+    3,
+    "Free Sample",
+    "Customer 23",
+    false,
+    0.0,
+    0.0
+   ],
+   [
+    34,
+    1,
+    null,
+    "12345",
+    false,
+    5.0,
+    2.6566
+   ],
+   [
+    46,
+    1,
+    "Ångström Gauge",
+    "Customer 23",
+    false,
+    187.5,
+    20.184799999999996
+   ],
+   [
+    46,
+    2,
+    "Gadget",
+    "Customer 23",
+    false,
+    100.0,
+    33.679199999999994
+   ],
+   [
+    58,
+    1,
+    "Gadget",
+    "Müller GmbH",
+    false,
+    100.0,
+    32.004400000000004
+   ],
+   [
+    64,
+    1,
+    "Crème Brûlée Torch",
+    "Customer 22",
+    false,
+    -79.98,
+    -36.1488
+   ],
+   [
+    79,
+    1,
+    "Šunka Slicer",
+    null,
+    false,
+    536.4,
+    283.4584
+   ],
+   [
+    79,
+    2,
+    "Free Sample",
+    null,
+    false,
+    0.0,
+    0.0
+   ],
+   [
+    84,
+    1,
+    "Gadget",
+    "Customer 17",
+    false,
+    50.0,
+    24.0196
+   ],
+   [
+    94,
+    1,
+    "Ångström Gauge",
+    "Ōsaka Trading",
+    false,
+    750.0,
+    272.8896
+   ],
+   [
+    94,
+    2,
+    "Gadget",
+    "Ōsaka Trading",
+    false,
+    50.0,
+    18.0494
+   ],
+   [
+    94,
+    3,
+    "Dust Mote",
+    "Ōsaka Trading",
+    false,
+    0.0,
+    0.0
+   ],
+   [
+    98,
+    1,
+    "Zero Price Promo",
+    "Müller GmbH",
+    false,
+    0.0,
+    0.0
+   ],
+   [
+    98,
+    2,
+    "Ångström Gauge",
+    "Müller GmbH",
+    false,
+    500.0,
+    265.6228
+   ],
+   [
+    117,
+    1,
+    "Zero Price Promo",
+    "Customer 19",
+    false,
+    0.0,
+    0.0
+   ],
+   [
+    117,
+    2,
+    " Spaced Lamp",
+    "Customer 19",
+    false,
+    447.5,
+    255.027
+   ],
+   [
+    118,
+    1,
+    "Ångström Gauge",
+    null,
+    false,
+    1000.0,
+    451.784
+   ],
+   [
+    134,
+    1,
+    "Crème Brûlée Torch",
+    "Customer 23",
+    false,
+    179.95000000000002,
+    41.33800000000002
+   ],
+   [
+    134,
+    2,
+    "Gadget",
+    "Customer 23",
+    false,
+    56.25,
+    23.850299999999997
+   ],
+   [
+    134,
+    3,
+    "Gadget",
+    "Customer 23",
+    false,
+    125.0,
+    56.7405
+   ],
+   [
+    135,
+    1,
+    "Gadget",
+    "Ōsaka Trading",
+    false,
+    112.5,
+    52.669
+   ],
+   [
+    135,
+    2,
+    "Zero Price Promo",
+    "Ōsaka Trading",
+    false,
+    0.0,
+    0.0
+   ],
+   [
+    135,
+    3,
+    "Crème Brûlée Torch",
+    "Ōsaka Trading",
+    false,
+    199.95000000000002,
+    78.53550000000001
+   ],
+   [
+    143,
+    1,
+    "Gadget",
+    "Müller GmbH",
+    false,
+    125.0,
+    41.2375
+   ],
+   [
+    143,
+    2,
+    " Spaced Lamp",
+    "Müller GmbH",
+    false,
+    0.0,
+    0.0
+   ],
+   [
+    146,
+    1,
+    " Spaced Lamp",
+    "Chloé Dubois",
+    false,
+    447.5,
+    141.41950000000003
+   ],
+   [
+    151,
+    1,
+    null,
+    "12345",
+    false,
+    0.0,
+    0.0
+   ],
+   [
+    151,
+    2,
+    "Gadget",
+    "12345",
+    false,
+    56.25,
+    22.709699999999998
+   ],
+   [
+    172,
+    1,
+    "Gadget",
+    "José Núñez",
+    false,
+    45.0,
+    16.4366
+   ],
+   [
+    181,
+    1,
+    "Desk Fan",
+    "Customer 16",
+    false,
+    216.0,
+    70.368
+   ],
+   [
+    181,
+    2,
+    " Spaced Lamp",
+    "Customer 16",
+    false,
+    -89.5,
+    -27.515500000000003
+   ],
+   [
+    181,
+    3,
+    "Šunka Slicer",
+    "Customer 16",
+    false,
+    134.1,
+    67.77159999999999
+   ],
+   [
+    190,
+    1,
+    "Crème Brûlée Torch",
+    "José Núñez",
+    false,
+    119.97,
+    48.258300000000006
+   ],
+   [
+    190,
+    2,
+    " Spaced Lamp",
+    "José Núñez",
+    false,
+    322.2,
+    142.15879999999999
+   ],
+   [
+    190,
+    3,
+    "Gadget",
+    "José Núñez",
+    false,
+    93.75,
+    20.464
+   ],
+   [
+    211,
+    1,
+    "Gadget",
+    "Customer 16",
+    false,
+    25.0,
+    8.9189
+   ],
+   [
+    214,
+    1,
+    "Café Crème Mug",
+    "  Padded Name",
+    false,
+    62.5,
+    23.499499999999998
+   ],
+   [
+    214,
+    2,
+    "Desk Fan",
+    "  Padded Name",
+    false,
+    45.0,
+    17.9819
+   ],
+   [
+    215,
+    1,
+    "",
+    "  Padded Name",
+    false,
+    11.25,
+    5.046
+   ],
+   [
+    215,
+    2,
+    "Crème Brûlée Torch",
+    "  Padded Name",
+    false,
+    -59.98,
+    -22.822199999999995
+   ],
+   [
+    232,
+    1,
+    "Dust Mote",
+    "Customer 19",
+    false,
+    0.0,
+    -0.0004
+   ],
+   [
+    248,
+    1,
+    "Dust Mote",
+    "  Padded Name",
+    false,
+    0.0,
+    -0.0001
+   ],
+   [
+    255,
+    1,
+    "Zero Price Promo",
+    "  Padded Name",
+    false,
+    0.0,
+    0.0
+   ],
+   [
+    255,
+    2,
+    "",
+    "  Padded Name",
+    false,
+    0.0,
+    0.0
+   ],
+   [
+    263,
+    1,
+    "Crème Brûlée Torch",
+    "12345",
+    false,
+    119.97,
+    58.251599999999996
+   ],
+   [
+    263,
+    2,
+    "Free Sample",
+    "12345",
+    false,
+    0.0,
+    0.0
+   ],
+   [
+    265,
+    1,
+    "Free Sample",
+    "Dvořák & Sons",
+    false,
+    0.0,
+    0.0
+   ],
+   [
+    265,
+    2,
+    "Šunka Slicer",
+    "Dvořák & Sons",
+    false,
+    -268.2,
+    -90.3972
+   ],
+   [
+    274,
+    1,
+    "Crème Brûlée Torch",
+    null,
+    false,
+    79.98,
+    25.571200000000005
+   ],
+   [
+    307,
+    1,
+    "Crème Brûlée Torch",
+    "Chloé Dubois",
+    false,
+    71.98,
+    33.6822
+   ],
+   [
+    9003,
+    1,
+    "Crème Brûlée Torch",
+    "Łukasz Żółć",
+    false,
+    39.99,
+    22.6567
+   ],
+   [
+    9004,
+    1,
+    "Crème Brûlée Torch",
+    "Łukasz Żółć",
+    false,
+    79.98,
+    45.3134
+   ]
+  ]
+ },
+ "adv-rp-stores-format-blank-slicer": {
+  "hash": "982f12eb7ec03a70e13e90079e0249df361666d4",
+  "columns": [
+   "Store[Store]",
+   "[IsGrandTotalRowTotal]",
+   "[Sales_Amount]",
+   "[Lines]"
+  ],
+  "rows": [
+   [
+    null,
+    true,
+    1255314.3599999999,
+    201
+   ],
+   [
+    null,
+    false,
+    233.99,
+    4
+   ],
+   [
+    "San Francisco",
+    false,
+    9246.89,
+    90
+   ],
+   [
+    "Sydney Harbour",
+    false,
+    1245833.48,
+    107
+   ]
+  ]
+ },
+ "adv-rp-stores-format-empty-string-slicer": {
+  "hash": "97b75bc4da7a7e1375f7cd6f81b4ad2bc985b5f3",
+  "columns": [
+   "Store[Store]",
+   "[IsGrandTotalRowTotal]",
+   "[Sales_Amount]",
+   "[Lines]"
+  ],
+  "rows": [
+   [
+    null,
+    true,
+    13774.55,
+    86
+   ],
+   [
+    "New York 5th Ave",
+    false,
+    13774.55,
+    86
+   ]
+  ]
+ },
+ "adv-rp-stores-format-slicer-bidirectional": {
+  "hash": "431a7398872b4bce3cddd1a69f2dfa9ed2c96294",
+  "columns": [
+   "Store[Store]",
+   "StoreProfile[Manager]",
+   "[IsGrandTotalRowTotal]",
+   "[Sales_Amount]",
+   "[Customers]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    true,
+    31047.29,
+    22
+   ],
+   [
+    "Amsterdam Centraal",
+    "Anouk de Vries",
+    false,
+    6628.489999999999,
+    20
+   ],
+   [
+    "Paris Rivoli",
+    "Hélène Lefèvre",
+    false,
+    11451.75,
+    16
+   ],
+   [
+    "Tōkyō Ginza",
+    "佐藤 健",
+    false,
+    12967.050000000001,
+    19
+   ]
+  ]
+ },
+ "adv-rp-stores-format-slicer-list": {
+  "hash": "34a2fe2b0b5d94e8cc3b27519f38503ff438e96c",
+  "columns": [
+   "StoreProfile[Format]"
+  ],
+  "rows": [
+   [
+    null
+   ],
+   [
+    ""
+   ],
+   [
+    "Flagship"
+   ],
+   [
+    "Outlet"
+   ]
+  ]
+ },
+ "adv-rp-stores-matrix-region-country-store": {
+  "hash": "61bcbfc2dfc3e9658f9f8120f7c2078552b35e08",
+  "columns": [
+   "Region[Region]",
+   "Country[Country]",
+   "Store[Store]",
+   "[IsGrandTotalRowTotal]",
+   "[IsDM1Total]",
+   "[IsDM2Total]",
+   "[Sales_Amount]",
+   "[Margin__]",
+   "[Lines]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    null,
+    true,
+    true,
+    true,
+    1315429.03,
+    0.2128909133927203,
+    685
+   ],
+   [
+    null,
+    null,
+    null,
+    false,
+    true,
+    true,
+    233.99,
+    0.5439805119876918,
+    4
+   ],
+   [
+    null,
+    null,
+    null,
+    false,
+    false,
+    true,
+    233.99,
+    0.5439805119876918,
+    4
+   ],
+   [
+    null,
+    null,
+    null,
+    false,
+    false,
+    false,
+    233.99,
+    0.5439805119876918,
+    4
+   ],
+   [
+    "Americas",
+    null,
+    null,
+    false,
+    true,
+    true,
+    23021.44,
+    0.4105142988449028,
+    176
+   ],
+   [
+    "Americas",
+    "United States",
+    null,
+    false,
+    false,
+    true,
+    23021.44,
+    0.4105142988449028,
+    176
+   ],
+   [
+    "Americas",
+    "United States",
+    "New York 5th Ave",
+    false,
+    false,
+    false,
+    13774.55,
+    0.42128298202119124,
+    86
+   ],
+   [
+    "Americas",
+    "United States",
+    "San Francisco",
+    false,
+    false,
+    false,
+    9246.89,
+    0.3944728227544612,
+    90
+   ],
+   [
+    "Asia Pacific",
+    null,
+    null,
+    false,
+    true,
+    true,
+    1258800.53,
+    0.2036262696838871,
+    202
+   ],
+   [
+    "Asia Pacific",
+    "Australia",
+    null,
+    false,
+    false,
+    true,
+    1245833.48,
+    0.20145214816349294,
+    107
+   ],
+   [
+    "Asia Pacific",
+    "Australia",
+    "Sydney Harbour",
+    false,
+    false,
+    false,
+    1245833.48,
+    0.20145214816349294,
+    107
+   ],
+   [
+    "Asia Pacific",
+    "Japan",
+    null,
+    false,
+    false,
+    true,
+    12967.050000000001,
+    0.4125090440771032,
+    95
+   ],
+   [
+    "Asia Pacific",
+    "Japan",
+    "Tōkyō Ginza",
+    false,
+    false,
+    false,
+    12967.050000000001,
+    0.4125090440771032,
+    95
+   ],
+   [
+    "Europe",
+    null,
+    null,
+    false,
+    true,
+    true,
+    33373.07,
+    0.4236983651788703,
+    303
+   ],
+   [
+    "Europe",
+    "France",
+    null,
+    false,
+    false,
+    true,
+    26744.579999999998,
+    0.4204701662916374,
+    230
+   ],
+   [
+    "Europe",
+    "France",
+    "Paris Bercy",
+    false,
+    false,
+    false,
+    15292.829999999998,
+    0.3963153843990941,
+    131
+   ],
+   [
+    "Europe",
+    "France",
+    "Paris Rivoli",
+    false,
+    false,
+    false,
+    11451.75,
+    0.45272680594668935,
+    99
+   ],
+   [
+    "Europe",
+    "Netherlands",
+    null,
+    false,
+    false,
+    true,
+    6628.489999999999,
+    0.43672347699098885,
+    73
+   ],
+   [
+    "Europe",
+    "Netherlands",
+    "Amsterdam Centraal",
+    false,
+    false,
+    false,
+    6628.489999999999,
+    0.43672347699098885,
+    73
+   ]
+  ]
+ },
+ "adv-rp-stores-matrix-region-year-target": {
+  "hash": "6a1b0bf95b008de6d4c21c9414480a6df1529fed",
+  "results": [
+   {
+    "columns": [
+     "Date[Year]",
+     "[IsGrandTotalColumnTotal]"
+    ],
+    "rows": [
+     [
+      2023,
+      false
+     ],
+     [
+      2024,
+      false
+     ],
+     [
+      null,
+      true
+     ]
+    ]
+   },
+   {
+    "columns": [
+     "Region[Region]",
+     "[IsGrandTotalRowTotal]",
+     "[Sales_Amount]",
+     "[Target_Amount]",
+     "[Sales_vs_Target]",
+     "[ColumnIndex]"
+    ],
+    "rows": [
+     [
+      null,
+      true,
+      40911.92999999999,
+      330345.1981,
+      0.12384599575022548,
+      0
+     ],
+     [
+      null,
+      true,
+      1274517.1,
+      316626.2718,
+      4.025304320941065,
+      1
+     ],
+     [
+      null,
+      true,
+      1315429.0300000003,
+      646971.4699,
+      2.0332102591839503,
+      2
+     ],
+     [
+      null,
+      false,
+      9.99,
+      null,
+      null,
+      0
+     ],
+     [
+      null,
+      false,
+      224.0,
+      333.3333,
+      0.6720000672000067,
+      1
+     ],
+     [
+      null,
+      false,
+      233.99,
+      333.3333,
+      0.7019700701970071,
+      2
+     ],
+     [
+      "Americas",
+      false,
+      11274.599999999999,
+      75600.0985,
+      0.14913472632578645,
+      0
+     ],
+     [
+      "Americas",
+      false,
+      11746.840000000002,
+      60728.348,
+      0.19343256299348044,
+      1
+     ],
+     [
+      "Americas",
+      false,
+      23021.440000000002,
+      136328.4465,
+      0.168867471104059,
+      2
+     ],
+     [
+      "Asia Pacific",
+      false,
+      10384.349999999999,
+      132005.4672,
+      0.07866605997664312,
+      0
+     ],
+     [
+      "Asia Pacific",
+      false,
+      1248416.1800000002,
+      146645.687,
+      8.51314624752653,
+      1
+     ],
+     [
+      "Asia Pacific",
+      false,
+      1258800.5300000003,
+      278651.1542,
+      4.517478255613127,
+      2
+     ],
+     [
+      "Europe",
+      false,
+      19242.989999999998,
+      122739.6324,
+      0.1567789443697242,
+      0
+     ],
+     [
+      "Europe",
+      false,
+      14130.080000000002,
+      108918.9035,
+      0.12973028139233886,
+      1
+     ],
+     [
+      "Europe",
+      false,
+      33373.07,
+      231658.5359,
+      0.14406147336788033,
+      2
+     ]
+    ]
+   }
+  ]
+ },
+ "adv-rp-stores-opened-date-range": {
+  "hash": "3ee9c1e0580f77af56935ae4eeb678aa0ed3ec37",
+  "columns": [
+   "Country[Country]",
+   "[Sales_Amount]",
+   "[Sales_YoY]"
+  ],
+  "rows": [
+   [
+    "Japan",
+    12967.050000000001,
+    1.8807792536706638
+   ],
+   [
+    "France",
+    11451.75,
+    1.1049308511811542
+   ],
+   [
+    "United States",
+    9246.89,
+    0.7156594986733955
+   ],
+   [
+    "Netherlands",
+    6628.489999999999,
+    0.7466975153299057
+   ]
+  ]
+ },
+ "adv-rp-stores-pick-store-trailing-space": {
+  "hash": "643539b580c198970079850829c9f0adb3141c04",
+  "columns": [
+   "Date[Year]",
+   "[Sales_Amount]",
+   "[Lines]"
+  ],
+  "rows": [
+   [
+    2023,
+    10384.349999999999,
+    110
+   ],
+   [
+    2024,
+    1248416.1800000002,
+    92
+   ]
+  ]
+ },
+ "adv-rp-stores-rls-europe-target": {
+  "hash": "addad93fa7e7b0fd80988ad1b4192fba928bb50c",
+  "columns": [
+   "Country[Country]",
+   "[IsGrandTotalRowTotal]",
+   "[Sales_Amount]",
+   "[Target_Amount]",
+   "[Sales_vs_Target]"
+  ],
+  "rows": [
+   [
+    null,
+    true,
+    33373.07,
+    231658.5359,
+    0.14406147336788033
+   ],
+   [
+    "France",
+    false,
+    26744.579999999998,
+    121341.6163,
+    0.22040731626549134
+   ],
+   [
+    "Netherlands",
+    false,
+    6628.489999999999,
+    110316.9196,
+    0.06008588731478683
+   ]
+  ]
+ },
+ "adv-rp-stores-slicer-country-crossfiltered": {
+  "hash": "94b9a12ca3603ef9528eece8fa7fcf27a682bd20",
+  "columns": [
+   "Country[Country]",
+   "[CountRowsSales]"
+  ],
+  "rows": [
+   [
+    "France",
+    230
+   ],
+   [
+    "Netherlands",
+    73
+   ]
+  ]
+ },
+ "adv-rp-stores-slicer-region-list": {
+  "hash": "7abd0364be88770c269718961118e4d17ac38fc6",
+  "columns": [
+   "Region[Region]"
+  ],
+  "rows": [
+   [
+    null
+   ],
+   [
+    "Africa"
+   ],
+   [
+    "Americas"
+   ],
+   [
+    "Antarctica"
+   ],
+   [
+    "Asia Pacific"
+   ],
+   [
+    "Europe"
+   ]
+  ]
+ },
+ "adv-rp-stores-store-region-legend": {
+  "hash": "fa57c17e7f541319a18285e63a225bd1a1cc1825",
+  "results": [
+   {
+    "columns": [
+     "Sales[Store Region]"
+    ],
+    "rows": [
+     [
+      null
+     ],
+     [
+      "Americas"
+     ],
+     [
+      "Asia Pacific"
+     ],
+     [
+      "Europe"
+     ]
+    ]
+   },
+   {
+    "columns": [
+     "Date[Year]",
+     "[Sales_Amount]",
+     "[ColumnIndex]"
+    ],
+    "rows": [
+     [
+      2023,
+      9.99,
+      0
+     ],
+     [
+      2023,
+      11274.599999999999,
+      1
+     ],
+     [
+      2023,
+      10384.349999999999,
+      2
+     ],
+     [
+      2023,
+      19242.989999999998,
+      3
+     ],
+     [
+      2024,
+      224.0,
+      0
+     ],
+     [
+      2024,
+      11746.840000000002,
+      1
+     ],
+     [
+      2024,
+      1248416.1800000002,
+      2
+     ],
+     [
+      2024,
+      14130.080000000002,
+      3
+     ]
+    ]
+   }
+  ]
+ },
+ "adv-rp-stores-visitors-conversion": {
+  "hash": "bd343728214df1cba1ad1b6334297a8ac4b4fa0a",
+  "columns": [
+   "Store[Store]",
+   "[IsGrandTotalRowTotal]",
+   "[SumVisitors]",
+   "[SumSquare_Meters]",
+   "[Sales_Amount]",
+   "[Sales_per_m2]"
+  ],
+  "rows": [
+   [
+    null,
+    true,
+    165,
+    3375,
+    1315429.03,
+    389.7567496296296
+   ],
+   [
+    "Sydney Harbour",
+    false,
+    null,
+    300,
+    1245833.48,
+    4152.778266666666
+   ],
+   [
+    "Paris Bercy",
+    false,
+    null,
+    380,
+    15292.829999999998,
+    40.244289473684205
+   ],
+   [
+    "New York 5th Ave",
+    false,
+    null,
+    900,
+    13774.55,
+    15.305055555555555
+   ],
+   [
+    "Tōkyō Ginza",
+    false,
+    null,
+    515,
+    12967.050000000001,
+    25.17873786407767
+   ],
+   [
+    "Paris Rivoli",
+    false,
+    null,
+    610,
+    11451.75,
+    18.773360655737704
+   ],
+   [
+    "San Francisco",
+    false,
+    50,
+    0,
+    9246.89,
+    null
+   ],
+   [
+    "Amsterdam Centraal",
+    false,
+    100,
+    420,
+    6628.489999999999,
+    15.782119047619044
+   ],
+   [
+    null,
+    false,
+    15,
+    null,
+    233.99,
+    null
+   ],
+   [
+    "Lyon Part-Dieu",
+    false,
+    null,
+    250,
+    null,
+    null
+   ]
+  ]
+ },
+ "adv-rp-time-adjust-calc-group-brand": {
+  "hash": "aac8160352efd177a5d2bc03ebc19ce0b3d60ea2",
+  "results": [
+   {
+    "columns": [
+     "Adjust[Ordinal]",
+     "Adjust[Adjust]"
+    ],
+    "rows": [
+     [
+      0,
+      "Current"
+     ],
+     [
+      1,
+      "PY"
+     ],
+     [
+      2,
+      "YTD"
+     ],
+     [
+      3,
+      "Shipped"
+     ],
+     [
+      4,
+      "Per Customer"
+     ]
+    ]
+   },
+   {
+    "columns": [
+     "Product[Brand]",
+     "[IsGrandTotalRowTotal]",
+     "[Sales_Amount]",
+     "[Lines]",
+     "[ColumnIndex]"
+    ],
+    "rows": [
+     [
+      null,
+      true,
+      1274517.1000000006,
+      325,
+      0
+     ],
+     [
+      null,
+      true,
+      40911.93,
+      360,
+      1
+     ],
+     [
+      null,
+      true,
+      1274517.1000000006,
+      325,
+      2
+     ],
+     [
+      null,
+      true,
+      1269377.7200000004,
+      289,
+      3
+     ],
+     [
+      null,
+      true,
+      53104.87916666669,
+      325,
+      4
+     ],
+     [
+      null,
+      false,
+      14550.0,
+      25,
+      0
+     ],
+     [
+      null,
+      false,
+      12750.49,
+      20,
+      1
+     ],
+     [
+      null,
+      false,
+      14550.0,
+      25,
+      2
+     ],
+     [
+      null,
+      false,
+      12675.0,
+      23,
+      3
+     ],
+     [
+      null,
+      false,
+      970.0,
+      25,
+      4
+     ],
+     [
+      "Contoso",
+      false,
+      6018.669999999998,
+      113,
+      0
+     ],
+     [
+      "Contoso",
+      false,
+      4980.809999999999,
+      120,
+      1
+     ],
+     [
+      "Contoso",
+      false,
+      6018.669999999998,
+      113,
+      2
+     ],
+     [
+      "Contoso",
+      false,
+      5156.249999999999,
+      99,
+      3
+     ],
+     [
+      "Contoso",
+      false,
+      273.575909090909,
+      113,
+      4
+     ],
+     [
+      "Fabrikam",
+      false,
+      17684.289999999997,
+      134,
+      0
+     ],
+     [
+      "Fabrikam",
+      false,
+      21588.130000000005,
+      179,
+      1
+     ],
+     [
+      "Fabrikam",
+      false,
+      17684.289999999997,
+      134,
+      2
+     ],
+     [
+      "Fabrikam",
+      false,
+      15544.830000000004,
+      120,
+      3
+     ],
+     [
+      "Fabrikam",
+      false,
+      842.1090476190475,
+      134,
+      4
+     ],
+     [
+      "Ünïcorn",
+      false,
+      1236264.14,
+      53,
+      0
+     ],
+     [
+      "Ünïcorn",
+      false,
+      1592.5,
+      41,
+      1
+     ],
+     [
+      "Ünïcorn",
+      false,
+      1236264.14,
+      53,
+      2
+     ],
+     [
+      "Ünïcorn",
+      false,
+      1236001.64,
+      47,
+      3
+     ],
+     [
+      "Ünïcorn",
+      false,
+      56193.82454545454,
+      53,
+      4
+     ]
+    ]
+   }
+  ]
+ },
+ "adv-rp-time-adjust-slicer-margin-percent": {
+  "hash": "650872dc112033d84c75735122c51190f14078ca",
+  "columns": [
+   "Region[Region]",
+   "[IsGrandTotalRowTotal]",
+   "[Margin]",
+   "[Margin__]",
+   "[Customers_No_Blank]"
+  ],
+  "rows": [
+   [
+    null,
+    true,
+    11668.45365416668,
+    0.21289091339272043,
+    24
+   ],
+   [
+    null,
+    false,
+    127.28600000000002,
+    0.5439805119876918,
+    1
+   ],
+   [
+    "Americas",
+    false,
+    393.7762625,
+    0.4105142988449028,
+    24
+   ],
+   [
+    "Asia Pacific",
+    false,
+    12816.242810000014,
+    0.20362626968388725,
+    20
+   ],
+   [
+    "Europe",
+    false,
+    614.7876173913044,
+    0.4236983651788703,
+    23
+   ]
+  ]
+ },
+ "adv-rp-time-card-yoy-ship": {
+  "hash": "a459a39423b6be79c2fba135d2a4b05f5d763533",
+  "columns": [
+   "[Sales_Amount]",
+   "[Sales_PY]",
+   "[Sales_YoY]",
+   "[Sales_YTD]",
+   "[Shipped_Amount]",
+   "[Unshipped_Lines]"
+  ],
+  "rows": [
+   [
+    1274517.1000000006,
+    40911.93,
+    30.152700447033435,
+    1274517.1000000006,
+    1269377.7200000004,
+    33
+   ]
+  ]
+ },
+ "adv-rp-time-matrix-quarter-month-name": {
+  "hash": "a678a0ccff055e8399a63da5ae43da3f2b72d466",
+  "results": [
+   {
+    "columns": [
+     "Date[Month Name]",
+     "Date[Month]",
+     "[IsGrandTotalColumnTotal]"
+    ],
+    "rows": [
+     [
+      "January",
+      1,
+      false
+     ],
+     [
+      "February",
+      2,
+      false
+     ],
+     [
+      "March",
+      3,
+      false
+     ],
+     [
+      "April",
+      4,
+      false
+     ],
+     [
+      "May",
+      5,
+      false
+     ],
+     [
+      "June",
+      6,
+      false
+     ],
+     [
+      "July",
+      7,
+      false
+     ],
+     [
+      "August",
+      8,
+      false
+     ],
+     [
+      "September",
+      9,
+      false
+     ],
+     [
+      "October",
+      10,
+      false
+     ],
+     [
+      "November",
+      11,
+      false
+     ],
+     [
+      "December",
+      12,
+      false
+     ],
+     [
+      null,
+      null,
+      true
+     ]
+    ]
+   },
+   {
+    "columns": [
+     "Date[Quarter]",
+     "[IsGrandTotalRowTotal]",
+     "[Sales_Amount]",
+     "[ColumnIndex]"
+    ],
+    "rows": [
+     [
+      null,
+      true,
+      3060.85,
+      0
+     ],
+     [
+      null,
+      true,
+      2198.8799999999997,
+      1
+     ],
+     [
+      null,
+      true,
+      1238579.6900000002,
+      2
+     ],
+     [
+      null,
+      true,
+      5595.42,
+      3
+     ],
+     [
+      null,
+      true,
+      1237.1299999999999,
+      4
+     ],
+     [
+      null,
+      true,
+      2539.1,
+      5
+     ],
+     [
+      null,
+      true,
+      4781.94,
+      6
+     ],
+     [
+      null,
+      true,
+      6877.759999999999,
+      7
+     ],
+     [
+      null,
+      true,
+      1758.04,
+      8
+     ],
+     [
+      null,
+      true,
+      1489.59,
+      9
+     ],
+     [
+      null,
+      true,
+      4774.219999999999,
+      10
+     ],
+     [
+      null,
+      true,
+      1624.48,
+      11
+     ],
+     [
+      null,
+      true,
+      1274517.1,
+      12
+     ],
+     [
+      "Q1",
+      false,
+      3060.85,
+      0
+     ],
+     [
+      "Q1",
+      false,
+      2198.8799999999997,
+      1
+     ],
+     [
+      "Q1",
+      false,
+      1238579.6900000002,
+      2
+     ],
+     [
+      "Q1",
+      false,
+      1243839.4200000002,
+      12
+     ],
+     [
+      "Q2",
+      false,
+      5595.42,
+      3
+     ],
+     [
+      "Q2",
+      false,
+      1237.1299999999999,
+      4
+     ],
+     [
+      "Q2",
+      false,
+      2539.1,
+      5
+     ],
+     [
+      "Q2",
+      false,
+      9371.65,
+      12
+     ],
+     [
+      "Q3",
+      false,
+      4781.94,
+      6
+     ],
+     [
+      "Q3",
+      false,
+      6877.759999999999,
+      7
+     ],
+     [
+      "Q3",
+      false,
+      1758.04,
+      8
+     ],
+     [
+      "Q3",
+      false,
+      13417.739999999998,
+      12
+     ],
+     [
+      "Q4",
+      false,
+      1489.59,
+      9
+     ],
+     [
+      "Q4",
+      false,
+      4774.219999999999,
+      10
+     ],
+     [
+      "Q4",
+      false,
+      1624.48,
+      11
+     ],
+     [
+      "Q4",
+      false,
+      7888.289999999999,
+      12
+     ]
+    ]
+   }
+  ]
+ },
+ "adv-rp-time-relative-last-30-days": {
+  "hash": "aac407e1de74bf2d073e2155403664f715220170",
+  "columns": [
+   "Date[Day Of Year]",
+   "[Sales_Amount]",
+   "[Sales_YTD]",
+   "[Sales_PY]"
+  ],
+  "rows": [
+   [
+    337,
+    null,
+    1272892.6199999996,
+    220.0
+   ],
+   [
+    338,
+    null,
+    1272892.6199999996,
+    null
+   ],
+   [
+    339,
+    220.0,
+    1273112.6199999996,
+    25.0
+   ],
+   [
+    340,
+    null,
+    1273112.6199999996,
+    543.0
+   ],
+   [
+    341,
+    null,
+    1273112.6199999996,
+    628.6
+   ],
+   [
+    342,
+    null,
+    1273112.6199999996,
+    null
+   ],
+   [
+    343,
+    79.98,
+    1273192.5999999996,
+    null
+   ],
+   [
+    344,
+    null,
+    1273192.5999999996,
+    null
+   ],
+   [
+    345,
+    null,
+    1273192.5999999996,
+    null
+   ],
+   [
+    346,
+    null,
+    1273192.5999999996,
+    null
+   ],
+   [
+    347,
+    null,
+    1273192.5999999996,
+    20.6
+   ],
+   [
+    348,
+    null,
+    1273192.5999999996,
+    null
+   ],
+   [
+    349,
+    377.75,
+    1273570.3499999996,
+    588.48
+   ],
+   [
+    350,
+    null,
+    1273570.3499999996,
+    null
+   ],
+   [
+    351,
+    null,
+    1273570.3499999996,
+    null
+   ],
+   [
+    352,
+    null,
+    1273570.3499999996,
+    50.0
+   ],
+   [
+    353,
+    4.12,
+    1273574.4699999997,
+    null
+   ],
+   [
+    354,
+    null,
+    1273574.4699999997,
+    null
+   ],
+   [
+    355,
+    199.95000000000002,
+    1273774.4199999997,
+    null
+   ],
+   [
+    356,
+    null,
+    1273774.4199999997,
+    null
+   ],
+   [
+    357,
+    null,
+    1273774.4199999997,
+    null
+   ],
+   [
+    358,
+    25.0,
+    1273799.4199999997,
+    745.0
+   ],
+   [
+    359,
+    null,
+    1273799.4199999997,
+    null
+   ],
+   [
+    360,
+    72.36,
+    1273871.7799999998,
+    25.0
+   ],
+   [
+    361,
+    209.96,
+    1274081.7399999998,
+    335.65
+   ],
+   [
+    362,
+    null,
+    1274081.7399999998,
+    null
+   ],
+   [
+    363,
+    0.0,
+    1274081.7399999998,
+    null
+   ],
+   [
+    364,
+    null,
+    1274081.7399999998,
+    null
+   ],
+   [
+    365,
+    435.36,
+    1274517.0999999999,
+    null
+   ],
+   [
+    366,
+    null,
+    1274517.0999999999,
+    null
+   ]
+  ]
+ },
+ "adv-rp-time-shipped-vs-ordered-line": {
+  "hash": "d227e440d0680b67e61c6e58fce96e4ee3bc41c5",
+  "columns": [
+   "Date[Year Month]",
+   "[Sales_Amount]",
+   "[Shipped_Amount]",
+   "[Unshipped_Lines]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    10732.009999999998,
+    null
+   ],
+   [
+    "2023-01",
+    4074.9999999999995,
+    2503.9700000000003,
+    4
+   ],
+   [
+    "2023-02",
+    4650.7,
+    3954.68,
+    3
+   ],
+   [
+    "2023-03",
+    4235.0,
+    4340.96,
+    1
+   ],
+   [
+    "2023-04",
+    5648.48,
+    3976.18,
+    5
+   ],
+   [
+    "2023-05",
+    3861.2699999999995,
+    4339.969999999999,
+    3
+   ],
+   [
+    "2023-06",
+    4115.57,
+    2367.4399999999996,
+    6
+   ],
+   [
+    "2023-07",
+    1346.54,
+    1607.2199999999998,
+    7
+   ],
+   [
+    "2023-08",
+    null,
+    323.0,
+    null
+   ],
+   [
+    "2023-09",
+    2247.15,
+    2062.2000000000003,
+    null
+   ],
+   [
+    "2023-10",
+    5158.85,
+    4526.57,
+    2
+   ],
+   [
+    "2023-11",
+    2392.04,
+    2930.7799999999997,
+    1
+   ],
+   [
+    "2023-12",
+    3181.33,
+    2386.33,
+    3
+   ],
+   [
+    "2024-01",
+    3060.85,
+    2116.35,
+    4
+   ],
+   [
+    "2024-02",
+    2198.8799999999997,
+    1175.94,
+    7
+   ],
+   [
+    "2024-03",
+    1238579.6900000002,
+    3869.3899999999994,
+    2
+   ],
+   [
+    "2024-04",
+    5595.42,
+    1240220.11,
+    2
+   ],
+   [
+    "2024-05",
+    1237.1299999999999,
+    663.18,
+    9
+   ],
+   [
+    "2024-06",
+    2539.1,
+    2479.1,
+    1
+   ],
+   [
+    "2024-07",
+    4781.94,
+    3441.99,
+    3
+   ],
+   [
+    "2024-08",
+    6877.759999999999,
+    6185.69,
+    5
+   ],
+   [
+    "2024-09",
+    1758.04,
+    1773.04,
+    null
+   ],
+   [
+    "2024-10",
+    1489.59,
+    1489.57,
+    null
+   ],
+   [
+    "2024-11",
+    4774.219999999999,
+    4774.24,
+    null
+   ],
+   [
+    "2024-12",
+    1624.48,
+    1189.12,
+    null
+   ]
+  ]
+ },
+ "adv-rp-time-weekend-slicer-day-name": {
+  "hash": "fe69994de90812d329556716cefbf12d08c3e2d6",
+  "columns": [
+   "Date[Day Name]",
+   "Date[Weekday]",
+   "[Sales_Amount]",
+   "[Lines]"
+  ],
+  "rows": [
+   [
+    "Monday",
+    2,
+    12258.74,
+    99
+   ],
+   [
+    "Tuesday",
+    3,
+    19358.040000000005,
+    115
+   ],
+   [
+    "Wednesday",
+    4,
+    9592.4,
+    89
+   ],
+   [
+    "Thursday",
+    5,
+    8824.259999999998,
+    106
+   ],
+   [
+    "Friday",
+    6,
+    8844.629999999997,
+    91
+   ]
+  ]
+ }
+}

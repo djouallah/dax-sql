@@ -406,7 +406,7 @@ kbd { font: 11px var(--mono); border: 1px solid var(--line-2); border-bottom-wid
   <div class="card about">
     <h2>About</h2>
     <p><b>dax-sql is a compiler for semantic models.</b> A DAX query, or an Apache Ossie SQL query, goes in, with a Power BI
-      (TMSL) or Ossie model. One SQL <code>SELECT</code> comes out, for DuckDB or Microsoft Fabric. It has no dependencies and
+      (TMSL) or Ossie model. One SQL <code>SELECT</code> comes out, for DuckDB, Polars, Microsoft Fabric or DataFusion. It has no dependencies and
       is MIT licensed. It was initially written by <a href="https://github.com/nsdevaraj">N.S. Devaraj</a>.</p>
 <pre class="code"><code>npm install dax-sql</code></pre>
 <pre class="code dax"><code>import { createCompiler } from 'dax-sql';
@@ -416,6 +416,14 @@ const model = tmslToModel(JSON.parse(bimText));           // a model.bim
 const dax = createCompiler(model, { tableSource: t => `read_parquet('data/${t.name}.parquet')` });
 const { sql, columns } = dax.compile(`EVALUATE SUMMARIZECOLUMNS('Date'[Year], "Sales", [Sales Amount])`);</code></pre>
     <p>The full design, with every rule it implements, is in <a href="https://github.com/djouallah/dax-sql/blob/main/DESIGN.md">DESIGN.md</a>.</p>
+    <h3>Power BI's behavior</h3>
+    <p>dax-sql returns the same results as Power BI, on every engine, for both DAX and SQL queries. We check this by running
+      the same queries in Power BI and comparing. Blanks (<code>NULL</code>) work the Power BI way, not the SQL way:
+      blank + 1 = 1, blank × 2 = blank, blank = 0 is true, and a blank key joins to a blank key.</p>
+    <h3>API contract</h3>
+    <p>The API is fixed: function names, options, result format, dialects and error codes. Changing any of these needs a new
+      version. The generated SQL is not part of the contract. It can change in any release as the compiler improves; the
+      results stay the same.</p>
     <h3>This page</h3>
     <p>One HTML file. Apart from the SQL labelled hand-written, every SQL snippet on it is compiled in your browser by the compiler from the main branch, and run, when
       you ask, by <a href="https://github.com/duckdb/duckdb-wasm">DuckDB-WASM</a> 1.32.0. The layout follows

@@ -332,7 +332,23 @@ function op(x, pred) {
 // DAX compares a blank as the other side's default (0, "", FALSE); a comparison is never blank.
 // The kinds of value DAX does not compare a text with (Power BI's names for them).
 const KIND = { string: 'Text', int: 'Integer', double: 'Number', decimal: 'Currency', datetime: 'Date', date: 'Date' };
+// Two texts as Power BI compares them: without regard to case, with regard to accents, ß as ss
+// and æ as ae, a hyphen or an apostrophe left out but after the same text without it (Power BI:
+// "Ünïcorn" = "ünïcorn", "ß" = "ss", "æ" = "ae", "é" <> "e", "a-b" > "ab": adv-ty-text-compare-collation,
+// adv-ty-compare-accented-case).
+const TEXT_ORDER = new Intl.Collator('en', { sensitivity: 'accent' });
+const EXPAND = s => s.normalize('NFC').replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/Æ/g, 'AE').replace(/œ/g, 'oe').replace(/Œ/g, 'OE');
+function textOrder(a, b) {
+  const word = s => EXPAND(s).replace(/['-]/g, '');
+  const c = TEXT_ORDER.compare(word(a), word(b));
+  if (c) return Math.sign(c);
+  const ha = word(a) !== EXPAND(a), hb = word(b) !== EXPAND(b);
+  return ha === hb ? Math.sign(TEXT_ORDER.compare(EXPAND(a), EXPAND(b))) : ha ? 1 : -1;
+}
+const TEST = { eq: c => c === 0, ne: c => c !== 0, lt: c => c < 0, le: c => c <= 0, gt: c => c > 0, ge: c => c >= 0 };
 function compare(o, l, r, pred) {
+  // Two text constants: compared here, as Power BI compares texts.
+  if (l.k === 'lit' && r.k === 'lit' && typeof l.v === 'string' && typeof r.v === 'string') return lit(TEST[o](textOrder(l.v, r.v)), 'bool');
   // A text and a number or a date: DAX's error (a value of two kinds, or a blank, is compared as
   // it is: its kind is known only row by row).
   if ((l.t === 'string') !== (r.t === 'string') && KIND[l.t] && KIND[r.t]) {

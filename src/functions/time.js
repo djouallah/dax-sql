@@ -136,7 +136,12 @@ function dateAdd(c, args, env, ast) {
   const { col, visible } = datesOf(c, args[0], env, ast.fn);
   const n = ast.fn === 'SAMEPERIODLASTYEAR' ? ir.lit(-1) : c.scalar(args[1], env);
   const unit = ast.fn === 'SAMEPERIODLASTYEAR' ? 'year' : unitArg(args[2], 'DATEADD');
-  if (!isDateKey(c.model, col)) return gappedAdd(c, col, visible, n, unit, env, ast.fn);
+  // A date column that is not a marked date table's (whose dates Power BI knows have no gaps):
+  // a contiguous selection is moved as a range (gappedAdd); another is moved date by date where
+  // the column has no gaps, else Power BI's error.
+  const marked = col.table.dataCategory === 'Time' && isDateKey(c.model, col);
+  const ranged = marked ? null : gappedAdd(c, col, visible, n, unit, env, ast.fn);
+  if (ranged && !isDateKey(c.model, col)) return ranged.table;
   // Built from the visible dates (a few for each group), not by testing every date of the
   // column against them (for each group, every date: SQL that grows with the date table).
   const all = ir.values(col.table, new Ctx([], env.ctx.mods), [col], (t, x) => c.scan(t, x));
@@ -164,7 +169,12 @@ function dateAdd(c, args, env, ast) {
     }
   }
   const cols = [{ name: col.name, lineage: col, t: 'datetime' }];
-  return ir.distinct(out.length === 1 ? out[0] : { k: 'union', srcs: out, cols, base: null });
+  let moved1 = out.length === 1 ? out[0] : { k: 'union', srcs: out, cols, base: null };
+  if (ranged) {
+    const r = ir.rowOf(moved1, 'table');
+    moved1 = { k: 'union', srcs: [ranged.table, ir.filter(moved1, r, ir.op('not', ranged.contiguous))], cols, base: null };
+  }
+  return ir.distinct(moved1);
 }
 
 // DATEADD over a date column that is no date table's key (a fact's dates: gaps, repeats): the
@@ -193,7 +203,12 @@ function gappedAdd(c, col, visible, n, unit, env, fn) {
   const from = months ? ir.kase([[and(many, edgeOf(all, lo, 'min')), startOf(shift(lo, n, unit), 'month')]], shift(lo, n, unit), 'datetime') : shift(lo, n, unit);
   const to = months ? ir.kase([[and(many, edgeOf(all, hi, 'max')), endOf(shift(hi, n, unit), 'month')]], shift(hi, n, unit), 'datetime') : shift(hi, n, unit);
   const error = ir.fn('error', [ir.lit(`Function '${fn}' expects a contiguous selection when the date column is not unique, has gaps or it contains time portion.`, 'string')], 'bool');
-  return dates(c, col, env, v => ir.kase([[contiguous, between(v, from, to)]], error, 'bool'));
+  // Gaps: fewer dates than days from the first to the last.
+  const serial = d => ir.fn('date_serial', [d], 'double', { strict: true });
+  const span = ir.op('add', ir.op('sub', serial(last(all)), serial(first(all))), ir.lit(1));
+  const gaps = ir.op('lt', count(all), span);
+  const table = dates(c, col, env, v => ir.kase([[contiguous, between(v, from, to)], [gaps, error]], ir.lit(false), 'bool'));
+  return { table, contiguous };
 }
 
 function parallelPeriod(c, args, env) {

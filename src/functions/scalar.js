@@ -382,12 +382,12 @@ const byZero = (name, t) => (c, args, env) => {
   if (args.length < 2) throw semantic(`${name.toUpperCase()} needs 2 argument(s)`);
   const a = [s(c, args[0], env), s(c, args[1], env)];
   const v = guard(name.toUpperCase(), ir.op('eq', a[1], ir.lit(0)), ir.fn(name, a, t(a), { strict: true }));
-  // MOD of a quotient of 1.126E12 or more, whatever the dividend: DAX's error (Power BI:
-  // MOD(1125899906843, 1), MOD(5E12, 7) and MOD(9E12, 1000) answer, MOD(1.126E12, 1),
-  // MOD(8E12, 7) and MOD(1E12, 0.1) raise; the bound between, about 2^50 / 1000).
+  // MOD of a quotient of 1.1259E12 or more, whatever the dividend: DAX's error (Power BI:
+  // MOD(1125899910000, 1), MOD(5E12, 7) and MOD(9E12, 1000) answer, MOD(1.1259E12, 1),
+  // MOD(8E12, 7) and MOD(1E12, 0.1) raise).
   if (name !== 'mod') return v;
   const quotient = ir.fn('abs', [ir.op('div', ir.fn('cast', [a[0], ir.lit('double', 'string')], 'double', { strict: true }), a[1])], 'double', { strict: true });
-  return guard('MOD', ir.op('and', ir.op('ne', a[1], ir.lit(0)), ir.op('ge', quotient, ir.lit(1.126e12, 'double'))), v);
+  return guard('MOD', ir.op('and', ir.op('ne', a[1], ir.lit(0)), ir.op('ge', quotient, ir.lit(1.1259e12, 'double'))), v);
 };
 // POWER of 0 to 0 or less, and of a negative number to a fraction: DAX's error (POWER(0, 0) raises).
 function power(c, args, env) {

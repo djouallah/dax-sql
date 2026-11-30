@@ -1,0 +1,2 @@
+// note: AMORDEGRC with a life of 2p2 years (rate 1 / 2.2): whether Power BI answers (a life of 2 raises, 2.5 answers)
+EVALUATE ROW("dep", AMORDEGRC(2400, DATE(2008, 8, 19), DATE(2008, 12, 31), 300, 1, 1 / 2.2, 1))

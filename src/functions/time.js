@@ -120,7 +120,7 @@ function datesInPeriod(c, args, env) {
   // gives no dates (Power BI: from 2023-03-01, between two order dates, a month either way is
   // none: adv-ty-datesinperiod-fact-column-gap).
   const lacks = isDateKey(c.model, col) ? [] : [[ir.op('not', { k: 'insub', e: [given], src: all, t: 'bool', nn: true }), ir.lit(null, 'datetime')]];
-  const start = ir.kase([[ir.op('gt', given, hi), ir.lit(null, 'datetime')], ...lacks, [ir.op('lt', given, lo), lo]], given, 'datetime');
+  const start = ir.kase([[ir.op('gt', given, hi), ir.lit(null, 'datetime')], [ir.op('lt', given, lo), lo], ...lacks], given, 'datetime');
   let end = shift(start, n, unit);
   if (unit === 'month' || unit === 'quarter' || unit === 'year') end = ir.kase([[ir.op('eq', start, endOf(start, 'month')), endOf(end, 'month')]], end, 'datetime');
   const back = v => and(ir.op('gt', v, end), ir.op('le', v, start)), fwd = v => and(ir.op('ge', v, start), ir.op('lt', v, end));
@@ -169,17 +169,29 @@ function dateAdd(c, args, env, ast) {
 
 // DATEADD over a date column that is no date table's key (a fact's dates: gaps, repeats): the
 // visible dates must be all of the column's between the first and the last, else Power BI's
-// error; that range, out to its months' first and last days, moved, and the column's dates in
-// it (Power BI: a fact's order dates of 2023 a month on are those of February 2023 to January
+// error; that range moved (see below), and the column's dates in it (Power BI: a fact's order dates of 2023 a month on are those of February 2023 to January
 // 2024: adv-ty-dateadd-fact-column, adv-ty-sply-fact-column, adv-ty-dateadd-fact-column-two-months).
+// Whether date d is the first (f 'min') or last ('max') of its month among the column's dates.
+function edgeOf(all, d, f) {
+  const r = ir.rowOf(all, 'table');
+  const month = ir.filter(all, r, ir.op('eq', startOf(ir.col(r, 0), 'month'), startOf(d, 'month')));
+  const mr = ir.rowOf(month, 'table');
+  return ir.op('eq', d, ir.agg(f, month, mr, ir.col(mr, 0), 'datetime'));
+}
 function gappedAdd(c, col, visible, n, unit, env, fn) {
   const lo = first(visible), hi = last(visible);
   const all = ir.values(col.table, new Ctx([], env.ctx.mods), [col], (t, x) => c.scan(t, x));
   const arow = ir.rowOf(all, 'table');
   const count = v => { const r = ir.rowOf(v, 'table'); return ir.agg('count0', v, r, ir.col(r, 0), 'int'); };
   const contiguous = ir.op('eq', count(ir.filter(all, arow, between(ir.col(arow, 0), lo, hi))), count(visible));
+  // By months: where there are two dates or more, a first date that is its month's first in the
+  // column moves to the moved month's first day, a last date that is its month's last to the
+  // moved month's last; one date alone moves alone (Power BI: 2023-12-30 alone a month on is
+  // none, the column having 2024-01-10 but not 2024-01-30).
   const months = unit === 'month' || unit === 'quarter' || unit === 'year';
-  const from = shift(months ? startOf(lo, 'month') : lo, n, unit), to = months ? endOf(shift(hi, n, unit), 'month') : shift(hi, n, unit);
+  const many = ir.op('gt', count(visible), ir.lit(1));
+  const from = months ? ir.kase([[and(many, edgeOf(all, lo, 'min')), startOf(shift(lo, n, unit), 'month')]], shift(lo, n, unit), 'datetime') : shift(lo, n, unit);
+  const to = months ? ir.kase([[and(many, edgeOf(all, hi, 'max')), endOf(shift(hi, n, unit), 'month')]], shift(hi, n, unit), 'datetime') : shift(hi, n, unit);
   const error = ir.fn('error', [ir.lit(`Function '${fn}' expects a contiguous selection when the date column is not unique, has gaps or it contains time portion.`, 'string')], 'bool');
   return dates(c, col, env, v => ir.kase([[contiguous, between(v, from, to)]], error, 'bool'));
 }

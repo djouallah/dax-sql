@@ -382,7 +382,9 @@ export class PlanSql {
         if (at >= 0 && rest.every(ownOnly)) {
           const [col, v] = terms[at].a;
           const where = rest.length ? ` WHERE ${rest.map(c => this.scalar(c, EMPTY, true)).join(' AND ')}` : '';
-          const s = `${this.scalar(v, EMPTY)} IN (SELECT ${this.cn(col.col)} FROM (${this.rel(r.src)}) AS ${this.alias('i')}${where})`;
+          // (Text matched without regard to case, as = matches it: "RED" IN VALUES(Product[Color]).)
+          const lhs = this.scalar(v, EMPTY), ci = this.d.name === 'duckdb' && col.t === 'string' ? `(CAST(${lhs} AS VARCHAR) COLLATE NOCASE)` : lhs;
+          const s = `${ci} IN (SELECT ${this.cn(col.col)} FROM (${this.rel(r.src)}) AS ${this.alias('i')}${where})`;
           return pred ? `(${s})` : this.d.orFalse(s);
         }
       }

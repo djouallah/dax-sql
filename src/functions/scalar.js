@@ -67,13 +67,15 @@ function iff(c, args, env) {
   return ir.kase([[cond, s(c, args[1], env)]], opt(c, args[2], env, ir.BLANK));
 }
 
+// SWITCH matches its value as == does: a blank only a blank (Power BI: SWITCH(BLANK(), 0, "zero",
+// "else") is "else", SWITCH(0, BLANK(), "blank", "else") too).
 function switchFn(c, args, env) {
   const e = s(c, args[0], env), w = [], left = [];
   const isTrue = e.k === 'lit' && e.v === true;
   let i = 1, ruled = false;
   for (; i + 1 < args.length; i += 2) {
     const v = s(c, args[i], env);
-    const cond = isTrue ? v : ir.op('eq', e, v);
+    const cond = isTrue ? v : ir.op('eqs', e, v);
     const known = settled(cond, args[0], args[i]);
     if (known !== undefined) {
       ruled = holds(known);

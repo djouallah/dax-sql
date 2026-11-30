@@ -217,7 +217,10 @@ export class Lowerer {
         const b = this.wrap(this.table(x.srcs[0], scope));
         for (const s of x.srcs.slice(1)) {
           const r = this.table(s, scope).render();
-          const has = P.exists(P.select(r.rel, P.and(x.cols.map((_, i) => P.same(r.list[i].expr, b.res.col(i))))));
+          // A text matched as = matches it, without regard to case (Power BI: INTERSECT({"red"},
+          // VALUES(Product[Color])) is "red"), a blank by a blank.
+          const match = (l, rr, t) => (t === 'string' ? P.or([P.same(l, rr), P.eq(l, rr)]) : P.same(l, rr));
+          const has = P.exists(P.select(r.rel, P.and(x.cols.map((c, i) => match(r.list[i].expr, b.res.col(i), c.t)))));
           b.where.push(x.k === 'except' ? P.not(has) : has);
         }
         return b;

@@ -466,10 +466,12 @@ function rankCount(arg, value, src, row, ahead, dense) {
   return ir.op('add', ir.op('add', distinct, blank), ir.lit(1));
 }
 
+// CONTAINS matches each value as == does: a blank only a blank (Power BI: CONTAINS({0}, [Value],
+// BLANK()) is false).
 function contains(c, args, env) {
   const src = c.table(args[0], env), row = ir.rowOf(src), inner = c.iter(env, row);
   let pred = ir.TRUE;
-  for (let i = 1; i + 1 < args.length; i += 2) pred = ir.op('and', pred, ir.op('eq', c.scalar(args[i], inner), c.scalar(args[i + 1], env)));
+  for (let i = 1; i + 1 < args.length; i += 2) pred = ir.op('and', pred, ir.op('eqs', c.scalar(args[i], inner), c.scalar(args[i + 1], env)));
   return ir.exists(ir.filter(src, row, pred));
 }
 function containsRow(c, args, env) {

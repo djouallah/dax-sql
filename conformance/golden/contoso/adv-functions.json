@@ -2546,8 +2546,8 @@
   ]
  },
  "adv-fn-mod-limit-1p126e12-by-1": {
-  "hash": "f075dd80fbd16bf39b458c7cea85e535e1274ea7",
-  "error": "Query (2, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
+  "hash": "8b4b2f373c2ef9fc1a2926ed2709550124328680",
+  "error": "Query (3, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
  },
  "adv-fn-mod-limit-1p12e12-by-1": {
   "hash": "6fa8ffbd88c4dc4098ba7871e15df11d8242d5b2",
@@ -2561,8 +2561,8 @@
   ]
  },
  "adv-fn-mod-limit-1p13e12-by-1": {
-  "hash": "25faa078ff754657a95fc1024b898ced7f383abb",
-  "error": "Query (2, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
+  "hash": "2976cca88b5ff72882839917dbd68c9cd63121ca",
+  "error": "Query (3, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
  },
  "adv-fn-mod-limit-1p14e12-by-1": {
   "hash": "453d76682b70466f894925b20aa33f9766f1bfbe",
@@ -2793,6 +2793,51 @@
     0
    ]
   ]
+ },
+ "adv-fn-mod-limit-q1": {
+  "hash": "a7813e2e756d5d54aa366ec509a18ffbeaff0ee5",
+  "columns": [
+   "[m]"
+  ],
+  "rows": [
+   [
+    0
+   ]
+  ]
+ },
+ "adv-fn-mod-limit-q2": {
+  "hash": "f837d98ac45e89871030e4d103bed7bdf19eb732",
+  "columns": [
+   "[m]"
+  ],
+  "rows": [
+   [
+    0
+   ]
+  ]
+ },
+ "adv-fn-mod-limit-q3": {
+  "hash": "ad88a3e46f2241d3dbf269741f21bb0c727dda5c",
+  "columns": [
+   "[m]"
+  ],
+  "rows": [
+   [
+    0
+   ]
+  ]
+ },
+ "adv-fn-mod-limit-q4": {
+  "hash": "2bb770d671bf4bba24c14a947eaed343d55fdbe0",
+  "error": "Query (2, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
+ },
+ "adv-fn-mod-limit-q5": {
+  "hash": "0cc9d7588d912555ea2920dc6b00f06ddbccee6b",
+  "error": "Query (2, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
+ },
+ "adv-fn-mod-limit-q6": {
+  "hash": "f9d3424e9849ab24b4e82dfeddd569274eac71d1",
+  "error": "Query (2, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
  },
  "adv-fn-mod-quotient-signs": {
   "hash": "42d3e11591a30c65d99507b0614d5e46560c42d9",

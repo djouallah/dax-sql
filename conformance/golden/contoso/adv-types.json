@@ -704,6 +704,28 @@
    ]
   ]
  },
+ "adv-ty-dateadd-fact-column-one-date-month-end": {
+  "hash": "feb170d2ce6a15898f50868f4d78aad8bb211018",
+  "columns": [
+   "[list]"
+  ],
+  "rows": [
+   [
+    null
+   ]
+  ]
+ },
+ "adv-ty-dateadd-fact-column-part-of-month-back": {
+  "hash": "9b8ef9be8d5a6b766cbfc18b1b3bbd347f2abd4d",
+  "columns": [
+   "[list]"
+  ],
+  "rows": [
+   [
+    null
+   ]
+  ]
+ },
  "adv-ty-dateadd-fact-column-two-months": {
   "hash": "c7d09f30c5dcae4d29909f8875318bedc497348f",
   "error": "Query (3, 50) Function 'DATEADD' expects a contiguous selection when the date column is not unique, has gaps or it contains time portion."
@@ -871,6 +893,21 @@
    [
     366,
     4120.0
+   ]
+  ]
+ },
+ "adv-ty-datesinperiod-fact-column-from-order": {
+  "hash": "da169e2e89280a3dee49db5f9272c130c9bb8bae",
+  "columns": [
+   "[back]",
+   "[on]",
+   "[before first]"
+  ],
+  "rows": [
+   [
+    "2023-02-10,2023-02-20",
+    "2023-02-20",
+    "2023-01-15,2023-02-10,2023-02-20"
    ]
   ]
  },

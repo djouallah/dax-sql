@@ -374,12 +374,12 @@ export function createCompiler(input, options = {}) {
     return measureTypes.get(m);
   };
   // The trailing spaces test of each stored text column: { items, columns } (trailingSpacesCheck).
-  const trailingParts = (keep = () => true) => {
+  const trailingParts = (keep = () => true, want = () => true) => {
     const columns = [], items = [];
     for (const t of model.tables.values()) {
       if (t.calc || t.calcGroup || !keep(t)) continue;
       for (const c of t.columns) {
-        if (c.expr || c.type !== 'string') continue;
+        if (c.expr || c.type !== 'string' || !want(`${t.name}|${c.name}`)) continue;
         const scan = P.scan(t), col = scan.cols.find(x => x.lineage === c);
         if (!col) continue;
         const trimmed = { k: 'pop', op: 'call', name: 'rtrim', a: [P.ref(col)], t: 'string', nn: false };
@@ -476,6 +476,11 @@ export function createCompiler(input, options = {}) {
     // `tables`: the model tables the host vouches for (its pinned snapshots); only the facts that
     // read nothing else are checked and read. A name the model lacks is an INPUT error. When no
     // fact is left, sql is null: nothing to run, and read gives no answer.
+    // `only`: the fact keys to check (the keys of `tables`), the rest left out; a key the model has
+    // no fact of is an INPUT error. read() gives each checked relationship true or false, each
+    // checked text column true or false (absent: no answer), and orphanSample (when any relationship
+    // has orphans): for each such relationship, up to 5 of its missing keys as text, so that a host can test those alone when
+    // the one side changes.
     factsCheck(opts) {
       opts = checkOptions('factsCheck', opts, FACTS_CHECK);
       let keep = () => true;
@@ -485,7 +490,13 @@ export function createCompiler(input, options = {}) {
         keep = t => named.has(t);
       }
       const o = { ...options, calcColumn, calcTable, security };
-      const op = new Lowerer(model, o).orphanCheck(keep), tp = trailingParts(keep);
+      const only = opts.only ? new Set(opts.only) : null;
+      if (only) {
+        const all = new Set([...new Lowerer(model, o).orphanCheck(keep).rels.map(r => r.key), ...trailingParts(keep).columns.map(c => c.key)]);
+        for (const k of only) if (!all.has(k)) throw inputError(`factsCheck: no fact ${k} (only takes the keys of factsCheck().tables)`);
+      }
+      const want = k => !only || only.has(k);
+      const op = new Lowerer(model, o).orphanCheck(keep, want, 5), tp = trailingParts(t => keep(t), want);
       if (!op.rels.length && !tp.columns.length) {
         return { sql: null, tables: { orphans: {}, trailingSpaces: {} }, read: () => ({ orphans: {}, trailingSpaces: {} }) };
       }
@@ -493,11 +504,11 @@ export function createCompiler(input, options = {}) {
       // says (as Power BI loads them), the trailing spaces' values as stored.
       const a = trimScans(pipeline(op.plan), padded), b = pipeline(P.output(P.oneRow(), tp.items, [], []));
       const items = [...a.items, ...b.items];
-      const columns = items.map(i => ({ name: i.name, dax: null, type: 'bool', lineage: null }));
+      const columns = items.map(i => ({ name: i.name, dax: null, type: /^sample\d/.test(i.name) ? 'string' : 'bool', lineage: null }));
       const joined = { ...a, items, defs: [...(a.defs ?? []), ...(b.defs ?? [])] };
       const plan = readBack(engine(readSubstrait(JSON.parse(JSON.stringify(toSubstrait(joined).plan)), model, { columns, castOutput: false })));
       const sql = new PlanSql(model, dialect, o).query({ plan, ordered: false, columns });
-      const rels = op.rels, cols = tp.columns, names = columns.map(c => c.name);
+      const rels = op.rels, cols = tp.columns, names = columns.map(c => c.name), tpNames = b.items.map(i => i.name);
       const answer = v => (v === true || v === false ? v
         : typeof v === 'string' && /^\s*(true|false)\s*$/i.test(v) ? /true/i.test(v) : undefined);
       return {
@@ -510,9 +521,20 @@ export function createCompiler(input, options = {}) {
           if (row === null || typeof row !== 'object') throw inputError('factsCheck().read: the row is an array or an object by column');
           if (Array.isArray(row) && row.length !== names.length) throw inputError(`factsCheck().read: the row has ${row.length} values, the statement ${names.length}`);
           const at = i => answer(Array.isArray(row) ? row[i] : row[names[i]]);
-          const facts = { orphans: {}, trailingSpaces: {} };
-          rels.forEach((r, i) => { const v = at(i); if (v !== undefined) facts.orphans[r.key] = v; });
-          cols.forEach((c, j) => { if (at(rels.length + j) === true) facts.trailingSpaces[c.key] = true; });
+          const facts = { orphans: {}, trailingSpaces: {}, orphanSample: {} };
+          const raw = i => (Array.isArray(row) ? row[i] : row[names[i]]);
+          const sampleAt = names.findIndex(n => /^sample\d/.test(n));
+          rels.forEach((r, i) => {
+            const v = at(i);
+            if (v !== undefined) facts.orphans[r.key] = v;
+            const s = sampleAt >= 0 ? raw(sampleAt + i) : null;
+            if (v === true && typeof s === 'string' && s !== '') facts.orphanSample[r.key] = s.split('\u001f');
+          });
+          // Each checked text column true or false; absent when the row gave no answer for it.
+          const at2 = j => answer(raw(names.indexOf(tpNames[j])));
+          cols.forEach((c, j) => { const v = at2(j); if (v !== undefined) facts.trailingSpaces[c.key] = v; });
+          // (orphanSample only when there is one: no orphans, no key of it.)
+          if (!Object.keys(facts.orphanSample).length) delete facts.orphanSample;
           return facts;
         },
       };

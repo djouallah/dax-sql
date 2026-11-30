@@ -316,23 +316,48 @@ export class Lowerer {
     const mk = colOf(M, many), ok = colOf(O, one);
     return P.exists(P.select(P.join('left', M, O, P.eq(P.ref(ok), P.ref(mk))), P.isNull(P.ref(ok))));
   }
+  // The many side's first n keys (in order) the one side lacks, as text joined by U+001F; a blank
+  // key is no orphan (it reads the blank row).
+  orphanSample(one, many, n) {
+    const M = this.source(many.table), O = this.source(one.table);
+    const mk = colOf(M, many), ok = colOf(O, one);
+    const missing = P.select(P.join('left', M, O, P.eq(P.ref(ok), P.ref(mk))), P.and([P.isNull(P.ref(ok)), P.notNull(P.ref(mk))]));
+    const keys = P.distinct(P.project(missing, [{ name: 'k', expr: P.ref(mk), lineage: null, t: mk.t }]));
+    const W = P.window(keys, [], [{ name: 'n', fn: 'row_number', order: [{ expr: P.ref(keys.cols[0]), desc: false }] }]);
+    const first = P.select(W, P.cmp('le', P.ref(W.fns[0].col), { k: 'lit', v: n, t: 'int', nn: true }));
+    const text = { k: 'pop', op: 'cast', a: [P.ref(keys.cols[0])], t: 'string', nn: true, to: 'string' };
+    return P.aggregate(first, [], [{ name: 'sample', fn: 'concat', arg: text, t: 'string',
+      extra: { t: 'string', text: 'string', delim: { k: 'lit', v: '\u001f', t: 'string', nn: true }, order: [{ expr: P.ref(keys.cols[0]), desc: false }] } }]);
+  }
 
   // The orphans option's answers as one statement (index.js orphanCheck): a row of a boolean for
   // each relationship read from its many side to its one side (relSide), true where that side holds
   // a key the other lacks; one of a calculated column is not listed (it stays a test in the SQL).
   // `keep(table)`: whether a relationship's two tables are to be checked (all, by default).
-  orphanCheck(keep = () => true) {
-    const rels = [], items = [];
+  // `only(key)`: whether that relationship is checked (factsCheck's only). With `sample`, each
+  // relationship's first `sample` keys its one side lacks (in order) too, as text joined by U+001F:
+  // a host that keeps them can test those alone against a new one side.
+  orphanCheck(keep = () => true, only = () => true, sample = 0) {
+    const rels = [], items = [], samples = [];
     for (const t of this.model.tables.values()) {
       for (const { rel, one, many } of this.model.oneSides(t)) {
         if (one.expr || many.expr) continue;
         if (!keep(one.table) || !keep(many.table)) continue;
-        items.push({ name: `o${items.length}`, expr: this.orphanTest(one, many), by: null, cast: null });
-        rels.push(relSide(rel, one, many));
+        const side = relSide(rel, one, many);
+        if (!only(side.key)) continue;
+        items.push({ name: `o${rels.length}`, expr: this.orphanTest(one, many), by: null, cast: null });
+        if (sample) samples.push(this.orphanSample(one, many, sample));
+        rels.push(side);
       }
     }
+    // Each sample a one-row aggregate, beside the one row the tests are read from.
+    let src = P.oneRow();
+    samples.forEach((s, i) => {
+      src = P.join('cross', src, s);
+      items.push({ name: `sample${i}`, expr: P.ref(s.cols[0]), by: null, cast: null });
+    });
     return {
-      plan: P.output(P.oneRow(), items, [], this.defs),
+      plan: P.output(src, items, [], this.defs),
       ordered: false,
       columns: items.map(i => ({ name: i.name, dax: null, type: 'bool', lineage: null })),
       rels,

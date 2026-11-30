@@ -788,12 +788,18 @@ const { sql, columns } = dax.compile(`
   the orphans tests with keys read as `orphanCheck`'s, the trailing spaces tests of the values as
   stored. `read(row)` takes that row, an array or an object by column, of booleans or `'true'` /
   `'false'` text, and gives the facts, `{ orphans: { [rel.key]: bool }, trailingSpaces:
-  { [column.key]: true } }` (a value of neither kind is no answer: tested in the SQL), which the
-  `facts` option takes. `tables` says the tables each answer reads, `{ orphans: { [key]: [tables] },
+  { [column.key]: bool } }`, a key for each fact checked and answered (a value of neither kind is
+  no answer: tested in the SQL), which the `facts` option takes. When a relationship has orphans,
+  `orphanSample: { [rel.key]: [keys] }` too: up to 5 of the keys its one side lacks, as text, so a
+  host can test those alone against a new one side (the `facts` option ignores it). A text column's
+  answer is true also when it holds a value past 32,764 characters (read cut to it, as Direct Lake
+  loads it). `tables` says the tables each answer reads, `{ orphans: { [key]: [tables] },
   trailingSpaces: { [key]: [table] } }`, so a host ties the facts to the snapshots it read.
   `factsCheck({ tables })` checks only the facts that read nothing but those model tables (the
   ones a host vouches for, such as its pinned snapshots), names in any case; a name the model
-  lacks is an `INPUT` error. When none is left, `sql` is `null` and `read` gives no answer.
+  lacks is an `INPUT` error. `factsCheck({ only: [keys] })` checks only the facts named (keys of
+  `tables`), for a host that knows which may have changed; a key the model has no fact of is an
+  `INPUT` error. When none is left, `sql` is `null` and `read` gives no answer.
   dax-sql runs nothing: the host runs `sql`, and keeps the facts with the view.
 - `describe()`: the model as a host lists it, `{ name, description, tables: [{ name, hidden, description, autoDate,
   columns: [{ name, type, calculated, expression, nullable, unique, hidden, description,
@@ -891,7 +897,7 @@ SELECT * FROM (SHOW SEMANTIC METRICS IN sales) WHERE ...;   -- each one reads as
 | `user` | The value of `USERNAME()` and `USERPRINCIPALNAME()`. |
 | `roles` | A role name, or several: row-level security, each table keeping the rows that at least one of the roles keeps; and object-level security, a table or column hidden when every role hides it. A hidden object is no name for the query (naming it, a measure that reads it, a measure of a hidden table: an error, as the model lacked it), while the model still reads it: relationships, joins, and calculated columns computed from it, which stay visible. A table result leaves its hidden columns out. Roles that hide objects together with roles that filter rows are an error, as in Power BI; one role can do both. |
 | `params` | The values of the query's parameters (`@name`), by name: numbers, text, booleans, `Date`s or `null` (blank). |
-| `facts` | What `factsCheck().read` gives, `{ orphans: { [rel.key]: bool }, trailingSpaces: { [column.key]: bool } }`: the `orphans` and `trailingSpaces` options as plain data, which a host stores with a view and compares between runs. Given with either function, an `INPUT` error. |
+| `facts` | What `factsCheck().read` gives, `{ orphans: { [rel.key]: bool }, trailingSpaces: { [column.key]: bool } }` (its `orphanSample` taken and ignored): the `orphans` and `trailingSpaces` options as plain data, which a host stores with a view and compares between runs. Given with either function, an `INPUT` error. |
 
 Errors are `DaxError` with a `code`:
 

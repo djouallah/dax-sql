@@ -116,7 +116,11 @@ function datesInPeriod(c, args, env) {
   const bound = f => { const r = ir.rowOf(all, 'table'); return ir.agg(f, all, r, ir.col(r, 0), 'datetime'); };
   const lo = bound('min'), hi = bound('max');
   const given = c.scalar(args[1], env);
-  const start = ir.kase([[ir.op('gt', given, hi), ir.lit(null, 'datetime')], [ir.op('lt', given, lo), lo]], given, 'datetime');
+  // Over a date column no date table has as its key (a fact's dates), a start the column lacks
+  // gives no dates (Power BI: from 2023-03-01, between two order dates, a month either way is
+  // none: adv-ty-datesinperiod-fact-column-gap).
+  const lacks = isDateKey(c.model, col) ? [] : [[ir.op('not', { k: 'insub', e: [given], src: all, t: 'bool', nn: true }), ir.lit(null, 'datetime')]];
+  const start = ir.kase([[ir.op('gt', given, hi), ir.lit(null, 'datetime')], ...lacks, [ir.op('lt', given, lo), lo]], given, 'datetime');
   let end = shift(start, n, unit);
   if (unit === 'month' || unit === 'quarter' || unit === 'year') end = ir.kase([[ir.op('eq', start, endOf(start, 'month')), endOf(end, 'month')]], end, 'datetime');
   const back = v => and(ir.op('gt', v, end), ir.op('le', v, start)), fwd = v => and(ir.op('ge', v, start), ir.op('lt', v, end));

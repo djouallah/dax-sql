@@ -67,5 +67,6 @@ const surface = {
     .map(([k, v]) => [k, Object.keys(v).sort()]).sort()),
   errorCodes: [...codes].sort(),
   factsCheck: attempt(() => compiler.factsCheck()),
+  factsCheckIncremental: attempt(() => compiler.factsCheck({ previous: { orphans: {}, trailingSpaces: {} }, changes: { Sales: 'same', Product: 'same' } })),
 };
 console.log(JSON.stringify(surface, null, 1));

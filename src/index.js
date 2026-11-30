@@ -373,6 +373,78 @@ export function createCompiler(input, options = {}) {
     }
     return measureTypes.get(m);
   };
+  // The incremental facts check (#40): given the last answers (`previous`), what happened to each
+  // table since (`changes`: 'same', 'appended' (rows only added: rowsAdded(table) names them),
+  // 'kept' (rewritten with every row it had), else 'other'), the answers that still hold
+  // (`settled`) and one statement for the rest. A table not in changes is 'other'.
+  //   orphans, true (keys missing):  hold when the many side kept its rows (same, appended, kept)
+  //                                  and the one side is the same; else checked again
+  //   orphans, false (none missing): hold when the one side kept its rows and the many side is the
+  //                                  same; the many side appended: its added rows checked against
+  //                                  the whole one side; else checked again
+  //   trailing spaces (and text past 32,764 characters), true: hold when the table kept its rows;
+  //                                  false: hold when the table is the same; appended: its added
+  //                                  rows checked; else checked again
+  // A table read whole by one fact and by its added rows in another is read whole for both (one
+  // statement reads a table one way). A fact with no previous answer is checked.
+  function incremental(opts) {
+    const lc = v => String(v).toLowerCase();
+    // A compiler of this model and these options, some of them changed.
+    const createCompilerFrom = extra => createCompiler(model, { ...options, ...extra });
+    const change = t => opts.changes?.[Object.keys(opts.changes ?? {}).find(k => lc(k) === lc(t))] ?? 'other';
+    const keptRows = c => c === 'same' || c === 'appended' || c === 'kept';
+    const full = createCompilerFrom({}).factsCheck({ ...(opts.tables ? { tables: opts.tables } : {}), ...(opts.only ? { only: opts.only } : {}) });
+    const prev = { orphans: opts.previous?.orphans ?? {}, trailingSpaces: opts.previous?.trailingSpaces ?? {} };
+    const settled = { orphans: {}, trailingSpaces: {} };
+    const check = [], addedOf = new Map();   // key -> table read by its added rows
+    const rels = new Map();
+    for (const [key, ts] of Object.entries(full.tables.orphans)) {
+      const [manyName, oneName] = [key.split('|')[1], ts.find(t => lc(t) !== lc(key.split('|')[1])) ?? ts[0]];
+      const p = prev.orphans[key], cm = change(manyName), co = change(oneName);
+      if (p === true && keptRows(cm) && co === 'same') settled.orphans[key] = true;
+      else if (p === false && keptRows(co) && cm === 'same') settled.orphans[key] = false;
+      else if (p === false && keptRows(co) && cm === 'appended' && opts.rowsAdded) { check.push(key); addedOf.set(key, manyName); }
+      else check.push(key);
+      rels.set(key, { manyName, oneName });
+    }
+    for (const [key, [table]] of Object.entries(full.tables.trailingSpaces)) {
+      const p = prev.trailingSpaces[key], c = change(table);
+      if (p === true && keptRows(c)) settled.trailingSpaces[key] = true;
+      else if (p === false && c === 'same') settled.trailingSpaces[key] = false;
+      else if (p === false && c === 'appended' && opts.rowsAdded) { check.push(key); addedOf.set(key, table); }
+      else check.push(key);
+    }
+    // A table read by its added rows only when no fact to check reads it whole.
+    const readsWhole = new Set();
+    for (const key of check) {
+      const tables = full.tables.orphans[key] ?? full.tables.trailingSpaces[key];
+      for (const t of tables) if (lc(addedOf.get(key) ?? '') !== lc(t)) readsWhole.add(lc(t));
+    }
+    const added = new Set([...addedOf.values()].map(lc).filter(t => !readsWhole.has(t)));
+    const tableSource = options.tableSource;
+    const sub = check.length
+      ? createCompilerFrom({ tableSource: t => (added.has(lc(t.name)) ? opts.rowsAdded(t) : tableSource ? tableSource(t) : undefined) })
+        .factsCheck({ ...(opts.tables ? { tables: opts.tables } : {}), only: check })
+      : null;
+    const tables = { orphans: {}, trailingSpaces: {} };
+    for (const k of check) for (const kind of ['orphans', 'trailingSpaces']) if (full.tables[kind][k]) tables[kind][k] = full.tables[kind][k];
+    return {
+      settled,
+      sql: sub?.sql ?? null,
+      tables,
+      // Which checked facts read a table by its added rows: { [key]: table }.
+      added: Object.fromEntries(check.filter(k => addedOf.has(k) && added.has(lc(addedOf.get(k)))).map(k => [k, addedOf.get(k)])),
+      read(row) {
+        const got = sub ? sub.read(row) : { orphans: {}, trailingSpaces: {} };
+        const out = { orphans: { ...settled.orphans }, trailingSpaces: { ...settled.trailingSpaces } };
+        // (A fact checked on the added rows only had none before: none there is none, some is some.)
+        for (const [k, v] of Object.entries(got.orphans)) out.orphans[k] = v;
+        for (const [k, v] of Object.entries(got.trailingSpaces)) out.trailingSpaces[k] = v;
+        if (got.orphanSample) out.orphanSample = got.orphanSample;
+        return out;
+      },
+    };
+  }
   // The trailing spaces test of each stored text column: { items, columns } (trailingSpacesCheck).
   const trailingParts = (keep = () => true, want = () => true) => {
     const columns = [], items = [];
@@ -483,6 +555,7 @@ export function createCompiler(input, options = {}) {
     // the one side changes.
     factsCheck(opts) {
       opts = checkOptions('factsCheck', opts, FACTS_CHECK);
+      if (opts.previous || opts.changes) return incremental(opts);
       let keep = () => true;
       if (opts.tables != null) {
         for (const n of opts.tables) if (!model.hasTable(n)) throw inputError(`factsCheck: the model has no table ${n}`);

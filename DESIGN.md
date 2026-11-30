@@ -800,6 +800,18 @@ const { sql, columns } = dax.compile(`
   lacks is an `INPUT` error. `factsCheck({ only: [keys] })` checks only the facts named (keys of
   `tables`), for a host that knows which may have changed; a key the model has no fact of is an
   `INPUT` error. When none is left, `sql` is `null` and `read` gives no answer.
+  The incremental form (#40), `factsCheck({ previous, changes, rowsAdded })`: `previous` the last
+  answers, `changes` what happened to each table since (`'same'`, `'appended'`: rows only added,
+  which `rowsAdded(table)` names as a relation; `'kept'`: rewritten with every row it had;
+  `'other'`, also for a table not listed), and `{ settled, sql, tables, added, read }` back:
+  `settled` the answers that hold without reading anything, `sql` one statement for the rest
+  (`null` when none is left), `added` the facts it checks on a table's added rows only, `read(row)`
+  the new answers merged with the settled ones. An answer of orphans holds when the many side kept
+  its rows and the one side is the same; one of none when the one side kept its rows and the many
+  side is the same, and with the many side appended only its added rows are checked; a text
+  column's true holds when its table kept its rows, its false when the table is the same, and with
+  the table appended only its added rows are checked; anything else is checked again. Which tables
+  changed, and how, is the host's to say.
   dax-sql runs nothing: the host runs `sql`, and keeps the facts with the view.
 - `describe()`: the model as a host lists it, `{ name, description, tables: [{ name, hidden, description, autoDate,
   columns: [{ name, type, calculated, expression, nullable, unique, hidden, description,

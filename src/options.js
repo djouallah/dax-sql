@@ -50,6 +50,12 @@ export const PLAN = { optimize: bool, correlated: bool, unnest: bool };
 export const FACTS_CHECK = {
   tables: Object.assign(v => Array.isArray(v) && v.every(str), { says: 'a list of the model\'s table names' }),
   only: Object.assign(v => Array.isArray(v) && v.every(str), { says: 'a list of fact keys (factsCheck().tables\' keys)' }),
+  // The incremental check (#40): the last answers, what happened to each table since, and its added rows.
+  previous: Object.assign(v => object(v) && ['orphans', 'trailingSpaces'].every(k => v[k] == null || (object(v[k]) && Object.values(v[k]).every(bool))),
+    { says: '{ orphans: { key: bool }, trailingSpaces: { key: bool } }, the last answers (orphanSample taken and ignored)' }),
+  changes: Object.assign(v => object(v) && Object.values(v).every(c => ['same', 'appended', 'kept', 'other'].includes(c)),
+    { says: "{ table: 'same' | 'appended' | 'kept' | 'other' }" }),
+  rowsAdded: fn,
 };
 export const SUBSTRAIT = { ...PLAN, inline: bool, tableName: fn, tableSchema: fn, duckdbExtensions: bool };
 export const VIEWS = {

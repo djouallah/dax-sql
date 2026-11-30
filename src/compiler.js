@@ -68,7 +68,7 @@ export class Compiler {
           const name = d.name.toUpperCase();
           if (c.functions.has(name) || SCALAR.has(name) || TABLE.has(name)) throw semantic(`function ${name} is already defined`);
           c.functions.set(name, d);
-        } else if (d.kind === 'var') queryVars.set(lc(d.name), { ast: d.e, env: { ...env0, vars: new Map(queryVars) } });
+        } else if (d.kind === 'var') keepFiltersVar(d), queryVars.set(lc(d.name), { ast: d.e, env: { ...env0, vars: new Map(queryVars) } });
         else if (d.kind === 'table') queryTables.set(lc(d.name), { ast: d.e, env: { ...env0, vars: new Map(queryVars) } });
         else if (d.kind === 'column') queryCols.push([model.addQueryColumn(model.table(d.table), d.name), d]);
         else throw unsupported(`DEFINE ${d.kind.toUpperCase()}`);
@@ -635,6 +635,7 @@ export class Compiler {
     const vars = new Map(env.vars);
     let e = { ...env, vars };
     for (const d of defs) {
+      keepFiltersVar(d);
       vars.set(lc(d.name), { ast: d.e, env: { ...e, vars: new Map(vars) } });
     }
     return e;
@@ -909,6 +910,13 @@ export class Compiler {
 
 const GROUPBY_AGGREGATES = new Set(['SUMX', 'AVERAGEX', 'MINX', 'MAXX', 'COUNTX', 'COUNTAX', 'PRODUCTX',
   'STDEVX.S', 'STDEVX.P', 'VARX.S', 'VARX.P']);
+// A variable that is KEEPFILTERS(...) itself: Power BI's error (visuals-between-slicer-keepfilters-
+// filter-all), KEEPFILTERS being a filter argument of CALCULATE or a table a function scans.
+function keepFiltersVar(d) {
+  if (d.e?.k === 'call' && d.e.fn === 'KEEPFILTERS')
+    throw semantic('KEEPFILTERS function can only be used as a top level filter argument of CALCULATE and CALCULATETABLE or with a table argument of a function performing a table scan.');
+}
+
 const BINOPS = { '+': 'add', '-': 'sub', '*': 'mul', '/': 'div', '^': 'pow', '&': 'concat', '=': 'eq', '==': 'eqs',
   '<>': 'ne', '<': 'lt', '<=': 'le', '>': 'gt', '>=': 'ge', '&&': 'and', '||': 'or' };
 const COMPARE = new Set(['eq', 'eqs', 'ne', 'lt', 'le', 'gt', 'ge']);

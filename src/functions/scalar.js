@@ -3,7 +3,7 @@
 import * as ir from '../ir.js';
 import { semantic, unsupported } from '../errors.js';
 import { dateLit } from '../ir.js';
-import { numberFormat, dateFormat, formatKind, isNamedDate } from '../format.js';
+import { numberFormat, dateFormat, formatKind, isNamedDate, fracDigits } from '../format.js';
 
 const s = (c, a, env) => c.scalar(a, env);
 const opt = (c, a, env, dflt) => (a && a.k !== 'empty' ? c.scalar(a, env) : dflt);
@@ -214,14 +214,14 @@ function format(c, args, env) {
   const byPattern = p => {
     if (p.k === 'case') return ir.kase(p.w.map(([cond, v]) => [cond, byPattern(v)]), byPattern(p.e), 'string');
     if (p.k !== 'lit' || (p.v !== null && typeof p.v !== 'string')) throw unsupported('FORMAT with an unbounded dynamic format string');
-    return formatValue(x, p.v ?? '', locale);
+    return formatValue(x, p.v ?? '', locale, c.options.duckdbSemantics);
   };
   return byPattern(p);
 }
-function formatValue(x, fmt, locale) {
+function formatValue(x, fmt, locale, duck) {
   if (x.t === 'blank') return ir.lit('', 'string');
   // Values of several kinds (IF(c, 1.5, "x")): each branch formatted as its kind.
-  if (x.k === 'case' && x.t === 'variant') return ir.kase(x.w.map(([c, v]) => [c, formatValue(v, fmt, locale)]), formatValue(x.e, fmt, locale), 'string');
+  if (x.k === 'case' && x.t === 'variant') return ir.kase(x.w.map(([c, v]) => [c, formatValue(v, fmt, locale, duck)]), formatValue(x.e, fmt, locale, duck), 'string');
   if (x.t === 'string' || x.t === 'variant') return ir.fn('coalesce', [x, ir.lit('', 'string')], 'string', { nn: true });
   const date = x.t === 'datetime' || x.t === 'date', kind = formatKind(fmt);
   // A date with a number pattern is its serial number; a number with a date pattern, the date
@@ -229,12 +229,15 @@ function formatValue(x, fmt, locale) {
   if (date && kind === 'number') x = ir.fn('date_serial', [x], 'double', { strict: true });
   else if (!date && x.t !== 'bool' && (kind === 'date' || isNamedDate(fmt))) x = ir.fn('serial_date', [x], 'datetime', { strict: true });
   const isDate = x.t === 'datetime' || x.t === 'date', fn = isDate ? 'format_date' : 'format_number';
-  return ir.fn(locale ? `dax_${fn}` : fn, [x, ir.lit(JSON.stringify(isDate ? dateFormat(fmt) : numberFormat(fmt)), 'string'), ...(locale ? [ir.lit(locale)] : [])], 'string', { nn: true });
+  const spec = isDate ? dateFormat(fmt) : numberFormat(fmt);
+  if (!isDate && !duck && fracDigits(spec) > 22) throw unsupported('FORMAT with more than 22 decimal places');
+  return ir.fn(locale ? `dax_${fn}` : fn, [x, ir.lit(JSON.stringify(spec), 'string'), ...(locale ? [ir.lit(locale)] : [])], 'string', { nn: true });
 }
 
 // FIXED(number[, decimals[, no_commas]]): the number rounded to that many places (2; fewer
 // than none rounds left of the point), with thousands separators unless no_commas, as text.
-// A blank is 0. The decimals and no_commas are constants here, as FORMAT's pattern is.
+// A blank is 0. no_commas is a constant here, as FORMAT's pattern is; decimals that are not one
+// are each count of places the dialect writes (none or fewer, 1 to the most it takes), by CASE.
 function fixed(c, args, env) {
   if (!args.length) throw semantic('FIXED needs a number');
   let x = s(c, args[0], env);
@@ -243,13 +246,26 @@ function fixed(c, args, env) {
     if (v.k !== 'lit') throw unsupported(`FIXED with ${what} that is not a constant`);
     return v.v;
   };
-  const n = Math.trunc(Number(k(args[1], 2, 'decimals') ?? 0)), plainDigits = !!k(args[2], false, 'no_commas');
-  if (n > 22) throw unsupported('FIXED with more than 22 decimal places');
+  const plainDigits = !!k(args[2], false, 'no_commas'), most = c.options.duckdbSemantics ? 37 : 22;
   if (x.t === 'blank') x = ir.lit(0);
   else if (!x.nn) x = ir.fn('coalesce', [x, ir.lit(0)], x.t, { nn: true });
-  if (n < 0) x = ir.fn('round', [x, ir.lit(n)], 'double', { strict: true });
-  const pattern = `${plainDigits ? '0' : '#,##0'}${n > 0 ? `.${'0'.repeat(n)}` : ''}`;
-  return ir.fn('format_number', [x, ir.lit(JSON.stringify(numberFormat(pattern)), 'string')], 'string', { nn: true });
+  const places = n => {
+    const pattern = `${plainDigits ? '0' : '#,##0'}${n > 0 ? `.${'0'.repeat(n)}` : ''}`;
+    return ir.fn('format_number', [n < 0 ? ir.fn('round', [x, ir.lit(n)], 'double', { strict: true }) : x,
+      ir.lit(JSON.stringify(numberFormat(pattern)), 'string')], 'string', { nn: true });
+  };
+  const d = opt(c, args[1], env, ir.lit(2));
+  if (d.k === 'lit') {
+    const n = Math.trunc(Number(d.v ?? 0));
+    if (n > most) throw unsupported(`FIXED with more than ${most} decimal places`);
+    return places(n);
+  }
+  const n = ir.fn('trunc', [ir.fn('coalesce', [d, ir.lit(0)], d.t, { nn: true }), ir.lit(0)], 'double', { strict: true });
+  const left = ir.fn('format_number', [ir.fn('round', [x, n], 'double', { strict: true }),
+    ir.lit(JSON.stringify(numberFormat(plainDigits ? '0' : '#,##0')), 'string')], 'string', { nn: true });
+  const w = [[ir.op('le', n, ir.lit(0)), left]];
+  for (let i = 1; i <= most; i++) w.push([ir.op('eq', n, ir.lit(i)), places(i)]);
+  return ir.kase(w, ir.fn('error', [ir.lit(`FIXED with more than ${most} decimal places does not work yet`, 'string')], 'string'), 'string');
 }
 
 // PATH(T[key], T[parent]): the keys from the hierarchy's root down to the row's, joined by
@@ -350,6 +366,14 @@ function ifError(c, args, env) {
 }
 function isError(c, args, env) { return ir.fn('iserror', [s(c, args[0], env)], 'bool', { nn: true }); }
 function isType(test) { return (c, args, env) => ir.lit(test(s(c, args[0], env).t)); }
+// HASH(value, ...): a whole number the same for the same values in the same order; text
+// compared as DAX compares it (case and trailing spaces ignored), each value's type part of it
+// (HASH(1) is not HASH("1") nor HASH(TRUE())). Written by the dialect (dax_hash).
+function hash(c, args, env) {
+  if (!args.length) throw semantic('HASH needs a value');
+  if (!c.options.duckdbSemantics) throw unsupported('function HASH');
+  return ir.fn('dax_hash', args.map(a => s(c, a, env)), 'int', { nn: true });
+}
 function user(c) {
   const u = c.options.user;
   if (u == null) throw unsupported('USERNAME / USERPRINCIPALNAME without options.user');
@@ -367,6 +391,9 @@ export const scalar = {
   ISDOUBLE: isType(t => t === 'double'), ISDECIMAL: isType(t => t === 'decimal'), ISCURRENCY: isType(t => t === 'decimal'),
   ISNUMERIC: isType(t => ir.isNum(t)), ISEVEN: plain('iseven', 'bool'), ISODD: plain('isodd', 'bool'),
   USERNAME: user, USERPRINCIPALNAME: user,
+  // The culture of the session: the one FORMAT writes in when it is given none (en-US here).
+  USERCULTURE: () => ir.lit('en-US', 'string'),
+  HASH: hash,
   // math
   ABS: plain('abs', first, { numeric: true }), SIGN: plain('sign', 'int'), SQRT: domain('sqrt', x => ir.op('lt', x, ir.lit(0))),
   EXP: (c, args, env) => ir.fn('exp', [ir.fn('coalesce', [s(c, args[0], env), ir.lit(0)], 'double', { nn: true })], 'double', { nn: true }),

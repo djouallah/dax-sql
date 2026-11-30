@@ -26,8 +26,12 @@ function digits(m, n, whole) {
   const zeros = n ? ` || '.${'0'.repeat(n)}'` : '';
   if (whole) return `(CAST(${m} AS VARCHAR)${zeros})`;
   const e = `printf('%.14e', ${m})`;
+  // Past 22 places: below 1 in 37 places; from 1 on the 15 digits end within 22, zeros after.
+  const fine = n <= 22 ? `CAST(round(CAST(${e} AS DECIMAL(38,22)), ${n}) AS VARCHAR)`
+    : `CASE WHEN ${m} < 1 THEN CAST(round(CAST(${e} AS DECIMAL(38,37)), ${n}) AS VARCHAR)
+      ELSE CAST(round(CAST(${e} AS DECIMAL(38,22)), 22) AS VARCHAR) || '${'0'.repeat(n - 22)}' END`;
   // Beyond 15 digits there is no fraction left: the 15 digits, then zeros.
-  return `CASE WHEN ${m} < 1e15 THEN CAST(round(CAST(${e} AS DECIMAL(38,22)), ${n}) AS VARCHAR)
+  return `CASE WHEN ${m} < 1e15 THEN ${fine}
     ELSE replace(split_part(${e}, 'e', 1), '.', '') || repeat('0', CAST(split_part(${e}, 'e', 2) AS INTEGER) - 14)${zeros} END`;
 }
 const rounded = (m, n) => `CASE WHEN ${m} < 1e15 THEN round(CAST(printf('%.14e', ${m}) AS DECIMAL(38,22)), ${n}) ELSE ${m} END`;
@@ -112,7 +116,9 @@ export function formatNumber(x, spec, t, locale) {
   const z = section(zero ?? pos, vt === 'int' ? '0' : 'CAST(0 AS DOUBLE)', vt, separators);
   const negSec = neg ?? pos;
   const negText = `CASE WHEN ${roundsToZero(negSec, minus, vt)} THEN ${z} ELSE ${neg ? '' : "'-' || "}${section(negSec, minus, vt, separators)} END`;
-  const body = `CASE WHEN ${v} IS NULL THEN '' WHEN ${v} > 0 THEN ${section(pos, v, vt, separators)} WHEN ${v} = 0 THEN ${z} ELSE ${negText} END`;
+  // A positive value that rounds to zero takes the zero section too, when there is one (0.004 with "0.00;;z" is z).
+  const posText = zero ? `CASE WHEN ${roundsToZero(pos, v, vt)} THEN ${z} ELSE ${section(pos, v, vt, separators)} END` : section(pos, v, vt, separators);
+  const body = `CASE WHEN ${v} IS NULL THEN '' WHEN ${v} > 0 THEN ${posText} WHEN ${v} = 0 THEN ${z} ELSE ${negText} END`;
   return bind(v, vt === 'int' ? x : `CAST(${x} AS DOUBLE)`, body);
 }
 

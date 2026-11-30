@@ -55,13 +55,18 @@ function sections(fmt) {
   return out;
 }
 
+// The most decimal places a pattern's sections show.
+export const fracDigits = spec => Math.max(0, ...(spec.sections ?? []).map(x => x?.nFrac ?? 0));
+
 export function numberFormat(fmt) {
   const named = NUMBER_NAMES[fmt.trim().toLowerCase()];
   if (named && typeof named === 'object') return named;
   const text = named ?? fmt;
   if (!text.trim()) return { general: true };
-  const parts = sections(text);
-  if (parts.length > 3) throw unsupported(`FORMAT "${fmt}": more than three sections`);
+  let parts = sections(text);
+  if (parts.length > 4) throw unsupported(`FORMAT "${fmt}": more than four sections`);
+  // A fourth section is a text's (Excel's): a number is written by the first three.
+  if (parts.length === 4) parts = parts.slice(0, 3);
   return { sections: parts.map((p, i) => (i > 0 && p === '' ? null : section(p))) };
 }
 
@@ -109,7 +114,7 @@ function section(src) {
   const inner = ints.length > 1 && tokens.slice(ints[0], ints.at(-1)).some(x => x.t === 'lit');
   const intChars = ints.map(i => tokens[i].c), firstZero = intChars.indexOf('0');
   const nFrac = count('frac');
-  if (nFrac > 22) throw unsupported('FORMAT with more than 22 decimal places');
+  if (nFrac > 37) throw unsupported('FORMAT with more than 37 decimal places');
   return {
     tokens, thousands, scale, pct, sci, point: tokens.some(x => x.t === 'point'),
     // The integer digits always shown: from the first 0 placeholder on ("#,##0" one, "000" three).

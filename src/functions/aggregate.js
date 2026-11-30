@@ -32,8 +32,29 @@ const column = (fn, type) => (c, args, env) => {
 };
 // MINX and MAXX of text are text, but a measure of them is declared a variant (`decl`: the
 // type a measure of the expression has, where it is not the expression's; see measureRef).
+// SUMX(FILTER(t, t[x] >= outer[x]), t[y]) in a row of t itself (ADDCOLUMNS(t, ...)): the running
+// sum of y in t ordered by x descending, the rows tied with the row's x in (<= : ascending). One
+// window over t, read at the row's x, not every row of t against every other.
+function runningSum(c, env, src, row, arg) {
+  if (src.k !== 'filter' || arg.k !== 'col' || arg.row !== row || typeof arg.ref !== 'number') return null;
+  const p = src.pred;
+  if (p?.k !== 'op' || !['ge', 'le', 'gt', 'lt'].includes(p.op)) return null;
+  const [a, b] = p.a, inner = v => v.k === 'col' && v.row === src.row && typeof v.ref === 'number';
+  const outerOf = v => v.k === 'col' && typeof v.ref === 'number' && env.rows.find(r => r === v.row && r.src === src.src);
+  let op = p.op, on, outer;
+  if (inner(a) && outerOf(b)) { on = a.ref; outer = b; } else if (inner(b) && outerOf(a)) { on = b.ref; outer = a; op = { ge: 'le', le: 'ge', gt: 'lt', lt: 'gt' }[op]; } else return null;
+  if (outer.ref !== on || (op !== 'ge' && op !== 'le')) return null;
+  const S = src.src, t = arg.t === 'int' ? 'int' : arg.t === 'decimal' ? 'decimal' : 'double';
+  const runs = { k: 'runsum', src: S, on, arg: arg.ref, desc: op === 'ge', cols: [...S.cols.map(x => ({ ...x })), { name: 'run', lineage: null, t }], base: null };
+  // Read at the row's value, a blank as 0 as the comparison has it.
+  const r = ir.rowOf(runs, 'table'), z = v => ir.fn('coalesce', [v, ir.lit(0)], v.t, { nn: true });
+  const at = ir.filter(runs, r, ir.op('eq', z(ir.col(r, on)), z(outer)));
+  const ar = ir.rowOf(at, 'table');
+  return ir.agg('max', at, ar, ir.col(ar, S.cols.length), t);
+}
 const iterator = (fn, type) => (c, args, env) => {
   const { src, row, arg } = overTable(c, args, env);
+  if (fn === 'sum') { const run = runningSum(c, env, src, row, arg); if (run) return run; }
   // A sum of logicals is DAX's error (TRUE + TRUE is 2, but not SUMX of them).
   if (fn === 'sum' && arg.t === 'bool') throw semantic('The function SUMX cannot work with values of type Boolean');
   const x = ir.agg(fn, src, row, arg, type(arg.t));

@@ -62,8 +62,8 @@ export function prune(root) {
       case 'window': {
         const fns = r.fns.filter(f => want.has(f.col));
         if (!fns.length) return N(r.src, want);
-        const src = N(r.src, union(want, ...r.part.map(p => refs(p)), ...fns.flatMap(f => f.order.map(o => refs(o.expr)))));
-        return { ...r, src, part: r.part.map(S), fns: fns.map(f => ({ ...f, order: f.order.map(o => ({ ...o, expr: S(o.expr) })) })), cols: [...src.cols, ...fns.map(f => f.col)] };
+        const src = N(r.src, union(want, ...r.part.map(p => refs(p)), ...fns.flatMap(f => [...(f.a ?? []).map(x => refs(x)), ...f.order.map(o => refs(o.expr))])));
+        return { ...r, src, part: r.part.map(S), fns: fns.map(f => ({ ...f, ...(f.a ? { a: f.a.map(S) } : {}), order: f.order.map(o => ({ ...o, expr: S(o.expr) })) })), cols: [...src.cols, ...fns.map(f => f.col)] };
       }
       case 'shared': {
         let at = r.cols.map((c, i) => (want.has(c) ? i : -1)).filter(i => i >= 0);

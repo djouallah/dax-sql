@@ -362,6 +362,7 @@ export function freeRows(x) {
     case 'sc': add(x.ctx0 && { k: 'scan', ctx: x.ctx0 }); x.levels.forEach(l => l.items.forEach(i => add(i.expr))); bound.add(x.keyRow.id); break;
     case 'currentgroup': break;
     case 'rankw': add(x.fallback); break;
+    case 'runsum': add(x.src); break;
     case 'onerow': x.vals.forEach(add); add(x.cond); break;
     case 'withblank': add(x.src); add({ k: 'scan', ctx: x.ctx }); break;
     case 'blankexists': add({ k: 'scan', ctx: x.ctx }); break;

@@ -154,6 +154,15 @@ export class Lowerer {
       }
       case 'topnskip': return this.topnSkip(x, scope);
       case 'subindex': return this.subIndex(x, scope);
+      // A table and, for each row, the sum of `arg` over its rows whose `on` is at or past the
+      // row's in the order (ties in): a window SUM, the order's frame (functions/aggregate.js).
+      case 'runsum': {
+        const r = this.table(x.src, scope).render();
+        // (Ordered by the value with a blank as 0, as the comparison has it.)
+        const on = r.list[x.on].expr, zero = { k: 'pop', op: 'coalesce', a: [on, { k: 'lit', v: 0, t: 'int', nn: true }], t: on.t, nn: true };
+        const w = P.window(r.rel, [], [{ name: 'run', fn: 'sum', t: x.cols.at(-1).t, a: [r.list[x.arg].expr], order: [{ expr: zero, desc: x.desc }] }]);
+        return this.fromList(w, [...r.list, { expr: P.ref(w.fns[0].col), lineage: null, name: 'run' }], x.cols);
+      }
       case 'join': {
         // NATURALINNERJOIN, NATURALLEFTOUTERJOIN: on the common columns, a blank matching a blank.
         const l = this.wrap(this.table(x.left, scope));

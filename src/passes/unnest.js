@@ -370,9 +370,9 @@ class Unnest {
       }
       case 'window': {
         let s = this.push(r.src, ctx);
-        s = this.need(s, this.reads([...r.part, ...r.fns.flatMap(f => f.order.map(o => o.expr))], ctx, s), ctx);
+        s = this.need(s, this.reads([...r.part, ...r.fns.flatMap(f => [...(f.a ?? []), ...f.order.map(o => o.expr)])], ctx, s), ctx);
         const F = ctx.F.filter(f => s.dc.has(f));
-        const fns = r.fns.map(f => ({ ...f, order: f.order.map(o => ({ ...o, expr: this.S(o.expr, s.dc) })) }));
+        const fns = r.fns.map(f => ({ ...f, ...(f.a ? { a: f.a.map(x => this.S(x, s.dc)) } : {}), order: f.order.map(o => ({ ...o, expr: this.S(o.expr, s.dc) })) }));
         const part = [...r.part.map(p => this.S(p, s.dc)), ...F.map(f => P.ref(s.dc.get(f)))];
         return { ...s, rel: { ...r, src: s.rel, part, fns, cols: [...s.rel.cols, ...fns.map(f => f.col)] } };
       }
@@ -492,7 +492,7 @@ function scalarsOf1(r) {
     case 'project': return r.items.map(i => i.expr);
     case 'aggregate': return [...r.keys.map(k => k.expr), ...r.aggs.flatMap(aggScalars)].filter(Boolean);
     case 'join': return r.on ? [r.on] : [];
-    case 'window': return [...r.part, ...r.fns.flatMap(f => f.order.map(o => o.expr))];
+    case 'window': return [...r.part, ...r.fns.flatMap(f => [...(f.a ?? []), ...f.order.map(o => o.expr)])];
     case 'values': return r.rows.flat();
     case 'series': return [r.start, r.end, r.step];
   }

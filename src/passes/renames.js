@@ -38,7 +38,7 @@ export function renames(root) {
         break;
       case 'window':
         rel.part = rel.part.map(S);
-        rel.fns = rel.fns.map(f => ({ ...f, order: f.order.map(o => ({ ...o, expr: S(o.expr) })) }));
+        rel.fns = rel.fns.map(f => ({ ...f, ...(f.a ? { a: f.a.map(S) } : {}), order: f.order.map(o => ({ ...o, expr: S(o.expr) })) }));
         rel.cols = [...rel.src.cols, ...rel.fns.map(f => f.col)];
         break;
       case 'join': rel.on = rel.on && S(rel.on); rel.cols = [...rel.left.cols, ...rel.right.cols]; break;

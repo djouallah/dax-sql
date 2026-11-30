@@ -106,7 +106,7 @@ function nodeText(r, ids) {
     case 'apply': return `${r.outer}`;
     case 'union': return r.picks.map(p => p.map(c => ids.get(c)).join(',')).join('/');
     case 'aggregate': return `${r.keys.map(k => S(k.expr)).join(',')}|${r.aggs.map(a => `${a.fn}(${a.arg ? S(a.arg) : ''})${JSON.stringify({ ...a.extra, delim: a.extra?.delim && S(a.extra.delim), k: a.extra?.k && S(a.extra.k), order: a.extra?.order?.map(o => `${S(o.expr)} ${o.desc}`) })}`).join(',')}`;
-    case 'window': return `${r.part.map(S).join(',')}|${r.fns.map(f => `${f.fn}(${f.order.map(o => `${S(o.expr)} ${o.desc} ${o.mode} ${o.blanks} ${o.t}`).join(',')})`).join(',')}`;
+    case 'window': return `${r.part.map(S).join(',')}|${r.fns.map(f => `${f.fn}(${(f.a ?? []).map(S).join(',')}|${f.order.map(o => `${S(o.expr)} ${o.desc} ${o.mode} ${o.blanks} ${o.t}`).join(',')})`).join(',')}`;
     case 'values': return `${r.cols.map(c => c.t).join(',')}|${r.rows.map(row => row.map(S).join(',')).join('/')}`;
     case 'series': return `${S(r.start)},${S(r.end)},${S(r.step)},${r.t}`;
   }

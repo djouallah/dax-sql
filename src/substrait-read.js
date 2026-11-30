@@ -145,7 +145,7 @@ export function readSubstrait(plan, model, options = {}) {
     const fns = b.expressions.map((e, i) => {
       const w = e.windowFunction;
       const name = Object.entries(WINDOWS).find(([, [f, nm]]) => { const g = fnOf.get(w.functionReference); return g.family === f && g.name === nm; })[0];
-      return { col: cs[n + i], fn: name, order: sorts(w.sorts ?? [], src.cols) };
+      return { col: cs[n + i], fn: name, order: sorts(w.sorts ?? [], src.cols), ...(w.arguments?.length ? { a: w.arguments.map(x => ex(x.value, src.cols)), t: cs[n + i].t } : {}) };
     });
     return { k: 'window', src, part, fns, cols: cs };
   };

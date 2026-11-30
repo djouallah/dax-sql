@@ -385,7 +385,7 @@ class Unnest {
       }
       case 'window': {
         const s = this.push(r.src, ctx);
-        const fns = r.fns.map(f => ({ ...f, order: f.order.map(o => ({ ...o, expr: S(o.expr, s.dc) })) }));
+        const fns = r.fns.map(f => ({ ...f, ...(f.a ? { a: f.a.map(x => S(x, s.dc)) } : {}), order: f.order.map(o => ({ ...o, expr: S(o.expr, s.dc) })) }));
         const part = [...r.part.map(p => S(p, s.dc)), ...F.map(f => P.ref(s.dc.get(f)))];
         return { rel: { ...r, src: s.rel, part, fns, cols: [...s.rel.cols, ...fns.map(f => f.col)] }, dc: s.dc };
       }
@@ -414,7 +414,7 @@ export function scalarsOf(r) {
     case 'project': return r.items.map(i => i.expr);
     case 'aggregate': return [...r.keys.map(k => k.expr), ...r.aggs.flatMap(a => [a.arg, a.extra?.delim, a.extra?.k, ...(a.extra?.order ?? []).map(o => o.expr)])].filter(Boolean);
     case 'join': return r.on ? [r.on] : [];
-    case 'window': return [...r.part, ...r.fns.flatMap(f => f.order.map(o => o.expr))];
+    case 'window': return [...r.part, ...r.fns.flatMap(f => [...(f.a ?? []), ...f.order.map(o => o.expr)])];
     case 'values': return r.rows.flat();
     case 'series': return [r.start, r.end, r.step];
     case 'output': return [...r.items.map(i => i.expr), ...r.order.map(o => o.expr)];
@@ -497,7 +497,7 @@ export function mapScalars(r, f) {
     case 'project': return { ...r, items: r.items.map(i => ({ ...i, expr: S(i.expr) })) };
     case 'aggregate': return { ...r, keys: r.keys.map(k => ({ ...k, expr: S(k.expr) })), aggs: r.aggs.map(a => ({ ...a, arg: S(a.arg), extra: mapExtra(a.extra, S) })) };
     case 'join': return { ...r, on: S(r.on) };
-    case 'window': return { ...r, part: r.part.map(S), fns: r.fns.map(fn => ({ ...fn, order: fn.order.map(o => ({ ...o, expr: S(o.expr) })) })) };
+    case 'window': return { ...r, part: r.part.map(S), fns: r.fns.map(fn => ({ ...fn, ...(fn.a ? { a: fn.a.map(S) } : {}), order: fn.order.map(o => ({ ...o, expr: S(o.expr) })) })) };
     case 'values': return { ...r, rows: r.rows.map(row => row.map(S)) };
     case 'series': return { ...r, start: S(r.start), end: S(r.end), step: S(r.step) };
     case 'output': return { ...r, items: r.items.map(i => ({ ...i, expr: S(i.expr) })), order: r.order.map(o => ({ ...o, expr: S(o.expr) })) };

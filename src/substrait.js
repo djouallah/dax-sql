@@ -66,7 +66,7 @@ export const AGGS = {
   median: ['arithmetic', 'median'], stdev_s: ['arithmetic', 'std_dev'], stdev_p: ['arithmetic', 'std_dev'], var_s: ['arithmetic', 'variance'], var_p: ['arithmetic', 'variance'],
   count_values: ['aggregate', 'count'], count_star: ['aggregate', 'count'], count_distinct: ['aggregate', 'count'], string_agg: ['string', 'string_agg'],
 };
-export const WINDOWS = { row_number: ['arithmetic', 'row_number'], rank: ['arithmetic', 'rank'], dense_rank: ['arithmetic', 'dense_rank'], count: ['aggregate', 'count'] };
+export const WINDOWS = { row_number: ['arithmetic', 'row_number'], rank: ['arithmetic', 'rank'], dense_rank: ['arithmetic', 'dense_rank'], count: ['aggregate', 'count'], sum: ['arithmetic', 'sum'] };
 
 const N = 'NULLABILITY_NULLABLE', REQ = 'NULLABILITY_REQUIRED';
 // The plan's types as Substrait's; a blank or a variant (none in Substrait) is a text.
@@ -428,7 +428,8 @@ export function toSubstrait(plan, options = {}) {
         return { project: { input, expressions: r.fns.map(f => {
           const sorts = f.order.flatMap(o => sort(o, r.src.cols));
           const whole = f.fn === 'count' && !sorts.length;
-          return { windowFunction: { functionReference: fn(WINDOWS[f.fn]), partitions: part, sorts, outputType: typeOf('int', true), phase: 'AGGREGATION_PHASE_INITIAL_TO_RESULT', invocation: 'AGGREGATION_INVOCATION_ALL',
+          return { windowFunction: { functionReference: fn(WINDOWS[f.fn]), partitions: part, sorts, ...(f.a?.length ? { arguments: f.a.map(x => ({ value: E(x, r.src.cols) })) } : {}),
+            outputType: f.a?.length ? typeOf(f.col.t, false) : typeOf('int', true), phase: 'AGGREGATION_PHASE_INITIAL_TO_RESULT', invocation: 'AGGREGATION_INVOCATION_ALL',
             boundsType: 'BOUNDS_TYPE_RANGE', lowerBound: { unbounded: {} }, upperBound: whole ? { unbounded: {} } : { currentRow: {} } } };
         }), common: emitOf(range(0, n + r.fns.length)) } };
       }

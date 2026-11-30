@@ -83,7 +83,7 @@ function node(r) {
     case 'union': label = '∪  Union all'; kids.push(...r.srcs.map(node)); break;
     case 'window': {
       const part = r.part.length ? `PARTITION BY ${r.part.map(S).join(', ')} ` : '';
-      const fns = r.fns.map(f => `${f.fn.toUpperCase()}() OVER (${part}${f.order.length ? `ORDER BY ${f.order.map(o => `${S(o.expr)}${o.desc ? ' DESC' : ''}`).join(', ')}` : ''}) → ${f.col.name}`.replace(' )', ')'));
+      const fns = r.fns.map(f => `${f.fn.toUpperCase()}(${(f.a ?? []).map(S).join(', ')}) OVER (${part}${f.order.length ? `ORDER BY ${f.order.map(o => `${S(o.expr)}${o.desc ? ' DESC' : ''}`).join(', ')}` : ''}) → ${f.col.name}`.replace(' )', ')'));
       label = `ω  ${fns.join(', ')}`;
       kids.push(node(r.src));
       break;

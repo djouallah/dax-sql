@@ -511,10 +511,18 @@ function inItem(env, fn) {
   if (!env.cg) throw semantic(`${fn}() is only valid in a calculation item`);
   return env.cg.measure;
 }
-function selectedMeasureName(c, args, env) { return ir.lit(inItem(env, 'SELECTEDMEASURENAME').name, 'string'); }
+// Outside a calculation item, in a measure: SELECTEDMEASURENAME() is that measure's name,
+// ISSELECTEDMEASURE FALSE, SELECTEDMEASUREFORMATSTRING() blank (Power BI's answers:
+// adv-ctx-selectedmeasurename-outside-item).
+const outside = env => !env.cg && env.stack.length > 0;
+function selectedMeasureName(c, args, env) {
+  if (outside(env)) return ir.lit(env.stack.at(-1).name, 'string');
+  return ir.lit(inItem(env, 'SELECTEDMEASURENAME').name, 'string');
+}
 // The measure's format string: its dynamic one (its DAX, in the context here, SELECTEDMEASURE()
 // in it the measure), else its static one.
 function selectedMeasureFormat(c, args, env) {
+  if (outside(env)) return ir.BLANK;
   const m = inItem(env, 'SELECTEDMEASUREFORMATSTRING');
   if (m.formatExpression) {
     m.formatAst ??= parseExpression(m.formatExpression);
@@ -523,6 +531,7 @@ function selectedMeasureFormat(c, args, env) {
   return m.formatString == null ? ir.BLANK : ir.lit(m.formatString, 'string');
 }
 function isSelectedMeasure(c, args, env) {
+  if (outside(env)) return ir.lit(false);
   const m = inItem(env, 'ISSELECTEDMEASURE');
   return ir.lit(args.some(a => a.k === 'col' && lc(a.name) === lc(m.name)));
 }

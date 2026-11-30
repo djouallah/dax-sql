@@ -8,11 +8,18 @@ name: Stable
 #   speed        the suite timed against the stable commit on one runner (bench.mjs): no more
 #                than 10% slower in all, no query 1.5 times as slow
 #   scale        the tpcds queries at TPC-DS SF1 by this compiler and by the stable commit's: no
-#                query that runs within 120 s at the stable commit may fail or pass 120 s now
+#                query that runs in under 90 s at the stable commit may fail or pass 120 s now (a
+#                timeout is a query's error; the margin keeps two runners' speeds apart)
 #   conformance  the suite on DuckDB by this commit and by the stable commit's compiler, against
-#                the same queries and Power BI answers: no query the stable commit matches may
-#                stop matching. Full conformance is not asked; no regression is.
-# The baseline is computed in this run from the stable commit, not read from an earlier run.
+#                the same queries and Power BI answers, plain and with the facts a host passes
+#                (orphans known): no query the stable commit matches may stop matching or be
+#                missing. Full conformance is not asked; no regression is.
+# The baseline is computed in this run from the stable commit, not read from an earlier run. The
+# summary lists the public surface's changes (exports, methods, options, error codes:
+# conformance/tools/contract.mjs) and the commits since stable; each move is tagged
+# stable-<date>-<time>, so a host can see which stable it is on and go back to the one before.
+# Scope: only DuckDB is gated. Polars, T-SQL and DataFusion are not; stable promises nothing for
+# them. The first stable commit, 199fb58, was set by hand, not by this workflow.
 
 on:
   workflow_dispatch:
@@ -131,6 +138,9 @@ jobs:
     strategy:
       matrix:
         compiler: [this, stable]
+        facts: [plain, orphans]
+    env:
+      DAXSQL_ORPHANS: ${{ matrix.facts == 'orphans' && '1' || '' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -158,13 +168,13 @@ jobs:
       - name: The suite on DuckDB
         run: |
           node conformance/runner/run.mjs --adapter "node conformance/engines/dax-sql/adapter.mjs ${{ steps.dir.outputs.dir }}" \
-            --report "$RUNNER_TEMP/${{ matrix.compiler }}.json" > /dev/null || true
+            --report "$RUNNER_TEMP/${{ matrix.compiler }}-${{ matrix.facts }}.json" > /dev/null || true
           node -e 'const r = require(process.argv[1]); r.sha = process.argv[2]; require("fs").writeFileSync(process.argv[1], JSON.stringify(r))' \
-            "$RUNNER_TEMP/${{ matrix.compiler }}.json" "${{ steps.dir.outputs.sha }}"
+            "$RUNNER_TEMP/${{ matrix.compiler }}-${{ matrix.facts }}.json" "${{ steps.dir.outputs.sha }}"
       - uses: actions/upload-artifact@v4
         with:
-          name: suite-${{ matrix.compiler }}
-          path: ${{ runner.temp }}/${{ matrix.compiler }}.json
+          name: suite-${{ matrix.compiler }}-${{ matrix.facts }}
+          path: ${{ runner.temp }}/${{ matrix.compiler }}-${{ matrix.facts }}.json
 
   stable:
     needs: [test, ossie, substrait, speed, scale, conformance]
@@ -198,17 +208,20 @@ jobs:
               if (r.result !== "success") fail.push(job);
             }
             const read = f => fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : null;
-            const now = read(process.argv[1] + "/this.json"), base = read(process.argv[1] + "/stable.json");
             const lines = [];
-            if (!now || !base || needs.conformance.result !== "success") {
-              out.push(`| conformance | ${needs.conformance.result}: no suite results |`); fail.push("conformance");
-            } else {
+            for (const facts of ["plain", "orphans"]) {
+              const now = read(`${process.argv[1]}/this-${facts}.json`), base = read(`${process.argv[1]}/stable-${facts}.json`);
+              const name = `conformance (${facts})`;
+              if (!now || !base || needs.conformance.result !== "success") { out.push(`| ${name} | ${needs.conformance.result}: no suite results |`); fail.push(name); continue; }
               const m = r => new Map(r.queries.map(q => [q.id, q.outcome]));
               const a = m(base), b = m(now), count = x => [...x.values()].filter(o => o === "match").length;
-              const lost = [...a].filter(([id, o]) => o === "match" && b.get(id) !== "match").map(([id]) => id);
+              const missing = [...a].filter(([id, o]) => o === "match" && !b.has(id)).map(([id]) => id);
+              const lost = [...a].filter(([id, o]) => o === "match" && b.has(id) && b.get(id) !== "match").map(([id]) => id);
               const gained = [...b].filter(([id, o]) => o === "match" && a.get(id) !== "match").length;
-              out.push(`| conformance | ${count(b)} of ${b.size} match (stable ${base.sha.slice(0, 7)}: ${count(a)}); ${gained} more, ${lost.length} regressed |`);
-              if (lost.length) { fail.push("conformance"); lines.push("", "Regressed (matched at the stable commit, not now):", ...lost.map(id => `- ${id}`)); }
+              out.push(`| ${name} | ${count(b)} of ${b.size} match (stable ${base.sha.slice(0, 7)}: ${count(a)}); ${gained} more, ${lost.length} regressed, ${missing.length} missing from the report |`);
+              if (lost.length || missing.length) fail.push(name);
+              if (lost.length) lines.push("", `Regressed, ${facts} (matched at the stable commit, not now):`, ...lost.map(id => `- ${id}`));
+              if (missing.length) lines.push("", `Missing from this commit's report, ${facts} (the run stopped before them?):`, ...missing.map(id => `- ${id}`));
             }
             // SF1: a query that ran (or failed with DAX's own error) at the stable commit and fails,
             // times out or is refused now.
@@ -216,9 +229,12 @@ jobs:
             if (!sNow || !sBase || needs.scale.result !== "success") {
               out.push(`| scale | ${needs.scale.result}: no SF1 results |`); fail.push("scale");
             } else {
+              // (A timeout is the query's error: scale-run sets error to "timeout (120 s)".)
               const bad = r => !!(r.error || r.compileError);
-              const was = new Map(sBase.map(r => [r.id, bad(r)]));
-              const lost = sNow.filter(r => bad(r) && was.get(r.id) === false).map(r => `${r.id}: ${r.error ?? r.compileError}`);
+              const sound = new Map(sBase.filter(r => !bad(r) && r.ms < 90000).map(r => [r.id, r.ms]));
+              const ids = new Set(sNow.map(r => r.id));
+              const missing = [...sound.keys()].filter(id => !ids.has(id));
+              const lost = [...sNow.filter(r => bad(r) && sound.has(r.id)).map(r => `${r.id}: ${r.error ?? r.compileError} (stable: ${sound.get(r.id)} ms)`), ...missing.map(id => `${id}: missing from this commit's report`)];
               const failing = sNow.filter(bad).length;
               out.push(`| scale | SF1: ${sNow.length - failing} of ${sNow.length} run within 120 s (stable: ${sBase.length - sBase.filter(bad).length}); ${lost.length} regressed |`);
               if (lost.length) { fail.push("scale"); lines.push("", "Regressed at SF1 (ran at the stable commit, not now):", ...lost.map(x => `- ${x}`)); }
@@ -229,7 +245,27 @@ jobs:
             console.log(text);
             process.exit(fail.length ? 1 : 0);
           ' "$RUNNER_TEMP/suite" "$RUNNER_TEMP/scale"
-      - name: Move stable
+      - name: What changed for a host
+        if: always()
         run: |
+          set -uo pipefail
+          if git rev-parse --verify -q origin/stable >/dev/null; then
+            git worktree add --detach "$RUNNER_TEMP/stable-src" origin/stable >/dev/null 2>&1
+            node conformance/tools/contract.mjs "$RUNNER_TEMP/stable-src" > "$RUNNER_TEMP/contract-stable.json" 2>/dev/null || echo '{}' > "$RUNNER_TEMP/contract-stable.json"
+            node conformance/tools/contract.mjs . > "$RUNNER_TEMP/contract-this.json"
+            {
+              echo "### The public surface, against stable $(git rev-parse --short origin/stable)"
+              echo '```diff'
+              diff -u "$RUNNER_TEMP/contract-stable.json" "$RUNNER_TEMP/contract-this.json" | tail -n +3 || true
+              echo '```'
+              echo "### Commits since stable"
+              git log --oneline --no-decorate origin/stable..HEAD | sed 's/^/- /'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Move stable, and tag the move
+        run: |
+          set -euo pipefail
           git push origin HEAD:refs/heads/stable
-          echo "stable is $(git rev-parse --short HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
+          tag="stable-$(date -u +%Y-%m-%d-%H%M)"
+          git tag "$tag" HEAD && git push origin "$tag"
+          echo "stable is $(git rev-parse --short HEAD), tagged $tag" | tee -a "$GITHUB_STEP_SUMMARY"

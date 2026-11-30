@@ -8,11 +8,11 @@ Compiles a DAX or SQL query over a semantic model to one SQL `SELECT` for DuckDB
 
 ## Power BI's behavior
 
-Whatever the engine, the answer is the one Power BI gives, for DAX and SQL queries alike: tested against Power BI's answers ([conformance/](conformance/README.md)), Apache Ossie's compliance cases among them. A blank (SQL's `NULL`) follows Power BI's rules, not SQL's: blank + 1 is 1, blank × 2 is blank, blank = 0 is true, `"x"` & blank is `"x"`, and a blank key meets a blank key in a join.
+dax-sql returns the same results as Power BI, on every engine, for both DAX and SQL queries. We check this by running the same queries in Power BI and comparing ([conformance/](conformance/README.md)); Apache Ossie's test cases are included. Blanks (`NULL`) work the Power BI way, not the SQL way: blank + 1 = 1, blank × 2 = blank, blank = 0 is true, and a blank key joins to a blank key.
 
 ## API contract
 
-The API is a strict [contract](DESIGN.md#contract): the calls, their options, the result shapes, the dialects and the error codes (`SYNTAX`, `SEMANTIC`, `ERROR` for a query that does not work, `INPUT`; `CATALOG` for semantic views) change only in a version of their own. The SQL it writes is not a contract: its text can change in any release, as the compiler keeps getting better, with the same answers. The compiler sees the model and the query, never the data (no row counts, no statistics), so SQL can be correct and still be slow; the engine's optimizer has to make up for it.
+The API is fixed: function names, options, result format, dialects and error codes (`SYNTAX`, `SEMANTIC`, `ERROR`, `INPUT`, and `CATALOG` for semantic views). Changing any of these needs a new version ([details](DESIGN.md#contract)). The generated SQL is not part of the contract. It can change in any release as the compiler improves; the results stay the same. The compiler never looks at the data, so a query can return the right answer and still be slow.
 
 ## Limitations
 

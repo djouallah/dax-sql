@@ -172,7 +172,8 @@ function plainAggregates(r) {
       case 'dcount0': if (x.k !== 'fn') v = agg('count_distinct', x); break;
       case 'dcountnb': if (x.k !== 'fn') v = nonzero(agg('count_distinct', x)); break;
       case 'dcount': if (x.k !== 'fn') v = pop('add', [agg('count_distinct', x), agg('max', blanks(x))], 'int'); break;
-      case 'countblank': v = nonzero(agg('sum', blanks(x))); break;
+      // A text's blanks and its empty texts (Power BI counts "" with them).
+      case 'countblank': v = nonzero(agg('sum', x.t === 'string' ? caseOf([[cond('or', [cond('isnull', [x]), cond('eq', [x, lit('', 'string')])]), one]], zero, 'int') : blanks(x))); break;
       case 'hasone': if (x.k !== 'fn') v = coalesce(cond('eq', [pop('add', [agg('count_distinct', x), agg('max', blanks(x))], 'int'), one]), lit(false, 'bool')); break;
       case 'onlyone': v = caseOf([[cond('eq', [agg('count_star', null), one]), agg('min', x, a.col.t)]], lit(null, a.col.t), a.col.t); break;
       // Several values where one is expected: DAX's error.
@@ -254,6 +255,13 @@ function op(x, pred) {
       const name = x.op;
       if (isDate(l.t) && isNum(r.t)) return r.t === 'int' ? call('add_days', [l, name === 'sub' ? pop('neg', [r], 'int') : r], l.t) : fromSerial(pop(name, [serial(l), r], 'double'));
       if (name === 'add' && isNum(l.t) && isDate(r.t)) return l.t === 'int' ? call('add_days', [r, l], r.t) : fromSerial(pop('add', [l, serial(r)], 'double'));
+      // A blank date less a date (or a date less a blank one): the blank is day zero; a blank
+      // less a blank is blank.
+      if (name === 'sub' && isDate(l.t) && isDate(r.t) && !(l.nn && r.nn)) {
+        const z = v => (v.nn ? v : coalesce(v, v.t === 'date' ? cast(Z0, 'date') : Z0));
+        const d = l.t === 'date' && r.t === 'date' ? call('date_diff_day', [z(r), z(l)], 'int') : pop('sub', [serial(z(l)), serial(z(r))], 'double');
+        return caseOf([[cond('and', [cond('isnull', [l]), cond('isnull', [r])]), lit(null, d.t)]], d, d.t);
+      }
       if (name === 'sub' && l.t === 'date' && r.t === 'date') return call('date_diff_day', [r, l], 'int');
       // A date minus a date: the days between them, a fraction of one with a time; a date and
       // time plus another: the second's time since day zero added to the first.

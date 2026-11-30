@@ -6,6 +6,7 @@ import { Ctx } from '../context.js';
 import { semantic, unsupported } from '../errors.js';
 import { unitArg } from './scalar.js';
 import * as K from './calendar.js';
+import { isDateKey } from '../model.js';
 
 // A function that takes a calendar in place of its dates (argument `i`) does what calendar.js
 // says with one; `classic` with a date column (null: only a calendar, the week functions).
@@ -131,6 +132,7 @@ function dateAdd(c, args, env, ast) {
   const { col, visible } = datesOf(c, args[0], env, ast.fn);
   const n = ast.fn === 'SAMEPERIODLASTYEAR' ? ir.lit(-1) : c.scalar(args[1], env);
   const unit = ast.fn === 'SAMEPERIODLASTYEAR' ? 'year' : unitArg(args[2], 'DATEADD');
+  if (!isDateKey(c.model, col)) return gappedAdd(c, col, visible, n, unit, env, ast.fn);
   // Built from the visible dates (a few for each group), not by testing every date of the
   // column against them (for each group, every date: SQL that grows with the date table).
   const all = ir.values(col.table, new Ctx([], env.ctx.mods), [col], (t, x) => c.scan(t, x));
@@ -159,6 +161,23 @@ function dateAdd(c, args, env, ast) {
   }
   const cols = [{ name: col.name, lineage: col, t: 'datetime' }];
   return ir.distinct(out.length === 1 ? out[0] : { k: 'union', srcs: out, cols, base: null });
+}
+
+// DATEADD over a date column that is no date table's key (a fact's dates: gaps, repeats): the
+// visible dates must be all of the column's between the first and the last, else Power BI's
+// error; that range, out to its months' first and last days, moved, and the column's dates in
+// it (Power BI: a fact's order dates of 2023 a month on are those of February 2023 to January
+// 2024: adv-ty-dateadd-fact-column, adv-ty-sply-fact-column, adv-ty-dateadd-fact-column-two-months).
+function gappedAdd(c, col, visible, n, unit, env, fn) {
+  const lo = first(visible), hi = last(visible);
+  const all = ir.values(col.table, new Ctx([], env.ctx.mods), [col], (t, x) => c.scan(t, x));
+  const arow = ir.rowOf(all, 'table');
+  const count = v => { const r = ir.rowOf(v, 'table'); return ir.agg('count0', v, r, ir.col(r, 0), 'int'); };
+  const contiguous = ir.op('eq', count(ir.filter(all, arow, between(ir.col(arow, 0), lo, hi))), count(visible));
+  const months = unit === 'month' || unit === 'quarter' || unit === 'year';
+  const from = shift(months ? startOf(lo, 'month') : lo, n, unit), to = months ? endOf(shift(hi, n, unit), 'month') : shift(hi, n, unit);
+  const error = ir.fn('error', [ir.lit(`Function '${fn}' expects a contiguous selection when the date column is not unique, has gaps or it contains time portion.`, 'string')], 'bool');
+  return dates(c, col, env, v => ir.kase([[contiguous, between(v, from, to)]], error, 'bool'));
 }
 
 function parallelPeriod(c, args, env) {

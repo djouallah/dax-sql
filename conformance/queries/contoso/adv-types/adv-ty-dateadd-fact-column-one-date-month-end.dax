@@ -1,0 +1,2 @@
+// note: DATEADD a month of one order date, 2023-12-30, the only one of its month: whether the moved range reaches 2024-01-10 (the range out to its months, or the date moved alone, 2024-01-30)
+EVALUATE CALCULATETABLE(ROW("list", CONCATENATEX(DATEADD(Sales[OrderDate], 1, MONTH), FORMAT(Sales[OrderDate], "yyyy-mm-dd"), ",", Sales[OrderDate], ASC)), Sales[OrderDate] = dt"2023-12-30")

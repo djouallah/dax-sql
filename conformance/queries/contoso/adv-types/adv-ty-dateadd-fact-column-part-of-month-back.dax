@@ -1,0 +1,2 @@
+// note: DATEADD back a month of one order date, 2024-02-14, of a month with another (2024-02-29): whether 2024-01-10 is in it (the range out to its months)
+EVALUATE CALCULATETABLE(ROW("list", CONCATENATEX(DATEADD(Sales[OrderDate], -1, MONTH), FORMAT(Sales[OrderDate], "yyyy-mm-dd"), ",", Sales[OrderDate], ASC)), Sales[OrderDate] = dt"2024-02-14")

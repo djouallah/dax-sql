@@ -45,6 +45,28 @@ function startAt(keys, order, vals, lits, typedCursor) {
   return P.or(alts);
 }
 
+// A table that is a table of constants (rows), through filters and SELECTCOLUMNS-like projections
+// over it: each row's place in it appended as a last column, carried up to the table's own last
+// column; its index there, or -1 when the table is not one (its rows' order is the engine's).
+function carryPosition(table) {
+  const chain = [];
+  let x = table;
+  while (x.k === 'project' || x.k === 'filter') {
+    if (x.k === 'project' && x.keep) return -1;
+    chain.push(x);
+    x = x.src;
+  }
+  if (x.k !== 'rows' || x.rows.length < 2) return -1;
+  x.rows = x.rows.map((r, i) => [...r, ir.lit(i, 'int')]);
+  x.cols.push({ name: '__pos', lineage: null, t: 'int' });
+  for (const p of chain.reverse()) {
+    if (p.k !== 'project') continue;
+    p.items.push({ name: '__pos', expr: ir.col(p.row, p.src.cols.length - 1), lineage: null, t: 'int' });
+    p.cols.push({ name: '__pos', lineage: null, t: 'int' });
+  }
+  return table.cols.length - 1;
+}
+
 export class Lowerer {
   constructor(model, options = {}) {
     this.model = model;
@@ -93,15 +115,20 @@ export class Lowerer {
   // --- the query ---------------------------------------------------------------------------
 
   query({ table, row, order, start = [] }) {
+    // Rows tied in the ORDER BY keep the order of the table of constants they come from (a table
+    // constructor's, an INFO function's: Power BI's answers), carried up as a hidden last column.
+    const width = table.cols.length;
+    const pos = order.length ? carryPosition(table) : -1;
     const inner = this.table(table, new Map()).render();
-    const outNames = outputNames(table.cols, this.options.columnNames ?? 'short');
+    const outCols = table.cols.slice(0, width);
+    const outNames = outputNames(outCols, this.options.columnNames ?? 'short');
     const b = this.fromRendered(inner, table.cols);
     const scope = new Map([[row.id, b.res]]);
     const keys = order.map(o => this.scalar(o.expr, scope, b));
     if (start.length) b.where.push(startAt(keys, order, start.map(v => this.scalar(v, scope, b)), start, this.options.duckdbSemantics));
     const by = typeof this.options.castOutput === 'object' ? this.options.castOutput : null;
     const cast = this.options.castOutput !== false;
-    const items = table.cols.map((c, i) => ({
+    const items = outCols.map((c, i) => ({
       name: outNames[i], expr: inner.list[i].expr,
       by: by?.[c.t] ?? null,
       cast: !by && cast && ir.isNum(c.t) ? (c.t === 'int' ? 'int' : 'double') : null,
@@ -109,9 +136,10 @@ export class Lowerer {
     return {
       // Rows tied in the query's ORDER BY in the order of their columns' values, so that an answer
       // is the same from one run to the next (an engine leaves ties in any order).
-      plan: P.output(b.body(), items, [...keys.map((k, i) => ({ expr: k, desc: order[i].desc })), ...(keys.length ? items.filter(it => it.expr.k !== 'lit').map(it => ({ expr: it.expr, desc: false })) : [])], this.defs),
+      plan: P.output(b.body(), items, [...keys.map((k, i) => ({ expr: k, desc: order[i].desc })),
+        ...(pos >= 0 ? [{ expr: inner.list[pos].expr, desc: false }] : keys.length ? items.filter(it => it.expr.k !== 'lit').map(it => ({ expr: it.expr, desc: false })) : [])], this.defs),
       ordered: order.length > 0,
-      columns: table.cols.map((c, i) => ({ name: outNames[i], dax: daxName(c), type: c.t, lineage: c.lineage ? `'${c.lineage.table.name}'[${c.lineage.name}]` : null })),
+      columns: outCols.map((c, i) => ({ name: outNames[i], dax: daxName(c), type: c.t, lineage: c.lineage ? `'${c.lineage.table.name}'[${c.lineage.name}]` : null })),
     };
   }
 

@@ -150,6 +150,13 @@ function convert(c, args, env) {
   if (!map[to]) throw semantic('CONVERT(value, INTEGER | DOUBLE | CURRENCY | STRING | BOOLEAN | DATETIME)');
   // Text as a number is read as VALUE reads it: "abc" is DAX's error (IFERROR takes it).
   const v = x.t === 'string' && ir.isNum(map[to]) ? ir.fn('value', [x], 'double', { strict: true }) : x;
+  // Text to a whole number: a half to the even one (Power BI: CONVERT("12.5", INTEGER) is 12,
+  // "13.5" 14, "-12.5" -12; of a number, 12.5 is 13).
+  if (x.t === 'string' && map[to] === 'int') {
+    const fl = ir.fn('int', [v], 'int', { strict: true });
+    const half = ir.op('eq', ir.op('sub', v, fl), ir.lit(0.5, 'double'));
+    return ir.kase([[half, ir.op('add', fl, ir.fn('mod', [fl, ir.lit(2)], 'int', { strict: true }))]], ir.fn('cast', [v, ir.lit('int', 'string')], 'int', { strict: true }), 'int');
+  }
   return ir.fn('cast', [v, ir.lit(map[to], 'string')], map[to], { strict: true });
 }
 const castTo = t => (c, args, env) => ir.fn('cast', [s(c, args[0], env), ir.lit(t, 'string')], t, { strict: true });
@@ -374,7 +381,12 @@ const domain = (name, bad) => (c, args, env) => {
 const byZero = (name, t) => (c, args, env) => {
   if (args.length < 2) throw semantic(`${name.toUpperCase()} needs 2 argument(s)`);
   const a = [s(c, args[0], env), s(c, args[1], env)];
-  return guard(name.toUpperCase(), ir.op('eq', a[1], ir.lit(0)), ir.fn(name, a, t(a), { strict: true }));
+  const v = guard(name.toUpperCase(), ir.op('eq', a[1], ir.lit(0)), ir.fn(name, a, t(a), { strict: true }));
+  // MOD of a quotient past 2^40, whatever the dividend: DAX's error (Power BI: MOD(5E12, 7)
+  // answers, MOD(8E12, 7), MOD(6E12, 1) and MOD(1E12, 0.1) raise, MOD(9E12, 1000) answers).
+  if (name !== 'mod') return v;
+  const quotient = ir.fn('abs', [ir.op('div', ir.fn('cast', [a[0], ir.lit('double', 'string')], 'double', { strict: true }), a[1])], 'double', { strict: true });
+  return guard('MOD', ir.op('and', ir.op('ne', a[1], ir.lit(0)), ir.op('ge', quotient, ir.lit(2 ** 40, 'double'))), v);
 };
 // POWER of 0 to 0 or less, and of a negative number to a fraction: DAX's error (POWER(0, 0) raises).
 function power(c, args, env) {

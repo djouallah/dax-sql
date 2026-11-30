@@ -148,7 +148,9 @@ function section(src) {
       i += n - 1;
       continue;
     }
-    if (c === '%') { pct++; tokens.push({ t: 'lit', v: '%' }); continue; }
+    // A % scales by 100 after a digit placeholder only; before the first it is a % (Power BI:
+    // FORMAT(0.5, "%0.0") is "%0.5", FORMAT(0.5, "%0%") "%50%").
+    if (c === '%') { if (tokens.some(x => x.t === 'int' || x.t === 'frac')) pct++; tokens.push({ t: 'lit', v: '%' }); continue; }
     if ((c === 'E' || c === 'e') && (src[i + 1] === '+' || src[i + 1] === '-') && placeholder(src[i + 2] ?? '') && part !== 'exp') {
       sci = { upper: c === 'E', plus: src[i + 1] === '+' };
       tokens.push({ t: 'exp' });

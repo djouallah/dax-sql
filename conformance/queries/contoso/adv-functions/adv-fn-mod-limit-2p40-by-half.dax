@@ -1,0 +1,2 @@
+// note: MOD of 2^39 by 0.5: a quotient of 2^40 from a dividend of 2^39 (the size MOD takes)
+EVALUATE ROW("m", MOD(549755813888, 0.5))

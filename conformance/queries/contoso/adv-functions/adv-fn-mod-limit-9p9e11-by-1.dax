@@ -1,0 +1,2 @@
+// note: MOD of 9.9E11 by 1: a quotient below 1E12 (the size MOD takes)
+EVALUATE ROW("m", MOD(9.9E11, 1))

@@ -1,2 +1,3 @@
 // note: MOD of a column value past 2^43 (not a constant) by 7
+// expect: error
 EVALUATE ROW("m", MOD(MAX(Sales[Qty]) * 1E13, 7))

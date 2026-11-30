@@ -1,2 +1,3 @@
 // note: MOD of 8E12 by 7: a dividend below 2^43 whose quotient is past 2^40 (the size MOD takes)
+// expect: error
 EVALUATE ROW("m", MOD(8E12, 7))

@@ -1,0 +1,2 @@
+// note: MOD of 2^40 by 1: a quotient of 2^40 exactly (the size MOD takes: a quotient of 7.1E11 answers, 1.14E12 raises)
+EVALUATE ROW("m", MOD(1099511627776, 1))

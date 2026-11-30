@@ -849,8 +849,10 @@ function allSelectedMod(c, args, env) {
   if (!args.length) return { kind: 'selected', cols: null, clear: false };
   const tables = args.every(a => isModelTableName(c, a, env));
   const cols = new Set(args.flatMap(a => isModelTableName(c, a, env) ? [...c.expandedColumns(c.model.table(a.name), env.ctx)] : [c.modelColumn(a, env)]));
-  // Columns no shadow covers: a table's keep their filters, named columns lose them.
-  return { kind: 'selected', cols, clear: !tables };
+  // Columns no shadow covers keep their filters (Power BI: under CALCULATETABLE(..., Product[Color]
+  // = "Red") with no iterator, ALLSELECTED(Product[Color]) leaves Red, and a calculation group's
+  // item: adv-ctx-allselected-column-outer-calculatetable, adv-ctx-calcgroup-allselected-items).
+  return { kind: 'selected', cols, clear: false };
 }
 function useRelationship(c, args, env) {
   const a = c.modelColumn(args[0], env), b = c.modelColumn(args[1], env);

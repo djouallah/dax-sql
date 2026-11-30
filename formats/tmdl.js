@@ -21,6 +21,7 @@ import { DaxError } from '../src/errors.js';
 const LINEAGE = new Set(['lineageTag', 'sourceLineageTag', 'changedProperty']);
 // Properties TMSL holds as numbers.
 const NUMBERS = new Set(['compatibilityLevel', 'ordinal', 'precedence']);
+const LISTS = new Set(['associatedColumn', 'column']);
 
 // A line's depth, by its leading tabs (four spaces count as one, should a file use spaces).
 function depthOf(line) {
@@ -114,13 +115,24 @@ function parseTree(text) {
     const prop = /^([A-Za-z_]\w*)\s*:\s*(.*)$/.exec(s);
     if (prop) {
       const { value, next } = below(d + 1, prop[2].trim());
-      parent.props[prop[1]] = NUMBERS.has(prop[1]) && /^-?\d+(\.\d+)?$/.test(value) ? Number(value) : value;
+      // A calendar's column group names its columns one line each (associatedColumn, column).
+      if (LISTS.has(prop[1])) (parent.props[prop[1]] ??= []).push(value);
+      else parent.props[prop[1]] = NUMBERS.has(prop[1]) && /^-?\d+(\.\d+)?$/.test(value) ? Number(value) : value;
       i = next;
       continue;
     }
     const word = /^([A-Za-z_]\w*)\s*/.exec(s);
     if (!word) { i++; continue; }
     const rest = s.slice(word[0].length);
+    // A calendar's column group: `calendarColumnGroup = month`, its columns below (none: the
+    // time-related columns).
+    if (word[1] === 'calendarColumnGroup') {
+      const node = { type: word[1], name: null, value: rest.startsWith('=') ? valueOf(rest.slice(1).trim()) : null, description: null, props: {}, kids: [] };
+      parent.kids.push(node);
+      stack.push({ node, depth: d });
+      i++;
+      continue;
+    }
     // key = expression — a property written as an expression (a partition's `source = …`).
     if (rest.startsWith('=')) {
       const { value, next } = below(d + 1, rest.slice(1).trim(), false);
@@ -178,8 +190,14 @@ function columnRef(ref) {
   return { table, column: rest.startsWith('.') ? nameAt(rest.slice(1)).name : '' };
 }
 
+// An extended property's value: JSON (Power BI's ParameterMetadata) is TMSL's json property.
+function extended(p) {
+  let v;
+  try { v = JSON.parse(p.value); } catch { return { name: p.name, value: p.value }; }
+  return v && typeof v === 'object' ? { name: p.name, type: 'json', value: v } : { name: p.name, value: typeof v === 'string' ? v : p.value };
+}
 function column(n) {
-  const ext = kidsOf(n, 'extendedProperty').map(p => ({ name: p.name, value: p.value }));
+  const ext = kidsOf(n, 'extendedProperty').map(extended);
   return { name: n.name, ...(n.value != null ? { type: 'calculated', expression: n.value } : {}), ...propsOf(n),
            extendedProperties: some(ext) };
 }
@@ -197,6 +215,14 @@ function partition(n) {
 function hierarchy(n) {
   return { name: n.name, ...propsOf(n), levels: kidsOf(n, 'level').map(l => ({ name: l.name, ...propsOf(l) })) };
 }
+function calendar(n) {
+  return { name: n.name, ...propsOf(n), calendarColumnGroups: kidsOf(n, 'calendarColumnGroup').map(g => ({
+    ...(g.value ? { timeUnit: g.value } : {}),
+    ...(g.props.primaryColumn != null ? { primaryColumn: g.props.primaryColumn } : {}),
+    ...(g.props.associatedColumn ? { associatedColumns: g.props.associatedColumn } : {}),
+    ...(g.props.column ? { columns: g.props.column } : {}),
+  })) };
+}
 function calculationGroup(n) {
   return { ...propsOf(n), calculationItems: kidsOf(n, 'calculationItem').map(it => ({ name: it.name, expression: it.value ?? '', ...propsOf(it) })) };
 }
@@ -209,6 +235,7 @@ function table(n) {
     hierarchies: some(kidsOf(n, 'hierarchy').map(hierarchy)),
     partitions: some(kidsOf(n, 'partition').map(partition)),
     calculationGroup: group ? calculationGroup(group) : undefined,
+    calendars: some(kidsOf(n, 'calendar').map(calendar)),
     // A table's annotations (a key of several columns: formats/ossie.js's PrimaryKey).
     annotations: some(kidsOf(n, 'annotation').map(a => ({ name: a.name, value: a.value ?? '' }))),
   };
@@ -285,7 +312,7 @@ const W = (() => {
   const after = (e, at) => (text(e).includes('\n') ? '\n' + text(e).split('\n').map(l => T(at) + l).join('\n') : ' ' + text(e));
   const SKIP = new Set(['name', 'description', 'type', 'expression', 'columns', 'measures', 'partitions', 'calculationGroup',
     'calculationItems', 'annotations', 'extendedProperties', 'tablePermissions', 'columnPermissions', 'filterExpression', 'kind',
-    'tables', 'relationships', 'roles', 'expressions']);
+    'tables', 'relationships', 'roles', 'expressions', 'calendars', 'calendarColumnGroups']);
   function obj(d, type, name, value, o = {}, kids = []) {
     let out = o.description ? text(o.description).split('\n').map(l => `${T(d)}/// ${l}\n`).join('') : '';
     out += `${T(d)}${type}${name != null ? ' ' + q(name) : ''}${value != null ? ' =' + after(value, d + 2) : ''}\n`;
@@ -310,9 +337,16 @@ const W = (() => {
   }
   const calculationGroup = (g, d) => obj(d, 'calculationGroup', null, null, g,
     (g.calculationItems ?? []).map(it => obj(d + 1, 'calculationItem', it.name, it.expression, it)));
+  // A calendar: its column groups, each `calendarColumnGroup = unit` (time-related: no unit).
+  const calendar = (k, d) => obj(d, 'calendar', k.name, null, k, (k.calendarColumnGroups ?? []).map(g =>
+    `${T(d + 1)}calendarColumnGroup${g.timeUnit ? ' = ' + g.timeUnit : ''}\n`
+    + (g.primaryColumn != null ? `${T(d + 2)}primaryColumn: ${q(g.primaryColumn)}\n` : '')
+    + (g.associatedColumns ?? []).map(c => `${T(d + 2)}associatedColumn: ${q(c)}\n`).join('')
+    + (g.columns ?? []).map(c => `${T(d + 2)}column: ${q(c)}\n`).join('') + '\n'));
   const table = (t, d) => obj(d, 'table', t.name, null, t, [
     ...(t.calculationGroup ? [calculationGroup(t.calculationGroup, d + 1)] : []),
     ...(t.columns ?? []).map(c => column(c, d + 1)),
+    ...(t.calendars ?? []).map(k => calendar(k, d + 1)),
     ...(t.measures ?? []).map(m => measure(m, d + 1)),
     ...(t.partitions ?? []).map(p => partition(p, d + 1)),
     ...(t.annotations ?? []).map(a => note(a, d + 1)),

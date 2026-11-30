@@ -246,7 +246,8 @@ function topN(c, args, env) {
   const src = c.table(args[1], env), row = ir.rowOf(src);
   const inner = c.iter(env, row), order = [];
   for (let i = 2; i < args.length; i += 2) order.push({ expr: c.scalar(args[i], inner), desc: isDesc(args[i + 1], true) });
-  if (!order.length) throw unsupported('TOPN without an order');
+  // No order: N of its rows, any (here those first by every column, so N and no ties).
+  if (!order.length) src.cols.forEach((_, i) => order.push({ expr: ir.col(row, i), desc: false }));
   return { k: 'topn', src, row, n, order, cols: src.cols, base: src.base };
 }
 

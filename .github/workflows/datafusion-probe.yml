@@ -1,0 +1,70 @@
+name: DataFusion probe
+
+# datafusion-cli built from apache/datafusion (main by default), by hand only: each repro of
+# conformance/engines/dax-sql-datafusion/repros (plain SQL, no dax-sql) run on that build and on
+# DuckDB 2.0.1 (the reference), both to the job summary. For an issue to file upstream: checked on
+# main, not on a release.
+#   sql   SQL run first, on both (an issue's repro, as written)
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "apache/datafusion ref to build"
+        default: main
+      sql:
+        description: "SQL to run on both before the repros"
+        type: string
+        default: ""
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: apache/datafusion
+          ref: ${{ inputs.ref }}
+          path: datafusion
+          persist-credentials: false
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: datafusion
+      - name: datafusion-cli
+        working-directory: datafusion
+        run: |
+          cargo build --profile release-nonlto -p datafusion-cli
+          echo "DataFusion $(git rev-parse HEAD) ($(git log -1 --format=%cs)): $(target/release-nonlto/datafusion-cli --version)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: DuckDB 2.0.1
+        run: |
+          curl -sSL -o duckdb.zip https://github.com/duckdb/duckdb/releases/download/v2.0.1/duckdb_cli-linux-amd64.zip
+          unzip -q duckdb.zip -d "$RUNNER_TEMP/duckdb"
+      # The SQL as given (from the input, by the environment: never written into the script).
+      - name: The SQL, and the repros
+        if: always()
+        env:
+          SQL: ${{ inputs.sql }}
+        run: |
+          df=datafusion/target/release-nonlto/datafusion-cli
+          dd="$RUNNER_TEMP/duckdb/duckdb"
+          files=()
+          if [ -n "$SQL" ]; then printf '%s\n' "$SQL" > "$RUNNER_TEMP/input.sql"; files+=("$RUNNER_TEMP/input.sql"); fi
+          files+=(conformance/engines/dax-sql-datafusion/repros/*.sql)
+          for f in "${files[@]}"; do
+            [ -f "$f" ] || continue
+            {
+              echo "### $(basename "$f")"; echo '```sql'; cat "$f"; echo '```'
+              echo "DataFusion:"; echo '```'; timeout 120 "$df" -q -f "$f" 2>&1 | head -80; echo '```'
+              echo "DuckDB:"; echo '```'; timeout 120 "$dd" -no-agent -c ".read $f" 2>&1 | head -80; echo '```'
+            } | tee -a "$GITHUB_STEP_SUMMARY"
+          done

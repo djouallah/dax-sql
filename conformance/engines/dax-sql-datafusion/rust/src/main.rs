@@ -1,0 +1,212 @@
+// run.py on DataFusion's Rust crates (built from apache/datafusion main in CI): jobs.json
+// { models: { name: { table: parquet } }, queries: [{ id, model, sql }] } -> one JSON line per
+// query: { id, rows, ms } or { id, error }. Values as run.py writes them: a date as YYYY-MM-DD, a
+// date and time to the second (at midnight, the date alone), a decimal as a number, NaN and an
+// infinity by their names.
+//
+// DATAFUSION_MEMORY (bytes): a fair spill pool of that size (none: unbounded). DATAFUSION_TIMEOUT
+// (seconds, 60): a query past it is answered as timed out; one that does not stop 15 s later ends
+// the process, exit code 3 (the adapter runs the rest again), as run.py.
+use std::collections::HashMap;
+use std::panic::AssertUnwindSafe;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+use chrono::{DateTime, NaiveDate, NaiveDateTime, NaiveTime};
+use datafusion::arrow::array::{Array, ArrayRef, AsArray};
+use datafusion::arrow::compute::cast;
+use datafusion::arrow::datatypes::*;
+use datafusion::arrow::util::display::{ArrayFormatter, FormatOptions};
+use datafusion::execution::memory_pool::FairSpillPool;
+use datafusion::execution::runtime_env::RuntimeEnvBuilder;
+use datafusion::prelude::*;
+use datafusion::sql::TableReference;
+use futures::FutureExt;
+use serde_json::{json, Value};
+
+fn context(memory: usize) -> SessionContext {
+    if memory == 0 {
+        return SessionContext::new();
+    }
+    let rt = RuntimeEnvBuilder::new()
+        .with_memory_pool(Arc::new(FairSpillPool::new(memory)))
+        .build_arc()
+        .expect("runtime");
+    SessionContext::new_with_config_rt(SessionConfig::new(), rt)
+}
+
+fn float(v: f64) -> Value {
+    if v.is_nan() {
+        json!("NaN")
+    } else if v.is_infinite() {
+        json!(if v > 0.0 { "Infinity" } else { "-Infinity" })
+    } else {
+        json!(v)
+    }
+}
+
+fn datetime(t: NaiveDateTime) -> Value {
+    if t.time() == NaiveTime::MIN {
+        json!(t.date().format("%Y-%m-%d").to_string())
+    } else {
+        json!(t.format("%Y-%m-%d %H:%M:%S").to_string())
+    }
+}
+
+// One column's values, as run.py's value() writes them.
+fn column(a: &ArrayRef) -> Vec<Value> {
+    let n = a.len();
+    let cells: Vec<Value> = match a.data_type() {
+        DataType::Null => vec![Value::Null; n],
+        DataType::Boolean => {
+            let b = a.as_boolean();
+            (0..n).map(|i| json!(b.value(i))).collect()
+        }
+        DataType::Int8 | DataType::Int16 | DataType::Int32 | DataType::Int64 | DataType::UInt8 | DataType::UInt16 | DataType::UInt32 => {
+            let c = cast(a, &DataType::Int64).expect("cast");
+            let p = c.as_primitive::<Int64Type>();
+            (0..n).map(|i| json!(p.value(i))).collect()
+        }
+        DataType::UInt64 => {
+            let p = a.as_primitive::<UInt64Type>();
+            (0..n).map(|i| json!(p.value(i))).collect()
+        }
+        DataType::Float16 | DataType::Float32 | DataType::Float64 => {
+            let c = cast(a, &DataType::Float64).expect("cast");
+            let p = c.as_primitive::<Float64Type>();
+            (0..n).map(|i| float(p.value(i))).collect()
+        }
+        // A decimal as the nearest float (Python's float(Decimal)): its text, parsed.
+        DataType::Decimal32(..) | DataType::Decimal64(..) | DataType::Decimal128(..) | DataType::Decimal256(..) => {
+            let f = ArrayFormatter::try_new(a.as_ref(), &FormatOptions::default()).expect("format");
+            (0..n).map(|i| float(f.value(i).to_string().parse::<f64>().unwrap_or(f64::NAN))).collect()
+        }
+        DataType::Utf8 | DataType::LargeUtf8 | DataType::Utf8View => {
+            let c = cast(a, &DataType::Utf8).expect("cast");
+            let s = c.as_string::<i32>();
+            (0..n).map(|i| json!(s.value(i))).collect()
+        }
+        DataType::Date32 | DataType::Date64 => {
+            let c = cast(a, &DataType::Date32).expect("cast");
+            let p = c.as_primitive::<Date32Type>();
+            let epoch = NaiveDate::from_ymd_opt(1970, 1, 1).unwrap();
+            (0..n)
+                .map(|i| json!((epoch + chrono::Duration::days(p.value(i) as i64)).format("%Y-%m-%d").to_string()))
+                .collect()
+        }
+        // The stored instant (UTC for a zoned one, as pyarrow's to_pylist).
+        DataType::Timestamp(unit, _) => {
+            let at = |i: usize| -> Option<NaiveDateTime> {
+                let v = match unit {
+                    TimeUnit::Second => a.as_primitive::<TimestampSecondType>().value(i),
+                    TimeUnit::Millisecond => a.as_primitive::<TimestampMillisecondType>().value(i),
+                    TimeUnit::Microsecond => a.as_primitive::<TimestampMicrosecondType>().value(i),
+                    TimeUnit::Nanosecond => a.as_primitive::<TimestampNanosecondType>().value(i),
+                };
+                let per: i64 = match unit {
+                    TimeUnit::Second => 1,
+                    TimeUnit::Millisecond => 1_000,
+                    TimeUnit::Microsecond => 1_000_000,
+                    TimeUnit::Nanosecond => 1_000_000_000,
+                };
+                let nanos = (v.rem_euclid(per) * (1_000_000_000 / per)) as u32;
+                DateTime::from_timestamp(v.div_euclid(per), nanos).map(|d| d.naive_utc())
+            };
+            (0..n).map(|i| at(i).map(datetime).unwrap_or(Value::Null)).collect()
+        }
+        // Anything else as DataFusion writes it.
+        _ => {
+            let f = ArrayFormatter::try_new(a.as_ref(), &FormatOptions::default()).expect("format");
+            (0..n).map(|i| json!(f.value(i).to_string())).collect()
+        }
+    };
+    cells.into_iter().enumerate().map(|(i, v)| if a.is_null(i) { Value::Null } else { v }).collect()
+}
+
+async fn run(ctx: &SessionContext, sql: &str) -> datafusion::error::Result<Vec<Vec<Value>>> {
+    let batches = ctx.sql(sql).await?.collect().await?;
+    let mut rows = Vec::new();
+    for b in batches {
+        let cols: Vec<Vec<Value>> = b.columns().iter().map(column).collect();
+        for r in 0..b.num_rows() {
+            rows.push(cols.iter().map(|c| c[r].clone()).collect());
+        }
+    }
+    Ok(rows)
+}
+
+fn text(s: &str) -> String {
+    s.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(700).collect()
+}
+
+fn env<T: std::str::FromStr>(name: &str, default: T) -> T {
+    std::env::var(name).ok().and_then(|v| v.parse().ok()).unwrap_or(default)
+}
+
+#[tokio::main]
+async fn main() {
+    let path = std::env::args().nth(1).expect("jobs.json");
+    let jobs: Value = serde_json::from_str(&std::fs::read_to_string(path).expect("read")).expect("json");
+    let memory: usize = env("DATAFUSION_MEMORY", 0);
+    let timeout: f64 = env("DATAFUSION_TIMEOUT", 60.0);
+
+    // The query running (its id) and since when (ms since start): the watchdog ends a process
+    // whose query did not stop at its timeout.
+    let start = Instant::now();
+    let current: Arc<Mutex<Option<String>>> = Arc::new(Mutex::new(None));
+    let since = Arc::new(AtomicU64::new(0));
+    {
+        let (current, since) = (current.clone(), since.clone());
+        std::thread::spawn(move || loop {
+            std::thread::sleep(Duration::from_secs(1));
+            if let Some(id) = current.lock().unwrap().clone() {
+                let ms = start.elapsed().as_millis() as u64 - since.load(Ordering::SeqCst);
+                if ms as f64 > (timeout + 15.0) * 1000.0 {
+                    println!("{}", json!({ "id": id, "error": format!("timeout: no answer from DataFusion in {timeout} s") }));
+                    std::process::exit(3);
+                }
+            }
+        });
+    }
+
+    let mut contexts: HashMap<String, SessionContext> = HashMap::new();
+    for q in jobs["queries"].as_array().expect("queries") {
+        let id = q["id"].as_str().unwrap_or_default().to_string();
+        let m = q["model"].as_str().unwrap_or_default().to_string();
+        *current.lock().unwrap() = Some(id.clone());
+        since.store(start.elapsed().as_millis() as u64, Ordering::SeqCst);
+        if !contexts.contains_key(&m) {
+            let ctx = context(memory);
+            let mut err = None;
+            for (name, p) in jobs["models"][&m].as_object().expect("model") {
+                if let Err(e) = ctx.register_parquet(TableReference::bare(name.as_str()), p.as_str().unwrap_or_default(), ParquetReadOptions::default()).await {
+                    err = Some(e.to_string());
+                }
+            }
+            if let Some(e) = err {
+                println!("{}", json!({ "id": id, "error": text(&e) }));
+                *current.lock().unwrap() = None;
+                continue;
+            }
+            contexts.insert(m.clone(), ctx);
+        }
+        let ctx = &contexts[&m];
+        let sql = q["sql"].as_str().unwrap_or_default();
+        let t0 = Instant::now();
+        // A panic of DataFusion's is that query's answer too.
+        let answer = tokio::time::timeout(Duration::from_secs_f64(timeout), AssertUnwindSafe(run(ctx, sql)).catch_unwind()).await;
+        let ms = t0.elapsed().as_millis() as u64;
+        let line = match answer {
+            Err(_) => json!({ "id": id, "error": format!("timeout: no answer from DataFusion in {timeout} s") }),
+            Ok(Err(panic)) => {
+                let msg = panic.downcast_ref::<String>().cloned().or_else(|| panic.downcast_ref::<&str>().map(|s| s.to_string())).unwrap_or_default();
+                json!({ "id": id, "error": text(&format!("panic: {msg}")) })
+            }
+            Ok(Ok(Err(e))) => json!({ "id": id, "error": text(&e.to_string()) }),
+            Ok(Ok(Ok(rows))) => json!({ "id": id, "rows": rows, "ms": ms }),
+        };
+        println!("{line}");
+        *current.lock().unwrap() = None;
+    }
+}

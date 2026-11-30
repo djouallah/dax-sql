@@ -6,7 +6,8 @@
 //   pip install -r engines/dax-sql-datafusion/requirements.txt
 //   node runner/run.mjs --adapter "node engines/dax-sql-datafusion/adapter.mjs .."
 //
-// DATAFUSION_PYTHON: the Python to run run.py with (python). DAXSQL_TIMES: each query's time
+// DATAFUSION_PYTHON: the Python to run run.py with (python). DATAFUSION_BIN: the Rust runner
+// instead (rust/, DataFusion built from main: the same jobs, the same answers). DAXSQL_TIMES: each query's time
 // (ms) to that file. The text columns that hold trailing spaces are found with the compiler's own
 // statement (trailingSpacesCheck, on the DuckDB that writes the Parquet: the same values) and given
 // to it (the trailingSpaces option), as a host does: read trimmed, as Power BI loads them.
@@ -67,7 +68,9 @@ const times = [];
 let left = jobs;
 while (left.length) {
   writeFileSync(jobsFile, JSON.stringify({ models, queries: left }));
-  const run = spawnSync(process.env.DATAFUSION_PYTHON || 'python', [join(dirname(fileURLToPath(import.meta.url)), 'run.py'), jobsFile], { encoding: 'utf8', maxBuffer: 1 << 30 });
+  const run = process.env.DATAFUSION_BIN
+    ? spawnSync(process.env.DATAFUSION_BIN, [jobsFile], { encoding: 'utf8', maxBuffer: 1 << 30 })
+    : spawnSync(process.env.DATAFUSION_PYTHON || 'python', [join(dirname(fileURLToPath(import.meta.url)), 'run.py'), jobsFile], { encoding: 'utf8', maxBuffer: 1 << 30 });
   if (run.status !== 0 && run.status !== 3) process.stderr.write(run.stderr ?? '');
   for (const line of (run.stdout ?? '').split('\n').filter(Boolean)) {
     const a = JSON.parse(line), job = jobs.find(j => j.id === a.id);

@@ -4,10 +4,21 @@ name: DataFusion
 # `datafusion` dialect, written from the query plan unnested as Substrait, read back; run over the
 # suite's data (Parquet written by DuckDB), held to Power BI's answers. A measure for now, not a
 # gate: the counts, the most common errors and the slowest queries go to the job summary.
+#   engine  rust-main: DataFusion's Rust crates built from apache/datafusion (ref, main by default),
+#           ahead of the Python release (rust/, the same jobs and answers as run.py);
+#           python: the datafusion wheel of requirements.txt (run.py)
 
 on:
   # Manual only: CI runs DuckDB alone (conformance.yml) while the compiler is worked on.
   workflow_dispatch:
+    inputs:
+      engine:
+        type: choice
+        options: [rust-main, python]
+        default: rust-main
+      ref:
+        description: "apache/datafusion branch to build (rust-main)"
+        default: main
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -31,9 +42,33 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - uses: actions/setup-python@v5
+        if: inputs.engine == 'python'
         with:
           python-version: "3.12"
-      - run: pip install -q -r conformance/engines/dax-sql-datafusion/requirements.txt
+      - if: inputs.engine == 'python'
+        run: pip install -q -r conformance/engines/dax-sql-datafusion/requirements.txt
+      - name: The runner, on DataFusion ${{ inputs.ref }}
+        if: inputs.engine != 'python'
+        working-directory: conformance/engines/dax-sql-datafusion/rust
+        env:
+          REF: ${{ inputs.ref }}
+        run: |
+          sed -i "s|branch = \"main\"|branch = \"$REF\"|" Cargo.toml
+          cargo generate-lockfile
+      - uses: Swatinem/rust-cache@v2
+        if: inputs.engine != 'python'
+        with:
+          workspaces: conformance/engines/dax-sql-datafusion/rust
+      - name: Build
+        if: inputs.engine != 'python'
+        working-directory: conformance/engines/dax-sql-datafusion/rust
+        run: |
+          cargo build --release
+          commit=$(cargo metadata --format-version 1 | jq -r '.packages[] | select(.name == "datafusion") | .source' | sed 's/.*#//')
+          echo "DataFusion (Rust) $REF @ $commit" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "DATAFUSION_BIN=$PWD/target/release/dax-sql-datafusion" >> "$GITHUB_ENV"
+        env:
+          REF: ${{ inputs.ref }}
       - name: The suite on DataFusion
         env:
           DATAFUSION_PYTHON: python

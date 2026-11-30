@@ -1,0 +1,2 @@
+// note: CONVERT of a number with a fraction to INTEGER: halves, above and below a half, negative
+EVALUATE ROW("12.5", CONVERT(12.5, INTEGER), "13.5", CONVERT(13.5, INTEGER), "12.7", CONVERT(12.7, INTEGER), "-12.5", CONVERT(-12.5, INTEGER))

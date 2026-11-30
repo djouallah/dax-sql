@@ -1,0 +1,2 @@
+// note: MOD of -9E12 by 1000: a negative dividend past 2^43 whose quotient is small (the size MOD takes)
+EVALUATE ROW("m", MOD(-9E12, 1000))

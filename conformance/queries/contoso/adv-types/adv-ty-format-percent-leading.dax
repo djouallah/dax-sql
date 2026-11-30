@@ -1,0 +1,2 @@
+// note: FORMAT with a % before the digits: whether it scales by 100
+EVALUATE ROW("a", FORMAT(0.5, "%0.0"), "b", FORMAT(0.25, "%0"), "c", FORMAT(12, "%0"), "d", FORMAT(0.5, "%0%"), "e", FORMAT(0.5, "0 %"), "f", FORMAT(3, "%#,##0"))

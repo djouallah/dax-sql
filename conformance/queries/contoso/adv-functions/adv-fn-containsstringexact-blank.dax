@@ -1,0 +1,2 @@
+// note: CONTAINSSTRINGEXACT of a blank text, by "" and by a letter
+EVALUATE ROW("empty", CONTAINSSTRINGEXACT(BLANK(), ""), "a", CONTAINSSTRINGEXACT(BLANK(), "a"), "s", CONTAINSSTRING(BLANK(), "*"))

@@ -1,0 +1,2 @@
+// note: MOD of 1E12 by 0.1: a dividend of 1E12 (answers by 7) whose quotient is 1E13 (the size MOD takes)
+EVALUATE ROW("m", MOD(1E12, 0.1))

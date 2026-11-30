@@ -1,0 +1,2 @@
+// note: FACT past 20 (its digits) and past 170
+EVALUATE ROW("f21", FACT(21), "f25", FACT(25), "f100", FACT(100), "f171", IFERROR(FACT(171), -1))

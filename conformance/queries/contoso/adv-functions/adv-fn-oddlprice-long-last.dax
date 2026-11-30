@@ -1,0 +1,2 @@
+// note: ODDLPRICE and ODDLYIELD with a long last period (maturity more than one coupon period after the last coupon), basis 1 and 2
+EVALUATE ROW("p1", ODDLPRICE(DATE(2008, 2, 7), DATE(2008, 12, 15), DATE(2007, 10, 15), 0.0375, 0.0405, 100, 2, 1), "p2", ODDLPRICE(DATE(2008, 5, 7), DATE(2008, 12, 15), DATE(2007, 10, 15), 0.0375, 0.0405, 100, 4, 2), "y1", ODDLYIELD(DATE(2008, 2, 7), DATE(2008, 12, 15), DATE(2007, 10, 15), 0.0375, 99.875, 100, 2, 1))

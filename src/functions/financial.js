@@ -20,7 +20,15 @@ export const financialArgs = {
   ...Object.fromEntries(['COUPDAYS', 'COUPDAYBS', 'COUPDAYSNC', 'COUPNCD', 'COUPPCD', 'COUPNUM']
     .map(name => [name, 'dt mat freq basis=0'])),
   XNPV: 'table amount date r', XIRR: 'table amount date guess=0.1 alt=null',
+  MDURATION: 'dt mat coupon yld freq basis=0',
+  ACCRINT: 'issue fcoup dt rate par freq basis=0 calc=1',
+  AMORDEGRC: 'cost bought fper salvage per rate basis=0', AMORLINC: 'cost bought fper salvage per rate basis=0',
+  PRICEMAT: 'dt mat issue rate yld basis=0', YIELDMAT: 'dt mat issue rate price basis=0',
+  ODDFPRICE: 'dt mat issue fcoup rate yld redeem freq basis=0', ODDFYIELD: 'dt mat issue fcoup rate price redeem freq basis=0',
+  ODDLPRICE: 'dt mat lcoup rate yld redeem freq basis=0', ODDLYIELD: 'dt mat lcoup rate price redeem freq basis=0',
 };
+// The arguments that are dates.
+export const financialDates = new Set(['dt', 'mat', 'date', 'issue', 'fcoup', 'lcoup', 'bought', 'fper']);
 
 function compile(name, spec) {
   const slots = spec.split(' ').map(s => s.split('='));
@@ -32,7 +40,7 @@ function compile(name, spec) {
     const scalar = (i, scope = env) => {
       if (args[i] && args[i].k !== 'empty') {
         const x = c.scalar(args[i], scope);
-        return x.t === 'string' && ['dt', 'mat', 'date'].includes(slots[i][0])
+        return x.t === 'string' && financialDates.has(slots[i][0])
           ? ir.fn('cast', [x, ir.lit('datetime')], 'datetime', { strict: true }) : x;
       }
       const def = slots[i][1];

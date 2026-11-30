@@ -1,0 +1,3 @@
+// note: AMORDEGRC's coefficient by life (1 / rate of 2, 3, 4, 5, 6 and 8 years), at the first and second period
+EVALUATE ADDCOLUMNS(GENERATESERIES(0, 1), "r50", AMORDEGRC(2400, DATE(2008, 8, 19), DATE(2008, 12, 31), 300, [Value], 0.5, 1), "r33", AMORDEGRC(2400, DATE(2008, 8, 19), DATE(2008, 12, 31), 300, [Value], 1 / 3, 1), "r25", AMORDEGRC(2400, DATE(2008, 8, 19), DATE(2008, 12, 31), 300, [Value], 0.25, 1), "r20", AMORDEGRC(2400, DATE(2008, 8, 19), DATE(2008, 12, 31), 300, [Value], 0.2, 1), "r1667", AMORDEGRC(2400, DATE(2008, 8, 19), DATE(2008, 12, 31), 300, [Value], 1 / 6, 0), "r125", AMORDEGRC(2400, DATE(2008, 8, 19), DATE(2008, 12, 31), 300, [Value], 0.125, 3))
+ORDER BY [Value]

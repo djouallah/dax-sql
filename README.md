@@ -8,7 +8,9 @@ Compiles a DAX or SQL query over a semantic model to one SQL `SELECT` for DuckDB
 
 ## Power BI's behavior
 
-dax-sql returns the same results as Power BI, on every engine, for both DAX and SQL queries. We check this by running the same queries in Power BI and comparing ([conformance/](conformance/README.md)); Apache Ossie's test cases are included. Blanks (`NULL`) work the Power BI way, not the SQL way: blank + 1 = 1, blank × 2 = blank, blank = 0 is true, and a blank key joins to a blank key.
+- blank + 1 = 1, blank × 2 = blank, blank = 0 is true
+- a fact key missing from its dimension shows up as that dimension's [blank row](DESIGN.md#the-blank-row)
+- a blank key joins to a blank key
 
 ## API contract
 

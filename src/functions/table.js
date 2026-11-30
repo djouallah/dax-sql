@@ -920,11 +920,19 @@ function columnStatistics(c, args, env) {
   for (const t of c.model.tables.values()) for (const col of t.columns) {
     const ref = `'${t.name.replace(/'/g, "''")}'[${col.name.replace(/]/g, ']]')}]`, all = x => `CALCULATE(${x}, REMOVEFILTERS())`;
     const len = col.type === 'string' ? all(`MAXX(VALUES(${ref}), LEN(${ref}))`) : 'BLANK()';
-    rows.push(`ROW("Table Name", ${str(t.name)}, "Column Name", ${str(col.name)}, "Min", ${all(`MIN(${ref})`)}, "Max", ${all(`MAX(${ref})`)}, `
-      + `"Cardinality", ${all(`DISTINCTCOUNT(${ref})`)}, "Max Length", ${len})`);
+    rows.push([str(t.name), str(col.name), all(`MIN(${ref})`), all(`MAX(${ref})`), all(`DISTINCTCOUNT(${ref})`), len]);
   }
   if (!rows.length) throw unsupported('COLUMNSTATISTICS of a model of no columns');
-  return c.table(parseExpression(rows.length === 1 ? rows[0] : `UNION(${rows.join(', ')})`), { ...env, rows: [], vars: new Map() });
+  const names = ['Table Name', 'Column Name', 'Min', 'Max', 'Cardinality', 'Max Length'];
+  const e = { ...env, rows: [], vars: new Map() };
+  const values = rows.map(r => r.map(x => c.scalar(parseExpression(x), e)));
+  // Min and Max of columns of several types: each its own value, a number a number and a text a
+  // text (Power BI: a whole number column's Min is 1, not "1"), where the engine has a variant.
+  if (c.options.duckdbSemantics) for (const i of [2, 3]) {
+    const ts = new Set(values.map(r => r[i].t).filter(t => t !== 'blank'));
+    if (ts.size > 1) for (const r of values) r[i] = r[i].t === 'variant' ? r[i] : ir.fn('dax_variant', [r[i]], 'variant', { strict: true });
+  }
+  return rowsTable(names, values);
 }
 
 export const table = {

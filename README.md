@@ -6,7 +6,7 @@ Compiles a DAX or SQL query over a semantic model to one SQL `SELECT` for DuckDB
 
 ![How dax-sql works: .bim, TMDL or Ossie YAML and a DAX, SQL or Ossie query in; the DAX compiler; a Substrait plan; one SQL SELECT for DuckDB, Polars, T-SQL or DataFusion; answers tested against Power BI's](docs/how-it-works.svg)
 
-## Power BI's behavior
+## Compiler behavior
 
 - blank + 1 = 1, blank × 2 = blank, blank = 0 is true
 - a fact key missing from its dimension shows up as that dimension's [blank row](DESIGN.md#the-blank-row)

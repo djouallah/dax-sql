@@ -207,12 +207,11 @@ export class Compiler {
     throw semantic(`there is no column or measure [${name}] here`);
   }
 
-  // The measure a name is here: in a model measure's expression, the model's, not a query
-  // measure that replaces it.
+  // The measure a name is here: in a model measure's or calculation item's expression, the
+  // model's, not a query measure that replaces it.
   measureNamed(name, env) {
     const m = this.model.measure(name);
-    const inner = env.stack?.at(-1);
-    return m?.query && m.original && inner && !inner.query ? m.original : m;
+    return m?.query && m.original && env.modelExpr ? m.original : m;
   }
 
   // [Measure]: its expression under CALCULATE, through the calculation groups the filter
@@ -228,7 +227,7 @@ export class Compiler {
   }
   measureBody(m, env) {
     m.ast ??= parse(m.text, `measure [${m.name}]`);
-    return this.scalar(m.ast, { ...env, cg: null, vars: m.query ? (env.queryVarsTop ?? new Map()) : new Map(), stack: [...env.stack, m] });
+    return this.scalar(m.ast, { ...env, cg: null, vars: m.query ? (env.queryVarsTop ?? new Map()) : new Map(), stack: [...env.stack, m], modelExpr: !m.query });
   }
 
   // --- calculation groups --------------------------------------------------------------
@@ -290,7 +289,7 @@ export class Compiler {
   applyItem(m, env, it, applied) {
     it.ast ??= parse(it.text, `calculation item ${it.name}`);
     const now = new Set([...applied, it]);
-    const value = this.scalar(it.ast, { ...env, vars: new Map(), cg: { measure: m, applied: now }, cgApplied: now });
+    const value = this.scalar(it.ast, { ...env, vars: new Map(), cg: { measure: m, applied: now }, cgApplied: now, modelExpr: true });
     return this.options.duckdbSemantics ? { ...value, calculationItem: true } : value;
   }
 

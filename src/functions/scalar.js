@@ -3,7 +3,7 @@
 import * as ir from '../ir.js';
 import { semantic, unsupported } from '../errors.js';
 import { dateLit } from '../ir.js';
-import { numberFormat, dateFormat, formatKind, isNamedDate, fracDigits } from '../format.js';
+import { numberFormat, dateFormat, formatKind, isNamedDate, fracDigits, culture, culturePattern } from '../format.js';
 
 const s = (c, a, env) => c.scalar(a, env);
 const opt = (c, a, env, dflt) => (a && a.k !== 'empty' ? c.scalar(a, env) : dflt);
@@ -196,32 +196,33 @@ function substitute(c, args, env) {
 function concatenate(c, args, env) { return ir.op('concat', s(c, args[0], env), s(c, args[1], env)); }
 function combineValues(c, args, env) { return ir.fn('combinevalues', args.map(x => s(c, x, env)), 'string', { nn: true }); }
 
-// FORMAT(value, "pattern"[, "en-US"]): the custom and named number and date patterns
-// (format.js reads them; the dialect writes them). A blank formats as "", text as itself.
+// FORMAT(value, "pattern"[, culture]): the custom and named number and date patterns
+// (format.js reads them; the dialect writes them). A blank formats as "", text as itself. A
+// pattern or a culture that is not a constant is each of the constants it can be, by CASE.
 function format(c, args, env) {
   if (args.length < 2) throw semantic('FORMAT needs a value and a format string');
   const x = s(c, args[0], env);
   const p = s(c, args[1], env);
-  let locale;
-  if (args[2] && args[2].k !== 'empty') {
-    const l = s(c, args[2], env);
+  const l = args[2] && args[2].k !== 'empty' ? s(c, args[2], env) : null;
+  const byCulture = (l, fmt) => {
+    if (!l) return formatValue(x, fmt, null, c.options.duckdbSemantics);
+    if (l.k === 'case') return ir.kase(l.w.map(([cond, v]) => [cond, byCulture(v, fmt)]), byCulture(l.e, fmt), 'string');
     if (l.k !== 'lit' || typeof l.v !== 'string') throw unsupported('FORMAT with a nonconstant locale');
-    if (!/^en(-us)?$/i.test(l.v)) {
-      if (!c.options.duckdbSemantics || !/^(fr(-FR)?|de(-DE)?)$/i.test(l.v)) throw unsupported(`FORMAT locale ${l.v}`);
-      locale = l.v;
-    }
-  }
+    return formatValue(x, fmt, culture(l.v), c.options.duckdbSemantics);
+  };
   const byPattern = p => {
     if (p.k === 'case') return ir.kase(p.w.map(([cond, v]) => [cond, byPattern(v)]), byPattern(p.e), 'string');
     if (p.k !== 'lit' || (p.v !== null && typeof p.v !== 'string')) throw unsupported('FORMAT with an unbounded dynamic format string');
-    return formatValue(x, p.v ?? '', locale, c.options.duckdbSemantics);
+    return byCulture(l, p.v ?? '');
   };
   return byPattern(p);
 }
-function formatValue(x, fmt, locale, duck) {
+// In a culture other than en-US (cul): its named formats, its separators, its names; written
+// as en-US is where they are en-US's, else by the dialect's dax_format_* (DuckDB).
+function formatValue(x, fmt, cul, duck) {
   if (x.t === 'blank') return ir.lit('', 'string');
   // Values of several kinds (IF(c, 1.5, "x")): each branch formatted as its kind.
-  if (x.k === 'case' && x.t === 'variant') return ir.kase(x.w.map(([c, v]) => [c, formatValue(v, fmt, locale, duck)]), formatValue(x.e, fmt, locale, duck), 'string');
+  if (x.k === 'case' && x.t === 'variant') return ir.kase(x.w.map(([c, v]) => [c, formatValue(v, fmt, cul, duck)]), formatValue(x.e, fmt, cul, duck), 'string');
   if (x.t === 'string' || x.t === 'variant') return ir.fn('coalesce', [x, ir.lit('', 'string')], 'string', { nn: true });
   const date = x.t === 'datetime' || x.t === 'date', kind = formatKind(fmt);
   // A date with a number pattern is its serial number; a number with a date pattern, the date
@@ -229,9 +230,17 @@ function formatValue(x, fmt, locale, duck) {
   if (date && kind === 'number') x = ir.fn('date_serial', [x], 'double', { strict: true });
   else if (!date && x.t !== 'bool' && (kind === 'date' || isNamedDate(fmt))) x = ir.fn('serial_date', [x], 'datetime', { strict: true });
   const isDate = x.t === 'datetime' || x.t === 'date', fn = isDate ? 'format_date' : 'format_number';
+  if (cul) fmt = culturePattern(fmt, cul);
   const spec = isDate ? dateFormat(fmt) : numberFormat(fmt);
   if (!isDate && !duck && fracDigits(spec) > 22) throw unsupported('FORMAT with more than 22 decimal places');
-  return ir.fn(locale ? `dax_${fn}` : fn, [x, ir.lit(JSON.stringify(spec), 'string'), ...(locale ? [ir.lit(locale)] : [])], 'string', { nn: true });
+  if (cul && isDate && cul.names === 'ja' && spec.some(t => ['ddd', 'dddd', 'mmm'].includes(t.t)))
+    throw unsupported(`FORMAT of day names and short month names in ${cul.name}`);
+  if (cul && isDate && !cul.dates && spec.some(t => ['c', 'ddddd', 'dddddd'].includes(t.t))) throw unsupported(`FORMAT of a General Date in ${cul.name}`);
+  // Written as en-US: the same separators and names, no General Date (or General Number) of its own.
+  const asUs = !cul || (cul.decimal === '.' && cul.group === ',' && cul.names !== 'intl'
+    && (isDate ? !spec.some(t => t.t === 'c' || t.t === 'ddddd' || t.t === 'dddddd') : true));
+  if (!asUs && !duck) throw unsupported(`FORMAT locale ${cul.name}`);
+  return ir.fn(asUs ? fn : `dax_${fn}`, [x, ir.lit(JSON.stringify(spec), 'string'), ...(asUs ? [] : [ir.lit(cul.name)])], 'string', { nn: true });
 }
 
 // FIXED(number[, decimals[, no_commas]]): the number rounded to that many places (2; fewer

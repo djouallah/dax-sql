@@ -1,0 +1,2 @@
+// note: FORMAT "Currency" of a negative amount in en-GB and ja-JP, and "Currency" of an amount in fr-FR and es-ES
+EVALUATE ROW("gb", FORMAT(-1234.5, "Currency", "en-GB"), "ja", FORMAT(-1234.5, "Currency", "ja-JP"), "fr", FORMAT(1234.5, "Currency", "fr-FR"), "es", FORMAT(1234.5, "Currency", "es-ES"))

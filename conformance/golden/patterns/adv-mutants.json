@@ -595,11 +595,11 @@
   "rows": []
  },
  "adv-mu-context-crossfilter-both-blank-rows-by-date-1": {
-  "hash": "959c3b5941b4f3fa0377eb2ae63200705f3b08e5",
+  "hash": "e04d2bc4693edfd61b950db61b76048057a13141",
   "error": "Join paths are expected to form a tree, but the table '<oii>Customer</oii>' has two join paths to table '<oii>Customer</oii>': <oii>'Customer'</oii> and <oii>'Customer'->'Sales'->'Customer'</oii>."
  },
  "adv-mu-context-crossfilter-both-blank-rows-by-date-2": {
-  "hash": "3a5962fc61c0f65eb0e3a934a01feb75cb911809",
+  "hash": "85caf2fac6c7d6d2ebde1cb35e109f4d965540a0",
   "error": "Join paths are expected to form a tree, but the table '<oii>Product</oii>' has two join paths to table '<oii>Product</oii>': <oii>'Product'</oii> and <oii>'Product'->'Sales'->'Product'</oii>."
  },
  "adv-mu-customers-avg-days-between-orders-by-country-1": {
@@ -1175,7 +1175,7 @@
   ]
  },
  "adv-mu-queries-crossfilter-both-customer-countries-by-category-1": {
-  "hash": "8ea23b49ad6e4a595a2594d0c0aa3637334585da",
+  "hash": "1b10f197f15fc31c1dcf27881474bdaf1c7d059e",
   "error": "Join paths are expected to form a tree, but the table '<oii>Customer</oii>' has two join paths to table '<oii>Customer</oii>': <oii>'Customer'</oii> and <oii>'Customer'->'Sales'->'Customer'</oii>."
  },
  "adv-mu-queries-crossfilter-both-customer-countries-by-category-2": {

@@ -608,8 +608,64 @@
   ]
  },
  "adv-mu-bench-catalog-by-page-type-4": {
-  "hash": "bada0d4f5fb96ddad24d3ba5f910d982003d9735",
-  "error": "Query (2, 27) The syntax for '<ccon>item</ccon>' is incorrect. (<ccon>// note: mutant of bench-catalog-by-page-type: the inactive promotion to item relationship: promotions counted by item category"
+  "hash": "ef035f3afb4a230daff7a1ecf16785649b6227dd",
+  "columns": [
+   "item[i_category]",
+   "[Promotions]",
+   "[Promotions Of Item]"
+  ],
+  "rows": [
+   [
+    "Books",
+    10,
+    2
+   ],
+   [
+    "Children",
+    10,
+    1
+   ],
+   [
+    "Electronics",
+    10,
+    null
+   ],
+   [
+    "Home",
+    10,
+    2
+   ],
+   [
+    "Jewelry",
+    10,
+    1
+   ],
+   [
+    "Men",
+    10,
+    1
+   ],
+   [
+    "Music",
+    10,
+    2
+   ],
+   [
+    "Shoes",
+    10,
+    null
+   ],
+   [
+    "Sports",
+    10,
+    null
+   ],
+   [
+    "Women",
+    10,
+    1
+   ]
+  ]
  },
  "adv-mu-bench-raw-archive-log-1": {
   "hash": "e677c3db7ac8b618bbb628f438d5ce8a6943861d",
@@ -655,8 +711,21 @@
   ]
  },
  "adv-mu-check-average-fixed-decimal-half-1": {
-  "hash": "ff4cd4c3ac9fb13c74e93d505e36a02c85827ca6",
-  "error": "Query (2, 117) The syntax for '<ccon>item</ccon>' is incorrect. (<ccon>// note: mutant of check-average-fixed-decimal-half: averages of a measure over stores and items, AVERAGE of the profit and MEDIAN of the price"
+  "hash": "c8bb121215c467d867fd8726125d96ad73ccb902",
+  "columns": [
+   "[avg store rev]",
+   "[avg item rev]",
+   "[avg net]",
+   "[median]"
+  ],
+  "rows": [
+   [
+    27927.915,
+    10472.9681,
+    19.2324,
+    323.765
+   ]
+  ]
  },
  "adv-mu-check-average-fixed-decimal-half-2": {
   "hash": "d35b24f41a8fcd64149be78bb254db7a585092cd",
@@ -771,8 +840,64 @@
   ]
  },
  "adv-mu-measures-catalog-sales-same-period-ly-3": {
-  "hash": "79268f8f6d1260781e9e7b09dcee53a8a9967a66",
-  "error": "Query (2, 27) The syntax for '<ccon>item</ccon>' is incorrect. (<ccon>// note: mutant of measures-catalog-sales-same-period-ly: grouped by item category under a KEEPFILTERS quarter-name filter"
+  "hash": "9ff1daa6e56eb6f34aa74f2806cc7b737c9cd587",
+  "columns": [
+   "item[i_category]",
+   "[LY]",
+   "[Q]"
+  ],
+  "rows": [
+   [
+    "Books",
+    226,
+    374
+   ],
+   [
+    "Children",
+    196,
+    159
+   ],
+   [
+    "Electronics",
+    181,
+    194
+   ],
+   [
+    "Home",
+    168,
+    170
+   ],
+   [
+    "Jewelry",
+    131,
+    162
+   ],
+   [
+    "Men",
+    231,
+    250
+   ],
+   [
+    "Music",
+    35,
+    60
+   ],
+   [
+    "Shoes",
+    13,
+    null
+   ],
+   [
+    "Sports",
+    41,
+    26
+   ],
+   [
+    "Women",
+    130,
+    139
+   ]
+  ]
  },
  "adv-mu-measures-store-revenue-same-period-ly-1": {
   "hash": "a8ca3513b36971eb789c30064f9de09fdbe966f8",
@@ -1305,7 +1430,7 @@
   ]
  },
  "adv-mu-relationships-crossfilter-store-2": {
-  "hash": "cc77d4235aa0e82e09525c6995426a0d64cde698",
+  "hash": "74be51fcb270e548d84293867d4c86a56cd46d17",
   "error": "Query (3, 34) The syntax for '<ccon>item</ccon>' is incorrect. (<ccon>// note: mutant of relationships-crossfilter-store: two CROSSFILTER BOTH in a chain: catalog page to items through catalog_sales, then items to stores through store_sales"
  },
  "adv-mu-relationships-crossfilter-store-3": {

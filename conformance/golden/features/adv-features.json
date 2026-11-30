@@ -40,7 +40,7 @@
   ]
  },
  "adv-fe-cal-calendar-measure-under-calendar-filter": {
-  "hash": "18d7d04fb5c595e112113956eef200d247d05d37",
+  "hash": "3b9d5e9798c4f241661fe5bdf5ded07033916419",
   "error": "MdxScript(Model) (1, 1) Calculation error in measure '<oii>Sales</oii>'[<oii>Sales YTD</oii>]: 'TOTALYTD' uses calendar 'Gregorian Calendar', which does not define all the categories that are required for this operation. Based on the input columns to the function, the 'Week' category must be tagged."
  },
  "adv-fe-cal-classic-against-calendar-leap": {
@@ -2285,11 +2285,11 @@
   ]
  },
  "adv-fe-cal-iso-wtd-under-day-of-month-filter": {
-  "hash": "46129c97a9aa8249fc9527c1368065c710f43a54",
+  "hash": "87a46bd06368c28ed751dc4a62b639bbdc6371f1",
   "error": "MdxScript(Model) (1, 27) Calculation error in measure '<oii>Sales</oii>'[<oii>Sales PW</oii>]: 'DATEADD' uses calendar 'ISO Week Calendar', which does not define all the categories that are required for this operation. Based on the input columns to the function, the 'DayOfMonth' category must be tagged."
  },
  "adv-fe-cal-iso-wtd-under-gregorian-month": {
-  "hash": "0996432e7929582fc82900e53ecf2fb1aba4e5e1",
+  "hash": "3171791b7d855c343dee5d7f93a365ec5a021cb0",
   "error": "MdxScript(Model) (1, 1) Calculation error in measure '<oii>Sales</oii>'[<oii>Sales WTD</oii>]: 'TOTALWTD' uses calendar 'ISO Week Calendar', which does not define all the categories that are required for this operation. Based on the input columns to the function, the 'Month' category must be tagged."
  },
  "adv-fe-cal-iso-wtd-under-week-of-year-and-year": {
@@ -4469,8 +4469,8 @@
   ]
  },
  "adv-fe-data-old-dates-1900-leap": {
-  "hash": "6fd89e16e5c42fc638544f3aa14b6876ebda90a0",
-  "error": "Query (4, 22) An argument of function 'DATE' has the wrong data type or the result is too large or too small."
+  "hash": "801197689ab4b42a937b7f98d2b8cda974ed61a1",
+  "error": "Query (5, 22) An argument of function 'DATE' has the wrong data type or the result is too large or too small."
  },
  "adv-fe-data-old-dates-arithmetic": {
   "hash": "6c2ea07f1926ddc6e17ea1defb7fe70a60c45845",
@@ -4541,8 +4541,8 @@
   ]
  },
  "adv-fe-data-old-dates-classic-ti": {
-  "hash": "b006a03560ef3867a3147cc52fc252f51155c2fa",
-  "error": "Query (4, 12) An invalid numeric representation of a date value was encountered."
+  "hash": "1ebd1fdb58515eb392fcf52a4119d93cadfec379",
+  "error": "Query (5, 12) An invalid numeric representation of a date value was encountered."
  },
  "adv-fe-data-old-dates-concat-and-text": {
   "hash": "42f7055fd1ec893929e32cc4c024cd952f46c4b8",

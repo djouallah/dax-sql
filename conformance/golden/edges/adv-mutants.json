@@ -2886,7 +2886,7 @@
   ]
  },
  "adv-mu-relationships-empty-string-vs-null-store-key-4": {
-  "hash": "029016d5c3ffb3f0d2cf5317e5a322e36c4b6e9d",
+  "hash": "cd3ae2e215f9152e7af46762683dc329a054c593",
   "error": "Join paths are expected to form a tree, but the table '<oii>Store</oii>' has two join paths to table '<oii>Store</oii>': <oii>'Store'</oii> and <oii>'Store'->'Sales'->'Store'</oii>."
  },
  "adv-mu-relationships-null-store-key-meets-null-store-key-1": {

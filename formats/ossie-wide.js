@@ -61,10 +61,14 @@ function index(doc) {
     });
   }
   const metrics = new Map((doc.metrics ?? []).map(m => [lc(m.name), m]));
-  // A step from the many side to the one side; a relationship of a dataset to itself is none.
-  const steps = (doc.relationships ?? []).filter(r => lc(r.from) !== lc(r.to)).map(r => ({
-    from: lc(r.from), to: lc(r.to), on: (r.from_columns ?? []).map((c, i) => [c, (r.to_columns ?? [])[i]]),
-  }));
+  // A step from the many side to the one side, as its cardinality says (stated from `from` to
+  // `to`, ManyToOne when absent): ManyToOne from `from`, OneToMany from `to`, OneToOne both
+  // ways (Section 4). A relationship of a dataset to itself is none.
+  const steps = (doc.relationships ?? []).filter(r => lc(r.from) !== lc(r.to)).flatMap(r => {
+    const on = (r.from_columns ?? []).map((c, i) => [c, (r.to_columns ?? [])[i]]);
+    const ahead = { from: lc(r.from), to: lc(r.to), on }, back = { from: lc(r.to), to: lc(r.from), on: on.map(([a, b]) => [b, a]) };
+    return r.cardinality === 'OneToMany' ? [back] : r.cardinality === 'OneToOne' ? [ahead, back] : [ahead];
+  });
   return { datasets, metrics, steps };
 }
 const sqlOf = m => m?.expression?.sql ?? (m?.expression?.dialects ?? []).find(d => /^(OSSIE_SQL_2026|ANSI_SQL)$/i.test(d.dialect))?.expression ?? null;

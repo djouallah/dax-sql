@@ -247,12 +247,14 @@ export function tmslToOssie(bim, name = 'model', { source = () => null } = {}) {
     const left = {};
     if (r.isActive === false) left.isActive = false;
     if (r.crossFilteringBehavior === 'bothDirections') left.crossFilteringBehavior = r.crossFilteringBehavior;
-    if (r.fromCardinality != null && r.fromCardinality !== 'many') left.fromCardinality = r.fromCardinality;
-    if (r.toCardinality != null && r.toCardinality !== 'one') left.toCardinality = r.toCardinality;
+    // One to one is Ossie's OneToOne; many to many it has no value for (kept as Power BI's).
+    const oneToOne = r.fromCardinality === 'one' && (r.toCardinality ?? 'one') === 'one';
+    if (!oneToOne && r.fromCardinality != null && r.fromCardinality !== 'many') left.fromCardinality = r.fromCardinality;
+    if (!oneToOne && r.toCardinality != null && r.toCardinality !== 'one') left.toCardinality = r.toCardinality;
     if (r.relyOnReferentialIntegrity === true) left.relyOnReferentialIntegrity = true;
     if (r.securityFilteringBehavior != null && r.securityFilteringBehavior !== 'oneDirection') left.securityFilteringBehavior = r.securityFilteringBehavior;
     if (r.joinOnDateBehavior != null) left.joinOnDateBehavior = r.joinOnDateBehavior;
-    return { name: r.name ?? `rel${i}`, from: r.fromTable, to: r.toTable, from_columns: [r.fromColumn], to_columns: [r.toColumn], ...ext(left) };
+    return { name: r.name ?? `rel${i}`, from: r.fromTable, to: r.toTable, from_columns: [r.fromColumn], to_columns: [r.toColumn], ...(oneToOne ? { cardinality: 'OneToOne' } : {}), ...ext(left) };
   });
 
   // The model's own: how its tables are stored and where (the Direct Lake expression a
@@ -286,6 +288,16 @@ const sqlOf = o => o.expression?.sql
   ?? o.expression?.dialects?.find(d => d.dialect === 'OSSIE_SQL_2026' || d.dialect === 'ANSI_SQL')?.expression;
 // Back: what the core says, and the extension over it; a property it holds as null is one
 // the TMSL did not have.
+// A relationship's Power BI sides: its many side from, its one side to. Ossie states its
+// cardinality from `from` to `to` (ManyToOne when absent): OneToMany swaps the sides, OneToOne
+// is one on both (a cardinality of its own in the Power BI extension wins, as powerBi(r) is
+// spread after).
+const side = r => {
+  const ahead = { fromTable: r.from, fromColumn: r.from_columns[0], toTable: r.to, toColumn: r.to_columns[0] };
+  if (r.cardinality === 'OneToMany') return { fromTable: r.to, fromColumn: r.to_columns[0], toTable: r.from, toColumn: r.from_columns[0] };
+  if (r.cardinality === 'OneToOne') return { ...ahead, fromCardinality: 'one', toCardinality: 'one' };
+  return ahead;
+};
 const tmsl = (core, extra) => Object.fromEntries(Object.entries({ ...core, ...extra }).filter(([, v]) => v !== null && v !== undefined));
 // The last dot of a dotted name that is not inside "quotes", or -1.
 function lastDot(name) {
@@ -410,7 +422,7 @@ export function ossieToTmsl(doc, { onSkip = () => {}, catalog = null, columnsOf 
   }
   const relationships = doc.relationships?.map(r => {
     if (r.from_columns.length !== 1 || r.to_columns.length !== 1) throw new Error(`relationship '${r.name}': TMSL joins one column`);
-    return tmsl({ name: r.name, fromTable: r.from, fromColumn: r.from_columns[0], toTable: r.to, toColumn: r.to_columns[0] }, powerBi(r));
+    return tmsl({ name: r.name, ...side(r) }, powerBi(r));
   });
   // A Power BI model (V3), which Power BI imports from JSON, unless the extension says otherwise.
   return tmsl({
@@ -676,8 +688,10 @@ function fabricView(input, { onSkip, catalog, columnsOf }) {
       measures: view.metrics.map(({ m, dax: code }) => tmsl({ name: String(m.name), description: m.description, expression: code }, {})) });
   }
   const nameOf = n => view.kept.get(lc(n)).name;
-  const relationships = view.relationships.map(r => ({ name: String(r.name), fromTable: nameOf(r.from), fromColumn: String(r.from_columns[0]),
-    toTable: nameOf(r.to), toColumn: String(r.to_columns[0]) }));
+  const relationships = view.relationships.map(r => {
+    const t = side(r);
+    return { name: String(r.name), ...t, fromTable: nameOf(t.fromTable), toTable: nameOf(t.toTable), fromColumn: String(t.fromColumn), toColumn: String(t.toColumn) };
+  });
   return tmsl({
     name: view.name,
     compatibilityLevel: 1604,

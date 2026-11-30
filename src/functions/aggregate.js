@@ -311,8 +311,12 @@ function rankX(c, args, env) {
   const value = same(args[2] && args[2].k !== 'empty' ? c.scalar(args[2], env) : c.scalar(args[1], env));
   const desc = isDesc(args[3], true);
   const dense = args[4] && args[4].k === 'name' && args[4].name.toUpperCase() === 'DENSE';
-  const ahead = ir.op(desc ? 'gt' : 'lt', arg, value);
-  const fallback = rankCount(arg, value, src, row, ahead, dense);
+  // Text ranks a blank before "" (Power BI's): they compare equal, but are two values.
+  const text = arg.t === 'string' && value.t === 'string';
+  const blankOf = x => ir.fn('isblank', [x], 'bool', { nn: true }), empty = x => ir.op('and', ir.op('not', blankOf(x)), ir.op('eq', x, ir.lit('', 'string')));
+  const ahead = !text ? ir.op(desc ? 'gt' : 'lt', arg, value)
+    : ir.op('or', ir.op(desc ? 'gt' : 'lt', arg, value), desc ? ir.op('and', empty(arg), blankOf(value)) : ir.op('and', blankOf(arg), empty(value)));
+  const fallback = rankCount(arg, value, src, row, ahead, dense, text);
   const w = byWindow(c, args, env);
   if (w) return { k: 'rankw', ...w, expr: value, all: src, desc, dense, fallback, t: 'int', nn: true };
   return pruned(c, args, env, value, desc, dense, same, src, row) ?? fallback;
@@ -451,13 +455,14 @@ function byWindow(c, args, env) {
   return { keyRow: kr, key: on[0].val.ref };
 }
 
-function rankCount(arg, value, src, row, ahead, dense) {
+function rankCount(arg, value, src, row, ahead, dense, text = false) {
   if (!dense) return ir.op('add', ir.agg('count0', src, row, ir.kase([[ahead, ir.lit(1)]], ir.BLANK, 'int'), 'int'), ir.lit(1));
   // DENSE: the distinct values ahead. RANKX compares a blank as its type's default (0, ""),
   // so a blank and the default are one value: the other values ahead counted apart, and one
   // more when a blank or the default is ahead (ascending, it is ahead of every positive
   // value), though a distinct count of SQL would leave the blank out.
-  const isDefault = ir.op('eq', arg, ir.BLANK);
+  // (Text: a blank only, "" a value of its own.)
+  const isDefault = text ? ir.fn('isblank', [arg], 'bool', { nn: true }) : ir.op('eq', arg, ir.BLANK);
   const distinct = ir.agg('dcount0', src, row, ir.kase([[ir.op('and', ahead, ir.op('not', isDefault)), arg]], ir.BLANK, arg.t), 'int');
   const defaultAhead = ir.agg('count0', src, row, ir.kase([[ir.op('and', ahead, isDefault), ir.lit(1)]], ir.BLANK, 'int'), 'int');
   const blank = ir.kase([[ir.op('gt', defaultAhead, ir.lit(0)), ir.lit(1)]], ir.lit(0), 'int');

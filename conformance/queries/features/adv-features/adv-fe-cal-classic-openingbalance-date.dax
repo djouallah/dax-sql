@@ -1,0 +1,9 @@
+// note: probe: the date OPENINGBALANCEMONTH, QUARTER and YEAR evaluate at on the sparse 'Date' table (no 2024-01-31, no November 2024): the day before the period, the last date of the period before, or the last date before the period
+EVALUATE
+	SUMMARIZECOLUMNS(
+		'Date'[Month],
+		"month", OPENINGBALANCEMONTH(MAX('Date'[Date]), 'Date'[Date]),
+		"quarter", OPENINGBALANCEQUARTER(MAX('Date'[Date]), 'Date'[Date]),
+		"year", OPENINGBALANCEYEAR(MAX('Date'[Date]), 'Date'[Date])
+	)
+ORDER BY 'Date'[Month]

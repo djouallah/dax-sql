@@ -1,4 +1,5 @@
 // note: column-based FIRSTDATE, LASTDATE, STARTOFYEAR and ENDOFMONTH over Edge's dates from March 1900, 9999-12-31 among them (with the older ones, an invalid numeric representation of a date)
+// expect: error
 EVALUATE
 	ROW(
 		"first", CALCULATE(FIRSTDATE(Edge[Old Date]), Edge[Id] IN {7, 8, 9}),

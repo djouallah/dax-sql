@@ -1,0 +1,2 @@
+// note: MOD of 2^42 by 7: the size MOD takes (2^40 answers, 1E13 raises)
+EVALUATE ROW("m", MOD(4398046511104, 7))

@@ -1,4 +1,5 @@
 // note: whether INDEX and WINDOW take the blanks argument FIRST or LAST (OFFSET's FIRST over a measure is an error; RANK takes them)
+// expect: error
 EVALUATE ADDCOLUMNS(VALUES(Product[Color]),
     "index", MAXX(INDEX(1, ALL(Product[Color]), ORDERBY([Sales Amount], DESC), LAST), Product[Color]),
     "window", COUNTROWS(WINDOW(1, ABS, 0, REL, ALL(Product[Color]), ORDERBY([Sales Amount], DESC), FIRST)))

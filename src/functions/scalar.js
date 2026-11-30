@@ -350,10 +350,14 @@ const gcdLcm = name => (c, args, env) => {
   const v = a.slice(1).reduce((p, q) => ir.fn(`dax_${name.toLowerCase()}`, [p, q], 'int', { nn: true }), a[0]);
   return guard(name, bad, v);
 };
-// RANDBETWEEN(bottom, top): a whole number from bottom to top.
+// RANDBETWEEN(bottom, top): a whole number from bottom to top, the bottom rounded up and the top
+// down; none between them (1.2 to 1.8, 5 to 1) is DAX's error, which IFERROR does not catch
+// (Power BI's: adv-ty-randbetween-fraction).
 function randBetween(c, args, env) {
   if (args.length < 2) throw semantic('RANDBETWEEN needs 2 argument(s)');
-  return ir.fn('dax_randbetween', [s(c, args[0], env), s(c, args[1], env)], 'int', { strict: true });
+  const lo = ir.fn('ceiling', [s(c, args[0], env)], 'double', { strict: true }), hi = ir.fn('floor', [s(c, args[1], env)], 'double', { strict: true });
+  const none = { ...ir.fn('error', [ir.lit("An argument of function 'RANDBETWEEN' has the wrong data type or the result is too large or too small", 'string')], 'int'), escapes: true };
+  return ir.kase([[ir.op('gt', lo, hi), none]], ir.fn('dax_randbetween', [lo, hi], 'int', { strict: true }), 'int');
 }
 function error(c, args, env) { return ir.fn('error', [s(c, args[0], env)], 'variant'); }
 // A value DAX's function has no result for (a square root of a negative number, a logarithm

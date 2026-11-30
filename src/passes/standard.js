@@ -429,7 +429,7 @@ function holdsError(e, met = new Set()) {
 }
 function split(e) {
   if (!e || typeof e !== 'object' || e.k === 'lit' || e.k === 'ref') return { v: e, err: FALSE };
-  if (isError(e)) return { v: lit(null, e.t), err: TRUE };
+  if (isError(e)) return e.escapes ? { v: e, err: FALSE } : { v: lit(null, e.t), err: TRUE };
   if (e.k === 'case') {
     const w = [], errs = [];
     for (const [c, val] of e.w) {
@@ -579,7 +579,8 @@ function fn(x) {
   switch (x.name) {
     case 'isblank': return cond('isnull', [p]);
     // DAX's ERROR: the query fails with its message.
-    case 'error': return call('error', [T(0)], x.t === 'variant' ? 'string' : x.t);
+    // (escapes: an error IFERROR and ISERROR do not catch, as Power BI's does not: tryOf.)
+    case 'error': { const e = call('error', [T(0)], x.t === 'variant' ? 'string' : x.t); if (x.escapes) e.escapes = true; return e; }
     // The date and time the query runs at (Substrait's execution context: its current date, its
     // current timestamp in the session's zone or in UTC), each named, as each engine has its own.
     case 'today': case 'now': case 'utctoday': case 'utcnow': return call(x.name, [], 'datetime', true);

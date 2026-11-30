@@ -1,0 +1,2 @@
+// note: STDEV.P over one row (the probe of adv-fn-stdev-var-small)
+EVALUATE ROW("p", CALCULATE(STDEV.P(Sales[Amount]), Sales[ProductKey] = 2, 'Date'[Year] = 2023))

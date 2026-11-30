@@ -1,0 +1,2 @@
+// note: VARX.S of a measure over customers, some blank (the probe of adv-fn-stdev-var-small)
+EVALUATE ROW("varxs", VARX.S(Customer, [Quantity]))

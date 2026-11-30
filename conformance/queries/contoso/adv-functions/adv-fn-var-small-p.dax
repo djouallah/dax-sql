@@ -1,0 +1,2 @@
+// note: VAR.P of a column (the probe of adv-fn-stdev-var-small)
+EVALUATE ROW("varp", VAR.P(Sales[Qty]))

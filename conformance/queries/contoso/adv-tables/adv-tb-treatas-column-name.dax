@@ -1,0 +1,2 @@
+// note: the name of a TREATAS table's column: that of the table given ([Value]), or of the column it is treated as (Product[Color])
+EVALUATE TREATAS({"Red", "Blue"}, Product[Color])

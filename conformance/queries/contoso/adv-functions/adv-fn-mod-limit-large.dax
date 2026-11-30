@@ -1,0 +1,2 @@
+// note: MOD of 1E10 by 7: the size MOD takes
+EVALUATE ROW("m", MOD(1E10, 7))

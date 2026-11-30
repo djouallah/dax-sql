@@ -1,0 +1,2 @@
+// note: VAR.S over rows of one value, inside IFERROR (the probe of adv-fn-stdev-var-small)
+EVALUATE ROW("vars", IFERROR(CALCULATE(VAR.S(Sales[Qty]), Sales[Qty] = 5), -1))

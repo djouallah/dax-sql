@@ -1,0 +1,2 @@
+// note: MOD of -939524096 by 7, and of 939524096 by -7: the size MOD takes, by sign
+EVALUATE ROW("a", IFERROR(MOD(-939524096, 7), -1), "b", IFERROR(MOD(939524096, -7), -1))

@@ -1,0 +1,2 @@
+// note: MOD(2^27 - 1, 1) and MOD(2^27, 1): the size MOD takes
+EVALUATE ROW("a", IFERROR(MOD(134217727, 1), -1), "b", IFERROR(MOD(134217728, 1), -1))

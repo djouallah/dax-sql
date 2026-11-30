@@ -1,0 +1,3 @@
+// note: the names of a TREATAS table's columns, and of a CROSSJOIN of two of them: those of the table given, or of the columns it is treated as
+EVALUATE CROSSJOIN(TREATAS({"Red", "Blue"}, Product[Color]), TREATAS({2024}, 'Date'[Year]))
+ORDER BY Product[Color]

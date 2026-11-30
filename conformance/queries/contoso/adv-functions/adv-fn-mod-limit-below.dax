@@ -1,0 +1,2 @@
+// note: MOD of a quotient just below 2^27 (939524095 / 7): the size MOD takes
+EVALUATE ROW("m", MOD(939524095, 7))

@@ -6,6 +6,7 @@ import { Ctx } from '../context.js';
 import { isDateKey } from '../model.js';
 import { semantic, unsupported } from '../errors.js';
 import { isDesc, filtersTable } from './aggregate.js';
+import { parseExpression } from '../parser.js';
 
 const lc = s => String(s).toLowerCase();
 const isModelTableName = (c, ast, env) => ast.k === 'name' && !env.vars.has(lc(ast.name)) && !env.queryTables.has(lc(ast.name)) && c.model.hasTable(ast.name);
@@ -237,6 +238,32 @@ function groupBy(c, args, env) {
 function currentGroup(c, args, env) {
   if (!env.currentGroup) throw semantic('CURRENTGROUP() is only valid inside GROUPBY');
   return { k: 'currentgroup', cols: env.currentGroup.src.cols, group: env.currentGroup };
+}
+
+// SAMPLE(n, table, order, [ASC|DESC], ...): the table's rows numbered in that order (ROWNUMBER), the
+// first, the last and those evenly between kept: positions ROUND(1 + k (N - 1) / (n - 1)), k from 0
+// to n - 1 (Power BI's answers: 5 of 12 are 1, 4, 7, 9, 12); all of them when n >= N.
+function sample(c, args, env) {
+  if (args.length < 2) throw semantic('SAMPLE(n, table, orderBy, [order], ...)');
+  const size = c.scalar(args[0], env);
+  if (size.k === 'lit' && typeof size.v === 'number' && size.v < 0) throw semantic('SAMPLE function can only be used with a non-negative sample size argument');
+  const order = [];
+  for (let i = 2; i < args.length;) {
+    const dir = args[i + 1]?.k === 'name' && ['ASC', 'DESC'].includes(args[i + 1].name.toUpperCase()) ? args[i + 1].name.toUpperCase() : 'ASC';
+    order.push({ ast: args[i], dir });
+    i += args[i + 1]?.k === 'name' && ['ASC', 'DESC'].includes(args[i + 1].name.toUpperCase()) ? 2 : 1;
+  }
+  const by = order.length ? `ORDERBY(${order.map((o, i) => `__sample_o${i}, ${o.dir}`).join(', ')})` : '';
+  const text = `VAR __sample_rows = COUNTROWS(__sample_t) VAR __sample_s = DIVIDE(__sample_rows - 1, __sample_n - 1)
+    RETURN FILTER(__sample_t, VAR __sample_i = ROWNUMBER(__sample_t${by ? `, ${by}` : ''})
+      VAR __sample_k = ROUNDDOWN(DIVIDE(__sample_i - 1, __sample_s), 0)
+      RETURN __sample_rows <= __sample_n || __sample_i = 1 && __sample_n >= 1
+        || __sample_n > 1 && (ROUND(1 + __sample_k * __sample_s, 0) = __sample_i || ROUND(1 + (__sample_k + 1) * __sample_s, 0) = __sample_i))`;
+  const vars = new Map(env.vars);
+  vars.set('__sample_t', { ast: args[1], env });
+  vars.set('__sample_n', { ast: args[0], env });
+  order.forEach((o, i) => vars.set(`__sample_o${i}`, { ast: o.ast, env, lazy: true }));
+  return c.table(parseExpression(text), { ...env, vars });
 }
 
 function topN(c, args, env) {
@@ -794,7 +821,7 @@ export const table = {
   ALL: all, ALLNOBLANKROW: all, ALLEXCEPT: allExcept, ALLSELECTED: allSelected, ALLCROSSFILTERED: all,
   VALUES: valuesFn, DISTINCT: valuesFn, CALCULATETABLE: calculateTable, RELATEDTABLE: relatedTable,
   FILTER: filterFn, ADDCOLUMNS: addColumns, SELECTCOLUMNS: selectColumns, SUMMARIZE: summarize, GROUPBY: groupBy,
-  CURRENTGROUP: currentGroup, SUMMARIZECOLUMNS: summarizeColumns, TOPN: topN, CROSSJOIN: crossJoin,
+  CURRENTGROUP: currentGroup, SUMMARIZECOLUMNS: summarizeColumns, TOPN: topN, SAMPLE: sample, CROSSJOIN: crossJoin,
   UNION: setOp('union'), INTERSECT: setOp('intersect'), EXCEPT: setOp('except'),
   GENERATE: generate(false), GENERATEALL: generate(true), ROW: rowFn, DATATABLE: dataTable,
   GENERATESERIES: series, CALENDAR: calendar, TREATAS: treatAs, KEEPFILTERS: keepFiltersTable, FILTERS: filters,

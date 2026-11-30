@@ -7,9 +7,9 @@ name: Stable
 #   substrait    every query's plan, a valid Substrait plan that comes back the same
 #   speed        the suite timed against the stable commit on one runner (bench.mjs): no more
 #                than 10% slower in all, no query 1.5 times as slow
-#   scale        the tpcds queries at TPC-DS SF1 by this compiler and by the stable commit's: no
-#                query that runs in under 90 s at the stable commit may fail or pass 120 s now (a
-#                timeout is a query's error; the margin keeps two runners' speeds apart)
+#   scale        the tpcds queries at TPC-DS SF1 by the stable commit's compiler and by this one,
+#                on one runner, 30 s a query at most (a timeout is the query's error): no query that
+#                runs at stable may fail now, or take more than twice as long and 1 s more
 #   conformance  the suite on DuckDB by this commit and by the stable commit's compiler, against
 #                the same queries and Power BI answers, plain and with the facts a host passes
 #                (orphans known): no query the stable commit matches may stop matching or be
@@ -93,10 +93,7 @@ jobs:
 
   scale:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
-    strategy:
-      matrix:
-        compiler: [this, stable]
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
@@ -114,23 +111,22 @@ jobs:
           key: tpcds-sf1-${{ hashFiles('conformance/tools/tpcds/scale.mjs', 'conformance/models/tpcds/model.bim') }}
       - if: steps.cache.outputs.cache-hit != 'true'
         run: node conformance/tools/tpcds/scale.mjs 1 "$RUNNER_TEMP/tpcds/tpcds.duckdb" --model-dir "$RUNNER_TEMP/tpcds/model"
-      - name: The compiler
-        id: dir
+      # Both compilers on this one runner, one after the other: their times are comparable.
+      - name: The stable commit's compiler, then this one's
         run: |
-          set -euo pipefail
-          if [ "${{ matrix.compiler }}" = stable ] && git rev-parse --verify -q origin/stable >/dev/null; then
+          set -uo pipefail
+          run() { node conformance/tools/tpcds/scale-run.mjs "$RUNNER_TEMP/tpcds/tpcds.duckdb" --no-agree --timeout 30 "$@" > /dev/null || true; }
+          if git rev-parse --verify -q origin/stable >/dev/null; then
             git worktree add --detach "$RUNNER_TEMP/compiler" origin/stable
             (cd "$RUNNER_TEMP/compiler" && npm ci --no-audit --no-fund)
-            echo "args=--compiler $RUNNER_TEMP/compiler" >> "$GITHUB_OUTPUT"
-          else
-            echo "args=" >> "$GITHUB_OUTPUT"
+            run --compiler "$RUNNER_TEMP/compiler" --report "$RUNNER_TEMP/scale-stable.json"
           fi
-      - run: |
-          node conformance/tools/tpcds/scale-run.mjs "$RUNNER_TEMP/tpcds/tpcds.duckdb" --no-agree --timeout 120 ${{ steps.dir.outputs.args }}             --report "$RUNNER_TEMP/scale-${{ matrix.compiler }}.json" > /dev/null || true
+          run --report "$RUNNER_TEMP/scale-this.json"
+          [ -f "$RUNNER_TEMP/scale-stable.json" ] || cp "$RUNNER_TEMP/scale-this.json" "$RUNNER_TEMP/scale-stable.json"
       - uses: actions/upload-artifact@v4
         with:
-          name: scale-${{ matrix.compiler }}
-          path: ${{ runner.temp }}/scale-${{ matrix.compiler }}.json
+          name: scale
+          path: ${{ runner.temp }}/scale-*.json
 
   conformance:
     runs-on: ubuntu-latest
@@ -186,8 +182,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/download-artifact@v4
         with:
-          pattern: scale-*
-          merge-multiple: true
+          name: scale
           path: ${{ runner.temp }}/scale
       - uses: actions/download-artifact@v4
         with:
@@ -229,14 +224,19 @@ jobs:
             if (!sNow || !sBase || needs.scale.result !== "success") {
               out.push(`| scale | ${needs.scale.result}: no SF1 results |`); fail.push("scale");
             } else {
-              // (A timeout is the query's error: scale-run sets error to "timeout (120 s)".)
+              // (A timeout is the query's error: scale-run sets error to "timeout (30 s)".) Both on one
+              // runner: a query that ran at stable fails now, or takes more than twice as long and 1 s more.
               const bad = r => !!(r.error || r.compileError);
-              const sound = new Map(sBase.filter(r => !bad(r) && r.ms < 90000).map(r => [r.id, r.ms]));
-              const ids = new Set(sNow.map(r => r.id));
-              const missing = [...sound.keys()].filter(id => !ids.has(id));
-              const lost = [...sNow.filter(r => bad(r) && sound.has(r.id)).map(r => `${r.id}: ${r.error ?? r.compileError} (stable: ${sound.get(r.id)} ms)`), ...missing.map(id => `${id}: missing from this commit's report`)];
+              const sound = new Map(sBase.filter(r => !bad(r)).map(r => [r.id, r.ms]));
+              const byId = new Map(sNow.map(r => [r.id, r]));
+              const lost = [...sound].flatMap(([id, ms]) => {
+                const r = byId.get(id);
+                if (!r) return [`${id}: missing from this commit's report`];
+                if (bad(r)) return [`${id}: ${r.error ?? r.compileError} (stable: ${ms} ms)`];
+                return r.ms > 2 * ms && r.ms - ms > 1000 ? [`${id}: ${r.ms} ms (stable: ${ms} ms)`] : [];
+              });
               const failing = sNow.filter(bad).length;
-              out.push(`| scale | SF1: ${sNow.length - failing} of ${sNow.length} run within 120 s (stable: ${sBase.length - sBase.filter(bad).length}); ${lost.length} regressed |`);
+              out.push(`| scale | SF1: ${sNow.length - failing} of ${sNow.length} run within 30 s (stable: ${sBase.length - sBase.filter(bad).length}); ${lost.length} regressed |`);
               if (lost.length) { fail.push("scale"); lines.push("", "Regressed at SF1 (ran at the stable commit, not now):", ...lost.map(x => `- ${x}`)); }
             }
             const verdict = fail.length ? `stable stays: ${fail.join(", ")} failed` : "stable moves to this commit";

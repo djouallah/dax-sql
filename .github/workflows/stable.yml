@@ -9,7 +9,8 @@ name: Stable
 #                than 10% slower in all, no query 1.5 times as slow
 #   scale        the tpcds queries at TPC-DS SF1 by the stable commit's compiler and by this one,
 #                on one runner, 30 s a query at most (a timeout is the query's error): no query that
-#                runs at stable may fail now, or take more than twice as long and 1 s more
+#                runs at stable may fail now, or take more than twice as long and 1 s more. A query
+#                that already took over 30 s (or failed) at stable is not protected
 #   conformance  the suite on DuckDB by this commit and by the stable commit's compiler, against
 #                the same queries and Power BI answers, plain and with the facts a host passes
 #                (orphans known): no query the stable commit matches may stop matching or be
@@ -209,7 +210,10 @@ jobs:
           if git rev-parse --verify -q origin/stable >/dev/null; then
             git worktree add --detach "$RUNNER_TEMP/stable-src" origin/stable >/dev/null 2>&1
             (cd "$RUNNER_TEMP/stable-src" && npm ci --no-audit --no-fund >/dev/null)
-            node conformance/tools/contract.mjs "$RUNNER_TEMP/stable-src" > "$RUNNER_TEMP/contract/contract-stable.json"
+            if ! node conformance/tools/contract.mjs "$RUNNER_TEMP/stable-src" > "$RUNNER_TEMP/contract/contract-stable.json" 2> "$RUNNER_TEMP/contract/error.txt"; then
+              rm -f "$RUNNER_TEMP/contract/contract-stable.json"
+              { echo "### contract.mjs could not load the stable commit $(git rev-parse --short origin/stable); stable stays"; echo '```'; tail -5 "$RUNNER_TEMP/contract/error.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            fi
           else
             cp "$RUNNER_TEMP/contract/contract-this.json" "$RUNNER_TEMP/contract/contract-stable.json"
           fi

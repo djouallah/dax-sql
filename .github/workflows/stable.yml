@@ -1,35 +1,97 @@
 name: Stable
 
-# The `stable` branch: the latest commit of main that CI vouches for (conformance/tools/stable.mjs
-# says what that takes: Test and Ossie green, Conformance's substrait and agree jobs green, the
-# DuckDB suite losing no query stable matched). A project depending on dax-sql follows `stable`,
-# not main. Run when a Conformance run on main ends, or by hand for a commit of main.
+# Run by hand, on main. Every check in one run, each against the commit `stable` is at, and one
+# answer: `stable` moves to this commit only when all of them pass.
+#   test         the unit tests (npm test)
+#   ossie        the Ossie dax-sql writes, by Ossie's own tools (ossie.yml)
+#   substrait    every query's plan, a valid Substrait plan that comes back the same
+#   speed        the suite timed against the stable commit on one runner (bench.mjs): no more
+#                than 10% slower in all, no query 1.5 times as slow
+#   scale        the tpcds queries at TPC-DS SF1, none failing or past 120 s (scale.yml)
+#   conformance  the suite on DuckDB by this commit and by the stable commit's compiler, against
+#                the same queries and Power BI answers: no query the stable commit matches may
+#                stop matching. Full conformance is not asked; no regression is.
+# The baseline is computed in this run from the stable commit, not read from an earlier run.
 
 on:
-  workflow_run:
-    workflows: [Conformance]
-    types: [completed]
-    branches: [main]
   workflow_dispatch:
-    inputs:
-      sha:
-        description: "A commit of main (its Conformance run is the latest one on it)"
-        required: true
 
 permissions:
   contents: write   # pushes stable
-  actions: read     # reads the runs and their reports
 
-# One at a time, in order: stable only moves forward.
 concurrency:
   group: stable
   cancel-in-progress: false
 
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
 jobs:
-  stable:
-    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion != 'cancelled')
+  test:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+
+  ossie:
+    uses: ./.github/workflows/ossie.yml
+
+  substrait:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q grpcio-tools pyyaml
+      - run: git clone -q --depth 1 https://github.com/substrait-io/substrait "$RUNNER_TEMP/substrait"
+      - run: node --max-old-space-size=12288 conformance/tools/substrait-plans.mjs "$RUNNER_TEMP/plans"
+      - run: python conformance/tools/substrait_check.py "$RUNNER_TEMP/substrait" "$RUNNER_TEMP/plans"
+
+  speed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          path: head
+      - name: The stable commit, beside this one
+        run: |
+          set -euo pipefail
+          base=$(git -C head rev-parse --verify -q origin/stable || git -C head rev-parse HEAD~1)
+          git -C head worktree add --detach ../base "$base"
+          echo "Against $(git -C base log -1 --format='%h %s')" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm ci --no-audit --no-fund
+        working-directory: head
+      - run: npm ci --no-audit --no-fund
+        working-directory: base
+      - run: node conformance/engines/dax-sql/bench.mjs ../base . --rounds 3
+        working-directory: head
+
+  scale:
+    uses: ./.github/workflows/scale.yml
+
+  conformance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      matrix:
+        compiler: [this, stable]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,18 +99,80 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-      - name: Move stable, if this commit earns it
-        env:
-          GH_TOKEN: ${{ github.token }}
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      # The stable commit's compiler (its src/ and node_modules), run by this commit's runner and
+      # adapter on this commit's queries and Power BI answers: the same test for both.
+      - name: The compiler
+        id: dir
         run: |
           set -euo pipefail
-          if [ "${{ github.event_name }}" = workflow_dispatch ]; then
-            sha="${{ inputs.sha }}"
-            run=$(gh run list -R "$GITHUB_REPOSITORY" -w Conformance --commit "$sha" --status completed -L 1 --json databaseId --jq '.[0].databaseId')
+          if [ "${{ matrix.compiler }}" = stable ] && git rev-parse --verify -q origin/stable >/dev/null; then
+            git worktree add --detach "$RUNNER_TEMP/compiler" origin/stable
+            (cd "$RUNNER_TEMP/compiler" && npm ci --no-audit --no-fund)
+            echo "dir=$RUNNER_TEMP/compiler" >> "$GITHUB_OUTPUT"
+            echo "sha=$(git rev-parse origin/stable)" >> "$GITHUB_OUTPUT"
           else
-            sha="${{ github.event.workflow_run.head_sha }}"
-            run="${{ github.event.workflow_run.id }}"
+            echo "dir=." >> "$GITHUB_OUTPUT"
+            echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          node conformance/tools/stable.mjs "$sha" "$run"
+      - name: The suite on DuckDB
+        run: |
+          node conformance/runner/run.mjs --adapter "node conformance/engines/dax-sql/adapter.mjs ${{ steps.dir.outputs.dir }}" \
+            --report "$RUNNER_TEMP/${{ matrix.compiler }}.json" > /dev/null || true
+          node -e 'const r = require(process.argv[1]); r.sha = process.argv[2]; require("fs").writeFileSync(process.argv[1], JSON.stringify(r))' \
+            "$RUNNER_TEMP/${{ matrix.compiler }}.json" "${{ steps.dir.outputs.sha }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: suite-${{ matrix.compiler }}
+          path: ${{ runner.temp }}/${{ matrix.compiler }}.json
+
+  stable:
+    needs: [test, ossie, substrait, speed, scale, conformance]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: suite-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/suite
+      - name: The answer
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          set -euo pipefail
+          node -e '
+            const fs = require("fs");
+            const needs = JSON.parse(process.env.RESULTS), out = [], fail = [];
+            for (const [job, r] of Object.entries(needs)) {
+              if (job === "conformance") continue;
+              out.push(`| ${job} | ${r.result} |`);
+              if (r.result !== "success") fail.push(job);
+            }
+            const read = f => fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : null;
+            const now = read(process.argv[1] + "/this.json"), base = read(process.argv[1] + "/stable.json");
+            const lines = [];
+            if (!now || !base || needs.conformance.result !== "success") {
+              out.push(`| conformance | ${needs.conformance.result}: no suite results |`); fail.push("conformance");
+            } else {
+              const m = r => new Map(r.queries.map(q => [q.id, q.outcome]));
+              const a = m(base), b = m(now), count = x => [...x.values()].filter(o => o === "match").length;
+              const lost = [...a].filter(([id, o]) => o === "match" && b.get(id) !== "match").map(([id]) => id);
+              const gained = [...b].filter(([id, o]) => o === "match" && a.get(id) !== "match").length;
+              out.push(`| conformance | ${count(b)} of ${b.size} match (stable ${base.sha.slice(0, 7)}: ${count(a)}); ${gained} more, ${lost.length} regressed |`);
+              if (lost.length) { fail.push("conformance"); lines.push("", "Regressed (matched at the stable commit, not now):", ...lost.map(id => `- ${id}`)); }
+            }
+            const verdict = fail.length ? `stable stays: ${fail.join(", ")} failed` : "stable moves to this commit";
+            const text = [`### ${verdict}`, "", "| check | result |", "|---|---|", ...out, ...lines].join("\n");
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, text + "\n");
+            console.log(text);
+            process.exit(fail.length ? 1 : 0);
+          ' "$RUNNER_TEMP/suite"
+      - name: Move stable
+        run: |
+          git push origin HEAD:refs/heads/stable
+          echo "stable is $(git rev-parse --short HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"

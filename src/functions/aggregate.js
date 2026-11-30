@@ -117,6 +117,9 @@ function concatenateX(c, args, env) {
     const d = args[i + 1];
     order.push({ expr: c.scalar(args[i], inner), desc: !!d && isDesc(d, false) });
   }
+  // Values tied in the order (or with no order) joined in the order of the values, the same
+  // from one run to the next.
+  if (arg.k !== 'lit') order.push({ expr: arg, desc: false });
   const node = ir.agg('concat', src, row, arg, 'string', [delim]);
   node.order = order;
   return node;

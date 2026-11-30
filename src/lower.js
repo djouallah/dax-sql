@@ -107,7 +107,9 @@ export class Lowerer {
       cast: !by && cast && ir.isNum(c.t) ? (c.t === 'int' ? 'int' : 'double') : null,
     }));
     return {
-      plan: P.output(b.body(), items, keys.map((k, i) => ({ expr: k, desc: order[i].desc })), this.defs),
+      // Rows tied in the query's ORDER BY in the order of their columns' values, so that an answer
+      // is the same from one run to the next (an engine leaves ties in any order).
+      plan: P.output(b.body(), items, [...keys.map((k, i) => ({ expr: k, desc: order[i].desc })), ...(keys.length ? items.filter(it => it.expr.k !== 'lit').map(it => ({ expr: it.expr, desc: false })) : [])], this.defs),
       ordered: order.length > 0,
       columns: table.cols.map((c, i) => ({ name: outNames[i], dax: daxName(c), type: c.t, lineage: c.lineage ? `'${c.lineage.table.name}'[${c.lineage.name}]` : null })),
     };

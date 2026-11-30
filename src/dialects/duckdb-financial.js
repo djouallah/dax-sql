@@ -228,9 +228,10 @@ function interestAndOdd(name, stage) {
         SELECT coalesce(res, dep) FROM fin_amor ORDER BY n DESC LIMIT 1)`);
     }
     case 'ACCRINT': {
-      // Each coupon period from issue (or, calc_method FALSE, the first coupon) to settlement: a
-      // whole one 1, part of one its days over its normal length.
-      stage('CAST(12/nullif(freq,0) AS INTEGER) AS months_step, CASE WHEN calc=0 AND dt>fcoup THEN fcoup ELSE issue END AS st');
+      // Each coupon period from issue to settlement: a whole one 1, part of one its days over its
+      // normal length. calc_method changes nothing (Power BI: FALSE after the first coupon
+      // answers as TRUE, adv-fn-accrint-calc-method).
+      stage('CAST(12/nullif(freq,0) AS INTEGER) AS months_step, issue AS st');
       const part = `list_sum(list_transform(${periods('fcoup', `${reach('fcoup', 'st')}-1`, `${reach('fcoup', 'dt')}+2`)}, lambda q:
         CASE WHEN least(dt,q.b)<=greatest(st,q.a) THEN 0 WHEN q.a>=st AND q.b<=dt THEN 1
         ELSE ${span('greatest(st,q.a)', 'least(dt,q.b)')}/${normal('q.a', 'q.b')} END))`;

@@ -1,0 +1,2 @@
+// note: SUBSTITUTE with an instance number with a fraction: how it is made whole (1.5 is 2)
+EVALUATE ROW("2.5", SUBSTITUTE("aaaa", "a", "b", 2.5), "1.4", SUBSTITUTE("aaaa", "a", "b", 1.4), "3.5", SUBSTITUTE("aaaa", "a", "b", 3.5))

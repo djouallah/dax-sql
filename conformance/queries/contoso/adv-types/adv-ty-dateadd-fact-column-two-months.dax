@@ -1,0 +1,2 @@
+// note: DATEADD a month over the fact table's order dates of two months a year apart (February 2023, February 2024): each month moved, or the range between
+EVALUATE CALCULATETABLE(ROW("list", CONCATENATEX(DATEADD(Sales[OrderDate], 1, MONTH), FORMAT(Sales[OrderDate], "yyyy-mm-dd"), ",", Sales[OrderDate], ASC)), 'Date'[Year] * 100 + 'Date'[Month] IN {202302, 202402})

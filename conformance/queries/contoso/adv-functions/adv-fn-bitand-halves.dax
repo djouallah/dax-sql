@@ -1,0 +1,2 @@
+// note: BITAND of halves (BITAND(5.7, 3) is 2), and shifts by a count with a fraction or past 64
+EVALUATE ROW("2.5", IFERROR(BITAND(2.5, 7), -1), "3.5", IFERROR(BITAND(3.5, 7), -1), "l1.9", IFERROR(BITLSHIFT(1, 1.9), -1), "l65", IFERROR(BITLSHIFT(1, 65), -1), "r64", IFERROR(BITRSHIFT(-8, 64), -1), "l-65", IFERROR(BITLSHIFT(8, -65), -1))

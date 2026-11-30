@@ -1,7 +1,7 @@
 // note: a field parameter's fields column holds NAMEOF's text: matched against NAMEOF in a query, and the Month field (a sort-by column)
 EVALUATE
 	ROW(
-		"city", MAXX(FILTER(Axis, Axis[Axis Fields] = NAMEOF('Store'[City])), Axis[Axis]),
-		"month", MAXX(FILTER(Axis, Axis[Axis Fields] = NAMEOF('Date'[Month Name])), Axis[Axis Order]),
-		"text", MAXX(FILTER(Axis, Axis[Axis] = "Month"), Axis[Axis Fields])
+		"city", MAXX(FILTER('Axis', 'Axis'[Axis Fields] = NAMEOF('Store'[City])), 'Axis'[Axis]),
+		"month", MAXX(FILTER('Axis', 'Axis'[Axis Fields] = NAMEOF('Date'[Month Name])), 'Axis'[Axis Order]),
+		"text", MAXX(FILTER('Axis', 'Axis'[Axis] = "Month"), 'Axis'[Axis Fields])
 	)

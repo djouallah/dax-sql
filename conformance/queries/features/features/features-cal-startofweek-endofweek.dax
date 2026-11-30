@@ -2,7 +2,7 @@
 EVALUATE
 	ADDCOLUMNS(
 		VALUES('Date'[Week]),
-		"start", CALCULATE(STARTOFWEEK('ISO Week Calendar')),
-		"end", CALCULATE(ENDOFWEEK('ISO Week Calendar'))
+		"start", CALCULATE(MINX(STARTOFWEEK('ISO Week Calendar'), 'Date'[Date])),
+		"end", CALCULATE(MINX(ENDOFWEEK('ISO Week Calendar'), 'Date'[Date]))
 	)
 ORDER BY 'Date'[Week]

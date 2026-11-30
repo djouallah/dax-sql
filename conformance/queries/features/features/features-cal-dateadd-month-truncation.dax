@@ -3,7 +3,7 @@ EVALUATE
 	CALCULATETABLE(
 		ROW(
 			"anchored", CONCATENATEX(DATEADD('Gregorian Calendar', -1, MONTH, PRECISE, ANCHORED), FORMAT('Date'[Date], "mm-dd"), ",", 'Date'[Date], ASC),
-			"blank", CONCATENATEX(DATEADD('Gregorian Calendar', -1, MONTH, PRECISE, BLANK), FORMAT('Date'[Date], "mm-dd"), ",", 'Date'[Date], ASC)
+			"blank", CONCATENATEX(DATEADD('Gregorian Calendar', -1, MONTH, PRECISE, BLANKS), FORMAT('Date'[Date], "mm-dd"), ",", 'Date'[Date], ASC)
 		),
 		DATESBETWEEN('Date'[Date], DATE(2024, 3, 29), DATE(2024, 3, 31))
 	)

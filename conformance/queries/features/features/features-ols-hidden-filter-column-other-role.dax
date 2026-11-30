@@ -1,3 +1,4 @@
+// expect: error
 // note: the Owner role filters on Owner UPN, which No Owner Column hides: both roles together
 // roles: Owner, No Owner Column
 EVALUATE

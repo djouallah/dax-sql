@@ -1,7 +1,7 @@
 // note: the Axis column sorts by Axis Order: ORDER BY the column itself, TOPN on it, and CONCATENATEX in its order
 EVALUATE
 	ROW(
-		"by value", CONCATENATEX(Axis, Axis[Axis], ",", Axis[Axis], ASC),
-		"by order", CONCATENATEX(Axis, Axis[Axis], ",", Axis[Axis Order], ASC),
-		"top 2", CONCATENATEX(TOPN(2, VALUES(Axis[Axis]), Axis[Axis], ASC), Axis[Axis], ",", Axis[Axis], ASC)
+		"by value", CONCATENATEX('Axis', 'Axis'[Axis], ",", 'Axis'[Axis], ASC),
+		"by order", CONCATENATEX('Axis', 'Axis'[Axis], ",", 'Axis'[Axis Order], ASC),
+		"top 2", CONCATENATEX(TOPN(2, VALUES('Axis'[Axis]), 'Axis'[Axis], ASC), 'Axis'[Axis], ",", 'Axis'[Axis], ASC)
 	)

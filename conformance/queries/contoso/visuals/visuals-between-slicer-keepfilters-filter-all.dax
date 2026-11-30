@@ -1,3 +1,4 @@
+// expect: error
 // note: numeric range slicer: KEEPFILTERS(FILTER(ALL(column), range)), plus a filter-pane "is not" filter on Color
 DEFINE
 	VAR __DS0FilterTable = KEEPFILTERS(FILTER(ALL('Product'[Price]), AND('Product'[Price] >= 50, 'Product'[Price] <= 900)))

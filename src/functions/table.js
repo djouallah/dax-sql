@@ -528,14 +528,16 @@ function keepFiltersTable(c, args, env) { const t = c.table(args[0], env); retur
 function filters(c, args, env) { return filtersTable(c, c.modelColumn(args[0], env), env); }
 
 // FIRSTNONBLANK(T[c], expr): the first value of the column for which expr is not blank. The
-// column is its values in the filter context; a table of one column (FILTER(ALL(T[c]), ...))
-// is those values, the column its lineage.
+// column is its values in the filter context, the row contexts' turned into filters, as a time
+// intelligence function's column is (CALCULATETABLE(DISTINCT(T[c])): Power BI's, by year in
+// ADDCOLUMNS(VALUES('Date'[Year]), ...), is that year's); a table of one column
+// (FILTER(ALL(T[c]), ...)) is those values, the column its lineage.
 function nonBlank(fn) {
   return (c, args, env) => {
     let col, src;
     if (args[0].k === 'col') {
       col = c.modelColumn(args[0], env);
-      src = ir.values(col.table, env.ctx, [col], (tb, ctx) => c.scan(tb, ctx));
+      src = ir.values(col.table, c.transition(env), [col], (tb, ctx) => c.scan(tb, ctx));
     } else {
       src = c.table(args[0], env);
       col = src.cols.length === 1 ? src.cols[0].lineage : null;

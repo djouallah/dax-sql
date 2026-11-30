@@ -14,15 +14,22 @@ name: Stable
 #                the same queries and Power BI answers, plain and with the facts a host passes
 #                (orphans known): no query the stable commit matches may stop matching or be
 #                missing. Full conformance is not asked; no regression is.
+#   contract     the public surface (conformance/tools/contract.mjs: exports, methods, the shapes
+#                compileStatement, rewrite and factsCheck return, options, error codes) the same as
+#                at stable, unless the run is dispatched with accept_contract
 # The baseline is computed in this run from the stable commit, not read from an earlier run. The
-# summary lists the public surface's changes (exports, methods, options, error codes:
-# conformance/tools/contract.mjs) and the commits since stable; each move is tagged
+# answer: conformance/tools/stable-answer.mjs. The summary lists the commits since stable; each move is tagged
 # stable-<date>-<time>, so a host can see which stable it is on and go back to the one before.
 # Scope: only DuckDB is gated. Polars, T-SQL and DataFusion are not; stable promises nothing for
 # them. The first stable commit, 199fb58, was set by hand, not by this workflow.
 
 on:
   workflow_dispatch:
+    inputs:
+      accept_contract:
+        description: "The public surface changed on purpose: let stable move with the change"
+        type: boolean
+        default: false
 
 permissions:
   contents: write   # pushes stable
@@ -180,6 +187,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci --no-audit --no-fund
       - uses: actions/download-artifact@v4
         with:
           name: scale
@@ -189,78 +201,28 @@ jobs:
           pattern: suite-*
           merge-multiple: true
           path: ${{ runner.temp }}/suite
+      - name: The public surface, of both
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/contract"
+          node conformance/tools/contract.mjs . > "$RUNNER_TEMP/contract/contract-this.json"
+          if git rev-parse --verify -q origin/stable >/dev/null; then
+            git worktree add --detach "$RUNNER_TEMP/stable-src" origin/stable >/dev/null 2>&1
+            (cd "$RUNNER_TEMP/stable-src" && npm ci --no-audit --no-fund >/dev/null)
+            node conformance/tools/contract.mjs "$RUNNER_TEMP/stable-src" > "$RUNNER_TEMP/contract/contract-stable.json"
+          else
+            cp "$RUNNER_TEMP/contract/contract-this.json" "$RUNNER_TEMP/contract/contract-stable.json"
+          fi
       - name: The answer
         env:
           RESULTS: ${{ toJSON(needs) }}
-        run: |
-          set -euo pipefail
-          node -e '
-            const fs = require("fs");
-            const needs = JSON.parse(process.env.RESULTS), out = [], fail = [];
-            for (const [job, r] of Object.entries(needs)) {
-              if (job === "conformance" || job === "scale") continue;
-              out.push(`| ${job} | ${r.result} |`);
-              if (r.result !== "success") fail.push(job);
-            }
-            const read = f => fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : null;
-            const lines = [];
-            for (const facts of ["plain", "orphans"]) {
-              const now = read(`${process.argv[1]}/this-${facts}.json`), base = read(`${process.argv[1]}/stable-${facts}.json`);
-              const name = `conformance (${facts})`;
-              if (!now || !base || needs.conformance.result !== "success") { out.push(`| ${name} | ${needs.conformance.result}: no suite results |`); fail.push(name); continue; }
-              const m = r => new Map(r.queries.map(q => [q.id, q.outcome]));
-              const a = m(base), b = m(now), count = x => [...x.values()].filter(o => o === "match").length;
-              const missing = [...a].filter(([id, o]) => o === "match" && !b.has(id)).map(([id]) => id);
-              const lost = [...a].filter(([id, o]) => o === "match" && b.has(id) && b.get(id) !== "match").map(([id]) => id);
-              const gained = [...b].filter(([id, o]) => o === "match" && a.get(id) !== "match").length;
-              out.push(`| ${name} | ${count(b)} of ${b.size} match (stable ${base.sha.slice(0, 7)}: ${count(a)}); ${gained} more, ${lost.length} regressed, ${missing.length} missing from the report |`);
-              if (lost.length || missing.length) fail.push(name);
-              if (lost.length) lines.push("", `Regressed, ${facts} (matched at the stable commit, not now):`, ...lost.map(id => `- ${id}`));
-              if (missing.length) lines.push("", `Missing from this commit's report, ${facts} (the run stopped before them?):`, ...missing.map(id => `- ${id}`));
-            }
-            // SF1: a query that ran (or failed with DAX's own error) at the stable commit and fails,
-            // times out or is refused now.
-            const sNow = read(process.argv[2] + "/scale-this.json"), sBase = read(process.argv[2] + "/scale-stable.json");
-            if (!sNow || !sBase || needs.scale.result !== "success") {
-              out.push(`| scale | ${needs.scale.result}: no SF1 results |`); fail.push("scale");
-            } else {
-              // (A timeout is the query's error: scale-run sets error to "timeout (30 s)".) Both on one
-              // runner: a query that ran at stable fails now, or takes more than twice as long and 1 s more.
-              const bad = r => !!(r.error || r.compileError);
-              const sound = new Map(sBase.filter(r => !bad(r)).map(r => [r.id, r.ms]));
-              const byId = new Map(sNow.map(r => [r.id, r]));
-              const lost = [...sound].flatMap(([id, ms]) => {
-                const r = byId.get(id);
-                if (!r) return [`${id}: missing from this commit's report`];
-                if (bad(r)) return [`${id}: ${r.error ?? r.compileError} (stable: ${ms} ms)`];
-                return r.ms > 2 * ms && r.ms - ms > 1000 ? [`${id}: ${r.ms} ms (stable: ${ms} ms)`] : [];
-              });
-              const failing = sNow.filter(bad).length;
-              out.push(`| scale | SF1: ${sNow.length - failing} of ${sNow.length} run within 30 s (stable: ${sBase.length - sBase.filter(bad).length}); ${lost.length} regressed |`);
-              if (lost.length) { fail.push("scale"); lines.push("", "Regressed at SF1 (ran at the stable commit, not now):", ...lost.map(x => `- ${x}`)); }
-            }
-            const verdict = fail.length ? `stable stays: ${fail.join(", ")} failed` : "stable moves to this commit";
-            const text = [`### ${verdict}`, "", "| check | result |", "|---|---|", ...out, ...lines].join("\n");
-            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, text + "\n");
-            console.log(text);
-            process.exit(fail.length ? 1 : 0);
-          ' "$RUNNER_TEMP/suite" "$RUNNER_TEMP/scale"
-      - name: What changed for a host
+          ACCEPT_CONTRACT: ${{ inputs.accept_contract }}
+        run: node conformance/tools/stable-answer.mjs "$RUNNER_TEMP/suite" "$RUNNER_TEMP/scale" "$RUNNER_TEMP/contract"
+      - name: Commits since stable
         if: always()
         run: |
-          set -uo pipefail
           if git rev-parse --verify -q origin/stable >/dev/null; then
-            git worktree add --detach "$RUNNER_TEMP/stable-src" origin/stable >/dev/null 2>&1
-            node conformance/tools/contract.mjs "$RUNNER_TEMP/stable-src" > "$RUNNER_TEMP/contract-stable.json" 2>/dev/null || echo '{}' > "$RUNNER_TEMP/contract-stable.json"
-            node conformance/tools/contract.mjs . > "$RUNNER_TEMP/contract-this.json"
-            {
-              echo "### The public surface, against stable $(git rev-parse --short origin/stable)"
-              echo '```diff'
-              diff -u "$RUNNER_TEMP/contract-stable.json" "$RUNNER_TEMP/contract-this.json" | tail -n +3 || true
-              echo '```'
-              echo "### Commits since stable"
-              git log --oneline --no-decorate origin/stable..HEAD | sed 's/^/- /'
-            } >> "$GITHUB_STEP_SUMMARY"
+            { echo "### Commits since stable $(git rev-parse --short origin/stable)"; git log --oneline --no-decorate origin/stable..HEAD | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Move stable, and tag the move
         run: |

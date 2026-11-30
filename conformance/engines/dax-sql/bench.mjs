@@ -45,7 +45,7 @@ async function dbOf(q) {
 async function time(side, e, q) {
   const db = await dbOf(q);
   const k = `${side}|${JSON.stringify(q.roles ?? null)}`;
-  if (!db.compilers.has(k)) db.compilers.set(k, e.createCompiler(db.models[side], { columnNames: 'dax', ...(side === 'base' ? baseOptions : {}), ...(q.roles ? { roles: q.roles } : {}) }));
+  if (!db.compilers.has(k)) db.compilers.set(k, e.createCompiler(db.models[side], { columnNames: 'dax', user: 'oracle@dax-sql.invalid', ...(side === 'base' ? baseOptions : {}), ...(q.roles ? { roles: q.roles } : {}) }));
   const t0 = performance.now();
   try {
     await db.con.runAndReadAll(db.compilers.get(k).compile(q.dax).sql);

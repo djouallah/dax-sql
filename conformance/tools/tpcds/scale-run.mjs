@@ -100,9 +100,16 @@ const t0 = performance.now();
 for (const q of queries) {
   const r = { id: `${q.family}/${q.id}` };
   results.push(r);
-  let sql;
-  try { sql = compiler(q.roles).compile(q.dax).sql; } catch (err) { r.compileError = `${err.code ? `${err.code}: ` : ''}${err.message.split('\n')[0]}`; continue; }
-  const a = await run(sql);
+  // A query of several EVALUATEs: each statement run, their times added, their rows one after another.
+  let sqls;
+  try { sqls = compiler(q.roles).compileAll(q.dax).map(s => s.sql); } catch (err) { r.compileError = `${err.code ? `${err.code}: ` : ''}${err.message.split('\n')[0]}`; continue; }
+  let a = null;
+  for (const one of sqls) {
+    const b = await run(one);
+    a = !a ? b : { ms: a.ms + b.ms, n: a.n + (b.n ?? 0), rows: a.rows && b.rows ? [...a.rows, ...b.rows] : null, prof: a.prof, error: a.error ?? b.error };
+    if (a.error) break;
+  }
+  const sql = sqls.join(';\n');
   r.ms = Math.round(a.ms); r.bytes = sql.length;
   // DAX's own run-time error, raised by the SQL (a fixed decimal past its range at SF10): the
   // query's answer, as DAX's; any other error the engine's.
@@ -116,7 +123,7 @@ for (const q of queries) {
   }
   if (answersFile && a.rows) answers[r.id] = { rows: a.n, hash: createHash('sha1').update(norm(a.rows).join('\n')).digest('hex') };
   if (r.ms > 2000) console.log(`slow ${r.id}: ${r.ms} ms`);
-  if (agree) {
+  if (agree && sqls.length === 1) {
     const b = await run(compiler(q.roles).planSql(q.dax, { unnest: true }).sql);
     r.unnestMs = Math.round(b.ms);
     if (b.error) r.unnestError = b.error;

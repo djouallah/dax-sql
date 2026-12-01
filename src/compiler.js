@@ -554,10 +554,11 @@ export class Compiler {
           return ir.compareVariant(o, l, r);
         if ((o === 'mul' || o === 'div') && (l.branchArithmetic || r.branchArithmetic)) return ir.branchArithmetic(o, l, r);
         const date = t => t === 'date' || t === 'datetime';
-        if (this.options.duckdbSemantics && o === 'sub' && date(l.t) && date(r.t)) {
+        // (daxDates: the dialects that write date_serial and serial_date: DuckDB and T-SQL.)
+        if (this.options.daxDates && o === 'sub' && date(l.t) && date(r.t)) {
           return ir.fn('serial_date', [ir.op(o, l, r)], 'datetime');
         }
-        if (this.options.duckdbSemantics && ['mul', 'div', 'pow'].includes(o) && (date(l.t) || date(r.t))) {
+        if (this.options.daxDates && ['mul', 'div', 'pow'].includes(o) && (date(l.t) || date(r.t))) {
           const number = v => date(v.t) ? ir.fn('date_serial', [v], 'double') : v;
           return ir.op(o, number(l), number(r));
         }

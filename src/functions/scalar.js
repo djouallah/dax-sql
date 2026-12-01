@@ -21,7 +21,7 @@ const plain = (name, t, { arity, strict = true, nn = false, numeric = false, cou
   const a = args.map((x, i) => {
     const v = s(c, x, env);
     if (counts.includes(i)) return whole(v);
-    return numeric && c.options.duckdbSemantics && (v.t === 'date' || v.t === 'datetime')
+    return numeric && c.options.daxDates && (v.t === 'date' || v.t === 'datetime')
       ? ir.fn('date_serial', [v], 'double', { strict: true }) : v;
   });
   return ir.fn(name, a, typeof t === 'function' ? t(a) : t, { strict, nn });

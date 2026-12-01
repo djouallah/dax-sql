@@ -37,9 +37,12 @@ export class TSqlDialect extends Dialect {
   subqueryInCase = false;
   subqueryInAggregate = false;
   padSpace = s => `(${s} + '.')`;
+  // Text equal: the same and as long (T-SQL's = pads the shorter with spaces: 'a ' = 'a', where
+  // Power BI's 'a ' is no 'a'); a blank unknown, as in =.
+  // (Their characters counted, trailing spaces too: LEN of each with a character after it; a
+  // constant with letters past ASCII is NVARCHAR, whose bytes are not the column's.)
+  sameText = (a, b) => `(${a} = ${b} AND LEN(${a} + '.') = LEN(${b} + '.'))`;
 
-  // Fabric drops a varchar literal's trailing spaces in a query over a table (', ' || x is ",x"),
-  // but not a cast one's.
   // Text in Power BI's order: case aside, hyphens and apostrophes aside first (a word sort), as
   // the endpoint's Windows collation sorts it; its MIN and MAX too.
   textSortKey(sql) { return /^\(?\s*NULL\s*\)?$/i.test(String(sql).trim()) ? sql : `CAST(${sql} AS VARCHAR(MAX)) COLLATE ${CI}`; }
@@ -49,6 +52,8 @@ export class TSqlDialect extends Dialect {
     return typeof v === 'string' ? `${this.str(v.replace(/[a-z]+/g, m => m.toUpperCase()))} COLLATE ${BIN}`
       : `TRANSLATE(CAST(${sql} AS VARCHAR(MAX)) COLLATE ${BIN}, 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')`;
   }
+  // Fabric drops a varchar literal's trailing spaces in a query over a table (', ' || x is ",x"),
+  // but not a cast one's.
   str(v) {
     const s = String(v), lit = `${/[^\x00-\x7f]/.test(s) ? 'N' : ''}'${s.replace(/'/g, "''")}'`;
     return / $/.test(s) ? `CAST(${lit} AS VARCHAR(8000))` : lit;
@@ -56,11 +61,26 @@ export class TSqlDialect extends Dialect {
   bool(v) { return v ? 'CAST(1 AS BIT)' : 'CAST(0 AS BIT)'; }
   // A blank of its type: Fabric's IN over an untyped NULL (an INT) keeps nothing. With no type,
   // text, which converts to the type it meets.
+  // A column's blank (a row of constants, a subtotal's key) typed: an untyped NULL is an INT, and
+  // two of them CAST alike in an ORDER BY are one term twice to Fabric.
+  nullOf(t) { return t === 'string' ? `CAST(NULL AS ${this.type(t)})` : 'NULL'; }
   literal(v, t) {
     if (v === null) return `CAST(NULL AS ${this.type(t) ?? 'VARCHAR(1)'})`;
     return super.literal(v, t);
   }
   datetime(v) { return /\d:\d/.test(v) ? `CAST(${this.str(v)} AS DATETIME2(6))` : `CAST(${this.str(v)} AS DATE)`; }
+  // A number with a fraction as a whole number rounded, half away from zero (CONVERT(2.5, INTEGER)
+  // is 3), as Power BI and DuckDB's CAST round it: T-SQL's CAST cuts the fraction off.
+  cast(sql, t, from) {
+    // (Through FLOAT: a decimal constant's type, DECIMAL(1,1) for -0.5, holds no -1.)
+    if (t === 'int' && (from === 'double' || from === 'decimal')) return `CAST(ROUND(CAST(${sql} AS FLOAT), 0) AS BIGINT)`;
+    return super.cast(sql, t, from);
+  }
+  // Text the same, its trailing spaces too: T-SQL's comparison pads the shorter with spaces.
+  isNotDistinct(a, b, t) {
+    const same = `${a} IS NOT DISTINCT FROM ${b}`;
+    return t === 'string' ? `(${same} AND DATALENGTH(CAST(${a} AS VARCHAR(MAX))) IS NOT DISTINCT FROM DATALENGTH(CAST(${b} AS VARCHAR(MAX))))` : same;
+  }
   type(t) {
     return { int: 'BIGINT', double: 'FLOAT', decimal: 'DECIMAL(19,4)', string: 'VARCHAR(8000)', bool: 'BIT', datetime: 'DATETIME2(6)' }[t];
   }
@@ -195,7 +215,8 @@ export class TSqlDialect extends Dialect {
       case 'power': return `POWER(${fl(x)}, ${y})`;
       case 'mod': return this.bind([x, y], (x, y) => `(${x} - ${y} * FLOOR(${fl(x)} / ${y}))`);
       case 'quotient': return `CAST(ROUND(${fl(x)} / ${y}, 0, 1) AS BIGINT)`;
-      case 'round': return `ROUND(${x}, ${int(y)})`;
+      // (A constant with a fraction is a DECIMAL as wide as its digits: ROUND(-0.5, 0) overflows it.)
+      case 'round': return `ROUND(${/^-?\d*\.\d+$/.test(String(x).trim()) ? `CAST(${x} AS FLOAT)` : x}, ${int(y)})`;
       // A fixed decimal: four places, rounded from the value's decimal digits (a FLOAT's ROUND sees
       // 0.50005 as 0.50004999...), within a 64-bit count of ten-thousandths.
       case 'currency': return this.bind([x], x => `CASE WHEN ABS(${x}) >= 922337203685477.5808
@@ -214,7 +235,7 @@ export class TSqlDialect extends Dialect {
       case 'even': return `CAST(SIGN(${x}) * CEILING(ABS(${fl(x)}) / 2) * 2 AS BIGINT)`;
       case 'odd': return `CAST(SIGN(${x}) * (CEILING((ABS(${fl(x)}) + 1) / 2) * 2 - 1) AS BIGINT)`;
       case 'value': return `CAST(${x} AS FLOAT)`;
-      case 'cast': return this.cast(x, JSON.parse(y.replace(/^'|'$/g, '"')));
+      case 'cast': return this.cast(x, JSON.parse(y.replace(/^'|'$/g, '"')), nodes?.[0]?.t);
       // text
       // A length below 0 none: T-SQL raises on one, also in a CASE branch not taken that it folds
       // as a constant (the plan has DAX's checks of the lengths a query gives).

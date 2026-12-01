@@ -99,8 +99,8 @@ export class PlanSql {
     // A value ordered by twice (the query's ORDER BY, then every column for ties) once: the second
     // orders nothing, and T-SQL refuses it.
     const seen = new Set();
-    const order = root.order.map(o => ({ v: this.sortValue(this.scalar(o.expr, EMPTY), o.expr.t), desc: o.desc }))
-      .filter(({ v }) => !seen.has(v) && seen.add(v));
+    const order = root.order.map(o => { const x = this.scalar(o.expr, EMPTY); return { x, v: this.sortValue(x, o.expr.t), desc: o.desc }; })
+      .filter(({ x }) => !seen.has(x) && seen.add(x));
     if (order.length) sql += ` ORDER BY ${order.map(o => this.orderBy(o.v, o.desc)).join(', ')}`;
     if (root.limit) sql += this.d.limit(root.limit.n, root.limit.offset, root.order.length > 0);
     // The definitions, each evaluated once. The same as its CTEs and the SELECT that reads them
@@ -252,8 +252,8 @@ export class PlanSql {
     if (extra.order) {
       // (A value ordered by twice once, as in a query's ORDER BY.)
       const seen = new Set();
-      e.order = extra.order.map(o => ({ v: this.sortValue(this.scalar(o.expr, EMPTY), o.expr.t), desc: o.desc }))
-        .filter(({ v }) => !seen.has(v) && seen.add(v)).map(o => this.orderBy(o.v, o.desc));
+      e.order = extra.order.map(o => { const x = this.scalar(o.expr, EMPTY); return { x, v: this.sortValue(x, o.expr.t), desc: o.desc }; })
+        .filter(({ x }) => !seen.has(x) && seen.add(x)).map(o => this.orderBy(o.v, o.desc));
     }
     // Text's MIN and MAX in its order: DuckDB's the value at the least or greatest sort key; another
     // engine's (T-SQL's) of the value sorted so.
@@ -295,7 +295,7 @@ export class PlanSql {
       // A blank member's projected NULL can have an inferred integer SQL type even for a text key.
       // (T-SQL: equalities folded so, its database's collation aside; its order is the collation's.)
       const duck = this.d.name === 'duckdb';
-      if ((duck ? textComparisons.has(x.op) : this.d.asciiUpper && equalities.has(x.op)) && x.a[0]?.t === 'string'
+      if ((duck ? textComparisons.has(x.op) : (this.d.asciiUpper && equalities.has(x.op)) || (this.d.textSortKey && textComparisons.has(x.op) && !equalities.has(x.op))) && x.a[0]?.t === 'string'
         // (IS NOT DISTINCT FROM of two columns: a group's key read back, grouped as it is; collated it
         // keeps DuckDB from decorrelating, 2x slower)
         && !(x.op === 'key' && x.a.every(v => v.k === 'ref'))) {
@@ -311,9 +311,13 @@ export class PlanSql {
       // A text constant that ends in a space, compared where the engine pads text with spaces: each
       // side with a character after it (TREATAS({"Desk Fan "}) is no "Desk Fan" in Power BI).
       const spaced = v => v.k === 'lit' && typeof v.v === 'string' && v.v.endsWith(' ');
+      // An engine whose text equal ignores trailing spaces (sameText: T-SQL): each equality of text
+      // its own, the same text of the same length (a blank stays unknown, as in its =).
+      const same = this.d.sameText && x.a[0]?.t === 'string' && (x.op === 'eq' || x.op === 'ne' || x.op === 'in') ? this.d.sameText : null;
+      const exact = same && (x.op === 'eq' ? same(A[0], A[1]) : x.op === 'ne' ? `(NOT ${same(A[0], A[1])})` : `(${A.slice(1).map(v => same(A[0], v)).join(' OR ')})`);
       const pad = this.d.padSpace && (x.op === 'eq' || x.op === 'ne' || x.op === 'in') && x.a.some(spaced) ? this.d.padSpace : null;
       const P = pad ? A.map(pad) : A;
-      const s0 = {
+      const s0 = exact || {
         eq: () => `(${P[0]} = ${P[1]})`, ne: () => `(${P[0]} <> ${P[1]})`, key: () => this.d.isNotDistinct(a, b, x.a[0].t),
         isnull: () => `(${a} IS NULL)`, notnull: () => `(${a} IS NOT NULL)`,
         lt: () => `(${a} < ${b})`, le: () => `(${a} <= ${b})`, gt: () => `(${a} > ${b})`, ge: () => `(${a} >= ${b})`,
@@ -329,7 +333,7 @@ export class PlanSql {
         cast: () => this.d.cast(a, x.to, x.a[0].t), concat: () => this.d.concat(a, b),
         call: () => this.call(x.name, A, x.a, x.t),
         true: () => this.d.always, false: () => this.d.never,
-      }[x.op]();
+      }[x.op]?.();
       // And their result as the dialect holds one of its type (result: a quotient that is a fixed
       // decimal, which Polars computes as a double).
       const s = arith && this.d.result ? this.d.result(s0, x.op, x.t) : s0;

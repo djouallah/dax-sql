@@ -8,6 +8,8 @@
 // DECIMAL as text, the point moved by the exponent: a product of two DECIMALs would keep six
 // decimal places.
 
+import { cultureNamed, generalDateOf, dateFormat } from '../format.js';
+
 const cat = parts => (parts.length ? (parts.length === 1 ? parts[0] : `CONCAT(${parts.join(', ')})`) : "''");
 const fl = x => `CAST(${x} AS FLOAT)`;
 // Sunday is 0 (tsql.js).
@@ -53,19 +55,20 @@ function roundsToZero(d, sec, a, t) {
 }
 
 // a >= 0 in one section.
-function section(d, sec, a, t) {
+function section(d, sec, a, t, sep) {
   if (!hasDigits(sec)) return cat(sec.tokens.filter(x => x.t === 'lit').map(x => d.str(x.v)));
   const m = scaled(sec, a), n = sec.nFrac;
-  if (!sec.sci) return d.bind([digits(d, m, n, isWhole(sec, t))], r => assemble(d, sec, r, null));
+  if (!sec.sci) return d.bind([digits(d, m, n, isWhole(sec, t))], r => assemble(d, sec, r, null, sep));
   // The exponent puts nInt digits before the point; one more when rounding carries (9.996 -> 10.00).
   const k = Math.max(sec.nInt, 1);
   const e0 = `CASE WHEN ${m} = 0 THEN 0 ELSE CAST(FLOOR(LOG10(${m})) AS INT) - ${k - 1} END`;
   return d.bind([e0], e0 => d.bind([`${e0} + CASE WHEN ${m} > 0 AND ${reaches(d, `(${fl(m)} / POWER(10e0, ${e0}))`, n, 10 ** k)} = 1 THEN 1 ELSE 0 END`],
-    e => d.bind([digits(d, `(${fl(m)} / POWER(10e0, ${e}))`, n, false)], r => assemble(d, sec, r, e))));
+    e => d.bind([digits(d, `(${fl(m)} / POWER(10e0, ${e}))`, n, false)], r => assemble(d, sec, r, e, sep))));
 }
 
-// The section's text from r, the rounded digits ("1234.50"), and e, the exponent.
-function assemble(d, sec, r, e) {
+// The section's text from r, the rounded digits ("1234.50"), and e, the exponent; a culture's
+// separators (sep), or en-US's.
+function assemble(d, sec, r, e, sep) {
   const n = sec.nFrac;
   const int = n ? `LEFT(${r}, CHARINDEX('.', ${r}) - 1)` : r;
   // The integer digits: FORMAT pads them to the 0 placeholders and groups them by thousands;
@@ -74,7 +77,8 @@ function assemble(d, sec, r, e) {
   const net = p => `FORMAT(CAST(${int} AS DECIMAL(38,0)), '${p}', 'en-US')`;
   // Fabric's FORMAT writes a zero under "#" as 0.
   const whole = p => (sec.nZeroInt ? net(p) : `CASE WHEN ${int} = '0' THEN '' ELSE ${net(p)} END`);
-  const grouped = whole(sec.thousands && !sec.interleaved ? `#,${shown}` : shown);
+  const grouped0 = whole(sec.thousands && !sec.interleaved ? `#,${shown}` : shown);
+  const grouped = sep && sec.thousands && !sec.interleaved && sep.group !== ',' ? `REPLACE(${grouped0}, ',', ${d.str(sep.group)})` : grouped0;
   let frac = `SUBSTRING(${r}, CHARINDEX('.', ${r}) + 1, 60)`;
   if (n > sec.nZeroFrac) frac = `REGEXP_REPLACE(${frac}, '0{0,${n - sec.nZeroFrac}}$', '')`;
   const build = D => {
@@ -90,7 +94,7 @@ function assemble(d, sec, r, e) {
           : `CASE WHEN LEN(${D}) > ${j} THEN SUBSTRING(${D}, LEN(${D}) - ${j}, 1) ELSE '' END`);
         intDone = true;
       } else if (x.t === 'int') int0();
-      else if (x.t === 'point') { int0(); parts.push("'.'"); }
+      else if (x.t === 'point') { int0(); parts.push(d.str(sep?.decimal ?? '.')); }
       else if (x.t === 'frac') { if (!fracDone) parts.push(frac); fracDone = true; }
       else if (x.t === 'exp') {
         int0();
@@ -105,14 +109,19 @@ function assemble(d, sec, r, e) {
   return sec.interleaved ? d.bind([grouped], build) : build(grouped);
 }
 
-// FORMAT(number, pattern): spec from numberFormat; t the value's type.
-export function formatNumber(d, x, spec, t) {
+// FORMAT(number, pattern): spec from numberFormat; t the value's type; in a culture (its name),
+// or en-US.
+export function formatNumber(d, x, spec, t, locale) {
+  const cul = cultureNamed(locale), sep = cul && { decimal: cul.decimal, group: cul.group };
   if (t === 'bool') {
     if (spec.general) return `COALESCE(CASE ${x} WHEN 1 THEN 'True' WHEN 0 THEN 'False' END, '')`;
     x = `CAST(${x} AS INT)`;
     t = 'int';
   }
-  if (spec.general) return `COALESCE(${t === 'int' ? `CAST(${x} AS VARCHAR(40))` : d.text(x, 'double')}, '')`;
+  if (spec.general) {
+    const g = `COALESCE(${t === 'int' ? `CAST(${x} AS VARCHAR(40))` : d.text(x, 'double')}, '')`;
+    return sep && sep.decimal !== '.' ? `REPLACE(${g}, '.', ${d.str(sep.decimal)})` : g;
+  }
   if (spec.bool) return d.bind([x], v => `CASE WHEN ${v} IS NULL THEN '' WHEN ${v} <> 0 THEN ${d.str(spec.bool[0])} ELSE ${d.str(spec.bool[1])} END`);
   const vt = t === 'int' ? 'int' : 'double';
   const [pos, neg, zero] = spec.sections;
@@ -120,9 +129,9 @@ export function formatNumber(d, x, spec, t) {
   // or the first with a minus sign, and the zero one when it rounds to zero.
   return d.bind([vt === 'int' ? `CAST(${x} AS BIGINT)` : fl(x)], v => {
     const minus = `(-${v})`, negSec = neg ?? pos;
-    const z = section(d, zero ?? pos, vt === 'int' ? 'CAST(0 AS BIGINT)' : 'CAST(0 AS FLOAT)', vt);
-    const negText = `CASE WHEN ${roundsToZero(d, negSec, minus, vt)} THEN ${z} ELSE ${neg ? section(d, negSec, minus, vt) : `CONCAT('-', ${section(d, negSec, minus, vt)})`} END`;
-    return `CASE WHEN ${v} IS NULL THEN '' WHEN ${v} > 0 THEN ${section(d, pos, v, vt)} WHEN ${v} = 0 THEN ${z} ELSE ${negText} END`;
+    const z = section(d, zero ?? pos, vt === 'int' ? 'CAST(0 AS BIGINT)' : 'CAST(0 AS FLOAT)', vt, sep);
+    const negText = `CASE WHEN ${roundsToZero(d, negSec, minus, vt)} THEN ${z} ELSE ${neg ? section(d, negSec, minus, vt, sep) : `CONCAT('-', ${section(d, negSec, minus, vt, sep)})`} END`;
+    return `CASE WHEN ${v} IS NULL THEN '' WHEN ${v} > 0 THEN ${section(d, pos, v, vt, sep)} WHEN ${v} = 0 THEN ${z} ELSE ${negText} END`;
   });
 }
 
@@ -138,31 +147,43 @@ const NET = {
 // Text in a .NET pattern: a letter, a quote, % and \ are escaped.
 const netText = s => String(s).replace(/[A-Za-z%\\'"]/g, c => `\\${c}`);
 
-// FORMAT(date, pattern): tokens from dateFormat.
-export function formatDate(d, x, tokens) {
-  return d.bind([`CAST(${x} AS DATETIME2(6))`], v => {
-    const net = p => `FORMAT(${v}, ${d.str(p.length === 1 ? `%${p}` : p)}, 'en-US')`;
-    const pieces = [];
-    const sql = s => pieces.push({ s });
-    for (const k of tokens) {
-      if (k.t === 'lit') pieces.push({ f: netText(k.v) });
-      else if (NET[k.t]) pieces.push({ f: NET[k.t] });
-      else if (k.t === 'y') sql(`CAST(DATEPART(DAYOFYEAR, ${v}) AS VARCHAR(3))`);
-      else if (k.t === 'w') sql(`CAST(${dow(v)} + 1 AS VARCHAR(1))`);
-      else if (k.t === 'ww') sql(`CAST((DATEPART(DAYOFYEAR, ${v}) - 1 + ${dow(`DATEFROMPARTS(YEAR(${v}), 1, 1)`)}) / 7 + 1 AS VARCHAR(2))`);
-      else if (k.t === 'q') sql(`CAST(DATEPART(QUARTER, ${v}) AS VARCHAR(1))`);
-      else if (k.t === 'am/pm') sql(`LOWER(${net('tt')})`);
-      else if (k.t === 'A/P') sql(`LEFT(${net('tt')}, 1)`);
-      else if (k.t === 'a/p') sql(`LOWER(LEFT(${net('tt')}, 1))`);
-      else if (k.t === 'c') sql(d.text(v, 'datetime'));
-      else throw new Error(`FORMAT: date token ${k.t}`);
-    }
-    // Runs of .NET pieces in one FORMAT.
-    const parts = [];
-    for (const p of pieces) {
-      if (p.f !== undefined && parts.length && parts.at(-1).f !== undefined) parts.at(-1).f += p.f;
-      else parts.push({ ...p });
-    }
-    return `CASE WHEN ${v} IS NULL THEN '' ELSE ${cat(parts.map(p => (p.f !== undefined ? net(p.f) : p.s)))} END`;
-  });
+// FORMAT(date, pattern): tokens from dateFormat; in a culture (its name), or en-US.
+export function formatDate(d, x, tokens, locale) {
+  return d.bind([`CAST(${x} AS DATETIME2(6))`], v => `CASE WHEN ${v} IS NULL THEN '' ELSE ${dateBody(d, v, tokens, cultureNamed(locale))} END`);
+}
+// The text of v by the tokens, in a culture (cul) or en-US's.
+function dateBody(d, v, tokens, cul) {
+  const net = p => `FORMAT(${v}, ${d.str(p.length === 1 ? `%${p}` : p)}, 'en-US')`;
+  const pieces = [];
+  const sql = s => pieces.push({ s });
+  for (const k of tokens) {
+    if (k.t === 'lit') pieces.push({ f: netText(k.v) });
+    else if (cul && k.t === 'c') {
+      // The culture's General Date: its short date, with its long time when it is not midnight; on day zero the time alone.
+      const g = generalDateOf(cul), date = dateBody(d, v, g.date, cul), time = dateBody(d, v, g.time, cul);
+      sql(`CASE WHEN CAST(${v} AS DATE) = CAST('1899-12-30' AS DATE) THEN ${time} WHEN ${v} = CAST(CAST(${v} AS DATE) AS DATETIME2(6)) THEN ${date} ELSE CONCAT(${date}, ' ', ${time}) END`);
+    } else if (cul && (k.t === 'ddddd' || k.t === 'dddddd')) sql(dateBody(d, v, dateFormat(cul.dates[k.t === 'ddddd' ? 'short date' : 'long date']), cul));
+    else if (cul?.names === 'intl' && ['ddd', 'dddd', 'mmm', 'mmmm'].includes(k.t)) {
+      // The culture's names (Intl's, as duckdb-format.js), by the day of the week or the month.
+      const day = k.t[0] === 'd', fmt = new Intl.DateTimeFormat(cul.name, { [day ? 'weekday' : 'month']: k.t.length === 4 ? 'long' : 'short', timeZone: 'UTC' });
+      const labels = Array.from({ length: day ? 7 : 12 }, (_, i) => d.str(fmt.format(new Date(Date.UTC(2023, day ? 0 : i, day ? i + 1 : 1)))));
+      sql(`CHOOSE(${day ? `${dow(v)} + 1` : `MONTH(${v})`}, ${labels.join(', ')})`);
+    } else if (NET[k.t]) pieces.push({ f: NET[k.t] });
+    else if (k.t === 'y') sql(`CAST(DATEPART(DAYOFYEAR, ${v}) AS VARCHAR(3))`);
+    else if (k.t === 'w') sql(`CAST(${dow(v)} + 1 AS VARCHAR(1))`);
+    else if (k.t === 'ww') sql(`CAST((DATEPART(DAYOFYEAR, ${v}) - 1 + ${dow(`DATEFROMPARTS(YEAR(${v}), 1, 1)`)}) / 7 + 1 AS VARCHAR(2))`);
+    else if (k.t === 'q') sql(`CAST(DATEPART(QUARTER, ${v}) AS VARCHAR(1))`);
+    else if (k.t === 'am/pm') sql(`LOWER(${net('tt')})`);
+    else if (k.t === 'A/P') sql(`LEFT(${net('tt')}, 1)`);
+    else if (k.t === 'a/p') sql(`LOWER(LEFT(${net('tt')}, 1))`);
+    else if (k.t === 'c') sql(d.text(v, 'datetime'));
+    else throw new Error(`FORMAT: date token ${k.t}`);
+  }
+  // Runs of .NET pieces in one FORMAT.
+  const parts = [];
+  for (const p of pieces) {
+    if (p.f !== undefined && parts.length && parts.at(-1).f !== undefined) parts.at(-1).f += p.f;
+    else parts.push({ ...p });
+  }
+  return cat(parts.map(p => (p.f !== undefined ? net(p.f) : p.s)));
 }

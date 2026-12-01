@@ -37,6 +37,9 @@ export class Compiler {
     this.model = model;
     this.options = options;
   }
+  // Whether the dialect writes a DAX function past the common plan: its dax_* function, or a
+  // plan it has been checked on (Dialect.daxFns); DuckDB, every one.
+  writes(name) { return !!this.options.duckdbSemantics || !!this.options.daxFns?.has(name); }
 
   // A DAX query (its text, or its tree: a SELECT over the model builds the tree itself) ->
   // [{ table, order, define }] one per EVALUATE, handed to `then` (which writes the SQL) while

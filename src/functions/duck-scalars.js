@@ -10,7 +10,7 @@ const arities = {
   TIMEVALUE: 1, NETWORKDAYS: [2, 4], YEARFRAC: [2, 3],
 };
 export const duckScalars = Object.fromEntries(Object.entries(arities).map(([name, count]) => [name, (c, args, env) => {
-  if (!c.options.duckdbSemantics) throw unsupported(`function ${name}`);
+  if (!c.writes(name)) throw unsupported(`function ${name}`);
   const [min, max] = Array.isArray(count) ? count : [count, count];
   if (args.length < min || args.length > max) throw semantic(`${name} expects ${min === max ? min : `${min} to ${max}`} arguments`);
   const a = (name === 'NETWORKDAYS' ? args.slice(0, 3) : args).map((v, i) => v.k === 'empty' && i >= min ? ir.lit(name === 'NETWORKDAYS' ? 1 : 0) : c.scalar(v, env));

@@ -188,7 +188,7 @@ function linest(c, args, env) {
 }
 
 const duckOnly = handlers => Object.fromEntries(Object.entries(handlers).map(([name, handler]) => [name, (c, args, env) => {
-  if (!c.options.duckdbSemantics) throw unsupported(`function ${name}`);
+  if (!c.writes(name)) throw unsupported(`function ${name}`);
   return handler(c, args, env);
 }]));
 export const statistical = duckOnly({ ...dist, GEOMEAN: geomean(false), GEOMEANX: geomean(true), 'RANK.EQ': rankEq,

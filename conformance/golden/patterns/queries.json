@@ -3754,8 +3754,8 @@
   ]
  },
  "queries-percentilex-exc-boundary-unsold-products": {
-  "hash": "aa49586e5d5403ee6f9eae3b1a26c1248d8864ab",
-  "error": "Query (9, 13) The percentile value should be in the range 1/(N+1)..N/(N+1) inclusive, where N is the number of data values."
+  "hash": "8e939b49feddd7a1c39830e53720bf61c294dc6e",
+  "error": "Query (10, 13) The percentile value should be in the range 1/(N+1)..N/(N+1) inclusive, where N is the number of data values."
  },
  "queries-rank-blank-partition-added-columns": {
   "hash": "7a8094b3ea6d8121cd96ffe94c170c5490af15e0",

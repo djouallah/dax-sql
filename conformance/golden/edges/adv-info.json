@@ -252,13 +252,13 @@
     "CustomerKey",
     6,
     1,
-    "c5_customerkey"
+    "CustomerKey"
    ],
    [
     "Discount",
     8,
     1,
-    "c10_discount"
+    "Discount"
    ],
    [
     "Line Number",
@@ -288,19 +288,19 @@
     "ProductKey",
     6,
     1,
-    "c4_productkey"
+    "ProductKey"
    ],
    [
     "Promo",
     11,
     1,
-    "c11_promo"
+    "Promo"
    ],
    [
     "Quantity",
     6,
     1,
-    "c7_quantity"
+    "Quantity"
    ],
    [
     "Ship Date",
@@ -312,7 +312,7 @@
     "StoreKey",
     2,
     1,
-    "c6_storekey"
+    "StoreKey"
    ],
    [
     "Unit Cost",

@@ -744,7 +744,7 @@
     6,
     1,
     false,
-    "c3_categorykey",
+    "CategoryKey",
     null
    ],
    [
@@ -752,7 +752,7 @@
     2,
     1,
     false,
-    "c2_color",
+    "Color",
     null
    ],
    [
@@ -760,7 +760,7 @@
     2,
     1,
     false,
-    "c1_name",
+    "Name",
     null
    ],
    [
@@ -768,7 +768,7 @@
     8,
     1,
     false,
-    "c4_price",
+    "Price",
     null
    ],
    [
@@ -776,7 +776,7 @@
     6,
     1,
     true,
-    "c0_productkey",
+    "ProductKey",
     null
    ]
   ]
@@ -2140,7 +2140,7 @@
   ]
  },
  "adv-info-storage-direct-lake-has-rows": {
-  "hash": "8bb6e652fcdcb5c78893601fc79729eb41578f0f",
+  "hash": "60dcc53d47fa90b081ece7dbf4161ff42fbe2c00",
   "error": "An unexpected error occurred (file 'xldc.cpp', line 4012, function 'XLAggImpl_Set<11,1>::Accumulate')."
  },
  "adv-info-storage-import-has-rows": {
@@ -2449,19 +2449,19 @@
     "Customer",
     "City",
     "Data",
-    "c2_city"
+    "City"
    ],
    [
     "Customer",
     "Customer",
     "Data",
-    "c1_customer"
+    "Customer"
    ],
    [
     "Customer",
     "CustomerKey",
     "Data",
-    "c0_customerkey"
+    "CustomerKey"
    ]
   ]
  },

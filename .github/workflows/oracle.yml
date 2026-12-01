@@ -109,6 +109,18 @@ jobs:
           # Who commits, for the rebase too (main may have moved while Power BI answered).
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "golden: Power BI's answers (oracle run ${{ github.run_id }})"
-          git pull --rebase
-          git push
+          base=$(git rev-parse HEAD)
+          msg="golden: Power BI's answers (oracle run ${{ github.run_id }})"
+          git commit -q -m "$msg"
+          # Main may have changed the same goldens meanwhile (another run, a pruned query): then
+          # this run's answers are put on main's query by query (oracle/merge_goldens.py).
+          for attempt in 1 2 3; do
+            if git pull --rebase -q && git push -q; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            git reset -q --soft "$base"
+            python conformance/oracle/merge_goldens.py "$base"
+            base=$(git rev-parse HEAD)
+            git add conformance/golden
+            git commit -q -m "$msg"
+          done
+          exit 1

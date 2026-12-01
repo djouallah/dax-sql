@@ -1,6 +1,6 @@
 {
  "format-custom-number-patterns": {
-  "hash": "e7accbde4bb0054a4ec4aab697d5194680ae69f6",
+  "hash": "5c010cf43fdbaf338bd7c0404ff33339bd95ce00",
   "columns": [
    "[c0]",
    "[c1]",
@@ -75,7 +75,7 @@
   ]
  },
  "format-dates-and-times": {
-  "hash": "73a1d485a647e7732540214804f68c49204fb09c",
+  "hash": "3db172e3296db505297c0573c1b1c5f699c98049",
   "columns": [
    "[c0]",
    "[c1]",
@@ -126,7 +126,7 @@
   ]
  },
  "format-implicit-text-conversion": {
-  "hash": "ac097d951cd6c82a986d4e1a64afddd924900318",
+  "hash": "1768bc1d722f963f8caef7f206950f21f938a9c8",
   "columns": [
    "[a]",
    "[b]",
@@ -147,7 +147,7 @@
   ]
  },
  "format-locale-fr-de": {
-  "hash": "a54b750733fe41357f97421e4dbcddceb9a8be9a",
+  "hash": "301ec45beb58ac1a1454c59a617517db1d9e9b4b",
   "columns": [
    "[fr]",
    "[de]",
@@ -162,7 +162,7 @@
   ]
  },
  "format-measure-never-blank": {
-  "hash": "c702f060e06721b7a3908ea969eb99db0103c00e",
+  "hash": "5675cdb6197ec99857058d8be177861db2cd5266",
   "columns": [
    "Customer[City]",
    "[s]"
@@ -191,7 +191,7 @@
   ]
  },
  "format-named-number-formats": {
-  "hash": "22c20dc9442b7623b8f0b95dbc7b23bd74eef751",
+  "hash": "63735870e663a83ddf2048a2e561848087705b67",
   "columns": [
    "[c0]",
    "[c1]",
@@ -228,7 +228,7 @@
   ]
  },
  "format-over-columns": {
-  "hash": "df723f60d7e1930760365d05d65d0f6bd0b044eb",
+  "hash": "4a551c231122b6c75d0ac5f6110659f95c0c9215",
   "columns": [
    "[Name]",
    "[p]",
@@ -248,7 +248,7 @@
   ]
  },
  "format-pattern-from-a-column": {
-  "hash": "de33a6286e5960ceb6507eb9a71ec989aaf12396",
+  "hash": "7c2349c9642434cde6bd54a5758e881a1b50765e",
   "columns": [
    "[Product]",
    "[Price]"
@@ -277,7 +277,7 @@
   ]
  },
  "format-time-variant-combinevalues": {
-  "hash": "d68dabd54f44fe9dcb7bb5264e48cd29b7d0d6ed",
+  "hash": "6a30dfc1467fe5f0621bf47feab8466b68e95406",
   "columns": [
    "[a]",
    "[b]",

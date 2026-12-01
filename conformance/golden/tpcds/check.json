@@ -1,6 +1,6 @@
 {
  "check-average-fixed-decimal-half": {
-  "hash": "feb19747bd3121cb006117f80c8678cd40b82dc6",
+  "hash": "267de6aee9ffb49d00e39ba95692d7dc0584c472",
   "columns": [
    "[avg 2-16]",
    "[avg 6-8]",
@@ -21,7 +21,7 @@
   ]
  },
  "check-rows-catalog-page": {
-  "hash": "86e43b4db9f09b85aa877db4ed3a8afa247e8a97",
+  "hash": "e37c13aa1692574be710d1815034b1c20cc5fbeb",
   "columns": [
    "[table]",
    "[rows]"
@@ -34,7 +34,7 @@
   ]
  },
  "check-rows-catalog-sales": {
-  "hash": "920528ae85313550c975fe313f9b9564bb9dbe21",
+  "hash": "5fd14217fd96f029261ddd887115a47a8d9c9f1e",
   "columns": [
    "[table]",
    "[rows]"
@@ -47,7 +47,7 @@
   ]
  },
  "check-rows-customer-address": {
-  "hash": "428f4ce550241a965fea90ccad1bf0ea79dbe0f6",
+  "hash": "3410c56511175e0a5e1a40a3c44401c96cbb1726",
   "columns": [
    "[table]",
    "[rows]"
@@ -60,7 +60,7 @@
   ]
  },
  "check-rows-customer-demographics": {
-  "hash": "9df8047d5b24273859c7d7fc657eea7c88a6c496",
+  "hash": "68fb1ab7c3493684d676f7b50d548433b8d10e32",
   "columns": [
    "[table]",
    "[rows]"
@@ -73,7 +73,7 @@
   ]
  },
  "check-rows-date-dim": {
-  "hash": "4adc3c8fea96601b9ce7b99aa3c2ae96293584a2",
+  "hash": "7e34210c4f2add99bf2d50aee0490002a69ba5d5",
   "columns": [
    "[table]",
    "[rows]"
@@ -86,7 +86,7 @@
   ]
  },
  "check-rows-item": {
-  "hash": "073fb0fa00aea45671d021329e3e43339170284b",
+  "hash": "1e75bf1105c1f41a66bafc160f6fec6d996853a7",
   "columns": [
    "[table]",
    "[rows]"
@@ -99,7 +99,7 @@
   ]
  },
  "check-rows-promotion": {
-  "hash": "3db8065876d3cdd1160a0307c65c6e86985c1df9",
+  "hash": "d42634ffeb939b102e96456baa9bf665bde145d0",
   "columns": [
    "[table]",
    "[rows]"
@@ -112,7 +112,7 @@
   ]
  },
  "check-rows-ship-mode": {
-  "hash": "cb1bbd2af934f70abdc9ac2bf8ab7093e43f05e5",
+  "hash": "53eb5eb236f433b8269be6713457cc319070e43b",
   "columns": [
    "[table]",
    "[rows]"
@@ -125,7 +125,7 @@
   ]
  },
  "check-rows-stg-tpcds-archive-log": {
-  "hash": "044f965fe1e4f8d402a76147b7c1b23157a4f838",
+  "hash": "1b1768e68036ae9024b8eb047d910f8a841483a1",
   "columns": [
    "[table]",
    "[rows]"
@@ -138,7 +138,7 @@
   ]
  },
  "check-rows-store": {
-  "hash": "7dafd5a419e8d9c16172aa75d6168fb9b419c6b5",
+  "hash": "a4c34f223f4d0e0a970cdb4ee2c82d0ae67de40a",
   "columns": [
    "[table]",
    "[rows]"
@@ -151,7 +151,7 @@
   ]
  },
  "check-rows-store-sales": {
-  "hash": "774a12a67ddcbac8b9767a3a4eb5ecff46e261b7",
+  "hash": "0bbe19072b0ae113324cac3eb724732f858d0d0b",
   "columns": [
    "[table]",
    "[rows]"

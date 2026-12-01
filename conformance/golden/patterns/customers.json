@@ -1,6 +1,6 @@
 {
  "customers-autoexist-remove-city": {
-  "hash": "99e01e7589155aaa687de048f5b3776a478ada98",
+  "hash": "26a8a3d24c326f39d84850b570ec5d0b8aa126ad",
   "columns": [
    "Customer[Gender]",
    "[Customers]",
@@ -23,7 +23,7 @@
   ]
  },
  "customers-avg-active-months": {
-  "hash": "ce8ef85fcf63a7b6d106335db9d23e836c86001f",
+  "hash": "bf7738ebb8546767707d15d0b87d4fb62b954010",
   "columns": [
    "Customer[Country]",
    "Date[Year]",
@@ -93,7 +93,7 @@
   ]
  },
  "customers-avg-days-between-orders-by-country": {
-  "hash": "8e780893bcdc805477ea9d46be6a522cc089a693",
+  "hash": "c5dd04eedcfe6f844c073290c877d9dc04ced4bc",
   "columns": [
    "Customer[Country]",
    "[Avg Days Between Orders]",
@@ -123,7 +123,7 @@
   ]
  },
  "customers-avg-days-between-orders-total": {
-  "hash": "d3d5efda78b07fd853a782d949c6ed5756f78dbe",
+  "hash": "d4e01523ef844d493fb8b6e60242dfe9a984f582",
   "columns": [
    "Customer[Gender]",
    "[Is Total]",
@@ -152,7 +152,7 @@
   ]
  },
  "customers-basket-and-category-treatas": {
-  "hash": "8e94936be64a589750a1e97e91b4da190ab6cbda",
+  "hash": "fc7ec68b4195a67d567db248c34bae8c7ce0bcb0",
   "columns": [
    "Category[Category]",
    "[And Category]",
@@ -242,7 +242,7 @@
   ]
  },
  "customers-basket-bike-attach": {
-  "hash": "bc647057e9a3bdfb1bd43d4620224374d0b08249",
+  "hash": "465a31912391a4d9765a5a5a76816df02bf4eda2",
   "columns": [
    "Subcategory[Subcategory]",
    "[Orders]",
@@ -325,7 +325,7 @@
   ]
  },
  "customers-basket-customers-both": {
-  "hash": "893ae44e842524b3d88b38a3c778fa4b0a1c4d93",
+  "hash": "aae94a1314f6ce001805e1207fa25a0f2f342851",
   "columns": [
    "Date[Year]",
    "[Bikes And Helmets]",
@@ -350,7 +350,7 @@
   ]
  },
  "customers-basket-subcategory-pairs": {
-  "hash": "9d7f195c75eca860f93898f5ecf3d5c9d7b3d80d",
+  "hash": "488fee874fcdd53df53ac651fcda8346f2dbb1d1",
   "columns": [
    "Subcategory[Subcategory]",
    "[Other]",
@@ -690,7 +690,7 @@
   ]
  },
  "customers-basket-with-product": {
-  "hash": "825b41eac25bf266da1fd7f3da8e8c6776d370ba",
+  "hash": "ef69096742ce26b298ae394e2c575e796d1aa23c",
   "columns": [
    "Product[Product]",
    "[Orders Together]"
@@ -871,7 +871,7 @@
   ]
  },
  "customers-calc-group-item-override": {
-  "hash": "da0c88330eab7023c9a24c562767d79452b9e54e",
+  "hash": "0eda80ccb131d46a9a9f5976fe6f08be136fd257",
   "columns": [
    "Time Intelligence[Time Intelligence]",
    "Time Intelligence[Ordinal]",
@@ -925,7 +925,7 @@
   ]
  },
  "customers-cohort-first-bike-year": {
-  "hash": "79e5d9aabca3df84f062741ba34a444ecad4d8aa",
+  "hash": "c47dae730d929518241aaae17c5da38259651848",
   "columns": [
    "[@First Year]",
    "[Customers]"
@@ -946,7 +946,7 @@
   ]
  },
  "customers-delivery-userelationship": {
-  "hash": "c6ef156e341225bd20db8032989947226d3f49a8",
+  "hash": "db524507352e5a7a1d1a42006c1905af5a64b61f",
   "columns": [
    "Date[Year]",
    "[By Order Date]",
@@ -971,7 +971,7 @@
   ]
  },
  "customers-distinct-bridge-account-type": {
-  "hash": "b45dcd2f03daa3fa97155388306621c468fd65b9",
+  "hash": "aef56abd1c4b557c16f15095f1e17452a394df28",
   "columns": [
    "Account[Account Type]",
    "[Is Total]",
@@ -1000,7 +1000,7 @@
   ]
  },
  "customers-distinct-geo-subtotals": {
-  "hash": "6dc56d52e005628102d8cd376865c5defc987289",
+  "hash": "446b7dd1d7362658b010a1699702cc28580b4144",
   "columns": [
    "Customer[Country]",
    "Customer[City]",
@@ -1133,7 +1133,7 @@
   ]
  },
  "customers-distinct-nonadditive": {
-  "hash": "58e42b9cf4900bbc69a179488a300252e9cc90ee",
+  "hash": "eef8c1d43095bf857dd9c6ae4d105d66e5acfaae",
   "columns": [
    "Category[Category]",
    "[Customers]",
@@ -1168,7 +1168,7 @@
   ]
  },
  "customers-distinct-week-vs-days": {
-  "hash": "359ddd46a0eb29dc38a3ba7e909e27b5cb4a58f3",
+  "hash": "81c46033ad72d278afaa7506f6135bb9d3a74d06",
   "columns": [
    "Date[ISO Week]",
    "[Is Total]",
@@ -1221,7 +1221,7 @@
   ]
  },
  "customers-expanded-vs-key": {
-  "hash": "9bc8ed54939d2a1dda3149cbacd037f02782de73",
+  "hash": "945fbe269bb04752a5c9443ebb429d2d4732ad55",
   "columns": [
    "Date[Year]",
    "[Distinct Keys]",
@@ -1246,7 +1246,7 @@
   ]
  },
  "customers-first-last-order-filter-all-dates": {
-  "hash": "1c8dfad2dda3ef1852edd1f64ae3f7cd80096df0",
+  "hash": "363a57d517d892b4d5153079bc66d3c639bac226",
   "columns": [
    "Customer[Customer]",
    "[Orders 2023]",
@@ -1300,7 +1300,7 @@
   ]
  },
  "customers-fiscal-opening-closing": {
-  "hash": "b3e7630640204c1d74f02ba17f4b88609bbeefe3",
+  "hash": "4b5eb1ef1c97bd940a4a424c32cac45a477e670f",
   "columns": [
    "Date[Fiscal Year]",
    "Date[Fiscal Quarter]",
@@ -1396,7 +1396,7 @@
   ]
  },
  "customers-fiscal-prev-next-year": {
-  "hash": "7673b12c532390e700ea8c12b814681b0001b825",
+  "hash": "d179cd9adb42cfe76bc72de0da8d7e9bf438c630",
   "columns": [
    "Date[Fiscal Year]",
    "[Customers]",
@@ -1441,7 +1441,7 @@
   ]
  },
  "customers-lost-by-month": {
-  "hash": "a34dd259c25fbf58abc0fde3d4c30b7e48878809",
+  "hash": "fbed66959e5e87f4c1b448c065bb0b423275cab2",
   "columns": [
    "Date[Year Month]",
    "[Lost]",
@@ -1511,7 +1511,7 @@
   ]
  },
  "customers-lost-window-local": {
-  "hash": "5f62b3137e6510fd6ff1ade1a91a170c4c123584",
+  "hash": "aa706b0e2218070969647765e2233a13618e9416",
   "columns": [
    "Date[Year Month]",
    "[Lost 30d]",
@@ -1581,7 +1581,7 @@
   ]
  },
  "customers-matrix-rows-columns-totals": {
-  "hash": "8a2e66f5f84f875166fd5973a58af1bfc3366992",
+  "hash": "adb384ded65b66a0bb8bdfa8059792d8207d9cb6",
   "columns": [
    "Customer[Country]",
    "Date[Year]",
@@ -1754,7 +1754,7 @@
   ]
  },
  "customers-matrix-visual": {
-  "hash": "f787aeadb1e774ba83337374c92ea4a5ae3cafe3",
+  "hash": "061d2ca7a181138cdb8eeba142798926049dd8eb",
   "columns": [
    "Date[Quarter]",
    "Customer[Country]",
@@ -1935,7 +1935,7 @@
   ]
  },
  "customers-naturaljoin-blank-country": {
-  "hash": "9dd72ffcf79d2c075729cfbcdeacda7105b7b436",
+  "hash": "87a8fde2d28342daf5f4526b5239fcd19a9609e6",
   "columns": [
    "Customer[Country]",
    "[Buyers]",
@@ -1994,7 +1994,7 @@
   ]
  },
  "customers-new-by-category": {
-  "hash": "4dca0223ce749e53fc96cb2e9ca494e8984cef59",
+  "hash": "95ec2447d802d98b0f990ccf700381d37e7ee138",
   "columns": [
    "Date[Year]",
    "Category[Category]",
@@ -2077,7 +2077,7 @@
   ]
  },
  "customers-new-calc-group-ytd": {
-  "hash": "261a5e28ccb2a5e2003cff3cc8f24f9a9180167d",
+  "hash": "3d4b7c783235dd7415c2530b04e8ef8383145e3a",
   "columns": [
    "Date[Month]",
    "Time Intelligence[Time Intelligence]",
@@ -2242,7 +2242,7 @@
   ]
  },
  "customers-new-returning-by-month": {
-  "hash": "56580a973d0e7334aa1753ae13a08b8b38e30146",
+  "hash": "d60bbfd9ca4a2a031b9ae42a4fec3ab08635191c",
   "columns": [
    "Date[Year Month]",
    "[Customers]",
@@ -2325,7 +2325,7 @@
   ]
  },
  "customers-new-sales-share": {
-  "hash": "34b6c36190e71bd4bfd4eea60a4ffbe427ac759f",
+  "hash": "b1e652621070ed47e81dcab572f187be3e44f4b1",
   "columns": [
    "Date[Year]",
    "Customer[Country]",
@@ -2421,7 +2421,7 @@
   ]
  },
  "customers-new-treatas-lineage": {
-  "hash": "cd954ba9309384c7b9b45a8d941c90dc3ea64694",
+  "hash": "d279cf4944f0e3d55dc76dd79a6e3dc07cc4b25a",
   "columns": [
    "Date[Year]",
    "Date[Quarter]",
@@ -2492,7 +2492,7 @@
   ]
  },
  "customers-percentile-exc-blanks": {
-  "hash": "3e15fd0063910488321ff302c6c3c456158f9110",
+  "hash": "cf5c4c910794c6825c1554edde19deeacdfc2a3f",
   "columns": [
    "Customer[Country]",
    "[Buyers]",
@@ -2537,7 +2537,7 @@
   ]
  },
  "customers-prev-order-classic": {
-  "hash": "fa0f97efe923779a3e55575f00daa0fe45593690",
+  "hash": "be031843a2a48e4edc38b5e31a26889d40cfeaec",
   "columns": [
    "Sales[CustomerKey]",
    "Sales[Order Date]",
@@ -2767,7 +2767,7 @@
   ]
  },
  "customers-prev-order-offset": {
-  "hash": "6dff2ace793ac9afdfd513e8ecb91804a38c358f",
+  "hash": "fc78ef2b80f2742e6a028ef2e7bbdd0037506d4c",
   "columns": [
    "Sales[CustomerKey]",
    "Sales[Order Date]",
@@ -3042,7 +3042,7 @@
   ]
  },
  "customers-rank-added-column-ties": {
-  "hash": "b9d963c9d115f754e25c98aa1d41d6d80d85a558",
+  "hash": "05e4b7448e01b387bd22f4390283b8ef4cb25016",
   "columns": [
    "Customer[Country]",
    "Customer[Customer]",
@@ -3901,7 +3901,7 @@
   ]
  },
  "customers-rankx-dense-asc-blanks": {
-  "hash": "ec01aedc4657c3159ca278ed15d01486bc538caa",
+  "hash": "f81eb75d090b699647a44cb4d650db0a4c1671c5",
   "columns": [
    "Customer[Customer]",
    "[Orders 2022]",
@@ -4086,7 +4086,7 @@
   ]
  },
  "customers-recovered-by-quarter": {
-  "hash": "907c32b92f63276a57ed075a73bfa76c3190ade4",
+  "hash": "1d7e7ab0eef59af70ffd2950a0380a7e8053293b",
   "columns": [
    "Date[Year]",
    "Date[Quarter]",
@@ -4157,7 +4157,7 @@
   ]
  },
  "customers-repeat-by-year": {
-  "hash": "87bcf2043535aa1aad14978c597f4fac3607c011",
+  "hash": "0bc20d40866152cb6cdb084dd52715a1c29dd3d1",
   "columns": [
    "Date[Year]",
    "[Customers]",
@@ -4186,7 +4186,7 @@
   ]
  },
  "customers-returning-by-quarter-country": {
-  "hash": "d4423fe8c1d95c48eecb0cc88daf404b0f92a4ca",
+  "hash": "543be2643c150e2cf1dfd8fe618c1f318cc4fdd3",
   "columns": [
    "Date[Quarter]",
    "Customer[Country]",
@@ -4293,7 +4293,7 @@
   ]
  },
  "customers-returning-calc-group-all": {
-  "hash": "0b7e535b46ed1c2c8063193f5df29c25aad9cc0f",
+  "hash": "bc6c11b776e655456d9bf932f4686d19e7c03e31",
   "columns": [
    "Date[Year]",
    "Time Intelligence[Time Intelligence]",
@@ -4348,7 +4348,7 @@
   ]
  },
  "customers-rls-bikes-basket": {
-  "hash": "87c9a4f7fe291327287b517545ce8c235012469a",
+  "hash": "a73fc80696501f04d1a55eda307f6fa2559ae940",
   "columns": [
    "Customer[Country]",
    "[Orders]",
@@ -4383,7 +4383,7 @@
   ]
  },
  "customers-rls-bikes-crossfilter-both": {
-  "hash": "898bd199c3a855cc30e2f77ff35bcb865bd8a714",
+  "hash": "c2251e32c1220087255bc143a5e2a20b8baa88cb",
   "columns": [
    "Customer[Country]",
    "[Customer Rows]",
@@ -4418,7 +4418,7 @@
   ]
  },
  "customers-rolling-from-month-end": {
-  "hash": "49ed02f98f0420b8f25ac8a51f97cd3064100a8b",
+  "hash": "5413bbb96b2e9eeb43c35b8342dc734035782037",
   "columns": [
    "Date[Year Month]",
    "[Back 12M]",
@@ -4698,7 +4698,7 @@
   ]
  },
  "customers-text-case-insensitive": {
-  "hash": "b1291fa20d9d6e2d21f961c52eb6f9927ad023a4",
+  "hash": "bae10581b14f906796077027088aa87da7f32b24",
   "columns": [
    "Customer[Country]",
    "[Customers]",
@@ -4727,7 +4727,7 @@
   ]
  },
  "customers-to-date-by-month": {
-  "hash": "bbf6b7b3477e724216d62a62377c13fbc5786ceb",
+  "hash": "58f0ce95eb213cff90c9e0196318da781a20c984",
   "columns": [
    "Date[Year Month]",
    "[Customers To Date]",
@@ -4810,7 +4810,7 @@
   ]
  },
  "customers-top-avg-gap": {
-  "hash": "8ed9eb9bfd9fa2784ed2c38662501c80d21a6866",
+  "hash": "c939090b07e6e61fd7046e3ef99903f1b8c9d605",
   "columns": [
    "Customer[CustomerKey]",
    "[Avg Gap]"

@@ -1,6 +1,6 @@
 {
  "segmentation-abc-bikes-role": {
-  "hash": "9be87bee2c47a019dd83abe6555b64c6490ce715",
+  "hash": "d3925f0c5c3f96f523b007ba22d941cc3caaaac5",
   "columns": [
    "Product[Product]",
    "[Sales]",
@@ -77,7 +77,7 @@
   ]
  },
  "segmentation-abc-class-summary": {
-  "hash": "7f6be38edf70355de425a8b6b541902194c09051",
+  "hash": "d61b12a11802b4e1c4c070402e042f8286d6abc9",
   "columns": [
    "[@Class]",
    "[Products]",
@@ -107,7 +107,7 @@
   ]
  },
  "segmentation-abc-product-class": {
-  "hash": "f18bdf7000e4a3e70804ae0733070ba1a9e56b05",
+  "hash": "2feb58ccf2d0086f47e8dc953e39ab4152e35b48",
   "columns": [
    "Product[Product]",
    "[Sales]",
@@ -388,7 +388,7 @@
   ]
  },
  "segmentation-abc-within-category": {
-  "hash": "37949a9bcfaa75bc29cf2bc66cdfa12e5e86ecdb",
+  "hash": "fd2202cedcb7c37eb21ca2d990a0c863ec59f3ae",
   "columns": [
    "Category[Category]",
    "Product[Product]",
@@ -715,7 +715,7 @@
   ]
  },
  "segmentation-accounts-crossfilter-france-role": {
-  "hash": "cfeea8ae99bf0d58fa36d22c56515484d59e500f",
+  "hash": "60071f75340567c2272d477bf066e323a62b1aeb",
   "columns": [
    "Segments[Segment]",
    "[Customers]",
@@ -755,7 +755,7 @@
   ]
  },
  "segmentation-bands-autoexist-removefilters": {
-  "hash": "bff7f677fe5b338dbe6104058104444aa3b5198b",
+  "hash": "819b1d80aa21220fa85b513adddd126f1fedeaf0",
   "columns": [
    "Date[Quarter]",
    "Segments[Segment]",
@@ -795,7 +795,7 @@
   ]
  },
  "segmentation-bands-case-insensitive": {
-  "hash": "af58699fb1415e50e777f3b3532fa8e68486e4ac",
+  "hash": "729c25ada4bdd184b3251b3141db4eb41fab665c",
   "columns": [
    "Customer[Country]",
    "[Sales]",
@@ -848,7 +848,7 @@
   ]
  },
  "segmentation-bands-datatable": {
-  "hash": "e887e9505be84ab91ce9e57231694ed5304a63bd",
+  "hash": "6e362c23914090aa17b64997e72a9e31660636c6",
   "columns": [
    "[Band]",
    "[Lo]",
@@ -888,7 +888,7 @@
   ]
  },
  "segmentation-bands-matrix-two-totals": {
-  "hash": "a069aa84549989239a773a798603f7a5b7999fc3",
+  "hash": "44422224a8236380895f9fe6544fc14861c559f3",
   "columns": [
    "Segments[Segment]",
    "Date[Year]",
@@ -1061,11 +1061,11 @@
   ]
  },
  "segmentation-bands-naturalleftouterjoin": {
-  "hash": "34a30fa2590a336669cc40a7a00ecb6f10a99497",
+  "hash": "9e5482049457fbc8a7d9fd6e9354b4c300805af8",
   "error": "Query (11, 43) An incompatible join column, ('<oii></oii>'[<oii>Segment</oii>]) was detected. 'NATURALLEFTOUTERJOIN' doesn't support joins by using columns with different data types or lineage."
  },
  "segmentation-bands-previous-fiscal-year": {
-  "hash": "53d4dfd57470ec142e6b8083cfd0a866613fdd5e",
+  "hash": "2e6c2aeba57dae1992f086dc64e45ea61fda3bdc",
   "columns": [
    "Date[Fiscal Year]",
    "Segments[Segment]",
@@ -1189,7 +1189,7 @@
   ]
  },
  "segmentation-bands-trailing-quarter-month-end": {
-  "hash": "727664f3e54f31a98f85b9ff4b980644a6afcfa2",
+  "hash": "2ec464b8820772ed90fab1a00838ca950519dd36",
   "columns": [
    "Date[Year Month]",
    "Segments[Segment]",
@@ -1537,7 +1537,7 @@
   ]
  },
  "segmentation-best-day-previous-month": {
-  "hash": "f852b6ecdac2a118380854020d9f61d71ffda583",
+  "hash": "8b6917d5370b2e30a825703b3a36bdad9bab4c6a",
   "columns": [
    "Date[Year Month]",
    "[Sales]",
@@ -1620,7 +1620,7 @@
   ]
  },
  "segmentation-calc-group-name-filter-ordinal-grouped": {
-  "hash": "6096c1d49a4b5554a710c65b58652de15df5602d",
+  "hash": "2d0b6d3227f19c053687d21999b916a3e5e08c64",
   "columns": [
    "Time Intelligence[Ordinal]",
    "[High Band]",
@@ -1674,7 +1674,7 @@
   ]
  },
  "segmentation-calc-group-name-ordinal-filter": {
-  "hash": "f2b91b5c7b93bfc6d8ef241abdd79a98446c4c21",
+  "hash": "232608a401200261022f955832b2daa69e0846a4",
   "columns": [
    "Time Intelligence[Time Intelligence]",
    "Time Intelligence[Ordinal]",
@@ -1728,7 +1728,7 @@
   ]
  },
  "segmentation-crossfilter-both-blank-customer-bands-by-color": {
-  "hash": "0608cd0f2091448eb94fa7d5eb23cc215db7b79e",
+  "hash": "70a99832fb95ab9330b89ef6ebb15ec608565dd2",
   "columns": [
    "Product[Color]",
    "[Sales]",
@@ -1803,7 +1803,7 @@
   ]
  },
  "segmentation-cumulative-all-dates": {
-  "hash": "ea874bd39452d3d949e028f700c893511783b1ae",
+  "hash": "0f4c523bc262b5357aa5ded7a35fdf8d30c667b7",
   "columns": [
    "Date[Year Month]",
    "[Sales]",
@@ -1973,7 +1973,7 @@
   ]
  },
  "segmentation-cumulative-by-category": {
-  "hash": "4598a4a33a4159a7d2aecd455ded0a1b310aa203",
+  "hash": "b0324f47f1e9ec8ba418ea7e73c93ec497612b21",
   "columns": [
    "Category[Category]",
    "Date[Month]",
@@ -2223,7 +2223,7 @@
   ]
  },
  "segmentation-cumulative-calc-group": {
-  "hash": "69a7590bccb490764b275e09e233619822874cd2",
+  "hash": "007381e8886b207bc4058d185a7b5d9400d1e7ff",
   "columns": [
    "Time Intelligence[Time Intelligence]",
    "Date[Year Month]",
@@ -2353,7 +2353,7 @@
   ]
  },
  "segmentation-cumulative-delivered": {
-  "hash": "26f917b6b896a138268ffdb3dcaff753523b63fe",
+  "hash": "3eb7d330fdc9c5b1fa4b9fdcfae38dca5bf2d350",
   "columns": [
    "Date[Year]",
    "Date[Quarter]",
@@ -2430,7 +2430,7 @@
   ]
  },
  "segmentation-cumulative-distinct-customers": {
-  "hash": "a72fb894dc8515606bae3dad0bb9e810ad0ef7f7",
+  "hash": "a049923388ec08b8fd1c031d2d9537dec80b113e",
   "columns": [
    "Date[Year Month]",
    "[Customers]",
@@ -2600,7 +2600,7 @@
   ]
  },
  "segmentation-cumulative-in-selection": {
-  "hash": "d374f938539c34b4cbbae1367117d6185662ffc0",
+  "hash": "f40bdce34f4161e2379e4b263522d611afbd29c8",
   "columns": [
    "Date[Year Month]",
    "[Sales]",
@@ -2670,7 +2670,7 @@
   ]
  },
  "segmentation-cumulative-ranked-products": {
-  "hash": "07c866855f0e4b3bf9c780519f13e5649050c7ed",
+  "hash": "e9118edc12cb59e5c8abbba258084c3cab73edc7",
   "columns": [
    "Subcategory[Subcategory]",
    "Product[Product]",
@@ -2759,7 +2759,7 @@
   ]
  },
  "segmentation-cumulative-subtotal": {
-  "hash": "fe79329325d30d4949b8e6ee73adfce0caac8774",
+  "hash": "c7f6aed6f8b1e3e77bddb9a5c52ac5a655e72bed",
   "columns": [
    "Date[Quarter]",
    "[IsTotal]",
@@ -2800,7 +2800,7 @@
   ]
  },
  "segmentation-cumulative-window": {
-  "hash": "4ecabccbd9751ddd1304335030a61637d553697d",
+  "hash": "b8e359753b9c4d0ce728ee62a2452899607cf1b3",
   "columns": [
    "Date[Year Month]",
    "[Sales]",
@@ -2870,7 +2870,7 @@
   ]
  },
  "segmentation-customer-bands-aov": {
-  "hash": "659750044fc144ccd43be89a0aae141a3866c161",
+  "hash": "2b67436e95e3b59b025a251c4ad9bac1c8a644ef",
   "columns": [
    "Date[Year]",
    "Segments[Segment]",
@@ -2925,7 +2925,7 @@
   ]
  },
  "segmentation-customer-bands-by-category": {
-  "hash": "d67212691c6573e9d95ff0b72e4fa8d75eac4e23",
+  "hash": "0e663f22eeac9d077ffa60a2ab7afb4d6bdbd0e1",
   "columns": [
    "Category[Category]",
    "Segments[Segment]",
@@ -3008,7 +3008,7 @@
   ]
  },
  "segmentation-customer-bands-by-year": {
-  "hash": "b12c0e17c2da24e07b7ce698a50ab45953c5e1ec",
+  "hash": "6c61f33fb16eb13569b82ff7f9e51b8159b17f9b",
   "columns": [
    "Date[Year]",
    "Segments[Segment]",
@@ -3091,7 +3091,7 @@
   ]
  },
  "segmentation-customer-bands-calc-group": {
-  "hash": "dc889a30fd104ee561b0253d3c18ce84a3fd66c1",
+  "hash": "a2803dc4a50ae51bd651c9dbbfe2310bc65a0243",
   "columns": [
    "Date[Year]",
    "Segments[Segment]",
@@ -3150,7 +3150,7 @@
   ]
  },
  "segmentation-customer-bands-fixed": {
-  "hash": "c0a2efbd764e1a028f74273a457311c1a35321f7",
+  "hash": "ffd1c028b4fab8690bc359fde0390637bc76d218",
   "columns": [
    "Date[Year]",
    "Segments[Segment]",
@@ -3215,7 +3215,7 @@
   ]
  },
  "segmentation-customer-bands-france": {
-  "hash": "1ef564e637d8427c8c7fcd22b2feff64f5ba0e8b",
+  "hash": "389a24017f10a6185b327a393350e906673a55e3",
   "columns": [
    "Segments[Segment]",
    "[Customers]",
@@ -3245,7 +3245,7 @@
   ]
  },
  "segmentation-customer-bands-subtotal": {
-  "hash": "fefe9bd77348593fd1179ec67653b7569a7cbbaa",
+  "hash": "6e685b20ad85a003b7ab313b01ee73b554a4e7c7",
   "columns": [
    "Segments[Segment]",
    "[IsTotal]",
@@ -3286,7 +3286,7 @@
   ]
  },
  "segmentation-groupby-band": {
-  "hash": "2c518c64a5c4eb110013c3b179f74eedc2020bbe",
+  "hash": "3d5bd2c3511310eeafd565db6a3d076bfe4cf338",
   "columns": [
    "[@Band]",
    "[Customers]",
@@ -3321,11 +3321,11 @@
   ]
  },
  "segmentation-lookupvalue-france-role-keys": {
-  "hash": "9a89e29b7ff1f1a4b3f58fd129c1454b3e80f135",
+  "hash": "846d992cbfb581b0644f338ddf8b54fa29f2b9be",
   "error": "Query (8, 94) Column '<oii>Key</oii>' cannot be found or may not be used in this expression."
  },
  "segmentation-lookupvalue-segment-ignores-filters": {
-  "hash": "74907dbc51b06b8ed08d38f5a5f21fc519cd2497",
+  "hash": "5ecb0a1660822b2dac26983555faf9c2f3aa3ccb",
   "columns": [
    "Segments[Segment]",
    "Segments[Segment Order]",
@@ -3360,11 +3360,11 @@
   ]
  },
  "segmentation-naturalinnerjoin-year-text-error": {
-  "hash": "05e65cf1e681e750d296f8ae95f4e50c2477fa3d",
+  "hash": "a973ecb93453ffcdf65cb64bb7a73c3d8df003a3",
   "error": "Query (17, 30) An incompatible join column, ('<oii></oii>'[<oii>Year</oii>]) was detected. 'NATURALINNERJOIN' doesn't support joins by using columns with different data types or lineage."
  },
  "segmentation-offset-index-added-column": {
-  "hash": "16e0c1c840de9526126719759c4aac583a2dd529",
+  "hash": "56a5903dae1affd740fc09cc98b4ecf567046730",
   "columns": [
    "Category[Category]",
    "Product[Color]",
@@ -3509,7 +3509,7 @@
   ]
  },
  "segmentation-pareto-80-by-year": {
-  "hash": "0c29a9346b0559034e6ec7233d9cfe39dd7d954d",
+  "hash": "7fedeafdfc996b21a774138719863d663b926230",
   "columns": [
    "Date[Year]",
    "[Customers]",
@@ -3534,7 +3534,7 @@
   ]
  },
  "segmentation-pareto-cumulative-customers": {
-  "hash": "b7ceb7c264c59233738c4c38a9ce23666ad46e60",
+  "hash": "89c8965d0d7833d8f1e605bfbce609ce1d48475e",
   "columns": [
    "Customer[Customer]",
    "[Sales]",
@@ -3719,15 +3719,15 @@
   ]
  },
  "segmentation-partitionby-added-band-error": {
-  "hash": "685aba1efae530ed81651be6fc157612a6a6f68b",
+  "hash": "a0a395f0bb71f122ab11a376fec4e43ef67d8c57",
   "error": "Query (13, 105) Function PARTITIONBY cannot be used with columns added by DAX table functions."
  },
  "segmentation-percentilex-exc-quartiles": {
-  "hash": "a4510a4687746fb6f04ef78bf76ccdb6f3046d9a",
+  "hash": "b1f0b9da8ba254e41dfec9d2a5f38b14d0e76bf7",
   "error": "Query (8, 12) The percentile value should be in the range 1/(N+1)..N/(N+1) inclusive, where N is the number of data values."
  },
  "segmentation-percentilex-exc-segment-boundary-k": {
-  "hash": "e524e45c5c9f5d050bbcbf73e47cd51566dfadd7",
+  "hash": "bdec2f6bf12d0d01264a4eb8641e402befa2f60a",
   "columns": [
    "Date[Year]",
    "Date[Quarter]",
@@ -3864,7 +3864,7 @@
   ]
  },
  "segmentation-percentilex-inc-blank-customers-first": {
-  "hash": "c51417c6e835a8c51b9c70b7c71f39e24797491e",
+  "hash": "1b0a334f7a39675ed7a0a7f7758018888ff0e98b",
   "columns": [
    "Customer[Country]",
    "[Customers]",
@@ -3919,7 +3919,7 @@
   ]
  },
  "segmentation-product-bands-by-month": {
-  "hash": "97d4e5467eafcc4a098c8838d0012b77547e6f95",
+  "hash": "5d1c0987e5243198c51d3f717cde59f91f5de385",
   "columns": [
    "Date[Month]",
    "Segments[Segment]",
@@ -4149,7 +4149,7 @@
   ]
  },
  "segmentation-rank-window-blanks": {
-  "hash": "1857ea331a4ee0526c00130caff809a96c1e6bcc",
+  "hash": "e75a4550124fc3836bc16d311db50ef0337c7f3b",
   "columns": [
    "Product[Product]",
    "[@Sales]",
@@ -4442,7 +4442,7 @@
   ]
  },
  "segmentation-rankx-asc-blank-and-zero": {
-  "hash": "b3dac3b0ffd184554d09e9a02a492eaa10ca96d5",
+  "hash": "636f41159c8fd555aadc54bc0ee6773aaa534cff",
   "columns": [
    "Customer[Customer]",
    "Customer[Country]",
@@ -4687,7 +4687,7 @@
   ]
  },
  "segmentation-rankx-asc-blanks": {
-  "hash": "5e49122891956f2460124cf095b0fd92a57face5",
+  "hash": "36fbed11bb1860836de2931e8894fbce25271c40",
   "columns": [
    "Product[Product]",
    "[Sales]",
@@ -4980,7 +4980,7 @@
   ]
  },
  "segmentation-rankx-field-parameter": {
-  "hash": "83c9b135735e2d7074d15ae0a1efe9744cb61c49",
+  "hash": "6b50b526e6960b6026a9c64a9e0cfaf831f41df7",
   "columns": [
    "Metric[Metric]",
    "Category[Category]",
@@ -5065,7 +5065,7 @@
   ]
  },
  "segmentation-rankx-france-role": {
-  "hash": "eef7d3fdbc2dd53d3c67af6428732424ee4777e5",
+  "hash": "dbb1e5e1858702209eb7816e3a043fe236a4e7da",
   "columns": [
    "Customer[Customer]",
    "[Sales]",
@@ -5220,7 +5220,7 @@
   ]
  },
  "segmentation-rankx-growth-blank-zero-negative": {
-  "hash": "9c6dbff8c3ec04230993b557a296c63da93e508b",
+  "hash": "18b68d7cbb43e23291bea0e309cafe368398d60b",
   "columns": [
    "Customer[Customer]",
    "[Growth]",
@@ -5477,7 +5477,7 @@
   ]
  },
  "segmentation-rankx-hierarchy-isinscope": {
-  "hash": "bc49c62612d9c3ae4bdc583b16e133ef5f09f2b0",
+  "hash": "9956e5d50949ecf29cc5e6f65dda668095f97f76",
   "columns": [
    "Category[Category]",
    "Subcategory[Subcategory]",
@@ -6058,7 +6058,7 @@
   ]
  },
  "segmentation-rankx-outside-table": {
-  "hash": "5754f27b19fe0cfa978ffd90144688bedb003808",
+  "hash": "41f9049415c45095379b5a251aa01bd72c7713ed",
   "columns": [
    "Customer[Customer]",
    "[Sales]",
@@ -6673,7 +6673,7 @@
   ]
  },
  "segmentation-rankx-ties-skip-dense": {
-  "hash": "1f1e7420fceb6ab2f61a95ef6437134f020df7b6",
+  "hash": "ff3d3544d6f0b23adc6c07ace3b6712ba2a45a95",
   "columns": [
    "Customer[Customer]",
    "[Orders]",
@@ -7416,7 +7416,7 @@
   ]
  },
  "segmentation-rankx-value-argument": {
-  "hash": "ef442cfcac285d11b42bf3573db3e618ab2b8a3b",
+  "hash": "39b8d0e6a3de202a63372e7a4bb5ee1f1a426f79",
   "columns": [
    "Date[Year Month]",
    "[Budget]",
@@ -7546,7 +7546,7 @@
   ]
  },
  "segmentation-rankx-within-category": {
-  "hash": "e3cfb92a518ea88635f854ab139ac384730e7d1b",
+  "hash": "b61fede09dc1c720e92459a79eaed9886881f7a9",
   "columns": [
    "Category[Category]",
    "Product[Product]",
@@ -7839,7 +7839,7 @@
   ]
  },
  "segmentation-recency-nonblank-leap-day": {
-  "hash": "312ffd6b11295f174e0d7b5b24d27e14bba241fa",
+  "hash": "e4d87ddba969fb2dcab3b67d4798b0ccdefca346",
   "columns": [
    "[@Band]",
    "[Customers]",
@@ -7879,7 +7879,7 @@
   ]
  },
  "segmentation-rls-france-crossfilter-reversed-doubles-back": {
-  "hash": "cd87699484d4091ce1c415b8cf2c550af22342db",
+  "hash": "d83b1051841c1dae37ca98d0ec428c7de425aef0",
   "columns": [
    "Segments[Segment]",
    "[Customers]",
@@ -7909,7 +7909,7 @@
   ]
  },
  "segmentation-rownumber-blank-country-partition": {
-  "hash": "78dfe463f3e486a30badf75b6d632dd4b4f7eaf3",
+  "hash": "bbcc1b789889e34880e5934244cb777adce2ffe9",
   "columns": [
    "Customer[Country]",
    "Customer[Customer]",
@@ -7992,7 +7992,7 @@
   ]
  },
  "segmentation-rownumber-tiebreak": {
-  "hash": "76fe81a277c318249ec4b5aee8bb57397d1d875a",
+  "hash": "65452285b0032b98f2f4167bd0e8327e826d7556",
   "columns": [
    "Customer[Customer]",
    "[@Orders]",
@@ -8077,7 +8077,7 @@
   ]
  },
  "segmentation-topn-others-by-category": {
-  "hash": "9f4651b293b53b0ba73aee15c6dafea92724eb05",
+  "hash": "687fba105a639bf72fe7a046982205c0db6e00e6",
   "columns": [
    "Category[Category]",
    "Product[Product]",
@@ -8157,7 +8157,7 @@
   ]
  },
  "segmentation-topn-others-products": {
-  "hash": "3bb1b796ffc99e0638d5b01a3864c26424f100f2",
+  "hash": "74cf2e19a8f634f42760b34aecc1f7ae89bec8fb",
   "columns": [
    "Product[Product]",
    "[Sales]"
@@ -8190,7 +8190,7 @@
   ]
  },
  "segmentation-topn-per-year": {
-  "hash": "1b927f026a5cc9e9550f78d9471c730925d713fc",
+  "hash": "21f1d7d06e9b1e6776e547ec548265256c359efa",
   "columns": [
    "Date[Year]",
    "Customer[Customer]",
@@ -8855,7 +8855,7 @@
   ]
  },
  "segmentation-topn-ties": {
-  "hash": "d716140c0a11dac86d4e8074b2e40cd2cf70fcef",
+  "hash": "8a087b6f6bb272d4d00fcf054ab6f54021b1c3bd",
   "columns": [
    "Customer[Customer]",
    "[Orders]"
@@ -8884,7 +8884,7 @@
   ]
  },
  "segmentation-topn-visual-filter": {
-  "hash": "518a133c736191491bde05c414210b993265ef3a",
+  "hash": "77177ec3555bd2e7288b1e7b7b84fb90b6f60b5e",
   "columns": [
    "Customer[Customer]",
    "[IsGrandTotalRowTotal]",

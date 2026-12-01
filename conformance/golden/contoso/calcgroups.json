@@ -1,6 +1,6 @@
 {
  "calcgroups-filter-by-ordinal": {
-  "hash": "920f38e52eb6166699772f596680fe4062da13b4",
+  "hash": "afa7898a5d22a4d976f121f10e1b04abd5f60aa4",
   "columns": [
    "[s]"
   ],
@@ -11,7 +11,7 @@
   ]
  },
  "calcgroups-grouped-by-item-sideways-recursion": {
-  "hash": "404aa7445dcd65be99b6bd32038f981676be2c3e",
+  "hash": "bf8f27962c853dce6dfbb922f2fe8b5ef2ec3429",
   "columns": [
    "Date[Year]",
    "Time Calc[Time Calc]",
@@ -46,7 +46,7 @@
   ]
  },
  "calcgroups-item-by-name-on-other-ordinal-row": {
-  "hash": "e5ea206907b9a806669f390aef4f11b02ed7e60a",
+  "hash": "579c4dfbfd5313d60890e942653675ea0d1e1361",
   "columns": [
    "Time Calc[Time Calc]",
    "Time Calc[Ordinal]",
@@ -71,7 +71,7 @@
   ]
  },
  "calcgroups-item-naming-measure-applied-once": {
-  "hash": "28f6368d77d2498705af27f58a5d1f607203be75",
+  "hash": "d4f21da854a3f27eeabb91a327630e33e1ffe952",
   "columns": [
    "[q]"
   ],
@@ -82,7 +82,7 @@
   ]
  },
  "calcgroups-name-filter-keeps-row-ordinal": {
-  "hash": "b86ec50e1b9c215464cc5e84e0b86d9fbdf5e6c6",
+  "hash": "4eef1837620c89d4bab9cb948b93307b08e72210",
   "columns": [
    "Time Calc[Time Calc]",
    "Time Calc[Ordinal]",
@@ -108,7 +108,7 @@
   ]
  },
  "calcgroups-precedence-plus1-around-ytd": {
-  "hash": "bfc31c8b58cf9e055da0e49dba01990f88a81a49",
+  "hash": "756e151980730c0298b340e607a24803dc2e7a34",
   "columns": [
    "[s]"
   ],
@@ -119,7 +119,7 @@
   ]
  },
  "calcgroups-precedence-scale-around-py": {
-  "hash": "f2adab21bb62a182bdb342c170c09e622b13b9da",
+  "hash": "98ebab1143edb253ae27ff605565711c16460c91",
   "columns": [
    "[s]"
   ],
@@ -130,7 +130,7 @@
   ]
  },
  "calcgroups-selectedmeasurename": {
-  "hash": "7a7c4143eb733009957cba2abd8b165307aac9c4",
+  "hash": "816d047b070c8a645baa0a1af547b15e74cfd2f0",
   "columns": [
    "[n]"
   ],
@@ -141,7 +141,7 @@
   ]
  },
  "calcgroups-several-items-selected": {
-  "hash": "67e2936f33682e413ad4148b0c82c84f1ff7ebd2",
+  "hash": "2d074ceb1b2a8f11216ec6794464f8c942ce6731",
   "columns": [
    "[s]"
   ],
@@ -152,7 +152,7 @@
   ]
  },
  "calcgroups-sumx-over-items": {
-  "hash": "118916fdbedbd22101e64c3bed3941afaca458c1",
+  "hash": "cafa886dc34b25cfdd719b8ff0eed9b0f81f62e9",
   "columns": [
    "[s]"
   ],
@@ -163,11 +163,11 @@
   ]
  },
  "calcgroups-sumx-table-constructor-names": {
-  "hash": "dc2649f26c53da3888a472b0fecb937ccefe3b53",
+  "hash": "750cd3d61af2fb12c8a1b756f31540e235eafe17",
   "error": "Query (3, 105) Column '<oii>Value</oii>' cannot be found or may not be used in this expression."
  },
  "calcgroups-ytd-item-replaces-measures": {
-  "hash": "2acfadfdfe381622b038a084d9f5db341903ddf2",
+  "hash": "5648179f9e0839bb911928dfa09d2ecf335f9882",
   "columns": [
    "[s]",
    "[q]",

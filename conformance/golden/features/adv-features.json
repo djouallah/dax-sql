@@ -1,6 +1,6 @@
 {
  "adv-fe-cal-both-calendars-by-date": {
-  "hash": "8b1a23a51ec91e9e650213b88268a45fe3ec4623",
+  "hash": "2be8d0d68a6ad9e45a490cbe19d534231c02f946",
   "columns": [
    "Date[Date]",
    "[YTD]",
@@ -40,11 +40,11 @@
   ]
  },
  "adv-fe-cal-calendar-measure-under-calendar-filter": {
-  "hash": "3b9d5e9798c4f241661fe5bdf5ded07033916419",
+  "hash": "0feae0e46c8f0658d9d61ae9a0043a9092972a41",
   "error": "MdxScript(Model) (1, 1) Calculation error in measure '<oii>Sales</oii>'[<oii>Sales YTD</oii>]: 'TOTALYTD' uses calendar 'Gregorian Calendar', which does not define all the categories that are required for this operation. Based on the input columns to the function, the 'Week' category must be tagged."
  },
  "adv-fe-cal-classic-against-calendar-leap": {
-  "hash": "2074c82e840b34a7a9c4d1645fb758957ff843e6",
+  "hash": "af7aa6e25e2b89fe19e0ec8f0080f7ad1704a019",
   "columns": [
    "Date[Date]",
    "[column]",
@@ -79,7 +79,7 @@
   ]
  },
  "adv-fe-cal-classic-dateadd-sparse-dates": {
-  "hash": "57e68488f766f9341e45032c4942472999355e9a",
+  "hash": "6c73e33f2acd07d5e5dea4a65ea2953f64ad64e3",
   "columns": [
    "Date[Month]",
    "[back a month]",
@@ -114,7 +114,7 @@
   ]
  },
  "adv-fe-cal-classic-dateadd-sparse-part": {
-  "hash": "41da344b7a8f9ceb22bb4cb55d3d2878f087ac24",
+  "hash": "df9131f957ee53115779332d6fc23a028a974c46",
   "columns": [
    "[first two]",
    "[last two]",
@@ -129,7 +129,7 @@
   ]
  },
  "adv-fe-cal-classic-datesinperiod-week-filter": {
-  "hash": "0ad093a6dc8d7dece5a70c1200ff63ae16cd1d9b",
+  "hash": "2eb1806beadc6f8d98eb892680de12ba613b80cf",
   "columns": [
    "Date[Week Name]",
    "[Sales]",
@@ -204,7 +204,7 @@
   ]
  },
  "adv-fe-cal-classic-endofmonth-openingbalance": {
-  "hash": "c90094ab2cf09bc04fc5c8eab6348914ba207eae",
+  "hash": "4ec4d959dff296f6ed6d1cd4c2a79c2e624f8e21",
   "columns": [
    "Date[Month]",
    "[eom]",
@@ -265,11 +265,11 @@
   ]
  },
  "adv-fe-cal-classic-openingbalance-date": {
-  "hash": "f6eb6f34b207fba852d38802b1606cbab2e2ee64",
+  "hash": "af27ae23d9376a779d14166289ff56491ba571d8",
   "error": "Query (4, 2) Function 'SUMMARIZECOLUMNS' cannot add column [<oii>Month</oii>] since it already exists."
  },
  "adv-fe-cal-classic-ti-by-week": {
-  "hash": "4153ace2c1347cc35bb1596f2fcc2587431fcde9",
+  "hash": "83fbcc4ee60336e99718c1ea49482496173827f3",
   "columns": [
    "Date[Week]",
    "[Sales]",
@@ -365,7 +365,7 @@
   ]
  },
  "adv-fe-cal-classic-ti-sparse-by-month": {
-  "hash": "6dad0f0a8432f0cbafe3049714a55e3e99d7cefc",
+  "hash": "3a1a265f069dab542582c898a345f10d6f3279c8",
   "columns": [
    "Date[Month]",
    "[Sales]",
@@ -434,7 +434,7 @@
   ]
  },
  "adv-fe-cal-closing-balance-filter-argument": {
-  "hash": "1050b7d9d28eca3fa3fa014b0d65841433bbd06f",
+  "hash": "5bafeffef80c80b41e272a9fa405b4a2448214f8",
   "columns": [
    "Date[Quarter Name]",
    "[closing]",
@@ -449,7 +449,7 @@
   ]
  },
  "adv-fe-cal-closing-balance-month-by-date": {
-  "hash": "7b3ce76e8021a8ab632ccc891dc0a9fed4ad3538",
+  "hash": "27742235d3e7a570110552a683de7fb8fcc6720d",
   "columns": [
    "Date[Date]",
    "[qty]",
@@ -502,11 +502,11 @@
   ]
  },
  "adv-fe-cal-closingbalancemonth-iso-rejected": {
-  "hash": "ab82e5beaaab70292075962ad55cdb496dbfdbb9",
+  "hash": "f27427e329b97b6c48843c6f29295f5b185b6534",
   "error": "Query (4, 11) 'CLOSINGBALANCEMONTH' uses calendar 'ISO Week Calendar', which does not define all the categories that are required for this operation. At minimum, ensure the 'Month' category is tagged."
  },
  "adv-fe-cal-dateadd-day-gregorian-year-end": {
-  "hash": "680fb8f124f0f9284e0195001edb04950ff67cc2",
+  "hash": "92d224103fa92b1f85daa11c4e6ec0c6f4801138",
   "columns": [
    "Date[Date]",
    "[Sales]",
@@ -553,7 +553,7 @@
   ]
  },
  "adv-fe-cal-dateadd-month-back-into-december": {
-  "hash": "319997979a064560d265bf0e27ebf0195c4b5332",
+  "hash": "f2de9db444966c885dbd78db2b20fb88fb707cf6",
   "columns": [
    "[precise]",
    "[anchored]",
@@ -570,7 +570,7 @@
   ]
  },
  "adv-fe-cal-dateadd-month-by-month-extending": {
-  "hash": "e19add4e736ec9740266a347eea67e68bb920a94",
+  "hash": "b9ff68bc0883a6c5fbedafc1e5af75d2ca600127",
   "columns": [
    "Date[Month]",
    "[Sales]",
@@ -631,7 +631,7 @@
   ]
  },
  "adv-fe-cal-dateadd-month-forward-march-into-april": {
-  "hash": "be009bfb7310817424b0999add39835d7d89c93c",
+  "hash": "7be21de6845cd3257e2dafbd2934e85bc5848a37",
   "columns": [
    "[count]",
    "[anchored]",
@@ -646,11 +646,11 @@
   ]
  },
  "adv-fe-cal-dateadd-month-iso-rejected": {
-  "hash": "edbe4b5e23364255fd39cc0b27921a8f99927364",
+  "hash": "219ea22cb2b8ace00c89196fa301904d1fa4a0bb",
   "error": "Query (4, 37) 'DATEADD' uses calendar 'ISO Week Calendar', which does not define all the categories that are required for this operation. At minimum, ensure the 'Month' category is tagged."
  },
  "adv-fe-cal-dateadd-quarter-gregorian-by-month": {
-  "hash": "84791f490dce8fd5f74b287355ad82ae1575bca9",
+  "hash": "526bf0ae85c6bdb88d1fd6a5b2e1d960073bdf6f",
   "columns": [
    "Date[Month]",
    "[Sales]",
@@ -703,11 +703,11 @@
   ]
  },
  "adv-fe-cal-dateadd-week-gregorian-rejected": {
-  "hash": "f8f1371a9faaafc265867b9f292be2fece632221",
+  "hash": "06e805e5098fbb13e814dc014a62affda5e23faf",
   "error": "Query (4, 37) 'DATEADD' uses calendar 'Gregorian Calendar', which does not define all the categories that are required for this operation. At minimum, ensure the 'Week' category is tagged."
  },
  "adv-fe-cal-dateadd-year-gregorian-back-from-leap-month": {
-  "hash": "9a45ca85fd2af999958f878a0fa10f8d852b9764",
+  "hash": "072da2809aacb0c6a4572ae47fff0b65877c23f4",
   "columns": [
    "[precise]",
    "[endaligned]",
@@ -724,7 +724,7 @@
   ]
  },
  "adv-fe-cal-dateadd-year-gregorian-leap-extensions": {
-  "hash": "3a8c62b9726597d5663d18a995fa24b96a1655a2",
+  "hash": "fe0e436f6ccab619e4153b1dbddf2f44c3bd3c3a",
   "columns": [
    "[precise]",
    "[extended]",
@@ -739,7 +739,7 @@
   ]
  },
  "adv-fe-cal-datesinperiod-gregorian-months": {
-  "hash": "93f3cdb2a70b587b8957b7b5c4e2de2675fcc781",
+  "hash": "fdf78a332bd0858d593891d146140e296c384b13",
   "columns": [
    "[back dates]",
    "[back first]",
@@ -758,7 +758,7 @@
   ]
  },
  "adv-fe-cal-datesinperiod-gregorian-quarter-year-day": {
-  "hash": "ee6afe1b20c06637ca4100e937a147bb1d417e6c",
+  "hash": "2da77045d1bd203d5d18871237e9e5c8470dea03",
   "columns": [
    "[quarter]",
    "[year]",
@@ -777,7 +777,7 @@
   ]
  },
  "adv-fe-cal-datesinperiod-rolling-3-months-by-month": {
-  "hash": "a7f24c11caf13b44ecacf81d1c9ecdfd9d96abe1",
+  "hash": "5e646fc9ea2c118c66d40419e6e32944977e6aa0",
   "columns": [
    "Date[Year]",
    "Date[Month Name]",
@@ -845,11 +845,11 @@
   ]
  },
  "adv-fe-cal-datesmtd-iso-rejected": {
-  "hash": "a60807a9e84390b76d4f99b428b7e39e57e083af",
+  "hash": "c7c64cb774d8535e4c22ba29e60783bb2bac351b",
   "error": "Query (4, 21) 'DATESMTD' uses calendar 'ISO Week Calendar', which does not define all the categories that are required for this operation. At minimum, ensure the 'Month' category is tagged."
  },
  "adv-fe-cal-datesqtd-measure-by-quarter-name": {
-  "hash": "75459213f08f47ecc1c7676205d00d57ed6d6461",
+  "hash": "1f228287b78539451b4758a902625d4bdd62b612",
   "columns": [
    "Date[Quarter Name]",
    "[Qty]",
@@ -874,7 +874,7 @@
   ]
  },
  "adv-fe-cal-datesytd-qtd-mtd-counts-by-month": {
-  "hash": "b6a0b7aa49fe1d408ada880f599940a5ae218d59",
+  "hash": "89402b6802fadd3a09a3cbae0de83f456b221293",
   "columns": [
    "Date[Month]",
    "[ytd days]",
@@ -935,7 +935,7 @@
   ]
  },
  "adv-fe-cal-endofmonth-by-date-filter": {
-  "hash": "b4842f636af92e1e29ca6ee248494480097496e9",
+  "hash": "c8a23cb4cbe068bcb57e28fe94c88bd0e7a29b51",
   "columns": [
    "[end]",
    "[start]",
@@ -950,7 +950,7 @@
   ]
  },
  "adv-fe-cal-gregorian-functions-in-calculatetable-dates": {
-  "hash": "3d4f7e44c15a9100e6e319ce98ba044d96701aa3",
+  "hash": "5bee130fb26b0bf66d2cc82bd40e9240a0bc19a8",
   "columns": [
    "[prev month]",
    "[next quarter]",
@@ -967,7 +967,7 @@
   ]
  },
  "adv-fe-cal-gregorian-mtd-under-week-year-filter-by-month": {
-  "hash": "7926ea4b525b7647797e979a3c6f2aede4a7a91c",
+  "hash": "2627fefbb53a8ae6c4ea1d8f010c1726a0ec2105",
   "columns": [
    "Date[Month]",
    "[Sales]",
@@ -997,11 +997,11 @@
   ]
  },
  "adv-fe-cal-gregorian-ytd-by-week-name-rejected": {
-  "hash": "1a04272dd4a6d4c87276e2817a8d204d04463047",
+  "hash": "3cf65c0d0546b3b2857a3bac42b22ad3f6344550",
   "error": "MdxScript(Model) (1, 1) Calculation error in measure '<oii>Sales</oii>'[<oii>Sales YTD</oii>]: 'TOTALYTD' uses calendar 'Gregorian Calendar', which does not define all the categories that are required for this operation. Based on the input columns to the function, the 'Week' category must be tagged."
  },
  "adv-fe-cal-gregorian-ytd-under-working-day": {
-  "hash": "0533487583e8070bdbf378237d28c06c3be07046",
+  "hash": "d59b72777148dbe79c61f6541a66fc45ff103060",
   "columns": [
    "Date[Month]",
    "[Sales]",
@@ -1054,7 +1054,7 @@
   ]
  },
  "adv-fe-cal-iso-closing-balance-week-by-date": {
-  "hash": "dcba4b7d46be88fb34c43cadbadbbbd9589678c0",
+  "hash": "1d9dc60c381b37564d9bedd155400fbf61b330a6",
   "columns": [
    "Date[Date]",
    "[qty]",
@@ -1149,7 +1149,7 @@
   ]
  },
  "adv-fe-cal-iso-dateadd-day-by-date": {
-  "hash": "ab77278214a32d5d211bbfd70accce98038d00dc",
+  "hash": "c49011171594bfbf250d17c30a648847a6127c3b",
   "columns": [
    "Date[Date]",
    "[Sales]",
@@ -1196,7 +1196,7 @@
   ]
  },
  "adv-fe-cal-iso-dateadd-week-extensions-partial": {
-  "hash": "a36f9d2eb887bd8a651445307c4f2de326392bd6",
+  "hash": "1fe09eb6b6d81ee16b3c45f1e62bc37b5662e578",
   "columns": [
    "[precise]",
    "[extended]",
@@ -1213,7 +1213,7 @@
   ]
  },
  "adv-fe-cal-iso-dateadd-week-forward": {
-  "hash": "caa74604c4e8aacd7b563c0a158cb5ed12342e44",
+  "hash": "a466f86ee492d10dcc01cc6142360fd953cfa970",
   "columns": [
    "Date[Week]",
    "[Sales]",
@@ -1302,7 +1302,7 @@
   ]
  },
  "adv-fe-cal-iso-dateadd-weeks-multiple": {
-  "hash": "fbb41e1a4f64e54700954ae00d8f5dc6cc91cf5f",
+  "hash": "9102ecba29f016ebecccbc55eaec1fbf80a9e055",
   "columns": [
    "Date[Week]",
    "[Sales]",
@@ -1411,7 +1411,7 @@
   ]
  },
  "adv-fe-cal-iso-dateadd-year-by-week": {
-  "hash": "7d8b3f4befa09d7c56e02508a7abe9eeac2431c4",
+  "hash": "732696d3d7de724e48539c67951d182a843b54d7",
   "columns": [
    "Date[Week]",
    "[Sales]",
@@ -1481,7 +1481,7 @@
   ]
  },
  "adv-fe-cal-iso-dateadd-year-extensions-week-53": {
-  "hash": "ff58f20e44421abd5d79adee0f3cf4bb12b1dddb",
+  "hash": "65888944a98947947399f36b322b3686eacee405",
   "columns": [
    "[w13]",
    "[w09 extended]"
@@ -1494,7 +1494,7 @@
   ]
  },
  "adv-fe-cal-iso-datesinperiod-days-and-years": {
-  "hash": "f88a9cd3aa6fdb629ec0e1ee1e83f4cc0febae60",
+  "hash": "9fbf86149737c5066dbb8515e5eacb6f0b983e75",
   "columns": [
    "[10 days back]",
    "[10 days first]",
@@ -1513,7 +1513,7 @@
   ]
  },
  "adv-fe-cal-iso-dateswtd-datesytd-by-week-of-year": {
-  "hash": "ebdfa8f7cf78a3ec10c97982d708365c858ddbe9",
+  "hash": "d8aa66dea9691a580281c82c09ebfa91bb4eefed",
   "columns": [
    "Date[Week of Year]",
    "[Sales]",
@@ -1560,7 +1560,7 @@
   ]
  },
  "adv-fe-cal-iso-functions-in-calculatetable-dates": {
-  "hash": "5df2f2fe72141169fa881be4d4a66379e97744a7",
+  "hash": "e70dd2f9ba5e3ea066e0f60147248d2a66642535",
   "columns": [
    "[prev week]",
    "[next week first]",
@@ -1577,7 +1577,7 @@
   ]
  },
  "adv-fe-cal-iso-opening-closing-balance-year": {
-  "hash": "e29d47bc1c9d1d3d23f037ffef4895afb47065e4",
+  "hash": "77d58a0185d53ca827d87a1f749eef7af622b42a",
   "results": [
    {
     "columns": [
@@ -1598,7 +1598,7 @@
   ]
  },
  "adv-fe-cal-iso-parallelperiod-week": {
-  "hash": "82d42284f677c278a3f7616d66ade913145f3c54",
+  "hash": "87717b5afa6848886197dc910278e04e1bc42f05",
   "columns": [
    "Date[Date]",
    "[Sales]",
@@ -1651,7 +1651,7 @@
   ]
  },
  "adv-fe-cal-iso-previousweek-nextweek-by-week-name": {
-  "hash": "a92f86f93549b343a7dded826e9e02d75a3dfb19",
+  "hash": "c8a56abd288e95cfef76c683945fc0222ebd534e",
   "columns": [
    "Date[Week Name]",
    "Date[Week]",
@@ -1768,7 +1768,7 @@
   ]
  },
  "adv-fe-cal-iso-rolling-4-weeks-by-week": {
-  "hash": "8974a905b1ec026ea2de4250f4b3a6b8db62cd03",
+  "hash": "bce2ad7c5680bedd1efbe2228b16bbbff7daff1a",
   "columns": [
    "Date[Week]",
    "[Sales]",
@@ -1857,7 +1857,7 @@
   ]
  },
  "adv-fe-cal-iso-sply-by-date-first-week": {
-  "hash": "6bd0c51c6a8dd80a09f5ce93bd8c2ba2f436e86b",
+  "hash": "df244f21d0a092903422595526baf74cf78733a7",
   "columns": [
    "Date[Date]",
    "[Sales]",
@@ -1910,7 +1910,7 @@
   ]
  },
  "adv-fe-cal-iso-sply-by-week-only": {
-  "hash": "4541a78cc604f99a4208248dcd7d59d71b3560f3",
+  "hash": "74b2b4b70cae5a3506202347e46102260a1ecacb",
   "columns": [
    "Date[Week]",
    "Date[Week Name]",
@@ -1993,7 +1993,7 @@
   ]
  },
  "adv-fe-cal-iso-sply-by-week-year": {
-  "hash": "00cca7ccaeff3a4fa0f7dcc09d526ce42e6ab285",
+  "hash": "15ab16f4d22a17aeb26e8c0f1c351655a5dc3e45",
   "columns": [
    "Date[Week Year]",
    "[Sales]",
@@ -2026,7 +2026,7 @@
   ]
  },
  "adv-fe-cal-iso-startofweek-by-date": {
-  "hash": "99a426449a8ff41dc5277be82de1d71ff5ec828b",
+  "hash": "c74b0006d02a5fe7cca53089d14c15a25f1a97c1",
   "columns": [
    "Date[Date]",
    "[start]",
@@ -2094,7 +2094,7 @@
   ]
  },
  "adv-fe-cal-iso-startofyear-endofyear-by-week-year": {
-  "hash": "b27214b1d31f54236598832ec16d664fe05eac53",
+  "hash": "73cde893a9db94985fecbfa0e527204cccb69f44",
   "columns": [
    "Date[Week Year]",
    "[start]",
@@ -2117,7 +2117,7 @@
   ]
  },
  "adv-fe-cal-iso-week-ytd-by-day-name": {
-  "hash": "410e3fc368fe39547e06de68fd680fb05e5f9017",
+  "hash": "b654fb4e03fd1332dbf0c2eee5072e0e293bed96",
   "columns": [
    "Date[Day of Week]",
    "Date[Day Name]",
@@ -2178,7 +2178,7 @@
   ]
  },
  "adv-fe-cal-iso-week-ytd-by-week-only": {
-  "hash": "5ac6da10916ea3d391038319fdaff56132293969",
+  "hash": "6963d1863366519453b43c050afe6c60a7662e05",
   "columns": [
    "Date[Week Year]",
    "Date[Week]",
@@ -2261,7 +2261,7 @@
   ]
  },
  "adv-fe-cal-iso-wtd-by-date-sparse-gap": {
-  "hash": "d559966e8048957e45209f20a4c7090bb61e01dd",
+  "hash": "6f5e65dd87a580a36162f5446d755a34bdd54012",
   "columns": [
    "Date[Date]",
    "[Sales]",
@@ -2308,7 +2308,7 @@
   ]
  },
  "adv-fe-cal-iso-wtd-by-week-name": {
-  "hash": "3fb753cba3d50d110b1084f3f34a54784906c516",
+  "hash": "d741876cf964f5795249cc600ca264f95ed3a7c9",
   "columns": [
    "Date[Week Name]",
    "[Sales]",
@@ -2378,15 +2378,15 @@
   ]
  },
  "adv-fe-cal-iso-wtd-under-day-of-month-filter": {
-  "hash": "87a46bd06368c28ed751dc4a62b639bbdc6371f1",
+  "hash": "78cb98590a2bcd5b32e3413eb403ffccd6233570",
   "error": "MdxScript(Model) (1, 27) Calculation error in measure '<oii>Sales</oii>'[<oii>Sales PW</oii>]: 'DATEADD' uses calendar 'ISO Week Calendar', which does not define all the categories that are required for this operation. Based on the input columns to the function, the 'DayOfMonth' category must be tagged."
  },
  "adv-fe-cal-iso-wtd-under-gregorian-month": {
-  "hash": "3171791b7d855c343dee5d7f93a365ec5a021cb0",
+  "hash": "b6008da1e4e91a657a1886e6792518c735b22a42",
   "error": "MdxScript(Model) (1, 1) Calculation error in measure '<oii>Sales</oii>'[<oii>Sales WTD</oii>]: 'TOTALWTD' uses calendar 'ISO Week Calendar', which does not define all the categories that are required for this operation. Based on the input columns to the function, the 'Month' category must be tagged."
  },
  "adv-fe-cal-iso-wtd-under-week-of-year-and-year": {
-  "hash": "093b35b72eb15ac1b04c9b10e23d2a6e3641ab7e",
+  "hash": "95a34163d3d4b41741a1a23b3725f3143af3f077",
   "columns": [
    "Date[Week Year]",
    "Date[Week of Year]",
@@ -2482,7 +2482,7 @@
   ]
  },
  "adv-fe-cal-iso-wtd-working-day-filter": {
-  "hash": "f8239dc6983f37ba535b7223ed73610284842adf",
+  "hash": "508007aa7ad4eca7e076c491faee9c863137eb37",
   "columns": [
    "Date[Date]",
    "[Sales]",
@@ -2523,7 +2523,7 @@
   ]
  },
  "adv-fe-cal-next-month-quarter-year-by-month": {
-  "hash": "a0b51d1ef400525b85045aa486035cdf174a7e7b",
+  "hash": "51cadddef7a6e45e23a0d6568535261b6b2836bc",
   "columns": [
    "Date[Month]",
    "[Sales]",
@@ -2591,7 +2591,7 @@
   ]
  },
  "adv-fe-cal-opening-closing-balance-month": {
-  "hash": "e663c4fad6f06fa8295f9868a4fa5efdb569ea07",
+  "hash": "c9899987525b8b46360033d88ae111a5b3e41d6e",
   "columns": [
    "Date[Month]",
    "[qty]",
@@ -2644,7 +2644,7 @@
   ]
  },
  "adv-fe-cal-opening-closing-balance-quarter-year": {
-  "hash": "44a0b9b4f7bb4db5352cb79b0d81d41b36677e45",
+  "hash": "5460f59f1d03ab4d373b570675fadcd0c068d407",
   "columns": [
    "Date[Quarter Name]",
    "Date[Quarter]",
@@ -2681,7 +2681,7 @@
   ]
  },
  "adv-fe-cal-parallelperiod-gregorian-by-date": {
-  "hash": "4c7d0825cb65c4b0df8b10d96da7a3cb04731e4b",
+  "hash": "9714ffea9cefb60843133949ee26391abc5a33aa",
   "columns": [
    "Date[Date]",
    "[Sales]",
@@ -2722,7 +2722,7 @@
   ]
  },
  "adv-fe-cal-parallelperiod-gregorian-month-quarter-year": {
-  "hash": "57371eadb3224113929ae066692bce4763bee759",
+  "hash": "417a4b16ee926a649fe9b42ec853693300f3292f",
   "columns": [
    "Date[Month]",
    "[Sales]",
@@ -2783,7 +2783,7 @@
   ]
  },
  "adv-fe-cal-previous-month-quarter-year-by-month": {
-  "hash": "8f31708f4080e452a075490ed0ece3184d1529e2",
+  "hash": "2eef83fbef14b802d055e2f46eea7e6c88844b9c",
   "columns": [
    "Date[Month]",
    "[Sales]",
@@ -2844,7 +2844,7 @@
   ]
  },
  "adv-fe-cal-previousday-by-month": {
-  "hash": "08e6ff7e4d1a4511bbbcc9b8a386eae0b7d07059",
+  "hash": "c9b6b256c8014419ac644ec26054283318f98cad",
   "columns": [
    "Date[Month]",
    "[prev]",
@@ -2894,7 +2894,7 @@
   ]
  },
  "adv-fe-cal-previousday-nextday-year-end": {
-  "hash": "4917e24fd3069025226c862c361300e2b068c4ae",
+  "hash": "ed21db4f6bf89f73819fc4f021598683b18e80f3",
   "columns": [
    "Date[Date]",
    "[prev]",
@@ -2941,15 +2941,15 @@
   ]
  },
  "adv-fe-cal-previousquarter-iso-rejected": {
-  "hash": "8228c05a601a80aaa474d63f7fd5426f93c24226",
+  "hash": "7824cc0014c5327d19b4abfcfd8b540a415bd67e",
   "error": "Query (4, 37) 'PREVIOUSQUARTER' uses calendar 'ISO Week Calendar', which does not define all the categories that are required for this operation. At minimum, ensure the 'Quarter' category is tagged."
  },
  "adv-fe-cal-previousweek-gregorian-rejected": {
-  "hash": "3afb8606b3dc52abd148eadb9a4afa79078faaea",
+  "hash": "a35aa5615154cb1d25b3e4df797b8bbd687a19ba",
   "error": "Query (4, 37) 'PREVIOUSWEEK' uses calendar 'Gregorian Calendar', which does not define all the categories that are required for this operation. At minimum, ensure the 'Week' category is tagged."
  },
  "adv-fe-cal-sply-by-date-around-leap-day": {
-  "hash": "4768a45c08935860b5cd267a105d31ad453e6dee",
+  "hash": "7696f5796d24d56b28cbd5466fde846f57939136",
   "columns": [
    "Date[Date]",
    "[Sales]",
@@ -3002,7 +3002,7 @@
   ]
  },
  "adv-fe-cal-sply-by-day-of-month": {
-  "hash": "2fe654e654cf7a61c2d379677ca6b2738c91df11",
+  "hash": "b8025dcbb3da15831f31a6cd689c9f88afc94c6a",
   "columns": [
    "Date[Day of Month]",
    "[Sales]",
@@ -3142,7 +3142,7 @@
   ]
  },
  "adv-fe-cal-sply-by-quarter-name": {
-  "hash": "20479f5f9759b744b075940fcc6555b6847f851e",
+  "hash": "3abbc3376b07221fbc638da162a50669eceff623",
   "columns": [
    "Date[Quarter Name]",
    "Date[Quarter]",
@@ -3171,7 +3171,7 @@
   ]
  },
  "adv-fe-cal-startof-endof-month-by-month": {
-  "hash": "c4672e1868e0dd53154272d6773deed1a8a0023a",
+  "hash": "265783bd65dd59cc0b2cf11c06385eb114236abb",
   "columns": [
    "Date[Month]",
    "[start]",
@@ -3232,7 +3232,7 @@
   ]
  },
  "adv-fe-cal-startof-endof-quarter-year-by-month": {
-  "hash": "11c33c5117434da929f46bbe7e534ab9ec291049",
+  "hash": "329e3f5fa9561cc08b09d7a78c1768e3283d92c1",
   "columns": [
    "Date[Month]",
    "[q start]",
@@ -3293,19 +3293,19 @@
   ]
  },
  "adv-fe-cal-startofweek-gregorian-rejected": {
-  "hash": "7fdcd8d337ab4ffe89c136f578b280661246dc0d",
+  "hash": "cce4cb1c19126a5f29fc34232278c62e9534d4a4",
   "error": "Query (4, 16) 'STARTOFWEEK' uses calendar 'Gregorian Calendar', which does not define all the categories that are required for this operation. At minimum, ensure the 'Week' category is tagged."
  },
  "adv-fe-cal-totalmtd-iso-rejected": {
-  "hash": "ca33584f99d6882ee1130f70640088238ae14254",
+  "hash": "7a03324247e46fdf6db00baefb47aa27ae8123b2",
   "error": "Query (4, 11) 'TOTALMTD' uses calendar 'ISO Week Calendar', which does not define all the categories that are required for this operation. At minimum, ensure the 'Month' category is tagged."
  },
  "adv-fe-cal-totalqtd-iso-rejected": {
-  "hash": "30d361a657759dc10d7999bd0bcd0ad876e6ba7d",
+  "hash": "e4d050f5423bd16ccf3db3a6bee17433f03fbb29",
   "error": "Query (4, 11) 'TOTALQTD' uses calendar 'ISO Week Calendar', which does not define all the categories that are required for this operation. At minimum, ensure the 'Quarter' category is tagged."
  },
  "adv-fe-cal-totalytd-filter-argument": {
-  "hash": "cc2d97aeb5865e98e0ef2320d9a3019f79d39fd0",
+  "hash": "26c50cdf7586c292e9a809cb580e2d836166da87",
   "columns": [
    "Date[Month]",
    "[YTD]",
@@ -3350,7 +3350,7 @@
   ]
  },
  "adv-fe-cal-ytd-by-date-last-week-of-march-2025": {
-  "hash": "33a2dfa1c7d731279dfd6dd18d666c771039c0b2",
+  "hash": "e022c43c2f5c19d8af4e723174a0e35c7ef6603f",
   "columns": [
    "Date[Date]",
    "[Sales]",
@@ -3411,7 +3411,7 @@
   ]
  },
  "adv-fe-cal-ytd-by-day-of-month-under-month": {
-  "hash": "648f5f96265ecfe01b814b67f522a4b869d8489a",
+  "hash": "ccb517103b66c40692a1a53f28de586b73913571",
   "columns": [
    "Date[Year]",
    "Date[Day of Month]",
@@ -3486,7 +3486,7 @@
   ]
  },
  "adv-fe-cal-ytd-grand-total-only": {
-  "hash": "5c594aa6de72669139faff474ca61d36525765ba",
+  "hash": "b5264ee557d1a5e5b5ea9328020b38081c17aae2",
   "columns": [
    "[YTD]",
    "[QTD]",
@@ -3507,7 +3507,7 @@
   ]
  },
  "adv-fe-cal-ytd-month-name-filter-no-year": {
-  "hash": "93e5a3826b85272ab50b58d95dbf7014cac29a6e",
+  "hash": "5aca8e4789cb0320a89048d69193a610ba6facd0",
   "results": [
    {
     "columns": [
@@ -3546,7 +3546,7 @@
   ]
  },
  "adv-fe-cal-ytd-qtd-mtd-by-quarter-name-month-name": {
-  "hash": "1e3e9727d0f136686e4a7a672f6cb34708798936",
+  "hash": "068bf5857c769a1d9ed5dbfdc1587adf4e70c612",
   "columns": [
    "Date[Quarter Name]",
    "Date[Quarter]",
@@ -3631,7 +3631,7 @@
   ]
  },
  "adv-fe-cal-ytd-quarter-filter-by-day-of-month": {
-  "hash": "78c51e00766d58511730d5a6d2088088c4a77562",
+  "hash": "be3a899ca1e1d7337f752e1d59d47b993f374909",
   "columns": [
    "Date[Month]",
    "Date[Day of Month]",
@@ -3708,7 +3708,7 @@
   ]
  },
  "adv-fe-cal-ytd-rollup-year-month-subtotals": {
-  "hash": "89c37760988358c96a8e42178050440d1c99ea7c",
+  "hash": "19b2e486247b8f9553bd2a0634bce8257a94d6cb",
   "columns": [
    "Date[Year]",
    "Date[Month]",
@@ -3823,7 +3823,7 @@
   ]
  },
  "adv-fe-data-clock-datediff-units": {
-  "hash": "ccb05f4972cc7bb72f8036741f3aaa972614e30b",
+  "hash": "4f3236a46095a2252b39881c95d70978904e4465",
   "columns": [
    "[Id]",
    "[hours]",
@@ -3891,7 +3891,7 @@
   ]
  },
  "adv-fe-data-clock-format-patterns": {
-  "hash": "20b3eb249ef06fbfef1a792c277fb34009dc9620",
+  "hash": "66ef5b96c965ab39d2429a97662d4dcdf73741f1",
   "columns": [
    "[Id]",
    "[ampm]",
@@ -3966,7 +3966,7 @@
   ]
  },
  "adv-fe-data-clock-group-by-hour": {
-  "hash": "9b7c623f2f704c04f13126072979f1516aa32473",
+  "hash": "15bc47476e979645eb64a51c187fae7cb1be77d9",
   "columns": [
    "[hour]",
    "[n]",
@@ -4016,7 +4016,7 @@
   ]
  },
  "adv-fe-data-clock-plus-day-and-compare": {
-  "hash": "3d997ff8cdbf3aa463be69b87b7a484b8e104017",
+  "hash": "e902c1b30aa1a24e1a014cc246760e45ba283111",
   "columns": [
    "[Id]",
    "[plus day]",
@@ -4084,15 +4084,15 @@
   ]
  },
  "adv-fe-data-edge-dates-joined-to-date-table": {
-  "hash": "1c9de51c1055a239cca6d1099776b94bbff4c856",
+  "hash": "640dec70f93e822dada9009953a2bc44a602d6cc",
   "error": "A DateTime value is outside of the transportation protocol's supported range. Dates must be between '1899-12-30T00:00:00' and '9999-12-31T23:59:59'."
  },
  "adv-fe-data-label-text-and-ids": {
-  "hash": "c1d8991539ecc8c1f6bcb8d182b848f4ba2dd269",
+  "hash": "70317dc0e8c440b0d0e085cb57c3b7ce650ad15a",
   "error": "A DateTime value is outside of the transportation protocol's supported range. Dates must be between '1899-12-30T00:00:00' and '9999-12-31T23:59:59'."
  },
  "adv-fe-data-long-text-in-query-strings": {
-  "hash": "e1e4ef3afc7d52e3167ca4e81afb5f19b18d8f5a",
+  "hash": "dc4be7bd8f42415e1f6b53ae9db5ea38d537a562",
   "columns": [
    "[rept 40000]",
    "[rept 100000]",
@@ -4111,11 +4111,11 @@
   ]
  },
  "adv-fe-data-long-text-min-max-first": {
-  "hash": "29f200cbab51c8eda5411b35c67cd76deaee4b88",
+  "hash": "23f0d56464f4b33202a620bd12b804608ca34001",
   "error": "Memory error: While attempting to store a string, a string was found that was larger than the page size selected. The operation cannot be completed."
  },
  "adv-fe-data-long-text-replace-substitute": {
-  "hash": "58d6893310e7003791e4078bdcf221c86f700bf9",
+  "hash": "943628f5d8311531c7a3e3398c1619604630f79d",
   "columns": [
    "[Id]",
    "[substitute 999th]",
@@ -4162,7 +4162,7 @@
   ]
  },
  "adv-fe-data-long-text-search-wildcards": {
-  "hash": "4493a6baa82073602b8c65d2eb18cc98f3b42a04",
+  "hash": "20f64554f56fab6eb36d392d9421fd8086c969e7",
   "columns": [
    "[Id]",
    "[wild ?]",
@@ -4237,11 +4237,11 @@
   ]
  },
  "adv-fe-data-long-text-sort-and-rank": {
-  "hash": "3636ef73d61aaf1fdb8d1950f65d4b4bbb070524",
+  "hash": "cce2eb7033b64ae5a90edb1a1f289537d692653a",
   "error": "Memory error: While attempting to store a string, a string was found that was larger than the page size selected. The operation cannot be completed."
  },
  "adv-fe-data-long-text-truncated-row-functions": {
-  "hash": "8b257968467303ee3b6c2a7f52ce2cbd07c56cc6",
+  "hash": "40da9b1b7eb81d42a7fe423ecb658bcd76a9b6dc",
   "columns": [
    "[len]",
    "[mid end]",
@@ -4260,7 +4260,7 @@
   ]
  },
  "adv-fe-data-long-text-unicode-functions": {
-  "hash": "86a01c17ce13d37e40f6a5d215bc6ee66fff333b",
+  "hash": "d1f4a3d420037327a1ca918639a67401ae27f113",
   "columns": [
    "[lower len]",
    "[unichar]",
@@ -4279,15 +4279,15 @@
   ]
  },
  "adv-fe-data-old-date-datevalue-roundtrip": {
-  "hash": "97534828d1ae959447c84140a2ef3c0fe10eea94",
+  "hash": "6f4ded66c8e78554112778568703ef1ef39adcf5",
   "error": "A DateTime value is outside of the transportation protocol's supported range. Dates must be between '1899-12-30T00:00:00' and '9999-12-31T23:59:59'."
  },
  "adv-fe-data-old-date-weekday-weeknum-types": {
-  "hash": "d6df60121a835aa9f120810f83e86f96e24e1d11",
+  "hash": "32a876ce6c1c71224d7aeceb2b6952b7c3e81b44",
   "error": "A DateTime value is outside of the transportation protocol's supported range. Dates must be between '1899-12-30T00:00:00' and '9999-12-31T23:59:59'."
  },
  "adv-fe-data-old-dates-1900-feb-rollover": {
-  "hash": "6ba4b47a323cdd2dffc3f242aa0a9bb89519398b",
+  "hash": "1a9b95f7dc3795ed1727e202376a54c341661ebb",
   "columns": [
    "[feb 30]",
    "[jan 60]"
@@ -4300,47 +4300,47 @@
   ]
  },
  "adv-fe-data-old-dates-1900-leap": {
-  "hash": "801197689ab4b42a937b7f98d2b8cda974ed61a1",
+  "hash": "0ac1864b5118e2af4a706fec3678f13d782e3511",
   "error": "A DateTime value is outside of the transportation protocol's supported range. Dates must be between '1899-12-30T00:00:00' and '9999-12-31T23:59:59'."
  },
  "adv-fe-data-old-dates-arithmetic": {
-  "hash": "6c2ea07f1926ddc6e17ea1defb7fe70a60c45845",
+  "hash": "67647260868a2ee1567488bb8449a2eacbae8e3c",
   "error": "A DateTime value is outside of the transportation protocol's supported range. Dates must be between '1899-12-30T00:00:00' and '9999-12-31T23:59:59'."
  },
  "adv-fe-data-old-dates-classic-ti": {
-  "hash": "1ebd1fdb58515eb392fcf52a4119d93cadfec379",
+  "hash": "79d9ca5a783b8d2ebeed44e7b2d9bebab20f4470",
   "error": "A DateTime value is outside of the transportation protocol's supported range. Dates must be between '1899-12-30T00:00:00' and '9999-12-31T23:59:59'."
  },
  "adv-fe-data-old-dates-classic-ti-from-1900": {
-  "hash": "002f4383b4906274fc14ca372a4526d62432930c",
+  "hash": "e565c37fb081c62402720042072d6793e890d1c6",
   "error": "A DateTime value is outside of the transportation protocol's supported range. Dates must be between '1899-12-30T00:00:00' and '9999-12-31T23:59:59'."
  },
  "adv-fe-data-old-dates-classic-ti-without-max": {
-  "hash": "41b14099c035810a4ceb7ecda4c44f3f7e068760",
+  "hash": "41bca7e9de0eed6049b56a295d22767a223c3c48",
   "error": "A DateTime value is outside of the transportation protocol's supported range. Dates must be between '1899-12-30T00:00:00' and '9999-12-31T23:59:59'."
  },
  "adv-fe-data-old-dates-concat-and-text": {
-  "hash": "42f7055fd1ec893929e32cc4c024cd952f46c4b8",
+  "hash": "3956b330a2c606807aa1f79d1e4644f57703e9c6",
   "error": "A DateTime value is outside of the transportation protocol's supported range. Dates must be between '1899-12-30T00:00:00' and '9999-12-31T23:59:59'."
  },
  "adv-fe-data-old-dates-datediff-units": {
-  "hash": "466b31bce08bcda51a3ce83618574059abfdf149",
+  "hash": "5932ae0e79fcc20dc9b61423b632ae3de3aa1b51",
   "error": "A DateTime value is outside of the transportation protocol's supported range. Dates must be between '1899-12-30T00:00:00' and '9999-12-31T23:59:59'."
  },
  "adv-fe-data-old-dates-format-patterns": {
-  "hash": "1f7bbd79e0efa5ba22196ec5a1f1222078a416ee",
+  "hash": "2cbf9eaf9ab96b2ef4208986d94aa9cd0f01dc2c",
   "error": "A DateTime value is outside of the transportation protocol's supported range. Dates must be between '1899-12-30T00:00:00' and '9999-12-31T23:59:59'."
  },
  "adv-fe-data-old-dates-group-by-year": {
-  "hash": "f3d754a9ed418ef787fc05a772e8af5e3ab7ac85",
+  "hash": "fac71eaceda03b45d2f89ae785890be55a3fd6d0",
   "error": "A DateTime value is outside of the transportation protocol's supported range. Dates must be between '1899-12-30T00:00:00' and '9999-12-31T23:59:59'."
  },
  "adv-fe-data-old-dates-yearfrac-eomonth": {
-  "hash": "35ba56284a1b4c5812c11f6b6273651cf52c0083",
+  "hash": "fe31e0bb57ca33dfac107c9b2033dddf82bec460",
   "error": "A DateTime value is outside of the transportation protocol's supported range. Dates must be between '1899-12-30T00:00:00' and '9999-12-31T23:59:59'."
  },
  "adv-fe-fmt-concat-and-format-of-item-result": {
-  "hash": "0fc16a3bec689b34101d6fd860e7731d664fa60d",
+  "hash": "8808f95b675ca8664682817dd1a65de70d593da4",
   "columns": [
    "Store[Country]",
    "[text]",
@@ -4380,7 +4380,7 @@
   ]
  },
  "adv-fe-fmt-format-locale-argument": {
-  "hash": "d1c176fdc6f62dc5257abd5d70c792fdc28426fb",
+  "hash": "5304f6c842575e2c5e019e3548d9982864e7e80d",
   "columns": [
    "[fr]",
    "[de]",
@@ -4403,7 +4403,7 @@
   ]
  },
  "adv-fe-fmt-format-measure-format-strings-by-country": {
-  "hash": "80aaee5afcee86ccf15befac95bd7b89947ae413",
+  "hash": "91d19ccdcc65995cf5e901584efef1726a20da07",
   "columns": [
    "Store[Country]",
    "[euro]",
@@ -4448,7 +4448,7 @@
   ]
  },
  "adv-fe-fmt-format-string-of-calendar-measures": {
-  "hash": "718007d2726c6b9c2e5c1e84675fc6df1797486e",
+  "hash": "0064af3a0bb75ed9eb0f999e53e85327c81b66bb",
   "columns": [
    "[ytd format]",
    "[ytd formatted]",
@@ -4467,7 +4467,7 @@
   ]
  },
  "adv-fe-fmt-formatted-by-fmt-ordinal-grouped": {
-  "hash": "194f4bd73ee65e50322b4403001b626b12168046",
+  "hash": "63c47472f239d5031cae589674186efa45456d19",
   "columns": [
    "Fmt[Fmt]",
    "Fmt[Ordinal]",
@@ -4577,7 +4577,7 @@
   ]
  },
  "adv-fe-fmt-formatted-under-hierarchy-level": {
-  "hash": "04887104582524af36ec0c6479103ea3a04b0cd2",
+  "hash": "b2cff8b0f5a86f0efd3831dc1862f2a5171723ae",
   "columns": [
    "Store[Country]",
    "Store[City]",
@@ -4678,7 +4678,7 @@
   ]
  },
  "adv-fe-fmt-margin-percent-blank-and-small": {
-  "hash": "f5438d3c03adfd4908ba3a9068aa0020f42d5ada",
+  "hash": "9e8050ac14de18f4c856bd076ba3532e7ea748e6",
   "columns": [
    "Product[Product]",
    "[m]",
@@ -4743,7 +4743,7 @@
   ]
  },
  "adv-fe-fmt-sales-local-by-category-no-country": {
-  "hash": "e3bd431aaa6c25f7f980aba7d6444e5069334a4c",
+  "hash": "635e3e4131e19bba7762a15a7415827e78831d6b",
   "results": [
    {
     "columns": [
@@ -4796,7 +4796,7 @@
   ]
  },
  "adv-fe-fmt-sales-local-by-store": {
-  "hash": "8c7c06bcd2cf4e5609128e4bb8f92b3ffe3d8eea",
+  "hash": "646d73d0beee9178bb22eda8fe644967b778c7ff",
   "columns": [
    "Store[Store]",
    "[value]",
@@ -4843,7 +4843,7 @@
   ]
  },
  "adv-fe-fmt-sales-short-by-category-total": {
-  "hash": "b55185f47cdcdc698b993d3eb33e6e989ac156ed",
+  "hash": "a5b74885885eab15bef398134277abcc4c802eed",
   "columns": [
    "Product[Category]",
    "[T]",
@@ -4884,7 +4884,7 @@
   ]
  },
  "adv-fe-fmt-sales-short-by-month-calendar": {
-  "hash": "d8aa72e48e890f3ac1767ca4f763484168a04f0c",
+  "hash": "1851bba6960aee1926052ed4ec7a61c6e413b769",
   "columns": [
    "Date[Month]",
    "[formatted]",
@@ -4943,7 +4943,7 @@
   ]
  },
  "adv-fe-fmt-thousands-item-over-measures": {
-  "hash": "5b9c34948c9347df546c703601b4aa8868b8dfd5",
+  "hash": "21780d013ad20b45a70ced8a1dba0ff20fcc0ba8",
   "columns": [
    "Store[Country]",
    "Fmt[Fmt]",
@@ -5038,7 +5038,7 @@
   ]
  },
  "adv-fe-fmt-two-items-selected-in-filter": {
-  "hash": "4755c7658dfedbd73900b628ce5008871e5e9bf2",
+  "hash": "d22b8ac6b080cc34b83f636e2efdc75cdddc77ec",
   "columns": [
    "Store[Country]",
    "[local]",
@@ -5063,7 +5063,7 @@
   ]
  },
  "adv-fe-fp-axis-grouped-by-group": {
-  "hash": "ad2d28f5134cb9d0db5ab1b53fff3bd51f724086",
+  "hash": "d069e0b3850c54411b087c73674856419d453072",
   "columns": [
    "Axis[Axis Group]",
    "[n]",
@@ -5092,7 +5092,7 @@
   ]
  },
  "adv-fe-fp-axis-rank-and-index-by-order": {
-  "hash": "ac1a792512d235efaf8d0d4a7b0c2c080ca42c11",
+  "hash": "73d0873154d4a0cdc4104ce1524d729ae5832dc7",
   "columns": [
    "Axis[Axis]",
    "[rank text]",
@@ -5133,7 +5133,7 @@
   ]
  },
  "adv-fe-fp-axis-summarizecolumns-by-axis": {
-  "hash": "264c9effb56de9caec60155a00369036bd207651",
+  "hash": "947129303567dff5fb10ed793034fd79b01b006b",
   "columns": [
    "Axis[Axis]",
    "Axis[Axis Group]",
@@ -5174,7 +5174,7 @@
   ]
  },
  "adv-fe-fp-axis-topn-by-order-desc": {
-  "hash": "b0590559a932a68a19bc4a62c8978f9d7bab62f7",
+  "hash": "9760c18d03afc010c961c9a9a641532b29ddd9f2",
   "columns": [
    "[by order]",
    "[by axis]",
@@ -5191,7 +5191,7 @@
   ]
  },
  "adv-fe-fp-metric-by-metric-and-category": {
-  "hash": "333dc66303532a0441624cd5481b7c2b7f8e3b21",
+  "hash": "41c4aad1ff86f2616318bb3284760a9c10d31dff",
   "columns": [
    "Metric[Metric]",
    "Metric[Metric Order]",
@@ -5300,7 +5300,7 @@
   ]
  },
  "adv-fe-fp-metric-formatted-calc-item": {
-  "hash": "9a63065016b78c28753f394e05bbd8ecbaf018b0",
+  "hash": "97004634067cb20f3ecb21f20d47ff32f22196b7",
   "columns": [
    "Metric[Metric Order]",
    "Metric[Metric]",
@@ -5337,7 +5337,7 @@
   ]
  },
  "adv-fe-fp-metric-rankx-across-metrics": {
-  "hash": "f4db03230b449d314e419a9172aac251bbddac8a",
+  "hash": "d18218e54e8b2f54cf5f76a54cd9c919df34b3d3",
   "columns": [
    "Store[Country]",
    "Metric[Metric]",
@@ -5420,7 +5420,7 @@
   ]
  },
  "adv-fe-fp-metric-rankx-values": {
-  "hash": "43eef74c122b904caed0b1beeae2ec1e5f05fbe2",
+  "hash": "bac30e253a08e5517906f589f5ccfc2aa2016071",
   "columns": [
    "Store[Country]",
    "Metric[Metric]",
@@ -5516,7 +5516,7 @@
   ]
  },
  "adv-fe-fp-metric-selected-fields-text": {
-  "hash": "847f932ed454fb1e2a171fdf176181bf8dee5006",
+  "hash": "3ff4b691a24da0982c9c23683b14740eb5bd5a20",
   "columns": [
    "[field]",
    "[axis field]",
@@ -5533,7 +5533,7 @@
   ]
  },
  "adv-fe-fp-metric-two-selected-blank": {
-  "hash": "3006a516b56c137973e9f16236b7b1aec394c638",
+  "hash": "ef7be46c611c327dd2cdecccf0dd347605271de3",
   "columns": [
    "Store[Country]",
    "[two]",
@@ -5562,7 +5562,7 @@
   ]
  },
  "adv-fe-fp-metric-under-ytd-calendar": {
-  "hash": "a9cbbc93084cba2f063ab3a79451afa37a0baca0",
+  "hash": "d6dc4da608bb27153f16ce72f0bae39ba461f61e",
   "columns": [
    "Date[Month]",
    "[metric]",
@@ -5607,7 +5607,7 @@
   ]
  },
  "adv-fe-fp-two-fields-with-level": {
-  "hash": "6b13791f96402afcd485141bc31c1685484a6cbd",
+  "hash": "c1f8b355fcecb256848ffcfd3d0df3a3a64221c5",
   "columns": [
    "Product[Category]",
    "Product[Subcategory]",
@@ -5729,7 +5729,7 @@
   ]
  },
  "adv-fe-fp-visual-city-margin-metric": {
-  "hash": "0100eb35b7726f974de21ea23a2681bf75d8fbf2",
+  "hash": "c1dce56da992b7f132c5a4b0b6f30acf236fc603",
   "columns": [
    "Store[City]",
    "[IsGrandTotalRowTotal]",
@@ -5776,7 +5776,7 @@
   ]
  },
  "adv-fe-fp-visual-month-picked-sorted": {
-  "hash": "8cc78fb55cbe5198582c4da7721c1b4b4915c728",
+  "hash": "38ad93759d7e91297c493c4f367897ccda086c9b",
   "columns": [
    "Date[Month Name]",
    "Date[Month Number]",
@@ -5823,7 +5823,7 @@
   ]
  },
  "adv-fe-hier-calendar-drill-to-date-mtd": {
-  "hash": "e536d28da67fc0366f759ab2d3eff4d86bf3b362",
+  "hash": "c02b3ea0909a6c9ce04fb5e06a45c0c9b22b12ff",
   "columns": [
    "Date[Year]",
    "Date[Quarter Name]",
@@ -5933,7 +5933,7 @@
   ]
  },
  "adv-fe-hier-calendar-level-label-ytd": {
-  "hash": "33b3261c168d147c113522ace364bd5faccc42fc",
+  "hash": "fdd9186ac87aa9434dacd085a8f954863403acef",
   "columns": [
    "Date[Year]",
    "Date[Quarter Name]",
@@ -6078,7 +6078,7 @@
   ]
  },
  "adv-fe-hier-geography-level-label-rollup": {
-  "hash": "c18eee02cf805d31e3f1b40f8fdcffe0b7121c13",
+  "hash": "3e4667a2c7effec8422a7b8d8c0b44dba091c728",
   "columns": [
    "Store[Country]",
    "Store[City]",
@@ -6281,7 +6281,7 @@
   ]
  },
  "adv-fe-hier-isinscope-summarize-rollup": {
-  "hash": "26f39ff5471e1b4132efb4c4e8713904746306bd",
+  "hash": "732dd445e52f6ea0f9944c84fc173e5b0c244e9b",
   "columns": [
    "Product[Category]",
    "Product[Subcategory]",
@@ -6366,7 +6366,7 @@
   ]
  },
  "adv-fe-hier-level-in-addcolumns-summarize": {
-  "hash": "3534671f3cde7b98a329be545e2b7dfb5259a394",
+  "hash": "c43d467007dccb7fb370236ea7675448ab1ccb79",
   "columns": [
    "Product[Category]",
    "Product[Subcategory]",
@@ -6413,7 +6413,7 @@
   ]
  },
  "adv-fe-hier-level-in-filter-of-visual": {
-  "hash": "50f2ff8a62fb9843a508927217390dc5303332e3",
+  "hash": "c3a3592ead6c164ca8d55a34a4da848c498ac7f8",
   "columns": [
    "Product[Product]",
    "[Sales]",
@@ -6436,7 +6436,7 @@
   ]
  },
  "adv-fe-hier-level-with-color-sort-by-column": {
-  "hash": "efb927cacbe68408d85dc29393453b9296bdedd1",
+  "hash": "15933143f6898c54fc78699716c387ebc62b278b",
   "columns": [
    "Product[Color]",
    "Product[Color Order]",
@@ -6481,7 +6481,7 @@
   ]
  },
  "adv-fe-hier-product-by-geography-cross-matrix": {
-  "hash": "0b966fb7d38ff9243276e71c553c13049070400d",
+  "hash": "6b509d7ffddf1ba7223278ffefe9f7a287f6d8f8",
   "columns": [
    "Product[Category]",
    "Store[Country]",
@@ -6720,7 +6720,7 @@
   ]
  },
  "adv-fe-hier-product-skip-subcategory-level": {
-  "hash": "27e91ccb758e19d6683464a4604d898150180fc8",
+  "hash": "20356add91a144dae4585eceb96ea5b2536c795a",
   "columns": [
    "Product[Category]",
    "Product[Product]",
@@ -6860,7 +6860,7 @@
   ]
  },
  "adv-fe-hier-product-subtotal-only-category": {
-  "hash": "3eb4b5f69ae7da8da8ebc1a614c3800681793a5a",
+  "hash": "496605bb8fa3ba7c12bfd56edf0ee0afd2445df3",
   "columns": [
    "Product[Category]",
    "Product[Subcategory]",
@@ -6985,7 +6985,7 @@
   ]
  },
  "adv-fe-hier-rankx-within-parent-isinscope": {
-  "hash": "3ce5fcfef463a9687ab6fc6c0ee481deab69db4b",
+  "hash": "2b18cc8811fd696a4e4df111ab3aced54a644d51",
   "columns": [
    "Product[Category]",
    "Product[Subcategory]",
@@ -7210,7 +7210,7 @@
   ]
  },
  "adv-fe-hier-share-allselected-vs-parent": {
-  "hash": "1dfa9311dcd08c1259e13d2db82a4353973a112f",
+  "hash": "c67aa524169f404401a84f01077a618490db0773",
   "columns": [
    "Product[Subcategory]",
    "[TS]",
@@ -7250,7 +7250,7 @@
   ]
  },
  "adv-fe-hier-share-of-parent-formatted": {
-  "hash": "294de75738ea400dc24f56f83d6ed36ff197a704",
+  "hash": "f3d40c2b42c88e014d5f185b9fc9585d0ea7b604",
   "columns": [
    "Product[Category]",
    "Product[Subcategory]",
@@ -7372,7 +7372,7 @@
   ]
  },
  "adv-fe-hier-share-of-parent-under-category-filter": {
-  "hash": "4cfd4b5baad53e8b5ffc85b80c6fca077437336f",
+  "hash": "5202494bdc2c8b2f2b62fed8983293f37c36d2d7",
   "columns": [
    "Product[Category]",
    "Product[Subcategory]",
@@ -7449,7 +7449,7 @@
   ]
  },
  "adv-fe-hier-week-level-label-and-previous-week": {
-  "hash": "b2a49a5387499504627592870528cffd9d06731d",
+  "hash": "5f810341f820c10c300e816f124c675a20e91821",
   "columns": [
    "Date[Week Year]",
    "Date[Week Name]",
@@ -7652,7 +7652,7 @@
   ]
  },
  "adv-fe-ols-no-access-table-rls-free": {
-  "hash": "de4149368464cfbaf08e72324d3d203fbba32081",
+  "hash": "a614641f3864bd7c526b7a976fdaf71ad1d3808b",
   "columns": [
    "Store[Country]",
    "[Sales]",
@@ -7677,7 +7677,7 @@
   ]
  },
  "adv-fe-ols-no-cost-calendar-measures": {
-  "hash": "84694d9927527767bcf060f15fe6dd401a64dada",
+  "hash": "907460a579d35ad850ea0b4fdaa6116a3626a409",
   "columns": [
    "Date[Quarter Name]",
    "Date[Quarter]",
@@ -7710,7 +7710,7 @@
   ]
  },
  "adv-fe-ols-no-cost-dynamic-formats": {
-  "hash": "389742a29bc7df6999ae8bd2cbd83e81b6f48850",
+  "hash": "939fd7f5f50945af595fc33e7bf43f9e7564e453",
   "columns": [
    "Store[Country]",
    "[local]",
@@ -7745,7 +7745,7 @@
   ]
  },
  "adv-fe-ols-no-cost-level-hierarchy": {
-  "hash": "1c8f821ef7ad572a40da689ec04237d3b047ef36",
+  "hash": "5e508ddba8eced2871178f56732a91cd3d74f17a",
   "columns": [
    "Product[Category]",
    "[TC]",
@@ -7792,11 +7792,11 @@
   ]
  },
  "adv-fe-ols-no-cost-margin-percent-rejected": {
-  "hash": "583a6be52b15f28cde572f61cda7c9ad823217d7",
+  "hash": "23354f166e3f2422d6e3062ca2b68e952f2aec84",
   "error": "Query (5, 21) The value for '<oii>Margin %</oii>' cannot be determined. Either the column doesn't exist, or there is no current row for this column."
  },
  "adv-fe-ols-no-cost-sales-table": {
-  "hash": "cde4bc0215ede7ada674bb2e86c2b02be2d34b75",
+  "hash": "5a1b87f34718b2da72a54b9eb2c11e4cd47a350b",
   "columns": [
    "Sales[Date]",
    "Sales[ProductKey]",
@@ -7822,11 +7822,11 @@
   ]
  },
  "adv-fe-ols-no-cost-total-cost-rejected": {
-  "hash": "c2927a0e1c02900467ec0d76507dbf1baa5148ae",
+  "hash": "283981141b4239e3ece5425491bfa96f8565607f",
   "error": "Query (5, 20) The value for '<oii>Total Cost</oii>' cannot be determined. Either the column doesn't exist, or there is no current row for this column."
  },
  "adv-fe-ols-no-owner-column-geography": {
-  "hash": "c14c0b2b791a21a267b5c002c3827d9834db4754",
+  "hash": "34a26ff13929185d47e8b93d3ddb4dae9ec09deb",
   "columns": [
    "Store[Country]",
    "Store[Store]",
@@ -7927,11 +7927,11 @@
   ]
  },
  "adv-fe-ols-no-owner-column-referenced-rejected": {
-  "hash": "ed253b72a417fbaf5bd85e11ab5a9e29bbb1c62d",
+  "hash": "a34f73324564de1432935294ec8f533f8ebfdf12",
   "error": "Query (5, 19) Column '<oii>Owner UPN</oii>' in table '<oii>Store</oii>' cannot be found or may not be used in this expression."
  },
  "adv-fe-ols-no-owner-column-selectcolumns-store": {
-  "hash": "34e1b46fb319e3c0888be4d1815e847fad33ac24",
+  "hash": "7867e28d484c6ae12a50351eab0dd57acb1caad5",
   "columns": [
    "Store[StoreKey]",
    "Store[Store]",
@@ -7972,7 +7972,7 @@
   ]
  },
  "adv-fe-ols-owner-no-cost-calendar-matrix": {
-  "hash": "590878fd8e341fae95028d344f1e091ab723e339",
+  "hash": "92e1403eb9d6a60c587800c1e40f4eea8a59e61f",
   "columns": [
    "Date[Quarter Name]",
    "[Sales]",
@@ -8007,11 +8007,11 @@
   ]
  },
  "adv-fe-ols-owner-no-cost-margin-rejected": {
-  "hash": "063d20dbae554aa3ddf1946faa9ecb983c58661f",
+  "hash": "a8349fbb0c50e12ca5c7f724cb3ad0e702b7bbeb",
   "error": "Query (5, 38) The value for '<oii>Margin</oii>' cannot be determined. Either the column doesn't exist, or there is no current row for this column."
  },
  "adv-fe-rls-access-lookup-and-owner": {
-  "hash": "d9dfb95c40085f00ac5e68d74c43cd06dd1e1f13",
+  "hash": "64b94a78317e314a17dec7b65b6ba895caf39c11",
   "columns": [
    "Store[Country]",
    "Store[Store]",
@@ -8034,7 +8034,7 @@
   ]
  },
  "adv-fe-rls-access-lookup-by-country-ytd": {
-  "hash": "c344e74ef92454bcc80b4b115aa3601ea9d84cb3",
+  "hash": "71ce37b1602280bcdc61550cd62ca6887e91568a",
   "columns": [
    "Date[Year]",
    "Date[Month Name]",
@@ -8095,7 +8095,7 @@
   ]
  },
  "adv-fe-rls-access-lookup-mapping-values": {
-  "hash": "b252ba942b70b53963fb228f9d2f95197bdc379b",
+  "hash": "ab816b0d8df530367c9c067283a80e231714be5b",
   "columns": [
    "[upns]",
    "[all rows]",
@@ -8112,7 +8112,7 @@
   ]
  },
  "adv-fe-rls-not-the-owner-blank-owner": {
-  "hash": "7d42618736245be3def71103a47b40754449fcfe",
+  "hash": "58329f8f4bcd393c42b322d357d4e89d4106a402",
   "columns": [
    "Store[Owner UPN]",
    "[stores]",
@@ -8142,7 +8142,7 @@
   ]
  },
  "adv-fe-rls-owner-axis-country-picked": {
-  "hash": "2020ec9339ac4cc70b086b6680b9b5499f487ea7",
+  "hash": "af3d447e85ed90eedb8f7a4b892df35357544204",
   "columns": [
    "Store[Country]",
    "[IsGrandTotalRowTotal]",
@@ -8171,7 +8171,7 @@
   ]
  },
  "adv-fe-rls-owner-geography-level-share": {
-  "hash": "2f3186683d2d70bf680d1257f3ba62814dd4d026",
+  "hash": "b8f942d90d5979552af5987f9be3cc12da0dfcda",
   "columns": [
    "Store[Country]",
    "Store[City]",
@@ -8230,7 +8230,7 @@
   ]
  },
  "adv-fe-rls-owner-iso-week-matrix": {
-  "hash": "8ac3d22c565745aa26de422c6f2fb6bb2654c7fb",
+  "hash": "4d037ef323cc761d65b2083c63d68d01e8b9b75f",
   "columns": [
    "Date[Week Year]",
    "Date[Week]",
@@ -8379,7 +8379,7 @@
   ]
  },
  "adv-fe-rls-owner-product-matrix-level": {
-  "hash": "6e54fa72895dc52e6663f94c40ffcfa972bb97ba",
+  "hash": "0eac745c8a60829d845d35e57d937c9274668258",
   "columns": [
    "Product[Category]",
    "Product[Subcategory]",
@@ -8501,7 +8501,7 @@
   ]
  },
  "adv-fe-rls-owner-rankx-stores": {
-  "hash": "4a369576d06c3d953fe56358493a4729d9a22ee2",
+  "hash": "14775cf979ed14cbfa0b1c7d018cb263c1524f2e",
   "columns": [
    "Store[Store]",
    "[Sales]",
@@ -8524,7 +8524,7 @@
   ]
  },
  "adv-fe-rls-owner-sales-local-formatted": {
-  "hash": "b623cb63b1d92f00c2ab296767b48689a6d4314f",
+  "hash": "f6c8c188a80d2a19dbef701d597c7d5c1e355baf",
   "columns": [
    "Store[Country]",
    "[T]",
@@ -8557,7 +8557,7 @@
   ]
  },
  "adv-fe-rls-owner-treatas-hidden-store": {
-  "hash": "c3833c1c31f29542b331ebecd4eb5a986ce0bf5f",
+  "hash": "09133c66f0f0e20012b8a24b484340c16ba441f9",
   "columns": [
    "[hidden]",
    "[kept]",
@@ -8574,7 +8574,7 @@
   ]
  },
  "adv-fe-rls-owner-ytd-by-month": {
-  "hash": "1d9289acec00337b37262d36c0b7fbf128910613",
+  "hash": "48d76a9a7f8846e2825ba813d0623b754fd059ff",
   "columns": [
    "Date[Month]",
    "[Sales]",
@@ -8635,7 +8635,7 @@
   ]
  },
  "adv-fe-rls-signed-in-france-sortby-window": {
-  "hash": "bb30dda9129a6f700e1121ab8471b083639017e4",
+  "hash": "377431d2a97cc18a6533ee573a77cf94ebbc4343",
   "columns": [
    "Date[Month Name]",
    "Date[Month Number]",
@@ -8670,7 +8670,7 @@
   ]
  },
  "adv-fe-rls-signed-in-france-total-format": {
-  "hash": "86802732d893ebdb2c132ae9022ef0b26ee240c4",
+  "hash": "5078da978a0d861075a5ddbd0a8e2fa9efce8f34",
   "columns": [
    "Store[City]",
    "[T]",
@@ -8703,7 +8703,7 @@
   ]
  },
  "adv-fe-rls-signed-in-france-wtd-by-day": {
-  "hash": "6d6e1de75efb33cf5a7bfdaa7cbc9696b8a916da",
+  "hash": "b219c0266f45a59de93f188bf6d412538e8c3e9b",
   "columns": [
    "Date[Date]",
    "[Sales]",
@@ -8756,7 +8756,7 @@
   ]
  },
  "adv-fe-rls-two-roles-france-and-not-owner": {
-  "hash": "2fe6654bf4c5bc3f3f80d4cbd7b7303879e51249",
+  "hash": "ad08a82a4ee8858cbc16552c3150c227e236f3f0",
   "columns": [
    "Store[Country]",
    "[T]",
@@ -8791,7 +8791,7 @@
   ]
  },
  "adv-fe-sortby-concatenatex-week-name-desc": {
-  "hash": "b0d14778ba93663d294279f6cadacb13028945cc",
+  "hash": "f8a7c227b2ce26ea0c085d66b03bcebf023f8af9",
   "columns": [
    "[by name desc]",
    "[by week desc]"
@@ -8804,7 +8804,7 @@
   ]
  },
  "adv-fe-sortby-firstnonblank-day-name-in-week": {
-  "hash": "13f86df785c88c77ad8e2bf3386cc5f6e57f3581",
+  "hash": "65767b5d633f89968ef08f355898794ea6efe171",
   "columns": [
    "Date[Week]",
    "[first]",
@@ -8887,7 +8887,7 @@
   ]
  },
  "adv-fe-sortby-index-color-desc-blank": {
-  "hash": "557b0e791cdbb3b18242d63af0c998d1182c94dc",
+  "hash": "2c6469d4ef5212cf3ea5e3916f8f73292db270fe",
   "columns": [
    "[first desc]",
    "[last desc]",
@@ -8904,7 +8904,7 @@
   ]
  },
  "adv-fe-sortby-index-metric-default": {
-  "hash": "06bd7b89cc9a6876bac875493d6c1bc8fb06d7b4",
+  "hash": "6c50d64cc133c4df2f80ecb1941e77998a0c9cc2",
   "columns": [
    "Metric[Metric]",
    "[rownumber]",
@@ -8933,7 +8933,7 @@
   ]
  },
  "adv-fe-sortby-minx-maxx-text-sort-by": {
-  "hash": "104fba8eccf3e7a63a850f79b44ccbc16b0d6d5c",
+  "hash": "34776100b7cfd7c55874c9c0ae3e84c25d28480e",
   "columns": [
    "[min month]",
    "[max month]",
@@ -8954,7 +8954,7 @@
   ]
  },
  "adv-fe-sortby-offset-quarter-name": {
-  "hash": "5e0f124118c7ddec0c9fda645aa5cc7b7caa5934",
+  "hash": "5618693a2374be790eca947a9defee7692566d02",
   "columns": [
    "Date[Quarter Name]",
    "Date[Quarter]",
@@ -8994,7 +8994,7 @@
   ]
  },
  "adv-fe-sortby-order-by-sort-column-desc-start-at": {
-  "hash": "4d459c4a11f367724f2641ed9e53e2dd91f500b1",
+  "hash": "d3f7e11e6384a42b1b27258c6b05e5f276d33eda",
   "results": [
    {
     "columns": [
@@ -9046,7 +9046,7 @@
   ]
  },
  "adv-fe-sortby-rank-day-name-partition-week": {
-  "hash": "63f0d187d7db59630c6ff9a70e770cd222d0ca9d",
+  "hash": "a4329a06f4bb2f9d2a47cbe70bb6bbd18018504b",
   "columns": [
    "Date[Week]",
    "Date[Day Name]",
@@ -9156,7 +9156,7 @@
   ]
  },
  "adv-fe-sortby-rank-month-name-desc": {
-  "hash": "f01d255612d28dc9f683ad3525d5081bc64ab0e2",
+  "hash": "740e941dcd5878de6d3534084d357bcc977d5ff6",
   "columns": [
    "Date[Month Name]",
    "Date[Month Number]",
@@ -9191,7 +9191,7 @@
   ]
  },
  "adv-fe-sortby-rankx-color-sales-ties": {
-  "hash": "650e5dfa3d93a461659c60917f00d39267397f16",
+  "hash": "14d5fde3b6a546fd19fe78620f190ae9b0b9a76d",
   "columns": [
    "Product[Color]",
    "[qty]",
@@ -9238,7 +9238,7 @@
   ]
  },
  "adv-fe-sortby-rankx-month-name-by-sales": {
-  "hash": "c19483a2e7b8574b8d3fd50142674e3885f55d41",
+  "hash": "d26c4f20af1ba4547017d9697879daf51149e1ee",
   "columns": [
    "Date[Month Name]",
    "[Sales]",
@@ -9279,7 +9279,7 @@
   ]
  },
  "adv-fe-sortby-summarizecolumns-quarter-name-alone": {
-  "hash": "b23e4657776b382f7ed55c338168b81190da0e31",
+  "hash": "852af9b1f6b8aaa53ce56522d891ff344facbc76",
   "results": [
    {
     "columns": [
@@ -9348,7 +9348,7 @@
   ]
  },
  "adv-fe-sortby-topn-color-asc-blank": {
-  "hash": "b7cba74c2d2e19fd7d946ce3e50b2f2fd151239a",
+  "hash": "8a24e74654df122f21314a454802a502cbb85afe",
   "columns": [
    "[colors asc]",
    "[products by color]",
@@ -9363,7 +9363,7 @@
   ]
  },
  "adv-fe-sortby-topn-fmt-items": {
-  "hash": "3e3d8fa5f23b5c5f27c680e944540af32f99a421",
+  "hash": "4f33a796e28988b9a690bd21221286ee8907dbf4",
   "columns": [
    "[by text]",
    "[by ordinal]",
@@ -9380,7 +9380,7 @@
   ]
  },
  "adv-fe-sortby-window-color-order-running": {
-  "hash": "df28b0899b95b28a308eef85333b90b33a31348a",
+  "hash": "40db26948b7c5fa599cd433e7629fecb5d4734ea",
   "columns": [
    "Product[Color]",
    "Product[Color Order]",
@@ -9427,7 +9427,7 @@
   ]
  },
  "adv-fe-sortby-window-partition-year-month-name": {
-  "hash": "20bd253131952a784e7e25301aac31f9530e3c36",
+  "hash": "a268367026adf54191b429e6e298fa851732cf2d",
   "columns": [
    "Date[Year]",
    "Date[Month Name]",
@@ -9496,7 +9496,7 @@
   ]
  },
  "adv-fe-sortby-window-week-name-no-orderby": {
-  "hash": "c4afa138b2babfa039a5cdfe4dafbe28aac2db76",
+  "hash": "ac2b3946f35289ca77612f363481f3dd162f6314",
   "columns": [
    "Date[Week Name]",
    "[rownumber]",

@@ -1,6 +1,6 @@
 {
  "measures-available-mwh": {
-  "hash": "86c211b9d230be0daed7ea26d3c83e942b489c3d",
+  "hash": "82b4234d5dc9e4b19503faabea920eb149a3b1d1",
   "columns": [
    "dim_duid[FuelSourceDescriptor]",
    "[Available MWh]"
@@ -17,7 +17,7 @@
   ]
  },
  "measures-average-demand-mw": {
-  "hash": "6b123034395f154e1dc56215a063f92a7b4cf8c2",
+  "hash": "e03568e3422e2c58e2517d00a3914ce917f0ae9b",
   "columns": [
    "dim_calendar[date]",
    "[Average demand MW]"
@@ -54,7 +54,7 @@
   ]
  },
  "measures-average-generation-mw": {
-  "hash": "0ebf099b49e118af0cc94d9ac9b3519542d97c1e",
+  "hash": "7c0aeece9cb423982497de451108c5af93bc5592",
   "columns": [
    "dim_region[Region]",
    "[Average generation MW]"
@@ -83,7 +83,7 @@
   ]
  },
  "measures-average-generation-mw-change": {
-  "hash": "14189f48d5782aaaa9faadcf83b44af98792f700",
+  "hash": "d6ce06288a23430cb8d9862455ce0b3d40cbdfc0",
   "columns": [
    "dim_region[Region]",
    "[Average generation MW change]"
@@ -112,7 +112,7 @@
   ]
  },
  "measures-average-mw": {
-  "hash": "b95dd5be2fd9c5f4b3020711cb8fa1ac4f6c8375",
+  "hash": "aab3cf2ff54018ecad08a3e6c9a03747d5179a0a",
   "columns": [
    "dim_duid[DUID]",
    "[Average MW]"
@@ -189,7 +189,7 @@
   ]
  },
  "measures-average-mw-at-hour": {
-  "hash": "ba82de7e1fbaf718cf5fd9e09e1f2143f844ddc6",
+  "hash": "17bf939bca54ae55c247109da3a1e73452fb37d6",
   "columns": [
    "fct_summary_hourly[hour]",
    "[Average MW at hour]"
@@ -210,7 +210,7 @@
   ]
  },
  "measures-average-mwh-a-day": {
-  "hash": "203b8852eddca03f7795acca5831576be03224c6",
+  "hash": "a8b9c14ce3bc05ce036975b7a7405a42bf2f1f9b",
   "columns": [
    "dim_duid[DUID]",
    "[Average MWh a day]"
@@ -287,7 +287,7 @@
   ]
  },
  "measures-average-price": {
-  "hash": "8dc1baeb18b24843f8937a1058e35b82147446e3",
+  "hash": "60445efbfe6005fd4d41feedeaa83e818366a5db",
   "columns": [
    "dim_region[Region]",
    "[Average price]"
@@ -316,7 +316,7 @@
   ]
  },
  "measures-average-price-change": {
-  "hash": "2246b3cf259dd609f2a31da01c1b151dab5ec86b",
+  "hash": "6a507aeb8c04489fa0ca3233908ef6b769602aa4",
   "columns": [
    "dim_region[Region]",
    "[Average price change]"
@@ -345,7 +345,7 @@
   ]
  },
  "measures-battery-spread": {
-  "hash": "8265a396bdccac3199f2ab0a98efdecc62ab1343",
+  "hash": "74e75d3da10403f7d5a93088a7798fe9b64832a6",
   "columns": [
    "dim_duid[DUID]",
    "[Battery spread]"
@@ -358,7 +358,7 @@
   ]
  },
  "measures-capacity-factor": {
-  "hash": "99178a12204e94a45c3639d716a37166f01b8815",
+  "hash": "15192ebe9f5b26434468a22667d832dd30d9dc3c",
   "columns": [
    "dim_duid[FuelSourceDescriptor]",
    "[Capacity factor]"
@@ -399,7 +399,7 @@
   ]
  },
  "measures-capacity-mw": {
-  "hash": "728e7bd10235616e745868abcf611a9b7e1d2df4",
+  "hash": "53400a978edb61bc7291dadf0bf20cb89da19659",
   "columns": [
    "dim_duid[FuelSourceDescriptor]",
    "[Capacity MW]"
@@ -440,7 +440,7 @@
   ]
  },
  "measures-capture-price": {
-  "hash": "6db7d0e27e1315cd56994ba16bffe4cccd842578",
+  "hash": "793def40f950172a800f1c4718cd481135dec1de",
   "columns": [
    "dim_duid[FuelSourceDescriptor]",
    "[Capture price]"
@@ -489,7 +489,7 @@
   ]
  },
  "measures-charging-mw": {
-  "hash": "912913cb735126b3eed908bee392268e5aa2a18c",
+  "hash": "a499fe0029cf1198e7246ff9aa9290d431e0aab4",
   "columns": [
    "dim_time[time]",
    "[Charging MW]"
@@ -510,7 +510,7 @@
   ]
  },
  "measures-charging-mw-on-an-average-day": {
-  "hash": "e9dc20ec507aa3d02da7bb547311ef73d7bc74ec",
+  "hash": "c41ff73f9587d05bea8f11d66704950b318c544f",
   "columns": [
    "dim_time[time]",
    "[Charging MW on an average day]"
@@ -531,7 +531,7 @@
   ]
  },
  "measures-charging-mwh": {
-  "hash": "a5fb50087a9c78345f90d7b55e060b8a472ed1c0",
+  "hash": "f316ae53184daa33d80707e1a4a7d99a92477ded",
   "columns": [
    "dim_calendar[date]",
    "[Charging MWh]"
@@ -568,7 +568,7 @@
   ]
  },
  "measures-charging-price": {
-  "hash": "3a9cc1a9113149967dc86c72e78837f493ac8f5a",
+  "hash": "b3cfc2d611bc47a03412f419480a63f591eb4057",
   "columns": [
    "dim_duid[DUID]",
    "[Charging price]"
@@ -581,7 +581,7 @@
   ]
  },
  "measures-curtailed-mwh": {
-  "hash": "956773020b1a72da0c4f8a5354a060dde4eaf31f",
+  "hash": "d071e7b485e5a409c4a9e495b58fb060436bb68a",
   "columns": [
    "dim_duid[DUID]",
    "[Curtailed MWh]"
@@ -606,7 +606,7 @@
   ]
  },
  "measures-curtailment-rate": {
-  "hash": "ec45cebb8ecd6892444fc2a86b31d017de7251f7",
+  "hash": "c3ccc5461920dc7dae6194798ac2e0fd20d9a620",
   "columns": [
    "dim_calendar[date]",
    "[Curtailment rate]"
@@ -635,7 +635,7 @@
   ]
  },
  "measures-days-with-output": {
-  "hash": "cd0143a204167cc4a6b3acf34ce9e1392a1de8da",
+  "hash": "ee60c8fc1ee7766dc0efc0e8b5c50285a09ede83",
   "columns": [
    "dim_duid[DUID]",
    "[Days with output]"
@@ -712,7 +712,7 @@
   ]
  },
  "measures-demand-mw": {
-  "hash": "4f94847fcdc0e9a86063f8a19cb227f71d1bb8b1",
+  "hash": "cc51726ba82ec323043ceda864bb36339e9373ea",
   "columns": [
    "dim_region[Region]",
    "dim_time[time]",
@@ -792,7 +792,7 @@
   ]
  },
  "measures-demand-mwh": {
-  "hash": "315f04a8e657ce9a4fa1fac7bbb8984061acaedd",
+  "hash": "b4c9b9f591ffe9cba0568a9a0457ccdb73817ee8",
   "columns": [
    "dim_calendar[date]",
    "[Demand MWh]"
@@ -829,7 +829,7 @@
   ]
  },
  "measures-demand-with-rooftop-mw": {
-  "hash": "cf6aae8edb8d3649739614262565bdc0bed0ae73",
+  "hash": "cbff9f529b1257a5f8ed567436290b359596d447",
   "columns": [
    "dim_time[time]",
    "[Demand with rooftop MW]"
@@ -850,7 +850,7 @@
   ]
  },
  "measures-demand-with-rooftop-mwh": {
-  "hash": "a51dbc0607d89256b66ac7229157334e40f0271a",
+  "hash": "2719f28b21a0dbad5f6a57a1f2472e084c29ad35",
   "columns": [
    "dim_region[Region]",
    "[Demand with rooftop MWh]"
@@ -879,7 +879,7 @@
   ]
  },
  "measures-emissions-intensity": {
-  "hash": "d611fe1136b43b6ba6e4f0642a0a68cab28bda6f",
+  "hash": "afafae4e7dc685aec8e0c67871efcad59e35d9c3",
   "columns": [
    "dim_calendar[date]",
    "[Emissions intensity]"
@@ -916,7 +916,7 @@
   ]
  },
  "measures-emissions-intensity-change": {
-  "hash": "fa3372bfcb55b9526388da334ebaa958288783a7",
+  "hash": "0bb0b477d4ac9b679bef873be045c078332b071a",
   "columns": [
    "dim_region[Region]",
    "[Emissions intensity change]"
@@ -941,7 +941,7 @@
   ]
  },
  "measures-emissions-t": {
-  "hash": "ef6a7c05ea37c39d774da40aef05c06e72abd290",
+  "hash": "f8bba4e3724e55be1c19f84bbae76a276c10f40b",
   "columns": [
    "dim_duid[FuelSourceDescriptor]",
    "[Emissions t]"
@@ -978,7 +978,7 @@
   ]
  },
  "measures-flow-mw": {
-  "hash": "211b8674da8c7c265cf478d7ed4ede8a30b5f73e",
+  "hash": "9008ef83c203d9b0758b93150e5b52edf0b7dbb0",
   "columns": [
    "dim_interconnector[interconnector]",
    "[Flow MW]"
@@ -1011,7 +1011,7 @@
   ]
  },
  "measures-flow-utilisation": {
-  "hash": "f7ad7811fc28c5f7c91fef3b0ae114b73ee039df",
+  "hash": "b4dab80382ac8c78f2279797efcf654926ae46b9",
   "columns": [
    "fct_interconnector[interconnector]",
    "fct_interconnector[time]",
@@ -1111,7 +1111,7 @@
   ]
  },
  "measures-generation-mw": {
-  "hash": "1aa3fed0d4b49ab7d933bb5990ad82f868479d5c",
+  "hash": "4c0ea774ce09d34cab9ad3be7bd7dec730d4918e",
   "columns": [
    "dim_time[time]",
    "[Generation MW]"
@@ -1132,7 +1132,7 @@
   ]
  },
  "measures-generation-mw-on-an-average-day": {
-  "hash": "6b80d04ad38b5425e9f253fc730ab9cfc0276508",
+  "hash": "3055955393277bdef11406da0bb2b2c7853f2a75",
   "columns": [
    "dim_time[time]",
    "[Generation MW on an average day]"
@@ -1153,7 +1153,7 @@
   ]
  },
  "measures-generation-mwh": {
-  "hash": "ba747e70139ce0ed75bbd727849e8d20eef2aa67",
+  "hash": "d21fc5dcf24266d6530df019a5618f750f9e06a7",
   "columns": [
    "dim_duid[FuelSourceDescriptor]",
    "[Generation MWh]"
@@ -1202,7 +1202,7 @@
   ]
  },
  "measures-generation-share": {
-  "hash": "21db897b1f25683a4001836c8be7a9b481cff3d6",
+  "hash": "95577b589dd25fc3fbed6ae8f0368675c428a3d4",
   "columns": [
    "dim_duid[FuelSourceDescriptor]",
    "[Generation share]"
@@ -1251,7 +1251,7 @@
   ]
  },
  "measures-hours": {
-  "hash": "8f86f0e848fa2f794d95e0fa23ed597c22795446",
+  "hash": "b6425cd24c9c135c3dde3762b240ac1e095253b2",
   "columns": [
    "dim_region[Region]",
    "[Hours]"
@@ -1280,7 +1280,7 @@
   ]
  },
  "measures-latest-update": {
-  "hash": "6e49b6d537afc7ba819ac99d8e2e1262d51cc8c7",
+  "hash": "70e584678b95e5cd027159cc3ba0344a4f2d82d7",
   "columns": [
    "dim_region[Region]",
    "[Latest update]"
@@ -1317,7 +1317,7 @@
   ]
  },
  "measures-lowest-daily-price": {
-  "hash": "049ae8fb4f4bd76092ce9627959bec58e4a4bf99",
+  "hash": "d0f0dd27d2c1d4c52978084825699c07a0ba1e4b",
   "columns": [
    "dim_region[Region]",
    "[Lowest daily price]"
@@ -1346,7 +1346,7 @@
   ]
  },
  "measures-lowest-price": {
-  "hash": "ac009b0eead32c623df08f243f57a91ee92ecf35",
+  "hash": "1152f7530c8cfa4e2b081a289a59305236ddfc31",
   "columns": [
    "dim_region[Region]",
    "[Lowest price]"
@@ -1375,7 +1375,7 @@
   ]
  },
  "measures-month-days": {
-  "hash": "8face56de9b579acbe677aee2a478c9fd408248a",
+  "hash": "4fd55c147816f2d7f4c5625759c5f736e1d6c839",
   "columns": [
    "dim_month[month]",
    "[Month days]"
@@ -1392,7 +1392,7 @@
   ]
  },
  "measures-negative-price-days-share": {
-  "hash": "b2d77485baccca699982163b5e404dde89bf6ffa",
+  "hash": "6b573fb93c7e5a5edcc53fd674f39ec55583fd1f",
   "columns": [
    "dim_region[Region]",
    "[Negative price days share]"
@@ -1421,7 +1421,7 @@
   ]
  },
  "measures-negative-price-share": {
-  "hash": "795c2a0450b9f0c6ce75e220cdad536ce8c42704",
+  "hash": "f03983d96f1b59c1741910ba0fb1800818b41988",
   "columns": [
    "dim_region[Region]",
    "[Negative price share]"
@@ -1450,7 +1450,7 @@
   ]
  },
  "measures-net-interchange-mw": {
-  "hash": "0a83e36165d711cae378cc7b23a264eb0c4b1c80",
+  "hash": "51703381e9d7d0e07f18a6dd4091db667ab8010c",
   "columns": [
    "dim_region[Region]",
    "[Net interchange MW]"
@@ -1479,7 +1479,7 @@
   ]
  },
  "measures-newest-whole-day": {
-  "hash": "f1cfdf113a9171d1b1f215289cdf4239f9e9d2aa",
+  "hash": "7f9e2a76b7fcf09e154845334fcaedee9f99ad36",
   "columns": [
    "dim_region[Region]",
    "[Newest whole day]"
@@ -1516,7 +1516,7 @@
   ]
  },
  "measures-newest-whole-day-regional": {
-  "hash": "1994f86bee84587c80fdf860bed31d29dbe493e5",
+  "hash": "0835fee7e79381184cd98a37b78d85460eabbad1",
   "columns": [
    "dim_region[Region]",
    "[Newest whole day regional]"
@@ -1553,7 +1553,7 @@
   ]
  },
  "measures-no-flow": {
-  "hash": "7dbe693d0a7ea849752787f79182770bf5514cf4",
+  "hash": "9eefdf2aa1c19a8893e978e7ab6359ffee3996bd",
   "columns": [
    "fct_interconnector[interconnector]",
    "fct_interconnector[time]",
@@ -1653,7 +1653,7 @@
   ]
  },
  "measures-output-mwh-hourly": {
-  "hash": "9b7505cba087cce9f1f8d77133c0cb483e086a92",
+  "hash": "a6bb08215b5717b62f31c2654ac3e760c90b5094",
   "columns": [
    "dim_month[month]",
    "fct_summary_hourly[hour]",
@@ -1693,7 +1693,7 @@
   ]
  },
  "measures-price-at-hour": {
-  "hash": "99df72ad02cf004aec703912b43aa37c77fb8b08",
+  "hash": "b91f0c82ffdbac047e8bdc1db335e8f71ff500b6",
   "columns": [
    "dim_region[Region]",
    "fct_region_hourly[hour]",
@@ -1778,7 +1778,7 @@
   ]
  },
  "measures-price-seen": {
-  "hash": "5f1534512f98d6eb2d11cead8731298fdbe67b8f",
+  "hash": "e893b2dadefaf34ca351f6dcf6adf479182fbe6e",
   "columns": [
    "dim_duid[Region]",
    "[Price seen]"
@@ -1807,7 +1807,7 @@
   ]
  },
  "measures-reads-5-minutes": {
-  "hash": "dfa8fd286146645c3d8be3246daa9d38483ce24a",
+  "hash": "35c6ec620134c4f5d80ac8476037c06e1cf3338b",
   "columns": [
    "dim_time[hour]",
    "[Reads 5 minutes]"
@@ -1828,7 +1828,7 @@
   ]
  },
  "measures-reads-5-minutes-regional": {
-  "hash": "75907ffcdba3a4791e4fbc68408cda57979cd78a",
+  "hash": "d81c7df263de7550709ab2bc70c9ec58b9a9fd88",
   "columns": [
    "dim_region[Region]",
    "[Reads 5 minutes regional]"
@@ -1865,7 +1865,7 @@
   ]
  },
  "measures-regional-solar-available-mwh": {
-  "hash": "b75292bc05f7de7b1bf4273fa4d181926835879d",
+  "hash": "5f23fd75bb2dd12c1cc21c76f1721c4721578037",
   "columns": [
    "dim_time[time]",
    "[Regional solar available MWh]"
@@ -1886,7 +1886,7 @@
   ]
  },
  "measures-regional-solar-curtailed-mwh": {
-  "hash": "8de355ac1bb2420e36f9e787ae683f16d51a5463",
+  "hash": "3ab7bc7e919863b389f5b30c64b264ea3ba55686",
   "columns": [
    "dim_region[Region]",
    "[Regional solar curtailed MWh]"
@@ -1915,7 +1915,7 @@
   ]
  },
  "measures-regional-wind-available-mwh": {
-  "hash": "df010fbf8d0b1649c0d7444196ffcfea3348f921",
+  "hash": "c0df694a0c4cf6cd942ca3c7c2fb7d65897435bb",
   "columns": [
    "dim_calendar[date]",
    "[Regional wind available MWh]"
@@ -1936,7 +1936,7 @@
   ]
  },
  "measures-regional-wind-curtailed-mwh": {
-  "hash": "56468c6a3cf741eb514bfd8c58d03c8da1944153",
+  "hash": "3dcdec5438733e7ce5f10535c6db45bcc4962137",
   "columns": [
    "dim_region[Region]",
    "[Regional wind curtailed MWh]"
@@ -1965,7 +1965,7 @@
   ]
  },
  "measures-registered-mw": {
-  "hash": "f6ba738f5bf897e39e19e9bce913883dccbadd28",
+  "hash": "a10452cd20e2303c97bc96968172d451c6fe6e95",
   "columns": [
    "dim_region[Region]",
    "[Registered MW]"
@@ -1998,7 +1998,7 @@
   ]
  },
  "measures-registered-units": {
-  "hash": "6163328213d8567d101419e0631673b533a70ad5",
+  "hash": "c2dee60866da2600247416c2664caffa49c9045b",
   "columns": [
    "dim_duid[FuelSourceDescriptor]",
    "[Registered units]"
@@ -2051,7 +2051,7 @@
   ]
  },
  "measures-renewable-share": {
-  "hash": "d2d143d5d792578abca7908bfb075bf99002161f",
+  "hash": "409769a9b235d2cf3af7eb3cdd14073e0ee3a10c",
   "columns": [
    "dim_region[Region]",
    "[Renewable share]"
@@ -2080,7 +2080,7 @@
   ]
  },
  "measures-renewable-share-change": {
-  "hash": "f9b996266fad47679cc1d84dff289881e8be8862",
+  "hash": "d01a6906b7d81d9fa4c196dc3d186acca00a368b",
   "columns": [
    "dim_region[Region]",
    "[Renewable share change]"
@@ -2109,7 +2109,7 @@
   ]
  },
  "measures-revenue": {
-  "hash": "4cdd73f9fbcbbcca727920cd486f26c87cc9bc77",
+  "hash": "48f4ee25a203ca895f64e79ee886b2d410487a1f",
   "columns": [
    "dim_duid[Region]",
    "[Revenue]"
@@ -2138,7 +2138,7 @@
   ]
  },
  "measures-storage-mwh": {
-  "hash": "793048927083ad59c998fdcefa09b10623508433",
+  "hash": "117ade1b9e348f53876d983c113ec1f896c5a79c",
   "columns": [
    "dim_duid[Region]",
    "[Storage MWh]"
@@ -2151,7 +2151,7 @@
   ]
  },
  "measures-units": {
-  "hash": "ff5a85ac39cc839065b8c71ef409605b6c867274",
+  "hash": "bc49ec7dec69164e6e7b808b0deeaa01cfc92e51",
   "columns": [
    "dim_region[Region]",
    "[Units]"
@@ -2180,7 +2180,7 @@
   ]
  },
  "measures-wind-and-solar-available-mwh": {
-  "hash": "0aefb8cd4da10dc3a32c37ea70c13d48299ee177",
+  "hash": "4b6ac8ab015b95ebb40bac7131b30b6eab6b61c8",
   "columns": [
    "fct_curtailment_region[fuel]",
    "fct_curtailment_region[source]",
@@ -2210,7 +2210,7 @@
   ]
  },
  "measures-wind-and-solar-curtailed-mwh": {
-  "hash": "7e759aa3c4d84dee13c9c2e73fc1387e0c6d854c",
+  "hash": "ec6aa1e3a187bcddadb74ff075b2c5cbffc72713",
   "columns": [
    "dim_region[Region]",
    "[Wind and solar curtailed MWh]"
@@ -2239,7 +2239,7 @@
   ]
  },
  "measures-wind-and-solar-curtailment-rate": {
-  "hash": "c247ca6ddb8b6152b4774067a022750cb238edee",
+  "hash": "6c71194735ccc61d1e574c1e5cb6e47c0d753c1b",
   "columns": [
    "dim_calendar[date]",
    "[Wind and solar curtailment rate]"

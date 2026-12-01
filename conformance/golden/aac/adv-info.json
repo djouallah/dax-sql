@@ -1,0 +1,23 @@
+{
+ "adv-info-blank-row-per-dimension": {
+  "hash": "2a964faf9d71d5f5dc80c49f5183c80c547a39f8",
+  "columns": [
+   "[dim_duid]",
+   "[dim_calendar]",
+   "[dim_region]",
+   "[dim_time]",
+   "[dim_interconnector]",
+   "[dim_month]"
+  ],
+  "rows": [
+   [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  ]
+ }
+}

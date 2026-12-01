@@ -1,6 +1,6 @@
 {
  "adv-r2-abc-class-under-py-item": {
-  "hash": "a41c71a9e551fc8f57b21677b12e5c16b5b43f10",
+  "hash": "071ea27a73970042fdf7d01637351919af368967",
   "columns": [
    "Product[Product]",
    "[Class]",
@@ -77,7 +77,7 @@
   ]
  },
  "adv-r2-asof-active-customers-90-days": {
-  "hash": "109b7bb1aa3d36a53efdefabb4da85a47f0776e7",
+  "hash": "8286c7e72fa28de7490ccfaaa571f7d3d33a6c37",
   "columns": [
    "Date[YearMonth]",
    "[Active 90d]",
@@ -160,7 +160,7 @@
   ]
  },
  "adv-r2-asof-orders-in-transit-rls-france": {
-  "hash": "383ccf2158535b69107e7c7517f2bac409192b46",
+  "hash": "fbae04a9d342ef8ad20d154fe22c772b33aa1a5d",
   "columns": [
    "Date[YearMonth]",
    "[In Transit]",
@@ -243,7 +243,7 @@
   ]
  },
  "adv-r2-asof-stock-mid-month-snapshot": {
-  "hash": "58cb42430d964f00a1bbf7a89fa927fd5fd423b2",
+  "hash": "5d33ec41c113003c3cbea99358ca09af973ba050",
   "columns": [
    "Date[Date]",
    "[As Of]",
@@ -278,7 +278,7 @@
   ]
  },
  "adv-r2-basket-brand-pairs-intersect": {
-  "hash": "3ed8ac434642d21b0fb3f456fb2760d4274dfa42",
+  "hash": "e53a3371e2f6f5bae763c2873ce1aa6915a0fdcb",
   "columns": [
    "[A]",
    "[B]",
@@ -338,7 +338,7 @@
   ]
  },
  "adv-r2-basket-rls-france-by-category": {
-  "hash": "53cd28b50843e90d89c9c6e42bf834b4a8c85d6b",
+  "hash": "30b91c53c5c6f32ca07d3226e682ef4cd33a9ae7",
   "columns": [
    "Category[Category]",
    "[With Bikes]",
@@ -373,7 +373,7 @@
   ]
  },
  "adv-r2-basket-subcategory-also-bought": {
-  "hash": "25f0dc26e96e1e10d36425e927fd40aaf41ad889",
+  "hash": "9571fdb6b9ac170bece85b246a32a0259b9f1d67",
   "columns": [
    "Subcategory[Subcategory]",
    "Date[Year]",
@@ -563,7 +563,7 @@
   ]
  },
  "adv-r2-bridge-account-type-under-ti-yoy": {
-  "hash": "cd77e4c2b7c80e4c1b48f9ed31e12eb95606d7fa",
+  "hash": "20f6950d0f9213c6ebb48e5d5d64b4b247532d04",
   "columns": [
    "Account[Account Type]",
    "Date[Year]",
@@ -688,7 +688,7 @@
   ]
  },
  "adv-r2-bridge-accounts-with-sales-by-category": {
-  "hash": "515ba0ca775e98df04675dd8d874df5c1efa395b",
+  "hash": "4007d732312e5a4af53dca3672d86cfdfbfd1858",
   "columns": [
    "Category[Category]",
    "[Total]",
@@ -742,7 +742,7 @@
   ]
  },
  "adv-r2-bridge-rls-france-by-account": {
-  "hash": "d056abc08e1ec61a3e8f33aa4539da5e73cbca78",
+  "hash": "2553a84a4bd664d9e4737280e07d533518264c02",
   "columns": [
    "Account[Account]",
    "Account[Account Type]",
@@ -995,7 +995,7 @@
   ]
  },
  "adv-r2-budget-to-subcategory-by-month-share": {
-  "hash": "b9dd08510eece4bcba4b6408e5f785b06df3cf45",
+  "hash": "7c0ccc851937cb35d0f82a0c3caccb2cd8e02bf2",
   "columns": [
    "Category[Category]",
    "Subcategory[Subcategory]",
@@ -1318,7 +1318,7 @@
   ]
  },
  "adv-r2-budget-vs-sales-fiscal-quarter-ytd": {
-  "hash": "45bc847feca3b091772061497c3cfed98bcf8f25",
+  "hash": "a13d29567af9057e0433e7b7516579cfec73ebfb",
   "columns": [
    "Date[Fiscal Year]",
    "Date[Fiscal Quarter]",
@@ -1407,7 +1407,7 @@
   ]
  },
  "adv-r2-cg-ti-mat-on-window-running": {
-  "hash": "35bbff915e4b09bd4fbb545a155c62326ed00b97",
+  "hash": "cd800bc06c0b5948b5cf5ad4067399b5b255ff6b",
   "columns": [
    "Date[YearMonth]",
    "[Running]",
@@ -1490,7 +1490,7 @@
   ]
  },
  "adv-r2-cg-ti-metric-rls-bikes": {
-  "hash": "aa1049795f31e9d7f68d0348d5c5f1966c8f74c1",
+  "hash": "c861927342f4b1442197c08e76c01a87a54b4b0b",
   "columns": [
    "Metric[Metric]",
    "Metric[Metric Order]",
@@ -1586,7 +1586,7 @@
   ]
  },
  "adv-r2-cg-ti-py-on-rank-by-metric": {
-  "hash": "3423dee871fbb442afe2af7e02ae0338d4f8c38c",
+  "hash": "3d2d14ab2bc0a5957f21d1f906204dc5a08d9148",
   "columns": [
    "Metric[Metric]",
    "Metric[Metric Order]",
@@ -1703,7 +1703,7 @@
   ]
  },
  "adv-r2-cg-ti-returning-customers-py": {
-  "hash": "8a39513dcba02cb6e3eae806d902c1c3cd920fdc",
+  "hash": "aba8cc88033782cd703fdcd56c9103fadcdfe874",
   "columns": [
    "Date[Year]",
    "Date[Quarter]",
@@ -1743,7 +1743,7 @@
   ]
  },
  "adv-r2-cg-ti-yoy-on-pct-of-selected": {
-  "hash": "677f17b2c2dcdbbeb72791cb84e79821d6cc2bb4",
+  "hash": "eaec85bcf80a3e6ac6fe5962bb39b7ac78d7f4a4",
   "columns": [
    "Category[Category]",
    "[Pct]",
@@ -1772,7 +1772,7 @@
   ]
  },
  "adv-r2-cg-ti-ytd-on-offset-prev-month": {
-  "hash": "eedfaa5ce2cbb1ad69ccdb7480511a1c00e53677",
+  "hash": "7f97726cec018afb698effeb5a3d34fddcb91682",
   "columns": [
    "Date[YearMonth]",
    "[Prev]",
@@ -1837,7 +1837,7 @@
   ]
  },
  "adv-r2-deep-iterators-country-order-brand": {
-  "hash": "7ac1887c450e093b88df6b5b975c109b100e6ad0",
+  "hash": "be337eaa6be7e8d32b34a94de2a9bb63eaec89db",
   "columns": [
    "Date[Year]",
    "[Nested]",
@@ -1862,7 +1862,7 @@
   ]
  },
  "adv-r2-deep-measure-chain-seven-levels": {
-  "hash": "55b064581dda958bee6096fc9499b2648bec0fa5",
+  "hash": "2606070eabd754c394444f7e63db1e930b0418fd",
   "columns": [
    "Product[Brand]",
    "[D2]",
@@ -1902,7 +1902,7 @@
   ]
  },
  "adv-r2-define-column-age-band-new-customers": {
-  "hash": "ba88f8a33a1e9ab2f921e90cfaa544604c5f0926",
+  "hash": "501f47b7fe8daf29e0884424c4a470eb5f1bbdfe",
   "columns": [
    "Customer[Age Band]",
    "Date[Year]",
@@ -1998,7 +1998,7 @@
   ]
  },
  "adv-r2-define-measure-override-sales-under-items": {
-  "hash": "e5907796ef0bb00e34fe1898ce73bcc7e745fb68",
+  "hash": "f45e4a3cb386f11fbddc91112a192d5aee103907",
   "columns": [
    "Category[Category]",
    "[Sales]",
@@ -2038,7 +2038,7 @@
   ]
  },
  "adv-r2-define-table-subcategories-treatas": {
-  "hash": "f9467c678bd641ddddf4bf20442818b825c4ce2e",
+  "hash": "0ddeb6a9dcef30d87af7d471842824748185bb7d",
   "columns": [
    "Date[Year]",
    "[Bike Subs]",
@@ -2073,7 +2073,7 @@
   ]
  },
  "adv-r2-fx-convert-at-period-end-rate": {
-  "hash": "9f45918ab2d48020e6b1ea7dcd4a4853349482a0",
+  "hash": "62fb0b9473060804e129372f67f00e9fda479e8f",
   "columns": [
    "Date[Year]",
    "Date[Quarter]",
@@ -2150,7 +2150,7 @@
   ]
  },
  "adv-r2-fx-rate-before-first-rate": {
-  "hash": "57d1ff64aac26f58c77cd22b883ee08159cc01b4",
+  "hash": "8447802e88b67118abac31077fe376af52d5762c",
   "columns": [
    "Date[Date]",
    "Currency[CurrencyCode]",
@@ -2233,7 +2233,7 @@
   ]
  },
  "adv-r2-fx-sales-usd-rls-france": {
-  "hash": "cb294b7402ad60dac2ecef2ea3cd98f0d4aa85f2",
+  "hash": "3807e39a5f05810c0ee1553515682d1a5e3b68a3",
   "columns": [
    "Date[Year]",
    "Currency[CurrencyCode]",
@@ -2274,7 +2274,7 @@
   ]
  },
  "adv-r2-fx-sales-usd-under-ti-items": {
-  "hash": "5fca7654c724516a220b7d3449ac8133690d6f7d",
+  "hash": "0e0423f16a9d8c10fd27641b18802ec170cd7166",
   "columns": [
    "Category[Category]",
    "[USD]",
@@ -2309,7 +2309,7 @@
   ]
  },
  "adv-r2-fx-weekend-rate-carries-friday": {
-  "hash": "a642dd68640583303f2fa0d712fed54600bbbe85",
+  "hash": "514783fac0017c69c6681d0a888f4d4c321e301d",
   "columns": [
    "Date[Date]",
    "Date[Day Name]",
@@ -2405,7 +2405,7 @@
   ]
  },
  "adv-r2-pareto-80-by-category-rollup": {
-  "hash": "743d816b01ed79761060487c176780547cbd742d",
+  "hash": "b53d37c881f05e027f44a37df19751154a025a0e",
   "columns": [
    "Category[Category]",
    "[Total]",
@@ -2446,7 +2446,7 @@
   ]
  },
  "adv-r2-pc-browse-depth-hides-ragged": {
-  "hash": "0c150ba417e5b36040a980a308707c2dfbb07efa",
+  "hash": "ae6b0f5e78ceff6a2742e176242941e32344fd5a",
   "columns": [
    "Employee[Lv1]",
    "Employee[Lv2]",
@@ -2523,7 +2523,7 @@
   ]
  },
  "adv-r2-pc-level-columns-rollup-ragged": {
-  "hash": "3fba8ca9d61779f71491808e196ceb32fdc8663f",
+  "hash": "3447003db4db73eae972113d3d648036c516ad9a",
   "columns": [
    "Employee[L1]",
    "Employee[L2]",
@@ -2628,7 +2628,7 @@
   ]
  },
  "adv-r2-pc-team-sales-rls-france-by-year": {
-  "hash": "0310bc951b9f635114e000055fe9ddd61f721315",
+  "hash": "52eeea8a20281143b2d0a290506474c8b21a4e11",
   "columns": [
    "Employee[Employee]",
    "Employee[Title]",
@@ -2913,7 +2913,7 @@
   ]
  },
  "adv-r2-running-text-customers-partition-country": {
-  "hash": "297dc67334afd6670966cf1b72f254418123a08c",
+  "hash": "b859467cee1083a9b6d2bf1641f30341239710bf",
   "columns": [
    "Customer[Country]",
    "Customer[Customer]",
@@ -3308,7 +3308,7 @@
   ]
  },
  "adv-r2-running-text-subcategory-filter-le": {
-  "hash": "cbbc35117826f5a5542e1f24d2bc0c976d3e1164",
+  "hash": "faf64981fd57864263b0ca6e63ef7e305f030ea6",
   "columns": [
    "Subcategory[Subcategory]",
    "[Sales]",
@@ -3397,7 +3397,7 @@
   ]
  },
  "adv-r2-segmentation-bands-by-metric-parameter": {
-  "hash": "65a2f2f6add1ccb3797c1eb8ee74b35f9b284786",
+  "hash": "61124d07870cc721a97357c7b779176ac887d6c4",
   "columns": [
    "Metric[Metric]",
    "Metric[Metric Order]",
@@ -3472,7 +3472,7 @@
   ]
  },
  "adv-r2-semi-avg-month-end-under-mat": {
-  "hash": "4b7c6f688da2cb370f9f665ab9de86356f64a81e",
+  "hash": "d395685b3b1e9086e4eade594bb2943f4eaa2b87",
   "columns": [
    "Date[Year]",
    "Date[Quarter]",
@@ -3596,7 +3596,7 @@
   ]
  },
  "adv-r2-semi-balances-rls-bikes-by-month": {
-  "hash": "1da8c60eaff538e0e7353d85867af02d62b3699f",
+  "hash": "fd54ceb1b209a7da53fc8044c5bf027bf484557b",
   "columns": [
    "Date[YearMonth]",
    "[Open Q]",
@@ -3692,7 +3692,7 @@
   ]
  },
  "adv-r2-semi-stock-brand-year-global-vs-per-product": {
-  "hash": "e2c11718536aafde81307d8c1d250fd369aef1cc",
+  "hash": "10d46ccdd36e5786b8f06d1b56c08cddc703e9ee",
   "columns": [
    "Product[Brand]",
    "Date[Year]",
@@ -3788,7 +3788,7 @@
   ]
  },
  "adv-r2-semi-stock-under-ti-items": {
-  "hash": "c4be1a977ee657822b1bcbc6624a6859aee516bb",
+  "hash": "8ce53f31a668b89fc1bcc96a075ca2afa70602df",
   "columns": [
    "Date[Year]",
    "Date[Quarter]",
@@ -3968,7 +3968,7 @@
   ]
  },
  "adv-r2-udf-band-count-over-segments": {
-  "hash": "9c58cbd72fd276001fb6f331063d8fdcd38e935c",
+  "hash": "42f986aa5d28f78bb641a531d3a621690ab54cfd",
   "columns": [
    "Segments[Segment]",
    "Segments[Min Sales]",
@@ -4008,7 +4008,7 @@
   ]
  },
  "adv-r2-udf-generic-yoy-expr": {
-  "hash": "9bb70bd54157e4f059de5701c66efc0a8607e7bc",
+  "hash": "58a965f1f852a8a50aa2d6736d39d827cba73cc7",
   "columns": [
    "Category[Category]",
    "Date[Year]",
@@ -4076,7 +4076,7 @@
   ]
  },
  "adv-r2-udf-rolling-months-parameter": {
-  "hash": "69fc71214ae0534fbb1e29f21a75fc072b9dc097",
+  "hash": "f70847412bc7ad33f9f7dcc32e182e19ac53afea",
   "columns": [
    "Date[YearMonth]",
    "[R3]",
@@ -4159,7 +4159,7 @@
   ]
  },
  "adv-r2-var-table-cohort-retention": {
-  "hash": "a0dac20b4e523426f5fa51d4bf8d154d8249e0de",
+  "hash": "bf0b2cf17483af6266659e627ac9461398210bc5",
   "columns": [
    "Customer[Country]",
    "[Cohort]"
@@ -4188,7 +4188,7 @@
   ]
  },
  "adv-r2-var-table-topn-share-by-category": {
-  "hash": "11c01ed5bab343bd3b3fbd119f65ab401b5f32cf",
+  "hash": "6f790254a04610269980fe8ae28a0ea57b07492e",
   "error": "Query (4, 9) The syntax for '<ccon>top</ccon>' is incorrect. (<ccon>// expect: error"
  }
 }

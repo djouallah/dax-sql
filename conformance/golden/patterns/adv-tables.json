@@ -1,6 +1,6 @@
 {
  "adv-tb-addcolumns-pareto-table-var": {
-  "hash": "059748339cac7d6c7116bcc52b67fa891270771e",
+  "hash": "362cceea8227c05781608d3948e7d6d72c470a58",
   "columns": [
    "Subcategory[Subcategory]",
    "[s]",
@@ -75,7 +75,7 @@
   ]
  },
  "adv-tb-generate-employee-reports": {
-  "hash": "318dc1478096d321435fe1eff6e3acf21ff1571c",
+  "hash": "06c442938fc3dc6845ab67a4991379a1d52c21b5",
   "columns": [
    "[m]",
    "[mn]",
@@ -155,7 +155,7 @@
   ]
  },
  "adv-tb-index-best-subcategory-per-category": {
-  "hash": "629a6d1795f99e47aff6776bf23279476a9d6e3f",
+  "hash": "d039e1c91adf420d55fd60a19c8b2c510aa31843",
   "columns": [
    "Category[Category]",
    "[t]",
@@ -190,7 +190,7 @@
   ]
  },
  "adv-tb-intersect-except-customers-as-filters": {
-  "hash": "3842c71f81b673ca1235fd087b5baa10e4c9d111",
+  "hash": "98c0faa043c2ae085faa6dd894ec22bdb46e5bf3",
   "columns": [
    "[both]",
    "[lost]",
@@ -207,7 +207,7 @@
   ]
  },
  "adv-tb-naturalinnerjoin-datatable-goals": {
-  "hash": "6c0159f010abe43740028e0f06a0632e3621522b",
+  "hash": "898d3666fbdbafd8bce991845330423669d7b00e",
   "columns": [
    "[Category]",
    "[Goal]",
@@ -227,7 +227,7 @@
   ]
  },
  "adv-tb-offset-matchby-by-amount": {
-  "hash": "7bea2c52b17ee834808ad4b78f5a12a98d8f0dad",
+  "hash": "d004ae489af479c8bda413a78378aeb58cccdb7c",
   "columns": [
    "[o]",
    "[l]",
@@ -502,7 +502,7 @@
   ]
  },
  "adv-tb-rank-skip-partition-category-table-var": {
-  "hash": "660e37151fae2cdeaab958540703dd3768e9dc93",
+  "hash": "41f50de7d7ae67a2e1e74a58ce99bdbc52f5a9c7",
   "columns": [
    "Category[Category]",
    "Product[Product]",
@@ -783,7 +783,7 @@
   ]
  },
  "adv-tb-rankx-allselected-brand-filtered": {
-  "hash": "9622c53dda6a08ee04d19dc070bd610bc92ed8fb",
+  "hash": "67aac787256e7bb529488bfa3928cc5b6d4bab64",
   "columns": [
    "Product[Brand]",
    "[s]",
@@ -824,7 +824,7 @@
   ]
  },
  "adv-tb-sc-filter-table-by-measure": {
-  "hash": "2207d392ba426f24b33e105853abb010628e161d",
+  "hash": "cc18989665940b8377d728adb85a3c26aa270ee1",
   "columns": [
    "Customer[Country]",
    "[s]"
@@ -849,7 +849,7 @@
   ]
  },
  "adv-tb-sc-ignore-share-rollup": {
-  "hash": "3867cdcdba783b65448a54e5a7cadf9c97b67df9",
+  "hash": "3a2a3f833f04af68ef97447541c119ee12f6cd86",
   "columns": [
    "Customer[Gender]",
    "[t]",
@@ -878,7 +878,7 @@
   ]
  },
  "adv-tb-sc-rollup-category-subcategory-rank-in-scope": {
-  "hash": "978f09e21e2958b6cea9bebb538b43fa180b8287",
+  "hash": "0a2a43ae950e9510d3ad4cf29644c52113529722",
   "columns": [
    "Category[Category]",
    "Subcategory[Subcategory]",
@@ -1459,7 +1459,7 @@
   ]
  },
  "adv-tb-sc-rollupgroup-brand-color-measure-blank": {
-  "hash": "90cda840b19d7384604573af28e1501af03fd69a",
+  "hash": "f00d50214baa09da24d6e735dd81d58e690919a0",
   "columns": [
    "Product[Brand]",
    "Product[Color]",
@@ -1527,7 +1527,7 @@
   ]
  },
  "adv-tb-summarize-rollup-category-subcategory-year": {
-  "hash": "0e3411f3646722fa90e2fdcdcf046983ad52d339",
+  "hash": "5fd86587f9d66ce4d6c25f79c88805f78fe29408",
   "columns": [
    "Category[Category]",
    "Subcategory[Subcategory]",
@@ -1948,7 +1948,7 @@
   ]
  },
  "adv-tb-topn-countries-distinct-count-ties": {
-  "hash": "e222eb3eb105ad2836c27d89d53aef050660c43c",
+  "hash": "190affd3c28cfb5d803107cbc1c46784035c6a16",
   "columns": [
    "Customer[Country]"
   ],
@@ -1965,7 +1965,7 @@
   ]
  },
  "adv-tb-vc-collapse-share-category-subcategory": {
-  "hash": "66747b8917e22513c69b86c04ee0ca9131636215",
+  "hash": "3975dd423b1a7c2331b37117f2c441fc6b402ccc",
   "columns": [
    "V[calc]",
    "V[cat]",
@@ -2132,7 +2132,7 @@
   ]
  },
  "adv-tb-window-matchby-lineageless-orders": {
-  "hash": "286559947f3de8a4a94547daf28439879f2298ef",
+  "hash": "806f5c1f774751a66513dbd519e6d64b2a91a825",
   "columns": [
    "[o]",
    "[l]",
@@ -2407,7 +2407,7 @@
   ]
  },
  "adv-tb-window-qtd-partition-quarter": {
-  "hash": "68831f7c731bde85a06171ad3bc16c74fbd860bf",
+  "hash": "55955e43c18bcc2adf27c0a52679a4013acf64a8",
   "columns": [
    "Date[Quarter]",
    "Date[YearMonth]",

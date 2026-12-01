@@ -1,6 +1,6 @@
 {
  "gaps-addmissingitems": {
-  "hash": "317fe82a6d67a8d36b36a6cb57eefa5f22c49786",
+  "hash": "64f458847a8dda08d0adfcde59f54ac41703205f",
   "columns": [
    "Product[Color]",
    "[Sales]"
@@ -37,7 +37,7 @@
   ]
  },
  "gaps-define-column": {
-  "hash": "792468f387a00bc0017423824e21ce840927d9ec",
+  "hash": "a255ab710b0e04f5083f131ad56bdd2c38db5868",
   "columns": [
    "Customer[Generation]",
    "[Customers]",
@@ -57,7 +57,7 @@
   ]
  },
  "gaps-naturalinnerjoin": {
-  "hash": "b4dde251773908e911fddf04d0847feff592ff84",
+  "hash": "b659cf3b64404a238736a6b486407787e17cfca5",
   "columns": [
    "[SubcategoryKey]",
    "[Product]",
@@ -297,7 +297,7 @@
   ]
  },
  "gaps-naturalleftouterjoin": {
-  "hash": "1004474e76fad2f76bd39d8b11c0b16ad9ca804b",
+  "hash": "b4141ab0da4b44d873eeaf12502e7ebb67b0f6fd",
   "columns": [
    "[CategoryKey]",
    "[Category]",
@@ -327,7 +327,7 @@
   ]
  },
  "gaps-path": {
-  "hash": "0bfacdd606e8f3dc3c398ea04f2bc38cc0ef627c",
+  "hash": "363bab820ef32b20465435feb71b0d8de888a749",
   "columns": [
    "Employee[EmployeeKey]",
    "Employee[Employee]",
@@ -444,7 +444,7 @@
   ]
  },
  "gaps-pathcontains-team-sales": {
-  "hash": "5e0878c790190ee3a1a7b0b9c4e3beae05d59ff2",
+  "hash": "078759e8b77a959a8e2f0578313acf2eb5b83f82",
   "columns": [
    "[Key]",
    "[Employee]",
@@ -529,7 +529,7 @@
   ]
  },
  "gaps-pathitem-levels": {
-  "hash": "af65ba17d1cdb510a21bfb92a7b1746a7ee6896d",
+  "hash": "3445936f403a05831707418548b8e3790b12d93c",
   "columns": [
    "[Employee]",
    "[Path]",
@@ -646,7 +646,7 @@
   ]
  },
  "gaps-pathitemreverse": {
-  "hash": "dbd1dc68bcab835d75cb7992f4377e922260cffd",
+  "hash": "43e988b63e28aa490b2793a77ecfcf721d47017e",
   "columns": [
    "[Employee]",
    "[Manager]"
@@ -715,7 +715,7 @@
   ]
  },
  "gaps-pathlength": {
-  "hash": "5a2c0d7ad8f98ae94c9085883501e168364d75d2",
+  "hash": "275fd8cdf808acca00d876c0d91cd596bcac7cd6",
   "columns": [
    "[Employee]",
    "[Level]"
@@ -784,7 +784,7 @@
   ]
  },
  "gaps-substitute-instance": {
-  "hash": "d014e1328b59bed24025e750717c2b80a9dab816",
+  "hash": "9b0cc0cb7288c1fc052dcaa56cb9017562b6dd95",
   "columns": [
    "[Customer]",
    "[Second Zero]",
@@ -859,7 +859,7 @@
   ]
  },
  "gaps-summarize-rollup": {
-  "hash": "30c6781329dc4bfcfbe94549d9e0284d17be469c",
+  "hash": "55b52a4e9e95d5e1246b0e67ebbae1d1f2399eac",
   "columns": [
    "Category[Category]",
    "Subcategory[Subcategory]",
@@ -990,7 +990,7 @@
   ]
  },
  "gaps-text-case-insensitive": {
-  "hash": "2f93de4cbe67996f5165b39f28061731caf97b0c",
+  "hash": "5b8d80b298483f28fe9f275e8307f14eefd2c04a",
   "columns": [
    "Category[Category]",
    "[Sales]"
@@ -1007,7 +1007,7 @@
   ]
  },
  "gaps-text-case-treatas": {
-  "hash": "eff48d2c2b2b0fc69238c8f71a7e4f467f8a668b",
+  "hash": "3dbdec223de12da68c2af3d40aba7795db5b26fd",
   "columns": [
    "Customer[Country]",
    "[Sales]"
@@ -1024,7 +1024,7 @@
   ]
  },
  "gaps-topnskip": {
-  "hash": "25ce11757fb553b8e76f86a5e3885dba73f42761",
+  "hash": "23ce499317d6248a71fdd0a70ff090a82a3b5db8",
   "error": "Query cannot be executed as attribute hierarchy for the '<oii>Unit Price (106)</oii>' column is not processed."
  }
 }

@@ -1,14 +1,14 @@
 {
  "adv-tb-addcolumns-name-of-existing-column": {
-  "hash": "f932913db8cb011e48cbbd17164fce5137d46524",
+  "hash": "7df7fa4a5f17023cbcb4443aa47bb99d6c7de2ff",
   "error": "Query (3, 10) Function 'ADDCOLUMNS' cannot add column [<oii>Color</oii>] since it already exists."
  },
  "adv-tb-addcolumns-same-name-twice": {
-  "hash": "56ace5a81c0eb475ee725e5b295257cf6fb63bcd",
+  "hash": "d35ff2d94dc1829960d6fb2364d41f6848adef20",
   "error": "Query (3, 10) Function 'ADDCOLUMNS' cannot add column <oii>[x]</oii>, as it has the same name with an existing column."
  },
  "adv-tb-addmissingitems-two-tables": {
-  "hash": "724c175480a6a3f98294e5b7593478a24d04e21e",
+  "hash": "62294ef832f2c56e3e2a52d49cc14730eca44200",
   "columns": [
    "Product[Color]",
    "Date[Year]",
@@ -78,7 +78,7 @@
   ]
  },
  "adv-tb-constructor-boolean-arithmetic": {
-  "hash": "602cbb28dfbe33e86a17bcb83143c5cd4ffc835a",
+  "hash": "2791167f5146daf6c20f58b9694c778ae17db065",
   "columns": [
    "[Value1]",
    "[Value2]",
@@ -101,7 +101,7 @@
   ]
  },
  "adv-tb-constructor-date-and-number": {
-  "hash": "2e8b925664a0aa718b9139fdc0e32274084a3956",
+  "hash": "96657c73062879fb56686dd3a2b09cd2d30c275c",
   "columns": [
    "[Value]",
    "[plus]"
@@ -118,7 +118,7 @@
   ]
  },
  "adv-tb-constructor-mixed-int-double-blank": {
-  "hash": "ee94dea1a9ccd9d5eaf27196db03bc85aa6723f1",
+  "hash": "c03f83480825ada1311c99ad2969fde922517f32",
   "columns": [
    "[Value1]",
    "[Value2]",
@@ -147,7 +147,7 @@
   ]
  },
  "adv-tb-constructor-mixed-types": {
-  "hash": "1938f752c7295dfe91556b77f397f78878705386",
+  "hash": "e32887b55447acec0eb13c737a0b4535470841dc",
   "columns": [
    "[Value]",
    "[len]"
@@ -168,7 +168,7 @@
   ]
  },
  "adv-tb-contains-multi-column": {
-  "hash": "5370570ce3c6f85c27f3dc1f96021d346d28ab37",
+  "hash": "01517e4135b209fd2565ccf3202f4c4f24b6ad95",
   "columns": [
    "[a]",
    "[b]",
@@ -183,7 +183,7 @@
   ]
  },
  "adv-tb-containsrow-blank-zero-empty": {
-  "hash": "df60564244be7098ad6e92d7a746f3572aa1352c",
+  "hash": "dccf635055b04813274e805e1496dbc9ef853095",
   "columns": [
    "[a]",
    "[b]",
@@ -204,7 +204,7 @@
   ]
  },
  "adv-tb-crossjoin-as-filter": {
-  "hash": "576d0713f2763eee7b4307689abd345e9a50d352",
+  "hash": "24c2ceaa009d8f936ee0ce2aeab1fd259f748194",
   "columns": [
    "Customer[City]",
    "[s]"
@@ -225,11 +225,11 @@
   ]
  },
  "adv-tb-crossjoin-same-column-rejected": {
-  "hash": "d06fb0cb922e02ff7c3c414f3ea347baba2a069d",
+  "hash": "44db334c4f91f4030923fae021b04eff92e6c602",
   "error": "Query (3, 44) Function CROSSJOIN does not allow two columns with the same name '<oii>Product</oii>'[<oii>Color</oii>]."
  },
  "adv-tb-datatable-blank-values": {
-  "hash": "be7bbd16bf5ca1b518d3a3a054a3def425322837",
+  "hash": "17af6a9a0803e3d4d71e52bf3ed1e6ad95a97464",
   "columns": [
    "[i]",
    "[s]",
@@ -255,7 +255,7 @@
   ]
  },
  "adv-tb-datatable-boolean-currency": {
-  "hash": "7aeb3b34837cbea10d1f62bf6bb4021374bb0734",
+  "hash": "420ca93e58e1ec1bfa43b7812c0185bbc51ff12f",
   "columns": [
    "[b]",
    "[c]",
@@ -278,7 +278,7 @@
   ]
  },
  "adv-tb-distinct-of-union": {
-  "hash": "f07644da7f66c9c94807c241be44845b5330b709",
+  "hash": "1b9075fe3be9876141523159b06e585222520e05",
   "columns": [
    "[Value]"
   ],
@@ -298,7 +298,7 @@
   ]
  },
  "adv-tb-except-blank-and-zero": {
-  "hash": "9dbf7fcae7cc51f092bcb8bf676b3a540f9088eb",
+  "hash": "74a2db6866091c111eb0e8bcf3f6239bfd5562e0",
   "columns": [
    "[Value]"
   ],
@@ -309,7 +309,7 @@
   ]
  },
  "adv-tb-except-keeps-left-duplicates": {
-  "hash": "b517923343b9bd08d10ade2770a82f32dddf8c25",
+  "hash": "9a0c7728d0ec2d77ddb07dd877044e4a8a1cb6a9",
   "columns": [
    "[Value]"
   ],
@@ -329,7 +329,7 @@
   ]
  },
  "adv-tb-generate-topn-per-category": {
-  "hash": "c3f1bfe85b525253842ef18bd16ba07fe940ce00",
+  "hash": "82766d67ac8ca352755f3e2d3a722ca8860b6317",
   "columns": [
    "Category[Category]",
    "Product[Name]"
@@ -354,7 +354,7 @@
   ]
  },
  "adv-tb-generateall-empty-inner": {
-  "hash": "b30ef7cb0c753a1ea547669df5a4f16b4db9eca6",
+  "hash": "b988424289a763f2842ade6cb6714c8ea4b90753",
   "columns": [
    "Category[Category]",
    "Customer[City]"
@@ -383,7 +383,7 @@
   ]
  },
  "adv-tb-groupby-blank-group-key": {
-  "hash": "2d93543b04dbc312b380a214b12329e70224f5a7",
+  "hash": "ee5fa255f2117b189a7f2c7e90c9ec30bf553de6",
   "columns": [
    "[r]",
    "[n]"
@@ -404,15 +404,15 @@
   ]
  },
  "adv-tb-groupby-calculate-rejected": {
-  "hash": "1aa15133fc26d0c8d07853545e2cc4ef91dadc55",
+  "hash": "46c63091ffcc0207d9f62673491c2450f680407b",
   "error": "Query (3, 10) Function 'GROUPBY' scalar expressions have to be Aggregation functions over CurrentGroup(). The expression of each Aggregation has to be either a constant or directly reference the columns in CurrentGroup()."
  },
  "adv-tb-groupby-constant-rejected": {
-  "hash": "38d38d36e07e7cb84bcbdb9cafab2aceabaff053",
+  "hash": "89226f165cc05f300aaadeefd8239dee032344e7",
   "error": "Query (3, 10) Function 'GROUPBY' scalar expressions have to be Aggregation functions over CurrentGroup(). The expression of each Aggregation has to be either a constant or directly reference the columns in CurrentGroup()."
  },
  "adv-tb-groupby-nested": {
-  "hash": "04a537da070a997f1c86ee81b053cd6553f20a29",
+  "hash": "f679eb82c5f3d7c6b1e9471ee34fd69b02d7eb24",
   "columns": [
    "Customer[City]",
    "[best]",
@@ -437,7 +437,7 @@
   ]
  },
  "adv-tb-in-case-insensitive": {
-  "hash": "cb564f3831ae528ccddd967417e14c9a1a9f3813",
+  "hash": "1d67942f4c2645bbe128e5b3c391350c9827455f",
   "columns": [
    "Product[Color]"
   ],
@@ -451,7 +451,7 @@
   ]
  },
  "adv-tb-in-tuple-table-columns": {
-  "hash": "e3c89a740710282e736cfd620b439ad195e174ad",
+  "hash": "7d3cdc9a4573ade95055eb98dfc31481a15813c9",
   "columns": [
    "[a]",
    "[b]",
@@ -466,7 +466,7 @@
   ]
  },
  "adv-tb-intersect-keeps-left-duplicates": {
-  "hash": "2f1bffa21fa4a2af9cf624ccbe780d5bf0f8f505",
+  "hash": "5239ff9080fed87ac6374c4623a8e12081f4165e",
   "columns": [
    "[Value]"
   ],
@@ -483,7 +483,7 @@
   ]
  },
  "adv-tb-intersect-text-case": {
-  "hash": "c7ce53bcaf065d25d57ac11a8a00bbc1625ec2e6",
+  "hash": "ac8daed70efb53e9a984aae1d30267fe923d0cb9",
   "columns": [
    "[Value]"
   ],
@@ -497,7 +497,7 @@
   ]
  },
  "adv-tb-naturalinnerjoin-blank-keys": {
-  "hash": "130823fe9642e6f106adbed2fd75c148b069dd3e",
+  "hash": "27fa1aa7904f86b1b09ae1fd2d577a75b1ff551b",
   "columns": [
    "[k]",
    "[l]",
@@ -517,7 +517,7 @@
   ]
  },
  "adv-tb-naturalinnerjoin-model-tables": {
-  "hash": "ec6698c5c90bc1248baa55c367eb98329333e915",
+  "hash": "c2108796a0502a7cdc13aa29eedd08f8a0bcbf6a",
   "columns": [
    "[Name]",
    "[Category]"
@@ -546,11 +546,11 @@
   ]
  },
  "adv-tb-naturalinnerjoin-no-common-column": {
-  "hash": "5cc898d24db2b8bafd536709d8bf2163490e94a6",
+  "hash": "2e5ad8a26848609ddd1780543459c03dccdf6412",
   "error": "Query (3, 77) No common join columns detected. The join function 'NATURALINNERJOIN' requires at-least one common join column."
  },
  "adv-tb-naturalleftouterjoin-product-returns": {
-  "hash": "28a1597dd8d9460a4c4642cebd0b061535868f3b",
+  "hash": "f42550a97c9231666eae65e7da20d5653dfab321",
   "columns": [
    "[Name]",
    "[Qty]"
@@ -579,7 +579,7 @@
   ]
  },
  "adv-tb-q-deep-nesting": {
-  "hash": "53b88530538a0ffdfc914d13ea2af297adf18da2",
+  "hash": "a533613f3464af965b46f9f27186be85ca62d1c2",
   "columns": [
    "[n]",
    "[ratio]",
@@ -609,11 +609,11 @@
   ]
  },
  "adv-tb-q-define-column-measure-and-rankx": {
-  "hash": "e7dd600968d2fc36ee20dea12054762fb435993f",
+  "hash": "b149bbc3f1ad524281219751fc5ba89383caee6b",
   "error": "The Variant data type was set on column: '<oii>S</oii>'. Columns do not support the Variant data type."
  },
  "adv-tb-q-define-table-loses-lineage": {
-  "hash": "7647956e2d21e404caa6796c3d49e8dd9c7e8ae5",
+  "hash": "c351868d5d645a3873373ac4e281c15bf7c77285",
   "columns": [
    "[n]",
    "[s]"
@@ -626,7 +626,7 @@
   ]
  },
  "adv-tb-q-define-var-keeps-lineage": {
-  "hash": "c54d8a0b24530906064454cf0b21c2c0e9611cf9",
+  "hash": "15919619a224280cbc02394cb1a7f67e9bc03557",
   "columns": [
    "[n]",
    "[s]"
@@ -639,7 +639,7 @@
   ]
  },
  "adv-tb-q-evaluate-scalar-braces": {
-  "hash": "94efad81efaa8203ee9caa07124abe3d7dab41d9",
+  "hash": "7aff62799f40c601e88ffd32ce57fa621ffb85d1",
   "columns": [
    "[Value]"
   ],
@@ -653,7 +653,7 @@
   ]
  },
  "adv-tb-q-function-expr-parameter": {
-  "hash": "978cc68abdfedee807aa15ff996d39a6931d0e07",
+  "hash": "ae645dbfcd42fff07384e697073e309024dbae04",
   "columns": [
    "Customer[City]",
    "[r]"
@@ -670,7 +670,7 @@
   ]
  },
  "adv-tb-q-function-table-parameter": {
-  "hash": "580dcfceeaadee55e4cbc5045e297a4b14e65a78",
+  "hash": "fabfbc87cd87424403e1485d8f41724c5f779b9f",
   "columns": [
    "[p]",
    "[f]"
@@ -683,7 +683,7 @@
   ]
  },
  "adv-tb-q-measure-override": {
-  "hash": "f82cd2d33a0409ae2f5fcdbdfe9507dc009302d5",
+  "hash": "9a99cf758575fbc05e3da99b06cef06a35839581",
   "columns": [
    "[s]",
    "[all]",
@@ -700,7 +700,7 @@
   ]
  },
  "adv-tb-q-order-by-expression": {
-  "hash": "fdf5064eba07292f418ddc2a147e065709080560",
+  "hash": "e4ff1b2159d04a46c0d36f16e9288154761d01b0",
   "columns": [
    "Product[Name]"
   ],
@@ -726,7 +726,7 @@
   ]
  },
  "adv-tb-q-start-at-both-columns-desc": {
-  "hash": "4ea58b582c7040c86f403e480d0145e609f97078",
+  "hash": "6569841085fedac56f0e5e721d19a930749b1f8d",
   "columns": [
    "Customer[City]",
    "Product[Color]",
@@ -751,7 +751,7 @@
   ]
  },
  "adv-tb-q-start-at-first-of-two": {
-  "hash": "c4c1b4a3be29a849d48a9e6772fba5ccc500f1a0",
+  "hash": "432502195b9974bb3e300bb604d1f7685e2d1b47",
   "columns": [
    "Customer[City]",
    "Product[Color]",
@@ -781,7 +781,7 @@
   ]
  },
  "adv-tb-row-blank-and-types": {
-  "hash": "d33598d8ee3f5f0dfe593647924d4a102fe5bc5d",
+  "hash": "5113a8a65005b0381e482a55d17431a4dc17da48",
   "columns": [
    "[b]",
    "[t]",
@@ -800,7 +800,7 @@
   ]
  },
  "adv-tb-sample-three-of-five": {
-  "hash": "9df0bbbe4348f428b212fa4ac14a49420855b33c",
+  "hash": "a23347e790cfd9038720ddeffcf1286a6dc55947",
   "columns": [
    "Product[Name]"
   ],
@@ -817,7 +817,7 @@
   ]
  },
  "adv-tb-sc-empty-string-keeps-every-row": {
-  "hash": "dea29d0e27012f788b2755b07d81fcb162c4e39e",
+  "hash": "c5fb46270c7d47a78ba7bd78640b410adf6338d6",
   "columns": [
    "Product[Name]",
    "[e]"
@@ -850,7 +850,7 @@
   ]
  },
  "adv-tb-sc-filter-on-fact-column": {
-  "hash": "7b4394f41fa23bb196727b9b676dd7887c331fc5",
+  "hash": "ee95107f8540bd787bb14e3de8f4bbf133b682ef",
   "columns": [
    "Product[Color]",
    "[s]"
@@ -867,7 +867,7 @@
   ]
  },
  "adv-tb-sc-ignore-every-expression": {
-  "hash": "33370122e48c359d3d77572e98b6277607f44c40",
+  "hash": "a2eb103bbc1e5cdad9b730894e4dd9b18723300f",
   "columns": [
    "Product[Name]",
    "[s]"
@@ -900,7 +900,7 @@
   ]
  },
  "adv-tb-sc-no-measure-snowflake": {
-  "hash": "7f66c54d356ca9448197888aa436a2c0c14d813c",
+  "hash": "c5cf7ae7d325b64583654ba244ca2aa76102abd2",
   "columns": [
    "Category[Category]",
    "Product[Color]"
@@ -973,7 +973,7 @@
   ]
  },
  "adv-tb-sc-no-measure-unrelated-dimensions": {
-  "hash": "31bfc4b3cc1916244bba69bbd266528b739ed736",
+  "hash": "3d976264accf8fa236fa1643d3ce4e23e5ab7b25",
   "columns": [
    "Date[Year]",
    "Customer[City]"
@@ -1042,11 +1042,11 @@
   ]
  },
  "adv-tb-sc-nonvisual-rollup-total": {
-  "hash": "70c70fad023771651779eba27c086fef4171f4e4",
+  "hash": "4a2378cb5e6b0d81ec77cb216f795690558553a3",
   "error": "Query (3, 10) NONVISUAL function cannot be applied on non group-by columns."
  },
  "adv-tb-sc-only-blank-expression": {
-  "hash": "b932810b06e30d97cb3c1e532876c0a300adc7e8",
+  "hash": "955c42d5633d85af1782de5e92c0534e42133a08",
   "columns": [
    "Product[Color]",
    "[b]"
@@ -1054,7 +1054,7 @@
   "rows": []
  },
  "adv-tb-sc-rollup-blank-total": {
-  "hash": "9bc9e6d34bcb6fa379565cf612bb3b6f65a0d0af",
+  "hash": "ae0a9ac2338023fe2ff26c647d1f2ae1eea42435",
   "columns": [
    "Product[Color]",
    "[t]",
@@ -1079,7 +1079,7 @@
   ]
  },
  "adv-tb-sc-rollup-grandtotal-filter": {
-  "hash": "6f637fa80c6dab4b3ba37a1535b2487a11f8decd",
+  "hash": "115237f26bea058c93e633aa8a43cffa311a6fbd",
   "columns": [
    "Product[Color]",
    "[t]",
@@ -1109,7 +1109,7 @@
   ]
  },
  "adv-tb-sc-rollup-grouplevel-filter": {
-  "hash": "244854db1f010b93ca63f8f5ce160e79e4b34555",
+  "hash": "8e5b519961e624fa2d5162565fda43fe46147da8",
   "columns": [
    "Category[Category]",
    "Product[Name]",
@@ -1170,7 +1170,7 @@
   ]
  },
  "adv-tb-sc-rollup-lastlevel-filter": {
-  "hash": "22f28c228bf6260d81d6f8d4f3bed835a5330256",
+  "hash": "440007ac5b24b696c8628e0e79586af4494de342",
   "columns": [
    "Category[Category]",
    "[ct]",
@@ -1195,7 +1195,7 @@
   ]
  },
  "adv-tb-sc-rollup-rollupgroup-second-level": {
-  "hash": "319dab70b7e02ca08fcc68b5fa14ca8299d173c9",
+  "hash": "fa56a7e519690b4f3297ca6214c12dbf86d1c56f",
   "columns": [
    "Category[Category]",
    "Product[Color]",
@@ -1264,7 +1264,7 @@
   ]
  },
  "adv-tb-sc-rollup-total-filter-overlap": {
-  "hash": "4155cf75c4eb2512eb58f0416390f83236600398",
+  "hash": "4acbc6e71d9984c93375da0a067fa737d3b944b1",
   "columns": [
    "Product[Color]",
    "[t]",
@@ -1289,7 +1289,7 @@
   ]
  },
  "adv-tb-sc-treatas-tuples-two-tables": {
-  "hash": "2ea02061de6a03d8dacd2d82efac7d089e98c20a",
+  "hash": "6ef0d8c7e8d64ca73355b9064c33fe37b82fcb71",
   "columns": [
    "Customer[City]",
    "[s]"
@@ -1310,7 +1310,7 @@
   ]
  },
  "adv-tb-sc-two-measures-either-nonblank": {
-  "hash": "d7a9062092100990538e165f8508a736f2d40c5e",
+  "hash": "0bfc79346e2988d2c1a4cd81bfadf384f21e383f",
   "columns": [
    "Product[Name]",
    "[s]",
@@ -1340,7 +1340,7 @@
   ]
  },
  "adv-tb-selectcolumns-expression-treatas": {
-  "hash": "e88a50de0280785df7440d3c839d0ed4f4e8b4c2",
+  "hash": "1e1c8b17db60317c53fbbb13866a0acdf707ec24",
   "columns": [
    "[s]"
   ],
@@ -1351,11 +1351,11 @@
   ]
  },
  "adv-tb-selectcolumns-same-name-twice": {
-  "hash": "79eb86d728bc73a5cb87b25b5bf544ea683c8730",
+  "hash": "75faf80227c916bbd9281070f8aa9d216339510d",
   "error": "Query (3, 10) Function 'SELECTCOLUMNS' cannot add column <oii>[x]</oii>, as it has the same name with an existing column."
  },
  "adv-tb-substitutewithindex-descending": {
-  "hash": "90a95bbefd8b25d259cbcc77d1a2cfd3e519bb42",
+  "hash": "7677673cefcd18b3c3394d7b2f84370087e9d814",
   "columns": [
    "Category[Category]",
    "[s]",
@@ -1385,7 +1385,7 @@
   ]
  },
  "adv-tb-summarize-added-column-group": {
-  "hash": "21dd289c037246ee1664940e35616e066f4a2d90",
+  "hash": "8b98eee184db7fe3af47cfb51db62eebd854ea5b",
   "columns": [
    "[Big]",
    "Product[Color]"
@@ -1410,7 +1410,7 @@
   ]
  },
  "adv-tb-summarize-rollup-rollupgroup-with-year": {
-  "hash": "ee433330354f940e9b73660afb203358bfbbe271",
+  "hash": "8be401b53c467f0ffbc528b059272c0946e69eb8",
   "columns": [
    "Date[Year]",
    "Category[Category]",
@@ -1492,7 +1492,7 @@
   ]
  },
  "adv-tb-topn-ascending-blanks-first": {
-  "hash": "58c991280d2e53c444aa561f0b4f928d93a12751",
+  "hash": "cd09df494909671faa5dadee7cbbb0ec05615462",
   "columns": [
    "Product[Name]"
   ],
@@ -1509,7 +1509,7 @@
   ]
  },
  "adv-tb-topn-fractional-count": {
-  "hash": "399bb65ab42e8129c3581e9f3fb7dea1a087035d",
+  "hash": "5580766649d6c0db6d571f20e51a4b29f529329d",
   "columns": [
    "Product[Name]"
   ],
@@ -1526,7 +1526,7 @@
   ]
  },
  "adv-tb-topn-ties-at-cut": {
-  "hash": "f97f16d5974f9df7168682ac006bb68c8f0af178",
+  "hash": "66a7e6af70ea16ce18cde9bc0f689fa494ffd160",
   "columns": [
    "Product[Name]"
   ],
@@ -1543,7 +1543,7 @@
   ]
  },
  "adv-tb-topn-zero-rows": {
-  "hash": "80a09fb0036c0bafb0a1dcb84b579e0c86fb4776",
+  "hash": "2c44cad855d5395c902b95c39995705858356f02",
   "columns": [
    "Product[ProductKey]",
    "Product[Name]",
@@ -1554,11 +1554,11 @@
   "rows": []
  },
  "adv-tb-topnskip-measure-desc": {
-  "hash": "9752a4801004d0235dc081ef0266b4e14be6b66c",
+  "hash": "d0d4ed994260087d336bb32007e3f7e837a274d8",
   "error": "The TOPNSKIP function is incompatible with the DirectQuery data source, as it does not support skipping rows before returning the result rows."
  },
  "adv-tb-treatas-column-name": {
-  "hash": "2bbbdb0c8cfcbeb5a8d105d68b889e3147183158",
+  "hash": "c49d0cd6f41aed553a2bb6af3c13ac80d0c2c8bb",
   "columns": [
    "Product[Color]"
   ],
@@ -1572,7 +1572,7 @@
   ]
  },
  "adv-tb-treatas-column-names": {
-  "hash": "ffd073dd4be57719fb6977e426d6b1933e1d4481",
+  "hash": "10dec523976e03e6a3c96edcea3c76d3dae1b1fa",
   "columns": [
    "Product[Color]",
    "Date[Year]"
@@ -1589,7 +1589,7 @@
   ]
  },
  "adv-tb-union-integer-and-double": {
-  "hash": "409721b6af3a4fd40bbdc6b1c65ee71f1fe7eb30",
+  "hash": "bd099d38463333d1bdfa46e043f4487131d8dbf9",
   "columns": [
    "[Value]",
    "[half]"
@@ -1606,7 +1606,7 @@
   ]
  },
  "adv-tb-union-integer-and-text": {
-  "hash": "cf6bfbf1cb5c86d158abc7079687f085f43f81d0",
+  "hash": "f3b290f2967b4db0ecdd2e689871b81d888f6e69",
   "columns": [
    "[Value]"
   ],
@@ -1620,7 +1620,7 @@
   ]
  },
  "adv-tb-union-keeps-duplicates": {
-  "hash": "759762b3b982113c815b01e99bdcc063c4a7e5b5",
+  "hash": "6cb10d87fb54e85d1bb95b0da0b84efa8e59546d",
   "columns": [
    "Product[Color]"
   ],
@@ -1655,7 +1655,7 @@
   ]
  },
  "adv-tb-union-lineage-as-filter": {
-  "hash": "52b1f9b4d78e3b0356d24e59b4146aec37f7f172",
+  "hash": "1481749b0eab02ae631cd50dd28b33e2ec17b60e",
   "columns": [
    "[s]"
   ],
@@ -1666,7 +1666,7 @@
   ]
  },
  "adv-tb-vc-collapse-share-two-levels": {
-  "hash": "c6df78564a6544806b205e1bd659273dd134e70f",
+  "hash": "fa1b3460cc69fd33c53f136cd6796cd5e4165fa1",
   "columns": [
    "V[calc]",
    "V[cat]",
@@ -1743,7 +1743,7 @@
   ]
  },
  "adv-tb-vc-movingaverage-blank-values": {
-  "hash": "382932359f9ac29ebdba21ea50e1941e295edef7",
+  "hash": "89cf669d1ad8dfa8d09e344737ec57b9872eb4fc",
   "columns": [
    "V[calc]",
    "V[name]",
@@ -1796,7 +1796,7 @@
   ]
  },
  "adv-tb-vc-rank-dense-ties": {
-  "hash": "7eae0cbe4cfd7132a41ce4788a8ce9044d09815b",
+  "hash": "00f454667a5099b070e59f4611919705e2ccb98f",
   "columns": [
    "V[calc]",
    "V[cust]",
@@ -1843,7 +1843,7 @@
   ]
  },
  "adv-tb-vc-runningsum-descending": {
-  "hash": "16e7fbd6b3a569ea7f7c7096c703c2f01504a8f7",
+  "hash": "e8f41a52ca6808e52e1e1ae8a0e0a62f4bd474e4",
   "columns": [
    "V[calc]",
    "V[color]",
@@ -1883,11 +1883,11 @@
   ]
  },
  "adv-tb-win-blanks-index-window": {
-  "hash": "a6977bec1f0a1a366482bd2cb01a7f3d772c3e56",
+  "hash": "36b286aa75424953f271d8fc5d3a7e1c48f69209",
   "error": "Query (5, 100) Blanks parameter is not allowed in this context in WINDOW function."
  },
  "adv-tb-win-index-zero": {
-  "hash": "40911010ecee4ba3de287811d40e8af1958ad8cb",
+  "hash": "f1ef52a1b60f802b186b38ae49e9094439aafba1",
   "columns": [
    "[n]",
    "[far]"
@@ -1900,15 +1900,15 @@
   ]
  },
  "adv-tb-win-offset-blanks-first": {
-  "hash": "acf98ed2e854262c3d7609df4e8db4d2bc336292",
+  "hash": "a602368520e55048b03d24ce61c549a3616e410a",
   "error": "Query (4, 85) Blanks parameter is not allowed in this context in OFFSET function."
  },
  "adv-tb-win-offset-blanks-last-column": {
-  "hash": "def81e45f9593ef4f9e16f4697791b42aa3739fd",
+  "hash": "e376889baf69fa235f040d2d151ffb2e1faa65a7",
   "error": "Query (4, 80) Blanks parameter is not allowed in this context in OFFSET function."
  },
  "adv-tb-win-offset-matchby": {
-  "hash": "531554f55a406cd79cb132f1593d490028dc224a",
+  "hash": "6e99533cb14d82b5af371db674f5b41ebd3e5f44",
   "columns": [
    "Product[Name]",
    "Product[Price]",
@@ -1948,7 +1948,7 @@
   ]
  },
  "adv-tb-win-offset-relation-omitted": {
-  "hash": "85c29733e16a38279fbe450c0b6096c3455de551",
+  "hash": "4c3eea3b480c25dbc61e07308f4138cbbf4a9789",
   "columns": [
    "Product[Color]",
    "[s]",
@@ -1973,7 +1973,7 @@
   ]
  },
  "adv-tb-win-rank-skip-dense-ties": {
-  "hash": "e2ac626cd8d75ba5b04fdd5f0eef301ed123594a",
+  "hash": "b4daafe7173869ddd281fd6a07648dd96e25f271",
   "columns": [
    "Customer[Customer]",
    "[b]",
@@ -2020,7 +2020,7 @@
   ]
  },
  "adv-tb-win-rank-two-partitions": {
-  "hash": "a37026d6be2ee58c69b89b61e3bc053dfc3f945e",
+  "hash": "c47cd528c29796380466bb7b1b52d42daa4a374f",
   "columns": [
    "Product[CategoryKey]",
    "Product[Color]",
@@ -2074,7 +2074,7 @@
   ]
  },
  "adv-tb-win-rankx-allselected-rollup": {
-  "hash": "b8c09d3dbdb11cc506331d2f75820b0c9d58b7c8",
+  "hash": "8fbe59a0204f2d3fa63a0fcad706ac5dad2ce4a4",
   "columns": [
    "Product[Name]",
    "[t]",
@@ -2127,7 +2127,7 @@
   ]
  },
  "adv-tb-win-rankx-ties-skip-dense": {
-  "hash": "9baaf1df533992b8d037165713ba40bce3890269",
+  "hash": "78b20a0b27f93f90e835a5f6b7ca5e7056d323d1",
   "columns": [
    "Customer[Customer]",
    "[skip]",
@@ -2174,7 +2174,7 @@
   ]
  },
  "adv-tb-win-rankx-value-parameter": {
-  "hash": "df9f5bf57cf51ff184b74c31a774c6358a18c2da",
+  "hash": "6dfa153d7d551faed4ee483bcb69a428be5fd6c2",
   "columns": [
    "[r1000]",
    "[r1600]",
@@ -2193,7 +2193,7 @@
   ]
  },
  "adv-tb-win-rownumber-ties-broken": {
-  "hash": "4df0c91bb63458a4574ca661a2528a22c7526f15",
+  "hash": "9da34530268d528a5d320703b1fbf6a02e72c6c9",
   "columns": [
    "Customer[Customer]",
    "[rn]"
@@ -2226,7 +2226,7 @@
   ]
  },
  "adv-tb-win-window-current-to-end": {
-  "hash": "737d6cd3c065dc8b583bb56b562708a2cf536280",
+  "hash": "dfa2dc0c47289c1c53f9034fa5b818c38ea91a65",
   "columns": [
    "Product[Name]",
    "[rest]"
@@ -2259,7 +2259,7 @@
   ]
  },
  "adv-tb-win-window-empty-range": {
-  "hash": "0185733e94bc2df8607050f25fcc4c05460f1c5f",
+  "hash": "5d0bffec2d2fbf84f2dff860b5fc413d99284b37",
   "columns": [
    "Product[Name]",
    "[x]",
@@ -2299,7 +2299,7 @@
   ]
  },
  "adv-tb-win-window-last-two-absolute": {
-  "hash": "dfc6c40c17c2a0c474d01feef40cdf4bb9bc09a1",
+  "hash": "6af4082f3761564cd532c34889331e95d51c3462",
   "columns": [
    "Product[Name]",
    "[last2]"
@@ -2332,7 +2332,7 @@
   ]
  },
  "adv-tb-win-window-ytd-partition-year": {
-  "hash": "3ae5472f495e6fb28253c571dd5e564e6db24579",
+  "hash": "9b3ebc4ed3e2be1cd1b90608355fb002b86edcd5",
   "columns": [
    "Date[Year]",
    "Date[Month]",

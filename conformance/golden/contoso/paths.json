@@ -1,6 +1,6 @@
 {
  "paths-path-functions": {
-  "hash": "d7c040491a51edb2a8f9101d683812152e59e02f",
+  "hash": "553dbb88404bbae771d20c2df6ae5571576ad416",
   "columns": [
    "[Name]",
    "[Path]",
@@ -53,7 +53,7 @@
   ]
  },
  "paths-path-ignores-filters": {
-  "hash": "47bda57fd663795c40eb4290e3513abeb44d4e00",
+  "hash": "f1b3c6d68ae9fca55adf897448c53dd1386dd3cb",
   "columns": [
    "[Path]"
   ],
@@ -64,7 +64,7 @@
   ]
  },
  "paths-pathcontains-team-size": {
-  "hash": "106b166ad268b0967bf8169cc6ef6f9bdb76913d",
+  "hash": "227c090665f90786c047c69283cb37aa1952d83c",
   "columns": [
    "[Key]",
    "[Name]",
@@ -99,7 +99,7 @@
   ]
  },
  "paths-text-path-functions": {
-  "hash": "327653cca8898a1547a2697220baa90539e568d2",
+  "hash": "d659ff9915de997b1b20aa17e03ca76e0eb7c154",
   "columns": [
    "[n]",
    "[m]",

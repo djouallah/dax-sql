@@ -1,6 +1,6 @@
 {
  "context-auto-exist-remove-grouped-column": {
-  "hash": "1d73cf980a2641f6b7f31aa31ea11c10f6ef80eb",
+  "hash": "40aae60c35535f764339dc2995626237572311e2",
   "columns": [
    "item[i_color]",
    "item[i_current_price]",
@@ -69,7 +69,7 @@
   ]
  },
  "context-auto-exist-remove-keys": {
-  "hash": "be0dc70bb0be419426eb78c9f0a56dc68286e570",
+  "hash": "dcaf32f66f90a7446dcf26fc3616a8f4571d1f81",
   "columns": [
    "item[i_color]",
    "item[i_current_price]",

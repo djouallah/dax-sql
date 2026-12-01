@@ -1,6 +1,6 @@
 {
  "adv-info-annotations-on-tables": {
-  "hash": "5699a217904440ed719db5c9d6a5a19a74ac5695",
+  "hash": "01d6b423078b96f922042daec180066f3bebe8e8",
   "columns": [
    "[Empty]"
   ],
@@ -11,7 +11,7 @@
   ]
  },
  "adv-info-attribute-hierarchies-count": {
-  "hash": "27ff83a3d154bc9e8956e954ab2dc057ce708958",
+  "hash": "210b64c13ede5fd56dd139f74999fc9504031270",
   "columns": [
    "[AttributeHierarchies]",
    "[Columns]",
@@ -25,12 +25,29 @@
    ]
   ]
  },
+ "adv-info-blank-row-per-dimension": {
+  "hash": "b0cb537c244c42764c4cd2c685c0d3f8dde0f9bb",
+  "columns": [
+   "[Product]",
+   "[Category]",
+   "[Customer]",
+   "[Date]"
+  ],
+  "rows": [
+   [
+    1,
+    1,
+    1,
+    1
+   ]
+  ]
+ },
  "adv-info-calcdependency-object-restriction": {
-  "hash": "a11414f19b8396c9751cd1f404560d201fb810f6",
+  "hash": "28baa400a1971cdfc2ff9c43d887dd8168626e06",
   "error": "Query (3, 70) 'OBJECT' is not a valid restriction name."
  },
  "adv-info-calcdependency-query": {
-  "hash": "047e1d07a1b637073e256232a052d5083e30ce8f",
+  "hash": "686339a6fd3f6c7371a8959806c8268af61f7c87",
   "columns": [
    "[ObjectType]",
    "[Table]",
@@ -99,7 +116,7 @@
   ]
  },
  "adv-info-calculation-groups-joined": {
-  "hash": "96275b8d613049f04bd86363cb8848c7d40faedb",
+  "hash": "8b99f348b32db8d94c3a521ae6d9dc469149b9f6",
   "columns": [
    "[Table Name]",
    "[Description]",
@@ -119,7 +136,7 @@
   ]
  },
  "adv-info-calculation-items-joined": {
-  "hash": "3ab9ff5ce9fffcd25345edff239f756f008563e7",
+  "hash": "6a1790a763ee7f18c6e53ad828cb50c1351fce32",
   "columns": [
    "[Group]",
    "[Item]",
@@ -178,7 +195,7 @@
   ]
  },
  "adv-info-calculation-items-restriction-name": {
-  "hash": "7d0dba6dc399130964b2b012812edb6635f1a60a",
+  "hash": "4780b02c853c533f3ddea44cc7e46479882e2e6b",
   "columns": [
    "[Item]",
    "[Ordinal]",
@@ -193,7 +210,7 @@
   ]
  },
  "adv-info-calculation-items-selectedmeasure": {
-  "hash": "7fad893ba369b4e45c511749be84a122c144200f",
+  "hash": "1231a5c62e5f343ff418bf8c978df7fb707a12f8",
   "columns": [
    "[Item]",
    "[Expression]"
@@ -210,7 +227,7 @@
   ]
  },
  "adv-info-calculation-items-under-calc-item-filter": {
-  "hash": "61f41c2c01b26e61b02a70fc5130da31de182671",
+  "hash": "a1f62877e6c08ab3af4b19cdd06a04ae5fe8f37d",
   "columns": [
    "[Items]",
    "[Sales]"
@@ -223,7 +240,7 @@
   ]
  },
  "adv-info-calculation-items-vs-column-values-union": {
-  "hash": "c1d3c8282e2466098f9389bbd52d58b40a66a6da",
+  "hash": "a6c7ae5ceaa1bf9af6f5eb1378718e75916526d2",
   "columns": [
    "[ItemsNotValues]",
    "[ValuesNotItems]"
@@ -236,7 +253,7 @@
   ]
  },
  "adv-info-catalogs-this-model": {
-  "hash": "c5efd622e42e0e88f9f50b0a0ba6a3ad3de463ff",
+  "hash": "e980f15abd65877a68635615dabde8b53425c84f",
   "columns": [
    "[Catalog]",
    "[CompatibilityLevel]"
@@ -249,7 +266,7 @@
   ]
  },
  "adv-info-changed-properties-callable": {
-  "hash": "d0bbd94c03a19efb8e61d6045790eb8141c18197",
+  "hash": "1d31cdaeda4ce7450c37769bf2dbc96ff110b148",
   "columns": [
    "[Empty]"
   ],
@@ -260,7 +277,7 @@
   ]
  },
  "adv-info-column-permissions-joined": {
-  "hash": "7dfadd1e8f3d9a07c942c0e585b7543c881db872",
+  "hash": "4f1868439fdc1085c484822e5751743a3cb1bdb8",
   "columns": [
    "[Role]",
    "[Table]",
@@ -283,7 +300,7 @@
   ]
  },
  "adv-info-columns-all": {
-  "hash": "b32a824dc5dd3aa676be08f3c378c651dad3311a",
+  "hash": "03e696e3f6dcede9c999971b71d8253411dc3b16",
   "columns": [
    "[Table]",
    "[Column]",
@@ -504,7 +521,7 @@
   ]
  },
  "adv-info-columns-calculated": {
-  "hash": "a5ee1e2fd6aa99daae8b7e352411cf5412a7ae81",
+  "hash": "fb3e726a4f5d5cb3f59b00b1f5efcdf225675933",
   "columns": [
    "[Table]",
    "[Column]",
@@ -513,7 +530,7 @@
   "rows": []
  },
  "adv-info-columns-calculated-table-columns": {
-  "hash": "1019f5087f61cc70176f228a0e9ef487f1d27b7e",
+  "hash": "f261e7803784a163b1d52f3aab62089c16be43d6",
   "columns": [
    "[Table]",
    "[Column]",
@@ -542,7 +559,7 @@
   ]
  },
  "adv-info-columns-count-per-table": {
-  "hash": "a61fba0679494f307ca4ce2961229186a10d4647",
+  "hash": "dd3c98b5dbc7db00c621856d361fe8d53b2a431e",
   "columns": [
    "[Table]",
    "[Columns]"
@@ -595,7 +612,7 @@
   ]
  },
  "adv-info-columns-datatype-distribution": {
-  "hash": "74e0adb63dbc8b3ad0eb6830d834a9f50c1d68df",
+  "hash": "c2f4c2469ae78d131d80463ad2a17b3de3397b45",
   "columns": [
    "[ExplicitDataType]",
    "[Columns]"
@@ -624,14 +641,14 @@
   ]
  },
  "adv-info-columns-intersect-tables": {
-  "hash": "7b45dd6bbfc061c866314668b66ed252c99eb9a3",
+  "hash": "f9ff5e0bb08f04847a6d79f42344ac2272d2149b",
   "columns": [
    "[Column]"
   ],
   "rows": []
  },
  "adv-info-columns-keys": {
-  "hash": "bfbc9444cd2a1422752ad8d1e50dcc8199cb1b4a",
+  "hash": "dcbdc1433dd620a3ae725fdb1117ca9c3673dd23",
   "columns": [
    "[Table]",
    "[Column]",
@@ -708,11 +725,11 @@
   ]
  },
  "adv-info-columns-name-column": {
-  "hash": "57a5c988c79d501e5776c24891ecd1b8c07bc5fa",
+  "hash": "c5498f18e1b7556637e0f0ddb6f6bfd463b26b38",
   "error": "Query (3, 50) Column '<oii>Name</oii>' cannot be found or may not be used in this expression."
  },
  "adv-info-columns-product": {
-  "hash": "730d23c3c2ee0b6055e569d818170530d567e91b",
+  "hash": "7b9e4566d7ff7104465fb138a2285aba6c31cfcc",
   "columns": [
    "[Column]",
    "[DataType]",
@@ -765,7 +782,7 @@
   ]
  },
  "adv-info-columns-restriction-name": {
-  "hash": "8283cbf411d0be1cfa9c6e43ab80cc1b3133d42a",
+  "hash": "c51697abe1530303ff5090be2c84b8034f75177d",
   "columns": [
    "[Column]",
    "[DataType]",
@@ -780,7 +797,7 @@
   ]
  },
  "adv-info-columns-sales-summarize-by": {
-  "hash": "3fb968ead37d2a1a3375c360ecb3f6de203ce034",
+  "hash": "923c192f3bfc76d7560c76882cc19d2530b77e9d",
   "columns": [
    "[Column]",
    "[SummarizeBy]",
@@ -827,7 +844,7 @@
   ]
  },
  "adv-info-columns-same-name-across-tables": {
-  "hash": "c80e5454470fc804ce5c0c8b1ff28ed8c63b9d55",
+  "hash": "19cd72727382929192a16bada0345622d183cdab",
   "columns": [
    "[ExplicitName]",
    "[Tables]"
@@ -864,7 +881,7 @@
   ]
  },
  "adv-info-columns-sort-by": {
-  "hash": "b3d5af3715d57adbbe7a9799828a8f2eac246373",
+  "hash": "1a40700456feb2a6f6291403887bbc3e2f5e6807",
   "columns": [
    "[Table]",
    "[Column]",
@@ -884,7 +901,7 @@
   ]
  },
  "adv-info-dependencies-cross-table-measures": {
-  "hash": "9d018c0ef531bea6215415adbfc508b87e5c39d2",
+  "hash": "a335141857a940aaf06f881b05d785979872a7ff",
   "columns": [
    "[ObjectType]",
    "[Table]",
@@ -905,7 +922,7 @@
   ]
  },
  "adv-info-dependencies-on-sales-amount": {
-  "hash": "aa82981695bd9a8351d5d5ef0848dc23a2798b0f",
+  "hash": "878c1d87b0e9e1dbb158d4e77d021d74adcd069f",
   "columns": [
    "[ObjectType]",
    "[Table]",
@@ -970,7 +987,7 @@
   ]
  },
  "adv-info-dependencies-share-of-category": {
-  "hash": "3a5298c5ebf46765f0b7d3f5b4485037fd997388",
+  "hash": "bb1540671de47d63a1d41191ebdde520c81ba94a",
   "columns": [
    "[ObjectType]",
    "[Table]",
@@ -1015,7 +1032,7 @@
   ]
  },
  "adv-info-dependencies-userelationship": {
-  "hash": "01e9847275eaaea6c2b75a7174157bb1605f4b18",
+  "hash": "80d63e5e1e36285efb758369d06db649e653dcdd",
   "columns": [
    "[ObjectType]",
    "[Table]",
@@ -1068,7 +1085,7 @@
   ]
  },
  "adv-info-empty-definitions": {
-  "hash": "c063b88806b43d72aca70ff2b249f103a426ab2e",
+  "hash": "81de3e0f333ea5a13d0b3c5d5cc65e731526552f",
   "columns": [
    "[DETAILROWSDEFINITIONS]",
    "[FORMATSTRINGDEFINITIONS]",
@@ -1089,11 +1106,11 @@
   ]
  },
  "adv-info-empty-hierarchies": {
-  "hash": "9688569423296d083bf680a23342c91216fd0842",
+  "hash": "7e0986c7086da4c4dee8417daf157de139ecae17",
   "error": "The operation cannot be performed because it references an object or property that is unavailable in the current edition of the server or the compatibility level of the database."
  },
  "adv-info-empty-perspectives": {
-  "hash": "c255c3fd0bf3d136172b021a44aa8d7fa4b8f45c",
+  "hash": "7a7deaee41aef6627238f37a3b2156a4918b8237",
   "columns": [
    "[PERSPECTIVES]",
    "[PERSPECTIVETABLES]",
@@ -1112,11 +1129,11 @@
   ]
  },
  "adv-info-empty-sources": {
-  "hash": "8fd12937dd5794b6a96e9173e06f9bdafc5d4e9d",
+  "hash": "0f80504022d38334b0dad97e267ec560f1f8d18e",
   "error": "The operation cannot be performed because it references an object or property that is unavailable in the current edition of the server or the compatibility level of the database."
  },
  "adv-info-empty-translations": {
-  "hash": "22e3a7c2c273f10092fe74cf5f09113e749d43fa",
+  "hash": "841ed2fe3bc92234737538cc0c5fa2f6c650a4df",
   "columns": [
    "[CULTURES]",
    "[OBJECTTRANSLATIONS]",
@@ -1131,19 +1148,19 @@
   ]
  },
  "adv-info-error-odd-restriction-arguments": {
-  "hash": "9abee6755f1802641f64dca6fe45567595d4f13d",
+  "hash": "478be1eb72705cf2d9ea07907b16fc071104d1c2",
   "error": "Query (3, 22) The 'INFO.TABLES' function requires an even number of arguments, consisting of pairs of restriction names and their corresponding values."
  },
  "adv-info-error-unknown-info-function": {
-  "hash": "709f694df534c078c401308293fa5e27136c17ee",
+  "hash": "409ee176df91fa33b94d56c6cba9607d5222bac3",
   "error": "Query (3, 10) Failed to resolve name '<ccon>INFO.NOSUCHTHING</ccon>'. It is not a valid table, variable, or function name."
  },
  "adv-info-error-view-with-arguments": {
-  "hash": "21c0a5c59602cd7ef42e74a881e867892ddaf511",
+  "hash": "939b45c65cdfac8782d440ffd5b9ff1b855c84cf",
   "error": "Query (3, 27) Too many arguments were passed to the INFO.VIEW.TABLES function. The maximum argument count for the function is 0."
  },
  "adv-info-extended-properties": {
-  "hash": "c537e1021d034e639727e7d71b51865f09446686",
+  "hash": "2edb831a75554a8b6b082154fa29d173ce264f98",
   "columns": [
    "[Object]",
    "[ObjectType]",
@@ -1162,7 +1179,7 @@
   ]
  },
  "adv-info-functions-known": {
-  "hash": "1d8b18d391d1f61cd47e9570eed065ad6290f4bc",
+  "hash": "8922529145843c07f3ce0bb1e16995074bc3b73d",
   "columns": [
    "[Function]"
   ],
@@ -1182,7 +1199,7 @@
   ]
  },
  "adv-info-functions-restriction": {
-  "hash": "8b6f22677c235828a49fe0fe2d6e6778c2c937e8",
+  "hash": "b6ea31f14a6143213d9593ca2b6f95628ee210e5",
   "columns": [
    "[Function]",
    "[Origin]"
@@ -1195,11 +1212,11 @@
   ]
  },
  "adv-info-info-tables-under-rls-role": {
-  "hash": "ddabecb20fcf762025dc173500859cacaebc52e5",
+  "hash": "be77b5e83e000ec6e4c740f481a203661c1961fd",
   "error": "User '<euii>app:60c5e39e-f3bd-4e7b-9cbb-14a691125e29@4a86d5bb-4173-45ee-bfd5-a3b56ee2d3d5</euii>' needs to be an administrator to read the metadata of the database '126141b4-057e-4bfb-894a-aa5fe9fcfc6e'."
  },
  "adv-info-info-view-columns-under-ols-role": {
-  "hash": "122697adf94491e64c647232807941d78bcb3115",
+  "hash": "a6284b87629ae5301349fa6262fdd75cb1d96807",
   "columns": [
    "[Name]"
   ],
@@ -1219,7 +1236,7 @@
   ]
  },
  "adv-info-info-view-measures-under-rls-role": {
-  "hash": "31ef47b11ec7d224200e9663def3b454b8dc7699",
+  "hash": "7dea9372a7f0e48c5d2cc05e7caf57c92600e593",
   "columns": [
    "[Name]"
   ],
@@ -1233,7 +1250,7 @@
   ]
  },
  "adv-info-info-view-tables-under-ols-role": {
-  "hash": "8e6f5ebaa93783fa32e495e063a673f58daa5b72",
+  "hash": "ac0144717f3629cdccf91ec5500020a2f627242b",
   "columns": [
    "[Name]"
   ],
@@ -1271,7 +1288,7 @@
   ]
  },
  "adv-info-measures-all": {
-  "hash": "f34887cbac27ab74d1d1e3f0c360c01482647ca1",
+  "hash": "80267aedd856dd08390a7f2d38eecf31f0fdf345",
   "columns": [
    "[Name]",
    "[Expression]"
@@ -1360,7 +1377,7 @@
   ]
  },
  "adv-info-measures-query-measure-not-listed": {
-  "hash": "133fa2713a5636292519d2ebdf65b68e6a734e24",
+  "hash": "a51604fd550567c60f4760d86529e7723cea11b8",
   "columns": [
    "[Measures]",
    "[HasQueryOnly]",
@@ -1375,7 +1392,7 @@
   ]
  },
  "adv-info-measures-referencing-sales-amount": {
-  "hash": "597d7f21d4d884861af15272f67da54e7e4e7525",
+  "hash": "f3f4dd13e6475dd402521499266ff4ca7a98df4f",
   "columns": [
    "[Measure]"
   ],
@@ -1410,7 +1427,7 @@
   ]
  },
  "adv-info-measures-restriction-name": {
-  "hash": "6d6e9868047f61aab3e89d73abb920a8157b1d8f",
+  "hash": "bcf7072fc299878a4f26d02453f8eeb08813efab",
   "columns": [
    "[Measure]",
    "[Expression]"
@@ -1423,7 +1440,7 @@
   ]
  },
  "adv-info-measures-using-calculate": {
-  "hash": "f55f93b00fb5df48602e32a90296f827bcf178c7",
+  "hash": "348b08d3cf6d705437a1321130f724ec34abfdf4",
   "columns": [
    "[Measure]"
   ],
@@ -1452,7 +1469,7 @@
   ]
  },
  "adv-info-measures-with-table": {
-  "hash": "9abfa3ae1172f9c5ac979ea8d9410fd9ac82a6f7",
+  "hash": "7dc59ab1a2d1c1d4df39f8281bc04a9f8363c64d",
   "columns": [
    "[Table]",
    "[Measure]"
@@ -1541,7 +1558,7 @@
   ]
  },
  "adv-info-model-properties": {
-  "hash": "b04a3ae77f5b33531510f11fb0bcffdb79735e60",
+  "hash": "6cc068fdc4ce32bf1db63e365f078cafa9ac527f",
   "columns": [
    "[Culture]",
    "[DiscourageImplicitMeasures]",
@@ -1558,7 +1575,7 @@
   ]
  },
  "adv-info-partitions-calculated-query": {
-  "hash": "63998bbcb2e454ddb415d923bb76b4054a53afc9",
+  "hash": "f68d906253df6f930f62aa5f9101d459a6a875c4",
   "columns": [
    "[Partition]",
    "[QueryDefinition]"
@@ -1571,7 +1588,7 @@
   ]
  },
  "adv-info-partitions-joined": {
-  "hash": "217cf05a3b8a5c703b4fc414a9cf1f8f6ac50a71",
+  "hash": "639af84a4cb6596e8838be3e803313cb3f0e6720",
   "columns": [
    "[Table Name]",
    "[Partition Name]",
@@ -1648,7 +1665,7 @@
   ]
  },
  "adv-info-properties-catalog": {
-  "hash": "d97f893605616332e63a4841f736bc30d69a342f",
+  "hash": "5475644841999b6e2446a767c5d15ba274edb556",
   "columns": [
    "[PropertyName]",
    "[Value]"
@@ -1661,7 +1678,7 @@
   ]
  },
  "adv-info-relationships-degree": {
-  "hash": "a3a9011de972aa84e8a11ab954ca2318f5d51ff5",
+  "hash": "fce8f2a11e80000b77afcd655dc7ae11db06f3b9",
   "columns": [
    "[Table]",
    "[Degree]"
@@ -1698,7 +1715,7 @@
   ]
  },
  "adv-info-relationships-inactive": {
-  "hash": "5d5cf39af56a922aeacaf920bf3b3cd32c980ae4",
+  "hash": "b14ed987f73738e073e580d665225ca4027d4319",
   "columns": [
    "[Name]"
   ],
@@ -1709,7 +1726,7 @@
   ]
  },
  "adv-info-relationships-joined-names": {
-  "hash": "167d7b21033cdcba0e3396d598bf49db55558046",
+  "hash": "f1372255ed693e8da4d13433e638d636c90d3354",
   "columns": [
    "[Name]",
    "[From Table]",
@@ -1822,7 +1839,7 @@
   ]
  },
  "adv-info-relationships-many-to-many": {
-  "hash": "8894ab9e1b6ffd8450281a0588da6a8c4147fc1f",
+  "hash": "20b06b986fc4f90d431200d59b9ffdea690643e8",
   "columns": [
    "[Name]",
    "[FromCardinality]",
@@ -1837,7 +1854,7 @@
   ]
  },
  "adv-info-relationships-natural-join": {
-  "hash": "6b8b95381d9fa387fc9c1e90b678a8d9f1db9fab",
+  "hash": "5d4b9695bf93c7fce1a0435898d1400f80994574",
   "columns": [
    "[Relationship Name]",
    "[From Table]",
@@ -1914,7 +1931,7 @@
   ]
  },
  "adv-info-relationships-per-to-table": {
-  "hash": "07b396588769bf79a1011e696c1c12ce5e852da8",
+  "hash": "589a03dc0d5d92148f738640563de6125b989437",
   "columns": [
    "[ToTable]",
    "[Relationships]",
@@ -1944,7 +1961,7 @@
   ]
  },
  "adv-info-relationships-restriction-name": {
-  "hash": "a3896388912df1342ddffad94c6fbadefebed184",
+  "hash": "5b39094668b58e25479fe8f3acbd0baaa90d8f62",
   "columns": [
    "[Name]",
    "[IsActive]",
@@ -1961,7 +1978,7 @@
   ]
  },
  "adv-info-relationships-security-and-ri": {
-  "hash": "bfdab74aba240ba3da4f6c3cbd59b03f739e9113",
+  "hash": "41b2113597d5b3c1269c3ddd3c93fe5156d57da8",
   "columns": [
    "[Name]",
    "[SecurityFilteringBehavior]",
@@ -2020,7 +2037,7 @@
   ]
  },
  "adv-info-role-memberships-per-role": {
-  "hash": "fa5c60aede958f596790509918b986ee96c6d48f",
+  "hash": "edf934374708c30275d04b09f106a9cf4d910992",
   "columns": [
    "[Role]",
    "[Members]"
@@ -2053,7 +2070,7 @@
   ]
  },
  "adv-info-roles": {
-  "hash": "8cddcbb0e4e8827463cdf975a49eeb196846c8cc",
+  "hash": "655266d392a586dccec280fadbb4925c62bb0b77",
   "columns": [
    "[Name]",
    "[ModelPermission]",
@@ -2093,7 +2110,7 @@
   ]
  },
  "adv-info-roles-restriction-name": {
-  "hash": "733dd0c3c9820c995ac49770d89cd6417d6e8d40",
+  "hash": "4b33b693c80b8b905dcec274a6cf6c05df4e3ae4",
   "columns": [
    "[Name]",
    "[ModelPermission]"
@@ -2106,7 +2123,7 @@
   ]
  },
  "adv-info-roles-with-object-security": {
-  "hash": "6a8b677d7a44a5b986adea713a4a27d5451519a3",
+  "hash": "6aac23c2119f19a4d98262c75eb9e7098090716d",
   "columns": [
    "[Role]"
   ],
@@ -2123,15 +2140,15 @@
   ]
  },
  "adv-info-storage-direct-lake-has-rows": {
-  "hash": "ed5e87c2067737b2caa59c57186fb0dd2dea375b",
+  "hash": "8bb6e652fcdcb5c78893601fc79729eb41578f0f",
   "error": "An unexpected error occurred (file 'xldc.cpp', line 4012, function 'XLAggImpl_Set<11,1>::Accumulate')."
  },
  "adv-info-storage-import-has-rows": {
-  "hash": "d907b495013a43ab0cd2d0d67df3a58caf2560d2",
+  "hash": "9f0b4aa4451a39b48de1a60cb448a9398ea7b077",
   "error": "An unexpected error occurred (file 'xldc.cpp', line 4012, function 'XLAggImpl_Set<11,1>::Accumulate')."
  },
  "adv-info-table-permissions-joined": {
-  "hash": "a5740984b2ce20169895896cad99bfbad8ee7ad7",
+  "hash": "77fa3c814bdb22223d5bc3ca8d94187b236cd41a",
   "columns": [
    "[Role]",
    "[Table]",
@@ -2192,7 +2209,7 @@
   ]
  },
  "adv-info-table-permissions-rls-count": {
-  "hash": "534df4bb319270321ddf7218ab32767d204c06cf",
+  "hash": "f20b01e03067a838a37025e81be7494e32d31b43",
   "columns": [
    "[Permissions]",
    "[WithFilter]"
@@ -2205,7 +2222,7 @@
   ]
  },
  "adv-info-tables-calculation-group-id": {
-  "hash": "2266daaa61dceb0bd769aaed6350c41a50b2c5da",
+  "hash": "20a5119950c94eaf55b37d7c9abcee6a99a82e21",
   "columns": [
    "[Name]"
   ],
@@ -2219,7 +2236,7 @@
   ]
  },
  "adv-info-tables-count": {
-  "hash": "01c90c155f91e9852744bb476a87707086c1c91f",
+  "hash": "0ecc0ae468af90d436253ebd3d2f95f26603a660",
   "columns": [
    "[Tables]"
   ],
@@ -2230,7 +2247,7 @@
   ]
  },
  "adv-info-tables-description-blank-or-empty": {
-  "hash": "74df5f0084748ec282717f614cce14c79d86233f",
+  "hash": "d0857c81c2b1a5934a1e2b109ae3e174488c17d9",
   "columns": [
    "[blank]",
    "[emptyString]",
@@ -2245,7 +2262,7 @@
   ]
  },
  "adv-info-tables-in-query-measure": {
-  "hash": "a80db2d8d6952ad46f93b287fdedadff5afcda52",
+  "hash": "668f83f86381a203c3b394fd020c79251726b8d6",
   "columns": [
    "[Table Count]"
   ],
@@ -2256,7 +2273,7 @@
   ]
  },
  "adv-info-tables-names": {
-  "hash": "91d5624fa7437b67040465dc4814e1396fde0870",
+  "hash": "935129b14f1ec2424a1c678389a5640d2f18b7b8",
   "columns": [
    "[Name]",
    "[IsHidden]",
@@ -2321,7 +2338,7 @@
   ]
  },
  "adv-info-tables-restriction-name": {
-  "hash": "2602bd28fbb66648e1575955e5a3575be12bf710",
+  "hash": "e81756ea366f69bcd3831316f0cb5498e98e4e2e",
   "columns": [
    "[Name]",
    "[IsHidden]",
@@ -2336,7 +2353,7 @@
   ]
  },
  "adv-info-tables-restriction-no-match": {
-  "hash": "ec9825be6d3aa57505d94f3fbea60df89999494b",
+  "hash": "f435bb62d6c5bb9a531ec9bf3db42df770b8ae42",
   "columns": [
    "[n]",
    "[empty]"
@@ -2349,7 +2366,7 @@
   ]
  },
  "adv-info-tables-time-category": {
-  "hash": "5ede1cbbf33fc948cfc7dfacbe3a685720ba3085",
+  "hash": "211d50c7b8d3b2a8cfefe6c00fec2a01e61df125",
   "columns": [
    "[Name]"
   ],
@@ -2360,7 +2377,7 @@
   ]
  },
  "adv-info-tables-visible-count": {
-  "hash": "15796d2d232e078260b60a6496da1fa68d2f25f6",
+  "hash": "c7727f2783e29fc0cbc8cdfcf8d644719bf669ac",
   "columns": [
    "[Visible]"
   ],
@@ -2371,7 +2388,7 @@
   ]
  },
  "adv-info-tables-without-measures": {
-  "hash": "6f16c886a26b43efa382c9d3b23b9fcaa6de7a18",
+  "hash": "36aab45ae7d3233d8d9ff0bfbc7cddaaef07533a",
   "columns": [
    "[Table]"
   ],
@@ -2400,7 +2417,7 @@
   ]
  },
  "adv-info-tables-without-relationships": {
-  "hash": "f8ab259501be3e512b3678571e29047244f78315",
+  "hash": "e590fbc735f3f69cf920389c17de76e4ded37351",
   "columns": [
    "[Table]"
   ],
@@ -2420,7 +2437,7 @@
   ]
  },
  "adv-info-view-columns-calculated-type-label": {
-  "hash": "9c949bc66a029a29581fbf62a01a088b03c90a10",
+  "hash": "07b93b0d7bdbc88d0ba4a7f35ef2efb35d75093e",
   "columns": [
    "[Table]",
    "[Name]",
@@ -2449,7 +2466,7 @@
   ]
  },
  "adv-info-view-columns-extended-properties": {
-  "hash": "e6f062b0c5b9198e2cf19cc0b7bb16756deb3ac9",
+  "hash": "02989c53c30dd2cbdee81349d6118c5f11c7a834",
   "columns": [
    "[Name]",
    "[ExtendedProperties]"
@@ -2470,7 +2487,7 @@
   ]
  },
  "adv-info-view-columns-filter-model-table": {
-  "hash": "ccb9031aa99d6f38471434ad35f3c9b9840083fb",
+  "hash": "31ad31088031d3c9be2432131ffc5cfc98e95a7a",
   "columns": [
    "Product[Color]"
   ],
@@ -2490,7 +2507,7 @@
   ]
  },
  "adv-info-view-columns-measure-per-color": {
-  "hash": "f92d00394a49d7aa641f7c3409bb34bfa0cfd817",
+  "hash": "9c424fe40ea3526cc0d7537096e74f111921cdf2",
   "columns": [
    "Product[Color]",
    "[Columns]",
@@ -2520,7 +2537,7 @@
   ]
  },
  "adv-info-view-columns-no-rownumber": {
-  "hash": "234325ae556268f86d984fa6310ff1854ea84f4f",
+  "hash": "aefd4db22cad7500f42128ddce6d1d40a2c09e52",
   "columns": [
    "[Table]",
    "[Column]",
@@ -2813,7 +2830,7 @@
   ]
  },
  "adv-info-view-columns-product": {
-  "hash": "86ab82cf07193fc08bb5c79f6ed9e06eab7955a4",
+  "hash": "d5bb0dbb99c9ea6b95196b439af59599a528547c",
   "columns": [
    "[Name]",
    "[DataType]",
@@ -2867,7 +2884,7 @@
   ]
  },
  "adv-info-view-columns-sort-by": {
-  "hash": "5e00cfc2185675fc79a68dadfbe32e8c48ea9c0d",
+  "hash": "d7b701d22b4a7bab058388cb2690f975da0087dd",
   "columns": [
    "[Table]",
    "[Name]",
@@ -2887,7 +2904,7 @@
   ]
  },
  "adv-info-view-columns-text-count": {
-  "hash": "530bdef5150e330af0351e4592d227fcca30f155",
+  "hash": "f732fc3fb35e89cd1d17e8d7f5a1f98555b325d1",
   "columns": [
    "[Number of text columns]"
   ],
@@ -2898,7 +2915,7 @@
   ]
  },
  "adv-info-view-measures": {
-  "hash": "814e58ec24bc165c11f9573a4c95956c4a19468a",
+  "hash": "1d8c4970c9ec313772cb2659b848bb88eb1e53d8",
   "columns": [
    "[Table]",
    "[Measure]",
@@ -3071,7 +3088,7 @@
   ]
  },
  "adv-info-view-measures-per-table": {
-  "hash": "0c675cc98e9ec3ff54c137c23fd161eb81a71ef3",
+  "hash": "caabb391df5fcefd2d0aa70409073a02e8e66178",
   "columns": [
    "[Table]",
    "[Measures]"
@@ -3096,7 +3113,7 @@
   ]
  },
  "adv-info-view-measures-state": {
-  "hash": "c37267dee8e403eae4526941dee57197882cd2a1",
+  "hash": "e7761cd683f7d3aaff2ab629140f7663bceedc86",
   "columns": [
    "[Measure]",
    "[State]"
@@ -3185,7 +3202,7 @@
   ]
  },
  "adv-info-view-relationships": {
-  "hash": "eff8210cf5a2f5df739942efd482b9638cfdbf58",
+  "hash": "571ceba19672b53c466108974be7707c5db7353a",
   "columns": [
    "[Name]",
    "[FromTable]",
@@ -3289,7 +3306,7 @@
   ]
  },
  "adv-info-view-relationships-descriptive": {
-  "hash": "f116786d609dddd1a188b0db97dc1476d1ed787f",
+  "hash": "e8dd671933240ef7c32203bd3f819c9bf9832640",
   "columns": [
    "[Relationship]",
    "[IsActive]"
@@ -3330,7 +3347,7 @@
   ]
  },
  "adv-info-view-tables": {
-  "hash": "4e9ced1e80173e9ac39897d4af429f75213d8685",
+  "hash": "02e3b4ecfb4676c07f445dab02ac84925b0a5a08",
   "columns": [
    "[Name]",
    "[DataCategory]",
@@ -3407,7 +3424,7 @@
   ]
  },
  "adv-info-view-tables-calc-group-precedence": {
-  "hash": "10aaf6494786219d275449053cb4664c08752fe3",
+  "hash": "a05c62c350be07f11acab2938b2c17ec78ede9b3",
   "columns": [
    "[Name]",
    "[Precedence]"
@@ -3424,7 +3441,7 @@
   ]
  },
  "adv-info-view-tables-expression": {
-  "hash": "ff60b76e39fb516b3c3f9c9ed4ab0bea746b2d0f",
+  "hash": "fd668db6cf9aed08224f1fc3f1b8954b186f3603",
   "columns": [
    "[Name]",
    "[Expression]"
@@ -3437,7 +3454,7 @@
   ]
  },
  "adv-info-view-tables-measure-calculated-count": {
-  "hash": "e7d8056e9a9f84e5b785993a147557c8523d1c88",
+  "hash": "b8dc1ef0a78be22539bb530e8b3c3c25ac244aed",
   "columns": [
    "[Number of calculated tables]"
   ],
@@ -3448,7 +3465,7 @@
   ]
  },
  "adv-info-view-tables-per-category": {
-  "hash": "8ca5b8429ec8d69bcaff01fdba3d5d4525328f4f",
+  "hash": "25b1387539725497e15787ddebd6b066302724e1",
   "columns": [
    "Category[Category]",
    "[Tables]"
@@ -3473,7 +3490,7 @@
   ]
  },
  "adv-info-view-tables-table-type": {
-  "hash": "71a74ade3087b815f2de1e71d87a9f9c475aee62",
+  "hash": "7aadf6f7da38f726dd284bd64de03c080cb1fb0f",
   "columns": [
    "[Table]",
    "[Calc table DAX formula]",

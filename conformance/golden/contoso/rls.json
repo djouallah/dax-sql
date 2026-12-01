@@ -1,6 +1,6 @@
 {
  "rls-define-column-ignores-security": {
-  "hash": "b9e6837f27f2006e66c8c348e8599db2faf57b05",
+  "hash": "2914cd092914dad0fedb9329834f31818c7ab87d",
   "columns": [
    "[max]"
   ],
@@ -11,7 +11,7 @@
   ]
  },
  "rls-paris-all-does-not-restore": {
-  "hash": "d4217a67ed7d52bb83f2242d960f1962ae2b96de",
+  "hash": "8bd5fad94592040333264afac5f8fa3de0ff1963",
   "columns": [
    "[s]",
    "[all]",
@@ -26,7 +26,7 @@
   ]
  },
  "rls-paris-countrows-customer": {
-  "hash": "fe14a0b2d8632d6df1f41b718c96c5330da004ac",
+  "hash": "cbbd956d456e71b327a2175091cb28d4f260e48d",
   "columns": [
    "[n]"
   ],
@@ -37,7 +37,7 @@
   ]
  },
  "rls-paris-many-to-many-target": {
-  "hash": "809ee231f7cfe0b009f98a08d73f955e3bfdcac5",
+  "hash": "ea19fcf9d457d1554bea8454de4fe6718f494b20",
   "columns": [
    "CityTarget[City]",
    "[t]"
@@ -50,7 +50,7 @@
   ]
  },
  "rls-paris-sales-by-customer": {
-  "hash": "29a96bbd869b2618219c04debcfa54d8a986de21",
+  "hash": "5213ac625a1c683724b773417d32d216cfd93bbc",
   "columns": [
    "Customer[Customer]",
    "[s]"
@@ -67,7 +67,7 @@
   ]
  },
  "rls-redonly-crossfilter-both-customer": {
-  "hash": "12f943d92b8a319c95293580ad4f9cbf3e731561",
+  "hash": "5310bcdb100d86193e2f41391a5b0041f7dd81d8",
   "columns": [
    "[n]"
   ],
@@ -78,7 +78,7 @@
   ]
  },
  "rls-two-roles-union": {
-  "hash": "8e63573a72a9e8dc6a91f1462d9985b5a4e5941d",
+  "hash": "acbf30f2f12d7c487c7715392014a7ca548226b4",
   "columns": [
    "[s]"
   ],

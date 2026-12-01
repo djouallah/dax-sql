@@ -1,4 +1,25 @@
 {
+ "adv-info-blank-row-per-dimension": {
+  "hash": "7552896edbd9365463b7de2d1fd7a37796a0e4e3",
+  "columns": [
+   "[Product]",
+   "[Customer]",
+   "[Store]",
+   "[Country]",
+   "[Region]",
+   "[Date]"
+  ],
+  "rows": [
+   [
+    0,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  ]
+ },
  "adv-info-calcdependency-margin-pct": {
   "hash": "f12e9cfdb3496d7b442ff9e105736f013ca71145",
   "columns": [

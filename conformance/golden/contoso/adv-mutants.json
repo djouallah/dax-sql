@@ -1,6 +1,6 @@
 {
  "adv-mu-calcgroups-filter-by-ordinal-1": {
-  "hash": "6406338715e1bd8bd5fa81fddcbed18ed273c008",
+  "hash": "de06721848b4c80d0e94bca35b2943c9e382456e",
   "columns": [
    "[s]"
   ],
@@ -11,7 +11,7 @@
   ]
  },
  "adv-mu-calcgroups-filter-by-ordinal-2": {
-  "hash": "3eaed272639b95c805ff7e2b6fc767d3974d6f4e",
+  "hash": "2a4b057c6bb79672fb4394a87c4c4a19d01cb40b",
   "columns": [
    "Time Calc[Ordinal]",
    "[s]",
@@ -51,7 +51,7 @@
   ]
  },
  "adv-mu-calcgroups-precedence-scale-around-py-1": {
-  "hash": "aaea9fc78a7c75d5573b74b8688f908772c22f30",
+  "hash": "84c0ae99f4b22b6ab44b863ab1928431dbdf8054",
   "columns": [
    "[rr]",
    "[q]",
@@ -66,7 +66,7 @@
   ]
  },
  "adv-mu-calcgroups-precedence-scale-around-py-2": {
-  "hash": "fd277407ee688117baf00241d3c14487f0666afe",
+  "hash": "6db68d1ee483eb63ae6178b7716b77119e0b133a",
   "columns": [
    "Date[Month]",
    "[s]"
@@ -99,7 +99,7 @@
   ]
  },
  "adv-mu-calcgroups-precedence-scale-around-py-3": {
-  "hash": "64180577a4aee42d04e626d526811a3660fe5ff8",
+  "hash": "deb3a2641e9ebf33ee70168c2a77b197f93a0195",
   "columns": [
    "[q]",
    "[o]",
@@ -114,7 +114,7 @@
   ]
  },
  "adv-mu-calcgroups-sumx-over-items-1": {
-  "hash": "5cdeb02a127a71334dec56129e45da356ec73b99",
+  "hash": "354027e1fe90f26bce2c17a6e405eafd4c5f102a",
   "columns": [
    "Category[Category]",
    "[s]",
@@ -134,7 +134,7 @@
   ]
  },
  "adv-mu-calcgroups-sumx-over-items-2": {
-  "hash": "97b10f8a82e48a112da522903eeefe1b48316f39",
+  "hash": "79c7cdd2cb193c98f295583677dd04c797c0f540",
   "columns": [
    "[q]"
   ],
@@ -145,7 +145,7 @@
   ]
  },
  "adv-mu-calcgroups-sumx-over-items-3": {
-  "hash": "2b4db1e0be547136454245fea6dd96c2fb37a8c2",
+  "hash": "a0b4bd71fef6d04aac677f8e9e993d031a517c53",
   "columns": [
    "[s]",
    "[r]"
@@ -158,7 +158,7 @@
   ]
  },
  "adv-mu-context-earlier-cheaper-products-1": {
-  "hash": "895d7d2d8a6172e212d7dde10c54bd60efa42940",
+  "hash": "c79ebe7426ead43465412cfc1c02712327ca307c",
   "columns": [
    "[k]",
    "[c]",
@@ -199,7 +199,7 @@
   ]
  },
  "adv-mu-context-earlier-cheaper-products-2": {
-  "hash": "d7492c7234bf5967b56a4774052949664217b9e0",
+  "hash": "3de69bc99893cffde526aa7dd85ea5092107f3b1",
   "columns": [
    "Product[Color]",
    "[n]",
@@ -229,7 +229,7 @@
   ]
  },
  "adv-mu-context-generate-topn-ties-1": {
-  "hash": "dc099b765582edfc5c818a824e0a762deea0962f",
+  "hash": "bde2085da11f87ae667e44c545c4b48d00e9cb0c",
   "columns": [
    "Category[Category]",
    "Customer[Customer]"
@@ -306,7 +306,7 @@
   ]
  },
  "adv-mu-context-generate-topn-ties-2": {
-  "hash": "bab7aef7ed7875ed55fbfb69243dea472266be62",
+  "hash": "e713528c5a9b56efcebe04ef2b44507952b099ee",
   "columns": [
    "Product[Color]",
    "Customer[City]"
@@ -371,7 +371,7 @@
   ]
  },
  "adv-mu-context-generate-topn-ties-3": {
-  "hash": "898d51dcac12a2f4f96b5a644b3947f1a148bb85",
+  "hash": "1b3409c61b8d096651c94a96e77955f7f33f3110",
   "columns": [
    "Product[Color]",
    "Customer[Customer]",
@@ -431,7 +431,7 @@
   ]
  },
  "adv-mu-context-transition-maxx-customers-1": {
-  "hash": "c9f1605c0a142d97c95833f3677e90c666c8f93b",
+  "hash": "58bd96c00ea8e05c807e06ba4ba5e731947e3336",
   "columns": [
    "Product[Color]",
    "[best]",
@@ -456,7 +456,7 @@
   ]
  },
  "adv-mu-context-transition-maxx-customers-2": {
-  "hash": "159d1aa3785514dd88f2b07f6eb73956cea80411",
+  "hash": "49fcbf8ec842f1b3a29b9c7dbc81f6e9cf9b5056",
   "columns": [
    "[max]",
    "[min]",
@@ -475,7 +475,7 @@
   ]
  },
  "adv-mu-context-transition-maxx-customers-3": {
-  "hash": "f062d03a5a03ff8cd4d5d67982ec5be2190633d0",
+  "hash": "e4dd6eee64130335ff920da5d98ac3d0bf1e873d",
   "columns": [
    "[best]",
    "[cnt]",
@@ -490,7 +490,7 @@
   ]
  },
  "adv-mu-filters-all-column-keeps-other-filters-1": {
-  "hash": "06e7c10596fed95c80536f58f40c76e214e90a43",
+  "hash": "1a5d4c86364e09a5adb9ccfccdd76da4ce09bde8",
   "columns": [
    "[s]",
    "[a]"
@@ -503,7 +503,7 @@
   ]
  },
  "adv-mu-filters-all-column-keeps-other-filters-2": {
-  "hash": "1fb3e1377dec075bb5fd883856c43ef762929ddb",
+  "hash": "a28fa9fcc107cd14d5443cf48a84634bcbcbd6e7",
   "columns": [
    "[s]",
    "[t]",
@@ -518,7 +518,7 @@
   ]
  },
  "adv-mu-filters-all-column-keeps-other-filters-3": {
-  "hash": "f099960a3fba7f47640af958ea669626f633208d",
+  "hash": "73a2c5c92181fcd219646c7942335f8b83de50e2",
   "columns": [
    "[k]",
    "[rk]",
@@ -533,7 +533,7 @@
   ]
  },
  "adv-mu-filters-allselected-in-sumx-1": {
-  "hash": "282e4629dcda53ed2b0cec739408498cbc76cb0f",
+  "hash": "1da7269a51c60f7531ff1a9cabfa77689b999863",
   "columns": [
    "[x]",
    "[y]"
@@ -546,7 +546,7 @@
   ]
  },
  "adv-mu-filters-allselected-in-sumx-2": {
-  "hash": "d3d2e8618b1a6dd2555585ed54ef594f04f75b80",
+  "hash": "1a24525e134b6953051afdbea2732f120d3a8102",
   "columns": [
    "Product[Color]",
    "[s]",
@@ -569,7 +569,7 @@
   ]
  },
  "adv-mu-grouping-by-category-snowflake-1": {
-  "hash": "4ccc4f718babb6eab612048c3107bf0e1f6360ab",
+  "hash": "eab498e8aff56a80186a3f3e2423f4ed40c2866f",
   "columns": [
    "Category[Category]",
    "Customer[City]",
@@ -640,7 +640,7 @@
   ]
  },
  "adv-mu-grouping-constant-keeps-every-customer-1": {
-  "hash": "ff32d45e10092abb43841e6abf3a43c6c5f49822",
+  "hash": "b4d57f35531495cf60713c19a06461c8d6f37612",
   "columns": [
    "Customer[Customer]",
    "Product[Color]",
@@ -795,7 +795,7 @@
   ]
  },
  "adv-mu-grouping-constant-keeps-every-customer-2": {
-  "hash": "f4a73a3cc816c0015bc1bdc43f2b3e8a6b4942a7",
+  "hash": "df99f5be398f1fb874e77bd24e0a428257064501",
   "columns": [
    "Customer[Customer]",
    "[s]",
@@ -825,7 +825,7 @@
   ]
  },
  "adv-mu-grouping-constant-keeps-every-customer-3": {
-  "hash": "0207003c237f17d3625eae3a02c384bfa14c7703",
+  "hash": "a46433e81309959763cef7ae7822c0b1310fa609",
   "columns": [
    "Customer[Customer]",
    "[s]",
@@ -855,11 +855,11 @@
   ]
  },
  "adv-mu-ols-hidden-column-named-1": {
-  "hash": "b874f88bef905be3ef285d4b27aa7a6317fd4035",
+  "hash": "e4eb551f8886bb1f2a4bdc3e9e58b7391b11c3ac",
   "error": "Query (4, 19) The value for '<oii>Avg Price</oii>' cannot be determined. Either the column doesn't exist, or there is no current row for this column."
  },
  "adv-mu-rls-paris-many-to-many-target-1": {
-  "hash": "56947cba6f478c6b3f93402fdbdd2c59b93c7702",
+  "hash": "1e94b0ae038dc72778b89e5bb89e1c290921a2d5",
   "columns": [
    "CityTarget[City]",
    "Customer[Customer]",
@@ -882,7 +882,7 @@
   ]
  },
  "adv-mu-rls-paris-many-to-many-target-2": {
-  "hash": "8c91bf661dbf763c2b4472a504db3dfedca65aaf",
+  "hash": "6b3be0f81f4ba2d82ee099ce96c257b86de4c037",
   "columns": [
    "CityTarget[City]",
    "[t]",
@@ -907,7 +907,7 @@
   ]
  },
  "adv-mu-rls-paris-sales-by-customer-1": {
-  "hash": "1e6b2169dc664db4533e8d9d1adc94c8bae80a02",
+  "hash": "caecef28ef3e6d0474accea649e340b70dfe4fe6",
   "columns": [
    "Customer[City]",
    "Product[Color]",
@@ -936,7 +936,7 @@
   ]
  },
  "adv-mu-rls-paris-sales-by-customer-2": {
-  "hash": "af7ee7f2e906975db8ec4db3f2bcbcc37b36dedc",
+  "hash": "ced38690864be608c7df6e3245e521d030ebde7b",
   "columns": [
    "Customer[Customer]",
    "Product[Color]",
@@ -983,7 +983,7 @@
   ]
  },
  "adv-mu-rls-paris-sales-by-customer-3": {
-  "hash": "5c6378a1bb0caf0a5aadc63bcef31c0dbe7bf1e8",
+  "hash": "88e6e74b3b8618b23b89febc81e066a33fcb96a5",
   "columns": [
    "Customer[Customer]",
    "[s]",
@@ -1006,7 +1006,7 @@
   ]
  },
  "adv-mu-rls-two-roles-union-1": {
-  "hash": "b720e028d0c80521531fa78db39d775ff2fba538",
+  "hash": "0589df87e4674a96cbeab726a897cb4d07c25051",
   "columns": [
    "Product[Color]",
    "[s]",
@@ -1041,7 +1041,7 @@
   ]
  },
  "adv-mu-rls-two-roles-union-2": {
-  "hash": "cca515b452ca6a7b5ee720079e6fa159d1e260d9",
+  "hash": "dee38209471f83c6bf376ffe2718d50787701289",
   "columns": [
    "[s]",
    "[c]",
@@ -1056,7 +1056,7 @@
   ]
  },
  "adv-mu-rls-two-roles-union-3": {
-  "hash": "20d04b5c231db575afc41c1676d6195fdd9f37fd",
+  "hash": "96b3cf9864a5114cc83666a35c46da42a0fbf387",
   "columns": [
    "[s]",
    "[best]",
@@ -1071,7 +1071,7 @@
   ]
  },
  "adv-mu-scalar-concatenatex-distinct-cities-1": {
-  "hash": "0ab44c36ab924b342223af82678e49912b372e50",
+  "hash": "236117ccaa8869d56aa780ed954184923f4e6f1c",
   "columns": [
    "[c]"
   ],
@@ -1082,7 +1082,7 @@
   ]
  },
  "adv-mu-scalar-concatenatex-distinct-cities-2": {
-  "hash": "46b334b800a8603b031d701db4da85da5161bb81",
+  "hash": "3e5f22715fabb6024d0ab5add2fef786961ae3f3",
   "columns": [
    "[c]",
    "[cu]"
@@ -1095,7 +1095,7 @@
   ]
  },
  "adv-mu-scalar-concatenatex-distinct-cities-3": {
-  "hash": "b8c7a70963a716d1362239a324a316770de6285a",
+  "hash": "e782e145b38c911ed865719d573aa49abe573a18",
   "columns": [
    "Product[Color]",
    "[names]",
@@ -1130,7 +1130,7 @@
   ]
  },
  "adv-mu-scalar-lookupvalue-price-1": {
-  "hash": "b4a900a4786df60af9e871e9ca41c441b2eb8382",
+  "hash": "9f9746e146bf691b4a880892569d8730eddb8ad0",
   "columns": [
    "[p]",
    "[same]"
@@ -1143,11 +1143,11 @@
   ]
  },
  "adv-mu-scalar-lookupvalue-price-2": {
-  "hash": "20bcd9d73d95c1d6e73a8e6e17ba00b992dfe2a5",
+  "hash": "373fc2d804cbf28305cf28c5b63e720c090e4495",
   "error": "Query (3, 31) A table of multiple values was supplied where a single value was expected for column '<oii>Product</oii>'[<oii>Price</oii>]."
  },
  "adv-mu-scalar-lookupvalue-price-3": {
-  "hash": "679d11a692035c1b1b4e900e58aa98af5ea7a241",
+  "hash": "47f9a24dcbecf52667435f349d257a9bbcbba611",
   "columns": [
    "Sales[ProductKey]",
    "[price]",
@@ -1187,7 +1187,7 @@
   ]
  },
  "adv-mu-tables-addcolumns-summarize-all-color-1": {
-  "hash": "c7417add2b116b87e4592a587fa1419834168490",
+  "hash": "3ef1b30f2d0ccc5e9cce63c301dc9ae881176644",
   "columns": [
    "Product[Color]",
    "Customer[City]",
@@ -1241,7 +1241,7 @@
   ]
  },
  "adv-mu-tables-addcolumns-summarize-all-color-2": {
-  "hash": "c22a5bcba7551c6419fafead2d384a49d80a815e",
+  "hash": "7d0e1e17e9a6a85b685ce2711958757b8b9bfcf1",
   "columns": [
    "Date[Year]",
    "Date[Month]",
@@ -1306,7 +1306,7 @@
   ]
  },
  "adv-mu-text-case-insensitive-compare-1": {
-  "hash": "cbe9a9d8505fa28cf6fcdcedef6e7cba33f8887e",
+  "hash": "3f3c2ff6c543694b4e1076e01d984dbee549fabd",
   "columns": [
    "[pred]",
    "[accent]",
@@ -1327,7 +1327,7 @@
   ]
  },
  "adv-mu-text-case-insensitive-compare-2": {
-  "hash": "77e90eb4ff60537e836ca9948e5cfa05fb074103",
+  "hash": "a660adda8401a153852b634f5b6ffdb34590e06b",
   "columns": [
    "Product[Name]",
    "[search]",
@@ -1388,7 +1388,7 @@
   ]
  },
  "adv-mu-text-case-insensitive-compare-3": {
-  "hash": "3d5499bb5d3d13325e1bd879f580767d8608d4e5",
+  "hash": "df2aca628beb68a85092170449d5a39fa29a41a4",
   "columns": [
    "Product[Color]",
    "Product[Name]",
@@ -1417,7 +1417,7 @@
   ]
  },
  "adv-mu-text-case-insensitive-filter-table-1": {
-  "hash": "c28c8962b89cf12e94799e17f200dc1978c8eadf",
+  "hash": "51f2a118a8646e85033b6a082156b24f4b73ff5e",
   "columns": [
    "[distinct]",
    "[groupby]",
@@ -1432,7 +1432,7 @@
   ]
  },
  "adv-mu-text-case-insensitive-filter-table-2": {
-  "hash": "bf9d0cbd84f8d20a2bcb1bca3f07687dbe8a9230",
+  "hash": "427cdcc410d1e45e47f0c8f7f89dac6c7abca3cf",
   "columns": [
    "Product[Color]",
    "[n]"
@@ -1453,7 +1453,7 @@
   ]
  },
  "adv-mu-time-datesinperiod-three-months-back-1": {
-  "hash": "ee588522a7ae5395aacdf1648860fc21b897c0d4",
+  "hash": "333b927474f0e07d2a3aeebe609c502a0784ed0d",
   "columns": [
    "[m12]",
    "[y1]",
@@ -1472,7 +1472,7 @@
   ]
  },
  "adv-mu-time-datesinperiod-three-months-back-2": {
-  "hash": "ec9a8df3a080cdaa76b910f3ae392aa91b1c9e3f",
+  "hash": "e051c63301145d89fd9e073766df9e6f04f410db",
   "columns": [
    "Date[Year]",
    "Date[Month]",
@@ -1527,7 +1527,7 @@
   ]
  },
  "adv-mu-time-datesinperiod-three-months-back-3": {
-  "hash": "eacd0cc4c02d9542c940601ba6936761c323db52",
+  "hash": "69efd68589da198a0561990bc8fcab86d5294568",
   "columns": [
    "[fwd]",
    "[n]",
@@ -1542,7 +1542,7 @@
   ]
  },
  "adv-mu-time-sameperiodlastyear-by-year-1": {
-  "hash": "e70d13ffb428cccb0c8555fc37e592a71c1dbddd",
+  "hash": "a0c387d1b1507e4367f0a87580daa43995d218e9",
   "columns": [
    "Date[Year]",
    "Date[Month]",
@@ -1571,7 +1571,7 @@
   ]
  },
  "adv-mu-time-sameperiodlastyear-by-year-2": {
-  "hash": "40d5845b7a72829336612dc4c1bba281da8298e7",
+  "hash": "74dd8081e28fd03476d3aac24d5c0aef9e3b9d3d",
   "columns": [
    "[py]",
    "[pyDay]",
@@ -1588,7 +1588,7 @@
   ]
  },
  "adv-mu-time-sameperiodlastyear-by-year-3": {
-  "hash": "3c312a6644ee70811fd33e838e619df09f172987",
+  "hash": "293a25d104ff03dd53272df116cc5433b7bc375f",
   "columns": [
    "Customer[Customer]",
    "[s]",
@@ -1618,7 +1618,7 @@
   ]
  },
  "adv-mu-time-totalytd-by-month-1": {
-  "hash": "7274bc3f98d4835e8f53e9052cbb6eacb5510b48",
+  "hash": "48e52061dbd221e791e1ff11b2f2703b19a349c9",
   "columns": [
    "Date[Month]",
    "[ship]",
@@ -1701,7 +1701,7 @@
   ]
  },
  "adv-mu-time-totalytd-by-month-2": {
-  "hash": "298faf52a72d41173182bce267fc5f66466210c6",
+  "hash": "9074af244b1e40aaeaf6654a57551a2bcf2c7a75",
   "columns": [
    "Date[Year]",
    "Date[Month]",
@@ -1826,7 +1826,7 @@
   ]
  },
  "adv-mu-time-totalytd-by-month-3": {
-  "hash": "146e4fb75972749a5ddaec0f7fcb8915baab2c8f",
+  "hash": "a59bbcebb048e5a3c129c44d88636c53fccfabf4",
   "columns": [
    "Date[Quarter]",
    "[s]",
@@ -1851,7 +1851,7 @@
   ]
  },
  "adv-mu-window-index-partitionby-category-1": {
-  "hash": "ebc6610208ce82bd5aeb6b80b9e83bf7a1888c3d",
+  "hash": "d97b17d5b179381ecb90c6062f45150cad84634a",
   "columns": [
    "Category[Category]",
    "Product[Name]",
@@ -1881,7 +1881,7 @@
   ]
  },
  "adv-mu-window-index-partitionby-category-2": {
-  "hash": "43f1dae723a48bb8b31f37b8d26b55278a183687",
+  "hash": "e2431d523b0c7c7d3ee985744167567d04ec1ec9",
   "columns": [
    "Product[Name]",
    "Product[CategoryKey]",
@@ -1901,7 +1901,7 @@
   ]
  },
  "adv-mu-window-index-partitionby-category-3": {
-  "hash": "44c20c311d9295bc21fc45e9086eca7614803027",
+  "hash": "adac5b34dcc7bf2a488dc928cc50a958ea271ebe",
   "columns": [
    "Product[Name]",
    "Product[CategoryKey]",
@@ -1931,7 +1931,7 @@
   ]
  },
  "adv-mu-window-offset-previous-month-1": {
-  "hash": "52d0f7465de0d75e7394d24fdc45ca8a36fdc631",
+  "hash": "6e4f48db2496d2e08f7e9849f1b6961e0024247c",
   "columns": [
    "Date[Year]",
    "Date[Month]",
@@ -2020,7 +2020,7 @@
   ]
  },
  "adv-mu-window-offset-previous-month-2": {
-  "hash": "d05769a2f3fb0c6c71b1010d878e02bec4d21dcf",
+  "hash": "d02d5ee0753f71bbd98ad64023eee23c68542301",
   "columns": [
    "Date[Year]",
    "Date[Month]",
@@ -2067,7 +2067,7 @@
   ]
  },
  "adv-mu-window-offset-previous-month-3": {
-  "hash": "2375a6642c3e4b20f8ba35e1feb7c2c7ba6e39ce",
+  "hash": "7651fb97b40cb4935d816b7f9f748253d0411180",
   "columns": [
    "Product[Name]",
    "[s]",
@@ -2097,7 +2097,7 @@
   ]
  },
  "adv-mu-window-rank-blanks-last-1": {
-  "hash": "3c595d7b7251312b6a75d9eb6ed487b44540c4e1",
+  "hash": "7f79ea6d46e2246e99b9129abefa35b2cd8a8a4d",
   "columns": [
    "Product[Name]",
    "[q]",
@@ -2137,7 +2137,7 @@
   ]
  },
  "adv-mu-window-rank-blanks-last-2": {
-  "hash": "9326b2ade4dee44cf4a6f4afd6d66ca33c668a49",
+  "hash": "10f960c21f90cf58adbeefe62a6800734f586d3a",
   "columns": [
    "Product[Name]",
    "Product[CategoryKey]",
@@ -2177,7 +2177,7 @@
   ]
  },
  "adv-mu-window-rank-blanks-last-3": {
-  "hash": "cbbd44415451eafd96f89b96353ef068c71aa134",
+  "hash": "6486bc77e63ab5c5400f6ff292267bd829879232",
   "columns": [
    "Product[Name]",
    "[r]",
@@ -2217,7 +2217,7 @@
   ]
  },
  "adv-mu-window-running-total-by-name-1": {
-  "hash": "531b8881ad3b219adf811fb7a052b824eedf3225",
+  "hash": "700483da28dcee199d7bb4c755f9bbddd1b66a3a",
   "columns": [
    "Product[Name]",
    "Product[CategoryKey]",
@@ -2257,7 +2257,7 @@
   ]
  },
  "adv-mu-window-running-total-by-name-2": {
-  "hash": "819872ad296f208851cc9fe2bbfa55b001fff936",
+  "hash": "9ffe0d475d73205dc888a3b403b1e2981b15f95b",
   "columns": [
    "Product[CategoryKey]",
    "Product[Name]",
@@ -2287,7 +2287,7 @@
   ]
  },
  "adv-mu-window-running-total-by-name-3": {
-  "hash": "3e2b877819ab3ab18ebc02bdc151160799ec12d8",
+  "hash": "1527226e861877c7c06c9d0f9316a16fcedfa7fa",
   "columns": [
    "Product[Name]",
    "[tail]"

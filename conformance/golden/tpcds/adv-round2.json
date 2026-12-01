@@ -1,10 +1,10 @@
 {
  "adv-r2-abc-items-within-category-selection": {
-  "hash": "defab95148809121f80de52bc99938cc1f85f2ff",
+  "hash": "408f8fbe93722002c284324340c156606bea1102",
   "error": "Query (6, 44) The syntax for '<ccon>item</ccon>' is incorrect. (<ccon>// expect: error"
  },
  "adv-r2-asof-customers-to-date": {
-  "hash": "e6ac5d0123dcf1db4f620788b6ba4492ff01fab0",
+  "hash": "8f7376dcd0b1a99ac3f80697a7eb58e3f1c32824",
   "columns": [
    "date_dim[d_year]",
    "date_dim[d_qoy]",
@@ -87,7 +87,7 @@
   ]
  },
  "adv-r2-basket-items-in-both-channels": {
-  "hash": "ac51ccb4a982332eab446b7a76233a5c9df740b5",
+  "hash": "c1799a7a76376d887195698009d0ef1acaa9feca",
   "columns": [
    "date_dim[d_year]",
    "[Both]",
@@ -116,19 +116,19 @@
   ]
  },
  "adv-r2-deep-iterators-state-category-quarter": {
-  "hash": "8d8db5a676d67c974945bf15ca8330e2bbf11d6b",
+  "hash": "a835ece7e577707b5f79eb9bb0d71bac7fd5665d",
   "error": "Query (5, 56) The syntax for '<ccon>item</ccon>' is incorrect. (<ccon>// expect: error"
  },
  "adv-r2-deep-measure-chain-store-category": {
-  "hash": "248f99cd19da1e32c455a8feb0be98c4e2877251",
+  "hash": "5d8c94ddbf8fccb10a8da0425e63aaeadf796718",
   "error": "Query (5, 41) The syntax for '<ccon>item</ccon>' is incorrect. (<ccon>// expect: error"
  },
  "adv-r2-define-column-brand-family": {
-  "hash": "3615f0538b7fdbf1cfb6778686c8d9ae0314662f",
+  "hash": "d4a955047d800a533ac663b74ef0adf3df0a616f",
   "error": "Query (3, 15) The syntax for '<ccon>item</ccon>' is incorrect. (<ccon>// expect: error"
  },
  "adv-r2-define-column-fact-price-band": {
-  "hash": "e32c954f06519e3c8498267802d6ee69c2fad945",
+  "hash": "4fba4ac245bd70461248fb36a62d8945090fe3f3",
   "columns": [
    "store_sales[Price Band]",
    "date_dim[d_year]",
@@ -193,7 +193,7 @@
   ]
  },
  "adv-r2-define-measure-override-revenue-dependents": {
-  "hash": "e02d093649a6c7da7f8cebaef837336f92bd59eb",
+  "hash": "45620cb99ac586fa448b04dc978a60fb336d2353",
   "columns": [
    "date_dim[d_year]",
    "[Revenue]",
@@ -226,7 +226,7 @@
   ]
  },
  "adv-r2-new-customers-by-quarter": {
-  "hash": "6fca1afff92124020333133fecd13baa856f0782",
+  "hash": "adc14b944f2817d80303cf564b7166f6477dc897",
   "columns": [
    "date_dim[d_year]",
    "date_dim[d_qoy]",
@@ -309,7 +309,7 @@
   ]
  },
  "adv-r2-pareto-customers-80-by-state": {
-  "hash": "3148eba3b444169bd487853deb915e0501e1cb59",
+  "hash": "e9235cd6d949cb06aaf146a101246c6d411e0d44",
   "columns": [
    "store[s_state]",
    "[Total]",
@@ -344,7 +344,7 @@
   ]
  },
  "adv-r2-running-quarter-name-partition-year": {
-  "hash": "c79aeba7e21167c9009611b4eadcce53cc914325",
+  "hash": "4f125f869ce02013ece5632277015d430170142b",
   "columns": [
    "date_dim[d_year]",
    "date_dim[d_quarter_name]",
@@ -427,11 +427,11 @@
   ]
  },
  "adv-r2-running-text-brand-names": {
-  "hash": "8868fa67eff788c63d1b4dcf6cd1e07d4608f02c",
+  "hash": "2e9356cdf0c2931501cb31b4f14ed1ac35afaebe",
   "error": "Query (4, 101) The syntax for '<ccon>item</ccon>' is incorrect. (<ccon>// expect: error"
  },
  "adv-r2-segmentation-customers-revenue-bands": {
-  "hash": "4470727f925e264b7f6c592466c5b16ccce4cda1",
+  "hash": "dcc40d88590452dbbe94283097aea8df76436689",
   "columns": [
    "Bands[Band]",
    "date_dim[d_year]",
@@ -486,7 +486,7 @@
   ]
  },
  "adv-r2-semi-last-day-revenue-by-quarter": {
-  "hash": "99e1fc4d210c0ce11013612406703b4df4675940",
+  "hash": "bf94676ad802d2886b4acce641f67ce528850f96",
   "columns": [
    "date_dim[d_year]",
    "date_dim[d_qoy]",
@@ -582,19 +582,19 @@
   ]
  },
  "adv-r2-two-facts-yoy-category-rollup": {
-  "hash": "c1530d45c95a55e44d2861fad23baa974c297f2b",
+  "hash": "3e9fb927dc17ef1d70927fa1e693413f866718a3",
   "error": "Query (4, 38) The syntax for '<ccon>item</ccon>' is incorrect. (<ccon>// expect: error"
  },
  "adv-r2-udf-pct-of-all-items-both-facts": {
-  "hash": "e90ecdea73ba8b925475dac1f17e7e94489777db",
+  "hash": "d379f04c8037d3ed0f8ac3d7247741bc06980113",
   "error": "Query (3, 91) The syntax for '<ccon>item</ccon>' is incorrect. (<ccon>// expect: error"
  },
  "adv-r2-userelationship-promotion-item-count": {
-  "hash": "69a787651bbf83d1e4cb2de5c0598acf1d2f85ef",
+  "hash": "7e845ed2210cc31e04439d4f94c9d010eee42e43",
   "error": "Query (4, 18) The syntax for '<ccon>item</ccon>' is incorrect. (<ccon>// expect: error"
  },
  "adv-r2-userelationship-ship-vs-bill-address": {
-  "hash": "f28899ad6eb7ca4068e71e5334ac24cdc0c1ec50",
+  "hash": "46e58d8914a2baf0d49cb94fc5f779878706d515",
   "columns": [
    "customer_address[ca_state]",
    "[Bill]",
@@ -635,7 +635,7 @@
   ]
  },
  "adv-r2-var-table-reused-ship-mode-filter": {
-  "hash": "6bbcc14e01d8aa8836f08c431b2c6aca7ee53834",
+  "hash": "485730c1002cbdcaf03823d651cd4dc1bb252b35",
   "columns": [
    "catalog_page[cp_type]",
    "[Busy]"
@@ -656,7 +656,7 @@
   ]
  },
  "adv-r2-var-table-top-stores-reused": {
-  "hash": "8c913b6bd5aa5aa8bb62e22a3e0bd347a8f5de67",
+  "hash": "66871e30db3a9d60a1dcb14b695b00b6f867d01e",
   "error": "Query (4, 9) The syntax for '<ccon>top</ccon>' is incorrect. (<ccon>// expect: error"
  }
 }

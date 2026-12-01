@@ -1,6 +1,6 @@
 {
  "queries-addmissingitems-show-no-data": {
-  "hash": "c53f50604a75145f295d876ce3dc1dffb752dee1",
+  "hash": "766127c69f21eb112cf4ef266a07e2fe918658a0",
   "columns": [
    "Date[Year]",
    "Category[Category]",
@@ -110,7 +110,7 @@
   ]
  },
  "queries-advanced-filter-search": {
-  "hash": "a8b122a0596d08dacbb615bf0bd6dc09293ccaf7",
+  "hash": "c40870528ada3203e3a495ec7434f629261f1b10",
   "columns": [
    "Subcategory[Subcategory]",
    "Date[Year]",
@@ -165,7 +165,7 @@
   ]
  },
  "queries-auto-exist-fiscal-month-removefilters": {
-  "hash": "d92c704a7adc3b7613d86b1ed90b91c07d50f352",
+  "hash": "3047ad43e05cce567fc3c8935832a100243f2881",
   "columns": [
    "Date[Year]",
    "[Sales_Amount]",
@@ -182,7 +182,7 @@
   ]
  },
  "queries-calcgroup-calculate-item-override": {
-  "hash": "4bccddbbbe7104c09d487f99f2cb4f895c0f33c2",
+  "hash": "eb4ec150739e05c00e0c8aa8024e63bacbb43638",
   "columns": [
    "Time Intelligence[Time Intelligence]",
    "Time Intelligence[Ordinal]",
@@ -243,7 +243,7 @@
   ]
  },
  "queries-calcgroup-items-as-rows": {
-  "hash": "80944a687b9ffba56955938209cf72a574def2a3",
+  "hash": "ab3756377ac1efafc3582ea37d5f25410fac1981",
   "columns": [
    "Time Intelligence[Time Intelligence]",
    "Time Intelligence[Ordinal]",
@@ -290,7 +290,7 @@
   ]
  },
  "queries-calcgroup-matrix-columns": {
-  "hash": "0eb864a9056634f9746caa123752ed0e20dc1d09",
+  "hash": "92cd871035a4a3e2a8f7ecaab4e7abefe155d916",
   "columns": [
    "Category[Category]",
    "Time Intelligence[Time Intelligence]",
@@ -407,7 +407,7 @@
   ]
  },
  "queries-calcgroup-ordinal-rows-name-filter": {
-  "hash": "be7d583946883c7ff4f469857d216eeb6559e899",
+  "hash": "1c864d350de38e8db9ceffe350da3625587a6534",
   "columns": [
    "Time Intelligence[Ordinal]",
    "[Items]",
@@ -468,7 +468,7 @@
   ]
  },
  "queries-calcgroup-x-field-parameter": {
-  "hash": "497b8ad2482fd2454fd100ab9c9302b075179150",
+  "hash": "31ce8820ac14a9772fb7754536fa81e430e8ac6d",
   "columns": [
    "Metric[Metric]",
    "Metric[Metric Order]",
@@ -564,7 +564,7 @@
   ]
  },
  "queries-calcgroup-ytd-slicer": {
-  "hash": "9658c8a0294356eaccacd364deded1aa7217629e",
+  "hash": "c733dfd0c84ae54df3761c30a79ec3be7f37a814",
   "columns": [
    "Date[Month]",
    "[Sales_Amount]",
@@ -634,7 +634,7 @@
   ]
  },
  "queries-crossfilter-both-customer-countries-by-category": {
-  "hash": "6d303725b0aedc00e242d97654bb31de082ed02a",
+  "hash": "e0c91fddef3995f0e302ab84da3ee7923834a194",
   "columns": [
    "Category[Category]",
    "[Sales]",
@@ -684,7 +684,7 @@
   ]
  },
  "queries-date-between-slicer": {
-  "hash": "d5d8cfa1e93f674093676b85a2de2794646ace78",
+  "hash": "716ed22ef5067ae11f4232c08245bcd8f5a34e77",
   "columns": [
    "Date[YearMonth]",
    "[Sales_Amount]",
@@ -709,7 +709,7 @@
   ]
  },
  "queries-datesinperiod-month-end-spans": {
-  "hash": "69849522bc00c52ae4cbfd3910080cdcfea9ca16",
+  "hash": "3132772e4bb39c6620e33b08f316f2a3e17156d2",
   "columns": [
    "Date[Year Month]",
    "[Back_1M_From]",
@@ -831,7 +831,7 @@
   ]
  },
  "queries-ds0-treatas-table": {
-  "hash": "b4d75ffcea6ab2792426c269d59ac1f71fd895f3",
+  "hash": "a0cd34000f757580d365400f2ab65260126c5b85",
   "columns": [
    "Product[Brand]",
    "Product[Color]",
@@ -962,7 +962,7 @@
   ]
  },
  "queries-field-parameter-selection": {
-  "hash": "33db474fa5d8233ac326080a2bcb3f548982e7ee",
+  "hash": "d1355ecbd5f8ac1991d8c2cdb640da0b7b5c390a",
   "columns": [
    "Category[Category]",
    "[Value]"
@@ -987,7 +987,7 @@
   ]
  },
  "queries-fiscal-year-end-functions": {
-  "hash": "316d7ce1fc09702c283986089a6005bf4fbf1096",
+  "hash": "36ced8f4aee9ba192805dee352deb5a1f2dbca7f",
   "columns": [
    "Date[Fiscal Year]",
    "[Sales_Amount]",
@@ -1042,7 +1042,7 @@
   ]
  },
  "queries-hierarchy-sortby-month": {
-  "hash": "a4bf4805f27ffa8ae58818e7f0ae5fafef44f158",
+  "hash": "5833aad9da9f872528bd6676f53d0fb87e979f0a",
   "columns": [
    "Date[Year]",
    "Date[Month Name]",
@@ -1299,7 +1299,7 @@
   ]
  },
  "queries-ignore-measure": {
-  "hash": "aafda2aea5e1788d454b539dc3a9c46a23c3fdc4",
+  "hash": "ff768c6257013fe1129f5800418eeec9a58505e4",
   "columns": [
    "Customer[Country]",
    "Date[Year]",
@@ -1382,7 +1382,7 @@
   ]
  },
  "queries-index-measure-best-subcategory": {
-  "hash": "4dc69991555057158be3e3b7db1d3cfd958d9a72",
+  "hash": "98fcb14b659a723da63c07a6592f8e50da3143fd",
   "columns": [
    "Category[Category]",
    "[Sales_Amount]",
@@ -1412,7 +1412,7 @@
   ]
  },
  "queries-index-top-per-partition": {
-  "hash": "3ec88aed1406b3047330f4c996bcf8b455b50c9d",
+  "hash": "58a2e47ea6d3c3da57910afd607596d56d00a8f0",
   "columns": [
    "Category[Category]",
    "Product[Product]",
@@ -1442,7 +1442,7 @@
   ]
  },
  "queries-isinscope-rank-subtotals": {
-  "hash": "3bb2ff539f541253edca8613f611fe325760c151",
+  "hash": "2604bd4066902dd8e678594149e5600ad4e82fce",
   "columns": [
    "Category[Category]",
    "Subcategory[Subcategory]",
@@ -2095,7 +2095,7 @@
   ]
  },
  "queries-join-sales-budget-lineage": {
-  "hash": "36335e242641502ab8f87763130d4b551f26cafa",
+  "hash": "8f73fbb3338fa23fb1819a6aa05813e08b631a0e",
   "columns": [
    "Date[Year]",
    "Category[Category]",
@@ -2178,7 +2178,7 @@
   ]
  },
  "queries-lookupvalue-brand-grouping-ignored": {
-  "hash": "545d7bd828791d8e999cb6137899a11f6a578e78",
+  "hash": "d4fbd3e93fbf7aaf355cbf9298c177b6794b8a10",
   "columns": [
    "Product[Brand]",
    "[Sales]",
@@ -2228,7 +2228,7 @@
   ]
  },
  "queries-matrix-subcategory-x-fiscal-year": {
-  "hash": "95a0932418acc80f09fc8aab70fd9c732e19ef59",
+  "hash": "1adda1b5a59dedb64de4aa0b0784045d67045d2b",
   "columns": [
    "Category[Category]",
    "Subcategory[Subcategory]",
@@ -2719,7 +2719,7 @@
   ]
  },
  "queries-matrix-substitutewithindex-body": {
-  "hash": "9a6981c74e34fe4af4cdb983957f4524fc417e8a",
+  "hash": "bca8141e264bb3904927817b9386913cb6958ea9",
   "columns": [
    "Category[Category]",
    "[IsGrandTotalRowTotal]",
@@ -2871,7 +2871,7 @@
   ]
  },
  "queries-matrix-two-axes-totals": {
-  "hash": "11cadb549bd7be0ec8ca402dbe0b39dcdbc90d81",
+  "hash": "e966c1b480c04a3c94c1513847ee5fba9dfe4253",
   "columns": [
    "Category[Category]",
    "Date[Year]",
@@ -3044,7 +3044,7 @@
   ]
  },
  "queries-naturalinnerjoin-blank-key": {
-  "hash": "859951cd8d45ffe7381528eb5975972fabe78228",
+  "hash": "e292094a895d536b50272fd94e080def0d63f78f",
   "columns": [
    "Category[Category]",
    "[Sales_2023]",
@@ -3074,11 +3074,11 @@
   ]
  },
  "queries-naturalleftouterjoin-int-vs-text-key": {
-  "hash": "54faff291447246f9947c84849e27a2d9f036f07",
+  "hash": "c03a9dc693f9388e8677748fdda1e051bdb640a5",
   "error": "Query (13, 35) An incompatible join column, ('<oii></oii>'[<oii>Key</oii>]) was detected. 'NATURALLEFTOUTERJOIN' doesn't support joins by using columns with different data types or lineage."
  },
  "queries-nonblank-filter-all-date": {
-  "hash": "187102b26f907b49420cad7ff760cd9397337270",
+  "hash": "15b979b862f60786f651cbb958a6508a48af20ac",
   "columns": [
    "Category[Category]",
    "Date[Year Month]",
@@ -3426,7 +3426,7 @@
   ]
  },
  "queries-nonvisual-filter": {
-  "hash": "666020cbf9a431385bc058a04b275fdebf7c1ebd",
+  "hash": "316f23b16125e42e0f035f21d4abdaef8e03fcba",
   "columns": [
    "Date[Year]",
    "Category[Category]",
@@ -3455,7 +3455,7 @@
   ]
  },
  "queries-not-in-filter": {
-  "hash": "06e65fedc91e19ba868503a71c43f03fff238b94",
+  "hash": "6c8a40bf4603fb8442fd34b5db789be312991b5b",
   "columns": [
    "Product[Color]",
    "[IsGrandTotalRowTotal]",
@@ -3496,7 +3496,7 @@
   ]
  },
  "queries-offset-inline-partitioned": {
-  "hash": "415b08beecb61f51385d70f0b3cf85a0169c52fc",
+  "hash": "3b55eb661dc9e979b6b01e9cef96993510d37052",
   "columns": [
    "Date[Year]",
    "Date[Quarter]",
@@ -3573,7 +3573,7 @@
   ]
  },
  "queries-offset-prev-month": {
-  "hash": "db1c92190027c38595804fa9836a04910b8b0b2d",
+  "hash": "874059bd4db0fff789c86438ba0005ec678642fd",
   "columns": [
    "Date[YearMonth]",
    "[Sales_Amount]",
@@ -3643,7 +3643,7 @@
   ]
  },
  "queries-path-level2-team-sales": {
-  "hash": "3f83a8906c328b236a72dd61432fd70c5dc18bca",
+  "hash": "47d665fb7502564b14f2fe06a3d0e16f1e1d7f68",
   "columns": [
    "[Level2_Key]",
    "[Level2_Text]",
@@ -3684,7 +3684,7 @@
   ]
  },
  "queries-percentilex-employees-blank-vps": {
-  "hash": "741807d7d62235f0ecedcd343c50133289254c54",
+  "hash": "121b928d899234f3dbd605af3ea232f16f1f3876",
   "columns": [
    "Date[Year]",
    "[Sales]",
@@ -3754,15 +3754,15 @@
   ]
  },
  "queries-percentilex-exc-boundary-unsold-products": {
-  "hash": "9ce463ba7ac5501dcf109b0c10c46d2d76ec0355",
+  "hash": "aa49586e5d5403ee6f9eae3b1a26c1248d8864ab",
   "error": "Query (9, 13) The percentile value should be in the range 1/(N+1)..N/(N+1) inclusive, where N is the number of data values."
  },
  "queries-rank-blank-partition-added-columns": {
-  "hash": "4d022dfc9e0f238349aae0e1a1315f9b313a554d",
+  "hash": "7a8094b3ea6d8121cd96ffe94c170c5490af15e0",
   "error": "Query (14, 100) Function PARTITIONBY cannot be used with columns added by DAX table functions."
  },
  "queries-rank-dense-partitioned": {
-  "hash": "a441d854a901c495468f89a52bcd0684c12a8b96",
+  "hash": "0fbb39d2b05194106dd3112abe5a4282489a02e7",
   "columns": [
    "Category[Category]",
    "Subcategory[Subcategory]",
@@ -3845,7 +3845,7 @@
   ]
  },
  "queries-rank-measure-allselected": {
-  "hash": "b4c91cb0602f1108f06ae08aaf3e89b85ce94018",
+  "hash": "f106f306041b4b9765a6f2ed3ad334e09821a1ae",
   "columns": [
    "Customer[Country]",
    "Product[Brand]",
@@ -3952,7 +3952,7 @@
   ]
  },
  "queries-rankx-blank-ties-zero-quantity-delta": {
-  "hash": "d1fa06a992113f7cb473543a2b70166862d64b26",
+  "hash": "071736b16eaa47648e42403daa938bdfd4065a30",
   "columns": [
    "Product[Product]",
    "[Delta]",
@@ -4437,7 +4437,7 @@
   ]
  },
  "queries-rls-bikes-crossfilter-customers": {
-  "hash": "c6670594ec85666a2fed3f07433464488648db90",
+  "hash": "f08736cc4a095d2d17130161e8d788ba18fcceba",
   "columns": [
    "Customer[Country]",
    "[Sales_Amount]",
@@ -4472,7 +4472,7 @@
   ]
  },
  "queries-rls-france-crossfilter-brands-by-month": {
-  "hash": "79dd12dfb26fd83d501ae20b9c111e31197ea315",
+  "hash": "0e051e303d50a1a43af634b388f26bb34bc4a9af",
   "columns": [
    "Date[Year Month]",
    "[Sales]",
@@ -4533,7 +4533,7 @@
   ]
  },
  "queries-rls-france-crossfilter-customer-doubles-back": {
-  "hash": "8a4a706786de701a890840fd6be957679dac8877",
+  "hash": "d2f5906b20c30fb54de7f0d4f0cfeb444f4991d2",
   "columns": [
    "Customer[City]",
    "[Sales]",
@@ -4562,7 +4562,7 @@
   ]
  },
  "queries-rollup-grand-total": {
-  "hash": "3714432b82532ab52b507296904c42e5f4b5fe2a",
+  "hash": "33dcb75263c1ab512c66ae506c2f082f5213bbb5",
   "columns": [
    "Category[Category]",
    "[IsGrandTotalRowTotal]",
@@ -4603,7 +4603,7 @@
   ]
  },
  "queries-rollup-hierarchy-subtotals": {
-  "hash": "a4b8922bd8a9dd54647dfd765be5a28bf6aed2a5",
+  "hash": "38ee686292eb8a1db4aa4abfa9b1d430e4138ef1",
   "columns": [
    "Category[Category]",
    "Subcategory[Subcategory]",
@@ -4752,7 +4752,7 @@
   ]
  },
  "queries-rollup-share-rls-france": {
-  "hash": "95cec1595aad7959c2951294428b1f965043631d",
+  "hash": "f6ad608625bfd4f7402193e4645808008a04b08a",
   "columns": [
    "Category[Category]",
    "[IsGrandTotalRowTotal]",
@@ -4793,7 +4793,7 @@
   ]
  },
  "queries-rollupgroup-single-level": {
-  "hash": "868e3215eaed525cc7609a68284381cad2b0d1fc",
+  "hash": "5ea197e0669cb526487365b24009982d80db4002",
   "columns": [
    "Category[Category]",
    "Subcategory[Subcategory]",
@@ -4896,7 +4896,7 @@
   ]
  },
  "queries-rownumber-top3-matchby": {
-  "hash": "a400a899fdaf3ee8c97a16c1e22820588d3bb018",
+  "hash": "bbc1d93af67db39b0e743acc6ebe064e1c98c715",
   "columns": [
    "Category[Category]",
    "Product[ProductKey]",
@@ -4992,7 +4992,7 @@
   ]
  },
  "queries-slicer-cross-filtered": {
-  "hash": "a3f662ef53a068b37f2c2598634492b770733a68",
+  "hash": "471b488ea9c4e6cdac7e27b377a2f5a5120112b0",
   "columns": [
    "[City]"
   ],
@@ -5030,7 +5030,7 @@
   ]
  },
  "queries-slicer-rls-bikes": {
-  "hash": "00acf5b30d74770bfbb1c7448d4a1e9a32572838",
+  "hash": "6fb28423678d371b134995206f18edba2e3227b1",
   "columns": [
    "Subcategory[Subcategory]"
   ],
@@ -5047,7 +5047,7 @@
   ]
  },
  "queries-slicer-values-same-table": {
-  "hash": "caad71d2c85aee0c8c71fee0fc4d66103e9943bb",
+  "hash": "f565be86c8137decd3ca4d946bbd920840327aff",
   "columns": [
    "Customer[City]"
   ],
@@ -5070,7 +5070,7 @@
   ]
  },
  "queries-smoke-by-category": {
-  "hash": "fa02f8ca807700c732492631c453ccdea2035e1b",
+  "hash": "1b3bfebf6e6af10eaa6d277fe5b51fc697cd8efe",
   "columns": [
    "Category[Category]",
    "[Sales]",
@@ -5105,7 +5105,7 @@
   ]
  },
  "queries-start-at-text": {
-  "hash": "8713b06e1fd3cc34fff82ba50eb3d29ff204c139",
+  "hash": "b4b835b69133701eba7144594db69ae2aff7be9b",
   "columns": [
    "Product[Product]",
    "[Sales_Amount]"
@@ -5174,7 +5174,7 @@
   ]
  },
  "queries-start-at-two-keys": {
-  "hash": "482914fffea6749d36794bc8804f4791c1a8a787",
+  "hash": "94f1c392d4430ccfe8e6f7ab45aedacf81b04c95",
   "columns": [
    "Date[Year]",
    "Date[Month]",
@@ -5293,7 +5293,7 @@
   ]
  },
  "queries-summarize-date-table-sply-quarters": {
-  "hash": "07c3a9e957d44f3b07e62bfdfb83d0c743c8091a",
+  "hash": "abb339b04336adc4234805e917e46955dbb2b7af",
   "columns": [
    "Date[Year]",
    "Date[Quarter]",
@@ -5370,7 +5370,7 @@
   ]
  },
  "queries-summarize-rollup-bikes-sply": {
-  "hash": "daa2166b315eac289e5a7b35a8fc5aad9cde8cd5",
+  "hash": "e67ad81149d1872dc5ebb5584880863166a4b4c8",
   "columns": [
    "Date[Year]",
    "Date[Quarter]",
@@ -5519,7 +5519,7 @@
   ]
  },
  "queries-summarize-rollupgroup-issubtotal": {
-  "hash": "340944a175f9c1cee9986a1ba5f4af0d2b953e4e",
+  "hash": "11f0485054c2cd3923c92c7a64b606de069d8137",
   "columns": [
    "Date[Year]",
    "Category[Category]",
@@ -5740,7 +5740,7 @@
   ]
  },
  "queries-text-case-slicer-lookupvalue": {
-  "hash": "338843762c023a9fd226650abf5ba7f59f2b2665",
+  "hash": "f1e124efa032cba9b35f8a94631ba8858b7e15fa",
   "columns": [
    "Customer[Country]",
    "[Sales_Amount]",
@@ -5769,7 +5769,7 @@
   ]
  },
  "queries-topn-visual-filter": {
-  "hash": "9c7e0e8d3603bf67a141a6ac61173466d271eb07",
+  "hash": "5361e37c8ee1adcf1d8a4b25cee4d4ae57cc2046",
   "columns": [
    "Product[Brand]",
    "Customer[Country]",
@@ -5819,7 +5819,7 @@
   ]
  },
  "queries-topn-window-by-measure": {
-  "hash": "b9b83601d1fefd43a9f0d9ec3df98c47c2b011db",
+  "hash": "235c90f9d3de05432177f70eae71fcaec0e54a3f",
   "columns": [
    "Product[Product]",
    "[Sales_Amount]",
@@ -5884,7 +5884,7 @@
   ]
  },
  "queries-tuple-filter-keepfilters": {
-  "hash": "3c808935556bb4a4eed8924274641b212cdbb110",
+  "hash": "85e504c15265cd46eb5993dee6ebf30bb2da8e95",
   "columns": [
    "Date[Year]",
    "[Sales_Amount]"
@@ -5901,7 +5901,7 @@
   ]
  },
  "queries-tuple-filter-overwritten": {
-  "hash": "c84ea6ac6cdd6d0bd1f976a83183944cfdc6bbdc",
+  "hash": "ee8ecdb6af79d8ae4e971f26e76c12b8b23ae8bd",
   "columns": [
    "Date[Year]",
    "[Sales_Amount]"
@@ -5918,7 +5918,7 @@
   ]
  },
  "queries-value-filter-measure": {
-  "hash": "24d2640ee0114f1ed40a352a611b58868a46b1c0",
+  "hash": "ee2175fa9ba6dc391dfb14026be8557b99b60c9e",
   "columns": [
    "Customer[Customer]",
    "[Sales_Amount]",
@@ -6268,7 +6268,7 @@
   ]
  },
  "queries-window-moving-average": {
-  "hash": "934af59104841505faf6d3e8358361d3dabce095",
+  "hash": "531b8d55aa8ce424c21f3832f43e59f844a91757",
   "columns": [
    "Date[YearMonth]",
    "[Sales_Amount]",
@@ -6308,11 +6308,11 @@
   ]
  },
  "queries-window-partitionby-added-half": {
-  "hash": "d8ba5bca41dda01ccba219c6107f83aff6d4bec5",
+  "hash": "38e7c851bf83a362ff92cbe996596af5dc107db7",
   "error": "Query (13, 98) Function PARTITIONBY cannot be used with columns added by DAX table functions."
  },
  "queries-window-running-total": {
-  "hash": "162c95c979b1a4d622bcf598ff225ac87f03547a",
+  "hash": "b04db24eb624c161c776f6031941da91c9fc7f44",
   "columns": [
    "Date[YearMonth]",
    "[Sales_Amount]",

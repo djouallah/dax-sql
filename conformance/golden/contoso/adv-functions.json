@@ -1,6 +1,6 @@
 {
  "adv-fn-accrint": {
-  "hash": "8f9a18631a6864211f8d8b2fa3ad62e76de8367e",
+  "hash": "def6db870605a59f9da49564c0ed45357813f2aa",
   "columns": [
    "[default]",
    "[from first]",
@@ -15,7 +15,7 @@
   ]
  },
  "adv-fn-accrint-calc-method": {
-  "hash": "a45d4919683eb148e0ed1ab2e7afd2aab475eef5",
+  "hash": "a386a8e1d17160366c49b7b43000165731793486",
   "columns": [
    "[false after]",
    "[true after]",
@@ -34,7 +34,7 @@
   ]
  },
  "adv-fn-accrint-long": {
-  "hash": "99892e3323b2aba28ab0daaabb2952a82ad02711",
+  "hash": "0b288e218516ce742945c932dbd532cfb34b9084",
   "columns": [
    "[q]",
    "[a]"
@@ -47,7 +47,7 @@
   ]
  },
  "adv-fn-addmissingitems": {
-  "hash": "5bc8c342ed577ba08d582ceac2f135b5043655d4",
+  "hash": "dc3183e10577e18358cc44edd66eec31c6487816",
   "columns": [
    "Product[Color]",
    "[Returned]"
@@ -72,7 +72,7 @@
   ]
  },
  "adv-fn-amordegrc": {
-  "hash": "8fa5910dd172d3b37ab9a96672358164fb7663b5",
+  "hash": "d558193faf13615b5627efa4fab4ab1aec84c565",
   "columns": [
    "[Value]",
    "[dep]"
@@ -109,15 +109,15 @@
   ]
  },
  "adv-fn-amordegrc-coefficients": {
-  "hash": "f8c12937ea383c48caba424dbcd208ec0934109e",
+  "hash": "41e610a37b0e2cc9a5a1512b6fc1c1fe901d9b43",
   "error": "Query (3, 50) An argument of function 'AMORDEGRC' has the wrong data type or the result is too large or too small."
  },
  "adv-fn-amordegrc-life-1p5": {
-  "hash": "1f71fcf9809f71e5002c0f7cdcad0babf75bdf5a",
+  "hash": "10b0370804123f7083105fd370eafcd765608475",
   "error": "Query (3, 21) An argument of function 'AMORDEGRC' has the wrong data type or the result is too large or too small."
  },
  "adv-fn-amordegrc-life-2p2": {
-  "hash": "8fa26032a3f0a4b1fd6ad88da26b7f3d2fe68b74",
+  "hash": "fe379477be91a33ccfadc593f113619eae409fdf",
   "columns": [
    "[dep]"
   ],
@@ -128,7 +128,7 @@
   ]
  },
  "adv-fn-amordegrc-life-2p5": {
-  "hash": "a12a8d562c5ba7bd4b0dc57d7e43c306de0e1456",
+  "hash": "abc6719eaae823668da6b5e3147998671216e4d3",
   "columns": [
    "[dep]"
   ],
@@ -139,7 +139,7 @@
   ]
  },
  "adv-fn-amordegrc-life-3": {
-  "hash": "a2aec32967c8cd242c01ca55bc4816db48ed9306",
+  "hash": "06ec44b357430d206eb85b5d07445f963fe0b31c",
   "columns": [
    "[dep]"
   ],
@@ -150,7 +150,7 @@
   ]
  },
  "adv-fn-amordegrc-life-4": {
-  "hash": "0a4d341042c1f494fc5386520cb0fd9f1645010b",
+  "hash": "f3fb72ed2f86fa68f2e0c534645a1fe7b962d942",
   "columns": [
    "[dep]"
   ],
@@ -161,7 +161,7 @@
   ]
  },
  "adv-fn-amordegrc-life-4p5": {
-  "hash": "48e444982851b1c4d96a2aea4338c967f6434502",
+  "hash": "494d56941141dc23473f29c7c749a9566f82ba3d",
   "columns": [
    "[dep]"
   ],
@@ -172,7 +172,7 @@
   ]
  },
  "adv-fn-amorlinc": {
-  "hash": "d61542b3c2638243459facf8c75d8293fb087ad8",
+  "hash": "02142ba5be6ed262b27a099839dcc5774f996585",
   "columns": [
    "[Value]",
    "[dep]"
@@ -217,7 +217,7 @@
   ]
  },
  "adv-fn-and-or-blank": {
-  "hash": "5ab3fc7e04cb71fa1e62409b1288e2fdcd3f6a18",
+  "hash": "614a6cddd7ed5bca408518edce9fb5d654f6a83e",
   "columns": [
    "[and]",
    "[or]",
@@ -240,7 +240,7 @@
   ]
  },
  "adv-fn-approximatedistinctcount": {
-  "hash": "35b20fff38c6dad34bd0b98cf5af95042e262356",
+  "hash": "e5b873e3445fd8ad2e7f5407e6a8e4d884d495b0",
   "columns": [
    "Date[Year]",
    "[exact]",
@@ -260,7 +260,7 @@
   ]
  },
  "adv-fn-approximatedistinctcount-empty": {
-  "hash": "39a281d29e522b2b999c3a3a809e9069dbe05064",
+  "hash": "1dcd8bb5d47d952f42836f2da104699117f159a9",
   "columns": [
    "[none]",
    "[blank col]"
@@ -273,7 +273,7 @@
   ]
  },
  "adv-fn-bitand-halves": {
-  "hash": "eedeb6118d1056f844ec4d542df91f5da63745e9",
+  "hash": "72b80fb50ff3f8592e358703b12bda86eba88f43",
   "columns": [
    "[2.5]",
    "[3.5]",
@@ -294,7 +294,7 @@
   ]
  },
  "adv-fn-bitwise-edges": {
-  "hash": "86044566ef80f38c264a356ae744871613c0d9c4",
+  "hash": "6e9b2ff918cb74ef8324b9b9dba5404bad80dc48",
   "columns": [
    "[and neg]",
    "[or neg]",
@@ -321,7 +321,7 @@
   ]
  },
  "adv-fn-blank-arithmetic": {
-  "hash": "1624effeb5624198cd75336bda8ec3a8563989bf",
+  "hash": "bd55de5529bb42737a1d17c08517adee29a594eb",
   "columns": [
    "[plus]",
    "[times]",
@@ -346,7 +346,7 @@
   ]
  },
  "adv-fn-blank-column-aggregates": {
-  "hash": "bc1486a1ebe9d2e5ec64d184566b2f797c0c8cfd",
+  "hash": "575dbc0612ab196cac5d4ad434ffb4b719cb3193",
   "columns": [
    "[count]",
    "[counta]",
@@ -373,7 +373,7 @@
   ]
  },
  "adv-fn-blank-comparisons": {
-  "hash": "bf7fd5c4229b51af267686b4897d427dad1b6f16",
+  "hash": "4cc2d0bd02eb478d28d9e66d779289813c370350",
   "columns": [
    "[=0]",
    "[==0]",
@@ -400,7 +400,7 @@
   ]
  },
  "adv-fn-calendar-datetime-bounds": {
-  "hash": "e86b991d78409422859df091353992ce5e99ecc3",
+  "hash": "3f9cc5b89b5b2c9d3ee1ec77678ec07537873139",
   "columns": [
    "[Date]"
   ],
@@ -417,11 +417,11 @@
   ]
  },
  "adv-fn-calendar-reversed": {
-  "hash": "d389e5db31d2db890a95b15d6df64bd85cd4cbf0",
+  "hash": "735bac79595b5eb4c5c1a357290d411f7ce70d8e",
   "error": "Query (3, 10) The start date in Calendar function can not be later than the end date."
  },
  "adv-fn-ceiling-floor-signs": {
-  "hash": "038107267b39dabef01cac21d0666c73f2a9fd71",
+  "hash": "2f95cfcf7346abdb5664a63705260428347baaa6",
   "columns": [
    "[c]",
    "[c neg sig]",
@@ -448,11 +448,11 @@
   ]
  },
  "adv-fn-closingbalanceweek-date-column": {
-  "hash": "23c823002910dbf25bb99453dfcbc342440b42a9",
+  "hash": "f1a0d920d3fbfe403873a5d437114e204cc8c7f2",
   "error": "Query (3, 19) The last argument must be one of these keywords: DAY, MONTH, QUARTER, or YEAR."
  },
  "adv-fn-coalesce-edges": {
-  "hash": "88704fea9e929c608050027d91b42fc612af8ae3",
+  "hash": "ec840d647c25aec96820ed79c01523f85adfb2ce",
   "columns": [
    "[allb]",
    "[zero]",
@@ -469,7 +469,7 @@
   ]
  },
  "adv-fn-columnstatistics": {
-  "hash": "af2624c8425a84ed9b7d30c298d13a4df9356b90",
+  "hash": "2022b5a1489879bd3c6958e9ab93ed1516110e72",
   "columns": [
    "[Column]",
    "[Cardinality]",
@@ -478,7 +478,7 @@
   "rows": []
  },
  "adv-fn-columnstatistics-blank": {
-  "hash": "8c8a4afef0403ed7c1b6e2a23f6cbac46e7015ef",
+  "hash": "a2260dc38482e2d4de557bf9e70aa6d0009c7d13",
   "columns": [
    "[Column]",
    "[Min]",
@@ -489,7 +489,7 @@
   "rows": []
  },
  "adv-fn-columnstatistics-direct-lake-rows": {
-  "hash": "de6f5839d04c072f5bd91a0a5573da7ca007eb8b",
+  "hash": "aba00f58f5ef5e4c90f1cdcdfb6c0477b3ecc20b",
   "columns": [
    "[rows]",
    "[tables]"
@@ -502,11 +502,11 @@
   ]
  },
  "adv-fn-columnstatistics-in-filter": {
-  "hash": "60700b6e7e8babe2ad391d188a9bc59f7735e0e5",
+  "hash": "c4ee97f673314b65a70d25e229bc0ccaae0a7c72",
   "error": "Query (3, 25) COLUMNSTATISTICS() cannot be used with a filter context."
  },
  "adv-fn-combinevalues-edges": {
-  "hash": "e14e04a40711522314adfa15b5f14c179d8bdf2f",
+  "hash": "dae79c58cef19f2d35949e8a0b3a2844f9077f63",
   "columns": [
    "[b]",
    "[n]",
@@ -523,7 +523,7 @@
   ]
  },
  "adv-fn-concatenate-blank": {
-  "hash": "0caa845304e37b6f9b1aed675097677edf460826",
+  "hash": "d6f769d6d9f31f452bb628a5109f335852ffd8e9",
   "columns": [
    "[b]",
    "[isb]",
@@ -542,7 +542,7 @@
   ]
  },
  "adv-fn-concatenatex-empty-and-numbers": {
-  "hash": "b9a4656b490cb2a6f61075b100ac187a0448bd56",
+  "hash": "3657304b3615eb78a26b95f9da604aed2ba18573",
   "columns": [
    "[empty]",
    "[nums]",
@@ -557,7 +557,7 @@
   ]
  },
  "adv-fn-concatenatex-order": {
-  "hash": "bc0ebe9a0c4488cceb2d177d78b93795e3f4fae6",
+  "hash": "f1c66ec6a6faa68ea827af45db6753e179029948",
   "columns": [
    "[desc]",
    "[two keys]",
@@ -572,7 +572,7 @@
   ]
  },
  "adv-fn-contains-blank": {
-  "hash": "08137cae13bcdc4bb194deefaca5884525ace0e0",
+  "hash": "fa607dcab8bec1644af72d742aba7104b6b1c751",
   "columns": [
    "[row blank]",
    "[row zero]",
@@ -591,7 +591,7 @@
   ]
  },
  "adv-fn-containsstring-wildcards": {
-  "hash": "8069b381344a2f7b5dd22192672fb146a07471f1",
+  "hash": "93da07b51cb9f05015173f6cc964923b6827a49a",
   "columns": [
    "[star]",
    "[q]",
@@ -616,7 +616,7 @@
   ]
  },
  "adv-fn-containsstringexact-blank": {
-  "hash": "943e00c447ae5d7f3ba88743967810a378c46c99",
+  "hash": "54b63bae9bf4b62f67d577b276c98cbb92170c0a",
   "columns": [
    "[empty]",
    "[a]",
@@ -631,7 +631,7 @@
   ]
  },
  "adv-fn-convert-edges": {
-  "hash": "73f7224cd3b4fafbfd825ef535b0d8042e63cf09",
+  "hash": "ce2bad9a632e592ac6aafe442a13d8944bd9de45",
   "columns": [
    "[text int]",
    "[1.7]",
@@ -660,7 +660,7 @@
   ]
  },
  "adv-fn-coupon-bases": {
-  "hash": "23836cf026b20c7a6c22ca4d491dd38211676936",
+  "hash": "4af3e063e4fe4ea8f7c7ffb693d11dd96570171f",
   "columns": [
    "[Value]",
    "[days]",
@@ -707,7 +707,7 @@
   ]
  },
  "adv-fn-currency-division-sum": {
-  "hash": "a752b526a582f2b601cd38fca5f3153a6922d3d7",
+  "hash": "8adb1b61c11ad9f58c5385e38f6dede21a8a81ab",
   "columns": [
    "[sevenths]",
    "[cur]",
@@ -724,7 +724,7 @@
   ]
  },
  "adv-fn-currency-precision": {
-  "hash": "0541d9a474684efbf949333814128931b380b187",
+  "hash": "1f65efb98336b8a8585bddfd4ac59be6e78157d6",
   "columns": [
    "[4dp]",
    "[half]",
@@ -747,7 +747,7 @@
   ]
  },
  "adv-fn-customdata": {
-  "hash": "b0453741917d2e8db0e7fa747e291db1ea61a9d9",
+  "hash": "25544b6b204cb4ff52cee08ec56c45bca0e07dc6",
   "columns": [
    "[blank]",
    "[len]"
@@ -760,7 +760,7 @@
   ]
  },
  "adv-fn-datatable-types": {
-  "hash": "81c08b85885ac024e1ad78b3a6020c30f8d72d83",
+  "hash": "7dccfe6ee3cbb2c9bf9cf5e3d9789115aac5f8f8",
   "columns": [
    "[n]",
    "[c]",
@@ -793,7 +793,7 @@
   ]
  },
  "adv-fn-date-arithmetic": {
-  "hash": "982452c14acdc794b4b6816809aa8f66cca9f64d",
+  "hash": "49184053bfc61b0bbbf1b37b0244002c058907a7",
   "columns": [
    "[minus1]",
    "[half]",
@@ -816,11 +816,11 @@
   ]
  },
  "adv-fn-date-overflow": {
-  "hash": "2fb9580d7830957e01d9553ddec98b3510822208",
+  "hash": "6cecda6d14e34f6e45d96a3f53f458f96d8cbd65",
   "error": "Query (3, 70) An argument of function 'DATE' has the wrong data type or the result is too large or too small."
  },
  "adv-fn-date-parts-of-blank": {
-  "hash": "d3f08b3b0e9fc099ad72cc7180e05f4b3e9e910f",
+  "hash": "77989e91d70ea680de12ee3fb66025d949dde0fb",
   "columns": [
    "[year]",
    "[month]",
@@ -843,7 +843,7 @@
   ]
  },
  "adv-fn-date-parts-of-numbers-text": {
-  "hash": "59f9dc9011f0d0777a06f41e62f00fa03620c34c",
+  "hash": "3d455cc793403d3245b2a9fec5f8b4940a023cb1",
   "columns": [
    "[y num]",
    "[m num]",
@@ -866,7 +866,7 @@
   ]
  },
  "adv-fn-date-year-range": {
-  "hash": "1fc25a98964964dc65902da05a6df5668afdb116",
+  "hash": "5e88c04c46856acafc729a35d183136e79da8077",
   "columns": [
    "[10000]",
    "[neg]",
@@ -881,7 +881,7 @@
   ]
  },
  "adv-fn-dateadd-month-ends": {
-  "hash": "55557ad150375726060439e0a91c449e7cd1a8b6",
+  "hash": "b92e63708354f62b8ad4f40fd0cc7d4b70be036d",
   "columns": [
    "[mar31-1m]",
    "[feb29+1y]",
@@ -896,7 +896,7 @@
   ]
  },
  "adv-fn-dateadd-off-table": {
-  "hash": "fe3b791cc62f64df8d78d80052b107c6e2eafa70",
+  "hash": "04b58f7979ce2c614c910724c8cf206813981141",
   "columns": [
    "[prev]",
    "[next]",
@@ -911,7 +911,7 @@
   ]
  },
  "adv-fn-datediff-blank": {
-  "hash": "9a897426412bdcf78c764d483abe78f46a152236",
+  "hash": "47f8378d590291a56a377490343dab4b33effad4",
   "columns": [
    "[start]",
    "[end]",
@@ -926,7 +926,7 @@
   ]
  },
  "adv-fn-datediff-intervals": {
-  "hash": "1db2a78a336456fab1ffe3986331a3c8dbb58506",
+  "hash": "84f8534035ad785fadb008297ee8a165a8978c93",
   "columns": [
    "[sec]",
    "[min]",
@@ -953,7 +953,7 @@
   ]
  },
  "adv-fn-datesbetween-blank-bounds": {
-  "hash": "a7ddc61a91bac021ce9ae065cf66ec769d7361c1",
+  "hash": "063a7d57976fcc31f1bd4914f9849936a2751b44",
   "columns": [
    "[blank start]",
    "[blank end]",
@@ -968,7 +968,7 @@
   ]
  },
  "adv-fn-datesinperiod-negative": {
-  "hash": "234525895b9e0dd038fa68c084acb1e86b82547d",
+  "hash": "5c3771cf0b549a5163ca118fb552ae06363e2938",
   "columns": [
    "[back]",
    "[fwd]",
@@ -985,11 +985,11 @@
   ]
  },
  "adv-fn-dateswtd-date-column": {
-  "hash": "aefd4be744dc5fe3e2219ed3a79f85d5ffb71f09",
+  "hash": "2a96bd7e59e59a5dffadae8597ad2f945e8d3371",
   "error": "Query (3, 54) DATESWTD's parameter 1 must be a calendar reference."
  },
  "adv-fn-depreciation-edges": {
-  "hash": "274a4a05cfaf23a05d5c90381d93f4fab7c137ec",
+  "hash": "873f578b62e9fb41cf7bd863813aa176b213e178",
   "columns": [
    "[db month]",
    "[db last]",
@@ -1012,7 +1012,7 @@
   ]
  },
  "adv-fn-detailrows": {
-  "hash": "d395804aab6b9eec868711a64dd4dac6b7b572cc",
+  "hash": "bf549aecf9df65986c07a2524953fd2d36308a77",
   "columns": [
    "[all]",
    "[2024]"
@@ -1025,7 +1025,7 @@
   ]
  },
  "adv-fn-distributions-pdf-cdf": {
-  "hash": "802f4eaa223aeb2b05acfcf008c2c207c475751c",
+  "hash": "60f107a7a599f1732c2e02e4a8f9e6b6b58901de",
   "columns": [
    "[norm pdf]",
    "[norm cdf]",
@@ -1050,7 +1050,7 @@
   ]
  },
  "adv-fn-divide-edges": {
-  "hash": "6dcd41dfb2cd8eb466f11677c3f215c4d0c8998b",
+  "hash": "f438fd280dde8ce64ef7896e059be2b25976657e",
   "columns": [
    "[1/0]",
    "[alt]",
@@ -1073,7 +1073,7 @@
   ]
  },
  "adv-fn-edate-edges": {
-  "hash": "adaf37d883d333c14735588b3c9a79be2e43a23d",
+  "hash": "674cd705ec5c976236398dde277599ce64109e5f",
   "columns": [
    "[jan31]",
    "[feb29]",
@@ -1094,7 +1094,7 @@
   ]
  },
  "adv-fn-empty-aggregates": {
-  "hash": "535b7c7243cbcc47df8fee3983e6369ecd1349f3",
+  "hash": "331d1cdd4486a80e81ae6bbb428919532525e384",
   "columns": [
    "[sum]",
    "[avg]",
@@ -1115,7 +1115,7 @@
   ]
  },
  "adv-fn-eomonth-edges": {
-  "hash": "e644839d866317983f417ed2f7d002e6faad2066",
+  "hash": "fc0f0278c6d92029e132a80c9511ad127f4f91fb",
   "columns": [
    "[feb]",
    "[frac]",
@@ -1138,7 +1138,7 @@
   ]
  },
  "adv-fn-evaluateandlog-passthrough": {
-  "hash": "0b1c159dfacdb61747b52e91d6935be0ad1db3de",
+  "hash": "a205e718c769625c0ed4ecb6de60e2e76a991028",
   "columns": [
    "Product[Color]",
    "[s]",
@@ -1168,7 +1168,7 @@
   ]
  },
  "adv-fn-even-odd-signs": {
-  "hash": "e7bb17e64b5c1bdc978b52d27558dbba290201c6",
+  "hash": "1ea5eaf55f8833d72eb86f2290c2d6a739d6e6ad",
   "columns": [
    "[even-1.5]",
    "[odd-1.5]",
@@ -1191,7 +1191,7 @@
   ]
  },
  "adv-fn-exact-edges": {
-  "hash": "947ebec0972572ee473cea795461a19120ce7072",
+  "hash": "193f0df1bdc2ceefeb52676606fe2b08003140fd",
   "columns": [
    "[blank empty]",
    "[case]",
@@ -1212,7 +1212,7 @@
   ]
  },
  "adv-fn-except-intersect-duplicates": {
-  "hash": "bbd5fc864cd2e241f4f6ef02c9a8c971ae2e0b69",
+  "hash": "2575925479469f84a2f541560db809c78268502e",
   "columns": [
    "[except]",
    "[intersect]",
@@ -1229,11 +1229,11 @@
   ]
  },
  "adv-fn-externalmeasure": {
-  "hash": "d9dc3d16549699fc2b799572556f7f81c4866354",
+  "hash": "7bdcecb0d528e87447cf34c722b45e7d4a4a769b",
   "error": "Query (3, 19) Cannot find data source '<ccon></ccon>' in function 'EXTERNALMEASURE'."
  },
  "adv-fn-fact-combin-edges": {
-  "hash": "036c6f4a9cae3fe050cebf556c0bb41691f08d01",
+  "hash": "45a3abd2dc9be5943c1716acc12114045c57d87a",
   "columns": [
    "[fact0]",
    "[fact2.9]",
@@ -1258,7 +1258,7 @@
   ]
  },
  "adv-fn-fact-large": {
-  "hash": "fb8db015c6f58ae391c404a0cd6f86891c68de22",
+  "hash": "51d1da7d567aa6481b4b35d5f0968d49a32017e7",
   "columns": [
    "[f21]",
    "[f25]",
@@ -1275,7 +1275,7 @@
   ]
  },
  "adv-fn-find-edges": {
-  "hash": "884da5bf044f932089b334e4eaf73bb7fa88eea0",
+  "hash": "66a6fc863594c7ca041c7713eff6275af5399288",
   "columns": [
    "[case]",
    "[nocase]",
@@ -1298,7 +1298,7 @@
   ]
  },
  "adv-fn-find-start-past-end": {
-  "hash": "f4f3a2ceb16114f2ff724f7f73139eb486aa1195",
+  "hash": "26d7e4b2dca9bf8bc0a9c0106736026af7b9784c",
   "columns": [
    "[x]",
    "[nf]"
@@ -1311,7 +1311,7 @@
   ]
  },
  "adv-fn-firstnonblank-lastnonblank": {
-  "hash": "0328739ec4094abd75960bff1ab1cb823c4ccd5d",
+  "hash": "4f05cc4606da0908b413ed4423ccfb5a5d12d1b6",
   "columns": [
    "Date[Year]",
    "[first]",
@@ -1344,7 +1344,7 @@
   ]
  },
  "adv-fn-fixed-edges": {
-  "hash": "c4456e7a7317ab66aced875817585e0434ebb23b",
+  "hash": "3a7a46797ea91971c2f9b242d6eb4ee638362324",
   "columns": [
    "[default]",
    "[neg]",
@@ -1369,7 +1369,7 @@
   ]
  },
  "adv-fn-format-edges": {
-  "hash": "dc4a2da1338365728984546a98dad6cfd0c76d55",
+  "hash": "d6c44a8ae05a073f5a630967aae6c81d41ae2068",
   "columns": [
    "[blank]",
    "[negzero]",
@@ -1398,7 +1398,7 @@
   ]
  },
  "adv-fn-gcd-lcm-edges": {
-  "hash": "c076e6e57a0cdc4d62017d34b28543205eb2df3b",
+  "hash": "cb2ddadca2f419641ca7632e7dbcca2b2160be04",
   "columns": [
    "[gcd0]",
    "[gcd dec]",
@@ -1417,7 +1417,7 @@
   ]
  },
  "adv-fn-generateseries-dates": {
-  "hash": "7237cedc2afb7d8e37ed4726266e5c125c98b580",
+  "hash": "f1e081f7c054ac16942fd1221f0a2e9a9e5de656",
   "columns": [
    "[Value]"
   ],
@@ -1446,15 +1446,15 @@
   ]
  },
  "adv-fn-generateseries-edges": {
-  "hash": "99f4cb08b30a6d37e35a54ddde5109bfbcfddc7b",
+  "hash": "b4118ce8dd385c117efe02aad752f079779ab32a",
   "error": "Query (3, 223) GenerateSeries function cannot have an IncrementValue less than or equal to zero."
  },
  "adv-fn-generateseries-zero-step": {
-  "hash": "6d188ff9f3f2377353014614174a7ad014390b3c",
+  "hash": "e920fe009c71e6f63a6893c50e88e3f2949de8b4",
   "error": "Query (3, 10) GenerateSeries function cannot have an IncrementValue less than or equal to zero."
  },
  "adv-fn-geomean-edges": {
-  "hash": "86074defcb2af68efc204acbf727041e6f5345cb",
+  "hash": "816b6855ad8f3e25e8884086af30d08bd133fb5a",
   "columns": [
    "[with zero]",
    "[blanks]",
@@ -1469,7 +1469,7 @@
   ]
  },
  "adv-fn-geomean-negative-pair": {
-  "hash": "33b7ae68d30552cde279222284112d54bae55641",
+  "hash": "6cca8f6d95b98d7fde0caba86a523139e4ec7250",
   "columns": [
    "[g]",
    "[e]"
@@ -1482,7 +1482,7 @@
   ]
  },
  "adv-fn-geomean-negatives": {
-  "hash": "006ee7db3bfd913295c7d35914135c2d7e82a735",
+  "hash": "4721a1e7dafa0dd8c27cd78c668253ffc3b86f71",
   "columns": [
    "[g]",
    "[e]"
@@ -1495,7 +1495,7 @@
   ]
  },
  "adv-fn-geomean-one-of-three-negative": {
-  "hash": "a3c0778b768b017e4e6430008ad671d382a80ad4",
+  "hash": "f263e0d269a14a51db730cd45b54de134c2133b0",
   "columns": [
    "[g]",
    "[e]"
@@ -1508,7 +1508,7 @@
   ]
  },
  "adv-fn-geomean-three-negatives": {
-  "hash": "4cf47e2a4645b45b50d70795d77db977f705f480",
+  "hash": "b49fd64a1a9765b8814c55368ca11debf1e666fa",
   "columns": [
    "[g]",
    "[e]"
@@ -1521,7 +1521,7 @@
   ]
  },
  "adv-fn-geomean-two-of-four-negative": {
-  "hash": "276afdd0ea202ecd7900d223ea7ab737e076779b",
+  "hash": "d594ca058bb901c665ad623c5eaa0950f348b041",
   "columns": [
    "[g]",
    "[e]"
@@ -1534,7 +1534,7 @@
   ]
  },
  "adv-fn-groupby-currentgroup": {
-  "hash": "8f437d05d4ca6cf2a79bceca4fa9797350ac67ab",
+  "hash": "d5d9abb523e160cb782a72ed69b6ff8100622457",
   "columns": [
    "Product[Color]",
    "[max]",
@@ -1563,7 +1563,7 @@
   ]
  },
  "adv-fn-groupcrossapply": {
-  "hash": "9b28686d355654a7d09a65f8ec5d1f57251faec2",
+  "hash": "275a722bf0a55ed14dffe7353f96ab3356fced3d",
   "columns": [
    "Product[Color]",
    "Customer[City]",
@@ -1598,7 +1598,7 @@
   ]
  },
  "adv-fn-groupcrossapply-filters-one-table": {
-  "hash": "aab6f4a0a4caee519f29fceb39d2c9530aa1b2e2",
+  "hash": "c13745c1a04e016774af22cf1c17da1ff5fff87a",
   "columns": [
    "Product[Name]",
    "[Products]",
@@ -1618,7 +1618,7 @@
   ]
  },
  "adv-fn-hash-distinct": {
-  "hash": "993d4301ad171397959a0fb98dd10b80db5409a3",
+  "hash": "5e2a763f10a6ed8eeb4f93490c6ff7ef64086032",
   "columns": [
    "[hashes]",
    "[pairs]"
@@ -1631,7 +1631,7 @@
   ]
  },
  "adv-fn-hash-equalities": {
-  "hash": "fa3b1732df9f4236613fb94be45d2c4c68077dfc",
+  "hash": "3a5ca89b98a0fabadcd79052f6968d185c3faab9",
   "columns": [
    "[case]",
    "[trail]",
@@ -1654,7 +1654,7 @@
   ]
  },
  "adv-fn-if-blank-condition": {
-  "hash": "b2d68bfbcf18dd304ed3387ec03c5bf044ed101e",
+  "hash": "c02e8902ab4c3429085b9cc587ab93cfc476d84e",
   "columns": [
    "[blank]",
    "[zero]",
@@ -1675,7 +1675,7 @@
   ]
  },
  "adv-fn-ignore": {
-  "hash": "f1007cfd8d009f8bf304498e38555d984d3109f0",
+  "hash": "e588d4ca3e774c6f09a76381be8eadb32b23aba6",
   "columns": [
    "Customer[Customer]",
    "[Sales]",
@@ -1705,7 +1705,7 @@
   ]
  },
  "adv-fn-ignore-only": {
-  "hash": "f3970baf5e664615a2cb22486262f900dc228489",
+  "hash": "4c3d3474323d3716dfc6ad63957b7f52ab1338cc",
   "columns": [
    "Customer[Customer]",
    "[Sales]"
@@ -1738,11 +1738,11 @@
   ]
  },
  "adv-fn-ignore-outside-summarizecolumns": {
-  "hash": "a2f343398467fd71b6adb6b719544a44385da495",
+  "hash": "ae468325d9668d15c6de65deccc531e6c8805fa5",
   "error": "Query (3, 54) IGNORE function can only be used in the SUMMARIZECOLUMNS function."
  },
  "adv-fn-int-trunc": {
-  "hash": "506035c5d35534e5d4a259c6c92ed8ceca36ad78",
+  "hash": "425022ecedb1a05225e88a52893f2f480de63bf7",
   "columns": [
    "[int]",
    "[trunc]",
@@ -1763,7 +1763,7 @@
   ]
  },
  "adv-fn-int64-overflow": {
-  "hash": "bd995e98d248ce7be3732a78e40f64a9aadad471",
+  "hash": "eb51efcb4f3afac6366bdb9fc2de96b90a6c1a11",
   "columns": [
    "[max]",
    "[plus1]",
@@ -1780,7 +1780,7 @@
   ]
  },
  "adv-fn-inverse-distributions-bounds": {
-  "hash": "c2f21a6e1f8b8d5a3eb9fa8113c7094ead8728ab",
+  "hash": "3bd3e48fb675caf47979d0a57bbc52ee2ffac928",
   "columns": [
    "[norm.inv0]",
    "[norm.s.inv1]",
@@ -1805,7 +1805,7 @@
   ]
  },
  "adv-fn-ipmt-ppmt-edges": {
-  "hash": "d079cacf975561d6dc01c6c051e811d247ef1c12",
+  "hash": "f5ab64578c11ae5f47dfdb5db5b88dd85672152b",
   "columns": [
    "[ipmt1]",
    "[ipmt1 t1]",
@@ -1826,7 +1826,7 @@
   ]
  },
  "adv-fn-is-functions-blank": {
-  "hash": "f8503bd508b037b655fee5ce329013fa21c42e34",
+  "hash": "e6eee4fb83bebe31ec496eff2c08582d0283c51a",
   "columns": [
    "[isnumber]",
    "[istext]",
@@ -1853,7 +1853,7 @@
   ]
  },
  "adv-fn-isafter": {
-  "hash": "f77866e2a23380506e61138d1cf27210b1b11218",
+  "hash": "0caeed9a90ee7694bd318a967d578f3975982352",
   "columns": [
    "Product[ProductKey]",
    "Product[Name]",
@@ -1879,7 +1879,7 @@
   ]
  },
  "adv-fn-isafter-blank": {
-  "hash": "8a467e35c42271c8efb39fc073c4c547dc03e722",
+  "hash": "85d7485ad2ec78bff6ab6f2e7b5fdf8df6949760",
   "columns": [
    "[b0]",
    "[0b]",
@@ -1898,7 +1898,7 @@
   ]
  },
  "adv-fn-isafter-desc": {
-  "hash": "8afabd2c08c7cf73aca0692fee66246c42ceda9a",
+  "hash": "d6fda5f7952be6fd41bd93f7a71e91be219befcf",
   "columns": [
    "Product[Price]"
   ],
@@ -1915,7 +1915,7 @@
   ]
  },
  "adv-fn-isafter-multi": {
-  "hash": "97407d1b32a22c80d99cf2cfc75ee8b425bd3e3b",
+  "hash": "675550ed00dac99f45462a7e7cc8fcdeafc55875",
   "columns": [
    "Date[Year]",
    "Date[Month]"
@@ -1948,7 +1948,7 @@
   ]
  },
  "adv-fn-isboolean": {
-  "hash": "57636e70bfadbd3670f29179308f185751b1b28f",
+  "hash": "7a6c24e44b4f84fc7f9e70aafc2e11556556bbba",
   "columns": [
    "[t]",
    "[cmp]",
@@ -1967,7 +1967,7 @@
   ]
  },
  "adv-fn-iscurrency": {
-  "hash": "1562abee01b2fb533c5126beed468dddc3dbac36",
+  "hash": "a84b9e7b9ecc482c72c105ba163e7ed9094df9ad",
   "columns": [
    "[sum]",
    "[times2]",
@@ -1984,7 +1984,7 @@
   ]
  },
  "adv-fn-isdatetime": {
-  "hash": "01cc37662d9977f9d175921ce440b2a6234c1d4c",
+  "hash": "792674463d5985e53944390237e7b77a1cfce84d",
   "columns": [
    "[d]",
    "[col]",
@@ -2005,7 +2005,7 @@
   ]
  },
  "adv-fn-isdecimal": {
-  "hash": "1ae73e4c8427058f7fb542b66d80fded46b6154a",
+  "hash": "af39b74c852b20a95bacc0b0df6af336f7c31ca1",
   "columns": [
    "[amount]",
    "[currency]",
@@ -2026,7 +2026,7 @@
   ]
  },
  "adv-fn-isdouble": {
-  "hash": "61612ffc27b8ed8eaa1603ba7c7266df90ff9828",
+  "hash": "da43756f7708d078665eec1ade47816cc4713916",
   "columns": [
    "[price]",
    "[lit]",
@@ -2047,7 +2047,7 @@
   ]
  },
  "adv-fn-iserror-iferror": {
-  "hash": "1d71badd074e650f9eb30d3a21abeed8d882b6c9",
+  "hash": "72c95769f39d21156f6157a687af0f05a0a302ea",
   "columns": [
    "[value]",
    "[error]",
@@ -2070,7 +2070,7 @@
   ]
  },
  "adv-fn-iseven-halves": {
-  "hash": "2b4046e0e8417e7370a520945360aaeb15fb22d9",
+  "hash": "f34f0772425926ba32412257fc51868df98af7a0",
   "columns": [
    "[2.5]",
    "[-2.5]",
@@ -2091,7 +2091,7 @@
   ]
  },
  "adv-fn-isint64": {
-  "hash": "bc3c61580907cb2bf030ff1f4bf64027f63d8450",
+  "hash": "f13083db40a1cbd457d8ec85dd6d783498e097ad",
   "columns": [
    "[qty]",
    "[rows]",
@@ -2112,7 +2112,7 @@
   ]
  },
  "adv-fn-isinteger": {
-  "hash": "54f2018d7a394586a0f343c1dc88367b5fd7fae2",
+  "hash": "7b7ed697675680e0faa8a51b745a1ab4c273fcb9",
   "columns": [
    "[plus]",
    "[datediff]",
@@ -2129,7 +2129,7 @@
   ]
  },
  "adv-fn-isnumeric": {
-  "hash": "bb99c00a3f403bc600148b3a6207d3083b74b510",
+  "hash": "4844c39c564b1d4a1dd37a878661dab14412a467",
   "columns": [
    "[i]",
    "[d]",
@@ -2152,7 +2152,7 @@
   ]
  },
  "adv-fn-isonorafter-desc": {
-  "hash": "e4b1c6dd4d3c7ab22fa1b451982372de16bba6a7",
+  "hash": "486324e5f59b66de2a1ee2b35689d60e7245b578",
   "columns": [
    "Date[Year]",
    "Date[Month]"
@@ -2185,7 +2185,7 @@
   ]
  },
  "adv-fn-isstring": {
-  "hash": "00b04c6bbeb1b500dc3df069751d53281402d5d6",
+  "hash": "2d2a1a8384911890c4353d67a236a39e1b986233",
   "columns": [
    "[s]",
    "[empty]",
@@ -2206,7 +2206,7 @@
   ]
  },
  "adv-fn-istype-row-context": {
-  "hash": "d6b1f4a9fed391ff4c8354baca85b4204a279d8d",
+  "hash": "27ea2a551f6e1e6055f76569b1b796ec2448162d",
   "columns": [
    "Product[ProductKey]",
    "Product[Name]",
@@ -2277,7 +2277,7 @@
   ]
  },
  "adv-fn-left-right-edges": {
-  "hash": "572ac9dfa9bbc745254e33b6c3360dda43f8fb06",
+  "hash": "fc14e1208c2c451438bac3f6b3db046b8a56eb1f",
   "columns": [
    "[l]",
    "[r]",
@@ -2302,7 +2302,7 @@
   ]
  },
  "adv-fn-len-of-numbers": {
-  "hash": "f4ff0c073c93d0c10023f44617e3423abc61ac58",
+  "hash": "1342d49c3675607596ea45d83fd60d28de6f0364",
   "columns": [
    "[dec]",
    "[third]",
@@ -2325,7 +2325,7 @@
   ]
  },
  "adv-fn-linest": {
-  "hash": "ec910c201439a5d4e4e954b666fb9145d836e339",
+  "hash": "6a7131fc315816404a15f43cbc08d539bb07cba8",
   "columns": [
    "[Slope]",
    "[Intercept]",
@@ -2342,11 +2342,11 @@
   ]
  },
  "adv-fn-linest-no-constant": {
-  "hash": "f8a45fa4cf3f2f9159b8794c5de9ad7937d2e760",
+  "hash": "e79ab26289f37e0732b81d49df327db9a08f158e",
   "error": "Query (3, 98) Column '<oii>Intercept</oii>' cannot be found or may not be used in this expression."
  },
  "adv-fn-linest-two-x": {
-  "hash": "0bc24c38696e0b4dcaf9c7e8852c043a82bbe76b",
+  "hash": "b12d77c4b405a9be7a7995eb8433931f6c41117e",
   "columns": [
    "[Slope1]",
    "[Slope2]",
@@ -2363,7 +2363,7 @@
   ]
  },
  "adv-fn-linestx-filtered": {
-  "hash": "6788133c770546e192ae813fd288b7905c36a67f",
+  "hash": "23eb76ee398def1ec01d4a1e70b6c14b38ebfab4",
   "columns": [
    "[Slope]",
    "[Intercept]",
@@ -2378,7 +2378,7 @@
   ]
  },
  "adv-fn-linestx-no-constant-columns": {
-  "hash": "fb926b28ffeb022619c2a05eb568bce2f323e8c7",
+  "hash": "97393706c18075cd483ea4341ef10c21c50e21ba",
   "columns": [
    "[Slope1]",
    "[Slope2]",
@@ -2407,11 +2407,11 @@
   ]
  },
  "adv-fn-lookup-in-query": {
-  "hash": "173e5ac281890a5f067a947f324e79044f036c12",
+  "hash": "772092ebf5bb3134f99e27caa0a87da5c9f66e85",
   "error": "Query (3, 50) LOOKUP can only be used in the expression of a visual calculation."
  },
  "adv-fn-lookupvalue-edges": {
-  "hash": "d6fd5a2217a4af7d2daba2fc51730b78fd1a394f",
+  "hash": "bc5cfe3ed58a761158511ae6207f1dab769885fc",
   "columns": [
    "[nomatch]",
    "[alt]",
@@ -2426,15 +2426,15 @@
   ]
  },
  "adv-fn-lookupvalue-many-error": {
-  "hash": "4e7970911d245873897163e7e55f6a86ca0d999a",
+  "hash": "63a2d557ec048236ec4c8f8b7a9d942a37466de5",
   "error": "Query (3, 31) A table of multiple values was supplied where a single value was expected for column '<oii>Product</oii>'[<oii>Name</oii>]."
  },
  "adv-fn-lookupwithtotals-in-query": {
-  "hash": "7b844e930048e01a4b731420d6658bb097084853",
+  "hash": "75788abb29ce6330550c339d26350c632db203d1",
   "error": "Query (3, 83) Function LOOKUPWITHTOTALS expects a column reference as argument number 2."
  },
  "adv-fn-mduration": {
-  "hash": "87ebcc015033f2a8cb86fa9dccfd2a70ec85034f",
+  "hash": "2e7b91765343be0f1b910b15f649fbe5a8a34e33",
   "columns": [
    "[semi]",
    "[annual]",
@@ -2449,11 +2449,11 @@
   ]
  },
  "adv-fn-median-percentile": {
-  "hash": "82878877ddd949ee785684611ab67ae737563ab8",
+  "hash": "bfd70e4f710f292a6b6362644f2994ff91010bc6",
   "error": "Query (3, 276) The percentile value should be in the range 1/(N+1)..N/(N+1) inclusive, where N is the number of data values."
  },
  "adv-fn-mid-bad-start": {
-  "hash": "a89fbbe33b8b2b497fdaa3a00f61b7773f0f431d",
+  "hash": "ba98970f9ea65a01dc90337302cc13919076db4d",
   "columns": [
    "[start0]",
    "[neglen]"
@@ -2466,7 +2466,7 @@
   ]
  },
  "adv-fn-mid-edges": {
-  "hash": "34c6b93abe59d5af9e0471e2e7e2c03d32cd7faa",
+  "hash": "0adac2d9e73c0d2bd7347fbd1d563cbf7e0c855c",
   "columns": [
    "[past]",
    "[long]",
@@ -2487,7 +2487,7 @@
   ]
  },
  "adv-fn-min-max-scalars": {
-  "hash": "6e13d9556b256d64b1edea0776eef0fd13980eb2",
+  "hash": "888045f21c68e6a159ca4be65773dbdc41edcb3d",
   "columns": [
    "[min b 1]",
    "[min b -1]",
@@ -2506,7 +2506,7 @@
   ]
  },
  "adv-fn-mod-by-zero": {
-  "hash": "537c70d16aba0153cb04bcf05e77ee78ddbcf630",
+  "hash": "11fa7999ccd2cfe1e42789e42daeb26efd0f9438",
   "columns": [
    "[mod]",
    "[quotient]"
@@ -2519,7 +2519,7 @@
   ]
  },
  "adv-fn-mod-limit-1e11": {
-  "hash": "ffaa355ef1f0b456e64eff08ea287adfb3d9bffd",
+  "hash": "6123ff33b3204f2df220532854abaa114d12d535",
   "columns": [
    "[m]"
   ],
@@ -2530,7 +2530,7 @@
   ]
  },
  "adv-fn-mod-limit-1e12": {
-  "hash": "ed228f59f5bc9e657a50524e5c73bc9d4415ef5a",
+  "hash": "92ad451bf135ac2e765ea3fba4b086faec0f0cbd",
   "columns": [
    "[m]"
   ],
@@ -2541,7 +2541,7 @@
   ]
  },
  "adv-fn-mod-limit-1e12-by-1": {
-  "hash": "8d05066065eeb3ec371fcdf3a47da7a56fa4094c",
+  "hash": "77ed90ba1a0402ba602cb6f837dfe5497aab878e",
   "columns": [
    "[m]"
   ],
@@ -2552,19 +2552,19 @@
   ]
  },
  "adv-fn-mod-limit-1e12-by-tenth": {
-  "hash": "e0994bd2af30fc2a1301c1cd909ee4d78e08a37e",
+  "hash": "723d1b76d6702d6929f5a63f6eb1827cbf96f1ed",
   "error": "Query (3, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
  },
  "adv-fn-mod-limit-1e13": {
-  "hash": "3cf70c84b1acef6184c549a723f61dc3c7c02fe3",
+  "hash": "48a509674523abaa3967c6186e2251fdbbafd100",
   "error": "Query (3, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
  },
  "adv-fn-mod-limit-1e14": {
-  "hash": "b24721bedfe9c7a3d555bfee5bb3b7f5b68c50ff",
+  "hash": "1a6648938d396f753350a1d003ea6d703931efb7",
   "error": "Query (3, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
  },
  "adv-fn-mod-limit-1p125e12-by-1": {
-  "hash": "095c1380598a9c18d2643964e9b8335a4d63808a",
+  "hash": "f0c3d0afc32cb004f6c95bbface6c4123766d61b",
   "columns": [
    "[m]"
   ],
@@ -2575,11 +2575,11 @@
   ]
  },
  "adv-fn-mod-limit-1p126e12-by-1": {
-  "hash": "c4b5b4c00a3cb1706d3b51270968886818643b0a",
+  "hash": "ca8d25533b1ef96e8d750ac7b02e8d3fd42700dd",
   "error": "Query (3, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
  },
  "adv-fn-mod-limit-1p12e12-by-1": {
-  "hash": "06078aaff3cf632b16b7d67a71addc51c417bb3e",
+  "hash": "8fff1bdf5157c7c29850e39c19dcfff5c656d50f",
   "columns": [
    "[m]"
   ],
@@ -2590,15 +2590,15 @@
   ]
  },
  "adv-fn-mod-limit-1p13e12-by-1": {
-  "hash": "768fa72eaba4f6102f2eddff36669de9d16dde51",
+  "hash": "f40b30c751bbd74cc5269cf39094759fc860c293",
   "error": "Query (3, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
  },
  "adv-fn-mod-limit-1p14e12-by-1": {
-  "hash": "3cd44de41543868b8b1a3490dba17f0034b493bb",
+  "hash": "9a33ef58b5fb2f4fb94446d6b660b8607edfa686",
   "error": "Query (3, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
  },
  "adv-fn-mod-limit-1p1e12-by-1": {
-  "hash": "c951e6e6b0341faf02c2941ae8500dc2b82ecf33",
+  "hash": "a4fc1e383feb43449d6be37f85cd7842904e6e02",
   "columns": [
    "[m]"
   ],
@@ -2609,7 +2609,7 @@
   ]
  },
  "adv-fn-mod-limit-2p40": {
-  "hash": "0d1753de77ebfb4e0a054b8b56c0131d52487a1a",
+  "hash": "635dfd1e0c08ffe1499c06cf40d9898bd0681141",
   "columns": [
    "[m]"
   ],
@@ -2620,7 +2620,7 @@
   ]
  },
  "adv-fn-mod-limit-2p40-by-1": {
-  "hash": "59e76aa0365fb19fefbf2e7e2cca680ead7995c2",
+  "hash": "7ccb179f4728239d0a8b31c0f776230677049e6a",
   "columns": [
    "[m]"
   ],
@@ -2631,7 +2631,7 @@
   ]
  },
  "adv-fn-mod-limit-2p40-by-half": {
-  "hash": "a8a27fbb76a7d8ca9fbebc612cf45c02d5d198ab",
+  "hash": "fa9d601c69a9b2b6ed62e70e878fac5b6a75d1c5",
   "columns": [
    "[m]"
   ],
@@ -2642,7 +2642,7 @@
   ]
  },
  "adv-fn-mod-limit-2p40-less-1-by-1": {
-  "hash": "f9cfec21d586486f38171388e70c06970750bec6",
+  "hash": "2bead375d2dd2432b0152f1c3153dc04f17e861e",
   "columns": [
    "[m]"
   ],
@@ -2653,7 +2653,7 @@
   ]
  },
  "adv-fn-mod-limit-2p40-plus-1-by-1": {
-  "hash": "229d9409b8cad1ea4cb5f3584122a3fe887365d2",
+  "hash": "a7e098d17a90cab6bd9eb3d1bec669a7a8558b46",
   "columns": [
    "[m]"
   ],
@@ -2664,7 +2664,7 @@
   ]
  },
  "adv-fn-mod-limit-2p42": {
-  "hash": "1b0a688ff42bdc37fb5ec771ccb4b716327ed420",
+  "hash": "e347377a247a3a1b065c0a85fda62ff888c0fac6",
   "columns": [
    "[m]"
   ],
@@ -2675,19 +2675,19 @@
   ]
  },
  "adv-fn-mod-limit-2p43": {
-  "hash": "7b88fa0b42c198f2510e85db459c57cc84a05411",
+  "hash": "48b7ce70b5835e9b20fb3d28428cc5aced0b7d73",
   "error": "Query (3, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
  },
  "adv-fn-mod-limit-2p43-less-1": {
-  "hash": "c8cb5b05a9e496850b9ad18e073a9c7121e16ff7",
+  "hash": "9580d27e28cd88164114b207ce7bef735187b89a",
   "error": "Query (3, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
  },
  "adv-fn-mod-limit-2p48": {
-  "hash": "d9eb628a9e9e8ae27bb66d823eb7057196201cbd",
+  "hash": "512e43eaefc17b5550934a82585d98bb1c90c0fc",
   "error": "Query (3, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
  },
  "adv-fn-mod-limit-2p50-over-1000-by-1": {
-  "hash": "ba8fa20dfb047516950ef2300febbae01a041ee0",
+  "hash": "012b5fb65d03c12f16075822523b24a9e33736ef",
   "columns": [
    "[m]"
   ],
@@ -2698,7 +2698,7 @@
   ]
  },
  "adv-fn-mod-limit-2p50-over-1000-plus-1-by-1": {
-  "hash": "f9eb02d2037ac3e3686b16de94f52e57cbbce640",
+  "hash": "37b4642ef25bdfc912c80d7c8fdb7140b89d0376",
   "columns": [
    "[m]"
   ],
@@ -2709,7 +2709,7 @@
   ]
  },
  "adv-fn-mod-limit-5e12": {
-  "hash": "d8ae4aa8f33df11582eda7508ebda815e1344676",
+  "hash": "f192a76ca1d378a560c75ba9df63195f5f10a5ea",
   "columns": [
    "[m]"
   ],
@@ -2720,15 +2720,15 @@
   ]
  },
  "adv-fn-mod-limit-6e12-by-1": {
-  "hash": "9834e4801aa6ba503e62157be439fd118e3e478e",
+  "hash": "151972dd80660acb586e84376befb83df6a57a0b",
   "error": "Query (3, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
  },
  "adv-fn-mod-limit-8e12-by-7": {
-  "hash": "18836ba5fc69da928dc6467fbdff6630248cad51",
+  "hash": "24d865bcf9781e7f6d8d85f223adf5b89a1d95c2",
   "error": "Query (3, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
  },
  "adv-fn-mod-limit-9e12-by-1000": {
-  "hash": "c7e71cc2c0c8e868337daf3b82675ad2508103b5",
+  "hash": "fe288a998a9876c883659acee2971bf7150f05ea",
   "columns": [
    "[m]"
   ],
@@ -2739,7 +2739,7 @@
   ]
  },
  "adv-fn-mod-limit-9p9e11-by-1": {
-  "hash": "4fd3e5c1e9996811b61046fad06717ae523e2543",
+  "hash": "1b6d94704d56a9be59a4c05d8ba69bc3ff82bd00",
   "columns": [
    "[m]"
   ],
@@ -2750,7 +2750,7 @@
   ]
  },
  "adv-fn-mod-limit-at": {
-  "hash": "3c78bed8ed8ab9305f0c082aed7445af953408e2",
+  "hash": "bcd45b712c871b37d651bc76ee736a9577bf971f",
   "columns": [
    "[m]"
   ],
@@ -2761,7 +2761,7 @@
   ]
  },
  "adv-fn-mod-limit-below": {
-  "hash": "9ee0cd92e5cdea51b5b1fdc33a4eda190b37db6e",
+  "hash": "95cacb0fbe083cea41045625e3913daff0441960",
   "columns": [
    "[m]"
   ],
@@ -2772,11 +2772,11 @@
   ]
  },
  "adv-fn-mod-limit-column": {
-  "hash": "9573e069b13003823ea8084e1a18945ed3a59ad1",
+  "hash": "c6ce3a84cdaa307452f8775cc2d8fdc81f020723",
   "error": "Query (3, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
  },
  "adv-fn-mod-limit-large": {
-  "hash": "3eeffc9d37addf6db3c051fb3efba1d06048a691",
+  "hash": "04430d2eb018bf939b7692a78180122321e66fdc",
   "columns": [
    "[m]"
   ],
@@ -2787,7 +2787,7 @@
   ]
  },
  "adv-fn-mod-limit-neg-9e12-by-1000": {
-  "hash": "2badd1d281159049d6d7eb56d0ae8d5c5895003d",
+  "hash": "76d728985317a875acfb4833a8a9299e196b039c",
   "columns": [
    "[m]"
   ],
@@ -2798,7 +2798,7 @@
   ]
  },
  "adv-fn-mod-limit-negative": {
-  "hash": "16ba3c013603bea2204c17426408e729bfdca20d",
+  "hash": "c1c04da62e5baecf77e0b676a70e903125eabdd9",
   "columns": [
    "[a]",
    "[b]"
@@ -2811,7 +2811,7 @@
   ]
  },
  "adv-fn-mod-limit-one": {
-  "hash": "0b982f8da3af374b3c696995cdb48d902f7a40a5",
+  "hash": "a894f3a0c63956b072e44a446d747ac61084dec7",
   "columns": [
    "[a]",
    "[b]"
@@ -2824,7 +2824,7 @@
   ]
  },
  "adv-fn-mod-limit-q1": {
-  "hash": "c263fb7af8369ec1068013fe10c089a45ec9e198",
+  "hash": "4fb52dd694feebbeeb405a07a225e7d9eeb15ebc",
   "columns": [
    "[m]"
   ],
@@ -2835,7 +2835,7 @@
   ]
  },
  "adv-fn-mod-limit-q2": {
-  "hash": "c2f5d33ae7c406365db18d9df16a3f9503b9847e",
+  "hash": "62f6e34f30e62c0f6162d5658e6bea11f9ad679a",
   "columns": [
    "[m]"
   ],
@@ -2846,7 +2846,7 @@
   ]
  },
  "adv-fn-mod-limit-q3": {
-  "hash": "41c7f04965a5609b8c6a18202e98b60c93db9aeb",
+  "hash": "54f54e8b4f1412fb3546e2d5de788a0712a85b14",
   "columns": [
    "[m]"
   ],
@@ -2857,19 +2857,19 @@
   ]
  },
  "adv-fn-mod-limit-q4": {
-  "hash": "398c8c99cf2fb8ecfb8f2ba9fd40d67f85c24727",
+  "hash": "0daad4ce59b9c057c538bb455770afa655400927",
   "error": "Query (3, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
  },
  "adv-fn-mod-limit-q5": {
-  "hash": "44c32ce6974cbbbc9a34b4619a02decc7a87603c",
+  "hash": "efe3d9fb56bfc321cec242f21e6d91539bf898ff",
   "error": "Query (3, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
  },
  "adv-fn-mod-limit-q6": {
-  "hash": "02d0c604a68fed8c2c48c3bf3db0324652173849",
+  "hash": "d670ed93e1eac2c1423890bfea2ff2eecbb31b1b",
   "error": "Query (3, 19) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
  },
  "adv-fn-mod-limit-r1": {
-  "hash": "343a95a75bdeee77060cab08d7548e9090395729",
+  "hash": "ada603c8779754e831ccd866cb6d3a9fdb384644",
   "columns": [
    "[m]"
   ],
@@ -2880,7 +2880,7 @@
   ]
  },
  "adv-fn-mod-limit-r2": {
-  "hash": "f48260d2bb7b4784f9ac88d9b2759f4b5068a609",
+  "hash": "57d46f6ca108449ca46b850832557d813290058c",
   "columns": [
    "[m]"
   ],
@@ -2891,7 +2891,7 @@
   ]
  },
  "adv-fn-mod-limit-r3": {
-  "hash": "6d2d759b51cfa9a03ea20b1e427f50f775c5eca0",
+  "hash": "04a0a919695e13849992a692a2b9a5a0de92ea83",
   "columns": [
    "[m]"
   ],
@@ -2902,7 +2902,7 @@
   ]
  },
  "adv-fn-mod-quotient-signs": {
-  "hash": "d7e53299afefc41cf26963884fa4eb61f5774185",
+  "hash": "5c0e62debc70168674d56ead8f637ee23d6a7a06",
   "columns": [
    "[mod -3 2]",
    "[mod 3 -2]",
@@ -2927,7 +2927,7 @@
   ]
  },
  "adv-fn-mround-edges": {
-  "hash": "ee59e900dfd1803d00aee5269530b4bc8ba13694",
+  "hash": "af2959b2c83aac37a00dae211bc2bd8282459ad4",
   "columns": [
    "[a]",
    "[neg]",
@@ -2950,11 +2950,11 @@
   ]
  },
  "adv-fn-naturalinnerjoin-no-common": {
-  "hash": "918143a0768aea0a19a8ba532bd087a537b670ec",
+  "hash": "2310a9fab8b79dff015eff665a3d44adfe229c60",
   "error": "Query (3, 37) No common join columns detected. The join function 'NATURALINNERJOIN' requires at-least one common join column."
  },
  "adv-fn-networkdays-weekends-holidays": {
-  "hash": "db5858f1b9a94ccca320244bae150b5e47952d9b",
+  "hash": "8d2e001a1fc0f1cb5433eb2c9b8bd9e7f197d6ce",
   "columns": [
    "[default]",
    "[fri sat]",
@@ -2975,7 +2975,7 @@
   ]
  },
  "adv-fn-nextday-at-end": {
-  "hash": "5ac10a9704100ef5e2617014116a27e156398593",
+  "hash": "96d803ea90afb3f3ee25fd8b8421b48776df56eb",
   "columns": [
    "[nextday]",
    "[nextyear]",
@@ -2990,7 +2990,7 @@
   ]
  },
  "adv-fn-nonvisual": {
-  "hash": "c34432d89972bf6303f6ee8cbd63d2d46890e129",
+  "hash": "77524fb3c2383ab317c9aa201807709796c7e1ad",
   "columns": [
    "Date[Year]",
    "[Sales]",
@@ -3005,11 +3005,11 @@
   ]
  },
  "adv-fn-nonvisual-outside": {
-  "hash": "402cbcebeef77ab38951562e05bb4c2c6aeb2bd7",
+  "hash": "99c4b1aba83f9ce25570e6cdad60d0553ce1747c",
   "error": "Query (3, 59) 'TREATAS' function can only be used as a value filter of SUMMARIZECOLUMNS."
  },
  "adv-fn-nonvisual-vs-visual": {
-  "hash": "3ea39f91e2331b7aa43f564e777b476d5c4ce371",
+  "hash": "206f4806835c5c05cf6ea1696415accc9821f540",
   "columns": [
    "Date[Year]",
    "[Sales]",
@@ -3024,7 +3024,7 @@
   ]
  },
  "adv-fn-number-to-text": {
-  "hash": "6cb0c1b43d34d72c914cb6b821b5680cad42a0aa",
+  "hash": "a519710f41b053654a3b5ccde98138fadc70c5b2",
   "columns": [
    "[third]",
    "[float]",
@@ -3049,7 +3049,7 @@
   ]
  },
  "adv-fn-oddfprice": {
-  "hash": "296f4bc319e08b31cd0fdd80da82c9dfd65377ae",
+  "hash": "e506c38eb2b01a7a262649d7fab4cc50dc67d303",
   "columns": [
    "[p]"
   ],
@@ -3060,7 +3060,7 @@
   ]
  },
  "adv-fn-oddfprice-long-first": {
-  "hash": "a246f990b1566ac75d2e8890ee2ee66b8f46ac87",
+  "hash": "fccad4ec5d097734f21b4a2bdd02cc68caf44460",
   "columns": [
    "[p0]",
    "[p1]",
@@ -3077,7 +3077,7 @@
   ]
  },
  "adv-fn-oddfyield": {
-  "hash": "b050bbcf501607d71960afc68d66d40229242326",
+  "hash": "6b88dade5ccf10017f85403b52b8e8a83a82aafa",
   "columns": [
    "[y]"
   ],
@@ -3088,7 +3088,7 @@
   ]
  },
  "adv-fn-oddlprice": {
-  "hash": "d13740775eb40964f37a4773b7d00c75f37f2ed2",
+  "hash": "1e941b338839dccb1a7403c5404637c3e25fd6f8",
   "columns": [
    "[p]"
   ],
@@ -3099,7 +3099,7 @@
   ]
  },
  "adv-fn-oddlprice-long-last": {
-  "hash": "de7b0c8e50166065c4eb2185987564fc3a8dad99",
+  "hash": "e7560c29ca32cb18a488794380ee76f0471e9c8c",
   "columns": [
    "[p1]",
    "[p2]",
@@ -3114,7 +3114,7 @@
   ]
  },
  "adv-fn-oddlyield": {
-  "hash": "3b6a0a7a1c51ee21f2005010df42e0126498d292",
+  "hash": "8104cb898661235c00b733d11e69b101adaadf4f",
   "columns": [
    "[y]"
   ],
@@ -3125,7 +3125,7 @@
   ]
  },
  "adv-fn-offset-index-edges": {
-  "hash": "d846d2a6b7c4cc1105e03fc51ef48bc6d3f581d7",
+  "hash": "0f1e1a44cdd38a2259afb2eebb104df1f9088983",
   "columns": [
    "Date[Year]",
    "[prev]",
@@ -3158,7 +3158,7 @@
   ]
  },
  "adv-fn-opening-closing-balance": {
-  "hash": "cc942a6195ba5c72514eec1902ee6b025dcee2f5",
+  "hash": "6c15a5f1b02c8efd0a21181d17eea4e0621523cd",
   "columns": [
    "Date[Year]",
    "Date[Month]",
@@ -3254,7 +3254,7 @@
   ]
  },
  "adv-fn-parallelperiod-and-sply-leap": {
-  "hash": "90923798afc3698b2e2aa7eb0e128591cbd6f61e",
+  "hash": "19191d61af4a33e55d8915e4ef16ba480e4582e2",
   "columns": [
    "[pp]",
    "[pp days]",
@@ -3271,7 +3271,7 @@
   ]
  },
  "adv-fn-path-edges": {
-  "hash": "223bf4d179cc797fe4d38bd02e4cab1787e84344",
+  "hash": "0d06b79ece761bbc27163b3392194effcfc5d171",
   "columns": [
    "Staff[StaffKey]",
    "Staff[Name]",
@@ -3348,7 +3348,7 @@
   ]
  },
  "adv-fn-path-literal": {
-  "hash": "7cd50627938443e66162c6e846962e6029bfe9a9",
+  "hash": "ac544f9a3537153af6df407bcf4a0039cf912f7c",
   "columns": [
    "[len]",
    "[empty]",
@@ -3369,7 +3369,7 @@
   ]
  },
  "adv-fn-percentilex-medianx-blanks": {
-  "hash": "4569d0dbad8f33d75c741b2d95bd06a3b67d852a",
+  "hash": "03100a07e32b4e2c954b41a5f69108b184f917b4",
   "columns": [
    "[medianx]",
    "[pincx]",
@@ -3386,7 +3386,7 @@
   ]
  },
  "adv-fn-pmt-zero-rate": {
-  "hash": "9c2db459510e0574bc99faf522ec5162cae8ecba",
+  "hash": "f10642fb637a4b68ba9de4edc13c1deadd05978a",
   "columns": [
    "[pmt]",
    "[fv]",
@@ -3407,11 +3407,11 @@
   ]
  },
  "adv-fn-power-edges": {
-  "hash": "2bb3bf7598db75a44345a36ed01ce8a6cb73d59a",
+  "hash": "14f40dbc08c6b92a1a3fd85af937ea29c58680d9",
   "error": "Query (3, 21) An argument of function 'POWER' has the wrong data type or the result is too large or too small."
  },
  "adv-fn-previousmonth-multi": {
-  "hash": "c2353105c72586243bb0d91f2134390703e26bde",
+  "hash": "2a48eade95508c6d79220f4ba30943bc4da91d23",
   "columns": [
    "[rows]",
    "[first]",
@@ -3426,11 +3426,11 @@
   ]
  },
  "adv-fn-previousweek-date-column": {
-  "hash": "a26dc680de871c60d16086c799a9ff7f6d4a7104",
+  "hash": "b28621bc68124c36b1398cbf6f0d191aa824221c",
   "error": "Query (3, 58) PREVIOUSWEEK's parameter 1 must be a calendar reference."
  },
  "adv-fn-price-yield-roundtrip": {
-  "hash": "2d74fd07c498d4a1d69a53b36ee2a2283cf11278",
+  "hash": "d0f9266503d33801efa5941f2598882e78aca8cc",
   "columns": [
    "[price]",
    "[yield]",
@@ -3445,7 +3445,7 @@
   ]
  },
  "adv-fn-pricemat": {
-  "hash": "14cd871bb921e579aa340f0b6f9d7c70a0d68bd8",
+  "hash": "492a7eb57a24f6b38f66760ad0bd6dc113a74b05",
   "columns": [
    "[p]",
    "[basis1]"
@@ -3458,7 +3458,7 @@
   ]
  },
  "adv-fn-pricemat-yieldmat-basis1-years": {
-  "hash": "3ce4c2c92010c7b6ce5fe51b4075055987144c40",
+  "hash": "dc1d570902e0c1f30066ea51da78d177123b5669",
   "columns": [
    "[p leap issue]",
    "[y leap issue]",
@@ -3475,7 +3475,7 @@
   ]
  },
  "adv-fn-product-overflow": {
-  "hash": "96543d0b43ba6cad966858a3f94945e62c85559b",
+  "hash": "ab4b324b3e0a7e10f227e27a8530a3b2eefb232e",
   "columns": [
    "[amount]",
    "[price]",
@@ -3492,7 +3492,7 @@
   ]
  },
  "adv-fn-randbetween-fixed": {
-  "hash": "261401d1865220eb2c5d7c174d43ab1a3fea6c0f",
+  "hash": "f91c8207f14787c428bcb1aa706e45e572b57e46",
   "columns": [
    "[rb]",
    "[rand]",
@@ -3507,11 +3507,11 @@
   ]
  },
  "adv-fn-range-in-query": {
-  "hash": "5d240c7747c9e79521354b773abb57ef8cc60b32",
+  "hash": "fa5c204f882e1d0f4f419663da38bd1873360f5f",
   "error": "RANGE can only be used in the expression of a visual calculation."
  },
  "adv-fn-rank-window-ties": {
-  "hash": "22c786436ef18c909624a6ecd785665fb7cc89c0",
+  "hash": "84ce26737fd697847b1f2a8ed4f0c29657ebd8b8",
   "columns": [
    "Customer[Customer]",
    "[skip]",
@@ -3558,7 +3558,7 @@
   ]
  },
  "adv-fn-rankx-blank-measure": {
-  "hash": "ce760e4bb6d12f34ee3954903f21415f822d3f83",
+  "hash": "97ddead5d084bc3785183738b02405924a5cbeb8",
   "columns": [
    "Customer[Customer]",
    "[rank]",
@@ -3598,7 +3598,7 @@
   ]
  },
  "adv-fn-rankx-ties": {
-  "hash": "683f4eb9df8907a3bad7495c5d427942cdf0f70a",
+  "hash": "4eed24212e58619da54e1fc45f61c28ab4f833ba",
   "columns": [
    "Product[Name]",
    "[skip]",
@@ -3652,7 +3652,7 @@
   ]
  },
  "adv-fn-rate-guess": {
-  "hash": "a4c1c4db2ded43366cb1f427d392ad2bd1b587de",
+  "hash": "a575e8540dcbe7491055e24641354d25f8dcc4ce",
   "columns": [
    "[rate]",
    "[guess]",
@@ -3669,7 +3669,7 @@
   ]
  },
  "adv-fn-rept-edges": {
-  "hash": "725b0df619076df69e81378ebd323eeb624f49a3",
+  "hash": "50cb455b4713a90e49fa731a41b36dd6b419cbe7",
   "columns": [
    "[zero]",
    "[frac]",
@@ -3690,7 +3690,7 @@
   ]
  },
  "adv-fn-rollupaddissubtotal": {
-  "hash": "781d2eb34fd2d0e4c2a2152364616511ea1106ee",
+  "hash": "8566a227e02f7a1c077ca760d9ecb3b0a715b61b",
   "columns": [
    "Product[Color]",
    "[Is Total]",
@@ -3720,7 +3720,7 @@
   ]
  },
  "adv-fn-rollupaddissubtotal-grandtotal-filter": {
-  "hash": "11399feeed78f1b3cd4b9fecb23d33829b74f8d4",
+  "hash": "93427d77411834d08c937b7fca9ecef901151f9d",
   "columns": [
    "Product[Color]",
    "[Is Total]",
@@ -3750,7 +3750,7 @@
   ]
  },
  "adv-fn-rollupaddissubtotal-two-levels": {
-  "hash": "9f5bcd6ccf25392c22b87955d06a2dcf7e08ebc8",
+  "hash": "2efd4562217b6af10a666ace9a74a13bb7ace779",
   "columns": [
    "Category[Category]",
    "Product[Color]",
@@ -3811,7 +3811,7 @@
   ]
  },
  "adv-fn-rollupgroup": {
-  "hash": "8a3dfc55012747a5b73df388a6d217e4c582ca20",
+  "hash": "9b26a3394541612eaaad2d5a4a48948914289d9e",
   "columns": [
    "Date[Year]",
    "Product[Color]",
@@ -3872,7 +3872,7 @@
   ]
  },
  "adv-fn-rollupgroup-summarizecolumns": {
-  "hash": "dae9ef0c463f9ba880a436660dae2d6161a30e80",
+  "hash": "d9297f58ad8e186d18e783cc958b89afffdbc602",
   "columns": [
    "Category[Category]",
    "Product[Color]",
@@ -3913,11 +3913,11 @@
   ]
  },
  "adv-fn-rollupissubtotal": {
-  "hash": "db75f66c3ee1f4c46f7de5254a0f150253b776e4",
+  "hash": "020b85b714e79a950f8f0c3bdc5f571baa33982f",
   "error": "Query (3, 26) ROLLUPISSUBTOTAL function can only be used on groupBy_ColumnName parameters of the ADDMISSINGITEMS function."
  },
  "adv-fn-round-halves": {
-  "hash": "05168371a22223b21a549f1efc9f2e80449e6ec2",
+  "hash": "f8c8129f7681c0bb032e24be475759ca560c8446",
   "columns": [
    "[2.5]",
    "[-2.5]",
@@ -3946,7 +3946,7 @@
   ]
  },
  "adv-fn-rownumber-ties": {
-  "hash": "40c6dffc545cc867c71fee97df0412680dbbe51c",
+  "hash": "7e7b6abc6797b1eece3f7893eb7841572acd6350",
   "columns": [
    "Product[Color]",
    "Product[Name]",
@@ -3986,7 +3986,7 @@
   ]
  },
  "adv-fn-sample": {
-  "hash": "357413387f0a66623169b22e87bb12ac53a50fa4",
+  "hash": "31658010ee0e179e315974b739613f99545d7da3",
   "columns": [
    "Sales[OrderDate]",
    "Sales[ShipDate]",
@@ -4023,7 +4023,7 @@
   ]
  },
  "adv-fn-sample-desc-two-keys": {
-  "hash": "e6e15a0fe2865620a965727df28ac4a2fa2e1fc7",
+  "hash": "2ee72974d715fc516a188098ac53f4d4c43c5f09",
   "columns": [
    "Product[ProductKey]",
    "Product[Name]",
@@ -4049,15 +4049,15 @@
   ]
  },
  "adv-fn-sample-zero-and-oversize": {
-  "hash": "6e0966a1b999113494f0911b057d43d1ae882ad7",
+  "hash": "c8fd06a3c6ad3d2a8b5021e19a67b4c57f142dc4",
   "error": "SAMPLE function can only be used with a non-negative sample size argument."
  },
  "adv-fn-search-not-found-error": {
-  "hash": "bb99aba147e0d35800183ca151a3c675ee8257e7",
+  "hash": "abac09efb796a59bfddcb8146fcea6aea329b662",
   "error": "Query (3, 19) The search Text provided to function 'SEARCH' could not be found in the given text."
  },
  "adv-fn-search-wildcards": {
-  "hash": "c99bb0e7447cc7949812b9936920304ea00a3b13",
+  "hash": "eecd44af1cb7b6f359eec1fcc698ec5625ae7952",
   "columns": [
    "[q]",
    "[star]",
@@ -4082,7 +4082,7 @@
   ]
  },
  "adv-fn-selectedvalue-alt": {
-  "hash": "67b82a953461893194ce2dd3bc3c609580c95af3",
+  "hash": "2a02f65b48e6ab55bc23107632c2b771ce83ed7e",
   "columns": [
    "[one]",
    "[many]",
@@ -4099,7 +4099,7 @@
   ]
  },
  "adv-fn-sign-abs-blank": {
-  "hash": "2e38b17b6056919e07b5a7019513b6393027817f",
+  "hash": "b4ed4df846f313647e888e03c37b7e05cad4bcf6",
   "columns": [
    "[sign b]",
    "[abs b]",
@@ -4118,7 +4118,7 @@
   ]
  },
  "adv-fn-slash-infinity": {
-  "hash": "82421ed01753b176f04e55139c93227964b5c6b9",
+  "hash": "e4746344895fb53242800f9c498d7e115cbae8bd",
   "columns": [
    "[pos]",
    "[neg]",
@@ -4137,7 +4137,7 @@
   ]
  },
  "adv-fn-sqrt-log-domain": {
-  "hash": "ad32a3760ea21580598c65244cce185234834fdb",
+  "hash": "24b08cfc57610b188fd17d24fb50d9c4cbdc1ccc",
   "columns": [
    "[sqrt-1]",
    "[ln0]",
@@ -4162,11 +4162,11 @@
   ]
  },
  "adv-fn-startofweek-date-column": {
-  "hash": "1fd0c4d239d752198d2f259da6f4fa0695c13443",
+  "hash": "3c3fe1c10c7f290fdf6f677562752e458050aa28",
   "error": "Query (3, 22) STARTOFWEEK's parameter 1 must be a calendar reference."
  },
  "adv-fn-startofyear-year-end": {
-  "hash": "ff666aef948ea0ed0f8813cd78d324ee5ea0c714",
+  "hash": "3e4f9e711a1aa93277b20b6d91b37e472c70ebfa",
   "columns": [
    "Date[Year]",
    "[start]",
@@ -4191,7 +4191,7 @@
   ]
  },
  "adv-fn-stdev-one-qty": {
-  "hash": "ce20ae05e4a37974add130c0aaac18c6ff70f022",
+  "hash": "0f746b2e0ce110884e723b80e4fb7428c2222877",
   "columns": [
    "[s]"
   ],
@@ -4202,7 +4202,7 @@
   ]
  },
  "adv-fn-stdev-small-p": {
-  "hash": "b95d4376050c82a36ac24a38a2818ff40e663a1e",
+  "hash": "d0538fc1c777ee07d9eba197fe55ac3be9647c28",
   "columns": [
    "[p]"
   ],
@@ -4213,15 +4213,15 @@
   ]
  },
  "adv-fn-stdev-small-s": {
-  "hash": "2267fd17c5bf5ebe5f3b2e2741edb2215eb9f239",
+  "hash": "882c6e3732dc56eb35fce9a4b8cf092a1bebe14c",
   "error": "A division by zero has been encountered."
  },
  "adv-fn-stdev-var-small": {
-  "hash": "2d8f21e245c2e3ad7e91c7a85e0158193118ab7b",
+  "hash": "318f4ca8e946812a3307614d7cb8b4876e3ec581",
   "error": "A division by zero has been encountered."
  },
  "adv-fn-substitute-edges": {
-  "hash": "264fdde6b44a6f684b381b6372b1ee500c8bb3ed",
+  "hash": "dc4169c4bce53b1b1aaed3c64d1016f61a128bca",
   "columns": [
    "[2nd]",
    "[9th]",
@@ -4244,7 +4244,7 @@
   ]
  },
  "adv-fn-substitute-instance-halves": {
-  "hash": "b26bf250958be3bb34c66c52262cde2a04ec1d8f",
+  "hash": "6950498d07bf2334c9e49b273f229e38c4d1fecf",
   "columns": [
    "[2.5]",
    "[1.4]",
@@ -4259,7 +4259,7 @@
   ]
  },
  "adv-fn-substitutewithindex": {
-  "hash": "2cf3ee409d821d7774360a05092a4319f4c54acd",
+  "hash": "c8d2400d352ad52edc8546de3455cb2846e945c2",
   "columns": [
    "Product[Name]",
    "[ColorIndex]"
@@ -4288,7 +4288,7 @@
   ]
  },
  "adv-fn-switch-blank-vs-zero": {
-  "hash": "e37952c7be7788679e261c573b11ad1730a7673e",
+  "hash": "42d7b7e7adce34b40a34f7809c7a28d26e63238c",
   "columns": [
    "[0 first]",
    "[empty]",
@@ -4303,7 +4303,7 @@
   ]
  },
  "adv-fn-switch-edges": {
-  "hash": "b51a0839a2c91495ae43ad6e1bcd55956e51e409",
+  "hash": "9c124b632b991cccb8d01f0214fb6aeb612f1112",
   "columns": [
    "[nomatch]",
    "[blank value]",
@@ -4320,7 +4320,7 @@
   ]
  },
  "adv-fn-tableof": {
-  "hash": "db894b455191f5371134cbc7e62b081013fce06e",
+  "hash": "df2fc8693f9b6b936ab8d995719bb40868b00966",
   "columns": [
    "[all]",
    "[red]",
@@ -4335,7 +4335,7 @@
   ]
  },
  "adv-fn-tableof-measure": {
-  "hash": "ad76d65341b3dd59e694fe231d23f1b436582282",
+  "hash": "432725f92c0462fbc7a023805dc98b0bc4bb39c7",
   "columns": [
    "[rows]",
    "[name]"
@@ -4348,7 +4348,7 @@
   ]
  },
  "adv-fn-text-column-aggregates": {
-  "hash": "62ada91c8c83c40e53c3832858985ff430e536d8",
+  "hash": "1089911a9b248227f654e69647eaac404e04232a",
   "columns": [
    "[count]",
    "[counta]",
@@ -4367,15 +4367,15 @@
   ]
  },
  "adv-fn-textcontains-no-index": {
-  "hash": "a74c434cdf9a99a960af246aea87e9dfa1f89b00",
+  "hash": "2df13070c6c28465df27fc308fa6798dc37ea1bd",
   "error": "Full-text search functions (TEXTCONTAINS, TEXTSIMILARITY) require model compatibility level 1708 or higher. The current model compatibility level is 1604. Upgrade the model, set the column's 'fullTextIndexingBehavior' property to 'Full', and refresh the model to build the index before retrying the query."
  },
  "adv-fn-time-overflow": {
-  "hash": "d79ba5487d43b0d759f61315f0f83d3fb85f4c80",
+  "hash": "6032e5e31fe084a643f7cfba6e17e608aa8eb13a",
   "error": "Query (3, 133) An argument of function 'TIME' has the wrong data type or the result is too large or too small."
  },
  "adv-fn-timevalue-datevalue-edges": {
-  "hash": "6df2e5f3326d7cebbff69648053106f7ddea42f8",
+  "hash": "c946e0b9078d97c2172e90b1407c3e19415d798f",
   "columns": [
    "[2400]",
    "[pm]",
@@ -4398,7 +4398,7 @@
   ]
  },
  "adv-fn-topn-no-order": {
-  "hash": "c9b9432b4ff1d0888ff165d6859e17e135aba3b3",
+  "hash": "82bc7e81f5fae3371a79203cc72dcdb120d72228",
   "columns": [
    "[n]"
   ],
@@ -4409,7 +4409,7 @@
   ]
  },
  "adv-fn-topn-ties-zero": {
-  "hash": "970380bbc24e6eb2e3039a8e8daa79816ce6c1e9",
+  "hash": "186753f9e8b0e2a6820df9c01eca1a4f3d1dbc4f",
   "columns": [
    "[ties]",
    "[zero]",
@@ -4426,11 +4426,11 @@
   ]
  },
  "adv-fn-totalwtd-date-column": {
-  "hash": "23a66de7f02801b4c889e48858b6c3ef74aa7482",
+  "hash": "fe0ab62b1a1cbf81cf282990a16d3b1eccb5b1d1",
   "error": "Query (3, 44) TOTALWTD's parameter 2 must be a calendar reference."
  },
  "adv-fn-totalytd-year-end": {
-  "hash": "f8c31ecc9f6e9ddc3278dc3b9f23d30b892d1c40",
+  "hash": "e9191676d959e422d3fb5de5b1e0d3a9ac5d219a",
   "columns": [
    "Date[Year]",
    "Date[Month]",
@@ -4610,7 +4610,7 @@
   ]
  },
  "adv-fn-treatas-blank": {
-  "hash": "6dba3ffaac1380aca29aa10256971c1a43b6b455",
+  "hash": "b8045899a74861a80c88f98ebaa573e2b35fe431",
   "columns": [
    "[blank]",
    "[missing]",
@@ -4625,7 +4625,7 @@
   ]
  },
  "adv-fn-trig-domain": {
-  "hash": "be94b169bfdb4300a3c40f2cd91ae3d56e19938e",
+  "hash": "2b3cdf52c9080f59c86a6bdb420c232d5ccf4eb6",
   "columns": [
    "[cot0]",
    "[acos2]",
@@ -4650,7 +4650,7 @@
   ]
  },
  "adv-fn-trim-edges": {
-  "hash": "b5aceaea2114c5b0a6a36b9569660f4107110c5f",
+  "hash": "ea3fe32b87c814b48e37cb017c0a4c277ac3c24a",
   "columns": [
    "[inner]",
    "[len]",
@@ -4671,7 +4671,7 @@
   ]
  },
  "adv-fn-unichar-unicode": {
-  "hash": "ce041738df0d0a9f689ba4c20d52e75d4b473011",
+  "hash": "d44076850017776fc1eadf1c90ea0e2c284e3ba1",
   "columns": [
    "[A]",
    "[euro]",
@@ -4696,7 +4696,7 @@
   ]
  },
  "adv-fn-union-types": {
-  "hash": "634ada274b9ae9bb9fc39ef1ed01e6cbe552b289",
+  "hash": "5b18b5fdad2cd7dd333afc57196b78ecdacd9164",
   "columns": [
    "[v]"
   ],
@@ -4713,7 +4713,7 @@
   ]
  },
  "adv-fn-upper-lower-unicode": {
-  "hash": "5782ba2ad3848db38c48190fd3d5f367f25dc708",
+  "hash": "1c3e1cb7b2a4196c7231a3109690db8b9ea8b1a1",
   "columns": [
    "[u]",
    "[l]",
@@ -4734,7 +4734,7 @@
   ]
  },
  "adv-fn-userculture": {
-  "hash": "2f92882851c10817fbd94cdab7fcaab5ba277b62",
+  "hash": "f4f23bda7d326a9351dad679ff7342bf79059589",
   "columns": [
    "[text]",
    "[has dash]"
@@ -4747,7 +4747,7 @@
   ]
  },
  "adv-fn-userobjectid": {
-  "hash": "f7cff3a1958968548f03a3b9a24baba527d9d797",
+  "hash": "47a65230d5f27b3d22fe8c82217b49f5b44272d0",
   "columns": [
    "[text]",
    "[nonempty]"
@@ -4760,7 +4760,7 @@
   ]
  },
  "adv-fn-value-edges": {
-  "hash": "d907f11d2c5e32f942329173bf1ec4cb89bd97ee",
+  "hash": "c9cf874574383b83a3e3ff7cbb9f81b703056233",
   "columns": [
    "[sep]",
    "[space]",
@@ -4787,7 +4787,7 @@
   ]
  },
  "adv-fn-value-empty": {
-  "hash": "92bc7595a8b55a34b557e4e1caa03f31700098f6",
+  "hash": "c6125f3d5432721164695d08ecb0c8647d411189",
   "columns": [
    "[empty]",
    "[blank]",
@@ -4802,31 +4802,31 @@
   ]
  },
  "adv-fn-var-one-amount-by-amount-year": {
-  "hash": "9b352c9280366efd7fb8005c8956d3656f25b520",
+  "hash": "1ef24c0d64de1f50aeef64c9d8bf1098d07fe13c",
   "error": "A division by zero has been encountered."
  },
  "adv-fn-var-one-amount-by-date": {
-  "hash": "c164178e83581192fb658cfb0d452fcdf7229c7d",
+  "hash": "c52eb516f8f16fe64c57263aac0304d154163430",
   "error": "A division by zero has been encountered."
  },
  "adv-fn-var-one-amount-by-orderdate": {
-  "hash": "ffcd5606a11452905056f085bbae7ffa0653fe6f",
+  "hash": "1cc113e03a2598577db8864555a1f4efb6651803",
   "error": "A division by zero has been encountered."
  },
  "adv-fn-var-one-amount-by-product-customer": {
-  "hash": "8be7fdad082d8b0a9faa5d3b4c01a22a171cb25b",
+  "hash": "6f47f9c74877d09c2fc391c711cdd64cb499a792",
   "error": "A division by zero has been encountered."
  },
  "adv-fn-var-one-amount-by-qty": {
-  "hash": "c123e0595693f10d39e32c9130b29110191b97c4",
+  "hash": "9ad150e91a1ffbff47ba8740d62d79cc20f8ccdd",
   "error": "A division by zero has been encountered."
  },
  "adv-fn-var-one-product": {
-  "hash": "5c9b6bdcaa80665b77de272dae7ad4c91990d729",
+  "hash": "a94daeef5a9ba3f2f8fff2a69b3247248aa4a307",
   "error": "A division by zero has been encountered."
  },
  "adv-fn-var-one-qty-by-product-customer": {
-  "hash": "67c49c1fcce219a942933c315257fcfa82f4155e",
+  "hash": "ea79323718627debd3e395e6fb97ae587f076723",
   "columns": [
    "[v]"
   ],
@@ -4837,7 +4837,7 @@
   ]
  },
  "adv-fn-var-one-qty-by-product-year": {
-  "hash": "e40df1fa9f3f5e68bc0b4a7232500491fdaf2623",
+  "hash": "04888ba212fa2282eb5cb13813871ef9ea6a9614",
   "columns": [
    "[v]"
   ],
@@ -4848,7 +4848,7 @@
   ]
  },
  "adv-fn-var-small-p": {
-  "hash": "297f593af7381f99520d78b9a5f993935d4c4899",
+  "hash": "421edd156258ec2241ec08ab385de10f916509c3",
   "columns": [
    "[varp]"
   ],
@@ -4859,7 +4859,7 @@
   ]
  },
  "adv-fn-var-small-s": {
-  "hash": "6c6267a7cbf7bccfa5d211b0c89b704818186346",
+  "hash": "80d88250f676dbd0678ecf94ac6fceb5ed501229",
   "columns": [
    "[vars]"
   ],
@@ -4870,7 +4870,7 @@
   ]
  },
  "adv-fn-varx-small-s": {
-  "hash": "3dc6af9bec810a4151fc3a11597cbf8adea4b6cc",
+  "hash": "d6529042a9da47d9c21bf8e39ac5a40b21c0ee0d",
   "columns": [
    "[varxs]"
   ],
@@ -4881,7 +4881,7 @@
   ]
  },
  "adv-fn-weekday-bad-type": {
-  "hash": "c4195a9cb0d26c8a9cbc11802145dd9621881d41",
+  "hash": "c718d2c71afc9319b59034d7cc9bbe4934ac6eb1",
   "columns": [
    "[x]"
   ],
@@ -4892,7 +4892,7 @@
   ]
  },
  "adv-fn-weekday-type-4": {
-  "hash": "898980e614c143a1a3a0bc9e16242fa3324321dd",
+  "hash": "e7b6459f339c749a00437090ee34b9c092c29abc",
   "columns": [
    "[x]"
   ],
@@ -4903,7 +4903,7 @@
   ]
  },
  "adv-fn-weekday-types": {
-  "hash": "232ebbf98ce94bdfda48793101fb8296bd0f1f90",
+  "hash": "e36b584d61c6ed94a957e67fe91efbab1042aa96",
   "columns": [
    "[Date]",
    "[t]",
@@ -4964,7 +4964,7 @@
   ]
  },
  "adv-fn-weekday-types-12-17": {
-  "hash": "6ffab59ae50e96bae1085964db3d063c9b365bec",
+  "hash": "589b1dfa59f4025e3f5e9332d809e864cf5b417a",
   "columns": [
    "[12]",
    "[13]",
@@ -4985,7 +4985,7 @@
   ]
  },
  "adv-fn-window-abs-rel": {
-  "hash": "845c709ae5aead67b175697c024b4126958f26eb",
+  "hash": "5deca2ac2f28892079ced2ba0013723a74686385",
   "columns": [
    "Date[Year]",
    "Date[Month]",
@@ -5060,7 +5060,7 @@
   ]
  },
  "adv-fn-xirr-no-sign-change": {
-  "hash": "bb039cdcfd90e6b0260e9146472f6b215b72b08d",
+  "hash": "93cdd39a45c9564d2e08cf961ba8703045fb5a60",
   "columns": [
    "[x]"
   ],
@@ -5071,7 +5071,7 @@
   ]
  },
  "adv-fn-xnpv-unsorted": {
-  "hash": "e57330cecf2d87c99cdcb1cd461cd12fcd4f06d4",
+  "hash": "40fed84795e3081498c535e9189f58f10f96cda3",
   "columns": [
    "[xnpv]",
    "[xirr]"
@@ -5084,7 +5084,7 @@
   ]
  },
  "adv-fn-yearfrac-bases": {
-  "hash": "515c21e46c5daa6ce8d1bae3b189371002a4dd42",
+  "hash": "7eed8c2fda093dddeed5aba60e56032b91335a44",
   "columns": [
    "[b0]",
    "[b1]",
@@ -5107,7 +5107,7 @@
   ]
  },
  "adv-fn-yieldmat": {
-  "hash": "1fde7bf9134a807415670f1b7cec5e319791e860",
+  "hash": "3ec2c7be924c7d9fe725f541d327404d3ec68f29",
   "columns": [
    "[y]"
   ],

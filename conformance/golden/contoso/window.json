@@ -1,6 +1,6 @@
 {
  "window-index-first": {
-  "hash": "bf5df6509e9da301a4e518b6eab2ee25a696efe1",
+  "hash": "d49ad7ef62daaaea6c8f625ada10d994b2805312",
   "columns": [
    "Product[Name]",
    "Product[Price]"
@@ -13,7 +13,7 @@
   ]
  },
  "window-index-last": {
-  "hash": "20284f4903faef14d96328b29929b5e720c117da",
+  "hash": "e3919c2c3330b5788dffab3fbbab2cf0fd1934fb",
   "columns": [
    "Product[Name]",
    "Product[Price]"
@@ -26,7 +26,7 @@
   ]
  },
  "window-index-partitionby-category": {
-  "hash": "43f4f0d18ed02661cdec9b3fafa2c29b5bd5ffc3",
+  "hash": "41851fae84306ea1bd71357968fceb2341104841",
   "columns": [
    "Product[Name]",
    "Product[CategoryKey]",
@@ -56,7 +56,7 @@
   ]
  },
  "window-index-partitionby-every-partition": {
-  "hash": "f23e4b9dde9ec4737e5b80b3ca3693a79a4b0c80",
+  "hash": "3c48061632a955d26bf6f31f021e6f2e2d1fbc10",
   "columns": [
    "Customer[Customer]",
    "Product[Name]",
@@ -86,7 +86,7 @@
   ]
  },
  "window-moving-sum-of-three": {
-  "hash": "cd6705cf3e81435ef2a323763358139156b23dea",
+  "hash": "8c9888dd5acaedf5e8fca1372633203d01c42d3d",
   "columns": [
    "Product[Price]",
    "[n]"
@@ -119,7 +119,7 @@
   ]
  },
  "window-offset-no-current-row": {
-  "hash": "3889a6cc35d5abf2c767d88875c8f4b3d5bb02fa",
+  "hash": "37f4c105f7f85febdb98831e65a95a269721f405",
   "columns": [
    "[prev]"
   ],
@@ -130,11 +130,11 @@
   ]
  },
  "window-offset-partitionby-related-column": {
-  "hash": "5aec3bc4074070f3403b101fecbd22b7bbf60f1c",
+  "hash": "69669f262ee29c7df906b8e6b2f30ffec6684941",
   "error": "Query (3, 171) PartitionBy column '<oii>Category</oii>' could not be found in OFFSET's Relation parameter."
  },
  "window-offset-previous-month": {
-  "hash": "1852ca037cef72f79898ab9c73e70859a215e033",
+  "hash": "b2ca130d2b2ee56dbc3e4c652c41388265d2d412",
   "columns": [
    "Date[Year]",
    "Date[Month]",
@@ -223,7 +223,7 @@
   ]
  },
  "window-rank-blanks-last": {
-  "hash": "e8fe57cf0dfbaa5c92af6cc551ec2e27b811903f",
+  "hash": "af502ba57352dc8d04ec77a1a16522e48196965e",
   "columns": [
    "Product[Name]",
    "[r]"
@@ -256,7 +256,7 @@
   ]
  },
  "window-rank-by-orderby-columns-only": {
-  "hash": "91c5dc291eb2a4553d334d94ddb1078a63e1371b",
+  "hash": "79507b3055a545aee06fdc5bd07b3d185bc18724",
   "columns": [
    "Product[Color]",
    "[r]"
@@ -273,7 +273,7 @@
   ]
  },
  "window-rank-no-relation-blank-row": {
-  "hash": "ed8aa59eba7fd7d767270e144074cfbed93b9c68",
+  "hash": "ed6e94cd16e1bddf542a01610ba14616f0790072",
   "columns": [
    "Customer[Customer]",
    "[r]"
@@ -306,7 +306,7 @@
   ]
  },
  "window-rank-orderby-added-partitionby-model-column": {
-  "hash": "b131df95672129918147db8d2e4940db1cdf3d09",
+  "hash": "f8e98a01ece15fca3da91df7a4ebbbb08ff925d8",
   "columns": [
    "Product[Name]",
    "[Band]",
@@ -353,7 +353,7 @@
   ]
  },
  "window-rank-rownumber": {
-  "hash": "a7cf47c73880e446c9b0f2b72f4429b5359b0a43",
+  "hash": "d2220e03a575ab3ab9f7dbd4d431186e31b5440f",
   "columns": [
    "Product[Name]",
    "[rank]",
@@ -393,7 +393,7 @@
   ]
  },
  "window-rank-table-variable-added-column": {
-  "hash": "1ae32c9dfacf2097b151b748f9e15a24288d6232",
+  "hash": "4071442e35421affa94af02f327400dcdb715a9b",
   "columns": [
    "Product[Name]",
    "[@s]",
@@ -433,7 +433,7 @@
   ]
  },
  "window-rankx-asc-blank-first": {
-  "hash": "a53f1d45ea52a2f8d3e4155c907e1845b3303af0",
+  "hash": "ef6d94abc14397a7a871a56453e44bf54c077533",
   "columns": [
    "Product[Name]",
    "[skip]",
@@ -473,7 +473,7 @@
   ]
  },
  "window-rankx-blank-and-zero-tie": {
-  "hash": "cf4dd21053f43225371dc74d2659bf5a6d9062da",
+  "hash": "4463a065e64c3be85fa86dbf0220a353e3c36d6c",
   "columns": [
    "Product[Name]",
    "[skip]",
@@ -513,7 +513,7 @@
   ]
  },
  "window-rankx-blank-ranked-last": {
-  "hash": "2427cbf05bb2e8b05c0c2007f9ed97691c1d38c3",
+  "hash": "d758adad1e0643b2210be504b4c4456fe2b629b9",
   "columns": [
    "Product[Name]",
    "[rank]"
@@ -546,7 +546,7 @@
   ]
  },
  "window-running-total-by-name": {
-  "hash": "e2ec7857c57188f89e0f2b31ca7fb0ae60fcd447",
+  "hash": "47498b53b55373955d225af9d2bee4d7c79fb0f5",
   "columns": [
    "Product[Name]",
    "[running]"
@@ -579,7 +579,7 @@
   ]
  },
  "window-whole-partition-once": {
-  "hash": "b5da34f4092eb166f322808a539e9dd6b7f89257",
+  "hash": "2ef6f4170f59560f04ef49e6b4e8b1bca62ea9dc",
   "columns": [
    "[n]"
   ],

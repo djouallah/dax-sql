@@ -1,10 +1,10 @@
 {
  "functions-and-text": {
-  "hash": "2d91c8f7689a4dbee7a3f7eaac835b6ee60d17f2",
+  "hash": "90886240d00bfc2f3ac62c4be388642240440054",
   "error": "Query (3, 26) Cannot convert value '<ccon>a</ccon>' of type Text to type True/False."
  },
  "functions-bitwise": {
-  "hash": "050ea9565b9492b0bbb8cadc1e72d23893a61d76",
+  "hash": "c7994379818e2a7eb83c318e7bf0ad5ff6a05745",
   "columns": [
    "[and]",
    "[or]",
@@ -25,7 +25,7 @@
   ]
  },
  "functions-bonds": {
-  "hash": "86d244abf7f17b683bc992bab2192f0d56d8c85d",
+  "hash": "e7b6139c2aecdcec4a50e18d4ce86215f15ae158",
   "columns": [
    "[price]",
    "[yield]",
@@ -54,7 +54,7 @@
   ]
  },
  "functions-combinatorics": {
-  "hash": "24490f989374d2b2487cacf91908bdd3268f4e9d",
+  "hash": "c6e325cbaf79446e6cf5ec9c02c6a00e8261f10e",
   "columns": [
    "[combin]",
    "[combina]",
@@ -73,7 +73,7 @@
   ]
  },
  "functions-define-function": {
-  "hash": "13f2c47bcf645827d3c3aa6470bfb6980e954cbf",
+  "hash": "0b8cb8ba7942551d24e7690582c00916be7fbde9",
   "columns": [
    "Category[Category]",
    "[Sales]",
@@ -93,7 +93,7 @@
   ]
  },
  "functions-depreciation": {
-  "hash": "265059d3e64d3600607f747deb0eee8e400f0fdd",
+  "hash": "1b51dc3b263c35286ab5d5ec92b9b9a8625ae67c",
   "columns": [
    "[sln]",
    "[syd]",
@@ -112,11 +112,11 @@
   ]
  },
  "functions-error-message": {
-  "hash": "f0bbfe7f86a738c47e8ea1c3fa37bf6da9cd5266",
+  "hash": "8cbab27dd744252b51ae2dfe3fffb818dc74ecec",
   "error": "Query (3, 19) <ccon>boom</ccon>"
  },
  "functions-evaluateandlog": {
-  "hash": "288e48d3ad482092da1a32ec58a56c68cc1965a8",
+  "hash": "716999d7c200f02bc0a230c9090dd1f30bd80840",
   "columns": [
    "Category[Category]",
    "[Sales]"
@@ -133,7 +133,7 @@
   ]
  },
  "functions-even-odd": {
-  "hash": "346a80ab72e7a0647fd45cd7669b969416813f1d",
+  "hash": "83bfb79b0755fdbc82098bbf3903e492a44b6932",
   "columns": [
    "[e1]",
    "[e2]",
@@ -166,7 +166,7 @@
   ]
  },
  "functions-fact-rept": {
-  "hash": "018d27a8c3cd55b7094af91a091e40a33faa69b6",
+  "hash": "483c75594931940a849fac4dfb0c0f9a6131cfb5",
   "columns": [
    "[f0]",
    "[f5]",
@@ -187,7 +187,7 @@
   ]
  },
  "functions-financial-loan": {
-  "hash": "d88cb6de4dbbebdcdc783c547b6a67da553e6267",
+  "hash": "b1a158e9f1be23800effd1ac8f310bc4b2bf3b88",
   "columns": [
    "[pmt]",
    "[ipmt]",
@@ -224,7 +224,7 @@
   ]
  },
  "functions-firstnonblankvalue-by-year": {
-  "hash": "64cb6da4478d16c2c52aea9d3c870e1817fc15f2",
+  "hash": "25fb8e1dda797c860f52f02d4d46abf4643106b2",
   "columns": [
    "Date[Year]",
    "[First Day Sales]",
@@ -244,7 +244,7 @@
   ]
  },
  "functions-geomean-by-category": {
-  "hash": "f92b97f018271d76907dcdf009e6a0736da7050c",
+  "hash": "ed002901367b447862c3af915ad73eca822496f1",
   "columns": [
    "Category[Category]",
    "[Geomean Price]",
@@ -269,7 +269,7 @@
   ]
  },
  "functions-isonorafter": {
-  "hash": "9850145c03954b821d07744f761c04bbc7582ece",
+  "hash": "ae746883b3760876eb17fb7b13c91e88acbda4bc",
   "columns": [
    "[Name]",
    "[Price]"
@@ -282,7 +282,7 @@
   ]
  },
  "functions-linestx": {
-  "hash": "7106134ab34a2083ba0918ddbd2d0055a7c249b6",
+  "hash": "0c47d4b36c11e05b65f3b26ff47e464cc036be88",
   "columns": [
    "[Slope]",
    "[Intercept]",
@@ -297,7 +297,7 @@
   ]
  },
  "functions-networkdays-yearfrac": {
-  "hash": "4ad50a4e7089bf33fc327da4dff85f626950066e",
+  "hash": "54fadd932604b254b108f3a7f28e0fbbc8bc4449",
   "columns": [
    "[Order]",
    "[Ship]",
@@ -350,7 +350,7 @@
   ]
  },
  "functions-normal-distribution": {
-  "hash": "040553d47c95f173d4c6ac79434666b02b552dc1",
+  "hash": "9ec8b0a9df701a96a87cab5f620ff37045b5ebf9",
   "columns": [
    "[norm]",
    "[normpdf]",
@@ -375,7 +375,7 @@
   ]
  },
  "functions-rank-eq": {
-  "hash": "113a5766c7afd7827515e9dfaa3bc0caaafebb82",
+  "hash": "414079f41c3764c9bd2edb2b94db4e8675783bee",
   "columns": [
    "Product[Name]",
    "[Price]",
@@ -422,7 +422,7 @@
   ]
  },
  "functions-replace": {
-  "hash": "8dcdd6da0ed45865d876466a828d729dac26f3ee",
+  "hash": "0860d63e2e3011bba0ccf4e21b75868fb6710fff",
   "columns": [
    "[a]",
    "[b]",
@@ -441,7 +441,7 @@
   ]
  },
  "functions-rollup-summarize": {
-  "hash": "172a42fa4956bf5ec04ff6b63e727e83cb124ae4",
+  "hash": "e685870ef16c76d83b650f61a4cda23b025490a2",
   "columns": [
    "Product[Color]",
    "[Sales]",
@@ -471,7 +471,7 @@
   ]
  },
  "functions-securities": {
-  "hash": "329a69909b010c05ae8ffd5f6ef56a19f1ec5819",
+  "hash": "4de81ef7b9c11afbc645cf1acc9f55d646d77b9c",
   "columns": [
    "[disc]",
    "[intrate]",
@@ -500,7 +500,7 @@
   ]
  },
  "functions-t-chisq-beta": {
-  "hash": "b0f6d5af89b715981b5fb547f3eee15b2a8ca997",
+  "hash": "c9732fa62f300a7a109b361fac82ad7a428e1396",
   "columns": [
    "[t]",
    "[t2]",
@@ -535,7 +535,7 @@
   ]
  },
  "functions-timevalue": {
-  "hash": "108f3c0eacf5f4a8ae8533bf25cfec3e766ab1c4",
+  "hash": "4ee55244095996ce725d19852f6cda0ba2dd1d34",
   "columns": [
    "[t]",
    "[pm]",
@@ -550,7 +550,7 @@
   ]
  },
  "functions-tocsv-tojson": {
-  "hash": "d428575d10746a45e60f35042d54bfbe52766d9b",
+  "hash": "3c54a75e44a81910fd532ed668cfe2833c31257e",
   "columns": [
    "[csv]",
    "[json]"
@@ -563,7 +563,7 @@
   ]
  },
  "functions-today-now": {
-  "hash": "ad69b733e3411430a1b27cc7c84f0eeef5622062",
+  "hash": "24820bb94412f7953633d97b8d5ecb8638c00cac",
   "columns": [
    "[t]",
    "[n]",
@@ -584,7 +584,7 @@
   ]
  },
  "functions-trigonometry": {
-  "hash": "471b13578b3b5b33efa0e5cec3ebc36150402ff9",
+  "hash": "2e88494d89607a0fc51514c488c91330d4e74d4c",
   "columns": [
    "[sin]",
    "[cos]",
@@ -631,7 +631,7 @@
   ]
  },
  "functions-trigonometry-by-product": {
-  "hash": "84b648aa32a9fa0c722384beb80ac5da301f8c63",
+  "hash": "1cbec9408cf477db4b7bd5431daa44cab8e17a35",
   "columns": [
    "[Product]",
    "[Sin]",
@@ -672,7 +672,7 @@
   ]
  },
  "functions-weeknum-types": {
-  "hash": "0c55cff0963387fbf467152eace1c0d96dc693d0",
+  "hash": "1e0dce6f251853ef3f7036d1f313d0397cf1fb2b",
   "columns": [
    "[Date]",
    "[w]",
@@ -1405,7 +1405,7 @@
   ]
  },
  "functions-xnpv-xirr": {
-  "hash": "e5aab4a56fa4cb82a8c3121035f6f4bce0be0686",
+  "hash": "2f20b95b4263eed8fe03ecc3839f18e0375e8de5",
   "columns": [
    "[xnpv]",
    "[xirr]"

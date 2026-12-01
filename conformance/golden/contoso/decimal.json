@@ -1,6 +1,6 @@
 {
  "decimal-allocation-sums-rounded-shares": {
-  "hash": "58d92e4f179a581bb93e67aadd7a6f6205da1c21",
+  "hash": "8f29f3664eb8a4facf91cd6db30acc7792cc751b",
   "columns": [
    "[a]"
   ],
@@ -11,7 +11,7 @@
   ]
  },
  "decimal-constant-if-branch-types": {
-  "hash": "b17ef2d6f33f4a52cad167a58cb81b114a807126",
+  "hash": "04430e35ab6b7090d2e4653d41949a1920f46124",
   "columns": [
    "[a]",
    "[b]"
@@ -24,7 +24,7 @@
   ]
  },
  "decimal-divide-multiply-by-number": {
-  "hash": "f5a6ca1648e42a5f9bc8f8b1eb0f6554e973d2a5",
+  "hash": "fb6b68358b7339b49b5f94b5b64360edecec8773",
   "columns": [
    "Product[Color]",
    "[d]",
@@ -57,7 +57,7 @@
   ]
  },
  "decimal-if-branches-decimal-divide": {
-  "hash": "94a7c92401d9a3cf45077dc00797c4414f4bb263",
+  "hash": "e56931e46b719a3eacd5943ecc7c2f5839b32bc8",
   "columns": [
    "Product[Color]",
    "[a]"
@@ -78,7 +78,7 @@
   ]
  },
  "decimal-round-max-var-divided": {
-  "hash": "f70c235d16c1e2f02363e069fbc4b1dae0366275",
+  "hash": "bbf54aff8a9f8d1429b5b9e381a72e698889f8f9",
   "columns": [
    "[r2]",
    "[r0]",
@@ -99,7 +99,7 @@
   ]
  },
  "decimal-tie-whole-vs-double-divisor": {
-  "hash": "d3de317531a58cd2d2ec2b3efedb7dd0196e2968",
+  "hash": "f136adc20d55eff14b1fc96527373ffe84acd32d",
   "columns": [
    "[w]",
    "[d]",
@@ -116,7 +116,7 @@
   ]
  },
  "decimal-two-decimals-divided": {
-  "hash": "408811d214586ac6ad2d0137f300db19f543e8f2",
+  "hash": "90e3b4581e08ecb858b66cdb6a9dbfba7c10dfb4",
   "columns": [
    "[s]",
    "[p]"

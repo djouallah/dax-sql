@@ -1,6 +1,6 @@
 {
  "dashboard-allduids": {
-  "hash": "a4b0dbc6242bf1ff1da9d6c94eb6cc5339d5a815",
+  "hash": "91c152bfff98b03306099d6ca617253c286bb2ec",
   "columns": [
    "[DUID]",
    "[Region]",
@@ -110,7 +110,7 @@
   ]
  },
  "dashboard-averageprice-1y-all": {
-  "hash": "e4b3114ad3507cffd37b71f9decfaeabce45f4f3",
+  "hash": "1c3f615493df5bc367f4b826d51a7142e5d8fa3c",
   "columns": [
    "[avg]"
   ],
@@ -121,7 +121,7 @@
   ]
  },
  "dashboard-averageprice-1y-sa1": {
-  "hash": "30bce7cdda414d0df57ee211444785356c5d0ad8",
+  "hash": "9cd9a52e78561de1e311678af0d173139fbfa708",
   "columns": [
    "[avg]"
   ],
@@ -132,7 +132,7 @@
   ]
  },
  "dashboard-averageprice-1y-solar-units": {
-  "hash": "04e8cf635380552f2500a6823fcda8e09031a5bc",
+  "hash": "2832c91084bad9a40d1d6d882c7c68eee04ed1fd",
   "columns": [
    "[avg]"
   ],
@@ -143,7 +143,7 @@
   ]
  },
  "dashboard-averageprice-1y-units": {
-  "hash": "3ec234816b2524ce191771da68ba53a5cb7119cd",
+  "hash": "ad7f0957f60079e310af2c21de050787e1a956b0",
   "columns": [
    "[avg]"
   ],
@@ -154,7 +154,7 @@
   ]
  },
  "dashboard-averageprice-1y-wind": {
-  "hash": "b6e3d65ca25d61a4f896f43b162ccf3e54fb5a2b",
+  "hash": "4423bcaffb675d87e9184cc0b002fd8d6d73cb76",
   "columns": [
    "[avg]"
   ],
@@ -165,7 +165,7 @@
   ]
  },
  "dashboard-averageprice-3d-all": {
-  "hash": "0ef919c1ab4f1028279cfcad24b2e59b92c32a22",
+  "hash": "a1cd859d906bd7effeeb0c2e55b84f723a27fedf",
   "columns": [
    "[avg]"
   ],
@@ -176,7 +176,7 @@
   ]
  },
  "dashboard-averageprice-3d-sa1": {
-  "hash": "b088053f7ff89583bdbf2530f0dae78c70d947e9",
+  "hash": "e47529fb954c589955df3cd96c5a7a5a104706b5",
   "columns": [
    "[avg]"
   ],
@@ -187,7 +187,7 @@
   ]
  },
  "dashboard-averageprice-3d-solar-units": {
-  "hash": "72219572cb592d9dc73a15df3eb0b340347d327d",
+  "hash": "0e39975999b39d5f3a237c67e0e50c27e44a6414",
   "columns": [
    "[avg]"
   ],
@@ -198,7 +198,7 @@
   ]
  },
  "dashboard-averageprice-3d-units": {
-  "hash": "c02d6b9180b4462eb04cf631197c8bd2d63aa028",
+  "hash": "d7a223ba6b3d3fb8c61117b29d4414c43052023a",
   "columns": [
    "[avg]"
   ],
@@ -209,7 +209,7 @@
   ]
  },
  "dashboard-averageprice-3d-wind": {
-  "hash": "881fa07b56ab6a39ae0645f211ddfc688eaf3211",
+  "hash": "6350143ca9e2a0c07269bf4485e7fafb830fe228",
   "columns": [
    "[avg]"
   ],
@@ -220,7 +220,7 @@
   ]
  },
  "dashboard-averages-fuel-1y-all": {
-  "hash": "6e537d306088eb5cb5b0f1f8ae442f4e7ba6b30d",
+  "hash": "a73478b84cbb2f5e1a3971667ec2c28c5714e0fb",
   "columns": [
    "[series]",
    "[avg]",
@@ -280,7 +280,7 @@
   ]
  },
  "dashboard-averages-fuel-1y-sa1": {
-  "hash": "d2a48923e0f4743370053227d04452f9c9ab9b91",
+  "hash": "1afda695168cb5dd651bc2666d093be3638b0799",
   "columns": [
    "[series]",
    "[avg]",
@@ -315,7 +315,7 @@
   ]
  },
  "dashboard-averages-fuel-1y-solar-units": {
-  "hash": "dfe798e8ac543545141163c47b8f79cc16af936d",
+  "hash": "a1f52803ef3f8e4664484a1e235f73a7e284a0c6",
   "columns": [
    "[series]",
    "[avg]",
@@ -324,7 +324,7 @@
   "rows": []
  },
  "dashboard-averages-fuel-1y-units": {
-  "hash": "67e966e8bea3447bc7b8e8a954c6b6ad9e0f9bea",
+  "hash": "2e341f4d2880c577aa422b1d1e34c41e07f1ff36",
   "columns": [
    "[series]",
    "[avg]",
@@ -344,7 +344,7 @@
   ]
  },
  "dashboard-averages-fuel-1y-wind": {
-  "hash": "d763b90a783f2f80d5a89a1f389f2ecfba774270",
+  "hash": "289798ed91b82b4cde8e03f9e8f783dbb02ab1cb",
   "columns": [
    "[series]",
    "[avg]",
@@ -359,7 +359,7 @@
   ]
  },
  "dashboard-averages-fuel-3d-all": {
-  "hash": "70d221ed11f7ef6f2d00904ba556c55d6c976725",
+  "hash": "84491f8a7d5d956a8a80b0191e18f523d286236b",
   "columns": [
    "[series]",
    "[avg]",
@@ -419,7 +419,7 @@
   ]
  },
  "dashboard-averages-fuel-3d-sa1": {
-  "hash": "54ac6af169c7828b13f7f14a7a378276f2e9e12e",
+  "hash": "83953a4f77c6716df09e37a25d27ecd0eb68aba1",
   "columns": [
    "[series]",
    "[avg]",
@@ -454,7 +454,7 @@
   ]
  },
  "dashboard-averages-fuel-3d-solar-units": {
-  "hash": "3ed57552c9e229c1fd76bd1703300151d82758ec",
+  "hash": "900bf570c5433ac9941ff00fa31ef919ad43de0d",
   "columns": [
    "[series]",
    "[avg]",
@@ -463,7 +463,7 @@
   "rows": []
  },
  "dashboard-averages-fuel-3d-units": {
-  "hash": "c48479bbecb4242d965b341789d8a6128e92ed2b",
+  "hash": "951fe84ee0a5be6f3f60da0a6edb0e3f368e5b46",
   "columns": [
    "[series]",
    "[avg]",
@@ -483,7 +483,7 @@
   ]
  },
  "dashboard-averages-fuel-3d-wind": {
-  "hash": "6250ff66f4ccf194346be871b6fcd2c063ed1c99",
+  "hash": "87a796055f15374ee39cfb74098dc8dde1b7cd3e",
   "columns": [
    "[series]",
    "[avg]",
@@ -498,7 +498,7 @@
   ]
  },
  "dashboard-averages-station-1y-all": {
-  "hash": "4735d14ebcc3021581c006ed8a27f777ae8ecd62",
+  "hash": "5b4760c834cccb3e87d988d13f2d4bae283656be",
   "columns": [
    "[series]",
    "[avg]",
@@ -588,7 +588,7 @@
   ]
  },
  "dashboard-averages-station-1y-sa1": {
-  "hash": "0db3c3b11603626eb1fc6a9b69782719fa1d2f03",
+  "hash": "3210f384aa2f0cfec2db95a70b048f4ea0c75dd8",
   "columns": [
    "[series]",
    "[avg]",
@@ -623,7 +623,7 @@
   ]
  },
  "dashboard-averages-station-1y-solar-units": {
-  "hash": "cc6e3a6d228fb07183c3e55ad0c66bed95521abc",
+  "hash": "71523fb59ce1c6ad0cb723e311aebd34d8d22966",
   "columns": [
    "[series]",
    "[avg]",
@@ -632,7 +632,7 @@
   "rows": []
  },
  "dashboard-averages-station-1y-units": {
-  "hash": "0c5c9cec7571af83c50e8be40565bc95cf00b7ca",
+  "hash": "cc1cc1b47c46abcb301e81f640834df813901fbf",
   "columns": [
    "[series]",
    "[avg]",
@@ -652,7 +652,7 @@
   ]
  },
  "dashboard-averages-station-1y-wind": {
-  "hash": "97b1abc833777789297067bf0108552a3d573165",
+  "hash": "66336b73678bc16a0f94698e440710f160ee296f",
   "columns": [
    "[series]",
    "[avg]",
@@ -672,7 +672,7 @@
   ]
  },
  "dashboard-averages-station-3d-all": {
-  "hash": "3ecee646d3df18fa1cc14ecf302a939beb796ccb",
+  "hash": "4343921f5ce95e90170b68eae015e1621d2f358f",
   "columns": [
    "[series]",
    "[avg]",
@@ -762,7 +762,7 @@
   ]
  },
  "dashboard-averages-station-3d-sa1": {
-  "hash": "cf62d3e97d7822ddcc00c249fa8bb166ed72cf93",
+  "hash": "82e74aaf3a5cacc9112be6470af605e22e3a8f5c",
   "columns": [
    "[series]",
    "[avg]",
@@ -797,7 +797,7 @@
   ]
  },
  "dashboard-averages-station-3d-solar-units": {
-  "hash": "311c5f7f7da00d3f6f4a4c38b42c46ad4e94eb07",
+  "hash": "d5893a957809ba1cfa61a67a0622b714100dc666",
   "columns": [
    "[series]",
    "[avg]",
@@ -806,7 +806,7 @@
   "rows": []
  },
  "dashboard-averages-station-3d-units": {
-  "hash": "10fe4a59fc248eba9964b7a1fea90fbc81aba8ff",
+  "hash": "cf835f40994e0125cc41306d092fc4d8181db2f3",
   "columns": [
    "[series]",
    "[avg]",
@@ -826,7 +826,7 @@
   ]
  },
  "dashboard-averages-station-3d-wind": {
-  "hash": "ec706deb121ab9092e6a667a657bc535a9c5d437",
+  "hash": "c6d4d185d3446d74fccaa52bf7891f12d47a0267",
   "columns": [
    "[series]",
    "[avg]",
@@ -846,7 +846,7 @@
   ]
  },
  "dashboard-batteryday-3d-all": {
-  "hash": "d24badd0fb8238ee2b2b4f0fbb7c55d076a5954b",
+  "hash": "27e77fa46727fe7980ea6fa69d39331466265517",
   "columns": [
    "fct_summary[time]",
    "[discharge]",
@@ -875,7 +875,7 @@
   ]
  },
  "dashboard-batteryday-3d-sa1": {
-  "hash": "67ab8c4ebfe66d8fba7f49ca403ca7cc7441dfd6",
+  "hash": "fbbf62d564431c7aed1880ecc2180884e254fa4e",
   "columns": [
    "fct_summary[time]",
    "[discharge]",
@@ -904,7 +904,7 @@
   ]
  },
  "dashboard-batteryday-3d-units": {
-  "hash": "37be59ae56500e11c7350c35fc9f0534b85f5ae4",
+  "hash": "05892d3f6aafc92e68203ce66a7b9d0dc481f34c",
   "columns": [
    "fct_summary[time]",
    "[discharge]",
@@ -933,7 +933,7 @@
   ]
  },
  "dashboard-batteryfleet-3d-all": {
-  "hash": "ddb607f1ed5a89fc190fe1f714c4de4452256840",
+  "hash": "2f954bf8b3c3b9a653d60797e2040831f110574e",
   "columns": [
    "[units]",
    "[mw]",
@@ -948,7 +948,7 @@
   ]
  },
  "dashboard-batteryfleet-3d-sa1": {
-  "hash": "2bb4678e00e7d890648d03cb17216945f130774f",
+  "hash": "7208922e09da321d49e9a8d941fcc6b51d14f96a",
   "columns": [
    "[units]",
    "[mw]",
@@ -963,7 +963,7 @@
   ]
  },
  "dashboard-batteryfleet-3d-units": {
-  "hash": "f565a24d88bc1deb2ef928c6fd617ce25cfaa216",
+  "hash": "eccb7cb5a687adc0543183ecb799a70ad357d897",
   "columns": [
    "[units]",
    "[mw]",
@@ -978,7 +978,7 @@
   ]
  },
  "dashboard-batteryspread-3d-all": {
-  "hash": "22fde28bbb41744d037c09b632f241ecff5dc0ae",
+  "hash": "a6e30c51aa0dfd91545636dcca88344b3bfc03cb",
   "columns": [
    "[sold]",
    "[bought]",
@@ -993,7 +993,7 @@
   ]
  },
  "dashboard-batteryspread-3d-sa1": {
-  "hash": "6ec614944a60b66b797a6e4452c9da9bbd5ef55d",
+  "hash": "bdcc621255d4e7f6b41a57d84cfd35476998c762",
   "columns": [
    "[sold]",
    "[bought]",
@@ -1008,7 +1008,7 @@
   ]
  },
  "dashboard-batteryspread-3d-units": {
-  "hash": "d47d58252e60aea9ab494ae439d9f86bc72204db",
+  "hash": "259a02d4cf3e11b08649d544cd9a279a06f42e0f",
   "columns": [
    "[sold]",
    "[bought]",
@@ -1023,7 +1023,7 @@
   ]
  },
  "dashboard-capacityfactor-1y-all": {
-  "hash": "f4b08f79b2f03b7eaf942eb2ed3640f097c9374e",
+  "hash": "23696e994f7f014a4d511d96f9c708dc6945277c",
   "columns": [
    "[fuel]",
    "[DUID]",
@@ -1172,7 +1172,7 @@
   ]
  },
  "dashboard-capacityfactor-1y-sa1": {
-  "hash": "4e2e57e6eef5755590907e742c2230061ee232c3",
+  "hash": "767db3736c911e097e91de085b4e45182c62e805",
   "columns": [
    "[fuel]",
    "[DUID]",
@@ -1233,7 +1233,7 @@
   ]
  },
  "dashboard-capacityfactor-1y-solar-units": {
-  "hash": "3f31049964ee37a3b85c6962c503b59903df8b8c",
+  "hash": "df50f385813f7c49b69a1dcaf9259dbae951131c",
   "columns": [
    "[fuel]",
    "[DUID]",
@@ -1245,7 +1245,7 @@
   "rows": []
  },
  "dashboard-capacityfactor-1y-units": {
-  "hash": "d2d6454de8456bf7536f53793f92cf1adcb2daaf",
+  "hash": "c7923250c9e74329563a6f4aaa508c5f5518a27a",
   "columns": [
    "[fuel]",
    "[DUID]",
@@ -1274,7 +1274,7 @@
   ]
  },
  "dashboard-capacityfactor-1y-wind": {
-  "hash": "74211abc0682c37b20d91e5f86030df30cc84b46",
+  "hash": "c58f2a08e0940d5e6fbc7826f95f13add6207c5d",
   "columns": [
    "[fuel]",
    "[DUID]",
@@ -1311,7 +1311,7 @@
   ]
  },
  "dashboard-capacityfactor-3d-all": {
-  "hash": "b431dc2b9b32ebcd824de97a441681be083e59a4",
+  "hash": "41c2bdd351346076b8c5c3ac0b2d591ec3dd5b41",
   "columns": [
    "[fuel]",
    "[DUID]",
@@ -1460,7 +1460,7 @@
   ]
  },
  "dashboard-capacityfactor-3d-sa1": {
-  "hash": "06423012ae412a3c236ed8158c054e527bf5091d",
+  "hash": "25eba0ab86b09b820e518f1fcfbb0e0797c254ac",
   "columns": [
    "[fuel]",
    "[DUID]",
@@ -1521,7 +1521,7 @@
   ]
  },
  "dashboard-capacityfactor-3d-solar-units": {
-  "hash": "44e8b8dc4459b072ef7b930b9becdce861f18be0",
+  "hash": "9e3f5a521542c3e4260e72ec0d4ab112eb21f683",
   "columns": [
    "[fuel]",
    "[DUID]",
@@ -1533,7 +1533,7 @@
   "rows": []
  },
  "dashboard-capacityfactor-3d-units": {
-  "hash": "101db9f4a0b94618d7c5915674a750b450d64305",
+  "hash": "b59305813a7f84d2a94f96ae76c16f22a2382f7b",
   "columns": [
    "[fuel]",
    "[DUID]",
@@ -1562,7 +1562,7 @@
   ]
  },
  "dashboard-capacityfactor-3d-wind": {
-  "hash": "7bd25dcce0a05931e01ddf6b9fd90ae424b0ac68",
+  "hash": "0a520fe7a7d0270a18c1d0a8b8d0aa85894deaa1",
   "columns": [
    "[fuel]",
    "[DUID]",
@@ -1599,7 +1599,7 @@
   ]
  },
  "dashboard-capture-1y-all": {
-  "hash": "29a0007c5d6ac36f7cf43a2ff7941d78067b00bb",
+  "hash": "7512f8c45954d799f9c39258b63661aa03f260ad",
   "columns": [
    "[fuel]",
    "[capture]",
@@ -1646,7 +1646,7 @@
   ]
  },
  "dashboard-capture-1y-sa1": {
-  "hash": "914857def199be27438181aebe5de8f34aa4569d",
+  "hash": "70b0a1bea7d7d4b340600d0fc91072039d3fa34a",
   "columns": [
    "[fuel]",
    "[capture]",
@@ -1681,7 +1681,7 @@
   ]
  },
  "dashboard-capture-1y-units": {
-  "hash": "19af2bd1f63657a92141e71adf54c9b9a2aa469c",
+  "hash": "c55b9aa2714eb85f1417c468084d8ecfc3596acb",
   "columns": [
    "[fuel]",
    "[capture]",
@@ -1698,7 +1698,7 @@
   ]
  },
  "dashboard-capture-3d-all": {
-  "hash": "8df1070f2cd3a8ee0fb9fd3de3eac94cb91c1a87",
+  "hash": "bd62f04387afc4bf389835e44283ef64e093c545",
   "columns": [
    "[fuel]",
    "[capture]",
@@ -1745,7 +1745,7 @@
   ]
  },
  "dashboard-capture-3d-sa1": {
-  "hash": "85af1a27b32a43e9cb4ee6f45f25929039fb2034",
+  "hash": "6853316eff8b5851a29b89e0003989f1868c67a2",
   "columns": [
    "[fuel]",
    "[capture]",
@@ -1780,7 +1780,7 @@
   ]
  },
  "dashboard-capture-3d-units": {
-  "hash": "e5b09ba7d784cd6b419d4d808b43dc66ca07144b",
+  "hash": "39a510b492c1066891f910cb25af2c62d25ea95a",
   "columns": [
    "[fuel]",
    "[capture]",
@@ -1797,7 +1797,7 @@
   ]
  },
  "dashboard-changeemissions-3d-all": {
-  "hash": "df7981b6f32f8ca6ae3a92cd7c74cb0493c93c87",
+  "hash": "9b30f074cbe0dff81df589e4bc7f1db134f5f6a4",
   "columns": [
    "[v]"
   ],
@@ -1808,7 +1808,7 @@
   ]
  },
  "dashboard-changeemissions-3d-sa1": {
-  "hash": "8727a611074e3b5df7fb2b89f2eacaff1ab5e60a",
+  "hash": "8f6c6d62ce0cea6883e9f15ef8b115d35a3fd79b",
   "columns": [
    "[v]"
   ],
@@ -1819,7 +1819,7 @@
   ]
  },
  "dashboard-changeemissions-3d-solar-units": {
-  "hash": "b6c2e74efe0efa6eb0a79bbff164a3f8769e5dda",
+  "hash": "d75983ea92dee7d5b76bdf563edc761bd2f6e8dd",
   "columns": [
    "[v]"
   ],
@@ -1830,7 +1830,7 @@
   ]
  },
  "dashboard-changeemissions-3d-units": {
-  "hash": "718d03039e6372b14935469fb902eccf089129e6",
+  "hash": "2175ad0086607631d0447e7244539519c73c1be3",
   "columns": [
    "[v]"
   ],
@@ -1841,7 +1841,7 @@
   ]
  },
  "dashboard-changeemissions-3d-wind": {
-  "hash": "e54d31fda1b8aa5cefc22ed68cc2890a78aca628",
+  "hash": "5f5a998a1eed4fde240c69dc4938e29a5bb1dd41",
   "columns": [
    "[v]"
   ],
@@ -1852,7 +1852,7 @@
   ]
  },
  "dashboard-changegeneration-3d-all": {
-  "hash": "4165c5abec5386858dbe3fb3301b0a1d175a1e48",
+  "hash": "af91dd45f749d726c14d7e6ccbf911dca33027c3",
   "columns": [
    "[v]"
   ],
@@ -1863,7 +1863,7 @@
   ]
  },
  "dashboard-changegeneration-3d-sa1": {
-  "hash": "615308a59fa1fb9624be4a488b0c3eab433ae383",
+  "hash": "626b528c5647f5bd7128e4c955a0172197ecb44d",
   "columns": [
    "[v]"
   ],
@@ -1874,7 +1874,7 @@
   ]
  },
  "dashboard-changegeneration-3d-solar-units": {
-  "hash": "a6b6670527d1527f00232532b7e593e2dbbc4e34",
+  "hash": "e1979b3274a05a862c514b88361faa011e379bdd",
   "columns": [
    "[v]"
   ],
@@ -1885,7 +1885,7 @@
   ]
  },
  "dashboard-changegeneration-3d-units": {
-  "hash": "27260cc78ea9dd4168a08ff9310514d5e7752a52",
+  "hash": "ffeb1ed81357c676d8bbde8c5026dde6fbc0cb68",
   "columns": [
    "[v]"
   ],
@@ -1896,7 +1896,7 @@
   ]
  },
  "dashboard-changegeneration-3d-wind": {
-  "hash": "58b5be5eaacd7d12159029ed9ef8295b2887902e",
+  "hash": "6c2c2cead5ef615fec702c38fcad0d8d5d90634b",
   "columns": [
    "[v]"
   ],
@@ -1907,7 +1907,7 @@
   ]
  },
  "dashboard-changeprice-3d-all": {
-  "hash": "4c6855a60ec3b8aab2b318ed7185749e65e48ff0",
+  "hash": "345781a78c1352d5b7d17cdeb23c82b80ed11c5c",
   "columns": [
    "[v]"
   ],
@@ -1918,7 +1918,7 @@
   ]
  },
  "dashboard-changeprice-3d-sa1": {
-  "hash": "ec70c85a6dd3a969b313e9b0ea54d72f71c881f3",
+  "hash": "19686c71ead618a6bbd7754d1e43e76e07939aef",
   "columns": [
    "[v]"
   ],
@@ -1929,7 +1929,7 @@
   ]
  },
  "dashboard-changeprice-3d-solar-units": {
-  "hash": "7af32398b83277f6d368f35b3e83e76000122e85",
+  "hash": "75c59eba66478a1ff1da54a532ec5765f94af01c",
   "columns": [
    "[v]"
   ],
@@ -1940,7 +1940,7 @@
   ]
  },
  "dashboard-changeprice-3d-units": {
-  "hash": "8bc74c7f10059a3b2793b1dbe29987e428b162cc",
+  "hash": "1fac0097b93ce6096bf90772d9dc5c4da7d2eaa3",
   "columns": [
    "[v]"
   ],
@@ -1951,7 +1951,7 @@
   ]
  },
  "dashboard-changeprice-3d-wind": {
-  "hash": "8047f1ce827dc35cacf9707a3c14b1ae2b9ffedd",
+  "hash": "07705333c7dceb4ca48453ca577b3c802bdaf1d4",
   "columns": [
    "[v]"
   ],
@@ -1962,7 +1962,7 @@
   ]
  },
  "dashboard-changerenewables-3d-all": {
-  "hash": "68d1339bfa5a0d0e1457127be05b161a9c6448dc",
+  "hash": "a821f466af34cef3c8164c79aa48f498dd9d51aa",
   "columns": [
    "[v]"
   ],
@@ -1973,7 +1973,7 @@
   ]
  },
  "dashboard-changerenewables-3d-sa1": {
-  "hash": "1b55aed36fa445b65e437fbd9ef8a0827f8f00b6",
+  "hash": "c9d4829680c65e0a937ebad9bcfcf242f361045c",
   "columns": [
    "[v]"
   ],
@@ -1984,7 +1984,7 @@
   ]
  },
  "dashboard-changerenewables-3d-units": {
-  "hash": "21c399544b2352f74e1ec6eea2d7453f201ce165",
+  "hash": "957aa0bcb162b68ced542cf48f87b6eef989eedc",
   "columns": [
    "[v]"
   ],
@@ -1995,7 +1995,7 @@
   ]
  },
  "dashboard-curtailedfarms-3d-all": {
-  "hash": "70b3658cca2c584b37a44931ba28b17943bf4a89",
+  "hash": "b7922a7173915b16d5f0484772e5f5afe52500c6",
   "columns": [
    "[DUID]",
    "[fuel]",
@@ -2035,7 +2035,7 @@
   ]
  },
  "dashboard-curtailedfarms-3d-sa1": {
-  "hash": "dc06b3a9c91842981fb7b82bd570fe8b271bf09c",
+  "hash": "53bc8d524a138ee5d3487563cdb41f50221aab56",
   "columns": [
    "[DUID]",
    "[fuel]",
@@ -2054,7 +2054,7 @@
   ]
  },
  "dashboard-curtailedfarms-3d-units": {
-  "hash": "12ea0fbfc301da5455feda19654eac994a63c5a7",
+  "hash": "f4582a7a6ad15e644fcb336bdb09031441777259",
   "columns": [
    "[DUID]",
    "[fuel]",
@@ -2073,7 +2073,7 @@
   ]
  },
  "dashboard-curtailedfarms-3d-wind": {
-  "hash": "00fdc3be982f61d312b13bc8a7dfe613e6fb9174",
+  "hash": "78e299c2639483d380fe5a3273c1328a331cc9bd",
   "columns": [
    "[DUID]",
    "[fuel]",
@@ -2099,7 +2099,7 @@
   ]
  },
  "dashboard-curtailment-1y-all": {
-  "hash": "5845d31f7d85b99eb90a45318761c0ddd44d5db2",
+  "hash": "36407a492c9fe57f55c723a0c48844729fad5281",
   "columns": [
    "dim_calendar[year]",
    "dim_calendar[month]",
@@ -2144,7 +2144,7 @@
   ]
  },
  "dashboard-curtailment-1y-sa1": {
-  "hash": "fc9e3b76a4c201ee3848178b87bfd0baa810802d",
+  "hash": "efc55982061e4d1f9639301029dad5b8f30dae91",
   "columns": [
    "dim_calendar[year]",
    "dim_calendar[month]",
@@ -2173,7 +2173,7 @@
   ]
  },
  "dashboard-curtailment-1y-units": {
-  "hash": "5b6c64baf6275cf1507c66e37ed9497beea95aa6",
+  "hash": "41ca65db4d1b49276b5c1c72ce64acc8459ceec6",
   "columns": [
    "[year]",
    "[month]",
@@ -2202,7 +2202,7 @@
   ]
  },
  "dashboard-curtailment-1y-wind": {
-  "hash": "45f521cabeac25a8a2856d662512ce56a1e6356e",
+  "hash": "2c3d56f24fdfe6a85dcc4551f5e1a6e60e758b4a",
   "columns": [
    "dim_calendar[year]",
    "dim_calendar[month]",
@@ -2231,7 +2231,7 @@
   ]
  },
  "dashboard-curtailment-3d-all": {
-  "hash": "35a99ee821d1277c253755bb85bab875e5eea69e",
+  "hash": "7f5178bdeb66cef06290656c16151e8e27f72844",
   "columns": [
    "dim_calendar[date]",
    "fct_curtailment_region[fuel]",
@@ -2285,7 +2285,7 @@
   ]
  },
  "dashboard-curtailment-3d-sa1": {
-  "hash": "465cdba1c83c7e00e10642c200d0da6f2e7eca86",
+  "hash": "e958c8aa7d101d755398df35c6fd4eade7ab07f5",
   "columns": [
    "dim_calendar[date]",
    "fct_curtailment_region[fuel]",
@@ -2318,7 +2318,7 @@
   ]
  },
  "dashboard-curtailment-3d-units": {
-  "hash": "5da62bc7f7d6c0a2213c2280416e9275895215aa",
+  "hash": "025eced3ca8e0b59c1211a79b061b4b4f254b5e1",
   "columns": [
    "[date]",
    "[fuel]",
@@ -2351,7 +2351,7 @@
   ]
  },
  "dashboard-curtailment-3d-wind": {
-  "hash": "9df554331f77955b6af34ed982fdfa86a44c0ef9",
+  "hash": "e58d5e7192c61e364a29678e26e980dde0b73dc7",
   "columns": [
    "dim_calendar[date]",
    "fct_curtailment_region[fuel]",
@@ -2384,7 +2384,7 @@
   ]
  },
  "dashboard-curtailmentlastday": {
-  "hash": "b9299313d069395d5c4a438470a3fb0621305fd8",
+  "hash": "aca589b91a89c52b0d5919b42f478ae23a7197d4",
   "columns": [
    "[d]"
   ],
@@ -2395,7 +2395,7 @@
   ]
  },
  "dashboard-curtailmenttotal-3d-all": {
-  "hash": "f452aec8cebc7661e8e6e444c9782464133b3975",
+  "hash": "7167bcd03dd3381171dfaf09e320abefb0bf4b53",
   "columns": [
    "[cur]",
    "[rate]"
@@ -2408,7 +2408,7 @@
   ]
  },
  "dashboard-curtailmenttotal-3d-sa1": {
-  "hash": "f28f9324b67c183d79e128b697cb8e183663b1fc",
+  "hash": "d239746ba62cea00bfad397f7a68adc34851bee7",
   "columns": [
    "[cur]",
    "[rate]"
@@ -2421,7 +2421,7 @@
   ]
  },
  "dashboard-curtailmenttotal-3d-units": {
-  "hash": "dbb10e00fe62b5589ae7986d57093fa29537f1aa",
+  "hash": "9cbb2e33bad0f13905775e1342d265424945aa12",
   "columns": [
    "[cur]",
    "[rate]"
@@ -2434,7 +2434,7 @@
   ]
  },
  "dashboard-curtailmenttotal-3d-wind": {
-  "hash": "b09c9b20850f0d4abb80ce990a962cd19e4bb6bf",
+  "hash": "3b9579ba294540165d3480965e87ed286b1a7f90",
   "columns": [
    "[cur]",
    "[rate]"
@@ -2447,7 +2447,7 @@
   ]
  },
  "dashboard-cutoff": {
-  "hash": "b05124bf19750b3077bdbe9667e225148a5e2713",
+  "hash": "2930a588adec304d4db74330da6be7f64b9cd857",
   "columns": [
    "[date]",
    "[time]"
@@ -2460,7 +2460,7 @@
   ]
  },
  "dashboard-demand-1y-all": {
-  "hash": "a6c08c00491325d04afb99717482f0ec11c8c4ce",
+  "hash": "c1725f0663bb309489deec8f97d3c13a3206ceca",
   "columns": [
    "dim_calendar[date]",
    "[demand]"
@@ -2529,7 +2529,7 @@
   ]
  },
  "dashboard-demand-1y-sa1": {
-  "hash": "0c129a50510100aa236115e53b036339ee111fd5",
+  "hash": "e7b8f287e595a0eb95259b5924c9cb99cda01710",
   "columns": [
    "dim_calendar[date]",
    "[demand]"
@@ -2598,7 +2598,7 @@
   ]
  },
  "dashboard-demand-3d-all": {
-  "hash": "4612cc51b9e7ffe6ba15bb1d004e87ba0bb4dfef",
+  "hash": "5c1da8cba89475441bce2463e4194f63b44a53b3",
   "columns": [
    "dim_calendar[date]",
    "dim_time[time]",
@@ -2653,7 +2653,7 @@
   ]
  },
  "dashboard-demand-3d-sa1": {
-  "hash": "763ffe7ecaf53d8c974322bb791c7aef95e6d376",
+  "hash": "da6d3677ddee6f97ed9d891e598648a00dc66614",
   "columns": [
    "dim_calendar[date]",
    "dim_time[time]",
@@ -2708,7 +2708,7 @@
   ]
  },
  "dashboard-demandpeak-1y-all": {
-  "hash": "22c253376c72156f327a967bf53112ad9dc5d60a",
+  "hash": "0bd73e161ce83b666a921e4e466c7890af0c3714",
   "columns": [
    "dim_calendar[date]",
    "[demand]"
@@ -2721,7 +2721,7 @@
   ]
  },
  "dashboard-demandpeak-1y-sa1": {
-  "hash": "cdd6265aa8332d9636348feafc7182b124d0c18f",
+  "hash": "d14da6a6451b0dff156b090693ddcef47c4b4e9a",
   "columns": [
    "dim_calendar[date]",
    "[demand]"
@@ -2734,7 +2734,7 @@
   ]
  },
  "dashboard-demandpeak-3d-all": {
-  "hash": "0c99dd47b87ad81c6f8204fef8e58ee0e34942ce",
+  "hash": "f17bf0cf51be538b787c79319703bf734ebc2fba",
   "columns": [
    "dim_calendar[date]",
    "dim_time[time]",
@@ -2749,7 +2749,7 @@
   ]
  },
  "dashboard-demandpeak-3d-sa1": {
-  "hash": "0e4f977335c5716b740d5858fafacd2be9712ead",
+  "hash": "b17b50d985f992972877f4408c3298814b88a4ed",
   "columns": [
    "dim_calendar[date]",
    "dim_time[time]",
@@ -2764,7 +2764,7 @@
   ]
  },
  "dashboard-emissions-1y-all": {
-  "hash": "a8eec1df9cfa8c2293e67146f3d87a6d8adf4bc4",
+  "hash": "60cc248f9f2931e9c7ed33396f649b5c6a0dc25b",
   "columns": [
    "dim_calendar[date]",
    "[all]",
@@ -2871,7 +2871,7 @@
   ]
  },
  "dashboard-emissions-1y-sa1": {
-  "hash": "3f5f4804ce16b36594bb2f5f7db2886561727f17",
+  "hash": "14680cc95a76e6860136fbf46e7d329d1e7de572",
   "columns": [
    "dim_calendar[date]",
    "[all]",
@@ -2978,7 +2978,7 @@
   ]
  },
  "dashboard-emissions-1y-units": {
-  "hash": "0ad46679f3f3db92cd56353159e4e2da56c76fcc",
+  "hash": "284aad4b1f4de06a8ae39d926efdc770fa84d68b",
   "columns": [
    "dim_calendar[date]",
    "[all]",
@@ -3085,7 +3085,7 @@
   ]
  },
  "dashboard-emissions-1y-wind": {
-  "hash": "16265d9a99ee681c9e9e771871927969eb6cc175",
+  "hash": "4c2d3d882620c787c7513cf58a19a64002660e76",
   "columns": [
    "dim_calendar[date]",
    "[all]",
@@ -3192,7 +3192,7 @@
   ]
  },
  "dashboard-emissions-3d-all": {
-  "hash": "314b8a21d0d414af114aaef625e623179a2236f3",
+  "hash": "fde71d565ade1ebded23a4cbe2ba6b93dc3a37dd",
   "columns": [
    "fct_summary[date]",
    "fct_summary[time]",
@@ -3274,7 +3274,7 @@
   ]
  },
  "dashboard-emissions-3d-sa1": {
-  "hash": "efc9af8b6be83b6c8cbd5d86dcc2c27f27d74b7d",
+  "hash": "0c1d06c2c74a923320a3baabc9e24cbac84dd142",
   "columns": [
    "fct_summary[date]",
    "fct_summary[time]",
@@ -3356,7 +3356,7 @@
   ]
  },
  "dashboard-emissions-3d-units": {
-  "hash": "560f7dc402736020544124848b4d07091151f6d3",
+  "hash": "247b8b15c6db27e800eac934c2f0c245ddcb3c01",
   "columns": [
    "fct_summary[date]",
    "fct_summary[time]",
@@ -3438,7 +3438,7 @@
   ]
  },
  "dashboard-emissions-3d-wind": {
-  "hash": "349b5dfcf027450222948da499e74e6d83539ca3",
+  "hash": "8c5a7ad1235ad88eccdb80a84cf63416e375e5ab",
   "columns": [
    "fct_summary[date]",
    "fct_summary[time]",
@@ -3520,7 +3520,7 @@
   ]
  },
  "dashboard-flowgens-3d-all": {
-  "hash": "dfe2608fa81f1b275abfcc102180fec69f60182a",
+  "hash": "707ba6b2a8dab9af14329f5a4e5a521255d8f32f",
   "columns": [
    "fct_summary[time]",
    "fct_summary[DUID]",
@@ -3680,7 +3680,7 @@
   ]
  },
  "dashboard-flowgens-3d-sa1": {
-  "hash": "b5b834087655c34781b587ca7c01ab2572ddcfe8",
+  "hash": "973d99c53cbc4c353324c998f4d2e43308e13d17",
   "columns": [
    "fct_summary[time]",
    "fct_summary[DUID]",
@@ -3730,7 +3730,7 @@
   ]
  },
  "dashboard-flownow-3d-all": {
-  "hash": "f957519a6df0b24905d96201df46c85f921a0ee3",
+  "hash": "21983756efb5824f5a6786d2ddfbf61bf8da77ea",
   "columns": [
    "fct_summary[time]",
    "[mw]",
@@ -3755,7 +3755,7 @@
   ]
  },
  "dashboard-flownow-3d-sa1": {
-  "hash": "7cdf0a2aef87412a8fd15598fb2f9c18fa0dc214",
+  "hash": "58ce0cc753a6a0cb89b4905c76e10c5e2ae605a1",
   "columns": [
    "fct_summary[time]",
    "[mw]",
@@ -3780,7 +3780,7 @@
   ]
  },
  "dashboard-flowprices-3d-all": {
-  "hash": "c5c16ac2baf970054211d7103054d7f1ae455f34",
+  "hash": "71e131dd86788c23580264cca667c6cb35b5944e",
   "columns": [
    "[region]",
    "[date]",
@@ -4107,7 +4107,7 @@
   ]
  },
  "dashboard-flows-3d-all": {
-  "hash": "69218dd634c9128f32c97fd9a7aa9470d97030f3",
+  "hash": "f784d2158743fd8b55225982e021e3b558c50ccf",
   "columns": [
    "[id]",
    "[date]",
@@ -4662,7 +4662,7 @@
   ]
  },
  "dashboard-flows-3d-sa1": {
-  "hash": "5ae72aecbf68b78efa90eb7bcf6a5fa77f48f14d",
+  "hash": "c80cf4a28bafeba3d3d3a8abfb79532a63d810b6",
   "columns": [
    "[id]",
    "[date]",
@@ -4857,7 +4857,7 @@
   ]
  },
  "dashboard-flowunits": {
-  "hash": "c26023d77e7cd6e81f319697db2cc8db8e97000c",
+  "hash": "4e594e7b601f99f8b6d5b60e1e0a37aac78bd548",
   "columns": [
    "[DUID]",
    "[fuel]",
@@ -5009,7 +5009,7 @@
   ]
  },
  "dashboard-fuels": {
-  "hash": "7248947eda47d5615a6964e96976116acd9df1b8",
+  "hash": "f97691182a8ea34161d7a01f31885d34e6472714",
   "columns": [
    "[fuel]"
   ],
@@ -5047,7 +5047,7 @@
   ]
  },
  "dashboard-generation-duid-1y-all": {
-  "hash": "0e7db254625498133235eb08419b45e739102c9b",
+  "hash": "f41a634abf138c5224965c5e5ab5f51321b417be",
   "columns": [
    "[date]",
    "[series]",
@@ -6823,7 +6823,7 @@
   ]
  },
  "dashboard-generation-duid-1y-sa1": {
-  "hash": "89cc6c11aa64ce3d6a26ad3a4e900df5d79961c1",
+  "hash": "6b30e03899d4515b7a5e494e6cc542cab07d167b",
   "columns": [
    "[date]",
    "[series]",
@@ -7374,7 +7374,7 @@
   ]
  },
  "dashboard-generation-duid-1y-units": {
-  "hash": "e193170d173150c750b3df92a0f1b91666ef18ce",
+  "hash": "feb3886cebe8599034a84df1288540d6b7e1162b",
   "columns": [
    "[date]",
    "[series]",
@@ -7701,7 +7701,7 @@
   ]
  },
  "dashboard-generation-duid-1y-wind": {
-  "hash": "075ba428ed7762139347fc418323f9e3d21e6900",
+  "hash": "170abdc9c684c6cbbf16753a9601f82d28fca543",
   "columns": [
    "[date]",
    "[series]",
@@ -8028,7 +8028,7 @@
   ]
  },
  "dashboard-generation-duid-3d-all": {
-  "hash": "acf945d989f589353ce624120c6dfa64429e2385",
+  "hash": "84587e1b4df9816a8d0d12f953d52963812455d9",
   "columns": [
    "[date]",
    "[time]",
@@ -8905,7 +8905,7 @@
   ]
  },
  "dashboard-generation-duid-3d-sa1": {
-  "hash": "bc361d799fd9fc4ca0cf8dec3ff1a291fab40233",
+  "hash": "c9a222e97959ce2c7d49d2007034dbd0f191bcfb",
   "columns": [
    "[date]",
    "[time]",
@@ -9206,7 +9206,7 @@
   ]
  },
  "dashboard-generation-duid-3d-units": {
-  "hash": "f4213df793ec177488c0f499b652ad9009fa55a0",
+  "hash": "8915e1ce69c1f9b5acbebd3f874f339ffeaae730",
   "columns": [
    "[date]",
    "[time]",
@@ -9427,7 +9427,7 @@
   ]
  },
  "dashboard-generation-duid-3d-wind": {
-  "hash": "4b2ad9588afb09bb72b535f2ee6d99461b044713",
+  "hash": "9468252b4e6cc0cf957e7bb34de41212e6523c55",
   "columns": [
    "[date]",
    "[time]",
@@ -9656,7 +9656,7 @@
   ]
  },
  "dashboard-generation-fuel-1y-all": {
-  "hash": "ca2daaa25426e3639febbb4538ff75f20dfe2c74",
+  "hash": "0a19fc9a585100dac08078315577e6bdb9490ba7",
   "columns": [
    "[date]",
    "[series]",
@@ -10877,7 +10877,7 @@
   ]
  },
  "dashboard-generation-fuel-1y-sa1": {
-  "hash": "4e1364a76ae48c01f86bc48536b23c74f21d6573",
+  "hash": "d04f7f4086d31f19b73dbd29cdabe0229b1c2e1a",
   "columns": [
    "[date]",
    "[series]",
@@ -11506,7 +11506,7 @@
   ]
  },
  "dashboard-generation-fuel-1y-units": {
-  "hash": "2a1460307bdba427b2cf6f1663db818388d189c8",
+  "hash": "f2800d0ae2ec4a398c052fd203ca63db2b659bbd",
   "columns": [
    "[date]",
    "[series]",
@@ -11879,7 +11879,7 @@
   ]
  },
  "dashboard-generation-fuel-1y-wind": {
-  "hash": "18262b385ee4fc53eab1d9087dd4621a78bdb935",
+  "hash": "6fc9c37d3922b485a4bad1a28a25a4bce90bebc1",
   "columns": [
    "[date]",
    "[series]",
@@ -12132,7 +12132,7 @@
   ]
  },
  "dashboard-generation-fuel-3d-all": {
-  "hash": "c113ba2dcc2e40dca7dfa849ee0e581d0c603197",
+  "hash": "45e0fecb6cf9cc076534e7f24b5e281772e271b8",
   "columns": [
    "[date]",
    "[time]",
@@ -12767,7 +12767,7 @@
   ]
  },
  "dashboard-generation-fuel-3d-sa1": {
-  "hash": "736692bc8af10836eb0eb52e37d922eb48559616",
+  "hash": "6e79dad4f2b12779302b2514edb9288bab6741fe",
   "columns": [
    "[date]",
    "[time]",
@@ -13105,7 +13105,7 @@
   ]
  },
  "dashboard-generation-fuel-3d-units": {
-  "hash": "b78c61080fae4e822590af26c3096de5e2930ae9",
+  "hash": "64065bc8dd85d27956bb535ca379b35125230bd7",
   "columns": [
    "[date]",
    "[time]",
@@ -13353,7 +13353,7 @@
   ]
  },
  "dashboard-generation-fuel-3d-wind": {
-  "hash": "e0d9df01db05d1b45ecf424c63b0de646f7c168f",
+  "hash": "20fe761c49c2cadc0a08d6cd23c6164b86b8ea33",
   "columns": [
    "[date]",
    "[time]",
@@ -13529,7 +13529,7 @@
   ]
  },
  "dashboard-generation-station-1y-all": {
-  "hash": "6681f035db717fa944804a0d81eb57aaf39f3748",
+  "hash": "92e380e3c28c13a71fdadd8c1eabab9eeb17700c",
   "columns": [
    "[date]",
    "[series]",
@@ -15228,7 +15228,7 @@
   ]
  },
  "dashboard-generation-station-1y-sa1": {
-  "hash": "e1e2d3f1a1334d88b47aa437bca491616d33aa03",
+  "hash": "d4b0f75d16afffd6504a5860ceb855d470e0f6ca",
   "columns": [
    "[date]",
    "[series]",
@@ -15779,7 +15779,7 @@
   ]
  },
  "dashboard-generation-station-1y-units": {
-  "hash": "ef97d3b76b53752338b4a2286be8a09663d7d34e",
+  "hash": "66e6f17c24d2691714580c677e5cfd77b3ca8148",
   "columns": [
    "[date]",
    "[series]",
@@ -16106,7 +16106,7 @@
   ]
  },
  "dashboard-generation-station-1y-wind": {
-  "hash": "f97f7bf26a36ea1cb7425317faba4bd0a252f38a",
+  "hash": "592a4f889c4d091dfe4043888de67b53d150eb44",
   "columns": [
    "[date]",
    "[series]",
@@ -16433,7 +16433,7 @@
   ]
  },
  "dashboard-generation-station-3d-all": {
-  "hash": "43ad18b10e59ea5fba8b3236d27219f5861a14ac",
+  "hash": "75585eaf7435fffc453e5c19c0531ac1c59c043f",
   "columns": [
    "[date]",
    "[time]",
@@ -17238,7 +17238,7 @@
   ]
  },
  "dashboard-generation-station-3d-sa1": {
-  "hash": "3a0dae74ac810abdf3cc0acce83e68814ff969a9",
+  "hash": "14a79065454dc6a2535ec88ac29b3aecf80f3d78",
   "columns": [
    "[date]",
    "[time]",
@@ -17539,7 +17539,7 @@
   ]
  },
  "dashboard-generation-station-3d-units": {
-  "hash": "61914f3594eb29941afcc29a09fc4a1a3b9f39b4",
+  "hash": "ae8489fc8c566976d87d38b4504f8a4869fc5373",
   "columns": [
    "[date]",
    "[time]",
@@ -17760,7 +17760,7 @@
   ]
  },
  "dashboard-generation-station-3d-wind": {
-  "hash": "14c8dcbb0250fce8d3db2d1cc61a0b2645326bc7",
+  "hash": "eec4a3ca6fdaa3d43ed3922a21a9b6912e3bf2d7",
   "columns": [
    "[date]",
    "[time]",
@@ -17989,7 +17989,7 @@
   ]
  },
  "dashboard-generationaverage-1y-all": {
-  "hash": "9b3810d3b5b9b0cd55a7eb441e32594526d4d524",
+  "hash": "a53e7b92c5a693efceceec97c335e00ce7e542f6",
   "columns": [
    "[avg]"
   ],
@@ -18000,7 +18000,7 @@
   ]
  },
  "dashboard-generationaverage-1y-sa1": {
-  "hash": "22fd4ce82e1575a7f7f4428165277af8c5c6f325",
+  "hash": "fe94ce49ae053892356675c0bd9541f3f4d0d8c3",
   "columns": [
    "[avg]"
   ],
@@ -18011,7 +18011,7 @@
   ]
  },
  "dashboard-generationaverage-1y-solar-units": {
-  "hash": "16bd0e0238303bd2a2ad46164a4b3d6b966c6b68",
+  "hash": "d86abe2939521a21880f35772d9d10b4dee4bb9c",
   "columns": [
    "[avg]"
   ],
@@ -18022,7 +18022,7 @@
   ]
  },
  "dashboard-generationaverage-1y-units": {
-  "hash": "fc50efb92bf1b54b711bf02630b9610134a9ea2c",
+  "hash": "c13e5ded14707ef8953a5f2faa45cf1ef8a33077",
   "columns": [
    "[avg]"
   ],
@@ -18033,7 +18033,7 @@
   ]
  },
  "dashboard-generationaverage-1y-wind": {
-  "hash": "7563fc85a0408f561603fa84f0d2fba9a8078ec6",
+  "hash": "4b78d062c7ecbbce09f58454cd61406025d69689",
   "columns": [
    "[avg]"
   ],
@@ -18044,7 +18044,7 @@
   ]
  },
  "dashboard-generationaverage-3d-all": {
-  "hash": "4381e86840e100bb93e856ac85adbcc42a767b9e",
+  "hash": "4c8ee38e8c7ffc9a39d3a3de653110bc884d8d7e",
   "columns": [
    "[avg]"
   ],
@@ -18055,7 +18055,7 @@
   ]
  },
  "dashboard-generationaverage-3d-sa1": {
-  "hash": "02e1221a65347b05ec90924d1829bd8a7da558c1",
+  "hash": "be00b5c3745d2e2300d730feb647988729b2e96c",
   "columns": [
    "[avg]"
   ],
@@ -18066,7 +18066,7 @@
   ]
  },
  "dashboard-generationaverage-3d-solar-units": {
-  "hash": "ceb7d97135b19175da594bd1a68f622e964c2ad7",
+  "hash": "0957ce8f944703a63d11eaffd5feb799f7bfc8da",
   "columns": [
    "[avg]"
   ],
@@ -18077,7 +18077,7 @@
   ]
  },
  "dashboard-generationaverage-3d-units": {
-  "hash": "79c79665e4b1d5d6293d160322ea68d882e06334",
+  "hash": "533ab40903d61ba0cba9ee3cfb69263bd625524a",
   "columns": [
    "[avg]"
   ],
@@ -18088,7 +18088,7 @@
   ]
  },
  "dashboard-generationaverage-3d-wind": {
-  "hash": "48a05e8163b8582c5c0221eec50d8f3a103b88e3",
+  "hash": "9681c84e815b0c1efcd07d0765605153e77bcdeb",
   "columns": [
    "[avg]"
   ],
@@ -18099,7 +18099,7 @@
   ]
  },
  "dashboard-generationnotof-duid-1y-all": {
-  "hash": "71fd52680b2b61d1b11d494c099a17da150f1938",
+  "hash": "e31e4db3ca70ea8725fec70596d96d9c23e67882",
   "columns": [
    "dim_calendar[date]",
    "[output]",
@@ -18184,7 +18184,7 @@
   ]
  },
  "dashboard-generationnotof-duid-1y-sa1": {
-  "hash": "e2d82fa806f413a61ac31ed6a841284d89ece684",
+  "hash": "12eceb837db905977bec870c0fdff9cafadcdbf7",
   "columns": [
    "dim_calendar[date]",
    "[output]",
@@ -18269,7 +18269,7 @@
   ]
  },
  "dashboard-generationnotof-duid-1y-units": {
-  "hash": "79b7fdea49c3bf40f80ffc219676bac0c4e24d8d",
+  "hash": "6d7a65d210ef2eae00ed1326243e5bce6df71bad",
   "columns": [
    "dim_calendar[date]",
    "[output]",
@@ -18278,7 +18278,7 @@
   "rows": []
  },
  "dashboard-generationnotof-duid-1y-wind": {
-  "hash": "b9593ffc19bdd957e99b462d30f355f6d189f5d1",
+  "hash": "8ce6d34d9c27bbe1bfcf65c459a560a4d2f04b3f",
   "columns": [
    "dim_calendar[date]",
    "[output]",
@@ -18363,7 +18363,7 @@
   ]
  },
  "dashboard-generationnotof-duid-3d-all": {
-  "hash": "3c75baaf2bd2e28693b7c1bed23550f29f0ea350",
+  "hash": "6ac218fa1d943931ec062d9d3b5bef58128d0ffd",
   "columns": [
    "fct_summary[date]",
    "fct_summary[time]",
@@ -18428,7 +18428,7 @@
   ]
  },
  "dashboard-generationnotof-duid-3d-sa1": {
-  "hash": "bd6f98b3591018f4a42f20d2941bb206d1edd0fc",
+  "hash": "a6140171fb74c62f5eba3077d8c4caee4519868f",
   "columns": [
    "fct_summary[date]",
    "fct_summary[time]",
@@ -18493,7 +18493,7 @@
   ]
  },
  "dashboard-generationnotof-duid-3d-units": {
-  "hash": "530777c111262392c61ca5f4af268e91ac7d371e",
+  "hash": "345e303bb58d928f70fb215fd36bfe08411815a1",
   "columns": [
    "fct_summary[date]",
    "fct_summary[time]",
@@ -18503,7 +18503,7 @@
   "rows": []
  },
  "dashboard-generationnotof-duid-3d-wind": {
-  "hash": "c99a6f5277b9955a002e335cabf0df14aba19b43",
+  "hash": "80149b3b18d584a104cdcdb10cf796792b9bec4a",
   "columns": [
    "fct_summary[date]",
    "fct_summary[time]",
@@ -18568,7 +18568,7 @@
   ]
  },
  "dashboard-generationof-fuel-1y-all": {
-  "hash": "dc8c56a292e3f37aadc429974273c3ba6c13ae2b",
+  "hash": "183b9d9762645157be11aaaee634eda5da59bdb6",
   "columns": [
    "dim_calendar[date]",
    "[output]",
@@ -18648,7 +18648,7 @@
   ]
  },
  "dashboard-generationof-fuel-1y-sa1": {
-  "hash": "559d1ae6261be62aadb9c7398bce8d01e37e5881",
+  "hash": "1ceced4bc52395261ab1a1a1104e3d696a197061",
   "columns": [
    "dim_calendar[date]",
    "[output]",
@@ -18668,7 +18668,7 @@
   ]
  },
  "dashboard-generationof-fuel-1y-units": {
-  "hash": "276e7e9df726faa08c99135094344f5d4a45fdb3",
+  "hash": "9a75da546d48114631fa17e7da48822b64d55703",
   "columns": [
    "dim_calendar[date]",
    "[output]",
@@ -18677,7 +18677,7 @@
   "rows": []
  },
  "dashboard-generationof-fuel-1y-wind": {
-  "hash": "aaefe86e03fe05570954ef9347d68b6ef4ee66b0",
+  "hash": "1b372131666cca2fa59669b81daad813d8d1fd50",
   "columns": [
    "dim_calendar[date]",
    "[output]",
@@ -18686,7 +18686,7 @@
   "rows": []
  },
  "dashboard-generationof-fuel-3d-all": {
-  "hash": "55c73c80536ff92c3cd2de5fbcb01f8436705f0f",
+  "hash": "3365dbea998cf05a324fde9f7396b78c56be2591",
   "columns": [
    "fct_summary[date]",
    "fct_summary[time]",
@@ -18739,7 +18739,7 @@
   ]
  },
  "dashboard-generationof-fuel-3d-sa1": {
-  "hash": "fe65ddcc9b3d1da1fb40de977ecec8ac992feb84",
+  "hash": "20236fc6cfbe840a809a9dec7c7f2df8f39c9a29",
   "columns": [
    "fct_summary[date]",
    "fct_summary[time]",
@@ -18756,7 +18756,7 @@
   ]
  },
  "dashboard-generationof-fuel-3d-units": {
-  "hash": "7fe28143f5a4185bcb736986c4b305ce154ee7bc",
+  "hash": "8f76675df42d6c4aa59b99e1f43ba294c26b33a8",
   "columns": [
    "fct_summary[date]",
    "fct_summary[time]",
@@ -18766,7 +18766,7 @@
   "rows": []
  },
  "dashboard-generationof-fuel-3d-wind": {
-  "hash": "e89322abe665b2e3e1276576550d37c2833b6923",
+  "hash": "e5f95853cce1345681a2f0a4a1d1ae5af5778edc",
   "columns": [
    "fct_summary[date]",
    "fct_summary[time]",
@@ -18776,7 +18776,7 @@
   "rows": []
  },
  "dashboard-generatorcount-1y-all": {
-  "hash": "a39ade9dd7b5fcc48c335fec8256191868a7c308",
+  "hash": "3f419828c7c47dd8f10172b5b50dce1113d02e62",
   "columns": [
    "[cnt]"
   ],
@@ -18787,7 +18787,7 @@
   ]
  },
  "dashboard-generatorcount-1y-sa1": {
-  "hash": "beed759fc4e0b4de1da74491fe620bbc8dccfed0",
+  "hash": "4201effc812ee2b1c4411c40730ee9dd9139c27d",
   "columns": [
    "[cnt]"
   ],
@@ -18798,7 +18798,7 @@
   ]
  },
  "dashboard-generatorcount-1y-units": {
-  "hash": "0f1d57abcaaf45a953d4f6e92e482c8c0d1010df",
+  "hash": "f226e58982538b6373a846ad01cc1d44dc11f7f7",
   "columns": [
    "[cnt]"
   ],
@@ -18809,7 +18809,7 @@
   ]
  },
  "dashboard-generatorcount-1y-wind": {
-  "hash": "d68e5bc1fb5f75d66f49e2376d25ea52435931b3",
+  "hash": "590a8691c41c33801bcfd63e0bd14f98bb2933dc",
   "columns": [
    "[cnt]"
   ],
@@ -18820,7 +18820,7 @@
   ]
  },
  "dashboard-generatorcount-3d-all": {
-  "hash": "9d7c93721b5fba3d9226326c03515491b1b23773",
+  "hash": "6ddf86138b875cd816d8c492e41f7fb38d4e7e5a",
   "columns": [
    "[cnt]"
   ],
@@ -18831,7 +18831,7 @@
   ]
  },
  "dashboard-generatorcount-3d-sa1": {
-  "hash": "1d7267a972e3c7d2d16c17db7b34a47707b80d97",
+  "hash": "575af28527c985a6a0731b68ccf6e538d01f6155",
   "columns": [
    "[cnt]"
   ],
@@ -18842,7 +18842,7 @@
   ]
  },
  "dashboard-generatorcount-3d-units": {
-  "hash": "bfbedeefae76cb523d94cfb0f7b5277d6db585c9",
+  "hash": "2e86cb00e60f96b015ec9aaba15c2d6f4cb3ed15",
   "columns": [
    "[cnt]"
   ],
@@ -18853,7 +18853,7 @@
   ]
  },
  "dashboard-generatorcount-3d-wind": {
-  "hash": "910e0d535ae5791d64fd74e0090612254b91c461",
+  "hash": "f92fe74b5cfa00ab894c2e3ecae3b5a336c18ffb",
   "columns": [
    "[cnt]"
   ],
@@ -18864,7 +18864,7 @@
   ]
  },
  "dashboard-heatmap-1y-all": {
-  "hash": "4bdbef3189fbbbc30e315e9126e42ce51a32f211",
+  "hash": "c8a2fa14581cb4b9b66f50b634cf2b75967365ac",
   "columns": [
    "[date]",
    "[y]",
@@ -18904,7 +18904,7 @@
   ]
  },
  "dashboard-heatmap-1y-sa1": {
-  "hash": "a550076324583049d764612b7b6951d79a4335cd",
+  "hash": "8a1757bedbbc20a7d1923915ad267277b84e910a",
   "columns": [
    "[date]",
    "[y]",
@@ -18944,7 +18944,7 @@
   ]
  },
  "dashboard-heatmap-1y-solar-units": {
-  "hash": "e6c0d95249377caa389c1ed33f048245a776f5da",
+  "hash": "f9a0500369d4bca44ec31eaced269c17b53f18f9",
   "columns": [
    "[date]",
    "[y]",
@@ -18953,7 +18953,7 @@
   "rows": []
  },
  "dashboard-heatmap-1y-units": {
-  "hash": "42e7f6fac80a53240de83e5cb3cd5f5c626e907e",
+  "hash": "b2f7b8941ffc4728a77b75b86a9f507efaccb7b1",
   "columns": [
    "[date]",
    "[y]",
@@ -18993,7 +18993,7 @@
   ]
  },
  "dashboard-heatmap-1y-wind": {
-  "hash": "3a6026b26da92b7eb4efcaa44260cfe232fa1dff",
+  "hash": "4ab24ac7475badc67b6d92a403dbf786eb76d8d3",
   "columns": [
    "[date]",
    "[y]",
@@ -19033,7 +19033,7 @@
   ]
  },
  "dashboard-heatmap-3d-all": {
-  "hash": "9904ba0fb540f96f992128ff3f40ac2b43f27e1e",
+  "hash": "67d1178c986ca1016298f47826e9fcd8e8f1c58a",
   "columns": [
    "[date]",
    "[y]",
@@ -19088,7 +19088,7 @@
   ]
  },
  "dashboard-heatmap-3d-sa1": {
-  "hash": "b07069b52ffda3d6f2083fe7556321b56407ea95",
+  "hash": "9e9e17951c2c50a506a997fbd37769db07cd1dfd",
   "columns": [
    "[date]",
    "[y]",
@@ -19143,7 +19143,7 @@
   ]
  },
  "dashboard-heatmap-3d-solar-units": {
-  "hash": "7ab8bc92e14d2970cdbb675713d194cacd35e725",
+  "hash": "095d1b6addfbf1959ac4cc99775925cea01c330a",
   "columns": [
    "[date]",
    "[y]",
@@ -19152,7 +19152,7 @@
   "rows": []
  },
  "dashboard-heatmap-3d-units": {
-  "hash": "44e5be2bf8c682831e07453893908e807e0e7135",
+  "hash": "35cd0e5e37a30fb07ebc5f0a72a2f78be8276f5f",
   "columns": [
    "[date]",
    "[y]",
@@ -19207,7 +19207,7 @@
   ]
  },
  "dashboard-heatmap-3d-wind": {
-  "hash": "56c670d53956eac6dcc63c3f1d36acd207b69215",
+  "hash": "334a3cd2b778ee0f394101edf3ded07f94869e94",
   "columns": [
    "[date]",
    "[y]",
@@ -19262,7 +19262,7 @@
   ]
  },
  "dashboard-historyprice-3d-all": {
-  "hash": "92c5037a962d94ddc8c3403c3766fbad548598cd",
+  "hash": "dd5a49a458acd5fe3a8ac04cc4b7206645ba20f4",
   "columns": [
    "dim_calendar[date]",
    "[price]",
@@ -19347,7 +19347,7 @@
   ]
  },
  "dashboard-historyprice-3d-sa1": {
-  "hash": "cc742135c7a634dd38fded15096b8340d72cc3b4",
+  "hash": "0102a9a97bb66b9863d10e49c1212b60419738d9",
   "columns": [
    "dim_calendar[date]",
    "[price]",
@@ -19432,7 +19432,7 @@
   ]
  },
  "dashboard-historyshare-3d-all": {
-  "hash": "7752e77bcf23780dc14119cba6f7c9d8da356e2a",
+  "hash": "0170da6c8bda68a5c1d4de6edd6e1e52e1fd11d4",
   "columns": [
    "dim_calendar[date]",
    "[re]"
@@ -19501,7 +19501,7 @@
   ]
  },
  "dashboard-historyshare-3d-sa1": {
-  "hash": "bd6e77a9fd6f28089089486e9fc03566392ca611",
+  "hash": "a384cc3a5fa46cdc206104a597c507005ef7592c",
   "columns": [
    "dim_calendar[date]",
    "[re]"
@@ -19570,7 +19570,7 @@
   ]
  },
  "dashboard-historysolar-3d-all": {
-  "hash": "bebfff56e6e9dd05cf8090821fa2052a603b31b2",
+  "hash": "27f6bb51f301b8a5b99e7efec6ab75fb623971b7",
   "columns": [
    "dim_calendar[date]",
    "[mwh]"
@@ -19639,7 +19639,7 @@
   ]
  },
  "dashboard-historysolar-3d-sa1": {
-  "hash": "7e0e9d4536e624b8460b59124268187c85409895",
+  "hash": "b44e5790ad7c3e6ad8d82d97fb6ed0837a01b126",
   "columns": [
    "dim_calendar[date]",
    "[mwh]"
@@ -19708,7 +19708,7 @@
   ]
  },
  "dashboard-historywind-3d-all": {
-  "hash": "a290fe4380e9dc2136f9c1dc398d7793c587a895",
+  "hash": "0f0d4f445f7eed0465738f781b64ac8f2a72ba13",
   "columns": [
    "dim_calendar[date]",
    "[mwh]"
@@ -19777,7 +19777,7 @@
   ]
  },
  "dashboard-historywind-3d-sa1": {
-  "hash": "cc134ab31593c671bb4665d2f96592d14fcc8765",
+  "hash": "6c1977cc7f89747a06499f4853111f7252e4b176",
   "columns": [
    "dim_calendar[date]",
    "[mwh]"
@@ -19846,7 +19846,7 @@
   ]
  },
  "dashboard-interconnectors": {
-  "hash": "ddb2c508688589af55facf9dc8b892e6cee95927",
+  "hash": "df786f63189368766ae68fdb34c0530cbde31a31",
   "columns": [
    "[id]",
    "[from_region]",
@@ -19893,7 +19893,7 @@
   ]
  },
  "dashboard-mapscatter-1y-all": {
-  "hash": "0ef04b7807bcb3f8ca5c8bb1077fa7b3189c5dc9",
+  "hash": "6289adcf760bd5a19bcb1a0fead12414ae9b72bc",
   "columns": [
    "[DUID]",
    "[fuel]",
@@ -19994,7 +19994,7 @@
   ]
  },
  "dashboard-mapscatter-1y-sa1": {
-  "hash": "6fcf9d044f1a11fda1d987ef04ea474e2341cd45",
+  "hash": "a6b36472a723f609aa8727adbb761f9bf77796e1",
   "columns": [
    "[DUID]",
    "[fuel]",
@@ -20039,7 +20039,7 @@
   ]
  },
  "dashboard-mapscatter-1y-units": {
-  "hash": "6c5b35b64f9752baf95374911a55619b26bba81b",
+  "hash": "be0f0dd09b098e1f30e9b6d8aef1effb41090751",
   "columns": [
    "[DUID]",
    "[fuel]",
@@ -20068,7 +20068,7 @@
   ]
  },
  "dashboard-mapscatter-1y-wind": {
-  "hash": "35ef6acbc4648a923c2d5c75e3e9ac859dec11d8",
+  "hash": "f1147089cd23bd5947f2991a9020978e1e25a075",
   "columns": [
    "[DUID]",
    "[fuel]",
@@ -20097,7 +20097,7 @@
   ]
  },
  "dashboard-mapscatter-3d-all": {
-  "hash": "6b4513e49d7ae48715adc6031dcfe5d70782c202",
+  "hash": "74e2603589596ededcb4c04616d53af8bb6ef242",
   "columns": [
    "[DUID]",
    "[fuel]",
@@ -20198,7 +20198,7 @@
   ]
  },
  "dashboard-mapscatter-3d-sa1": {
-  "hash": "a2ee72f280ef1e8ed5da8ba07d3176905626fd16",
+  "hash": "cff04470f409f4500cd7f508ddf4b906efee51c9",
   "columns": [
    "[DUID]",
    "[fuel]",
@@ -20243,7 +20243,7 @@
   ]
  },
  "dashboard-mapscatter-3d-units": {
-  "hash": "01fa92044c07a04cd441cce09d1f210eced59e51",
+  "hash": "ff1316f21ccbe1567cf375bf1b49b67d8c711565",
   "columns": [
    "[DUID]",
    "[fuel]",
@@ -20272,7 +20272,7 @@
   ]
  },
  "dashboard-mapscatter-3d-wind": {
-  "hash": "4bc87ac907083af3695eef54035f05d060b9266a",
+  "hash": "efe69ec670c1a1aac3528ec9b828e10cd22866ef",
   "columns": [
    "[DUID]",
    "[fuel]",
@@ -20301,7 +20301,7 @@
   ]
  },
  "dashboard-negativeprices-1y-all": {
-  "hash": "366097412a8a7e86010f34de80bbd45063ea771d",
+  "hash": "79c60a0a38d1fd5f1abe584dae2c5c5fe24abf70",
   "columns": [
    "[region]",
    "[pct]",
@@ -20336,7 +20336,7 @@
   ]
  },
  "dashboard-negativeprices-1y-sa1": {
-  "hash": "5e30577e9fe032c8a2d1fd2b7e958d14b291ecfc",
+  "hash": "8a3c5ddac59a575e1265b19a22446531ee25c560",
   "columns": [
    "[region]",
    "[pct]",
@@ -20351,7 +20351,7 @@
   ]
  },
  "dashboard-negativeprices-1y-solar-units": {
-  "hash": "56e03717aae4d93f1b53d5dfeed167f34a4d34a1",
+  "hash": "d7a0605ad903415a68648371bbb54f06a8f94d9a",
   "columns": [
    "[region]",
    "[pct]",
@@ -20360,7 +20360,7 @@
   "rows": []
  },
  "dashboard-negativeprices-1y-units": {
-  "hash": "37cce366922dd3ff3540b37b8b94a22b3416b2dd",
+  "hash": "d2916b9a8c3ba39b41cd46270a4078bd8967b538",
   "columns": [
    "[region]",
    "[pct]",
@@ -20380,7 +20380,7 @@
   ]
  },
  "dashboard-negativeprices-1y-wind": {
-  "hash": "075b3051e015affbaacd650dc391f8318b5f7789",
+  "hash": "46932363a593a1a0dfd1d5aa63dbd2f34ca339d7",
   "columns": [
    "[region]",
    "[pct]",
@@ -20400,7 +20400,7 @@
   ]
  },
  "dashboard-negativeprices-3d-all": {
-  "hash": "dd87af81edaeac21e71176aa54b76598b757849b",
+  "hash": "e84acfb0172f6c0b3d5e33a649fcd1ab3882d0d8",
   "columns": [
    "[region]",
    "[pct]",
@@ -20435,7 +20435,7 @@
   ]
  },
  "dashboard-negativeprices-3d-sa1": {
-  "hash": "e85fb61c838d964078d6ce29ec3d47d93580f6d0",
+  "hash": "844a806a0b5e382a84e70ec863785eda659e60d0",
   "columns": [
    "[region]",
    "[pct]",
@@ -20450,7 +20450,7 @@
   ]
  },
  "dashboard-negativeprices-3d-solar-units": {
-  "hash": "b31cc9d1e69481e4dca4a43c359210c7c16bd17d",
+  "hash": "22aa0f957c049fc1b763c922336d0f3f63dac269",
   "columns": [
    "[region]",
    "[pct]",
@@ -20459,7 +20459,7 @@
   "rows": []
  },
  "dashboard-negativeprices-3d-units": {
-  "hash": "766495b6126a4de4c3b42eb01765c455b452df46",
+  "hash": "92487b12b71d202c7e7828c1bf0da49ad0a4f780",
   "columns": [
    "[region]",
    "[pct]",
@@ -20479,7 +20479,7 @@
   ]
  },
  "dashboard-negativeprices-3d-wind": {
-  "hash": "edbb67324e7d308cfa9b016e9da80b2cfa5d93b3",
+  "hash": "550566e33d7ee9d9b746c72b01b8618a66842e72",
   "columns": [
    "[region]",
    "[pct]",
@@ -20499,7 +20499,7 @@
   ]
  },
  "dashboard-netexports-1y-all": {
-  "hash": "c6550732ed9681122e4062875b9ecbbc29dd4c97",
+  "hash": "afeaa4b49596202e1a0199411242fc319b11e3ba",
   "columns": [
    "[date]",
    "[region]",
@@ -20884,7 +20884,7 @@
   ]
  },
  "dashboard-netexports-1y-sa1": {
-  "hash": "b2efe929da71d91cd7354d1f93ae267a490d6de1",
+  "hash": "c03b17f4afb2229eb50d7d5669dc4b0c33de4503",
   "columns": [
    "[date]",
    "[region]",
@@ -20969,7 +20969,7 @@
   ]
  },
  "dashboard-netexports-1y-solar-units": {
-  "hash": "b83033aa6ebc0e81b9fd6e7951f485e452004b98",
+  "hash": "a407b8100c0d4968f9229e0c567c7a984926fa4b",
   "columns": [
    "[date]",
    "[region]",
@@ -20978,7 +20978,7 @@
   "rows": []
  },
  "dashboard-netexports-1y-units": {
-  "hash": "1b3898244c422d66f950d5459421a3db17061488",
+  "hash": "e501d712180298b8b54452967bc427f93bd2e51a",
   "columns": [
    "[date]",
    "[region]",
@@ -21138,7 +21138,7 @@
   ]
  },
  "dashboard-netexports-1y-wind": {
-  "hash": "52322e902ae8f618d0a5b4c3d0ccb0ab16d29a0b",
+  "hash": "3d6423140dc17551e77153b86a10e31c10153f6a",
   "columns": [
    "[date]",
    "[region]",
@@ -21298,7 +21298,7 @@
   ]
  },
  "dashboard-netexports-3d-all": {
-  "hash": "298f0045f6c329b1f19a4dc94cd04e1f0016ca6b",
+  "hash": "3462aa36c095b6cbaf423a3dab923c153c40bce0",
   "columns": [
    "[date]",
    "[time]",
@@ -21579,7 +21579,7 @@
   ]
  },
  "dashboard-netexports-3d-sa1": {
-  "hash": "4378d73f597f70040a673a1f70f9349395ff57c8",
+  "hash": "6fb9ed6c22e3855c2f2e74037367f7e534dc4fb3",
   "columns": [
    "[date]",
    "[time]",
@@ -21644,7 +21644,7 @@
   ]
  },
  "dashboard-netexports-3d-solar-units": {
-  "hash": "16cbd78a42bd550749f1f9c95d8077d6fb60a9b9",
+  "hash": "183297575cc13cd18b58100b3b97f7cd2015b385",
   "columns": [
    "[date]",
    "[time]",
@@ -21654,7 +21654,7 @@
   "rows": []
  },
  "dashboard-netexports-3d-units": {
-  "hash": "37c17fb73d29e94a21f41a1e264991b36e3ca1f4",
+  "hash": "90789f4059a6cf04a173c25f419ccb69a5e6f8f8",
   "columns": [
    "[date]",
    "[time]",
@@ -21773,7 +21773,7 @@
   ]
  },
  "dashboard-netexports-3d-wind": {
-  "hash": "b2bbb2a9f4029fce6d92dfb60c4207e40d06c78b",
+  "hash": "1847280ae8f2b0847d02a8f8fa1a273a04697087",
   "columns": [
    "[date]",
    "[time]",
@@ -21892,7 +21892,7 @@
   ]
  },
  "dashboard-newestdate": {
-  "hash": "4c4af415e3200c8dde32339ae625b0cb3e76355d",
+  "hash": "50fd11c57f3dbfaae1718952f28c230e70d6d1e9",
   "columns": [
    "[d]"
   ],
@@ -21903,7 +21903,7 @@
   ]
  },
  "dashboard-nowbyfuel-3d-all": {
-  "hash": "80ef165e5a4379e856e465eb6ff604abe0526b5d",
+  "hash": "0769f364c82af4bc5537188c3aba390f1ab373d7",
   "columns": [
    "[fuel]",
    "[mw]",
@@ -21971,7 +21971,7 @@
   ]
  },
  "dashboard-nowbyfuel-3d-sa1": {
-  "hash": "8545cf7a2c137e175f942456b21de07f56355ccf",
+  "hash": "693c870cbe8a56c38327a8d828adbfb90d6b948a",
   "columns": [
    "[fuel]",
    "[mw]",
@@ -22011,7 +22011,7 @@
   ]
  },
  "dashboard-nowbyregion-3d-all": {
-  "hash": "cb6ddd8c66ec0a811358072f6b0588f40afe9dd3",
+  "hash": "688f1c8c6dabc3894ea2304f88d07a5a56f58599",
   "columns": [
    "[region]",
    "[price]",
@@ -22052,7 +22052,7 @@
   ]
  },
  "dashboard-nowof-3d-all": {
-  "hash": "ec9e0fe164a6f0c472419d8b129308f81518cdf1",
+  "hash": "6517c61282e7ff99611bcf657d478e84987f0e2f",
   "columns": [
    "[mw]"
   ],
@@ -22063,7 +22063,7 @@
   ]
  },
  "dashboard-nowof-3d-sa1": {
-  "hash": "5b85f479f2523912b050c133bfba7aa3e24d094c",
+  "hash": "8659cb26bc02e4b71a264bf6e8a41ef08e00795e",
   "columns": [
    "[mw]"
   ],
@@ -22074,7 +22074,7 @@
   ]
  },
  "dashboard-nowshare-3d-all": {
-  "hash": "a3fa41c99379fa769648ca329056d8d5f381ebe1",
+  "hash": "dcdfad798521856bd4f89fce6f113b8684cbfdf6",
   "columns": [
    "[share]"
   ],
@@ -22085,7 +22085,7 @@
   ]
  },
  "dashboard-nowshare-3d-sa1": {
-  "hash": "80f2348b93337357039323071af67df270d116ac",
+  "hash": "b42bb9b20ba9b392ef426af6b1d42fb21bb77873",
   "columns": [
    "[share]"
   ],
@@ -22096,7 +22096,7 @@
   ]
  },
  "dashboard-oldestdate": {
-  "hash": "5d97d9cb782484c76d6930d3921cf60f0d144380",
+  "hash": "9f53a5658966c30913e5b7553998518450ec231a",
   "columns": [
    "[d]"
   ],
@@ -22107,7 +22107,7 @@
   ]
  },
  "dashboard-owners-1y-all": {
-  "hash": "3a380e0dee028d4a5b44cb143dbfb55914557979",
+  "hash": "edaad8a86634c327f076b758aff15c57cf2bb4fa",
   "columns": [
    "[owner]",
    "[plant]",
@@ -22231,7 +22231,7 @@
   ]
  },
  "dashboard-owners-1y-sa1": {
-  "hash": "7763d32b06b1577fad488850128b794a07e1d444",
+  "hash": "29efadc23cc9c543bb470e99de3075a3e46b53d7",
   "columns": [
    "[owner]",
    "[plant]",
@@ -22278,7 +22278,7 @@
   ]
  },
  "dashboard-owners-1y-units": {
-  "hash": "949891bba88de72cad3f2c64f2bc898237f6d401",
+  "hash": "369e9e7a01904f4f5f9b65371bef3d0f00677317",
   "columns": [
    "[owner]",
    "[plant]",
@@ -22304,7 +22304,7 @@
   ]
  },
  "dashboard-owners-1y-wind": {
-  "hash": "fc65509ea8e5c7f3875732152e32e3dfd972dfe4",
+  "hash": "0bfdbf784af40f22c6c30957b785ae30ca16aafc",
   "columns": [
    "[owner]",
    "[plant]",
@@ -22330,7 +22330,7 @@
   ]
  },
  "dashboard-owners-3d-all": {
-  "hash": "0de771a608d536ac184599d29252c2f4f67be02b",
+  "hash": "faf283e8fea23981bfc7f40f7a294d1e6b653986",
   "columns": [
    "[owner]",
    "[plant]",
@@ -22454,7 +22454,7 @@
   ]
  },
  "dashboard-owners-3d-sa1": {
-  "hash": "2cb6469d5ea8488e62f8e998ca89b7ae2e2a2b36",
+  "hash": "36e9e32d0c9794c14f74a49f896492a140c9cba5",
   "columns": [
    "[owner]",
    "[plant]",
@@ -22501,7 +22501,7 @@
   ]
  },
  "dashboard-owners-3d-units": {
-  "hash": "3483830bc6a1a821d4816fa4453740ca7ef4f9bf",
+  "hash": "936b4e7496fdc8c7852335cf6510b1ff66fd57c5",
   "columns": [
    "[owner]",
    "[plant]",
@@ -22527,7 +22527,7 @@
   ]
  },
  "dashboard-owners-3d-wind": {
-  "hash": "4a31e0cd7cb800c718924fe032a5f73acdc561a7",
+  "hash": "4aec289c9815396e544d00126e0f93744446eb8d",
   "columns": [
    "[owner]",
    "[plant]",
@@ -22553,7 +22553,7 @@
   ]
  },
  "dashboard-ownershares-1y-all": {
-  "hash": "0f8a63adf97aa42e5188cf1acee96f523faab8e1",
+  "hash": "71e11d5f01505f0b10e0b2e1cf2a53ca63c13b3d",
   "columns": [
    "[owner]",
    "[mwh]",
@@ -22623,7 +22623,7 @@
   ]
  },
  "dashboard-ownershares-1y-sa1": {
-  "hash": "7303ac1b4f0e8c25544d5326f33617f07de11778",
+  "hash": "75f96a7d8f911a35e035d8af50066284e3e35fa7",
   "columns": [
    "[owner]",
    "[mwh]",
@@ -22658,7 +22658,7 @@
   ]
  },
  "dashboard-ownershares-1y-units": {
-  "hash": "21df1931654345f8f2215cb086f26d6498a364ef",
+  "hash": "70640df6ca889ee279f5e543c10762a9e8c9332f",
   "columns": [
    "[owner]",
    "[mwh]",
@@ -22678,7 +22678,7 @@
   ]
  },
  "dashboard-ownershares-1y-wind": {
-  "hash": "103be3909bae404b2021bc56ca46eff673c362ab",
+  "hash": "dbca869814f2bffaeb7822a5a532793af8074850",
   "columns": [
    "[owner]",
    "[mwh]",
@@ -22698,7 +22698,7 @@
   ]
  },
  "dashboard-ownershares-3d-all": {
-  "hash": "54833cdc413efbe9dcb33820e1a2311abb78d3bb",
+  "hash": "ebb2458caa1071340de22eca9cc8a5bd5cc86268",
   "columns": [
    "[owner]",
    "[mwh]",
@@ -22768,7 +22768,7 @@
   ]
  },
  "dashboard-ownershares-3d-sa1": {
-  "hash": "776d6811419653cbfbe1e348a8c333805183a68a",
+  "hash": "7ad1b367d1240dfe5c72e50e62508a3bf4a1c507",
   "columns": [
    "[owner]",
    "[mwh]",
@@ -22803,7 +22803,7 @@
   ]
  },
  "dashboard-ownershares-3d-units": {
-  "hash": "de58e8ae2d0319579a1b6e04181ce1c8dc78743c",
+  "hash": "74ee802c23945378accaa11c4b1f079d4fb3df16",
   "columns": [
    "[owner]",
    "[mwh]",
@@ -22823,7 +22823,7 @@
   ]
  },
  "dashboard-ownershares-3d-wind": {
-  "hash": "a7382c204f0e0fcb14e3a151ade0dc5764504ebb",
+  "hash": "96d49eb3309cd14a444e54107e37cdcf815548df",
   "columns": [
    "[owner]",
    "[mwh]",
@@ -22843,7 +22843,7 @@
   ]
  },
  "dashboard-price-1y-all": {
-  "hash": "c88b2f4d7fad7131457157dfc518e29b3ff3940e",
+  "hash": "0ba4ca2fae82dae44928afc96b428d5946ee28ae",
   "columns": [
    "dim_calendar[date]",
    "dim_region[Region]",
@@ -23394,7 +23394,7 @@
   ]
  },
  "dashboard-price-1y-sa1": {
-  "hash": "450a16d3c1ba0240c3bb9086accd50fa60c1d756",
+  "hash": "ded3beca4b753b74f60b8919b9808af91b158d57",
   "columns": [
    "dim_calendar[date]",
    "dim_region[Region]",
@@ -23585,7 +23585,7 @@
   ]
  },
  "dashboard-price-1y-solar-units": {
-  "hash": "ee0637f151619374bedaf6b5d8feb8e6410e57b6",
+  "hash": "f3c0aec8b8d5cd90b4837e91b11b92db8e99d1db",
   "columns": [
    "dim_calendar[date]",
    "dim_region[Region]",
@@ -23595,7 +23595,7 @@
   "rows": []
  },
  "dashboard-price-1y-units": {
-  "hash": "2ad18c1c07ba5159d484dd387b9095ca2fe916a2",
+  "hash": "b7935943174bba329513f1f661234afbbacf690e",
   "columns": [
    "dim_calendar[date]",
    "dim_region[Region]",
@@ -23876,7 +23876,7 @@
   ]
  },
  "dashboard-price-1y-wind": {
-  "hash": "20817918a07df2e4a9060b99d0d9c1a324da2fb9",
+  "hash": "eef81ef7c82fb5799cf11e5ae9e53afc2e8ff86a",
   "columns": [
    "dim_calendar[date]",
    "dim_region[Region]",
@@ -24157,7 +24157,7 @@
   ]
  },
  "dashboard-price-3d-all": {
-  "hash": "595697f9a080d6d9df62fd17132fb027db315299",
+  "hash": "48b0240240a764eefcdbb4fbc19eff5448112305",
   "columns": [
    "[date]",
    "[time]",
@@ -24547,7 +24547,7 @@
   ]
  },
  "dashboard-price-3d-sa1": {
-  "hash": "f125e33d2edec0cd570302e2805919b3dcb0c7e2",
+  "hash": "eb03170fdca836a1fd584a431e3e19a32c9d5113",
   "columns": [
    "[date]",
    "[time]",
@@ -24685,7 +24685,7 @@
   ]
  },
  "dashboard-price-3d-solar-units": {
-  "hash": "6082a95a193f92104df8e8f52b1f8a32fd93a103",
+  "hash": "6c2ec1a83c81f722e9a63cbb1989ecea74186a8e",
   "columns": [
    "[date]",
    "[time]",
@@ -24696,7 +24696,7 @@
   "rows": []
  },
  "dashboard-price-3d-units": {
-  "hash": "7cfb57d2f538655922f5f9c326840d2b06a1cf03",
+  "hash": "21cb041ecafe3965dc26137216e2f6c5b9a03051",
   "columns": [
    "[date]",
    "[time]",
@@ -24897,7 +24897,7 @@
   ]
  },
  "dashboard-price-3d-wind": {
-  "hash": "eea3b14425e461b9601723ecd2b19137845e1674",
+  "hash": "6f4b385648943792610a6b1ba3963d5be8ff4d18",
   "columns": [
    "[date]",
    "[time]",
@@ -25098,7 +25098,7 @@
   ]
  },
  "dashboard-profile-1y-all": {
-  "hash": "f18e194247ddb702a936d15eb36a22065006de91",
+  "hash": "5fe013e9ee57d81f8f7d846e2a991edc7fb96d44",
   "columns": [
    "[fuel]",
    "[hour]",
@@ -25203,7 +25203,7 @@
   ]
  },
  "dashboard-profile-1y-sa1": {
-  "hash": "5060df36325a6970780b07868787840ebebf308c",
+  "hash": "0284450d11ce422ef25c6187ae247d390b269a08",
   "columns": [
    "[fuel]",
    "[hour]",
@@ -25248,7 +25248,7 @@
   ]
  },
  "dashboard-profile-1y-units": {
-  "hash": "abbfa42ad44ebfdf9c5b6b5864e9ffa56cfd9717",
+  "hash": "71b5efb13bc145d63a743f6c2ab5a3d77b2b2d31",
   "columns": [
    "[fuel]",
    "[hour]",
@@ -25273,7 +25273,7 @@
   ]
  },
  "dashboard-profile-1y-wind": {
-  "hash": "8437e4ae0451a53bb6946b5a4f4ca1897c8cf54a",
+  "hash": "3c16d1e5fe8b48fbbae100a82ff768c9184a9291",
   "columns": [
    "[fuel]",
    "[hour]",
@@ -25298,7 +25298,7 @@
   ]
  },
  "dashboard-profile-3d-all": {
-  "hash": "057d10feed708cae513a6be6665c37873348d86a",
+  "hash": "a116cffbae8466c2c46327f9eb9dd2e69ecddacc",
   "columns": [
    "[fuel]",
    "[time]",
@@ -25408,7 +25408,7 @@
   ]
  },
  "dashboard-profile-3d-sa1": {
-  "hash": "4988731254ab57b5aec474986e5df5081318b84c",
+  "hash": "5b63962c45ebe4e84f3a9809b5192c4d6df018cc",
   "columns": [
    "[fuel]",
    "[time]",
@@ -25458,7 +25458,7 @@
   ]
  },
  "dashboard-profile-3d-units": {
-  "hash": "ce9c32b47dc47507f7366f9e6f651b99abe70362",
+  "hash": "230c286064d08e369b5535826ce9e542270714cd",
   "columns": [
    "[fuel]",
    "[time]",
@@ -25483,7 +25483,7 @@
   ]
  },
  "dashboard-profile-3d-wind": {
-  "hash": "6af35d3e1007a07995fa31686d0d4665d5978ae9",
+  "hash": "98811ef38590c0f2a6b98a98149f42d652640839",
   "columns": [
    "[fuel]",
    "[time]",
@@ -25508,7 +25508,7 @@
   ]
  },
  "dashboard-profilemonths-1y-all": {
-  "hash": "a1ab6ccf77292bdc950815adb9171e507f9611cf",
+  "hash": "2b34379cac69a456a31bbef6287d06b5da9a4940",
   "columns": [
    "[first]",
    "[last]"
@@ -25521,7 +25521,7 @@
   ]
  },
  "dashboard-readwholedays-fct-region-daily": {
-  "hash": "fe6c7ff3269c037a9e81ee4699b5b96b4d11c118",
+  "hash": "3dc89c75553cf1968601c38f04ace7ddd7772c77",
   "columns": [
    "[first]",
    "[last]"
@@ -25534,7 +25534,7 @@
   ]
  },
  "dashboard-readwholedays-fct-summary-daily": {
-  "hash": "8706e7f9c44d8de75f9541dca6d598a7e31983e9",
+  "hash": "878270553c0e098886b2d8d294fd5c1c0f18a989",
   "columns": [
    "[first]",
    "[last]"
@@ -25547,7 +25547,7 @@
   ]
  },
  "dashboard-regionnames": {
-  "hash": "291d802ebee7c08990778d1671200437f29090cb",
+  "hash": "b8348c75f7ab593195154f048388a1190e13c9ef",
   "columns": [
    "[region]",
    "[state]"
@@ -25580,7 +25580,7 @@
   ]
  },
  "dashboard-regionnewestdate": {
-  "hash": "6207a1cbd6e2539e7d880f5c2a0f28d74674e628",
+  "hash": "5469928f57ae4b0077d2a57cd0190bc37c734d0c",
   "columns": [
    "[date]"
   ],
@@ -25591,7 +25591,7 @@
   ]
  },
  "dashboard-regionnewesttime": {
-  "hash": "82666b703067892bca3998e0641c3ca913c4b937",
+  "hash": "5894a37622081a8f8a3ff24a48eec9ad57de0ae7",
   "columns": [
    "[time]"
   ],
@@ -25602,7 +25602,7 @@
   ]
  },
  "dashboard-regions": {
-  "hash": "fe0542f64c1349ec273d326e91c92a6eadc30a83",
+  "hash": "02fd4423d2ae10480f6c7aeb09ecb0ba770ecb9b",
   "columns": [
    "[Region]"
   ],
@@ -25625,7 +25625,7 @@
   ]
  },
  "dashboard-renewablesharebyperiod-1y-sa1": {
-  "hash": "a8e3feb0de08553b1aabd6d204f2be380d64719c",
+  "hash": "8f35091fbc3327e2a9f1a82d2a1ddb38c0e37bb3",
   "columns": [
    "dim_calendar[date]",
    "[share]"
@@ -25694,7 +25694,7 @@
   ]
  },
  "dashboard-renewablesharebyperiod-1y-units": {
-  "hash": "2fd03488c95ec5d857fea2b4e632c9f922836143",
+  "hash": "f17806f6ed406a7cd58eb8755f1b95c4359416fe",
   "columns": [
    "dim_calendar[date]",
    "[share]"
@@ -25763,7 +25763,7 @@
   ]
  },
  "dashboard-renewablesharebyperiod-3d-all": {
-  "hash": "4bd26ad6f09878bc3b4c7a576439467053d1a72e",
+  "hash": "561811ee0755e1c714ef0acdeb8998dd929af7ce",
   "columns": [
    "fct_summary[date]",
    "fct_summary[time]",
@@ -25818,7 +25818,7 @@
   ]
  },
  "dashboard-renewablesharebyperiod-3d-sa1": {
-  "hash": "af62b6676999ea6150dea46097adabe6be1bbffe",
+  "hash": "709e51467973aa4eea97005c6113c7bf7b0bbe20",
   "columns": [
    "fct_summary[date]",
    "fct_summary[time]",
@@ -25873,7 +25873,7 @@
   ]
  },
  "dashboard-renewablesharebyperiod-3d-units": {
-  "hash": "b0d508cac48b1f65ab9eaa89306e12cf23de11df",
+  "hash": "85bd86c995b301ab26f13912f3eee5ba1e8130d9",
   "columns": [
    "fct_summary[date]",
    "fct_summary[time]",
@@ -25928,7 +25928,7 @@
   ]
  },
  "dashboard-renewableshareofrange-1y-all": {
-  "hash": "a7269ad2bbba0550becf871cdfaf9ffc37092d80",
+  "hash": "8254292568e0776d64161365ebd04876e6a63ffe",
   "columns": [
    "[share]"
   ],
@@ -25939,7 +25939,7 @@
   ]
  },
  "dashboard-renewableshareofrange-1y-sa1": {
-  "hash": "0b392d07919c348e89b8fbd4e7c22cb226f53714",
+  "hash": "812bae14fdd1e31b80f01098ebc1106c4e9ed297",
   "columns": [
    "[share]"
   ],
@@ -25950,7 +25950,7 @@
   ]
  },
  "dashboard-renewableshareofrange-1y-units": {
-  "hash": "9a270ef6c621cab779f8bdedbf71754e87164da7",
+  "hash": "436ad18a3f81796307024c41cbef530bd3116774",
   "columns": [
    "[share]"
   ],
@@ -25961,7 +25961,7 @@
   ]
  },
  "dashboard-renewableshareofrange-3d-all": {
-  "hash": "ed52c89126223e05d2a78f821dbc70d856cba085",
+  "hash": "1cf54f674f58b776a4d99c39dbe579175d0f2515",
   "columns": [
    "[share]"
   ],
@@ -25972,7 +25972,7 @@
   ]
  },
  "dashboard-renewableshareofrange-3d-sa1": {
-  "hash": "e1967781e6745fbb9ff1324076b0008ce0f0513e",
+  "hash": "7557a3e8af2c9eea030886244ac170b0490dc5a0",
   "columns": [
    "[share]"
   ],
@@ -25983,7 +25983,7 @@
   ]
  },
  "dashboard-renewableshareofrange-3d-units": {
-  "hash": "070d6c8a1c65f06906d46799b1bec67a1535f0e2",
+  "hash": "ca8832b81f7f0bb99e72f4d9c1b7b4bcad8d9024",
   "columns": [
    "[share]"
   ],
@@ -25994,7 +25994,7 @@
   ]
  },
  "dashboard-stationunits": {
-  "hash": "552c798d56228dd36508c47b1739e9172c3fa198",
+  "hash": "3ee7e2f4561fc2ede0addef7cad1c79bbf633b7e",
   "columns": [
    "dim_duid[DUID]"
   ],

@@ -1,6 +1,6 @@
 {
  "grouping-auto-exist-filters-group-by-name": {
-  "hash": "b4afd601552e2b6426fda8d5e536e7c98bbfb25d",
+  "hash": "a5fc572f334c653ec373b58522bae18857bd61e9",
   "columns": [
    "Product[Name]",
    "[s]",
@@ -15,7 +15,7 @@
   ]
  },
  "grouping-auto-exist-filters-no-groups": {
-  "hash": "217f7c501a33cc67fafb6d57d11e5dc8fd6bb5bf",
+  "hash": "0fe43d7c94b0fcfc2981c1919e7e865a81735c28",
   "columns": [
    "[s]",
    "[nocolor]"
@@ -28,7 +28,7 @@
   ]
  },
  "grouping-by-category-snowflake": {
-  "hash": "dae8d204342946a692c32335e9e395d7e9fea950",
+  "hash": "8e96fed2fb94f68a6700e25aef8bc05dc0eabaec",
   "columns": [
    "Category[Category]",
    "[s]"
@@ -45,7 +45,7 @@
   ]
  },
  "grouping-by-color": {
-  "hash": "927235e15571b7ab6798c3d82802124a457bdcf2",
+  "hash": "5734b206cc345f083e829add6510dcdd09c1a43e",
   "columns": [
    "Product[Color]",
    "[s]"
@@ -66,7 +66,7 @@
   ]
  },
  "grouping-city-by-year": {
-  "hash": "464c1c96b51e4632b0f133434ccddeb6c3737afe",
+  "hash": "0bea020a5b3c0dbec3273a13c8193661821a9694",
   "columns": [
    "Customer[City]",
    "Date[Year]",
@@ -101,7 +101,7 @@
   ]
  },
  "grouping-constant-filtered-city-drops-blank-row": {
-  "hash": "afc3ab43f8a2d8e0adb3db0698603f2d6167f18a",
+  "hash": "e1b0d6384e07f07670e69d8e46dfccf5e186c230",
   "columns": [
    "Customer[Customer]",
    "[one]"
@@ -118,7 +118,7 @@
   ]
  },
  "grouping-constant-keeps-every-customer": {
-  "hash": "a8c42c6ad3df809a8badcc73521088a7b7b04ce3",
+  "hash": "554a17f0ea0f87d8d8f2740ca3c319e013f6923f",
   "columns": [
    "Customer[Customer]",
    "[s]",
@@ -158,7 +158,7 @@
   ]
  },
  "grouping-filter-table-and-ignore": {
-  "hash": "ea752eb8b4ef349322a993a73363d6fc5260703b",
+  "hash": "1d5d2c61bcb446a2c37c3b5aa167fde37104ec45",
   "columns": [
    "Product[Color]",
    "[s]",
@@ -178,7 +178,7 @@
   ]
  },
  "grouping-measure-alone": {
-  "hash": "f218bba5cb6e76b49a2f36acc9c42b3a51de7bfb",
+  "hash": "57eff792a8a67d60009666f6e4cd97a2ac381116",
   "columns": [
    "[s]"
   ],
@@ -189,7 +189,7 @@
   ]
  },
  "grouping-never-blank-expressions-keep-all-cities": {
-  "hash": "9cb8c7f6080eeb3dae8a0c12b327e12650bc4f9e",
+  "hash": "675117bc6f781c3bd443a068779110fd4ede0d0b",
   "columns": [
    "Customer[City]",
    "[f]",
@@ -236,7 +236,7 @@
   ]
  },
  "grouping-rollupaddissubtotal-isinscope": {
-  "hash": "ea0ce58cd13513f7d5dc5946188c7a14bc16e592",
+  "hash": "d60ed0e7017005e8bc686e4c67f2835099f63f06",
   "columns": [
    "Product[Color]",
    "[IsTotal]",
@@ -277,7 +277,7 @@
   ]
  },
  "grouping-two-rollupaddissubtotal-axes": {
-  "hash": "6536b9eaeffd6726dae85baabb278127a92169e5",
+  "hash": "c72ae201d216847ec94ff1ff568be3534ff51a51",
   "columns": [
    "Category[Category]",
    "Date[Year]",

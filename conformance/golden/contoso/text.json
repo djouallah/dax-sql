@@ -1,6 +1,6 @@
 {
  "text-case-insensitive-compare": {
-  "hash": "e8a74fc8970bfdca647c37c4aa9d99a981c24f21",
+  "hash": "ea3e2a677e4efa2d99eae592a50f9a5132f44ef2",
   "columns": [
    "[pred]",
    "[treatas]",
@@ -21,7 +21,7 @@
   ]
  },
  "text-case-insensitive-filter-table": {
-  "hash": "99a123acb9fe56ead6b4d5822cc35da6874ab8ef",
+  "hash": "dc177143f2f9a722d8fc4743e5d9564f4f5220f7",
   "columns": [
    "Product[Color]",
    "[n]"
@@ -38,7 +38,7 @@
   ]
  },
  "text-substitute-instance": {
-  "hash": "8da339d8fb9d26065e8cfa3f642e0e1546d93bd9",
+  "hash": "8d7ce4cfb38fcb6f044c4fda12f370bda77e823c",
   "columns": [
    "[second]",
    "[none]",

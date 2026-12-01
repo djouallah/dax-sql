@@ -1,6 +1,6 @@
 {
  "paper-q1-distinct-count-ar": {
-  "hash": "bc4794c9fce2651f1c6f8e5828cc5cdc6163d0c4",
+  "hash": "f3da817311ad00c00e2d0a2eb448f18e5ca0e662",
   "columns": [
    "[Store_Distinct_Customers]"
   ],
@@ -11,7 +11,7 @@
   ]
  },
  "paper-q1-distinct-count-ca": {
-  "hash": "a1f1d122367c1bfe9e5fafd97a3ba764185cb78e",
+  "hash": "c0ee6c09afa87a8ac71d12d41c1c99770f5f1c00",
   "columns": [
    "[Store_Distinct_Customers]"
   ],
@@ -22,7 +22,7 @@
   ]
  },
  "paper-q1-distinct-count-co": {
-  "hash": "2642841bdef9fc86f4932ffccf40e6fbbfbaae09",
+  "hash": "b51aac5eb66cd20b0a9f40b8034a1de90cead0d7",
   "columns": [
    "[Store_Distinct_Customers]"
   ],
@@ -33,7 +33,7 @@
   ]
  },
  "paper-q2-profit-share-ar": {
-  "hash": "26f13456008e9f1c38417dd68d5048b76ede1ed1",
+  "hash": "447f4ff7009738ebd6aa5139ef182af6fa844983",
   "columns": [
    "item[i_category]",
    "[Store_Profit___by_Item_Category]"
@@ -70,7 +70,7 @@
   ]
  },
  "paper-q2-profit-share-ca": {
-  "hash": "8f51e060d5d26a97cb83e69caabbced64b1dd944",
+  "hash": "ad7e9b00172cbb23077b03efdbf5d74348828a58",
   "columns": [
    "item[i_category]",
    "[Store_Profit___by_Item_Category]"
@@ -111,7 +111,7 @@
   ]
  },
  "paper-q2-profit-share-co": {
-  "hash": "078aa4650354929cdf41e6ec532760b7a0e172ef",
+  "hash": "098776e5d48e89979b2442c10815aef059a780a8",
   "columns": [
    "item[i_category]",
    "[Store_Profit___by_Item_Category]"
@@ -156,7 +156,7 @@
   ]
  },
  "paper-q3-revenue-rank-ar": {
-  "hash": "fc1c58a3823e0e30742541eb6c7aab15fa6a6d94",
+  "hash": "51ce9cfb3f01004a0a692aee1b99d586f9150447",
   "columns": [
    "__SQDS0VisualCalcs[p_promo_name]",
    "__SQDS0VisualCalcs[Rank]",
@@ -216,7 +216,7 @@
   ]
  },
  "paper-q3-revenue-rank-ar-bounds": {
-  "hash": "1dbbc9d4e92a708934bb7e0a456bf76b01157490",
+  "hash": "f7494e137dabc7b6982fa64ed35d29ab6406be43",
   "columns": [
    "[MinRank]",
    "[MaxRank]"
@@ -229,7 +229,7 @@
   ]
  },
  "paper-q3-revenue-rank-ca": {
-  "hash": "3258e5e3f402b4417d28ca2c92ba95a936fd8b7c",
+  "hash": "2ec95a99b6c5455d25dbda92bbf0f2a397d1932a",
   "columns": [
    "__SQDS0VisualCalcs[p_promo_name]",
    "__SQDS0VisualCalcs[Rank]",
@@ -289,7 +289,7 @@
   ]
  },
  "paper-q3-revenue-rank-ca-bounds": {
-  "hash": "edb9d9e530d2c6bcfd13d7779b69ae3647d6e30f",
+  "hash": "4fce06e9c29e0016c0547d25f1014ba452f4c4b4",
   "columns": [
    "[MinRank]",
    "[MaxRank]"
@@ -302,7 +302,7 @@
   ]
  },
  "paper-q3-revenue-rank-co": {
-  "hash": "3477d2463dbb40ce71f694d93d0ba103cbaded8b",
+  "hash": "684c4baf9bb210791849f5c0e3b80e8bb05bc5c1",
   "columns": [
    "__SQDS0VisualCalcs[p_promo_name]",
    "__SQDS0VisualCalcs[Rank]",
@@ -352,7 +352,7 @@
   ]
  },
  "paper-q3-revenue-rank-co-bounds": {
-  "hash": "9590c0c866c82171a74d88048a0841e3118bc14a",
+  "hash": "3a1ecebba0f7bbd8c426646e59c12fccf5135fa3",
   "columns": [
    "[MinRank]",
    "[MaxRank]"
@@ -365,7 +365,7 @@
   ]
  },
  "paper-q4-catalog-yoy-ar": {
-  "hash": "e0020f11673754b585c6ccc992bef7750e2aeb9a",
+  "hash": "7263be0e4d1f258b089befb5963e04e424747bab",
   "columns": [
    "date_dim[d_quarter_name]",
    "[Catalog_Sales_Quantity]",
@@ -400,7 +400,7 @@
   ]
  },
  "paper-q4-catalog-yoy-ca": {
-  "hash": "31e5c7cd48fea7947c72d5fcadc9056fe5cb770d",
+  "hash": "06e8e5d7d11be3a83f9a7580c0e838c10c7061ef",
   "columns": [
    "date_dim[d_quarter_name]",
    "[Catalog_Sales_Quantity]",
@@ -435,7 +435,7 @@
   ]
  },
  "paper-q4-catalog-yoy-co": {
-  "hash": "9443d9b8b3c0ed4512ebca846e2fcab3a350631e",
+  "hash": "e764a99daf9ced29526d172a3990ac822f645e0b",
   "columns": [
    "date_dim[d_quarter_name]",
    "[Catalog_Sales_Quantity]",
@@ -470,7 +470,7 @@
   ]
  },
  "paper-q5-store-yoy-ytd-ar": {
-  "hash": "6b02fc67d7573566ecdc56b496be75e232b3ddae",
+  "hash": "ca6c4623ef9fdd813ef7e8d2027bf10b33320245",
   "columns": [
    "item[i_category]",
    "date_dim[d_quarter_name]",
@@ -691,7 +691,7 @@
   ]
  },
  "paper-q5-store-yoy-ytd-ca": {
-  "hash": "f566ec0b6f0f860986dc6df5041126f7305d833d",
+  "hash": "f64f0874f5d255af81df500f9fae0b1355936494",
   "columns": [
    "item[i_category]",
    "date_dim[d_quarter_name]",
@@ -920,7 +920,7 @@
   ]
  },
  "paper-q5-store-yoy-ytd-co": {
-  "hash": "62c2852c40ac6237811b08d86f9cfd1f738bb71b",
+  "hash": "2cde0f171dc7f1bca7905cbe8ff9abac6499ce0a",
   "columns": [
    "item[i_category]",
    "date_dim[d_quarter_name]",

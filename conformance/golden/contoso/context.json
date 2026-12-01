@@ -1,6 +1,6 @@
 {
  "context-all-undoes-transition": {
-  "hash": "0107bb89acba80c53719b6eb4b80c39a9df66c82",
+  "hash": "8a3830d1504714e83bf52e190075f45b6cfb074d",
   "columns": [
    "[x]"
   ],
@@ -11,7 +11,7 @@
   ]
  },
  "context-earlier-cheaper-products": {
-  "hash": "006a2fb97a10798ef6c65a67b23063c7e9710ed3",
+  "hash": "b9677636882b65fceb23a28899ce1083f5c49a40",
   "columns": [
    "Product[Price]",
    "[cheaper]"
@@ -44,7 +44,7 @@
   ]
  },
  "context-filter-products-with-sales": {
-  "hash": "84d13c67e892e529097fe3140b3e3d9b4cb8c3a6",
+  "hash": "9ab515ce9ebf08bab23cbd38663ef093c3cbca21",
   "columns": [
    "Category[Category]",
    "[n]"
@@ -61,7 +61,7 @@
   ]
  },
  "context-generate-topn-ties": {
-  "hash": "02870046c9a87b7d523c9a105c25b85275782d12",
+  "hash": "25e5521defc7675ec954668a8eba9ce4a9971260",
   "columns": [
    "Product[Color]",
    "Customer[Customer]"
@@ -110,7 +110,7 @@
   ]
  },
  "context-isinscope-two-levels-under-calculate": {
-  "hash": "9400e5be2403b0e643c6804d0c8ccffb8a09e944",
+  "hash": "6fec76820eacff01e3ac092afe3193c4fa80c1ce",
   "columns": [
    "Customer[City]",
    "Customer[Customer]",
@@ -171,7 +171,7 @@
   ]
  },
  "context-isinscope-under-calculate-filters": {
-  "hash": "ebeecd77ef94742f706ad7ced86e49e796f724b2",
+  "hash": "31ff474d682a35e32090e9acfa9a2c61b2ab1a07",
   "columns": [
    "Customer[Customer]",
    "[plain]",
@@ -246,7 +246,7 @@
   ]
  },
  "context-self-join-rows-transition-kept": {
-  "hash": "5016dba6cb1469a43fb8a4a5b36250d1a234cb71",
+  "hash": "841e9c5964d889fd01eecfbf93b817b2f8b75a20",
   "columns": [
    "[Manager]",
    "[MK]",
@@ -275,7 +275,7 @@
   ]
  },
  "context-self-join-rows-treatas-keys": {
-  "hash": "a8d1142473f337f01cd94e1d6aec756dbe59fccd",
+  "hash": "624c7cb32f95f6050e3111103d23a25a6b7d27ab",
   "columns": [
    "[Manager]",
    "[MK]",
@@ -300,7 +300,7 @@
   ]
  },
  "context-time-intelligence-in-date-row": {
-  "hash": "0077c104003537c935ad62947bf916e3b3754485",
+  "hash": "6f9bb229d47bb1034d3e54f7ab5b8bfdb9de5051",
   "columns": [
    "[s]"
   ],
@@ -311,7 +311,7 @@
   ]
  },
  "context-transition-every-column": {
-  "hash": "0beee533e36b389d1aa6aac2112e717d78257f6a",
+  "hash": "f0828934778244f8acc4d1da1cf5d72c1f446bb5",
   "columns": [
    "[Customer]",
    "[city]",
@@ -346,7 +346,7 @@
   ]
  },
  "context-transition-maxx-customers": {
-  "hash": "d0339270ea93e90125c1f0671e16bc7ae31b5008",
+  "hash": "8fdf0d75c055ca4eb4cd5956828bf3b325829f15",
   "columns": [
    "[best]"
   ],

@@ -1,6 +1,31 @@
 {
+ "adv-info-blank-row-per-dimension": {
+  "hash": "e3e7af3588aa5a82f697a4a5fc1027cf145439d9",
+  "columns": [
+   "[Product]",
+   "[Subcategory]",
+   "[Category]",
+   "[Customer]",
+   "[Date]",
+   "[Employee]",
+   "[Currency]",
+   "[Account]"
+  ],
+  "rows": [
+   [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  ]
+ },
  "adv-info-calcdependency-sales-usd": {
-  "hash": "a537c1829dfc07d7bf2cc44e4d1214b4794dee4d",
+  "hash": "853dbacde86e639873bc7abd755989203bd12379",
   "columns": [
    "[ObjectType]",
    "[Table]",
@@ -133,7 +158,7 @@
   ]
  },
  "adv-info-calculation-items": {
-  "hash": "ff2456f07bfd0134eb83ca607c4d1bc7ea448e6a",
+  "hash": "56aa6eca8319d015a7140a527845bab73c1f0b5e",
   "columns": [
    "[Ordinal]",
    "[Item]",
@@ -173,7 +198,7 @@
   ]
  },
  "adv-info-calculation-items-referencing-items": {
-  "hash": "37cd53178a93e458611efc1a1cc4a7e5d06e2d4c",
+  "hash": "195d9e7dd430f24d361c9c70c81c62f39347fe54",
   "columns": [
    "[Item]"
   ],
@@ -184,7 +209,7 @@
   ]
  },
  "adv-info-columns-boolean": {
-  "hash": "582ff92d63b93c056bf021fa803edfbccd69e6bc",
+  "hash": "35fc899316d33f05fc67014116ca50ae3f8a0b41",
   "columns": [
    "[Table]",
    "[Column]"
@@ -197,7 +222,7 @@
   ]
  },
  "adv-info-columns-calculated": {
-  "hash": "fe50d77ea25d081ac9b8fff4edc79903eb11a9ef",
+  "hash": "eff424cc01ba4da0ce275722cee494ab9a2eb085",
   "columns": [
    "[Table]",
    "[Column]",
@@ -207,7 +232,7 @@
   "rows": []
  },
  "adv-info-columns-shared-names": {
-  "hash": "f980908ffc57307f4d4a052e1b6950462521f448",
+  "hash": "e4c9010175db02d2dd679b5543be434428ac9eea",
   "columns": [
    "[Name]",
    "[Tables]",
@@ -267,7 +292,7 @@
   ]
  },
  "adv-info-columns-sort-by": {
-  "hash": "474cbbebc856399d3c105b2b87ec293808362b2b",
+  "hash": "db55b5fe12fa47826cc3310f3e05af3c8aaae861",
   "columns": [
    "[Table]",
    "[Name]",
@@ -302,7 +327,7 @@
   ]
  },
  "adv-info-dependencies-basket": {
-  "hash": "ca7bab709b61c349560324e3a748545b20b68b43",
+  "hash": "3b9242544c40a009662f55bba481385b86d8e42c",
   "columns": [
    "[ObjectType]",
    "[Table]",
@@ -331,7 +356,7 @@
   ]
  },
  "adv-info-dependencies-cross-table-measures": {
-  "hash": "c74d7550efe0fb4effe65addd559e5118fef1ff8",
+  "hash": "a4646018190e1e04d7a0dbad309c22443ea4ab88",
   "columns": [
    "[ObjectType]",
    "[Table]",
@@ -352,7 +377,7 @@
   ]
  },
  "adv-info-dependencies-most-referenced": {
-  "hash": "9c0cc816930d3697c4fab49e2c470af522bc9120",
+  "hash": "138c461b98bb951c55247af0da12eccaa150c9a5",
   "columns": [
    "[REFERENCED_OBJECT]",
    "[Users]"
@@ -373,7 +398,7 @@
   ]
  },
  "adv-info-field-parameter": {
-  "hash": "8a510d8db2a0ec6982ad4ccf64ad07c4f6fedd49",
+  "hash": "d50e5662533e672a3187089d9c46c721020e3ae2",
   "columns": [
    "[Name]",
    "[Type]",
@@ -406,7 +431,7 @@
   ]
  },
  "adv-info-field-parameter-partition": {
-  "hash": "a6f08a39dea9423b4d90cdb6f9de417573178be5",
+  "hash": "44dbd4fd92309935e513a4aff33a2f8948afcd47",
   "columns": [
    "[Partition]",
    "[Type]",
@@ -421,7 +446,7 @@
   ]
  },
  "adv-info-info-under-role": {
-  "hash": "7efbfda9f684c7e89f0e3a4b86000d3fb47d0782",
+  "hash": "d056516cdde7edf135012768a91979a6bf979514",
   "columns": [
    "[Name]"
   ],
@@ -447,7 +472,7 @@
   ]
  },
  "adv-info-measures-multiline": {
-  "hash": "dc2cfa33c2ab2202b3caeb3bffe90958e1c24940",
+  "hash": "56f552158fa37f9edbf854ab17ed113ae910c122",
   "columns": [
    "[Measure]"
   ],
@@ -488,7 +513,7 @@
   ]
  },
  "adv-info-measures-per-table": {
-  "hash": "d5f3d408a366a798fec47dca3cf6b8e4d8f914a5",
+  "hash": "37bc98b3d5b4e50bdb5dc22be7ec0f2063f1f270",
   "columns": [
    "[Table]",
    "[Measures]"
@@ -521,7 +546,7 @@
   ]
  },
  "adv-info-measures-time-intelligence-functions": {
-  "hash": "37a218fdefe3614256d1c2269928f7c97262ee7e",
+  "hash": "9e80ec7e762ffc4baaf19dcff7bb65a6eedfe693",
   "columns": [
    "[Fn]",
    "[Measures]"
@@ -558,7 +583,7 @@
   ]
  },
  "adv-info-measures-userelationship": {
-  "hash": "7fa7b1cbcc7056a3f804f1a3943d288543b9dbf4",
+  "hash": "bb6bda74fe2e722cd91e065bd51d05ad883538e3",
   "columns": [
    "[Measure]",
    "[e]",
@@ -608,7 +633,7 @@
   ]
  },
  "adv-info-measures-window-functions": {
-  "hash": "61353bedbb54391a3d7595c277c89840784a035b",
+  "hash": "650a017bbfa222197ca74301748f78b1a4c40d17",
   "columns": [
    "[Measure]"
   ],
@@ -631,7 +656,7 @@
   ]
  },
  "adv-info-relationships": {
-  "hash": "d70b8668fd08822be8878e2936de2142b42bb5c3",
+  "hash": "e4a3c2dd6e8711ec57750f068b3c56cf3f0c8bf1",
   "columns": [
    "[Name]",
    "[IsActive]",
@@ -664,7 +689,7 @@
   ]
  },
  "adv-info-relationships-degree": {
-  "hash": "74602c9171315c1de22d9851fca13194e38322e4",
+  "hash": "c4caac9fc1925e3f574697d1303377b5b1e4b111",
   "columns": [
    "[Table]",
    "[Degree]"
@@ -725,7 +750,7 @@
   ]
  },
  "adv-info-roles": {
-  "hash": "4eb5e13c6c4c8b92e37283bab0aa9f6f6e1c6a16",
+  "hash": "eeb1eb31c0515de7781517f9b21ff3b53f929522",
   "columns": [
    "[Role]",
    "[Filter]"
@@ -742,7 +767,7 @@
   ]
  },
  "adv-info-tables": {
-  "hash": "8851c3d97c7e4f7dafe88d6fc66c43491003aa43",
+  "hash": "a8afcdd69d17544b1700ce0ddf16e0e6b72c768b",
   "columns": [
    "[Name]",
    "[DataCategory]",
@@ -832,7 +857,7 @@
   ]
  },
  "adv-info-tables-columns-measures": {
-  "hash": "7b90fb7d2a83166a2be182e5f3abb4029eca3195",
+  "hash": "d9e0615abaef22dac672aec89c5fe61663b63f9b",
   "columns": [
    "[Table]",
    "[Columns]",
@@ -922,7 +947,7 @@
   ]
  },
  "adv-info-view-measures-in-summarizecolumns": {
-  "hash": "07401b24ad4da27df83e411f49ac39d40c36437b",
+  "hash": "28284b9e9359274770ea02cd225ad7ca3902f5db",
   "columns": [
    "Category[Category]",
    "[Sales]",

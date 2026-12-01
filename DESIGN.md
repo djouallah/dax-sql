@@ -157,6 +157,8 @@ filters on its expanded table's columns only.
 
 A Direct Lake model has a row of blanks in every table on the one side of a relationship,
 whatever the keys (an Import model adds it only when the many side holds a key the table lacks),
+unless every relationship the table is the one side of, an inactive one too, relies on
+referential integrity (TMSL's `relyOnReferentialIntegrity`),
 and lists it in `VALUES`, `ALL` and the groups of SUMMARIZECOLUMNS. So does dax-sql (`withblank`,
 `blankexists`; `Lowerer.blankRow`), under the filters, row-level security and the row's own
 blanks; option `assumeIntegrity` leaves it out. A fact row whose key the table lacks (a blank one
@@ -175,8 +177,7 @@ way, a blank meeting a blank (`conds`, and the fused groups' join to its pairs).
 The blank row is one row whichever fact reaches it: a filter of one fact's rows (a SUMMARIZE
 group, a context transition, `FILTER(Sales, …)`) whose rows have no store reaches every row of
 another fact that has none, whatever their keys (NULL, empty, a key the store table lacks),
-as Power BI answers (edges `relationships-null-store-key-*`). A relationship's
-referential-integrity flag changes none of this; only `assumeIntegrity` does.
+as Power BI answers (edges `relationships-null-store-key-*`).
 
 ### Relationships
 

@@ -21,7 +21,8 @@
 //                  dimension's key is read off the fact's foreign key with no join, and no
 //                  table has DAX's blank row (no check of the facts for keys a dimension lacks):
 //                  a departure from DAX where some key has no row. A relationship's own flag
-//                  (TMSL's relyOnReferentialIntegrity) is DirectQuery's and changes nothing
+//                  (TMSL's relyOnReferentialIntegrity) decides the blank row as Direct Lake
+//                  does: a table has it unless every relationship it is the one side of relies
 //   orphans        ({ key, name, many: { table, column }, one: { table, column } }) => true | false |
 //                  undefined: what the caller knows of a relationship's keys (read from its many
 //                  side to its one side), as the data holds them now. false: the many side holds

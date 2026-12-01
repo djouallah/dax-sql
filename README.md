@@ -9,7 +9,7 @@ Compiles a DAX or SQL query over a semantic model to one SQL `SELECT` for DuckDB
 ## Compiler behavior
 
 - blank + 1 = 1, blank × 2 = blank, blank = 0 is true
-- every dimension has its [blank row](DESIGN.md#the-blank-row), as Direct Lake does; a fact key missing from it lands there
+- every dimension has its [blank row](DESIGN.md#the-blank-row) unless its relationships rely on referential integrity, as Direct Lake does
 - a blank key joins to a blank key
 
 ## Generated SQL

@@ -406,8 +406,10 @@ export class Model {
   blankCapable(table, hint = () => undefined, seen = new Set()) {
     if (seen.has(table)) return false;
     const next = new Set(seen).add(table);
-    // Direct Lake: a table on the one side of a relationship has its blank row whatever the keys.
-    return this.oneSides(table).length > 0;
+    // Direct Lake: a table on the one side of a relationship has its blank row whatever the keys,
+    // unless every relationship it is the one side of (an inactive one too) relies on
+    // referential integrity.
+    return this.oneSides(table).some(({ rel }) => !rel.ri);
   }
 
   // Whether a filter on table `from` reaches table `to`.

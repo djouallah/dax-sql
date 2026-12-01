@@ -1,0 +1,2 @@
+// note: probe: whether each table on the one side of a relationship has its blank row on the Direct Lake model (VALUES less DISTINCT of its key: 1 when it has)
+EVALUATE ROW("dept", COUNTROWS(VALUES('dept'[deptno])) - COUNTROWS(DISTINCT('dept'[deptno])), "emp", COUNTROWS(VALUES('emp'[ename])) - COUNTROWS(DISTINCT('emp'[ename])))

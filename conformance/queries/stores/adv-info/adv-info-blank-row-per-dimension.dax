@@ -1,0 +1,2 @@
+// note: probe: whether each table on the one side of a relationship has its blank row on the Direct Lake model (VALUES less DISTINCT of its key: 1 when it has)
+EVALUATE ROW("item", COUNTROWS(VALUES('item'[item_id])) - COUNTROWS(DISTINCT('item'[item_id])), "date_dim", COUNTROWS(VALUES('date_dim'[date_id])) - COUNTROWS(DISTINCT('date_dim'[date_id])), "store", COUNTROWS(VALUES('store'[store_id])) - COUNTROWS(DISTINCT('store'[store_id])), "customers", COUNTROWS(VALUES('customers'[customer_id])) - COUNTROWS(DISTINCT('customers'[customer_id])))

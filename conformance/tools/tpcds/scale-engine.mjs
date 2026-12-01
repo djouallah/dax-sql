@@ -42,8 +42,11 @@ for await (const line of createInterface({ input: child.stdout })) {
   if (a.unsupported) results.set(a.id, { id: a.id, outcome: 'unsupported', detail: a.error });
   else if (a.error) results.set(a.id, { id: a.id, outcome: /timeout/i.test(a.error) ? 'timeout' : 'error', detail: a.error });
   else {
-    const hash = createHash('sha1').update(norm(a.rows).join('\n')).digest('hex');
-    results.set(a.id, { id: a.id, outcome: hash === d.hash ? 'same' : 'differs', detail: hash === d.hash ? '' : `${a.rows.length} rows, DuckDB ${d.rows}` });
+    // One statement's rows: as they come, or the one result of a list of them.
+    const rows = a.rows ?? (a.results?.length === 1 ? a.results[0].rows : null);
+    if (!rows) { results.set(a.id, { id: a.id, outcome: 'differs', detail: `${a.results?.length ?? 0} results, DuckDB one` }); continue; }
+    const hash = createHash('sha1').update(norm(rows).join('\n')).digest('hex');
+    results.set(a.id, { id: a.id, outcome: hash === d.hash ? 'same' : 'differs', detail: hash === d.hash ? '' : `${rows.length} rows, DuckDB ${d.rows}` });
   }
   if (results.size % 100 === 0) console.log(`… ${results.size}/${asked.length}, ${((performance.now() - t0) / 1000).toFixed(0)} s`);
 }

@@ -44,12 +44,13 @@ test('every conformance query is T-SQL with nothing Fabric lacks, or refused by 
   assert.ok(compiled > 1000, `${compiled} compiled`);
 });
 
-test("a whole-number blank is typed, and text compares as the database's collation does", () => {
+test("a whole-number blank is typed, and text compares as Power BI's does (ASCII letters folded, compared exactly)", () => {
   const bim = { model: { tables: [{ name: 'T', columns: [{ name: 'a', dataType: 'string', sourceColumn: 'a' }, { name: 'n', dataType: 'int64', sourceColumn: 'n' }],
     partitions: [{ source: { type: 'entity', entityName: 'T' } }] }] } };
   const c = createCompiler(tmslToModel(bim), { dialect: 'tsql' });
   const { sql } = c.compile('EVALUATE FILTER(T, T[a] = "x" && T[n] <> BLANK())');
-  assert.doesNotMatch(sql, /COLLATE/);
+  assert.match(sql, /TRANSLATE\(CAST\(\w+ AS VARCHAR\(MAX\)\) COLLATE Latin1_General_100_BIN2_UTF8/);
+  assert.match(sql, /'X' COLLATE Latin1_General_100_BIN2_UTF8/);
   assert.doesNotMatch(code(sql), /\b(TRUE|FALSE)\b/);
 });
 
@@ -82,7 +83,8 @@ test("a VAR's filter table of a column's values is its conditions, constants a l
     const sql = compileAs('tpcds', dax, dialect);
     assert.equal(reads(sql, 'catalog_sales'), 1, sql);
     assert.match(sql, /"cache_buster" < 2 OR \w+\."cache_buster" IS NULL|\((_c\d+) < 2\) OR \(\1 IS NULL\)/);
-    assert.match(sql, /IN \('AR', 'CA'\)/);
+    // (T-SQL: each constant an equality of its own, its length counted: = ignores trailing spaces there.)
+    assert.match(sql, dialect ? /= 'AR'[^]*= 'CA'/ : /IN \('AR', 'CA'\)/);
   }
 });
 
@@ -104,7 +106,7 @@ test('T-SQL = takes " " for "": an empty search text is told by its length, and 
   const sql = compileAs('contoso', `EVALUATE ROW("f", FIND(" ", "John Smith"), "c", CONTAINSSTRING("abc", " "), "e", EXACT("Zoë", "Zoë"), "t", TIME(27, 0, 0))`);
   assert.match(sql, /CASE WHEN DATALENGTH\(COALESCE\(/);
   assert.doesNotMatch(sql, /COALESCE\([^()]*, ''\) = ''/);
-  assert.match(sql, /DATALENGTH\(CAST\(COALESCE\(.*AS NVARCHAR\(4000\)\)\) = DATALENGTH\(CAST\(/);
+  assert.match(sql, /DATALENGTH\(CAST\(COALESCE\(.*AS NVARCHAR\(MAX\)\)\) = DATALENGTH\(CAST\(/);
 });
 
 test('T-SQL: SUBSTITUTE of the n-th occurrence is n CHARINDEXes; a percentile reads its values back in order', () => {
@@ -141,7 +143,7 @@ test('T-SQL: a statement with model queries in it has one WITH at the top, an or
     // Each CTE declared once, however many queries there are.
     const names = [...sql.matchAll(/(?:WITH|,)\s*([a-z]\d+) AS \(/g)].map(m => m[1]);
     assert.equal(new Set(names).size, names.length, text);
-    if (/ORDER BY Color\)/.test(text)) assert.match(sql, /ORDER BY [^()]*OFFSET 0 ROWS\s*\) AS t/, text);
+    if (/ORDER BY Color\)/.test(text)) assert.match(sql, /ORDER BY .*OFFSET 0 ROWS\s*\) AS t/, text);
     if (/UNION/.test(text)) assert.match(sql, /\) AS '' UNION ALL SELECT \* FROM \(/, text);
   }
 });

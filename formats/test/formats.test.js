@@ -257,14 +257,14 @@ test('a metric with its SQL and its DAX side by side: the DAX is read, and both 
     name: 'shop',
     datasets: [
       { name: 'orders', source: 'sales.orders', fields: [{ name: 'amount', expression: { sql: 'amt' }, datatype: 'Decimal' }], metrics: [
-        { name: 'total', expression: { sql: 'SUM(amt)', dialects: [{ dialect: 'DAX', expression: "SUM('orders'[amount]) + 0" }] } },
+        { name: 'total', expression: { sql: 'SUM(amt)', nonportable_dialects: [{ dialect: 'DAX', expression: "SUM('orders'[amount]) + 0" }] } },
       ] },
       { name: 'returns', source: 'sales.returns', fields: [{ name: 'qty', expression: { sql: 'qty' }, datatype: 'Integer' }], metrics: [
         { name: 'returned', expression: { sql: 'SUM(qty)' } },
       ] },
     ],
     metrics: [
-      { name: 'return rate', expression: { sql: 'AGG(returns.returned) / AGG(orders.total)', dialects: [{ dialect: 'DAX', expression: 'DIVIDE([returned], [total]) + 0' }] } },
+      { name: 'return rate', expression: { sql: 'AGG(returns.returned) / AGG(orders.total)', nonportable_dialects: [{ dialect: 'DAX', expression: 'DIVIDE([returned], [total]) + 0' }] } },
     ],
   };
   const bim = ossieToTmsl(doc);
@@ -375,11 +375,11 @@ test("an Ossie metric comes back where it was, as its SQL while its DAX is what 
     datasets: [{ name: 'sales', source: 'samples.sales.orders', fields: [
       { name: 'amount', expression: { sql: 'amount' }, datatype: 'Decimal' },
       { name: 'status', expression: { sql: 'status' }, datatype: 'String' },
-      { name: 'qty', expression: { dialects: [{ dialect: 'ANSI_SQL', expression: 'qty' }] }, datatype: 'Integer' },
-      { name: 'with_tax', expression: { dialects: [{ dialect: 'ANSI_SQL', expression: 'amount * 1.1' }] }, datatype: 'Decimal' },
+      { name: 'qty', expression: { nonportable_dialects: [{ dialect: 'ANSI_SQL', expression: 'qty' }] }, datatype: 'Integer' },
+      { name: 'with_tax', expression: { nonportable_dialects: [{ dialect: 'ANSI_SQL', expression: 'amount * 1.1' }] }, datatype: 'Decimal' },
     ], metrics: [
       { name: 'orders', expression: { sql: 'COUNT(sales.amount)' }, datatype: 'Integer' },
-      { name: 'items', expression: { dialects: [{ dialect: 'ANSI_SQL', expression: 'SUM(qty)' }] } },
+      { name: 'items', expression: { nonportable_dialects: [{ dialect: 'ANSI_SQL', expression: 'SUM(qty)' }] } },
     ] }],
     metrics: [
       { name: 'total_amount', expression: { sql: 'SUM(amount)' }, datatype: 'Decimal' },

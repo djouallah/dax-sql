@@ -1,0 +1,2 @@
+// note: COLUMNSTATISTICS on a Direct Lake model: how many rows, and of which tables
+EVALUATE ROW("rows", COUNTROWS(COLUMNSTATISTICS()), "tables", CONCATENATEX(DISTINCT(SELECTCOLUMNS(COLUMNSTATISTICS(), "t", [Table Name])), [t], ",", [t], ASC))

@@ -79,7 +79,7 @@ function build(partition) {
       "{ (\"Sales\", NAMEOF('Sales'[Sales Amount]), 0), (\"Margin\", NAMEOF('Sales'[Margin]), 1), (\"Quantity\", NAMEOF('Sales'[Total Quantity]), 2) }" } }],
   });
   return {
-    name: 'dax-sql-patterns',
+    name: 'dax-conformance-patterns',
     compatibilityLevel: 1604,
     model: {
       culture: 'en-US',

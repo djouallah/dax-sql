@@ -1,5 +1,5 @@
 {
-  "name": "tpcds",
+  "name": "dax-conformance-tpcds",
   "compatibilityLevel": 1604,
   "model": {
     "culture": "en-US",

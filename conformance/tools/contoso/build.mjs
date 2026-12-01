@@ -34,7 +34,7 @@ const calcGroup = (name, precedence, items) => ({
 });
 
 const bim = {
-  name: 'contoso',
+  name: 'dax-conformance-contoso',
   compatibilityLevel: 1604,
   model: {
     culture: 'en-US',

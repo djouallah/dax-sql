@@ -25,7 +25,7 @@ const text = e => (Array.isArray(e) ? e.join('\n') : e);
 
 const { expressions, ...model } = source.model;
 const bim = {
-  name: 'tpcds',
+  name: 'dax-conformance-tpcds',
   compatibilityLevel: source.compatibilityLevel,
   model: {
     ...model,

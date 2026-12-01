@@ -27,7 +27,7 @@ const text = e => (Array.isArray(e) ? e.join('\n') : e);
 
 const { expressions, ...model } = source.model;
 const bim = {
-  name: 'aac',
+  name: 'dax-conformance-aac',
   compatibilityLevel: source.compatibilityLevel,
   model: {
     ...model,

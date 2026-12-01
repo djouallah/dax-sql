@@ -229,10 +229,12 @@ const formatStringsRows = cat => [
 ];
 
 const partitionsRows = cat => cat.tables.map(T => {
-  const type = T.def.dax != null ? 2 : T.group ? 7 : 4;
+  // A table of the lake: an entity partition in Direct Lake mode (5, 5), as Power BI's Direct Lake
+  // model has it; a calculated table's (2) and a calculation group's (7) in the default mode.
+  const type = T.def.dax != null ? 2 : T.group ? 7 : 5;
   return {
     ID: T.partition.id, TableID: T.id, Name: T.partition.name, Description: null, QueryDefinition: T.def.dax ?? null, State: 1,
-    Type: type, Mode: type === 4 ? 0 : 2, SystemFlags: 0, RetainDataTillForceCalculate: false,
+    Type: type, Mode: type === 5 ? 5 : 2, SystemFlags: 0, RetainDataTillForceCalculate: false,
   };
 });
 
@@ -272,7 +274,7 @@ const modelRows = (cat, c) => {
 // The INFO.VIEW functions: names for IDs, and words for codes.
 const viewTablesRows = (cat, c) => roleTables(c, cat).map(T => ({
   ID: T.id, Name: T.name, Model: c.model.def.name ?? 'Model', DataCategory: T.def.dataCategory ?? 'Regular', Description: T.def.description || null,
-  IsHidden: !!T.def.hidden, IsPrivate: false, ShowAsVariationsOnly: false, StorageMode: 'Import',
+  IsHidden: !!T.def.hidden, IsPrivate: false, ShowAsVariationsOnly: false, StorageMode: T.def.dax == null && !T.group ? 'Direct Lake' : 'Import',
   CalculationGroupPrecedence: T.group?.precedence ?? null, Expression: T.def.dax ?? null, ExcludeFromModelRefresh: false,
 }));
 const VIEW_TYPE = { data: 'Data', calculated: 'Calculated', rownumber: 'RowNumber', calctable: 'CalculatedTableColumn' };

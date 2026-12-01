@@ -1036,9 +1036,6 @@ and gives each aggregate the filters that reach its table.
   - Filter tables, `ROLLUPADDISSUBTOTAL`/`ROLLUPGROUP`, and `ISINSCOPE` are supported.
   - A filter table wrapped in `NONVISUAL` filters the groups and the expressions, but is not
     part of the selection: `ALLSELECTED` removes it.
-- **Outside DuckDB, no blank row in a statement that reads one table only** (a dimension listed alone): it
-  lists the dimension's own rows, without the scan of the facts that would tell whether DAX's
-  blank row is there (The blank row). Any statement that reads a fact has it as Power BI does.
 - **Dates as numbers:** a date plus or minus whole days is a date; plus any other number, a
   date and time (`DATE(2024, 1, 1) + 0.5` is noon). A date minus a date is the days between
   them, with the fraction a time makes. DuckDB types this as date/time relative to 1899-12-30;

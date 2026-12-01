@@ -81,12 +81,7 @@ export class Lowerer {
     this.fusedIn = new Map(); // a fused aggregate (its node) -> its group
     this.checks = 0;         // > 0 while writing whether a table has its blank row (orphans)
     this.hint = orphanHint(options); // what the caller knows of each relationship's keys (index.js: orphans)
-    this.reads = new Set();  // the model tables the statement scans, those checks aside
-    this.blanks = false;     // whether a blank row was written
   }
-  // A statement that reads one table only, with a blank row in it: compiled again without.
-  readsOneTable() { return this.blanks && this.reads.size === 1; }
-
   // f, its aggregates fused into none (a table's, a subquery's: their rows are their own).
   isolated(f) {
     this.fusions.push(null);
@@ -278,7 +273,6 @@ export class Lowerer {
   // The rows of a model table the filter context keeps. self: [row, cols], a row whose columns
   // are the scan's own (cols[i] its i-th), for filters that read the keys the scan is grouped by.
   scanBlock(table, ctx, scope, excluded = null, self = null) {
-    if (!this.checks) this.reads.add(table);
     const rel = this.source(table);
     const b = new Block(this, rel, table.columns.map(c => ({ name: c.name, lineage: c, t: c.type })));
     b.res = new ScanRes(this, b, table, rel, this.model.state(ctx.mods));
@@ -305,7 +299,6 @@ export class Lowerer {
     b.res = new ScanRes(this, b, table, rel, this.model.state(ctx.mods));
     b.res.blankRow = true;
     b.where.push(...this.conds(table, ctx, b.res, scope, excluded), ...this.securityConds(table, b.res, scope), this.hasOrphans(table));
-    this.blanks = true;
     return out(b);
   }
 

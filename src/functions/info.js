@@ -539,25 +539,25 @@ const FUNCTIONS = {
   'INFO.CALENDARCOLUMNGROUPS': ['ID:i CalendarID:i TimeUnit:i ModifiedTime:d', calendarGroupsRows, { level: 1701 }],
   'INFO.CALENDARCOLUMNREFERENCES': ['ID:i CalendarColumnGroupID:i ColumnID:i IsPrimaryColumn:b ModifiedTime:d', calendarRefsRows, { level: 1701 }],
   'INFO.USERDEFINEDFUNCTIONS': ['ID:i ModelID:i Name:s Description:s Expression:s IsHidden:b State:i ErrorMessage:s ModifiedTime:d StructureModifiedTime:d LineageTag:s SourceLineageTag:s', null, { level: 1702 }],
-  'INFO.TABLESTORAGES': ['ID:i TableID:i Name:s Version:i Settings:i RIViolationCount:i'],
-  'INFO.COLUMNSTORAGES': ['ID:i ColumnID:i Name:s StoragePosition:i DictionaryStorageID:i Settings:i ColumnFlags:i Collation:s OrderByColumn:s Locale:i BinaryCharacters:i Statistics_DistinctStates:i Statistics_MinDataID:i Statistics_MaxDataID:i Statistics_OriginalMinSegmentDataID:i Statistics_RLESortOrder:i Statistics_RowCount:i Statistics_HasNulls:b Statistics_RLERuns:i Statistics_OthersRLERuns:i Statistics_Usage:i Statistics_DBType:i Statistics_XMType:i Statistics_CompressionType:i Statistics_CompressionParam:i Statistics_EncodingHint:i'],
-  'INFO.PARTITIONSTORAGES': ['ID:i PartitionID:i Name:s StoragePosition:i SegmentMapStorageID:i DataVersion:i State:i SegmentCount:i RecordCount:i RecordsPerSegment:i'],
-  'INFO.COLUMNPARTITIONSTORAGES': ['ID:i ColumnStorageID:i PartitionStorageID:i DataVersion:i State:i SegmentCount:i'],
-  'INFO.DICTIONARYSTORAGES': ['ID:i ColumnStorageID:i Type:i DataType:i DataVersion:i BaseId:i Magnitude:f LastId:i IsNullable:b IsUnique:b IsOperatingOn32:b DictionaryFlags:i StorageFileID:i Size:i'],
-  'INFO.SEGMENTSTORAGES': ['ID:i ColumnPartitionStorageID:i SegmentNumber:i RecordCount:i SegmentFlags:i StorageFileID:i BitsCount:i BaseId:i Magnitude:f CompressionType:i UsedSize:i'],
-  'INFO.SEGMENTMAPSTORAGES': ['ID:i PartitionStorageID:i SegmentCount:i RecordCount:i RecordsPerSegment:i StorageFileID:i'],
-  'INFO.ATTRIBUTEHIERARCHYSTORAGES': ['ID:i AttributeHierarchyID:i SortOrder:i OptimizationLevel:i MaterializationType:i ColumnPositionToData:i ColumnDataToPosition:i DistinctDataCount:i Mode:i StorageFileID:i'],
-  'INFO.RELATIONSHIPSTORAGES': ['ID:i RelationshipID:i Name:s Settings:i'],
-  'INFO.RELATIONSHIPINDEXSTORAGES': ['ID:i RelationshipStorageID:i IndexStorageType:i SegmentCount:i RecordCount:i StorageFileID:i'],
-  'INFO.HIERARCHYSTORAGES': ['ID:i HierarchyID:i Name:s StoragePosition:i SortOrder:i OptimizationLevel:i MaterializationType:i'],
-  'INFO.STORAGEFILES': ['ID:i StorageFolderID:i FileName:s Size:i'],
-  'INFO.STORAGEFOLDERS': ['ID:i Path:s'],
-  'INFO.STORAGETABLES': ['DATABASE_NAME:s CUBE_NAME:s MEASURE_GROUP_NAME:s DIMENSION_NAME:s TABLE_ID:s TABLE_PARTITIONS_COUNT:i ROWS_COUNT:i RIVIOLATION_COUNT:i'],
-  'INFO.STORAGETABLECOLUMNS': ['DATABASE_NAME:s CUBE_NAME:s MEASURE_GROUP_NAME:s DIMENSION_NAME:s ATTRIBUTE_NAME:s TABLE_ID:s COLUMN_ID:s COLUMN_TYPE:s COLUMN_ENCODING:i DATATYPE:s DICTIONARY_SIZE:i'],
-  'INFO.STORAGETABLECOLUMNSEGMENTS': ['DATABASE_NAME:s CUBE_NAME:s MEASURE_GROUP_NAME:s PARTITION_NAME:s DIMENSION_NAME:s TABLE_ID:s COLUMN_ID:s SEGMENT_NUMBER:i TABLE_PARTITION_NUMBER:i RECORDS_COUNT:i ALLOCATED_SIZE:i USED_SIZE:i COMPRESSION_TYPE:s BITS_COUNT:i'],
-  'INFO.PARQUETFILESTORAGES': ['ID:i PartitionStorageID:i Name:s Path:s RecordCount:i Size:i'],
-  'INFO.DELTATABLEMETADATASTORAGES': ['ID:i PartitionStorageID:i Version:i Path:s'],
-  'INFO.GENERALSEGMENTMAPSEGMENTMETADATASTORAGES': ['ID:i SegmentMapStorageID:i SegmentNumber:i RecordCount:i'],
+  'INFO.TABLESTORAGES': ['ID:i TableID:i Name:s Version:i Settings:i RIViolationCount:i', null, { storage: true }],
+  'INFO.COLUMNSTORAGES': ['ID:i ColumnID:i Name:s StoragePosition:i DictionaryStorageID:i Settings:i ColumnFlags:i Collation:s OrderByColumn:s Locale:i BinaryCharacters:i Statistics_DistinctStates:i Statistics_MinDataID:i Statistics_MaxDataID:i Statistics_OriginalMinSegmentDataID:i Statistics_RLESortOrder:i Statistics_RowCount:i Statistics_HasNulls:b Statistics_RLERuns:i Statistics_OthersRLERuns:i Statistics_Usage:i Statistics_DBType:i Statistics_XMType:i Statistics_CompressionType:i Statistics_CompressionParam:i Statistics_EncodingHint:i', null, { storage: true }],
+  'INFO.PARTITIONSTORAGES': ['ID:i PartitionID:i Name:s StoragePosition:i SegmentMapStorageID:i DataVersion:i State:i SegmentCount:i RecordCount:i RecordsPerSegment:i', null, { storage: true }],
+  'INFO.COLUMNPARTITIONSTORAGES': ['ID:i ColumnStorageID:i PartitionStorageID:i DataVersion:i State:i SegmentCount:i', null, { storage: true }],
+  'INFO.DICTIONARYSTORAGES': ['ID:i ColumnStorageID:i Type:i DataType:i DataVersion:i BaseId:i Magnitude:f LastId:i IsNullable:b IsUnique:b IsOperatingOn32:b DictionaryFlags:i StorageFileID:i Size:i', null, { storage: true }],
+  'INFO.SEGMENTSTORAGES': ['ID:i ColumnPartitionStorageID:i SegmentNumber:i RecordCount:i SegmentFlags:i StorageFileID:i BitsCount:i BaseId:i Magnitude:f CompressionType:i UsedSize:i', null, { storage: true }],
+  'INFO.SEGMENTMAPSTORAGES': ['ID:i PartitionStorageID:i SegmentCount:i RecordCount:i RecordsPerSegment:i StorageFileID:i', null, { storage: true }],
+  'INFO.ATTRIBUTEHIERARCHYSTORAGES': ['ID:i AttributeHierarchyID:i SortOrder:i OptimizationLevel:i MaterializationType:i ColumnPositionToData:i ColumnDataToPosition:i DistinctDataCount:i Mode:i StorageFileID:i', null, { storage: true }],
+  'INFO.RELATIONSHIPSTORAGES': ['ID:i RelationshipID:i Name:s Settings:i', null, { storage: true }],
+  'INFO.RELATIONSHIPINDEXSTORAGES': ['ID:i RelationshipStorageID:i IndexStorageType:i SegmentCount:i RecordCount:i StorageFileID:i', null, { storage: true }],
+  'INFO.HIERARCHYSTORAGES': ['ID:i HierarchyID:i Name:s StoragePosition:i SortOrder:i OptimizationLevel:i MaterializationType:i', null, { storage: true }],
+  'INFO.STORAGEFILES': ['ID:i StorageFolderID:i FileName:s Size:i', null, { storage: true }],
+  'INFO.STORAGEFOLDERS': ['ID:i Path:s', null, { storage: true }],
+  'INFO.STORAGETABLES': ['DATABASE_NAME:s CUBE_NAME:s MEASURE_GROUP_NAME:s DIMENSION_NAME:s TABLE_ID:s TABLE_PARTITIONS_COUNT:i ROWS_COUNT:i RIVIOLATION_COUNT:i', null, { storage: true }],
+  'INFO.STORAGETABLECOLUMNS': ['DATABASE_NAME:s CUBE_NAME:s MEASURE_GROUP_NAME:s DIMENSION_NAME:s ATTRIBUTE_NAME:s TABLE_ID:s COLUMN_ID:s COLUMN_TYPE:s COLUMN_ENCODING:i DATATYPE:s DICTIONARY_SIZE:i', null, { storage: true }],
+  'INFO.STORAGETABLECOLUMNSEGMENTS': ['DATABASE_NAME:s CUBE_NAME:s MEASURE_GROUP_NAME:s PARTITION_NAME:s DIMENSION_NAME:s TABLE_ID:s COLUMN_ID:s SEGMENT_NUMBER:i TABLE_PARTITION_NUMBER:i RECORDS_COUNT:i ALLOCATED_SIZE:i USED_SIZE:i COMPRESSION_TYPE:s BITS_COUNT:i', null, { storage: true }],
+  'INFO.PARQUETFILESTORAGES': ['ID:i PartitionStorageID:i Name:s Path:s RecordCount:i Size:i', null, { storage: true }],
+  'INFO.DELTATABLEMETADATASTORAGES': ['ID:i PartitionStorageID:i Version:i Path:s', null, { storage: true }],
+  'INFO.GENERALSEGMENTMAPSEGMENTMETADATASTORAGES': ['ID:i SegmentMapStorageID:i SegmentNumber:i RecordCount:i', null, { storage: true }],
   'INFO.CATALOGS': ['CATALOG_NAME:s DESCRIPTION:s ROLES:s DATE_MODIFIED:d COMPATIBILITY_LEVEL:i TYPE:i VERSION:i DATABASE_ID:s DATE_QUERIED:d CURRENTLY_USED:b POPULARITY:f WEIGHTEDPOPULARITY:f CLIENTCACHEREFRESHPOLICY:i', catalogRows],
   'INFO.PROPERTIES': ['PropertyName:s PropertyDescription:s PropertyType:s PropertyAccessType:s IsRequired:b Value:s', connectionRows],
   'INFO.FUNCTIONS': ['FUNCTION_NAME:s DESCRIPTION:s PARAMETER_LIST:s RETURN_TYPE:i ORIGIN:i INTERFACE_NAME:s LIBRARY_NAME:s DLL_NAME:s HELP_FILE:s HELP_CONTEXT:i OBJECT:s CAPTION:s PARAMETERINFO:s DIRECTQUERY_PUSHABLE:i', functionsRows],
@@ -572,9 +572,12 @@ const FUNCTIONS = {
 // A restriction's value against a row's: numbers as numbers, the rest as text, in any case.
 const same = (a, b) => (a == null ? b == null : typeof a === 'number' || typeof b === 'number' ? Number(a) === Number(b) : lc(a) === lc(b));
 
-function infoFunction(name, spec, rowsOf, { view = false, restrict = null, level = 0 } = {}) {
+// The storage views (storage): Power BI's Direct Lake model raises an internal error on them.
+const STORAGE = "An unexpected error occurred (file 'xldc.cpp', line 4012, function 'XLAggImpl_Set<11,1>::Accumulate').";
+function infoFunction(name, spec, rowsOf, { view = false, restrict = null, level = 0, storage = false } = {}) {
   const columns = Array.isArray(spec) ? spec : cols(spec);
   return (c, args, env) => {
+    if (storage) throw semantic(STORAGE);
     if (view && args.length) throw semantic(`Too many arguments were passed to the ${name} function. The maximum argument count for the function is 0.`);
     if (args.length % 2) throw semantic(`The '${name}' function requires an even number of arguments, consisting of pairs of restriction names and their corresponding values.`);
     const roles = [c.options.roles ?? []].flat();

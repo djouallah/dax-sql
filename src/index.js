@@ -36,8 +36,10 @@
 //   trailingSpaces ({ key, table, column }) => true: the text column holds a value past 32,764
 //                  characters, so it is read cut there, as Direct Lake reads it (its trailing
 //                  spaces kept, as Direct Lake keeps them): its value, length, filters and
-//                  relationships. Others are read as stored. trailingSpacesCheck() writes the
-//                  statement that answers it for every text column
+//                  relationships. Others are read as stored. A date column: it holds a date
+//                  before 1899-12-30, which Direct Lake does not load, so a statement that reads
+//                  the column raises Power BI's error. trailingSpacesCheck() writes the statement
+//                  that answers it for every text and date column
 //   user           the value of USERNAME() and USERPRINCIPALNAME()
 //   roles          the names of the model's roles to query as: every table's rows are those
 //                  some role keeps (row-level security), and what every role hides is no name
@@ -72,7 +74,7 @@ import { unnest } from './passes/unnest.js';
 import { fuse } from './passes/fuse.js';
 import { joins } from './passes/joins.js';
 import { outer } from './passes/outer.js';
-import { trimScans, paddedOf, LOAD_TEXT } from './passes/trim.js';
+import { trimScans, paddedOf, LOAD_TEXT, FIRST_DAY } from './passes/trim.js';
 import { ownRows } from './passes/own-rows.js';
 import * as P from './plan.js';
 import { kids, scalarsOf } from './passes/decorrelate.js';
@@ -225,12 +227,6 @@ export function createCompiler(input, options = {}) {
   }
 
   const cache = new Map();
-  // The compiler of a statement that reads one table only: no blank row.
-  let plain = null;
-  const plainCompiler = () => {
-    if (!plain) { plain = new Compiler(model, { ...options, blankRows: false }); plain.hidden = base.hidden; }
-    return plain;
-  };
   // Every dialect's SQL is the query plan's (lower.js), written from it as Substrait (substrait.js)
   // read back (substrait-read.js): nothing reaches the SQL that the Substrait does not carry.
   // DuckDB is given the plan correlated (it unnests it itself), every other engine the plan
@@ -263,7 +259,7 @@ export function createCompiler(input, options = {}) {
     const ps = new PlanSql(model, dialect, o);
     const sql = ps.query({ ...p, plan });
     // Its size (the smaller of a calculation group's two forms is kept): the plan's, after the passes.
-    return { sql, ctes: ps.parts.ctes, body: ps.parts.body, aliases: ps.n, ordered: p.ordered, columns: p.columns, size: planSize(passed), one: lw.readsOneTable() };
+    return { sql, ctes: ps.parts.ctes, body: ps.parts.body, aliases: ps.n, ordered: p.ordered, columns: p.columns, size: planSize(passed) };
   });
   // `dax`: the query's text, or its tree (keyed by `key`, the text it was built from).
   // `extra`: options of this compilation only (aliasStart).
@@ -276,13 +272,6 @@ export function createCompiler(input, options = {}) {
     if (out) return out;
     const make = planned(opts);
     out = base.query(dax, make);
-    // Outside DuckDB, a statement that reads one table only lists that table's rows,
-    // with no blank row: the check for one reads the tables related to it, which the statement
-    // does not (DESIGN.md).
-    if (dialect.name !== 'duckdb' && out.some(r => r.one)) {
-      const again = plainCompiler().query(dax, planned({ ...opts, blankRows: false }));
-      out = out.map((r, n) => (r.one ? again[n] : r));
-    }
     if (base.splitOne && dialect.splitOneGroup === 'smaller') {
       // The smaller: the plan's size (as plans keeps), else the SQL's.
       const size = o => o.reduce((n, x) => n + (x.size ?? (x.sql ?? '').length), 0);
@@ -339,13 +328,9 @@ export function createCompiler(input, options = {}) {
     query(text);
     if (rolesError) throw semantic(rolesError);
     const opts = { ...options, calcColumn, calcTable, security, duckdbSemantics: dialect.name === 'duckdb' };
-    // A statement that reads one table only: lowered again without the blank row, as compileAll.
-    const lower1 = q => {
-      const out = base.query(q, statements => statements.map(s => { const lw = new Lowerer(model, opts), p = lw.query(s); return { ...p, one: lw.readsOneTable() }; }));
-      if (dialect.name === 'duckdb' || !out.some(p => p.one)) return out;
-      const again = plainCompiler().query(q, statements => statements.map(s => new Lowerer(model, { ...opts, blankRows: false }).query(s)));
-      return out.map((p, n) => (p.one ? again[n] : p));
-    };
+    // A table's blank row is the model's (Direct Lake's: a relationship that does not rely on
+    // integrity), whatever tables the statement reads.
+    const lower1 = q => base.query(q, statements => statements.map(s => new Lowerer(model, opts).query(s)));
     // SUMMARIZECOLUMNS by one calculation group's column: a level for each item, or one for all
     // of them; the smaller plan, as compileAll keeps the smaller SQL.
     const lower = q => {
@@ -454,9 +439,16 @@ export function createCompiler(input, options = {}) {
     for (const t of model.tables.values()) {
       if (t.calc || t.calcGroup || !keep(t)) continue;
       for (const c of t.columns) {
-        if (c.expr || c.type !== 'string' || !want(`${t.name}|${c.name}`)) continue;
+        if (c.expr || (c.type !== 'string' && c.type !== 'datetime') || !want(`${t.name}|${c.name}`)) continue;
         const scan = P.scan(t), col = scan.cols.find(x => x.lineage === c);
         if (!col) continue;
+        if (c.type === 'datetime') {
+          // A date before Power BI's first day (FIRST_DAY, trim.js): Direct Lake does not load the column.
+          const old = P.cmp('lt', P.ref(col), { k: 'lit', v: FIRST_DAY, t: 'datetime', nn: true });
+          items.push({ name: `s${items.length}`, expr: P.exists(P.select(scan, old)), by: null, cast: null });
+          columns.push({ key: `${t.name}|${c.name}`, table: t.name, column: c.name });
+          continue;
+        }
         // A value past the longest text Power BI keeps (LOAD_TEXT, trim.js).
         const long = P.cmp('gt', { k: 'pop', op: 'call', name: 'length', a: [P.ref(col)], t: 'int', nn: false }, { k: 'lit', v: LOAD_TEXT, t: 'int', nn: true });
         // (Trailing spaces are kept, as Direct Lake keeps them: only a value past LOAD_TEXT counts.)

@@ -8,6 +8,7 @@ import { isCondOp } from './plan.js';
 import { isNum, qualifiedName } from './ir.js';
 import { free, refsOf } from './passes/decorrelate.js';
 import { DaxError } from './errors.js';
+import { oldDatesOf, OLD_DATE } from './passes/trim.js';
 
 const EMPTY = new Map();
 const MANY = 'A table of multiple values was supplied where a single value was expected.';
@@ -37,6 +38,7 @@ export class PlanSql {
     // The dialect, with this statement's aliases for what it declares itself (bind).
     this.d = Object.create(dialect, { alias: { value: p => this.alias(p) } });
     this.options = options;
+    this.oldDates = oldDatesOf(options);
     this.n = options.aliasStart ?? 0;   // aliases go on from here (compileStatement: one numbering for all)
     this.ctes = [];
   }
@@ -134,6 +136,8 @@ export class PlanSql {
     const read = x => { const b = body(x); return `${b.from}${b.where.length ? ` WHERE ${b.where.join(' AND ')}` : ''}`; };
     switch (r.k) {
       case 'scan': {
+        // A date column Direct Lake does not load (a date before its first day): Power BI's error.
+        if (this.oldDates && r.cols.some(c => this.oldDates(c.lineage))) throw new DaxError(OLD_DATE, { code: 'ERROR' });
         const a = this.alias('t');
         return `SELECT ${r.cols.map(c => `${a}.${this.ident(c.lineage.source)} AS ${cn(c)}`).join(', ')} FROM ${this.source(r.table)} AS ${a}`;
       }
@@ -248,8 +252,11 @@ export class PlanSql {
       if (!this.d.nativeFns?.has(x.name)) return this.scalar(x.a[x.argc], scope, pred);
       const args = x.a.slice(0, x.argc);
       const s = this.d.fn(x.name, args.map(v => this.scalar(v, scope)), args);
-      // A condition (T-SQL's EXACT), where a condition is no value: a value where one is asked for.
-      return x.t === 'bool' && !this.d.boolValues && !pred ? this.d.value(s) : s;
+      // A condition, where a condition is no value: a value where one is asked for; a function the
+      // dialect writes as a value (valueFns: T-SQL's EXACT), a condition where one is asked for.
+      if (x.t !== 'bool' || this.d.boolValues) return s;
+      if (this.d.valueFns?.has(x.name)) return pred ? this.d.cond(s) : s;
+      return pred ? s : this.d.value(s);
     }
     if (x.k === 'pop') {
       // The conditions of AND, OR and NOT as conditions; the others' arguments as values.
@@ -259,14 +266,16 @@ export class PlanSql {
       const arith = x.op === 'add' || x.op === 'sub' || x.op === 'mul' || x.op === 'div';
       const A = x.a.map(v => this.scalar(v, scope, logic)).map((s, i) => (arith && this.d.operand ? this.d.operand(s, x.a[i].t, x.t) : s));
       // A blank member's projected NULL can have an inferred integer SQL type even for a text key.
-      if (this.d.name === 'duckdb' && x.a[0]?.t === 'string' && textComparisons.has(x.op)
+      // (T-SQL: equalities folded so, its database's collation aside; its order is the collation's.)
+      const duck = this.d.name === 'duckdb';
+      if ((duck ? textComparisons.has(x.op) : this.d.asciiUpper && equalities.has(x.op)) && x.a[0]?.t === 'string'
         // (IS NOT DISTINCT FROM of two columns: a group's key read back, grouped as it is; collated it
         // keeps DuckDB from decorrelating, 2x slower)
         && !(x.op === 'key' && x.a.every(v => v.k === 'ref'))) {
         const plain = x.a[0].k === 'lit' || x.a[0].k === 'ref' && x.a.every(v => v.k === 'ref');
         // Equal as Power BI has text equal: whatever the case of a letter of ASCII, but é is no É
         // ("ünïcorn" is no "Ünïcorn", "black" is "Black"): each side with its ASCII letters upper.
-        if (equalities.has(x.op)) for (let i = 0; i < A.length; i++) A[i] = this.d.asciiUpper(i === 0 && !plain ? `CAST(${A[i]} AS VARCHAR)` : A[i], x.a[i].k === 'lit' ? x.a[i].v : undefined);
+        if (equalities.has(x.op)) for (let i = 0; i < A.length; i++) A[i] = this.d.asciiUpper(duck && i === 0 && !plain ? `CAST(${A[i]} AS VARCHAR)` : A[i], x.a[i].k === 'lit' ? x.a[i].v : undefined);
         // Before and after as text sorts (MIN and MAX's order): "Łukasz" after "Lyon", before "Müller".
         else if (this.d.textSortKey) for (let i = 0; i < A.length; i++) A[i] = this.sortValue(A[i], 'string');
         else A[0] = plain ? `(${A[0]} COLLATE NOCASE)` : `(CAST(${A[0]} AS VARCHAR) COLLATE NOCASE)`;

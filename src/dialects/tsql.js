@@ -23,6 +23,8 @@ const g15 = v => `CAST(FORMAT(CAST(${v} AS FLOAT), 'G15') AS FLOAT)`;
 export class TSqlDialect extends Dialect {
   name = 'tsql';
   boolValues = false;
+  // Functions written as a BIT value, not a condition (fn): a condition where one is asked for.
+  valueFns = new Set(['exact']);
   // The plan's functions defined as standard ones that T-SQL writes with its own: FORMAT (the
   // definition, many values each read several times, is past Fabric's expression limit, which
   // merges the projections that read each once).
@@ -33,6 +35,12 @@ export class TSqlDialect extends Dialect {
 
   // Fabric drops a varchar literal's trailing spaces in a query over a table (', ' || x is ",x"),
   // but not a cast one's.
+  // Text as Power BI compares it equal: its ASCII letters upper (é stays no É), compared exactly.
+  asciiUpper(sql, v) {
+    if (/^\(?\s*NULL\s*\)?$/i.test(String(sql).trim()) && typeof v !== 'string') return sql;   // a blank: no text to collate
+    return typeof v === 'string' ? `${this.str(v.replace(/[a-z]+/g, m => m.toUpperCase()))} COLLATE ${BIN}`
+      : `TRANSLATE(CAST(${sql} AS VARCHAR(MAX)) COLLATE ${BIN}, 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')`;
+  }
   str(v) {
     const s = String(v), lit = `${/[^\x00-\x7f]/.test(s) ? 'N' : ''}'${s.replace(/'/g, "''")}'`;
     return / $/.test(s) ? `CAST(${lit} AS VARCHAR(8000))` : lit;
@@ -223,7 +231,8 @@ export class TSqlDialect extends Dialect {
       case 'rept': return `REPLICATE(${x}, ${int(y)})`;
       // The lengths as one type: a constant with a letter outside ASCII is an NVARCHAR, two bytes a
       // letter, beside a column's UTF-8.
-      case 'exact': return this.bind([x, y], (x, y) => `(COALESCE(${x}, '') COLLATE ${BIN} = COALESCE(${y}, '') AND DATALENGTH(CAST(COALESCE(${x}, '') AS NVARCHAR(4000))) = DATALENGTH(CAST(COALESCE(${y}, '') AS NVARCHAR(4000))))`);
+      // A value (valueFns): a bound value's subquery selects no condition; each side written once.
+      case 'exact': return `CAST(${this.bind([x, y], (x, y) => `CASE WHEN COALESCE(${x}, '') COLLATE ${BIN} = COALESCE(${y}, '') AND DATALENGTH(CAST(COALESCE(${x}, '') AS NVARCHAR(MAX))) = DATALENGTH(CAST(COALESCE(${y}, '') AS NVARCHAR(MAX))) THEN 1 ELSE 0 END`)} AS BIT)`;
       case 'unichar': return `NCHAR(${int(x)})`;
       case 'unicode': return `UNICODE(${x})`;
       case 'containsstring': return `(DATALENGTH(COALESCE(${y}, '')) = 0 OR CHARINDEX(LOWER(COALESCE(${y}, '')), LOWER(COALESCE(${x}, ''))) > 0)`;

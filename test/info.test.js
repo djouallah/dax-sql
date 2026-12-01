@@ -87,6 +87,10 @@ test('Power BI\'s errors: restrictions in pairs and by known names, INFO.VIEW wi
 });
 
 test('the objects the model cannot hold: no rows', async () => {
-  assert.deepEqual(await h.run('EVALUATE ROW("p", COUNTROWS(INFO.PERSPECTIVES()), "d", COUNTROWS(INFO.DATASOURCES()), "s", ISEMPTY(INFO.TABLESTORAGES()))'),
-    [{ '[p]': null, '[d]': null, '[s]': true }]);
+  assert.deepEqual(await h.run('EVALUATE ROW("p", COUNTROWS(INFO.PERSPECTIVES()), "d", COUNTROWS(INFO.DATASOURCES()))'),
+    [{ '[p]': null, '[d]': null }]);
+});
+
+test("the storage views: Power BI's Direct Lake model raises on them", () => {
+  assert.throws(() => h.dax.compile('EVALUATE ROW("s", ISEMPTY(INFO.TABLESTORAGES()))'), /xldc\.cpp/);
 });

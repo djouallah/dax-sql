@@ -468,8 +468,7 @@ export class Compiler {
   }
 
   // The relationships that give a table DAX's blank row: it is the one side of a relationship
-  // whose other side may hold keys it lacks (model.oneSides). None with blankRows false (a
-  // statement that reads one table only: index.js).
+  // whose other side may hold keys it lacks (model.oneSides). None with blankRows false.
   blankRowRels(table) {
     if (this.options.blankRows === false || this.options.assumeIntegrity) return [];
     this.hint ??= orphanHint(this.options);

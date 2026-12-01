@@ -308,13 +308,9 @@ function orderBy(c, args, from, env, desc) {
   return order;
 }
 
-// TOPNSKIP(n, skip, table, order...): the rows after the first `skip`, n of them, in the
-// order (DESC unless it says), ties broken by the rows' other columns. Rows equal in every
-// column are one place in the order, all of them kept.
-function topNSkip(c, args, env) {
-  const n = c.scalar(args[0], env), skip = c.scalar(args[1], env), src = c.table(args[2], env), row = ir.rowOf(src);
-  const order = orderBy(c, args, 3, c.iter(env, row), true);
-  return { k: 'topnskip', src, row, n, skip, order, cols: src.cols, base: src.base };
+// TOPNSKIP: a Direct Lake model refuses it (Power BI's answers: every TOPNSKIP an error).
+function topNSkip() {
+  throw semantic('The TOPNSKIP function is incompatible with the DirectQuery data source, as it does not support skipping rows before returning results.');
 }
 
 // The columns two tables join on, as [left position, right position]: those of the same

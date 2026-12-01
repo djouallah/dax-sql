@@ -23,6 +23,23 @@ export function paddedOf(options) {
   };
 }
 
+// Power BI's first day: a date column holding an earlier one is a column Direct Lake does not
+// load, and a query that reads it raises (OLD_DATE). Found by the same check as a long text
+// (trailingSpacesCheck: a date column's entry is true when it holds one), given by the same option.
+export const FIRST_DAY = '1899-12-30';
+export const OLD_DATE = "A DateTime value is outside of the transportation protocol's supported range. Dates must be between '1899-12-30T00:00:00' and '9999-12-31T23:59:59'.";
+export function oldDatesOf(options) {
+  const f = options?.trailingSpaces;
+  if (typeof f !== 'function') return null;
+  const memo = new Map();
+  return c => {
+    if (!c || (c.type !== 'date' && c.type !== 'datetime') || c.expr) return false;
+    const k = `${c.table.name}|${c.name}`;
+    if (!memo.has(k)) memo.set(k, f({ key: k, table: c.table.name, column: c.name }) === true);
+    return memo.get(k);
+  };
+}
+
 export function trimScans(plan, padded) {
   if (!padded) return plan;
   const seen = new Set();

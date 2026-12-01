@@ -5,7 +5,9 @@
 import { Dialect } from './base.js';
 import { unsupported, semantic } from '../errors.js';
 import { formatNumber, formatDate } from './tsql-format.js';
-import { financialSQL, NAN } from './tsql-financial.js';
+import { financialSQL } from './tsql-financial.js';
+import { mathSQL, NAN, over } from './tsql-math.js';
+import { statisticalSQL, STATISTICAL } from './tsql-statistical.js';
 
 const UNIT_SQL = { day: 'DAY', week: 'WEEK', month: 'MONTH', quarter: 'QUARTER', year: 'YEAR', hour: 'HOUR', minute: 'MINUTE', second: 'SECOND' };
 // Text compared exactly whatever the database's collation (EXACT, FIND, SUBSTITUTE).
@@ -37,6 +39,12 @@ export class TSqlDialect extends Dialect {
   nativeFns = new Set(['format_number', 'format_date', 'unicode', 'exact', 'general_number']);
   // The financial functions (tsql-financial.js).
   financialFns = true;
+  // DAX's functions past the common plan it writes (Compiler.writes): its dax_* functions
+  // (tsql-math.js) and the plans checked on it.
+  daxFns = new Set(['SIN', 'COS', 'TAN', 'ASIN', 'ACOS', 'ATAN', 'COT', 'ACOT', 'SINH', 'COSH', 'TANH', 'ASINH', 'ACOSH', 'ATANH',
+    'COTH', 'ACOTH', 'DEGREES', 'RADIANS', 'SQRTPI', 'BITAND', 'BITOR', 'BITXOR', 'BITLSHIFT', 'BITRSHIFT', 'COMBIN', 'COMBINA',
+    'PERMUT', 'TIMEVALUE', 'NETWORKDAYS', 'YEARFRAC', 'GCD', 'LCM', 'RAND', 'RANDBETWEEN', 'UNICHAR', 'HASH',
+    'GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX', 'FORMAT LOCALE', ...STATISTICAL]);
   subqueryInCase = false;
   subqueryInAggregate = false;
   padSpace = s => `(${s} + '.')`;
@@ -62,6 +70,9 @@ export class TSqlDialect extends Dialect {
     return / $/.test(s) ? `CAST(${lit} AS VARCHAR(8000))` : lit;
   }
   bool(v) { return v ? 'CAST(1 AS BIT)' : 'CAST(0 AS BIT)'; }
+  // A text constant with a letter outside ASCII (an NVARCHAR, str) as UTF-8 text: REPLACE of a
+  // UTF-8 column by an NVARCHAR one removes 1,864 letters of 5,500 for 500 Å on Fabric.
+  utf8(s) { return /^N'/.test(s) ? `CAST(${s} COLLATE ${BIN} AS VARCHAR(8000))` : s; }
   // A blank of its type: Fabric's IN over an untyped NULL (an INT) keeps nothing. With no type,
   // text, which converts to the type it meets.
   // A column's blank (a row of constants, a subtotal's key) typed: an untyped NULL is an INT, and
@@ -203,7 +214,10 @@ export class TSqlDialect extends Dialect {
 
   fn(name, a, nodes = []) {
     if (name.startsWith('dax_')) {
-      const sql = financialSQL(name, a, nodes);
+      // FORMAT in a culture: its separators and names.
+      if (name === 'dax_format_number') return formatNumber(this, a[0], JSON.parse(nodes[1].v), nodes[0].t, nodes[2].v);
+      if (name === 'dax_format_date') return formatDate(this, a[0], JSON.parse(nodes[1].v), nodes[2].v);
+      const sql = financialSQL(name, a, nodes) ?? mathSQL(this, name, a, nodes) ?? statisticalSQL(this, name, a);
       if (sql != null) return sql;
     }
     const TEXT = { left: [0], right: [0], mid: [0], len: [0], upper: [0], lower: [0], trim: [0], trim_ends: [0], substitute: [0, 1, 2], replace: [0, 3],
@@ -213,7 +227,7 @@ export class TSqlDialect extends Dialect {
     const [x, y, z, w] = a;
     switch (name) {
       case 'isblank': return `(${x} IS NULL)`;
-      // No NaN in a FLOAT: a financial function's (tsql-financial.js) is the lowest FLOAT.
+      // No NaN: the value that stands for one (tsql-math.js; the financial functions' too).
       case 'isnan': return `CASE WHEN ${x} = ${NAN} THEN CAST(1 AS BIT) ELSE CAST(0 AS BIT) END`;
       case 'coalesce': return `COALESCE(${a.join(', ')})`;
       case 'greatest': return `GREATEST(${a.join(', ')})`;
@@ -250,8 +264,6 @@ export class TSqlDialect extends Dialect {
       case 'ceiling': return y ? this.bind([y], y => `(CEILING(${g15(`${fl(x)} / ${y}`)}) * ${y})`) : `CEILING(${x})`;
       case 'floor': return y ? this.bind([y], y => `(FLOOR(${g15(`${fl(x)} / ${y}`)}) * ${y})`) : `FLOOR(${x})`;
       case 'mround': return this.bind([y], y => `(ROUND(${g15(`${fl(x)} / ${y}`)}, 0) * ${y})`);
-      case 'rand': return 'RAND(CHECKSUM(NEWID()))';
-      case 'randbetween': return `CAST(FLOOR(RAND(CHECKSUM(NEWID())) * (${y} - ${x} + 1)) + ${x} AS BIGINT)`;
       case 'even': return `CAST(SIGN(${x}) * CEILING(ABS(${fl(x)}) / 2) * 2 AS BIGINT)`;
       case 'odd': return `CAST(SIGN(${x}) * (CEILING((ABS(${fl(x)}) + 1) / 2) * 2 - 1) AS BIGINT)`;
       case 'value': return `CAST(${x} AS FLOAT)`;
@@ -270,7 +282,7 @@ export class TSqlDialect extends Dialect {
       case 'trim': return `REGEXP_REPLACE(TRIM(${x}), ' {2,}', ' ')`;
       case 'trim_ends': return `TRIM(${x})`;
       case 'substitute':
-        if (w === undefined) return `REPLACE(${x} COLLATE ${BIN}, ${y}, ${z})`;
+        if (w === undefined) return `REPLACE(${x} COLLATE ${BIN}, ${this.utf8(y)}, ${this.utf8(z)})`;
         return this.substituteAt(x, y, z, nodes[3]);
       case 'replace': return `(LEFT(${x}, ${y} - 1) || ${w} || SUBSTRING(${x}, ${y} + ${z}, 2147483647))`;
       case 'search': case 'find': return this.bind([x, y, z, w], (x, y, z, w) => {
@@ -361,10 +373,10 @@ export class TSqlDialect extends Dialect {
         return `CASE WHEN COALESCE(${y}, 0) = 0 THEN ${zero}
           ELSE CAST(SIGN(${n}) * SIGN(${d}) * FLOOR((2 * ABS(${n}) + ABS(${d})) / (2 * ABS(${d}))) / 10000 AS DECIMAL(19,4)) END`;
       });
-      // No factorial in T-SQL: its values, a whole number of 64 bits (0! to 20!).
-      case 'fact': return this.factTable(x);
-      case 'gcd': case 'lcm':
-        throw unsupported(`${name.toUpperCase()} on the SQL endpoint`);
+      // No factorial in T-SQL: its values, a whole number of 64 bits (0! to 20!); past them, the
+      // product of 1 to n as the sum of their logarithms (to 1e-13 of it: 170! is past 1E+306).
+      case 'fact': return this.bind([x], n => `CASE WHEN ${n} <= 20 THEN CAST(${this.factTable(n)} AS FLOAT)
+        ELSE EXP(${over('SUM', 'LOG(CAST(value AS FLOAT))', 1, n)}) END`);
     }
     return super.fn(name, a);
   }

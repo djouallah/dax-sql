@@ -385,7 +385,9 @@ export class PlanSql {
       case 'extract_dow': return ts ? `(DATEPART(weekday, ${x}) - 1)` : pg ? `CAST(EXTRACT(DOW FROM ${x}) AS BIGINT)` : `dayofweek(${x})`;
       case 'make_date': return ts ? `DATEFROMPARTS(${a.join(', ')})` : pg ? `make_date(${a.map(v => `CAST(${v} AS INTEGER)`).join(', ')})` : `make_date(${a.join(', ')})`;
       case 'ceil': return ts ? `CEILING(${x})` : `ceil(${x})`;
-      case 'replace': return `replace(${x}, ${y}, ${z})`;
+      // (T-SQL: REPLACE of a UTF-8 text by an NVARCHAR constant, a letter outside ASCII, removes
+      // what it does not match on Fabric: the constant as UTF-8 text, tsql.js utf8.)
+      case 'replace': return ts ? `REPLACE(${x}, ${d.utf8(y)}, ${d.utf8(z)})` : `replace(${x}, ${y}, ${z})`;
       // T-SQL: the n-th of STRING_SPLIT's parts by their ordinal (none past the last, as a blank).
       case 'split_part': return ts ? `(SELECT value FROM STRING_SPLIT(${x}, ${y}, 1) WHERE ordinal = ${z})`
         // DataFusion computes a CASE's branch no row takes too, and a position below 1 is an error.

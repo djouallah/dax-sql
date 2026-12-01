@@ -324,6 +324,9 @@ export class Lowerer {
   // side of has a key it lacks (a blank key too), or that table has a blank row itself (a sale of
   // an unknown product is in the blank category too). As at refresh: no filter, no security.
   orphans(table, seen = new Set()) {
+    // Direct Lake: the row is there whatever the keys (Power BI's Direct Lake model lists
+    // Product's blank row though every sale's product is a product: oracle run 46541856691).
+    if (this.model.oneSides(table).length) return P.TRUE;
     seen.add(table);
     const parts = [];
     this.checks++;

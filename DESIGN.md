@@ -155,15 +155,13 @@ filters on its expanded table's columns only.
 
 ### The blank row
 
-Power BI adds a row of blanks to a table on the one side of a relationship when the other side
-has keys it lacks, and lists it in `VALUES`, `ALL` and the groups of SUMMARIZECOLUMNS. So does
-dax-sql (`withblank`, `blankexists`; `Lowerer.blankRow`): the row is there when a row of a many
-side holds a key the table lacks, a blank one too (`orphans`), whether the relationship relies on
-referential integrity or not (a flag of DirectQuery's), under the filters, row-level security and
-the row's own blanks; option `assumeIntegrity` leaves it out.
-`DISTINCTCOUNT` is `COUNTROWS(DISTINCT(...))`: it does not count it. Knowing whether the row is
-there takes a scan for missing keys unless the caller supplies relationship facts. DuckDB
-keeps that check for a dimension listed alone; other dialects still omit it for that case.
+A Direct Lake model has a row of blanks in every table on the one side of a relationship,
+whatever the keys (an Import model adds it only when the many side holds a key the table lacks),
+and lists it in `VALUES`, `ALL` and the groups of SUMMARIZECOLUMNS. So does dax-sql (`withblank`,
+`blankexists`; `Lowerer.blankRow`), under the filters, row-level security and the row's own
+blanks; option `assumeIntegrity` leaves it out. A fact row whose key the table lacks (a blank one
+too) belongs to it. `DISTINCTCOUNT` is `COUNTROWS(DISTINCT(...))`: it does not count it. The
+`orphans` facts no longer decide whether the row is there: no scan for missing keys is needed.
 
 A blank in a table filter must match the fact rows that have no row of the table, and a NULL
 stored in a column, so membership (`member`) is null-safe where both sides can be blank

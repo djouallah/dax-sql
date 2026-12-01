@@ -488,6 +488,19 @@
   ],
   "rows": []
  },
+ "adv-fn-columnstatistics-direct-lake-rows": {
+  "hash": "de6f5839d04c072f5bd91a0a5573da7ca007eb8b",
+  "columns": [
+   "[rows]",
+   "[tables]"
+  ],
+  "rows": [
+   [
+    10,
+    "Fields,Scale,Time Calc"
+   ]
+  ]
+ },
  "adv-fn-columnstatistics-in-filter": {
   "hash": "60700b6e7e8babe2ad391d188a9bc59f7735e0e5",
   "error": "Query (3, 25) COLUMNSTATISTICS() cannot be used with a filter context."

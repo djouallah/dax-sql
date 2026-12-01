@@ -112,7 +112,7 @@ export function formatNumber(d, x, spec, t) {
     x = `CAST(${x} AS INT)`;
     t = 'int';
   }
-  if (spec.general) return `COALESCE(${t === 'int' ? `CAST(${x} AS VARCHAR(40))` : d.text(x, 'double')}, '')`;
+  if (spec.general) return `COALESCE(${t === 'int' ? `CAST(${x} AS VARCHAR(40))` : d.fn('general_number', [x], [])}, '')`;
   if (spec.bool) return d.bind([x], v => `CASE WHEN ${v} IS NULL THEN '' WHEN ${v} <> 0 THEN ${d.str(spec.bool[0])} ELSE ${d.str(spec.bool[1])} END`);
   const vt = t === 'int' ? 'int' : 'double';
   const [pos, neg, zero] = spec.sections;

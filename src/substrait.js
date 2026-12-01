@@ -255,6 +255,8 @@ export function toSubstrait(plan, options = {}) {
     const B = y => {
       if (at.has(y)) return param(at.get(y));
       if (y.k === 'ref' && at.has(y.col)) return param(at.get(y.col));
+      // A defined function in the body: its own body, over the same parameters.
+      if (y.k === 'pop' && y.op === 'defined') return B(y.a[y.argc]);
       const v = withParams(y, B);
       const t = readType(y);
       return y.t !== undefined && y.t !== t && y.k !== 'ref' ? invoke(`typed/1:${y.t}`, [typeOf(t)], param(0), [v]) : v;

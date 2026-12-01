@@ -387,7 +387,8 @@ function asText(v) {
   if (v.t === 'string' || v.t === 'blank') return v;
   if (v.t === 'int') return cast(v, 'string');
   if (v.t === 'bool') return caseOf([[cond('eq', [v, lit(true, 'bool')]), lit('TRUE', 'string')], [cond('eq', [v, lit(false, 'bool')]), lit('FALSE', 'string')]], lit(null, 'string'), 'string');
-  return isDate(v.t) ? DEF.generalDate(v) : DEF.generalNumber(v);
+  // (A number's a definition, general_number, which a dialect may write with its own: T-SQL's FORMAT.)
+  return isDate(v.t) ? DEF.generalDate(v) : P.defined('general_number', [v], DEF.generalNumber(v));
 }
 // A value read to 15 significant digits, as Power BI does before it cuts one (0.29 * 100 is
 // 28.999999999999996 in binary; ROUNDDOWN(0.29, 2) is 0.29).

@@ -33,7 +33,7 @@ export class TSqlDialect extends Dialect {
   // The plan's functions defined as standard ones that T-SQL writes with its own: FORMAT (the
   // definition, many values each read several times, is past Fabric's expression limit, which
   // merges the projections that read each once).
-  nativeFns = new Set(['format_number', 'format_date', 'unicode', 'exact']);
+  nativeFns = new Set(['format_number', 'format_date', 'unicode', 'exact', 'general_number']);
   subqueryInCase = false;
   subqueryInAggregate = false;
   padSpace = s => `(${s} + '.')`;
@@ -164,8 +164,19 @@ export class TSqlDialect extends Dialect {
 
   // As DAX converts: 3.0 as "3", 0.1 + 0.2 as "0.3" (15 digits), 1E+20; a date as 1/5/2024, with
   // the time when it is not midnight; TRUE as "TRUE".
+  // A number as DAX writes it (15 significant digits): .NET's G15, but below 1 with no exponent
+  // where its zeros after the point and its digits are 15 at most (0.0000123, not 1.23E-05),
+  // read off its E14 form (d.ddddddddddddddE-ddd). `bind` names a value once: this.bind's
+  // subqueries, or (inside an aggregate, which takes none) the value written where it is read.
+  generalNumber(x, bind) {
+    return bind([x], v => bind([`FORMAT(ABS(CAST(${v} AS FLOAT)), 'E14', 'en-US')`], e => bind([`REPLACE(LEFT(${e}, 16), '.', '')`, `CAST(SUBSTRING(${e}, 18, 4) AS INT)`], (m, ex) => bind([`LEFT(${m}, 16 - PATINDEX('%[^0]%', REVERSE(${m})))`], digits => {
+        const sci = `LEFT(${digits}, 1) + CASE WHEN LEN(${digits}) > 1 THEN '.' + SUBSTRING(${digits}, 2, 14) ELSE '' END + 'E-' + CASE WHEN -${ex} < 10 THEN '0' ELSE '' END + CAST(-${ex} AS VARCHAR(5))`;
+        const small = `CASE WHEN -${ex} - 1 + LEN(${digits}) > 15 THEN ${sci} ELSE '0.' + REPLICATE('0', -${ex} - 1) + ${digits} END`;
+        return `CASE WHEN ${v} IS NULL THEN NULL WHEN CAST(${v} AS FLOAT) = 0 THEN '0' WHEN ${ex} < 0 THEN CASE WHEN CAST(${v} AS FLOAT) < 0 THEN '-' ELSE '' END + ${small} ELSE FORMAT(CAST(${v} AS FLOAT), 'G15', 'en-US') END`;
+      }))));
+  }
   text(sql, t) {
-    if (t === 'double' || t === 'decimal') return `FORMAT(${fl(sql)}, 'G15')`;
+    if (t === 'double' || t === 'decimal') return this.generalNumber(sql, (vals, f) => f(...vals));
     if (t === 'datetime' || t === 'date') return this.bind([sql], sql => {
       const ts = `CAST(${sql} AS DATETIME2(6))`;
       return `CASE WHEN ${ts} = CAST(CAST(${sql} AS DATE) AS DATETIME2(6)) THEN FORMAT(${ts}, 'M/d/yyyy', 'en-US')
@@ -263,6 +274,10 @@ export class TSqlDialect extends Dialect {
       // The lengths as one type: a constant with a letter outside ASCII is an NVARCHAR, two bytes a
       // letter, beside a column's UTF-8.
       // A value (valueFns): a bound value's subquery selects no condition; each side written once.
+      // A number as DAX writes it (15 significant digits): .NET's G15, but below 1 with no
+      // exponent where its zeros after the point and its digits are 15 at most (0.0000123, not
+      // 1.23E-05), read off its E14 form (d.ddddddddddddddE-ddd).
+      case 'general_number': return this.generalNumber(x, (vals, f) => this.bind(vals, f));
       case 'exact': return `CAST(${this.bind([x, y], (x, y) => `CASE WHEN COALESCE(${x}, '') COLLATE ${BIN} = COALESCE(${y}, '') AND DATALENGTH(CAST(COALESCE(${x}, '') AS NVARCHAR(MAX))) = DATALENGTH(CAST(COALESCE(${y}, '') AS NVARCHAR(MAX))) THEN 1 ELSE 0 END`)} AS BIT)`;
       case 'unichar': return `NCHAR(${int(x)})`;
       case 'unicode': return `UNICODE(${x})`;

@@ -24,6 +24,8 @@ export class DuckDBDialect extends Dialect {
   name = 'duckdb';
   // The plan's defined functions DuckDB has its own of (FORMAT's, UNICODE: unicode()).
   nativeFns = new Set(['format_number', 'format_date', 'unicode', 'exact', 'parse_datetime']);
+  // The financial functions (duckdb-financial.js).
+  financialFns = true;
   materialized = 'MATERIALIZED ';
 
   type(t) { return t === 'double' ? 'DOUBLE' : super.type(t); }

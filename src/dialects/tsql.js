@@ -5,6 +5,7 @@
 import { Dialect } from './base.js';
 import { unsupported, semantic } from '../errors.js';
 import { formatNumber, formatDate } from './tsql-format.js';
+import { financialSQL, NAN } from './tsql-financial.js';
 
 const UNIT_SQL = { day: 'DAY', week: 'WEEK', month: 'MONTH', quarter: 'QUARTER', year: 'YEAR', hour: 'HOUR', minute: 'MINUTE', second: 'SECOND' };
 // Text compared exactly whatever the database's collation (EXACT, FIND, SUBSTITUTE).
@@ -34,6 +35,8 @@ export class TSqlDialect extends Dialect {
   // definition, many values each read several times, is past Fabric's expression limit, which
   // merges the projections that read each once).
   nativeFns = new Set(['format_number', 'format_date', 'unicode', 'exact']);
+  // The financial functions (tsql-financial.js).
+  financialFns = true;
   subqueryInCase = false;
   subqueryInAggregate = false;
   padSpace = s => `(${s} + '.')`;
@@ -168,6 +171,10 @@ export class TSqlDialect extends Dialect {
   }
 
   fn(name, a, nodes = []) {
+    if (name.startsWith('dax_')) {
+      const sql = financialSQL(name, a, nodes);
+      if (sql != null) return sql;
+    }
     const TEXT = { left: [0], right: [0], mid: [0], len: [0], upper: [0], lower: [0], trim: [0], trim_ends: [0], substitute: [0, 1, 2], replace: [0, 3],
       search: [0, 1], find: [0, 1], rept: [0], exact: [0, 1], unicode: [0], containsstring: [0, 1], containsstringexact: [0, 1],
       pathlength: [0], pathitem: [0], pathitemreverse: [0], pathcontains: [0, 1] };
@@ -175,6 +182,8 @@ export class TSqlDialect extends Dialect {
     const [x, y, z, w] = a;
     switch (name) {
       case 'isblank': return `(${x} IS NULL)`;
+      // No NaN in a FLOAT: a financial function's (tsql-financial.js) is the lowest FLOAT.
+      case 'isnan': return `CASE WHEN ${x} = ${NAN} THEN CAST(1 AS BIT) ELSE CAST(0 AS BIT) END`;
       case 'coalesce': return `COALESCE(${a.join(', ')})`;
       case 'greatest': return `GREATEST(${a.join(', ')})`;
       case 'least': return `LEAST(${a.join(', ')})`;

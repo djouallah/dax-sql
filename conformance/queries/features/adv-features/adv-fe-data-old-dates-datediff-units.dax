@@ -1,4 +1,5 @@
 // note: DATEDIFF from each old date to 2000-01-01 in days, weeks, months, quarters and years (1066 to 9999, the 9999 row negative)
+// expect: error
 EVALUATE
 	SELECTCOLUMNS(
 		Edge,

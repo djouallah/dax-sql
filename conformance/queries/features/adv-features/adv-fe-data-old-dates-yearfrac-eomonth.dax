@@ -1,4 +1,5 @@
 // note: YEARFRAC from each old date to 1900-03-01 (basis 0 and 1), and EOMONTH -1 and EDATE -12
+// expect: error
 EVALUATE
 	SELECTCOLUMNS(
 		FILTER(Edge, Edge[Id] <> 9),

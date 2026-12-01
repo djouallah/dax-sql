@@ -1,4 +1,5 @@
 // note: MIN, MAX, FIRSTNONBLANK and TOPN over the long-text column: the comparison of long values that share a prefix
+// expect: error
 EVALUATE
 	ROW(
 		"min len", LEN(MIN(Edge[Long Text])),

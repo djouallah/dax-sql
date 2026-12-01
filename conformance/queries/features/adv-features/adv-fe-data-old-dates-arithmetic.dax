@@ -1,4 +1,5 @@
 // note: arithmetic on dates before 1900: the difference of two dates as a number of days, adding half a day, INT of a date minus day zero
+// expect: error
 EVALUATE
 	SELECTCOLUMNS(
 		FILTER(Edge, Edge[Id] <> 9),

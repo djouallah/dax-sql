@@ -1,4 +1,5 @@
 // note: FORMAT of old dates with named and custom patterns: Long Date, Short Date, dddd, mmmm, yy, q and the week of year
+// expect: error
 EVALUATE
 	SELECTCOLUMNS(
 		Edge,

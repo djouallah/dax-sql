@@ -1,4 +1,5 @@
 // note: EOMONTH, EDATE, adding a day and DATE() of the parts, for dates before 1900 (the 9999-12-31 row left out of the day added)
+// expect: error
 EVALUATE
 	SELECTCOLUMNS(
 		FILTER(Edge, Edge[Id] <> 9),

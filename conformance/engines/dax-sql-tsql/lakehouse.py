@@ -43,14 +43,23 @@ def token(resource):
 
 
 def safe(i, name):
-    """A column's name in the Delta table: one SQL and Delta take as it is."""
+    """A column's name in the Delta table: its own where Delta takes it as it is (no space or
+    ,;{}()= and no line break: Delta's names without column mapping, which deltalake does not
+    write), so a Direct Lake model over it names its source column as the model does; else one
+    SQL and Delta take as it is."""
+    if name and not re.search(r"[ ,;{}()\n\t=]", name):
+        return name
     return f"c{i}_" + re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")[:40]
+
+
+# The columns' naming (safe()): part of the hash, so tables written under another are written again.
+NAMES = "names-2"
 
 
 def data_hash(model_dir):
     """The hash of the CSVs (by name, in code point order) and then model.bim, each its name and
     its bytes: as the adapter computes it (dataHash)."""
-    h = hashlib.sha256()
+    h = hashlib.sha256(NAMES.encode())
     files = sorted((model_dir / "data").glob("*.csv"), key=lambda f: f.name) + [model_dir / "model.bim"]
     for f in files:
         h.update(f.name.encode())

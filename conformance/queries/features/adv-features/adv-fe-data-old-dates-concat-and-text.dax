@@ -1,4 +1,5 @@
 // note: an old date concatenated to text (the default date format, not the column's yyyy-mm-dd), and the column's value through CONVERT to STRING
+// expect: error
 EVALUATE
 	SELECTCOLUMNS(
 		Edge,

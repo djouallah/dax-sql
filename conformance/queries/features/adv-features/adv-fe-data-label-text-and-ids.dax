@@ -1,4 +1,5 @@
 // note: the short Edge columns together: Label with its Id formatted, COMBINEVALUES with a date and a time, the blank row
+// expect: error
 EVALUATE
 	SELECTCOLUMNS(
 		Edge,

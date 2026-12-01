@@ -1,4 +1,5 @@
 // note: dates before 1900 (and 9999-12-31): YEAR, MONTH, DAY, WEEKDAY, WEEKNUM and FORMAT
+// expect: error
 EVALUATE
 	SELECTCOLUMNS(
 		Edge,

@@ -1,4 +1,5 @@
 // note: WEEKDAY of the old dates with return types 1, 2 and 3, and WEEKNUM with types 1 and 2 (against 21, ISO, in the existing parts query)
+// expect: error
 EVALUATE
 	SELECTCOLUMNS(
 		Edge,

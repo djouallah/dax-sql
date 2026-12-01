@@ -1,4 +1,5 @@
 // note: the Edge old date 2024-02-29 matched against the Date table by TREATAS: the leap day's calendar columns and sales
+// expect: error
 EVALUATE
 	CALCULATETABLE(
 		SELECTCOLUMNS('Date', "Date", 'Date'[Date], "Week Name", 'Date'[Week Name], "Day Name", 'Date'[Day Name], "Sales", [Sales Amount]),

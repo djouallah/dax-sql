@@ -1,4 +1,5 @@
 // note: DATEVALUE of an old date's FORMAT (yyyy-mm-dd) back to a date, and VALUE of its year text
+// expect: error
 EVALUATE
 	SELECTCOLUMNS(
 		FILTER(Edge, Edge[Id] <> 5),

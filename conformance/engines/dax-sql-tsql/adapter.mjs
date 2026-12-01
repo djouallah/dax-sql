@@ -76,10 +76,11 @@ async function session() {
 const SCHEMA = 'daxconf';
 const ident = s => `"${String(s).replace(/"/g, '""')}"`;
 // A column's name in its Delta table, as lakehouse.py's safe() writes it.
-const safe = (i, name) => `c${i}_${name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40)}`;
+const safe = (i, name) => (name && !/[ ,;{}()\n\t=]/.test(name) ? name : `c${i}_` + name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40));
 // lakehouse.py's data_hash: the CSVs by name in code point order, then model.bim; each its name and bytes.
 function dataHash(modelPath, dataDir) {
-  const h = createHash('sha256');
+  // (lakehouse.py's NAMES first: the columns' naming.)
+  const h = createHash('sha256').update('names-2');
   const files = readdirSync(dataDir).filter(f => f.endsWith('.csv')).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)).map(f => join(dataDir, f));
   for (const f of [...files, modelPath]) { h.update(basename(f)); h.update(readFileSync(f)); }
   return h.digest('hex');

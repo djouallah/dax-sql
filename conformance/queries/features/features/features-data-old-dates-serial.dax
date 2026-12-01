@@ -1,4 +1,5 @@
 // note: dates around Power BI's day zero (1899-12-30) as numbers: negative before it, 1900-03-01 and the missing 1900-02-29
+// expect: error
 EVALUATE
 	SELECTCOLUMNS(
 		Edge,

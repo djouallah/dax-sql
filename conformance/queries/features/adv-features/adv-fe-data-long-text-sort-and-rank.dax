@@ -1,4 +1,5 @@
 // note: RANKX of the text values (long ones, the empty text, the blank) by the text itself and by their length
+// expect: error
 EVALUATE
 	SELECTCOLUMNS(
 		Edge,

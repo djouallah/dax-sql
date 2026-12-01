@@ -34,7 +34,8 @@ const mValue = (v, type) => {
 };
 
 // A column's name in its Delta table, as engines/dax-sql-tsql/lakehouse.py writes it (safe()).
-const safe = (i, name) => `c${i}_` + name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40);
+// (Its own name where Delta takes it without column mapping, which deltalake does not write.)
+const safe = (i, name) => (name && !/[ ,;{}()\n\t=]/.test(name) ? name : `c${i}_` + name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40));
 const { DIRECTLAKE_HOST: dlHost, DIRECTLAKE_ENDPOINT: dlEndpoint } = process.env;
 
 function powerbiBim(model) {

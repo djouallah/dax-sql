@@ -1,4 +1,5 @@
 // note: ORDER BY a column with dates from 1066 to 9999, MIN and MAX of it, and DATEDIFF across it in years
+// expect: error
 EVALUATE
 	ADDCOLUMNS(
 		SELECTCOLUMNS(Edge, "Label", Edge[Label], "Old Date", Edge[Old Date]),

@@ -9,6 +9,11 @@
   "rows": [
    [
     "GA",
+    null,
+    null
+   ],
+   [
+    "GA",
     "Books",
     10325.74
    ],
@@ -59,6 +64,11 @@
    ],
    [
     "TN",
+    null,
+    null
+   ],
+   [
+    "TN",
     "Books",
     10557.78
    ],
@@ -105,6 +115,11 @@
    [
     "TN",
     "Women",
+    null
+   ],
+   [
+    "TX",
+    null,
     null
    ],
    [
@@ -615,6 +630,11 @@
    "[Promotions Of Item]"
   ],
   "rows": [
+   [
+    null,
+    10,
+    null
+   ],
    [
     "Books",
     10,

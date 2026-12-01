@@ -12,27 +12,19 @@
   "rows": [
    [
     "olive",
-    51.38,
-    "plain",
-    "pants",
-    "pants",
-    ";;;;;;;;;;;pants;;;;"
-   ],
-   [
-    "olive",
     40.25,
     "plain",
     "fiction",
     "fiction",
-    ";;;;;;;;fiction;;;;;;;"
+    ";;;;;;;;;fiction;;;;;;;"
    ],
    [
     "olive",
     51.38,
-    "keepfilters",
+    "plain",
     "pants",
     "pants",
-    ";;;;;;;;;;;pants;;;;"
+    ";;;;;;;;;;;;pants;;;;"
    ],
    [
     "olive",
@@ -40,7 +32,31 @@
     "keepfilters",
     "fiction",
     "fiction",
-    ";;;;;;;;fiction;;;;;;;"
+    ";;;;;;;;;fiction;;;;;;;"
+   ],
+   [
+    "olive",
+    51.38,
+    "keepfilters",
+    "pants",
+    "pants",
+    ";;;;;;;;;;;;pants;;;;"
+   ],
+   [
+    "olive",
+    40.25,
+    "no class filter",
+    "dresses,fiction,pants",
+    "dresses,fiction,pants",
+    ";;;;;dresses;;;;fiction;;;pants;;;;"
+   ],
+   [
+    "olive",
+    51.38,
+    "no class filter",
+    "dresses,fiction,pants",
+    "dresses,fiction,pants",
+    ";;;;;dresses;;;;fiction;;;pants;;;;"
    ],
    [
     "olive",
@@ -48,23 +64,7 @@
     "no class filter",
     "dresses,fiction,pants",
     "dresses,fiction,pants",
-    ";;;;dresses;;;;fiction;;;pants;;;;"
-   ],
-   [
-    "olive",
-    40.25,
-    "no class filter",
-    "dresses,fiction,pants",
-    "dresses,fiction,pants",
-    ";;;;dresses;;;;fiction;;;pants;;;;"
-   ],
-   [
-    "olive",
-    51.38,
-    "no class filter",
-    "dresses,fiction,pants",
-    "dresses,fiction,pants",
-    ";;;;dresses;;;;fiction;;;pants;;;;"
+    ";;;;;dresses;;;;fiction;;;pants;;;;"
    ]
   ]
  },
@@ -81,14 +81,6 @@
   "rows": [
    [
     "olive",
-    51.38,
-    "color and price grouped",
-    "pants",
-    "pants",
-    "fiction,pants"
-   ],
-   [
-    "olive",
     40.25,
     "color and price grouped",
     "fiction",
@@ -96,12 +88,12 @@
     "fiction,pants"
    ],
    [
-    "-",
+    "olive",
     51.38,
-    "price grouped",
-    "fiction,pants",
-    "-",
-    "-"
+    "color and price grouped",
+    "pants",
+    "pants",
+    "fiction,pants"
    ],
    [
     "-",
@@ -112,19 +104,27 @@
     "-"
    ],
    [
-    "blue",
-    79.06,
+    "-",
+    51.38,
+    "price grouped",
+    "fiction,pants",
+    "-",
+    "-"
+   ],
+   [
+    "khaki",
+    6.91,
     "class filter only",
-    "pants",
-    "pants",
+    "fiction",
+    "fiction",
     "fiction,pants"
    ],
    [
     "olive",
-    51.38,
+    40.25,
     "class filter only",
     "fiction,pants",
-    "pants",
+    "fiction",
     "fiction,pants"
    ],
    [
@@ -137,18 +137,18 @@
    ],
    [
     "olive",
-    40.25,
+    51.38,
     "class filter only",
     "fiction,pants",
-    "fiction",
+    "pants",
     "fiction,pants"
    ],
    [
-    "khaki",
-    6.91,
+    "blue",
+    79.06,
     "class filter only",
-    "fiction",
-    "fiction",
+    "pants",
+    "pants",
     "fiction,pants"
    ]
   ]

@@ -1,6 +1,6 @@
 {
  "blankrow-blank-row-as-filter": {
-  "hash": "f12b2ff166d6eb682bb468e1288168c9425bd64c",
+  "hash": "ee07812f9ab4487748bd3a148fbf7cf4cf4bf8da",
   "columns": [
    "[s]"
   ],
@@ -11,18 +11,18 @@
   ]
  },
  "blankrow-concatenatex-values-cities": {
-  "hash": "2f5c4fad5f909830e8282f176036dc92e962fb40",
+  "hash": "09268ad83a18e34f95d1d531f786ca1fe0c39c4c",
   "columns": [
    "[c]"
   ],
   "rows": [
    [
-    "Berlin, London, Paris, Rome"
+    ", Berlin, London, Paris, Rome"
    ]
   ]
  },
  "blankrow-crossfilter-both-reaches-blank-row": {
-  "hash": "571320ebf096ea6433e33a8a6013dccd24495536",
+  "hash": "d5236d5f5604eb4974e3bbbe60becec86bea70e3",
   "columns": [
    "Product[Name]",
    "[rows]",
@@ -62,7 +62,7 @@
   ]
  },
  "blankrow-fact-filter-reaches-blank-city": {
-  "hash": "1638d515b04ac3c710e0f4aa99bc14d342272b9b",
+  "hash": "180250f643d1dfde664e6e812503c3a2e901efb4",
   "columns": [
    "Customer[City]",
    "[s]"
@@ -73,28 +73,28 @@
     1800.0
    ],
    [
-    "London",
-    1850.0
-   ],
-   [
     "Rome",
     20.0
+   ],
+   [
+    "London",
+    1850.0
    ]
   ]
  },
  "blankrow-filtered-column-no-blank-row": {
-  "hash": "2ad9c31a54f369e30de84ae4fd7a2f28005ec706",
+  "hash": "acdf40c8f486e2376e6efa83db209e3d821dabe1",
   "columns": [
    "[n]"
   ],
   "rows": [
    [
-    3
+    4
    ]
   ]
  },
  "blankrow-hasonevalue-selectedvalue": {
-  "hash": "baf6ab5ea788d624cf7f4a07e9e108fb0669d05d",
+  "hash": "7b41ceba086feea2491b5a1bfd88cdbd64737d93",
   "columns": [
    "Customer[Customer]",
    "[h]",
@@ -112,11 +112,6 @@
     "Bob"
    ],
    [
-    "Chloe",
-    true,
-    "Chloe"
-   ],
-   [
     "Dan",
     true,
     "Dan"
@@ -125,22 +120,32 @@
     "Erin",
     true,
     "Erin"
+   ],
+   [
+    "Chloe",
+    true,
+    "Chloe"
+   ],
+   [
+    null,
+    true,
+    null
    ]
   ]
  },
  "blankrow-matched-keys-no-blank-row": {
-  "hash": "1d828e5eb5439534115ef94a6fabb22e5b7abab0",
+  "hash": "c8866fb01a2039bf4318cb7db63165db8d933b26",
   "columns": [
    "[n]"
   ],
   "rows": [
    [
-    3
+    4
    ]
   ]
  },
  "blankrow-treatas-blank-values-vs-distinct": {
-  "hash": "951165d93132ab8d6091a0ed306e0e0fa06b0552",
+  "hash": "babcd2f574a4458f58a22f6634c7ccedd32ea790",
   "columns": [
    "[t]",
    "[c]",
@@ -157,7 +162,7 @@
   ]
  },
  "blankrow-unknown-customer-sales": {
-  "hash": "24865cb570289d3afa78bf7f8aa0773d4c996689",
+  "hash": "13f64b3886cf752661b40f05f86ba6dc52bf2e54",
   "columns": [
    "Customer[Customer]",
    "[s]"
@@ -172,17 +177,17 @@
     1850.0
    ],
    [
-    "Chloe",
-    2260.0
-   ],
-   [
     "Erin",
     20.0
+   ],
+   [
+    "Chloe",
+    2260.0
    ]
   ]
  },
  "blankrow-values-all-distinct-counts": {
-  "hash": "f6d7e317ddcf74896537d404c4cdc9b10274bac4",
+  "hash": "23c67978337a892385fda8f0247a8693a984c7a1",
   "columns": [
    "[values]",
    "[distinct]",
@@ -192,16 +197,16 @@
   ],
   "rows": [
    [
+    6,
     5,
     5,
-    5,
-    5,
+    6,
     5
    ]
   ]
  },
  "blankrow-values-customer-sales": {
-  "hash": "8f756da321d138fccfb6a9950dfc1eb1abdab584",
+  "hash": "1a6ebf154373e57fb8a7e5f60acd160b2a2bad9c",
   "columns": [
    "Customer[Customer]",
    "[s]"
@@ -216,16 +221,20 @@
     1850.0
    ],
    [
-    "Chloe",
-    2260.0
-   ],
-   [
     "Dan",
     null
    ],
    [
     "Erin",
     20.0
+   ],
+   [
+    "Chloe",
+    2260.0
+   ],
+   [
+    null,
+    null
    ]
   ]
  }

@@ -1,6 +1,6 @@
 {
  "adv-info-annotations-on-tables": {
-  "hash": "d045ae478cf1a09ba46810305f64a9a9f79f4029",
+  "hash": "5699a217904440ed719db5c9d6a5a19a74ac5695",
   "columns": [
    "[Empty]"
   ],
@@ -11,7 +11,7 @@
   ]
  },
  "adv-info-attribute-hierarchies-count": {
-  "hash": "77ee660559b019d9899e3229df52348299239294",
+  "hash": "27ff83a3d154bc9e8956e954ab2dc057ce708958",
   "columns": [
    "[AttributeHierarchies]",
    "[Columns]",
@@ -19,18 +19,18 @@
   ],
   "rows": [
    [
-    56,
-    56,
-    56
+    46,
+    46,
+    46
    ]
   ]
  },
  "adv-info-calcdependency-object-restriction": {
-  "hash": "9bdf226bae229b5c466ffe55d07049bfd960ae7c",
+  "hash": "a11414f19b8396c9751cd1f404560d201fb810f6",
   "error": "Query (3, 70) 'OBJECT' is not a valid restriction name."
  },
  "adv-info-calcdependency-query": {
-  "hash": "bd39300e89dce390f8417662af1a64b63db97aab",
+  "hash": "047e1d07a1b637073e256232a052d5083e30ce8f",
   "columns": [
    "[ObjectType]",
    "[Table]",
@@ -99,7 +99,7 @@
   ]
  },
  "adv-info-calculation-groups-joined": {
-  "hash": "62feeaccf041866cd723cd6f5e42b7e9030fbcd9",
+  "hash": "96275b8d613049f04bd86363cb8848c7d40faedb",
   "columns": [
    "[Table Name]",
    "[Description]",
@@ -119,7 +119,7 @@
   ]
  },
  "adv-info-calculation-items-joined": {
-  "hash": "437b1ac347cc67f6b0f1c709bf29de0487463810",
+  "hash": "3ab9ff5ce9fffcd25345edff239f756f008563e7",
   "columns": [
    "[Group]",
    "[Item]",
@@ -178,7 +178,7 @@
   ]
  },
  "adv-info-calculation-items-restriction-name": {
-  "hash": "40833c87fa589ccaaa59d1978f0ff695563d5b30",
+  "hash": "7d0dba6dc399130964b2b012812edb6635f1a60a",
   "columns": [
    "[Item]",
    "[Ordinal]",
@@ -193,7 +193,7 @@
   ]
  },
  "adv-info-calculation-items-selectedmeasure": {
-  "hash": "dab64ac5be489573b897b1f9d63471dd9a0deb3f",
+  "hash": "7fad893ba369b4e45c511749be84a122c144200f",
   "columns": [
    "[Item]",
    "[Expression]"
@@ -210,7 +210,7 @@
   ]
  },
  "adv-info-calculation-items-under-calc-item-filter": {
-  "hash": "44d74a1ff87a0e272523deb857c8b442a90ba371",
+  "hash": "61f41c2c01b26e61b02a70fc5130da31de182671",
   "columns": [
    "[Items]",
    "[Sales]"
@@ -223,7 +223,7 @@
   ]
  },
  "adv-info-calculation-items-vs-column-values-union": {
-  "hash": "f6ed7d425acc203f5f858368d55d09e26d80400a",
+  "hash": "c1d3c8282e2466098f9389bbd52d58b40a66a6da",
   "columns": [
    "[ItemsNotValues]",
    "[ValuesNotItems]"
@@ -236,7 +236,7 @@
   ]
  },
  "adv-info-catalogs-this-model": {
-  "hash": "bb5e54f5b5469e31fcc76d0101d124c2d0fa59f8",
+  "hash": "c5efd622e42e0e88f9f50b0a0ba6a3ad3de463ff",
   "columns": [
    "[Catalog]",
    "[CompatibilityLevel]"
@@ -249,7 +249,7 @@
   ]
  },
  "adv-info-changed-properties-callable": {
-  "hash": "b2d92109e8ff74291283aa9b3777c3b63aad72e5",
+  "hash": "d0bbd94c03a19efb8e61d6045790eb8141c18197",
   "columns": [
    "[Empty]"
   ],
@@ -260,7 +260,7 @@
   ]
  },
  "adv-info-column-permissions-joined": {
-  "hash": "fb59ecc48a9d5da031e173d31a2b1a77b7ff9fa6",
+  "hash": "7dfadd1e8f3d9a07c942c0e585b7543c881db872",
   "columns": [
    "[Role]",
    "[Table]",
@@ -283,7 +283,7 @@
   ]
  },
  "adv-info-columns-all": {
-  "hash": "57a57aacb7fd1e821a1e924f9980fd894c1f9ab1",
+  "hash": "b32a824dc5dd3aa676be08f3c378c651dad3311a",
   "columns": [
    "[Table]",
    "[Column]",
@@ -291,24 +291,6 @@
    "[Type]"
   ],
   "rows": [
-   [
-    "Big Products",
-    "Name",
-    2,
-    4
-   ],
-   [
-    "Big Products",
-    "Price",
-    8,
-    4
-   ],
-   [
-    "Big Products",
-    "ProductKey",
-    6,
-    4
-   ],
    [
     "Category",
     "Category",
@@ -352,18 +334,6 @@
     1
    ],
    [
-    "Customer",
-    "Flag",
-    6,
-    2
-   ],
-   [
-    "Customer",
-    "Total Sales",
-    8,
-    2
-   ],
-   [
     "Date",
     "Date",
     9,
@@ -386,12 +356,6 @@
     "Year",
     6,
     1
-   ],
-   [
-    "Days",
-    "Date",
-    9,
-    4
    ],
    [
     "Fields",
@@ -437,12 +401,6 @@
    ],
    [
     "Product",
-    "PriceBand",
-    2,
-    2
-   ],
-   [
-    "Product",
     "ProductKey",
     6,
     1
@@ -476,12 +434,6 @@
     "CustomerKey",
     6,
     1
-   ],
-   [
-    "Sales",
-    "LineValue",
-    8,
-    2
    ],
    [
     "Sales",
@@ -552,37 +504,16 @@
   ]
  },
  "adv-info-columns-calculated": {
-  "hash": "e0c600f74d4c74ebdc80f730001cdc7cefd3ba0e",
+  "hash": "a5ee1e2fd6aa99daae8b7e352411cf5412a7ae81",
   "columns": [
    "[Table]",
    "[Column]",
    "[Expression]"
   ],
-  "rows": [
-   [
-    "Customer",
-    "Flag",
-    "1"
-   ],
-   [
-    "Customer",
-    "Total Sales",
-    "CALCULATE(SUM(Sales[Amount]))"
-   ],
-   [
-    "Product",
-    "PriceBand",
-    "IF(Product[Price] >= 100, \"High\", \"Low\")"
-   ],
-   [
-    "Sales",
-    "LineValue",
-    "Sales[Qty] * RELATED(Product[Price])"
-   ]
-  ]
+  "rows": []
  },
  "adv-info-columns-calculated-table-columns": {
-  "hash": "c56039fa6eb45d537e57ec5a8b67fdb07e2f7993",
+  "hash": "1019f5087f61cc70176f228a0e9ef487f1d27b7e",
   "columns": [
    "[Table]",
    "[Column]",
@@ -590,30 +521,6 @@
    "[DataType]"
   ],
   "rows": [
-   [
-    "Big Products",
-    "Name",
-    "[Name]",
-    2
-   ],
-   [
-    "Big Products",
-    "Price",
-    "[Price]",
-    8
-   ],
-   [
-    "Big Products",
-    "ProductKey",
-    "[ProductKey]",
-    6
-   ],
-   [
-    "Days",
-    "Date",
-    "[Date]",
-    9
-   ],
    [
     "Fields",
     "Fields",
@@ -635,16 +542,12 @@
   ]
  },
  "adv-info-columns-count-per-table": {
-  "hash": "2058758ad313af0bf0e77dc8abec407536ecdd85",
+  "hash": "a61fba0679494f307ca4ce2961229186a10d4647",
   "columns": [
    "[Table]",
    "[Columns]"
   ],
   "rows": [
-   [
-    "Big Products",
-    3
-   ],
    [
     "Category",
     2
@@ -655,15 +558,11 @@
    ],
    [
     "Customer",
-    5
+    3
    ],
    [
     "Date",
     4
-   ],
-   [
-    "Days",
-    1
    ],
    [
     "Fields",
@@ -671,7 +570,7 @@
    ],
    [
     "Product",
-    6
+    5
    ],
    [
     "Returns",
@@ -679,7 +578,7 @@
    ],
    [
     "Sales",
-    7
+    6
    ],
    [
     "Scale",
@@ -696,7 +595,7 @@
   ]
  },
  "adv-info-columns-datatype-distribution": {
-  "hash": "bac2ca8cbf7940c803cd8672da44ee31c9a95073",
+  "hash": "74e0adb63dbc8b3ad0eb6830d834a9f50c1d68df",
   "columns": [
    "[ExplicitDataType]",
    "[Columns]"
@@ -704,19 +603,19 @@
   "rows": [
    [
     2,
-    13
+    11
    ],
    [
     6,
-    20
+    18
    ],
    [
     8,
-    4
+    1
    ],
    [
     9,
-    5
+    4
    ],
    [
     10,
@@ -725,27 +624,14 @@
   ]
  },
  "adv-info-columns-intersect-tables": {
-  "hash": "23f80e7c0da72b765f6763ece9bce33de885d473",
+  "hash": "7b45dd6bbfc061c866314668b66ed252c99eb9a3",
   "columns": [
    "[Column]"
   ],
-  "rows": [
-   [
-    "Name"
-   ],
-   [
-    "Price"
-   ],
-   [
-    "ProductKey"
-   ],
-   [
-    "RowNumber-2662979B-1795-4F74-8F37-6A1BA8059B61"
-   ]
-  ]
+  "rows": []
  },
  "adv-info-columns-keys": {
-  "hash": "595a0ff6263a7ed87e762132772792c65ac0b996",
+  "hash": "bfbc9444cd2a1422752ad8d1e50dcc8199cb1b4a",
   "columns": [
    "[Table]",
    "[Column]",
@@ -753,12 +639,6 @@
    "[IsNullable]"
   ],
   "rows": [
-   [
-    "Big Products",
-    "RowNumber-2662979B-1795-4F74-8F37-6A1BA8059B61",
-    true,
-    false
-   ],
    [
     "Category",
     "CategoryKey",
@@ -782,12 +662,6 @@
     "Date",
     false,
     true
-   ],
-   [
-    "Days",
-    "RowNumber-2662979B-1795-4F74-8F37-6A1BA8059B61",
-    true,
-    false
    ],
    [
     "Fields",
@@ -834,11 +708,11 @@
   ]
  },
  "adv-info-columns-name-column": {
-  "hash": "f8c6bb604d23573a37a0dfca3461f978d133ea05",
+  "hash": "57a5c988c79d501e5776c24891ecd1b8c07bc5fa",
   "error": "Query (3, 50) Column '<oii>Name</oii>' cannot be found or may not be used in this expression."
  },
  "adv-info-columns-product": {
-  "hash": "3465df710b3ec67ea74da2228f9758eb3ea64fa9",
+  "hash": "730d23c3c2ee0b6055e569d818170530d567e91b",
   "columns": [
    "[Column]",
    "[DataType]",
@@ -853,7 +727,7 @@
     6,
     1,
     false,
-    "CategoryKey",
+    "c3_categorykey",
     null
    ],
    [
@@ -861,7 +735,7 @@
     2,
     1,
     false,
-    "Color",
+    "c2_color",
     null
    ],
    [
@@ -869,7 +743,7 @@
     2,
     1,
     false,
-    "Name",
+    "c1_name",
     null
    ],
    [
@@ -877,29 +751,21 @@
     8,
     1,
     false,
-    "Price",
+    "c4_price",
     null
-   ],
-   [
-    "PriceBand",
-    2,
-    2,
-    false,
-    null,
-    "IF(Product[Price] >= 100, \"High\", \"Low\")"
    ],
    [
     "ProductKey",
     6,
     1,
     true,
-    "ProductKey",
+    "c0_productkey",
     null
    ]
   ]
  },
  "adv-info-columns-restriction-name": {
-  "hash": "8944a4f0717fb24aadd48cfac4f7680446d5e8a0",
+  "hash": "8283cbf411d0be1cfa9c6e43ab80cc1b3133d42a",
   "columns": [
    "[Column]",
    "[DataType]",
@@ -910,16 +776,11 @@
     "Price",
     8,
     1
-   ],
-   [
-    "Price",
-    8,
-    4
    ]
   ]
  },
  "adv-info-columns-sales-summarize-by": {
-  "hash": "688398ae7ccf4d714b203d7fe279391408658d14",
+  "hash": "3fb968ead37d2a1a3375c360ecb3f6de203ce034",
   "columns": [
    "[Column]",
    "[SummarizeBy]",
@@ -935,12 +796,6 @@
    ],
    [
     "CustomerKey",
-    1,
-    true,
-    1
-   ],
-   [
-    "LineValue",
     1,
     true,
     1
@@ -972,7 +827,7 @@
   ]
  },
  "adv-info-columns-same-name-across-tables": {
-  "hash": "0601f6f5551b8c13c7aed027db446902b128b420",
+  "hash": "c80e5454470fc804ce5c0c8b1ff28ed8c63b9d55",
   "columns": [
    "[ExplicitName]",
    "[Tables]"
@@ -992,28 +847,24 @@
    ],
    [
     "Date",
-    3
+    2
    ],
    [
     "Name",
-    3
+    2
    ],
    [
     "Ordinal",
     2
    ],
    [
-    "Price",
-    2
-   ],
-   [
     "ProductKey",
-    4
+    3
    ]
   ]
  },
  "adv-info-columns-sort-by": {
-  "hash": "979960545f7b9c94c59c4250f9a2daf53ae681b4",
+  "hash": "b3d5af3715d57adbbe7a9799828a8f2eac246373",
   "columns": [
    "[Table]",
    "[Column]",
@@ -1033,7 +884,7 @@
   ]
  },
  "adv-info-dependencies-cross-table-measures": {
-  "hash": "14d3be53ace073c997230a8763173ecc74ef3459",
+  "hash": "9d018c0ef531bea6215415adbfc508b87e5c39d2",
   "columns": [
    "[ObjectType]",
    "[Table]",
@@ -1054,7 +905,7 @@
   ]
  },
  "adv-info-dependencies-on-sales-amount": {
-  "hash": "5ee1592331edd2281d348c6b89fa3c6154906c25",
+  "hash": "aa82981695bd9a8351d5d5ef0848dc23a2798b0f",
   "columns": [
    "[ObjectType]",
    "[Table]",
@@ -1119,7 +970,7 @@
   ]
  },
  "adv-info-dependencies-share-of-category": {
-  "hash": "8d7aed29c964952d0f40ea109ddd118351a2d8a8",
+  "hash": "3a5298c5ebf46765f0b7d3f5b4485037fd997388",
   "columns": [
    "[ObjectType]",
    "[Table]",
@@ -1164,7 +1015,7 @@
   ]
  },
  "adv-info-dependencies-userelationship": {
-  "hash": "7fff939e7727b281fd7a67bbdaeb4317b3c4ae1d",
+  "hash": "01e9847275eaaea6c2b75a7174157bb1605f4b18",
   "columns": [
    "[ObjectType]",
    "[Table]",
@@ -1217,7 +1068,7 @@
   ]
  },
  "adv-info-empty-definitions": {
-  "hash": "8f072ce0d0068343d31c148462af6b8ab23cf701",
+  "hash": "c063b88806b43d72aca70ff2b249f103a426ab2e",
   "columns": [
    "[DETAILROWSDEFINITIONS]",
    "[FORMATSTRINGDEFINITIONS]",
@@ -1238,11 +1089,11 @@
   ]
  },
  "adv-info-empty-hierarchies": {
-  "hash": "054cbf3df504cafad9ee176a0c49443f8dbf6009",
+  "hash": "9688569423296d083bf680a23342c91216fd0842",
   "error": "The operation cannot be performed because it references an object or property that is unavailable in the current edition of the server or the compatibility level of the database."
  },
  "adv-info-empty-perspectives": {
-  "hash": "9df464d6cbca5e9315bd8378314158248e4bf039",
+  "hash": "c255c3fd0bf3d136172b021a44aa8d7fa4b8f45c",
   "columns": [
    "[PERSPECTIVES]",
    "[PERSPECTIVETABLES]",
@@ -1261,11 +1112,11 @@
   ]
  },
  "adv-info-empty-sources": {
-  "hash": "4fe607c849507211d2055da470c8f3ae222bffa8",
+  "hash": "8fd12937dd5794b6a96e9173e06f9bdafc5d4e9d",
   "error": "The operation cannot be performed because it references an object or property that is unavailable in the current edition of the server or the compatibility level of the database."
  },
  "adv-info-empty-translations": {
-  "hash": "a0ffeeae3d7e45e60db14c8ba9c9f37557c8ffed",
+  "hash": "22e3a7c2c273f10092fe74cf5f09113e749d43fa",
   "columns": [
    "[CULTURES]",
    "[OBJECTTRANSLATIONS]",
@@ -1280,19 +1131,19 @@
   ]
  },
  "adv-info-error-odd-restriction-arguments": {
-  "hash": "1fe2d131132e3746e2585edc95fe07f58c2beb68",
+  "hash": "9abee6755f1802641f64dca6fe45567595d4f13d",
   "error": "Query (3, 22) The 'INFO.TABLES' function requires an even number of arguments, consisting of pairs of restriction names and their corresponding values."
  },
  "adv-info-error-unknown-info-function": {
-  "hash": "7a387947a5341e640ecbd79b2c61766fa135ef10",
+  "hash": "709f694df534c078c401308293fa5e27136c17ee",
   "error": "Query (3, 10) Failed to resolve name '<ccon>INFO.NOSUCHTHING</ccon>'. It is not a valid table, variable, or function name."
  },
  "adv-info-error-view-with-arguments": {
-  "hash": "41777c6b4dc0b276c6523fd05ed2d61397d68bec",
+  "hash": "21c0a5c59602cd7ef42e74a881e867892ddaf511",
   "error": "Query (3, 27) Too many arguments were passed to the INFO.VIEW.TABLES function. The maximum argument count for the function is 0."
  },
  "adv-info-extended-properties": {
-  "hash": "243b51376f87e9734c7b171d2884f654aaa20459",
+  "hash": "c537e1021d034e639727e7d71b51865f09446686",
   "columns": [
    "[Object]",
    "[ObjectType]",
@@ -1311,7 +1162,7 @@
   ]
  },
  "adv-info-functions-known": {
-  "hash": "fc6a9b9c24fd4a562f3a6f7626fe5aaa6d47af7d",
+  "hash": "1d8b18d391d1f61cd47e9570eed065ad6290f4bc",
   "columns": [
    "[Function]"
   ],
@@ -1331,7 +1182,7 @@
   ]
  },
  "adv-info-functions-restriction": {
-  "hash": "fc95011c2ba62ffa8bf1566bbaa6a3013d65dacc",
+  "hash": "8b6f22677c235828a49fe0fe2d6e6778c2c937e8",
   "columns": [
    "[Function]",
    "[Origin]"
@@ -1344,11 +1195,11 @@
   ]
  },
  "adv-info-info-tables-under-rls-role": {
-  "hash": "30291ff2f209235b28260fcd0bb51033532a730d",
-  "error": "User '<euii>app:60c5e39e-f3bd-4e7b-9cbb-14a691125e29@4a86d5bb-4173-45ee-bfd5-a3b56ee2d3d5</euii>' needs to be an administrator to read the metadata of the database '95123227-d0a6-4e9b-87d4-95c6f6128eba'."
+  "hash": "ddabecb20fcf762025dc173500859cacaebc52e5",
+  "error": "User '<euii>app:60c5e39e-f3bd-4e7b-9cbb-14a691125e29@4a86d5bb-4173-45ee-bfd5-a3b56ee2d3d5</euii>' needs to be an administrator to read the metadata of the database '126141b4-057e-4bfb-894a-aa5fe9fcfc6e'."
  },
  "adv-info-info-view-columns-under-ols-role": {
-  "hash": "9daff4b07bcf041122d3e7f004fcd82b4e1b343d",
+  "hash": "122697adf94491e64c647232807941d78bcb3115",
   "columns": [
    "[Name]"
   ],
@@ -1363,15 +1214,12 @@
     "Name"
    ],
    [
-    "PriceBand"
-   ],
-   [
     "ProductKey"
    ]
   ]
  },
  "adv-info-info-view-measures-under-rls-role": {
-  "hash": "c65a6191831d444b507d82d093bec04ccb607013",
+  "hash": "31ef47b11ec7d224200e9663def3b454b8dc7699",
   "columns": [
    "[Name]"
   ],
@@ -1385,14 +1233,11 @@
   ]
  },
  "adv-info-info-view-tables-under-ols-role": {
-  "hash": "d6924f1190703fa5f5487df738fca68a6498785e",
+  "hash": "8e6f5ebaa93783fa32e495e063a673f58daa5b72",
   "columns": [
    "[Name]"
   ],
   "rows": [
-   [
-    "Big Products"
-   ],
    [
     "Category"
    ],
@@ -1404,9 +1249,6 @@
    ],
    [
     "Date"
-   ],
-   [
-    "Days"
    ],
    [
     "Fields"
@@ -1429,7 +1271,7 @@
   ]
  },
  "adv-info-measures-all": {
-  "hash": "b1af971aed96c8b3e9ab5afeb6512d52cfb8eb37",
+  "hash": "f34887cbac27ab74d1d1e3f0c360c01482647ca1",
   "columns": [
    "[Name]",
    "[Expression]"
@@ -1458,10 +1300,6 @@
    [
     "Line Value",
     "SUMX(Sales, Sales[Qty] * RELATED(Product[Price]))"
-   ],
-   [
-    "Line Value Column",
-    "SUM(Sales[LineValue])"
    ],
    [
     "Orders",
@@ -1522,7 +1360,7 @@
   ]
  },
  "adv-info-measures-query-measure-not-listed": {
-  "hash": "95b77aa077a44400bb74c58e737374b13ec79547",
+  "hash": "133fa2713a5636292519d2ebdf65b68e6a734e24",
   "columns": [
    "[Measures]",
    "[HasQueryOnly]",
@@ -1530,14 +1368,14 @@
   ],
   "rows": [
    [
-    21,
+    20,
     false,
     1
    ]
   ]
  },
  "adv-info-measures-referencing-sales-amount": {
-  "hash": "735fe9d5942e72f0106a7d41174e31c2b9b2433d",
+  "hash": "597d7f21d4d884861af15272f67da54e7e4e7525",
   "columns": [
    "[Measure]"
   ],
@@ -1572,7 +1410,7 @@
   ]
  },
  "adv-info-measures-restriction-name": {
-  "hash": "b252959159232a0ecd89c429b65e2b7d420cb063",
+  "hash": "6d6e9868047f61aab3e89d73abb920a8157b1d8f",
   "columns": [
    "[Measure]",
    "[Expression]"
@@ -1585,7 +1423,7 @@
   ]
  },
  "adv-info-measures-using-calculate": {
-  "hash": "120420880039939f08dede2e66995ec7e5c78b1d",
+  "hash": "f55f93b00fb5df48602e32a90296f827bcf178c7",
   "columns": [
    "[Measure]"
   ],
@@ -1614,7 +1452,7 @@
   ]
  },
  "adv-info-measures-with-table": {
-  "hash": "0d155228fd26c88bc36b767b92a632d23a16ceea",
+  "hash": "9abfa3ae1172f9c5ac979ea8d9410fd9ac82a6f7",
   "columns": [
    "[Table]",
    "[Measure]"
@@ -1655,10 +1493,6 @@
    [
     "Sales",
     "Line Value"
-   ],
-   [
-    "Sales",
-    "Line Value Column"
    ],
    [
     "Sales",
@@ -1707,7 +1541,7 @@
   ]
  },
  "adv-info-model-properties": {
-  "hash": "532f2c32ad4b02a3812dfd6c297bd4903db7286d",
+  "hash": "b04a3ae77f5b33531510f11fb0bcffdb79735e60",
   "columns": [
    "[Culture]",
    "[DiscourageImplicitMeasures]",
@@ -1724,20 +1558,12 @@
   ]
  },
  "adv-info-partitions-calculated-query": {
-  "hash": "f98d28bf7643c0e448e7bbbbe29eb92405ff1703",
+  "hash": "63998bbcb2e454ddb415d923bb76b4054a53afc9",
   "columns": [
    "[Partition]",
    "[QueryDefinition]"
   ],
   "rows": [
-   [
-    "Big Products",
-    "SELECTCOLUMNS(FILTER(Product, Product[Price] >= 100), \"ProductKey\", Product[ProductKey], \"Name\", Product[Name], \"Price\", Product[Price])"
-   ],
-   [
-    "Days",
-    "CALENDARAUTO()"
-   ],
    [
     "Fields",
     "{ (\"Sales\", NAMEOF('Sales'[Sales Amount]), 0), (\"Quantity\", NAMEOF('Sales'[Quantity]), 1), (\"Color\", NAMEOF('Product'[Color]), 2) }"
@@ -1745,7 +1571,7 @@
   ]
  },
  "adv-info-partitions-joined": {
-  "hash": "0c73b225c1486912753708e02c0aa7f5b988c674",
+  "hash": "217cf05a3b8a5c703b4fc414a9cf1f8f6ac50a71",
   "columns": [
    "[Table Name]",
    "[Partition Name]",
@@ -1754,40 +1580,28 @@
   ],
   "rows": [
    [
-    "Big Products",
-    "Big Products",
-    2,
-    2
-   ],
-   [
     "Category",
     "Category",
-    4,
-    0
+    5,
+    5
    ],
    [
     "CityTarget",
     "CityTarget",
-    4,
-    0
+    5,
+    5
    ],
    [
     "Customer",
     "Customer",
-    4,
-    0
+    5,
+    5
    ],
    [
     "Date",
     "Date",
-    4,
-    0
-   ],
-   [
-    "Days",
-    "Days",
-    2,
-    2
+    5,
+    5
    ],
    [
     "Fields",
@@ -1798,20 +1612,20 @@
    [
     "Product",
     "Product",
-    4,
-    0
+    5,
+    5
    ],
    [
     "Returns",
     "Returns",
-    4,
-    0
+    5,
+    5
    ],
    [
     "Sales",
     "Sales",
-    4,
-    0
+    5,
+    5
    ],
    [
     "Scale",
@@ -1822,8 +1636,8 @@
    [
     "Staff",
     "Staff",
-    4,
-    0
+    5,
+    5
    ],
    [
     "Time Calc",
@@ -1834,7 +1648,7 @@
   ]
  },
  "adv-info-properties-catalog": {
-  "hash": "ebf334ad9502f74c87ea2411e3ce4674385f9676",
+  "hash": "d97f893605616332e63a4841f736bc30d69a342f",
   "columns": [
    "[PropertyName]",
    "[Value]"
@@ -1847,16 +1661,12 @@
   ]
  },
  "adv-info-relationships-degree": {
-  "hash": "13a64e83c63f514011fa06f349e182a5d8fe766f",
+  "hash": "a3a9011de972aa84e8a11ab954ca2318f5d51ff5",
   "columns": [
    "[Table]",
    "[Degree]"
   ],
   "rows": [
-   [
-    "Big Products",
-    1
-   ],
    [
     "Category",
     1
@@ -1883,12 +1693,12 @@
    ],
    [
     "Sales",
-    5
+    4
    ]
   ]
  },
  "adv-info-relationships-inactive": {
-  "hash": "4ee28ed6fdc4cb1636efe3454bf2944f8d86c062",
+  "hash": "5d5cf39af56a922aeacaf920bf3b3cd32c980ae4",
   "columns": [
    "[Name]"
   ],
@@ -1899,7 +1709,7 @@
   ]
  },
  "adv-info-relationships-joined-names": {
-  "hash": "33fb07a320e8a477809ed8355e6cdc42b22bc4d4",
+  "hash": "167d7b21033cdcba0e3396d598bf49db55558046",
   "columns": [
    "[Name]",
    "[From Table]",
@@ -1942,18 +1752,6 @@
     "Returns",
     "ProductKey",
     "Product",
-    "ProductKey",
-    true,
-    1,
-    1,
-    2,
-    1
-   ],
-   [
-    "sales_big",
-    "Sales",
-    "ProductKey",
-    "Big Products",
     "ProductKey",
     true,
     1,
@@ -2024,7 +1822,7 @@
   ]
  },
  "adv-info-relationships-many-to-many": {
-  "hash": "1540dadf95add8d9f7d48551ad9ea26e6fe577a1",
+  "hash": "8894ab9e1b6ffd8450281a0588da6a8c4147fc1f",
   "columns": [
    "[Name]",
    "[FromCardinality]",
@@ -2039,7 +1837,7 @@
   ]
  },
  "adv-info-relationships-natural-join": {
-  "hash": "d8d77178f9df5945ddfd233be85ebae9111b6d56",
+  "hash": "6b8b95381d9fa387fc9c1e90b678a8d9f1db9fab",
   "columns": [
    "[Relationship Name]",
    "[From Table]",
@@ -2070,14 +1868,6 @@
     "Returns",
     "ProductKey",
     "Product",
-    "ProductKey",
-    true
-   ],
-   [
-    "sales_big",
-    "Sales",
-    "ProductKey",
-    "Big Products",
     "ProductKey",
     true
    ],
@@ -2124,18 +1914,13 @@
   ]
  },
  "adv-info-relationships-per-to-table": {
-  "hash": "442d0179c782ff7ab1fe9d8232517bd35fdef3ca",
+  "hash": "07b396588769bf79a1011e696c1c12ce5e852da8",
   "columns": [
    "[ToTable]",
    "[Relationships]",
    "[Active]"
   ],
   "rows": [
-   [
-    "Big Products",
-    1,
-    1
-   ],
    [
     "Category",
     1,
@@ -2159,7 +1944,7 @@
   ]
  },
  "adv-info-relationships-restriction-name": {
-  "hash": "626870286fac8a6ab1df29e10210cb48a717c0bc",
+  "hash": "a3896388912df1342ddffad94c6fbadefebed184",
   "columns": [
    "[Name]",
    "[IsActive]",
@@ -2176,7 +1961,7 @@
   ]
  },
  "adv-info-relationships-security-and-ri": {
-  "hash": "9a526119fee4e9a2a5ebe0e5d8565341b999f387",
+  "hash": "bfdab74aba240ba3da4f6c3cbd59b03f739e9113",
   "columns": [
    "[Name]",
    "[SecurityFilteringBehavior]",
@@ -2198,12 +1983,6 @@
    ],
    [
     "returns_product",
-    "Single",
-    false,
-    "Ready"
-   ],
-   [
-    "sales_big",
     "Single",
     false,
     "Ready"
@@ -2241,7 +2020,7 @@
   ]
  },
  "adv-info-role-memberships-per-role": {
-  "hash": "7c3a227fbf5f1c3042bcf4dc12d4ae0ffe2a4e88",
+  "hash": "fa5c60aede958f596790509918b986ee96c6d48f",
   "columns": [
    "[Role]",
    "[Members]"
@@ -2274,7 +2053,7 @@
   ]
  },
  "adv-info-roles": {
-  "hash": "c409af449203886c8dc1cf1c812aad9089ccf97b",
+  "hash": "8cddcbb0e4e8827463cdf975a49eeb196846c8cc",
   "columns": [
    "[Name]",
    "[ModelPermission]",
@@ -2314,7 +2093,7 @@
   ]
  },
  "adv-info-roles-restriction-name": {
-  "hash": "e837e62207b8c466fdb6536b29fca1488f62b0f5",
+  "hash": "733dd0c3c9820c995ac49770d89cd6417d6e8d40",
   "columns": [
    "[Name]",
    "[ModelPermission]"
@@ -2327,7 +2106,7 @@
   ]
  },
  "adv-info-roles-with-object-security": {
-  "hash": "a638319e86d7e8bd26e380c62ffcfc9d4d98129a",
+  "hash": "6a8b677d7a44a5b986adea713a4a27d5451519a3",
   "columns": [
    "[Role]"
   ],
@@ -2344,26 +2123,15 @@
   ]
  },
  "adv-info-storage-direct-lake-has-rows": {
-  "hash": "b273a9c614b8be929c310d9593483c84acedea98",
-  "columns": [
-   "[PARQUETFILESTORAGES]",
-   "[DELTATABLEMETADATASTORAGES]",
-   "[GENERALSEGMENTMAPSEGMENTMETADATASTORAGES]"
-  ],
-  "rows": [
-   [
-    false,
-    false,
-    false
-   ]
-  ]
+  "hash": "ed5e87c2067737b2caa59c57186fb0dd2dea375b",
+  "error": "An unexpected error occurred (file 'xldc.cpp', line 4012, function 'XLAggImpl_Set<11,1>::Accumulate')."
  },
  "adv-info-storage-import-has-rows": {
-  "hash": "a298cfc5fb78f9b49644905caa9566ff1bdf640a",
+  "hash": "d907b495013a43ab0cd2d0d67df3a58caf2560d2",
   "error": "An unexpected error occurred (file 'xldc.cpp', line 4012, function 'XLAggImpl_Set<11,1>::Accumulate')."
  },
  "adv-info-table-permissions-joined": {
-  "hash": "356aed895614855be3695daf2befbab88eab053e",
+  "hash": "a5740984b2ce20169895896cad99bfbad8ee7ad7",
   "columns": [
    "[Role]",
    "[Table]",
@@ -2424,7 +2192,7 @@
   ]
  },
  "adv-info-table-permissions-rls-count": {
-  "hash": "bd509d6eb737fca06062e96653d0cf0e23c15d2b",
+  "hash": "534df4bb319270321ddf7218ab32767d204c06cf",
   "columns": [
    "[Permissions]",
    "[WithFilter]"
@@ -2437,7 +2205,7 @@
   ]
  },
  "adv-info-tables-calculation-group-id": {
-  "hash": "c41b8f7961672100e27aea6fdf3aec71fd14ed24",
+  "hash": "2266daaa61dceb0bd769aaed6350c41a50b2c5da",
   "columns": [
    "[Name]"
   ],
@@ -2451,18 +2219,18 @@
   ]
  },
  "adv-info-tables-count": {
-  "hash": "cab9766ab875dbdd69af54a3febdc1ff689e51a3",
+  "hash": "01c90c155f91e9852744bb476a87707086c1c91f",
   "columns": [
    "[Tables]"
   ],
   "rows": [
    [
-    13
+    11
    ]
   ]
  },
  "adv-info-tables-description-blank-or-empty": {
-  "hash": "d8a5054e8397584c8da084594c5040e93df65963",
+  "hash": "74df5f0084748ec282717f614cce14c79d86233f",
   "columns": [
    "[blank]",
    "[emptyString]",
@@ -2470,36 +2238,31 @@
   ],
   "rows": [
    [
-    13,
+    11,
     null,
-    13
+    11
    ]
   ]
  },
  "adv-info-tables-in-query-measure": {
-  "hash": "e0fc22d498757f44eddeade3aeefda85e00f8b2c",
+  "hash": "a80db2d8d6952ad46f93b287fdedadff5afcda52",
   "columns": [
    "[Table Count]"
   ],
   "rows": [
    [
-    13
+    11
    ]
   ]
  },
  "adv-info-tables-names": {
-  "hash": "c055180c2abee42b4d1cbfe375a1328a7cc06828",
+  "hash": "91d5624fa7437b67040465dc4814e1396fde0870",
   "columns": [
    "[Name]",
    "[IsHidden]",
    "[DataCategory]"
   ],
   "rows": [
-   [
-    "Big Products",
-    false,
-    null
-   ],
    [
     "Category",
     false,
@@ -2519,11 +2282,6 @@
     "Date",
     false,
     "Time"
-   ],
-   [
-    "Days",
-    false,
-    null
    ],
    [
     "Fields",
@@ -2563,7 +2321,7 @@
   ]
  },
  "adv-info-tables-restriction-name": {
-  "hash": "84b6f0fe5951eba28ed127fd64d1c2a2cb19e384",
+  "hash": "2602bd28fbb66648e1575955e5a3575be12bf710",
   "columns": [
    "[Name]",
    "[IsHidden]",
@@ -2578,7 +2336,7 @@
   ]
  },
  "adv-info-tables-restriction-no-match": {
-  "hash": "2c6ecf5e426f7025c470212c2546332d529b341c",
+  "hash": "ec9825be6d3aa57505d94f3fbea60df89999494b",
   "columns": [
    "[n]",
    "[empty]"
@@ -2591,7 +2349,7 @@
   ]
  },
  "adv-info-tables-time-category": {
-  "hash": "4c5d31dbdff0388e22c8a4f9b8ede57eca8d7d82",
+  "hash": "5ede1cbbf33fc948cfc7dfacbe3a685720ba3085",
   "columns": [
    "[Name]"
   ],
@@ -2602,25 +2360,22 @@
   ]
  },
  "adv-info-tables-visible-count": {
-  "hash": "d327e0aa5c9028e82a9a2344e797b57a7a8507ed",
+  "hash": "15796d2d232e078260b60a6496da1fa68d2f25f6",
   "columns": [
    "[Visible]"
   ],
   "rows": [
    [
-    13
+    11
    ]
   ]
  },
  "adv-info-tables-without-measures": {
-  "hash": "44cfe6f96655b4002abb1607e33c7e1be3364352",
+  "hash": "6f16c886a26b43efa382c9d3b23b9fcaa6de7a18",
   "columns": [
    "[Table]"
   ],
   "rows": [
-   [
-    "Big Products"
-   ],
    [
     "Category"
    ],
@@ -2629,9 +2384,6 @@
    ],
    [
     "Date"
-   ],
-   [
-    "Days"
    ],
    [
     "Fields"
@@ -2648,14 +2400,11 @@
   ]
  },
  "adv-info-tables-without-relationships": {
-  "hash": "d9d3b8bbc652969b4ad145f6d64fa8f228cb6603",
+  "hash": "f8ab259501be3e512b3678571e29047244f78315",
   "columns": [
    "[Table]"
   ],
   "rows": [
-   [
-    "Days"
-   ],
    [
     "Fields"
    ],
@@ -2671,7 +2420,7 @@
   ]
  },
  "adv-info-view-columns-calculated-type-label": {
-  "hash": "ff67a9798aaa1b5dbc5a0e0009ed3881ed159915",
+  "hash": "9c949bc66a029a29581fbf62a01a088b03c90a10",
   "columns": [
    "[Table]",
    "[Name]",
@@ -2680,57 +2429,27 @@
   ],
   "rows": [
    [
-    "Big Products",
-    "Name",
-    "CalculatedTableColumn",
-    "Name"
-   ],
-   [
-    "Big Products",
-    "Price",
-    "CalculatedTableColumn",
-    "Price"
-   ],
-   [
-    "Big Products",
-    "ProductKey",
-    "CalculatedTableColumn",
-    "ProductKey"
-   ],
-   [
     "Customer",
     "City",
     "Data",
-    "City"
+    "c2_city"
    ],
    [
     "Customer",
     "Customer",
     "Data",
-    "Customer"
+    "c1_customer"
    ],
    [
     "Customer",
     "CustomerKey",
     "Data",
-    "CustomerKey"
-   ],
-   [
-    "Customer",
-    "Flag",
-    "Calculated",
-    null
-   ],
-   [
-    "Customer",
-    "Total Sales",
-    "Calculated",
-    null
+    "c0_customerkey"
    ]
   ]
  },
  "adv-info-view-columns-extended-properties": {
-  "hash": "11aaf137e23f17f86dab1aeb76af7506ba0933bf",
+  "hash": "e6f062b0c5b9198e2cf19cc0b7bb16756deb3ac9",
   "columns": [
    "[Name]",
    "[ExtendedProperties]"
@@ -2751,11 +2470,14 @@
   ]
  },
  "adv-info-view-columns-filter-model-table": {
-  "hash": "90eb094ac8cf1844db3c1a899e084557b5118909",
+  "hash": "ccb9031aa99d6f38471434ad35f3c9b9840083fb",
   "columns": [
    "Product[Color]"
   ],
   "rows": [
+   [
+    null
+   ],
    [
     "Black"
    ],
@@ -2768,7 +2490,7 @@
   ]
  },
  "adv-info-view-columns-measure-per-color": {
-  "hash": "82567eea9e47d0c2dd493c16c0c5481b8c0b8aaa",
+  "hash": "f92d00394a49d7aa641f7c3409bb34bfa0cfd817",
   "columns": [
    "Product[Color]",
    "[Columns]",
@@ -2776,24 +2498,29 @@
   ],
   "rows": [
    [
+    null,
+    46,
+    null
+   ],
+   [
     "Black",
-    56,
+    46,
     1600.0
    ],
    [
     "Blue",
-    56,
+    46,
     180.0
    ],
    [
     "Red",
-    56,
+    46,
     4350.0
    ]
   ]
  },
  "adv-info-view-columns-no-rownumber": {
-  "hash": "9da8ddf010a68dc3197cfd32d06fbf456db2d33b",
+  "hash": "234325ae556268f86d984fa6310ff1854ea84f4f",
   "columns": [
    "[Table]",
    "[Column]",
@@ -2803,30 +2530,6 @@
    "[IsHidden]"
   ],
   "rows": [
-   [
-    "Big Products",
-    "Name",
-    null,
-    "Regular",
-    "Text",
-    false
-   ],
-   [
-    "Big Products",
-    "Price",
-    null,
-    "Regular",
-    "Number",
-    false
-   ],
-   [
-    "Big Products",
-    "ProductKey",
-    null,
-    "Regular",
-    "Integer",
-    false
-   ],
    [
     "Category",
     "Category",
@@ -2884,22 +2587,6 @@
     false
    ],
    [
-    "Customer",
-    "Flag",
-    "1",
-    "Regular",
-    "Integer",
-    false
-   ],
-   [
-    "Customer",
-    "Total Sales",
-    "CALCULATE(SUM(Sales[Amount]))",
-    "Regular",
-    "Number",
-    false
-   ],
-   [
     "Date",
     "Date",
     null,
@@ -2929,14 +2616,6 @@
     null,
     "Regular",
     "Integer",
-    false
-   ],
-   [
-    "Days",
-    "Date",
-    null,
-    "Regular",
-    "Date",
     false
    ],
    [
@@ -2997,14 +2676,6 @@
    ],
    [
     "Product",
-    "PriceBand",
-    "IF(Product[Price] >= 100, \"High\", \"Low\")",
-    "Regular",
-    "Text",
-    false
-   ],
-   [
-    "Product",
     "ProductKey",
     null,
     "Regular",
@@ -3049,14 +2720,6 @@
     null,
     "Regular",
     "Integer",
-    false
-   ],
-   [
-    "Sales",
-    "LineValue",
-    "Sales[Qty] * RELATED(Product[Price])",
-    "Regular",
-    "Number",
     false
    ],
    [
@@ -3150,7 +2813,7 @@
   ]
  },
  "adv-info-view-columns-product": {
-  "hash": "69fb5acbc3c19e3b2fe023a8d6e8adce639aef48",
+  "hash": "86ab82cf07193fc08bb5c79f6ed9e06eab7955a4",
   "columns": [
    "[Name]",
    "[DataType]",
@@ -3188,13 +2851,6 @@
     null
    ],
    [
-    "PriceBand",
-    "Text",
-    "Calculated",
-    false,
-    "IF(Product[Price] >= 100, \"High\", \"Low\")"
-   ],
-   [
     "ProductKey",
     "Integer",
     "Data",
@@ -3211,7 +2867,7 @@
   ]
  },
  "adv-info-view-columns-sort-by": {
-  "hash": "5492df30b72959de7bf09c577ffd489f594ffe34",
+  "hash": "5e00cfc2185675fc79a68dadfbe32e8c48ea9c0d",
   "columns": [
    "[Table]",
    "[Name]",
@@ -3231,18 +2887,18 @@
   ]
  },
  "adv-info-view-columns-text-count": {
-  "hash": "e173c231b93c930513fc8f83e30d18e95a20d5d0",
+  "hash": "530bdef5150e330af0351e4592d227fcca30f155",
   "columns": [
    "[Number of text columns]"
   ],
   "rows": [
    [
-    13
+    11
    ]
   ]
  },
  "adv-info-view-measures": {
-  "hash": "b75af8fd0c2aeadf28bc050156ed7bb6c535383f",
+  "hash": "814e58ec24bc165c11f9573a4c95956c4a19468a",
   "columns": [
    "[Table]",
    "[Measure]",
@@ -3320,14 +2976,6 @@
     "Sales",
     "Line Value",
     "SUMX(Sales, Sales[Qty] * RELATED(Product[Price]))",
-    null,
-    false,
-    null
-   ],
-   [
-    "Sales",
-    "Line Value Column",
-    "SUM(Sales[LineValue])",
     null,
     false,
     null
@@ -3423,7 +3071,7 @@
   ]
  },
  "adv-info-view-measures-per-table": {
-  "hash": "fee09fe738f1ee3eb488344121ea2df109fba0c5",
+  "hash": "0c675cc98e9ec3ff54c137c23fd161eb81a71ef3",
   "columns": [
    "[Table]",
    "[Measures]"
@@ -3443,12 +3091,12 @@
    ],
    [
     "Sales",
-    17
+    16
    ]
   ]
  },
  "adv-info-view-measures-state": {
-  "hash": "84ee8e9b29fdecda85d68be5b2329e7a2e721f5a",
+  "hash": "c37267dee8e403eae4526941dee57197882cd2a1",
   "columns": [
    "[Measure]",
    "[State]"
@@ -3476,10 +3124,6 @@
    ],
    [
     "Line Value",
-    "Valid"
-   ],
-   [
-    "Line Value Column",
     "Valid"
    ],
    [
@@ -3541,7 +3185,7 @@
   ]
  },
  "adv-info-view-relationships": {
-  "hash": "8560aa07a0068356a46fa7ea69c78f21f03d1d91",
+  "hash": "eff8210cf5a2f5df739942efd482b9638cfdbf58",
   "columns": [
    "[Name]",
    "[FromTable]",
@@ -3582,17 +3226,6 @@
     "ProductKey",
     "Many",
     "Product",
-    "ProductKey",
-    "One",
-    true,
-    "OneDirection"
-   ],
-   [
-    "sales_big",
-    "Sales",
-    "ProductKey",
-    "Many",
-    "Big Products",
     "ProductKey",
     "One",
     true,
@@ -3656,7 +3289,7 @@
   ]
  },
  "adv-info-view-relationships-descriptive": {
-  "hash": "de2e1e9306753c55f201a03de9e0f454b44b5b5a",
+  "hash": "f116786d609dddd1a188b0db97dc1476d1ed787f",
   "columns": [
    "[Relationship]",
    "[IsActive]"
@@ -3687,10 +3320,6 @@
     true
    ],
    [
-    "'Sales'[ProductKey] *[<-]1 'Big Products'[ProductKey]",
-    true
-   ],
-   [
     "'Sales'[ProductKey] *[<-]1 'Product'[ProductKey]",
     true
    ],
@@ -3701,7 +3330,7 @@
   ]
  },
  "adv-info-view-tables": {
-  "hash": "2cfd204e9304e4fe98bf3b2340ab148ce04a07ed",
+  "hash": "4e9ced1e80173e9ac39897d4af429f75213d8685",
   "columns": [
    "[Name]",
    "[DataCategory]",
@@ -3710,40 +3339,28 @@
   ],
   "rows": [
    [
-    "Big Products",
-    "Regular",
-    false,
-    "Import"
-   ],
-   [
     "Category",
     "Regular",
     false,
-    "Import"
+    "Direct Lake"
    ],
    [
     "CityTarget",
     "Regular",
     false,
-    "Import"
+    "Direct Lake"
    ],
    [
     "Customer",
     "Regular",
     false,
-    "Import"
+    "Direct Lake"
    ],
    [
     "Date",
     "Time",
     false,
-    "Import"
-   ],
-   [
-    "Days",
-    "Regular",
-    false,
-    "Import"
+    "Direct Lake"
    ],
    [
     "Fields",
@@ -3755,19 +3372,19 @@
     "Product",
     "Regular",
     false,
-    "Import"
+    "Direct Lake"
    ],
    [
     "Returns",
     "Regular",
     false,
-    "Import"
+    "Direct Lake"
    ],
    [
     "Sales",
     "Regular",
     false,
-    "Import"
+    "Direct Lake"
    ],
    [
     "Scale",
@@ -3779,7 +3396,7 @@
     "Staff",
     "Regular",
     false,
-    "Import"
+    "Direct Lake"
    ],
    [
     "Time Calc",
@@ -3790,7 +3407,7 @@
   ]
  },
  "adv-info-view-tables-calc-group-precedence": {
-  "hash": "8a2e18c25f52254f88f17729b511b6827798b33d",
+  "hash": "10aaf6494786219d275449053cb4664c08752fe3",
   "columns": [
    "[Name]",
    "[Precedence]"
@@ -3807,20 +3424,12 @@
   ]
  },
  "adv-info-view-tables-expression": {
-  "hash": "86a29e55fddbf6c2a17d074028427c3042a72b12",
+  "hash": "ff60b76e39fb516b3c3f9c9ed4ab0bea746b2d0f",
   "columns": [
    "[Name]",
    "[Expression]"
   ],
   "rows": [
-   [
-    "Big Products",
-    "SELECTCOLUMNS(FILTER(Product, Product[Price] >= 100), \"ProductKey\", Product[ProductKey], \"Name\", Product[Name], \"Price\", Product[Price])"
-   ],
-   [
-    "Days",
-    "CALENDARAUTO()"
-   ],
    [
     "Fields",
     "{ (\"Sales\", NAMEOF('Sales'[Sales Amount]), 0), (\"Quantity\", NAMEOF('Sales'[Quantity]), 1), (\"Color\", NAMEOF('Product'[Color]), 2) }"
@@ -3828,39 +3437,43 @@
   ]
  },
  "adv-info-view-tables-measure-calculated-count": {
-  "hash": "551e78d384adae90eb163106655f9cf9ecc2c8d1",
+  "hash": "e7d8056e9a9f84e5b785993a147557c8523d1c88",
   "columns": [
    "[Number of calculated tables]"
   ],
   "rows": [
    [
-    3
+    1
    ]
   ]
  },
  "adv-info-view-tables-per-category": {
-  "hash": "de12cc3a2fc22b4acebc54f12e86e49909d2e682",
+  "hash": "8ca5b8429ec8d69bcaff01fdba3d5d4525328f4f",
   "columns": [
    "Category[Category]",
    "[Tables]"
   ],
   "rows": [
    [
+    null,
+    11
+   ],
+   [
     "Accessories",
-    13
+    11
    ],
    [
     "Bikes",
-    13
+    11
    ],
    [
     "Clothing",
-    13
+    11
    ]
   ]
  },
  "adv-info-view-tables-table-type": {
-  "hash": "7b251084484d6c8a7c976487dd33b3bab12f5bf4",
+  "hash": "71a74ade3087b815f2de1e71d87a9f9c475aee62",
   "columns": [
    "[Table]",
    "[Calc table DAX formula]",
@@ -3869,13 +3482,6 @@
    "[Table type]"
   ],
   "rows": [
-   [
-    "Big Products",
-    "SELECTCOLUMNS(FILTER(Product, Product[Price] >= 100), \"ProductKey\", Product[ProductKey], \"Name\", Product[Name], \"Price\", Product[Price])",
-    null,
-    "Regular",
-    "Calculated (DAX) table"
-   ],
    [
     "Category",
     null,
@@ -3903,13 +3509,6 @@
     null,
     "Time",
     "Date table"
-   ],
-   [
-    "Days",
-    "CALENDARAUTO()",
-    null,
-    "Regular",
-    "Calculated (DAX) table"
    ],
    [
     "Fields",

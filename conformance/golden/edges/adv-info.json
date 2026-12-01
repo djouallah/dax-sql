@@ -1,6 +1,6 @@
 {
  "adv-info-calcdependency-margin-pct": {
-  "hash": "cd35c5d60bb660184889fa02363c34119fa57cc0",
+  "hash": "f12e9cfdb3496d7b442ff9e105736f013ca71145",
   "columns": [
    "[ObjectType]",
    "[Table]",
@@ -61,7 +61,7 @@
   ]
  },
  "adv-info-calculation-group-precedence": {
-  "hash": "53dae8208d775d05fa7c8f55ae01c89027fff2cb",
+  "hash": "909f0196f2199c464c8057a888eaf8579cf5cf3b",
   "columns": [
    "[Table]",
    "[Precedence]"
@@ -74,7 +74,7 @@
   ]
  },
  "adv-info-calculation-items": {
-  "hash": "f72cf65bb365420722b82ddfdcc4cb165e2a20cd",
+  "hash": "428ce6ae6362e0bd53d79d24300f6354bb2adae1",
   "columns": [
    "[Ordinal]",
    "[Item]",
@@ -109,7 +109,7 @@
   ]
  },
  "adv-info-calculation-items-isselectedmeasure": {
-  "hash": "fc24c98a5e117d43bdd331de6c98e990fc9ae2c5",
+  "hash": "f9c82ce3d2d384e861ba7caade97089993f58fea",
   "columns": [
    "[Item]"
   ],
@@ -120,36 +120,17 @@
   ]
  },
  "adv-info-columns-calculated": {
-  "hash": "bad07b5da7ce4eec5c1eb9893c20ac0aa5ad9d65",
+  "hash": "bf3546d537563a6dd25938f5078417c49e9cf483",
   "columns": [
    "[Table]",
    "[Column]",
    "[DataType]",
    "[Expression]"
   ],
-  "rows": [
-   [
-    "Product",
-    "Units Sold",
-    6,
-    "CALCULATE(SUM(Sales[Quantity]))"
-   ],
-   [
-    "Sales",
-    "Line Amount",
-    8,
-    "Sales[Quantity] * Sales[Unit Price]"
-   ],
-   [
-    "Sales",
-    "Store Region",
-    2,
-    "RELATED(Region[Region])"
-   ]
-  ]
+  "rows": []
  },
  "adv-info-columns-keys": {
-  "hash": "1fc61886e41d9e09ceda5242d73500228191ef86",
+  "hash": "071bf133f60238527fb6104e826a21df92eb2f46",
   "columns": [
    "[Table]",
    "[Column]",
@@ -238,7 +219,7 @@
   ]
  },
  "adv-info-columns-sales-types": {
-  "hash": "4a9c42daf8f4e045254877742a215693ab7b635d",
+  "hash": "0cc82dc8dbe383bddfadc79c82c30a2eb0b0166a",
   "columns": [
    "[Column]",
    "[DataType]",
@@ -250,96 +231,84 @@
     "CustomerKey",
     6,
     1,
-    "CustomerKey"
+    "c5_customerkey"
    ],
    [
     "Discount",
     8,
     1,
-    "Discount"
-   ],
-   [
-    "Line Amount",
-    8,
-    2,
-    null
+    "c10_discount"
    ],
    [
     "Line Number",
     6,
     1,
-    "Line Number"
+    "c1_line_number"
    ],
    [
     "Loyalty Points",
     6,
     1,
-    "Loyalty Points"
+    "c12_loyalty_points"
    ],
    [
     "Order Date",
     9,
     1,
-    "Order Date"
+    "c2_order_date"
    ],
    [
     "Order Number",
     6,
     1,
-    "Order Number"
+    "c0_order_number"
    ],
    [
     "ProductKey",
     6,
     1,
-    "ProductKey"
+    "c4_productkey"
    ],
    [
     "Promo",
     11,
     1,
-    "Promo"
+    "c11_promo"
    ],
    [
     "Quantity",
     6,
     1,
-    "Quantity"
+    "c7_quantity"
    ],
    [
     "Ship Date",
     9,
     1,
-    "Ship Date"
-   ],
-   [
-    "Store Region",
-    2,
-    2,
-    null
+    "c3_ship_date"
    ],
    [
     "StoreKey",
     2,
     1,
-    "StoreKey"
+    "c6_storekey"
    ],
    [
     "Unit Cost",
     10,
     1,
-    "Unit Cost"
+    "c9_unit_cost"
    ],
    [
     "Unit Price",
     8,
     1,
-    "Unit Price"
+    "c8_unit_price"
    ]
   ]
  },
  "adv-info-columns-sort-by": {
-  "hash": "6fd6e5e866f4a3aad643729b4bdae633daa2d513",
+  "hash": "d1ce6f3dc0a6a2ee2f9b63e1a5c288d0afce1f35",
   "columns": [
    "[Table]",
    "[Column]",
@@ -364,7 +333,7 @@
   ]
  },
  "adv-info-dependencies-yoy": {
-  "hash": "ec6d656efd0ca143932d1385958b5517910b6930",
+  "hash": "9197fcd763c67b3ddf70d23857d442214bedfd0e",
   "columns": [
    "[ObjectType]",
    "[Table]",
@@ -393,7 +362,7 @@
   ]
  },
  "adv-info-info-view-tables-under-role": {
-  "hash": "850903f2859017e9951ec5b59a415c08741cc0a8",
+  "hash": "6165fc93e30e72729bc0c5da415aee9960f06f94",
   "columns": [
    "[Tables]"
   ],
@@ -404,7 +373,7 @@
   ]
  },
  "adv-info-measures-all": {
-  "hash": "f37dc14351172e9ce0885f35b2fbb180a0fc6b00",
+  "hash": "f2f543f4d28e493d29a143e3502283e42df2fc93",
   "columns": [
    "[Table]",
    "[Measure]",
@@ -514,7 +483,7 @@
   ]
  },
  "adv-info-measures-isinscope": {
-  "hash": "e8b8b6bceaf0f661cdc4504097d5d3f49f94655b",
+  "hash": "2610782b2b5867fcab286a1394d1bc30102a29f7",
   "columns": [
    "[Measure]"
   ],
@@ -531,14 +500,14 @@
   ]
  },
  "adv-info-partitions-by-type": {
-  "hash": "81bcd9a49840a257e2cfb7e939c41d9fc38ff8d8",
+  "hash": "0d886b75eb7be6dd583448b69761ed75eefdfb33",
   "columns": [
    "[Type]",
    "[Partitions]"
   ],
   "rows": [
    [
-    4,
+    5,
     10
    ],
    [
@@ -548,7 +517,7 @@
   ]
  },
  "adv-info-relationships-both-directions": {
-  "hash": "d4b02d36e6e6f0ee376e26d1529be7de2a4911c0",
+  "hash": "5a0f42ac2bc609b6c5defbd18dcf2949649e9d00",
   "columns": [
    "[Name]",
    "[CrossFilteringBehavior]"
@@ -569,7 +538,7 @@
   ]
  },
  "adv-info-relationships-joined-names": {
-  "hash": "976ddfa6db9d8d0e09317f111745a12a1a5b599b",
+  "hash": "bbb1f2b777186fa4f91858437583caccbfb8b424",
   "columns": [
    "[Relationships]",
    "[Mismatched]"
@@ -582,7 +551,7 @@
   ]
  },
  "adv-info-relationships-one-to-one": {
-  "hash": "bb421847e6ebb6751cf25ebec2e00b6c03076f7d",
+  "hash": "2b5ccef2fafba26403e81f8c852cf562a0b2a0ea",
   "columns": [
    "[Name]",
    "[FromCardinality]",
@@ -605,7 +574,7 @@
   ]
  },
  "adv-info-relationships-snowflake-chain": {
-  "hash": "87a9fae095be14dbf1e70eb6af2682fa53b97578",
+  "hash": "4c272110d85d9123fb1a54b7e7cbe5ba4fc69c29",
   "columns": [
    "[Hop1]",
    "[Hop2]",
@@ -620,7 +589,7 @@
   ]
  },
  "adv-info-roles-filters": {
-  "hash": "71f676b6c3ccaa9df75cc748b5a640d491ceda68",
+  "hash": "185d264a2353f42f90293299dd6e089359a88cf9",
   "columns": [
    "[Role]",
    "[Table]",
@@ -640,7 +609,7 @@
   ]
  },
  "adv-info-tables-described": {
-  "hash": "8113f058416304be85f1102ba4545aa7d4f71c43",
+  "hash": "2ce68056358e155ba98caf023b5e9d0b8b404251",
   "columns": [
    "[Name]",
    "[DescriptionStart]"
@@ -653,7 +622,7 @@
   ]
  },
  "adv-info-view-columns-date": {
-  "hash": "2654b06470d0de667808e650d68a5f496f75c285",
+  "hash": "cba518c802c02bbda39e0d9b455567424e7929f5",
   "columns": [
    "[Name]",
    "[DataType]",
@@ -730,7 +699,7 @@
   ]
  },
  "adv-info-view-measures-per-region": {
-  "hash": "779698505fff215b842227a32c1482891a1093ac",
+  "hash": "fa5c08028388a0ee29b86089d060e37b00891097",
   "columns": [
    "Region[Region]",
    "[Measures]",
@@ -760,7 +729,7 @@
    [
     "Asia Pacific",
     20,
-    1258800.5300000003
+    1258800.5299999998
    ],
    [
     "Europe",
@@ -770,7 +739,7 @@
   ]
  },
  "adv-info-view-relationships": {
-  "hash": "65e2788e31a7ef47c2f649903a224a7cde496d68",
+  "hash": "71b8572187af0b301836a39fa67795f4a5ade9c2",
   "columns": [
    "[Name]",
    "[From]",
@@ -846,18 +815,18 @@
    ],
    [
     "StoreProfile_StoreKey_Store",
-    "StoreProfile[StoreKey]",
-    "One",
     "Store[StoreKey]",
+    "One",
+    "StoreProfile[StoreKey]",
     "One",
     true,
     "BothDirections"
    ],
    [
     "StoreProfile_StoreKey_Store",
-    "Store[StoreKey]",
-    "One",
     "StoreProfile[StoreKey]",
+    "One",
+    "Store[StoreKey]",
     "One",
     true,
     "BothDirections"
@@ -901,7 +870,7 @@
   ]
  },
  "adv-info-view-tables-description": {
-  "hash": "3b5635067b2535af2b5801175fa36b046ffc6b6e",
+  "hash": "28375d031cc56312049538399714412c99365e6a",
   "columns": [
    "[Name]",
    "[Description]",

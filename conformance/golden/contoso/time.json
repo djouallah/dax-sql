@@ -1,6 +1,6 @@
 {
  "time-closing-opening-balance-month": {
-  "hash": "c1a1e434a962e19c1116cc53679a46628aa7a498",
+  "hash": "772bfb0bb6920653299fe41f15a3ba80c3f0e5c9",
   "columns": [
    "[c]",
    "[o]"
@@ -13,7 +13,7 @@
   ]
  },
  "time-closingbalancemonth-fact-date-keeps-filters": {
-  "hash": "c96023cd14e9e14680aaa2a8a341c4df06571968",
+  "hash": "9a3b56e1b931495379df9e06ecb60b55d3034966",
   "columns": [
    "[c]",
    "[e]"
@@ -26,7 +26,7 @@
   ]
  },
  "time-closingbalancemonth-filter-on-date-table": {
-  "hash": "5703ef3480f03ce0fa568bed302a2517c8432a27",
+  "hash": "329bbe8c3f7b777983af99fe0140783660dca72c",
   "columns": [
    "[y2023]",
    "[y2024]",
@@ -43,7 +43,7 @@
   ]
  },
  "time-dateadd-partial-month": {
-  "hash": "260d0b1ed73755bd2a47e65ac00ce6f077ce96a4",
+  "hash": "3ab82367cb302750e290531e8e6ac2e5cf73f042",
   "columns": [
    "[n]"
   ],
@@ -54,7 +54,7 @@
   ]
  },
  "time-dateadd-whole-month-to-month-end": {
-  "hash": "80d3fad38460bb90c923e31e9b7f6346490585c2",
+  "hash": "6a60da9db52780b2619ede6031d4d443f484a87f",
   "columns": [
    "[n]"
   ],
@@ -65,7 +65,7 @@
   ]
  },
  "time-datesbetween": {
-  "hash": "6041ea5d76f33e9b531399a2fbf84a065c015f44",
+  "hash": "278cc6016247d7b5e00462fbd8df918f0b31f834",
   "columns": [
    "[s]"
   ],
@@ -76,7 +76,7 @@
   ]
  },
  "time-datesinperiod-from-month-end": {
-  "hash": "e21b6cc7d81aaa568d37d3cdbe6722294f64ca04",
+  "hash": "1992572021955edf73a71216604130857669d49c",
   "columns": [
    "[days]"
   ],
@@ -87,7 +87,7 @@
   ]
  },
  "time-datesinperiod-three-months-back": {
-  "hash": "8e1f298f1257abd6364391c312a3d726204cfceb",
+  "hash": "a3e9e88882bb565c12379161e582cfb6f4e41421",
   "columns": [
    "[s]"
   ],
@@ -98,7 +98,7 @@
   ]
  },
  "time-firstnonblank-from-date": {
-  "hash": "d8264e78a5f3b6905b7a033c06152d90cebb92b9",
+  "hash": "8cf0f73944e8a460427b6d217d9b90fb20bceeff",
   "columns": [
    "[d]"
   ],
@@ -109,7 +109,7 @@
   ]
  },
  "time-firstnonblank-nothing-found": {
-  "hash": "388ce177c128e5bba61f1d112bf1b5ce9d80035f",
+  "hash": "836edafe3cb081acbf93c1268caf87e93ca895d7",
   "columns": [
    "[n]",
    "[l]",
@@ -124,7 +124,7 @@
   ]
  },
  "time-fiscal-closingbalanceyear-march": {
-  "hash": "9803a5a4900fd06fc09f16097819c1bb32997b06",
+  "hash": "3c33c416daada30f132bf658644ceebb4cc2477c",
   "columns": [
    "[c]"
   ],
@@ -135,7 +135,7 @@
   ]
  },
  "time-fiscal-closingbalanceyear-past-table": {
-  "hash": "06351a094bc0134cca1edaa87a31f5fd0c321d73",
+  "hash": "e42dc1e09caf94a4320a5300a5839066899d5878",
   "columns": [
    "[c]"
   ],
@@ -146,7 +146,7 @@
   ]
  },
  "time-fiscal-endofyear-past-table": {
-  "hash": "de1679d6391fd2268ccc3ad47ce34c82f701b363",
+  "hash": "f8c633a44ab9c3210ab102c73cc8f0c52958d86b",
   "columns": [
    "[eoy]"
   ],
@@ -157,7 +157,7 @@
   ]
  },
  "time-fiscal-previousyear-startofyear-endofyear": {
-  "hash": "34c9b68d3eeb9e3948eb3d02c9be7d0cf8f25188",
+  "hash": "e0d79da39a8c1351f0169f3647cd93c162570c0d",
   "columns": [
    "[days]",
    "[py]",
@@ -174,7 +174,7 @@
   ]
  },
  "time-lastnonblank-date-replaces-month": {
-  "hash": "85fac08ea91961c7218dec5dc56daf577fbc6666",
+  "hash": "f34b49e9c6e20c385bd22f7abedfe5b078f511ad",
   "columns": [
    "[d]"
   ],
@@ -185,7 +185,7 @@
   ]
  },
  "time-parallelperiod-startof-endof": {
-  "hash": "d9f8297d174792987ac2a9fc24650a0a02c09426",
+  "hash": "9967a59c84c4cf63520cc25a0424580b20c9cac6",
   "columns": [
    "[py]",
    "[eom]",
@@ -206,7 +206,7 @@
   ]
  },
  "time-previous-next-across-year-end": {
-  "hash": "620e80670e0fb76e814a524b7c48afc819198271",
+  "hash": "acd1bd6b5d7e2ec4a3a705211425d0d2e74752d6",
   "columns": [
    "[py]",
    "[ny]",
@@ -223,7 +223,7 @@
   ]
  },
  "time-previousmonth": {
-  "hash": "e53c68a9424c734487f86da6e26ae88873c407d8",
+  "hash": "8559e2efbd78888adfb5dda941253a10c792762f",
   "columns": [
    "[pm]"
   ],
@@ -234,7 +234,7 @@
   ]
  },
  "time-previousyear-nextyear-end-of-december": {
-  "hash": "4e99aa57adc155c0bcc2353eb425ca6eb1702937",
+  "hash": "094681b341c05911a108aa9dccd6132c73ae2723",
   "columns": [
    "[py]",
    "[ny]"
@@ -247,7 +247,7 @@
   ]
  },
  "time-sameperiodlastyear-by-year": {
-  "hash": "37407a10883a0f09f4275f50ddeeef1d9b7a4aa2",
+  "hash": "7fc126ece31a7ff245cecfa7c3c4fe877f111abd",
   "columns": [
    "Date[Year]",
    "[s]",
@@ -267,7 +267,7 @@
   ]
  },
  "time-totalytd-by-month": {
-  "hash": "548601d046ed65546389fe782f46ad11db84f3d6",
+  "hash": "ff88c0affcd6c2cb38f22599684b8770ac2ed172",
   "columns": [
    "Date[Month]",
    "[s]",
@@ -285,14 +285,14 @@
     2300.0
    ],
    [
-    3,
-    800.0,
-    3100.0
-   ],
-   [
     6,
     1000.0,
     4100.0
+   ],
+   [
+    3,
+    800.0,
+    3100.0
    ],
    [
     7,
@@ -305,14 +305,19 @@
     3100.0
    ],
    [
-    5,
-    null,
-    3100.0
-   ],
-   [
     8,
     null,
     4120.0
+   ],
+   [
+    12,
+    null,
+    4120.0
+   ],
+   [
+    5,
+    null,
+    3100.0
    ],
    [
     9,
@@ -326,11 +331,6 @@
    ],
    [
     11,
-    null,
-    4120.0
-   ],
-   [
-    12,
     null,
     4120.0
    ]

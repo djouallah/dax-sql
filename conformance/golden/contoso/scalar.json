@@ -1,6 +1,6 @@
 {
  "scalar-blank-arithmetic": {
-  "hash": "2dedea13a465a066fb9a310b445a197cd5e90188",
+  "hash": "fc150ea69b1f1347eb976f0cf0c73a01ea58cdcd",
   "columns": [
    "[a]",
    "[b]",
@@ -21,7 +21,7 @@
   ]
  },
  "scalar-branch-types-widen": {
-  "hash": "685a96ee0a9672a5ac614bd2332f1c8e72f2d08f",
+  "hash": "038f54ae42db210c61b3e7fb3c05ad418b35a84b",
   "columns": [
    "[a]",
    "[b]",
@@ -40,7 +40,7 @@
   ]
  },
  "scalar-coalesce-blank-measure": {
-  "hash": "b6aab11d666a701167f575d6d43ad961cb9ebdee",
+  "hash": "58571d69b47a75d84a9812ad6a86c317b402684b",
   "columns": [
    "[a]"
   ],
@@ -51,7 +51,7 @@
   ]
  },
  "scalar-concatenatex-distinct-cities": {
-  "hash": "85a12fc94e89c1db8314466cf66dadc64b58ee01",
+  "hash": "ecbbd3094fd0c12f5ace772d82d91ca28d80c9b9",
   "columns": [
    "[c]"
   ],
@@ -62,7 +62,7 @@
   ]
  },
  "scalar-constants-int64-text-blank": {
-  "hash": "24854c463c3db9fa689bd90fb58bde3a18b53d99",
+  "hash": "c3200d904f778fb1430c0191688e79e6fc1947d1",
   "columns": [
    "[a]",
    "[b]",
@@ -85,7 +85,7 @@
   ]
  },
  "scalar-countrows-empty-is-blank": {
-  "hash": "0a1edc80d340ef8ac7a1fd3236a3344ff6c6ec70",
+  "hash": "b28648c0b40e2780207de363e6e16b9387a0a183",
   "columns": [
    "[n]"
   ],
@@ -96,7 +96,7 @@
   ]
  },
  "scalar-date-year-below-1900": {
-  "hash": "f48329b3429f0890404228abe4b1d57eacd01774",
+  "hash": "9a39343203daf678a43578292c4902a4f080c6d1",
   "columns": [
    "[a]",
    "[b]",
@@ -113,7 +113,7 @@
   ]
  },
  "scalar-datetime-minus-datetime": {
-  "hash": "0e23aeacc0caba7be05303abe4b733fb8dbb826a",
+  "hash": "274608d3560e7fe41053dd4e37ad829dc64ef79a",
   "columns": [
    "[a]",
    "[b]",
@@ -130,7 +130,7 @@
   ]
  },
  "scalar-datetime-plus-fraction-of-day": {
-  "hash": "0cc6f25241a9de966101796a5f642d914d6bb319",
+  "hash": "4c553bc6bd16c61e4e16d7d892a087bb4fa138f2",
   "columns": [
    "[a]",
    "[b]",
@@ -151,7 +151,7 @@
   ]
  },
  "scalar-define-measure-and-query-var": {
-  "hash": "3463dbdd7df53207e6610e757b06b4541ccfd9bb",
+  "hash": "be8043fd8586078aecdf0af93afd0b06908920e4",
   "columns": [
    "[d]"
   ],
@@ -162,12 +162,20 @@
   ]
  },
  "scalar-divide-by-blank-measure-keeps-row": {
-  "hash": "59735d641328251083827ffee6d90574db3f6f71",
+  "hash": "ea78cb153021fa3b1f6aaf6d7db8a17136380d82",
   "columns": [
    "Product[Name]",
    "[x]"
   ],
   "rows": [
+   [
+    "Cap",
+    0.005555555555555556
+   ],
+   [
+    "Jersey",
+    0.002857142857142857
+   ],
    [
     "Road Bike",
     0.00025
@@ -177,21 +185,17 @@
     0.000625
    ],
    [
-    "Jersey",
-    0.002857142857142857
-   ],
-   [
-    "Cap",
-    0.005555555555555556
-   ],
-   [
     "Helmet",
+    1e+300
+   ],
+   [
+    null,
     1e+300
    ]
   ]
  },
  "scalar-floor-ceiling-mround-fractions": {
-  "hash": "de79e7544216928395fa19a598726ab2fd814174",
+  "hash": "307a24b9d1e3bee749ea09c4e5cf56263b67b62c",
   "columns": [
    "[a]",
    "[b]",
@@ -218,7 +222,7 @@
   ]
  },
  "scalar-functions-mixed": {
-  "hash": "dfe5f476f972b0bf65496f8ec4d75ce5a3bd55ff",
+  "hash": "fd7b7604d76db40ec3e8bcae88785bb3abaaf9e2",
   "columns": [
    "[l]",
    "[u]",
@@ -253,7 +257,7 @@
   ]
  },
  "scalar-generateseries-fractions": {
-  "hash": "7138b3c887c05e340ee1de96f227677691431231",
+  "hash": "bca4a9f84cd206af18827f63b5b4098023279a9d",
   "columns": [
    "[Value]"
   ],
@@ -276,7 +280,7 @@
   ]
  },
  "scalar-in-blank-member": {
-  "hash": "8ed26e8a4663c0fb9cd83e9a710a6615e49ac9c3",
+  "hash": "6064309a9aafedf053f318436f23e5dee468defb",
   "columns": [
    "[a]",
    "[b]",
@@ -293,11 +297,11 @@
   ]
  },
  "scalar-literal-past-double-range": {
-  "hash": "4584ae1a32cc94502d2bd51d5c8c030e81543e19",
+  "hash": "26861f63649b5e3b78e92ae10a14e5ec71aeaa14",
   "error": "The following system error occurred:  Out of present range. "
  },
  "scalar-lookupvalue-ignores-filter-context": {
-  "hash": "200be71a7ccf730740e541900a56aa1deb1c465f",
+  "hash": "5075a5ed4956ccb674d3c6acc10df76ba4db8310",
   "columns": [
    "Product[Color]",
    "[cap]",
@@ -310,19 +314,24 @@
     20.0
    ],
    [
+    "Blue",
+    20.0,
+    20.0
+   ],
+   [
     "Black",
     20.0,
     20.0
    ],
    [
-    "Blue",
+    null,
     20.0,
     20.0
    ]
   ]
  },
  "scalar-lookupvalue-price": {
-  "hash": "19cb14023c59acac0816a2347772c372a8db09f0",
+  "hash": "5e696f061d808e09de9e2b5d82a06459db4fd870",
   "columns": [
    "[p]"
   ],
@@ -333,7 +342,7 @@
   ]
  },
  "scalar-min-max-blank-ties": {
-  "hash": "9416aa27eb749ddb200772f021f1d9a073ccbbdc",
+  "hash": "5136b47e0faaf2908e54a8671e249a5d1b1f5c6d",
   "columns": [
    "[a]",
    "[b]",
@@ -354,7 +363,7 @@
   ]
  },
  "scalar-min-max-two-values-blank": {
-  "hash": "f1ce24f78512dbfa454965895d1c5f9a84984787",
+  "hash": "34a209f877a108a2c32c2d6cbfe08dc42d7de7be",
   "columns": [
    "[a]",
    "[b]",
@@ -373,7 +382,7 @@
   ]
  },
  "scalar-min-two-values-blank-measure": {
-  "hash": "489827532d8899b9eba0b4af2890ea88d8897986",
+  "hash": "3d6b08ce64ad0ed831a724a39f5fbec80605ce84",
   "columns": [
    "Customer[Customer]",
    "[m]",
@@ -403,7 +412,7 @@
   ]
  },
  "scalar-nameof": {
-  "hash": "c233c38e4530069e928dc0a7544cf8b9a69dbdde",
+  "hash": "17700de48e900261136b3451836009b2c4663ea5",
   "columns": [
    "[m]",
    "[c]"
@@ -416,7 +425,7 @@
   ]
  },
  "scalar-names-quotes-comments-case": {
-  "hash": "7dd13d9dc6e96e920c5e1970f8a6e9fc8c86eff2",
+  "hash": "ae75fe0aa6da5862b5914993e4280052669519cd",
   "columns": [
    "[s]"
   ],
@@ -427,7 +436,7 @@
   ]
  },
  "scalar-rounding-decimal-places": {
-  "hash": "75620ead5c4ea56a048e03b8ca97a311870afdd8",
+  "hash": "42ce98caae9763df9eaa6a1c85da2d6cfcf9f00c",
   "columns": [
    "[a]",
    "[b]",
@@ -456,11 +465,11 @@
   ]
  },
  "scalar-row-in-empty-table": {
-  "hash": "12311e61e49d43d0acce8d32622c8ad05f217d4b",
+  "hash": "c5a519aa10d824afc5a2c367f165cca19b13ba53",
   "error": "Query (3, 38) The number of arguments is invalid. Function CONTAINSROW must have a value for each column in the table expression."
  },
  "scalar-selectedvalue-alternate": {
-  "hash": "58f29ce46b8154f3f6ead0f31860e5c32fd30457",
+  "hash": "44c0cd50132f8f56a4d7d86e1138dedebd6d78c6",
   "columns": [
    "Product[Color]",
    "[name]"
@@ -471,17 +480,17 @@
     "many"
    ],
    [
-    "Black",
-    "many"
-   ],
-   [
     "Blue",
     "Cap"
+   ],
+   [
+    "Black",
+    "many"
    ]
   ]
  },
  "scalar-text-as-date-en-us": {
-  "hash": "2eedc4faa8471276e31aae8b45a7ded3b924e2f5",
+  "hash": "07ec08b30888706c5e0a68cec5b4b00bd018467d",
   "columns": [
    "[a]",
    "[b]",
@@ -498,7 +507,7 @@
   ]
  },
  "scalar-text-as-date-iso": {
-  "hash": "ff3c688b0f1af6878fc1acf1a0fd632bff4011d3",
+  "hash": "9eb2171e3b312c2fe1823306b6ed8e01370eb60c",
   "columns": [
    "[y]",
    "[m]",
@@ -523,23 +532,23 @@
   ]
  },
  "scalar-text-column-gt-number": {
-  "hash": "8d96401bdedaa78bafec5b833eafce6262c2a03f",
+  "hash": "71fb2270836140b9b86b98ae1a90eadf65d8ed2d",
   "error": "Query (3, 50) DAX comparison operations do not support comparing values of type Text with values of type Integer. Consider using the VALUE or FORMAT function to convert one of the values."
  },
  "scalar-text-eq-number": {
-  "hash": "84a5545b42c3be3b53f6145d7a3a10286c3ab113",
+  "hash": "5d62a61f6703355c9697f08b558484ea4e41affd",
   "error": "Query (3, 19) DAX comparison operations do not support comparing values of type Text with values of type Integer. Consider using the VALUE or FORMAT function to convert one of the values."
  },
  "scalar-text-gt-number-five": {
-  "hash": "cbd40547510fe361e002367a9371b16dda4d9ee1",
+  "hash": "3724b8d7961bc31f512d7ebb792121f8247e366d",
   "error": "Query (3, 19) DAX comparison operations do not support comparing values of type Text with values of type Integer. Consider using the VALUE or FORMAT function to convert one of the values."
  },
  "scalar-text-gt-number-zero": {
-  "hash": "7d827dd2668d2710e4777a746595811520cf95c3",
+  "hash": "c40eaf1421bbd721d08ac2611eb961b9e4c9bab4",
   "error": "Query (3, 19) DAX comparison operations do not support comparing values of type Text with values of type Integer. Consider using the VALUE or FORMAT function to convert one of the values."
  },
  "scalar-text-in-arithmetic": {
-  "hash": "6e19fe23e79fd4011cb1eb2622c12837f92ab54e",
+  "hash": "cc123f167ba747051e1eb9b2d3057b21928f9def",
   "columns": [
    "[a]",
    "[b]",
@@ -560,7 +569,7 @@
   ]
  },
  "scalar-time-parts-carry": {
-  "hash": "00652acbfbb2751146dca5f5042ccc07b189c285",
+  "hash": "0c57839424013cb5425ae98a624331dc61d8a58d",
   "columns": [
    "[a]",
    "[b]",
@@ -583,7 +592,7 @@
   ]
  },
  "scalar-unary-minus-and-power": {
-  "hash": "6996124bb67bcefaabfd92cb8272fcc7b4f4fb2e",
+  "hash": "287d718aaf1a58347ccd54a787819b473e51ece3",
   "columns": [
    "[a]",
    "[b]",

@@ -1,6 +1,6 @@
 {
  "fuzz2-0002": {
-  "hash": "1ec850d083e861aa54f71ce971a5bed9fe3ca6da",
+  "hash": "0fe19d3756d0c208ec689c55baffa4207172b31e",
   "columns": [
    "Date[Month]",
    "[m0]",
@@ -8,6 +8,12 @@
    "[m2]"
   ],
   "rows": [
+   [
+    12,
+    1,
+    5,
+    null
+   ],
    [
     1,
     2,
@@ -21,25 +27,19 @@
     2
    ],
    [
-    3,
-    1,
-    5,
-    1
-   ],
-   [
     6,
     2,
     5,
     null
    ],
    [
-    7,
+    3,
     1,
     5,
-    null
+    1
    ],
    [
-    12,
+    7,
     1,
     5,
     null
@@ -51,13 +51,13 @@
     null
    ],
    [
-    5,
+    8,
     null,
     5,
     null
    ],
    [
-    8,
+    5,
     null,
     5,
     null
@@ -79,16 +79,26 @@
     null,
     5,
     null
+   ],
+   [
+    null,
+    null,
+    5,
+    null
    ]
   ]
  },
  "fuzz2-0003": {
-  "hash": "43a6839e61d268d4d52c1117180344004a36593f",
+  "hash": "6d91d2c74fb4c85caf616e2bbc4de94ec999db28",
   "columns": [
    "Product[Price]",
    "[m0]"
   ],
   "rows": [
+   [
+    1000.0,
+    4
+   ],
    [
     20.0,
     4
@@ -106,73 +116,61 @@
     4
    ],
    [
-    1000.0,
+    null,
     4
    ]
   ]
  },
  "fuzz2-0004": {
-  "hash": "0ef5854798d55c291b9d25f7d965f4a9130d8fc1",
+  "hash": "6dbdb994c374fe94193a6385b1d18822002f6e46",
   "columns": [
    "Customer[City]",
    "[m0]"
   ],
   "rows": [
    [
-    "Paris",
+    "Rome",
     6
    ],
    [
-    "Rome",
-    5
+    "London",
+    4
+   ],
+   [
+    null,
+    1
    ],
    [
     "Berlin",
     1
-   ],
-   [
-    "London",
-    3
    ]
   ]
  },
  "fuzz2-0005": {
-  "hash": "9813d699986456b1dfff882cdc6f561939146639",
+  "hash": "8ef21af88388b33c5c903b3c9db10c4f63e747aa",
   "columns": [
    "Date[Month]",
    "[m0]"
   ],
   "rows": [
    [
-    1,
-    1
-   ],
-   [
-    2,
-    1
-   ],
-   [
-    3,
-    1
-   ],
-   [
     4,
     null
    ],
    [
-    5,
+    8,
     null
    ],
    [
-    6,
+    12,
     1
    ],
    [
-    7,
+    1,
     1
    ],
    [
-    8,
+    5,
     null
    ],
    [
@@ -180,21 +178,37 @@
     null
    ],
    [
+    2,
+    1
+   ],
+   [
+    6,
+    1
+   ],
+   [
     10,
     null
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    7,
+    1
    ],
    [
     11,
     null
    ],
    [
-    12,
-    1
+    null,
+    null
    ]
   ]
  },
  "fuzz2-0009": {
-  "hash": "1a13a6fabe3cceeb3e8732742c88a716a993f9e5",
+  "hash": "c08ed0b19b3406d9a15f9ea1bd3e851b0a0484fd",
   "columns": [
    "Date[Year]",
    "[m0]"
@@ -211,12 +225,16 @@
   ]
  },
  "fuzz2-0011": {
-  "hash": "2b1e3e438ddbba4ef3f55fecaf77d4dbcabb51d0",
+  "hash": "2e2727dc0edee1008f33ef6d6fae6ce3dbacd451",
   "columns": [
    "Product[Price]",
    "[m0]"
   ],
   "rows": [
+   [
+    20.0,
+    1
+   ],
    [
     1000.0,
     1
@@ -228,15 +246,11 @@
    [
     50.0,
     1
-   ],
-   [
-    20.0,
-    1
    ]
   ]
  },
  "fuzz2-0012": {
-  "hash": "0e4084b7fc1dcaf6e4aaa862b80df9c00e7f5365",
+  "hash": "1ed22234f817cb62d847e7561c4c48a9f445365e",
   "columns": [
    "Category[Category]",
    "[m0]",
@@ -257,11 +271,16 @@
     "Accessories",
     4,
     null
+   ],
+   [
+    null,
+    4,
+    null
    ]
   ]
  },
  "fuzz2-0013": {
-  "hash": "ee053c8e469399bdf79bfed3d45ef2b5891a46ec",
+  "hash": "064e1f88fde6e5ec326641686aeaf1a2f49ad184",
   "columns": [
    "[m0]",
    "[m1]"
@@ -274,7 +293,7 @@
   ]
  },
  "fuzz2-0016": {
-  "hash": "de661dd12eb7936b12bdb082ed16555040109ac0",
+  "hash": "56450b313ad9cc713ccd9ad8bc723206a6db00db",
   "columns": [
    "Product[Color]",
    "[m0]",
@@ -289,7 +308,7 @@
   ]
  },
  "fuzz2-0018": {
-  "hash": "334e58266c904e702957c4d89fed0fe4025349be",
+  "hash": "cfa7bca931f4c4a2e57f62fe33859fa63e9f552a",
   "columns": [
    "Customer[City]",
    "[m0]"
@@ -297,12 +316,16 @@
   "rows": []
  },
  "fuzz2-0019": {
-  "hash": "453e6943c31a074e406f41f293400d3c3ab68bb0",
+  "hash": "3815683eb161a284482904c15e5b5274b199f9cc",
   "columns": [
    "Date[Quarter]",
    "[m0]"
   ],
   "rows": [
+   [
+    4,
+    386.0
+   ],
    [
     1,
     386.0
@@ -316,13 +339,13 @@
     386.0
    ],
    [
-    4,
+    null,
     386.0
    ]
   ]
  },
  "fuzz2-0020": {
-  "hash": "42eb5c05e179f4cfa06fda6c29873da8a0a749ae",
+  "hash": "99b68f105a46f49b3e9f3e8c65bde5228fbd020e",
   "columns": [
    "Product[Color]",
    "[m0]"
@@ -339,7 +362,7 @@
   ]
  },
  "fuzz2-0022": {
-  "hash": "2c5f8c634bdab00cb84c75adab5bd38c191a4ff6",
+  "hash": "ef499e690bc433d950e8050f500f21acaef182f6",
   "columns": [
    "Date[Year]",
    "[m0]",
@@ -355,11 +378,16 @@
     2024,
     null,
     4
+   ],
+   [
+    null,
+    null,
+    null
    ]
   ]
  },
  "fuzz2-0023": {
-  "hash": "0e06970fc6b400e8ee1b8a41f133ae8233ef1e71",
+  "hash": "c071382bdeed9c7e9340dc6b05ed80aff4cfeb3d",
   "columns": [
    "Customer[City]",
    "[m0]",
@@ -368,10 +396,22 @@
   ],
   "rows": [
    [
+    "Berlin",
+    1,
+    0,
+    null
+   ],
+   [
     "Paris",
     1,
     0,
     1
+   ],
+   [
+    "Rome",
+    1,
+    0,
+    null
    ],
    [
     "London",
@@ -380,13 +420,7 @@
     1
    ],
    [
-    "Berlin",
-    1,
-    0,
-    null
-   ],
-   [
-    "Rome",
+    null,
     1,
     0,
     null
@@ -394,14 +428,14 @@
   ]
  },
  "fuzz2-0025": {
-  "hash": "acb2b6b5736d5cb90de93183810adcff99f4c75c",
+  "hash": "32892fdd5c38c5e05755963625af02186d5bfa2c",
   "columns": [
    "[m0]"
   ],
   "rows": []
  },
  "fuzz2-0026": {
-  "hash": "06e191a36a9ddd1472607ef92a78c9f2e5db1835",
+  "hash": "896e223477d2cd68b8f8d8df94efab711253d1ac",
   "columns": [
    "[m0]"
   ],
@@ -412,7 +446,7 @@
   ]
  },
  "fuzz2-0027": {
-  "hash": "c2982b00e89126989ecd1b0cd328ceb384d1f03a",
+  "hash": "2e94fc35045c8f64ae6e62fda5ee17637c3544b4",
   "columns": [
    "Customer[City]",
    "Product[Name]",
@@ -421,6 +455,20 @@
    "[m2]"
   ],
   "rows": [
+   [
+    "Paris",
+    "Cap",
+    0.0,
+    2,
+    0
+   ],
+   [
+    "Paris",
+    "Jersey",
+    0.1,
+    1,
+    0
+   ],
    [
     "Paris",
     "Road Bike",
@@ -436,17 +484,17 @@
     0
    ],
    [
-    "Paris",
-    "Jersey",
-    0.1,
-    1,
+    "Rome",
+    "Cap",
+    1.0,
+    2,
     0
    ],
    [
-    "Paris",
-    "Cap",
+    "London",
+    "Jersey",
     0.0,
-    2,
+    1,
     0
    ],
    [
@@ -464,17 +512,45 @@
     0
    ],
    [
+    "Berlin",
+    "Cap",
+    null,
+    2,
+    0
+   ],
+   [
     "London",
+    "Cap",
+    null,
+    2,
+    0
+   ],
+   [
+    null,
+    "Cap",
+    null,
+    2,
+    0
+   ],
+   [
+    "Berlin",
     "Jersey",
-    0.0,
+    null,
     1,
     0
    ],
    [
     "Rome",
-    "Cap",
-    1.0,
-    2,
+    "Jersey",
+    null,
+    1,
+    0
+   ],
+   [
+    null,
+    "Jersey",
+    null,
+    1,
     0
    ],
    [
@@ -492,31 +568,10 @@
     0
    ],
    [
-    "Berlin",
-    "Jersey",
+    null,
+    "Mountain Bike",
     null,
     1,
-    0
-   ],
-   [
-    "Rome",
-    "Jersey",
-    null,
-    1,
-    0
-   ],
-   [
-    "London",
-    "Cap",
-    null,
-    2,
-    0
-   ],
-   [
-    "Berlin",
-    "Cap",
-    null,
-    2,
     0
    ],
    [
@@ -529,6 +584,20 @@
    [
     "Rome",
     "Road Bike",
+    null,
+    null,
+    0
+   ],
+   [
+    null,
+    "Road Bike",
+    null,
+    null,
+    0
+   ],
+   [
+    "Berlin",
+    "Helmet",
     null,
     null,
     0
@@ -541,6 +610,13 @@
     0
    ],
    [
+    "Rome",
+    "Helmet",
+    null,
+    null,
+    0
+   ],
+   [
     "London",
     "Helmet",
     null,
@@ -548,15 +624,43 @@
     0
    ],
    [
-    "Berlin",
+    null,
     "Helmet",
     null,
     null,
     0
    ],
    [
+    "Berlin",
+    null,
+    null,
+    null,
+    0
+   ],
+   [
+    "Paris",
+    null,
+    null,
+    null,
+    0
+   ],
+   [
     "Rome",
-    "Helmet",
+    null,
+    null,
+    null,
+    0
+   ],
+   [
+    "London",
+    null,
+    null,
+    null,
+    0
+   ],
+   [
+    null,
+    null,
     null,
     null,
     0
@@ -564,7 +668,7 @@
   ]
  },
  "fuzz2-0028": {
-  "hash": "ffb83185f4b5c0e1cf6b13757b6403848df536fa",
+  "hash": "81ab16039f4a6f9d2629daf28de0d14c4a63531a",
   "columns": [
    "Product[Name]",
    "Date[Year]",
@@ -579,6 +683,12 @@
     2.5
    ],
    [
+    "Cap",
+    2024,
+    1.0,
+    4.0
+   ],
+   [
     "Mountain Bike",
     2024,
     1.0,
@@ -586,27 +696,15 @@
    ],
    [
     "Cap",
-    2024,
-    1.0,
+    2023,
+    null,
     4.0
    ],
    [
-    "Road Bike",
-    2023,
+    "Cap",
     null,
-    1.5
-   ],
-   [
-    "Road Bike",
-    2024,
     null,
-    1.5
-   ],
-   [
-    "Mountain Bike",
-    2023,
-    null,
-    1.0
+    4.0
    ],
    [
     "Jersey",
@@ -615,15 +713,45 @@
     2.5
    ],
    [
-    "Cap",
+    "Jersey",
+    null,
+    null,
+    2.5
+   ],
+   [
+    "Road Bike",
     2023,
     null,
-    4.0
+    1.5
+   ],
+   [
+    "Road Bike",
+    2024,
+    null,
+    1.5
+   ],
+   [
+    "Road Bike",
+    null,
+    null,
+    1.5
+   ],
+   [
+    "Mountain Bike",
+    2023,
+    null,
+    1.0
+   ],
+   [
+    "Mountain Bike",
+    null,
+    null,
+    1.0
    ]
   ]
  },
  "fuzz2-0029": {
-  "hash": "90f18622f69b562595e39a628f0942a7687fe626",
+  "hash": "822b036056d1c733fdc035458f267bf9dd9f4f6b",
   "columns": [
    "Product[Price]",
    "[m0]"
@@ -644,7 +772,7 @@
   ]
  },
  "fuzz2-0030": {
-  "hash": "c1d4175affcd88a980356c317e6965fe90f055dc",
+  "hash": "057a1e9772b9d0e38e3df878f2a6ff711ff8bf67",
   "columns": [
    "Customer[Customer]",
    "[m0]"
@@ -659,17 +787,17 @@
     3
    ],
    [
-    "Chloe",
-    9
-   ],
-   [
     "Erin",
     1
+   ],
+   [
+    "Chloe",
+    9
    ]
   ]
  },
  "fuzz2-0031": {
-  "hash": "7efa862f4fbd28d0fc1f7a57c39b7b7c3f003d7e",
+  "hash": "778f1824a82df01e84b5abab2f96fcff4c55327c",
   "columns": [
    "Category[Category]",
    "Date[Year]",
@@ -679,7 +807,7 @@
   "rows": []
  },
  "fuzz2-0033": {
-  "hash": "051abd95f4c6c8439f8a3e1a03a28ee7e72d9430",
+  "hash": "b2f64125cb131c7c470fa19b2bec07ac64a24a4a",
   "columns": [
    "[m0]"
   ],
@@ -690,7 +818,7 @@
   ]
  },
  "fuzz2-0034": {
-  "hash": "a374f4302c7c07c85c112c8cd3f029a6a1512055",
+  "hash": "e40f5356ffa143b5b4e3400714d28d0f80452cdd",
   "columns": [
    "Product[Color]",
    "[m0]"
@@ -707,7 +835,7 @@
   ]
  },
  "fuzz2-0035": {
-  "hash": "4207d3b60aa8e2cddc1d9cd98b23e3994abe01d0",
+  "hash": "8dac21af2a6a9a698f4b68f962a86ca257722aa3",
   "columns": [
    "Date[Year]",
    "[m0]"
@@ -720,11 +848,15 @@
    [
     2024,
     1
+   ],
+   [
+    null,
+    null
    ]
   ]
  },
  "fuzz2-0040": {
-  "hash": "3fbd7ce7cf19cf72cc9184059e27911164625d6e",
+  "hash": "a412d7dcc020dc2286b01d3526a87eac6deec247",
   "columns": [
    "Date[Year]",
    "[m0]"
@@ -741,7 +873,7 @@
   ]
  },
  "fuzz2-0041": {
-  "hash": "20590df50eb60ea852ea79687e709112923d419e",
+  "hash": "244149aea607374b5535bfbd599fa5d9a33dd91b",
   "columns": [
    "Date[Month]",
    "[m0]"
@@ -749,7 +881,7 @@
   "rows": []
  },
  "fuzz2-0042": {
-  "hash": "1ea401570ab852db1db55e4d2feb5166501f0400",
+  "hash": "892cff29f14e78d7cdd7ce169ad626e2f452d512",
   "columns": [
    "Product[Color]",
    "[m0]"
@@ -760,17 +892,17 @@
     2
    ],
    [
-    "Black",
-    2
-   ],
-   [
     "Blue",
     1
+   ],
+   [
+    "Black",
+    2
    ]
   ]
  },
  "fuzz2-0043": {
-  "hash": "e4498b721c969e6d2163d085e7731060f29c4399",
+  "hash": "b84f36a96f123b689e6e509a60110159d5d2d020",
   "columns": [
    "Product[Color]",
    "[m0]",
@@ -783,19 +915,24 @@
     27
    ],
    [
+    "Blue",
+    1,
+    27
+   ],
+   [
     "Black",
     1,
     27
    ],
    [
-    "Blue",
+    null,
     1,
     27
    ]
   ]
  },
  "fuzz2-0044": {
-  "hash": "8d090fbcf6a128da74eaa3802a3650c6c304c946",
+  "hash": "338677a77ad8bc3e6592ad46e1eea011eb7c94bd",
   "columns": [
    "Product[Color]",
    "[m0]",
@@ -804,6 +941,11 @@
   "rows": [
    [
     "Black",
+    0,
+    1
+   ],
+   [
+    null,
     0,
     1
    ],
@@ -820,7 +962,7 @@
   ]
  },
  "fuzz2-0045": {
-  "hash": "21b76d95bf94dd89ac55f85bebf6d9110a8848dd",
+  "hash": "6ace36f0eb49b3739144e1123ba99582b714a813",
   "columns": [
    "[m0]",
    "[m1]"
@@ -833,7 +975,7 @@
   ]
  },
  "fuzz2-0046": {
-  "hash": "509e432911e3307d83fb659f5296567ecd37be97",
+  "hash": "2f158b57955125a4986a28bd63bbfe3c73bdec95",
   "columns": [
    "Date[Month]",
    "Product[Name]",
@@ -841,14 +983,19 @@
   ],
   "rows": [
    [
+    12,
+    "Jersey",
+    6230.0
+   ],
+   [
     1,
     "Road Bike",
     12130.0
    ],
    [
     2,
-    "Mountain Bike",
-    7730.0
+    "Cap",
+    6330.0
    ],
    [
     2,
@@ -857,18 +1004,8 @@
    ],
    [
     2,
-    "Cap",
-    6330.0
-   ],
-   [
-    3,
     "Mountain Bike",
     7730.0
-   ],
-   [
-    6,
-    "Road Bike",
-    8130.0
    ],
    [
     6,
@@ -876,9 +1013,149 @@
     6250.0
    ],
    [
+    6,
+    "Road Bike",
+    8130.0
+   ],
+   [
+    3,
+    "Mountain Bike",
+    7730.0
+   ],
+   [
+    4,
+    "Cap",
+    6130.0
+   ],
+   [
+    8,
+    "Cap",
+    6130.0
+   ],
+   [
     12,
+    "Cap",
+    6130.0
+   ],
+   [
+    1,
+    "Cap",
+    6130.0
+   ],
+   [
+    5,
+    "Cap",
+    6130.0
+   ],
+   [
+    9,
+    "Cap",
+    6130.0
+   ],
+   [
+    10,
+    "Cap",
+    6130.0
+   ],
+   [
+    3,
+    "Cap",
+    6130.0
+   ],
+   [
+    7,
+    "Cap",
+    6130.0
+   ],
+   [
+    11,
+    "Cap",
+    6130.0
+   ],
+   [
+    null,
+    "Cap",
+    6130.0
+   ],
+   [
+    4,
     "Jersey",
-    6230.0
+    6130.0
+   ],
+   [
+    8,
+    "Jersey",
+    6130.0
+   ],
+   [
+    1,
+    "Jersey",
+    6130.0
+   ],
+   [
+    5,
+    "Jersey",
+    6130.0
+   ],
+   [
+    9,
+    "Jersey",
+    6130.0
+   ],
+   [
+    6,
+    "Jersey",
+    6130.0
+   ],
+   [
+    10,
+    "Jersey",
+    6130.0
+   ],
+   [
+    3,
+    "Jersey",
+    6130.0
+   ],
+   [
+    7,
+    "Jersey",
+    6130.0
+   ],
+   [
+    11,
+    "Jersey",
+    6130.0
+   ],
+   [
+    null,
+    "Jersey",
+    6130.0
+   ],
+   [
+    4,
+    "Road Bike",
+    6130.0
+   ],
+   [
+    8,
+    "Road Bike",
+    6130.0
+   ],
+   [
+    12,
+    "Road Bike",
+    6130.0
+   ],
+   [
+    5,
+    "Road Bike",
+    6130.0
+   ],
+   [
+    9,
+    "Road Bike",
+    6130.0
    ],
    [
     2,
@@ -886,17 +1163,12 @@
     6130.0
    ],
    [
+    10,
+    "Road Bike",
+    6130.0
+   ],
+   [
     3,
-    "Road Bike",
-    6130.0
-   ],
-   [
-    4,
-    "Road Bike",
-    6130.0
-   ],
-   [
-    5,
     "Road Bike",
     6130.0
    ],
@@ -906,33 +1178,13 @@
     6130.0
    ],
    [
-    8,
-    "Road Bike",
-    6130.0
-   ],
-   [
-    9,
-    "Road Bike",
-    6130.0
-   ],
-   [
-    10,
-    "Road Bike",
-    6130.0
-   ],
-   [
     11,
     "Road Bike",
     6130.0
    ],
    [
-    12,
+    null,
     "Road Bike",
-    6130.0
-   ],
-   [
-    1,
-    "Mountain Bike",
     6130.0
    ],
    [
@@ -941,7 +1193,27 @@
     6130.0
    ],
    [
+    8,
+    "Mountain Bike",
+    6130.0
+   ],
+   [
+    12,
+    "Mountain Bike",
+    6130.0
+   ],
+   [
+    1,
+    "Mountain Bike",
+    6130.0
+   ],
+   [
     5,
+    "Mountain Bike",
+    6130.0
+   ],
+   [
+    9,
     "Mountain Bike",
     6130.0
    ],
@@ -951,22 +1223,12 @@
     6130.0
    ],
    [
-    7,
-    "Mountain Bike",
-    6130.0
-   ],
-   [
-    8,
-    "Mountain Bike",
-    6130.0
-   ],
-   [
-    9,
-    "Mountain Bike",
-    6130.0
-   ],
-   [
     10,
+    "Mountain Bike",
+    6130.0
+   ],
+   [
+    7,
     "Mountain Bike",
     6130.0
    ],
@@ -976,112 +1238,37 @@
     6130.0
    ],
    [
-    12,
+    null,
     "Mountain Bike",
-    6130.0
-   ],
-   [
-    1,
-    "Jersey",
-    6130.0
-   ],
-   [
-    3,
-    "Jersey",
     6130.0
    ],
    [
     4,
-    "Jersey",
-    6130.0
-   ],
-   [
-    5,
-    "Jersey",
-    6130.0
-   ],
-   [
-    6,
-    "Jersey",
-    6130.0
-   ],
-   [
-    7,
-    "Jersey",
+    "Helmet",
     6130.0
    ],
    [
     8,
-    "Jersey",
-    6130.0
-   ],
-   [
-    9,
-    "Jersey",
-    6130.0
-   ],
-   [
-    10,
-    "Jersey",
-    6130.0
-   ],
-   [
-    11,
-    "Jersey",
-    6130.0
-   ],
-   [
-    1,
-    "Cap",
-    6130.0
-   ],
-   [
-    3,
-    "Cap",
-    6130.0
-   ],
-   [
-    4,
-    "Cap",
-    6130.0
-   ],
-   [
-    5,
-    "Cap",
-    6130.0
-   ],
-   [
-    7,
-    "Cap",
-    6130.0
-   ],
-   [
-    8,
-    "Cap",
-    6130.0
-   ],
-   [
-    9,
-    "Cap",
-    6130.0
-   ],
-   [
-    10,
-    "Cap",
-    6130.0
-   ],
-   [
-    11,
-    "Cap",
+    "Helmet",
     6130.0
    ],
    [
     12,
-    "Cap",
+    "Helmet",
     6130.0
    ],
    [
     1,
+    "Helmet",
+    6130.0
+   ],
+   [
+    5,
+    "Helmet",
+    6130.0
+   ],
+   [
+    9,
     "Helmet",
     6130.0
    ],
@@ -1091,37 +1278,7 @@
     6130.0
    ],
    [
-    3,
-    "Helmet",
-    6130.0
-   ],
-   [
-    4,
-    "Helmet",
-    6130.0
-   ],
-   [
-    5,
-    "Helmet",
-    6130.0
-   ],
-   [
     6,
-    "Helmet",
-    6130.0
-   ],
-   [
-    7,
-    "Helmet",
-    6130.0
-   ],
-   [
-    8,
-    "Helmet",
-    6130.0
-   ],
-   [
-    9,
     "Helmet",
     6130.0
    ],
@@ -1131,19 +1288,94 @@
     6130.0
    ],
    [
+    3,
+    "Helmet",
+    6130.0
+   ],
+   [
+    7,
+    "Helmet",
+    6130.0
+   ],
+   [
     11,
     "Helmet",
     6130.0
    ],
    [
-    12,
+    null,
     "Helmet",
+    6130.0
+   ],
+   [
+    4,
+    null,
+    6130.0
+   ],
+   [
+    8,
+    null,
+    6130.0
+   ],
+   [
+    12,
+    null,
+    6130.0
+   ],
+   [
+    1,
+    null,
+    6130.0
+   ],
+   [
+    5,
+    null,
+    6130.0
+   ],
+   [
+    9,
+    null,
+    6130.0
+   ],
+   [
+    2,
+    null,
+    6130.0
+   ],
+   [
+    6,
+    null,
+    6130.0
+   ],
+   [
+    10,
+    null,
+    6130.0
+   ],
+   [
+    3,
+    null,
+    6130.0
+   ],
+   [
+    7,
+    null,
+    6130.0
+   ],
+   [
+    11,
+    null,
+    6130.0
+   ],
+   [
+    null,
+    null,
     6130.0
    ]
   ]
  },
  "fuzz2-0047": {
-  "hash": "170e3cec5cc52f874230e1fb9aae5d2e709f4497",
+  "hash": "03420e088b56de0732b0c510aed19dc2f8678edb",
   "columns": [
    "[m0]",
    "[m1]",
@@ -1158,7 +1390,7 @@
   ]
  },
  "fuzz2-0048": {
-  "hash": "2996d266adaf31a74c30b91e9126c79b3251398e",
+  "hash": "6a2e6ac74d997bb17250b5eaf589ebf41997c76c",
   "columns": [
    "Date[Year]",
    "[m0]"
@@ -1171,11 +1403,15 @@
    [
     2024,
     4
+   ],
+   [
+    null,
+    2
    ]
   ]
  },
  "fuzz2-0050": {
-  "hash": "e10ef06111760dd4c1d896ef2c3070ef49381987",
+  "hash": "bbcb23d4b951b19fcefe1e7b3019bdc3fcd09c89",
   "columns": [
    "[m0]"
   ],
@@ -1186,7 +1422,7 @@
   ]
  },
  "fuzz2-0051": {
-  "hash": "f6c94e7f7a01ccdba05758796d9067342cce6725",
+  "hash": "9f9d4d7635a946c3386ea5147630c2853a8b30e7",
   "columns": [
    "Category[Category]",
    "[m0]"
@@ -1199,7 +1435,7 @@
   ]
  },
  "fuzz2-0052": {
-  "hash": "cc0574fbcc96eda6f9e416ade219e50abbb3f051",
+  "hash": "a1a583cd8e09f81d45fd5ed5979918fbfecb1470",
   "columns": [
    "[m0]"
   ],
@@ -1210,7 +1446,7 @@
   ]
  },
  "fuzz2-0053": {
-  "hash": "8ea5fa8e55397dbc1e0a69feabc97cae919ab58a",
+  "hash": "6ad19f5d9db06c5b5da7e4579303ba29d81dc409",
   "columns": [
    "[m0]"
   ],
@@ -1221,7 +1457,7 @@
   ]
  },
  "fuzz2-0054": {
-  "hash": "d90b6633d16d193c266521c66559eb569b855bae",
+  "hash": "8043fc74ea49fa7ff43828fe57f6461367a00d4f",
   "columns": [
    "Product[Price]",
    "[m0]"
@@ -1234,7 +1470,7 @@
   ]
  },
  "fuzz2-0055": {
-  "hash": "61574381e38a4d0c2340348b6526d89124eb48e3",
+  "hash": "c2118e852e9342ec6fa2b03c1d7352712f0e1aa4",
   "columns": [
    "Product[Price]",
    "[m0]"
@@ -1242,12 +1478,16 @@
   "rows": []
  },
  "fuzz2-0057": {
-  "hash": "d64d15475925b6001ce8c3d070fd5b536f7f5d42",
+  "hash": "cf71ddd3500a9254a072c392715344c68da10743",
   "columns": [
    "Date[Quarter]",
    "[m0]"
   ],
   "rows": [
+   [
+    4,
+    1
+   ],
    [
     1,
     16
@@ -1259,15 +1499,11 @@
    [
     3,
     1
-   ],
-   [
-    4,
-    1
    ]
   ]
  },
  "fuzz2-0059": {
-  "hash": "38aac4a6042e3cfe60356bfbccb7651539564a20",
+  "hash": "ff3153c99867a5634af3762bc791f342e5990b85",
   "columns": [
    "Customer[City]",
    "[m0]",
@@ -1275,7 +1511,17 @@
   ],
   "rows": [
    [
+    "Berlin",
+    null,
+    1
+   ],
+   [
     "Paris",
+    1.0,
+    1
+   ],
+   [
+    "Rome",
     1.0,
     1
    ],
@@ -1285,19 +1531,14 @@
     1
    ],
    [
-    "Berlin",
     null,
-    1
-   ],
-   [
-    "Rome",
-    1.0,
+    null,
     1
    ]
   ]
  },
  "fuzz2-0061": {
-  "hash": "e11bef45d2c2179d3908577201b86b3673ece414",
+  "hash": "00373c5470e46dcb592fe23c1814cd5c1dde4fc9",
   "columns": [
    "Date[Month]",
    "[m0]"
@@ -1308,11 +1549,11 @@
     -1.0
    ],
    [
-    5,
+    8,
     -1.0
    ],
    [
-    8,
+    5,
     -1.0
    ],
    [
@@ -1326,11 +1567,15 @@
    [
     11,
     -1.0
+   ],
+   [
+    null,
+    -1.0
    ]
   ]
  },
  "fuzz2-0062": {
-  "hash": "c70b34a5d15962b30d054891adc24e06baacdde6",
+  "hash": "91dcda02e0a7ae5f11b2de760bf12278ea329383",
   "columns": [
    "[m0]",
    "[m1]"
@@ -1343,7 +1588,7 @@
   ]
  },
  "fuzz2-0064": {
-  "hash": "518b8338a6b74d43a1b2db62870ed17f190b1303",
+  "hash": "d1bea8e8696a7f79309b9d167ae4384648930107",
   "columns": [
    "Date[Month]",
    "Product[Color]",
@@ -1353,25 +1598,95 @@
   ],
   "rows": [
    [
+    4,
+    "Red",
+    "Jersey",
+    1,
+    1
+   ],
+   [
+    8,
+    "Red",
+    "Jersey",
+    1,
+    1
+   ],
+   [
+    12,
+    "Red",
+    "Jersey",
+    1,
+    1
+   ],
+   [
     1,
     "Red",
-    "Road Bike",
+    "Jersey",
+    1,
+    null
+   ],
+   [
+    5,
+    "Red",
+    "Jersey",
+    1,
+    1
+   ],
+   [
+    9,
+    "Red",
+    "Jersey",
     1,
     1
    ],
    [
     2,
     "Red",
-    "Road Bike",
+    "Jersey",
+    1,
+    1
+   ],
+   [
+    6,
+    "Red",
+    "Jersey",
+    1,
+    1
+   ],
+   [
+    10,
+    "Red",
+    "Jersey",
     1,
     1
    ],
    [
     3,
     "Red",
-    "Road Bike",
+    "Jersey",
     1,
     1
+   ],
+   [
+    7,
+    "Red",
+    "Jersey",
+    1,
+    1
+   ],
+   [
+    11,
+    "Red",
+    "Jersey",
+    1,
+    1
+   ],
+   [
+    null,
+    "Red",
+    "Jersey",
+    1,
+    null
    ],
    [
     4,
@@ -1381,49 +1696,7 @@
     1
    ],
    [
-    5,
-    "Red",
-    "Road Bike",
-    1,
-    1
-   ],
-   [
-    6,
-    "Red",
-    "Road Bike",
-    1,
-    1
-   ],
-   [
-    7,
-    "Red",
-    "Road Bike",
-    1,
-    1
-   ],
-   [
     8,
-    "Red",
-    "Road Bike",
-    1,
-    1
-   ],
-   [
-    9,
-    "Red",
-    "Road Bike",
-    1,
-    1
-   ],
-   [
-    10,
-    "Red",
-    "Road Bike",
-    1,
-    1
-   ],
-   [
-    11,
     "Red",
     "Road Bike",
     1,
@@ -1439,299 +1712,75 @@
    [
     1,
     "Red",
-    "Jersey",
-    1,
-    null
-   ],
-   [
-    2,
-    "Red",
-    "Jersey",
-    1,
-    1
-   ],
-   [
-    3,
-    "Red",
-    "Jersey",
-    1,
-    1
-   ],
-   [
-    4,
-    "Red",
-    "Jersey",
+    "Road Bike",
     1,
     1
    ],
    [
     5,
     "Red",
-    "Jersey",
-    1,
-    1
-   ],
-   [
-    6,
-    "Red",
-    "Jersey",
-    1,
-    1
-   ],
-   [
-    7,
-    "Red",
-    "Jersey",
-    1,
-    1
-   ],
-   [
-    8,
-    "Red",
-    "Jersey",
+    "Road Bike",
     1,
     1
    ],
    [
     9,
     "Red",
-    "Jersey",
+    "Road Bike",
+    1,
+    1
+   ],
+   [
+    2,
+    "Red",
+    "Road Bike",
+    1,
+    1
+   ],
+   [
+    6,
+    "Red",
+    "Road Bike",
     1,
     1
    ],
    [
     10,
     "Red",
-    "Jersey",
+    "Road Bike",
+    1,
+    1
+   ],
+   [
+    3,
+    "Red",
+    "Road Bike",
+    1,
+    1
+   ],
+   [
+    7,
+    "Red",
+    "Road Bike",
     1,
     1
    ],
    [
     11,
     "Red",
-    "Jersey",
+    "Road Bike",
     1,
     1
    ],
    [
-    12,
+    null,
     "Red",
-    "Jersey",
-    1,
-    1
-   ],
-   [
-    1,
-    "Black",
-    "Mountain Bike",
-    1,
-    null
-   ],
-   [
-    2,
-    "Black",
-    "Mountain Bike",
-    1,
-    1
-   ],
-   [
-    3,
-    "Black",
-    "Mountain Bike",
-    1,
-    1
-   ],
-   [
-    4,
-    "Black",
-    "Mountain Bike",
-    1,
-    1
-   ],
-   [
-    5,
-    "Black",
-    "Mountain Bike",
-    1,
-    1
-   ],
-   [
-    6,
-    "Black",
-    "Mountain Bike",
-    1,
-    1
-   ],
-   [
-    7,
-    "Black",
-    "Mountain Bike",
-    1,
-    1
-   ],
-   [
-    8,
-    "Black",
-    "Mountain Bike",
-    1,
-    1
-   ],
-   [
-    9,
-    "Black",
-    "Mountain Bike",
-    1,
-    1
-   ],
-   [
-    10,
-    "Black",
-    "Mountain Bike",
-    1,
-    1
-   ],
-   [
-    11,
-    "Black",
-    "Mountain Bike",
-    1,
-    1
-   ],
-   [
-    12,
-    "Black",
-    "Mountain Bike",
-    1,
-    1
-   ],
-   [
-    1,
-    "Black",
-    "Helmet",
-    1,
-    null
-   ],
-   [
-    2,
-    "Black",
-    "Helmet",
-    1,
-    null
-   ],
-   [
-    3,
-    "Black",
-    "Helmet",
+    "Road Bike",
     1,
     null
    ],
    [
     4,
-    "Black",
-    "Helmet",
-    1,
-    null
-   ],
-   [
-    5,
-    "Black",
-    "Helmet",
-    1,
-    null
-   ],
-   [
-    6,
-    "Black",
-    "Helmet",
-    1,
-    null
-   ],
-   [
-    7,
-    "Black",
-    "Helmet",
-    1,
-    null
-   ],
-   [
-    8,
-    "Black",
-    "Helmet",
-    1,
-    null
-   ],
-   [
-    9,
-    "Black",
-    "Helmet",
-    1,
-    null
-   ],
-   [
-    10,
-    "Black",
-    "Helmet",
-    1,
-    null
-   ],
-   [
-    11,
-    "Black",
-    "Helmet",
-    1,
-    null
-   ],
-   [
-    12,
-    "Black",
-    "Helmet",
-    1,
-    null
-   ],
-   [
-    1,
-    "Blue",
-    "Cap",
-    1,
-    null
-   ],
-   [
-    2,
-    "Blue",
-    "Cap",
-    1,
-    1
-   ],
-   [
-    3,
-    "Blue",
-    "Cap",
-    1,
-    1
-   ],
-   [
-    4,
-    "Blue",
-    "Cap",
-    1,
-    1
-   ],
-   [
-    5,
-    "Blue",
-    "Cap",
-    1,
-    1
-   ],
-   [
-    6,
-    "Blue",
-    "Cap",
-    1,
-    1
-   ],
-   [
-    7,
     "Blue",
     "Cap",
     1,
@@ -1745,7 +1794,42 @@
     1
    ],
    [
+    12,
+    "Blue",
+    "Cap",
+    1,
+    1
+   ],
+   [
+    1,
+    "Blue",
+    "Cap",
+    1,
+    null
+   ],
+   [
+    5,
+    "Blue",
+    "Cap",
+    1,
+    1
+   ],
+   [
     9,
+    "Blue",
+    "Cap",
+    1,
+    1
+   ],
+   [
+    2,
+    "Blue",
+    "Cap",
+    1,
+    1
+   ],
+   [
+    6,
     "Blue",
     "Cap",
     1,
@@ -1759,6 +1843,20 @@
     1
    ],
    [
+    3,
+    "Blue",
+    "Cap",
+    1,
+    1
+   ],
+   [
+    7,
+    "Blue",
+    "Cap",
+    1,
+    1
+   ],
+   [
     11,
     "Blue",
     "Cap",
@@ -1766,16 +1864,289 @@
     1
    ],
    [
-    12,
+    null,
     "Blue",
     "Cap",
     1,
+    null
+   ],
+   [
+    4,
+    "Black",
+    "Mountain Bike",
+    1,
     1
+   ],
+   [
+    8,
+    "Black",
+    "Mountain Bike",
+    1,
+    1
+   ],
+   [
+    12,
+    "Black",
+    "Mountain Bike",
+    1,
+    1
+   ],
+   [
+    1,
+    "Black",
+    "Mountain Bike",
+    1,
+    null
+   ],
+   [
+    5,
+    "Black",
+    "Mountain Bike",
+    1,
+    1
+   ],
+   [
+    9,
+    "Black",
+    "Mountain Bike",
+    1,
+    1
+   ],
+   [
+    2,
+    "Black",
+    "Mountain Bike",
+    1,
+    1
+   ],
+   [
+    6,
+    "Black",
+    "Mountain Bike",
+    1,
+    1
+   ],
+   [
+    10,
+    "Black",
+    "Mountain Bike",
+    1,
+    1
+   ],
+   [
+    3,
+    "Black",
+    "Mountain Bike",
+    1,
+    1
+   ],
+   [
+    7,
+    "Black",
+    "Mountain Bike",
+    1,
+    1
+   ],
+   [
+    11,
+    "Black",
+    "Mountain Bike",
+    1,
+    1
+   ],
+   [
+    null,
+    "Black",
+    "Mountain Bike",
+    1,
+    null
+   ],
+   [
+    4,
+    "Black",
+    "Helmet",
+    1,
+    null
+   ],
+   [
+    8,
+    "Black",
+    "Helmet",
+    1,
+    null
+   ],
+   [
+    12,
+    "Black",
+    "Helmet",
+    1,
+    null
+   ],
+   [
+    1,
+    "Black",
+    "Helmet",
+    1,
+    null
+   ],
+   [
+    5,
+    "Black",
+    "Helmet",
+    1,
+    null
+   ],
+   [
+    9,
+    "Black",
+    "Helmet",
+    1,
+    null
+   ],
+   [
+    2,
+    "Black",
+    "Helmet",
+    1,
+    null
+   ],
+   [
+    6,
+    "Black",
+    "Helmet",
+    1,
+    null
+   ],
+   [
+    10,
+    "Black",
+    "Helmet",
+    1,
+    null
+   ],
+   [
+    3,
+    "Black",
+    "Helmet",
+    1,
+    null
+   ],
+   [
+    7,
+    "Black",
+    "Helmet",
+    1,
+    null
+   ],
+   [
+    11,
+    "Black",
+    "Helmet",
+    1,
+    null
+   ],
+   [
+    null,
+    "Black",
+    "Helmet",
+    1,
+    null
+   ],
+   [
+    4,
+    null,
+    null,
+    1,
+    null
+   ],
+   [
+    8,
+    null,
+    null,
+    1,
+    null
+   ],
+   [
+    12,
+    null,
+    null,
+    1,
+    null
+   ],
+   [
+    1,
+    null,
+    null,
+    1,
+    null
+   ],
+   [
+    5,
+    null,
+    null,
+    1,
+    null
+   ],
+   [
+    9,
+    null,
+    null,
+    1,
+    null
+   ],
+   [
+    2,
+    null,
+    null,
+    1,
+    null
+   ],
+   [
+    6,
+    null,
+    null,
+    1,
+    null
+   ],
+   [
+    10,
+    null,
+    null,
+    1,
+    null
+   ],
+   [
+    3,
+    null,
+    null,
+    1,
+    null
+   ],
+   [
+    7,
+    null,
+    null,
+    1,
+    null
+   ],
+   [
+    11,
+    null,
+    null,
+    1,
+    null
+   ],
+   [
+    null,
+    null,
+    null,
+    1,
+    null
    ]
   ]
  },
  "fuzz2-0066": {
-  "hash": "66984922e231900c96ad43137a6df4ffd440a754",
+  "hash": "6d36dc06664bdbb604a71842e94158068e56e822",
   "columns": [
    "Product[Price]",
    "[m0]"
@@ -1788,7 +2159,7 @@
   ]
  },
  "fuzz2-0067": {
-  "hash": "99cb67cd745bb189d40d5f9564715149260e34eb",
+  "hash": "098a66c3203cf2d81fe556f1227724466cca6832",
   "columns": [
    "[m0]"
   ],
@@ -1799,7 +2170,7 @@
   ]
  },
  "fuzz2-0068": {
-  "hash": "bb91c974f473d0e89ae284ed89250910f08f63f3",
+  "hash": "6fbaeabb75a0981289f9192e4827793b5749483a",
   "columns": [
    "Product[Price]",
    "[m0]",
@@ -1817,6 +2188,11 @@
     800.0
    ],
    [
+    1000.0,
+    null,
+    1000.0
+   ],
+   [
     50.0,
     null,
     50.0
@@ -1825,16 +2201,11 @@
     60.0,
     null,
     60.0
-   ],
-   [
-    1000.0,
-    null,
-    1000.0
    ]
   ]
  },
  "fuzz2-0069": {
-  "hash": "0bc2348c77f80d13544a53b3806f24917db82f7f",
+  "hash": "071e34d54aa8532d700fe507f3a3a203f50d1d8b",
   "columns": [
    "[m0]"
   ],
@@ -1845,7 +2216,7 @@
   ]
  },
  "fuzz2-0070": {
-  "hash": "b244297559f7225161493a2add1e5aaa7958f457",
+  "hash": "e9f4e5c7ca181225fec4c82a42f877029b8751a8",
   "columns": [
    "Product[Color]",
    "Product[Price]",
@@ -1862,7 +2233,7 @@
   ]
  },
  "fuzz2-0071": {
-  "hash": "565bf213d6b3f7b74948cb3aceaf29c5c2c14869",
+  "hash": "ffe3264e66aae194f7d0415934d99a613cd833c9",
   "columns": [
    "Customer[Customer]",
    "Customer[City]",
@@ -1887,7 +2258,7 @@
   ]
  },
  "fuzz2-0074": {
-  "hash": "0490853c2b4f785e9e92b81b22d81b4e71b5c7b9",
+  "hash": "1cd53651772f797383f5451c985cacff56913921",
   "columns": [
    "Customer[Customer]",
    "Product[Name]",
@@ -1897,48 +2268,12 @@
   "rows": [
    [
     "Alice",
-    "Cap",
-    1,
-    1
-   ],
-   [
-    "Bob",
-    "Cap",
-    1,
-    1
-   ],
-   [
-    "Chloe",
-    "Cap",
-    1,
-    1
-   ],
-   [
-    "Dan",
-    "Cap",
-    1,
-    1
-   ],
-   [
-    "Erin",
-    "Cap",
-    1,
-    1
-   ],
-   [
-    "Alice",
     "Road Bike",
     1,
     1
    ],
    [
     "Bob",
-    "Road Bike",
-    1,
-    1
-   ],
-   [
-    "Chloe",
     "Road Bike",
     1,
     1
@@ -1951,67 +2286,55 @@
    ],
    [
     "Erin",
+    "Road Bike",
+    1,
+    1
+   ],
+   [
+    "Chloe",
+    "Road Bike",
+    1,
+    1
+   ],
+   [
+    null,
     "Road Bike",
     1,
     1
    ],
    [
     "Alice",
-    "Helmet",
+    "Cap",
     1,
     1
    ],
    [
     "Bob",
-    "Helmet",
-    1,
-    1
-   ],
-   [
-    "Chloe",
-    "Helmet",
+    "Cap",
     1,
     1
    ],
    [
     "Dan",
-    "Helmet",
+    "Cap",
     1,
     1
    ],
    [
     "Erin",
-    "Helmet",
-    1,
-    1
-   ],
-   [
-    "Alice",
-    "Mountain Bike",
-    1,
-    1
-   ],
-   [
-    "Bob",
-    "Mountain Bike",
+    "Cap",
     1,
     1
    ],
    [
     "Chloe",
-    "Mountain Bike",
+    "Cap",
     1,
     1
    ],
    [
-    "Dan",
-    "Mountain Bike",
-    1,
-    1
-   ],
-   [
-    "Erin",
-    "Mountain Bike",
+    null,
+    "Cap",
     1,
     1
    ],
@@ -2028,12 +2351,6 @@
     1
    ],
    [
-    "Chloe",
-    "Jersey",
-    1,
-    1
-   ],
-   [
     "Dan",
     "Jersey",
     1,
@@ -2044,11 +2361,131 @@
     "Jersey",
     1,
     1
+   ],
+   [
+    "Chloe",
+    "Jersey",
+    1,
+    1
+   ],
+   [
+    null,
+    "Jersey",
+    1,
+    1
+   ],
+   [
+    "Alice",
+    "Helmet",
+    1,
+    1
+   ],
+   [
+    "Bob",
+    "Helmet",
+    1,
+    1
+   ],
+   [
+    "Dan",
+    "Helmet",
+    1,
+    1
+   ],
+   [
+    "Erin",
+    "Helmet",
+    1,
+    1
+   ],
+   [
+    "Chloe",
+    "Helmet",
+    1,
+    1
+   ],
+   [
+    null,
+    "Helmet",
+    1,
+    1
+   ],
+   [
+    "Alice",
+    "Mountain Bike",
+    1,
+    1
+   ],
+   [
+    "Bob",
+    "Mountain Bike",
+    1,
+    1
+   ],
+   [
+    "Dan",
+    "Mountain Bike",
+    1,
+    1
+   ],
+   [
+    "Erin",
+    "Mountain Bike",
+    1,
+    1
+   ],
+   [
+    "Chloe",
+    "Mountain Bike",
+    1,
+    1
+   ],
+   [
+    null,
+    "Mountain Bike",
+    1,
+    1
+   ],
+   [
+    "Alice",
+    null,
+    1,
+    null
+   ],
+   [
+    "Bob",
+    null,
+    1,
+    null
+   ],
+   [
+    "Dan",
+    null,
+    1,
+    null
+   ],
+   [
+    "Erin",
+    null,
+    1,
+    null
+   ],
+   [
+    "Chloe",
+    null,
+    1,
+    null
+   ],
+   [
+    null,
+    null,
+    1,
+    null
    ]
   ]
  },
  "fuzz2-0075": {
-  "hash": "edf0ba31d72844428e3ab1c79bb8795b72e62554",
+  "hash": "d1944627e9eee956cbed24c46c33167199981b37",
   "columns": [
    "Date[Year]",
    "[m0]",
@@ -2068,7 +2505,7 @@
   ]
  },
  "fuzz2-0076": {
-  "hash": "13b0fad7af11c14806e2e4c7dbbe9d6455f1149e",
+  "hash": "d9bcb4a7e8d0c3d9be25ee70f97dbef8a4a9a6f0",
   "columns": [
    "Customer[City]",
    "Product[Price]",
@@ -2088,22 +2525,6 @@
    ],
    [
     "Paris",
-    50.0,
-    "Red",
-    0.6666666666666666,
-    1.0,
-    200.0
-   ],
-   [
-    "London",
-    800.0,
-    "Black",
-    1.0,
-    1.0,
-    800.0
-   ],
-   [
-    "Paris",
     20.0,
     "Blue",
     0.5,
@@ -2111,12 +2532,12 @@
     100.0
    ],
    [
-    "London",
+    "Paris",
     50.0,
     "Red",
+    0.6666666666666666,
     1.0,
-    1.0,
-    50.0
+    200.0
    ],
    [
     "Paris",
@@ -2125,14 +2546,6 @@
     1.0,
     1.0,
     800.0
-   ],
-   [
-    "London",
-    1000.0,
-    "Red",
-    1.0,
-    0.0,
-    1000.0
    ],
    [
     "Rome",
@@ -2144,6 +2557,30 @@
    ],
    [
     "London",
+    1000.0,
+    "Red",
+    1.0,
+    0.0,
+    1000.0
+   ],
+   [
+    "London",
+    50.0,
+    "Red",
+    1.0,
+    1.0,
+    50.0
+   ],
+   [
+    "London",
+    800.0,
+    "Black",
+    1.0,
+    1.0,
+    800.0
+   ],
+   [
+    "Berlin",
     20.0,
     "Blue",
     null,
@@ -2151,7 +2588,15 @@
     null
    ],
    [
-    "Berlin",
+    "London",
+    20.0,
+    "Blue",
+    null,
+    2.0,
+    null
+   ],
+   [
+    null,
     20.0,
     "Blue",
     null,
@@ -2175,6 +2620,14 @@
     null
    ],
    [
+    null,
+    50.0,
+    "Red",
+    null,
+    1.0,
+    null
+   ],
+   [
     "Berlin",
     800.0,
     "Black",
@@ -2188,10 +2641,58 @@
     "Black",
     null,
     1.0,
+    null
+   ],
+   [
+    null,
+    800.0,
+    "Black",
+    null,
+    1.0,
+    null
+   ],
+   [
+    "Berlin",
+    1000.0,
+    "Red",
+    null,
+    0.0,
+    null
+   ],
+   [
+    "Rome",
+    1000.0,
+    "Red",
+    null,
+    0.0,
+    null
+   ],
+   [
+    null,
+    1000.0,
+    "Red",
+    null,
+    0.0,
+    null
+   ],
+   [
+    "Berlin",
+    60.0,
+    "Black",
+    null,
+    0.0,
     null
    ],
    [
     "Paris",
+    60.0,
+    "Black",
+    null,
+    0.0,
+    null
+   ],
+   [
+    "Rome",
     60.0,
     "Black",
     null,
@@ -2207,33 +2708,9 @@
     null
    ],
    [
-    "Berlin",
+    null,
     60.0,
     "Black",
-    null,
-    0.0,
-    null
-   ],
-   [
-    "Rome",
-    60.0,
-    "Black",
-    null,
-    0.0,
-    null
-   ],
-   [
-    "Berlin",
-    1000.0,
-    "Red",
-    null,
-    0.0,
-    null
-   ],
-   [
-    "Rome",
-    1000.0,
-    "Red",
     null,
     0.0,
     null
@@ -2241,7 +2718,7 @@
   ]
  },
  "fuzz2-0077": {
-  "hash": "805253f1e4ac0e0fa6a01601a500f535b963066c",
+  "hash": "b7ed942037818d899819221c01aff38953d7ae7b",
   "columns": [
    "[m0]",
    "[m1]"
@@ -2254,7 +2731,7 @@
   ]
  },
  "fuzz2-0080": {
-  "hash": "0282da8a41ff22005301fc117050a43693246cba",
+  "hash": "7945b054fe12f24de00b43538c59b66f968ee545",
   "columns": [
    "Product[Color]",
    "[m0]"
@@ -2265,17 +2742,21 @@
     1
    ],
    [
+    "Blue",
+    1
+   ],
+   [
     "Black",
     1
    ],
    [
-    "Blue",
+    null,
     1
    ]
   ]
  },
  "fuzz2-0081": {
-  "hash": "64147331a50f270eec4fa68fa9d66d61c963aefa",
+  "hash": "9e446aed08749896f76c783d94812502d3ebeb4b",
   "columns": [
    "Product[Name]",
    "Date[Year]",
@@ -2305,7 +2786,7 @@
   ]
  },
  "fuzz2-0082": {
-  "hash": "d4938b887e0d03ebd9eaae350fcf927c89ce77c1",
+  "hash": "733a222a73a97ab04d379dfc7c9bade3ee4530ca",
   "columns": [
    "Product[Price]",
    "[m0]"
@@ -2322,7 +2803,7 @@
   ]
  },
  "fuzz2-0085": {
-  "hash": "b410da7cfd575424501d68e5d7e1fd9e5e9715d5",
+  "hash": "0b437136037f758a6b6ec898c22829d21bf8b17a",
   "columns": [
    "[m0]",
    "[m1]"
@@ -2335,14 +2816,14 @@
   ]
  },
  "fuzz2-0086": {
-  "hash": "1797b091464cfe8b1d9e5d175fe8ff393f679e39",
+  "hash": "276bae22ca16f32cc060cf0dd1fe89d402e3d2b2",
   "columns": [
    "[m0]"
   ],
   "rows": []
  },
  "fuzz2-0089": {
-  "hash": "5e229389a95f522b50340d001e194b53b51c51ed",
+  "hash": "6895fb47fe3ac450b26cf39c88327a1f4ad70a69",
   "columns": [
    "Date[Month]",
    "[m0]",
@@ -2350,37 +2831,7 @@
   ],
   "rows": [
    [
-    1,
     4,
-    5
-   ],
-   [
-    2,
-    4,
-    5
-   ],
-   [
-    3,
-    4,
-    5
-   ],
-   [
-    4,
-    4,
-    5
-   ],
-   [
-    5,
-    4,
-    5
-   ],
-   [
-    6,
-    4,
-    5
-   ],
-   [
-    7,
     4,
     5
    ],
@@ -2390,7 +2841,32 @@
     5
    ],
    [
+    12,
+    4,
+    5
+   ],
+   [
+    1,
+    4,
+    5
+   ],
+   [
+    5,
+    4,
+    5
+   ],
+   [
     9,
+    4,
+    5
+   ],
+   [
+    2,
+    4,
+    5
+   ],
+   [
+    6,
     4,
     5
    ],
@@ -2400,19 +2876,29 @@
     5
    ],
    [
+    3,
+    4,
+    5
+   ],
+   [
+    7,
+    4,
+    5
+   ],
+   [
     11,
     4,
     5
    ],
    [
-    12,
+    null,
     4,
     5
    ]
   ]
  },
  "fuzz2-0090": {
-  "hash": "7f3f70a5cfc6ab98fcb55113becf71c8a8b4e8ce",
+  "hash": "678ffd14f9f997edf80398857c303083c4ab4343",
   "columns": [
    "[m0]",
    "[m1]"
@@ -2425,12 +2911,20 @@
   ]
  },
  "fuzz2-0091": {
-  "hash": "814e67dfbbc6a7dccb33baf195428fa07e10657e",
+  "hash": "19e92dd05de6aab7528acb2676be873745b65df7",
   "columns": [
    "Product[Name]",
    "[m0]"
   ],
   "rows": [
+   [
+    "Cap",
+    12.0
+   ],
+   [
+    "Jersey",
+    12.0
+   ],
    [
     "Road Bike",
     12.0
@@ -2440,21 +2934,17 @@
     12.0
    ],
    [
-    "Jersey",
-    12.0
-   ],
-   [
-    "Cap",
-    12.0
-   ],
-   [
     "Helmet",
+    12.0
+   ],
+   [
+    null,
     12.0
    ]
   ]
  },
  "fuzz2-0092": {
-  "hash": "b3dd5f0a484e53bf43cceb919cf65f65d2c2cb92",
+  "hash": "4374e2b87abd79688e69869bcc14182cbe4a43b5",
   "columns": [
    "Product[Color]",
    "[m0]"
@@ -2471,7 +2961,7 @@
   ]
  },
  "fuzz2-0093": {
-  "hash": "aefc3c46f4e139dc51523a78504c000d7fcbf096",
+  "hash": "25ea25b72e2c9c37949e10fb46d14080190a23f8",
   "columns": [
    "Date[Year]",
    "[m0]",
@@ -2491,7 +2981,7 @@
   ]
  },
  "fuzz2-0094": {
-  "hash": "1ed266dc0dc243afc6f717921f200bf5f4a1e50d",
+  "hash": "fb6b79c3e6df9435a79bd7b2a3fe4c73bb858f4d",
   "columns": [
    "Category[Category]",
    "[m0]"
@@ -2508,7 +2998,7 @@
   ]
  },
  "fuzz2-0095": {
-  "hash": "43d6319711b52a6f702ce4f45daadc5cd2de59f8",
+  "hash": "6133637e92cf6c609198bfb112187f9ac11414af",
   "columns": [
    "[m0]"
   ],
@@ -2519,7 +3009,7 @@
   ]
  },
  "fuzz2-0096": {
-  "hash": "b80a39b638c6cfbe409ce0f20e58a3a35d01c06f",
+  "hash": "71959ceb71a4727fbcd20576ff54e38bf2505d6d",
   "columns": [
    "Category[Category]",
    "[m0]",
@@ -2540,11 +3030,16 @@
     "Accessories",
     null,
     1.3333333333333333
+   ],
+   [
+    null,
+    null,
+    5.0
    ]
   ]
  },
  "fuzz2-0097": {
-  "hash": "e1cba03b9f7e35a593a6f7140e13feb516949a13",
+  "hash": "639bc099a87094108f041778fc0a9d7c1accd6db",
   "columns": [
    "Customer[Customer]",
    "[m0]"
@@ -2559,17 +3054,17 @@
     1
    ],
    [
-    "Chloe",
-    2
-   ],
-   [
     "Erin",
     1
+   ],
+   [
+    "Chloe",
+    2
    ]
   ]
  },
  "fuzz2-0098": {
-  "hash": "4cd49934d974d0aa85be4750d6e6028670c0c4a2",
+  "hash": "05b3005d514d2110f0857eea9b738237d8cf5fcb",
   "columns": [
    "[m0]"
   ],
@@ -2580,7 +3075,7 @@
   ]
  },
  "fuzz2-0099": {
-  "hash": "1f5b687e04138cfa2b1cf330416af6352822483e",
+  "hash": "6623c1c3e3da10455ab332871e97d8d7f586f57e",
   "columns": [
    "Date[Month]",
    "Category[Category]",
@@ -2607,31 +3102,31 @@
     1
    ],
    [
-    1,
-    "Clothing",
-    null,
-    1
-   ],
-   [
-    3,
-    "Clothing",
-    null,
-    1
-   ],
-   [
     4,
     "Clothing",
     null,
     1
    ],
    [
-    5,
+    8,
     "Clothing",
     null,
     1
    ],
    [
-    8,
+    12,
+    "Clothing",
+    null,
+    1
+   ],
+   [
+    1,
+    "Clothing",
+    null,
+    1
+   ],
+   [
+    5,
     "Clothing",
     null,
     1
@@ -2649,13 +3144,19 @@
     1
    ],
    [
+    3,
+    "Clothing",
+    null,
+    1
+   ],
+   [
     11,
     "Clothing",
     null,
     1
    ],
    [
-    12,
+    null,
     "Clothing",
     null,
     1
@@ -2663,7 +3164,7 @@
   ]
  },
  "fuzz2-0100": {
-  "hash": "e03eb4e37db4f2742cfca72f0b18cbec3e8c2473",
+  "hash": "8c9e7c0e5f3f340e6f790fc61c6a1c005f4f38d1",
   "columns": [
    "Product[Name]",
    "Date[Year]",
@@ -2678,6 +3179,12 @@
     1.0
    ],
    [
+    "Cap",
+    2024,
+    2,
+    1.0
+   ],
+   [
     "Mountain Bike",
     2024,
     1,
@@ -2685,8 +3192,8 @@
    ],
    [
     "Cap",
-    2024,
-    2,
+    2023,
+    null,
     1.0
    ],
    [
@@ -2697,12 +3204,6 @@
    ],
    [
     "Mountain Bike",
-    2023,
-    null,
-    1.0
-   ],
-   [
-    "Cap",
     2023,
     null,
     1.0
@@ -2714,8 +3215,8 @@
     1.0
    ],
    [
-    "Road Bike",
-    2024,
+    null,
+    2023,
     null,
     1.0
    ],
@@ -2726,15 +3227,63 @@
     1.0
    ],
    [
+    "Road Bike",
+    2024,
+    null,
+    1.0
+   ],
+   [
     "Helmet",
     2024,
+    null,
+    1.0
+   ],
+   [
+    null,
+    2024,
+    null,
+    1.0
+   ],
+   [
+    "Cap",
+    null,
+    null,
+    1.0
+   ],
+   [
+    "Jersey",
+    null,
+    null,
+    1.0
+   ],
+   [
+    "Road Bike",
+    null,
+    null,
+    1.0
+   ],
+   [
+    "Mountain Bike",
+    null,
+    null,
+    1.0
+   ],
+   [
+    "Helmet",
+    null,
+    null,
+    1.0
+   ],
+   [
+    null,
+    null,
     null,
     1.0
    ]
   ]
  },
  "fuzz2-0101": {
-  "hash": "aaaf36d6c95c4f673aebeea4b796ece43a9bf8f7",
+  "hash": "b6ece9f2c6bdb0daa8eff9a4c31190ba545aaec2",
   "columns": [
    "Product[Color]",
    "[m0]"
@@ -2745,17 +3294,17 @@
     3200.0
    ],
    [
-    "Black",
-    800.0
-   ],
-   [
     "Blue",
     120.0
+   ],
+   [
+    "Black",
+    800.0
    ]
   ]
  },
  "fuzz2-0103": {
-  "hash": "0f8fc0eae06ac9c10b9dd88fe011b6e2c319b871",
+  "hash": "11f5602371e88519659932f987626165460c311c",
   "columns": [
    "Customer[City]",
    "Date[Year]",
@@ -2779,6 +3328,13 @@
     775.0
    ],
    [
+    "Rome",
+    2024,
+    1000.0,
+    null,
+    20.0
+   ],
+   [
     "London",
     2023,
     1000.0,
@@ -2791,18 +3347,11 @@
     2000.0,
     0.001176470588235294,
     1000.0
-   ],
-   [
-    "Rome",
-    2024,
-    1000.0,
-    null,
-    20.0
    ]
   ]
  },
  "fuzz2-0104": {
-  "hash": "45483aba27e3f0d29c6747620d8349eaabcb9723",
+  "hash": "86659468923458a4a8fa79c6a54e1937dec1cbec",
   "columns": [
    "Date[Month]",
    "[m0]",
@@ -2810,39 +3359,9 @@
   ],
   "rows": [
    [
-    1,
-    0.6666666666666666,
-    2000.0
-   ],
-   [
-    2,
-    0.05555555555555555,
-    2300.0
-   ],
-   [
-    3,
-    2.0,
-    3100.0
-   ],
-   [
     4,
     null,
     3100.0
-   ],
-   [
-    5,
-    null,
-    3100.0
-   ],
-   [
-    6,
-    0.25,
-    4100.0
-   ],
-   [
-    7,
-    2.0,
-    4120.0
    ],
    [
     8,
@@ -2850,13 +3369,48 @@
     4120.0
    ],
    [
+    12,
+    2.0,
+    4120.0
+   ],
+   [
+    1,
+    0.6666666666666666,
+    2000.0
+   ],
+   [
+    5,
+    null,
+    3100.0
+   ],
+   [
     9,
     null,
     4120.0
    ],
    [
+    2,
+    0.05555555555555555,
+    2300.0
+   ],
+   [
+    6,
+    0.25,
+    4100.0
+   ],
+   [
     10,
     null,
+    4120.0
+   ],
+   [
+    3,
+    2.0,
+    3100.0
+   ],
+   [
+    7,
+    2.0,
     4120.0
    ],
    [
@@ -2865,14 +3419,14 @@
     4120.0
    ],
    [
-    12,
-    2.0,
-    4120.0
+    null,
+    null,
+    null
    ]
   ]
  },
  "fuzz2-0105": {
-  "hash": "d637fc22e5485ddfdc6a95a22a97f7fee2f15df2",
+  "hash": "b1d378ccae0cdf8fb29b72c1b1b59617f68bdd18",
   "columns": [
    "Product[Name]",
    "Date[Year]",
@@ -2889,6 +3443,13 @@
     2
    ],
    [
+    "Cap",
+    2024,
+    0.7142857142857143,
+    null,
+    2
+   ],
+   [
     "Mountain Bike",
     2024,
     0.8333333333333334,
@@ -2897,23 +3458,37 @@
    ],
    [
     "Cap",
-    2024,
-    0.7142857142857143,
     null,
-    2
+    null,
+    1,
+    0
+   ],
+   [
+    "Jersey",
+    null,
+    null,
+    1,
+    0
    ],
    [
     "Road Bike",
-    2023,
     null,
     null,
+    1,
     0
    ],
    [
     "Mountain Bike",
-    2023,
     null,
     null,
+    1,
+    0
+   ],
+   [
+    "Helmet",
+    null,
+    null,
+    1,
     0
    ],
    [
@@ -2924,6 +3499,20 @@
     1
    ],
    [
+    "Road Bike",
+    2023,
+    null,
+    null,
+    0
+   ],
+   [
+    "Mountain Bike",
+    2023,
+    null,
+    null,
+    0
+   ],
+   [
     "Helmet",
     2023,
     null,
@@ -2931,8 +3520,8 @@
     0
    ],
    [
-    "Road Bike",
-    2024,
+    null,
+    2023,
     null,
     null,
     0
@@ -2945,8 +3534,29 @@
     1
    ],
    [
+    "Road Bike",
+    2024,
+    null,
+    null,
+    0
+   ],
+   [
     "Helmet",
     2024,
+    null,
+    null,
+    0
+   ],
+   [
+    null,
+    2024,
+    null,
+    null,
+    0
+   ],
+   [
+    null,
+    null,
     null,
     null,
     0
@@ -2954,7 +3564,7 @@
   ]
  },
  "fuzz2-0106": {
-  "hash": "596607992de80d185b075ac361ea965f0548d3c9",
+  "hash": "598cdc9c59cbbd69bfef0506a4cf49ef68f4f92c",
   "columns": [
    "Category[Category]",
    "[m0]",
@@ -2969,7 +3579,7 @@
   ]
  },
  "fuzz2-0107": {
-  "hash": "55566ee55037597e5d30407d2574d8cd051d24c4",
+  "hash": "4d747943b4d5e037086fa915be2b247f8a0be454",
   "columns": [
    "Date[Quarter]",
    "Category[Category]",
@@ -2980,6 +3590,174 @@
   ],
   "rows": [
    [
+    4,
+    "Bikes",
+    1000.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    1,
+    "Bikes",
+    1000.0,
+    5,
+    12260.0,
+    6130.0
+   ],
+   [
+    2,
+    "Bikes",
+    1000.0,
+    5,
+    12260.0,
+    6130.0
+   ],
+   [
+    3,
+    "Bikes",
+    1000.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    null,
+    "Bikes",
+    1000.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    4,
+    "Clothing",
+    1000.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    1,
+    "Clothing",
+    1000.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    2,
+    "Clothing",
+    1000.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    3,
+    "Clothing",
+    1000.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    null,
+    "Clothing",
+    1000.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    4,
+    "Accessories",
+    1000.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    1,
+    "Accessories",
+    1000.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    2,
+    "Accessories",
+    1000.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    3,
+    "Accessories",
+    1000.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    null,
+    "Accessories",
+    1000.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    4,
+    null,
+    1000.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    1,
+    null,
+    1000.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    2,
+    null,
+    1000.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    3,
+    null,
+    1000.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    null,
+    null,
+    1000.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    4,
+    "Bikes",
+    20.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
     1,
     "Bikes",
     20.0,
@@ -3004,7 +3782,7 @@
     6130.0
    ],
    [
-    4,
+    null,
     "Bikes",
     20.0,
     0,
@@ -3012,6 +3790,14 @@
     6130.0
    ],
    [
+    4,
+    "Clothing",
+    20.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
     1,
     "Clothing",
     20.0,
@@ -3036,8 +3822,16 @@
     6130.0
    ],
    [
-    4,
+    null,
     "Clothing",
+    20.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    4,
+    "Accessories",
     20.0,
     0,
     12260.0,
@@ -3068,9 +3862,57 @@
     6130.0
    ],
    [
-    4,
+    null,
     "Accessories",
     20.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    4,
+    null,
+    20.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    1,
+    null,
+    20.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    2,
+    null,
+    20.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    3,
+    null,
+    20.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    null,
+    null,
+    20.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    4,
+    "Bikes",
+    50.0,
     0,
     12260.0,
     6130.0
@@ -3100,8 +3942,16 @@
     6130.0
    ],
    [
-    4,
+    null,
     "Bikes",
+    50.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    4,
+    "Clothing",
     50.0,
     0,
     12260.0,
@@ -3132,8 +3982,16 @@
     6130.0
    ],
    [
-    4,
+    null,
     "Clothing",
+    50.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    4,
+    "Accessories",
     50.0,
     0,
     12260.0,
@@ -3164,7 +4022,7 @@
     6130.0
    ],
    [
-    4,
+    null,
     "Accessories",
     50.0,
     0,
@@ -3172,6 +4030,54 @@
     6130.0
    ],
    [
+    4,
+    null,
+    50.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    1,
+    null,
+    50.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    2,
+    null,
+    50.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    3,
+    null,
+    50.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    null,
+    null,
+    50.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    4,
+    "Bikes",
+    60.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
     1,
     "Bikes",
     60.0,
@@ -3196,7 +4102,7 @@
     6130.0
    ],
    [
-    4,
+    null,
     "Bikes",
     60.0,
     0,
@@ -3204,6 +4110,14 @@
     6130.0
    ],
    [
+    4,
+    "Clothing",
+    60.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
     1,
     "Clothing",
     60.0,
@@ -3228,8 +4142,16 @@
     6130.0
    ],
    [
-    4,
+    null,
     "Clothing",
+    60.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    4,
+    "Accessories",
     60.0,
     0,
     12260.0,
@@ -3260,9 +4182,57 @@
     6130.0
    ],
    [
-    4,
+    null,
     "Accessories",
     60.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    4,
+    null,
+    60.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    1,
+    null,
+    60.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    2,
+    null,
+    60.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    3,
+    null,
+    60.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    null,
+    null,
+    60.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    4,
+    "Bikes",
+    800.0,
     0,
     12260.0,
     6130.0
@@ -3292,8 +4262,16 @@
     6130.0
    ],
    [
-    4,
+    null,
     "Bikes",
+    800.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    4,
+    "Clothing",
     800.0,
     0,
     12260.0,
@@ -3324,8 +4302,16 @@
     6130.0
    ],
    [
-    4,
+    null,
     "Clothing",
+    800.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    4,
+    "Accessories",
     800.0,
     0,
     12260.0,
@@ -3356,7 +4342,7 @@
     6130.0
    ],
    [
-    4,
+    null,
     "Accessories",
     800.0,
     0,
@@ -3364,25 +4350,41 @@
     6130.0
    ],
    [
+    4,
+    null,
+    800.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
     1,
-    "Bikes",
-    1000.0,
-    5,
+    null,
+    800.0,
+    0,
     12260.0,
     6130.0
    ],
    [
     2,
-    "Bikes",
-    1000.0,
-    5,
+    null,
+    800.0,
+    0,
     12260.0,
     6130.0
    ],
    [
     3,
-    "Bikes",
-    1000.0,
+    null,
+    800.0,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    null,
+    null,
+    800.0,
     0,
     12260.0,
     6130.0
@@ -3390,31 +4392,39 @@
    [
     4,
     "Bikes",
-    1000.0,
+    null,
     0,
     12260.0,
     6130.0
    ],
    [
     1,
-    "Clothing",
-    1000.0,
+    "Bikes",
+    null,
     0,
     12260.0,
     6130.0
    ],
    [
     2,
-    "Clothing",
-    1000.0,
+    "Bikes",
+    null,
     0,
     12260.0,
     6130.0
    ],
    [
     3,
-    "Clothing",
-    1000.0,
+    "Bikes",
+    null,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    null,
+    "Bikes",
+    null,
     0,
     12260.0,
     6130.0
@@ -3422,31 +4432,39 @@
    [
     4,
     "Clothing",
-    1000.0,
+    null,
     0,
     12260.0,
     6130.0
    ],
    [
     1,
-    "Accessories",
-    1000.0,
+    "Clothing",
+    null,
     0,
     12260.0,
     6130.0
    ],
    [
     2,
-    "Accessories",
-    1000.0,
+    "Clothing",
+    null,
     0,
     12260.0,
     6130.0
    ],
    [
     3,
-    "Accessories",
-    1000.0,
+    "Clothing",
+    null,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    null,
+    "Clothing",
+    null,
     0,
     12260.0,
     6130.0
@@ -3454,7 +4472,79 @@
    [
     4,
     "Accessories",
-    1000.0,
+    null,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    1,
+    "Accessories",
+    null,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    2,
+    "Accessories",
+    null,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    3,
+    "Accessories",
+    null,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    null,
+    "Accessories",
+    null,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    4,
+    null,
+    null,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    1,
+    null,
+    null,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    2,
+    null,
+    null,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    3,
+    null,
+    null,
+    0,
+    12260.0,
+    6130.0
+   ],
+   [
+    null,
+    null,
+    null,
     0,
     12260.0,
     6130.0
@@ -3462,7 +4552,7 @@
   ]
  },
  "fuzz2-0108": {
-  "hash": "9da90be641b57ec9344128f57d9ee41bd42806d9",
+  "hash": "459b9893475b27689ff73ead10a46f0257d8b834",
   "columns": [
    "Customer[Customer]",
    "[m0]",
@@ -3480,11 +4570,6 @@
     1850.0
    ],
    [
-    "Chloe",
-    0.4444444444444444,
-    2260.0
-   ],
-   [
     "Dan",
     null,
     null
@@ -3493,11 +4578,21 @@
     "Erin",
     4.0,
     20.0
+   ],
+   [
+    "Chloe",
+    0.4444444444444444,
+    2260.0
+   ],
+   [
+    null,
+    null,
+    null
    ]
   ]
  },
  "fuzz2-0109": {
-  "hash": "bdb9125ee0d7eb233191c06a3480b74d44582406",
+  "hash": "12b41404500f09ee5377022e69dee5189eb2c120",
   "columns": [
    "Date[Month]",
    "Date[Quarter]",
@@ -3509,6 +4604,24 @@
     3,
     1,
     5002.0,
+    1
+   ],
+   [
+    12,
+    4,
+    5000,
+    1
+   ],
+   [
+    10,
+    4,
+    5000,
+    1
+   ],
+   [
+    11,
+    4,
+    5000,
     1
    ],
    [
@@ -3542,12 +4655,6 @@
     1
    ],
    [
-    7,
-    3,
-    5000,
-    1
-   ],
-   [
     8,
     3,
     5000,
@@ -3560,27 +4667,21 @@
     1
    ],
    [
-    10,
-    4,
+    7,
+    3,
     5000,
     1
    ],
    [
-    11,
-    4,
-    5000,
-    1
-   ],
-   [
-    12,
-    4,
+    null,
+    null,
     5000,
     1
    ]
   ]
  },
  "fuzz2-0110": {
-  "hash": "cf97615ff3a5897c910fafb94784c394802df883",
+  "hash": "cca86b955474aa461f6088c2d069ed0183981be5",
   "columns": [
    "Date[Year]",
    "Customer[City]",
@@ -3591,7 +4692,7 @@
   "rows": []
  },
  "fuzz2-0111": {
-  "hash": "6f4e8723ef007a1499880ff5f4ad0ff7919d87d2",
+  "hash": "9bcf4b876c1df2831271077db7b5afd58705fb61",
   "columns": [
    "Category[Category]",
    "[m0]"
@@ -3608,7 +4709,7 @@
   ]
  },
  "fuzz2-0112": {
-  "hash": "c8cdca59a1f5c998e46cf9cf42216be25f27d9d9",
+  "hash": "db7be2b5872c2d3a67dcff6eab27e6ce847ec96e",
   "columns": [
    "Product[Name]",
    "Date[Year]",
@@ -3623,6 +4724,12 @@
     4
    ],
    [
+    "Cap",
+    2024,
+    0.008333333333333333,
+    4
+   ],
+   [
     "Mountain Bike",
     2024,
     0.00125,
@@ -3630,8 +4737,8 @@
    ],
    [
     "Cap",
-    2024,
-    0.008333333333333333,
+    2023,
+    null,
     4
    ],
    [
@@ -3642,12 +4749,6 @@
    ],
    [
     "Mountain Bike",
-    2023,
-    null,
-    4
-   ],
-   [
-    "Cap",
     2023,
     null,
     4
@@ -3659,8 +4760,8 @@
     4
    ],
    [
-    "Road Bike",
-    2024,
+    null,
+    2023,
     null,
     4
    ],
@@ -3671,15 +4772,63 @@
     4
    ],
    [
+    "Road Bike",
+    2024,
+    null,
+    4
+   ],
+   [
     "Helmet",
     2024,
+    null,
+    4
+   ],
+   [
+    null,
+    2024,
+    null,
+    4
+   ],
+   [
+    "Cap",
+    null,
+    null,
+    4
+   ],
+   [
+    "Jersey",
+    null,
+    null,
+    4
+   ],
+   [
+    "Road Bike",
+    null,
+    null,
+    4
+   ],
+   [
+    "Mountain Bike",
+    null,
+    null,
+    4
+   ],
+   [
+    "Helmet",
+    null,
+    null,
+    4
+   ],
+   [
+    null,
+    null,
     null,
     4
    ]
   ]
  },
  "fuzz2-0116": {
-  "hash": "404e63327acfdeb1350f90093fa90cbece614d74",
+  "hash": "5184fb370eef68e193696d771f9b7b6d84729b1f",
   "columns": [
    "[m0]"
   ],
@@ -3690,7 +4839,7 @@
   ]
  },
  "fuzz2-0117": {
-  "hash": "2d721a88f376a2b6c772070a497acacada0fd456",
+  "hash": "215cc5eab8ddaec36a51ce170fa041a746867d30",
   "columns": [
    "Product[Color]",
    "[m0]"
@@ -3703,7 +4852,7 @@
   ]
  },
  "fuzz2-0119": {
-  "hash": "6abcbc7b5a0cce08b2fd2073040e3eb16f81b1b4",
+  "hash": "b267e7a3c61d03f40953f5c708979544e8bcf96e",
   "columns": [
    "Date[Quarter]",
    "Product[Price]",
@@ -3712,6 +4861,20 @@
    "[m2]"
   ],
   "rows": [
+   [
+    4,
+    50.0,
+    null,
+    50.0,
+    1
+   ],
+   [
+    1,
+    1000.0,
+    null,
+    3000.0,
+    1
+   ],
    [
     1,
     20.0,
@@ -3734,63 +4897,91 @@
     1
    ],
    [
+    2,
+    1000.0,
+    null,
+    1000.0,
+    1
+   ],
+   [
+    2,
+    20.0,
+    null,
+    60.0,
+    1
+   ],
+   [
+    3,
+    20.0,
+    null,
+    20.0,
+    1
+   ],
+   [
+    4,
+    1000.0,
+    null,
+    null,
+    1
+   ],
+   [
+    3,
+    1000.0,
+    null,
+    null,
+    1
+   ],
+   [
+    null,
+    1000.0,
+    null,
+    null,
+    1
+   ],
+   [
+    4,
+    20.0,
+    null,
+    null,
+    1
+   ],
+   [
+    null,
+    20.0,
+    null,
+    null,
+    1
+   ],
+   [
+    2,
+    50.0,
+    null,
+    null,
+    1
+   ],
+   [
+    3,
+    50.0,
+    null,
+    null,
+    1
+   ],
+   [
+    null,
+    50.0,
+    null,
+    null,
+    1
+   ],
+   [
+    4,
+    60.0,
+    null,
+    null,
+    1
+   ],
+   [
     1,
-    1000.0,
-    null,
-    3000.0,
-    1
-   ],
-   [
-    2,
-    20.0,
-    null,
-    60.0,
-    1
-   ],
-   [
-    2,
-    1000.0,
-    null,
-    1000.0,
-    1
-   ],
-   [
-    3,
-    20.0,
-    null,
-    20.0,
-    1
-   ],
-   [
-    4,
-    50.0,
-    null,
-    50.0,
-    1
-   ],
-   [
-    4,
-    20.0,
-    null,
-    null,
-    1
-   ],
-   [
-    2,
-    50.0,
-    null,
-    null,
-    1
-   ],
-   [
-    3,
-    50.0,
-    null,
-    null,
-    1
-   ],
-   [
-    1,
     60.0,
     null,
     null,
@@ -3811,8 +5002,15 @@
     1
    ],
    [
-    4,
+    null,
     60.0,
+    null,
+    null,
+    1
+   ],
+   [
+    4,
+    800.0,
     null,
     null,
     1
@@ -3832,22 +5030,8 @@
     1
    ],
    [
-    4,
+    null,
     800.0,
-    null,
-    null,
-    1
-   ],
-   [
-    3,
-    1000.0,
-    null,
-    null,
-    1
-   ],
-   [
-    4,
-    1000.0,
     null,
     null,
     1
@@ -3855,7 +5039,7 @@
   ]
  },
  "fuzz2-0120": {
-  "hash": "4020b5fb21b9f19fc9855477ee3bdfd26a35f047",
+  "hash": "8d19c4209d92df6e80c2175921dd01c9286f06ce",
   "columns": [
    "Customer[City]",
    "[m0]",
@@ -3864,8 +5048,20 @@
   ],
   "rows": [
    [
+    "Berlin",
+    0,
+    4,
+    2
+   ],
+   [
     "Paris",
     4260.0,
+    4,
+    2
+   ],
+   [
+    "Rome",
+    20.0,
     4,
     2
    ],
@@ -3876,21 +5072,15 @@
     2
    ],
    [
-    "Berlin",
+    null,
     0,
-    4,
-    2
-   ],
-   [
-    "Rome",
-    20.0,
     4,
     2
    ]
   ]
  },
  "fuzz2-0121": {
-  "hash": "c5d36b76852f422705b9abe57b443e3b4a1151cd",
+  "hash": "b120190a50ab10a7da5e9a40cf33c9d83a6559f4",
   "columns": [
    "[m0]",
    "[m1]"
@@ -3903,7 +5093,7 @@
   ]
  },
  "fuzz2-0123": {
-  "hash": "d77ec80a53321f9342848f83ff035c8f6f71e18c",
+  "hash": "dc3301a89a6769b25031b697d9ebefc8e421a655",
   "columns": [
    "[m0]",
    "[m1]"
@@ -3916,7 +5106,7 @@
   ]
  },
  "fuzz2-0125": {
-  "hash": "790472ff7dbb20a8557e82ff70693cc2c5568bca",
+  "hash": "fe139e7dd86d31c973d7d082ff9373fdf6c8bb09",
   "columns": [
    "Date[Month]",
    "Category[Category]",
@@ -3924,6 +5114,12 @@
    "[m0]"
   ],
   "rows": [
+   [
+    12,
+    "Clothing",
+    2023,
+    1
+   ],
    [
     1,
     "Bikes",
@@ -3955,12 +5151,6 @@
     9
    ],
    [
-    3,
-    "Bikes",
-    2024,
-    1
-   ],
-   [
     6,
     "Clothing",
     2023,
@@ -3973,21 +5163,21 @@
     1
    ],
    [
-    7,
-    "Clothing",
+    3,
+    "Bikes",
     2024,
     1
    ],
    [
-    12,
+    7,
     "Clothing",
-    2023,
+    2024,
     1
    ]
   ]
  },
  "fuzz2-0126": {
-  "hash": "614addd44e52e3e8a6762fa06b8ee719ebb42f37",
+  "hash": "eac7f88aa122d858fccc48435757d18d64d79fba",
   "columns": [
    "[m0]",
    "[m1]",
@@ -4002,14 +5192,14 @@
   ]
  },
  "fuzz2-0131": {
-  "hash": "4c37e7a66db294c7d481ade3bcb8f9b865641fe2",
+  "hash": "c96a0e98cc7c36760954b6cb69daf2c8f8311440",
   "columns": [
    "[m0]"
   ],
   "rows": []
  },
  "fuzz2-0133": {
-  "hash": "67f526145503fc8ecead90a07ca2c559a15cf6a1",
+  "hash": "1300957a291bc7f6d4753b2eec177b3d8901b76e",
   "columns": [
    "Date[Year]",
    "[m0]",
@@ -4028,11 +5218,17 @@
     4,
     1000.0,
     1
+   ],
+   [
+    null,
+    null,
+    0.0,
+    null
    ]
   ]
  },
  "fuzz2-0134": {
-  "hash": "d168dcc6692bbbdf225919831fc59f67bc0429a6",
+  "hash": "d7ac27736d70a7deffb801ff80a9f892bb084c2f",
   "columns": [
    "Customer[City]",
    "Date[Month]",
@@ -4040,19 +5236,19 @@
   ],
   "rows": [
    [
-    "Rome",
-    7,
+    "London",
+    12,
     3.0
    ],
    [
-    "London",
-    12,
+    "Rome",
+    7,
     3.0
    ]
   ]
  },
  "fuzz2-0135": {
-  "hash": "6cd006579e09b6434e513f963c8d6222c3a7bc1e",
+  "hash": "7de58e821280c9bd09da948db62c09397dd70ddf",
   "columns": [
    "[m0]"
   ],
@@ -4063,7 +5259,7 @@
   ]
  },
  "fuzz2-0136": {
-  "hash": "fa5f92e18927cb6d9bc399ef37b4f8338dccc069",
+  "hash": "b699ab26f0c7a55e731630b96991563afae53f93",
   "columns": [
    "Date[Quarter]",
    "Customer[Customer]",
@@ -4093,7 +5289,7 @@
   ]
  },
  "fuzz2-0137": {
-  "hash": "8f023a0f6ad78e4e6a62a4bcfe31304845df3ed8",
+  "hash": "94fc346160def658463ff5f206e6fd68d35985a9",
   "columns": [
    "Product[Price]",
    "[m0]"
@@ -4118,7 +5314,7 @@
   ]
  },
  "fuzz2-0139": {
-  "hash": "4488f2395c5c7016c5280b92eb18ddaebc6f3c30",
+  "hash": "b45905d17ee9b8702753eeba157c13ea33f4b43e",
   "columns": [
    "Product[Color]",
    "[m0]",
@@ -4143,18 +5339,24 @@
     null,
     null,
     8000
+   ],
+   [
+    null,
+    null,
+    null,
+    8000
    ]
   ]
  },
  "fuzz2-0140": {
-  "hash": "2dc5e7050d56ab59bd546e37591dd98baec7c2e6",
+  "hash": "60c760933c58517ac4d811a2c345db1dc66adf15",
   "columns": [
    "[m0]"
   ],
   "rows": []
  },
  "fuzz2-0141": {
-  "hash": "2c8ac432d2aac4e5ca8de8c255beadc18ac544e0",
+  "hash": "345e54c5a3c96ce4ef44786731d0b7befad7d577",
   "columns": [
    "[m0]",
    "[m1]",
@@ -4169,7 +5371,7 @@
   ]
  },
  "fuzz2-0142": {
-  "hash": "686a964711609ad78ff41dc93d76ebf9126ebd7f",
+  "hash": "ef3d7a62877b8a2a8b56c5614b5a0bf15cf16f3a",
   "columns": [
    "Product[Price]",
    "Product[Name]",
@@ -4180,7 +5382,7 @@
   "rows": []
  },
  "fuzz2-0143": {
-  "hash": "ff84193d048f698a37b9d04bbac7f3df9f4a8871",
+  "hash": "8e83871a1a04bcae4b3caa96e87dc84fab08f313",
   "columns": [
    "[m0]"
   ],
@@ -4191,7 +5393,7 @@
   ]
  },
  "fuzz2-0146": {
-  "hash": "ff71ba3f88c8532d92638f344307314135a6294d",
+  "hash": "30756010640f47773fe871c4da972125f4156a42",
   "columns": [
    "Date[Month]",
    "Product[Price]",
@@ -4199,6 +5401,12 @@
    "[m1]"
   ],
   "rows": [
+   [
+    12,
+    50.0,
+    null,
+    50.0
+   ],
    [
     1,
     1000.0,
@@ -4216,17 +5424,11 @@
     1000.0,
     null,
     1000.0
-   ],
-   [
-    12,
-    50.0,
-    null,
-    50.0
    ]
   ]
  },
  "fuzz2-0149": {
-  "hash": "cd6f238740a632f25aeb42c0729fb74eaf09d232",
+  "hash": "67c1f18df54851ff475a88521dcea4e7e9f3c61d",
   "columns": [
    "[m0]",
    "[m1]"
@@ -4239,13 +5441,18 @@
   ]
  },
  "fuzz2-0150": {
-  "hash": "ac7618178dba7628ea56a7af13a7d277462eb3a8",
+  "hash": "3d398af8b7571aae3ec34e8402d3e1fa48e0e853",
   "columns": [
    "Product[Price]",
    "[m0]",
    "[m1]"
   ],
   "rows": [
+   [
+    1000.0,
+    0.5,
+    null
+   ],
    [
     20.0,
     0.2,
@@ -4260,11 +5467,6 @@
     800.0,
     1.0,
     1
-   ],
-   [
-    1000.0,
-    0.5,
-    null
    ]
   ]
  }

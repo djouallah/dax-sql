@@ -1,6 +1,6 @@
 {
  "adv-tb-addmissingitems-brand-blank": {
-  "hash": "8266a328f414d377e658471f754cb47fbf044c2f",
+  "hash": "75046d721ae4a90d2a47e05fa2561c8be18bfca1",
   "columns": [
    "Product[Brand]",
    "[q]"
@@ -25,7 +25,7 @@
   ]
  },
  "adv-tb-contains-blank-and-empty": {
-  "hash": "8b19a52fcf81d043c06076bd1b7190e0c4f00116",
+  "hash": "5ffb9df3aca80d315ceccf2488cdb8213165be8f",
   "columns": [
    "[a]",
    "[b]",
@@ -44,7 +44,7 @@
   ]
  },
  "adv-tb-except-empty-string-color": {
-  "hash": "ce3c000bde26f475c933adb550d160c1a6502c83",
+  "hash": "4ef9ec318ba13608bc35a4dd23ace622d81fa7dc",
   "columns": [
    "Product[Color]"
   ],
@@ -79,7 +79,7 @@
   ]
  },
  "adv-tb-filter-large-condition": {
-  "hash": "c155f8f680dc338d429e462e3373e592cfb1c100",
+  "hash": "2543e2b74a2a2434c686096bb187f772c826de6b",
   "columns": [
    "Customer[Customer]",
    "Product[Brand]",
@@ -100,25 +100,25 @@
     746.5976
    ],
    [
-    "  Padded Name",
+    "  Padded Name  ",
     null,
     6,
     755.2846
    ],
    [
-    "  Padded Name",
+    "  Padded Name  ",
     "Contoso",
     21,
     138.04860000000002
    ],
    [
-    "  Padded Name",
+    "  Padded Name  ",
     "Fabrikam",
     57,
     1411.6739000000002
    ],
    [
-    "  Padded Name",
+    "  Padded Name  ",
     "Ünïcorn",
     22,
     137.0223
@@ -223,7 +223,7 @@
     "Customer 19",
     "Fabrikam",
     53,
-    960.2575999999997
+    960.2575999999999
    ],
    [
     "Customer 19",
@@ -259,7 +259,7 @@
     "Customer 23",
     "Contoso",
     40,
-    292.9537
+    292.95370000000014
    ],
    [
     "Customer 23",
@@ -403,7 +403,7 @@
     "Ōsaka Trading",
     "Contoso",
     63,
-    542.0128
+    542.0128000000002
    ],
    [
     "Ōsaka Trading",
@@ -421,7 +421,7 @@
     "Søren Kierkegaard",
     "Fabrikam",
     33,
-    854.7921000000001
+    854.7920999999997
    ],
    [
     "The \"Best\" Co",
@@ -468,7 +468,7 @@
   ]
  },
  "adv-tb-generateall-top-product-per-brand": {
-  "hash": "b6bc31f359923ef7cdc21636a16544a089d76ef6",
+  "hash": "efab92840500738b8a2139acad6ac908d444b864",
   "columns": [
    "Product[Brand]",
    "Product[Product]"
@@ -493,7 +493,7 @@
   ]
  },
  "adv-tb-groupby-segment-blank-and-empty": {
-  "hash": "775030f440067104ab13e54d94463c46972812e2",
+  "hash": "a41d99a9138f72c4de1d7c5896ab70212097c718",
   "columns": [
    "Customer[Segment]",
    "[q]",
@@ -528,7 +528,7 @@
   ]
  },
  "adv-tb-in-blank-color": {
-  "hash": "39431e74535f923e82c20b5d8a9df5221f370315",
+  "hash": "79b65ea61ef24ead8189b124a41ed1b53bef0283",
   "columns": [
    "Product[Color]"
   ],
@@ -539,7 +539,7 @@
   ]
  },
  "adv-tb-index-ties-and-blank-row": {
-  "hash": "39f81122fc3ccc4f7e26193167d6be8d79adec34",
+  "hash": "be315ccde74e992deee1175f1a188c790de34414",
   "columns": [
    "Product[Product]",
    "Product[List Price]"
@@ -560,7 +560,7 @@
   ]
  },
  "adv-tb-naturalinnerjoin-one-to-one": {
-  "hash": "28d077fafea9fd7d01b5e93444fe02f86e67a7c9",
+  "hash": "68310e3a034855e59ca6ed832573e5185f1ec85a",
   "columns": [
    "[Store]",
    "[Manager]",
@@ -605,7 +605,7 @@
   ]
  },
  "adv-tb-naturalleftouterjoin-store-visit": {
-  "hash": "43f91f8a26bc2edc0fc384f5dc86962c2b5f1c06",
+  "hash": "3f3004730ce832058623cd0a86121072bc15d7e6",
   "columns": [
    "[Store]",
    "[Visitors]"
@@ -636,7 +636,7 @@
     50
    ],
    [
-    "Sydney Harbour",
+    "Sydney Harbour ",
     null
    ],
    [
@@ -646,7 +646,7 @@
   ]
  },
  "adv-tb-naturalleftouterjoin-text-keys-blank": {
-  "hash": "72359fa456a0bf27cb4652c144ca011b522e3214",
+  "hash": "c276068d16c455db7553e048388e3ed36eb67ab6",
   "columns": [
    "[k]",
    "[v]",
@@ -681,7 +681,7 @@
   ]
  },
  "adv-tb-offset-month-name-sort-by": {
-  "hash": "6019b955ca3e564be57587d6f159bb6ce1bbbd51",
+  "hash": "754c168cceaa06ffcbff818fd826befb792689e6",
   "columns": [
    "Date[Year]",
    "Date[Month Name]",
@@ -836,7 +836,7 @@
   ]
  },
  "adv-tb-offset-unicode-city-order": {
-  "hash": "3b507e39ea92b399265ce9d844d04b99e67be365",
+  "hash": "be7e2d772a545cec51bdc76b4f189b3dc5b9bf52",
   "columns": [
    "Customer[City]",
    "[next]"
@@ -925,7 +925,7 @@
   ]
  },
  "adv-tb-order-by-unicode-customer": {
-  "hash": "f175b925fe2d8f249f7928ba6d9bbec87371d34d",
+  "hash": "8e7daa10b95c8be2a8fa21404db895c5e91497b6",
   "columns": [
    "Customer[Customer]"
   ],
@@ -937,7 +937,7 @@
     ""
    ],
    [
-    "  Padded Name"
+    "  Padded Name  "
    ],
    [
     "12345"
@@ -1005,7 +1005,7 @@
   ]
  },
  "adv-tb-rank-skip-dense-price-ties-blank-row": {
-  "hash": "9d990451ce360976f7006d3bf65249a981d754b0",
+  "hash": "8650be50f9e18be04de50de70331d51b406c1637",
   "columns": [
    "Product[ProductKey]",
    "Product[List Price]",
@@ -1130,7 +1130,7 @@
   ]
  },
  "adv-tb-rankx-brand-blank-and-blank-row": {
-  "hash": "24ef8dab2431ef64f8ae6ef4d5da1cb790b0c605",
+  "hash": "ee63210867bbdc83df32c2b3564c706786b22863",
   "columns": [
    "Product[Brand]",
    "[q]",
@@ -1160,7 +1160,7 @@
   ]
  },
  "adv-tb-rankx-weight-extremes": {
-  "hash": "79ac240a45765f0c5d4b15eaa60dcad29b5bc5c8",
+  "hash": "bdac01d5d79cd97e4ba87dd97039e430bd42ed6d",
   "columns": [
    "Product[ProductKey]",
    "Product[Weight]",
@@ -1260,7 +1260,7 @@
   ]
  },
  "adv-tb-rownumber-ties-broken-by-name": {
-  "hash": "2102753e2e38be04cf9b7ee5431c76f40d04a0e7",
+  "hash": "2bd8dc483f5ba05928487c1c24a7a8b82a0724f6",
   "columns": [
    "Product[Product]",
    "Product[List Price]",
@@ -1288,7 +1288,7 @@
     4
    ],
    [
-    "Desk Fan",
+    "Desk Fan ",
     59.9999,
     5
    ],
@@ -1355,7 +1355,7 @@
   ]
  },
  "adv-tb-sample-four-keys": {
-  "hash": "55c9f87a896be25fac1eacc40454da3d9886e749",
+  "hash": "d493a394e5167d7d2662f6894dc67dc917583ac3",
   "columns": [
    "Product[ProductKey]"
   ],
@@ -1375,7 +1375,7 @@
   ]
  },
  "adv-tb-sc-boolean-groups-blank": {
-  "hash": "5e9aa23dbb23a837ac72e5420a81c088b4a5a07a",
+  "hash": "c7d86eba79c768076dfa1fd5ab10400ddcc5711b",
   "columns": [
    "Sales[Promo]",
    "Date[Weekend]",
@@ -1415,7 +1415,7 @@
   ]
  },
  "adv-tb-sc-rollup-brand-color": {
-  "hash": "9d70719411f6108182b4b465098f743bd7650404",
+  "hash": "4924708b6502920496cee6a803407cb062bbbfff",
   "columns": [
    "Product[Brand]",
    "Product[Color]",
@@ -1431,7 +1431,7 @@
     false,
     false,
     4,
-    0.5614656164262325
+    0.5614656164262324
    ],
    [
     null,
@@ -1495,7 +1495,7 @@
     false,
     false,
     138,
-    0.3924420765895626
+    0.3924420765895627
    ],
    [
     "Fabrikam",
@@ -1519,7 +1519,7 @@
     false,
     false,
     145,
-    0.41707580600041094
+    0.4170758060004107
    ],
    [
     "Fabrikam",
@@ -1588,7 +1588,7 @@
   ]
  },
  "adv-tb-sc-store-blank-row-two-facts": {
-  "hash": "bbad773fd6445d64da03d47e60d64b8df0fcb6b3",
+  "hash": "7ed78846734bf64b561db14f143519d404cc4129",
   "columns": [
    "Store[Store]",
    "[l]",
@@ -1626,7 +1626,7 @@
     50
    ],
    [
-    "Sydney Harbour",
+    "Sydney Harbour ",
     107,
     null
    ],
@@ -1638,7 +1638,7 @@
   ]
  },
  "adv-tb-substitutewithindex-accented-color": {
-  "hash": "c311e258a3288ddfc7e3bf0f01bf9e1598fd4de5",
+  "hash": "afeb1410c25ed2c444e77995a287952db22ae400",
   "columns": [
    "Product[Brand]",
    "[q]",
@@ -1723,7 +1723,7 @@
   ]
  },
  "adv-tb-summarize-segment-blank-and-empty": {
-  "hash": "291f4b5e39447f8bb41144732c3ba34cac02547e",
+  "hash": "07bc43cdebd1c2dff8d57e9bbe5c3620357a1682",
   "columns": [
    "Customer[Segment]",
    "[q]",
@@ -1758,7 +1758,7 @@
   ]
  },
  "adv-tb-topn-blank-and-empty-text": {
-  "hash": "4a458c0e88b42054c50aade30719a850479c5896",
+  "hash": "7cdec2617ab871907b1777c5a1b8b9a8cee13f50",
   "columns": [
    "Product[Product]"
   ],
@@ -1775,7 +1775,7 @@
   ]
  },
  "adv-tb-topn-price-ties-at-cut": {
-  "hash": "564e103543b5b7b2655da1bbcb7e82719612fd7a",
+  "hash": "f42d8a927184618f36a70f1ef11d8647d22ff849",
   "columns": [
    "Product[ProductKey]",
    "Product[List Price]"
@@ -1808,24 +1808,11 @@
   ]
  },
  "adv-tb-topnskip-desc-blank-key": {
-  "hash": "a5bc2e140e103a38598e3352a155dd46f6a7d408",
-  "columns": [
-   "Product[ProductKey]"
-  ],
-  "rows": [
-   [
-    null
-   ],
-   [
-    1
-   ],
-   [
-    2
-   ]
-  ]
+  "hash": "60b5481e8518a04c08f840cb16be18f972df9d87",
+  "error": "Query cannot be executed as attribute hierarchy for the '<oii>ProductKey (88)</oii>' column is not processed."
  },
  "adv-tb-union-distinct-blank-empty": {
-  "hash": "4ddc593628a88ce0f0f521a3eede2377810e8bdb",
+  "hash": "008aa401d64b8ffc658a127560d807ef05618d60",
   "columns": [
    "[u]",
    "[d]",
@@ -1840,7 +1827,7 @@
   ]
  },
  "adv-tb-values-distinct-all-store-blank-row": {
-  "hash": "c54e444559acb3e255db0a1a42d6f73a84ed1b0c",
+  "hash": "42b9f85160246e2be019bff5b3c3908fd43bf7e8",
   "columns": [
    "[values]",
    "[distinct]",
@@ -1861,7 +1848,7 @@
   ]
  },
  "adv-tb-vc-previous-next-colors": {
-  "hash": "0ffcd310849593b9a2e3bc9e54d92dd5e18baa0b",
+  "hash": "0ee8c1ba3770b45a38196562001356141b82fcca",
   "columns": [
    "V[prev]",
    "V[next]",
@@ -1962,7 +1949,7 @@
   ]
  },
  "adv-tb-vc-runningsum-brand-color-blanks": {
-  "hash": "f951393d94a01dfb1785a26f7e8abfbdd941b6c9",
+  "hash": "78c26daabc1ccb0e5f89a254280410c370b95e31",
   "columns": [
    "V[calc]",
    "V[brand]",
@@ -2156,7 +2143,7 @@
   ]
  },
  "adv-tb-window-running-partition-brand": {
-  "hash": "2ec3d8c9ce61168a4999a21a16f128138fece55c",
+  "hash": "5c0a2f9862c3be6aa12237145e907b9707c0554d",
   "columns": [
    "Product[Brand]",
    "Product[Product]",
@@ -2210,7 +2197,7 @@
    ],
    [
     "Fabrikam",
-    "Desk Fan",
+    "Desk Fan ",
     388
    ],
    [

@@ -1,6 +1,6 @@
 {
  "customers-autoexist-remove-city": {
-  "hash": "9c4ae0e8e777e17980ed2d743beabf3fbbb7229a",
+  "hash": "99e01e7589155aaa687de048f5b3776a478ada98",
   "columns": [
    "Customer[Gender]",
    "[Customers]",
@@ -23,7 +23,7 @@
   ]
  },
  "customers-avg-active-months": {
-  "hash": "5178760cca793b6fd123e32878003ac8f50f323d",
+  "hash": "ce8ef85fcf63a7b6d106335db9d23e836c86001f",
   "columns": [
    "Customer[Country]",
    "Date[Year]",
@@ -93,7 +93,7 @@
   ]
  },
  "customers-avg-days-between-orders-by-country": {
-  "hash": "6859e0350b3d3b7e2f4188960f20979e7fe1c4d4",
+  "hash": "8e780893bcdc805477ea9d46be6a522cc089a693",
   "columns": [
    "Customer[Country]",
    "[Avg Days Between Orders]",
@@ -102,12 +102,12 @@
   "rows": [
    [
     "Australia",
-    77.41867887859267,
+    77.41867887859266,
     29
    ],
    [
     "France",
-    68.55423101802413,
+    68.55423101802411,
     29
    ],
    [
@@ -117,13 +117,13 @@
    ],
    [
     "United States",
-    60.722198634698636,
+    60.72219863469864,
     28
    ]
   ]
  },
  "customers-avg-days-between-orders-total": {
-  "hash": "89c10f59c4b94dab7e9b95a0583bb96f3f92536e",
+  "hash": "d3d5efda78b07fd853a782d949c6ed5756f78dbe",
   "columns": [
    "Customer[Gender]",
    "[Is Total]",
@@ -134,25 +134,25 @@
    [
     "F",
     false,
-    54.210689806225524,
+    54.21068980622552,
     56
    ],
    [
     "M",
     false,
-    53.67463466868229,
+    53.674634668682295,
     63
    ],
    [
     null,
     true,
-    53.926895909879114,
+    53.92689590987908,
     119
    ]
   ]
  },
  "customers-basket-and-category-treatas": {
-  "hash": "af39e489c6d76afab48b9c7d87ef4e4a9ab78314",
+  "hash": "8e94936be64a589750a1e97e91b4da190ab6cbda",
   "columns": [
    "Category[Category]",
    "[And Category]",
@@ -165,6 +165,16 @@
     711
    ],
    [
+    "Components",
+    "Bikes",
+    385
+   ],
+   [
+    "Bikes",
+    "Components",
+    385
+   ],
+   [
     "Clothing",
     "Bikes",
     364
@@ -186,13 +196,28 @@
    ],
    [
     "Components",
-    "Bikes",
-    385
+    "Components",
+    697
    ],
    [
-    "Bikes",
+    "Clothing",
     "Components",
-    385
+    369
+   ],
+   [
+    "Components",
+    "Clothing",
+    369
+   ],
+   [
+    "Accessories",
+    "Components",
+    371
+   ],
+   [
+    "Components",
+    "Accessories",
+    371
    ],
    [
     "Clothing",
@@ -210,39 +235,14 @@
     340
    ],
    [
-    "Components",
-    "Clothing",
-    369
-   ],
-   [
-    "Clothing",
-    "Components",
-    369
-   ],
-   [
     "Accessories",
     "Accessories",
     689
-   ],
-   [
-    "Components",
-    "Accessories",
-    371
-   ],
-   [
-    "Accessories",
-    "Components",
-    371
-   ],
-   [
-    "Components",
-    "Components",
-    697
    ]
   ]
  },
  "customers-basket-bike-attach": {
-  "hash": "9ae576fbcb4910252883df0afe94f2809c1ba5ef",
+  "hash": "bc647057e9a3bdfb1bd43d4620224374d0b08249",
   "columns": [
    "Subcategory[Subcategory]",
    "[Orders]",
@@ -325,7 +325,7 @@
   ]
  },
  "customers-basket-customers-both": {
-  "hash": "45c9aff6cced4e932cc7aee04f0663fda3dab65c",
+  "hash": "893ae44e842524b3d88b38a3c778fa4b0a1c4d93",
   "columns": [
    "Date[Year]",
    "[Bikes And Helmets]",
@@ -350,7 +350,7 @@
   ]
  },
  "customers-basket-subcategory-pairs": {
-  "hash": "3c84d7e2fb87aca1035d86a1bef19934d279232e",
+  "hash": "9d7f195c75eca860f93898f5ecf3d5c9d7b3d80d",
   "columns": [
    "Subcategory[Subcategory]",
    "[Other]",
@@ -358,38 +358,8 @@
   ],
   "rows": [
    [
-    "Road Bikes",
-    "Touring Bikes",
-    70
-   ],
-   [
-    "Road Bikes",
-    "Shorts",
-    69
-   ],
-   [
-    "Mountain Bikes",
-    "Road Bikes",
-    69
-   ],
-   [
-    "Brakes",
-    "Jerseys",
-    69
-   ],
-   [
-    "Road Bikes",
-    "Wheels",
-    84
-   ],
-   [
     "Mountain Bikes",
     "Touring Bikes",
-    62
-   ],
-   [
-    "Gloves",
-    "Road Bikes",
     62
    ],
    [
@@ -398,14 +368,9 @@
     62
    ],
    [
-    "Mountain Bikes",
-    "Shorts",
-    56
-   ],
-   [
-    "Chains",
-    "Shorts",
-    56
+    "Gloves",
+    "Road Bikes",
+    62
    ],
    [
     "Mountain Bikes",
@@ -418,184 +383,59 @@
     67
    ],
    [
-    "Touring Bikes",
-    "Wheels",
-    58
-   ],
-   [
-    "Helmets",
-    "Jerseys",
-    58
-   ],
-   [
-    "Brakes",
-    "Touring Bikes",
-    58
-   ],
-   [
-    "Chains",
     "Mountain Bikes",
-    58
-   ],
-   [
-    "Chains",
-    "Touring Bikes",
-    58
-   ],
-   [
-    "Chains",
-    "Jerseys",
-    58
-   ],
-   [
-    "Jerseys",
     "Road Bikes",
-    81
+    69
    ],
    [
     "Brakes",
-    "Mountain Bikes",
-    81
-   ],
-   [
-    "Brakes",
-    "Helmets",
-    81
-   ],
-   [
     "Jerseys",
-    "Mountain Bikes",
-    74
+    69
    ],
    [
-    "Helmets",
-    "Lights",
-    74
-   ],
-   [
-    "Jerseys",
-    "Touring Bikes",
-    57
-   ],
-   [
-    "Shorts",
-    "Touring Bikes",
-    57
-   ],
-   [
-    "Gloves",
-    "Wheels",
-    57
-   ],
-   [
-    "Lights",
-    "Touring Bikes",
-    57
-   ],
-   [
-    "Bottles",
-    "Lights",
-    57
-   ],
-   [
-    "Brakes",
-    "Chains",
-    57
-   ],
-   [
-    "Jerseys",
-    "Shorts",
-    73
-   ],
-   [
-    "Helmets",
     "Road Bikes",
-    73
-   ],
-   [
-    "Brakes",
-    "Wheels",
-    73
-   ],
-   [
-    "Jerseys",
-    "Lights",
-    75
-   ],
-   [
     "Shorts",
-    "Wheels",
-    59
+    69
    ],
    [
-    "Gloves",
     "Mountain Bikes",
-    50
-   ],
-   [
-    "Gloves",
-    "Touring Bikes",
-    50
-   ],
-   [
-    "Gloves",
-    "Jerseys",
-    50
-   ],
-   [
-    "Bottles",
-    "Touring Bikes",
-    50
+    "Shorts",
+    56
    ],
    [
     "Chains",
-    "Road Bikes",
-    50
+    "Shorts",
+    56
+   ],
+   [
+    "Touring Bikes",
+    "Wheels",
+    58
    ],
    [
     "Chains",
-    "Gloves",
-    50
-   ],
-   [
-    "Gloves",
-    "Shorts",
-    52
-   ],
-   [
-    "Bottles",
     "Mountain Bikes",
-    52
+    58
    ],
    [
-    "Gloves",
-    "Helmets",
-    54
+    "Chains",
+    "Touring Bikes",
+    58
    ],
    [
-    "Bottles",
-    "Wheels",
-    54
+    "Chains",
+    "Jerseys",
+    58
    ],
    [
-    "Bottles",
     "Brakes",
-    54
-   ],
-   [
-    "Gloves",
-    "Lights",
-    60
-   ],
-   [
-    "Bottles",
-    "Road Bikes",
-    60
+    "Touring Bikes",
+    58
    ],
    [
     "Helmets",
-    "Mountain Bikes",
-    76
+    "Jerseys",
+    58
    ],
    [
     "Lights",
@@ -604,28 +444,43 @@
    ],
    [
     "Helmets",
+    "Mountain Bikes",
+    76
+   ],
+   [
+    "Lights",
     "Touring Bikes",
-    66
+    57
+   ],
+   [
+    "Bottles",
+    "Lights",
+    57
    ],
    [
     "Brakes",
-    "Road Bikes",
-    66
+    "Chains",
+    57
    ],
    [
-    "Brakes",
+    "Jerseys",
+    "Touring Bikes",
+    57
+   ],
+   [
     "Gloves",
-    66
-   ],
-   [
-    "Helmets",
-    "Shorts",
-    68
-   ],
-   [
-    "Helmets",
     "Wheels",
-    71
+    57
+   ],
+   [
+    "Shorts",
+    "Touring Bikes",
+    57
+   ],
+   [
+    "Lights",
+    "Wheels",
+    64
    ],
    [
     "Lights",
@@ -638,24 +493,14 @@
     61
    ],
    [
+    "Chains",
     "Lights",
+    45
+   ],
+   [
+    "Chains",
     "Wheels",
-    64
-   ],
-   [
-    "Bottles",
-    "Jerseys",
-    53
-   ],
-   [
-    "Bottles",
-    "Shorts",
-    48
-   ],
-   [
-    "Bottles",
-    "Gloves",
-    32
+    46
    ],
    [
     "Bottles",
@@ -664,8 +509,43 @@
    ],
    [
     "Chains",
-    "Wheels",
-    46
+    "Road Bikes",
+    50
+   ],
+   [
+    "Chains",
+    "Gloves",
+    50
+   ],
+   [
+    "Bottles",
+    "Touring Bikes",
+    50
+   ],
+   [
+    "Gloves",
+    "Mountain Bikes",
+    50
+   ],
+   [
+    "Gloves",
+    "Touring Bikes",
+    50
+   ],
+   [
+    "Gloves",
+    "Jerseys",
+    50
+   ],
+   [
+    "Bottles",
+    "Mountain Bikes",
+    52
+   ],
+   [
+    "Gloves",
+    "Shorts",
+    52
    ],
    [
     "Bottles",
@@ -673,9 +553,59 @@
     43
    ],
    [
+    "Bottles",
+    "Wheels",
+    54
+   ],
+   [
+    "Bottles",
     "Brakes",
+    54
+   ],
+   [
+    "Gloves",
+    "Helmets",
+    54
+   ],
+   [
+    "Bottles",
+    "Jerseys",
+    53
+   ],
+   [
+    "Bottles",
+    "Road Bikes",
+    60
+   ],
+   [
+    "Gloves",
+    "Lights",
+    60
+   ],
+   [
+    "Bottles",
+    "Gloves",
+    32
+   ],
+   [
+    "Bottles",
     "Shorts",
-    63
+    48
+   ],
+   [
+    "Brakes",
+    "Mountain Bikes",
+    81
+   ],
+   [
+    "Brakes",
+    "Helmets",
+    81
+   ],
+   [
+    "Jerseys",
+    "Road Bikes",
+    81
    ],
    [
     "Brakes",
@@ -683,58 +613,128 @@
     79
    ],
    [
-    "Chains",
+    "Brakes",
+    "Wheels",
+    73
+   ],
+   [
+    "Helmets",
+    "Road Bikes",
+    73
+   ],
+   [
+    "Jerseys",
+    "Shorts",
+    73
+   ],
+   [
+    "Brakes",
+    "Road Bikes",
+    66
+   ],
+   [
+    "Brakes",
+    "Gloves",
+    66
+   ],
+   [
+    "Helmets",
+    "Touring Bikes",
+    66
+   ],
+   [
+    "Brakes",
+    "Shorts",
+    63
+   ],
+   [
+    "Helmets",
     "Lights",
-    45
+    74
+   ],
+   [
+    "Jerseys",
+    "Mountain Bikes",
+    74
+   ],
+   [
+    "Helmets",
+    "Wheels",
+    71
+   ],
+   [
+    "Helmets",
+    "Shorts",
+    68
+   ],
+   [
+    "Jerseys",
+    "Lights",
+    75
+   ],
+   [
+    "Road Bikes",
+    "Touring Bikes",
+    70
+   ],
+   [
+    "Road Bikes",
+    "Wheels",
+    84
+   ],
+   [
+    "Shorts",
+    "Wheels",
+    59
    ]
   ]
  },
  "customers-basket-with-product": {
-  "hash": "e934bcaefb89023283393c9b2330010ac7f588c2",
+  "hash": "825b41eac25bf266da1fd7f3da8e8c6776d370ba",
   "columns": [
    "Product[Product]",
    "[Orders Together]"
   ],
   "rows": [
    [
-    "Road Bike B",
-    7
+    "Brake D",
+    5
    ],
    [
-    "Road Bike C",
-    7
+    "Short A",
+    5
    ],
    [
-    "Touring Bike A",
-    7
+    "Light D",
+    5
    ],
    [
-    "Touring Bike B",
-    7
+    "Glove C",
+    5
    ],
    [
-    "Short B",
-    7
+    "Glove A",
+    5
    ],
    [
-    "Short D",
-    7
+    "Brake C",
+    3
    ],
    [
-    "Helmet A",
-    7
+    "Short C",
+    3
    ],
    [
-    "Helmet B",
-    7
+    "Road Bike D",
+    3
    ],
    [
-    "Helmet C",
-    7
+    "Brake B",
+    9
    ],
    [
-    "Bottle B",
-    7
+    "Light C",
+    9
    ],
    [
     "Brake A",
@@ -745,43 +745,47 @@
     7
    ],
    [
-    "Road Bike D",
-    3
+    "Short D",
+    7
    ],
    [
-    "Short C",
-    3
+    "Short B",
+    7
    ],
    [
-    "Brake C",
-    3
+    "Road Bike C",
+    7
    ],
    [
-    "Mountain Bike A",
-    8
+    "Road Bike B",
+    7
    ],
    [
-    "Jersey A",
-    8
+    "Touring Bike B",
+    7
    ],
    [
-    "Light A",
-    8
+    "Touring Bike A",
+    7
    ],
    [
-    "Bottle C",
-    8
+    "Helmet C",
+    7
    ],
    [
-    "Wheel B",
-    8
+    "Helmet B",
+    7
    ],
    [
-    "Wheel D",
-    8
+    "Helmet A",
+    7
    ],
    [
-    "Mountain Bike B",
+    "Bottle B",
+    7
+   ],
+   [
+    "Chain C",
     4
    ],
    [
@@ -789,19 +793,15 @@
     4
    ],
    [
+    "Mountain Bike B",
+    4
+   ],
+   [
     "Bottle A",
     4
    ],
    [
-    "Chain C",
-    4
-   ],
-   [
-    "Mountain Bike C",
-    2
-   ],
-   [
-    "Mountain Bike D",
+    "Chain A",
     6
    ],
    [
@@ -809,15 +809,39 @@
     6
    ],
    [
+    "Mountain Bike D",
+    6
+   ],
+   [
     "Helmet D",
     6
    ],
    [
-    "Chain A",
-    6
+    "Light A",
+    8
    ],
    [
-    "Jersey B",
+    "Mountain Bike A",
+    8
+   ],
+   [
+    "Wheel D",
+    8
+   ],
+   [
+    "Wheel B",
+    8
+   ],
+   [
+    "Bottle C",
+    8
+   ],
+   [
+    "Jersey A",
+    8
+   ],
+   [
+    "Glove B",
     11
    ],
    [
@@ -825,53 +849,29 @@
     11
    ],
    [
-    "Glove B",
+    "Jersey B",
     11
    ],
    [
-    "Jersey C",
-    10
+    "Mountain Bike C",
+    2
+   ],
+   [
+    "Wheel C",
+    12
    ],
    [
     "Wheel A",
     10
    ],
    [
-    "Short A",
-    5
-   ],
-   [
-    "Glove A",
-    5
-   ],
-   [
-    "Glove C",
-    5
-   ],
-   [
-    "Light D",
-    5
-   ],
-   [
-    "Brake D",
-    5
-   ],
-   [
-    "Light C",
-    9
-   ],
-   [
-    "Brake B",
-    9
-   ],
-   [
-    "Wheel C",
-    12
+    "Jersey C",
+    10
    ]
   ]
  },
  "customers-calc-group-item-override": {
-  "hash": "97fb3eac2ad3fac9165f7220c16f19009a3f2012",
+  "hash": "da0c88330eab7023c9a24c562767d79452b9e54e",
   "columns": [
    "Time Intelligence[Time Intelligence]",
    "Time Intelligence[Ordinal]",
@@ -925,7 +925,7 @@
   ]
  },
  "customers-cohort-first-bike-year": {
-  "hash": "36faa1415540e8efc1a864d1f56acd6cedc574f8",
+  "hash": "79e5d9aabca3df84f062741ba34a444ecad4d8aa",
   "columns": [
    "[@First Year]",
    "[Customers]"
@@ -946,7 +946,7 @@
   ]
  },
  "customers-delivery-userelationship": {
-  "hash": "c925e9056d0af17638456397523feecc5d1273bc",
+  "hash": "c6ef156e341225bd20db8032989947226d3f49a8",
   "columns": [
    "Date[Year]",
    "[By Order Date]",
@@ -971,7 +971,7 @@
   ]
  },
  "customers-distinct-bridge-account-type": {
-  "hash": "52570129d4a9efa6f8891b3c3648569d3a5943fe",
+  "hash": "b45dcd2f03daa3fa97155388306621c468fd65b9",
   "columns": [
    "Account[Account Type]",
    "[Is Total]",
@@ -983,7 +983,7 @@
     "Joint",
     false,
     24,
-    650218.4099999999
+    650218.4099999998
    ],
    [
     "Single",
@@ -995,12 +995,12 @@
     null,
     true,
     121,
-    3363847.6299999966
+    3363847.6299999915
    ]
   ]
  },
  "customers-distinct-geo-subtotals": {
-  "hash": "51785ca6dce40763334d60f82904a794928160c8",
+  "hash": "6dc56d52e005628102d8cd376865c5defc987289",
   "columns": [
    "Customer[Country]",
    "Customer[City]",
@@ -1133,7 +1133,7 @@
   ]
  },
  "customers-distinct-nonadditive": {
-  "hash": "65aa0381c9be92f6eb47c0caf3d24cecafa43c5a",
+  "hash": "58e42b9cf4900bbc69a179488a300252e9cc90ee",
   "columns": [
    "Category[Category]",
    "[Customers]",
@@ -1168,7 +1168,7 @@
   ]
  },
  "customers-distinct-week-vs-days": {
-  "hash": "bd8d25bd3b441757d7786c6a4232c63befdaf662",
+  "hash": "359ddd46a0eb29dc38a3ba7e909e27b5cb4a58f3",
   "columns": [
    "Date[ISO Week]",
    "[Is Total]",
@@ -1221,7 +1221,7 @@
   ]
  },
  "customers-expanded-vs-key": {
-  "hash": "d3c34a7120bdafb6f2d31afa1063a822c5056d48",
+  "hash": "9bc8ed54939d2a1dda3149cbacd037f02782de73",
   "columns": [
    "Date[Year]",
    "[Distinct Keys]",
@@ -1246,7 +1246,7 @@
   ]
  },
  "customers-first-last-order-filter-all-dates": {
-  "hash": "03925646115e5a4979b0ea27d1a720eda269ba95",
+  "hash": "1c8dfad2dda3ef1852edd1f64ae3f7cd80096df0",
   "columns": [
    "Customer[Customer]",
    "[Orders 2023]",
@@ -1300,7 +1300,7 @@
   ]
  },
  "customers-fiscal-opening-closing": {
-  "hash": "72a06a55c779c9a27a55b69e2badd47710d13aa8",
+  "hash": "b3e7630640204c1d74f02ba17f4b88609bbeefe3",
   "columns": [
    "Date[Fiscal Year]",
    "Date[Fiscal Quarter]",
@@ -1396,7 +1396,7 @@
   ]
  },
  "customers-fiscal-prev-next-year": {
-  "hash": "f97205408ef41aa5c385fd3630566b59bea7ff18",
+  "hash": "7673b12c532390e700ea8c12b814681b0001b825",
   "columns": [
    "Date[Fiscal Year]",
    "[Customers]",
@@ -1441,7 +1441,7 @@
   ]
  },
  "customers-lost-by-month": {
-  "hash": "e5b4888b03d5caa5682973f66ceba006c527fd04",
+  "hash": "a34dd259c25fbf58abc0fde3d4c30b7e48878809",
   "columns": [
    "Date[Year Month]",
    "[Lost]",
@@ -1511,7 +1511,7 @@
   ]
  },
  "customers-lost-window-local": {
-  "hash": "523ef93ddedc97390772759473312b68983cffbb",
+  "hash": "5f62b3137e6510fd6ff1ade1a91a170c4c123584",
   "columns": [
    "Date[Year Month]",
    "[Lost 30d]",
@@ -1581,7 +1581,7 @@
   ]
  },
  "customers-matrix-rows-columns-totals": {
-  "hash": "932dedb5f2a21045bff8832649bf04d2570cf525",
+  "hash": "8a2e66f5f84f875166fd5973a58af1bfc3366992",
   "columns": [
    "Customer[Country]",
    "Date[Year]",
@@ -1754,7 +1754,7 @@
   ]
  },
  "customers-matrix-visual": {
-  "hash": "bf91230af8636113c04b25199afb29bb1c077e8d",
+  "hash": "f787aeadb1e774ba83337374c92ea4a5ae3cafe3",
   "columns": [
    "Date[Quarter]",
    "Customer[Country]",
@@ -1935,7 +1935,7 @@
   ]
  },
  "customers-naturaljoin-blank-country": {
-  "hash": "5ea79c4acd09bb0557cb600f8df74b62b88eac5f",
+  "hash": "9dd72ffcf79d2c075729cfbcdeacda7105b7b436",
   "columns": [
    "Customer[Country]",
    "[Buyers]",
@@ -1994,7 +1994,7 @@
   ]
  },
  "customers-new-by-category": {
-  "hash": "c5a98a5346daa31921128a447f7ecf36d208e808",
+  "hash": "4dca0223ce749e53fc96cb2e9ca494e8984cef59",
   "columns": [
    "Date[Year]",
    "Category[Category]",
@@ -2077,7 +2077,7 @@
   ]
  },
  "customers-new-calc-group-ytd": {
-  "hash": "b5ddc36aa6c445948819b631614ee224ad55cf46",
+  "hash": "261a5e28ccb2a5e2003cff3cc8f24f9a9180167d",
   "columns": [
    "Date[Month]",
    "Time Intelligence[Time Intelligence]",
@@ -2242,7 +2242,7 @@
   ]
  },
  "customers-new-returning-by-month": {
-  "hash": "e8c5f4b5ff926219a18ecf6cb2380060929f46ad",
+  "hash": "56580a973d0e7334aa1753ae13a08b8b38e30146",
   "columns": [
    "Date[Year Month]",
    "[Customers]",
@@ -2325,7 +2325,7 @@
   ]
  },
  "customers-new-sales-share": {
-  "hash": "9e3231c1ebe5484589eaf43afb46e45b14503641",
+  "hash": "34b6c36190e71bd4bfd4eea60a4ffbe427ac759f",
   "columns": [
    "Date[Year]",
    "Customer[Country]",
@@ -2337,8 +2337,8 @@
    [
     2022,
     "Australia",
-    103825.63999999997,
-    103825.63999999997,
+    103825.64000000001,
+    103825.64000000001,
     1.0
    ],
    [
@@ -2351,36 +2351,36 @@
    [
     2022,
     "Germany",
-    54876.77999999999,
-    54876.77999999999,
+    54876.78000000001,
+    54876.78000000001,
     1.0
    ],
    [
     2022,
     "United States",
-    34834.590000000004,
-    34834.590000000004,
+    34834.59000000001,
+    34834.59000000001,
     1.0
    ],
    [
     2023,
     "Australia",
-    239161.08,
-    358327.44,
-    0.6674372467818819
+    239161.08000000007,
+    358327.4400000001,
+    0.667437246781882
    ],
    [
     2023,
     "France",
-    114787.66000000005,
-    210445.20999999988,
-    0.5454515215623112
+    114787.66000000003,
+    210445.20999999993,
+    0.545451521562311
    ],
    [
     2023,
     "Germany",
-    128316.17999999998,
-    219319.74000000008,
+    128316.17999999996,
+    219319.74000000005,
     0.5850644360603379
    ],
    [
@@ -2400,28 +2400,28 @@
    [
     2024,
     "France",
-    103347.47,
-    445775.26000000024,
-    0.23183760803594158
+    103347.47000000002,
+    445775.26000000077,
+    0.23183760803594133
    ],
    [
     2024,
     "Germany",
-    112038.26,
-    535262.2899999998,
-    0.20931468943945228
+    112038.26000000001,
+    535262.2900000005,
+    0.20931468943945203
    ],
    [
     2024,
     "United States",
     107963.96000000005,
-    483547.09000000055,
-    0.22327496583631581
+    483547.09000000026,
+    0.22327496583631595
    ]
   ]
  },
  "customers-new-treatas-lineage": {
-  "hash": "0968c6397afaf409efd9231ee017c936e832d90f",
+  "hash": "cd954ba9309384c7b9b45a8d941c90dc3ea64694",
   "columns": [
    "Date[Year]",
    "Date[Quarter]",
@@ -2492,7 +2492,7 @@
   ]
  },
  "customers-percentile-exc-blanks": {
-  "hash": "fc604ed43605db2b444d4991d18d5d75dfff32ef",
+  "hash": "3e15fd0063910488321ff302c6c3c456158f9110",
   "columns": [
    "Customer[Country]",
    "[Buyers]",
@@ -2531,13 +2531,13 @@
     7,
     null,
     null,
-    3140.1580000000013,
+    3140.158000000001,
     1979.5
    ]
   ]
  },
  "customers-prev-order-classic": {
-  "hash": "2f7b76ea63dc1a1939f8713597fa15e355157c9f",
+  "hash": "fa0f97efe923779a3e55575f00daa0fe45593690",
   "columns": [
    "Sales[CustomerKey]",
    "Sales[Order Date]",
@@ -2767,7 +2767,7 @@
   ]
  },
  "customers-prev-order-offset": {
-  "hash": "13b927fe046a2f7bece02df525bf5e3e95dcb4c9",
+  "hash": "6dff2ace793ac9afdfd513e8ecb91804a38c358f",
   "columns": [
    "Sales[CustomerKey]",
    "Sales[Order Date]",
@@ -3042,7 +3042,7 @@
   ]
  },
  "customers-rank-added-column-ties": {
-  "hash": "ec1bbd24ffb81e71fab6afa5295d00331c71b3ae",
+  "hash": "b9d963c9d115f754e25c98aa1d41d6d80d85a558",
   "columns": [
    "Customer[Country]",
    "Customer[Customer]",
@@ -3901,7 +3901,7 @@
   ]
  },
  "customers-rankx-dense-asc-blanks": {
-  "hash": "c83366bbdd09559ca85e58218ac1414647eddd2c",
+  "hash": "ec01aedc4657c3159ca278ed15d01486bc538caa",
   "columns": [
    "Customer[Customer]",
    "[Orders 2022]",
@@ -4086,7 +4086,7 @@
   ]
  },
  "customers-recovered-by-quarter": {
-  "hash": "bbd0c59dffb8393dbd35121edb3cfa5829e6899c",
+  "hash": "907c32b92f63276a57ed075a73bfa76c3190ade4",
   "columns": [
    "Date[Year]",
    "Date[Quarter]",
@@ -4157,7 +4157,7 @@
   ]
  },
  "customers-repeat-by-year": {
-  "hash": "80c7d52111ab9d9ecfaf7efc864542b851f957a3",
+  "hash": "87bcf2043535aa1aad14978c597f4fac3607c011",
   "columns": [
    "Date[Year]",
    "[Customers]",
@@ -4186,7 +4186,7 @@
   ]
  },
  "customers-returning-by-quarter-country": {
-  "hash": "918b23b244d77073378fc4bb21f9027be81a70d3",
+  "hash": "d4423fe8c1d95c48eecb0cc88daf404b0f92a4ca",
   "columns": [
    "Date[Quarter]",
    "Customer[Country]",
@@ -4293,7 +4293,7 @@
   ]
  },
  "customers-returning-calc-group-all": {
-  "hash": "22fd967032c13abf58c1a433096f25bdb3413b80",
+  "hash": "0b7e535b46ed1c2c8063193f5df29c25aad9cc0f",
   "columns": [
    "Date[Year]",
    "Time Intelligence[Time Intelligence]",
@@ -4348,7 +4348,7 @@
   ]
  },
  "customers-rls-bikes-basket": {
-  "hash": "61b96c34d35b2afc274d2a483003544521822eff",
+  "hash": "87c9a4f7fe291327287b517545ce8c235012469a",
   "columns": [
    "Customer[Country]",
    "[Orders]",
@@ -4383,7 +4383,7 @@
   ]
  },
  "customers-rls-bikes-crossfilter-both": {
-  "hash": "c8ae4103b204440c72c1b032e5ec9068e5a53358",
+  "hash": "898bd199c3a855cc30e2f77ff35bcb865bd8a714",
   "columns": [
    "Customer[Country]",
    "[Customer Rows]",
@@ -4418,7 +4418,7 @@
   ]
  },
  "customers-rolling-from-month-end": {
-  "hash": "41efc6ffff340fa36df7ec315da7a5563e0ec3c9",
+  "hash": "49ed02f98f0420b8f25ac8a51f97cd3064100a8b",
   "columns": [
    "Date[Year Month]",
    "[Back 12M]",
@@ -4698,7 +4698,7 @@
   ]
  },
  "customers-text-case-insensitive": {
-  "hash": "59bb7cb1bd30bafdb87fc9ae907e058c8c8bab8c",
+  "hash": "b1291fa20d9d6e2d21f961c52eb6f9927ad023a4",
   "columns": [
    "Customer[Country]",
    "[Customers]",
@@ -4727,7 +4727,7 @@
   ]
  },
  "customers-to-date-by-month": {
-  "hash": "3cb012c36230b7d02b59c55613ebb7071dc293c2",
+  "hash": "bbf6b7b3477e724216d62a62377c13fbc5786ceb",
   "columns": [
    "Date[Year Month]",
    "[Customers To Date]",
@@ -4810,7 +4810,7 @@
   ]
  },
  "customers-top-avg-gap": {
-  "hash": "2c986569e350a849a01a1a3ad7cc4cf59bc3135b",
+  "hash": "8ed9eb9bfd9fa2784ed2c38662501c80d21a6866",
   "columns": [
    "Customer[CustomerKey]",
    "[Avg Gap]"

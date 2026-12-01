@@ -1,6 +1,6 @@
 {
  "tables-addcolumns-summarize-all-color": {
-  "hash": "4e8e47c766a0bcb245793d63e14432dc020d7abf",
+  "hash": "4a102f4d4160a16da3ec701cc82ac4ef9e71c316",
   "columns": [
    "Product[Color]",
    "[s]",
@@ -13,19 +13,19 @@
     6130.0
    ],
    [
-    "Black",
-    1600.0,
+    "Blue",
+    180.0,
     6130.0
    ],
    [
-    "Blue",
-    180.0,
+    "Black",
+    1600.0,
     6130.0
    ]
   ]
  },
  "tables-addcolumns-summarize-related-city": {
-  "hash": "1aeada227cf2bd7192aaa9e3d3359c00139e5f9e",
+  "hash": "97a85696e7f6d09983e7dcf6b4b9b306cb7054f5",
   "columns": [
    "Customer[City]",
    "[s]"
@@ -36,17 +36,17 @@
     4260.0
    ],
    [
-    "London",
-    1850.0
-   ],
-   [
     "Rome",
     20.0
+   ],
+   [
+    "London",
+    1850.0
    ]
   ]
  },
  "tables-addmissingitems": {
-  "hash": "33360cc098e580ac64d28574f63246f843908dcb",
+  "hash": "893893055a3e4dc511c1f573c5b09006d04f7b5d",
   "columns": [
    "Product[Color]",
    "[s]"
@@ -63,11 +63,15 @@
    [
     "Blue",
     null
+   ],
+   [
+    null,
+    null
    ]
   ]
  },
  "tables-allexcept-as-table": {
-  "hash": "d48fbe4dc8f1d8ba3f19b9a178daedee176506ce",
+  "hash": "cab8a00c9501d60405ef44c0ba46c8eee1dc85c4",
   "columns": [
    "[color]",
    "[name]",
@@ -77,16 +81,16 @@
   ],
   "rows": [
    [
-    5,
-    5,
-    5,
-    "Cap,Helmet,Jersey,Mountain Bike,Road Bike",
-    5
+    6,
+    6,
+    6,
+    ",Cap,Helmet,Jersey,Mountain Bike,Road Bike",
+    6
    ]
   ]
  },
  "tables-datatable": {
-  "hash": "facccb73adcad30bbf3e7ee1e0ae00d39f28deee",
+  "hash": "86a2fec8a8fe17ac964c853a000d55263bb6ed95",
   "columns": [
    "[a]",
    "[b]"
@@ -103,7 +107,7 @@
   ]
  },
  "tables-datatable-declared-types": {
-  "hash": "53bb59ca921464fda40d286f9c01163f81677de7",
+  "hash": "0761f40481acd9d6c232c0e6c046bad3a18f45e7",
   "columns": [
    "[d]",
    "[x]",
@@ -132,7 +136,7 @@
   ]
  },
  "tables-define-column-filtered": {
-  "hash": "da001765f9aebd5d34b5d840ad2369a7f3e4696c",
+  "hash": "d55445cf6d4d8b34d8e7a1c3d6950c6c6f7015e9",
   "columns": [
    "[Other]"
   ],
@@ -143,7 +147,7 @@
   ]
  },
  "tables-define-column-grouped": {
-  "hash": "b413700d76b1bc1bfc5a9efd86450dd76f92efc5",
+  "hash": "065dffc4e635eccee28cadb74d369531000e9cf1",
   "columns": [
    "Customer[Region]",
    "[Sales]",
@@ -159,11 +163,16 @@
     "Other",
     1870.0,
     6130.0
+   ],
+   [
+    null,
+    null,
+    6130.0
    ]
   ]
  },
  "tables-define-column-relatedtable": {
-  "hash": "b4c96e254d10561b537762f223f1ddc65f47fde8",
+  "hash": "0829b5a4462f6856d3efb0e2540a5b95d066a6ca",
   "columns": [
    "[n]",
    "[max]"
@@ -176,21 +185,24 @@
   ]
  },
  "tables-except-colors": {
-  "hash": "951113d1d718b0359d0b545f7ef72ffccefeef52",
+  "hash": "cf13fee4955d829e5d54a7f8c90f60828ee357e4",
   "columns": [
    "Product[Color]"
   ],
   "rows": [
    [
+    "Blue"
+   ],
+   [
     "Black"
    ],
    [
-    "Blue"
+    null
    ]
   ]
  },
  "tables-field-parameter-table": {
-  "hash": "ab8eab4887aba0ab430f534edf89a4c07e606047",
+  "hash": "781ac693963c297dbfc614616f05df42174b485a",
   "columns": [
    "Fields[Fields]",
    "Fields[Fields Fields]",
@@ -215,7 +227,7 @@
   ]
  },
  "tables-groupby-added-column": {
-  "hash": "3850c399b60b536a04654fb5703c63a6711ce301",
+  "hash": "00d5d68215515fab8a965d059d3c93ef6a69328c",
   "columns": [
    "[big]",
    "[n]"
@@ -232,7 +244,7 @@
   ]
  },
  "tables-groupby-currentgroup": {
-  "hash": "53528489986d6e01fcff18b1676b2f27e84f8747",
+  "hash": "650b9d95cb26b971cec472c0efd04190646323a4",
   "columns": [
    "Product[Color]",
    "[q]"
@@ -253,7 +265,7 @@
   ]
  },
  "tables-intersect-cities": {
-  "hash": "3d065ef971584aaa963f685d79b94474632b012a",
+  "hash": "58203ec772d953b20ad32cf3adf8b8efec9cadff",
   "columns": [
    "Customer[City]"
   ],
@@ -267,7 +279,7 @@
   ]
  },
  "tables-naturalinnerjoin-by-name": {
-  "hash": "cf2d7dd7347c406846a261a8b9686e4e3b6b9455",
+  "hash": "e7beeb50c31eaa3265c4e10c7e0e428c4d7dfce9",
   "columns": [
    "[k]",
    "[Category]",
@@ -292,7 +304,7 @@
   ]
  },
  "tables-naturalinnerjoin-numbers": {
-  "hash": "00644b547b9c5c140b808cc0ec2545137b49bc4f",
+  "hash": "1ce18428a05659e11eda9abf7e9ce0932af8223f",
   "columns": [
    "[k]",
    "[Name]"
@@ -308,11 +320,11 @@
    ],
    [
     2,
-    "Jersey"
+    "Cap"
    ],
    [
     2,
-    "Cap"
+    "Jersey"
    ],
    [
     3,
@@ -321,7 +333,7 @@
   ]
  },
  "tables-naturalleftouterjoin-by-name": {
-  "hash": "cb66b43bb476bdd882eb1781bb58fd7366edbf77",
+  "hash": "275f982c0a584b852fd2087cf608d4bfddef03ac",
   "columns": [
    "[k]",
    "[Category]",
@@ -351,7 +363,7 @@
   ]
  },
  "tables-naturalleftouterjoin-if-maxx-inline": {
-  "hash": "191282b1855947e790b3db5d821260801650cacd",
+  "hash": "0c6db7ed2e848067320f94ea90f6ced0246d78c2",
   "columns": [
    "[Name]"
   ],
@@ -368,7 +380,7 @@
   ]
  },
  "tables-naturalleftouterjoin-if-maxx-with-blanks": {
-  "hash": "b89c71e21156eba541e9e9dd2d8511be4f3ceab3",
+  "hash": "a8c2da25ba542d073cb3734499bca945ab4747dc",
   "columns": [
    "[Name]"
   ],
@@ -385,7 +397,7 @@
   ]
  },
  "tables-naturalleftouterjoin-maxx-with-blanks": {
-  "hash": "9ba8239413b55175cc9014c5e0762c76027c54c2",
+  "hash": "7cff12f08c8e0e86d75e12542fb1b4a5ff055579",
   "columns": [
    "[Name]"
   ],
@@ -402,15 +414,15 @@
   ]
  },
  "tables-naturalleftouterjoin-measure-if-maxx": {
-  "hash": "32450621c3c7595adbda17c48f76522417d55c4c",
+  "hash": "3c8f6809f898b6e316264132a40e29b1db6a91b8",
   "error": "Query (4, 79) An incompatible join column, ('<oii></oii>'[<oii>Name</oii>]) was detected. 'NATURALLEFTOUTERJOIN' doesn't support joins by using columns with different data types or lineage."
  },
  "tables-naturalleftouterjoin-measure-maxx": {
-  "hash": "a9f49f324a658cfd13c9477c469763b5204f1f96",
+  "hash": "294a06aa9094aafb762a9f73a173d3f46f051d9e",
   "error": "Query (4, 76) An incompatible join column, ('<oii></oii>'[<oii>Name</oii>]) was detected. 'NATURALLEFTOUTERJOIN' doesn't support joins by using columns with different data types or lineage."
  },
  "tables-order-by-measure-desc": {
-  "hash": "ff376e51ae39abd89125ec17f960b9bee66f5779",
+  "hash": "91f1d6f87f6126c49b7af40a0b236d12ecdb26db",
   "columns": [
    "Customer[Customer]",
    "[s]"
@@ -435,7 +447,7 @@
   ]
  },
  "tables-start-at-asc-decimal-measure": {
-  "hash": "327a9b4016553b2e3b369fb943a5526abf3e3c66",
+  "hash": "86c85738f1be14bc9300ab15853dd18debffb5bc",
   "columns": [
    "Product[Color]",
    "[s]"
@@ -452,7 +464,7 @@
   ]
  },
  "tables-start-at-before-first": {
-  "hash": "48932da0e28da661ea060566d1b5add770357c8f",
+  "hash": "1f3365d1197e687d6255b7871881156259ac724f",
   "columns": [
    "Product[Color]",
    "[s]"
@@ -473,7 +485,7 @@
   ]
  },
  "tables-start-at-desc-decimal-literal": {
-  "hash": "6bc34984dccf16fc880e33670002544cb2b95cc5",
+  "hash": "7a5fee3a881e66c1a98602b824737e09eb95a74f",
   "columns": [
    "Product[Color]",
    "[s]"
@@ -490,7 +502,7 @@
   ]
  },
  "tables-start-at-desc-double-measure": {
-  "hash": "246b1266d37b73e83f1502de815bf0e0056a1129",
+  "hash": "6ed9d9c807056a80832800f688e64a7e6adf83b4",
   "columns": [
    "Product[Color]",
    "[s]"
@@ -503,11 +515,15 @@
    [
     "Blue",
     180.5
+   ],
+   [
+    null,
+    0.5
    ]
   ]
  },
  "tables-start-at-desc-integer-measure": {
-  "hash": "cfc806b8f3ef660209e28a6aac0f42ad8aad4b11",
+  "hash": "8290a9f61a799c794334ff4d2fc3fa366b152431",
   "columns": [
    "Product[Color]",
    "[q]"
@@ -524,7 +540,7 @@
   ]
  },
  "tables-start-at-desc-model-column": {
-  "hash": "51b42f77a05ff9410c3fb6da1de61fc5ac142e0f",
+  "hash": "62ab7348d19c0b613b2ce5edffa0c43190453025",
   "columns": [
    "Product[Price]"
   ],
@@ -540,11 +556,14 @@
    ],
    [
     20.0
+   ],
+   [
+    null
    ]
   ]
  },
  "tables-start-at-descending": {
-  "hash": "d9ab401459096d8400697296973c424f3fb745e0",
+  "hash": "a56764ced14409e298d0a6f9254d6f4270f034b0",
   "columns": [
    "Product[Color]",
    "[s]"
@@ -557,18 +576,21 @@
   ]
  },
  "tables-start-at-text-descending": {
-  "hash": "b66c48ed308fbc1c562fbf314861faf3262dd31a",
+  "hash": "4edf3db213de2f6d4be24caa234b6ca7b6fe2abe",
   "columns": [
    "Product[Name]"
   ],
   "rows": [
    [
     "Cap"
+   ],
+   [
+    null
    ]
   ]
  },
  "tables-start-at-two-columns": {
-  "hash": "83265101aa484fa17d46d5aae6a071a5d371fe76",
+  "hash": "b7238e443b0f82978f21f1060f7d4f340d945ccb",
   "columns": [
    "Product[Color]",
    "Customer[City]",
@@ -603,7 +625,7 @@
   ]
  },
  "tables-substitutewithindex": {
-  "hash": "49ec21c6269d18a7a361f53febd7f95f23c69ae2",
+  "hash": "ba43ad7cb7664c329bc751a15b96e6cc9f7853d9",
   "columns": [
    "[s]",
    "[i]"
@@ -611,16 +633,16 @@
   "rows": [
    [
     5600.0,
-    1
+    2
    ],
    [
     530.0,
-    2
+    3
    ]
   ]
  },
  "tables-summarize-all-keeps-group-rows": {
-  "hash": "e3d575e10ca1d93349468925d55e864cb5633807",
+  "hash": "4f55b8922d13f24b9524efe8a2cdb4a8671ac189",
   "columns": [
    "Product[Color]",
    "[s]",
@@ -645,7 +667,7 @@
   ]
  },
  "tables-summarize-expression-per-group": {
-  "hash": "488131b2f2095462dc336ebf3347dcd141c73964",
+  "hash": "6e35ec925328fa21fc1497e7220dd385a168217e",
   "columns": [
    "Product[Color]",
    "[q]"
@@ -656,17 +678,17 @@
     11
    ],
    [
-    "Black",
-    2
-   ],
-   [
     "Blue",
     9
+   ],
+   [
+    "Black",
+    2
    ]
   ]
  },
  "tables-summarize-rollup-filter-replaces-year": {
-  "hash": "61620bf8649ae66a95396e1665cddfd2d9c2df03",
+  "hash": "a39768fae3be9638b4ccdcc1642f9a9e5197e461",
   "columns": [
    "Date[Year]",
    "[y2024]"
@@ -687,7 +709,7 @@
   ]
  },
  "tables-summarize-rollup-issubtotal": {
-  "hash": "1c7feb3ce9ee74fada591b84899aba25bc227ac5",
+  "hash": "de6fdcacffe3b7164c5ec6424b8a2b68e94446cb",
   "columns": [
    "Category[Category]",
    "Product[Name]",
@@ -697,16 +719,9 @@
   ],
   "rows": [
    [
-    "Bikes",
-    "Road Bike",
-    4000.0,
-    false,
-    false
-   ],
-   [
-    "Bikes",
-    "Mountain Bike",
-    1600.0,
+    "Clothing",
+    "Cap",
+    180.0,
     false,
     false
    ],
@@ -718,9 +733,16 @@
     false
    ],
    [
-    "Clothing",
-    "Cap",
-    180.0,
+    "Bikes",
+    "Road Bike",
+    4000.0,
+    false,
+    false
+   ],
+   [
+    "Bikes",
+    "Mountain Bike",
+    1600.0,
     false,
     false
    ],
@@ -748,7 +770,7 @@
   ]
  },
  "tables-topn-products-by-sales": {
-  "hash": "4b109ebf200eda850f12d00a56c0ea780c1e4674",
+  "hash": "467af7fb3e30028b2ccb2d7d4e2f8326339d70a4",
   "columns": [
    "Product[Name]"
   ],
@@ -762,7 +784,7 @@
   ]
  },
  "tables-topn-ties-table-constructor": {
-  "hash": "965fd584b0e62751eb2a4585c72fc90e6040e6be",
+  "hash": "cf67b61bf685c78ecc259143b7200c87298ae6aa",
   "columns": [
    "[Value1]",
    "[Value2]"
@@ -779,41 +801,15 @@
   ]
  },
  "tables-topnskip-ascending": {
-  "hash": "8eeebfe5e7724ddec0a30bd149189d1b35d00e4e",
-  "columns": [
-   "[Name]",
-   "[Price]"
-  ],
-  "rows": [
-   [
-    "Jersey",
-    50.0
-   ],
-   [
-    "Helmet",
-    60.0
-   ]
-  ]
+  "hash": "89e397fc94b6c433276b1113294ec3c0bea13122",
+  "error": "Query cannot be executed as attribute hierarchy for the '<oii>Price (67)</oii>' column is not processed."
  },
  "tables-topnskip-descending": {
-  "hash": "ec4269f2b27818f5866f604e0a61154de23cdd5a",
-  "columns": [
-   "[Name]",
-   "[Price]"
-  ],
-  "rows": [
-   [
-    "Mountain Bike",
-    800.0
-   ],
-   [
-    "Helmet",
-    60.0
-   ]
-  ]
+  "hash": "f568c024959a86e879c4406179429a85d5ddcc85",
+  "error": "Query cannot be executed as attribute hierarchy for the '<oii>Price (67)</oii>' column is not processed."
  },
  "tables-union-constants": {
-  "hash": "d9afada66b44c571f38e2809f0d116beb95d880b",
+  "hash": "48d1dac11809afd76855f3334ca1180f936d12ca",
   "columns": [
    "[Value]"
   ],
@@ -827,7 +823,7 @@
   ]
  },
  "tables-var-returns-table-variable": {
-  "hash": "73df800a66965253c3a81d79172b77ad04c46f11",
+  "hash": "d12cca92156c4fcd4fea65e821b4f5eee4c02d8e",
   "columns": [
    "[n]",
    "[s]"

@@ -1,6 +1,6 @@
 {
  "adv-info-calcdependency-sales-usd": {
-  "hash": "3936159ca78c1f2d85942a23a2dbecb5e713e54d",
+  "hash": "a537c1829dfc07d7bf2cc44e4d1214b4794dee4d",
   "columns": [
    "[ObjectType]",
    "[Table]",
@@ -133,7 +133,7 @@
   ]
  },
  "adv-info-calculation-items": {
-  "hash": "23e29338aee7e660229476f4ece225611b00f35b",
+  "hash": "ff2456f07bfd0134eb83ca607c4d1bc7ea448e6a",
   "columns": [
    "[Ordinal]",
    "[Item]",
@@ -173,7 +173,7 @@
   ]
  },
  "adv-info-calculation-items-referencing-items": {
-  "hash": "c703044b76cd995bb2a30b719cc73669f6d4d634",
+  "hash": "37cd53178a93e458611efc1a1cc4a7e5d06e2d4c",
   "columns": [
    "[Item]"
   ],
@@ -184,7 +184,7 @@
   ]
  },
  "adv-info-columns-boolean": {
-  "hash": "bf9f12fe2609272bc4eca89526d326a50717d049",
+  "hash": "582ff92d63b93c056bf021fa803edfbccd69e6bc",
   "columns": [
    "[Table]",
    "[Column]"
@@ -197,42 +197,17 @@
   ]
  },
  "adv-info-columns-calculated": {
-  "hash": "911efd4a1f8d0035f3ad8710998dbb6dfc2b6ecd",
+  "hash": "fe50d77ea25d081ac9b8fff4edc79903eb11a9ef",
   "columns": [
    "[Table]",
    "[Column]",
    "[DataType]",
    "[Expression]"
   ],
-  "rows": [
-   [
-    "Customer",
-    "First Order",
-    9,
-    "CALCULATE(MIN(Sales[Order Date]))"
-   ],
-   [
-    "Product",
-    "Category",
-    2,
-    "RELATED(Category[Category])"
-   ],
-   [
-    "Product",
-    "Price Band",
-    2,
-    "SWITCH(TRUE(), Product[Unit Price] >= 1000, \"Premium\", Product[Unit Price] >= 100, \"Mid\", \"Budget\")"
-   ],
-   [
-    "Sales",
-    "Line Amount",
-    8,
-    "Sales[Quantity] * Sales[Net Price]"
-   ]
-  ]
+  "rows": []
  },
  "adv-info-columns-shared-names": {
-  "hash": "27a2e6f36673a9726b9e3876cf9ebf2764c8e909",
+  "hash": "f980908ffc57307f4d4a052e1b6950462521f448",
   "columns": [
    "[Name]",
    "[Tables]",
@@ -243,11 +218,6 @@
     "AccountKey",
     2,
     "Account,AccountCustomer"
-   ],
-   [
-    "Category",
-    2,
-    "Category,Product"
    ],
    [
     "CategoryKey",
@@ -297,7 +267,7 @@
   ]
  },
  "adv-info-columns-sort-by": {
-  "hash": "4299802457c6df04263c0abdf2a7ad456b1641d3",
+  "hash": "474cbbebc856399d3c105b2b87ec293808362b2b",
   "columns": [
    "[Table]",
    "[Name]",
@@ -332,7 +302,7 @@
   ]
  },
  "adv-info-dependencies-basket": {
-  "hash": "e60eb29868b4439a5beb4695fbd24d7375976b70",
+  "hash": "ca7bab709b61c349560324e3a748545b20b68b43",
   "columns": [
    "[ObjectType]",
    "[Table]",
@@ -361,7 +331,7 @@
   ]
  },
  "adv-info-dependencies-cross-table-measures": {
-  "hash": "435898ec2b6bf464c4dc48cba71acd2ae56ea8a5",
+  "hash": "c74d7550efe0fb4effe65addd559e5118fef1ff8",
   "columns": [
    "[ObjectType]",
    "[Table]",
@@ -373,14 +343,6 @@
   "rows": [
    [
     "MEASURE",
-    "Budget",
-    "Budget Allocated to Product",
-    "MEASURE",
-    "Sales",
-    "Sales Amount"
-   ],
-   [
-    "MEASURE",
     "Sales",
     "Sales USD",
     "MEASURE",
@@ -390,7 +352,7 @@
   ]
  },
  "adv-info-dependencies-most-referenced": {
-  "hash": "495b9bb0838d9ea64e75b2a9b2695280390938f3",
+  "hash": "9c0cc816930d3697c4fab49e2c470af522bc9120",
   "columns": [
    "[REFERENCED_OBJECT]",
    "[Users]"
@@ -398,11 +360,11 @@
   "rows": [
    [
     "Sales Amount",
-    61
+    60
    ],
    [
     "Budget Amount",
-    5
+    3
    ],
    [
     "Margin",
@@ -411,7 +373,7 @@
   ]
  },
  "adv-info-field-parameter": {
-  "hash": "3966915ecb6360fc9e3c79b7557d8ccc4f8ab87c",
+  "hash": "8a510d8db2a0ec6982ad4ccf64ad07c4f6fedd49",
   "columns": [
    "[Name]",
    "[Type]",
@@ -444,7 +406,7 @@
   ]
  },
  "adv-info-field-parameter-partition": {
-  "hash": "49cdf6dc7075cd8a43337dd637575d459121f3ef",
+  "hash": "a6f08a39dea9423b4d90cdb6f9de417573178be5",
   "columns": [
    "[Partition]",
    "[Type]",
@@ -459,7 +421,7 @@
   ]
  },
  "adv-info-info-under-role": {
-  "hash": "734a17b781ceb97533c2108330942c0689a15dea",
+  "hash": "7efbfda9f684c7e89f0e3a4b86000d3fb47d0782",
   "columns": [
    "[Name]"
   ],
@@ -480,15 +442,12 @@
     "CustomerKey"
    ],
    [
-    "First Order"
-   ],
-   [
     "Gender"
    ]
   ]
  },
  "adv-info-measures-multiline": {
-  "hash": "6707238db6dc50d05d2cd7a468b450c34d227c1e",
+  "hash": "dc2cfa33c2ab2202b3caeb3bffe90958e1c24940",
   "columns": [
    "[Measure]"
   ],
@@ -515,9 +474,6 @@
     "Customers New Sales"
    ],
    [
-    "Customers New Static"
-   ],
-   [
     "Customers Recovered 90d"
    ],
    [
@@ -532,7 +488,7 @@
   ]
  },
  "adv-info-measures-per-table": {
-  "hash": "d31a61698affe41e3d2613b5114da17de11016f1",
+  "hash": "d5f3d408a366a798fec47dca3cf6b8e4d8f914a5",
   "columns": [
    "[Table]",
    "[Measures]"
@@ -544,11 +500,11 @@
    ],
    [
     "Budget",
-    6
+    4
    ],
    [
     "Customer",
-    3
+    2
    ],
    [
     "ExchangeRate",
@@ -565,7 +521,7 @@
   ]
  },
  "adv-info-measures-time-intelligence-functions": {
-  "hash": "bc34a4dacfc39aa07d238f2db202d3783303d008",
+  "hash": "37a218fdefe3614256d1c2269928f7c97262ee7e",
   "columns": [
    "[Fn]",
    "[Measures]"
@@ -602,7 +558,7 @@
   ]
  },
  "adv-info-measures-userelationship": {
-  "hash": "6313162ee2e52d0a53f2d3c1145e0484e7af0ca4",
+  "hash": "7fa7b1cbcc7056a3f804f1a3943d288543b9dbf4",
   "columns": [
    "[Measure]",
    "[e]",
@@ -652,7 +608,7 @@
   ]
  },
  "adv-info-measures-window-functions": {
-  "hash": "27af03a74afd6e0ee68492a04fba213d06f145d4",
+  "hash": "61353bedbb54391a3d7595c277c89840784a035b",
   "columns": [
    "[Measure]"
   ],
@@ -675,7 +631,7 @@
   ]
  },
  "adv-info-relationships": {
-  "hash": "2ce9cac8b4443c49f8bc38a8f8751ff6b3194af9",
+  "hash": "d70b8668fd08822be8878e2936de2142b42bb5c3",
   "columns": [
    "[Name]",
    "[IsActive]",
@@ -708,7 +664,7 @@
   ]
  },
  "adv-info-relationships-degree": {
-  "hash": "274fd3942030a821af8eaf79665b668e1cc65666",
+  "hash": "74602c9171315c1de22d9851fca13194e38322e4",
   "columns": [
    "[Table]",
    "[Degree]"
@@ -769,7 +725,7 @@
   ]
  },
  "adv-info-roles": {
-  "hash": "018f1e793d6ea02436d721cf9ed3309d690dcfc4",
+  "hash": "4eb5e13c6c4c8b92e37283bab0aa9f6f6e1c6a16",
   "columns": [
    "[Role]",
    "[Filter]"
@@ -786,7 +742,7 @@
   ]
  },
  "adv-info-tables": {
-  "hash": "ac788823496c5f564cb33f25246a4392b6aa9f84",
+  "hash": "8851c3d97c7e4f7dafe88d6fc66c43491003aa43",
   "columns": [
    "[Name]",
    "[DataCategory]",
@@ -876,7 +832,7 @@
   ]
  },
  "adv-info-tables-columns-measures": {
-  "hash": "b6902879708a2d329980dff157eeeae931766efa",
+  "hash": "7b90fb7d2a83166a2be182e5f3abb4029eca3195",
   "columns": [
    "[Table]",
    "[Columns]",
@@ -896,7 +852,7 @@
    [
     "Budget",
     3,
-    6
+    4
    ],
    [
     "Category",
@@ -910,8 +866,8 @@
    ],
    [
     "Customer",
-    7,
-    3
+    6,
+    2
    ],
    [
     "Date",
@@ -940,12 +896,12 @@
    ],
    [
     "Product",
-    9,
+    7,
     null
    ],
    [
     "Sales",
-    12,
+    11,
     88
    ],
    [
@@ -966,7 +922,7 @@
   ]
  },
  "adv-info-view-measures-in-summarizecolumns": {
-  "hash": "34d8af6ef1af6144187c740dbc5f0fc2b3962251",
+  "hash": "07401b24ad4da27df83e411f49ac39d40c36437b",
   "columns": [
    "Category[Category]",
    "[Sales]",
@@ -974,23 +930,28 @@
   ],
   "rows": [
    [
+    null,
+    null,
+    88
+   ],
+   [
     "Accessories",
-    191652.88000000003,
+    191652.88,
     88
    ],
    [
     "Bikes",
-    1913841.8799999978,
+    1913841.8799999985,
     88
    ],
    [
     "Clothing",
-    266314.7900000005,
+    266314.7900000003,
     88
    ],
    [
     "Components",
-    992038.0799999993,
+    992038.08,
     88
    ]
   ]

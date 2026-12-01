@@ -1,26 +1,26 @@
 {
  "ols-hidden-column-as-filter": {
-  "hash": "0351296cfd33af808c03c6bbd8b5457050ec199f",
+  "hash": "cfe44f26d885f3ea12e2528297ffc9828e04fc06",
   "error": "Query (4, 51) Column '<oii>Price</oii>' in table '<oii>Product</oii>' cannot be found or may not be used in this expression."
  },
  "ols-hidden-column-define-measure": {
-  "hash": "8915d4cb5ed154bcb667992710e37ca2b8bc2f7a",
+  "hash": "cb8545c6601545d11da924f5cf67e8afbae8fb15",
   "error": "Query (4, 39) Column '<oii>Price</oii>' in table '<oii>Product</oii>' cannot be found or may not be used in this expression."
  },
  "ols-hidden-column-in-row-context": {
-  "hash": "74c96078cb4c6b819db9b2465d3ca84232d50832",
+  "hash": "ad2cbceaedc0353ff06130710d82f80bcc254450",
   "error": "Query (4, 33) Column '<oii>Price</oii>' in table '<oii>Product</oii>' cannot be found or may not be used in this expression."
  },
  "ols-hidden-column-named": {
-  "hash": "aa257572eaf380ee26f18d84e5b718259daea25f",
+  "hash": "8cad3f07077fbf669c1cd0b92a6fb359f4fd82ef",
   "error": "Query (4, 23) Column '<oii>Price</oii>' in table '<oii>Product</oii>' cannot be found or may not be used in this expression."
  },
  "ols-hidden-table-named": {
-  "hash": "68147eb603c91aa03471f7c44d9742d72582740a",
+  "hash": "ac1119607eb5aa4de0940d23bf4d068b7c5945bd",
   "error": "Query (4, 29) Failed to resolve name '<ccon>Returns</ccon>'. It is not a valid table, variable, or function name."
  },
  "ols-hidden-table-others-unaffected": {
-  "hash": "710af13a41b576eaed0c992a3f5b204c2840a94e",
+  "hash": "b14cde6e1bb96c38da923d98ba4148e6ce798089",
   "columns": [
    "Product[Name]",
    "Date[Year]",
@@ -70,7 +70,7 @@
   ]
  },
  "ols-iterate-table-with-hidden-column": {
-  "hash": "c7f87ddab702b36d3e96d7b07e91f580181b4314",
+  "hash": "493d42879d15706455c5813394ee53a0bc09fd58",
   "columns": [
    "[n]",
    "[x]"
@@ -83,19 +83,19 @@
   ]
  },
  "ols-model-measure-of-hidden-table": {
-  "hash": "2ca3f351fd50e1aac7dc17f97ed8ceab48a59475",
+  "hash": "e02ded0212b5b052066e139613e4e5cb564b14a3",
   "error": "Query (4, 19) The value for '<oii>Returned</oii>' cannot be determined. Either the column doesn't exist, or there is no current row for this column."
  },
  "ols-model-measure-over-hidden-column": {
-  "hash": "5d86d4e499d9bbf3704764cf69cc20db872c2a8d",
+  "hash": "cd053c545d4f47639aeb2c4e03113be3049d1cdd",
   "error": "Query (4, 19) The value for '<oii>Avg Price</oii>' cannot be determined. Either the column doesn't exist, or there is no current row for this column."
  },
  "ols-roles-mixing-row-and-object-security": {
-  "hash": "c945624b88d244f6fe769233379e6efd46f8c844",
+  "hash": "a106630ef3849c0f1ee7874f1e44f22842ce064a",
   "error": "The combination of active roles results in a dynamic security configuration that is currently not supported. Please contact the administrator of the database to resolve this issue."
  },
  "ols-row-and-object-security-one-role": {
-  "hash": "5981b8dbcce75cbbe04643a2c7d38ff823a4d76c",
+  "hash": "49439ba3b5b81be124a0f35307516fc1d4495c00",
   "columns": [
    "Customer[City]",
    "Product[Color]",
@@ -120,11 +120,11 @@
   ]
  },
  "ols-row-and-object-security-one-role-hidden": {
-  "hash": "712130ce4205b198a5cf997bd175c3749dcc4025",
+  "hash": "78133c818c03b6dc85da0aaab36ac24ca939e2b9",
   "error": "Query (4, 23) Column '<oii>Price</oii>' in table '<oii>Product</oii>' cannot be found or may not be used in this expression."
  },
  "ols-two-roles-each-hiding-something": {
-  "hash": "cd54698ef500ce1a1a5e6f8fe44ae36bb99cde4d",
+  "hash": "7f345cd379f89c7b1a520d18ba1e2b44455807f2",
   "columns": [
    "[p]",
    "[r]"
@@ -137,7 +137,7 @@
   ]
  },
  "ols-two-roles-visible-only": {
-  "hash": "951cf6fba2436faa03215fef29635c85d630fb3c",
+  "hash": "79d4d893b564e5c90571ee5a5402dd54cdb832b8",
   "columns": [
    "[s]",
    "[n]"
@@ -150,7 +150,7 @@
   ]
  },
  "ols-visible-columns-of-a-secured-table": {
-  "hash": "d189f40d35ba71f9432af2c334b61362e43920a8",
+  "hash": "4616f8c6aebb2e7a3f4326c4738cb94502e1361d",
   "columns": [
    "Product[Color]",
    "[s]",
@@ -175,28 +175,25 @@
   ]
  },
  "ols-whole-table-with-hidden-column": {
-  "hash": "a7c3ab4068f674f8f905efdab898ccac689a6067",
+  "hash": "c6562c1ebbd78f5ec682f9cbc4a70a9a3cb6c15f",
   "columns": [
    "Product[ProductKey]",
    "Product[Name]",
    "Product[Color]",
-   "Product[CategoryKey]",
-   "Product[PriceBand]"
+   "Product[CategoryKey]"
   ],
   "rows": [
    [
     1,
     "Road Bike",
     "Red",
-    1,
-    "High"
+    1
    ],
    [
     2,
     "Mountain Bike",
     "Black",
-    1,
-    "High"
+    1
    ]
   ]
  }

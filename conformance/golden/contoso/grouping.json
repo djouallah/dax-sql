@@ -1,6 +1,6 @@
 {
  "grouping-auto-exist-filters-group-by-name": {
-  "hash": "4196bf6d529100302c49dbbe44fbe89864d899f5",
+  "hash": "b4afd601552e2b6426fda8d5e536e7c98bbfb25d",
   "columns": [
    "Product[Name]",
    "[s]",
@@ -15,7 +15,7 @@
   ]
  },
  "grouping-auto-exist-filters-no-groups": {
-  "hash": "b589b93313a700530a8ed4039bc78915bf5c6330",
+  "hash": "217f7c501a33cc67fafb6d57d11e5dc8fd6bb5bf",
   "columns": [
    "[s]",
    "[nocolor]"
@@ -28,7 +28,7 @@
   ]
  },
  "grouping-by-category-snowflake": {
-  "hash": "cce7574f9305036b10d118ffbc5bd600c400f8f2",
+  "hash": "dae8d204342946a692c32335e9e395d7e9fea950",
   "columns": [
    "Category[Category]",
    "[s]"
@@ -45,7 +45,7 @@
   ]
  },
  "grouping-by-color": {
-  "hash": "6e0772abd7a53088f8636886802adfb5e541d9e1",
+  "hash": "927235e15571b7ab6798c3d82802124a457bdcf2",
   "columns": [
    "Product[Color]",
    "[s]"
@@ -56,17 +56,17 @@
     4350.0
    ],
    [
-    "Black",
-    1600.0
-   ],
-   [
     "Blue",
     180.0
+   ],
+   [
+    "Black",
+    1600.0
    ]
   ]
  },
  "grouping-city-by-year": {
-  "hash": "017537dd5f074f74479bf098833351264efd7c2c",
+  "hash": "464c1c96b51e4632b0f133434ccddeb6c3737afe",
   "columns": [
    "Customer[City]",
    "Date[Year]",
@@ -89,19 +89,19 @@
     3100.0
    ],
    [
-    "London",
-    2024,
-    1000.0
-   ],
-   [
     "Rome",
     2024,
     20.0
+   ],
+   [
+    "London",
+    2024,
+    1000.0
    ]
   ]
  },
  "grouping-constant-filtered-city-drops-blank-row": {
-  "hash": "3237ede12bd4de2ec22391b478dc50369e93f17b",
+  "hash": "afc3ab43f8a2d8e0adb3db0698603f2d6167f18a",
   "columns": [
    "Customer[Customer]",
    "[one]"
@@ -118,7 +118,7 @@
   ]
  },
  "grouping-constant-keeps-every-customer": {
-  "hash": "ce7c5117541e52533aa49b6acb0c5e2bf7b646c7",
+  "hash": "a8c42c6ad3df809a8badcc73521088a7b7b04ce3",
   "columns": [
    "Customer[Customer]",
    "[s]",
@@ -136,24 +136,29 @@
     1
    ],
    [
-    "Chloe",
-    2260.0,
+    "Erin",
+    20.0,
     1
    ],
    [
-    "Erin",
-    20.0,
+    "Chloe",
+    2260.0,
     1
    ],
    [
     "Dan",
     null,
     1
+   ],
+   [
+    null,
+    null,
+    1
    ]
   ]
  },
  "grouping-filter-table-and-ignore": {
-  "hash": "c92252de45d594b5016b15d8944e4dd8013a2ba2",
+  "hash": "ea752eb8b4ef349322a993a73363d6fc5260703b",
   "columns": [
    "Product[Color]",
    "[s]",
@@ -173,7 +178,7 @@
   ]
  },
  "grouping-measure-alone": {
-  "hash": "e731b2fecda53303b3dd617728f33153924d3d82",
+  "hash": "f218bba5cb6e76b49a2f36acc9c42b3a51de7bfb",
   "columns": [
    "[s]"
   ],
@@ -184,7 +189,7 @@
   ]
  },
  "grouping-never-blank-expressions-keep-all-cities": {
-  "hash": "9d555983c836f6b947391f3d79bed297b280dead",
+  "hash": "9cb8c7f6080eeb3dae8a0c12b327e12650bc4f9e",
   "columns": [
    "Customer[City]",
    "[f]",
@@ -194,11 +199,25 @@
   ],
   "rows": [
    [
+    "Berlin",
+    true,
+    true,
+    false,
+    null
+   ],
+   [
     "Paris",
     true,
     true,
     false,
     4260.0
+   ],
+   [
+    "Rome",
+    true,
+    true,
+    false,
+    20.0
    ],
    [
     "London",
@@ -208,23 +227,16 @@
     1850.0
    ],
    [
-    "Berlin",
+    null,
     true,
     true,
     false,
     null
-   ],
-   [
-    "Rome",
-    true,
-    true,
-    false,
-    20.0
    ]
   ]
  },
  "grouping-rollupaddissubtotal-isinscope": {
-  "hash": "b36461b966005b9eef893d2ababd5e13c55c1937",
+  "hash": "ea0ce58cd13513f7d5dc5946188c7a14bc16e592",
   "columns": [
    "Product[Color]",
    "[IsTotal]",
@@ -239,15 +251,21 @@
     "color"
    ],
    [
+    "Blue",
+    false,
+    180.0,
+    "color"
+   ],
+   [
     "Black",
     false,
     1600.0,
     "color"
    ],
    [
-    "Blue",
+    null,
     false,
-    180.0,
+    null,
     "color"
    ],
    [
@@ -259,7 +277,7 @@
   ]
  },
  "grouping-two-rollupaddissubtotal-axes": {
-  "hash": "67ffb91dbfce70a823f4feade4679a8aca74c1e0",
+  "hash": "6536b9eaeffd6726dae85baabb278127a92169e5",
   "columns": [
    "Category[Category]",
    "Date[Year]",

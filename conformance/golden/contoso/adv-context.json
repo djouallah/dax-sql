@@ -1,6 +1,6 @@
 {
  "adv-ctx-addcolumns-summarize-vs-summarizecolumns-total": {
-  "hash": "7788be119b1a07890a77c83de37025d10376b0f4",
+  "hash": "e40b70aa9b8bd2337e58d2eb160905363ced1c28",
   "columns": [
    "Product[Color]",
    "[Addcolumns]",
@@ -29,7 +29,7 @@
   ]
  },
  "adv-ctx-all-foreign-key-column-keeps-dimension": {
-  "hash": "fbe78573f7f4a2eaa5812fec264e0a68d4da9fec",
+  "hash": "8a3852e5a79ed56949edd6678e30c3b9afab50f8",
   "columns": [
    "Product[Color]",
    "[All Key]",
@@ -37,6 +37,12 @@
    "[All Sales]"
   ],
   "rows": [
+   [
+    null,
+    null,
+    null,
+    6130.0
+   ],
    [
     "Black",
     1600.0,
@@ -58,7 +64,7 @@
   ]
  },
  "adv-ctx-allexcept-fact-keeps-dimension": {
-  "hash": "124ef4bcc20b210893e1780c6767f2f8cd8f7077",
+  "hash": "11f3bc6aa98d615acbadb81f0a600aa19d9d43a0",
   "columns": [
    "Customer[City]",
    "Product[Color]",
@@ -66,6 +72,12 @@
    "[City Only]"
   ],
   "rows": [
+   [
+    "London",
+    null,
+    null,
+    1850.0
+   ],
    [
     "London",
     "Black",
@@ -86,6 +98,12 @@
    ],
    [
     "Paris",
+    null,
+    null,
+    4260.0
+   ],
+   [
+    "Paris",
     "Black",
     800.0,
     4260.0
@@ -101,6 +119,12 @@
     "Red",
     3300.0,
     4260.0
+   ],
+   [
+    "Rome",
+    null,
+    null,
+    20.0
    ],
    [
     "Rome",
@@ -123,7 +147,7 @@
   ]
  },
  "adv-ctx-allexcept-vs-all-values": {
-  "hash": "03b3213ccd238000b17ccea1f081a0eb59c41695",
+  "hash": "2ea73e652699f5317b248a06a4d43bcf6da06008",
   "columns": [
    "Category[Category]",
    "[Allexcept]",
@@ -131,6 +155,12 @@
    "[Removefilters Values]"
   ],
   "rows": [
+   [
+    null,
+    6130.0,
+    null,
+    null
+   ],
    [
     "Accessories",
     6130.0,
@@ -152,7 +182,7 @@
   ]
  },
  "adv-ctx-allselected-calcgroup-inner-item": {
-  "hash": "222ad26c074fbfdbc1fbdbcdeb3d0d43a6b1bd51",
+  "hash": "a46ac423224ff5ee22dfe5e9851972e6f255c164",
   "columns": [
    "[inner x1 then allselected]"
   ],
@@ -163,7 +193,7 @@
   ]
  },
  "adv-ctx-allselected-column-outer-calculatetable": {
-  "hash": "d10a02b5f9cf870a94e75a2d358667a6dc3732ca",
+  "hash": "01522db828fc772dd9fc7835cf7e4fe0143394e2",
   "columns": [
    "[sel]",
    "[allselected]",
@@ -178,7 +208,7 @@
   ]
  },
  "adv-ctx-allselected-nested-iterators": {
-  "hash": "79606e793a2134703420f8ef9e9402b862c680af",
+  "hash": "7b608628740f045d6ba4040c746f9c550a498fb8",
   "columns": [
    "[Nested]",
    "[Nested Column]",
@@ -186,21 +216,20 @@
   ],
   "rows": [
    [
-    55170.0,
-    18390.0,
-    18390.0
+    98080.0,
+    24520.0,
+    24520.0
    ]
   ]
  },
  "adv-ctx-allselected-shadow-filter-all-table": {
-  "hash": "75ad901f1cd465cfa3db94586ea721f27af46490",
+  "hash": "4516d7739b074c764ff8f69d7b62d5665beabbad",
   "columns": [
    "Product[ProductKey]",
    "Product[Name]",
    "Product[Color]",
    "Product[CategoryKey]",
    "Product[Price]",
-   "Product[PriceBand]",
    "[Allselected]",
    "[All]",
    "[Allselected Sales]"
@@ -212,7 +241,6 @@
     "Red",
     1,
     1000.0,
-    "High",
     3,
     5,
     5600.0
@@ -223,7 +251,6 @@
     "Black",
     1,
     800.0,
-    "High",
     3,
     5,
     5600.0
@@ -234,7 +261,6 @@
     "Black",
     3,
     60.0,
-    "Low",
     3,
     5,
     5600.0
@@ -242,7 +268,7 @@
   ]
  },
  "adv-ctx-allselected-summarizecolumns-filter": {
-  "hash": "d4345d030257bde5799205c75d1b8580982939f0",
+  "hash": "3acbcc7eba8759547296532c052f29c86308ac6d",
   "columns": [
    "[sel]",
    "[allselected]"
@@ -255,7 +281,7 @@
   ]
  },
  "adv-ctx-allselected-summarizecolumns-filter-other-table": {
-  "hash": "932b48a96566b768a850dd6bf444cd71850b927a",
+  "hash": "935fe68ec7739aa03812a0dc8a6210e3bb8f2b9a",
   "columns": [
    "Product[Color]",
    "[Sales]",
@@ -264,6 +290,13 @@
    "[Selected Cities]"
   ],
   "rows": [
+   [
+    null,
+    null,
+    4260.0,
+    null,
+    null
+   ],
    [
     "Black",
     800.0,
@@ -288,7 +321,7 @@
   ]
  },
  "adv-ctx-allselected-under-calculatetable-and-iterator": {
-  "hash": "b42202fba392ce0520da5050ddcf20fed6e79cc2",
+  "hash": "55df693a480063f932fc7b0524edb7518523bd9a",
   "columns": [
    "Product[Color]",
    "[Sales]",
@@ -296,6 +329,12 @@
    "[Allselected All]"
   ],
   "rows": [
+   [
+    null,
+    null,
+    4120.0,
+    4120.0
+   ],
    [
     "Black",
     800.0,
@@ -317,7 +356,7 @@
   ]
  },
  "adv-ctx-ambiguous-path-crossfilter-returns": {
-  "hash": "e17af6a17be81a19fcbe384c59d82567ce1edd60",
+  "hash": "0c170318510bf023c081c98c1e202d577ec39ba9",
   "columns": [
    "Date[Year]",
    "[Plain]",
@@ -340,7 +379,7 @@
   ]
  },
  "adv-ctx-auto-exist-grouping-and-filter": {
-  "hash": "6e0c5e5abc7b9a272cbb3fbcb40f983d9070716a",
+  "hash": "177a791096f0510af8a91142302400ef76e79f6e",
   "columns": [
    "Product[Name]",
    "[Sales]",
@@ -369,7 +408,7 @@
   ]
  },
  "adv-ctx-auto-exist-merged-filters-all-color": {
-  "hash": "3ac51fd02105a23c7559e7aee771037884608019",
+  "hash": "b80e1aa2dc1d563b2e307409f5de0936e670543e",
   "columns": [
    "Category[Category]",
    "[Sales]",
@@ -389,7 +428,7 @@
   ]
  },
  "adv-ctx-auto-exist-not-applied-calculatetable": {
-  "hash": "0d05ee43163359a2be4dcdd0e284fac57ec87607",
+  "hash": "d45c5b6a7b7c7424a1860efb26a6c89ffa8381ff",
   "columns": [
    "[Sales]",
    "[All Colors]"
@@ -402,11 +441,11 @@
   ]
  },
  "adv-ctx-boolean-filter-two-tables-error": {
-  "hash": "e95c8d40e789032841d353bdb608a44ab42c9521",
+  "hash": "ff0a5b88a9d272d83d4b830441f3292a2bdf7d11",
   "error": "Query (4, 62) The expression contains columns from multiple tables, but only columns from a single table can be used in a True/False expression that is used as a table filter expression."
  },
  "adv-ctx-boolean-overwrite-other-column-kept": {
-  "hash": "92a4feca337a0c86c1c088fdde3096a1740e5706",
+  "hash": "c8d7226359bd2e610ff04d97b40847d24b72c536",
   "columns": [
    "Product[Name]",
    "[Red]",
@@ -414,6 +453,12 @@
    "[All Colors]"
   ],
   "rows": [
+   [
+    null,
+    null,
+    null,
+    null
+   ],
    [
     "Cap",
     null,
@@ -447,13 +492,18 @@
   ]
  },
  "adv-ctx-boolean-two-columns-by-color": {
-  "hash": "c37e1c205354d7356a19476b760aae13493f9f66",
+  "hash": "306ad196cec6b607c6b6cee0a4b13ef83fac2df4",
   "columns": [
    "Product[Color]",
    "[Red Or Cheap]",
    "[Red Or Cheap Kept]"
   ],
   "rows": [
+   [
+    null,
+    4530.0,
+    null
+   ],
    [
     "Black",
     4530.0,
@@ -472,7 +522,7 @@
   ]
  },
  "adv-ctx-calcgroup-allselected-items": {
-  "hash": "095f1d9f2f3f11a79931f182f43969903021f6f2",
+  "hash": "728e0b73d73437f9af8eb193eb9d5e941edf3036",
   "columns": [
    "[Selected]",
    "[All Calc]",
@@ -489,7 +539,7 @@
   ]
  },
  "adv-ctx-calcgroup-filter-predicate-measure": {
-  "hash": "72df0426dc87fe630cd0a1d84efd1224f97fe0ed",
+  "hash": "52c47117e5db97caf806d812b07a17623255c469",
   "columns": [
    "[Plain]",
    "[Under x2]",
@@ -506,7 +556,7 @@
   ]
  },
  "adv-ctx-calcgroup-isfiltered-and-selectedvalue": {
-  "hash": "0e1743dda75616fc21d96f6a1c7025fb8c0fdc9b",
+  "hash": "fa4d0559e09eed87608acb2dca0511428c4c0db5",
   "columns": [
    "Scale[Scale]",
    "[Item]",
@@ -532,7 +582,7 @@
   ]
  },
  "adv-ctx-calcgroup-item-in-iterator-transition": {
-  "hash": "778fecc394cab35847b866b700d29b5d134f81a7",
+  "hash": "4b7eb9d8233d691db95ec8c4835ac04f09394451",
   "columns": [
    "Time Calc[Time Calc]",
    "[Quantity]",
@@ -562,7 +612,7 @@
   ]
  },
  "adv-ctx-calcgroup-nested-measure-plus1": {
-  "hash": "2991e074e974a01a31bb473b0e251123e5353014",
+  "hash": "1597b0e30d251dba9c836a5af9dab327f92ea869",
   "columns": [
    "Date[Year]",
    "[Rate]",
@@ -571,6 +621,13 @@
    "[Quantity Plus1]"
   ],
   "rows": [
+   [
+    null,
+    null,
+    1,
+    1,
+    1
+   ],
    [
     2023,
     0.125,
@@ -588,7 +645,7 @@
   ]
  },
  "adv-ctx-calcgroup-query-measure-sumx-inner": {
-  "hash": "71119dee7ddd1992985b1e54cd274dfb862e44ba",
+  "hash": "19ce8f19e03d3a4bf3fbcc7c68d62799f62841a0",
   "columns": [
    "[Plain]",
    "[Plus1]",
@@ -605,7 +662,7 @@
   ]
  },
  "adv-ctx-calcgroup-tenfold-under-scale": {
-  "hash": "cfe8330c9c02b9874e5b1da5bd29865932b28b12",
+  "hash": "10b83a9250ecf90850b70d4fc15552833d353f5b",
   "columns": [
    "[Tenfold Qty]",
    "[Tenfold Qty plus1]",
@@ -620,7 +677,7 @@
   ]
  },
  "adv-ctx-calcgroup-two-groups-grouped": {
-  "hash": "751ca2a19be741d55c4c08f7722b6c4bf1dfcb03",
+  "hash": "fc06f9dfb4defe32d8148c7ec24a93e61f1668d2",
   "columns": [
    "Time Calc[Time Calc]",
    "Scale[Scale]",
@@ -680,7 +737,7 @@
   ]
  },
  "adv-ctx-calcgroup-yoy-under-scale": {
-  "hash": "88a8a5197ed51a7ff800045c798cbdeb5d0989e7",
+  "hash": "88f9d9e5fde913f1f30a658f1b51814d0a8e9cc1",
   "columns": [
    "Date[Year]",
    "[YOY]",
@@ -688,6 +745,12 @@
    "[YOY plus1]"
   ],
   "rows": [
+   [
+    null,
+    null,
+    null,
+    1
+   ],
    [
     2023,
     2010.0,
@@ -703,7 +766,7 @@
   ]
  },
  "adv-ctx-calculate-table-filter-on-measure-rows": {
-  "hash": "c556d8c8380b5eac4d5400c5b17cee74921d234f",
+  "hash": "9b2adc1f283b023e84f10a07f32787695214fe5d",
   "columns": [
    "[Rows Over 100]",
    "[Rows Over 100 Column]",
@@ -720,7 +783,7 @@
   ]
  },
  "adv-ctx-crossfilter-both-two-hops-category": {
-  "hash": "1ea1722dee1f79357df6496ae290f9625e13a180",
+  "hash": "6ef53387fee4d927427075c104c1a7ff22704d1f",
   "columns": [
    "Customer[Customer]",
    "[Categories Plain]",
@@ -728,6 +791,12 @@
    "[Categories Two Hops]"
   ],
   "rows": [
+   [
+    null,
+    3,
+    3,
+    null
+   ],
    [
     "Alice",
     3,
@@ -761,7 +830,7 @@
   ]
  },
  "adv-ctx-crossjoin-transition-count-by-year": {
-  "hash": "8e1c21d2a210d95cbd4af6af6731bc32e77f70ee",
+  "hash": "a9145a16b71bf1757268bda69fcf63b4b9235cb7",
   "columns": [
    "Date[Year]",
    "[Color City Pairs]",
@@ -770,21 +839,27 @@
   ],
   "rows": [
    [
+    null,
+    null,
+    20,
+    null
+   ],
+   [
     2023,
     4,
-    12,
+    20,
     2010.0
    ],
    [
     2024,
     5,
-    12,
+    20,
     4120.0
    ]
   ]
  },
  "adv-ctx-date-key-filter-removes-date-filters": {
-  "hash": "b0eab5c9ab3dac523aeca5c2506fadd03bfc657f",
+  "hash": "1e190202a90aef4630f665b072fdf01dd6cde1a3",
   "columns": [
    "Date[Year]",
    "[Sales]",
@@ -793,6 +868,13 @@
    "[Key Filter Table]"
   ],
   "rows": [
+   [
+    null,
+    null,
+    4120.0,
+    null,
+    4120.0
+   ],
    [
     2023,
     2010.0,
@@ -810,13 +892,18 @@
   ]
  },
  "adv-ctx-date-key-keepfilters": {
-  "hash": "2fa0be6a59c8200124b0c5a2b8235a7e367be322",
+  "hash": "fb74756048f8ed3a05916c53c31415542a967758",
   "columns": [
    "Date[Year]",
    "[Kept]",
    "[Plain]"
   ],
   "rows": [
+   [
+    null,
+    null,
+    4230.0
+   ],
    [
     2023,
     110.0,
@@ -830,7 +917,7 @@
   ]
  },
  "adv-ctx-date-key-treatas-and-values": {
-  "hash": "596ee8fdb744e66b66486e87600aaf4d4f82bf92",
+  "hash": "ccdc7f940caa16acc2475ffb49396efaf3c61221",
   "columns": [
    "Date[Year]",
    "[Treatas]",
@@ -838,6 +925,12 @@
    "[Values]"
   ],
   "rows": [
+   [
+    null,
+    3000.0,
+    2050.0,
+    3000.0
+   ],
    [
     2023,
     3000.0,
@@ -853,7 +946,7 @@
   ]
  },
  "adv-ctx-date-month-filter-under-key-filter": {
-  "hash": "6bfa6ceb057b5b21b8f4e03e3153279562c3e403",
+  "hash": "ef82ea21f2245af62ee582e47cae4aa730f3291a",
   "columns": [
    "[Days]",
    "[Year 2023]",
@@ -870,7 +963,7 @@
   ]
  },
  "adv-ctx-define-column-filter-context-ignored": {
-  "hash": "0b4ecf0e99e0c50aff06c7ec8f41a9efb344c2cc",
+  "hash": "5a1a049dc1a4b447ab47df6df249600708a6c870",
   "columns": [
    "Product[Units]",
    "[Products]",
@@ -905,18 +998,17 @@
   ]
  },
  "adv-ctx-define-column-transition": {
-  "hash": "b219551c84553f9943c7a5dac903d9e87352c487",
+  "hash": "a3e144f20654dc0f0ef94042a83376c16d2ffe8b",
   "error": "The Variant data type was set on column: '<oii>Measure Col</oii>'. Columns do not support the Variant data type."
  },
  "adv-ctx-earlier-two-levels": {
-  "hash": "09b9e167e328699edc8d78fbcd51e45f1831edfa",
+  "hash": "d2edd31de50e7f0d85323c3d76493951fd81e378",
   "columns": [
    "Product[ProductKey]",
    "Product[Name]",
    "Product[Color]",
    "Product[CategoryKey]",
    "Product[Price]",
-   "Product[PriceBand]",
    "[Same Category Cheaper Pairs]"
   ],
   "rows": [
@@ -926,7 +1018,6 @@
     "Red",
     1,
     1000.0,
-    "High",
     7
    ],
    [
@@ -935,7 +1026,6 @@
     "Black",
     1,
     800.0,
-    "High",
     6
    ],
    [
@@ -944,7 +1034,6 @@
     "Red",
     2,
     50.0,
-    "Low",
     1
    ],
    [
@@ -953,7 +1042,6 @@
     "Blue",
     2,
     20.0,
-    "Low",
     null
    ],
    [
@@ -962,20 +1050,18 @@
     "Black",
     3,
     60.0,
-    "Low",
     2
    ]
   ]
  },
  "adv-ctx-earlier-vs-var-in-filter": {
-  "hash": "036eb192779bc17a0877e995f00adf47315b38d4",
+  "hash": "8b7c8f0356236df25819f8492442cee83378abec",
   "columns": [
    "Product[ProductKey]",
    "Product[Name]",
    "Product[Color]",
    "Product[CategoryKey]",
    "Product[Price]",
-   "Product[PriceBand]",
    "[Earlier]",
    "[Var]",
    "[Inner Only]"
@@ -987,7 +1073,6 @@
     "Red",
     1,
     1000.0,
-    "High",
     1,
     1,
     5
@@ -998,7 +1083,6 @@
     "Black",
     1,
     800.0,
-    "High",
     2,
     2,
     5
@@ -1009,7 +1093,6 @@
     "Red",
     2,
     50.0,
-    "Low",
     4,
     4,
     5
@@ -1020,7 +1103,6 @@
     "Blue",
     2,
     20.0,
-    "Low",
     5,
     5,
     5
@@ -1031,7 +1113,6 @@
     "Black",
     3,
     60.0,
-    "Low",
     3,
     3,
     5
@@ -1039,11 +1120,11 @@
   ]
  },
  "adv-ctx-earlier-without-outer-row-error": {
-  "hash": "c43b2a885d7bb05271529af425a0421f92d32643",
+  "hash": "5e2e4d620535ee2e8864178bd58eb56c8efa70ce",
   "error": "Query (4, 27) EARLIER/EARLIEST refers to an earlier row context which doesn't exist."
  },
  "adv-ctx-expanded-fact-table-filter-dimensions": {
-  "hash": "eefc9d92a731ddd4c5aaa3bee6508dc4d9db405e",
+  "hash": "b4be61312e0948dd0e60632b75223c03fefcfe79",
   "columns": [
    "[Products]",
    "[Dates]",
@@ -1062,7 +1143,7 @@
   ]
  },
  "adv-ctx-expanded-table-filter-intersects-year": {
-  "hash": "d2adcfc1639bf4107535784753323924bd7c26d7",
+  "hash": "9c58684e008de715994180a1720d1d55c8181721",
   "columns": [
    "[Inside]",
    "[Outside]",
@@ -1079,7 +1160,7 @@
   ]
  },
  "adv-ctx-fact-column-filter-survives-all-other-column": {
-  "hash": "5030c3d1fff42348f42965a25815a4f17a3440d4",
+  "hash": "a517028235c3f09cfffa546ebed97a7a41d7e33a",
   "columns": [
    "[Filtered]",
    "[All Qty]",
@@ -1096,7 +1177,7 @@
   ]
  },
  "adv-ctx-field-parameter-filter-unrelated": {
-  "hash": "c4ac86871d6220003a482e8f69f6aaaaf9573293",
+  "hash": "21779be9b0b23699916a6d584a44d18da554e897",
   "columns": [
    "Fields[Fields]",
    "Fields[Fields Order]",
@@ -1125,13 +1206,18 @@
   ]
  },
  "adv-ctx-field-parameter-switch-by-year": {
-  "hash": "ece664f67e844e5cfe0c26ffa5a4016d072f128a",
+  "hash": "249af9da160210e48e9058bc9a62ea9655117f65",
   "columns": [
    "Fields[Fields]",
    "Date[Year]",
    "[Picked]"
   ],
   "rows": [
+   [
+    "Color",
+    null,
+    3
+   ],
    [
     "Color",
     2023,
@@ -1165,7 +1251,7 @@
   ]
  },
  "adv-ctx-filter-all-product-keeps-category": {
-  "hash": "1755a874ed5975a5466b21688d865caea603a4e0",
+  "hash": "5b984702f3d0d76f588547c3b8a8772505e16e81",
   "columns": [
    "Category[Category]",
    "[Sales]",
@@ -1175,6 +1261,14 @@
    "[All Product]"
   ],
   "rows": [
+   [
+    null,
+    null,
+    4350.0,
+    null,
+    4350.0,
+    6130.0
+   ],
    [
     "Accessories",
     null,
@@ -1202,7 +1296,7 @@
   ]
  },
  "adv-ctx-filter-args-in-filter-context-intersect": {
-  "hash": "cec1f29c505f7dc800600517322091fadc1d6ef4",
+  "hash": "e6994c9cc6a9e838d9f5f5c053473308a1f442b6",
   "columns": [
    "Product[Color]",
    "[Both]",
@@ -1210,6 +1304,12 @@
    "[All Only]"
   ],
   "rows": [
+   [
+    null,
+    null,
+    null,
+    6130.0
+   ],
    [
     "Black",
     null,
@@ -1231,7 +1331,7 @@
   ]
  },
  "adv-ctx-filter-args-outer-context-intersect": {
-  "hash": "e6f9d56c929599f4ecf76f60c59aa19c9a8bf711",
+  "hash": "86ea950d3e5bbe03be43761b898fae8ef806aa05",
   "columns": [
    "Product[Color]",
    "[Both]",
@@ -1239,6 +1339,12 @@
    "[All Only]"
   ],
   "rows": [
+   [
+    null,
+    4350.0,
+    6130.0,
+    6130.0
+   ],
    [
     "Black",
     4350.0,
@@ -1260,7 +1366,7 @@
   ]
  },
  "adv-ctx-generate-addcolumns-outer-row-measure": {
-  "hash": "7e6144245cb4592b60416dd4dcbba420c95ca5c6",
+  "hash": "7d9f78a41c9d95e4cadd7f7eeada990a6b24443f",
   "columns": [
    "Category[Category]",
    "Product[Color]",
@@ -1268,6 +1374,36 @@
    "[n]"
   ],
   "rows": [
+   [
+    null,
+    null,
+    null,
+    null
+   ],
+   [
+    null,
+    "Black",
+    null,
+    null
+   ],
+   [
+    null,
+    "Blue",
+    null,
+    null
+   ],
+   [
+    null,
+    "Red",
+    null,
+    null
+   ],
+   [
+    "Accessories",
+    null,
+    null,
+    null
+   ],
    [
     "Accessories",
     "Black",
@@ -1283,6 +1419,12 @@
    [
     "Accessories",
     "Red",
+    null,
+    null
+   ],
+   [
+    "Bikes",
+    null,
     null,
     null
    ],
@@ -1306,6 +1448,12 @@
    ],
    [
     "Clothing",
+    null,
+    null,
+    null
+   ],
+   [
+    "Clothing",
     "Black",
     null,
     null
@@ -1325,7 +1473,7 @@
   ]
  },
  "adv-ctx-generate-calculatetable-transition": {
-  "hash": "8db2b5d98a0ca7b5a5f34b4717c11e312fd12fcd",
+  "hash": "22e3cdf2967041b31a83e10a9320418bd3f0fda5",
   "columns": [
    "[Color]",
    "[Customer]",
@@ -1333,6 +1481,41 @@
   ],
   "rows": [
    [
+    null,
+    null,
+    "plain"
+   ],
+   [
+    null,
+    "Alice",
+    "plain"
+   ],
+   [
+    null,
+    "Bob",
+    "plain"
+   ],
+   [
+    null,
+    "Chloe",
+    "plain"
+   ],
+   [
+    null,
+    "Dan",
+    "plain"
+   ],
+   [
+    null,
+    "Erin",
+    "plain"
+   ],
+   [
+    "Black",
+    null,
+    "plain"
+   ],
+   [
     "Black",
     "Alice",
     "plain"
@@ -1359,6 +1542,11 @@
    ],
    [
     "Blue",
+    null,
+    "plain"
+   ],
+   [
+    "Blue",
     "Alice",
     "plain"
    ],
@@ -1380,6 +1568,11 @@
    [
     "Blue",
     "Erin",
+    "plain"
+   ],
+   [
+    "Red",
+    null,
     "plain"
    ],
    [
@@ -1450,12 +1643,40 @@
   ]
  },
  "adv-ctx-generate-topn-measure-sees-outer-row": {
-  "hash": "56cde20eb89fa3be8b1b1f8fce037cca954854c7",
+  "hash": "e0806166dcaa2b1d6af832ebf4e672413d44f304",
   "columns": [
    "Category[Category]",
    "Product[Name]"
   ],
   "rows": [
+   [
+    null,
+    null
+   ],
+   [
+    null,
+    "Cap"
+   ],
+   [
+    null,
+    "Helmet"
+   ],
+   [
+    null,
+    "Jersey"
+   ],
+   [
+    null,
+    "Mountain Bike"
+   ],
+   [
+    null,
+    "Road Bike"
+   ],
+   [
+    "Accessories",
+    null
+   ],
    [
     "Accessories",
     "Cap"
@@ -1487,7 +1708,7 @@
   ]
  },
  "adv-ctx-hasonevalue-hasonefilter-crossfiltered": {
-  "hash": "4bae105a777bc29cab9812fb9511b38f91804eb2",
+  "hash": "2e6abe92023b8d8e988bab929833a78b32e77be0",
   "columns": [
    "Product[Name]",
    "[HOV]",
@@ -1497,6 +1718,14 @@
    "[Category]"
   ],
   "rows": [
+   [
+    null,
+    true,
+    false,
+    false,
+    null,
+    "none"
+   ],
    [
     "Cap",
     true,
@@ -1540,7 +1769,7 @@
   ]
  },
  "adv-ctx-hasonevalue-under-transition-values-vs-filter": {
-  "hash": "b9dc508af1bd59cd3c1be9893d813d2da4e6922f",
+  "hash": "204874456605715d8cf200731a94c8e51f3ac19c",
   "columns": [
    "Customer[City]",
    "[One Customer Row]",
@@ -1550,6 +1779,14 @@
    "[City Removed]"
   ],
   "rows": [
+   [
+    null,
+    false,
+    true,
+    null,
+    null,
+    5
+   ],
    [
     "Berlin",
     false,
@@ -1585,7 +1822,7 @@
   ]
  },
  "adv-ctx-iscrossfiltered-crossfilter-both": {
-  "hash": "df1339e802dc037cb5a447b341fd99e0ba789892",
+  "hash": "3e7934f6a9dcbd4e131b3cacf7851603abea3767",
   "columns": [
    "Product[Name]",
    "[CF City]",
@@ -1594,6 +1831,13 @@
    "[Customers]"
   ],
   "rows": [
+   [
+    null,
+    true,
+    false,
+    "many",
+    null
+   ],
    [
     "Cap",
     true,
@@ -1632,7 +1876,7 @@
   ]
  },
  "adv-ctx-isfiltered-iscrossfiltered-directions": {
-  "hash": "fe1a0aeccb3d62c85ca82c6123a104875826d7fa",
+  "hash": "39e179dc1fe45f566d69b9dec4b6140457ff883f",
   "columns": [
    "[F Color]",
    "[F Name]",
@@ -1657,13 +1901,18 @@
   ]
  },
  "adv-ctx-keepfilters-table-filter-in-columns": {
-  "hash": "284640ac618ffe4eb4718a6d6be5350548e287fc",
+  "hash": "1f4cce2bb6a7e5d90fcc3aab0e0ca4528ac810bf",
   "columns": [
    "Product[Color]",
    "[Kept]",
    "[Replaced]"
   ],
   "rows": [
+   [
+    null,
+    null,
+    4530.0
+   ],
    [
     "Black",
     null,
@@ -1682,7 +1931,7 @@
   ]
  },
  "adv-ctx-m2m-citytarget-reverse-crossfilter": {
-  "hash": "da3bb4e005606a9ea526ba25304de910bfb4d601",
+  "hash": "6d086a29000fa49bc7e550298eaf2b9625d1d746",
   "columns": [
    "CityTarget[City]",
    "[Target]",
@@ -1715,7 +1964,7 @@
   ]
  },
  "adv-ctx-m2m-target-by-customer-total-not-sum": {
-  "hash": "25a2da1341fdf75d07cf5b657f3e26069d2588ff",
+  "hash": "82cc77fcb9fa6d64c015464f48ec8fcf6572994e",
   "columns": [
    "[Total]",
    "[Sumx Customers]",
@@ -1732,7 +1981,7 @@
   ]
  },
  "adv-ctx-m2m-target-via-crossfilter-from-color": {
-  "hash": "03380d1ca4e0827fa5177317fb08e7bcd9ad48a0",
+  "hash": "0b4149c0cc0bec657530a9b7c4fabf04092c57f3",
   "columns": [
    "Product[Color]",
    "[Target Plain]",
@@ -1740,6 +1989,12 @@
    "[Sales]"
   ],
   "rows": [
+   [
+    null,
+    8000,
+    null,
+    null
+   ],
    [
     "Black",
     8000,
@@ -1761,7 +2016,7 @@
   ]
  },
  "adv-ctx-measure-transition-in-implicit-vs-explicit": {
-  "hash": "378f21d5aba86b7b4ff2178b439d3c02b0551a83",
+  "hash": "5f7326930db5481f8b1ed99e42b8eb32a0ea31a5",
   "columns": [
    "Product[Color]",
    "[Measure]",
@@ -1770,6 +2025,13 @@
    "[Sumx Related]"
   ],
   "rows": [
+   [
+    null,
+    null,
+    6130.0,
+    null,
+    null
+   ],
    [
     "Black",
     1600.0,
@@ -1794,7 +2056,7 @@
   ]
  },
  "adv-ctx-nested-calculate-inner-wins": {
-  "hash": "c767984d0ab5db021c48279a4fed0482948d43b9",
+  "hash": "a95d21e8978295bf8648e653a06da1193f4e9a0f",
   "columns": [
    "[Inner Wins]",
    "[Inner Kept]",
@@ -1811,7 +2073,7 @@
   ]
  },
  "adv-ctx-products-sold-in-filter-context": {
-  "hash": "0b7f9417e0bfb165af4b6b54735b5d47e1830ba9",
+  "hash": "43c8b4e12595ff5620091d27b428d1132ab98f75",
   "columns": [
    "Customer[City]",
    "[Products Sold]",
@@ -1840,7 +2102,7 @@
   ]
  },
  "adv-ctx-query-var-vs-measure-var": {
-  "hash": "69cf27cd82aa9b0de5bec0535a7add8ce42232d2",
+  "hash": "94349dab6593d4be1f440a7aa68ba77b2f98b426",
   "columns": [
    "Date[Year]",
    "[Query Var Count]",
@@ -1849,6 +2111,13 @@
    "[Measure Sales]"
   ],
   "rows": [
+   [
+    null,
+    2,
+    null,
+    null,
+    null
+   ],
    [
     2023,
     2,
@@ -1866,13 +2135,28 @@
   ]
  },
  "adv-ctx-removefilters-category-crossjoin-rows": {
-  "hash": "4afc6822dad0ca7d306eda96ef96b395632241fe",
+  "hash": "03787763a315410dd10d0787fddfb275755e0ab0",
   "columns": [
    "Category[Category]",
    "Product[Color]",
    "[No Category]"
   ],
   "rows": [
+   [
+    null,
+    "Black",
+    1600.0
+   ],
+   [
+    null,
+    "Blue",
+    180.0
+   ],
+   [
+    null,
+    "Red",
+    4350.0
+   ],
    [
     "Accessories",
     "Black",
@@ -1921,7 +2205,7 @@
   ]
  },
  "adv-ctx-removefilters-category-with-real-measure": {
-  "hash": "34b36e716b24bece4f7d91021dd4d5c077084954",
+  "hash": "58c19f9b706e0a6339b6be180af30f365180d793",
   "columns": [
    "Category[Category]",
    "Product[Color]",
@@ -1929,6 +2213,24 @@
    "[No Category]"
   ],
   "rows": [
+   [
+    null,
+    "Black",
+    null,
+    1600.0
+   ],
+   [
+    null,
+    "Blue",
+    null,
+    180.0
+   ],
+   [
+    null,
+    "Red",
+    null,
+    4350.0
+   ],
    [
     "Accessories",
     "Black",
@@ -1986,11 +2288,11 @@
   ]
  },
  "adv-ctx-rls-paris-citytarget-and-crossfilter": {
-  "hash": "8c3130272745736d21de4499f37761bf1f79e81e",
+  "hash": "7dfb9a87d21081fc0a8a5f540b4663881805ff84",
   "error": "Join paths are expected to form a tree, but the table '<oii>Customer</oii>' has two join paths to table '<oii>Customer</oii>': <oii>'Customer'</oii> and <oii>'Customer'->'CityTarget'->'Customer'</oii>."
  },
  "adv-ctx-rls-paris-crossfilter-both-products": {
-  "hash": "85d09528c6ba5e76ff8aefc9b5cebd17d2700224",
+  "hash": "7b853213b6e035007bd46807e7f32c4228765bf8",
   "columns": [
    "[Products]",
    "[Products Both]",
@@ -2007,7 +2309,7 @@
   ]
  },
  "adv-ctx-rls-paris-crossfilter-none-keeps-security": {
-  "hash": "27641189a67d67567d81450587d23e1ee288af83",
+  "hash": "0e57a4fbd8fc0a68431eaeb0ea7e563f40634b51",
   "columns": [
    "[Sales]",
    "[None]",
@@ -2026,7 +2328,7 @@
   ]
  },
  "adv-ctx-rls-paris-grouped-by-product-shares": {
-  "hash": "68758c2808c3409119b149f3fdf700bc278ddbb8",
+  "hash": "1596c075f40c0b438214b13e3e3e307d61d1bf20",
   "columns": [
    "Product[Name]",
    "[Sales]",
@@ -2061,7 +2363,7 @@
   ]
  },
  "adv-ctx-rls-paris-lookupvalue-hidden-row": {
-  "hash": "628903c7ad42098945a16bc7eb53ec83d27c420e",
+  "hash": "d3ec91e7109e673cade36ed3bcf62e60ef56ea64",
   "columns": [
    "[Bob]",
    "[Alice]",
@@ -2078,7 +2380,7 @@
   ]
  },
  "adv-ctx-rls-redonly-summarizecolumns-category": {
-  "hash": "c7eb11ec42cfa2078c35e8a37b6b1be7279c4245",
+  "hash": "449ba754943ca34b5c7b59d49d55816fe7247bf7",
   "columns": [
    "Category[Category]",
    "[Products]",
@@ -2101,7 +2403,7 @@
   ]
  },
  "adv-ctx-selectcolumns-duplicates-transition": {
-  "hash": "929d965028644b56dc4ba522c80530ac92deeb63",
+  "hash": "32877722d20730d2bd73180995f24fb7c81ded28",
   "columns": [
    "[Per Line]",
    "[Per Product]",
@@ -2116,7 +2418,7 @@
   ]
  },
  "adv-ctx-selectedmeasure-in-query-measure-error": {
-  "hash": "9b95b2830c60de7bb98adc81d55e261d93f9244f",
+  "hash": "2313c87ef34ee0c02002f6fc4126f1717e55f3e8",
   "columns": [
    "[x]"
   ],
@@ -2127,7 +2429,7 @@
   ]
  },
  "adv-ctx-selectedmeasurename-outside-item": {
-  "hash": "6ca40eb89e3f113e4b3611fc1196f6575c46834f",
+  "hash": "891a3173bbdbbfd8b98c5ad89cbc4657f68f8708",
   "columns": [
    "[name]",
    "[is]",
@@ -2142,7 +2444,7 @@
   ]
  },
  "adv-ctx-shaped-filter-cross-table-overwrite": {
-  "hash": "5f3d1d70812ec69ca0454f5c8e47e75d46f5d56d",
+  "hash": "8c81e8dcf7c88e9a0eaafdc9e0109dea738c74d0",
   "columns": [
    "[Shaped]",
    "[Year Replaced]",
@@ -2159,7 +2461,7 @@
   ]
  },
  "adv-ctx-summarize-extension-other-dimension": {
-  "hash": "7c54ad0833f98a27440404ec48dbea9150f1ae1c",
+  "hash": "78e271e9acec6285aa8977b307a287069a0a0282",
   "columns": [
    "Product[Color]",
    "[Paris]",
@@ -2188,7 +2490,7 @@
   ]
  },
  "adv-ctx-summarize-extension-removefilters-sales": {
-  "hash": "ac84cfa3c29df24d0211dc4f98732dd3dbe67718",
+  "hash": "504da5970381e1ef7e131659f8b30ced6905ba78",
   "columns": [
    "Product[Color]",
    "[Group]",
@@ -2217,7 +2519,7 @@
   ]
  },
  "adv-ctx-summarize-filtered-table-extension": {
-  "hash": "f727b69eb6001c3bb5f0185a8e06d3b34221a8e9",
+  "hash": "f178841c57474dc18f99069af0cdab31bd66a368",
   "columns": [
    "Product[Color]",
    "[In Summarize]",
@@ -2237,13 +2539,18 @@
   ]
  },
  "adv-ctx-summarizecolumns-filter-table-outer-context": {
-  "hash": "6219fde1573b3986c48955a6b9fcbcb417b2c98f",
+  "hash": "704b95bddb93f17e808e72411af3c7f8a8dfa819",
   "columns": [
    "Customer[City]",
    "[Sales]",
    "[Colors]"
   ],
   "rows": [
+   [
+    null,
+    null,
+    2
+   ],
    [
     "Berlin",
     null,
@@ -2267,7 +2574,7 @@
   ]
  },
  "adv-ctx-summarizecolumns-ignore-keeps-rows-out": {
-  "hash": "126fa38716943478a9ba0f062a766b45d7ea4bbd",
+  "hash": "0609d52b72a25c69c37d9096df74817054f7e72e",
   "columns": [
    "Customer[Customer]",
    "[Sales]",
@@ -2297,7 +2604,7 @@
   ]
  },
  "adv-ctx-summarizecolumns-keepfilters-filter-argument": {
-  "hash": "4fbb692e3b05527eaac062e2ea9f1bfbf29ad9a1",
+  "hash": "01592d24b903ec713842ad7a04ef1cad7a469fe6",
   "columns": [
    "Product[Color]",
    "[Replaced]",
@@ -2317,7 +2624,7 @@
   ]
  },
  "adv-ctx-summarizecolumns-rollup-inscope-vs-filtered": {
-  "hash": "7abb09dca4e6213d326546da7d46dbdf263b2e38",
+  "hash": "10df3780884efccd2dd9b30329f5a19971107a61",
   "columns": [
    "Category[Category]",
    "Product[Color]",
@@ -2329,6 +2636,36 @@
    "[In Scope Cat]"
   ],
   "rows": [
+   [
+    null,
+    "Blue",
+    false,
+    false,
+    null,
+    true,
+    true,
+    true
+   ],
+   [
+    null,
+    "Red",
+    false,
+    false,
+    null,
+    true,
+    true,
+    true
+   ],
+   [
+    null,
+    null,
+    false,
+    true,
+    null,
+    false,
+    true,
+    true
+   ],
    [
     "Accessories",
     "Blue",
@@ -2432,13 +2769,11 @@
   ]
  },
  "adv-ctx-transition-customer-table-removefilters-city": {
-  "hash": "0fe4e277cde428dc3ae9eeaac02cfda6f8a7eb2a",
+  "hash": "5c9cc382b194afbdddf8fa2aa5eecb62a60cc1ee",
   "columns": [
    "Customer[CustomerKey]",
    "Customer[Customer]",
    "Customer[City]",
-   "Customer[Flag]",
-   "Customer[Total Sales]",
    "[Sales]",
    "[No City]",
    "[City Only]"
@@ -2448,8 +2783,6 @@
     1,
     "Alice",
     "Paris",
-    1,
-    2000.0,
     2000.0,
     2000.0,
     4260.0
@@ -2458,8 +2791,6 @@
     2,
     "Bob",
     "London",
-    1,
-    1850.0,
     1850.0,
     1850.0,
     1850.0
@@ -2468,8 +2799,6 @@
     3,
     "Chloe",
     "Paris",
-    1,
-    2260.0,
     2260.0,
     2260.0,
     4260.0
@@ -2478,8 +2807,6 @@
     4,
     "Dan",
     "Berlin",
-    1,
-    null,
     null,
     null,
     null
@@ -2488,8 +2815,6 @@
     99,
     "Erin",
     "Rome",
-    1,
-    20.0,
     20.0,
     20.0,
     20.0
@@ -2497,7 +2822,7 @@
   ]
  },
  "adv-ctx-transition-filter-all-product-under-category": {
-  "hash": "4915d00d6389c183cbd1e27f42125f8c87d8d553",
+  "hash": "50d6adaf85fc7d2fe7045e93815553d80e9d2173",
   "columns": [
    "Category[Category]",
    "[Big Products]",
@@ -2506,31 +2831,37 @@
   ],
   "rows": [
    [
+    null,
+    3,
+    3,
+    6
+   ],
+   [
     "Accessories",
     3,
     3,
-    5
+    6
    ],
    [
     "Bikes",
     3,
     3,
-    5
+    6
    ],
    [
     "Clothing",
     3,
     3,
-    5
+    6
    ]
   ]
  },
  "adv-ctx-transition-on-fact-row-not-dimensions": {
-  "hash": "95317bfd459a3905e6773defb56f72f266c28fc6",
+  "hash": "6d22342f4e1c8e4c1ada300081f0808e0dea70dd",
   "error": "There are ambiguous paths between '<oii>Sales</oii>' and '<oii>Returns</oii>': <oii>'Sales'->'Date'->'Returns'</oii> and <oii>'Sales'->'Product'->'Returns'</oii>"
  },
  "adv-ctx-transition-on-sales-row-dimension-values": {
-  "hash": "5b5475aa8a8816f961e082e040930b430b63318c",
+  "hash": "a3e6743631ea4246fc6984574b8df135ca6f3c51",
   "columns": [
    "Sales[OrderDate]",
    "Sales[ShipDate]",
@@ -2538,7 +2869,6 @@
    "Sales[CustomerKey]",
    "Sales[Qty]",
    "Sales[Amount]",
-   "Sales[LineValue]",
    "[Color]",
    "[Customers]",
    "[Category]",
@@ -2552,7 +2882,6 @@
     1,
     1,
     1000.0,
-    1000.0,
     "Red",
     1,
     "Bikes",
@@ -2564,7 +2893,6 @@
     3,
     1,
     2,
-    100.0,
     100.0,
     "Red",
     1,
@@ -2578,7 +2906,6 @@
     2,
     1,
     800.0,
-    800.0,
     "Black",
     1,
     "Bikes",
@@ -2590,7 +2917,6 @@
     4,
     3,
     3,
-    60.0,
     60.0,
     "Blue",
     1,
@@ -2604,7 +2930,6 @@
     2,
     1,
     50.0,
-    50.0,
     "Red",
     1,
     "Clothing",
@@ -2616,7 +2941,6 @@
     1,
     3,
     2,
-    2000.0,
     2000.0,
     "Red",
     1,
@@ -2630,7 +2954,6 @@
     1,
     5,
     100.0,
-    100.0,
     "Blue",
     1,
     "Clothing",
@@ -2642,7 +2965,6 @@
     3,
     3,
     4,
-    200.0,
     200.0,
     "Red",
     1,
@@ -2656,7 +2978,6 @@
     1,
     1,
     800.0,
-    800.0,
     "Black",
     1,
     "Bikes",
@@ -2668,7 +2989,6 @@
     1,
     2,
     1,
-    1000.0,
     1000.0,
     "Red",
     1,
@@ -2682,7 +3002,6 @@
     99,
     1,
     20.0,
-    20.0,
     "Blue",
     1,
     "Clothing",
@@ -2691,7 +3010,7 @@
   ]
  },
  "adv-ctx-transition-values-city-vs-table-row": {
-  "hash": "96784ff69fa6d299ba4b91a8313599448ae35a53",
+  "hash": "f76fc494bf0e50b7c0bc2575a22dbb3862f033b6",
   "columns": [
    "[Max City]",
    "[Max Customer]",
@@ -2708,7 +3027,7 @@
   ]
  },
  "adv-ctx-treatas-color-city-pairs-grouped": {
-  "hash": "cccc0ce6aa04402deaccccc65c6fc9bdfd55b721",
+  "hash": "ec7ddaf37499ade1a3b84891cdeeb628734a5e12",
   "columns": [
    "Product[Color]",
    "Customer[City]",
@@ -2731,7 +3050,7 @@
   ]
  },
  "adv-ctx-treatas-pairs-total-vs-separate": {
-  "hash": "f310d7a0636871a47e1733fceec6ef5ab40b7821",
+  "hash": "37ee7dde95c5b89642cbe8a33d1bbaf668568125",
   "columns": [
    "[Pairs]",
    "[Crossed]"
@@ -2744,13 +3063,18 @@
   ]
  },
  "adv-ctx-userelationship-crossfilter-none-active": {
-  "hash": "e8c6c047bf7fac424a47a5c5403fec6a9afc89a1",
+  "hash": "32ddac2360eeb91caec8cb3dae344a4b0d4097c7",
   "columns": [
    "Date[Year]",
    "[None]",
    "[None And Ship]"
   ],
   "rows": [
+   [
+    null,
+    6130.0,
+    null
+   ],
    [
     2023,
     6130.0,
@@ -2764,7 +3088,7 @@
   ]
  },
  "adv-ctx-userelationship-measure-in-ship-row": {
-  "hash": "2f4ec10f79b349c5ff0f6b4acd489a2e8a75de8b",
+  "hash": "c1820ebef6cffbc3fc82925cb3b10376ff72f320",
   "columns": [
    "Date[Year]",
    "[Ship]",
@@ -2790,7 +3114,7 @@
   ]
  },
  "adv-ctx-userelationship-related-in-calculatetable": {
-  "hash": "d75cc9c15472f0a50ecab137db4ad07ff4236f19",
+  "hash": "af71b741492ee7d0261979c4616a7094ec8915bc",
   "columns": [
    "Sales[OrderDate]",
    "Sales[ShipDate]",
@@ -2798,7 +3122,6 @@
    "Sales[CustomerKey]",
    "Sales[Qty]",
    "Sales[Amount]",
-   "Sales[LineValue]",
    "[Ship Year]",
    "[Order Year]"
   ],
@@ -2810,7 +3133,6 @@
     1,
     1,
     1000.0,
-    1000.0,
     2023,
     2023
    ],
@@ -2820,7 +3142,6 @@
     3,
     1,
     2,
-    100.0,
     100.0,
     2023,
     2023
@@ -2832,7 +3153,6 @@
     2,
     1,
     800.0,
-    800.0,
     2023,
     2023
    ],
@@ -2842,7 +3162,6 @@
     4,
     3,
     3,
-    60.0,
     60.0,
     2023,
     2023
@@ -2854,7 +3173,6 @@
     2,
     1,
     50.0,
-    50.0,
     2024,
     2024
    ],
@@ -2864,7 +3182,6 @@
     1,
     3,
     2,
-    2000.0,
     2000.0,
     2024,
     2024
@@ -2876,7 +3193,6 @@
     1,
     5,
     100.0,
-    100.0,
     2024,
     2024
    ],
@@ -2886,7 +3202,6 @@
     3,
     3,
     4,
-    200.0,
     200.0,
     2024,
     2024
@@ -2898,7 +3213,6 @@
     1,
     1,
     800.0,
-    800.0,
     2024,
     2024
    ],
@@ -2908,7 +3222,6 @@
     1,
     2,
     1,
-    1000.0,
     1000.0,
     2024,
     2024
@@ -2920,18 +3233,17 @@
     99,
     1,
     20.0,
-    20.0,
     2024,
     2024
    ]
   ]
  },
  "adv-ctx-userelationship-without-relationship-error": {
-  "hash": "d882f3662445f8adc7217d419176101b59fd8c30",
+  "hash": "ce8cc501ef0b378b7bf6838b12647002ee2e8c86",
   "error": "Query (4, 36) USERELATIONSHIP function can only use the two columns references participating in relationship."
  },
  "adv-ctx-values-lineage-other-table": {
-  "hash": "cea17b2fcc60cb0e28f7dcbab4b00a47c023bbae",
+  "hash": "e8b29669a6d410ac5d047ec7fa3116f13a1ab269",
   "columns": [
    "[Returns Lineage]",
    "[Treatas]",
@@ -2948,7 +3260,7 @@
   ]
  },
  "adv-ctx-var-fixed-before-calculate-table": {
-  "hash": "4d1b76c2405774f1adf672fafd8c21a1eb83f77d",
+  "hash": "1750b56bcdb3c5b92e0ccbab15b15978edf85be4",
   "columns": [
    "Category[Category]",
    "[Colors In Var]",
@@ -2958,30 +3270,37 @@
   ],
   "rows": [
    [
+    null,
+    1,
+    4,
+    null,
+    null
+   ],
+   [
     "Accessories",
     1,
-    3,
+    4,
     1600.0,
     1600.0
    ],
    [
     "Bikes",
     2,
-    3,
+    4,
     5950.0,
     5950.0
    ],
    [
     "Clothing",
     2,
-    3,
+    4,
     4530.0,
     4530.0
    ]
   ]
  },
  "adv-ctx-var-scalar-in-row-context": {
-  "hash": "9fc1f6954b861cf28e974295b628a68468105e8d",
+  "hash": "b8b2e8aef2fcc68aeda80854dddee9afca0e19be",
   "columns": [
    "[Outside]",
    "[Inside]",
@@ -2989,14 +3308,14 @@
   ],
   "rows": [
    [
-    18390.0,
+    24520.0,
     6130.0,
     1.0
    ]
   ]
  },
  "adv-ctx-var-unused-error-not-raised": {
-  "hash": "1c7edcba33652118650ba886eceaa4c6b7af134b",
+  "hash": "ddf77cdf85f681fb3bda7b7716f40d93b67aa569",
   "columns": [
    "[Unused Var]",
    "[If Branch]",

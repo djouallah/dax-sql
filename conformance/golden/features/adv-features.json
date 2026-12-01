@@ -137,6 +137,11 @@
   ],
   "rows": [
    [
+    null,
+    null,
+    1050.0
+   ],
+   [
     "2024-W01",
     3516.5,
     3516.5
@@ -747,8 +752,8 @@
     84,
     "2024-01-01",
     42251.0,
-    84,
-    "2025-03-30"
+    null,
+    null
    ]
   ]
  },
@@ -781,6 +786,13 @@
    "[Rolling]"
   ],
   "rows": [
+   [
+    null,
+    null,
+    null,
+    null,
+    1050.0
+   ],
    [
     2024,
     "January",
@@ -1209,6 +1221,12 @@
    "[NW name]"
   ],
   "rows": [
+   [
+    null,
+    null,
+    3516.5,
+    "2024-W01"
+   ],
    [
     202401,
     3516.5,
@@ -1644,6 +1662,14 @@
   ],
   "rows": [
    [
+    null,
+    null,
+    null,
+    null,
+    3516.5,
+    "2024-01-01"
+   ],
+   [
     "2024-W01",
     202401,
     null,
@@ -1750,6 +1776,12 @@
    "[days]"
   ],
   "rows": [
+   [
+    null,
+    null,
+    1050.0,
+    1
+   ],
    [
     202401,
     3516.5,
@@ -1970,6 +2002,13 @@
    "[NY]"
   ],
   "rows": [
+   [
+    null,
+    null,
+    null,
+    null,
+    21177.75
+   ],
    [
     2024,
     21177.75,
@@ -2494,6 +2533,13 @@
   ],
   "rows": [
    [
+    null,
+    null,
+    16273.5,
+    21177.75,
+    23437.75
+   ],
+   [
     202401,
     16273.5,
     2370.0,
@@ -2805,6 +2851,11 @@
    "[next]"
   ],
   "rows": [
+   [
+    null,
+    null,
+    "2024-01-01"
+   ],
    [
     202401,
     null,
@@ -4034,85 +4085,11 @@
  },
  "adv-fe-data-edge-dates-joined-to-date-table": {
   "hash": "1c9de51c1055a239cca6d1099776b94bbff4c856",
-  "columns": [
-   "[Date]",
-   "[Week Name]",
-   "[Day Name]",
-   "[Sales]"
-  ],
-  "rows": [
-   [
-    "2024-02-29",
-    "2024-W09",
-    "Thursday",
-    85.0
-   ]
-  ]
+  "error": "A DateTime value is outside of the transportation protocol's supported range. Dates must be between '1899-12-30T00:00:00' and '9999-12-31T23:59:59'."
  },
  "adv-fe-data-label-text-and-ids": {
   "hash": "c1d8991539ecc8c1f6bcb8d182b848f4ba2dd269",
-  "columns": [
-   "[Id]",
-   "[label]",
-   "[combined]",
-   "[proper]"
-  ],
-  "rows": [
-   [
-    1,
-    "midnight#01",
-    "midnight|10/14/1066|12:00:00 AM",
-    "Midnight"
-   ],
-   [
-    2,
-    "morning#02",
-    "morning|1/1/1753|8:15:30 AM",
-    "Morning"
-   ],
-   [
-    3,
-    "noon#03",
-    "noon|12/29/1899|12:00:00 PM",
-    "Noon"
-   ],
-   [
-    4,
-    "evening#04",
-    "evening|12:00:00 AM|11:59:59 PM",
-    "Evening"
-   ],
-   [
-    5,
-    "blank#05",
-    "blank|12/31/1899|",
-    "Blank"
-   ],
-   [
-    6,
-    "leap#06",
-    "leap|2/28/1900|6:00:00 PM",
-    "Leap"
-   ],
-   [
-    7,
-    "march#07",
-    "march|3/1/1900|6:00:00 AM",
-    "March"
-   ],
-   [
-    8,
-    "modern#08",
-    "modern|2/29/2024|1:45:00 PM",
-    "Modern"
-   ],
-   [
-    9,
-    "max#09",
-    "max|12/31/9999|12:00:01 AM",
-    "Max"
-   ]
-  ]
+  "error": "A DateTime value is outside of the transportation protocol's supported range. Dates must be between '1899-12-30T00:00:00' and '9999-12-31T23:59:59'."
  },
  "adv-fe-data-long-text-in-query-strings": {
   "hash": "e1e4ef3afc7d52e3167ca4e81afb5f19b18d8f5a",
@@ -4128,29 +4105,14 @@
     40000,
     100000,
     20000,
-    58278,
-    "10000,1,32766,0,,5500,10,10000,1"
+    58276,
+    "10000,1,32764,0,,5500,10,10000,1"
    ]
   ]
  },
  "adv-fe-data-long-text-min-max-first": {
   "hash": "29f200cbab51c8eda5411b35c67cd76deaee4b88",
-  "columns": [
-   "[min len]",
-   "[max]",
-   "[first nonblank len]",
-   "[top1 len]",
-   "[maxx left]"
-  ],
-  "rows": [
-   [
-    0,
-    "z",
-    0,
-    1,
-    "z"
-   ]
-  ]
+  "error": "Memory error: While attempting to store a string, a string was found that was larger than the page size selected. The operation cannot be completed."
  },
  "adv-fe-data-long-text-replace-substitute": {
   "hash": "58d6893310e7003791e4078bdcf221c86f700bf9",
@@ -4171,8 +4133,8 @@
    ],
    [
     3,
-    "efghijabcdefghijabcdef",
-    32768,
+    "cdefghijabcdefghijabcd",
+    32766,
     "defgh",
     3276.0
    ],
@@ -4276,78 +4238,7 @@
  },
  "adv-fe-data-long-text-sort-and-rank": {
   "hash": "3636ef73d61aaf1fdb8d1950f65d4b4bbb070524",
-  "columns": [
-   "[Id]",
-   "[rank text]",
-   "[rank len]",
-   "[is blank]",
-   "[is empty]"
-  ],
-  "rows": [
-   [
-    1,
-    3,
-    2,
-    false,
-    false
-   ],
-   [
-    2,
-    4,
-    5,
-    false,
-    false
-   ],
-   [
-    3,
-    5,
-    1,
-    false,
-    false
-   ],
-   [
-    4,
-    2,
-    6,
-    false,
-    true
-   ],
-   [
-    5,
-    1,
-    6,
-    true,
-    true
-   ],
-   [
-    6,
-    6,
-    3,
-    false,
-    false
-   ],
-   [
-    7,
-    7,
-    4,
-    false,
-    false
-   ],
-   [
-    8,
-    3,
-    2,
-    false,
-    false
-   ],
-   [
-    9,
-    8,
-    5,
-    false,
-    false
-   ]
-  ]
+  "error": "Memory error: While attempting to store a string, a string was found that was larger than the page size selected. The operation cannot be completed."
  },
  "adv-fe-data-long-text-truncated-row-functions": {
   "hash": "8b257968467303ee3b6c2a7f52ce2cbd07c56cc6",
@@ -4360,11 +4251,11 @@
   ],
   "rows": [
    [
-    32766,
-    "jabcdef",
+    32764,
+    "jabcd",
     0,
-    true,
-    102
+    false,
+    100
    ]
   ]
  },
@@ -4389,138 +4280,11 @@
  },
  "adv-fe-data-old-date-datevalue-roundtrip": {
   "hash": "97534828d1ae959447c84140a2ef3c0fe10eea94",
-  "columns": [
-   "[Id]",
-   "[roundtrip]",
-   "[year value]"
-  ],
-  "rows": [
-   [
-    1,
-    true,
-    1067.0
-   ],
-   [
-    2,
-    true,
-    1754.0
-   ],
-   [
-    3,
-    true,
-    1900.0
-   ],
-   [
-    4,
-    true,
-    1900.0
-   ],
-   [
-    6,
-    true,
-    1901.0
-   ],
-   [
-    7,
-    true,
-    1901.0
-   ],
-   [
-    8,
-    true,
-    2025.0
-   ],
-   [
-    9,
-    true,
-    10000.0
-   ]
-  ]
+  "error": "A DateTime value is outside of the transportation protocol's supported range. Dates must be between '1899-12-30T00:00:00' and '9999-12-31T23:59:59'."
  },
  "adv-fe-data-old-date-weekday-weeknum-types": {
   "hash": "d6df60121a835aa9f120810f83e86f96e24e1d11",
-  "columns": [
-   "[Id]",
-   "[wd1]",
-   "[wd3]",
-   "[wk1]",
-   "[wk2]",
-   "[quarter]"
-  ],
-  "rows": [
-   [
-    1,
-    1,
-    6,
-    42,
-    41,
-    4
-   ],
-   [
-    2,
-    2,
-    0,
-    1,
-    1,
-    1
-   ],
-   [
-    3,
-    6,
-    4,
-    52,
-    53,
-    4
-   ],
-   [
-    4,
-    7,
-    5,
-    52,
-    53,
-    4
-   ],
-   [
-    5,
-    1,
-    6,
-    53,
-    53,
-    4
-   ],
-   [
-    6,
-    4,
-    2,
-    9,
-    9,
-    1
-   ],
-   [
-    7,
-    5,
-    3,
-    9,
-    9,
-    1
-   ],
-   [
-    8,
-    5,
-    3,
-    9,
-    9,
-    1
-   ],
-   [
-    9,
-    6,
-    4,
-    53,
-    53,
-    4
-   ]
-  ]
+  "error": "A DateTime value is outside of the transportation protocol's supported range. Dates must be between '1899-12-30T00:00:00' and '9999-12-31T23:59:59'."
  },
  "adv-fe-data-old-dates-1900-feb-rollover": {
   "hash": "6ba4b47a323cdd2dffc3f242aa0a9bb89519398b",
@@ -4537,430 +4301,43 @@
  },
  "adv-fe-data-old-dates-1900-leap": {
   "hash": "801197689ab4b42a937b7f98d2b8cda974ed61a1",
-  "error": "Query (5, 22) An argument of function 'DATE' has the wrong data type or the result is too large or too small."
+  "error": "A DateTime value is outside of the transportation protocol's supported range. Dates must be between '1899-12-30T00:00:00' and '9999-12-31T23:59:59'."
  },
  "adv-fe-data-old-dates-arithmetic": {
   "hash": "6c2ea07f1926ddc6e17ea1defb7fe70a60c45845",
-  "columns": [
-   "[Id]",
-   "[days to day zero]",
-   "[plus half]",
-   "[times 1]",
-   "[minus date]"
-  ],
-  "rows": [
-   [
-    1,
-    304324,
-    "1066-10-15 12:00:00",
-    -304324.0,
-    "1066-10-12"
-   ],
-   [
-    2,
-    53688,
-    "1753-01-02 12:00:00",
-    -53688.0,
-    "1752-12-30"
-   ],
-   [
-    3,
-    1,
-    "1899-12-30 12:00:00",
-    -1.0,
-    "1899-12-27"
-   ],
-   [
-    4,
-    0,
-    "1899-12-30 12:00:00",
-    0.0,
-    "1899-12-28"
-   ],
-   [
-    5,
-    -1,
-    "1899-12-31 12:00:00",
-    1.0,
-    "1899-12-29"
-   ],
-   [
-    6,
-    -60,
-    "1900-02-28 12:00:00",
-    60.0,
-    "1900-02-26"
-   ],
-   [
-    7,
-    -61,
-    "1900-03-01 12:00:00",
-    61.0,
-    "1900-02-27"
-   ],
-   [
-    8,
-    -45351,
-    "2024-02-29 12:00:00",
-    45351.0,
-    "2024-02-27"
-   ]
-  ]
+  "error": "A DateTime value is outside of the transportation protocol's supported range. Dates must be between '1899-12-30T00:00:00' and '9999-12-31T23:59:59'."
  },
  "adv-fe-data-old-dates-classic-ti": {
   "hash": "1ebd1fdb58515eb392fcf52a4119d93cadfec379",
-  "error": "Query (5, 12) An invalid numeric representation of a date value was encountered."
+  "error": "A DateTime value is outside of the transportation protocol's supported range. Dates must be between '1899-12-30T00:00:00' and '9999-12-31T23:59:59'."
  },
  "adv-fe-data-old-dates-classic-ti-from-1900": {
   "hash": "002f4383b4906274fc14ca372a4526d62432930c",
-  "error": "Query (5, 22) An invalid numeric representation of a date value was encountered."
+  "error": "A DateTime value is outside of the transportation protocol's supported range. Dates must be between '1899-12-30T00:00:00' and '9999-12-31T23:59:59'."
  },
  "adv-fe-data-old-dates-classic-ti-without-max": {
   "hash": "41b14099c035810a4ceb7ecda4c44f3f7e068760",
-  "error": "Query (5, 22) An invalid numeric representation of a date value was encountered."
+  "error": "A DateTime value is outside of the transportation protocol's supported range. Dates must be between '1899-12-30T00:00:00' and '9999-12-31T23:59:59'."
  },
  "adv-fe-data-old-dates-concat-and-text": {
   "hash": "42f7055fd1ec893929e32cc4c024cd952f46c4b8",
-  "columns": [
-   "[Id]",
-   "[concat]",
-   "[string]",
-   "[len]"
-  ],
-  "rows": [
-   [
-    1,
-    "d=10/14/1066",
-    "10/14/1066",
-    10
-   ],
-   [
-    2,
-    "d=1/1/1753",
-    "1/1/1753",
-    8
-   ],
-   [
-    3,
-    "d=12/29/1899",
-    "12/29/1899",
-    10
-   ],
-   [
-    4,
-    "d=12:00:00 AM",
-    "12:00:00 AM",
-    11
-   ],
-   [
-    5,
-    "d=12/31/1899",
-    "12/31/1899",
-    10
-   ],
-   [
-    6,
-    "d=2/28/1900",
-    "2/28/1900",
-    9
-   ],
-   [
-    7,
-    "d=3/1/1900",
-    "3/1/1900",
-    8
-   ],
-   [
-    8,
-    "d=2/29/2024",
-    "2/29/2024",
-    9
-   ],
-   [
-    9,
-    "d=12/31/9999",
-    "12/31/9999",
-    10
-   ]
-  ]
+  "error": "A DateTime value is outside of the transportation protocol's supported range. Dates must be between '1899-12-30T00:00:00' and '9999-12-31T23:59:59'."
  },
  "adv-fe-data-old-dates-datediff-units": {
   "hash": "466b31bce08bcda51a3ce83618574059abfdf149",
-  "columns": [
-   "[Id]",
-   "[days]",
-   "[weeks]",
-   "[months]",
-   "[quarters]",
-   "[years]"
-  ],
-  "rows": [
-   [
-    1,
-    340850,
-    48692,
-    11199,
-    3733,
-    934
-   ],
-   [
-    2,
-    90214,
-    12887,
-    2964,
-    988,
-    247
-   ],
-   [
-    3,
-    36527,
-    5218,
-    1201,
-    401,
-    101
-   ],
-   [
-    4,
-    36526,
-    5218,
-    1201,
-    401,
-    101
-   ],
-   [
-    5,
-    36525,
-    5217,
-    1201,
-    401,
-    101
-   ],
-   [
-    6,
-    36466,
-    5209,
-    1199,
-    400,
-    100
-   ],
-   [
-    7,
-    36465,
-    5209,
-    1198,
-    400,
-    100
-   ],
-   [
-    8,
-    -8825,
-    -1261,
-    -289,
-    -96,
-    -24
-   ],
-   [
-    9,
-    -2921939,
-    -417420,
-    -95999,
-    -31999,
-    -7999
-   ]
-  ]
+  "error": "A DateTime value is outside of the transportation protocol's supported range. Dates must be between '1899-12-30T00:00:00' and '9999-12-31T23:59:59'."
  },
  "adv-fe-data-old-dates-format-patterns": {
   "hash": "1f7bbd79e0efa5ba22196ec5a1f1222078a416ee",
-  "columns": [
-   "[Id]",
-   "[long]",
-   "[short]",
-   "[custom]",
-   "[q]",
-   "[ww]"
-  ],
-  "rows": [
-   [
-    1,
-    "Sunday, October 14, 1066",
-    "10/14/1066",
-    "Sun 14 Oct 66",
-    "4",
-    "42"
-   ],
-   [
-    2,
-    "Monday, January 1, 1753",
-    "1/1/1753",
-    "Mon 1 Jan 53",
-    "1",
-    "1"
-   ],
-   [
-    3,
-    "Friday, December 29, 1899",
-    "12/29/1899",
-    "Fri 29 Dec 99",
-    "4",
-    "52"
-   ],
-   [
-    4,
-    "Saturday, December 30, 1899",
-    "12/30/1899",
-    "Sat 30 Dec 99",
-    "4",
-    "52"
-   ],
-   [
-    5,
-    "Sunday, December 31, 1899",
-    "12/31/1899",
-    "Sun 31 Dec 99",
-    "4",
-    "53"
-   ],
-   [
-    6,
-    "Wednesday, February 28, 1900",
-    "2/28/1900",
-    "Wed 28 Feb 00",
-    "1",
-    "9"
-   ],
-   [
-    7,
-    "Thursday, March 1, 1900",
-    "3/1/1900",
-    "Thu 1 Mar 00",
-    "1",
-    "9"
-   ],
-   [
-    8,
-    "Thursday, February 29, 2024",
-    "2/29/2024",
-    "Thu 29 Feb 24",
-    "1",
-    "9"
-   ],
-   [
-    9,
-    "Friday, December 31, 9999",
-    "12/31/9999",
-    "Fri 31 Dec 99",
-    "4",
-    "53"
-   ]
-  ]
+  "error": "A DateTime value is outside of the transportation protocol's supported range. Dates must be between '1899-12-30T00:00:00' and '9999-12-31T23:59:59'."
  },
  "adv-fe-data-old-dates-group-by-year": {
   "hash": "f3d754a9ed418ef787fc05a772e8af5e3ab7ac85",
-  "columns": [
-   "[century]",
-   "[n]",
-   "[first id]"
-  ],
-  "rows": [
-   [
-    10,
-    1,
-    1
-   ],
-   [
-    17,
-    1,
-    2
-   ],
-   [
-    18,
-    3,
-    3
-   ],
-   [
-    19,
-    2,
-    6
-   ],
-   [
-    20,
-    1,
-    8
-   ],
-   [
-    99,
-    1,
-    9
-   ]
-  ]
+  "error": "A DateTime value is outside of the transportation protocol's supported range. Dates must be between '1899-12-30T00:00:00' and '9999-12-31T23:59:59'."
  },
  "adv-fe-data-old-dates-yearfrac-eomonth": {
   "hash": "35ba56284a1b4c5812c11f6b6273651cf52c0083",
-  "columns": [
-   "[Id]",
-   "[yearfrac]",
-   "[yearfrac actual]",
-   "[eom -1]",
-   "[edate -12]"
-  ],
-  "rows": [
-   [
-    1,
-    833.3805555555556,
-    833.3791564609791,
-    "1066-09-30",
-    "1065-10-14"
-   ],
-   [
-    2,
-    147.16666666666666,
-    147.16218666173341,
-    "1752-12-31",
-    "1752-01-01"
-   ],
-   [
-    3,
-    0.17222222222222222,
-    0.16986301369863013,
-    "1899-11-30",
-    "1898-12-29"
-   ],
-   [
-    4,
-    0.16944444444444445,
-    0.16712328767123288,
-    "1899-11-30",
-    "1898-12-30"
-   ],
-   [
-    5,
-    0.16944444444444445,
-    0.1643835616438356,
-    "1899-11-30",
-    "1898-12-31"
-   ],
-   [
-    6,
-    0.002777777777777778,
-    0.0027397260273972603,
-    "1900-01-31",
-    "1899-02-28"
-   ],
-   [
-    7,
-    0.0,
-    0.0,
-    "1900-02-28",
-    "1899-03-01"
-   ],
-   [
-    8,
-    123.99444444444444,
-    123.9979411249343,
-    "2024-01-31",
-    "2023-02-28"
-   ]
-  ]
+  "error": "A DateTime value is outside of the transportation protocol's supported range. Dates must be between '1899-12-30T00:00:00' and '9999-12-31T23:59:59'."
  },
  "adv-fe-fmt-concat-and-format-of-item-result": {
   "hash": "0fc16a3bec689b34101d6fd860e7731d664fa60d",
@@ -4972,6 +4349,13 @@
    "[upper]"
   ],
   "rows": [
+   [
+    null,
+    "",
+    0,
+    "",
+    " TOTAL"
+   ],
    [
     "France",
     "18,044.25 €",
@@ -5029,6 +4413,14 @@
    "[item]"
   ],
   "rows": [
+   [
+    null,
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
    [
     "France",
     "18,044.25 €",
@@ -5108,6 +4500,13 @@
    [
     "Format String",
     1,
+    null,
+    "#,##0",
+    "0.00%"
+   ],
+   [
+    "Format String",
+    1,
     "Accessories",
     "#,##0,.0K",
     "0%"
@@ -5125,6 +4524,13 @@
     "Clothing",
     "#,##0,.0K",
     "0%"
+   ],
+   [
+    "Formatted",
+    2,
+    null,
+    "",
+    ""
    ],
    [
     "Formatted",
@@ -5188,6 +4594,22 @@
     true,
     "42,251.00",
     "42.3K"
+   ],
+   [
+    null,
+    null,
+    false,
+    true,
+    "",
+    ""
+   ],
+   [
+    null,
+    null,
+    false,
+    false,
+    "",
+    ""
    ],
    [
     "France",
@@ -5265,6 +4687,12 @@
   ],
   "rows": [
    [
+    null,
+    null,
+    "0.00%",
+    ""
+   ],
+   [
     "Beanie",
     0.4028089887640449,
     "0%",
@@ -5324,6 +4752,10 @@
     ],
     "rows": [
      [
+      null,
+      ""
+     ],
+     [
       "Accessories",
       "1,188.00"
      ],
@@ -5343,6 +4775,10 @@
      "[formatted]"
     ],
     "rows": [
+     [
+      null,
+      ""
+     ],
      [
       "Accessories",
       "675.00 €"
@@ -5368,6 +4804,12 @@
    "[formatted]"
   ],
   "rows": [
+   [
+    null,
+    null,
+    "#,##0.00",
+    ""
+   ],
    [
     "Berlin Mitte",
     8260.0,
@@ -5416,6 +4858,12 @@
     "42.3K"
    ],
    [
+    null,
+    false,
+    "#,##0",
+    ""
+   ],
+   [
     "Accessories",
     false,
     "#,##0,.0K",
@@ -5444,6 +4892,12 @@
    "[ytd format]"
   ],
   "rows": [
+   [
+    null,
+    "",
+    "",
+    null
+   ],
    [
     202401,
     "16.3K",
@@ -5517,6 +4971,15 @@
     25.1239,
     42.251,
     0.0004053667368819673
+   ],
+   [
+    null,
+    "Format String",
+    false,
+    "#,##0.00",
+    null,
+    "#,##0.00",
+    "0.00%"
    ],
    [
     "France",
@@ -5883,6 +5346,24 @@
   ],
   "rows": [
    [
+    null,
+    "Amount",
+    null,
+    4
+   ],
+   [
+    null,
+    "Margin",
+    null,
+    4
+   ],
+   [
+    null,
+    "Quantity",
+    null,
+    4
+   ],
+   [
     "France",
     "Amount",
     18044.25,
@@ -5948,6 +5429,27 @@
    "[order]"
   ],
   "rows": [
+   [
+    null,
+    "Amount",
+    null,
+    "Amount=Amount,Margin=Margin,Quantity=Quantity",
+    0
+   ],
+   [
+    null,
+    "Margin",
+    null,
+    "Amount=Amount,Margin=Margin,Quantity=Quantity",
+    2
+   ],
+   [
+    null,
+    "Quantity",
+    null,
+    "Amount=Amount,Margin=Margin,Quantity=Quantity",
+    1
+   ],
    [
     "France",
     "Amount",
@@ -6124,6 +5626,24 @@
     42251.0,
     "Total",
     1
+   ],
+   [
+    null,
+    null,
+    false,
+    true,
+    null,
+    "Category",
+    null
+   ],
+   [
+    null,
+    null,
+    false,
+    false,
+    null,
+    "Subcategory",
+    null
    ],
    [
     "Accessories",
@@ -6583,6 +6103,39 @@
     42251.0
    ],
    [
+    null,
+    null,
+    null,
+    false,
+    true,
+    true,
+    "Country",
+    null,
+    null
+   ],
+   [
+    null,
+    null,
+    null,
+    false,
+    false,
+    true,
+    "City",
+    null,
+    null
+   ],
+   [
+    null,
+    null,
+    null,
+    false,
+    false,
+    false,
+    "Store",
+    null,
+    null
+   ],
+   [
     "France",
     null,
     null,
@@ -6950,6 +6503,15 @@
    ],
    [
     null,
+    null,
+    true,
+    false,
+    null,
+    "Total",
+    1
+   ],
+   [
+    null,
     "France",
     true,
     false,
@@ -6976,6 +6538,51 @@
     1
    ],
    [
+    null,
+    null,
+    false,
+    true,
+    null,
+    "Category",
+    null
+   ],
+   [
+    null,
+    null,
+    false,
+    false,
+    null,
+    "Category",
+    null
+   ],
+   [
+    null,
+    "France",
+    false,
+    false,
+    null,
+    "Category",
+    null
+   ],
+   [
+    null,
+    "Germany",
+    false,
+    false,
+    null,
+    "Category",
+    null
+   ],
+   [
+    null,
+    "Japan",
+    false,
+    false,
+    null,
+    "Category",
+    null
+   ],
+   [
     "Accessories",
     null,
     false,
@@ -6983,6 +6590,15 @@
     1188.0,
     "Category",
     0.028117677688102055
+   ],
+   [
+    "Accessories",
+    null,
+    false,
+    false,
+    null,
+    "Category",
+    null
    ],
    [
     "Accessories",
@@ -7022,6 +6638,15 @@
    ],
    [
     "Bikes",
+    null,
+    false,
+    false,
+    null,
+    "Category",
+    null
+   ],
+   [
+    "Bikes",
     "France",
     false,
     false,
@@ -7055,6 +6680,15 @@
     1583.0,
     "Category",
     0.03746656883860737
+   ],
+   [
+    "Clothing",
+    null,
+    false,
+    false,
+    null,
+    "Category",
+    null
    ],
    [
     "Clothing",
@@ -7105,6 +6739,24 @@
     42251.0,
     "Total",
     1
+   ],
+   [
+    null,
+    null,
+    false,
+    true,
+    null,
+    "Category",
+    null
+   ],
+   [
+    null,
+    null,
+    false,
+    false,
+    null,
+    "Product",
+    null
    ],
    [
     "Accessories",
@@ -7220,6 +6872,14 @@
   "rows": [
    [
     null,
+    null,
+    true,
+    null,
+    "Subcategory",
+    null
+   ],
+   [
+    null,
     "Headwear",
     true,
     643.0,
@@ -7265,6 +6925,14 @@
     940.0,
     "Subcategory",
     0.022247994130316442
+   ],
+   [
+    null,
+    null,
+    false,
+    null,
+    "Subcategory",
+    null
    ],
    [
     "Accessories",
@@ -7338,6 +7006,36 @@
     true,
     42251.0,
     null
+   ],
+   [
+    null,
+    null,
+    null,
+    false,
+    true,
+    true,
+    null,
+    4
+   ],
+   [
+    null,
+    null,
+    null,
+    false,
+    false,
+    true,
+    null,
+    1
+   ],
+   [
+    null,
+    null,
+    null,
+    false,
+    false,
+    false,
+    null,
+    1
    ],
    [
     "Accessories",
@@ -7573,6 +7271,24 @@
     "100.00%"
    ],
    [
+    null,
+    null,
+    false,
+    true,
+    null,
+    "0.00%",
+    ""
+   ],
+   [
+    null,
+    null,
+    false,
+    false,
+    null,
+    "0.00%",
+    ""
+   ],
+   [
     "Accessories",
     null,
     false,
@@ -7756,6 +7472,28 @@
     42251.0,
     null,
     21073.25
+   ],
+   [
+    null,
+    null,
+    null,
+    false,
+    true,
+    "Week Year",
+    null,
+    null,
+    null
+   ],
+   [
+    null,
+    null,
+    null,
+    false,
+    false,
+    "Week",
+    null,
+    null,
+    null
    ],
    [
     2024,
@@ -7981,6 +7719,12 @@
   ],
   "rows": [
    [
+    null,
+    "",
+    "",
+    "#,##0"
+   ],
+   [
     "France",
     "18,044.25 €",
     "18.0K",
@@ -8016,6 +7760,13 @@
     "Total",
     1,
     140
+   ],
+   [
+    null,
+    false,
+    "Category",
+    null,
+    null
    ],
    [
     "Accessories",
@@ -8092,6 +7843,22 @@
     true,
     42251.0,
     "42,251.00"
+   ],
+   [
+    null,
+    null,
+    false,
+    true,
+    null,
+    ""
+   ],
+   [
+    null,
+    null,
+    false,
+    false,
+    null,
+    ""
    ],
    [
     "France",
@@ -8213,6 +7980,12 @@
    "[short]"
   ],
   "rows": [
+   [
+    null,
+    null,
+    null,
+    ""
+   ],
    [
     "2024 Q1",
     11614.75,
@@ -8625,6 +8398,24 @@
     19857.75,
     "Total",
     1
+   ],
+   [
+    null,
+    null,
+    false,
+    true,
+    null,
+    "Category",
+    null
+   ],
+   [
+    null,
+    null,
+    false,
+    false,
+    null,
+    "Subcategory",
+    null
    ],
    [
     "Accessories",
@@ -9173,6 +8964,13 @@
   ],
   "rows": [
    [
+    null,
+    null,
+    null,
+    null,
+    21177.75
+   ],
+   [
     "2024 Q1",
     20241,
     21177.75,
@@ -9217,6 +9015,9 @@
      ],
      [
       "Friday"
+     ],
+     [
+      null
      ]
     ]
    },
@@ -9445,6 +9246,12 @@
    "[rank number desc]"
   ],
   "rows": [
+   [
+    null,
+    null,
+    5,
+    5
+   ],
    [
     "December",
     2260.0,
@@ -9697,63 +9504,68 @@
   ],
   "rows": [
    [
-    "2024-W01",
+    null,
     1,
     null
    ],
    [
-    "2024-W02",
+    "2024-W01",
     2,
+    null
+   ],
+   [
+    "2024-W02",
+    3,
     "2024-W01"
    ],
    [
     "2024-W03",
-    3,
+    4,
     "2024-W02"
    ],
    [
     "2024-W04",
-    4,
+    5,
     "2024-W03"
    ],
    [
     "2024-W09",
-    5,
+    6,
     "2024-W04"
    ],
    [
     "2024-W13",
-    6,
+    7,
     "2024-W09"
    ],
    [
     "2025-W01",
-    7,
+    8,
     "2024-W13"
    ],
    [
     "2025-W02",
-    8,
+    9,
     "2025-W01"
    ],
    [
     "2025-W03",
-    9,
+    10,
     "2025-W02"
    ],
    [
     "2025-W04",
-    10,
+    11,
     "2025-W03"
    ],
    [
     "2025-W09",
-    11,
+    12,
     "2025-W04"
    ],
    [
     "2025-W13",
-    12,
+    13,
     "2025-W09"
    ]
   ]

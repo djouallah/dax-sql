@@ -1,39 +1,43 @@
 {
  "gaps-addmissingitems": {
-  "hash": "d17cf61fb024029139b54e0bd4508010ee24362f",
+  "hash": "317fe82a6d67a8d36b36a6cb57eefa5f22c49786",
   "columns": [
    "Product[Color]",
    "[Sales]"
   ],
   "rows": [
    [
-    "Yellow",
-    545766.9500000007
+    "Red",
+    716918.9199999988
    ],
    [
     "Black",
-    956198.5099999998
+    956198.5099999997
    ],
    [
-    "Red",
-    716918.9199999981
-   ],
-   [
-    "Blue",
-    null
+    "Yellow",
+    545766.9500000001
    ],
    [
     "Silver",
     null
    ],
    [
+    "Blue",
+    null
+   ],
+   [
     "White",
+    null
+   ],
+   [
+    null,
     null
    ]
   ]
  },
  "gaps-define-column": {
-  "hash": "d5a224d5ca5b6ce3069f064cd117187010f3f951",
+  "hash": "792468f387a00bc0017423824e21ce840927d9ec",
   "columns": [
    "Customer[Generation]",
    "[Customers]",
@@ -48,38 +52,18 @@
    [
     "Before 1980",
     74,
-    2213727.310000003
+    2213727.3099999996
    ]
   ]
  },
  "gaps-naturalinnerjoin": {
-  "hash": "3b194eafda4928c55205a9bf45cddf6d13c71782",
+  "hash": "b4dde251773908e911fddf04d0847feff592ff84",
   "columns": [
    "[SubcategoryKey]",
    "[Product]",
    "[Subcategory]"
   ],
   "rows": [
-   [
-    1,
-    "Road Bike A",
-    "Road Bikes"
-   ],
-   [
-    1,
-    "Road Bike B",
-    "Road Bikes"
-   ],
-   [
-    1,
-    "Road Bike C",
-    "Road Bikes"
-   ],
-   [
-    1,
-    "Road Bike D",
-    "Road Bikes"
-   ],
    [
     2,
     "Mountain Bike A",
@@ -116,81 +100,6 @@
     "Touring Bikes"
    ],
    [
-    4,
-    "Jersey A",
-    "Jerseys"
-   ],
-   [
-    4,
-    "Jersey B",
-    "Jerseys"
-   ],
-   [
-    4,
-    "Jersey C",
-    "Jerseys"
-   ],
-   [
-    4,
-    "Jersey D",
-    "Jerseys"
-   ],
-   [
-    5,
-    "Short A",
-    "Shorts"
-   ],
-   [
-    5,
-    "Short B",
-    "Shorts"
-   ],
-   [
-    5,
-    "Short C",
-    "Shorts"
-   ],
-   [
-    5,
-    "Short D",
-    "Shorts"
-   ],
-   [
-    6,
-    "Glove A",
-    "Gloves"
-   ],
-   [
-    6,
-    "Glove B",
-    "Gloves"
-   ],
-   [
-    6,
-    "Glove C",
-    "Gloves"
-   ],
-   [
-    7,
-    "Helmet A",
-    "Helmets"
-   ],
-   [
-    7,
-    "Helmet B",
-    "Helmets"
-   ],
-   [
-    7,
-    "Helmet C",
-    "Helmets"
-   ],
-   [
-    7,
-    "Helmet D",
-    "Helmets"
-   ],
-   [
     8,
     "Light A",
     "Lights"
@@ -209,6 +118,31 @@
     8,
     "Light D",
     "Lights"
+   ],
+   [
+    12,
+    "Chain A",
+    "Chains"
+   ],
+   [
+    12,
+    "Chain B",
+    "Chains"
+   ],
+   [
+    12,
+    "Chain C",
+    "Chains"
+   ],
+   [
+    12,
+    "Unsold Widget",
+    "Chains"
+   ],
+   [
+    12,
+    "Clearance Lot",
+    "Chains"
    ],
    [
     9,
@@ -266,34 +200,104 @@
     "Brakes"
    ],
    [
-    12,
-    "Chain A",
-    "Chains"
+    7,
+    "Helmet A",
+    "Helmets"
    ],
    [
-    12,
-    "Chain B",
-    "Chains"
+    7,
+    "Helmet B",
+    "Helmets"
    ],
    [
-    12,
-    "Chain C",
-    "Chains"
+    7,
+    "Helmet C",
+    "Helmets"
    ],
    [
-    12,
-    "Unsold Widget",
-    "Chains"
+    7,
+    "Helmet D",
+    "Helmets"
    ],
    [
-    12,
-    "Clearance Lot",
-    "Chains"
+    4,
+    "Jersey A",
+    "Jerseys"
+   ],
+   [
+    4,
+    "Jersey B",
+    "Jerseys"
+   ],
+   [
+    4,
+    "Jersey C",
+    "Jerseys"
+   ],
+   [
+    4,
+    "Jersey D",
+    "Jerseys"
+   ],
+   [
+    1,
+    "Road Bike A",
+    "Road Bikes"
+   ],
+   [
+    1,
+    "Road Bike B",
+    "Road Bikes"
+   ],
+   [
+    1,
+    "Road Bike C",
+    "Road Bikes"
+   ],
+   [
+    1,
+    "Road Bike D",
+    "Road Bikes"
+   ],
+   [
+    6,
+    "Glove A",
+    "Gloves"
+   ],
+   [
+    6,
+    "Glove B",
+    "Gloves"
+   ],
+   [
+    6,
+    "Glove C",
+    "Gloves"
+   ],
+   [
+    5,
+    "Short A",
+    "Shorts"
+   ],
+   [
+    5,
+    "Short B",
+    "Shorts"
+   ],
+   [
+    5,
+    "Short C",
+    "Shorts"
+   ],
+   [
+    5,
+    "Short D",
+    "Shorts"
    ]
   ]
  },
  "gaps-naturalleftouterjoin": {
-  "hash": "77320efe9813a80e1c3dd11b22403a9337c85edd",
+  "hash": "1004474e76fad2f76bd39d8b11c0b16ad9ca804b",
   "columns": [
    "[CategoryKey]",
    "[Category]",
@@ -306,6 +310,11 @@
     99854.0
    ],
    [
+    4,
+    "Components",
+    12321.0
+   ],
+   [
     2,
     "Clothing",
     null
@@ -314,16 +323,11 @@
     3,
     "Accessories",
     4704.0
-   ],
-   [
-    4,
-    "Components",
-    12321.0
    ]
   ]
  },
  "gaps-path": {
-  "hash": "d4583d839167d7fe8061024904232f191ca6ce44",
+  "hash": "0bfacdd606e8f3dc3c398ea04f2bc38cc0ef627c",
   "columns": [
    "Employee[EmployeeKey]",
    "Employee[Employee]",
@@ -440,7 +444,7 @@
   ]
  },
  "gaps-pathcontains-team-sales": {
-  "hash": "ea0023f390f5a7201cee812d187e46b9c1d9aa7c",
+  "hash": "5e0878c790190ee3a1a7b0b9c4e3beae05d59ff2",
   "columns": [
    "[Key]",
    "[Employee]",
@@ -450,52 +454,37 @@
    [
     1,
     "Ava Chen",
-    3363847.630000001
-   ],
-   [
-    2,
-    "Ben Ortiz",
-    2020187.6500000001
-   ],
-   [
-    3,
-    "Cara Diaz",
-    1078503.92
-   ],
-   [
-    4,
-    "Dev Patel",
-    963210.4000000001
-   ],
-   [
-    5,
-    "Eli Novak",
-    1056977.25
-   ],
-   [
-    6,
-    "Fay Grant",
-    1078503.92
+    3363847.63
    ],
    [
     7,
     "Gus Reyes",
-    481295.32000000007
+    481295.31999999995
    ],
    [
-    8,
-    "Hana Ito",
-    274435.62999999995
+    4,
+    "Dev Patel",
+    963210.3999999999
    ],
    [
     9,
     "Ivan Kral",
-    520864.3800000001
+    520864.3800000002
    ],
    [
-    10,
-    "Jade Moss",
-    240232.08999999985
+    3,
+    "Cara Diaz",
+    1078503.9200000002
+   ],
+   [
+    2,
+    "Ben Ortiz",
+    2020187.6499999994
+   ],
+   [
+    6,
+    "Fay Grant",
+    1078503.9200000002
    ],
    [
     11,
@@ -503,29 +492,44 @@
     476289.77
    ],
    [
-    12,
-    "Lea Roux",
-    248836.09000000023
+    5,
+    "Eli Novak",
+    1056977.25
    ],
    [
     13,
     "Max Weber",
-    252502.01000000007
+    252502.0099999999
    ],
    [
     14,
     "Nia Okafor",
-    311646.23000000004
+    311646.2300000001
+   ],
+   [
+    10,
+    "Jade Moss",
+    240232.08999999988
+   ],
+   [
+    8,
+    "Hana Ito",
+    274435.62999999995
    ],
    [
     15,
     "Oto Sato",
-    242638.22999999995
+    242638.23
+   ],
+   [
+    12,
+    "Lea Roux",
+    248836.0900000002
    ]
   ]
  },
  "gaps-pathitem-levels": {
-  "hash": "01a0a9b5c964422837aef9dc64559574ea5ffeb4",
+  "hash": "af65ba17d1cdb510a21bfb92a7b1746a7ee6896d",
   "columns": [
    "[Employee]",
    "[Path]",
@@ -542,41 +546,6 @@
     null
    ],
    [
-    "Ben Ortiz",
-    "1|2",
-    1,
-    2,
-    null
-   ],
-   [
-    "Cara Diaz",
-    "1|3",
-    1,
-    3,
-    null
-   ],
-   [
-    "Dev Patel",
-    "1|2|4",
-    1,
-    2,
-    4
-   ],
-   [
-    "Eli Novak",
-    "1|2|5",
-    1,
-    2,
-    5
-   ],
-   [
-    "Fay Grant",
-    "1|3|6",
-    1,
-    3,
-    6
-   ],
-   [
     "Gus Reyes",
     "1|2|4|7",
     1,
@@ -584,8 +553,8 @@
     4
    ],
    [
-    "Hana Ito",
-    "1|2|4|8",
+    "Dev Patel",
+    "1|2|4",
     1,
     2,
     4
@@ -598,11 +567,25 @@
     5
    ],
    [
-    "Jade Moss",
-    "1|2|5|10",
+    "Cara Diaz",
+    "1|3",
+    1,
+    3,
+    null
+   ],
+   [
+    "Ben Ortiz",
+    "1|2",
     1,
     2,
-    5
+    null
+   ],
+   [
+    "Fay Grant",
+    "1|3|6",
+    1,
+    3,
+    6
    ],
    [
     "Kai Lund",
@@ -612,11 +595,11 @@
     6
    ],
    [
-    "Lea Roux",
-    "1|3|6|12",
+    "Eli Novak",
+    "1|2|5",
     1,
-    3,
-    6
+    2,
+    5
    ],
    [
     "Max Weber",
@@ -633,8 +616,29 @@
     5
    ],
    [
+    "Jade Moss",
+    "1|2|5|10",
+    1,
+    2,
+    5
+   ],
+   [
+    "Hana Ito",
+    "1|2|4|8",
+    1,
+    2,
+    4
+   ],
+   [
     "Oto Sato",
     "1|3|6|11|15",
+    1,
+    3,
+    6
+   ],
+   [
+    "Lea Roux",
+    "1|3|6|12",
     1,
     3,
     6
@@ -642,7 +646,7 @@
   ]
  },
  "gaps-pathitemreverse": {
-  "hash": "1da99ca2877bbe499ac03ef3ead67e677cc2f13a",
+  "hash": "dbd1dc68bcab835d75cb7992f4377e922260cffd",
   "columns": [
    "[Employee]",
    "[Manager]"
@@ -653,48 +657,36 @@
     null
    ],
    [
-    "Ben Ortiz",
-    1
-   ],
-   [
-    "Cara Diaz",
-    1
+    "Gus Reyes",
+    4
    ],
    [
     "Dev Patel",
     2
    ],
    [
-    "Eli Novak",
-    2
+    "Ivan Kral",
+    5
+   ],
+   [
+    "Cara Diaz",
+    1
+   ],
+   [
+    "Ben Ortiz",
+    1
    ],
    [
     "Fay Grant",
     3
    ],
    [
-    "Gus Reyes",
-    4
-   ],
-   [
-    "Hana Ito",
-    4
-   ],
-   [
-    "Ivan Kral",
-    5
-   ],
-   [
-    "Jade Moss",
-    5
-   ],
-   [
     "Kai Lund",
     6
    ],
    [
-    "Lea Roux",
-    6
+    "Eli Novak",
+    2
    ],
    [
     "Max Weber",
@@ -705,13 +697,25 @@
     9
    ],
    [
+    "Jade Moss",
+    5
+   ],
+   [
+    "Hana Ito",
+    4
+   ],
+   [
     "Oto Sato",
     11
+   ],
+   [
+    "Lea Roux",
+    6
    ]
   ]
  },
  "gaps-pathlength": {
-  "hash": "e451073e8435907722842685bc4897132026f01f",
+  "hash": "5a2c0d7ad8f98ae94c9085883501e168364d75d2",
   "columns": [
    "[Employee]",
    "[Level]"
@@ -722,48 +726,36 @@
     1
    ],
    [
-    "Ben Ortiz",
-    2
-   ],
-   [
-    "Cara Diaz",
-    2
+    "Gus Reyes",
+    4
    ],
    [
     "Dev Patel",
     3
    ],
    [
-    "Eli Novak",
-    3
+    "Ivan Kral",
+    4
+   ],
+   [
+    "Cara Diaz",
+    2
+   ],
+   [
+    "Ben Ortiz",
+    2
    ],
    [
     "Fay Grant",
     3
    ],
    [
-    "Gus Reyes",
-    4
-   ],
-   [
-    "Hana Ito",
-    4
-   ],
-   [
-    "Ivan Kral",
-    4
-   ],
-   [
-    "Jade Moss",
-    4
-   ],
-   [
     "Kai Lund",
     4
    ],
    [
-    "Lea Roux",
-    4
+    "Eli Novak",
+    3
    ],
    [
     "Max Weber",
@@ -774,13 +766,25 @@
     5
    ],
    [
+    "Jade Moss",
+    4
+   ],
+   [
+    "Hana Ito",
+    4
+   ],
+   [
     "Oto Sato",
     5
+   ],
+   [
+    "Lea Roux",
+    4
    ]
   ]
  },
  "gaps-substitute-instance": {
-  "hash": "a1603898ab209e5a339bd344937cdc4e4d00a43d",
+  "hash": "d014e1328b59bed24025e750717c2b80a9dab816",
   "columns": [
    "[Customer]",
    "[Second Zero]",
@@ -855,7 +859,7 @@
   ]
  },
  "gaps-summarize-rollup": {
-  "hash": "768ddbb9ee42c5a5cdebeb1f2b397bd98b8c7409",
+  "hash": "30c6781329dc4bfcfbe94549d9e0284d17be469c",
   "columns": [
    "Category[Category]",
    "Subcategory[Subcategory]",
@@ -866,78 +870,22 @@
   "rows": [
    [
     "Bikes",
-    "Road Bikes",
-    426256.2300000004,
-    false,
-    false
-   ],
-   [
-    "Bikes",
     "Mountain Bikes",
-    803929.33,
+    803929.3299999996,
     false,
     false
    ],
    [
     "Bikes",
     "Touring Bikes",
-    683656.3199999998,
-    false,
-    false
-   ],
-   [
-    "Clothing",
-    "Jerseys",
-    80290.12999999996,
-    false,
-    false
-   ],
-   [
-    "Clothing",
-    "Shorts",
-    113524.61999999994,
-    false,
-    false
-   ],
-   [
-    "Clothing",
-    "Gloves",
-    72500.04000000001,
-    false,
-    false
-   ],
-   [
-    "Accessories",
-    "Helmets",
-    54041.39000000003,
+    683656.3200000002,
     false,
     false
    ],
    [
     "Accessories",
     "Lights",
-    60692.85000000004,
-    false,
-    false
-   ],
-   [
-    "Accessories",
-    "Bottles",
-    76918.63999999998,
-    false,
-    false
-   ],
-   [
-    "Components",
-    "Wheels",
-    408583.1099999998,
-    false,
-    false
-   ],
-   [
-    "Components",
-    "Brakes",
-    316122.7200000003,
+    60692.850000000035,
     false,
     false
    ],
@@ -949,44 +897,100 @@
     false
    ],
    [
-    "Bikes",
-    null,
-    1913841.8799999978,
-    true,
+    "Accessories",
+    "Bottles",
+    76918.64000000001,
+    false,
     false
    ],
    [
-    "Clothing",
-    null,
-    266314.7900000005,
-    true,
+    "Components",
+    "Wheels",
+    408583.11,
+    false,
+    false
+   ],
+   [
+    "Components",
+    "Brakes",
+    316122.72000000044,
+    false,
     false
    ],
    [
     "Accessories",
+    "Helmets",
+    54041.390000000065,
+    false,
+    false
+   ],
+   [
+    "Clothing",
+    "Jerseys",
+    80290.12999999999,
+    false,
+    false
+   ],
+   [
+    "Bikes",
+    "Road Bikes",
+    426256.23000000033,
+    false,
+    false
+   ],
+   [
+    "Clothing",
+    "Gloves",
+    72500.04000000005,
+    false,
+    false
+   ],
+   [
+    "Clothing",
+    "Shorts",
+    113524.61999999992,
+    false,
+    false
+   ],
+   [
+    "Bikes",
     null,
-    191652.88000000003,
+    1913841.8799999985,
     true,
     false
    ],
    [
     "Components",
     null,
-    992038.0799999993,
+    992038.08,
+    true,
+    false
+   ],
+   [
+    "Clothing",
+    null,
+    266314.7900000003,
+    true,
+    false
+   ],
+   [
+    "Accessories",
+    null,
+    191652.88,
     true,
     false
    ],
    [
     null,
     null,
-    3363847.629999997,
+    3363847.629999999,
     true,
     true
    ]
   ]
  },
  "gaps-text-case-insensitive": {
-  "hash": "9d2eaa2d172fcdc9778e09bf616b5f904b22a3b9",
+  "hash": "2f93de4cbe67996f5165b39f28061731caf97b0c",
   "columns": [
    "Category[Category]",
    "[Sales]"
@@ -994,58 +998,33 @@
   "rows": [
    [
     "Bikes",
-    1913841.8799999978
+    1913841.8799999985
    ],
    [
     "Clothing",
-    266314.7900000005
+    266314.7900000003
    ]
   ]
  },
  "gaps-text-case-treatas": {
-  "hash": "7c604cc9be4cd692fa90cab770ace752f8989d5b",
+  "hash": "eff48d2c2b2b0fc69238c8f71a7e4f467f8a668b",
   "columns": [
    "Customer[Country]",
    "[Sales]"
   ],
   "rows": [
    [
-    "Germany",
-    809458.8099999989
+    "France",
+    680928.7599999999
    ],
    [
-    "France",
-    680928.7600000006
+    "Germany",
+    809458.8099999991
    ]
   ]
  },
  "gaps-topnskip": {
-  "hash": "7c5c0e80099cc700d2757b5f19ec7968e0a0a0a3",
-  "columns": [
-   "[Product]",
-   "[Unit Price]"
-  ],
-  "rows": [
-   [
-    "Mountain Bike C",
-    1672.2
-   ],
-   [
-    "Mountain Bike B",
-    1589.1
-   ],
-   [
-    "Touring Bike B",
-    1093.11
-   ],
-   [
-    "Road Bike A",
-    799.69
-   ],
-   [
-    "Road Bike B",
-    707.21
-   ]
-  ]
+  "hash": "25ce11757fb553b8e76f86a5e3885dba73f42761",
+  "error": "Query cannot be executed as attribute hierarchy for the '<oii>Unit Price (106)</oii>' column is not processed."
  }
 }

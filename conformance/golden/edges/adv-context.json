@@ -1,6 +1,6 @@
 {
  "adv-ctx-addcolumns-values-storekey-blank-row": {
-  "hash": "6b877868c885bf8b8b233bd0eb61dfd6f78763af",
+  "hash": "95cfdb2436394ca85c5cb8db7d9b19d3fab95cd3",
   "columns": [
    "Store[StoreKey]",
    "[Sales]",
@@ -14,7 +14,7 @@
    ],
    [
     "AMS-01",
-    6628.489999999999,
+    6628.49,
     73
    ],
    [
@@ -24,22 +24,22 @@
    ],
    [
     "NYC-01",
-    13774.55,
+    13774.550000000001,
     86
    ],
    [
     "PAR-01",
-    11451.75,
+    11451.749999999998,
     99
    ],
    [
     "PAR-02",
-    15292.829999999998,
+    15292.829999999996,
     131
    ],
    [
     "SFO-01",
-    9246.89,
+    9246.890000000001,
     90
    ],
    [
@@ -49,13 +49,13 @@
    ],
    [
     "TYO-01",
-    12967.050000000001,
+    12967.049999999997,
     95
    ]
   ]
  },
  "adv-ctx-bidi-all-customer-under-color": {
-  "hash": "20bfb6b699fdb127e14fa3b5a3a9c455bc0c4af5",
+  "hash": "9306e892346e4a5b5a1ad746470ad018484c3ac3",
   "columns": [
    "Product[Color]",
    "[Sales All Customer]",
@@ -71,13 +71,13 @@
    ],
    [
     "",
-    11013.25,
+    11013.250000000002,
     19,
     19
    ],
    [
     "Black",
-    10625.649999999996,
+    10625.649999999998,
     21,
     21
    ],
@@ -89,7 +89,7 @@
    ],
    [
     "Céladon",
-    20196.95,
+    20196.949999999993,
     19,
     19
    ],
@@ -126,7 +126,7 @@
   ]
  },
  "adv-ctx-bidi-big-customers-by-brand": {
-  "hash": "76d255e524a79be5b8f1d26cdc125b3c4f67094e",
+  "hash": "6ab2ca02522994a587db1c4282a1894a3d35d14b",
   "columns": [
    "Product[Brand]",
    "[Big Customers]",
@@ -143,13 +143,13 @@
    [
     "Contoso",
     1,
-    499.9763636363636,
+    499.9763636363637,
     22
    ],
    [
     "Fabrikam",
     19,
-    1785.11,
+    1785.1100000000004,
     22
    ],
    [
@@ -161,7 +161,7 @@
   ]
  },
  "adv-ctx-bidi-crossfilter-oneway-customers": {
-  "hash": "625790f94c2eec2fb5d152d006139f1d023d55de",
+  "hash": "6e0adbe2684d40974b739455aa1a3337bdef0a32",
   "columns": [
    "Product[Brand]",
    "[Both]",
@@ -196,7 +196,7 @@
   ]
  },
  "adv-ctx-bidi-customer-counts-by-color": {
-  "hash": "9cb0b857d060bf1903ebda618d031c187391aca3",
+  "hash": "d6e781e22768f1a31c87eb6ae1b232abe3229f07",
   "columns": [
    "Product[Color]",
    "[Countrows]",
@@ -278,7 +278,7 @@
   ]
  },
  "adv-ctx-bidi-iscrossfiltered-customer": {
-  "hash": "f93c5b2f917c1c1f18fb6f998c7e56407f51b031",
+  "hash": "580470cecac17ecb803368c635e16ab5caadd22c",
   "columns": [
    "[CF Customer]",
    "[F Customer]",
@@ -297,7 +297,7 @@
   ]
  },
  "adv-ctx-bidi-segment-blank-merges-blank-row": {
-  "hash": "c2fb59efa5191995ea668490be7674f052007667",
+  "hash": "2dc3d1d864c036fc46081e5d77f56180207a7a73",
   "columns": [
    "Customer[Segment]",
    "[Target]",
@@ -308,7 +308,7 @@
    [
     null,
     646971.4699,
-    3868.45,
+    3868.4499999999994,
     1
    ],
    [
@@ -320,7 +320,7 @@
    [
     "Online",
     646971.4699,
-    21917.079999999998,
+    21917.080000000005,
     8
    ],
    [
@@ -332,13 +332,13 @@
    [
     "Wholesale",
     646971.4699,
-    1248789.86,
+    1248789.8599999999,
     4
    ]
   ]
  },
  "adv-ctx-bidi-segment-to-products-crossfilter": {
-  "hash": "3c4e00d50b463f791b13e420ab78debf0958b367",
+  "hash": "d175a75adebf79cdd11b0704c09e82b6fc5c675e",
   "columns": [
    "Customer[Segment]",
    "[Products Plain]",
@@ -379,7 +379,7 @@
   ]
  },
  "adv-ctx-calcgroup-per-customer-margin-pct": {
-  "hash": "6c6f10b997670f3a9cea85cafdeb8b12c1c47768",
+  "hash": "1d897a07dabe4755268da3105c88c7f77f425e7b",
   "columns": [
    "Product[Brand]",
    "[Margin %]",
@@ -390,23 +390,23 @@
   "rows": [
    [
     null,
-    0.42198182523463856,
-    0.42198182523463856,
-    640.0172555555554,
+    0.4219818252346387,
+    0.4219818252346387,
+    640.0172555555556,
     45
    ],
    [
     "Contoso",
-    0.403670882623542,
-    0.403670882623542,
-    201.82589999999982,
+    0.4036708826235421,
+    0.4036708826235421,
+    201.8258999999999,
     233
    ],
    [
     "Fabrikam",
-    0.4038901167791545,
-    0.4038901167791545,
-    755.3210619047621,
+    0.4038901167791544,
+    0.4038901167791544,
+    755.3210619047618,
     313
    ],
    [
@@ -419,7 +419,7 @@
   ]
  },
  "adv-ctx-calcgroup-per-customer-under-bidi-segment": {
-  "hash": "099721e0b016480416b7dae8c93d98adac062b21",
+  "hash": "280edcaa1f31698d89e75cb433a3c0c36e39afa4",
   "columns": [
    "Customer[Segment]",
    "Product[Color]",
@@ -449,7 +449,7 @@
    [
     "Online",
     "Blue",
-    29.963333333333328
+    29.963333333333335
    ],
    [
     "Online",
@@ -459,7 +459,7 @@
    [
     "Retail",
     "Blue",
-    30.319
+    30.318999999999996
    ],
    [
     "Retail",
@@ -469,7 +469,7 @@
    [
     "Wholesale",
     "Blue",
-    20.395
+    20.395000000000003
    ],
    [
     "Wholesale",
@@ -479,7 +479,7 @@
   ]
  },
  "adv-ctx-calcgroup-shipped-ytd": {
-  "hash": "2744715378bcc662188b9499e640c79079ad8c1d",
+  "hash": "60eee7d7fb77eea04a0bb9637776cb63f3e07de6",
   "columns": [
    "Date[Year]",
    "[YTD Shipped]",
@@ -495,20 +495,20 @@
    ],
    [
     2023,
-    35319.30000000001,
-    35319.3,
+    35319.300000000025,
+    35319.299999999996,
     null
    ],
    [
     2024,
-    1269377.7199999997,
-    1269377.7200000004,
-    35319.30000000001
+    1269377.7199999995,
+    1269377.72,
+    35319.300000000025
    ]
   ]
  },
  "adv-ctx-country-allnoblankrow-modifier": {
-  "hash": "8edabd705e8fb6785f2abff5b35670912b81bb8b",
+  "hash": "bf9660e385884b70993a3b06fbd447e54e732f8f",
   "columns": [
    "[Total]",
    "[Allnoblankrow Country Column]",
@@ -518,16 +518,16 @@
   ],
   "rows": [
    [
-    1315429.0300000012,
-    1315195.0400000012,
-    1315195.0400000012,
-    1315195.0400000012,
-    1315195.0400000012
+    1315429.0299999998,
+    1315195.0399999998,
+    1315195.0399999998,
+    1315195.0399999998,
+    1315195.0399999998
    ]
   ]
  },
  "adv-ctx-generate-vs-generateall-region-countries": {
-  "hash": "a61f750d78a8fe04a317890aded8ac9d762b8b76",
+  "hash": "4cbf09cad4acc756be1535c357570add26023157",
   "columns": [
    "[Region]",
    "[Country]",
@@ -602,7 +602,7 @@
   ]
  },
  "adv-ctx-m2m-brand-target-gadget-twins": {
-  "hash": "aea423b3cac512649528bab9182e28ff995f43ea",
+  "hash": "52f5471bf269d3e76ce5bbe35859428e5562642d",
   "columns": [
    "[Gadget]",
    "[Gadget Ünïcorn]",
@@ -621,7 +621,7 @@
   ]
  },
  "adv-ctx-m2m-target-by-store-and-brand-keepfilters": {
-  "hash": "4b7d8bbcf3ca7d60a829bc45388fd90f0f738140",
+  "hash": "33ba20fc5a205d8be96a54171801e6ea47579436",
   "columns": [
    "Store[Store]",
    "[Target]",
@@ -642,7 +642,7 @@
     110316.9196,
     43780.0407,
     43780.0407,
-    0.06008588731478683
+    0.06008588731478685
    ],
    [
     "New York 5th Ave",
@@ -656,10 +656,10 @@
     121341.6163,
     36421.5247,
     36421.5247,
-    0.09437611224567148
+    0.09437611224567147
    ],
    [
-    "Sydney Harbour",
+    "Sydney Harbour ",
     140808.9235,
     49721.8702,
     49721.8702,
@@ -670,12 +670,12 @@
     137842.2307,
     41267.787,
     41267.787,
-    0.09407167842648677
+    0.09407167842648674
    ]
   ]
  },
  "adv-ctx-m2m-target-crossfilter-both-reaches-product": {
-  "hash": "7ff3f4a6b84a4c685fc3c0d9332397842568b35d",
+  "hash": "3ed8baed0a943cedfc836fd1d02008f004ac4be8",
   "columns": [
    "Store[Store]",
    "[Products Plain]",
@@ -718,7 +718,7 @@
     null
    ],
    [
-    "Sydney Harbour",
+    "Sydney Harbour ",
     18,
     17
    ],
@@ -730,7 +730,7 @@
   ]
  },
  "adv-ctx-one-to-one-profile-counts-by-country": {
-  "hash": "0c334acb1fbe12958996bde264b2e58ce2b4e2a0",
+  "hash": "7b49ef0cde511cfb7fabf65659d75846c5e86255",
   "columns": [
    "Country[Country]",
    "[Profiles]",
@@ -777,7 +777,7 @@
   ]
  },
  "adv-ctx-one-to-one-profile-format-blank-vs-empty": {
-  "hash": "e3cf7968bdfd28fd67b43fceb9f2546614060de6",
+  "hash": "9d19d0d645e3d96400a5bc88eeaaeb6948bafcf0",
   "columns": [
    "[Equals Blank]",
    "[Isblank]",
@@ -787,16 +787,16 @@
   ],
   "rows": [
    [
-    1269088.9100000004,
-    1255314.36,
-    13774.55,
-    31047.29,
+    1269088.91,
+    1255314.3599999999,
+    13774.550000000001,
+    31047.290000000008,
     3
    ]
   ]
  },
  "adv-ctx-one-to-one-profile-manager-reaches-sales": {
-  "hash": "ea79628cd4a698ec92f1c86dabe686b98a27bbe7",
+  "hash": "ad8ec00b6a39ca67585f4460bdd61d9ec35429a0",
   "columns": [
    "StoreProfile[Manager]",
    "[Sales]",
@@ -812,19 +812,19 @@
    ],
    [
     "Anouk de Vries",
-    6628.489999999999,
+    6628.49,
     1,
     100
    ],
    [
     "Dana Whitfield",
-    13774.55,
+    13774.550000000001,
     1,
     null
    ],
    [
     "Hélène Lefèvre",
-    11451.75,
+    11451.749999999998,
     1,
     null
    ],
@@ -836,26 +836,26 @@
    ],
    [
     "Miguel Ángel Ruiz",
-    9246.89,
+    9246.890000000001,
     1,
     50
    ],
    [
     "Théo Martin",
-    15292.829999999998,
+    15292.829999999996,
     1,
     null
    ],
    [
     "佐藤 健",
-    12967.050000000001,
+    12967.049999999997,
     1,
     null
    ]
   ]
  },
  "adv-ctx-relatedtable-two-hops-counts": {
-  "hash": "e7adc0ce18a7f0b13501cf9fe9d8a1f25c705755",
+  "hash": "a877ff4a64a9575e1798714f1a1ef8f5a56016bf",
   "columns": [
    "Region[RegionKey]",
    "Region[Region]",
@@ -883,7 +883,7 @@
     "Asia Pacific",
     2,
     202,
-    1258800.5300000003
+    1258800.5299999998
    ],
    [
     4,
@@ -902,7 +902,7 @@
   ]
  },
  "adv-ctx-rls-europe-profile-and-visits": {
-  "hash": "a28549e3cdae4b3db94126a49b389d79ab87c03b",
+  "hash": "e4f2078eff1c613c85f63458dd51ecfa237ea7b6",
   "columns": [
    "[Stores]",
    "[Profiles]",
@@ -923,7 +923,7 @@
   ]
  },
  "adv-ctx-rls-retail-bidi-products": {
-  "hash": "88b1bcbc2156495afcfa59f9351bc436c1640fd0",
+  "hash": "e3da8fb1a8abc0393f0e1b09ff2bdf0858122787",
   "columns": [
    "[Products]",
    "[Products Both]",
@@ -942,7 +942,7 @@
   ]
  },
  "adv-ctx-selectedvalue-store-per-country-blank": {
-  "hash": "d96efcf3ea745f5c0d33d6caa703259ed4b6ebc6",
+  "hash": "3598d73454c05081d4ad1059601c8497e9c9c325",
   "columns": [
    "Country[Country]",
    "[Store]",
@@ -958,7 +958,7 @@
    ],
    [
     "Australia",
-    "Sydney Harbour",
+    "Sydney Harbour ",
     true,
     1245833.48
    ],
@@ -972,19 +972,19 @@
     "France",
     "several",
     false,
-    26744.579999999998
+    26744.58
    ],
    [
     "Japan",
     "Tōkyō Ginza",
     true,
-    12967.050000000001
+    12967.049999999997
    ],
    [
     "Netherlands",
     "Amsterdam Centraal",
     true,
-    6628.489999999999
+    6628.49
    ],
    [
     "United States",
@@ -995,7 +995,7 @@
   ]
  },
  "adv-ctx-store-blank-row-reaches-country-region": {
-  "hash": "589f1930e7e0cc616c85b808aaa6212c1a5548ff",
+  "hash": "5e0d726f5bbdbc59c0081f9eef2e389379d9e60f",
   "columns": [
    "Region[Region]",
    "Country[Country]",
@@ -1024,25 +1024,25 @@
    [
     "Asia Pacific",
     "Japan",
-    12967.050000000001,
+    12967.049999999997,
     95
    ],
    [
     "Europe",
     "France",
-    26744.579999999998,
+    26744.58,
     230
    ],
    [
     "Europe",
     "Netherlands",
-    6628.489999999999,
+    6628.49,
     73
    ]
   ]
  },
  "adv-ctx-store-blank-row-under-filter": {
-  "hash": "a9fc27214ad6c963ebd5ee28cb33d8eb55e64b2e",
+  "hash": "5185fe5c37cb25225ff1aaf0f5872b366421c2c9",
   "columns": [
    "[Under Name]",
    "[Under Country]",
@@ -1059,7 +1059,7 @@
   ]
  },
  "adv-ctx-store-not-equal-filter-keeps-blank-row": {
-  "hash": "7756a00ae674ad090bbc16481b961760996b8f88",
+  "hash": "2473373326566d22212a65ce9df88fb6e6143c5f",
   "columns": [
    "[Total]",
    "[Not Rivoli]",
@@ -1069,16 +1069,16 @@
   ],
   "rows": [
    [
-    1315429.0300000012,
-    1303977.2800000012,
-    1303977.2800000012,
-    1303743.2900000012,
-    11451.75
+    1315429.0299999998,
+    1303977.2799999998,
+    1303977.2799999998,
+    1303743.2899999998,
+    11451.749999999998
    ]
   ]
  },
  "adv-ctx-store-table-filter-blank-row": {
-  "hash": "173a7e7650f81b2a27871e9f0315e4879d16a7bb",
+  "hash": "1c1dff396f62317a792f7dcafcc357724776ad6e",
   "columns": [
    "[Total]",
    "[Table]",
@@ -1089,17 +1089,17 @@
   ],
   "rows": [
    [
-    1315429.0300000012,
-    1315195.0400000012,
-    1315429.0300000012,
-    1315195.0400000012,
-    1315195.0400000012,
-    1315429.0300000012
+    1315429.0299999998,
+    1315195.0399999998,
+    1315429.0299999998,
+    1315195.0399999998,
+    1315195.0399999998,
+    1315429.0299999998
    ]
   ]
  },
  "adv-ctx-store-values-distinct-all-counts": {
-  "hash": "6bc0a22410d61c9059b840445b894c8de46ccbbc",
+  "hash": "62805ca5ce0223cf95360c6c62f2f3e501c1199f",
   "columns": [
    "[Values]",
    "[Distinct]",
@@ -1124,7 +1124,7 @@
   ]
  },
  "adv-ctx-storevisit-filters-on-blank-key": {
-  "hash": "d79ff7f53d92a365e4344bafa57aa5e63f9318bc",
+  "hash": "9147694a3b0d655bd51ddb416140c6810ac84be5",
   "columns": [
    "[Isblank]",
    "[Equals Empty]",
@@ -1143,7 +1143,7 @@
   ]
  },
  "adv-ctx-storevisit-orphans-blank-row": {
-  "hash": "de8aae2c97612042204d2547299074b4f9f154f1",
+  "hash": "fa1a51cea70486f9f632f7253ac5ef9217ead4c5",
   "columns": [
    "Store[StoreKey]",
    "[Visitors]",
@@ -1168,7 +1168,7 @@
   ]
  },
  "adv-ctx-treatas-brand-color-pairs-customers": {
-  "hash": "8b517c473b2d7726e4baf02b73124a63e80273e5",
+  "hash": "7df0496c04ebd103cf54b69d2a4404dafd0e6414",
   "columns": [
    "Customer[Segment]",
    "[Sales]",
@@ -1187,7 +1187,7 @@
    ],
    [
     "Online",
-    4275.779999999999,
+    4275.779999999998,
     6
    ],
    [

@@ -1,10 +1,10 @@
 {
  "functions-and-text": {
-  "hash": "67006d15a840e339a22e8cce3b45c25e3198d41d",
+  "hash": "2d91c8f7689a4dbee7a3f7eaac835b6ee60d17f2",
   "error": "Query (3, 26) Cannot convert value '<ccon>a</ccon>' of type Text to type True/False."
  },
  "functions-bitwise": {
-  "hash": "9ef324d8e7360fa60c5a3337e354a2842ab5706e",
+  "hash": "050ea9565b9492b0bbb8cadc1e72d23893a61d76",
   "columns": [
    "[and]",
    "[or]",
@@ -25,7 +25,7 @@
   ]
  },
  "functions-bonds": {
-  "hash": "5ebeff3f2ba6770deea0fdaa1975afd884908fa7",
+  "hash": "86d244abf7f17b683bc992bab2192f0d56d8c85d",
   "columns": [
    "[price]",
    "[yield]",
@@ -54,7 +54,7 @@
   ]
  },
  "functions-combinatorics": {
-  "hash": "ee709082caee6d9cfad614a37aa6a54103591d50",
+  "hash": "24490f989374d2b2487cacf91908bdd3268f4e9d",
   "columns": [
    "[combin]",
    "[combina]",
@@ -73,7 +73,7 @@
   ]
  },
  "functions-define-function": {
-  "hash": "b055bd7c2aa45871cd7b6fe112b826c549d065c6",
+  "hash": "13f2c47bcf645827d3c3aa6470bfb6980e954cbf",
   "columns": [
    "Category[Category]",
    "[Sales]",
@@ -93,7 +93,7 @@
   ]
  },
  "functions-depreciation": {
-  "hash": "eeb48550b83c878a832d75de4cc869a418a22e7f",
+  "hash": "265059d3e64d3600607f747deb0eee8e400f0fdd",
   "columns": [
    "[sln]",
    "[syd]",
@@ -112,11 +112,11 @@
   ]
  },
  "functions-error-message": {
-  "hash": "60a4b5a75ec102adf271c368640f85cc487cbd10",
+  "hash": "f0bbfe7f86a738c47e8ea1c3fa37bf6da9cd5266",
   "error": "Query (3, 19) <ccon>boom</ccon>"
  },
  "functions-evaluateandlog": {
-  "hash": "d4e5313a580e2231bf3f8f01eaa4b6ad4d27cfa0",
+  "hash": "288e48d3ad482092da1a32ec58a56c68cc1965a8",
   "columns": [
    "Category[Category]",
    "[Sales]"
@@ -133,7 +133,7 @@
   ]
  },
  "functions-even-odd": {
-  "hash": "2403e4494918117764189b8fc45341ff04e3a807",
+  "hash": "346a80ab72e7a0647fd45cd7669b969416813f1d",
   "columns": [
    "[e1]",
    "[e2]",
@@ -166,7 +166,7 @@
   ]
  },
  "functions-fact-rept": {
-  "hash": "b85e01f9f0fa11023175d33c6ba804c00e93c728",
+  "hash": "018d27a8c3cd55b7094af91a091e40a33faa69b6",
   "columns": [
    "[f0]",
    "[f5]",
@@ -187,7 +187,7 @@
   ]
  },
  "functions-financial-loan": {
-  "hash": "4cf2daa7988029a5b1cd492f05420b2b1b114705",
+  "hash": "d88cb6de4dbbebdcdc783c547b6a67da553e6267",
   "columns": [
    "[pmt]",
    "[ipmt]",
@@ -224,7 +224,7 @@
   ]
  },
  "functions-firstnonblankvalue-by-year": {
-  "hash": "d5742fdabd2b6f46461451bab3c60cf5de472563",
+  "hash": "64cb6da4478d16c2c52aea9d3c870e1817fc15f2",
   "columns": [
    "Date[Year]",
    "[First Day Sales]",
@@ -244,7 +244,7 @@
   ]
  },
  "functions-geomean-by-category": {
-  "hash": "b2e4d7112ee0b0d4c9cd0f213c953be46ff58f23",
+  "hash": "f92b97f018271d76907dcdf009e6a0736da7050c",
   "columns": [
    "Category[Category]",
    "[Geomean Price]",
@@ -269,7 +269,7 @@
   ]
  },
  "functions-isonorafter": {
-  "hash": "5fc288c074a84aa8aff7fd8e047cd5cdf6006625",
+  "hash": "9850145c03954b821d07744f761c04bbc7582ece",
   "columns": [
    "[Name]",
    "[Price]"
@@ -282,7 +282,7 @@
   ]
  },
  "functions-linestx": {
-  "hash": "61f5a2e42d45552172347d5bbe9c55dcbeda2c9f",
+  "hash": "7106134ab34a2083ba0918ddbd2d0055a7c249b6",
   "columns": [
    "[Slope]",
    "[Intercept]",
@@ -290,14 +290,14 @@
   ],
   "rows": [
    [
-    -145.49999999999997,
-    848.2727272727273,
+    -145.49999999999994,
+    848.2727272727271,
     0.1077251784450417
    ]
   ]
  },
  "functions-networkdays-yearfrac": {
-  "hash": "33db48a25fb288642c30f4188933e6702aa41167",
+  "hash": "4ad50a4e7089bf33fc327da4dff85f626950066e",
   "columns": [
    "[Order]",
    "[Ship]",
@@ -350,7 +350,7 @@
   ]
  },
  "functions-normal-distribution": {
-  "hash": "2e3c939228e1edbfe3b12755c9364c7688f1689c",
+  "hash": "040553d47c95f173d4c6ac79434666b02b552dc1",
   "columns": [
    "[norm]",
    "[normpdf]",
@@ -375,7 +375,7 @@
   ]
  },
  "functions-rank-eq": {
-  "hash": "590ef6bae45417cef1d3509eea85dfb5efd64eaf",
+  "hash": "113a5766c7afd7827515e9dfaa3bc0caaafebb82",
   "columns": [
    "Product[Name]",
    "[Price]",
@@ -383,6 +383,12 @@
    "[Rank Asc]"
   ],
   "rows": [
+   [
+    null,
+    null,
+    null,
+    null
+   ],
    [
     "Cap",
     20.0,
@@ -416,7 +422,7 @@
   ]
  },
  "functions-replace": {
-  "hash": "8c8089c6ee16c5de299e1813a4b2ad6479887124",
+  "hash": "8dcdd6da0ed45865d876466a828d729dac26f3ee",
   "columns": [
    "[a]",
    "[b]",
@@ -435,7 +441,7 @@
   ]
  },
  "functions-rollup-summarize": {
-  "hash": "e2882798bacd66eb4975893c6c59202fb285439d",
+  "hash": "172a42fa4956bf5ec04ff6b63e727e83cb124ae4",
   "columns": [
    "Product[Color]",
    "[Sales]",
@@ -465,7 +471,7 @@
   ]
  },
  "functions-securities": {
-  "hash": "c6dbae26a0c56320e32fa6e866c1f5e3ccc4affc",
+  "hash": "329a69909b010c05ae8ffd5f6ef56a19f1ec5819",
   "columns": [
    "[disc]",
    "[intrate]",
@@ -494,7 +500,7 @@
   ]
  },
  "functions-t-chisq-beta": {
-  "hash": "b61cad94b145dec61235aba2f7fc053ec931c0e3",
+  "hash": "b0f6d5af89b715981b5fb547f3eee15b2a8ca997",
   "columns": [
    "[t]",
    "[t2]",
@@ -529,7 +535,7 @@
   ]
  },
  "functions-timevalue": {
-  "hash": "d7ca9d1fb73d561326e3096380e61e6535008be7",
+  "hash": "108f3c0eacf5f4a8ae8533bf25cfec3e766ab1c4",
   "columns": [
    "[t]",
    "[pm]",
@@ -544,20 +550,20 @@
   ]
  },
  "functions-tocsv-tojson": {
-  "hash": "8deadb1a42c37b2f757a416f53ef79ca09025410",
+  "hash": "d428575d10746a45e60f35042d54bfbe52766d9b",
   "columns": [
    "[csv]",
    "[json]"
   ],
   "rows": [
    [
-    "[Key],[Name]\n3,Jersey\n1,Road Bike\n2,Mountain Bike",
-    "{\n\t\"header\": [\"[Key]\", \"[Name]\"],\n\t\"rowCount\": 3,\n\t\"data\": [\n\t\t[3, \"Jersey\"],\n\t\t[1, \"Road Bike\"],\n\t\t[2, \"Mountain Bike\"]\n\t]\n}"
+    "[Key],[Name]\n3,Jersey\n2,Mountain Bike\n1,Road Bike",
+    "{\n\t\"header\": [\"[Key]\", \"[Name]\"],\n\t\"rowCount\": 3,\n\t\"data\": [\n\t\t[3, \"Jersey\"],\n\t\t[2, \"Mountain Bike\"],\n\t\t[1, \"Road Bike\"]\n\t]\n}"
    ]
   ]
  },
  "functions-today-now": {
-  "hash": "eb9ff55e2d2ed19558ac85c5894db610cf6611d3",
+  "hash": "ad69b733e3411430a1b27cc7c84f0eeef5622062",
   "columns": [
    "[t]",
    "[n]",
@@ -578,7 +584,7 @@
   ]
  },
  "functions-trigonometry": {
-  "hash": "7f248ef4fe57c80e7babffc06059d2bb19115d2b",
+  "hash": "471b13578b3b5b33efa0e5cec3ebc36150402ff9",
   "columns": [
    "[sin]",
    "[cos]",
@@ -625,7 +631,7 @@
   ]
  },
  "functions-trigonometry-by-product": {
-  "hash": "d81d93843e0bf8a07510698fd6a699940acdbac6",
+  "hash": "84b648aa32a9fa0c722384beb80ac5da301f8c63",
   "columns": [
    "[Product]",
    "[Sin]",
@@ -666,7 +672,7 @@
   ]
  },
  "functions-weeknum-types": {
-  "hash": "0d3020ce6dd0ae3c27b7767106716ee6cde15cdc",
+  "hash": "0c55cff0963387fbf467152eace1c0d96dc693d0",
   "columns": [
    "[Date]",
    "[w]",
@@ -1399,7 +1405,7 @@
   ]
  },
  "functions-xnpv-xirr": {
-  "hash": "0299c42b6a54654f624706f5a95250f62bcce64b",
+  "hash": "e5aab4a56fa4cb82a8c3121035f6f4bce0be0686",
   "columns": [
    "[xnpv]",
    "[xirr]"

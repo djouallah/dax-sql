@@ -1,6 +1,6 @@
 {
  "adv-ctx-allselected-pct-in-iterator-of-summarizecolumns": {
-  "hash": "452700f678086ca70a88d06c446866e1f77e6e88",
+  "hash": "eb2feb854679e053653449ee5894d5d8e651457b",
   "columns": [
    "Category[Category]",
    "[Pct]",
@@ -9,28 +9,28 @@
   "rows": [
    [
     "Accessories",
-    0.020672786846766638,
+    0.02067278684676663,
     1.0
    ],
    [
     "Bikes",
-    0.6481356242878901,
-    0.5332528789167451
+    0.6481356242878896,
+    0.5332528789167454
    ],
    [
     "Clothing",
-    0.03080409006318223,
-    0.616484338225564
+    0.030804090063182226,
+    0.6164843382255644
    ],
    [
     "Components",
-    0.3003874988021612,
-    0.487751807878475
+    0.30038749880216137,
+    0.48775180787847505
    ]
   ]
  },
  "adv-ctx-bridge-account-iscrossfiltered-customer": {
-  "hash": "3d9077d46197a673ad6a93117343c2ad457034ca",
+  "hash": "25e24bf6ab78a7a3629396329e25e2485cbb719f",
   "columns": [
    "[CF Customer]",
    "[CF Sales]",
@@ -49,7 +49,7 @@
   ]
  },
  "adv-ctx-bridge-account-type-grouped": {
-  "hash": "f5cf1f68c0befeba64f8582868a4b2138c6c51df",
+  "hash": "698e6a3d84fc00629e689748e8a989c6c15835d2",
   "columns": [
    "Account[Account Type]",
    "[Is Total]",
@@ -61,7 +61,7 @@
    [
     "Joint",
     false,
-    650218.4099999999,
+    650218.4099999998,
     24,
     10
    ],
@@ -75,14 +75,14 @@
    [
     null,
     true,
-    3363847.6299999966,
+    3363847.6299999915,
     121,
     30
    ]
   ]
  },
  "adv-ctx-bridge-account-type-not-additive": {
-  "hash": "277580a1a80902f261ae7fedd66befaddd012152",
+  "hash": "f343b1aa62b93be5c3569f6917fc8673eb7f0675",
   "columns": [
    "[Total]",
    "[Sum Of Types]",
@@ -92,16 +92,16 @@
   ],
   "rows": [
    [
-    3363847.6299999966,
-    1058743.02,
+    3363847.6299999915,
+    1058743.0199999998,
     1199369.0000000002,
     1199369.0000000002,
-    2419166.1299999985
+    2419166.129999997
    ]
   ]
  },
  "adv-ctx-bridge-customer-country-to-account": {
-  "hash": "06999328416886116291ad1e3670d2fe7fc82661",
+  "hash": "18e8f591485324ef7daaf55fcf6688b2eb7ff777",
   "columns": [
    "Customer[Country]",
    "[Accounts Plain]",
@@ -110,6 +110,13 @@
    "[CF Account]"
   ],
   "rows": [
+   [
+    null,
+    30,
+    null,
+    null,
+    false
+   ],
    [
     "Australia",
     30,
@@ -141,7 +148,7 @@
   ]
  },
  "adv-ctx-budget-m2m-by-day-of-month": {
-  "hash": "c594c3cda3c06e81a9c3d31243ce808a92ab7cdb",
+  "hash": "acd1925f12154c771fd0226f54733234837c9697",
   "columns": [
    "Date[Day]",
    "[Budget]"
@@ -274,7 +281,7 @@
   ]
  },
  "adv-ctx-budget-m2m-by-weekday-and-date": {
-  "hash": "4e20b3be2457a844079b92521d848b67ad7986bf",
+  "hash": "e2be72630cd17046e5098effe8b8be8885f958f1",
   "columns": [
    "[Monday]",
    "[One Date]",
@@ -291,7 +298,7 @@
   ]
  },
  "adv-ctx-calcgroup-yoy-pct-sideways-two-levels": {
-  "hash": "3d82c37822ca8f4a8a8d1bf4072bd22f82038228",
+  "hash": "33555d46f028d1a7cbd6cb3c74bac49880541b8b",
   "columns": [
    "Date[Year]",
    "Time Intelligence[Time Intelligence]",
@@ -308,37 +315,37 @@
    [
     2023,
     "YoY",
-    322751.0999999982,
+    322751.10000000003,
     310
    ],
    [
     2023,
     "YoY %",
-    3.3679782588482885,
+    3.367978258848308,
     4.428571428571429
    ],
    [
     2024,
     "PY",
-    418580.4300000004,
+    418580.43000000017,
     380
    ],
    [
     2024,
     "YoY",
-    533348.6699999995,
+    533348.6699999922,
     423
    ],
    [
     2024,
     "YoY %",
-    1.2741844381018934,
+    1.274184438101877,
     1.1131578947368421
    ]
   ]
  },
  "adv-ctx-calcgroup-ytd-on-measure-with-removefilters-date": {
-  "hash": "8fdaf0c6757660d4124a2f60e1033826af55ed23",
+  "hash": "f36fe2830d36f53984a02b42fbf3e09466fc39a0",
   "columns": [
    "Date[Year]",
    "Date[Quarter]",
@@ -427,7 +434,7 @@
   ]
  },
  "adv-ctx-crossfilter-chain-subcategory-by-country": {
-  "hash": "3ab4d05d1ec1b9efce34eca8b3e24b2f57a73fd3",
+  "hash": "644a1f542f57cd7258e4d5433934b141920b9673",
   "columns": [
    "Customer[Customer]",
    "[Subcats Plain]",
@@ -462,7 +469,7 @@
   ]
  },
  "adv-ctx-delivery-userelationship-and-order-filter": {
-  "hash": "8804e21d925894468119a95766870ff31f9c3706",
+  "hash": "22d13dad9cd9984ca36a08f01072833d69e23f37",
   "columns": [
    "Date[Year]",
    "[Ordered]",
@@ -473,29 +480,29 @@
   "rows": [
    [
     2022,
-    218245.30000000005,
-    205309.32000000004,
+    218245.3,
+    205309.31999999998,
     205309.31999999995,
-    205309.32000000004
+    205309.31999999998
    ],
    [
     2023,
-    972681.8599999993,
-    948348.4499999991,
-    948348.4500000003,
-    935412.4699999993
+    972681.86,
+    948348.4500000001,
+    948348.4500000007,
+    935412.4700000001
    ],
    [
     2024,
-    2172920.470000001,
-    2210189.860000003,
-    2210189.859999998,
-    2172920.470000001
+    2172920.469999996,
+    2210189.8599999947,
+    2210189.8599999985,
+    2172920.469999996
    ]
   ]
  },
  "adv-ctx-earlier-rank-within-subcategory": {
-  "hash": "551b3f8fe38fdfbad157c1b644d64d7fa1feb919",
+  "hash": "bd69152355467f821b9f2cdf7cebefde7b6bd9a9",
   "columns": [
    "Product[ProductKey]",
    "Product[Product]",
@@ -504,8 +511,6 @@
    "Product[SubcategoryKey]",
    "Product[Unit Price]",
    "Product[Unit Cost]",
-   "Product[Price Band]",
-   "Product[Category]",
    "[Earlier Rank]",
    "[Rankx]"
   ],
@@ -518,8 +523,6 @@
     1,
     799.69,
     510.75,
-    "Mid",
-    "Bikes",
     2,
     2
    ],
@@ -531,8 +534,6 @@
     1,
     707.21,
     321.31,
-    "Mid",
-    "Bikes",
     3,
     3
    ],
@@ -544,8 +545,6 @@
     1,
     608.88,
     407.27,
-    "Mid",
-    "Bikes",
     4,
     4
    ],
@@ -557,8 +556,6 @@
     1,
     2573.69,
     1249.26,
-    "Premium",
-    "Bikes",
     1,
     1
    ],
@@ -570,8 +567,6 @@
     2,
     2864.88,
     1930.31,
-    "Premium",
-    "Bikes",
     2,
     2
    ],
@@ -583,8 +578,6 @@
     2,
     1589.1,
     805.1,
-    "Premium",
-    "Bikes",
     4,
     4
    ],
@@ -596,8 +589,6 @@
     2,
     1672.2,
     918.03,
-    "Premium",
-    "Bikes",
     3,
     3
    ],
@@ -609,8 +600,6 @@
     2,
     2980.3,
     1650.39,
-    "Premium",
-    "Bikes",
     1,
     1
    ],
@@ -622,8 +611,6 @@
     3,
     2518.04,
     1288.91,
-    "Premium",
-    "Bikes",
     2,
     2
    ],
@@ -635,8 +622,6 @@
     3,
     1093.11,
     600.09,
-    "Premium",
-    "Bikes",
     3,
     3
    ],
@@ -648,8 +633,6 @@
     3,
     3107.22,
     1435.06,
-    "Premium",
-    "Bikes",
     1,
     1
    ],
@@ -661,8 +644,6 @@
     4,
     61.88,
     32.59,
-    "Budget",
-    "Clothing",
     2,
     2
    ],
@@ -674,8 +655,6 @@
     4,
     45.48,
     21.58,
-    "Budget",
-    "Clothing",
     4,
     4
    ],
@@ -687,8 +666,6 @@
     4,
     51.24,
     33.98,
-    "Budget",
-    "Clothing",
     3,
     3
    ],
@@ -700,8 +677,6 @@
     4,
     92.82,
     61.01,
-    "Budget",
-    "Clothing",
     1,
     1
    ],
@@ -713,8 +688,6 @@
     5,
     110.74,
     65.33,
-    "Mid",
-    "Clothing",
     1,
     1
    ],
@@ -726,8 +699,6 @@
     5,
     49.51,
     31.73,
-    "Budget",
-    "Clothing",
     4,
     4
    ],
@@ -739,8 +710,6 @@
     5,
     89.3,
     49.57,
-    "Budget",
-    "Clothing",
     3,
     3
    ],
@@ -752,8 +721,6 @@
     5,
     110.41,
     49.91,
-    "Mid",
-    "Clothing",
     2,
     2
    ],
@@ -765,8 +732,6 @@
     6,
     65.13,
     38.67,
-    "Budget",
-    "Clothing",
     3,
     3
    ],
@@ -778,8 +743,6 @@
     6,
     66.61,
     41.88,
-    "Budget",
-    "Clothing",
     2,
     2
    ],
@@ -791,8 +754,6 @@
     6,
     89.63,
     47.64,
-    "Budget",
-    "Clothing",
     1,
     1
    ],
@@ -804,8 +765,6 @@
     7,
     36.33,
     21.83,
-    "Budget",
-    "Accessories",
     3,
     3
    ],
@@ -817,8 +776,6 @@
     7,
     74.82,
     35.0,
-    "Budget",
-    "Accessories",
     1,
     1
    ],
@@ -830,8 +787,6 @@
     7,
     17.02,
     9.4,
-    "Budget",
-    "Accessories",
     4,
     4
    ],
@@ -843,8 +798,6 @@
     7,
     55.48,
     28.73,
-    "Budget",
-    "Accessories",
     2,
     2
    ],
@@ -856,8 +809,6 @@
     8,
     20.9,
     11.14,
-    "Budget",
-    "Accessories",
     3,
     3
    ],
@@ -869,8 +820,6 @@
     8,
     69.93,
     45.39,
-    "Budget",
-    "Accessories",
     2,
     2
    ],
@@ -882,8 +831,6 @@
     8,
     95.56,
     49.59,
-    "Budget",
-    "Accessories",
     1,
     1
    ],
@@ -895,8 +842,6 @@
     8,
     15.28,
     8.12,
-    "Budget",
-    "Accessories",
     4,
     4
    ],
@@ -908,8 +853,6 @@
     9,
     89.67,
     47.14,
-    "Budget",
-    "Accessories",
     2,
     2
    ],
@@ -921,8 +864,6 @@
     9,
     35.61,
     16.25,
-    "Budget",
-    "Accessories",
     3,
     3
    ],
@@ -934,8 +875,6 @@
     9,
     120.74,
     68.54,
-    "Mid",
-    "Accessories",
     1,
     1
    ],
@@ -947,8 +886,6 @@
     10,
     210.21,
     135.46,
-    "Mid",
-    "Components",
     3,
     3
    ],
@@ -960,8 +897,6 @@
     10,
     121.78,
     57.54,
-    "Mid",
-    "Components",
     4,
     4
    ],
@@ -973,8 +908,6 @@
     10,
     537.33,
     274.27,
-    "Mid",
-    "Components",
     1,
     1
    ],
@@ -986,8 +919,6 @@
     10,
     424.46,
     292.6,
-    "Mid",
-    "Components",
     2,
     2
    ],
@@ -999,8 +930,6 @@
     11,
     356.21,
     165.48,
-    "Mid",
-    "Components",
     2,
     2
    ],
@@ -1012,8 +941,6 @@
     11,
     579.88,
     296.66,
-    "Mid",
-    "Components",
     1,
     1
    ],
@@ -1025,8 +952,6 @@
     11,
     142.32,
     77.52,
-    "Mid",
-    "Components",
     3,
     3
    ],
@@ -1038,8 +963,6 @@
     11,
     35.51,
     17.04,
-    "Budget",
-    "Components",
     4,
     4
    ],
@@ -1051,8 +974,6 @@
     12,
     193.65,
     94.04,
-    "Mid",
-    "Components",
     3,
     3
    ],
@@ -1064,8 +985,6 @@
     12,
     200.39,
     119.45,
-    "Mid",
-    "Components",
     2,
     2
    ],
@@ -1077,8 +996,6 @@
     12,
     523.27,
     312.08,
-    "Mid",
-    "Components",
     1,
     1
    ],
@@ -1090,8 +1007,6 @@
     12,
     9.99,
     4.5,
-    "Budget",
-    "Components",
     5,
     5
    ],
@@ -1103,15 +1018,13 @@
     12,
     45.5,
     20.0,
-    "Budget",
-    "Components",
     4,
     4
    ]
   ]
  },
  "adv-ctx-keepfilters-in-iterator-over-colors": {
-  "hash": "29a99c822bb8b1ff212d1b9dc63c7258f14959c2",
+  "hash": "2ee34d8e511e426805ff1b21514ce032845af970",
   "columns": [
    "[Kept]",
    "[Iterated Kept]",
@@ -1120,15 +1033,15 @@
   ],
   "rows": [
    [
-    716918.9199999981,
-    1115965.099999998,
-    3363847.629999998,
-    1115965.099999999
+    716918.9199999988,
+    1115965.0999999992,
+    3363847.629999999,
+    1115965.0999999982
    ]
   ]
  },
  "adv-ctx-rls-bikes-removefilters-product-values": {
-  "hash": "5cb248067375ebc4f1340b0370e026ec6155b72b",
+  "hash": "68787d0d28472a831d52cc2f6bb1fd7c8b0d640c",
   "columns": [
    "[Sales]",
    "[Product Values]",
@@ -1137,15 +1050,15 @@
   ],
   "rows": [
    [
-    1913841.8799999978,
+    1913841.8799999985,
     11,
     null,
-    1913841.8799999978
+    1913841.8799999985
    ]
   ]
  },
  "adv-ctx-rls-bikes-subcategory-upstream": {
-  "hash": "bae9ec4865fd02520331a3abfde2b3cc5109ccb8",
+  "hash": "74fc48733694617fadb2c4089dea9a3fb37ef455",
   "columns": [
    "[Subcategories]",
    "[Products]",
@@ -1166,7 +1079,7 @@
   ]
  },
  "adv-ctx-summarize-extension-date-all": {
-  "hash": "be1001a46d5ab464ed81372ac9702617a86234b1",
+  "hash": "97b695a28510ba71bbbab4b53f2a9601cb155424",
   "columns": [
    "Date[Year]",
    "[In Summarize]",
@@ -1175,18 +1088,18 @@
   "rows": [
    [
     2022,
-    218245.30000000005,
-    3363847.6299999966
+    218245.3,
+    3363847.6299999915
    ],
    [
     2023,
-    972681.8599999993,
-    3363847.6299999966
+    972681.86,
+    3363847.6299999915
    ],
    [
     2024,
-    2172920.470000001,
-    3363847.6299999966
+    2172920.469999996,
+    3363847.6299999915
    ]
   ]
  }

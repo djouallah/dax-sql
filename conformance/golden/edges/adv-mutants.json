@@ -1,6 +1,6 @@
 {
  "adv-mu-adv-ctx-bidi-all-customer-under-color-1": {
-  "hash": "301e88907c3d2afea3cec8dc87db1ed87af2ac42",
+  "hash": "7116cf48729f3aa3de176ccb4f1bfc785ce6eaa1",
   "columns": [
    "Product[Color]",
    "[Sales All Customer]",
@@ -22,19 +22,19 @@
    ],
    [
     "Black",
-    3937.6899999999996,
+    3937.689999999999,
     9,
     9
    ],
    [
     "Blue",
-    303.19,
+    303.18999999999994,
     10,
     10
    ],
    [
     "Céladon",
-    8962.349999999999,
+    8962.35,
     8,
     8
    ],
@@ -71,7 +71,7 @@
   ]
  },
  "adv-mu-adv-ctx-bidi-all-customer-under-color-2": {
-  "hash": "16fc5827e57d0ed4b170bb52d74931b1cc4668d3",
+  "hash": "b9afc700cb522fe16ceab44a24459874abd1d2e5",
   "columns": [
    "Product[Color]",
    "[Sales]",
@@ -90,20 +90,20 @@
    [
     "",
     8381.89,
-    11013.25,
+    11013.250000000002,
     13,
     19
    ],
    [
     "Black",
-    6924.189999999997,
-    10625.649999999996,
+    6924.189999999998,
+    10625.649999999998,
     15,
     21
    ],
    [
     "Blue",
-    482.9700000000002,
+    482.9700000000001,
     705.6700000000003,
     16,
     22
@@ -111,7 +111,7 @@
    [
     "Céladon",
     13953.849999999999,
-    20196.95,
+    20196.949999999993,
     13,
     19
    ],
@@ -153,7 +153,7 @@
   ]
  },
  "adv-mu-adv-ctx-bidi-all-customer-under-color-3": {
-  "hash": "9adcc293c112d75c4034c85fc5ef3f7f004a4235",
+  "hash": "37fb6f89bd7ed9f0ea25c7422e8ceae9c6ea9bf6",
   "columns": [
    "Product[Color]",
    "Product[Brand]",
@@ -167,7 +167,7 @@
     null,
     1,
     24,
-    112.99000000000001
+    112.99
    ],
    [
     null,
@@ -181,7 +181,7 @@
     "Fabrikam",
     19,
     24,
-    11013.25
+    11013.250000000002
    ],
    [
     "Black",
@@ -216,7 +216,7 @@
     "Fabrikam",
     19,
     24,
-    20196.95
+    20196.949999999993
    ],
    [
     "Green",
@@ -270,7 +270,7 @@
   ]
  },
  "adv-mu-adv-ctx-bidi-segment-blank-merges-blank-row-1": {
-  "hash": "907ebd533f3e19dca2b682e7f951c404289bd3a8",
+  "hash": "ed2e48bf02096abc06f02abfc5b1fb34e0b3a495",
   "columns": [
    "Customer[Segment]",
    "[Target]",
@@ -287,7 +287,7 @@
   ]
  },
  "adv-mu-adv-ctx-bidi-segment-blank-merges-blank-row-2": {
-  "hash": "0eb7c900c12bc09d5172fe39754eb2eb41fef3ba",
+  "hash": "72fa7b52a74363e52f5021460cbc0aa1d3212549",
   "columns": [
    "Customer[Segment]",
    "Store[Store]",
@@ -327,7 +327,7 @@
    ],
    [
     null,
-    "Sydney Harbour",
+    "Sydney Harbour ",
     172.45,
     1
    ],
@@ -352,7 +352,7 @@
    [
     "",
     "Paris Bercy",
-    1285.45,
+    1285.4499999999998,
     1
    ],
    [
@@ -369,7 +369,7 @@
    ],
    [
     "",
-    "Sydney Harbour",
+    "Sydney Harbour ",
     497.49,
     1
    ],
@@ -394,7 +394,7 @@
    [
     "Online",
     "Paris Bercy",
-    4938.879999999999,
+    4938.88,
     6
    ],
    [
@@ -406,13 +406,13 @@
    [
     "Online",
     "San Francisco",
-    2713.5,
+    2713.4999999999995,
     6
    ],
    [
     "Online",
-    "Sydney Harbour",
-    1488.6199999999997,
+    "Sydney Harbour ",
+    1488.6200000000001,
     6
    ],
    [
@@ -453,14 +453,14 @@
    ],
    [
     "Retail",
-    "Sydney Harbour",
+    "Sydney Harbour ",
     8147.34,
     9
    ],
    [
     "Retail",
     "Tōkyō Ginza",
-    5424.699999999999,
+    5424.7,
     8
    ],
    [
@@ -478,13 +478,13 @@
    [
     "Wholesale",
     "New York 5th Ave",
-    3295.11,
+    3295.109999999999,
     4
    ],
    [
     "Wholesale",
     "Paris Bercy",
-    3809.45,
+    3809.4499999999994,
     4
    ],
    [
@@ -496,12 +496,12 @@
    [
     "Wholesale",
     "San Francisco",
-    1274.2199999999998,
+    1274.22,
     4
    ],
    [
     "Wholesale",
-    "Sydney Harbour",
+    "Sydney Harbour ",
     1235527.5799999998,
     2
    ],
@@ -514,7 +514,7 @@
   ]
  },
  "adv-mu-adv-ctx-bidi-segment-blank-merges-blank-row-3": {
-  "hash": "24b73437436ce6f2a559a5d10318e0f9a7555fb1",
+  "hash": "0e891ea3bc8b2cd7bdf550285757dfc8a55c3464",
   "columns": [
    "[Eq Blank]",
    "[Isblank]",
@@ -525,17 +525,17 @@
   ],
   "rows": [
    [
-    9640.819999999998,
-    3868.45,
+    9640.82,
+    3868.4499999999994,
     5772.37,
-    9640.819999999998,
-    3868.45,
+    9640.82,
+    3868.4499999999994,
     27
    ]
   ]
  },
  "adv-mu-adv-ctx-country-allnoblankrow-modifier-1": {
-  "hash": "07642ceccba16cde46294a313dd8db3b69d198c8",
+  "hash": "1e1c06eb4767d591f5eef27ead66f50b7d3a23b1",
   "columns": [
    "Region[Region]",
    "[Sales]",
@@ -547,49 +547,49 @@
    [
     null,
     233.99,
-    1315429.0300000003,
-    1315195.0400000012,
+    1315429.0299999998,
+    1315195.0399999998,
     233.99
    ],
    [
     "Africa",
     null,
-    1315429.0300000003,
-    1315195.0400000012,
+    1315429.0299999998,
+    1315195.0399999998,
     null
    ],
    [
     "Americas",
     23021.44,
-    1315429.0300000003,
-    1315195.0400000012,
+    1315429.0299999998,
+    1315195.0399999998,
     23021.44
    ],
    [
     "Antarctica",
     null,
-    1315429.0300000003,
-    1315195.0400000012,
+    1315429.0299999998,
+    1315195.0399999998,
     null
    ],
    [
     "Asia Pacific",
-    1258800.5300000003,
-    1315429.0300000003,
-    1315195.0400000012,
-    1258800.5300000003
+    1258800.5299999998,
+    1315429.0299999998,
+    1315195.0399999998,
+    1258800.5299999998
    ],
    [
     "Europe",
     33373.07,
-    1315429.0300000003,
-    1315195.0400000012,
+    1315429.0299999998,
+    1315195.0399999998,
     33373.07
    ]
   ]
  },
  "adv-mu-adv-ctx-country-allnoblankrow-modifier-2": {
-  "hash": "9271dd1de91697ff8cb4c30de529b1e4fef1e78f",
+  "hash": "772e4c4d4df3d495d73d83f95d099a3332f68d7c",
   "columns": [
    "[Total]",
    "[Allnoblankrow Country Column]",
@@ -608,7 +608,7 @@
   ]
  },
  "adv-mu-adv-r2-abc-products-with-ties-1": {
-  "hash": "f1ef2429843c05724c74412bf6103ae91fff354f",
+  "hash": "60c40ec76a07cf438c6c036f82a2e9e32d3e93cb",
   "columns": [
    "Product[ProductKey]",
    "Product[Product]",
@@ -620,7 +620,7 @@
    [
     null,
     null,
-    112.99000000000001,
+    112.99,
     1.0,
     "C"
    ],
@@ -634,7 +634,7 @@
    [
     2,
     "Crème Brûlée Torch",
-    5972.399999999997,
+    5972.399999999998,
     1.0,
     "C"
    ],
@@ -648,13 +648,13 @@
    [
     4,
     " Spaced Lamp",
-    11013.25,
+    11013.250000000002,
     1.0,
     "C"
    ],
    [
     5,
-    "Desk Fan",
+    "Desk Fan ",
     6855.0,
     1.0,
     "C"
@@ -732,7 +732,7 @@
    [
     17,
     "Šunka Slicer",
-    20196.95,
+    20196.949999999993,
     1.0,
     "C"
    ],
@@ -746,7 +746,7 @@
   ]
  },
  "adv-mu-adv-r2-abc-products-with-ties-2": {
-  "hash": "8abb344616816bb92ec1c7f36e8c81a52595d3c5",
+  "hash": "b23164ab08f96a285740892f9393f0b8104703d7",
   "columns": [
    "Product[ProductKey]",
    "Product[Product]",
@@ -792,7 +792,7 @@
    ],
    [
     5,
-    "Desk Fan",
+    "Desk Fan ",
     2958.0,
     1.0,
     "C"
@@ -877,7 +877,7 @@
   ]
  },
  "adv-mu-adv-tb-except-empty-string-color-1": {
-  "hash": "34b63dfec54767e1aec7d1aa68aefeda1d8ebe4f",
+  "hash": "4d3e4b5be1dd22d4634280d00a05b5ec112d0a5f",
   "columns": [
    "Product[Color]"
   ],
@@ -912,7 +912,7 @@
   ]
  },
  "adv-mu-adv-tb-except-empty-string-color-2": {
-  "hash": "ffb1d624c6db818fab7595a5972c0186f9c07165",
+  "hash": "269f5726dbfaf052a83aa402a96247fe8dd38042",
   "columns": [
    "Product[Color]"
   ],
@@ -932,7 +932,7 @@
   ]
  },
  "adv-mu-adv-tb-except-empty-string-color-3": {
-  "hash": "359484f62237d0d27456c237a9953d2d6e92b909",
+  "hash": "258c472a7dad9dc06dd4d7c32dc3ba956952dc3b",
   "columns": [
    "Product[Color]"
   ],
@@ -955,7 +955,7 @@
   ]
  },
  "adv-mu-adv-tb-index-ties-and-blank-row-1": {
-  "hash": "c54ed1d8cca60806b495d35c941e876177a1b83b",
+  "hash": "42c31154bbd3d172ab3fca08bea090b6a689704e",
   "columns": [
    "Product[Product]",
    "Product[List Price]"
@@ -976,7 +976,7 @@
   ]
  },
  "adv-mu-adv-tb-index-ties-and-blank-row-2": {
-  "hash": "15fc398c29b955902202cacbcf8733bfffe99a9e",
+  "hash": "42831dc93617873570d925200e5687beb8ad3fe8",
   "columns": [
    "Product[Product]",
    "[Is Blank]",
@@ -1001,7 +1001,7 @@
   ]
  },
  "adv-mu-adv-tb-index-ties-and-blank-row-3": {
-  "hash": "6bb95acdc69c62bdad21ac683d8544c2678b312a",
+  "hash": "465c5647dd6268310013da43031416c0a8806946",
   "columns": [
    "Product[Brand]",
    "Product[Product]",
@@ -1031,7 +1031,7 @@
   ]
  },
  "adv-mu-adv-tb-rank-skip-dense-price-ties-blank-row-1": {
-  "hash": "60cfeb6d19155f755841c5aa824d199fa505b305",
+  "hash": "c496b1cd8d17350f270f56c94b7fcdab3803069d",
   "columns": [
    "Product[ProductKey]",
    "Product[List Price]",
@@ -1156,7 +1156,7 @@
   ]
  },
  "adv-mu-adv-tb-rank-skip-dense-price-ties-blank-row-2": {
-  "hash": "012f2e4bfc3ecf8ed559daaa3116e8904dcb0b21",
+  "hash": "f9f65988dad9c2b64dc3cae0d05a0489ae6fe41c",
   "columns": [
    "Product[Brand]",
    "[q]",
@@ -1186,7 +1186,7 @@
   ]
  },
  "adv-mu-adv-tb-rank-skip-dense-price-ties-blank-row-3": {
-  "hash": "f9c824db0509d15b283048eb49fe55801ab86ecd",
+  "hash": "c5e322b3442d8e07db07f6d700716f35a4c5c816",
   "columns": [
    "Product[Brand]",
    "Product[ProductKey]",
@@ -1305,7 +1305,7 @@
   ]
  },
  "adv-mu-audit-divide-currency-whole-1": {
-  "hash": "00d3bed4b14c2d406ffaba1bde8621afc09becc3",
+  "hash": "10884e63190bc566da1e4057d6ca174651a40213",
   "columns": [
    "[k]",
    "[Third]",
@@ -1424,7 +1424,7 @@
   ]
  },
  "adv-mu-audit-mod-quotient-signs-1": {
-  "hash": "3ed2ee19ae4955c559c8f74f984d797c2d678c3f",
+  "hash": "ee34e79dba6cac8ceb3e44ddd2dbfa0ea349ae30",
   "columns": [
    "Product[ProductKey]",
    "[Mod]",
@@ -1549,7 +1549,7 @@
   ]
  },
  "adv-mu-audit-mod-quotient-signs-2": {
-  "hash": "9b2b624d937fe25543e31ddc88f05eeaf92149fd",
+  "hash": "5ed647d50bd2e7ba65e0c1f5f821c010b3ee0266",
   "columns": [
    "[a]",
    "[b]",
@@ -1570,7 +1570,7 @@
   ]
  },
  "adv-mu-audit-series-fractional-step-1": {
-  "hash": "497d1a07909a9bf149aaaa19d6fb0404e9e9c40a",
+  "hash": "98c7c4bfb116f4318a207d8ef8d04bbf8309e1aa",
   "columns": [
    "[n]",
    "[last]",
@@ -1587,7 +1587,7 @@
   ]
  },
  "adv-mu-audit-series-fractional-step-2": {
-  "hash": "ef1f565b746bea2399bea9669131df84d0b3045f",
+  "hash": "d97194cae1800df38948e10a779849d7defb45f7",
   "columns": [
    "[Days]",
    "[Lines]"
@@ -1600,7 +1600,7 @@
   ]
  },
  "adv-mu-filters-allexcept-snowflake-expanded-store-1": {
-  "hash": "f1f7d28ad6b489296a0fdfc0c1e56fb560142795",
+  "hash": "b5d0ad8a62c9a6e32011f8fb30ab0eb268360968",
   "columns": [
    "Store[Store]",
    "[Sales]",
@@ -1615,14 +1615,14 @@
   "rows": [
    [
     "Amsterdam Centraal",
-    6628.489999999999,
+    6628.49,
     33373.06999999999,
     33373.06999999999,
     33373.06999999999,
     33373.06999999999,
     33373.06999999999,
-    6628.489999999999,
-    6628.489999999999
+    6628.49,
+    6628.49
    ],
    [
     "Lyon Part-Dieu",
@@ -1637,30 +1637,30 @@
    ],
    [
     "Paris Bercy",
-    15292.829999999998,
+    15292.829999999996,
     33373.06999999999,
     33373.06999999999,
     33373.06999999999,
     33373.06999999999,
     33373.06999999999,
-    15292.829999999998,
-    15292.829999999998
+    15292.829999999996,
+    15292.829999999996
    ],
    [
     "Paris Rivoli",
-    11451.75,
+    11451.749999999998,
     33373.06999999999,
     33373.06999999999,
     33373.06999999999,
     33373.06999999999,
     33373.06999999999,
-    11451.75,
-    11451.75
+    11451.749999999998,
+    11451.749999999998
    ]
   ]
  },
  "adv-mu-filters-allexcept-snowflake-expanded-store-2": {
-  "hash": "ec485cd6ee4ab54dd7b4a2b5fecc5b2389abe8eb",
+  "hash": "9e550352f06d6a465b0dbc6ae480ae2c6fc1a654",
   "columns": [
    "Country[Country]",
    "[Sales]",
@@ -1692,22 +1692,22 @@
    ],
    [
     "France",
-    26744.579999999998,
-    26744.579999999998,
+    26744.58,
+    26744.58,
     33373.07,
     1315429.03
    ],
    [
     "Japan",
     null,
-    12967.050000000001,
+    12967.049999999997,
     33373.07,
     1315429.03
    ],
    [
     "Netherlands",
-    6628.489999999999,
-    6628.489999999999,
+    6628.49,
+    6628.49,
     33373.07,
     1315429.03
    ],
@@ -1721,7 +1721,7 @@
   ]
  },
  "adv-mu-filters-calcgroup-per-customer-by-store-1": {
-  "hash": "b6b6d879c996241e638e1c51caaad792a8941a94",
+  "hash": "06b0cdc79a37ffb59372fee7d7c37eae814c81c9",
   "columns": [
    "Customer[Segment]",
    "[Sales]",
@@ -1738,7 +1738,7 @@
   ]
  },
  "adv-mu-filters-calcgroup-per-customer-by-store-2": {
-  "hash": "ca44f0fa270d9320f33260a86d3764c7e5194c82",
+  "hash": "2cd207954dd6d97a9081aa4b62b795cc2de057c9",
   "columns": [
    "[Item Around Sumx]",
    "[Item Inside Sumx]",
@@ -1746,14 +1746,14 @@
   ],
   "rows": [
    [
-    69358.29739630326,
-    69358.29739630326,
-    54809.542916666716
+    69358.29739630324,
+    69358.29739630324,
+    54809.54291666666
    ]
   ]
  },
  "adv-mu-filters-calcgroup-per-customer-by-store-3": {
-  "hash": "43a23bbecf48b4e58994c5cada4c915ec459f25e",
+  "hash": "ec4f69b537ed651098823dc4bed8ad271311a243",
   "columns": [
    "Store[StoreKey]",
    "[Sales]",
@@ -1777,50 +1777,50 @@
    ],
    [
     "AMS-01",
-    6628.489999999999,
-    2894.817199999999,
+    6628.49,
+    2894.8172,
     175,
-    0.43672347699098885,
+    0.4367234769909889,
     73,
     20,
     20
    ],
    [
     "NYC-01",
-    13774.55,
-    5802.983499999999,
+    13774.550000000001,
+    5802.983500000001,
     235,
-    0.42128298202119124,
+    0.4212829820211913,
     86,
     22,
     21
    ],
    [
     "PAR-01",
-    11451.75,
-    5184.5142,
+    11451.749999999998,
+    5184.514199999998,
     274,
-    0.45272680594668935,
+    0.45272680594668924,
     99,
     16,
     16
    ],
    [
     "PAR-02",
-    15292.829999999998,
-    6060.783799999997,
+    15292.829999999996,
+    6060.783799999996,
     389,
-    0.3963153843990941,
+    0.39631538439909403,
     131,
     21,
     21
    ],
    [
     "SFO-01",
-    9246.89,
-    3647.6467999999995,
+    9246.890000000001,
+    3647.6468000000013,
     232,
-    0.3944728227544612,
+    0.3944728227544613,
     90,
     21,
     21
@@ -1837,10 +1837,10 @@
    ],
    [
     "TYO-01",
-    12967.050000000001,
-    5349.025400000001,
+    12967.049999999997,
+    5349.025399999998,
     233,
-    0.4125090440771032,
+    0.41250904407710304,
     95,
     19,
     19
@@ -1848,7 +1848,7 @@
   ]
  },
  "adv-mu-filters-m2m-target-by-product-name-1": {
-  "hash": "a9a6956dc0d097e4e8ef695e00d6ae252b9bfe50",
+  "hash": "2506052482ad92fda1a9e6b117396428e7998ded",
   "columns": [
    "Product[Product]",
    "[Sales]",
@@ -1897,12 +1897,12 @@
    ],
    [
     "Šunka Slicer",
-    8962.349999999999,
+    8962.35,
     184681.0671,
     "Fabrikam",
     646971.4699,
     645971.4699,
-    0.04852879691856621
+    0.048528796918566215
    ],
    [
     "Twin A",
@@ -1916,7 +1916,7 @@
   ]
  },
  "adv-mu-filters-m2m-target-by-product-name-2": {
-  "hash": "a043f2cc2c000f8ebac052564133e2fd51cd1b30",
+  "hash": "cc4bab714ebfd5c72b886cfd704bc51994e2d2c5",
   "columns": [
    "Product[Brand]",
    "[Target]",
@@ -1927,13 +1927,13 @@
    [
     "Contoso",
     219195.8064,
-    10999.479999999996,
+    10999.479999999998,
     219195.8064
    ]
   ]
  },
  "adv-mu-filters-m2m-target-by-product-name-3": {
-  "hash": "63afb5c3abd3f0f0a0cd081f4d3c468f020f3415",
+  "hash": "f5f0e7f004e25402e891ef5d02fb0ab4f70a7a8c",
   "columns": [
    "Product[Product]",
    "[Target]",
@@ -1968,7 +1968,7 @@
   ]
  },
  "adv-mu-iterators-averagex-months-target-gaps-1": {
-  "hash": "89db38596e880fe08a928846f45b5d7c11bf26e9",
+  "hash": "57ce3d1ae993c593d8e43aae40d7cce87166964f",
   "columns": [
    "Date[Year]",
    "Store[Store]",
@@ -2044,7 +2044,7 @@
    ],
    [
     null,
-    "Sydney Harbour",
+    "Sydney Harbour ",
     null,
     null,
     0.0,
@@ -2125,7 +2125,7 @@
    ],
    [
     2023,
-    "Sydney Harbour",
+    "Sydney Harbour ",
     20607.1004,
     2289.6778,
     1717.2584,
@@ -2206,7 +2206,7 @@
    ],
    [
     2024,
-    "Sydney Harbour",
+    "Sydney Harbour ",
     29114.7698,
     3234.9744,
     2426.2308,
@@ -2225,7 +2225,7 @@
   ]
  },
  "adv-mu-iterators-averagex-months-target-gaps-2": {
-  "hash": "a45f7e0ea07751895c6761741063044f56a64c97",
+  "hash": "029fe03d72dd147015272e001a290be44baa29ae",
   "columns": [
    "Date[Year]",
    "Store[Store]",
@@ -2347,7 +2347,7 @@
   ]
  },
  "adv-mu-iterators-one-to-one-profile-format-sumx-related-1": {
-  "hash": "f748a540fb6b3ded0843250040e53bda13d328cf",
+  "hash": "626d4c16fbb17f19043e0a1b1bc742ef86236799",
   "columns": [
    "StoreProfile[Format]",
    "[Format Is Blank]",
@@ -2379,7 +2379,7 @@
   ]
  },
  "adv-mu-iterators-one-to-one-profile-format-sumx-related-2": {
-  "hash": "4365ab4e55633d55c78cb1994587c7eebb889d93",
+  "hash": "8efd5c25bfbb31f868ad2ca8f270b012dc883d37",
   "columns": [
    "StoreProfile[Format]",
    "Product[Brand]",
@@ -2503,7 +2503,7 @@
   ]
  },
  "adv-mu-relationships-bidirectional-inactive-customers-by-month-1": {
-  "hash": "83a1e9cb6cbf53f0cb6552d69567314ed419b35f",
+  "hash": "21274c5e1fba6d658f6e7c1eb0c36b61943f0a65",
   "columns": [
    "Date[Year Month]",
    "[Lines]",
@@ -2538,7 +2538,7 @@
     47,
     13,
     14,
-    1240220.11
+    1240220.1099999999
    ],
    [
     "2024-05",
@@ -2552,7 +2552,7 @@
     15,
     8,
     7,
-    2479.1
+    2479.1000000000004
    ],
    [
     "2024-07",
@@ -2599,7 +2599,7 @@
   ]
  },
  "adv-mu-relationships-bidirectional-inactive-customers-by-month-2": {
-  "hash": "1f10f5baa792ea2c1ef55e3d6466fbd132062b7d",
+  "hash": "abd80cb7e289a0b854930707b05a8088c02090d2",
   "columns": [
    "Date[Year Month]",
    "[Lines]",
@@ -2760,7 +2760,7 @@
   ]
  },
  "adv-mu-relationships-bidirectional-inactive-customers-by-month-3": {
-  "hash": "27be2ab8fc22a31d01a62f56c5f253f9d9c50d99",
+  "hash": "dc00a5fbc6b3ada888f8a6be2746cbe9928ef523",
   "columns": [
    "Date[Year]",
    "[Lines]",
@@ -2789,7 +2789,7 @@
   ]
  },
  "adv-mu-relationships-empty-string-vs-null-store-key-1": {
-  "hash": "4d417783518bf2f6bdc235fc2996901b5729a74e",
+  "hash": "8182f9f343d25b8d68b7727b7bdedfe0b4b7d8d6",
   "columns": [
    "Store[StoreKey]",
    "[Lines]",
@@ -2848,7 +2848,7 @@
   ]
  },
  "adv-mu-relationships-empty-string-vs-null-store-key-2": {
-  "hash": "e227d9cc416f00396627ccd0ec4227cf71ad5427",
+  "hash": "fb9ce1352effba89ba44f79faab257fa48759951",
   "columns": [
    "[Treatas Empty Sales]",
    "[Treatas Blank Sales]",
@@ -2867,7 +2867,7 @@
   ]
  },
  "adv-mu-relationships-empty-string-vs-null-store-key-3": {
-  "hash": "a96142a706a66f097d5af36f5a589d5af97ef983",
+  "hash": "9f6004d63f1c580a19d252f6dee44760b252e5a9",
   "columns": [
    "[Eq Blank]",
    "[Isblank]",
@@ -2886,11 +2886,11 @@
   ]
  },
  "adv-mu-relationships-empty-string-vs-null-store-key-4": {
-  "hash": "cd3ae2e215f9152e7af46762683dc329a054c593",
+  "hash": "fc4512dc45c9a09389e450f54efa8d9fe296458b",
   "error": "Join paths are expected to form a tree, but the table '<oii>Store</oii>' has two join paths to table '<oii>Store</oii>': <oii>'Store'</oii> and <oii>'Store'->'Sales'->'Store'</oii>."
  },
  "adv-mu-relationships-null-store-key-meets-null-store-key-1": {
-  "hash": "fa584b0d8176db022792ec37df06d80b3dce5b20",
+  "hash": "e0eb79f501c4040f732e4d1b844584e1fc295ce4",
   "columns": [
    "Sales[StoreKey]",
    "[Lines]",
@@ -2915,7 +2915,7 @@
   ]
  },
  "adv-mu-relationships-null-store-key-meets-null-store-key-2": {
-  "hash": "9dbb68feb702564340618e23b9906bd3704340e6",
+  "hash": "8c61988dde95946635239a960e3d8bc11870b5e2",
   "columns": [
    "Store[Store]",
    "[Lines]",
@@ -2960,7 +2960,7 @@
     1
    ],
    [
-    "Sydney Harbour",
+    "Sydney Harbour ",
     107,
     null,
     null
@@ -2974,7 +2974,7 @@
   ]
  },
  "adv-mu-visuals-calc-group-columns-per-customer-1": {
-  "hash": "0b2095182f3c3b74e692012f52acb52e14e7033f",
+  "hash": "aa96bd3412af113ef2ac747ed386f149bdab4f0d",
   "results": [
    {
     "columns": [
@@ -3030,7 +3030,7 @@
      [
       null,
       true,
-      19398.23,
+      19398.229999999996,
       141,
       2
      ],
@@ -3065,7 +3065,7 @@
      [
       "Retail",
       false,
-      19398.23,
+      19398.229999999996,
       141,
       2
      ],
@@ -3088,7 +3088,7 @@
   ]
  },
  "adv-mu-visuals-matrix-day-name-columns-1": {
-  "hash": "db33ec6dca7d42271c53c87a3a68215adec12b5b",
+  "hash": "63ee48d071e8a06938bd4fe52cac2ac52026168f",
   "results": [
    {
     "columns": [
@@ -3427,7 +3427,7 @@
   ]
  },
  "adv-mu-visuals-table-month-name-sort-by-1": {
-  "hash": "5a159b8bb269587ba26322315ef8d1b5ca1fd558",
+  "hash": "70b2d9603f310a730a77110cc1ceb7e9f5f73b2c",
   "columns": [
    "Date[Month Name]",
    "Date[Month]",
@@ -3440,15 +3440,15 @@
     null,
     null,
     true,
-    1274517.1000000006,
-    0.20656658596420596
+    1274517.0999999999,
+    0.20656658596420552
    ],
    [
     "January",
     1,
     false,
-    3060.8500000000004,
-    0.4202181093487104
+    3060.85,
+    0.42021810934871034
    ],
    [
     "February",
@@ -3461,76 +3461,76 @@
     "March",
     3,
     false,
-    1243839.42,
-    0.20171426292310296
+    1243839.4199999995,
+    0.20171426292310266
    ],
    [
     "April",
     4,
     false,
-    1249434.84,
-    0.20288794660152107
+    1249434.8399999996,
+    0.20288794660152076
    ],
    [
     "May",
     5,
     false,
-    1250671.9700000002,
-    0.2030613973062818
+    1250671.9699999997,
+    0.2030613973062815
    ],
    [
     "June",
     6,
     false,
-    1253211.07,
-    0.2033952232005101
+    1253211.0699999996,
+    0.2033952232005098
    ],
    [
     "July",
     7,
     false,
-    1257993.01,
-    0.20388770872423215
+    1257993.0099999995,
+    0.20388770872423184
    ],
    [
     "August",
     8,
     false,
-    1264870.7699999998,
-    0.20525440199713038
+    1264870.7699999993,
+    0.20525440199713008
    ],
    [
     "September",
     9,
     false,
-    1266628.8099999998,
-    0.20544696918744484
+    1266628.8099999994,
+    0.20544696918744454
    ],
    [
     "October",
     10,
     false,
-    1268118.4,
-    0.20560557933707135
+    1268118.3999999994,
+    0.20560557933707105
    ],
    [
     "November",
     11,
     false,
-    1272892.6199999996,
-    0.20628269217241568
+    1272892.6199999992,
+    0.2062826921724154
    ],
    [
     "December",
     12,
     false,
-    1274517.0999999999,
-    0.20656658596420552
+    1274517.0999999994,
+    0.20656658596420524
    ]
   ]
  },
  "adv-mu-visuals-table-month-name-sort-by-2": {
-  "hash": "e9867556466d543919545de75980e4784e07d55a",
+  "hash": "a96d490b8e1d852757db4593d36a32d9ba5f2d62",
   "columns": [
    "Date[Month Name]",
    "Date[Month]",

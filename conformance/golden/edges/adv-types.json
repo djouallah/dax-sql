@@ -1,6 +1,6 @@
 {
  "adv-ty-accent-case-filter": {
-  "hash": "18917144444badfa6107df5f8ed66b97dc45baf7",
+  "hash": "bcd89423362b35f7280847f4db94708b4bdfe369",
   "columns": [
    "[a]",
    "[b]",
@@ -23,7 +23,7 @@
   ]
  },
  "adv-ty-blank-ship-date-arithmetic": {
-  "hash": "b80e3f854d9fc34b4a56e98ba52b1badf15fe122",
+  "hash": "5fcaa9124fb1203b61f02cb615301b0a8ebd6c26",
   "columns": [
    "[unshipped]",
    "[lt]",
@@ -42,7 +42,7 @@
   ]
  },
  "adv-ty-boolean-blank-column": {
-  "hash": "a7e73c7e0d8a97f28adfcf5fec242812f38e801a",
+  "hash": "5a38f27cc89c519a49a6d87cc67803488c17fb39",
   "columns": [
    "[true]",
    "[not]",
@@ -65,7 +65,7 @@
   ]
  },
  "adv-ty-code-sort": {
-  "hash": "bef69dd2bf3584333701d080e8b49b4b04e5d8a2",
+  "hash": "745a0ea0075eca4ff85996d1e7a59a41db3c7106",
   "columns": [
    "Product[Code]"
   ],
@@ -130,7 +130,7 @@
   ]
  },
  "adv-ty-code-text-to-number": {
-  "hash": "b505c5b902c20e3c62a35b0c03dcb187b3771ac6",
+  "hash": "da110250868d189c6bfaab579c2b026a4f11cac8",
   "columns": [
    "[k]",
    "[code]",
@@ -249,7 +249,7 @@
   ]
  },
  "adv-ty-concatenatex-cities-culture": {
-  "hash": "d2d2bb5724cbf87d2525ef41ad783b190cd19b73",
+  "hash": "57187c54aa2347ab7d7ab889463aa4e99dc344e2",
   "columns": [
    "[c]"
   ],
@@ -260,7 +260,7 @@
   ]
  },
  "adv-ty-customer-text-functions": {
-  "hash": "29ce853d85bff60f387d2ff3214d03724d6fe50b",
+  "hash": "7d270a2467c58a27128cdda0f9ab08c2afbd2c87",
   "columns": [
    "[k]",
    "[u]",
@@ -320,9 +320,9 @@
    ],
    [
     7,
-    "  PADDED NAME",
+    "  PADDED NAME  ",
     null,
-    13,
+    15,
     11,
     " "
    ],
@@ -465,7 +465,7 @@
   ]
  },
  "adv-ty-decimal-times-double-by-brand": {
-  "hash": "aaba690d6e5c06ee70562454584c9bb8ccfe568a",
+  "hash": "ac4324d63d531574ecd15ed4d47f1404fc78c3c7",
   "columns": [
    "Product[Brand]",
    "[cost]",
@@ -478,21 +478,21 @@
     null,
     15780.1794,
     387.5279,
-    11520.310599999997,
+    11520.3106,
     131.5015
    ],
    [
     "Contoso",
     6559.3102,
     167.7369,
-    4440.169799999996,
+    4440.169799999998,
     10.5795
    ],
    [
     "Fabrikam",
     23410.6777,
     640.6666,
-    15861.742300000005,
+    15861.742299999998,
     28.4801
    ],
    [
@@ -505,7 +505,7 @@
   ]
  },
  "adv-ty-discount-row-rounding": {
-  "hash": "d1357b35119f530350f23360c293a2ddd6ddd14f",
+  "hash": "ed6a210e0f68e5fcc72a0e2d22c5ba49611ef580",
   "columns": [
    "[r2]",
    "[raw]",
@@ -514,15 +514,15 @@
   ],
   "rows": [
    [
-    1310543.8900000013,
-    1310543.8065000013,
+    1310543.89,
     1310543.8065,
-    1768.3999999999996
+    1310543.8065,
+    1768.4000000000008
    ]
   ]
  },
  "adv-ty-empty-vs-blank-text-column": {
-  "hash": "48f3446b46a685e100457ebc679d10388469ea97",
+  "hash": "640616f8bb26cf3eabc74a1ed771da7f33e17789",
   "columns": [
    "[len]",
    "[eq]",
@@ -533,7 +533,7 @@
   ],
   "rows": [
    [
-    254,
+    256,
     2,
     1,
     1,
@@ -543,7 +543,7 @@
   ]
  },
  "adv-ty-list-price-decimal-aggregates": {
-  "hash": "17650a5ea8d97de0ddffe6e33a44075ae89cb2a1",
+  "hash": "29dd1612b0b52c807b082632d8a0364f739fc904",
   "columns": [
    "[sum]",
    "[avg]",
@@ -566,7 +566,7 @@
   ]
  },
  "adv-ty-list-price-format": {
-  "hash": "a3cb1e3ca872e50619552dea067037248ad3f1bb",
+  "hash": "35944c0c6d14a66b189aaf6b128afa4b5b2172b6",
   "columns": [
    "[k]",
    "[f]",
@@ -704,7 +704,7 @@
   ]
  },
  "adv-ty-product-name-sort": {
-  "hash": "40db0d62b8951eea5fc6ff5a1f6aabd8040c88f5",
+  "hash": "1f9c320d70df2d4f69839bf32d999f239f6c4b7b",
   "columns": [
    "Product[Product]"
   ],
@@ -725,7 +725,7 @@
     "Crème Brûlée Torch"
    ],
    [
-    "Desk Fan"
+    "Desk Fan "
    ],
    [
     "Dust Mote"
@@ -757,7 +757,7 @@
   ]
  },
  "adv-ty-search-unicode-columns": {
-  "hash": "41fadb809ac8d02a4233acfd4b5f0bc4f3ea2ce1",
+  "hash": "1fd9dbfca05213a4304bc80e0cc2dc813062c94c",
   "columns": [
    "[k]",
    "[s]",
@@ -820,7 +820,7 @@
     0,
     0,
     0,
-    "  Padded Name",
+    "  Padded Name  ",
     false
    ],
    [
@@ -882,7 +882,7 @@
   ]
  },
  "adv-ty-store-opened-functions": {
-  "hash": "d09a813902d08b38f482790f27641bf0c2c5c81e",
+  "hash": "d4cd6df8a7204c2a30703a59d15bdfd9f3e5674c",
   "columns": [
    "[k]",
    "[anniv]",
@@ -961,7 +961,7 @@
     null,
     null,
     null,
-    14,
+    15,
     14
    ],
    [
@@ -977,7 +977,7 @@
   ]
  },
  "adv-ty-text-min-max-collation": {
-  "hash": "d35df29ce106f9a052fc703515365861075b3d3f",
+  "hash": "487690874151dc7567d58ba9a50e0d75f96b06cd",
   "columns": [
    "[minp]",
    "[maxp]",
@@ -1000,7 +1000,7 @@
   ]
  },
  "adv-ty-trailing-space-filter": {
-  "hash": "e237f5d09e1388005c1682ffa8858117f7233c4a",
+  "hash": "98a285798170dacdc7865762004f4d443d91913d",
   "columns": [
    "[a]",
    "[b]",
@@ -1011,17 +1011,17 @@
   ],
   "rows": [
    [
-    1,
     null,
     1,
     null,
-    1,
-    1
+    null,
+    null,
+    null
    ]
   ]
  },
  "adv-ty-weekend-boolean-arithmetic": {
-  "hash": "86642f05887404972947438706fce36d3adefa10",
+  "hash": "c43a78e4e495ff57f6cc38b3e6c0061ea6c56543",
   "columns": [
    "[sum]",
    "[cnt]",
@@ -1038,7 +1038,7 @@
   ]
  },
  "adv-ty-weights-text-rounding": {
-  "hash": "155e41c9658db6c011eb79f97b0fa2f190034f06",
+  "hash": "8dcf460c0d5c5510e9cea4e9fdd47de5940cefc2",
   "columns": [
    "[k]",
    "[t]",

@@ -1,6 +1,6 @@
 {
  "window-index-first": {
-  "hash": "2ce97e52da575af96034f012be45831d0e1b9e6b",
+  "hash": "bf5df6509e9da301a4e518b6eab2ee25a696efe1",
   "columns": [
    "Product[Name]",
    "Product[Price]"
@@ -13,20 +13,20 @@
   ]
  },
  "window-index-last": {
-  "hash": "6d2daed8b9218c34679909f8446830128b8139c5",
+  "hash": "20284f4903faef14d96328b29929b5e720c117da",
   "columns": [
    "Product[Name]",
    "Product[Price]"
   ],
   "rows": [
    [
-    "Cap",
-    20.0
+    null,
+    null
    ]
   ]
  },
  "window-index-partitionby-category": {
-  "hash": "0cb4a563964a30c4cb94f573e47f41dc4c76f6fd",
+  "hash": "43f4f0d18ed02661cdec9b3fafa2c29b5bd5ffc3",
   "columns": [
    "Product[Name]",
    "Product[CategoryKey]",
@@ -47,11 +47,16 @@
     "Helmet",
     3,
     60.0
+   ],
+   [
+    null,
+    null,
+    null
    ]
   ]
  },
  "window-index-partitionby-every-partition": {
-  "hash": "6cef2d5ecceadaba43e5b9cb4c07e0bf23270b70",
+  "hash": "f23e4b9dde9ec4737e5b80b3ca3693a79a4b0c80",
   "columns": [
    "Customer[Customer]",
    "Product[Name]",
@@ -69,24 +74,28 @@
     1000.0
    ],
    [
-    "Chloe",
-    "Road Bike",
-    2000.0
-   ],
-   [
     "Erin",
     "Cap",
     20.0
+   ],
+   [
+    "Chloe",
+    "Road Bike",
+    2000.0
    ]
   ]
  },
  "window-moving-sum-of-three": {
-  "hash": "f59441d4bf4ff914aecd6e78946f318a94509f47",
+  "hash": "cd6705cf3e81435ef2a323763358139156b23dea",
   "columns": [
    "Product[Price]",
    "[n]"
   ],
   "rows": [
+   [
+    1000.0,
+    1800.0
+   ],
    [
     20.0,
     70.0
@@ -104,13 +113,13 @@
     1860.0
    ],
    [
-    1000.0,
-    1800.0
+    null,
+    20.0
    ]
   ]
  },
  "window-offset-no-current-row": {
-  "hash": "ae42253fa3ab7184bab8dff1b2afef5bbc9a4156",
+  "hash": "3889a6cc35d5abf2c767d88875c8f4b3d5bb02fa",
   "columns": [
    "[prev]"
   ],
@@ -121,11 +130,11 @@
   ]
  },
  "window-offset-partitionby-related-column": {
-  "hash": "93188c37ffb6ae594d87f3e4abcaddac70b69ad3",
+  "hash": "5aec3bc4074070f3403b101fecbd22b7bbf60f1c",
   "error": "Query (3, 171) PartitionBy column '<oii>Category</oii>' could not be found in OFFSET's Relation parameter."
  },
  "window-offset-previous-month": {
-  "hash": "6cf87c516b0cbab062df66ce6d9399714f2ce2ee",
+  "hash": "1852ca037cef72f79898ab9c73e70859a215e033",
   "columns": [
    "Date[Year]",
    "Date[Month]",
@@ -133,6 +142,12 @@
    "[prev]"
   ],
   "rows": [
+   [
+    2023,
+    12,
+    50.0,
+    null
+   ],
    [
     2023,
     1,
@@ -158,12 +173,6 @@
     2000.0
    ],
    [
-    2024,
-    3,
-    800.0,
-    300.0
-   ],
-   [
     2023,
     6,
     60.0,
@@ -177,15 +186,15 @@
    ],
    [
     2024,
+    3,
+    800.0,
+    300.0
+   ],
+   [
+    2024,
     7,
     20.0,
     1000.0
-   ],
-   [
-    2023,
-    12,
-    50.0,
-    null
    ],
    [
     2023,
@@ -194,16 +203,16 @@
     900.0
    ],
    [
-    2024,
-    4,
-    null,
-    800.0
-   ],
-   [
     2023,
     7,
     null,
     60.0
+   ],
+   [
+    2024,
+    4,
+    null,
+    800.0
    ],
    [
     2024,
@@ -214,12 +223,20 @@
   ]
  },
  "window-rank-blanks-last": {
-  "hash": "1cc01dbc08a7fdf7a88acc003a1c378c57f6fbad",
+  "hash": "e8fe57cf0dfbaa5c92af6cc551ec2e27b811903f",
   "columns": [
    "Product[Name]",
    "[r]"
   ],
   "rows": [
+   [
+    "Cap",
+    1
+   ],
+   [
+    "Jersey",
+    2
+   ],
    [
     "Road Bike",
     4
@@ -229,21 +246,17 @@
     3
    ],
    [
-    "Jersey",
-    2
-   ],
-   [
-    "Cap",
-    1
-   ],
-   [
     "Helmet",
+    5
+   ],
+   [
+    null,
     5
    ]
   ]
  },
  "window-rank-by-orderby-columns-only": {
-  "hash": "65b2d39c17edcd57a7dc9c5f63f8a07bc5a02f49",
+  "hash": "91c5dc291eb2a4553d334d94ddb1078a63e1371b",
   "columns": [
    "Product[Color]",
    "[r]"
@@ -251,12 +264,16 @@
   "rows": [
    [
     "Blue",
-    2
+    3
+   ],
+   [
+    null,
+    1
    ]
   ]
  },
  "window-rank-no-relation-blank-row": {
-  "hash": "4455188aa3def706e14b8800a036b45d7fffd359",
+  "hash": "ed8aa59eba7fd7d767270e144074cfbed93b9c68",
   "columns": [
    "Customer[Customer]",
    "[r]"
@@ -264,28 +281,32 @@
   "rows": [
    [
     "Alice",
-    1
-   ],
-   [
-    "Bob",
     2
    ],
    [
-    "Chloe",
+    "Bob",
     3
    ],
    [
     "Dan",
-    4
+    5
    ],
    [
     "Erin",
-    5
+    6
+   ],
+   [
+    "Chloe",
+    4
+   ],
+   [
+    null,
+    1
    ]
   ]
  },
  "window-rank-orderby-added-partitionby-model-column": {
-  "hash": "1ef0e42b76d72baaa799a6d4b5262b42a2a7cba3",
+  "hash": "b131df95672129918147db8d2e4940db1cdf3d09",
   "columns": [
    "Product[Name]",
    "[Band]",
@@ -294,6 +315,18 @@
   ],
   "rows": [
    [
+    "Cap",
+    null,
+    180.0,
+    1
+   ],
+   [
+    "Jersey",
+    null,
+    350.0,
+    1
+   ],
+   [
     "Road Bike",
     "High",
     4000.0,
@@ -306,19 +339,13 @@
     1
    ],
    [
-    "Jersey",
-    null,
-    350.0,
-    1
-   ],
-   [
-    "Cap",
-    null,
-    180.0,
-    1
-   ],
-   [
     "Helmet",
+    null,
+    null,
+    1
+   ],
+   [
+    null,
     null,
     null,
     1
@@ -326,7 +353,7 @@
   ]
  },
  "window-rank-rownumber": {
-  "hash": "58b71e0cd51699d05972e69c44c956c599ed8c4e",
+  "hash": "a7cf47c73880e446c9b0f2b72f4429b5359b0a43",
   "columns": [
    "Product[Name]",
    "[rank]",
@@ -334,40 +361,55 @@
   ],
   "rows": [
    [
-    "Road Bike",
-    1,
-    5
-   ],
-   [
-    "Mountain Bike",
-    2,
-    4
+    "Cap",
+    4,
+    2
    ],
    [
     "Jersey",
     3,
-    3
+    4
    ],
    [
-    "Cap",
-    4,
-    1
+    "Road Bike",
+    1,
+    6
+   ],
+   [
+    "Mountain Bike",
+    2,
+    5
    ],
    [
     "Helmet",
     5,
-    2
+    3
+   ],
+   [
+    null,
+    5,
+    1
    ]
   ]
  },
  "window-rank-table-variable-added-column": {
-  "hash": "8e1125b39b18c143ea858cb7026ebdcad1787af2",
+  "hash": "1ae32c9dfacf2097b151b748f9e15a24288d6232",
   "columns": [
    "Product[Name]",
    "[@s]",
    "[r]"
   ],
   "rows": [
+   [
+    "Cap",
+    180.0,
+    4
+   ],
+   [
+    "Jersey",
+    350.0,
+    3
+   ],
    [
     "Road Bike",
     4000.0,
@@ -379,24 +421,19 @@
     2
    ],
    [
-    "Jersey",
-    350.0,
-    3
-   ],
-   [
-    "Cap",
-    180.0,
-    4
-   ],
-   [
     "Helmet",
+    null,
+    5
+   ],
+   [
+    null,
     null,
     5
    ]
   ]
  },
  "window-rankx-asc-blank-first": {
-  "hash": "75704b449b7e0058dbf702e386e645cff5a75bbc",
+  "hash": "a53f1d45ea52a2f8d3e4155c907e1845b3303af0",
   "columns": [
    "Product[Name]",
    "[skip]",
@@ -404,34 +441,39 @@
   ],
   "rows": [
    [
+    "Cap",
+    3,
+    2
+   ],
+   [
+    "Jersey",
+    4,
+    3
+   ],
+   [
     "Road Bike",
-    5,
+    6,
     5
    ],
    [
     "Mountain Bike",
-    4,
+    5,
     4
    ],
    [
-    "Jersey",
-    3,
-    3
-   ],
-   [
-    "Cap",
-    2,
-    2
-   ],
-   [
     "Helmet",
+    1,
+    1
+   ],
+   [
+    null,
     1,
     1
    ]
   ]
  },
  "window-rankx-blank-and-zero-tie": {
-  "hash": "5576cbb4ef94a772dd06b0c981a1088687227929",
+  "hash": "cf4dd21053f43225371dc74d2659bf5a6d9062da",
   "columns": [
    "Product[Name]",
    "[skip]",
@@ -439,39 +481,52 @@
   ],
   "rows": [
    [
-    "Road Bike",
-    5,
-    4
-   ],
-   [
-    "Mountain Bike",
-    4,
-    3
-   ],
-   [
-    "Jersey",
-    3,
-    2
-   ],
-   [
     "Cap",
     1,
     1
    ],
    [
+    "Jersey",
+    4,
+    2
+   ],
+   [
+    "Road Bike",
+    6,
+    4
+   ],
+   [
+    "Mountain Bike",
+    5,
+    3
+   ],
+   [
     "Helmet",
+    1,
+    1
+   ],
+   [
+    null,
     1,
     1
    ]
   ]
  },
  "window-rankx-blank-ranked-last": {
-  "hash": "fac375620a7148df0e6a97ccf866ba7c6b4056b6",
+  "hash": "2427cbf05bb2e8b05c0c2007f9ed97691c1d38c3",
   "columns": [
    "Product[Name]",
    "[rank]"
   ],
   "rows": [
+   [
+    "Cap",
+    4
+   ],
+   [
+    "Jersey",
+    3
+   ],
    [
     "Road Bike",
     1
@@ -481,26 +536,30 @@
     2
    ],
    [
-    "Jersey",
-    3
-   ],
-   [
-    "Cap",
-    4
-   ],
-   [
     "Helmet",
+    5
+   ],
+   [
+    null,
     5
    ]
   ]
  },
  "window-running-total-by-name": {
-  "hash": "b53dc46e0cb8ba937383e9c1e7b5e3a44b10b8ff",
+  "hash": "e2ec7857c57188f89e0f2b31ca7fb0ae60fcd447",
   "columns": [
    "Product[Name]",
    "[running]"
   ],
   "rows": [
+   [
+    "Cap",
+    180.0
+   ],
+   [
+    "Jersey",
+    530.0
+   ],
    [
     "Road Bike",
     6130.0
@@ -510,27 +569,23 @@
     2130.0
    ],
    [
-    "Jersey",
-    530.0
-   ],
-   [
-    "Cap",
-    180.0
-   ],
-   [
     "Helmet",
     180.0
+   ],
+   [
+    null,
+    null
    ]
   ]
  },
  "window-whole-partition-once": {
-  "hash": "eee102cb3350db864c3b68ed85defa314b8028ad",
+  "hash": "b5da34f4092eb166f322808a539e9dd6b7f89257",
   "columns": [
    "[n]"
   ],
   "rows": [
    [
-    5
+    6
    ]
   ]
  }

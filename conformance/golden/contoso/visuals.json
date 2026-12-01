@@ -1,6 +1,6 @@
 {
  "visuals-bar-chart-sorted-by-measure": {
-  "hash": "25a6fd121c68f9388118de9363a04f400323efb8",
+  "hash": "5b704db6d6cf3533e270bf373cffdb2ab77623ba",
   "columns": [
    "Product[Name]",
    "[Sales_Amount]"
@@ -25,7 +25,7 @@
   ]
  },
  "visuals-bar-chart-top-n-filter": {
-  "hash": "1388df3e3e325177443f31d30e2bb6a715badd87",
+  "hash": "9d0cbbb2f27bc9806d103ee70515a338559be6f5",
   "columns": [
    "Product[Name]",
    "[Sales_Amount]",
@@ -45,11 +45,11 @@
   ]
  },
  "visuals-between-slicer-keepfilters-filter-all": {
-  "hash": "d0f2adc202e59c176aae0c52e3e9871912730acf",
+  "hash": "2e1112ab185acdf9ed72356a8583479ca702d265",
   "error": "Query (4, 25) KEEPFILTERS function can only be used as a top level filter argument of CALCULATE and CALCULATETABLE or with a table argument of a function performing a table scan."
  },
  "visuals-card-filter-selects-nothing": {
-  "hash": "ae8f3646a3cdbb51d1ec61c539b7aa9bd8c7a757",
+  "hash": "6282377686b639203042ec5269e0bc5f4c6bc92f",
   "columns": [
    "[Sales_Amount]",
    "[Orders]"
@@ -62,7 +62,7 @@
   ]
  },
  "visuals-card-row": {
-  "hash": "860ba86bd31b83c86ff79697e46a1742d0a9a89c",
+  "hash": "4e0f64f36f436902a1094fbe0b067cc1cce00742",
   "columns": [
    "[Sales_Amount]"
   ],
@@ -73,7 +73,7 @@
   ]
  },
  "visuals-card-summarizecolumns-ignore": {
-  "hash": "db7dc169015651756dbfcd822bebb4ae8713e2d5",
+  "hash": "72e17af20b2ea641e40a08c13b55bb440f8fb858",
   "columns": [
    "[Sales_Amount]"
   ],
@@ -84,7 +84,7 @@
   ]
  },
  "visuals-column-chart-legend-two-evaluates": {
-  "hash": "be841a8fb574d8871506c7e7961a4ac424a5e74e",
+  "hash": "cded6163f9710c3a3d0116f9634bfefb51807bb7",
   "results": [
    {
     "columns": [
@@ -131,7 +131,7 @@
   ]
  },
  "visuals-date-range-slicer": {
-  "hash": "596eea9035049c7fa25f4353f1699747bc1b2a70",
+  "hash": "4589171ed8ff66a73d25802b7fce7545801a022c",
   "columns": [
    "Date[Year]",
    "Date[Month]",
@@ -240,7 +240,7 @@
   ]
  },
  "visuals-drillthrough-filters": {
-  "hash": "ba1df49d1125bd0d4fb0202b9d6c1315518011da",
+  "hash": "1a86006848fc2b857befa27fd99f4b4b01ec268f",
   "columns": [
    "Date[Date]",
    "Product[Name]",
@@ -273,7 +273,7 @@
   ]
  },
  "visuals-field-parameter-selection": {
-  "hash": "351d23bd42b7de8c9ec8b74d6c0e755e074270c2",
+  "hash": "14eea93a1a2f4a466e72e277680f5d2140527e5a",
   "columns": [
    "Product[Color]",
    "[IsGrandTotalRowTotal]",
@@ -303,7 +303,7 @@
   ]
  },
  "visuals-hierarchy-slicer-tuples": {
-  "hash": "8d6dd3f3434cff41b9c981d980bb48119f91e616",
+  "hash": "e0e7f4a05e5490f78c90ac5a5a1658d530970286",
   "columns": [
    "Product[Name]",
    "[IsGrandTotalRowTotal]",
@@ -328,7 +328,7 @@
   ]
  },
  "visuals-ignore-blank-rows": {
-  "hash": "5a1464bffd13213ab29b6bf18c940c06b5ff53ce",
+  "hash": "41d78e4ae31bce61fcd0a67b7654a146de1035b4",
   "columns": [
    "Product[Name]",
    "Date[Year]",
@@ -387,7 +387,7 @@
   ]
  },
  "visuals-kpi-trend-axis": {
-  "hash": "3202bf5273bc0ddc8a456743b7fab387bdf4511e",
+  "hash": "694f7726b32030d1d0ffa3ef15dc815357c09299",
   "results": [
    {
     "columns": [
@@ -396,6 +396,11 @@
      "[Target_Total]"
     ],
     "rows": [
+     [
+      null,
+      null,
+      8000
+     ],
      [
       2023,
       2010.0,
@@ -423,7 +428,7 @@
   ]
  },
  "visuals-line-chart-month-axis": {
-  "hash": "1ac85da4abc374471a9d04f9792655ef45821d22",
+  "hash": "27984575087a4714168817e8e519670948633906",
   "columns": [
    "Date[Year]",
    "Date[Month]",
@@ -578,7 +583,7 @@
   ]
  },
  "visuals-line-chart-sample": {
-  "hash": "cc54ae4df83340f5c01898a7433e28be534059d8",
+  "hash": "a3a4f621c718ec4c7592aba9451f7556432f3059",
   "columns": [
    "Date[Date]",
    "[Sales_Amount]"
@@ -631,7 +636,7 @@
   ]
  },
  "visuals-matrix-calc-group-columns": {
-  "hash": "21331046a4b09a3adef686c25921f36c626d0e04",
+  "hash": "806882ffa266f26cb04a0adfbce7159082f28666",
   "results": [
    {
     "columns": [
@@ -868,7 +873,7 @@
   ]
  },
  "visuals-matrix-row-subtotals": {
-  "hash": "5e7d6a8b4fa2fccaabb3a35a30ca2992dd79a050",
+  "hash": "2afa721bdb70491604a0a5aa0e30821c02ca72ff",
   "columns": [
    "Category[Category]",
    "Product[Name]",
@@ -937,7 +942,7 @@
   ]
  },
  "visuals-matrix-rows-columns-two-evaluates": {
-  "hash": "13cf3d7583ab486200a0095ec077c084c5be8b26",
+  "hash": "559c783cf3e324a0a968c972d7108617d837e7b9",
   "results": [
    {
     "columns": [
@@ -1036,7 +1041,7 @@
   ]
  },
  "visuals-matrix-two-levels-each-axis": {
-  "hash": "cb86606a40edd36f7f09c2a15256cbafcb29b97c",
+  "hash": "96718a01f5f626abb9d475d71449c3f035f45691",
   "results": [
    {
     "columns": [
@@ -1455,7 +1460,7 @@
   ]
  },
  "visuals-multi-row-card": {
-  "hash": "c2436906ffa7ce96627ee5f4aacf1b462335a9c7",
+  "hash": "0c8d3437b4cc83982e8c6243d5b3a3a7feb8ca1d",
   "columns": [
    "[Sales_Amount]",
    "[Orders]",
@@ -1472,7 +1477,7 @@
   ]
  },
  "visuals-nonvisual-filter-allselected": {
-  "hash": "8720e4d4af9f798924bd7526a9723bc8bbf27172",
+  "hash": "93a64f4228fea069e0afb8db841637f6c36ed6c3",
   "results": [
    {
     "columns": [
@@ -1515,7 +1520,7 @@
   ]
  },
  "visuals-pie-chart": {
-  "hash": "f0b9dc1d2c3c8914ad15454714419df149cf6f75",
+  "hash": "7d8c3ead2348d14434f49056640a9caa20c1d069",
   "columns": [
    "Category[Category]",
    "[Quantity]"
@@ -1532,7 +1537,7 @@
   ]
  },
  "visuals-rls-matrix-paris": {
-  "hash": "5632e2c479066e2778bf1b47db4b67be02fc542b",
+  "hash": "0862c344dd9f16b33ca7df8847818e27e820a3de",
   "columns": [
    "Customer[Customer]",
    "Product[Name]",
@@ -1556,6 +1561,14 @@
     false,
     true,
     2000.0,
+    4260.0
+   ],
+   [
+    "Alice",
+    null,
+    false,
+    false,
+    null,
     4260.0
    ],
    [
@@ -1608,6 +1621,14 @@
    ],
    [
     "Chloe",
+    null,
+    false,
+    false,
+    null,
+    4260.0
+   ],
+   [
+    "Chloe",
     "Cap",
     false,
     false,
@@ -1649,7 +1670,7 @@
   ]
  },
  "visuals-slicer-crossfiltered-by-slicer": {
-  "hash": "762228f382969d11c7c60e5e21784a0ece5fffe3",
+  "hash": "32d1e1a5c93c0c5849f94608b2683b46258877a1",
   "columns": [
    "Customer[City]",
    "[CountRowsSales]"
@@ -1670,13 +1691,41 @@
   ]
  },
  "visuals-slicer-hierarchy-two-tables": {
-  "hash": "6d8260671e12e0575952f98a43649df7e764f6f0",
+  "hash": "a95d4c01a8991739f0c9731c6938e0f06f87af9d",
   "columns": [
    "Category[Category]",
    "Product[Name]"
   ],
   "rows": [
    [
+    null,
+    null
+   ],
+   [
+    null,
+    "Cap"
+   ],
+   [
+    null,
+    "Helmet"
+   ],
+   [
+    null,
+    "Jersey"
+   ],
+   [
+    null,
+    "Mountain Bike"
+   ],
+   [
+    null,
+    "Road Bike"
+   ],
+   [
+    "Accessories",
+    null
+   ],
+   [
     "Accessories",
     "Cap"
    ],
@@ -1698,6 +1747,10 @@
    ],
    [
     "Bikes",
+    null
+   ],
+   [
+    "Bikes",
     "Cap"
    ],
    [
@@ -1715,6 +1768,10 @@
    [
     "Bikes",
     "Road Bike"
+   ],
+   [
+    "Clothing",
+    null
    ],
    [
     "Clothing",
@@ -1739,11 +1796,14 @@
   ]
  },
  "visuals-slicer-list": {
-  "hash": "02a0299aa4f06cf4109081e21e0f4ebb83ae30e5",
+  "hash": "d3aae06270f63ad7d0f2862e9e719035a1625b30",
   "columns": [
    "Product[Color]"
   ],
   "rows": [
+   [
+    null
+   ],
    [
     "Black"
    ],
@@ -1756,7 +1816,7 @@
   ]
  },
  "visuals-slicer-search": {
-  "hash": "37fc55ee99e56addded034a64c406a5b14cccbae",
+  "hash": "e5668c511260154ef6ceb93c8ef2840bab301b3d",
   "columns": [
    "Customer[Customer]"
   ],
@@ -1770,7 +1830,7 @@
   ]
  },
  "visuals-start-at-desc-measure": {
-  "hash": "fdd3e4f43445bf05106e6b8fd9a39100f6fd5f66",
+  "hash": "75c18cc2f4cce4d39c5a516bf68757b2c7d0ad3a",
   "columns": [
    "Product[Name]",
    "[Sales_Amount]"
@@ -1787,7 +1847,7 @@
   ]
  },
  "visuals-start-at-paging": {
-  "hash": "65b9251a54f9276cb37a2c2736588ebc5504e139",
+  "hash": "dbc338a01ab4ed0305ac2a5980505fe7c11c2388",
   "columns": [
    "Customer[Customer]",
    "Customer[City]",
@@ -1812,7 +1872,7 @@
   ]
  },
  "visuals-table-grand-total-year-slicer": {
-  "hash": "2fbab2054129a49cbe2048bb110312730e1fb185",
+  "hash": "994ea72c8c874c52f106935039760b09e0e90668",
   "columns": [
    "Product[Name]",
    "[IsGrandTotalRowTotal]",
@@ -1853,7 +1913,7 @@
   ]
  },
  "visuals-table-rollupgroup-two-columns": {
-  "hash": "4941c042c5eaa4d6d01dc4b13685034c81396255",
+  "hash": "fb27a52461e1e5ca1f7a04bb5749f0fba4c874d5",
   "columns": [
    "Category[Category]",
    "Product[Color]",
@@ -1900,7 +1960,7 @@
   ]
  },
  "visuals-table-sorted-by-measure": {
-  "hash": "c1e6c4f75eabfec36e822bbb996fea40aa36ef94",
+  "hash": "286b439fa63e0fe733ae7ab6b72ab0740d859c74",
   "columns": [
    "Customer[Customer]",
    "[IsGrandTotalRowTotal]",
@@ -1941,7 +2001,7 @@
   ]
  },
  "visuals-table-window-smaller-than-rows": {
-  "hash": "7c5b2c994c3693ca9b222e9549370e756d95c925",
+  "hash": "0938de0f65728d8283eb21f0e6325150ad0c2aaf",
   "columns": [
    "Date[Year]",
    "Date[Month]",
@@ -1981,7 +2041,7 @@
   ]
  },
  "visuals-two-slicers-two-filter-tables": {
-  "hash": "06289808cace847ed844839ebc82731fcf8d6f80",
+  "hash": "185553f28ec39a29679e15dbe0100ea7a7b3fc9e",
   "columns": [
    "Product[Name]",
    "[IsGrandTotalRowTotal]",

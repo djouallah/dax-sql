@@ -183,7 +183,7 @@ def main(models):
             call_dfs("DELETE", dfs(name, "?recursive=true"))
             con.sql(f"""COPY ({rows}) TO '{tables_url(name)}' (FORMAT delta, "delta.columnMapping.mode" 'name')""")
             written.append(f"{SCHEMA}.{name}")
-            n += con.sql(f"SELECT count(*) FROM ({rows})").fetchone()[0]
+            n += con.sql(f"SELECT count(*) FROM ({rows})").fetchall()[0][0]
         write_deltalake(tables_url(f"{model}__data"), pa.table({"hash": [h]}), mode="overwrite", schema_mode="overwrite", storage_options=opts)
         written.append(f"{SCHEMA}.{model}__data")
         print(f"{model}: {n} rows")

@@ -56,7 +56,8 @@ function allExcept(c, args, env) {
   // no filter kept.
   const cols = t.columns.filter(x => !keep.has(x));
   if (!cols.length) throw semantic('ALLEXCEPT as a table names every column of its table');
-  return ir.values(t, noFilters(env.ctx), cols, (tb, ctx) => c.scan(tb, ctx));
+  // (The table's blank row among them, as ALL's: Power BI's six rows of five products.)
+  return ir.values(t, noFilters(env.ctx), cols, (tb, ctx) => c.scan(tb, ctx), blankOf(c, t, 'ALLEXCEPT'));
 }
 
 // ALLSELECTED as a table. Of a table: its rows, the columns of its expanded table that some
@@ -918,21 +919,28 @@ function detailRows(c, args, env) {
   return c.table(m.detailRowsAst, { ...env, ctx, rows: [], vars: new Map(), modelExpr: true });
 }
 
-// COLUMNSTATISTICS(): a row for each column of each table of the model, its values' least and
-// greatest, how many distinct ones it holds (a blank one of them), and a text's greatest
-// length. (Power BI's own RowNumber columns are not the model's.)
+// COLUMNSTATISTICS(): a row for each column of each table the model holds itself, its values'
+// least and greatest, how many distinct ones it holds (a blank one of them), and a text's
+// greatest length, and one for the table's RowNumber column. A Direct Lake model lists its
+// calculated tables and calculation groups alone, not the lake's tables (Power BI: Fields, Scale
+// and Time Calc of contoso, 10 rows: adv-fn-columnstatistics-direct-lake-rows); the RowNumber
+// row's statistics are blank here.
 function columnStatistics(c, args, env) {
   if (args.length) throw semantic('COLUMNSTATISTICS takes no argument');
   // As Power BI: under a filter (adv-fn-columnstatistics-in-filter), its error.
   if (env.ctx.filters.length) throw semantic('COLUMNSTATISTICS() cannot be used with a filter context.');
   const str = v => `"${String(v).replace(/"/g, '""')}"`;
   const rows = [];
-  for (const t of c.model.tables.values()) for (const col of t.columns) {
-    const ref = `'${t.name.replace(/'/g, "''")}'[${col.name.replace(/]/g, ']]')}]`, all = x => `CALCULATE(${x}, REMOVEFILTERS())`;
-    const len = col.type === 'string' ? all(`MAXX(VALUES(${ref}), LEN(${ref}))`) : 'BLANK()';
-    rows.push([str(t.name), str(col.name), all(`MIN(${ref})`), all(`MAX(${ref})`), all(`DISTINCTCOUNT(${ref})`), len]);
+  for (const t of c.model.tables.values()) {
+    if (!t.calc && !t.calcGroup) continue;
+    for (const col of t.columns) {
+      const ref = `'${t.name.replace(/'/g, "''")}'[${col.name.replace(/]/g, ']]')}]`, all = x => `CALCULATE(${x}, REMOVEFILTERS())`;
+      const len = col.type === 'string' ? all(`MAXX(VALUES(${ref}), LEN(${ref}))`) : 'BLANK()';
+      rows.push([str(t.name), str(col.name), all(`MIN(${ref})`), all(`MAX(${ref})`), all(`DISTINCTCOUNT(${ref})`), len]);
+    }
+    rows.push([str(t.name), str('RowNumber-2662979B-1795-4F74-8F37-6A1BA8059B61'), 'BLANK()', 'BLANK()', 'BLANK()', 'BLANK()']);
   }
-  if (!rows.length) throw unsupported('COLUMNSTATISTICS of a model of no columns');
+  if (!rows.length) return rowsTable(['Table Name', 'Column Name', 'Min', 'Max', 'Cardinality', 'Max Length'], []);
   const names = ['Table Name', 'Column Name', 'Min', 'Max', 'Cardinality', 'Max Length'];
   const e = { ...env, rows: [], vars: new Map() };
   const values = rows.map(r => r.map(x => c.scalar(parseExpression(x), e)));

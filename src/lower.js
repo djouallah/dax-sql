@@ -944,7 +944,7 @@ export class Lowerer {
     const refs = new Map();
     for (const [t, cols] of byTable) {
       const kctx = new Ctx(this.keyFilters(x, t), x.ctx0.mods);
-      const out = b => { b.setOut(cols.map(c => ({ name: c.name, lineage: c })), cols.map(c => b.res.meta(c))); b.distinct = true; return b.render(); };
+      const out = b => { b.setOut(cols.map(c => ({ name: c.name, lineage: c })), cols.map(c => b.res.listed(c))); b.distinct = true; return b.render(); };
       let part = this.exact(out(this.scanBlock(t, kctx, scope)));
       // The table's blank row, a combination of blanks, when it has one.
       const blank = this.blankRow(t, kctx, scope, out);
@@ -2472,7 +2472,9 @@ class Res {
   // Column m as a table's rows list it. The rows as one of the table's own calculated columns sees
   // them (RANKX(ALL(T), ..) in T[c]'s expression) are without c: its value is not computed (a
   // blank), as it is not there to read; c read by name is still a column that depends on itself.
-  listed(m) { return m?.expr && this.lw.calcBusy.has(m) ? ir.lit(null, m.type) : this.meta(m); }
+  // (A calculated or query column of the blank row is blank, as Power BI has it: a group of its
+  // own, not its expression of blanks: tables-define-column-grouped.)
+  listed(m) { return m?.expr && (this.blankRow || this.lw.calcBusy.has(m)) ? ir.lit(null, m.type) : this.meta(m); }
   join(path) {
     const key = path.map(h => `${h.rel.name}${h.from === h.rel.from ? '>' : '<'}`).join('/');
     const seen = this.joinRel.get(key);

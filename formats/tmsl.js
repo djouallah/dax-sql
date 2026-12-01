@@ -18,7 +18,7 @@ function ossieSql(m) {
   try { was = a ? JSON.parse(a.value) : null; } catch { return null; }
   const e = was?.expression;
   if (!e || was.dax !== text(m.expression)) return null;
-  return e.sql ?? e.dialects?.find(d => d.dialect !== 'DAX')?.expression ?? null;
+  return e.sql ?? (e.nonportable_dialects ?? e.dialects)?.find(d => d.dialect !== 'DAX')?.expression ?? null;
 }
 
 // What a model's user sees of an object (describe() lists it): its description, display folder,

@@ -127,7 +127,7 @@ test('a measure is SQL where it says the same there, DAX where not', () => {
   // CALCULATE, time intelligence, RELATED, measures of two tables: DAX.
   for (const n of ['All Sales', 'Red Sales', 'Red Sales Kept', 'Sales YTD', 'Line Value', 'Best Customer Sales']) {
     assert.equal(m.get(n).expression.sql, undefined, n);
-    assert.equal(m.get(n).expression.dialects[0].dialect, 'DAX', n);
+    assert.equal(m.get(n).expression.nonportable_dialects[0].dialect, 'DAX', n);
   }
   // Named like a column of its table: the model's, its table in the extension.
   assert.equal(m.get('Target').dataset, undefined);
@@ -166,7 +166,7 @@ test('the POWER_BI extension holds only what something needs', () => {
     // No measure says its table when it sits on its table's dataset.
     for (const d of doc.datasets) for (const m of d.metrics ?? []) if (extOf(m).table) assert.notEqual(extOf(m).table, d.name);
     // Fields are the source column, in `sql`.
-    for (const d of doc.datasets) for (const f of d.fields) assert.ok(f.expression.sql != null || f.expression.dialects[0].dialect === 'DAX', f.name);
+    for (const d of doc.datasets) for (const f of d.fields) assert.ok(f.expression.sql != null || f.expression.nonportable_dialects[0].dialect === 'DAX', f.name);
   }
 });
 

@@ -34,6 +34,15 @@ const VERSION = '0.3.0.dev0';
 // (files written then still read). Another is refused: its shape is not this one's (OSI 0.1.1,
 // Ossie's release candidate of May 2026 under its earlier name, is a list of semantic_model).
 const READS = [VERSION, '0.2.0.dev0'];
+// An expression's entries in dialects other than the spec's SQL: `nonportable_dialects` since
+// apache/ossie#817 (0.3.0.dev0), `dialects` in files written before it (and in Fabric's 0.2.0.dev0).
+export const dialectsOf = e => e?.nonportable_dialects ?? e?.dialects;
+// An expression as this version writes it: the entries under `nonportable_dialects`.
+const current = e => {
+  if (!e || !Array.isArray(e.dialects)) return e;
+  const { dialects, ...rest } = e;
+  return { ...rest, nonportable_dialects: dialects };
+};
 const checkVersion = (v, where) => {
   if (READS.includes(String(v))) return;
   const old = String(v).startsWith('0.1') ? ' (OSI 0.1, a list of semantic_model, is an earlier shape of the spec)' : '';
@@ -106,13 +115,13 @@ function field(c, table) {
   if (c.type === 'calculated') {
     const code = text(c.expression);
     const sql = columnSql(parseDax(code), table);
-    expression = sql != null ? { sql } : { dialects: [{ dialect: 'DAX', expression: code }] };
+    expression = sql != null ? { sql } : { nonportable_dialects: [{ dialect: 'DAX', expression: code }] };
   } else {
     if (!isData(c)) left.type = c.type;
     expression = { sql: sqlName(c.sourceColumn ?? c.name) };
   }
   const was = fromOssie(c);
-  if (was?.expression && JSON.stringify(was.as) === JSON.stringify(readAs(c))) expression = was.expression;
+  if (was?.expression && JSON.stringify(was.as) === JSON.stringify(readAs(c))) expression = current(was.expression);
   return {
     name: c.name,
     expression,
@@ -132,7 +141,7 @@ function metric(ms, home, sql, modelScoped = false) {
   if (modelScoped || (sql && lc(sql.table) !== lc(home))) left.table = home;
   return {
     name: ms.name,
-    expression: sql ? sql.expression ?? { sql: sql.sql } : { dialects: [{ dialect: 'DAX', expression: text(ms.expression) ?? '' }] },
+    expression: sql ? current(sql.expression) ?? { sql: sql.sql } : { nonportable_dialects: [{ dialect: 'DAX', expression: text(ms.expression) ?? '' }] },
     ...optional('description', text(ms.description)),
     ...(sql && TO_TMSL[sql.type] ? { datatype: sql.type } : {}),
     ...ext(left),
@@ -281,11 +290,11 @@ export function tmslToOssie(bim, name = 'model', { source = () => null } = {}) {
   };
 }
 
-const dax = o => o.expression?.dialects?.find(d => d.dialect === 'DAX')?.expression;
+const dax = o => dialectsOf(o.expression)?.find(d => d.dialect === 'DAX')?.expression;
 // A field's or a metric's SQL: the portable `sql`, or a SQL dialect (files of earlier drafts
 // wrote ANSI_SQL).
 const sqlOf = o => o.expression?.sql
-  ?? o.expression?.dialects?.find(d => d.dialect === 'OSSIE_SQL_2026' || d.dialect === 'ANSI_SQL')?.expression;
+  ?? dialectsOf(o.expression)?.find(d => d.dialect === 'OSSIE_SQL_2026' || d.dialect === 'ANSI_SQL')?.expression;
 // Back: what the core says, and the extension over it; a property it holds as null is one
 // the TMSL did not have.
 // A relationship's Power BI sides: its many side from, its one side to. Ossie states its
@@ -374,8 +383,8 @@ export function ossieToTmsl(doc, { onSkip = () => {}, catalog = null, columnsOf 
       }
       // An expression tmslToOssie writes the same needs nothing kept: a source column's `sql`,
       // or DAX alone.
-      const same = def.sourceColumn != null && !e.type ? f.expression?.sql === sqlName(def.sourceColumn) && !f.expression.dialects
-        : code != null && Object.keys(f.expression).length === 1 && f.expression.dialects.length === 1;
+      const same = def.sourceColumn != null && !e.type ? f.expression?.sql === sqlName(def.sourceColumn) && !dialectsOf(f.expression)
+        : code != null && Object.keys(f.expression).length === 1 && dialectsOf(f.expression)?.length === 1;
       const col = tmsl({ name: f.name, description: f.description, dataType: TO_TMSL[f.datatype], ...def }, {});
       return [tmsl({
         ...col,
@@ -508,7 +517,7 @@ const PUBLISH = { version: '0.2.0.dev0', dialects: ['DAX', 'ANSI_SQL', 'SNOWFLAK
 const freeze = xs => Object.freeze([...xs]);
 export const OSSIE = Object.freeze({
   version: VERSION,
-  commit: '4d70c2a1e8ad6675fa8d0819a7c8bf061997e3d1',
+  commit: '35a2ea37e0d852a4da142344f743e5e6981d0598',
   reads: freeze(READS),
   fabric: freeze(FABRIC_VERSIONS),
   dialects: Object.freeze({ reads: freeze(['DAX', 'OSSIE_SQL_2026', 'ANSI_SQL']), writes: freeze(['DAX', 'OSSIE_SQL_2026']), standard: 'OSSIE_SQL_2026' }),
@@ -582,7 +591,7 @@ function fabricMerge(input, onSkip) {
   });
   const metrics = once('metric', all.metrics).flatMap(it => {
     if (kept.has(lc(it.x.name))) return skip('metric', it, 'a dataset has its name', ['name']), [];
-    const d = (Array.isArray(it.x.expression?.dialects) ? it.x.expression.dialects : [])
+    const d = (Array.isArray(dialectsOf(it.x.expression)) ? dialectsOf(it.x.expression) : [])
       .find(e => lc(e?.dialect) === 'dax' && String(text(e?.expression) ?? '').trim());
     if (!d) return skip('metric', it, 'it has no DAX dialect (Fabric leaves it out too)', ['expression']), [];
     return [{ m: it.x, dax: String(text(d.expression)) }];

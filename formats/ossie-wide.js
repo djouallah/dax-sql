@@ -13,7 +13,7 @@
 import { DaxError } from '../src/errors.js';
 import { parseSql } from '../src/sql.js';
 import { createCompiler } from '../src/index.js';
-import { ossieToModel } from './ossie.js';
+import { ossieToModel, dialectsOf } from './ossie.js';
 import { sqlName } from './ossie-sql.js';
 
 const fail = (wide, msg) => {
@@ -71,7 +71,7 @@ function index(doc) {
   });
   return { datasets, metrics, steps };
 }
-const sqlOf = m => m?.expression?.sql ?? (m?.expression?.dialects ?? []).find(d => /^(OSSIE_SQL_2026|ANSI_SQL)$/i.test(d.dialect))?.expression ?? null;
+const sqlOf = m => m?.expression?.sql ?? (dialectsOf(m?.expression) ?? []).find(d => /^(OSSIE_SQL_2026|ANSI_SQL)$/i.test(d.dialect))?.expression ?? null;
 
 // Every path from dataset x to dataset y: steps with no dataset twice (the path to itself empty).
 function paths(model, x, y) {

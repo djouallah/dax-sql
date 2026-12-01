@@ -9,6 +9,9 @@ import { formatNumber, formatDate } from './tsql-format.js';
 const UNIT_SQL = { day: 'DAY', week: 'WEEK', month: 'MONTH', quarter: 'QUARTER', year: 'YEAR', hour: 'HOUR', minute: 'MINUTE', second: 'SECOND' };
 // Text compared exactly whatever the database's collation (EXACT, FIND, SUBSTITUTE).
 const BIN = 'Latin1_General_100_BIN2_UTF8';
+const CI = 'Latin1_General_100_CI_AS_KS_WS_SC_UTF8';
+// A length: as it is when a constant of 0 or more, else GREATEST(length, 0).
+const atLeast0 = n => (/^\d+$/.test(String(n).trim()) ? n : `GREATEST(${n}, 0)`);
 const DAY0 = "CAST('1899-12-30' AS DATETIME2(6))";
 
 // A whole number of `v`, rounded as DuckDB casts a number to INTEGER.
@@ -25,6 +28,8 @@ export class TSqlDialect extends Dialect {
   boolValues = false;
   // Functions written as a BIT value, not a condition (fn): a condition where one is asked for.
   valueFns = new Set(['exact']);
+  // One order of STRING_AGG ... WITHIN GROUP in a SELECT (plan-sql: aggregate).
+  oneAggOrder = true;
   // The plan's functions defined as standard ones that T-SQL writes with its own: FORMAT (the
   // definition, many values each read several times, is past Fabric's expression limit, which
   // merges the projections that read each once).
@@ -35,6 +40,9 @@ export class TSqlDialect extends Dialect {
 
   // Fabric drops a varchar literal's trailing spaces in a query over a table (', ' || x is ",x"),
   // but not a cast one's.
+  // Text in Power BI's order: case aside, hyphens and apostrophes aside first (a word sort), as
+  // the endpoint's Windows collation sorts it; its MIN and MAX too.
+  textSortKey(sql) { return /^\(?\s*NULL\s*\)?$/i.test(String(sql).trim()) ? sql : `CAST(${sql} AS VARCHAR(MAX)) COLLATE ${CI}`; }
   // Text as Power BI compares it equal: its ASCII letters upper (é stays no É), compared exactly.
   asciiUpper(sql, v) {
     if (/^\(?\s*NULL\s*\)?$/i.test(String(sql).trim()) && typeof v !== 'string') return sql;   // a blank: no text to collate
@@ -208,9 +216,11 @@ export class TSqlDialect extends Dialect {
       case 'value': return `CAST(${x} AS FLOAT)`;
       case 'cast': return this.cast(x, JSON.parse(y.replace(/^'|'$/g, '"')));
       // text
-      case 'left': return `LEFT(${x}, ${y ?? 1})`;
-      case 'right': return `RIGHT(${x}, ${y ?? 1})`;
-      case 'mid': return `SUBSTRING(${x}, ${y}, ${z})`;
+      // A length below 0 none: T-SQL raises on one, also in a CASE branch not taken that it folds
+      // as a constant (the plan has DAX's checks of the lengths a query gives).
+      case 'left': return `LEFT(${x}, ${atLeast0(y ?? '1')})`;
+      case 'right': return `RIGHT(${x}, ${atLeast0(y ?? '1')})`;
+      case 'mid': return `SUBSTRING(${x}, ${y}, ${atLeast0(z)})`;
       // LEN leaves out trailing spaces, so they are counted as dots; a blank stays blank (NULL + 'x'
       // is 'x' on Fabric's connection).
       case 'len': return `LEN(REPLACE(${x}, ' ', '.'))`;

@@ -156,6 +156,23 @@ export class PlanSql {
         return `SELECT DISTINCT * FROM ${read(r.src)}`;
       }
       case 'aggregate': {
+        // Aggregates ordered more than one way (CONCATENATEX's), where the engine takes one order
+        // in a SELECT (oneAggOrder: T-SQL's STRING_AGG): each order's aggregates a grouping of
+        // its own, joined on the keys.
+        if (this.d.oneAggOrder) {
+          const sig = a => (a.extra?.order?.length ? a.extra.order.map(o => `${this.scalar(o.expr, EMPTY)} ${o.desc ? 1 : 0}`).join(',') : null);
+          const by = new Map();
+          r.aggs.forEach(a => { const k = sig(a); if (k != null && !by.has(k)) by.set(k, []); });
+          if (by.size > 1) {
+            const firstKey = by.keys().next().value;
+            r.aggs.forEach(a => by.get(sig(a) ?? firstKey).push(a));
+            const parts = [...by.values()].map(aggs => ({ sql: this.rel({ ...r, aggs }), a: this.alias('p') }));
+            const [p0] = parts, kc = r.keys.map(k => cn(k.col));
+            const sel = [...kc.map(c => `${p0.a}.${c} AS ${c}`), ...parts.flatMap(p => [...by.values()][parts.indexOf(p)].map(x => `${p.a}.${cn(x.col)} AS ${cn(x.col)}`))];
+            const joins = parts.slice(1).map(p => (kc.length ? ` JOIN (${p.sql}) AS ${p.a} ON ${kc.map(c => `${p0.a}.${c} IS NOT DISTINCT FROM ${p.a}.${c}`).join(' AND ')}` : ` CROSS JOIN (${p.sql}) AS ${p.a}`)).join('');
+            return `SELECT ${sel.join(', ')} FROM (${p0.sql}) AS ${p0.a}${joins}`;
+          }
+        }
         const keys = r.keys.map(k => this.scalar(k.expr, EMPTY));
         // An argument that holds a subquery (a value bound once, FIXED's on T-SQL), where the
         // engine's aggregates take none: a column of the rows below, which the aggregate reads.
@@ -232,8 +249,18 @@ export class PlanSql {
     if (fn === 'string_agg') fn = 'concat';
     const e = { t: extra.t, argT: arg?.t, ...(extra.exact ? { exact: true } : {}) };
     if (extra.delim) e.delim = this.scalar(extra.delim, EMPTY);
-    if (extra.order) e.order = extra.order.map(o => this.orderBy(this.sortValue(this.scalar(o.expr, EMPTY), o.expr.t), o.desc));
-    if ((fn === 'min' || fn === 'max') && arg?.t === 'string' && this.d.textSortKey) return `arg_${fn}(${x}, ${this.sortValue(x, 'string')})`;
+    if (extra.order) {
+      // (A value ordered by twice once, as in a query's ORDER BY.)
+      const seen = new Set();
+      e.order = extra.order.map(o => ({ v: this.sortValue(this.scalar(o.expr, EMPTY), o.expr.t), desc: o.desc }))
+        .filter(({ v }) => !seen.has(v) && seen.add(v)).map(o => this.orderBy(o.v, o.desc));
+    }
+    // Text's MIN and MAX in its order: DuckDB's the value at the least or greatest sort key; another
+    // engine's (T-SQL's) of the value sorted so.
+    if ((fn === 'min' || fn === 'max') && arg?.t === 'string' && this.d.textSortKey) {
+      if (this.d.name === 'duckdb') return `arg_${fn}(${x}, ${this.sortValue(x, 'string')})`;
+      return this.d.agg(fn, this.sortValue(x, 'string'), e);
+    }
     if (extra.k) e.k = this.scalar(extra.k, EMPTY);
     return this.d.agg(fn, fn === 'concat' ? this.d.text(x, extra.text) : x, e);
   }

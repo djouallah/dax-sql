@@ -64,9 +64,9 @@ test('fact rows appended, every key known: none, read on the added rows', async 
   assert.deepEqual(facts, await fullCheck(now));
 });
 
-test('dimension rows appended, one with trailing spaces: its added rows checked; the orphans hold', async () => {
-  const now = { F: 'SELECT * FROM f0', D: "SELECT * FROM d0 UNION ALL SELECT 40, 'd '" };
-  const { f, facts } = await incremental(v0, now, { F: 'same', D: 'appended' }, { D: "SELECT 40 AS p, 'd ' AS name" });
+test('dimension rows appended, one past 32,764 characters: its added rows checked; the orphans hold', async () => {
+  const now = { F: 'SELECT * FROM f0', D: "SELECT * FROM d0 UNION ALL SELECT 40, repeat('d', 32765)" };
+  const { f, facts } = await incremental(v0, now, { F: 'same', D: 'appended' }, { D: "SELECT 40 AS p, repeat('d', 32765) AS name" });
   assert.equal(f.settled.orphans[REL], false);
   assert.deepEqual(f.added, { [COL]: 'D' });
   assert.equal(facts.trailingSpaces[COL], true);

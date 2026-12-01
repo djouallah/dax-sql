@@ -201,22 +201,21 @@ test('orphans: what the caller knows of a relationship\'s keys stands for the te
   const base = h.dax.compile(q).sql, rows = sorted(await h.sql(base));
   const asked = [];
   const run = async orphans => { const { sql } = createCompiler(model, { orphans }).compile(q); return { sql, rows: sorted(await h.sql(sql)) }; };
-  // Customer 99 has sales and no row: true, the blank row with no test of the keys.
-  const yes = await run(rel => { asked.push(rel); return rel.name === 'sales_customer' ? true : undefined; });
-  assert.deepEqual(yes.rows, rows);
-  assert.ok(exists(yes.sql) < exists(base), yes.sql);
-  assert.deepEqual(asked.find(r => r.name === 'sales_customer'), { key: 'sales_customer|Sales|CustomerKey', name: 'sales_customer', many: { table: 'Sales', column: 'CustomerKey' }, one: { table: 'Customer', column: 'CustomerKey' } });
-  // The compiler's own statement answers it: customer 99 is a key Customer lacks.
+  // Direct Lake: Customer has its blank row whatever the keys (its relationship does not rely on
+  // referential integrity), so what the caller knows of them changes no answer, and no test of
+  // the keys is in the statement.
+  for (const answer of [true, false]) {
+    const r = await run(rel => { asked.push(rel); return rel.name === 'sales_customer' ? answer : undefined; });
+    assert.deepEqual(r.rows, rows);
+    assert.ok(exists(r.sql) <= exists(base), r.sql);
+  }
+  // The compiler's own statement still answers it: customer 99 is a key Customer lacks.
   const { sql: check, rels } = h.dax.orphanCheck();
   const [row] = await h.sql(check);
   assert.equal(Object.values(row)[rels.findIndex(r => r.key === 'sales_customer|Sales|CustomerKey')], true);
-  // false: the caller says every key has its row, so there is no blank row, no test, no UNION.
-  const no = await run(rel => (rel.name === 'sales_customer' ? false : undefined));
-  assert.equal(no.rows.length, rows.length - 1);
-  assert.doesNotMatch(no.sql, /UNION|EXISTS/, no.sql);
 });
 
-test('trailingSpaces: a column the caller names is read without its trailing spaces, as Power BI loads it', async () => {
+test('trailing spaces kept, as Direct Lake keeps them; a value past 32,764 characters read cut there', async () => {
   const { createCompiler } = await import('../src/index.js');
   const { tmslToModel } = await import('../formats/tmsl.js');
   const model = tmslToModel(bim);
@@ -225,18 +224,20 @@ test('trailingSpaces: a column the caller names is read without its trailing spa
   await h.sql('BEGIN TRANSACTION');
   try {
     await h.sql(`UPDATE "Product" SET "Color" = 'Red  ' WHERE "ProductKey" = (SELECT MIN("ProductKey") FROM "Product" WHERE "Color" = 'Red')`);
-    // The compiler's own statement finds the column.
+    // Trailing spaces alone: the compiler's own statement names no column, and the padded red is
+    // another color, as Direct Lake reads it.
     const { sql: check, columns } = h.dax.trailingSpacesCheck();
-    const [row] = await h.sql(check);
-    const padded = new Set(columns.filter((c, i) => Object.values(row)[i] === true).map(c => c.key));
-    assert.deepEqual([...padded], ['Product|Color']);
-    // Read as stored, the padded red is another color; trimmed, it is red again, of length 3.
+    const found = async () => { const [row] = await h.sql(check); return columns.filter((c, i) => Object.values(row)[i] === true).map(c => c.key); };
+    assert.deepEqual(await found(), []);
     const [stored] = await h.run(q);
     assert.equal(Object.values(stored)[0], Object.values(before)[0] - 1);
-    const { sql } = createCompiler(model, { trailingSpaces: c => padded.has(c.key) }).compile(q);
-    assert.match(sql, /rtrim\(/);
-    const [trimmed] = await h.sql(sql);
-    assert.deepEqual(Object.values(trimmed), Object.values(before));
+    // A value past 32,764 characters: the column is named, and read cut there.
+    await h.sql(`UPDATE "Product" SET "Color" = repeat('R', 32800) WHERE "Color" = 'Red  '`);
+    assert.deepEqual(await found(), ['Product|Color']);
+    const long = `EVALUATE ROW("l", MAXX(VALUES(Product[Color]), LEN(Product[Color])))`;
+    const { sql } = createCompiler(model, { trailingSpaces: c => c.key === 'Product|Color' }).compile(long);
+    const [cut] = await h.sql(sql);
+    assert.equal(Number(Object.values(cut)[0]), 32764);
   } finally { await h.sql('ROLLBACK'); }
 });
 

@@ -176,8 +176,9 @@ test("two views in one statement: one's SQL is not read again for the other's na
   v2.define('Sales', tmslToModel(cats));
   const [{ sql }] = v2.rewrite('SELECT a.Color, a.o, b.n FROM (SELECT Color, AGG(Orders) AS o FROM contoso GROUP BY ALL) AS a CROSS JOIN (SELECT AGG(Cats) AS n FROM Sales) AS b');
   const rows = await h.sql(sql);
-  const direct = await h.run('EVALUATE SUMMARIZECOLUMNS(Product[Color], "o", [Orders], "n", COUNTROWS(ALL(Category)))');
-  assert.deepEqual(sorted(rows.map(r => [r.Color, r.o, r.n])), sorted(direct.map(r => [r.Color, r.o, r.n])));
+  // (n is the Sales view's: its Category has no relationship, so no blank row, 3 rows.)
+  const direct = await h.run('EVALUATE SUMMARIZECOLUMNS(Product[Color], "o", [Orders])');
+  assert.deepEqual(sorted(rows.map(r => [r.Color, r.o, r.n])), sorted(direct.map(r => [r.Color, r.o, 3])));
 });
 
 // The DuckDB extension's needs of the views (#16-#19), and names with the schema main written.

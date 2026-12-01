@@ -104,13 +104,14 @@ test('the option callbacks receive what the contract says', () => {
     orphans: r => { seen.rels.push(r); return undefined; },
     trailingSpaces: col => { seen.cols.push(col); return undefined; },
   });
-  // (The second asks whether Product has its blank row: orphans is asked of its relationships.)
+  // (orphans is asked where a relationship's keys decide a plan, not whether a table has its blank
+  // row: under Direct Lake that is the relationships' own integrity flag.)
   for (const q of [Q, 'EVALUATE ROW("n", COUNTROWS(VALUES(Product[Color])))']) c.compile(q);
   for (const t of seen.tables) assert.equal(typeof t.name, 'string');
   for (const r of seen.rels) for (const k of ['key', 'name']) assert.equal(typeof r[k], 'string');
   for (const r of seen.rels) for (const s of ['many', 'one']) { assert.equal(typeof r[s].table, 'string'); assert.equal(typeof r[s].column, 'string'); }
   for (const c of seen.cols) for (const k of ['key', 'table', 'column']) assert.equal(typeof c[k], 'string');
-  assert.ok(seen.tables.length && seen.rels.length && seen.cols.length);
+  assert.ok(seen.tables.length && seen.cols.length);
 });
 
 test('describe() and dimensionsOf(): the model as a host lists it', () => {
@@ -181,10 +182,10 @@ test('factsCheck(): one statement, read as plain facts that facts takes, answeri
   // The tables each answer reads.
   for (const r of o.rels) assert.deepEqual(f.tables.orphans[r.key], [...new Set([r.many.table, r.one.table])]);
   for (const x of t.columns) assert.deepEqual(f.tables.trailingSpaces[x.key], [x.table]);
-  // facts in place of the two functions: no blank row test where an answer says, the same answers.
+  // facts in place of the two functions: the same answers (the blank row is the relationships'
+  // integrity flags' under Direct Lake, no test of the keys).
   const q = 'EVALUATE ROW("n", COUNTROWS(VALUES(Category[Category])), "s", [Sales Amount])';
   const withFacts = createCompiler(model(), { facts: JSON.parse(JSON.stringify(facts)) }).compile(q).sql;
-  assert.ok((withFacts.match(/EXISTS/g) ?? []).length < (c.compile(q).sql.match(/EXISTS/g) ?? []).length, withFacts);
   assert.deepEqual(await h.sql(withFacts), await h.sql(c.compile(q).sql));
   inputError(() => createCompiler(model(), { facts, orphans: () => undefined }));
   inputError(() => createCompiler(model(), { facts: { orphans: { k: 'yes' } } }));

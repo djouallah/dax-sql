@@ -94,7 +94,12 @@ export class PlanSql {
       return `${s} AS ${this.ident(i.name)}`;
     });
     let sql = `SELECT ${items.join(', ') || '1 AS one'} FROM (${this.rel(root.src)}) AS ${a}`;
-    if (root.order.length) sql += ` ORDER BY ${root.order.map(o => this.orderBy(this.sortValue(this.scalar(o.expr, EMPTY), o.expr.t), o.desc)).join(', ')}`;
+    // A value ordered by twice (the query's ORDER BY, then every column for ties) once: the second
+    // orders nothing, and T-SQL refuses it.
+    const seen = new Set();
+    const order = root.order.map(o => ({ v: this.sortValue(this.scalar(o.expr, EMPTY), o.expr.t), desc: o.desc }))
+      .filter(({ v }) => !seen.has(v) && seen.add(v));
+    if (order.length) sql += ` ORDER BY ${order.map(o => this.orderBy(o.v, o.desc)).join(', ')}`;
     if (root.limit) sql += this.d.limit(root.limit.n, root.limit.offset, root.order.length > 0);
     // The definitions, each evaluated once. The same as its CTEs and the SELECT that reads them
     // (parts), for an engine that cannot nest a WITH (compileStatement lifts them).

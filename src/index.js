@@ -33,10 +33,10 @@
 //                  departure from DAX when it says what the data holds: a table with no orphan
 //                  key has no blank row in Power BI either. orphanCheck() writes the statement that
 //                  answers it for every relationship
-//   trailingSpaces ({ key, table, column }) => true: the text column holds trailing spaces, or
-//                  a value past 32,764 characters, so it is read as Power BI loads it: without
-//                  them (rtrim), cut at 32,764 characters (Direct Lake's): its value, length,
-//                  filters and relationships. Others are read as stored. trailingSpacesCheck() writes the
+//   trailingSpaces ({ key, table, column }) => true: the text column holds a value past 32,764
+//                  characters, so it is read cut there, as Direct Lake reads it (its trailing
+//                  spaces kept, as Direct Lake keeps them): its value, length, filters and
+//                  relationships. Others are read as stored. trailingSpacesCheck() writes the
 //                  statement that answers it for every text column
 //   user           the value of USERNAME() and USERPRINCIPALNAME()
 //   roles          the names of the model's roles to query as: every table's rows are those
@@ -457,13 +457,10 @@ export function createCompiler(input, options = {}) {
         if (c.expr || c.type !== 'string' || !want(`${t.name}|${c.name}`)) continue;
         const scan = P.scan(t), col = scan.cols.find(x => x.lineage === c);
         if (!col) continue;
-        const trimmed = { k: 'pop', op: 'call', name: 'rtrim', a: [P.ref(col)], t: 'string', nn: false };
-        // Each with a character after it: SQL Server (and the SQL standard's PAD SPACE) compares text
-        // as if padded with spaces, so that 'a ' = 'a' there and <> would find none.
-        const dot = v => ({ k: 'pop', op: 'concat', a: [v, { k: 'lit', v: '.', t: 'string', nn: true }], t: 'string', nn: false });
-        // Or a value past the longest text Power BI keeps (LOAD_TEXT, trim.js).
+        // A value past the longest text Power BI keeps (LOAD_TEXT, trim.js).
         const long = P.cmp('gt', { k: 'pop', op: 'call', name: 'length', a: [P.ref(col)], t: 'int', nn: false }, { k: 'lit', v: LOAD_TEXT, t: 'int', nn: true });
-        items.push({ name: `s${items.length}`, expr: P.exists(P.select(scan, { k: 'pop', op: 'or', a: [P.cmp('ne', dot(P.ref(col)), dot(trimmed)), long], t: 'bool', nn: false })), by: null, cast: null });
+        // (Trailing spaces are kept, as Direct Lake keeps them: only a value past LOAD_TEXT counts.)
+        items.push({ name: `s${items.length}`, expr: P.exists(P.select(scan, long)), by: null, cast: null });
         columns.push({ key: `${t.name}|${c.name}`, table: t.name, column: c.name });
       }
     }

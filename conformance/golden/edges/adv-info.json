@@ -264,25 +264,25 @@
     "Line Number",
     6,
     1,
-    "c1_line_number"
+    "Line Number"
    ],
    [
     "Loyalty Points",
     6,
     1,
-    "c12_loyalty_points"
+    "Loyalty Points"
    ],
    [
     "Order Date",
     9,
     1,
-    "c2_order_date"
+    "Order Date"
    ],
    [
     "Order Number",
     6,
     1,
-    "c0_order_number"
+    "Order Number"
    ],
    [
     "ProductKey",
@@ -306,7 +306,7 @@
     "Ship Date",
     9,
     1,
-    "c3_ship_date"
+    "Ship Date"
    ],
    [
     "StoreKey",
@@ -318,13 +318,13 @@
     "Unit Cost",
     10,
     1,
-    "c9_unit_cost"
+    "Unit Cost"
    ],
    [
     "Unit Price",
     8,
     1,
-    "c8_unit_price"
+    "Unit Price"
    ]
   ]
  },

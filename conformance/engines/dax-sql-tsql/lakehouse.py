@@ -21,6 +21,7 @@ import re
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -42,18 +43,20 @@ def token(resource):
     return subprocess.check_output([az, "account", "get-access-token", "--resource", resource, "--query", "accessToken", "-o", "tsv"], text=True).strip()
 
 
-def safe(i, name):
-    """A column's name in the Delta table: its own where Delta takes it as it is (no space or
-    ,;{}()= and no line break: Delta's names without column mapping, which deltalake does not
-    write), so a Direct Lake model over it names its source column as the model does; else one
-    SQL and Delta take as it is."""
-    if name and not re.search(r"[ ,;{}()\n\t=]", name):
-        return name
+def physical(i, name):
+    """A column's physical name in the Delta table's files: one SQL and Delta take as it is."""
     return f"c{i}_" + re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")[:40]
 
 
+def safe(i, name):
+    """A column's name in the Delta table: the model's own (its logical name; Delta's column
+    mapping holds it, the files holding the physical one), so the SQL endpoint and a Direct Lake
+    model over it name the column as the model does."""
+    return name
+
+
 # The columns' naming (safe()): part of the hash, so tables written under another are written again.
-NAMES = "names-2"
+NAMES = "names-3"
 
 
 def data_hash(model_dir):
@@ -87,7 +90,7 @@ def read_csv(con, file, cols):
         return "TIMESTAMP" if dated else "DATE"
     spec = ", ".join(f"'{s.replace(chr(39), chr(39) * 2)}': '{kind(t)}'" for _, s, t in cols)
     path = str(file).replace("'", "''")
-    sel = ", ".join(f'"{s}" AS "{safe(i, s)}"' for i, (_, s, _) in enumerate(cols))
+    sel = ", ".join(f'"{s}" AS "{physical(i, s)}"' for i, (_, s, _) in enumerate(cols))
     rel = con.sql(f"SELECT {sel} FROM read_csv('{path}', header = true, columns = {{{spec}}}, nullstr = '', "
                   "allow_quoted_nulls = false, quote = '\"', escape = '\"')")
     table = rel.arrow()
@@ -100,6 +103,56 @@ def read_csv(con, file, cols):
 
 def tables_url(name):
     return f"abfss://{WS}@onelake.dfs.fabric.microsoft.com/{LH}/Tables/{SCHEMA}/{name}"
+
+
+def dfs(name, query=""):
+    return f"https://onelake.dfs.fabric.microsoft.com/{WS}/{LH}/Tables/{SCHEMA}/{name}{query}"
+
+
+def call_dfs(method, url, data=None):
+    req = urllib.request.Request(url, data=data, method=method, headers={"Authorization": f"Bearer {token('https://storage.azure.com')}"})
+    try:
+        with urllib.request.urlopen(req) as r:
+            return r.status
+    except urllib.error.HTTPError as e:
+        if e.code == 404 and method == "DELETE":
+            return 404
+        raise RuntimeError(f"{method} {url}: {e.code} {e.read()[:300]!r}")
+
+
+DELTA_TYPE = {"int64": "long", "double": "double", "string": "string", "large_string": "string", "bool": "boolean", "date32[day]": "date"}
+
+
+def delta_type(t):
+    if pa.types.is_timestamp(t):
+        return "timestamp"
+    if pa.types.is_decimal(t):
+        return f"decimal({t.precision},{t.scale})"
+    return DELTA_TYPE[str(t)]
+
+
+def name_columns(name, table, logical, opts):
+    """The table's columns named as the model names them: one commit (written here; deltalake
+    writes no column mapping) turning on Delta's column mapping, each field its logical name, its
+    physical name the files' (physical())."""
+    dt = DeltaTable(tables_url(name), storage_options=opts)
+    meta = dt.metadata()
+    fields = [{"name": logical[i], "type": delta_type(f.type), "nullable": True,
+               "metadata": {"delta.columnMapping.id": i + 1, "delta.columnMapping.physicalName": f.name}}
+              for i, f in enumerate(table.schema)]
+    actions = [
+        {"protocol": {"minReaderVersion": 2, "minWriterVersion": 5}},
+        {"metaData": {"id": meta.id, "format": {"provider": "parquet", "options": {}},
+                      "schemaString": json.dumps({"type": "struct", "fields": fields}), "partitionColumns": [],
+                      "configuration": {"delta.columnMapping.mode": "name", "delta.columnMapping.maxColumnId": str(len(fields))},
+                      "createdTime": meta.created_time}},
+        {"commitInfo": {"timestamp": int(time.time() * 1000), "operation": "SET TBLPROPERTIES", "engineInfo": "dax-sql lakehouse.py"}},
+    ]
+    body = "\n".join(json.dumps(a) for a in actions).encode()
+    url = dfs(name, f"/_delta_log/{dt.version() + 1:020d}.json")
+    call_dfs("PUT", url + "?resource=file")
+    call_dfs("PATCH", url + "?action=append&position=0", body)
+    call_dfs("PATCH", url + f"?action=flush&position={len(body)}")
 
 
 def stored_hash(opts, model):
@@ -163,7 +216,11 @@ def main(models):
             if not file.exists():
                 raise SystemExit(f"no data for {entity}: {file}")
             table = read_csv(con, file, cols)
-            write_deltalake(tables_url(f"{model}_{entity.lower()}"), table, mode="overwrite", schema_mode="overwrite", storage_options=opts)
+            name = f"{model}_{entity.lower()}"
+            # Written anew (deltalake does not write over a table whose columns are mapped).
+            call_dfs("DELETE", dfs(name, "?recursive=true"))
+            write_deltalake(tables_url(name), table, mode="overwrite", storage_options=opts)
+            name_columns(name, table, [s for _, s, _ in cols], opts)
             written.append(f"{SCHEMA}.{model}_{entity.lower()}")
             n += table.num_rows
         write_deltalake(tables_url(f"{model}__data"), pa.table({"hash": [h]}), mode="overwrite", schema_mode="overwrite", storage_options=opts)

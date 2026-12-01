@@ -26,6 +26,10 @@ on:
         description: "Publish and refresh the model first (off: ask the model as deployed)"
         type: boolean
         default: true
+      replace:
+        description: "Delete the oracle's models before publishing them (a storage mode is not changed in place)"
+        type: boolean
+        default: false
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -88,7 +92,7 @@ jobs:
           set -euo pipefail
           node conformance/oracle/export.mjs "$RUNNER_TEMP/oracle"
           python conformance/oracle/oracle.py "$RUNNER_TEMP/oracle" \
-            ${{ (inputs.all || inputs.repeat) && '--all' || '' }} ${{ !inputs.publish && '--no-publish' || '' }}
+            ${{ (inputs.all || inputs.repeat) && '--all' || '' }} ${{ !inputs.publish && '--no-publish' || '' }} ${{ inputs.replace && '--replace' || '' }}
       # repeat: the answers asked again held to the committed ones (conformance/tools/oracle-repeat.mjs):
       # a golden Power BI does not give twice is no answer to hold an engine to.
       - name: Power BI's answers again, against the goldens

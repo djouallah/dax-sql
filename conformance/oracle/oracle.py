@@ -1,7 +1,7 @@
 """Ask Power BI the suite's queries: its answers are the goldens every engine is held to.
 
     node oracle/export.mjs out
-    WS_ID=... ADOMD_DIR=... POWERBI_TOKEN=... PYTHONNET_RUNTIME=coreclr python oracle/oracle.py out [--all] [--no-publish]
+    WS_ID=... ADOMD_DIR=... POWERBI_TOKEN=... PYTHONNET_RUNTIME=coreclr python oracle/oracle.py out [--all] [--no-publish] [--replace]
 
 1. Publishes each model of out/ (a Direct Lake model over the lakehouse's Delta tables) to the
    workspace with fabric-cicd, and refreshes (frames) it, as the probe of Direct Lake did
@@ -165,6 +165,16 @@ def main():
     print(f"{len(queries)} queries, {len(todo)} to ask", flush=True)
 
     if todo and "--no-publish" not in flags:
+        # --replace: the oracle's models deleted first, so each is published anew (a model's
+        # storage mode, Import to Direct Lake, is not changed in place: "Failed to save
+        # modifications to the server").
+        if "--replace" in flags:
+            ws = os.environ["WS_ID"]
+            status, body = call("GET", f"/groups/{ws}/datasets")
+            for d in (body or {}).get("value", []) if status == 200 else []:
+                if d["name"] in names.values():
+                    gone, _ = call("DELETE", f"/groups/{ws}/datasets/{d['id']}")
+                    print(f"delete {d['name']}: {gone}", flush=True)
         publish(out)
 
     workspace = os.environ["WS_ID"]

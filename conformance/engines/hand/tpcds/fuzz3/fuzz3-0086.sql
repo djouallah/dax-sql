@@ -2,7 +2,8 @@
 -- stores have one state; when the whole catalog revenue over the class's last-year catalog quantity (every date a
 -- year back) is positive, distinct customers over an empty date range (blank), else the catalog's smallest sale
 -- or quantity, by whether the largest store sale passes 1000. Store's blank row (sales of no store) is a blank
--- state; item's (promotions or sales of no item, or sales of no promotion: its item is blank too) a blank class.
+-- state; item's a blank class.
+-- item has its blank row (Direct Lake: the promotion relationship does not rely on integrity)
 WITH ly AS (
   SELECT (d_date - INTERVAL 1 YEAR)::DATE AS dt FROM date_dim
   UNION SELECT last_day((d_date - INTERVAL 1 YEAR)::DATE) FROM date_dim WHERE d_date = last_day(d_date)
@@ -24,11 +25,7 @@ WITH ly AS (
 ), g AS (
   SELECT DISTINCT i_class FROM item
   UNION
-  SELECT NULL WHERE EXISTS (SELECT 1 FROM promotion WHERE p_item_sk IS NULL OR p_item_sk NOT IN (SELECT i_item_sk FROM item))
-    OR EXISTS (SELECT 1 FROM store_sales WHERE ss_item_sk IS NULL OR ss_item_sk NOT IN (SELECT i_item_sk FROM item)
-                 OR ss_promo_sk IS NULL OR ss_promo_sk NOT IN (SELECT p_promo_sk FROM promotion))
-    OR EXISTS (SELECT 1 FROM catalog_sales WHERE cs_item_sk IS NULL OR cs_item_sk NOT IN (SELECT i_item_sk FROM item)
-                 OR cs_promo_sk IS NULL OR cs_promo_sk NOT IN (SELECT p_promo_sk FROM promotion))
+  SELECT NULL
 )
 SELECT g.i_class,
   CASE WHEN k.one_state THEN p.np / NULLIF(k.np, 0) END AS m0,

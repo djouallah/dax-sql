@@ -2,6 +2,7 @@
 -- price within its year (no catalog average quantity is above 1000); m2: twice the year's quarter numbers plus
 -- the store revenue of the year to its last date. The blank price / year are rows too when the model has those
 -- blank rows: the blank year (sales with no date) has no quarter numbers and no year to date (m2 blank).
+-- item has its blank row (Direct Lake: the promotion relationship does not rely on integrity)
 WITH s AS (
   SELECT i.i_current_price, d.d_year, SUM(ss.ss_net_profit) AS profit, MAX(ss.ss_quantity) AS maxq,
     SUM(ss.ss_ext_sales_price) AS rev
@@ -22,9 +23,7 @@ WITH s AS (
      OR EXISTS (SELECT 1 FROM catalog_sales WHERE cs_sold_date_sk IS NULL OR cs_sold_date_sk NOT IN (SELECT d_date_sk_1 FROM date_dim))
 ), p AS (
   SELECT i_current_price FROM item
-  UNION SELECT NULL WHERE EXISTS (SELECT 1 FROM store_sales WHERE ss_item_sk IS NULL OR ss_item_sk NOT IN (SELECT i_item_sk FROM item))
-    OR EXISTS (SELECT 1 FROM catalog_sales WHERE cs_item_sk IS NULL OR cs_item_sk NOT IN (SELECT i_item_sk FROM item))
-    OR EXISTS (SELECT 1 FROM promotion WHERE p_item_sk IS NULL OR p_item_sk NOT IN (SELECT i_item_sk FROM item))
+  UNION SELECT NULL
 ), t AS (
   SELECT p.i_current_price, y.d_year,
     CASE WHEN COALESCE(c.avgq, 0) > 1000 THEN c.maxp ELSE s.profit / NULLIF(sy.profit, 0) END AS m0,

@@ -2,7 +2,8 @@
 -- last day also its month's), over (catalog quantity year to date / the average store profit on the dates both a
 -- year back from every date and in the last year to date: none, so blank). m1: the archive has files, so catalog
 -- quantity a year back from every date. m2: 0 when (2 x smallest catalog profit + largest store sale) over store
--- revenue a year back is blank, else the brands (all, there being over 10 items)
+-- revenue a year back is blank, else the brands (all, there being over 10 items; the blank one too: item has its blank row, Direct Lake, the
+-- promotion relationship does not rely on integrity)
 WITH sh AS (
   SELECT d_date AS dt, d_qoy, (d_date - INTERVAL 1 YEAR)::DATE AS ly FROM date_dim
   UNION SELECT d_date, d_qoy, last_day((d_date - INTERVAL 1 YEAR)::DATE) FROM date_dim WHERE d_date = last_day(d_date)
@@ -31,5 +32,5 @@ WITH sh AS (
 SELECT aq.a / NULLIF(yq.q / NULLIF(x.x, 0), 0) AS m0,
   CASE WHEN (SELECT COUNT(*) FROM stg_tpcds_archive_log) > 0 THEN cly.q ELSE (SELECT ROUND(AVG(cs_net_profit), 0) FROM catalog_sales) END AS m1,
   CASE WHEN r.r IS NULL THEN 0
-       WHEN (SELECT COUNT(*) FROM item) > 10 THEN (SELECT COUNT(DISTINCT i_brand) + MAX(CASE WHEN i_brand IS NULL THEN 1 ELSE 0 END) FROM item) END AS m2
+       WHEN (SELECT COUNT(*) FROM item) > 10 THEN (SELECT COUNT(DISTINCT i_brand) + 1 FROM item) END AS m2
 FROM aq, yq, x, cly, r

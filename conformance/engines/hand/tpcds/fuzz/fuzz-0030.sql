@@ -3,6 +3,7 @@
 -- (the store cities over it are 3, no filter reaches store). The statuses, blank among them, cover every sale;
 -- a sale with no address is the blank state's, a state in VALUES like a stored blank one. The prices: the
 -- blank one too when the model has item's blank row.
+-- item has its blank row (Direct Lake: the promotion relationship does not rely on integrity)
 WITH g AS (
   SELECT i.i_current_price, ca.ca_state, SUM(cs.cs_net_profit) AS profit
   FROM catalog_sales cs
@@ -19,7 +20,5 @@ WITH g AS (
 )
 SELECT p.i_current_price, k.n AS m0
 FROM (SELECT i_current_price FROM item
-      UNION SELECT NULL WHERE EXISTS (SELECT 1 FROM store_sales WHERE ss_item_sk IS NULL OR ss_item_sk NOT IN (SELECT i_item_sk FROM item))
-        OR EXISTS (SELECT 1 FROM catalog_sales WHERE cs_item_sk IS NULL OR cs_item_sk NOT IN (SELECT i_item_sk FROM item))
-        OR EXISTS (SELECT 1 FROM promotion WHERE p_item_sk IS NULL OR p_item_sk NOT IN (SELECT i_item_sk FROM item))) p
+      UNION SELECT NULL) p
 LEFT JOIN k ON k.i_current_price IS NOT DISTINCT FROM p.i_current_price

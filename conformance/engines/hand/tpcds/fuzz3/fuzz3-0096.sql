@@ -2,7 +2,8 @@
 -- blank): twice the addresses' distinct states (filtered by nothing, blank counting once) plus the catalog
 -- quantity of the last class by descending name (blank sorts last) over the quarter's dates a year back. The
 -- quarters and the names include the blank row when some sale has no date, no promotion
-WITH cl AS (SELECT i_class FROM (SELECT DISTINCT i_class FROM item) ORDER BY i_class ASC NULLS FIRST LIMIT 1
+-- item has its blank row (Direct Lake: the promotion relationship does not rely on integrity)
+WITH cl AS (SELECT i_class FROM (SELECT DISTINCT i_class FROM item UNION SELECT NULL) ORDER BY i_class ASC NULLS FIRST LIMIT 1
 ), ly AS (
   SELECT d_qoy, (d_date - INTERVAL 1 YEAR)::DATE AS dt FROM date_dim
   UNION SELECT d_qoy, last_day((d_date - INTERVAL 1 YEAR)::DATE) FROM date_dim WHERE d_date = last_day(d_date)

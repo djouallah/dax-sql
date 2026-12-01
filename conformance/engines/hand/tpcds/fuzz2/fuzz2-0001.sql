@@ -2,10 +2,11 @@
 -- m0: 0 when no Jewelry store sale of a qualifying class, else the rank of a value every city shares (1)
 --     a class qualifies when (its store revenue in the last year of the calendar > 10 ? its share of all store profit : the brand and color's top catalog price) > 100
 -- m1: catalog revenue June 2025 to July 10 2026 of non-married bill customers > 100 ? max(last-year catalog quantity, 1 brand) : OVERNIGHT/TWO DAY catalog revenue or 0
+-- item has its blank row (Direct Lake: the promotion relationship does not rely on integrity)
 WITH w AS (
   SELECT date_trunc('year', MAX(d_date))::DATE AS y0, MAX(d_date) AS y1 FROM date_dim
 ), g AS (
-  SELECT DISTINCT i_brand, i_color FROM item
+  SELECT DISTINCT i_brand, i_color FROM item UNION SELECT NULL, NULL
 ), ssc AS (
   SELECT i.i_brand, i.i_color, i.i_class,
     SUM(ss.ss_ext_sales_price) FILTER (WHERE d.d_date BETWEEN w.y0 AND w.y1) AS ytd,
@@ -19,7 +20,7 @@ WITH w AS (
   GROUP BY ALL
 ), cls AS (
   SELECT c.i_brand, c.i_color, c.i_class
-  FROM (SELECT DISTINCT i_brand, i_color, i_class FROM item) c
+  FROM (SELECT DISTINCT i_brand, i_color, i_class FROM item UNION SELECT NULL, NULL, NULL) c
   LEFT JOIN ssc s ON s.i_brand IS NOT DISTINCT FROM c.i_brand AND s.i_color IS NOT DISTINCT FROM c.i_color AND s.i_class IS NOT DISTINCT FROM c.i_class
   LEFT JOIN csc k ON k.i_brand IS NOT DISTINCT FROM c.i_brand AND k.i_color IS NOT DISTINCT FROM c.i_color
   WHERE CASE WHEN COALESCE(s.ytd, 0) > 10 THEN COALESCE(s.profit / NULLIF((SELECT SUM(ss_net_profit) FROM store_sales), 0), 0)

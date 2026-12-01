@@ -3,6 +3,7 @@
 -- 2026-10-07 is past 1; the store city filter reaches no catalog sale and USERELATIONSHIP to an
 -- unfiltered customer_address changes nothing. Both lists hold their blank row when some row's key misses the
 -- table (a sale without bill-to demographics: the blank status)
+-- item has its blank row (Direct Lake: the promotion relationship does not rely on integrity)
 WITH np AS (
   SELECT i.i_category, cd.cd_education_status, i.i_current_price, SUM(cs.cs_net_profit) AS np
   FROM catalog_sales cs
@@ -16,9 +17,7 @@ WITH np AS (
   SELECT i_category, cd_education_status, COUNT(*) AS n FROM np GROUP BY ALL
 ), c AS (
   SELECT DISTINCT i_category FROM item
-  UNION SELECT NULL WHERE EXISTS (FROM store_sales ANTI JOIN item ON i_item_sk = ss_item_sk)
-                       OR EXISTS (FROM catalog_sales ANTI JOIN item ON i_item_sk = cs_item_sk)
-                       OR EXISTS (FROM promotion ANTI JOIN item ON i_item_sk = p_item_sk)
+  UNION SELECT NULL
 ), e AS (
   SELECT DISTINCT cd_education_status FROM customer_demographics
   UNION SELECT NULL WHERE EXISTS (FROM store_sales ANTI JOIN customer_demographics ON cd_demo_sk = ss_cdemo_sk)

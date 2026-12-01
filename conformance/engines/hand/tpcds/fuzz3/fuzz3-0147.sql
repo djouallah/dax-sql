@@ -1,6 +1,7 @@
 -- per color, the largest over every promotion name of: 0 when its catalog quantity a year back is
 -- blank, else its store revenue. The OR always holds: INDEX(2) of the colors (blanks first) has
 -- items, so their distinct prices are never blank. Then the lowest color (ties kept)
+-- item has its blank row (Direct Lake: the promotion relationship does not rely on integrity)
 WITH ly AS (
   SELECT i.i_color, p.p_promo_name, SUM(cs.cs_quantity) AS q
   FROM catalog_sales cs
@@ -25,12 +26,12 @@ WITH ly AS (
   GROUP BY ALL
 ), c2 AS (
   SELECT COUNT(DISTINCT i_current_price) + MAX((i_current_price IS NULL)::INT) AS n
-  FROM item WHERE i_color IS NOT DISTINCT FROM (SELECT i_color FROM (SELECT DISTINCT i_color FROM item) ORDER BY i_color NULLS FIRST LIMIT 1 OFFSET 1)
+  FROM item WHERE i_color IS NOT DISTINCT FROM (SELECT i_color FROM (SELECT DISTINCT i_color FROM item UNION SELECT NULL) ORDER BY i_color NULLS FIRST LIMIT 1 OFFSET 1)
 ), t AS (
   SELECT co.i_color, MAX(CASE
       WHEN COALESCE(cr.r, 0) > 10 OR NULLIF(c2.n, 0) IS NOT NULL THEN CASE WHEN ly.q IS NULL THEN 0 ELSE s.r END
       ELSE (SELECT COUNT(*) FROM item it WHERE it.i_color IS NOT DISTINCT FROM co.i_color) END) AS m0
-  FROM (SELECT DISTINCT i_color FROM item) co
+  FROM (SELECT DISTINCT i_color FROM item UNION SELECT NULL) co
   CROSS JOIN (SELECT DISTINCT p_promo_name FROM promotion) pn
   CROSS JOIN c2
   LEFT JOIN ly ON ly.i_color IS NOT DISTINCT FROM co.i_color AND ly.p_promo_name IS NOT DISTINCT FROM pn.p_promo_name

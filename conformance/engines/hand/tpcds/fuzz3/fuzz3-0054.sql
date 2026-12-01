@@ -1,6 +1,8 @@
 -- per class but dresses: store revenue over every date a year back (SAMEPERIODLASTYEAR of all dates, a month's
 -- last day also reaching Feb 29); the SWITCH's second test is an empty date range (blank < 100), so it is
--- |store revenue| when the catalog's largest profit passes 10, else the archive's file count
+-- |store revenue| when the catalog's largest profit passes 10, else the archive's file count. Item has its blank row (Direct
+-- Lake: the promotion relationship does not rely on integrity): the blank class (blank <> "dresses") too
+-- item has its blank row (Direct Lake: the promotion relationship does not rely on integrity)
 WITH ly AS (
   SELECT (d_date - INTERVAL 1 YEAR)::DATE AS dt FROM date_dim
   UNION SELECT last_day((d_date - INTERVAL 1 YEAR)::DATE) FROM date_dim WHERE d_date = last_day(d_date)
@@ -20,7 +22,7 @@ WITH ly AS (
   SELECT g.i_class, s.ly AS m0,
     CASE WHEN c.mx > 10 THEN ABS(s.rev) ELSE (SELECT COUNT(*) FROM stg_tpcds_archive_log) END AS m1,
     c.mn AS m2
-  FROM (SELECT DISTINCT i_class FROM item WHERE COALESCE(i_class, '') <> 'dresses') g
+  FROM (SELECT DISTINCT i_class FROM item WHERE COALESCE(i_class, '') <> 'dresses' UNION SELECT NULL) g
   LEFT JOIN s ON s.c IS NOT DISTINCT FROM g.i_class
   LEFT JOIN c ON c.c IS NOT DISTINCT FROM g.i_class
 )

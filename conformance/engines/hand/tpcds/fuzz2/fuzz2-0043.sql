@@ -10,12 +10,8 @@ WITH w AS (
   SELECT EXISTS (SELECT 1 FROM store_sales WHERE ss_promo_sk IS NULL OR ss_promo_sk NOT IN (SELECT p_promo_sk FROM promotion))
     OR EXISTS (SELECT 1 FROM catalog_sales WHERE cs_promo_sk IS NULL OR cs_promo_sk NOT IN (SELECT p_promo_sk FROM promotion)) AS b
 ), g AS (
-  -- item's blank row: an item key of a sale or a promotion it lacks, or a promotion's blank row
-  SELECT DISTINCT i_class, i_color FROM item
-  UNION SELECT NULL, NULL WHERE (SELECT b FROM promo_blank)
-    OR EXISTS (SELECT 1 FROM store_sales WHERE ss_item_sk IS NULL OR ss_item_sk NOT IN (SELECT i_item_sk FROM item))
-    OR EXISTS (SELECT 1 FROM catalog_sales WHERE cs_item_sk IS NULL OR cs_item_sk NOT IN (SELECT i_item_sk FROM item))
-    OR EXISTS (SELECT 1 FROM promotion WHERE p_item_sk IS NULL OR p_item_sk NOT IN (SELECT i_item_sk FROM item))
+  -- item has its blank row (Direct Lake: the promotion relationship does not rely on integrity)
+  SELECT DISTINCT i_class, i_color FROM item UNION SELECT NULL, NULL
 ), reg AS (
   SELECT DISTINCT i.i_class, i.i_color
   FROM catalog_sales cs LEFT JOIN item i ON i.i_item_sk = cs.cs_item_sk

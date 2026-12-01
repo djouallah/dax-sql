@@ -1,6 +1,7 @@
 -- m1: the promotion is not in scope: the education statuses (the demographics are not filtered);
 -- m2: the stores (not filtered by the item). m0: the catalog revenue over the rank of the color's
 -- store YoY among its YoY in each city (with no date filter, a year back is every year but the last).
+-- item has its blank row (Direct Lake: the promotion relationship does not rely on integrity)
 WITH last_year AS (SELECT MAX(d_year) AS y FROM date_dim),
 s AS (
   SELECT i.i_color AS col, st.s_city AS city, SUM(ss.ss_ext_sales_price) AS rev,
@@ -12,7 +13,7 @@ s AS (
   GROUP BY 1, 2
 ), yoy_all AS (
   SELECT col, (COALESCE(SUM(rev), 0) - SUM(ly)) / NULLIF(SUM(ly), 0) AS v FROM s GROUP BY 1
-), colors AS (SELECT DISTINCT i_color AS col FROM item),
+), colors AS (SELECT DISTINCT i_color AS col FROM item UNION SELECT NULL),
 per_city AS (
   SELECT c.col, ci.city, (COALESCE(s.rev, 0) - s.ly) / NULLIF(s.ly, 0) AS v
   FROM colors c CROSS JOIN (SELECT DISTINCT s_city AS city FROM store) ci

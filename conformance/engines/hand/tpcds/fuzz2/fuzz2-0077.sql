@@ -1,6 +1,7 @@
 -- Per brand, the marital statuses whose store revenue of the date table's last year (TOTALYTD with no date
 -- filter) is past 1: the brand's row and the status's both filter (context transition). The statuses include the
 -- blank one when a sale has no (or an unknown) customer_demographics key: that table's blank row.
+-- item has its blank row (Direct Lake: the promotion relationship does not rely on integrity)
 WITH y AS (SELECT MAX(d_date) AS mx FROM date_dim),
 r AS (
   SELECT i.i_brand, cd.cd_marital_status, SUM(ss.ss_ext_sales_price) AS rev
@@ -18,4 +19,4 @@ n AS (
   WHERE r.rev > 1
   GROUP BY 1)
 SELECT b.i_brand, n.n AS m0
-FROM (SELECT DISTINCT i_brand FROM item) b LEFT JOIN n ON n.i_brand IS NOT DISTINCT FROM b.i_brand
+FROM (SELECT DISTINCT i_brand FROM item UNION SELECT NULL) b LEFT JOIN n ON n.i_brand IS NOT DISTINCT FROM b.i_brand

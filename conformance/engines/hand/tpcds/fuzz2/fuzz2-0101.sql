@@ -2,6 +2,7 @@
 -- year's store profit / the store count); m1: d_qoy never has one value in a year (blank); m2: the brand's share of
 -- Texas stores' profit, all dates. A sale with no (or an unknown) date makes the date table's blank row: a blank
 -- year (no year before it), holding those sales
+-- item has its blank row (Direct Lake: the promotion relationship does not rely on integrity)
 WITH c AS (
   SELECT i.i_brand, d.d_year, COUNT(*) AS n, SUM(cs.cs_quantity) AS q
   FROM catalog_sales cs JOIN item i ON i.i_item_sk = cs.cs_item_sk LEFT JOIN date_dim d ON d.d_date_sk_1 = cs.cs_sold_date_sk
@@ -24,7 +25,7 @@ WITH c AS (
     (COALESCE(c.q, 0) - l.q) / NULLIF(l.q, 0) AS yoy,
     s.np / NULLIF(sy.np, 0) / (SELECT COUNT(*) FROM store) AS sp,
     COALESCE(ROUND(tx.np / NULLIF((SELECT np FROM txall), 0), 1), 0) AS m2
-  FROM (SELECT DISTINCT i_brand FROM item) b
+  FROM (SELECT DISTINCT i_brand FROM item UNION SELECT NULL) b
   CROSS JOIN (SELECT DISTINCT d_year FROM date_dim
     UNION SELECT NULL WHERE EXISTS (SELECT 1 FROM store_sales WHERE ss_sold_date_sk IS NULL OR ss_sold_date_sk NOT IN (SELECT d_date_sk_1 FROM date_dim))
       OR EXISTS (SELECT 1 FROM catalog_sales WHERE cs_sold_date_sk IS NULL OR cs_sold_date_sk NOT IN (SELECT d_date_sk_1 FROM date_dim))) y

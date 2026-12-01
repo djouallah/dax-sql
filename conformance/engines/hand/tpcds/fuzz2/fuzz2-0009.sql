@@ -1,10 +1,11 @@
 -- per item price with one category: 0 when no store sale in the calendar's last year (no profit to max),
--- else blank (the promotions are never one name)
+-- else blank (the promotions are never one name); item has its blank row (Direct Lake: the promotion
+-- relationship does not rely on integrity): a blank price of one, blank, category
 WITH w AS (
   SELECT date_trunc('year', MAX(d_date))::DATE AS y0, MAX(d_date) AS y1 FROM date_dim
 ), p AS (
   SELECT i_current_price, COUNT(DISTINCT i_category) + MAX(CASE WHEN i_category IS NULL THEN 1 ELSE 0 END) AS ncat
-  FROM item GROUP BY ALL
+  FROM (SELECT i_current_price, i_category FROM item UNION ALL SELECT NULL, NULL) GROUP BY ALL
 ), y AS (
   SELECT i.i_current_price, MAX(ss.ss_net_profit) AS top
   FROM store_sales ss JOIN item i ON i.i_item_sk = ss.ss_item_sk

@@ -3,6 +3,7 @@
 --   m0: catalog profit (bill-to), or 0
 --   m1: store revenue on every date a year back
 --   m2: catalog profit over RANKX of COUNTROWS(store_sales), with no context transition: rank 1
+-- item has its blank row (Direct Lake: the promotion relationship does not rely on integrity)
 WITH ly AS (
   SELECT (d_date - INTERVAL 1 YEAR)::DATE AS dt FROM date_dim
   UNION SELECT last_day((d_date - INTERVAL 1 YEAR)::DATE) FROM date_dim WHERE d_date = last_day(d_date)
@@ -17,9 +18,7 @@ WITH ly AS (
   GROUP BY ALL
 ), g AS (
   SELECT DISTINCT i_color FROM item
-  UNION SELECT NULL WHERE EXISTS (FROM store_sales ANTI JOIN item ON i_item_sk = ss_item_sk)
-                       OR EXISTS (FROM catalog_sales ANTI JOIN item ON i_item_sk = cs_item_sk)
-                       OR EXISTS (FROM promotion ANTI JOIN item ON i_item_sk = p_item_sk)
+  UNION SELECT NULL
 ), m AS (
   SELECT DISTINCT cd_marital_status FROM customer_demographics
   UNION SELECT NULL WHERE EXISTS (FROM store_sales ANTI JOIN customer_demographics ON cd_demo_sk = ss_cdemo_sk)

@@ -4,12 +4,13 @@
 -- Sports items; past 10, the year's (YTD of a whole year) IF; else the catalog average over a dense rank
 -- that is 1 (the total over all promotions is never below one promotion's revenue).
 -- A sale with no (or an unknown) store or date makes the blank row of that table: a blank city or year group.
+-- item has its blank row (Direct Lake: the promotion relationship does not rely on integrity)
 WITH arch AS (SELECT NULLIF(COUNT(*), 0) AS n FROM stg_tpcds_archive_log),
 g AS (
   SELECT c.s_city, k.i_class, y.d_year
   FROM (SELECT DISTINCT s_city FROM store
         UNION SELECT NULL WHERE EXISTS (SELECT 1 FROM store_sales WHERE ss_store_sk IS NULL OR ss_store_sk NOT IN (SELECT s_store_sk FROM store))) c,
-       (SELECT DISTINCT i_class FROM item) k,
+       (SELECT DISTINCT i_class FROM item UNION SELECT NULL) k,
        (SELECT DISTINCT d_year FROM date_dim
         UNION SELECT NULL WHERE EXISTS (SELECT 1 FROM store_sales WHERE ss_sold_date_sk IS NULL OR ss_sold_date_sk NOT IN (SELECT d_date_sk_1 FROM date_dim))
           OR EXISTS (SELECT 1 FROM catalog_sales WHERE cs_sold_date_sk IS NULL OR cs_sold_date_sk NOT IN (SELECT d_date_sk_1 FROM date_dim))) y),

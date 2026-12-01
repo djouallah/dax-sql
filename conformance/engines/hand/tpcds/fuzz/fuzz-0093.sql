@@ -1,6 +1,7 @@
 -- under city Fairview or Oak Grove and state TN or GA (store_sales only). m0 is never blank (0 or the
 -- catalog's MAX for the category, which the store does not filter): every city left by the filters
 -- with every category. m1: the months whose profit share of the item's total is over 10.
+-- item has its blank row (Direct Lake: the promotion relationship does not rely on integrity)
 WITH st AS (SELECT * FROM store WHERE s_city IN ('Fairview', 'Oak Grove') AND s_state IN ('TN', 'GA')),
 f AS (
   SELECT st.s_city AS c, i.i_category AS k, d.d_moy AS moy, SUM(ss.ss_net_profit) AS p
@@ -20,7 +21,7 @@ share AS (
   FROM catalog_sales cs LEFT JOIN item i ON i.i_item_sk = cs.cs_item_sk
   GROUP BY 1
 ), g AS (
-  SELECT * FROM (SELECT DISTINCT s_city AS c FROM st) CROSS JOIN (SELECT DISTINCT i_category AS k FROM item)
+  SELECT * FROM (SELECT DISTINCT s_city AS c FROM st) CROSS JOIN (SELECT DISTINCT i_category AS k FROM item UNION SELECT NULL)
 )
 SELECT g.c, g.k, CASE WHEN ck.p IS NULL THEN 0 ELSE cq.mx END, NULLIF(share.n, 0)
 FROM g

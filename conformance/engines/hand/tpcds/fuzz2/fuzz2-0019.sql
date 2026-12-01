@@ -9,7 +9,7 @@ WITH w AS (
 ), ly AS (
   SELECT d_date_sk_1 FROM date_dim WHERE CAST(d_date + INTERVAL 1 YEAR AS DATE) IN (SELECT d_date FROM date_dim)
 ), c AS (
-  SELECT DISTINCT i_color FROM item
+  SELECT DISTINCT i_color FROM item UNION SELECT NULL -- item has its blank row (Direct Lake: the promotion relationship does not rely on integrity)
 ), csy AS (
   SELECT i.i_color, d.d_year, GROUPING(d.d_year) AS ally, SUM(cs.cs_ext_sales_price) AS rev
   FROM catalog_sales cs JOIN item i ON i.i_item_sk = cs.cs_item_sk

@@ -1,8 +1,9 @@
 -- Under TREATAS on class and color, a group's (color, price) stays tied to its classes once the
 -- price is removed (auto-exist): the classes left are the group's own. With no class filter, the
 -- price removed leaves every class of the color.
+-- item has its blank row (Direct Lake: the promotion relationship does not rely on integrity)
 WITH f AS (SELECT * FROM item WHERE i_class IN ('pants', 'fiction') AND i_color = 'olive'),
-prices AS (SELECT DISTINCT i_current_price AS q FROM item),
+prices AS (SELECT DISTINCT i_current_price AS q FROM item UNION SELECT NULL),
 -- the class filter's groups and their classes
 gc AS (SELECT DISTINCT i_color AS c, i_current_price AS p, i_class AS k FROM f),
 g AS (SELECT c, p, string_agg(k, ',' ORDER BY k) AS cls FROM gc GROUP BY c, p),

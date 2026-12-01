@@ -2,7 +2,9 @@
 -- rank of its quarter among the quarters, both of the store revenue on the quarter's dates a year back (a blank
 -- as 0; d_qoy need not follow calendar quarters). The outer value is that rank with no brand filter; a brand
 -- with no sales in the category ranks 1, never above it. Every category x quarter is a group, and the blank quarter
--- (the date table's blank row, of sales with no or an unknown date: its catalog revenue, rank 1).
+-- (the date table's blank row, of sales with no or an unknown date: its catalog revenue, rank 1). Item has its blank row (Direct
+-- Lake: the promotion relationship does not rely on integrity): the blank category too.
+-- item has its blank row (Direct Lake: the promotion relationship does not rely on integrity)
 WITH a AS (
   SELECT d.d_date AS dt, i.i_category, i.i_brand, SUM(ss.ss_ext_sales_price) AS rev
   FROM store_sales ss JOIN date_dim d ON d.d_date_sk_1 = ss.ss_sold_date_sk LEFT JOIN item i ON i.i_item_sk = ss.ss_item_sk
@@ -36,7 +38,7 @@ c AS (
   GROUP BY ALL)
 SELECT g.i_category, g.d_qoy, c.rev AS m0,
   CASE WHEN EXISTS (SELECT 1 FROM ship_mode) THEN COALESCE(o.r, 1)::DOUBLE END AS m1
-FROM (SELECT DISTINCT i.i_category, q.d_qoy FROM item i,
+FROM (SELECT DISTINCT i.i_category, q.d_qoy FROM (SELECT i_category FROM item UNION SELECT NULL) i,
         (SELECT d_qoy FROM qs
          UNION SELECT NULL WHERE EXISTS (SELECT 1 FROM store_sales WHERE ss_sold_date_sk IS NULL OR ss_sold_date_sk NOT IN (SELECT d_date_sk_1 FROM date_dim))
            OR EXISTS (SELECT 1 FROM catalog_sales WHERE cs_sold_date_sk IS NULL OR cs_sold_date_sk NOT IN (SELECT d_date_sk_1 FROM date_dim))) q) g

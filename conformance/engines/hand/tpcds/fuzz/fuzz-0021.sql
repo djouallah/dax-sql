@@ -4,6 +4,7 @@
 -- in: BLANK <> "TN"; the blank quarter has no year to date), times the
 -- average catalog price of every sale (REMOVEFILTERS(catalog_sales) removes its dimensions' filters too):
 -- a number times a fixed decimal is one (4 places)
+-- item has its blank row (Direct Lake: the promotion relationship does not rely on integrity)
 WITH q AS (
   SELECT d_qoy, MAX(d_date) AS last_dt FROM date_dim GROUP BY d_qoy
 ), ytd AS (
@@ -29,9 +30,7 @@ WITH q AS (
      FROM (SELECT CAST(SUM(cs_ext_sales_price) * 10000 AS HUGEINT) AS s, NULLIF(COUNT(cs_ext_sales_price), 0) AS n FROM catalog_sales)) AS avgp
 ), p AS (
   SELECT i_current_price FROM item
-  UNION SELECT NULL WHERE EXISTS (SELECT 1 FROM store_sales WHERE ss_item_sk IS NULL OR ss_item_sk NOT IN (SELECT i_item_sk FROM item))
-    OR EXISTS (SELECT 1 FROM catalog_sales WHERE cs_item_sk IS NULL OR cs_item_sk NOT IN (SELECT i_item_sk FROM item))
-    OR EXISTS (SELECT 1 FROM promotion WHERE p_item_sk IS NULL OR p_item_sk NOT IN (SELECT i_item_sk FROM item))
+  UNION SELECT NULL
 ), g AS (
   SELECT d_qoy FROM date_dim
   UNION SELECT NULL WHERE EXISTS (SELECT 1 FROM store_sales WHERE ss_sold_date_sk IS NULL OR ss_sold_date_sk NOT IN (SELECT d_date_sk_1 FROM date_dim))

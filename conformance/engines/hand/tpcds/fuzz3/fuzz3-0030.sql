@@ -2,6 +2,7 @@
 --   m0: the length of the marital statuses joined (no filter reaches customer_demographics; its blank row, an
 --       empty string, is one of them when a sale's demographics is missing)
 --   m1: catalog profit only if the promotions have one name
+-- item has its blank row (Direct Lake: the promotion relationship does not rely on integrity)
 WITH np AS (
   SELECT i.i_color, sm.sm_type, SUM(cs.cs_net_profit) AS np
   FROM catalog_sales cs LEFT JOIN item i ON i.i_item_sk = cs.cs_item_sk LEFT JOIN ship_mode sm ON sm.sm_ship_mode_sk = cs.cs_ship_mode_sk
@@ -15,9 +16,7 @@ WITH np AS (
                        OR EXISTS (FROM catalog_sales ANTI JOIN customer_demographics ON cd_demo_sk = cs_ship_cdemo_sk)
 ), c AS (
   SELECT DISTINCT i_color FROM item
-  UNION SELECT NULL WHERE EXISTS (FROM store_sales ANTI JOIN item ON i_item_sk = ss_item_sk)
-                       OR EXISTS (FROM catalog_sales ANTI JOIN item ON i_item_sk = cs_item_sk)
-                       OR EXISTS (FROM promotion ANTI JOIN item ON i_item_sk = p_item_sk)
+  UNION SELECT NULL
 ), t AS (
   SELECT DISTINCT sm_type FROM ship_mode
   UNION SELECT NULL WHERE EXISTS (FROM catalog_sales ANTI JOIN ship_mode ON sm_ship_mode_sk = cs_ship_mode_sk)

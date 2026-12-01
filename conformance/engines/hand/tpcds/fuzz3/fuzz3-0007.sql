@@ -1,4 +1,5 @@
--- per existing item class/color/category:
+-- per existing item class/color/category, and item's blank row (Direct Lake: the promotion relationship does not
+-- rely on integrity):
 --   m0: TOTALYTD(COUNTROWS(store)) is the stores (no date filters them), twice, plus the profit
 --       share over itself with ALL(ca_state) (no state filter: the same share): 1 unless blank or 0
 --   m1: the least store quantity
@@ -8,7 +9,7 @@ WITH ly AS (
   SELECT (d_date - INTERVAL 1 YEAR)::DATE AS dt FROM date_dim
   UNION SELECT last_day((d_date - INTERVAL 1 YEAR)::DATE) FROM date_dim WHERE d_date = last_day(d_date)
 ), g AS (
-  SELECT DISTINCT i_class, i_color, i_category FROM item
+  SELECT DISTINCT i_class, i_color, i_category FROM item UNION SELECT NULL, NULL, NULL
 ), ss AS (
   SELECT i.i_class, i.i_color, i.i_category, SUM(ss.ss_net_profit) AS np, MIN(ss.ss_quantity) AS qmin
   FROM store_sales ss JOIN item i ON i.i_item_sk = ss.ss_item_sk

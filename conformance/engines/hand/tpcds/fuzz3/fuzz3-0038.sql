@@ -2,6 +2,7 @@
 -- class sorts first and also holds sales with no item): catalog YoY on DATEADD(-1 quarter) of
 -- every date (each date 3 months back, a month's last day reaching the shifted month's last day)
 -- against those dates a year back; absolute; the highest (ties kept)
+-- item has its blank row (Direct Lake: the promotion relationship does not rely on integrity)
 WITH q AS (
   SELECT (d_date - INTERVAL 3 MONTH)::DATE AS dt FROM date_dim
   UNION SELECT UNNEST(generate_series((d_date - INTERVAL 3 MONTH)::DATE, last_day((d_date - INTERVAL 3 MONTH)::DATE), INTERVAL 1 DAY))::DATE
@@ -12,7 +13,7 @@ WITH q AS (
   SELECT (dt - INTERVAL 1 YEAR)::DATE AS dt FROM qd
   UNION SELECT last_day((dt - INTERVAL 1 YEAR)::DATE) FROM qd WHERE dt = last_day(dt)
 ), cls AS (
-  SELECT i_class FROM (SELECT DISTINCT i_class FROM item) ORDER BY i_class NULLS FIRST LIMIT 1
+  SELECT i_class FROM (SELECT DISTINCT i_class FROM item UNION SELECT NULL) ORDER BY i_class NULLS FIRST LIMIT 1
 ), c AS (
   SELECT sm.sm_type,
          SUM(cs.cs_quantity) FILTER (WHERE d.d_date IN (SELECT dt FROM qd)) AS qty,

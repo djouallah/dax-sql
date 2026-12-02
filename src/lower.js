@@ -982,7 +982,7 @@ export class Lowerer {
       case 'case': {
         const arm = v => {
           try { return this.scalar(v, scope, blk); } catch (e) {
-            if (!this.options.duckdbSemantics || !(e instanceof AmbiguousSecurityPath)) throw e;
+            if (!(e instanceof AmbiguousSecurityPath)) throw e;
             // Replace the forbidden arm with an error, never with an unrestricted scan.
             return ir.fn('error', [ir.lit(e.message)], v.t);
           }

@@ -18,6 +18,7 @@
 // What each is for, on the Polars it runs on: conformance/engines/dax-sql-polars/repros.py.
 import { PostgresDialect } from './postgres.js';
 import { generalNumber } from './postgres-format.js';
+import { POLARS_MATH, polarsMath } from './polars-math.js';
 import { unsupported } from '../errors.js';
 
 // A whole number (64 bits: Polars computes a CASE's branches no row takes too).
@@ -49,7 +50,7 @@ export class PolarsDialect extends PostgresDialect {
   // Polars has no function of a character's code: UNICODE as the plan defines it.
   nativeFns = new Set();
   // DAX's functions the plan writes from its common operators (functions/statistical.js).
-  daxFns = new Set(['GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX']);
+  daxFns = new Set(['GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX', ...POLARS_MATH]);
   // Text as Power BI compares it equal (whatever the case of an ASCII letter, but é is no É): a key
   // equal for two texts exactly then, Polars having no TRANSLATE: the text upper, and its letters
   // past ASCII as they are (UPPER raises those too). A constant's computed here.
@@ -111,6 +112,7 @@ export class PolarsDialect extends PostgresDialect {
   result(sql, op, t) { return op === 'div' && t === 'decimal' ? `CAST(${sql} AS DECIMAL(19,4))` : sql; }
 
   fn(name, a, nodes = []) {
+    if (name.startsWith('dax_')) { const m = polarsMath(name, a); if (m != null) return m; }
     if (name === 'divide') return super.fn(name, [a[0], `CAST(${a[1]} AS DOUBLE PRECISION)`, ...a.slice(2)], nodes);
     // What Polars SQL has no function for: a factorial, the time in a zone (timezone()).
     // No factorial in Polars SQL: its values (base.js factTable). No time in a zone either.

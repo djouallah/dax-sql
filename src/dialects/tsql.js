@@ -97,8 +97,14 @@ export class TSqlDialect extends Dialect {
   cast(sql, t, from) {
     // (Through FLOAT: a decimal constant's type, DECIMAL(1,1) for -0.5, holds no -1.)
     if (t === 'int' && (from === 'double' || from === 'decimal')) return `CAST(ROUND(CAST(${sql} AS FLOAT), 0) AS BIGINT)`;
+    // A double to a fixed decimal through its exact digits: 0.00015 (0.000149999...) is 0.0001,
+    // as in Power BI, where FLOAT to DECIMAL(19,4) rounds it up (adv-fn-currency-precision).
+    if (t === 'decimal' && from === 'double') return `CAST(CAST(${sql} AS DECIMAL(38,20)) AS DECIMAL(19,4))`;
     return super.cast(sql, t, from);
   }
+  // A fixed decimal multiplied as DECIMAL(18,4): two DECIMAL(19,4) make a precision of 39, which
+  // T-SQL cuts to a scale of 7 (1.0001 * 1.0001 is 1.00020001 in Power BI).
+  operand(sql, from, to, op) { return op === 'mul' && from === 'decimal' ? `CAST(${sql} AS DECIMAL(18,4))` : sql; }
   // Text the same, its trailing spaces too: T-SQL's comparison pads the shorter with spaces.
   isNotDistinct(a, b, t) {
     const same = `${a} IS NOT DISTINCT FROM ${b}`;

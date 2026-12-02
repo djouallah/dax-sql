@@ -48,6 +48,10 @@ export class DuckDBDialect extends Dialect {
   // Text with its letters of ASCII upper case, the others as they are (upper() raises them all);
   // a constant's raised here.
   asciiUpper(sql, v) { return typeof v === 'string' ? this.str(v.replace(/[a-z]+/g, m => m.toUpperCase())) : `translate(${sql}, 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')`; }
+  // Text grouped as Power BI compares it (DISTINCT and GROUP BY of text a query makes), and a
+  // group's first spelling.
+  foldText(sql) { return this.asciiUpper(`CAST(${sql} AS VARCHAR)`); }
+  firstOf(sql, order) { return `first(${sql} ORDER BY ${order})`; }
   // A parameter as DuckDB binds one ($1, $name), cast to its type: whatever is bound, the SQL
   // reads it as the value it is compared with.
   param(v, t) { return this.cast(v, t === 'date' ? 'datetime' : t); }

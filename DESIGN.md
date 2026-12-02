@@ -453,8 +453,11 @@ and the levels of several are crossed.
 
 **Text:** DuckDB comparison predicates and `IN` on text use `COLLATE NOCASE`; T-SQL uses the
 database's collation. DuckDB text ordering, including MIN/MAX and CONCATENATEX's order,
-uses ICU word-sort keys for the model culture (en-US by default). Grouping and `DISTINCT`
-still use native collation. `SEARCH` and
+uses ICU word-sort keys for the model culture (en-US by default). `DISTINCT` and grouping
+of text a query makes (a constant, a row of `ROW` or `{ }`, an expression; not a model
+column's values) fold its ASCII letters' case, and keep a group's first spelling, as Power BI
+does (`foldText`): `DISTINCT(UNION(ROW("c", "RED"), ROW("c", "red")))` is one row, "RED".
+`SEARCH` and
 `CONTAINSSTRING` are without regard to case, as they are defined.
 
 **One value as a table.** `VALUES(c)` under a bind on `c` is `onerow(v, exists)`, not a scan.

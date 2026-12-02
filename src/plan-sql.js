@@ -14,6 +14,21 @@ const EMPTY = new Map();
 const MANY = 'A table of multiple values was supplied where a single value was expected.';
 const textComparisons = new Set(['eq', 'ne', 'key', 'in', 'lt', 'le', 'gt', 'ge']), equalities = new Set(['eq', 'ne', 'key', 'in']);
 const lc = s => String(s).toLowerCase();
+// Whether a column of relation r holds a model column's values as stored (read through references
+// alone), or may (a relation not traced). Text that a query makes (a constant, a VALUES row, an
+// expression) is not: Power BI groups it as it compares it, whatever the case of its ASCII letters.
+function stored(r, c) {
+  switch (r.k) {
+    case 'values': return false;
+    case 'project': { const i = r.items.find(i => i.col === c); return !i || (i.expr.k === 'ref' && stored(r.src, i.expr.col)); }
+    case 'select': case 'distinct': case 'window': return !r.src.cols.includes(c) || stored(r.src, c);
+    case 'aggregate': { const k = r.keys.find(k => k.col === c); return !k || (k.expr.k === 'ref' && stored(r.src, k.expr.col)); }
+    case 'join': case 'apply': return r.left.cols.includes(c) ? stored(r.left, c) : r.right.cols.includes(c) ? stored(r.right, c) : true;
+    case 'union': { const i = r.cols.indexOf(c); return i < 0 || r.srcs.some((s, j) => stored(s, r.picks[j][i])); }
+    case 'shared': { const i = r.cols.indexOf(c); return i < 0 || stored(r.def.rel, r.picks[i]); }
+    default: return true;
+  }
+}
 const isQuery = s => /\bSELECT\b/i.test(s ?? '');
 // A partition's schemaName as the names it is a path of: a catalog's schema ("lh"."dbo", or lh.dbo
 // from an Ossie source named in full) is two. Split at the dots outside "quotes", a quoted part
@@ -151,6 +166,16 @@ export class PlanSql {
         return `SELECT ${items.length ? items.join(', ') : `1 AS ${this.alias('_e')}`} FROM ${read(r.src)}`;
       }
       case 'distinct': {
+        // Text a query makes, where the dialect folds it (foldText): one row for its spellings of
+        // one value (DISTINCT ON its folded text), the first kept, as Power BI keeps it.
+        const fold = this.d.foldText && r.cols.some(c => c.t === 'string' && !stored(r.src, c));
+        if (fold) {
+          // (The rows numbered as they come: the first of a group the first of the input.)
+          const items = r.src.k === 'project' && r.src.items.length ? r.src.items : null, o = this.alias('_o');
+          const inner = items ? `SELECT ${items.map(i => `${this.val(i.expr, i.col)} AS ${cn(i.col)}`).join(', ')}, row_number() OVER () AS ${o} FROM ${read(r.src.src)}` : `SELECT *, row_number() OVER () AS ${o} FROM ${read(r.src)}`;
+          const on = r.cols.map(c => (c.t === 'string' && !stored(r.src, c) ? this.d.foldText(cn(c)) : cn(c)));
+          return `SELECT DISTINCT ON (${on.join(', ')}) ${r.cols.map(cn).join(', ')} FROM (${inner}) AS ${this.alias('s')} ORDER BY ${on.join(', ')}, ${o}`;
+        }
         // Over a projection: SELECT DISTINCT of its values.
         if (r.src.k === 'project' && r.src.items.length) return `SELECT DISTINCT ${r.src.items.map(i => `${this.val(i.expr, i.col)} AS ${cn(i.col)}`).join(', ')} FROM ${read(r.src.src)}`;
         return `SELECT DISTINCT * FROM ${read(r.src)}`;
@@ -174,6 +199,9 @@ export class PlanSql {
           }
         }
         const keys = r.keys.map(k => this.scalar(k.expr, EMPTY));
+        // A key of text a query makes, where the dialect folds it: grouped by its folded text, its
+        // first spelling the group's (as DISTINCT's).
+        const folded = r.keys.map(k => !!this.d.foldText && k.expr.t === 'string' && !(k.expr.k === 'ref' && stored(r.src, k.expr.col)));
         // An argument that holds a subquery (a value bound once, FIXED's on T-SQL), where the
         // engine's aggregates take none: a column of the rows below, which the aggregate reads.
         const below = [];
@@ -184,9 +212,12 @@ export class PlanSql {
           below.push(`${x} AS ${c}`);
           return c;
         });
-        const sel = [...keys.map((k, i) => `${k} AS ${cn(r.keys[i].col)}`), ...r.aggs.map((a, i) => `${this.aggSql(a, args[i])} AS ${cn(a.col)}`)];
+        const o = folded.some(Boolean) ? this.alias('_o') : null;
+        if (o) below.push(`row_number() OVER () AS ${o}`);
+        const sel = [...keys.map((k, i) => `${folded[i] ? this.d.firstOf(k, o) : k} AS ${cn(r.keys[i].col)}`), ...r.aggs.map((a, i) => `${this.aggSql(a, args[i])} AS ${cn(a.col)}`)];
         const src = below.length ? `(SELECT *, ${below.join(', ')} FROM ${read(r.src)}) AS ${this.alias('s')}` : read(r.src);
-        return `SELECT ${sel.join(', ')} FROM ${src}${keys.length ? ` GROUP BY ${keys.join(', ')}` : ''}`;
+        const by = keys.map((k, i) => (folded[i] ? this.d.foldText(k) : k));
+        return `SELECT ${sel.join(', ')} FROM ${src}${keys.length ? ` GROUP BY ${by.join(', ')}` : ''}`;
       }
       case 'join': return `SELECT * FROM ${read(r)}`;
       case 'apply': {

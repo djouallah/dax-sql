@@ -1,0 +1,2 @@
+// note: TOPN by the long-text column over its rows of 1 and 10 characters: which raise Power BI's page-size error
+EVALUATE ROW("id", MAXX(TOPN(1, FILTER(Edge, Edge[Id] IN {2, 7, 9}), Edge[Long Text], DESC), Edge[Id]))

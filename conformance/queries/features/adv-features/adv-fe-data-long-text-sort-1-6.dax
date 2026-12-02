@@ -1,0 +1,4 @@
+// note: ORDER BY the long-text column over its rows of 10,000 and 5,500 characters: which sorts raise Power BI's page-size error
+EVALUATE
+	SUMMARIZECOLUMNS(Edge[Long Text], TREATAS({1, 6}, Edge[Id]), "id", MAX(Edge[Id]))
+ORDER BY Edge[Long Text]

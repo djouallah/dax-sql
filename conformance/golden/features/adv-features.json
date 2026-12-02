@@ -4371,6 +4371,10 @@
   "hash": "ef1a9991a9187e632126c650ba23202ad649bf89",
   "error": "Memory error: While attempting to store a string, a string was found that was larger than the page size selected. The operation cannot be completed."
  },
+ "adv-fe-data-long-text-rankx-3": {
+  "hash": "2d5b96cf2737d70955c63d4e6e5c523852ea07e4",
+  "error": "Query (2, 63) A single value for column '<oii>Long Text</oii>' in table '<oii>Edge</oii>' cannot be determined. This can happen when a measure or function formula refers to a column that contains many values without specifying an aggregation such as min, max, count, or sum to get a single result."
+ },
  "adv-fe-data-long-text-replace-substitute": {
   "hash": "943628f5d8311531c7a3e3398c1619604630f79d",
   "columns": [
@@ -4523,6 +4527,14 @@
    ]
   ]
  },
+ "adv-fe-data-long-text-sort-2-3": {
+  "hash": "cc09faf1d6b31d3154a2ec90eb8abd10ef6527ee",
+  "error": "Memory error: While attempting to store a string, a string was found that was larger than the page size selected. The operation cannot be completed."
+ },
+ "adv-fe-data-long-text-sort-3": {
+  "hash": "c7db7967b05257c915dcfe5d347609bdbfac1e6d",
+  "error": "Memory error: While attempting to store a string, a string was found that was larger than the page size selected. The operation cannot be completed."
+ },
  "adv-fe-data-long-text-sort-5500": {
   "hash": "494e5e223fda45ec2b72e18186b788205726fd22",
   "columns": [
@@ -4584,6 +4596,21 @@
   "rows": [
    [
     1
+   ]
+  ]
+ },
+ "adv-fe-data-long-text-topn-2-3": {
+  "hash": "88f86371ced482a4b0fb0ae30276646334a3e3cc",
+  "error": "Memory error: While attempting to store a string, a string was found that was larger than the page size selected. The operation cannot be completed."
+ },
+ "adv-fe-data-long-text-topn-3": {
+  "hash": "48cb8396dabc3ae83cd063255ad9c5736538930f",
+  "columns": [
+   "[id]"
+  ],
+  "rows": [
+   [
+    3
    ]
   ]
  },

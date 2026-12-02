@@ -1,0 +1,3 @@
+// note: Apache Ossie query compliance A15 (a15_null_measure_propagates.ost): A NULL measure value makes a scalar expression NULL. As dax-sql's SQL front end writes its SQL in DAX:
+// SELECT deptno, AGG(sum_sal) + AGG(sum_comm) AS total_pay FROM scott_model.emp GROUP BY deptno ORDER BY deptno
+EVALUATE SELECTCOLUMNS(SUMMARIZECOLUMNS('emp'[deptno], "__rows", COUNTROWS('emp'), "total_pay", ('emp'[sum_sal] + 'emp'[sum_comm])), "deptno", 'emp'[deptno], "total_pay", [total_pay]) ORDER BY [deptno]

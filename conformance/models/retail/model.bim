@@ -282,7 +282,7 @@
         "toColumn": "customer_id"
       },
       {
-        "name": "visits_to_customers",
+        "name": "customers_to_visits",
         "fromTable": "visits",
         "fromColumn": "customer_id",
         "toTable": "customers",

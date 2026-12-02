@@ -133,7 +133,9 @@ export async function shape(con, doc) {
     datasets.push({ name: d.name, metrics, fields, key });
   }
   const byName = new Map(datasets.map(d => [d.name, d]));
-  const rels = (doc.relationships ?? []).filter(r => byName.has(r.from) && byName.has(r.to)
+  // Each relationship from its many side: OneToMany (declared from the one side) swapped.
+  const rels = (doc.relationships ?? []).map(r => (r.cardinality === 'OneToMany'
+    ? { ...r, from: r.to, to: r.from, from_columns: r.to_columns, to_columns: r.from_columns, cardinality: 'ManyToOne' } : r)).filter(r => byName.has(r.from) && byName.has(r.to)
     && r.from_columns?.every(c => byName.get(r.from).fields.some(f => f.name === c))
     && r.to_columns?.every(c => byName.get(r.to).fields.some(f => f.name === c)));
   return { datasets, byName, rels };

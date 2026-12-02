@@ -21,7 +21,7 @@ use datafusion::arrow::util::display::{ArrayFormatter, FormatOptions};
 use datafusion::execution::memory_pool::FairSpillPool;
 use datafusion::execution::runtime_env::RuntimeEnvBuilder;
 use datafusion::prelude::*;
-use datafusion::sql::TableReference;
+use datafusion::common::TableReference;
 use futures::FutureExt;
 use serde_json::{json, Value};
 

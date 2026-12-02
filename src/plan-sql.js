@@ -223,10 +223,33 @@ export class PlanSql {
     // SELECT * around them).
     const body = x => {
       if (x.k === 'join') {
-        const l = from(x.left, 'l'), rt = from(x.right, 'r');
+        // (A side whose columns a filter above compares by their sort key: those keys a column of
+        // its own rows, computed before the join.)
+        const side = (y, p) => {
+          const lift = this.sideLift?.get(y);
+          return lift?.out.length ? `(SELECT *, ${lift.out.join(', ')} FROM ${from(y, 's')}) AS ${this.alias(p)}` : from(y, p);
+        };
+        const l = side(x.left, 'l'), rt = side(x.right, 'r');
         return { from: x.kind === 'cross' ? `${l} CROSS JOIN ${rt}` : `${l} ${x.kind === 'left' ? 'LEFT JOIN' : 'JOIN'} ${rt} ON ${this.on(x)}`, where: [] };
       }
-      if (x.k === 'select') { const b = body(x.src); return { from: b.from, where: [...b.where, this.scalar(x.pred, EMPTY, true)] }; }
+      if (x.k === 'select') {
+        // A filter of a join: its text sort keys of one side's columns lifted into that side
+        // (DuckDB filters the joined rows, the key computed at each: fuzz-0067 at SF1, item's
+        // category against "Home" keyed for 2 million sales rows).
+        if (x.src.k === 'join' && this.d.textSortKey) {
+          const leaves = new Map(), alias = p => this.alias(p);
+          const walk = y => { if (y.k === 'join') { walk(y.left); walk(y.right); } else leaves.set(y, { local: new Set(y.cols), out: [], seen: new Map(), lift(k) { if (!this.seen.has(k)) { const c = alias('x'); this.out.push(`${k} AS ${c}`); this.seen.set(k, c); } return this.seen.get(k); } }); };
+          walk(x.src);
+          const saved = this.sideLift;
+          this.sideLift = leaves;
+          try {
+            const w = this.scalar(x.pred, EMPTY, true), b = body(x.src);
+            return { from: b.from, where: [...b.where, w], lifted: b.lifted || [...leaves.values()].some(v => v.out.length) };
+          } finally { this.sideLift = saved; }
+        }
+        const b = body(x.src);
+        return { from: b.from, where: [...b.where, this.scalar(x.pred, EMPTY, true)], lifted: b.lifted };
+      }
       return { from: from(x), where: [] };
     };
     const read = x => { const b = body(x); return `${b.from}${b.where.length ? ` WHERE ${b.where.join(' AND ')}` : ''}`; };
@@ -250,7 +273,11 @@ export class PlanSql {
         }
         return r.rows.map(row => `SELECT ${row.map((v, i) => `${cell(v, i)} AS ${cn(r.cols[i])}`).join(', ')}`).join(' UNION ALL ');
       }
-      case 'select': return `SELECT * FROM ${read(r)}`;
+      case 'select': {
+        // (Its columns named where a side has lifted ones: the relation's alone.)
+        const b = body(r);
+        return `SELECT ${b.lifted ? r.cols.map(cn).join(', ') : '*'} FROM ${b.from}${b.where.length ? ` WHERE ${b.where.join(' AND ')}` : ''}`;
+      }
       case 'project': {
         const items = r.items.map(i => `${this.val(i.expr, i.col)} AS ${cn(i.col)}`);
         return `SELECT ${items.length ? items.join(', ') : `1 AS ${this.alias('_e')}`} FROM ${read(r.src)}`;
@@ -467,11 +494,12 @@ export class PlanSql {
         // Before and after as text sorts (MIN and MAX's order): "Łukasz" after "Lyon", before "Müller".
         else if (this.d.textSortKey) for (let i = 0; i < A.length; i++) {
           A[i] = this.sortValue(A[i], 'string');
-          const L = this.keyLift ?? { local: new Set() }, f = (this.keyLift || this.outerLift) && x.a[i].k !== 'lit' && refsOf(x.a[i]);
+          const L = this.keyLift ?? { local: new Set() }, f = (this.keyLift || this.outerLift || this.sideLift) && x.a[i].k !== 'lit' && refsOf(x.a[i]);
           const O = this.outerLift;
           if (f && f.size && !/SELECT/i.test(A[i])) {
             if ([...f].every(c => L.local.has(c))) A[i] = L.lift(A[i]);
             else if (O && [...f].every(c => O.local.has(c))) A[i] = O.lift(A[i]);
+            else if (this.sideLift) { const side = [...this.sideLift.values()].find(v => [...f].every(c => v.local.has(c))); if (side) A[i] = side.lift(A[i]); }
           }
         }
         else A[0] = plain ? `(${A[0]} COLLATE NOCASE)` : `(CAST(${A[0]} AS VARCHAR) COLLATE NOCASE)`;

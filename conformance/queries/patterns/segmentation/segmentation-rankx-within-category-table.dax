@@ -6,4 +6,4 @@ SUMMARIZECOLUMNS(
     "Sales", [Sales Amount],
     "Table", CONCATENATEX(ALLSELECTED(Product[Product]), Product[Product] & "=" & FORMAT([Sales Amount], "0.00"), ";", Product[Product], ASC)
 )
-ORDER BY Product[Product]
+ORDER BY Category[Category], Product[Product]

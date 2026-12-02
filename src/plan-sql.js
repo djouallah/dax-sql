@@ -114,7 +114,8 @@ export class PlanSql {
     return `_c${n}`;
   }
 
-  query({ plan: root }) {
+  // orderKeys: how many of the plan's order terms are the query's ORDER BY (the rest break ties).
+  query({ plan: root, orderKeys = Infinity }) {
     this.defs = new Map();
     // The WITH's relations in order, each after those it reads: the definitions and (a dialect
     // whose parser nests subqueries only so deep: Polars) each relation a SELECT reads.
@@ -136,10 +137,11 @@ export class PlanSql {
     // A value ordered by twice (the query's ORDER BY, then every column for ties) once: the second
     // orders nothing, and T-SQL refuses it.
     const seen = new Set();
-    const order = root.order.map(o => {
+    const order = root.order.map((o, i) => {
       let x = this.scalar(o.expr, EMPTY);
-      // A column read cut (it holds a value past LOAD_TEXT): Power BI's error where a cut value is sorted.
-      if (o.expr.k === 'ref' && cut(root.src, o.expr.col)) {
+      // A column read cut (it holds a value past LOAD_TEXT) the query sorts by: Power BI's error
+      // where a cut value is sorted (not a column that only breaks ties: adv-fe-data-long-text-group-32764).
+      if (i < orderKeys && o.expr.k === 'ref' && cut(root.src, o.expr.col)) {
         const len = this.scalar({ k: 'pop', op: 'call', name: 'length', a: [o.expr], t: 'int', nn: false }, EMPTY);
         x = `CASE WHEN ${len} >= ${LOAD_TEXT} THEN ${this.d.fn('error', [this.d.str(PAGE)], [])} ELSE ${x} END`;
       }

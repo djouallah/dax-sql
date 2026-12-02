@@ -1,2 +1,3 @@
 // note: RANKX by the long-text column over its row of 32,764 characters (40,000 stored) alone: whether it raises Power BI's page-size error
+// expect: error
 EVALUATE ROW("rank", CALCULATE(RANKX(VALUES(Edge[Long Text]), Edge[Long Text]), TREATAS({3}, Edge[Id])))

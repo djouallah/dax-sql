@@ -693,13 +693,10 @@ function summarizeColumns(c, args, env) {
     for (const f of binds) ctx = ctx.add(f);
     for (const [k, v] of fixed) ctx = ctx.add({ kind: 'bind', cols: [k], val: ir.lit(v, k.type) });
     // The filters of ROLLUPADDISSUBTOTAL for this level: an axis' total's, or its last kept level's.
-    const own = axes.flatMap((ax, n) => depth[n] === 0 ? totals[n] : depth[n] < ax.length ? rolls[ax[depth[n] - 1]].filters : []);
-    if (own.length) {
-      const before = ctx;
-      ctx = c.calculateCtx(own, { ...env, ctx, rows: [] });
-      // On a column the level is already filtered on (a key, a filter argument, the context outside): refused.
-      if (before.filters.some(f => f.cols.some(x => ctx.cleared(x)))) throw unsupported('ROLLUPADDISSUBTOTAL with a filter on a column filtered already');
-    }
+    // (After the last level: its detail rows'. On a column filtered already, a key, a filter
+    // argument: CALCULATE's, the level's filter in its place, adv-tb-sc-rollup-total-filter-overlap.)
+    const own = axes.flatMap((ax, n) => depth[n] === 0 ? totals[n] : rolls[ax[depth[n] - 1]].filters);
+    if (own.length) ctx = c.calculateCtx(own, { ...env, ctx, rows: [] });
     // The level's own context (what an expression of it sees before any CALCULATE): RANKX over
     // ALL of one of its keys is a window over the level's groups (functions/aggregate.js).
     if (active.length) ctx.level = keyRow;
@@ -791,8 +788,8 @@ function autoExist(c, ctx, outer, keys, binds = []) {
 // ROLLUPADDISSUBTOTAL([total filter], col | ROLLUPGROUP(cols), "flag", [level filter], ...)
 // -> [{ cols, flag, filters }], with `total` the filters before the first column. A filter
 // before the first column is the grand total's only; one after a level's name, that level's
-// subtotals only (the rows where it is the last kept: Power BI, adv-tb-sc-rollup-grouplevel-filter).
-// After the last level's name (its detail rows?) it is refused.
+// subtotals only (the rows where it is the last kept: Power BI, adv-tb-sc-rollup-grouplevel-filter);
+// after the last level's name, the detail rows' (adv-tb-sc-rollup-lastlevel-filter).
 function rollup(c, args, env) {
   const out = [];
   const isLevel = a => a.k === 'col' || (a.k === 'call' && a.fn === 'ROLLUPGROUP');
@@ -811,7 +808,6 @@ function rollup(c, args, env) {
     while (i < args.length && !isLevel(args[i])) level.filters.push(args[i++]);
   }
   if (!out.length) throw semantic('ROLLUPADDISSUBTOTAL(column, "name", ...)');
-  if (out.at(-1).filters.length) throw unsupported('ROLLUPADDISSUBTOTAL with a filter after its last level');
   out.total = total;
   return out;
 }

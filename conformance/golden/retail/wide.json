@@ -1,6 +1,6 @@
 {
  "wide-a01-1": {
-  "hash": "9739ad26d51e2d8dbf42559e7b20cce72d9447ee",
+  "hash": "937eef2bf8f7874e2a043ebd9d1f3344a11122fb",
   "columns": [
    "[region]",
    "[c1]",
@@ -20,7 +20,7 @@
   ]
  },
  "wide-a01-2": {
-  "hash": "60c7572b4c9914c1928e38dc8e66e5f793d362c3",
+  "hash": "90cc797a86fdad1de05790240c7ac1a297c12e69",
   "columns": [
    "[region]",
    "[c1]",
@@ -40,7 +40,7 @@
   ]
  },
  "wide-a02-1": {
-  "hash": "7ca3d2e590b7d766b6115a51b19e0af7e3d14157",
+  "hash": "6f1fb6568371f6d8700bb19e584b97ac8fad2825",
   "columns": [
    "[region]",
    "[c1]",
@@ -60,7 +60,7 @@
   ]
  },
  "wide-a02-2": {
-  "hash": "d209712fc8f1e842b6f16d0199b95bb185ffbe2d",
+  "hash": "1b1b6dfcd2888f32ac1c8fd5ce54753e03f94fe3",
   "columns": [
    "[region]",
    "[c1]",
@@ -80,7 +80,7 @@
   ]
  },
  "wide-a03-1": {
-  "hash": "665d83c3d239d887b234a33caa0b8e74685fd54f",
+  "hash": "5d0ab91bf31140b2396f00d0fd46f033bd4244de",
   "columns": [
    "[region]",
    "[c1]",
@@ -100,7 +100,7 @@
   ]
  },
  "wide-a03-2": {
-  "hash": "53df6e74bbdd12b26a7a77ed2afa7fa38dd597e3",
+  "hash": "52a332e78d065cc33fec79d0dd8bcf2889fdfcf7",
   "columns": [
    "[region]",
    "[c1]",
@@ -120,7 +120,7 @@
   ]
  },
  "wide-a03-3": {
-  "hash": "db33b4a44a2b0458ccea5e6cc3c384789adbe6c9",
+  "hash": "8b8ef8d3276256b4799272f67aab4005673ce246",
   "columns": [
    "[region]",
    "[c1]",
@@ -140,7 +140,7 @@
   ]
  },
  "wide-a04-1": {
-  "hash": "412cfe25859de17d448dda41a7e2f19a37301873",
+  "hash": "226e6baa12c4f22217851622af9e2a338a067e57",
   "columns": [
    "[region]",
    "[c1]",
@@ -155,7 +155,7 @@
   ]
  },
  "wide-a04-2": {
-  "hash": "1202e3fe2cd4bca4cbe75861f22cc073476f152c",
+  "hash": "e461a3180b572ff3aa7c4459677f51b5b9aab4c3",
   "columns": [
    "[region]",
    "[c1]",
@@ -170,7 +170,7 @@
   ]
  },
  "wide-a05": {
-  "hash": "9026015d0dc185a15e6b02c04acee6a6a04e640b",
+  "hash": "8e966f8028660327a09bf24324d7eb0acb4ad473",
   "columns": [
    "[region]",
    "[total_revenue]"
@@ -187,7 +187,7 @@
   ]
  },
  "wide-a06": {
-  "hash": "ae0b836065f386bb27834b60126c54d0ae692a17",
+  "hash": "464cf17abc418a7c8ee38ff478d5f377a5b10fc7",
   "columns": [
    "[region]",
    "[total_returns]"
@@ -204,7 +204,7 @@
   ]
  },
  "wide-a07": {
-  "hash": "e6fc0ca1ed8953a464329d7feff7866f569d193b",
+  "hash": "a865c72fe4bb04b5c8857a4fbf69d8f7384e9d29",
   "columns": [
    "[region]"
   ],
@@ -221,7 +221,7 @@
   ]
  },
  "wide-a08-1": {
-  "hash": "69e3b3e9ca2350cef4697460b8d16fbec51f4f91",
+  "hash": "675099756eb5c8e11f69be271c1db6a76bef39d5",
   "columns": [
    "[c1]"
   ],
@@ -232,7 +232,7 @@
   ]
  },
  "wide-a08-2": {
-  "hash": "80e4483dc0a82cd089baf08aa5f0c038a94780f6",
+  "hash": "7f4b399acb7b19b1aa547da53f4626068a12633c",
   "columns": [
    "[c1]"
   ],
@@ -243,7 +243,7 @@
   ]
  },
  "wide-a09": {
-  "hash": "d116ef75cad995bb75f2c9b4f54ea2dc75f05d5a",
+  "hash": "7096007df3b731feba51e54c6e6fc960bc7ff5a2",
   "columns": [
    "[area]",
    "[revenue]"
@@ -260,7 +260,7 @@
   ]
  },
  "wide-a10": {
-  "hash": "e9d415ba7479a015a359ef2115ca8276fa768d2e",
+  "hash": "3b0e8e8c09e19b919d985d99369b30132d8e01b3",
   "columns": [
    "[total_revenue]"
   ],
@@ -271,7 +271,7 @@
   ]
  },
  "wide-a11": {
-  "hash": "60ca71b79c9649cf1da9ef0b4b2d9a36e9491028",
+  "hash": "4d20ecdf0037c392b89a2678c73e396e17af0025",
   "columns": [
    "[region]",
    "[total_revenue]"
@@ -288,7 +288,7 @@
   ]
  },
  "wide-a12": {
-  "hash": "8371bc3a72420fa86b6fd218064716d2e71d0d38",
+  "hash": "c7286f800d8b4c1d0dc8e5a78ae784b2b5b9a83a",
   "columns": [
    "[order_id]",
    "[region]"
@@ -305,7 +305,7 @@
   ]
  },
  "wide-a13": {
-  "hash": "6fd2aa6b7a38fbbd8598887c9cd03e4d39435cda",
+  "hash": "e297c0882ae8d00224bb3fbf5f2660c3cb3d1a9e",
   "columns": [
    "[region]",
    "[total_revenue]"
@@ -313,7 +313,7 @@
   "rows": []
  },
  "wide-a14": {
-  "hash": "758bcbe94ed003acd17be24de4b30e02f9e7a3d5",
+  "hash": "c5a1016be1ae2bba71404b6ebe81c0e8e8004d17",
   "columns": [
    "[total_revenue]"
   ],
@@ -324,7 +324,7 @@
   ]
  },
  "wide-a15-1": {
-  "hash": "8994a9535118d8fe1e5c144ad618debc93c89ce6",
+  "hash": "9c9d70104b48b7d6cc82b35093bf2906b3cae023",
   "columns": [
    "[c1]"
   ],
@@ -335,13 +335,30 @@
   ]
  },
  "wide-a15-2": {
-  "hash": "6e9aa54174ff29fa5cdaf899ed2d50aa70d082ea",
+  "hash": "4187d8635ca16cd5300890505dc458f00f0422d8",
   "columns": [
    "[c1]"
   ],
   "rows": [
    [
     0
+   ]
+  ]
+ },
+ "wide-a22": {
+  "hash": "f190b3c903017a10f41adbc76e4f28d41a4ff4be",
+  "columns": [
+   "[region]",
+   "[visit_count]"
+  ],
+  "rows": [
+   [
+    "NORTH",
+    2
+   ],
+   [
+    "WEST",
+    1
    ]
   ]
  }

@@ -582,7 +582,7 @@ function nonBlank(fn) {
     // context transition. A SUMMARIZE cluster is not an explicit date selection:
     // its date portion is replaced there, while external date filters still bound
     // the search. A row-independent expression simply takes the visible dates.
-    if (c.options.duckdbSemantics && args[0].k === 'col' && isDateKey(c.model, col) && ir.freeRows(e).has(row.id)) {
+    if (args[0].k === 'col' && isDateKey(c.model, col) && ir.freeRows(e).has(row.id)) {
       const groups = new Set(env.ctx.filters.map(f => f.group).filter(Boolean));
       if (groups.size) {
         const filters = env.ctx.filters.flatMap(f => {

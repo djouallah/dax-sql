@@ -310,16 +310,18 @@ export function datesInPeriod(c, cal, args, env, ast) {
   const end = pick('max', t => and(ir.op('eq', colOf(t, 2), ir.op('add', sIdx, n)), posOk(t)));
   // A start the table does not hold: back, every date; forward, none (Power BI's answers:
   // adv-fe-cal-datesinperiod-gregorian-months; Microsoft's reference calls the result undefined).
-  // A blank start (the blank row's MAX): the blank date alone (Power BI: adv-fe-cal-iso-rolling-4-weeks-by-week).
+  // A blank start (the blank row's MAX): the calendar's first date alone (Power BI: its sales
+  // on the blank week, adv-fe-cal-iso-rolling-4-weeks-by-week).
   const isBlank = x => ir.fn('isblank', [x], 'bool', { nn: true });
   const given = ir.op('not', isBlank(start));
   const none = and(isBlank(sIdx), given);
-  const blankStart = v => and(isBlank(start), isBlank(v));
+  const first = over(all(c, k, env, [G]), 'min', t => colOf(t, 0), G.type);
+  const blankStart = v => and(isBlank(start), ir.op('eq', v, first));
   const dated = (v, p) => ir.op('or', blankStart(v), and(given, ir.op('not', isBlank(v)), p));
   const back = v => dated(v, ir.op('or', none, and(ir.op('gt', v, end), ir.op('le', v, start))));
   const fwd = v => dated(v, and(ir.op('ge', v, start), ir.op('lt', v, end)));
-  if (n.k === 'lit') return datesWhere(c, k, env, [], r => (n.v < 0 ? back : fwd)(colOf(r, 0)), true);
-  return datesWhere(c, k, env, [], r => ir.kase([[ir.op('lt', n, ir.lit(0)), back(colOf(r, 0))]], fwd(colOf(r, 0)), 'bool'), true);
+  if (n.k === 'lit') return datesWhere(c, k, env, [], r => (n.v < 0 ? back : fwd)(colOf(r, 0)));
+  return datesWhere(c, k, env, [], r => ir.kase([[ir.op('lt', n, ir.lit(0)), back(colOf(r, 0))]], fwd(colOf(r, 0)), 'bool'));
 }
 
 // DATESBETWEEN(calendar, lo, hi): the dates from lo to hi.

@@ -1,0 +1,41 @@
+# dax-sql spec
+
+## What it is
+
+dax-sql compiles a DAX or SQL query over a semantic model to one SQL `SELECT`. The model is
+read from a `.bim`, TMDL, or an [Apache Ossie](https://github.com/apache/ossie) model.
+
+## What it follows
+
+- **Ossie: `apache/ossie` main, nothing else.** Read the `core-spec` on `main` and follow it.
+  Open PRs, forks and branches are not the spec, so wait until a change merges. `OSSIE.commit` in
+  [formats/ossie.js](formats/ossie.js) records the commit dax-sql was last checked against.
+  [ossie.yml](.github/workflows/ossie.yml) lists the `core-spec` commits made since then. Read
+  them, follow them, then move `OSSIE.commit` forward.
+- **Power BI decides the answer.** A query that returns anything other than Power BI's answer is
+  a bug, with no waivers. If a semantic is unclear, write probe queries and run them through
+  the Oracle rather than guessing.
+
+## The mission
+
+Improve conformance with Ossie main: each Ossie feature read, each query answered as Power BI
+answers it. Work on the engines in this order:
+
+1. **DuckDB** comes first. A feature lands here before any other engine gets it.
+2. **T-SQL** (Fabric DWH).
+3. **Polars**.
+4. **DataFusion**, then any other engine.
+
+Each engine is its own dialect. A fix for one engine goes in that engine's dialect, and an engine
+further down the list never holds back an engine above it.
+
+## How progress is measured
+
+- The suite in `conformance/` measures progress: its queries, the goldens from Power BI, and
+  the badges on the README. Nothing else counts toward conformance, and nobody keeps a list of
+  known mismatches.
+- Never edit a query or a golden to make dax-sql pass. Fix the compiler instead.
+- CI is the check. Push your work, read the workflows, and treat `stable` as the commit CI
+  vouches for.
+
+The plan rules are in [AGENTS.md](AGENTS.md), and the design is in [DESIGN.md](DESIGN.md).

@@ -97,9 +97,9 @@ export class TSqlDialect extends Dialect {
   cast(sql, t, from) {
     // (Through FLOAT: a decimal constant's type, DECIMAL(1,1) for -0.5, holds no -1.)
     if (t === 'int' && (from === 'double' || from === 'decimal')) return `CAST(ROUND(CAST(${sql} AS FLOAT), 0) AS BIGINT)`;
-    // A double to a fixed decimal through its exact digits: 0.00015 (0.000149999...) is 0.0001,
-    // as in Power BI, where FLOAT to DECIMAL(19,4) rounds it up (adv-fn-currency-precision).
-    if (t === 'decimal' && from === 'double') return `CAST(CAST(${sql} AS DECIMAL(38,20)) AS DECIMAL(19,4))`;
+    // A double to a fixed decimal as Power BI: ten-thousandths computed as a double, rounded half
+    // away from zero (0.00015 is 1.4999999999999998 of them: 0.0001; 2.00025 is 20002.5: 2.0003).
+    if (t === 'decimal' && from === 'double') return `CAST(CAST(ROUND(CAST(${sql} AS FLOAT) * 10000, 0) AS DECIMAL(38,0)) / 10000 AS DECIMAL(19,4))`;
     return super.cast(sql, t, from);
   }
   // A fixed decimal multiplied as DECIMAL(18,4): two DECIMAL(19,4) make a precision of 39, which

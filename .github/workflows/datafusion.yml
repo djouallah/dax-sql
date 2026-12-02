@@ -78,8 +78,8 @@ jobs:
         run: |
           set +e
           node conformance/runner/run.mjs --adapter "node conformance/engines/dax-sql-datafusion/adapter.mjs ." \
-            --report "$RUNNER_TEMP/datafusion.json" > "$RUNNER_TEMP/run.txt" 2>&1
-          status=$?
+            --report "$RUNNER_TEMP/datafusion.json" 2>&1 | tee "$RUNNER_TEMP/run.txt" | grep --line-buffered -E "answered|crash|timeout|Killed|memory"
+          status=${PIPESTATUS[0]}
           tail -40 "$RUNNER_TEMP/run.txt"
           grep -E ": (timeout|crash)" "$RUNNER_TEMP/run.txt"
           exit $status

@@ -501,9 +501,10 @@ export class Compiler {
         const o = this.model.table(name);
         if (o === t) continue;
         ctx = ctx.remove(c => c.table === o);
-        const ok = o.key && !o.key.expr ? { kind: 'bind', cols: [o.key], val: ir.col(row, o.key) } : null;
+        // (via: the row they come from, which ALLSELECTED putting back its iteration takes off.)
+        const ok = o.key && !o.key.expr ? { kind: 'bind', cols: [o.key], val: ir.col(row, o.key), via: row } : null;
         if (ok) ctx = ctx.add(ok);
-        for (const c of o.columns) if (!c.expr && (!ok || c !== o.key)) ctx = ctx.add({ kind: 'bind', cols: [c], val: ir.col(row, c), implied: ok });
+        for (const c of o.columns) if (!c.expr && (!ok || c !== o.key)) ctx = ctx.add({ kind: 'bind', cols: [c], val: ir.col(row, c), implied: ok, via: row });
       }
       return ctx;
     }
@@ -880,6 +881,10 @@ export class Compiler {
     // values) go with the iteration whose shadow is put back.
     const back = new Set([...by.keys()].map(s => s.row).filter(Boolean));
     if (ctx.filters.some(f => back.has(f.group))) ctx = new Ctx(ctx.filters.filter(f => !back.has(f.group)), ctx.mods);
+    // The one-side rows an iterated model row reached (its expanded table's), with it (Power BI:
+    // adv-ctx-allselected-shadow-filter-all-table).
+    const reached = f => f.via && back.has(f.via) && (!target || f.cols.every(c => target.has?.(c) ?? [...target].includes(c)));
+    if (ctx.filters.some(reached)) ctx = new Ctx(ctx.filters.filter(f => !reached(f)), ctx.mods);
     for (const [s, on] of by) ctx = this.shadowFilter(ctx, s, on);
     return ctx;
   }

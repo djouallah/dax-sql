@@ -85,6 +85,9 @@ export class TSqlDialect extends Dialect {
   nullOf(t) { return t === 'string' ? `CAST(NULL AS ${this.type(t)})` : 'NULL'; }
   literal(v, t) {
     if (v === null) return `CAST(NULL AS ${this.type(t) ?? 'VARCHAR(1)'})`;
+    // A decimal number with a fraction as a FLOAT: 0.1 is a DECIMAL to T-SQL, so 0.1 + 0.2 = 0.3
+    // there, not Power BI's 0.30000000000000004 (iterators-double-point-one-plus-point-two).
+    if (t === 'double' && typeof v === 'number' && !Number.isInteger(v)) { const n = this.num(v); return /e/i.test(n) ? n : `${n}E0`; }
     return super.literal(v, t);
   }
   datetime(v) { return /\d:\d/.test(v) ? `CAST(${this.str(v)} AS DATETIME2(6))` : `CAST(${this.str(v)} AS DATE)`; }

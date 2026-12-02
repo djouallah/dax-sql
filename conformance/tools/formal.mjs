@@ -2,7 +2,7 @@
 // pass, evaluated by the Lean semantics of the plan (formal/Formal/Eval.lean) over tiny tables made
 // for the model, must give the same rows. A pass that changes them is named, with the tables shrunk
 // to the fewest rows that still show it.
-//   - Tables: every table 0 to 3 rows, its values few (NULL, 0, '', duplicates, and the constants
+//   - Tables: every table 0 to 5 rows, its values few (NULL, 0, '', duplicates, and the constants
 //     the query's plan compares with), a key column unique, a relationship's many side its one
 //     side's keys, an orphan or NULL. The first instance has every table empty.
 //   - DAX's operators and functions before `standard` (and any function the plan does not define)
@@ -116,7 +116,7 @@ export function instances(model, count, seed, extra = {}) {
     const tables = {};
     for (const t of model.tables) {
       if (t.dax != null || t.calculationGroup) continue;
-      const cols = stored(t), size = n === 0 ? 0 : pick([0, 1, 2, 2, 3, 3]);
+      const cols = stored(t), size = n === 0 ? 0 : pick([0, 1, 2, 3, 3, 4, 4, 5]);
       const domain = c => [...(DOMAIN[c.type] ?? DOMAIN.variant), ...(extra[c.type] ?? [])];
       const rows = Array.from({ length: size }, () => cols.map(c => {
         const d = domain(c);

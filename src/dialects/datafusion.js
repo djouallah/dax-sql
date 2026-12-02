@@ -29,6 +29,12 @@ export class DataFusionDialect extends PostgresDialect {
   asciiUpper(sql, v) { return typeof v === 'string' ? this.str(v.replace(/[a-z]+/g, m => m.toUpperCase())) : `translate(${sql}, 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')`; }
 
   type(t) { return t === 'string' ? 'VARCHAR' : t === 'double' ? 'DOUBLE' : super.type(t); }
+  // Text to a number or a date: TRY_CAST, DataFusion folding a CASE's untaken branches too
+  // (CAST('abc' AS DOUBLE) fails its optimizer; the plan tests the text itself).
+  cast(sql, t, from) {
+    if (from === 'string' && ['int', 'double', 'decimal', 'datetime', 'date'].includes(t)) return `TRY_CAST(${sql} AS ${this.type(t)})`;
+    return super.cast(sql, t, from);
+  }
 
   // generate_series takes constants only: bounds of a row (CALENDARAUTO's) the steps of a series
   // of constants (SERIES_STEPS at most) that the bounds keep.

@@ -19,7 +19,9 @@ import { financialArgs } from '../functions/financial.js';
 let lets = null;
 let seen = null;   // the scalars of this relation already written (a value read twice is bound the second time)
 function bind(expr, name = 'v') {
-  if (!lets || expr.k === 'ref' || expr.k === 'lit') return expr;
+  // (Not a value that holds DAX's error: IFERROR splits the value from its errors, which a
+  // column bound below would hide.)
+  if (!lets || expr.k === 'ref' || expr.k === 'lit' || holdsError(expr)) return expr;
   const reads = refsIn(expr);
   const layer = 1 + Math.max(0, ...lets.filter(l => reads.has(l.col)).map(l => l.layer));
   const col = P.newCol(name, expr.t ?? 'string', { nn: !!expr.nn });
@@ -425,10 +427,8 @@ const dow = v => call('extract_dow', [v], 'int');   // Sunday 0 .. Saturday 6
 // choose). A value whose errors are in a relation inside it (a subquery) cannot be split: it
 // stays as it is, an error failing the query.
 function tryOf(x) {
-  const outer = [lets, seen];
-  let v;
-  lets = null; seen = null;
-  try { v = L(x.a[0]); } finally { [lets, seen] = outer; }
+  // (Values bound as anywhere else: bind leaves out those that hold an error.)
+  const v = L(x.a[0]);
   const sp = split(v);
   if (x.name === 'iserror') return sp ? sp.err : lit(false, 'bool');
   if (!sp || isFalse(sp.err)) return sp ? sp.v : v;

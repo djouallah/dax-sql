@@ -52,6 +52,8 @@ export class DuckDBDialect extends Dialect {
   // group's first spelling.
   foldText(sql) { return this.asciiUpper(`CAST(${sql} AS VARCHAR)`); }
   firstOf(sql, order) { return `first(${sql} ORDER BY ${order})`; }
+  // A comparison with a NaN operand: true for <>, else false (IEEE's, Power BI's).
+  nanCompare(cmp, xs, ne) { return `(CASE WHEN ${xs.map(v => `isnan(${v})`).join(' OR ')} THEN ${ne ? 'TRUE' : 'FALSE'} ELSE ${cmp} END)`; }
   // A parameter as DuckDB binds one ($1, $name), cast to its type: whatever is bound, the SQL
   // reads it as the value it is compared with.
   param(v, t) { return this.cast(v, t === 'date' ? 'datetime' : t); }

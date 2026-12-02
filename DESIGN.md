@@ -460,6 +460,10 @@ does (`foldText`): `DISTINCT(UNION(ROW("c", "RED"), ROW("c", "red")))` is one ro
 `SEARCH` and
 `CONTAINSSTRING` are without regard to case, as they are defined.
 
+**NaN:** DuckDB orders NaN above every number and equal to itself; a comparison of a computed
+double there is false with NaN (`<>` true), as in Power BI (`nanCompare`). A model column as
+stored is compared as it is.
+
 **One value as a table.** `VALUES(c)` under a bind on `c` is `onerow(v, exists)`, not a scan.
 
 - `EXCEPT` and `INTERSECT` of it are conditions.

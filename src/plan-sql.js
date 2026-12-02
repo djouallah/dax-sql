@@ -12,6 +12,7 @@ import { oldDatesOf, OLD_DATE } from './passes/trim.js';
 
 const EMPTY = new Map();
 const MANY = 'A table of multiple values was supplied where a single value was expected.';
+const nanOps = new Set(['eq', 'ne', 'lt', 'le', 'gt', 'ge']);
 const textComparisons = new Set(['eq', 'ne', 'key', 'in', 'lt', 'le', 'gt', 'ge']), equalities = new Set(['eq', 'ne', 'key', 'in']);
 const lc = s => String(s).toLowerCase();
 // Whether a column of relation r holds a model column's values as stored (read through references
@@ -365,9 +366,15 @@ export class PlanSql {
         call: () => this.call(x.name, A, x.a, x.t),
         true: () => this.d.always, false: () => this.d.never,
       }[x.op]?.();
+      // A comparison of a computed double where NaN orders as a number (nanCompare: DuckDB's NaN
+      // is equal to itself and above every number): with NaN, as Power BI has it (0 / 0 is not
+      // 0 / 0, nor above 0). A constant, or a model column as stored, is no NaN.
+      const nan = this.d.nanCompare && nanOps.has(x.op) && !exact && !pad
+        ? A.filter((_, i) => x.a[i]?.t === 'double' && x.a[i].k !== 'lit' && !(x.a[i].k === 'ref' && x.a[i].col?.lineage)) : [];
+      const s1 = nan.length ? this.d.nanCompare(s0, nan, x.op === 'ne') : s0;
       // And their result as the dialect holds one of its type (result: a quotient that is a fixed
       // decimal, which Polars computes as a double).
-      const s = arith && this.d.result ? this.d.result(s0, x.op, x.t) : s0;
+      const s = arith && this.d.result ? this.d.result(s1, x.op, x.t) : s1;
       if (this.d.boolValues) return s;
       // Where a condition is no value (T-SQL): a condition asked for as a value is one; a
       // boolean value (COALESCE of conditions, a CASE) asked for as a condition is one too.

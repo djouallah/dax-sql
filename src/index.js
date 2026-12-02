@@ -36,7 +36,8 @@
 //   trailingSpaces ({ key, table, column }) => true: the text column holds a value past 32,764
 //                  characters, so it is read cut there, as Direct Lake reads it (its trailing
 //                  spaces kept, as Direct Lake keeps them): its value, length, filters and
-//                  relationships. Others are read as stored. A date column: it holds a date
+//                  relationships; a query's ORDER BY that sorts such a value raises Power BI's
+//                  page-size error. Others are read as stored. A date column: it holds a date
 //                  before 1899-12-30, which Direct Lake does not load, so a statement that reads
 //                  the column raises Power BI's error. trailingSpacesCheck() writes the statement
 //                  that answers it for every text and date column

@@ -8,7 +8,7 @@ import { isCondOp } from './plan.js';
 import { isNum, qualifiedName } from './ir.js';
 import { free, refsOf } from './passes/decorrelate.js';
 import { DaxError } from './errors.js';
-import { oldDatesOf, OLD_DATE } from './passes/trim.js';
+import { oldDatesOf, OLD_DATE, LOAD_TEXT } from './passes/trim.js';
 
 const EMPTY = new Map();
 const MANY = 'A table of multiple values was supplied where a single value was expected.';
@@ -18,6 +18,27 @@ const lc = s => String(s).toLowerCase();
 // Whether a column of relation r holds a model column's values as stored (read through references
 // alone), or may (a relation not traced). Text that a query makes (a constant, a VALUES row, an
 // expression) is not: Power BI groups it as it compares it, whatever the case of its ASCII letters.
+// Whether a column of relation r is a model text column read cut to LOAD_TEXT (trim.js: the
+// column holds a longer value), through references alone.
+function cut(r, c) {
+  switch (r.k) {
+    case 'project': {
+      const i = r.items.find(i => i.col === c);
+      if (!i) return false;
+      const x = i.expr;
+      if (x.k === 'pop' && x.op === 'call' && x.name === 'left' && x.a[1]?.k === 'lit' && x.a[1].v === LOAD_TEXT && x.a[0]?.k === 'ref') return true;
+      return x.k === 'ref' && cut(r.src, x.col);
+    }
+    case 'select': case 'distinct': case 'window': return r.src.cols.includes(c) && cut(r.src, c);
+    case 'aggregate': { const k = r.keys.find(k => k.col === c); return !!k && k.expr.k === 'ref' && cut(r.src, k.expr.col); }
+    case 'join': case 'apply': return r.left.cols.includes(c) ? cut(r.left, c) : r.right.cols.includes(c) && cut(r.right, c);
+    case 'union': { const i = r.cols.indexOf(c); return i >= 0 && r.srcs.some((s, j) => cut(s, r.picks[j][i])); }
+    case 'shared': { const i = r.cols.indexOf(c); return i >= 0 && cut(r.def.rel, r.picks[i]); }
+    default: return false;
+  }
+}
+// Power BI's error sorting such a column's cut value (adv-fe-data-long-text-sort-3).
+const PAGE = 'Memory error: While attempting to store a string, a string was found that was larger than the page size selected. The operation cannot be completed.';
 function stored(r, c) {
   switch (r.k) {
     case 'values': return false;
@@ -115,7 +136,15 @@ export class PlanSql {
     // A value ordered by twice (the query's ORDER BY, then every column for ties) once: the second
     // orders nothing, and T-SQL refuses it.
     const seen = new Set();
-    const order = root.order.map(o => { const x = this.scalar(o.expr, EMPTY); return { x, v: this.sortValue(x, o.expr.t), desc: o.desc }; })
+    const order = root.order.map(o => {
+      let x = this.scalar(o.expr, EMPTY);
+      // A column read cut (it holds a value past LOAD_TEXT): Power BI's error where a cut value is sorted.
+      if (o.expr.k === 'ref' && cut(root.src, o.expr.col)) {
+        const len = this.scalar({ k: 'pop', op: 'call', name: 'length', a: [o.expr], t: 'int', nn: false }, EMPTY);
+        x = `CASE WHEN ${len} >= ${LOAD_TEXT} THEN ${this.d.fn('error', [this.d.str(PAGE)], [])} ELSE ${x} END`;
+      }
+      return { x, v: this.sortValue(x, o.expr.t), desc: o.desc };
+    })
       .filter(({ x }) => !seen.has(x) && seen.add(x));
     if (order.length) sql += ` ORDER BY ${order.map(o => this.orderBy(o.v, o.desc)).join(', ')}`;
     if (root.limit) sql += this.d.limit(root.limit.n, root.limit.offset, root.order.length > 0);

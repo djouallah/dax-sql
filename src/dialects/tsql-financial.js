@@ -218,7 +218,13 @@ const validBond = 'basis IN (0,1,2,3,4) AND freq IN (1,2,4)';
 function interestAndOdd(name, stage) {
   switch (name) {
     case 'PRICEMAT': case 'YIELDMAT': {
-      const frac = (a, b) => `(CASE WHEN basis=1 THEN ${diff(a, b)}/${diff('DATEFROMPARTS(YEAR(issue),1,1)', 'DATEFROMPARTS(YEAR(issue)+1,1,1)')}
+      // Actual/actual: over YEARFRAC's year from issue to settlement (duckdb-financial.js).
+      const days = y => diff(`DATEFROMPARTS(${y},1,1)`, `DATEFROMPARTS(${y}+1,1,1)`);
+      const feb29 = y => `(${days(y)}=366 AND DATEFROMPARTS(${y},2,28) < dt AND DATEADD(day,1,DATEFROMPARTS(${y},2,28)) >= issue)`;
+      const year = `(CASE WHEN YEAR(issue)=YEAR(dt) THEN ${days('YEAR(issue)')}
+        WHEN dt<=DATEADD(year,1,issue) THEN CASE WHEN ${feb29('YEAR(issue)')} OR ${feb29('YEAR(dt)')} THEN 366 ELSE 365 END
+        ELSE ${diff('DATEFROMPARTS(YEAR(issue),1,1)', 'DATEFROMPARTS(YEAR(dt)+1,1,1)')}/(YEAR(dt)-YEAR(issue)+1) END)`;
+      const frac = (a, b) => `(CASE WHEN basis=1 THEN ${diff(a, b)}/${year}
         ELSE ${yearFraction(a, b)} END)`;
       stage(`${frac('issue', 'mat')} AS fim, ${frac('issue', 'dt')} AS fis, ${frac('dt', 'mat')} AS fsm`);
       const valid = 'mat>dt AND dt>=issue AND basis IN (0,1,2,3,4) AND rate>=0';

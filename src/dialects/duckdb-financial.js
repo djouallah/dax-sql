@@ -198,9 +198,15 @@ const validBond = 'basis IN (0,1,2,3,4) AND freq IN (1,2,4)';
 function interestAndOdd(name, stage) {
   switch (name) {
     case 'PRICEMAT': case 'YIELDMAT': {
-      // Actual/actual: the days over the days of issue's year (adv-fn-pricemat, issue in 2007:
-      // 365, though maturity is past February 29, 2008).
-      const frac = (a, b) => `(CASE WHEN basis=1 THEN (${b}-${a})/(make_date(year(issue)+1,1,1)-make_date(year(issue),1,1))
+      // Actual/actual: the days over YEARFRAC's year from issue to settlement: within one year,
+      // 366 when it holds a February 29, else 365; past one, its years' average (Power BI:
+      // adv-fn-pricemat, adv-fn-pricemat-yieldmat-basis1-years).
+      const days = y => `(make_date(${y}+1,1,1)-make_date(${y},1,1))`;
+      const feb29 = y => `(${days(y)}=366 AND make_date(${y},2,29) BETWEEN issue AND dt)`;
+      const year = `(CASE WHEN year(issue)=year(dt) THEN ${days('year(issue)')}
+        WHEN dt<=issue+INTERVAL 1 YEAR THEN CASE WHEN ${feb29('year(issue)')} OR ${feb29('year(dt)')} THEN 366 ELSE 365 END
+        ELSE (make_date(year(dt)+1,1,1)-make_date(year(issue),1,1))/(year(dt)-year(issue)+1) END)`;
+      const frac = (a, b) => `(CASE WHEN basis=1 THEN (${b}-${a})/${year}
         ELSE ${yearFraction(a, b)} END)`;
       stage(`${frac('issue', 'mat')} AS fim, ${frac('issue', 'dt')} AS fis, ${frac('dt', 'mat')} AS fsm`);
       const valid = 'mat>dt AND dt>=issue AND basis IN (0,1,2,3,4) AND rate>=0';

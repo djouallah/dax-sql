@@ -65,6 +65,12 @@ export class PolarsDialect extends PostgresDialect {
   // A number to a fixed decimal as Power BI: ten-thousandths as a double, rounded half away from
   // zero (CURRENCY(1.00005) is 1.0001; Polars' CAST cuts it, its round goes half to even).
   cast(sql, t, from) {
+    // Text to a date or a number: TRY_CAST, Polars computing a CASE's branches no row takes too
+    // (VALUE("abc") parsed as a date fails the query there; the plan tests the text itself).
+    if (from === 'string' && (t === 'datetime' || t === 'date' || t === 'int' || t === 'double' || t === 'decimal')) {
+      const ty = t === 'date' || t === 'datetime' ? 'TIMESTAMP' : this.type(t);
+      return `TRY_CAST(${sql} AS ${ty})`;
+    }
     if (t === 'date') return `CAST(CAST(${sql} AS DATE) AS TIMESTAMP)`;
     // A number to a whole number rounded half away from zero, as DAX (Polars' CAST cuts: EOMONTH by -1.5 months is -2).
     if (t === 'int' && (from === 'double' || from === 'decimal')) return `CAST(SIGN(${sql}) * FLOOR(ABS(${sql}) + 0.5) AS BIGINT)`;

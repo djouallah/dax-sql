@@ -266,13 +266,15 @@ function interestAndOdd(name, stage) {
         `(${price(`(z+${h})`)}-${price('z')})/${h}`, '-freq', NAN));
     }
     case 'ODDLPRICE': case 'ODDLYIELD': {
+      // (A quasi-coupon period at basis 2 its actual days, as at 1: Power BI, adv-fn-oddlprice-long-last.)
+      const normalL = (a, b) => `(CASE WHEN basis IN (1,2) THEN (${b})-(${a}) WHEN basis=3 THEN 365/freq ELSE 360/freq END)`;
       // The quasi-coupon periods from the last coupon to maturity: of each what is before
       // maturity (DC), before settlement (A), from settlement to maturity (DSC).
       stage('CAST(12/nullif(freq,0) AS INTEGER) AS months_step, 100*rate/freq AS cp');
       stage(`list_filter(${periods('lcoup', '1', `${reach('lcoup', 'mat')}+2`)}, lambda q: q.a<mat) AS odd`);
-      stage(`list_sum(list_transform(odd, lambda q: ${span('q.a', 'least(mat,q.b)')}/${normal('q.a', 'q.b')})) AS dc,
-        list_sum(list_transform(odd, lambda q: ${span('q.a', 'least(dt,q.b)')}/${normal('q.a', 'q.b')})) AS acc,
-        list_sum(list_transform(odd, lambda q: ${span('greatest(dt,q.a)', 'least(mat,q.b)')}/${normal('q.a', 'q.b')})) AS dsc`);
+      stage(`list_sum(list_transform(odd, lambda q: ${span('q.a', 'least(mat,q.b)')}/${normalL('q.a', 'q.b')})) AS dc,
+        list_sum(list_transform(odd, lambda q: ${span('q.a', 'least(dt,q.b)')}/${normalL('q.a', 'q.b')})) AS acc,
+        list_sum(list_transform(odd, lambda q: ${span('greatest(dt,q.a)', 'least(mat,q.b)')}/${normalL('q.a', 'q.b')})) AS dsc`);
       const valid = `${validBond} AND mat>dt AND dt>lcoup AND rate>=0 AND redeem>0`;
       if (name === 'ODDLPRICE') return checked(name, `${valid} AND yld>=0`, '(redeem+dc*cp)/(1+dsc*yld/freq)-acc*cp');
       return checked(name, `${valid} AND price>0`, '((redeem+dc*cp)/(price+acc*cp)-1)*freq/dsc');

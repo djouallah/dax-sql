@@ -203,6 +203,8 @@ const shifted = (anchor, k) => `(CASE WHEN ${anchor}=EOMONTH(${anchor}) THEN EOM
   ELSE DATEADD(MONTH, CAST((${k})*months_step AS INT), ${anchor}) END)`;
 // A coupon period's normal length in days, of its start a and end b.
 const normal = (a, b) => `(CASE WHEN basis=1 THEN ${diff(a, b)} WHEN basis=3 THEN 365/freq ELSE 360/freq END)`;
+// ODDL's: at basis 2 too, the period's actual days (duckdb-financial.js).
+const normalL = (a, b) => `(CASE WHEN basis IN (1,2) THEN ${diff(a, b)} WHEN basis=3 THEN 365/freq ELSE 360/freq END)`;
 // Aggregates over the coupon periods q (q.a to q.b) around an anchor coupon, k0 to k1 periods
 // from it, that `where` keeps: a stage's whole SELECT, of [aggregate, expression, name]s.
 const overPeriods = (anchor, k0, k1, where, cols) => `${cols.map(([f, , as], i) => `${f}(fin_c${i}) AS ${as}`).join(', ')}
@@ -282,9 +284,9 @@ function interestAndOdd(name, stage) {
     case 'ODDLPRICE': case 'ODDLYIELD': {
       stage('CAST(12/NULLIF(freq,0) AS INT) AS months_step, 100*rate/freq AS cp');
       stage(overPeriods('lcoup', '1', `${reach('lcoup', 'mat')}+2`, 'q.a<mat', [
-        ['SUM', `${span('q.a', 'LEAST(mat,q.b)')}/${normal('q.a', 'q.b')}`, 'dc'],
-        ['SUM', `${span('q.a', 'LEAST(dt,q.b)')}/${normal('q.a', 'q.b')}`, 'acc'],
-        ['SUM', `${span('GREATEST(dt,q.a)', 'LEAST(mat,q.b)')}/${normal('q.a', 'q.b')}`, 'dsc']]));
+        ['SUM', `${span('q.a', 'LEAST(mat,q.b)')}/${normalL('q.a', 'q.b')}`, 'dc'],
+        ['SUM', `${span('q.a', 'LEAST(dt,q.b)')}/${normalL('q.a', 'q.b')}`, 'acc'],
+        ['SUM', `${span('GREATEST(dt,q.a)', 'LEAST(mat,q.b)')}/${normalL('q.a', 'q.b')}`, 'dsc']]));
       const valid = `${validBond} AND mat>dt AND dt>lcoup AND rate>=0 AND redeem>0`;
       if (name === 'ODDLPRICE') return checked(name, `${valid} AND yld>=0`, '(redeem+dc*cp)/(1+dsc*yld/freq)-acc*cp');
       return checked(name, `${valid} AND price>0`, '((redeem+dc*cp)/(price+acc*cp)-1)*freq/dsc');

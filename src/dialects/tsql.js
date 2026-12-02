@@ -60,6 +60,7 @@ export class TSqlDialect extends Dialect {
   // and a group's first spelling: the least of each one's number (19 digits) before it.
   foldText(sql) { return `TRANSLATE(CAST(${sql} AS VARCHAR(8000)) COLLATE ${BIN}, 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')`; }
   firstOf(sql, order) { return `CASE WHEN COUNT(${sql}) > 0 THEN SUBSTRING(MIN(CASE WHEN ${sql} IS NOT NULL THEN CONCAT(RIGHT(CONCAT(REPLICATE('0', 19), ${order}), 19), CAST(${sql} AS VARCHAR(MAX))) END), 20, 2147483647) END`; }
+  unionText = true;
   rowNumber() { return 'ROW_NUMBER() OVER (ORDER BY (SELECT NULL))'; }
   textSortKey(sql) { return /^\(?\s*NULL\s*\)?$/i.test(String(sql).trim()) ? sql : `CAST(${sql} AS VARCHAR(MAX)) COLLATE ${CI}`; }
   // Text as Power BI compares it equal: its ASCII letters upper (é stays no É), compared exactly.

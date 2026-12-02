@@ -159,7 +159,10 @@ export class PlanSql {
       }
       case 'values': {
         if (!r.rows.length) return `SELECT ${r.cols.map(c => `${this.d.nullOf(c.t)} AS ${cn(c)}`).join(', ')} WHERE ${this.d.never}`;
-        return r.rows.map(row => `SELECT ${row.map((v, i) => `${this.val(v, r.cols[i])} AS ${cn(r.cols[i])}`).join(', ')}`).join(' UNION ALL ');
+        // (Text in one row and a number in another, where the engine makes them one type: each as
+        // text, as in a union.)
+        const mixed = r.cols.map((_, i) => !!this.d.unionText && r.rows.some(row => row[i].t === 'string') && r.rows.some(row => row[i].t !== 'string' && row[i].t !== 'blank' && row[i].v != null));
+        return r.rows.map(row => `SELECT ${row.map((v, i) => `${mixed[i] && v.t !== 'string' && v.v != null ? this.d.text(this.val(v, r.cols[i]), v.t) : this.val(v, r.cols[i])} AS ${cn(r.cols[i])}`).join(', ')}`).join(' UNION ALL ');
       }
       case 'select': return `SELECT * FROM ${read(r)}`;
       case 'project': {
@@ -234,7 +237,12 @@ export class PlanSql {
         if (one(r.right) && r.right.cols.length === 1) return `SELECT *, (${this.rel(r.right)}) AS ${cn(r.right.cols[0])} FROM ${from(r.left, 'l')}`;
         return `SELECT * FROM ${from(r.left, 'l')}${this.d.lateral(this.rel(r.right), this.alias('a'), r.outer)}`;
       }
-      case 'union': return r.srcs.map((s, k) => `SELECT ${r.picks[k].map((c, i) => `${c.t === 'blank' && r.cols[i].t !== 'blank' ? this.d.nullOf(r.cols[i].t) : cn(c)} AS ${cn(r.cols[i])}`).join(', ')} FROM ${from(s, 'u')}`).join(' UNION ALL ');
+      case 'union': {
+        // A column of text in one branch and numbers or dates in another, where the engine makes
+        // it the other's type (unionText: T-SQL takes 'a' as an INT): each value as text.
+        const mixed = r.cols.map((_, i) => !!this.d.unionText && r.picks.some(p => p[i].t === 'string') && r.picks.some(p => p[i].t !== 'string' && p[i].t !== 'blank'));
+        return r.srcs.map((s, k) => `SELECT ${r.picks[k].map((c, i) => `${c.t === 'blank' && r.cols[i].t !== 'blank' ? this.d.nullOf(r.cols[i].t) : mixed[i] && c.t !== 'string' ? this.d.text(cn(c), c.t) : cn(c)} AS ${cn(r.cols[i])}`).join(', ')} FROM ${from(s, 'u')}`).join(' UNION ALL ');
+      }
       case 'window': {
         const part = r.part.length ? `PARTITION BY ${r.part.map(p => this.scalar(p, EMPTY)).join(', ')}` : '';
         const fns = r.fns.map(f => {

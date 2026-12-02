@@ -58,7 +58,16 @@ export class PolarsDialect extends PostgresDialect {
 
   // A date: a TIMESTAMP (a cast to one at midnight), a constant one too.
   type(t) { return t === 'date' ? 'TIMESTAMP' : super.type(t); }
-  cast(sql, t) { return t === 'date' ? `CAST(CAST(${sql} AS DATE) AS TIMESTAMP)` : super.cast(sql, t); }
+  // A number to a fixed decimal as Power BI: ten-thousandths as a double, rounded half away from
+  // zero (CURRENCY(1.00005) is 1.0001; Polars' CAST cuts it, its round goes half to even).
+  cast(sql, t, from) {
+    if (t === 'date') return `CAST(CAST(${sql} AS DATE) AS TIMESTAMP)`;
+    if (t === 'decimal' && (from === 'double' || from === 'decimal')) {
+      const m = `(CAST(${sql} AS DOUBLE PRECISION) * 10000)`;
+      return `CAST(SIGN(${m}) * FLOOR(ABS(${m}) + 0.5) / 10000 AS DECIMAL(19,4))`;
+    }
+    return super.cast(sql, t);
+  }
   datetime(v) { return /\d:\d/.test(v) ? `TIMESTAMP ${this.str(v)}` : `TIMESTAMP ${this.str(`${v} 00:00:00`)}`; }
   blankOf(t) { return t === 'datetime' || t === 'date' ? "TIMESTAMP '1899-12-30 00:00:00'" : super.blankOf(t); }
   // generate_series as a table (its scalar form is a list); dates by a step of n days

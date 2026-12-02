@@ -130,6 +130,7 @@ def cmpV (a b : Value) : Ordering :=
   | .null, _ => .lt
   | _, .null => .gt
   | .bool x, .bool y => if x == y then .eq else if x then .gt else .lt
+  | .int x, .int y => compare x y
   | .str x, .str y => compare (upper x) (upper y)
   | _, _ =>
     match a.toFloat?, b.toFloat? with

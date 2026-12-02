@@ -51,6 +51,10 @@ export class PolarsDialect extends PostgresDialect {
   // Text as Power BI compares it equal (whatever the case of an ASCII letter, but é is no É): a key
   // equal for two texts exactly then, Polars having no TRANSLATE: the text upper, and its letters
   // past ASCII as they are (UPPER raises those too). A constant's computed here.
+  // Text a query makes grouped as Power BI compares it (plan-sql: DISTINCT and GROUP BY), and a
+  // group's first spelling (Polars keeps the rows' order).
+  foldText(sql) { return this.asciiUpper(sql); }
+  firstOf(sql) { return `FIRST(${sql})`; }
   asciiUpper(sql, v) {
     if (typeof v === 'string') return this.str(`${v.toUpperCase()}\u0001${v.replace(/[A-Za-z]/g, '')}`);
     return `(UPPER(${sql}) || CHR(1) || REGEXP_REPLACE(${sql}, '[A-Za-z]', '', 'g'))`;

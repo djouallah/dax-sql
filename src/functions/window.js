@@ -25,7 +25,7 @@ function windowArgs(c, args, env, fn) {
     else if (a.k === 'call' && a.fn === 'PARTITIONBY') partAst = a;
     else if (a.k === 'call' && a.fn === 'MATCHBY') matchAst = a;
     else if (word(a, BLANKS)) blanks = a.name.toLowerCase();
-    else if (env.visual && word(a, ['ROWS', 'COLUMNS'])) {
+    else if (env.visual && (word(a, ['ROWS', 'COLUMNS']) || a.axes)) {
       if (axisName) throw unsupported(`${fn} over more than one axis`);
       axisName = a.name;
     } else if (isReset(a)) {

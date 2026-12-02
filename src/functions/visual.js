@@ -74,13 +74,26 @@ const resetOf = a => {
 // For a window function with no relation in a visual calculation: the relation, its order when
 // the function has no ORDERBY, and its partitions, as expressions on a row of it.
 export function visualWindow(c, env, { axisName, resetAst }) {
-  const vis = env.visual, axis = axisOf(vis, axisName);
+  const vis = env.visual;
   const rel = c.table(vis.rel, env), row = ir.rowOf(rel, 'table');
   const at = n => {
     const i = rel.cols.findIndex(x => lc(x.name) === lc(n));
     if (i < 0) throw semantic(`the visual has no column [${n}]`);
     return ir.col(row, i);
   };
+  // More than one axis (ROWS COLUMNS): the rows at the row's level on each, the other axes'
+  // place kept, in the last axis's order, then the one before it's (the first runs along).
+  const names = axisName ? axisName.split(/\s+/) : [];
+  if (names.length > 1) {
+    if (resetAst) throw unsupported('a reset over more than one axis');
+    const along = names.map(n => axisOf(vis, n));
+    const parts = [];
+    for (const a of vis.axes) if (!along.includes(a)) parts.push(...axisCols(a).map(at));
+    for (const a of along) parts.push(...a.groups.filter(g => g.total).map(g => at(g.total)));
+    const order = [...along].reverse().flatMap(a => a.order.map(o => ({ ast: col(o.col), desc: o.desc, blanks: null })));
+    return { rel, row, parts, order };
+  }
+  const axis = axisOf(vis, axisName);
   const parts = [];
   for (const a of vis.axes) if (a !== axis) parts.push(...axisCols(a).map(at));
   parts.push(...axis.groups.filter(g => g.total).map(g => at(g.total)));
@@ -103,7 +116,7 @@ const only = (fn, env) => {
 };
 // The arguments after a function's own: an axis, blanks and a reset, for its window.
 const rest = (fn, args) => {
-  for (const a of args) if (a.k !== 'empty' && !word(a, ['ROWS', 'COLUMNS', 'DEFAULT', 'FIRST', 'LAST']) && !isReset(a))
+  for (const a of args) if (a.k !== 'empty' && !a.axes && !word(a, ['ROWS', 'COLUMNS', 'DEFAULT', 'FIRST', 'LAST']) && !isReset(a))
     throw semantic(`${fn}: unexpected argument`);
   return args.filter(a => a.k !== 'empty');
 };

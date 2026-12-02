@@ -312,6 +312,9 @@ class Parser {
         }
       }
       if (!t.q && KEYWORDS.has(up)) { this.i--; throw this.err(`unexpected ${t.v}`); }
+      // A visual calculation's axes, more than one: ROWS COLUMNS (the first along the second).
+      const axis = w => w?.t === 'id' && !w.q && (w.v.toUpperCase() === 'ROWS' || w.v.toUpperCase() === 'COLUMNS');
+      if (axis(t) && axis(this.tok)) { const w = this.tok; this.i++; return { k: 'name', name: `${t.v} ${w.v}`, axes: [t.v, w.v], pos }; }
       return { k: 'name', name: t.v, pos };
     }
     this.i--;

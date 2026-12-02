@@ -208,8 +208,9 @@ export class TSqlDialect extends Dialect {
     if (t === 'double' || t === 'decimal') return this.generalNumber(sql, (vals, f) => f(...vals));
     if (t === 'datetime' || t === 'date') return this.bind([sql], sql => {
       const ts = `CAST(${sql} AS DATETIME2(6))`;
-      return `CASE WHEN ${ts} = CAST(CAST(${sql} AS DATE) AS DATETIME2(6)) THEN FORMAT(${ts}, 'M/d/yyyy', 'en-US')
-        WHEN CAST(${sql} AS DATE) = CAST('1899-12-30' AS DATE) THEN FORMAT(${ts}, 'h:mm:ss tt', 'en-US')
+      // (Day zero first: its midnight is 12:00:00 AM, as the common definition has it, passes/text.js.)
+      return `CASE WHEN CAST(${sql} AS DATE) = CAST('1899-12-30' AS DATE) THEN FORMAT(${ts}, 'h:mm:ss tt', 'en-US')
+        WHEN ${ts} = CAST(CAST(${sql} AS DATE) AS DATETIME2(6)) THEN FORMAT(${ts}, 'M/d/yyyy', 'en-US')
         ELSE FORMAT(${ts}, 'M/d/yyyy h:mm:ss tt', 'en-US') END`;
     });
     if (t === 'bool') return `CASE ${sql} WHEN 1 THEN 'TRUE' WHEN 0 THEN 'FALSE' END`;

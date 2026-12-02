@@ -222,7 +222,8 @@ export class PlanSql {
         });
         const o = folded.some(Boolean) ? this.alias('_o') : null;
         if (o) below.push(`${this.d.rowNumber ? this.d.rowNumber() : 'row_number() OVER ()'} AS ${o}`);
-        const sel = [...keys.map((k, i) => `${folded[i] ? this.d.firstOf(k, o) : k} AS ${cn(r.keys[i].col)}`), ...r.aggs.map((a, i) => `${this.aggSql(a, args[i])} AS ${cn(a.col)}`)];
+        const lift = x => { const c = this.alias('x'); below.push(`${x} AS ${c}`); return c; };
+        const sel = [...keys.map((k, i) => `${folded[i] ? this.d.firstOf(k, o) : k} AS ${cn(r.keys[i].col)}`), ...r.aggs.map((a, i) => `${this.aggSql(a, args[i], lift)} AS ${cn(a.col)}`)];
         const src = below.length ? `(SELECT *, ${below.join(', ')} FROM ${read(r.src)}) AS ${this.alias('s')}` : read(r.src);
         const by = keys.map((k, i) => (folded[i] ? this.d.foldText(k) : k));
         return `SELECT ${sel.join(', ')} FROM ${src}${keys.length ? ` GROUP BY ${by.join(', ')}` : ''}`;
@@ -281,7 +282,9 @@ export class PlanSql {
     return this.orderBy(v, o.desc);
   }
 
-  aggSql({ fn, arg, extra }, x = arg ? this.scalar(arg, EMPTY) : null) {
+  // (lift: an order term that holds a subquery as a column of the rows below, where the engine's
+  // aggregates take none, T-SQL's STRING_AGG ... WITHIN GROUP.)
+  aggSql({ fn, arg, extra }, x = arg ? this.scalar(arg, EMPTY) : null, lift = null) {
     // A value of a table of one row (a scalar subquery's): an error over more.
     if (fn === 'single') return `CASE WHEN COUNT(*) > 1 THEN ${this.d.fn('error', [this.d.str(MANY)], [])} ELSE MIN(${x}) END`;
     // The one value of its rows, or none.
@@ -296,7 +299,11 @@ export class PlanSql {
     if (extra.order) {
       // (A value ordered by twice once, as in a query's ORDER BY.)
       const seen = new Set();
-      e.order = extra.order.map(o => { const x = this.scalar(o.expr, EMPTY); return { x, v: this.sortValue(x, o.expr.t), desc: o.desc }; })
+      e.order = extra.order.map(o => {
+        let x = this.scalar(o.expr, EMPTY);
+        if (lift && !this.d.subqueryInAggregate && /\(SELECT\b/i.test(x)) x = lift(x);
+        return { x, v: this.sortValue(x, o.expr.t), desc: o.desc };
+      })
         .filter(({ x }) => !seen.has(x) && seen.add(x)).map(o => this.orderBy(o.v, o.desc));
     }
     // Text's MIN and MAX in its order: DuckDB's the value at the least or greatest sort key; another

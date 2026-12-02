@@ -47,11 +47,16 @@ export class DuckDBDialect extends Dialect {
     // ASCII's symbols in their code points' order, as Power BI sorts them (" leading", "#tag",
     // "$5", "(x)", "@at", "~t": adv-ty-sort-text-punctuation): each as the symbol ICU ranks in
     // its place (ICU's own order: , ; : ! ? . " ( ...).
-    const locale = this.str(culture.replaceAll('-', '_')), text = `translate(lower(CAST(${sql} AS VARCHAR)), ${this.str(SYMBOLS)}, ${this.str(ICU_SYMBOLS)})`;
+    // A text's first 4,096 characters keyed, the rest after as it is: the order of texts that
+    // differ in their first 4,096 is the key's; a key of a 32,764-character text computed at each
+    // comparison is what made RANKX of long texts slow (adv-fe-data-long-text-sort-and-rank).
+    const raw = `CAST(${sql} AS VARCHAR)`;
+    const locale = this.str(culture.replaceAll('-', '_')), text = `translate(lower(left(${raw}, 4096)), ${this.str(SYMBOLS)}, ${this.str(ICU_SYMBOLS)})`;
+    const rest = `CASE WHEN strlen(${raw}) > 4096 THEN '01' || lower(substr(${raw}, 4097)) ELSE '' END`;
     // Word sorting ignores hyphens and apostrophes at the primary level. Prefer the
     // unpunctuated spelling on ties, then distinguish the original spellings.
     // (The text and its word computed once, bound: they are read four times.)
-    return `[[icu_sort_key(dax_w, ${locale}) || '00' || CASE WHEN dax_w = dax_k THEN '0' ELSE '1' END || icu_sort_key(dax_k, ${locale}) FOR dax_w IN [translate(dax_k, '-''', '')]][1] FOR dax_k IN [${text}]][1]`;
+    return `[[icu_sort_key(dax_w, ${locale}) || '00' || CASE WHEN dax_w = dax_k THEN '0' ELSE '1' END || icu_sort_key(dax_k, ${locale}) FOR dax_w IN [translate(dax_k, '-''', '')]][1] FOR dax_k IN [${text}]][1] || ${rest}`;
   }
   // Text with its letters of ASCII upper case, the others as they are (upper() raises them all);
   // a constant's raised here.

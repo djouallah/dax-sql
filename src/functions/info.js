@@ -305,8 +305,9 @@ const viewRelationshipsRows = (cat, c) => cat.relationships.filter(R => R.from &
     SecurityFilteringBehavior: r.security === 'both' ? 'Both' : r.security === 'none' ? 'None' : 'Single', JoinOnDateBehavior: 'DateAndTime',
   });
   const a = side(R.from, r.fromCard), b = side(R.to, r.toCard);
-  // A one-to-one relationship is listed both ways round.
-  return r.fromCard === 'one' && r.toCard === 'one' ? [row(a, b), row(b, a)] : [row(a, b)];
+  // A one-to-one relationship is listed both ways round, from its "to" side first (Power BI's
+  // order: adv-info-view-relationships).
+  return r.fromCard === 'one' && r.toCard === 'one' ? [row(b, a), row(a, b)] : [row(a, b)];
 });
 
 // INFO.FUNCTIONS: the functions this compiler knows.

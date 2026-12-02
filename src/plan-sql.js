@@ -173,9 +173,13 @@ export class PlanSql {
         if (fold) {
           // (The rows numbered as they come: the first of a group the first of the input.)
           const items = r.src.k === 'project' && r.src.items.length ? r.src.items : null, o = this.alias('_o');
-          const inner = items ? `SELECT ${items.map(i => `${this.val(i.expr, i.col)} AS ${cn(i.col)}`).join(', ')}, row_number() OVER () AS ${o} FROM ${read(r.src.src)}` : `SELECT *, row_number() OVER () AS ${o} FROM ${read(r.src)}`;
+          const rn = this.d.rowNumber ? this.d.rowNumber() : 'row_number() OVER ()';
+          const inner = items ? `SELECT ${items.map(i => `${this.val(i.expr, i.col)} AS ${cn(i.col)}`).join(', ')}, ${rn} AS ${o} FROM ${read(r.src.src)}` : `SELECT *, ${rn} AS ${o} FROM ${read(r.src)}`;
           const on = r.cols.map(c => (c.t === 'string' && !stored(r.src, c) ? this.d.foldText(cn(c)) : cn(c)));
-          return `SELECT DISTINCT ON (${on.join(', ')}) ${r.cols.map(cn).join(', ')} FROM (${inner}) AS ${this.alias('s')} ORDER BY ${on.join(', ')}, ${o}`;
+          if (this.d.distinctOn) return this.d.distinctOn(on, r.cols.map(cn), inner, o);
+          // Else each group's first row by its number.
+          const k = this.alias('_k'), s = this.alias('s');
+          return `SELECT ${r.cols.map(cn).join(', ')} FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY ${on.join(', ')} ORDER BY ${o}) AS ${k} FROM (${inner}) AS ${s}) AS ${this.alias('s')} WHERE ${k} = 1`;
         }
         // Over a projection: SELECT DISTINCT of its values.
         if (r.src.k === 'project' && r.src.items.length) return `SELECT DISTINCT ${r.src.items.map(i => `${this.val(i.expr, i.col)} AS ${cn(i.col)}`).join(', ')} FROM ${read(r.src.src)}`;
@@ -214,7 +218,7 @@ export class PlanSql {
           return c;
         });
         const o = folded.some(Boolean) ? this.alias('_o') : null;
-        if (o) below.push(`row_number() OVER () AS ${o}`);
+        if (o) below.push(`${this.d.rowNumber ? this.d.rowNumber() : 'row_number() OVER ()'} AS ${o}`);
         const sel = [...keys.map((k, i) => `${folded[i] ? this.d.firstOf(k, o) : k} AS ${cn(r.keys[i].col)}`), ...r.aggs.map((a, i) => `${this.aggSql(a, args[i])} AS ${cn(a.col)}`)];
         const src = below.length ? `(SELECT *, ${below.join(', ')} FROM ${read(r.src)}) AS ${this.alias('s')}` : read(r.src);
         const by = keys.map((k, i) => (folded[i] ? this.d.foldText(k) : k));

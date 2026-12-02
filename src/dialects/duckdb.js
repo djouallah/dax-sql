@@ -60,6 +60,7 @@ export class DuckDBDialect extends Dialect {
   // group's first spelling.
   foldText(sql) { return this.asciiUpper(`CAST(${sql} AS VARCHAR)`); }
   firstOf(sql, order) { return `first(${sql} ORDER BY ${order})`; }
+  distinctOn(on, cols, inner, order) { return `SELECT DISTINCT ON (${on.join(', ')}) ${cols.join(', ')} FROM (${inner}) AS dax_d ORDER BY ${on.join(', ')}, ${order}`; }
   // A comparison with a NaN operand: true for <>, else false (IEEE's, Power BI's).
   nanCompare(cmp, xs, ne) { return `(CASE WHEN ${xs.map(v => `isnan(${v})`).join(' OR ')} THEN ${ne ? 'TRUE' : 'FALSE'} ELSE ${cmp} END)`; }
   // A parameter as DuckDB binds one ($1, $name), cast to its type: whatever is bound, the SQL

@@ -131,7 +131,9 @@ export function formatNumber(d, x, spec, t, locale) {
     const minus = `(-${v})`, negSec = neg ?? pos;
     const z = section(d, zero ?? pos, vt === 'int' ? 'CAST(0 AS BIGINT)' : 'CAST(0 AS FLOAT)', vt, sep);
     const negText = `CASE WHEN ${roundsToZero(d, negSec, minus, vt)} THEN ${z} ELSE ${neg ? section(d, negSec, minus, vt, sep) : `CONCAT('-', ${section(d, negSec, minus, vt, sep)})`} END`;
-    return `CASE WHEN ${v} IS NULL THEN '' WHEN ${v} > 0 THEN ${section(d, pos, v, vt, sep)} WHEN ${v} = 0 THEN ${z} ELSE ${negText} END`;
+    // (A positive value that rounds to zero takes the zero section too: FORMAT(0.004, "0.00;;z") is z.)
+    const posText = zero ? `CASE WHEN ${roundsToZero(d, pos, v, vt)} THEN ${z} ELSE ${section(d, pos, v, vt, sep)} END` : section(d, pos, v, vt, sep);
+    return `CASE WHEN ${v} IS NULL THEN '' WHEN ${v} > 0 THEN ${posText} WHEN ${v} = 0 THEN ${z} ELSE ${negText} END`;
   });
 }
 

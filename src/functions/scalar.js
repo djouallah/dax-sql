@@ -366,7 +366,7 @@ function randBetween(c, args, env) {
   const none = { ...ir.fn('error', [ir.lit("An argument of function 'RANDBETWEEN' has the wrong data type or the result is too large or too small", 'string')], 'int'), escapes: true };
   return ir.kase([[ir.op('gt', lo, hi), none]], ir.fn('dax_randbetween', [lo, hi], 'int', { strict: true }), 'int');
 }
-function error(c, args, env) { return ir.fn('error', [s(c, args[0], env)], 'variant'); }
+function error(c, args, env) { return ir.fn('error', [s(c, args[0], env)], 'blank'); }
 // A value DAX's function has no result for (a square root of a negative number, a logarithm
 // of 0): its error, where SQL would give NaN or infinity.
 function guard(name, bad, v) {

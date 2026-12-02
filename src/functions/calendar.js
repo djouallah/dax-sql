@@ -211,7 +211,9 @@ function moved(c, k, env, unit, n, extension, truncation, G, vis) {
   const out = [main];
   // The blank row visible (its period before the first, at place 0): the members of the period
   // n away (Power BI: the blank week a week on is the first week, adv-fe-cal-iso-dateadd-week-forward).
-  if (c.blankRowRels(k.cal.table).length) {
+  // (Moved back, or not at all, the blank row's period lands on none: a constant n of 1 or more
+  // only.)
+  if (c.blankRowRels(k.cal.table).length && !(n.k === 'lit' && typeof n.v === 'number' && n.v < 1)) {
     const bv = ir.values(k.cal.table, k.ctx, [G], (t, x) => c.scan(t, x), true), bvr = ir.rowOf(bv, 'table');
     const seen = ir.exists(ir.filter(bv, bvr, ir.fn('isblank', [colOf(bvr, 0)], 'bool', { nn: true })));
     const br = ir.rowOf(mx, 'table');

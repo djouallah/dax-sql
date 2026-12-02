@@ -202,6 +202,18 @@ const cond = (op, a) => pop(op, a, 'bool', true);
 const call = (name, a, t, nn = false) => pop('call', a, t, nn, { name });
 // DAX's runtime error: the query fails with the message.
 const error = (msg, t) => call('error', [lit(msg, 'string')], t);
+// A constant text as Power BI holds it (UTF-16 units), through LEFT, RIGHT and MID of constants;
+// else undefined.
+function utf16Of(x) {
+  if (x?.k === 'lit') return typeof x.v === 'string' ? x.v : undefined;
+  if (x?.k !== 'pop' || x.op !== 'call' || !x.a.slice(1).every(v => v.k === 'lit' && Number.isInteger(v.v))) return undefined;
+  const s = utf16Of(x.a[0]), [n, m] = x.a.slice(1).map(v => v.v);
+  if (s === undefined || n < 0 || m < 0) return undefined;
+  if (x.name === 'left') return s.slice(0, n);
+  if (x.name === 'right') return n ? s.slice(-n) : '';
+  if (x.name === 'substring' && n >= 1) return s.substr(n - 1, m);
+  return undefined;
+}
 const MANY = 'A table of multiple values was supplied where a single value was expected.';
 const FIXED = 'DAX: the result of a conversion or arithmetic operation is too large or too small for a fixed decimal number';
 const cast = (x, to) => pop('cast', [x], to, x.nn, { to });
@@ -267,8 +279,8 @@ function op(x, pred) {
   switch (x.op) {
     case 'add': case 'sub': {
       const name = x.op;
-      if (isDate(l.t) && isNum(r.t)) return r.t === 'int' ? call('add_days', [l, name === 'sub' ? pop('neg', [r], 'int') : r], l.t) : fromSerial(pop(name, [serial(l), r], 'double'));
-      if (name === 'add' && isNum(l.t) && isDate(r.t)) return l.t === 'int' ? call('add_days', [r, l], r.t) : fromSerial(pop('add', [l, serial(r)], 'double'));
+      if (isDate(l.t) && isNum(r.t)) return r.t === 'int' ? call('add_days', [l, name === 'sub' ? pop('neg', [r], 'int') : r], l.t) : fromSerial(serialOp(name, serial(l), r));
+      if (name === 'add' && isNum(l.t) && isDate(r.t)) return l.t === 'int' ? call('add_days', [r, l], r.t) : fromSerial(serialOp('add', l, serial(r)));
       // A blank date less a date (or a date less a blank one): the blank is day zero; a blank
       // less a blank is blank.
       if (name === 'sub' && isDate(l.t) && isDate(r.t) && !(l.nn && r.nn)) {
@@ -407,12 +419,23 @@ const halfAway = v => pop('mul', [call('sign', [v], 'double'), call('floor', [po
 // A date and time as days since day zero (1899-12-30), with the fraction; and back.
 const Z0 = lit('1899-12-30 00:00:00', 'datetime');
 const MICRO = lit(86400000000, 'int');
-const serial = v => pop('div', [call('date_diff_microsecond', [Z0, v], 'int'), MICRO], 'double');
+// (Of a constant date or date and time: its serial number, here.)
+const DAY0 = Date.UTC(1899, 11, 30);
+const litMs = v => (v.k === 'lit' && typeof v.v === 'string' && /^\d{4}-\d\d-\d\d( \d\d:\d\d:\d\d)?$/.test(v.v) ? Date.parse(`${v.v.length === 10 ? `${v.v}T00:00:00` : v.v.replace(' ', 'T')}Z`) : NaN);
+const serial = v => (Number.isFinite(litMs(v)) ? lit(((litMs(v) - DAY0) * 1000) / 86400000000, 'double') : pop('div', [call('date_diff_microsecond', [Z0, v], 'int'), MICRO], 'double'));
+// Arithmetic of serial numbers, of two constants here.
+const serialOp = (name, a, b) => (a.k === 'lit' && b.k === 'lit' && typeof a.v === 'number' && typeof b.v === 'number'
+  ? lit(name === 'add' ? a.v + b.v : a.v - b.v, 'double') : pop(name, [a, b], 'double'));
 // A date's serial number, keeping a blank one blank.
-const serialOf = v => serial(v.t === 'date' ? cast(v, 'datetime') : v);
+const serialOf = v => serial(v.t === 'date' && !Number.isFinite(litMs(v)) ? cast(v, 'datetime') : v);
 // Before day zero, a serial number's whole part counts days back and its fraction the time
 // forward (OLE dates: -1.5 is 1899-12-29 12:00): 2 * trunc(n) - n days from day zero.
 const fromSerial = n => {
+  // (A constant of whole seconds, from day zero on: the date and time, here.)
+  if (n.k === 'lit' && typeof n.v === 'number' && n.v >= 0) {
+    const us = Math.round(n.v * 86400000000);
+    if (us % 1000000 === 0 && us < 2958466 * 86400000000) return lit(new Date(DAY0 + us / 1000).toISOString().slice(0, 19).replace('T', ' '), 'datetime');
+  }
   const days = n.k === 'lit' && typeof n.v === 'number' && n.v >= 0 ? n
     : caseOf([[cond('lt', [n, int(0)]), pop('sub', [pop('mul', [int(2), call('trunc', [n], 'double')], 'double'), n], 'double')]], n, 'double');
   return call('add_microseconds', [Z0, cast(call('round', [pop('mul', [days, MICRO], 'double'), int(0)], 'double'), 'int')], 'datetime');
@@ -748,7 +771,13 @@ function fn(x) {
       return caseOf([[cond('isnull', [T(0)]), lit(false, 'bool')]], found, 'bool');
     }
     // UNICODE: named, as an engine's own function of a character's code (any character) is.
-    case 'unicode': return P.defined('unicode', [T(0)], DEF.codePoint(T(0)));
+    // (A constant text cut in UTF-16 units, as Power BI cuts it, starting with half of a character
+    // outside the basic plane: DAX's error, UNICODE(LEFT("😀a", 1)), adv-ty-unicode-surrogates.)
+    case 'unicode': {
+      const s = utf16Of(a[0]), u = s?.charCodeAt(0);
+      if (u >= 0xD800 && u <= 0xDFFF && !(u <= 0xDBFF && s.charCodeAt(1) >= 0xDC00 && s.charCodeAt(1) <= 0xDFFF)) return error("DAX: UNICODE: half of a character", x.t);
+      return P.defined('unicode', [T(0)], DEF.codePoint(T(0)));
+    }
     // FIND(text, within, start, notfound), and SEARCH without regard to case.
     case 'find': case 'search': {
       // (SEARCH's ø is an o: Power BI's SEARCH("O", "København") is 2, its Ō no O: adv-ty-search-unicode-columns.)

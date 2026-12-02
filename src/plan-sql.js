@@ -51,6 +51,55 @@ function stored(r, c) {
     default: return true;
   }
 }
+// The texts a column of relation r can hold, where they are a few constants (a CASE's, a VALUES
+// row's, a union's branches'): a Set, or null where not known.
+function texts(r, c, n = { left: 64 }) {
+  if (--n.left < 0) return null;
+  switch (r.k) {
+    case 'values': { const i = r.cols.indexOf(c); return i < 0 ? null : textsOf(r.rows.map(row => row[i]), null, n); }
+    case 'project': { const i = r.items.find(i => i.col === c); return i ? textsOf([i.expr], r.src, n) : texts(r.src, c, n); }
+    case 'select': case 'distinct': case 'window': return r.src.cols.includes(c) ? texts(r.src, c, n) : null;
+    case 'aggregate': { const k = r.keys.find(k => k.col === c); return k ? textsOf([k.expr], r.src, n) : null; }
+    case 'join': case 'apply': return r.left.cols.includes(c) ? texts(r.left, c, n) : r.right.cols.includes(c) ? texts(r.right, c, n) : null;
+    case 'union': { const i = r.cols.indexOf(c); return i < 0 ? null : unionOf(r.srcs.map((s, j) => texts(s, r.picks[j][i], n))); }
+    case 'shared': { const i = r.cols.indexOf(c); return i < 0 ? null : texts(r.def.rel, r.picks[i], n); }
+    default: return null;
+  }
+}
+function unionOf(sets) { if (sets.some(s => !s)) return null; const out = new Set(); for (const s of sets) for (const v of s) out.add(v); return out; }
+function textsOf(xs, src, n) {
+  return unionOf(xs.map(x => {
+    if (!x || --n.left < 0) return null;
+    if (x.k === 'lit') return x.v == null || typeof x.v === 'string' ? new Set([x.v ?? null]) : null;
+    if (x.k === 'case') return textsOf([...x.w.map(w => w[1]), x.e ?? { k: 'lit', v: null }], src, n);
+    if (x.k === 'ref') return src ? texts(src, x.col, n) : null;
+    return null;
+  }));
+}
+// Whether text of column c (of r) needs no folding to group as Power BI does: a model column's
+// values as stored, or a few constants no two of which differ in the case of an ASCII letter alone.
+// (unfoldedExpr: an expression's over the rows of src.)
+function unfolded(r, c) { return stored(r, c) || distinctFolds(texts(r, c)); }
+function unfoldedExpr(x, src) { return x.k === 'ref' ? unfolded(src, x.col) : distinctFolds(textsOf([x], src, { left: 64 })); }
+function distinctFolds(s) {
+  if (!s) return false;
+  const f = new Set([...s].map(v => (v == null ? v : v.replace(/[a-z]+/g, m => m.toUpperCase()))));
+  return f.size === s.size;
+}
+// Whether a scalar is no NaN: built of finite constants, model columns as stored, date
+// differences and parts, by +, - and * (and / by a constant not 0). (No NaN guard on it.)
+function finite(x) {
+  if (!x) return false;
+  if (x.k === 'lit') return x.v == null || typeof x.v !== 'number' || Number.isFinite(x.v);
+  if (x.k === 'ref') return !!x.col?.lineage;
+  if (x.k === 'case') return x.w.every(w => finite(w[1])) && (x.e == null || finite(x.e));
+  if (x.k !== 'pop') return false;
+  if (x.op === 'add' || x.op === 'sub' || x.op === 'mul' || x.op === 'neg' || x.op === 'coalesce') return x.a.every(finite);
+  if (x.op === 'div') return finite(x.a[0]) && x.a[1]?.k === 'lit' && typeof x.a[1].v === 'number' && x.a[1].v !== 0;
+  if (x.op === 'cast') return x.a[0].t !== 'double' && x.a[0].t !== 'string' ? true : finite(x.a[0]);
+  if (x.op === 'call') return /^(date_diff_|extract_|length$)/.test(x.name);
+  return false;
+}
 const isQuery = s => /\bSELECT\b/i.test(s ?? '');
 // A partition's schemaName as the names it is a path of: a catalog's schema ("lh"."dbo", or lh.dbo
 // from an Ossie source named in full) is two. Split at the dots outside "quotes", a quoted part
@@ -209,13 +258,13 @@ export class PlanSql {
       case 'distinct': {
         // Text a query makes, where the dialect folds it (foldText): one row for its spellings of
         // one value (DISTINCT ON its folded text), the first kept, as Power BI keeps it.
-        const fold = this.d.foldText && r.cols.some(c => c.t === 'string' && !stored(r.src, c));
+        const fold = this.d.foldText && r.cols.some(c => c.t === 'string' && !unfolded(r.src, c));
         if (fold) {
           // (The rows numbered as they come: the first of a group the first of the input.)
           const items = r.src.k === 'project' && r.src.items.length ? r.src.items : null, o = this.alias('_o');
           const rn = this.d.rowNumber ? this.d.rowNumber() : 'row_number() OVER ()';
           const inner = items ? `SELECT ${items.map(i => `${this.val(i.expr, i.col)} AS ${cn(i.col)}`).join(', ')}, ${rn} AS ${o} FROM ${read(r.src.src)}` : `SELECT *, ${rn} AS ${o} FROM ${read(r.src)}`;
-          const on = r.cols.map(c => (c.t === 'string' && !stored(r.src, c) ? this.d.foldText(cn(c)) : cn(c)));
+          const on = r.cols.map(c => (c.t === 'string' && !unfolded(r.src, c) ? this.d.foldText(cn(c)) : cn(c)));
           if (this.d.distinctOn) return this.d.distinctOn(on, r.cols.map(cn), inner, o);
           // Else each group's first row by its number.
           const k = this.alias('_k'), s = this.alias('s');
@@ -246,10 +295,14 @@ export class PlanSql {
         const keys = r.keys.map(k => this.scalar(k.expr, EMPTY));
         // A key of text a query makes, where the dialect folds it: grouped by its folded text, its
         // first spelling the group's (as DISTINCT's).
-        const folded = r.keys.map(k => !!this.d.foldText && k.expr.t === 'string' && !(k.expr.k === 'ref' && stored(r.src, k.expr.col)));
+        const folded = r.keys.map(k => !!this.d.foldText && k.expr.t === 'string' && !unfoldedExpr(k.expr, r.src));
         // An argument that holds a subquery (a value bound once, FIXED's on T-SQL), where the
         // engine's aggregates take none: a column of the rows below, which the aggregate reads.
         const below = [];
+        // (A text's sort key of the rows' own columns, compared in an argument (RANKX's count of
+        // the texts before a row's): a column below, each row's computed once, not at each pair.)
+        const local = new Set(r.src.cols), saved = this.keyLift, alias = p => this.alias(p);
+        this.keyLift = this.d.textSortKey ? { local, seen: new Map(), lift(k) { if (!this.seen.has(k)) { const c = alias('x'); below.push(`${k} AS ${c}`); this.seen.set(k, c); } return this.seen.get(k); } } : null;
         const args = r.aggs.map(a => {
           const x = a.arg ? this.scalar(a.arg, EMPTY) : null;
           if (x == null || this.d.subqueryInAggregate || !/\(SELECT\b/i.test(x)) return x;
@@ -257,6 +310,7 @@ export class PlanSql {
           below.push(`${x} AS ${c}`);
           return c;
         });
+        this.keyLift = saved;
         // A key that holds a subquery, where the engine groups by none (T-SQL): a column below too.
         for (let i = 0; i < keys.length; i++) if (!this.d.subqueryInAggregate && /\(SELECT\b/i.test(keys[i])) { const c = this.alias('x'); below.push(`${keys[i]} AS ${c}`); keys[i] = c; }
         const o = folded.some(Boolean) ? this.alias('_o') : null;
@@ -274,8 +328,17 @@ export class PlanSql {
         // value apart from a lateral join's: DuckDB's of a LASTNONBLANK took 522 million rows as a
         // lateral join, a million so). A table for each row: a lateral join.
         const one = x => (x.k === 'aggregate' && !x.keys.length) || (x.k === 'project' && one(x.src));
-        if (one(r.right) && r.right.cols.length === 1) return `SELECT *, (${this.rel(r.right)}) AS ${cn(r.right.cols[0])} FROM ${from(r.left, 'l')}`;
-        return `SELECT * FROM ${from(r.left, 'l')}${this.d.lateral(this.rel(r.right), this.alias('a'), r.outer)}`;
+        // (A text's sort key of the left's columns compared in the right: a column of the left,
+        // each left row's computed once, not at each row of the right.)
+        const lifted = [], saved = this.outerLift, alias = p => this.alias(p);
+        this.outerLift = this.d.textSortKey ? { local: new Set(r.left.cols), seen: new Map(), lift(k) { if (!this.seen.has(k)) { const c = alias('x'); lifted.push(`${k} AS ${c}`); this.seen.set(k, c); } return this.seen.get(k); } } : null;
+        let right;
+        try { right = this.rel(r.right); } finally { this.outerLift = saved; }
+        const left = lifted.length ? `(SELECT *, ${lifted.join(', ')} FROM ${from(r.left, 's')}) AS ${this.alias('l')}` : from(r.left, 'l');
+        // (The left's columns named where it has lifted ones: the relation's columns alone.)
+        const lcols = lifted.length ? r.left.cols.map(cn).join(', ') : '*';
+        if (one(r.right) && r.right.cols.length === 1) return `SELECT ${lcols}, (${right}) AS ${cn(r.right.cols[0])} FROM ${left}`;
+        return `SELECT ${lifted.length ? r.cols.map(cn).join(', ') : '*'} FROM ${left}${this.d.lateral(right, this.alias('a'), r.outer)}`;
       }
       case 'union': {
         // A column of text in one branch and numbers or dates in another, where the engine makes
@@ -400,8 +463,17 @@ export class PlanSql {
         const letterless = v => v.k === 'lit' && typeof v.v === 'string' && !/[A-Za-z]/.test(v.v);
         if (equalities.has(x.op) && x.op !== 'key' && x.a.slice(1).every(letterless)) { /* compared as they are */ }
         else if (equalities.has(x.op)) for (let i = 0; i < A.length; i++) A[i] = this.d.asciiUpper(duck && i === 0 && !plain ? `CAST(${A[i]} AS VARCHAR)` : A[i], x.a[i].k === 'lit' ? x.a[i].v : undefined);
+
         // Before and after as text sorts (MIN and MAX's order): "Łukasz" after "Lyon", before "Müller".
-        else if (this.d.textSortKey) for (let i = 0; i < A.length; i++) A[i] = this.sortValue(A[i], 'string');
+        else if (this.d.textSortKey) for (let i = 0; i < A.length; i++) {
+          A[i] = this.sortValue(A[i], 'string');
+          const L = this.keyLift ?? { local: new Set() }, f = (this.keyLift || this.outerLift) && x.a[i].k !== 'lit' && refsOf(x.a[i]);
+          const O = this.outerLift;
+          if (f && f.size && !/SELECT/i.test(A[i])) {
+            if ([...f].every(c => L.local.has(c))) A[i] = L.lift(A[i]);
+            else if (O && [...f].every(c => O.local.has(c))) A[i] = O.lift(A[i]);
+          }
+        }
         else A[0] = plain ? `(${A[0]} COLLATE NOCASE)` : `(CAST(${A[0]} AS VARCHAR) COLLATE NOCASE)`;
       }
       const [a, b] = A;
@@ -437,7 +509,7 @@ export class PlanSql {
       // only, a column or a small expression: a long one written twice doubles the SQL of the
       // definitions that compare their own doubles, a date's serial number.)
       const nan = this.d.nanCompare && nanOps.has(x.op) && !exact && !pad
-        ? A.filter((s, i) => x.a[i]?.t === 'double' && x.a[i].k !== 'lit' && !(x.a[i].k === 'ref' && x.a[i].col?.lineage) && s.length <= 160) : [];
+        ? A.filter((s, i) => x.a[i]?.t === 'double' && x.a[i].k !== 'lit' && !finite(x.a[i]) && s.length <= 160) : [];
       const s1 = nan.length ? this.d.nanCompare(s0, nan, x.op === 'ne') : s0;
       // And their result as the dialect holds one of its type (result: a quotient that is a fixed
       // decimal, which Polars computes as a double).

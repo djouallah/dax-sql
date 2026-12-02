@@ -56,11 +56,18 @@ export class DuckDBDialect extends Dialect {
     // Word sorting ignores hyphens and apostrophes at the primary level. Prefer the
     // unpunctuated spelling on ties, then distinguish the original spellings.
     // (The text and its word computed once, bound: they are read four times.)
+    if (process.env.OLDKEY) { const k = `translate(lower(left(${raw}, 4096)), ${this.str(SYMBOLS)}, ${this.str(ICU_SYMBOLS)})`, w = `translate(${k}, '-''', '')`; return `(icu_sort_key(${w}, ${locale}) || '00' || CASE WHEN ${w} = ${k} THEN '0' ELSE '1' END || icu_sort_key(${k}, ${locale}) || ${rest})`; }
     return `[[icu_sort_key(dax_w, ${locale}) || '00' || CASE WHEN dax_w = dax_k THEN '0' ELSE '1' END || icu_sort_key(dax_k, ${locale}) FOR dax_w IN [translate(dax_k, '-''', '')]][1] FOR dax_k IN [${text}]][1] || ${rest}`;
   }
   // Text with its letters of ASCII upper case, the others as they are (upper() raises them all);
   // a constant's raised here.
-  asciiUpper(sql, v) { return typeof v === 'string' ? this.str(v.replace(/[a-z]+/g, m => m.toUpperCase())) : `translate(${sql}, 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')`; }
+  // (Text of ASCII alone, as many bytes as characters, by upper(): translate() takes 350 ns a row,
+  // a second over TPC-DS SF1's store sales. A long expression, written once, by translate().)
+  asciiUpper(sql, v) {
+    if (typeof v === 'string') return this.str(v.replace(/[a-z]+/g, m => m.toUpperCase()));
+    const t = `translate(${sql}, 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')`;
+    return sql.length > 160 ? t : `CASE WHEN strlen(${sql}) = length(${sql}) THEN upper(${sql}) ELSE ${t} END`;
+  }
   // Text grouped as Power BI compares it (DISTINCT and GROUP BY of text a query makes), and a
   // group's first spelling.
   valuesList = true;

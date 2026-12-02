@@ -170,6 +170,8 @@ def daxTruth : Value → Bool
   | .num f => f != 0
   | _ => false
 
+def nonZero (n : Nat) : Value := if n == 0 then .null else .int n
+
 def sumVals (vs : List Value) : Value :=
   match vs with
   | [] => .null
@@ -374,7 +376,9 @@ partial def evalDaxFn (c : Ctx) (row : Row) (x : Json) : Value :=
      | none => .null)
   | _ => standIn c.seed ("fn:" ++ name) (jstr x "t") (jbool x "strict") (jbool x "nn") vs
 
-/-- An aggregate over a group's rows. -/
+/-- An aggregate over a group's rows. DAX's are as `standard` defines them (plainAggregates); one
+it leaves to the engine (a percentile, MEDIAN) is uninterpreted, a function of the values that are
+not blank (DAX's aggregates skip blanks). -/
 partial def evalAgg (c : Ctx) (env : Row) (a : Json) (rows : List Row) : Value :=
   let fn := jstr a "fn"
   let arg := jget a "arg"
@@ -398,6 +402,22 @@ partial def evalAgg (c : Ctx) (env : Row) (a : Json) (rows : List Row) : Value :
     | "max" => minVals nn .gt
     | "single" => if rows.length > 1 then .err "DAX: a table of many rows where one value is expected" else minVals nn .lt
     | "onlyone" => if rows.length == 1 then minVals nn .lt else .null
+    | "count0" => .int nn.length
+    | "count" => nonZero nn.length
+    | "countrows" => nonZero rows.length
+    | "ordered_sum" => sumVals nn
+    | "countblank" => nonZero (xs.filter (fun v => v.isNull || (match v with | .str "" => true | _ => false))).length
+    | "dcount0" | "dcountnb" | "dcount" | "hasone" =>
+      if jstr arg "k" == "fn" && jstr arg "name" == "row" then
+        standIn c.seed ("agg:" ++ fn) (jstr a "t") false false [.str (",".intercalate (sortBy (fun p q => decide (p < q)) (xs.map canon)))]
+      else
+        let d := (dedupVals nn).length
+        let b := if xs.any Value.isNull then 1 else 0
+        (match fn with
+         | "dcount0" => .int d
+         | "dcountnb" => nonZero d
+         | "dcount" => .int (d + b)
+         | _ => .bool (d + b == 1))
     | "string_agg" | "concat" =>
       let terms := (jarr a "order").map termOf
       let keyed : List (List Value × Value) := (rows.zip xs).map (fun (rv : Row × Value) => (terms.map (fun (tm : Term) => evalS c (rv.1 ++ env) tm.e), rv.2))
@@ -409,8 +429,8 @@ partial def evalAgg (c : Ctx) (env : Row) (a : Json) (rows : List Row) : Value :
       let parts := (sorted.filter (fun p => !p.2.isNull)).map (fun p => text p.2)
       if parts.isEmpty then .null else .str (delim.intercalate parts)
     | _ =>
-      let sorted := sortBy (fun p q => decide (p < q)) (xs.map canon)
-      standIn c.seed ("agg:" ++ fn) (jstr a "t") false false [.str (",".intercalate sorted), .int rows.length]
+      let sorted := sortBy (fun p q => decide (p < q)) (nn.map canon)
+      standIn c.seed ("agg:" ++ fn) (jstr a "t") false false [.str (",".intercalate sorted)]
 
 /-- A window function's value at each row of its partition `ps` (row `i` of the input). -/
 partial def evalWin (c : Ctx) (env : Row) (f : Json) (ps : List (Nat × Row)) (i : Nat) (row : Row) : Except String Value := do

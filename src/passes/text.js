@@ -293,7 +293,11 @@ export function definitions(bind) {
     const negSec = neg ?? pos, minus = bind(pop('neg', [v], vt), 'fneg');
     const negZero = !hasDigits(negSec) ? lit(false, 'bool') : negSec.sci ? eq(minus, zeroOf) : rounded(negSec, minus, vt).zero;
     const negText = caseOf([[negZero, z]], neg ? section(negSec, minus, vt) : cat(S('-'), section(negSec, minus, vt)), 'string');
-    return caseOf([[cond('isnull', [v]), S('')], [gt(v, zeroOf), section(pos, v, vt)], [eq(v, zeroOf), z]], negText, 'string');
+    // A positive value that rounds to zero takes the zero section too, where there is one
+    // (FORMAT(0.004, "0.00;(0.00);z") is z: adv-ty-format-sections).
+    const posZero = !zero || !hasDigits(pos) ? lit(false, 'bool') : pos.sci ? eq(v, zeroOf) : rounded(pos, v, vt).zero;
+    const posText = zero ? caseOf([[posZero, z]], section(pos, v, vt), 'string') : section(pos, v, vt);
+    return caseOf([[cond('isnull', [v]), S('')], [gt(v, zeroOf), posText], [eq(v, zeroOf), z]], negText, 'string');
   }
 
   // --- FORMAT of a date ---

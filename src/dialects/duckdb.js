@@ -58,6 +58,7 @@ export class DuckDBDialect extends Dialect {
   asciiUpper(sql, v) { return typeof v === 'string' ? this.str(v.replace(/[a-z]+/g, m => m.toUpperCase())) : `translate(${sql}, 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')`; }
   // Text grouped as Power BI compares it (DISTINCT and GROUP BY of text a query makes), and a
   // group's first spelling.
+  valuesList = true;
   foldText(sql) { return this.asciiUpper(`CAST(${sql} AS VARCHAR)`); }
   firstOf(sql, order) { return `first(${sql} ORDER BY ${order})`; }
   distinctOn(on, cols, inner, order) { return `SELECT DISTINCT ON (${on.join(', ')}) ${cols.join(', ')} FROM (${inner}) AS dax_d ORDER BY ${on.join(', ')}, ${order}`; }

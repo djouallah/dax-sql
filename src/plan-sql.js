@@ -193,7 +193,13 @@ export class PlanSql {
         // (Text in one row and a number in another, where the engine makes them one type: each as
         // text, as in a union.)
         const mixed = r.cols.map((_, i) => !!this.d.unionText && r.rows.some(row => row[i].t === 'string') && r.rows.some(row => row[i].t !== 'string' && row[i].t !== 'blank' && row[i].v != null));
-        return r.rows.map(row => `SELECT ${row.map((v, i) => `${mixed[i] && v.t !== 'string' && v.v != null ? this.d.text(this.val(v, r.cols[i]), v.t) : this.val(v, r.cols[i])} AS ${cn(r.cols[i])}`).join(', ')}`).join(' UNION ALL ');
+        const cell = (v, i) => (mixed[i] && v.t !== 'string' && v.v != null ? this.d.text(this.val(v, r.cols[i]), v.t) : this.val(v, r.cols[i]));
+        // Many rows, where the engine has a VALUES list (valuesList: DuckDB): one, not a UNION ALL of
+        // a SELECT each (INFO.FUNCTIONS' 459 rows under a filter: 300 ms to 14 ms).
+        if (this.d.valuesList && r.rows.length >= 32 && r.cols.length) {
+          return `SELECT * FROM (VALUES ${r.rows.map(row => `(${row.map(cell).join(', ')})`).join(', ')}) AS ${this.alias('v')}(${r.cols.map(cn).join(', ')})`;
+        }
+        return r.rows.map(row => `SELECT ${row.map((v, i) => `${cell(v, i)} AS ${cn(r.cols[i])}`).join(', ')}`).join(' UNION ALL ');
       }
       case 'select': return `SELECT * FROM ${read(r)}`;
       case 'project': {

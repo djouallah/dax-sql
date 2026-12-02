@@ -327,7 +327,10 @@ export class PlanSql {
       // Arithmetic's operands as the dialect reads them of the result's type (operand: an engine
       // that keeps a decimal times a double a decimal, Polars, casts it).
       const arith = x.op === 'add' || x.op === 'sub' || x.op === 'mul' || x.op === 'div';
-      const A = x.a.map(v => this.scalar(v, scope, logic)).map((s, i) => (arith && this.d.operand ? this.d.operand(s, x.a[i].t, x.t) : s));
+      // A blank of no type in arithmetic (BLANK() + 1) as a blank of the result's type: an
+      // untyped NULL is text on T-SQL, which no arithmetic takes.
+      const typed = x.op === 'neg' ? (isNum(x.t) ? x.t : 'double') : (arith || x.op === 'coalesce') && isNum(x.t) ? x.t : null;
+      const A = x.a.map(v => (typed && v.k === 'lit' && v.v == null && !isNum(v.t) ? this.d.literal(null, typed) : this.scalar(v, scope, logic))).map((s, i) => (arith && this.d.operand ? this.d.operand(s, x.a[i].t, x.t) : s));
       // A blank member's projected NULL can have an inferred integer SQL type even for a text key.
       // (T-SQL: equalities folded so, its database's collation aside; its order is the collation's.)
       const duck = this.d.name === 'duckdb';

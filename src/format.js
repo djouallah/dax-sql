@@ -39,19 +39,19 @@ const DATE_NAMES = {
 // FORMAT's cultures other than en-US (its third argument): the separators Power BI writes
 // numbers with, and the named formats that differ from en-US's, as patterns (.NET's culture
 // data: its short and long date and long time, and its currency). `names`: how day and month
-// names are written (en: as en-US; intl: the culture's; ja: a month's name as en-US, Power BI's
-// answer, the others not known). What is not here is refused.
+// names are written (en: as en-US; intl: the culture's; ja: as en-US, Power BI's answers:
+// adv-ty-format-ja-names). What is not here is refused.
 const CULTURES = {
   'en-GB': { decimal: '.', group: ',', names: 'en', currency: '£#,##0.00;-£#,##0.00',
     dates: { 'short date': 'dd/mm/yyyy', 'long date': 'dd mmmm yyyy', 'long time': 'hh:nn:ss' } },
   'en-IN': { decimal: '.', group: ',', names: 'en' },
-  'fr-FR': { decimal: ',', group: ' ', names: 'intl',
+  'fr-FR': { decimal: ',', group: ' ', names: 'intl', currency: '#,##0.00 €;-#,##0.00 €',
     dates: { 'short date': 'dd/mm/yyyy', 'long date': 'dddd d mmmm yyyy', 'long time': 'hh:nn:ss' } },
   'fr-CH': { decimal: ',', group: ' ', names: 'intl' },
   'de-DE': { decimal: ',', group: '.', names: 'intl', currency: '#,##0.00 €;-#,##0.00 €',
     dates: { 'short date': 'dd.mm.yyyy', 'long date': 'dddd, d. mmmm yyyy', 'long time': 'hh:nn:ss' } },
   'de-CH': { decimal: '.', group: '’', names: 'intl' },
-  'es-ES': { decimal: ',', group: '.', names: 'intl',
+  'es-ES': { decimal: ',', group: '.', names: 'intl', currency: '#,##0.00 €;-#,##0.00 €',
     dates: { 'short date': 'dd/mm/yyyy', 'long date': 'dddd, d "de" mmmm "de" yyyy', 'long time': 'h:nn:ss' } },
   'ja-JP': { decimal: '.', group: ',', names: 'ja', currency: '¥#,##0;-¥#,##0',
     dates: { 'short date': 'yyyy/mm/dd', 'long date': 'yyyy"年"m"月"d"日"', 'long time': 'h:nn:ss' } },

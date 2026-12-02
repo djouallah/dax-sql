@@ -253,8 +253,6 @@ function formatValue(x, fmt, cul, duck, cultures = duck) {
   if (cul) fmt = culturePattern(fmt, cul);
   const spec = isDate ? dateFormat(fmt) : numberFormat(fmt);
   if (!isDate && !duck && fracDigits(spec) > 22) throw unsupported('FORMAT with more than 22 decimal places');
-  if (cul && isDate && cul.names === 'ja' && spec.some(t => ['ddd', 'dddd', 'mmm'].includes(t.t)))
-    throw unsupported(`FORMAT of day names and short month names in ${cul.name}`);
   if (cul && isDate && !cul.dates && spec.some(t => ['c', 'ddddd', 'dddddd'].includes(t.t))) throw unsupported(`FORMAT of a General Date in ${cul.name}`);
   // Written as en-US: the same separators and names, no General Date (or General Number) of its own.
   const asUs = !cul || (cul.decimal === '.' && cul.group === ',' && cul.names !== 'intl'

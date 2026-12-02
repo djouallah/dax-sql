@@ -215,7 +215,8 @@ export function definitions(bind) {
   function rounded(sec, a, t) {
     const m = bind(scaled(sec, a), 'fs'), n = sec.nFrac;
     // A whole number: its digits, n zeros after the point.
-    if (isWhole(sec, t)) return { int: str(m), frac: S('0'.repeat(n)), zero: eq(m, I(0)) };
+    // (A percent's is a double, 100 times the whole number: written as the whole number it is.)
+    if (isWhole(sec, t)) return { int: str(sec.pct ? cast(m, 'int') : m), frac: S('0'.repeat(n)), zero: eq(m, I(0)) };
     const { M, ex } = digits15(m);
     if (!sec.sci) {
       const k = bind(add(sub(ex, I(14)), I(n)), 'fk');

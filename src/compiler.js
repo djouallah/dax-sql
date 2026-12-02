@@ -584,7 +584,7 @@ export class Compiler {
       case 'in': return this.inOp(ast, env);
       case 'call': {
         const x = this.call(ast, env);
-        return this.options.duckdbSemantics && ast.fn === 'IF' && x.k === 'case' && x.t === 'double'
+        return ast.fn === 'IF' && x.k === 'case' && x.t === 'double'
           && [...x.w.map(([, v]) => v), x.e].some(v => v.t === 'decimal') ? { ...x, branchArithmetic: true } : x;
       }
       case 'table': return this.single(this.table(ast, env));

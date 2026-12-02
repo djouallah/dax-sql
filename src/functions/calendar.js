@@ -298,10 +298,10 @@ export function datesInPeriod(c, cal, args, env, ast) {
     ? ir.kase([[ir.op('eq', sLast, ir.lit(1)), ir.op('eq', colOf(t, 3), colOf(t, 4))]], same(t), 'bool')
     : same(t);
   const end = pick('max', t => and(ir.op('eq', colOf(t, 2), ir.op('add', sIdx, n)), posOk(t)));
-  // A start the table does not hold: every date (Power BI's answers; Microsoft's reference calls
-  // the result undefined).
+  // A start the table does not hold: back, every date; forward, none (Power BI's answers:
+  // adv-fe-cal-datesinperiod-gregorian-months; Microsoft's reference calls the result undefined).
   const none = ir.fn('isblank', [sIdx], 'bool', { nn: true });
-  const back = v => ir.op('or', none, and(ir.op('gt', v, end), ir.op('le', v, start))), fwd = v => ir.op('or', none, and(ir.op('ge', v, start), ir.op('lt', v, end)));
+  const back = v => ir.op('or', none, and(ir.op('gt', v, end), ir.op('le', v, start))), fwd = v => and(ir.op('ge', v, start), ir.op('lt', v, end));
   if (n.k === 'lit') return datesWhere(c, k, env, [], r => (n.v < 0 ? back : fwd)(colOf(r, 0)));
   return datesWhere(c, k, env, [], r => ir.kase([[ir.op('lt', n, ir.lit(0)), back(colOf(r, 0))]], fwd(colOf(r, 0)), 'bool'));
 }

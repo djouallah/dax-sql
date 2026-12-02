@@ -310,7 +310,7 @@ const summary = [
 ].join('\n');
 console.log(summary);
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary + '\n');
-if (opt('report')) writeFileSync(opt('report'), JSON.stringify({ seed: SEED, tally, failures: failures.map(({ planBefore, planAfter, ...f }) => f) }, null, 1));
+if (opt('report')) writeFileSync(opt('report'), JSON.stringify({ seed: SEED, tally, failures: failures.map(({ planBefore, planAfter, ...f }) => f), survivors: [...killed].filter(([, v]) => !v).map(([k]) => k) }, null, 1));
 if (opt('out')) {
   mkdirSync(opt('out'), { recursive: true });
   failures.forEach((f, i) => writeFileSync(join(opt('out'), `${f.model}-${f.query.replace(/\//g, '-')}-${i}.json`),

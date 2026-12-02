@@ -120,7 +120,7 @@ export class Lowerer {
     const b = this.fromRendered(inner, table.cols);
     const scope = new Map([[row.id, b.res]]);
     const keys = order.map(o => this.scalar(o.expr, scope, b));
-    if (start.length) b.where.push(startAt(keys, order, start.map(v => this.scalar(v, scope, b)), start, this.options.duckdbSemantics));
+    if (start.length) b.where.push(startAt(keys, order, start.map(v => this.scalar(v, scope, b)), start, true));
     const by = typeof this.options.castOutput === 'object' ? this.options.castOutput : null;
     const cast = this.options.castOutput !== false;
     const items = outCols.map((c, i) => ({

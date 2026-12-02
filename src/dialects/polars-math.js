@@ -3,8 +3,13 @@
 const d = x => `CAST(${x} AS DOUBLE PRECISION)`;
 const whole = x => `CAST(SIGN(${d(x)}) * FLOOR(ABS(${d(x)}) + 0.5) AS BIGINT)`;
 
+const LANCZOS = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059,
+  12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+// log-gamma of x >= 1 (the arguments here: a count plus one).
+const lgamma = x => `(0.91893853320467274 + ((${x}) - 0.5) * LN((${x}) + 6.5) - ((${x}) + 6.5) + LN(${LANCZOS[0]}${LANCZOS.slice(1).map((c, i) => ` + ${c} / ((${x}) - 1 + ${i + 1})`).join('')}))`;
+
 export const POLARS_MATH = new Set(['SIN', 'COS', 'TAN', 'ASIN', 'ACOS', 'ATAN', 'COT', 'ACOT', 'SINH', 'COSH', 'TANH',
-  'ASINH', 'ACOSH', 'ATANH', 'COTH', 'ACOTH', 'DEGREES', 'RADIANS', 'SQRTPI', 'BITAND', 'BITOR', 'BITXOR', 'UNICHAR', 'YEARFRAC']);
+  'ASINH', 'ACOSH', 'ATANH', 'COTH', 'ACOTH', 'DEGREES', 'RADIANS', 'SQRTPI', 'BITAND', 'BITOR', 'BITXOR', 'UNICHAR', 'YEARFRAC', 'COMBIN', 'COMBINA', 'PERMUT']);
 
 export function polarsMath(name, [x, y, z]) {
   const f = name.slice(4), v = d(x);
@@ -27,6 +32,15 @@ export function polarsMath(name, [x, y, z]) {
     case 'bitor': return `BIT_OR(${whole(x)}, ${whole(y)})`;
     case 'bitxor': return `XOR(${whole(x)}, ${whole(y)})`;
     case 'yearfrac': return polarsYearfrac([x, y, z]);
+    // COMBIN, COMBINA, PERMUT of whole numbers (rounded), by log-gamma (Lanczos's, tsql-statistical.js);
+    // their arguments no answer has: NaN.
+    case 'combin': case 'combina': case 'permut': {
+      const n = `CAST(${whole(x)} AS DOUBLE PRECISION)`, k = `CAST(${whole(y)} AS DOUBLE PRECISION)`;
+      const total = f === 'combina' ? `(${n} + ${k} - 1)` : n;
+      const lg = `${lgamma(`${total} + 1`)} - ${lgamma(`${total} - ${k} + 1`)}${f === 'permut' ? '' : ` - ${lgamma(`${k} + 1`)}`}`;
+      return `CASE WHEN ${n} < 0 OR ${k} < 0 OR (${k} <> 0 AND ${total} < ${k}) THEN CAST('NaN' AS DOUBLE PRECISION) WHEN ${k} = 0 THEN 1.0
+        ELSE ROUND(EXP(${lg}), 0) END`;
+    }
   }
   return undefined;
 }

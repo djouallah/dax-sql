@@ -17,11 +17,12 @@ import { financialArgs } from '../functions/financial.js';
 // relation whose scalars read it (one projection for each depth of them); where no relation is
 // in hand (a join's condition, a row of constants), written where it is read.
 let lets = null;
+let inTry = 0;      // inside IFERROR or ISERROR: a value that holds an error not bound (they split it)
 let seen = null;   // the scalars of this relation already written (a value read twice is bound the second time)
 function bind(expr, name = 'v') {
   // (Not a value that holds DAX's error: IFERROR splits the value from its errors, which a
   // column bound below would hide.)
-  if (!lets || expr.k === 'ref' || expr.k === 'lit' || holdsError(expr)) return expr;
+  if (!lets || expr.k === 'ref' || expr.k === 'lit' || (inTry && holdsError(expr))) return expr;
   const reads = refsIn(expr);
   const layer = 1 + Math.max(0, ...lets.filter(l => reads.has(l.col)).map(l => l.layer));
   const col = P.newCol(name, expr.t ?? 'string', { nn: !!expr.nn });
@@ -427,8 +428,16 @@ const dow = v => call('extract_dow', [v], 'int');   // Sunday 0 .. Saturday 6
 // choose). A value whose errors are in a relation inside it (a subquery) cannot be split: it
 // stays as it is, an error failing the query.
 function tryOf(x) {
-  // (Values bound as anywhere else: bind leaves out those that hold an error.)
-  const v = L(x.a[0]);
+  // (Values bound as anywhere else, bind leaving out those that hold an error; a value read twice
+  // not bound again here: its error, if any, IFERROR splits.)
+  // (A value of two kinds not: written as text, its binds stack projections that a later pass
+  // reads through, each doubling it: test/errors.test.js.)
+  const outer = [lets, seen];
+  let v;
+  if (x.t === 'variant' || x.a[0].t === 'variant') lets = null;
+  seen = null;
+  inTry++;
+  try { v = L(x.a[0]); } finally { [lets, seen] = outer; inTry--; }
   const sp = split(v);
   if (x.name === 'iserror') return sp ? sp.err : lit(false, 'bool');
   if (!sp || isFalse(sp.err)) return sp ? sp.v : v;
@@ -438,11 +447,15 @@ const FALSE = lit(false, 'bool'), TRUE = lit(true, 'bool');
 const isFalse = e => e.k === 'lit' && e.v === false;
 const orElse = (a, b) => (isFalse(a) ? b : isFalse(b) ? a : cond('or', [a, b]));
 const isError = e => e?.k === 'pop' && e.op === 'call' && e.name === 'error';
+// (Each node's answer kept: bind asks of every value it binds, and they share their parts.)
+const ERRORS = new WeakMap();
 function holdsError(e, met = new Set()) {
   if (!e || typeof e !== 'object' || met.has(e)) return false;
+  if (ERRORS.has(e)) return ERRORS.get(e);
   met.add(e);
-  if (isError(e)) return true;
-  return Object.values(e).some(v => holdsError(v, met));
+  const r = isError(e) || Object.values(e).some(v => holdsError(v, met));
+  ERRORS.set(e, r);
+  return r;
 }
 function split(e) {
   if (!e || typeof e !== 'object' || e.k === 'lit' || e.k === 'ref') return { v: e, err: FALSE };

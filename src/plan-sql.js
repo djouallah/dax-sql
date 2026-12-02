@@ -220,6 +220,8 @@ export class PlanSql {
           below.push(`${x} AS ${c}`);
           return c;
         });
+        // A key that holds a subquery, where the engine groups by none (T-SQL): a column below too.
+        for (let i = 0; i < keys.length; i++) if (!this.d.subqueryInAggregate && /\(SELECT\b/i.test(keys[i])) { const c = this.alias('x'); below.push(`${keys[i]} AS ${c}`); keys[i] = c; }
         const o = folded.some(Boolean) ? this.alias('_o') : null;
         if (o) below.push(`${this.d.rowNumber ? this.d.rowNumber() : 'row_number() OVER ()'} AS ${o}`);
         const lift = x => { const c = this.alias('x'); below.push(`${x} AS ${c}`); return c; };

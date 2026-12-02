@@ -42,7 +42,10 @@ export class PostgresDialect extends Dialect {
   // A constant is computed when the query is planned, in a branch never taken too: the message
   // is read under random(), which is not.
   // (Through text: no integer casts to a date.)
-  err(msg, t = 'double') { return `CAST(CAST(CAST(CASE WHEN random() < 2 THEN ${msg} END AS INTEGER) AS TEXT) AS ${this.type(t)})`; }
+  err(msg, t = 'double') {
+    const e = `CAST(CAST(CASE WHEN random() < 2 THEN ${msg} END AS INTEGER) AS TEXT)`;
+    return this.type(t) ? `CAST(${e} AS ${this.type(t)})` : e;
+  }
 
   // A division by zero is infinity (or NaN), as on DuckDB, not an error.
   div(a, b) {

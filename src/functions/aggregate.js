@@ -322,7 +322,7 @@ function rankX(c, args, env) {
   if (!(args[2] && args[2].k !== 'empty') && !ir.freeRows(over.arg).has(row.id)) return ir.lit(1);
   const subtotal = hierarchyRank(c, args, env, over);
   if (subtotal) return subtotal;
-  const arg = same(over.arg);
+  const arg = same(c.sortGuard(over.arg));
   const value = same(args[2] && args[2].k !== 'empty' ? c.scalar(args[2], env) : c.scalar(args[1], env));
   const desc = isDesc(args[3], true);
   const dense = args[4] && args[4].k === 'name' && args[4].name.toUpperCase() === 'DENSE';

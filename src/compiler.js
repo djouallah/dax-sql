@@ -23,6 +23,7 @@ import * as ir from './ir.js';
 import { dateLit, rowsTable } from './ir.js';
 import { SCALAR, TABLE, MODIFIERS, minArgs, maxArgs } from './functions/index.js';
 import { visualTable } from './functions/visual.js';
+import { paddedOf, LOAD_TEXT } from './passes/trim.js';
 
 const lc = s => String(s).toLowerCase();
 // A column a table function named Table[Column] (ir.qualifiedName), named so.
@@ -464,6 +465,18 @@ export class Compiler {
 
   // An iterator's row context. The iteration is also a shadow filter context on the columns it
   // iterates (those with a lineage): their values as iterated, what ALLSELECTED restores.
+  // A value a sort compares (TOPN's order, RANKX's): of a text column read cut (the column holds
+  // a value past LOAD_TEXT: the trailingSpaces option), Power BI's error at a cut value
+  // (adv-fe-data-long-text-topn-all, -sort-and-rank).
+  cutText(x) {
+    if (x.k !== 'col' || x.t !== 'string') return false;
+    const m = typeof x.ref === 'number' ? x.row.cols[x.ref]?.lineage : x.ref;
+    this.padded ??= paddedOf(this.options) ?? (() => false);
+    return !!m && this.padded(m);
+  }
+  pageError() { return ir.fn('error', [ir.lit('Memory error: While attempting to store a string, a string was found that was larger than the page size selected. The operation cannot be completed.', 'string')], 'blank'); }
+  isCut(x) { return ir.op('ge', ir.fn('len', [x], 'int'), ir.lit(LOAD_TEXT)); }
+  sortGuard(x) { return this.cutText(x) ? ir.kase([[this.isCut(x), this.pageError()]], x, 'string') : x; }
   iter(env, row) {
     const cols = new Set(row.cols.map(c => c.lineage).filter(Boolean));
     const shadows = cols.size && row.src ? [...env.shadows, { cols, src: row.src, ctx: env.ctx, row }] : env.shadows;

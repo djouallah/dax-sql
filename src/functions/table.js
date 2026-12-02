@@ -292,6 +292,15 @@ function topN(c, args, env) {
   for (let i = 2; i < args.length; i += 2) order.push({ expr: c.scalar(args[i], inner), desc: isDesc(args[i + 1], true) });
   // No order: N of its rows, any (here those first by every column, so N and no ties).
   if (!order.length) src.cols.forEach((_, i) => order.push({ expr: ir.col(row, i), desc: false }));
+  // Ordered by a text column read cut (trailingSpaces): Power BI's page-size error where a cut
+  // value is compared with another row (adv-fe-data-long-text-topn-all; one row alone answers).
+  const cut = order.filter(o => c.cutText(o.expr));
+  if (cut.length) {
+    const r1 = ir.rowOf(src), r2 = ir.rowOf(src);
+    const anyCut = ir.agg('max', src, r1, ir.kase([[cut.map(o => c.isCut(ir.col(r1, o.expr.ref))).reduce((a, b) => ir.op('or', a, b)), ir.lit(1)]], ir.BLANK, 'int'), 'int');
+    const rows = ir.agg('countrows', src, r2, null, 'int');
+    n = ir.kase([[ir.op('and', ir.op('eq', anyCut, ir.lit(1)), ir.op('gt', rows, ir.lit(1))), c.pageError()]], n, n.t);
+  }
   return { k: 'topn', src, row, n, order, cols: src.cols, base: src.base };
 }
 

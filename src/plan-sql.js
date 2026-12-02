@@ -389,7 +389,11 @@ export class PlanSql {
         const plain = x.a[0].k === 'lit' || x.a[0].k === 'ref' && x.a.every(v => v.k === 'ref');
         // Equal as Power BI has text equal: whatever the case of a letter of ASCII, but é is no É
         // ("ünïcorn" is no "Ünïcorn", "black" is "Black"): each side with its ASCII letters upper.
-        if (equalities.has(x.op)) for (let i = 0; i < A.length; i++) A[i] = this.d.asciiUpper(duck && i === 0 && !plain ? `CAST(${A[i]} AS VARCHAR)` : A[i], x.a[i].k === 'lit' ? x.a[i].v : undefined);
+        // (Against constants of no ASCII letter alone ('', '0', '|'): as they are, the same answer:
+        // a text with a letter is none of them either way.)
+        const letterless = v => v.k === 'lit' && typeof v.v === 'string' && !/[A-Za-z]/.test(v.v);
+        if (equalities.has(x.op) && x.op !== 'key' && x.a.slice(1).every(letterless)) { /* compared as they are */ }
+        else if (equalities.has(x.op)) for (let i = 0; i < A.length; i++) A[i] = this.d.asciiUpper(duck && i === 0 && !plain ? `CAST(${A[i]} AS VARCHAR)` : A[i], x.a[i].k === 'lit' ? x.a[i].v : undefined);
         // Before and after as text sorts (MIN and MAX's order): "Łukasz" after "Lyon", before "Müller".
         else if (this.d.textSortKey) for (let i = 0; i < A.length; i++) A[i] = this.sortValue(A[i], 'string');
         else A[0] = plain ? `(${A[0]} COLLATE NOCASE)` : `(CAST(${A[0]} AS VARCHAR) COLLATE NOCASE)`;
@@ -423,9 +427,11 @@ export class PlanSql {
       }[x.op]?.();
       // A comparison of a computed double where NaN orders as a number (nanCompare: DuckDB's NaN
       // is equal to itself and above every number): with NaN, as Power BI has it (0 / 0 is not
-      // 0 / 0, nor above 0). A constant, or a model column as stored, is no NaN.
+      // 0 / 0, nor above 0). A constant, or a model column as stored, is no NaN. (A short operand
+      // only, a column or a small expression: a long one written twice doubles the SQL of the
+      // definitions that compare their own doubles, a date's serial number.)
       const nan = this.d.nanCompare && nanOps.has(x.op) && !exact && !pad
-        ? A.filter((_, i) => x.a[i]?.t === 'double' && x.a[i].k !== 'lit' && !(x.a[i].k === 'ref' && x.a[i].col?.lineage)) : [];
+        ? A.filter((s, i) => x.a[i]?.t === 'double' && x.a[i].k !== 'lit' && !(x.a[i].k === 'ref' && x.a[i].col?.lineage) && s.length <= 160) : [];
       const s1 = nan.length ? this.d.nanCompare(s0, nan, x.op === 'ne') : s0;
       // And their result as the dialect holds one of its type (result: a quotient that is a fixed
       // decimal, which Polars computes as a double).

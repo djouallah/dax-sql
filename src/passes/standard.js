@@ -796,7 +796,12 @@ function fn(x) {
     // A time is a date and time on day zero; hours, minutes and seconds past a day carry, the
     // day they make dropped.
     case 'time': {
-      const secs = pop('add', [pop('add', [pop('mul', [cast(p, 'int'), int(3600)], 'int'), pop('mul', [cast(q, 'int'), int(60)], 'int')], 'int'), cast(s, 'double')], 'double');
+      // Of whole-number constants (no part past 32,767): the time itself, here.
+      if ([p, q, s].every(a => a.k === 'lit' && Number.isInteger(a.v) && a.v >= 0 && a.v <= 32767)) {
+        const t = ((p.v * 3600 + q.v * 60 + s.v) % 86400 + 86400) % 86400, two = n => String(n).padStart(2, '0');
+        return lit(`1899-12-30 ${two(Math.floor(t / 3600))}:${two(Math.floor(t / 60) % 60)}:${two(t % 60)}`, 'datetime');
+      }
+      const secs =pop('add', [pop('add', [pop('mul', [cast(p, 'int'), int(3600)], 'int'), pop('mul', [cast(q, 'int'), int(60)], 'int')], 'int'), cast(s, 'double')], 'double');
       const day = pop('sub', [secs, pop('mul', [lit(86400, 'int'), call('floor', [pop('div', [secs, lit(86400, 'int')], 'double')], 'double')], 'double')], 'double');
       const v = fromSerial(pop('div', [day, lit(86400, 'int')], 'double'));
       // A part past 32,767 is DAX's error (TIME(0, 0, 86399) raises; TIME(25, 0, 0) is 1:00).

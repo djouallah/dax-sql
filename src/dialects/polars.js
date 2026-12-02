@@ -105,7 +105,7 @@ export class PolarsDialect extends PostgresDialect {
     if (name === 'fact') return this.factTable(a[0]);
     // TRIM of spaces alone (Polars' TRIM takes a tab, U+3000 too), runs of them inside one; LEN in
     // UTF-16 units, as DAX counts (a character past U+FFFF is two).
-    if (name === 'trim') return `TRIM(BOTH ' ' FROM ${a[0]})`;
+    if (name === 'trim_ends') return `TRIM(BOTH ' ' FROM ${a[0]})`;
     if (name === 'len') return `(length(${a[0]}) + length(regexp_replace(${a[0]}, '[^\\x{10000}-\\x{10FFFF}]', '', 'g')))`;
     if (name === 'utcnow' || name === 'utctoday') throw unsupported(`${name.toUpperCase()} on Polars (no function of it in its SQL)`);
     // PostgreSQL's functions of a date that give a DATE: a TIMESTAMP.

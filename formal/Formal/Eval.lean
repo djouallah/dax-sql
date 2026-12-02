@@ -3,6 +3,7 @@ The plan's meaning: a plan (its JSON, conformance/tools/formal.mjs) evaluated ov
 The relations run the operators of Core.lean. The scalars:
 
 - the plan's own operators (`pop`) with NULL as SQL has it;
+- an aggregate over no rows: the value the plan holds it has (`none`: passes/decorrelate.js);
 - DAX's operators (`op`) and functions (`fn`), there before `standard`, mostly uninterpreted: a
   function of their name and arguments made up from the instance's seed (`standIn`). A pass that
   does not rewrite them keeps the answer whatever they mean. DAX's logic (&&, ||, NOT), its
@@ -378,6 +379,8 @@ partial def evalAgg (c : Ctx) (env : Row) (a : Json) (rows : List Row) : Value :
   let fn := jstr a "fn"
   let arg := jget a "arg"
   let xs := if jnull arg then [] else rows.map (fun r => evalS c (r ++ env) arg)
+  let ifNone := jget a "none"
+  if rows.isEmpty && !jnull ifNone then valueOf (jstr ifNone "t") (jget ifNone "v") else
   match firstErr xs with
   | some e => e
   | none =>

@@ -38,9 +38,9 @@ function chainBase(r) {
 }
 // The aggregates whose value over no rows is a blank (as over a group's rows that the left join
 // from D finds none of); those whose value over none is another.
-const BLANK_OVER_NONE = new Set(['sum', 'ordered_sum', 'avg', 'min', 'max', 'count', 'countrows', 'dcount', 'dcountnb', 'countblank', 'median',
+export const BLANK_OVER_NONE = new Set(['sum', 'ordered_sum', 'avg', 'min', 'max', 'count', 'countrows', 'dcount', 'dcountnb', 'countblank', 'median',
   'stdev_s', 'stdev_p', 'var_s', 'var_p', 'single', 'onlyone', 'concat', 'pct_inc', 'pct_exc', 'pctx_inc', 'pctx_exc']);
-const OVER_NONE = {
+export const OVER_NONE = {
   count0: x => P.coalesce(x, { k: 'lit', v: 0, t: 'int', nn: true }),
   dcount0: x => P.coalesce(x, { k: 'lit', v: 0, t: 'int', nn: true }),
   hasone: x => P.coalesce(x, { k: 'lit', v: false, t: 'bool', nn: true }),

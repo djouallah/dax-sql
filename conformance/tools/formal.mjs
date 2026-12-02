@@ -32,6 +32,11 @@ const src = f => new URL(`../../${f}`, import.meta.url);
 const { createCompiler } = await import(src('src/index.js'));
 const { tracePasses } = await import(src('src/check.js'));
 const { STRICT } = await import(src('src/passes/outer.js'));
+const { BLANK_OVER_NONE, OVER_NONE } = await import(src('src/passes/decorrelate.js'));
+// An aggregate's value over no rows, as the plan holds it (passes/decorrelate.js): a blank, another
+// constant, or (none) its own.
+const overNone = fn => (BLANK_OVER_NONE.has(fn) ? { k: 'lit', v: null, t: 'blank' }
+  : OVER_NONE[fn] ? { k: 'lit', ...(({ v, t }) => ({ v, t }))(OVER_NONE[fn]({ k: 'lit', v: null, t: 'blank' }).a[1]) } : null);
 const { tmslToModel } = await import(src('formats/tmsl.js'));
 
 // --- the plan as JSON (formal/Formal/Eval.lean reads it) ------------------------------------------
@@ -73,7 +78,7 @@ export function planJson(root) {
       case 'distinct': j = { k: 'distinct', src: R(r.src), cols }; break;
       case 'aggregate': j = { k: 'aggregate', src: R(r.src), keys: r.keys.map(k => ({ c: k.col.id, e: S(k.expr) })),
         aggs: r.aggs.map(a => ({ c: a.col.id, fn: a.fn, arg: a.arg ? S(a.arg) : null, t: a.extra?.t ?? a.col.t ?? '',
-          delim: a.extra?.delim ? S(a.extra.delim) : null, order: (a.extra?.order ?? []).map(T) })), cols }; break;
+          delim: a.extra?.delim ? S(a.extra.delim) : null, order: (a.extra?.order ?? []).map(T), none: overNone(a.fn) })), cols }; break;
       case 'join': j = { k: 'join', kind: r.kind, left: R(r.left), right: R(r.right), on: r.on ? S(r.on) : null, cols }; break;
       case 'apply': j = { k: 'apply', outer: !!r.outer, left: R(r.left), right: R(r.right), cols }; break;
       case 'union': j = { k: 'union', srcs: r.srcs.map(R), picks: r.picks.map(ids), cols }; break;

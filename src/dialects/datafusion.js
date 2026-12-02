@@ -23,6 +23,8 @@ export const SERIES_STEPS = 1000000;
 
 export class DataFusionDialect extends PostgresDialect {
   name = 'datafusion';
+  // Text as Power BI compares it equal: its ASCII letters upper, the others as they are.
+  asciiUpper(sql, v) { return typeof v === 'string' ? this.str(v.replace(/[a-z]+/g, m => m.toUpperCase())) : `translate(${sql}, 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')`; }
 
   type(t) { return t === 'string' ? 'VARCHAR' : t === 'double' ? 'DOUBLE' : super.type(t); }
 

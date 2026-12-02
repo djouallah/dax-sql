@@ -48,6 +48,13 @@ export class PolarsDialect extends PostgresDialect {
   name = 'polars';
   // Polars has no function of a character's code: UNICODE as the plan defines it.
   nativeFns = new Set();
+  // Text as Power BI compares it equal (whatever the case of an ASCII letter, but é is no É): a key
+  // equal for two texts exactly then, Polars having no TRANSLATE: the text upper, and its letters
+  // past ASCII as they are (UPPER raises those too). A constant's computed here.
+  asciiUpper(sql, v) {
+    if (typeof v === 'string') return this.str(`${v.toUpperCase()}\u0001${v.replace(/[A-Za-z]/g, '')}`);
+    return `(UPPER(${sql}) || CHR(1) || REGEXP_REPLACE(${sql}, '[A-Za-z]', '', 'g'))`;
+  }
 
   // A date: a TIMESTAMP (a cast to one at midnight), a constant one too.
   type(t) { return t === 'date' ? 'TIMESTAMP' : super.type(t); }

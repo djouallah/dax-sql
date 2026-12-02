@@ -436,6 +436,12 @@ function hash(c, args, env) {
   if (!c.writes('HASH')) throw unsupported('function HASH');
   return ir.fn('dax_hash', args.map(a => s(c, a, env)), 'int', { nn: true });
 }
+// USEROBJECTID(): the caller's object id (Entra ID), as the host gives it (options.userObjectId).
+function userObjectId(c) {
+  const u = c.options.userObjectId;
+  if (u == null) throw unsupported('USEROBJECTID without options.userObjectId');
+  return ir.lit(String(u), 'string');
+}
 function user(c) {
   const u = c.options.user;
   if (u == null) throw unsupported('USERNAME / USERPRINCIPALNAME without options.user');
@@ -460,7 +466,7 @@ export const scalar = {
   ISDATETIME: isType(t => t === 'datetime' || t === 'date'), ISINT64: isType(t => t === 'int'), ISINTEGER: isType(t => t === 'int'),
   ISDOUBLE: isType(t => t === 'double'), ISDECIMAL: isType(t => t === 'decimal'), ISCURRENCY: isType(t => t === 'decimal'),
   ISNUMERIC: isType(t => ir.isNum(t)), ISEVEN: plain('iseven', 'bool', { strict: false, nn: true }), ISODD: plain('isodd', 'bool', { strict: false, nn: true }),
-  USERNAME: user, USERPRINCIPALNAME: user,
+  USERNAME: user, USERPRINCIPALNAME: user, USEROBJECTID: userObjectId,
   // The culture of the session: the one FORMAT writes in when it is given none (en-US here).
   USERCULTURE: () => ir.lit('en-US', 'string'),
   HASH: hash,

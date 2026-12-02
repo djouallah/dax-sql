@@ -37,6 +37,7 @@ export const COMPILER = {
   trailingSpaces: fn,
   orphans: fn,
   user: str,
+  userObjectId: str,
   roles: Object.assign(v => str(v) || (Array.isArray(v) && v.every(str)), { says: 'a role name or a list of them' }),
   params: object,
   // factsCheck().read's: { orphans: { [rel.key]: bool }, trailingSpaces: { [column.key]: bool } }.

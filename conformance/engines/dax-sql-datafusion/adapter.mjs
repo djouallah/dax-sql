@@ -20,6 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { engine } from '../dax-sql/db.mjs';
 // The caller, as the Oracle's app is to Power BI: a name, which no row of the suite's data holds.
 const ORACLE_USER = 'oracle@dax-sql.invalid';
+const ORACLE_OBJECT_ID = '00000000-0000-0000-0000-000000000000';
 
 const e = await engine(process.argv[2]);
 const request = JSON.parse(readFileSync(process.argv[3], 'utf8'));
@@ -53,7 +54,7 @@ for (const q of request.queries) {
     }
     const db = dbs.get(key);
     const roles = JSON.stringify(q.roles ?? null);
-    if (!db.compilers.has(roles)) db.compilers.set(roles, e.createCompiler(db.model, { dialect: 'datafusion', columnNames: 'dax', user: ORACLE_USER, tableSource: t => ident(t.source?.entity ?? t.name), ...(q.roles ? { roles: q.roles } : {}), ...(db.padded ? { trailingSpaces: db.padded } : {}) }));
+    if (!db.compilers.has(roles)) db.compilers.set(roles, e.createCompiler(db.model, { dialect: 'datafusion', columnNames: 'dax', user: ORACLE_USER, userObjectId: ORACLE_OBJECT_ID, tableSource: t => ident(t.source?.entity ?? t.name), ...(q.roles ? { roles: q.roles } : {}), ...(db.padded ? { trailingSpaces: db.padded } : {}) }));
     // Each EVALUATE of the query, in order: one is the answer itself, several its results (a job each).
     const all = db.compilers.get(roles).planSqlAll(q.dax, { unnest: true });
     all.forEach(({ sql, columns }, n) => jobs.push({ id: all.length === 1 ? q.id : `${q.id}#${n}`, model: db.name, sql, columns: columns.map(x => x.name) }));

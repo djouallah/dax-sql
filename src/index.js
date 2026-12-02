@@ -41,6 +41,7 @@
 //                  the column raises Power BI's error. trailingSpacesCheck() writes the statement
 //                  that answers it for every text and date column
 //   user           the value of USERNAME() and USERPRINCIPALNAME()
+//   userObjectId   the value of USEROBJECTID() (the caller's Entra ID object id)
 //   roles          the names of the model's roles to query as: every table's rows are those
 //                  some role keeps (row-level security), and what every role hides is no name
 //                  (object-level security)

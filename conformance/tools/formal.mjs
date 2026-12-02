@@ -217,6 +217,14 @@ const MODELS = opt('models', null)?.split(',');
 const queries = loadQueries().filter(q => !MODELS || MODELS.includes(q.model));
 const tally = { queries: 0, plans: 0, compared: 0, open: 0, mismatches: 0 };
 const MUTANTS = args.includes('--mutants'), killed = new Map();
+// What the optimized plans answered, by model: some rows, none, an error (its first words).
+const answers = new Map();
+const answered = (model, r) => {
+  if (!answers.has(model)) answers.set(model, { rows: 0, empty: 0, errors: new Map() });
+  const a = answers.get(model);
+  if (r.error) { const k = r.error.split(/[:(]/)[0].slice(0, 40) + (r.error.includes(':') ? ': ' + r.error.split(':')[1].trim().split(' ').slice(0, 4).join(' ') : ''); a.errors.set(k, (a.errors.get(k) ?? 0) + 1); }
+  else if (r.ok.rows.length) a.rows++; else a.empty++;
+};
 // A plan (its JSON) broken one way at its first place that can be: [[kind, plan JSON]].
 function mutants(text) {
   const out = [];
@@ -296,6 +304,7 @@ for (const [model, qs] of byModel) {
       }
       // The check checked: the optimized plan broken as a wrong pass would break it, which some
       // instance must tell from the plan.
+      if (finals.length) answered(model, finals[0].r);
       if (MUTANTS && finals.length) {
         for (const [kind, plan] of mutants(finals[0].plan)) {
           const key = `${model}|${q.family}/${q.id}|${kind}`;
@@ -330,6 +339,7 @@ const summary = [
   `### The plan's passes against its Lean semantics (formal.mjs, seed ${SEED})`, '',
   `${tally.queries} queries (every ${EVERY}${MODELS ? ` of ${MODELS.join(', ')}` : ''}), ${INSTANCES} instances of tiny tables: ${tally.plans} plans evaluated, ${tally.compared} pairs compared, ${tally.open} left open (ties, unsupported). ${tally.mismatches} mismatch${tally.mismatches === 1 ? '' : 'es'}.`, '',
   ...(MUTANTS ? [`Mutants (the optimized plan broken on purpose): ${[...killed.values()].filter(Boolean).length} of ${killed.size} told apart. ${Object.entries([...killed].reduce((m, [k, v]) => { const kind = k.split('|')[2]; m[kind] ??= [0, 0]; m[kind][1]++; if (v) m[kind][0]++; return m; }, {})).map(([k, [a, n]]) => `${k}: ${a}/${n}`).join('; ')}.`, ''] : []),
+  ...[...answers].map(([m, a]) => `- ${m}: ${a.rows} answers with rows, ${a.empty} empty, ${[...a.errors.values()].reduce((x, y) => x + y, 0)} errors${a.errors.size ? ` (${[...a.errors].sort((x, y) => y[1] - x[1]).slice(0, 3).map(([k, n]) => `${n} ${k}`).join('; ')})` : ''}`), '',
   ...failures.slice(0, 40).map(f => `- ${f.model} ${f.query}: **${f.pass}** (${f.pipeline}), instance ${f.instance}\n  before: \`${f.before.slice(0, 200)}\`\n  after: \`${f.after.slice(0, 200)}\``),
 ].join('\n');
 console.log(summary);

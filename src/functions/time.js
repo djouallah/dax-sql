@@ -61,6 +61,10 @@ function fiscalShift(ast) {
   const month = md ? Number(md[1]) : ymd ? Number(ymd[1]) : named ? MONTHS.indexOf(named[1].slice(0, 3).toLowerCase()) + 1 : 0;
   if (!(month >= 1 && month <= 12)) throw unsupported(`year-end "${ast.v}" (a month and day: "6/30", "June 30")`);
   const day = Number((md ?? ymd ?? named)[2]);
+  // "m/d" of a day the month lacks this year is a month and a year ("2/29" in 2026: February
+  // 2029), its first day the year's end (Power BI: adv-ty-fiscal-year-end-mid-month).
+  const y = new Date().getFullYear(), days = month === 2 && !(y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0)) ? 28 : MONTH_DAYS[month - 1];
+  if (md && !md[0].match(/[/-]\d+[/-]/) && day > days) return { month, day: 1 };
   if (day >= 1 && day < MONTH_DAYS[month - 1]) return { month, day };
   return month % 12;
 }

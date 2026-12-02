@@ -116,10 +116,20 @@ export function checked(name, pass, { final = false } = {}) {
   return plan => checkPlan(pass(plan), { stage: `after ${name}`, final });
 }
 
+// A watcher of every pipeline's plans, for the formal check (conformance/tools/formal.mjs): called
+// with ('as lowered', plan) and then (name, plan) after each pass, as it runs. None by default.
+let tracer = null;
+export function tracePasses(fn) { tracer = fn; }
+
 // Passes run in order ([[name, pass]]), each checked when DAXSQL_CHECK is set; DAX's operators
 // are gone from `standard` on. The plan as lowered is checked first.
 export function pipe(steps) {
   const std = steps.findIndex(([n]) => n === 'standard');
   const fs = steps.map(([n, f], i) => checked(n, f, { final: std >= 0 && i >= std }));
-  return plan => fs.reduce((p, f) => f(p), ON ? checkPlan(plan, { stage: 'as lowered' }) : plan);
+  return plan => {
+    const start = ON ? checkPlan(plan, { stage: 'as lowered' }) : plan;
+    if (!tracer) return fs.reduce((p, f) => f(p), start);
+    tracer('as lowered', start);
+    return fs.reduce((p, f, i) => { const q = f(p); tracer(steps[i][0], q); return q; }, start);
+  };
 }

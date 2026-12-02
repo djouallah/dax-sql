@@ -1,0 +1,77 @@
+name: Formal
+
+# The plan's semantics in Lean (formal/): the laws the passes rely on proved (an axiom audit fails
+# on a sorry), and every pass of the three pipelines held to the plan's meaning on tiny tables
+# (conformance/tools/formal.mjs). A mismatch names the pass and the fewest rows that show it.
+# On a push: every 25th query of the suite; nightly and by hand: more of it.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "formal/**"
+      - "conformance/tools/formal.mjs"
+      - ".github/workflows/formal.yml"
+  schedule:
+    - cron: "41 3 * * *"
+  workflow_dispatch:
+    inputs:
+      every:
+        description: "Every nth query of the suite (1: all)"
+        required: false
+        default: "4"
+      instances:
+        description: "Instances of tiny tables per model"
+        required: false
+        default: "4"
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+permissions:
+  contents: read
+
+jobs:
+  formal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lean (elan, the toolchain formal/lean-toolchain pins)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - uses: actions/cache@v4
+        with:
+          path: formal/.lake
+          key: lake-${{ hashFiles('formal/lean-toolchain', 'formal/lakefile.lean') }}-${{ hashFiles('formal/**/*.lean') }}
+          restore-keys: lake-${{ hashFiles('formal/lean-toolchain', 'formal/lakefile.lean') }}-
+      - name: Build (the proofs, the evaluator)
+        working-directory: formal
+        run: lake build
+      - name: Axiom audit (no sorry)
+        working-directory: formal
+        run: |
+          lake env lean Audit.lean | tee "$RUNNER_TEMP/axioms.txt"
+          if grep -q sorryAx "$RUNNER_TEMP/axioms.txt"; then echo "a theorem rests on sorry"; exit 1; fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Every pass keeps the plan's meaning
+        run: |
+          every="${{ inputs.every }}"; instances="${{ inputs.instances }}"
+          if [ "${{ github.event_name }}" = "push" ]; then every=25; instances=3; fi
+          if [ "${{ github.event_name }}" = "schedule" ]; then every=4; instances=4; fi
+          node conformance/tools/formal.mjs --every "${every:-4}" --instances "${instances:-4}" \
+            --report "$RUNNER_TEMP/formal.json" --out "$RUNNER_TEMP/formal-diagnostics"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: formal-report
+          path: |
+            ${{ runner.temp }}/formal.json
+            ${{ runner.temp }}/formal-diagnostics
+            ${{ runner.temp }}/axioms.txt

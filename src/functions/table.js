@@ -736,10 +736,28 @@ function groupCrossApply(c, args, env) {
   for (; i < args.length && args[i].k !== 'str'; i++) filters.push(c.table(args[i], { ...env, rows: [] }));
   const own = t => (t.cols.every(x => x.lineage) ? new Set(t.cols.map(x => x.lineage.table)) : null);
   const tables = filters.map(own);
-  if (new Set(keys.map(k => k.table)).size < keys.length || tables.some(t => !t || t.size !== 1)
-    || new Set(tables.map(t => [...t][0])).size < tables.length)
+  if (new Set(keys.map(k => k.table)).size === keys.length && tables.every(t => t && t.size === 1)
+    && new Set(tables.map(t => [...t][0])).size === tables.length) return summarizeColumns(c, args, env);
+  // Else as DAX without auto-exist: each column's values under the filter tables on it alone,
+  // crossed; each expression under every filter table (with the group's values); a group whose
+  // expressions are all blank left out. (Power BI: adv-fn-groupcrossapply-filters-one-table.)
+  const pairs = [];
+  for (let j = i; j < args.length; j += 2) {
+    if (args[j]?.k !== 'str' || !args[j + 1]) throw semantic('GROUPCROSSAPPLY(columns, filter tables, "name", expression, ...)');
+    pairs.push([args[j].v, args[j + 1]]);
+  }
+  const fAsts = args.slice(keys.length, i);
+  if (!keys.length || !pairs.length || pairs.some(([, x]) => x.k === 'call' && (x.fn === 'IGNORE' || x.fn === 'NONVISUAL')))
     throw unsupported('GROUPCROSSAPPLY with columns or filter tables of one table');
-  return summarizeColumns(c, args, env);
+  const call = (fn, ...a) => ({ k: 'call', fn, args: a }), keep = f => call('KEEPFILTERS', f);
+  const groups = keys.map((k, j) => {
+    const own = fAsts.filter((_, m) => filters[m].cols.every(x => x.lineage === k));
+    return own.length ? call('CALCULATETABLE', call('DISTINCT', args[j]), ...own.map(keep)) : call('DISTINCT', args[j]);
+  });
+  const added = call('ADDCOLUMNS', groups.length > 1 ? call('CROSSJOIN', ...groups) : groups[0],
+    ...pairs.flatMap(([n, x]) => [{ k: 'str', v: n }, call('CALCULATE', x, ...fAsts.map(keep))]));
+  const some = pairs.map(([n]) => ({ k: 'not', e: call('ISBLANK', { k: 'col', table: null, name: n }) })).reduce((l, r) => ({ k: 'bin', op: '||', l, r }));
+  return c.table(call('FILTER', added, some), env);
 }
 
 // The type of a column the levels write: theirs, a blank level's none; numbers of several kinds a

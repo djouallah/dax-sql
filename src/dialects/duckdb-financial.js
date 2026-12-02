@@ -240,10 +240,13 @@ function interestAndOdd(name, stage) {
       // Each coupon period from issue to settlement: a whole one 1, part of one its days over its
       // normal length. calc_method changes nothing (Power BI: FALSE after the first coupon
       // answers as TRUE, adv-fn-accrint-calc-method).
+      // At basis 1 each part over one length: the days of the period that ends at the first
+      // coupon (Power BI: adv-fn-accrint-calc-method's end of a month, 247 / 182).
       stage('CAST(12/nullif(freq,0) AS INTEGER) AS months_step, issue AS st');
+      stage(`fcoup-${shifted('fcoup', '-1')} AS e1`);
       const part = `list_sum(list_transform(${periods('fcoup', `${reach('fcoup', 'st')}-1`, `${reach('fcoup', 'dt')}+2`)}, lambda q:
         CASE WHEN least(dt,q.b)<=greatest(st,q.a) THEN 0 WHEN q.a>=st AND q.b<=dt THEN 1
-        ELSE ${span('greatest(st,q.a)', 'least(dt,q.b)')}/${normal('q.a', 'q.b')} END))`;
+        ELSE ${span('greatest(st,q.a)', 'least(dt,q.b)')}/(CASE WHEN basis=1 THEN e1 ELSE ${normal('q.a', 'q.b')} END) END))`;
       return checked(name, `${validBond} AND dt>issue AND rate>0 AND par>0`, `par*rate/freq*${part}`);
     }
     case 'ODDFPRICE': case 'ODDFYIELD': {

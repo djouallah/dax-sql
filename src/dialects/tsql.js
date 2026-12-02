@@ -317,7 +317,9 @@ export class TSqlDialect extends Dialect {
       case 'general_number': return this.generalNumber(x, (vals, f) => this.bind(vals, f));
       case 'exact': return `CAST(${this.bind([x, y], (x, y) => `CASE WHEN COALESCE(${x}, '') COLLATE ${BIN} = COALESCE(${y}, '') AND DATALENGTH(CAST(COALESCE(${x}, '') AS NVARCHAR(MAX))) = DATALENGTH(CAST(COALESCE(${y}, '') AS NVARCHAR(MAX))) THEN 1 ELSE 0 END`)} AS BIT)`;
       case 'unichar': return `NCHAR(${int(x)})`;
-      case 'unicode': return `UNICODE(${x})`;
+      // (Under a collation of supplementary characters (SC): a character past U+FFFF's code, not its
+      // first UTF-16 half's.)
+      case 'unicode': return `UNICODE(CAST(${x} AS NVARCHAR(4000)) COLLATE ${CI})`;
       case 'containsstring': return `(DATALENGTH(COALESCE(${y}, '')) = 0 OR CHARINDEX(LOWER(COALESCE(${y}, '')), LOWER(COALESCE(${x}, ''))) > 0)`;
       case 'containsstringexact': return `(DATALENGTH(COALESCE(${y}, '')) = 0 OR CHARINDEX(COALESCE(${y}, '') COLLATE ${BIN}, COALESCE(${x}, '')) > 0)`;
       // A path's items: "" is a path of none, and a blank path's length is blank; a position past

@@ -1,0 +1,9 @@
+// note: the values RANKX over ALLSELECTED products compares a product with: each product's sales in the row's context
+EVALUATE
+SUMMARIZECOLUMNS(
+    Category[Category],
+    Product[Product],
+    "Sales", [Sales Amount],
+    "Table", CONCATENATEX(ALLSELECTED(Product[Product]), Product[Product] & "=" & FORMAT([Sales Amount], "0.00"), ";", Product[Product], ASC)
+)
+ORDER BY Product[Product]

@@ -62,6 +62,8 @@ export class PolarsDialect extends PostgresDialect {
   // zero (CURRENCY(1.00005) is 1.0001; Polars' CAST cuts it, its round goes half to even).
   cast(sql, t, from) {
     if (t === 'date') return `CAST(CAST(${sql} AS DATE) AS TIMESTAMP)`;
+    // A number to a whole number rounded half away from zero, as DAX (Polars' CAST cuts: EOMONTH by -1.5 months is -2).
+    if (t === 'int' && (from === 'double' || from === 'decimal')) return `CAST(SIGN(${sql}) * FLOOR(ABS(${sql}) + 0.5) AS BIGINT)`;
     if (t === 'decimal' && (from === 'double' || from === 'decimal')) {
       const m = `(CAST(${sql} AS DOUBLE PRECISION) * 10000)`;
       return `CAST(SIGN(${m}) * FLOOR(ABS(${m}) + 0.5) / 10000 AS DECIMAL(19,4))`;
@@ -101,6 +103,10 @@ export class PolarsDialect extends PostgresDialect {
     // What Polars SQL has no function for: a factorial, the time in a zone (timezone()).
     // No factorial in Polars SQL: its values (base.js factTable). No time in a zone either.
     if (name === 'fact') return this.factTable(a[0]);
+    // TRIM of spaces alone (Polars' TRIM takes a tab, U+3000 too), runs of them inside one; LEN in
+    // UTF-16 units, as DAX counts (a character past U+FFFF is two).
+    if (name === 'trim') return `TRIM(BOTH ' ' FROM ${a[0]})`;
+    if (name === 'len') return `(length(${a[0]}) + length(regexp_replace(${a[0]}, '[^\\x{10000}-\\x{10FFFF}]', '', 'g')))`;
     if (name === 'utcnow' || name === 'utctoday') throw unsupported(`${name.toUpperCase()} on Polars (no function of it in its SQL)`);
     // PostgreSQL's functions of a date that give a DATE: a TIMESTAMP.
     if (DATES.has(name)) return `CAST(${super.fn(name, a, nodes)} AS TIMESTAMP)`;

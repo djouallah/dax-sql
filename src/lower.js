@@ -547,7 +547,7 @@ export class Lowerer {
     const cols = [...minimal.map(V => V.key), ...D.filter(c => !settled.has(c.table.name))];
     // A cluster may also reach this scan over a limited relationship. Match that
     // relationship key in the same tuple as the regular dimensions, not independently.
-    const links = this.options.duckdbSemantics && f.group ? this.model.inbound(table, state)
+    const links = f.group ? this.model.inbound(table, state)
       .filter(e => e.rel.fromCard === 'many' && e.rel.toCard === 'many' && f.cols.includes(e.there)) : [];
     const b = this.open(this.table(f.src, scope));
     const source = [...cols, ...links.map(e => e.there)];

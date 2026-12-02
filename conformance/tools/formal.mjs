@@ -194,6 +194,28 @@ const ev = evaluator();
 const MODELS = opt('models', null)?.split(',');
 const queries = loadQueries().filter(q => !MODELS || MODELS.includes(q.model));
 const tally = { queries: 0, plans: 0, compared: 0, open: 0, mismatches: 0 };
+const MUTANTS = args.includes('--mutants'), killed = new Map();
+// A plan (its JSON) broken one way at its first place that can be: [[kind, plan JSON]].
+function mutants(text) {
+  const out = [];
+  const first = (x, test) => {
+    if (!x || typeof x !== 'object') return null;
+    if (!Array.isArray(x) && test(x)) return x;
+    for (const v of Object.values(x)) { const f = first(v, test); if (f) return f; }
+    return null;
+  };
+  const kinds = {
+    'a left join made inner': x => x.k === 'join' && x.kind === 'left' && (x.kind = 'inner', true),
+    'a σ dropped': x => x.k === 'select' && (Object.assign(x, x.src), true),
+    'a δ dropped': x => x.k === 'distinct' && (Object.assign(x, x.src), true),
+    '≡ made =': x => x.k === 'pop' && x.op === 'key' && (x.op = 'eq', true),
+  };
+  for (const [kind, f] of Object.entries(kinds)) {
+    const j = JSON.parse(text);
+    if (first(j, f)) out.push([kind, JSON.stringify(j)]);
+  }
+  return out;
+}
 const failures = [];
 const byModel = new Map();
 for (const q of queries) { if (!byModel.has(q.model)) byModel.set(q.model, []); byModel.get(q.model).push(q); }
@@ -248,6 +270,15 @@ for (const [model, qs] of byModel) {
         if (s === null) tally.open++;
         else { tally.compared++; if (!s) await mismatch(`${finals[0].pipeline} vs ${f.pipeline}`, 'the pipelines', finals[0].plan, f.plan, finals[0].r, f.r); }
       }
+      // The check checked: the optimized plan broken as a wrong pass would break it, which some
+      // instance must tell from the plan.
+      if (MUTANTS && finals.length) {
+        for (const [kind, plan] of mutants(finals[0].plan)) {
+          const key = `${model}|${q.family}/${q.id}|${kind}`;
+          if (!killed.has(key)) killed.set(key, false);
+          if (!killed.get(key) && same(finals[0].r, await run(plan)) === false) killed.set(key, true);
+        }
+      }
     }
   }
 }
@@ -274,6 +305,7 @@ async function shrink(a, b, inst) {
 const summary = [
   `### The plan's passes against its Lean semantics (formal.mjs, seed ${SEED})`, '',
   `${tally.queries} queries (every ${EVERY}${MODELS ? ` of ${MODELS.join(', ')}` : ''}), ${INSTANCES} instances of tiny tables: ${tally.plans} plans evaluated, ${tally.compared} pairs compared, ${tally.open} left open (ties, unsupported). ${tally.mismatches} mismatch${tally.mismatches === 1 ? '' : 'es'}.`, '',
+  ...(MUTANTS ? [`Mutants (the optimized plan broken on purpose): ${[...killed.values()].filter(Boolean).length} of ${killed.size} told apart. ${Object.entries([...killed].reduce((m, [k, v]) => { const kind = k.split('|')[2]; m[kind] ??= [0, 0]; m[kind][1]++; if (v) m[kind][0]++; return m; }, {})).map(([k, [a, n]]) => `${k}: ${a}/${n}`).join('; ')}.`, ''] : []),
   ...failures.slice(0, 40).map(f => `- ${f.model} ${f.query}: **${f.pass}** (${f.pipeline}), instance ${f.instance}\n  before: \`${f.before.slice(0, 200)}\`\n  after: \`${f.after.slice(0, 200)}\``),
 ].join('\n');
 console.log(summary);

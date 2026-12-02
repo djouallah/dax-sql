@@ -251,7 +251,7 @@ export class PostgresDialect extends Dialect {
       // No PRODUCT: the sign from the negatives counted, the size from the sum of logarithms (as
       // NUMERICs, exact to many more digits than a DOUBLE holds); 0 when one is 0.
       case 'product': return `CASE WHEN COUNT(${x})${f} = 0 THEN NULL WHEN COUNT(*)${and(`${x} = 0`)} > 0 THEN 0
-        ELSE CAST((1 - 2 * mod(COUNT(*)${and(`${x} < 0`)}, 2)) * exp(SUM(ln(abs(CAST(${x} AS NUMERIC))))${f}) AS DOUBLE PRECISION) END`;
+        ELSE CAST((1 - 2 * ((COUNT(*)${and(`${x} < 0`)}) % 2)) * exp(SUM(ln(abs(CAST(${x} AS NUMERIC))))${f}) AS DOUBLE PRECISION) END`;
       case 'median': return `percentile_cont(0.5) WITHIN GROUP (ORDER BY ${x})${f}`;
       case 'stdev_s': return `stddev_samp(${x})${f}`;
       case 'stdev_p': return `stddev_pop(${x})${f}`;

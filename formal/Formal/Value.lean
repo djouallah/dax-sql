@@ -3,8 +3,10 @@ The plan's values (src/plan.js): SQL's NULL, booleans, numbers, text, and DAX's 
 (a value that holds it fails the query only where it is read). A date and time is its text,
 'YYYY-MM-DD HH:MM:SS', which sorts as the date does.
 
-Text compares as Power BI compares it: the case of an ASCII letter aside. Grouping and DISTINCT
-keep text as it is.
+Text compares as Power BI compares it: the case of an ASCII letter aside, in comparisons,
+grouping and DISTINCT (a group's first spelling kept). Text's order is by code point after that:
+Power BI's (ICU) order is not modeled, so an answer ordered by text is compared with DuckDB's as
+rows in any order.
 -/
 namespace Formal
 
@@ -97,12 +99,13 @@ def eqV (a b : Value) : Tri :=
 def keyV (a b : Value) : Bool :=
   if a.isNull && b.isNull then true else if a.isNull || b.isNull then false else veq a b
 
-/-- The same value, as grouping and DISTINCT have it (text as it is). -/
+/-- The same value, as grouping and DISTINCT have it: text whatever the case of an ASCII letter
+(DESIGN.md, Text: text a query makes folds; a model column holds one spelling of a text). -/
 def vsame : Value → Value → Bool
   | .null, .null => true
   | .bool a, .bool b => a == b
   | .int a, .int b => a == b
-  | .str a, .str b => a == b
+  | .str a, .str b => upper a == upper b
   | .err a, .err b => a == b
   | a, b =>
     match a.toFloat?, b.toFloat? with
@@ -112,6 +115,16 @@ def vsame : Value → Value → Bool
 def listSame : List Value → List Value → Bool
   | [], [] => true
   | a :: as, b :: bs => vsame a b && listSame as bs
+  | _, _ => false
+
+/-- The same value, text as it is (two rows the same, letter for letter). -/
+def vexact : Value → Value → Bool
+  | .str a, .str b => a == b
+  | a, b => vsame a b
+
+def listExact : List Value → List Value → Bool
+  | [], [] => true
+  | a :: as, b :: bs => vexact a b && listExact as bs
   | _, _ => false
 
 def kind : Value → Nat

@@ -12,7 +12,8 @@ The relations run the operators of Core.lean. The scalars:
   it strict (passes/outer.js); ERROR is DAX's error.
 
 An answer the plan leaves open (ROW_NUMBER among ties, a limit inside ties) is an error that
-starts NONDET; what the evaluator does not take, one that starts UNSUPPORTED. Neither is compared.
+starts NONDET; what the evaluator does not model, one that starts UNMODELED. Neither is compared.
+Division is IEEE's (1 / 0 is infinity, 0 / 0 NaN), as the dialects write `div`.
 -/
 import Lean.Data.Json
 import Formal.Core
@@ -63,14 +64,14 @@ def valueOf (t : String) : Json → Value
       | some i => .int i
       | none => .str s
     else .str s
-  | _ => .err "UNSUPPORTED: a constant of no kind"
+  | _ => .err "UNMODELED: a constant of no kind"
 
 -- --- rows ------------------------------------------------------------------------------------------
 
 def lookup (row : Row) (id : Nat) : Value :=
   match row.find? (fun p => p.1 == id) with
   | some p => p.2
-  | none => .err s!"UNSUPPORTED: column {id} is not in scope"
+  | none => .err s!"UNMODELED: column {id} is not in scope"
 
 def vals (row : Row) : List Value := row.map (·.2)
 
@@ -135,7 +136,7 @@ def arith (op : String) (a b : Value) : Option Value :=
      | "add" => some (.int (x + y))
      | "sub" => some (.int (x - y))
      | "mul" => some (.int (x * y))
-     | "div" => if y == 0 then some .null else some (.num (Float.ofInt x / Float.ofInt y))
+     | "div" => some (.num (Float.ofInt x / Float.ofInt y))
      | _ => none)
   | _, _ =>
     match a.toFloat?, b.toFloat? with
@@ -144,7 +145,7 @@ def arith (op : String) (a b : Value) : Option Value :=
        | "add" => some (.num (x + y))
        | "sub" => some (.num (x - y))
        | "mul" => some (.num (x * y))
-       | "div" => if y == 0 then some .null else some (.num (x / y))
+       | "div" => some (.num (x / y))
        | _ => none)
     | _, _ => none
 
@@ -175,7 +176,7 @@ def nonZero (n : Nat) : Value := if n == 0 then .null else .int n
 def sumVals (vs : List Value) : Value :=
   match vs with
   | [] => .null
-  | v :: rest => rest.foldl (fun acc x => (arith "add" acc x).getD (.err "UNSUPPORTED: a sum of no number")) v
+  | v :: rest => rest.foldl (fun acc x => (arith "add" acc x).getD (.err "UNMODELED: a sum of no number")) v
 
 def minVals (vs : List Value) (want : Ordering) : Value :=
   match vs with
@@ -248,12 +249,12 @@ def cmpKeys : List Term → List Value → List Value → Ordering
 def seriesRows (col : Nat) (s e st : Value) : Except String (List Row) :=
   match s, e, st with
   | .int s, .int e, .int st =>
-    if st == 0 then throw "UNSUPPORTED: a series of step 0"
+    if st == 0 then throw "UNMODELED: a series of step 0"
     else
       let n : Int := if st > 0 then (if e < s then 0 else (e - s) / st + 1) else (if e > s then 0 else (s - e) / (-st) + 1)
-      if n > 10000 then throw "UNSUPPORTED: a series of over 10,000 rows"
+      if n > 10000 then throw "UNMODELED: a series of over 10,000 rows"
       else pure ((List.range n.toNat).map (fun i => [(col, Value.int (s + st * Int.ofNat i))]))
-  | _, _, _ => throw "UNSUPPORTED: a series of other than whole numbers"
+  | _, _, _ => throw "UNMODELED: a series of other than whole numbers"
 
 structure Ctx where
   data : Json
@@ -279,7 +280,7 @@ partial def evalS (c : Ctx) (row : Row) (x : Json) : Value :=
   | "pop" => evalPop c row x
   | "op" => evalDaxOp c row x
   | "fn" => evalDaxFn c row x
-  | k => .err s!"UNSUPPORTED: scalar {k}"
+  | k => .err s!"UNMODELED: scalar {k}"
 
 partial def evalCase (c : Ctx) (row : Row) (ws : List Json) (e : Json) : Value :=
   match ws with
@@ -397,7 +398,7 @@ partial def evalAgg (c : Ctx) (env : Row) (a : Json) (rows : List Row) : Value :
     | "avg" =>
       (match sumVals nn with
        | .null => .null
-       | s => (arith "div" s (.int nn.length)).getD (.err "UNSUPPORTED: an average of no number"))
+       | s => (arith "div" s (.int nn.length)).getD (.err "UNMODELED: an average of no number"))
     | "min" => minVals nn .lt
     | "max" => minVals nn .gt
     | "single" => if rows.length > 1 then .err "DAX: a table of many rows where one value is expected" else minVals nn .lt
@@ -443,7 +444,7 @@ partial def evalWin (c : Ctx) (env : Row) (f : Json) (ps : List (Nat × Row)) (i
   let upTo := before ++ peers
   match fn with
   | "row_number" =>
-    if peers.any (fun (_, r) => !listSame (vals r) (vals row)) then
+    if peers.any (fun (_, r) => !listExact (vals r) (vals row)) then
       throw "NONDET: ROW_NUMBER among ties"
     pure (.int (before.length + (peers.filter (fun (j, _) => j < i)).length + 1))
   | "rank" => pure (.int (before.length + 1))
@@ -458,19 +459,19 @@ partial def evalWin (c : Ctx) (env : Row) (f : Json) (ps : List (Nat × Row)) (i
     (match firstErr xs with
      | some e => pure e
      | none => pure (sumVals (xs.filter (fun v => !v.isNull))))
-  | _ => throw s!"UNSUPPORTED: window function {fn}"
+  | _ => throw s!"UNMODELED: window function {fn}"
 
 partial def evalR (c : Ctx) (env : Row) (r : Json) : Except String (List Row) := do
   let cols := (jarr r "cols").map jnat
   match jstr r "k" with
   | "scan" =>
     let tab := jget c.data (jstr r "table")
-    if jnull tab then throw s!"UNSUPPORTED: no rows for table {jstr r "table"}"
+    if jnull tab then throw s!"UNMODELED: no rows for table {jstr r "table"}"
     let tcols := (jarr tab "cols").map (fun j => match j with | .str s => s | _ => "")
     let srcs := (jarr r "src").map (fun j => match j with | .str s => s | _ => "")
     let idx ← srcs.mapM (fun s => (match idxOf tcols s with
       | some i => pure i
-      | none => throw s!"UNSUPPORTED: no column {s} in {jstr r "table"}" : Except String Nat))
+      | none => throw s!"UNMODELED: no column {s} in {jstr r "table"}" : Except String Nat))
     pure ((jarr tab "rows").map (fun row =>
       let vs := elems row
       cols.zip (idx.map (fun i => valueOf "" (vs.getD i .null)))))
@@ -518,7 +519,7 @@ partial def evalR (c : Ctx) (env : Row) (r : Json) : Except String (List Row) :=
     let pairs ← l.mapM (fun x => do
       let rs ← evalR c (x ++ env) right
       pure (x, rs))
-    let f := fun (x : Row) => (match pairs.find? (fun p => listSame (vals p.1) (vals x)) with
+    let f := fun (x : Row) => (match pairs.find? (fun p => listExact (vals p.1) (vals x)) with
       | some p => p.2
       | none => [])
     if jbool r "outer" then pure (applyOuter (rightCols.map (fun i => (i, Value.null))) f l)
@@ -543,7 +544,7 @@ partial def evalR (c : Ctx) (env : Row) (r : Json) : Except String (List Row) :=
       pure (row ++ (fns.map (fun f => jnat (jget f "c"))).zip vs))
   | "series" =>
     let base ← if jnull (jget r "src") then pure [[]] else evalR c env (jget r "src")
-    if base.length > 1 then throw "UNSUPPORTED: a series over many rows"
+    if base.length > 1 then throw "UNMODELED: a series over many rows"
     (match base with
      | b :: _ => seriesRows (cols.getD 0 0) (evalS c (b ++ env) (jget r "start"))
          (evalS c (b ++ env) (jget r "end")) (evalS c (b ++ env) (jget r "step"))
@@ -553,8 +554,8 @@ partial def evalR (c : Ctx) (env : Row) (r : Json) : Except String (List Row) :=
     let picks := (jarr r "picks").map jnat
     (match c.defs[i]? with
      | some rows => pure (rows.map (fun row => cols.zip (picks.map (lookup row))))
-     | none => throw s!"UNSUPPORTED: definition {i} read before it is made")
-  | k => throw s!"UNSUPPORTED: relation {k}"
+     | none => throw s!"UNMODELED: definition {i} read before it is made")
+  | k => throw s!"UNMODELED: relation {k}"
 
 end
 
@@ -579,7 +580,7 @@ def runPlan (data : Json) (seed : String) (out : Json) : Except String Json := d
   let n? : Option Nat := if jnull lim || jnull (jget lim "n") then none else some (jnat (jget lim "n"))
   let tied := fun (i : Nat) =>
     match sorted[i - 1]?, sorted[i]? with
-    | some p, some q => cmpKeys terms p.1 q.1 == .eq && !listSame p.2 q.2
+    | some p, some q => cmpKeys terms p.1 q.1 == .eq && !listExact p.2 q.2
     | _, _ => false
   if off > 0 && tied off then throw "NONDET: an offset inside ties"
   let kept := match n? with

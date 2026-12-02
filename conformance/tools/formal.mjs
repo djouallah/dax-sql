@@ -65,7 +65,7 @@ export function planJson(root) {
       case 'fn': return { k: 'fn', name: x.name, a: (x.a ?? []).map(S), t: x.t ?? '', nn: !!x.nn, strict: !!x.strict };
       case 'case': return { k: 'case', w: (x.w ?? []).map(([c, v]) => [S(c), S(v)]), e: S(x.e), t: x.t ?? '' };
       case 'exists': return { k: 'exists', rel: R(x.rel) };
-      default: return { k: `unsupported ${x.k}` };
+      default: return { k: `unmodeled ${x.k}` };
     }
   };
   const T = o => ({ e: S(o.expr), desc: !!o.desc, mode: o.mode ?? 'dax', blanks: o.blanks ?? '', t: o.t ?? o.expr?.t ?? '' });
@@ -89,7 +89,7 @@ export function planJson(root) {
       case 'window': j = { k: 'window', src: R(r.src), part: r.part.map(S), fns: r.fns.map(f => ({ c: f.col.id, fn: f.fn, a: (f.a ?? []).map(S), order: (f.order ?? []).map(T) })), cols }; break;
       case 'series': j = { k: 'series', src: r.src ? R(r.src) : null, start: S(r.start), end: S(r.end), step: S(r.step), t: r.t ?? '', cols }; break;
       case 'shared': j = { k: 'shared', def: defAt.get(r.def), picks: ids(r.picks), cols }; break;
-      default: j = { k: `unsupported ${r.k}`, cols };
+      default: j = { k: `unmodeled ${r.k}`, cols };
     }
     memo.set(r, j);
     return j;
@@ -121,7 +121,11 @@ export function instances(model, count, seed, extra = {}) {
     for (const t of model.tables) {
       if (t.dax != null || t.calculationGroup) continue;
       const cols = stored(t), size = n === 0 ? 0 : pick([0, 1, 2, 3, 3, 4, 4, 5]);
-      const domain = c => [...(DOMAIN[c.type] ?? DOMAIN.variant), ...(extra[c.type] ?? [])];
+      // (A text column holds one spelling of a text, as a model column does: "A" or "a".)
+      const domain = c => {
+        const all = [...(extra[c.type] ?? []), ...(DOMAIN[c.type] ?? DOMAIN.variant)], seen = new Set();
+        return all.filter(v => { const k = typeof v === 'string' ? v.toUpperCase() : JSON.stringify(v); return !seen.has(k) && seen.add(k); });
+      };
       const rows = Array.from({ length: size }, () => cols.map(c => {
         const d = domain(c);
         return c.nullable !== false && !c.key && rand() < 0.2 ? null : pick(d);
@@ -146,7 +150,8 @@ export function instances(model, count, seed, extra = {}) {
       one.rows = one.rows.filter(row => { const k = JSON.stringify(row[oi]); if (seen.has(k)) return false; seen.add(k); return true; });
       if ((r.fromCardinality ?? 'many') === 'one') continue;
       const keys = one.rows.map(row => row[oi]).filter(v => v != null);
-      const d = [...(DOMAIN[many.types[mi]] ?? DOMAIN.variant), ...(extra[many.types[mi]] ?? [])];
+      const d = [...new Set([...(extra[many.types[mi]] ?? []), ...(DOMAIN[many.types[mi]] ?? DOMAIN.variant)])]
+        .filter((v, k, all) => typeof v !== 'string' || all.findIndex(w => typeof w === 'string' && w.toUpperCase() === v.toUpperCase()) === k);
       for (const row of many.rows) {
         const x = rand();
         row[mi] = keys.length && x < 0.7 ? pick(keys) : x < 0.85 ? pick(d) : null;
@@ -168,8 +173,9 @@ export function constants(planText) {
     if (x.k === 'lit' && x.v != null) {
       if (x.t === 'datetime' && typeof x.v === 'string') out.datetime.add(x.v);
       else if (x.t === 'string' && typeof x.v === 'string' && x.v.length <= 40) out.string.add(x.v);
-      else if ((x.t === 'int' || x.t === 'double' || x.t === 'decimal') && typeof x.v === 'number' && Number.isFinite(x.v)) {
-        out.int.add(Math.round(x.v)); out.double.add(x.v); out.decimal.add(x.v);
+      // (Numbers a model column holds: DECIMAL(18,4), BIGINT.)
+      else if ((x.t === 'int' || x.t === 'double' || x.t === 'decimal') && typeof x.v === 'number' && Math.abs(x.v) < 1e12) {
+        out.int.add(Math.round(x.v)); out.double.add(x.v); out.decimal.add(Math.round(x.v * 1e4) / 1e4);
       }
     }
     for (const v of Object.values(x)) walk(v);
@@ -188,7 +194,7 @@ function evaluator() {
   child.on('error', err => { console.error(`formal: the evaluator (${LEAN}): ${err.message}`); process.exit(2); });
   const waiting = [];
   createInterface({ input: child.stdout }).on('line', line => waiting.shift()?.(JSON.parse(line)));
-  child.on('exit', code => { for (const w of waiting.splice(0)) w({ error: `UNSUPPORTED: the evaluator exited (${code})` }); });
+  child.on('exit', code => { for (const w of waiting.splice(0)) w({ error: `UNMODELED: the evaluator exited (${code})` }); });
   const ask = obj => new Promise(res => { waiting.push(res); child.stdin.write(`${JSON.stringify(obj)}\n`); });
   return {
     data: (id, tables) => ask({ data: id, tables }),
@@ -200,7 +206,7 @@ function evaluator() {
 
 // --- comparing answers -------------------------------------------------------------------------------
 
-const open = r => r.error && /NONDET|UNSUPPORTED/.test(r.error);
+const open = r => r.error && /NONDET|UNMODELED/.test(r.error);
 const bag = rows => rows.map(r => JSON.stringify(r)).sort().join('\n');
 function same(a, b) {
   if (open(a) || open(b)) return null;
@@ -233,7 +239,7 @@ function interpreted(text) {
   const walk = x => {
     if (!ok || !x || typeof x !== 'object') return;
     if (Array.isArray(x)) { x.forEach(walk); return; }
-    if (x.k === 'op' || x.k === 'fn' || (typeof x.k === 'string' && x.k.startsWith('unsupported'))) ok = false;
+    if (x.k === 'op' || x.k === 'fn' || (typeof x.k === 'string' && x.k.startsWith('unmodeled'))) ok = false;
     else if (x.k === 'pop' && !PLAIN_POPS.has(x.op)
       && !(x.op === 'call' && x.name === 'error')
       && !(x.op === 'cast' && (x.to === x.a?.[0]?.t || (NUM.has(x.to) && NUM.has(x.a?.[0]?.t))))
@@ -258,7 +264,9 @@ const canonOf = v => {
 function sameAsLean(lean, rows) {
   const x = lean.ok, got = rows.map(r => r.map(canonOf));
   if (got.length !== x.rows.length) return false;
-  if (!x.ordered) return bag(got) === bag(x.rows);
+  // (Ordered by text of more than letters, digits and spaces: in Power BI's order, which the
+  // evaluator does not model; the rows in any order.)
+  if (!x.ordered || x.keys.flat().some(k => /^'.*[^A-Za-z0-9 ].*'$/.test(k))) return bag(got) === bag(x.rows);
   let i = 0;
   while (i < x.rows.length) {
     let j = i + 1;
@@ -374,11 +382,12 @@ for (const [model, qs] of byModel) {
       // The SQL dax-sql writes for the plan, on DuckDB, against the plan's answer.
       if (DUCKDB && finals.length && steps.optimized && finals[0].pipeline === 'optimized') {
         const lean = finals[0].r;
-        if (open(lean) || !interpreted(finals[0].plan)) duck.skipped++;
+        // (Tables DuckDB does not take, a value too large for its column: not compared.)
+        const loaded = !open(lean) && interpreted(finals[0].plan) && await load(inst.tables).then(() => true, () => false);
+        if (!loaded) duck.skipped++;
         else {
           let got;
           try {
-            await load(inst.tables);
             const sql = compiler(q.roles).planSql(q.dax, {}).sql;
             got = { rows: (await db.con.runAndReadAll(sql)).getRowsJS() };
           } catch (err) { got = { error: err.message.split('\n')[0] }; }
@@ -421,7 +430,7 @@ async function shrink(a, b, inst) {
 
 const summary = [
   `### The plan's passes against its Lean semantics (formal.mjs, seed ${SEED})`, '',
-  `${tally.queries} queries (every ${EVERY}${MODELS ? ` of ${MODELS.join(', ')}` : ''}), ${INSTANCES} instances of tiny tables: ${tally.plans} plans evaluated, ${tally.compared} pairs compared, ${tally.open} left open (ties, unsupported). ${tally.mismatches} mismatch${tally.mismatches === 1 ? '' : 'es'}.`, '',
+  `${tally.queries} queries (every ${EVERY}${MODELS ? ` of ${MODELS.join(', ')}` : ''}), ${INSTANCES} instances of tiny tables: ${tally.plans} plans evaluated, ${tally.compared} pairs compared, ${tally.open} left open (ties, not modeled). ${tally.mismatches} mismatch${tally.mismatches === 1 ? '' : 'es'}.`, '',
   ...(MUTANTS ? [`Mutants (the optimized plan broken on purpose): ${[...killed.values()].filter(Boolean).length} of ${killed.size} told apart. ${Object.entries([...killed].reduce((m, [k, v]) => { const kind = k.split('|')[2]; m[kind] ??= [0, 0]; m[kind][1]++; if (v) m[kind][0]++; return m; }, {})).map(([k, [a, n]]) => `${k}: ${a}/${n}`).join('; ')}.`, ''] : []),
   ...(DUCKDB ? [`DuckDB (planSql over the same tables) against the plan's answer: ${duck.compared} compared, ${duck.skipped} not (a function the evaluator makes up, or an answer left open); ${duck.failures.length} differ.`, '',
     ...duck.failures.slice(0, 30).map(f => `- ${f.model} ${f.query}, instance ${f.instance}

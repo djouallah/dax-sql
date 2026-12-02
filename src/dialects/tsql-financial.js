@@ -258,10 +258,13 @@ function interestAndOdd(name, stage) {
       return checked(name, `${valid} AND 1/rate>2 AND NOT (fin_n${last}<p AND fin_x${last} IS NULL)`, `COALESCE(fin_x${last}, fin_p${last})`);
     }
     case 'ACCRINT': {
+      // (At basis 1 each part over the days of the period that ends at the first coupon:
+      // duckdb-financial.js.)
       stage('CAST(12/NULLIF(freq,0) AS INT) AS months_step, issue AS st');
+      stage(`${diff(shifted('fcoup', '-1'), 'fcoup')} AS e1`);
       stage(overPeriods('fcoup', `${reach('fcoup', 'st')}-1`, `${reach('fcoup', 'dt')}+2`, TRUE, [['SUM',
         `CASE WHEN LEAST(dt,q.b)<=GREATEST(st,q.a) THEN 0 WHEN q.a>=st AND q.b<=dt THEN 1
-        ELSE ${span('GREATEST(st,q.a)', 'LEAST(dt,q.b)')}/${normal('q.a', 'q.b')} END`, 'part']]));
+        ELSE ${span('GREATEST(st,q.a)', 'LEAST(dt,q.b)')}/(CASE WHEN basis=1 THEN e1 ELSE ${normal('q.a', 'q.b')} END) END`, 'part']]));
       return checked(name, `${validBond} AND dt>issue AND rate>0 AND par>0`, 'par*rate/freq*part');
     }
     case 'ODDFPRICE': case 'ODDFYIELD': {

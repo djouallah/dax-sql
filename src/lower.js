@@ -638,34 +638,43 @@ export class Lowerer {
     return this.fromList(rel, rel.cols.map((c, i) => ({ expr: P.ref(c), lineage: cols[i]?.lineage ?? c.lineage, name: c.name })), cols);
   }
   // PATH's rows (ir.paths): each key of the table and its path, the keys from its root down
-  // joined by "|". No recursion: the table's (key, parent) rows (all of them, as at refresh),
-  // joined to themselves level by level, ir.PATH_LEVELS levels: e0 the row, e1 its parent, e2 that
-  // one's, ... A row has a path when one of them has a blank parent (its root); the path is the
-  // keys of those present, the deepest first.
+  // joined by "|". No recursion: the table's (key, parent) rows (all of them, as at refresh), and
+  // the path built by doubling. A step's rows: each key k, its ancestor a that many levels up, the
+  // keys s from a's child down to k, and whether the chain broke (a parent no row has). The next
+  // step joins the step to itself on a (shared: written once), doubling both: log2 of
+  // ir.PATH_LEVELS joins, not one a level. A row has a path when the chain ends at a blank parent
+  // within ir.PATH_LEVELS levels, unbroken.
   paths(x) {
-    const edges = () => {
-      const r = this.unsecured(() => {
-        const s = this.scanBlock(x.key.table, EMPTY_CTX, new Map());
-        s.setOut([{ name: 'k', lineage: null }, { name: 'p', lineage: null }], [s.res.meta(x.key), s.res.meta(x.parent)]);
-        return this.exact(s.render());
-      });
-      return P.select(r, P.notNull(P.ref(r.cols[0])));
-    };
-    const e = Array.from({ length: ir.PATH_LEVELS }, edges);
-    const [k, p] = [i => P.ref(e[i].cols[0]), i => P.ref(e[i].cols[1])];
-    let rel = e[0];
-    for (let i = 1; i < ir.PATH_LEVELS; i++) rel = P.join('left', rel, e[i], P.eq(k(i), p(i - 1)));
+    const r = this.unsecured(() => {
+      const s = this.scanBlock(x.key.table, EMPTY_CTX, new Map());
+      s.setOut([{ name: 'k', lineage: null }, { name: 'p', lineage: null }], [s.res.meta(x.key), s.res.meta(x.parent)]);
+      return this.exact(s.render());
+    });
+    const e = P.select(r, P.notNull(P.ref(r.cols[0])));
     const str = v => ({ k: 'lit', v, t: 'string', nn: true });
-    const text = i => (x.key.type === 'string' ? k(i) : { k: 'pop', op: 'cast', to: 'string', a: [k(i)], t: 'string', nn: false });
+    const text = v => (x.key.type === 'string' ? v : { k: 'pop', op: 'cast', to: 'string', a: [v], t: 'string', nn: false });
     const cat = (a, b) => ({ k: 'pop', op: 'concat', a: [a, b], t: 'string', nn: true });
-    // Halves, so that neither the condition nor the path nests ir.PATH_LEVELS deep.
-    const tree = (xs, f) => (xs.length === 1 ? xs[0] : f(tree(xs.slice(0, xs.length >> 1), f), tree(xs.slice(xs.length >> 1), f)));
-    const root = i => (i ? P.and([P.notNull(k(i)), P.isNull(p(i))]) : P.isNull(p(0)));
-    const item = i => (i ? { k: 'case', w: [[P.notNull(k(i)), cat(text(i), str('|'))]], e: str(''), t: 'string', nn: true } : text(0));
-    const levels = Array.from({ length: ir.PATH_LEVELS }, (_, i) => i);
-    const valid = tree(levels.map(root), (a, b) => P.or([a, b]));
-    const path = tree(levels.reverse().map(item), cat);
-    return P.project(P.select(rel, valid), [{ name: 'key', expr: k(0), t: x.key.type }, { name: 'path', expr: path, t: 'string' }]);
+    const kase = (c, v, other, t) => ({ k: 'case', w: [[c, v]], e: other, t, nn: false });
+    let step = P.project(e, [
+      { name: 'k', expr: P.ref(e.cols[0]), t: x.key.type },
+      { name: 'a', expr: P.ref(e.cols[1]), t: x.parent.type },
+      { name: 's', expr: text(P.ref(e.cols[0])), t: 'string' },
+      { name: 'bad', expr: P.FALSE, t: 'bool' },
+    ]);
+    for (let n = 1; n < ir.PATH_LEVELS; n *= 2) {
+      const prev = step, key = {};
+      const A = this.shared(key, () => prev), B = this.shared(key, () => prev);
+      const [ak, aa, as, abad] = A.cols.map(c => P.ref(c)), [bk, ba, bs, bbad] = B.cols.map(c => P.ref(c));
+      const j = P.join('left', A, B, P.eq(bk, aa));
+      step = P.project(j, [
+        { name: 'k', expr: ak, t: x.key.type },
+        { name: 'a', expr: ba, t: x.parent.type },
+        { name: 's', expr: kase(P.notNull(bk), cat(cat(bs, str('|')), as), as, 'string'), t: 'string' },
+        { name: 'bad', expr: P.or([abad, P.and([P.notNull(aa), P.isNull(bk)]), { k: 'pop', op: 'coalesce', a: [bbad, P.FALSE], t: 'bool', nn: true }]), t: 'bool' },
+      ]);
+    }
+    const [k, a, s, bad] = step.cols.map(c => P.ref(c));
+    return P.project(P.select(step, P.and([P.isNull(a), P.not(bad)])), [{ name: 'key', expr: k, t: x.key.type }, { name: 'path', expr: s, t: 'string' }]);
   }
 
   // A rendered block as a relation of exactly its columns, in order.

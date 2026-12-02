@@ -310,7 +310,7 @@ export class Compiler {
     it.ast ??= parse(it.text, `calculation item ${it.name}`);
     const now = new Set([...applied, it]);
     const value = this.scalar(it.ast, { ...env, vars: new Map(), cg: { measure: m, applied: now }, cgApplied: now, modelExpr: true });
-    return this.options.duckdbSemantics ? { ...value, calculationItem: true } : value;
+    return { ...value, calculationItem: true };
   }
 
   // What the filter context selects of a calculation group: { kind: 'none' } when nothing
@@ -567,7 +567,7 @@ export class Compiler {
         if (o === 'and' && l.k === 'lit' && l.v === false) return ir.FALSE;
         if (o === 'or' && l.k === 'lit' && l.v === true) return ir.TRUE;
         const r = this.scalar(ast.r, env);
-        if (this.options.duckdbSemantics && COMPARE.has(o) && (l.calculationItem || r.calculationItem || l.t === 'variant' || r.t === 'variant'))
+        if (COMPARE.has(o) && (l.calculationItem || r.calculationItem || l.t === 'variant' || r.t === 'variant'))
           return ir.compareVariant(o, l, r);
         if ((o === 'mul' || o === 'div') && (l.branchArithmetic || r.branchArithmetic)) return ir.branchArithmetic(o, l, r);
         const date = t => t === 'date' || t === 'datetime';

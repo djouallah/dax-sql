@@ -100,7 +100,7 @@ function logical(o) {
   return (c, args, env) => {
     if (args.length !== 2) throw semantic(`${o.toUpperCase()} takes two arguments (use && or || for more)`);
     const a = args.map(x => s(c, x, env));
-    if (c.options.duckdbSemantics) {
+    {
       // An OR already true (AND already false) needs no result from an invalid comparison.
       const bad = a.findIndex(v => v.k === 'op' && ['lt', 'le', 'gt', 'ge', 'eq', 'ne'].includes(v.op)
         && v.a.some(x => x.t === 'string') && v.a.some(x => ir.isNum(x.t)));

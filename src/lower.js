@@ -662,7 +662,7 @@ export class Lowerer {
       { name: 'bad', expr: P.FALSE, t: 'bool' },
     ]);
     for (let n = 1; n < ir.PATH_LEVELS; n *= 2) {
-      const prev = step, key = {};
+      const prev = step, key = `path|${x.key.table.name}|${x.key.name}|${x.parent.name}|${n}`;
       const A = this.shared(key, () => prev), B = this.shared(key, () => prev);
       const [ak, aa, as, abad] = A.cols.map(c => P.ref(c)), [bk, ba, bs, bbad] = B.cols.map(c => P.ref(c));
       const j = P.join('left', A, B, P.eq(bk, aa));

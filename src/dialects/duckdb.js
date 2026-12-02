@@ -50,8 +50,8 @@ export class DuckDBDialect extends Dialect {
     const locale = this.str(culture.replaceAll('-', '_')), text = `translate(lower(CAST(${sql} AS VARCHAR)), ${this.str(SYMBOLS)}, ${this.str(ICU_SYMBOLS)})`;
     // Word sorting ignores hyphens and apostrophes at the primary level. Prefer the
     // unpunctuated spelling on ties, then distinguish the original spellings.
-    const word = `translate(${text}, '-''', '')`;
-    return `(icu_sort_key(${word}, ${locale}) || '00' || CASE WHEN ${word} = ${text} THEN '0' ELSE '1' END || icu_sort_key(${text}, ${locale}))`;
+    // (The text and its word computed once, bound: they are read four times.)
+    return `[[icu_sort_key(dax_w, ${locale}) || '00' || CASE WHEN dax_w = dax_k THEN '0' ELSE '1' END || icu_sort_key(dax_k, ${locale}) FOR dax_w IN [translate(dax_k, '-''', '')]][1] FOR dax_k IN [${text}]][1]`;
   }
   // Text with its letters of ASCII upper case, the others as they are (upper() raises them all);
   // a constant's raised here.

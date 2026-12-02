@@ -4,6 +4,11 @@ import { mathSQL } from './duckdb-math.js';
 import { serializeSQL } from './duckdb-serialize.js';
 import { financialSQL } from './duckdb-financial.js';
 import { statisticalSQL } from './duckdb-statistical.js';
+
+// ASCII's symbols (not the space, hyphen, apostrophe or underscore, which word sorting places),
+// by code point, and as ICU orders them (en_US).
+const SYMBOLS = '!"#$%&()*+,./:;<=>?@[\\]^`{|}~';
+const ICU_SYMBOLS = ',;:!?."()[]{}@*/\\&#%`^+<=>|~$';
 import { formatNumber, formatDate, generalNumber, generalDate, dateSerial, serialDate } from './duckdb-format.js';
 
 const UNIT_SQL = { day: 'DAY', week: 'WEEK', month: 'MONTH', quarter: 'QUARTER', year: 'YEAR', hour: 'HOUR', minute: 'MINUTE', second: 'SECOND' };
@@ -39,7 +44,10 @@ export class DuckDBDialect extends Dialect {
     return super.literal(v, t);
   }
   textSortKey(sql, culture) {
-    const locale = this.str(culture.replaceAll('-', '_')), text = `lower(CAST(${sql} AS VARCHAR))`;
+    // ASCII's symbols in their code points' order, as Power BI sorts them (" leading", "#tag",
+    // "$5", "(x)", "@at", "~t": adv-ty-sort-text-punctuation): each as the symbol ICU ranks in
+    // its place (ICU's own order: , ; : ! ? . " ( ...).
+    const locale = this.str(culture.replaceAll('-', '_')), text = `translate(lower(CAST(${sql} AS VARCHAR)), ${this.str(SYMBOLS)}, ${this.str(ICU_SYMBOLS)})`;
     // Word sorting ignores hyphens and apostrophes at the primary level. Prefer the
     // unpunctuated spelling on ties, then distinguish the original spellings.
     const word = `translate(${text}, '-''', '')`;

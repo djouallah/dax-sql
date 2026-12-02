@@ -2,9 +2,9 @@
 // pass, evaluated by the Lean semantics of the plan (formal/Formal/Eval.lean) over tiny tables made
 // for the model, must give the same rows. A pass that changes them is named, with the tables shrunk
 // to the fewest rows that still show it.
-//   - Tables: every table 0 to 3 rows, its values few (NULL, 0, '', duplicates), a key column
-//     unique, a relationship's many side its one side's keys, an orphan or NULL. The first
-//     instance has every table empty.
+//   - Tables: every table 0 to 3 rows, its values few (NULL, 0, '', duplicates, and the constants
+//     the query's plan compares with), a key column unique, a relationship's many side its one
+//     side's keys, an orphan or NULL. The first instance has every table empty.
 //   - DAX's operators and functions before `standard` (and any function the plan does not define)
 //     are uninterpreted: a function of their name and arguments, made up anew for each instance. A
 //     pass that does not rewrite them keeps the answer whatever they mean. `standard` gives them
@@ -107,7 +107,7 @@ const DOMAIN = {
   variant: ['a', 1, 0],
 };
 // A model's tables `count` times: [{ seed, tables: { name: { cols, rows } } }].
-export function instances(model, count, seed) {
+export function instances(model, count, seed, extra = {}) {
   const out = [];
   const lc = s => String(s).toLowerCase();
   const stored = t => t.columns.filter(c => !c.dax);
@@ -117,14 +117,15 @@ export function instances(model, count, seed) {
     for (const t of model.tables) {
       if (t.dax != null || t.calculationGroup) continue;
       const cols = stored(t), size = n === 0 ? 0 : pick([0, 1, 2, 2, 3, 3]);
+      const domain = c => [...(DOMAIN[c.type] ?? DOMAIN.variant), ...(extra[c.type] ?? [])];
       const rows = Array.from({ length: size }, () => cols.map(c => {
-        const d = DOMAIN[c.type] ?? DOMAIN.variant;
+        const d = domain(c);
         return c.nullable !== false && !c.key && rand() < 0.2 ? null : pick(d);
       }));
       // A key column: unique and never NULL.
       cols.forEach((c, i) => {
         if (!c.key) return;
-        const d = [...(DOMAIN[c.type] ?? DOMAIN.variant)].sort(() => rand() - 0.5);
+        const d = [...new Set(domain(c))].sort(() => rand() - 0.5);
         rows.splice(d.length);
         rows.forEach((row, j) => { row[i] = d[j]; });
       });
@@ -141,7 +142,7 @@ export function instances(model, count, seed) {
       one.rows = one.rows.filter(row => { const k = JSON.stringify(row[oi]); if (seen.has(k)) return false; seen.add(k); return true; });
       if ((r.fromCardinality ?? 'many') === 'one') continue;
       const keys = one.rows.map(row => row[oi]).filter(v => v != null);
-      const d = DOMAIN[many.types[mi]] ?? DOMAIN.variant;
+      const d = [...(DOMAIN[many.types[mi]] ?? DOMAIN.variant), ...(extra[many.types[mi]] ?? [])];
       for (const row of many.rows) {
         const x = rand();
         row[mi] = keys.length && x < 0.7 ? pick(keys) : x < 0.85 ? pick(d) : null;
@@ -151,6 +152,27 @@ export function instances(model, count, seed) {
     out.push({ seed: `${seed}-${n}`, tables });
   }
   return out;
+}
+
+// The constants a plan compares with, by type (a query's dates, codes, thresholds): values for its
+// tables, so its filters keep some rows and drop others.
+export function constants(planText) {
+  const out = { int: new Set(), double: new Set(), decimal: new Set(), string: new Set(), datetime: new Set() };
+  const walk = x => {
+    if (!x || typeof x !== 'object') return;
+    if (Array.isArray(x)) { x.forEach(walk); return; }
+    if (x.k === 'lit' && x.v != null) {
+      if (x.t === 'datetime' && typeof x.v === 'string') out.datetime.add(x.v);
+      else if (x.t === 'string' && typeof x.v === 'string' && x.v.length <= 40) out.string.add(x.v);
+      else if ((x.t === 'int' || x.t === 'double' || x.t === 'decimal') && typeof x.v === 'number' && Number.isFinite(x.v)) {
+        out.int.add(Math.round(x.v)); out.double.add(x.v); out.decimal.add(x.v);
+      }
+    }
+    for (const v of Object.values(x)) walk(v);
+  };
+  walk(JSON.parse(planText));
+  // A few of each, the same few each run.
+  return Object.fromEntries(Object.entries(out).map(([t, vs]) => [t, [...vs].sort().slice(0, 8)]));
 }
 
 // --- the evaluator, a process of formal/ ------------------------------------------------------------
@@ -222,8 +244,6 @@ for (const q of queries) { if (!byModel.has(q.model)) byModel.set(q.model, []); 
 
 for (const [model, qs] of byModel) {
   const plain = tmslToModel(readBim(model));
-  const insts = instances(plain, INSTANCES, SEED);
-  for (const [i, inst] of insts.entries()) await ev.data(`${model}#${i}`, inst.tables);
   const compilers = new Map();
   const compiler = roles => {
     const k = roles?.join(',') ?? '';
@@ -242,8 +262,12 @@ for (const [model, qs] of byModel) {
       try { compiler(q.roles).plan(q.dax, o); steps[name] = trace.slice(); } catch { /* not compiled: not this check's */ }
       tracePasses(null);
     }
+    // Tables for this query: the model's, its values those of the type and the plan's constants.
+    const lowered = Object.values(steps)[0]?.[0]?.[1];
+    const insts = instances(plain, INSTANCES, SEED + n, lowered ? constants(lowered) : {});
     for (const [i, inst] of insts.entries()) {
-      const data = `${model}#${i}`, cache = new Map();
+      const data = `q#${i}`, cache = new Map();
+      await ev.data(data, inst.tables);
       const run = async plan => { if (!cache.has(plan)) { tally.plans++; cache.set(plan, await ev.run(plan, data, inst.seed)); } return cache.get(plan); };
       const mismatch = async (pipeline, pass, a, b, ra, rb) => {
         tally.mismatches++;

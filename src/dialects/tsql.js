@@ -291,7 +291,8 @@ export class TSqlDialect extends Dialect {
         // = takes " " for "": the text's length says whether it is empty.
         return `CASE WHEN DATALENGTH(COALESCE(${x}, '')) = 0 THEN ${z} WHEN ${pos} = 0 THEN ${w} ELSE ${pos} END`;
       });
-      case 'rept': return `REPLICATE(${x}, ${int(y)})`;
+      // (Of a VARCHAR(MAX): REPLICATE of a shorter type stops at 8,000 bytes.)
+      case 'rept': return `REPLICATE(CAST(${x} AS VARCHAR(MAX)), ${int(y)})`;
       // The lengths as one type: a constant with a letter outside ASCII is an NVARCHAR, two bytes a
       // letter, beside a column's UTF-8.
       // A value (valueFns): a bound value's subquery selects no condition; each side written once.

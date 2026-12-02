@@ -29,6 +29,16 @@ answers it. Work on the engines in this order:
 Each engine is its own dialect. A fix for one engine goes in that engine's dialect, and an engine
 further down the list never holds back an engine above it.
 
+## The plan is neutral
+
+The Substrait plan is the same for every engine. It uses only plain operators and scalars:
+scan, filter, project, aggregate, join, window, sort, CASE, named functions and the like. It
+holds no SQL text, no engine-specific function or construct, and no node made up for one
+engine. Every dialect's SQL is read back from that same Substrait. Engine tweaks happen in
+the dialect, when it prints the plan as SQL. A pass over the plan is only for what helps every
+engine. A plan that does not survive the Substrait round trip, or that only one engine can run,
+is a bug.
+
 ## How progress is measured
 
 - The suite in `conformance/` measures progress: its queries, the goldens from Power BI, and

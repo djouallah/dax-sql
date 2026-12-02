@@ -48,6 +48,8 @@ export class PolarsDialect extends PostgresDialect {
   name = 'polars';
   // Polars has no function of a character's code: UNICODE as the plan defines it.
   nativeFns = new Set();
+  // DAX's functions the plan writes from its common operators (functions/statistical.js).
+  daxFns = new Set(['GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX']);
   // Text as Power BI compares it equal (whatever the case of an ASCII letter, but é is no É): a key
   // equal for two texts exactly then, Polars having no TRANSLATE: the text upper, and its letters
   // past ASCII as they are (UPPER raises those too). A constant's computed here.

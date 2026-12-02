@@ -82,8 +82,8 @@ const and = (...a) => a.reduce((x, y) => ir.op('and', x, y));
 const one = (cond) => ir.kase([[cond, ir.lit(1)]], ir.BLANK, 'int');
 
 // The table's rows (whatever is filtered), distinct on `cols`.
-function all(c, k, env, cols) {
-  return ir.values(k.cal.table, new Ctx([], env.ctx.mods), cols, (t, x) => c.scan(t, x));
+function all(c, k, env, cols, blank = false) {
+  return ir.values(k.cal.table, new Ctx([], env.ctx.mods), cols, (t, x) => c.scan(t, x), blank && c.blankRowRels(k.cal.table).length > 0);
 }
 // The values of `col` the context leaves.
 function visible(c, k, cols) {
@@ -110,11 +110,11 @@ function result(k, t) {
   return t;
 }
 // The rows of the table for which pred holds (pred reads the row: the date, then `cols`).
-function datesWhere(c, k, env, cols, pred) {
+function datesWhere(c, k, env, cols, pred, blank = false) {
   const out = outCols(k);
   const read = [k.date, ...cols];
   for (const x of out) if (!read.includes(x)) read.push(x);
-  const src = all(c, k, env, read);
+  const src = all(c, k, env, read, blank);
   const r = ir.rowOf(src, 'table');
   const kept = ir.filter(src, r, pred(r));
   const kr = ir.rowOf(kept, 'table');
@@ -300,10 +300,16 @@ export function datesInPeriod(c, cal, args, env, ast) {
   const end = pick('max', t => and(ir.op('eq', colOf(t, 2), ir.op('add', sIdx, n)), posOk(t)));
   // A start the table does not hold: back, every date; forward, none (Power BI's answers:
   // adv-fe-cal-datesinperiod-gregorian-months; Microsoft's reference calls the result undefined).
-  const none = ir.fn('isblank', [sIdx], 'bool', { nn: true });
-  const back = v => ir.op('or', none, and(ir.op('gt', v, end), ir.op('le', v, start))), fwd = v => and(ir.op('ge', v, start), ir.op('lt', v, end));
-  if (n.k === 'lit') return datesWhere(c, k, env, [], r => (n.v < 0 ? back : fwd)(colOf(r, 0)));
-  return datesWhere(c, k, env, [], r => ir.kase([[ir.op('lt', n, ir.lit(0)), back(colOf(r, 0))]], fwd(colOf(r, 0)), 'bool'));
+  // A blank start (the blank row's MAX): the blank date alone (Power BI: adv-fe-cal-iso-rolling-4-weeks-by-week).
+  const isBlank = x => ir.fn('isblank', [x], 'bool', { nn: true });
+  const given = ir.op('not', isBlank(start));
+  const none = and(isBlank(sIdx), given);
+  const blankStart = v => and(isBlank(start), isBlank(v));
+  const dated = (v, p) => ir.op('or', blankStart(v), and(given, ir.op('not', isBlank(v)), p));
+  const back = v => dated(v, ir.op('or', none, and(ir.op('gt', v, end), ir.op('le', v, start))));
+  const fwd = v => dated(v, and(ir.op('ge', v, start), ir.op('lt', v, end)));
+  if (n.k === 'lit') return datesWhere(c, k, env, [], r => (n.v < 0 ? back : fwd)(colOf(r, 0)), true);
+  return datesWhere(c, k, env, [], r => ir.kase([[ir.op('lt', n, ir.lit(0)), back(colOf(r, 0))]], fwd(colOf(r, 0)), 'bool'), true);
 }
 
 // DATESBETWEEN(calendar, lo, hi): the dates from lo to hi.

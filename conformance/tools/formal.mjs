@@ -11,8 +11,9 @@
 //     their meaning, so it is the one pass not compared; every other is, and the three pipelines'
 //     plans after it (optimized, correlated, unnested) with each other.
 //   - An answer the plan leaves open (ROW_NUMBER among ties, a limit inside ties) is not compared.
-//   - --duckdb: the SQL planSql writes for the optimized plan, run on DuckDB over the same tables,
-//     against the plan's answer (a plan with nothing uninterpreted): plan-sql.js held to the plan.
+//   - --duckdb: on DuckDB over the same tables, compile's SQL and planSql's of each pipeline give
+//     the same rows (agree.mjs's check, on tables made to break a plan); and the optimized plan's
+//     SQL gives the plan's answer (a plan with nothing uninterpreted): plan-sql.js held to the plan.
 //   - --mutants: the optimized plan broken on purpose, to show the comparison tells it apart.
 //   node conformance/tools/formal.mjs [--models a,b] [--every 1] [--instances 4] [--seed 1]
 //     [--max-queries N] [--duckdb] [--mutants] [--report file] [--out dir] [--lean formal/.lake/build/bin/planeval]
@@ -22,6 +23,7 @@ import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT, loadQueries, readBim, modelDir } from './suite.mjs';
 import { engine, value } from '../engines/dax-sql/db.mjs';
+import { sameRows, ordered } from './rows.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, d) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : d; };
@@ -231,9 +233,15 @@ const MUTANTS = args.includes('--mutants'), killed = new Map();
 // plan's (where the plan has nothing uninterpreted: no function the evaluator makes up).
 const DUCKDB = args.includes('--duckdb');
 const duck = { compared: 0, skipped: 0, failures: [] };
+const agreeing = { compared: 0, failures: [] };
+// Two of DuckDB's answers the same: rows (as the suite compares them), or both an error.
+const agrees = (a, b, dax) => (a.error || b.error ? !!a.error === !!b.error : sameRows(a.rows, b.rows, ordered(dax)));
+const showDuck = r => (r.error ? `error: ${r.error}` : JSON.stringify(r.rows).slice(0, 400));
 const PLAIN_AGGS = new Set(['count_star', 'count_values', 'count_distinct', 'sum', 'avg', 'min', 'max', 'single', 'onlyone']);
 const PLAIN_POPS = new Set(['and', 'or', 'not', 'eq', 'ne', 'key', 'lt', 'le', 'gt', 'ge', 'isnull', 'notnull', 'in', 'add', 'sub', 'mul', 'div', 'neg', 'coalesce', 'nullif', 'true', 'false']);
 const NUM = new Set(['int', 'double', 'decimal', 'currency']);
+// The standard functions the evaluator gives their meaning (Eval.lean: callKnown).
+const KNOWN_CALLS = new Set(['error', 'abs', 'floor', 'length', 'least', 'date_trunc_day', 'date_trunc_year', 'add_days', 'date_diff_day']);
 function interpreted(text) {
   let ok = true;
   const walk = x => {
@@ -241,7 +249,7 @@ function interpreted(text) {
     if (Array.isArray(x)) { x.forEach(walk); return; }
     if (x.k === 'op' || x.k === 'fn' || (typeof x.k === 'string' && x.k.startsWith('unmodeled'))) ok = false;
     else if (x.k === 'pop' && !PLAIN_POPS.has(x.op)
-      && !(x.op === 'call' && x.name === 'error')
+      && !(x.op === 'call' && KNOWN_CALLS.has(x.name))
       && !(x.op === 'cast' && (x.to === x.a?.[0]?.t || (NUM.has(x.to) && NUM.has(x.a?.[0]?.t))))
       && !(x.op === 'concat' && x.a.every(y => y.t === 'string'))) ok = false;
     else if (x.k === 'aggregate' && x.aggs.some(a => !PLAIN_AGGS.has(a.fn))) ok = false;
@@ -326,6 +334,7 @@ for (const [model, qs] of byModel) {
       if (tab.rows.length) await db.con.run(`INSERT INTO ${q(entity)} (${tab.cols.map(q).join(', ')}) VALUES ${tab.rows.map(r => `(${r.map(lit).join(', ')})`).join(', ')}`);
     }
   };
+  const runSql = async sql => { try { return { rows: (await db.con.runAndReadAll(sql)).getRowsJS().map(r => r.map(value)) }; } catch (err) { return { error: err.message.split('\n')[0] }; } };
   const compilers = new Map();
   const compiler = roles => {
     const k = roles?.join(',') ?? '';
@@ -344,6 +353,10 @@ for (const [model, qs] of byModel) {
       try { compiler(q.roles).plan(q.dax, o); steps[name] = trace.slice(); } catch { /* not compiled: not this check's */ }
       tracePasses(null);
     }
+    // Its SQL each way (a way that does not compile is not this check's: agree.mjs's).
+    const sqls = DUCKDB ? Object.fromEntries(Object.entries({ compile: () => compiler(q.roles).compile(q.dax).sql,
+      optimized: () => compiler(q.roles).planSql(q.dax, {}).sql, correlated: () => compiler(q.roles).planSql(q.dax, { correlated: true }).sql,
+      unnested: () => compiler(q.roles).planSql(q.dax, { unnest: true }).sql }).map(([k, f]) => { try { return [k, { sql: f() }]; } catch { return [k, {}]; } })) : null;
     // Tables for this query: the model's, its values those of the type and the plan's constants.
     const lowered = Object.values(steps)[0]?.[0]?.[1];
     const insts = instances(plain, INSTANCES, SEED + n, lowered ? constants(lowered) : {});
@@ -376,28 +389,42 @@ for (const [model, qs] of byModel) {
         if (s === null) tally.open++;
         else { tally.compared++; if (!s) await mismatch(`${finals[0].pipeline} vs ${f.pipeline}`, 'the pipelines', finals[0].plan, f.plan, finals[0].r, f.r); }
       }
-      // The check checked: the optimized plan broken as a wrong pass would break it, which some
-      // instance must tell from the plan.
       if (finals.length) answered(model, finals[0].r);
-      // The SQL dax-sql writes for the plan, on DuckDB, against the plan's answer.
-      if (DUCKDB && finals.length && steps.optimized && finals[0].pipeline === 'optimized') {
-        const lean = finals[0].r;
+      // On DuckDB over the same tables: compile's SQL, and planSql's of each pipeline, the same
+      // rows (agree.mjs, on tables made to break a plan); and the optimized plan's SQL against the
+      // plan's answer, where the plan has nothing uninterpreted.
+      if (DUCKDB && sqls) {
         // (Tables DuckDB does not take, a value too large for its column: not compared.)
-        const loaded = !open(lean) && interpreted(finals[0].plan) && await load(inst.tables).then(() => true, () => false);
-        if (!loaded) duck.skipped++;
+        if (!await load(inst.tables).then(() => true, () => false)) duck.skipped++;
         else {
-          let got;
-          try {
-            const sql = compiler(q.roles).planSql(q.dax, {}).sql;
-            got = { rows: (await db.con.runAndReadAll(sql)).getRowsJS() };
-          } catch (err) { got = { error: err.message.split('\n')[0] }; }
-          duck.compared++;
-          const ok = got.error ? !!lean.error : !lean.error && sameAsLean(lean, got.rows);
-          if (!ok) duck.failures.push({ model, query: `${q.family}/${q.id}`, instance: i, tables: inst.tables,
-            plan: lean.error ? `error: ${lean.error}` : JSON.stringify(lean.ok.rows).slice(0, 400),
-            duckdb: got.error ? `error: ${got.error}` : JSON.stringify(got.rows.map(r => r.map(canonOf))).slice(0, 400) });
+          const got = {};
+          for (const [k, v] of Object.entries(sqls)) if (v.sql) got[k] = await runSql(v.sql);
+          for (const k of ['optimized', 'correlated', 'unnested']) {
+            if (!got.compile || !got[k]) continue;
+            agreeing.compared++;
+            if (agrees(got.compile, got[k], q.dax)) continue;
+            const tables = await shrinkTables(inst.tables, async t => {
+              if (!await load(t).then(() => true, () => false)) return false;
+              return !agrees(await runSql(sqls.compile.sql), await runSql(sqls[k].sql), q.dax);
+            });
+            agreeing.failures.push({ model, query: `${q.family}/${q.id}`, plan: k, instance: i, tables,
+              compile: showDuck(got.compile), other: showDuck(got[k]) });
+            await load(inst.tables);
+          }
+          const lean = finals[0]?.pipeline === 'optimized' ? finals[0].r : null;
+          if (!lean || open(lean) || !interpreted(finals[0].plan) || !got.optimized) duck.skipped++;
+          else {
+            duck.compared++;
+            const r = got.optimized;
+            const ok = r.error ? !!lean.error : !lean.error && sameAsLean(lean, r.rows);
+            if (!ok) duck.failures.push({ model, query: `${q.family}/${q.id}`, instance: i, tables: inst.tables,
+              plan: lean.error ? `error: ${lean.error}` : JSON.stringify(lean.ok.rows).slice(0, 400),
+              duckdb: r.error ? `error: ${r.error}` : JSON.stringify(r.rows.map(row => row.map(canonOf))).slice(0, 400) });
+          }
         }
       }
+      // The check checked: the optimized plan broken as a wrong pass would break it, which some
+      // instance must tell from the plan.
       if (MUTANTS && finals.length) {
         for (const [kind, plan] of mutants(finals[0].plan)) {
           const key = `${model}|${q.family}/${q.id}|${kind}`;
@@ -410,14 +437,9 @@ for (const [model, qs] of byModel) {
 }
 await ev.close();
 
-// The fewest rows that still show a mismatch: each row taken out while the two plans still differ.
-async function shrink(a, b, inst) {
-  let tables = structuredClone(inst.tables);
-  const differs = async t => {
-    await ev.data('shrink', t);
-    const [x, y] = [await ev.run(a, 'shrink', inst.seed), await ev.run(b, 'shrink', inst.seed)];
-    return same(x, y) === false;
-  };
+// The fewest rows that still show a difference: each row taken out while `differs` still holds.
+async function shrinkTables(start, differs) {
+  let tables = structuredClone(start);
   for (const name of Object.keys(tables)) {
     for (let i = tables[name].rows.length - 1; i >= 0; i--) {
       const t = structuredClone(tables);
@@ -427,11 +449,20 @@ async function shrink(a, b, inst) {
   }
   return Object.fromEntries(Object.entries(tables).filter(([, t]) => t.rows.length));
 }
+// Two plans' answers on the evaluator.
+function shrink(a, b, inst) {
+  return shrinkTables(inst.tables, async t => {
+    await ev.data('shrink', t);
+    return same(await ev.run(a, 'shrink', inst.seed), await ev.run(b, 'shrink', inst.seed)) === false;
+  });
+}
 
 const summary = [
   `### The plan's passes against its Lean semantics (formal.mjs, seed ${SEED})`, '',
   `${tally.queries} queries (every ${EVERY}${MODELS ? ` of ${MODELS.join(', ')}` : ''}), ${INSTANCES} instances of tiny tables: ${tally.plans} plans evaluated, ${tally.compared} pairs compared, ${tally.open} left open (ties, not modeled). ${tally.mismatches} mismatch${tally.mismatches === 1 ? '' : 'es'}.`, '',
   ...(MUTANTS ? [`Mutants (the optimized plan broken on purpose): ${[...killed.values()].filter(Boolean).length} of ${killed.size} told apart. ${Object.entries([...killed].reduce((m, [k, v]) => { const kind = k.split('|')[2]; m[kind] ??= [0, 0]; m[kind][1]++; if (v) m[kind][0]++; return m; }, {})).map(([k, [a, n]]) => `${k}: ${a}/${n}`).join('; ')}.`, ''] : []),
+  ...(DUCKDB ? [`DuckDB on the same tables, compile's SQL against planSql's (optimized, correlated, unnested): ${agreeing.compared} compared; ${agreeing.failures.length} differ.`, '',
+    ...agreeing.failures.slice(0, 30).map(f => `- ${f.model} ${f.query}: **${f.plan}**, instance ${f.instance}, ${Object.values(f.tables).reduce((n, t) => n + t.rows.length, 0)} rows\n  compile: \`${f.compile.slice(0, 200)}\`\n  ${f.plan}: \`${f.other.slice(0, 200)}\``), ''] : []),
   ...(DUCKDB ? [`DuckDB (planSql over the same tables) against the plan's answer: ${duck.compared} compared, ${duck.skipped} not (a function the evaluator makes up, or an answer left open); ${duck.failures.length} differ.`, '',
     ...duck.failures.slice(0, 30).map(f => `- ${f.model} ${f.query}, instance ${f.instance}
   plan: \`${f.plan.slice(0, 200)}\`
@@ -441,10 +472,10 @@ const summary = [
 ].join('\n');
 console.log(summary);
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary + '\n');
-if (opt('report')) writeFileSync(opt('report'), JSON.stringify({ seed: SEED, tally, failures: failures.map(({ planBefore, planAfter, ...f }) => f), duckdb: duck.failures, survivors: [...killed].filter(([, v]) => !v).map(([k]) => k) }, null, 1));
+if (opt('report')) writeFileSync(opt('report'), JSON.stringify({ seed: SEED, tally, failures: failures.map(({ planBefore, planAfter, ...f }) => f), duckdb: duck.failures, agree: agreeing.failures, survivors: [...killed].filter(([, v]) => !v).map(([k]) => k) }, null, 1));
 if (opt('out')) {
   mkdirSync(opt('out'), { recursive: true });
   failures.forEach((f, i) => writeFileSync(join(opt('out'), `${f.model}-${f.query.replace(/\//g, '-')}-${i}.json`),
     JSON.stringify({ ...f, planBefore: JSON.parse(f.planBefore), planAfter: JSON.parse(f.planAfter) }, null, 1)));
 }
-process.exit(failures.length || duck.failures.length ? 1 : 0);
+process.exit(failures.length || duck.failures.length || agreeing.failures.length ? 1 : 0);

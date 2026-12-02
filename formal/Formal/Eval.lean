@@ -9,7 +9,8 @@ The relations run the operators of Core.lean. The scalars:
   does not rewrite them keeps the answer whatever they mean. DAX's logic (&&, ||, NOT), its
   comparisons (a blank as the other side's 0, "" or FALSE), ==, ISBLANK and COALESCE are DAX's;
 - a standard function (`call`) uninterpreted too, NULL for a NULL argument where the plan holds
-  it strict (passes/outer.js); ERROR is DAX's error.
+  it strict (passes/outer.js); ERROR is DAX's error; ABS, FLOOR, LENGTH, LEAST, a day's or year's
+  start, days added and days between as the DuckDB dialect writes them (`callKnown`).
 
 An answer the plan leaves open (ROW_NUMBER among ties, a limit inside ties) is an error that
 starts NONDET; what the evaluator does not model, one that starts UNMODELED. Neither is compared.
@@ -198,6 +199,97 @@ def castV (to : String) (v : Value) : Value :=
   | .str s, "datetime" => .str s
   | _, _ => standIn "" ("cast:" ++ to) to true false [v]
 
+-- --- dates and the standard functions the evaluator knows ------------------------------------------
+
+/-- Days since 1970-01-01 of a civil date (H. Hinnant's days_from_civil). -/
+def daysFromCivil (y0 m d : Nat) : Int :=
+  let y : Int := if m ≤ 2 then (y0 : Int) - 1 else y0
+  let era := Int.fdiv y 400
+  let yoe := y - era * 400
+  let mp : Int := if m > 2 then (m : Int) - 3 else (m : Int) + 9
+  let doy := Int.fdiv (153 * mp + 2) 5 + (d : Int) - 1
+  let doe := yoe * 365 + Int.fdiv yoe 4 - Int.fdiv yoe 100 + doy
+  era * 146097 + doe - 719468
+
+def civilFromDays (z0 : Int) : Int × Int × Int :=
+  let z := z0 + 719468
+  let era := Int.fdiv z 146097
+  let doe := z - era * 146097
+  let yoe := Int.fdiv (doe - Int.fdiv doe 1460 + Int.fdiv doe 36524 - Int.fdiv doe 146096) 365
+  let y := yoe + era * 400
+  let doy := doe - (365 * yoe + Int.fdiv yoe 4 - Int.fdiv yoe 100)
+  let mp := Int.fdiv (5 * doy + 2) 153
+  let d := doy - Int.fdiv (153 * mp + 2) 5 + 1
+  let m := if mp < 10 then mp + 3 else mp - 9
+  (if m ≤ 2 then y + 1 else y, m, d)
+
+/-- A date and time as the plan holds it, 'YYYY-MM-DD HH:MM:SS' (or a date): its day and second. -/
+def parseDT (s : String) : Option (Int × Nat) := do
+  guard (s.length ≥ 10)
+  let y ← (s.take 4).toNat?
+  let m ← ((s.drop 5).take 2).toNat?
+  let d ← ((s.drop 8).take 2).toNat?
+  let t ← if s.length ≥ 19 then do
+      let hh ← ((s.drop 11).take 2).toNat?
+      let mi ← ((s.drop 14).take 2).toNat?
+      let ss ← ((s.drop 17).take 2).toNat?
+      pure (hh * 3600 + mi * 60 + ss)
+    else pure 0
+  pure (daysFromCivil y m d, t)
+
+def pad (n : Int) (w : Nat) : String :=
+  let s := toString n.toNat
+  "".pushn '0' (w - s.length) ++ s
+
+def fmtDT (days : Int) (secs : Nat) : String :=
+  let (y, m, d) := civilFromDays days
+  s!"{pad y 4}-{pad m 2}-{pad d 2} {pad (Int.ofNat (secs / 3600)) 2}:{pad (Int.ofNat (secs % 3600 / 60)) 2}:{pad (Int.ofNat (secs % 60)) 2}"
+
+def isNumOrDate : Value → Bool
+  | .int _ => true
+  | .num _ => true
+  | .str s => (parseDT s).isSome
+  | _ => false
+
+def dateTrunc (year : Bool) (s : String) : Option Value :=
+  (parseDT s).map (fun (dd, _) =>
+    if year then
+      let (y, _, _) := civilFromDays dd
+      .str (fmtDT (daysFromCivil y.toNat 1 1) 0)
+    else .str (fmtDT dd 0))
+
+def addDays (s : String) (n : Int) : Option Value :=
+  (parseDT s).map (fun (dd, ss) => .str (fmtDT (dd + n) ss))
+
+def dayDiff (x y : String) : Option Value :=
+  match parseDT x, parseDT y with
+  | some (dx, _), some (dy, _) => some (.int (dy - dx))
+  | _, _ => none
+
+/-- A standard function the evaluator gives its meaning, as the DuckDB dialect writes it (none: the
+function stays uninterpreted). Its arguments hold no error. -/
+def callKnown (name : String) (vs : List Value) : Option Value :=
+  let a := vs.getD 0 .null
+  let b := vs.getD 1 .null
+  if name == "least" then
+    let nn := vs.filter (fun v => !v.isNull)
+    if nn.all isNumOrDate then some (minVals nn .lt) else none
+  else if a.isNull || ((name == "add_days" || name == "date_diff_day") && b.isNull) then
+    (if ["abs", "floor", "length", "date_trunc_day", "date_trunc_year", "add_days", "date_diff_day"].contains name then some .null else none)
+  else
+    match name, a, b with
+    | "abs", .int i, _ => some (.int (Int.ofNat i.natAbs))
+    | "abs", .num f, _ => some (.num (Float.abs f))
+    | "floor", .int i, _ => some (.int i)
+    | "floor", .num f, _ => some (.num (Float.floor f))
+    | "length", .str s, _ => some (.int (Int.ofNat (s.foldl (fun n c => n + (if c.val ≥ 0x10000 then 2 else 1)) 0)))
+    | "date_trunc_day", .str s, _ => dateTrunc false s
+    | "date_trunc_year", .str s, _ => dateTrunc true s
+    | "add_days", .str s, .int n => addDays s n
+    | "add_days", .str s, .num f => addDays s (floatToInt (Float.round f))
+    | "date_diff_day", .str x, .str y => dayDiff x y
+    | _, _, _ => none
+
 -- --- order -------------------------------------------------------------------------------------------
 
 structure Term where
@@ -341,7 +433,7 @@ partial def evalPop (c : Ctx) (row : Row) (x : Json) : Value :=
       | "call" =>
         let name := jstr x "name"
         if name == "error" then .err ("DAX: " ++ text a)
-        else standIn c.seed ("call:" ++ name) t (jbool x "strict") nn vs
+        else (callKnown name vs).getD (standIn c.seed ("call:" ++ name) t (jbool x "strict") nn vs)
       | _ => standIn c.seed ("pop:" ++ op) t false nn vs
 
 partial def evalDaxOp (c : Ctx) (row : Row) (x : Json) : Value :=

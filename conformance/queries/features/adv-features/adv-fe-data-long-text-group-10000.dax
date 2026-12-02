@@ -1,0 +1,4 @@
+// note: grouping by the long-text column on its rows of 10,000 characters only: whether Power BI's page-size error depends on the values grouped or on the column
+EVALUATE
+	SUMMARIZECOLUMNS(Edge[Long Text], TREATAS({1}, Edge[Id]), "rows", COUNTROWS(Edge), "id", MAX(Edge[Id]))
+ORDER BY [id]

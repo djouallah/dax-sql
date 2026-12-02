@@ -209,6 +209,16 @@ function moved(c, k, env, unit, n, extension, truncation, G, vis) {
   }, G.type);
   const main = ir.project(from, fr, [{ name: G.name, expr: target, lineage: null, t: G.type }]);
   const out = [main];
+  // The blank row visible (its period before the first, at place 0): the members of the period
+  // n away (Power BI: the blank week a week on is the first week, adv-fe-cal-iso-dateadd-week-forward).
+  if (c.blankRowRels(k.cal.table).length) {
+    const bv = ir.values(k.cal.table, k.ctx, [G], (t, x) => c.scan(t, x), true), bvr = ir.rowOf(bv, 'table');
+    const seen = ir.exists(ir.filter(bv, bvr, ir.fn('isblank', [colOf(bvr, 0)], 'bool', { nn: true })));
+    const br = ir.rowOf(mx, 'table');
+    const lands = ir.filter(mx, br, and(ir.op('eq', colOf(br, 2), n), seen));
+    const lr = ir.rowOf(lands, 'table');
+    out.push(ir.project(lands, lr, [{ name: G.name, expr: colOf(lr, 1), lineage: null, t: G.type }]));
+  }
   if (extension === 'EXTENDING') {
     // After the last of its period, the rest of the moved period.
     const er = ir.rowOf(mx, 'table');

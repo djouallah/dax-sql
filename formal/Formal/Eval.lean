@@ -397,7 +397,7 @@ partial def evalAgg (c : Ctx) (env : Row) (a : Json) (rows : List Row) : Value :
     | "onlyone" => if rows.length == 1 then minVals nn .lt else .null
     | "string_agg" | "concat" =>
       let terms := (jarr a "order").map termOf
-      let keyed := (rows.zip xs).map (fun (r, v) => (terms.map (fun tm => evalS c (r ++ env) tm.e), v))
+      let keyed : List (List Value × Value) := (rows.zip xs).map (fun (rv : Row × Value) => (terms.map (fun (tm : Term) => evalS c (rv.1 ++ env) tm.e), rv.2))
       let sorted := sortBy (fun p q => match cmpKeys terms p.1 q.1 with
         | .lt => true
         | .gt => false
@@ -546,9 +546,9 @@ def runPlan (data : Json) (seed : String) (out : Json) : Except String Json := d
   let rows ← evalR c [] (jget out "src")
   let items := jarr out "items"
   let terms := (jarr out "order").map termOf
-  let keyed := rows.map (fun row => (terms.map (fun tm => evalS c row tm.e), items.map (fun i => evalS c row (jget i "e"))))
-  match keyed.findSome? (fun (k, vs) => firstErr (k ++ vs)) with
-  | some (.err m) => throw m
+  let keyed : List (List Value × List Value) := rows.map (fun (row : Row) => (terms.map (fun (tm : Term) => evalS c row tm.e), items.map (fun (i : Json) => evalS c row (jget i "e"))))
+  match (keyed.findSome? (fun (kv : List Value × List Value) => firstErr (kv.1 ++ kv.2)) : Option Value) with
+  | some (Value.err m) => throw m
   | _ => pure ()
   let sorted := if terms.isEmpty then keyed else sortBy (fun p q => cmpKeys terms p.1 q.1 == .lt) keyed
   let lim := jget out "limit"

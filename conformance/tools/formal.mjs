@@ -11,13 +11,17 @@
 //     their meaning, so it is the one pass not compared; every other is, and the three pipelines'
 //     plans after it (optimized, correlated, unnested) with each other.
 //   - An answer the plan leaves open (ROW_NUMBER among ties, a limit inside ties) is not compared.
+//   - --duckdb: the SQL planSql writes for the optimized plan, run on DuckDB over the same tables,
+//     against the plan's answer (a plan with nothing uninterpreted): plan-sql.js held to the plan.
+//   - --mutants: the optimized plan broken on purpose, to show the comparison tells it apart.
 //   node conformance/tools/formal.mjs [--models a,b] [--every 1] [--instances 4] [--seed 1]
-//     [--max-queries N] [--report file] [--out dir] [--lean formal/.lake/build/bin/planeval]
+//     [--max-queries N] [--duckdb] [--mutants] [--report file] [--out dir] [--lean formal/.lake/build/bin/planeval]
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROOT, loadQueries, readBim } from './suite.mjs';
+import { ROOT, loadQueries, readBim, modelDir } from './suite.mjs';
+import { engine, value } from '../engines/dax-sql/db.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, d) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : d; };
@@ -104,7 +108,7 @@ function rng(seed) {
 const DOMAIN = {
   int: [0, 1, 2, -1, 3], double: [0, 0.5, 1.5, 2, -1], decimal: [0, 0.5, 1.5, 2, -1], bool: [true, false],
   string: ['', 'a', 'b', 'c'], datetime: ['2020-01-01 00:00:00', '2020-01-02 00:00:00', '2021-03-01 00:00:00', '1999-12-31 00:00:00'],
-  variant: ['a', 1, 0],
+  variant: ['a', 'b', ''],
 };
 // A model's tables `count` times: [{ seed, tables: { name: { cols, rows } } }].
 export function instances(model, count, seed, extra = {}) {
@@ -217,6 +221,53 @@ const MODELS = opt('models', null)?.split(',');
 const queries = loadQueries().filter(q => !MODELS || MODELS.includes(q.model));
 const tally = { queries: 0, plans: 0, compared: 0, open: 0, mismatches: 0 };
 const MUTANTS = args.includes('--mutants'), killed = new Map();
+// --duckdb: the optimized plan's SQL (planSql) run on DuckDB over the same tables, its rows the
+// plan's (where the plan has nothing uninterpreted: no function the evaluator makes up).
+const DUCKDB = args.includes('--duckdb');
+const duck = { compared: 0, skipped: 0, failures: [] };
+const PLAIN_AGGS = new Set(['count_star', 'count_values', 'count_distinct', 'sum', 'avg', 'min', 'max', 'single', 'onlyone']);
+const PLAIN_POPS = new Set(['and', 'or', 'not', 'eq', 'ne', 'key', 'lt', 'le', 'gt', 'ge', 'isnull', 'notnull', 'in', 'add', 'sub', 'mul', 'div', 'neg', 'coalesce', 'nullif', 'true', 'false']);
+const NUM = new Set(['int', 'double', 'decimal', 'currency']);
+function interpreted(text) {
+  let ok = true;
+  const walk = x => {
+    if (!ok || !x || typeof x !== 'object') return;
+    if (Array.isArray(x)) { x.forEach(walk); return; }
+    if (x.k === 'op' || x.k === 'fn' || (typeof x.k === 'string' && x.k.startsWith('unsupported'))) ok = false;
+    else if (x.k === 'pop' && !PLAIN_POPS.has(x.op)
+      && !(x.op === 'call' && x.name === 'error')
+      && !(x.op === 'cast' && (x.to === x.a?.[0]?.t || (NUM.has(x.to) && NUM.has(x.a?.[0]?.t))))
+      && !(x.op === 'concat' && x.a.every(y => y.t === 'string'))) ok = false;
+    else if (x.k === 'aggregate' && x.aggs.some(a => !PLAIN_AGGS.has(a.fn))) ok = false;
+    for (const v of Object.values(x)) walk(v);
+  };
+  walk(JSON.parse(text));
+  return ok;
+}
+// A DuckDB value as the evaluator writes it (Value.lean: canon).
+const canonOf = v => {
+  v = value(v);
+  if (v === null || v === undefined) return 'null';
+  if (typeof v === 'boolean') return String(v);
+  if (typeof v === 'number') { const r = Math.round(v * 1e6) / 1e6; return Number.isInteger(r) ? String(r) : r.toFixed(6); }
+  if (v === 'NaN' || v === 'Infinity' || v === '-Infinity') return v;
+  const s = String(v);
+  return `'${/^\d{4}-\d\d-\d\d$/.test(s) ? `${s} 00:00:00` : s}'`;
+};
+// DuckDB's rows against the evaluator's answer: the same rows, in its runs of equal sort keys.
+function sameAsLean(lean, rows) {
+  const x = lean.ok, got = rows.map(r => r.map(canonOf));
+  if (got.length !== x.rows.length) return false;
+  if (!x.ordered) return bag(got) === bag(x.rows);
+  let i = 0;
+  while (i < x.rows.length) {
+    let j = i + 1;
+    while (j < x.rows.length && JSON.stringify(x.keys[j]) === JSON.stringify(x.keys[i])) j++;
+    if (bag(got.slice(i, j)) !== bag(x.rows.slice(i, j))) return false;
+    i = j;
+  }
+  return true;
+}
 // What the optimized plans answered, by model: some rows, none, an error (its first words).
 const answers = new Map();
 const answered = (model, r) => {
@@ -252,6 +303,21 @@ for (const q of queries) { if (!byModel.has(q.model)) byModel.set(q.model, []); 
 
 for (const [model, qs] of byModel) {
   const plain = tmslToModel(readBim(model));
+  const bim = readBim(model);
+  const db = DUCKDB ? await (await engine(REPO)).database(join(modelDir(model), 'model.bim'), join(modelDir(model), 'data')) : null;
+  // An instance's tables into DuckDB, in place of the model's rows (each table its entity, its
+  // columns their source names).
+  const load = async tables => {
+    const q = s => `"${String(s).replace(/"/g, '""')}"`;
+    const lit = v => (v === null ? 'NULL' : typeof v === 'string' ? (/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/.test(v) ? `TIMESTAMP '${v}'` : `'${v.replace(/'/g, "''")}'`) : String(v));
+    for (const t of bim.model.tables) {
+      const entity = t.partitions?.[0]?.source?.entityName;
+      const tab = tables[t.name];
+      if (!entity || !tab) continue;
+      await db.con.run(`DELETE FROM ${q(entity)}`);
+      if (tab.rows.length) await db.con.run(`INSERT INTO ${q(entity)} (${tab.cols.map(q).join(', ')}) VALUES ${tab.rows.map(r => `(${r.map(lit).join(', ')})`).join(', ')}`);
+    }
+  };
   const compilers = new Map();
   const compiler = roles => {
     const k = roles?.join(',') ?? '';
@@ -305,6 +371,24 @@ for (const [model, qs] of byModel) {
       // The check checked: the optimized plan broken as a wrong pass would break it, which some
       // instance must tell from the plan.
       if (finals.length) answered(model, finals[0].r);
+      // The SQL dax-sql writes for the plan, on DuckDB, against the plan's answer.
+      if (DUCKDB && finals.length && steps.optimized && finals[0].pipeline === 'optimized') {
+        const lean = finals[0].r;
+        if (open(lean) || !interpreted(finals[0].plan)) duck.skipped++;
+        else {
+          let got;
+          try {
+            await load(inst.tables);
+            const sql = compiler(q.roles).planSql(q.dax, {}).sql;
+            got = { rows: (await db.con.runAndReadAll(sql)).getRowsJS() };
+          } catch (err) { got = { error: err.message.split('\n')[0] }; }
+          duck.compared++;
+          const ok = got.error ? !!lean.error : !lean.error && sameAsLean(lean, got.rows);
+          if (!ok) duck.failures.push({ model, query: `${q.family}/${q.id}`, instance: i, tables: inst.tables,
+            plan: lean.error ? `error: ${lean.error}` : JSON.stringify(lean.ok.rows).slice(0, 400),
+            duckdb: got.error ? `error: ${got.error}` : JSON.stringify(got.rows.map(r => r.map(canonOf))).slice(0, 400) });
+        }
+      }
       if (MUTANTS && finals.length) {
         for (const [kind, plan] of mutants(finals[0].plan)) {
           const key = `${model}|${q.family}/${q.id}|${kind}`;
@@ -339,15 +423,19 @@ const summary = [
   `### The plan's passes against its Lean semantics (formal.mjs, seed ${SEED})`, '',
   `${tally.queries} queries (every ${EVERY}${MODELS ? ` of ${MODELS.join(', ')}` : ''}), ${INSTANCES} instances of tiny tables: ${tally.plans} plans evaluated, ${tally.compared} pairs compared, ${tally.open} left open (ties, unsupported). ${tally.mismatches} mismatch${tally.mismatches === 1 ? '' : 'es'}.`, '',
   ...(MUTANTS ? [`Mutants (the optimized plan broken on purpose): ${[...killed.values()].filter(Boolean).length} of ${killed.size} told apart. ${Object.entries([...killed].reduce((m, [k, v]) => { const kind = k.split('|')[2]; m[kind] ??= [0, 0]; m[kind][1]++; if (v) m[kind][0]++; return m; }, {})).map(([k, [a, n]]) => `${k}: ${a}/${n}`).join('; ')}.`, ''] : []),
+  ...(DUCKDB ? [`DuckDB (planSql over the same tables) against the plan's answer: ${duck.compared} compared, ${duck.skipped} not (a function the evaluator makes up, or an answer left open); ${duck.failures.length} differ.`, '',
+    ...duck.failures.slice(0, 30).map(f => `- ${f.model} ${f.query}, instance ${f.instance}
+  plan: \`${f.plan.slice(0, 200)}\`
+  DuckDB: \`${f.duckdb.slice(0, 200)}\``), ''] : []),
   ...[...answers].map(([m, a]) => `- ${m}: ${a.rows} answers with rows, ${a.empty} empty, ${[...a.errors.values()].reduce((x, y) => x + y, 0)} errors${a.errors.size ? ` (${[...a.errors].sort((x, y) => y[1] - x[1]).slice(0, 3).map(([k, n]) => `${n} ${k}`).join('; ')})` : ''}`), '',
   ...failures.slice(0, 40).map(f => `- ${f.model} ${f.query}: **${f.pass}** (${f.pipeline}), instance ${f.instance}\n  before: \`${f.before.slice(0, 200)}\`\n  after: \`${f.after.slice(0, 200)}\``),
 ].join('\n');
 console.log(summary);
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary + '\n');
-if (opt('report')) writeFileSync(opt('report'), JSON.stringify({ seed: SEED, tally, failures: failures.map(({ planBefore, planAfter, ...f }) => f), survivors: [...killed].filter(([, v]) => !v).map(([k]) => k) }, null, 1));
+if (opt('report')) writeFileSync(opt('report'), JSON.stringify({ seed: SEED, tally, failures: failures.map(({ planBefore, planAfter, ...f }) => f), duckdb: duck.failures, survivors: [...killed].filter(([, v]) => !v).map(([k]) => k) }, null, 1));
 if (opt('out')) {
   mkdirSync(opt('out'), { recursive: true });
   failures.forEach((f, i) => writeFileSync(join(opt('out'), `${f.model}-${f.query.replace(/\//g, '-')}-${i}.json`),
     JSON.stringify({ ...f, planBefore: JSON.parse(f.planBefore), planAfter: JSON.parse(f.planAfter) }, null, 1)));
 }
-process.exit(failures.length ? 1 : 0);
+process.exit(failures.length || duck.failures.length ? 1 : 0);

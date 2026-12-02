@@ -2,7 +2,8 @@ name: Formal
 
 # The plan's semantics in Lean (formal/): the laws the passes rely on proved (an axiom audit fails
 # on a sorry), and every pass of the three pipelines held to the plan's meaning on tiny tables
-# (conformance/tools/formal.mjs). A mismatch names the pass and the fewest rows that show it.
+# (conformance/tools/formal.mjs), and the SQL written for the optimized plan run on DuckDB over the
+# same tables against it. A mismatch names the pass and the fewest rows that show it.
 # On a push: every 25th query of the suite; nightly and by hand: more of it.
 
 on:
@@ -66,7 +67,7 @@ jobs:
           if [ "${{ github.event_name }}" = "push" ]; then every=25; instances=3; fi
           if [ "${{ github.event_name }}" = "schedule" ]; then every=4; instances=4; fi
           node conformance/tools/formal.mjs --every "${every:-4}" --instances "${instances:-4}" \
-            --mutants --report "$RUNNER_TEMP/formal.json" --out "$RUNNER_TEMP/formal-diagnostics"
+            --mutants --duckdb --report "$RUNNER_TEMP/formal.json" --out "$RUNNER_TEMP/formal-diagnostics"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -217,9 +217,10 @@ function interestAndOdd(name, stage) {
         return checked(name, valid, `CASE WHEN p=0 THEN first_dep WHEN p<=whole THEN one
           WHEN p=whole+1 THEN cost-salvage-one*whole-first_dep ELSE 0 END`);
       }
-      // The rate by the asset's life (1 / rate years), each period's depreciation rounded; when
+      // The rate by the asset's life (1 / rate years: past 4, Power BI's 2, adv-fn-amordegrc-life-4p5),
+      // each period's depreciation rounded; when
       // what is left would go below the salvage, half the book value, then nothing.
-      stage('rate*CASE WHEN 1/rate<3 THEN 1 WHEN 1/rate<5 THEN 1.5 WHEN 1/rate<=6 THEN 2 ELSE 2.5 END AS rr');
+      stage('rate*CASE WHEN 1/rate<3 THEN 1 WHEN 1/rate<=4 THEN 1.5 WHEN 1/rate<=6 THEN 2 ELSE 2.5 END AS rr');
       stage('round(yf*rr*cost) AS first_dep');
       // A life (1 / rate) of 2 years or less is DAX's error (Power BI: a rate of 0.5 raises,
       // adv-fn-amordegrc-coefficients; lives of 2.5 and 4.5 answer).

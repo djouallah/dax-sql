@@ -234,7 +234,7 @@ function interestAndOdd(name, stage) {
         return checked(name, valid, `CASE WHEN p=0 THEN first_dep WHEN p<=whole THEN one
           WHEN p=whole+1 THEN cost-salvage-one*whole-first_dep ELSE 0 END`);
       }
-      stage('rate*CASE WHEN 1/rate<3 THEN 1 WHEN 1/rate<5 THEN 1.5 WHEN 1/rate<=6 THEN 2 ELSE 2.5 END AS rr');
+      stage('rate*CASE WHEN 1/rate<3 THEN 1 WHEN 1/rate<=4 THEN 1.5 WHEN 1/rate<=6 THEN 2 ELSE 2.5 END AS rr');
       stage('ROUND(yf*rr*cost, 0) AS first_dep');
       // duckdb-financial.js's recursion, a period a step, up to PERIODS of them.
       const PERIODS = 60;

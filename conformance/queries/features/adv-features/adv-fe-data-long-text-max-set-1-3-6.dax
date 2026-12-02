@@ -1,0 +1,2 @@
+// note: MAX of the long-text column over the 10,000, 32,764 and 5,500 ones: which sets raise Power BI's page-size error
+EVALUATE ROW("len", LEN(CALCULATE(MAX(Edge[Long Text]), TREATAS({1, 3, 6}, Edge[Id]))))

@@ -726,7 +726,8 @@ function fn(x) {
     case 'unicode': return P.defined('unicode', [T(0)], DEF.codePoint(T(0)));
     // FIND(text, within, start, notfound), and SEARCH without regard to case.
     case 'find': case 'search': {
-      const low = v => (x.name === 'search' ? call('lower', [v], 'string') : v);
+      // (SEARCH's ø is an o: Power BI's SEARCH("O", "København") is 2, its Ō no O: adv-ty-search-unicode-columns.)
+      const low = v => (x.name === 'search' ? call('replace', [call('lower', [v], 'string'), lit('ø', 'string'), lit('o', 'string')], 'string') : v);
       const within = call('substring_from', [coalesce(T(1), lit('', 'string')), s], 'string');
       // SEARCH's wildcards (? one character, * any, ~ the next literally) in a constant: the
       // first match marked by a character no text holds, its place that character's.

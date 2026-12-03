@@ -18,8 +18,9 @@ const g15 = v => `CAST(CAST(${e14(v)} AS NUMERIC) AS DOUBLE PRECISION)`;
 const part = (f, x) => `CAST(EXTRACT(${f} FROM ${x === 'NULL' ? 'CAST(NULL AS TIMESTAMP)' : x}) AS INTEGER)`;
 const ERR_FIXED = 'DAX: the result of a conversion or arithmetic operation is too large or too small for a fixed decimal number';
 export class PostgresDialect extends Dialect {
-  // The plan's defined functions it has its own of (UNICODE: ascii(), of any character).
-  nativeFns = new Set(['unicode']);
+  // The plan's defined functions it has its own of (UNICODE: ascii(), of any character; EXACT:
+  // its texts' own =, which Polars' text equality, folded as Power BI compares, is not).
+  nativeFns = new Set(['unicode', 'exact']);
   materialized = '';
   flatSql = true;
   subqueryInCase = true;
@@ -158,7 +159,8 @@ export class PostgresDialect extends Dialect {
       case 'rept': return `repeat(${x}, ${int(y)})`;
       case 'exact': return `(COALESCE(${x}, '') = COALESCE(${y}, ''))`;
       case 'unichar': return `chr(${int(x)})`;
-      case 'unicode': return `ascii(${x})`;
+      // (Of an empty text a blank: ascii('') is 0.)
+      case 'unicode': return `NULLIF(ascii(${x}), 0)`;
       case 'containsstring': return `(strpos(lower(COALESCE(${x}, '')), lower(COALESCE(${y}, ''))) > 0)`;
       case 'containsstringexact': return `(strpos(COALESCE(${x}, ''), COALESCE(${y}, '')) > 0)`;
       // A path's items: "" is a path of none, and a blank path's length is blank; a position past

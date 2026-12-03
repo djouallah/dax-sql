@@ -247,7 +247,9 @@ export class PlanSql {
         // category against "Home" keyed for 2 million sales rows).
         if (x.src.k === 'join' && this.d.textSortKey) {
           const leaves = new Map(), alias = p => this.alias(p);
-          const walk = y => { if (y.k === 'join') { walk(y.left); walk(y.right); } else leaves.set(y, { local: new Set(y.cols), out: [], seen: new Map(), lift(k) { if (!this.seen.has(k)) { const c = alias('x'); this.out.push(`${k} AS ${c}`); this.seen.set(k, c); } return this.seen.get(k); } }); };
+          // (Not into a left join's right side: a key of a row it lacks is the key of its blank
+          // (COALESCE(x, '')), not NULL, so it is computed on the joined rows.)
+          const walk = (y, nullable = false) => { if (y.k === 'join') { walk(y.left, nullable); walk(y.right, nullable || y.kind === 'left'); } else if (!nullable) leaves.set(y, { local: new Set(y.cols), out: [], seen: new Map(), lift(k) { if (!this.seen.has(k)) { const c = alias('x'); this.out.push(`${k} AS ${c}`); this.seen.set(k, c); } return this.seen.get(k); } }); };
           walk(x.src);
           const saved = this.sideLift;
           this.sideLift = leaves;

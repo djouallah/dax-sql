@@ -48,9 +48,21 @@ async function connect() {
   const conn = new Connection({
     server: HOST,
     authentication: { type: 'azure-active-directory-access-token', options: { token } },
-    options: { database: DB, port: 1433, encrypt: true, connectTimeout: 30000, requestTimeout: TIMEOUT_MS },
+    // No SET XACT_ABORT (abortTransactionOnError: null): Fabric refuses it, and with it the whole
+    // batch of SETs tedious sends at login, which leaves the session's ANSI options off
+    // (NULL = NULL true, NULL + 'x' 'x', a literal's trailing spaces dropped) without an error.
+    options: { database: DB, port: 1433, encrypt: true, connectTimeout: 30000, requestTimeout: TIMEOUT_MS, abortTransactionOnError: null },
   });
   await new Promise((ok, fail) => { conn.on('connect', e => (e ? fail(e) : ok())); conn.connect(); });
+  // The session's options checked: ANSI_WARNINGS 8, ANSI_PADDING 16, ANSI_NULLS 32, CONCAT_NULL_YIELDS_NULL 4096.
+  const opts = await new Promise((ok, fail) => {
+    let v;
+    const req = new Request('SELECT @@OPTIONS', e => (e ? fail(e) : ok(v)));
+    req.on('row', r => { v = r[0].value; });
+    conn.execSqlBatch(req);
+  });
+  const want = 8 | 16 | 32 | 4096;
+  if ((opts & want) !== want) { conn.close(); throw new Error(`the session's ANSI options are not set (@@OPTIONS ${opts})`); }
   return conn;
 }
 async function session() {

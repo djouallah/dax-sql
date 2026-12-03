@@ -279,6 +279,164 @@ test('a file of the spec before, custom_extensions with their data a JSON string
   }
 });
 
+// Files as each version writes them, by hand (not tmslToOssie's output made older): read as the
+// model they say, and a query compiles on it.
+const shop = (yaml) => {
+  const bim = ossieToTmsl(parse(yaml));
+  const table = n => bim.model.tables.find(t => t.name === n);
+  const column = (t, n) => table(t).columns.find(c => c.name === n);
+  const measure = n => bim.model.tables.flatMap(t => (t.measures ?? []).map(m => ({ ...m, on: t.name }))).find(m => m.name === n);
+  const sql = createCompiler(tmslToModel(bim)).compile('EVALUATE SUMMARIZECOLUMNS(customers[name], "t", [Total])').sql;
+  assert.match(sql, /select/i);
+  return { bim, table, column, measure };
+};
+
+test('Ossie 0.2.0.dev0: expressions under dialects (ANSI_SQL, DAX), no extension', () => {
+  const { bim, column, measure } = shop(`
+version: 0.2.0.dev0
+name: shop
+datasets:
+  - name: sales
+    source: dbo.sales
+    primary_key: [id]
+    fields:
+      - name: id
+        expression: { dialects: [{ dialect: ANSI_SQL, expression: id }] }
+      - name: amount
+        expression: { dialects: [{ dialect: ANSI_SQL, expression: amount }] }
+      - name: cust_id
+        expression: { dialects: [{ dialect: ANSI_SQL, expression: customer_id }] }
+      - name: big
+        expression: { dialects: [{ dialect: DAX, expression: "IF(sales[amount] > 100, 1, 0)" }] }
+    metrics:
+      - name: Total
+        expression: { dialects: [{ dialect: DAX, expression: "SUM(sales[amount])" }] }
+  - name: customers
+    source: dbo.customers
+    primary_key: [id]
+    fields:
+      - name: id
+        expression: { dialects: [{ dialect: ANSI_SQL, expression: id }] }
+      - name: name
+        expression: { dialects: [{ dialect: ANSI_SQL, expression: name }] }
+relationships:
+  - name: sales_customers
+    from: sales
+    to: customers
+    from_columns: [cust_id]
+    to_columns: [id]
+`);
+  assert.equal(column('sales', 'cust_id').sourceColumn, 'customer_id');
+  assert.equal(column('sales', 'id').isKey, true);
+  assert.deepEqual(pickOf(column('sales', 'big'), ['type', 'expression']), { type: 'calculated', expression: 'IF(sales[amount] > 100, 1, 0)' });
+  assert.deepEqual(pickOf(measure('Total'), ['on', 'expression']), { on: 'sales', expression: 'SUM(sales[amount])' });
+  assert.deepEqual(pickOf(bim.model.relationships[0], ['fromTable', 'fromColumn', 'toTable', 'toColumn']),
+    { fromTable: 'sales', fromColumn: 'cust_id', toTable: 'customers', toColumn: 'id' });
+});
+
+test('Ossie 0.2.0.dev0 with the POWER_BI extension (custom_extensions, data a JSON string): every property read', () => {
+  const pbi = data => `[{ vendor_name: POWER_BI, data: ${JSON.stringify(JSON.stringify(data))} }]`;
+  const { bim, table, column, measure } = shop(`
+version: 0.2.0.dev0
+name: shop
+datasets:
+  - name: sales
+    source: dbo.sales
+    fields:
+      - name: amount
+        expression: { dialects: [{ dialect: ANSI_SQL, expression: amount }] }
+        custom_extensions: ${pbi({ isHidden: true, displayFolder: 'Money;Raw', formatString: '#,0.00', summarizeBy: 'sum' })}
+      - name: cust_id
+        expression: { dialects: [{ dialect: ANSI_SQL, expression: cust_id }] }
+    metrics:
+      - name: Total
+        expression: { dialects: [{ dialect: DAX, expression: "SUM(sales[amount])" }] }
+        custom_extensions: ${pbi({ table: 'customers', isHidden: true, displayFolder: 'KPI', formatString: '0.0' })}
+    custom_extensions: ${pbi({ isHidden: true })}
+  - name: customers
+    source: dbo.customers
+    fields:
+      - name: id
+        expression: { dialects: [{ dialect: ANSI_SQL, expression: id }] }
+      - name: name
+        expression: { dialects: [{ dialect: ANSI_SQL, expression: name }] }
+relationships:
+  - name: sales_customers
+    from: sales
+    to: customers
+    from_columns: [cust_id]
+    to_columns: [id]
+    custom_extensions: ${pbi({ crossFilteringBehavior: 'bothDirections' })}
+custom_extensions: ${pbi({ model: { defaultMode: 'directLake', expressions: [{ name: 'DatabaseQuery', kind: 'm', expression: 'x' }] }, partition: { mode: 'directLake', expressionSource: 'DatabaseQuery' } })}
+`);
+  assert.equal(table('sales').isHidden, true);
+  assert.deepEqual(pickOf(column('sales', 'amount'), ['isHidden', 'displayFolder', 'formatString', 'summarizeBy']),
+    { isHidden: true, displayFolder: 'Money;Raw', formatString: '#,0.00', summarizeBy: 'sum' });
+  assert.deepEqual(pickOf(measure('Total'), ['on', 'isHidden', 'displayFolder', 'formatString']), { on: 'customers', isHidden: true, displayFolder: 'KPI', formatString: '0.0' });
+  assert.equal(bim.model.relationships[0].crossFilteringBehavior, 'bothDirections');
+  assert.equal(bim.model.defaultMode, 'directLake');
+  assert.deepEqual(table('customers').partitions[0], { name: 'customers', mode: 'directLake', source: { type: 'entity', entityName: 'customers', schemaName: 'dbo', expressionSource: 'DatabaseQuery' } });
+});
+
+test("Ossie 0.3.0.dev0 as apache/ossie main writes it: sql, nonportable_dialects, display_name, extended_metadata, nonportable_extensions", () => {
+  const { bim, column, measure } = shop(`
+version: 0.3.0.dev0
+name: shop
+datasets:
+  - name: sales
+    source: dbo.sales
+    primary_key: [id]
+    fields:
+      - name: id
+        expression: { sql: id }
+        datatype: Integer
+      - name: amount
+        display_name: Amount (AUD)
+        expression: { sql: amount }
+        datatype: Decimal
+        ai_context: { synonyms: [revenue] }
+        extended_metadata: { hidden: true, group_labels: [Money, Raw], default_aggregation: sum }
+        nonportable_extensions: [{ vendor_name: POWER_BI, data: { formatString: "#,0.00" } }]
+      - name: day
+        expression: { sql: order_date }
+        datatype: Date
+        extended_metadata: { default_time_granularity: month, default_aggregation: median }
+      - name: cust_id
+        expression: { sql: cust_id }
+      - name: big
+        expression: { nonportable_dialects: [{ dialect: DAX, expression: "IF(sales[amount] > 100, 1, 0)" }] }
+    metrics:
+      - name: Total
+        display_name: Total sales
+        expression: { sql: SUM(amount) }
+        extended_metadata: { hidden: true, group_labels: [KPI], desired_direction: higher_is_better }
+      - name: Orders
+        expression: { nonportable_dialects: [{ dialect: DAX, expression: "COUNTROWS(sales)" }] }
+  - name: customers
+    source: dbo.customers
+    primary_key: [id]
+    fields:
+      - name: id
+        expression: { sql: id }
+      - name: name
+        expression: { sql: name }
+relationships:
+  - name: sales_customers
+    from: sales
+    to: customers
+    from_columns: [cust_id]
+    to_columns: [id]
+`);
+  assert.deepEqual(pickOf(column('sales', 'amount'), ['sourceColumn', 'dataType', 'isHidden', 'displayFolder', 'formatString', 'summarizeBy']),
+    { sourceColumn: 'amount', dataType: 'decimal', isHidden: true, displayFolder: 'Money;Raw', formatString: '#,0.00', summarizeBy: 'sum' });
+  // What Power BI has no value for (median, a time granularity, a display name, a direction) is not made up.
+  assert.deepEqual(pickOf(column('sales', 'day'), ['sourceColumn', 'summarizeBy']), { sourceColumn: 'order_date' });
+  assert.deepEqual(pickOf(measure('Total'), ['on', 'expression', 'isHidden', 'displayFolder']), { on: 'sales', expression: "SUM('sales'[amount])", isHidden: true, displayFolder: 'KPI' });
+  assert.equal(measure('Orders').expression, 'COUNTROWS(sales)');
+  assert.equal(column('sales', 'big').type, 'calculated');
+  assert.doesNotMatch(JSON.stringify(bim), /display_name|Total sales|desired_direction|default_time_granularity|median/);
+});
+
 test('a metric with its SQL and its DAX side by side: the DAX is read, and both are written back', () => {
   const doc = {
     version: '0.3.0.dev0',

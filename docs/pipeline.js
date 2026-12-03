@@ -1,0 +1,172 @@
+// "How it compiles": one query through the compiler, each stage drawn from what the compiler
+// itself returns for it, in this tab. The rail is the pipeline (src/index.js); the pane, the stage.
+import { parseQuery } from './src/parser.js';
+import { planTree } from './src/explain.js';
+import { fromPlan, fromSubstrait, fromAst, count, signatures, draw, loadElk } from './plangraph.js';
+
+// The passes of each branch, as src/index.js runs them (correlated, unnested).
+const PASSES = {
+  correlated: ['ownRows', 'fuseApplies', 'standard', 'exact', 'closed', 'semijoins', 'share', 'inline', 'renames', 'prune'],
+  unnested: ['ownRows', 'fuseApplies', 'standard', 'exact', 'unnest', 'joins', 'fuse', 'outer', 'share', 'inline', 'renames', 'prune'],
+};
+const DIALECTS = [['duckdb', 'DuckDB', 'correlated'], ['tsql', 'T-SQL', 'unnested'], ['polars', 'Polars', 'unnested'], ['datafusion', 'DataFusion', 'unnested']];
+
+const CAPTION = {
+  query: 'The question. A SQL query over the model is first written as DAX: every query, whatever its language, means what it means in DAX.',
+  parse: 'The DAX parsed: functions, columns, measures and literals, as a tree.',
+  lowered: 'Filter context, measures, relationships and DAX’s blanks turned into relational operators. DAX’s own functions are still in it: no engine could run this yet.',
+  correlated: 'For DuckDB. The passes below simplify the plan; the applies stay (an orange arc: a value read from the row around it), and DuckDB unnests them itself.',
+  unnested: 'For T-SQL, Polars and DataFusion: every apply unnested into joins and groupings, so the engine never runs a subquery once per row.',
+  compare: 'One query, two plans. Glowing: what one plan has and the other does not. The applies of the correlated plan become joins and groupings in the unnested one.',
+  substrait: 'The plan as Substrait, the open standard for query plans (its main branch). Each dialect’s SQL is written only from this plan read back: what Substrait cannot carry, no SQL gets.',
+  sql: 'Each engine’s SQL, written from the plan read back from Substrait: DuckDB’s from the correlated plan, the others’ from the unnested one.',
+};
+
+const $ = (s, e = document) => e.querySelector(s);
+let ctx = null, started = false;
+const st = { q: null, stage: 'correlated', branch: 'correlated', subView: 'graph', dialect: 'duckdb', data: null, token: 0 };
+
+function attempt(f) { try { return { v: f() }; } catch (e) { return { error: { code: e.code ?? 'ERROR', message: e.message } }; } }
+
+// Everything the rail and the pane need for a query, once.
+function analyse(q) {
+  const c = ctx.compiler();
+  const isSql = /^\s*(?:--[^\n]*\n\s*)*(SELECT|WITH)\b/i.test(q);
+  const dax = isSql ? attempt(() => c.sqlToDax(q).dax) : { v: q };
+  const ast = dax.v ? attempt(() => fromAst(parseQuery(dax.v))) : dax;
+  const plan = o => attempt(() => fromPlan(planTree(c.plan(q, o))));
+  const lowered = plan({ optimize: false }), correlated = plan({ correlated: true }), unnested = plan({ unnest: true });
+  const sub = o => attempt(() => c.substrait(q, { ...o, duckdbExtensions: true }).plan);
+  const substrait = { correlated: sub({ correlated: true }), unnested: sub({ unnest: true }) };
+  const sql = Object.fromEntries(DIALECTS.map(([d]) => [d, attempt(() => ctx.compiler(d).compile(q).sql)]));
+  return { isSql, dax, ast, lowered, correlated, unnested, substrait, sql };
+}
+
+const n = x => x.toLocaleString('en-US');
+const kb = o => `${(JSON.stringify(o).length / 1024).toFixed(1)} KB`;
+const relCount = p => { let k = 0; const w = x => { if (!x || typeof x !== 'object') return; if (Array.isArray(x)) { x.forEach(w); return; } const ks = Object.keys(x); if (ks.length === 1 && /^(read|filter|project|aggregate|join|cross|lateralJoin|set|sort|fetch|consistentPartitionWindow|reference|extensionSingle|extensionMulti|extensionLeaf)$/.test(ks[0])) k++; Object.values(x).forEach(w); }; w(p); return k; };
+const ops = r => (r.v ? `${n(count(r.v))} operators` : 'error');
+
+function rail() {
+  const d = st.data;
+  const node = (stage, title, small, extra = '') => `<button type="button" class="rn${st.stage === stage ? ' on' : ''}${extra}" data-s="${stage}"><b>${title}</b><small>${small}</small></button>`;
+  const arrow = '<span class="ra" aria-hidden="true"></span>';
+  const chips = b => `<span class="rp" title="${PASSES[b].join(' → ')}">${PASSES[b].length} passes</span>`;
+  const subSmall = b => (d.substrait[b].v ? `${relCount(d.substrait[b].v)} relations · ${kb(d.substrait[b].v)}` : 'error');
+  const sqlBtn = (dk, label) => `<button type="button" class="rd${st.stage === 'sql' && st.dialect === dk ? ' on' : ''}" data-s="sql" data-d="${dk}">${label}<small>${d.sql[dk].v ? `${n(ctx.formatSql(d.sql[dk].v).split('\n').length)} lines` : `<span title="${ctx.esc(d.sql[dk].error.message)}">error</span>`}</small></button>`;
+  const branch = b => `<div class="rb rb-${b}">${chips(b)}${arrow}
+      ${node(b, b === 'correlated' ? 'Correlated plan' : 'Unnested plan', ops(d[b]), ' big')}${arrow}
+      ${node(`substrait-${b}`, 'Substrait <i class="loop" title="read back">⟲</i>', subSmall(b), st.stage === 'substrait' && st.branch === b ? ' on' : '')}${arrow}
+      <div class="rds">${DIALECTS.filter(x => x[2] === b).map(([dk, label]) => sqlBtn(dk, label)).join('')}</div></div>`;
+  $('#how-rail').innerHTML = `
+    ${node('query', d.isSql ? 'SQL → DAX' : 'DAX', d.isSql ? 'written as DAX' : 'the query')}${arrow}
+    ${node('parse', 'Parse', d.ast.v ? `${n(count(d.ast.v))} nodes` : 'error')}${arrow}
+    ${node('lowered', 'Query plan', d.lowered.v ? `${ops(d.lowered)} · as lowered` : 'error', ' big')}
+    <span class="rfork" aria-hidden="true"></span>
+    <div class="rbs">${branch('correlated')}${branch('unnested')}</div>`;
+  $('#how-cmp').classList.toggle('on', st.stage === 'compare');
+}
+
+async function pane() {
+  const d = st.data, my = ++st.token;
+  const head = $('#how-h'), cap = $('#how-cap'), tools = $('#how-tools'), body = $('#how-body');
+  const stage = st.stage;
+  cap.textContent = CAPTION[stage];
+  tools.innerHTML = '';
+  const err = r => ctx.errBlock(r.error);
+  const graphBox = (cls = '') => `<div class="gbox ${cls}"><div class="gh" id="how-g${cls ? `-${cls}` : ''}"><p class="sub"><span class="spin"></span> Laying out the graph…</p></div></div>`;
+  const fitBtn = '<button class="btn" type="button" id="how-fit">Fit</button>';
+  const legend = '<span class="lg"><i class="f-scan"></i>rows<i class="f-rel"></i>filter · project<i class="f-agg"></i>aggregate<i class="f-join"></i>join · union<i class="f-corr"></i>apply · outer row</span>';
+  const drawInto = async (id, g, opts) => {
+    try {
+      const r = await draw($(`#${id}`), g, opts);
+      if (my !== st.token) return null;
+      return r;
+    } catch (e) {
+      if (my === st.token) $(`#${id}`).innerHTML = ctx.errBlock({ code: 'Graph', message: String(e.message ?? e) });
+      return null;
+    }
+  };
+  if (stage === 'query') {
+    head.textContent = d.isSql ? 'The query, and the DAX it is written as' : 'The query';
+    body.innerHTML = `<div class="qcols">${d.isSql ? `<div><h4>SQL over the model</h4>${ctx.sqlBlock(st.q)}</div>` : ''}<div><h4>DAX</h4>${d.dax.v ? ctx.daxBlock(d.dax.v) : err(d.dax)}</div></div>`;
+    return;
+  }
+  if (stage === 'sql') {
+    const name = DIALECTS.find(x => x[0] === st.dialect)[1], from = DIALECTS.find(x => x[0] === st.dialect)[2];
+    head.textContent = `${name} SQL, from the ${from} plan`;
+    tools.innerHTML = `<div class="subtabs" id="how-dl">${DIALECTS.map(([dk, label]) => `<button type="button" data-d="${dk}" aria-selected="${dk === st.dialect}">${label}</button>`).join('')}</div>`;
+    const r = d.sql[st.dialect];
+    body.innerHTML = r.v ? `<div class="codefill">${ctx.sqlBlock(r.v)}</div>` : err(r);
+    return;
+  }
+  if (stage === 'substrait') {
+    const r = d.substrait[st.branch];
+    head.textContent = `Substrait, the ${st.branch} plan`;
+    tools.innerHTML = `<div class="subtabs" id="how-sv"><button type="button" data-v="graph" aria-selected="${st.subView === 'graph'}">Graph</button><button type="button" data-v="json" aria-selected="${st.subView === 'json'}">JSON</button></div>${st.subView === 'graph' ? fitBtn : ''}`;
+    if (!r.v) { body.innerHTML = err(r); return; }
+    if (st.subView === 'json') { body.innerHTML = `<div class="codefill">${ctx.jsonBlock(JSON.stringify(r.v, null, 2))}</div>`; return; }
+    body.innerHTML = graphBox();
+    const g = await drawInto('how-g', fromSubstrait(r.v));
+    if (g) $('#how-fit').onclick = g.fit;
+    return;
+  }
+  if (stage === 'compare') {
+    head.textContent = `Correlated (DuckDB), ${ops(d.correlated)} · unnested (T-SQL, Polars, DataFusion), ${ops(d.unnested)}`;
+    tools.innerHTML = legend;
+    if (!d.correlated.v || !d.unnested.v) { body.innerHTML = err(d.correlated.v ? d.unnested : d.correlated); return; }
+    body.innerHTML = `<div class="gpair">${graphBox('l')}${graphBox('r')}</div>`;
+    const [a, b] = [d.correlated.v, d.unnested.v];
+    await Promise.all([drawInto('how-g-l', a, { other: signatures(b) }), drawInto('how-g-r', b, { other: signatures(a) })]);
+    return;
+  }
+  const r = stage === 'parse' ? d.ast : d[stage];
+  head.textContent = { parse: 'The parse tree', lowered: 'The query plan, as lowered', correlated: 'The correlated plan', unnested: 'The unnested plan' }[stage] + (r.v ? ` · ${stage === 'parse' ? `${n(count(r.v))} nodes` : ops(r)}` : '');
+  if (stage === 'correlated' || stage === 'unnested') {
+    tools.innerHTML = `${legend}<span class="passes">${PASSES[stage].map(p => `<code${p === 'unnest' ? ' class="hot"' : ''}>${p}</code>`).join('<span>›</span>')}</span>${fitBtn}`;
+  } else tools.innerHTML = `${stage === 'lowered' ? legend : ''}${fitBtn}`;
+  if (!r.v) { body.innerHTML = err(r); return; }
+  body.innerHTML = graphBox();
+  const g = await drawInto('how-g', r.v);
+  if (g) $('#how-fit').onclick = g.fit;
+}
+
+function select(q) {
+  st.q = q;
+  st.data = analyse(q);
+  rail();
+  pane();
+  // The rail lights up, stage after stage.
+  const nodes = [...document.querySelectorAll('#how-rail .rn, #how-rail .rd, #how-rail .rp')];
+  nodes.forEach((x, i) => { x.style.setProperty('--i', i); x.classList.remove('pulse'); void x.getBoundingClientRect(); x.classList.add('pulse'); });
+}
+
+export function showHow(c) {
+  ctx = c;
+  loadElk().catch(() => {});
+  if (started) { pane(); return; }
+  started = true;
+  const pick = $('#how-ex');
+  const examples = ctx.examples;
+  pick.innerHTML = examples.map(([name], k) => `<option value="${k}">${ctx.esc(name)}</option>`).join('');
+  const first = examples.findIndex(([name]) => name === 'Measures that change the filter');
+  pick.value = String(first < 0 ? 0 : first);
+  pick.addEventListener('change', () => select(examples[Number(pick.value)][1]));
+  $('#how-open').addEventListener('click', () => ctx.toPlayground(st.q));
+  $('#how-cmp').addEventListener('click', () => { st.stage = 'compare'; rail(); pane(); });
+  $('#how-rail').addEventListener('click', e => {
+    const b = e.target.closest('button[data-s]');
+    if (!b) return;
+    let s = b.dataset.s;
+    if (s.startsWith('substrait-')) { st.branch = s.slice(10); s = 'substrait'; }
+    if (s === 'sql') st.dialect = b.dataset.d;
+    st.stage = s;
+    rail(); pane();
+  });
+  $('#how-tools').addEventListener('click', e => {
+    const d = e.target.closest('button[data-d]'), v = e.target.closest('button[data-v]');
+    if (d) { st.dialect = d.dataset.d; rail(); pane(); }
+    if (v) { st.subView = v.dataset.v; pane(); }
+  });
+  select(examples[Number(pick.value)][1]);
+}

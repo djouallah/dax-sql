@@ -56,7 +56,7 @@ export class DuckDBDialect extends Dialect {
     // Word sorting ignores hyphens and apostrophes at the primary level. Prefer the
     // unpunctuated spelling on ties, then distinguish the original spellings.
     // (The text and its word computed once, bound: they are read four times.)
-    if (process.env.OLDKEY) { const k = `translate(lower(left(${raw}, 4096)), ${this.str(SYMBOLS)}, ${this.str(ICU_SYMBOLS)})`, w = `translate(${k}, '-''', '')`; return `(icu_sort_key(${w}, ${locale}) || '00' || CASE WHEN ${w} = ${k} THEN '0' ELSE '1' END || icu_sort_key(${k}, ${locale}) || ${rest})`; }
+    if (typeof process !== 'undefined' && process.env?.OLDKEY) { const k = `translate(lower(left(${raw}, 4096)), ${this.str(SYMBOLS)}, ${this.str(ICU_SYMBOLS)})`, w = `translate(${k}, '-''', '')`; return `(icu_sort_key(${w}, ${locale}) || '00' || CASE WHEN ${w} = ${k} THEN '0' ELSE '1' END || icu_sort_key(${k}, ${locale}) || ${rest})`; }
     return `[[icu_sort_key(dax_w, ${locale}) || '00' || CASE WHEN dax_w = dax_k THEN '0' ELSE '1' END || icu_sort_key(dax_k, ${locale}) FOR dax_w IN [translate(dax_k, '-''', '')]][1] FOR dax_k IN [${text}]][1] || ${rest}`;
   }
   // Text with its letters of ASCII upper case, the others as they are (upper() raises them all);

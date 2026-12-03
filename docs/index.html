@@ -228,6 +228,75 @@ select { font: inherit; font-size: 13.5px; color: var(--ink); background: var(--
 #pg-sql { flex: 1; min-height: 0; } #pg-sql pre { height: 100%; max-height: none; }
 kbd { font: 11px var(--mono); border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; }
 
+
+/* how it compiles */
+#how.view.on { gap: 12px; padding: 16px 0 10px; height: calc(100vh - 128px); min-height: 560px; grid-template-rows: auto auto 1fr; }
+.howbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.rail { display: flex; align-items: center; gap: 0; overflow-x: auto; scrollbar-width: thin; padding: 2px 0 4px; }
+.rail button { font: inherit; text-align: left; cursor: pointer; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2);
+  border-radius: 10px; padding: 6px 11px; display: grid; gap: 1px; white-space: nowrap; flex: none; transition: border-color .2s, box-shadow .2s, color .2s; }
+.rail button b { font-size: 13.5px; font-weight: 650; color: var(--ink); }
+.rail button small { font: 11px var(--mono); color: var(--muted); }
+.rail button:hover { border-color: var(--muted); }
+.rail button.on { border-color: var(--k-dax); box-shadow: 0 0 18px -6px var(--k-dax); }
+.rail .rn.big b { font-size: 14px; }
+.rail .loop { font-style: normal; color: var(--k-sql); display: inline-block; }
+.rail button.on .loop, .rail button:hover .loop { animation: spin 2.4s linear infinite; }
+.ra { flex: none; width: 22px; height: 2px; margin: 0 3px; background: linear-gradient(90deg, var(--line-2) 50%, transparent 0) 0 0 / 8px 2px repeat-x; animation: flow 1s linear infinite; position: relative; }
+.ra::after { content: ""; position: absolute; right: -2px; top: -3px; border: 4px solid transparent; border-left-color: var(--line-2); }
+@keyframes flow { to { background-position: 8px 0; } }
+.rfork { flex: none; width: 18px; height: 70px; border: 2px solid var(--line-2); border-right: 0; border-radius: 10px 0 0 10px; margin-left: 4px; }
+.rbs { display: grid; gap: 8px; flex: none; }
+.rb { display: flex; align-items: center; }
+.rp { font: 11px var(--mono); padding: 3px 8px; border-radius: 999px; border: 1px dashed var(--line-2); color: var(--ink-2); cursor: help; flex: none; }
+.rb-correlated .rn.big { border-left: 3px solid var(--k-ir); }
+.rb-unnested .rn.big { border-left: 3px solid var(--k-sql); }
+.rds { display: flex; gap: 4px; }
+.rail .rd { padding: 5px 9px; } .rail .rd { font-size: 12.5px; font-weight: 600; color: var(--ink); }
+.cmpbtn.on { color: var(--ink); border-color: var(--k-ctx); box-shadow: 0 0 16px -6px var(--k-ctx); }
+.rail .pulse { animation: pulse .7s ease both; animation-delay: calc(var(--i) * 70ms); }
+@keyframes pulse { 0% { opacity: .25; transform: translateY(4px); } 60% { box-shadow: 0 0 22px -4px var(--k-dax); } 100% { opacity: 1; transform: none; } }
+.howpane { display: grid; grid-template-rows: auto auto 1fr; gap: 8px; min-height: 0; padding: 14px 16px; }
+.howhead { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+.howhead h3 { font-size: 16px; }
+.howtools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.howtools .subtabs button { font-size: 13px; padding: 4px 12px; }
+.howtools .passes { display: flex; gap: 3px; align-items: center; flex-wrap: wrap; font-size: 11px; color: var(--muted); }
+.howtools .passes code { font-size: 11px; padding: 1px 5px; }
+.howtools .passes code.hot { color: var(--k-sql); box-shadow: inset 0 0 0 1px var(--k-sql); }
+.lg { display: flex; gap: 5px; align-items: center; font-size: 11.5px; color: var(--muted); }
+.lg i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-left: 6px; background: var(--fc); }
+.howbody { min-height: 0; position: relative; }
+.gbox, .gh { height: 100%; }
+.gh { border: 1px solid var(--line); border-radius: 12px; background: radial-gradient(circle at 1px 1px, var(--line) 1px, transparent 0) 0 0 / 18px 18px, var(--sunken); overflow: hidden; position: relative; }
+.gh > p { padding: 14px; }
+.gpair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; height: 100%; }
+.codefill { height: 100%; } .codefill pre { height: 100%; max-height: none; }
+.qcols { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+svg.pgx { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; user-select: none; }
+svg.pgx.grab { cursor: grabbing; }
+.f-scan { --fc: var(--muted); } .f-rel { --fc: var(--k-eng); } .f-agg { --fc: var(--k-dax); } .f-join { --fc: var(--k-sql); }
+.f-corr { --fc: var(--k-ir); } .f-sort { --fc: var(--k-ctx); } .f-other { --fc: var(--ink-2); }
+.pgx .nd { animation: ndin .5s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d); }
+@keyframes ndin { from { opacity: 0; } }
+.pgx .box { fill: var(--surface); stroke: color-mix(in srgb, var(--fc) 55%, var(--line-2)); stroke-width: 1.2; }
+.pgx .bar { fill: var(--fc); }
+.pgx .hd { fill: var(--ink); font: 650 12.5px system-ui, -apple-system, "Segoe UI", sans-serif; }
+.pgx .hd .gl { fill: var(--fc); font-weight: 800; font-size: 14px; }
+.pgx .dt { fill: var(--ink-2); font: 11px var(--mono); }
+.pgx .nd.f-corr .box { fill: color-mix(in srgb, var(--k-ir) 14%, var(--surface)); stroke: var(--k-ir); stroke-width: 1.6; }
+.pgx .nd.reads-outer .box { stroke: var(--k-ir); stroke-dasharray: 4 3; }
+.pgx .nd.fresh .box { stroke: var(--k-ctx); stroke-width: 2.2; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--k-ctx) 70%, transparent)); }
+.pgx .edge { fill: none; stroke: var(--line-2); stroke-width: 1.5; }
+.pgx .edge.flow { stroke: color-mix(in srgb, var(--ink-2) 55%, transparent); stroke-dasharray: 6 4; animation: dash 1.4s linear infinite; animation-delay: var(--d); }
+@keyframes dash { to { stroke-dashoffset: -20; } }
+.pgx .edge.sub { stroke: var(--k-eng); stroke-dasharray: 2 3; }
+.pgx .edge.def { stroke: var(--k-sql); stroke-dasharray: 2 3; }
+.pgx .edge.corr { stroke: var(--k-ir); stroke-width: 2; stroke-dasharray: 7 4; animation: dash 1.1s linear infinite reverse; }
+.pgx .mk { fill: color-mix(in srgb, var(--ink-2) 70%, transparent); } .pgx .mk.corr { fill: var(--k-ir); } .pgx .mk.sub { fill: var(--k-eng); }
+.pgx .elabel { fill: var(--k-ir); font: 600 10.5px var(--mono); paint-order: stroke; stroke: var(--sunken); stroke-width: 4px; }
+@media (max-width: 900px) { #how.view.on { height: auto; } .howbody { height: 70vh; } .gpair { grid-template-columns: 1fr; } }
+
 /* about */
 /* Bugs: big numbers, one dot per report per engine, the list in a pane of its own. */
 .bugs { height: calc(100vh - 200px); min-height: 420px; grid-template-rows: auto auto 1fr; overflow: hidden; }
@@ -290,9 +359,10 @@ kbd { font: 11px var(--mono); border: 1px solid var(--line-2); border-bottom-wid
 
 <div class="top"><div class="wrap">
   <div class="tophead">
-    <a class="brand" href="#problem"><span class="logo" aria-hidden="true"></span>dax-sql</a>
+    <a class="brand" href="#how"><span class="logo" aria-hidden="true"></span>dax-sql</a>
     <span class="tagline">a compiler for semantic models</span>
     <div class="toplinks">
+      <a href="#problem">Why</a>
       <a href="#bugs">Bugs</a>
       <a href="#limitations">Limitations</a>
       <a href="#about" id="aboutlink">About</a>
@@ -302,7 +372,7 @@ kbd { font: 11px var(--mono); border: 1px solid var(--line-2); border-bottom-wid
   </div>
   <nav id="nav">
     <span class="ind" aria-hidden="true"></span>
-    <a href="#problem">The problem</a>
+    <a href="#how">How it compiles</a>
     <a href="#engines">Ossie compiler</a>
     <a href="#play">Playground</a>
   </nav>
@@ -331,7 +401,23 @@ kbd { font: 11px var(--mono); border: 1px solid var(--line-2); border-bottom-wid
   </div>
 </section>
 
-<!-- ============================== 1. the problem -->
+<!-- ============================== how it compiles (pipeline.js, plangraph.js) -->
+<section id="how" class="view">
+  <div class="howbar">
+    <select id="how-ex" aria-label="Query"></select>
+    <button class="btn" type="button" id="how-open">Open in playground</button>
+    <button class="btn cmpbtn" type="button" id="how-cmp">&#8644; Compare correlated and unnested</button>
+    <span class="sub">One query through the compiler, in this tab. Every graph below is the compiler's own output for it. Drag to move, scroll to zoom, double-click to fit.</span>
+  </div>
+  <div class="rail" id="how-rail"></div>
+  <div class="card howpane">
+    <div class="howhead"><h3 id="how-h"></h3><div class="howtools" id="how-tools"></div></div>
+    <p class="sub" id="how-cap"></p>
+    <div class="howbody" id="how-body"></div>
+  </div>
+</section>
+
+<!-- ============================== the problem -->
 <section id="problem" class="view">
   <header class="head">
     <h2>Every question in SQL is a new query</h2>

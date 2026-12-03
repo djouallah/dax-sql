@@ -79,6 +79,14 @@ jobs:
             const c = createCompiler(tmslToModel(bim), { dialect });
             for (const q of all) c.compile(q);
           }
+          // "How it compiles": every stage it draws, for each of its queries (the playground's).
+          const { planTree } = await import(`${s}/src/explain.js`);
+          const cs = Object.fromEntries(['duckdb', 'tsql', 'polars', 'datafusion'].map(d => [d, createCompiler(tmslToModel(bim), { dialect: d })]));
+          for (const [, q] of ex.playground) {
+            for (const o of [{ optimize: false }, { correlated: true }, { unnest: true }]) planTree(cs.duckdb.plan(q, o));
+            for (const o of [{ correlated: true }, { unnest: true }]) cs.duckdb.substrait(q, { ...o, duckdbExtensions: true });
+            for (const c of Object.values(cs)) c.compile(q);
+          }
           console.log(`${all.length} examples compile, ${wide.length} with a Layer 3 form`);
           EOF
           node /tmp/check.mjs "$PWD/_site"

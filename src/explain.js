@@ -27,6 +27,13 @@ export function explain(root) {
   return lines.join('\n');
 }
 
+// The same tree as data, for a drawing (the site's): each node { label, k (the operator: scan,
+// select, project, aggregate, join, cross, apply, ...), kids, exists (n, when it is the relation
+// of ∃n) }, and the definitions read by name, { n, tree }.
+export function planTree(root) {
+  return { tree: node(root), defs: (root.defs ?? []).map(d => ({ n: d.n, tree: node(d.rel) })) };
+}
+
 function draw(n, prefix, last, root, out) {
   out.push(root ? n.label : `${prefix}${last ? '└─ ' : '├─ '}${n.label}`);
   const p = root ? '' : `${prefix}${last ? '   ' : '│  '}`;
@@ -48,7 +55,7 @@ function node(r) {
       if (r.order.length || r.limit) {
         const order = r.order.map(o => `${S(o.expr)}${o.desc ? ' DESC' : ''}`).join(', ');
         const limit = r.limit ? ` LIMIT ${r.limit.n ?? 'ALL'}${r.limit.offset ? ` OFFSET ${r.limit.offset}` : ''}` : '';
-        return withSubs({ label: `τ  ${order}${limit}`, kids: [{ label, kids: [node(r.src)] }] }, subs);
+        return withSubs({ label: `τ  ${order}${limit}`, k: 'sort', kids: [{ label, k: 'output', kids: [node(r.src)] }] }, subs);
       }
       kids.push(node(r.src));
       break;
@@ -92,13 +99,13 @@ function node(r) {
     case 'series': label = `▭  Series(${S(r.start)}, ${S(r.end)}, ${S(r.step)})`; if (r.src) kids.push(node(r.src)); break;
     default: label = r.k;
   }
-  return withSubs({ label, kids }, subs);
+  return withSubs({ label, kids, k: r.k === 'join' && r.kind === 'cross' ? 'cross' : r.k }, subs);
 }
 
 function withSubs(n, subs) {
   for (const [i, rel] of subs.entries()) {
     const k = node(rel);
-    n.kids.push({ label: `∃${i + 1} ${k.label}`, kids: k.kids });
+    n.kids.push({ label: `∃${i + 1} ${k.label}`, kids: k.kids, k: k.k, exists: i + 1 });
   }
   return n;
 }

@@ -35,9 +35,9 @@ function moveInd() {
   ind.style.transform = `translateX(${a.offsetLeft - 4}px)`;
 }
 function show() {
-  let id = (location.hash || '#problem').slice(1);
+  let id = (location.hash || '#how').slice(1);
   if (id === 'limits') id = 'limitations';
-  const view = views.find(v => v.id === id) ?? views.find(v => v.id === 'problem');
+  const view = views.find(v => v.id === id) ?? views.find(v => v.id === 'how');
   for (const v of views) v.classList.toggle('on', v === view);
   for (const a of [...navLinks, ...$$('.toplinks a[href^="#"]')]) {
     if (a.getAttribute('href') === `#${view.id}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -46,6 +46,16 @@ function show() {
   if (view.id === 'play') { loadEngine(); pgUpdate(); }
   if (view.id === 'engines') loadEngines();
   if (view.id === 'bugs') loadBugs();
+  if (view.id === 'how') showHow();
+}
+
+// ---------------------------------------------------------------- how it compiles (pipeline.js, on demand)
+let how = null;
+function showHow() {
+  how ??= import('./pipeline.js');
+  how.then(m => m.showHow({ compiler, esc, formatSql, sqlBlock, daxBlock, jsonBlock, errBlock, examples: ex.playground,
+    toPlayground: q => { pgIn.value = q; pgTab('query'); location.hash = '#play'; } }))
+    .catch(e => { $('#how-body').innerHTML = errBlock({ code: 'ERROR', message: String(e.message ?? e) }); });
 }
 
 // ---------------------------------------------------------------- bugs (data/reports.json, reports.yml)

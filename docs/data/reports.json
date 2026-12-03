@@ -1,6 +1,6 @@
 {
  "reporter": "djouallah",
- "updated": "2026-12-03T19:45:00Z",
+ "updated": "2026-12-03T19:58:20Z",
  "items": [
   {
    "engine": "Polars",
@@ -353,6 +353,17 @@
    "opened": "2026-11-26",
    "closed": "2026-11-26",
    "state": "fixed"
+  },
+  {
+   "engine": "tedious (T-SQL driver)",
+   "id": "tediousjs/tedious#1867",
+   "kind": "issue",
+   "url": "https://github.com/tediousjs/tedious/issues/1867",
+   "title": "Connection succeeds when the initial SET batch fails, leaving session options unapplied",
+   "author": "djouallah",
+   "opened": "2026-12-03",
+   "closed": null,
+   "state": "open"
   }
  ]
 }

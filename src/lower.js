@@ -654,12 +654,13 @@ export class Lowerer {
     const str = v => ({ k: 'lit', v, t: 'string', nn: true });
     const text = v => (x.key.type === 'string' ? v : { k: 'pop', op: 'cast', to: 'string', a: [v], t: 'string', nn: false });
     const cat = (a, b) => ({ k: 'pop', op: 'concat', a: [a, b], t: 'string', nn: true });
-    const kase = (c, v, other, t) => ({ k: 'case', w: [[c, v]], e: other, t, nn: false });
+    const I = v => ({ k: 'lit', v, t: 'int', nn: true });
+    const add = (a, b) => ({ k: 'pop', op: 'add', a: [a, b], t: 'int', nn: true });
     let step = P.project(e, [
       { name: 'k', expr: P.ref(e.cols[0]), t: x.key.type },
       { name: 'a', expr: P.ref(e.cols[1]), t: x.parent.type },
       { name: 's', expr: text(P.ref(e.cols[0])), t: 'string' },
-      { name: 'bad', expr: P.FALSE, t: 'bool' },
+      { name: 'bad', expr: I(0), t: 'int' },
     ]);
     for (let n = 1; n < ir.PATH_LEVELS; n *= 2) {
       const prev = step, key = `path|${x.key.table.name}|${x.key.name}|${x.parent.name}|${n}`;
@@ -669,12 +670,16 @@ export class Lowerer {
       step = P.project(j, [
         { name: 'k', expr: ak, t: x.key.type },
         { name: 'a', expr: ba, t: x.parent.type },
-        { name: 's', expr: kase(P.notNull(bk), cat(cat(bs, str('|')), as), as, 'string'), t: 'string' },
-        { name: 'bad', expr: P.or([abad, P.and([P.notNull(aa), P.isNull(bk)]), { k: 'pop', op: 'coalesce', a: [bbad, P.FALSE], t: 'bool', nn: true }]), t: 'bool' },
+        // (Each side's keys named once, B's blank where it has no row: an engine that writes a
+        // step where it is read, not once, would grow the path's expression twofold at each step.)
+        { name: 's', expr: cat({ k: 'pop', op: 'coalesce', a: [{ ...cat(bs, str('|')), nn: false }, str('')], t: 'string', nn: true }, as), t: 'string' },
+        // The breaks in the chain counted (a whole number, each step's named once: a boolean is
+        // written as a value naming its condition twice where an engine has no boolean type).
+        { name: 'bad', expr: add(add(abad, { k: 'case', w: [[P.and([P.notNull(aa), P.isNull(bk)]), I(1)]], e: I(0), t: 'int', nn: true }), { k: 'pop', op: 'coalesce', a: [bbad, I(0)], t: 'int', nn: true }), t: 'int' },
       ]);
     }
     const [k, a, s, bad] = step.cols.map(c => P.ref(c));
-    return P.project(P.select(step, P.and([P.isNull(a), P.not(bad)])), [{ name: 'key', expr: k, t: x.key.type }, { name: 'path', expr: s, t: 'string' }]);
+    return P.project(P.select(step, P.and([P.isNull(a), P.eq(bad, I(0))])), [{ name: 'key', expr: k, t: x.key.type }, { name: 'path', expr: s, t: 'string' }]);
   }
 
   // A rendered block as a relation of exactly its columns, in order.

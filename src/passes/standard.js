@@ -399,7 +399,8 @@ const int = v => lit(v, 'int');
 // with a fraction or a date to_text (as DAX writes it: 15 digits, a date en-US), which each
 // dialect writes.
 function asText(v) {
-  if (v.t === 'string' || v.t === 'blank') return v;
+  // (A variant is text already: a value of mixed kinds this pass wrote as text, in a SWITCH of one.)
+  if (v.t === 'string' || v.t === 'blank' || v.t === 'variant') return v;
   if (v.t === 'int') return cast(v, 'string');
   if (v.t === 'bool') return caseOf([[cond('eq', [v, lit(true, 'bool')]), lit('TRUE', 'string')], [cond('eq', [v, lit(false, 'bool')]), lit('FALSE', 'string')]], lit(null, 'string'), 'string');
   // (A number's a definition, general_number, which a dialect may write with its own: T-SQL's FORMAT.)

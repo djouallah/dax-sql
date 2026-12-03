@@ -259,7 +259,9 @@ function interestAndOdd(name, stage) {
       stage('CAST(12/nullif(freq,0) AS INTEGER) AS months_step, 100*rate/freq AS cp');
       stage(`list_filter(${periods('fcoup', `${reach('fcoup', 'issue')}-1`, '0')}, lambda q: q.b>issue) AS odd,
         date_diff('month',fcoup,mat)//months_step AS m`);
-      stage(`list_sum(list_transform(odd, lambda q: ${span('greatest(issue,q.a)', 'q.b')}/${normal('q.a', 'q.b')})) AS dc,
+      // (A whole quasi-coupon period after issue is 1, not its days over the normal length: Power BI at
+      // basis 3, adv-fn-oddfprice-long-first's 365 / 4.)
+      stage(`list_sum(list_transform(odd, lambda q: CASE WHEN q.a>=issue THEN 1 ELSE ${span('greatest(issue,q.a)', 'q.b')}/${normal('q.a', 'q.b')} END)) AS dc,
         list_sum(list_transform(odd, lambda q: ${span('greatest(issue,q.a)', 'least(dt,q.b)')}/${normal('q.a', 'q.b')})) AS acc,
         list_filter(odd, lambda q: q.a<=dt AND dt<q.b)[1] AS sq, len(list_filter(odd, lambda q: q.a>dt)) AS nq`);
       stage(`nq+${span('dt', 'sq.b')}/${normal('sq.a', 'sq.b')} AS lead`);

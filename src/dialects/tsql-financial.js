@@ -274,7 +274,7 @@ function interestAndOdd(name, stage) {
     case 'ODDFPRICE': case 'ODDFYIELD': {
       stage('CAST(12/NULLIF(freq,0) AS INT) AS months_step, 100*rate/freq AS cp');
       stage(overPeriods('fcoup', `${reach('fcoup', 'issue')}-1`, '0', 'q.b>issue', [
-        ['SUM', `${span('GREATEST(issue,q.a)', 'q.b')}/${normal('q.a', 'q.b')}`, 'dc'],
+        ['SUM', `CASE WHEN q.a>=issue THEN 1 ELSE ${span('GREATEST(issue,q.a)', 'q.b')}/${normal('q.a', 'q.b')} END`, 'dc'],
         ['SUM', `${span('GREATEST(issue,q.a)', 'LEAST(dt,q.b)')}/${normal('q.a', 'q.b')}`, 'acc'],
         ['MAX', 'CASE WHEN q.a<=dt AND dt<q.b THEN q.a END', 'sqa'],
         ['MAX', 'CASE WHEN q.a<=dt AND dt<q.b THEN q.b END', 'sqb'],

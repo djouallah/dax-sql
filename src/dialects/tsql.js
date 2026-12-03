@@ -224,11 +224,16 @@ export class TSqlDialect extends Dialect {
       m = measure();
     }
     if (!temp.size) return null;
-    // A statement: the definitions it reads that are not tables, as its WITH; a table's name #vN.
+    // A statement: the definitions it reads that are not tables, as its WITH; a table's name #vN_h,
+    // h the batch's own (Fabric binds a batch's names before it runs, a #vN another batch of the
+    // session left the columns of that one), each dropped after the query.
+    let h = 0x811c9dc5;
+    for (const t of [...ctes.map(c => c.sql), body]) for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 0x01000193) >>> 0;
+    const tbl = n => `#${n}_${h.toString(16).padStart(8, '0')}`;
     const quoted = sql => [...sql.matchAll(/'(?:[^']|'')*'|"(?:[^"]|"")*"/g)].map(q => [q.index, q.index + q[0].length]);
     const rename = sql => {
       const qs = quoted(sql);
-      return sql.replace(/\bFROM (v\d+)\b/g, (all, n, at) => (temp.has(n) && !qs.some(([a, b]) => at >= a && at < b) ? `FROM #${n}` : all));
+      return sql.replace(/\bFROM (v\d+)\b/g, (all, n, at) => (temp.has(n) && !qs.some(([a, b]) => at >= a && at < b) ? `FROM ${tbl(n)}` : all));
     };
     const withOf = (reads, sql) => {
       const need = new Set();
@@ -240,9 +245,10 @@ export class TSqlDialect extends Dialect {
     const out = [];
     for (const c of ctes) {
       if (!temp.has(c.name)) continue;
-      out.push(`DROP TABLE IF EXISTS #${c.name};\n${withOf(c.reads, `SELECT * INTO #${c.name} FROM (${c.sql}) AS ${c.name}`)};`);
+      out.push(`DROP TABLE IF EXISTS ${tbl(c.name)};\n${withOf(c.reads, `SELECT * INTO ${tbl(c.name)} FROM (${c.sql}) AS ${c.name}`)};`);
     }
-    out.push(withOf(bodyReads, body));
+    out.push(`${withOf(bodyReads, body)};`);
+    out.push(`DROP TABLE ${ctes.filter(c => temp.has(c.name)).map(c => tbl(c.name)).join(', ')};`);
     return out.join('\n');
   }
 

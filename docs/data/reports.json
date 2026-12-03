@@ -1,6 +1,6 @@
 {
  "reporter": "djouallah",
- "updated": "2026-12-03T19:58:20Z",
+ "updated": "2026-12-03T20:50:24Z",
  "items": [
   {
    "engine": "Polars",
@@ -296,6 +296,39 @@
    "title": "SQL: `now()` is a naive timestamp, so `timezone('UTC', now())` / `now() AT TIME ZONE 'UTC'` is zone-aware and cannot be compared with a TIMESTAMP",
    "author": "djouallah",
    "opened": "2026-12-03",
+   "closed": null,
+   "state": "open"
+  },
+  {
+   "engine": "Polars",
+   "id": "pola-rs/polars#31356",
+   "kind": "issue",
+   "url": "https://github.com/pola-rs/polars/issues/31356",
+   "title": "SQL: `CAST(x AS INTEGER)` of a double or a decimal truncates (0.7 → 0, -0.7 → 0); PostgreSQL rounds (1, -1)",
+   "author": "djouallah",
+   "opened": "2026-12-03",
+   "closed": null,
+   "state": "open"
+  },
+  {
+   "engine": "Polars",
+   "id": "pola-rs/polars#31357",
+   "kind": "issue",
+   "url": "https://github.com/pola-rs/polars/issues/31357",
+   "title": "SQL: `CAST(2.00025 AS DECIMAL(19,4))` rounds a tie to even (2.0002); PostgreSQL and Polars' own ROUND give 2.0003",
+   "author": "djouallah",
+   "opened": "2026-12-03",
+   "closed": null,
+   "state": "open"
+  },
+  {
+   "engine": "Polars",
+   "id": "pola-rs/polars#30074",
+   "kind": "issue",
+   "url": "https://github.com/pola-rs/polars/issues/30074",
+   "title": "Float64 to Decimal cast rounds the wrong way when x * 10^scale lands on a tie",
+   "author": "djouallah",
+   "opened": "2026-10-19",
    "closed": null,
    "state": "open"
   },

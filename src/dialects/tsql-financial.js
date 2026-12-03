@@ -42,17 +42,19 @@ function bind(inputs, stages, body) {
 }
 
 // Newton's method, as duckdb-financial.js's solve, in STEPS steps: a step that has converged
-// keeps its value. A NULL (a zero derivative, an overflow) is a value that is not finite.
+// keeps its value. A NULL (a zero derivative, a step past 1e10, a guess the inputs do not admit)
+// is a value that is not finite, and stays NULL: T-SQL raises on an overflow (ANSI_WARNINGS on),
+// so the steps never reach one. `admits`, when given, is the inputs' condition.
 const STEPS = 40;
-function solve(stage, guess, value, derivative, floor, failure, result = z => z) {
+function solve(stage, guess, value, derivative, floor, failure, result = z => z, admits) {
   const tol = z => `1e-12*(1+ABS(${z}))`;
-  stage(`CAST(${guess} AS FLOAT) AS fin_z0, CAST(1e308 AS FLOAT) AS fin_d0`);
+  stage(`CAST(${admits ? `CASE WHEN ${admits} THEN ${guess} END` : guess} AS FLOAT) AS fin_z0, CAST(1e308 AS FLOAT) AS fin_d0`);
   for (let i = 0; i < STEPS; i++) {
     const z = `fin_z${i}`, d = `fin_d${i}`, done = `${d}<=${tol(z)}`;
     stage(`CASE WHEN ${done} THEN NULL ELSE ${value(z)} END AS fin_v${i}, CASE WHEN ${done} THEN NULL ELSE ${derivative(z)} END AS fin_dv${i}`);
     const step = `(${z}-fin_v${i}/NULLIF(fin_dv${i},0))`;
-    stage(once([[`CASE WHEN ${done} THEN ${z} WHEN ${step} <= ${floor} THEN (${z}+(${floor}))/2 ELSE ${step} END`, `fin_z${i + 1}`],
-      [`CASE WHEN ${done} THEN ${d} WHEN ${step} <= ${floor} THEN 1e308 ELSE ABS(${step}-${z}) END`, `fin_d${i + 1}`]]));
+    stage(once([[`CASE WHEN ${done} THEN ${z} WHEN ${step} <= ${floor} THEN (${z}+(${floor}))/2 WHEN ${step} > 1e10 THEN NULL ELSE ${step} END`, `fin_z${i + 1}`],
+      [`CASE WHEN ${done} THEN ${d} WHEN ${step} <= ${floor} THEN 1e308 WHEN ${step} > 1e10 THEN NULL ELSE ABS(${step}-${z}) END`, `fin_d${i + 1}`]]));
   }
   const z = `fin_z${STEPS}`;
   return `CASE WHEN fin_d${STEPS}<=${tol(z)} AND ${isfinite(z)} THEN ${result(z)} ELSE ${failure} END`;
@@ -282,7 +284,7 @@ function interestAndOdd(name, stage) {
       if (name === 'ODDFPRICE') return checked(name, `${valid} AND yld>=0`, price('yld'));
       const h = '1e-7';
       return checked(name, `${valid} AND price>0`, solve(stage, '0.1', z => `${price(z)}-price`,
-        z => `(${price(`(${z}+${h})`)}-${price(z)})/${h}`, '-freq', NAN));
+        z => `(${price(`(${z}+${h})`)}-${price(z)})/${h}`, '-freq', NAN, undefined, `${valid} AND price>0`));
     }
     case 'ODDLPRICE': case 'ODDLYIELD': {
       stage('CAST(12/NULLIF(freq,0) AS INT) AS months_step, 100*rate/freq AS cp');
@@ -311,7 +313,7 @@ function cashflows(name, args) {
   const failure = alt === undefined ? NAN : 'alternate';
   // XIRR's rate to 8 places, as duckdb-financial.js reports it.
   const body = name === 'XNPV' ? checked(name, 'rr > -1', val('rr'))
-    : `CASE WHEN rr > -1 AND lo < 0 AND hi > 0 THEN ${solve(stage, 'rr', val, slope, '-1', failure, z => `ROUND(${z},8)`)} ELSE ${failure} END`;
+    : `CASE WHEN rr > -1 AND lo < 0 AND hi > 0 THEN ${solve(stage, 'rr', val, slope, '-1', failure, z => `ROUND(${z},8)`, 'rr > -1 AND lo < 0 AND hi > 0')} ELSE ${failure} END`;
   return bind(inputs, stages, body);
 }
 

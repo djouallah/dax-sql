@@ -42,7 +42,9 @@ function geomean(iterator) {
     // The product's root, of the values' sizes: a negative product's root negative where the
     // count is odd, DAX's error where it is even (Power BI: GEOMEANX({-2, -8}, [Value]) is 4,
     // of {-1, 2, 4} -2, of {-1, 2} an error).
-    const log = ir.fn('ln', [ir.fn('abs', [x], 'double', { strict: true })], 'double', { strict: true });
+    // (A zero's log none: the mean is 0 then, below, and LN(0) raises on an engine that errs on a
+    // value that is not finite, as T-SQL does with ANSI_WARNINGS on.)
+    const log = ir.kase([[ir.op('ne', x, ir.lit(0)), ir.fn('ln', [ir.fn('abs', [x], 'double', { strict: true })], 'double', { strict: true })]], ir.BLANK, 'double');
     const odd = v => ir.op('eq', ir.fn('mod', [v, ir.lit(2)], 'int', { strict: true }), ir.lit(1));
     const negatives = ir.agg('count0', src, row, ir.kase([[ir.op('lt', x, ir.lit(0)), ir.lit(1)]], ir.BLANK, 'int'), 'int');
     const count = ir.agg('count0', src, row, x, 'int');

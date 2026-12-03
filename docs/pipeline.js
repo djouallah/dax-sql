@@ -22,6 +22,9 @@ const CAPTION = {
 
 const $ = (s, e = document) => e.querySelector(s);
 let ctx = null, started = false;
+// The fit of each graph shown (two, compared): run again when the pane changes size (full screen).
+let fits = [];
+const refit = () => requestAnimationFrame(() => fits.forEach(f => f()));
 const st = { q: null, stage: 'correlated', branch: 'correlated', subView: 'graph', dialect: 'duckdb', data: null, token: 0 };
 
 function attempt(f) { try { return { v: f() }; } catch (e) { return { error: { code: e.code ?? 'ERROR', message: e.message } }; } }
@@ -86,6 +89,7 @@ async function pane() {
   const stage = st.stage;
   cap.textContent = CAPTION[stage];
   tools.innerHTML = '';
+  fits = [];
   body.classList.remove('withstrip');
   st.playing = null;
   const err = r => ctx.errBlock(r.error);
@@ -96,6 +100,7 @@ async function pane() {
     try {
       const r = await draw($(`#${id}`), g, opts);
       if (my !== st.token) return null;
+      fits.push(r.fit);
       return r;
     } catch (e) {
       if (my === st.token) $(`#${id}`).innerHTML = ctx.errBlock({ code: 'Graph', message: String(e.message ?? e) });
@@ -171,7 +176,7 @@ async function passes(b, my, head, tools, body, legend, fitBtn, graphBox, err) {
       : i === 0 ? `${name}: the lowered plan, before the passes · ${n(x.n)} operators`
         : `${name}: after ${x.name}, pass ${i} of ${steps.length - 1} · ${n(x.n)} operators`;
     if (!x.g.v) { host.innerHTML = err(x.g); return; }
-    try { const r = await draw(host, x.g.v, { morph, whole: Boolean(st.playing) }); if (r) fit = r.fit; } catch (e) { host.innerHTML = ctx.errBlock({ code: 'Graph', message: String(e.message ?? e) }); }
+    try { const r = await draw(host, x.g.v, { morph, whole: Boolean(st.playing) }); if (r) { fit = r.fit; fits = [r.fit]; } } catch (e) { host.innerHTML = ctx.errBlock({ code: 'Graph', message: String(e.message ?? e) }); }
   };
   await show(steps.length - 1, false);
   if (my !== st.token) return;
@@ -225,6 +230,18 @@ export function showHow(c) {
   pick.value = String(first < 0 ? 0 : first);
   pick.addEventListener('change', () => select(examples[Number(pick.value)][1]));
   $('#how-open').addEventListener('click', () => ctx.toPlayground(st.q));
+  // Full screen: the pane alone, the graph given the whole screen (F).
+  const pane0 = document.querySelector('#how .howpane');
+  const fullScreen = () => (document.fullscreenElement ? document.exitFullscreen() : pane0.requestFullscreen?.());
+  $('#how-fs').addEventListener('click', fullScreen);
+  document.addEventListener('fullscreenchange', () => {
+    $('#how-fs').innerHTML = document.fullscreenElement ? '&#x2715; Exit full screen' : '&#x26F6; Full screen';
+    refit();
+  });
+  document.addEventListener('keydown', e => {
+    if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && (location.hash || '#how') === '#how'
+      && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)) { e.preventDefault(); fullScreen(); }
+  });
   $('#how-cmp').addEventListener('click', () => { st.stage = 'compare'; rail(); pane(); });
   // The unnested branch is where the passes change the most: the applies taken apart, then folded.
   $('#how-watch').addEventListener('click', () => { st.stage = 'unnested'; st.autoplay = true; rail(); pane(); });

@@ -119,6 +119,10 @@ function engDetail(i) {
 }
 addEventListener('hashchange', () => { show(); scrollTo({ top: 0 }); });
 addEventListener('resize', moveInd);
+// The views fill the window under the header, whatever its height (one row, or wrapped).
+const setTop = () => document.documentElement.style.setProperty('--top', `${$('.top').offsetHeight}px`);
+setTop();
+new ResizeObserver(setTop).observe($('.top'));
 
 // ---------------------------------------------------------------- the compiler
 const compilers = new Map();

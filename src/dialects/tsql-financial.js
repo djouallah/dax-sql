@@ -244,20 +244,22 @@ function interestAndOdd(name, stage) {
         return checked(name, valid, `CASE WHEN p=0 THEN first_dep WHEN p<=whole THEN one
           WHEN p=whole+1 THEN cost-salvage-one*whole-first_dep ELSE 0 END`);
       }
-      stage('rate*CASE WHEN 1/rate<3 THEN 1 WHEN 1/rate<=4 THEN 1.5 WHEN 1/rate<=6 THEN 2 ELSE 2.5 END AS rr');
+      // Power BI's rule, as duckdb-financial.js writes it.
+      stage('rate*CASE WHEN 1/rate<=4 THEN 1.5 WHEN 1/rate<=6 THEN 2 ELSE 2.5 END AS rr, CEILING(1/rate-1e-9)-2 AS h');
       stage('ROUND(yf*rr*cost, 0) AS first_dep');
-      // duckdb-financial.js's recursion, a period a step, up to PERIODS of them.
+      // Its recursion, a period a step, up to PERIODS of them (past h + 1 a period is 0).
       const PERIODS = 60;
-      stage('CAST(0 AS FLOAT) AS fin_n0, cost-first_dep AS fin_b0, cost-first_dep-salvage AS fin_r0, first_dep AS fin_p0, CAST(NULL AS FLOAT) AS fin_x0');
+      stage('CAST(0 AS FLOAT) AS fin_n0, cost-first_dep AS fin_b0, first_dep AS fin_p0, CAST(NULL AS FLOAT) AS fin_x0');
       for (let i = 0; i < PERIODS; i++) {
-        const [n, b, r, p, x] = ['n', 'b', 'r', 'p', 'x'].map(c => `fin_${c}${i}`);
-        const on = `${n}<p AND ${x} IS NULL`, nd = `ROUND(rr*${b}, 0)`;
+        const [n, b, p, x] = ['n', 'b', 'p', 'x'].map(c => `fin_${c}${i}`);
+        const on = `${n}<p AND ${n}<=h`;
+        const nd = `CASE WHEN ${b}<salvage THEN 0 WHEN ${n}+1=h THEN ROUND(${b}*0.5, 0) WHEN ${n}+1=h+1 THEN ${x} ELSE ROUND(rr*${b}, 0) END`;
         const next = (expr, same) => `CASE WHEN ${on} THEN ${expr} ELSE ${same} END`;
-        stage(once([[next(`${n}+1`, n), `fin_n${i + 1}`], [next(`${b}-${nd}`, b), `fin_b${i + 1}`], [next(`${r}-${nd}`, r), `fin_r${i + 1}`],
-          [next(nd, p), `fin_p${i + 1}`], [next(`CASE WHEN ${r}-${nd}<0 THEN CASE WHEN p-${n}<=1 THEN ROUND(${b}*0.5, 0) ELSE 0 END END`, x), `fin_x${i + 1}`]]));
+        stage(once([[next(`${n}+1`, n), `fin_n${i + 1}`], [next(`${b}-${nd}`, b), `fin_b${i + 1}`], [next(nd, p), `fin_p${i + 1}`],
+          [next(`CASE WHEN ${n}+1=h THEN ROUND(${b}*0.5, 0) ELSE ${x} END`, x), `fin_x${i + 1}`]]));
       }
       const last = PERIODS;
-      return checked(name, `${valid} AND 1/rate>2 AND NOT (fin_n${last}<p AND fin_x${last} IS NULL)`, `COALESCE(fin_x${last}, fin_p${last})`);
+      return checked(name, `${valid} AND 1/rate>2 AND (p>h+1 OR fin_n${last}>=p)`, `CASE WHEN p>h+1 THEN 0 ELSE fin_p${last} END`);
     }
     case 'ACCRINT': {
       // (At basis 1 each part over the days of the period that ends at the first coupon:

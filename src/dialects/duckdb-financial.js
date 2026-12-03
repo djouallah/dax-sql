@@ -223,18 +223,21 @@ function interestAndOdd(name, stage) {
         return checked(name, valid, `CASE WHEN p=0 THEN first_dep WHEN p<=whole THEN one
           WHEN p=whole+1 THEN cost-salvage-one*whole-first_dep ELSE 0 END`);
       }
-      // The rate by the asset's life (1 / rate years: past 4, Power BI's 2, adv-fn-amordegrc-life-4p5),
-      // each period's depreciation rounded; when
-      // what is left would go below the salvage, half the book value, then nothing.
-      stage('rate*CASE WHEN 1/rate<3 THEN 1 WHEN 1/rate<=4 THEN 1.5 WHEN 1/rate<=6 THEN 2 ELSE 2.5 END AS rr');
+      // Power BI's rule (adv-fn-amordegrc-short-life-periods, adv-fn-amordegrc, -life-*): the rate
+      // by the asset's life (1 / rate years): up to 4 1.5 (under 3 too), up to 6 2, past 6 2.5.
+      // Each period's depreciation rounded, of the book value; the two periods from ceil(life) - 2
+      // each half the book value the first of them starts with; a period starting below the
+      // salvage nothing, and none after the two.
+      stage('rate*CASE WHEN 1/rate<=4 THEN 1.5 WHEN 1/rate<=6 THEN 2 ELSE 2.5 END AS rr, ceil(1/rate-1e-9)-2 AS h');
       stage('round(yf*rr*cost) AS first_dep');
       // A life (1 / rate) of 2 years or less is DAX's error (Power BI: a rate of 0.5 raises,
-      // adv-fn-amordegrc-coefficients; lives of 2.5 and 4.5 answer).
-      return checked(name, `${valid} AND 1/rate>2`, `(WITH RECURSIVE fin_amor(n, book, rest, dep, res) AS (
-        SELECT 0, cost-first_dep, cost-first_dep-salvage, first_dep, CAST(NULL AS DOUBLE)
-        UNION ALL SELECT n+1, book-nd, rest-nd, nd, CASE WHEN rest-nd<0 THEN CASE WHEN p-n<=1 THEN round(book*0.5) ELSE 0 END END
-        FROM fin_amor CROSS JOIN LATERAL (SELECT round(rr*book) AS nd) AS fin_nd WHERE n<p AND res IS NULL)
-        SELECT coalesce(res, dep) FROM fin_amor ORDER BY n DESC LIMIT 1)`);
+      // adv-fn-amordegrc-coefficients; lives of 2.2 and 4.5 answer).
+      return checked(name, `${valid} AND 1/rate>2`, `CASE WHEN p>h+1 THEN 0 ELSE (WITH RECURSIVE fin_amor(n, book, dep, half) AS (
+        SELECT 0, cost-first_dep, first_dep, CAST(NULL AS DOUBLE)
+        UNION ALL SELECT n+1, book-nd, nd, CASE WHEN n+1=h THEN round(book*0.5) ELSE half END
+        FROM fin_amor CROSS JOIN LATERAL (SELECT CASE WHEN book<salvage THEN 0 WHEN n+1=h THEN round(book*0.5)
+          WHEN n+1=h+1 THEN half ELSE round(rr*book) END AS nd) AS fin_nd WHERE n<p)
+        SELECT dep FROM fin_amor ORDER BY n DESC LIMIT 1) END`);
     }
     case 'ACCRINT': {
       // Each coupon period from issue to settlement: a whole one 1, part of one its days over its

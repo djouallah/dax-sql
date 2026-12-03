@@ -9,6 +9,8 @@ import { isNum, qualifiedName } from './ir.js';
 import { free, refsOf } from './passes/decorrelate.js';
 import { DaxError } from './errors.js';
 import { oldDatesOf, OLD_DATE, LOAD_TEXT } from './passes/trim.js';
+// The longest conditions a DAX error is written under (an engine that computes every branch).
+const GUARDS = 4000;
 
 const EMPTY = new Map();
 const MANY = 'A table of multiple values was supplied where a single value was expected.';
@@ -610,7 +612,12 @@ export class PlanSql {
     switch (name) {
       // DAX's runtime error: the dialect's (of the value's type), or a blank where an engine
       // computes a CASE's branches no row takes (Polars, DataFusion: it would always fail).
-      case 'error': return d.err ? d.err(x, t, this.guards.length ? this.guards.join(' AND ') : undefined) : d.fn('error', a, nodes);
+      // (Under conditions past GUARDS long, which nest an error's own when one holds one: a blank.)
+      case 'error': {
+        const when = this.guards.length ? this.guards.join(' AND ') : undefined;
+        if (when?.length > GUARDS) return d.nullOf(t);
+        return d.err ? d.err(x, t, when) : d.fn('error', a, nodes);
+      }
       // (T-SQL: CHARINDEX finds no empty text, which is at 1.)
       case 'strpos': return ts ? `CASE WHEN DATALENGTH(${y}) = 0 THEN 1 ELSE CHARINDEX(${y}, ${x}) END` : pg ? `strpos(${x}, ${y})` : `instr(${x}, ${y})`;
       case 'substring_from': return ts ? `SUBSTRING(${x}, ${y}, LEN(${x}))` : `substring(${x}, ${y})`;

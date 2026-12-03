@@ -58,7 +58,7 @@ export class TSqlDialect extends Dialect {
   // the endpoint's Windows collation sorts it; its MIN and MAX too.
   // Text grouped as Power BI compares it (DISTINCT and GROUP BY of text a query makes: plan-sql),
   // and a group's first spelling: the least of each one's number (19 digits) before it.
-  foldText(sql) { return `TRANSLATE(CAST(${sql} AS VARCHAR(8000)) COLLATE ${BIN}, 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')`; }
+  foldText(sql) { return `TRANSLATE(CAST(${sql} AS VARCHAR(MAX)) COLLATE ${BIN}, 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')`; }
   firstOf(sql, order) { return `CASE WHEN COUNT(${sql}) > 0 THEN SUBSTRING(MIN(CASE WHEN ${sql} IS NOT NULL THEN CONCAT(RIGHT(CONCAT(REPLICATE('0', 19), ${order}), 19), CAST(${sql} AS VARCHAR(MAX))) END), 20, 2147483647) END`; }
   unionText = true;
   rowNumber() { return 'ROW_NUMBER() OVER (ORDER BY (SELECT NULL))'; }
@@ -111,7 +111,7 @@ export class TSqlDialect extends Dialect {
     return t === 'string' ? `(${same} AND DATALENGTH(CAST(${a} AS VARCHAR(MAX))) IS NOT DISTINCT FROM DATALENGTH(CAST(${b} AS VARCHAR(MAX))))` : same;
   }
   type(t) {
-    return { int: 'BIGINT', double: 'FLOAT', decimal: 'DECIMAL(19,4)', string: 'VARCHAR(8000)', bool: 'BIT', datetime: 'DATETIME2(6)' }[t];
+    return { int: 'BIGINT', double: 'FLOAT', decimal: 'DECIMAL(19,4)', string: 'VARCHAR(MAX)', bool: 'BIT', datetime: 'DATETIME2(6)' }[t];
   }
   div(a, b) { return `(${fl(a)} / NULLIF(${b}, 0))`; }
   // OFFSET needs an ORDER BY: none, when the query has none.
@@ -214,7 +214,7 @@ export class TSqlDialect extends Dialect {
         ELSE FORMAT(${ts}, 'M/d/yyyy h:mm:ss tt', 'en-US') END`;
     });
     if (t === 'bool') return `CASE ${sql} WHEN 1 THEN 'TRUE' WHEN 0 THEN 'FALSE' END`;
-    return `CAST(${sql} AS VARCHAR(8000))`;
+    return `CAST(${sql} AS VARCHAR(MAX))`;
   }
 
 
@@ -331,7 +331,7 @@ export class TSqlDialect extends Dialect {
       case 'pathitem': return `(SELECT value FROM STRING_SPLIT(NULLIF(${x}, ''), '|', 1) WHERE ordinal = ${y})`;
       case 'pathitemreverse': return `(SELECT value FROM STRING_SPLIT(NULLIF(${x}, ''), '|', 1) WHERE ordinal = LEN(REPLACE(${x}, '|', '||')) - LEN(${x}) + 2 - ${y})`;
       case 'pathcontains': return `(NULLIF(${x}, '') IS NOT NULL AND CHARINDEX('|' || ${y} || '|' COLLATE ${BIN}, '|' || ${x} || '|') > 0)`;
-      case 'combinevalues': return `CONCAT_WS(${x}, ${a.slice(1).map((v, i) => `COALESCE(${nodes[i + 1] ? this.text(v, nodes[i + 1].t) : `CAST(${v} AS VARCHAR(8000))`}, '')`).join(', ')})`;
+      case 'combinevalues': return `CONCAT_WS(${x}, ${a.slice(1).map((v, i) => `COALESCE(${nodes[i + 1] ? this.text(v, nodes[i + 1].t) : `CAST(${v} AS VARCHAR(MAX))`}, '')`).join(', ')})`;
       case 'format_date': return formatDate(this, x, JSON.parse(nodes[1].v));
       case 'format_number': return formatNumber(this, x, JSON.parse(nodes[1].v), nodes[0].t);
       case 'date_serial': return `(${fl(`DATEDIFF_BIG(MICROSECOND, ${DAY0}, CAST(${x} AS DATETIME2(6)))`)} / 86400000000)`;
@@ -380,7 +380,7 @@ export class TSqlDialect extends Dialect {
       case 'row': return `CONCAT(${a.map((v, i) => {
         const t = nodes[i]?.t;
         const s = t === 'double' || t === 'decimal' ? `CONVERT(VARCHAR(40), ${fl(v)}, 3)`
-          : t === 'datetime' || t === 'date' ? `CONVERT(VARCHAR(40), CAST(${v} AS DATETIME2(6)), 126)` : `CAST(${v} AS VARCHAR(8000))`;
+          : t === 'datetime' || t === 'date' ? `CONVERT(VARCHAR(40), CAST(${v} AS DATETIME2(6)), 126)` : `CAST(${v} AS VARCHAR(MAX))`;
         return `CASE WHEN ${v} IS NULL THEN 'n' ELSE 'v' || ${s} END`;
       }).join(', CHAR(31), ')})`;
       // A fixed decimal over a whole number: the exact quotient of ten-thousandths, rounded half

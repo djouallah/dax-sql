@@ -69,7 +69,7 @@ export function mathSQL(d, name, a, nodes) {
     case 'hash': return `CAST(SUBSTRING(HASHBYTES('SHA2_256', CONCAT(${a.map((v, i) => {
       const t = nodes[i]?.t ?? 'variant';
       const s = t === 'string' ? `RTRIM(LOWER(${v}))` : t === 'double' || t === 'decimal' ? `CONVERT(VARCHAR(40), ${fl(v)}, 3)`
-        : t === 'datetime' || t === 'date' ? `CONVERT(VARCHAR(40), CAST(${v} AS DATETIME2(6)), 126)` : `CAST(${v} AS VARCHAR(8000))`;
+        : t === 'datetime' || t === 'date' ? `CONVERT(VARCHAR(40), CAST(${v} AS DATETIME2(6)), 126)` : `CAST(${v} AS VARCHAR(MAX))`;
       return `${d.str(t)}, CASE WHEN ${v} IS NULL THEN 'n' ELSE 'v' + ${s} END`;
     }).join(", CHAR(31), ")})), 1, 8) AS BIGINT)`;
   }

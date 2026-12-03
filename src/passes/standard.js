@@ -797,9 +797,12 @@ function fn(x) {
     // (An instance number below 1: DAX's error.) A blank new text is "" (Power BI:
     // SUBSTITUTE("abc", "b", BLANK()) is "ac").
     case 'substitute': {
+      // A far occurrence the body writes as one regular expression: as it is; else a function a
+      // dialect can write natively (T-SQL: each position named once).
+      const nth = (...v) => { const e = DEF.replaceNth(...v); return e.k === 'pop' && e.op === 'call' && e.name === 'regexp_replace' ? e : P.defined('replace_nth', v, e); };
       const neu = T(2).k === 'lit' && T(2).v != null ? T(2) : coalesce(T(2), lit('', 'string'));
       return a.length === 3 ? call('replace', [T(0), T(1), neu], 'string')
-        : caseOf([[cond('lt', [a[3], int(1)]), error('DAX: SUBSTITUTE: the instance number must be 1 or more', 'string')]], DEF.replaceNth(T(0), T(1), neu, a[3]), 'string');
+        : caseOf([[cond('lt', [a[3], int(1)]), error('DAX: SUBSTITUTE: the instance number must be 1 or more', 'string')]], nth(T(0), T(1), neu, a[3]), 'string');
     }
     // A path's items ("|" between them): "" holds one (Power BI: PATHLENGTH("") is 1), a blank
     // path's length is blank, a position past either end is blank.

@@ -36,7 +36,7 @@ export class TSqlDialect extends Dialect {
   // The plan's functions defined as standard ones that T-SQL writes with its own: FORMAT (the
   // definition, many values each read several times, is past Fabric's expression limit, which
   // merges the projections that read each once).
-  nativeFns = new Set(['format_number', 'format_date', 'unicode', 'exact', 'general_number']);
+  nativeFns = new Set(['format_number', 'format_date', 'unicode', 'exact', 'general_number', 'replace_nth']);
   // The financial functions (tsql-financial.js).
   financialFns = true;
   // DAX's functions past the common plan it writes (Compiler.writes): its dax_* functions
@@ -321,6 +321,28 @@ export class TSqlDialect extends Dialect {
       case 'isodd': return `(CAST(ROUND(${x}, 0, 1) AS BIGINT) % 2 <> 0)`;
       // An error that has the type of the branch it is in: text is the lowest of the types.
       case 'error': return `CAST(CAST(${x} AS INT) AS VARCHAR(1))`;
+      // SUBSTITUTE(x, old, new, n): each occurrence looked for from the character after the one
+      // before's start, each position a value of its own (bind), so each names the one before
+      // once (the plan's chain names it three times, which Fabric writes out where it is read:
+      // 2^n). n a constant: that many; else up to 10, the n-th of them.
+      case 'replace_nth': {
+        const k = nodes[3]?.k === 'lit' && Number.isInteger(nodes[3].v) ? nodes[3].v : null;
+        if (k != null && k < 1) return 'CAST(NULL AS VARCHAR(MAX))';
+        const count = k ?? 10;
+        return this.bind([a[0], a[1], a[2], k == null ? a[3] : null], (x, old, neu, n) => {
+          const lo = `(LEN(CONCAT(${old}, 'x')) - 1)`;
+          const find = prev => (prev == null ? `CHARINDEX(${old}, ${x} COLLATE ${BIN})`
+            : `CASE WHEN ${prev} = 0 THEN 0 ELSE CHARINDEX(${old}, ${x} COLLATE ${BIN}, ${prev} + 1) END`);
+          const done = p => `CASE WHEN ${x} IS NULL OR ${lo} = 0 OR ${p} = 0 THEN ${x}
+            ELSE CONCAT(LEFT(${x}, ${p} - 1), ${neu}, SUBSTRING(${x}, ${p} + ${lo}, 2147483647)) END`;
+          const step = (i, prev, seen) => this.bind([`(${find(prev)})`], p => {
+            const all = [...seen, p];
+            if (i < count) return step(i + 1, p, all);
+            return done(k != null ? p : `CASE ${n} ${all.map((v, j) => `WHEN ${j + 1} THEN ${v}`).join(' ')} ELSE 0 END`);
+          });
+          return step(1, null, []);
+        });
+      }
       // math
       case 'abs': return `ABS(${x})`;
       case 'sign': return `SIGN(${x})`;

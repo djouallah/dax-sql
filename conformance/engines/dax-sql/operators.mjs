@@ -100,7 +100,7 @@ for (const q of loadQueries({})) {
   const key = `${q.model}|${JSON.stringify(q.roles ?? null)}`;
   if (!compilers.has(key)) {
     const bim = JSON.parse(readFileSync(join(modelDir(q.model), 'model.bim'), 'utf8'));
-    compilers.set(key, createCompiler(tmslToModel(bim), q.roles ? { roles: q.roles } : {}));
+    compilers.set(key, createCompiler(tmslToModel(bim), { user: 'oracle@dax-sql.invalid', userObjectId: '00000000-0000-0000-0000-000000000000', ...(q.roles ? { roles: q.roles } : {}) }));
   }
   let raw, opt;
   try {

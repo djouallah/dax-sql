@@ -1,6 +1,7 @@
 name: Polars
 
-# Runs the conformance suite on Polars 2.2.0 (pip): each query compiled with the `polars`
+# Runs the conformance suite on Polars built from pola-rs/polars main (as polars-probe.yml builds it,
+# or that workflow's wheels of a run given): each query compiled with the `polars`
 # dialect through the query plan unnested (planSql { unnest: true }), run on Polars' SQLContext
 # over the suite's CSVs (conformance/engines/dax-sql-polars/adapter.mjs), held to Power BI's
 # answers, each query matching or not. Then the
@@ -11,6 +12,14 @@ name: Polars
 on:
   # Manual only: CI runs DuckDB alone (conformance.yml) while the compiler is worked on.
   workflow_dispatch:
+    inputs:
+      ref:
+        description: "pola-rs/polars ref to build"
+        default: main
+      wheels_run:
+        description: "A run id of polars-probe.yml or of this workflow whose wheels to use (no build)"
+        type: string
+        default: ""
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -21,11 +30,12 @@ concurrency:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   polars:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -36,10 +46,50 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Polars 2.2.0
+      - uses: actions/checkout@v4
+        if: inputs.wheels_run == ''
+        with:
+          repository: pola-rs/polars
+          ref: ${{ inputs.ref || 'main' }}
+          path: polars
+          persist-credentials: false
+      - name: Rust, from Polars' rust-toolchain.toml
+        if: inputs.wheels_run == ''
+        working-directory: polars
+        run: rustup show
+      - uses: Swatinem/rust-cache@v2
+        if: inputs.wheels_run == ''
+        with:
+          workspaces: polars
+      - name: The wheels, built
+        if: inputs.wheels_run == ''
         run: |
-          pip install -q "polars==2.2.0"
-          python -c "import polars as pl; print(pl.__version__)"
+          pip install -q maturin build
+          export RUSTUP_TOOLCHAIN=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' polars/rust-toolchain.toml)
+          mkdir -p wheels
+          (cd polars && maturin build -m py-polars/runtime/polars-runtime-32/Cargo.toml --features backtrace_filter --profile fast-release -o ../wheels)
+          python -m build --wheel --outdir wheels polars/py-polars
+      - uses: actions/upload-artifact@v4
+        if: inputs.wheels_run == ''
+        with:
+          name: polars-wheels
+          path: wheels/*.whl
+      - name: The wheels of run ${{ inputs.wheels_run }}
+        if: inputs.wheels_run != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.wheels_run }}
+        run: gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n polars-wheels -D wheels
+      - name: Polars main
+        env:
+          RUN: ${{ inputs.wheels_run }}
+        run: |
+          pip install -q --no-deps wheels/*.whl
+          rm -rf polars-src && [ -d polars ] && mv polars polars-src || true
+          version=$(python -c "import polars as pl; print(pl.__version__)")
+          if [ -n "$RUN" ]; then built="wheels from run $RUN"
+          else built="$(git -C polars-src rev-parse HEAD) ($(git -C polars-src log -1 --format=%cs))"; fi
+          echo "Polars $version, main: $built" | tee -a "$GITHUB_STEP_SUMMARY"
       # The SQL shapes dax-sql's Polars dialect works around, on this Polars, against DuckDB.
       - name: The SQL shapes, on Polars
         if: always()

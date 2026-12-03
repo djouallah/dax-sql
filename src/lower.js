@@ -1562,7 +1562,10 @@ class Fusion {
     const keyed = keyList.length > 0, nullEmpty = NULL_EMPTY.has(x.fn);
     // A group whose aggregates differ in their conditions has the rows of any of them: an
     // aggregate that is not blank over no rows does not join it.
-    let g = this.groups.find(y => y.sig === sig && !(y.mixed && !nullEmpty)), conds = null;
+    // A group an aggregate under other conditions joined (its scan keeps fewer rows' conditions,
+    // the others a CASE WHEN in each argument's) takes only aggregates a CASE's NULL leaves as they
+    // are: not DISTINCTCOUNT, which counts a blank (a row the CASE drops) as a value.
+    let g = this.groups.find(y => y.sig === sig && !(y.mixed && !nullEmpty) && !(y.conditional && !MERGES.has(x.fn))), conds = null;
     if (!g && !readsKeys && !edge && !outer.length && !byOuter.length && !mapped.length && MERGES.has(x.fn) && (!keyed || nullEmpty)) {
       // An aggregate over another scan of the same tables by the same keys is that scan's, over
       // the rows its own conditions on the joined tables keep: one scan for both, its conditions
@@ -1577,7 +1580,9 @@ class Fusion {
         if (!c) continue;
         g = y;
         conds = c;
-        if (keyed && (c.length !== g.block.where.length || c.some(x2 => !g.block.where.includes(x2)))) g.mixed = true;
+        const differ = c.length !== g.block.where.length || c.some(x2 => !g.block.where.includes(x2));
+        if (differ) g.conditional = true;
+        if (keyed && differ) g.mixed = true;
         break;
       }
     }

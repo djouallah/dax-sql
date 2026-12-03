@@ -100,6 +100,9 @@ export class TSqlDialect extends Dialect {
     // A double to a fixed decimal as Power BI: ten-thousandths computed as a double, rounded half
     // away from zero (0.00015 is 1.4999999999999998 of them: 0.0001; 2.00025 is 20002.5: 2.0003).
     if (t === 'decimal' && from === 'double') return `CAST(CAST(ROUND(CAST(${sql} AS FLOAT) * 10000, 0) AS DECIMAL(38,0)) / 10000 AS DECIMAL(19,4))`;
+    // Text to a date: TRY_CAST, a blank where it is no date, which the plan raises DAX's error of
+    // (CAST fails the query, which IFERROR cannot take out: DATEVALUE("45292")).
+    if (from === 'string' && (t === 'datetime' || t === 'date')) return `TRY_CAST(${sql} AS ${this.type('datetime')})`;
     return super.cast(sql, t, from);
   }
   // A fixed decimal multiplied as DECIMAL(18,4): two DECIMAL(19,4) make a precision of 39, which

@@ -144,6 +144,8 @@ export function definitions(bind) {
     // A year of two digits in this century (Power BI: DATEVALUE("3/5/24") is 2024-03-05).
     const year4 = caseOf([[eq(len(year), I(2)), cat(S('20'), year)]], year, 'string');
     const slash = cat(year4, S('-'), twoText(left(t, sub(s1, I(1)))), S('-'), twoText(mid(t, add(s1, I(1)), sub(s2, I(1)))));
+    // YYYY/M/D: the year first (Power BI: DATEVALUE("2024/03/05") is 2024-03-05).
+    const yearFirst = cat(left(t, I(4)), S('-'), twoText(mid(t, add(s1, I(1)), sub(s2, I(1)))), S('-'), twoText(year));
     // Month D, YYYY.
     const w = bind(pos(t, S(' ')), 'w');
     const word = bind(call('lower', [left(t, sub(w, I(1)))], 'string'), 'word');
@@ -156,7 +158,9 @@ export function definitions(bind) {
     const bare = cat(call('trim', [from(after, add(sp2, I(1)))], 'string'), S('-'), month, S('-'), twoText(left(after, sub(sp2, I(1)))));
     // A time alone: the day of no date, 1899-12-30 (Power BI: DATEVALUE("12:30")).
     const time = eq(call('regexp_replace', [t, S('^[0-9]{1,2}:[0-9]{2}(:[0-9]{2})?$'), S('')], 'string'), S(''));
-    const iso = caseOf([[and(gt(s1, I(0)), gt(s2, I(0))), slash], [and(gt(w, I(0)), gt(c, I(0)), cond('notnull', [month])), named],
+    // D.M.Y: no date (Power BI: DATEVALUE("05.03.2024") is an error), which an engine's parser may read.
+    const dotted = eq(call('regexp_replace', [t, S('^[0-9]{1,2}[.][0-9]{1,2}[.][0-9]{2,4}$'), S('')], 'string'), S(''));
+    const iso = caseOf([[dotted, lit(null, 'string')], [and(eq(s1, I(5)), gt(s2, I(0))), yearFirst], [and(gt(s1, I(0)), gt(s2, I(0))), slash], [and(gt(w, I(0)), gt(c, I(0)), cond('notnull', [month])), named],
       [and(gt(w, I(0)), eq(c, I(0)), gt(sp2, I(0)), cond('notnull', [month])), bare], [time, S('1899-12-30')]], t, 'string');
     return cast(iso, 'datetime');
   }

@@ -61,7 +61,7 @@ function rail() {
   $('#how-rail').innerHTML = `
     ${node('query', d.isSql ? 'SQL → DAX' : 'DAX', d.isSql ? 'written as DAX' : 'the query')}${arrow}
     ${node('parse', 'Parse', d.ast.v ? `${n(count(d.ast.v))} nodes` : 'error')}${arrow}
-    ${node('lowered', 'Query plan', d.lowered.v ? `${ops(d.lowered)} · as lowered` : 'error', ' big')}
+    ${node('lowered', 'Lowered plan', d.lowered.v ? `${ops(d.lowered)} · before the passes` : 'error', ' big')}
     <span class="rfork" aria-hidden="true"></span>
     <div class="rbs">${branch('correlated')}${branch('unnested')}</div>`;
   $('#how-cmp').classList.toggle('on', st.stage === 'compare');
@@ -121,7 +121,7 @@ async function pane() {
     return;
   }
   const r = stage === 'parse' ? d.ast : d[stage];
-  head.textContent = { parse: 'The parse tree', lowered: 'The query plan, as lowered', correlated: 'The correlated plan', unnested: 'The unnested plan' }[stage] + (r.v ? ` · ${stage === 'parse' ? `${n(count(r.v))} nodes` : ops(r)}` : '');
+  head.textContent = { parse: 'The parse tree', lowered: 'The lowered plan, before the passes', correlated: 'The correlated plan', unnested: 'The unnested plan' }[stage] + (r.v ? ` · ${stage === 'parse' ? `${n(count(r.v))} nodes` : ops(r)}` : '');
   if (stage === 'correlated' || stage === 'unnested') {
     tools.innerHTML = `${legend}<span class="passes">${PASSES[stage].map(p => `<code${p === 'unnest' ? ' class="hot"' : ''}>${p}</code>`).join('<span>›</span>')}</span>${fitBtn}`;
   } else tools.innerHTML = `${stage === 'lowered' ? legend : ''}${fitBtn}`;

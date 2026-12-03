@@ -10,7 +10,7 @@
       "pola-rs/polars#31181", "pola-rs/polars#31182", "pola-rs/polars#31183", "pola-rs/polars#31184",
       "pola-rs/polars#31185", "pola-rs/polars#31186", "pola-rs/polars#31187", "pola-rs/polars#31188",
       "pola-rs/polars#31189", "pola-rs/polars#31190",
-      "pola-rs/polars#31355"
+      "pola-rs/polars#31355", "pola-rs/polars#31356", "pola-rs/polars#31357", "pola-rs/polars#30074"
     ] },
     { "name": "DuckDB", "issues": ["duckdb/duckdb#29524", "duckdb/duckdb#29525"] },
     { "name": "Apache Ossie", "issues": ["apache/ossie#580", "apache/ossie#770", "apache/ossie#821"] },

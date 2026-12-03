@@ -73,7 +73,9 @@ export function definitions(bind) {
     const sign = caseOf([[lt(cast(v, 'double'), D(0)), S('-')]], S(''), 'string');
     return caseOf([
       [cond('isnull', [v]), lit(null, 'string')],
-      [eq(a, D(0)), S('0')],
+      // Zero: a negative one -0 (Power BI: -0.0 & "", (0 * -1.5) & "", adv-ty-negative-zero-text-probe),
+      // known by the sign every engine writes it with.
+      [eq(a, D(0)), caseOf([[eq(left(cast(cast(v, 'double'), 'string'), I(1)), S('-')), S('-0')]], S('0'), 'string')],
       // Below 1, with an exponent where its zeros after the point and its digits are past 15
       // (0.040531914893617, but 4.02808988764045E-02: Power BI's).
       [or(and(lt(ex, I(0)), gt(sub(k, ex), I(16))), ge(ex, I(15))), cat(sign, sci)],

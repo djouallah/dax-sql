@@ -33,6 +33,8 @@ export class Dialect {
     if (v === null) return 'NULL';
     if (t === 'datetime' || t === 'date') return this.datetime(v);
     if (typeof v === 'boolean') return this.bool(v);
+    // A double's negative zero kept (Power BI: -0.0 & "" is "-0"); a whole number's is 0.
+    if (Object.is(v, -0)) return t === 'double' ? `(-CAST(0 AS ${this.type('double')}))` : '0';
     if (typeof v === 'number') return this.num(v);
     if (typeof v === 'bigint') return String(v);
     return this.str(v);

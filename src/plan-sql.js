@@ -169,12 +169,15 @@ export class PlanSql {
     // The WITH's relations in order, each after those it reads: the definitions and (a dialect
     // whose parser nests subqueries only so deep: Polars) each relation a SELECT reads.
     this.ctes = [];
+    // (Each definition's references to definitions, as written: this.reads.)
     for (const d of root.defs) {
-      const e = { name: this.alias('v') };
+      const e = { name: this.alias('v'), reads: [] };
       this.defs.set(d, e);
+      this.reads = e.reads;
       e.sql = this.rel(d.rel);
       this.ctes.push(e);
     }
+    const bodyReads = this.reads = [];
     const a = this.alias('q');
     const items = root.items.map(i => {
       let s = this.scalar(i.expr, EMPTY);
@@ -203,6 +206,12 @@ export class PlanSql {
     // (parts), for an engine that cannot nest a WITH (compileStatement lifts them).
     const ctes = this.ctes.map(d => `${d.name} AS ${this.d.materialized}(${d.sql})`);
     this.parts = { ctes: ctes.map(c => this.d.finish(c)), body: this.d.finish(sql) };
+    // A dialect whose engine writes a definition where it is read, not once (Fabric), may write
+    // some as statements before the query's (T-SQL: temporary tables).
+    if (ctes.length && this.d.statements) {
+      const out = this.d.statements(this.ctes.map(d => ({ name: d.name, sql: this.d.finish(d.sql), reads: d.reads.map(x => x.name) })), this.d.finish(sql), bodyReads.map(x => x.name));
+      if (out) return out;
+    }
     if (ctes.length) sql = `WITH ${ctes.join(',\n')}\n${sql}`;
     return this.d.finish(sql);
   }
@@ -408,6 +417,7 @@ export class PlanSql {
       }
       case 'shared': {
         const d = this.defs.get(r.def);
+        this.reads?.push(d);
         return `SELECT ${r.picks.map((c, i) => `${cn(c)} AS ${cn(r.cols[i])}`).join(', ')} FROM ${d.name}`;
       }
     }

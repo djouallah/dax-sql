@@ -185,6 +185,64 @@ export class TSqlDialect extends Dialect {
     return out;
   }
 
+  // Fabric writes a CTE where it is read, each time: a definition read in a definition read in
+  // ... grows the statement it plans manyfold (a parent-child PATH's, read by three calculated
+  // columns: 33 KB of SQL as 730 KB, which ran 70 s or ran it out of resources). Where the SQL
+  // written out exceeds INLINE, the definitions that save the most, each a temporary table
+  // written first (one is about a second), until it does not: a batch, its last statement the
+  // query's. ctes: { name, sql, reads } in order, each read after those it reads.
+  statements(ctes, body, bodyReads) {
+    const INLINE = 200000;
+    const byName = new Map(ctes.map(c => [c.name, c]));
+    const temp = new Set();
+    // Each definition's size written out (a temporary table's, its name), and the times the
+    // query's statement writes it.
+    const measure = () => {
+      const size = new Map();
+      for (const c of ctes) size.set(c.name, c.sql.length + c.reads.reduce((a, r) => a + (temp.has(r) ? 0 : size.get(r)), 0));
+      const times = new Map(ctes.map(c => [c.name, 0]));
+      for (const r of bodyReads) times.set(r, times.get(r) + 1);
+      for (const c of [...ctes].reverse()) {
+        const k = temp.has(c.name) ? 1 : times.get(c.name);
+        for (const r of c.reads) times.set(r, times.get(r) + k);
+      }
+      const total = body.length + bodyReads.reduce((a, r) => a + (temp.has(r) ? 0 : size.get(r)), 0)
+        + [...temp].reduce((a, t) => a + size.get(t), 0);
+      return { size, times, total };
+    };
+    for (let m = measure(); m.total > INLINE;) {
+      let best = null, saves = 0;
+      for (const c of ctes) {
+        const s = (m.times.get(c.name) - 1) * m.size.get(c.name);
+        if (!temp.has(c.name) && s > saves) { best = c.name; saves = s; }
+      }
+      if (!best) break;
+      temp.add(best);
+      m = measure();
+    }
+    if (!temp.size) return null;
+    // A statement: the definitions it reads that are not tables, as its WITH; a table's name #vN.
+    const quoted = sql => [...sql.matchAll(/'(?:[^']|'')*'|"(?:[^"]|"")*"/g)].map(q => [q.index, q.index + q[0].length]);
+    const rename = sql => {
+      const qs = quoted(sql);
+      return sql.replace(/\bFROM (v\d+)\b/g, (all, n, at) => (temp.has(n) && !qs.some(([a, b]) => at >= a && at < b) ? `FROM #${n}` : all));
+    };
+    const withOf = (reads, sql) => {
+      const need = new Set();
+      const add = n => { if (temp.has(n) || need.has(n)) return; need.add(n); byName.get(n).reads.forEach(add); };
+      reads.forEach(add);
+      const list = ctes.filter(c => need.has(c.name)).map(c => `${c.name} AS (${rename(c.sql)})`);
+      return `${list.length ? `WITH ${list.join(',\n')}\n` : ''}${rename(sql)}`;
+    };
+    const out = [];
+    for (const c of ctes) {
+      if (!temp.has(c.name)) continue;
+      out.push(`DROP TABLE IF EXISTS #${c.name};\n${withOf(c.reads, `SELECT * INTO #${c.name} FROM (${c.sql}) AS ${c.name}`)};`);
+    }
+    out.push(withOf(bodyReads, body));
+    return out.join('\n');
+  }
+
   blankOf(t) {
     if (t === 'bool') return 'CAST(0 AS BIT)';
     if (t === 'datetime' || t === 'date') return "CAST('1899-12-30' AS DATE)";

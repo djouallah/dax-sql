@@ -12,6 +12,10 @@ name: T-SQL
 on:
   # Manual only: CI runs DuckDB alone (conformance.yml) while the compiler is worked on.
   workflow_dispatch:
+    inputs:
+      plan:
+        description: "compiled (the SQL compile() gives: the plan unnested) or correlated (the plan correlated, LATERAL as APPLY: a trial, its report kept off the site)"
+        default: compiled
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -54,6 +58,7 @@ jobs:
       - name: The suite on Fabric
         env:
           TSQL_TIMES: ${{ runner.temp }}/tsql-times.json
+          DAXSQL_PLAN: ${{ inputs.plan }}
         run: |
           node conformance/runner/run.mjs --adapter "node conformance/engines/dax-sql-tsql/adapter.mjs ." \
             --report "$RUNNER_TEMP/tsql.json"
@@ -69,7 +74,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: tsql-report
+          name: ${{ inputs.plan == 'correlated' && 'tsql-report-correlated' || 'tsql-report' }}
           path: |
             ${{ runner.temp }}/tsql.json
             ${{ runner.temp }}/tsql-times.json

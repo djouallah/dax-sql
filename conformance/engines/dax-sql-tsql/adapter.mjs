@@ -147,11 +147,11 @@ async function answer(ses, q) {
     if (!db.compilers.has(roles)) {
       db.compilers.set(roles, createCompiler(db.model, { dialect: 'tsql', columnNames: 'dax', user: ORACLE_USER, userObjectId: ORACLE_OBJECT_ID, tableSource: db.tableSource, ...(q.roles ? { roles: q.roles } : {}), ...(db.padded ? { trailingSpaces: db.padded } : {}) }));
     }
-    // DAXSQL_PLAN=unnest: the SQL of the correlated plan unnested (src/passes/unnest.js), which
-    // has no subquery of each row for Fabric to run as a loop.
+    // DAXSQL_PLAN=correlated: the SQL of the plan correlated (LATERAL as APPLY), for Fabric to
+    // unnest itself, as DuckDB is given it: a trial beside compile()'s, the plan unnested.
     const c = db.compilers.get(roles);
     // Each EVALUATE of the query, in order: one is the answer itself, several its results.
-    const all = process.env.DAXSQL_PLAN === 'unnest' ? c.planSqlAll(q.dax, { unnest: true }) : c.compileAll(q.dax);
+    const all = process.env.DAXSQL_PLAN === 'correlated' ? c.planSqlAll(q.dax, { correlated: true }) : c.compileAll(q.dax);
     const results = [];
     for (const { sql, columns } of all) {
       if (process.env.TSQL_SHOW) console.error(`${q.id}\n${sql}\n`);

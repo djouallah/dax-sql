@@ -1986,6 +1986,31 @@
    ]
   ]
  },
+ "adv-ty-negative-zero-text-probe": {
+  "hash": "75e9840c6293b1cb737d4c75d08a7221e8b32f2f",
+  "columns": [
+   "[lit]",
+   "[int lit]",
+   "[computed]",
+   "[div]",
+   "[col]",
+   "[inverse]",
+   "[len]",
+   "[neg col]"
+  ],
+  "rows": [
+   [
+    "-0",
+    "0",
+    "-0",
+    "-0",
+    "-0",
+    "-Infinity",
+    1,
+    "-0"
+   ]
+  ]
+ },
  "adv-ty-openingbalance-dates": {
   "hash": "0cd8a157fa82ac7f801dac983a13b35ecdd04925",
   "columns": [

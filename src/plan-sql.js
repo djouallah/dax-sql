@@ -225,12 +225,21 @@ export class PlanSql {
       if (x.k === 'join') {
         // (A side whose columns a filter above compares by their sort key: those keys a column of
         // its own rows, computed before the join.)
+        // The join's condition written first: a comparison in it lifts its keys into the sides too
+        // (a filter pushed into a nested join's ON), which the sides then compute. A side's own
+        // rows are written with no lifting: their expressions are not the join's.
+        const cond = x.kind === 'cross' ? null : this.on(x);
         const side = (y, p) => {
           const lift = this.sideLift?.get(y);
-          return lift?.out.length ? `(SELECT *, ${lift.out.join(', ')} FROM ${from(y, 's')}) AS ${this.alias(p)}` : from(y, p);
+          if (!lift) return from(y, p);
+          const saved = this.sideLift;
+          this.sideLift = null;
+          try {
+            return lift.out.length ? `(SELECT *, ${lift.out.join(', ')} FROM ${from(y, 's')}) AS ${this.alias(p)}` : from(y, p);
+          } finally { this.sideLift = saved; }
         };
         const l = side(x.left, 'l'), rt = side(x.right, 'r');
-        return { from: x.kind === 'cross' ? `${l} CROSS JOIN ${rt}` : `${l} ${x.kind === 'left' ? 'LEFT JOIN' : 'JOIN'} ${rt} ON ${this.on(x)}`, where: [] };
+        return { from: cond === null ? `${l} CROSS JOIN ${rt}` : `${l} ${x.kind === 'left' ? 'LEFT JOIN' : 'JOIN'} ${rt} ON ${cond}`, where: [] };
       }
       if (x.k === 'select') {
         // A filter of a join: its text sort keys of one side's columns lifted into that side

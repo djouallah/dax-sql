@@ -1,6 +1,6 @@
 {
  "reporter": "djouallah",
- "updated": "2026-11-28T12:32:37Z",
+ "updated": "2026-12-03T05:53:42Z",
  "items": [
   {
    "engine": "Polars",
@@ -164,8 +164,8 @@
    "title": "SQL: a date plus a column's number of months (`d + n * INTERVAL '1 month'`) fails (\"fixed-duration interval cannot contain ... months\")",
    "author": "djouallah",
    "opened": "2026-11-28",
-   "closed": null,
-   "state": "open"
+   "closed": "2026-12-02",
+   "state": "fixed"
   },
   {
    "engine": "Polars",
@@ -175,8 +175,8 @@
    "title": "SQL: an interval string with a minus sign (`INTERVAL '-1 months'`) is refused",
    "author": "djouallah",
    "opened": "2026-11-28",
-   "closed": null,
-   "state": "open"
+   "closed": "2026-12-02",
+   "state": "fixed"
   },
   {
    "engine": "Polars",
@@ -186,8 +186,8 @@
    "title": "SQL: `generate_series` with a step of `(SELECT 2) * INTERVAL '1 day'` still fails (\"`sign` operation not supported for dtype `duration[ns]`\")",
    "author": "djouallah",
    "opened": "2026-11-28",
-   "closed": null,
-   "state": "open"
+   "closed": "2026-12-02",
+   "state": "fixed"
   },
   {
    "engine": "Polars",
@@ -252,8 +252,8 @@
    "title": "SQL: `EXTRACT(HOUR FROM <date>)` fails (\"`hour` operation not supported for dtype `date`\")",
    "author": "djouallah",
    "opened": "2026-11-28",
-   "closed": null,
-   "state": "open"
+   "closed": "2026-12-02",
+   "state": "fixed"
   },
   {
    "engine": "Polars",

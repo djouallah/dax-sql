@@ -2,13 +2,11 @@
 // itself returns for it, in this tab. The rail is the pipeline (src/index.js); the pane, the stage.
 import { parseQuery } from './src/parser.js';
 import { planTree } from './src/explain.js';
+import { tracePasses } from './src/check.js';
 import { fromPlan, fromSubstrait, fromAst, count, signatures, draw, loadElk } from './plangraph.js';
 
-// The passes of each branch, as src/index.js runs them (correlated, unnested).
-const PASSES = {
-  correlated: ['ownRows', 'fuseApplies', 'standard', 'exact', 'closed', 'semijoins', 'share', 'inline', 'renames', 'prune'],
-  unnested: ['ownRows', 'fuseApplies', 'standard', 'exact', 'unnest', 'joins', 'fuse', 'outer', 'share', 'inline', 'renames', 'prune'],
-};
+// The passes of each branch are the compiler's own (src/index.js), read as they run (tracePasses).
+const PASSES = b => (st.data.trace[b] ?? []).slice(1).map(x => x.name);
 const DIALECTS = [['duckdb', 'DuckDB', 'correlated'], ['tsql', 'T-SQL', 'unnested'], ['polars', 'Polars', 'unnested'], ['datafusion', 'DataFusion', 'unnested']];
 
 const CAPTION = {
@@ -35,11 +33,26 @@ function analyse(q) {
   const dax = isSql ? attempt(() => c.sqlToDax(q).dax) : { v: q };
   const ast = dax.v ? attempt(() => fromAst(parseQuery(dax.v))) : dax;
   const plan = o => attempt(() => fromPlan(planTree(c.plan(q, o))));
-  const lowered = plan({ optimize: false }), correlated = plan({ correlated: true }), unnested = plan({ unnest: true });
+  // The plan after each pass, as the passes run: { name, g, n (its operators), changed }.
+  const traced = o => {
+    const steps = [];
+    tracePasses((name, p) => {
+      if (name === 'as lowered') steps.length = 0;
+      steps.push({ name, g: attempt(() => fromPlan(planTree(p))) });
+    });
+    try { c.plan(q, o); } catch { /* the plan's own error shows */ } finally { tracePasses(null); }
+    const key = g => (g.v ? JSON.stringify([...signatures(g.v)].sort()) : '');
+    steps.forEach((x, i) => { x.n = x.g.v ? count(x.g.v) : 0; x.changed = i === 0 || key(x.g) !== key(steps[i - 1].g); });
+    return steps;
+  };
+  const trace = { correlated: traced({ correlated: true }), unnested: traced({ unnest: true }) };
+  const lowered = plan({ optimize: false });
+  const last = (b, o) => (trace[b].length ? trace[b].at(-1).g : plan(o));
+  const correlated = last('correlated', { correlated: true }), unnested = last('unnested', { unnest: true });
   const sub = o => attempt(() => c.substrait(q, { ...o, duckdbExtensions: true }).plan);
   const substrait = { correlated: sub({ correlated: true }), unnested: sub({ unnest: true }) };
   const sql = Object.fromEntries(DIALECTS.map(([d]) => [d, attempt(() => ctx.compiler(d).compile(q).sql)]));
-  return { isSql, dax, ast, lowered, correlated, unnested, substrait, sql };
+  return { isSql, dax, ast, lowered, correlated, unnested, substrait, sql, trace };
 }
 
 const n = x => x.toLocaleString('en-US');
@@ -51,7 +64,7 @@ function rail() {
   const d = st.data;
   const node = (stage, title, small, extra = '') => `<button type="button" class="rn${st.stage === stage ? ' on' : ''}${extra}" data-s="${stage}"><b>${title}</b><small>${small}</small></button>`;
   const arrow = '<span class="ra" aria-hidden="true"></span>';
-  const chips = b => `<span class="rp" title="${PASSES[b].join(' → ')}">${PASSES[b].length} passes</span>`;
+  const chips = b => `<span class="rp" title="${PASSES(b).join(' → ')}">${PASSES(b).length} passes</span>`;
   const subSmall = b => (d.substrait[b].v ? `${relCount(d.substrait[b].v)} relations · ${kb(d.substrait[b].v)}` : 'error');
   const sqlBtn = (dk, label) => `<button type="button" class="rd${st.stage === 'sql' && st.dialect === dk ? ' on' : ''}" data-s="sql" data-d="${dk}">${label}<small>${d.sql[dk].v ? `${n(ctx.formatSql(d.sql[dk].v).split('\n').length)} lines` : `<span title="${ctx.esc(d.sql[dk].error.message)}">error</span>`}</small></button>`;
   const branch = b => `<div class="rb rb-${b}">${chips(b)}${arrow}
@@ -73,6 +86,8 @@ async function pane() {
   const stage = st.stage;
   cap.textContent = CAPTION[stage];
   tools.innerHTML = '';
+  body.classList.remove('withstrip');
+  st.playing = null;
   const err = r => ctx.errBlock(r.error);
   const graphBox = (cls = '') => `<div class="gbox ${cls}"><div class="gh" id="how-g${cls ? `-${cls}` : ''}"><p class="sub"><span class="spin"></span> Laying out the graph…</p></div></div>`;
   const fitBtn = '<button class="btn" type="button" id="how-fit">Fit</button>';
@@ -122,13 +137,70 @@ async function pane() {
   }
   const r = stage === 'parse' ? d.ast : d[stage];
   head.textContent = { parse: 'The parse tree', lowered: 'The lowered plan, before the passes', correlated: 'The correlated plan', unnested: 'The unnested plan' }[stage] + (r.v ? ` · ${stage === 'parse' ? `${n(count(r.v))} nodes` : ops(r)}` : '');
-  if (stage === 'correlated' || stage === 'unnested') {
-    tools.innerHTML = `${legend}<span class="passes">${PASSES[stage].map(p => `<code${p === 'unnest' ? ' class="hot"' : ''}>${p}</code>`).join('<span>›</span>')}</span>${fitBtn}`;
-  } else tools.innerHTML = `${stage === 'lowered' ? legend : ''}${fitBtn}`;
+  if (stage === 'correlated' || stage === 'unnested') { await passes(stage, my, head, tools, body, legend, fitBtn, graphBox, err); return; }
+  tools.innerHTML = `${stage === 'lowered' ? legend : ''}${fitBtn}`;
   if (!r.v) { body.innerHTML = err(r); return; }
   body.innerHTML = graphBox();
   const g = await drawInto('how-g', r.v);
   if (g) $('#how-fit').onclick = g.fit;
+}
+
+// A branch's plan, pass after pass: a strip of the passes (each with what it did to the operator
+// count), and ▶, which replays them, the graph turning from one plan into the next.
+async function passes(b, my, head, tools, body, legend, fitBtn, graphBox, err) {
+  const steps = st.data.trace[b];
+  if (!steps.length || !steps.at(-1).g.v) { tools.innerHTML = legend; body.innerHTML = err(st.data[b]); return; }
+  const name = b === 'correlated' ? 'The correlated plan' : 'The unnested plan';
+  const strip = steps.map((x, i) => {
+    const delta = i ? x.n - steps[i - 1].n : 0;
+    return `<button type="button" class="ps${x.changed ? '' : ' same'}${x.name === 'unnest' ? ' hot' : ''}" data-step="${i}" title="${i ? (x.changed ? `${x.name}: ${x.n} operators` : `${x.name}: no change to this query`) : 'the lowered plan'}">${i ? x.name : 'lowered'}${delta ? `<sup>${delta > 0 ? '+' : '−'}${Math.abs(delta)}</sup>` : ''}</button>`;
+  }).join('<span>›</span>');
+  tools.innerHTML = `${legend}<button class="btn run" type="button" id="how-play">&#9654; Watch the passes</button>${fitBtn}`;
+  body.innerHTML = `<div class="pstrip" id="how-ps">${strip}</div>${graphBox()}`;
+  body.classList.add('withstrip');
+  const host = $('#how-g');
+  let fit = null;
+  const show = async (i, morph) => {
+    st.step = i;
+    const x = steps[i];
+    for (const c of body.querySelectorAll('.ps')) {
+      const k = Number(c.dataset.step);
+      c.classList.toggle('on', k === i); c.classList.toggle('done', k < i);
+    }
+    head.textContent = i === steps.length - 1 ? `${name} · ${n(x.n)} operators`
+      : i === 0 ? `${name}: the lowered plan, before the passes · ${n(x.n)} operators`
+        : `${name}: after ${x.name}, pass ${i} of ${steps.length - 1} · ${n(x.n)} operators`;
+    if (!x.g.v) { host.innerHTML = err(x.g); return; }
+    try { const r = await draw(host, x.g.v, { morph, whole: Boolean(st.playing) }); if (r) fit = r.fit; } catch (e) { host.innerHTML = ctx.errBlock({ code: 'Graph', message: String(e.message ?? e) }); }
+  };
+  await show(steps.length - 1, false);
+  if (my !== st.token) return;
+  $('#how-fit').onclick = () => fit?.();
+  if (st.autoplay) { st.autoplay = false; setTimeout(() => { if (my === st.token) play(); }, 600); }
+  body.querySelector('#how-ps').onclick = e => {
+    const c = e.target.closest('.ps');
+    if (c) { st.playing = null; show(Number(c.dataset.step), true); }
+  };
+  const play = async () => {
+    const run = {};
+    st.playing = run;
+    const btn = $('#how-play');
+    btn.textContent = '■ Stop';
+    btn.onclick = () => { st.playing = null; };
+    await show(0, false);
+    fit?.();
+    for (let i = 1; i < steps.length; i++) {
+      await new Promise(r => setTimeout(r, steps[i - 1].changed || i === 1 ? 1700 : 350));
+      if (st.playing !== run || my !== st.token) break;
+      await show(i, true);
+    }
+    if (my === st.token) {
+      btn.innerHTML = '&#9654; Watch the passes';
+      btn.onclick = play;
+    }
+    if (st.playing === run) st.playing = null;
+  };
+  $('#how-play').onclick = play;
 }
 
 function select(q) {
@@ -154,6 +226,8 @@ export function showHow(c) {
   pick.addEventListener('change', () => select(examples[Number(pick.value)][1]));
   $('#how-open').addEventListener('click', () => ctx.toPlayground(st.q));
   $('#how-cmp').addEventListener('click', () => { st.stage = 'compare'; rail(); pane(); });
+  // The unnested branch is where the passes change the most: the applies taken apart, then folded.
+  $('#how-watch').addEventListener('click', () => { st.stage = 'unnested'; st.autoplay = true; rail(); pane(); });
   $('#how-rail').addEventListener('click', e => {
     const b = e.target.closest('button[data-s]');
     if (!b) return;

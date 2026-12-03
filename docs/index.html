@@ -278,6 +278,24 @@ svg.pgx.grab { cursor: grabbing; }
 .f-scan { --fc: var(--muted); } .f-rel { --fc: var(--k-eng); } .f-agg { --fc: var(--k-dax); } .f-join { --fc: var(--k-sql); }
 .f-corr { --fc: var(--k-ir); } .f-sort { --fc: var(--k-ctx); } .f-other { --fc: var(--ink-2); }
 .pgx .nd { animation: ndin .5s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d); }
+.pgx .vp { transform-origin: 0 0; }
+.pgx .vp.glide { transition: transform .85s cubic-bezier(.3,.8,.2,1); }
+.pgx .nd.kept { animation: none; transition: transform .8s cubic-bezier(.3,.8,.2,1); }
+.pgx .nd.born { animation: born .6s .45s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes born { from { opacity: 0; } 40% { opacity: 1; } }
+.pgx .nd.born .box { stroke: var(--k-sql); stroke-width: 2.2; filter: drop-shadow(0 0 7px color-mix(in srgb, var(--k-sql) 70%, transparent)); }
+.pgx .nd.dying { animation: dying .55s ease both; pointer-events: none; }
+@keyframes dying { to { opacity: 0; } }
+.pgx .nd.dying .box { stroke: var(--crit); }
+.pgx .late { animation: ndin .5s .55s ease both; }
+.howbody.withstrip { display: grid; grid-template-rows: auto 1fr; gap: 8px; }
+.pstrip { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; font-size: 11px; color: var(--muted); }
+.pstrip .ps { font: 11.5px var(--mono); padding: 2px 8px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2); cursor: pointer; }
+.pstrip .ps sup { font-size: 9.5px; margin-left: 3px; color: var(--k-sql); vertical-align: 3px; line-height: 0; }
+.pstrip .ps.same { opacity: .5; }
+.pstrip .ps.hot { border-color: var(--k-sql); }
+.pstrip .ps.done { color: var(--ink); background: var(--sunken); }
+.pstrip .ps.on { color: var(--ink); border-color: var(--k-dax); box-shadow: 0 0 14px -4px var(--k-dax); background: var(--sunken); }
 @keyframes ndin { from { opacity: 0; } }
 .pgx .box { fill: var(--surface); stroke: color-mix(in srgb, var(--fc) 55%, var(--line-2)); stroke-width: 1.2; }
 .pgx .bar { fill: var(--fc); }
@@ -405,6 +423,7 @@ svg.pgx.grab { cursor: grabbing; }
 <section id="how" class="view">
   <div class="howbar">
     <select id="how-ex" aria-label="Query"></select>
+    <button class="btn run" type="button" id="how-watch">&#9654; Watch it compile</button>
     <button class="btn" type="button" id="how-open">Open in playground</button>
     <button class="btn cmpbtn" type="button" id="how-cmp">&#8644; Compare correlated and unnested</button>
     <span class="sub">One query through the compiler, in this tab. Every graph below is the compiler's own output for it. Drag to move, scroll to zoom, double-click to fit.</span>

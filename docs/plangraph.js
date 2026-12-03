@@ -155,8 +155,12 @@ const el = (tag, attrs = {}, text) => {
 };
 
 // Draws `g` (fromPlan's, fromSubstrait's or fromAst's) into `host`; `other`: a plan's signatures to
-// mark what this one alone has. Returns { fit }.
-export async function draw(host, g, { other = null } = {}) {
+// mark what this one alone has; `morph`: the graph drawn before in `host` turns into this one (an
+// operator both have moves to its new place, one this lacks fades out, one it adds fades in), the
+// view kept. Returns { fit }.
+// `whole`: fit the whole graph, however small (a replay shows its shape).
+export async function draw(host, g, { other = null, morph = false, whole: wholeFit = false } = {}) {
+  const before = morph ? host.__pg : null;
   const ELK = await loadElk();
   const nodes = [], edges = [], info = new Map();
   let id = 0;
@@ -217,8 +221,12 @@ export async function draw(host, g, { other = null } = {}) {
   const vp = el('g', { class: 'vp' });
   svg.append(vp);
   const H0 = out.height;
-  const edgeLayer = el('g'), nodeLayer = el('g'), labelLayer = el('g');
-  vp.append(edgeLayer, nodeLayer, labelLayer);
+  const ghostLayer = el('g'), edgeLayer = el('g', before ? { class: 'late' } : {}), nodeLayer = el('g'), labelLayer = el('g', before ? { class: 'late' } : {});
+  vp.append(ghostLayer, edgeLayer, nodeLayer, labelLayer);
+  // What the graph before had, by signature: its cards, where they were.
+  const old = new Map();
+  for (const o of before?.cards ?? []) { if (!old.has(o.sig)) old.set(o.sig, []); old.get(o.sig).push(o); }
+  const cards = [];
   const byId = new Map(edges.map(e => [e.id, e]));
   for (const e of out.edges ?? []) {
     const meta = byId.get(e.id);
@@ -238,7 +246,11 @@ export async function draw(host, g, { other = null } = {}) {
   for (const n of out.children) {
     const { n: node, w, fresh } = info.get(n.id);
     const fam = FAMILY[node.k] ?? 'other';
-    const g2 = el('g', { class: `nd f-${fam}${fresh ? ' fresh' : ''}${node.outer.length ? ' reads-outer' : ''}`, transform: `translate(${n.x},${n.y})` });
+    const key = sig(node), was = old.get(key)?.shift();
+    const g2 = el('g', { class: `nd f-${fam}${fresh ? ' fresh' : ''}${node.outer.length ? ' reads-outer' : ''}${before ? (was ? ' kept' : ' born') : ''}` });
+    g2.style.transform = `translate(${(was ?? n).x}px,${(was ?? n).y}px)`;
+    if (was) requestAnimationFrame(() => requestAnimationFrame(() => { g2.style.transform = `translate(${n.x}px,${n.y}px)`; }));
+    cards.push({ sig: key, x: n.x, y: n.y, el: g2 });
     g2.style.setProperty('--d', `${(1 - n.y / (H0 || 1)) * 0.9}s`);
     g2.append(el('title', {}, `${node.glyph} ${node.kind}${node.detail ? `\n${node.detail}` : ''}`));
     g2.append(el('rect', { width: w, height: n.height, rx: 8, class: 'box' }));
@@ -249,18 +261,25 @@ export async function draw(host, g, { other = null } = {}) {
     if (node.detail) g2.append(el('text', { x: 12, y: 36, class: 'dt' }, clip(node.detail, w - 20)));
     nodeLayer.append(g2);
   }
+  // The operators this graph no longer has, fading where they were.
+  for (const list of old.values()) for (const o of list) {
+    const ghost = o.el.cloneNode(true);
+    ghost.setAttribute('class', `${o.el.getAttribute('class').replace(/ (kept|born)/g, '')} dying`);
+    ghost.style.transform = `translate(${o.x}px,${o.y}px)`;
+    ghostLayer.append(ghost);
+  }
   host.replaceChildren(svg);
 
-  // Pan and zoom: the viewport's transform.
-  let s = 1, tx = 0, ty = 0;
-  const apply = () => vp.setAttribute('transform', `translate(${tx},${ty}) scale(${s})`);
+  // Pan and zoom: the viewport's transform (a morph keeps the one before).
+  let { s, tx, ty } = before?.view ?? { s: 1, tx: 0, ty: 0 };
+  const apply = () => { vp.style.transform = `translate(${tx}px,${ty}px) scale(${s})`; };
   // Fit: the whole graph, unless its text would be too small to read; then the top of it (the
   // query's output), centred on the root, the rest a drag away.
   const top = out.children.find(c => c.id === 'n0');
   const fit = () => {
     const W = host.clientWidth || 800, Hh = host.clientHeight || 500;
     const whole = Math.min(1.15, (W - 24) / (out.width || 1), (Hh - 24) / (out.height || 1));
-    s = Math.max(whole, 0.72);
+    s = wholeFit ? whole : Math.max(whole, 0.72);
     if (s === whole) { tx = (W - out.width * s) / 2; ty = (Hh - out.height * s) / 2; } else {
       const cx = top.x + top.width / 2;
       tx = Math.min(12, Math.max(W - 12 - out.width * s, W / 2 - cx * s));
@@ -279,6 +298,11 @@ export async function draw(host, g, { other = null } = {}) {
   svg.addEventListener('pointermove', e => { if (drag) { tx = e.clientX - drag.x; ty = e.clientY - drag.y; apply(); } });
   svg.addEventListener('pointerup', () => { drag = null; svg.classList.remove('grab'); });
   svg.addEventListener('dblclick', fit);
-  fit();
+  if (before) {
+    // From the view before to this graph's whole: the viewport glides as the cards move.
+    apply();
+    if (wholeFit) requestAnimationFrame(() => requestAnimationFrame(() => { vp.classList.add('glide'); fit(); setTimeout(() => vp.classList.remove('glide'), 900); }));
+  } else fit();
+  host.__pg = { cards, get view() { return { s, tx, ty }; } };
   return { fit, width: out.width, height: out.height };
 }

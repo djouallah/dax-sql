@@ -149,19 +149,36 @@ export function definitions(bind) {
     // Month D, YYYY.
     const w = bind(pos(t, S(' ')), 'w');
     const word = bind(call('lower', [left(t, sub(w, I(1)))], 'string'), 'word');
-    const month = bind(caseOf(MONTHS.map((m, i) => [or(eq(word, S(m)), eq(word, S(m.slice(0, 3)))), S(String(i + 1).padStart(2, '0'))]), lit(null, 'string'), 'string'), 'mon');
+    const monthOf = v => caseOf(MONTHS.map((m, i) => [or(eq(v, S(m)), eq(v, S(m.slice(0, 3)))), S(String(i + 1).padStart(2, '0'))]), lit(null, 'string'), 'string');
+    const month = bind(monthOf(word), 'mon');
     const after = bind(from(t, add(w, I(1))), 'after');
     const c = bind(pos(after, S(',')), 'c');
     const named = cat(call('trim', [from(after, add(c, I(1)))], 'string'), S('-'), month, S('-'), twoText(left(after, sub(c, I(1)))));
     // Month D YYYY, without the comma (Power BI: DATEVALUE("March 5 2024") is 2024-03-05).
     const sp2 = bind(pos(after, S(' ')), 'sp2');
     const bare = cat(call('trim', [from(after, add(sp2, I(1)))], 'string'), S('-'), month, S('-'), twoText(left(after, sub(sp2, I(1)))));
+    // Month YYYY: its first day (Power BI: DATEVALUE("March 2024") is 2024-03-01).
+    const monthYear = cat(after, S('-'), month, S('-01'));
+    // D Month YYYY (Power BI: DATEVALUE("1 March 2024") is 2024-03-01).
+    const month2 = bind(monthOf(call('lower', [left(after, sub(sp2, I(1)))], 'string')), 'mon2');
+    const dayFirst = cat(call('trim', [from(after, add(sp2, I(1)))], 'string'), S('-'), month2, S('-'), twoText(left(t, sub(w, I(1)))));
+    // D-Mon-YYYY (Power BI: DATEVALUE("29-Feb-2024") is 2024-02-29).
+    const dashed = eq(call('regexp_replace', [t, S('^[0-9]{1,2}-[A-Za-z]+-[0-9]{4}$'), S('')], 'string'), S(''));
+    const d1 = bind(pos(t, S('-')), 'd1');
+    const rest2 = bind(from(t, add(d1, I(1))), 'rest2');
+    const d2 = bind(pos(rest2, S('-')), 'd2');
+    const dashedDate = cat(from(rest2, add(d2, I(1))), S('-'), monthOf(call('lower', [left(rest2, sub(d2, I(1)))], 'string')), S('-'), twoText(left(t, sub(d1, I(1)))));
+    const digits = v => eq(call('regexp_replace', [v, S('^[0-9]{1,2}$'), S('')], 'string'), S(''));
+    const year4only = eq(call('regexp_replace', [after, S('^[0-9]{4}$'), S('')], 'string'), S(''));
     // A time alone: the day of no date, 1899-12-30 (Power BI: DATEVALUE("12:30")).
     const time = eq(call('regexp_replace', [t, S('^[0-9]{1,2}:[0-9]{2}(:[0-9]{2})?$'), S('')], 'string'), S(''));
     // D.M.Y: no date (Power BI: DATEVALUE("05.03.2024") is an error), which an engine's parser may read.
     const dotted = eq(call('regexp_replace', [t, S('^[0-9]{1,2}[.][0-9]{1,2}[.][0-9]{2,4}$'), S('')], 'string'), S(''));
     const iso = caseOf([[dotted, lit(null, 'string')], [and(eq(s1, I(5)), gt(s2, I(0))), yearFirst], [and(gt(s1, I(0)), gt(s2, I(0))), slash], [and(gt(w, I(0)), gt(c, I(0)), cond('notnull', [month])), named],
-      [and(gt(w, I(0)), eq(c, I(0)), gt(sp2, I(0)), cond('notnull', [month])), bare], [time, S('1899-12-30')]], t, 'string');
+      [and(gt(w, I(0)), eq(c, I(0)), gt(sp2, I(0)), cond('notnull', [month])), bare], [time, S('1899-12-30')],
+      [and(gt(w, I(0)), eq(c, I(0)), eq(sp2, I(0)), cond('notnull', [month]), year4only), monthYear],
+      [and(gt(w, I(0)), gt(sp2, I(0)), digits(left(t, sub(w, I(1)))), cond('notnull', [month2])), dayFirst],
+      [dashed, dashedDate]], t, 'string');
     return cast(iso, 'datetime');
   }
 

@@ -36,7 +36,7 @@ export class TSqlDialect extends Dialect {
   // The plan's functions defined as standard ones that T-SQL writes with its own: FORMAT (the
   // definition, many values each read several times, is past Fabric's expression limit, which
   // merges the projections that read each once).
-  nativeFns = new Set(['format_number', 'format_date', 'unicode', 'exact', 'general_number', 'replace_nth']);
+  nativeFns = new Set(['format_number', 'format_date', 'unicode', 'exact', 'general_number', 'replace_nth', 'parse_datetime']);
   // The financial functions (tsql-financial.js).
   financialFns = true;
   // DAX's functions past the common plan it writes (Compiler.writes): its dax_* functions
@@ -325,6 +325,14 @@ export class TSqlDialect extends Dialect {
       // before's start, each position a value of its own (bind), so each names the one before
       // once (the plan's chain names it three times, which Fabric writes out where it is read:
       // 2^n). n a constant: that many; else up to 10, the n-th of them.
+      // Text as a date as en-US writes one (3/5/2024, March 5, 2024, 29-Feb-2024, March 2024):
+      // .NET's parser (TRY_PARSE), but a time alone the day of no date (Power BI: DATEVALUE("12:30")
+      // is 1899-12-30, not today) and D.M.Y none (DATEVALUE("05.03.2024") an error). The plan's own
+      // parser, a CASE over each form, past Fabric's expression services limit for a few in a row.
+      case 'parse_datetime': return this.bind([`TRIM(${x})`], t => `CASE
+        WHEN REGEXP_LIKE(${t}, '^[0-9]{1,2}:[0-9]{2}(:[0-9]{2})?$') THEN CAST('1899-12-30' AS DATETIME2(6))
+        WHEN REGEXP_LIKE(${t}, '^[0-9]{1,2}[.][0-9]{1,2}[.][0-9]{2,4}$') THEN NULL
+        ELSE TRY_PARSE(${t} AS DATETIME2(6) USING 'en-US') END`);
       case 'replace_nth': {
         const k = nodes[3]?.k === 'lit' && Number.isInteger(nodes[3].v) ? nodes[3].v : null;
         if (k != null && k < 1) return 'CAST(NULL AS VARCHAR(MAX))';

@@ -1,6 +1,6 @@
 {
  "reporter": "djouallah",
- "updated": "2026-12-03T05:53:42Z",
+ "updated": "2026-12-03T10:34:32Z",
  "items": [
   {
    "engine": "Polars",
@@ -197,8 +197,8 @@
    "title": "SQL: add `error(msg)`, raising only for the rows that reach it (as DuckDB's `error()`)",
    "author": "djouallah",
    "opened": "2026-11-28",
-   "closed": null,
-   "state": "open"
+   "closed": "2026-12-03",
+   "state": "fixed"
   },
   {
    "engine": "Polars",
@@ -241,8 +241,8 @@
    "title": "SQL: missing `ascii`, `unicode`, `factorial`, `last_day`, one-argument `LOG` and `timezone`",
    "author": "djouallah",
    "opened": "2026-11-28",
-   "closed": null,
-   "state": "open"
+   "closed": "2026-12-03",
+   "state": "fixed"
   },
   {
    "engine": "Polars",

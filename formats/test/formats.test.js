@@ -199,8 +199,36 @@ test('a Direct Lake model: one partition and its expression for the model, nothi
   const back = ossieToTmsl(doc);
   assert.deepEqual(back.model.tables[0].partitions, [{ name: 'a', mode: 'directLake', source: { type: 'entity', entityName: 'a', schemaName: 'dbo', expressionSource: 'DatabaseQuery' } }]);
   assert.deepEqual(back.model.expressions, [{ name: 'DatabaseQuery', kind: 'm', expression: url }]);
-  assert.deepEqual(back.model.tables[1].columns, [{ name: 'id', dataType: 'int64', sourceColumn: 'id', isKey: true }]);
+  assert.deepEqual(back.model.tables[1].columns, [{ name: 'id', dataType: 'int64', sourceColumn: 'id', isKey: true, summarizeBy: 'none' }]);
 });
+
+test("hidden, display folders and summarizeBy: Ossie's extended_metadata, not the extension", () => {
+  const bim = { name: 'x', model: { tables: [{ name: 't',
+    columns: [{ name: 'a', dataType: 'int64', sourceColumn: 'a', isHidden: true, displayFolder: 'A;B\\C', summarizeBy: 'distinctCount' },
+      { name: 'b', dataType: 'string', sourceColumn: 'b', summarizeBy: 'default' }],
+    measures: [{ name: 'm', expression: 'SUM(t[a])', isHidden: true, displayFolder: 'K' }],
+    partitions: [{ name: 't', source: { type: 'entity', entityName: 't', schemaName: 'dbo' } }] }] } };
+  const doc = tmslToOssie(bim);
+  const [a, b] = doc.datasets[0].fields;
+  assert.deepEqual(a.extended_metadata, { hidden: true, group_labels: ['A', 'B\\C'], default_aggregation: 'count_distinct' });
+  assert.equal(a.nonportable_extensions, undefined);
+  assert.equal(b.extended_metadata, undefined);
+  const m = doc.datasets[0].metrics[0];
+  assert.deepEqual(m.extended_metadata, { hidden: true, group_labels: ['K'] });
+  assert.equal(extOf(m).isHidden, undefined);
+  assert.equal(extOf(m).displayFolder, undefined);
+  const t = ossieToTmsl(doc).model.tables[0];
+  assert.deepEqual(pickOf(t.columns[0], ['isHidden', 'displayFolder', 'summarizeBy']), { isHidden: true, displayFolder: 'A;B\\C', summarizeBy: 'distinctCount' });
+  assert.equal(t.columns[1].summarizeBy, undefined);
+  assert.deepEqual(pickOf(t.measures[0], ['isHidden', 'displayFolder', 'summarizeBy']), { isHidden: true, displayFolder: 'K' });
+  // Written before, in the extension: read as it was, and the extension wins.
+  const before = structuredClone(doc);
+  const f = before.datasets[0].fields[0];
+  delete f.extended_metadata;
+  f.nonportable_extensions = [{ vendor_name: 'POWER_BI', data: { isHidden: true, displayFolder: 'Old' } }];
+  assert.deepEqual(pickOf(ossieToTmsl(before).model.tables[0].columns[0], ['isHidden', 'displayFolder']), { isHidden: true, displayFolder: 'Old' });
+});
+const pickOf = (o, keys) => Object.fromEntries(keys.filter(k => o[k] !== undefined).map(k => [k, o[k]]));
 
 test('a table named in full: the name is its source, with no partition or expression kept', () => {
   const name = t => `lakehouse."my ws".nem.dbo.${t.name}`;

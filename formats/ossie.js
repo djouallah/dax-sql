@@ -15,9 +15,10 @@
 // The POWER_BI extension (`nonportable_extensions`, its `data` an object) holds only what Ossie has no place for and something needs: what
 // changes an answer (a relationship's filter direction, an inactive relationship, a date table,
 // a calculation group, a calculated table's DAX, roles, a column that holds no blank), what
-// finds the data (the Direct Lake expression), and what a model's user sees (hidden, format
-// strings, display folders, hierarchies, sort-by columns). Lineage tags, annotations,
-// summarizeBy and the like go: ossieToTmsl(tmslToOssie(bim)) answers as the bim does, it is not
+// finds the data (the Direct Lake expression), and what a model's user sees (a hidden table, format
+// strings, hierarchies, sort-by columns). A column's or a measure's hidden and display folders, and
+// a column's summarizeBy, are Ossie's own `extended_metadata` (shown below). Lineage tags,
+// annotations and the like go: ossieToTmsl(tmslToOssie(bim)) answers as the bim does, it is not
 // the bim. Files written with every TMSL property in the extension read as they always did, and
 // so do files of the spec before (`custom_extensions`, its `data` a JSON string).
 //
@@ -102,9 +103,31 @@ const entity = t => {
 };
 const partitionDefault = p => ({ ...optional('mode', p.mode), ...optional('expressionSource', p.source.expressionSource) });
 
+// What Ossie's core says of how a field or a metric is shown (`extended_metadata`, apache/ossie#287):
+// hidden, its display folders (Power BI's `;` puts it in several: each a label, a `\` path one of
+// them, not a hierarchy) and a column's summarizeBy as its default aggregation. None changes an answer.
+const TO_AGG = { sum: 'sum', average: 'avg', min: 'min', max: 'max', count: 'count', distinctCount: 'count_distinct', none: 'none' };
+const FROM_AGG = Object.fromEntries(Object.entries(TO_AGG).map(([k, v]) => [v, k]));
+function shown(o) {
+  const meta = {};
+  if (o.isHidden === true) meta.hidden = true;
+  const folders = typeof o.displayFolder === 'string' ? o.displayFolder.split(';').filter(s => s !== '') : [];
+  if (folders.length) meta.group_labels = folders;
+  if (TO_AGG[o.summarizeBy]) meta.default_aggregation = TO_AGG[o.summarizeBy];
+  return Object.keys(meta).length ? { extended_metadata: meta } : {};
+}
+// Back: the TMSL properties Ossie's core says (the extension, read after, wins).
+function unshown(o) {
+  const m = o.extended_metadata ?? {};
+  return {
+    ...(m.hidden === true ? { isHidden: true } : {}),
+    ...(Array.isArray(m.group_labels) && m.group_labels.length ? { displayFolder: m.group_labels.join(';') } : {}),
+    ...(FROM_AGG[m.default_aggregation] ? { summarizeBy: FROM_AGG[m.default_aggregation] } : {}),
+  };
+}
+
 function field(c, table) {
-  const left = pick(c, ['isHidden'], v => v === true);
-  Object.assign(left, pick(c, ['formatString', 'displayFolder', 'sortByColumn']));
+  const left = pick(c, ['formatString', 'sortByColumn']);
   if (c.isAvailableInMdx === false) left.isAvailableInMdx = false;
   if (c.isNullable === false) left.isNullable = false;
   const params = (c.extendedProperties ?? []).filter(p => p.name === 'ParameterMetadata');
@@ -127,6 +150,7 @@ function field(c, table) {
     expression,
     ...optional('datatype', type),
     ...optional('description', text(c.description)),
+    ...shown(c),
     ...ext(left),
   };
 }
@@ -135,8 +159,7 @@ function field(c, table) {
 const readAs = c => (c.type === 'calculated' ? { expression: text(c.expression) } : { sourceColumn: c.sourceColumn ?? c.name });
 
 function metric(ms, home, sql, modelScoped = false) {
-  const left = pick(ms, ['formatString', 'formatStringDefinition', 'displayFolder']);
-  if (ms.isHidden === true) left.isHidden = true;
+  const left = pick(ms, ['formatString', 'formatStringDefinition']);
   // A measure kept on a table other than the one it reads, or on no dataset.
   if (modelScoped || (sql && lc(sql.table) !== lc(home))) left.table = home;
   return {
@@ -144,6 +167,7 @@ function metric(ms, home, sql, modelScoped = false) {
     expression: sql ? current(sql.expression) ?? { sql: sql.sql } : { nonportable_dialects: [{ dialect: 'DAX', expression: text(ms.expression) ?? '' }] },
     ...optional('description', text(ms.description)),
     ...(sql && TO_TMSL[sql.type] ? { datatype: sql.type } : {}),
+    ...shown({ isHidden: ms.isHidden, displayFolder: ms.displayFolder }),
     ...ext(left),
   };
 }
@@ -388,6 +412,7 @@ export function ossieToTmsl(doc, { onSkip = () => {}, catalog = null, columnsOf 
       const col = tmsl({ name: f.name, description: f.description, dataType: TO_TMSL[f.datatype], ...def }, {});
       return [tmsl({
         ...col,
+        ...unshown(f),
         // A key of one column is the column's isKey; Power BI has no key of several (a table's
         // annotation PrimaryKey says it, for dax-sql and the way back).
         ...(keys.size === 1 && keys.has(f.name) ? { isKey: true } : {}),
@@ -415,7 +440,8 @@ export function ossieToTmsl(doc, { onSkip = () => {}, catalog = null, columnsOf 
     const was = { dataset, home: home.name, ...(sql != null ? { expression: m.expression, dax: code, ...optional('datatype', m.datatype) } : {}),
       ...(sql != null && dataset == null && named != null ? { placed: true } : {}) };
     extra.annotations = [...(extra.annotations ?? []).filter(a => a.name !== NOTE), { name: NOTE, value: JSON.stringify(was) }];
-    (home.measures ??= []).push(tmsl({ name: m.name, description: m.description, expression: code }, extra));
+    const { summarizeBy, ...seen } = unshown(m);
+    (home.measures ??= []).push(tmsl({ name: m.name, description: m.description, expression: code, ...seen }, extra));
   };
   for (const d of datasets) {
     for (const m of d.metrics ?? []) {
@@ -517,7 +543,7 @@ const PUBLISH = { version: '0.2.0.dev0', dialects: ['DAX', 'ANSI_SQL', 'SNOWFLAK
 const freeze = xs => Object.freeze([...xs]);
 export const OSSIE = Object.freeze({
   version: VERSION,
-  commit: '2e7fcdc9faa91013625985a1157b841023e69fa8',
+  commit: 'f42608903ecf1075f941435326e083f4a8d8a085',
   reads: freeze(READS),
   fabric: freeze(FABRIC_VERSIONS),
   dialects: Object.freeze({ reads: freeze(['DAX', 'OSSIE_SQL_2026', 'ANSI_SQL']), writes: freeze(['DAX', 'OSSIE_SQL_2026']), standard: 'OSSIE_SQL_2026' }),

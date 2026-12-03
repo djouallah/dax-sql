@@ -29,6 +29,43 @@ export function unnest(root) {
   return out;
 }
 
+// The correlated plan with some of its applies unnested: those a subquery of which (an apply's
+// right) holds a window over rows that read fewer of the columns from outside it than the
+// subquery does, the outermost apply around it that reads nothing from outside. An engine that
+// unnests (DuckDB) joins a subquery's rows to the distinct values of every column it reads from
+// outside, and its window's too: a running sum over a state's customers, read at each customer's
+// own value, is partitioned by the state and that value, each customer's rows again for each
+// (adv-r2-pareto-customers-80-by-state at TPC-DS SF1: past 120 s, 0.5 s unnested).
+export function unnestWindows(root) {
+  const windows = r => { const out = []; const walk = y => { if (y.k === 'window') out.push(y); if (y.k !== 'shared') kids(y).forEach(walk); }; walk(r); return out; };
+  const narrow = r => {
+    let found = false;
+    const walk = y => {
+      if (found || y.k === 'shared') return;
+      if (y.k === 'apply') {
+        const fr = free(y.right);
+        if (fr.size && windows(y.right).some(w => { const fw = free(w); return fw.size && [...fr].some(c => !fw.has(c)); })) { found = true; return; }
+      }
+      kids(y).forEach(walk);
+    };
+    walk(r);
+    return found;
+  };
+  const u = new Unnest();
+  u.defs = [];
+  let changed = false;
+  const walk = r => {
+    if (r.k === 'apply' && !free(r).size && narrow(r)) { changed = true; return u.U(marks(r)); }
+    return r.k === 'shared' ? r : mapKids(r, walk);
+  };
+  const src = walk(root.src);
+  if (!changed) return root;
+  const defs = [...(root.defs ?? []), ...u.defs];
+  defs.forEach((d, i) => { d.n = i + 1; });
+  return { ...root, src, defs };
+}
+const kids = r => { const out = []; mapKids(r, k => { out.push(k); return k; }); return out; };
+
 // An AND of none: TRUE.
 const AND = xs => (xs.length ? P.and(xs) : P.TRUE);
 const ZERO = { k: 'lit', v: 0, t: 'int', nn: true };

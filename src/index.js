@@ -72,7 +72,7 @@ import { inline } from './passes/inline.js';
 import { prune } from './passes/prune.js';
 import { renames } from './passes/renames.js';
 import { exact } from './passes/exact.js';
-import { unnest } from './passes/unnest.js';
+import { unnest, unnestWindows } from './passes/unnest.js';
 import { fuse } from './passes/fuse.js';
 import { joins } from './passes/joins.js';
 import { outer } from './passes/outer.js';
@@ -97,7 +97,7 @@ function planSize(root) {
   for (const d of root.defs ?? []) R(d.rel);
   return n;
 }
-const correlated = pipe([['ownRows', ownRows], ['fuseApplies', fuseApplies], ['standard', standard], ['exact', exact], ['closed', closed], ['semijoins', semijoins], ['share', share], ['inline', inline], ['renames', renames], ['prune', prune]]);
+const correlated = pipe([['ownRows', ownRows], ['fuseApplies', fuseApplies], ['standard', standard], ['exact', exact], ['unnestWindows', unnestWindows], ['closed', closed], ['semijoins', semijoins], ['share', share], ['inline', inline], ['renames', renames], ['prune', prune]]);
 // The correlated plan unnested (passes/unnest.js), for an engine that does not unnest: no apply,
 // no correlated EXISTS; the σ over × it leaves joins, the measures over the same rows one grouping.
 const unnested = pipe([['ownRows', ownRows], ['fuseApplies', fuseApplies], ['standard', standard], ['exact', exact], ['unnest', unnest], ['joins', joins], ['fuse', fuse], ['outer', outer], ['share', share], ['inline', inline], ['renames', renames], ['prune', prune]]);

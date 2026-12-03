@@ -618,6 +618,33 @@
    ]
   ]
  },
+ "adv-fn-concatenatex-unordered-probe": {
+  "hash": "a05557c984911238f5c61cbf408c3bcf43e965b6",
+  "columns": [
+   "[names]",
+   "[name values]",
+   "[colors]",
+   "[color rows]",
+   "[prices]",
+   "[keys]",
+   "[categories]",
+   "[customers]",
+   "[cities]"
+  ],
+  "rows": [
+   [
+    "Cap,Jersey,Road Bike,Mountain Bike,Helmet",
+    "Cap,Jersey,Road Bike,Mountain Bike,Helmet,",
+    "Red,Blue,Black,",
+    "Red,Red,Blue,Black,Black",
+    "1000,20,50,60,800,",
+    "4,1,5,2,3",
+    "Bikes,Clothing,Accessories,",
+    "Alice,Bob,Dan,Erin,Chloe,",
+    "Berlin,Paris,Rome,London,"
+   ]
+  ]
+ },
  "adv-fn-contains-blank": {
   "hash": "fa607dcab8bec1644af72d742aba7104b6b1c751",
   "columns": [

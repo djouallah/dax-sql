@@ -7,7 +7,7 @@ on:
   push:
     branches: [main]
     paths: ['docs/**', 'src/**', 'formats/tmsl.js', 'formats/ossie.js', 'formats/ossie-sql.js', 'formats/ossie-wide.js', 'test/fixtures/contoso.js', 'conformance/tools/site-results.mjs', '.github/workflows/pages.yml']
-  # The "Ossie compiler" tab: the engines' latest results, deployed again when one has new ones;
+  # The "Engines" tab: the engines' latest results, deployed again when one has new ones;
   # the Bugs tab: reports.yml's commit of reports.json (its token's push starts no workflow).
   workflow_run:
     workflows: [Conformance, T-SQL, Polars, DataFusion, Bug reports]
@@ -45,7 +45,7 @@ jobs:
           cp test/fixtures/contoso.js _site/fixtures/
           touch _site/.nojekyll
       # Each engine's latest report on main (the latest completed run that has the artifact), as
-      # results.json for the "Ossie compiler" tab.
+      # results.json for the "Engines" tab.
       - name: The engines' results
         env:
           GH_TOKEN: ${{ github.token }}

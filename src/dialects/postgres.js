@@ -14,7 +14,8 @@ const fl = x => `CAST(${x} AS DOUBLE PRECISION)`;
 const int = v => `CAST(round(CAST(${v} AS NUMERIC)) AS INTEGER)`;
 // A value to 15 significant digits.
 const g15 = v => `CAST(CAST(${e14(v)} AS NUMERIC) AS DOUBLE PRECISION)`;
-const part = (f, x) => `CAST(EXTRACT(${f} FROM ${x}) AS INTEGER)`;
+// (A blank of no type a TIMESTAMP's: Polars extracts nothing from a column of nulls.)
+const part = (f, x) => `CAST(EXTRACT(${f} FROM ${x === 'NULL' ? 'CAST(NULL AS TIMESTAMP)' : x}) AS INTEGER)`;
 const ERR_FIXED = 'DAX: the result of a conversion or arithmetic operation is too large or too small for a fixed decimal number';
 export class PostgresDialect extends Dialect {
   // The plan's defined functions it has its own of (UNICODE: ascii(), of any character).
@@ -38,20 +39,21 @@ export class PostgresDialect extends Dialect {
   // not unnest).
   bind(vals, body) { return body(...vals); }
 
-  // An error that has the type of the branch it is in: a cast that fails, its text the message.
-  // A constant is computed when the query is planned, in a branch never taken too: the message
-  // is read under random(), which is not.
+  // An error that has the type of the branch it is in: a cast that fails, its text the message
+  // where the row takes the branch (when: the CASE's own conditions; plan-sql.js), a blank where
+  // it does not, as the engine computes the branch for every row (in an aggregate's argument).
+  // A constant is computed when the query is planned, in a branch never taken too: without a
+  // condition the message is read under random(), which is not.
   // (Through text: no integer casts to a date.)
-  err(msg, t = 'double') {
-    const e = `CAST(CAST(CASE WHEN random() < 2 THEN ${msg} END AS INTEGER) AS TEXT)`;
+  err(msg, t = 'double', when) {
+    const e = `CAST(CAST(CASE WHEN ${when ?? 'random() < 2'} THEN ${msg} END AS INTEGER) AS TEXT)`;
     return this.type(t) ? `CAST(${e} AS ${this.type(t)})` : e;
   }
 
-  // A division by zero is infinity (or NaN), as on DuckDB, not an error.
-  div(a, b) {
-    return this.bind([a, b], (a, b) => `CASE WHEN ${b} = 0 THEN CASE WHEN ${a} > 0 THEN CAST('Infinity' AS DOUBLE PRECISION)
-      WHEN ${a} < 0 THEN CAST('-Infinity' AS DOUBLE PRECISION) WHEN ${a} = 0 THEN CAST('NaN' AS DOUBLE PRECISION) END ELSE ${fl(a)} / ${b} END`);
-  }
+  // A division by zero is infinity (or NaN), as on DuckDB, not an error: the doubles' own
+  // division on Polars and DataFusion (IEEE), each side named once (a CASE on the divisor names
+  // the dividend four times, which nested divisions multiply: SAMPLE's positions, 3 MB of SQL).
+  div(a, b) { return `(${fl(a)} / CAST(${b} AS DOUBLE PRECISION))`; }
 
   // As DAX converts: 3.0 as "3", 0.1 + 0.2 as "0.3" (15 digits), 1E+20; a date as 1/5/2024, with
   // the time when it is not midnight; TRUE as "TRUE".
@@ -107,7 +109,7 @@ export class PostgresDialect extends Dialect {
       case 'quotient': return `CAST(trunc(${fl(x)} / ${y}) AS BIGINT)`;
       case 'round': return `CAST(round(CAST(${x} AS NUMERIC), ${int(y)}) AS DOUBLE PRECISION)`;
       // A fixed decimal: four places, within a 64-bit count of ten-thousandths.
-      case 'currency': return this.bind([x], x => `CASE WHEN abs(${x}) >= 922337203685477.5808 THEN ${this.err(this.str(ERR_FIXED), 'decimal')}
+      case 'currency': return this.bind([x], x => `CASE WHEN abs(${x}) >= 922337203685477.5808 THEN ${this.err(this.str(ERR_FIXED), 'decimal', `abs(${x}) >= 922337203685477.5808`)}
         ELSE CAST(round(CAST(${x} AS NUMERIC), 4) AS DECIMAL(19,4)) END`);
       // The value scaled to the digit that is kept is read to 15 significant digits before it is
       // cut, as Power BI does (duckdb.js).
@@ -140,7 +142,7 @@ export class PostgresDialect extends Dialect {
         // rest joined back around the new text. Unchanged with fewer occurrences.
         return this.bind([x, y, int(w)], (x, y, n) => {
           const parts = `string_to_array(${x}, ${y})`;
-          return `CASE WHEN ${n} < 1 THEN ${this.err(this.str('DAX: SUBSTITUTE: the instance number must be 1 or more'), 'string')}
+          return `CASE WHEN ${n} < 1 THEN ${this.err(this.str('DAX: SUBSTITUTE: the instance number must be 1 or more'), 'string', `${n} < 1`)}
             WHEN ${y} = '' OR ${n} >= cardinality(${parts}) THEN ${x}
             ELSE array_to_string((${parts})[1:${n}], ${y}) || ${z} || array_to_string((${parts})[${n} + 1:], ${y}) END`;
         });
@@ -235,7 +237,7 @@ export class PostgresDialect extends Dialect {
         ? (extra.exact === 'groups' ? `SUM(CAST(${x} AS DECIMAL(38,15)))${f}` : `CAST(SUM(CAST(${x} AS DECIMAL(38,15)))${f} AS DOUBLE PRECISION)`) : `SUM(${x})${f}`;
       // A sum of fixed decimals: each rounded to four places, and an error if one is out of
       // range, the range checked once, on the largest.
-      case 'sum_currency': return `CASE WHEN MAX(abs(${x}))${f} >= 922337203685477.5808 THEN ${this.err(this.str(ERR_FIXED), 'decimal')} ELSE SUM(round(CAST(${x} AS NUMERIC), 4))${f} END`;
+      case 'sum_currency': return `CASE WHEN MAX(abs(${x}))${f} >= 922337203685477.5808 THEN ${this.err(this.str(ERR_FIXED), 'decimal', `MAX(abs(${x}))${f} >= 922337203685477.5808`)} ELSE SUM(round(CAST(${x} AS NUMERIC), 4))${f} END`;
       case 'avg': return extra.exact && extra.t === 'double' ? `CAST(AVG(CAST(${x} AS DECIMAL(38,15)))${f} AS DOUBLE PRECISION)` : `AVG(${x})${f}`;
       case 'min': return `MIN(${x})${f}`;
       case 'max': return `MAX(${x})${f}`;
@@ -273,7 +275,7 @@ export class PostgresDialect extends Dialect {
         const range = inc ? 'PERCENTILE.INC: k must lie in 0..1' : 'PERCENTILE.EXC: k must lie in 1/(n + 1)..n/(n + 1)';
         const lo = `COALESCE(dax_l[${i}], 0)`;
         const body = `CASE WHEN ${n} = 0 THEN NULL
-          WHEN dax_r < 1 OR dax_r > ${n} THEN ${this.err(this.str(`DAX: ${range}`))}
+          WHEN dax_r < 1 OR dax_r > ${n} THEN ${this.err(this.str(`DAX: ${range}`), 'double', `${n} <> 0 AND (dax_r < 1 OR dax_r > ${n})`)}
           WHEN dax_r = ${i} THEN dax_l[${i}]
           ELSE ${lo} + (dax_r - ${i}) * (dax_l[${i} + 1] - ${lo}) END`;
         const keep = fn.startsWith('pctx_') ? f : and(`${x} IS NOT NULL`);

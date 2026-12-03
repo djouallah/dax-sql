@@ -49,6 +49,14 @@ export class PolarsDialect extends PostgresDialect {
     return `(UPPER(${sql}) || CHR(1) || REGEXP_REPLACE(${sql}, '[A-Za-z]', '', 'g'))`;
   }
 
+  // No var_pop or stddev_pop: the sample's, times (n - 1) / n (0 for one value).
+  agg(fn, x, extra = {}) {
+    if (fn !== 'var_p' && fn !== 'stdev_p') return super.agg(fn, x, extra);
+    const f = extra.filter ? ` FILTER (WHERE ${extra.filter})` : '', n = `COUNT(${x})${f}`;
+    const v = `CASE WHEN ${n} = 1 THEN 0e0 ELSE var_samp(${x})${f} * (${n} - 1) / ${n} END`;
+    return fn === 'var_p' ? v : `sqrt(${v})`;
+  }
+
   // A date: a TIMESTAMP (a cast to one at midnight), a constant one too.
   type(t) { return t === 'date' ? 'TIMESTAMP' : super.type(t); }
   // A number to a fixed decimal as Power BI: ten-thousandths as a double, rounded half away from

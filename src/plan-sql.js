@@ -127,6 +127,9 @@ export class PlanSql {
     this.oldDates = oldDatesOf(options);
     this.n = options.aliasStart ?? 0;   // aliases go on from here (compileStatement: one numbering for all)
     this.ctes = [];
+    // The conditions of the CASE branches being written (an engine that computes every branch:
+    // a DAX error fails the query only where a row takes its branch), in this relation's row.
+    this.guards = [];
   }
 
   alias(p) { return `${p}${++this.n}`; }
@@ -218,6 +221,12 @@ export class PlanSql {
 
   // A relation: a SELECT of its columns.
   rel(r) {
+    const guards = this.guards;
+    this.guards = [];
+    try { return this.relOf(r); } finally { this.guards = guards; }
+  }
+
+  relOf(r) {
     const cn = c => this.cn(c);
     const from = (x, p = 's') => {
       const a = this.alias(p);
@@ -601,7 +610,7 @@ export class PlanSql {
     switch (name) {
       // DAX's runtime error: the dialect's (of the value's type), or a blank where an engine
       // computes a CASE's branches no row takes (Polars, DataFusion: it would always fail).
-      case 'error': return d.computesEveryBranch ? (d.type(t) ? `CAST(NULL AS ${d.type(t)})` : 'NULL') : d.err ? d.err(x, t) : d.fn('error', a, nodes);
+      case 'error': return d.err ? d.err(x, t, this.guards.length ? this.guards.join(' AND ') : undefined) : d.fn('error', a, nodes);
       // (T-SQL: CHARINDEX finds no empty text, which is at 1.)
       case 'strpos': return ts ? `CASE WHEN DATALENGTH(${y}) = 0 THEN 1 ELSE CHARINDEX(${y}, ${x}) END` : pg ? `strpos(${x}, ${y})` : `instr(${x}, ${y})`;
       case 'substring_from': return ts ? `SUBSTRING(${x}, ${y}, LEN(${x}))` : `substring(${x}, ${y})`;
@@ -675,11 +684,23 @@ export class PlanSql {
     if (x.k === 'lit') return x.digits ? x.v : this.d.literal(x.v, x.t);
     if (x.k === 'param') return this.d.param(x.v, x.t);
     if (x.k === 'case') {
-      const val = v => (x.t === 'variant' ? this.variant(v, scope) : this.scalar(v, scope));
+      // (An error of no type of its own, DAX's ERROR(): the CASE's.)
+      const typed = v => (v.k === 'pop' && v.op === 'call' && v.name === 'error' && !this.d.type(v.t) ? { ...v, t: x.t } : v);
+      const val = v => (x.t === 'variant' ? this.variant(v, scope) : this.scalar(typed(v), scope));
       // In this order, which numbers their aliases.
       const conds = [], vals = [];
-      for (const [c, v] of x.w) { conds.push(this.scalar(c, scope, true)); vals.push(val(v)); }
-      if (!(x.e.k === 'lit' && x.e.v === null)) vals.push(val(x.e));
+      // (Each branch's value written under its condition: none before it taken, its own taken.)
+      const under = (g, f) => {
+        if (!this.d.computesEveryBranch) return f();
+        this.guards.push(g);
+        try { return f(); } finally { this.guards.pop(); }
+      };
+      const not = conds_ => conds_.map(c => `WHEN ${c} THEN FALSE`).join(' ');
+      for (const [c, v] of x.w) {
+        conds.push(this.scalar(c, scope, true));
+        vals.push(under(`(CASE ${not(conds.slice(0, -1))} WHEN ${conds.at(-1)} THEN TRUE ELSE FALSE END)`, () => val(v)));
+      }
+      if (!(x.e.k === 'lit' && x.e.v === null)) vals.push(under(`(CASE ${not(conds)} ELSE TRUE END)`, () => val(x.e)));
       // An engine that leaves a subquery in a branch correlated (Fabric: a RANKX took 24 s,
       // and 0.5 s so): the branches' values are a row of their own, which the CASE reads.
       let from = '';

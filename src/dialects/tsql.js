@@ -450,9 +450,11 @@ export class TSqlDialect extends Dialect {
         return `CASE WHEN COALESCE(${y}, 0) = 0 THEN ${zero}
           ELSE CAST(SIGN(${n}) * SIGN(${d}) * FLOOR((2 * ABS(${n}) + ABS(${d})) / (2 * ABS(${d}))) / 10000 AS DECIMAL(19,4)) END`;
       });
-      // No factorial in T-SQL: its values, a whole number of 64 bits (0! to 20!); past them, the
-      // product of 1 to n as the sum of their logarithms (to 1e-13 of it: 170! is past 1E+306).
+      // No factorial in T-SQL: its values, a whole number of 64 bits (0! to 20!), then to 170! the
+      // double Power BI's is, n times n - 1 ... times 1 (25! 1.5511210043330984E+25, not the
+      // exact 1.5511210043330986E+25); past them (past 1E+308), the sum of their logarithms.
       case 'fact': return this.bind([x], n => `CASE WHEN ${n} <= 20 THEN CAST(${this.factTable(n)} AS FLOAT)
+        WHEN ${n} <= 170 THEN CASE ${n} ${FACTS} END
         ELSE EXP(${over('SUM', 'LOG(CAST(value AS FLOAT))', 1, n)}) END`);
     }
     return super.fn(name, a);
@@ -481,7 +483,15 @@ export class TSqlDialect extends Dialect {
       case 'dcountnb': return `NULLIF(COUNT_BIG(DISTINCT ${only(x)}), 0)`;
       case 'countblank': return `NULLIF(COUNT_BIG(CASE WHEN ${x} IS NULL${f ? ` AND ${f}` : ''} THEN 1 END), 0)`;
       case 'hasone': return `CASE WHEN COUNT_BIG(DISTINCT ${only(x)}) + MAX(${only(`CASE WHEN ${x} IS NULL THEN 1 ELSE 0 END`)}) = 1 THEN CAST(1 AS BIT) ELSE CAST(0 AS BIT) END`;
-      case 'product': return `PRODUCT(${only(x)})`;
+      // As Power BI multiplies: the size from the sum of logarithms (PRODUCT of 1..5 and 2 is
+      // 239.99999999999997), a fixed decimal's of the whole number of ten-thousandths it holds;
+      // the sign from the negatives counted, 0 when one is 0.
+      case 'product': {
+        const v = only(x), where = c => `COUNT(CASE WHEN ${c}${f ? ` AND ${f}` : ''} THEN 1 END)`;
+        const ln = `LOG(NULLIF(ABS(CAST(${v} AS FLOAT)), 0)${extra.argT === 'decimal' ? ' * 10000' : ''})`;
+        const size = extra.argT === 'decimal' ? `EXP(SUM(${ln}) - COUNT(${v}) * LOG(10000))` : `EXP(SUM(${ln}))`;
+        return `CASE WHEN COUNT(${v}) = 0 THEN NULL WHEN ${where(`${x} = 0`)} > 0 THEN 0 ELSE (1 - 2 * (${where(`${x} < 0`)} % 2)) * ${size} END`;
+      }
       case 'median': return `MEDIAN(${only(x)})`;
       case 'stdev_s': return `STDEV(${only(x)})`;
       case 'stdev_p': return `STDEVP(${only(x)})`;
@@ -541,6 +551,8 @@ function callArgs(sql, i) {
 const plain = v => /^\w+\.(?:"(?:[^"]|"")*"|\w+)$/.test(v) || /^-?\d+(?:\.\d+)?(?:e[-+]?\d+)?$/i.test(v) || /^N?'(?:[^']|'')*'$/.test(v)
   || /^\(?CAST\((?:NULL|-?\d+(?:\.\d+)?|N?'(?:[^']|'')*') AS [\w(), ]+\)\)?$/i.test(v) || v === 'NULL';
 // Whether SQL aggregates (or windows) the rows of the query it is in: outside its subqueries.
+// 21! to 170! as Power BI's doubles: n times n - 1 ... times 1, each step rounded.
+const FACTS = Array.from({ length: 150 }, (_, i) => { let f = 1; for (let k = i + 21; k >= 1; k--) f *= k; return `WHEN ${i + 21} THEN ${String(f).replace('e+', 'E+')}`; }).join(' ');
 const AGG = /\b(?:SUM|COUNT|COUNT_BIG|MIN|MAX|AVG|STRING_AGG|STDEV|STDEVP|VAR|VARP|PRODUCT|MEDIAN|PERCENTILE_CONT|GROUPING)\s*\(|\bOVER\s*\(/i;
 function aggregates(sql) {
   let out = '', depth = 0;

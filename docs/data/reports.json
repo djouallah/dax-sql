@@ -1,6 +1,6 @@
 {
  "reporter": "djouallah",
- "updated": "2026-12-03T20:50:24Z",
+ "updated": "2026-12-03T21:07:25Z",
  "items": [
   {
    "engine": "Polars",
@@ -329,6 +329,28 @@
    "title": "Float64 to Decimal cast rounds the wrong way when x * 10^scale lands on a tie",
    "author": "djouallah",
    "opened": "2026-10-19",
+   "closed": null,
+   "state": "open"
+  },
+  {
+   "engine": "Polars",
+   "id": "pola-rs/polars#31358",
+   "kind": "issue",
+   "url": "https://github.com/pola-rs/polars/issues/31358",
+   "title": "`log10()` / `log(10)` of an exact power of ten is one ulp low (`log10(1000)` = 2.9999999999999996); SQL `log10`/`log` too",
+   "author": "djouallah",
+   "opened": "2026-12-03",
+   "closed": null,
+   "state": "open"
+  },
+  {
+   "engine": "Polars",
+   "id": "pola-rs/polars#31359",
+   "kind": "issue",
+   "url": "https://github.com/pola-rs/polars/issues/31359",
+   "title": "SQL: `factorial(n)` fails for n > 33 (\"out of range\"); PostgreSQL returns a numeric (factorial(170) ≈ 7.26e306)",
+   "author": "djouallah",
+   "opened": "2026-12-03",
    "closed": null,
    "state": "open"
   },

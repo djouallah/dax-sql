@@ -270,7 +270,10 @@ const canonOf = v => {
 };
 // DuckDB's rows against the evaluator's answer: the same rows, in its runs of equal sort keys.
 function sameAsLean(lean, rows) {
-  const x = lean.ok, got = rows.map(r => r.map(canonOf));
+  // (A whole number past 2^53 as a double on both sides: DuckDB's BIGINT is read as one, -2^63
+  // as -9223372036854776000, the evaluator's exactly.)
+  const wide = v => (typeof v === 'string' && /^-?\d{16,}$/.test(v) ? String(Number(v)) : v);
+  const x = { ...lean.ok, rows: lean.ok.rows.map(r => r.map(wide)) }, got = rows.map(r => r.map(canonOf).map(wide));
   if (got.length !== x.rows.length) return false;
   // (Ordered by text of more than letters, digits and spaces: in Power BI's order, which the
   // evaluator does not model; the rows in any order.)

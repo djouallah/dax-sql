@@ -13,6 +13,7 @@
       "pola-rs/polars#31355"
     ] },
     { "name": "DuckDB", "issues": ["duckdb/duckdb#29524", "duckdb/duckdb#29525"] },
-    { "name": "Apache Ossie", "issues": ["apache/ossie#580", "apache/ossie#770", "apache/ossie#821"] }
+    { "name": "Apache Ossie", "issues": ["apache/ossie#580", "apache/ossie#770", "apache/ossie#821"] },
+    { "name": "tedious (T-SQL driver)", "issues": ["tediousjs/tedious#1867"] }
   ]
 }

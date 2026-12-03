@@ -104,7 +104,7 @@ test('a number past a double\'s range is DAX\'s error (Power BI\'s: out of range
 
 test('what Substrait has compiles, on every dialect', () => {
   for (const f of ['TODAY()', 'NOW()', 'UTCTODAY()', 'UTCNOW()', 'REPT("a", 3)', 'EVEN(3)', 'ODD(2)', 'WEEKNUM(DATE(2024, 3, 1), 21)', 'REPLACE("abc", 1, 1, "x")', 'ERROR("x")']) {
-    for (const d of DIALECTS) if (!(d === 'polars' && /^UTC/.test(f))) assert.equal(outcome(compilers[d], `EVALUATE ROW("x", ${f})`), 'sql', `${d} ${f}`);
+    for (const d of DIALECTS) assert.equal(outcome(compilers[d], `EVALUATE ROW("x", ${f})`), 'sql', `${d} ${f}`);
   }
   assert.equal(outcome(compilers.duckdb, 'EVALUATE ROW("x", FACT(4))'), 'sql');
   assert.equal(outcome(compilers.duckdb, 'EVALUATE ROW("x", AND(1, "a"))'), 'SEMANTIC');

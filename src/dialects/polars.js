@@ -1,4 +1,4 @@
-// Polars SQL (pl.SQLContext, Polars 2.2): PostgreSQL's SQL, as Polars reads it, over the
+// Polars SQL (pl.SQLContext, Polars main): PostgreSQL's SQL, as Polars reads it, over the
 // query plan unnested (planSql { unnest: true }): Polars unnests correlated scalar, IN and
 // EXISTS subqueries and LATERAL over a table, but reads no outer row in a derived table of a
 // correlated subquery or a LATERAL (pola-rs/polars#31059, #31067), which the correlated plan
@@ -9,8 +9,6 @@
 // pola-rs/polars#31049); a value is written where it is read (a subquery's row reads the outer row
 // by its columns' names alone, which Polars does not find: pola-rs/polars#31067); a series whose
 // bounds are a row's reads them by scalar subqueries. What it writes differently:
-// - An interval is of a fixed length only (n * INTERVAL '1 day', no months): a date moved by
-//   months is made of its parts (the month's first day, the day, the month's last at most).
 // - ROUND's places a constant; log10 is log10; a sum in no order (SUM takes no ORDER BY).
 // - A date is a TIMESTAMP at midnight, as a DAX date is a date and time (worker.py reads each
 //   date column so): a Polars DATE takes no time of day (a fraction of a day added, FORMAT's
@@ -19,22 +17,12 @@
 import { PostgresDialect } from './postgres.js';
 import { generalNumber } from './postgres-format.js';
 import { POLARS_MATH, polarsMath } from './polars-math.js';
-import { unsupported } from '../errors.js';
 
 // A whole number (64 bits: Polars computes a CASE's branches no row takes too).
 const int = v => `CAST(round(CAST(${v} AS NUMERIC)) AS BIGINT)`;
 const UNITS = { day: 'DAY', week: 'WEEK', month: 'MONTH', quarter: 'QUARTER', year: 'YEAR', hour: 'HOUR', minute: 'MINUTE', second: 'SECOND' };
 const unit = u => UNITS[String(u).replace(/'/g, '').toLowerCase()] ?? String(u).replace(/'/g, '').toUpperCase();
 const part = (f, x) => `CAST(EXTRACT(${f} FROM ${x}) AS BIGINT)`;
-// The first day of month number m (year * 12 + month - 1).
-// (|| keeps a blank blank: CONCAT reads it as '', which is no date.)
-const first = m => `CAST(CAST(LPAD(CAST(CAST(floor((${m}) / 12) AS BIGINT) AS VARCHAR), 4, '0') || '-' || LPAD(CAST(CAST((${m}) % 12 + 1 AS BIGINT) AS VARCHAR), 2, '0') || '-01' AS DATE) AS TIMESTAMP)`;
-const monthOf = x => `(${part('YEAR', x)} * 12 + ${part('MONTH', x)} - 1)`;
-// A date k months on: its day in that month, or the month's last.
-const addMonths = (x, k) => {
-  const m = `(${monthOf(x)} + ${k})`;
-  return `LEAST(${first(m)} + (${part('DAY', x)} - 1) * INTERVAL '1 day', ${first(`${m} + 1`)} - INTERVAL '1 day')`;
-};
 
 const DATES = new Set(['start_of', 'end_of', 'today', 'utctoday']);
 
@@ -47,8 +35,6 @@ const months = (x, k) => (k === 0 ? x : `(${x} ${k > 0 ? '+' : '-'} INTERVAL '${
 
 export class PolarsDialect extends PostgresDialect {
   name = 'polars';
-  // Polars has no function of a character's code: UNICODE as the plan defines it.
-  nativeFns = new Set();
   // DAX's functions the plan writes from its common operators (functions/statistical.js).
   daxFns = new Set(['GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX', ...POLARS_MATH]);
   // Text as Power BI compares it equal (whatever the case of an ASCII letter, but é is no É): a key
@@ -114,19 +100,21 @@ export class PolarsDialect extends PostgresDialect {
   fn(name, a, nodes = []) {
     if (name.startsWith('dax_')) { const m = polarsMath(name, a); if (m != null) return m; }
     if (name === 'divide') return super.fn(name, [a[0], `CAST(${a[1]} AS DOUBLE PRECISION)`, ...a.slice(2)], nodes);
-    // What Polars SQL has no function for: a factorial, the time in a zone (timezone()).
-    // No factorial in Polars SQL: its values (base.js factTable). No time in a zone either.
+    // FACT by its values (base.js factTable): Polars' factorial refuses a number past 33
+    // (pola-rs/polars#31359), where FACT goes to 170.
     if (name === 'fact') return this.factTable(a[0]);
     // TRIM of spaces alone (Polars' TRIM takes a tab, U+3000 too), runs of them inside one; LEN in
     // UTF-16 units, as DAX counts (a character past U+FFFF is two).
     if (name === 'trim_ends') return `TRIM(BOTH ' ' FROM ${a[0]})`;
     if (name === 'len') return `(length(${a[0]}) + length(regexp_replace(${a[0]}, '[^\\x{10000}-\\x{10FFFF}]', '', 'g')))`;
-    if (name === 'utcnow' || name === 'utctoday') throw unsupported(`${name.toUpperCase()} on Polars (no function of it in its SQL)`);
+    // The time in UTC as a TIMESTAMP: Polars' timezone('UTC', now()) keeps the zone (now() a
+    // naive timestamp: pola-rs/polars#31355), which no TIMESTAMP compares with.
+    if (name === 'utcnow') return "CAST(timezone('UTC', now()) AS TIMESTAMP)";
+    if (name === 'utctoday') return "CAST(CAST(timezone('UTC', now()) AS DATE) AS TIMESTAMP)";
     // PostgreSQL's functions of a date that give a DATE: a TIMESTAMP.
     if (DATES.has(name)) return `CAST(${super.fn(name, a, nodes)} AS TIMESTAMP)`;
     const [x, y, z] = a;
     switch (name) {
-      case 'log10': return `log10(${x})`;
       case 'round': {
         const n = nodes[1];
         // A double to a whole number: its binary value rounded half away from zero, as DuckDB's
@@ -162,16 +150,15 @@ export class PolarsDialect extends PostgresDialect {
       case 'eomonth': {
         const k = constInt(nodes[1]);
         if (k != null) return `(CAST(date_trunc('month', ${months(x, k)}) AS TIMESTAMP) + INTERVAL '1 months' - INTERVAL '1 day')`;
-        return `(${first(`${monthOf(x)} + ${int(y)} + 1`)} - INTERVAL '1 day')`;
+        return `(CAST(date_trunc('month', ${x} + ${int(y)} * INTERVAL '1 month') AS TIMESTAMP) + INTERVAL '1 months' - INTERVAL '1 day')`;
       }
       case 'add_interval': {
         const u = unit(z);
-        const timeOf = v => (nodes[0]?.t === 'date' ? '' : ` + (CAST(${v} AS TIMESTAMP) - CAST(CAST(${v} AS DATE) AS TIMESTAMP))`);
         if (u === 'DAY') return `(${x} + ${int(y)} * INTERVAL '1 day')`;
         if (u === 'WEEK') return `(${x} + 7 * ${int(y)} * INTERVAL '1 day')`;
         const per = u === 'YEAR' ? 12 : u === 'QUARTER' ? 3 : 1, k = constInt(nodes[1]);
         if ((u === 'MONTH' || u === 'QUARTER' || u === 'YEAR') && k != null) return months(x, per * k);
-        if (u === 'MONTH' || u === 'QUARTER' || u === 'YEAR') return `(${addMonths(x, `${u === 'YEAR' ? 12 : u === 'QUARTER' ? 3 : 1} * ${int(y)}`)}${timeOf(x)})`;
+        if (u === 'MONTH' || u === 'QUARTER' || u === 'YEAR') return `(${x} + ${per} * ${int(y)} * INTERVAL '1 month')`;
         if (u === 'SECOND') return `(${x} + CAST(round(CAST(${y} AS NUMERIC) * 1000000) AS BIGINT) * INTERVAL '1 microsecond')`;
         return `(${x} + ${int(y)} * INTERVAL '1 ${u.toLowerCase()}')`;
       }

@@ -259,7 +259,7 @@ export class TSqlDialect extends Dialect {
     return bind([x], v => bind([`FORMAT(ABS(CAST(${v} AS FLOAT)), 'E14', 'en-US')`], e => bind([`REPLACE(LEFT(${e}, 16), '.', '')`, `CAST(SUBSTRING(${e}, 18, 4) AS INT)`], (m, ex) => bind([`LEFT(${m}, 16 - PATINDEX('%[^0]%', REVERSE(${m})))`], digits => {
         const sci = `LEFT(${digits}, 1) + CASE WHEN LEN(${digits}) > 1 THEN '.' + SUBSTRING(${digits}, 2, 14) ELSE '' END + 'E-' + CASE WHEN -${ex} < 10 THEN '0' ELSE '' END + CAST(-${ex} AS VARCHAR(5))`;
         const small = `CASE WHEN -${ex} - 1 + LEN(${digits}) > 15 THEN ${sci} ELSE '0.' + REPLICATE('0', -${ex} - 1) + ${digits} END`;
-        return `CASE WHEN ${v} IS NULL THEN NULL WHEN CAST(${v} AS FLOAT) = 0 THEN '0' WHEN ${ex} < 0 THEN CASE WHEN CAST(${v} AS FLOAT) < 0 THEN '-' ELSE '' END + ${small} ELSE FORMAT(CAST(${v} AS FLOAT), 'G15', 'en-US') END`;
+        return `CASE WHEN ${v} IS NULL THEN NULL WHEN CAST(${v} AS FLOAT) = 0 THEN CASE WHEN LEFT(CONVERT(VARCHAR(40), CAST(${v} AS FLOAT), 3), 1) = '-' THEN '-0' ELSE '0' END WHEN ${ex} < 0 THEN CASE WHEN CAST(${v} AS FLOAT) < 0 THEN '-' ELSE '' END + ${small} ELSE FORMAT(CAST(${v} AS FLOAT), 'G15', 'en-US') END`;
       }))));
   }
   text(sql, t) {

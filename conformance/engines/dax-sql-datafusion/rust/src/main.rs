@@ -5,7 +5,7 @@
 // infinity by their names.
 //
 // DATAFUSION_MEMORY (bytes): a fair spill pool of that size (none: unbounded). DATAFUSION_TIMEOUT
-// (seconds, 30, as Polars' and T-SQL's): a query past it is answered as timed out; one that does
+// (seconds, 10: 24 times DuckDB's slowest query, 410 ms): a query past it is answered as timed out; one that does
 // not stop 2 s later (the optimizers' work is not async: it never yields to tokio's timeout) ends
 // the process, exit code 3 (the adapter runs the rest again).
 // The SQL parser's nesting to PARSER_DEPTH (50 by default, past which a deep expression is
@@ -271,7 +271,7 @@ async fn main() {
     let path = std::env::args().nth(1).expect("jobs.json");
     let jobs: Value = serde_json::from_str(&std::fs::read_to_string(path).expect("read")).expect("json");
     let memory: usize = env("DATAFUSION_MEMORY", 0);
-    let timeout: f64 = env("DATAFUSION_TIMEOUT", 30.0);
+    let timeout: f64 = env("DATAFUSION_TIMEOUT", 10.0);
 
     // The query running (its id) and since when (ms since start): the watchdog ends a process
     // whose query did not stop at its timeout.

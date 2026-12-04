@@ -18,7 +18,7 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 concurrency:
-  group: datafusion-${{ github.ref }}-${{ inputs.grep }}  # a grep run beside the suite's
+  group: datafusion-${{ github.ref }}-${{ inputs.grep && 'grep' || 'suite' }}  # a grep run beside the suite's
   cancel-in-progress: true
 
 permissions:

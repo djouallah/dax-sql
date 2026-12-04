@@ -47,8 +47,10 @@ jobs:
           echo "DataFusion $(git rev-parse HEAD) ($(git log -1 --format=%cs)): $(target/release-nonlto/datafusion-cli --version)" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: DuckDB 2.0.1
         run: |
-          curl -sSL -o duckdb.zip https://github.com/duckdb/duckdb/releases/download/v2.0.1/duckdb_cli-linux-amd64.zip
-          unzip -q duckdb.zip -d "$RUNNER_TEMP/duckdb"
+          mkdir -p "$RUNNER_TEMP/duckdb"
+          curl -fsSL https://github.com/duckdb/duckdb/releases/download/v2.0.1/duckdb-cli-linux-amd64.tar.gz | tar -xz -C "$RUNNER_TEMP/duckdb"
+          f=$(find "$RUNNER_TEMP/duckdb" -type f -name duckdb | head -1); [ "$f" = "$RUNNER_TEMP/duckdb/duckdb" ] || mv "$f" "$RUNNER_TEMP/duckdb/duckdb"
+          "$RUNNER_TEMP/duckdb/duckdb" -version
       # The SQL as given (from the input, by the environment: never written into the script).
       - name: The SQL, and the repros
         if: always()
@@ -64,7 +66,7 @@ jobs:
             [ -f "$f" ] || continue
             {
               echo "### $(basename "$f")"; echo '```sql'; cat "$f"; echo '```'
-              echo "DataFusion:"; echo '```'; timeout 120 "$df" -q -f "$f" 2>&1 | head -80; echo '```'
+              echo "DataFusion:"; echo '```'; timeout 120 "$df" -f "$f" 2>&1 | head -80; echo '```'
               echo "DuckDB:"; echo '```'; timeout 120 "$dd" -no-agent -c ".read $f" 2>&1 | head -80; echo '```'
             } | tee -a "$GITHUB_STEP_SUMMARY"
           done

@@ -264,15 +264,35 @@ async function tour(run) {
 async function record() {
   let stream;
   try {
-    stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: false, preferCurrentTab: true, selfBrowserSurface: 'include' });
+    stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30, cursor: 'never' }, audio: false, preferCurrentTab: true, selfBrowserSurface: 'include' });
   } catch { return; }
   const [track] = stream.getVideoTracks();
   const how = $('#how');
   try {
     if (window.CropTarget && track.cropTo) await track.cropTo(await CropTarget.fromElement(document.fullscreenElement ?? how));
   } catch { /* another tab or window shared: recorded whole */ }
+  // Recorded through a 1920×1080 canvas, the capture fitted in it: the crop's own size (the pane
+  // times the screen's scale, 2400×1592 say) makes Chrome's hardware H.264 write broken frames.
+  const video = Object.assign(document.createElement('video'), { srcObject: stream, muted: true, playsInline: true });
+  await video.play();
+  const canvas = Object.assign(document.createElement('canvas'), { width: 1920, height: 1080 });
+  const g = canvas.getContext('2d');
+  const bg = getComputedStyle(document.documentElement).getPropertyValue('--page').trim() || '#08090c';
+  let painting = true;
+  const paint = () => {
+    if (!painting) return;
+    const vw = video.videoWidth, vh = video.videoHeight;
+    if (vw && vh) {
+      const s = Math.min(1920 / vw, 1080 / vh), w = vw * s, h = vh * s;
+      g.fillStyle = bg; g.fillRect(0, 0, 1920, 1080);
+      g.drawImage(video, (1920 - w) / 2, (1080 - h) / 2, w, h);
+    }
+    if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(paint); else requestAnimationFrame(paint);
+  };
+  paint();
+  const out = canvas.captureStream(30);
   const type = ['video/mp4;codecs=avc1.640028', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)) ?? '';
-  const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 8_000_000 });
+  const rec = new MediaRecorder(out, { mimeType: type, videoBitsPerSecond: 8_000_000, videoKeyFrameIntervalDuration: 2000 });
   const chunks = [];
   rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
   const run = { stopped: false, wake: null };
@@ -289,6 +309,8 @@ async function record() {
     await new Promise(r => setTimeout(r, 400));
     rec.stop();
     await finished;
+    painting = false;
+    out.getTracks().forEach(t => t.stop());
     stream.getTracks().forEach(t => t.stop());
     how.removeEventListener('pointerdown', stop, true);
     document.removeEventListener('keydown', onKey, true);

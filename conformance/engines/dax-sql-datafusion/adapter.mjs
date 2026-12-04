@@ -1,6 +1,6 @@
 // dax-sql on Apache DataFusion: each query compiled with the `datafusion` dialect through the
-// query plan correlated (planSql { correlated: true }: DataFusion unnests its correlated subqueries
-// itself, as DuckDB and Polars do; its SQL written from the plan as Substrait, read back) and run by DataFusion 56.0.0 (the Rust runner, rust/), over the suite's data written
+// query plan unnested (planSql { unnest: true }: its SQL written from the plan as Substrait,
+// read back) and run by DataFusion 56.0.0 (the Rust runner, rust/), over the suite's data written
 // to Parquet by DuckDB (db.mjs), so both hold the same values of the same types.
 //
 //   cargo build --release --manifest-path engines/dax-sql-datafusion/rust/Cargo.toml
@@ -55,7 +55,7 @@ for (const q of request.queries) {
     const roles = JSON.stringify(q.roles ?? null);
     if (!db.compilers.has(roles)) db.compilers.set(roles, e.createCompiler(db.model, { dialect: 'datafusion', columnNames: 'dax', user: ORACLE_USER, userObjectId: ORACLE_OBJECT_ID, tableSource: t => ident(t.source?.entity ?? t.name), ...(q.roles ? { roles: q.roles } : {}), ...(db.padded ? { trailingSpaces: db.padded } : {}) }));
     // Each EVALUATE of the query, in order: one is the answer itself, several its results (a job each).
-    const all = db.compilers.get(roles).planSqlAll(q.dax, { correlated: true });
+    const all = db.compilers.get(roles).planSqlAll(q.dax, { unnest: true });
     all.forEach(({ sql, columns }, n) => jobs.push({ id: all.length === 1 ? q.id : `${q.id}#${n}`, model: db.name, sql, columns: columns.map(x => x.name) }));
     if (all.length > 1) several.set(q.id, all.length);
   } catch (err) {

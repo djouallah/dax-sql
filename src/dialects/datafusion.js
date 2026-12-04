@@ -1,7 +1,7 @@
 // Apache DataFusion's SQL (tested on 56): PostgreSQL's SQL, as DataFusion reads it, over the
-// query plan correlated: DataFusion 56 unnests correlated subqueries itself (EXISTS and IN to semi
-// and anti joins, a scalar subquery and LATERAL to joins); what it fails on is its bug to file.
-// As postgres.js writes it, for DataFusion: each relation a SELECT reads a CTE of
+// query plan unnested (planSql { unnest: true }). DataFusion 56 unnests some correlated
+// subqueries itself (EXISTS and IN, a scalar subquery, LATERAL), but not robustly: the correlated
+// plan's suite run (2026-12-04) was stopped past 40 min. As postgres.js writes it, for DataFusion: each relation a SELECT reads a CTE of
 // its own (DataFusion's parser nests only so deep); a blank-safe key IS NOT DISTINCT FROM, which
 // DataFusion joins on as on =; a value written where it is read (not bound in a subquery's row: a
 // correlated subquery). What it writes differently:

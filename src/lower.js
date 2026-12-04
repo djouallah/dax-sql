@@ -452,8 +452,25 @@ export class Lowerer {
     for (const f of ctx.filters) {
       const D = f.cols.filter(inExp);
       if (!D.length) continue;
+      const ghost = f.kind !== 'bind' ? this.ghostTable(table, D, state, res) : null;
+      if (ghost) {
+        const at = out.length;
+        this.condOf(f, D, table, ctx, res, scope, state, blk, out);
+        const cond = P.and(out.splice(at));
+        out.push(this.ghostCond(f, D, ghost, res, state, cond, scope));
+        continue;
+      }
+      this.condOf(f, D, table, ctx, res, scope, state, blk, out);
+    }
+    this.inboundConds(table, ctx, res, scope, excluded, exp, state, out);
+    return out;
+  }
+
+  // A filter's conditions on the scan, pushed onto out.
+  condOf(f, D, table, ctx, res, scope, state, blk, out) {
+    {
       if (f.kind === 'bind') {
-        if (f.implied && ctx.filters.includes(f.implied)) continue;
+        if (f.implied && ctx.filters.includes(f.implied)) return;
         // Where one side can't be blank, = says the same as ≡ (and an engine turns a subquery
         // correlated by = into a join).
         const v = this.scalar(f.val, scope, blk);
@@ -463,6 +480,69 @@ export class Lowerer {
       } else if (f.kind === 'pred' && D.length === f.cols.length) out.push(this.scalar(f.pred, withRow(scope, f.row, res), blk));
       else out.push(this.relCond(f.kind === 'pred' ? narrow(f, D) : f, D, table, res, scope, state));
     }
+  }
+
+  // The ghost member (Direct Lake, a table on the one side of relationships that all rely on
+  // referential integrity, so with no blank row of its own): a row of the scan whose key finds no
+  // row of it (a NULL key too) still reads its columns as blanks, and Power BI's storage engine
+  // holds a filter on them as a set of its rows: = and IN, and <, <=, > and >=, leave such a row
+  // out; <> and NOT IN keep it (the set's complement); ISBLANK and = BLANK() keep it; a filter of
+  // every value of the column is no filter (tpcdssf/ri). On the relationship's own key the
+  // filter is the many side's column's, SQL's: only a test of the blank keeps it. The table T, or
+  // null when the filter is not of one such table reached through joins of the scan.
+  ghostTable(table, D, state, res) {
+    if (!(res instanceof ScanRes) || !res.block || res.blankRow || this.options.assumeIntegrity || this.options.blankRows === false) return null;
+    const T = D[0].table;
+    if (T === table || D.some(c => c.table !== T || c.expr) || this.hasBlankRow(T)) return null;
+    const path = this.model.expand(table, state, null, true).get(T.name);
+    if (!path?.length || path.some(h => h.rel.fromCard === 'many' && h.rel.toCard === 'many')) return null;
+    // No row can miss: what the caller knows of every step's keys.
+    if (path.every(h => this.hint(h.rel, h.to, h.from) === false)) return null;
+    return { T, path };
+  }
+
+  // cond where the row finds T's row, the ghost's own truth where it does not.
+  ghostCond(f, D, { T, path }, res, state, cond, scope) {
+    res.meta(D[0]);
+    const rel = res.join(path), key = res.joinKey.get(rel);
+    if (!key) return cond;
+    const keyCol = D.some(c => path.some(h => h.to === c));
+    let g;
+    if (f.kind === 'pred' && D.length === f.cols.length) g = ghostTruth(f.pred, keyCol) ? P.TRUE : P.FALSE;
+    else if (keyCol) g = P.FALSE;
+    else {
+      const t = ghostTable(f.src, T, keyCol);
+      // A table of constants: the ghost is in it where a blank is (the filter's own test).
+      if (t == null) return cond;
+      g = t ? P.TRUE : P.FALSE;
+    }
+    if (g === P.FALSE) return P.and([P.notNull(key), cond]);
+    return P.or([P.and([P.notNull(key), cond]), P.and([P.isNull(key), g])]);
+  }
+
+  // The ghost member as a group of SUMMARIZECOLUMNS (Lowerer.ghostTable): a table with no blank
+  // row whose relationships' many sides hold keys it lacks (a NULL one too) groups those rows
+  // under blanks, as Power BI's storage engine reads the many side's keys (tpcdssf/ri, groupby):
+  // a row of blanks there when some key is missing and the filters on the table hold the ghost.
+  // Null when the table has its blank row, or cannot have the ghost.
+  ghostRow(t, kctx, cols) {
+    if (this.options.assumeIntegrity || this.options.blankRows === false || this.hasBlankRow(t)) return null;
+    const sides = this.model.oneSides(t).filter(({ rel, one, many }) => !(rel.fromCard === 'many' && rel.toCard === 'many') && !one.expr && !many.expr && this.hint(rel, one, many) !== false);
+    if (!sides.length) return null;
+    for (const f of kctx.filters) {
+      if (f.cols.some(c => c.table !== t)) continue;
+      const key = f.cols.some(c => this.model.oneSides(t).some(({ one }) => one === c));
+      const ok = f.kind === 'pred' ? ghostTruth(f.pred, key) : f.kind === 'bind' ? false : ghostTable(f.src, t, key);
+      // A table of constants holds the ghost where it holds a blank.
+      if (ok === null ? !(f.src.rows ?? []).some(r => r.some(v => v?.k === 'lit' && v.v === null)) : !ok) return null;
+    }
+    const rel = P.values([cols.map(c => ir.lit(null, c.type))], cols.map(c => P.newCol(c.name, c.type, { lineage: c, table: t })));
+    const R = P.select(rel, P.or(sides.map(({ one, many }) => this.orphanTest(one, many))));
+    return { rel: R, list: R.cols.map((c, i) => ({ expr: P.ref(c), lineage: cols[i], name: cols[i].name })) };
+  }
+
+  // The filters of tables whose filters reach the scan through relationships, pushed onto out.
+  inboundConds(table, ctx, res, scope, excluded, exp, state, out) {
     // The table whose filters reach the scan over each of those edges: a CROSSFILTER that lets a
     // table's filters in by two of them makes two paths from it, an error (a Returns row's
     // filter reaches Sales through Product and through Date with both relationships both ways).
@@ -916,10 +996,39 @@ export class Lowerer {
     let r = kb.render();
     if (counted.length) {
       const z = this.fromRendered(r, x.cols), n0 = x.keyCols.length + L.flags.length;
-      z.where.push(P.or(L.items.map((it, i) => (it.ignore ? null : P.notNull(z.res.col(n0 + i)))).filter(Boolean)));
+      const some = idx => P.or(idx.map(i => P.notNull(z.res.col(n0 + i))));
+      const all = L.items.map((it, i) => (it.ignore ? -1 : i)).filter(i => i >= 0);
+      z.where.push(some(all));
+      // The ghost member's group (ghostRow): there by the expressions that read a table whose
+      // rows reach the ghost (its many sides'), not by one that does not (an archive's count by
+      // store: tpcdssf fuzz2-0079), unless the table has a row of those blanks of its own.
+      for (const t of this.ghostTables(x, L)) {
+        const ks = L.active.filter(c => c.table === t).map(c => x.keyCols.indexOf(c));
+        // Power BI groups the ghost in the storage engine's aggregates by the key: an expression
+        // blank where its rows are not (an aggregate, its arithmetic, a time shift of it) shows
+        // it; one that is not (IF(ISBLANK(..), 0, ..), COALESCE, RANKX) runs over the key's values,
+        // which hold no ghost (tpcdssf fuzz-0033, fuzz-0044).
+        const dep = all.filter(i => blankWithoutRows(L.items[i].expr, t, X => X !== t && this.model.expand(X, this.model.state(null), null).has(t.name)));
+
+        const blankKeys = P.and(ks.map(ki => P.isNull(z.res.col(ki))));
+        const real = this.unsecured(() => {
+          const sb = this.scanBlock(t, EMPTY_CTX, new Map());
+          sb.where.push(...ks.map(ki => P.isNull(sb.res.meta(x.keyCols[ki]))));
+          sb.setOut([{ name: 'one', lineage: null }], [ir.lit(1, 'int')]);
+          return sb.render().rel;
+        });
+        z.where.push(P.or([P.not(blankKeys), P.exists(real), dep.length ? some(dep) : P.FALSE]));
+      }
       r = z.render();
     }
     return this.exact(r);
+  }
+
+  // The tables of a level's keys that can have the ghost member as a group (ghostRow).
+  ghostTables(x, L) {
+    if (this.options.assumeIntegrity || this.options.blankRows === false) return [];
+    return [...new Set(L.active.map(c => c.table))].filter(t => !this.hasBlankRow(t)
+      && this.model.oneSides(t).some(({ rel, one, many }) => !one.expr && !many.expr && this.hint(rel, one, many) !== false));
   }
 
   // The filters that decide which values the grouping columns of table t take;
@@ -954,7 +1063,7 @@ export class Lowerer {
       const out = b => { b.setOut(cols.map(c => ({ name: c.name, lineage: c })), cols.map(c => b.res.listed(c))); b.distinct = true; return b.render(); };
       let part = this.exact(out(this.scanBlock(t, kctx, scope)));
       // The table's blank row, a combination of blanks, when it has one.
-      const blank = this.blankRow(t, kctx, scope, out);
+      const blank = this.blankRow(t, kctx, scope, out) ?? this.ghostRow(t, kctx, cols);
       if (blank) part = P.distinct(P.union([part, this.exact(blank)]));
       cols.forEach((c, j) => refs.set(x.keyCols.indexOf(c), P.ref(part.cols[j])));
       rel = rel ? P.join('cross', rel, part) : part;
@@ -2207,6 +2316,73 @@ const mayHoldNull = c => !c.unique && c.nullable !== false;
 // Whether values `left` are a row of relation `rel` (its values `right`), a blank matching a
 // blank as in DAX: where no blank can meet a blank (blanks false), = says the same as ≡, and the
 // test is a membership (`member`: a printer writes one column of it as IN).
+// A filter's predicate as the ghost member holds it (Lowerer.ghostTable): its columns blank, each
+// comparison a test of a set of rows it is not in. keyCol: the predicate is on the relationship's
+// key, which holds as SQL's NULL does. neg: the predicate under a NOT.
+// A filter that is a table of T's rows, as the ghost member holds it: every value of a column of
+// T (VALUES, ALL, DISTINCT of it, no filter on the scan) holds it, FILTER over such a table holds
+// it where its predicate does (ghostTruth), any other table not; null for a table of constants
+// (the ghost's blank is in it or not).
+function ghostTable(x, T, keyCol) {
+  while (x.k === 'shared') x = x.src;
+  if (x.k === 'rows') return null;
+  if (x.k === 'filter') return ghostTable(x.src, T, keyCol) === true && ghostTruth(x.pred, keyCol);
+  if (x.k === 'distinct' || x.k === 'project') return ghostTable(x.src, T, keyCol);
+  return x.k === 'scan' && x.base === T && !x.ctx?.filters?.length && !x.ctx?.mods;
+}
+// Whether expression x is blank wherever the storage engine's aggregates in it, grouped by table
+// t's key, are: an aggregate of a table whose rows reach t (reaches), under a filter on t's
+// columns (the key's, a time shift of it; not one CALCULATE removed), and DAX's blank arithmetic
+// over such aggregates. An iterator over another table's values (MINX(VALUES(..), ..)), RANKX,
+// IF(ISBLANK(..), 0, ..), COALESCE: not (Power BI runs them over the key's values).
+function blankWithoutRows(x, t, reaches) {
+  if (!x) return false;
+  const r = y => blankWithoutRows(y, t, reaches);
+  if (x.k === 'agg') {
+    let sc = x.src;
+    while (sc && sc.k !== 'scan' && sc.src) sc = sc.src;
+    return sc?.k === 'scan' && !!sc.base && reaches(sc.base) && !!sc.ctx?.filters?.some(f => f.cols?.some(c => c.table === t));
+  }
+  if (x.k === 'lit') return x.v === null;
+  if (x.k === 'op') {
+    const [l, rr] = x.a;
+    if (x.op === 'add' || x.op === 'sub') return r(l) && r(rr);
+    if (x.op === 'mul') return r(l) || r(rr);
+    if (x.op === 'div' || x.op === 'neg') return r(l);
+    return false;
+  }
+  if (x.k === 'fn') {
+    if (x.name === 'divide' || x.name === 'currency' || x.name === 'cydiv') return r(x.a[0]);
+    return !!x.strict && x.a.length > 0 && r(x.a[0]);
+  }
+  if (x.k === 'case') return x.w.every(([, v]) => r(v)) && r(x.e ?? { k: 'lit', v: null });
+  return false;
+}
+function ghostTruth(x, keyCol, neg = false) {
+  const blankLit = y => y?.k === 'lit' && y.v === null;
+  if (x.k === 'lit' && typeof x.v === 'boolean') return neg ? !x.v : x.v;
+  // ISBLANK of the column itself (of a constant: its own truth; of anything else: unknown, out).
+  if (x.k === 'fn' && x.name === 'isblank') {
+    const y = x.a[0];
+    if (y?.k === 'col') return !neg;
+    if (y?.k === 'lit') return (y.v === null) !== neg;
+    return false;
+  }
+  if (x.k !== 'op') return false;
+  // A comparison not of the column itself (of constants, of a measure): out.
+  if (!['and', 'or', 'not'].includes(x.op) && !x.a.some(y => y?.k === 'col')) return false;
+  if (x.op === 'not') return ghostTruth(x.a[0], keyCol, !neg);
+  if (x.op === 'and' || x.op === 'or') {
+    const [l, r] = x.a.map(y => ghostTruth(y, keyCol, neg));
+    return (x.op === 'and') !== neg ? l && r : l || r;
+  }
+  const blankTest = (x.op === 'eq' || x.op === 'eqs' || x.op === 'in') && x.a.slice(1).some(blankLit) || x.op === 'eq' && blankLit(x.a[0]);
+  if (blankTest) return !neg;
+  if (keyCol) return false;
+  if (x.op === 'eq' || x.op === 'eqs' || x.op === 'in') return neg;
+  if (x.op === 'ne') return !neg && !x.a.some(blankLit);
+  return false;
+}
 function member(left, right, rel, blanks) {
   const on = left.map((l, i) => (blanks ? P.same(right[i], l) : P.eq(right[i], l)));
   const x = P.exists(P.select(rel, P.and(on)));

@@ -1,0 +1,791 @@
+{
+ "ri-addcolumns-values-date": {
+  "hash": "b7423d93b34340e8d1e9d26f75cd9a3ad5c56ec5",
+  "columns": [
+   "date_dim[d_year]",
+   "[n]"
+  ],
+  "rows": [
+   [
+    2026,
+    28810
+   ],
+   [
+    2023,
+    28810
+   ],
+   [
+    2027,
+    28810
+   ],
+   [
+    2024,
+    28810
+   ],
+   [
+    2025,
+    28810
+   ],
+   [
+    2022,
+    28810
+   ]
+  ]
+ },
+ "ri-addcolumns-values-shipmode": {
+  "hash": "88239a16505add47a294c5a5ef9167f41fc8be0f",
+  "columns": [
+   "ship_mode[sm_type]",
+   "[n]"
+  ],
+  "rows": [
+   [
+    "LIBRARY",
+    14313
+   ],
+   [
+    "REGULAR",
+    14313
+   ],
+   [
+    "NEXT DAY",
+    14313
+   ],
+   [
+    "EXPRESS",
+    14313
+   ],
+   [
+    "OVERNIGHT",
+    14313
+   ],
+   [
+    "TWO DAY",
+    14313
+   ]
+  ]
+ },
+ "ri-distinctcount": {
+  "hash": "58d1472e3267fd1a3ce2e8229a13a5043ae46bf8",
+  "columns": [
+   "[fk]",
+   "[fk nb]",
+   "[years of sales]",
+   "[years crossfiltered]"
+  ],
+  "rows": [
+   [
+    1201,
+    1200,
+    6,
+    6
+   ]
+  ]
+ },
+ "ri-filter-all-years-in": {
+  "hash": "4a06f05cb6e7a5a1bd684542c02a2330affb8871",
+  "columns": [
+   "[n]"
+  ],
+  "rows": [
+   [
+    27608
+   ]
+  ]
+ },
+ "ri-filter-blank-count": {
+  "hash": "1e900d1e63b81fb40783b178e871dd9fb1629af7",
+  "columns": [
+   "[values ship blank]",
+   "[all ship blank]",
+   "[values date blank]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ "ri-filter-date-range": {
+  "hash": "cc9a920e0a5ab7937e01b68a65c7e3c4edac0ce1",
+  "columns": [
+   "[ge]",
+   "[lt]",
+   "[not lt]"
+  ],
+  "rows": [
+   [
+    16697,
+    10911,
+    16697
+   ]
+  ]
+ },
+ "ri-filter-eq": {
+  "hash": "dbe81a51bd228df880b7940fb1e0ed66c9fc7d9c",
+  "columns": [
+   "[n]"
+  ],
+  "rows": [
+   [
+    5658
+   ]
+  ]
+ },
+ "ri-filter-filter-all": {
+  "hash": "dd1095e16f53230d8aadd007af226f8dbc65b48f",
+  "columns": [
+   "[all]",
+   "[values]",
+   "[all true]"
+  ],
+  "rows": [
+   [
+    23152,
+    23152,
+    28810
+   ]
+  ]
+ },
+ "ri-filter-in-2": {
+  "hash": "e852b085cfc72858ebc1bd74303e17942f154108",
+  "columns": [
+   "[n]"
+  ],
+  "rows": [
+   [
+    11190
+   ]
+  ]
+ },
+ "ri-filter-in-5": {
+  "hash": "1c6a73c3aeb02eb8cb8184269dcfa7a975570000",
+  "columns": [
+   "[n]"
+  ],
+  "rows": [
+   [
+    21950
+   ]
+  ]
+ },
+ "ri-filter-isblank": {
+  "hash": "a35d2230139eb29177a5d51e1f8ea679690dda3d",
+  "columns": [
+   "[isblank]",
+   "[eq blank]",
+   "[in blank]",
+   "[not isblank]"
+  ],
+  "rows": [
+   [
+    1202,
+    1202,
+    1202,
+    27608
+   ]
+  ]
+ },
+ "ri-filter-key-neq": {
+  "hash": "49fc675eb8920e99216853828398aa53a8a2de4e",
+  "columns": [
+   "[n]",
+   "[min]"
+  ],
+  "rows": [
+   [
+    27608,
+    27608
+   ]
+  ]
+ },
+ "ri-filter-neq": {
+  "hash": "917c5c098270d52a6049bb436495b6331704bf02",
+  "columns": [
+   "[n]"
+  ],
+  "rows": [
+   [
+    23152
+   ]
+  ]
+ },
+ "ri-filter-neq-2": {
+  "hash": "76240a566d6c7d3b9c111deae315288c71f4476c",
+  "columns": [
+   "[n]"
+  ],
+  "rows": [
+   [
+    17347
+   ]
+  ]
+ },
+ "ri-filter-neq-3": {
+  "hash": "86c9e15dd6c63bff55a6a60cdd65e3630ef77d43",
+  "columns": [
+   "[n]"
+  ],
+  "rows": [
+   [
+    11962
+   ]
+  ]
+ },
+ "ri-filter-neq-4": {
+  "hash": "920ea6a6d0a58421604242d0074bf1ae1f1a0c99",
+  "columns": [
+   "[n]"
+  ],
+  "rows": [
+   [
+    6436
+   ]
+  ]
+ },
+ "ri-filter-shipmode-neq": {
+  "hash": "bcb034cf3a8968f84faa7ed301ee737fc09d01ea",
+  "columns": [
+   "[eq]",
+   "[neq]",
+   "[not in 3]",
+   "[in 3]"
+  ],
+  "rows": [
+   [
+    2850,
+    11463,
+    7166,
+    7083
+   ]
+  ]
+ },
+ "ri-filter-treatas": {
+  "hash": "03b4d39552a2b7e73f8331131468a3ca59b1a77d",
+  "columns": [
+   "[every]",
+   "[all but one]"
+  ],
+  "rows": [
+   [
+    27608,
+    21950
+   ]
+  ]
+ },
+ "ri-filter-values-as-filter": {
+  "hash": "c18224d9fc89e7e64394eaf2741da404677f898c",
+  "columns": [
+   "[values]",
+   "[all]",
+   "[keepfilters values]"
+  ],
+  "rows": [
+   [
+    28810,
+    28810,
+    28810
+   ]
+  ]
+ },
+ "ri-groupby-addmissing": {
+  "hash": "d61a2d09c615786c1c47dcfd3a03b5fa18fb920b",
+  "columns": [
+   "date_dim[d_year]",
+   "[n]",
+   "[one]"
+  ],
+  "rows": [
+   [
+    null,
+    1202,
+    1
+   ],
+   [
+    2026,
+    5174,
+    1
+   ],
+   [
+    2023,
+    5385,
+    1
+   ],
+   [
+    2027,
+    60,
+    1
+   ],
+   [
+    2024,
+    5658,
+    1
+   ],
+   [
+    2025,
+    5805,
+    1
+   ],
+   [
+    2022,
+    5526,
+    1
+   ]
+  ]
+ },
+ "ri-groupby-date": {
+  "hash": "b4afd2777fea0302165f5205870cad93c84f4b6f",
+  "columns": [
+   "date_dim[d_year]",
+   "[n]"
+  ],
+  "rows": [
+   [
+    null,
+    1202
+   ],
+   [
+    2026,
+    5174
+   ],
+   [
+    2023,
+    5385
+   ],
+   [
+    2027,
+    60
+   ],
+   [
+    2024,
+    5658
+   ],
+   [
+    2025,
+    5805
+   ],
+   [
+    2022,
+    5526
+   ]
+  ]
+ },
+ "ri-groupby-filtered": {
+  "hash": "33c40aa1334d4f75d902748823046dc3977e7e4a",
+  "columns": [
+   "date_dim[d_year]",
+   "[n]"
+  ],
+  "rows": [
+   [
+    null,
+    605
+   ],
+   [
+    2026,
+    5042
+   ],
+   [
+    2023,
+    5274
+   ],
+   [
+    2027,
+    56
+   ],
+   [
+    2024,
+    5528
+   ],
+   [
+    2025,
+    5663
+   ],
+   [
+    2022,
+    5386
+   ]
+  ]
+ },
+ "ri-groupby-filtered-neq": {
+  "hash": "085586ec58be5d2f2b87e99ae7225cb80d22ae28",
+  "columns": [
+   "date_dim[d_year]",
+   "[n]"
+  ],
+  "rows": [
+   [
+    null,
+    1077
+   ],
+   [
+    2026,
+    4133
+   ],
+   [
+    2023,
+    4286
+   ],
+   [
+    2027,
+    60
+   ],
+   [
+    2024,
+    4632
+   ],
+   [
+    2025,
+    4549
+   ],
+   [
+    2022,
+    4412
+   ]
+  ]
+ },
+ "ri-groupby-key": {
+  "hash": "580dd63f4e0ac6488617cac747a81271894930da",
+  "columns": [
+   "[groups]",
+   "[blank]"
+  ],
+  "rows": [
+   [
+    1201,
+    1202
+   ]
+  ]
+ },
+ "ri-groupby-shipmode": {
+  "hash": "9ce0be85f0d7bd4ef59c434fc1f6f52bd80e3f35",
+  "columns": [
+   "ship_mode[sm_type]",
+   "[n]"
+  ],
+  "rows": [
+   [
+    null,
+    83
+   ],
+   [
+    "LIBRARY",
+    2144
+   ],
+   [
+    "REGULAR",
+    2153
+   ],
+   [
+    "NEXT DAY",
+    2847
+   ],
+   [
+    "EXPRESS",
+    2850
+   ],
+   [
+    "OVERNIGHT",
+    2135
+   ],
+   [
+    "TWO DAY",
+    2101
+   ]
+  ]
+ },
+ "ri-groupby-two-dims": {
+  "hash": "bac1b046c7ccec8d8e44953faaeea50e53131ec2",
+  "columns": [
+   "date_dim[d_year]",
+   "store[s_state]",
+   "[n]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    597
+   ],
+   [
+    2026,
+    null,
+    132
+   ],
+   [
+    2023,
+    null,
+    111
+   ],
+   [
+    2027,
+    null,
+    4
+   ],
+   [
+    2024,
+    null,
+    130
+   ],
+   [
+    2025,
+    null,
+    142
+   ],
+   [
+    2022,
+    null,
+    140
+   ],
+   [
+    null,
+    "TN",
+    605
+   ],
+   [
+    2026,
+    "TN",
+    5042
+   ],
+   [
+    2023,
+    "TN",
+    5274
+   ],
+   [
+    2027,
+    "TN",
+    56
+   ],
+   [
+    2024,
+    "TN",
+    5528
+   ],
+   [
+    2025,
+    "TN",
+    5663
+   ],
+   [
+    2022,
+    "TN",
+    5386
+   ]
+  ]
+ },
+ "ri-related": {
+  "hash": "7a0f7660fbf6b97f62f05e8f7e2de83f119c7fe3",
+  "columns": [
+   "[related blank]",
+   "[related 2024]"
+  ],
+  "rows": [
+   [
+    1202,
+    5658
+   ]
+  ]
+ },
+ "ri-summarize-fact": {
+  "hash": "fa12ccb822df138533bfe0a9597b2042948e4f16",
+  "columns": [
+   "date_dim[d_year]",
+   "[n]"
+  ],
+  "rows": [
+   [
+    null,
+    1202
+   ],
+   [
+    2026,
+    5174
+   ],
+   [
+    2023,
+    5385
+   ],
+   [
+    2027,
+    60
+   ],
+   [
+    2024,
+    5658
+   ],
+   [
+    2025,
+    5805
+   ],
+   [
+    2022,
+    5526
+   ]
+  ]
+ },
+ "ri-totals": {
+  "hash": "7ff62ddd6a79d28b0680a0a14aafd9942790f1e7",
+  "columns": [
+   "[store rows]",
+   "[store null date]",
+   "[catalog rows]",
+   "[catalog null ship]"
+  ],
+  "rows": [
+   [
+    28810,
+    1202,
+    14313,
+    83
+   ]
+  ]
+ },
+ "ri-values-in-calculate": {
+  "hash": "ea3497dff4594503e8eebbe7f4183da9a9ebd508",
+  "columns": [
+   "[plain]",
+   "[item filtered]",
+   "[cross]"
+  ],
+  "rows": [
+   [
+    6,
+    6,
+    6
+   ]
+  ]
+ },
+ "ri-values-in-row-context": {
+  "hash": "b973f714c5ad3dcf47d3d59018d4054a683c3511",
+  "columns": [
+   "item[i_category]",
+   "[values ship]",
+   "[values date]",
+   "[all ship]"
+  ],
+  "rows": [
+   [
+    "Men",
+    6,
+    4,
+    6
+   ],
+   [
+    "Jewelry",
+    6,
+    4,
+    6
+   ],
+   [
+    "Children",
+    6,
+    4,
+    6
+   ],
+   [
+    "Books",
+    6,
+    4,
+    6
+   ],
+   [
+    "Home",
+    6,
+    4,
+    6
+   ],
+   [
+    "Sports",
+    6,
+    4,
+    6
+   ],
+   [
+    "Electronics",
+    6,
+    4,
+    6
+   ],
+   [
+    "Music",
+    6,
+    4,
+    6
+   ],
+   [
+    "Women",
+    6,
+    4,
+    6
+   ],
+   [
+    "Shoes",
+    6,
+    4,
+    6
+   ],
+   [
+    null,
+    6,
+    4,
+    6
+   ]
+  ]
+ },
+ "ri-values-table-top": {
+  "hash": "23037d0c0cf67f673f8197b06b1e153d45ab1322",
+  "columns": [
+   "[values date]",
+   "[all date]",
+   "[rows date]",
+   "[values ship]",
+   "[all ship]"
+  ],
+  "rows": [
+   [
+    2191,
+    2191,
+    2191,
+    20,
+    20
+   ]
+  ]
+ },
+ "ri-values-top-date": {
+  "hash": "d57373748e5d2c1b883a15a55b3ea29970523d56",
+  "columns": [
+   "[values]",
+   "[all]",
+   "[distinct]",
+   "[allnoblank]"
+  ],
+  "rows": [
+   [
+    4,
+    4,
+    4,
+    4
+   ]
+  ]
+ },
+ "ri-values-top-shipmode": {
+  "hash": "18a9ce9903ac30fb10ee4cefa459302587754a40",
+  "columns": [
+   "[values]",
+   "[all]",
+   "[distinct]",
+   "[key]"
+  ],
+  "rows": [
+   [
+    6,
+    6,
+    6,
+    20
+   ]
+  ]
+ }
+}

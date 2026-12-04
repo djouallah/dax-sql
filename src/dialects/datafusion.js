@@ -11,6 +11,7 @@
 import { PostgresDialect, KEEP_UPPER } from './postgres.js';
 import { POLARS_MATH, polarsMath } from './polars-math.js';
 import { textKey, textMinMax } from './text-key.js';
+import { financialSQL, INLINE_FINANCIAL } from './duckdb-financial.js';
 
 const UNITS = { day: 'DAY', week: 'WEEK', month: 'MONTH', quarter: 'QUARTER', year: 'YEAR', hour: 'HOUR', minute: 'MINUTE', second: 'SECOND' };
 const unit = u => UNITS[String(u).replace(/'/g, '').toLowerCase()] ?? String(u).replace(/'/g, '').toUpperCase();
@@ -28,6 +29,8 @@ export class DataFusionDialect extends PostgresDialect {
   // DAX's functions the plan writes from its common operators (functions/statistical.js).
   // DAX's math functions as Polars writes them (polars-math.js), in DataFusion's operators.
   daxFns = new Set(['GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX', ...POLARS_MATH]);
+  // The financial functions of closed forms (duckdb-financial.js, inlined).
+  financialFns = INLINE_FINANCIAL;
   // Text as Power BI compares it equal: its ASCII letters upper, the others as they are.
   asciiUpper(sql, v) { return typeof v === 'string' ? this.str(v.replace(/[a-z]+/g, m => m.toUpperCase())) : `translate(${sql}, 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')`; }
 
@@ -48,6 +51,14 @@ export class DataFusionDialect extends PostgresDialect {
     return super.cast(sql, t, from);
   }
 
+  // A DAX error: its message of a column of the row (an empty text of its condition after it), not
+  // a constant. DataFusion 56 evaluates a CASE's THEN on an empty batch (case.rs expr_or_expr: no
+  // row false, "all true"), a constant there as one value, which the failing cast raises: an error
+  // a branch no row takes raised (measures-average-mw-at-hour, fuzz-0037).
+  err(msg, t = 'double', when) {
+    return super.err(`(${msg} || left(CAST(${when ?? 'random() < 2'} AS VARCHAR), 0))`, t, when);
+  }
+
   // generate_series takes constants only: bounds of a row (CALENDARAUTO's) the steps of a series
   // of constants (SERIES_STEPS at most) that the bounds keep.
   series(start, end, step, t) {
@@ -65,7 +76,7 @@ export class DataFusionDialect extends PostgresDialect {
 
   fn(name, a, nodes = []) {
     const [x, y, z] = a;
-    if (name.startsWith('dax_')) { const m = polarsMath(name, a, { ops: true, ref: true }); if (m != null) return m; }
+    if (name.startsWith('dax_')) { const m = polarsMath(name, a, { ops: true, ref: true }) ?? financialSQL(name, a, nodes, { inline: true }); if (m != null) return m; }
     switch (name) {
       case 'log10': return `log10(${x})`;
       // (postgres.js: the characters whose upper case is more than one kept out, by translate.)

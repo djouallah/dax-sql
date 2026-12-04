@@ -264,11 +264,12 @@ kbd { font: 11px var(--mono); border: 1px solid var(--line-2); border-bottom-wid
 .cmpbtn.on { color: var(--ink); border-color: var(--k-ctx); box-shadow: 0 0 16px -6px var(--k-ctx); }
 .rail .pulse { animation: pulse .7s ease both; animation-delay: calc(var(--i) * 70ms); }
 @keyframes pulse { 0% { opacity: .25; transform: translateY(4px); } 60% { box-shadow: 0 0 22px -4px var(--k-dax); } 100% { opacity: 1; transform: none; } }
-.howpane { display: grid; grid-template-rows: auto auto 1fr; gap: 8px; min-height: 0; padding: 14px 16px; position: relative; }
+.howpane { display: grid; grid-template-rows: auto auto 1fr; grid-template-columns: minmax(0, 1fr); gap: 8px; min-height: 0; padding: 14px 16px; position: relative; }
 #how-rec { color: var(--crit); }
 #how.recording .howbar > *, #how.recording #how-fs, #how.recording #how-play, #how.recording #how-fit { visibility: hidden; }
 #how.recording .gh::after { display: none; }
 #how.recording .rail button { cursor: default; }
+#how.recording pre, #how.recording pre code { white-space: pre-wrap; overflow-x: hidden; }
 .howcard { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 40px; text-align: center; pointer-events: none;
   font-size: clamp(22px, 3vw, 38px); font-weight: 650; color: var(--ink); border-radius: inherit;
   background: color-mix(in srgb, var(--page) 86%, transparent); opacity: 0; transition: opacity .5s; }
@@ -284,7 +285,7 @@ kbd { font: 11px var(--mono); border: 1px solid var(--line-2); border-bottom-wid
 .howtools .passes code.hot { color: var(--k-sql); box-shadow: inset 0 0 0 1px var(--k-sql); }
 .lg { display: flex; gap: 5px; align-items: center; font-size: 11.5px; color: var(--muted); }
 .lg i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-left: 6px; background: var(--fc); }
-.howbody { min-height: 0; position: relative; }
+.howbody { min-height: 0; min-width: 0; position: relative; }
 .gbox, .gh { height: 100%; }
 .gh { border: 1px solid var(--line); border-radius: 12px; background: radial-gradient(circle at 1px 1px, var(--line) 1px, transparent 0) 0 0 / 18px 18px, var(--sunken); overflow: hidden; position: relative; }
 .gh > p { padding: 14px; }

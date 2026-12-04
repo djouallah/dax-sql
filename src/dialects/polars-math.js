@@ -9,7 +9,7 @@ const LANCZOS = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 77
 const lgamma = x => `(0.91893853320467274 + ((${x}) - 0.5) * LN((${x}) + 6.5) - ((${x}) + 6.5) + LN(${LANCZOS[0]}${LANCZOS.slice(1).map((c, i) => ` + ${c} / ((${x}) - 1 + ${i + 1})`).join('')}))`;
 
 export const POLARS_MATH = new Set(['SIN', 'COS', 'TAN', 'ASIN', 'ACOS', 'ATAN', 'COT', 'ACOT', 'SINH', 'COSH', 'TANH',
-  'ASINH', 'ACOSH', 'ATANH', 'COTH', 'ACOTH', 'DEGREES', 'RADIANS', 'SQRTPI', 'BITAND', 'BITOR', 'BITXOR', 'UNICHAR', 'YEARFRAC', 'COMBIN', 'COMBINA', 'PERMUT']);
+  'ASINH', 'ACOSH', 'ATANH', 'COTH', 'ACOTH', 'DEGREES', 'RADIANS', 'SQRTPI', 'BITAND', 'BITOR', 'BITXOR', 'UNICHAR', 'YEARFRAC', 'COMBIN', 'COMBINA', 'PERMUT', 'TIMEVALUE']);
 
 export function polarsMath(name, [x, y, z]) {
   const f = name.slice(4), v = d(x);
@@ -27,6 +27,21 @@ export function polarsMath(name, [x, y, z]) {
     case 'acoth': return `(0.5 * LN((${v} + 1) / (${v} - 1)))`;
     case 'sqrtpi': return `SQRT(PI() * ${v})`;
     case 'unichar': return `CHR(CAST(${x} AS INTEGER))`;
+    // A time of day (13:30, 3 PM, 1:30 PM, 0:00:01), or a date and time's, on day zero; a date
+    // alone midnight; none where the text is none (24:00) or has a fraction of a second.
+    case 'timevalue': {
+      const t = `TRIM(CAST(${x} AS TEXT))`;
+      const R = "^(?:.*[ T])?([0-9]{1,2})(?::([0-9]{2})(?::([0-9]{2}))?)? ?([AaPp][Mm])?$";
+      const g = k => `regexp_replace(${t}, '${R}', '\\${k}')`;
+      const h = `TRY_CAST(${g(1)} AS INTEGER)`, ap = `UPPER(${g(4)})`;
+      const mi = `COALESCE(NULLIF(${g(2)}, ''), '00')`, sec = `COALESCE(NULLIF(${g(3)}, ''), '00')`;
+      const hour = `CASE WHEN ${ap} = 'PM' THEN ${h} % 12 + 12 WHEN ${ap} = 'AM' THEN ${h} % 12 ELSE ${h} END`;
+      const ok = `regexp_like(${t}, '${R}') AND (${g(2)} <> '' OR ${ap} <> '') AND CASE WHEN ${ap} = '' THEN ${h} < 24 ELSE ${h} BETWEEN 1 AND 12 END
+        AND TRY_CAST(${mi} AS INTEGER) < 60 AND TRY_CAST(${sec} AS INTEGER) < 60`;
+      const two = v => `CASE WHEN ${v} < 10 THEN '0' ELSE '' END || CAST(${v} AS TEXT)`;
+      return `CASE WHEN ${ok} THEN TRY_CAST('1899-12-30 ' || ${two(hour)} || ':' || ${mi} || ':' || ${sec} AS TIMESTAMP)
+        WHEN NOT regexp_like(${t}, '[:.]') AND TRY_CAST(${t} AS TIMESTAMP) IS NOT NULL THEN TIMESTAMP '1899-12-30 00:00:00' END`;
+    }
     // A number rounded to a whole one (Power BI: BITAND(5.7, 3) is 2).
     case 'bitand': return `BIT_AND(${whole(x)}, ${whole(y)})`;
     case 'bitor': return `BIT_OR(${whole(x)}, ${whole(y)})`;

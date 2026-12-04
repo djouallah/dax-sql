@@ -16,6 +16,10 @@ on:
         description: "SQL to run on both before the repros"
         type: string
         default: ""
+      only:
+        description: "Only the repros whose file name matches this regex"
+        type: string
+        default: ""
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -56,6 +60,7 @@ jobs:
         if: always()
         env:
           SQL: ${{ inputs.sql }}
+          ONLY: ${{ inputs.only }}
         run: |
           df=datafusion/target/release-nonlto/datafusion-cli
           dd="$RUNNER_TEMP/duckdb/duckdb"
@@ -64,10 +69,11 @@ jobs:
           files+=(conformance/engines/dax-sql-datafusion/repros/*.sql)
           for f in "${files[@]}"; do
             [ -f "$f" ] || continue
+            if [ -n "$ONLY" ] && ! basename "$f" | grep -qE "$ONLY"; then continue; fi
             {
               echo "### $(basename "$f")"; echo '```sql'; cat "$f"; echo '```'
               # timeout ends a run with nothing written: said so (exit 124).
-              echo "DataFusion:"; echo '```'; s=0; timeout 120 "$df" -f "$f" > "$RUNNER_TEMP/out.txt" 2>&1 || s=$?; head -80 "$RUNNER_TEMP/out.txt"; if [ $s = 124 ]; then echo "TIMEOUT: no answer in 120 s"; fi; echo '```'
+              echo "DataFusion:"; echo '```'; s=0; timeout 120 "$df" -f "$f" > "$RUNNER_TEMP/out.txt" 2>&1 || s=$?; head -80 "$RUNNER_TEMP/out.txt"; echo "(each statement's time: $(grep -oE 'Elapsed [0-9.]+ seconds' "$RUNNER_TEMP/out.txt" | grep -oE '[0-9.]+' | paste -sd ' ') s)"; if [ $s = 124 ]; then echo "TIMEOUT: no answer in 120 s"; fi; echo '```'
               echo "DuckDB:"; echo '```'; s=0; timeout 120 "$dd" -no-agent -c ".read $f" > "$RUNNER_TEMP/out.txt" 2>&1 || s=$?; head -80 "$RUNNER_TEMP/out.txt"; if [ $s = 124 ]; then echo "TIMEOUT: no answer in 120 s"; fi; echo '```'
             } | tee -a "$GITHUB_STEP_SUMMARY"
           done

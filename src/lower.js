@@ -1019,6 +1019,14 @@ export class Lowerer {
           return sb.render().rel;
         });
         z.where.push(P.or([P.not(blankKeys), P.exists(real), dep.length ? some(dep) : P.FALSE]));
+        // In the ghost's group, an expression none of whose aggregates reads rows that reach T is
+        // blank (Power BI's query of it is not grouped by T, and T's values hold no ghost:
+        // tpcdssf fuzz3-0085, fuzz2-0144).
+        const away = all.filter(i => !readsRowsOf(L.items[i].expr, X => X === t || this.model.expand(X, this.model.state(null), null).has(t.name)));
+        if (away.length) {
+          const ghost = P.and([blankKeys, P.not(P.exists(real))]), outs = z.outList().map(o => o.expr);
+          z.setOut(x.cols, outs.map((e, j) => (away.includes(j - n0) ? when([[ghost, ir.lit(null, e.t)]], e, e.t) : e)));
+        }
       }
       r = z.render();
     }
@@ -2363,6 +2371,21 @@ const hasCase = x => {
   if (x.k === 'agg') return hasCase(x.arg);
   return false;
 };
+// Whether an aggregate in x (its filters' too) reads a table that reaches T (reaches).
+function readsRowsOf(x, reaches, seen = new Set()) {
+  if (!x || typeof x !== 'object' || seen.has(x)) return false;
+  seen.add(x);
+  if (x.k === 'agg') {
+    let sc = x.src;
+    while (sc && sc.k !== 'scan' && sc.src) sc = sc.src;
+    if (sc?.k === 'scan' && sc.base && reaches(sc.base)) return true;
+  }
+  for (const [k, v] of Object.entries(x)) {
+    if (k === 'table' || k === 'base' || k === 'lineage') continue;
+    if (Array.isArray(v) ? v.some(y => readsRowsOf(y, reaches, seen)) : readsRowsOf(v, reaches, seen)) return true;
+  }
+  return false;
+}
 function blankWithoutRows(x, t, reaches) {
   if (!x) return false;
   const r = y => blankWithoutRows(y, t, reaches);

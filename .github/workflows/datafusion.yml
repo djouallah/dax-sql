@@ -91,4 +91,5 @@ jobs:
             ${{ runner.temp }}/run.txt
             ${{ runner.temp }}/times.json
             ${{ runner.temp }}/debug
+            conformance/engines/dax-sql-datafusion/rust/Cargo.lock
           if-no-files-found: ignore

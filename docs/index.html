@@ -264,7 +264,15 @@ kbd { font: 11px var(--mono); border: 1px solid var(--line-2); border-bottom-wid
 .cmpbtn.on { color: var(--ink); border-color: var(--k-ctx); box-shadow: 0 0 16px -6px var(--k-ctx); }
 .rail .pulse { animation: pulse .7s ease both; animation-delay: calc(var(--i) * 70ms); }
 @keyframes pulse { 0% { opacity: .25; transform: translateY(4px); } 60% { box-shadow: 0 0 22px -4px var(--k-dax); } 100% { opacity: 1; transform: none; } }
-.howpane { display: grid; grid-template-rows: auto auto 1fr; gap: 8px; min-height: 0; padding: 14px 16px; }
+.howpane { display: grid; grid-template-rows: auto auto 1fr; gap: 8px; min-height: 0; padding: 14px 16px; position: relative; }
+#how-rec { color: var(--crit); }
+#how.recording .howbar > *, #how.recording #how-fs, #how.recording #how-play, #how.recording #how-fit { visibility: hidden; }
+#how.recording .gh::after { display: none; }
+#how.recording .rail button { cursor: default; }
+.howcard { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 40px; text-align: center; pointer-events: none;
+  font-size: clamp(22px, 3vw, 38px); font-weight: 650; color: var(--ink); border-radius: inherit;
+  background: color-mix(in srgb, var(--page) 86%, transparent); opacity: 0; transition: opacity .5s; }
+.howcard.on { opacity: 1; }
 .howhead { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
 .howhead h3 { font-size: 16px; }
 .howpane:fullscreen { border-radius: 0; border: 0; padding: 14px 20px; background: var(--page); }
@@ -434,6 +442,7 @@ svg.pgx.grab { cursor: grabbing; }
   <div class="howbar">
     <select id="how-ex" aria-label="Query"></select>
     <button class="btn run" type="button" id="how-watch">&#9654; Watch it compile</button>
+    <button class="btn" type="button" id="how-rec" title="Records a tour, a simple aggregate then a measure that changes the filter through every stage, and downloads it as MP4 (WebM in Firefox). Share this tab when asked; press F first for a full-screen video. A click or a key stops it.">&#9679; Record video</button>
     <button class="btn" type="button" id="how-open">Open in playground</button>
     <button class="btn cmpbtn" type="button" id="how-cmp">&#8644; Compare correlated and unnested</button>
     <span class="sub howsub" title="One query through the compiler, in this tab. Every graph below is the compiler's own output for it.">Every graph: the compiler's own output, in this tab.</span>
@@ -443,6 +452,7 @@ svg.pgx.grab { cursor: grabbing; }
     <div class="howhead"><h3 id="how-h"></h3><div class="howtools"><div class="howtools" id="how-tools"></div><button class="btn" type="button" id="how-fs" title="Full screen (F)">&#x26F6; Full screen</button></div></div>
     <p class="sub" id="how-cap"></p>
     <div class="howbody" id="how-body"></div>
+    <div class="howcard" id="how-card" aria-live="polite"></div>
   </div>
 </section>
 

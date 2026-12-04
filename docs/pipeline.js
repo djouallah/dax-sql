@@ -204,6 +204,9 @@ async function passes(b, my, head, tools, body, legend, fitBtn, graphBox, err) {
       btn.onclick = play;
     }
     if (st.playing === run) st.playing = null;
+    const done = st.onReplay;
+    st.onReplay = null;
+    done?.();
   };
   $('#how-play').onclick = play;
 }
@@ -212,10 +215,93 @@ function select(q) {
   st.q = q;
   st.data = analyse(q);
   rail();
-  pane();
+  const shown = pane();
   // The rail lights up, stage after stage.
   const nodes = [...document.querySelectorAll('#how-rail .rn, #how-rail .rd, #how-rail .rp')];
   nodes.forEach((x, i) => { x.style.setProperty('--i', i); x.classList.remove('pulse'); void x.getBoundingClientRect(); x.classList.add('pulse'); });
+  return shown;
+}
+
+// The tour: a simple aggregate, then a measure that changes the filter through the whole pipeline,
+// passes and all. It stops at the first click or key (run.stopped).
+const TOUR = [
+  { card: 'A simple aggregate', q: 'Sales by year', steps: [['query', 3000], ['parse', 3000], ['lowered', 3500], ['correlated', 3000], ['sql', 3500, { dialect: 'duckdb' }]] },
+  { card: 'A measure that changes the filter: correlated, then unnested', q: 'Measures that change the filter',
+    steps: [['query', 3500], ['parse', 3000], ['lowered', 3500], ['correlated', 3000], ['unnested', 2500, { replay: true }], ['compare', 5000],
+      ['substrait', 3500, { branch: 'unnested', subView: 'graph' }], ...DIALECTS.map(([d]) => ['sql', 2500, { dialect: d }])] },
+];
+
+async function tour(run) {
+  const pick = $('#how-ex'), card = $('#how-card');
+  const wait = ms => new Promise(r => { const t = setTimeout(r, ms); run.wake = () => { clearTimeout(t); r(); }; });
+  for (const part of TOUR) {
+    if (run.stopped) return;
+    const k = ctx.examples.findIndex(([name]) => name === part.q);
+    if (k < 0) continue;
+    pick.value = String(k);
+    card.textContent = part.card; card.classList.add('on');
+    st.stage = part.steps[0][0];
+    await select(ctx.examples[k][1]);
+    await wait(2200);
+    card.classList.remove('on');
+    for (const [i, [stage, ms, extra = {}]] of part.steps.entries()) {
+      if (run.stopped) return;
+      const { replay, ...rest } = extra;
+      Object.assign(st, rest, { stage });
+      let replayed = null;
+      if (replay) { st.autoplay = true; replayed = new Promise(r => { st.onReplay = r; run.wake = r; }); }
+      rail();
+      if (i) await pane(); // the first stage, select() has drawn
+      if (replayed && st.autoplay) { st.autoplay = false; st.onReplay = null; replayed = null; } // no plan to replay
+      if (replayed) await replayed;
+      await wait(ms);
+    }
+  }
+}
+
+// Record: the tab shared, cut to the animation (Chrome, Edge: Region Capture), the tour played,
+// and the video downloaded: MP4 where the browser writes it (Chrome, Edge, Safari), else WebM.
+async function record() {
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: false, preferCurrentTab: true, selfBrowserSurface: 'include' });
+  } catch { return; }
+  const [track] = stream.getVideoTracks();
+  const how = $('#how');
+  try {
+    if (window.CropTarget && track.cropTo) await track.cropTo(await CropTarget.fromElement(document.fullscreenElement ?? how));
+  } catch { /* another tab or window shared: recorded whole */ }
+  const type = ['video/mp4;codecs=avc1.640028', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)) ?? '';
+  const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 8_000_000 });
+  const chunks = [];
+  rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  const run = { stopped: false, wake: null };
+  const stop = () => { if (run.stopped) return; run.stopped = true; run.wake?.(); };
+  const onKey = e => { if (e.key !== 'F' && e.key !== 'f') stop(); };
+  track.addEventListener('ended', stop);
+  how.classList.add('recording');
+  await new Promise(r => setTimeout(r, 600));
+  how.addEventListener('pointerdown', stop, true);
+  document.addEventListener('keydown', onKey, true);
+  const finished = new Promise(r => { rec.onstop = r; });
+  rec.start(1000);
+  try { await tour(run); } finally {
+    await new Promise(r => setTimeout(r, 400));
+    rec.stop();
+    await finished;
+    stream.getTracks().forEach(t => t.stop());
+    how.removeEventListener('pointerdown', stop, true);
+    document.removeEventListener('keydown', onKey, true);
+    how.classList.remove('recording');
+    $('#how-card').classList.remove('on');
+    st.onReplay = null;
+    const blob = new Blob(chunks, { type: rec.mimeType || type });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `dax-sql-how-it-compiles.${/mp4/.test(blob.type) ? 'mp4' : 'webm'}`;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+  }
 }
 
 export function showHow(c) {
@@ -245,6 +331,8 @@ export function showHow(c) {
   $('#how-cmp').addEventListener('click', () => { st.stage = 'compare'; rail(); pane(); });
   // The unnested branch is where the passes change the most: the applies taken apart, then folded.
   $('#how-watch').addEventListener('click', () => { st.stage = 'unnested'; st.autoplay = true; rail(); pane(); });
+  if (navigator.mediaDevices?.getDisplayMedia && window.MediaRecorder) $('#how-rec').addEventListener('click', record);
+  else $('#how-rec').hidden = true;
   $('#how-rail').addEventListener('click', e => {
     const b = e.target.closest('button[data-s]');
     if (!b) return;

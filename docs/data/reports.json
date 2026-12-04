@@ -1,6 +1,6 @@
 {
  "reporter": "djouallah",
- "updated": "2026-12-03T21:07:25Z",
+ "updated": "2026-12-04T11:24:12Z",
  "items": [
   {
    "engine": "Polars",
@@ -131,8 +131,8 @@
    "title": "SQL: a correlated EXISTS in a derived table of a subquery or in a LATERAL fails",
    "author": "djouallah",
    "opened": "2026-11-24",
-   "closed": null,
-   "state": "open"
+   "closed": "2026-12-04",
+   "state": "fixed"
   },
   {
    "engine": "Polars",
@@ -142,8 +142,8 @@
    "title": "SQL: an unqualified outer column is not found in a correlated subquery's derived table",
    "author": "djouallah",
    "opened": "2026-11-24",
-   "closed": null,
-   "state": "open"
+   "closed": "2026-12-04",
+   "state": "fixed"
   },
   {
    "engine": "Polars",
@@ -208,8 +208,8 @@
    "title": "SQL: a LATERAL subquery with LIMIT no longer sees the outer row (\"unable to find column\")",
    "author": "djouallah",
    "opened": "2026-11-28",
-   "closed": null,
-   "state": "open"
+   "closed": "2026-12-04",
+   "state": "fixed"
   },
   {
    "engine": "Polars",
@@ -230,8 +230,8 @@
    "title": "SQL: `generate_series` in FROM cannot read the row before it (`FROM t, generate_series(1, t.a)`, or with LATERAL)",
    "author": "djouallah",
    "opened": "2026-11-28",
-   "closed": null,
-   "state": "open"
+   "closed": "2026-12-04",
+   "state": "fixed"
   },
   {
    "engine": "Polars",
@@ -351,6 +351,28 @@
    "title": "SQL: `factorial(n)` fails for n > 33 (\"out of range\"); PostgreSQL returns a numeric (factorial(170) ≈ 7.26e306)",
    "author": "djouallah",
    "opened": "2026-12-03",
+   "closed": null,
+   "state": "open"
+  },
+  {
+   "engine": "Polars",
+   "id": "pola-rs/polars#31372",
+   "kind": "issue",
+   "url": "https://github.com/pola-rs/polars/issues/31372",
+   "title": "SQL: a correlated subquery cannot read the outer row through nested derived tables, a UNION ALL, or a LATERAL (\"unable to find column\")",
+   "author": "djouallah",
+   "opened": "2026-12-04",
+   "closed": null,
+   "state": "open"
+  },
+  {
+   "engine": "Polars",
+   "id": "pola-rs/polars#31373",
+   "kind": "issue",
+   "url": "https://github.com/pola-rs/polars/issues/31373",
+   "title": "SQL: a correlated EXISTS inside another correlated EXISTS is refused (\"not currently supported in this position\")",
+   "author": "djouallah",
+   "opened": "2026-12-04",
    "closed": null,
    "state": "open"
   },

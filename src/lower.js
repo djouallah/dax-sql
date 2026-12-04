@@ -1027,6 +1027,7 @@ export class Lowerer {
       const some = idx => P.or(idx.map(i => P.notNull(z.res.col(n0 + i))));
       const all = L.items.map((it, i) => (it.ignore ? -1 : i)).filter(i => i >= 0);
       z.where.push(some(all));
+      let blanked = false;
       // The ghost member's group (ghostRow): there by the expressions that read a table whose
       // rows reach the ghost (its many sides'), not by one that does not (an archive's count by
       // store: tpcdssf fuzz2-0079), unless the table has a row of those blanks of its own.
@@ -1057,12 +1058,19 @@ export class Lowerer {
         const reach = this.reachesFn(t), fact = X => this.model.expand(X, this.model.state(null), null).size > 1;
         const away = all.filter(i => feOnly(L.items[i].expr, fact) || !readsRowsOf(L.items[i].expr, reach));
         if (away.length) {
+          blanked = true;
           const ghost = P.and([blankKeys, P.not(P.exists(real))]), outs = z.outList().map(o => o.expr);
           z.setOut(cols, outs.map((e, j) => (away.includes(j - n0) ? when([[ghost, ir.lit(null, e.t)]], e, e.t) : e)));
         }
       }
       if (extras.length) z.setOut(x.cols, z.outList().map(o => o.expr).slice(0, x.cols.length));
       r = z.render();
+      // A ghost's group whose expressions all came out blank there is not one (fuzz2-0057).
+      if (blanked) {
+        const w = this.fromRendered(r, x.cols);
+        w.where.push(P.or(all.map(i => P.notNull(w.res.col(n0 + i)))));
+        r = w.render();
+      }
     }
     return this.exact(r);
   }
@@ -2488,7 +2496,7 @@ function blankWithoutRows(x, t, reaches, loose = false, keys = null) {
     return false;
   }
   if (x.k === 'fn') {
-    if (x.name === 'divide' || x.name === 'currency' || x.name === 'cydiv') return r(x.a[0]);
+    if (x.name === 'divide' || x.name === 'currency' || x.name === 'cydiv' || x.name === 'cydivide') return r(x.a[0]);
     return !!x.strict && x.a.length > 0 && r(x.a[0]);
   }
   if (x.k === 'case') return x.w.every(([, v]) => r(v)) && r(x.e ?? { k: 'lit', v: null });

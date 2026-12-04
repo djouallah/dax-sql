@@ -6,7 +6,7 @@
 // IS NOT DISTINCT FROM.
 import { Dialect } from './base.js';
 import { semantic } from '../errors.js';
-import { formatNumber, formatDate, generalNumber, generalDate, dateSerial, serialDate, e14 } from './postgres-format.js';
+import { generalNumber, generalDate, dateSerial, serialDate, e14 } from './postgres-format.js';
 
 const UNIT_SQL = { day: 'DAY', week: 'WEEK', month: 'MONTH', quarter: 'QUARTER', year: 'YEAR', hour: 'HOUR', minute: 'MINUTE', second: 'SECOND' };
 const fl = x => `CAST(${x} AS DOUBLE PRECISION)`;
@@ -191,8 +191,6 @@ export class PostgresDialect extends Dialect {
       case 'pathitemreverse': return this.bind([x], x => `CASE WHEN ${y} >= 1 THEN (string_to_array(NULLIF(${x}, ''), '|'))[cardinality(string_to_array(NULLIF(${x}, ''), '|')) + 1 - CAST(${y} AS INTEGER)] END`);
       case 'pathcontains': return `COALESCE(${y} = ANY(string_to_array(NULLIF(${x}, ''), '|')), FALSE)`;
       case 'combinevalues': return `concat_ws(${x}, ${a.slice(1).map((v, i) => `COALESCE(${nodes[i + 1] ? this.text(v, nodes[i + 1].t) : `CAST(${v} AS TEXT)`}, '')`).join(', ')})`;
-      case 'format_date': return formatDate(x, JSON.parse(nodes[1].v));
-      case 'format_number': return formatNumber(x, JSON.parse(nodes[1].v), nodes[0].t);
       case 'date_serial': return dateSerial(x);
       case 'serial_date': return serialDate(x);
       // dates

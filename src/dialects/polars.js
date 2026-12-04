@@ -38,7 +38,7 @@ const months = (x, k) => (k === 0 ? x : `(${x} ${k > 0 ? '+' : '-'} INTERVAL '${
 export class PolarsDialect extends PostgresDialect {
   name = 'polars';
   // DAX's functions the plan writes from its common operators (functions/statistical.js).
-  daxFns = new Set(['GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX', ...POLARS_MATH]);
+  daxFns = new Set(['GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX', 'FORMAT LOCALE', ...POLARS_MATH]);
   // The financial functions of closed forms (duckdb-financial.js, inlined: no LATERAL).
   financialFns = INLINE_FINANCIAL;
   // Text as Power BI compares it equal (whatever the case of an ASCII letter, but é is no É): a key

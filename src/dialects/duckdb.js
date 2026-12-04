@@ -28,7 +28,7 @@ const enUsDate = last => `CASE WHEN regexp_full_match(dax_d, '[0-9]{1,2}/[0-9]{1
 export class DuckDBDialect extends Dialect {
   name = 'duckdb';
   // The plan's defined functions DuckDB has its own of (FORMAT's, UNICODE: unicode()).
-  nativeFns = new Set(['format_number', 'format_date', 'unicode', 'exact', 'parse_datetime']);
+  nativeFns = new Set(['format_number', 'format_date', 'dax_format_number', 'dax_format_date', 'unicode', 'exact', 'parse_datetime']);
   // The financial functions (duckdb-financial.js).
   financialFns = true;
   materialized = 'MATERIALIZED ';

@@ -36,7 +36,7 @@ export class TSqlDialect extends Dialect {
   // The plan's functions defined as standard ones that T-SQL writes with its own: FORMAT (the
   // definition, many values each read several times, is past Fabric's expression limit, which
   // merges the projections that read each once).
-  nativeFns = new Set(['format_number', 'format_date', 'unicode', 'exact', 'general_number', 'replace_nth', 'parse_datetime']);
+  nativeFns = new Set(['format_number', 'format_date', 'dax_format_number', 'dax_format_date', 'unicode', 'exact', 'general_number', 'replace_nth', 'parse_datetime']);
   // The financial functions (tsql-financial.js).
   financialFns = true;
   // DAX's functions past the common plan it writes (Compiler.writes): its dax_* functions

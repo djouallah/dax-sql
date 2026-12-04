@@ -28,7 +28,7 @@ export class DataFusionDialect extends PostgresDialect {
   name = 'datafusion';
   // DAX's functions the plan writes from its common operators (functions/statistical.js).
   // DAX's math functions as Polars writes them (polars-math.js), in DataFusion's operators.
-  daxFns = new Set(['GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX', ...POLARS_MATH]);
+  daxFns = new Set(['GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX', 'FORMAT LOCALE', ...POLARS_MATH]);
   // The financial functions of closed forms (duckdb-financial.js, inlined).
   financialFns = INLINE_FINANCIAL;
   // Text as Power BI compares it equal: its ASCII letters upper, the others as they are.

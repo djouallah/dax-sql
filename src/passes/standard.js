@@ -12,6 +12,7 @@ import { mapKids, mapScalars } from './decorrelate.js';
 import { clone } from './clone.js';
 import { definitions, refsIn } from './text.js';
 import { financialArgs } from '../functions/financial.js';
+import { cultureNamed } from '../format.js';
 
 // A value a definition reads more than once (text.js): bound, a column of a projection below the
 // relation whose scalars read it (one projection for each depth of them); where no relation is
@@ -628,7 +629,7 @@ function weeknum(d, type) {
 function fn(x) {
   if (x.name === 'iferror' || x.name === 'iserror') return tryOf(x);
   const a = x.a.map(v => L(v));
-  if (x.name.startsWith('dax_')) {
+  if (x.name.startsWith('dax_') && x.name !== 'dax_format_number' && x.name !== 'dax_format_date') {
     const v = call(x.name, a, x.t, x.nn), bad = DOMAIN[x.name]?.(a[0]);
     if (bad) return domainError(x.name.slice(4).toUpperCase(), bad, v, x.t);
     // A financial or statistical function's arguments it has no answer for (each dialect's
@@ -876,6 +877,9 @@ function fn(x) {
     // (Its name and arguments kept beside: an engine with a FORMAT of its own may write that.)
     case 'format_number': return P.defined('format_number', a, DEF.formatNumber(a[0], JSON.parse(x.a[1].v), x.a[0].t));
     case 'format_date': return P.defined('format_date', a, DEF.formatDate(a[0], JSON.parse(x.a[1].v)));
+    // In a culture (its name, the third argument): its separators, its dates' patterns and names.
+    case 'dax_format_number': return P.defined('dax_format_number', a, DEF.formatNumber(a[0], JSON.parse(x.a[1].v), x.a[0].t, cultureNamed(x.a[2].v)));
+    case 'dax_format_date': return P.defined('dax_format_date', a, DEF.formatDate(a[0], JSON.parse(x.a[1].v), cultureNamed(x.a[2].v)));
     case 'combinevalues': return DEF.combineValues(T(0), a.slice(1).map(asText));
     case 'year': case 'month': case 'day': case 'hour': case 'minute': case 'second': case 'quarter':
       // Of a number: its date's (a serial number); of anything else, the value as a date and time.

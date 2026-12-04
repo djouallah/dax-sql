@@ -17,6 +17,8 @@
 // a whole number (engines write a double each in its own way: 3.0, 3, 3E0): the 15 digits are a
 // whole number, the point put where the exponent says.
 
+import { generalDateOf, dateFormat } from '../format.js';
+
 const lit = (v, t) => ({ k: 'lit', v, t, nn: v !== null });
 const pop = (op, a, t, nn = false, extra = {}) => ({ k: 'pop', op, a, t, nn, ...extra });
 const cond = (op, a) => pop(op, a, 'bool', true);
@@ -256,20 +258,21 @@ export function definitions(bind) {
     const r = bind(caseOf([[over, scaleBy(M, add(sub(sub(ex, I(14)), e), I(n)))]], r0, 'int'), 'fr');
     return { ...places(r, n), e, zero: eq(m, D(0)) };
   }
-  // A whole number's digits with a comma between each three from the right (30 at most).
-  function thousands(d0) {
+  // A whole number's digits with a comma (or the culture's group, g) between each three from the
+  // right (30 at most).
+  function thousands(d0, g = ',') {
     const d = bind(d0, 'fd'), l = bind(len(d), 'fdl');
     const first = bind(add(call('mod', [sub(l, I(1)), I(3)], 'int'), I(1)), 'fd1');
-    const groups = Array.from({ length: 9 }, (_, g) => caseOf([[gt(l, add(first, I(3 * g))), cat(S(','), mid(d, add(add(first, I(3 * g)), I(1)), I(3)))]], S(''), 'string'));
+    const groups = Array.from({ length: 9 }, (_, k) => caseOf([[gt(l, add(first, I(3 * k))), cat(S(g), mid(d, add(add(first, I(3 * k)), I(1)), I(3)))]], S(''), 'string'));
     return cat(left(d, first), ...groups);
   }
-  // A section's text of a >= 0.
-  function section(sec, a, t) {
+  // A section's text of a >= 0; a culture's separators (cul), or en-US's.
+  function section(sec, a, t, cul) {
     if (!hasDigits(sec)) return cat(S(''), ...sec.tokens.filter(x => x.t === 'lit').map(x => S(x.v)));
     const n = sec.nFrac, { int, frac, e } = rounded(sec, a, t);
     let d = bind(caseOf([[eq(int, S('0')), S('')]], int, 'string'), 'fi');   // "#.##" shows 0.5 as .5
     if (sec.nZeroInt) d = bind(cat(left(S('0'.repeat(sec.nZeroInt)), sub(I(sec.nZeroInt), len(d))), d), 'fi0');
-    if (sec.thousands && !sec.interleaved) d = bind(thousands(d), 'fi1');
+    if (sec.thousands && !sec.interleaved) d = bind(thousands(d, cul?.group), 'fi1');
     let fr = frac;
     // The fraction's optional digits (#): its zeros at the end, as many as there are of them, gone.
     if (n > sec.nZeroFrac) {
@@ -288,7 +291,7 @@ export function definitions(bind) {
         parts.push(j === sec.nInt - 1 ? left(d, sub(l, I(j))) : caseOf([[gt(l, I(j)), mid(d, sub(l, I(j)), I(1))]], S(''), 'string'));
         intDone = true;
       } else if (x.t === 'int') int0();
-      else if (x.t === 'point') { int0(); parts.push(S('.')); }
+      else if (x.t === 'point') { int0(); parts.push(S(cul?.decimal ?? '.')); }
       else if (x.t === 'frac') { if (!fracDone) parts.push(fr); fracDone = true; }
       else if (x.t === 'exp') {
         int0();
@@ -301,9 +304,13 @@ export function definitions(bind) {
     }
     return cat(S(''), ...parts);
   }
-  // FORMAT(number, pattern): spec from format.js's numberFormat; t the value's type.
-  function formatNumber(x, spec, t) {
-    if (spec.general) return pop('coalesce', [t === 'int' ? str(x) : t === 'bool' ? caseOf([[x, S('True')]], S('False'), 'string') : generalNumber(x), S('')], 'string', true);
+  // FORMAT(number, pattern): spec from format.js's numberFormat; t the value's type; in a culture
+  // (cul: its separators), or en-US.
+  function formatNumber(x, spec, t, cul = null) {
+    if (spec.general) {
+      const g = pop('coalesce', [t === 'int' ? str(x) : t === 'bool' ? caseOf([[x, S('True')]], S('False'), 'string') : generalNumber(x), S('')], 'string', true);
+      return cul && cul.decimal !== '.' && t !== 'bool' ? call('replace', [g, S('.'), S(cul.decimal)], 'string', true) : g;
+    }
     if (t === 'bool') { x = caseOf([[x, I(1)]], I(0), 'int'); t = 'int'; }
     const vt = t === 'int' ? 'int' : 'double';
     const v = bind(cast(x, vt), 'fv');
@@ -312,21 +319,22 @@ export function definitions(bind) {
     const zeroOf = vt === 'int' ? I(0) : D(0);
     // Zero takes the third section (the first when there is none); a negative value the second,
     // or the first with a minus sign, and the zero one when it rounds to zero.
-    const z = section(zero ?? pos, zeroOf, vt);
+    const z = section(zero ?? pos, zeroOf, vt, cul);
     const negSec = neg ?? pos, minus = bind(pop('neg', [v], vt), 'fneg');
     const negZero = !hasDigits(negSec) ? lit(false, 'bool') : negSec.sci ? eq(minus, zeroOf) : rounded(negSec, minus, vt).zero;
-    const negText = caseOf([[negZero, z]], neg ? section(negSec, minus, vt) : cat(S('-'), section(negSec, minus, vt)), 'string');
+    const negText = caseOf([[negZero, z]], neg ? section(negSec, minus, vt, cul) : cat(S('-'), section(negSec, minus, vt, cul)), 'string');
     // A positive value that rounds to zero takes the zero section too, where there is one
     // (FORMAT(0.004, "0.00;(0.00);z") is z: adv-ty-format-sections).
     const posZero = !zero || !hasDigits(pos) ? lit(false, 'bool') : pos.sci ? eq(v, zeroOf) : rounded(pos, v, vt).zero;
-    const posText = zero ? caseOf([[posZero, z]], section(pos, v, vt), 'string') : section(pos, v, vt);
+    const posText = zero ? caseOf([[posZero, z]], section(pos, v, vt, cul), 'string') : section(pos, v, vt, cul);
     return caseOf([[cond('isnull', [v]), S('')], [gt(v, zeroOf), posText], [eq(v, zeroOf), z]], negText, 'string');
   }
 
   // --- FORMAT of a date ---
   const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const MONTH_NAMES = MONTHS.map(m => m[0].toUpperCase() + m.slice(1));
-  function formatDate(x, tokens) {
+  // In a culture (cul): its General Date, its short and long dates' patterns, its names (Intl's).
+  function formatDate(x, tokens, cul = null) {
     const v = bind(cast(x, 'datetime'), 'fdt');
     const memo = new Map();
     const P_ = name => { if (!memo.has(name)) memo.set(name, bind(name === 'dow' ? call('extract_dow', [v], 'int') : part(name, v), `f${name}`)); return memo.get(name); };
@@ -336,7 +344,21 @@ export function definitions(bind) {
     const ampm = () => caseOf([[lt(P_('hour'), I(12)), S('AM')]], S('PM'), 'string');
     const year4 = () => { const y = bind(str(P_('year')), 'fy4'); return cat(left(S('000'), sub(I(4), len(y))), y); };
     const doy = () => add(call('date_diff_day', [call('date_trunc_year', [v], 'date'), v], 'int'), I(1));
+    const intl = (t, labels) => caseOf(labels.map((l, i) => [eq(P_(t[0] === 'd' ? 'dow' : 'month'), I(t[0] === 'd' ? i : i + 1)), S(l)]), lit(null, 'string'), 'string');
+    const names = t => {
+      const day = t[0] === 'd', fmt = new Intl.DateTimeFormat(cul.name, { [day ? 'weekday' : 'month']: t.length === 4 ? 'long' : 'short', timeZone: 'UTC' });
+      return intl(t, Array.from({ length: day ? 7 : 12 }, (_, i) => fmt.format(new Date(Date.UTC(2023, day ? 0 : i, day ? i + 1 : 1)))));
+    };
+    const pieces = ts => cat(S(''), ...ts.map(x => (x.t === 'lit' ? S(x.v) : piece(x.t))));
     const piece = t => {
+      if (cul && t === 'c') {
+        // The culture's General Date: its short date, with its long time when it is not midnight; on day zero the time alone.
+        const g = generalDateOf(cul), date = pieces(g.date), time = pieces(g.time);
+        return caseOf([[and(eq(P_('year'), I(1899)), eq(P_('month'), I(12)), eq(P_('day'), I(30))), time],
+          [and(eq(P_('hour'), I(0)), eq(P_('minute'), I(0)), eq(P_('second'), I(0))), date]], cat(date, S(' '), time), 'string');
+      }
+      if (cul && (t === 'ddddd' || t === 'dddddd')) return pieces(dateFormat(cul.dates[t === 'ddddd' ? 'short date' : 'long date']));
+      if (cul?.names === 'intl' && ['ddd', 'dddd', 'mmm', 'mmmm'].includes(t)) return names(t);
       switch (t) {
         case 'd': return str(P_('day'));
         case 'dd': return two(P_('day'));
@@ -371,7 +393,7 @@ export function definitions(bind) {
       }
       throw new Error(`FORMAT: date token ${t}`);
     };
-    return caseOf([[cond('isnull', [v]), S('')]], cat(S(''), ...tokens.map(x => (x.t === 'lit' ? S(x.v) : piece(x.t)))), 'string');
+    return caseOf([[cond('isnull', [v]), S('')]], pieces(tokens), 'string');
   }
 
   return { generalNumber, generalDate, combineValues, replaceNth, parseDatetime, codePoint, formatNumber, formatDate };

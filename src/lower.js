@@ -978,8 +978,19 @@ export class Lowerer {
     const fusion = new Fusion(this, x.keyRow, active, x.keyCols, domain);
     this.fusions.push(fusion);
     (this.levels ??= []).push({ x, L, scope, kb, refs, active });
+    // The storage engine's terms of a sum (v * 2 + [Archive Source Rows]): the ghost's group is
+    // there when one of them is not blank there (fuzz2-0080), not the sum's other terms.
+    const extras = [];
+    if (counted.length) {
+      for (const t of this.ghostTables(x, L)) {
+        const sr = X => X !== t && this.model.expand(X, this.model.state(null), null).has(t.name);
+        const fact = X => this.model.expand(X, this.model.state(null), null).size > 1;
+        for (const it of L.items) if (!it.ignore && !blankWithoutRows(it.expr, t, sr) && !feOnly(it.expr, fact)) for (const e of seTerms(it.expr, t, sr)) extras.push({ t, e });
+      }
+    }
     let items;
-    try { items = L.items.map(i => this.scalar(i.expr, s, kb)); } finally { this.fusions.pop(); this.levels.pop(); }
+    try { items = [...L.items, ...extras.map(e => ({ expr: e.e }))].map(i => this.scalar(i.expr, s, kb)); } finally { this.fusions.pop(); this.levels.pop(); }
+    const cols = extras.length ? [...x.cols, ...extras.map((e, j) => ({ name: `ghost_${j}`, lineage: null, t: e.e.t }))] : x.cols;
     // The groups: from the fused aggregates when every expression is blank without their rows,
     // and those rows are under all the filters that decide the combinations (an expression that
     // removed one has rows of groups SUMMARIZECOLUMNS does not have); else every combination of
@@ -1001,18 +1012,18 @@ export class Lowerer {
       }
     }
     fusion.finish(kb, ki => refs.get(ki), from);
-    kb.setOut(x.cols, [
+    kb.setOut(cols, [
       ...x.keyCols.map((c, i) => (active.includes(i) ? refs.get(i) : ir.lit(L.consts?.has(i) ? L.consts.get(i) : null, c.type))),
       ...L.flags.map(f => ir.lit(f, 'bool')),
       ...items.map((v, i) => {
-        const t = x.cols[x.keyCols.length + L.flags.length + i]?.t ?? v.t;
+        const t = cols[x.keyCols.length + L.flags.length + i]?.t ?? v.t;
         if (this.options.duckdbSemantics && t === 'variant' && v.t !== 'variant') return ir.fn('dax_variant', [v], t);
         return v.k === 'lit' && v.v === null ? ir.lit(null, t) : v;
       }),
     ]);
     let r = kb.render();
     if (counted.length) {
-      const z = this.fromRendered(r, x.cols), n0 = x.keyCols.length + L.flags.length;
+      const z = this.fromRendered(r, cols), n0 = x.keyCols.length + L.flags.length;
       const some = idx => P.or(idx.map(i => P.notNull(z.res.col(n0 + i))));
       const all = L.items.map((it, i) => (it.ignore ? -1 : i)).filter(i => i >= 0);
       z.where.push(some(all));
@@ -1025,7 +1036,9 @@ export class Lowerer {
         // blank where its rows are not (an aggregate, its arithmetic, a time shift of it) shows
         // it; one that is not (IF(ISBLANK(..), 0, ..), COALESCE, RANKX) runs over the key's values,
         // which hold no ghost (tpcdssf fuzz-0033, fuzz-0044).
-        const dep = all.filter(i => blankWithoutRows(L.items[i].expr, t, X => X !== t && this.model.expand(X, this.model.state(null), null).has(t.name)));
+        const sr = X => X !== t && this.model.expand(X, this.model.state(null), null).has(t.name);
+        const dep = all.filter(i => blankWithoutRows(L.items[i].expr, t, sr));
+        const terms = extras.map((e, j) => (e.t === t ? n0 + L.items.length + j : -1)).filter(j => j >= 0);
 
         const blankKeys = P.and(ks.map(ki => P.isNull(z.res.col(ki))));
         const real = this.unsecured(() => {
@@ -1034,7 +1047,7 @@ export class Lowerer {
           sb.setOut([{ name: 'one', lineage: null }], [ir.lit(1, 'int')]);
           return sb.render().rel;
         });
-        z.where.push(P.or([P.not(blankKeys), P.exists(real), dep.length ? some(dep) : P.FALSE]));
+        z.where.push(P.or([P.not(blankKeys), P.exists(real), dep.length ? some(dep) : P.FALSE, ...terms.map(j => P.notNull(z.res.col(j)))]));
         // In the ghost's group, an expression none of whose aggregates reads rows that reach T is
         // blank (Power BI's query of it is not grouped by T, and T's values hold no ghost:
         // tpcdssf fuzz3-0085, fuzz2-0144).
@@ -1044,9 +1057,10 @@ export class Lowerer {
         const away = all.filter(i => feOnly(L.items[i].expr, fact) || !readsRowsOf(L.items[i].expr, reach));
         if (away.length) {
           const ghost = P.and([blankKeys, P.not(P.exists(real))]), outs = z.outList().map(o => o.expr);
-          z.setOut(x.cols, outs.map((e, j) => (away.includes(j - n0) ? when([[ghost, ir.lit(null, e.t)]], e, e.t) : e)));
+          z.setOut(cols, outs.map((e, j) => (away.includes(j - n0) ? when([[ghost, ir.lit(null, e.t)]], e, e.t) : e)));
         }
       }
+      if (extras.length) z.setOut(x.cols, z.outList().map(o => o.expr).slice(0, x.cols.length));
       r = z.render();
     }
     return this.exact(r);
@@ -2413,7 +2427,7 @@ function withGhost(x, T) {
 function feOnly(x, reaches) {
   if (!x || typeof x !== 'object') return false;
   if (x.k === 'case' && x.w.some(([c]) => readsRowsOf(c, reaches))) return true;
-  if (x.k === 'fn' && x.name === 'coalesce' && readsRowsOf(x.a[0], reaches)) return true;
+  if (x.k === 'fn' && x.name === 'coalesce') return true;
   if (x.k === 'case') return x.w.some(([, v]) => feOnly(v, reaches)) || feOnly(x.e, reaches);
   if (x.k === 'op' || x.k === 'fn') return x.a.some(y => feOnly(y, reaches));
   return false;
@@ -2433,9 +2447,15 @@ function readsRowsOf(x, reaches, seen = new Set()) {
   }
   return false;
 }
-function blankWithoutRows(x, t, reaches) {
+// The terms of a sum x that are blank without their rows (blankWithoutRows).
+function seTerms(x, t, reaches) {
+  if (blankWithoutRows(x, t, reaches)) return [x];
+  if (x?.k === 'op' && (x.op === 'add' || x.op === 'sub')) return x.a.flatMap(y => seTerms(y, t, reaches));
+  return [];
+}
+function blankWithoutRows(x, t, reaches, loose = false) {
   if (!x) return false;
-  const r = y => blankWithoutRows(y, t, reaches);
+  const r = y => blankWithoutRows(y, t, reaches, loose);
   if (x.k === 'agg') {
     let sc = x.src;
     while (sc && sc.k !== 'scan' && sc.src) sc = sc.src;
@@ -2446,7 +2466,8 @@ function blankWithoutRows(x, t, reaches) {
   if (x.k === 'lit') return x.v === null;
   if (x.k === 'op') {
     const [l, rr] = x.a;
-    if (x.op === 'add' || x.op === 'sub') return r(l) && r(rr);
+    // loose: a sum one of whose terms is (its group there by that term: fuzz2-0080).
+    if (x.op === 'add' || x.op === 'sub') return loose ? r(l) || r(rr) : r(l) && r(rr);
     if (x.op === 'mul') return r(l) || r(rr);
     if (x.op === 'div' || x.op === 'neg') return r(l);
     return false;

@@ -13,12 +13,17 @@ on:
       grep:
         description: "Only the queries matching this regex (family/id); their failures' SQL, plan and CTE rows as an artifact"
         default: ""
+      plan:
+        description: "The query plan: unnested by the compiler (the suite's), or correlated (DataFusion unnests it itself; a measure, its report datafusion-correlated)"
+        type: choice
+        options: [unnested, correlated]
+        default: unnested
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 concurrency:
-  group: datafusion-${{ github.ref }}
+  group: datafusion-${{ github.ref }}-${{ inputs.plan }}-${{ inputs.grep }}
   cancel-in-progress: true
 
 permissions:
@@ -46,6 +51,7 @@ jobs:
           DAXSQL_TIMES: ${{ runner.temp }}/times.json
           NODE_OPTIONS: --max-old-space-size=6144
           GREP: ${{ inputs.grep }}
+          DATAFUSION_PLAN: ${{ inputs.plan }}
         # Fails when a query does not match Power BI's answer (the summary below still runs).
         run: |
           set +e
@@ -58,13 +64,15 @@ jobs:
           exit $status
       - name: Summary
         if: always()
+        env:
+          PLAN: ${{ inputs.plan }}
         run: |
           test -f "$RUNNER_TEMP/datafusion.json" || exit 0
           node -e '
             const fs = require("fs");
             const r = JSON.parse(fs.readFileSync(process.argv[1]));
             const t = r.total, out = [];
-            out.push("### DataFusion", "", "| match | not match |", "|---|---|", `| ${t.match} | ${t.notMatch} |`, "");
+            out.push(`### DataFusion, the plan ${process.env.PLAN || "unnested"}`, "", "| match | not match |", "|---|---|", `| ${t.match} | ${t.notMatch} |`, "");
             const groups = {};
             for (const q of r.queries.filter(q => q.outcome !== "match")) {
               const k = `${String(q.detail ?? "").split("\n")[0].replace(/\d+/g, "N").replace(/got .*/, "got …").slice(0, 160)}`;
@@ -80,7 +88,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ${{ inputs.grep && 'datafusion-debug' || 'datafusion-report' }}  # a grep run's report is not the suite's (the site reads datafusion-report)
+          name: ${{ inputs.grep && 'datafusion-debug' || inputs.plan == 'correlated' && 'datafusion-correlated' || 'datafusion-report' }}  # a grep run's or the correlated plan's report is not the suite's (the site reads datafusion-report)
           path: |
             ${{ runner.temp }}/datafusion.json
             ${{ runner.temp }}/run.txt

@@ -1,6 +1,6 @@
 // dax-sql on Apache DataFusion: each query compiled with the `datafusion` dialect through the
-// query plan unnested (planSql { unnest: true }: its SQL written from the plan as Substrait,
-// read back) and run by DataFusion 56.0.0 (the Rust runner, rust/), over the suite's data written
+// query plan correlated (planSql { correlated: true }: DataFusion unnests its correlated subqueries
+// itself, as DuckDB and Polars do; its SQL written from the plan as Substrait, read back) and run by DataFusion 56.0.0 (the Rust runner, rust/), over the suite's data written
 // to Parquet by DuckDB (db.mjs), so both hold the same values of the same types.
 //
 //   cargo build --release --manifest-path engines/dax-sql-datafusion/rust/Cargo.toml
@@ -11,8 +11,6 @@
 // statement (trailingSpacesCheck, on the DuckDB that writes the Parquet: the same values) and given
 // to it (the trailingSpaces option), as a host does: read trimmed, as Power BI loads them.
 // DAXSQL_TRIM=0: not.
-// DATAFUSION_PLAN=correlated: the plan correlated instead (planSql { correlated: true }), as
-// DuckDB's and Polars': DataFusion 56 unnests its correlated subqueries itself (a measure beside).
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -23,7 +21,6 @@ import { engine } from '../dax-sql/db.mjs';
 const ORACLE_USER = 'oracle@dax-sql.invalid';
 const ORACLE_OBJECT_ID = '00000000-0000-0000-0000-000000000000';
 
-const PLAN = process.env.DATAFUSION_PLAN === 'correlated' ? { correlated: true } : { unnest: true };
 const e = await engine(process.argv[2]);
 const request = JSON.parse(readFileSync(process.argv[3], 'utf8'));
 const work = mkdtempSync(join(tmpdir(), 'dax-datafusion-'));
@@ -58,7 +55,7 @@ for (const q of request.queries) {
     const roles = JSON.stringify(q.roles ?? null);
     if (!db.compilers.has(roles)) db.compilers.set(roles, e.createCompiler(db.model, { dialect: 'datafusion', columnNames: 'dax', user: ORACLE_USER, userObjectId: ORACLE_OBJECT_ID, tableSource: t => ident(t.source?.entity ?? t.name), ...(q.roles ? { roles: q.roles } : {}), ...(db.padded ? { trailingSpaces: db.padded } : {}) }));
     // Each EVALUATE of the query, in order: one is the answer itself, several its results (a job each).
-    const all = db.compilers.get(roles).planSqlAll(q.dax, PLAN);
+    const all = db.compilers.get(roles).planSqlAll(q.dax, { correlated: true });
     all.forEach(({ sql, columns }, n) => jobs.push({ id: all.length === 1 ? q.id : `${q.id}#${n}`, model: db.name, sql, columns: columns.map(x => x.name) }));
     if (all.length > 1) several.set(q.id, all.length);
   } catch (err) {

@@ -1,7 +1,7 @@
 name: DataFusion
 
 # The suite on Apache DataFusion (conformance/engines/dax-sql-datafusion): each query's SQL in the
-# `datafusion` dialect, written from the query plan unnested as Substrait, read back; run over the
+# `datafusion` dialect, written from the query plan correlated as Substrait (DataFusion unnests it), read back; run over the
 # suite's data (Parquet written by DuckDB), held to Power BI's answers. A measure for now, not a
 # gate: the counts, the most common errors and the slowest queries go to the job summary.
 # DataFusion 56.0.0, its Rust crates (rust/, the runner).
@@ -13,17 +13,12 @@ on:
       grep:
         description: "Only the queries matching this regex (family/id); their failures' SQL, plan and CTE rows as an artifact"
         default: ""
-      plan:
-        description: "The query plan: unnested by the compiler (the suite's), or correlated (DataFusion unnests it itself; a measure, its report datafusion-correlated)"
-        type: choice
-        options: [unnested, correlated]
-        default: unnested
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 concurrency:
-  group: datafusion-${{ github.ref }}-${{ inputs.plan }}-${{ inputs.grep }}
+  group: datafusion-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -51,7 +46,6 @@ jobs:
           DAXSQL_TIMES: ${{ runner.temp }}/times.json
           NODE_OPTIONS: --max-old-space-size=6144
           GREP: ${{ inputs.grep }}
-          DATAFUSION_PLAN: ${{ inputs.plan }}
         # Fails when a query does not match Power BI's answer (the summary below still runs).
         run: |
           set +e
@@ -64,15 +58,13 @@ jobs:
           exit $status
       - name: Summary
         if: always()
-        env:
-          PLAN: ${{ inputs.plan }}
         run: |
           test -f "$RUNNER_TEMP/datafusion.json" || exit 0
           node -e '
             const fs = require("fs");
             const r = JSON.parse(fs.readFileSync(process.argv[1]));
             const t = r.total, out = [];
-            out.push(`### DataFusion, the plan ${process.env.PLAN || "unnested"}`, "", "| match | not match |", "|---|---|", `| ${t.match} | ${t.notMatch} |`, "");
+            out.push("### DataFusion", "", "| match | not match |", "|---|---|", `| ${t.match} | ${t.notMatch} |`, "");
             const groups = {};
             for (const q of r.queries.filter(q => q.outcome !== "match")) {
               const k = `${String(q.detail ?? "").split("\n")[0].replace(/\d+/g, "N").replace(/got .*/, "got …").slice(0, 160)}`;
@@ -88,7 +80,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ${{ inputs.grep && 'datafusion-debug' || inputs.plan == 'correlated' && 'datafusion-correlated' || 'datafusion-report' }}  # a grep run's or the correlated plan's report is not the suite's (the site reads datafusion-report)
+          name: ${{ inputs.grep && 'datafusion-debug' || 'datafusion-report' }}  # a grep run's report is not the suite's (the site reads datafusion-report)
           path: |
             ${{ runner.temp }}/datafusion.json
             ${{ runner.temp }}/run.txt

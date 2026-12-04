@@ -231,11 +231,10 @@ export function createCompiler(input, options = {}) {
   const cache = new Map();
   // Every dialect's SQL is the query plan's (lower.js), written from it as Substrait (substrait.js)
   // read back (substrait-read.js): nothing reaches the SQL that the Substrait does not carry.
-  // DuckDB and Polars are given the plan correlated (each unnests it itself; what Polars fails on
-  // is its bug to file), T-SQL and DataFusion the plan unnested (passes/unnest.js: Fabric runs some
-  // correlated subqueries row by row; DataFusion 56 unnests them, but the suite measures it on the
-  // unnested plan). There is no other way to SQL.
-  const pipeline = dialect.name === 'duckdb' || dialect.name === 'polars' ? correlated : unnested;
+  // DuckDB, Polars and DataFusion are given the plan correlated (each unnests it itself; what
+  // Polars or DataFusion fails on is its bug to file), T-SQL the plan unnested (passes/unnest.js:
+  // Fabric runs some correlated subqueries row by row), as any other dialect. There is no other way to SQL.
+  const pipeline = ['duckdb', 'polars', 'datafusion'].includes(dialect.name) ? correlated : unnested;
   // The text columns the caller says hold trailing spaces, read trimmed (passes/trim.js).
   const padded = paddedOf(options);
   // The engine's pass, after the Substrait is read: a function the plan defines that the dialect

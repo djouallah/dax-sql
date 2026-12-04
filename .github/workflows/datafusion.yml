@@ -38,6 +38,8 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: conformance/engines/dax-sql-datafusion/rust
+          shared-key: datafusion-runner  # one cache for the runner, the suite's, scale's and scale debug's
+          cache-on-failure: true        # the suite fails on any query not matching Power BI: saved anyway
       - name: The runner, on DataFusion 56.0.0
         working-directory: conformance/engines/dax-sql-datafusion/rust
         run: cargo build --release

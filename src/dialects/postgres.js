@@ -96,7 +96,7 @@ export class PostgresDialect extends Dialect {
     const [x, y, z, w] = a;
     switch (name) {
       case 'isblank': return `(${x} IS NULL)`;
-      case 'isnan': return `(${x} = 'NaN'::float8)`;
+      case 'isnan': return `(CAST(${x} AS DOUBLE PRECISION) = 'NaN'::float8)`;
       case 'coalesce': return `COALESCE(${a.join(', ')})`;
       case 'greatest': return `greatest(${a.join(', ')})`;
       case 'least': return `least(${a.join(', ')})`;

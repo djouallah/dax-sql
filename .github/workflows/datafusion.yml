@@ -42,7 +42,7 @@ jobs:
           cache-on-failure: true        # the suite fails on any query not matching Power BI: saved anyway
       - name: The runner, on DataFusion 56.0.0
         working-directory: conformance/engines/dax-sql-datafusion/rust
-        run: cargo build --release
+        run: cargo build --release --locked
       - name: The suite on DataFusion
         env:
           DAXSQL_TIMES: ${{ runner.temp }}/times.json
@@ -91,5 +91,4 @@ jobs:
             ${{ runner.temp }}/run.txt
             ${{ runner.temp }}/times.json
             ${{ runner.temp }}/debug
-            conformance/engines/dax-sql-datafusion/rust/Cargo.lock
           if-no-files-found: ignore

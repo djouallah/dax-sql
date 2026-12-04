@@ -173,7 +173,7 @@ jobs:
           cache-on-failure: true        # the suite fails on any query not matching Power BI: saved anyway
       - name: DataFusion 56.0.0
         if: matrix.engine == 'datafusion'
-        run: cargo build --release --manifest-path conformance/engines/dax-sql-datafusion/rust/Cargo.toml
+        run: cargo build --release --locked --manifest-path conformance/engines/dax-sql-datafusion/rust/Cargo.toml
       - name: The tables
         uses: actions/cache/restore@v4
         with:

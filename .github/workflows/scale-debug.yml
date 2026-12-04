@@ -45,7 +45,7 @@ jobs:
           cache-on-failure: true        # the suite fails on any query not matching Power BI: saved anyway
       - name: DataFusion 56.0.0
         if: inputs.engine == 'datafusion'
-        run: cargo build --release --manifest-path conformance/engines/dax-sql-datafusion/rust/Cargo.toml
+        run: cargo build --release --locked --manifest-path conformance/engines/dax-sql-datafusion/rust/Cargo.toml
       - name: TPC-DS at SF1
         run: node conformance/tools/tpcds/scale.mjs 1 "$RUNNER_TEMP/sf1.duckdb" --model-dir "$RUNNER_TEMP/sf1"
       - name: The queries on DuckDB and on ${{ inputs.engine }}

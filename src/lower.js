@@ -1037,7 +1037,8 @@ export class Lowerer {
         // it; one that is not (IF(ISBLANK(..), 0, ..), COALESCE, RANKX) runs over the key's values,
         // which hold no ghost (tpcdssf fuzz-0033, fuzz-0044).
         const sr = X => X !== t && this.model.expand(X, this.model.state(null), null).has(t.name);
-        const dep = all.filter(i => blankWithoutRows(L.items[i].expr, t, sr));
+        const kset = new Set(L.active.filter(c => c.table === t));
+        const dep = all.filter(i => blankWithoutRows(L.items[i].expr, t, sr, false, kset));
         const terms = extras.map((e, j) => (e.t === t ? n0 + L.items.length + j : -1)).filter(j => j >= 0);
 
         const blankKeys = P.and(ks.map(ki => P.isNull(z.res.col(ki))));
@@ -2447,19 +2448,33 @@ function readsRowsOf(x, reaches, seen = new Set()) {
   }
   return false;
 }
+// Whether a filter on the columns keys is in x (a time shift's table of dates, from the group's
+// month: SAMEPERIODLASTYEAR by 'date_dim'[d_moy], fuzz2-0045).
+function filtersOn(x, keys, seen = new Set()) {
+  if (!x || typeof x !== 'object' || seen.has(x)) return false;
+  seen.add(x);
+  if (x.kind && Array.isArray(x.cols) && x.cols.some(c => keys.has(c))) return true;
+  for (const [k, v] of Object.entries(x)) {
+    if (k === 'table' || k === 'base' || k === 'lineage') continue;
+    if (Array.isArray(v) ? v.some(y => filtersOn(y, keys, seen)) : filtersOn(v, keys, seen)) return true;
+  }
+  return false;
+}
 // The terms of a sum x that are blank without their rows (blankWithoutRows).
 function seTerms(x, t, reaches) {
   if (blankWithoutRows(x, t, reaches)) return [x];
   if (x?.k === 'op' && (x.op === 'add' || x.op === 'sub')) return x.a.flatMap(y => seTerms(y, t, reaches));
   return [];
 }
-function blankWithoutRows(x, t, reaches, loose = false) {
+function blankWithoutRows(x, t, reaches, loose = false, keys = null) {
   if (!x) return false;
-  const r = y => blankWithoutRows(y, t, reaches, loose);
+  const r = y => blankWithoutRows(y, t, reaches, loose, keys);
   if (x.k === 'agg') {
     let sc = x.src;
     while (sc && sc.k !== 'scan' && sc.src) sc = sc.src;
-    if (sc?.k === 'scan' && !!sc.base && reaches(sc.base) && !!sc.ctx?.filters?.some(f => f.cols?.some(c => c.table === t))) return true;
+    // keys: the group's columns of t, a filter on them (ALL('date_dim'[d_year]) removed the year's
+    // group: tpcdssf fuzz2-0118).
+    if (sc?.k === 'scan' && !!sc.base && reaches(sc.base) && !!sc.ctx?.filters?.some(f => f.cols?.some(c => c.table === t) && (!keys || f.cols.some(c => keys.has(c)) || filtersOn(f.src ?? f.pred, keys)))) return true;
     // MINX(VALUES(..), e) and its kind: blank where e is, on every row.
     return ['min', 'max', 'sum', 'avg'].includes(x.fn) && !!x.arg && r(x.arg);
   }

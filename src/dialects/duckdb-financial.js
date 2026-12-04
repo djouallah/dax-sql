@@ -14,11 +14,38 @@ const NAN = "'NaN'::DOUBLE";
 
 // Each stage can refer to the columns named by its predecessor. In particular, expensive
 // input expressions (and expressions reading an outer row) appear only once.
-function bind(inputs, stages, body) {
+function bind(inputs, stages, body, inline = false) {
+  if (inline) return inlined(inputs, stages, body);
   let from = `(SELECT ${inputs.join(', ')}) AS fin_input`;
   for (const [i, stage] of stages.entries()) from += ` CROSS JOIN LATERAL (SELECT ${stage}) AS fin_s${i}`;
   return `(SELECT ${body} FROM ${from})`;
 }
+
+// An engine with no LATERAL (Polars, DataFusion): each name written where it is read, its
+// definition in its place (the functions of no list, no recursion, no date: INLINE_FINANCIAL).
+function inlined(inputs, stages, body) {
+  const defs = new Map();
+  const put = s => {
+    // A stage's items, at the commas outside parentheses: `expr AS name`.
+    let depth = 0, from = 0;
+    const items = [];
+    for (let i = 0; i <= s.length; i++) {
+      const ch = s[i];
+      if (ch === '(') depth++;
+      else if (ch === ')') depth--;
+      else if ((ch === ',' && depth === 0) || i === s.length) { items.push(s.slice(from, i)); from = i + 1; }
+    }
+    for (const item of items) {
+      const m = /^([\s\S]*)\sAS\s+(\w+)\s*$/.exec(item);
+      defs.set(m[2], `(${expand(m[1].trim())})`);
+    }
+  };
+  const expand = e => e.replace(/'[^']*'|\b[A-Za-z_]\w*\b/g, w => (defs.has(w) ? defs.get(w) : w));
+  for (const s of [...inputs, ...stages]) put(s);
+  return `(${expand(body)})`;
+}
+export const INLINE_FINANCIAL = new Set(['PMT', 'PV', 'FV', 'IPMT', 'PPMT', 'CUMIPMT', 'CUMPRINC', 'NPER', 'ISPMT', 'EFFECT', 'NOMINAL', 'RRI', 'PDURATION',
+  'SLN', 'SYD', 'DB', 'DDB', 'DOLLARDE', 'DOLLARFR']);
 
 // Stop on the Newton step, not the cash residual: multiplying all cash flows by a
 // constant must not change the rate. Bisect back towards the domain boundary when a
@@ -35,7 +62,7 @@ function solve(guess, value, derivative, floor, failure, result = 'z') {
     FROM (SELECT * FROM fin_root ORDER BY i DESC LIMIT 1) AS fin_last)`;
 }
 
-function loan(name, stage) {
+function loan(name, stage, inline = false) {
   const ck = (cond, expr) => checked(name, cond, expr);
   const due = 'due IN (0,1)', rn = `r > -1 AND n>0 AND ${due}`;
   const terms = () => stage(`${annuity('r', 'n')} AS ann, pow(1+r,n) AS gr`);
@@ -51,6 +78,15 @@ function loan(name, stage) {
       return ck(`${rn} AND per BETWEEN 1 AND n`, name === 'IPMT' ? 'intr' : 'pay-intr');
     case 'CUMIPMT': case 'CUMPRINC':
       terms(); stage(`${pmt('0')} AS pay`);
+      // Inlined (no list): the interest's sum as a geometric series's, of periods a to b (whole),
+      // the first period's interest none when payments are due at its start.
+      if (inline) {
+        stage('trunc(p1) AS pa, trunc(p2) AS pb');
+        stage('CASE WHEN due=1 AND pa=1 THEN 2 ELSE pa END AS ia');
+        stage('pay*(1+r*due) AS due_pay, (pow(1+r,pb)-pow(1+r,ia-1))/r AS geo');
+        stage('-((r*pv+due_pay)*geo-due_pay*(pb-ia+1))/(1+r*due) AS cum');
+        return ck(`${rn} AND r>0 AND pv>0 AND p1>=1 AND p2 BETWEEN p1 AND n`, name === 'CUMIPMT' ? 'cum' : 'pay*(pb-pa+1)-cum');
+      }
       return ck(`${rn} AND r>0 AND pv>0 AND p1>=1 AND p2 BETWEEN p1 AND n`,
         sum(sequence('p2+1', 'p1'), name === 'CUMIPMT' ? interest('k') : `pay-${interest('k')}`));
     case 'NPER':
@@ -310,14 +346,15 @@ function dateArg(sql, t) {
     ? `(DATE '1899-12-30' + CAST(trunc(${sql}) AS INTEGER))` : `CAST(${sql} AS DATE)`;
 }
 
-export function financialSQL(fn, args, nodes = []) {
+// o.inline: each stage's names in place (inlined), the functions of INLINE_FINANCIAL alone.
+export function financialSQL(fn, args, nodes = [], o = {}) {
   if (fn === 'dax_cashflow') return `CAST(to_json(struct_pack(amount := CAST(${args[0]} AS DOUBLE), dt := ${dateArg(args[1], nodes[1]?.t)})) AS VARCHAR)`;
   if (!fn.startsWith('dax_')) return;
   const name = fn.slice(4).toUpperCase(), spec = financialArgs[name];
-  if (!spec) return;
+  if (!spec || (o.inline && !INLINE_FINANCIAL.has(name))) return;
   if (name === 'XNPV' || name === 'XIRR') return cashflows(name, args);
   const ids = spec.split(' ').map(s => s.split('=')[0]);
   const inputs = args.map((sql, i) => `${financialDates.has(ids[i]) ? dateArg(sql, nodes[i]?.t) : `CAST(${sql} AS DOUBLE)`} AS ${ids[i]}`);
   const stages = [], stage = s => stages.push(s);
-  return bind(inputs, stages, loan(name, stage) ?? depreciation(name, stage) ?? security(name, stage) ?? bonds(name, stage) ?? interestAndOdd(name, stage));
+  return bind(inputs, stages, loan(name, stage, o.inline) ?? depreciation(name, stage) ?? security(name, stage) ?? bonds(name, stage) ?? interestAndOdd(name, stage), o.inline);
 }

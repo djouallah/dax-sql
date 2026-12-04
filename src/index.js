@@ -145,7 +145,7 @@ export function createCompiler(input, options = {}) {
   const model = input instanceof Model ? input : new Model(input);
   const dialect = options.dialect instanceof Dialect ? options.dialect : DIALECTS[options.dialect ?? 'duckdb']?.();
   if (!dialect) throw inputError(`createCompiler: no dialect ${options.dialect} (one of ${Object.keys(DIALECTS).join(', ')}, or a Dialect)`);
-  const base = new Compiler(model, { ...options, duckdbSemantics: dialect.name === 'duckdb', daxDates: true, financialFns: dialect.financialFns === true, daxFns: dialect.daxFns });
+  const base = new Compiler(model, { ...options, duckdbSemantics: dialect.name === 'duckdb', daxDates: true, financialFns: dialect.financialFns ?? false, daxFns: dialect.daxFns });
 
   // A calculated column: its expression on a row of its table, in an empty filter context.
   const calc = new Map();
@@ -254,7 +254,7 @@ export function createCompiler(input, options = {}) {
     return found ? prune(plan) : plan;
   };
   const planned = opts => statements => statements.map(s => {
-    const o = { ...opts, calcColumn, calcTable, security, duckdbSemantics: dialect.name === 'duckdb', daxDates: true, financialFns: dialect.financialFns === true, daxFns: dialect.daxFns };
+    const o = { ...opts, calcColumn, calcTable, security, duckdbSemantics: dialect.name === 'duckdb', daxDates: true, financialFns: dialect.financialFns ?? false, daxFns: dialect.daxFns };
     const lw = new Lowerer(model, o), p = lw.query(s);
     const passed = pipeline(p.plan);
     const plan = readBack(engine(readSubstrait(JSON.parse(JSON.stringify(toSubstrait(trimScans(passed, padded)).plan)), model, { columns: p.columns, castOutput: options.castOutput })));
@@ -329,7 +329,7 @@ export function createCompiler(input, options = {}) {
   function plans(text) {
     query(text);
     if (rolesError) throw semantic(rolesError);
-    const opts = { ...options, calcColumn, calcTable, security, duckdbSemantics: dialect.name === 'duckdb', daxDates: true, financialFns: dialect.financialFns === true, daxFns: dialect.daxFns };
+    const opts = { ...options, calcColumn, calcTable, security, duckdbSemantics: dialect.name === 'duckdb', daxDates: true, financialFns: dialect.financialFns ?? false, daxFns: dialect.daxFns };
     // A table's blank row is the model's (Direct Lake's: a relationship that does not rely on
     // integrity), whatever tables the statement reads.
     const lower1 = q => base.query(q, statements => statements.map(s => new Lowerer(model, opts).query(s)));

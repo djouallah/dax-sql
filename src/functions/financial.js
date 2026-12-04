@@ -34,8 +34,9 @@ function compile(name, spec) {
   const slots = spec.split(' ').map(s => s.split('='));
   const min = slots.filter(([, d]) => d === undefined).length;
   return (c, args, env) => {
-    // (A dialect that writes them: financialFns.)
-    if (!c.options.financialFns) throw unsupported(name);
+    // (A dialect that writes them: financialFns, true for all, else the set of their names.)
+    const own = c.options.financialFns;
+    if (!(own === true || own?.has?.(name))) throw unsupported(name);
     if (args.length < min) throw semantic(`Too few arguments were passed to the ${name} function. The minimum argument count for the function is ${min}.`);
     if (args.length > slots.length) throw semantic(`Too many arguments were passed to the ${name} function. The maximum argument count for the function is ${slots.length}.`);
     const scalar = (i, scope = env) => {

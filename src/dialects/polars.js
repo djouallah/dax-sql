@@ -18,6 +18,7 @@ import { PostgresDialect } from './postgres.js';
 import { generalNumber } from './postgres-format.js';
 import { POLARS_MATH, polarsMath } from './polars-math.js';
 import { textKey, textMinMax } from './text-key.js';
+import { financialSQL, INLINE_FINANCIAL } from './duckdb-financial.js';
 
 // A whole number (64 bits: Polars computes a CASE's branches no row takes too).
 const int = v => `CAST(round(CAST(${v} AS NUMERIC)) AS BIGINT)`;
@@ -38,6 +39,8 @@ export class PolarsDialect extends PostgresDialect {
   name = 'polars';
   // DAX's functions the plan writes from its common operators (functions/statistical.js).
   daxFns = new Set(['GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX', ...POLARS_MATH]);
+  // The financial functions of closed forms (duckdb-financial.js, inlined: no LATERAL).
+  financialFns = INLINE_FINANCIAL;
   // Text as Power BI compares it equal (whatever the case of an ASCII letter, but é is no É): a key
   // equal for two texts exactly then, Polars having no TRANSLATE: the text upper, and its letters
   // past ASCII as they are (UPPER raises those too). A constant's computed here.
@@ -117,7 +120,7 @@ export class PolarsDialect extends PostgresDialect {
   result(sql, op, t) { return op === 'div' && t === 'decimal' ? `CAST(${sql} AS DECIMAL(19,4))` : sql; }
 
   fn(name, a, nodes = []) {
-    if (name.startsWith('dax_')) { const m = polarsMath(name, a); if (m != null) return m; }
+    if (name.startsWith('dax_')) { const m = polarsMath(name, a) ?? financialSQL(name, a, nodes, { inline: true }); if (m != null) return m; }
     if (name === 'divide') return super.fn(name, [a[0], `CAST(${a[1]} AS DOUBLE PRECISION)`, ...a.slice(2)], nodes);
     // TRIM of spaces alone (Polars' TRIM takes a tab, U+3000 too), runs of them inside one; LEN in
     // UTF-16 units, as DAX counts (a character past U+FFFF is two).

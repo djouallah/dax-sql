@@ -233,7 +233,13 @@ kbd { font: 11px var(--mono); border: 1px solid var(--line-2); border-bottom-wid
 
 /* how it compiles */
 #how.view.on { gap: 12px; padding: 16px 0 10px; height: calc(100vh - var(--top, 64px) - 8px); min-height: 560px; grid-template-rows: auto auto 1fr; }
-.howbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.howbar { display: flex; gap: 10px; align-items: center; flex-wrap: nowrap; min-width: 0; }
+.howbar > * { flex: none; }
+.howbar .howsub { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 900px) { .howbar { flex-wrap: wrap; } .howbar .howsub { white-space: normal; } }
+.gh:has(svg)::after { content: "drag to move · scroll to zoom · double-click to fit"; position: absolute; right: 10px; bottom: 7px;
+  font: 11px system-ui, sans-serif; color: var(--muted); pointer-events: none; padding: 2px 8px; border-radius: 6px;
+  background: color-mix(in srgb, var(--sunken) 88%, transparent); border: 1px solid var(--line); }
 .rail { display: flex; align-items: center; gap: 0; overflow-x: auto; scrollbar-width: thin; padding: 2px 0 4px; }
 .rail button { font: inherit; text-align: left; cursor: pointer; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2);
   border-radius: 10px; padding: 6px 11px; display: grid; gap: 1px; white-space: nowrap; flex: none; transition: border-color .2s, box-shadow .2s, color .2s; }
@@ -430,7 +436,7 @@ svg.pgx.grab { cursor: grabbing; }
     <button class="btn run" type="button" id="how-watch">&#9654; Watch it compile</button>
     <button class="btn" type="button" id="how-open">Open in playground</button>
     <button class="btn cmpbtn" type="button" id="how-cmp">&#8644; Compare correlated and unnested</button>
-    <span class="sub">One query through the compiler, in this tab. Every graph below is the compiler's own output for it. Drag to move, scroll to zoom, double-click to fit.</span>
+    <span class="sub howsub" title="One query through the compiler, in this tab. Every graph below is the compiler's own output for it.">Every graph: the compiler's own output, in this tab.</span>
   </div>
   <div class="rail" id="how-rail"></div>
   <div class="card howpane">

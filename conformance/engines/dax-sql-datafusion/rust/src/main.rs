@@ -5,14 +5,17 @@
 // infinity by their names.
 //
 // DATAFUSION_MEMORY (bytes): a fair spill pool of that size (none: unbounded). DATAFUSION_TIMEOUT
-// (seconds, 60): a query past it is answered as timed out; one that does not stop 15 s later ends
+// (seconds, 30, as Polars' and T-SQL's): a query past it is answered as timed out; one that does
+// not stop 2 s later (the optimizers' work is not async: it never yields to tokio's timeout) ends
 // the process, exit code 3 (the adapter runs the rest again).
 // The SQL parser's nesting to PARSER_DEPTH (50 by default, past which a deep expression is
 // refused as a syntax error: Expected ), found WHEN).
 // DATAFUSION_DEBUG (a folder): for each query DataFusion fails, <id>.txt there: its SQL, its plan
 // (EXPLAIN) and the first rows of each of its CTEs (WITH ... SELECT * FROM cte), or their error;
 // for one past its time, its SQL and the phase it was in. Each answer has its phases' times (ms):
-// SQL to plan, the logical optimizer, physical planning (the physical optimizer), execution.
+// SQL to plan, the analyzer, the logical optimizer, physical planning (the physical optimizer),
+// execution; and the logical optimizer's time by rule (ms, its passes summed): rules. A timeout in
+// the logical optimizer says the rule it was in and its pass.
 use std::collections::HashMap;
 use std::panic::AssertUnwindSafe;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -138,6 +141,8 @@ fn column(a: &ArrayRef) -> Vec<Value> {
 static SQL: Mutex<String> = Mutex::new(String::new());
 static PHASE: Mutex<&'static str> = Mutex::new("");
 static PHASES: Mutex<Vec<(&'static str, u64)>> = Mutex::new(Vec::new());
+static RULE: Mutex<String> = Mutex::new(String::new());
+static RULES: Mutex<Vec<(String, u64)>> = Mutex::new(Vec::new());
 
 fn phase(name: &'static str, since: &mut Instant) {
     let mut p = PHASE.lock().unwrap();
@@ -152,14 +157,54 @@ fn phases() -> Value {
     Value::Object(PHASES.lock().unwrap().iter().map(|(k, v)| (k.to_string(), json!(v))).collect())
 }
 
+// The logical optimizer's rules that took a millisecond or more.
+fn rules() -> Value {
+    Value::Object(RULES.lock().unwrap().iter().filter(|(_, v)| *v > 0).map(|(k, v)| (k.clone(), json!(v))).collect())
+}
+
+// The phase a timed-out query was in, with the rule for the logical optimizer.
+fn at() -> String {
+    let p = *PHASE.lock().unwrap();
+    if p == "logical optimizer" {
+        format!("{p}, rule {}", RULE.lock().unwrap())
+    } else {
+        p.to_string()
+    }
+}
+
 async fn run(ctx: &SessionContext, sql: &str) -> datafusion::error::Result<Vec<Vec<Value>>> {
     PHASES.lock().unwrap().clear();
+    RULES.lock().unwrap().clear();
     *PHASE.lock().unwrap() = "";
     let mut t = Instant::now();
     phase("sql to plan", &mut t);
     let (state, plan) = ctx.sql(sql).await?.into_parts();
+    // state.optimize(&plan), its two parts timed: the analyzer, then the optimizer rule by rule
+    // (the observer runs after each rule; the rule after it in the list is the one running).
+    phase("analyzer", &mut t);
+    let plan = state.analyzer().execute_and_check(plan, state.config_options().as_ref(), |_, _| {})?;
     phase("logical optimizer", &mut t);
-    let plan = state.optimize(&plan)?;
+    let names: Vec<String> = state.optimizers().iter().map(|r| r.name().to_string()).collect();
+    let mut pass = 0;
+    *RULE.lock().unwrap() = format!("{} (pass 1)", names.first().cloned().unwrap_or_default());
+    let mut last = Instant::now();
+    let plan = state.optimizer().optimize(plan, &state, |_, rule| {
+        let name = rule.name();
+        let ms = last.elapsed().as_millis() as u64;
+        {
+            let mut r = RULES.lock().unwrap();
+            match r.iter_mut().find(|(k, _)| k == name) {
+                Some(x) => x.1 += ms,
+                None => r.push((name.to_string(), ms)),
+            }
+        }
+        let k = names.iter().position(|n| n == name).map_or(0, |i| i + 1);
+        if k == names.len() {
+            pass += 1;
+        }
+        *RULE.lock().unwrap() = format!("{} (pass {})", names[k % names.len()], pass + 1);
+        last = Instant::now();
+    })?;
     phase("physical planning", &mut t);
     let exec = state.query_planner().create_physical_plan(&plan, &state).await?;
     phase("execution", &mut t);
@@ -226,7 +271,7 @@ async fn main() {
     let path = std::env::args().nth(1).expect("jobs.json");
     let jobs: Value = serde_json::from_str(&std::fs::read_to_string(path).expect("read")).expect("json");
     let memory: usize = env("DATAFUSION_MEMORY", 0);
-    let timeout: f64 = env("DATAFUSION_TIMEOUT", 60.0);
+    let timeout: f64 = env("DATAFUSION_TIMEOUT", 30.0);
 
     // The query running (its id) and since when (ms since start): the watchdog ends a process
     // whose query did not stop at its timeout.
@@ -239,15 +284,15 @@ async fn main() {
             std::thread::sleep(Duration::from_secs(1));
             if let Some(id) = current.lock().unwrap().clone() {
                 let ms = start.elapsed().as_millis() as u64 - since.load(Ordering::SeqCst);
-                if ms as f64 > (timeout + 15.0) * 1000.0 {
-                    let at = *PHASE.lock().unwrap();
+                if ms as f64 > (timeout + 2.0) * 1000.0 {
+                    let at = at();
                     if let Ok(dir) = std::env::var("DATAFUSION_DEBUG") {
                         let file = id.chars().map(|c| if c.is_alphanumeric() || c == '-' || c == '_' { c } else { '_' }).collect::<String>();
                         let _ = std::fs::write(format!("{dir}/{file}.txt"), format!("-- timeout in {at}, phases before it (ms): {}
 
 {}", phases(), SQL.lock().unwrap()));
                     }
-                    println!("{}", json!({ "id": id, "error": format!("timeout: no answer from DataFusion in {timeout} s (in {at})"), "phases": phases() }));
+                    println!("{}", json!({ "id": id, "error": format!("timeout: no answer from DataFusion in {timeout} s (in {at})"), "phases": phases(), "rules": rules() }));
                     std::process::exit(3);
                 }
             }
@@ -284,14 +329,14 @@ async fn main() {
         let ms = t0.elapsed().as_millis() as u64;
         let line = match answer {
             Err(_) => {
-                let at = *PHASE.lock().unwrap();
+                let at = at();
                 if let Ok(dir) = std::env::var("DATAFUSION_DEBUG") {
                     let file = id.chars().map(|c| if c.is_alphanumeric() || c == '-' || c == '_' { c } else { '_' }).collect::<String>();
                     let _ = std::fs::write(format!("{dir}/{file}.txt"), format!("-- timeout in {at}, phases before it (ms): {}
 
 {sql}", phases()));
                 }
-                json!({ "id": id, "error": format!("timeout: no answer from DataFusion in {timeout} s (in {at})"), "phases": phases() })
+                json!({ "id": id, "error": format!("timeout: no answer from DataFusion in {timeout} s (in {at})"), "phases": phases(), "rules": rules() })
             }
             Ok(Err(panic)) => {
                 let msg = panic.downcast_ref::<String>().cloned().or_else(|| panic.downcast_ref::<&str>().map(|s| s.to_string())).unwrap_or_default();
@@ -303,7 +348,7 @@ async fn main() {
                 }
                 json!({ "id": id, "error": text(&e.to_string()) })
             }
-            Ok(Ok(Ok(rows))) => json!({ "id": id, "rows": rows, "ms": ms, "phases": phases() }),
+            Ok(Ok(Ok(rows))) => json!({ "id": id, "rows": rows, "ms": ms, "phases": phases(), "rules": rules() }),
         };
         println!("{line}");
         *current.lock().unwrap() = None;

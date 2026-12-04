@@ -6,15 +6,17 @@
 //   cargo build --release --manifest-path engines/dax-sql-datafusion/rust/Cargo.toml
 //   node runner/run.mjs --adapter "node engines/dax-sql-datafusion/adapter.mjs .."
 //
-// DATAFUSION_BIN: the runner (rust/target/release/dax-sql-datafusion by default). DAXSQL_TIMES: each query's time
-// (ms) to that file. The text columns that hold trailing spaces are found with the compiler's own
+// DATAFUSION_BIN: the runner (rust/target/release/dax-sql-datafusion by default). DATAFUSION_WORKERS: the
+// runners side by side (the machine's cores by default), the queries dealt among them, as Polars'
+// workers and T-SQL's sessions. DAXSQL_TIMES: each query's time (ms), its phases' and its logical
+// optimizer's rules', to that file. The text columns that hold trailing spaces are found with the compiler's own
 // statement (trailingSpacesCheck, on the DuckDB that writes the Parquet: the same values) and given
 // to it (the trailingSpaces option), as a host does: read trimmed, as Power BI loads them.
 // DAXSQL_TRIM=0: not.
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { availableParallelism, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { engine } from '../dax-sql/db.mjs';
 // The caller, as the Oracle's app is to Power BI: a name, which no row of the suite's data holds.
@@ -62,33 +64,48 @@ for (const q of request.queries) {
     answers.set(q.id, { id: q.id, error: `${err.code ? `${err.code}: ` : ''}${err.message.split('\n')[0]}` });
   }
 }
-// The runner ends at a query past its time (exit code 3, that query answered as timed out), or
+// A runner ends at a query past its time (exit code 3, that query answered as timed out), or
 // DataFusion ends it (a crash: the query it was on, the first with no answer, answered so): the
-// queries still without an answer are run again, by a new process.
+// queries still without an answer are run again, by a new process. Each worker its own queries.
 const BIN = process.env.DATAFUSION_BIN || join(dirname(fileURLToPath(import.meta.url)), 'rust', 'target', 'release', `dax-sql-datafusion${process.platform === 'win32' ? '.exe' : ''}`);
-const jobsFile = join(work, 'jobs.json');
+const WORKERS = Math.max(1, Number(process.env.DATAFUSION_WORKERS || availableParallelism()));
+const byId = new Map(jobs.map(j => [j.id, j]));
 const times = [];
-let left = jobs;
-while (left.length) {
-  writeFileSync(jobsFile, JSON.stringify({ models, queries: left }));
-  const run = spawnSync(BIN, [jobsFile], { encoding: 'utf8', maxBuffer: 1 << 30 });
-  if (run.status !== 0 && run.status !== 3) process.stderr.write(run.stderr ?? '');
-  for (const line of (run.stdout ?? '').split('\n').filter(Boolean)) {
-    const a = JSON.parse(line), job = jobs.find(j => j.id === a.id);
-    if (a.ms != null) times.push({ id: a.id, ms: a.ms, bytes: job.sql.length, phases: a.phases });
-    answers.set(a.id, a.error ? { id: a.id, error: a.error } : { id: a.id, columns: job.columns, rows: a.rows });
-    if (/^timeout/.test(a.error ?? '')) process.stderr.write(`${a.id}: ${a.error}\n`);
+const runner = file => new Promise(resolve => {
+  const child = spawn(BIN, [file], { stdio: ['ignore', 'pipe', 'pipe'] });
+  let stdout = '', stderr = '';
+  child.stdout.setEncoding('utf8').on('data', d => { stdout += d; });
+  child.stderr.setEncoding('utf8').on('data', d => { stderr += d; });
+  child.on('error', err => resolve({ status: null, signal: null, stdout, stderr: `${stderr}${err.message}\n` }));
+  child.on('close', (status, signal) => resolve({ status, signal, stdout, stderr }));
+});
+async function worker(mine, w) {
+  const jobsFile = join(work, `jobs${w}.json`);
+  let left = mine;
+  while (left.length) {
+    writeFileSync(jobsFile, JSON.stringify({ models, queries: left }));
+    const run = await runner(jobsFile);
+    if (run.status !== 0 && run.status !== 3) process.stderr.write(run.stderr ?? '');
+    for (const line of (run.stdout ?? '').split('\n').filter(Boolean)) {
+      const a = JSON.parse(line), job = byId.get(a.id);
+      if (a.ms != null || a.phases) times.push({ id: a.id, ms: a.ms ?? null, bytes: job.sql.length, phases: a.phases, rules: a.rules, ...(a.error ? { error: a.error } : {}) });
+      answers.set(a.id, a.error ? { id: a.id, error: a.error } : { id: a.id, columns: job.columns, rows: a.rows });
+      if (/^timeout/.test(a.error ?? '')) process.stderr.write(`${a.id}: ${a.error}\n`);
+    }
+    if (run.status === 0) break;
+    const at = left.find(j => !answers.has(j.id));
+    if (!at) break;
+    if (run.status !== 3) {
+      const error = `crash: DataFusion ended (${run.signal ?? `exit code ${run.status}`}) on this query`;
+      answers.set(at.id, { id: at.id, error });
+      process.stderr.write(`${at.id}: ${error}\n`);
+    }
+    left = left.filter(j => !answers.has(j.id));
   }
-  if (run.status === 0) break;
-  const at = left.find(j => !answers.has(j.id));
-  if (!at) break;
-  if (run.status !== 3) {
-    const error = `crash: DataFusion ended (${run.signal ?? `exit code ${run.status}`}) on this query`;
-    answers.set(at.id, { id: at.id, error });
-    process.stderr.write(`${at.id}: ${error}\n`);
-  }
-  left = left.filter(j => !answers.has(j.id));
 }
+const deal = Array.from({ length: Math.max(1, Math.min(WORKERS, jobs.length)) }, () => []);
+jobs.forEach((j, i) => deal[i % deal.length].push(j));
+await Promise.all(deal.map(worker));
 // A query of several EVALUATEs: its results in order, or the first statement's error.
 for (const [id, count] of several) {
   if (answers.has(id)) continue;
@@ -97,4 +114,4 @@ for (const [id, count] of several) {
   answers.set(id, failed ? { id, error: failed.error } : { id, results: parts.map(x => ({ columns: x.columns, rows: x.rows })) });
 }
 for (const q of request.queries) process.stdout.write(`${JSON.stringify(answers.get(q.id) ?? { id: q.id, error: 'no answer from DataFusion' })}\n`);
-if (process.env.DAXSQL_TIMES) writeFileSync(process.env.DAXSQL_TIMES, JSON.stringify(times.sort((a, b) => b.ms - a.ms), null, 1));
+if (process.env.DAXSQL_TIMES) writeFileSync(process.env.DAXSQL_TIMES, JSON.stringify(times.sort((a, b) => (b.ms ?? Infinity) - (a.ms ?? Infinity)), null, 1));

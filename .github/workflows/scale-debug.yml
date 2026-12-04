@@ -54,6 +54,7 @@ jobs:
           POLARS_TIMEOUT_MS: "300000"
           DATAFUSION_TIMEOUT: "300"
           DATAFUSION_MEMORY: "6000000000"
+          DATAFUSION_WORKERS: "1"  # one runner: its pool is 6 GB
         run: |
           node conformance/tools/tpcds/scale-diff.mjs --grep '${{ inputs.queries }}' --duckdb "$RUNNER_TEMP/sf1.duckdb" \
             --model-dir "$RUNNER_TEMP/sf1" --dialect ${{ inputs.engine }} --out "$RUNNER_TEMP/sql" \

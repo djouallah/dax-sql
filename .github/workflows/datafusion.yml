@@ -75,7 +75,10 @@ jobs:
             out.push("| queries | why |", "|---|---|", ...Object.entries(groups).sort((a, b) => b[1] - a[1]).slice(0, 40).map(([k, n]) => `| ${n} | ${k.replace(/\|/g, "\\|")} |`), "");
             if (fs.existsSync(process.argv[2])) {
               const times = JSON.parse(fs.readFileSync(process.argv[2]));
-              out.push(`Total ${(times.reduce((s, x) => s + x.ms, 0) / 1000).toFixed(1)} s over ${times.length} queries; slowest:`, "", ...times.slice(0, 10).map(x => `- ${x.id}: ${x.ms} ms`));
+              const done = times.filter(x => x.ms != null), sum = o => { const t = {}; for (const x of times) for (const [k, v] of Object.entries(x[o] ?? {})) t[k] = (t[k] ?? 0) + v; return Object.entries(t).sort((a, b) => b[1] - a[1]); };
+              out.push(`Total ${(done.reduce((s, x) => s + x.ms, 0) / 1000).toFixed(1)} s over ${done.length} queries answered (the runners side by side); slowest:`, "", ...done.slice(0, 10).map(x => `- ${x.id}: ${x.ms} ms`), "");
+              out.push("Time by phase (s, timeouts included up to their phase)", "", "| phase | s |", "|---|---|", ...sum("phases").map(([k, v]) => `| ${k} | ${(v / 1000).toFixed(1)} |`), "");
+              out.push("Logical optimizer, time by rule (s)", "", "| rule | s |", "|---|---|", ...sum("rules").slice(0, 15).map(([k, v]) => `| ${k} | ${(v / 1000).toFixed(1)} |`), "");
             }
             fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, out.join("\n") + "\n");
           ' "$RUNNER_TEMP/datafusion.json" "$RUNNER_TEMP/times.json"

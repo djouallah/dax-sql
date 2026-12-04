@@ -66,7 +66,8 @@ jobs:
             [ -f "$f" ] || continue
             {
               echo "### $(basename "$f")"; echo '```sql'; cat "$f"; echo '```'
-              echo "DataFusion:"; echo '```'; timeout 120 "$df" -f "$f" 2>&1 | head -80; echo '```'
-              echo "DuckDB:"; echo '```'; timeout 120 "$dd" -no-agent -c ".read $f" 2>&1 | head -80; echo '```'
+              # timeout ends a run with nothing written: said so (exit 124).
+              echo "DataFusion:"; echo '```'; timeout 120 "$df" -f "$f" > "$RUNNER_TEMP/out.txt" 2>&1; s=$?; head -80 "$RUNNER_TEMP/out.txt"; [ $s = 124 ] && echo "TIMEOUT: no answer in 120 s"; echo '```'
+              echo "DuckDB:"; echo '```'; timeout 120 "$dd" -no-agent -c ".read $f" > "$RUNNER_TEMP/out.txt" 2>&1; s=$?; head -80 "$RUNNER_TEMP/out.txt"; [ $s = 124 ] && echo "TIMEOUT: no answer in 120 s"; echo '```'
             } | tee -a "$GITHUB_STEP_SUMMARY"
           done

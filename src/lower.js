@@ -1257,6 +1257,20 @@ export class Lowerer {
   // that reach T, the ghost member a group of it (tpcdssf fuzz2-0115: AVERAGEX(VALUES('store'[..]),
   // [Store Revenue]) averages the store sales of no store too).
   ghostIter(x) {
+    // COUNTROWS(FILTER(VALUES(T[c]), p)), p of aggregates of rows that reach T: the ghost is one
+    // of the rows p is tested on (tpcdssf fuzz3-0034, fuzz2-0077).
+    if (x.fn === 'countrows') {
+      let f = x.src;
+      while (f?.k === 'shared') f = f.src;
+      if (f?.k !== 'filter') return x;
+      let v = f.src;
+      while (v?.k === 'shared') v = v.src;
+      const t = v?.k === 'distinct' ? v.src?.src?.table : null;
+      if (!t || !valuesOf(v, t) || !this.ghostTables({}, { active: [{ table: t }] }).includes(t) || hasCase(f.pred) || !readsRowsOf(f.pred, this.reachesFn(t, true))) return x;
+      const m = (this.ghostIters ??= new WeakMap());
+      if (!m.has(x)) m.set(x, { ...x, src: withGhost(x.src, t) });
+      return m.get(x);
+    }
     if (!['min', 'max', 'sum', 'avg', 'count'].includes(x.fn) || !x.arg) return x;
     let src = x.src;
     while (src?.k === 'shared') src = src.src;

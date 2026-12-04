@@ -1,0 +1,2 @@
+// note: tpcds fuzz/fuzz-0106 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('store'[s_store_name], 'customer_demographics'[cd_education_status], "m0", [Catalog Sales Same Period LY], "m1", ROUND(COALESCE([Catalog Sales Same Period LY], 0), 2)), REMOVEFILTERS('store'))

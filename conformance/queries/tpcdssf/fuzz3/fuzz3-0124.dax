@@ -1,0 +1,2 @@
+// note: tpcds fuzz3/fuzz3-0124 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('customer_demographics'[cd_education_status]), VALUES('store'[s_store_name])), "m0", IF(SELECTEDVALUE('date_dim'[d_qoy]) = 2, COALESCE([Catalog Revenue], 0), CALCULATE(COUNTROWS('store'), PARALLELPERIOD('date_dim'[d_date], -1, QUARTER))))

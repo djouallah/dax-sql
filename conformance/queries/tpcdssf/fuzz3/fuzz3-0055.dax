@@ -1,0 +1,2 @@
+// note: tpcds fuzz3/fuzz3-0055 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('item'[i_class], 'customer_demographics'[cd_education_status], "m0", COUNTROWS(FILTER(VALUES('promotion'[p_promo_name]), IF(SUM('store_sales'[ss_net_profit]) > 100, MIN('store_sales'[ss_net_profit]), [Catalog Sales Quantity]) > 0))), ALL('item'[i_class]))

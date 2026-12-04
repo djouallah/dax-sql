@@ -1,0 +1,2 @@
+// note: tpcds fuzz/fuzz-0076 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE TOPN(3, SUMMARIZECOLUMNS('store'[s_city], "m0", CALCULATE(MAX(CALCULATE(COUNTROWS('catalog_sales'), DATESBETWEEN('date_dim'[d_date], DATE(2026, 2, 5), DATE(2024, 8, 29))), TOTALYTD([Catalog Sales Quantity], 'date_dim'[d_date])), KEEPFILTERS('item'[i_color] = "almond"))), [m0], DESC)

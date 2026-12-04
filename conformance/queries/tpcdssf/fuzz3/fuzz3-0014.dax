@@ -1,0 +1,2 @@
+// note: tpcds fuzz3/fuzz3-0014 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('customer_demographics'[cd_education_status], 'store'[s_state], "m0", MAX(DISTINCTCOUNT('item'[i_brand]), [Archive Source Rows])), DATESYTD('date_dim'[d_date]))

@@ -1,0 +1,181 @@
+i_item_sk,i_brand,i_category,i_class,i_color,i_current_price,i_manufact,i_size,i_wholesale_cost
+1,"exportischolar #2",Music,pop,spring,27.02,ableanti,N/A,23.23
+2,"amalgamalg #1",Women,dresses,rosy,1.12,esen stable,petite,0.38
+3,"brandbrand #4",Home,decor,sienna,7.11,esen stable,N/A,0.38
+4,"importoexporti #1",Children,infants,red,1.35,n stationese,extra large,0.85
+5,"importoimporto #2",Men,shirts,pink,4.00,barableable,petite,1.76
+6,"exportiimporto #1",Men,pants,moccasin,0.85,barableable,large,1.76
+7,"amalgexporti #2",Children,newborn,spring,9.94,eseoughtable,petite,6.75
+8,"exportiexporti #1",Children,toddlers,turquoise,2.76,barprically,extra large,0.85
+9,"edu packamalg #2",Women,swimwear,wheat,4.46,barprically,medium,0.85
+10,"namelessunivamalg #11",Electronics,scanners,pale,8.94,barantipri,N/A,4.11
+11,"edu packbrand #4",Jewelry,estate,yellow,54.87,antiablecally,N/A,4.11
+12,"corpnameless #3",Home,furniture,royal,6.54,esecallyable,N/A,4.11
+13,"importobrand #6",Jewelry,costume,olive,8.76,ationcallyought,N/A,7.62
+14,"brandnameless #5",Sports,hockey,red,1.85,barcallyese,N/A,0.59
+15,"importoscholar #2",Music,country,royal,2.57,barcallyese,N/A,0.59
+16,"importoamalg #1",Women,fragrances,bisque,0.31,ationoughtought,large,0.14
+17,"amalgimporto #2",Men,accessories,snow,6.49,ationoughtought,extra large,0.14
+18,"importoamalg #1",Women,fragrances,rosy,0.87,ationoughtought,medium,0.48
+19,"edu packimporto #2",Men,sports-apparel,smoke,10.61,esecallypri,large,4.77
+20,"exportiamalg #1",Women,maternity,tan,29.35,antin stn st,extra large,18.78
+21,"corpbrand #6",Jewelry,consignment,sienna,10.71,antin stn st,N/A,8.46
+22,"scholarunivamalg #6",Electronics,karoke,sandy,7.11,n stcallyought,N/A,3.27
+23,"scholarunivamalg #7",Electronics,karoke,papaya,3.73,n stcallyought,N/A,1.41
+24,"amalgamalg #1",Women,dresses,lime,2.61,barcallyable,medium,0.86
+25,"edu packamalg #2",Women,swimwear,purple,75.28,eingpripri,large,50.43
+26,"edu packimporto #1",Men,sports-apparel,spring,2.77,callyable,petite,1.91
+27,"importocorp #4",Jewelry,diamonds,orchid,8.57,esepriation,N/A,1.91
+28,"exportiexporti #1",Children,toddlers,turquoise,0.15,callyeingeing,medium,0.07
+29,"edu packamalg #2",Women,swimwear,yellow,1.04,callyeingeing,large,0.07
+30,"namelesscorp #7",Jewelry,mens watch,gainsboro,86.00,callyeingeing,N/A,62.78
+31,"scholarmaxi #2",Sports,fishing,lawn,8.48,ationcallyought,N/A,3.30
+32,"edu packbrand #3",Home,curtains/drapes,turquoise,1.77,oughtpriese,N/A,1.00
+33,"exportiexporti #2",Children,toddlers,plum,7.86,eseantiought,medium,1.00
+34,"brandunivamalg #1",Electronics,personal,honeydew,2.07,priantianti,N/A,1.49
+35,"amalgmaxi #12",Books,arts,green,2.32,priantianti,N/A,1.11
+36,"amalgamalg #1",Women,dresses,thistle,91.42,priantianti,medium,34.73
+37,"amalgimporto #2",Men,accessories,rose,2.42,n steingese,petite,0.87
+38,"edu packimporto #1",Men,sports-apparel,violet,16.70,priprin st,medium,8.01
+39,"importomaxi #4",Books,business,sandy,5.07,eingcallypri,N/A,8.01
+40,"namelessbrand #1",Home,lighting,sandy,9.93,ationeseought,N/A,8.63
+41,"exportiexporti #2",Children,toddlers,red,4.40,ationeseought,small,8.63
+42,"exportischolar #1",Music,pop,powder,9.15,bareseanti,N/A,8.63
+43,"univunivamalg #8",Books,travel,firebrick,6.08,oughtbarpri,N/A,4.86
+44,"amalgscholar #1",Music,rock,chocolate,5.20,eseableought,N/A,1.71
+45,"namelesscorp #6",Jewelry,mens watch,khaki,0.37,eseableought,N/A,1.71
+46,"importobrand #7",Jewelry,costume,saddle,98.66,ableantiable,N/A,85.83
+47,"amalgedu pack #2",Shoes,womens,peru,3.00,ableantiable,economy,1.74
+48,"amalgscholar #1",Music,rock,thistle,1.45,ableantiable,N/A,1.74
+49,"edu packexporti #2",Children,school-uniforms,powder,8.01,prieseese,large,2.48
+50,"edu packedu pack #1",Shoes,athletic,papaya,4.99,bareseought,small,3.54
+51,"exportiexporti #2",Children,toddlers,sky,3.99,bareseought,extra large,1.99
+52,"importoexporti #1",Children,infants,rose,2.99,anticallyeing,medium,2.15
+53,"univamalgamalg #3",Electronics,memory,peru,8.26,anticallyeing,N/A,2.47
+54,"amalgamalg #1",Women,dresses,khaki,37.84,anticallyeing,medium,20.05
+55,"edu packamalg #2",Women,swimwear,ghost,0.99,ationese,medium,0.79
+56,"amalgamalgamalg #6",Electronics,disk drives,hot,7.44,ableoughtese,N/A,3.94
+57,"edu packexporti #2",Children,school-uniforms,red,4.58,ableoughtese,medium,3.94
+58,"exportiedu pack #1",Shoes,kids,blush,0.87,ationeingought,small,0.71
+59,"edu packexporti #2",Children,school-uniforms,sandy,38.82,prioughtese,medium,15.13
+60,"maxicorp #5",Jewelry,womens watch,indian,4.87,n steseeing,N/A,15.13
+61,"corpunivamalg #11",Electronics,musical,gainsboro,0.50,antieingation,N/A,0.22
+62,"edu packcorp #7",Jewelry,bracelets,violet,3.49,priprically,N/A,1.18
+63,"importoimporto #2",Men,shirts,red,4.34,priprically,medium,1.18
+64,"maxinameless #5",Sports,optics,maroon,2.02,ableablepri,N/A,1.69
+65,"namelessunivamalg #15",Electronics,scanners,blue,73.24,ableablepri,N/A,54.19
+66,"maximaxi #7",Books,science,purple,6.67,oughtableought,N/A,54.19
+67,"scholarunivamalg #8",Books,fiction,black,1.47,antieingable,N/A,0.83
+68,"edu packimporto #1",Men,sports-apparel,navy,6.93,callyation,petite,3.11
+69,"importoamalg #2",Women,fragrances,pale,5.67,callyation,large,3.11
+70,"edu packscholar #1",Music,classical,rose,9.79,antieseese,N/A,4.40
+71,"edu packunivamalg #12",Books,sports,lavender,3.21,antieseese,N/A,2.53
+72,"importoamalg #1",Women,fragrances,blush,5.31,antieseese,medium,2.53
+73,"exportiamalg #2",Women,maternity,misty,41.16,priantically,petite,27.57
+74,"edu packimporto #1",Men,sports-apparel,papaya,3.91,eseantin st,small,1.44
+75,"exportiamalgamalg #8",Electronics,stereo,wheat,3.26,eseantin st,N/A,1.30
+76,"univunivamalg #5",Books,travel,puff,3.84,callyese,N/A,2.76
+77,"exportiexporti #2",Children,toddlers,purple,0.90,callyese,small,2.76
+78,"corpcorp #7",Jewelry,rings,royal,0.23,callyese,N/A,0.14
+79,"maxiunivamalg #12",Electronics,televisions,papaya,2.87,antieingpri,N/A,1.37
+80,"exportiedu pack #1",Shoes,kids,yellow,2.16,callyationpri,N/A,1.59
+81,"importoedu pack #2",Shoes,mens,cyan,3.65,callyationpri,large,3.13
+82,"edu packedu pack #1",Shoes,athletic,violet,1.43,callybarpri,small,1.17
+83,"brandcorp #4",Jewelry,pendants,misty,4.25,ableablecally,N/A,1.17
+84,"edu packimporto #1",Men,sports-apparel,grey,1.41,ablecallycally,large,1.26
+85,"exportiimporto #2",Men,pants,sky,39.31,callyantiought,small,34.98
+86,"importocorp #7",Jewelry,diamonds,powder,0.87,antieingn st,N/A,0.74
+87,"amalgexporti #2",Children,newborn,sky,4.51,antieingn st,petite,1.53
+88,"amalgexporti #1",Children,newborn,snow,7.29,ationeing,large,3.71
+89,"amalgimporto #2",Men,accessories,coral,4.79,ationcallyn st,large,3.44
+90,"amalgscholar #1",Music,rock,blue,1.18,ationbarn st,N/A,0.44
+91,"corpunivamalg #7",Electronics,musical,lace,0.64,callyationought,N/A,0.28
+92,"maxinameless #3",Sports,optics,indian,4.48,ationeseanti,N/A,2.64
+93,"scholarmaxi #4",Sports,fishing,cyan,1.06,barn stable,N/A,0.61
+94,"importoimporto #1",Men,shirts,orange,0.11,eseantiable,economy,0.06
+95,"exportischolar #2",Music,pop,pale,2.55,eseantiable,N/A,1.30
+96,"amalgcorp #1",Jewelry,birdal,cream,4.19,eseanti,N/A,1.30
+97,"scholarunivamalg #2",Books,fiction,rose,57.09,antiationable,N/A,32.54
+98,"namelessnameless #9",Sports,outdoor,medium,3.16,ablebarpri,N/A,2.18
+99,"scholarunivamalg #15",Electronics,karoke,salmon,4.81,ablebarpri,N/A,2.18
+100,"exportischolar #1",Music,pop,peru,2.06,ablecallyese,N/A,0.63
+101,"importoamalg #2",Women,fragrances,thistle,4.51,ablecallyese,medium,4.01
+102,"edu packamalg #1",Women,swimwear,white,3.93,callyoughteing,medium,3.18
+103,"amalgedu pack #2",Shoes,womens,wheat,4.30,ationeingought,large,3.26
+104,"corpunivamalg #9",Books,mystery,papaya,2.33,priantiese,N/A,1.25
+105,"scholarbrand #2",Jewelry,custom,lime,9.21,priantiese,N/A,5.34
+106,"univamalgamalg #5",Electronics,memory,turquoise,0.58,ationbarpri,N/A,0.22
+107,"amalgmaxi #12",Books,arts,peru,7.77,ationbarpri,N/A,0.22
+108,"edu packamalgamalg #7",Electronics,automotive,powder,6.38,ationbarpri,N/A,5.55
+109,"corpbrand #10",Home,rugs,lawn,9.46,callybarpri,N/A,6.24
+110,"amalgamalg #1",Women,dresses,tan,1.31,priantiable,petite,1.06
+111,"maxiunivamalg #10",Electronics,televisions,seashell,1.18,priantiable,N/A,0.48
+112,"exportiedu pack #1",Shoes,kids,salmon,0.18,pribarpri,extra large,0.15
+113,"importomaxi #4",Sports,guns,pink,3.81,pribarpri,N/A,3.31
+114,"corpnameless #5",Home,furniture,midnight,4.30,pribarpri,N/A,2.66
+115,"corpnameless #6",Home,furniture,rosy,2.68,ationcally,N/A,2.27
+116,"brandcorp #5",Jewelry,pendants,purple,9.39,oughtpriable,N/A,3.19
+117,"importoscholar #2",Music,country,pale,4.43,oughtpriable,N/A,2.30
+118,"amalgexporti #1",Children,newborn,pale,3.83,oughtantiese,small,2.79
+119,"edu packimporto #2",Men,sports-apparel,red,4.67,oughtantiese,petite,2.79
+120,"importoedu pack #1",Shoes,mens,slate,4.56,oughtantiese,petite,2.32
+121,"exportiunivamalg #2",Books,self-help,spring,38.79,callyn stable,N/A,11.63
+122,"corpmaxi #3",Books,parenting,sienna,2.62,oughtablepri,N/A,2.33
+123,"importoamalgamalg #5",Electronics,monitors,sandy,0.64,oughtablepri,N/A,2.33
+124,"edu packimporto #1",Men,sports-apparel,rose,9.03,n stoughtpri,economy,4.69
+125,"univbrand #6",Jewelry,jewelry boxes,peru,2.98,eingcallyought,N/A,2.20
+126,"exportiamalg #1",Women,maternity,yellow,2.60,eingcallyought,small,2.20
+127,"exportibrand #8",Home,kids,navy,3.66,ationoughtese,N/A,1.13
+128,"edu packbrand #9",Home,curtains/drapes,pale,4.06,esepriable,N/A,3.20
+129,"edu packunivamalg #11",Electronics,audio,ivory,8.98,esepriable,N/A,4.49
+130,"scholarmaxi #1",Sports,fishing,rosy,1.70,n stesepri,N/A,1.00
+131,"importoscholar #2",Music,country,saddle,96.31,n stesepri,N/A,30.81
+132,"importoamalg #1",Women,fragrances,moccasin,1.40,n stesepri,large,30.81
+133,"amalgimporto #2",Men,accessories,red,3.12,eingpripri,medium,1.21
+134,"exportiedu pack #1",Shoes,kids,papaya,3.56,n stablepri,large,2.52
+135,"maxiunivamalg #17",Electronics,televisions,smoke,0.52,n stablepri,N/A,0.28
+136,"importoedu pack #1",Shoes,mens,snow,3.16,eingableese,extra large,1.04
+137,"exportiunivamalg #6",Books,self-help,orchid,1.68,eingableese,N/A,1.04
+138,"edu packmaxi #7",Books,entertainments,green,3.07,eingableese,N/A,2.60
+139,"scholarunivamalg #8",Books,fiction,medium,2.99,eseeingpri,N/A,1.49
+140,"importoscholar #1",Music,country,green,9.00,callyeingable,N/A,2.88
+141,"scholarunivamalg #10",Books,fiction,hot,7.78,callyeingable,N/A,4.20
+142,"amalgexporti #1",Children,newborn,yellow,3.77,prin station,small,2.82
+143,"exportiunivamalg #8",Electronics,dvd/vcr players,mint,4.74,oughtanti,N/A,2.82
+144,"brandbrand #5",Home,decor,tan,1.52,oughtanti,N/A,0.80
+145,"exportiunivamalg #2",Books,self-help,saddle,59.77,eingeseanti,N/A,24.50
+146,"amalgscholar #1",Music,rock,royal,9.67,eseesecally,N/A,8.02
+147,"importoimporto #2",Men,shirts,salmon,2.48,eseesecally,extra large,1.56
+148,"edu packedu pack #1",Shoes,athletic,purple,2.23,ationablecally,petite,0.93
+149,"edu packamalg #2",Women,swimwear,honeydew,8.49,ationablecally,petite,5.17
+150,"importoedu pack #1",Shoes,mens,salmon,5.48,ationablecally,small,4.38
+151,"edu packexporti #2",Children,school-uniforms,royal,0.96,ationablepri,small,0.28
+152,"importoamalg #1",Women,fragrances,peru,4.52,prin st,petite,2.84
+153,"edu packscholar #2",Music,classical,papaya,60.71,prin st,N/A,2.84
+154,"amalgedu pack #1",Shoes,womens,powder,8.25,pribarought,N/A,7.09
+155,"importobrand #6",Home,bedding,olive,1.47,ableought,N/A,7.09
+156,"exportiimporto #1",Men,pants,slate,2.31,ableought,petite,1.01
+157,"brandmaxi #2",Books,reference,sienna,2.21,oughtbarpri,N/A,0.86
+158,"namelessbrand #9",Home,lighting,royal,9.17,callyantically,N/A,4.40
+159,"amalgimporto #2",Men,accessories,green,9.45,callyantically,medium,5.57
+160,"exportimaxi #1",Sports,sailing,goldenrod,1.17,ationbarable,N/A,0.88
+161,"exportiamalg #2",Women,maternity,purple,3.74,ationbarable,large,1.68
+162,"importoedu pack #1",Shoes,mens,sienna,1.79,ationbarable,economy,1.25
+163,"edu packimporto #2",Men,sports-apparel,purple,75.25,eingcallyought,medium,63.96
+164,"corpamalgamalg #12",Electronics,wireless,turquoise,5.21,barn stanti,N/A,3.07
+165,"exportimaxi #6",Sports,sailing,turquoise,1.43,callyese,N/A,3.07
+166,"importoamalg #1",Women,fragrances,salmon,4.36,baroughtpri,medium,3.92
+167,"exporticorp #8",Jewelry,gold,thistle,8.19,baroughtpri,N/A,3.92
+168,"amalgamalg #1",Women,dresses,yellow,6.73,baroughtpri,small,3.92
+169,"amalgbrand #2",Jewelry,semi-precious,slate,3.54,eingpriable,N/A,2.33
+170,"edu packnameless #1",Sports,camping,sky,1.65,barableought,N/A,1.46
+171,"edu packscholar #2",Music,classical,red,28.29,barableought,N/A,1.46
+172,"brandnameless #3",Sports,hockey,spring,0.83,barbaranti,N/A,0.41
+173,"amalgimporto #2",Men,accessories,yellow,1.75,barbaranti,medium,0.41
+174,"amalgamalgamalg #5",Electronics,disk drives,royal,0.65,barbaranti,N/A,0.41
+175,"exportischolar #2",Music,pop,sienna,1.26,ablecallyought,N/A,1.10
+176,"edu packamalg #1",Women,swimwear,turquoise,2.65,antiantianti,small,0.82
+177,"exportischolar #2",Music,pop,sandy,5.14,baroughtable,N/A,0.82
+178,"amalgbrand #3",Jewelry,semi-precious,yellow,2.40,n steingeing,N/A,1.34
+179,"edu packscholar #2",Music,classical,sienna,64.48,oughtantiese,N/A,1.34
+180,"edu packunivamalg #1",Books,sports,rose,1.71,oughtantiese,N/A,1.34

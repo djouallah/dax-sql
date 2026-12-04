@@ -1,0 +1,2 @@
+// note: tpcds fuzz/fuzz-0094 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE ADDCOLUMNS(VALUES('item'[i_category]), "m0", (SUMX(VALUES('store'[s_state]), SUM('catalog_sales'[cs_quantity])) - COALESCE(MIN('catalog_sales'[cs_net_profit]), 0)))

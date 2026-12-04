@@ -1,0 +1,2 @@
+// note: tpcds fuzz2/fuzz2-0118 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE SUMMARIZECOLUMNS('customer_demographics'[cd_marital_status], 'date_dim'[d_year], 'item'[i_color], "m0", CALCULATE(AVERAGE('catalog_sales'[cs_quantity]), KEEPFILTERS('date_dim'[d_moy] = 2), ALL('date_dim'[d_year])))

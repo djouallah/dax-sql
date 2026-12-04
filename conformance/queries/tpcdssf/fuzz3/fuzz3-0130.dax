@@ -1,0 +1,2 @@
+// note: tpcds fuzz3/fuzz3-0130 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE TOPN(4, ADDCOLUMNS(VALUES('store'[s_state]), "m0", IF(ISINSCOPE('promotion'[p_promo_name]), MAX('store_sales'[ss_net_profit]), CALCULATE(MAX('catalog_sales'[cs_quantity]), DATESINPERIOD('date_dim'[d_date], DATE(2024, 11, 15), -12, MONTH)))), [m0], DESC, 'store'[s_state], ASC)

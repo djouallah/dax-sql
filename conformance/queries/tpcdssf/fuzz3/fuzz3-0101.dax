@@ -1,0 +1,2 @@
+// note: tpcds fuzz3/fuzz3-0101 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('date_dim'[d_qoy]), VALUES('promotion'[p_promo_name])), "m0", CALCULATE(DIVIDE(DISTINCTCOUNT('item'[i_color]), [Store Revenue YoY]), INDEX(-1, ALL('promotion'[p_promo_name]), ORDERBY('promotion'[p_promo_name], DESC))))

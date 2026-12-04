@@ -1,0 +1,2 @@
+// note: tpcds fuzz3/fuzz3-0128 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('store'[s_state]), VALUES('store'[s_city])), "m0", IF(HASONEVALUE('item'[i_current_price]), [Catalog Sales YoY]))

@@ -1,0 +1,2 @@
+// note: tpcds fuzz2/fuzz2-0039 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE TOPN(2, SUMMARIZECOLUMNS('date_dim'[d_moy], "m0", TOTALYTD(TOTALYTD(COALESCE(SUM('catalog_sales'[cs_net_profit]), 0), 'date_dim'[d_date]), 'date_dim'[d_date])), [m0], DESC)

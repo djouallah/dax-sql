@@ -1,0 +1,2 @@
+// note: tpcds fuzz3/fuzz3-0062 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE SUMMARIZE('catalog_sales', 'customer_address'[ca_state], "m0", [Catalog Net Profit], "m1", COUNTROWS(CROSSJOIN(VALUES('store'[s_city]), VALUES('date_dim'[d_qoy]))))

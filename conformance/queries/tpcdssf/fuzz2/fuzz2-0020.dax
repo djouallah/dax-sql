@@ -1,0 +1,2 @@
+// note: tpcds fuzz2/fuzz2-0020 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE ADDCOLUMNS(VALUES('date_dim'[d_year]), "m0", CALCULATE(SUM('catalog_sales'[cs_quantity]), DATESBETWEEN('date_dim'[d_date], DATE(2026, 4, 13), DATE(2024, 6, 30))), "m1", [Catalog Sales Quantity])

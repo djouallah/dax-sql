@@ -1,0 +1,2 @@
+// note: tpcds fuzz/fuzz-0069 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('ship_mode'[sm_type], "m0", ROUND(ROUND(AVERAGE('store_sales'[ss_ext_sales_price]), 2), 1)), DATESYTD('date_dim'[d_date]))

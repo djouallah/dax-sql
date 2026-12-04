@@ -1,0 +1,2 @@
+// note: tpcds fuzz/fuzz-0064 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE ADDCOLUMNS(VALUES('store'[s_city]), "m0", IF(ISBLANK(MAX([Store Revenue], [Store Revenue YoY])), 0, IF(HASONEVALUE('customer_demographics'[cd_marital_status]), COUNTROWS('store'))), "m1", (ABS(MAX('catalog_sales'[cs_ext_sales_price])) + ABS([Catalog Net Profit])))

@@ -1,0 +1,2 @@
+// note: tpcds fuzz2/fuzz2-0096 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE SUMMARIZECOLUMNS('item'[i_category], 'date_dim'[d_qoy], "m0", SUM('catalog_sales'[cs_ext_sales_price]), "m1", AVERAGEX(VALUES('ship_mode'[sm_type]), RANKX(ALL('item'[i_brand]), RANKX(ALL('date_dim'[d_qoy]), [Store Revenue Same Period LY]), , DESC, Dense)))

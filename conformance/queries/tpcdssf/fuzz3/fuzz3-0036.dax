@@ -1,0 +1,2 @@
+// note: tpcds fuzz3/fuzz3-0036 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE ROW("m0", AVERAGEX(VALUES('item'[i_color]), CALCULATE(ABS([Catalog Sales Same Period LY]), TREATAS({ "importcorp #7" }, 'item'[i_brand]))), "m1", [Catalog Sales YoY], "m2", LEN(LEFT(UPPER(CONCATENATEX(VALUES('store'[s_state]), 'store'[s_state], "|", 'store'[s_state], ASC)), 4)))

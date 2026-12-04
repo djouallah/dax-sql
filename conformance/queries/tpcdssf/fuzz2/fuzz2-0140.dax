@@ -1,0 +1,2 @@
+// note: tpcds fuzz2/fuzz2-0140 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE SUMMARIZECOLUMNS('date_dim'[d_moy], 'store'[s_store_name], "m0", ROUND(CALCULATE([Store Revenue YoY], PREVIOUSMONTH('date_dim'[d_date]), KEEPFILTERS('customer_address'[ca_state] = "CA")), 2), "m1", [Store Revenue Same Period LY])

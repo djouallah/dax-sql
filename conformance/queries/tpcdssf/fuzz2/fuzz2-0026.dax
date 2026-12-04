@@ -1,0 +1,2 @@
+// note: tpcds fuzz2/fuzz2-0026 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('item'[i_category], 'date_dim'[d_year], "m0", DIVIDE(MAX('catalog_sales'[cs_net_profit]), SUM('catalog_sales'[cs_net_profit])), "m1", CALCULATE(AVERAGE('store_sales'[ss_ext_sales_price]), DATESBETWEEN('date_dim'[d_date], DATE(2024, 3, 22), DATE(2026, 6, 30)))), 'customer_demographics'[cd_education_status] <> "Unknown")

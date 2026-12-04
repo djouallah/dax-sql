@@ -1,0 +1,2 @@
+// note: tpcds fuzz/fuzz-0010 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE ADDCOLUMNS(VALUES('date_dim'[d_qoy]), "m0", DIVIDE([Archive Files], [Catalog Sales YoY]), "m1", [Catalog Net Profit])

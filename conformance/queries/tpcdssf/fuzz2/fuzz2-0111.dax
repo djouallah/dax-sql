@@ -1,0 +1,2 @@
+// note: tpcds fuzz2/fuzz2-0111 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('store'[s_store_name], "m0", MIN('catalog_sales'[cs_quantity]), "m1", VAR v = [Catalog Revenue] RETURN v * 2 + COUNTROWS('catalog_sales')), REMOVEFILTERS('date_dim'))

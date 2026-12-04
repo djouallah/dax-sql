@@ -1,0 +1,2 @@
+// note: tpcds fuzz3/fuzz3-0112 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE SUMMARIZE('store_sales', 'store'[s_city], 'item'[i_color], "m0", SUMX(VALUES('store'[s_state]), IF(ISBLANK(MAX('catalog_sales'[cs_ext_sales_price])), 0, MAX([Catalog Sales Same Period LY], COUNTROWS('store')))), "m1", [Store Profit % by Item Category])

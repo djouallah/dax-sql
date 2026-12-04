@@ -1,0 +1,2 @@
+// note: tpcds fuzz2/fuzz2-0003 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE ADDCOLUMNS(VALUES('store'[s_store_name]), "m0", CALCULATE(DISTINCTCOUNT('customer_demographics'[cd_education_status]), KEEPFILTERS('item'[i_color] IN { "olive", "snow", "khaki" }), USERELATIONSHIP('catalog_sales'[cs_ship_addr_sk], 'customer_address'[ca_address_sk])))

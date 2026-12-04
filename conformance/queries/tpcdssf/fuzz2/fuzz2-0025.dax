@@ -1,0 +1,2 @@
+// note: tpcds fuzz2/fuzz2-0025 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE SUMMARIZECOLUMNS('customer_demographics'[cd_education_status], 'item'[i_category], "m0", ROUND([Store Revenue YTD], 1), "m1", MIN('catalog_sales'[cs_net_profit]), "m2", IF(ISBLANK(IF(HASONEVALUE('ship_mode'[sm_type]), [Store Revenue Same Period LY])), 0, (SUM('store_sales'[ss_quantity]) * [Store Distinct Customers])))

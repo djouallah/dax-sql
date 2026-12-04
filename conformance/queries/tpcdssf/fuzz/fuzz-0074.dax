@@ -1,0 +1,2 @@
+// note: tpcds fuzz/fuzz-0074 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE SUMMARIZECOLUMNS('customer_demographics'[cd_education_status], 'store'[s_city], KEEPFILTERS(TREATAS({ 4 }, 'date_dim'[d_qoy])), "m0", [Store Profit % by Item Category], "m1", ABS(MAX('store_sales'[ss_ext_sales_price])), "m2", RANKX(ALL('item'[i_class]), COUNTROWS('store_sales')))

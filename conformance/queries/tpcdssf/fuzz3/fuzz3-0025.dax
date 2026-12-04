@@ -1,0 +1,2 @@
+// note: tpcds fuzz3/fuzz3-0025 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('ship_mode'[sm_type]), VALUES('date_dim'[d_qoy])), "m0", MIN('catalog_sales'[cs_net_profit]))

@@ -1,0 +1,2 @@
+// note: tpcds fuzz3/fuzz3-0095 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE ROW("m0", LEN(CONCATENATEX(VALUES('customer_demographics'[cd_education_status]), 'customer_demographics'[cd_education_status], ",")), "m1", CALCULATE([Catalog Sales Same Period LY], KEEPFILTERS('date_dim'[d_year] = 2025)), "m2", CALCULATE(DISTINCTCOUNT('customer_address'[ca_state]), INDEX(2, ALL('promotion'[p_promo_name]), ORDERBY('promotion'[p_promo_name], ASC))))

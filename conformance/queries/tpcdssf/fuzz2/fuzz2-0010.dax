@@ -1,0 +1,2 @@
+// note: tpcds fuzz2/fuzz2-0010 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('store'[s_city], 'item'[i_color], "m0", RANKX(ALL('promotion'[p_promo_name]), [Store Revenue Same Period LY], , DESC, Dense), "m1", DIVIDE([Store Revenue Same Period LY], CALCULATE(COUNTROWS('item'), ALL('store'[s_state])))), FILTER(ALL('item'[i_class]), 'item'[i_class] <> "accessories"))

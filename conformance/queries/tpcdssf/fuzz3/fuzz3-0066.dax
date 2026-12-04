@@ -1,0 +1,2 @@
+// note: tpcds fuzz3/fuzz3-0066 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE TOPN(3, SUMMARIZECOLUMNS('date_dim'[d_year], "m0", TOTALYTD(MAX([Archive Files], DISTINCTCOUNT('date_dim'[d_year])), 'date_dim'[d_date])), [m0], DESC)

@@ -1,0 +1,2 @@
+// note: tpcds fuzz3/fuzz3-0134 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE SUMMARIZECOLUMNS('store'[s_state], 'promotion'[p_promo_name], "m0", TOTALYTD(TOTALYTD(SUM('catalog_sales'[cs_quantity]), 'date_dim'[d_date]), 'date_dim'[d_date]))

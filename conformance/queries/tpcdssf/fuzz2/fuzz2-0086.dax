@@ -1,0 +1,2 @@
+// note: tpcds fuzz2/fuzz2-0086 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE SUMMARIZECOLUMNS('ship_mode'[sm_type], 'date_dim'[d_qoy], "m0", MAX('store_sales'[ss_quantity]), "m1", CALCULATE(TOTALYTD([Store Revenue], 'date_dim'[d_date]), FILTER(ALL('item'[i_class]), 'item'[i_class] <> "fiction"), 'customer_address'[ca_state] <> "CO"), "m2", IF(HASONEVALUE('item'[i_category]), SUM('store_sales'[ss_quantity])))

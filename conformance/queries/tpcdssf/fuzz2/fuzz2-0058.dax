@@ -1,0 +1,2 @@
+// note: tpcds fuzz2/fuzz2-0058 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE ADDCOLUMNS(VALUES('customer_demographics'[cd_education_status]), "m0", [Store Revenue YTD], "m1", MIN('store_sales'[ss_ext_sales_price]))

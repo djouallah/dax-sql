@@ -1,0 +1,2 @@
+// note: tpcds fuzz2/fuzz2-0080 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE SUMMARIZECOLUMNS('item'[i_category], 'store'[s_city], "m0", MAX(MAX('catalog_sales'[cs_quantity]), [Store Revenue YTD]), "m1", VAR v = [Store Net Profit] RETURN v * 2 + SUM('catalog_sales'[cs_ext_sales_price]))

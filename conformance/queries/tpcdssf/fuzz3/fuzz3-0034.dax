@@ -1,0 +1,2 @@
+// note: tpcds fuzz3/fuzz3-0034 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE ADDCOLUMNS(VALUES('store'[s_state]), "m0", SUMX(SUMMARIZE('catalog_sales', 'customer_demographics'[cd_education_status]), CALCULATE([Catalog Net Profit], DATESINPERIOD('date_dim'[d_date], DATE(2025, 1, 11), -1, MONTH))), "m1", CALCULATE(COUNTROWS(FILTER(VALUES('date_dim'[d_qoy]), [Store Revenue] > 10)), ALLSELECTED('item'[i_category])))

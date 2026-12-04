@@ -1,0 +1,2 @@
+// note: tpcds fuzz2/fuzz2-0004 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE TOPN(4, SUMMARIZECOLUMNS('customer_demographics'[cd_education_status], "m0", RANKX(ALL('item'[i_brand]), (IF([Store Revenue YoY] > 0, [Catalog Sales Same Period LY], MIN('catalog_sales'[cs_ext_sales_price])) - ROUND([Catalog Revenue], 2)))), [m0], ASC)

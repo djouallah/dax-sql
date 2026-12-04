@@ -1,0 +1,2 @@
+// note: tpcds fuzz2/fuzz2-0099 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE SUMMARIZECOLUMNS('customer_demographics'[cd_education_status], 'date_dim'[d_year], "m0", DIVIDE([Archive Source Rows], [Store Profit % by Item Category]), "m1", DIVIDE(MAX('store_sales'[ss_ext_sales_price]), [Catalog Sales Quantity]), "m2", MAX([Store Distinct Customers], AVERAGE('catalog_sales'[cs_quantity])))

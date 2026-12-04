@@ -1,0 +1,2 @@
+// note: tpcds fuzz3/fuzz3-0090 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('store'[s_state], "m0", [Archive Files]), NOT('date_dim'[d_qoy] IN { 1 }))

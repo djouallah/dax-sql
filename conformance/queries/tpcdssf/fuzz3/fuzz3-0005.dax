@@ -1,0 +1,2 @@
+// note: tpcds fuzz3/fuzz3-0005 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE SUMMARIZECOLUMNS('store'[s_store_name], 'item'[i_class], "m0", CALCULATE(DISTINCTCOUNT('item'[i_category]), DATESINPERIOD('date_dim'[d_date], DATE(1999, 1, 1), -12, MONTH)))

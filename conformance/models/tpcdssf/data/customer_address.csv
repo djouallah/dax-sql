@@ -1,0 +1,501 @@
+ca_address_sk,ca_city,ca_county,ca_location_type,ca_state,ca_zip
+1,Fairfield,Maricopa County,condo,AZ,86192
+2,Fairview,Taos County,condo,NM,85709
+3,Pleasant Valley,York County,single family,PA,12477
+4,Oak Ridge,Kit Carson County,condo,CO,88371
+5,Glendale,Barry County,single family,MO,63951
+6,Lakeview,Chelan County,single family,WA,98579
+7,Farmington,,,,39145
+8,Union,Bledsoe County,apartment,TN,38721
+9,New Hope,Perry County,condo,AL,39431
+10,Martinsville,Haines Borough,condo,AK,90419
+11,Maple Grove,Madison County,single family,MT,68252
+12,Edgewood,Mifflin County,apartment,PA,10069
+13,Greenville,Noxubee County,single family,MS,51387
+14,,Lipscomb County,,TX,77752
+15,Oakland,Washington County,apartment,OH,49843
+16,Valley View,Oldham County,condo,TX,75124
+17,Montpelier,Richland County,single family,OH,48930
+18,Somerville,Potter County,condo,SD,57783
+19,Oakdale,Tangipahoa Parish,apartment,LA,79584
+20,Hopewell,Williams County,condo,OH,40587
+21,Springfield,Marshall County,condo,SD,59303
+22,Green Acres,Perkins County,single family,NE,67683
+23,Newtown,Jewell County,single family,KS,61749
+24,Fairfield,Marin County,single family,CA,96192
+25,Pleasant Grove,Coweta County,apartment,GA,34136
+26,Springdale,Forsyth County,,,28883
+27,Cedar,Utah County,condo,UT,81229
+28,Oak Hill,Montrose County,condo,CO,87838
+29,Newport,Richland County,single family,IL,61521
+30,Wildwood,Clark County,apartment,MO,66871
+31,Forestville,Walworth County,condo,SD,53027
+32,Oakland,Madison County,condo,NC,29843
+33,Pine Grove,Sumter County,apartment,GA,34593
+34,Greenville,Russell County,condo,VA,21387
+35,Waterloo,Henry County,single family,VA,21675
+36,Lakeview,Lewis County,condo,TN,38579
+37,Sumner,Greenville County,single family,SC,20519
+38,Plainview,Baca County,condo,CO,83683
+39,Hamilton,Lee County,apartment,IA,52808
+40,Bridgeport,Ferry County,single family,WA,95817
+41,Oakland,Ouray County,apartment,CO,89843
+42,Riverside,Scott County,single family,MS,59231
+43,Sulphur Springs,Jefferson County,condo,IL,68354
+44,,O-Brien County,,,58721
+45,Union,Washington County,apartment,ME,09321
+46,Union Hill,Forrest County,single family,MS,57746
+47,Pleasant Grove,Mercer County,apartment,KY,44136
+48,Salem,James City County,condo,VA,28048
+49,Fairfield,York County,apartment,ME,06792
+50,Enterprise,Gray County,single family,KS,61757
+51,Green Acres,Hamblen County,single family,TN,37683
+52,Oakdale,Muskingum County,single family,OH,49584
+53,Riverview,McPherson County,single family,SD,59003
+54,Oak Hill,Martin County,single family,NC,27838
+55,Ashland,Macomb County,condo,MI,44244
+56,Woodland,Goodhue County,condo,MN,54854
+57,Enterprise,Bottineau County,single family,ND,51757
+58,Union Hill,Canyon County,single family,ID,87746
+59,Newtown,Valley County,condo,MT,
+60,Forest Hills,Green County,apartment,KY,49237
+61,Sulphur Springs,Laurel County,single family,KY,48354
+62,Riverdale,Lewis County,condo,WV,29391
+63,Midway,Jewell County,single family,KS,61904
+64,Macedonia,Trousdale County,apartment,TN,31087
+65,Bethel,Iowa County,single family,IA,55281
+66,Crossroads,Sioux County,single family,NE,60534
+67,Flint,Van Buren County,single family,IA,58909
+68,Summit,Bledsoe County,single family,TN,30499
+69,Glendale,Scott County,single family,KY,43951
+70,White Oak,Union County,condo,OH,46668
+71,Lakeview,Nottoway County,apartment,VA,28579
+72,Richville,Cascade County,single family,MT,65945
+73,Cedar Grove,Kingman County,apartment,KS,60411
+74,Spring Hill,Wapello County,condo,IA,56787
+75,Valley View,Cleburne County,single family,AL,35124
+76,Shiloh,Menominee County,single family,MI,49275
+77,Oak Grove,Thomas County,single family,GA,38370
+78,Green Acres,Potter County,single family,SD,57683
+79,Farmington,Wayne County,condo,TN,39145
+80,Oakland,Grant County,condo,KY,49843
+81,Union Hill,Brown County,condo,TX,77746
+82,Buena Vista,Santa Clara County,single family,CA,95752
+83,Bethel,Nueces County,condo,TX,75281
+84,Warwick,Itawamba County,apartment,MS,51398
+85,Five Points,Crawford County,single family,PA,16098
+86,Five Points,Pike County,single family,KY,46098
+87,Maple Grove,Claiborne County,apartment,,58252
+88,Frogtown,Bay County,single family,MI,48784
+89,Lakeside,Solano County,apartment,CA,99532
+90,Centerville,Hettinger County,condo,ND,50059
+91,Riverside,Murray County,,,
+92,Newtown,Boise County,condo,ID,81749
+93,Walnut Grove,Greenup County,apartment,KY,47752
+94,Lakeside,Washington County,,GA,
+95,Woodland,Thayer County,condo,NE,64854
+96,Oakdale,Fulton County,condo,KY,49584
+97,Enterprise,Hardin County,single family,TX,71757
+98,Spring Hill,Labette County,condo,KS,66787
+99,Wilson,Dickinson County,apartment,MI,46971
+100,Oakland,Perry County,apartment,TN,39843
+101,Bunker Hill,Vernon Parish,condo,LA,70150
+102,Newtown,Bay County,condo,FL,31749
+103,Forest Hills,Brown County,condo,WI,59237
+104,Jamestown,Madison County,single family,IA,56867
+105,Lebanon,Dallas County,condo,AL,32898
+106,Forest Hills,Hall County,single family,TX,79237
+107,Bethel,Grant County,apartment,IN,45281
+108,Belmont,Jackson County,single family,OR,90191
+109,Harmony,Aurora County,apartment,SD,55804
+110,Hillcrest,Houston County,condo,AL,33003
+111,Bethel,Davidson County,condo,NC,25281
+112,Rankin,Harrison County,apartment,IA,52621
+113,Highland,Page County,apartment,IA,59454
+114,Pleasant Valley,Mohave County,condo,AZ,82477
+115,Wildwood,Rolette County,,,
+116,Deerfield,Harvey County,single family,KS,69840
+117,Providence,Curry County,condo,OR,96614
+118,Union Hill,Washington County,condo,MS,57746
+119,Lakeview,Stark County,apartment,OH,48579
+120,Valley View,Benton County,apartment,IN,45124
+121,Lakewood,Putnam County,single family,WV,28877
+122,Woodlawn,,,MN,
+123,Concord,Lagrange County,condo,IN,44107
+124,Hopewell,Okanogan County,condo,WA,90587
+125,New Hope,Santa Clara County,apartment,CA,99431
+126,Arlington,Mahoning County,apartment,OH,46557
+127,Kingston,Stanton County,single family,KS,64975
+128,Sutton,Lorain County,apartment,OH,45413
+129,,Dickson County,apartment,TN,
+130,Salem,Potter County,condo,PA,18048
+131,Green Acres,Cherokee County,condo,OK,77683
+132,Ellisville,Darlington County,condo,SC,26820
+133,Oakland,Fannin County,single family,TX,79843
+134,Greenwood,Crawford County,condo,IN,48828
+135,Clearview,Thayer County,apartment,NE,65495
+136,Fowler,McLean County,apartment,IL,61083
+137,Greenwood,Madison County,condo,NE,68828
+138,Belmont,Greenwood County,apartment,KS,60191
+139,Pine Grove,Letcher County,single family,KY,44593
+140,Union,Ottawa County,single family,OK,78721
+141,Hartland,Edmunds County,condo,SD,56594
+142,Belmont,Bergen County,single family,NJ,00791
+143,Edgewood,Burke County,apartment,GA,30069
+144,Green Acres,Alpena County,condo,MI,47683
+145,Wilson,Highland County,single family,VA,26971
+146,Highland,Litchfield County,single family,CT,09454
+147,Mount Olive,Hawaii County,apartment,HI,98059
+148,Cedar Grove,Morton County,apartment,ND,50411
+149,Glenwood,Haralson County,apartment,GA,33511
+150,Sunnyside,Lafayette County,apartment,AR,71952
+151,Shiloh,Deuel County,apartment,NE,69275
+152,Red Hill,Sharkey County,apartment,MS,54338
+153,Deerfield,Fulton County,condo,OH,49840
+154,Lakewood,Eureka County,condo,NV,88877
+155,Glendale,Jackson County,condo,MI,43951
+156,,,single family,TX,
+157,Shiloh,Clermont County,condo,OH,49275
+158,Shady Grove,Davidson County,condo,NC,22812
+159,New Hope,Bradford County,condo,FL,39431
+160,Woodland,Fresno County,single family,CA,94854
+161,Clifton,McDonough County,apartment,IL,68014
+162,Waterloo,Pottawatomie County,condo,KS,61675
+163,Hamilton,Vernon County,single family,WI,52808
+164,Enterprise,Sussex County,condo,DE,11757
+165,Woodland,Banner County,condo,NE,64854
+166,Plainview,Taylor County,apartment,GA,33683
+167,Woodland,Grant County,apartment,NE,64854
+168,Providence,Hickory County,condo,MO,66614
+169,,,apartment,,
+170,Colonial Heights,Monroe County,single family,MO,63425
+171,Calhoun,Cook County,condo,MN,56909
+172,,Madison County,single family,MO,68054
+173,Forest Hills,Grayson County,apartment,KY,49237
+174,Holiday Hills,Garden County,single family,NE,63109
+175,Antioch,Leon County,condo,TX,78605
+176,Midway,Madison County,single family,GA,31904
+177,Woodland,Grand County,single family,CO,84854
+178,Friendship,Winneshiek County,single family,IA,54536
+179,Jackson,Nye County,single family,NV,89583
+180,Midway,Carroll County,single family,IL,61904
+181,Greenwood,Osborne County,condo,KS,68828
+182,Bayside,Rice County,single family,KS,69550
+183,Lakeside,Moniteau County,apartment,MO,69532
+184,Flatwoods,Williamson County,condo,TX,74212
+185,Hillcrest,Pueblo County,condo,CO,83003
+186,Riverside,Mesa County,apartment,CO,89231
+187,Centerville,Mills County,condo,TX,70059
+188,Harmony,New Haven County,condo,CT,06404
+189,Five Forks,Sanders County,condo,MT,62293
+190,Fremont,Greene County,single family,NC,21851
+191,Oakwood,Hamilton County,condo,NE,60169
+192,Walnut Grove,Stokes County,condo,NC,27752
+193,Greenville,Hickman County,condo,KY,41387
+194,Oak Hill,Union County,single family,AR,77838
+195,Mount Pleasant,Marion County,single family,GA,31933
+196,,,condo,,
+197,Highland Park,Creek County,condo,OK,76534
+198,Pleasant Valley,Pawnee County,condo,KS,62477
+199,Lakeview,Somerset County,condo,ME,09179
+200,Marion,McIntosh County,condo,OK,70399
+201,Salem,McIntosh County,single family,OK,78048
+202,Unionville,Collin County,apartment,TX,71711
+203,Mount Zion,Wabash County,apartment,IL,68054
+204,Friendship,Isabella County,condo,MI,44536
+205,Shore Acres,Benewah County,single family,ID,82724
+206,Waterloo,Panola County,single family,MS,51675
+207,Blue Springs,Vernon County,single family,WI,54686
+208,Lincoln,Albany County,apartment,WY,81289
+209,Sulphur Springs,Mitchell County,condo,NC,28354
+210,Shiloh,Jefferson County,apartment,KY,49275
+211,Bridgeport,Lamar County,apartment,MS,55817
+212,,Pontotoc County,,MS,59431
+213,Superior,Hidalgo County,condo,NM,82562
+214,Oakland,Halifax County,apartment,NC,29843
+215,Sunnyside,Palo Alto County,apartment,IA,51952
+216,Greenwood,Hampton city,condo,VA,28828
+217,White Oak,Tioga County,condo,NY,16668
+218,Oakland,Pine County,single family,MN,59843
+219,Woodbury,Stevens County,condo,KS,64489
+220,Liberty,Wabaunsee County,single family,KS,63451
+221,Forest Hills,Kit Carson County,apartment,CO,89237
+222,Ashley,Falls County,condo,TX,74324
+223,Friendship,Cleburne County,apartment,AL,34536
+224,Edgewood,Calhoun County,single family,MS,50069
+225,Altamont,Lake County,condo,IN,49387
+226,Union,Oldham County,condo,TX,78721
+227,Midway,Fairbanks North Star Borough,apartment,AK,91904
+228,Woodland,Franklin County,condo,IA,54854
+229,Crossroads,Franklin city,single family,VA,20534
+230,Marion,Glascock County,condo,GA,30399
+231,Deerfield,Union County,condo,KY,49840
+232,Shady Grove,Harrison County,single family,IN,42812
+233,Clinton,Jackson County,condo,NC,28222
+234,Crossroads,Benton County,condo,IN,40534
+235,Lincoln,Orange County,apartment,FL,31289
+236,Lewisburg,Flagler County,single family,FL,37538
+237,Marion,Fayette County,apartment,AL,30399
+238,Pleasant Hill,Campbell County,single family,TN,33604
+239,Franklin,Jefferson County,single family,IN,49101
+240,Concord,Castro County,apartment,TX,74107
+241,Wilson,Sioux County,condo,IA,56971
+242,Sunnyside,Stephenson County,single family,IL,61952
+243,Crossroads,Bennington County,condo,VT,01134
+244,Ashland,Iredell County,single family,NC,24244
+245,Crossroads,Bee County,apartment,TX,70534
+246,Union Hill,Camden County,apartment,NJ,08346
+247,Lakewood,Newport News city,apartment,VA,28877
+248,Concord,Paulding County,condo,OH,44107
+249,Five Points,Kauai County,condo,HI,96098
+250,Harmony,Macon County,apartment,TN,35804
+251,Sugar Hill,Crawford County,apartment,IL,65114
+252,Bunker Hill,Halifax County,apartment,VA,20150
+253,Liberty,Dinwiddie County,condo,VA,23451
+254,Greenfield,Red River Parish,apartment,LA,75038
+255,Concord,,condo,MD,
+256,Cordova,Union Parish,condo,LA,76938
+257,Ellsworth,Bourbon County,condo,KS,65079
+258,Walnut Grove,Pasco County,apartment,FL,37752
+259,Elkton,Sumter County,condo,FL,33481
+260,Plainview,Anson County,condo,NC,23683
+261,Harmony,Lee County,apartment,GA,35804
+262,Martinsville,Amherst County,condo,VA,20419
+263,Marion,Nantucket County,apartment,MA,00999
+264,Riverdale,Pendleton County,condo,KY,49391
+265,Union,Lincoln County,single family,MO,68721
+266,Red Hill,Marshall County,condo,SD,54338
+267,Bridgeport,Park County,single family,WY,85817
+268,Stringtown,Emmet County,apartment,IA,50162
+269,Oak Hill,Nuckolls County,single family,NE,67838
+270,Lakeside,Carroll County,single family,AR,79532
+271,Salem,Bedford County,single family,VA,28048
+272,,Sioux County,,,68482
+273,Providence,Kane County,apartment,IL,66614
+274,Oak Ridge,Sac County,condo,IA,58371
+275,Harmony,Parmer County,apartment,TX,75804
+276,Franklin,Rockdale County,condo,GA,39101
+277,Ashland,Decatur County,single family,GA,34244
+278,Ashland,New Kent County,apartment,VA,24244
+279,Jamestown,Martin County,single family,KY,46867
+280,Antioch,Cleveland County,single family,NC,28605
+281,Mount Olive,Windham County,apartment,CT,08659
+282,Buena Vista,Halifax County,apartment,VA,25752
+283,Florence,Sevier County,single family,UT,83394
+284,Franklin,Ohio County,condo,KY,49101
+285,Lincoln,Phelps County,single family,MO,61289
+286,Jamestown,Douglas County,apartment,WI,56867
+287,Mountain View,,,VA,24466
+288,Mountain View,Humboldt County,apartment,IA,54466
+289,Webb,Osceola County,single family,MI,40899
+290,Woodland,Grant County,apartment,NE,64854
+291,Oakdale,Storey County,single family,NV,89584
+292,Unionville,Gray County,single family,KS,61711
+293,Edgewood,Weber County,condo,UT,80069
+294,Enterprise,Peach County,apartment,GA,31757
+295,Enterprise,Whitley County,condo,IN,41757
+296,Greenwood,Ohio County,condo,KY,48828
+297,Newport,Rabun County,single family,GA,31521
+298,Macon,Waldo County,condo,ME,00969
+299,White Oak,Finney County,single family,KS,66668
+300,Macedonia,Switzerland County,apartment,IN,41087
+301,Hamilton,Palo Pinto County,apartment,TX,72808
+302,Shiloh,Jefferson Davis County,condo,MS,59275
+303,Arlington,Jefferson County,single family,WV,26557
+304,Woodland,Green County,apartment,WI,54854
+305,Springdale,La Salle County,single family,IL,68883
+306,Centerville,Coffee County,single family,GA,30059
+307,Harmony,Stanton County,single family,NE,65804
+308,Bridgeport,York County,single family,NE,65817
+309,Five Points,Cumberland County,single family,PA,16098
+310,Wilson,Clinton County,condo,IA,56971
+311,Marion,Clay County,condo,AL,30399
+312,Union Hill,Lake County,apartment,TN,37746
+313,Lakeside,Teller County,condo,CO,89532
+314,Highland Park,,,,86534
+315,Red Hill,Adair County,single family,IA,54338
+316,Warwick,Howard County,condo,MO,61398
+317,Valley View,Pontotoc County,single family,OK,75124
+318,Greenwood,Muskogee County,apartment,OK,78828
+319,Spring Valley,Columbia County,condo,OR,96060
+320,Valley View,Walton County,single family,GA,35124
+321,Union,Washington County,condo,CO,88721
+322,Pleasant Grove,Guernsey County,condo,OH,44136
+323,Greenville,Oliver County,condo,ND,51387
+324,Mountain View,Matanuska-Susitna Borough,condo,AK,94466
+325,Maple Grove,Meeker County,condo,MN,58252
+326,Springfield,Platte County,condo,MO,69303
+327,Five Points,Carroll County,apartment,MO,66098
+328,Glenwood,Reno County,apartment,KS,63511
+329,Riverview,Barren County,apartment,KY,49003
+330,Oak Ridge,Suffolk County,single family,MA,08971
+331,Union,Washburn County,apartment,WI,58721
+332,Woodville,Bingham County,apartment,ID,84289
+333,Pleasant Valley,Chippewa County,apartment,WI,52477
+334,Pomona,Jones County,single family,TX,74153
+335,Oak Ridge,Perry County,single family,MO,68371
+336,Hopewell,Hillsdale County,condo,MI,40587
+337,Providence,Martin County,apartment,TX,76614
+338,Highland,Surry County,single family,VA,29454
+339,Woodland,Campbell County,condo,VA,24854
+340,Spring Valley,Habersham County,single family,GA,36060
+341,Pine Grove,Vernon County,condo,MO,64593
+342,Mountain View,Quitman County,single family,MS,54466
+343,Riverside,Henry County,single family,IA,59231
+344,,,condo,ND,
+345,Mount Vernon,Noble County,condo,OK,78482
+346,Elm Grove,Herkimer County,condo,NY,13298
+347,Oakdale,Stafford County,apartment,VA,29584
+348,Mount Olive,Etowah County,single family,AL,38059
+349,Enterprise,Ada County,condo,ID,81757
+350,Florence,Lewis County,condo,NY,13394
+351,Five Forks,Mercer County,single family,MO,62293
+352,Silver Springs,Grant County,single family,WV,24843
+353,Union,Nacogdoches County,condo,TX,78721
+354,Franklin,Bulloch County,condo,GA,39101
+355,Salem,Turner County,condo,GA,38048
+356,Fairview,Greer County,single family,OK,75709
+357,Wildwood,Crawford County,single family,MO,66871
+358,Deerfield,Franklin County,apartment,IN,49840
+359,Fairview,Pemiscot County,single family,MO,65709
+360,Springfield,Perry County,condo,MO,69303
+361,Mount Zion,Warren County,apartment,NJ,08654
+362,Valley View,Rutland County,apartment,VT,05724
+363,Harmony,Clayton County,single family,GA,35804
+364,Woodville,Floyd County,apartment,GA,34289
+365,Providence,Knox County,condo,KY,46614
+366,Riverside,Fleming County,condo,KY,49231
+367,Newport,Montgomery County,single family,TX,71521
+368,Clifton,Emmons County,condo,ND,58014
+369,Pleasant Valley,Charlotte County,apartment,VA,22477
+370,Arlington,Johnson County,single family,NE,66557
+371,Spring Valley,Hubbard County,condo,MN,56060
+372,Pine Grove,Suffolk County,single family,NY,14593
+373,Red Hill,Trumbull County,single family,OH,44338
+374,Springfield,Dallas County,condo,IA,59303
+375,Spring Grove,Lincoln Parish,condo,LA,76719
+376,Jackson,Clay County,single family,AR,79583
+377,Oak Ridge,Charlton County,condo,GA,38371
+378,Shady Grove,Cheyenne County,apartment,KS,62812
+379,Georgetown,Scott County,condo,MS,57057
+380,Mount Olive,Oliver County,single family,ND,58059
+381,Riverdale,Howard County,apartment,NE,69391
+382,Lakewood,Butte County,single family,ID,88877
+383,Waterloo,Murray County,apartment,OK,71675
+384,Royal,Coffey County,condo,KS,65819
+385,Ashland,Giles County,single family,VA,24244
+386,Argyle,Richmond city,apartment,VA,28722
+387,Pleasant Grove,Warren County,condo,GA,34136
+388,Unionville,Hancock County,apartment,IL,61711
+389,Bay View,Bartow County,apartment,GA,36457
+390,Concord,Stewart County,single family,TN,34107
+391,Wilson,Palo Pinto County,single family,TX,76971
+392,Liberty,McDonald County,apartment,MO,63451
+393,Sulphur Springs,DeSoto County,apartment,FL,38354
+394,Riverview,Shiawassee County,condo,MI,49003
+395,Brownsville,Bowie County,apartment,TX,79310
+396,Woodlawn,Larimer County,apartment,CO,84098
+397,Ashland,Mason County,single family,KY,44244
+398,Marion,Hunterdon County,apartment,NJ,00999
+399,Unionville,Lorain County,single family,OH,41711
+400,Saratoga,Jackson County,apartment,IA,52123
+401,Lincoln,Park County,apartment,CO,81289
+402,Mountain View,O-Brien County,single family,IA,54466
+403,Riverside,Hutchinson County,condo,TX,79231
+404,Fairfield,,condo,SD,56192
+405,Belmont,Phelps County,apartment,MO,60191
+406,Pleasant Hill,DeSoto County,single family,FL,33604
+407,Woodland,Scott County,condo,MS,54854
+408,Five Points,Hardee County,condo,FL,36098
+409,Valley View,Darlington County,single family,SC,25124
+410,Valley View,Nobles County,condo,MN,55124
+411,Newport,Valencia County,condo,NM,81521
+412,White Oak,Cortland County,apartment,NY,16668
+413,Greenwood,Finney County,single family,KS,68828
+414,Fairview,Laramie County,single family,WY,85709
+415,Sulphur Springs,Luna County,apartment,NM,88354
+416,Red Hill,Morgan County,condo,KY,44338
+417,Oak Grove,Choctaw County,condo,OK,78370
+418,Montezuma,Jefferson Parish,condo,LA,72150
+419,Spring Hill,Davie County,single family,NC,26787
+420,Union Hill,El Paso County,apartment,TX,77746
+421,Hopewell,Waldo County,apartment,ME,01187
+422,Lebanon,Miner County,apartment,SD,52898
+423,Franklin,Eddy County,single family,NM,89101
+424,Oak Ridge,Gillespie County,single family,TX,78371
+425,,Dakota County,apartment,MN,
+426,Wildwood,Clark County,single family,SD,56871
+427,Highland,Frontier County,condo,NE,69454
+428,Guilford,Belknap County,apartment,NH,05008
+429,Five Forks,Montgomery County,single family,GA,32293
+430,Five Points,Nemaha County,condo,KS,66098
+431,Franklin,Morehouse Parish,single family,LA,79101
+432,Spring Hill,Jo Daviess County,condo,IL,66787
+433,Union Hill,New London County,condo,CT,08346
+434,Lakewood,Pamlico County,condo,NC,28877
+435,Stringtown,Roosevelt County,single family,NM,80162
+436,Lakewood,Pecos County,apartment,TX,78877
+437,Red Hill,Logan County,single family,OH,44338
+438,Newtown,Columbia County,single family,WA,91749
+439,Mechanicsburg,Wheeler County,apartment,GA,32219
+440,Wright,Beauregard Parish,condo,LA,72814
+441,Pleasant Grove,Hawaii County,apartment,HI,94136
+442,New Hope,Walker County,condo,GA,39431
+443,Walnut Grove,Burke County,condo,NC,27752
+444,Clinton,Independence County,apartment,AR,78222
+445,Mount Vernon,Emporia city,apartment,VA,28482
+446,Spring Valley,Campbell County,apartment,TN,36060
+447,Unionville,Rush County,condo,IN,41711
+448,Guilford,Sampson County,condo,NC,24408
+449,,,apartment,,48222
+450,,Wyoming County,,PA,
+451,Plainview,Pasco County,single family,FL,33683
+452,Crossroads,Chickasaw County,apartment,IA,50534
+453,Lone Oak,Watonwan County,condo,MN,56893
+454,Shiloh,Okanogan County,condo,WA,99275
+455,Bunker Hill,Bayfield County,condo,WI,50150
+456,Buena Vista,Gilmer County,condo,WV,25752
+457,Clinton,Palo Pinto County,apartment,TX,78222
+458,Pine Grove,,single family,,
+459,Pleasant Valley,Daniels County,single family,MT,62477
+460,Stringtown,Montgomery County,single family,TX,70162
+461,Salem,Clark County,single family,NV,88048
+462,Oak Ridge,Jersey County,apartment,IL,68371
+463,Midway,Ochiltree County,single family,TX,71904
+464,Farmington,Johnson County,condo,GA,39145
+465,Highland,Canadian County,single family,OK,79454
+466,Allentown,Issaquena County,condo,MS,51838
+467,Centerville,Reynolds County,condo,MO,60059
+468,Glenwood,Corson County,single family,SD,53511
+469,Summit,Catahoula Parish,apartment,LA,70499
+470,Pleasant Grove,Columbus County,apartment,NC,24136
+471,Lakewood,Crawford County,condo,MI,48877
+472,Sunnyside,McCracken County,single family,KY,41952
+473,Oakwood,Juab County,single family,UT,80169
+474,Johnsonville,,,VT,
+475,Hamilton,Stafford County,apartment,KS,62808
+476,Marion,Montmorency County,single family,MI,40399
+477,Marion,Posey County,apartment,IN,40399
+478,Oak Hill,Blaine County,single family,OK,77838
+479,Clinton,Shenandoah County,condo,VA,28222
+480,Crossroads,Payne County,single family,OK,70534
+481,Marion,Lawrence County,apartment,TN,30399
+482,Green Acres,Bedford County,condo,PA,17683
+483,,,,IL,
+484,Valley View,Creek County,single family,OK,75124
+485,Blair,Hamilton County,condo,NE,65465
+486,Summit,Knott County,condo,KY,40499
+487,White Oak,Hubbard County,apartment,MN,56668
+488,Crossroads,Brooks County,single family,GA,30534
+489,Pleasant Grove,Volusia County,apartment,FL,34136
+490,Bethel,Aroostook County,apartment,ME,05881
+491,Concord,Marion County,single family,GA,34107
+492,Mount Vernon,Placer County,apartment,CA,98482
+493,Mountain View,DeKalb County,condo,IL,64466
+494,Antioch,Los Alamos County,apartment,NM,88605
+495,Shiloh,Apache County,apartment,AZ,89275
+496,New Hope,Wayne County,single family,UT,89431
+497,Deerfield,Choctaw County,single family,AL,39840
+498,Waterloo,Sheridan County,condo,ND,51675
+499,Five Points,Cumberland County,single family,IL,66098
+500,Clifton,Columbia County,condo,OR,98014

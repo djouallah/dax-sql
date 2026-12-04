@@ -1,0 +1,2 @@
+// note: tpcds fuzz2/fuzz2-0002 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE SUMMARIZECOLUMNS('date_dim'[d_moy], "m0", ROUND([Store Distinct Customers], 2), "m1", COUNTROWS('store'), "m2", CALCULATE(SUM('catalog_sales'[cs_net_profit]), 'item'[i_color] <> "plum"))

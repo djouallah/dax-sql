@@ -1,0 +1,2 @@
+// note: tpcds fuzz/fuzz-0057 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE TOPN(3, SUMMARIZECOLUMNS('customer_demographics'[cd_education_status], "m0", IF(ISBLANK([Catalog Net Profit]), 0, TOTALYTD([Catalog Net Profit], 'date_dim'[d_date]))), [m0], DESC)

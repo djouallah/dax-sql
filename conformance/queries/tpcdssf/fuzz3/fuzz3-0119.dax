@@ -1,0 +1,2 @@
+// note: tpcds fuzz3/fuzz3-0119 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE SUMMARIZECOLUMNS('date_dim'[d_year], 'item'[i_brand], "m0", COUNTROWS('store'))

@@ -1,0 +1,2 @@
+// note: tpcds fuzz/fuzz-0063 on TPC-DS at SF0.01 (tools/tpcds/scale.mjs 0.01: dsdgen), where sales hold NULL date and other keys though the relationships rely on referential integrity
+EVALUATE ADDCOLUMNS(VALUES('item'[i_class]), "m0", COUNTROWS(FILTER(VALUES('date_dim'[d_year]), ROUND([Archive Files], 1) > 0)), "m1", ROUND(VAR v = [Store Distinct Customers] RETURN v * 2 + [Archive Source Rows], 2))

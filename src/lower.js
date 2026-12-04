@@ -1545,7 +1545,9 @@ class Fusion {
       let part = lw.exact(out(lw.isolated(() => lw.scanBlock(t, dom, new Map()))));
       // The table's blank row too, when it has one: a group of blanks has its mapping as any other
       // (the blank store's dates a year back are every store's).
-      const blank = lw.isolated(() => lw.blankRow(t, dom, new Map(), out));
+      // Or its ghost member (Lowerer.ghostRow): the rows of no row of it are a group of blanks
+      // too (tpcdssf fuzz-0075).
+      const blank = lw.isolated(() => lw.blankRow(t, dom, new Map(), out)) ?? lw.isolated(() => lw.ghostRow(t, dom, is.map(i => this.keyCols[i])));
       if (blank) part = P.distinct(P.union([part, lw.exact(blank)]));
       is.forEach((i, j) => kcol.set(i, part.cols[j]));
       D = D ? P.join('cross', D, part) : part;

@@ -471,6 +471,7 @@ export class PlanSql {
     // engine's (T-SQL's) of the value sorted so.
     if ((fn === 'min' || fn === 'max') && arg?.t === 'string' && this.d.textSortKey) {
       if (this.d.name === 'duckdb') return `arg_${fn}(${x}, ${this.sortValue(x, 'string')})`;
+      if (this.d.textMinMax) return this.d.textMinMax(fn, x, this.sortValue(x, 'string'), e);
       return this.d.agg(fn, this.sortValue(x, 'string'), e);
     }
     if (extra.k) e.k = this.scalar(extra.k, EMPTY);

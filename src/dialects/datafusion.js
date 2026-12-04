@@ -10,6 +10,7 @@
 // - A sum of floating-point values as a DECIMAL's (the same at each read of its CTE); MEDIAN is median.
 import { PostgresDialect, KEEP_UPPER } from './postgres.js';
 import { POLARS_MATH, polarsMath } from './polars-math.js';
+import { textKey, textMinMax } from './text-key.js';
 
 const UNITS = { day: 'DAY', week: 'WEEK', month: 'MONTH', quarter: 'QUARTER', year: 'YEAR', hour: 'HOUR', minute: 'MINUTE', second: 'SECOND' };
 const unit = u => UNITS[String(u).replace(/'/g, '').toLowerCase()] ?? String(u).replace(/'/g, '').toUpperCase();
@@ -29,6 +30,10 @@ export class DataFusionDialect extends PostgresDialect {
   daxFns = new Set(['GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX', ...POLARS_MATH]);
   // Text as Power BI compares it equal: its ASCII letters upper, the others as they are.
   asciiUpper(sql, v) { return typeof v === 'string' ? this.str(v.replace(/[a-z]+/g, m => m.toUpperCase())) : `translate(${sql}, 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')`; }
+
+  // Text in Power BI's order (text-key.js): ORDER BY, MIN and MAX, < and >.
+  textSortKey(sql) { return textKey(sql, { ref: true }); }
+  textMinMax(fn, x, key, e) { return textMinMax((f, v, o) => this.agg(f, v, o), fn, x, key, e); }
 
   type(t) { return t === 'string' ? 'VARCHAR' : t === 'double' ? 'DOUBLE' : super.type(t); }
   // Text to a number or a date: TRY_CAST, DataFusion folding a CASE's untaken branches too

@@ -17,6 +17,7 @@
 import { PostgresDialect } from './postgres.js';
 import { generalNumber } from './postgres-format.js';
 import { POLARS_MATH, polarsMath } from './polars-math.js';
+import { textKey, textMinMax } from './text-key.js';
 
 // A whole number (64 bits: Polars computes a CASE's branches no row takes too).
 const int = v => `CAST(round(CAST(${v} AS NUMERIC)) AS BIGINT)`;
@@ -44,6 +45,9 @@ export class PolarsDialect extends PostgresDialect {
   // group's first spelling (Polars keeps the rows' order).
   foldText(sql) { return this.asciiUpper(sql); }
   firstOf(sql) { return `FIRST(${sql})`; }
+  // Text in Power BI's order (text-key.js): ORDER BY, MIN and MAX, < and >.
+  textSortKey(sql) { return textKey(sql); }
+  textMinMax(fn, x, key, e) { return textMinMax((f, v, o) => this.agg(f, v, o), fn, x, key, e); }
   asciiUpper(sql, v) {
     if (typeof v === 'string') return this.str(`${v.toUpperCase()}\u0001${v.replace(/[A-Za-z]/g, '')}`);
     return `(UPPER(${sql}) || CHR(1) || REGEXP_REPLACE(${sql}, '[A-Za-z]', '', 'g'))`;

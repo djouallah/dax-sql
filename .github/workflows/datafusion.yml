@@ -80,7 +80,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: datafusion-report
+          name: ${{ inputs.grep && 'datafusion-debug' || 'datafusion-report' }}  # a grep run's report is not the suite's (the site reads datafusion-report)
           path: |
             ${{ runner.temp }}/datafusion.json
             ${{ runner.temp }}/run.txt

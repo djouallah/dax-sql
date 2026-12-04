@@ -261,7 +261,8 @@ export class Lowerer {
       case 'withblank': {
         // VALUES, ALL: the rows, and the table's blank row when it has one.
         const r = this.table(x.src, scope).render();
-        const blank = this.blankRow(x.table, x.ctx, scope, bb => { bb.setOut(x.cols, x.lineage.map(l => bb.res.listed(l))); return bb.render(); });
+        const blank = this.blankRow(x.table, x.ctx, scope, bb => { bb.setOut(x.cols, x.lineage.map(l => bb.res.listed(l))); return bb.render(); })
+          ?? (x.ghost ? this.ghostRow(x.table, x.ctx, x.lineage) : null);
         if (!blank) return this.fromRendered(r, x.cols);
         return this.fromRel(P.distinct(P.union([this.exact(r), this.exact(blank)])), x.cols);
       }
@@ -1201,6 +1202,25 @@ export class Lowerer {
   }
 
   // An aggregate: over its table's rows, for each row of `blk` (an apply), or GROUPBY's.
+  // MINX(VALUES(T[c]), e) and its kind, e an expression of the storage engine's aggregates
+  // grouped by T (blankWithoutRows): Power BI runs it as one query grouped by T[c] over the rows
+  // that reach T, the ghost member a group of it (tpcdssf fuzz2-0115: AVERAGEX(VALUES('store'[..]),
+  // [Store Revenue]) averages the store sales of no store too).
+  ghostIter(x) {
+    if (!['min', 'max', 'sum', 'avg', 'count'].includes(x.fn) || !x.arg) return x;
+    let src = x.src;
+    while (src?.k === 'shared') src = src.src;
+    if (src?.k !== 'distinct' || src.src?.k !== 'project' || src.src.src?.k !== 'scan') return x;
+    const sc = src.src.src, t = sc.table;
+    if (!t || !src.cols.every(c => c.lineage?.table === t) || !this.ghostTables({}, { active: [{ table: t }] }).includes(t)) return x;
+    // Its body the storage engine's alone: no IF (the formula engine's, over the values it holds:
+    // tpcdssf fuzz2-0095).
+    if (hasCase(x.arg) || !blankWithoutRows(x.arg, t, X => X !== t && this.model.expand(X, this.model.state(null), null).has(t.name))) return x;
+    const m = (this.ghostIters ??= new WeakMap());
+    if (!m.has(x)) m.set(x, { ...x, src: { ...ir.withBlank(src, t, sc.ctx), ghost: true } });
+    return m.get(x);
+  }
+
   agg(x, scope, blk) {
     if (x.src.k === 'currentgroup') {
       if (!this.grouping) throw semantic('CURRENTGROUP() is only valid in an aggregate inside GROUPBY');
@@ -1217,6 +1237,7 @@ export class Lowerer {
     // The same aggregate (the same node: a measure an expression names more than once, a
     // calculation item's SELECTEDMEASURE in several items) for the same rows in scope: computed
     // once.
+    x = this.ghostIter(x);
     const memo = blk.memo ??= new Map(), seen = memo.get(x);
     const exact = this.exactSums > 0;
     if (seen && seen.scope === scope && seen.exact === exact) return seen.v;
@@ -2335,13 +2356,22 @@ function ghostTable(x, T, keyCol) {
 // columns (the key's, a time shift of it; not one CALCULATE removed), and DAX's blank arithmetic
 // over such aggregates. An iterator over another table's values (MINX(VALUES(..), ..)), RANKX,
 // IF(ISBLANK(..), 0, ..), COALESCE: not (Power BI runs them over the key's values).
+const hasCase = x => {
+  if (!x || typeof x !== 'object') return false;
+  if (x.k === 'case') return true;
+  if (x.k === 'op' || x.k === 'fn') return x.a.some(hasCase);
+  if (x.k === 'agg') return hasCase(x.arg);
+  return false;
+};
 function blankWithoutRows(x, t, reaches) {
   if (!x) return false;
   const r = y => blankWithoutRows(y, t, reaches);
   if (x.k === 'agg') {
     let sc = x.src;
     while (sc && sc.k !== 'scan' && sc.src) sc = sc.src;
-    return sc?.k === 'scan' && !!sc.base && reaches(sc.base) && !!sc.ctx?.filters?.some(f => f.cols?.some(c => c.table === t));
+    if (sc?.k === 'scan' && !!sc.base && reaches(sc.base) && !!sc.ctx?.filters?.some(f => f.cols?.some(c => c.table === t))) return true;
+    // MINX(VALUES(..), e) and its kind: blank where e is, on every row.
+    return ['min', 'max', 'sum', 'avg'].includes(x.fn) && !!x.arg && r(x.arg);
   }
   if (x.k === 'lit') return x.v === null;
   if (x.k === 'op') {

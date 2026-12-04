@@ -45,9 +45,9 @@ jobs:
       - name: The SQL written by hand against Power BI's answers
         if: always()
         run: |
-          ids=$(cd conformance/engines/hand && find . -name '*.sql' | sed 's|^\./||; s|\.sql$||' | sort | paste -sd'|')
-          test -n "$ids" || exit 0
-          node conformance/runner/run.mjs --adapter "node conformance/engines/hand/adapter.mjs ." --grep "^($ids)$" \
+          (cd conformance/engines/hand && find . -name '*.sql' | sed 's|^\./||; s|\.sql$||' | sort) > "$RUNNER_TEMP/hand-ids.txt"
+          test -s "$RUNNER_TEMP/hand-ids.txt" || exit 0
+          node conformance/runner/run.mjs --adapter "node conformance/engines/hand/adapter.mjs ." --ids "$RUNNER_TEMP/hand-ids.txt" \
             --report "$RUNNER_TEMP/hand.json"
       # How far it covers the suite: per model, the queries Power BI answers, the files, the matches.
       - name: The SQL written by hand, its coverage

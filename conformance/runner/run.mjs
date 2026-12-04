@@ -2,7 +2,7 @@
 // BI's (golden/). The engine is a black box: the runner knows only the adapter protocol
 // (CONTRACT.md).
 //
-//   node runner/run.mjs --adapter "<command>" [--model m] [--family f] [--grep regex] [--report report.json] [--answers answers.json]
+//   node runner/run.mjs --adapter "<command>" [--model m] [--family f] [--grep regex] [--ids file] [--report report.json] [--answers answers.json]
 //
 // --answers writes the engine's answers as they came (by id: rows, results or error), for
 // tools/determinism.mjs to hold two runs' to be the same.
@@ -22,15 +22,18 @@ const args = process.argv.slice(2);
 const opt = name => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined; };
 const adapter = opt('adapter');
 if (!adapter) {
-  console.error('usage: node runner/run.mjs --adapter "<command>" [--model m] [--family f] [--grep regex] [--report report.json]');
+  console.error('usage: node runner/run.mjs --adapter "<command>" [--model m] [--family f] [--grep regex] [--ids file] [--report report.json]');
   process.exit(2);
 }
 const grep = opt('grep') && new RegExp(opt('grep'));
+// --ids <file>: only the queries whose ids (model/family/key) the file lists, one a line.
+const ids = opt('ids') && new Set(readFileSync(opt('ids'), 'utf8').split(/\r?\n/).map(l => l.trim()).filter(Boolean));
 
 const queries = loadQueries({ model: opt('model') })
   .filter(q => !opt('family') || q.family === opt('family'))
   .map(q => ({ ...q, key: `${q.model}/${q.family}/${q.id}` }))
-  .filter(q => !grep || grep.test(q.key));
+  .filter(q => !grep || grep.test(q.key))
+  .filter(q => !ids || ids.has(q.key));
 const goldens = new Map();
 const golden = q => {
   const k = `${q.model}/${q.family}`;

@@ -14,8 +14,8 @@
 // (EXPLAIN) and the first rows of each of its CTEs (WITH ... SELECT * FROM cte), or their error;
 // for one past its time, its SQL and the phase it was in. Each answer has its phases' times (ms):
 // SQL to plan, the analyzer, the logical optimizer, physical planning (the physical optimizer),
-// execution; and the logical optimizer's time by rule (ms, its passes summed): rules. A timeout in
-// the logical optimizer says the rule it was in and its pass.
+// execution; and the optimizers' time by rule (ms, the logical one's passes summed; a physical
+// rule's name as "physical <name>"): rules. A timeout in an optimizer says the rule it was in.
 use std::collections::HashMap;
 use std::panic::AssertUnwindSafe;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -29,6 +29,10 @@ use datafusion::arrow::datatypes::*;
 use datafusion::arrow::util::display::{ArrayFormatter, FormatOptions};
 use datafusion::execution::memory_pool::FairSpillPool;
 use datafusion::execution::runtime_env::RuntimeEnvBuilder;
+use datafusion::execution::session_state::SessionStateBuilder;
+use datafusion::config::ConfigOptions;
+use datafusion::physical_optimizer::{PhysicalOptimizerContext, PhysicalOptimizerRule};
+use datafusion::physical_plan::ExecutionPlan;
 use datafusion::prelude::*;
 use datafusion::common::TableReference;
 use futures::FutureExt;
@@ -38,14 +42,62 @@ const PARSER_DEPTH: usize = 2000;
 
 fn context(memory: usize) -> SessionContext {
     let config = SessionConfig::new().set_usize("datafusion.sql_parser.recursion_limit", PARSER_DEPTH);
-    if memory == 0 {
-        return SessionContext::new_with_config(config);
+    let ctx = if memory == 0 {
+        SessionContext::new_with_config(config)
+    } else {
+        let rt = RuntimeEnvBuilder::new()
+            .with_memory_pool(Arc::new(FairSpillPool::new(memory)))
+            .build_arc()
+            .expect("runtime");
+        SessionContext::new_with_config_rt(config, rt)
+    };
+    // The same physical optimizer rules, in the same order, each timed.
+    let state = ctx.state();
+    let rules = state
+        .physical_optimizers()
+        .iter()
+        .map(|r| Arc::new(Timed(Arc::clone(r))) as Arc<dyn PhysicalOptimizerRule + Send + Sync>)
+        .collect();
+    SessionContext::new_with_state(SessionStateBuilder::new_from_existing(state).with_physical_optimizer_rules(rules).build())
+}
+
+// A physical optimizer rule, its time added to the query's rules (the planner's own work is private:
+// no observer to time it by, as the logical optimizer has).
+#[derive(Debug)]
+struct Timed(Arc<dyn PhysicalOptimizerRule + Send + Sync>);
+
+impl Timed {
+    fn time<T>(&self, f: impl FnOnce() -> T) -> T {
+        let name = format!("physical {}", self.0.name());
+        *RULE.lock().unwrap() = name.clone();
+        let t = Instant::now();
+        let out = f();
+        add_rule(&name, t.elapsed().as_millis() as u64);
+        out
     }
-    let rt = RuntimeEnvBuilder::new()
-        .with_memory_pool(Arc::new(FairSpillPool::new(memory)))
-        .build_arc()
-        .expect("runtime");
-    SessionContext::new_with_config_rt(config, rt)
+}
+
+impl PhysicalOptimizerRule for Timed {
+    fn optimize(&self, plan: Arc<dyn ExecutionPlan>, config: &ConfigOptions) -> datafusion::error::Result<Arc<dyn ExecutionPlan>> {
+        self.time(|| self.0.optimize(plan, config))
+    }
+    fn optimize_with_context(&self, plan: Arc<dyn ExecutionPlan>, context: &dyn PhysicalOptimizerContext) -> datafusion::error::Result<Arc<dyn ExecutionPlan>> {
+        self.time(|| self.0.optimize_with_context(plan, context))
+    }
+    fn name(&self) -> &str {
+        self.0.name()
+    }
+    fn schema_check(&self) -> bool {
+        self.0.schema_check()
+    }
+}
+
+fn add_rule(name: &str, ms: u64) {
+    let mut r = RULES.lock().unwrap();
+    match r.iter_mut().find(|(k, _)| k == name) {
+        Some(x) => x.1 += ms,
+        None => r.push((name.to_string(), ms)),
+    }
 }
 
 fn float(v: f64) -> Value {
@@ -165,7 +217,7 @@ fn rules() -> Value {
 // The phase a timed-out query was in, with the rule for the logical optimizer.
 fn at() -> String {
     let p = *PHASE.lock().unwrap();
-    if p == "logical optimizer" {
+    if p == "logical optimizer" || p == "physical planning" {
         format!("{p}, rule {}", RULE.lock().unwrap())
     } else {
         p.to_string()
@@ -190,14 +242,7 @@ async fn run(ctx: &SessionContext, sql: &str) -> datafusion::error::Result<Vec<V
     let mut last = Instant::now();
     let plan = state.optimizer().optimize(plan, &state, |_, rule| {
         let name = rule.name();
-        let ms = last.elapsed().as_millis() as u64;
-        {
-            let mut r = RULES.lock().unwrap();
-            match r.iter_mut().find(|(k, _)| k == name) {
-                Some(x) => x.1 += ms,
-                None => r.push((name.to_string(), ms)),
-            }
-        }
+        add_rule(name, last.elapsed().as_millis() as u64);
         let k = names.iter().position(|n| n == name).map_or(0, |i| i + 1);
         if k == names.len() {
             pass += 1;
@@ -206,6 +251,7 @@ async fn run(ctx: &SessionContext, sql: &str) -> datafusion::error::Result<Vec<V
         last = Instant::now();
     })?;
     phase("physical planning", &mut t);
+    *RULE.lock().unwrap() = "(the planner, before the physical rules)".to_string();
     let exec = state.query_planner().create_physical_plan(&plan, &state).await?;
     phase("execution", &mut t);
     let batches = datafusion::physical_plan::collect(exec, state.task_ctx()).await?;

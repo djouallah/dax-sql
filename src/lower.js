@@ -2466,9 +2466,14 @@ function withGhost(x, T) {
 // MAX(a, b) and MIN(a, b) as compiled: CASE WHEN a > b THEN a WHEN b > a THEN b ELSE COALESCE(a, b).
 const pickOf = x => x.k === 'case' && x.w.length === 2 && x.e?.k === 'fn' && x.e.name === 'coalesce' && x.e.a.length === 2
   && x.w[0][0].k === 'op' && x.w[0][0].a[0] === x.w[0][1] && x.w[0][0].a[1] === x.w[1][1] && x.w[0][1] === x.e.a[0] && x.w[1][1] === x.e.a[1];
+const hasSame = x => !!x && typeof x === 'object' && ((x.k === 'fn' && x.name === 'same')
+  || (x.k === 'agg' ? hasSame(x.arg) : x.k === 'op' || x.k === 'fn' ? x.a.some(hasSame) : x.k === 'case' ? x.w.some(([c, v]) => hasSame(c) || hasSame(v)) || hasSame(x.e) : false));
 function feOnly(x, reaches) {
   if (!x || typeof x !== 'object') return false;
   if (x.k === 'rankw') return true;
+  // A RANKX (its value written twice: same), an iterator's body's too (AVERAGEX(VALUES(..),
+  // RANKX(..)): fuzz2-0096).
+  if (hasSame(x)) return true;
   // MAX(a, b), MIN(a, b): the larger of two values, not an IF (fuzz2-0099).
   if (pickOf(x)) return x.w.some(([, v]) => feOnly(v, reaches));
   if (x.k === 'case' && x.w.some(([c]) => readsRowsOf(c, reaches))) return true;

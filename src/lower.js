@@ -512,13 +512,27 @@ export class Lowerer {
     if (f.kind === 'pred' && D.length === f.cols.length) g = ghostTruth(f.pred, keyCol) ? P.TRUE : P.FALSE;
     else if (keyCol) g = P.FALSE;
     else {
-      const t = ghostTable(f.src, T, keyCol);
+      const t = ghostTable(f.src, T, keyCol, this.reachesFn(T, true));
       // A table of constants: the ghost is in it where a blank is (the filter's own test).
       if (t == null) return cond;
-      g = t ? P.TRUE : P.FALSE;
+      g = t === 'dynamic' ? this.ghostIn(f, T, scope) : t ? P.TRUE : P.FALSE;
     }
     if (g === P.FALSE) return P.and([P.notNull(key), cond]);
     return P.or([P.and([P.notNull(key), cond]), P.and([P.isNull(key), g])]);
+  }
+
+  // Tables whose rows reach T (its many sides', over relationships).
+  reachesFn(T, other = false) { return X => (X === T ? !other : this.model.expand(X, this.model.state(null), null).has(T.name)); }
+
+  // Whether the rows of table filter f, FILTER(VALUES(T[c]), p) with p of aggregates that read
+  // rows reaching T (ghostTable 'dynamic'), hold the ghost: they are computed with it, a row of
+  // blanks, as Power BI's query grouped by T[c] has it (tpcdssf fuzz3-0039).
+  ghostIn(f, T, scope) {
+    const src = withGhost(f.src, T);
+    const b = this.fromRendered(this.table(src, scope).render(), src.cols);
+    b.where.push(...src.cols.map((c, i) => (c.lineage?.table === T ? P.isNull(b.res.col(i)) : null)).filter(Boolean));
+    b.setOut([{ name: 'one', lineage: null }], [ir.lit(1, 'int')]);
+    return P.exists(b.render().rel);
   }
 
   // The ghost member as a group of SUMMARIZECOLUMNS (Lowerer.ghostTable): a table with no blank
@@ -526,19 +540,21 @@ export class Lowerer {
   // under blanks, as Power BI's storage engine reads the many side's keys (tpcdssf/ri, groupby):
   // a row of blanks there when some key is missing and the filters on the table hold the ghost.
   // Null when the table has its blank row, or cannot have the ghost.
-  ghostRow(t, kctx, cols) {
+  ghostRow(t, kctx, cols, scope = new Map()) {
     if (this.options.assumeIntegrity || this.options.blankRows === false || this.hasBlankRow(t)) return null;
     const sides = this.model.oneSides(t).filter(({ rel, one, many }) => !(rel.fromCard === 'many' && rel.toCard === 'many') && !one.expr && !many.expr && this.hint(rel, one, many) !== false);
     if (!sides.length) return null;
+    let dyn = null;
     for (const f of kctx.filters) {
       if (f.cols.some(c => c.table !== t)) continue;
       const key = f.cols.some(c => this.model.oneSides(t).some(({ one }) => one === c));
-      const ok = f.kind === 'pred' ? ghostTruth(f.pred, key) : f.kind === 'bind' ? false : ghostTable(f.src, t, key);
+      const ok = f.kind === 'pred' ? ghostTruth(f.pred, key) : f.kind === 'bind' ? false : ghostTable(f.src, t, key, this.reachesFn(t, true));
+      if (ok === 'dynamic') { (dyn ??= []).push(this.ghostIn(f, t, scope)); continue; }
       // A table of constants holds the ghost where it holds a blank.
       if (ok === null ? !(f.src.rows ?? []).some(r => r.some(v => v?.k === 'lit' && v.v === null)) : !ok) return null;
     }
     const rel = P.values([cols.map(c => ir.lit(null, c.type))], cols.map(c => P.newCol(c.name, c.type, { lineage: c, table: t })));
-    const R = P.select(rel, P.or(sides.map(({ one, many }) => this.orphanTest(one, many))));
+    const R = P.select(rel, P.and([P.or(sides.map(({ one, many }) => this.orphanTest(one, many))), ...(dyn ?? [])]));
     return { rel: R, list: R.cols.map((c, i) => ({ expr: P.ref(c), lineage: cols[i], name: cols[i].name })) };
   }
 
@@ -1022,7 +1038,10 @@ export class Lowerer {
         // In the ghost's group, an expression none of whose aggregates reads rows that reach T is
         // blank (Power BI's query of it is not grouped by T, and T's values hold no ghost:
         // tpcdssf fuzz3-0085, fuzz2-0144).
-        const away = all.filter(i => !readsRowsOf(L.items[i].expr, X => X === t || this.model.expand(X, this.model.state(null), null).has(t.name)));
+        // Nor is one the formula engine computes over T's values (IF, COALESCE over the
+        // aggregates: tpcdssf fuzz2-0025, fuzz-0106).
+        const reach = this.reachesFn(t), fact = X => this.model.expand(X, this.model.state(null), null).size > 1;
+        const away = all.filter(i => feOnly(L.items[i].expr, fact) || !readsRowsOf(L.items[i].expr, reach));
         if (away.length) {
           const ghost = P.and([blankKeys, P.not(P.exists(real))]), outs = z.outList().map(o => o.expr);
           z.setOut(x.cols, outs.map((e, j) => (away.includes(j - n0) ? when([[ghost, ir.lit(null, e.t)]], e, e.t) : e)));
@@ -1072,7 +1091,7 @@ export class Lowerer {
       const out = b => { b.setOut(cols.map(c => ({ name: c.name, lineage: c })), cols.map(c => b.res.listed(c))); b.distinct = true; return b.render(); };
       let part = this.exact(out(this.scanBlock(t, kctx, scope)));
       // The table's blank row, a combination of blanks, when it has one.
-      const blank = this.blankRow(t, kctx, scope, out) ?? this.ghostRow(t, kctx, cols);
+      const blank = this.blankRow(t, kctx, scope, out) ?? this.ghostRow(t, kctx, cols, scope);
       if (blank) part = P.distinct(P.union([part, this.exact(blank)]));
       cols.forEach((c, j) => refs.set(x.keyCols.indexOf(c), P.ref(part.cols[j])));
       rel = rel ? P.join('cross', rel, part) : part;
@@ -2352,10 +2371,14 @@ const mayHoldNull = c => !c.unique && c.nullable !== false;
 // T (VALUES, ALL, DISTINCT of it, no filter on the scan) holds it, FILTER over such a table holds
 // it where its predicate does (ghostTruth), any other table not; null for a table of constants
 // (the ghost's blank is in it or not).
-function ghostTable(x, T, keyCol) {
+function ghostTable(x, T, keyCol, reaches = null) {
   while (x.k === 'shared') x = x.src;
   if (x.k === 'rows') return null;
-  if (x.k === 'filter') return ghostTable(x.src, T, keyCol) === true && ghostTruth(x.pred, keyCol);
+  if (x.k === 'filter') {
+    const s = ghostTable(x.src, T, keyCol);
+    if (s === true && reaches && !keyCol && valuesOf(x.src, T) && readsRowsOf(x.pred, reaches)) return 'dynamic';
+    return s === true && ghostTruth(x.pred, keyCol);
+  }
   if (x.k === 'distinct' || x.k === 'project') return ghostTable(x.src, T, keyCol);
   return x.k === 'scan' && x.base === T && !x.ctx?.filters?.length && !x.ctx?.mods;
 }
@@ -2371,6 +2394,30 @@ const hasCase = x => {
   if (x.k === 'agg') return hasCase(x.arg);
   return false;
 };
+// VALUES(T[c]), DISTINCT, ALL of T's columns: distinct(project(scan of T)).
+function valuesOf(x, T) {
+  while (x.k === 'shared') x = x.src;
+  return x.k === 'distinct' && x.src?.k === 'project' && x.src.src?.k === 'scan' && x.src.src.table === T && x.cols.every(c => c.lineage?.table === T);
+}
+// Table x, FILTER(VALUES(T[c]), p), its VALUES with the ghost member (withblank, ghost).
+function withGhost(x, T) {
+  if (x.k === 'shared') return withGhost(x.src, T);
+  if (x.k === 'filter') return { ...x, src: withGhost(x.src, T) };
+  if (valuesOf(x, T)) return { ...ir.withBlank(x, T, x.src.src.ctx), ghost: true };
+  return x;
+}
+// An expression the formula engine computes from its aggregates' values: an IF, a COALESCE
+// over them (not inside an aggregate: the storage engine's own row by row).
+// Its test an aggregate of a table on a many side (reaches); IF(HASONEVALUE('store'[..]), ..),
+// IF(DISTINCTCOUNT('store'[s_city]) > 1, ..) are not (fuzz2-0074, fuzz-0066).
+function feOnly(x, reaches) {
+  if (!x || typeof x !== 'object') return false;
+  if (x.k === 'case' && x.w.some(([c]) => readsRowsOf(c, reaches))) return true;
+  if (x.k === 'fn' && x.name === 'coalesce' && readsRowsOf(x.a[0], reaches)) return true;
+  if (x.k === 'case') return x.w.some(([, v]) => feOnly(v, reaches)) || feOnly(x.e, reaches);
+  if (x.k === 'op' || x.k === 'fn') return x.a.some(y => feOnly(y, reaches));
+  return false;
+}
 // Whether an aggregate in x (its filters' too) reads a table that reaches T (reaches).
 function readsRowsOf(x, reaches, seen = new Set()) {
   if (!x || typeof x !== 'object' || seen.has(x)) return false;

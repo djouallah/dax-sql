@@ -31,6 +31,9 @@ export class DataFusionDialect extends PostgresDialect {
   daxFns = new Set(['GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX', 'FORMAT LOCALE', ...POLARS_MATH]);
   // The financial functions of closed forms (duckdb-financial.js, inlined).
   financialFns = INLINE_FINANCIAL;
+  // One order of the ordered aggregates in a SELECT (plan-sql: aggregate): DataFusion refuses
+  // two ("Conflicting ordering requirements in aggregate functions is not supported").
+  oneAggOrder = true;
   // Text as Power BI compares it equal: its ASCII letters upper, the others as they are.
   asciiUpper(sql, v) { return typeof v === 'string' ? this.str(v.replace(/[a-z]+/g, m => m.toUpperCase())) : `translate(${sql}, 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')`; }
 

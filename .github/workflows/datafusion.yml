@@ -9,6 +9,10 @@ name: DataFusion
 on:
   # Manual only: CI runs DuckDB alone (conformance.yml) while the compiler is worked on.
   workflow_dispatch:
+    inputs:
+      grep:
+        description: "Only the queries matching this regex (family/id); their failures' SQL, plan and CTE rows as an artifact"
+        default: ""
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -41,11 +45,13 @@ jobs:
         env:
           DAXSQL_TIMES: ${{ runner.temp }}/times.json
           NODE_OPTIONS: --max-old-space-size=6144
+          GREP: ${{ inputs.grep }}
         # Fails when a query does not match Power BI's answer (the summary below still runs).
         run: |
           set +e
+          if [ -n "$GREP" ]; then mkdir -p "$RUNNER_TEMP/debug"; export DATAFUSION_DEBUG="$RUNNER_TEMP/debug"; set -- --grep "$GREP"; fi
           node conformance/runner/run.mjs --adapter "node conformance/engines/dax-sql-datafusion/adapter.mjs ." \
-            --report "$RUNNER_TEMP/datafusion.json" 2>&1 | tee "$RUNNER_TEMP/run.txt" | grep --line-buffered -E "answered|crash|timeout|Killed|memory"
+            "$@" --report "$RUNNER_TEMP/datafusion.json" 2>&1 | tee "$RUNNER_TEMP/run.txt" | grep --line-buffered -E "answered|crash|timeout|Killed|memory"
           status=${PIPESTATUS[0]}
           tail -40 "$RUNNER_TEMP/run.txt"
           grep -E ": (timeout|crash)" "$RUNNER_TEMP/run.txt"
@@ -79,4 +85,5 @@ jobs:
             ${{ runner.temp }}/datafusion.json
             ${{ runner.temp }}/run.txt
             ${{ runner.temp }}/times.json
+            ${{ runner.temp }}/debug
           if-no-files-found: ignore

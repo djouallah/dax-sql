@@ -9,6 +9,8 @@
 // the process, exit code 3 (the adapter runs the rest again).
 // The SQL parser's nesting to PARSER_DEPTH (50 by default, past which a deep expression is
 // refused as a syntax error: Expected ), found WHEN).
+// DATAFUSION_DEBUG (a folder): for each query DataFusion fails, <id>.txt there: its SQL, its plan
+// (EXPLAIN) and the first rows of each of its CTEs (WITH ... SELECT * FROM cte), or their error.
 use std::collections::HashMap;
 use std::panic::AssertUnwindSafe;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -145,6 +147,44 @@ fn text(s: &str) -> String {
     s.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(700).collect()
 }
 
+// The query's CTEs, one a line as the dialects write them (name AS (...),): each one's first rows.
+async fn debug(ctx: &SessionContext, dir: &str, id: &str, sql: &str, error: &str) {
+    let mut out = format!("-- {error}
+
+{sql}
+
+-- EXPLAIN
+");
+    match ctx.sql(&format!("EXPLAIN {sql}")).await {
+        Ok(df) => match df.collect().await {
+            Ok(b) => out += &datafusion::arrow::util::pretty::pretty_format_batches(&b).map(|t| t.to_string()).unwrap_or_default(),
+            Err(e) => out += &e.to_string(),
+        },
+        Err(e) => out += &e.to_string(),
+    }
+    let lines: Vec<&str> = sql.lines().collect();
+    for k in 0..lines.len() {
+        let line = lines[k].trim_start().trim_start_matches("WITH ");
+        let Some(name) = line.split(" AS (").next().filter(|n| line.contains(" AS (") && n.chars().all(|c| c.is_alphanumeric() || c == '_')) else { continue };
+        let ctes = lines[..=k].join("
+");
+        let q = format!("{} SELECT * FROM {name} LIMIT 8", ctes.trim_end().trim_end_matches(','));
+        out += &format!("
+
+-- {name}
+");
+        match ctx.sql(&q).await {
+            Ok(df) => match df.collect().await {
+                Ok(b) => out += &datafusion::arrow::util::pretty::pretty_format_batches(&b).map(|t| t.to_string()).unwrap_or_default(),
+                Err(e) => out += &e.to_string(),
+            },
+            Err(e) => out += &e.to_string(),
+        }
+    }
+    let file = id.chars().map(|c| if c.is_alphanumeric() || c == '-' || c == '_' { c } else { '_' }).collect::<String>();
+    let _ = std::fs::write(format!("{dir}/{file}.txt"), out);
+}
+
 fn env<T: std::str::FromStr>(name: &str, default: T) -> T {
     std::env::var(name).ok().and_then(|v| v.parse().ok()).unwrap_or(default)
 }
@@ -208,7 +248,12 @@ async fn main() {
                 let msg = panic.downcast_ref::<String>().cloned().or_else(|| panic.downcast_ref::<&str>().map(|s| s.to_string())).unwrap_or_default();
                 json!({ "id": id, "error": text(&format!("panic: {msg}")) })
             }
-            Ok(Ok(Err(e))) => json!({ "id": id, "error": text(&e.to_string()) }),
+            Ok(Ok(Err(e))) => {
+                if let Ok(dir) = std::env::var("DATAFUSION_DEBUG") {
+                    debug(ctx, &dir, &id, sql, &e.to_string()).await;
+                }
+                json!({ "id": id, "error": text(&e.to_string()) })
+            }
             Ok(Ok(Ok(rows))) => json!({ "id": id, "rows": rows, "ms": ms }),
         };
         println!("{line}");

@@ -34,6 +34,9 @@ jobs:
 
   scale:
     uses: ./.github/workflows/scale.yml
+    permissions:
+      contents: read
+      actions: read   # scale.yml reads polars.yml's wheels (Polars main)
 
   publish:
     needs: [ossie, queries, conformance, scale]

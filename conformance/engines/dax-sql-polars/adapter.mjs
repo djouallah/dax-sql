@@ -1,12 +1,12 @@
 // dax-sql's adapter for Polars: as engines/dax-sql/adapter.mjs, but each query is compiled with
-// the `polars` dialect through the query plan unnested (planSql { unnest: true }: Polars SQL reads
-// no outer row in a subquery with no FROM of its own, LATERAL or derived) and run on Polars' SQLContext over
+// the `polars` dialect through the query plan correlated (planSql { correlated: true }: Polars
+// unnests its correlated subqueries itself, as DuckDB does) and run on Polars' SQLContext over
 // the model's CSVs (worker.py, one process for each model).
 //
 //   PY=<python with polars> node engines/dax-sql-polars/adapter.mjs <dax-sql checkout> <request.json>
 //
-// POLARS_PLAN=correlated: the plan correlated instead (planSql { correlated: true }), for Polars
-// to unnest its correlated subqueries itself, as Polars does: a measure of it.
+// POLARS_PLAN=unnested: the plan unnested by the compiler instead (planSql { unnest: true }), a
+// measure beside it: a query that matches so and not correlated is a Polars bug.
 // POLARS_TIMEOUT_MS: a query's time (30 s); past it the worker is stopped and another started.
 // DAXSQL_TIMES: each query's time (ms), to that file. The text columns that hold trailing
 // spaces are found with trailingSpacesCheck on Polars and given to the compiler (trailingSpaces);
@@ -26,7 +26,7 @@ const { createCompiler } = await import(pathToFileURL(join(root, 'src', 'index.j
 const { tmslToModel } = await import(pathToFileURL(join(root, 'formats', 'tmsl.js')));
 const PY = process.env.PY || 'python';
 const TIMEOUT_MS = Number(process.env.POLARS_TIMEOUT_MS || 30000);
-const PLAN = process.env.POLARS_PLAN === 'correlated' ? { correlated: true } : { unnest: true };
+const PLAN = process.env.POLARS_PLAN === 'unnested' ? { unnest: true } : { correlated: true };
 
 function worker(dir, name) {
   const p = spawn(PY, [join(here, 'worker.py'), dir, name], { stdio: ['pipe', 'pipe', 'inherit'] });

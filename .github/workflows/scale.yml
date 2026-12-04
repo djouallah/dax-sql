@@ -56,6 +56,7 @@ env:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   data:
@@ -152,9 +153,18 @@ jobs:
         if: matrix.engine != 'duckdb' && matrix.engine != 'hand'
         with:
           python-version: "3.12"
-      - name: Polars 2.2.0
+      # Polars main, the wheels polars.yml last built (the suite's Polars): the correlated plan needs
+      # main's fixes (pola-rs/polars#31338, #31367), which no release has yet.
+      - name: Polars main
         if: matrix.engine == 'polars'
-        run: pip install -q "polars==2.2.0"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for run in $(gh run list -R "$GITHUB_REPOSITORY" -w polars.yml -L 20 --json databaseId -q '.[].databaseId'); do
+            gh run download "$run" -R "$GITHUB_REPOSITORY" -n polars-wheels -D wheels 2>/dev/null && break
+          done
+          pip install -q --no-deps wheels/*.whl
+          python -c "import polars as pl; print('Polars', pl.__version__, 'main, wheels of run', '$run')" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: Swatinem/rust-cache@v2
         if: matrix.engine == 'datafusion'
         with:

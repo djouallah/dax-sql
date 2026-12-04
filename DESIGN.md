@@ -1484,10 +1484,10 @@ is read, and a blank-safe key is `IS NOT DISTINCT FROM`. Where it differs from D
 ### Polars
 
 `dialect: 'polars'` writes PostgreSQL's SQL as Polars' SQLContext reads it (Polars 2.2), over
-the query plan unnested (`planSql(query, { unnest: true })`): Polars unnests correlated
-scalar, `IN` and `EXISTS` subqueries and `LATERAL` over a table, but reads no outer row in a
-derived table of a correlated subquery or a `LATERAL` (pola-rs/polars#31059, #31067). `polars.yml`
-runs the correlated plan beside, as a measure.
+the query plan correlated, as DuckDB's: Polars unnests correlated scalar, `IN` and `EXISTS`
+subqueries and `LATERAL` itself (a derived table's outer row since pola-rs/polars#31338 and
+#31367). What it still fails on is a Polars bug to file, not a reason to unnest for it.
+`polars.yml` runs the unnested plan beside, as a measure.
 Where it differs from PostgreSQL's:
 
 - No `MATERIALIZED`. Each relation a SELECT reads is a CTE of its own (`flatSql`): Polars runs the

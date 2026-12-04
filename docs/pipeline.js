@@ -7,14 +7,14 @@ import { fromPlan, fromSubstrait, fromAst, count, signatures, draw, loadElk } fr
 
 // The passes of each branch are the compiler's own (src/index.js), read as they run (tracePasses).
 const PASSES = b => (st.data.trace[b] ?? []).slice(1).map(x => x.name);
-const DIALECTS = [['duckdb', 'DuckDB', 'correlated'], ['tsql', 'T-SQL', 'unnested'], ['polars', 'Polars', 'unnested'], ['datafusion', 'DataFusion', 'unnested']];
+const DIALECTS = [['duckdb', 'DuckDB', 'correlated'], ['tsql', 'T-SQL', 'unnested'], ['polars', 'Polars', 'correlated'], ['datafusion', 'DataFusion', 'unnested']];
 
 const CAPTION = {
   query: 'The question. A SQL query over the model is first written as DAX: every query, whatever its language, means what it means in DAX.',
   parse: 'The DAX parsed: functions, columns, measures and literals, as a tree.',
   lowered: 'Filter context, measures, relationships and DAX’s blanks turned into relational operators. DAX’s own functions are still in it: no engine could run this yet.',
   correlated: 'For DuckDB. The passes below simplify the plan; the applies stay (an orange arc: a value read from the row around it), and DuckDB unnests them itself.',
-  unnested: 'For T-SQL, Polars and DataFusion: every apply unnested into joins and groupings, so the engine never runs a subquery once per row.',
+  unnested: 'For T-SQL and DataFusion: every apply unnested into joins and groupings, so the engine never runs a subquery once per row.',
   compare: 'One query, two plans. Glowing: what one plan has and the other does not. The applies of the correlated plan become joins and groupings in the unnested one.',
   substrait: 'The plan as Substrait, the open standard for query plans (its main branch). Each dialect’s SQL is written only from this plan read back: what Substrait cannot carry, no SQL gets.',
   sql: 'Each engine’s SQL, written from the plan read back from Substrait: DuckDB’s from the correlated plan, the others’ from the unnested one.',
@@ -132,7 +132,7 @@ async function pane() {
     return;
   }
   if (stage === 'compare') {
-    head.textContent = `Correlated (DuckDB), ${ops(d.correlated)} · unnested (T-SQL, Polars, DataFusion), ${ops(d.unnested)}`;
+    head.textContent = `Correlated (DuckDB, Polars), ${ops(d.correlated)} · unnested (T-SQL, DataFusion), ${ops(d.unnested)}`;
     tools.innerHTML = legend;
     if (!d.correlated.v || !d.unnested.v) { body.innerHTML = err(d.correlated.v ? d.unnested : d.correlated); return; }
     body.innerHTML = `<div class="gpair">${graphBox('l')}${graphBox('r')}</div>`;

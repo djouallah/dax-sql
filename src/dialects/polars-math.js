@@ -9,7 +9,7 @@ const LANCZOS = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 77
 const lgamma = x => `(0.91893853320467274 + ((${x}) - 0.5) * LN((${x}) + 6.5) - ((${x}) + 6.5) + LN(${LANCZOS[0]}${LANCZOS.slice(1).map((c, i) => ` + ${c} / ((${x}) - 1 + ${i + 1})`).join('')}))`;
 
 export const POLARS_MATH = new Set(['SIN', 'COS', 'TAN', 'ASIN', 'ACOS', 'ATAN', 'COT', 'ACOT', 'SINH', 'COSH', 'TANH',
-  'ASINH', 'ACOSH', 'ATANH', 'COTH', 'ACOTH', 'DEGREES', 'RADIANS', 'SQRTPI', 'BITAND', 'BITOR', 'BITXOR', 'UNICHAR', 'YEARFRAC', 'COMBIN', 'COMBINA', 'PERMUT', 'TIMEVALUE']);
+  'ASINH', 'ACOSH', 'ATANH', 'COTH', 'ACOTH', 'DEGREES', 'RADIANS', 'SQRTPI', 'BITAND', 'BITOR', 'BITXOR', 'UNICHAR', 'YEARFRAC', 'COMBIN', 'COMBINA', 'PERMUT', 'TIMEVALUE', 'BITLSHIFT', 'BITRSHIFT']);
 
 export function polarsMath(name, [x, y, z]) {
   const f = name.slice(4), v = d(x);
@@ -46,6 +46,17 @@ export function polarsMath(name, [x, y, z]) {
     case 'bitand': return `BIT_AND(${whole(x)}, ${whole(y)})`;
     case 'bitor': return `BIT_OR(${whole(x)}, ${whole(y)})`;
     case 'bitxor': return `XOR(${whole(x)}, ${whole(y)})`;
+    // A shift the other way when the count is negative, by its low six bits (BITLSHIFT(1, 64) is
+    // 1), in 64 bits, as .NET's shifts (Polars SQL has no << or >>): left, times 2^w, which Polars'
+    // whole numbers wrap (BITLSHIFT(1, 63) is the most negative one); right, divided by it, rounded down.
+    case 'bitlshift': case 'bitrshift': {
+      const n = whole(x), k = whole(y), w = `(ABS(${k}) % 64)`;
+      const p = `CASE ${w} ${Array.from({ length: 64 }, (_, i) => `WHEN ${i} THEN CAST(${i === 63 ? '-9223372036854775808' : 2n ** BigInt(i)} AS BIGINT)`).join(' ')} END`;
+      const left = `(${n} * ${p})`;
+      const right = `CASE WHEN ${w} = 63 THEN CASE WHEN ${n} < 0 THEN CAST(-1 AS BIGINT) ELSE CAST(0 AS BIGINT) END
+        ELSE DIV(${n}, ${p}) - CASE WHEN ${n} % ${p} < 0 THEN 1 ELSE 0 END END`;
+      return `CASE WHEN ${k} ${f === 'bitlshift' ? '>=' : '<'} 0 THEN ${left} ELSE ${right} END`;
+    }
     case 'yearfrac': return polarsYearfrac([x, y, z]);
     // COMBIN, COMBINA, PERMUT of whole numbers (rounded), by log-gamma (Lanczos's, tsql-statistical.js);
     // their arguments no answer has: NaN.

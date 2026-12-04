@@ -1,0 +1,2 @@
+// note: probe: ADDCOLUMNS over VALUES of d_year at the top, a store measure
+EVALUATE ADDCOLUMNS(VALUES('date_dim'[d_year]), "n", COUNTROWS('store_sales'))

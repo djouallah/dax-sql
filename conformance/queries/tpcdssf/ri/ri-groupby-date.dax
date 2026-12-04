@@ -1,0 +1,2 @@
+// note: probe: SUMMARIZECOLUMNS by year, a count of store rows
+EVALUATE SUMMARIZECOLUMNS('date_dim'[d_year], "n", COUNTROWS('store_sales'))

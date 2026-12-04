@@ -1,0 +1,2 @@
+// note: probe: ship mode filters: = and <> one type
+EVALUATE ROW("eq", CALCULATE(COUNTROWS('catalog_sales'), 'ship_mode'[sm_type] = "EXPRESS"), "neq", CALCULATE(COUNTROWS('catalog_sales'), 'ship_mode'[sm_type] <> "EXPRESS"), "not in 3", CALCULATE(COUNTROWS('catalog_sales'), NOT 'ship_mode'[sm_type] IN {"EXPRESS", "LIBRARY", "REGULAR"}), "in 3", CALCULATE(COUNTROWS('catalog_sales'), 'ship_mode'[sm_type] IN {"OVERNIGHT", "TWO DAY", "NEXT DAY"}))

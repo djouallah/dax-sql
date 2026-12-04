@@ -1,0 +1,2 @@
+// note: probe: SUMMARIZECOLUMNS by the date key itself
+EVALUATE ROW("groups", COUNTROWS(SUMMARIZECOLUMNS('date_dim'[d_date_sk_1], "n", COUNTROWS('store_sales'))), "blank", CALCULATE(COUNTROWS('store_sales'), ISBLANK('date_dim'[d_date_sk_1])))

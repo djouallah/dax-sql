@@ -1,0 +1,2 @@
+// note: probe: SUMMARIZECOLUMNS by two dimensions of the same fact
+EVALUATE SUMMARIZECOLUMNS('date_dim'[d_year], 'store'[s_state], "n", COUNTROWS('store_sales'))

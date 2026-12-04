@@ -1,0 +1,2 @@
+// note: probe: VALUES in a SUMMARIZECOLUMNS measure, grouped by another dimension
+EVALUATE SUMMARIZECOLUMNS('item'[i_category], "values ship", COUNTROWS(VALUES('ship_mode'[sm_type])), "values date", COUNTROWS(VALUES('date_dim'[d_qoy])), "all ship", COUNTROWS(ALL('ship_mode'[sm_type])))

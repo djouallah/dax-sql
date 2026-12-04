@@ -1,0 +1,2 @@
+// note: probe: RELATED of a NULL key in a row of the fact
+EVALUATE ROW("related blank", COUNTROWS(FILTER('store_sales', ISBLANK(RELATED('date_dim'[d_year])))), "related 2024", COUNTROWS(FILTER('store_sales', RELATED('date_dim'[d_year]) = 2024)))

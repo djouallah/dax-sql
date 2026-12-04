@@ -1,0 +1,2 @@
+// note: probe: an unfiltered VALUES of a dimension whose facts hold NULL keys, at the top of the query
+EVALUATE ROW("values", COUNTROWS(VALUES('date_dim'[d_qoy])), "all", COUNTROWS(ALL('date_dim'[d_qoy])), "distinct", COUNTROWS(DISTINCT('date_dim'[d_qoy])), "allnoblank", COUNTROWS(ALLNOBLANKROW('date_dim'[d_qoy])))

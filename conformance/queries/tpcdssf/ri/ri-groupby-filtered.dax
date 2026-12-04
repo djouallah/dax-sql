@@ -1,0 +1,2 @@
+// note: probe: SUMMARIZECOLUMNS by year under a filter on another dimension of the fact
+EVALUATE SUMMARIZECOLUMNS('date_dim'[d_year], TREATAS({"TN"}, 'store'[s_state]), "n", COUNTROWS('store_sales'))

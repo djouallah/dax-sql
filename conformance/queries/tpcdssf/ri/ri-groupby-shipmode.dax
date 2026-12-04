@@ -1,0 +1,2 @@
+// note: probe: SUMMARIZECOLUMNS by ship mode type, a count of catalog rows
+EVALUATE SUMMARIZECOLUMNS('ship_mode'[sm_type], "n", COUNTROWS('catalog_sales'))

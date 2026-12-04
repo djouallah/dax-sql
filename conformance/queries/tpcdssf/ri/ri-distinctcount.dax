@@ -1,0 +1,2 @@
+// note: probe: DISTINCTCOUNT of the fact's key and of the dimension's column under a fact filter
+EVALUATE ROW("fk", DISTINCTCOUNT('store_sales'[ss_sold_date_sk]), "fk nb", DISTINCTCOUNTNOBLANK('store_sales'[ss_sold_date_sk]), "years of sales", CALCULATE(DISTINCTCOUNT('date_dim'[d_year]), 'store_sales'[ss_quantity] > 0), "years crossfiltered", CALCULATE(DISTINCTCOUNT('date_dim'[d_year]), CROSSFILTER('store_sales'[ss_sold_date_sk], 'date_dim'[d_date_sk_1], BOTH)))

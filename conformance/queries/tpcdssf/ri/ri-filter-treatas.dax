@@ -1,0 +1,2 @@
+// note: probe: TREATAS of every year, and of all but one
+EVALUATE ROW("every", CALCULATE(COUNTROWS('store_sales'), TREATAS({2022, 2023, 2024, 2025, 2026, 2027}, 'date_dim'[d_year])), "all but one", CALCULATE(COUNTROWS('store_sales'), TREATAS({2022, 2023, 2025, 2026, 2027}, 'date_dim'[d_year])))

@@ -1,0 +1,2 @@
+// note: probe: two years by IN
+EVALUATE ROW("n", CALCULATE(COUNTROWS('store_sales'), 'date_dim'[d_year] IN {2023, 2025}))

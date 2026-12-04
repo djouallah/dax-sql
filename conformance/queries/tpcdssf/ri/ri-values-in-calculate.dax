@@ -1,0 +1,2 @@
+// note: probe: VALUES in CALCULATE with no filter and with an item filter
+EVALUATE ROW("plain", CALCULATE(COUNTROWS(VALUES('ship_mode'[sm_type]))), "item filtered", CALCULATE(COUNTROWS(VALUES('ship_mode'[sm_type])), 'item'[i_category] = "Books"), "cross", CALCULATE(COUNTROWS(VALUES('ship_mode'[sm_type])), CROSSFILTER('catalog_sales'[cs_ship_mode_sk], 'ship_mode'[sm_ship_mode_sk], BOTH)))

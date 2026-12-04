@@ -1,0 +1,2 @@
+// note: probe: how many members of VALUES or ALL are blank
+EVALUATE ROW("values ship blank", COUNTROWS(FILTER(VALUES('ship_mode'[sm_type]), ISBLANK('ship_mode'[sm_type]))), "all ship blank", COUNTROWS(FILTER(ALL('ship_mode'[sm_type]), ISBLANK('ship_mode'[sm_type]))), "values date blank", COUNTROWS(FILTER(VALUES('date_dim'[d_year]), ISBLANK('date_dim'[d_year]))))

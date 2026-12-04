@@ -1,0 +1,2 @@
+// note: probe: a filter on the key itself: <> one key
+EVALUATE ROW("n", CALCULATE(COUNTROWS('store_sales'), 'date_dim'[d_date_sk_1] <> 0), "min", CALCULATE(COUNTROWS('store_sales'), 'date_dim'[d_date_sk_1] >= 0))

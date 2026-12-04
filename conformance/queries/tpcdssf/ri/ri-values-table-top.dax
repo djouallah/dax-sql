@@ -1,0 +1,2 @@
+// note: probe: VALUES and ALL of the whole table
+EVALUATE ROW("values date", COUNTROWS(VALUES('date_dim')), "all date", COUNTROWS(ALL('date_dim')), "rows date", COUNTROWS('date_dim'), "values ship", COUNTROWS(VALUES('ship_mode')), "all ship", COUNTROWS(ALL('ship_mode')))

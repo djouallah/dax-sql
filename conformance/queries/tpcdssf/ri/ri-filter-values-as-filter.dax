@@ -1,0 +1,2 @@
+// note: probe: VALUES and ALL of the column as a filter, unfiltered
+EVALUATE ROW("values", CALCULATE(COUNTROWS('store_sales'), VALUES('date_dim'[d_year])), "all", CALCULATE(COUNTROWS('store_sales'), ALL('date_dim'[d_year])), "keepfilters values", CALCULATE(COUNTROWS('store_sales'), KEEPFILTERS(VALUES('date_dim'[d_year]))))

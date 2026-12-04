@@ -1,0 +1,2 @@
+// note: probe: SUMMARIZECOLUMNS by year with IGNORE and a constant
+EVALUATE SUMMARIZECOLUMNS('date_dim'[d_year], "n", COUNTROWS('store_sales'), "one", IGNORE(1))

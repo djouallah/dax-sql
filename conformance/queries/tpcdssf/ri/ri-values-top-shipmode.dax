@@ -1,0 +1,2 @@
+// note: probe: the same for ship_mode
+EVALUATE ROW("values", COUNTROWS(VALUES('ship_mode'[sm_type])), "all", COUNTROWS(ALL('ship_mode'[sm_type])), "distinct", COUNTROWS(DISTINCT('ship_mode'[sm_type])), "key", COUNTROWS(VALUES('ship_mode'[sm_ship_mode_sk])))

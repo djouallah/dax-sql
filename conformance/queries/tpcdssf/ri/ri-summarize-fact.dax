@@ -1,0 +1,2 @@
+// note: probe: SUMMARIZE of the fact by the dimension's column
+EVALUATE ADDCOLUMNS(SUMMARIZE('store_sales', 'date_dim'[d_year]), "n", CALCULATE(COUNTROWS('store_sales')))

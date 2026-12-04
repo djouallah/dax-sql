@@ -1,0 +1,2 @@
+// note: probe: a filter on the date: >= a day, and its complement
+EVALUATE ROW("ge", CALCULATE(COUNTROWS('store_sales'), 'date_dim'[d_date] >= DATE(2024, 1, 1)), "lt", CALCULATE(COUNTROWS('store_sales'), 'date_dim'[d_date] < DATE(2024, 1, 1)), "not lt", CALCULATE(COUNTROWS('store_sales'), NOT ('date_dim'[d_date] < DATE(2024, 1, 1))))

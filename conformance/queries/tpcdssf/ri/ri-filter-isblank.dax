@@ -1,0 +1,2 @@
+// note: probe: filters that name the blank
+EVALUATE ROW("isblank", CALCULATE(COUNTROWS('store_sales'), ISBLANK('date_dim'[d_year])), "eq blank", CALCULATE(COUNTROWS('store_sales'), 'date_dim'[d_year] = BLANK()), "in blank", CALCULATE(COUNTROWS('store_sales'), 'date_dim'[d_year] IN {BLANK()}), "not isblank", CALCULATE(COUNTROWS('store_sales'), NOT ISBLANK('date_dim'[d_year])))

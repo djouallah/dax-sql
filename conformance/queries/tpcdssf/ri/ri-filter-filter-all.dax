@@ -1,0 +1,2 @@
+// note: probe: FILTER(ALL(year), <> 2024) and FILTER(VALUES(year), <> 2024) as filters
+EVALUATE ROW("all", CALCULATE(COUNTROWS('store_sales'), FILTER(ALL('date_dim'[d_year]), 'date_dim'[d_year] <> 2024)), "values", CALCULATE(COUNTROWS('store_sales'), FILTER(VALUES('date_dim'[d_year]), 'date_dim'[d_year] <> 2024)), "all true", CALCULATE(COUNTROWS('store_sales'), FILTER(ALL('date_dim'[d_year]), TRUE())))

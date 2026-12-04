@@ -1,0 +1,2 @@
+// note: probe: the facts' rows, all of them and those with NULL keys
+EVALUATE ROW("store rows", COUNTROWS('store_sales'), "store null date", COUNTROWS(FILTER('store_sales', ISBLANK('store_sales'[ss_sold_date_sk]))), "catalog rows", COUNTROWS('catalog_sales'), "catalog null ship", COUNTROWS(FILTER('catalog_sales', ISBLANK('catalog_sales'[cs_ship_mode_sk]))))

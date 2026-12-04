@@ -1,0 +1,2 @@
+// note: probe: ADDCOLUMNS over VALUES of ship_mode at the top
+EVALUATE ADDCOLUMNS(VALUES('ship_mode'[sm_type]), "n", COUNTROWS('catalog_sales'))

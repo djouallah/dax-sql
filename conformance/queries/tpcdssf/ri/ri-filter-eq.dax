@@ -1,0 +1,2 @@
+// note: probe: a filter of one year: = 2024
+EVALUATE ROW("n", CALCULATE(COUNTROWS('store_sales'), 'date_dim'[d_year] = 2024))

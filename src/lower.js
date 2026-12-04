@@ -2432,7 +2432,8 @@ function ghostTable(x, T, keyCol, reaches = null) {
     return s === true && ghostTruth(x.pred, keyCol);
   }
   if (x.k === 'distinct' || x.k === 'project') return ghostTable(x.src, T, keyCol);
-  return x.k === 'scan' && x.base === T && !x.ctx?.filters?.length && !x.ctx?.mods;
+  // Filters on other tables' columns (a group's) leave T's values whole (fuzz2-0124).
+  return x.k === 'scan' && x.base === T && !x.ctx?.filters?.some(f => f.cols?.some(c => c.table === T)) && !x.ctx?.mods;
 }
 // Whether expression x is blank wherever the storage engine's aggregates in it, grouped by table
 // t's key, are: an aggregate of a table whose rows reach t (reaches), under a filter on t's

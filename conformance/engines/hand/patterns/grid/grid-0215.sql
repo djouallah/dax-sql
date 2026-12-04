@@ -1,0 +1,1 @@
+SELECT o."Working Day", NULLIF(COUNT(DISTINCT f."Order Number"), 0) AS v FROM Sales AS f LEFT JOIN "Date" AS o ON f."Delivery Date" = o."Date" WHERE f."Order Date" IS NOT NULL GROUP BY o."Working Day"

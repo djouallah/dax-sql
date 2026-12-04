@@ -1,0 +1,1 @@
+SELECT o.Currency, NULLIF(COUNT(DISTINCT f."Order Number"), 0) AS v FROM Sales AS f LEFT JOIN Currency AS o ON f.CurrencyCode = o.CurrencyCode WHERE o.Currency IN ('US Dollar', 'Euro') GROUP BY o.Currency

@@ -1,0 +1,2 @@
+WITH c AS (SELECT DISTINCT Category FROM Category UNION ALL SELECT NULL)
+SELECT c.Category, (SELECT count(*) FROM Sales) FROM c

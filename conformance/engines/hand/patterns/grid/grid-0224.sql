@@ -1,0 +1,1 @@
+SELECT o.ParentEmployeeKey, SUM(f.Quantity * f."Unit Cost") AS v FROM Sales AS f LEFT JOIN Employee AS o ON f.EmployeeKey = o.EmployeeKey WHERE o.EmployeeKey BETWEEN 1 AND 5 GROUP BY o.ParentEmployeeKey

@@ -1,0 +1,1 @@
+SELECT YearMonth, SUM(Budget) AS v FROM Budget WHERE YearMonth BETWEEN 202301 AND 202410 OR Budget < 16003 GROUP BY YearMonth

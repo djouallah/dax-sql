@@ -1,0 +1,1 @@
+SELECT Quantity, (SUM(Quantity * "Net Price") / NULLIF(COUNT(DISTINCT "Order Number"), 0)) * 2 AS a, COALESCE((SUM(Quantity * "Net Price") / NULLIF(COUNT(DISTINCT "Order Number"), 0)), 0) + 1 AS b, COALESCE((SUM(Quantity * "Net Price") / NULLIF(COUNT(DISTINCT "Order Number"), 0)), 0) AS c FROM Sales GROUP BY Quantity

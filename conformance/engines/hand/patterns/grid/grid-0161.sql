@@ -1,0 +1,1 @@
+SELECT p.SubcategoryKey, SUM(s.Quantity * s."Unit Cost") AS v FROM Sales s LEFT JOIN Product p ON s.ProductKey = p.ProductKey WHERE s.CurrencyCode IS NOT NULL AND s.CurrencyCode <> '' GROUP BY p.SubcategoryKey

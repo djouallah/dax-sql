@@ -1,0 +1,1 @@
+SELECT NULLIF(COUNT(DISTINCT "Order Number"), 0) AS v FROM Sales

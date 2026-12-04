@@ -1,0 +1,1 @@
+SELECT p.SubcategoryKey, s.EmployeeKey, SUM(s.Quantity * s."Net Price") / NULLIF(COUNT(DISTINCT s."Order Number"), 0) AS v FROM Sales s LEFT JOIN Product p ON s.ProductKey = p.ProductKey GROUP BY p.SubcategoryKey, s.EmployeeKey

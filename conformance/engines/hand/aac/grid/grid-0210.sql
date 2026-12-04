@@ -1,0 +1,2 @@
+SELECT time, count(DISTINCT date) AS v FROM fct_summary
+WHERE cutoff IS DISTINCT FROM TIMESTAMP '2026-08-12 04:00:00' GROUP BY time

@@ -1,0 +1,1 @@
+SELECT YearMonth, SUM(Budget) AS v FROM Budget WHERE Budget BETWEEN 4097 AND 6781 GROUP BY YearMonth

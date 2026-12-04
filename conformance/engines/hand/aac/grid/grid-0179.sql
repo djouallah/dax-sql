@@ -1,0 +1,2 @@
+SELECT DUID, count(DISTINCT date) + max(CASE WHEN date IS NULL THEN 1 ELSE 0 END) AS v
+FROM fct_summary GROUP BY DUID

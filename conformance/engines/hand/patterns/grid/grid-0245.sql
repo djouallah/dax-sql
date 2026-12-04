@@ -1,0 +1,1 @@
+SELECT c.Currency, COUNT(DISTINCT s.ProductKey) AS v FROM Sales AS s JOIN Currency AS c ON s.CurrencyCode = c.CurrencyCode WHERE c.CurrencyCode IS NOT NULL AND s."Delivery Date" < DATE '2024-03-04' GROUP BY c.Currency

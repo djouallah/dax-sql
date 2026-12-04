@@ -1,0 +1,1 @@
+SELECT Quantity, CAST(COUNT(DISTINCT CustomerKey) AS DOUBLE) / NULLIF(COUNT(DISTINCT "Order Number"), 0) AS r FROM Sales GROUP BY Quantity

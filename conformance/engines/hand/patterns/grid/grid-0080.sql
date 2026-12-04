@@ -1,0 +1,1 @@
+SELECT NULLIF(COUNT(*), 0) AS v FROM Sales WHERE EmployeeKey IN (1, 8)

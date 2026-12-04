@@ -1,0 +1,1 @@
+SELECT c.Currency, SUM(s.Quantity * s."Net Price") / NULLIF(COUNT(DISTINCT s."Order Number"), 0) AS v FROM Sales AS s JOIN Currency AS c ON s.CurrencyCode = c.CurrencyCode WHERE c.CurrencyCode IS NOT NULL AND COALESCE(c.CurrencyCode, '') <> 'AUD' GROUP BY c.Currency

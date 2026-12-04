@@ -1,0 +1,1 @@
+SELECT p.SubcategoryKey, SUM(s.Quantity * s."Net Price") AS v FROM Sales s LEFT JOIN Product p ON s.ProductKey = p.ProductKey WHERE CAST(s."Delivery Date" AS DATE) = DATE '2024-01-27' GROUP BY p.SubcategoryKey

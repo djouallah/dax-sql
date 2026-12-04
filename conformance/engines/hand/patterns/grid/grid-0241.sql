@@ -1,0 +1,1 @@
+SELECT c.Currency, s.Quantity, COUNT(DISTINCT s.CustomerKey) AS v FROM Sales AS s JOIN Currency AS c ON s.CurrencyCode = c.CurrencyCode WHERE c.CurrencyCode IS NOT NULL GROUP BY c.Currency, s.Quantity

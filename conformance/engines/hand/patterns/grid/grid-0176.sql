@@ -1,0 +1,1 @@
+SELECT c.City, s."Line Number", SUM(s.Quantity * s."Net Price") / NULLIF(COUNT(DISTINCT s."Order Number"), 0) AS v FROM Sales s JOIN Customer c ON s.CustomerKey = c.CustomerKey GROUP BY c.City, s."Line Number"

@@ -1,0 +1,1 @@
+SELECT o.Weekday, SUM(f.Quantity * f."Net Price") AS v FROM Sales AS f JOIN "Date" AS o ON f."Delivery Date" = o."Date" WHERE f."Order Date" BETWEEN DATE '2022-05-14' AND DATE '2023-05-29' GROUP BY o.Weekday

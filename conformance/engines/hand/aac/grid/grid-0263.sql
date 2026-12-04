@@ -1,0 +1,3 @@
+-- x / x: BLANK / BLANK is BLANK, 0 / BLANK is 0 / 0
+WITH s AS (SELECT DUID, round(avg(mw), 4) AS m FROM fct_summary GROUP BY DUID)
+SELECT DUID, CASE WHEN m IS NULL THEN NULL WHEN m = 0 THEN 'NaN'::DOUBLE ELSE m::DOUBLE / m END AS r FROM s

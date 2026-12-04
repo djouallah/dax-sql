@@ -84,7 +84,7 @@ export function loadQueries({ model: only } = {}) {
   return out;
 }
 
-export function loadGoldens(model, family) {
-  const file = join(ROOT, 'golden', model, `${family}.json`);
+export function loadGoldens(model, family, dir = join(ROOT, 'golden')) {
+  const file = join(dir, model, `${family}.json`);
   return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
 }

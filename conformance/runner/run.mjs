@@ -3,6 +3,11 @@
 // (CONTRACT.md).
 //
 //   node runner/run.mjs --adapter "<command>" [--model m] [--family f] [--grep regex] [--ids file] [--report report.json] [--answers answers.json]
+//     [--data <dir> --goldens <dir>]
+//
+// --data and --goldens: the model's tables another folder's (<dir>/model.bim, <dir>/data/*.csv: TPC-DS
+// at a scale factor, tools/tpcds/scale.mjs --model-dir), held to Power BI's answers over them
+// (<dir>/<model>/<family>.json, oracle-scale.yml). With --model.
 //
 // --answers writes the engine's answers as they came (by id: rows, results or error), for
 // tools/determinism.mjs to hold two runs' to be the same.
@@ -27,6 +32,8 @@ if (!adapter) {
 }
 const grep = opt('grep') && new RegExp(opt('grep'));
 // --ids <file>: only the queries whose ids (model/family/key) the file lists, one a line.
+const dataDir = opt('data'), goldenDir = opt('goldens');
+if (dataDir && !opt('model')) throw new Error('--data needs --model');
 const ids = opt('ids') && new Set(readFileSync(opt('ids'), 'utf8').split(/\r?\n/).map(l => l.trim()).filter(Boolean));
 
 const queries = loadQueries({ model: opt('model') })
@@ -37,7 +44,7 @@ const queries = loadQueries({ model: opt('model') })
 const goldens = new Map();
 const golden = q => {
   const k = `${q.model}/${q.family}`;
-  if (!goldens.has(k)) goldens.set(k, loadGoldens(q.model, q.family));
+  if (!goldens.has(k)) goldens.set(k, loadGoldens(q.model, q.family, goldenDir && resolve(goldenDir)));
   return goldens.get(k)[q.id];
 };
 
@@ -50,7 +57,7 @@ const runAdapter = list => new Promise((done, fail) => {
   writeFileSync(requestFile, JSON.stringify({
     version: 1,
     queries: list.map(q => ({
-      id: q.key, model: resolve(modelDir(q.model), 'model.bim'), data: resolve(modelDir(q.model), 'data'), dax: q.dax, roles: q.roles,
+      id: q.key, model: resolve(dataDir ?? modelDir(q.model), 'model.bim'), data: resolve(dataDir ?? modelDir(q.model), 'data'), dax: q.dax, roles: q.roles,
     })),
   }));
   const child = spawn(`${adapter} "${requestFile}"`, { shell: true, stdio: ['ignore', 'pipe', 'inherit'] });

@@ -1,7 +1,7 @@
 """Ask Power BI the suite's queries: its answers are the goldens every engine is held to.
 
     node oracle/export.mjs out
-    WS_ID=... ADOMD_DIR=... POWERBI_TOKEN=... PYTHONNET_RUNTIME=coreclr python oracle/oracle.py out [--all] [--no-publish] [--replace]
+    WS_ID=... ADOMD_DIR=... POWERBI_TOKEN=... PYTHONNET_RUNTIME=coreclr python oracle/oracle.py out [--all] [--no-publish] [--replace] [--golden=<dir>]
 
 1. Publishes each model of out/ (a Direct Lake model over the lakehouse's Delta tables) to the
    workspace with fabric-cicd, and refreshes (frames) it, as the probe of Direct Lake did
@@ -9,7 +9,7 @@
 2. Asks it, over XMLA (ADOMD.NET under pythonnet), every query whose golden is missing, stale
    (its hash is not the query's) or an error, or every query with --all. A query with roles is asked on a
    connection with those roles.
-3. Writes golden/<model>/<family>.json: by id, { hash, columns, rows } or { hash, error }; a query of several
+3. Writes golden/<model>/<family>.json (or <dir>/<model>/<family>.json with --golden=<dir>): by id, { hash, columns, rows } or { hash, error }; a query of several
    EVALUATEs, { hash, results: [{ columns, rows }, ...] }, one for each in order.
    Goldens of queries no longer in the suite are dropped.
 
@@ -148,13 +148,14 @@ def main():
     if not args:
         sys.exit(__doc__)
     out = Path(args[0])
+    golden_dir = next((Path(a.split("=", 1)[1]) for a in flags if a.startswith("--golden=")), GOLDEN)
     spec = json.loads((out / "queries.json").read_text(encoding="utf-8"))
     names, queries = spec["models"], spec["queries"]
 
     def golden_file(model, family):
-        return GOLDEN / model / f"{family}.json"
+        return golden_dir / model / f"{family}.json"
 
-    keys = {(q["model"], q["family"]) for q in queries} | {(p.parent.name, p.stem) for p in GOLDEN.glob("*/*.json")}
+    keys = {(q["model"], q["family"]) for q in queries} | {(p.parent.name, p.stem) for p in golden_dir.glob("*/*.json")}
     goldens = {k: (json.loads(golden_file(*k).read_text(encoding="utf-8")) if golden_file(*k).exists() else {})
                for k in keys}
     # Asked again: a missing or stale golden, and an error, which may have been the oracle's own.

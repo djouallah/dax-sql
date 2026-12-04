@@ -1,7 +1,7 @@
 """Writes the suite's data into a Fabric lakehouse as Delta tables, for the T-SQL adapter to query
 on its SQL endpoint: real tables, run by Fabric's distributed engine as a model's would be.
 
-    python engines/dax-sql-tsql/lakehouse.py [model ...]
+    python engines/dax-sql-tsql/lakehouse.py [model | name=dir ...]
 
 Each model's tables go to schema `daxconf` as `<model>_<table>`, their columns under safe names
 (c<i>_<name>; the adapter reads them back under the model's), with `<model>__data`: one row,
@@ -167,7 +167,10 @@ def main(models):
     since = time.strftime('%Y-%m-%dT%H:%M:%S', time.gmtime())
     written = []
     for model in models:
-        model_dir = SUITE / "models" / model
+        # <name>=<dir>: a model folder outside the suite (tools/tpcds/scale.mjs --model-dir), its
+        # tables written as <name>_<table>.
+        model, _, where = model.partition("=")
+        model_dir = Path(where) if where else SUITE / "models" / model
         h = data_hash(model_dir)
         if stored_hash(opts, model) == h:
             print(f"{model}: up to date")

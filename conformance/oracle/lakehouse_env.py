@@ -1,6 +1,6 @@
 """Puts the suite's data where the Oracle's Direct Lake models read it, and says where that is.
 
-    WS_ID=... TSQL_DB=... python oracle/lakehouse_env.py
+    WS_ID=... TSQL_DB=... python oracle/lakehouse_env.py [model | name=dir ...]
 
 1. Finds the lakehouse TSQL_DB of workspace WS_ID (Fabric's REST API).
 2. Writes every model's tables there as Delta tables (engines/dax-sql-tsql/lakehouse.py: schema
@@ -25,7 +25,8 @@ from directlake_probe import lakehouse  # noqa: E402
 def main():
     lh, endpoint, host = lakehouse()
     env = dict(os.environ, LAKEHOUSE_WS=os.environ["WS_ID"], LAKEHOUSE_ID=lh, LAKEHOUSE_SQL_ENDPOINT=endpoint)
-    models = sorted(p.parent.name for p in (SUITE / "models").glob("*/model.bim"))
+    # The models named (a name=dir too: lakehouse.py), or every model of the suite.
+    models = sys.argv[1:] or sorted(p.parent.name for p in (SUITE / "models").glob("*/model.bim"))
     subprocess.check_call([sys.executable, str(SUITE / "engines" / "dax-sql-tsql" / "lakehouse.py"), *models], env=env)
     lines = [f"DIRECTLAKE_HOST={host}", f"DIRECTLAKE_ENDPOINT={endpoint}"]
     out = os.environ.get("GITHUB_ENV")

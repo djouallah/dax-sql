@@ -209,6 +209,32 @@ jobs:
           node conformance/tools/tpcds/scale-engine.mjs --adapter "node conformance/engines/dax-sql-${{ matrix.engine }}/adapter.mjs ." \
             --label "${{ matrix.engine }}" --model-dir "$RUNNER_TEMP/tpcds/model" --answers "$RUNNER_TEMP/duck/answers.json" \
             --report "$RUNNER_TEMP/${{ matrix.engine }}.json"
+      # Power BI's own answers over the same data (oracle-scale.yml, conformance/golden-scale/sf<sf>/),
+      # when they are over this data (source.json: the generator's and the model's hash): dax-sql's
+      # SQL and the SQL written by hand, each held to them by the runner as the suite is.
+      - name: The tpcds queries at SF${{ env.SF }} against Power BI's answers
+        if: always() && (matrix.engine == 'duckdb' || matrix.engine == 'hand')
+        continue-on-error: true
+        run: |
+          src="conformance/golden-scale/sf$SF/source.json"
+          want=$(node -e '
+            const { createHash } = require("node:crypto"), fs = require("node:fs");
+            const h = createHash("sha256");
+            for (const f of ["conformance/tools/tpcds/scale.mjs", "conformance/models/tpcds/model.bim"]) h.update(fs.readFileSync(f));
+            console.log(h.digest("hex"))')
+          if [ ! -f "$src" ] || [ "$(node -p "require('./$src').source")" != "$want" ]; then
+            echo "No Power BI answers at SF$SF over this data: run oracle-scale.yml." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          if [ "${{ matrix.engine }}" = hand ]; then
+            export HAND_DUCKDB="$RUNNER_TEMP/tpcds/tpcds.duckdb" HAND_TIMEOUT="$TIMEOUT"; adapter="node conformance/engines/hand/adapter.mjs ."
+          else
+            adapter="node conformance/engines/dax-sql/adapter.mjs ."
+          fi
+          set -o pipefail
+          node conformance/runner/run.mjs --adapter "$adapter" --model tpcds --data "$RUNNER_TEMP/tpcds/model" \
+            --goldens "conformance/golden-scale/sf$SF" --report "$RUNNER_TEMP/powerbi-${{ matrix.engine }}.json" | tee "$RUNNER_TEMP/powerbi.txt"
+          { echo "### ${{ matrix.engine }} against Power BI at SF$SF"; echo; tail -1 "$RUNNER_TEMP/powerbi.txt"; echo; \
+            grep '^NOT MATCH' "$RUNNER_TEMP/powerbi.txt" | cut -c1-300 | sed 's/^/- /' | head -100; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

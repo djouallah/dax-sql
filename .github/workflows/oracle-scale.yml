@@ -1,0 +1,119 @@
+name: Oracle at scale
+
+# Power BI's answers to the tpcds queries on TPC-DS at a scale factor: what Scale (scale.yml) holds
+# dax-sql's and the hand-written SQL's answers to there. The data is Scale's
+# (conformance/tools/tpcds/scale.mjs, the same cache), written to the lakehouse TSQL_DB as Delta
+# tables daxconf.tpcds_sf<sf>_<table> (oracle/lakehouse_env.py), the tpcds model published over them
+# as the Direct Lake model dax-conformance-tpcds_sf<sf> (oracle/export.mjs --model tpcds --as), and
+# every tpcds query asked over XMLA (oracle/oracle.py --all --golden). Commits
+# conformance/golden-scale/sf<sf>/: tpcds/<family>.json, goldens as golden/'s, and source.json,
+# the hash of the generator and the model the data came from (Scale uses the answers only over
+# that data).
+#
+# Manual only: it creates or updates a Fabric item and costs the capacity's CU (oracle.yml's identity).
+
+on:
+  workflow_dispatch:
+    inputs:
+      sf:
+        description: "TPC-DS scale factor"
+        default: "1"
+      publish:
+        description: "Write the tables and publish and refresh the model first (off: ask the model as deployed)"
+        type: boolean
+        default: true
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  SF: ${{ inputs.sf || '1' }}
+
+concurrency:
+  group: oracle
+  cancel-in-progress: false
+
+permissions:
+  contents: write   # commits the goldens
+  id-token: write   # OIDC federated login to Azure
+
+jobs:
+  oracle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      WS_ID: ${{ vars.WS_ID }}
+      TSQL_DB: ${{ vars.TSQL_DB }}
+      AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+      AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q "fabric-cicd==1.3.0" "pythonnet==3.1.0" "duckdb>=2.0.1" pyarrow deltalake
+      - name: The names
+        run: |
+          echo "NAME=tpcds_sf$(echo "$SF" | tr . _)" >> "$GITHUB_ENV"
+          echo "GOLDEN=conformance/golden-scale/sf$SF" >> "$GITHUB_ENV"
+      # Scale's tables (scale.yml's cache key).
+      - name: The tables, cached
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/tpcds
+          key: tpcds-sf${{ env.SF }}-${{ hashFiles('conformance/tools/tpcds/scale.mjs', 'conformance/models/tpcds/model.bim') }}
+      - name: TPC-DS at SF${{ env.SF }}
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: node conformance/tools/tpcds/scale.mjs "$SF" "$RUNNER_TEMP/tpcds/tpcds.duckdb" --model-dir "$RUNNER_TEMP/tpcds/model"
+      - name: Install the ADOMD.NET client
+        run: |
+          set -euo pipefail
+          proj="$RUNNER_TEMP/adomd"
+          mkdir -p "$proj" && cd "$proj"
+          dotnet new console -o . --force >/dev/null
+          dotnet add package Microsoft.AnalysisServices.AdomdClient.NetCore.retail.amd64 --version 19.84.1 >/dev/null
+          dotnet publish -c Release -o publish >/dev/null
+          test -f "$proj/publish/Microsoft.AnalysisServices.AdomdClient.dll"
+          echo "ADOMD_DIR=$proj/publish" >> "$GITHUB_ENV"
+      - name: Azure federated login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+      - name: Mint Power BI token
+        run: |
+          TOKEN=$(az account get-access-token --resource https://analysis.windows.net/powerbi/api --query accessToken -o tsv)
+          echo "::add-mask::$TOKEN"
+          echo "POWERBI_TOKEN=$TOKEN" >> "$GITHUB_ENV"
+      - name: The data in the lakehouse, as Delta tables
+        run: python conformance/oracle/lakehouse_env.py "$NAME=$RUNNER_TEMP/tpcds/model"
+      - name: Ask Power BI
+        env:
+          PYTHONNET_RUNTIME: coreclr
+        run: |
+          set -euo pipefail
+          node conformance/oracle/export.mjs "$RUNNER_TEMP/oracle" --model tpcds --as "$NAME"
+          python conformance/oracle/oracle.py "$RUNNER_TEMP/oracle" --all "--golden=$GOLDEN" \
+            ${{ !inputs.publish && '--no-publish' || '' }}
+          node -e '
+            const { createHash } = require("node:crypto"), fs = require("node:fs");
+            const h = createHash("sha256");
+            for (const f of ["conformance/tools/tpcds/scale.mjs", "conformance/models/tpcds/model.bim"]) h.update(fs.readFileSync(f));
+            fs.writeFileSync(process.argv[1] + "/source.json", JSON.stringify({ sf: Number(process.env.SF), source: h.digest("hex") }, null, 1) + "\n");
+          ' "$GOLDEN"
+      - name: Commit the goldens
+        run: |
+          set -euo pipefail
+          du -sh "$GOLDEN"
+          git add "$GOLDEN"
+          if git diff --cached --quiet; then echo "no golden changed"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "golden at SF$SF: Power BI's answers (oracle-scale run ${{ github.run_id }})"
+          for attempt in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
+          exit 1

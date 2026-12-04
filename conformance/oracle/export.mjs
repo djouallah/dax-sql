@@ -11,15 +11,22 @@
 //   <out>/queries.json           the deployed name of each model, and every query:
 //                                { model, family, id, dax, roles, hash }
 //
-//   node oracle/export.mjs <out>
+//   node oracle/export.mjs <out> [--model <model> --as <name>]
+//
+// --model/--as: that model only, its tables the lakehouse's <name>_<table> (lakehouse.py
+// name=dir) and the item dax-conformance-<name>: the tpcds model over TPC-DS at a scale factor
+// (oracle-scale.yml).
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { loadQueries, readBim, modelDir } from '../tools/suite.mjs';
 import { parseCsv } from '../tools/csv.mjs';
 
-const out = process.argv[2];
-if (!out) throw new Error('usage: node oracle/export.mjs <out>');
+const argv = process.argv.slice(2);
+const opt = name => { const i = argv.indexOf(`--${name}`); return i >= 0 ? argv[i + 1] : undefined; };
+const out = argv[0];
+if (!out) throw new Error('usage: node oracle/export.mjs <out> [--model <model> --as <name>]');
+const only = opt('model'), as = opt('as') ?? only;
 
 const M_TYPE = { int64: 'Int64.Type', double: 'number', decimal: 'Currency.Type', string: 'text', dateTime: 'datetime', boolean: 'logical' };
 const mValue = (v, type) => {
@@ -51,7 +58,7 @@ function powerbiBim(model) {
       // Direct Lake over daxconf.<model>_<entity>: each data column read from its safe name.
       t.columns.filter(c => !c.type || c.type === 'data').forEach((c, i) => { c.sourceColumn = safe(i, c.sourceColumn ?? c.name); });
       t.partitions = [{ name: p.name, mode: 'directLake',
-        source: { type: 'entity', entityName: `${model}_${p.source.entityName.toLowerCase()}`, schemaName: 'daxconf', expressionSource: 'DatabaseQuery' } }];
+        source: { type: 'entity', entityName: `${as ?? model}_${p.source.entityName.toLowerCase()}`, schemaName: 'daxconf', expressionSource: 'DatabaseQuery' } }];
       continue;
     }
     const types = new Map(t.columns.filter(c => !c.type || c.type === 'data').map(c => [c.sourceColumn ?? c.name, c.dataType]));
@@ -83,9 +90,9 @@ function powerbiBim(model) {
   return bim;
 }
 
-const queries = loadQueries();
+const queries = loadQueries({ model: only });
 const models = [...new Set(queries.map(q => q.model))];
-const names = Object.fromEntries(models.map(m => [m, `dax-conformance-${m}`]));
+const names = Object.fromEntries(models.map(m => [m, `dax-conformance-${as ?? m}`]));
 for (const model of models) {
   const bim = powerbiBim(model);
   const name = names[model];

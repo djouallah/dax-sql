@@ -1,3 +1,4 @@
+-- apache/datafusion#28035
 -- features/adv-features/adv-fe-fmt-sales-local-by-category-no-country (dax-sql's SQL, 70 KB: a FORMAT string as a chain of
 -- 17 projection CTEs, then WHERE _c2 IS NOT NULL) over empty tables: on DataFusion 56 it never leaves push_down_filter (pass 1).
 -- The real shape of push-down-filter-projection-chain.sql.

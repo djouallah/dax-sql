@@ -1,3 +1,4 @@
+-- apache/datafusion#28034
 -- scott/ossie/ossie-b7: past its time on the suite runner (DataFusion 56, in execution), yet 19 ms as slow-three-way-join.sql (integers, in memory).
 -- Here the model's types read from Parquet, as the runner reads them (DataFusion only: DuckDB has no CREATE EXTERNAL TABLE).
 -- From Parquet, but sal an integer (as slow-three-way-join.sql): if this answers, the DECIMAL column read from Parquet holds the hang.

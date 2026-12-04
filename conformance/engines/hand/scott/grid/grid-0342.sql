@@ -1,0 +1,1 @@
+SELECT age, sum(age) AS v FROM pet GROUP BY age ORDER BY v DESC NULLS LAST, age NULLS FIRST

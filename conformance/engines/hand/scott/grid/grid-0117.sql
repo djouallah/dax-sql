@@ -1,0 +1,1 @@
+SELECT avg(comm::DOUBLE) FROM emp WHERE empno IS NOT NULL

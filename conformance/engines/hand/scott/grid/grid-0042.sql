@@ -1,0 +1,1 @@
+SELECT sal, avg(CAST(sal AS DOUBLE)) AS v FROM emp GROUP BY ROLLUP (sal) ORDER BY sal IS NULL, sal

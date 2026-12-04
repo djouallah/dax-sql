@@ -1,0 +1,1 @@
+SELECT comm, avg(CAST(sal AS DOUBLE)) FROM emp GROUP BY comm ORDER BY comm NULLS FIRST

@@ -1,0 +1,1 @@
+SELECT empno, count(*) FROM emp WHERE job IS DISTINCT FROM 'SALESMAN' GROUP BY empno

@@ -1,0 +1,1 @@
+SELECT avg(CAST(sal AS DOUBLE)) FROM emp WHERE ename = 'BLAKE'

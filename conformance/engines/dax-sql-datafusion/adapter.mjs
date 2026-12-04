@@ -1,13 +1,12 @@
 // dax-sql on Apache DataFusion: each query compiled with the `datafusion` dialect through the
 // query plan unnested (planSql { unnest: true }: its SQL written from the plan as Substrait,
-// read back) and run by DataFusion (run.py), over the suite's data written to Parquet by DuckDB
-// (db.mjs), so both hold the same values of the same types.
+// read back) and run by DataFusion 56.0.0 (the Rust runner, rust/), over the suite's data written
+// to Parquet by DuckDB (db.mjs), so both hold the same values of the same types.
 //
-//   pip install -r engines/dax-sql-datafusion/requirements.txt
+//   cargo build --release --manifest-path engines/dax-sql-datafusion/rust/Cargo.toml
 //   node runner/run.mjs --adapter "node engines/dax-sql-datafusion/adapter.mjs .."
 //
-// DATAFUSION_PYTHON: the Python to run run.py with (python). DATAFUSION_BIN: the Rust runner
-// instead (rust/, DataFusion built from main: the same jobs, the same answers). DAXSQL_TIMES: each query's time
+// DATAFUSION_BIN: the runner (rust/target/release/dax-sql-datafusion by default). DAXSQL_TIMES: each query's time
 // (ms) to that file. The text columns that hold trailing spaces are found with the compiler's own
 // statement (trailingSpacesCheck, on the DuckDB that writes the Parquet: the same values) and given
 // to it (the trailingSpaces option), as a host does: read trimmed, as Power BI loads them.
@@ -63,17 +62,16 @@ for (const q of request.queries) {
     answers.set(q.id, { id: q.id, error: `${err.code ? `${err.code}: ` : ''}${err.message.split('\n')[0]}` });
   }
 }
-// run.py ends at a query past its time (exit code 3, that query answered as timed out), or
+// The runner ends at a query past its time (exit code 3, that query answered as timed out), or
 // DataFusion ends it (a crash: the query it was on, the first with no answer, answered so): the
 // queries still without an answer are run again, by a new process.
+const BIN = process.env.DATAFUSION_BIN || join(dirname(fileURLToPath(import.meta.url)), 'rust', 'target', 'release', `dax-sql-datafusion${process.platform === 'win32' ? '.exe' : ''}`);
 const jobsFile = join(work, 'jobs.json');
 const times = [];
 let left = jobs;
 while (left.length) {
   writeFileSync(jobsFile, JSON.stringify({ models, queries: left }));
-  const run = process.env.DATAFUSION_BIN
-    ? spawnSync(process.env.DATAFUSION_BIN, [jobsFile], { encoding: 'utf8', maxBuffer: 1 << 30 })
-    : spawnSync(process.env.DATAFUSION_PYTHON || 'python', [join(dirname(fileURLToPath(import.meta.url)), 'run.py'), jobsFile], { encoding: 'utf8', maxBuffer: 1 << 30 });
+  const run = spawnSync(BIN, [jobsFile], { encoding: 'utf8', maxBuffer: 1 << 30 });
   if (run.status !== 0 && run.status !== 3) process.stderr.write(run.stderr ?? '');
   for (const line of (run.stdout ?? '').split('\n').filter(Boolean)) {
     const a = JSON.parse(line), job = jobs.find(j => j.id === a.id);

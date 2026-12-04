@@ -1,5 +1,4 @@
-# run.py on DataFusion built from apache/datafusion (main, or DATAFUSION_REF in CI): the same jobs
-# in, the same answers out. Built in CI only (datafusion.yml, engine rust-main).
+# The DataFusion runner, on DataFusion 56.0.0 (apache/datafusion's tag). Built in CI only.
 [package]
 name = "dax-sql-datafusion"
 version = "0.0.0"
@@ -7,7 +6,7 @@ edition = "2021"
 publish = false
 
 [dependencies]
-datafusion = { git = "https://github.com/apache/datafusion", branch = "main" }
+datafusion = { git = "https://github.com/apache/datafusion", tag = "56.0.0" }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "time"] }
 futures = "0.3"
 serde_json = "1"

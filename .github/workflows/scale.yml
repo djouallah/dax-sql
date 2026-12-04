@@ -151,9 +151,13 @@ jobs:
       - name: Polars 2.2.0
         if: matrix.engine == 'polars'
         run: pip install -q "polars==2.2.0"
-      - name: DataFusion
+      - uses: Swatinem/rust-cache@v2
         if: matrix.engine == 'datafusion'
-        run: pip install -q -r conformance/engines/dax-sql-datafusion/requirements.txt
+        with:
+          workspaces: conformance/engines/dax-sql-datafusion/rust
+      - name: DataFusion 56.0.0
+        if: matrix.engine == 'datafusion'
+        run: cargo build --release --manifest-path conformance/engines/dax-sql-datafusion/rust/Cargo.toml
       - name: The tables
         uses: actions/cache/restore@v4
         with:
@@ -181,7 +185,6 @@ jobs:
         if: matrix.engine != 'duckdb' && matrix.engine != 'hand'
         env:
           PY: python
-          DATAFUSION_PYTHON: python
           DATAFUSION_MEMORY: "6000000000"
           NODE_OPTIONS: --max-old-space-size=6144
         run: |

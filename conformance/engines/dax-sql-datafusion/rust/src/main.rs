@@ -1,12 +1,14 @@
-// run.py on DataFusion's Rust crates (built from apache/datafusion main in CI): jobs.json
+// The suite's SQL on DataFusion 56.0.0's Rust crates: jobs.json
 // { models: { name: { table: parquet } }, queries: [{ id, model, sql }] } -> one JSON line per
-// query: { id, rows, ms } or { id, error }. Values as run.py writes them: a date as YYYY-MM-DD, a
+// query: { id, rows, ms } or { id, error }. Values as the runner writes them: a date as YYYY-MM-DD, a
 // date and time to the second (at midnight, the date alone), a decimal as a number, NaN and an
 // infinity by their names.
 //
 // DATAFUSION_MEMORY (bytes): a fair spill pool of that size (none: unbounded). DATAFUSION_TIMEOUT
 // (seconds, 60): a query past it is answered as timed out; one that does not stop 15 s later ends
-// the process, exit code 3 (the adapter runs the rest again), as run.py.
+// the process, exit code 3 (the adapter runs the rest again).
+// The SQL parser's nesting to PARSER_DEPTH (50 by default, past which a deep expression is
+// refused as a syntax error: Expected ), found WHEN).
 use std::collections::HashMap;
 use std::panic::AssertUnwindSafe;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -25,15 +27,18 @@ use datafusion::common::TableReference;
 use futures::FutureExt;
 use serde_json::{json, Value};
 
+const PARSER_DEPTH: usize = 2000;
+
 fn context(memory: usize) -> SessionContext {
+    let config = SessionConfig::new().set_usize("datafusion.sql_parser.recursion_limit", PARSER_DEPTH);
     if memory == 0 {
-        return SessionContext::new();
+        return SessionContext::new_with_config(config);
     }
     let rt = RuntimeEnvBuilder::new()
         .with_memory_pool(Arc::new(FairSpillPool::new(memory)))
         .build_arc()
         .expect("runtime");
-    SessionContext::new_with_config_rt(SessionConfig::new(), rt)
+    SessionContext::new_with_config_rt(config, rt)
 }
 
 fn float(v: f64) -> Value {
@@ -54,7 +59,7 @@ fn datetime(t: NaiveDateTime) -> Value {
     }
 }
 
-// One column's values, as run.py's value() writes them.
+// One column's values.
 fn column(a: &ArrayRef) -> Vec<Value> {
     let n = a.len();
     let cells: Vec<Value> = match a.data_type() {
@@ -77,7 +82,7 @@ fn column(a: &ArrayRef) -> Vec<Value> {
             let p = c.as_primitive::<Float64Type>();
             (0..n).map(|i| float(p.value(i))).collect()
         }
-        // A decimal as the nearest float (Python's float(Decimal)): its text, parsed.
+        // A decimal as the nearest float: its text, parsed.
         DataType::Decimal32(..) | DataType::Decimal64(..) | DataType::Decimal128(..) | DataType::Decimal256(..) => {
             let f = ArrayFormatter::try_new(a.as_ref(), &FormatOptions::default()).expect("format");
             (0..n).map(|i| float(f.value(i).to_string().parse::<f64>().unwrap_or(f64::NAN))).collect()
@@ -95,7 +100,7 @@ fn column(a: &ArrayRef) -> Vec<Value> {
                 .map(|i| json!((epoch + chrono::Duration::days(p.value(i) as i64)).format("%Y-%m-%d").to_string()))
                 .collect()
         }
-        // The stored instant (UTC for a zoned one, as pyarrow's to_pylist).
+        // The stored instant (UTC for a zoned one).
         DataType::Timestamp(unit, _) => {
             let at = |i: usize| -> Option<NaiveDateTime> {
                 let v = match unit {

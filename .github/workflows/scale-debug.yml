@@ -34,15 +34,21 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: The engine
-        run: |
-          if [ "${{ inputs.engine }}" = polars ]; then pip install -q "polars==2.2.0"; else pip install -q -r conformance/engines/dax-sql-datafusion/requirements.txt; fi
+      - name: Polars
+        if: inputs.engine == 'polars'
+        run: pip install -q "polars==2.2.0"
+      - uses: Swatinem/rust-cache@v2
+        if: inputs.engine == 'datafusion'
+        with:
+          workspaces: conformance/engines/dax-sql-datafusion/rust
+      - name: DataFusion 56.0.0
+        if: inputs.engine == 'datafusion'
+        run: cargo build --release --manifest-path conformance/engines/dax-sql-datafusion/rust/Cargo.toml
       - name: TPC-DS at SF1
         run: node conformance/tools/tpcds/scale.mjs 1 "$RUNNER_TEMP/sf1.duckdb" --model-dir "$RUNNER_TEMP/sf1"
       - name: The queries on DuckDB and on ${{ inputs.engine }}
         env:
           PY: python
-          DATAFUSION_PYTHON: python
           POLARS_TIMEOUT_MS: "300000"
           DATAFUSION_TIMEOUT: "300"
           DATAFUSION_MEMORY: "6000000000"

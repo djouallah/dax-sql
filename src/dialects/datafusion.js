@@ -1,4 +1,4 @@
-// Apache DataFusion's SQL (tested on 55): PostgreSQL's SQL, as DataFusion reads it, over the
+// Apache DataFusion's SQL (tested on 56): PostgreSQL's SQL, as DataFusion reads it, over the
 // query plan unnested (planSql { unnest: true }: DataFusion unnests correlated subqueries of a
 // few forms only). As postgres.js writes it, for DataFusion: each relation a SELECT reads a CTE of
 // its own (DataFusion's parser nests only so deep); a blank-safe key IS NOT DISTINCT FROM, which

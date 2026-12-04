@@ -138,16 +138,14 @@ def ask(conn, dax, max_rows=None, spill=None):
             while reader.Read():
                 row = [value(reader.GetValue(i)) for i in range(reader.FieldCount)]
                 if f:
-                    f.write(json.dumps(row, ensure_ascii=False) + "
-")
+                    f.write(json.dumps(row, ensure_ascii=False) + "\n")
                     continue
                 rows.append(row)
                 if max_rows is not None and len(rows) > max_rows:
                     name = f"{spill}-{len(results)}.ndjson"
                     f = open(name, "w", encoding="utf-8")
                     for r in rows:
-                        f.write(json.dumps(r, ensure_ascii=False) + "
-")
+                        f.write(json.dumps(r, ensure_ascii=False) + "\n")
                     rows = None
             if f:
                 f.close()

@@ -986,6 +986,16 @@ export class Lowerer {
         const sr = X => X !== t && this.model.expand(X, this.model.state(null), null).has(t.name);
         const fact = X => this.model.expand(X, this.model.state(null), null).size > 1;
         for (const it of L.items) if (!it.ignore && !blankWithoutRows(it.expr, t, sr) && !feOnly(it.expr, fact)) for (const e of seTerms(it.expr, t, sr)) extras.push({ t, e });
+        // Each expression as the ghost's group has it: an aggregate of rows that do not reach T is
+        // blank there until one of rows that do is computed before it, left to right; then it is
+        // its value (Power BI, tpcdssf ri-ghost-unrelated-*: DIVIDE(np, SUM(cs)) has SUM(cs),
+        // DIVIDE(SUM(cs), np) and SUM(cs) alone do not).
+        const reach = this.reachesFn(t);
+        L.items.forEach((it, i) => {
+          if (it.ignore) return;
+          const v = ghostVariant(it.expr, reach, { seen: false }, X => this.model.oneSides(X).length > 0);
+          if (v !== it.expr) extras.push({ t, e: v, item: i });
+        });
       }
     }
     let items;
@@ -1040,7 +1050,7 @@ export class Lowerer {
         const sr = X => X !== t && this.model.expand(X, this.model.state(null), null).has(t.name);
         const kset = new Set(L.active.filter(c => c.table === t));
         const dep = all.filter(i => blankWithoutRows(L.items[i].expr, t, sr, false, kset));
-        const terms = extras.map((e, j) => (e.t === t ? n0 + L.items.length + j : -1)).filter(j => j >= 0);
+        const terms = extras.map((e, j) => (e.t === t && e.item == null ? n0 + L.items.length + j : -1)).filter(j => j >= 0);
 
         const blankKeys = P.and(ks.map(ki => P.isNull(z.res.col(ki))));
         const real = this.unsecured(() => {
@@ -1060,10 +1070,12 @@ export class Lowerer {
         // fuzz2-0026).
         const keyed = agg => keyedAgg(agg, sr, kset);
         const away = all.filter(i => feOnly(L.items[i].expr, fact) || !readsRowsOf(L.items[i].expr, reach) || !readsRowsOf(L.items[i].expr, null, new Set(), keyed));
-        if (away.length) {
+        const variant = new Map(extras.map((e, j) => [e, j]).filter(([e]) => e.t === t && e.item != null).map(([e, j]) => [e.item, n0 + L.items.length + j]));
+        if (away.length || variant.size) {
           blanked = true;
           const ghost = P.and([blankKeys, P.not(P.exists(real))]), outs = z.outList().map(o => o.expr);
-          z.setOut(cols, outs.map((e, j) => (away.includes(j - n0) ? when([[ghost, ir.lit(null, e.t)]], e, e.t) : e)));
+          z.setOut(cols, outs.map((e, j) => (away.includes(j - n0) ? when([[ghost, ir.lit(null, e.t)]], e, e.t)
+            : variant.has(j - n0) ? when([[ghost, z.res.col(variant.get(j - n0))]], e, e.t) : e)));
         }
       }
       if (extras.length) z.setOut(x.cols, z.outList().map(o => o.expr).slice(0, x.cols.length));
@@ -2494,6 +2506,31 @@ function keyedAgg(x, reaches, keys) {
   let sc = x.src;
   while (sc && sc.k !== 'scan' && sc.src) sc = sc.src;
   return sc?.k === 'scan' && !!sc.base && reaches(sc.base) && !!sc.ctx?.filters?.some(f => f.cols?.some(c => keys.has(c)) || filtersOn(f.src ?? f.pred, keys));
+}
+// Expression x as the ghost's group computes it (Lowerer.level): left to right, an aggregate that
+// reads no rows reaching T (reach), before one that does, blank. st.seen: one that does was.
+// An aggregate of a dimension (a one side: HASONEVALUE('store'[s_state]) by ship mode) is not one
+// of those: its value there (fuzz2-0074).
+function ghostVariant(x, reach, st, dim) {
+  if (!x || typeof x !== 'object') return x;
+  if (x.k === 'agg') {
+    if (readsRowsOf(x, reach)) { st.seen = true; return x; }
+    let sc = x.src;
+    while (sc && sc.k !== 'scan' && sc.src) sc = sc.src;
+    return st.seen || (sc?.base && dim(sc.base)) ? x : ir.lit(null, x.t);
+  }
+  const all = ys => {
+    const out = ys.map(y => ghostVariant(y, reach, st, dim));
+    return out.every((y, i) => y === ys[i]) ? ys : out;
+  };
+  if (x.k === 'op' || x.k === 'fn') { const a = all(x.a); return a === x.a ? x : { ...x, a }; }
+  // An IF's test is its value (fuzz2-0057: IF([Archive Files] > 0, ..) by year takes its branch).
+  if (x.k === 'case') {
+    const vs = all([...x.w.map(([, v]) => v), x.e ?? null]);
+    if (vs.every((y, i) => y === (i < x.w.length ? x.w[i][1] : x.e ?? null))) return x;
+    return { ...x, w: x.w.map(([c], i) => [c, vs[i]]), e: vs[x.w.length] ?? x.e };
+  }
+  return x;
 }
 // The terms of a sum x that are blank without their rows (blankWithoutRows).
 function seTerms(x, t, reaches) {

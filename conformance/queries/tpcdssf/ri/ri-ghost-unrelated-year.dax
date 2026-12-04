@@ -1,0 +1,2 @@
+// note: probe: in the date ghost's group by year, a year-to-date measure, a two-value MAX of it, and unrelated aggregates
+EVALUATE SUMMARIZECOLUMNS('date_dim'[d_year], "np", [Store Net Profit], "ytd", [Store Revenue YTD], "max2", MAX(MAX('stg_tpcds_archive_log'[row_count]), [Store Net Profit]), "arch", [Archive Source Rows], "archadd", [Archive Source Rows] + [Store Net Profit], "archdiv", DIVIDE([Archive Source Rows], [Store Net Profit]))

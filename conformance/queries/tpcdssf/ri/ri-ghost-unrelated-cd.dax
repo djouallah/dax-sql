@@ -1,0 +1,2 @@
+// note: probe: in the customer_demographics ghost's group, a measure that removes item's filters, its ratio, and an unrelated measure divided by it
+EVALUATE SUMMARIZECOLUMNS('customer_demographics'[cd_education_status], "np", [Store Net Profit], "npall", CALCULATE([Store Net Profit], REMOVEFILTERS('item')), "pct", [Store Profit % by Item Category], "arch", DIVIDE([Archive Source Rows], [Store Profit % by Item Category]), "arch2", DIVIDE([Archive Source Rows], [Store Net Profit]), "dc", [Store Distinct Customers])

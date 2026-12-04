@@ -1,7 +1,13 @@
 // The engines' runs of the tpcds queries at scale side by side (.github/workflows/scale.yml): each
 // engine's time against DuckDB's on the queries both answered, its answers against DuckDB's, the
-// slowest queries with every engine's time, and the queries whose SQL is very bad against the SQL
-// written by hand (engines/hand).
+// slowest queries with every engine's time, and the queries out of line across engines: on each
+// pair of engines, a query whose ratio is --bad times the pair's median ratio or more (each engine
+// has a speed of its own; the median takes it out) and --bad-ms slower at least, either way: that
+// dialect's SQL is bad on it, or that engine has a bug. The SQL written by hand (hand.json, held to
+// Power BI's answers by conformance.yml) is an oracle of the answers only: every engine's answers
+// are held to DuckDB's, and the queries where the hand's differ from them are listed (a dax-sql bug
+// the small data hid, or a hand-written file wrong at scale). Its times are not compared: it is written
+// knowing the data.
 //   node tools/tpcds/scale-compare.mjs <dir with duckdb.json and <engine>.json reports> [--top 25] [--bad 5] [--bad-ms 500]
 //     [--base <duckdb.json at a tenth of the scale factor> [--grows 15] [--grows-ms 300]]
 // --base: how each query's time on DuckDB grows with the data, ten times as much: about ten times
@@ -27,9 +33,11 @@ for (const f of readdirSync(dir).filter(x => x.endsWith('.json') && x !== 'answe
 }
 if (!reports.has('duckdb')) { console.log('no DuckDB report'); process.exit(0); }
 const engines = ['duckdb', ...[...reports.keys()].filter(e => e !== 'duckdb').sort()];
+// The engines whose times compare: dax-sql's SQL, not the hand's.
+const timed = engines.filter(e => e !== 'hand');
 const D = reports.get('duckdb');
-// The queries an engine and DuckDB both answered: their times compare (the hand-written oracle
-// answers only the queries someone wrote SQL for).
+// The queries an engine and DuckDB both answered: their times compare (one that fails or times
+// out on a query has no time for it).
 const both = e => [...D.keys()].filter(id => D.get(id)?.ms != null && reports.get(e).get(id)?.ms != null);
 const sum = (e, ids) => ids.reduce((t, id) => t + reports.get(e).get(id).ms, 0);
 const median = (e, ids) => { const v = ids.map(id => reports.get(e).get(id).ms).sort((a, b) => a - b); return v[Math.floor(v.length / 2)] ?? 0; };
@@ -51,19 +59,44 @@ const lines = [
     .slice(0, top)
     .map(({ id, t }) => `| ${id} | ${t.map(r => (r?.ms != null ? `${r.ms}` : r?.outcome ?? '')).join(' | ')} |`), '',
 ];
-// dax-sql's SQL against the SQL written by hand. Not a target to match: a way to find the queries
-// whose SQL is very bad, those --bad times the hand's or more and --bad-ms slower at least.
-if (reports.has('hand')) {
-  const H = reports.get('hand'), ids = both('hand');
+// Out of line across engines: on each pair, a query whose time ratio is --bad times the pair's
+// median ratio or more, and --bad-ms slower at least, whichever engine is the slower.
+{
   const kb = b => (b == null ? '' : (b / 1024).toFixed(1));
-  const ratio = id => Math.max(D.get(id).ms, 1) / Math.max(H.get(id).ms, 1);
-  const bad = ids.filter(id => ratio(id) >= badRatio && D.get(id).ms - H.get(id).ms >= badMs).sort((a, b) => ratio(b) - ratio(a));
-  const differ = ids.filter(id => H.get(id).outcome === 'differs');
-  lines.push(`### dax-sql's SQL against SQL written by hand: ${ids.length} queries`, '',
-    `dax-sql ${s(sum('duckdb', ids))} s, by hand ${s(sum('hand', ids))} s. Very bad (${badRatio}× the hand's time or more, and ${badMs} ms slower): ${bad.length}. `
-      + `Answers otherwise than dax-sql's: ${differ.length}.`, '',
-    ...(bad.length || differ.length ? ['| query | dax-sql ms | hand ms | × hand | dax-sql KB | hand KB | answer |', '|---|---|---|---|---|---|---|',
-      ...[...new Set([...bad, ...differ])].map(id => `| ${id} | ${D.get(id).ms} | ${H.get(id).ms} | ${ratio(id).toFixed(1)} | ${kb(D.get(id).bytes)} | ${kb(H.get(id).bytes)} | ${H.get(id).outcome} |`), ''] : []));
+  const answered = (e, id) => reports.get(e).get(id)?.ms != null;
+  const pairs = [], flagged = new Map();
+  for (let i = 0; i < timed.length; i++) for (let j = i + 1; j < timed.length; j++) {
+    const [a, b] = [timed[i], timed[j]], A = reports.get(a), B = reports.get(b);
+    const ids = [...A.keys()].filter(id => answered(a, id) && answered(b, id));
+    if (!ids.length) continue;
+    const r = id => Math.max(A.get(id).ms, 1) / Math.max(B.get(id).ms, 1);
+    const v = ids.map(r).sort((x, y) => x - y), m = v[Math.floor(v.length / 2)];
+    let n = 0;
+    for (const id of ids) {
+      const x = r(id) / m, slow = x >= 1 ? a : b, fast = x >= 1 ? b : a, out = x >= 1 ? x : 1 / x;
+      if (out < badRatio || reports.get(slow).get(id).ms - reports.get(fast).get(id).ms < badMs) continue;
+      n++;
+      const raw = reports.get(slow).get(id).ms / Math.max(reports.get(fast).get(id).ms, 1);
+      const f = flagged.get(id) ?? { out: 0, notes: [] };
+      f.out = Math.max(f.out, out);
+      f.notes.push(`${slow} vs ${fast}: ${raw.toFixed(1)}× (${out.toFixed(1)}× the median)`);
+      flagged.set(id, f);
+    }
+    pairs.push(`- ${a} / ${b}: ${ids.length} queries, median ratio ${m.toFixed(2)}, out of line ${n}`);
+  }
+  lines.push(`### Out of line across engines (${badRatio}× the pair's median ratio or more, and ${badMs} ms slower): ${flagged.size}`, '',
+    ...pairs, '',
+    ...(flagged.size ? [`| query | ${timed.map(e => `${e} ms`).join(' | ')} | ${timed.map(e => `${e} KB`).join(' | ')} | out of line |`,
+      `|---|${timed.map(() => '---').join('|')}|${timed.map(() => '---').join('|')}|---|`,
+      ...[...flagged].sort((x, y) => y[1].out - x[1].out).map(([id, f]) =>
+        `| ${id} | ${timed.map(e => { const r = reports.get(e).get(id); return r?.ms ?? r?.outcome ?? ''; }).join(' | ')} | ${timed.map(e => kb(reports.get(e).get(id)?.bytes)).join(' | ')} | ${f.notes.join('; ')} |`), ''] : []));
+}
+// The hand-written SQL as the oracle of the answers at scale: where its answer is not DuckDB's.
+if (reports.has('hand')) {
+  const H = reports.get('hand');
+  const differ = [...H].filter(([id, r]) => r.outcome === 'differs' && D.get(id)?.outcome === 'same').map(([id]) => id).sort();
+  lines.push(`### Answers against the SQL written by hand: ${count('hand', 'same')} the same, ${differ.length} otherwise`, '',
+    ...(differ.length ? ['| query | dax-sql ms | hand ms |', '|---|---|---|', ...differ.map(id => `| ${id} | ${D.get(id).ms ?? ''} | ${H.get(id).ms ?? ''} |`), ''] : []));
 }
 if (baseFile) {
   const B = new Map(JSON.parse(readFileSync(baseFile, 'utf8')).filter(r => r.ms != null && !r.error && !r.compileError && !r.daxError).map(r => [r.id, r.ms]));

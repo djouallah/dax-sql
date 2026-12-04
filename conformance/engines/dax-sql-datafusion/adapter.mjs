@@ -75,7 +75,7 @@ while (left.length) {
   if (run.status !== 0 && run.status !== 3) process.stderr.write(run.stderr ?? '');
   for (const line of (run.stdout ?? '').split('\n').filter(Boolean)) {
     const a = JSON.parse(line), job = jobs.find(j => j.id === a.id);
-    if (a.ms != null) times.push({ id: a.id, ms: a.ms, bytes: job.sql.length });
+    if (a.ms != null) times.push({ id: a.id, ms: a.ms, bytes: job.sql.length, phases: a.phases });
     answers.set(a.id, a.error ? { id: a.id, error: a.error } : { id: a.id, columns: job.columns, rows: a.rows });
     if (/^timeout/.test(a.error ?? '')) process.stderr.write(`${a.id}: ${a.error}\n`);
   }

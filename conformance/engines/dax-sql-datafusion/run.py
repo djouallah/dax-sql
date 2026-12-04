@@ -19,11 +19,17 @@ from datafusion import SessionContext
 MEMORY = int(os.environ.get('DATAFUSION_MEMORY') or 0)
 
 
+# The SQL parser's nesting (50 by default): a query's expressions nest deeper (a DAX measure over
+# measures), which the parser refuses as a syntax error (Expected: ), found: WHEN).
+PARSER_DEPTH = '2000'
+
+
 def context():
-    if not MEMORY:
-        return SessionContext()
     from datafusion import RuntimeEnvBuilder, SessionConfig
-    return SessionContext(SessionConfig(), RuntimeEnvBuilder().with_fair_spill_pool(MEMORY).with_disk_manager_os())
+    config = SessionConfig().set('datafusion.sql_parser.recursion_limit', PARSER_DEPTH)
+    if not MEMORY:
+        return SessionContext(config)
+    return SessionContext(config, RuntimeEnvBuilder().with_fair_spill_pool(MEMORY).with_disk_manager_os())
 
 
 def value(v):

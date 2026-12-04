@@ -1,0 +1,1 @@
+SELECT COUNT(*) AS v FROM visits

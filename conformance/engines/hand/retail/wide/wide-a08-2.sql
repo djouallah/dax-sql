@@ -1,0 +1,1 @@
+SELECT COALESCE(NULLIF(COUNT(DISTINCT customer_id), 0), 0) FROM customers

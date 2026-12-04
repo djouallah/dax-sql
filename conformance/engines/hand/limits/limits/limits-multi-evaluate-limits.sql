@@ -1,0 +1,3 @@
+SELECT COUNT(*) AS nodes FROM Node;
+SELECT Key, Parent FROM Node ORDER BY Key LIMIT 3;
+SELECT SUM(K) AS k FROM Big

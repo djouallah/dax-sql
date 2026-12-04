@@ -1,0 +1,1 @@
+SELECT o.date_id, (SELECT SUM(a.return_amount) FROM store_returns a WHERE a.return_date_id = o.date_id), (SELECT SUM(b.sales_amount) FROM store_sales b WHERE b.sale_date_id = o.date_id) FROM date_dim o

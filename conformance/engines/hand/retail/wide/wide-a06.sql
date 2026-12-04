@@ -1,0 +1,1 @@
+SELECT c.region, SUM(f.amount) FROM returns f LEFT JOIN customers c ON f.customer_id = c.customer_id GROUP BY c.region

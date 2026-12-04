@@ -1,0 +1,1 @@
+SELECT customer_id, CASE WHEN COALESCE(s, 0) = 0 THEN (CASE WHEN c = 0 THEN 'NaN'::DOUBLE ELSE 'Infinity'::DOUBLE END) ELSE c::DOUBLE / s END AS r FROM (SELECT customer_id, COUNT(*) AS c, SUM(amount) AS s FROM returns GROUP BY customer_id)

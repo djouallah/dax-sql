@@ -1281,7 +1281,10 @@ export class Lowerer {
       let v = f.src;
       while (v?.k === 'shared') v = v.src;
       const t = v?.k === 'distinct' ? v.src?.src?.table : null;
-      if (!t || !valuesOf(v, t) || !this.ghostTables({}, { active: [{ table: t }] }).includes(t) || hasCase(f.pred) || !readsRowsOf(f.pred, this.reachesFn(t, true))) return x;
+      if (!t || !valuesOf(v, t) || !this.ghostTables({}, { active: [{ table: t }] }).includes(t) || hasCase(f.pred) || !readsRowsOf(f.pred, this.reachesFn(t, true))
+        // p filtered by the row (a measure, CALCULATE: its context transition); SUM(..) alone is the
+        // same for every value and does not iterate the ghost (tpcdssf ri-ghost-filter-count).
+        || !ir.rowRefs(f.pred, f.row.id).size) return x;
       const m = (this.ghostIters ??= new WeakMap());
       if (!m.has(x)) m.set(x, { ...x, src: withGhost(x.src, t) });
       return m.get(x);
@@ -2535,6 +2538,16 @@ function ghostVariant(x, reach, st, dim) {
       const arg = ghostVariant(x.arg, reach, st, dim);
       return arg === x.arg ? x : { ...x, arg };
     }
+    // COUNTROWS(FILTER(VALUES(<another table>[..]), p)): p row by row; an IF's branch filtered by
+    // the row (a measure: its context transition) is blank there, its branch of the group's own
+    // aggregates not (tpcdssf fuzz3-0055, ri-ghost-filter-count).
+    let f = x.src;
+    while (f?.k === 'shared') f = f.src;
+    if (x.fn === 'countrows' && f?.k === 'filter' && sc?.base && !reach(sc.base) && readsRowsOf(f.pred, reach)) {
+      const pred = ghostVariant(f.pred, reach, { ...st, row: f.row.id }, dim);
+      if (pred === f.pred) return x;
+      return { ...x, src: { ...f, pred } };
+    }
     if (readsRowsOf(x, reach)) { st.seen = true; return x; }
     return st.seen || (sc?.base && dim(sc.base) && ['hasone', 'single'].includes(x.fn)) ? x : ir.lit(null, x.t);
   }
@@ -2552,7 +2565,10 @@ function ghostVariant(x, reach, st, dim) {
   if (x.k === 'case') {
     // Its branches are alternatives: each from the state before them.
     const st0 = st.seen;
-    const vs = [...x.w.map(([, v]) => v), x.e ?? null].map(y => { const s1 = { seen: st0 }; const v = ghostVariant(y, reach, s1, dim); st.seen ||= s1.seen; return v; });
+    const vs = [...x.w.map(([, v]) => v), x.e ?? null].map(y => {
+      if (st.row != null && y && ir.rowRefs(y, st.row).size) return ir.lit(null, y.t);
+      const s1 = { seen: st0, row: st.row }; const v = ghostVariant(y, reach, s1, dim); st.seen ||= s1.seen; return v;
+    });
     if (vs.every((y, i) => y === (i < x.w.length ? x.w[i][1] : x.e ?? null))) return x;
     return { ...x, w: x.w.map(([c], i) => [c, vs[i]]), e: vs[x.w.length] ?? x.e };
   }
@@ -2561,6 +2577,14 @@ function ghostVariant(x, reach, st, dim) {
 // The terms of a sum x that are blank without their rows (blankWithoutRows).
 function seTerms(x, t, reaches) {
   if (blankWithoutRows(x, t, reaches)) return [x];
+  // COUNTROWS(FILTER(VALUES(<another table>[..]), p)), p of the rows that reach t: the ghost's
+  // group when it counts a row there (ghostVariant: as the group computes it; fuzz3-0055).
+  if (x?.k === 'agg' && x.fn === 'countrows') {
+    let f = x.src, sc = x.src;
+    while (f?.k === 'shared') f = f.src;
+    while (sc && sc.k !== 'scan' && sc.src) sc = sc.src;
+    if (f?.k === 'filter' && sc?.base && sc.base !== t && !reaches(sc.base) && readsRowsOf(f.pred, reaches)) return [x];
+  }
   if (x?.k === 'op' && (x.op === 'add' || x.op === 'sub')) return x.a.flatMap(y => seTerms(y, t, reaches));
   if (x && pickOf(x)) return [x.w[0][1], x.w[1][1]].flatMap(y => seTerms(y, t, reaches));
   if (x?.k === 'fn' && ['divide', 'cydivide', 'currency'].includes(x.name)) return seTerms(x.a[0], t, reaches);

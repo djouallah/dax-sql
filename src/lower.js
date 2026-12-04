@@ -2514,15 +2514,21 @@ function keyedAgg(x, reaches, keys) {
 }
 // Expression x as the ghost's group computes it (Lowerer.level): left to right, an aggregate that
 // reads no rows reaching T (reach), before one that does, blank. st.seen: one that does was.
-// An aggregate of a dimension (a one side: HASONEVALUE('store'[s_state]) by ship mode) is not one
-// of those: its value there (fuzz2-0074).
+// A dimension's HASONEVALUE, SELECTEDVALUE (HASONEVALUE('store'[s_state]) by ship mode) is not one
+// of those: its value there (fuzz2-0074); its COUNTROWS is (fuzz2-0126).
 function ghostVariant(x, reach, st, dim) {
   if (!x || typeof x !== 'object') return x;
   if (x.k === 'agg') {
-    if (readsRowsOf(x, reach)) { st.seen = true; return x; }
     let sc = x.src;
     while (sc && sc.k !== 'scan' && sc.src) sc = sc.src;
-    return st.seen || (sc?.base && dim(sc.base)) ? x : ir.lit(null, x.t);
+    // An iterator over another table's rows (AVERAGEX(VALUES('item'[..]), ..)): its body, row by
+    // row (fuzz2-0126).
+    if (x.arg && sc?.base && !reach(sc.base) && readsRowsOf(x.arg, reach)) {
+      const arg = ghostVariant(x.arg, reach, st, dim);
+      return arg === x.arg ? x : { ...x, arg };
+    }
+    if (readsRowsOf(x, reach)) { st.seen = true; return x; }
+    return st.seen || (sc?.base && dim(sc.base) && ['hasone', 'single'].includes(x.fn)) ? x : ir.lit(null, x.t);
   }
   const all = ys => {
     const out = ys.map(y => ghostVariant(y, reach, st, dim));
@@ -2536,7 +2542,9 @@ function ghostVariant(x, reach, st, dim) {
   }
   // An IF's test is its value (fuzz2-0057: IF([Archive Files] > 0, ..) by year takes its branch).
   if (x.k === 'case') {
-    const vs = all([...x.w.map(([, v]) => v), x.e ?? null]);
+    // Its branches are alternatives: each from the state before them.
+    const st0 = st.seen;
+    const vs = [...x.w.map(([, v]) => v), x.e ?? null].map(y => { const s1 = { seen: st0 }; const v = ghostVariant(y, reach, s1, dim); st.seen ||= s1.seen; return v; });
     if (vs.every((y, i) => y === (i < x.w.length ? x.w[i][1] : x.e ?? null))) return x;
     return { ...x, w: x.w.map(([c], i) => [c, vs[i]]), e: vs[x.w.length] ?? x.e };
   }

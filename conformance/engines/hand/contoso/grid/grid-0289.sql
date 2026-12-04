@@ -1,0 +1,1 @@
+SELECT CustomerKey, count(DISTINCT CustomerKey) + max(CASE WHEN CustomerKey IS NULL THEN 1 ELSE 0 END) AS v FROM Sales WHERE OrderDate IS DISTINCT FROM DATE '2024-03-15' GROUP BY CustomerKey

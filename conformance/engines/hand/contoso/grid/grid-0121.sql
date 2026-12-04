@@ -1,0 +1,1 @@
+SELECT Name, avg(Price) FROM Product GROUP BY Name ORDER BY Name NULLS FIRST

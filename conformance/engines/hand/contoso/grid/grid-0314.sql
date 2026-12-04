@@ -1,0 +1,1 @@
+SELECT ReturnQty, sum(ReturnQty) FROM Returns WHERE ReturnQty IS NOT NULL AND "Date" IS DISTINCT FROM DATE '2024-03-20' GROUP BY ReturnQty

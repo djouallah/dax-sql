@@ -1,0 +1,3 @@
+SELECT v FROM (VALUES (1), (1), (2), (2), (3)) t(v)
+WHERE v NOT IN (SELECT 3)
+ORDER BY v

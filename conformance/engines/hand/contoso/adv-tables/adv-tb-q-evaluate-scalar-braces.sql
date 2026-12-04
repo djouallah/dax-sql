@@ -1,0 +1,2 @@
+SELECT v FROM (SELECT sum(Amount)::DOUBLE FROM Sales UNION ALL SELECT sum(Qty)::DOUBLE FROM Sales) t(v)
+ORDER BY v

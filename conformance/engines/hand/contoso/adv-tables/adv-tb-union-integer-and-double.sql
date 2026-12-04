@@ -1,0 +1,1 @@
+SELECT v, v / 2 FROM (VALUES (1::DOUBLE), (2.5::DOUBLE)) t(v) ORDER BY v

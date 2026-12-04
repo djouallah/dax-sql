@@ -1,0 +1,2 @@
+SELECT DISTINCT v FROM (VALUES (1), (1), (2), (2), (3), (NULL)) t(v)
+ORDER BY v NULLS FIRST

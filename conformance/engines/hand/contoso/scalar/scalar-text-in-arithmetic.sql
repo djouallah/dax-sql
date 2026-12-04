@@ -1,0 +1,1 @@
+SELECT '3'::DOUBLE * 2, '1'::DOUBLE + '2'::DOUBLE, 10 / '4'::DOUBLE, -'4'::DOUBLE, '3'::DOUBLE + 1, '2.5'::DOUBLE * '2'::DOUBLE

@@ -1,0 +1,1 @@
+SELECT c.City, (SELECT count(*) FROM Product) FROM (SELECT DISTINCT City FROM Customer UNION ALL SELECT NULL) c

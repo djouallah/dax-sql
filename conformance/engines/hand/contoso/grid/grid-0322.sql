@@ -1,0 +1,1 @@
+SELECT City, sum(Target) FROM CityTarget GROUP BY ROLLUP (City) ORDER BY GROUPING(City), City NULLS FIRST

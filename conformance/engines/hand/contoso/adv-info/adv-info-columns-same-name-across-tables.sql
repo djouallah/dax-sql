@@ -1,0 +1,14 @@
+-- Column names (RowNumber aside) more than one column uses, read from the model.
+WITH j AS (SELECT content::JSON AS m FROM read_text('conformance/models/contoso/model.bim')),
+tbl AS (SELECT value AS t, t->>'name' AS tname FROM j, json_each(m, '$.model.tables')),
+col AS (SELECT tname, value AS c, c->>'name' AS cname FROM tbl, json_each(t, '$.columns')),
+dtype(name, code) AS (VALUES ('string', 2), ('int64', 6), ('double', 8), ('dateTime', 9), ('decimal', 10), ('boolean', 11)),
+ctype(name, code) AS (VALUES ('data', 1), ('calculated', 2), ('calculatedTableColumn', 4)),
+-- INFO.COLUMNS: the model's columns with their type codes, and each table's RowNumber column (Type 3)
+icol AS (
+  SELECT tname, cname, dtype.code AS dt, ctype.code AS ty, c->>'sourceColumn' AS src, c->>'expression' AS expr,
+         coalesce((c->>'isKey')::BOOLEAN, false) AS iskey, c->>'sortByColumn' AS sortby
+  FROM col JOIN dtype ON dtype.name = c->>'dataType' JOIN ctype ON ctype.name = coalesce(c->>'type', 'data')
+  UNION ALL
+  SELECT tname, 'RowNumber-2662979B-1795-4F74-8F37-6A1BA8059B61', 6, 3, NULL, NULL, false, NULL FROM tbl)
+SELECT cname, count(*) AS n FROM icol WHERE ty <> 3 GROUP BY cname HAVING count(*) > 1 ORDER BY lower(cname)

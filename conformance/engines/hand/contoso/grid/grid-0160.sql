@@ -1,0 +1,1 @@
+SELECT p.Color, sum(r.ReturnQty), (SELECT avg(q.Price) FROM Product q WHERE q.Color IS NOT DISTINCT FROM p.Color AND q.ProductKey IN (SELECT ProductKey FROM Returns)) FROM Returns r JOIN Product p ON r.ProductKey = p.ProductKey GROUP BY p.Color

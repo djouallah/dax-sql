@@ -1,0 +1,3 @@
+-- a date plus a fraction of a day keeps the hours.
+SELECT DATE '2024-01-01' + INTERVAL 12 HOUR, DATE '2024-01-02' - INTERVAL 36 HOUR, DATE '2024-01-01' + INTERVAL 1 HOUR,
+       DATE '2024-01-01' + INTERVAL 6 HOUR, (SELECT max(Date) FROM "Date") + INTERVAL 18 HOUR, (DATE '2024-01-01' + 2)::TIMESTAMP

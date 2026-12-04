@@ -1,0 +1,1 @@
+SELECT CustomerKey, sum(Amount) FROM Sales WHERE coalesce(Amount, 0) = 20 OR (coalesce(ShipDate, DATE '1899-12-30') >= DATE '2023-01-20' AND coalesce(ShipDate, DATE '1899-12-30') <= DATE '2024-07-02') GROUP BY CustomerKey

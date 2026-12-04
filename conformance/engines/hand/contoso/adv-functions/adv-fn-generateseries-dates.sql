@@ -1,0 +1,3 @@
+-- GENERATESERIES of dates by half a day: datetimes
+SELECT CAST(DATE '2024-02-27' AS TIMESTAMP) + i * INTERVAL 12 HOUR
+FROM range(0, CAST((DATE '2024-03-01' - DATE '2024-02-27') / 0.5 AS BIGINT) + 1) t(i) ORDER BY 1

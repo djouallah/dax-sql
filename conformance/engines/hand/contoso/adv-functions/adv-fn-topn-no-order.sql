@@ -1,0 +1,1 @@
+SELECT least(2, count(*)) FROM (SELECT DISTINCT Color FROM Product UNION SELECT NULL)

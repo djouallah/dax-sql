@@ -1,0 +1,1 @@
+SELECT Amount, sum(Amount) AS v FROM Sales GROUP BY Amount ORDER BY v DESC NULLS LAST, Amount NULLS FIRST

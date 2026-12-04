@@ -1,0 +1,1 @@
+SELECT CASE WHEN count(DISTINCT CustomerKey) + max(CASE WHEN CustomerKey IS NULL THEN 1 ELSE 0 END) > 0 THEN count(DISTINCT CustomerKey) + max(CASE WHEN CustomerKey IS NULL THEN 1 ELSE 0 END) END FROM Sales

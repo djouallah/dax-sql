@@ -37,7 +37,16 @@ export class PostgresDialect extends Dialect {
 
   type(t) { return t === 'string' ? 'TEXT' : t === 'date' ? 'DATE' : super.type(t); }
   // A NULL in a subquery's column is TEXT, which no UNION arm of a number matches: typed.
-  literal(v, t) { return v === null ? this.nullOf(t) : super.literal(v, t); }
+  // A comparison with a NaN operand: true for <>, else false (IEEE's, Power BI's; PostgreSQL,
+  // Polars and DataFusion order NaN as a number, past the others, equal to itself).
+  nanCompare(cmp, xs, ne) { return `(CASE WHEN ${xs.map(v => this.fn('isnan', [v])).join(' OR ')} THEN ${ne ? 'TRUE' : 'FALSE'} ELSE ${cmp} END)`; }
+  // A number with a fraction as a double (0.1e0): 0.1 is a NUMERIC to PostgreSQL, a DECIMAL to
+  // Polars, exact (0.1 + 0.2 = 0.3, which DAX's doubles are not: adv-ty-float-equality).
+  literal(v, t) {
+    if (v === null) return this.nullOf(t);
+    if (typeof v === 'number' && t === 'double' && Number.isFinite(v) && !Number.isInteger(v)) { const s = this.num(v); return /e/i.test(s) ? s : `${s}e0`; }
+    return super.literal(v, t);
+  }
   nullOf(t) { return this.type(t) ? `CAST(NULL AS ${this.type(t)})` : 'NULL'; }
 
   // A value is written where it is read, not bound in a subquery's row (which reads the outer

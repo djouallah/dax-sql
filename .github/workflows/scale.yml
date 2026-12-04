@@ -215,6 +215,8 @@ jobs:
       - name: The tpcds queries at SF${{ env.SF }} against Power BI's answers
         if: always() && (matrix.engine == 'duckdb' || matrix.engine == 'hand')
         continue-on-error: true
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
         run: |
           src="conformance/golden-scale/sf$SF/source.json"
           want=$(node -e '

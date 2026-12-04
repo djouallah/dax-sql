@@ -216,6 +216,7 @@ function combineValues(c, args, env) { return ir.fn('combinevalues', args.map(x 
 // FORMAT(value, "pattern"[, culture]): the custom and named number and date patterns
 // (format.js reads them; the dialect writes them). A blank formats as "", text as itself. A
 // pattern or a culture that is not a constant is each of the constants it can be, by CASE.
+const REPEATS = 22;
 function format(c, args, env) {
   if (args.length < 2) throw semantic('FORMAT needs a value and a format string');
   const x = s(c, args[0], env);
@@ -227,8 +228,24 @@ function format(c, args, env) {
     if (l.k !== 'lit' || typeof l.v !== 'string') throw unsupported('FORMAT with a nonconstant locale');
     return formatValue(x, fmt, culture(l.v), c.options.duckdbSemantics, c.writes('FORMAT LOCALE'));
   };
+  // A pattern built by row of constants and REPT of a constant ("0." & REPT("0", n)): each one it
+  // can be, up to REPEATS repeats, the one the row's equals (one past them DAX's error here).
+  const candidates = p => {
+    if (p.k === 'lit') return p.v === null || typeof p.v === 'string' ? [p.v ?? ''] : null;
+    if (p.k === 'op' && p.op === 'concat') {
+      const a = candidates(p.a[0]), b = a && candidates(p.a[1]);
+      return b && a.length * b.length <= 64 ? a.flatMap(x => b.map(y => x + y)) : null;
+    }
+    if (p.k === 'fn' && p.name === 'rept' && p.a[0]?.k === 'lit' && typeof p.a[0].v === 'string') return Array.from({ length: REPEATS + 1 }, (_, k) => p.a[0].v.repeat(k));
+    return null;
+  };
   const byPattern = p => {
     if (p.k === 'case') return ir.kase(p.w.map(([cond, v]) => [cond, byPattern(v)]), byPattern(p.e), 'string');
+    const cs = p.k === 'lit' ? null : candidates(p);
+    if (cs) {
+      return ir.kase([...new Set(cs)].map(v => [ir.op('eq', p, ir.lit(v, 'string')), byCulture(l, v)]),
+        ir.fn('error', [ir.lit(`DAX: FORMAT with a pattern of more than ${REPEATS} repeats does not work yet`, 'string')], 'string'), 'string');
+    }
     if (p.k !== 'lit' || (p.v !== null && typeof p.v !== 'string')) throw unsupported('FORMAT with an unbounded dynamic format string');
     return byCulture(l, p.v ?? '');
   };

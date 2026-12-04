@@ -21,7 +21,7 @@ import { mkdtempSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { loadQueries, loadGoldens, modelDir } from '../tools/suite.mjs';
-import { sameRows, ordered } from '../tools/rows.mjs';
+import { sameRows, ordered, digestRows } from '../tools/rows.mjs';
 
 const args = process.argv.slice(2);
 const opt = name => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined; };
@@ -122,12 +122,21 @@ function outcome(q) {
     for (let i = 0; i < g.results.length; i++) {
       const x = a.results[i], w = g.results[i];
       if (!Array.isArray(x.rows) || x.columns?.length !== w.columns.length) return no(`result ${i + 1}: the answer does not have the shape of the table`);
+      if (w.digest) {
+        if (x.rows.length !== w.n || digestRows(x.rows, ordered(q.dax)) !== w.digest) return no(`result ${i + 1}: ${x.rows.length} rows, not Power BI's ${w.n} (their hash)`);
+        continue;
+      }
       if (!sameRows(x.rows, w.rows, ordered(q.dax))) return no(`result ${i + 1}: got ${JSON.stringify(x.rows).slice(0, 300)}\n    want ${JSON.stringify(w.rows).slice(0, 300)}`);
     }
     return { match: true };
   }
   if (!Array.isArray(a.rows) || !Array.isArray(a.columns) || a.columns.length !== g.columns.length
     || !a.rows.every(row => Array.isArray(row) && row.length === g.columns.length)) return no('the answer does not have the shape of a table');
+  // Power BI's answer kept as its count of rows and their hash (tools/rows.mjs digestRows).
+  if (g.digest) {
+    if (a.rows.length !== g.n) return no(`${a.rows.length} rows, Power BI ${g.n}`);
+    return digestRows(a.rows, ordered(q.dax)) === g.digest ? { match: true } : no(`${g.n} rows, not Power BI's (their hash)`);
+  }
   if (sameRows(a.rows, g.rows, ordered(q.dax))) return { match: true };
   return no(`got ${JSON.stringify(a.rows).slice(0, 400)}\n    want ${JSON.stringify(g.rows).slice(0, 400)}`);
 }

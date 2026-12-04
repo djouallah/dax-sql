@@ -1,6 +1,8 @@
 // How the suite compares an answer's rows with another's (runner/run.mjs: with Power BI's;
 // agree.mjs: one plan's with another's): as a multiset unless the query has an ORDER BY, numbers
 // equal within 1e-9 of their size (whole numbers exactly).
+import { createHash } from 'node:crypto';
+
 export const close = (a, b) => {
   if (a === b) return true;
   // Two whole numbers are counts or keys: equal or not, however large.
@@ -19,4 +21,14 @@ export const sameRows = (got, want, ordered) => {
   const g = ordered ? got : sortRows(got), w = ordered ? want : sortRows(want);
   return g.every((r, i) => r.length === w[i].length && r.every((v, j) => close(v, w[i][j])));
 };
+// An answer too large to keep (Power BI's at a scale factor: oracle/oracle.py --max-rows): its
+// count of rows and a hash of them, numbers to 9 significant digits, sorted unless ordered. One
+// row a line, so an answer of millions is hashed as it is read (oracle/digest.mjs).
+export const rowKey = r => JSON.stringify(r.map(v => (typeof v === 'number' && Number.isFinite(v) ? Number(v.toPrecision(9)) : v)));
+export const digestKeys = (keys, ordered) => {
+  const h = createHash('sha1');
+  for (const k of ordered ? keys : keys.sort()) h.update(`${k}\n`);
+  return h.digest('hex');
+};
+export const digestRows = (rows, ordered) => digestKeys(rows.map(rowKey), ordered);
 export const ordered = dax => /\bORDER\s+BY\b/i.test(dax.replace(/\/\/.*$/gm, ''));

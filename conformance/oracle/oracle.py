@@ -1,7 +1,7 @@
 """Ask Power BI the suite's queries: its answers are the goldens every engine is held to.
 
     node oracle/export.mjs out
-    WS_ID=... ADOMD_DIR=... POWERBI_TOKEN=... PYTHONNET_RUNTIME=coreclr python oracle/oracle.py out [--all] [--no-publish] [--replace] [--golden=<dir>]
+    WS_ID=... ADOMD_DIR=... POWERBI_TOKEN=... PYTHONNET_RUNTIME=coreclr python oracle/oracle.py out [--all] [--no-publish] [--replace] [--golden=<dir>] [--max-rows=<n>]
 
 1. Publishes each model of out/ (a Direct Lake model over the lakehouse's Delta tables) to the
    workspace with fabric-cicd, and refreshes (frames) it, as the probe of Direct Lake did
@@ -120,7 +120,10 @@ def value(v):
     return str(v)
 
 
-def ask(conn, dax):
+def ask(conn, dax, max_rows=None, spill=None):
+    """The answer. With max_rows: a result past it written to file spill (one row of JSON a
+    line) as it is read, the answer's { columns, spill } (oracle/digest.mjs makes it a count and a
+    hash): Power BI's answers at a scale factor run to millions of rows."""
     from Microsoft.AnalysisServices.AdomdClient import AdomdCommand
 
     cmd = AdomdCommand(dax, conn)
@@ -131,10 +134,26 @@ def ask(conn, dax):
         results = []
         while True:
             columns = [reader.GetName(i) for i in range(reader.FieldCount)]
-            rows = []
+            rows, f = [], None
             while reader.Read():
-                rows.append([value(reader.GetValue(i)) for i in range(reader.FieldCount)])
-            results.append({"columns": columns, "rows": rows})
+                row = [value(reader.GetValue(i)) for i in range(reader.FieldCount)]
+                if f:
+                    f.write(json.dumps(row, ensure_ascii=False) + "
+")
+                    continue
+                rows.append(row)
+                if max_rows is not None and len(rows) > max_rows:
+                    name = f"{spill}-{len(results)}.ndjson"
+                    f = open(name, "w", encoding="utf-8")
+                    for r in rows:
+                        f.write(json.dumps(r, ensure_ascii=False) + "
+")
+                    rows = None
+            if f:
+                f.close()
+                results.append({"columns": columns, "spill": name})
+            else:
+                results.append({"columns": columns, "rows": rows})
             if not reader.NextResult():
                 break
         return results[0] if len(results) == 1 else {"results": results}
@@ -149,6 +168,9 @@ def main():
         sys.exit(__doc__)
     out = Path(args[0])
     golden_dir = next((Path(a.split("=", 1)[1]) for a in flags if a.startswith("--golden=")), GOLDEN)
+    max_rows = next((int(a.split("=", 1)[1]) for a in flags if a.startswith("--max-rows=")), None)
+    spill_dir = out / "spill"
+    spill_dir.mkdir(parents=True, exist_ok=True)
     spec = json.loads((out / "queries.json").read_text(encoding="utf-8"))
     names, queries = spec["models"], spec["queries"]
 
@@ -196,8 +218,9 @@ def main():
         try:
             if key not in conns:
                 conns[key] = connect(workspace_name, names[q["model"]], list(key[1]))
-            answer = ask(conns[key], q["dax"])
-            print(f"{where}: {sum(len(r['rows']) for r in answer.get('results', [answer]))} rows", flush=True)
+            answer = ask(conns[key], q["dax"], max_rows, spill_dir / f"{q['model']}-{q['family']}-{q['id']}")
+            print(f"{where}: {sum(len(r['rows']) if 'rows' in r else 0 for r in answer.get('results', [answer]))} rows"
+                  f"{' (past --max-rows: spilled)' if any('spill' in r for r in answer.get('results', [answer])) else ''}", flush=True)
         except Exception as e:  # noqa: BLE001  (a .NET exception: its text is the evidence)
             text = str(e).strip()
             answer = {"error": (text.splitlines()[0] if text else type(e).__name__)[:1000]}

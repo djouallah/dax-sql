@@ -98,8 +98,11 @@ jobs:
         run: |
           set -euo pipefail
           node conformance/oracle/export.mjs "$RUNNER_TEMP/oracle" --model tpcds --as "$NAME"
-          python conformance/oracle/oracle.py "$RUNNER_TEMP/oracle" --all "--golden=$GOLDEN" \
+          # An answer of more than 10,000 rows (a grid query's, millions at SF1) kept as its count
+          # and hash (oracle/digest.mjs).
+          python conformance/oracle/oracle.py "$RUNNER_TEMP/oracle" --all "--golden=$GOLDEN" --max-rows=10000 \
             ${{ !inputs.publish && '--no-publish' || '' }}
+          node --max-old-space-size=6144 conformance/oracle/digest.mjs "$GOLDEN" "$RUNNER_TEMP/oracle/queries.json"
           node -e '
             const { createHash } = require("node:crypto"), fs = require("node:fs");
             const h = createHash("sha256");

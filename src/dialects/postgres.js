@@ -16,6 +16,11 @@ const int = v => `CAST(round(CAST(${v} AS NUMERIC)) AS INTEGER)`;
 const g15 = v => `CAST(CAST(${e14(v)} AS NUMERIC) AS DOUBLE PRECISION)`;
 // (A blank of no type a TIMESTAMP's: Polars extracts nothing from a column of nulls.)
 const part = (f, x) => `CAST(EXTRACT(${f} FROM ${x === 'NULL' ? 'CAST(NULL AS TIMESTAMP)' : x}) AS INTEGER)`;
+// Characters whose upper case is more than one: ß and the Latin ligatures (a replace each, there
+// and back: the parser nests only so deep).
+export const KEEP_UPPER = ['ß', 'ﬀ', 'ﬁ', 'ﬂ', 'ﬃ', 'ﬄ', 'ﬅ', 'ﬆ'];
+// 21! to 170! as doubles, each the one before times n (as Power BI's).
+const FACTS = Array.from({ length: 150 }, (_, i) => { let f = 1; for (let k = i + 21; k >= 1; k--) f *= k; return `WHEN ${i + 21} THEN ${String(f).replace('e+', 'E+')}`; }).join(' ');
 const ERR_FIXED = 'DAX: the result of a conversion or arithmetic operation is too large or too small for a fixed decimal number';
 export class PostgresDialect extends Dialect {
   // The plan's defined functions it has its own of (UNICODE: ascii(), of any character; EXACT:
@@ -122,7 +127,10 @@ export class PostgresDialect extends Dialect {
       case 'mround': return this.bind([y], y => `(round(CAST(${g15(`${fl(x)} / ${y}`)} AS NUMERIC)) * ${y})`);
       case 'rand': return 'random()';
       case 'randbetween': return `CAST(floor(random() * (${y} - ${x} + 1)) + ${x} AS BIGINT)`;
-      case 'fact': return `CAST(factorial(CAST(${x} AS BIGINT)) AS DOUBLE PRECISION)`;
+      // FACT by its values (base.js factTable; Polars' factorial refuses a number past 33,
+      // pola-rs/polars#31359, DataFusion's past 20), to 170; past 20 the double Power BI's is, n
+      // times n - 1 ... times 1 (25! 1.5511210043330984E+25, not the exact 1.5511210043330986E+25).
+      case 'fact': return `CASE WHEN ${x} <= 20 THEN CAST(${this.factTable(x)} AS DOUBLE PRECISION) ELSE CASE CAST(${x} AS BIGINT) ${FACTS} END END`;
       case 'even': return `CAST(sign(${x}) * ceil(abs(${fl(x)}) / 2) * 2 AS BIGINT)`;
       case 'odd': return `CAST(sign(${x}) * (ceil((abs(${fl(x)}) + 1) / 2) * 2 - 1) AS BIGINT)`;
       case 'value': return fl(x);
@@ -133,8 +141,12 @@ export class PostgresDialect extends Dialect {
       case 'right': return `right(${x}, ${y ? int(y) : 1})`;
       case 'mid': return `substr(${x}, ${int(y)}, ${int(z)})`;
       case 'len': return `length(${x})`;
-      case 'upper': return `upper(${x})`;
-      case 'lower': return `lower(${x})`;
+      // Each character to one, as .NET's simple case mapping (Power BI: UPPER("ß") is "ß", the
+      // ligature ﬁ stays, LOWER("ΣΑΣ") "σασ", LOWER("İ") "i"), where the engine's maps fully (SS,
+      // FI, a final ς, i̇): those kept out of it.
+      case 'upper': return KEEP_UPPER.reduce((v, c, i) => `replace(${v}, '${String.fromCharCode(0xE000 + i)}', '${c}')`,
+        `upper(${KEEP_UPPER.reduce((v, c, i) => `replace(${v}, '${c}', '${String.fromCharCode(0xE000 + i)}')`, x)})`);
+      case 'lower': return `lower(replace(replace(${x}, 'Σ', 'σ'), 'İ', 'i'))`;
       case 'trim': return `regexp_replace(trim(${x}), ' {2,}', ' ', 'g')`;
       case 'trim_ends': return `trim(${x})`;
       case 'substitute': {

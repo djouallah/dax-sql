@@ -33,8 +33,6 @@ const constInt = n => (n?.k === 'lit' && Number.isInteger(n.v) ? n.v
 const months = (x, k) => (k === 0 ? x : `(${x} ${k > 0 ? '+' : '-'} INTERVAL '${Math.abs(k)} months')`);
 
 
-// 21! to 170! as doubles, each the one before times n (as Power BI's).
-const FACTS = Array.from({ length: 150 }, (_, i) => { let f = 1; for (let k = i + 21; k >= 1; k--) f *= k; return `WHEN ${i + 21} THEN ${String(f).replace('e+', 'E+')}`; }).join(' ');
 export class PolarsDialect extends PostgresDialect {
   name = 'polars';
   // DAX's functions the plan writes from its common operators (functions/statistical.js).
@@ -117,10 +115,6 @@ export class PolarsDialect extends PostgresDialect {
   fn(name, a, nodes = []) {
     if (name.startsWith('dax_')) { const m = polarsMath(name, a); if (m != null) return m; }
     if (name === 'divide') return super.fn(name, [a[0], `CAST(${a[1]} AS DOUBLE PRECISION)`, ...a.slice(2)], nodes);
-    // FACT by its values (base.js factTable): Polars' factorial refuses a number past 33
-    // (pola-rs/polars#31359), where FACT goes to 170; past 20 the double Power BI's is, n times
-    // n - 1 ... times 1 (25! 1.5511210043330984E+25, not the exact 1.5511210043330986E+25).
-    if (name === 'fact') return `CASE WHEN ${a[0]} <= 20 THEN CAST(${this.factTable(a[0])} AS DOUBLE PRECISION) ELSE CASE CAST(${a[0]} AS BIGINT) ${FACTS} END END`;
     // TRIM of spaces alone (Polars' TRIM takes a tab, U+3000 too), runs of them inside one; LEN in
     // UTF-16 units, as DAX counts (a character past U+FFFF is two).
     if (name === 'trim_ends') return `TRIM(BOTH ' ' FROM ${a[0]})`;

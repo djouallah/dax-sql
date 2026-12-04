@@ -8,7 +8,8 @@
 // - generate_series is a table (its rows' column `value`); a series whose bounds are a row's
 //   reads them by scalar subqueries (no LATERAL).
 // - A sum of floating-point values as a DECIMAL's (the same at each read of its CTE); MEDIAN is median.
-import { PostgresDialect } from './postgres.js';
+import { PostgresDialect, KEEP_UPPER } from './postgres.js';
+import { POLARS_MATH, polarsMath } from './polars-math.js';
 
 const UNITS = { day: 'DAY', week: 'WEEK', month: 'MONTH', quarter: 'QUARTER', year: 'YEAR', hour: 'HOUR', minute: 'MINUTE', second: 'SECOND' };
 const unit = u => UNITS[String(u).replace(/'/g, '').toLowerCase()] ?? String(u).replace(/'/g, '').toUpperCase();
@@ -24,7 +25,8 @@ export const SERIES_STEPS = 1000000;
 export class DataFusionDialect extends PostgresDialect {
   name = 'datafusion';
   // DAX's functions the plan writes from its common operators (functions/statistical.js).
-  daxFns = new Set(['GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX']);
+  // DAX's math functions as Polars writes them (polars-math.js), in DataFusion's operators.
+  daxFns = new Set(['GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX', ...POLARS_MATH]);
   // Text as Power BI compares it equal: its ASCII letters upper, the others as they are.
   asciiUpper(sql, v) { return typeof v === 'string' ? this.str(v.replace(/[a-z]+/g, m => m.toUpperCase())) : `translate(${sql}, 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')`; }
 
@@ -32,7 +34,12 @@ export class DataFusionDialect extends PostgresDialect {
   // Text to a number or a date: TRY_CAST, DataFusion folding a CASE's untaken branches too
   // (CAST('abc' AS DOUBLE) fails its optimizer; the plan tests the text itself).
   cast(sql, t, from) {
-    if (from === 'string' && ['int', 'double', 'decimal', 'datetime', 'date'].includes(t)) return `TRY_CAST(${sql} AS ${this.type(t)})`;
+    // (A date and a time of minutes alone, 2024-02-29 13:45, read with its seconds: DataFusion's
+    // parser wants them.)
+    if (from === 'string' && (t === 'datetime' || t === 'date')) {
+      return `TRY_CAST(CASE WHEN regexp_like(${sql}, '^[0-9]{4}-[0-9]{2}-[0-9]{2}[ T][0-9]{1,2}:[0-9]{2}$') THEN ${sql} || ':00' ELSE ${sql} END AS ${this.type(t)})`;
+    }
+    if (from === 'string' && ['int', 'double', 'decimal'].includes(t)) return `TRY_CAST(${sql} AS ${this.type(t)})`;
     return super.cast(sql, t, from);
   }
 
@@ -53,8 +60,16 @@ export class DataFusionDialect extends PostgresDialect {
 
   fn(name, a, nodes = []) {
     const [x, y, z] = a;
+    if (name.startsWith('dax_')) { const m = polarsMath(name, a, { ops: true, ref: true }); if (m != null) return m; }
     switch (name) {
       case 'log10': return `log10(${x})`;
+      // (postgres.js: the characters whose upper case is more than one kept out, by translate.)
+      case 'upper': {
+        const keep = [...KEEP_UPPER, 'ŉ', 'ǰ', 'ẖ', 'ẗ', 'ẘ', 'ẙ', 'ẚ'], marks = keep.map((_, i) => String.fromCharCode(0xE000 + i)).join('');
+        return `translate(upper(translate(${x}, '${keep.join('')}', '${marks}')), '${marks}', '${keep.join('')}')`;
+      }
+      // LEN in UTF-16 units, as DAX counts (a character past U+FFFF is two).
+      case 'len': return `(length(${x}) + length(regexp_replace(${x}, '[^\\x{10000}-\\x{10FFFF}]', '', 'g')))`;
       case 'sign': return `signum(${x})`;
       case 'round': {
         const n = nodes[1];

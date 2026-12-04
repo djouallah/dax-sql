@@ -1,0 +1,27 @@
+-- SUMMARIZE(Target, Region[Region], [Sales Amount]): the regions Target's stores reach (an
+-- unmatched store: blank); each group filters by its Target rows: Sales Amount of the Sales rows
+-- with one of the group's (date, store) pairs.
+WITH s AS (
+  SELECT x.*, x.Quantity * x."Unit Price" AS amt, x.Quantity * x."Unit Cost" AS cost, x.Quantity * p.Weight AS wt,
+    c.CustomerKey AS ck, p.Product, p.Brand, p.Color, c.Segment, c.City, st.Store, sp.Format, co.Country, r.Region,
+    d."Date" AS dk, d.Year, d.Quarter, d.Month, d.Weekend
+  FROM Sales x
+  LEFT JOIN Product p ON p.ProductKey = x.ProductKey
+  LEFT JOIN Customer c ON c.CustomerKey = x.CustomerKey
+  LEFT JOIN Store st ON st.StoreKey = x.StoreKey
+  LEFT JOIN StoreProfile sp ON sp.StoreKey = st.StoreKey
+  LEFT JOIN Country co ON co.CountryKey = st.CountryKey
+  LEFT JOIN Region r ON r.RegionKey = co.RegionKey
+  LEFT JOIN "Date" d ON d."Date" = x."Order Date"
+),
+t AS (
+  SELECT r.Region, d."Date" AS dk, st.StoreKey AS sk FROM Target t
+  LEFT JOIN "Date" d ON d."Date" = t."Date" LEFT JOIN Store st ON st.StoreKey = t.StoreKey
+  LEFT JOIN Country co ON co.CountryKey = st.CountryKey LEFT JOIN Region r ON r.RegionKey = co.RegionKey
+),
+ss AS (SELECT s.*, st.StoreKey AS sk FROM s LEFT JOIN Store st ON st.StoreKey = s.StoreKey),
+g AS (SELECT DISTINCT Region FROM t)
+SELECT g.Region,
+  (SELECT sum(amt) FROM ss WHERE EXISTS (SELECT 1 FROM t WHERE t.Region IS NOT DISTINCT FROM g.Region
+     AND t.dk IS NOT DISTINCT FROM ss.dk AND t.sk IS NOT DISTINCT FROM ss.sk))
+FROM g

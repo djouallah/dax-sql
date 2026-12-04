@@ -1,0 +1,7 @@
+-- ALL('Date'[...]) holds the Date table's blank row: blank sorts first
+WITH mn AS (SELECT DISTINCT "Month Name" AS m FROM (SELECT "Month Name" FROM "Date" UNION ALL SELECT NULL)),
+dn AS (SELECT DISTINCT "Day Name" AS d FROM (SELECT "Day Name" FROM "Date" UNION ALL SELECT NULL))
+SELECT (SELECT m FROM mn ORDER BY m NULLS FIRST LIMIT 1),
+       (SELECT m FROM mn ORDER BY m DESC NULLS LAST LIMIT 1),
+       (SELECT m FROM mn ORDER BY m NULLS FIRST LIMIT 1),
+       (SELECT d FROM dn ORDER BY d NULLS FIRST LIMIT 1)

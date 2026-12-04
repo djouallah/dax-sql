@@ -1,0 +1,2 @@
+SELECT SUM(Quantity) AS v FROM Sales
+WHERE CAST("Order Date" AS DATE) IN (DATE '2024-02-12', DATE '2024-01-12')

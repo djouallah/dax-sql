@@ -1,0 +1,1 @@
+SELECT StoreKey, NULLIF(COUNT(DISTINCT CustomerKey), 0) AS v FROM Sales WHERE COALESCE(StoreKey, '') <> 'PAR-02' GROUP BY StoreKey

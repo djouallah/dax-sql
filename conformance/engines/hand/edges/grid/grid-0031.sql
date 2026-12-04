@@ -1,0 +1,1 @@
+SELECT CustomerKey, COUNT(*) AS v FROM Sales GROUP BY CustomerKey HAVING COUNT(DISTINCT CustomerKey) + MAX(CASE WHEN CustomerKey IS NULL THEN 1 ELSE 0 END) > 0

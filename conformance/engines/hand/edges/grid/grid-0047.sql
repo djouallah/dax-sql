@@ -1,0 +1,1 @@
+SELECT StoreKey, NULLIF(COUNT(DISTINCT CustomerKey), 0) AS v FROM Sales GROUP BY StoreKey HAVING COUNT(*) > 0

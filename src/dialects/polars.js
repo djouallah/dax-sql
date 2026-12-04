@@ -59,6 +59,13 @@ export class PolarsDialect extends PostgresDialect {
     return fn === 'var_p' ? v : `sqrt(${v})`;
   }
 
+  // A date's error: the failing integer cast to one as it is (text to a date is no elementwise
+  // expression to Polars, which a join's key must be).
+  err(msg, t = 'double', when) {
+    if (t !== 'date' && t !== 'datetime') return super.err(msg, t, when);
+    return `CAST(CAST(CASE WHEN ${when ?? 'random() < 2'} THEN ${msg} END AS INTEGER) AS TIMESTAMP)`;
+  }
+
   // A date: a TIMESTAMP (a cast to one at midnight), a constant one too.
   type(t) { return t === 'date' ? 'TIMESTAMP' : super.type(t); }
   // A number to a fixed decimal as Power BI: ten-thousandths as a double, rounded half away from

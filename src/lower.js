@@ -1056,7 +1056,10 @@ export class Lowerer {
         // Nor is one the formula engine computes over T's values (IF, COALESCE over the
         // aggregates: tpcdssf fuzz2-0025, fuzz-0106).
         const reach = this.reachesFn(t), fact = X => this.model.expand(X, this.model.state(null), null).size > 1;
-        const away = all.filter(i => feOnly(L.items[i].expr, fact) || !readsRowsOf(L.items[i].expr, reach));
+        // Nor one whose aggregates of those rows all left the group's columns (DATESBETWEEN by year:
+        // fuzz2-0026).
+        const keyed = agg => keyedAgg(agg, sr, kset);
+        const away = all.filter(i => feOnly(L.items[i].expr, fact) || !readsRowsOf(L.items[i].expr, reach) || !readsRowsOf(L.items[i].expr, null, new Set(), keyed));
         if (away.length) {
           blanked = true;
           const ghost = P.and([blankKeys, P.not(P.exists(real))]), outs = z.outList().map(o => o.expr);
@@ -2449,6 +2452,7 @@ function withGhost(x, T) {
 // IF(DISTINCTCOUNT('store'[s_city]) > 1, ..) are not (fuzz2-0074, fuzz-0066).
 function feOnly(x, reaches) {
   if (!x || typeof x !== 'object') return false;
+  if (x.k === 'rankw') return true;
   if (x.k === 'case' && x.w.some(([c]) => readsRowsOf(c, reaches))) return true;
   if (x.k === 'fn' && x.name === 'coalesce') return true;
   if (x.k === 'case') return x.w.some(([, v]) => feOnly(v, reaches)) || feOnly(x.e, reaches);
@@ -2456,17 +2460,19 @@ function feOnly(x, reaches) {
   return false;
 }
 // Whether an aggregate in x (its filters' too) reads a table that reaches T (reaches).
-function readsRowsOf(x, reaches, seen = new Set()) {
+function readsRowsOf(x, reaches, seen = new Set(), test = null) {
   if (!x || typeof x !== 'object' || seen.has(x)) return false;
   seen.add(x);
-  if (x.k === 'agg') {
+  if (test) {
+    if (x.k === 'agg' && test(x)) return true;
+  } else if (x.k === 'agg') {
     let sc = x.src;
     while (sc && sc.k !== 'scan' && sc.src) sc = sc.src;
     if (sc?.k === 'scan' && sc.base && reaches(sc.base)) return true;
   }
   for (const [k, v] of Object.entries(x)) {
     if (k === 'table' || k === 'base' || k === 'lineage') continue;
-    if (Array.isArray(v) ? v.some(y => readsRowsOf(y, reaches, seen)) : readsRowsOf(v, reaches, seen)) return true;
+    if (Array.isArray(v) ? v.some(y => readsRowsOf(y, reaches, seen, test)) : readsRowsOf(v, reaches, seen, test)) return true;
   }
   return false;
 }
@@ -2481,6 +2487,13 @@ function filtersOn(x, keys, seen = new Set()) {
     if (Array.isArray(v) ? v.some(y => filtersOn(y, keys, seen)) : filtersOn(v, keys, seen)) return true;
   }
   return false;
+}
+// An aggregate of rows that reach t (reaches) under a filter on the group's columns keys (or one
+// from them: a time shift).
+function keyedAgg(x, reaches, keys) {
+  let sc = x.src;
+  while (sc && sc.k !== 'scan' && sc.src) sc = sc.src;
+  return sc?.k === 'scan' && !!sc.base && reaches(sc.base) && !!sc.ctx?.filters?.some(f => f.cols?.some(c => keys.has(c)) || filtersOn(f.src ?? f.pred, keys));
 }
 // The terms of a sum x that are blank without their rows (blankWithoutRows).
 function seTerms(x, t, reaches) {

@@ -1,0 +1,21 @@
+-- the archive log is related to nothing: its measures are the same for every class and year (VALUES(d_year)
+-- has the blank year too when some sale has no date; the classes, the blank class when item has its blank row)
+-- tpcdssf: date_dim has no blank row (VALUES(d_year) holds no ghost year); item has its blank row (Direct
+-- Lake: the promotion relationship does not rely on integrity), so VALUES(i_class) holds the blank class.
+WITH a AS (SELECT NULLIF(COUNT(*), 0) AS files, SUM(row_count) AS src FROM stg_tpcds_archive_log),
+dc AS (
+  SELECT i.i_class, COUNT(DISTINCT ss.ss_customer_sk) + MAX(CASE WHEN ss.ss_customer_sk IS NULL THEN 1 ELSE 0 END) AS n
+  FROM store_sales ss LEFT JOIN item i ON i.i_item_sk = ss.ss_item_sk
+  GROUP BY 1
+), y AS (
+  SELECT DISTINCT d_year FROM date_dim
+), c AS (
+  SELECT i_class FROM item
+  UNION SELECT NULL
+)
+SELECT c.i_class,
+  CASE WHEN ROUND(a.files, 1) > 0 THEN (SELECT NULLIF(COUNT(*), 0) FROM y) END,
+  ROUND(CASE WHEN dc.n IS NULL AND a.src IS NULL THEN NULL ELSE COALESCE(dc.n * 2, 0) + COALESCE(a.src, 0) END, 2)
+FROM c
+CROSS JOIN a
+LEFT JOIN dc ON dc.i_class IS NOT DISTINCT FROM c.i_class

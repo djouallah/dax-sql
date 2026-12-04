@@ -1,0 +1,20 @@
+-- tpcdssf (Direct Lake): only item has a blank row; sales whose key finds no dimension row (the ghost member)
+-- add no row here (ADDCOLUMNS over VALUES, or measures that do not make a ghost group appear).
+-- every year x category (each with its blank row when some row's key misses the table: a sale without a date is
+-- in the blank year): twice its catalog profit plus all catalog rows (COUNTROWS outside CALCULATE: no context
+-- transition)
+-- item has its blank row (Direct Lake: the promotion relationship does not rely on integrity)
+WITH np AS (
+  SELECT d.d_year, i.i_category, SUM(cs.cs_net_profit) AS np
+  FROM catalog_sales cs LEFT JOIN date_dim d ON d.d_date_sk_1 = cs.cs_sold_date_sk LEFT JOIN item i ON i.i_item_sk = cs.cs_item_sk
+  GROUP BY ALL
+), n AS (SELECT NULLIF(COUNT(*), 0) AS n FROM catalog_sales
+), y AS (
+  SELECT DISTINCT d_year FROM date_dim
+), c AS (
+  SELECT DISTINCT i_category FROM item
+  UNION SELECT NULL
+)
+SELECT y.d_year, c.i_category, CASE WHEN np.np IS NULL AND n.n IS NULL THEN NULL ELSE COALESCE(2 * np.np, 0) + COALESCE(n.n, 0) END AS m0
+FROM y CROSS JOIN c CROSS JOIN n
+LEFT JOIN np ON np.d_year IS NOT DISTINCT FROM y.d_year AND np.i_category IS NOT DISTINCT FROM c.i_category

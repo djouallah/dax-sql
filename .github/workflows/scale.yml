@@ -9,7 +9,7 @@ name: Scale
 #            --answers), every engine's answer held to them;
 #   engines  each engine on the same data, a job of its own: DuckDB (tools/tpcds/scale-run.mjs
 #            --gate, the release gate: a query that fails, takes more than the timeout, or is
-#            refused where Power BI answers it fails it), DataFusion, and Polars by hand
+#            refused where Power BI answers it fails it), DataFusion and Polars by hand only
 #            (tools/tpcds/scale-engine.mjs, answers of more than 100,000 rows left out), not gates;
 #            and the SQL written by hand (conformance/engines/hand, each file held to Power BI's
 #            answers by conformance.yml), the answers held to an oracle that is not dax-sql's own;
@@ -19,7 +19,7 @@ name: Scale
 #            the hand-written SQL's, and the queries whose time grows far
 #            faster than the data (tools/tpcds/scale-compare.mjs). scale-run.mjs's own summary lists
 #            the queries that multiply rows (DuckDB's profile: an operator past the largest table).
-# On a push and a release (publish.yml): SF1, 120 s, DuckDB and DataFusion.
+# On a push and a release (publish.yml): SF1, 120 s, DuckDB (and the hand-written SQL) alone.
 
 on:
   push:
@@ -41,12 +41,12 @@ on:
       engines:
         description: "Engines beside DuckDB"
         type: choice
-        default: datafusion
+        default: duckdb only
         options:
-          - datafusion
-          - polars and datafusion
-          - polars
           - duckdb only
+          - datafusion
+          - polars
+          - polars and datafusion
   workflow_call:
 
 env:
@@ -136,10 +136,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Polars by hand only (its SF1 run takes most of half an hour).
+        # Polars and DataFusion by hand only (a push and a release: DuckDB alone).
         # hand: the SQL written by hand (conformance/engines/hand), on every run (it is quick): an oracle
         # of the answers, not of the times.
-        engine: ${{ fromJSON(inputs.engines == 'duckdb only' && '["duckdb","hand"]' || inputs.engines == 'polars' && '["duckdb","hand","polars"]' || inputs.engines == 'polars and datafusion' && '["duckdb","hand","datafusion","polars"]' || '["duckdb","hand","datafusion"]') }}
+        engine: ${{ fromJSON(inputs.engines == 'duckdb only' && '["duckdb","hand"]' || inputs.engines == 'polars' && '["duckdb","hand","polars"]' || inputs.engines == 'polars and datafusion' && '["duckdb","hand","datafusion","polars"]' || inputs.engines == 'datafusion' && '["duckdb","hand","datafusion"]' || '["duckdb","hand"]') }}
     steps:
       - uses: actions/checkout@v4
         with:

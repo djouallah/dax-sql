@@ -284,6 +284,16 @@ export class PlanSql {
       return { from: from(x), where: [] };
     };
     const read = x => { const b = body(x); return `${b.from}${b.where.length ? ` WHERE ${b.where.join(' AND ')}` : ''}`; };
+    // A union's branches; o: each row numbered as the union has it, in a column of that name (a
+    // branch's rows numbered in it, after the branches before: an engine reads a UNION ALL's
+    // branches in any order, Polars the last first).
+    const unionSql = (r, o) => {
+      // A column of text in one branch and numbers or dates in another, where the engine makes
+      // it the other's type (unionText: T-SQL takes 'a' as an INT): each value as text.
+      const mixed = r.cols.map((_, i) => !!this.d.unionText && r.picks.some(p => p[i].t === 'string') && r.picks.some(p => p[i].t !== 'string' && p[i].t !== 'blank'));
+      const rn = this.d.rowNumber ? this.d.rowNumber() : 'row_number() OVER ()';
+      return r.srcs.map((s, k) => `SELECT ${r.picks[k].map((c, i) => `${c.t === 'blank' && r.cols[i].t !== 'blank' ? this.d.nullOf(r.cols[i].t) : mixed[i] && c.t !== 'string' ? this.d.text(cn(c), c.t) : cn(c)} AS ${cn(r.cols[i])}`).join(', ')}${o ? `, (${k} * 1000000000000 + ${rn}) AS ${o}` : ''} FROM ${from(s, 'u')}`).join(' UNION ALL ');
+    };
     switch (r.k) {
       case 'scan': {
         // A date column Direct Lake does not load (a date before its first day): Power BI's error.
@@ -321,7 +331,8 @@ export class PlanSql {
           // (The rows numbered as they come: the first of a group the first of the input.)
           const items = r.src.k === 'project' && r.src.items.length ? r.src.items : null, o = this.alias('_o');
           const rn = this.d.rowNumber ? this.d.rowNumber() : 'row_number() OVER ()';
-          const inner = items ? `SELECT ${items.map(i => `${this.val(i.expr, i.col)} AS ${cn(i.col)}`).join(', ')}, ${rn} AS ${o} FROM ${read(r.src.src)}` : `SELECT *, ${rn} AS ${o} FROM ${read(r.src)}`;
+          const inner = items ? `SELECT ${items.map(i => `${this.val(i.expr, i.col)} AS ${cn(i.col)}`).join(', ')}, ${rn} AS ${o} FROM ${read(r.src.src)}`
+            : r.src.k === 'union' ? unionSql(r.src, o) : `SELECT *, ${rn} AS ${o} FROM ${read(r.src)}`;
           const on = r.cols.map(c => (c.t === 'string' && !unfolded(r.src, c) ? this.d.foldText(cn(c)) : cn(c)));
           if (this.d.distinctOn) return this.d.distinctOn(on, r.cols.map(cn), inner, o);
           // Else each group's first row by its number.
@@ -398,12 +409,7 @@ export class PlanSql {
         if (one(r.right) && r.right.cols.length === 1) return `SELECT ${lcols}, (${right}) AS ${cn(r.right.cols[0])} FROM ${left}`;
         return `SELECT ${lifted.length ? r.cols.map(cn).join(', ') : '*'} FROM ${left}${this.d.lateral(right, this.alias('a'), r.outer)}`;
       }
-      case 'union': {
-        // A column of text in one branch and numbers or dates in another, where the engine makes
-        // it the other's type (unionText: T-SQL takes 'a' as an INT): each value as text.
-        const mixed = r.cols.map((_, i) => !!this.d.unionText && r.picks.some(p => p[i].t === 'string') && r.picks.some(p => p[i].t !== 'string' && p[i].t !== 'blank'));
-        return r.srcs.map((s, k) => `SELECT ${r.picks[k].map((c, i) => `${c.t === 'blank' && r.cols[i].t !== 'blank' ? this.d.nullOf(r.cols[i].t) : mixed[i] && c.t !== 'string' ? this.d.text(cn(c), c.t) : cn(c)} AS ${cn(r.cols[i])}`).join(', ')} FROM ${from(s, 'u')}`).join(' UNION ALL ');
-      }
+      case 'union': return unionSql(r);
       case 'window': {
         const part = r.part.length ? `PARTITION BY ${r.part.map(p => this.scalar(p, EMPTY)).join(', ')}` : '';
         const fns = r.fns.map(f => {

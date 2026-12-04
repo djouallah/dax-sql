@@ -1,12 +1,14 @@
 // Apache DataFusion's SQL (tested on 56): PostgreSQL's SQL, as DataFusion reads it, over the
-// query plan unnested (planSql { unnest: true }: DataFusion unnests correlated subqueries of a
-// few forms only). As postgres.js writes it, for DataFusion: each relation a SELECT reads a CTE of
+// query plan unnested (planSql { unnest: true }). DataFusion 56 does unnest correlated subqueries
+// itself (EXISTS and IN to semi and anti joins, a scalar subquery and LATERAL to joins); the
+// correlated plan was run on DataFusion 55's Substrait reader (2026-11-24, 1,178 queries with no
+// answer: b2ec88d2) and has not been run as SQL on 56. As postgres.js writes it, for DataFusion: each relation a SELECT reads a CTE of
 // its own (DataFusion's parser nests only so deep); a blank-safe key IS NOT DISTINCT FROM, which
 // DataFusion joins on as on =; a value written where it is read (not bound in a subquery's row: a
 // correlated subquery). What it writes differently:
 // - An interval of n units is cast from text ('n days'): no make_interval.
 // - generate_series is a table (its rows' column `value`); a series whose bounds are a row's
-//   reads them by scalar subqueries (no LATERAL).
+//   reads them by scalar subqueries (its table function takes constant arguments only).
 // - A sum of floating-point values as a DECIMAL's (the same at each read of its CTE); MEDIAN is median.
 import { PostgresDialect, KEEP_UPPER } from './postgres.js';
 import { POLARS_MATH, polarsMath } from './polars-math.js';

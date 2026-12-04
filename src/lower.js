@@ -2462,9 +2462,14 @@ function withGhost(x, T) {
 // over them (not inside an aggregate: the storage engine's own row by row).
 // Its test an aggregate of a table on a many side (reaches); IF(HASONEVALUE('store'[..]), ..),
 // IF(DISTINCTCOUNT('store'[s_city]) > 1, ..) are not (fuzz2-0074, fuzz-0066).
+// MAX(a, b) and MIN(a, b) as compiled: CASE WHEN a > b THEN a WHEN b > a THEN b ELSE COALESCE(a, b).
+const pickOf = x => x.k === 'case' && x.w.length === 2 && x.e?.k === 'fn' && x.e.name === 'coalesce' && x.e.a.length === 2
+  && x.w[0][0].k === 'op' && x.w[0][0].a[0] === x.w[0][1] && x.w[0][0].a[1] === x.w[1][1] && x.w[0][1] === x.e.a[0] && x.w[1][1] === x.e.a[1];
 function feOnly(x, reaches) {
   if (!x || typeof x !== 'object') return false;
   if (x.k === 'rankw') return true;
+  // MAX(a, b), MIN(a, b): the larger of two values, not an IF (fuzz2-0099).
+  if (pickOf(x)) return x.w.some(([, v]) => feOnly(v, reaches));
   if (x.k === 'case' && x.w.some(([c]) => readsRowsOf(c, reaches))) return true;
   if (x.k === 'fn' && x.name === 'coalesce') return true;
   if (x.k === 'case') return x.w.some(([, v]) => feOnly(v, reaches)) || feOnly(x.e, reaches);
@@ -2524,6 +2529,11 @@ function ghostVariant(x, reach, st, dim) {
     return out.every((y, i) => y === ys[i]) ? ys : out;
   };
   if (x.k === 'op' || x.k === 'fn') { const a = all(x.a); return a === x.a ? x : { ...x, a }; }
+  if (pickOf(x)) {
+    const [a, b] = all([x.w[0][1], x.w[1][1]]);
+    if (a === x.w[0][1] && b === x.w[1][1]) return x;
+    return { ...x, w: [[{ ...x.w[0][0], a: [a, b] }, a], [{ ...x.w[1][0], a: [b, a] }, b]], e: { ...x.e, a: [a, b] } };
+  }
   // An IF's test is its value (fuzz2-0057: IF([Archive Files] > 0, ..) by year takes its branch).
   if (x.k === 'case') {
     const vs = all([...x.w.map(([, v]) => v), x.e ?? null]);
@@ -2536,6 +2546,7 @@ function ghostVariant(x, reach, st, dim) {
 function seTerms(x, t, reaches) {
   if (blankWithoutRows(x, t, reaches)) return [x];
   if (x?.k === 'op' && (x.op === 'add' || x.op === 'sub')) return x.a.flatMap(y => seTerms(y, t, reaches));
+  if (x && pickOf(x)) return [x.w[0][1], x.w[1][1]].flatMap(y => seTerms(y, t, reaches));
   return [];
 }
 function blankWithoutRows(x, t, reaches, loose = false, keys = null) {

@@ -1,8 +1,10 @@
 // A second oracle: SQL written by hand for DuckDB, the way an engineer who knows the data would
 // write it, one file per query (hand/<model>/<family>/<id>.sql), over the model's tables by their
-// source names (store_sales, date_dim, ...). As an engine of the suite (runner/run.mjs), its
-// answers are held to Power BI's, which says the SQL means what the DAX means; at a TPC-DS scale
-// factor (tools/tpcds/scale-engine.mjs) its times are what dax-sql's are compared with.
+// source names (store_sales, date_dim, ...), for every query of the suite Power BI answers, written
+// from the DAX, the model and the data, never from dax-sql's SQL. As an engine of the suite
+// (runner/run.mjs), its answers are held to Power BI's, which says the SQL means what the DAX means;
+// at a TPC-DS scale factor (tools/tpcds/scale-engine.mjs) dax-sql's answers are held to its. A file
+// of several statements answers a query of several EVALUATEs: one result each, in order.
 //
 //   node engines/hand/adapter.mjs <dax-sql checkout> <request.json>
 //
@@ -40,10 +42,15 @@ for (const q of request.queries) {
       const con = fileCon ?? dbs.get(key);
       if (timeout) timer = setTimeout(() => con.interrupt(), timeout);
       const t0 = performance.now();
-      const reader = await con.runAndReadAll(sql);
+      const statements = await con.extractStatements(sql);
+      const results = [];
+      for (let i = 0; i < statements.count; i++) {
+        const reader = await (await statements.prepare(i)).runAndReadAll();
+        results.push({ columns: reader.columnNames(), rows: reader.getRowsJS().map(r => r.map(value)) });
+      }
       const ms = Math.round(performance.now() - t0);
       times.push({ id: q.id, ms, bytes: sql.length });
-      answer = { id: q.id, columns: reader.columnNames(), rows: reader.getRowsJS().map(r => r.map(value)) };
+      answer = results.length === 1 ? { id: q.id, ...results[0] } : { id: q.id, results };
     } catch (err) {
       answer = { id: q.id, error: timeout && /interrupt/i.test(err.message) ? `timeout (${timeout / 1000} s)` : err.message.split('\n')[0] };
     } finally { clearTimeout(timer); }

@@ -9,13 +9,13 @@ import { join } from 'node:path';
 const [dir, out] = process.argv.slice(2);
 const read = p => (existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : null);
 
-// One for each engine, with the query plan it is given (DuckDB unnests the correlated plan itself;
+// One for each engine, its version the one CI runs (none for a service), with the query plan it is given (DuckDB unnests the correlated plan itself;
 // the others are given it unnested, src/passes/unnest.js).
 const ENGINES = [
-  { engine: 'DuckDB', path: 'correlated', artifact: 'plan-report', report: 'plan-correlated.json' },
-  { engine: 'Fabric DWH', path: 'unnested by the compiler', artifact: 'tsql-report', report: 'tsql.json' },
-  { engine: 'Polars', path: 'unnested by the compiler', artifact: 'polars-report', report: 'polars.json' },
-  { engine: 'DataFusion', path: 'unnested by the compiler', artifact: 'datafusion-report', report: 'datafusion.json' },
+  { engine: 'DuckDB', path: 'correlated', version: '2.0.1', artifact: 'plan-report', report: 'plan-correlated.json' },
+  { engine: 'Fabric DWH', path: 'unnested by the compiler', version: '', artifact: 'tsql-report', report: 'tsql.json' },
+  { engine: 'Polars', path: 'unnested by the compiler', version: 'main', artifact: 'polars-report', report: 'polars.json' },
+  { engine: 'DataFusion', path: 'unnested by the compiler', version: '56', artifact: 'datafusion-report', report: 'datafusion.json' },
 ];
 
 const rows = [];
@@ -25,10 +25,10 @@ for (const e of ENGINES) {
   // (A report from before the runner scored match or not match: its other outcomes are not matches.)
   const misses = r.queries.filter(q => q.outcome !== 'match')
     .map(q => ({ id: q.id, detail: String(q.detail ?? '').split('\n')[0].slice(0, 300) }));
-  rows.push({ engine: e.engine, path: e.path, queries: r.queries.length, match: r.queries.length - misses.length, notMatch: misses.length, misses });
+  rows.push({ engine: e.engine, version: e.version, path: e.path, queries: r.queries.length, match: r.queries.length - misses.length, notMatch: misses.length, misses });
 }
 // Power BI first: the answers the others are held to.
-if (rows.length) rows.unshift({ engine: 'Power BI', path: 'n/a', reference: true, queries: rows[0].queries, match: rows[0].queries, notMatch: 0, misses: [] });
+if (rows.length) rows.unshift({ engine: 'Power BI', version: '', path: 'n/a', reference: true, queries: rows[0].queries, match: rows[0].queries, notMatch: 0, misses: [] });
 // One line per engine for the README's badges (shields.io reads a path, not a filter).
 const n = x => x.toLocaleString('en-US');
 const badges = Object.fromEntries(rows.map(r => [r.engine.replace(/\W/g, ''), `${n(r.match)} of ${n(r.queries)} match, ${n(r.notMatch)} do not`]));

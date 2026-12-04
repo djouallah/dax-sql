@@ -2555,6 +2555,11 @@ function seTerms(x, t, reaches) {
   if (blankWithoutRows(x, t, reaches)) return [x];
   if (x?.k === 'op' && (x.op === 'add' || x.op === 'sub')) return x.a.flatMap(y => seTerms(y, t, reaches));
   if (x && pickOf(x)) return [x.w[0][1], x.w[1][1]].flatMap(y => seTerms(y, t, reaches));
+  if (x?.k === 'fn' && ['divide', 'cydivide', 'currency'].includes(x.name)) return seTerms(x.a[0], t, reaches);
+  if (x?.k === 'op' && (x.op === 'mul' || x.op === 'div')) return x.a.flatMap(y => seTerms(y, t, reaches));
+  // An IF whose test reads no rows that reach t (IF(SELECTEDVALUE('item'[..]) = .., ..) by date):
+  // its branches' (fuzz3-0069).
+  if (x?.k === 'case' && !x.w.some(([c]) => readsRowsOf(c, reaches))) return [...x.w.map(([, v]) => v), ...(x.e ? [x.e] : [])].flatMap(y => seTerms(y, t, reaches));
   return [];
 }
 function blankWithoutRows(x, t, reaches, loose = false, keys = null) {

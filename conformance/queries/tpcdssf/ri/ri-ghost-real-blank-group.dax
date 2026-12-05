@@ -1,0 +1,3 @@
+// note: probe: grouped by a column that holds real blanks (customer_address[ca_state]), whether the ghost member's sales join the real blank's group, unfiltered and under ca_state < "M"
+EVALUATE SUMMARIZECOLUMNS('customer_address'[ca_state], "n", COUNTROWS('store_sales'), "lt", CALCULATE(COUNTROWS('store_sales'), 'customer_address'[ca_state] < "M"))
+ORDER BY 'customer_address'[ca_state]

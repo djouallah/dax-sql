@@ -1,0 +1,11 @@
+// note: probe: the ghost member (store sales whose address key finds no row) under filters on a column that holds real blanks (customer_address[ca_state], [ca_city]) and on one that does not (the key)
+EVALUATE ROW(
+    "all", COUNTROWS('store_sales'),
+    "state < M", CALCULATE(COUNTROWS('store_sales'), 'customer_address'[ca_state] < "M"),
+    "city < M", CALCULATE(COUNTROWS('store_sales'), 'customer_address'[ca_city] < "M"),
+    "state = blank", CALCULATE(COUNTROWS('store_sales'), 'customer_address'[ca_state] = BLANK()),
+    "state isblank", CALCULATE(COUNTROWS('store_sales'), ISBLANK('customer_address'[ca_state])),
+    "state in TX or empty", CALCULATE(COUNTROWS('store_sales'), 'customer_address'[ca_state] IN { "TX", "" }),
+    "state >= A", CALCULATE(COUNTROWS('store_sales'), 'customer_address'[ca_state] >= "A"),
+    "state <> TX", CALCULATE(COUNTROWS('store_sales'), 'customer_address'[ca_state] <> "TX"),
+    "key < 1e9", CALCULATE(COUNTROWS('store_sales'), 'customer_address'[ca_address_sk] < 1000000000))

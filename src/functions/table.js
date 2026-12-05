@@ -684,7 +684,8 @@ function summarizeColumns(c, args, env) {
     if (!splits.has(g)) {
       const sel = c.selection(g, { ...env, ctx: ctx0 });
       const items = sel.kind === 'none' ? g.items : sel.dynamic ? null : sel.items;
-      if (!items) { splits.clear(); break; }
+      // No item kept (a filter on a name no item has): no level to split into; unsplit, no rows.
+      if (!items?.length) { splits.clear(); break; }
       splits.set(g, { items, keys: [] });
     }
     splits.get(g).keys.push(k);

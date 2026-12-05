@@ -171,6 +171,20 @@ function dateAdd(c, args, env, ast) {
       const krow = ir.rowOf(kept, 'table');
       out.push(ir.project(kept, krow, [{ name: col.name, expr: ir.col(krow, 0), lineage: col, t: 'datetime' }]));
     }
+    // A range across a month's end moves as a range: the end of a month whose next day is
+    // visible too reaches the days between its moved date and its next day's (Power BI, probe
+    // tpcds check-dateadd-month-end-gaps: February 28 and March 1 2025 a year back hold February
+    // 29 2024, February 26 and 28 do not; TPC-DS SF1 fuzz3-0149).
+    const xrow = ir.rowOf(visible, 'table'), xe = ir.col(xrow, 0);
+    const across = ir.filter(visible, xrow, and(ir.op('eq', xe, endOf(xe, 'month')), { k: 'insub', e: [shift(xe, 1, 'day')], src: visible, t: 'bool', nn: true }));
+    for (const k of [1, 2, 3]) {
+      const lrow = ir.rowOf(across, 'table'), le = ir.col(lrow, 0), next = shift(shift(le, n, unit), k, 'day');
+      const day = ir.project(across, lrow, [{ name: col.name, expr: next, lineage: col, t: 'datetime' }, { name: 'until', expr: shift(shift(le, 1, 'day'), n, unit), lineage: null, t: 'datetime' }]);
+      const drow = ir.rowOf(day, 'table'), dv = ir.col(drow, 0);
+      const kept = ir.filter(day, drow, and(ir.op('lt', dv, ir.col(drow, 1)), { k: 'insub', e: [dv], src: all, t: 'bool', nn: true }));
+      const krow = ir.rowOf(kept, 'table');
+      out.push(ir.project(kept, krow, [{ name: col.name, expr: ir.col(krow, 0), lineage: col, t: 'datetime' }]));
+    }
   }
   const cols = [{ name: col.name, lineage: col, t: 'datetime' }];
   let moved1 = out.length === 1 ? out[0] : { k: 'union', srcs: out, cols, base: null };

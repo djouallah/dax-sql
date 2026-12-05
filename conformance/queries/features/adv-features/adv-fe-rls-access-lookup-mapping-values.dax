@@ -4,6 +4,6 @@ EVALUATE
 	ROW(
 		"upns", CONCATENATEX(VALUES(Access[UPN]), Access[UPN], ",", Access[UPN], ASC),
 		"all rows", COUNTROWS(ALL(Access)),
-		"countries", CONCATENATEX(VALUES(Store[Country]), Store[Country], ","),
+		"countries", CONCATENATEX(VALUES(Store[Country]), Store[Country], ",", Store[Country], ASC),
 		"all stores", CALCULATE(COUNTROWS(Store), REMOVEFILTERS())
 	)

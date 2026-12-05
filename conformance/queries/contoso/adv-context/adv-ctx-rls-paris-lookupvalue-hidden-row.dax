@@ -4,4 +4,4 @@ EVALUATE
 ROW("Bob", LOOKUPVALUE(Customer[City], Customer[Customer], "Bob"),
     "Alice", LOOKUPVALUE(Customer[City], Customer[Customer], "Alice"),
     "Max Key", MAXX(ALL(Customer), Customer[CustomerKey]),
-    "Cities", CONCATENATEX(ALL(Customer[City]), Customer[City], ","))
+    "Cities", CONCATENATEX(ALL(Customer[City]), Customer[City], ",", Customer[City], ASC))

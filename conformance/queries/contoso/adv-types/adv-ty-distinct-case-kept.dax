@@ -1,2 +1,2 @@
 // note: DISTINCT of a union of one text in three cases, first "Red": which spelling is kept
-EVALUATE ROW("kept", CONCATENATEX(DISTINCT(UNION(ROW("c", "Red"), ROW("c", "RED"), ROW("c", "red"))), [c], ","), "n", COUNTROWS(DISTINCT(UNION(ROW("c", "Red"), ROW("c", "RED"), ROW("c", "red")))))
+EVALUATE ROW("kept", CONCATENATEX(DISTINCT(UNION(ROW("c", "Red"), ROW("c", "RED"), ROW("c", "red"))), [c], ",", [c], ASC), "n", COUNTROWS(DISTINCT(UNION(ROW("c", "Red"), ROW("c", "RED"), ROW("c", "red")))))

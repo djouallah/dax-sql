@@ -1,0 +1,16 @@
+// note: probe: XIRR's stopping rule. Flows whose rate is exact (110 a year after 100: 10%; 121 two years after 100: 10%; 169 two years after 100: 30%), and the flows of functions-xnpv-xirr and adv-fn-xnpv-unsorted, each from several guesses: whether the answer depends on the guess, and how far from the root it stops
+EVALUATE ROW(
+    "exact 10 g0.1", XIRR({(DATE(2023, 1, 1), -100), (DATE(2024, 1, 1), 110)}, [Value2], [Value1], 0.1),
+    "exact 10 g0.2", XIRR({(DATE(2023, 1, 1), -100), (DATE(2024, 1, 1), 110)}, [Value2], [Value1], 0.2),
+    "exact 10 g0.5", XIRR({(DATE(2023, 1, 1), -100), (DATE(2024, 1, 1), 110)}, [Value2], [Value1], 0.5),
+    "exact 10 2y g0.2", XIRR({(DATE(2021, 1, 1), -100), (DATE(2023, 1, 1), 121)}, [Value2], [Value1], 0.2),
+    "exact 30 2y g0.1", XIRR({(DATE(2021, 1, 1), -100), (DATE(2023, 1, 1), 169)}, [Value2], [Value1], 0.1),
+    "exact 30 2y g0.3", XIRR({(DATE(2021, 1, 1), -100), (DATE(2023, 1, 1), 169)}, [Value2], [Value1], 0.3),
+    "five g0.1", XIRR({(DATE(2014, 1, 1), -10000), (DATE(2014, 3, 1), 2750), (DATE(2014, 10, 30), 4250), (DATE(2015, 2, 15), 3250), (DATE(2015, 4, 1), 2750)}, [Value2], [Value1], 0.1),
+    "five g0.3", XIRR({(DATE(2014, 1, 1), -10000), (DATE(2014, 3, 1), 2750), (DATE(2014, 10, 30), 4250), (DATE(2015, 2, 15), 3250), (DATE(2015, 4, 1), 2750)}, [Value2], [Value1], 0.3),
+    "five g0.37", XIRR({(DATE(2014, 1, 1), -10000), (DATE(2014, 3, 1), 2750), (DATE(2014, 10, 30), 4250), (DATE(2015, 2, 15), 3250), (DATE(2015, 4, 1), 2750)}, [Value2], [Value1], 0.37),
+    "five g0.5", XIRR({(DATE(2014, 1, 1), -10000), (DATE(2014, 3, 1), 2750), (DATE(2014, 10, 30), 4250), (DATE(2015, 2, 15), 3250), (DATE(2015, 4, 1), 2750)}, [Value2], [Value1], 0.5),
+    "three g0.1", XIRR({(DATE(2024, 6, 1), 600), (DATE(2024, 1, 1), -1000), (DATE(2025, 1, 1), 600)}, [Value2], [Value1], 0.1),
+    "three g0.2", XIRR({(DATE(2024, 6, 1), 600), (DATE(2024, 1, 1), -1000), (DATE(2025, 1, 1), 600)}, [Value2], [Value1], 0.2),
+    "three g0.29", XIRR({(DATE(2024, 6, 1), 600), (DATE(2024, 1, 1), -1000), (DATE(2025, 1, 1), 600)}, [Value2], [Value1], 0.29),
+    "three g0.4", XIRR({(DATE(2024, 6, 1), 600), (DATE(2024, 1, 1), -1000), (DATE(2025, 1, 1), 600)}, [Value2], [Value1], 0.4))

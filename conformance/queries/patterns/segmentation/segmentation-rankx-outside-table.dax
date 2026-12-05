@@ -1,9 +1,9 @@
-// note: RANKX of every customer against a table of German customers only: a customer outside the table gets the rank its sales would take among them
+// note: RANKX of every customer against a table of German customers only: a customer outside the table gets the rank its sales would take among them. Ranked by the value rounded to cents: Power BI's float sum of a row and of its own entry in RANKX's table can differ in the last digit, a rank that moves from run to run (oracle repeat run 47509916815).
 EVALUATE
 VAR Germans = CALCULATETABLE(VALUES(Customer[Customer]), Customer[Country] = "Germany")
 RETURN
     ADDCOLUMNS(
         FILTER(VALUES(Customer[Customer]), NOT ISBLANK([Sales Amount])),
         "Sales", [Sales Amount],
-        "Rank Among Germans", RANKX(Germans, [Sales Amount])
+        "Rank Among Germans", RANKX(Germans, ROUND([Sales Amount], 2))
     )

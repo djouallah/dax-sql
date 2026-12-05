@@ -1,11 +1,12 @@
-// note: product page, matrix Brand rows and Color columns: sales and the brand rank over ALLSELECTED brands (with a color on the columns, the rank inside each color), totals both ways
+// note: product page, matrix Brand rows and Color columns: sales and the brand rank over ALLSELECTED brands (with a color on the columns, the rank inside each color), totals both ways. Ranked by the value rounded to cents: Power BI's float sum of a row and of its own entry in RANKX's table can differ in the last digit, a rank that moves from run to run (oracle repeat run 47509916815).
 DEFINE
+	MEASURE Sales[Context Brand Cents Rank] = IF(NOT ISBLANK([Sales Amount]), RANKX(ALLSELECTED(Product[Brand]), ROUND([Sales Amount], 2)))
 	VAR __DS0Core =
 		SUMMARIZECOLUMNS(
 			ROLLUPADDISSUBTOTAL('Product'[Brand], "IsGrandTotalRowTotal"),
 			ROLLUPADDISSUBTOTAL('Product'[Color], "IsGrandTotalColumnTotal"),
 			"Sales_Amount", 'Sales'[Sales Amount],
-			"Context_Brand_Rank", 'Sales'[Context Brand Rank]
+			"Context_Brand_Rank", 'Sales'[Context Brand Cents Rank]
 		)
 	VAR __DS0Primary =
 		TOPN(102, SUMMARIZE(__DS0Core, 'Product'[Brand], [IsGrandTotalRowTotal]), [IsGrandTotalRowTotal], 0, 'Product'[Brand], 1)

@@ -1,12 +1,15 @@
-// note: overview page, bar chart driven by the Metric field parameter with Margin picked: Power BI sends the picked measure plus the parameter's filter; the rank-by-metric measure reads the selection
+// note: overview page, bar chart driven by the Metric field parameter with Margin picked: Power BI sends the picked measure plus the parameter's filter; the rank-by-metric measure reads the selection. Ranked by the value rounded to cents: Power BI's float sum of a row and of its own entry in RANKX's table can differ in the last digit, a rank that moves from run to run (oracle repeat run 47509916815).
 DEFINE
+	MEASURE Sales[Category Cents Rank By Metric] =
+		VAR m = SELECTEDVALUE(Metric[Metric])
+		RETURN IF(HASONEVALUE(Category[Category]) && NOT ISBLANK(m), RANKX(ALLSELECTED(Category[Category]), ROUND(SWITCH(m, "Sales", [Sales Amount], "Margin", [Margin], "Quantity", CALCULATE(SUM(Sales[Quantity]))), 2), , DESC, DENSE))
 	VAR __DS0FilterTable = TREATAS({"Margin"}, 'Metric'[Metric])
 	VAR __DS0Core =
 		SUMMARIZECOLUMNS(
 			'Category'[Category],
 			__DS0FilterTable,
 			"Margin", 'Sales'[Margin],
-			"Category_Rank_By_Metric", 'Sales'[Category Rank By Metric],
+			"Category_Rank_By_Metric", 'Sales'[Category Cents Rank By Metric],
 			"Visual_Metric_Value", 'Sales'[Visual Metric Value]
 		)
 	VAR __DS0PrimaryWindowed = TOPN(1001, __DS0Core, [Margin], 0, 'Category'[Category], 1)

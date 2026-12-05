@@ -1337,13 +1337,23 @@ export class Lowerer {
     return m.get(x);
   }
 
-  // FILTER(CROSSJOIN(VALUES(T[c]), VALUES(U[d]), ..), p), p a measure's (filtered by the row: its
-  // context transition) of rows that reach T: Power BI tests p on T's ghost member too, as one of
-  // T's values; FILTER(VALUES(T[c]), p) alone does not (tpcdssf probe ri-ghost-filter-table).
+  // FILTER(VALUES(T[c]), p) and FILTER(CROSSJOIN(VALUES(T[c]), VALUES(U[d]), ..), p), p a measure's
+  // (filtered by the row: its context transition) of rows that reach T: Power BI tests p on T's
+  // ghost member too, as one of T's values (tpcdssf probe ri-ghost-filter-table).
   ghostCross(x) {
     let c = x.src;
     while (c?.k === 'shared') c = c.src;
-    if (c?.k !== 'cross' || c.srcs.length < 2 || hasCase(x.pred) || !ir.rowRefs(x.pred, x.row.id).size) return x.src;
+    if (hasCase(x.pred) || !ir.rowRefs(x.pred, x.row.id).size) return x.src;
+    // FILTER(VALUES(T[c]), p) alone too (tpcdssf probe ri-ghost-filter-table, asked of a model
+    // published again: its blank state).
+    const t1 = c?.k === 'distinct' ? c.src?.src?.table : null;
+    if (t1 && valuesOf(c, t1)) {
+      if (!this.ghostTables({}, { active: [{ table: t1 }] }).includes(t1) || !readsRowsOf(x.pred, this.reachesFn(t1, true))) return x.src;
+      const m = (this.ghostCrosses ??= new WeakMap());
+      if (!m.has(x)) { m.set(x, withGhost(c, t1)); ghostRows.add(x.row); }
+      return m.get(x);
+    }
+    if (c?.k !== 'cross' || c.srcs.length < 2) return x.src;
     const of = s => { while (s.k === 'shared' || s.k === 'withblank') s = s.src; return s.k === 'distinct' ? s.src?.src?.table : null; };
     const ts = c.srcs.map(of);
     if (new Set(ts.filter(Boolean)).size < 2) return x.src;
@@ -1384,11 +1394,12 @@ export class Lowerer {
     // The same aggregate (the same node: a measure an expression names more than once, a
     // calculation item's SELECTEDMEASURE in several items) for the same rows in scope: computed
     // once.
-    // At the top (no row around it, ROW's), COUNTROWS(FILTER(VALUES(T[c]), p)) and an iterator over
-    // T's key go over T's values alone (tpcdssf probe ri-ghost-filter-table: 1, not 2; TPC-DS SF1
-    // adv-mu-check-average-fixed-decimal-half-1: AVERAGEX(VALUES('store'[s_store_sk]), ..) of 12);
-    // MAXX(VALUES('date_dim'[d_moy]), ..) over the ghost too (tpcdssf fuzz2-0064).
-    if (scope.size || (x.fn !== 'countrows' && !this.overKey(x))) x = this.ghostIter(x);
+    // At the top (no row around it, ROW's), as in a row: over VALUES, ALL or DISTINCT of a column
+    // of T, MINX, MAXX and COUNTROWS(FILTER(.., p)) go over T's ghost member too; SUMX, AVERAGEX
+    // and COUNTX over T's key do not, over any other column they do (tpcdssf probes
+    // ri-ghost-top-matrix-measure, -calculate, -filtered; TPC-DS SF1
+    // adv-mu-check-average-fixed-decimal-half-1: AVERAGEX(VALUES('store'[s_store_sk]), ..) of 12).
+    if (scope.size || !['sum', 'avg', 'count'].includes(x.fn) || !this.overKey(x)) x = this.ghostIter(x);
     const memo = blk.memo ??= new Map(), seen = memo.get(x);
     const exact = this.exactSums > 0;
     if (seen && seen.scope === scope && seen.exact === exact) return seen.v;

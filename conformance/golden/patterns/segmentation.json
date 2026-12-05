@@ -2670,7 +2670,7 @@
   ]
  },
  "segmentation-cumulative-ranked-products": {
-  "hash": "e9118edc12cb59e5c8abbba258084c3cab73edc7",
+  "hash": "5c2727dc70719e4c1756f0bcfa738548d2a9568e",
   "columns": [
    "Subcategory[Subcategory]",
    "Product[Product]",
@@ -2682,28 +2682,28 @@
    [
     "Mountain Bikes",
     "Mountain Bike D",
-    272862.9299999999,
+    272862.93000000005,
     1,
     272862.93000000005
    ],
    [
     "Mountain Bikes",
     "Mountain Bike A",
-    272102.1700000001,
+    272102.17,
     2,
     544965.1000000001
    ],
    [
     "Mountain Bikes",
     "Mountain Bike C",
-    151397.31000000006,
+    151397.30999999994,
     3,
     696362.4099999999
    ],
    [
     "Mountain Bikes",
     "Mountain Bike B",
-    107566.92000000003,
+    107566.92,
     4,
     803929.3300000001
    ],
@@ -2717,42 +2717,42 @@
    [
     "Road Bikes",
     "Road Bike A",
-    81694.04000000002,
+    81694.03999999998,
     2,
     315735.72
    ],
    [
     "Road Bikes",
     "Road Bike C",
-    56141.79999999996,
+    56141.8,
     3,
     371877.51999999996
    ],
    [
     "Road Bikes",
     "Road Bike B",
-    54378.71,
+    54378.709999999985,
     4,
     426256.2299999999
    ],
    [
     "Touring Bikes",
     "Touring Bike C",
-    329366.5799999998,
+    329366.57999999996,
     1,
     329366.57999999996
    ],
    [
     "Touring Bikes",
     "Touring Bike A",
-    248896.58000000013,
+    248896.58000000002,
     2,
     578263.1599999999
    ],
    [
     "Touring Bikes",
     "Touring Bike B",
-    105393.15999999999,
+    105393.16,
     3,
     683656.3200000001
    ]

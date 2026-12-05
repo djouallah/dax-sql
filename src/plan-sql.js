@@ -411,13 +411,22 @@ export class PlanSql {
       }
       case 'union': return unionSql(r);
       case 'window': {
-        const part = r.part.length ? `PARTITION BY ${r.part.map(p => this.scalar(p, EMPTY)).join(', ')}` : '';
+        // A key the engine will not order a window by (DuckDB: one that may raise, error() being
+        // volatile to it): a column of the rows below, the window ordered by that column.
+        const below = [], key = sql => {
+          if (!this.d.windowKeyBelow?.(sql)) return sql;
+          const c = this.alias('w');
+          below.push(`${sql} AS ${c}`);
+          return c;
+        };
+        const part = r.part.length ? `PARTITION BY ${r.part.map(p => key(this.scalar(p, EMPTY))).join(', ')}` : '';
         const fns = r.fns.map(f => {
           const call = f.fn === 'sum' ? `SUM(${this.scalar(f.a[0], EMPTY)})` : { row_number: 'ROW_NUMBER()', rank: 'RANK()', dense_rank: 'DENSE_RANK()', count: 'COUNT(*)' }[f.fn];
-          const over = [part, this.d.windowOrder(f.order.map(o => this.term(o)))].filter(Boolean).join(' ');
+          const over = [part, this.d.windowOrder(f.order.map(o => this.term(o, key(this.scalar(o.expr, EMPTY)))))].filter(Boolean).join(' ');
           return `${call} OVER (${over}) AS ${cn(f.col)}`;
         });
-        return `SELECT *, ${fns.join(', ')} FROM ${read(r.src)}`;
+        if (!below.length) return `SELECT *, ${fns.join(', ')} FROM ${read(r.src)}`;
+        return `SELECT ${r.src.cols.map(cn).join(', ')}, ${fns.join(', ')} FROM (SELECT *, ${below.join(', ')} FROM ${read(r.src)}) AS ${this.alias('s')}`;
       }
       case 'series': {
         const g = this.alias('g');
@@ -442,8 +451,8 @@ export class PlanSql {
   }
 
   // An order term of a window.
-  term(o) {
-    const v = this.sortValue(this.scalar(o.expr, EMPTY), o.expr.t);
+  term(o, x = this.scalar(o.expr, EMPTY)) {
+    const v = this.sortValue(x, o.expr.t);
     if (o.mode === 'term') return orderTerm(this.d, v, o);
     if (o.mode === 'plain') return this.d.order(v, 'ASC', 'FIRST');
     return this.orderBy(v, o.desc);

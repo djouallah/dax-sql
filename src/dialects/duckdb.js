@@ -26,6 +26,9 @@ const enUsDate = last => `CASE WHEN regexp_full_match(dax_d, '[0-9]{1,2}/[0-9]{1
   ELSE COALESCE(TRY_CAST(dax_d AS TIMESTAMP), try_strptime(dax_d, [${EN_US_DATES.map(f => `'${f}'`).join(', ')}])${last}) END`;
 
 export class DuckDBDialect extends Dialect {
+  // DuckDB orders no window by a volatile expression, and error() is one (blind20261205-0019:
+  // TOPN by a currency value, its overflow check): such a key is computed below the window.
+  windowKeyBelow(sql) { return /\berror\(/.test(sql); }
   name = 'duckdb';
   // The plan's defined functions DuckDB has its own of (FORMAT's, UNICODE: unicode()).
   nativeFns = new Set(['format_number', 'format_date', 'dax_format_number', 'dax_format_date', 'unicode', 'exact', 'parse_datetime']);

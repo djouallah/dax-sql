@@ -107,7 +107,15 @@ function minMax(fn) {
       // compare equal, the one that is not blank (MAX(BLANK(), 0) is 0).
       const a = c.scalar(args[0], env), b = c.scalar(args[1], env), t = ir.unify([a.t, b.t]);
       const op = fn === 'max' ? 'gt' : 'lt';
-      return ir.kase([[ir.op(op, a, b), a], [ir.op(op, b, a), b]], ir.fn('coalesce', [a, b], t), t);
+      const pick = ir.kase([[ir.op(op, a, b), a], [ir.op(op, b, a), b]], ir.fn('coalesce', [a, b], t), t);
+      // A number and a date, neither blank: the number, the date its serial (patterns
+      // blind20261205-0004: MAX(a sum, a date) is 44788 where the date wins); a blank and a date: the date.
+      const date = x => x.t === 'datetime' || x.t === 'date';
+      if (!((date(a) && ir.isNum(b.t)) || (ir.isNum(a.t) && date(b)))) return pick;
+      const n = x => (date(x) ? ir.fn('date_serial', [x], 'double') : x);
+      const na = n(a), nb = n(b);
+      const both = ir.op('and', ir.op('not', ir.fn('isblank', [a], 'bool', { nn: true })), ir.op('not', ir.fn('isblank', [b], 'bool', { nn: true })));
+      return ir.kase([[both, ir.kase([[ir.op(op, na, nb), na]], nb, 'double')]], pick, 'variant');
     }
     return column(fn, same)(c, args, env);
   };

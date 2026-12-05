@@ -1,0 +1,12 @@
+// note: probe: at the top (ROW), iterators over VALUES of a key and of a column that is not one, by a measure: which go over the ghost (TPC-DS SF1 adv-mu-check-average-fixed-decimal-half-1: AVERAGEX over store's key does not; tpcdssf fuzz2-0064: MAXX over d_moy does)
+EVALUATE ROW(
+    "avg key", AVERAGEX(VALUES('store'[s_store_sk]), [Store Revenue]),
+    "avg state", AVERAGEX(VALUES('store'[s_state]), [Store Revenue]),
+    "min key", MINX(VALUES('store'[s_store_sk]), [Store Revenue]),
+    "min name", MINX(VALUES('store'[s_store_name]), [Store Revenue]),
+    "count key", COUNTROWS(FILTER(VALUES('store'[s_store_sk]), [Store Revenue] > 0)),
+    "count name", COUNTROWS(FILTER(VALUES('store'[s_store_name]), [Store Revenue] > 0)),
+    "max moy", MAXX(VALUES('date_dim'[d_moy]), [Store Net Profit]),
+    "min date", MINX(VALUES('date_dim'[d_date]), [Store Net Profit]),
+    "sum name", SUMX(VALUES('store'[s_store_name]), [Store Revenue]),
+    "sum key", SUMX(VALUES('store'[s_store_sk]), [Store Revenue]))

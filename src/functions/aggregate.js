@@ -46,6 +46,21 @@ function sample(fn, src, row, arg, x) {
 // SUMX(FILTER(t, t[x] >= outer[x]), t[y]) in a row of t itself (ADDCOLUMNS(t, ...)): the running
 // sum of y in t ordered by x descending, the rows tied with the row's x in (<= : ascending). One
 // window over t, read at the row's x, not every row of t against every other.
+// SUMX(WINDOW(1, ABS, 0, REL, rel, ORDERBY(...)), rel[c]) at one current row: the running sum of
+// c in the window's order, one window SUM over the numbered rows read at the current row, not each
+// row's prefix summed (quadratic: tpcds adv-r2-pareto-customers-80-window timed out at SF1). The
+// order is the numbering's, every column breaking ties: a row of its own (DAX refuses a relation
+// with duplicate rows), so the frame is the rows up to the current one.
+function windowRun(src, row, arg) {
+  const one = (x, v) => x?.k === 'lit' && x.v === v;
+  if (src.k !== 'window' || src.fn !== 'window' || !src.fromAbs || src.toAbs || !one(src.from, 1) || !one(src.to, 0)) return null;
+  if (src.unbound || src.parts.length || arg.k !== 'col' || arg.row !== row || typeof arg.ref !== 'number') return null;
+  if (src.match.length !== src.rel.cols.length || !ir.isNum(arg.t)) return null;
+  const t = arg.t === 'int' ? 'int' : arg.t === 'decimal' ? 'decimal' : 'double';
+  const runs = { ...src, fn: 'running', runArg: arg.ref, cols: [...src.cols.map(x => ({ ...x })), { name: 'run', lineage: null, t }] };
+  const r = ir.rowOf(runs, 'table');
+  return ir.agg('max', runs, r, ir.col(r, src.cols.length), t);
+}
 function runningSum(c, env, src, row, arg) {
   if (src.k !== 'filter' || arg.k !== 'col' || arg.row !== row || typeof arg.ref !== 'number') return null;
   const p = src.pred;
@@ -65,7 +80,7 @@ function runningSum(c, env, src, row, arg) {
 }
 const iterator = (fn, type) => (c, args, env) => {
   const { src, row, arg } = overTable(c, args, env);
-  if (fn === 'sum') { const run = runningSum(c, env, src, row, arg); if (run) return run; }
+  if (fn === 'sum') { const run = runningSum(c, env, src, row, arg) ?? windowRun(src, row, arg); if (run) return run; }
   // A sum of logicals is DAX's error (TRUE + TRUE is 2, but not SUMX of them).
   if (fn === 'sum' && arg.t === 'bool') throw semantic('The function SUMX cannot work with values of type Boolean');
   const x = sample(fn, src, row, arg, ir.agg(fn, src, row, arg, type(arg.t)));

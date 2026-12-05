@@ -915,7 +915,7 @@ export class Lowerer {
 
   // The relation's rows with their number in the partition (ties broken by every column), its
   // size, and their rank: { rel, own (the relation's columns), parts, rn, n, rank, drank }.
-  numbered(x, scope) {
+  numbered(x, scope, run = null) {
     const b = this.wrap(this.table(x.rel, scope));
     const s2 = withRow(scope, x.row, b.res);
     const base = b.outList();
@@ -932,9 +932,11 @@ export class Lowerer {
       { name: 'n', fn: 'count', order: [] },
       { name: 'rank', fn: 'rank', order: order.length ? order : ties },
       { name: 'drank', fn: 'dense_rank', order: order.length ? order : ties },
+      // (run: the index of a column summed from the first row to each, in the numbering's order.)
+      ...(run == null ? [] : [{ name: 'run', fn: 'sum', t: run.t, a: [own[run.i]], order: [...order, ...ties] }]),
     ]);
-    const [rn, cnt, rank, drank] = w.fns.map(f => P.ref(f.col));
-    return { rel: w, own, parts, rn, n: cnt, rank, drank };
+    const [rn, cnt, rank, drank, sum] = w.fns.map(f => P.ref(f.col));
+    return { rel: w, own, parts, rn, n: cnt, rank, drank, run: sum };
   }
 
   // The numbered rows that are the current row: its columns hold the outer values, and those
@@ -952,6 +954,15 @@ export class Lowerer {
   // INDEX, OFFSET, WINDOW: the rows at the position, the offset or within the window, in the
   // current row's partition.
   windowRows(x, scope) {
+    // A running sum at the current row (functions/aggregate.js windowRun): its row, the sum beside it.
+    if (x.fn === 'running') {
+      const r = this.numbered(x, scope, { i: x.runArg, t: x.cols.at(-1).t });
+      const b = new Block(this, r.rel, x.cols);
+      for (const m of x.match) b.where.push(P.same(r.own[m.i], this.scalar(m.val, scope, b)));
+      b.setOut(x.cols, [...r.own, r.run]);
+      b.open = false;
+      return b;
+    }
     const r = this.numbered(x, scope);
     let b, c = null;
     if (x.needCur) {

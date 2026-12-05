@@ -50,8 +50,7 @@ export class PostgresDialect extends Dialect {
   nullOf(t) { return this.type(t) ? `CAST(NULL AS ${this.type(t)})` : 'NULL'; }
 
   // A value is written where it is read, not bound in a subquery's row (which reads the outer
-  // row by its columns' names alone: pola-rs/polars#31067; a correlated subquery DataFusion does
-  // not unnest).
+  // row by its columns' names alone: a correlated subquery DataFusion does not unnest).
   bind(vals, body) { return body(...vals); }
 
   // An error that has the type of the branch it is in: a cast that fails, its text the message

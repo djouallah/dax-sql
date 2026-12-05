@@ -5,8 +5,8 @@
 // As postgres.js writes it, for Polars: WITH has no MATERIALIZED (a CTE is a lazy frame, computed
 // once where it is read); each relation a SELECT reads a CTE of its own (the suite in 111.6 s so,
 // 125.9 s nested); a blank-safe key is IS NOT DISTINCT FROM (as fast as = since
-// pola-rs/polars#31049); a value is written where it is read (a subquery's row reads the outer row
-// by its columns' names alone, which Polars does not find: pola-rs/polars#31067); a series whose
+// pola-rs/polars#31049); a value is bound in a row of its own, read by a derived table's
+// subquery (since pola-rs/polars#31067); a series whose
 // bounds are a row's reads them by scalar subqueries. What it writes differently:
 // - ROUND's places a constant; log10 is log10; a sum in no order (SUM takes no ORDER BY).
 // - A date is a TIMESTAMP at midnight, as a DAX date is a date and time (worker.py reads each
@@ -100,8 +100,7 @@ export class PolarsDialect extends PostgresDialect {
     return super.series(start, end, step, t);
   }
 
-  // A number as text, written in place (Polars reads no outer row in the derived table that binds
-  // it: tpcds fuzz3-0136, CONCATENATEX of prices).
+  // A number as text, General Number's digits (tpcds fuzz3-0136, CONCATENATEX of prices).
   text(sql, t) { return t === 'double' || t === 'decimal' ? generalNumber(sql, t, true) : super.text(sql, t); }
 
   // A quotient is a double, as DAX's is: Polars keeps a decimal's scale in a division by one (a

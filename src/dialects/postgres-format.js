@@ -41,9 +41,7 @@ const e14Polars = x => `printf('%.14e', CAST(${x} AS DOUBLE PRECISION))`;
 // --- numbers ---------------------------------------------------------------------------
 
 // A value as DAX's General Number writes it (15 significant digits, 1E+20 beyond them): C's
-// %.15g, upper case. For Polars (polars: true): its digits as e14Polars writes them, the value
-// written where it is read, not bound in
-// a row of its own (Polars reads no outer row in a derived table: pola-rs/polars#31067), and its
+// %.15g, upper case. For Polars (polars: true): its digits as e14Polars writes them, and its
 // trailing zeros trimmed as text (Polars has no trim_scale: the 15 digits as DECIMAL(38,18),
 // exactly, as the exponents -4 to 14 need).
 export function generalNumber(x, t, polars = false) {
@@ -53,7 +51,7 @@ export function generalNumber(x, t, polars = false) {
   const sci = `rtrim(rtrim(split_part(dax_ge, 'e', 1), '0'), '.') || 'E' || CASE WHEN ${ex} < 0 THEN '-' ELSE '+' END || lpad(CAST(abs(${ex}) AS TEXT), 2, '0')`;
   // (Polars computes a CASE's branches no row takes too: the cast sees only exponents -4 to 14.)
   const plain = polars ? `rtrim(rtrim(CAST(CAST(CASE WHEN ${ex} BETWEEN -4 AND 14 THEN dax_ge END AS DECIMAL(38,18)) AS TEXT), '0'), '.')` : `CAST(trim_scale(CAST(dax_ge AS NUMERIC)) AS TEXT)`;
-  return (polars ? (n, v, body) => body.replaceAll(n, `(${v})`) : bind)('dax_ge', (polars ? e14Polars : e14)(x), `CASE WHEN dax_ge IS NULL THEN NULL WHEN ${ex} < -4 OR ${ex} >= 15 THEN ${sci}
+  return bind('dax_ge', (polars ? e14Polars : e14)(x), `CASE WHEN dax_ge IS NULL THEN NULL WHEN ${ex} < -4 OR ${ex} >= 15 THEN ${sci}
     ELSE ${plain} END`);
 }
 

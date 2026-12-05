@@ -516,7 +516,10 @@ export class Lowerer {
       // grid-0278, promotion[p_cost] < 205.77).
       if (g === P.FALSE && !keyCol) g = this.realBlankPasses(f, D, T, state, scope);
     }
-    else if (keyCol) g = P.FALSE;
+    // The key's values: the ghost only in a table that tests a measure on it (FILTER(ALL(
+    // 'ship_mode'[sm_ship_mode_sk]), [Catalog Sales Quantity] > ..), TPC-DS SF1
+    // adv-r2-var-table-reused-ship-mode-filter).
+    else if (keyCol) g = ghostTable(f.src, T, keyCol, this.reachesFn(T, true)) === 'dynamic' ? this.ghostIn(f, T, scope) : P.FALSE;
     else {
       const t = ghostTable(f.src, T, keyCol, this.reachesFn(T, true));
       // A table of constants: the ghost is in it where a blank is (the filter's own test).
@@ -1313,7 +1316,7 @@ export class Lowerer {
         // same for every value and does not iterate the ghost (tpcdssf ri-ghost-filter-count).
         || !ir.rowRefs(f.pred, f.row.id).size) return x;
       const m = (this.ghostIters ??= new WeakMap());
-      if (!m.has(x)) m.set(x, { ...x, src: withGhost(x.src, t) });
+      if (!m.has(x)) { m.set(x, { ...x, src: withGhost(x.src, t) }); ghostRows.add(f.row); }
       return m.get(x);
     }
     if (!['min', 'max', 'sum', 'avg', 'count'].includes(x.fn) || !x.arg) return x;
@@ -2485,7 +2488,9 @@ function ghostTable(x, T, keyCol, reaches = null) {
   if (x.k === 'rows') return null;
   if (x.k === 'filter') {
     const s = ghostTable(x.src, T, keyCol);
-    if (s === true && reaches && !keyCol && valuesOf(x.src, T) && readsRowsOf(x.pred, reaches)) return 'dynamic';
+    // The key's values too: FILTER(ALL('ship_mode'[sm_ship_mode_sk]), [Catalog Sales Quantity] > ..)
+    // holds the ghost where it passes (TPC-DS SF1 adv-r2-var-table-reused-ship-mode-filter).
+    if (s === true && reaches && valuesOf(x.src, T) && readsRowsOf(x.pred, reaches)) return 'dynamic';
     return s === true && ghostTruth(x.pred, keyCol);
   }
   if (x.k === 'distinct' || x.k === 'project') return ghostTable(x.src, T, keyCol);
@@ -2516,7 +2521,7 @@ function valuesOf(x, T) {
 // Table x, FILTER(VALUES(T[c]), p), its VALUES with the ghost member (withblank, ghost).
 function withGhost(x, T) {
   if (x.k === 'shared') return withGhost(x.src, T);
-  if (x.k === 'filter') return { ...x, src: withGhost(x.src, T) };
+  if (x.k === 'filter') { ghostRows.add(x.row); return { ...x, src: withGhost(x.src, T) }; }
   if (valuesOf(x, T)) return { ...ir.withBlank(x, T, x.src.src.ctx), ghost: true };
   return x;
 }

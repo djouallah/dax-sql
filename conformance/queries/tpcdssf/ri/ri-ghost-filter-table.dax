@@ -1,0 +1,10 @@
+// note: probe: FILTER over VALUES and over a CROSSJOIN of VALUES, by a measure and by a plain SUM, as a table (the ghost member iterated or not)
+EVALUATE FILTER(VALUES('store'[s_state]), [Store Revenue] > 0)
+ORDER BY 'store'[s_state]
+EVALUATE FILTER(VALUES('store'[s_state]), SUM('store_sales'[ss_ext_sales_price]) > 0)
+ORDER BY 'store'[s_state]
+EVALUATE FILTER(CROSSJOIN(VALUES('store'[s_state]), VALUES('item'[i_category])), [Store Revenue] > 0)
+ORDER BY 'store'[s_state], 'item'[i_category]
+EVALUATE ADDCOLUMNS(FILTER(CROSSJOIN(VALUES('store'[s_state]), VALUES('item'[i_category])), [Store Revenue] > 0), "r", [Store Revenue])
+ORDER BY 'store'[s_state], 'item'[i_category]
+EVALUATE ROW("n", COUNTROWS(FILTER(CROSSJOIN(VALUES('store'[s_state]), VALUES('item'[i_category])), [Store Revenue] > 0)), "m", COUNTROWS(FILTER(VALUES('store'[s_state]), [Store Revenue] > 0)))

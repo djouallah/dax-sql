@@ -308,6 +308,41 @@
    ]
   ]
  },
+ "adv-r2-pareto-customers-80-window": {
+  "hash": "1e82b095aeda1c0dc76fa88087e4cb13de0fa2a8",
+  "columns": [
+   "store[s_state]",
+   "[Total]",
+   "[Pareto 80]",
+   "[Customers]"
+  ],
+  "rows": [
+   [
+    "GA",
+    false,
+    22,
+    40
+   ],
+   [
+    "TN",
+    false,
+    23,
+    40
+   ],
+   [
+    "TX",
+    false,
+    14,
+    29
+   ],
+   [
+    null,
+    true,
+    27,
+    40
+   ]
+  ]
+ },
  "adv-r2-running-quarter-name-partition-year": {
   "hash": "4f125f869ce02013ece5632277015d430170142b",
   "columns": [

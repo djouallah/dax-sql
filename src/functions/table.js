@@ -480,7 +480,16 @@ function setOp(k) {
     const cols = srcs[0].cols.map((col, i) => ({ ...col,
       t: k === 'union' ? ir.columnType(srcs.map(s => s.cols[i].t)) : col.t,
       lineage: k !== 'union' || srcs.every(s => s.cols[i].lineage === col.lineage) ? col.lineage : null }));
-    return { k, srcs, cols, base: k === 'union' ? null : srcs[0].base };
+    // A table whose column is of another type than the union's: converted, as DAX does (UNION(ROW("v",
+    // 1), ROW("v", "a")) is text: "1"), in the plan, not left to an engine's own union.
+    const conv = k !== 'union' ? srcs : srcs.map(s => {
+      const bad = s.cols.some((c, i) => c.t !== cols[i].t && c.t !== 'blank' && cols[i].t === 'string');
+      if (!bad) return s;
+      const row = ir.rowOf(s, 'table');
+      return ir.project(s, row, s.cols.map((c, i) => ({ name: c.name, lineage: c.lineage, t: cols[i].t === 'string' && c.t !== 'blank' ? 'string' : c.t,
+        expr: c.t !== cols[i].t && c.t !== 'blank' && cols[i].t === 'string' ? ir.fn('cast', [ir.col(row, i), ir.lit('string', 'string')], 'string', { strict: true }) : ir.col(row, i) })));
+    });
+    return { k, srcs: conv, cols, base: k === 'union' ? null : srcs[0].base };
   };
 }
 

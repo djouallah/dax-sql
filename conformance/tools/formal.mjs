@@ -337,6 +337,27 @@ for (const [model, qs] of byModel) {
       if (tab.rows.length) await db.con.run(`INSERT INTO ${q(entity)} (${tab.cols.map(q).join(', ')}) VALUES ${tab.rows.map(r => `(${r.map(lit).join(', ')})`).join(', ')}`);
     }
   };
+  // The columns DuckDB holds as dates (the model's data has no times there): an instance's values
+  // of them at midnight, as DuckDB would store them, for the evaluator too (a constant of the plan,
+  // dt"2024-01-01 12:00:00", is no value such a column can hold).
+  const dateCols = new Set();
+  if (db) for (const [t, c] of (await db.con.runAndReadAll("SELECT table_name, column_name FROM information_schema.columns WHERE data_type = 'DATE'")).getRowsJS()) dateCols.add(`${t}|${c}`.toLowerCase());
+  const asStored = inst => {
+    for (const t of bim.model.tables) {
+      const entity = t.partitions?.[0]?.source?.entityName, tab = inst.tables[t.name];
+      if (!entity || !tab) continue;
+      tab.cols.forEach((c, i) => {
+        if (!dateCols.has(`${entity}|${c}`.toLowerCase())) return;
+        for (const row of tab.rows) if (typeof row[i] === 'string') row[i] = `${row[i].slice(0, 10)} 00:00:00`;
+      });
+    }
+    return inst;
+  };
+  // A model none of whose columns DuckDB holds with times: the plan's datetime constants as dates
+  // (a key column of dates stays unique).
+  let timed = true;
+  if (db) timed = (await db.con.runAndReadAll("SELECT count(*) FROM information_schema.columns WHERE data_type LIKE 'TIMESTAMP%'")).getRowsJS()[0][0] > 0n;
+  const atMidnight = cs => (timed ? cs : { ...cs, datetime: [...new Set(cs.datetime.map(v => `${v.slice(0, 10)} 00:00:00`))] });
   const runSql = async sql => { try { return { rows: (await db.con.runAndReadAll(sql)).getRowsJS().map(r => r.map(value)) }; } catch (err) { return { error: err.message.split('\n')[0] }; } };
   const compilers = new Map();
   const compiler = roles => {
@@ -362,7 +383,7 @@ for (const [model, qs] of byModel) {
       unnested: () => compiler(q.roles).planSql(q.dax, { unnest: true }).sql }).map(([k, f]) => { try { return [k, { sql: f() }]; } catch { return [k, {}]; } })) : null;
     // Tables for this query: the model's, its values those of the type and the plan's constants.
     const lowered = Object.values(steps)[0]?.[0]?.[1];
-    const insts = instances(plain, INSTANCES, SEED + n, lowered ? constants(lowered) : {});
+    const insts = instances(plain, INSTANCES, SEED + n, lowered ? atMidnight(constants(lowered)) : {}).map(asStored);
     for (const [i, inst] of insts.entries()) {
       const data = `q#${i}`, cache = new Map();
       await ev.data(data, inst.tables);

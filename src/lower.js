@@ -1360,6 +1360,14 @@ export class Lowerer {
     return m.get(x);
   }
 
+  // Whether aggregate x iterates VALUES of a table's key column.
+  overKey(x) {
+    let v = x.src;
+    while (v?.k === 'shared') v = v.src;
+    const t = v?.k === 'distinct' ? v.src?.src?.table : null;
+    return !!t && v.cols.every(c => c.lineage?.table === t && this.model.oneSides(t).some(({ one }) => one === c.lineage));
+  }
+
   agg(x, scope, blk) {
     if (x.src.k === 'currentgroup') {
       if (!this.grouping) throw semantic('CURRENTGROUP() is only valid in an aggregate inside GROUPBY');
@@ -1376,9 +1384,11 @@ export class Lowerer {
     // The same aggregate (the same node: a measure an expression names more than once, a
     // calculation item's SELECTEDMEASURE in several items) for the same rows in scope: computed
     // once.
-    // At the top (no row around it, ROW's), FILTER(VALUES(T[c]), p) tests T's values alone
-    // (tpcdssf probe ri-ghost-filter-table: COUNTROWS of it 1, not 2).
-    if (x.fn !== 'countrows' || scope.size) x = this.ghostIter(x);
+    // At the top (no row around it, ROW's), COUNTROWS(FILTER(VALUES(T[c]), p)) and an iterator over
+    // T's key go over T's values alone (tpcdssf probe ri-ghost-filter-table: 1, not 2; TPC-DS SF1
+    // adv-mu-check-average-fixed-decimal-half-1: AVERAGEX(VALUES('store'[s_store_sk]), ..) of 12);
+    // MAXX(VALUES('date_dim'[d_moy]), ..) over the ghost too (tpcdssf fuzz2-0064).
+    if (scope.size || (x.fn !== 'countrows' && !this.overKey(x))) x = this.ghostIter(x);
     const memo = blk.memo ??= new Map(), seen = memo.get(x);
     const exact = this.exactSums > 0;
     if (seen && seen.scope === scope && seen.exact === exact) return seen.v;

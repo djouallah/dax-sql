@@ -133,7 +133,7 @@ function datesInPeriod(c, args, env) {
 }
 
 // DATEADD: each visible date moved. By months, quarters or years, the last day of a month whose
-// day before is visible too moves to the end of the moved month: all of February 2021 back a year
+// day before (or after) is visible too moves to the end of the moved month: all of February 2021 back a year
 // is all of February 2020, leap day included, but February 28 2021 alone is February 28 2020 alone
 // (Power BI's answers; the same for April 30 alone back a month, which is March 30).
 function dateAdd(c, args, env, ast) {
@@ -161,27 +161,21 @@ function dateAdd(c, args, env, ast) {
     // has them. Three at most (a month is 28 to 31 days): each a date of its own, not a range
     // over the column's dates (a join on a range, which an engine without a range join, Polars,
     // computes as every date against every end: tpcds fuzz3-0038, 2 to 3 s each at SF1).
+    // Or whose next day is: a range across the month's end moves as a range, and the days between
+    // its moved end and its next day's moved (the first of the month after the moved one) are the
+    // same rest of the moved month (Power BI, probe tpcds check-dateadd-month-end-gaps: February 28
+    // and March 1 2025 a year back hold February 29 2024, February 26 and 28 do not; TPC-DS SF1
+    // fuzz3-0149). One test: the day before is a visible date or two days before one.
     const erow = ir.rowOf(visible, 'table'), e = ir.col(erow, 0);
-    const ends = ir.filter(visible, erow, and(ir.op('eq', e, endOf(e, 'month')), { k: 'insub', e: [shift(e, -1, 'day')], src: visible, t: 'bool', nn: true }));
+    const brow = ir.rowOf(visible, 'table');
+    const twoBefore = ir.project(visible, brow, [{ name: col.name, expr: shift(ir.col(brow, 0), -2, 'day'), lineage: col, t: 'datetime' }]);
+    const near = { k: 'union', srcs: [visible, twoBefore], cols: [{ name: col.name, lineage: col, t: 'datetime' }], base: null };
+    const ends = ir.filter(visible, erow, and(ir.op('eq', e, endOf(e, 'month')), { k: 'insub', e: [shift(e, -1, 'day')], src: near, t: 'bool', nn: true }));
     for (const k of [1, 2, 3]) {
       const lrow = ir.rowOf(ends, 'table'), to = shift(ir.col(lrow, 0), n, unit), next = shift(to, k, 'day');
       const day = ir.project(ends, lrow, [{ name: col.name, expr: next, lineage: col, t: 'datetime' }, { name: 'end', expr: endOf(to, 'month'), lineage: null, t: 'datetime' }]);
       const drow = ir.rowOf(day, 'table'), dv = ir.col(drow, 0);
       const kept = ir.filter(day, drow, and(ir.op('le', dv, ir.col(drow, 1)), { k: 'insub', e: [dv], src: all, t: 'bool', nn: true }));
-      const krow = ir.rowOf(kept, 'table');
-      out.push(ir.project(kept, krow, [{ name: col.name, expr: ir.col(krow, 0), lineage: col, t: 'datetime' }]));
-    }
-    // A range across a month's end moves as a range: the end of a month whose next day is
-    // visible too reaches the days between its moved date and its next day's (Power BI, probe
-    // tpcds check-dateadd-month-end-gaps: February 28 and March 1 2025 a year back hold February
-    // 29 2024, February 26 and 28 do not; TPC-DS SF1 fuzz3-0149).
-    const xrow = ir.rowOf(visible, 'table'), xe = ir.col(xrow, 0);
-    const across = ir.filter(visible, xrow, and(ir.op('eq', xe, endOf(xe, 'month')), { k: 'insub', e: [shift(xe, 1, 'day')], src: visible, t: 'bool', nn: true }));
-    for (const k of [1, 2, 3]) {
-      const lrow = ir.rowOf(across, 'table'), le = ir.col(lrow, 0), next = shift(shift(le, n, unit), k, 'day');
-      const day = ir.project(across, lrow, [{ name: col.name, expr: next, lineage: col, t: 'datetime' }, { name: 'until', expr: shift(shift(le, 1, 'day'), n, unit), lineage: null, t: 'datetime' }]);
-      const drow = ir.rowOf(day, 'table'), dv = ir.col(drow, 0);
-      const kept = ir.filter(day, drow, and(ir.op('lt', dv, ir.col(drow, 1)), { k: 'insub', e: [dv], src: all, t: 'bool', nn: true }));
       const krow = ir.rowOf(kept, 'table');
       out.push(ir.project(kept, krow, [{ name: col.name, expr: ir.col(krow, 0), lineage: col, t: 'datetime' }]));
     }

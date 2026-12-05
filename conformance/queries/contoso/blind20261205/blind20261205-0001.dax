@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 50 276895728 blind20261205, number 1)
+EVALUATE ADDCOLUMNS(VALUES('Date'[Year]), "m0", TOTALYTD(LEN(CONCATENATEX(VALUES('Date'[Quarter]), 'Date'[Quarter], ",")), 'Date'[Date]), "m1", IF(COUNTROWS(FILTER(VALUES('Product'[Price]), MAX('Sales'[Amount]) > 1)) > 1, IF(ISINSCOPE('Category'[Category]), IF(SELECTEDVALUE('Date'[Month]) = 1, [Line Value], [Product Count]), CALCULATE([Sales YTD], ALLSELECTED('Date'[Year]))), MAX('Sales'[Qty])))

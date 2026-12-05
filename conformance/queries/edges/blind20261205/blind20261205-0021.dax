@@ -1,0 +1,3 @@
+// expect: error
+// note: a random query (conformance/tools/fuzz.mjs edges 50 276895728 blind20261205, number 21)
+EVALUATE SUMMARIZECOLUMNS('Date'[Month], 'Product'[Product], 'Date'[Quarter], "m0", SWITCH(TRUE(), [Quantity Or Zero] > 100, COUNTROWS(GENERATE(VALUES('Customer'[City]), TOPN(1, VALUES('Customer'[City]), MAX('Sales'[Quantity])))), COUNTROWS(UNION(VALUES('Customer'[Segment]), VALUES('Customer'[Segment]))) < 10, IF(ISBLANK([Sales YoY %]), 0, [Sales YoY %]), IF(ISBLANK([Avg Per Customer]), 0, MAX('Sales'[Quantity]))))

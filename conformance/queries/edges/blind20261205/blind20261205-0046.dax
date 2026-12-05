@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 50 276895728 blind20261205, number 46)
+EVALUATE SUMMARIZECOLUMNS('Country'[Country], 'Date'[Quarter], KEEPFILTERS(TREATAS({ "zz-none", "Flagship" }, 'StoreProfile'[Format])), "m0", IF(CALCULATE(IF(AND([Customers No Blank] > 10, NOT(ISBLANK([Customers]))), [Customers No Blank], COUNTROWS('Store')), FILTER(VALUES('StoreProfile'[Format]), SUMX(VALUES('Customer'[City]), [Total Cost]) > 1000)) > 1, MAX('Sales'[Unit Price]), AVERAGE('Sales'[Quantity])), "m1", [Share In Scope])

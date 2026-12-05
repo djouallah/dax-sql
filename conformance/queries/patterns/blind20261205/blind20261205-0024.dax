@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 50 276895728 blind20261205, number 24)
+EVALUATE SUMMARIZECOLUMNS('Time Intelligence'[Time Intelligence], 'Customer'[Country], "m0", IF([Sales ISO Week PY] > 100, [Cumulative Customers Distinct], TOTALYTD([Budget Amount], 'Date'[Date])))

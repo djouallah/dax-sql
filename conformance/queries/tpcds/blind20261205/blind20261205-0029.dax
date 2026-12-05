@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 50 276895728 blind20261205, number 29)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('customer_address'[ca_state]), VALUES('item'[i_class])), "m0", CALCULATE(MIN('catalog_sales'[cs_quantity]), NOT('store'[s_state] IN { "TN" }), PREVIOUSMONTH('date_dim'[d_date])))

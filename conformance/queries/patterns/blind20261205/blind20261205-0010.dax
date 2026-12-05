@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 50 276895728 blind20261205, number 10)
+EVALUATE ROW("m0", MIN('Sales'[Quantity]))

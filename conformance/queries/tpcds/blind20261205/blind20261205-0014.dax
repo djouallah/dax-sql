@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 50 276895728 blind20261205, number 14)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('customer_address'[ca_state]), VALUES('customer_demographics'[cd_education_status])), "m0", SUM('catalog_sales'[cs_ext_sales_price]))

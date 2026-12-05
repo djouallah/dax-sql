@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 50 276895728 blind20261205, number 22)
+EVALUATE SUMMARIZECOLUMNS("m0", VAR v = COALESCE(MAX([Store Net Profit], [Archive Files]), 0) RETURN v * 2 + TOTALYTD(COUNTROWS('item'), 'date_dim'[d_date]), "m1", MAX('store_sales'[ss_quantity]))

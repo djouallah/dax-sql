@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 50 276895728 blind20261205, number 39)
+EVALUATE ROW("m0", SWITCH(TRUE(), [Sales PY] > 1000, [Lines], TOTALYTD(DIVIDE([Avg Per Customer], CALCULATE([Sales Amount], ALL('Store'[Store]))), 'Date'[Date]) < 100, LEN(LEFT(UPPER(CONCATENATEX(VALUES('Customer'[City]), 'Customer'[City], "|", 'Customer'[City], ASC)), 6)), COALESCE(IF(SELECTEDVALUE('Country'[Country]) = "United States", COUNTROWS('Sales'), [Customers]), 0)))

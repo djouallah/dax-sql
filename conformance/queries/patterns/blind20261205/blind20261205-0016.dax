@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 50 276895728 blind20261205, number 16)
+EVALUATE TOPN(2, SUMMARIZECOLUMNS('Date'[Year], "m0", ROUND(COUNTROWS('Customer'), 1)), [m0], DESC)

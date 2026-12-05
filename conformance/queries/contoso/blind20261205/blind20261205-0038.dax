@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 50 276895728 blind20261205, number 38)
+EVALUATE SUMMARIZECOLUMNS('Product'[Color], "m0", COALESCE(MAX(SUM('Sales'[Qty]), DISTINCTCOUNT('Category'[Category])), 0), "m1", [Red Sales Kept])

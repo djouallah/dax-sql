@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 50 276895728 blind20261205, number 13)
+EVALUATE ADDCOLUMNS(VALUES('Product'[Product]), "m0", DIVIDE(IF(AND([Customers Recovered 90d] > 0, NOT(ISBLANK([Sales PY DateAdd]))), [Cumulative Customers Distinct], [Customers Repeat]), CALCULATE(COUNTROWS('Inventory'), DATESBETWEEN('Date'[Date], DATE(2023, 9, 10), DATE(2022, 11, 3)))))

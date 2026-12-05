@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 50 276895728 blind20261205, number 36)
+// roles: Retail
+EVALUATE TOPN(4, ADDCOLUMNS(VALUES('Region'[Region]), "m0", DIVIDE(DISTINCTCOUNT('Date'[Quarter]), CALCULATE(MAX('Target'[Target]), ALL('Product'[Brand])))), [m0], DESC, 'Region'[Region], ASC)

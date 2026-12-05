@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 50 276895728 blind20261205, number 20)
+EVALUATE TOPN(1, ADDCOLUMNS(VALUES('Date'[Day Name]), "m0", [Pareto 80 Customer Count]), [m0], DESC, 'Date'[Day Name], ASC)

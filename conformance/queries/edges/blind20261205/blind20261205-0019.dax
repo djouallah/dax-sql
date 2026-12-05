@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 50 276895728 blind20261205, number 19)
+EVALUATE ROW("m0", COUNTROWS(GENERATE(VALUES('Date'[Month]), TOPN(1, VALUES('Region'[Region]), IF(ISINSCOPE('Country'[Country]), [Quantity Or Zero], AVERAGE('Sales'[Discount]))))))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 50 276895728 blind20261205, number 7)
+EVALUATE SUMMARIZECOLUMNS('Date'[Month], 'Date'[Day Name], "m0", DIVIDE(CALCULATE([Sales PY SPLY], DATESBETWEEN('Date'[Date], DATE(2024, 2, 11), DATE(2024, 7, 31))), CALCULATE(IF(HASONEVALUE('Customer'[City]), SUM('Sales'[Net Price])), ALL('Product'[Color]))), "m1", IF(CALCULATE(AVERAGE('Inventory'[On Hand]), SAMEPERIODLASTYEAR('Date'[Date])) > 10, IF(ISBLANK(DISTINCTCOUNT('Customer'[Country])), 0, COUNTROWS('Inventory')), TOTALYTD(MAX('Sales'[Quantity]), 'Date'[Date])))

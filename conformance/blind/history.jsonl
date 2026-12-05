@@ -1,0 +1,4 @@
+{"date":"2026-12-05","family":"blind20261205","seed":276895728,"commit":"4f402cffab4185f8c8a90431984650a7b87a015f","model":"contoso","n":50,"match":49,"notMatch":1,"rejected":0,"noAnswer":0,"rate":98}
+{"date":"2026-12-05","family":"blind20261205","seed":276895728,"commit":"4f402cffab4185f8c8a90431984650a7b87a015f","model":"edges","n":50,"match":50,"notMatch":0,"rejected":1,"noAnswer":0,"rate":100}
+{"date":"2026-12-05","family":"blind20261205","seed":276895728,"commit":"4f402cffab4185f8c8a90431984650a7b87a015f","model":"patterns","n":50,"match":49,"notMatch":1,"rejected":0,"noAnswer":0,"rate":98}
+{"date":"2026-12-05","family":"blind20261205","seed":276895728,"commit":"4f402cffab4185f8c8a90431984650a7b87a015f","model":"tpcds","n":50,"match":50,"notMatch":0,"rejected":0,"noAnswer":0,"rate":100}

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 50 276895728 blind20261205, number 6)
+EVALUATE SUMMARIZE('Sales', 'Product'[Product], "m0", CALCULATE([Quantity Or Zero], REMOVEFILTERS('Country'), TREATAS({ "United States", "Côte d'Ivoire" }, 'Country'[Country])), "m1", CALCULATE(AVERAGE('Sales'[Quantity]), DATESBETWEEN('Date'[Date], DATE(2024, 3, 2), DATE(2024, 3, 18))))

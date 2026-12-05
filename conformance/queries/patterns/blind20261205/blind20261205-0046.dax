@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 50 276895728 blind20261205, number 46)
+EVALUATE SUMMARIZECOLUMNS('Customer'[Country], 'Date'[Quarter], KEEPFILTERS(TREATAS({ "zz-none", "Euro" }, 'Currency'[Currency])), "m0", IF(CALCULATE(IF(AND([Customer First Purchase] > 10, NOT(ISBLANK([Customers Repeat]))), [Customer Distinct Products], COUNTROWS('Customer')), FILTER(VALUES('Currency'[Currency]), SUMX(VALUES('Category'[Category]), [Sales Amount]) > 1000)) > 1, MAX('Sales'[Net Price]), AVERAGE('Sales'[Quantity])), "m1", [Context Pct Of Parent])

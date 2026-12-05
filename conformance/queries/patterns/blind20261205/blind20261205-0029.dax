@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 50 276895728 blind20261205, number 29)
+EVALUATE SUMMARIZECOLUMNS('Date'[Month], "m0", CALCULATE(COUNTROWS(CROSSJOIN(VALUES('Product'[Brand]), VALUES('Date'[Quarter]))), REMOVEFILTERS('Category'), FILTER(VALUES('Date'[Year]), IF(ISBLANK([Visual Metric Value]), 0, DISTINCTCOUNT('Product'[Brand])) > 10)))

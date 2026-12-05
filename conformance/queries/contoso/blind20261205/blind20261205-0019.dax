@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 50 276895728 blind20261205, number 19)
+EVALUATE ROW("m0", COUNTROWS(GENERATE(VALUES('Date'[Year]), TOPN(1, VALUES('Customer'[City]), IF(ISINSCOPE('Customer'[Customer]), [Customers], AVERAGE('Sales'[Amount]))))))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 50 276895728 blind20261205, number 30)
+EVALUATE ROW("m0", CALCULATE(CALCULATE([Store Revenue YoY], ALLEXCEPT('item', 'item'[i_color])), KEEPFILTERS('item'[i_category] IN { "Children", "Electronics", "Music" })), "m1", LEN(CONCATENATEX(VALUES('item'[i_class]), 'item'[i_class], ",")), "m2", ABS([Catalog Sales Same Period LY]))

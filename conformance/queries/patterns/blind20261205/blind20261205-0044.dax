@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 50 276895728 blind20261205, number 44)
+EVALUATE SUMMARIZECOLUMNS('Employee'[Title], "m0", CALCULATE(ROUND(CALCULATE(COUNTROWS('Sales'), DATESBETWEEN('Date'[Date], DATE(2023, 7, 13), DATE(2022, 3, 19))), 1), ALLSELECTED('Date'[Quarter])), "m1", CALCULATE([Budget at Valid Grain], PREVIOUSMONTH('Date'[Date])), "m2", CALCULATE(AVERAGE('Budget'[Budget]), ALLSELECTED('Customer'[Gender])))

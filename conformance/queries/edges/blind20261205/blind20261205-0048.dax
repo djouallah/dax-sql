@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 50 276895728 blind20261205, number 48)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Date'[Month]), VALUES('Date'[Year])), "m0", SUMX(VALUES('Customer'[Segment]), IF(HASONEVALUE('Date'[Year]), [Total Weight])))

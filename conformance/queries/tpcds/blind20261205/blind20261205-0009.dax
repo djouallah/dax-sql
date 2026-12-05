@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 50 276895728 blind20261205, number 9)
+EVALUATE ROW("m0", TOTALYTD([Store Net Profit], 'date_dim'[d_date]))

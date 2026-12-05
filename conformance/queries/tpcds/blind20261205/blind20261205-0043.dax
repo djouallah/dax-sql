@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 50 276895728 blind20261205, number 43)
+EVALUATE SUMMARIZECOLUMNS("m0", VAR v = ABS([Store Net Profit]) RETURN v * 2 + LEN(LEFT(UPPER(CONCATENATEX(VALUES('customer_demographics'[cd_marital_status]), 'customer_demographics'[cd_marital_status], "|", 'customer_demographics'[cd_marital_status], ASC)), 3)), "m1", IF(SELECTEDVALUE('customer_demographics'[cd_education_status]) = "zz-none", AVERAGE('catalog_sales'[cs_ext_sales_price]), VAR v = [Catalog Revenue] RETURN v * 2 + AVERAGE('store_sales'[ss_quantity])))

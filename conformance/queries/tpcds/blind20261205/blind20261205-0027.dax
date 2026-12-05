@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 50 276895728 blind20261205, number 27)
+EVALUATE ROW("m0", IF(ISINSCOPE('promotion'[p_promo_name]), [Archive Source Rows], [Catalog Revenue]), "m1", IF(AND([Archive Files] > 0, NOT(ISBLANK(DISTINCTCOUNT('customer_address'[ca_state])))), [Store Net Profit], [Catalog Revenue]), "m2", MINX(VALUES('date_dim'[d_year]), SUM('catalog_sales'[cs_quantity])))

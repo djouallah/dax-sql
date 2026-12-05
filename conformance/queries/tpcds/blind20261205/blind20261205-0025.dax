@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 50 276895728 blind20261205, number 25)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('item'[i_class], 'item'[i_category], "m0", [Archive Files], "m1", [Store Distinct Customers]), PARALLELPERIOD('date_dim'[d_date], 1, YEAR))

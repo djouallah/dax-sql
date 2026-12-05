@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 50 276895728 blind20261205, number 33)
+EVALUATE ROW("m0", CALCULATE([Visual Moving Avg 3M], DATESINPERIOD('Date'[Date], DATE(2022, 4, 26), -12, QUARTER)), "m1", LEN(CONCATENATEX(VALUES('Date'[Year]), 'Date'[Year], ",")))

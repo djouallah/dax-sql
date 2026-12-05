@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 50 276895728 blind20261205, number 13)
+EVALUATE ADDCOLUMNS(VALUES('Product'[Product]), "m0", DIVIDE(IF(AND([Customers] > 0, NOT(ISBLANK([Unshipped Lines]))), [Lines], [Customers No Blank]), CALCULATE(COUNTROWS('Customer'), DATESBETWEEN('Date'[Date], DATE(2024, 2, 16), DATE(2023, 7, 24)))))

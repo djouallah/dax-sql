@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 50 276895728 blind20261205, number 25)
+EVALUATE TOPN(3, SUMMARIZECOLUMNS('Date'[Month], "m0", LEN(LEFT(UPPER(CONCATENATEX(VALUES('Country'[Country]), 'Country'[Country], "|", 'Country'[Country], ASC)), 3))), [m0], DESC)

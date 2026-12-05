@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 50 276895728 blind20261205, number 41)
+EVALUATE TOPN(4, SUMMARIZECOLUMNS('customer_demographics'[cd_education_status], "m0", [Catalog Sales Same Period LY]), [m0], DESC)

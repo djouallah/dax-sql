@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 50 276895728 blind20261205, number 43)
+// roles: Paris
+EVALUATE SUMMARIZECOLUMNS('Scale'[Scale], 'Customer'[Customer], "m0", SUM('Sales'[Qty]))

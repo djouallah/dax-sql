@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 50 276895728 blind20261205, number 35)
+EVALUATE SUMMARIZECOLUMNS(FILTER(ALL('store'[s_city]), 'store'[s_city] <> "Midway"), FILTER(VALUES('promotion'[p_promo_name]), 'promotion'[p_promo_name] IN { "bar", "ese" }), "m0", LEN(LEFT(UPPER(CONCATENATEX(VALUES('date_dim'[d_moy]), 'date_dim'[d_moy], "|", 'date_dim'[d_moy], ASC)), 1)), "m1", LEN(LEFT(UPPER(CONCATENATEX(VALUES('date_dim'[d_year]), 'date_dim'[d_year], "|", 'date_dim'[d_year], ASC)), 2)))

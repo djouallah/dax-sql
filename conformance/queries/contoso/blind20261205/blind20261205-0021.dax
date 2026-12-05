@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 50 276895728 blind20261205, number 21)
+EVALUATE SUMMARIZECOLUMNS('Date'[Month], 'Product'[Name], 'Date'[Year], "m0", SWITCH(TRUE(), [Customers] > 100, COUNTROWS(GENERATE(VALUES('Product'[Price]), TOPN(1, VALUES('Category'[Category]), MAX('Sales'[Qty])))), COUNTROWS(UNION(VALUES('Product'[Price]), VALUES('Product'[Price]))) < 10, IF(ISBLANK([Best Customer Sales]), 0, [Best Customer Sales]), IF(ISBLANK([Line Value]), 0, MAX('Sales'[Qty]))))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 50 276895728 blind20261205, number 49)
+EVALUATE SUMMARIZECOLUMNS('Time Intelligence'[Time Intelligence], 'Product'[Color], "m0", MAXX(VALUES('Date'[Year]), DISTINCTCOUNT('Subcategory'[Subcategory])))

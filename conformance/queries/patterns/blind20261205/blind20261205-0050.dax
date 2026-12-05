@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 50 276895728 blind20261205, number 50)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Date'[Day Name]), VALUES('Category'[Category])), "m0", IF(HASONEVALUE('Date'[Quarter]), TOTALYTD([Sales without Account Bridge], 'Date'[Date])))

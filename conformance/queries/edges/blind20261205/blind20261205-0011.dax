@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 50 276895728 blind20261205, number 11)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Date'[Weekend], 'Customer'[City], "m0", IF(ISINSCOPE('Date'[Year]), IF(ISINSCOPE('Customer'[Segment]), [Margin %], AVERAGE('Target'[Target])), DISTINCTCOUNT('Date'[Quarter])), "m1", [Margin %]), REMOVEFILTERS('Store'))

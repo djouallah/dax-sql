@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 50 276895728 blind20261205, number 20)
+EVALUATE TOPN(1, ADDCOLUMNS(VALUES('Date'[Month]), "m0", [Quantity Or Zero]), [m0], DESC, 'Date'[Month], ASC)

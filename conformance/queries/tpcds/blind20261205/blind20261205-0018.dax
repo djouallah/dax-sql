@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 50 276895728 blind20261205, number 18)
+EVALUATE SUMMARIZE('store_sales', 'customer_demographics'[cd_education_status], "m0", ROUND(MIN('catalog_sales'[cs_ext_sales_price]), 2))

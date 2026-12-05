@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 50 276895728 blind20261205, number 45)
+EVALUATE SUMMARIZECOLUMNS('store'[s_state], 'store'[s_store_name], 'customer_address'[ca_state], KEEPFILTERS(TREATAS({ "eing" }, 'promotion'[p_promo_name])), "m0", IF(SELECTEDVALUE('date_dim'[d_moy]) = 2, TOTALYTD(MIN('store_sales'[ss_net_profit]), 'date_dim'[d_date]), IF(OR(MIN('catalog_sales'[cs_ext_sales_price]) > 1, NOT(ISBLANK(MAX('catalog_sales'[cs_quantity])))), COUNTROWS('store'), DISTINCTCOUNT('date_dim'[d_year]))))

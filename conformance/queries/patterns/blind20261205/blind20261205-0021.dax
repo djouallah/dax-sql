@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 50 276895728 blind20261205, number 21)
+EVALUATE SUMMARIZECOLUMNS('Date'[Day Name], 'Product'[Product], 'Date'[Month], "m0", SWITCH(TRUE(), [Category Rank By Metric] > 100, COUNTROWS(GENERATE(VALUES('Category'[Category]), TOPN(1, VALUES('Customer'[City]), MAX('Sales'[Quantity])))), COUNTROWS(UNION(VALUES('Subcategory'[Subcategory]), VALUES('Subcategory'[Subcategory]))) < 10, IF(ISBLANK([Sales via Account Iteration]), 0, [List Price Amount Related]), IF(ISBLANK([Visual Level Label]), 0, MAX('Sales'[Quantity]))))

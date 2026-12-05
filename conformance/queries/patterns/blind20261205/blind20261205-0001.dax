@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 50 276895728 blind20261205, number 1)
+EVALUATE ADDCOLUMNS(VALUES('Date'[Month]), "m0", TOTALYTD(LEN(CONCATENATEX(VALUES('Currency'[Currency]), 'Currency'[Currency], ",")), 'Date'[Date]), "m1", IF(COUNTROWS(FILTER(VALUES('Subcategory'[Subcategory]), MAX('Inventory'[On Hand]) > 1)) > 1, IF(ISINSCOPE('Customer'[City]), IF(SELECTEDVALUE('Date'[Day Name]) = "Friday", [Visual Category Rank], [Margin]), CALCULATE([Sales PM DateAdd], ALLSELECTED('Date'[Month]))), MAX('Sales'[Net Price])))

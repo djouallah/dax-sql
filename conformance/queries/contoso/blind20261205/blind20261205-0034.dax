@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 50 276895728 blind20261205, number 34)
+EVALUATE TOPN(3, ADDCOLUMNS(VALUES('Customer'[Customer]), "m0", [Sales PY]), [m0], DESC, 'Customer'[Customer], ASC)

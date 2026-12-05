@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 50 276895728 blind20261205, number 23)
+EVALUATE TOPN(5, ADDCOLUMNS(VALUES('store'[s_city]), "m0", (MIN('catalog_sales'[cs_net_profit]) - MAX('store_sales'[ss_quantity]))), [m0], DESC, 'store'[s_city], ASC)

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 50 276895728 blind20261205, number 10)
+EVALUATE ADDCOLUMNS(VALUES('date_dim'[d_qoy]), "m0", [Catalog Sales YoY])

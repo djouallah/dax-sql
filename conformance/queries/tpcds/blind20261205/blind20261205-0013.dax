@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 50 276895728 blind20261205, number 13)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('store'[s_state], "m0", ROUND([Archive Source Rows], 0), "m1", AVERAGEX(VALUES('item'[i_brand]), MAX('catalog_sales'[cs_net_profit]))), KEEPFILTERS('store'[s_store_name] = "able"))

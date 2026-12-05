@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 50 276895728 blind20261205, number 12)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('store'[s_store_name], 'customer_demographics'[cd_education_status], "m0", MIN('catalog_sales'[cs_ext_sales_price]), "m1", IF(SELECTEDVALUE('customer_demographics'[cd_marital_status]) = "M", SUMX(SUMMARIZE('store_sales', 'item'[i_brand]), [Store Revenue YoY]), [Store Revenue YTD])), NOT('promotion'[p_promo_name] IN { "barought" }))

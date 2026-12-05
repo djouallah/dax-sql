@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 50 276895728 blind20261205, number 16)
+EVALUATE SUMMARIZECOLUMNS('item'[i_category], 'customer_demographics'[cd_education_status], "m0", MAX('store_sales'[ss_net_profit]), "m1", ROUND(IF(ISINSCOPE('date_dim'[d_year]), [Store Revenue], [Store Distinct Customers]), 1), "m2", CALCULATE(IF(MAX('catalog_sales'[cs_quantity]) > 0, [Catalog Sales YoY], AVERAGE('store_sales'[ss_quantity])), FILTER(ALL('store'[s_store_name]), 'store'[s_store_name] <> "cally")))

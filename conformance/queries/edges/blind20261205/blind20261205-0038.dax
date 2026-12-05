@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 50 276895728 blind20261205, number 38)
+EVALUATE SUMMARIZECOLUMNS('Product'[Brand], "m0", COALESCE(MAX(SUM('Sales'[Quantity]), DISTINCTCOUNT('Store'[Store])), 0), "m1", [Customers No Blank])

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 50 276895728 blind20261205, number 15)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('store'[s_store_name]), VALUES('item'[i_current_price])), "m0", ROUND(IF(SELECTEDVALUE('store'[s_state]) = "TN", CALCULATE(AVERAGE('store_sales'[ss_ext_sales_price]), INDEX(2, ALL('item'[i_class]), ORDERBY('item'[i_class], ASC))), IF(OR([Store Revenue Same Period LY] > 1000, NOT(ISBLANK(MIN('store_sales'[ss_ext_sales_price])))), [Catalog Sales Quantity], [Archive Source Rows])), 1))

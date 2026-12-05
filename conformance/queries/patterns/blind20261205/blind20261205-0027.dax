@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 50 276895728 blind20261205, number 27)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Product'[Product]), VALUES('Employee'[Title])), "m0", AVERAGE('Budget'[Budget]))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 50 276895728 blind20261205, number 4)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('store'[s_state], "m0", [Catalog Revenue], "m1", ROUND(SUM('store_sales'[ss_net_profit]), 2)), NOT('item'[i_category] IN { "Home", "Children" }))

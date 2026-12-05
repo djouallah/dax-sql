@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 50 276895728 blind20261205, number 28)
+EVALUATE SUMMARIZECOLUMNS('Customer'[Country], 'Product'[Color], "m0", CALCULATE([Visual Moving Avg 3M], FILTER(VALUES('Date'[Day Name]), DIVIDE(DISTINCTCOUNT('Customer'[Gender]), CALCULATE(MIN('Inventory'[On Hand]), ALL('Product'[Brand]))) > 100)))

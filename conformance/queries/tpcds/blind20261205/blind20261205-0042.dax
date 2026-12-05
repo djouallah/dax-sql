@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 50 276895728 blind20261205, number 42)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('date_dim'[d_year]), VALUES('item'[i_category])), "m0", [Archive Source Rows])

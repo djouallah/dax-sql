@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 50 276895728 blind20261205, number 35)
+EVALUATE ROW("m0", COUNTROWS('Product'), "m1", ([Accounts with Sales Bridge] + ([Customers with Sales Relationship] - AVERAGE('Sales'[Quantity]))))

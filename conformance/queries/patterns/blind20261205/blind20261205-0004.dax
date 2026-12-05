@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 50 276895728 blind20261205, number 4)
+// roles: Bikes
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Customer'[City]), VALUES('Date'[Date])), "m0", IF(CALCULATE([List Price Amount Related], FILTER(ALL('Customer'[Country]), 'Customer'[Country] <> "Germany"), DATESINPERIOD('Date'[Date], DATE(2024, 10, 21), -1, QUARTER)) > 10, MAX([Cumulative Sales Delivered], [Customer First Purchase]), DIVIDE([Sales Fiscal YTD], CALCULATE(COUNTROWS('Product'), ALL('Date'[Day Name])))))

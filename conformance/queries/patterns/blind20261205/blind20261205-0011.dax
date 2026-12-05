@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 50 276895728 blind20261205, number 11)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Employee'[Title], 'Category'[Category], "m0", IF(ISINSCOPE('Date'[Year]), IF(ISINSCOPE('Subcategory'[Subcategory]), [Segment Customer Count AOV], AVERAGE('Budget'[Budget])), DISTINCTCOUNT('Date'[Month])), "m1", [Segment Customer Sales Fixed]), REMOVEFILTERS('Category'))

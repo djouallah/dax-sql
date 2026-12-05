@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 50 276895728 blind20261205, number 1)
+EVALUATE ADDCOLUMNS(VALUES('Date'[Quarter]), "m0", TOTALYTD(LEN(CONCATENATEX(VALUES('StoreProfile'[Format]), 'StoreProfile'[Format], ",")), 'Date'[Date]), "m1", IF(COUNTROWS(FILTER(VALUES('Customer'[Segment]), MAX('Sales'[Discount]) > 1)) > 1, IF(ISINSCOPE('Customer'[City]), IF(SELECTEDVALUE('Date'[Month]) = 1, [Avg Per Customer], [Total Cost]), CALCULATE([Shipped Amount], ALLSELECTED('Date'[Quarter]))), MAX('Sales'[Unit Price])))

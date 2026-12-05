@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 50 276895728 blind20261205, number 39)
+EVALUATE ROW("m0", SWITCH(TRUE(), [Big Orders] > 1000, [All Sales], TOTALYTD(DIVIDE([Line Value], CALCULATE([Avg Price], ALL('Category'[Category]))), 'Date'[Date]) < 100, LEN(LEFT(UPPER(CONCATENATEX(VALUES('Product'[Price]), 'Product'[Price], "|", 'Product'[Price], ASC)), 6)), COALESCE(IF(SELECTEDVALUE('Customer'[Customer]) = "Erin", COUNTROWS('Sales'), [Red Sales]), 0)))

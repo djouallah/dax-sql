@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 50 276895728 blind20261205, number 15)
+EVALUATE ADDCOLUMNS(VALUES('Subcategory'[Subcategory]), "m0", MIN('Inventory'[On Hand]), "m1", DISTINCTCOUNT('Product'[Color]))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 50 276895728 blind20261205, number 37)
+EVALUATE SUMMARIZECOLUMNS('item'[i_brand], 'item'[i_category], 'store'[s_store_name], "m0", CALCULATE(MAX('store_sales'[ss_ext_sales_price]), ALLSELECTED('store'[s_store_name])), "m1", ABS(MAX('store_sales'[ss_net_profit])))

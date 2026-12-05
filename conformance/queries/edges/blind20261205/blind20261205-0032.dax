@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 50 276895728 blind20261205, number 32)
+EVALUATE ADDCOLUMNS(VALUES('Product'[Brand]), "m0", IF(HASONEVALUE('Product'[Brand]), RANKX(ALL('Customer'[Segment]), [Lines])))

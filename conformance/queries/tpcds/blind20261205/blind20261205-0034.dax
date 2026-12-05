@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 50 276895728 blind20261205, number 34)
+EVALUATE SUMMARIZECOLUMNS('customer_address'[ca_state], 'ship_mode'[sm_type], 'item'[i_category], "m0", MAX(CALCULATE([Catalog Sales Quantity], NOT('date_dim'[d_moy] IN { 4, 8 }), TREATAS({ "olive" }, 'item'[i_color])), [Catalog Revenue]))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 50 276895728 blind20261205, number 49)
+EVALUATE SUMMARIZECOLUMNS('Time Calc'[Time Calc], 'Product'[Name], "m0", MAXX(VALUES('Customer'[City]), DISTINCTCOUNT('Product'[Price])))

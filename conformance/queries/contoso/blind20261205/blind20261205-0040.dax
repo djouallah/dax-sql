@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 50 276895728 blind20261205, number 40)
+// roles: Paris
+EVALUATE SUMMARIZECOLUMNS('Customer'[Customer], "m0", IF(ISBLANK(IF(HASONEVALUE('Date'[Month]), MIN('Sales'[Amount]))), 0, AVERAGEX(VALUES('Product'[Name]), MAX('Sales'[Amount]))), "m1", CALCULATE(COUNTROWS(FILTER(VALUES('Category'[Category]), IF(HASONEVALUE('Date'[Year]), DISTINCTCOUNT('Date'[Quarter])) > 100)), ALLSELECTED('Customer'[Customer])))

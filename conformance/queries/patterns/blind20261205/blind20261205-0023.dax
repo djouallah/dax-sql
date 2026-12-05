@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 50 276895728 blind20261205, number 23)
+EVALUATE TOPN(2, SUMMARIZECOLUMNS('Customer'[Gender], "m0", CALCULATE(DISTINCTCOUNT('Category'[Category]), DATESINPERIOD('Date'[Date], DATE(2024, 8, 15), -6, YEAR), ALLSELECTED('Product'[Product]))), [m0], ASC)

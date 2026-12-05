@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 50 276895728 blind20261205, number 26)
+EVALUATE TOPN(4, SUMMARIZECOLUMNS('Category'[Category], "m0", IF(HASONEVALUE('Date'[Month]), [Avg Price])), [m0], DESC)

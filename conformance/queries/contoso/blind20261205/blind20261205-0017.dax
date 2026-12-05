@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 50 276895728 blind20261205, number 17)
+EVALUATE TOPN(3, SUMMARIZECOLUMNS('Product'[Color], "m0", IF([Quantity] > 1, MAX('Sales'[Amount]), [Products Sold])), [m0], ASC)

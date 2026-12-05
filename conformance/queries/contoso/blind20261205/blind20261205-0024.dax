@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 50 276895728 blind20261205, number 24)
+EVALUATE SUMMARIZECOLUMNS('Scale'[Scale], 'Category'[Category], "m0", IF([Sales by Ship Date] > 100, [All Sales], TOTALYTD([Return Rate], 'Date'[Date])))

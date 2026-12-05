@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 50 276895728 blind20261205, number 3)
+// roles: Retail
+EVALUATE ROW("m0", RANKX(ALL('Customer'[City]), [Sales vs Target]), "m1", COUNTROWS(GENERATE(VALUES('Date'[Weekend]), TOPN(1, VALUES('Date'[Year]), DISTINCTCOUNT('Country'[Country])))))

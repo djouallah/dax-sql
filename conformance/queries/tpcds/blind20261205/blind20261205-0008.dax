@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 50 276895728 blind20261205, number 8)
+EVALUATE SUMMARIZECOLUMNS('ship_mode'[sm_type], 'customer_address'[ca_state], "m0", SUM('store_sales'[ss_ext_sales_price]), "m1", [Store Profit % by Item Category], "m2", IF(AND(CALCULATE(DISTINCTCOUNT('customer_demographics'[cd_education_status]), ALLSELECTED('customer_address'[ca_state])) > 0, NOT(ISBLANK(COALESCE(MIN('catalog_sales'[cs_quantity]), 0)))), AVERAGE('catalog_sales'[cs_net_profit]), DISTINCTCOUNT('date_dim'[d_year])))

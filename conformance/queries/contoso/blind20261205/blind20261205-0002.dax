@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 50 276895728 blind20261205, number 2)
+EVALUATE ROW("m0", CALCULATE(((SUM('Sales'[Qty]) - [Line Value]) - (MAX('Sales'[Qty]) * MIN('Sales'[Amount]))), USERELATIONSHIP('Sales'[ShipDate], 'Date'[Date])), "m1", ROUND(CALCULATE(ROUND([Sales Amount], 1), INDEX(-1, ALL('Customer'[Customer]), ORDERBY('Customer'[Customer], ASC))), 1))

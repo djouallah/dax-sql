@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 50 276895728 blind20261205, number 30)
+EVALUATE TOPN(4, SUMMARIZECOLUMNS('Date'[Year], "m0", MAXX(VALUES('Customer'[City]), MAX('Returns'[ReturnQty]))), [m0], ASC)

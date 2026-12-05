@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 50 276895728 blind20261205, number 11)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Date'[Quarter], 'Category'[Category], "m0", IF(ISINSCOPE('Customer'[City]), IF(ISINSCOPE('Product'[Price]), [Quantity], AVERAGE('Returns'[ReturnQty])), DISTINCTCOUNT('Date'[Year])), "m1", [Quantity]), REMOVEFILTERS('Customer'))

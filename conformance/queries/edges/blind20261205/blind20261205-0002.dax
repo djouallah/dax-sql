@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 50 276895728 blind20261205, number 2)
+EVALUATE ROW("m0", CALCULATE(((SUM('Sales'[Quantity]) - [Avg Per Customer]) - (MAX('Sales'[Quantity]) * MIN('Sales'[Unit Price]))), USERELATIONSHIP('Sales'[Ship Date], 'Date'[Date])), "m1", ROUND(CALCULATE(ROUND([Margin], 1), INDEX(-1, ALL('Country'[Country]), ORDERBY('Country'[Country], ASC))), 1))

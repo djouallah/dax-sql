@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 50 276895728 blind20261205, number 46)
+EVALUATE SUMMARIZECOLUMNS('Customer'[Customer], 'Date'[Year], KEEPFILTERS(TREATAS({ -1, 2 }, 'Date'[Quarter])), "m0", IF(CALCULATE(IF(AND([Red Sales Kept] > 10, NOT(ISBLANK([Red Sales]))), [Red Sales Kept], COUNTROWS('Product')), FILTER(VALUES('Date'[Quarter]), SUMX(VALUES('Category'[Category]), [Product Count]) > 1000)) > 1, MAX('Sales'[Amount]), AVERAGE('Sales'[Qty])), "m1", [Products Sold])

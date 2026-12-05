@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 50 276895728 blind20261205, number 44)
+EVALUATE SUMMARIZECOLUMNS('Date'[Weekend], "m0", CALCULATE(ROUND(CALCULATE(COUNTROWS('Sales'), DATESBETWEEN('Date'[Date], DATE(2024, 1, 8), DATE(2023, 2, 21))), 1), ALLSELECTED('Date'[Year])), "m1", CALCULATE([Target Amount], PREVIOUSMONTH('Date'[Date])), "m2", CALCULATE(AVERAGE('Target'[Target]), ALLSELECTED('Region'[Region])))

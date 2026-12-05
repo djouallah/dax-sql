@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 50 276895728 blind20261205, number 19)
+EVALUATE ROW("m0", COUNTROWS(GENERATE(VALUES('Date'[Month]), TOPN(1, VALUES('Date'[Year]), IF(ISINSCOPE('Customer'[Country]), [Product Sales Rank Skip], AVERAGE('Inventory'[On Hand]))))))

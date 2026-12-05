@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 50 276895728 blind20261205, number 39)
+EVALUATE ROW("m0", SWITCH(TRUE(), [Sales Delivered via Treatas] > 1000, [Customers Returning], TOTALYTD(DIVIDE([Visual Metric Value], CALCULATE([Accounts with Sales Bridge], ALL('Customer'[Country]))), 'Date'[Date]) < 100, LEN(LEFT(UPPER(CONCATENATEX(VALUES('Category'[Category]), 'Category'[Category], "|", 'Category'[Category], ASC)), 6)), COALESCE(IF(SELECTEDVALUE('Customer'[Country]) = "United States", COUNTROWS('Sales'), [Customers Returning]), 0)))

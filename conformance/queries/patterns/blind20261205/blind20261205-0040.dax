@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 50 276895728 blind20261205, number 40)
+// roles: France
+EVALUATE SUMMARIZECOLUMNS('Customer'[Country], "m0", IF(ISBLANK(IF(HASONEVALUE('Employee'[Title]), MIN('Inventory'[On Hand]))), 0, AVERAGEX(VALUES('Product'[Color]), MAX('Inventory'[On Hand]))), "m1", CALCULATE(COUNTROWS(FILTER(VALUES('Customer'[City]), IF(HASONEVALUE('Date'[Month]), DISTINCTCOUNT('Currency'[Currency])) > 100)), ALLSELECTED('Customer'[Gender])))

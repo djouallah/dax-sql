@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 50 276895728 blind20261205, number 50)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Date'[Month]), VALUES('Product'[Price])), "m0", IF(HASONEVALUE('Date'[Year]), TOTALYTD([Best Customer Sales], 'Date'[Date])))

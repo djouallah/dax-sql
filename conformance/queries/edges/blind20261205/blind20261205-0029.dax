@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 50 276895728 blind20261205, number 29)
+EVALUATE SUMMARIZECOLUMNS('Date'[Quarter], "m0", CALCULATE(COUNTROWS(CROSSJOIN(VALUES('Product'[Brand]), VALUES('Date'[Year]))), REMOVEFILTERS('Store'), FILTER(VALUES('Region'[Region]), IF(ISBLANK([Avg Per Customer]), 0, DISTINCTCOUNT('Product'[Color])) > 10)))

@@ -20,6 +20,102 @@
    ]
   ]
  },
+ "check-dateadd-month-end-gaps": {
+  "hash": "bc813dea773efc7dbeea9e7d12689c7239850a19",
+  "results": [
+   {
+    "columns": [
+     "date_dim[d_date]"
+    ],
+    "rows": [
+     [
+      "2024-02-26"
+     ],
+     [
+      "2024-02-28"
+     ]
+    ]
+   },
+   {
+    "columns": [
+     "date_dim[d_date]"
+    ],
+    "rows": [
+     [
+      "2024-02-01"
+     ],
+     [
+      "2024-02-28"
+     ]
+    ]
+   },
+   {
+    "columns": [
+     "date_dim[d_date]"
+    ],
+    "rows": [
+     [
+      "2024-01-15"
+     ],
+     [
+      "2024-02-28"
+     ]
+    ]
+   },
+   {
+    "columns": [
+     "date_dim[d_date]"
+    ],
+    "rows": [
+     [
+      "2024-02-28"
+     ],
+     [
+      "2024-02-29"
+     ],
+     [
+      "2024-03-01"
+     ]
+    ]
+   },
+   {
+    "columns": [
+     "date_dim[d_date]"
+    ],
+    "rows": [
+     [
+      "2024-02-28"
+     ]
+    ]
+   },
+   {
+    "columns": [
+     "date_dim[d_date]"
+    ],
+    "rows": [
+     [
+      "2025-03-10"
+     ],
+     [
+      "2025-03-30"
+     ]
+    ]
+   },
+   {
+    "columns": [
+     "date_dim[d_date]"
+    ],
+    "rows": [
+     [
+      "2025-02-28"
+     ],
+     [
+      "2025-03-30"
+     ]
+    ]
+   }
+  ]
+ },
  "check-rows-catalog-page": {
   "hash": "e37c13aa1692574be710d1815034b1c20cc5fbeb",
   "columns": [

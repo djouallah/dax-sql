@@ -1,0 +1,135 @@
+name: Blind
+
+# Whether dax-sql's rules are DAX's or fitted to the suite. The suite's queries are the ones dax-sql
+# was fixed against; a blind round asks fresh ones nobody has seen. In one run: random queries from
+# a seed never used (fuzz-grammar.mjs's extended grammar, conformance/tools/fuzz.mjs), Power BI's
+# answers (oracle.yml's steps), dax-sql's on DuckDB, and the score, first contact, before anyone
+# reads a query (conformance/tools/blind.mjs, a row a model in conformance/blind/history.jsonl with
+# the seed and the commit scored). Then the round joins the suite as family blindYYYYMMDD: from
+# there it is held out no more, and its mismatches are bugs like any other.
+#
+# Manual only, like the Oracle: it publishes the models and costs the capacity's CU.
+
+on:
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "Queries per model"
+        type: number
+        default: 50
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+concurrency:
+  group: oracle
+  cancel-in-progress: false
+
+permissions:
+  contents: write   # commits the round
+  id-token: write   # OIDC federated login to Azure
+
+jobs:
+  blind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      WS_ID: ${{ vars.WS_ID }}
+      TSQL_DB: ${{ vars.TSQL_DB }}
+      AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+      AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      DAXSQL_CHECK: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q "fabric-cicd==1.3.0" "pythonnet==3.1.0" "duckdb>=2.0.1" pyarrow deltalake
+      - name: Install the ADOMD.NET client
+        run: |
+          set -euo pipefail
+          proj="$RUNNER_TEMP/adomd"
+          mkdir -p "$proj" && cd "$proj"
+          dotnet new console -o . --force >/dev/null
+          dotnet add package Microsoft.AnalysisServices.AdomdClient.NetCore.retail.amd64 --version 19.84.1 >/dev/null
+          dotnet publish -c Release -o publish >/dev/null
+          test -f "$proj/publish/Microsoft.AnalysisServices.AdomdClient.dll"
+          echo "ADOMD_DIR=$proj/publish" >> "$GITHUB_ENV"
+      # The seed: the run's id, a number no committed family and no agree-daily day (YYYYMMDD) used.
+      - name: Fresh queries, unseen
+        run: |
+          set -euo pipefail
+          family="blind$(date -u +%Y%m%d)"
+          test ! -e "conformance/queries/contoso/$family" || family="${family}x${{ github.run_id }}"
+          seed=$(( ${{ github.run_id }} % 2147483647 ))
+          for model in contoso tpcds patterns edges; do
+            node conformance/tools/fuzz.mjs "$model" "${{ inputs.count }}" "$seed" "$family"
+          done
+          echo "FAMILY=$family" >> "$GITHUB_ENV"
+          echo "SEED=$seed" >> "$GITHUB_ENV"
+          echo "COMMIT=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+      - name: Azure federated login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+      - name: Mint Power BI token
+        run: |
+          TOKEN=$(az account get-access-token --resource https://analysis.windows.net/powerbi/api --query accessToken -o tsv)
+          echo "::add-mask::$TOKEN"
+          echo "POWERBI_TOKEN=$TOKEN" >> "$GITHUB_ENV"
+      - name: The data in the lakehouse, as Delta tables
+        run: python conformance/oracle/lakehouse_env.py
+      # Only the new queries have no golden, so only they are asked.
+      - name: Ask Power BI
+        env:
+          PYTHONNET_RUNTIME: coreclr
+        run: |
+          set -euo pipefail
+          node conformance/oracle/export.mjs "$RUNNER_TEMP/oracle"
+          python conformance/oracle/oracle.py "$RUNNER_TEMP/oracle"
+      - name: dax-sql on the new queries
+        continue-on-error: true
+        run: |
+          node conformance/runner/run.mjs --adapter "node conformance/engines/dax-sql/adapter.mjs ." --family "$FAMILY" \
+            --report "$RUNNER_TEMP/blind.json" --answers "$RUNNER_TEMP/answers.json"
+      - name: First contact
+        run: node conformance/tools/blind.mjs "$FAMILY" "$RUNNER_TEMP/blind.json" "$RUNNER_TEMP/answers.json" "$SEED" "$COMMIT" | tee -a "$GITHUB_STEP_SUMMARY"
+      # blind.mjs wrote `expect: error` on the queries Power BI rejects, which makes their goldens
+      # stale: Power BI asked them again, so the round joins the suite with an answer for each.
+      - name: Ask Power BI the rejected ones again
+        env:
+          PYTHONNET_RUNTIME: coreclr
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- conformance/queries; then echo "Power BI rejected none"; exit 0; fi
+          TOKEN=$(az account get-access-token --resource https://analysis.windows.net/powerbi/api --query accessToken -o tsv)
+          echo "::add-mask::$TOKEN"
+          export POWERBI_TOKEN=$TOKEN
+          rm -rf "$RUNNER_TEMP/oracle"
+          node conformance/oracle/export.mjs "$RUNNER_TEMP/oracle"
+          python conformance/oracle/oracle.py "$RUNNER_TEMP/oracle"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: blind
+          path: |
+            ${{ runner.temp }}/blind.json
+            ${{ runner.temp }}/answers.json
+      - name: Commit the round
+        run: |
+          set -euo pipefail
+          git add conformance/queries/*/"$FAMILY" conformance/golden/*/"$FAMILY.json" conformance/blind/history.jsonl
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Blind round $FAMILY (seed $SEED): first contact scored at ${COMMIT:0:8} before anyone read it (blind run ${{ github.run_id }})"
+          for attempt in 1 2 3; do
+            if git pull --rebase -q && git push -q; then exit 0; fi
+          done
+          exit 1

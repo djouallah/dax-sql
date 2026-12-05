@@ -55,6 +55,21 @@ const queries = loadQueries({ model: opt('model') })
 const dir = mkdtempSync(join(tmpdir(), 'dax-conformance-'));
 const requestFile = join(dir, 'request.json');
 // The adapter, over `list`: its answers by id, and its exit code. It answers in the request's order.
+// An answer to a query whose Power BI answer is a count and hash: its rows made the same at once
+// (a row of another width than Power BI's: a count of -1, not the same).
+const byKey = new Map(queries.map(q => [q.key, q]));
+const digestOf = (rows, width, q) => (rows.every(r => Array.isArray(r) && r.length === width)
+  ? { n: rows.length, digest: digestRows(rows, ordered(q.dax)) } : { n: -1, digest: null });
+const compact = a => {
+  const q = byKey.get(a.id), g = q && golden(q);
+  if (!g || a.error) return a;
+  if (g.digest && Array.isArray(a.rows)) return { ...a, rows: [], digested: digestOf(a.rows, g.columns.length, q) };
+  if (g.results && Array.isArray(a.results)) {
+    return { ...a, results: a.results.map((x, i) => (g.results[i]?.digest && Array.isArray(x.rows)
+      ? { ...x, rows: [], digested: digestOf(x.rows, g.results[i].columns.length, q) } : x)) };
+  }
+  return a;
+};
 const runAdapter = list => new Promise((done, fail) => {
   writeFileSync(requestFile, JSON.stringify({
     version: 1,
@@ -63,29 +78,39 @@ const runAdapter = list => new Promise((done, fail) => {
     })),
   }));
   const child = spawn(`${adapter} "${requestFile}"`, { shell: true, stdio: ['ignore', 'pipe', 'inherit'] });
-  let out = '';
+  // Each answer as its line ends: parsed, and one Power BI kept as a count and hash (an answer of
+  // millions of rows at a scale factor) made that at once, so no answer's rows outlive their line.
+  // (All of stdout in one string runs past V8's longest string at SF1.)
+  const map = new Map();
+  const take = line => {
+    if (!line.trim()) return;
+    let a;
+    try { a = JSON.parse(line); } catch { return; }
+    if (!a?.id) return;
+    answered++;
+    if (a.error) errors++;
+    map.set(a.id, compact(a));
+  };
   // Progress, on stderr every 15 s: the queries answered so far, those with an error, the time.
   const t0 = Date.now();
-  let answered = 0, errors = 0, pending = '';
+  let answered = 0, errors = 0, pending = [];
   child.stdout.on('data', d => {
-    out += d;
-    const lines = (pending + d).split('\n');
-    pending = lines.pop();
-    for (const l of lines) if (l.trim()) { answered++; if (l.includes('"error"')) errors++; }
+    let at = 0;
+    for (let i = d.indexOf(10); i >= 0; i = d.indexOf(10, at)) {
+      pending.push(d.subarray(at, i));
+      take(Buffer.concat(pending).toString('utf8'));
+      pending = [];
+      at = i + 1;
+    }
+    if (at < d.length) pending.push(d.subarray(at));
   });
   const say = () => console.error(`… ${answered}/${list.length} answered (${errors} with an error), ${Math.round((Date.now() - t0) / 1000)} s`);
   const tick = setInterval(say, 15000);
   child.on('error', fail);
   child.on('close', code => {
     clearInterval(tick);
+    if (pending.length) take(Buffer.concat(pending).toString('utf8'));
     if (Date.now() - t0 > 15000) say();
-    const map = new Map();
-    for (const line of out.split('\n')) {
-      if (!line.trim()) continue;
-      let a;
-      try { a = JSON.parse(line); } catch { continue; }
-      if (a?.id) map.set(a.id, a);
-    }
     if (code !== 0) console.error(`adapter exited with ${code}`);
     done({ map, code });
   });
@@ -125,7 +150,8 @@ function outcome(q) {
       const x = a.results[i], w = g.results[i];
       if (!Array.isArray(x.rows) || x.columns?.length !== w.columns.length) return no(`result ${i + 1}: the answer does not have the shape of the table`);
       if (w.digest) {
-        if (x.rows.length !== w.n || digestRows(x.rows, ordered(q.dax)) !== w.digest) return no(`result ${i + 1}: ${x.rows.length} rows, not Power BI's ${w.n} (their hash)`);
+        const d = x.digested ?? digestOf(x.rows, w.columns.length, q);
+        if (d.n !== w.n || d.digest !== w.digest) return no(`result ${i + 1}: ${d.n} rows, not Power BI's ${w.n} (their hash)`);
         continue;
       }
       if (!sameRows(x.rows, w.rows, ordered(q.dax))) return no(`result ${i + 1}: got ${JSON.stringify(x.rows).slice(0, 300)}\n    want ${JSON.stringify(w.rows).slice(0, 300)}`);
@@ -136,8 +162,9 @@ function outcome(q) {
     || !a.rows.every(row => Array.isArray(row) && row.length === g.columns.length)) return no('the answer does not have the shape of a table');
   // Power BI's answer kept as its count of rows and their hash (tools/rows.mjs digestRows).
   if (g.digest) {
-    if (a.rows.length !== g.n) return no(`${a.rows.length} rows, Power BI ${g.n}`);
-    return digestRows(a.rows, ordered(q.dax)) === g.digest ? { match: true } : no(`${g.n} rows, not Power BI's (their hash)`);
+    const d = a.digested ?? digestOf(a.rows, g.columns.length, q);
+    if (d.n !== g.n) return no(`${d.n} rows, Power BI ${g.n}`);
+    return d.digest === g.digest ? { match: true } : no(`${g.n} rows, not Power BI's (their hash)`);
   }
   if (sameRows(a.rows, g.rows, ordered(q.dax))) return { match: true };
   return no(`got ${JSON.stringify(a.rows).slice(0, 400)}\n    want ${JSON.stringify(g.rows).slice(0, 400)}`);

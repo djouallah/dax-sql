@@ -361,7 +361,11 @@ def pair (w : Json) : Json × Json :=
 /-- A column of text holds a number of a row or a part as its text ({1, "a"} is "1", "a"). -/
 def asType (t : String) (v : Value) : Value :=
   match t, v with
-  | "string", .int _ | "string", .num _ => .str (text v)
+  | "string", .int _ => .str (text v)
+  -- (fmtFloat's six places, their trailing zeros dropped: 2.5, not 2.500000.)
+  | "string", .num _ =>
+    let s := text v
+    .str (if s.contains '.' then (s.dropRightWhile (· == '0')).dropRightWhile (· == '.') else s)
   | _, _ => v
 
 def asTypes (ts : List String) (vs : List Value) : List Value :=

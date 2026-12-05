@@ -4,7 +4,10 @@ name: Oracle
 # to. Writes each model's data to the lakehouse TSQL_DB as Delta tables (conformance/oracle/lakehouse_env.py),
 # publishes each model as a Direct Lake model over them (conformance/oracle/export.mjs) to the
 # workspace, refreshes (frames) it, and asks it over XMLA every query whose golden is missing, stale or an error
-# (conformance/oracle/oracle.py).
+# (conformance/oracle/oracle.py). Always published and framed first: a model asked as deployed
+# gave other ghost-member answers than the same model published again (oracle run 47507239185,
+# --no-publish: ri-ghost-top-iterators, ri-ghost-filter-table), and every state of a published
+# model gives one (oracle-state.yml: cold, again, any query order, framed again, published again).
 #
 # Manual only: it creates or updates a Fabric item and costs the capacity's CU. The identity is
 # an OIDC federated login to Azure (repository variables AZURE_CLIENT_ID, AZURE_TENANT_ID,
@@ -22,10 +25,6 @@ on:
         description: "Ask every query again and check Power BI gives the committed answers (commits nothing)"
         type: boolean
         default: false
-      publish:
-        description: "Publish and refresh the model first (off: ask the model as deployed)"
-        type: boolean
-        default: true
       replace:
         description: "Delete the oracle's models before publishing them (a storage mode is not changed in place)"
         type: boolean
@@ -92,7 +91,7 @@ jobs:
           set -euo pipefail
           node conformance/oracle/export.mjs "$RUNNER_TEMP/oracle"
           python conformance/oracle/oracle.py "$RUNNER_TEMP/oracle" \
-            ${{ (inputs.all || inputs.repeat) && '--all' || '' }} ${{ !inputs.publish && '--no-publish' || '' }} ${{ inputs.replace && '--replace' || '' }}
+            ${{ (inputs.all || inputs.repeat) && '--all' || '' }} ${{ inputs.replace && '--replace' || '' }}
       # repeat: the answers asked again held to the committed ones (conformance/tools/oracle-repeat.mjs):
       # a golden Power BI does not give twice is no answer to hold an engine to.
       - name: Power BI's answers again, against the goldens

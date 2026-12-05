@@ -2549,14 +2549,20 @@ function feOnly(x, reaches) {
   return false;
 }
 // Whether an aggregate in x (its filters' too) reads a table that reaches T (reaches).
+// The scan under an aggregate's table: through its filters, projections and the like, and
+// INTERSECT(a, b), EXCEPT(a, b), which have no row where a has none (TPC-DS SF1
+// adv-r2-basket-items-in-both-channels: their COUNTROWS by the date's ghost).
+function scanOf(sc) {
+  while (sc && sc.k !== 'scan') sc = sc.src ?? ((sc.k === 'intersect' || sc.k === 'except') ? sc.srcs[0] : null);
+  return sc;
+}
 function readsRowsOf(x, reaches, seen = new Set(), test = null) {
   if (!x || typeof x !== 'object' || seen.has(x)) return false;
   seen.add(x);
   if (test) {
     if (x.k === 'agg' && test(x)) return true;
   } else if (x.k === 'agg') {
-    let sc = x.src;
-    while (sc && sc.k !== 'scan' && sc.src) sc = sc.src;
+    const sc = scanOf(x.src);
     if (sc?.k === 'scan' && sc.base && reaches(sc.base)) return true;
   }
   for (const [k, v] of Object.entries(x)) {
@@ -2580,8 +2586,7 @@ function filtersOn(x, keys, seen = new Set()) {
 // An aggregate of rows that reach t (reaches) under a filter on the group's columns keys (or one
 // from them: a time shift).
 function keyedAgg(x, reaches, keys) {
-  let sc = x.src;
-  while (sc && sc.k !== 'scan' && sc.src) sc = sc.src;
+  const sc = scanOf(x.src);
   return sc?.k === 'scan' && !!sc.base && reaches(sc.base) && !!sc.ctx?.filters?.some(f => f.cols?.some(c => keys.has(c)) || filtersOn(f.src ?? f.pred, keys));
 }
 // Expression x as the ghost's group computes it (Lowerer.level): left to right, an aggregate that
@@ -2659,8 +2664,7 @@ function blankWithoutRows(x, t, reaches, loose = false, keys = null) {
   if (!x) return false;
   const r = y => blankWithoutRows(y, t, reaches, loose, keys);
   if (x.k === 'agg') {
-    let sc = x.src;
-    while (sc && sc.k !== 'scan' && sc.src) sc = sc.src;
+    const sc = scanOf(x.src);
     // keys: the group's columns of t, a filter on them (ALL('date_dim'[d_year]) removed the year's
     // group: tpcdssf fuzz2-0118).
     if (sc?.k === 'scan' && !!sc.base && reaches(sc.base) && !!sc.ctx?.filters?.some(f => f.cols?.some(c => c.table === t) && (!keys || f.cols.some(c => keys.has(c)) || filtersOn(f.src ?? f.pred, keys)))) return true;

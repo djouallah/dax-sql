@@ -357,7 +357,7 @@ export class PlanSql {
             const parts = [...by.values()].map(aggs => ({ sql: this.rel({ ...r, aggs }), a: this.alias('p') }));
             const [p0] = parts, kc = r.keys.map(k => cn(k.col));
             const sel = [...kc.map(c => `${p0.a}.${c} AS ${c}`), ...parts.flatMap(p => [...by.values()][parts.indexOf(p)].map(x => `${p.a}.${cn(x.col)} AS ${cn(x.col)}`))];
-            const joins = parts.slice(1).map(p => (kc.length ? ` JOIN (${p.sql}) AS ${p.a} ON ${kc.map(c => `${p0.a}.${c} IS NOT DISTINCT FROM ${p.a}.${c}`).join(' AND ')}` : ` CROSS JOIN (${p.sql}) AS ${p.a}`)).join('');
+            const joins = parts.slice(1).map(p => (kc.length ? ` JOIN (${p.sql}) AS ${p.a} ON ${kc.map((c, i) => this.d.isNotDistinct(`${p0.a}.${c}`, `${p.a}.${c}`, r.keys[i].expr?.t)).join(' AND ')}` : ` CROSS JOIN (${p.sql}) AS ${p.a}`)).join('');
             return `SELECT ${sel.join(', ')} FROM (${p0.sql}) AS ${p0.a}${joins}`;
           }
         }

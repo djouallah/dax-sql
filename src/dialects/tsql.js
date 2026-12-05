@@ -108,10 +108,17 @@ export class TSqlDialect extends Dialect {
   // A fixed decimal multiplied as DECIMAL(18,4): two DECIMAL(19,4) make a precision of 39, which
   // T-SQL cuts to a scale of 7 (1.0001 * 1.0001 is 1.00020001 in Power BI).
   operand(sql, from, to, op) { return op === 'mul' && from === 'decimal' ? `CAST(${sql} AS DECIMAL(18,4))` : sql; }
-  // Text the same, its trailing spaces too: T-SQL's comparison pads the shorter with spaces.
+  // Two keys the same, blank with blank: as two plain equalities, a value (a blank as a stand-in)
+  // and whether it is blank, which Fabric joins by hashing. Of IS NOT DISTINCT FROM, (a = b OR
+  // both NULL) or EXISTS (a INTERSECT b) it makes nested loops (patterns fuzz3-0126: past 300 s,
+  // 3 s so). Text the same, its trailing spaces too (T-SQL's comparison pads the shorter with
+  // spaces): its length, -1 for a blank, is the second equality.
   isNotDistinct(a, b, t) {
-    const same = `${a} IS NOT DISTINCT FROM ${b}`;
-    return t === 'string' ? `(${same} AND DATALENGTH(CAST(${a} AS VARCHAR(MAX))) IS NOT DISTINCT FROM DATALENGTH(CAST(${b} AS VARCHAR(MAX))))` : same;
+    const pair = (fa, fb, f) => `(${fa} = ${fb} AND ${f(a)} = ${f(b)})`;
+    const flag = x => `IIF(${x} IS NULL, 1, 0)`;
+    if (t === 'string') return pair(`ISNULL(${a}, '')`, `ISNULL(${b}, '')`, x => `ISNULL(DATALENGTH(CAST(${x} AS VARCHAR(MAX))), -1)`);
+    const stand = { int: '0', double: '0', decimal: '0', bool: 'CAST(0 AS BIT)', datetime: "CAST('1900-01-01' AS DATETIME2(6))", date: "CAST('1900-01-01' AS DATE)" }[t];
+    return stand ? pair(`ISNULL(${a}, ${stand})`, `ISNULL(${b}, ${stand})`, flag) : `${a} IS NOT DISTINCT FROM ${b}`;
   }
   type(t) {
     return { int: 'BIGINT', double: 'FLOAT', decimal: 'DECIMAL(19,4)', string: 'VARCHAR(MAX)', bool: 'BIT', datetime: 'DATETIME2(6)' }[t];

@@ -1099,18 +1099,7 @@ export class Lowerer {
         // Nor one whose aggregates of those rows all left the group's columns (DATESBETWEEN by year:
         // fuzz2-0026).
         const keyed = agg => keyedAgg(agg, sr, kset);
-        // Nor a count of the values of a column of those rows that pass a measure (COUNTROWS(FILTER(
-        // VALUES('store_sales'[ss_customer_sk]), [Store Revenue] >= ..)) by year: the formula
-        // engine's, value by value; TPC-DS SF1 adv-r2-segmentation-customers-revenue-bands).
-        const byValue = agg => {
-          if (agg.fn !== 'countrows') return false;
-          let f = agg.src;
-          while (f?.k === 'shared') f = f.src;
-          const sc = f?.k === 'filter' ? scanOf(f.src) : null;
-          return !!sc?.base && sr(sc.base) && ir.rowRefs(f.pred, f.row.id).size > 0 && readsRowsOf(f.pred, reach);
-        };
-        const away = all.filter(i => feOnly(L.items[i].expr, fact) || !readsRowsOf(L.items[i].expr, reach) || !readsRowsOf(L.items[i].expr, null, new Set(), keyed)
-          || readsRowsOf(L.items[i].expr, null, new Set(), byValue));
+        const away = all.filter(i => feOnly(L.items[i].expr, fact) || !readsRowsOf(L.items[i].expr, reach) || !readsRowsOf(L.items[i].expr, null, new Set(), keyed));
         const variant = new Map(extras.map((e, j) => [e, j]).filter(([e]) => e.t === t && e.item != null).map(([e, j]) => [e.item, n0 + L.items.length + j]));
         if (away.length || variant.size) {
           blanked = true;
@@ -2627,6 +2616,15 @@ function ghostVariant(x, reach, st, dim) {
       if (pred === f.pred) return x;
       return { ...x, src: { ...f, pred } };
     }
+    // COUNTROWS(FILTER(<rows that reach T>, p)): p's parts the same on every row (a VAR's
+    // MIN('Bands'[Lo]) of another table) are computed before it, blank there unless an aggregate
+    // of rows that reach T was (TPC-DS SF1 adv-r2-segmentation-customers-revenue-bands; tpcdssf
+    // ri-ghost-fact-values-filter: [Store Revenue] > 0 alone counts).
+    if (x.fn === 'countrows' && f?.k === 'filter' && !st.seen && readsRowsOf(x, reach)) {
+      const pred = hoistedBlank(f.pred, f.row.id, reach);
+      st.seen = true;
+      return pred === f.pred ? x : { ...x, src: { ...f, pred } };
+    }
     if (readsRowsOf(x, reach)) { st.seen = true; return x; }
     return st.seen || (sc?.base && dim(sc.base) && ['hasone', 'single'].includes(x.fn)) ? x : ir.lit(null, x.t);
   }
@@ -2650,6 +2648,21 @@ function ghostVariant(x, reach, st, dim) {
     });
     if (vs.every((y, i) => y === (i < x.w.length ? x.w[i][1] : x.e ?? null))) return x;
     return { ...x, w: x.w.map(([c], i) => [c, vs[i]]), e: vs[x.w.length] ?? x.e };
+  }
+  return x;
+}
+// Predicate x of FILTER's row `row` with its aggregates that do not read that row nor rows that
+// reach T (reach) blank.
+function hoistedBlank(x, row, reach) {
+  if (!x || typeof x !== 'object') return x;
+  if (x.k === 'agg') return !ir.rowRefs(x, row).size && !readsRowsOf(x, reach) ? ir.lit(null, x.t) : x;
+  if (x.k === 'op' || x.k === 'fn') {
+    const a = x.a.map(y => hoistedBlank(y, row, reach));
+    return a.every((y, i) => y === x.a[i]) ? x : { ...x, a };
+  }
+  if (x.k === 'case') {
+    const w = x.w.map(([c, v]) => [hoistedBlank(c, row, reach), hoistedBlank(v, row, reach)]), e = hoistedBlank(x.e, row, reach);
+    return w.every(([c, v], i) => c === x.w[i][0] && v === x.w[i][1]) && e === x.e ? x : { ...x, w, e };
   }
   return x;
 }

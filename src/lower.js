@@ -509,7 +509,13 @@ export class Lowerer {
     if (!key) return cond;
     const keyCol = D.some(c => path.some(h => h.to === c));
     let g;
-    if (f.kind === 'pred' && D.length === f.cols.length) g = ghostTruth(f.pred, keyCol) ? P.TRUE : P.FALSE;
+    if (f.kind === 'pred' && D.length === f.cols.length) {
+      g = ghostTruth(f.pred, keyCol) ? P.TRUE : P.FALSE;
+      // A column that holds real blanks: the ghost is that blank, kept where a row of T whose
+      // column is blank is (tpcdssf ri-ghost-real-blank: ca_state < "M" keeps it; TPC-DS SF1
+      // grid-0278, promotion[p_cost] < 205.77).
+      if (g === P.FALSE && !keyCol) g = this.realBlankPasses(f, D, T, state, scope);
+    }
     else if (keyCol) g = P.FALSE;
     else {
       const t = ghostTable(f.src, T, keyCol, this.reachesFn(T, true));
@@ -519,6 +525,17 @@ export class Lowerer {
     }
     if (g === P.FALSE) return P.and([P.notNull(key), cond]);
     return P.or([P.and([P.notNull(key), cond]), P.and([P.isNull(key), g])]);
+  }
+
+  // Whether filter f (a predicate on T's columns D) keeps a row of T whose columns D are blank:
+  // EXISTS of one, as the ghost member reads the blank a column of real blanks holds.
+  realBlankPasses(f, D, T, state, scope) {
+    const rel = this.source(T);
+    const b = new Block(this, rel, T.columns.map(c => ({ name: c.name, lineage: c, t: c.type })));
+    b.res = new ScanRes(this, b, T, rel, state);
+    b.where.push(...D.map(c => P.isNull(b.res.meta(c))), this.scalar(f.pred, withRow(scope, f.row, b.res), b));
+    b.setOut([{ name: 'one', lineage: null }], [ir.lit(1, 'int')]);
+    return P.exists(b.render().rel);
   }
 
   // Tables whose rows reach T (its many sides', over relationships).

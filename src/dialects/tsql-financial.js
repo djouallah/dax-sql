@@ -308,16 +308,37 @@ function cashflows(name, args) {
   const over = expr => `(SELECT SUM(fin_e) FROM (SELECT ${expr} AS fin_e FROM ${FLOWS}) AS fin_t)`;
   const years = `${diff('first_dt', 'f.dt')}/365.0`;
   const val = z => over(`f.amount/${pow(`1+${z}`, years)}`);
-  const slope = z => over(`-(${years})*f.amount/${pow(`1+${z}`, `1+${years}`)}`);
   const inputs = [`CONCAT('[', ${list}, ']') AS flows`, `${fl(rate)} AS rr`];
   if (alt !== undefined) inputs.push(`${fl(alt)} AS alternate`);
   const stages = [`MIN(f.dt) AS first_dt, MIN(f.amount) AS lo, MAX(f.amount) AS hi FROM ${FLOWS}`], stage = s => stages.push(s);
   const failure = alt === undefined ? NAN : 'alternate';
-  // XIRR's rate to 8 places, as duckdb-financial.js reports it.
-  const body = name === 'XNPV' ? checked(name, 'rr > -1', val('rr'))
-    : `CASE WHEN rr > -1 AND lo < 0 AND hi > 0 THEN ${solve(stage, 'rr', val, slope, '-1', failure, z => `ROUND(${z},8)`, 'rr > -1 AND lo < 0 AND hi > 0')} ELSE ${failure} END`;
-  return bind(inputs, stages, body);
+  if (name === 'XNPV') return bind(inputs, stages, checked(name, 'rr > -1', val('rr')));
+  // XIRR as duckdb-financial.js's: on v = 1 + rate, the root bracketed from 1 + guess by doubling
+  // or halving, the bracket halved (BISECT steps, each once) until narrower than 1e-8 * max(1, lo)
+  // with |f(lo)| < 1e-8 * |the amount on the first date|; the end away from the guess, less 1.
+  // (A base of 0, v halved past 1: no term; Fabric raises on POWER(0, -t), and evaluates the
+  // branches of a CASE it does not take.)
+  const xf = v => over(`CASE WHEN 1+((${v})-1) > 0 THEN f.amount*${pow(`1+((${v})-1)`, `-(${years})`)} END`);
+  const ok = 'rr > -1 AND lo < 0 AND hi > 0';
+  stage(`CAST(CASE WHEN ${ok} THEN 1+rr END AS FLOAT) AS v0, (SELECT ABS(SUM(f.amount)) FROM ${FLOWS} WHERE f.dt = first_dt) AS s0`);
+  stage(`CASE WHEN ${xf('v0')} >= 0 THEN 1 ELSE 0 END AS up`);
+  // (Halved at most 20 times, a rate down to -99.9999%: past it a far flow's term overflows a FLOAT.)
+  stage(`(SELECT MIN(value) FROM GENERATE_SERIES(1, 63) WHERE CASE WHEN up = 1 THEN CASE WHEN ${xf('v0*POWER(CAST(2 AS FLOAT), value)')} < 0 THEN 1 END
+    WHEN value <= 20 AND ${xf('v0/POWER(CAST(2 AS FLOAT), value)')} >= 0 THEN 1 END = 1) AS jb`);
+  stage(once([[`CASE WHEN up = 1 THEN v0*POWER(CAST(2 AS FLOAT), jb-1) ELSE v0/POWER(CAST(2 AS FLOAT), jb) END`, 'fin_lo0'],
+    [`CASE WHEN up = 1 THEN v0*POWER(CAST(2 AS FLOAT), jb) ELSE v0/POWER(CAST(2 AS FLOAT), jb-1) END`, 'fin_hi0'], ['0', 'fin_done0']]));
+  stage(`${xf('fin_lo0')} AS fin_flo0`);
+  for (let i = 0; i < BISECT; i++) {
+    const [lo, hi, flo, done] = [`fin_lo${i}`, `fin_hi${i}`, `fin_flo${i}`, `fin_done${i}`];
+    stage(`CASE WHEN ${done} = 1 THEN NULL ELSE ${xf(`(${lo}+${hi})/2`)} END AS fin_fm${i}`);
+    const up = `fin_fm${i} >= 0`, nlo = `CASE WHEN ${done} = 0 AND ${up} THEN (${lo}+${hi})/2 ELSE ${lo} END`, nhi = `CASE WHEN ${done} = 0 AND NOT ${up} THEN (${lo}+${hi})/2 ELSE ${hi} END`;
+    const nflo = `CASE WHEN ${done} = 0 AND ${up} THEN fin_fm${i} ELSE ${flo} END`;
+    stage(once([[nlo, `fin_lo${i + 1}`], [nhi, `fin_hi${i + 1}`], [nflo, `fin_flo${i + 1}`]]));
+    stage(`CASE WHEN ${done} = 1 OR (fin_hi${i + 1}-fin_lo${i + 1} < 1e-8*GREATEST(1, fin_lo${i + 1}) AND ABS(fin_flo${i + 1}) < 1e-8*s0) THEN 1 ELSE 0 END AS fin_done${i + 1}`);
+  }
+  return bind(inputs, stages, `CASE WHEN v0 IS NOT NULL AND jb IS NOT NULL THEN CASE WHEN up = 1 THEN fin_hi${BISECT} ELSE fin_lo${BISECT} END - 1 ELSE ${failure} END`);
 }
+const BISECT = 64;
 
 function dateArg(sql, t) {
   return ['int', 'decimal', 'double'].includes(t)

@@ -100,8 +100,8 @@ async function loadEngines() {
     body.innerHTML = '<tr><td colspan="6">No results yet: CI writes them when the site is deployed.</td></tr>';
     return;
   }
-  body.innerHTML = engines.map((e, i) => `<tr data-i="${i}"><td><b>${esc(e.engine)}</b></td><td>${esc(e.version ?? '')}</td>
-      <td class="n"><b>${e.match}</b></td><td class="n${e.notMatch ? ' bad' : ''}"><b>${e.notMatch}</b></td><td class="n">${e.queries ?? e.match + e.notMatch}</td>
+  body.innerHTML = engines.map((e, i) => `<tr data-i="${i}"><td class="n">${e.queries ?? e.match + e.notMatch}</td><td><b>${esc(e.engine)}</b></td><td>${esc(e.version ?? '')}</td>
+      <td class="n"><b>${e.match}</b></td><td class="n${e.notMatch ? ' bad' : ''}"><b>${e.notMatch}</b></td>
       <td class="n${e.timeout ? ' bad' : ''}">${e.timeout ?? ''}</td></tr>`).join('');
   for (const tr of body.querySelectorAll('tr')) tr.addEventListener('click', () => engDetail(+tr.dataset.i));
 }

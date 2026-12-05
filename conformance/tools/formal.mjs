@@ -78,7 +78,7 @@ export function planJson(root) {
     let j;
     switch (r.k) {
       case 'scan': j = { k: 'scan', table: r.table.name, src: r.cols.map(c => c.lineage?.source ?? c.name), cols }; break;
-      case 'values': j = { k: 'values', rows: r.rows.map(row => row.map(S)), cols }; break;
+      case 'values': j = { k: 'values', rows: r.rows.map(row => row.map(S)), cols, types: r.cols.map(c => c.t ?? '') }; break;
       case 'select': j = { k: 'select', src: R(r.src), pred: S(r.pred), cols }; break;
       case 'project': j = { k: 'project', src: R(r.src), items: r.items.map(i => ({ c: i.col.id, e: S(i.expr) })), cols }; break;
       case 'distinct': j = { k: 'distinct', src: R(r.src), cols }; break;
@@ -87,7 +87,7 @@ export function planJson(root) {
           delim: a.extra?.delim ? S(a.extra.delim) : null, order: (a.extra?.order ?? []).map(T), none: overNone(a.fn) })), cols }; break;
       case 'join': j = { k: 'join', kind: r.kind, left: R(r.left), right: R(r.right), on: r.on ? S(r.on) : null, cols }; break;
       case 'apply': j = { k: 'apply', outer: !!r.outer, left: R(r.left), right: R(r.right), cols }; break;
-      case 'union': j = { k: 'union', srcs: r.srcs.map(R), picks: r.picks.map(ids), cols }; break;
+      case 'union': j = { k: 'union', srcs: r.srcs.map(R), picks: r.picks.map(ids), cols, types: r.cols.map(c => c.t ?? '') }; break;
       case 'window': j = { k: 'window', src: R(r.src), part: r.part.map(S), fns: r.fns.map(f => ({ c: f.col.id, fn: f.fn, a: (f.a ?? []).map(S), order: (f.order ?? []).map(T) })), cols }; break;
       case 'series': j = { k: 'series', src: r.src ? R(r.src) : null, start: S(r.start), end: S(r.end), step: S(r.step), t: r.t ?? '', cols }; break;
       case 'shared': j = { k: 'shared', def: defAt.get(r.def), picks: ids(r.picks), cols }; break;

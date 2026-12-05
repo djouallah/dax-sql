@@ -358,6 +358,15 @@ def pair (w : Json) : Json × Json :=
   | .arr a => (a.getD 0 .null, a.getD 1 .null)
   | _ => (.null, .null)
 
+/-- A column of text holds a number of a row or a part as its text ({1, "a"} is "1", "a"). -/
+def asType (t : String) (v : Value) : Value :=
+  match t, v with
+  | "string", .int _ | "string", .num _ => .str (text v)
+  | _, _ => v
+
+def asTypes (ts : List String) (vs : List Value) : List Value :=
+  (vs.zip (ts ++ List.replicate vs.length "")).map (fun (p : Value × String) => asType p.2 p.1)
+
 mutual
 
 partial def evalS (c : Ctx) (row : Row) (x : Json) : Value :=
@@ -568,7 +577,8 @@ partial def evalR (c : Ctx) (env : Row) (r : Json) : Except String (List Row) :=
       let vs := elems row
       cols.zip (idx.map (fun i => valueOf "" (vs.getD i .null)))))
   | "values" =>
-    pure ((jarr r "rows").map (fun row => cols.zip ((elems row).map (evalS c env))))
+    let ts := (jarr r "types").map (fun j => match j with | .str s => s | _ => "")
+    pure ((jarr r "rows").map (fun row => cols.zip (asTypes ts ((elems row).map (evalS c env)))))
   | "select" =>
     let src ← evalR c env (jget r "src")
     let pred := jget r "pred"
@@ -622,7 +632,8 @@ partial def evalR (c : Ctx) (env : Row) (r : Json) : Except String (List Row) :=
     let parts ← (srcs.zip picks).mapM (fun (s, pk) => do
       let rows ← evalR c env s
       pure (rows.map (fun row => cols.zip (pk.map (lookup row)))))
-    pure parts.flatten
+    let ts := (jarr r "types").map (fun j => match j with | .str s => s | _ => "")
+    pure (parts.flatten.map (fun row => (row.map Prod.fst).zip (asTypes ts (row.map Prod.snd))))
   | "window" =>
     let src ← evalR c env (jget r "src")
     let parts := jarr r "part"

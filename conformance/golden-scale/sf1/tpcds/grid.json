@@ -228260,15 +228260,6 @@
    ]
   ]
  },
- "grid-0136": {
-  "hash": "70bb1a0b07d08971f4147746cecbb08a85157945",
-  "columns": [
-   "[cs_bill_addr_sk]",
-   "[v]"
-  ],
-  "n": 48001,
-  "digest": "1f8f85e3e323b139e34c75abc2aeb492aceb340a"
- },
  "grid-0137": {
   "hash": "0c6a691a79580a8ae5860d22c5ac86d347eecd93",
   "columns": [

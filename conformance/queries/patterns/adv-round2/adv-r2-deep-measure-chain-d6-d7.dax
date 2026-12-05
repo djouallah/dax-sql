@@ -1,8 +1,8 @@
-// note: the seven-level chain's D6 (MAXX over the years of D5) alone, inside D7's IF, and written out, by brand
+// note: the seven-level chain's D6 (MAXX over the years of D5) alone, inside D7's IF, and written out, by brand. D3 ranks D2 rounded to 9 places: Power BI's float ratio of a row and of its own entry in RANKX's table can differ in the last digit, a rank that moves from run to run.
 DEFINE
     MEASURE Sales[D1] = [Margin]
     MEASURE Sales[D2] = DIVIDE([D1], CALCULATE([D1], ALLSELECTED(Product[Brand])))
-    MEASURE Sales[D3] = RANKX(ALLSELECTED(Product[Brand]), [D2], , DESC, DENSE)
+    MEASURE Sales[D3] = RANKX(ALLSELECTED(Product[Brand]), ROUND([D2], 9), , DESC, DENSE)
     MEASURE Sales[D4] = SUMX(VALUES(Product[Color]), [D2])
     MEASURE Sales[D5] = [D4] / [D3]
     MEASURE Sales[D6] = MAXX(VALUES('Date'[Year]), [D5])

@@ -1,0 +1,12 @@
+// note: RANKX over a whole-number measure (units sold), where products tie exactly: SKIP leaves a gap after a tie, DENSE does not, within each category
+DEFINE
+    MEASURE Sales[Units] = SUM(Sales[Quantity])
+EVALUATE
+SUMMARIZECOLUMNS(
+    Category[Category],
+    Product[Product],
+    "Units", [Units],
+    "Skip", IF(HASONEVALUE(Product[Product]), RANKX(ALLSELECTED(Product[Product]), [Units], , DESC, SKIP)),
+    "Dense", IF(HASONEVALUE(Product[Product]), RANKX(ALLSELECTED(Product[Product]), [Units], , ASC, DENSE))
+)
+ORDER BY Category[Category], [Skip], Product[Product]

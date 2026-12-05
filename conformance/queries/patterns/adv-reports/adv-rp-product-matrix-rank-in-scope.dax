@@ -1,12 +1,16 @@
-// note: product page, matrix Category > Subcategory with subtotals: rank in scope (ISINSCOPE picks the level), percent of parent, the level label, under a Year slicer
+// note: product page, matrix Category > Subcategory with subtotals: rank in scope (ISINSCOPE picks the level), percent of parent, the level label, under a Year slicer. Ranked by the sales rounded to cents: Power BI's float sum of a row and of its own entry in RANKX's table can differ in the last digit, a rank that moves from run to run.
 DEFINE
+    MEASURE Sales[Cents Rank In Scope] =
+        SWITCH(TRUE(),
+            ISINSCOPE(Subcategory[Subcategory]), RANKX(ALLSELECTED(Subcategory[Subcategory]), ROUND([Sales Amount], 2), , DESC, SKIP),
+            ISINSCOPE(Category[Category]), RANKX(ALLSELECTED(Category[Category]), ROUND([Sales Amount], 2), , DESC, SKIP))
 	VAR __DS0FilterTable = TREATAS({2023}, 'Date'[Year])
 	VAR __DS0Core =
 		SUMMARIZECOLUMNS(
 			ROLLUPADDISSUBTOTAL('Category'[Category], "IsGrandTotalRowTotal", 'Subcategory'[Subcategory], "IsDM1Total"),
 			__DS0FilterTable,
 			"Sales_Amount", 'Sales'[Sales Amount],
-			"Subcategory_Rank_In_Scope", 'Sales'[Subcategory Rank In Scope],
+			"Subcategory_Rank_In_Scope", 'Sales'[Cents Rank In Scope],
 			"Context_Pct_Of_Parent", 'Sales'[Context Pct Of Parent],
 			"Context_Level", 'Sales'[Context Level]
 		)

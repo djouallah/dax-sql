@@ -1,8 +1,11 @@
-// note: RANKX over ALLSELECTED products in a two-level grouping: the rank restarts in each category because the category filter stays
+// note: RANKX over ALLSELECTED products in a two-level grouping: the rank restarts in each category because the category filter stays. Ranked by the sales rounded to cents: Power BI's float sum of a row and of its own entry in RANKX's table can differ in the last digit, a rank that moves from run to run.
+DEFINE
+    MEASURE Sales[Product Cents Rank] =
+        IF(HASONEVALUE(Product[Product]), RANKX(ALLSELECTED(Product[Product]), ROUND([Sales Amount], 2), , DESC, SKIP))
 EVALUATE
 SUMMARIZECOLUMNS(
     Category[Category],
     Product[Product],
     "Sales", [Sales Amount],
-    "Rank", [Product Sales Rank Skip]
+    "Rank", [Product Cents Rank]
 )

@@ -1,0 +1,11 @@
+// note: RANKX's value argument: where each subcategory's average product (sales rounded to cents) would rank among the products of the subcategory, a value not in RANKX's table
+DEFINE
+    MEASURE Sales[Average Product Cents] = ROUND(DIVIDE([Sales Amount], COUNTROWS(VALUES(Product[Product]))), 2)
+EVALUATE
+SUMMARIZECOLUMNS(
+    Subcategory[Subcategory],
+    "Average Product", [Average Product Cents],
+    "Rank Of Average", RANKX(VALUES(Product[Product]), ROUND([Sales Amount], 2), [Average Product Cents], DESC, SKIP),
+    "Rank Of Average Dense", RANKX(VALUES(Product[Product]), ROUND([Sales Amount], 2), [Average Product Cents], DESC, DENSE)
+)
+ORDER BY Subcategory[Subcategory]

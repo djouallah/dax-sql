@@ -1,8 +1,8 @@
-// note: mutant of segmentation-cumulative-ranked-products: under the France role: the ranks and the cumulative totals over French sales
+// note: mutant of segmentation-cumulative-ranked-products: under the France role: the ranks and the cumulative totals over French sales. Ranked by the sales rounded to cents: Power BI's float sum of a row and of its own entry in RANKX's table can differ in the last digit, a rank that moves from run to run.
 // roles: France
 DEFINE
     MEASURE Sales[Segmentation Local Product Rank] =
-        IF(HASONEVALUE(Product[Product]), RANKX(ALLSELECTED(Product[Product]), [Sales Amount], , DESC, DENSE))
+        IF(HASONEVALUE(Product[Product]), RANKX(ALLSELECTED(Product[Product]), ROUND([Sales Amount], 2), , DESC, DENSE))
     MEASURE Sales[Segmentation Local Cumulative] =
         VAR r = [Segmentation Local Product Rank]
         RETURN

@@ -1,9 +1,12 @@
-// note: RANKX over ALLSELECTED customers under row-level security: ranks run over the French customers only
+// note: RANKX over ALLSELECTED customers under row-level security: ranks run over the French customers only. Ranked by the sales rounded to cents: Power BI's float sum of a row and of its own entry in RANKX's table can differ in the last digit, a rank that moves from run to run.
 // roles: France
+DEFINE
+    MEASURE Sales[Customer Cents Rank] =
+        IF(HASONEVALUE(Customer[Customer]) && NOT ISBLANK([Sales Amount]), RANKX(ALLSELECTED(Customer[Customer]), ROUND([Sales Amount], 2), , DESC, SKIP))
 EVALUATE
 SUMMARIZECOLUMNS(
     Customer[Customer],
     "Sales", [Sales Amount],
-    "Rank", [Customer Sales Rank Skip]
+    "Rank", [Customer Cents Rank]
 )
 ORDER BY [Rank], Customer[Customer]

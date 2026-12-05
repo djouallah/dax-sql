@@ -1,7 +1,12 @@
-// note: a rank measure switching on ISINSCOPE in a matrix with subtotals: subcategories ranked within their category, categories ranked at their subtotal, blank at the grand total
+// note: a rank measure switching on ISINSCOPE in a matrix with subtotals: subcategories ranked within their category, categories ranked at their subtotal, blank at the grand total. Ranked by the sales rounded to cents: Power BI's float sum of a row and of its own entry in RANKX's table can differ in the last digit, a rank that moves from run to run.
+DEFINE
+    MEASURE Sales[Cents Rank In Scope] =
+        SWITCH(TRUE(),
+            ISINSCOPE(Subcategory[Subcategory]), RANKX(ALLSELECTED(Subcategory[Subcategory]), ROUND([Sales Amount], 2), , DESC, SKIP),
+            ISINSCOPE(Category[Category]), RANKX(ALLSELECTED(Category[Category]), ROUND([Sales Amount], 2), , DESC, SKIP))
 EVALUATE
 SUMMARIZECOLUMNS(
     ROLLUPADDISSUBTOTAL(Category[Category], "IsCategoryTotal", Subcategory[Subcategory], "IsSubcategoryTotal"),
     "Sales", [Sales Amount],
-    "Rank", [Subcategory Rank In Scope]
+    "Rank", [Cents Rank In Scope]
 )

@@ -145,7 +145,7 @@ export class Lowerer {
     switch (x.k) {
       case 'scan': return this.scanBlock(x.table, x.ctx, scope);
       case 'filter': {
-        const b = this.open(this.table(x.src, scope));
+        const b = this.open(this.table(this.ghostCross(x), scope));
         const was = this.filtering;
         this.filtering = b;
         try { b.where.push(this.rowFused(b, x, () => this.scalar(x.pred, withRow(scope, x.row, b.res), b), scope)); } finally { this.filtering = was; }
@@ -1326,7 +1326,30 @@ export class Lowerer {
     // tpcdssf fuzz2-0095).
     if (hasCase(x.arg) || !blankWithoutRows(x.arg, t, X => X !== t && this.model.expand(X, this.model.state(null), null).has(t.name))) return x;
     const m = (this.ghostIters ??= new WeakMap());
-    if (!m.has(x)) m.set(x, { ...x, src: { ...ir.withBlank(src, t, sc.ctx), ghost: true } });
+    if (!m.has(x)) { m.set(x, { ...x, src: { ...ir.withBlank(src, t, sc.ctx), ghost: true } }); if (x.row) ghostRows.add(x.row); }
+    return m.get(x);
+  }
+
+  // FILTER(CROSSJOIN(VALUES(T[c]), VALUES(U[d]), ..), p), p a measure's (filtered by the row: its
+  // context transition) of rows that reach T: Power BI tests p on T's ghost member too, as one of
+  // T's values; FILTER(VALUES(T[c]), p) alone does not (tpcdssf probe ri-ghost-filter-table).
+  ghostCross(x) {
+    let c = x.src;
+    while (c?.k === 'shared') c = c.src;
+    if (c?.k !== 'cross' || c.srcs.length < 2 || hasCase(x.pred) || !ir.rowRefs(x.pred, x.row.id).size) return x.src;
+    const of = s => { while (s.k === 'shared' || s.k === 'withblank') s = s.src; return s.k === 'distinct' ? s.src?.src?.table : null; };
+    const ts = c.srcs.map(of);
+    if (new Set(ts.filter(Boolean)).size < 2) return x.src;
+    let any = false;
+    const srcs = c.srcs.map((s, i) => {
+      const t = ts[i];
+      if (!t || !valuesOf(s, t) || !this.ghostTables({}, { active: [{ table: t }] }).includes(t) || !readsRowsOf(x.pred, this.reachesFn(t, true))) return s;
+      any = true;
+      return withGhost(s, t);
+    });
+    if (!any) return x.src;
+    const m = (this.ghostCrosses ??= new WeakMap());
+    if (!m.has(x)) { m.set(x, { ...c, srcs }); ghostRows.add(x.row); }
     return m.get(x);
   }
 
@@ -1346,7 +1369,9 @@ export class Lowerer {
     // The same aggregate (the same node: a measure an expression names more than once, a
     // calculation item's SELECTEDMEASURE in several items) for the same rows in scope: computed
     // once.
-    x = this.ghostIter(x);
+    // At the top (no row around it, ROW's), FILTER(VALUES(T[c]), p) tests T's values alone
+    // (tpcdssf probe ri-ghost-filter-table: COUNTROWS of it 1, not 2).
+    if (x.fn !== 'countrows' || scope.size) x = this.ghostIter(x);
     const memo = blk.memo ??= new Map(), seen = memo.get(x);
     const exact = this.exactSums > 0;
     if (seen && seen.scope === scope && seen.exact === exact) return seen.v;
@@ -2716,9 +2741,11 @@ function keptOnlyIn(p, row, i) {
 }
 // Whether a value can't be blank: one that never is, or a column that holds none, read on a row
 // of its own table (not through a join that can find no row).
+// The rows of an iterator over VALUES that ghostIter gives the ghost member: blank in it.
+const ghostRows = new WeakSet();
 function nonBlankValue(v) {
   if (v.nn) return true;
-  if (v.k !== 'col' || !v.row) return false;
+  if (v.k !== 'col' || !v.row || ghostRows.has(v.row)) return false;
   const c = typeof v.ref === 'object' ? v.ref : v.row.cols?.[v.ref]?.lineage;
   if (!c || mayHoldNull(c)) return false;
   if (v.row.kind === 'scan' && v.row.base === c.table) return true;

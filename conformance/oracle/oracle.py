@@ -127,7 +127,7 @@ def ask(conn, dax, max_rows=None, spill=None):
     from Microsoft.AnalysisServices.AdomdClient import AdomdCommand
 
     cmd = AdomdCommand(dax, conn)
-    cmd.CommandTimeout = 300
+    cmd.CommandTimeout = int(os.environ.get("ORACLE_TIMEOUT", "300"))  # seconds
     reader = cmd.ExecuteReader()
     try:
         # One result set for each EVALUATE, in order.

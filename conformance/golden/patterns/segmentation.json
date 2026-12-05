@@ -6058,7 +6058,7 @@
   ]
  },
  "segmentation-rankx-outside-table": {
-  "hash": "41f9049415c45095379b5a251aa01bd72c7713ed",
+  "hash": "2b66925834570d756ff06fac50fd6cb4336cd367",
   "columns": [
    "Customer[Customer]",
    "[Sales]",

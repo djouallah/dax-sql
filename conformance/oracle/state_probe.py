@@ -2,7 +2,9 @@
 (as the Oracle last published it, not published again) asked the target queries
   1. cold: the model's cache cleared (XMLA ClearCache), then each target three times in a row;
   2. after each other query: the cache cleared, that query asked, then each target;
-  3. in the Oracle's order: the cache cleared, the other queries and the targets in suite order.
+  3. in the Oracle's order: the cache cleared, the other queries and the targets in suite order;
+  4. with REFRAMES=n: the model refreshed (framed again over the same Delta tables) n times, the
+     targets asked cold after each.
 Each target's distinct answers are printed with the states that gave them. The goldens are not
 changed (oracle-state.yml).
 
@@ -12,7 +14,7 @@ import json
 import re
 import sys
 
-from oracle import ask, call, connect
+from oracle import ask, call, connect, refresh
 import os
 
 
@@ -72,6 +74,14 @@ def main():
             note(q, "suite order")
         elif q in others:
             answer(q)
+
+    for i in range(int(os.environ.get("REFRAMES", "0"))):
+        refresh(f"/groups/{ws}/datasets/{dataset['id']}")
+        conn.Close()
+        conn = connect(workspace, name)
+        clear()
+        for t in targets:
+            note(t, f"reframe #{i + 1}")
 
     lines = []
     for t in targets:

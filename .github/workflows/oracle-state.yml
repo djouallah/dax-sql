@@ -17,6 +17,9 @@ on:
       before:
         description: "A regex of the query ids to ask before them"
         default: "^ri-"
+      reframes:
+        description: "How many times to frame the model again (no new data) and ask the targets after each"
+        default: "0"
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -72,6 +75,7 @@ jobs:
       - name: Ask the targets in each state
         env:
           PYTHONNET_RUNTIME: coreclr
+          REFRAMES: ${{ inputs.reframes }}
         run: |
           set -euo pipefail
           node conformance/oracle/export.mjs "$RUNNER_TEMP/oracle" >/dev/null

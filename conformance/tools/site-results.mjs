@@ -1,6 +1,7 @@
 // The engines' results for the site's engines tab: each engine's latest report from CI (the
 // runner's --report JSON, downloaded by pages.yml into a folder of each artifact), as one
-// results.json: for each engine how many queries match Power BI's answer, and the ones that do not.
+// results.json: for each engine how many queries match Power BI's answer, and the ones that do not
+// (of them, how many ran out of time: no answer at all).
 //
 //   node conformance/tools/site-results.mjs <artifacts dir> <out.json>
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -18,17 +19,20 @@ const ENGINES = [
   { engine: 'DataFusion', path: 'unnested by the compiler', version: '56', artifact: 'datafusion-report', report: 'datafusion.json' },
 ];
 
+// A query the engine did not answer in time: the adapters' errors that start with "timeout" (T-SQL's
+// driver: "ETIMEOUT: Timeout: ...").
+const timedOut = d => /^(ETIMEOUT: )?timeout/i.test(d);
 const rows = [];
 for (const e of ENGINES) {
   const r = read(join(dir, e.artifact, e.report));
   if (!r) continue;
   // (A report from before the runner scored match or not match: its other outcomes are not matches.)
   const misses = r.queries.filter(q => q.outcome !== 'match')
-    .map(q => ({ id: q.id, detail: String(q.detail ?? '').split('\n')[0].slice(0, 300) }));
-  rows.push({ engine: e.engine, version: e.version, path: e.path, queries: r.queries.length, match: r.queries.length - misses.length, notMatch: misses.length, misses });
+    .map(q => ({ id: q.id, detail: String(q.detail ?? '').split('\n')[0].slice(0, 300), timeout: timedOut(String(q.detail ?? '')) }));
+  rows.push({ engine: e.engine, version: e.version, path: e.path, queries: r.queries.length, match: r.queries.length - misses.length, notMatch: misses.length, timeout: misses.filter(m => m.timeout).length, misses });
 }
 // Power BI first: the answers the others are held to.
-if (rows.length) rows.unshift({ engine: 'Power BI', version: '', path: 'n/a', reference: true, queries: rows[0].queries, match: rows[0].queries, notMatch: 0, misses: [] });
+if (rows.length) rows.unshift({ engine: 'Power BI', version: '', path: 'n/a', reference: true, queries: rows[0].queries, match: rows[0].queries, notMatch: 0, timeout: 0, misses: [] });
 // One line per engine for the README's badges (shields.io reads a path, not a filter).
 const n = x => x.toLocaleString('en-US');
 const badges = Object.fromEntries(rows.map(r => [r.engine.replace(/\W/g, ''), `${n(r.match)} of ${n(r.queries)} match, ${n(r.notMatch)} do not`]));

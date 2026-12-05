@@ -93,15 +93,16 @@ async function loadEngines() {
   const body = $('#eng-table tbody');
   try {
     const r = await fetch('results.json', { cache: 'no-cache' });
-    // By how many queries do not match Power BI's answer, fewest first (Power BI's own 0 at the top).
-    engines = (await r.json()).engines.sort((x, y) => x.notMatch - y.notMatch);
+    // By how many queries do not match Power BI's answer or were not run, fewest first (Power BI's own 0 at the top).
+    engines = (await r.json()).engines.sort((x, y) => (x.notMatch + (x.notRun ?? 0)) - (y.notMatch + (y.notRun ?? 0)));
   } catch {
-    body.innerHTML = '<tr><td colspan="5">No results yet: CI writes them when the site is deployed.</td></tr>';
+    body.innerHTML = '<tr><td colspan="6">No results yet: CI writes them when the site is deployed.</td></tr>';
     return;
   }
   body.innerHTML = engines.map((e, i) => `<tr data-i="${i}"><td><b>${esc(e.engine)}</b></td><td>${esc(e.version ?? '')}</td>
       <td class="n"><b>${e.match}</b></td><td class="n${e.notMatch ? ' bad' : ''}"><b>${e.notMatch}</b></td>
-      <td class="n${e.timeout ? ' bad' : ''}">${e.timeout ?? ''}</td></tr>`).join('');
+      <td class="n${e.timeout ? ' bad' : ''}">${e.timeout ?? ''}</td>
+      <td class="n${e.notRun ? ' bad' : ''}">${e.notRun ?? ''}</td></tr>`).join('');
   for (const tr of body.querySelectorAll('tr')) tr.addEventListener('click', () => engDetail(+tr.dataset.i));
 }
 function engDetail(i) {
@@ -115,8 +116,8 @@ function engDetail(i) {
     $('#eng-detail').innerHTML = `<h4>${esc(e.engine)}</h4><p class="sub">Every one of the ${e.queries} queries matches Power BI's answer.</p>`;
     return;
   }
-  const item = m => `<li><span class="chip differs"><i>≠</i>${m.timeout ? 'timeout' : 'does not work'}</span> <code>${esc(m.id)}</code>${m.detail ? `<span class="why">${esc(m.detail)}</span>` : ''}</li>`;
-  $('#eng-detail').innerHTML = `<h4>${esc(e.engine)}: the ${e.misses.length} queries that do not match Power BI's answer</h4><ul>${e.misses.map(item).join('')}</ul>`;
+  const item = m => `<li><span class="chip differs"><i>≠</i>${m.notRun ? 'not run' : m.timeout ? 'timeout' : 'does not work'}</span> <code>${esc(m.id)}</code>${m.detail ? `<span class="why">${esc(m.detail)}</span>` : ''}</li>`;
+  $('#eng-detail').innerHTML = `<h4>${esc(e.engine)}: the ${e.misses.length} queries that do not match Power BI's answer${e.notRun ? ` or were not run` : ''}</h4><ul>${e.misses.map(item).join('')}</ul>`;
 }
 addEventListener('hashchange', () => { show(); scrollTo({ top: 0 }); });
 addEventListener('resize', moveInd);
@@ -520,6 +521,6 @@ if (new URLSearchParams(location.search).has('run')) loadEngine();
 fetch('results.json', { cache: 'no-cache' }).then(r => r.json()).then(j => {
   const n = x => x.toLocaleString('en-US');
   const live = j.engines.filter(e => !e.reference)
-    .map(e => `${e.engine} ${n(e.match)} of ${n(e.queries)} match, ${n(e.notMatch)} do not`).join('; ');
+    .map(e => `${e.engine} ${n(e.match)} of ${n(e.queries)} match, ${n(e.notMatch)} do not${e.notRun ? `, ${n(e.notRun)} not run` : ''}`).join('; ');
   if (live) $('#lim-live').textContent = live;
 }).catch(() => {});

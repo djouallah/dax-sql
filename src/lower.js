@@ -550,7 +550,10 @@ export class Lowerer {
   }
 
   // Tables whose rows reach T (its many sides', over relationships).
-  reachesFn(T, other = false) { return X => (X === T ? !other : this.model.expand(X, this.model.state(null), null).has(T.name)); }
+  // sc: the aggregate's scan, whose CROSSFILTER(.., BOTH) may carry T's filter to X (TPC-DS SF1
+  // adv-mu-relationships-crossfilter-store-1: COUNTROWS('store') by the date's ghost).
+  reachesFn(T, other = false) { return (X, sc) => (X === T ? !other : this.model.expand(X, this.model.state(null), null).has(T.name) || this.crossReach(T, X, sc)); }
+  crossReach(T, X, sc) { return !!sc?.ctx?.mods && X !== T && this.model.reaches(T, X, this.model.state(sc.ctx.mods)); }
 
   // Whether the rows of table filter f, FILTER(VALUES(T[c]), p) with p of aggregates that read
   // rows reaching T (ghostTable 'dynamic'), hold the ghost: they are computed with it, a row of
@@ -1077,7 +1080,7 @@ export class Lowerer {
         // blank where its rows are not (an aggregate, its arithmetic, a time shift of it) shows
         // it; one that is not (IF(ISBLANK(..), 0, ..), COALESCE, RANKX) runs over the key's values,
         // which hold no ghost (tpcdssf fuzz-0033, fuzz-0044).
-        const sr = X => X !== t && this.model.expand(X, this.model.state(null), null).has(t.name);
+        const sr = (X, sc) => X !== t && (this.model.expand(X, this.model.state(null), null).has(t.name) || this.crossReach(t, X, sc));
         const kset = new Set(L.active.filter(c => c.table === t));
         const dep = all.filter(i => blankWithoutRows(L.items[i].expr, t, sr, false, kset));
         const terms = extras.map((e, j) => (e.t === t && e.item == null ? n0 + L.items.length + j : -1)).filter(j => j >= 0);
@@ -2565,7 +2568,7 @@ function readsRowsOf(x, reaches, seen = new Set(), test = null) {
     if (x.k === 'agg' && test(x)) return true;
   } else if (x.k === 'agg') {
     const sc = scanOf(x.src);
-    if (sc?.k === 'scan' && sc.base && reaches(sc.base)) return true;
+    if (sc?.k === 'scan' && sc.base && reaches(sc.base, sc)) return true;
   }
   for (const [k, v] of Object.entries(x)) {
     if (k === 'table' || k === 'base' || k === 'lineage') continue;
@@ -2589,7 +2592,7 @@ function filtersOn(x, keys, seen = new Set()) {
 // from them: a time shift).
 function keyedAgg(x, reaches, keys) {
   const sc = scanOf(x.src);
-  return sc?.k === 'scan' && !!sc.base && reaches(sc.base) && !!sc.ctx?.filters?.some(f => f.cols?.some(c => keys.has(c)) || filtersOn(f.src ?? f.pred, keys));
+  return sc?.k === 'scan' && !!sc.base && reaches(sc.base, sc) && !!sc.ctx?.filters?.some(f => f.cols?.some(c => keys.has(c)) || filtersOn(f.src ?? f.pred, keys));
 }
 // Expression x as the ghost's group computes it (Lowerer.level): left to right, an aggregate that
 // reads no rows reaching T (reach), before one that does, blank. st.seen: one that does was.
@@ -2693,7 +2696,7 @@ function blankWithoutRows(x, t, reaches, loose = false, keys = null) {
     const sc = scanOf(x.src);
     // keys: the group's columns of t, a filter on them (ALL('date_dim'[d_year]) removed the year's
     // group: tpcdssf fuzz2-0118).
-    if (sc?.k === 'scan' && !!sc.base && reaches(sc.base) && !!sc.ctx?.filters?.some(f => f.cols?.some(c => c.table === t) && (!keys || f.cols.some(c => keys.has(c)) || filtersOn(f.src ?? f.pred, keys)))) return true;
+    if (sc?.k === 'scan' && !!sc.base && reaches(sc.base, sc) && !!sc.ctx?.filters?.some(f => f.cols?.some(c => c.table === t) && (!keys || f.cols.some(c => keys.has(c)) || filtersOn(f.src ?? f.pred, keys)))) return true;
     // MINX(VALUES(..), e) and its kind: blank where e is, on every row.
     return ['min', 'max', 'sum', 'avg'].includes(x.fn) && !!x.arg && r(x.arg);
   }

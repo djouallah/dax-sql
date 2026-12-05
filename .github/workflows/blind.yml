@@ -108,7 +108,8 @@ jobs:
           PYTHONNET_RUNTIME: coreclr
         run: |
           set -euo pipefail
-          if git diff --quiet -- conformance/queries; then echo "Power BI rejected none"; exit 0; fi
+          # The round's queries are new files: git diff does not see them (it said "none" with one rejected).
+          if ! grep -rlq '^// expect: error' conformance/queries/*/"$FAMILY"; then echo "Power BI rejected none"; exit 0; fi
           TOKEN=$(az account get-access-token --resource https://analysis.windows.net/powerbi/api --query accessToken -o tsv)
           echo "::add-mask::$TOKEN"
           export POWERBI_TOKEN=$TOKEN

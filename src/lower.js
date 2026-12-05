@@ -2557,6 +2557,8 @@ function feOnly(x, reaches) {
   if (x.k === 'fn' && x.name === 'coalesce') return true;
   if (x.k === 'case') return x.w.some(([, v]) => feOnly(v, reaches)) || feOnly(x.e, reaches);
   if (x.k === 'op' || x.k === 'fn') return x.a.some(y => feOnly(y, reaches));
+  // An iterator's body: MINX(VALUES(..), a + IF([..] > 1000, ..)) (TPC-DS SF1 fuzz2-0095).
+  if (x.k === 'agg' && x.arg && ['min', 'max', 'sum', 'avg'].includes(x.fn)) return feOnly(x.arg, reaches);
   return false;
 }
 // Whether an aggregate in x (its filters' too) reads a table that reaches T (reaches).

@@ -1,3 +1,5 @@
+-- tpcdssf (Direct Lake): only item has a blank row; sales whose key finds no dimension row (the ghost member)
+-- add no row here (ADDCOLUMNS over VALUES, or measures that do not make a ghost group appear).
 -- every year x category (each with its blank row when some row's key misses the table: a sale without a date is
 -- in the blank year): twice its catalog profit plus all catalog rows (COUNTROWS outside CALCULATE: no context
 -- transition)
@@ -9,8 +11,6 @@ WITH np AS (
 ), n AS (SELECT NULLIF(COUNT(*), 0) AS n FROM catalog_sales
 ), y AS (
   SELECT DISTINCT d_year FROM date_dim
-  UNION SELECT NULL WHERE EXISTS (FROM store_sales ANTI JOIN date_dim ON d_date_sk_1 = ss_sold_date_sk)
-                       OR EXISTS (FROM catalog_sales ANTI JOIN date_dim ON d_date_sk_1 = cs_sold_date_sk)
 ), c AS (
   SELECT DISTINCT i_category FROM item
   UNION SELECT NULL

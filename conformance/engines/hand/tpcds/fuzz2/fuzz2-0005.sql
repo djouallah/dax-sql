@@ -3,7 +3,7 @@
 -- quantity a year back is past 10 in absolute value > 0 ?
 --   (more than 1000 store sales ? all catalog quantity / the month's store revenue YoY : 1, every month sharing one average)
 --   : blank (ship_mode not filtered to one type)
--- Sales of no date are date_dim's blank row, a blank month: no revenue a year back, so its YoY is blank.
+-- VALUES of the month has no blank row (the relationships rely on integrity).
 WITH ly AS (
   SELECT d_date_sk_1, d_moy FROM date_dim WHERE CAST(d_date + INTERVAL 1 YEAR AS DATE) IN (SELECT d_date FROM date_dim)
 ), lyq AS (
@@ -20,9 +20,6 @@ WITH ly AS (
   SELECT ly.d_moy, SUM(ss.ss_ext_sales_price) AS rev FROM store_sales ss JOIN ly ON ly.d_date_sk_1 = ss.ss_sold_date_sk GROUP BY ALL
 ), m AS (
   SELECT DISTINCT d_moy FROM date_dim
-  UNION
-  SELECT NULL WHERE EXISTS (SELECT 1 FROM store_sales WHERE ss_sold_date_sk IS NULL OR ss_sold_date_sk NOT IN (SELECT d_date_sk_1 FROM date_dim))
-    OR EXISTS (SELECT 1 FROM catalog_sales WHERE cs_sold_date_sk IS NULL OR cs_sold_date_sk NOT IN (SELECT d_date_sk_1 FROM date_dim))
 ), tot AS (
   SELECT (SELECT SUM(ss_net_profit) FROM store_sales) AS profit, (SELECT COUNT(*) FROM store_sales) AS n,
     (SELECT SUM(cs_quantity) FROM catalog_sales) AS qty

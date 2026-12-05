@@ -1,7 +1,8 @@
 -- education other than "Unknown" (a sale with no demographics kept: blank <> "Unknown"), per item category and year:
 -- m0: the top catalog profit / catalog profit
 -- m1: the category's average store sales price Mar 22 2024 to Jun 30 2026 (the date filter replaces the year)
--- A sale with no or an unknown date or item is under the blank year or category
+-- A sale with no or an unknown date or item is under the blank year or category (the ghost member); in the
+-- ghost year m1's date filter finds nothing: blank
 WITH cs AS (
   SELECT i.i_category, d.d_year, MAX(cs.cs_net_profit) / NULLIF(SUM(cs.cs_net_profit), 0) AS share
   FROM catalog_sales cs
@@ -19,7 +20,7 @@ WITH cs AS (
   WHERE COALESCE(cd.cd_education_status, '') <> 'Unknown'
   GROUP BY ALL
 )
-SELECT c.i_category, y.d_year, cs.share AS m0, ss.avgp AS m1
+SELECT c.i_category, y.d_year, cs.share AS m0, CASE WHEN y.ghost THEN NULL ELSE ss.avgp END AS m1
 FROM (
   -- item's blank row: an item key of a sale or a promotion it lacks, or a promotion's blank row
   SELECT DISTINCT i_category FROM item
@@ -30,8 +31,8 @@ FROM (
     OR EXISTS (SELECT 1 FROM promotion WHERE p_item_sk IS NULL OR p_item_sk NOT IN (SELECT i_item_sk FROM item))
 ) c
 CROSS JOIN (
-  SELECT DISTINCT d_year FROM date_dim
-  UNION SELECT NULL WHERE EXISTS (SELECT 1 FROM store_sales WHERE ss_sold_date_sk IS NULL OR ss_sold_date_sk NOT IN (SELECT d_date_sk_1 FROM date_dim))
+  SELECT DISTINCT d_year, false AS ghost FROM date_dim
+  UNION SELECT NULL, true WHERE EXISTS (SELECT 1 FROM store_sales WHERE ss_sold_date_sk IS NULL OR ss_sold_date_sk NOT IN (SELECT d_date_sk_1 FROM date_dim))
     OR EXISTS (SELECT 1 FROM catalog_sales WHERE cs_sold_date_sk IS NULL OR cs_sold_date_sk NOT IN (SELECT d_date_sk_1 FROM date_dim))
 ) y
 LEFT JOIN cs ON cs.i_category IS NOT DISTINCT FROM c.i_category AND cs.d_year IS NOT DISTINCT FROM y.d_year

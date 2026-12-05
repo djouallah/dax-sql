@@ -9,21 +9,17 @@
 --          blank average < 10): catalog quantity a year back of the dates of the first month ascending
 --       w: the dates' one quarter number is 1: the stores' states (all catalog rows past 100), else
 --          catalog revenue of the second year ascending
---       (a sale without a date gives date_dim its blank row, which sorts first: then the first month is the
---       blank one, whose year back holds no date, and the second year the first real one)
+--       (ALL of a Direct Lake dimension's column has no blank row, whatever the sales' orphan dates)
 --   m2: ISINSCOPE is false: the largest store profit share per year (profit over itself: 1)
 WITH ly AS (
   SELECT d_moy, (d_date - INTERVAL 1 YEAR)::DATE AS dt FROM date_dim
   UNION SELECT d_moy, last_day((d_date - INTERVAL 1 YEAR)::DATE) FROM date_dim WHERE d_date = last_day(d_date)
-), dblank AS (
-  SELECT EXISTS (FROM store_sales ANTI JOIN date_dim ON d_date_sk_1 = ss_sold_date_sk)
-      OR EXISTS (FROM catalog_sales ANTI JOIN date_dim ON d_date_sk_1 = cs_sold_date_sk) AS b
 ), moy AS (
-  SELECT DISTINCT d_moy FROM date_dim UNION SELECT NULL FROM dblank WHERE b
+  SELECT DISTINCT d_moy FROM date_dim
 ), yr AS (
-  SELECT DISTINCT d_year FROM date_dim UNION SELECT NULL FROM dblank WHERE b
+  SELECT DISTINCT d_year FROM date_dim
 ), qoy AS (
-  SELECT DISTINCT d_qoy FROM date_dim UNION SELECT NULL FROM dblank WHERE b
+  SELECT DISTINCT d_qoy FROM date_dim
 ), st AS (
   SELECT s_store_sk, s_state FROM store WHERE s_store_name = 'anti'
 ), s AS (

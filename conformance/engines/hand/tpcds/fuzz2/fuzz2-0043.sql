@@ -3,7 +3,7 @@
 -- m1: the rank, among the education statuses, of the rank among the promotions of store net profit in the
 --     calendar's last year (each status's inner rank against the one over every status)
 -- Blank rows: a sale with no or an unknown item, date, promotion or demographics is under the blank class
--- and color, quarter, promotion or status (ALL lists the blank promotion and status when they exist)
+-- and color, quarter, promotion or status (ALL lists the blank promotion when it exists; no ghost status)
 WITH w AS (
   SELECT date_trunc('year', MAX(d_date))::DATE AS y0, MAX(d_date) AS y1 FROM date_dim
 ), promo_blank AS (
@@ -39,10 +39,8 @@ WITH w AS (
   GROUP BY GROUPING SETS ((i.i_class, i.i_color, cd.cd_education_status, p.p_promo_name), (i.i_class, i.i_color, cd.cd_education_status),
                           (i.i_class, i.i_color, p.p_promo_name), (i.i_class, i.i_color))
 ), es AS (
+  -- ALL lists no ghost status
   SELECT DISTINCT cd_education_status AS e, 0 AS es FROM customer_demographics
-  UNION SELECT NULL, 0 WHERE EXISTS (SELECT 1 FROM store_sales WHERE ss_cdemo_sk IS NULL OR ss_cdemo_sk NOT IN (SELECT cd_demo_sk FROM customer_demographics))
-    OR EXISTS (SELECT 1 FROM catalog_sales WHERE cs_bill_cdemo_sk IS NULL OR cs_bill_cdemo_sk NOT IN (SELECT cd_demo_sk FROM customer_demographics)
-      OR cs_ship_cdemo_sk IS NULL OR cs_ship_cdemo_sk NOT IN (SELECT cd_demo_sk FROM customer_demographics))
   UNION ALL SELECT NULL, 1
 ), pp AS (
   SELECT DISTINCT p_promo_name FROM promotion UNION SELECT NULL FROM promo_blank WHERE b

@@ -1,5 +1,8 @@
 -- items of the colors navy, plum and khaki (not coral); every store state by every customer state (m1 is never
--- blank), the blank store / address among them when some sale has no store / address
+-- blank); a ghost store / address (sales with no store / address row) is a group only when the fact aggregates
+-- reaching it have rows there; in the ghost store's groups (the first column's ghost), m0 and m1 (IFs on fact
+-- aggregates) are blank, so those groups are there only when m2 is; a real store by the ghost address is computed
+-- as any group
 -- m0: when the store sold there, catalog quantity of the address state a year back (0 if none);
 -- m1: the items' classes; m2: store revenue a year back, to 1 place
 WITH shift AS (
@@ -33,9 +36,12 @@ WITH shift AS (
   SELECT COUNT(DISTINCT i_class) + (COUNT(*) > COUNT(i_class))::INT AS n FROM it
 )
 SELECT g.s_state, h.ca_state,
-  CASE WHEN s.maxp IS NULL THEN 0 ELSE COALESCE(c.qty_ly, 0) END AS m0,
-  classes.n AS m1,
+  CASE WHEN g.s_state IS NULL THEN NULL WHEN s.maxp IS NULL THEN 0 ELSE COALESCE(c.qty_ly, 0) END AS m0,
+  CASE WHEN g.s_state IS NULL THEN NULL ELSE classes.n END AS m1,
   ROUND(s.rev_ly, 1) AS m2
 FROM states g CROSS JOIN castates h CROSS JOIN classes
 LEFT JOIN s ON s.s_state IS NOT DISTINCT FROM g.s_state AND s.ca_state IS NOT DISTINCT FROM h.ca_state
 LEFT JOIN c ON c.ca_state IS NOT DISTINCT FROM h.ca_state
+WHERE CASE WHEN g.s_state IS NULL THEN s.rev_ly IS NOT NULL
+  WHEN h.ca_state IS NULL THEN s.maxp IS NOT NULL OR s.rev_ly IS NOT NULL OR c.qty_ly IS NOT NULL
+  ELSE TRUE END

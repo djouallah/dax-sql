@@ -1,3 +1,5 @@
+-- tpcdssf: store has no blank row, so a blank city is the ghost store (sales of no store row): there the
+-- catalog measure (catalog does not reach store) is blank, and the group shows when it has store sales.
 -- every education status by every store city, the blank status / city among them when some sale has none;
 -- m0: catalog YoY of the status against every date a year back (the store city reaches no catalog sale)
 WITH shift AS (
@@ -14,7 +16,7 @@ WITH shift AS (
   LEFT JOIN store st ON st.s_store_sk = ss.ss_store_sk
   GROUP BY ALL
 ), t AS (
-  SELECT e.cd_education_status, g.s_city, (COALESCE(c.qty, 0) - c.qty_ly) / NULLIF(c.qty_ly, 0) AS m0, s.rev AS m1
+  SELECT e.cd_education_status, g.s_city, CASE WHEN g.s_city IS NOT NULL THEN (COALESCE(c.qty, 0) - c.qty_ly) / NULLIF(c.qty_ly, 0) END AS m0, s.rev AS m1
   FROM (SELECT cd_education_status FROM customer_demographics
     UNION SELECT NULL WHERE EXISTS (SELECT 1 FROM store_sales WHERE ss_cdemo_sk IS NULL OR ss_cdemo_sk NOT IN (SELECT cd_demo_sk FROM customer_demographics))
       OR EXISTS (SELECT 1 FROM catalog_sales WHERE cs_bill_cdemo_sk IS NULL OR cs_bill_cdemo_sk NOT IN (SELECT cd_demo_sk FROM customer_demographics)

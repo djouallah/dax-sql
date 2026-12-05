@@ -3,16 +3,17 @@
 -- m2: the store profit share (of the city's and year's profit over all items) less the class's count of
 -- Sports items; past 10, the year's (YTD of a whole year) IF; else the catalog average over a dense rank
 -- that is 1 (the total over all promotions is never below one promotion's revenue).
--- A sale with no (or an unknown) store or date makes the blank row of that table: a blank city or year group.
+-- Ghost members (a sale with no or an unknown key): no ghost city (no measure's aggregate reaching the store is
+-- non-blank there: m0 is catalog, m1 the archive, m2 an IF). The ghost year shows by m0's catalog quantity; there
+-- m1 (the archive, not reaching the date) and m2 (an IF on fact aggregates) are blank.
 -- item has its blank row (Direct Lake: the promotion relationship does not rely on integrity)
 WITH arch AS (SELECT NULLIF(COUNT(*), 0) AS n FROM stg_tpcds_archive_log),
 g AS (
-  SELECT c.s_city, k.i_class, y.d_year
-  FROM (SELECT DISTINCT s_city FROM store
-        UNION SELECT NULL WHERE EXISTS (SELECT 1 FROM store_sales WHERE ss_store_sk IS NULL OR ss_store_sk NOT IN (SELECT s_store_sk FROM store))) c,
+  SELECT c.s_city, k.i_class, y.d_year, y.ghost
+  FROM (SELECT DISTINCT s_city FROM store) c,
        (SELECT DISTINCT i_class FROM item UNION SELECT NULL) k,
-       (SELECT DISTINCT d_year FROM date_dim
-        UNION SELECT NULL WHERE EXISTS (SELECT 1 FROM store_sales WHERE ss_sold_date_sk IS NULL OR ss_sold_date_sk NOT IN (SELECT d_date_sk_1 FROM date_dim))
+       (SELECT DISTINCT d_year, false AS ghost FROM date_dim
+        UNION SELECT NULL, true WHERE EXISTS (SELECT 1 FROM store_sales WHERE ss_sold_date_sk IS NULL OR ss_sold_date_sk NOT IN (SELECT d_date_sk_1 FROM date_dim))
           OR EXISTS (SELECT 1 FROM catalog_sales WHERE cs_sold_date_sk IS NULL OR cs_sold_date_sk NOT IN (SELECT d_date_sk_1 FROM date_dim))) y),
 c AS (
   SELECT i.i_class, d.d_year, SUM(cs.cs_quantity) AS q, COUNT(*) AS n, (ROUND(AVG(cs.cs_ext_sales_price) * 10000, 0) / 10000) AS a
@@ -27,8 +28,9 @@ sy AS (SELECT s_city, d_year, SUM(p) AS p FROM s GROUP BY ALL),
 sports AS (SELECT DISTINCT i_class, 1 AS n FROM item WHERE i_category = 'Sports')
 SELECT g.s_city, g.i_class, g.d_year,
   CASE WHEN arch.n > 0 THEN c.q ELSE c.n END AS m0,
-  arch.n AS m1,
-  CASE WHEN COALESCE(s.p / NULLIF(sy.p, 0), 0) - COALESCE(sports.n, 0) > 10
+  CASE WHEN NOT g.ghost THEN arch.n END AS m1,
+  CASE WHEN g.ghost THEN NULL
+    WHEN COALESCE(s.p / NULLIF(sy.p, 0), 0) - COALESCE(sports.n, 0) > 10
     THEN CASE WHEN COALESCE(s.a, 0) > 1000 THEN s.mn ELSE c.n END
     ELSE c.a END AS m2
 FROM g CROSS JOIN arch

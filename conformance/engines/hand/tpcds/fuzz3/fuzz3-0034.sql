@@ -1,3 +1,5 @@
+-- tpcdssf (Direct Lake): only item has a blank row; sales whose key finds no dimension row (the ghost member)
+-- add no row here (ADDCOLUMNS over VALUES, or measures that do not make a ghost group appear).
 -- per state (store filters no catalog sale):
 --   m0: catalog profit from 2024-12-12 to 2025-01-11, summed over the education statuses of
 --       catalog_sales: all of them
@@ -11,7 +13,6 @@ WITH r AS (
   SELECT s_state, COUNT(*) AS n FROM r WHERE rev > 10 GROUP BY ALL
 ), st AS (
   SELECT DISTINCT s_state FROM store
-  UNION SELECT NULL WHERE EXISTS (FROM store_sales ANTI JOIN store ON s_store_sk = ss_store_sk)
 )
 SELECT st.s_state,
        (SELECT SUM(cs.cs_net_profit) FROM catalog_sales cs JOIN date_dim d ON d.d_date_sk_1 = cs.cs_sold_date_sk

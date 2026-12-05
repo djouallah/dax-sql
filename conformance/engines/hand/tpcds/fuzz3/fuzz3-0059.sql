@@ -1,8 +1,8 @@
--- store sales know no ship mode: every ship mode type (the blank row's too, when a catalog sale's ship mode is
--- missing) beside the smallest store quantity at price 40.25
+-- store sales know no ship mode: every ship mode type beside the smallest store quantity at price 40.25
+-- (Direct Lake: VALUES of ship_mode holds no blank row; no ghost ship-mode group, since no aggregate here
+-- reaches ship_mode)
 WITH sm AS (
   SELECT DISTINCT sm_type FROM ship_mode
-  UNION SELECT NULL WHERE EXISTS (FROM catalog_sales ANTI JOIN ship_mode ON sm_ship_mode_sk = cs_ship_mode_sk)
 )
 SELECT sm.sm_type, q.i_current_price, q.mn AS m0
 FROM sm,

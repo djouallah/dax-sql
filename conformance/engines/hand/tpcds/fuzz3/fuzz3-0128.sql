@@ -10,5 +10,5 @@ c AS (
   LEFT JOIN date_dim n ON n.d_date = (d.d_date + INTERVAL 1 YEAR)::DATE
 )
 SELECT st.s_state, ci.s_city, CASE WHEN one.one THEN (COALESCE(c.cur, 0) - c.ly) / NULLIF(c.ly, 0) END AS m0
-FROM (SELECT s_state FROM store UNION SELECT NULL FROM b) st
-CROSS JOIN (SELECT s_city FROM store UNION SELECT NULL FROM b) ci CROSS JOIN one CROSS JOIN c
+FROM (SELECT DISTINCT s_state FROM store) st
+CROSS JOIN (SELECT DISTINCT s_city FROM store) ci CROSS JOIN one CROSS JOIN c

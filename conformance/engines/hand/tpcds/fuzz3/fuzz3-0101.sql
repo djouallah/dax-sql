@@ -12,12 +12,8 @@ WITH f AS (
 ly AS (SELECT nq AS q, SUM(rev) AS r FROM f WHERE nq IS NOT NULL GROUP BY nq),
 colors AS (SELECT COUNT(DISTINCT i_color) + MAX((i_color IS NULL)::INT) AS n FROM item)
 SELECT g.q, pn.p_promo_name, colors.n / NULLIF((COALESCE(cur.r, 0) - ly.r) / NULLIF(ly.r, 0), 0) AS m0
-FROM (SELECT d_qoy AS q FROM date_dim
-  UNION SELECT NULL WHERE EXISTS (SELECT 1 FROM store_sales ANTI JOIN date_dim ON d_date_sk_1 = ss_sold_date_sk)
-    OR EXISTS (SELECT 1 FROM catalog_sales ANTI JOIN date_dim ON d_date_sk_1 = cs_sold_date_sk)) g
-CROSS JOIN (SELECT p_promo_name FROM promotion
-  UNION SELECT NULL WHERE EXISTS (SELECT 1 FROM store_sales ANTI JOIN promotion ON p_promo_sk = ss_promo_sk)
-    OR EXISTS (SELECT 1 FROM catalog_sales ANTI JOIN promotion ON p_promo_sk = cs_promo_sk)) pn
+FROM (SELECT DISTINCT d_qoy AS q FROM date_dim) g
+CROSS JOIN (SELECT DISTINCT p_promo_name FROM promotion) pn
 CROSS JOIN colors
 LEFT JOIN cur ON cur.q = g.q
 LEFT JOIN ly ON ly.q = g.q

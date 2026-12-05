@@ -1,13 +1,14 @@
 -- under color almond. 0 when the store YoY over the catalog quantity is blank, else the catalog's
--- largest sale of the price up to 2024-03-18 (the store does not filter the catalog). A sale with no or
--- an unknown store makes a blank state.
+-- largest sale of the price up to 2024-03-18 (the store does not filter the catalog). A store sale with no
+-- or an unknown store is the ghost member: its group would show only through a fact aggregate, but m0 is an
+-- IF (blank in the ghost group), so it does not show.
 WITH it AS (SELECT * FROM item WHERE i_color = 'almond'),
 s AS (
   SELECT st.s_state AS state, it.i_current_price AS pr, SUM(ss.ss_ext_sales_price) AS rev,
     SUM(ss.ss_ext_sales_price) FILTER (WHERE d.d_year < (SELECT MAX(d_year) FROM date_dim)) AS ly
   FROM store_sales ss
   JOIN it ON it.i_item_sk = ss.ss_item_sk
-  LEFT JOIN store st ON st.s_store_sk = ss.ss_store_sk
+  JOIN store st ON st.s_store_sk = ss.ss_store_sk
   LEFT JOIN date_dim d ON d.d_date_sk_1 = ss.ss_sold_date_sk
   GROUP BY 1, 2
 ), c AS (
@@ -20,7 +21,6 @@ s AS (
 ), g AS (
   SELECT * FROM (
     SELECT DISTINCT s_state AS state FROM store
-    UNION SELECT NULL WHERE EXISTS (SELECT 1 FROM store_sales WHERE ss_store_sk IS NULL OR ss_store_sk NOT IN (SELECT s_store_sk FROM store))
   ) CROSS JOIN (SELECT DISTINCT i_current_price AS pr FROM it)
 ), r AS (
   SELECT g.state, g.pr,

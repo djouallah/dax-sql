@@ -1,3 +1,5 @@
+-- tpcdssf: the ghost demographics (sales with no demographics row) is no group: both measures are IFs of
+-- ISBLANK, which do not make the ghost group appear.
 -- items of brands other than "importcorp #1" (a blank brand compares as "", the blank item passes); per marital
 -- status (m1 is never blank: every status of the dimension, and the blank one when some sale has no
 -- demographics):
@@ -39,9 +41,6 @@ SELECT m.cd_marital_status,
   CASE WHEN c.rev_feb IS NULL AND c.qty_feb IS NULL THEN 0
        WHEN (SELECT COUNT(*) FROM it) > 0 THEN s.rev_ly END AS m0,
   CASE WHEN (COALESCE(c.qty_ytd, 0) - c.qty_ytd_ly) / NULLIF(c.qty_ytd_ly, 0) IS NULL THEN 0 ELSE c.qty END AS m1
-FROM (SELECT cd_marital_status FROM customer_demographics
-      UNION SELECT NULL WHERE EXISTS (SELECT 1 FROM store_sales WHERE ss_cdemo_sk IS NULL OR ss_cdemo_sk NOT IN (SELECT cd_demo_sk FROM customer_demographics))
-        OR EXISTS (SELECT 1 FROM catalog_sales WHERE cs_bill_cdemo_sk IS NULL OR cs_bill_cdemo_sk NOT IN (SELECT cd_demo_sk FROM customer_demographics)
-          OR cs_ship_cdemo_sk IS NULL OR cs_ship_cdemo_sk NOT IN (SELECT cd_demo_sk FROM customer_demographics))) m
+FROM (SELECT DISTINCT cd_marital_status FROM customer_demographics) m
 LEFT JOIN c ON c.cd_marital_status IS NOT DISTINCT FROM m.cd_marital_status
 LEFT JOIN s ON s.cd_marital_status IS NOT DISTINCT FROM m.cd_marital_status

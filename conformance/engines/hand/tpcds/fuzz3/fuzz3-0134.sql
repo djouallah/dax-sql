@@ -9,6 +9,6 @@ WITH c AS (
   GROUP BY ALL
 )
 SELECT st.s_state, c.p_promo_name, c.q AS m0
-FROM (SELECT DISTINCT s_state FROM store UNION SELECT NULL WHERE EXISTS (SELECT 1 FROM store_sales WHERE ss_store_sk IS NULL OR ss_store_sk NOT IN (SELECT s_store_sk FROM store))) st
+FROM (SELECT DISTINCT s_state FROM store) st
 CROSS JOIN c
 WHERE c.q IS NOT NULL

@@ -1,6 +1,7 @@
 -- per store state, item class and month: store sales, catalog quantity (the lowest over the education
 -- statuses of a sum no status filters), catalog revenue. A sale with no or an unknown store, item or date
--- is under the blank state, class or month
+-- is under the blank state, class or month (the ghost member). In the ghost state the catalog sums (catalog_sales
+-- does not reach the store) are blank
 WITH ss AS (
   SELECT s.s_state, i.i_class, d.d_moy, COUNT(*) AS n
   FROM store_sales ss
@@ -15,11 +16,13 @@ WITH ss AS (
   LEFT JOIN date_dim d ON d.d_date_sk_1 = cs.cs_sold_date_sk
   GROUP BY ALL
 )
+SELECT * FROM (
 SELECT st.s_state, c.i_class, m.d_moy, ss.n AS m0,
-  CASE WHEN EXISTS (SELECT 1 FROM customer_demographics) THEN cs.qty END AS m1, cs.rev AS m2
+  CASE WHEN EXISTS (SELECT 1 FROM customer_demographics) AND NOT st.ghost THEN cs.qty END AS m1,
+  CASE WHEN NOT st.ghost THEN cs.rev END AS m2
 FROM (
-  SELECT DISTINCT s_state FROM store
-  UNION SELECT NULL WHERE EXISTS (SELECT 1 FROM store_sales WHERE ss_store_sk IS NULL OR ss_store_sk NOT IN (SELECT s_store_sk FROM store))
+  SELECT DISTINCT s_state, false AS ghost FROM store
+  UNION SELECT NULL, true WHERE EXISTS (SELECT 1 FROM store_sales WHERE ss_store_sk IS NULL OR ss_store_sk NOT IN (SELECT s_store_sk FROM store))
 ) st
 CROSS JOIN (
   -- item's blank row: an item key of a sale or a promotion it lacks, or a promotion's blank row
@@ -37,4 +40,4 @@ CROSS JOIN (
 ) m
 LEFT JOIN ss ON ss.s_state IS NOT DISTINCT FROM st.s_state AND ss.i_class IS NOT DISTINCT FROM c.i_class AND ss.d_moy IS NOT DISTINCT FROM m.d_moy
 LEFT JOIN cs ON cs.i_class IS NOT DISTINCT FROM c.i_class AND cs.d_moy IS NOT DISTINCT FROM m.d_moy
-WHERE ss.n IS NOT NULL OR cs.qty IS NOT NULL OR cs.rev IS NOT NULL
+) WHERE m0 IS NOT NULL OR m1 IS NOT NULL OR m2 IS NOT NULL

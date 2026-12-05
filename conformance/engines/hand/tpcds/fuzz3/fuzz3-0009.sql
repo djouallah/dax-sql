@@ -1,3 +1,5 @@
+-- tpcdssf (Direct Lake): only item has a blank row; sales whose key finds no dimension row (the ghost member)
+-- add no row here (ADDCOLUMNS over VALUES, or measures that do not make a ghost group appear).
 -- per marital status x ship-mode type: all store sales rows (COUNTROWS outside CALCULATE: no
 -- context transition) over the marital status's store revenue on the window's dates
 -- (2025-10-09 .. 2026-01-08) a year back; ship_mode filters no store sale. Both lists hold their blank row when
@@ -14,12 +16,8 @@ WITH win AS (
   GROUP BY ALL
 ), m AS (
   SELECT DISTINCT cd_marital_status FROM customer_demographics
-  UNION SELECT NULL WHERE EXISTS (FROM store_sales ANTI JOIN customer_demographics ON cd_demo_sk = ss_cdemo_sk)
-                       OR EXISTS (FROM catalog_sales ANTI JOIN customer_demographics ON cd_demo_sk = cs_bill_cdemo_sk)
-                       OR EXISTS (FROM catalog_sales ANTI JOIN customer_demographics ON cd_demo_sk = cs_ship_cdemo_sk)
 ), sm AS (
   SELECT DISTINCT sm_type FROM ship_mode
-  UNION SELECT NULL WHERE EXISTS (FROM catalog_sales ANTI JOIN ship_mode ON sm_ship_mode_sk = cs_ship_mode_sk)
 )
 SELECT m.cd_marital_status, sm.sm_type, (SELECT COUNT(*) FROM store_sales) / NULLIF(r.rev_ly, 0) AS m0
 FROM m CROSS JOIN sm

@@ -22,10 +22,8 @@ WITH ly AS (
   LEFT JOIN item i ON i.i_item_sk = cs.cs_item_sk
   GROUP BY GROUPING SETS ((cd.cd_education_status, i.i_brand), (cd.cd_education_status))
 ), es AS (
+  -- no ghost status: a RANKX does not make the group appear
   SELECT DISTINCT cd_education_status AS e FROM customer_demographics
-  UNION SELECT NULL WHERE EXISTS (SELECT 1 FROM store_sales WHERE ss_cdemo_sk IS NULL OR ss_cdemo_sk NOT IN (SELECT cd_demo_sk FROM customer_demographics))
-    OR EXISTS (SELECT 1 FROM catalog_sales WHERE cs_bill_cdemo_sk IS NULL OR cs_bill_cdemo_sk NOT IN (SELECT cd_demo_sk FROM customer_demographics)
-      OR cs_ship_cdemo_sk IS NULL OR cs_ship_cdemo_sk NOT IN (SELECT cd_demo_sk FROM customer_demographics))
 ), bs AS (
   -- item has its blank row (Direct Lake: the promotion relationship does not rely on integrity)
   SELECT DISTINCT i_brand AS b FROM item

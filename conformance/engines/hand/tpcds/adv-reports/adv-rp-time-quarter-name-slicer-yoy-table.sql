@@ -1,8 +1,9 @@
 -- quarters 2025Q4 and 2026Q4 by store state, with a total: revenue, revenue over the same dates a year back
 -- (a month's last day also reaches the shifted month's last day), YoY
+-- Sales whose store key finds no store are the ghost store (blank state); the quarter filter drops the ghost date.
 WITH a AS (
   SELECT s.s_state, d.d_date AS dt, SUM(ss.ss_ext_sales_price) AS rev
-  FROM store_sales ss JOIN date_dim d ON d.d_date_sk_1 = ss.ss_sold_date_sk JOIN store s ON s.s_store_sk = ss.ss_store_sk
+  FROM store_sales ss JOIN date_dim d ON d.d_date_sk_1 = ss.ss_sold_date_sk LEFT JOIN store s ON s.s_store_sk = ss.ss_store_sk
   GROUP BY ALL
 ), sel AS (SELECT d_date AS dt FROM date_dim WHERE d_quarter_name IN ('2025Q4', '2026Q4')),
 ly AS (
@@ -18,4 +19,4 @@ t AS (
 )
 SELECT s_state, rt, rev, lrev, (COALESCE(rev, 0) - lrev) / NULLIF(lrev, 0) AS yoy FROM t
 WHERE rev IS NOT NULL OR lrev IS NOT NULL
-ORDER BY rt DESC, s_state
+ORDER BY rt DESC, s_state NULLS FIRST

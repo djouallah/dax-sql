@@ -2,7 +2,8 @@
 -- m0: the item categories (no filter reaches item) / catalog quantity of non-single bill customers
 -- m1: store net profit
 -- (the dimensions' values make the groups; a sale with no or an unknown address, ship mode or store counts
--- under the blank one, a group of its own)
+-- under the blank one, a group of its own: the ghost member. In the ghost city m0 is blank: its numerator
+-- and denominator do not reach the store)
 WITH cs AS (
   SELECT ca.ca_state, sm.sm_type, SUM(cs.cs_quantity) AS qty
   FROM catalog_sales cs
@@ -20,7 +21,8 @@ WITH cs AS (
 ), cats AS (
   SELECT COUNT(DISTINCT i_category) + MAX(CASE WHEN i_category IS NULL THEN 1 ELSE 0 END) AS n FROM item
 )
-SELECT a.ca_state, t.sm_type, c.s_city, cats.n / NULLIF(cs.qty, 0) AS m0, ss.np AS m1
+SELECT * FROM (
+SELECT a.ca_state, t.sm_type, c.s_city, CASE WHEN NOT c.ghost THEN cats.n / NULLIF(cs.qty, 0) END AS m0, ss.np AS m1
 FROM (
   SELECT DISTINCT ca_state FROM customer_address
   UNION SELECT NULL WHERE EXISTS (SELECT 1 FROM store_sales WHERE ss_addr_sk IS NULL OR ss_addr_sk NOT IN (SELECT ca_address_sk FROM customer_address))
@@ -28,14 +30,14 @@ FROM (
       OR cs_ship_addr_sk IS NULL OR cs_ship_addr_sk NOT IN (SELECT ca_address_sk FROM customer_address))
 ) a
 CROSS JOIN (
+  -- no ghost ship mode: m0's numerator does not reach it (blank in the ghost), store_sales does not either
   SELECT DISTINCT sm_type FROM ship_mode
-  UNION SELECT NULL WHERE EXISTS (SELECT 1 FROM catalog_sales WHERE cs_ship_mode_sk IS NULL OR cs_ship_mode_sk NOT IN (SELECT sm_ship_mode_sk FROM ship_mode))
 ) t
 CROSS JOIN (
-  SELECT DISTINCT s_city FROM store
-  UNION SELECT NULL WHERE EXISTS (SELECT 1 FROM store_sales WHERE ss_store_sk IS NULL OR ss_store_sk NOT IN (SELECT s_store_sk FROM store))
+  SELECT DISTINCT s_city, false AS ghost FROM store
+  UNION SELECT NULL, true WHERE EXISTS (SELECT 1 FROM store_sales WHERE ss_store_sk IS NULL OR ss_store_sk NOT IN (SELECT s_store_sk FROM store))
 ) c
 CROSS JOIN cats
 LEFT JOIN cs ON cs.ca_state IS NOT DISTINCT FROM a.ca_state AND cs.sm_type IS NOT DISTINCT FROM t.sm_type
 LEFT JOIN ss ON ss.ca_state IS NOT DISTINCT FROM a.ca_state AND ss.s_city IS NOT DISTINCT FROM c.s_city
-WHERE cs.qty IS NOT NULL OR ss.np IS NOT NULL
+) WHERE m0 IS NOT NULL OR m1 IS NOT NULL

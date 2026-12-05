@@ -1,5 +1,5 @@
 -- per quarter number: archive files over the catalog YoY of the quarter's dates (a year back date by date);
--- the blank quarter (sales with no date) has no year back (m0 blank) and its own catalog profit
+-- VALUES of the quarter column holds no ghost member (sales with no date row): the date table's quarters only
 WITH a AS (
   SELECT d.d_date AS dt, SUM(cs.cs_quantity) AS qty
   FROM catalog_sales cs JOIN date_dim d ON d.d_date_sk_1 = cs.cs_sold_date_sk
@@ -16,10 +16,7 @@ WITH a AS (
 ), files AS (
   SELECT NULLIF(COUNT(*), 0) AS n FROM stg_tpcds_archive_log
 ), q AS (
-  SELECT d_qoy FROM date_dim
-  UNION SELECT NULL
-  WHERE EXISTS (SELECT 1 FROM store_sales WHERE ss_sold_date_sk IS NULL OR ss_sold_date_sk NOT IN (SELECT d_date_sk_1 FROM date_dim))
-     OR EXISTS (SELECT 1 FROM catalog_sales WHERE cs_sold_date_sk IS NULL OR cs_sold_date_sk NOT IN (SELECT d_date_sk_1 FROM date_dim))
+  SELECT DISTINCT d_qoy FROM date_dim
 )
 SELECT q.d_qoy, files.n / NULLIF((COALESCE(cur.qty, 0) - ly.qty) / NULLIF(ly.qty, 0), 0) AS m0, cur.profit AS m1
 FROM q CROSS JOIN files

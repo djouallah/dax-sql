@@ -17,5 +17,6 @@ WITH ss AS (
   UNION SELECT NULL WHERE EXISTS (SELECT 1 FROM store_sales WHERE ss_sold_date_sk IS NULL OR ss_sold_date_sk NOT IN (SELECT d_date_sk_1 FROM date_dim))
     OR EXISTS (SELECT 1 FROM catalog_sales WHERE cs_sold_date_sk IS NULL OR cs_sold_date_sk NOT IN (SELECT d_date_sk_1 FROM date_dim))
 )
-SELECT g.d_moy, ROUND(ss.cust, 2), (SELECT COUNT(*) FROM store), cs.profit
+-- the ghost month (no row of the calendar): the store count, of a table the date does not reach, is blank there
+SELECT g.d_moy, ROUND(ss.cust, 2), CASE WHEN g.d_moy IS NOT NULL THEN (SELECT COUNT(*) FROM store) END, cs.profit
 FROM g LEFT JOIN ss ON ss.d_moy IS NOT DISTINCT FROM g.d_moy LEFT JOIN cs ON cs.d_moy IS NOT DISTINCT FROM g.d_moy

@@ -1,7 +1,8 @@
 -- ship_mode does not filter store_sales: every ship type x quarter. m1: TOTALYTD from the quarter's last date
 -- (of the date table's years: its last year), the year to that date, outside class 'fiction' and state 'CO'
 -- (blanks kept). m2: HASONEVALUE(i_category) holds only when item has a single category. A sale with no (or an
--- unknown) date or ship mode makes that table's blank row: a blank quarter (no year to date) or ship type.
+-- unknown) date is the date table's ghost member: a blank quarter (store aggregates have rows there, no year to
+-- date). ship_mode has no blank row and no store sale reaches it: no ghost ship type.
 WITH one AS (SELECT COUNT(DISTINCT i_category) + (COUNT(*) > COUNT(i_category))::INT = 1 AS b FROM item),
 q AS (
   SELECT d.d_qoy, MAX(ss.ss_quantity) AS mq, SUM(ss.ss_quantity) AS sq
@@ -16,8 +17,7 @@ a AS (
 ytd AS (
   SELECT lq.d_qoy, SUM(a.rev) AS rev FROM lq JOIN a ON a.dt BETWEEN date_trunc('year', lq.mx) AND lq.mx GROUP BY 1)
 SELECT sm.sm_type, g.d_qoy, q.mq AS m0, ytd.rev AS m1, CASE WHEN one.b THEN q.sq END AS m2
-FROM (SELECT DISTINCT sm_type FROM ship_mode
-      UNION SELECT NULL WHERE EXISTS (SELECT 1 FROM catalog_sales WHERE cs_ship_mode_sk IS NULL OR cs_ship_mode_sk NOT IN (SELECT sm_ship_mode_sk FROM ship_mode))) sm,
+FROM (SELECT DISTINCT sm_type FROM ship_mode) sm,
      (SELECT DISTINCT d_qoy FROM date_dim
       UNION SELECT NULL WHERE EXISTS (SELECT 1 FROM store_sales WHERE ss_sold_date_sk IS NULL OR ss_sold_date_sk NOT IN (SELECT d_date_sk_1 FROM date_dim))
         OR EXISTS (SELECT 1 FROM catalog_sales WHERE cs_sold_date_sk IS NULL OR cs_sold_date_sk NOT IN (SELECT d_date_sk_1 FROM date_dim))) g, one

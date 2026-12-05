@@ -1,5 +1,6 @@
--- per ship mode (m0 is never blank: every ship mode type, and the blank one when some catalog sale has no ship
--- mode): the quarters of the date table (4);
+-- per ship mode type (m0 is never blank there): the quarters of the date table (4); the ghost ship mode (catalog
+-- sales with no ship mode row) is a group when its catalog aggregates have rows: m0 (date_dim does not reach it)
+-- and m1 (an IF) blank there;
 -- m1: the ship mode's highest catalog profit when the three cities sold in store (0 when not, blank when no
 -- class has a store profit); m2: catalog quantity against the dates a year back
 WITH shift AS (
@@ -21,7 +22,8 @@ WITH shift AS (
      WHERE st.s_city IN ('Fairview', 'Oak Grove', 'Midway')) AS city_rev,
     (SELECT COUNT(DISTINCT d_qoy) + (COUNT(*) > COUNT(d_qoy))::INT FROM date_dim) AS qoys
 )
-SELECT g.sm_type, s.qoys AS m0,
-  CASE WHEN NOT s.any_profit THEN 0 WHEN s.city_rev IS NULL THEN 0 ELSE c.mx END AS m1,
+SELECT g.sm_type, CASE WHEN g.sm_type IS NOT NULL THEN s.qoys END AS m0,
+  CASE WHEN g.sm_type IS NULL THEN NULL WHEN NOT s.any_profit THEN 0 WHEN s.city_rev IS NULL THEN 0 ELSE c.mx END AS m1,
   (COALESCE(c.qty, 0) - c.ly) / NULLIF(c.ly, 0) AS m2
 FROM g CROSS JOIN s LEFT JOIN c ON c.sm_type IS NOT DISTINCT FROM g.sm_type
+WHERE g.sm_type IS NOT NULL OR c.sm_type IS NULL AND (c.qty IS NOT NULL OR c.ly IS NOT NULL)

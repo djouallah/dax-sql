@@ -1,8 +1,8 @@
 -- per class (ADDCOLUMNS' row context: only measures see the class): the class's store profit share when the
 -- stores have one state; when the whole catalog revenue over the class's last-year catalog quantity (every date a
 -- year back) is positive, distinct customers over an empty date range (blank), else the catalog's smallest sale
--- or quantity, by whether the largest store sale passes 1000. Store's blank row (sales of no store) is a blank
--- state; item's a blank class.
+-- or quantity, by whether the largest store sale passes 1000. Store has no blank row (a sale of no store is the
+-- ghost member, not a state of VALUES); item's blank row is a blank class.
 -- item has its blank row (Direct Lake: the promotion relationship does not rely on integrity)
 WITH ly AS (
   SELECT (d_date - INTERVAL 1 YEAR)::DATE AS dt FROM date_dim
@@ -17,8 +17,7 @@ WITH ly AS (
   FROM store_sales ss LEFT JOIN item i ON i.i_item_sk = ss.ss_item_sk
   GROUP BY ALL
 ), k AS (
-  SELECT (SELECT COUNT(DISTINCT s_state) + (COUNT(*) > COUNT(s_state) OR EXISTS (SELECT 1 FROM store_sales
-            WHERE ss_store_sk IS NULL OR ss_store_sk NOT IN (SELECT s_store_sk FROM store)))::INT FROM store) = 1 AS one_state,
+  SELECT (SELECT COUNT(DISTINCT s_state) + (COUNT(*) > COUNT(s_state))::INT FROM store) = 1 AS one_state,
     (SELECT SUM(ss_net_profit) FROM store_sales) AS np, (SELECT MAX(ss_ext_sales_price) FROM store_sales) AS mx,
     SUM(cs_ext_sales_price) AS rev, MIN(cs_ext_sales_price) AS mn, MIN(cs_quantity) AS mq
   FROM catalog_sales

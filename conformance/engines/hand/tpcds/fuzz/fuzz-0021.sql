@@ -1,10 +1,10 @@
--- every item price by every quarter number, the blank price / quarter among them when the model has those blank
--- rows (m0, m1: every archive row count, no date or store filter reaches it);
--- m2: store revenue YoY of the year to date of the quarter number's last date (stores not in TN, the blank store
--- in: BLANK <> "TN"; the blank quarter has no year to date), times the
+-- every item price by every quarter number (a ghost quarter's year to date is empty: no group); item has its
+-- blank row (Direct Lake: the promotion relationship does not rely on integrity), the blank price a group too
+-- (m0, m1: every archive row count, no date or store filter reaches it);
+-- m2: store revenue YoY of the year to date of the quarter number's last date (stores not in TN: only the ghost
+-- store, sales of no store row, passes <>), times the
 -- average catalog price of every sale (REMOVEFILTERS(catalog_sales) removes its dimensions' filters too):
 -- a number times a fixed decimal is one (4 places)
--- item has its blank row (Direct Lake: the promotion relationship does not rely on integrity)
 WITH q AS (
   SELECT d_qoy, MAX(d_date) AS last_dt FROM date_dim GROUP BY d_qoy
 ), ytd AS (
@@ -32,9 +32,7 @@ WITH q AS (
   SELECT i_current_price FROM item
   UNION SELECT NULL
 ), g AS (
-  SELECT d_qoy FROM date_dim
-  UNION SELECT NULL WHERE EXISTS (SELECT 1 FROM store_sales WHERE ss_sold_date_sk IS NULL OR ss_sold_date_sk NOT IN (SELECT d_date_sk_1 FROM date_dim))
-    OR EXISTS (SELECT 1 FROM catalog_sales WHERE cs_sold_date_sk IS NULL OR cs_sold_date_sk NOT IN (SELECT d_date_sk_1 FROM date_dim))
+  SELECT DISTINCT d_qoy FROM date_dim
 )
 SELECT p.i_current_price, g.d_qoy, k.arch AS m0, k.arch AS m1,
   ROUND((COALESCE(cur.rev, 0) - ly.rev) / NULLIF(ly.rev, 0) * k.avgp, 4) AS m2

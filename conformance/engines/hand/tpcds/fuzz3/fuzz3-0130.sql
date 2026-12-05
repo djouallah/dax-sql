@@ -7,6 +7,5 @@ WITH c AS (
   WHERE d.d_date > (DATE '2024-11-15' - INTERVAL 12 MONTH) AND d.d_date <= DATE '2024-11-15'
 )
 SELECT st.s_state, c.q AS m0
-FROM (SELECT s_state FROM store
-  UNION SELECT NULL WHERE EXISTS (SELECT 1 FROM store_sales ANTI JOIN store ON s_store_sk = ss_store_sk)) st CROSS JOIN c
+FROM (SELECT DISTINCT s_state FROM store) st CROSS JOIN c
 QUALIFY RANK() OVER (ORDER BY c.q DESC NULLS LAST, st.s_state NULLS FIRST) <= 4

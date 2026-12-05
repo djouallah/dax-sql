@@ -1,5 +1,5 @@
 -- per month: 0 when catalog has no profit that month, else the store profit; the two highest (ties kept).
--- The blank month (sales with no date) is a month too, when there are such sales.
+-- The ghost month (sales with no date row) is blank there: an IF on fact aggregates in the ghost group.
 WITH c AS (
   SELECT d.d_moy, SUM(cs.cs_net_profit) AS profit
   FROM catalog_sales cs LEFT JOIN date_dim d ON d.d_date_sk_1 = cs.cs_sold_date_sk GROUP BY ALL
@@ -7,7 +7,7 @@ WITH c AS (
   SELECT d.d_moy, SUM(ss.ss_net_profit) AS profit
   FROM store_sales ss LEFT JOIN date_dim d ON d.d_date_sk_1 = ss.ss_sold_date_sk GROUP BY ALL
 ), m AS (
-  SELECT d_moy FROM date_dim UNION SELECT d_moy FROM c UNION SELECT d_moy FROM s
+  SELECT DISTINCT d_moy FROM date_dim
 ), t AS (
   SELECT m.d_moy, CASE WHEN c.profit IS NULL THEN 0 ELSE s.profit END AS m0
   FROM m

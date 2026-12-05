@@ -1,3 +1,5 @@
+-- tpcdssf (Direct Lake): only item has a blank row; sales whose key finds no dimension row (the ghost member)
+-- add no row here (ADDCOLUMNS over VALUES, or measures that do not make a ghost group appear).
 -- per category x education status (all of each: VALUES ignores the row context): the item prices
 -- whose catalog profit (that category, bill-to education status, the price) from 2026-09-08 to
 -- 2026-10-07 is past 1; the store city filter reaches no catalog sale and USERELATIONSHIP to an
@@ -20,9 +22,6 @@ WITH np AS (
   UNION SELECT NULL
 ), e AS (
   SELECT DISTINCT cd_education_status FROM customer_demographics
-  UNION SELECT NULL WHERE EXISTS (FROM store_sales ANTI JOIN customer_demographics ON cd_demo_sk = ss_cdemo_sk)
-                       OR EXISTS (FROM catalog_sales ANTI JOIN customer_demographics ON cd_demo_sk = cs_bill_cdemo_sk)
-                       OR EXISTS (FROM catalog_sales ANTI JOIN customer_demographics ON cd_demo_sk = cs_ship_cdemo_sk)
 )
 SELECT c.i_category, e.cd_education_status, n.n AS m0
 FROM c CROSS JOIN e

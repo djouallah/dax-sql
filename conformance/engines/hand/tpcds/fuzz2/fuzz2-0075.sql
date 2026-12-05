@@ -1,9 +1,12 @@
 -- m0: the items at 70.98 or 7.91 hold no more than 100 brands, so the greater of the store revenue and
 -- the least store price (both at those prices). m1: the state's store names when the catalog quantity a
 -- year before 2024-01-12..2025-08-02 is positive (catalog_sales is not filtered by store), plus the catalog
--- profit. Every promotion name x state x education status where one is not blank. A sale with no (or an unknown)
--- promotion, store or customer_demographics key makes that table's blank row: a blank promotion name, state (its
--- one store name the blank one) or education status, holding those sales.
+-- profit. Every promotion name x state x education status where one is not blank. Direct Lake: no dimension has
+-- a blank row. Sales of no (or an unknown) promotion or customer_demographics key are that table's ghost member: a
+-- blank promotion name or education status, a group when its catalog profit has rows there. Store sales of no store
+-- make no group: m0's store aggregates sit under an IF and catalog_sales does not reach store. In the ghost
+-- education status, m0's IF is blank: its test (item's brands) reads a table that does not reach customer_demographics
+-- (a blank promotion name keeps m0 when promotion has real blank names: that group is not the ghost alone).
 WITH brands AS (
   SELECT COUNT(DISTINCT i_brand) + (COUNT(*) > COUNT(i_brand))::INT AS n FROM item WHERE i_current_price IN (70.98, 7.91)),
 s AS (
@@ -33,16 +36,17 @@ b AS (
       OR EXISTS (SELECT 1 FROM catalog_sales WHERE cs_bill_cdemo_sk IS NULL OR cs_ship_cdemo_sk IS NULL
         OR cs_bill_cdemo_sk NOT IN (SELECT cd_demo_sk FROM customer_demographics) OR cs_ship_cdemo_sk NOT IN (SELECT cd_demo_sk FROM customer_demographics)) AS cd),
 names AS (
-  SELECT s_state, COUNT(DISTINCT s_store_name) + (COUNT(*) > COUNT(s_store_name))::INT AS n FROM store GROUP BY 1
-  UNION ALL SELECT NULL, 1 FROM b WHERE b.st AND NOT EXISTS (SELECT 1 FROM store WHERE s_state IS NULL)),
+  SELECT s_state, COUNT(DISTINCT s_store_name) + (COUNT(*) > COUNT(s_store_name))::INT AS n FROM store GROUP BY 1),
 g AS (
   SELECT p.p_promo_name, st.s_state, cd.cd_education_status
   FROM (SELECT DISTINCT p_promo_name FROM promotion UNION SELECT NULL FROM b WHERE b.p) p,
-       (SELECT DISTINCT s_state FROM store UNION SELECT NULL FROM b WHERE b.st) st,
+       (SELECT DISTINCT s_state FROM store) st,
        (SELECT DISTINCT cd_education_status FROM customer_demographics UNION SELECT NULL FROM b WHERE b.cd) cd),
 t AS (
   SELECT g.*,
-    CASE WHEN brands.n > 100 THEN NULL ELSE GREATEST(s.rev, s.mn) END AS m0,
+    CASE WHEN brands.n > 100 THEN NULL
+      WHEN g.cd_education_status IS NULL AND NOT EXISTS (SELECT 1 FROM customer_demographics WHERE cd_education_status IS NULL) THEN NULL
+      ELSE GREATEST(s.rev, s.mn) END AS m0,
     CASE WHEN c.qly > 0 THEN names.n END AS k, c.np
   FROM g CROSS JOIN brands
   LEFT JOIN s ON s.p_promo_name IS NOT DISTINCT FROM g.p_promo_name AND s.s_state IS NOT DISTINCT FROM g.s_state

@@ -1,7 +1,8 @@
 -- The outer filter: every date a quarter back (a month's last day also reaching the rest of the shifted month).
 -- m0 does not depend on the store: TOTALYTD from the filter's last date, its year to date against the same
--- dates a year back, of the catalog quantity for three ship types and three categories. A sale with no (or an
--- unknown) store makes the store table's blank row: a blank store name.
+-- dates a year back, of the catalog quantity for three ship types and three categories. A store sale with no (or an
+-- unknown) store in the filter makes the ghost group (m1 reaches the store): a blank store name, where m0
+-- (catalog, not reaching the store, computed before any store aggregate) is blank.
 WITH f AS (
   SELECT dt FROM (
     SELECT (d_date - INTERVAL 3 MONTH)::DATE AS dt FROM date_dim
@@ -30,9 +31,10 @@ r AS (
   LEFT JOIN store s ON s.s_store_sk = ss.ss_store_sk
   WHERE d.d_date IN (SELECT dt FROM f)
   GROUP BY 1)
-SELECT n.s_store_name, yoy.v AS m0, r.rev AS m1
-FROM (SELECT DISTINCT s_store_name FROM store
-      UNION SELECT NULL WHERE EXISTS (SELECT 1 FROM store_sales WHERE ss_store_sk IS NULL OR ss_store_sk NOT IN (SELECT s_store_sk FROM store))) n
+SELECT n.s_store_name, CASE WHEN n.ghost THEN NULL ELSE yoy.v END AS m0, r.rev AS m1
+FROM (SELECT DISTINCT s_store_name, false AS ghost FROM store
+      UNION ALL SELECT NULL, true FROM r WHERE r.s_store_name IS NULL AND r.rev IS NOT NULL
+        AND NOT EXISTS (SELECT 1 FROM store WHERE s_store_name IS NULL)) n
 CROSS JOIN yoy
 LEFT JOIN r ON r.s_store_name IS NOT DISTINCT FROM n.s_store_name
 WHERE yoy.v IS NOT NULL OR r.rev IS NOT NULL

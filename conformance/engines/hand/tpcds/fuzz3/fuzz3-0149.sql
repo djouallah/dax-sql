@@ -4,7 +4,7 @@
 -- the dimension's blank row). m1: the group's average sale
 -- when its catalog revenue is not blank (or, in the month to 2026-10-30, its marital statuses
 -- plus its catalog quantity pass 1000), else its revenue on the dates a year before its own
--- sales' dates (a month's last day also reaching the days after it a year back, as Feb 29)
+-- sales' dates (a month's last day, sold on, also reaching the days after it a year back, as Feb 29)
 WITH g AS (
   SELECT ca.ca_state, d.d_date, ss.*
   FROM store_sales ss
@@ -17,7 +17,6 @@ WITH g AS (
   UNION
   SELECT gd.ca_state, x.d_date
   FROM gd
-  JOIN gd p ON p.ca_state IS NOT DISTINCT FROM gd.ca_state AND p.d_date = gd.d_date - 1
   JOIN date_dim x ON x.d_date > (gd.d_date - INTERVAL 1 YEAR) AND x.d_date <= last_day((gd.d_date - INTERVAL 1 YEAR)::DATE)
   WHERE gd.d_date = last_day(gd.d_date)
 ), ly AS (

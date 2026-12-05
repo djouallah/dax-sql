@@ -1,3 +1,6 @@
+-- tpcdssf: no dimension has a blank row. The ghost ship mode is no group (no fact aggregate reaching ship
+-- mode); the ghost store (blank state) is a group when its sales have revenue a year back, and there the
+-- demographics count (customer_demographics does not reach store) is blank.
 -- single customers; every ship mode type by every store state (m1, the statuses left: 1, is never blank);
 -- m0: store revenue of the state, every date a year back (the ship mode reaches no store sale). The blank ship
 -- mode / store state are rows too when some sale has none (the blank state's store sales: those of no store).
@@ -15,9 +18,9 @@ WITH shift AS (
   SELECT ROUND(NULLIF(COUNT(DISTINCT cd_marital_status) + (COUNT(*) > COUNT(cd_marital_status))::INT, 0), 2) AS n
   FROM customer_demographics WHERE cd_marital_status = 'S'
 )
-SELECT t.sm_type, g.s_state, s.rev_ly AS m0, k.n AS m1
-FROM (SELECT sm_type FROM ship_mode UNION SELECT NULL WHERE EXISTS (SELECT 1 FROM catalog_sales WHERE cs_ship_mode_sk IS NULL OR cs_ship_mode_sk NOT IN (SELECT sm_ship_mode_sk FROM ship_mode))) t
-CROSS JOIN (SELECT s_state FROM store UNION SELECT NULL WHERE EXISTS (SELECT 1 FROM store_sales WHERE ss_store_sk IS NULL OR ss_store_sk NOT IN (SELECT s_store_sk FROM store))) g
+SELECT t.sm_type, g.s_state, s.rev_ly AS m0, CASE WHEN g.s_state IS NOT NULL THEN k.n END AS m1
+FROM (SELECT DISTINCT sm_type FROM ship_mode) t
+CROSS JOIN (SELECT DISTINCT s_state FROM store UNION ALL SELECT NULL WHERE EXISTS (SELECT 1 FROM s WHERE s_state IS NULL)) g
 CROSS JOIN k
 LEFT JOIN s ON s.s_state IS NOT DISTINCT FROM g.s_state
 WHERE s.rev_ly IS NOT NULL OR k.n IS NOT NULL

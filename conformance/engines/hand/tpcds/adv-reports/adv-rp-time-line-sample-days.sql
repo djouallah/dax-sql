@@ -1,11 +1,11 @@
 -- every date: store and catalog revenue (SAMPLE above the row count keeps all rows)
+-- Sales whose date key finds no date are the ghost date (blank d_date).
 WITH s AS (
-  SELECT ss_sold_date_sk AS k, SUM(ss_ext_sales_price) AS rev FROM store_sales GROUP BY ALL
+  SELECT d.d_date, SUM(ss_ext_sales_price) AS rev FROM store_sales LEFT JOIN date_dim d ON ss_sold_date_sk = d.d_date_sk_1 GROUP BY ALL
 ), c AS (
-  SELECT cs_sold_date_sk AS k, SUM(cs_ext_sales_price) AS rev FROM catalog_sales GROUP BY ALL
-), t AS (
-  SELECT d.d_date, SUM(s.rev) AS srev, SUM(c.rev) AS crev
-  FROM date_dim d LEFT JOIN s ON s.k = d.d_date_sk_1 LEFT JOIN c ON c.k = d.d_date_sk_1
-  GROUP BY d.d_date
+  SELECT d.d_date, SUM(cs_ext_sales_price) AS rev FROM catalog_sales LEFT JOIN date_dim d ON cs_sold_date_sk = d.d_date_sk_1 GROUP BY ALL
 )
-SELECT * FROM t WHERE srev IS NOT NULL OR crev IS NOT NULL ORDER BY d_date
+SELECT coalesce(s.d_date, c.d_date) AS d_date, s.rev AS srev, c.rev AS crev
+FROM s FULL JOIN c ON s.d_date IS NOT DISTINCT FROM c.d_date
+WHERE s.rev IS NOT NULL OR c.rev IS NOT NULL
+ORDER BY 1 NULLS FIRST

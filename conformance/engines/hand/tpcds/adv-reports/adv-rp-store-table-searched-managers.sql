@@ -1,9 +1,10 @@
 -- Stores whose manager's name contains "br": revenue and its change over the same dates a year before, and the total.
--- With no date filter the dates in context are all of date_dim; a year back is those dates less a year that exist.
+-- With no date filter the dates in context are all of date_dim; a year back is the dates that a year later are in context (whole months: 29 February counts too).
+-- Fact rows whose date key finds no date row (the date ghost member) count in the revenue, not in last year's.
 WITH d AS (SELECT d_date FROM date_dim),
-ly AS (SELECT d_date FROM date_dim WHERE d_date IN (SELECT d_date - INTERVAL 1 YEAR FROM d)),
+ly AS (SELECT d_date FROM date_dim WHERE d_date + INTERVAL 1 YEAR IN (SELECT d_date FROM d)),
 f AS (SELECT s_store_name, d_date, ss_ext_sales_price AS rev
-      FROM store_sales JOIN store ON ss_store_sk = s_store_sk JOIN date_dim ON ss_sold_date_sk = d_date_sk_1
+      FROM store_sales JOIN store ON ss_store_sk = s_store_sk LEFT JOIN date_dim ON ss_sold_date_sk = d_date_sk_1
       WHERE contains(lower(s_manager), 'br')),
 core AS (
   SELECT s_store_name, grouping(s_store_name) = 1 AS gt, sum(rev) AS rev,

@@ -1,8 +1,10 @@
 -- per month and ship mode (every pair: m0 is never blank, the archive's rows being added):
 -- m0 = the largest, over education statuses, of 2 x the average blue catalog sale + the archive's rows;
 -- m1 = rank, among customer states, of 2 x catalog profit + store profit (ship mode filters only the catalog)
--- A sale with no (or an unknown) date, ship mode, customer_demographics or address key makes that table's blank row:
--- a blank month, ship type, education status or customer state, holding those sales.
+-- A sale with no (or an unknown) date, ship mode, customer_demographics or address key is that table's Direct Lake
+-- ghost member. A ghost month or ship type is a group only where blue catalog sales have rows (the archive and RANKX
+-- do not make one); there m1 (a RANKX) is blank. MAXX over statuses iterates the ghost status (its body an aggregate
+-- of sales that reach it); RANKX over ALL(ca_state) lists no ghost state.
 WITH bd AS (
   SELECT EXISTS (SELECT 1 FROM store_sales WHERE ss_sold_date_sk IS NULL OR ss_sold_date_sk NOT IN (SELECT d_date_sk_1 FROM date_dim))
       OR EXISTS (SELECT 1 FROM catalog_sales WHERE cs_sold_date_sk IS NULL OR cs_sold_date_sk NOT IN (SELECT d_date_sk_1 FROM date_dim)) AS dt,
@@ -23,9 +25,10 @@ WITH bd AS (
   LEFT JOIN customer_demographics cd ON cd.cd_demo_sk = cs.cs_bill_cdemo_sk
   GROUP BY ALL
 ), g AS (
-  SELECT m.d_moy, t.sm_type
-  FROM (SELECT DISTINCT d_moy FROM date_dim UNION SELECT NULL FROM bd WHERE bd.dt) m
-  CROSS JOIN (SELECT DISTINCT sm_type FROM ship_mode UNION SELECT NULL FROM bd WHERE bd.sm) t
+  SELECT m.d_moy, t.sm_type, FALSE AS ghost
+  FROM (SELECT DISTINCT d_moy FROM date_dim) m CROSS JOIN (SELECT DISTINCT sm_type FROM ship_mode) t
+  UNION ALL
+  SELECT DISTINCT d_moy, sm_type, TRUE FROM av WHERE (d_moy IS NULL OR sm_type IS NULL) AND a IS NOT NULL
 ), m0 AS (
   SELECT g.d_moy, g.sm_type, MAX(COALESCE(2 * av.a, 0) + (SELECT n FROM asr)) AS m0
   FROM g CROSS JOIN (SELECT DISTINCT cd_education_status FROM customer_demographics UNION SELECT NULL FROM bd WHERE bd.cd) e
@@ -44,15 +47,15 @@ WITH bd AS (
   GROUP BY ALL
 ), v AS (
   SELECT g.d_moy, g.sm_type, st.ca_state, COALESCE(2 * c.np, 0) + COALESCE(s.np, 0) AS v
-  FROM g CROSS JOIN (SELECT DISTINCT ca_state FROM customer_address UNION SELECT NULL FROM bd WHERE bd.ca) st
+  FROM g CROSS JOIN (SELECT DISTINCT ca_state FROM customer_address) st
   LEFT JOIN c ON c.d_moy IS NOT DISTINCT FROM g.d_moy AND c.sm_type IS NOT DISTINCT FROM g.sm_type AND c.ca_state IS NOT DISTINCT FROM st.ca_state
   LEFT JOIN s ON s.d_moy IS NOT DISTINCT FROM g.d_moy AND s.ca_state IS NOT DISTINCT FROM st.ca_state
 ), cur AS (
-  SELECT g.d_moy, g.sm_type,
+  SELECT g.d_moy, g.sm_type, g.ghost,
     COALESCE(2 * (SELECT SUM(np) FROM c WHERE c.d_moy IS NOT DISTINCT FROM g.d_moy AND c.sm_type IS NOT DISTINCT FROM g.sm_type), 0)
       + COALESCE((SELECT SUM(np) FROM s WHERE s.d_moy IS NOT DISTINCT FROM g.d_moy), 0) AS v
   FROM g
 )
 SELECT m0.d_moy, m0.sm_type, m0.m0,
-  1 + (SELECT COUNT(*) FROM v WHERE v.d_moy IS NOT DISTINCT FROM cur.d_moy AND v.sm_type IS NOT DISTINCT FROM cur.sm_type AND v.v > cur.v) AS m1
+  CASE WHEN NOT cur.ghost THEN 1 END + (SELECT COUNT(*) FROM v WHERE v.d_moy IS NOT DISTINCT FROM cur.d_moy AND v.sm_type IS NOT DISTINCT FROM cur.sm_type AND v.v > cur.v) AS m1
 FROM m0 JOIN cur ON cur.d_moy IS NOT DISTINCT FROM m0.d_moy AND cur.sm_type IS NOT DISTINCT FROM m0.sm_type

@@ -1,3 +1,5 @@
+-- tpcdssf (Direct Lake): only item has a blank row; sales whose key finds no dimension row (the ghost member)
+-- add no row here (ADDCOLUMNS over VALUES, or measures that do not make a ghost group appear).
 -- per existing quarter number x year (and the date's blank row, when a sale's date is missing: those sales'
 -- group), marital status M ("zz-none" matches none): the FILTER's SUM has no context transition, so all the item
 -- prices or none: all if the group's store profit is past 1000, else 0 (the blank price too: item has its blank row,
@@ -9,8 +11,6 @@ WITH np AS (
   GROUP BY ALL
 ), g AS (
   SELECT DISTINCT d_qoy, d_year FROM date_dim
-  UNION SELECT NULL, NULL WHERE EXISTS (FROM store_sales ANTI JOIN date_dim ON d_date_sk_1 = ss_sold_date_sk)
-                             OR EXISTS (FROM catalog_sales ANTI JOIN date_dim ON d_date_sk_1 = cs_sold_date_sk)
 )
 SELECT g.d_qoy, g.d_year, CASE WHEN np.np > 1000 THEN (SELECT COUNT(DISTINCT i_current_price) + 1 FROM item) ELSE 0 END AS m0
 FROM g

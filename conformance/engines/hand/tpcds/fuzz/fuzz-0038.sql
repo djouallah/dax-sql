@@ -2,7 +2,10 @@
 -- price within its year (no catalog average quantity is above 1000); m2: twice the year's quarter numbers plus
 -- the store revenue of the year to its last date. The blank price / year are rows too when the model has those
 -- blank rows: the blank year (sales with no date) has no quarter numbers and no year to date (m2 blank).
--- item has its blank row (Direct Lake: the promotion relationship does not rely on integrity)
+-- tpcdssf: item has its blank row (Direct Lake: the promotion relationship does not rely on integrity); no
+-- sale misses its item. The blank year is the ghost date (sales with no date row): a group where its store
+-- sales have a max quantity (m1); there m0's IF (its test reads catalog aggregates) is blank, and m2 has no
+-- quarters and no year to date.
 WITH s AS (
   SELECT i.i_current_price, d.d_year, SUM(ss.ss_net_profit) AS profit, MAX(ss.ss_quantity) AS maxq,
     SUM(ss.ss_ext_sales_price) AS rev
@@ -26,9 +29,9 @@ WITH s AS (
   UNION SELECT NULL
 ), t AS (
   SELECT p.i_current_price, y.d_year,
-    CASE WHEN COALESCE(c.avgq, 0) > 1000 THEN c.maxp ELSE s.profit / NULLIF(sy.profit, 0) END AS m0,
+    CASE WHEN y.d_year IS NULL THEN NULL WHEN COALESCE(c.avgq, 0) > 1000 THEN c.maxp ELSE s.profit / NULLIF(sy.profit, 0) END AS m0,
     ABS(s.maxq) AS m1,
-    y.qoys * 2 + COALESCE(s.rev, 0) AS m2
+    CASE WHEN y.d_year IS NULL THEN NULL ELSE y.qoys * 2 + COALESCE(s.rev, 0) END AS m2
   FROM p CROSS JOIN y
   LEFT JOIN s ON s.i_current_price IS NOT DISTINCT FROM p.i_current_price AND s.d_year IS NOT DISTINCT FROM y.d_year
   LEFT JOIN sy ON sy.d_year IS NOT DISTINCT FROM y.d_year

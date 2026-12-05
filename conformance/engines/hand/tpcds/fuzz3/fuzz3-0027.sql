@@ -1,5 +1,4 @@
--- every color x year (each with its blank row when some row's key misses the table: a sale without a date is in
--- the blank year; m1 is never blank):
+-- every color x year (m1 is never blank), and the date's ghost groups below:
 --   m0: the marital statuses (no filter reaches customer_demographics) over the color's store
 --       profit share, over all years (ALL(d_year))
 --   m1: catalog quantity on the year's dates a year back, or 0
@@ -28,11 +27,16 @@ WITH ly AS (
   UNION SELECT NULL
 ), y AS (
   SELECT DISTINCT d_year FROM date_dim
-  UNION SELECT NULL WHERE EXISTS (FROM store_sales ANTI JOIN date_dim ON d_date_sk_1 = ss_sold_date_sk)
-                       OR EXISTS (FROM catalog_sales ANTI JOIN date_dim ON d_date_sk_1 = cs_sold_date_sk)
 )
 SELECT c.i_color, y.d_year, ms.n / NULLIF(share.share, 0) AS m0, COALESCE(cq.qty, 0) AS m1, cnt.n AS m2
 FROM c CROSS JOIN y CROSS JOIN ms
 LEFT JOIN share ON share.i_color IS NOT DISTINCT FROM c.i_color
 LEFT JOIN cq ON cq.i_color IS NOT DISTINCT FROM c.i_color AND cq.d_year = y.d_year
-LEFT JOIN cnt ON cnt.i_color IS NOT DISTINCT FROM c.i_color AND cnt.d_year IS NOT DISTINCT FROM y.d_year
+LEFT JOIN cnt ON cnt.i_color IS NOT DISTINCT FROM c.i_color AND cnt.d_year = y.d_year
+UNION ALL
+-- the date's ghost group per color (store sales whose date finds no row; Direct Lake): only m2's COUNTROWS
+-- reads them; m0's DISTINCTCOUNT comes first and reaches no date (blank), m1's COALESCE is blank there
+SELECT i.i_color, NULL, NULL, NULL, COUNT(*)
+FROM store_sales ss LEFT JOIN item i ON i.i_item_sk = ss.ss_item_sk
+WHERE NOT EXISTS (SELECT 1 FROM date_dim d WHERE d.d_date_sk_1 = ss.ss_sold_date_sk)
+GROUP BY ALL

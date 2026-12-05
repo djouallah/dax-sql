@@ -1,6 +1,7 @@
--- every class by every education status, the blank class / status among them when the model has those blank
--- rows (m0 is 1 for each class); promotions other than "pri" (a blank name compares as "": promotions of no
--- name pass, and so do sales of no promotion, the blank row); m1: no category has 1000 quarters
+-- every class by every education status (m0 is 1 for each); the ghost class / status (sales with no item /
+-- demographics row) is a group when m2's fact aggregates are there: m0 (item does not reach the ghost) blank,
+-- but 1 for a blank class that item rows have;
+-- promotions other than "pri" (<> passes the ghost promotion: sales of no promotion row); m1: no category has 1000 quarters
 -- (blank); m2: catalog revenue over the most store quantity in the cities Midway and zz-none (a fixed decimal by
 -- a whole number: the exact quotient, rounded half away from zero to 4 places)
 WITH c AS (
@@ -31,7 +32,8 @@ WITH c AS (
     OR EXISTS (SELECT 1 FROM catalog_sales WHERE cs_bill_cdemo_sk IS NULL OR cs_bill_cdemo_sk NOT IN (SELECT cd_demo_sk FROM customer_demographics)
       OR cs_ship_cdemo_sk IS NULL OR cs_ship_cdemo_sk NOT IN (SELECT cd_demo_sk FROM customer_demographics))
 )
-SELECT k.i_class, e.cd_education_status, 1.0 AS m0, NULL::BIGINT AS m1, sign(c.rev) * sign(s.maxq) * ((2 * abs(c.rev) + abs(s.maxq)) // NULLIF(2 * abs(s.maxq), 0)) / 10000 AS m2
+SELECT k.i_class, e.cd_education_status, CASE WHEN EXISTS (SELECT 1 FROM item i WHERE i.i_class IS NOT DISTINCT FROM k.i_class) AND e.cd_education_status IS NOT NULL THEN 1.0 END AS m0, NULL::BIGINT AS m1, sign(c.rev) * sign(s.maxq) * ((2 * abs(c.rev) + abs(s.maxq)) // NULLIF(2 * abs(s.maxq), 0)) / 10000 AS m2
 FROM k CROSS JOIN e
 LEFT JOIN c ON c.i_class IS NOT DISTINCT FROM k.i_class AND c.cd_education_status IS NOT DISTINCT FROM e.cd_education_status
 LEFT JOIN s ON s.i_class IS NOT DISTINCT FROM k.i_class AND s.cd_education_status IS NOT DISTINCT FROM e.cd_education_status
+WHERE m0 IS NOT NULL OR m2 IS NOT NULL

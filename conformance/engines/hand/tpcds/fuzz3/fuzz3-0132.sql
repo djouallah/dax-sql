@@ -6,10 +6,10 @@ ly AS (
   FROM store_sales ss
   JOIN date_dim d ON d.d_date_sk_1 = ss.ss_sold_date_sk
   JOIN date_dim n ON n.d_date = (d.d_date + INTERVAL 1 YEAR)::DATE
-  LEFT JOIN store st ON st.s_store_sk = ss.ss_store_sk
+  JOIN store st ON st.s_store_sk = ss.ss_store_sk
   GROUP BY ALL
 )
 SELECT sn.s_store_name, ss.s_state, ly.r AS m0
-FROM (SELECT s_store_name FROM store UNION SELECT NULL FROM b) sn
-CROSS JOIN (SELECT s_state FROM store UNION SELECT NULL FROM b) ss
+FROM (SELECT DISTINCT s_store_name FROM store) sn
+CROSS JOIN (SELECT DISTINCT s_state FROM store) ss
 LEFT JOIN ly ON ly.s_store_name IS NOT DISTINCT FROM sn.s_store_name AND ly.s_state IS NOT DISTINCT FROM ss.s_state

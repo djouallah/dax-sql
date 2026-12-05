@@ -538,6 +538,14 @@ export class Lowerer {
     return P.exists(b.render().rel);
   }
 
+  // EXISTS of a row of table src whose columns of T are all blank.
+  blankIn(src, T, scope) {
+    const b = this.fromRendered(this.table(src, scope).render(), src.cols);
+    b.where.push(...src.cols.map((c, i) => (c.lineage?.table === T ? P.isNull(b.res.col(i)) : null)).filter(Boolean));
+    b.setOut([{ name: 'one', lineage: null }], [ir.lit(1, 'int')]);
+    return P.exists(b.render().rel);
+  }
+
   // Tables whose rows reach T (its many sides', over relationships).
   reachesFn(T, other = false) { return X => (X === T ? !other : this.model.expand(X, this.model.state(null), null).has(T.name)); }
 
@@ -567,6 +575,8 @@ export class Lowerer {
       const key = f.cols.some(c => this.model.oneSides(t).some(({ one }) => one === c));
       const ok = f.kind === 'pred' ? ghostTruth(f.pred, key) : f.kind === 'bind' ? false : ghostTable(f.src, t, key, this.reachesFn(t, true));
       if (ok === 'dynamic') { (dyn ??= []).push(this.ghostIn(f, t, scope)); continue; }
+      // A computed table (not of constants): the ghost where a row of it is blank on t's columns.
+      if (ok === null && f.src && f.src.k !== 'rows') { (dyn ??= []).push(this.blankIn(f.src, t, scope)); continue; }
       // A table of constants holds the ghost where it holds a blank.
       if (ok === null ? !(f.src.rows ?? []).some(r => r.some(v => v?.k === 'lit' && v.v === null)) : !ok) return null;
     }
@@ -2455,7 +2465,11 @@ function ghostTable(x, T, keyCol, reaches = null) {
   }
   if (x.k === 'distinct' || x.k === 'project') return ghostTable(x.src, T, keyCol);
   // Filters on other tables' columns (a group's) leave T's values whole (fuzz2-0124).
-  return x.k === 'scan' && x.base === T && !x.ctx?.filters?.some(f => f.cols?.some(c => c.table === T)) && !x.ctx?.mods;
+  if (x.k === 'scan') return x.base === T && !x.ctx?.filters?.some(f => f.cols?.some(c => c.table === T)) && !x.ctx?.mods;
+  // A table computed otherwise (TOPN of a SUMMARIZECOLUMNS grouped by T[c], the ghost a group of
+  // it): as a table of constants, the ghost in it where a blank is (TPC-DS SF1
+  // adv-rp-store-bar-manager-top3-profit).
+  return null;
 }
 // Whether expression x is blank wherever the storage engine's aggregates in it, grouped by table
 // t's key, are: an aggregate of a table whose rows reach t (reaches), under a filter on t's

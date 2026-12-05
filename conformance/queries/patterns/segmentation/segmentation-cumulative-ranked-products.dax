@@ -1,7 +1,7 @@
-// note: cumulative total over ranked items defined in the query: within each subcategory of Bikes, each product's sales plus those of the products ranked above it by a dense rank
+// note: cumulative total over ranked items defined in the query: within each subcategory of Bikes, each product's sales plus those of the products ranked above it by a dense rank. Ranked by the sales rounded to cents: Power BI's float sum of a row and of its own entry in RANKX's table can differ in the last digit, a rank that moves from run to run (oracle repeat run 47511730536).
 DEFINE
     MEASURE Sales[Segmentation Local Product Rank] =
-        IF(HASONEVALUE(Product[Product]), RANKX(ALLSELECTED(Product[Product]), [Sales Amount], , DESC, DENSE))
+        IF(HASONEVALUE(Product[Product]), RANKX(ALLSELECTED(Product[Product]), ROUND([Sales Amount], 2), , DESC, DENSE))
     MEASURE Sales[Segmentation Local Cumulative] =
         VAR r = [Segmentation Local Product Rank]
         RETURN

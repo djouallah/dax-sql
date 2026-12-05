@@ -1099,7 +1099,18 @@ export class Lowerer {
         // Nor one whose aggregates of those rows all left the group's columns (DATESBETWEEN by year:
         // fuzz2-0026).
         const keyed = agg => keyedAgg(agg, sr, kset);
-        const away = all.filter(i => feOnly(L.items[i].expr, fact) || !readsRowsOf(L.items[i].expr, reach) || !readsRowsOf(L.items[i].expr, null, new Set(), keyed));
+        // Nor a count of the values of a column of those rows that pass a measure (COUNTROWS(FILTER(
+        // VALUES('store_sales'[ss_customer_sk]), [Store Revenue] >= ..)) by year: the formula
+        // engine's, value by value; TPC-DS SF1 adv-r2-segmentation-customers-revenue-bands).
+        const byValue = agg => {
+          if (agg.fn !== 'countrows') return false;
+          let f = agg.src;
+          while (f?.k === 'shared') f = f.src;
+          const sc = f?.k === 'filter' ? scanOf(f.src) : null;
+          return !!sc?.base && sr(sc.base) && ir.rowRefs(f.pred, f.row.id).size > 0 && readsRowsOf(f.pred, reach);
+        };
+        const away = all.filter(i => feOnly(L.items[i].expr, fact) || !readsRowsOf(L.items[i].expr, reach) || !readsRowsOf(L.items[i].expr, null, new Set(), keyed)
+          || readsRowsOf(L.items[i].expr, null, new Set(), byValue));
         const variant = new Map(extras.map((e, j) => [e, j]).filter(([e]) => e.t === t && e.item != null).map(([e, j]) => [e.item, n0 + L.items.length + j]));
         if (away.length || variant.size) {
           blanked = true;

@@ -1,0 +1,7 @@
+// note: probe: by the date's ghost, a count of a fact column's values that pass a measure, a plain SUM, and the count of those values unfiltered
+EVALUATE SUMMARIZECOLUMNS('date_dim'[d_year], "m", COUNTROWS(FILTER(VALUES('store_sales'[ss_customer_sk]), [Store Revenue] > 0)), "s", COUNTROWS(FILTER(VALUES('store_sales'[ss_customer_sk]), SUM('store_sales'[ss_ext_sales_price]) > 0)), "v", COUNTROWS(VALUES('store_sales'[ss_customer_sk])), "r", [Store Revenue])
+ORDER BY 'date_dim'[d_year]
+EVALUATE SUMMARIZECOLUMNS('date_dim'[d_year], "m", COUNTROWS(FILTER(VALUES('store_sales'[ss_customer_sk]), [Store Revenue] > 0)))
+ORDER BY 'date_dim'[d_year]
+EVALUATE SUMMARIZECOLUMNS('date_dim'[d_year], "a", AVERAGEX(VALUES('store_sales'[ss_customer_sk]), [Store Revenue]))
+ORDER BY 'date_dim'[d_year]

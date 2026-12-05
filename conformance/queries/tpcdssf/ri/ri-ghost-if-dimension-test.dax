@@ -1,0 +1,15 @@
+// note: probe: by customer_demographics' ghost, an IF whose test counts a dimension's values (DISTINCTCOUNT of item), its branch the store's sales; with and without ROUND, MAX(a, b), CALCULATE's TREATAS on item (TPC-DS SF1 fuzz2-0075)
+EVALUATE SUMMARIZECOLUMNS('customer_demographics'[cd_education_status],
+    "a", CALCULATE(IF(ROUND(DISTINCTCOUNT('item'[i_brand]), 0) > 100, 1, MAX([Store Revenue], MIN('store_sales'[ss_ext_sales_price]))), TREATAS({ 1.47, 2.99 }, 'item'[i_current_price])),
+    "b", CALCULATE(MAX([Store Revenue], MIN('store_sales'[ss_ext_sales_price])), TREATAS({ 1.47, 2.99 }, 'item'[i_current_price])),
+    "c", IF(DISTINCTCOUNT('item'[i_brand]) > 100000, 1, [Store Revenue]),
+    "d", IF(DISTINCTCOUNT('item'[i_brand]) > 100000, 1, MAX([Store Revenue], MIN('store_sales'[ss_ext_sales_price]))),
+    "e", MAX([Store Revenue], MIN('store_sales'[ss_ext_sales_price])),
+    "f", IF(ROUND(DISTINCTCOUNT('item'[i_brand]), 0) > 100000, 1, [Store Revenue]),
+    "g", CALCULATE(IF(DISTINCTCOUNT('item'[i_brand]) > 100, 1, [Store Revenue]), TREATAS({ 1.47, 2.99 }, 'item'[i_current_price])),
+    "r", [Store Revenue])
+ORDER BY 'customer_demographics'[cd_education_status]
+EVALUATE SUMMARIZECOLUMNS('customer_demographics'[cd_education_status], "a", CALCULATE(IF(ROUND(DISTINCTCOUNT('item'[i_brand]), 0) > 100, 1, MAX([Store Revenue], MIN('store_sales'[ss_ext_sales_price]))), TREATAS({ 1.47, 2.99 }, 'item'[i_current_price])))
+ORDER BY 'customer_demographics'[cd_education_status]
+EVALUATE SUMMARIZECOLUMNS('customer_demographics'[cd_education_status], "c", IF(DISTINCTCOUNT('item'[i_brand]) > 100000, 1, [Store Revenue]))
+ORDER BY 'customer_demographics'[cd_education_status]

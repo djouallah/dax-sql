@@ -12,13 +12,17 @@
 // it, the file dax-sql's SQL runs on at scale), not the request's CSVs. HAND_TIMEOUT (seconds): a
 // query past it is interrupted. DAXSQL_TIMES: each query's time and its SQL's size, to that file.
 // A query with no file has no answer: an error.
-import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { engine, value } from '../dax-sql/db.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const models = readdirSync(here).filter(m => statSync(join(here, m)).isDirectory());
+const bimNames = new Map();
+const modelOf = bim => {
+  if (!bimNames.has(bim)) bimNames.set(bim, String(JSON.parse(readFileSync(bim, 'utf8').replace(/^﻿/, '')).name ?? '').replace(/^dax-conformance-/, ''));
+  return bimNames.get(bim);
+};
 const e = await engine(process.argv[2]);
 const request = JSON.parse(readFileSync(process.argv[3], 'utf8'));
 const timeout = Number(process.env.HAND_TIMEOUT ?? 0) * 1000;
@@ -30,8 +34,9 @@ const times = [];
 for (const q of request.queries) {
   let answer;
   // The runner's ids name the model (tpcds/bench/<id>), tools/tpcds/scale-engine.mjs's do not
-  // (bench/<id>): the file under a model's folder.
-  const file = [q.id, ...models.map(m => `${m}/${q.id}`)].map(p => join(here, `${p}.sql`)).find(existsSync);
+  // (bench/<id>): the file under the request's model's folder (its model.bim's name,
+  // dax-conformance-<model>), not another model's of the same family and id.
+  const file = [q.id, `${modelOf(q.model)}/${q.id}`].map(p => join(here, `${p}.sql`)).find(existsSync);
   if (!file) answer = { id: q.id, error: 'no hand-written SQL' };
   else {
     const sql = readFileSync(file, 'utf8');

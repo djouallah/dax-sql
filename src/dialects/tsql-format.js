@@ -17,11 +17,13 @@ const dow = x => `(DATEDIFF(DAY, CAST('1899-12-31' AS DATE), ${x}) % 7)`;
 
 // --- numbers ---------------------------------------------------------------------------
 
-// m >= 0 to 15 significant digits, as a DECIMAL (m below 1e15).
-function exact(d, m, body) {
+// m >= 0 to 15 significant digits, as a DECIMAL (m below 1e15). tiny: m below 1e-8 as a
+// DECIMAL(38,37), its digits past the 22nd place too.
+function exact(d, m, body, tiny = false) {
   return d.bind([`FORMAT(${fl(m)}, 'E14')`], e => {
     const digits = `REPLACE(LEFT(${e}, 16), '.', '')`, ex = `CAST(SUBSTRING(${e}, 18, 10) AS INT)`;
-    const dec = `CAST(CASE WHEN ${ex} >= 0 THEN CONCAT(LEFT(${digits}, ${ex} + 1), '.', SUBSTRING(${digits}, ${ex} + 2, 15))
+    const dec = tiny ? `CAST(CASE WHEN ${ex} < -37 OR ${ex} >= 0 THEN '0' ELSE CONCAT('0.', REPLICATE('0', -${ex} - 1), ${digits}) END AS DECIMAL(38,37))`
+      : `CAST(CASE WHEN ${ex} >= 0 THEN CONCAT(LEFT(${digits}, ${ex} + 1), '.', SUBSTRING(${digits}, ${ex} + 2, 15))
       WHEN ${ex} < -22 THEN '0' ELSE CONCAT('0.', REPLICATE('0', -${ex} - 1), ${digits}) END AS DECIMAL(38,22))`;
     return body(dec, digits, ex);
   });
@@ -31,12 +33,16 @@ function exact(d, m, body) {
 function digits(d, m, n, whole) {
   const zeros = n ? `'.${'0'.repeat(n)}'` : null;
   if (whole) return zeros ? `CONCAT(CAST(${m} AS VARCHAR(40)), ${zeros})` : `CAST(${m} AS VARCHAR(40))`;
+  // Past 22 places (37 at most, as DuckDB): from 1e-8 up, the 15 digits end by the 22nd place,
+  // zeros after it; below, rounded as a DECIMAL(38,37) (FIXED(1 / 3, 25) "0.3333333333333330000000000").
+  if (n > 22) return `CASE WHEN ${m} >= 1e-8 OR ${m} = 0 THEN CONCAT(${digits(d, m, 22, false)}, '${'0'.repeat(n - 22)}')
+    ELSE ${exact(d, m, dec => `CAST(CAST(ROUND(${dec}, ${n}) AS DECIMAL(38,${n})) AS VARCHAR(60))`, true)} END`;
   // Beyond 15 digits there is no fraction left: the 15 digits, then zeros.
   return exact(d, m, (dec, ds, ex) => `CASE WHEN ${m} < 1e15 THEN CAST(CAST(ROUND(${dec}, ${n}) AS DECIMAL(38,${n})) AS VARCHAR(60))
     ELSE CONCAT(${ds}, REPLICATE('0', ${ex} - 14)${zeros ? `, ${zeros}` : ''}) END`);
 }
 // Whether m >= 0 rounded to n places is at least `least` (0: whether it is not zero).
-const reaches = (d, m, n, least) => exact(d, m, dec => `CASE WHEN ${m} >= 1e15 THEN 1 WHEN ROUND(${dec}, ${n}) ${least ? `>= ${least}` : '<> 0'} THEN 1 ELSE 0 END`);
+const reaches = (d, m, n, least) => (n > 22 && !least ? `CASE WHEN ${m} >= 5e-${n + 1} THEN 1 ELSE 0 END` : exact(d, m, dec => `CASE WHEN ${m} >= 1e15 THEN 1 WHEN ROUND(${dec}, ${n}) ${least ? `>= ${least}` : '<> 0'} THEN 1 ELSE 0 END`));
 
 const hasDigits = sec => sec.nInt + sec.nFrac + sec.nExp > 0 || sec.point;
 const isWhole = (sec, t) => t === 'int' && !sec.scale && !sec.sci;

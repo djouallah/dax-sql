@@ -223,10 +223,10 @@ function format(c, args, env) {
   const p = s(c, args[1], env);
   const l = args[2] && args[2].k !== 'empty' ? s(c, args[2], env) : null;
   const byCulture = (l, fmt) => {
-    if (!l) return formatValue(x, fmt, null, c.options.duckdbSemantics, c.writes('FORMAT LOCALE'));
+    if (!l) return formatValue(x, fmt, null, c.options.duckdbSemantics, c.writes('FORMAT LOCALE'), c.writes('FORMAT 37 DECIMALS'));
     if (l.k === 'case') return ir.kase(l.w.map(([cond, v]) => [cond, byCulture(v, fmt)]), byCulture(l.e, fmt), 'string');
     if (l.k !== 'lit' || typeof l.v !== 'string') throw unsupported('FORMAT with a nonconstant locale');
-    return formatValue(x, fmt, culture(l.v), c.options.duckdbSemantics, c.writes('FORMAT LOCALE'));
+    return formatValue(x, fmt, culture(l.v), c.options.duckdbSemantics, c.writes('FORMAT LOCALE'), c.writes('FORMAT 37 DECIMALS'));
   };
   // A pattern built by row of constants and REPT of a constant ("0." & REPT("0", n)): each one it
   // can be, up to REPEATS repeats, the one the row's equals (one past them DAX's error here).
@@ -254,10 +254,10 @@ function format(c, args, env) {
 // In a culture other than en-US (cul): its named formats, its separators, its names; written
 // as en-US is where they are en-US's, else by the dialect's dax_format_* (DuckDB, T-SQL:
 // cultures).
-function formatValue(x, fmt, cul, duck, cultures = duck) {
+function formatValue(x, fmt, cul, duck, cultures = duck, decimals37 = duck) {
   if (x.t === 'blank') return ir.lit('', 'string');
   // Values of several kinds (IF(c, 1.5, "x")): each branch formatted as its kind.
-  if (x.k === 'case' && x.t === 'variant') return ir.kase(x.w.map(([c, v]) => [c, formatValue(v, fmt, cul, duck, cultures)]), formatValue(x.e, fmt, cul, duck, cultures), 'string');
+  if (x.k === 'case' && x.t === 'variant') return ir.kase(x.w.map(([c, v]) => [c, formatValue(v, fmt, cul, duck, cultures, decimals37)]), formatValue(x.e, fmt, cul, duck, cultures, decimals37), 'string');
   if (x.t === 'string' || x.t === 'variant') return ir.fn('coalesce', [x, ir.lit('', 'string')], 'string', { nn: true });
   // "@" alone, the text placeholder: a number's text (Power BI: FORMAT(12, "@") is "12").
   if (fmt === '@' && ir.isNum(x.t)) return ir.fn('coalesce', [ir.fn('cast', [x, ir.lit('string')], 'string', { strict: true }), ir.lit('', 'string')], 'string', { nn: true });
@@ -269,7 +269,7 @@ function formatValue(x, fmt, cul, duck, cultures = duck) {
   const isDate = x.t === 'datetime' || x.t === 'date', fn = isDate ? 'format_date' : 'format_number';
   if (cul) fmt = culturePattern(fmt, cul);
   const spec = isDate ? dateFormat(fmt) : numberFormat(fmt);
-  if (!isDate && !duck && fracDigits(spec) > 22) throw unsupported('FORMAT with more than 22 decimal places');
+  if (!isDate && !duck && !decimals37 && fracDigits(spec) > 22) throw unsupported('FORMAT with more than 22 decimal places');
   if (cul && isDate && !cul.dates && spec.some(t => ['c', 'ddddd', 'dddddd'].includes(t.t))) throw unsupported(`FORMAT of a General Date in ${cul.name}`);
   // Written as en-US: the same separators and names, no General Date (or General Number) of its own.
   const asUs = !cul || (cul.decimal === '.' && cul.group === ',' && cul.names !== 'intl'
@@ -290,7 +290,9 @@ function fixed(c, args, env) {
     if (v.k !== 'lit') throw unsupported(`FIXED with ${what} that is not a constant`);
     return v.v;
   };
-  const plainDigits = !!k(args[2], false, 'no_commas'), most = c.options.duckdbSemantics ? 37 : 22;
+  // (Decimals from the row: a CASE of each count, to 22 unless DuckDB's, 37: more made Fabric's
+  // expression too large, limits-fixed-by-row.)
+  const plainDigits = !!k(args[2], false, 'no_commas'), most = c.writes('FORMAT 37 DECIMALS') ? 37 : 22, mostByRow = c.options.duckdbSemantics ? 37 : 22;
   if (x.t === 'blank') x = ir.lit(0);
   else if (!x.nn) x = ir.fn('coalesce', [x, ir.lit(0)], x.t, { nn: true });
   const places = n => {
@@ -308,8 +310,8 @@ function fixed(c, args, env) {
   const left = ir.fn('format_number', [ir.fn('round', [x, n], 'double', { strict: true }),
     ir.lit(JSON.stringify(numberFormat(plainDigits ? '0' : '#,##0')), 'string')], 'string', { nn: true });
   const w = [[ir.op('le', n, ir.lit(0)), left]];
-  for (let i = 1; i <= most; i++) w.push([ir.op('eq', n, ir.lit(i)), places(i)]);
-  return ir.kase(w, ir.fn('error', [ir.lit(`FIXED with more than ${most} decimal places does not work yet`, 'string')], 'string'), 'string');
+  for (let i = 1; i <= mostByRow; i++) w.push([ir.op('eq', n, ir.lit(i)), places(i)]);
+  return ir.kase(w, ir.fn('error', [ir.lit(`FIXED with more than ${mostByRow} decimal places does not work yet`, 'string')], 'string'), 'string');
 }
 
 // PATH(T[key], T[parent]): the keys from the hierarchy's root down to the row's, joined by

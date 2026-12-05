@@ -20,6 +20,9 @@ on:
       reframes:
         description: "How many times to frame the model again (no new data) and ask the targets after each"
         default: "0"
+      republishes:
+        description: "How many times to publish the model again (as the Oracle does) and ask the targets after each"
+        default: "0"
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -72,12 +75,20 @@ jobs:
           TOKEN=$(az account get-access-token --resource https://analysis.windows.net/powerbi/api --query accessToken -o tsv)
           echo "::add-mask::$TOKEN"
           echo "POWERBI_TOKEN=$TOKEN" >> "$GITHUB_ENV"
+      - name: The data in the lakehouse, as Delta tables (for a model published again)
+        if: inputs.republishes != '0'
+        env:
+          TSQL_DB: ${{ vars.TSQL_DB }}
+        run: python conformance/oracle/lakehouse_env.py ${{ inputs.model }}
       - name: Ask the targets in each state
         env:
           PYTHONNET_RUNTIME: coreclr
           REFRAMES: ${{ inputs.reframes }}
+          REPUBLISHES: ${{ inputs.republishes }}
         run: |
           set -euo pipefail
           node conformance/oracle/export.mjs "$RUNNER_TEMP/oracle" >/dev/null
+          # Only the probed model is published again: the others out of the export dir.
+          for d in "$RUNNER_TEMP"/oracle/*.SemanticModel; do [ "$(basename "$d")" = "dax-conformance-${{ inputs.model }}.SemanticModel" ] || rm -rf "$d"; done
           cd conformance/oracle
           python state_probe.py "$RUNNER_TEMP/oracle" "${{ inputs.model }}" "${{ inputs.target }}" "${{ inputs.before }}"

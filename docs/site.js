@@ -97,11 +97,11 @@ async function loadEngines() {
     // the Power BI row was dropped still carries it: left out).
     engines = (await r.json()).engines.filter(e => !e.reference).sort((x, y) => x.notMatch - y.notMatch);
   } catch {
-    body.innerHTML = '<tr><td colspan="5">No results yet: CI writes them when the site is deployed.</td></tr>';
+    body.innerHTML = '<tr><td colspan="6">No results yet: CI writes them when the site is deployed.</td></tr>';
     return;
   }
   body.innerHTML = engines.map((e, i) => `<tr data-i="${i}"><td><b>${esc(e.engine)}</b></td><td>${esc(e.version ?? '')}</td>
-      <td class="n"><b>${e.match}</b></td><td class="n${e.notMatch ? ' bad' : ''}"><b>${e.notMatch}</b></td>
+      <td class="n"><b>${e.match}</b></td><td class="n${e.notMatch ? ' bad' : ''}"><b>${e.notMatch}</b></td><td class="n">${e.queries ?? e.match + e.notMatch}</td>
       <td class="n${e.timeout ? ' bad' : ''}">${e.timeout ?? ''}</td></tr>`).join('');
   for (const tr of body.querySelectorAll('tr')) tr.addEventListener('click', () => engDetail(+tr.dataset.i));
 }

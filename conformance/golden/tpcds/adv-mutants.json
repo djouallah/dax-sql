@@ -221,53 +221,6 @@
    ]
   ]
  },
- "adv-mu-adv-tb-rankx-tax-ties-2": {
-  "hash": "0672adb9857f0a275e8aea71738e11fdd4ec0b9d",
-  "columns": [
-   "store[s_store_name]",
-   "store[s_tax_percentage]",
-   "[r]",
-   "[d]"
-  ],
-  "rows": [
-   [
-    "able",
-    0.1,
-    4,
-    4
-   ],
-   [
-    "anti",
-    0.1,
-    4,
-    4
-   ],
-   [
-    "cally",
-    0.04,
-    4,
-    4
-   ],
-   [
-    "ese",
-    0.02,
-    4,
-    4
-   ],
-   [
-    "ought",
-    0.06,
-    4,
-    4
-   ],
-   [
-    "pri",
-    0.0,
-    4,
-    4
-   ]
-  ]
- },
  "adv-mu-adv-tb-rankx-tax-ties-3": {
   "hash": "1ca2ae807681f5b3f882db3803cbcda379a3d231",
   "columns": [

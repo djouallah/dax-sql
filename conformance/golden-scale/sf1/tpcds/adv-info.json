@@ -1,0 +1,27 @@
+{
+ "adv-info-blank-row-per-dimension": {
+  "hash": "89360dc040191d4c6a768738bd1acb34d11b84ab",
+  "columns": [
+   "[date_dim]",
+   "[item]",
+   "[store]",
+   "[promotion]",
+   "[customer_address]",
+   "[customer_demographics]",
+   "[catalog_page]",
+   "[ship_mode]"
+  ],
+  "rows": [
+   [
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  ]
+ }
+}

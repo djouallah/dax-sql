@@ -1,0 +1,3687 @@
+{
+ "adv-tb-addmissingitems-state-year": {
+  "hash": "2848c1f7dce3301627da5ead6b07204068e72cca",
+  "columns": [
+   "store[s_state]",
+   "date_dim[d_year]",
+   "[r]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    62215334.13
+   ],
+   [
+    null,
+    2022,
+    12338586.54
+   ],
+   [
+    null,
+    2023,
+    11858319.18
+   ],
+   [
+    null,
+    2024,
+    12480268.67
+   ],
+   [
+    null,
+    2025,
+    12231302.45
+   ],
+   [
+    null,
+    2026,
+    12339085.55
+   ],
+   [
+    null,
+    2027,
+    99102.32
+   ],
+   [
+    "TN",
+    null,
+    61935744.19
+   ],
+   [
+    "TN",
+    2022,
+    1016710788.35
+   ],
+   [
+    "TN",
+    2023,
+    1006339884.77
+   ],
+   [
+    "TN",
+    2024,
+    1025417090.76
+   ],
+   [
+    "TN",
+    2025,
+    1007722723.87
+   ],
+   [
+    "TN",
+    2026,
+    1012466421.08
+   ],
+   [
+    "TN",
+    2027,
+    11052422.65
+   ]
+  ]
+ },
+ "adv-tb-filter-crossjoin-measure-count": {
+  "hash": "94fc886ab84975ffd3e3436023301c7c25c0a0cc",
+  "columns": [
+   "store[s_state]",
+   "item[i_category]"
+  ],
+  "rows": [
+   [
+    null,
+    null
+   ],
+   [
+    null,
+    "Books"
+   ],
+   [
+    null,
+    "Children"
+   ],
+   [
+    null,
+    "Electronics"
+   ],
+   [
+    null,
+    "Home"
+   ],
+   [
+    null,
+    "Jewelry"
+   ],
+   [
+    null,
+    "Men"
+   ],
+   [
+    null,
+    "Music"
+   ],
+   [
+    null,
+    "Shoes"
+   ],
+   [
+    null,
+    "Sports"
+   ],
+   [
+    null,
+    "Women"
+   ],
+   [
+    "TN",
+    null
+   ],
+   [
+    "TN",
+    "Books"
+   ],
+   [
+    "TN",
+    "Children"
+   ],
+   [
+    "TN",
+    "Electronics"
+   ],
+   [
+    "TN",
+    "Home"
+   ],
+   [
+    "TN",
+    "Jewelry"
+   ],
+   [
+    "TN",
+    "Men"
+   ],
+   [
+    "TN",
+    "Music"
+   ],
+   [
+    "TN",
+    "Shoes"
+   ],
+   [
+    "TN",
+    "Sports"
+   ],
+   [
+    "TN",
+    "Women"
+   ]
+  ]
+ },
+ "adv-tb-generateall-top-page-type-per-ship-mode": {
+  "hash": "7f952b4344e669396aa4d92e9981428b317dbe71",
+  "columns": [
+   "ship_mode[sm_type]",
+   "catalog_page[cp_type]"
+  ],
+  "rows": [
+   [
+    "EXPRESS",
+    "bi-annual"
+   ],
+   [
+    "LIBRARY",
+    "bi-annual"
+   ],
+   [
+    "NEXT DAY",
+    "bi-annual"
+   ],
+   [
+    "OVERNIGHT",
+    "bi-annual"
+   ],
+   [
+    "REGULAR",
+    "bi-annual"
+   ],
+   [
+    "TWO DAY",
+    "bi-annual"
+   ]
+  ]
+ },
+ "adv-tb-naturalinnerjoin-item-promotion": {
+  "hash": "1ae89bf8ca36019c870e57c7051acfb17d700ce6",
+  "columns": [
+   "[k]",
+   "[brand]",
+   "[promo]"
+  ],
+  "rows": [
+   [
+    28,
+    "exportiexporti #1",
+    "ese"
+   ],
+   [
+    58,
+    "exportiedu pack #1",
+    "n st"
+   ],
+   [
+    122,
+    "corpmaxi #3",
+    "able"
+   ],
+   [
+    199,
+    "amalgexporti #2",
+    "anti"
+   ],
+   [
+    202,
+    "importomaxi #11",
+    "anti"
+   ],
+   [
+    274,
+    "corpnameless #5",
+    "eing"
+   ],
+   [
+    289,
+    "amalgunivamalg #1",
+    "ese"
+   ],
+   [
+    295,
+    "importoimporto #2",
+    "cally"
+   ],
+   [
+    304,
+    "exportiimporto #1",
+    "eing"
+   ],
+   [
+    356,
+    "univnameless #7",
+    "able"
+   ],
+   [
+    466,
+    "brandcorp #3",
+    "ation"
+   ],
+   [
+    614,
+    "edu packedu pack #1",
+    "n st"
+   ],
+   [
+    680,
+    "exportiedu pack #1",
+    "ought"
+   ],
+   [
+    854,
+    "exportiedu pack #1",
+    "pri"
+   ],
+   [
+    1018,
+    "scholaramalgamalg #16",
+    "eing"
+   ],
+   [
+    1094,
+    "univbrand #7",
+    "pri"
+   ],
+   [
+    1210,
+    "exportiamalg #1",
+    "eing"
+   ],
+   [
+    1292,
+    "scholarmaxi #3",
+    "able"
+   ],
+   [
+    1292,
+    "scholarmaxi #3",
+    "n st"
+   ],
+   [
+    1418,
+    "amalgimporto #1",
+    "cally"
+   ],
+   [
+    1564,
+    "importounivamalg #5",
+    "ese"
+   ],
+   [
+    1576,
+    "exportiunivamalg #13",
+    "pri"
+   ],
+   [
+    1648,
+    "importoimporto #1",
+    "ought"
+   ],
+   [
+    1652,
+    "exportiimporto #1",
+    "ese"
+   ],
+   [
+    1726,
+    "importounivamalg #10",
+    "n st"
+   ],
+   [
+    1867,
+    "amalgexporti #2",
+    "ese"
+   ],
+   [
+    1885,
+    "exportischolar #2",
+    null
+   ],
+   [
+    2116,
+    "exportiunivamalg #5",
+    "pri"
+   ],
+   [
+    2132,
+    "amalgedu pack #1",
+    "pri"
+   ],
+   [
+    2314,
+    "edu packexporti #1",
+    "able"
+   ],
+   [
+    2326,
+    "exportiedu pack #1",
+    "ought"
+   ],
+   [
+    2410,
+    "importoedu pack #1",
+    "able"
+   ],
+   [
+    2420,
+    "exportinameless #1",
+    "pri"
+   ],
+   [
+    2461,
+    "importoedu pack #2",
+    "ese"
+   ],
+   [
+    2462,
+    "exportischolar #1",
+    "ought"
+   ],
+   [
+    2581,
+    "exportiamalg #2",
+    "ation"
+   ],
+   [
+    2674,
+    "amalgnameless #5",
+    "ese"
+   ],
+   [
+    2734,
+    "univnameless #5",
+    "able"
+   ],
+   [
+    2798,
+    "amalgedu pack #1",
+    "anti"
+   ],
+   [
+    2842,
+    "edu packedu pack #1",
+    "eing"
+   ],
+   [
+    2848,
+    "scholarnameless #9",
+    "cally"
+   ],
+   [
+    2863,
+    "edu packnameless #4",
+    "ought"
+   ],
+   [
+    2870,
+    "edu packedu pack #1",
+    "pri"
+   ],
+   [
+    2876,
+    "univbrand #5",
+    "able"
+   ],
+   [
+    3026,
+    "importoexporti #1",
+    "able"
+   ],
+   [
+    3058,
+    "edu packscholar #1",
+    "cally"
+   ],
+   [
+    3166,
+    "maxibrand #7",
+    "anti"
+   ],
+   [
+    3271,
+    "exportiedu pack #2",
+    "cally"
+   ],
+   [
+    3280,
+    "importoamalgamalg #17",
+    "able"
+   ],
+   [
+    3314,
+    "scholarunivamalg #3",
+    "bar"
+   ],
+   [
+    3343,
+    "exportibrand #8",
+    "ation"
+   ],
+   [
+    3430,
+    "importoamalg #1",
+    "n st"
+   ],
+   [
+    3439,
+    "exportiunivamalg #8",
+    "n st"
+   ],
+   [
+    3445,
+    "importoedu pack #2",
+    "ought"
+   ],
+   [
+    3571,
+    "exportischolar #2",
+    "bar"
+   ],
+   [
+    3632,
+    "univnameless #3",
+    "ought"
+   ],
+   [
+    3697,
+    "amalgedu pack #2",
+    "ation"
+   ],
+   [
+    3715,
+    "importoexporti #2",
+    "pri"
+   ],
+   [
+    3736,
+    "exportiimporto #1",
+    "n st"
+   ],
+   [
+    3740,
+    "exportiexporti #1",
+    "anti"
+   ],
+   [
+    3754,
+    "exportiamalg #1",
+    "cally"
+   ],
+   [
+    3793,
+    "corpunivamalg #3",
+    "ought"
+   ],
+   [
+    3856,
+    "amalgunivamalg #5",
+    "ese"
+   ],
+   [
+    3883,
+    "scholarnameless #4",
+    "able"
+   ],
+   [
+    3916,
+    "edu packscholar #1",
+    "ought"
+   ],
+   [
+    3922,
+    "corpbrand #3",
+    "ation"
+   ],
+   [
+    3955,
+    "exportibrand #6",
+    "eing"
+   ],
+   [
+    4010,
+    "amalgamalg #1",
+    "ought"
+   ],
+   [
+    4148,
+    "importoscholar #1",
+    "bar"
+   ],
+   [
+    4166,
+    "brandbrand #7",
+    "able"
+   ],
+   [
+    4184,
+    "edu packmaxi #9",
+    "able"
+   ],
+   [
+    4195,
+    "importounivamalg #8",
+    "n st"
+   ],
+   [
+    4202,
+    "amalgamalg #1",
+    "ation"
+   ],
+   [
+    4213,
+    "amalgscholar #2",
+    "ought"
+   ],
+   [
+    4219,
+    "namelessnameless #10",
+    "able"
+   ],
+   [
+    4222,
+    "importonameless #3",
+    "eing"
+   ],
+   [
+    4273,
+    "edu packedu pack #2",
+    "ation"
+   ],
+   [
+    4321,
+    "exportiexporti #2",
+    "pri"
+   ],
+   [
+    4408,
+    "exportiamalg #1",
+    "ought"
+   ],
+   [
+    4483,
+    "importoscholar #2",
+    "ation"
+   ],
+   [
+    4568,
+    "amalgexporti #1",
+    "ation"
+   ],
+   [
+    4790,
+    "exportiexporti #1",
+    "pri"
+   ],
+   [
+    4798,
+    "exportischolar #1",
+    "ation"
+   ],
+   [
+    4874,
+    "edu packamalg #1",
+    "bar"
+   ],
+   [
+    4886,
+    "scholarmaxi #7",
+    "cally"
+   ],
+   [
+    4910,
+    "exportiexporti #1",
+    "anti"
+   ],
+   [
+    5038,
+    "exportiexporti #1",
+    "pri"
+   ],
+   [
+    5102,
+    "univbrand #7",
+    "n st"
+   ],
+   [
+    5113,
+    "importoimporto #2",
+    "cally"
+   ],
+   [
+    5138,
+    "exportiedu pack #1",
+    "pri"
+   ],
+   [
+    5167,
+    "scholarunivamalg #8",
+    "anti"
+   ],
+   [
+    5185,
+    "amalgscholar #2",
+    "n st"
+   ],
+   [
+    5348,
+    "exportiimporto #1",
+    "eing"
+   ],
+   [
+    5356,
+    "amalgamalg #1",
+    "eing"
+   ],
+   [
+    5383,
+    "brandbrand #4",
+    "ought"
+   ],
+   [
+    5467,
+    "exportiimporto #2",
+    "able"
+   ],
+   [
+    5512,
+    "univnameless #3",
+    "cally"
+   ],
+   [
+    5578,
+    "importoamalgamalg #3",
+    "bar"
+   ],
+   [
+    5660,
+    "exportibrand #5",
+    "anti"
+   ],
+   [
+    5689,
+    "importoedu pack #2",
+    "ation"
+   ],
+   [
+    5840,
+    "amalgamalg #1",
+    "anti"
+   ],
+   [
+    5882,
+    "importoscholar #1",
+    "n st"
+   ],
+   [
+    5887,
+    "scholarmaxi #8",
+    "ation"
+   ],
+   [
+    6079,
+    "amalgscholar #2",
+    "ation"
+   ],
+   [
+    6350,
+    "exportibrand #1",
+    "pri"
+   ],
+   [
+    6439,
+    "importoimporto #2",
+    "anti"
+   ],
+   [
+    6514,
+    "edu packimporto #1",
+    "anti"
+   ],
+   [
+    6524,
+    "edu packamalg #1",
+    "cally"
+   ],
+   [
+    6548,
+    "corpamalgamalg #4",
+    "able"
+   ],
+   [
+    6652,
+    "amalgbrand #3",
+    "cally"
+   ],
+   [
+    6655,
+    "importoexporti #2",
+    "anti"
+   ],
+   [
+    6662,
+    "namelessmaxi #3",
+    "able"
+   ],
+   [
+    6688,
+    "amalgmaxi #5",
+    "able"
+   ],
+   [
+    6722,
+    "exportimaxi #3",
+    "ation"
+   ],
+   [
+    6724,
+    "edu packscholar #1",
+    "ation"
+   ],
+   [
+    6778,
+    "amalgamalg #1",
+    "able"
+   ],
+   [
+    6982,
+    "exportiexporti #1",
+    "anti"
+   ],
+   [
+    7039,
+    "importonameless #10",
+    "cally"
+   ],
+   [
+    7051,
+    "edu packscholar #2",
+    "ese"
+   ],
+   [
+    7066,
+    "edu packunivamalg #12",
+    "ese"
+   ],
+   [
+    7183,
+    "namelesscorp #8",
+    "eing"
+   ],
+   [
+    7258,
+    "corpnameless #9",
+    "eing"
+   ],
+   [
+    7411,
+    "edu packamalgamalg #17",
+    "bar"
+   ],
+   [
+    7471,
+    "importonameless #2",
+    "n st"
+   ],
+   [
+    7508,
+    "edu packscholar #1",
+    "ought"
+   ],
+   [
+    7544,
+    "exportiunivamalg #14",
+    "n st"
+   ],
+   [
+    7630,
+    "amalgedu pack #1",
+    "anti"
+   ],
+   [
+    7640,
+    "univunivamalg #9",
+    "able"
+   ],
+   [
+    7975,
+    "univamalgamalg #3",
+    "cally"
+   ],
+   [
+    7993,
+    "amalgbrand #2",
+    "ought"
+   ],
+   [
+    8044,
+    "amalgscholar #1",
+    "able"
+   ],
+   [
+    8095,
+    "exportischolar #2",
+    "cally"
+   ],
+   [
+    8119,
+    null,
+    "cally"
+   ],
+   [
+    8272,
+    "importoimporto #1",
+    "anti"
+   ],
+   [
+    8302,
+    "edu packexporti #1",
+    "n st"
+   ],
+   [
+    8414,
+    "scholarbrand #7",
+    "anti"
+   ],
+   [
+    8486,
+    "importoexporti #1",
+    "ation"
+   ],
+   [
+    8527,
+    "importonameless #8",
+    "bar"
+   ],
+   [
+    8566,
+    "maxicorp #7",
+    "n st"
+   ],
+   [
+    8587,
+    "edu packnameless #8",
+    "n st"
+   ],
+   [
+    8599,
+    "amalgedu pack #2",
+    "eing"
+   ],
+   [
+    8600,
+    "univbrand #1",
+    "cally"
+   ],
+   [
+    8722,
+    "edu packnameless #3",
+    "bar"
+   ],
+   [
+    8780,
+    "exportimaxi #1",
+    "pri"
+   ],
+   [
+    8854,
+    "scholarbrand #7",
+    "ation"
+   ],
+   [
+    9032,
+    "amalgscholar #1",
+    "pri"
+   ],
+   [
+    9037,
+    "importoimporto #2",
+    "n st"
+   ],
+   [
+    9080,
+    "amalgbrand #1",
+    "eing"
+   ],
+   [
+    9187,
+    "edu packunivamalg #8",
+    "cally"
+   ],
+   [
+    9187,
+    "edu packunivamalg #8",
+    "ought"
+   ],
+   [
+    9244,
+    "corpamalgamalg #14",
+    "bar"
+   ],
+   [
+    9464,
+    "edu packimporto #1",
+    "cally"
+   ],
+   [
+    9578,
+    "edu packmaxi #9",
+    "bar"
+   ],
+   [
+    9607,
+    "importoimporto #2",
+    "pri"
+   ],
+   [
+    9614,
+    "importounivamalg #3",
+    "able"
+   ],
+   [
+    9748,
+    "edu packamalg #1",
+    "anti"
+   ],
+   [
+    9794,
+    "importoedu pack #1",
+    "ese"
+   ],
+   [
+    9829,
+    "amalgbrand #10",
+    "cally"
+   ],
+   [
+    9889,
+    "edu packamalg #2",
+    "anti"
+   ],
+   [
+    10000,
+    "scholaramalgamalg #5",
+    "pri"
+   ],
+   [
+    10022,
+    "exportischolar #1",
+    "ought"
+   ],
+   [
+    10030,
+    "edu packunivamalg #11",
+    "able"
+   ],
+   [
+    10129,
+    "exportiamalg #2",
+    "anti"
+   ],
+   [
+    10280,
+    "amalgimporto #1",
+    "eing"
+   ],
+   [
+    10297,
+    "importoimporto #2",
+    "n st"
+   ],
+   [
+    10406,
+    "maxinameless #7",
+    "anti"
+   ],
+   [
+    10414,
+    "importonameless #5",
+    "eing"
+   ],
+   [
+    10424,
+    "scholarunivamalg #4",
+    "ought"
+   ],
+   [
+    10486,
+    "amalgnameless #7",
+    "n st"
+   ],
+   [
+    10550,
+    "exportischolar #1",
+    null
+   ],
+   [
+    10574,
+    "scholarunivamalg #3",
+    "ation"
+   ],
+   [
+    10645,
+    "scholarnameless #6",
+    "bar"
+   ],
+   [
+    10738,
+    "exportiedu pack #1",
+    "pri"
+   ],
+   [
+    10768,
+    "maxibrand #9",
+    "able"
+   ],
+   [
+    10843,
+    "importoscholar #2",
+    "pri"
+   ],
+   [
+    10910,
+    "importoscholar #1",
+    "n st"
+   ],
+   [
+    10922,
+    "amalgexporti #1",
+    "ese"
+   ],
+   [
+    10982,
+    "edu packedu pack #1",
+    "anti"
+   ],
+   [
+    10987,
+    "exportiedu pack #2",
+    "bar"
+   ],
+   [
+    11194,
+    "amalgedu pack #1",
+    "able"
+   ],
+   [
+    11275,
+    "amalgedu pack #2",
+    "eing"
+   ],
+   [
+    11288,
+    "amalgbrand #9",
+    "ought"
+   ],
+   [
+    11354,
+    "amalgunivamalg #3",
+    "pri"
+   ],
+   [
+    11371,
+    "edu packmaxi #8",
+    "ese"
+   ],
+   [
+    11440,
+    "exportibrand #1",
+    "n st"
+   ],
+   [
+    11452,
+    "importocorp #5",
+    "pri"
+   ],
+   [
+    11653,
+    "corpunivamalg #2",
+    "ought"
+   ],
+   [
+    11678,
+    "importonameless #9",
+    "eing"
+   ],
+   [
+    11704,
+    "namelessmaxi #5",
+    "ese"
+   ],
+   [
+    11725,
+    "amalgamalg #2",
+    "ese"
+   ],
+   [
+    11761,
+    "namelessnameless #2",
+    "cally"
+   ],
+   [
+    11851,
+    "amalgscholar #2",
+    "able"
+   ],
+   [
+    11899,
+    "edu packamalg #2",
+    "cally"
+   ],
+   [
+    11990,
+    "amalgamalgamalg #6",
+    "ought"
+   ],
+   [
+    12004,
+    "importoedu pack #1",
+    "ese"
+   ],
+   [
+    12076,
+    "edu packbrand #7",
+    "bar"
+   ],
+   [
+    12104,
+    "amalgmaxi #9",
+    "anti"
+   ],
+   [
+    12238,
+    "exportimaxi #11",
+    "ese"
+   ],
+   [
+    12247,
+    "importobrand #8",
+    "ation"
+   ],
+   [
+    12373,
+    "maxiunivamalg #15",
+    "able"
+   ],
+   [
+    12404,
+    "corpamalgamalg #12",
+    "eing"
+   ],
+   [
+    12451,
+    "exportiexporti #2",
+    "eing"
+   ],
+   [
+    12496,
+    "amalgamalg #1",
+    "n st"
+   ],
+   [
+    12517,
+    "exportiexporti #2",
+    "bar"
+   ],
+   [
+    12550,
+    "amalgexporti #1",
+    "n st"
+   ],
+   [
+    12662,
+    "importocorp #7",
+    "n st"
+   ],
+   [
+    12688,
+    "edu packunivamalg #5",
+    "pri"
+   ],
+   [
+    12698,
+    "importoimporto #1",
+    "pri"
+   ],
+   [
+    12728,
+    "importomaxi #9",
+    "eing"
+   ],
+   [
+    12736,
+    "maxibrand #7",
+    "ought"
+   ],
+   [
+    12784,
+    "amalgimporto #1",
+    "bar"
+   ],
+   [
+    12814,
+    "exportimaxi #5",
+    "eing"
+   ],
+   [
+    12956,
+    "exportiimporto #1",
+    "able"
+   ],
+   [
+    12968,
+    "edu packedu pack #1",
+    "bar"
+   ],
+   [
+    12976,
+    "edu packunivamalg #5",
+    "ation"
+   ],
+   [
+    13006,
+    "edu packbrand #7",
+    "pri"
+   ],
+   [
+    13009,
+    "exportischolar #2",
+    "pri"
+   ],
+   [
+    13100,
+    "amalgnameless #1",
+    "ought"
+   ],
+   [
+    13129,
+    "amalgedu pack #2",
+    "bar"
+   ],
+   [
+    13144,
+    "univamalgamalg #4",
+    "bar"
+   ],
+   [
+    13315,
+    "edu packexporti #2",
+    "cally"
+   ],
+   [
+    13351,
+    "importonameless #2",
+    "pri"
+   ],
+   [
+    13370,
+    "exportiimporto #1",
+    "pri"
+   ],
+   [
+    13504,
+    "importoamalgamalg #7",
+    "cally"
+   ],
+   [
+    13507,
+    "namelessnameless #8",
+    "ese"
+   ],
+   [
+    13510,
+    "importomaxi #1",
+    "ation"
+   ],
+   [
+    13534,
+    "scholaramalgamalg #3",
+    "ese"
+   ],
+   [
+    13580,
+    "importobrand #5",
+    "able"
+   ],
+   [
+    13598,
+    "univbrand #7",
+    "bar"
+   ],
+   [
+    13843,
+    "importoimporto #2",
+    "ought"
+   ],
+   [
+    13849,
+    "exportinameless #10",
+    "cally"
+   ],
+   [
+    13903,
+    "importoimporto #2",
+    "n st"
+   ],
+   [
+    13904,
+    "edu packbrand #5",
+    "ese"
+   ],
+   [
+    13916,
+    "scholarunivamalg #11",
+    "pri"
+   ],
+   [
+    14182,
+    "scholarnameless #3",
+    "anti"
+   ],
+   [
+    14246,
+    "scholarbrand #7",
+    "eing"
+   ],
+   [
+    14440,
+    "importoamalgamalg #8",
+    "ese"
+   ],
+   [
+    14480,
+    "amalgimporto #1",
+    "ese"
+   ],
+   [
+    14524,
+    "maxibrand #5",
+    "able"
+   ],
+   [
+    14527,
+    "exportimaxi #8",
+    "ation"
+   ],
+   [
+    14660,
+    "amalgmaxi #1",
+    "n st"
+   ],
+   [
+    14677,
+    "edu packscholar #2",
+    "ought"
+   ],
+   [
+    14864,
+    "edu packedu pack #1",
+    "ought"
+   ],
+   [
+    14990,
+    "amalgexporti #1",
+    "n st"
+   ],
+   [
+    15002,
+    "amalgedu pack #1",
+    "anti"
+   ],
+   [
+    15055,
+    "amalgcorp #8",
+    "able"
+   ],
+   [
+    15091,
+    "importoedu pack #2",
+    "anti"
+   ],
+   [
+    15134,
+    "importomaxi #5",
+    "eing"
+   ],
+   [
+    15151,
+    "edu packcorp #8",
+    "bar"
+   ],
+   [
+    15421,
+    "edu packexporti #2",
+    "ation"
+   ],
+   [
+    15439,
+    "edu packbrand #10",
+    "eing"
+   ],
+   [
+    15476,
+    "amalgexporti #1",
+    "ese"
+   ],
+   [
+    15518,
+    "edu packamalg #1",
+    "cally"
+   ],
+   [
+    15529,
+    "univunivamalg #2",
+    "ation"
+   ],
+   [
+    15568,
+    "importounivamalg #5",
+    "bar"
+   ],
+   [
+    15688,
+    "edu packscholar #1",
+    "ese"
+   ],
+   [
+    15751,
+    "importonameless #2",
+    "anti"
+   ],
+   [
+    15872,
+    "edu packedu pack #1",
+    "ation"
+   ],
+   [
+    15925,
+    "corpamalgamalg #14",
+    "ation"
+   ],
+   [
+    16075,
+    "importobrand #6",
+    "anti"
+   ],
+   [
+    16123,
+    "importoamalgamalg #8",
+    "n st"
+   ],
+   [
+    16226,
+    "edu packedu pack #1",
+    "cally"
+   ],
+   [
+    16328,
+    "exportiexporti #1",
+    "anti"
+   ],
+   [
+    16424,
+    "importoimporto #1",
+    "bar"
+   ],
+   [
+    16496,
+    "maxibrand #7",
+    "cally"
+   ],
+   [
+    16514,
+    "amalgamalgamalg #8",
+    "pri"
+   ],
+   [
+    16600,
+    "amalgedu pack #1",
+    "ation"
+   ],
+   [
+    16609,
+    "importoedu pack #2",
+    "ese"
+   ],
+   [
+    16621,
+    "importounivamalg #2",
+    "ese"
+   ],
+   [
+    16634,
+    "amalgmaxi #5",
+    "bar"
+   ],
+   [
+    16879,
+    "edu packexporti #2",
+    "bar"
+   ],
+   [
+    16892,
+    "edu packscholar #1",
+    "eing"
+   ],
+   [
+    16894,
+    "importounivamalg #14",
+    "anti"
+   ],
+   [
+    16952,
+    "scholarunivamalg #4",
+    "ation"
+   ],
+   [
+    17108,
+    "corpmaxi #9",
+    "bar"
+   ],
+   [
+    17209,
+    "edu packamalgamalg #6",
+    "bar"
+   ],
+   [
+    17287,
+    "edu packnameless #8",
+    "eing"
+   ],
+   [
+    17338,
+    "edu packmaxi #9",
+    "eing"
+   ],
+   [
+    17362,
+    "exportiexporti #1",
+    "n st"
+   ],
+   [
+    17384,
+    "namelessunivamalg #11",
+    "ought"
+   ],
+   [
+    17422,
+    "exportibrand #7",
+    "eing"
+   ],
+   [
+    17428,
+    "edu packamalg #1",
+    "ese"
+   ],
+   [
+    17480,
+    "maxibrand #1",
+    "bar"
+   ],
+   [
+    17498,
+    "exportischolar #1",
+    "bar"
+   ],
+   [
+    17563,
+    "exportiedu pack #2",
+    "cally"
+   ],
+   [
+    17569,
+    "edu packexporti #2",
+    "pri"
+   ],
+   [
+    17593,
+    "amalgscholar #2",
+    "ese"
+   ],
+   [
+    17707,
+    "exportiunivamalg #8",
+    "ese"
+   ],
+   [
+    17719,
+    "amalgscholar #2",
+    "n st"
+   ],
+   [
+    17779,
+    "amalgamalg #2",
+    "cally"
+   ],
+   [
+    17860,
+    "brandnameless #1",
+    "bar"
+   ],
+   [
+    17863,
+    "edu packscholar #2",
+    "eing"
+   ],
+   [
+    17926,
+    "amalgscholar #1",
+    "ation"
+   ]
+  ]
+ },
+ "adv-tb-rank-dense-class-within-category": {
+  "hash": "48b711939e0c6f48757015384ec5a2758491d297",
+  "columns": [
+   "item[i_category]",
+   "item[i_class]",
+   "[r]",
+   "[rk]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    7006068.31,
+    1
+   ],
+   [
+    null,
+    "dresses",
+    617904.18,
+    2
+   ],
+   [
+    null,
+    "pants",
+    569042.97,
+    3
+   ],
+   [
+    null,
+    "scanners",
+    566526.22,
+    4
+   ],
+   [
+    null,
+    "archery",
+    557530.27,
+    5
+   ],
+   [
+    null,
+    "sports-apparel",
+    545562.26,
+    6
+   ],
+   [
+    null,
+    "womens",
+    534501.29,
+    7
+   ],
+   [
+    null,
+    "outdoor",
+    509483.29,
+    8
+   ],
+   [
+    null,
+    "flatware",
+    507899.93,
+    9
+   ],
+   [
+    null,
+    "tennis",
+    300848.37,
+    10
+   ],
+   [
+    null,
+    "baseball",
+    286252.96,
+    11
+   ],
+   [
+    null,
+    "swimwear",
+    253026.68,
+    12
+   ],
+   [
+    null,
+    "semi-precious",
+    225285.9,
+    13
+   ],
+   [
+    null,
+    "camcorders",
+    222371.83,
+    14
+   ],
+   [
+    null,
+    "glassware",
+    221869.83,
+    15
+   ],
+   [
+    null,
+    "mattresses",
+    202128.45,
+    16
+   ],
+   [
+    null,
+    "memory",
+    202091.38,
+    17
+   ],
+   [
+    null,
+    "rock",
+    197995.71,
+    18
+   ],
+   [
+    null,
+    "maternity",
+    168595.07,
+    19
+   ],
+   [
+    null,
+    "basketball",
+    156989.91,
+    20
+   ],
+   [
+    null,
+    "self-help",
+    103537.92,
+    21
+   ],
+   [
+    "Books",
+    "history",
+    38829635.21,
+    1
+   ],
+   [
+    "Books",
+    "fiction",
+    37950308.55,
+    2
+   ],
+   [
+    "Books",
+    "home repair",
+    37169923.1,
+    3
+   ],
+   [
+    "Books",
+    "computers",
+    37168124.08,
+    4
+   ],
+   [
+    "Books",
+    "reference",
+    36431501.74,
+    5
+   ],
+   [
+    "Books",
+    "romance",
+    36056851.86,
+    6
+   ],
+   [
+    "Books",
+    "travel",
+    32957547.2,
+    7
+   ],
+   [
+    "Books",
+    "sports",
+    31496578.72,
+    8
+   ],
+   [
+    "Books",
+    "parenting",
+    30702493.16,
+    9
+   ],
+   [
+    "Books",
+    "self-help",
+    30586967.23,
+    10
+   ],
+   [
+    "Books",
+    "entertainments",
+    29318530.86,
+    11
+   ],
+   [
+    "Books",
+    "business",
+    29118382.88,
+    12
+   ],
+   [
+    "Books",
+    "cooking",
+    28990821.71,
+    13
+   ],
+   [
+    "Books",
+    "science",
+    28952315.98,
+    14
+   ],
+   [
+    "Books",
+    "arts",
+    25769880.63,
+    15
+   ],
+   [
+    "Books",
+    "mystery",
+    25708415.72,
+    16
+   ],
+   [
+    "Books",
+    null,
+    482051.12,
+    17
+   ],
+   [
+    "Children",
+    "toddlers",
+    131788858.06,
+    1
+   ],
+   [
+    "Children",
+    "infants",
+    130623757.66,
+    2
+   ],
+   [
+    "Children",
+    "school-uniforms",
+    129072402.08,
+    3
+   ],
+   [
+    "Children",
+    "newborn",
+    126169253.18,
+    4
+   ],
+   [
+    "Children",
+    null,
+    871735.67,
+    5
+   ],
+   [
+    "Electronics",
+    "dvd/vcr players",
+    40330635.52,
+    1
+   ],
+   [
+    "Electronics",
+    "karoke",
+    39287579.02,
+    2
+   ],
+   [
+    "Electronics",
+    "stereo",
+    36874446.36,
+    3
+   ],
+   [
+    "Electronics",
+    "monitors",
+    35989374.0,
+    4
+   ],
+   [
+    "Electronics",
+    "televisions",
+    34625216.9,
+    5
+   ],
+   [
+    "Electronics",
+    "memory",
+    34046540.96,
+    6
+   ],
+   [
+    "Electronics",
+    "disk drives",
+    33820739.12,
+    7
+   ],
+   [
+    "Electronics",
+    "wireless",
+    32193724.21,
+    8
+   ],
+   [
+    "Electronics",
+    "musical",
+    31192363.12,
+    9
+   ],
+   [
+    "Electronics",
+    "personal",
+    31074843.37,
+    10
+   ],
+   [
+    "Electronics",
+    "audio",
+    30555077.14,
+    11
+   ],
+   [
+    "Electronics",
+    "scanners",
+    30407644.38,
+    12
+   ],
+   [
+    "Electronics",
+    "camcorders",
+    30319413.24,
+    13
+   ],
+   [
+    "Electronics",
+    "cameras",
+    29975589.96,
+    14
+   ],
+   [
+    "Electronics",
+    "automotive",
+    28537119.33,
+    15
+   ],
+   [
+    "Electronics",
+    "portable",
+    27273461.89,
+    16
+   ],
+   [
+    "Home",
+    "glassware",
+    40514178.12,
+    1
+   ],
+   [
+    "Home",
+    "bedding",
+    40091962.18,
+    2
+   ],
+   [
+    "Home",
+    "curtains/drapes",
+    36005269.23,
+    3
+   ],
+   [
+    "Home",
+    "paint",
+    35013193.44,
+    4
+   ],
+   [
+    "Home",
+    "flatware",
+    34808077.46,
+    5
+   ],
+   [
+    "Home",
+    "tables",
+    34226609.73,
+    6
+   ],
+   [
+    "Home",
+    "mattresses",
+    33428267.93,
+    7
+   ],
+   [
+    "Home",
+    "furniture",
+    32911999.09,
+    8
+   ],
+   [
+    "Home",
+    "lighting",
+    32715210.35,
+    9
+   ],
+   [
+    "Home",
+    "accent",
+    32397092.2,
+    10
+   ],
+   [
+    "Home",
+    "wallpaper",
+    29386281.97,
+    11
+   ],
+   [
+    "Home",
+    "bathroom",
+    29245698.2,
+    12
+   ],
+   [
+    "Home",
+    "decor",
+    28692143.5,
+    13
+   ],
+   [
+    "Home",
+    "rugs",
+    28460490.98,
+    14
+   ],
+   [
+    "Home",
+    "kids",
+    27469006.89,
+    15
+   ],
+   [
+    "Home",
+    "blinds/shades",
+    26416966.31,
+    16
+   ],
+   [
+    "Home",
+    null,
+    1195100.12,
+    17
+   ],
+   [
+    "Jewelry",
+    "custom",
+    37559013.82,
+    1
+   ],
+   [
+    "Jewelry",
+    "jewelry boxes",
+    37548309.57,
+    2
+   ],
+   [
+    "Jewelry",
+    "pendants",
+    36593330.63,
+    3
+   ],
+   [
+    "Jewelry",
+    "gold",
+    35943492.05,
+    4
+   ],
+   [
+    "Jewelry",
+    "womens watch",
+    34963759.25,
+    5
+   ],
+   [
+    "Jewelry",
+    "rings",
+    33645638.65,
+    6
+   ],
+   [
+    "Jewelry",
+    "costume",
+    32536610.53,
+    7
+   ],
+   [
+    "Jewelry",
+    "estate",
+    30702483.03,
+    8
+   ],
+   [
+    "Jewelry",
+    "mens watch",
+    30568089.98,
+    9
+   ],
+   [
+    "Jewelry",
+    "diamonds",
+    30557461.52,
+    10
+   ],
+   [
+    "Jewelry",
+    "birdal",
+    30267807.23,
+    11
+   ],
+   [
+    "Jewelry",
+    "semi-precious",
+    30004428.84,
+    12
+   ],
+   [
+    "Jewelry",
+    "earings",
+    28796873.71,
+    13
+   ],
+   [
+    "Jewelry",
+    "loose stones",
+    28281498.23,
+    14
+   ],
+   [
+    "Jewelry",
+    "bracelets",
+    27577859.66,
+    15
+   ],
+   [
+    "Jewelry",
+    "consignment",
+    26060411.38,
+    16
+   ],
+   [
+    "Jewelry",
+    null,
+    1115777.16,
+    17
+   ],
+   [
+    "Men",
+    "shirts",
+    141649920.45,
+    1
+   ],
+   [
+    "Men",
+    "sports-apparel",
+    129249914.28,
+    2
+   ],
+   [
+    "Men",
+    "accessories",
+    126468294.36,
+    3
+   ],
+   [
+    "Men",
+    "pants",
+    122105343.05,
+    4
+   ],
+   [
+    "Men",
+    null,
+    420040.29,
+    5
+   ],
+   [
+    "Music",
+    "classical",
+    147593376.38,
+    1
+   ],
+   [
+    "Music",
+    "pop",
+    141809630.12,
+    2
+   ],
+   [
+    "Music",
+    "country",
+    130959566.07,
+    3
+   ],
+   [
+    "Music",
+    "rock",
+    125841128.89,
+    4
+   ],
+   [
+    "Music",
+    null,
+    1348453.21,
+    5
+   ],
+   [
+    "Shoes",
+    "mens",
+    143070698.11,
+    1
+   ],
+   [
+    "Shoes",
+    "athletic",
+    133704646.78,
+    2
+   ],
+   [
+    "Shoes",
+    "womens",
+    131816474.78,
+    3
+   ],
+   [
+    "Shoes",
+    "kids",
+    129593099.5,
+    4
+   ],
+   [
+    "Shoes",
+    null,
+    501805.89,
+    5
+   ],
+   [
+    "Sports",
+    "golf",
+    39033889.44,
+    1
+   ],
+   [
+    "Sports",
+    "athletic shoes",
+    38253847.93,
+    2
+   ],
+   [
+    "Sports",
+    "pools",
+    36435878.02,
+    3
+   ],
+   [
+    "Sports",
+    "outdoor",
+    35978942.31,
+    4
+   ],
+   [
+    "Sports",
+    "camping",
+    34155991.85,
+    5
+   ],
+   [
+    "Sports",
+    "fitness",
+    34146434.58,
+    6
+   ],
+   [
+    "Sports",
+    "optics",
+    33568425.25,
+    7
+   ],
+   [
+    "Sports",
+    "fishing",
+    33478154.77,
+    8
+   ],
+   [
+    "Sports",
+    "guns",
+    33462464.82,
+    9
+   ],
+   [
+    "Sports",
+    "baseball",
+    32065300.69,
+    10
+   ],
+   [
+    "Sports",
+    "archery",
+    30073041.6,
+    11
+   ],
+   [
+    "Sports",
+    "basketball",
+    29875468.79,
+    12
+   ],
+   [
+    "Sports",
+    "hockey",
+    29233249.48,
+    13
+   ],
+   [
+    "Sports",
+    "sailing",
+    28379082.82,
+    14
+   ],
+   [
+    "Sports",
+    "tennis",
+    27848765.82,
+    15
+   ],
+   [
+    "Sports",
+    "football",
+    26933588.9,
+    16
+   ],
+   [
+    "Sports",
+    null,
+    721141.33,
+    17
+   ],
+   [
+    "Women",
+    "fragrances",
+    136118469.56,
+    1
+   ],
+   [
+    "Women",
+    "swimwear",
+    134822062.03,
+    2
+   ],
+   [
+    "Women",
+    "dresses",
+    131635889.24,
+    3
+   ],
+   [
+    "Women",
+    "maternity",
+    119843059.51,
+    4
+   ],
+   [
+    "Women",
+    null,
+    635523.02,
+    5
+   ]
+  ]
+ },
+ "adv-tb-rankx-tax-ties": {
+  "hash": "40a8edb264db209a7ee13bf97f237a738b1d9bcb",
+  "columns": [
+   "store[s_store_name]",
+   "store[s_tax_percentage]",
+   "[r]",
+   "[d]"
+  ],
+  "rows": [
+   [
+    "ought",
+    0.11,
+    1,
+    5
+   ],
+   [
+    "eing",
+    0.08,
+    2,
+    4
+   ],
+   [
+    "bar",
+    0.06,
+    3,
+    3
+   ],
+   [
+    "able",
+    0.03,
+    4,
+    2
+   ],
+   [
+    "anti",
+    0.03,
+    4,
+    2
+   ],
+   [
+    "cally",
+    0.03,
+    4,
+    2
+   ],
+   [
+    "ese",
+    0.03,
+    4,
+    2
+   ],
+   [
+    "ought",
+    0.03,
+    4,
+    2
+   ],
+   [
+    "ation",
+    0.01,
+    9,
+    1
+   ],
+   [
+    "ought",
+    0.01,
+    9,
+    1
+   ]
+  ]
+ },
+ "adv-tb-sample-quarter-names": {
+  "hash": "9aa855a478487afacf836215a3006bab79d3c528",
+  "columns": [
+   "date_dim[d_quarter_name]"
+  ],
+  "rows": [
+   [
+    "2022Q1"
+   ],
+   [
+    "2023Q3"
+   ],
+   [
+    "2024Q4"
+   ],
+   [
+    "2026Q2"
+   ],
+   [
+    "2027Q4"
+   ]
+  ]
+ },
+ "adv-tb-sc-filter-table-measure-categories": {
+  "hash": "4a9e805aac2a56d70096357b25c7a6e95c2e14f3",
+  "columns": [
+   "store[s_state]",
+   "[r]",
+   "[p]"
+  ],
+  "rows": [
+   [
+    null,
+    123561998.84,
+    1.0
+   ],
+   [
+    "TN",
+    5141645075.67,
+    1.0
+   ]
+  ]
+ },
+ "adv-tb-sc-rollupgroup-state-city": {
+  "hash": "1b3d142f4a0e3cfad8138e41c5f09d286693780b",
+  "columns": [
+   "store[s_state]",
+   "store[s_city]",
+   "[t]",
+   "[r]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    false,
+    123561998.84
+   ],
+   [
+    "TN",
+    "Fairview",
+    false,
+    858158291.23
+   ],
+   [
+    "TN",
+    "Midway",
+    false,
+    4283486784.44
+   ],
+   [
+    null,
+    null,
+    true,
+    5265207074.51
+   ]
+  ]
+ },
+ "adv-tb-sc-two-fact-measures-either": {
+  "hash": "086c8a7778e638db7e73d910e4d75a0ac4fecdeb",
+  "columns": [
+   "item[i_category]",
+   "date_dim[d_year]",
+   "[s]",
+   "[c]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    355150.61,
+    16856.03
+   ],
+   [
+    null,
+    2022,
+    3118072.62,
+    2309433.07
+   ],
+   [
+    null,
+    2023,
+    2918533.43,
+    2287403.43
+   ],
+   [
+    null,
+    2024,
+    3168619.1,
+    2381878.91
+   ],
+   [
+    null,
+    2025,
+    2197849.1,
+    1568696.0
+   ],
+   [
+    null,
+    2026,
+    2181708.2,
+    1452044.63
+   ],
+   [
+    null,
+    2027,
+    15579.67,
+    18327.97
+   ],
+   [
+    "Books",
+    null,
+    12272601.51,
+    1023503.42
+   ],
+   [
+    "Books",
+    2022,
+    101250143.68,
+    70865438.81
+   ],
+   [
+    "Books",
+    2023,
+    99157233.06,
+    70466137.78
+   ],
+   [
+    "Books",
+    2024,
+    103975292.18,
+    73752775.84
+   ],
+   [
+    "Books",
+    2025,
+    100488405.4,
+    70758895.48
+   ],
+   [
+    "Books",
+    2026,
+    99472500.94,
+    69541459.92
+   ],
+   [
+    "Books",
+    2027,
+    1074152.98,
+    963010.79
+   ],
+   [
+    "Children",
+    null,
+    12499326.37,
+    930404.39
+   ],
+   [
+    "Children",
+    2022,
+    101215640.92,
+    71707104.64
+   ],
+   [
+    "Children",
+    2023,
+    99532323.35,
+    71488010.48
+   ],
+   [
+    "Children",
+    2024,
+    102272277.3,
+    71681217.28
+   ],
+   [
+    "Children",
+    2025,
+    99319529.32,
+    71620825.4
+   ],
+   [
+    "Children",
+    2026,
+    102535817.04,
+    73360827.56
+   ],
+   [
+    "Children",
+    2027,
+    1151092.35,
+    878910.35
+   ],
+   [
+    "Electronics",
+    null,
+    12408882.63,
+    936171.13
+   ],
+   [
+    "Electronics",
+    2022,
+    102162925.2,
+    71797473.62
+   ],
+   [
+    "Electronics",
+    2023,
+    100410197.0,
+    72393673.84
+   ],
+   [
+    "Electronics",
+    2024,
+    102303320.86,
+    72500155.18
+   ],
+   [
+    "Electronics",
+    2025,
+    103184657.55,
+    74048807.52
+   ],
+   [
+    "Electronics",
+    2026,
+    104737139.98,
+    74883441.81
+   ],
+   [
+    "Electronics",
+    2027,
+    1296645.3,
+    849654.03
+   ],
+   [
+    "Home",
+    null,
+    12630612.99,
+    1081558.57
+   ],
+   [
+    "Home",
+    2022,
+    100844819.27,
+    71404538.43
+   ],
+   [
+    "Home",
+    2023,
+    100619668.69,
+    72009113.63
+   ],
+   [
+    "Home",
+    2024,
+    100722765.96,
+    70995202.16
+   ],
+   [
+    "Home",
+    2025,
+    102083599.32,
+    73750160.61
+   ],
+   [
+    "Home",
+    2026,
+    104823721.11,
+    73644292.7
+   ],
+   [
+    "Home",
+    2027,
+    1252360.36,
+    1043450.31
+   ],
+   [
+    "Jewelry",
+    null,
+    11791636.97,
+    912184.91
+   ],
+   [
+    "Jewelry",
+    2022,
+    101672513.34,
+    72302957.83
+   ],
+   [
+    "Jewelry",
+    2023,
+    101597722.77,
+    70878586.39
+   ],
+   [
+    "Jewelry",
+    2024,
+    101841471.59,
+    71838861.71
+   ],
+   [
+    "Jewelry",
+    2025,
+    97841594.7,
+    69629112.24
+   ],
+   [
+    "Jewelry",
+    2026,
+    96932519.66,
+    68296128.07
+   ],
+   [
+    "Jewelry",
+    2027,
+    1045386.21,
+    905886.26
+   ],
+   [
+    "Men",
+    null,
+    12242613.07,
+    826200.84
+   ],
+   [
+    "Men",
+    2022,
+    101291086.05,
+    71991719.13
+   ],
+   [
+    "Men",
+    2023,
+    100594056.32,
+    72362770.46
+   ],
+   [
+    "Men",
+    2024,
+    101905543.12,
+    72339244.69
+   ],
+   [
+    "Men",
+    2025,
+    101109347.01,
+    72003168.42
+   ],
+   [
+    "Men",
+    2026,
+    101719645.08,
+    73330073.0
+   ],
+   [
+    "Men",
+    2027,
+    1031221.78,
+    980363.43
+   ],
+   [
+    "Music",
+    null,
+    13014299.07,
+    1077810.2
+   ],
+   [
+    "Music",
+    2022,
+    108009803.12,
+    75798762.36
+   ],
+   [
+    "Music",
+    2023,
+    106082734.91,
+    76286075.15
+   ],
+   [
+    "Music",
+    2024,
+    107468310.69,
+    74985236.55
+   ],
+   [
+    "Music",
+    2025,
+    106743278.77,
+    75961857.99
+   ],
+   [
+    "Music",
+    2026,
+    105153838.58,
+    74800155.88
+   ],
+   [
+    "Music",
+    2027,
+    1079889.53,
+    762677.83
+   ],
+   [
+    "Shoes",
+    null,
+    12249236.89,
+    998855.91
+   ],
+   [
+    "Shoes",
+    2022,
+    104883898.41,
+    75128107.43
+   ],
+   [
+    "Shoes",
+    2023,
+    105123322.81,
+    74486443.29
+   ],
+   [
+    "Shoes",
+    2024,
+    108013847.56,
+    74186268.28
+   ],
+   [
+    "Shoes",
+    2025,
+    104487049.69,
+    75021784.42
+   ],
+   [
+    "Shoes",
+    2026,
+    102818170.29,
+    72787126.93
+   ],
+   [
+    "Shoes",
+    2027,
+    1111199.41,
+    795580.54
+   ],
+   [
+    "Sports",
+    null,
+    12484718.84,
+    911840.7
+   ],
+   [
+    "Sports",
+    2022,
+    104333565.07,
+    73675387.32
+   ],
+   [
+    "Sports",
+    2023,
+    103315090.94,
+    74062459.43
+   ],
+   [
+    "Sports",
+    2024,
+    100467438.45,
+    70572675.82
+   ],
+   [
+    "Sports",
+    2025,
+    99895011.16,
+    71148926.09
+   ],
+   [
+    "Sports",
+    2026,
+    102049045.44,
+    70606257.85
+   ],
+   [
+    "Sports",
+    2027,
+    1098798.5,
+    838952.98
+   ],
+   [
+    "Women",
+    null,
+    12201999.37,
+    861215.78
+   ],
+   [
+    "Women",
+    2022,
+    100266907.21,
+    69960044.17
+   ],
+   [
+    "Women",
+    2023,
+    98847320.67,
+    71428710.43
+   ],
+   [
+    "Women",
+    2024,
+    105758472.62,
+    75113415.55
+   ],
+   [
+    "Women",
+    2025,
+    102603704.3,
+    72825843.37
+   ],
+   [
+    "Women",
+    2026,
+    102381400.31,
+    73100441.49
+   ],
+   [
+    "Women",
+    2027,
+    995198.88,
+    828132.51
+   ]
+  ]
+ },
+ "adv-tb-topn-county-ties": {
+  "hash": "59c3f899db2a628bc945a3889a29176cc1a767ab",
+  "columns": [
+   "store[s_county]"
+  ],
+  "rows": [
+   [
+    "Williamson County"
+   ]
+  ]
+ },
+ "adv-tb-union-channels-groupby-source": {
+  "hash": "df27b199c474cb203c2d7ad563fe3b3ed263d1f6",
+  "columns": [
+   "[src]",
+   "[n]",
+   "[maxItem]"
+  ],
+  "rows": [
+   [
+    "catalog",
+    1441548,
+    18000
+   ],
+   [
+    "store",
+    2880404,
+    18000
+   ]
+  ]
+ },
+ "adv-tb-vc-runningsum-state-descending": {
+  "hash": "a197c480ff4d5d5d69fd4a1d3283e455dfe06f16",
+  "columns": [
+   "V[calc]",
+   "V[state]",
+   "V[T]",
+   "V[Rev]",
+   "V[IsDensifiedRow]"
+  ],
+  "rows": [
+   [
+    5265207074.51,
+    null,
+    false,
+    123561998.84,
+    false
+   ],
+   [
+    5141645075.67,
+    "TN",
+    false,
+    5141645075.67,
+    false
+   ],
+   [
+    5265207074.51,
+    null,
+    true,
+    5265207074.51,
+    false
+   ]
+  ]
+ },
+ "adv-tb-window-ytd-vs-totalytd": {
+  "hash": "90825a6a9aad4e8be88f89423bd6821a76082c66",
+  "columns": [
+   "date_dim[d_year]",
+   "date_dim[d_moy]",
+   "[r]",
+   "[win]",
+   "[ytd]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    124151078.32,
+    null,
+    null
+   ],
+   [
+    2022,
+    1,
+    49148965.63,
+    49148965.63,
+    49148965.63
+   ],
+   [
+    2022,
+    2,
+    45242687.58,
+    94391653.21,
+    94391653.21
+   ],
+   [
+    2022,
+    3,
+    50551593.69,
+    144943246.9,
+    144943246.9
+   ],
+   [
+    2022,
+    4,
+    47194891.52,
+    192138138.42,
+    192138138.42
+   ],
+   [
+    2022,
+    5,
+    50641582.08,
+    242779720.5,
+    242779720.5
+   ],
+   [
+    2022,
+    6,
+    49005214.74,
+    291784935.24,
+    291784935.24
+   ],
+   [
+    2022,
+    7,
+    52135068.82,
+    343920004.06,
+    343920004.06
+   ],
+   [
+    2022,
+    8,
+    110601227.95,
+    454521232.01,
+    454521232.01
+   ],
+   [
+    2022,
+    9,
+    116425471.11,
+    570946703.12,
+    570946703.12
+   ],
+   [
+    2022,
+    10,
+    117472944.11,
+    688419647.23,
+    688419647.23
+   ],
+   [
+    2022,
+    11,
+    165087098.2,
+    853506745.43,
+    853506745.43
+   ],
+   [
+    2022,
+    12,
+    175542629.46,
+    1029049374.89,
+    1029049374.89
+   ],
+   [
+    2023,
+    1,
+    60446933.54,
+    60446933.54,
+    60446933.54
+   ],
+   [
+    2023,
+    2,
+    47294592.02,
+    107741525.56,
+    107741525.56
+   ],
+   [
+    2023,
+    3,
+    48716390.91,
+    156457916.47,
+    156457916.47
+   ],
+   [
+    2023,
+    4,
+    47814408.61,
+    204272325.08,
+    204272325.08
+   ],
+   [
+    2023,
+    5,
+    50599090.85,
+    254871415.93,
+    254871415.93
+   ],
+   [
+    2023,
+    6,
+    49504237.43,
+    304375653.36,
+    304375653.36
+   ],
+   [
+    2023,
+    7,
+    47569702.53,
+    351945355.89,
+    351945355.89
+   ],
+   [
+    2023,
+    8,
+    108389529.49,
+    460334885.38,
+    460334885.38
+   ],
+   [
+    2023,
+    9,
+    109790711.91,
+    570125597.29,
+    570125597.29
+   ],
+   [
+    2023,
+    10,
+    112248264.41,
+    682373861.7,
+    682373861.7
+   ],
+   [
+    2023,
+    11,
+    160608947.5,
+    842982809.2,
+    842982809.2
+   ],
+   [
+    2023,
+    12,
+    175215394.75,
+    1018198203.95,
+    1018198203.95
+   ],
+   [
+    2024,
+    1,
+    60163526.95,
+    60163526.95,
+    60163526.95
+   ],
+   [
+    2024,
+    2,
+    48121243.78,
+    108284770.73,
+    108284770.73
+   ],
+   [
+    2024,
+    3,
+    50027025.27,
+    158311796.0,
+    158311796.0
+   ],
+   [
+    2024,
+    4,
+    48290181.16,
+    206601977.16,
+    206601977.16
+   ],
+   [
+    2024,
+    5,
+    51427597.89,
+    258029575.05,
+    258029575.05
+   ],
+   [
+    2024,
+    6,
+    49625159.1,
+    307654734.15,
+    307654734.15
+   ],
+   [
+    2024,
+    7,
+    49166480.14,
+    356821214.29,
+    356821214.29
+   ],
+   [
+    2024,
+    8,
+    112705178.54,
+    469526392.83,
+    469526392.83
+   ],
+   [
+    2024,
+    9,
+    114562007.97,
+    584088400.8,
+    584088400.8
+   ],
+   [
+    2024,
+    10,
+    114845273.74,
+    698933674.54,
+    698933674.54
+   ],
+   [
+    2024,
+    11,
+    166033797.84,
+    864967472.38,
+    864967472.38
+   ],
+   [
+    2024,
+    12,
+    172929887.05,
+    1037897359.43,
+    1037897359.43
+   ],
+   [
+    2025,
+    1,
+    55083543.96,
+    55083543.96,
+    55083543.96
+   ],
+   [
+    2025,
+    2,
+    45813651.61,
+    100897195.57,
+    100897195.57
+   ],
+   [
+    2025,
+    3,
+    46990797.08,
+    147887992.65,
+    147887992.65
+   ],
+   [
+    2025,
+    4,
+    49630922.05,
+    197518914.7,
+    197518914.7
+   ],
+   [
+    2025,
+    5,
+    50042522.62,
+    247561437.32,
+    247561437.32
+   ],
+   [
+    2025,
+    6,
+    49387140.41,
+    296948577.73,
+    296948577.73
+   ],
+   [
+    2025,
+    7,
+    51559919.31,
+    348508497.04,
+    348508497.04
+   ],
+   [
+    2025,
+    8,
+    112481009.74,
+    460989506.78,
+    460989506.78
+   ],
+   [
+    2025,
+    9,
+    108370910.9,
+    569360417.68,
+    569360417.68
+   ],
+   [
+    2025,
+    10,
+    116339790.87,
+    685700208.55,
+    685700208.55
+   ],
+   [
+    2025,
+    11,
+    161926008.58,
+    847626217.13,
+    847626217.13
+   ],
+   [
+    2025,
+    12,
+    172327809.19,
+    1019954026.32,
+    1019954026.32
+   ],
+   [
+    2026,
+    1,
+    61796102.11,
+    61796102.11,
+    61796102.11
+   ],
+   [
+    2026,
+    2,
+    44721641.69,
+    106517743.8,
+    106517743.8
+   ],
+   [
+    2026,
+    3,
+    49144614.78,
+    155662358.58,
+    155662358.58
+   ],
+   [
+    2026,
+    4,
+    47541621.26,
+    203203979.84,
+    203203979.84
+   ],
+   [
+    2026,
+    5,
+    49436695.92,
+    252640675.76,
+    252640675.76
+   ],
+   [
+    2026,
+    6,
+    48053779.15,
+    300694454.91,
+    300694454.91
+   ],
+   [
+    2026,
+    7,
+    48345958.57,
+    349040413.48,
+    349040413.48
+   ],
+   [
+    2026,
+    8,
+    107960981.79,
+    457001395.27,
+    457001395.27
+   ],
+   [
+    2026,
+    9,
+    111551521.25,
+    568552916.52,
+    568552916.52
+   ],
+   [
+    2026,
+    10,
+    115938390.25,
+    684491306.77,
+    684491306.77
+   ],
+   [
+    2026,
+    11,
+    164861864.52,
+    849353171.29,
+    849353171.29
+   ],
+   [
+    2026,
+    12,
+    175452335.34,
+    1024805506.63,
+    1024805506.63
+   ],
+   [
+    2027,
+    1,
+    11151524.97,
+    11151524.97,
+    11151524.97
+   ],
+   [
+    2027,
+    2,
+    null,
+    11151524.97,
+    11151524.97
+   ],
+   [
+    2027,
+    3,
+    null,
+    11151524.97,
+    11151524.97
+   ],
+   [
+    2027,
+    4,
+    null,
+    11151524.97,
+    11151524.97
+   ],
+   [
+    2027,
+    5,
+    null,
+    11151524.97,
+    11151524.97
+   ],
+   [
+    2027,
+    6,
+    null,
+    11151524.97,
+    11151524.97
+   ],
+   [
+    2027,
+    7,
+    null,
+    11151524.97,
+    11151524.97
+   ],
+   [
+    2027,
+    8,
+    null,
+    11151524.97,
+    11151524.97
+   ],
+   [
+    2027,
+    9,
+    null,
+    11151524.97,
+    11151524.97
+   ],
+   [
+    2027,
+    10,
+    null,
+    11151524.97,
+    11151524.97
+   ],
+   [
+    2027,
+    11,
+    null,
+    11151524.97,
+    11151524.97
+   ],
+   [
+    2027,
+    12,
+    null,
+    11151524.97,
+    11151524.97
+   ]
+  ]
+ }
+}

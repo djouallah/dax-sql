@@ -31,9 +31,6 @@ for (const e of ENGINES) {
     .map(q => ({ id: q.id, detail: String(q.detail ?? '').split('\n')[0].slice(0, 300), timeout: timedOut(String(q.detail ?? '')) }));
   rows.push({ engine: e.engine, version: e.version, path: e.path, queries: r.queries.length, match: r.queries.length - misses.length, notMatch: misses.length, timeout: misses.filter(m => m.timeout).length, misses });
 }
-// Power BI first: the answers the others are held to.
-const suite = Math.max(0, ...rows.map(r => r.queries));
-if (rows.length) rows.unshift({ engine: 'Power BI', version: '', path: 'n/a', reference: true, queries: suite, match: suite, notMatch: 0, timeout: 0, misses: [] });
 // One line per engine for the README's badges (shields.io reads a path, not a filter).
 const n = x => x.toLocaleString('en-US');
 const badges = Object.fromEntries(rows.map(r => [r.engine.replace(/\W/g, ''), `${n(r.match)} of ${n(r.queries)} match, ${n(r.notMatch)} do not`]));

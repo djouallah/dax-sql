@@ -93,8 +93,9 @@ async function loadEngines() {
   const body = $('#eng-table tbody');
   try {
     const r = await fetch('results.json', { cache: 'no-cache' });
-    // By how many queries do not match Power BI's answer, fewest first (Power BI's own 0 at the top).
-    engines = (await r.json()).engines.sort((x, y) => x.notMatch - y.notMatch);
+    // By how many queries do not match Power BI's answer, fewest first (a results.json from before
+    // the Power BI row was dropped still carries it: left out).
+    engines = (await r.json()).engines.filter(e => !e.reference).sort((x, y) => x.notMatch - y.notMatch);
   } catch {
     body.innerHTML = '<tr><td colspan="5">No results yet: CI writes them when the site is deployed.</td></tr>';
     return;
@@ -107,10 +108,6 @@ async function loadEngines() {
 function engDetail(i) {
   for (const tr of $$('#eng-table tbody tr')) tr.setAttribute('aria-selected', String(+tr.dataset.i === i));
   const e = engines[i];
-  if (e.reference) {
-    $('#eng-detail').innerHTML = `<h4>Power BI</h4><p class="sub">The reference: each query's answer is Power BI's, recorded from Power BI itself. Every engine below is held to it.</p>`;
-    return;
-  }
   if (!e.misses.length) {
     $('#eng-detail').innerHTML = `<h4>${esc(e.engine)}</h4><p class="sub">Every one of the ${e.queries} queries matches Power BI's answer.</p>`;
     return;

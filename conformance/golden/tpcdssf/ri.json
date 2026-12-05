@@ -1362,6 +1362,35 @@
    ]
   ]
  },
+ "ri-ghost-top-iterators": {
+  "hash": "ced3050b1941c915ab8c6b05db07dc219bc98c8e",
+  "columns": [
+   "[avg key]",
+   "[avg state]",
+   "[min key]",
+   "[min name]",
+   "[count key]",
+   "[count name]",
+   "[max moy]",
+   "[min date]",
+   "[sum name]",
+   "[sum key]"
+  ],
+  "rows": [
+   [
+    51442124.9,
+    26326351.255,
+    1210577.61,
+    51442124.9,
+    2,
+    1,
+    -916663.03,
+    -97410.61,
+    52652702.51,
+    51442124.9
+   ]
+  ]
+ },
  "ri-ghost-unrelated-cd": {
   "hash": "e4027851a3aaebcf146c4fbe30f421c37305c909",
   "columns": [

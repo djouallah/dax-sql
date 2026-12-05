@@ -16106,8 +16106,8 @@
   ]
  },
  "blind20261205-0021": {
-  "hash": "d214d9f79d80556a437bd18025c1d9e8223536ac",
-  "error": "Query (2, 171) Function GENERATE does not allow two columns with the same name '<oii>Customer</oii>'[<oii>City</oii>]."
+  "hash": "b6fe2c33c5b8dd74a9ce3867cc2a981450ff118d",
+  "error": "Query (3, 171) Function GENERATE does not allow two columns with the same name '<oii>Customer</oii>'[<oii>City</oii>]."
  },
  "blind20261205-0022": {
   "hash": "57ac7fa8c7e7b3d07f1a8ec245587d27ccf64274",

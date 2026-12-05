@@ -36,17 +36,19 @@ const dataDir = opt('data'), goldenDir = opt('goldens');
 if (dataDir && !opt('model')) throw new Error('--data needs --model');
 const ids = opt('ids') && new Set(readFileSync(opt('ids'), 'utf8').split(/\r?\n/).map(l => l.trim()).filter(Boolean));
 
-const queries = loadQueries({ model: opt('model') })
-  .filter(q => !opt('family') || q.family === opt('family'))
-  .map(q => ({ ...q, key: `${q.model}/${q.family}/${q.id}` }))
-  .filter(q => !grep || grep.test(q.key))
-  .filter(q => !ids || ids.has(q.key));
 const goldens = new Map();
 const golden = q => {
   const k = `${q.model}/${q.family}`;
   if (!goldens.has(k)) goldens.set(k, loadGoldens(q.model, q.family, goldenDir && resolve(goldenDir)));
   return goldens.get(k)[q.id];
 };
+const queries = loadQueries({ model: opt('model') })
+  .filter(q => !opt('family') || q.family === opt('family'))
+  .map(q => ({ ...q, key: `${q.model}/${q.family}/${q.id}` }))
+  .filter(q => !grep || grep.test(q.key))
+  .filter(q => !ids || ids.has(q.key))
+  // At a scale factor: the queries Power BI answered there (oracle/digest.mjs drops a timeout).
+  .filter(q => !goldenDir || golden(q) !== undefined);
 
 // --- the adapter ---
 

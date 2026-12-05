@@ -1,7 +1,7 @@
 // Power BI's answers too large to keep (oracle/oracle.py --max-rows wrote them to files, one row of
 // JSON a line), each made its count of rows and their hash (tools/rows.mjs digestKeys), what the
 // runner holds an engine's answer to: { hash, columns, n, digest } in place of { hash, columns, spill }.
-// The spill files are read line by line and deleted.
+// The spill files are read line by line and deleted. A query Power BI timed out on is dropped.
 //   node oracle/digest.mjs <golden dir> <queries.json>
 import { createReadStream, readFileSync, writeFileSync, readdirSync, rmSync } from 'node:fs';
 import { createInterface } from 'node:readline';
@@ -26,6 +26,8 @@ for (const model of readdirSync(dir, { withFileTypes: true }).filter(d => d.isDi
     let changed = false;
     for (const [id, g] of Object.entries(goldens)) {
       const inOrder = ordered(dax.get(`${model}/${family}/${id}`) ?? '');
+      // A query Power BI does not answer in time (XMLA: 5 min) at the scale: dropped, not held.
+      if (/timed out/.test(g.error ?? "")) { delete goldens[id]; console.log(`${model}/${family}/${id}: timed out, dropped`); changed = true; continue; }
       if (g.spill) {
         const { spill, ...rest } = g;
         goldens[id] = { ...rest, ...(await digest(spill, inOrder)) };

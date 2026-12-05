@@ -99,7 +99,6 @@ jobs:
       - name: Ask Power BI
         env:
           PYTHONNET_RUNTIME: coreclr
-          ORACLE_TIMEOUT: "1800"  # a query of Power BI at SF1 past 5 min (pareto by state)
         run: |
           set -euo pipefail
           node conformance/oracle/export.mjs "$RUNNER_TEMP/oracle" --model tpcds --as "$NAME"

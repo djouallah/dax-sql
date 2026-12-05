@@ -119,6 +119,8 @@ const runAdapter = list => new Promise((done, fail) => {
 // query after it: that query is the first without an answer; the adapter starts again on the rest.
 const answers = new Map();
 let adapterCode = 0;
+// The engine's total time on the suite: the adapter's wall clock, from its start to its last answer.
+const started = Date.now();
 for (let rest = queries; rest.length;) {
   const { map, code } = await runAdapter(rest);
   for (const [k, v] of map) answers.set(k, v);
@@ -129,6 +131,7 @@ for (let rest = queries; rest.length;) {
   answers.set(crashed.key, { id: crashed.key, error: `the adapter stopped (exit ${code}) on this query` });
   rest = left.slice(1);
 }
+const seconds = Math.round((Date.now() - started) / 1000);
 
 // --- comparing ---
 
@@ -177,10 +180,10 @@ const report = queries.map(q => {
 const notMatch = report.filter(q => q.outcome === 'notMatch');
 for (const q of notMatch) console.log(`NOT MATCH ${q.id}: ${q.detail}`);
 const total = { match: report.length - notMatch.length, notMatch: notMatch.length };
-console.log(`match ${total.match}, not match ${total.notMatch}`);
+console.log(`match ${total.match}, not match ${total.notMatch}, ${seconds} s`);
 if (opt('answers')) writeFileSync(opt('answers'), JSON.stringify(Object.fromEntries(queries.map(q => {
   const { id, ...a } = answers.get(q.key) ?? { error: 'no answer from the adapter' };
   return [q.key, { ordered: ordered(q.dax), ...a }];
 }))));
-if (opt('report')) writeFileSync(opt('report'), JSON.stringify({ total, queries: report }, null, 1));
+if (opt('report')) writeFileSync(opt('report'), JSON.stringify({ total, seconds, queries: report }, null, 1));
 process.exit(adapterCode !== 0 || !report.length || total.notMatch ? 1 : 0);

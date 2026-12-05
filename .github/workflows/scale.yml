@@ -153,8 +153,8 @@ jobs:
         if: matrix.engine != 'duckdb' && matrix.engine != 'hand'
         with:
           python-version: "3.12"
-      # Polars main, the wheels polars.yml last built (the suite's Polars): the correlated plan needs
-      # main's fixes (pola-rs/polars#31338, #31367), which no release has yet.
+      # Polars main, the wheels polars.yml last built (the suite's Polars): main's fixes, which no
+      # release has yet.
       - name: Polars main
         if: matrix.engine == 'polars'
         env:

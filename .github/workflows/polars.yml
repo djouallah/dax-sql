@@ -2,12 +2,11 @@ name: Polars
 
 # Runs the conformance suite on Polars built from pola-rs/polars main (as polars-probe.yml builds it,
 # or that workflow's wheels of a run given): each query compiled with the `polars`
-# dialect through the query plan correlated (Polars unnests it itself), run on Polars' SQLContext
-# over the suite's CSVs (conformance/engines/dax-sql-polars/adapter.mjs), held to Power BI's
-# answers, each query matching or not. Then the
-# plan unnested by the compiler (POLARS_PLAN=unnested), a measure beside it that does not fail
-# the job: its matches, errors and time; a query that matches unnested and not correlated is a
-# Polars bug to file.
+# dialect through the query plan unnested (as the compiler gives Polars its SQL), run on Polars'
+# SQLContext over the suite's CSVs (conformance/engines/dax-sql-polars/adapter.mjs), held to Power
+# BI's answers, each query matching or not. Then the plan correlated (POLARS_PLAN=correlated:
+# Polars unnests it itself), a measure beside it that does not fail the job: its matches, errors
+# and time; a query that matches unnested and not correlated is a Polars bug to file.
 
 on:
   # Manual only: CI runs DuckDB alone (conformance.yml) while the compiler is worked on.
@@ -99,22 +98,22 @@ jobs:
       - name: The issue drafts' examples, as drafted
         if: always()
         run: python conformance/engines/dax-sql-polars/issues.py | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: The suite on Polars, through the correlated query plan
+      - name: The suite on Polars, through the unnested query plan
         env:
           PY: python
           DAXSQL_TIMES: ${{ runner.temp }}/polars-times.json
         run: |
           node conformance/runner/run.mjs --adapter "node conformance/engines/dax-sql-polars/adapter.mjs ." \
             --report "$RUNNER_TEMP/polars.json"
-      - name: The suite on Polars, through the unnested query plan (a measure)
+      - name: The suite on Polars, through the correlated query plan (a measure)
         if: always()
         env:
           PY: python
-          POLARS_PLAN: unnested
-          DAXSQL_TIMES: ${{ runner.temp }}/polars-unnested-times.json
+          POLARS_PLAN: correlated
+          DAXSQL_TIMES: ${{ runner.temp }}/polars-correlated-times.json
         run: |
           node conformance/runner/run.mjs --adapter "node conformance/engines/dax-sql-polars/adapter.mjs ." \
-            --report "$RUNNER_TEMP/polars-unnested.json" || true
+            --report "$RUNNER_TEMP/polars-correlated.json" || true
       # Each plan's errors by kind (their text with names and numbers left out), the most frequent
       # first, and the time: what to fix next.
       - name: Summary
@@ -122,7 +121,7 @@ jobs:
         run: |
           node -e '
             const fs = require("fs"), out = [];
-            for (const [label, rep, tim] of [["correlated", "polars.json", "polars-times.json"], ["unnested", "polars-unnested.json", "polars-unnested-times.json"]]) {
+            for (const [label, rep, tim] of [["unnested", "polars.json", "polars-times.json"], ["correlated", "polars-correlated.json", "polars-correlated-times.json"]]) {
               const dir = process.env.RUNNER_TEMP;
               if (!fs.existsSync(`${dir}/${rep}`)) continue;
               const r = JSON.parse(fs.readFileSync(`${dir}/${rep}`, "utf8")), t = r.total;
@@ -153,5 +152,5 @@ jobs:
           path: |
             ${{ runner.temp }}/polars.json
             ${{ runner.temp }}/polars-times.json
-            ${{ runner.temp }}/polars-unnested.json
-            ${{ runner.temp }}/polars-unnested-times.json
+            ${{ runner.temp }}/polars-correlated.json
+            ${{ runner.temp }}/polars-correlated-times.json

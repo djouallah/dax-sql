@@ -10,12 +10,12 @@ import { join } from 'node:path';
 const [dir, out] = process.argv.slice(2);
 const read = p => (existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : null);
 
-// One for each engine, its version the one CI runs (none for a service), with the query plan it is given (DuckDB and Polars unnest the correlated plan
-// themselves; the others are given it unnested, src/passes/unnest.js).
+// One for each engine, its version the one CI runs (none for a service), with the query plan it is given (DuckDB unnests the correlated plan
+// itself; the others are given it unnested, src/passes/unnest.js).
 const ENGINES = [
   { engine: 'DuckDB', path: 'correlated', version: '2.0.1', artifact: 'plan-report', report: 'plan-correlated.json' },
   { engine: 'Fabric DWH', path: 'unnested by the compiler', version: '', artifact: 'tsql-report', report: 'tsql.json' },
-  { engine: 'Polars', path: 'correlated', version: 'main', artifact: 'polars-report', report: 'polars.json' },
+  { engine: 'Polars', path: 'unnested', version: 'main', artifact: 'polars-report', report: 'polars.json' },
   { engine: 'DataFusion', path: 'unnested by the compiler', version: '56', artifact: 'datafusion-report', report: 'datafusion.json' },
 ];
 

@@ -1,7 +1,7 @@
 // Polars SQL (pl.SQLContext, Polars main): PostgreSQL's SQL, as Polars reads it, over the
-// query plan correlated, as DuckDB's: Polars unnests correlated scalar, IN and EXISTS
-// subqueries and LATERAL itself (a derived table's outer row since pola-rs/polars#31338, #31367);
-// what it still fails on is its bug to file (polars.yml measures the unnested plan beside).
+// query plan unnested, as T-SQL's: Polars main does not unnest every correlated subquery yet
+// (pola-rs/polars#31372, #31373); what it fails on correlated is its bug to file (polars.yml
+// measures the correlated plan beside).
 // As postgres.js writes it, for Polars: WITH has no MATERIALIZED (a CTE is a lazy frame, computed
 // once where it is read); each relation a SELECT reads a CTE of its own (the suite in 111.6 s so,
 // 125.9 s nested); a blank-safe key is IS NOT DISTINCT FROM (as fast as = since

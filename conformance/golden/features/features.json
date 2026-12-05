@@ -713,7 +713,7 @@
   "error": "Query (4, 37) A table expression containing more than one column was specified in the call to function 'PREVIOUSDAY'. This is not supported."
  },
  "features-cal-nested-via-calculatetable": {
-  "hash": "27c8ca65568bdc96b3b620aa593eba1fd939a75c",
+  "hash": "063371d9f2c467d49934840d6a504062cf310772",
   "columns": [
    "[prev day of prev month]"
   ],

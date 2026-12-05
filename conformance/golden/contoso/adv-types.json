@@ -1105,7 +1105,7 @@
   ]
  },
  "adv-ty-distinct-case-kept": {
-  "hash": "49955d706a0efc630a8b348bb4ab1a0ba2730b21",
+  "hash": "38639bb1f877aabe8bf540c47a0d4d843d3ab5e3",
   "columns": [
    "[kept]",
    "[n]"
@@ -1118,7 +1118,7 @@
   ]
  },
  "adv-ty-distinct-case-kept-upper-first": {
-  "hash": "439c9af7bc1a7229477768df8cb105c99b2032dc",
+  "hash": "dd4ba7aba9704366f110aa690252efcfb09a442e",
   "columns": [
    "[kept]"
   ],

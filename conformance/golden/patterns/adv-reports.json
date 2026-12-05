@@ -5698,7 +5698,7 @@
   ]
  },
  "adv-rp-product-matrix-rank-in-scope": {
-  "hash": "379603a492c2c6087278e14c9e07a51e2aae6d5d",
+  "hash": "dd2c713a7533e70d0f499d566edb3bfd89b2afe3",
   "columns": [
    "Category[Category]",
    "Subcategory[Subcategory]",
@@ -6146,7 +6146,7 @@
     false,
     true,
     83028.15999999999,
-    4,
+    3,
     0.08536003745356163,
     "Category"
    ],
@@ -6286,7 +6286,7 @@
     false,
     true,
     294654.55,
-    3,
+    2,
     0.30293003510932137,
     "Category"
    ],

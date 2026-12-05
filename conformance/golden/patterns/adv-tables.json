@@ -878,7 +878,7 @@
   ]
  },
  "adv-tb-sc-rollup-category-subcategory-rank-in-scope": {
-  "hash": "0a2a43ae950e9510d3ad4cf29644c52113529722",
+  "hash": "88ae340968a593b281ab0bf14bd29f346ae1545c",
   "columns": [
    "Category[Category]",
    "Subcategory[Subcategory]",
@@ -1334,7 +1334,7 @@
     false,
     true,
     83028.15999999999,
-    4
+    3
    ],
    [
     "Components",
@@ -1446,7 +1446,7 @@
     false,
     true,
     294654.55,
-    3
+    2
    ],
    [
     null,

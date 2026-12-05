@@ -5065,7 +5065,7 @@
   ]
  },
  "segmentation-rankx-france-role": {
-  "hash": "dbb1e5e1858702209eb7816e3a043fe236a4e7da",
+  "hash": "a902cffb0e6d56a5c85335347e525617ede28330",
   "columns": [
    "Customer[Customer]",
    "[Sales]",
@@ -5078,23 +5078,23 @@
     1
    ],
    [
+    "Customer 106",
+    38652.069999999985,
+    2
+   ],
+   [
     "Customer 085",
     37859.32,
     3
    ],
    [
-    "Customer 106",
-    38652.07000000001,
-    3
-   ],
-   [
     "Customer 046",
-    37566.3,
-    5
+    37566.299999999996,
+    4
    ],
    [
     "Customer 083",
-    33507.56,
+    33507.560000000005,
     5
    ],
    [
@@ -5104,13 +5104,13 @@
    ],
    [
     "Customer 061",
-    29144.79,
-    8
+    29144.789999999994,
+    7
    ],
    [
     "Customer 050",
-    28639.23,
-    9
+    28639.229999999996,
+    8
    ],
    [
     "Customer 077",
@@ -5123,28 +5123,28 @@
     10
    ],
    [
-    "Customer 011",
-    24094.52,
-    12
+    "Customer 068",
+    25986.829999999998,
+    11
    ],
    [
-    "Customer 068",
-    25986.83,
+    "Customer 011",
+    24094.520000000004,
     12
    ],
    [
     "Customer 089",
-    23812.020000000004,
+    23812.019999999997,
+    13
+   ],
+   [
+    "Customer 023",
+    22905.849999999995,
     14
    ],
    [
     "Customer 021",
-    22692.269999999997,
-    15
-   ],
-   [
-    "Customer 023",
-    22905.850000000002,
+    22692.270000000004,
     15
    ],
    [
@@ -5159,13 +5159,13 @@
    ],
    [
     "Customer 005",
-    21293.699999999997,
+    21293.7,
     18
    ],
    [
     "Customer 036",
-    20273.18,
-    20
+    20273.179999999997,
+    19
    ],
    [
     "Customer 080",
@@ -5189,7 +5189,7 @@
    ],
    [
     "Customer 009",
-    16520.929999999997,
+    16520.93,
     24
    ],
    [
@@ -5199,7 +5199,7 @@
    ],
    [
     "Customer 088",
-    10872.609999999999,
+    10872.61,
     26
    ],
    [
@@ -5477,7 +5477,7 @@
   ]
  },
  "segmentation-rankx-hierarchy-isinscope": {
-  "hash": "9956e5d50949ecf29cc5e6f65dda668095f97f76",
+  "hash": "5a413f143a97125c36615e4635fa31ed5c9212a4",
   "columns": [
    "Category[Category]",
    "Subcategory[Subcategory]",
@@ -5492,7 +5492,7 @@
     "Mountain Bikes",
     false,
     false,
-    803929.3299999996,
+    803929.3300000002,
     1
    ],
    [
@@ -5500,7 +5500,7 @@
     "Touring Bikes",
     false,
     false,
-    683656.3200000002,
+    683656.3199999996,
     2
    ],
    [
@@ -5508,7 +5508,7 @@
     "Lights",
     false,
     false,
-    60692.850000000035,
+    60692.85000000001,
     2
    ],
    [
@@ -5524,7 +5524,7 @@
     "Bottles",
     false,
     false,
-    76918.64000000001,
+    76918.64,
     1
    ],
    [
@@ -5540,7 +5540,7 @@
     "Brakes",
     false,
     false,
-    316122.72000000044,
+    316122.7200000001,
     2
    ],
    [
@@ -5548,7 +5548,7 @@
     "Helmets",
     false,
     false,
-    54041.390000000065,
+    54041.39,
     3
    ],
    [
@@ -5556,7 +5556,7 @@
     "Jerseys",
     false,
     false,
-    80290.12999999999,
+    80290.13,
     2
    ],
    [
@@ -5564,7 +5564,7 @@
     "Road Bikes",
     false,
     false,
-    426256.23000000033,
+    426256.23000000016,
     3
    ],
    [
@@ -5572,7 +5572,7 @@
     "Gloves",
     false,
     false,
-    72500.04000000005,
+    72500.04000000001,
     3
    ],
    [
@@ -5580,7 +5580,7 @@
     "Shorts",
     false,
     false,
-    113524.61999999992,
+    113524.62000000005,
     1
    ],
    [
@@ -6012,7 +6012,7 @@
     null,
     false,
     true,
-    1913841.8800000004,
+    1913841.8800000001,
     1
    ],
    [
@@ -6020,7 +6020,7 @@
     null,
     false,
     true,
-    191652.88000000012,
+    191652.88,
     4
    ],
    [
@@ -6028,15 +6028,15 @@
     null,
     false,
     true,
-    992038.0800000004,
-    3
+    992038.0800000001,
+    2
    ],
    [
     "Clothing",
     null,
     false,
     true,
-    266314.79,
+    266314.79000000004,
     3
    ],
    [
@@ -6052,7 +6052,7 @@
     null,
     true,
     true,
-    3363847.6300000013,
+    3363847.6300000004,
     null
    ]
   ]
@@ -6668,6 +6668,347 @@
    [
     "Customer 120",
     68588.09,
+    1
+   ]
+  ]
+ },
+ "segmentation-rankx-quantity-ties": {
+  "hash": "e69f794963ab99901052f28d7e20ac67f6cc3733",
+  "columns": [
+   "Category[Category]",
+   "Product[Product]",
+   "[Units]",
+   "[Skip]",
+   "[Dense]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    null,
+    1,
+    1
+   ],
+   [
+    "Accessories",
+    "Light A",
+    356,
+    1,
+    12
+   ],
+   [
+    "Accessories",
+    "Helmet B",
+    323,
+    2,
+    11
+   ],
+   [
+    "Accessories",
+    "Bottle B",
+    312,
+    3,
+    10
+   ],
+   [
+    "Accessories",
+    "Light C",
+    310,
+    4,
+    9
+   ],
+   [
+    "Accessories",
+    "Bottle C",
+    304,
+    5,
+    8
+   ],
+   [
+    "Accessories",
+    "Bottle A",
+    301,
+    6,
+    7
+   ],
+   [
+    "Accessories",
+    "Helmet C",
+    299,
+    7,
+    6
+   ],
+   [
+    "Accessories",
+    "Light B",
+    285,
+    8,
+    5
+   ],
+   [
+    "Accessories",
+    "Helmet A",
+    281,
+    9,
+    4
+   ],
+   [
+    "Accessories",
+    "Helmet D",
+    255,
+    10,
+    3
+   ],
+   [
+    "Accessories",
+    "Light D",
+    232,
+    11,
+    2
+   ],
+   [
+    "Bikes",
+    "Touring Bike C",
+    103,
+    1,
+    11
+   ],
+   [
+    "Bikes",
+    "Road Bike A",
+    100,
+    2,
+    10
+   ],
+   [
+    "Bikes",
+    "Touring Bike A",
+    97,
+    3,
+    9
+   ],
+   [
+    "Bikes",
+    "Touring Bike B",
+    96,
+    4,
+    8
+   ],
+   [
+    "Bikes",
+    "Mountain Bike A",
+    91,
+    5,
+    7
+   ],
+   [
+    "Bikes",
+    "Mountain Bike D",
+    90,
+    6,
+    6
+   ],
+   [
+    "Bikes",
+    "Road Bike C",
+    89,
+    7,
+    5
+   ],
+   [
+    "Bikes",
+    "Road Bike D",
+    89,
+    7,
+    5
+   ],
+   [
+    "Bikes",
+    "Mountain Bike C",
+    87,
+    9,
+    4
+   ],
+   [
+    "Bikes",
+    "Road Bike B",
+    75,
+    10,
+    3
+   ],
+   [
+    "Bikes",
+    "Mountain Bike B",
+    68,
+    11,
+    2
+   ],
+   [
+    "Clothing",
+    "Short D",
+    372,
+    1,
+    12
+   ],
+   [
+    "Clothing",
+    "Jersey C",
+    327,
+    2,
+    11
+   ],
+   [
+    "Clothing",
+    "Jersey B",
+    324,
+    3,
+    10
+   ],
+   [
+    "Clothing",
+    "Glove C",
+    322,
+    4,
+    9
+   ],
+   [
+    "Clothing",
+    "Glove B",
+    321,
+    5,
+    8
+   ],
+   [
+    "Clothing",
+    "Jersey D",
+    308,
+    6,
+    7
+   ],
+   [
+    "Clothing",
+    "Jersey A",
+    304,
+    7,
+    6
+   ],
+   [
+    "Clothing",
+    "Glove A",
+    299,
+    8,
+    5
+   ],
+   [
+    "Clothing",
+    "Short A",
+    298,
+    9,
+    4
+   ],
+   [
+    "Clothing",
+    "Short C",
+    267,
+    10,
+    3
+   ],
+   [
+    "Clothing",
+    "Short B",
+    249,
+    11,
+    2
+   ],
+   [
+    "Components",
+    "Chain A",
+    359,
+    1,
+    12
+   ],
+   [
+    "Components",
+    "Wheel C",
+    349,
+    2,
+    11
+   ],
+   [
+    "Components",
+    "Brake D",
+    336,
+    3,
+    10
+   ],
+   [
+    "Components",
+    "Wheel D",
+    299,
+    4,
+    9
+   ],
+   [
+    "Components",
+    "Brake A",
+    285,
+    5,
+    8
+   ],
+   [
+    "Components",
+    "Wheel B",
+    285,
+    5,
+    8
+   ],
+   [
+    "Components",
+    "Chain B",
+    276,
+    7,
+    7
+   ],
+   [
+    "Components",
+    "Brake B",
+    269,
+    8,
+    6
+   ],
+   [
+    "Components",
+    "Brake C",
+    260,
+    9,
+    5
+   ],
+   [
+    "Components",
+    "Chain C",
+    257,
+    10,
+    4
+   ],
+   [
+    "Components",
+    "Wheel A",
+    243,
+    11,
+    3
+   ],
+   [
+    "Components",
+    "Clearance Lot",
+    3,
+    12,
+    2
+   ],
+   [
+    "Components",
+    "Unsold Widget",
+    null,
+    13,
     1
    ]
   ]
@@ -7545,8 +7886,97 @@
    ]
   ]
  },
+ "segmentation-rankx-value-not-in-table": {
+  "hash": "72bd28364422b570e3ba65e1299921261e86d98b",
+  "columns": [
+   "Subcategory[Subcategory]",
+   "[Average Product]",
+   "[Rank Of Average]",
+   "[Rank Of Average Dense]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    1,
+    1
+   ],
+   [
+    "Bottles",
+    25639.55,
+    3,
+    3
+   ],
+   [
+    "Brakes",
+    79030.68,
+    3,
+    3
+   ],
+   [
+    "Chains",
+    53466.45,
+    4,
+    4
+   ],
+   [
+    "Gloves",
+    24166.68,
+    2,
+    2
+   ],
+   [
+    "Helmets",
+    13510.35,
+    3,
+    3
+   ],
+   [
+    "Jerseys",
+    20072.53,
+    2,
+    2
+   ],
+   [
+    "Lights",
+    15173.21,
+    3,
+    3
+   ],
+   [
+    "Mountain Bikes",
+    200982.33,
+    3,
+    3
+   ],
+   [
+    "Road Bikes",
+    106564.06,
+    2,
+    2
+   ],
+   [
+    "Shorts",
+    28381.16,
+    3,
+    3
+   ],
+   [
+    "Touring Bikes",
+    227885.44,
+    3,
+    3
+   ],
+   [
+    "Wheels",
+    102145.78,
+    3,
+    3
+   ]
+  ]
+ },
  "segmentation-rankx-within-category": {
-  "hash": "b61fede09dc1c720e92459a79eaed9886881f7a9",
+  "hash": "ddedfe6369b0c9d4fffa1eeb6f44ba40ca73d9f8",
   "columns": [
    "Category[Category]",
    "Product[Product]",
@@ -7558,7 +7988,7 @@
     "Components",
     "Brake D",
     12247.000000000004,
-    12
+    11
    ],
    [
     "Components",
@@ -7570,7 +8000,7 @@
     "Components",
     "Brake B",
     162463.19,
-    3
+    2
    ],
    [
     "Components",
@@ -7594,7 +8024,7 @@
     "Components",
     "Chain A",
     71742.51000000001,
-    7
+    6
    ],
    [
     "Clothing",
@@ -7612,13 +8042,13 @@
     "Clothing",
     "Short B",
     12536.700000000004,
-    12
+    11
    ],
    [
     "Clothing",
     "Short A",
     34161.45000000001,
-    3
+    2
    ],
    [
     "Bikes",
@@ -7636,13 +8066,13 @@
     "Bikes",
     "Road Bike B",
     54378.71,
-    12
+    11
    ],
    [
     "Bikes",
     "Road Bike A",
     81694.04000000002,
-    10
+    9
    ],
    [
     "Bikes",
@@ -7660,25 +8090,25 @@
     "Bikes",
     "Touring Bike A",
     248896.58000000013,
-    5
+    4
    ],
    [
     "Accessories",
     "Light D",
     3534.1400000000003,
-    12
+    11
    ],
    [
     "Accessories",
     "Light C",
     29956.820000000007,
-    3
+    2
    ],
    [
     "Accessories",
     "Light B",
     19721.060000000005,
-    6
+    5
    ],
    [
     "Accessories",
@@ -7720,43 +8150,43 @@
     "Bikes",
     "Mountain Bike C",
     151397.31000000006,
-    7
+    6
    ],
    [
     "Bikes",
     "Mountain Bike B",
     107566.92000000003,
-    8
+    7
    ],
    [
     "Bikes",
     "Mountain Bike A",
     272102.1700000001,
-    4
+    3
    ],
    [
     "Components",
     "Wheel D",
     127930.25000000001,
-    5
+    4
    ],
    [
     "Components",
     "Wheel C",
     192607.14000000007,
-    2
+    1
    ],
    [
     "Components",
     "Wheel B",
     35516.82,
-    11
+    10
    ],
    [
     "Components",
     "Wheel A",
     52528.900000000016,
-    9
+    8
    ],
    [
     "Accessories",
@@ -7774,13 +8204,13 @@
     "Accessories",
     "Helmet B",
     24032.010000000002,
-    5
+    4
    ],
    [
     "Accessories",
     "Helmet A",
     10555.990000000002,
-    9
+    8
    ],
    [
     "Accessories",
@@ -7792,7 +8222,7 @@
     "Accessories",
     "Bottle B",
     11530.530000000002,
-    8
+    7
    ],
    [
     "Accessories",
@@ -7810,7 +8240,7 @@
     "Clothing",
     "Jersey C",
     16725.160000000007,
-    10
+    9
    ],
    [
     "Clothing",

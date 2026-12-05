@@ -2479,7 +2479,7 @@
   ]
  },
  "adv-mu-segmentation-cumulative-ranked-products-1": {
-  "hash": "3290eeccbc46d118c8577a1c88dc863fb5958119",
+  "hash": "fae257bc3c180a60485cf42f8bc28c5e3a7883f1",
   "columns": [
    "Subcategory[Subcategory]",
    "Product[Product]",
@@ -2541,22 +2541,22 @@
     "Road Bikes",
     "Road Bike B",
     10604.120000000003,
-    5,
+    4,
     79688.3
    ],
    [
     "Touring Bikes",
     "Touring Bike C",
     73817.27,
-    2,
+    1,
     73817.27
    ],
    [
     "Touring Bikes",
     "Touring Bike A",
     49154.530000000006,
-    3,
-    147880.35
+    2,
+    122971.80000000002
    ],
    [
     "Touring Bikes",

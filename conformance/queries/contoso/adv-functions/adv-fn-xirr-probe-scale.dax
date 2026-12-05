@@ -1,0 +1,4 @@
+// note: probe: XIRR's solver. The same flows (root 10%) at scales 1e-3 to 1e6, guesses 0.1, 0.2 and 0.5: whether it stops on the size of the sum
+EVALUATE ADDCOLUMNS(CROSSJOIN(SELECTCOLUMNS(GENERATESERIES(-3, 6), "e", [Value]), SELECTCOLUMNS({0.1, 0.2, 0.5}, "g", [Value])),
+    "x", IFERROR(XIRR({(DATE(2023, 1, 1), -100 * POWER(10, [e])), (DATE(2024, 1, 1), 110 * POWER(10, [e]))}, [Value2], [Value1], [g]), -99))
+ORDER BY [e], [g]

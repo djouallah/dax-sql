@@ -1,0 +1,4 @@
+// note: probe: XIRR's solver. 100 then 110 after d days (d from 30 to 3650 by 365/12 roughly: 30 days a step), guesses 0.1 and 0.3: how the answer depends on the time between flows
+EVALUATE ADDCOLUMNS(CROSSJOIN(SELECTCOLUMNS(GENERATESERIES(1, 120), "d", [Value] * 30), SELECTCOLUMNS({0.1, 0.3}, "g", [Value])),
+    "x", IFERROR(XIRR({(DATE(2023, 1, 1), -100), (DATE(2023, 1, 1) + [d], 110)}, [Value2], [Value1], [g]), -99))
+ORDER BY [d], [g]

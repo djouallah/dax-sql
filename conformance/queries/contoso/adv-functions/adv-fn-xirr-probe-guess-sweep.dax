@@ -1,0 +1,4 @@
+// note: probe: XIRR's solver. 110 a year after 100 (root 10% exactly) from guesses -0.5 to 2 by 0.01: how the answer depends on the guess
+EVALUATE ADDCOLUMNS(SELECTCOLUMNS(GENERATESERIES(-50, 200), "g", [Value] / 100),
+    "x", IFERROR(XIRR({(DATE(2023, 1, 1), -100), (DATE(2024, 1, 1), 110)}, [Value2], [Value1], [g]), -99))
+ORDER BY [g]

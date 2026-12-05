@@ -2548,7 +2548,10 @@ function feOnly(x, reaches) {
   if (pickOf(x)) return x.w.some(([, v]) => feOnly(v, reaches));
   if (x.k === 'case' && x.w.some(([c]) => readsRowsOf(c, reaches))) return true;
   if (x.k === 'fn' && x.name === 'coalesce') return true;
-  if (x.k === 'case') return x.w.some(([, v]) => feOnly(v, reaches)) || feOnly(x.e, reaches);
+  // An IF one of whose branches is MAX(a, b), MIN(a, b) (tpcdssf probe ri-ghost-if-dimension-test:
+  // IF(DISTINCTCOUNT('item'[..]) > .., 1, MAX([Store Revenue], ..)) blank in the ghost's group;
+  // IF(.., 1, [Store Revenue]) and MAX(a, b) alone not; TPC-DS SF1 fuzz2-0075).
+  if (x.k === 'case') return [...x.w.map(([, v]) => v), x.e].some(v => (v && pickOf(v)) || feOnly(v, reaches));
   if (x.k === 'op' || x.k === 'fn') return x.a.some(y => feOnly(y, reaches));
   // An iterator's body: MINX(VALUES(..), a + IF([..] > 1000, ..)) (TPC-DS SF1 fuzz2-0095).
   if (x.k === 'agg' && x.arg && ['min', 'max', 'sum', 'avg'].includes(x.fn)) return feOnly(x.arg, reaches);

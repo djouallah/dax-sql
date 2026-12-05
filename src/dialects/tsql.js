@@ -117,9 +117,33 @@ export class TSqlDialect extends Dialect {
   isNotDistinct(a, b, t) {
     const pair = (fa, fb, f) => `(${fa} = ${fb} AND ${f(a)} = ${f(b)})`;
     const flag = x => `IIF(${x} IS NULL, 1, 0)`;
+    if (t === 'string') {
+      const k = this.asciiKey(a, b) ?? this.asciiKey(b, a);
+      if (k) return k;
+    }
     if (t === 'string') return `(${a} IS NOT DISTINCT FROM ${b} AND DATALENGTH(CAST(${a} AS VARCHAR(MAX))) IS NOT DISTINCT FROM DATALENGTH(CAST(${b} AS VARCHAR(MAX))))`;
     const stand = { int: '0', double: '0', decimal: '0', bool: 'CAST(0 AS BIT)', datetime: "CAST('1900-01-01' AS DATETIME2(6))", date: "CAST('1900-01-01' AS DATE)" }[t];
     return stand ? pair(`ISNULL(${a}, ${stand})`, `ISNULL(${b}, ${stand})`, flag) : `${a} IS NOT DISTINCT FROM ${b}`;
+  }
+  // Text compared as Power BI does (asciiUpper both sides) with a constant of ASCII only: UPPER
+  // of the text, and its length in bytes the constant's, which only ASCII text has (UPPER folds
+  // more than ASCII's letters, a letter past ASCII is two bytes or more). TRANSLATE's 26 letters
+  // in each comparison went past Fabric's expression limit (a calculation group's items picked
+  // by name: iterators-calc-group-maxx-over-items). Else nothing.
+  asciiKey(a, c) {
+    const head = 'TRANSLATE(CAST(', tail = ` AS VARCHAR(MAX)) COLLATE ${BIN}, 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')`;
+    const lit = new RegExp(`^'((?:[ -&(-~]|'')*)' COLLATE ${BIN}$`).exec(c);
+    if (!lit || !a.startsWith(head) || !a.endsWith(tail)) return null;
+    const x = a.slice(head.length, a.length - tail.length);
+    // (x one expression: its parentheses balanced, outside its text constants.)
+    let depth = 0;
+    for (const ch of x.replace(/'(?:[^']|'')*'/g, '')) {
+      depth += ch === '(' ? 1 : ch === ')' ? -1 : 0;
+      if (depth < 0) return null;
+    }
+    if (depth) return null;
+    const bytes = lit[1].replace(/''/g, "'").length;
+    return `(${x} IS NOT NULL AND UPPER(${x}) COLLATE ${BIN} = ${c} AND DATALENGTH(CAST(${x} AS VARCHAR(MAX))) = ${bytes})`;
   }
   type(t) {
     return { int: 'BIGINT', double: 'FLOAT', decimal: 'DECIMAL(19,4)', string: 'VARCHAR(MAX)', bool: 'BIT', datetime: 'DATETIME2(6)' }[t];

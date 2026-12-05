@@ -38,7 +38,7 @@ function digits(d, m, n, whole) {
   if (n > 22) return `CASE WHEN ${m} >= 1e-8 OR ${m} = 0 THEN CONCAT(${digits(d, m, 22, false)}, '${'0'.repeat(n - 22)}')
     ELSE ${exact(d, m, dec => `CAST(CAST(ROUND(${dec}, ${n}) AS DECIMAL(38,${n})) AS VARCHAR(60))`, true)} END`;
   // Beyond 15 digits there is no fraction left: the 15 digits, then zeros.
-  return exact(d, m, (dec, ds, ex) => `CASE WHEN ${m} < 1e15 THEN CAST(CAST(ROUND(${dec}, ${n}) AS DECIMAL(38,${n})) AS VARCHAR(60))
+  return exact(d, m, (dec, ds, ex) => `CASE WHEN ${ex} < 15 THEN CAST(CAST(ROUND(${dec}, ${n}) AS DECIMAL(38,${n})) AS VARCHAR(60))
     ELSE CONCAT(${ds}, REPLICATE('0', ${ex} - 14)${zeros ? `, ${zeros}` : ''}) END`);
 }
 // Whether m >= 0 rounded to n places is at least `least` (0: whether it is not zero).
@@ -76,6 +76,9 @@ function section(d, sec, a, t, sep) {
 // separators (sep), or en-US's.
 function assemble(d, sec, r, e, sep) {
   const n = sec.nFrac;
+  // The digits as they are ("0.00", FIXED's with no commas): no padding, grouping or text.
+  if (!sec.sci && !sec.interleaved && !sec.thousands && sec.nZeroInt === 1 && sec.nZeroFrac === n && !sec.pct && !sec.scale
+    && (!sep || sep.decimal === '.') && sec.tokens.every(x => x.t === 'int' || x.t === 'point' || x.t === 'frac')) return r;
   const int = n ? `LEFT(${r}, CHARINDEX('.', ${r}) - 1)` : r;
   // The integer digits: FORMAT pads them to the 0 placeholders and groups them by thousands;
   // with none ("#.##"), a zero is nothing (0.5 is .5).
@@ -133,6 +136,16 @@ export function formatNumber(d, x, spec, t, locale) {
   const [pos, neg, zero] = spec.sections;
   // Zero takes the third section (the first when there is none); a negative value the second,
   // or the first with a minus sign, and the zero one when it rounds to zero.
+  // One section (FIXED's): the text of the value without its sign, once, and a minus before it
+  // when it shows a digit other than 0 (a negative that rounds to zero shows the zero, -0.001
+  // with "0.00" "0.00"). Written per sign, the sections' digits were each a nested query, past
+  // Fabric's expression limit under a CONCATENATEX of a calculation group's items
+  // (iterators-calc-group-maxx-over-items). (Not when the pattern's own text has such a digit.)
+  const lits = pos.tokens.filter(x => x.t === 'lit').map(x => String(x.v)).join('');
+  if (!neg && !zero && !/[1-9]/.test(lits)) {
+    return d.bind([vt === 'int' ? `CAST(${x} AS BIGINT)` : fl(x)], v => d.bind([section(d, pos, `ABS(${v})`, vt, sep)],
+      s => `CASE WHEN ${v} IS NULL THEN '' ELSE CONCAT(CASE WHEN ${v} < 0 AND ${s} LIKE '%[1-9]%' THEN '-' END, ${s}) END`));
+  }
   return d.bind([vt === 'int' ? `CAST(${x} AS BIGINT)` : fl(x)], v => {
     const minus = `(-${v})`, negSec = neg ?? pos;
     const z = section(d, zero ?? pos, vt === 'int' ? 'CAST(0 AS BIGINT)' : 'CAST(0 AS FLOAT)', vt, sep);

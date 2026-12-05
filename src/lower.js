@@ -1330,7 +1330,8 @@ export class Lowerer {
     if (!t || !src.cols.every(c => c.lineage?.table === t) || !this.ghostTables({}, { active: [{ table: t }] }).includes(t)) return x;
     // Its body the storage engine's alone: no IF (the formula engine's, over the values it holds:
     // tpcdssf fuzz2-0095).
-    if (hasCase(x.arg) || !blankWithoutRows(x.arg, t, X => X !== t && this.model.expand(X, this.model.state(null), null).has(t.name))) return x;
+    // Loose: a sum one of whose terms is (v * 2 + [Archive Source Rows]: TPC-DS SF1 fuzz2-0105).
+    if (hasCase(x.arg) || !blankWithoutRows(x.arg, t, X => X !== t && this.model.expand(X, this.model.state(null), null).has(t.name), true)) return x;
     const m = (this.ghostIters ??= new WeakMap());
     if (!m.has(x)) { m.set(x, { ...x, src: { ...ir.withBlank(src, t, sc.ctx), ghost: true } }); if (x.row) ghostRows.add(x.row); }
     return m.get(x);
@@ -2681,6 +2682,9 @@ function seTerms(x, t, reaches) {
     if (f?.k === 'filter' && sc?.base && sc.base !== t && !reaches(sc.base) && readsRowsOf(f.pred, reaches)) return [x];
   }
   if (x?.k === 'op' && (x.op === 'add' || x.op === 'sub')) return x.a.flatMap(y => seTerms(y, t, reaches));
+  // An iterator (MAXX(VALUES(..), v * 2 + [Archive Source Rows])): over its body's terms
+  // (TPC-DS SF1 fuzz2-0105, by ship mode's ghost).
+  if (x?.k === 'agg' && x.arg && ['min', 'max', 'sum', 'avg'].includes(x.fn)) return seTerms(x.arg, t, reaches).map(arg => ({ ...x, arg }));
   if (x && pickOf(x)) return [x.w[0][1], x.w[1][1]].flatMap(y => seTerms(y, t, reaches));
   if (x?.k === 'fn' && ['divide', 'cydivide', 'currency'].includes(x.name)) return seTerms(x.a[0], t, reaches);
   if (x?.k === 'op' && (x.op === 'mul' || x.op === 'div')) return x.a.flatMap(y => seTerms(y, t, reaches));

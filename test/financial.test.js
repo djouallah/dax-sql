@@ -31,6 +31,9 @@ test('VDB can switch to straight-line depreciation or keep declining balance', a
 
 test('XIRR accepts losses, and uses the caller’s alternate only when no rate exists', async () => {
   const flows = `VAR T=DATATABLE("D",DATETIME,"A",DOUBLE,{{"2022-01-01",100},{"2023-01-01",75}}) RETURN `;
-  assert.deepEqual(await run(`${flows}ROW("r",XIRR(T,IF([A]=100,-[A],[A]),[D]),"a",XIRR(T,[A],[D],0.1,-500))`), [[-0.25, -500]]);
+  // (Power BI's bisection stops within 1e-8 of the rate: adv-fn-xirr-probe-*.)
+  const [[r, a]] = await run(`${flows}ROW("r",XIRR(T,IF([A]=100,-[A],[A]),[D]),"a",XIRR(T,[A],[D],0.1,-500))`);
+  assert.ok(Math.abs(r + 0.25) < 1e-8, String(r));
+  assert.equal(a, -500);
   await assert.rejects(run(`${flows}ROW("e",XIRR(T,[A],[D]))`), /XIRR/);
 });

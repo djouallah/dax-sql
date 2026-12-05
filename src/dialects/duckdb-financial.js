@@ -329,16 +329,35 @@ function interestAndOdd(name, stage) {
 function cashflows(name, args) {
   const [flows, rate, alt] = args;
   const val = z => sum('flows', `f.amount/pow(1+${z},(f.dt-first_dt)/365.0)`, 'f');
-  const slope = sum('flows', '-((f.dt-first_dt)/365.0)*f.amount/pow(1+z,1+(f.dt-first_dt)/365.0)', 'f');
   const inputs = [`CAST('[' || ${flows} || ']' AS JSON)::STRUCT(amount DOUBLE, dt DATE)[] AS flows`, `CAST(${rate} AS DOUBLE) AS rr`];
   if (alt !== undefined) inputs.push(`CAST(${alt} AS DOUBLE) AS alternate`);
   const failure = alt === undefined ? NAN : 'alternate';
-  // XIRR's rate accuracy is 0.000001 percentage points; do not report the last
-  // few machine-dependent solver digits as additional financial precision.
-  const body = name === 'XNPV' ? checked(name, 'rr > -1', val('rr'))
-    : `CASE WHEN rr > -1 AND list_min(list_transform(flows, lambda f: f.amount)) < 0
-      AND list_max(list_transform(flows, lambda f: f.amount)) > 0 THEN ${solve('rr', val('z'), slope, '-1', failure, 'round(z,8)')} ELSE ${failure} END`;
-  return bind(inputs, ['list_min(list_transform(flows, lambda f: f.dt)) AS first_dt'], body);
+  if (name === 'XNPV') return bind(inputs, ['list_min(list_transform(flows, lambda f: f.dt)) AS first_dt'], checked(name, 'rr > -1', val('rr')));
+  return bind(inputs, ['list_min(list_transform(flows, lambda f: f.dt)) AS first_dt', ...xirrStages()], `CASE WHEN rr > -1
+    AND list_min(list_transform(flows, lambda f: f.amount)) < 0 AND list_max(list_transform(flows, lambda f: f.amount)) > 0
+    AND jb IS NOT NULL THEN ${xirrBisect()} ELSE ${failure} END`);
+}
+
+// XIRR as Power BI solves it (adv-fn-xirr-probe-*: 1,038 answers matched to the bit). On v = 1 +
+// rate: f(v) = sum of amount * v^-(days from the first date / 365), a sum of 0 counted positive.
+// From v0 = 1 + guess the root is bracketed by doubling v0 (f(v0) >= 0) or halving it, then the
+// bracket halved until it is narrower than 1e-8 * max(1, lo) and |f(lo)| < 1e-8 * |the amount on
+// the first date|; the answer is the bracket's end away from the guess, less 1.
+const xf = v => `list_reduce(list_transform(flows, lambda f: f.amount*pow(1+((${v})-1), -(f.dt-first_dt)/365.0)), lambda p, q: p+q)`;
+function xirrStages() {
+  return [`1+rr AS v0, abs(list_sum(list_transform(list_filter(flows, lambda f: f.dt=first_dt), lambda f: f.amount))) AS s0`,
+    `${xf('v0')} >= 0 AS up`,
+    `CASE WHEN up THEN list_position(list_transform(range(1,64), lambda j: ${xf('v0*pow(2,j)')} < 0), true)
+      ELSE list_position(list_transform(range(1,64), lambda j: ${xf('v0/pow(2,j)')} >= 0), true) END AS jb`];
+}
+function xirrBisect() {
+  return `(WITH RECURSIVE fin_bis(i, lo, hi, flo) AS (
+    SELECT 0, a, b, ${xf('a')} FROM (SELECT CASE WHEN up THEN v0*pow(2,jb-1) ELSE v0/pow(2,jb) END AS a,
+      CASE WHEN up THEN v0*pow(2,jb) ELSE v0/pow(2,jb-1) END AS b) AS fin_ab
+    UNION ALL SELECT i+1, CASE WHEN fm >= 0 THEN m ELSE lo END, CASE WHEN fm >= 0 THEN hi ELSE m END, CASE WHEN fm >= 0 THEN fm ELSE flo END
+    FROM fin_bis CROSS JOIN LATERAL (SELECT (lo+hi)/2 AS m) AS fin_m CROSS JOIN LATERAL (SELECT ${xf('m')} AS fm) AS fin_f
+    WHERE i < 200 AND NOT (i > 0 AND hi-lo < 1e-8*greatest(1,lo) AND abs(flo) < 1e-8*s0))
+    SELECT CASE WHEN up THEN hi ELSE lo END - 1 FROM fin_bis ORDER BY i DESC LIMIT 1)`;
 }
 
 function dateArg(sql, t) {

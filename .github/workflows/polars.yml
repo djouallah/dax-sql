@@ -51,8 +51,10 @@ jobs:
         run: |
           if [ -n "$REF" ]; then sha=$(gh api "repos/pola-rs/polars/commits/$REF" -q .sha); else sha=$(tr -d '[:space:]' < conformance/engines/dax-sql-polars/polars.ref); fi
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
-      # Its wheels, built once: a commit's wheels are kept in the cache, the build only on a miss.
-      - uses: actions/cache@v4
+      # Its wheels, built once: a commit's wheels are kept in the cache, the build only on a miss
+      # (saved right after the build: the job fails on any query not matching, and a cache's own
+      # save at the end runs only when it passes).
+      - uses: actions/cache/restore@v4
         id: wheels
         with:
           path: wheels
@@ -72,6 +74,7 @@ jobs:
         if: steps.wheels.outputs.cache-hit != 'true'
         with:
           workspaces: polars
+          cache-on-failure: true
       - name: The wheels, built
         if: steps.wheels.outputs.cache-hit != 'true'
         run: |
@@ -81,6 +84,11 @@ jobs:
           (cd polars && maturin build -m py-polars/runtime/polars-runtime-32/Cargo.toml --features backtrace_filter --profile fast-release -o ../wheels)
           python -m build --wheel --outdir wheels polars/py-polars
           rm -rf polars
+      - uses: actions/cache/save@v4
+        if: steps.wheels.outputs.cache-hit != 'true'
+        with:
+          path: wheels
+          key: polars-wheels-${{ steps.ref.outputs.sha }}
       - name: Polars
         env:
           SHA: ${{ steps.ref.outputs.sha }}

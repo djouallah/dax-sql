@@ -14,6 +14,10 @@ test('the runner scores each answer match or not match', t => {
   const adapter = join(tmp, 'answer.cjs'), report = join(tmp, 'report.json');
   for (const [answer, status, expected] of [
     [{ error: 'unknown measure' }, 0, 'match'],
+    [{ error: 'SEMANTIC: DAX: unknown measure' }, 0, 'match'],
+    // Not the engine's rejection: a query the compiler does not compile yet, a timeout.
+    [{ error: 'ERROR: DAX: function X does not work yet' }, 1, 'notMatch'],
+    [{ error: 'timeout after 30 s' }, 1, 'notMatch'],
     [{ rows: [[1]], columns: ['value'] }, 1, 'notMatch'],
   ]) {
     writeFileSync(adapter, `console.log(JSON.stringify(${JSON.stringify({ id, ...answer })}));`);

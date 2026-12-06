@@ -81,7 +81,9 @@ is answered `{ "id": ..., "results": [{ "columns": [...], "rows": [...] }, ...] 
 - **Order:** rows are compared in order when the query has `ORDER BY`, and as a multiset
   otherwise.
 - **Errors:** when Power BI rejects a query that says `expect: error`, an error from the engine
-  is Power BI's answer. A query Power BI rejects without saying so is a query to fix.
+  is Power BI's answer: the engine's own rejection, not a query its compiler does not compile yet
+  (an adapter's `ERROR:`, `INPUT:`, `TOO_LARGE:` or `CATALOG:`), a timeout or no answer. A query
+  Power BI rejects without saying so is a query to fix.
 
 Each query works or it does not. It works when the engine gives Power BI's answer. Anything else
 does not: other rows, an error where Power BI answered, no Power BI answer for the query yet.

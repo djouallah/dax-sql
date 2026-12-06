@@ -134,6 +134,10 @@ for (let rest = queries; rest.length;) {
 
 // (tools/rows.mjs: as a multiset unless the query has an ORDER BY, numbers within 1e-9.)
 
+// An error that is no rejection of the query (expect: error): the compiler's ERROR (valid DAX it
+// does not compile yet), INPUT, TOO_LARGE or CATALOG, a timeout, no answer.
+const NO_REJECTION = /^(ERROR|INPUT|TOO_LARGE|CATALOG|ETIMEOUT): |^timeout|^no answer from the adapter|^the adapter stopped|^the Polars worker ended/i;
+
 function outcome(q) {
   const g = golden(q), a = answers.get(q.key) ?? { error: 'no answer from the adapter' };
   // kind: differs (an answer, not Power BI's), error (no answer: the engine or the runner says why)
@@ -144,7 +148,10 @@ function outcome(q) {
   if (!g || g.hash !== q.hash) return no(`no Power BI answer for this version of the query yet (engine: ${a.error ?? `${a.rows?.length} rows`})`);
   if (g.error) {
     if (q.expect !== 'error') return no(`Power BI rejects the query, which does not say expect: error: ${g.error}`);
-    return a.error ? { match: true } : no(`rows where Power BI raises: ${g.error}`, 'differs');
+    if (!a.error) return no(`rows where Power BI raises: ${g.error}`, 'differs');
+    // The engine rejects it too: its own error. Not a query it does not compile yet, a call it
+    // does not take, a timeout or an adapter that gave no answer: none is the rule of DAX.
+    return NO_REJECTION.test(a.error) ? no(`${a.error} (Power BI raises: ${g.error})`) : { match: true };
   }
   if (a.error) return no(a.error);
   // Several EVALUATEs: each result Power BI's, in order.

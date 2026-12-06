@@ -609,6 +609,12 @@ export class Lowerer {
           throw new AmbiguousSecurityPath(`DAX: there are ambiguous paths between '${table.name}' and '${X.name}': '${table.name}'->'${seen.name}'->'${X.name}' and '${table.name}'->'${name}'->'${X.name}'`);
         }
         if (!seen) via.set(X.name, { name, query });
+        const mm0 = e.rel.fromCard === 'many' && e.rel.toCard === 'many', g = mm0 && res.paired?.get(e.rel);
+        if (g && !this.options.security?.length) {
+          const reach = new Set(this.model.expand(X, state).keys());
+          const on = ctx.filters.filter(f => f.cols.some(c => reach.has(c.table.name)));
+          if (on.every(f => f.group === g || f.kind === 'bind' && f.val.row === g)) continue;
+        }
         const sb = this.scanBlock(X, ctx, scope, skip);
         sb.setOut([{ name: 'k', lineage: null }], [sb.res.meta(e.there)]);
         const sub = sb.render(), k = sub.list[0].expr, here = res.meta(e.here);
@@ -695,15 +701,24 @@ export class Lowerer {
     const links = f.base ? this.model.inbound(table, state)
       .filter(e => e.rel.fromCard === 'many' && e.rel.toCard === 'many' && keysOf(e.there.table).length) : [];
     if (!links.length) return own;
-    const parts = [own];
+    // (The pairs imply the regular tuple of a filter's own rows: no need to test both.)
+    const parts = f.group ? [own] : [];
     for (const e of links) {
-      let S = f.src;
+      let S = f.src, source = [...cols, e.there];
       if (f.group && f.whole) {
-        const r2 = ir.rowOf(f.whole), g = ir.rowOf(f.src);
-        const same = keysOf(e.there.table).map(k => ir.op('eqs', ir.col(g, k), ir.col(r2, k))).reduce((a, x) => ir.op('and', a, x));
-        S = ir.filter(f.whole, r2, ir.exists(ir.filter(f.src, g, same)));
+        // The summarized table's distinct pairs and many-to-many side's keys, kept where the keys
+        // are among the group's distinct ones.
+        const keys = keysOf(e.there.table), want = [...new Set([...source, ...keys])];
+        const wr = ir.rowOf(f.whole), W = ir.distinct(ir.project(f.whole, wr, want.map(c => ir.itemOf(wr, c))));
+        const gr = ir.rowOf(f.src), G = ir.distinct(ir.project(f.src, gr, keys.map(c => ir.itemOf(gr, c))));
+        const r2 = ir.rowOf(W, 'table');
+        S = ir.filter(W, r2, { k: 'insub', e: keys.map(k => ir.col(r2, want.indexOf(k))), src: G, t: 'bool', nn: true });
+        // (Its keys are among the group's: the relationship's own test is said here, when the
+        // cluster is all that filters its table: inboundConds.)
+        (res.paired ??= new Map()).set(e.rel, f.group);
+        source = source.map(c => S.cols[want.indexOf(c)].lineage ?? c);
       }
-      const pb = this.open(this.table(S, scope)), source = [...cols, e.there];
+      const pb = this.open(this.table(S, scope));
       pb.setOut(source.map(c => ({ name: c.name, lineage: c })), source.map(c => pb.res.meta(c)));
       const ps = pb.render();
       parts.push(member([...cols, e.here].map(c => res.meta(c)), ps.list.map(o => o.expr), ps.rel, true));

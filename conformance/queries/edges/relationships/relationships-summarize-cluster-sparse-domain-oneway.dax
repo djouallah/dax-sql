@@ -1,0 +1,2 @@
+// note: as -sparse-domain, with Customer's relationship one way only
+EVALUATE CALCULATETABLE(SUMMARIZE('Sales', 'Customer'[Segment], "allsales", SUMX(VALUES('Date'[Date]), CALCULATE(COUNTROWS('Sales'), ALL('Customer'))), "ndates", COUNTROWS(FILTER(VALUES('Date'[Date]), CALCULATE(COUNTROWS('Sales'), ALL('Customer')) > 0)), "target", SUMX(VALUES('Date'[Date]), CALCULATE(COUNTROWS('Target')))), CROSSFILTER('Sales'[CustomerKey], 'Customer'[CustomerKey], ONEWAY))

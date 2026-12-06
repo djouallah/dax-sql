@@ -1,0 +1,2 @@
+// note: SUMMARIZE's cluster (Sales by country, through Store): the dates a blank-skipping iteration of the dates reads, shown by all sales on each (ALL(Store)), and Target on each
+EVALUATE SUMMARIZE('Sales', 'Country'[Country], "allsales", SUMX(VALUES('Date'[Date]), CALCULATE(COUNTROWS('Sales'), ALL('Store'))), "ndates", COUNTROWS(FILTER(VALUES('Date'[Date]), CALCULATE(COUNTROWS('Sales'), ALL('Store')) > 0)), "target", SUMX(VALUES('Date'[Date]), CALCULATE(COUNTROWS('Target'))))

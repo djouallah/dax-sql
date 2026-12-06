@@ -1,0 +1,2 @@
+// note: SUMMARIZE's cluster (Sales by color, through Product): the dates a blank-skipping iteration of the dates reads, shown by all sales on each (ALL(Product)), and Inventory and ExchangeRate on each
+EVALUATE SUMMARIZE('Sales', 'Product'[Color], "allsales", SUMX(VALUES('Date'[Date]), CALCULATE(COUNTROWS('Sales'), ALL('Product'))), "ndates", COUNTROWS(FILTER(VALUES('Date'[Date]), CALCULATE(COUNTROWS('Sales'), ALL('Product')) > 0)), "inv", SUMX(VALUES('Date'[Date]), CALCULATE(COUNTROWS('Inventory'))), "xr", SUMX(VALUES('Date'[Date]), CALCULATE(COUNTROWS('ExchangeRate'))))

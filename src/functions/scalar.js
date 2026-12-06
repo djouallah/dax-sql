@@ -19,7 +19,7 @@ const whole = v => {
 const plain = (name, t, { arity, strict = true, nn = false, numeric = false, counts = [] } = {}) => (c, args, env) => {
   if (arity != null && args.length < arity) throw semantic(`${name.toUpperCase()} needs ${arity} argument(s)`);
   const a = args.map((x, i) => {
-    const v = s(c, x, env);
+    const v = numeric ? num(s(c, x, env)) : s(c, x, env);
     if (counts.includes(i)) return whole(v);
     return numeric && c.options.daxDates && (v.t === 'date' || v.t === 'datetime')
       ? ir.fn('date_serial', [v], 'double', { strict: true }) : v;
@@ -27,6 +27,9 @@ const plain = (name, t, { arity, strict = true, nn = false, numeric = false, cou
   return ir.fn(name, a, typeof t === 'function' ? t(a) : t, { strict, nn });
 };
 const first = a => (ir.isNum(a[0].t) ? a[0].t : 'double');
+// Text where a number goes is the number it reads as, as in arithmetic (a text measure, blank
+// at the grand total: patterns blind20261206x47654918857-0050, ROUND of one).
+const num = x => (x.t === 'string' ? ir.fn('value', [x], 'double', { nn: x.nn }) : x);
 const both = a => (a.every(x => x.t === 'int') ? 'int' : 'double');
 
 // The type of a branch a condition known now leaves out (it still types IF and SWITCH, as in
@@ -124,7 +127,6 @@ function coalesce(c, args, env) {
 function divide(c, args, env) {
   // Text divided is the number it reads as, as with / (a text measure, blank here: patterns
   // blind20261206x47653105119-0050).
-  const num = x => (x.t === 'string' ? ir.fn('value', [x], 'double', { nn: x.nn }) : x);
   const a = num(s(c, args[0], env)), b = num(s(c, args[1], env)), alt = opt(c, args[2], env, null);
   // A fixed decimal divided by a number is one, as with /: by a whole number, the exact
   // quotient rounded (cydivide).
@@ -139,7 +141,7 @@ function isBlank(c, args, env) { return ir.fn('isblank', [s(c, args[0], env)], '
 // decimal-round-max-var-divided); the rest are doubles.
 function round(name) {
   return (c, args, env) => {
-    const x = s(c, args[0], env);
+    const x = num(s(c, args[0], env));
     // The digits rounded to a whole number (ROUND(2.567, 1.9) is to 2 places).
     return ir.fn(name, [x, whole(opt(c, args[1], env, ir.lit(0)))], name === 'round' && x.t === 'decimal' ? 'decimal' : 'double', { strict: true });
   };
@@ -395,13 +397,13 @@ function guard(name, bad, v) {
   return ir.kase([[bad, ir.fn('error', [ir.lit(`An argument of function '${name}' has the wrong data type or the result is too large or too small`, 'string')], v.t)]], v, v.t);
 }
 const domain = (name, bad) => (c, args, env) => {
-  const x = s(c, args[0], env);
+  const x = num(s(c, args[0], env));
   return guard(name.toUpperCase(), bad(x), ir.fn(name, [x], 'double', { strict: true }));
 };
 // MOD and QUOTIENT by 0: DAX's error.
 const byZero = (name, t) => (c, args, env) => {
   if (args.length < 2) throw semantic(`${name.toUpperCase()} needs 2 argument(s)`);
-  const a = [s(c, args[0], env), s(c, args[1], env)];
+  const a = [num(s(c, args[0], env)), num(s(c, args[1], env))];
   const v = guard(name.toUpperCase(), ir.op('eq', a[1], ir.lit(0)), ir.fn(name, a, t(a), { strict: true }));
   // MOD of a quotient of 1.1259E12 or more, whatever the dividend: DAX's error (Power BI:
   // MOD(1125899999999, 1), MOD(5E12, 7) and MOD(9E12, 1000) answer, MOD(1.1259E12, 1),

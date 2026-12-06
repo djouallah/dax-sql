@@ -1892,10 +1892,13 @@ class Fusion {
       // A key the scan is grouped by already is the mapping's too: the same value. One it is
       // not grouped by is the mapping's.
       const on = [...cs.map((y, j) => (mayHoldNull(y) ? P.key(m.vs[j], here[j]) : P.eq(m.vs[j], here[j]))), ...joinOuter];
-      refs.forEach((i, j) => {
+      for (const [j, i] of refs.entries()) {
+        // (A key the scan holds neither as its column nor from a mapping: none to join the
+        // mapping on here; the aggregate is not fused (patterns blind20261206x47654918857-0048,
+        // LASTDATE's dates by day name under the categories of each day name).)
         if (keys.has(i)) on.push(P.key(m.k[j], keyExpr.get(i) ?? lw.isolated(() => block.res.meta(this.keyCols[i]))));
         else { keys.add(i); keyExpr.set(i, m.k[j]); }
-      });
+      }
       block.late.push({ kind: 'inner', rel: m.rel, on: P.and(on), mapping: true });
     }
     const keyList = [...keys].sort((a, b) => a - b);
@@ -2232,6 +2235,10 @@ class Fusion {
     if (!above.length) return null;
     const mine = new Set(above.flatMap(j => j.rel.cols));
     const readsAbove = e => [...scalarReads(e).cols].some(c => mine.has(c));
+    // (A join left below that reads a mapping kept above, a second mapping on the key the first
+    // gives (LASTDATE's dates by day name under the categories of each day name: patterns
+    // blind20261206x47654918857-0048): not grouped below them.)
+    if (b.late.some(j => !above.includes(j) && readsAbove(j.on))) return null;
     let r = b.from;
     for (const j of b.joins) r = P.join(j.kind, r, j.rel, j.on);
     for (const j of b.late) if (!above.includes(j)) r = P.join(j.kind, r, j.rel, j.on);

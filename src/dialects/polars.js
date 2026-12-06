@@ -39,7 +39,7 @@ const months = (x, k) => (k === 0 ? x : `(${x} ${k > 0 ? '+' : '-'} INTERVAL '${
 export class PolarsDialect extends PostgresDialect {
   name = 'polars';
   // DAX's functions the plan writes from its common operators (functions/statistical.js).
-  daxFns = new Set(['GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX', 'FORMAT LOCALE', 'NETWORKDAYS', 'RAND', 'RANDBETWEEN', ...POLARS_MATH]);
+  daxFns = new Set(['GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX', 'FORMAT LOCALE', 'FORMAT 37 DECIMALS', 'NETWORKDAYS', 'RAND', 'RANDBETWEEN', ...POLARS_MATH]);
   // The financial functions of closed forms (duckdb-financial.js, inlined: no LATERAL), their dates
   // in Polars' arithmetic, their lists in its array_* lambdas. Those of a loop are not: a WITH
   // RECURSIVE reads no outer row in a subquery (pola-rs/polars#31415; RATE, YIELD, ODDFYIELD,

@@ -280,8 +280,17 @@ function op(x, pred) {
   switch (x.op) {
     case 'add': case 'sub': {
       const name = x.op;
-      if (isDate(l.t) && isNum(r.t)) return r.t === 'int' ? call('add_days', [l, name === 'sub' ? pop('neg', [r], 'int') : r], l.t) : fromSerial(serialOp(name, serial(l), r));
-      if (name === 'add' && isNum(l.t) && isDate(r.t)) return l.t === 'int' ? call('add_days', [r, l], r.t) : fromSerial(serialOp('add', l, serial(r)));
+      // A date and a number, either blank where it is computed (a measure): the blank is 0 (day
+      // zero for the date), the result blank only when both are (patterns
+      // blind20261206x47654918857-0044: a first purchase less a blank sales measure is the date).
+      const dateNum = (l, r) => (isDate(l.t) ? (r.t === 'int' ? call('add_days', [l, name === 'sub' ? pop('neg', [r], 'int') : r], l.t) : fromSerial(serialOp(name, serial(l), r)))
+        : l.t === 'int' ? call('add_days', [r, l], r.t) : fromSerial(serialOp('add', l, serial(r))));
+      if (isDate(l.t) && isNum(r.t) || name === 'add' && isNum(l.t) && isDate(r.t)) {
+        if (l.nn && r.nn) return dateNum(l, r);
+        const z = v => (v.nn ? v : coalesce(v, isDate(v.t) ? (v.t === 'date' ? cast(Z0, 'date') : Z0) : lit(0, v.t)));
+        const v = dateNum(z(l), z(r));
+        return l.nn || r.nn ? v : caseOf([[cond('and', [cond('isnull', [l]), cond('isnull', [r])]), lit(null, v.t)]], v, v.t);
+      }
       // A blank date less a date (or a date less a blank one): the blank is day zero; a blank
       // less a blank is blank.
       if (name === 'sub' && isDate(l.t) && isDate(r.t) && !(l.nn && r.nn)) {

@@ -1,0 +1,2 @@
+// note: Target's Ghost brand row (a brand of no product) under ALLSELECTED('Sales') and ALL('Sales'), no SUMMARIZE: whether Product's filter keeps it out
+EVALUATE ROW("plain", CALCULATE(COUNTROWS('Target'), 'Target'[Brand] = "Ghost"), "as", CALCULATE(COUNTROWS('Target'), ALLSELECTED('Sales'), 'Target'[Brand] = "Ghost"), "all", CALCULATE(COUNTROWS('Target'), ALL('Sales'), 'Target'[Brand] = "Ghost"), "allprod", CALCULATE(COUNTROWS('Target'), ALL('Product'), 'Target'[Brand] = "Ghost"), "vals", CALCULATE(COUNTROWS('Target'), VALUES('Product'[Brand]), 'Target'[Brand] = "Ghost"))

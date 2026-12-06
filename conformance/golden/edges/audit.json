@@ -79,6 +79,27 @@
    ]
   ]
  },
+ "audit-isafter-no-order": {
+  "hash": "6ec32585984234f75418d48ba96ab9f177c590d3",
+  "error": "Query (3, 32) Unexpected value for ORDER argument in ISAFTER function. Use 0/FALSE/DESC for descending order or 1/TRUE/ASC for ascending order."
+ },
+ "audit-isafter-order-numbers": {
+  "hash": "d8f4b48b26105156935a7a9b12279ebddbc51135",
+  "columns": [
+   "[2 1 asc]",
+   "[2 1 desc]",
+   "[1 2 desc]",
+   "[Equal then desc]"
+  ],
+  "rows": [
+   [
+    true,
+    false,
+    true,
+    true
+   ]
+  ]
+ },
  "audit-isnumber-date-column": {
   "hash": "21b36c1015f8c287af05004d13f6b0194c5addef",
   "columns": [
@@ -119,13 +140,68 @@
    ]
   ]
  },
+ "audit-isonorafter-last-pair-no-order": {
+  "hash": "2029be758ea6a4b95d1d02aa53acbce5e93adeac",
+  "columns": [
+   "[One pair]",
+   "[One pair before]",
+   "[Equal then after]",
+   "[Equal then before]",
+   "[All equal]"
+  ],
+  "rows": [
+   [
+    true,
+    false,
+    true,
+    false,
+    true
+   ]
+  ]
+ },
  "audit-isonorafter-no-order": {
-  "hash": "fb75345d130b306a778c3a5d555d396e0f2c102b",
-  "error": "Query (4, 36) Unexpected value for ORDER argument in ISONORAFTER function. Use 0/FALSE/DESC for descending order or 1/TRUE/ASC for ascending order."
+  "hash": "41592fbf6277847a366353366542803e83ba5d7e",
+  "error": "Query (5, 36) Unexpected value for ORDER argument in ISONORAFTER function. Use 0/FALSE/DESC for descending order or 1/TRUE/ASC for ascending order."
  },
  "audit-isonorafter-no-order-columns": {
-  "hash": "2675dbb1dd6c990dc3c1a883d67af6cb14b8a2c8",
-  "error": "Query (3, 87) Unexpected value for ORDER argument in ISONORAFTER function. Use 0/FALSE/DESC for descending order or 1/TRUE/ASC for ascending order."
+  "hash": "67cd3c47817c81a61e28b78b952d432d5ae5723d",
+  "error": "Query (4, 87) Unexpected value for ORDER argument in ISONORAFTER function. Use 0/FALSE/DESC for descending order or 1/TRUE/ASC for ascending order."
+ },
+ "audit-isonorafter-order-booleans": {
+  "hash": "3a613c5f7a7e53fad2adb65b203dae316252339b",
+  "columns": [
+   "[2 1 asc]",
+   "[2 1 desc]",
+   "[1 2 desc]",
+   "[Equal then desc]"
+  ],
+  "rows": [
+   [
+    true,
+    false,
+    true,
+    true
+   ]
+  ]
+ },
+ "audit-isonorafter-order-numbers": {
+  "hash": "0b5cf7d0b37c782ec6916c892365d53eaa7c92d4",
+  "columns": [
+   "[2 1 asc]",
+   "[2 1 desc]",
+   "[1 2 desc]",
+   "[Equal then desc]",
+   "[Equal then asc]"
+  ],
+  "rows": [
+   [
+    true,
+    false,
+    true,
+    true,
+    false
+   ]
+  ]
  },
  "audit-keepfilters-iterator-pairs": {
   "hash": "7d530ff36c7c842bd3272b57eea5a7d1c701ad0d",
@@ -422,6 +498,114 @@
     59,
     59,
     59
+   ]
+  ]
+ },
+ "audit-text-condition-and": {
+  "hash": "a545c522a9bcb78ed57c4082041cbe83bcdf48fb",
+  "columns": [
+   "[1 and]",
+   "[0 and]",
+   "[0 or]",
+   "[1 or]"
+  ],
+  "rows": [
+   [
+    true,
+    false,
+    false,
+    true
+   ]
+  ]
+ },
+ "audit-text-condition-column": {
+  "hash": "b3cbbf4ce1361a2f3cb4f9765268bda596228448",
+  "error": "Query (3, 36) Cannot convert value '<ccon>Contoso</ccon>' of type Text to type True/False."
+ },
+ "audit-text-condition-filter": {
+  "hash": "deaf81b9214f5949e3255e18dd04071cbf738dbd",
+  "columns": [
+   "[Value]"
+  ],
+  "rows": [
+   [
+    1
+   ],
+   [
+    2
+   ]
+  ]
+ },
+ "audit-text-condition-if": {
+  "hash": "355d07c31d693fb6441a42278e510eb57eb05073",
+  "columns": [
+   "[1]",
+   "[0]"
+  ],
+  "rows": [
+   [
+    "yes",
+    "no"
+   ]
+  ]
+ },
+ "audit-text-condition-not-computed": {
+  "hash": "5f2ad6e97b6849d4cc418d47b8f130e821486a19",
+  "columns": [
+   "[0]",
+   "[1]",
+   "[2]",
+   "[0.0]",
+   "[-1]"
+  ],
+  "rows": [
+   [
+    true,
+    false,
+    false,
+    true,
+    false
+   ]
+  ]
+ },
+ "audit-text-condition-not-empty": {
+  "hash": "dcf7e9f9998b088167caaca6d05663a5584381d5",
+  "columns": [
+   "[x]"
+  ],
+  "rows": [
+   [
+    true
+   ]
+  ]
+ },
+ "audit-text-condition-not-letters": {
+  "hash": "5edd5173dd518d4323029b6b17465b4d7822629b",
+  "error": "Query (3, 15) Cannot convert value '<ccon>abc</ccon>' of type Text to type True/False."
+ },
+ "audit-text-condition-not-literal": {
+  "hash": "ce6541399827ce8c900052b848b99130e347d8ed",
+  "columns": [
+   "[0]",
+   "[1]"
+  ],
+  "rows": [
+   [
+    true,
+    false
+   ]
+  ]
+ },
+ "audit-text-condition-not-word": {
+  "hash": "cf198cbc533125dba8db5aa3d9dcd898dcc37c43",
+  "columns": [
+   "[true]",
+   "[False]"
+  ],
+  "rows": [
+   [
+    false,
+    true
    ]
   ]
  },

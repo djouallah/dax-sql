@@ -71,8 +71,13 @@ const BIN = process.env.DATAFUSION_BIN || join(dirname(fileURLToPath(import.meta
 const WORKERS = Math.max(1, Number(process.env.DATAFUSION_WORKERS || availableParallelism()));
 const byId = new Map(jobs.map(j => [j.id, j]));
 const times = [];
+// Each runner's partitions: the cores shared among the runners (DATAFUSION_PARTITIONS: that number).
+// The suite's runners, one per core, at 1: with each at the cores' count, DataFusion's default, the
+// physical optimizer took three quarters of the suite's time placing and checking repartitions on
+// tables of a few rows (EnsureRequirements alone 757 s of 2,000; execution 215 s).
+const PARTITIONS = process.env.DATAFUSION_PARTITIONS || String(Math.max(1, Math.floor(availableParallelism() / WORKERS)));
 const runner = file => new Promise(resolve => {
-  const child = spawn(BIN, [file], { stdio: ['ignore', 'pipe', 'pipe'] });
+  const child = spawn(BIN, [file], { stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, DATAFUSION_PARTITIONS: PARTITIONS } });
   let stdout = '', stderr = '';
   child.stdout.setEncoding('utf8').on('data', d => { stdout += d; });
   child.stderr.setEncoding('utf8').on('data', d => { stderr += d; });

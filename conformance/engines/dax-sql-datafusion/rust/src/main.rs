@@ -8,6 +8,8 @@
 // (seconds, 10: 24 times DuckDB's slowest query, 410 ms): a query past it is answered as timed out; one that does
 // not stop 2 s later (the optimizers' work is not async: it never yields to tokio's timeout) ends
 // the process, exit code 3 (the adapter runs the rest again).
+// DATAFUSION_PARTITIONS: each query's partitions (DataFusion's default, the cores, when not given;
+// the adapter gives the cores shared among its runners).
 // The SQL parser's nesting to PARSER_DEPTH (50 by default, past which a deep expression is
 // refused as a syntax error: Expected ), found WHEN).
 // DATAFUSION_DEBUG (a folder): for each query DataFusion fails, <id>.txt there: its SQL, its plan
@@ -41,7 +43,11 @@ use serde_json::{json, Value};
 const PARSER_DEPTH: usize = 2000;
 
 fn context(memory: usize) -> SessionContext {
-    let config = SessionConfig::new().set_usize("datafusion.sql_parser.recursion_limit", PARSER_DEPTH);
+    let mut config = SessionConfig::new().set_usize("datafusion.sql_parser.recursion_limit", PARSER_DEPTH);
+    let partitions: usize = env("DATAFUSION_PARTITIONS", 0);
+    if partitions > 0 {
+        config = config.with_target_partitions(partitions);
+    }
     let ctx = if memory == 0 {
         SessionContext::new_with_config(config)
     } else {

@@ -1,0 +1,3 @@
+// note: ISAFTER with no order after a pair that is not the last: pairs each ascending, or a third argument that is no order
+EVALUATE
+ROW("Two pairs", ISAFTER(1, 2, 3, 4), "Equal then after", ISAFTER(1, 1, 5, 3))

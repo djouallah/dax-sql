@@ -1,0 +1,3 @@
+// note: a text column as a condition: NOT of a product's name in a filter
+EVALUATE
+FILTER(VALUES(Product[Brand]), NOT Product[Brand])

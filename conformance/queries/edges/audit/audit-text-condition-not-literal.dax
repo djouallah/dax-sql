@@ -1,0 +1,3 @@
+// note: NOT of a text constant that reads as a number
+EVALUATE
+ROW("0", NOT "0", "1", NOT "1")

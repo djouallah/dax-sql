@@ -1,0 +1,3 @@
+// note: NOT of the texts true and false
+EVALUATE
+ROW("true", NOT ("tr" & "ue"), "False", NOT ("Fal" & "se"))

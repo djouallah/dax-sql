@@ -1,4 +1,5 @@
-// note: ISONORAFTER over two columns with no order given: the months on or after February 2023
+// note: ISONORAFTER over two columns with no order after the first pair: the second pair's column is read as the order
+// expect: error
 EVALUATE
 FILTER(SUMMARIZE(Sales, 'Date'[Year], 'Date'[Month]), ISONORAFTER('Date'[Year], 2023, 'Date'[Month], 2))
 ORDER BY 'Date'[Year], 'Date'[Month]

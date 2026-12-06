@@ -1,0 +1,3 @@
+// note: a text that reads as a number on a side of && and ||
+EVALUATE
+ROW("1 and", (1 & "") && TRUE(), "0 and", (0 & "") && TRUE(), "0 or", (0 & "") || FALSE(), "1 or", FALSE() || (1 & ""))

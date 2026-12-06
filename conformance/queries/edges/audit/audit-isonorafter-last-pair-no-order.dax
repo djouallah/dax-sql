@@ -1,0 +1,9 @@
+// note: ISONORAFTER whose last pair alone has no order: ascending
+EVALUATE
+ROW(
+    "One pair", ISONORAFTER(2, 1),
+    "One pair before", ISONORAFTER(1, 2),
+    "Equal then after", ISONORAFTER(1, 1, DESC, 3, 2),
+    "Equal then before", ISONORAFTER(1, 1, DESC, 2, 3),
+    "All equal", ISONORAFTER(1, 1, ASC, 2, 2)
+)

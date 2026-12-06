@@ -1,4 +1,5 @@
-// note: ISONORAFTER with no order after a pair: each pair ascending, the first pair that differs deciding
+// note: ISONORAFTER with no order after a pair that is not the last: its arguments go in threes, and the third is no order
+// expect: error
 EVALUATE
 ROW(
     "Two pairs", ISONORAFTER(1, 2, 3, 4),

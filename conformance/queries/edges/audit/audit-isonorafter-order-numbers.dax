@@ -1,0 +1,9 @@
+// note: ISONORAFTER with its order as a number: 1 ascending, 0 descending
+EVALUATE
+ROW(
+    "2 1 asc", ISONORAFTER(2, 1, 1),
+    "2 1 desc", ISONORAFTER(2, 1, 0),
+    "1 2 desc", ISONORAFTER(1, 2, 0),
+    "Equal then desc", ISONORAFTER(1, 1, 1, 2, 3, 0),
+    "Equal then asc", ISONORAFTER(1, 1, 0, 2, 3, 1)
+)

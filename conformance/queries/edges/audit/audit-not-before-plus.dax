@@ -1,0 +1,3 @@
+// note: NOT before a sum: NOT 0 + 1 is NOT (0 + 1), or (NOT 0) + 1
+EVALUATE
+ROW("x", NOT 0 + 1)

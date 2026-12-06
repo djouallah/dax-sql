@@ -1,0 +1,3 @@
+// note: NOT before a concatenation: NOT 0 & "" is NOT (0 & ""), or (NOT 0) & ""
+EVALUATE
+ROW("x", NOT 0 & "")

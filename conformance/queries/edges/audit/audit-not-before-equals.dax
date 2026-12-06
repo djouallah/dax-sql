@@ -1,0 +1,3 @@
+// note: NOT before a comparison: NOT 1 = 2 is NOT (1 = 2), or (NOT 1) = 2
+EVALUATE
+ROW("x", NOT 1 = 2)

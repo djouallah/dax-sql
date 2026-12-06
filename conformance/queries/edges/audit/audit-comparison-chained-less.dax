@@ -1,0 +1,3 @@
+// note: a comparison of a comparison with no parentheses: 1 < 2 = TRUE() read left to right
+EVALUATE
+ROW("x", 1 < 2 = TRUE())

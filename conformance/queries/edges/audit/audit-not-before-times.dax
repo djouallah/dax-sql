@@ -1,0 +1,3 @@
+// note: NOT before a product: NOT 0 * 0 is NOT (0 * 0), or (NOT 0) * 0
+EVALUATE
+ROW("x", NOT 0 * 0)

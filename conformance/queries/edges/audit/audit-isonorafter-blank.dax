@@ -1,0 +1,12 @@
+// note: ISONORAFTER of a blank and a number: whether a blank is 0 there or just before it, in each order
+EVALUATE
+ROW(
+    "Blank 0", ISONORAFTER(BLANK(), 0, ASC),
+    "0 Blank", ISONORAFTER(0, BLANK(), ASC),
+    "Blank -1", ISONORAFTER(BLANK(), -1, ASC),
+    "-1 Blank", ISONORAFTER(-1, BLANK(), ASC),
+    "Blank Blank", ISONORAFTER(BLANK(), BLANK(), ASC),
+    "Blank 0 desc", ISONORAFTER(BLANK(), 0, DESC),
+    "0 Blank desc", ISONORAFTER(0, BLANK(), DESC),
+    "Blank then pair", ISONORAFTER(BLANK(), 0, ASC, 1, 2, ASC)
+)

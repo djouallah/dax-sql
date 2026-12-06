@@ -1,0 +1,9 @@
+// note: ISONORAFTER with no order after a pair: each pair ascending, the first pair that differs deciding
+EVALUATE
+ROW(
+    "Two pairs", ISONORAFTER(1, 2, 3, 4),
+    "Second decides", ISONORAFTER(1, 1, 2, 1, 5, 3),
+    "Second before", ISONORAFTER(1, 1, 0, 1, 5, 3),
+    "All equal", ISONORAFTER(1, 1, 2, 2),
+    "Order on the middle pair", ISONORAFTER(1, 1, 2, 3, DESC, 9, 0)
+)

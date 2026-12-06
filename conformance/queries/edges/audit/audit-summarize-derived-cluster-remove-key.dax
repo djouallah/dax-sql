@@ -1,0 +1,9 @@
+// note: SUMMARIZE of filtered sales by year and month, a measure with the month's filter removed: what the group's rows still say
+EVALUATE
+SUMMARIZE(
+    FILTER(Sales, Sales[Quantity] > 1), 'Date'[Year], 'Date'[Month],
+    "q", CALCULATE(SUM(Sales[Quantity])),
+    "No month", CALCULATE(SUM(Sales[Quantity]), REMOVEFILTERS('Date'[Month])),
+    "No date", CALCULATE(SUM(Sales[Quantity]), REMOVEFILTERS('Date'))
+)
+ORDER BY 'Date'[Year], 'Date'[Month]

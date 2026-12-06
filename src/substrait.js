@@ -60,8 +60,6 @@ export const FNS = {
   regexp_replace: ['string', 'regexp_replace'], rept: ['string', 'repeat'], fact: ['arithmetic', 'factorial'],
   isnan: ['comparison', 'is_nan'],
 };
-// Legacy export; DuckDB scalar calls carry their own namespace in the plan.
-export const EXTENSION = {};
 export const AGGS = {
   sum: ['arithmetic', 'sum'], avg: ['arithmetic', 'avg'], min: ['arithmetic', 'min'], max: ['arithmetic', 'max'], product: ['arithmetic', 'product'],
   median: ['arithmetic', 'median'], stdev_s: ['arithmetic', 'std_dev'], stdev_p: ['arithmetic', 'std_dev'], var_s: ['arithmetic', 'variance'], var_p: ['arithmetic', 'variance'],

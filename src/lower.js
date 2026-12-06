@@ -79,7 +79,6 @@ export class Lowerer {
     this.defOf = new Map();
     this.fusions = [];       // stack: the Fusion an aggregate goes to, or null (inside a table)
     this.fusedIn = new Map(); // a fused aggregate (its node) -> its group
-    this.checks = 0;         // > 0 while writing whether a table has its blank row (orphans)
     this.hint = orphanHint(options); // what the caller knows of each relationship's keys (index.js: orphans)
   }
   // f, its aggregates fused into none (a table's, a subquery's: their rows are their own).
@@ -177,7 +176,6 @@ export class Lowerer {
         b.open = false;
         return b;
       }
-      case 'topnskip': return this.topnSkip(x, scope);
       case 'subindex': return this.subIndex(x, scope);
       // A table and, for each row, the sum of `arg` over its rows whose `on` is at or past the
       // row's in the order (ties in): a window SUM, the order's frame (functions/aggregate.js).
@@ -287,7 +285,7 @@ export class Lowerer {
 
   // DAX's blank row: the row of blanks Power BI adds to a table on the one side of a
   // relationship whose many side holds keys the table lacks (model.oneSides).
-  hasBlankRow(table) { return this.options.blankRows !== false && !this.options.assumeIntegrity && this.model.blankCapable(table, this.hint); }
+  hasBlankRow(table) { return !this.options.assumeIntegrity && this.model.blankCapable(table); }
 
   // The blank row under the filter context, when the table has one: a block over one row of
   // NULLs, which the filters hold of as of any row, and which is there when some row of a many
@@ -303,42 +301,13 @@ export class Lowerer {
     return out(b);
   }
 
-  // Whether the table has its blank row: a fact of the data, the same wherever the statement
-  // asks (no filter, no security), so computed once, a definition of one row read at each place
-  // (it scans the many sides whole: a SUMMARIZECOLUMNS of several levels and measures asks it
-  // tens of times, fuzz2-0136 117).
-  hasOrphans(table) {
-    const test = this.orphans(table);
-    if (test === P.TRUE || test === P.FALSE) return test;
-    const s = this.shared(`orphans ${table.name}`, () => P.values([[test]], [P.newCol('orphans', 'bool', { nn: true })]));
-    return P.exists(P.select(s, P.ref(s.cols[0])));
-  }
-
-  // Whether the table has a blank row: a row on the many side of a relationship it is the one
-  // side of has a key it lacks (a blank key too), or that table has a blank row itself (a sale of
-  // an unknown product is in the blank category too). As at refresh: no filter, no security.
-  orphans(table, seen = new Set()) {
-    // Direct Lake: the row is there whatever the keys, unless every relationship the table is the
-    // one side of (an inactive one too) relies on referential integrity (Power BI's Direct Lake
-    // models: contoso's Product has it though every sale's product is a product; tpcds's
-    // store, whose relationships rely on integrity, has none; its item, the one side of an
-    // inactive relationship that does not, has it: adv-info-blank-row-per-dimension).
-    return this.model.oneSides(table).some(({ rel }) => !rel.ri) ? P.TRUE : P.FALSE;
-    seen.add(table);
-    const parts = [];
-    this.checks++;
-    try {
-      for (const { rel, one, many } of this.model.oneSides(table)) {
-        // What the caller knows of the keys (orphans): some the table lacks, so the row is there;
-        // none, so no test of them (the many side's own blank row still counts).
-        const h = this.hint(rel, one, many);
-        if (h === true) return P.TRUE;
-        if (h !== false && !one.expr && !many.expr) parts.push(this.orphanTest(one, many));
-        if (!seen.has(many.table) && this.hasBlankRow(many.table)) parts.push(this.orphans(many.table, seen));
-      }
-    } finally { this.checks--; }
-    return parts.length ? P.or(parts) : P.FALSE;
-  }
+  // Whether the table has its blank row, as a condition of the row's block: the model's to say,
+  // with no test of the data. Direct Lake: the row is there whatever the keys, unless every
+  // relationship the table is the one side of (an inactive one too) relies on referential
+  // integrity (Power BI's Direct Lake models: contoso's Product has it though every sale's product
+  // is a product; tpcds's store, whose relationships rely on integrity, has none; its item, the one
+  // side of an inactive relationship that does not, has it: adv-info-blank-row-per-dimension).
+  hasOrphans(table) { return this.model.blankCapable(table) ? P.TRUE : P.FALSE; }
 
   // Whether the many side `many` of a relationship holds a key its one side `one` lacks (a NULL or
   // an empty one too): a row of it that finds no row there. As at refresh: no filter, no security.
@@ -492,7 +461,7 @@ export class Lowerer {
   // filter is the many side's column's, SQL's: only a test of the blank keeps it. The table T, or
   // null when the filter is not of one such table reached through joins of the scan.
   ghostTable(table, D, state, res) {
-    if (!(res instanceof ScanRes) || !res.block || res.blankRow || this.options.assumeIntegrity || this.options.blankRows === false) return null;
+    if (!(res instanceof ScanRes) || !res.block || res.blankRow || this.options.assumeIntegrity) return null;
     const T = D[0].table;
     if (T === table || D.some(c => c.table !== T || c.expr) || this.hasBlankRow(T)) return null;
     const path = this.model.expand(table, state, null, true).get(T.name);
@@ -572,7 +541,7 @@ export class Lowerer {
   // a row of blanks there when some key is missing and the filters on the table hold the ghost.
   // Null when the table has its blank row, or cannot have the ghost.
   ghostRow(t, kctx, cols, scope = new Map()) {
-    if (this.options.assumeIntegrity || this.options.blankRows === false || this.hasBlankRow(t)) return null;
+    if (this.options.assumeIntegrity || this.hasBlankRow(t)) return null;
     const sides = this.model.oneSides(t).filter(({ rel, one, many }) => !(rel.fromCard === 'many' && rel.toCard === 'many') && !one.expr && !many.expr && this.hint(rel, one, many) !== false);
     if (!sides.length) return null;
     let dyn = null;
@@ -899,18 +868,6 @@ export class Lowerer {
     return { rel: w, list: r.list.slice(0, n), rn: w.fns[0].col };
   }
 
-  // TOPNSKIP: the rows whose place is after `skip`, n of them; rows equal in every column share a place.
-  topnSkip(x, scope) {
-    const rk = this.ranked(x.src, x.row, x.order, scope, 'dense_rank');
-    const b = this.fromList(rk.rel, rk.list, x.src.cols);
-    const n = this.scalar(x.n, scope, b), k = this.scalar(x.skip, scope, b);
-    const rn = P.ref(rk.rn), skip = P.coalesce(k, int(0));
-    b.where.push(P.and([P.cmp('gt', rn, skip), P.cmp('le', rn, P.add(skip, n))]));
-    b.setOut(x.cols, rk.list.map(o => o.expr));
-    b.open = false;
-    return b;
-  }
-
   // SUBSTITUTEWITHINDEX: the rows joined to the index's on the common columns, a blank matching
   // a blank, those replaced by the first matching row's place, from 0.
   subIndex(x, scope) {
@@ -1173,7 +1130,7 @@ export class Lowerer {
 
   // The tables of a level's keys that can have the ghost member as a group (ghostRow).
   ghostTables(x, L) {
-    if (this.options.assumeIntegrity || this.options.blankRows === false) return [];
+    if (this.options.assumeIntegrity) return [];
     return [...new Set(L.active.map(c => c.table))].filter(t => !this.hasBlankRow(t)
       && this.model.oneSides(t).some(({ rel, one, many }) => !one.expr && !many.expr && this.hint(rel, one, many) !== false));
   }
@@ -2540,7 +2497,7 @@ function rowById(x, id, seen = new Set()) {
 function ownRows(x) {
   if (!x) return false;
   if (x.k === 'scan') return true;
-  if (['filter', 'project', 'distinct', 'group', 'topn', 'topnskip', 'shared', 'window', 'withblank'].includes(x.k)) return ownRows(x.src);
+  if (['filter', 'project', 'distinct', 'group', 'topn', 'shared', 'window', 'withblank'].includes(x.k)) return ownRows(x.src);
   return false;
 }
 
@@ -2839,7 +2796,7 @@ function mayBeBlank(x, i) {
     // Rows kept where the column is one of a table's values that are never blank (a date moved,
     // kept where the date column has it: DATEADD's, SAMEPERIODLASTYEAR's) hold no blank there.
     case 'filter': return !keptOnlyIn(x.pred, x.row, i) && mayBeBlank(x.src, i);
-    case 'distinct': case 'shared': case 'topn': case 'topnskip': return mayBeBlank(x.src, i);
+    case 'distinct': case 'shared': case 'topn': return mayBeBlank(x.src, i);
     case 'project': {
       if (x.keep && i < x.src.cols.length) return mayBeBlank(x.src, i);
       const e = x.items[x.keep ? i - x.src.cols.length : i]?.expr;

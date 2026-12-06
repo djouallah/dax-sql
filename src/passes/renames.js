@@ -5,18 +5,23 @@
 // columns out under a distinct (fewer columns would make fewer rows). In the correlated plan, a
 // rename holds too where the row is read from inside: an apply's right (its left's row), an
 // EXISTS in a condition (the row it tests).
+const PASSES_COLUMNS = new Set(['select', 'join', 'apply', 'window']);
+
 export function renames(root) {
   const defMaps = new Map();
   const R = (r, parent, outer = c => c) => {
     const maps = [];
     let rel;
-    const K = (k, i) => { const o = R(k, r.k === 'select' ? parent : r, outer); maps[i] = o.map; return o.rel; };   // (a filter is no cover: a distinct above it still reads every column below)
+    // (A filter is no cover: a distinct above it still reads every column below. Nor is a join, an
+    // apply or a window, whose columns are its inputs': one more below is one more in the distinct.)
+    const above = PASSES_COLUMNS.has(r.k) ? parent : r;
+    const K = (k, i) => { const o = R(k, above, outer); maps[i] = o.map; return o.rel; };
     switch (r.k) {
       case 'select': case 'distinct': case 'project': case 'aggregate': case 'window': case 'output': rel = { ...r, src: K(r.src, 0) }; break;
       case 'join': rel = { ...r, left: K(r.left, 0), right: K(r.right, 1) }; break;
       case 'apply': {
         const left = K(r.left, 0), lm = maps[0];
-        const o = R(r.right, r, c => lm?.get(c) ?? outer(c));
+        const o = R(r.right, above, c => lm?.get(c) ?? outer(c));
         maps[1] = o.map;
         rel = { ...r, left, right: o.rel };
         break;

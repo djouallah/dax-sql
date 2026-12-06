@@ -497,7 +497,8 @@ function addMissingItems(c, args, env) {
   const groupBy = [];
   for (; i < args.length; i++) {
     const a = args[i];
-    if (a.k === 'call' && (a.fn === 'ROLLUPADDISSUBTOTAL' || a.fn === 'ROLLUPGROUP' || a.fn === 'ROLLUPISSUBTOTAL')) throw unsupported(`${a.fn} in ADDMISSINGITEMS`);
+    if (a.k === 'call' && a.fn === 'ROLLUPADDISSUBTOTAL') throw semantic('ROLLUPADDISSUBTOTAL function can only be used in the SUMMARIZECOLUMNS function');
+    if (a.k === 'call' && (a.fn === 'ROLLUPGROUP' || a.fn === 'ROLLUPISSUBTOTAL')) throw unsupported(`${a.fn} in ADDMISSINGITEMS`);
     if (a.k !== 'col') break;
     groupBy.push(c.modelColumn(a, env));
   }

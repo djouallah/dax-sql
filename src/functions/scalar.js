@@ -420,29 +420,27 @@ function power(c, args, env) {
     ir.op('and', ir.op('lt', x, ir.lit(0)), ir.op('ne', y, ir.fn('trunc', [y, ir.lit(0)], 'double', { strict: true }))));
   return guard('POWER', bad, ir.fn('power', [x, y], 'double', { strict: true }));
 }
-// ISAFTER(a1, b1[, ASC|DESC], a2, b2, ...): whether the a's come after the b's in that order, the
-// first pair that differs deciding. A blank is 0 there, just before it (ISAFTER(0, BLANK()) is
-// TRUE, ISAFTER(-1, BLANK()) FALSE).
-function isAfter(c, args, env) {
-  const pairs = [];
-  for (let i = 0; i < args.length;) {
-    if (!args[i + 1]) throw semantic('ISAFTER takes pairs of values');
-    const a = s(c, args[i], env), b = s(c, args[i + 1], env);
-    let desc = false;
-    i += 2;
-    if (args[i]?.k === 'name' && ['ASC', 'DESC'].includes(args[i].name.toUpperCase())) { desc = args[i].name.toUpperCase() === 'DESC'; i++; }
-    pairs.push({ a, b, desc });
-  }
-  const blank = v => ir.fn('isblank', [v], 'bool', { nn: true });
-  const w = [];
-  for (const { a, b, desc } of pairs) {
-    const [x, y] = desc ? [b, a] : [a, b];
+// ISAFTER(a1, b1, order, a2, b2[, order]): whether the a's come after the b's in that order, the
+// first pair that differs deciding; ISONORAFTER the same, or every pair equal. A blank is 0
+// there, just before it (ISAFTER(0, BLANK()) is TRUE, ISAFTER(-1, BLANK()) FALSE). The arguments
+// are read in threes, the last order alone left out: a third that is no order (ASC, DESC, 1, 0,
+// TRUE, FALSE) is Power BI's error, whatever follows it (edges audit-isafter-*, -isonorafter-*).
+const isAfter = (name, same) => (c, args, env) => {
+  const w = [], blank = v => ir.fn('isblank', [v], 'bool', { nn: true });
+  if (!args.length) throw semantic(`${name} takes pairs of values`);
+  for (let i = 0; i < args.length; i += 3) {
+    if (!args[i + 1]) throw semantic(`${name} takes pairs of values`);
+    const order = args[i + 2];
+    const given = order && (order.k === 'bool' || (order.k === 'call' && ['TRUE', 'FALSE'].includes(order.fn) && !order.args.length) || (order.k === 'num' && [0, 1].includes(Number(order.v))) || (order.k === 'name' && ['ASC', 'DESC'].includes(order.name.toUpperCase())));
+    if (order && !given) throw semantic(`Unexpected value for ORDER argument in ${name} function. Use 0/FALSE/DESC for descending order or 1/TRUE/ASC for ascending order`);
+    const desc = !!order && (order.k === 'bool' ? !order.v : order.k === 'call' ? order.fn === 'FALSE' : order.k === 'num' ? Number(order.v) === 0 : order.name.toUpperCase() === 'DESC');
+    const a = s(c, args[i], env), b = s(c, args[i + 1], env), [x, y] = desc ? [b, a] : [a, b];
     const after = ir.op('or', ir.op('gt', x, y), ir.op('and', ir.op('eq', x, y), ir.op('and', ir.op('not', blank(x)), blank(y))));
-    const same = ir.op('and', ir.op('eq', a, b), ir.op('eq', blank(a), blank(b)));
-    w.push([after, ir.TRUE], [ir.op('not', same), ir.FALSE]);
+    const equal = ir.op('and', ir.op('eq', a, b), ir.op('eq', blank(a), blank(b)));
+    w.push([after, ir.TRUE], [ir.op('not', equal), ir.FALSE]);
   }
-  return ir.kase(w, ir.FALSE, 'bool');
-}
+  return ir.kase(w, same, 'bool');
+};
 // IFERROR and ISERROR: the value and its errors split where it is lowered (passes/standard.js).
 function ifError(c, args, env) {
   const x = s(c, args[0], env), alt = s(c, args[1], env);
@@ -502,7 +500,7 @@ export const scalar = {
     const x = s(c, args[0], env), b = opt(c, args[1], env, ir.lit(10));
     return guard('LOG', ir.op('or', ir.op('le', x, ir.lit(0)), ir.op('or', ir.op('le', b, ir.lit(0)), ir.op('eq', b, ir.lit(1)))), ir.fn('log', [x, b], 'double', { strict: true }));
   },
-  LOG10: domain('log10', x => ir.op('le', x, ir.lit(0))), POWER: power, MOD: byZero('mod', both), ISAFTER: isAfter,
+  LOG10: domain('log10', x => ir.op('le', x, ir.lit(0))), POWER: power, MOD: byZero('mod', both), ISAFTER: isAfter('ISAFTER', ir.FALSE), ISONORAFTER: isAfter('ISONORAFTER', ir.TRUE),
   QUOTIENT: byZero('quotient', () => 'int'), ROUND: round('round'), ROUNDUP: round('roundup'), ROUNDDOWN: round('rounddown'),
   INT: plain('int', 'int', { numeric: true }), TRUNC: round('trunc'), CEILING: plain('ceiling', 'double'), FLOOR: plain('floor', 'double'),
   // ISO.CEILING: to the multiple's size, whatever its sign.

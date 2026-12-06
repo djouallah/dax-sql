@@ -57,7 +57,8 @@ function R(r) {
   seen = lets ? new Map() : null;
   let out;
   try {
-    if (r.k === 'select') out = { ...r, pred: L(r.pred, true) };
+    // (A filter's condition that is a number or a text, FILTER(t, [Value]): the condition it is read as.)
+    if (r.k === 'select') { const p = L(r.pred, true); out = { ...r, pred: isNum(p.t) || p.t === 'string' ? bool(p, true) : p }; }
     else if (r.k === 'join' && r.on) out = { ...r, on: L(r.on, true) };
     // A value of two kinds is text, as DAX writes it (2000, not the engine's 2000.0): a column of
     // one given a number or a date (a calculation group's level whose item is a number, beside one
@@ -260,8 +261,30 @@ const N = v => (v.t === 'int' && (v.k === 'lit' || v.k === 'ref') ? cast(v, 'int
 function bool(v, pred) {
   if (v.t === 'bool' || v.t === 'blank' || v.t === 'variant') return v.nn || pred ? v : coalesce(v, lit(false, 'bool'));
   if (isNum(v.t)) return cond('ne', [coalesce(v, lit(0, 'int')), lit(0, 'int')]);
-  // (A text or a date is no condition: DAX's error, as the compiler gave it before the plan.)
+  if (v.t === 'string') return textBool(v);
+  // (A date is no condition: DAX's error, as the compiler gave it before the plan.)
   throw semantic(`a ${v.t} cannot be used as TRUE/FALSE`);
+}
+// A text as a condition, as Power BI reads one: true and false (in any case) themselves, a number
+// its being other than 0, an empty text (and a blank) FALSE; any other text DAX's error, where
+// it is computed (edges audit-text-condition-*).
+function textBool(v) {
+  const NUMBER = '^[-+]?([0-9]+[.]?[0-9]*|[.][0-9]+)([eE][-+]?[0-9]+)?$', NOT_BOOL = 'DAX: Cannot convert value of type Text to type True/False';
+  const S = s => lit(s, 'string'), no = lit(false, 'bool');
+  if (v.k === 'lit' && typeof v.v === 'string') {
+    const s = v.v.toLowerCase();
+    if (s === 'true' || s === 'false' || s === '') return lit(s === 'true', 'bool');
+    return new RegExp(NUMBER).test(s) ? lit(Number(s) !== 0, 'bool') : error(NOT_BOOL, 'bool');
+  }
+  const t = bind(call('lower', [v.nn ? v : coalesce(v, S(''))], 'string'), 'bt');
+  const isNumber = bind(cond('eq', [call('regexp_replace', [t, S(NUMBER), S('')], 'string'), S('')]), 'bn');
+  // (Cast only what is a number: an engine may compute a branch's constant it does not take.)
+  const n = cast(caseOf([[isNumber, t]], lit(null, 'string'), 'string'), 'double');
+  return caseOf([
+    [cond('eq', [t, S('true')]), lit(true, 'bool')],
+    [cond('or', [cond('eq', [t, S('false')]), cond('eq', [t, S('')])]), no],
+    [isNumber, cond('ne', [n, lit(0, 'int')])],
+  ], error(NOT_BOOL, 'bool'), 'bool');
 }
 
 // Whole numbers in arithmetic: 64 bits that wrap around, as Power BI's do (9223372036854775807 + 1

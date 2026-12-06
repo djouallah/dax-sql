@@ -63,7 +63,9 @@ CALCULATE (`compiler.js`, `calculateCtx`) works in four steps:
 4. It removes what the context said about the filters' columns (unless `KEEPFILTERS`) and
    adds the filters.
 
-A filter on a date table's date column also clears the rest of that table. One on a
+A filter on a date table's date column also clears the rest of that table: the unique date
+column of a table marked as a date table, or any date column on the one side of an active
+relationship (`model.js`, `isDateKey`). One on a
 calculation group's name does not clear its ordinal: grouped by both, the row's ordinal stays
 in the context, while the item applied follows the name (see calculation groups below).
 
@@ -257,9 +259,10 @@ point where the exponent puts it; a date en-US), FORMAT and FIXED (the pattern, 
 out), COMBINEVALUES, SUBSTITUTE's instance number, text read as a date (en-US forms too), UNICODE.
 TODAY, NOW, UTCTODAY and UTCNOW are Substrait's execution context (its current date, its
 current timestamp read in the session's zone or in UTC, once for the plan), each named for the
-engine's own. RAND, RANDBETWEEN, GCD, LCM and UNICHAR do not work (an `ERROR`): Substrait has no
-function or expression of any, and every SQL is written from its plan. UNICHAR of a constant is
-its character, a constant too.
+engine's own. RAND, RANDBETWEEN, GCD, LCM and UNICHAR have no function or expression in Substrait:
+each is a `dax_*` call (`extension:dax-sql:duckdb_scalar`, below) on the engines whose dialect
+writes it (`Dialect.daxFns`; DuckDB, every one), an `ERROR` on the others and in a portable
+`substrait()`. UNICHAR of a constant is its character, a constant too.
 A value a definition reads more than once is bound: a column of a projection the standard pass
 puts below the relation whose scalars read it. A double is never cast to text (engines each write
 one their own way), only a whole number.
@@ -348,7 +351,7 @@ extension. Other SQL dialects do not depend on these DuckDB implementations.
 `ir.js` defines two kinds of node:
 
 - **Scalars:** `lit`, `col`, `op`, `fn`, `case`, `agg`, `exists`, `insub`.
-- **Tables:** `scan`, `filter`, `project`, `distinct`, `group`, `topn`, `topnskip`, `cross`,
+- **Tables:** `scan`, `filter`, `project`, `distinct`, `group`, `topn`, `cross`,
   the set operations, `rows`, `series`, `join` (NATURALINNERJOIN and its kind), `subindex`
   (SUBSTITUTEWITHINDEX), `generate`, `sc` (SUMMARIZECOLUMNS), `shared` (a table VAR),
   `onerow`, `prefix`, and `window` (INDEX, OFFSET, WINDOW).
@@ -451,8 +454,9 @@ those groups' keys. Otherwise they are the combinations of the keys' values (eac
 existing combinations, cross-joined) and the expressions are evaluated on each. `ROLLUPADDISSUBTOTAL` is a `UNION ALL` of the levels; each call is an axis,
 and the levels of several are crossed.
 
-**Text:** DuckDB comparison predicates and `IN` on text use `COLLATE NOCASE`; T-SQL uses the
-database's collation. DuckDB text ordering, including MIN/MAX and CONCATENATEX's order,
+**Text:** `=`, `<>` and `IN` on text compare each side with its ASCII letters in upper case
+(`Dialect.asciiUpper`: "black" is "Black", "é" is no "É"), on every engine; before and after
+compare the texts' sort keys (`textSortKey`; T-SQL's order is its collation's). DuckDB text ordering, including MIN/MAX and CONCATENATEX's order,
 uses ICU word-sort keys for the model culture (en-US by default). `DISTINCT` and grouping
 of text a query makes (a constant, a row of `ROW` or `{ }`, an expression; not a model
 column's values) fold its ASCII letters' case, and keep a group's first spelling, as Power BI
@@ -912,7 +916,7 @@ SELECT * FROM (SHOW SEMANTIC METRICS IN sales) WHERE ...;   -- each one reads as
 | `castOutput` | `true` (default): whole numbers as `BIGINT`, other numbers as `DOUBLE`. Or an object, by the column's type (`int`, `double`, `decimal`, `datetime`, `string`, `bool`), of a function of its SQL: `{ int: s => \`CAST(${s} AS INTEGER)\` }`; a type it leaves out is not cast. |
 | `assumeIntegrity` | `true`: every relationship relies on referential integrity, so a dimension key is read off the fact's foreign key without a join. TMSL's `relyOnReferentialIntegrity` is DirectQuery's and is not read this way: an import model has the blank row whatever it says. It also leaves out DAX's blank row (no check of the facts for keys a dimension lacks). |
 | `trailingSpaces` | a function of a text column, `({ key, table, column }) => true`: the column holds a value past 32,764 characters (as the data holds it now), so it is read cut there, as Direct Lake reads it (its trailing spaces are kept, as Direct Lake keeps them). The others, and every column without the option, are read as stored. `trailingSpacesCheck()` writes the statement that answers it. |
-| `orphans` | a function of a relationship, `(rel) => true, false or undefined`, rel `{ name, many: { table, column }, one: { table, column } }`: what the caller knows of a relationship's keys as the data holds them now. `false`: the many side holds no key the one side lacks (NULL and empty included), so no blank row from it, no anti-join, and its foreign key stands for the key; `true`: the blank row is there, no test; `undefined`: tested in the SQL. Not a departure from DAX (no orphan key, no blank row in Power BI either); a caller computes it once per relationship and table version. |
+| `orphans` | a function of a relationship, `(rel) => true, false or undefined`, rel `{ name, many: { table, column }, one: { table, column } }`: what the caller knows of a relationship's keys as the data holds them now. `false`: the many side holds no key the one side lacks (NULL and empty included), so its foreign key stands for the key and none of its rows is a member the one side lacks; `true` or `undefined`: it may hold one. It does not decide a table's blank row, which is the model's (Direct Lake has it whatever the keys: [the blank row](#the-blank-row)). Not a departure from DAX when it says what the data holds; a caller computes it once per relationship and table version. |
 | `user` | The value of `USERNAME()` and `USERPRINCIPALNAME()` (`CUSTOMDATA()` is blank: no connection sets custom data). |
 | `userObjectId` | The value of `USEROBJECTID()`: the caller's Entra ID object id. |
 | `roles` | A role name, or several: row-level security, each table keeping the rows that at least one of the roles keeps; and object-level security, a table or column hidden when every role hides it. A hidden object is no name for the query (naming it, a measure that reads it, a measure of a hidden table: an error, as the model lacked it), while the model still reads it: relationships, joins, and calculated columns computed from it, which stay visible. A table result leaves its hidden columns out. Roles that hide objects together with roles that filter rows are an error, as in Power BI; one role can do both. |

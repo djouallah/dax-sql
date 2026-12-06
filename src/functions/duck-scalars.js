@@ -1,6 +1,5 @@
 import * as ir from '../ir.js';
 import { semantic, unsupported } from '../errors.js';
-import { isDesc } from './aggregate.js';
 import { daxName } from '../plan-sql.js';
 
 const arities = {
@@ -33,16 +32,6 @@ export const duckScalars = Object.fromEntries(Object.entries(arities).map(([name
 duckScalars.EVALUATEANDLOG = (c, args, env) => {
   if (!args.length || args.length > 3) throw semantic('EVALUATEANDLOG expects one to three arguments');
   return c.scalar(args[0], env);
-};
-
-duckScalars.ISONORAFTER = (c, args, env) => {
-  if (args.length < 2 || args.length % 3 === 1) throw semantic('ISONORAFTER expects pairs of expressions with sort directions');
-  let rest = ir.lit(true, 'bool');
-  for (let i = 3 * Math.floor((args.length - 1) / 3); i >= 0; i -= 3) {
-    const x = c.scalar(args[i], env), y = c.scalar(args[i + 1], env);
-    rest = ir.op('or', ir.op(isDesc(args[i + 2], false) ? 'lt' : 'gt', x, y), ir.op('and', ir.op('eq', x, y), rest));
-  }
-  return rest;
 };
 
 for (const name of ['TOCSV', 'TOJSON']) duckScalars[name] = (c, args, env) => {

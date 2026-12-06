@@ -155,6 +155,9 @@ export class Model {
   }
 
   relationship(r, i) {
+    // One to many, written from its one side: the same relationship from its many side (a filter
+    // moves from `to` to `from`, and a table expands from `from` to `to`, whichever way it is written).
+    if (r.fromCardinality === 'one' && r.toCardinality === 'many') r = { ...r, from: r.to, to: r.from, fromCardinality: 'many', toCardinality: 'one' };
     const from = this.column(r.from.table, r.from.column), to = this.column(r.to.table, r.to.column);
     return {
       name: r.name ?? `rel${i}`, from, to,
@@ -399,16 +402,10 @@ export class Model {
     return out;
   }
 
-  // Whether `table` may have DAX's blank row, given what the caller knows of the keys of each
-  // relationship (orphanHint: false when its many side holds no key the one side lacks): some
-  // relationship it is the one side of may hold one, or its many side may have a blank row
-  // itself (a sale of an unknown product is in the blank category too).
-  blankCapable(table, hint = () => undefined, seen = new Set()) {
-    if (seen.has(table)) return false;
-    const next = new Set(seen).add(table);
-    // Direct Lake: a table on the one side of a relationship has its blank row whatever the keys,
-    // unless every relationship it is the one side of (an inactive one too) relies on
-    // referential integrity.
+  // Whether `table` has DAX's blank row. Direct Lake: a table on the one side of a relationship
+  // has it whatever the keys, unless every relationship it is the one side of (an inactive one
+  // too) relies on referential integrity.
+  blankCapable(table) {
     return this.oneSides(table).some(({ rel }) => !rel.ri);
   }
 

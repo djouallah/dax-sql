@@ -26,7 +26,6 @@
 //   rows     { rows: [[scalar]] }    a table constructor, ROW, DATATABLE
 //   series   { start, end, step }
 //   topn     { src, row, n, order: [{ expr, desc }] }
-//   topnskip { src, row, n, skip, order: [{ expr, desc, t }] }
 //   join     { left, right, on: [[i, j]], rest: [j], outer }   NATURALINNERJOIN and its kind
 //   subindex { src, idx, row, on: [[i, j]], rest: [i], order }  SUBSTITUTEWITHINDEX
 //   generate { left, lrow, right, outer }
@@ -355,7 +354,6 @@ export function freeRows(x) {
     case 'series': add(x.start); add(x.end); add(x.step); break;
     case 'paths': break;
     case 'topn': add(x.src); add(x.n); x.order.forEach(o => add(o.expr)); bound.add(x.row.id); break;
-    case 'topnskip': add(x.src); add(x.n); add(x.skip); x.order.forEach(o => add(o.expr)); bound.add(x.row.id); break;
     case 'join': add(x.left); add(x.right); break;
     case 'subindex': add(x.src); add(x.idx); x.order.forEach(o => add(o.expr)); bound.add(x.row.id); break;
     case 'generate': add(x.left); add(x.right); bound.add(x.lrow.id); break;

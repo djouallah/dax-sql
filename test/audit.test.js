@@ -153,3 +153,37 @@ test('NONVISUAL on a column the query does not group by is Power BI\'s error', (
   const m = createCompiler({ tables: [{ name: 'T', columns: [{ name: 'a', type: 'int' }, { name: 'b', type: 'int' }] }] });
   assert.throws(() => m.compile('EVALUATE SUMMARIZECOLUMNS(T[a], NONVISUAL(TREATAS({(1,2)}, T[a], T[b])), "n", COUNTROWS(T))'), { code: 'SEMANTIC' });
 });
+
+test('ISONORAFTER reads its arguments in threes, a blank just before 0', async () => {
+  // (Power BI's answers: edges audit-isonorafter-blank, -no-order.)
+  assert.deepEqual(await run('EVALUATE ROW("a",ISONORAFTER(1,1,ASC,2,1),"b",ISONORAFTER(1,1,ASC,1,2,DESC),"c",ISONORAFTER(BLANK(),0,ASC),"d",ISONORAFTER(0,BLANK(),ASC),"e",ISONORAFTER(BLANK(),BLANK(),ASC),"f",ISONORAFTER(0,BLANK(),DESC))'), [[true, true, false, true, true, false]]);
+  for (const bad of ['ISONORAFTER(1)', 'ISONORAFTER(1,2,3,4)', 'ISONORAFTER(1,2,T[a],4)', 'ISONORAFTER(1,ASC,3)']) assert.throws(() => c.compile(row(bad)), { code: 'SEMANTIC' });
+});
+
+test('ISAFTER reads its arguments in threes too, its order a name, a number or TRUE/FALSE', async () => {
+  // (Power BI's answers: edges audit-isafter-*, audit-isonorafter-order-*.)
+  assert.deepEqual(await run('EVALUATE ROW("a",ISAFTER(2,1,1),"b",ISAFTER(2,1,0),"c",ISAFTER(1,2,FALSE()),"d",ISAFTER(1,1,TRUE,2,3,DESC),"e",ISAFTER(2,1))'), [[true, false, true, true, true]]);
+  assert.throws(() => c.compile(row('ISAFTER(1,2,3,4)')), { code: 'SEMANTIC' });
+});
+
+test('a text is the condition it reads as', async () => {
+  // (Power BI's answers: edges audit-text-condition-*.)
+  assert.deepEqual(await run('EVALUATE ROW("a",NOT (0 & ""),"b",NOT (2 & ""),"c",NOT ("tr" & "ue"),"d",NOT ("" & ""),"e",NOT "0","f",IF(1 & "","yes","no"),"g",(0 & "") || FALSE())'), [[true, false, false, true, true, 'yes', false]]);
+  assert.deepEqual(await run('EVALUATE FILTER({ 0, 1, 2 }, [Value] & "")'), [[1n], [2n]]);
+  await assert.rejects(run('EVALUATE ROW("x", NOT ("ab" & "c"))'), /Cannot convert value of type Text to type True.False/);
+});
+
+test('a comparison of a comparison reads left to right', async () => {
+  // (Power BI's answers: edges audit-comparison-chained-*.)
+  assert.deepEqual(await run('EVALUATE ROW("a",1 = 1 = TRUE(),"b",1 < 2 = TRUE(),"c",1 IN { 1 } = TRUE(),"d",2 > 1 = FALSE())'), [[true, true, true, false]]);
+});
+
+test('a relationship written from its one side is the same relationship', () => {
+  const tables = [
+    { name: 'D', columns: [{ name: 'k', type: 'int', key: true }, { name: 'g', type: 'string' }] },
+    { name: 'F', columns: [{ name: 'k', type: 'int' }, { name: 'v', type: 'int' }] },
+  ];
+  const sql = rel => createCompiler({ tables, relationships: [rel] }).compile('EVALUATE SUMMARIZECOLUMNS(D[g],"v",SUM(F[v]),"n",CALCULATE(COUNTROWS(D),F[v]>1))').sql;
+  assert.equal(sql({ from: { table: 'D', column: 'k' }, to: { table: 'F', column: 'k' }, fromCardinality: 'one', toCardinality: 'many' }),
+    sql({ from: { table: 'F', column: 'k' }, to: { table: 'D', column: 'k' } }));
+});

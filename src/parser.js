@@ -211,13 +211,16 @@ class Parser {
     if (this.isKw('NOT')) { this.i++; return { k: 'not', e: this.not(), pos }; }
     return this.cmp();
   }
+  // Comparisons and IN, read left to right: 1 < 2 = TRUE() is (1 < 2) = TRUE().
   cmp() {
-    const l = this.cat();
-    const op = ['==', '=', '<>', '<=', '>=', '<', '>'].find(o => this.isOp(o));
-    const pos = this.pos();
-    if (op) { this.i++; return { k: 'bin', op, l, r: this.cat(), pos }; }
-    if (this.eat('IN')) return { k: 'in', e: l, set: this.cat(), pos };
-    return l;
+    let l = this.cat();
+    for (;;) {
+      const op = ['==', '=', '<>', '<=', '>=', '<', '>'].find(o => this.isOp(o));
+      const pos = this.pos();
+      if (op) { this.i++; l = { k: 'bin', op, l, r: this.cat(), pos }; }
+      else if (this.eat('IN')) l = { k: 'in', e: l, set: this.cat(), pos };
+      else return l;
+    }
   }
   cat() { return this.chain(() => this.add(), ['&']); }
   add() { return this.chain(() => this.mul(), ['+', '-']); }

@@ -52,7 +52,7 @@ const between = (v, lo, hi) => and(ir.op('ge', v, lo), ir.op('le', v, hi));
 const MONTH_DAYS = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 function fiscalShift(ast) {
   if (!ast || ast.k === 'empty') return 0;
-  if (ast.k !== 'str') throw unsupported('a year-end date that is not a constant');
+  if (ast.k !== 'str') throw semantic('Only constant date value is allowed as a year end date argument');
   // "6/30", "6-30", "June 30", "Jun 30", or with a year (whose year is ignored): "2023-06-30", "6/30/2023".
   const v = ast.v.trim();
   const md = /^(\d{1,2})[/-](\d{1,2})(?:[/-]\d{2,4})?$/.exec(v), ymd = /^\d{4}-(\d{1,2})-(\d{1,2})$/.exec(v);

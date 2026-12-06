@@ -27,12 +27,12 @@
 //                  undefined: what the caller knows of a relationship's keys (read from its many
 //                  side to its one side), as the data holds them now. false: the many side holds
 //                  no key the one side lacks, a NULL or empty one included (checked by the
-//                  caller), so it gives no blank row and no test of its keys, and its foreign key
-//                  stands for the dimension's key; true: it holds one, so the blank row is there
-//                  with no test; undefined: tested in the SQL, as with no option. Not a
-//                  departure from DAX when it says what the data holds: a table with no orphan
-//                  key has no blank row in Power BI either. orphanCheck() writes the statement that
-//                  answers it for every relationship
+//                  caller), so its foreign key stands for the dimension's key and none of its
+//                  rows is a member the dimension lacks; true or undefined: it may hold one. It
+//                  does not decide a table's blank row, which is the model's (above): Direct
+//                  Lake has the row whatever the keys. Not a departure from DAX when it says what
+//                  the data holds. orphanCheck() writes the statement that answers it for every
+//                  relationship
 //   trailingSpaces ({ key, table, column }) => true: the text column holds a value past 32,764
 //                  characters, so it is read cut there, as Direct Lake reads it (its trailing
 //                  spaces kept, as Direct Lake keeps them): its value, length, filters and

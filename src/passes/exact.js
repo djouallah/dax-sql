@@ -3,8 +3,9 @@
 // sales against each customer's, to count those selling as much or more) may then differ in their
 // last digit, and a value fail to equal itself. A comparison whose two sides both read such sums
 // has them added exactly (as decimals, the same in any order: an aggregate's extra.exact, which
-// each dialect writes). One that compares a sum with a constant is left as it is.
-import { kids, scalarsOf } from './decorrelate.js';
+// each dialect writes). One that compares a sum with a constant is left as it is. The relation of
+// an EXISTS is read as any other (a table filter comparing two measures: DuckDB's plan keeps it).
+import { kids, scalarsOf, existsOf } from './decorrelate.js';
 
 const COMPARE = new Set(['eq', 'ne', 'lt', 'le', 'gt', 'ge', 'key']);
 const FLOAT = new Set(['sum', 'avg']);
@@ -17,6 +18,7 @@ export function exact(root) {
     if (seen.has(r)) return;
     seen.add(r);
     kids(r).forEach(index);
+    for (const x of scalarsOf(r)) existsOf(x).forEach(index);
     switch (r.k) {
       case 'aggregate':
         r.aggs.forEach(a => made.set(a.col, { agg: a }));
@@ -57,6 +59,7 @@ export function exact(root) {
     if (done.has(r)) return;
     done.add(r);
     kids(r).forEach(visit);
+    for (const x of scalarsOf(r)) existsOf(x).forEach(visit);
     if (r.k === 'shared') visit(r.def.rel);
     scalarsOf(r).forEach(mark);
     // A ranking (TOPN's ties, RANK's) compares the values it orders by: each of their sums exact.

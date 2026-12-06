@@ -18,7 +18,7 @@
 import { parseExpression, parseQuery } from './parser.js';
 import { DaxError, semantic, unsupported } from './errors.js';
 import { Ctx, EMPTY_CTX, narrow } from './context.js';
-import { isDateKey, Model, orphanHint } from './model.js';
+import { isDateKey, Model } from './model.js';
 import * as ir from './ir.js';
 import { dateLit, rowsTable } from './ir.js';
 import { SCALAR, TABLE, MODIFIERS, minArgs, maxArgs } from './functions/index.js';
@@ -32,6 +32,20 @@ const isNamed = (colName, table, name) => {
   return !!q && lc(q.table) === lc(table) && lc(q.name) === lc(name);
 };
 
+// A function the compiler has none of that DAX itself refuses where the query names it: Power
+// BI's rule (a SEMANTIC error), not a query that does not work yet. Null when it is no such name.
+const VISUAL_ONLY = new Set(['LOOKUP', 'LOOKUPWITHTOTALS', 'RANGE']);
+function refused(c, fn, env) {
+  if (fn === 'IGNORE' || fn === 'ROLLUPADDISSUBTOTAL') return semantic(`${fn} function can only be used in the SUMMARIZECOLUMNS function`);
+  if (VISUAL_ONLY.has(fn) && !env?.visual) return semantic(`${fn} can only be used in the expression of a visual calculation`);
+  if (fn === 'EXTERNALMEASURE') return semantic("Cannot find data source in function 'EXTERNALMEASURE': the model reads no remote model");
+  const level = c.model.def?.compatibilityLevel;
+  if ((fn === 'TEXTCONTAINS' || fn === 'TEXTSIMILARITY') && level != null && level < 1708)
+    return semantic(`Full-text search functions (TEXTCONTAINS, TEXTSIMILARITY) require model compatibility level 1708 or higher. The current model compatibility level is ${level}`);
+  // (Every INFO function Power BI has is a table of functions/info.js.)
+  if (fn.startsWith('INFO.')) return semantic(`Failed to resolve name '${fn}'. It is not a valid table, variable, or function name`);
+  return null;
+}
 
 export class Compiler {
   constructor(model, options = {}) {
@@ -484,11 +498,10 @@ export class Compiler {
   }
 
   // The relationships that give a table DAX's blank row: it is the one side of a relationship
-  // whose other side may hold keys it lacks (model.oneSides). None with blankRows false.
+  // whose other side may hold keys it lacks (model.oneSides).
   blankRowRels(table) {
-    if (this.options.blankRows === false || this.options.assumeIntegrity) return [];
-    this.hint ??= orphanHint(this.options);
-    return this.model.blankCapable(table, this.hint) ? this.model.oneSides(table) : [];
+    if (this.options.assumeIntegrity) return [];
+    return this.model.blankCapable(table) ? this.model.oneSides(table) : [];
   }
 
   // Context transition: each row context becomes filters on its columns.
@@ -630,7 +643,7 @@ export class Compiler {
     if (f) { enough(ast); return f(this, ast.args, env, ast); }
     if (TABLE.has(ast.fn)) return this.single(this.table(ast, env));
     if (MODIFIERS.has(ast.fn)) throw semantic(`${ast.fn} can only be a filter argument of CALCULATE or CALCULATETABLE`);
-    throw unsupported(`function ${ast.fn}`);
+    throw refused(this, ast.fn, env) ?? unsupported(`function ${ast.fn}`);
   }
 
   // A table where a value is expected: its one value (blank when it has no row).
@@ -716,7 +729,7 @@ export class Compiler {
         if (!f) {
           if (SCALAR.has(ast.fn)) throw semantic(`${ast.fn} returns a value, not a table`);
           if (MODIFIERS.has(ast.fn)) throw semantic(`${ast.fn} can only be a filter argument of CALCULATE`);
-          throw unsupported(`function ${ast.fn}`);
+          throw refused(this, ast.fn, env) ?? unsupported(`function ${ast.fn}`);
         }
         enough(ast);
         return f(this, ast.args, env, ast);

@@ -1,0 +1,2 @@
+// note: Budget under a table filter on Sales (2023's yellow sales), as a CALCULATE argument rather than SUMMARIZE's cluster: category and month as pairs or each alone
+EVALUATE ROW("nb", CALCULATE(COUNTROWS('Budget'), FILTER('Sales', RELATED('Date'[Year]) = 2023 && RELATED('Product'[Color]) = "Yellow")), "rows", CALCULATE(CONCATENATEX('Budget', 'Budget'[CategoryKey] & "-" & 'Budget'[YearMonth], ",", 'Budget'[CategoryKey], ASC, 'Budget'[YearMonth], ASC), FILTER('Sales', RELATED('Date'[Year]) = 2023 && RELATED('Product'[Color]) = "Yellow")))

@@ -1,0 +1,2 @@
+// note: SUMMARIZE's cluster (Sales by year and color) on Budget: COUNTROWS with CALCULATE, through each category, through each month, and the category-month pairs the cluster's own Sales rows have
+EVALUATE SUMMARIZE('Sales', 'Date'[Year], 'Product'[Color], "nb", COUNTROWS('Budget'), "nbc", CALCULATE(COUNTROWS('Budget')), "bycat", SUMX(VALUES('Category'[CategoryKey]), CALCULATE(COUNTROWS('Budget'))), "byym", SUMX(VALUES('Date'[YearMonth]), CALCULATE(COUNTROWS('Budget'))), "pairs", COUNTROWS(SUMMARIZE('Sales', 'Category'[CategoryKey], 'Date'[YearMonth])))

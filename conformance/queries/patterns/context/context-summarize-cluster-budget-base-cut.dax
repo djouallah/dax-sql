@@ -1,0 +1,2 @@
+// note: SUMMARIZE's cluster (Sales by year and color) on Budget as in -budget-rows, over a base table cut to 2023's yellow sales: whether Budget's rows come from the base table or from the group
+EVALUATE SUMMARIZE(FILTER('Sales', RELATED('Date'[Year]) = 2023 && RELATED('Product'[Color]) = "Yellow"), 'Date'[Year], 'Product'[Color], "nb", COUNTROWS('Budget'), "rows", CONCATENATEX('Budget', 'Budget'[CategoryKey] & "-" & 'Budget'[YearMonth], ",", 'Budget'[CategoryKey], ASC, 'Budget'[YearMonth], ASC))

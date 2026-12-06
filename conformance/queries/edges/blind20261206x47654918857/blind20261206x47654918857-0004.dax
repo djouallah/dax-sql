@@ -1,0 +1,3 @@
+// expect: error
+// note: a random query (conformance/tools/fuzz.mjs edges 100 410278623 blind20261206x47654918857, number 4)
+EVALUATE SUMMARIZE('Target', 'Product'[Product], "m0", SUM('Target'[Target]), "m1", VAR v = COALESCE(DISTINCTCOUNT('Store'[Store]), 0) RETURN v * 2 + [Lines])

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 410278623 blind20261206x47654918857, number 84)
+EVALUATE SUMMARIZECOLUMNS(KEEPFILTERS(TREATAS({ "Road Bike" }, 'Product'[Name])), "m0", [Sales Amount], "m1", ROUND(COUNTROWS('Returns'), 2))

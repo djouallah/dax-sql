@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 410278623 blind20261206x47654918857, number 11)
+// roles: Bikes
+EVALUATE SUMMARIZECOLUMNS('Time Intelligence'[Time Intelligence], "m0", SWITCH(TRUE(), DISTINCTCOUNT('Product'[Product]) > 1000, MAX('Sales'[Quantity]), DIVIDE(MAX('Sales'[Quantity]), SUM('Sales'[Quantity])) < 10, [Segment Customer Sales Fixed], IF(AND(MAX('Sales'[Quantity]) > 10, NOT(ISBLANK([Sales Fiscal PY Manual]))), [Inventory Avg Month End], AVERAGE('Sales'[Quantity]))))

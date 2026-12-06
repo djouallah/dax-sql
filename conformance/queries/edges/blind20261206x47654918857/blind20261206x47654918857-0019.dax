@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 410278623 blind20261206x47654918857, number 19)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Product'[Color], "m0", IF(OR(ABS(MAX('Sales'[Discount])) > 1, NOT(ISBLANK(COUNTROWS('Store')))), DIVIDE([Lines], CALCULATE([Quantity Or Zero], ALL('Customer'[Segment]))), DIVIDE([Margin], MIN('Target'[Target])))), NOT('Date'[Month] IN { 6 }))

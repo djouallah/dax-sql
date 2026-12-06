@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 410278623 blind20261206x47654918857, number 16)
+EVALUATE SUMMARIZECOLUMNS('Product'[Product], FILTER(VALUES('Date'[Quarter]), 'Date'[Quarter] IN { -1, 2 }), "m0", [Order Lines], "m1", IF(ISINSCOPE('Date'[Month]), ABS([Margin %]), CALCULATE(MAX('Budget'[Budget]), ALLSELECTED('Date'[Quarter]))))

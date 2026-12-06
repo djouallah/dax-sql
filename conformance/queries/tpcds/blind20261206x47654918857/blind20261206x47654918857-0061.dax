@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 61)
+EVALUATE SUMMARIZECOLUMNS('store'[s_store_name], "m0", COUNTROWS('item'), "m1", MAX([Store Profit % by Item Category], ROUND(AVERAGE('catalog_sales'[cs_quantity]), 0)))

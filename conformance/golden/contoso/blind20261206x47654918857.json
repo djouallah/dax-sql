@@ -1,0 +1,4383 @@
+{
+ "blind20261206x47654918857-0001": {
+  "hash": "223c3083b7780c7fb1f15962cd8f7c7a69322f55",
+  "columns": [
+   "Time Calc[Time Calc]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Current",
+    6
+   ],
+   [
+    "YTD",
+    6
+   ],
+   [
+    "PY",
+    6
+   ],
+   [
+    "YOY",
+    6
+   ],
+   [
+    "Name",
+    6
+   ],
+   [
+    "Tenfold",
+    6
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0002": {
+  "hash": "e371345cc7e3df44536a7ca0d3b376467b192025",
+  "columns": [
+   "Product[Price]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    1000.0,
+    5
+   ],
+   [
+    20.0,
+    5
+   ],
+   [
+    50.0,
+    5
+   ],
+   [
+    60.0,
+    5
+   ],
+   [
+    800.0,
+    5
+   ],
+   [
+    null,
+    5
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0003": {
+  "hash": "a27b734e999fd712c28d266a390e51845d155153",
+  "columns": [
+   "[m0]"
+  ],
+  "rows": [
+   [
+    6130.0
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0004": {
+  "hash": "8e57bbbb39a4b46444487255858a59eb9869c867",
+  "columns": [
+   "Product[Name]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    "Cap",
+    2,
+    6132.0
+   ],
+   [
+    "Jersey",
+    1,
+    6132.0
+   ],
+   [
+    "Mountain Bike",
+    1,
+    6132.0
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0005": {
+  "hash": "b02d53ee3a1f90a1cc26d64f4ef28d6810f7d201",
+  "columns": [
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    2,
+    null,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0006": {
+  "hash": "dc225abf0065b107db7a910c7d0ac33346177009",
+  "columns": [
+   "Date[Year]",
+   "Customer[Customer]",
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    2023,
+    "Alice",
+    2,
+    null,
+    1
+   ],
+   [
+    2023,
+    "Bob",
+    1,
+    null,
+    1
+   ],
+   [
+    2023,
+    "Chloe",
+    3,
+    null,
+    1
+   ],
+   [
+    2024,
+    "Alice",
+    5,
+    null,
+    1
+   ],
+   [
+    2024,
+    "Bob",
+    1,
+    null,
+    1
+   ],
+   [
+    2024,
+    "Erin",
+    1,
+    null,
+    1
+   ],
+   [
+    2024,
+    "Chloe",
+    4,
+    null,
+    1
+   ],
+   [
+    null,
+    "Alice",
+    null,
+    null,
+    1
+   ],
+   [
+    null,
+    "Bob",
+    null,
+    null,
+    1
+   ],
+   [
+    2023,
+    "Dan",
+    null,
+    null,
+    1
+   ],
+   [
+    2024,
+    "Dan",
+    null,
+    null,
+    1
+   ],
+   [
+    null,
+    "Dan",
+    null,
+    null,
+    1
+   ],
+   [
+    2023,
+    "Erin",
+    null,
+    null,
+    1
+   ],
+   [
+    null,
+    "Erin",
+    null,
+    null,
+    1
+   ],
+   [
+    null,
+    "Chloe",
+    null,
+    null,
+    1
+   ],
+   [
+    2023,
+    null,
+    null,
+    null,
+    0
+   ],
+   [
+    2024,
+    null,
+    null,
+    null,
+    0
+   ],
+   [
+    null,
+    null,
+    null,
+    null,
+    0
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0007": {
+  "hash": "66348e8da63c1c7eca88de72a7e1c66877c62111",
+  "columns": [
+   "Time Calc[Time Calc]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Current",
+    3
+   ],
+   [
+    "YTD",
+    3
+   ],
+   [
+    "PY",
+    3
+   ],
+   [
+    "YOY",
+    3
+   ],
+   [
+    "Name",
+    3
+   ],
+   [
+    "Tenfold",
+    3
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0008": {
+  "hash": "9c005616990926b2a50033794c35c71e77690062",
+  "columns": [
+   "Customer[Customer]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    null
+   ],
+   [
+    "Bob",
+    null
+   ],
+   [
+    "Dan",
+    null
+   ],
+   [
+    "Erin",
+    null
+   ],
+   [
+    "Chloe",
+    null
+   ],
+   [
+    null,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0009": {
+  "hash": "a74546b82c1f56fbd91ec67c50a2e2544f77c97d",
+  "columns": [
+   "Date[Year]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    2023,
+    1,
+    2
+   ],
+   [
+    2024,
+    1,
+    4
+   ],
+   [
+    null,
+    1,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0010": {
+  "hash": "6b91786775646b7e0bf1d86e1eb321e205d46e75",
+  "columns": [
+   "Date[Month]",
+   "Date[Quarter]",
+   "Product[Price]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    12,
+    4,
+    50.0,
+    50.0,
+    50.0
+   ],
+   [
+    1,
+    1,
+    1000.0,
+    1000.0,
+    3000.0
+   ],
+   [
+    2,
+    1,
+    20.0,
+    100.0,
+    100.0
+   ],
+   [
+    2,
+    1,
+    50.0,
+    100.0,
+    300.0
+   ],
+   [
+    2,
+    1,
+    800.0,
+    800.0,
+    800.0
+   ],
+   [
+    3,
+    1,
+    800.0,
+    800.0,
+    800.0
+   ],
+   [
+    6,
+    2,
+    1000.0,
+    1000.0,
+    1000.0
+   ],
+   [
+    6,
+    2,
+    20.0,
+    60.0,
+    60.0
+   ],
+   [
+    7,
+    3,
+    20.0,
+    20.0,
+    20.0
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0011": {
+  "hash": "a0725630300a2cbd01fd500914ef20b1c14197c9",
+  "columns": [
+   "Time Calc[Time Calc]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Current",
+    11
+   ],
+   [
+    "YTD",
+    7
+   ],
+   [
+    "PY",
+    4
+   ],
+   [
+    "YOY",
+    7
+   ],
+   [
+    "Name",
+    "Quantity"
+   ],
+   [
+    "Tenfold",
+    43500.0
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0012": {
+  "hash": "3ccfef32f5c980f9529e228c863965a774f6a405",
+  "columns": [
+   "Scale[Scale]",
+   "Product[Price]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "x2",
+    1000.0,
+    39
+   ],
+   [
+    "plus1",
+    1000.0,
+    39
+   ],
+   [
+    "x2",
+    20.0,
+    39
+   ],
+   [
+    "plus1",
+    20.0,
+    39
+   ],
+   [
+    "x2",
+    50.0,
+    39
+   ],
+   [
+    "plus1",
+    50.0,
+    39
+   ],
+   [
+    "x2",
+    60.0,
+    39
+   ],
+   [
+    "plus1",
+    60.0,
+    39
+   ],
+   [
+    "x2",
+    800.0,
+    39
+   ],
+   [
+    "plus1",
+    800.0,
+    39
+   ],
+   [
+    "x2",
+    null,
+    39
+   ],
+   [
+    "plus1",
+    null,
+    39
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0013": {
+  "hash": "6f873e36f0ae4563a955fcc4fd94bc518c789152",
+  "columns": [
+   "Product[Color]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Black",
+    22
+   ],
+   [
+    null,
+    22
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0014": {
+  "hash": "498f6029c204b5195b6ad805075e53672751710f",
+  "columns": [
+   "Category[Category]",
+   "Product[Price]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Bikes",
+    1000.0,
+    3
+   ],
+   [
+    "Clothing",
+    1000.0,
+    3
+   ],
+   [
+    "Accessories",
+    1000.0,
+    3
+   ],
+   [
+    null,
+    1000.0,
+    3
+   ],
+   [
+    "Bikes",
+    20.0,
+    3
+   ],
+   [
+    "Clothing",
+    20.0,
+    3
+   ],
+   [
+    "Accessories",
+    20.0,
+    3
+   ],
+   [
+    null,
+    20.0,
+    3
+   ],
+   [
+    "Bikes",
+    50.0,
+    3
+   ],
+   [
+    "Clothing",
+    50.0,
+    3
+   ],
+   [
+    "Accessories",
+    50.0,
+    3
+   ],
+   [
+    null,
+    50.0,
+    3
+   ],
+   [
+    "Bikes",
+    60.0,
+    0
+   ],
+   [
+    "Clothing",
+    60.0,
+    0
+   ],
+   [
+    "Accessories",
+    60.0,
+    0
+   ],
+   [
+    null,
+    60.0,
+    0
+   ],
+   [
+    "Bikes",
+    800.0,
+    2
+   ],
+   [
+    "Clothing",
+    800.0,
+    2
+   ],
+   [
+    "Accessories",
+    800.0,
+    2
+   ],
+   [
+    null,
+    800.0,
+    2
+   ],
+   [
+    "Bikes",
+    null,
+    0
+   ],
+   [
+    "Clothing",
+    null,
+    0
+   ],
+   [
+    "Accessories",
+    null,
+    0
+   ],
+   [
+    null,
+    null,
+    0
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0015": {
+  "hash": "fc814f49dc6b3bd186283508ab29a74e802a0e48",
+  "columns": [
+   "Customer[City]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Paris",
+    18
+   ],
+   [
+    "Rome",
+    1
+   ],
+   [
+    "London",
+    3
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0016": {
+  "hash": "e6dffffeeaf51a9ab96ac96cc4e545f2b3cc068e",
+  "columns": [
+   "Product[Name]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    "Cap",
+    60.0,
+    null
+   ],
+   [
+    "Jersey",
+    150.0,
+    1
+   ],
+   [
+    "Road Bike",
+    1000.0,
+    null
+   ],
+   [
+    "Mountain Bike",
+    800.0,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0017": {
+  "hash": "a739bd6031b4e416a2048e8c860ee0683cf29f23",
+  "columns": [
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    15,
+    3100.0,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0018": {
+  "hash": "053b15d526a9f9ae6bd207b9325bd1b7bfa77d34",
+  "columns": [
+   "Date[Year]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    2023,
+    null
+   ],
+   [
+    2024,
+    null
+   ],
+   [
+    null,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0019": {
+  "hash": "0f54e2c36d17fadc415701dc3bbd15f068015ebe",
+  "columns": [
+   "Product[Color]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Red",
+    2043.3333
+   ],
+   [
+    "Blue",
+    3065.0
+   ],
+   [
+    "Black",
+    3065.0
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0020": {
+  "hash": "181f38d13a5d0e1564211083080e4b2ee1d9d8a6",
+  "columns": [
+   "Date[Month]",
+   "Customer[City]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    1,
+    "Paris",
+    2
+   ],
+   [
+    2,
+    "Paris",
+    5
+   ],
+   [
+    6,
+    "Paris",
+    3
+   ],
+   [
+    3,
+    "Paris",
+    1
+   ],
+   [
+    7,
+    "Rome",
+    1
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0021": {
+  "hash": "db490abc54efd8f1476abf7d5d25660b7db68d4e",
+  "columns": [
+   "Product[Color]",
+   "Customer[City]",
+   "Customer[Customer]",
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    "Red",
+    "Berlin",
+    "Dan",
+    1,
+    1,
+    2
+   ],
+   [
+    "Red",
+    "Paris",
+    "Alice",
+    1,
+    1,
+    2
+   ],
+   [
+    "Red",
+    "Paris",
+    "Chloe",
+    1,
+    1,
+    2
+   ],
+   [
+    "Red",
+    "Rome",
+    "Erin",
+    1,
+    1,
+    2
+   ],
+   [
+    "Red",
+    "London",
+    "Bob",
+    1,
+    1,
+    2
+   ],
+   [
+    "Red",
+    null,
+    null,
+    1,
+    1,
+    2
+   ],
+   [
+    "Blue",
+    "Berlin",
+    "Dan",
+    1,
+    1,
+    1
+   ],
+   [
+    "Blue",
+    "Paris",
+    "Alice",
+    1,
+    1,
+    1
+   ],
+   [
+    "Blue",
+    "Paris",
+    "Chloe",
+    1,
+    1,
+    1
+   ],
+   [
+    "Blue",
+    "Rome",
+    "Erin",
+    1,
+    1,
+    1
+   ],
+   [
+    "Blue",
+    "London",
+    "Bob",
+    1,
+    1,
+    1
+   ],
+   [
+    "Blue",
+    null,
+    null,
+    1,
+    1,
+    1
+   ],
+   [
+    "Black",
+    "Berlin",
+    "Dan",
+    1,
+    1,
+    2
+   ],
+   [
+    "Black",
+    "Paris",
+    "Alice",
+    1,
+    1,
+    2
+   ],
+   [
+    "Black",
+    "Paris",
+    "Chloe",
+    1,
+    1,
+    2
+   ],
+   [
+    "Black",
+    "Rome",
+    "Erin",
+    1,
+    1,
+    2
+   ],
+   [
+    "Black",
+    "London",
+    "Bob",
+    1,
+    1,
+    2
+   ],
+   [
+    "Black",
+    null,
+    null,
+    1,
+    1,
+    2
+   ],
+   [
+    null,
+    "Berlin",
+    "Dan",
+    null,
+    1,
+    null
+   ],
+   [
+    null,
+    "Paris",
+    "Alice",
+    null,
+    1,
+    null
+   ],
+   [
+    null,
+    "Paris",
+    "Chloe",
+    null,
+    1,
+    null
+   ],
+   [
+    null,
+    "Rome",
+    "Erin",
+    null,
+    1,
+    null
+   ],
+   [
+    null,
+    "London",
+    "Bob",
+    null,
+    1,
+    null
+   ],
+   [
+    null,
+    null,
+    null,
+    null,
+    1,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0022": {
+  "hash": "70eb1a353b4693bef417c2b5866c78b5fa91b75f",
+  "columns": [
+   "Date[Month]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    6,
+    2
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    2,
+    4
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0023": {
+  "hash": "8c96319cec9f2265cfe5ed072654cf118aa95850",
+  "columns": [
+   "Customer[Customer]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    20.25
+   ],
+   [
+    "Chloe",
+    20.25
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0024": {
+  "hash": "7f38e1aeb0c325b3d94688586a6b02687f0e236a",
+  "columns": [
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    1,
+    22,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0025": {
+  "hash": "c19ed645aaff1fd956bb7d908cc84325d194a02c",
+  "columns": [
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    null,
+    5
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0026": {
+  "hash": "d66659cbfa13d926d321b6a7797247ea38232792",
+  "columns": [
+   "Date[Month]",
+   "Date[Quarter]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    12,
+    4,
+    4
+   ],
+   [
+    10,
+    4,
+    4
+   ],
+   [
+    11,
+    4,
+    4
+   ],
+   [
+    8,
+    3,
+    4
+   ],
+   [
+    9,
+    3,
+    4
+   ],
+   [
+    7,
+    3,
+    4
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0027": {
+  "hash": "db430addfcbbd2b43b6bb7d8949015f2cec4b1f8",
+  "columns": [
+   "Date[Year]",
+   "Customer[City]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    2023,
+    "Berlin",
+    35.0,
+    null
+   ],
+   [
+    2024,
+    "Berlin",
+    35.0,
+    null
+   ],
+   [
+    null,
+    "Berlin",
+    35.0,
+    null
+   ],
+   [
+    2023,
+    "Paris",
+    35.0,
+    160.0
+   ],
+   [
+    2024,
+    "Paris",
+    35.0,
+    300.0
+   ],
+   [
+    null,
+    "Paris",
+    35.0,
+    null
+   ],
+   [
+    2023,
+    "Rome",
+    35.0,
+    null
+   ],
+   [
+    2024,
+    "Rome",
+    35.0,
+    20.0
+   ],
+   [
+    null,
+    "Rome",
+    35.0,
+    null
+   ],
+   [
+    2023,
+    "London",
+    35.0,
+    50.0
+   ],
+   [
+    2024,
+    "London",
+    35.0,
+    null
+   ],
+   [
+    null,
+    "London",
+    35.0,
+    null
+   ],
+   [
+    2023,
+    null,
+    35.0,
+    null
+   ],
+   [
+    2024,
+    null,
+    35.0,
+    null
+   ],
+   [
+    null,
+    null,
+    35.0,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0028": {
+  "hash": "d886e1b15913c7723fa3b8da4b837725e21a5311",
+  "columns": [
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    22,
+    12
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0029": {
+  "hash": "4f787923b3f6efc31d7fe68ce12e1feedeecea6d",
+  "columns": [
+   "Date[Quarter]",
+   "Product[Name]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    1,
+    "Road Bike",
+    7000.0
+   ],
+   [
+    1,
+    "Jersey",
+    5200.0
+   ],
+   [
+    1,
+    "Mountain Bike",
+    7800.0
+   ],
+   [
+    2,
+    "Cap",
+    5060.0
+   ],
+   [
+    4,
+    "Jersey",
+    2050.0
+   ],
+   [
+    1,
+    "Cap",
+    5100.0
+   ],
+   [
+    2,
+    "Road Bike",
+    3000.0
+   ],
+   [
+    3,
+    "Cap",
+    1020.0
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0030": {
+  "hash": "40c528bdc3fbe14097b4c205a73c93afa3358aae",
+  "columns": [
+   "Date[Year]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    2023,
+    1,
+    null
+   ],
+   [
+    2024,
+    3,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0031": {
+  "hash": "f8960d92d3f3ccd374ca40591ff101ac95a73967",
+  "columns": [
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    12263.0,
+    4,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0032": {
+  "hash": "4d387b6bdfa4e18b56bba9f03469d81d6ac728d8",
+  "columns": [
+   "Category[Category]",
+   "Date[Quarter]",
+   "Product[Name]",
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    "Clothing",
+    2,
+    "Cap",
+    6000.0,
+    1,
+    3
+   ],
+   [
+    "Clothing",
+    1,
+    "Cap",
+    null,
+    1,
+    5
+   ],
+   [
+    "Clothing",
+    3,
+    "Cap",
+    null,
+    1,
+    1
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0033": {
+  "hash": "efdfc41ad82945754d2a27b518ea1887ca39b748",
+  "columns": [
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    null,
+    1
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0034": {
+  "hash": "091a082d66968d0ec9c45178a06b74351da50904",
+  "columns": [
+   "[m0]"
+  ],
+  "rows": [
+   [
+    27
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0035": {
+  "hash": "90b213e33d52374a72cc0829531248be420732c9",
+  "columns": [
+   "Customer[City]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "London",
+    1
+   ],
+   [
+    "Berlin",
+    1
+   ],
+   [
+    null,
+    1
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0036": {
+  "hash": "d2fbf3dc9fd64cf7af8e509437fc7f816537025c",
+  "columns": [
+   "Category[Category]",
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    "Bikes",
+    1.0,
+    6,
+    800.0
+   ],
+   [
+    "Clothing",
+    2.0,
+    16,
+    20.0
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0037": {
+  "hash": "c6c92c99b353ab15d0c371f6052efadc1dd014a9",
+  "columns": [
+   "Product[Price]",
+   "[m0]"
+  ],
+  "rows": []
+ },
+ "blind20261206x47654918857-0038": {
+  "hash": "cee0fb91a4fd2d70ae9a01b3b0f21a68df895be5",
+  "columns": [
+   "[m0]"
+  ],
+  "rows": [
+   [
+    2
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0039": {
+  "hash": "bb57c98a76f399c87783db077f954e0e404128ec",
+  "columns": [
+   "Date[Year]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    2023,
+    2
+   ],
+   [
+    2024,
+    4
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0040": {
+  "hash": "4a8c35f6a7bf408be7d9354650f978595e3e48b8",
+  "columns": [
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    4,
+    null,
+    278.6364
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0041": {
+  "hash": "9cb7741d9d5c4cd5b050c5ff2422e45aa3374c78",
+  "columns": [
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    1.779499728113105,
+    2,
+    12
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0042": {
+  "hash": "2be9c742201557fd57e381163aa9e5a80214e37c",
+  "columns": [
+   "Customer[Customer]",
+   "Product[Color]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    "Red",
+    1,
+    1
+   ],
+   [
+    "Bob",
+    "Red",
+    1,
+    1
+   ],
+   [
+    "Dan",
+    "Red",
+    1,
+    1
+   ],
+   [
+    "Erin",
+    "Red",
+    1,
+    1
+   ],
+   [
+    "Chloe",
+    "Red",
+    1,
+    1
+   ],
+   [
+    null,
+    "Red",
+    1,
+    1
+   ],
+   [
+    "Alice",
+    "Blue",
+    1,
+    2
+   ],
+   [
+    "Bob",
+    "Blue",
+    1,
+    2
+   ],
+   [
+    "Dan",
+    "Blue",
+    1,
+    2
+   ],
+   [
+    "Erin",
+    "Blue",
+    1,
+    2
+   ],
+   [
+    "Chloe",
+    "Blue",
+    1,
+    2
+   ],
+   [
+    null,
+    "Blue",
+    1,
+    2
+   ],
+   [
+    "Alice",
+    "Black",
+    1,
+    1
+   ],
+   [
+    "Bob",
+    "Black",
+    1,
+    1
+   ],
+   [
+    "Dan",
+    "Black",
+    1,
+    1
+   ],
+   [
+    "Erin",
+    "Black",
+    1,
+    1
+   ],
+   [
+    "Chloe",
+    "Black",
+    1,
+    1
+   ],
+   [
+    null,
+    "Black",
+    1,
+    1
+   ],
+   [
+    "Alice",
+    null,
+    1,
+    null
+   ],
+   [
+    "Bob",
+    null,
+    1,
+    null
+   ],
+   [
+    "Dan",
+    null,
+    1,
+    null
+   ],
+   [
+    "Erin",
+    null,
+    1,
+    null
+   ],
+   [
+    "Chloe",
+    null,
+    1,
+    null
+   ],
+   [
+    null,
+    null,
+    1,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0043": {
+  "hash": "502ccd9d0321ec9c0f39e0b6c7d8aa0a0e0585f5",
+  "columns": [
+   "Date[Quarter]",
+   "Product[Color]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    4,
+    "Red",
+    null
+   ],
+   [
+    1,
+    "Red",
+    3350.0
+   ],
+   [
+    2,
+    "Red",
+    null
+   ],
+   [
+    3,
+    "Red",
+    1000.0
+   ],
+   [
+    null,
+    "Red",
+    null
+   ],
+   [
+    4,
+    "Blue",
+    null
+   ],
+   [
+    1,
+    "Blue",
+    100.0
+   ],
+   [
+    2,
+    "Blue",
+    60.0
+   ],
+   [
+    3,
+    "Blue",
+    20.0
+   ],
+   [
+    null,
+    "Blue",
+    null
+   ],
+   [
+    4,
+    "Black",
+    null
+   ],
+   [
+    1,
+    "Black",
+    1600.0
+   ],
+   [
+    2,
+    "Black",
+    null
+   ],
+   [
+    3,
+    "Black",
+    null
+   ],
+   [
+    null,
+    "Black",
+    null
+   ],
+   [
+    4,
+    null,
+    null
+   ],
+   [
+    1,
+    null,
+    null
+   ],
+   [
+    2,
+    null,
+    null
+   ],
+   [
+    3,
+    null,
+    null
+   ],
+   [
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0044": {
+  "hash": "a84dfd6485b31a3e74176161902fd89d7d58d429",
+  "columns": [
+   "Customer[City]",
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": []
+ },
+ "blind20261206x47654918857-0045": {
+  "hash": "f4a3ee65a13231f3d4347e9fcd29489b7158c766",
+  "columns": [
+   "Customer[Customer]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Erin",
+    20.0
+   ],
+   [
+    "Bob",
+    1000.0
+   ],
+   [
+    "Alice",
+    900.0
+   ],
+   [
+    "Chloe",
+    2200.0
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0046": {
+  "hash": "86b48022a6cded7e035d766eecc1bdab71a74798",
+  "columns": [
+   "Product[Price]",
+   "Product[Color]",
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    1000.0,
+    "Red",
+    3000.0,
+    null,
+    null
+   ],
+   [
+    20.0,
+    "Blue",
+    120.0,
+    2,
+    null
+   ],
+   [
+    50.0,
+    "Red",
+    200.0,
+    1,
+    null
+   ],
+   [
+    800.0,
+    "Black",
+    800.0,
+    1,
+    1
+   ],
+   [
+    60.0,
+    "Black",
+    null,
+    null,
+    1
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0047": {
+  "hash": "380be936f68f94d703b26c39942c129f51dc6c12",
+  "columns": [
+   "[m0]"
+  ],
+  "rows": [
+   [
+    4350.0
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0048": {
+  "hash": "395f943cf8b0adc0fb81bb3ce8b7f03311d3facf",
+  "columns": [
+   "Date[Quarter]",
+   "Product[Color]",
+   "Date[Month]",
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    4,
+    "Red",
+    12,
+    200.0,
+    5000,
+    1
+   ],
+   [
+    4,
+    "Red",
+    10,
+    200.0,
+    5000,
+    1
+   ],
+   [
+    4,
+    "Red",
+    11,
+    200.0,
+    5000,
+    1
+   ],
+   [
+    1,
+    "Red",
+    1,
+    200.0,
+    5000,
+    1
+   ],
+   [
+    1,
+    "Red",
+    2,
+    200.0,
+    5000,
+    1
+   ],
+   [
+    1,
+    "Red",
+    3,
+    200.0,
+    5000,
+    1
+   ],
+   [
+    2,
+    "Red",
+    4,
+    200.0,
+    5000,
+    1
+   ],
+   [
+    2,
+    "Red",
+    5,
+    200.0,
+    5000,
+    1
+   ],
+   [
+    2,
+    "Red",
+    6,
+    200.0,
+    5000,
+    1
+   ],
+   [
+    3,
+    "Red",
+    8,
+    200.0,
+    5000,
+    1
+   ],
+   [
+    3,
+    "Red",
+    9,
+    200.0,
+    5000,
+    1
+   ],
+   [
+    3,
+    "Red",
+    7,
+    200.0,
+    5000,
+    1
+   ],
+   [
+    null,
+    "Red",
+    null,
+    200.0,
+    5000,
+    1
+   ],
+   [
+    4,
+    "Blue",
+    12,
+    null,
+    5000,
+    2
+   ],
+   [
+    4,
+    "Blue",
+    10,
+    null,
+    5000,
+    2
+   ],
+   [
+    4,
+    "Blue",
+    11,
+    null,
+    5000,
+    2
+   ],
+   [
+    1,
+    "Blue",
+    1,
+    null,
+    5000,
+    2
+   ],
+   [
+    1,
+    "Blue",
+    2,
+    null,
+    5000,
+    2
+   ],
+   [
+    1,
+    "Blue",
+    3,
+    null,
+    5000,
+    2
+   ],
+   [
+    2,
+    "Blue",
+    4,
+    null,
+    5000,
+    2
+   ],
+   [
+    2,
+    "Blue",
+    5,
+    null,
+    5000,
+    2
+   ],
+   [
+    2,
+    "Blue",
+    6,
+    null,
+    5000,
+    2
+   ],
+   [
+    3,
+    "Blue",
+    8,
+    null,
+    5000,
+    2
+   ],
+   [
+    3,
+    "Blue",
+    9,
+    null,
+    5000,
+    2
+   ],
+   [
+    3,
+    "Blue",
+    7,
+    null,
+    5000,
+    2
+   ],
+   [
+    null,
+    "Blue",
+    null,
+    null,
+    5000,
+    2
+   ],
+   [
+    4,
+    "Black",
+    12,
+    null,
+    5000,
+    1
+   ],
+   [
+    4,
+    "Black",
+    10,
+    null,
+    5000,
+    1
+   ],
+   [
+    4,
+    "Black",
+    11,
+    null,
+    5000,
+    1
+   ],
+   [
+    1,
+    "Black",
+    1,
+    null,
+    5000,
+    1
+   ],
+   [
+    1,
+    "Black",
+    2,
+    null,
+    5000,
+    1
+   ],
+   [
+    1,
+    "Black",
+    3,
+    null,
+    5000,
+    1
+   ],
+   [
+    2,
+    "Black",
+    4,
+    null,
+    5000,
+    1
+   ],
+   [
+    2,
+    "Black",
+    5,
+    null,
+    5000,
+    1
+   ],
+   [
+    2,
+    "Black",
+    6,
+    null,
+    5000,
+    1
+   ],
+   [
+    3,
+    "Black",
+    8,
+    null,
+    5000,
+    1
+   ],
+   [
+    3,
+    "Black",
+    9,
+    null,
+    5000,
+    1
+   ],
+   [
+    3,
+    "Black",
+    7,
+    null,
+    5000,
+    1
+   ],
+   [
+    null,
+    "Black",
+    null,
+    null,
+    5000,
+    1
+   ],
+   [
+    4,
+    null,
+    12,
+    null,
+    5000,
+    null
+   ],
+   [
+    4,
+    null,
+    10,
+    null,
+    5000,
+    null
+   ],
+   [
+    4,
+    null,
+    11,
+    null,
+    5000,
+    null
+   ],
+   [
+    1,
+    null,
+    1,
+    null,
+    5000,
+    null
+   ],
+   [
+    1,
+    null,
+    2,
+    null,
+    5000,
+    null
+   ],
+   [
+    1,
+    null,
+    3,
+    null,
+    5000,
+    null
+   ],
+   [
+    2,
+    null,
+    4,
+    null,
+    5000,
+    null
+   ],
+   [
+    2,
+    null,
+    5,
+    null,
+    5000,
+    null
+   ],
+   [
+    2,
+    null,
+    6,
+    null,
+    5000,
+    null
+   ],
+   [
+    3,
+    null,
+    8,
+    null,
+    5000,
+    null
+   ],
+   [
+    3,
+    null,
+    9,
+    null,
+    5000,
+    null
+   ],
+   [
+    3,
+    null,
+    7,
+    null,
+    5000,
+    null
+   ],
+   [
+    null,
+    null,
+    null,
+    null,
+    5000,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0049": {
+  "hash": "0b428d5f0b8a49620a96904507e7b5610a49f81b",
+  "columns": [
+   "Customer[Customer]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Bob",
+    525.0
+   ],
+   [
+    "Chloe",
+    525.0
+   ],
+   [
+    "Alice",
+    2
+   ],
+   [
+    "Dan",
+    2
+   ],
+   [
+    "Erin",
+    2
+   ],
+   [
+    null,
+    2
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0050": {
+  "hash": "1af394675ae8187b82b599cbecc61be4cf90ff14",
+  "columns": [
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    6132.0,
+    11,
+    1
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0051": {
+  "hash": "58ed6e1dada0c75a23039e373694f4411412183c",
+  "columns": [
+   "Product[Name]",
+   "[m0]"
+  ],
+  "rows": []
+ },
+ "blind20261206x47654918857-0052": {
+  "hash": "0e3a5d6864572d199ec9102c6c396fa3d43e75a0",
+  "columns": [
+   "Time Calc[Time Calc]",
+   "[m0]"
+  ],
+  "rows": []
+ },
+ "blind20261206x47654918857-0053": {
+  "hash": "54221946bdc3c42db4dff9c130bc3e2a892c654d",
+  "columns": [
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    2,
+    4350.0
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0054": {
+  "hash": "4164e78e94ead0bd28cac82f2e4ad72ae8232322",
+  "columns": [
+   "Date[Year]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    2023,
+    2,
+    1
+   ],
+   [
+    2024,
+    4,
+    1
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0055": {
+  "hash": "7c2c6a785178bf62dd93d9989b5d47786243754e",
+  "columns": [
+   "Date[Quarter]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    1,
+    -1152.6666666666667
+   ],
+   [
+    2,
+    -1151.3333333333333
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0056": {
+  "hash": "74b6990438c895a52d63439a2397f60715babd29",
+  "columns": [
+   "Date[Quarter]",
+   "Customer[City]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    1,
+    "Paris",
+    4.5,
+    9
+   ],
+   [
+    3,
+    "Rome",
+    1.0,
+    1
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0057": {
+  "hash": "bec788569c161de604bf445bb36ec60255e1493f",
+  "columns": [
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    1,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0058": {
+  "hash": "8e1dcabc3bd81e2139a33f48d1b8e22e56e73e52",
+  "columns": [
+   "[m0]"
+  ],
+  "rows": [
+   [
+    5.0
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0059": {
+  "hash": "f09bf5a7b8eb65bed4a62b534998b1ee5b0715a4",
+  "columns": [
+   "Scale[Scale]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "x2",
+    3.0
+   ],
+   [
+    "plus1",
+    3.0
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0060": {
+  "hash": "820efc0cff2a5821737e97f86ec8e6361159eecc",
+  "columns": [
+   "Category[Category]",
+   "Product[Color]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Bikes",
+    "Red",
+    6000.0
+   ],
+   [
+    "Clothing",
+    "Red",
+    550.0
+   ],
+   [
+    "Clothing",
+    "Blue",
+    280.0
+   ],
+   [
+    "Bikes",
+    "Black",
+    2400.0
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0061": {
+  "hash": "8ffe805873c23cec463e716556e38c05575fbef1",
+  "columns": [
+   "Customer[City]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "London",
+    1050.0
+   ],
+   [
+    "Paris",
+    3300.0
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0062": {
+  "hash": "726d2ebe95b9d6fe42ff3ee329182720ca015a66",
+  "columns": [
+   "Product[Name]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    "Cap",
+    4,
+    60.0
+   ],
+   [
+    "Jersey",
+    4,
+    150.0
+   ],
+   [
+    "Road Bike",
+    4,
+    1000.0
+   ],
+   [
+    "Mountain Bike",
+    4,
+    800.0
+   ],
+   [
+    "Helmet",
+    4,
+    null
+   ],
+   [
+    null,
+    4,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0063": {
+  "hash": "4899061d01d5f3ac2694e40eb9b6c06452c151e3",
+  "columns": [
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    4120.0,
+    0
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0064": {
+  "hash": "f08e875e1a6fdaa5933ced3ece191c6524cb779e",
+  "columns": [
+   "Product[Price]",
+   "Customer[Customer]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    1000.0,
+    "Bob",
+    1
+   ],
+   [
+    50.0,
+    "Bob",
+    1
+   ],
+   [
+    800.0,
+    "Bob",
+    1
+   ],
+   [
+    20.0,
+    "Alice",
+    0.4
+   ],
+   [
+    20.0,
+    "Erin",
+    2.0
+   ],
+   [
+    20.0,
+    "Chloe",
+    0.6666666666666666
+   ],
+   [
+    50.0,
+    "Alice",
+    0.5
+   ],
+   [
+    50.0,
+    "Chloe",
+    0.25
+   ],
+   [
+    800.0,
+    "Alice",
+    1.0
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0065": {
+  "hash": "3156eec758031a652c52cb7088bd380d293f92bd",
+  "columns": [
+   "Time Calc[Time Calc]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Current",
+    20.0
+   ],
+   [
+    "YTD",
+    20.0
+   ],
+   [
+    "PY",
+    20.0
+   ],
+   [
+    "YOY",
+    20.0
+   ],
+   [
+    "Name",
+    20.0
+   ],
+   [
+    "Tenfold",
+    20.0
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0066": {
+  "hash": "84a143eed340726b9a534f2e36172d6090e9054b",
+  "error": "Query (3, 156) Cannot convert value '<ccon>Return Rate</ccon>' of type Text to type Numeric."
+ },
+ "blind20261206x47654918857-0067": {
+  "hash": "8829b78d30e21d8a050bdf04fc1a59aa1897ab62",
+  "columns": [
+   "Date[Year]",
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    2023,
+    0.002608695879017033,
+    6130.0,
+    1
+   ],
+   [
+    2024,
+    0.0009374999707031259,
+    6130.0,
+    null
+   ],
+   [
+    null,
+    null,
+    6130.0,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0068": {
+  "hash": "95af7c8f46ba376df46720e87d50eacf7b832d95",
+  "columns": [
+   "[m0]"
+  ],
+  "rows": [
+   [
+    1.3333333333333333
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0069": {
+  "hash": "04bbfe35b3dfbdb7701c477ae676dd67c936c99d",
+  "columns": [
+   "Date[Quarter]",
+   "Category[Category]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    4,
+    "Bikes",
+    5000
+   ],
+   [
+    1,
+    "Bikes",
+    5000
+   ],
+   [
+    2,
+    "Bikes",
+    5000
+   ],
+   [
+    3,
+    "Bikes",
+    5000
+   ],
+   [
+    null,
+    "Bikes",
+    5000
+   ],
+   [
+    4,
+    "Clothing",
+    5000
+   ],
+   [
+    1,
+    "Clothing",
+    5000
+   ],
+   [
+    2,
+    "Clothing",
+    5000
+   ],
+   [
+    3,
+    "Clothing",
+    5000
+   ],
+   [
+    null,
+    "Clothing",
+    5000
+   ],
+   [
+    4,
+    "Accessories",
+    5000
+   ],
+   [
+    1,
+    "Accessories",
+    5000
+   ],
+   [
+    2,
+    "Accessories",
+    5000
+   ],
+   [
+    3,
+    "Accessories",
+    5000
+   ],
+   [
+    null,
+    "Accessories",
+    5000
+   ],
+   [
+    4,
+    null,
+    5000
+   ],
+   [
+    1,
+    null,
+    5000
+   ],
+   [
+    2,
+    null,
+    5000
+   ],
+   [
+    3,
+    null,
+    5000
+   ],
+   [
+    null,
+    null,
+    5000
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0070": {
+  "hash": "67b184eff23f5f21150bb25925f0cd9085a88850",
+  "columns": [
+   "Customer[Customer]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    null,
+    1
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0071": {
+  "hash": "ee1f0566c16f05d1d9156399d1a0e1ec81f86609",
+  "columns": [
+   "Time Calc[Time Calc]",
+   "Customer[Customer]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Current",
+    "Alice",
+    4
+   ],
+   [
+    "Current",
+    "Bob",
+    3
+   ],
+   [
+    "Current",
+    "Erin",
+    1
+   ],
+   [
+    "Current",
+    "Chloe",
+    3
+   ],
+   [
+    "YTD",
+    "Alice",
+    2
+   ],
+   [
+    "YTD",
+    "Bob",
+    1
+   ],
+   [
+    "YTD",
+    "Erin",
+    1
+   ],
+   [
+    "YTD",
+    "Chloe",
+    2
+   ],
+   [
+    "PY",
+    "Alice",
+    2
+   ],
+   [
+    "PY",
+    "Bob",
+    2
+   ],
+   [
+    "PY",
+    "Chloe",
+    1
+   ],
+   [
+    "YOY",
+    "Alice",
+    2
+   ],
+   [
+    "YOY",
+    "Bob",
+    1
+   ],
+   [
+    "YOY",
+    "Erin",
+    1
+   ],
+   [
+    "YOY",
+    "Chloe",
+    2
+   ],
+   [
+    "Name",
+    "Alice",
+    "Products Sold"
+   ],
+   [
+    "Name",
+    "Bob",
+    "Products Sold"
+   ],
+   [
+    "Name",
+    "Dan",
+    "Products Sold"
+   ],
+   [
+    "Name",
+    "Erin",
+    "Products Sold"
+   ],
+   [
+    "Name",
+    "Chloe",
+    "Products Sold"
+   ],
+   [
+    "Name",
+    null,
+    "Products Sold"
+   ],
+   [
+    "Tenfold",
+    "Alice",
+    20000.0
+   ],
+   [
+    "Tenfold",
+    "Bob",
+    18500.0
+   ],
+   [
+    "Tenfold",
+    "Erin",
+    200.0
+   ],
+   [
+    "Tenfold",
+    "Chloe",
+    22600.0
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0072": {
+  "hash": "749168ad14642472aae5777d9c602c86fb62d219",
+  "columns": [
+   "Product[Name]",
+   "Date[Month]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Cap",
+    4,
+    null
+   ],
+   [
+    "Jersey",
+    4,
+    null
+   ],
+   [
+    "Road Bike",
+    4,
+    null
+   ],
+   [
+    "Mountain Bike",
+    4,
+    null
+   ],
+   [
+    "Helmet",
+    4,
+    null
+   ],
+   [
+    null,
+    4,
+    null
+   ],
+   [
+    "Cap",
+    8,
+    null
+   ],
+   [
+    "Jersey",
+    8,
+    null
+   ],
+   [
+    "Road Bike",
+    8,
+    null
+   ],
+   [
+    "Mountain Bike",
+    8,
+    null
+   ],
+   [
+    "Helmet",
+    8,
+    null
+   ],
+   [
+    null,
+    8,
+    null
+   ],
+   [
+    "Cap",
+    12,
+    null
+   ],
+   [
+    "Jersey",
+    12,
+    null
+   ],
+   [
+    "Road Bike",
+    12,
+    null
+   ],
+   [
+    "Mountain Bike",
+    12,
+    null
+   ],
+   [
+    "Helmet",
+    12,
+    null
+   ],
+   [
+    null,
+    12,
+    null
+   ],
+   [
+    "Cap",
+    1,
+    null
+   ],
+   [
+    "Jersey",
+    1,
+    null
+   ],
+   [
+    "Road Bike",
+    1,
+    null
+   ],
+   [
+    "Mountain Bike",
+    1,
+    null
+   ],
+   [
+    "Helmet",
+    1,
+    null
+   ],
+   [
+    null,
+    1,
+    null
+   ],
+   [
+    "Cap",
+    5,
+    null
+   ],
+   [
+    "Jersey",
+    5,
+    null
+   ],
+   [
+    "Road Bike",
+    5,
+    null
+   ],
+   [
+    "Mountain Bike",
+    5,
+    null
+   ],
+   [
+    "Helmet",
+    5,
+    null
+   ],
+   [
+    null,
+    5,
+    null
+   ],
+   [
+    "Cap",
+    9,
+    null
+   ],
+   [
+    "Jersey",
+    9,
+    null
+   ],
+   [
+    "Road Bike",
+    9,
+    null
+   ],
+   [
+    "Mountain Bike",
+    9,
+    null
+   ],
+   [
+    "Helmet",
+    9,
+    null
+   ],
+   [
+    null,
+    9,
+    null
+   ],
+   [
+    "Cap",
+    2,
+    null
+   ],
+   [
+    "Jersey",
+    2,
+    null
+   ],
+   [
+    "Road Bike",
+    2,
+    null
+   ],
+   [
+    "Mountain Bike",
+    2,
+    null
+   ],
+   [
+    "Helmet",
+    2,
+    null
+   ],
+   [
+    null,
+    2,
+    null
+   ],
+   [
+    "Cap",
+    6,
+    null
+   ],
+   [
+    "Jersey",
+    6,
+    null
+   ],
+   [
+    "Road Bike",
+    6,
+    null
+   ],
+   [
+    "Mountain Bike",
+    6,
+    null
+   ],
+   [
+    "Helmet",
+    6,
+    null
+   ],
+   [
+    null,
+    6,
+    null
+   ],
+   [
+    "Cap",
+    10,
+    null
+   ],
+   [
+    "Jersey",
+    10,
+    null
+   ],
+   [
+    "Road Bike",
+    10,
+    null
+   ],
+   [
+    "Mountain Bike",
+    10,
+    null
+   ],
+   [
+    "Helmet",
+    10,
+    null
+   ],
+   [
+    null,
+    10,
+    null
+   ],
+   [
+    "Cap",
+    3,
+    null
+   ],
+   [
+    "Jersey",
+    3,
+    null
+   ],
+   [
+    "Road Bike",
+    3,
+    null
+   ],
+   [
+    "Mountain Bike",
+    3,
+    null
+   ],
+   [
+    "Helmet",
+    3,
+    null
+   ],
+   [
+    null,
+    3,
+    null
+   ],
+   [
+    "Cap",
+    7,
+    null
+   ],
+   [
+    "Jersey",
+    7,
+    null
+   ],
+   [
+    "Road Bike",
+    7,
+    null
+   ],
+   [
+    "Mountain Bike",
+    7,
+    null
+   ],
+   [
+    "Helmet",
+    7,
+    null
+   ],
+   [
+    null,
+    7,
+    null
+   ],
+   [
+    "Cap",
+    11,
+    null
+   ],
+   [
+    "Jersey",
+    11,
+    null
+   ],
+   [
+    "Road Bike",
+    11,
+    null
+   ],
+   [
+    "Mountain Bike",
+    11,
+    null
+   ],
+   [
+    "Helmet",
+    11,
+    null
+   ],
+   [
+    null,
+    11,
+    null
+   ],
+   [
+    "Cap",
+    null,
+    null
+   ],
+   [
+    "Jersey",
+    null,
+    null
+   ],
+   [
+    "Road Bike",
+    null,
+    null
+   ],
+   [
+    "Mountain Bike",
+    null,
+    null
+   ],
+   [
+    "Helmet",
+    null,
+    null
+   ],
+   [
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0073": {
+  "hash": "0c887f3bb624866c3e44d008b75e462e078abc2d",
+  "columns": [
+   "[m0]"
+  ],
+  "rows": [
+   [
+    5.0
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0074": {
+  "hash": "b38e5b6dd704bb7438617bc9167637d37b34ba6c",
+  "columns": [
+   "Product[Price]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    800.0,
+    1
+   ],
+   [
+    20.0,
+    1
+   ],
+   [
+    50.0,
+    1
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0075": {
+  "hash": "180e140489453702652452145f00e8c9a78f5b0f",
+  "columns": [
+   "Customer[Customer]",
+   "Product[Name]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    "Cap",
+    null
+   ],
+   [
+    "Bob",
+    "Cap",
+    null
+   ],
+   [
+    "Dan",
+    "Cap",
+    null
+   ],
+   [
+    "Erin",
+    "Cap",
+    null
+   ],
+   [
+    "Chloe",
+    "Cap",
+    null
+   ],
+   [
+    null,
+    "Cap",
+    null
+   ],
+   [
+    "Alice",
+    "Jersey",
+    null
+   ],
+   [
+    "Bob",
+    "Jersey",
+    null
+   ],
+   [
+    "Dan",
+    "Jersey",
+    null
+   ],
+   [
+    "Erin",
+    "Jersey",
+    null
+   ],
+   [
+    "Chloe",
+    "Jersey",
+    null
+   ],
+   [
+    null,
+    "Jersey",
+    null
+   ],
+   [
+    "Alice",
+    "Road Bike",
+    1
+   ],
+   [
+    "Bob",
+    "Road Bike",
+    null
+   ],
+   [
+    "Dan",
+    "Road Bike",
+    null
+   ],
+   [
+    "Erin",
+    "Road Bike",
+    null
+   ],
+   [
+    "Chloe",
+    "Road Bike",
+    2
+   ],
+   [
+    null,
+    "Road Bike",
+    null
+   ],
+   [
+    "Alice",
+    "Mountain Bike",
+    null
+   ],
+   [
+    "Bob",
+    "Mountain Bike",
+    null
+   ],
+   [
+    "Dan",
+    "Mountain Bike",
+    null
+   ],
+   [
+    "Erin",
+    "Mountain Bike",
+    null
+   ],
+   [
+    "Chloe",
+    "Mountain Bike",
+    null
+   ],
+   [
+    null,
+    "Mountain Bike",
+    null
+   ],
+   [
+    "Alice",
+    "Helmet",
+    null
+   ],
+   [
+    "Bob",
+    "Helmet",
+    null
+   ],
+   [
+    "Dan",
+    "Helmet",
+    null
+   ],
+   [
+    "Erin",
+    "Helmet",
+    null
+   ],
+   [
+    "Chloe",
+    "Helmet",
+    null
+   ],
+   [
+    null,
+    "Helmet",
+    null
+   ],
+   [
+    "Alice",
+    null,
+    null
+   ],
+   [
+    "Bob",
+    null,
+    null
+   ],
+   [
+    "Dan",
+    null,
+    null
+   ],
+   [
+    "Erin",
+    null,
+    null
+   ],
+   [
+    "Chloe",
+    null,
+    null
+   ],
+   [
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0076": {
+  "hash": "d09c2f0d002556e88f3d15b04bc5a1cbd3629cea",
+  "columns": [
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    null,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0077": {
+  "hash": "1b36b62b200d8afb421ef85330cbb879214fe879",
+  "columns": [
+   "Customer[City]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Berlin",
+    null
+   ],
+   [
+    null,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0078": {
+  "hash": "ebd5a1175c27d1be48bd881089476f798cfdc03a",
+  "columns": [
+   "[m0]"
+  ],
+  "rows": [
+   [
+    6130.0
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0079": {
+  "hash": "ddf216bdbc379d7b02504cd7deeb9d26091a6829",
+  "columns": [
+   "Date[Month]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    2,
+    2
+   ],
+   [
+    1,
+    2
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0080": {
+  "hash": "21f4b36838f8771477534a37f542553c083bbc59",
+  "columns": [
+   "Customer[Customer]",
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    900.0,
+    3,
+    900.0
+   ],
+   [
+    "Bob",
+    1000.0,
+    3,
+    1000.0
+   ],
+   [
+    "Erin",
+    20.0,
+    3,
+    20.0
+   ],
+   [
+    "Chloe",
+    2200.0,
+    3,
+    2200.0
+   ],
+   [
+    "Dan",
+    null,
+    3,
+    null
+   ],
+   [
+    null,
+    null,
+    3,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0081": {
+  "hash": "cd9112f499feb55e9acb76b38ee9b56df2b748c7",
+  "columns": [
+   "Product[Name]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Cap",
+    1
+   ],
+   [
+    "Jersey",
+    1
+   ],
+   [
+    "Road Bike",
+    1
+   ],
+   [
+    "Mountain Bike",
+    1
+   ],
+   [
+    "Helmet",
+    1
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0082": {
+  "hash": "db3ce065703aa703c8848a7440cb47ea05cc0a8d",
+  "columns": [
+   "Product[Price]",
+   "Date[Quarter]",
+   "Product[Name]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    50.0,
+    1,
+    "Jersey",
+    899.9999999999999,
+    2
+   ],
+   [
+    50.0,
+    4,
+    "Jersey",
+    null,
+    1
+   ],
+   [
+    1000.0,
+    1,
+    "Road Bike",
+    null,
+    1
+   ],
+   [
+    20.0,
+    1,
+    "Cap",
+    null,
+    5
+   ],
+   [
+    800.0,
+    1,
+    "Mountain Bike",
+    null,
+    1
+   ],
+   [
+    1000.0,
+    2,
+    "Road Bike",
+    null,
+    1
+   ],
+   [
+    20.0,
+    2,
+    "Cap",
+    null,
+    3
+   ],
+   [
+    20.0,
+    3,
+    "Cap",
+    null,
+    1
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0083": {
+  "hash": "10699f3575186c0ad573e325664c9a0051239bbc",
+  "columns": [
+   "Product[Price]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    1000.0,
+    1000.0
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0084": {
+  "hash": "30ee5e937c0cd35d6a5fcb6bca44762e6159c915",
+  "columns": [
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    4000.0,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0085": {
+  "hash": "e0ec4104f92540355f1d4e0e20ac33edbfd785e7",
+  "columns": [
+   "Category[Category]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    "Clothing",
+    1,
+    2
+   ],
+   [
+    "Bikes",
+    null,
+    2
+   ],
+   [
+    "Accessories",
+    null,
+    1
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0086": {
+  "hash": "abbb07d50500b6c6f62ccfc9eadcf9f9a0d12030",
+  "columns": [
+   "Category[Category]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Bikes",
+    1
+   ],
+   [
+    "Clothing",
+    2
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0087": {
+  "hash": "eecaa5663070055aaccaa501c860501833153ba2",
+  "columns": [
+   "Scale[Scale]",
+   "[m0]"
+  ],
+  "rows": []
+ },
+ "blind20261206x47654918857-0088": {
+  "hash": "1c2fa6de8b305b096edca812531160b296be6ea2",
+  "columns": [
+   "Date[Month]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    3,
+    100.0
+   ],
+   [
+    1,
+    100.0
+   ],
+   [
+    2,
+    100.0
+   ],
+   [
+    null,
+    100.0
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0089": {
+  "hash": "64304598bd3cfd6d55a8538792ac18d6eb5f6e9f",
+  "columns": [
+   "Scale[Scale]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "x2",
+    10
+   ],
+   [
+    "plus1",
+    10
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0090": {
+  "hash": "390b0429ea79c7aee63bc625b0c383cd190c42d0",
+  "columns": [
+   "Product[Color]",
+   "Customer[Customer]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Red",
+    "Alice",
+    null
+   ],
+   [
+    "Blue",
+    "Alice",
+    1.0
+   ],
+   [
+    "Black",
+    "Alice",
+    null
+   ],
+   [
+    null,
+    "Alice",
+    null
+   ],
+   [
+    "Red",
+    "Bob",
+    1.0
+   ],
+   [
+    "Blue",
+    "Bob",
+    null
+   ],
+   [
+    "Black",
+    "Bob",
+    null
+   ],
+   [
+    null,
+    "Bob",
+    null
+   ],
+   [
+    "Red",
+    "Dan",
+    null
+   ],
+   [
+    "Blue",
+    "Dan",
+    null
+   ],
+   [
+    "Black",
+    "Dan",
+    null
+   ],
+   [
+    null,
+    "Dan",
+    null
+   ],
+   [
+    "Red",
+    "Erin",
+    null
+   ],
+   [
+    "Blue",
+    "Erin",
+    null
+   ],
+   [
+    "Black",
+    "Erin",
+    null
+   ],
+   [
+    null,
+    "Erin",
+    null
+   ],
+   [
+    "Red",
+    "Chloe",
+    0.9734513274336283
+   ],
+   [
+    "Blue",
+    "Chloe",
+    0.02654867256637168
+   ],
+   [
+    "Black",
+    "Chloe",
+    null
+   ],
+   [
+    null,
+    "Chloe",
+    null
+   ],
+   [
+    "Red",
+    null,
+    null
+   ],
+   [
+    "Blue",
+    null,
+    null
+   ],
+   [
+    "Black",
+    null,
+    null
+   ],
+   [
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0091": {
+  "hash": "a67dad033a1476a29058cfac110228fa5c4e7980",
+  "error": "Query (3, 10) The column '<oii>City</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
+ },
+ "blind20261206x47654918857-0092": {
+  "hash": "e5ca869fdabdc2f96f18d3bfbd6733aada490517",
+  "columns": [
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    5,
+    270741.5645
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0093": {
+  "hash": "e3093b29e48d8ccea2056d6e295866f44a97023a",
+  "columns": [
+   "Date[Year]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    2023,
+    2,
+    2
+   ],
+   [
+    2024,
+    2,
+    2
+   ],
+   [
+    null,
+    2,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0094": {
+  "hash": "9b4084a1e6c3c961356d7a9e977d53e7c69d2b70",
+  "columns": [
+   "Scale[Scale]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "x2",
+    2000.0
+   ],
+   [
+    "plus1",
+    2000.0
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0095": {
+  "hash": "0f7dc48f2d2e74f3e058387ec2d960451573eb39",
+  "columns": [
+   "Date[Month]",
+   "Customer[Customer]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    1,
+    "Alice",
+    1,
+    null
+   ],
+   [
+    2,
+    "Alice",
+    1,
+    1
+   ],
+   [
+    2,
+    "Bob",
+    1,
+    null
+   ],
+   [
+    6,
+    "Chloe",
+    1,
+    1
+   ],
+   [
+    12,
+    "Bob",
+    1,
+    null
+   ],
+   [
+    1,
+    "Chloe",
+    1,
+    null
+   ],
+   [
+    2,
+    "Chloe",
+    1,
+    null
+   ],
+   [
+    3,
+    "Alice",
+    1,
+    null
+   ],
+   [
+    6,
+    "Bob",
+    1,
+    1
+   ],
+   [
+    7,
+    "Erin",
+    1,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0096": {
+  "hash": "661f8d230364b921c9dd2dc3836d390f9a1a3b9f",
+  "columns": [
+   "Date[Quarter]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    4,
+    6130.0
+   ],
+   [
+    1,
+    6130.0
+   ],
+   [
+    2,
+    6130.0
+   ],
+   [
+    3,
+    6130.0
+   ],
+   [
+    null,
+    6130.0
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0097": {
+  "hash": "91ebf6d0cc6013729f7f868d3f7cffe4a458c3d1",
+  "columns": [
+   "Category[Category]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Clothing",
+    2
+   ],
+   [
+    "Bikes",
+    2
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0098": {
+  "hash": "11a38e639465855da7960c1ba94dcc7cc4dae6f1",
+  "columns": [
+   "Category[Category]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    "Bikes",
+    null,
+    5
+   ],
+   [
+    "Clothing",
+    null,
+    6
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0099": {
+  "hash": "dd9872acbbfe1c1f075133ac7ed51bb57ae40c5e",
+  "columns": [
+   "Time Calc[Time Calc]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Current",
+    6130.0
+   ],
+   [
+    "YTD",
+    6130.0
+   ],
+   [
+    "PY",
+    6130.0
+   ],
+   [
+    "YOY",
+    0.0
+   ],
+   [
+    "Name",
+    "All Sales"
+   ],
+   [
+    "Tenfold",
+    16000.0
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0100": {
+  "hash": "ac7afd054912a917977c052faf65dcc700a880f1",
+  "columns": [
+   "Product[Price]",
+   "Category[Category]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    1000.0,
+    "Bikes",
+    5
+   ],
+   [
+    20.0,
+    "Bikes",
+    5
+   ],
+   [
+    50.0,
+    "Bikes",
+    5
+   ],
+   [
+    60.0,
+    "Bikes",
+    5
+   ],
+   [
+    800.0,
+    "Bikes",
+    5
+   ],
+   [
+    null,
+    "Bikes",
+    5
+   ],
+   [
+    1000.0,
+    "Clothing",
+    5
+   ],
+   [
+    20.0,
+    "Clothing",
+    5
+   ],
+   [
+    50.0,
+    "Clothing",
+    5
+   ],
+   [
+    60.0,
+    "Clothing",
+    5
+   ],
+   [
+    800.0,
+    "Clothing",
+    5
+   ],
+   [
+    null,
+    "Clothing",
+    5
+   ],
+   [
+    1000.0,
+    "Accessories",
+    5
+   ],
+   [
+    20.0,
+    "Accessories",
+    5
+   ],
+   [
+    50.0,
+    "Accessories",
+    5
+   ],
+   [
+    60.0,
+    "Accessories",
+    5
+   ],
+   [
+    800.0,
+    "Accessories",
+    5
+   ],
+   [
+    null,
+    "Accessories",
+    5
+   ],
+   [
+    1000.0,
+    null,
+    5
+   ],
+   [
+    20.0,
+    null,
+    5
+   ],
+   [
+    50.0,
+    null,
+    5
+   ],
+   [
+    60.0,
+    null,
+    5
+   ],
+   [
+    800.0,
+    null,
+    5
+   ],
+   [
+    null,
+    null,
+    5
+   ]
+  ]
+ }
+}

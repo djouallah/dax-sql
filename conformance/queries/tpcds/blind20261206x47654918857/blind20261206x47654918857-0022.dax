@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 22)
+EVALUATE SUMMARIZECOLUMNS('customer_address'[ca_state], "m0", CALCULATE(IF(HASONEVALUE('item'[i_category]), COUNTROWS('catalog_sales')), PARALLELPERIOD('date_dim'[d_date], -1, QUARTER)))

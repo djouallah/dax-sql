@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 21)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('customer_demographics'[cd_education_status]), VALUES('store'[s_store_name])), "m0", IF(ISBLANK(SUMX(VALUES('item'[i_class]), MAX('catalog_sales'[cs_quantity]))), 0, DIVIDE(CALCULATE(MAX('store_sales'[ss_ext_sales_price]), 'date_dim'[d_year] <> 2026, KEEPFILTERS('ship_mode'[sm_type] = "NEXT DAY")), CALCULATE([Store Distinct Customers], ALL('customer_demographics'[cd_education_status])))))

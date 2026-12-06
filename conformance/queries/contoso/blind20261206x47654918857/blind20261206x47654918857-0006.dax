@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 410278623 blind20261206x47654918857, number 6)
+EVALUATE SUMMARIZECOLUMNS('Date'[Year], 'Customer'[Customer], "m0", MAX('Sales'[Qty]), "m1", IF(HASONEVALUE('Category'[Category]), [Sales YTD]), "m2", COALESCE(COUNTROWS('Customer'), 0))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 410278623 blind20261206x47654918857, number 91)
+EVALUATE SUMMARIZE('Target', 'Date'[Quarter], 'Region'[Region], "m0", VAR v = [Customers] RETURN v * 2 + DISTINCTCOUNT('Country'[Country]))

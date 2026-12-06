@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 410278623 blind20261206x47654918857, number 74)
+EVALUATE TOPN(3, ADDCOLUMNS(VALUES('Product'[Price]), "m0", ABS(IF(SELECTEDVALUE('Date'[Month]) = 8, COUNTROWS('Customer'), [Products Sold]))), [m0], DESC, 'Product'[Price], ASC)

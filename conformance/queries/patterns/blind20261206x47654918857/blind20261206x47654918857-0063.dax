@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 410278623 blind20261206x47654918857, number 63)
+EVALUATE ROW("m0", [Sales Prior Month To Date], "m1", CALCULATE(COALESCE([Customers To Date], 0), FILTER(VALUES('Date'[Quarter]), CALCULATE([Context Sum Of Largest Orders], DATESINPERIOD('Date'[Date], DATE(2023, 6, 18), -3, MONTH)) > 1000), DATESINPERIOD('Date'[Date], DATE(2023, 6, 25), -6, YEAR)))

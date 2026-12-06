@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 77)
+EVALUATE SUMMARIZECOLUMNS('customer_demographics'[cd_education_status], "m0", CALCULATE([Catalog Sales YoY], DATESINPERIOD('date_dim'[d_date], DATE(2025, 6, 17), -3, MONTH)), "m1", CALCULATE([Catalog Sales Same Period LY], DATESBETWEEN('date_dim'[d_date], DATE(2026, 12, 29), DATE(2024, 2, 7))), "m2", COALESCE([Catalog Net Profit], 0))

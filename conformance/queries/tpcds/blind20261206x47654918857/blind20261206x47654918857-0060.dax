@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 60)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('date_dim'[d_year], "m0", ROUND(SUM('catalog_sales'[cs_quantity]), 0), "m1", [Store Revenue]), 'customer_demographics'[cd_education_status] <> "Unknown")

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 410278623 blind20261206x47654918857, number 73)
+EVALUATE SUMMARIZECOLUMNS("m0", IF(OR(IF(HASONEVALUE('Date'[Month]), COUNTROWS(FILTER(VALUES('Category'[Category]), COUNTROWS('Customer') > 10))) > 1000, NOT(ISBLANK(CALCULATE(AVERAGEX(VALUES('Product'[Color]), MIN('Sales'[Amount])), DATESINPERIOD('Date'[Date], DATE(2023, 9, 30), -12, MONTH))))), RANKX(ALL('Date'[Month]), TOTALYTD([Return Rate], 'Date'[Date])), TOTALYTD(DIVIDE(AVERAGE('Sales'[Qty]), SUM('Sales'[Qty])), 'Date'[Date])))

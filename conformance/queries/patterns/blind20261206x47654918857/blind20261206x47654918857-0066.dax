@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 410278623 blind20261206x47654918857, number 66)
+EVALUATE SUMMARIZECOLUMNS('Time Intelligence'[Time Intelligence], 'Customer'[Country], "m0", VAR v = IF(ISINSCOPE('Date'[Month]), MAX('Sales'[Net Price]), [Budget Amount]) RETURN v * 2 + IF(SELECTEDVALUE('Customer'[Gender]) = "M", [Customers Via Expanded Sales], AVERAGE('Budget'[Budget])))

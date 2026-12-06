@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 59)
+EVALUATE ROW("m0", [Store Revenue YTD], "m1", ABS([Catalog Revenue]), "m2", MINX(VALUES('item'[i_brand]), CALCULATE([Store Revenue YTD], INDEX(-1, ALL('date_dim'[d_moy]), ORDERBY('date_dim'[d_moy], ASC)))))

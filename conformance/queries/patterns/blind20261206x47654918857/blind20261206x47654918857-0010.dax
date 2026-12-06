@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 410278623 blind20261206x47654918857, number 10)
+EVALUATE SUMMARIZECOLUMNS('Employee'[Title], 'Category'[Category], "m0", MAX(COUNTROWS('Sales'), MIN('Inventory'[On Hand])), "m1", CALCULATE(SUM('Sales'[Net Price]), ALLSELECTED('Product'[Color])))

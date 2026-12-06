@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 410278623 blind20261206x47654918857, number 49)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Customer'[Customer], "m0", SWITCH(TRUE(), TOTALYTD([Sales Amount], 'Date'[Date]) > 100, [Avg Price], CALCULATE([Red Sales], INDEX(2, ALL('Product'[Name]), ORDERBY('Product'[Name], DESC))) < 10, COUNTROWS('Product'), MAX([Quantity], [Red Sales]))), 'Product'[Color] >= "Red")

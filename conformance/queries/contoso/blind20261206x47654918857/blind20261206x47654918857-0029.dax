@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 410278623 blind20261206x47654918857, number 29)
+EVALUATE SUMMARIZE('Sales', 'Date'[Quarter], 'Product'[Name], "m0", ([Target Total] + IF(ISBLANK([Sales YTD]), 0, [Best Customer Sales])))

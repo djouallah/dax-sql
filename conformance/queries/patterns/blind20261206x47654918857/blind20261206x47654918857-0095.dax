@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 410278623 blind20261206x47654918857, number 95)
+EVALUATE SUMMARIZE('Sales', 'Date'[Month], 'Customer'[Gender], "m0", IF(ISINSCOPE('Product'[Product]), MAX('Inventory'[On Hand]), COUNTROWS('Inventory')), "m1", CALCULATE(SUM('Budget'[Budget]), ALLSELECTED('Sales'), PARALLELPERIOD('Date'[Date], -1, QUARTER)))

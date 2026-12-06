@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 410278623 blind20261206x47654918857, number 84)
+EVALUATE SUMMARIZECOLUMNS(KEEPFILTERS(TREATAS({ "Wheel A", "Wheel D" }, 'Product'[Product])), "m0", [Orders], "m1", ROUND(COUNTROWS('Product'), 2))

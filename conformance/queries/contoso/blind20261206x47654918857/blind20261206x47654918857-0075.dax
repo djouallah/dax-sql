@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 410278623 blind20261206x47654918857, number 75)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Customer'[Customer]), VALUES('Product'[Name])), "m0", CALCULATE([Quantity], INDEX(2, ALL('Date'[Month]), ORDERBY('Date'[Month], ASC))))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 410278623 blind20261206x47654918857, number 64)
+EVALUATE SUMMARIZECOLUMNS('Customer'[Segment], 'Country'[Country], "m0", IF(SELECTEDVALUE('Country'[Country]) = "France", COUNTROWS('Sales'), IF(ISINSCOPE('StoreProfile'[Format]), DISTINCTCOUNT('Region'[Region]), [Big Customers])))

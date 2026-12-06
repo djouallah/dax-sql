@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 410278623 blind20261206x47654918857, number 10)
+EVALUATE SUMMARIZECOLUMNS('Date'[Month], 'Date'[Quarter], 'Product'[Price], "m0", MAX(COUNTROWS('Sales'), MIN('Sales'[Amount])), "m1", CALCULATE(SUM('Sales'[Amount]), ALLSELECTED('Product'[Color])))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 410278623 blind20261206x47654918857, number 66)
+EVALUATE SUMMARIZECOLUMNS('Adjust'[Adjust], 'Country'[Country], "m0", VAR v = IF(ISINSCOPE('Date'[Month]), MAX('Sales'[Unit Price]), [Big Customers]) RETURN v * 2 + IF(SELECTEDVALUE('Region'[Region]) = "Asia Pacific", [Sales Amount], AVERAGE('Target'[Target])))

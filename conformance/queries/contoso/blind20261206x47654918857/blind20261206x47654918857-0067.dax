@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 410278623 blind20261206x47654918857, number 67)
+EVALUATE SUMMARIZECOLUMNS('Date'[Year], FILTER(VALUES('Customer'[City]), 'Customer'[City] IN { "Rome", "London" }), KEEPFILTERS(TREATAS({ 50, 1000, 60 }, 'Product'[Price])), "m0", DIVIDE([Products Sold], CALCULATE(AVERAGE('Sales'[Amount]), ALL('Customer'[City]))), "m1", [All Sales], "m2", [Returned])

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 410278623 blind20261206x47654918857, number 49)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Customer'[Country], "m0", SWITCH(TRUE(), TOTALYTD([Sales USD], 'Date'[Date]) > 100, [Customers with Sales Relationship], CALCULATE([Customers New Sales], INDEX(2, ALL('Product'[Color]), ORDERBY('Product'[Color], DESC))) < 10, COUNTROWS('Customer'), MAX([Segment Customer Sales Fixed], [Customers New Lineage]))), 'Product'[Brand] >= "Northwind")

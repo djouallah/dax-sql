@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 58)
+EVALUATE TOPN(1, ADDCOLUMNS(VALUES('date_dim'[d_moy]), "m0", [Archive Source Rows]), [m0], DESC, 'date_dim'[d_moy], ASC)

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 410278623 blind20261206x47654918857, number 39)
+EVALUATE TOPN(2, ADDCOLUMNS(VALUES('Date'[Quarter]), "m0", CALCULATE(MAX('Sales'[Quantity]), KEEPFILTERS('Product'[Color] = "Silver"))), [m0], DESC, 'Date'[Quarter], ASC)

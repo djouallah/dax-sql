@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 410278623 blind20261206x47654918857, number 26)
+EVALUATE SUMMARIZECOLUMNS('Date'[Month], 'Date'[Quarter], KEEPFILTERS(TREATAS({ "Accessories", "Bikes" }, 'Category'[Category])), KEEPFILTERS(TREATAS({ 3, 4 }, 'Date'[Quarter])), "m0", COUNTROWS(UNION(VALUES('Category'[Category]), VALUES('Category'[Category]))))

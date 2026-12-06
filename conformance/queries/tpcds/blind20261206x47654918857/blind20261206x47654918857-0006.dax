@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 6)
+EVALUATE TOPN(5, ADDCOLUMNS(VALUES('item'[i_color]), "m0", IF(ISBLANK(LEN(LEFT(UPPER(CONCATENATEX(VALUES('item'[i_color]), 'item'[i_color], "|", 'item'[i_color], ASC)), 4))), 0, [Archive Source Rows])), [m0], DESC, 'item'[i_color], ASC)

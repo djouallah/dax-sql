@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 410278623 blind20261206x47654918857, number 55)
+EVALUATE TOPN(2, ADDCOLUMNS(VALUES('Date'[Weekend]), "m0", SUMX(SUMMARIZE('Sales', 'Region'[Region]), (DIVIDE(DISTINCTCOUNT('Product'[Product]), CALCULATE([Margin %], ALL('Country'[Country]))) - TOTALYTD([Sales Amount], 'Date'[Date])))), [m0], DESC, 'Date'[Weekend], ASC)

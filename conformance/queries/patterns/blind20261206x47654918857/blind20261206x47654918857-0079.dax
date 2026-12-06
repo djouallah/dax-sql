@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 410278623 blind20261206x47654918857, number 79)
+EVALUATE TOPN(2, SUMMARIZECOLUMNS('Date'[Day Name], "m0", [Sales Delivered via Treatas]), [m0], DESC)

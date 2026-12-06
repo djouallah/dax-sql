@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 9)
+EVALUATE SUMMARIZECOLUMNS("m0", VAR v = MAX('store_sales'[ss_quantity]) RETURN v * 2 + IF(HASONEVALUE('store'[s_state]), [Catalog Sales Quantity]), "m1", COALESCE(IF(AND(AVERAGE('store_sales'[ss_ext_sales_price]) > 100, NOT(ISBLANK(SUM('catalog_sales'[cs_quantity])))), [Catalog Sales YoY], [Catalog Sales YoY]), 0), "m2", CALCULATE([Store Revenue YoY], ALLSELECTED('item'[i_color])))

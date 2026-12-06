@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 410278623 blind20261206x47654918857, number 29)
+EVALUATE SUMMARIZE('Sales', 'Currency'[Currency], 'Product'[Color], "m0", ([Inventory Avg Month End] + IF(ISBLANK([Sales PM DateAdd]), 0, [Context Sum Of Largest Orders])))

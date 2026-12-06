@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 410278623 blind20261206x47654918857, number 81)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Product'[Product], "m0", [Total Cost]), ALLSELECTED('Date'[Weekend]))

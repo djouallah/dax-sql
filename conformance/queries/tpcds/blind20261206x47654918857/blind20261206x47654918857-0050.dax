@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 50)
+EVALUATE SUMMARIZECOLUMNS('date_dim'[d_year], "m0", VAR v = COUNTROWS(UNION(VALUES('date_dim'[d_year]), VALUES('date_dim'[d_year]))) RETURN v * 2 + VAR v = VAR v = [Catalog Revenue] RETURN v * 2 + [Store Revenue Same Period LY] RETURN v * 2 + MINX(VALUES('ship_mode'[sm_type]), [Catalog Revenue]))

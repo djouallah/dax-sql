@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 410278623 blind20261206x47654918857, number 11)
+// roles: RedOnly
+EVALUATE SUMMARIZECOLUMNS('Time Calc'[Time Calc], "m0", SWITCH(TRUE(), DISTINCTCOUNT('Product'[Name]) > 1000, MAX('Sales'[Qty]), DIVIDE(MAX('Sales'[Qty]), SUM('Sales'[Qty])) < 10, [Quantity], IF(AND(MAX('Sales'[Qty]) > 10, NOT(ISBLANK([Share of Category]))), [Target Total], AVERAGE('Sales'[Qty]))))

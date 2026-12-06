@@ -1,0 +1,10767 @@
+{
+ "blind20261206x47654918857-0001": {
+  "hash": "89cb8f6a324b82e32ea46457efc4406dc0bfa0b4",
+  "columns": [
+   "Time Intelligence[Time Intelligence]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Current",
+    6
+   ],
+   [
+    "PY",
+    6
+   ],
+   [
+    "YoY",
+    6
+   ],
+   [
+    "YoY %",
+    6
+   ],
+   [
+    "YTD",
+    6
+   ],
+   [
+    "MAT",
+    6
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0002": {
+  "hash": "35ee500e1e982606cae8dfc8437c922f70242355",
+  "columns": [
+   "Category[Category]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Bikes",
+    6
+   ],
+   [
+    "Components",
+    6
+   ],
+   [
+    "Clothing",
+    6
+   ],
+   [
+    "Accessories",
+    6
+   ],
+   [
+    null,
+    6
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0003": {
+  "hash": "dc2b7d1d668e055c299958e74abe927b3aecfaa4",
+  "columns": [
+   "[m0]"
+  ],
+  "rows": [
+   [
+    1190927.1600000004
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0004": {
+  "hash": "a91840dbe3df3627776269d3dc258080bd438ef8",
+  "columns": [
+   "Product[Product]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    "Road Bike A",
+    1878637.0,
+    88
+   ],
+   [
+    "Road Bike B",
+    2199919.0,
+    77
+   ],
+   [
+    "Road Bike C",
+    2207936.0,
+    83
+   ],
+   [
+    "Road Bike D",
+    2308881.0,
+    83
+   ],
+   [
+    "Mountain Bike A",
+    2262273.0,
+    87
+   ],
+   [
+    "Mountain Bike B",
+    2075429.0,
+    74
+   ],
+   [
+    "Mountain Bike C",
+    2277162.0,
+    83
+   ],
+   [
+    "Mountain Bike D",
+    2154047.0,
+    79
+   ],
+   [
+    "Touring Bike A",
+    2386891.0,
+    85
+   ],
+   [
+    "Touring Bike B",
+    2228056.0,
+    85
+   ],
+   [
+    "Touring Bike C",
+    2097517.0,
+    85
+   ],
+   [
+    "Jersey A",
+    142485.0,
+    79
+   ],
+   [
+    "Jersey B",
+    160534.0,
+    78
+   ],
+   [
+    "Jersey C",
+    152403.0,
+    83
+   ],
+   [
+    "Jersey D",
+    149069.0,
+    82
+   ],
+   [
+    "Short A",
+    141097.0,
+    76
+   ],
+   [
+    "Short B",
+    155776.0,
+    81
+   ],
+   [
+    "Short C",
+    150761.0,
+    73
+   ],
+   [
+    "Short D",
+    141429.0,
+    88
+   ],
+   [
+    "Glove A",
+    168992.0,
+    84
+   ],
+   [
+    "Glove B",
+    134314.0,
+    76
+   ],
+   [
+    "Glove C",
+    132264.0,
+    86
+   ],
+   [
+    "Helmet A",
+    131315.0,
+    85
+   ],
+   [
+    "Helmet B",
+    121566.0,
+    84
+   ],
+   [
+    "Helmet C",
+    104168.0,
+    86
+   ],
+   [
+    "Helmet D",
+    117307.0,
+    82
+   ],
+   [
+    "Light A",
+    124690.0,
+    89
+   ],
+   [
+    "Light B",
+    125952.0,
+    76
+   ],
+   [
+    "Light C",
+    99015.0,
+    87
+   ],
+   [
+    "Light D",
+    111279.0,
+    74
+   ],
+   [
+    "Bottle A",
+    97489.0,
+    83
+   ],
+   [
+    "Bottle B",
+    124301.0,
+    77
+   ],
+   [
+    "Bottle C",
+    118944.0,
+    85
+   ],
+   [
+    "Wheel A",
+    357945.0,
+    70
+   ],
+   [
+    "Wheel B",
+    377767.0,
+    75
+   ],
+   [
+    "Wheel C",
+    394228.0,
+    90
+   ],
+   [
+    "Wheel D",
+    407134.0,
+    79
+   ],
+   [
+    "Brake A",
+    353682.0,
+    77
+   ],
+   [
+    "Brake B",
+    361423.0,
+    77
+   ],
+   [
+    "Brake C",
+    372023.0,
+    79
+   ],
+   [
+    "Brake D",
+    380493.0,
+    88
+   ],
+   [
+    "Chain A",
+    385167.0,
+    92
+   ],
+   [
+    "Chain B",
+    356654.0,
+    86
+   ],
+   [
+    "Chain C",
+    407134.0,
+    74
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0005": {
+  "hash": "cb479f48386902d270bd0040f8238775f026cf9c",
+  "columns": [
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    1245874.9399999985,
+    null,
+    81
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0006": {
+  "hash": "3bd8f8fd0ec2dfbbfb3f13dd4faaa9811caa39b3",
+  "columns": [
+   "Date[Quarter]",
+   "Customer[Gender]",
+   "Customer[Country]",
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    4,
+    "M",
+    "Australia",
+    6,
+    null,
+    352
+   ],
+   [
+    1,
+    "M",
+    "Australia",
+    6,
+    null,
+    343
+   ],
+   [
+    2,
+    "M",
+    "Australia",
+    6,
+    null,
+    367
+   ],
+   [
+    3,
+    "M",
+    "Australia",
+    6,
+    null,
+    347
+   ],
+   [
+    4,
+    "M",
+    "France",
+    6,
+    null,
+    352
+   ],
+   [
+    1,
+    "M",
+    "France",
+    6,
+    null,
+    343
+   ],
+   [
+    2,
+    "M",
+    "France",
+    6,
+    null,
+    367
+   ],
+   [
+    3,
+    "M",
+    "France",
+    6,
+    null,
+    347
+   ],
+   [
+    4,
+    "M",
+    "United States",
+    6,
+    null,
+    352
+   ],
+   [
+    1,
+    "M",
+    "United States",
+    6,
+    null,
+    343
+   ],
+   [
+    2,
+    "M",
+    "United States",
+    6,
+    null,
+    367
+   ],
+   [
+    3,
+    "M",
+    "United States",
+    6,
+    null,
+    347
+   ],
+   [
+    4,
+    "M",
+    "Germany",
+    6,
+    null,
+    352
+   ],
+   [
+    1,
+    "M",
+    "Germany",
+    6,
+    null,
+    343
+   ],
+   [
+    2,
+    "M",
+    "Germany",
+    6,
+    null,
+    367
+   ],
+   [
+    3,
+    "M",
+    "Germany",
+    6,
+    null,
+    347
+   ],
+   [
+    4,
+    "F",
+    "Australia",
+    6,
+    null,
+    352
+   ],
+   [
+    1,
+    "F",
+    "Australia",
+    6,
+    null,
+    343
+   ],
+   [
+    2,
+    "F",
+    "Australia",
+    6,
+    null,
+    367
+   ],
+   [
+    3,
+    "F",
+    "Australia",
+    6,
+    null,
+    347
+   ],
+   [
+    4,
+    "F",
+    "France",
+    6,
+    null,
+    352
+   ],
+   [
+    1,
+    "F",
+    "France",
+    6,
+    null,
+    343
+   ],
+   [
+    2,
+    "F",
+    "France",
+    6,
+    null,
+    367
+   ],
+   [
+    3,
+    "F",
+    "France",
+    6,
+    null,
+    347
+   ],
+   [
+    4,
+    "F",
+    "United States",
+    6,
+    null,
+    352
+   ],
+   [
+    1,
+    "F",
+    "United States",
+    6,
+    null,
+    343
+   ],
+   [
+    2,
+    "F",
+    "United States",
+    6,
+    null,
+    367
+   ],
+   [
+    3,
+    "F",
+    "United States",
+    6,
+    null,
+    347
+   ],
+   [
+    4,
+    "F",
+    "Germany",
+    6,
+    null,
+    352
+   ],
+   [
+    1,
+    "F",
+    "Germany",
+    6,
+    null,
+    343
+   ],
+   [
+    2,
+    "F",
+    "Germany",
+    6,
+    null,
+    367
+   ],
+   [
+    3,
+    "F",
+    "Germany",
+    6,
+    null,
+    347
+   ],
+   [
+    null,
+    "M",
+    "Australia",
+    null,
+    null,
+    0
+   ],
+   [
+    null,
+    "M",
+    "France",
+    null,
+    null,
+    0
+   ],
+   [
+    null,
+    "M",
+    "United States",
+    null,
+    null,
+    0
+   ],
+   [
+    null,
+    "M",
+    "Germany",
+    null,
+    null,
+    0
+   ],
+   [
+    null,
+    "F",
+    "Australia",
+    null,
+    null,
+    0
+   ],
+   [
+    null,
+    "F",
+    "France",
+    null,
+    null,
+    0
+   ],
+   [
+    null,
+    "F",
+    "United States",
+    null,
+    null,
+    0
+   ],
+   [
+    null,
+    "F",
+    "Germany",
+    null,
+    null,
+    0
+   ],
+   [
+    4,
+    null,
+    null,
+    null,
+    null,
+    352
+   ],
+   [
+    1,
+    null,
+    null,
+    null,
+    null,
+    343
+   ],
+   [
+    2,
+    null,
+    null,
+    null,
+    null,
+    367
+   ],
+   [
+    3,
+    null,
+    null,
+    null,
+    null,
+    347
+   ],
+   [
+    null,
+    null,
+    null,
+    null,
+    null,
+    0
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0007": {
+  "hash": "c831d91b67f44b98bd24710656dc73658a40c034",
+  "columns": [
+   "Time Intelligence[Time Intelligence]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Current",
+    46
+   ],
+   [
+    "PY",
+    46
+   ],
+   [
+    "YoY",
+    46
+   ],
+   [
+    "YoY %",
+    46
+   ],
+   [
+    "YTD",
+    46
+   ],
+   [
+    "MAT",
+    46
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0008": {
+  "hash": "e2695537517503c10a70b2d136de4e5dd92d33c2",
+  "columns": [
+   "Customer[Country]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Australia",
+    null
+   ],
+   [
+    "France",
+    null
+   ],
+   [
+    "United States",
+    null
+   ],
+   [
+    "Germany",
+    null
+   ],
+   [
+    null,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0009": {
+  "hash": "ba4b1d810052a698ce45ee49a20ce27a694c2e6a",
+  "columns": [
+   "Date[Month]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    4,
+    1,
+    16
+   ],
+   [
+    8,
+    1,
+    16
+   ],
+   [
+    12,
+    1,
+    null
+   ],
+   [
+    1,
+    1,
+    16
+   ],
+   [
+    5,
+    1,
+    10
+   ],
+   [
+    9,
+    1,
+    16
+   ],
+   [
+    2,
+    1,
+    16
+   ],
+   [
+    6,
+    1,
+    11
+   ],
+   [
+    10,
+    1,
+    17
+   ],
+   [
+    3,
+    1,
+    9
+   ],
+   [
+    7,
+    1,
+    13
+   ],
+   [
+    11,
+    1,
+    24
+   ],
+   [
+    null,
+    1,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0010": {
+  "hash": "96dd104a8b22ddcf1daf55c81a93a7d201452a2a",
+  "columns": [
+   "Employee[Title]",
+   "Category[Category]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    "CEO",
+    "Bikes",
+    76,
+    149293.11000000007
+   ],
+   [
+    "CEO",
+    "Components",
+    72,
+    21643.850000000006
+   ],
+   [
+    "CEO",
+    "Clothing",
+    82,
+    6565.659999999999
+   ],
+   [
+    "CEO",
+    "Accessories",
+    80,
+    4165.049999999999
+   ],
+   [
+    "Rep",
+    "Bikes",
+    425,
+    837118.1999999997
+   ],
+   [
+    "Rep",
+    "Components",
+    385,
+    121298.37000000002
+   ],
+   [
+    "Rep",
+    "Clothing",
+    394,
+    30086.000000000022
+   ],
+   [
+    "Rep",
+    "Accessories",
+    401,
+    23119.83000000001
+   ],
+   [
+    "Associate",
+    "Bikes",
+    221,
+    420931.91999999975
+   ],
+   [
+    "Associate",
+    "Components",
+    251,
+    76921.87000000001
+   ],
+   [
+    "Associate",
+    "Clothing",
+    216,
+    17349.870000000003
+   ],
+   [
+    "Associate",
+    "Accessories",
+    211,
+    13001.539999999994
+   ],
+   [
+    "Director",
+    "Bikes",
+    263,
+    506498.65000000026
+   ],
+   [
+    "Director",
+    "Components",
+    219,
+    66896.09999999998
+   ],
+   [
+    "Director",
+    "Clothing",
+    230,
+    17895.049999999996
+   ],
+   [
+    "Director",
+    "Accessories",
+    242,
+    14181.110000000002
+   ],
+   [
+    "VP Sales",
+    "Bikes",
+    0,
+    null
+   ],
+   [
+    "VP Online",
+    "Bikes",
+    0,
+    null
+   ],
+   [
+    null,
+    "Bikes",
+    0,
+    null
+   ],
+   [
+    "VP Sales",
+    "Components",
+    0,
+    null
+   ],
+   [
+    "VP Online",
+    "Components",
+    0,
+    null
+   ],
+   [
+    null,
+    "Components",
+    0,
+    null
+   ],
+   [
+    "VP Sales",
+    "Clothing",
+    0,
+    null
+   ],
+   [
+    "VP Online",
+    "Clothing",
+    0,
+    null
+   ],
+   [
+    null,
+    "Clothing",
+    0,
+    null
+   ],
+   [
+    "VP Sales",
+    "Accessories",
+    0,
+    null
+   ],
+   [
+    "VP Online",
+    "Accessories",
+    0,
+    null
+   ],
+   [
+    null,
+    "Accessories",
+    0,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0011": {
+  "hash": "023a57ac41a93ae0f1b88233cbe607a13d182894",
+  "columns": [
+   "Time Intelligence[Time Intelligence]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Current",
+    1913841.879999999
+   ],
+   [
+    "PY",
+    663452.2299999999
+   ],
+   [
+    "YoY",
+    1250389.649999999
+   ],
+   [
+    "YoY %",
+    1.8846717117824734
+   ],
+   [
+    "YTD",
+    1250389.6499999994
+   ],
+   [
+    "MAT",
+    1250389.6499999994
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0012": {
+  "hash": "57783bd27ed7fb9b3bb7af674936402a331a34b1",
+  "columns": [
+   "Time Intelligence[Time Intelligence]",
+   "Subcategory[Subcategory]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Current",
+    "Mountain Bikes",
+    35
+   ],
+   [
+    "PY",
+    "Mountain Bikes",
+    35
+   ],
+   [
+    "YoY",
+    "Mountain Bikes",
+    35
+   ],
+   [
+    "YoY %",
+    "Mountain Bikes",
+    35
+   ],
+   [
+    "YTD",
+    "Mountain Bikes",
+    35
+   ],
+   [
+    "MAT",
+    "Mountain Bikes",
+    35
+   ],
+   [
+    "Current",
+    "Touring Bikes",
+    35
+   ],
+   [
+    "PY",
+    "Touring Bikes",
+    35
+   ],
+   [
+    "YoY",
+    "Touring Bikes",
+    35
+   ],
+   [
+    "YoY %",
+    "Touring Bikes",
+    35
+   ],
+   [
+    "YTD",
+    "Touring Bikes",
+    35
+   ],
+   [
+    "MAT",
+    "Touring Bikes",
+    35
+   ],
+   [
+    "Current",
+    "Lights",
+    35
+   ],
+   [
+    "PY",
+    "Lights",
+    35
+   ],
+   [
+    "YoY",
+    "Lights",
+    35
+   ],
+   [
+    "YoY %",
+    "Lights",
+    35
+   ],
+   [
+    "YTD",
+    "Lights",
+    35
+   ],
+   [
+    "MAT",
+    "Lights",
+    35
+   ],
+   [
+    "Current",
+    "Chains",
+    35
+   ],
+   [
+    "PY",
+    "Chains",
+    35
+   ],
+   [
+    "YoY",
+    "Chains",
+    35
+   ],
+   [
+    "YoY %",
+    "Chains",
+    35
+   ],
+   [
+    "YTD",
+    "Chains",
+    35
+   ],
+   [
+    "MAT",
+    "Chains",
+    35
+   ],
+   [
+    "Current",
+    "Bottles",
+    35
+   ],
+   [
+    "PY",
+    "Bottles",
+    35
+   ],
+   [
+    "YoY",
+    "Bottles",
+    35
+   ],
+   [
+    "YoY %",
+    "Bottles",
+    35
+   ],
+   [
+    "YTD",
+    "Bottles",
+    35
+   ],
+   [
+    "MAT",
+    "Bottles",
+    35
+   ],
+   [
+    "Current",
+    "Wheels",
+    35
+   ],
+   [
+    "PY",
+    "Wheels",
+    35
+   ],
+   [
+    "YoY",
+    "Wheels",
+    35
+   ],
+   [
+    "YoY %",
+    "Wheels",
+    35
+   ],
+   [
+    "YTD",
+    "Wheels",
+    35
+   ],
+   [
+    "MAT",
+    "Wheels",
+    35
+   ],
+   [
+    "Current",
+    "Brakes",
+    35
+   ],
+   [
+    "PY",
+    "Brakes",
+    35
+   ],
+   [
+    "YoY",
+    "Brakes",
+    35
+   ],
+   [
+    "YoY %",
+    "Brakes",
+    35
+   ],
+   [
+    "YTD",
+    "Brakes",
+    35
+   ],
+   [
+    "MAT",
+    "Brakes",
+    35
+   ],
+   [
+    "Current",
+    "Helmets",
+    35
+   ],
+   [
+    "PY",
+    "Helmets",
+    35
+   ],
+   [
+    "YoY",
+    "Helmets",
+    35
+   ],
+   [
+    "YoY %",
+    "Helmets",
+    35
+   ],
+   [
+    "YTD",
+    "Helmets",
+    35
+   ],
+   [
+    "MAT",
+    "Helmets",
+    35
+   ],
+   [
+    "Current",
+    "Jerseys",
+    35
+   ],
+   [
+    "PY",
+    "Jerseys",
+    35
+   ],
+   [
+    "YoY",
+    "Jerseys",
+    35
+   ],
+   [
+    "YoY %",
+    "Jerseys",
+    35
+   ],
+   [
+    "YTD",
+    "Jerseys",
+    35
+   ],
+   [
+    "MAT",
+    "Jerseys",
+    35
+   ],
+   [
+    "Current",
+    "Road Bikes",
+    35
+   ],
+   [
+    "PY",
+    "Road Bikes",
+    35
+   ],
+   [
+    "YoY",
+    "Road Bikes",
+    35
+   ],
+   [
+    "YoY %",
+    "Road Bikes",
+    35
+   ],
+   [
+    "YTD",
+    "Road Bikes",
+    35
+   ],
+   [
+    "MAT",
+    "Road Bikes",
+    35
+   ],
+   [
+    "Current",
+    "Gloves",
+    35
+   ],
+   [
+    "PY",
+    "Gloves",
+    35
+   ],
+   [
+    "YoY",
+    "Gloves",
+    35
+   ],
+   [
+    "YoY %",
+    "Gloves",
+    35
+   ],
+   [
+    "YTD",
+    "Gloves",
+    35
+   ],
+   [
+    "MAT",
+    "Gloves",
+    35
+   ],
+   [
+    "Current",
+    "Shorts",
+    35
+   ],
+   [
+    "PY",
+    "Shorts",
+    35
+   ],
+   [
+    "YoY",
+    "Shorts",
+    35
+   ],
+   [
+    "YoY %",
+    "Shorts",
+    35
+   ],
+   [
+    "YTD",
+    "Shorts",
+    35
+   ],
+   [
+    "MAT",
+    "Shorts",
+    35
+   ],
+   [
+    "Current",
+    null,
+    35
+   ],
+   [
+    "PY",
+    null,
+    35
+   ],
+   [
+    "YoY",
+    null,
+    35
+   ],
+   [
+    "YoY %",
+    null,
+    35
+   ],
+   [
+    "YTD",
+    null,
+    35
+   ],
+   [
+    "MAT",
+    null,
+    35
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0013": {
+  "hash": "61a1e708d2678088cb0cf6a69a87683a6adccf6f",
+  "columns": [
+   "Product[Brand]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Contoso",
+    2326966.1800000016
+   ],
+   [
+    null,
+    2326966.1800000016
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0014": {
+  "hash": "1332a030c98992bca13ccc070de8f02a5f4bc3a0",
+  "columns": [
+   "Customer[City]",
+   "Category[Category]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Berlin",
+    "Bikes",
+    985
+   ],
+   [
+    "Austin",
+    "Bikes",
+    985
+   ],
+   [
+    "Sydney",
+    "Bikes",
+    985
+   ],
+   [
+    "Melbourne",
+    "Bikes",
+    985
+   ],
+   [
+    "Seattle",
+    "Bikes",
+    985
+   ],
+   [
+    "Paris",
+    "Bikes",
+    985
+   ],
+   [
+    "Boston",
+    "Bikes",
+    985
+   ],
+   [
+    "Lyon",
+    "Bikes",
+    985
+   ],
+   [
+    "Munich",
+    "Bikes",
+    985
+   ],
+   [
+    "Marseille",
+    "Bikes",
+    985
+   ],
+   [
+    null,
+    "Bikes",
+    985
+   ],
+   [
+    "Berlin",
+    "Components",
+    927
+   ],
+   [
+    "Austin",
+    "Components",
+    927
+   ],
+   [
+    "Sydney",
+    "Components",
+    927
+   ],
+   [
+    "Melbourne",
+    "Components",
+    927
+   ],
+   [
+    "Seattle",
+    "Components",
+    927
+   ],
+   [
+    "Paris",
+    "Components",
+    927
+   ],
+   [
+    "Boston",
+    "Components",
+    927
+   ],
+   [
+    "Lyon",
+    "Components",
+    927
+   ],
+   [
+    "Munich",
+    "Components",
+    927
+   ],
+   [
+    "Marseille",
+    "Components",
+    927
+   ],
+   [
+    null,
+    "Components",
+    927
+   ],
+   [
+    "Berlin",
+    "Clothing",
+    922
+   ],
+   [
+    "Austin",
+    "Clothing",
+    922
+   ],
+   [
+    "Sydney",
+    "Clothing",
+    922
+   ],
+   [
+    "Melbourne",
+    "Clothing",
+    922
+   ],
+   [
+    "Seattle",
+    "Clothing",
+    922
+   ],
+   [
+    "Paris",
+    "Clothing",
+    922
+   ],
+   [
+    "Boston",
+    "Clothing",
+    922
+   ],
+   [
+    "Lyon",
+    "Clothing",
+    922
+   ],
+   [
+    "Munich",
+    "Clothing",
+    922
+   ],
+   [
+    "Marseille",
+    "Clothing",
+    922
+   ],
+   [
+    null,
+    "Clothing",
+    922
+   ],
+   [
+    "Berlin",
+    "Accessories",
+    934
+   ],
+   [
+    "Austin",
+    "Accessories",
+    934
+   ],
+   [
+    "Sydney",
+    "Accessories",
+    934
+   ],
+   [
+    "Melbourne",
+    "Accessories",
+    934
+   ],
+   [
+    "Seattle",
+    "Accessories",
+    934
+   ],
+   [
+    "Paris",
+    "Accessories",
+    934
+   ],
+   [
+    "Boston",
+    "Accessories",
+    934
+   ],
+   [
+    "Lyon",
+    "Accessories",
+    934
+   ],
+   [
+    "Munich",
+    "Accessories",
+    934
+   ],
+   [
+    "Marseille",
+    "Accessories",
+    934
+   ],
+   [
+    null,
+    "Accessories",
+    934
+   ],
+   [
+    "Berlin",
+    null,
+    0
+   ],
+   [
+    "Austin",
+    null,
+    0
+   ],
+   [
+    "Sydney",
+    null,
+    0
+   ],
+   [
+    "Melbourne",
+    null,
+    0
+   ],
+   [
+    "Seattle",
+    null,
+    0
+   ],
+   [
+    "Paris",
+    null,
+    0
+   ],
+   [
+    "Boston",
+    null,
+    0
+   ],
+   [
+    "Lyon",
+    null,
+    0
+   ],
+   [
+    "Munich",
+    null,
+    0
+   ],
+   [
+    "Marseille",
+    null,
+    0
+   ],
+   [
+    null,
+    null,
+    0
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0015": {
+  "hash": "b714efb02285cebc89525305cfce1fe2a6572c6d",
+  "columns": [
+   "Date[Year]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    2023,
+    3349
+   ],
+   [
+    2024,
+    6903
+   ],
+   [
+    2022,
+    603
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0016": {
+  "hash": "8fb7bc32a1edb9e6af5d1250a84bf5789dff1bec",
+  "columns": [
+   "Product[Product]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    "Brake D",
+    19,
+    134167.0
+   ],
+   [
+    "Brake C",
+    12,
+    134167.0
+   ],
+   [
+    "Brake B",
+    8,
+    134167.0
+   ],
+   [
+    "Brake A",
+    14,
+    134167.0
+   ],
+   [
+    "Chain C",
+    11,
+    134167.0
+   ],
+   [
+    "Chain B",
+    13,
+    134167.0
+   ],
+   [
+    "Chain A",
+    21,
+    134167.0
+   ],
+   [
+    "Short D",
+    18,
+    134167.0
+   ],
+   [
+    "Short C",
+    22,
+    134167.0
+   ],
+   [
+    "Short B",
+    22,
+    134167.0
+   ],
+   [
+    "Short A",
+    15,
+    134167.0
+   ],
+   [
+    "Road Bike D",
+    17,
+    134167.0
+   ],
+   [
+    "Road Bike C",
+    20,
+    134167.0
+   ],
+   [
+    "Road Bike B",
+    21,
+    134167.0
+   ],
+   [
+    "Road Bike A",
+    19,
+    134167.0
+   ],
+   [
+    "Touring Bike C",
+    23,
+    134167.0
+   ],
+   [
+    "Touring Bike B",
+    20,
+    134167.0
+   ],
+   [
+    "Touring Bike A",
+    13,
+    134167.0
+   ],
+   [
+    "Light D",
+    10,
+    134167.0
+   ],
+   [
+    "Light C",
+    19,
+    134167.0
+   ],
+   [
+    "Light B",
+    17,
+    134167.0
+   ],
+   [
+    "Light A",
+    24,
+    134167.0
+   ],
+   [
+    "Clearance Lot",
+    1,
+    134167.0
+   ],
+   [
+    "Glove C",
+    13,
+    134167.0
+   ],
+   [
+    "Glove B",
+    13,
+    134167.0
+   ],
+   [
+    "Glove A",
+    14,
+    134167.0
+   ],
+   [
+    "Mountain Bike D",
+    13,
+    134167.0
+   ],
+   [
+    "Mountain Bike C",
+    13,
+    134167.0
+   ],
+   [
+    "Mountain Bike B",
+    14,
+    134167.0
+   ],
+   [
+    "Mountain Bike A",
+    20,
+    134167.0
+   ],
+   [
+    "Wheel D",
+    14,
+    134167.0
+   ],
+   [
+    "Wheel C",
+    22,
+    134167.0
+   ],
+   [
+    "Wheel B",
+    23,
+    134167.0
+   ],
+   [
+    "Wheel A",
+    8,
+    134167.0
+   ],
+   [
+    "Helmet D",
+    7,
+    134167.0
+   ],
+   [
+    "Helmet C",
+    17,
+    134167.0
+   ],
+   [
+    "Helmet B",
+    15,
+    134167.0
+   ],
+   [
+    "Helmet A",
+    13,
+    134167.0
+   ],
+   [
+    "Bottle C",
+    20,
+    134167.0
+   ],
+   [
+    "Bottle B",
+    17,
+    134167.0
+   ],
+   [
+    "Bottle A",
+    19,
+    134167.0
+   ],
+   [
+    "Jersey D",
+    19,
+    134167.0
+   ],
+   [
+    "Jersey C",
+    22,
+    134167.0
+   ],
+   [
+    "Jersey B",
+    14,
+    134167.0
+   ],
+   [
+    "Jersey A",
+    14,
+    134167.0
+   ],
+   [
+    "Unsold Widget",
+    null,
+    134167.0
+   ],
+   [
+    null,
+    null,
+    134167.0
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0017": {
+  "hash": "27f8ec592989961701fba243903d7bbcdb0a61c1",
+  "columns": [
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    35,
+    1.895677759420973,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0018": {
+  "hash": "40d34a0ebc9bd230864b252e2ef84b720acb9098",
+  "columns": [
+   "Date[Month]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    4,
+    null
+   ],
+   [
+    8,
+    null
+   ],
+   [
+    12,
+    null
+   ],
+   [
+    1,
+    null
+   ],
+   [
+    5,
+    null
+   ],
+   [
+    9,
+    null
+   ],
+   [
+    2,
+    null
+   ],
+   [
+    6,
+    null
+   ],
+   [
+    10,
+    null
+   ],
+   [
+    3,
+    null
+   ],
+   [
+    7,
+    null
+   ],
+   [
+    11,
+    null
+   ],
+   [
+    null,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0019": {
+  "hash": "db006a069a307855988c6161f55d8cc3c633281f",
+  "columns": [
+   "Product[Brand]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Northwind",
+    1.0000000000000007
+   ],
+   [
+    "Contoso",
+    1.0000000000000033
+   ],
+   [
+    "Litware",
+    1.0000000000000009
+   ],
+   [
+    "Fabrikam",
+    1.0000000000000002
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0020": {
+  "hash": "0a1c359c9583af30820a0f9b73cbf19a10a9b13d",
+  "columns": [
+   "Date[Day Name]",
+   "Date[Year]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Saturday",
+    2023,
+    4097.0
+   ],
+   [
+    "Friday",
+    2023,
+    4097.0
+   ],
+   [
+    "Thursday",
+    2023,
+    4097.0
+   ],
+   [
+    "Tuesday",
+    2023,
+    4097.0
+   ],
+   [
+    "Monday",
+    2023,
+    4097.0
+   ],
+   [
+    "Sunday",
+    2023,
+    4097.0
+   ],
+   [
+    "Sunday",
+    2024,
+    4699.0
+   ],
+   [
+    "Saturday",
+    2024,
+    4699.0
+   ],
+   [
+    "Thursday",
+    2024,
+    4699.0
+   ],
+   [
+    "Wednesday",
+    2024,
+    4699.0
+   ],
+   [
+    "Tuesday",
+    2024,
+    4699.0
+   ],
+   [
+    "Monday",
+    2024,
+    4699.0
+   ],
+   [
+    "Tuesday",
+    2022,
+    6
+   ],
+   [
+    "Friday",
+    2024,
+    6
+   ],
+   [
+    "Wednesday",
+    2023,
+    6
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0021": {
+  "hash": "677b4bb2dca5c8a98f2475e1010f864d8be0215a",
+  "columns": [
+   "Product[Color]",
+   "Date[Year]",
+   "Customer[Country]",
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    "Red",
+    2023,
+    "Australia",
+    8,
+    1,
+    29
+   ],
+   [
+    "Red",
+    2024,
+    "Australia",
+    8,
+    1,
+    29
+   ],
+   [
+    "Red",
+    2022,
+    "Australia",
+    8,
+    1,
+    29
+   ],
+   [
+    "Red",
+    null,
+    "Australia",
+    8,
+    1,
+    29
+   ],
+   [
+    "Red",
+    2023,
+    "France",
+    8,
+    1,
+    29
+   ],
+   [
+    "Red",
+    2024,
+    "France",
+    8,
+    1,
+    29
+   ],
+   [
+    "Red",
+    2022,
+    "France",
+    8,
+    1,
+    29
+   ],
+   [
+    "Red",
+    null,
+    "France",
+    8,
+    1,
+    29
+   ],
+   [
+    "Red",
+    2023,
+    "United States",
+    8,
+    1,
+    28
+   ],
+   [
+    "Red",
+    2024,
+    "United States",
+    8,
+    1,
+    28
+   ],
+   [
+    "Red",
+    2022,
+    "United States",
+    8,
+    1,
+    28
+   ],
+   [
+    "Red",
+    null,
+    "United States",
+    8,
+    1,
+    28
+   ],
+   [
+    "Red",
+    2023,
+    "Germany",
+    8,
+    1,
+    35
+   ],
+   [
+    "Red",
+    2024,
+    "Germany",
+    8,
+    1,
+    35
+   ],
+   [
+    "Red",
+    2022,
+    "Germany",
+    8,
+    1,
+    35
+   ],
+   [
+    "Red",
+    null,
+    "Germany",
+    8,
+    1,
+    35
+   ],
+   [
+    "Red",
+    2023,
+    null,
+    8,
+    1,
+    null
+   ],
+   [
+    "Red",
+    2024,
+    null,
+    8,
+    1,
+    null
+   ],
+   [
+    "Red",
+    2022,
+    null,
+    8,
+    1,
+    null
+   ],
+   [
+    "Red",
+    null,
+    null,
+    8,
+    1,
+    null
+   ],
+   [
+    "Silver",
+    2023,
+    "Australia",
+    10,
+    1,
+    29
+   ],
+   [
+    "Silver",
+    2024,
+    "Australia",
+    10,
+    1,
+    29
+   ],
+   [
+    "Silver",
+    2022,
+    "Australia",
+    10,
+    1,
+    29
+   ],
+   [
+    "Silver",
+    null,
+    "Australia",
+    10,
+    1,
+    29
+   ],
+   [
+    "Silver",
+    2023,
+    "France",
+    10,
+    1,
+    29
+   ],
+   [
+    "Silver",
+    2024,
+    "France",
+    10,
+    1,
+    29
+   ],
+   [
+    "Silver",
+    2022,
+    "France",
+    10,
+    1,
+    29
+   ],
+   [
+    "Silver",
+    null,
+    "France",
+    10,
+    1,
+    29
+   ],
+   [
+    "Silver",
+    2023,
+    "United States",
+    10,
+    1,
+    28
+   ],
+   [
+    "Silver",
+    2024,
+    "United States",
+    10,
+    1,
+    28
+   ],
+   [
+    "Silver",
+    2022,
+    "United States",
+    10,
+    1,
+    28
+   ],
+   [
+    "Silver",
+    null,
+    "United States",
+    10,
+    1,
+    28
+   ],
+   [
+    "Silver",
+    2023,
+    "Germany",
+    10,
+    1,
+    35
+   ],
+   [
+    "Silver",
+    2024,
+    "Germany",
+    10,
+    1,
+    35
+   ],
+   [
+    "Silver",
+    2022,
+    "Germany",
+    10,
+    1,
+    35
+   ],
+   [
+    "Silver",
+    null,
+    "Germany",
+    10,
+    1,
+    35
+   ],
+   [
+    "Silver",
+    2023,
+    null,
+    10,
+    1,
+    null
+   ],
+   [
+    "Silver",
+    2024,
+    null,
+    10,
+    1,
+    null
+   ],
+   [
+    "Silver",
+    2022,
+    null,
+    10,
+    1,
+    null
+   ],
+   [
+    "Silver",
+    null,
+    null,
+    10,
+    1,
+    null
+   ],
+   [
+    "Blue",
+    2023,
+    "Australia",
+    9,
+    1,
+    29
+   ],
+   [
+    "Blue",
+    2024,
+    "Australia",
+    9,
+    1,
+    29
+   ],
+   [
+    "Blue",
+    2022,
+    "Australia",
+    9,
+    1,
+    29
+   ],
+   [
+    "Blue",
+    null,
+    "Australia",
+    9,
+    1,
+    29
+   ],
+   [
+    "Blue",
+    2023,
+    "France",
+    9,
+    1,
+    29
+   ],
+   [
+    "Blue",
+    2024,
+    "France",
+    9,
+    1,
+    29
+   ],
+   [
+    "Blue",
+    2022,
+    "France",
+    9,
+    1,
+    29
+   ],
+   [
+    "Blue",
+    null,
+    "France",
+    9,
+    1,
+    29
+   ],
+   [
+    "Blue",
+    2023,
+    "United States",
+    9,
+    1,
+    28
+   ],
+   [
+    "Blue",
+    2024,
+    "United States",
+    9,
+    1,
+    28
+   ],
+   [
+    "Blue",
+    2022,
+    "United States",
+    9,
+    1,
+    28
+   ],
+   [
+    "Blue",
+    null,
+    "United States",
+    9,
+    1,
+    28
+   ],
+   [
+    "Blue",
+    2023,
+    "Germany",
+    9,
+    1,
+    35
+   ],
+   [
+    "Blue",
+    2024,
+    "Germany",
+    9,
+    1,
+    35
+   ],
+   [
+    "Blue",
+    2022,
+    "Germany",
+    9,
+    1,
+    35
+   ],
+   [
+    "Blue",
+    null,
+    "Germany",
+    9,
+    1,
+    35
+   ],
+   [
+    "Blue",
+    2023,
+    null,
+    9,
+    1,
+    null
+   ],
+   [
+    "Blue",
+    2024,
+    null,
+    9,
+    1,
+    null
+   ],
+   [
+    "Blue",
+    2022,
+    null,
+    9,
+    1,
+    null
+   ],
+   [
+    "Blue",
+    null,
+    null,
+    9,
+    1,
+    null
+   ],
+   [
+    "Black",
+    2023,
+    "Australia",
+    8,
+    1,
+    29
+   ],
+   [
+    "Black",
+    2024,
+    "Australia",
+    8,
+    1,
+    29
+   ],
+   [
+    "Black",
+    2022,
+    "Australia",
+    8,
+    1,
+    29
+   ],
+   [
+    "Black",
+    null,
+    "Australia",
+    8,
+    1,
+    29
+   ],
+   [
+    "Black",
+    2023,
+    "France",
+    8,
+    1,
+    29
+   ],
+   [
+    "Black",
+    2024,
+    "France",
+    8,
+    1,
+    29
+   ],
+   [
+    "Black",
+    2022,
+    "France",
+    8,
+    1,
+    29
+   ],
+   [
+    "Black",
+    null,
+    "France",
+    8,
+    1,
+    29
+   ],
+   [
+    "Black",
+    2023,
+    "United States",
+    8,
+    1,
+    28
+   ],
+   [
+    "Black",
+    2024,
+    "United States",
+    8,
+    1,
+    28
+   ],
+   [
+    "Black",
+    2022,
+    "United States",
+    8,
+    1,
+    28
+   ],
+   [
+    "Black",
+    null,
+    "United States",
+    8,
+    1,
+    28
+   ],
+   [
+    "Black",
+    2023,
+    "Germany",
+    8,
+    1,
+    35
+   ],
+   [
+    "Black",
+    2024,
+    "Germany",
+    8,
+    1,
+    35
+   ],
+   [
+    "Black",
+    2022,
+    "Germany",
+    8,
+    1,
+    35
+   ],
+   [
+    "Black",
+    null,
+    "Germany",
+    8,
+    1,
+    35
+   ],
+   [
+    "Black",
+    2023,
+    null,
+    8,
+    1,
+    null
+   ],
+   [
+    "Black",
+    2024,
+    null,
+    8,
+    1,
+    null
+   ],
+   [
+    "Black",
+    2022,
+    null,
+    8,
+    1,
+    null
+   ],
+   [
+    "Black",
+    null,
+    null,
+    8,
+    1,
+    null
+   ],
+   [
+    "Yellow",
+    2023,
+    "Australia",
+    7,
+    1,
+    29
+   ],
+   [
+    "Yellow",
+    2024,
+    "Australia",
+    7,
+    1,
+    29
+   ],
+   [
+    "Yellow",
+    2022,
+    "Australia",
+    7,
+    1,
+    29
+   ],
+   [
+    "Yellow",
+    null,
+    "Australia",
+    7,
+    1,
+    29
+   ],
+   [
+    "Yellow",
+    2023,
+    "France",
+    7,
+    1,
+    29
+   ],
+   [
+    "Yellow",
+    2024,
+    "France",
+    7,
+    1,
+    29
+   ],
+   [
+    "Yellow",
+    2022,
+    "France",
+    7,
+    1,
+    29
+   ],
+   [
+    "Yellow",
+    null,
+    "France",
+    7,
+    1,
+    29
+   ],
+   [
+    "Yellow",
+    2023,
+    "United States",
+    7,
+    1,
+    28
+   ],
+   [
+    "Yellow",
+    2024,
+    "United States",
+    7,
+    1,
+    28
+   ],
+   [
+    "Yellow",
+    2022,
+    "United States",
+    7,
+    1,
+    28
+   ],
+   [
+    "Yellow",
+    null,
+    "United States",
+    7,
+    1,
+    28
+   ],
+   [
+    "Yellow",
+    2023,
+    "Germany",
+    7,
+    1,
+    35
+   ],
+   [
+    "Yellow",
+    2024,
+    "Germany",
+    7,
+    1,
+    35
+   ],
+   [
+    "Yellow",
+    2022,
+    "Germany",
+    7,
+    1,
+    35
+   ],
+   [
+    "Yellow",
+    null,
+    "Germany",
+    7,
+    1,
+    35
+   ],
+   [
+    "Yellow",
+    2023,
+    null,
+    7,
+    1,
+    null
+   ],
+   [
+    "Yellow",
+    2024,
+    null,
+    7,
+    1,
+    null
+   ],
+   [
+    "Yellow",
+    2022,
+    null,
+    7,
+    1,
+    null
+   ],
+   [
+    "Yellow",
+    null,
+    null,
+    7,
+    1,
+    null
+   ],
+   [
+    "White",
+    2023,
+    "Australia",
+    4,
+    1,
+    29
+   ],
+   [
+    "White",
+    2024,
+    "Australia",
+    4,
+    1,
+    29
+   ],
+   [
+    "White",
+    2022,
+    "Australia",
+    4,
+    1,
+    29
+   ],
+   [
+    "White",
+    null,
+    "Australia",
+    4,
+    1,
+    29
+   ],
+   [
+    "White",
+    2023,
+    "France",
+    4,
+    1,
+    29
+   ],
+   [
+    "White",
+    2024,
+    "France",
+    4,
+    1,
+    29
+   ],
+   [
+    "White",
+    2022,
+    "France",
+    4,
+    1,
+    29
+   ],
+   [
+    "White",
+    null,
+    "France",
+    4,
+    1,
+    29
+   ],
+   [
+    "White",
+    2023,
+    "United States",
+    4,
+    1,
+    28
+   ],
+   [
+    "White",
+    2024,
+    "United States",
+    4,
+    1,
+    28
+   ],
+   [
+    "White",
+    2022,
+    "United States",
+    4,
+    1,
+    28
+   ],
+   [
+    "White",
+    null,
+    "United States",
+    4,
+    1,
+    28
+   ],
+   [
+    "White",
+    2023,
+    "Germany",
+    4,
+    1,
+    35
+   ],
+   [
+    "White",
+    2024,
+    "Germany",
+    4,
+    1,
+    35
+   ],
+   [
+    "White",
+    2022,
+    "Germany",
+    4,
+    1,
+    35
+   ],
+   [
+    "White",
+    null,
+    "Germany",
+    4,
+    1,
+    35
+   ],
+   [
+    "White",
+    2023,
+    null,
+    4,
+    1,
+    null
+   ],
+   [
+    "White",
+    2024,
+    null,
+    4,
+    1,
+    null
+   ],
+   [
+    "White",
+    2022,
+    null,
+    4,
+    1,
+    null
+   ],
+   [
+    "White",
+    null,
+    null,
+    4,
+    1,
+    null
+   ],
+   [
+    null,
+    2023,
+    "Australia",
+    null,
+    1,
+    29
+   ],
+   [
+    null,
+    2024,
+    "Australia",
+    null,
+    1,
+    29
+   ],
+   [
+    null,
+    2022,
+    "Australia",
+    null,
+    1,
+    29
+   ],
+   [
+    null,
+    null,
+    "Australia",
+    null,
+    1,
+    29
+   ],
+   [
+    null,
+    2023,
+    "France",
+    null,
+    1,
+    29
+   ],
+   [
+    null,
+    2024,
+    "France",
+    null,
+    1,
+    29
+   ],
+   [
+    null,
+    2022,
+    "France",
+    null,
+    1,
+    29
+   ],
+   [
+    null,
+    null,
+    "France",
+    null,
+    1,
+    29
+   ],
+   [
+    null,
+    2023,
+    "United States",
+    null,
+    1,
+    28
+   ],
+   [
+    null,
+    2024,
+    "United States",
+    null,
+    1,
+    28
+   ],
+   [
+    null,
+    2022,
+    "United States",
+    null,
+    1,
+    28
+   ],
+   [
+    null,
+    null,
+    "United States",
+    null,
+    1,
+    28
+   ],
+   [
+    null,
+    2023,
+    "Germany",
+    null,
+    1,
+    35
+   ],
+   [
+    null,
+    2024,
+    "Germany",
+    null,
+    1,
+    35
+   ],
+   [
+    null,
+    2022,
+    "Germany",
+    null,
+    1,
+    35
+   ],
+   [
+    null,
+    null,
+    "Germany",
+    null,
+    1,
+    35
+   ],
+   [
+    null,
+    2023,
+    null,
+    null,
+    1,
+    null
+   ],
+   [
+    null,
+    2024,
+    null,
+    null,
+    1,
+    null
+   ],
+   [
+    null,
+    2022,
+    null,
+    null,
+    1,
+    null
+   ],
+   [
+    null,
+    null,
+    null,
+    null,
+    1,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0022": {
+  "hash": "ac72e7b69bcd214e7cac9e1ee2275b7a34d8f518",
+  "columns": [
+   "Date[Day Name]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Monday",
+    0
+   ],
+   [
+    null,
+    0
+   ],
+   [
+    "Friday",
+    0
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0023": {
+  "hash": "436f0af2bb288df87989fae043bc52ca80ed9f96",
+  "columns": [
+   "Customer[Gender]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "M",
+    0.003575694659953479
+   ],
+   [
+    "F",
+    0.003721771792405293
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0024": {
+  "hash": "744c209af8887ed419af69248cc09cdb0f7620cd",
+  "columns": [
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    1,
+    121,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0025": {
+  "hash": "51ccff5bda4fca815525f07729f86d069766f704",
+  "columns": [
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    42751.060000000005,
+    121
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0026": {
+  "hash": "aa53b22b5aa633e8a89b72bd9752d392b0e2e35e",
+  "columns": [
+   "Date[Month]",
+   "Currency[Currency]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    4,
+    "US Dollar",
+    6
+   ],
+   [
+    4,
+    "Euro",
+    6
+   ],
+   [
+    8,
+    "US Dollar",
+    6
+   ],
+   [
+    8,
+    "Euro",
+    6
+   ],
+   [
+    12,
+    "US Dollar",
+    6
+   ],
+   [
+    12,
+    "Euro",
+    6
+   ],
+   [
+    1,
+    "US Dollar",
+    6
+   ],
+   [
+    1,
+    "Euro",
+    6
+   ],
+   [
+    5,
+    "US Dollar",
+    6
+   ],
+   [
+    5,
+    "Euro",
+    6
+   ],
+   [
+    9,
+    "US Dollar",
+    6
+   ],
+   [
+    9,
+    "Euro",
+    6
+   ],
+   [
+    2,
+    "US Dollar",
+    6
+   ],
+   [
+    2,
+    "Euro",
+    6
+   ],
+   [
+    6,
+    "US Dollar",
+    6
+   ],
+   [
+    6,
+    "Euro",
+    6
+   ],
+   [
+    10,
+    "US Dollar",
+    6
+   ],
+   [
+    10,
+    "Euro",
+    6
+   ],
+   [
+    3,
+    "US Dollar",
+    6
+   ],
+   [
+    3,
+    "Euro",
+    6
+   ],
+   [
+    7,
+    "US Dollar",
+    6
+   ],
+   [
+    7,
+    "Euro",
+    6
+   ],
+   [
+    11,
+    "US Dollar",
+    6
+   ],
+   [
+    11,
+    "Euro",
+    6
+   ],
+   [
+    null,
+    "US Dollar",
+    6
+   ],
+   [
+    null,
+    "Euro",
+    6
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0027": {
+  "hash": "42315bf8ae8259235bdc4c3f9f03f41cf8a26db6",
+  "columns": [
+   "Date[Month]",
+   "Date[Year]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    9,
+    2024,
+    43,
+    0.5143226023401366
+   ],
+   [
+    7,
+    2024,
+    43,
+    1.1106789171930613
+   ],
+   [
+    6,
+    2024,
+    35,
+    1.1203177402767117
+   ],
+   [
+    12,
+    2024,
+    61,
+    0.7012077326942874
+   ],
+   [
+    11,
+    2024,
+    58,
+    1.7714373284687799
+   ],
+   [
+    4,
+    2024,
+    42,
+    1.963539338537709
+   ],
+   [
+    10,
+    2023,
+    25,
+    1.3582579822111092
+   ],
+   [
+    12,
+    2023,
+    48,
+    1.397318220109016
+   ],
+   [
+    6,
+    2023,
+    20,
+    4.8368796573407025
+   ],
+   [
+    4,
+    2023,
+    20,
+    null
+   ],
+   [
+    10,
+    2024,
+    46,
+    1.1058149269503414
+   ],
+   [
+    9,
+    2023,
+    25,
+    3.2758137355715515
+   ],
+   [
+    1,
+    2024,
+    34,
+    1.3200712891895408
+   ],
+   [
+    8,
+    2024,
+    50,
+    1.7640098628231373
+   ],
+   [
+    3,
+    2024,
+    33,
+    1.7451790556678302
+   ],
+   [
+    2,
+    2024,
+    47,
+    4.839357960646253
+   ],
+   [
+    7,
+    2023,
+    21,
+    4.008270475054486
+   ],
+   [
+    11,
+    2023,
+    28,
+    3.5449495881898363
+   ],
+   [
+    12,
+    2022,
+    13,
+    null
+   ],
+   [
+    5,
+    2023,
+    16,
+    null
+   ],
+   [
+    10,
+    2022,
+    9,
+    null
+   ],
+   [
+    5,
+    2024,
+    37,
+    0.8808985124934796
+   ],
+   [
+    8,
+    2023,
+    27,
+    0.5921316313993383
+   ],
+   [
+    2,
+    2023,
+    11,
+    null
+   ],
+   [
+    8,
+    2022,
+    8,
+    null
+   ],
+   [
+    3,
+    2023,
+    14,
+    null
+   ],
+   [
+    11,
+    2022,
+    8,
+    null
+   ],
+   [
+    1,
+    2023,
+    19,
+    null
+   ],
+   [
+    7,
+    2022,
+    3,
+    null
+   ],
+   [
+    6,
+    2022,
+    3,
+    null
+   ],
+   [
+    9,
+    2022,
+    5,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0028": {
+  "hash": "e8f2771eb282eaf2135ab40af6b332da9d4695e8",
+  "columns": [
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    10855,
+    6
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0029": {
+  "hash": "48bcfaa3d510478f0efeba77744d56bef7e5b7fb",
+  "columns": [
+   "Currency[Currency]",
+   "Product[Color]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "US Dollar",
+    "White",
+    32267.01
+   ],
+   [
+    "Euro",
+    "Silver",
+    90559.0
+   ],
+   [
+    "Euro",
+    "Black",
+    171951.5933333334
+   ],
+   [
+    "Euro",
+    "White",
+    76651.11428571428
+   ],
+   [
+    "Euro",
+    "Red",
+    154605.355
+   ],
+   [
+    "Euro",
+    "Blue",
+    70432.62500000003
+   ],
+   [
+    "Australian Dollar",
+    "Black",
+    128604.94
+   ],
+   [
+    "Australian Dollar",
+    "Red",
+    117538.21857142854
+   ],
+   [
+    "Australian Dollar",
+    "White",
+    46205.200000000004
+   ],
+   [
+    "Australian Dollar",
+    "Yellow",
+    86203.83
+   ],
+   [
+    "Euro",
+    "Yellow",
+    118027.7077777778
+   ],
+   [
+    "Australian Dollar",
+    "Blue",
+    49085.27
+   ],
+   [
+    "US Dollar",
+    "Blue",
+    41717.280000000006
+   ],
+   [
+    "US Dollar",
+    "Silver",
+    37156.42333333334
+   ],
+   [
+    "US Dollar",
+    "Yellow",
+    61105.76666666666
+   ],
+   [
+    "Australian Dollar",
+    "Silver",
+    62862.914285714294
+   ],
+   [
+    "US Dollar",
+    "Red",
+    70094.48
+   ],
+   [
+    "US Dollar",
+    "Black",
+    77309.83
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0030": {
+  "hash": "53dae0e7e70b3b315095760b245b253a27399555",
+  "columns": [
+   "Date[Month]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    2,
+    3033,
+    33572.0
+   ],
+   [
+    5,
+    3724,
+    33572.0
+   ],
+   [
+    1,
+    3086,
+    33572.0
+   ],
+   [
+    8,
+    3169,
+    33572.0
+   ],
+   [
+    6,
+    3143,
+    33572.0
+   ],
+   [
+    9,
+    3512,
+    33572.0
+   ],
+   [
+    12,
+    3594,
+    33572.0
+   ],
+   [
+    3,
+    3139,
+    33572.0
+   ],
+   [
+    4,
+    3562,
+    33572.0
+   ],
+   [
+    7,
+    3115,
+    33572.0
+   ],
+   [
+    10,
+    3664,
+    33572.0
+   ],
+   [
+    11,
+    3276,
+    33572.0
+   ],
+   [
+    null,
+    null,
+    33572.0
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0031": {
+  "hash": "41b6702851f8b61e3496ac5d9566d42c88249008",
+  "columns": [
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    22344.38,
+    23546933.4,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0032": {
+  "hash": "d05f64b1f2b6d754a1fe35f54af254a0d31ce36c",
+  "columns": [
+   "Customer[City]",
+   "Employee[Title]",
+   "Product[Product]",
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    "Paris",
+    "CEO",
+    "Bottle A",
+    0.0,
+    2,
+    819.9200000000001
+   ],
+   [
+    "Berlin",
+    "Rep",
+    "Bottle A",
+    138.21108182208565,
+    2,
+    1232.3799999999999
+   ],
+   [
+    "Austin",
+    "Rep",
+    "Bottle A",
+    122.36502732240437,
+    2,
+    1694.77
+   ],
+   [
+    "Sydney",
+    "Rep",
+    "Bottle A",
+    128.73086381722504,
+    2,
+    1887.52
+   ],
+   [
+    "Melbourne",
+    "Rep",
+    "Bottle A",
+    0.0,
+    2,
+    595.85
+   ],
+   [
+    "Paris",
+    "Rep",
+    "Clearance Lot",
+    107.7032967032967,
+    2,
+    190.0
+   ],
+   [
+    "Paris",
+    "Rep",
+    "Bottle A",
+    187.8027510660772,
+    2,
+    1115.96
+   ],
+   [
+    "Lyon",
+    "Rep",
+    "Bottle A",
+    484.6408741258741,
+    2,
+    858.6
+   ],
+   [
+    "Berlin",
+    "Associate",
+    "Bottle A",
+    962.8294736842106,
+    2,
+    718.5
+   ],
+   [
+    "Sydney",
+    "Associate",
+    "Bottle A",
+    0.0,
+    2,
+    462.28
+   ],
+   [
+    "Melbourne",
+    "Associate",
+    "Bottle A",
+    487.7014313056504,
+    2,
+    2175.29
+   ],
+   [
+    "Seattle",
+    "Associate",
+    "Bottle A",
+    251.6949219391947,
+    2,
+    869.8199999999999
+   ],
+   [
+    "Boston",
+    "Associate",
+    "Bottle A",
+    1076.04,
+    2,
+    1076.04
+   ],
+   [
+    "Munich",
+    "Associate",
+    "Bottle A",
+    0.0,
+    2,
+    667.14
+   ],
+   [
+    "Austin",
+    "Director",
+    "Bottle A",
+    1698.9407230895645,
+    2,
+    708.4
+   ],
+   [
+    "Sydney",
+    "Director",
+    "Bottle A",
+    179.2225551027197,
+    2,
+    2696.6400000000003
+   ],
+   [
+    "Melbourne",
+    "Director",
+    "Bottle A",
+    16.099063630911772,
+    2,
+    1091.92
+   ],
+   [
+    "Seattle",
+    "Director",
+    "Bottle A",
+    632.9605536604565,
+    2,
+    1022.24
+   ],
+   [
+    "Paris",
+    "Director",
+    "Bottle A",
+    0.0,
+    2,
+    864.22
+   ],
+   [
+    "Boston",
+    "Director",
+    "Bottle A",
+    3228.12,
+    2,
+    1255.3799999999999
+   ],
+   [
+    "Lyon",
+    "Director",
+    "Bottle A",
+    0.0,
+    2,
+    137.12
+   ],
+   [
+    "Marseille",
+    "Director",
+    "Bottle A",
+    1013.8808905380337,
+    2,
+    738.45
+   ],
+   [
+    "Seattle",
+    "Rep",
+    "Bottle A",
+    null,
+    2,
+    443.87
+   ],
+   [
+    "Austin",
+    "CEO",
+    "Bottle A",
+    null,
+    2,
+    179.34
+   ],
+   [
+    "Seattle",
+    "CEO",
+    "Bottle A",
+    null,
+    2,
+    269.01
+   ],
+   [
+    "Marseille",
+    "Associate",
+    "Bottle A",
+    null,
+    2,
+    545.49
+   ],
+   [
+    "Berlin",
+    "CEO",
+    "Bottle A",
+    null,
+    2,
+    79.11
+   ],
+   [
+    "Marseille",
+    "Rep",
+    "Bottle A",
+    null,
+    2,
+    843.6
+   ],
+   [
+    "Munich",
+    "Director",
+    "Bottle A",
+    null,
+    2,
+    248.95999999999998
+   ],
+   [
+    "Munich",
+    "Rep",
+    "Bottle A",
+    null,
+    2,
+    425.9
+   ],
+   [
+    "Munich",
+    "CEO",
+    "Bottle A",
+    null,
+    2,
+    651.9000000000001
+   ],
+   [
+    "Austin",
+    "Associate",
+    "Bottle A",
+    null,
+    2,
+    1165.71
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0033": {
+  "hash": "4254740a614bd8f741d34c6cf3a45f0a76521c99",
+  "columns": [
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    4097.0,
+    1
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0034": {
+  "hash": "094167ff9557dc19960fbf1a6c728733ecc75b1f",
+  "columns": [
+   "[m0]"
+  ],
+  "rows": [
+   [
+    39
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0035": {
+  "hash": "d0b7cbf2e67d54a10d9903dade36734c1d476afd",
+  "columns": [
+   "Date[Quarter]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    2,
+    1
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    null,
+    1
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0036": {
+  "hash": "b48d965dc26f9f71bdaf4e1d526b633687bf801f",
+  "columns": [
+   "Customer[City]",
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    "Berlin",
+    134167.0,
+    1778,
+    11.53
+   ],
+   [
+    "Austin",
+    134167.0,
+    1281,
+    12.99
+   ],
+   [
+    "Sydney",
+    134167.0,
+    1161,
+    18.73
+   ],
+   [
+    "Melbourne",
+    134167.0,
+    1570,
+    18.61
+   ],
+   [
+    "Seattle",
+    134167.0,
+    697,
+    14.52
+   ],
+   [
+    "Paris",
+    134167.0,
+    1108,
+    11.77
+   ],
+   [
+    "Boston",
+    134167.0,
+    635,
+    13.75
+   ],
+   [
+    "Lyon",
+    134167.0,
+    574,
+    11.91
+   ],
+   [
+    "Munich",
+    134167.0,
+    1263,
+    11.68
+   ],
+   [
+    "Marseille",
+    134167.0,
+    788,
+    11.76
+   ],
+   [
+    null,
+    134167.0,
+    null,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0037": {
+  "hash": "c4d504eb910ad4fcb13b6fdc3e6dfb82e44f68bc",
+  "columns": [
+   "Subcategory[Subcategory]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Mountain Bikes",
+    2578.39
+   ],
+   [
+    "Touring Bikes",
+    4449.69
+   ],
+   [
+    "Lights",
+    82.75
+   ],
+   [
+    "Chains",
+    503.04999999999995
+   ],
+   [
+    "Bottles",
+    345.82
+   ],
+   [
+    "Wheels",
+    5865.9
+   ],
+   [
+    "Brakes",
+    194.21999999999997
+   ],
+   [
+    "Helmets",
+    515.88
+   ],
+   [
+    "Jerseys",
+    770.3699999999999
+   ],
+   [
+    "Road Bikes",
+    608.88
+   ],
+   [
+    "Gloves",
+    163.4
+   ],
+   [
+    "Shorts",
+    639.4
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0038": {
+  "hash": "a41a3f7384635cc462bda9b2ca54125e147936ba",
+  "columns": [
+   "[m0]"
+  ],
+  "rows": [
+   [
+    450
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0039": {
+  "hash": "092c7ca2fae5518a39274400f2ca7fbac903d2e7",
+  "columns": [
+   "Date[Month]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    2,
+    6
+   ],
+   [
+    1,
+    6
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0040": {
+  "hash": "3bd7220abbc86ff86bec290d4efe91ad9a85c5d9",
+  "columns": [
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    1.0,
+    null,
+    3.597071369133327e-05
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0041": {
+  "hash": "ac8a8ca19006eaf4005acd8210e01be20125cdd8",
+  "columns": [
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    null,
+    14,
+    21
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0042": {
+  "hash": "bcc9e67425263789891f4426cc22ba73bea117b4",
+  "columns": [
+   "Customer[Gender]",
+   "Product[Brand]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    "M",
+    "Northwind",
+    1,
+    22252
+   ],
+   [
+    "F",
+    "Northwind",
+    1,
+    22252
+   ],
+   [
+    null,
+    "Northwind",
+    1,
+    22252
+   ],
+   [
+    "M",
+    "Contoso",
+    1,
+    36482
+   ],
+   [
+    "F",
+    "Contoso",
+    1,
+    36482
+   ],
+   [
+    null,
+    "Contoso",
+    1,
+    36482
+   ],
+   [
+    "M",
+    "Litware",
+    1,
+    23841
+   ],
+   [
+    "F",
+    "Litware",
+    1,
+    23841
+   ],
+   [
+    null,
+    "Litware",
+    1,
+    23841
+   ],
+   [
+    "M",
+    "Fabrikam",
+    1,
+    13089
+   ],
+   [
+    "F",
+    "Fabrikam",
+    1,
+    13089
+   ],
+   [
+    null,
+    "Fabrikam",
+    1,
+    13089
+   ],
+   [
+    "M",
+    null,
+    1,
+    null
+   ],
+   [
+    "F",
+    null,
+    1,
+    null
+   ],
+   [
+    null,
+    null,
+    1,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0043": {
+  "hash": "65e91ca5fc002dfdda070c31be0c8037fa1b2489",
+  "columns": [
+   "Currency[Currency]",
+   "Product[Brand]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "US Dollar",
+    "Northwind",
+    null
+   ],
+   [
+    "Euro",
+    "Northwind",
+    null
+   ],
+   [
+    "Australian Dollar",
+    "Northwind",
+    68.7
+   ],
+   [
+    null,
+    "Northwind",
+    null
+   ],
+   [
+    "US Dollar",
+    "Contoso",
+    456.6
+   ],
+   [
+    "Euro",
+    "Contoso",
+    2785.5
+   ],
+   [
+    "Australian Dollar",
+    "Contoso",
+    null
+   ],
+   [
+    null,
+    "Contoso",
+    null
+   ],
+   [
+    "US Dollar",
+    "Litware",
+    517.6
+   ],
+   [
+    "Euro",
+    "Litware",
+    1541.9
+   ],
+   [
+    "Australian Dollar",
+    "Litware",
+    null
+   ],
+   [
+    null,
+    "Litware",
+    null
+   ],
+   [
+    "US Dollar",
+    "Fabrikam",
+    2980.3
+   ],
+   [
+    "Euro",
+    "Fabrikam",
+    2820.2
+   ],
+   [
+    "Australian Dollar",
+    "Fabrikam",
+    null
+   ],
+   [
+    null,
+    "Fabrikam",
+    null
+   ],
+   [
+    "US Dollar",
+    null,
+    null
+   ],
+   [
+    "Euro",
+    null,
+    null
+   ],
+   [
+    "Australian Dollar",
+    null,
+    null
+   ],
+   [
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0044": {
+  "hash": "e84819f662326776ef2dc8a0e71b9e1e6d7e4827",
+  "columns": [
+   "Date[Year]",
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    2024,
+    -4463.94,
+    "2022-04-11 21:07:12",
+    568.16
+   ],
+   [
+    2023,
+    -4097.0,
+    "2022-11-21 14:52:48",
+    202.38
+   ],
+   [
+    2022,
+    null,
+    "2023-06-12",
+    null
+   ],
+   [
+    null,
+    null,
+    "2023-06-12",
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0045": {
+  "hash": "15088366e0c75dd64f903bf989603ababa0b8b34",
+  "columns": [
+   "Customer[Gender]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "M",
+    118886.09666666666
+   ],
+   [
+    "F",
+    112111.85333333333
+   ],
+   [
+    null,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0046": {
+  "hash": "7e2cde321fea47e01685b5689b132c3dbf610f65",
+  "columns": [
+   "Subcategory[Subcategory]",
+   "Product[Brand]",
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    "Gloves",
+    "Fabrikam",
+    52,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Shorts",
+    "Northwind",
+    108,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Lights",
+    "Fabrikam",
+    162,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Wheels",
+    "Contoso",
+    108,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Gloves",
+    "Contoso",
+    56,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Mountain Bikes",
+    "Northwind",
+    58,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Mountain Bikes",
+    "Litware",
+    43,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Touring Bikes",
+    "Litware",
+    133,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Bottles",
+    "Contoso",
+    103,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Jerseys",
+    "Litware",
+    46,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Chains",
+    "Contoso",
+    148,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Wheels",
+    "Northwind",
+    96,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Jerseys",
+    "Fabrikam",
+    56,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Lights",
+    "Contoso",
+    51,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Road Bikes",
+    "Contoso",
+    56,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Helmets",
+    "Contoso",
+    44,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Mountain Bikes",
+    "Fabrikam",
+    109,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Shorts",
+    "Contoso",
+    104,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Jerseys",
+    "Contoso",
+    105,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Helmets",
+    "Litware",
+    111,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Touring Bikes",
+    "Fabrikam",
+    72,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Brakes",
+    "Litware",
+    47,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Helmets",
+    "Northwind",
+    55,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Bottles",
+    "Litware",
+    59,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Road Bikes",
+    "Northwind",
+    118,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Brakes",
+    "Northwind",
+    59,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Brakes",
+    "Contoso",
+    108,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Gloves",
+    "Northwind",
+    60,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Road Bikes",
+    "Litware",
+    52,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Chains",
+    "Litware",
+    1,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Touring Bikes",
+    "Northwind",
+    null,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Lights",
+    "Northwind",
+    null,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Chains",
+    "Northwind",
+    null,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Bottles",
+    "Northwind",
+    null,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Jerseys",
+    "Northwind",
+    null,
+    3199712.0,
+    4097.0
+   ],
+   [
+    null,
+    "Northwind",
+    null,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Mountain Bikes",
+    "Contoso",
+    null,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Touring Bikes",
+    "Contoso",
+    null,
+    3199712.0,
+    4097.0
+   ],
+   [
+    null,
+    "Contoso",
+    null,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Lights",
+    "Litware",
+    null,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Wheels",
+    "Litware",
+    null,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Gloves",
+    "Litware",
+    null,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Shorts",
+    "Litware",
+    null,
+    3199712.0,
+    4097.0
+   ],
+   [
+    null,
+    "Litware",
+    null,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Chains",
+    "Fabrikam",
+    null,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Bottles",
+    "Fabrikam",
+    null,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Wheels",
+    "Fabrikam",
+    null,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Brakes",
+    "Fabrikam",
+    null,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Helmets",
+    "Fabrikam",
+    null,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Road Bikes",
+    "Fabrikam",
+    null,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Shorts",
+    "Fabrikam",
+    null,
+    3199712.0,
+    4097.0
+   ],
+   [
+    null,
+    "Fabrikam",
+    null,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Mountain Bikes",
+    null,
+    null,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Touring Bikes",
+    null,
+    null,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Lights",
+    null,
+    null,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Chains",
+    null,
+    null,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Bottles",
+    null,
+    null,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Wheels",
+    null,
+    null,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Brakes",
+    null,
+    null,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Helmets",
+    null,
+    null,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Jerseys",
+    null,
+    null,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Road Bikes",
+    null,
+    null,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Gloves",
+    null,
+    null,
+    3199712.0,
+    4097.0
+   ],
+   [
+    "Shorts",
+    null,
+    null,
+    3199712.0,
+    4097.0
+   ],
+   [
+    null,
+    null,
+    null,
+    3199712.0,
+    4097.0
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0047": {
+  "hash": "f6524073296f55cfe9a9bbdfd234efa6ce160cfc",
+  "columns": [
+   "[m0]"
+  ],
+  "rows": [
+   [
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0048": {
+  "hash": "44c9045352fda83935ffc221ecdc4153c2004de5",
+  "columns": [
+   "Currency[Currency]",
+   "Product[Brand]",
+   "Date[Day Name]",
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    "Euro",
+    "Northwind",
+    "Tuesday",
+    null,
+    896,
+    17290
+   ],
+   [
+    "Euro",
+    "Contoso",
+    "Tuesday",
+    null,
+    1371,
+    28615
+   ],
+   [
+    "Euro",
+    "Litware",
+    "Tuesday",
+    null,
+    774,
+    19028
+   ],
+   [
+    "Euro",
+    "Fabrikam",
+    "Tuesday",
+    null,
+    385,
+    10401
+   ],
+   [
+    "US Dollar",
+    "Northwind",
+    "Monday",
+    null,
+    null,
+    17290
+   ],
+   [
+    "Euro",
+    "Northwind",
+    "Monday",
+    null,
+    null,
+    17290
+   ],
+   [
+    "Australian Dollar",
+    "Northwind",
+    "Monday",
+    null,
+    null,
+    17290
+   ],
+   [
+    null,
+    "Northwind",
+    "Monday",
+    null,
+    null,
+    17290
+   ],
+   [
+    "US Dollar",
+    "Northwind",
+    "Saturday",
+    null,
+    null,
+    17290
+   ],
+   [
+    "Euro",
+    "Northwind",
+    "Saturday",
+    null,
+    null,
+    17290
+   ],
+   [
+    "Australian Dollar",
+    "Northwind",
+    "Saturday",
+    null,
+    null,
+    17290
+   ],
+   [
+    null,
+    "Northwind",
+    "Saturday",
+    null,
+    null,
+    17290
+   ],
+   [
+    "US Dollar",
+    "Northwind",
+    "Tuesday",
+    null,
+    null,
+    17290
+   ],
+   [
+    "Australian Dollar",
+    "Northwind",
+    "Tuesday",
+    null,
+    null,
+    17290
+   ],
+   [
+    null,
+    "Northwind",
+    "Tuesday",
+    null,
+    null,
+    17290
+   ],
+   [
+    "US Dollar",
+    "Northwind",
+    "Friday",
+    null,
+    null,
+    17290
+   ],
+   [
+    "Euro",
+    "Northwind",
+    "Friday",
+    null,
+    null,
+    17290
+   ],
+   [
+    "Australian Dollar",
+    "Northwind",
+    "Friday",
+    null,
+    null,
+    17290
+   ],
+   [
+    null,
+    "Northwind",
+    "Friday",
+    null,
+    null,
+    17290
+   ],
+   [
+    "US Dollar",
+    "Northwind",
+    "Thursday",
+    null,
+    null,
+    17290
+   ],
+   [
+    "Euro",
+    "Northwind",
+    "Thursday",
+    null,
+    null,
+    17290
+   ],
+   [
+    "Australian Dollar",
+    "Northwind",
+    "Thursday",
+    null,
+    null,
+    17290
+   ],
+   [
+    null,
+    "Northwind",
+    "Thursday",
+    null,
+    null,
+    17290
+   ],
+   [
+    "US Dollar",
+    "Northwind",
+    "Sunday",
+    null,
+    null,
+    17290
+   ],
+   [
+    "Euro",
+    "Northwind",
+    "Sunday",
+    null,
+    null,
+    17290
+   ],
+   [
+    "Australian Dollar",
+    "Northwind",
+    "Sunday",
+    null,
+    null,
+    17290
+   ],
+   [
+    null,
+    "Northwind",
+    "Sunday",
+    null,
+    null,
+    17290
+   ],
+   [
+    "US Dollar",
+    "Northwind",
+    "Wednesday",
+    null,
+    null,
+    17290
+   ],
+   [
+    "Euro",
+    "Northwind",
+    "Wednesday",
+    null,
+    null,
+    17290
+   ],
+   [
+    "Australian Dollar",
+    "Northwind",
+    "Wednesday",
+    null,
+    null,
+    17290
+   ],
+   [
+    null,
+    "Northwind",
+    "Wednesday",
+    null,
+    null,
+    17290
+   ],
+   [
+    "US Dollar",
+    "Northwind",
+    null,
+    null,
+    null,
+    17290
+   ],
+   [
+    "Euro",
+    "Northwind",
+    null,
+    null,
+    null,
+    17290
+   ],
+   [
+    "Australian Dollar",
+    "Northwind",
+    null,
+    null,
+    null,
+    17290
+   ],
+   [
+    null,
+    "Northwind",
+    null,
+    null,
+    null,
+    17290
+   ],
+   [
+    "US Dollar",
+    "Contoso",
+    "Monday",
+    null,
+    null,
+    28615
+   ],
+   [
+    "Euro",
+    "Contoso",
+    "Monday",
+    null,
+    null,
+    28615
+   ],
+   [
+    "Australian Dollar",
+    "Contoso",
+    "Monday",
+    null,
+    null,
+    28615
+   ],
+   [
+    null,
+    "Contoso",
+    "Monday",
+    null,
+    null,
+    28615
+   ],
+   [
+    "US Dollar",
+    "Contoso",
+    "Saturday",
+    null,
+    null,
+    28615
+   ],
+   [
+    "Euro",
+    "Contoso",
+    "Saturday",
+    null,
+    null,
+    28615
+   ],
+   [
+    "Australian Dollar",
+    "Contoso",
+    "Saturday",
+    null,
+    null,
+    28615
+   ],
+   [
+    null,
+    "Contoso",
+    "Saturday",
+    null,
+    null,
+    28615
+   ],
+   [
+    "US Dollar",
+    "Contoso",
+    "Tuesday",
+    null,
+    null,
+    28615
+   ],
+   [
+    "Australian Dollar",
+    "Contoso",
+    "Tuesday",
+    null,
+    null,
+    28615
+   ],
+   [
+    null,
+    "Contoso",
+    "Tuesday",
+    null,
+    null,
+    28615
+   ],
+   [
+    "US Dollar",
+    "Contoso",
+    "Friday",
+    null,
+    null,
+    28615
+   ],
+   [
+    "Euro",
+    "Contoso",
+    "Friday",
+    null,
+    null,
+    28615
+   ],
+   [
+    "Australian Dollar",
+    "Contoso",
+    "Friday",
+    null,
+    null,
+    28615
+   ],
+   [
+    null,
+    "Contoso",
+    "Friday",
+    null,
+    null,
+    28615
+   ],
+   [
+    "US Dollar",
+    "Contoso",
+    "Thursday",
+    null,
+    null,
+    28615
+   ],
+   [
+    "Euro",
+    "Contoso",
+    "Thursday",
+    null,
+    null,
+    28615
+   ],
+   [
+    "Australian Dollar",
+    "Contoso",
+    "Thursday",
+    null,
+    null,
+    28615
+   ],
+   [
+    null,
+    "Contoso",
+    "Thursday",
+    null,
+    null,
+    28615
+   ],
+   [
+    "US Dollar",
+    "Contoso",
+    "Sunday",
+    null,
+    null,
+    28615
+   ],
+   [
+    "Euro",
+    "Contoso",
+    "Sunday",
+    null,
+    null,
+    28615
+   ],
+   [
+    "Australian Dollar",
+    "Contoso",
+    "Sunday",
+    null,
+    null,
+    28615
+   ],
+   [
+    null,
+    "Contoso",
+    "Sunday",
+    null,
+    null,
+    28615
+   ],
+   [
+    "US Dollar",
+    "Contoso",
+    "Wednesday",
+    null,
+    null,
+    28615
+   ],
+   [
+    "Euro",
+    "Contoso",
+    "Wednesday",
+    null,
+    null,
+    28615
+   ],
+   [
+    "Australian Dollar",
+    "Contoso",
+    "Wednesday",
+    null,
+    null,
+    28615
+   ],
+   [
+    null,
+    "Contoso",
+    "Wednesday",
+    null,
+    null,
+    28615
+   ],
+   [
+    "US Dollar",
+    "Contoso",
+    null,
+    null,
+    null,
+    28615
+   ],
+   [
+    "Euro",
+    "Contoso",
+    null,
+    null,
+    null,
+    28615
+   ],
+   [
+    "Australian Dollar",
+    "Contoso",
+    null,
+    null,
+    null,
+    28615
+   ],
+   [
+    null,
+    "Contoso",
+    null,
+    null,
+    null,
+    28615
+   ],
+   [
+    "US Dollar",
+    "Litware",
+    "Monday",
+    null,
+    null,
+    19028
+   ],
+   [
+    "Euro",
+    "Litware",
+    "Monday",
+    null,
+    null,
+    19028
+   ],
+   [
+    "Australian Dollar",
+    "Litware",
+    "Monday",
+    null,
+    null,
+    19028
+   ],
+   [
+    null,
+    "Litware",
+    "Monday",
+    null,
+    null,
+    19028
+   ],
+   [
+    "US Dollar",
+    "Litware",
+    "Saturday",
+    null,
+    null,
+    19028
+   ],
+   [
+    "Euro",
+    "Litware",
+    "Saturday",
+    null,
+    null,
+    19028
+   ],
+   [
+    "Australian Dollar",
+    "Litware",
+    "Saturday",
+    null,
+    null,
+    19028
+   ],
+   [
+    null,
+    "Litware",
+    "Saturday",
+    null,
+    null,
+    19028
+   ],
+   [
+    "US Dollar",
+    "Litware",
+    "Tuesday",
+    null,
+    null,
+    19028
+   ],
+   [
+    "Australian Dollar",
+    "Litware",
+    "Tuesday",
+    null,
+    null,
+    19028
+   ],
+   [
+    null,
+    "Litware",
+    "Tuesday",
+    null,
+    null,
+    19028
+   ],
+   [
+    "US Dollar",
+    "Litware",
+    "Friday",
+    null,
+    null,
+    19028
+   ],
+   [
+    "Euro",
+    "Litware",
+    "Friday",
+    null,
+    null,
+    19028
+   ],
+   [
+    "Australian Dollar",
+    "Litware",
+    "Friday",
+    null,
+    null,
+    19028
+   ],
+   [
+    null,
+    "Litware",
+    "Friday",
+    null,
+    null,
+    19028
+   ],
+   [
+    "US Dollar",
+    "Litware",
+    "Thursday",
+    null,
+    null,
+    19028
+   ],
+   [
+    "Euro",
+    "Litware",
+    "Thursday",
+    null,
+    null,
+    19028
+   ],
+   [
+    "Australian Dollar",
+    "Litware",
+    "Thursday",
+    null,
+    null,
+    19028
+   ],
+   [
+    null,
+    "Litware",
+    "Thursday",
+    null,
+    null,
+    19028
+   ],
+   [
+    "US Dollar",
+    "Litware",
+    "Sunday",
+    null,
+    null,
+    19028
+   ],
+   [
+    "Euro",
+    "Litware",
+    "Sunday",
+    null,
+    null,
+    19028
+   ],
+   [
+    "Australian Dollar",
+    "Litware",
+    "Sunday",
+    null,
+    null,
+    19028
+   ],
+   [
+    null,
+    "Litware",
+    "Sunday",
+    null,
+    null,
+    19028
+   ],
+   [
+    "US Dollar",
+    "Litware",
+    "Wednesday",
+    null,
+    null,
+    19028
+   ],
+   [
+    "Euro",
+    "Litware",
+    "Wednesday",
+    null,
+    null,
+    19028
+   ],
+   [
+    "Australian Dollar",
+    "Litware",
+    "Wednesday",
+    null,
+    null,
+    19028
+   ],
+   [
+    null,
+    "Litware",
+    "Wednesday",
+    null,
+    null,
+    19028
+   ],
+   [
+    "US Dollar",
+    "Litware",
+    null,
+    null,
+    null,
+    19028
+   ],
+   [
+    "Euro",
+    "Litware",
+    null,
+    null,
+    null,
+    19028
+   ],
+   [
+    "Australian Dollar",
+    "Litware",
+    null,
+    null,
+    null,
+    19028
+   ],
+   [
+    null,
+    "Litware",
+    null,
+    null,
+    null,
+    19028
+   ],
+   [
+    "US Dollar",
+    "Fabrikam",
+    "Monday",
+    null,
+    null,
+    10401
+   ],
+   [
+    "Euro",
+    "Fabrikam",
+    "Monday",
+    null,
+    null,
+    10401
+   ],
+   [
+    "Australian Dollar",
+    "Fabrikam",
+    "Monday",
+    null,
+    null,
+    10401
+   ],
+   [
+    null,
+    "Fabrikam",
+    "Monday",
+    null,
+    null,
+    10401
+   ],
+   [
+    "US Dollar",
+    "Fabrikam",
+    "Saturday",
+    null,
+    null,
+    10401
+   ],
+   [
+    "Euro",
+    "Fabrikam",
+    "Saturday",
+    null,
+    null,
+    10401
+   ],
+   [
+    "Australian Dollar",
+    "Fabrikam",
+    "Saturday",
+    null,
+    null,
+    10401
+   ],
+   [
+    null,
+    "Fabrikam",
+    "Saturday",
+    null,
+    null,
+    10401
+   ],
+   [
+    "US Dollar",
+    "Fabrikam",
+    "Tuesday",
+    null,
+    null,
+    10401
+   ],
+   [
+    "Australian Dollar",
+    "Fabrikam",
+    "Tuesday",
+    null,
+    null,
+    10401
+   ],
+   [
+    null,
+    "Fabrikam",
+    "Tuesday",
+    null,
+    null,
+    10401
+   ],
+   [
+    "US Dollar",
+    "Fabrikam",
+    "Friday",
+    null,
+    null,
+    10401
+   ],
+   [
+    "Euro",
+    "Fabrikam",
+    "Friday",
+    null,
+    null,
+    10401
+   ],
+   [
+    "Australian Dollar",
+    "Fabrikam",
+    "Friday",
+    null,
+    null,
+    10401
+   ],
+   [
+    null,
+    "Fabrikam",
+    "Friday",
+    null,
+    null,
+    10401
+   ],
+   [
+    "US Dollar",
+    "Fabrikam",
+    "Thursday",
+    null,
+    null,
+    10401
+   ],
+   [
+    "Euro",
+    "Fabrikam",
+    "Thursday",
+    null,
+    null,
+    10401
+   ],
+   [
+    "Australian Dollar",
+    "Fabrikam",
+    "Thursday",
+    null,
+    null,
+    10401
+   ],
+   [
+    null,
+    "Fabrikam",
+    "Thursday",
+    null,
+    null,
+    10401
+   ],
+   [
+    "US Dollar",
+    "Fabrikam",
+    "Sunday",
+    null,
+    null,
+    10401
+   ],
+   [
+    "Euro",
+    "Fabrikam",
+    "Sunday",
+    null,
+    null,
+    10401
+   ],
+   [
+    "Australian Dollar",
+    "Fabrikam",
+    "Sunday",
+    null,
+    null,
+    10401
+   ],
+   [
+    null,
+    "Fabrikam",
+    "Sunday",
+    null,
+    null,
+    10401
+   ],
+   [
+    "US Dollar",
+    "Fabrikam",
+    "Wednesday",
+    null,
+    null,
+    10401
+   ],
+   [
+    "Euro",
+    "Fabrikam",
+    "Wednesday",
+    null,
+    null,
+    10401
+   ],
+   [
+    "Australian Dollar",
+    "Fabrikam",
+    "Wednesday",
+    null,
+    null,
+    10401
+   ],
+   [
+    null,
+    "Fabrikam",
+    "Wednesday",
+    null,
+    null,
+    10401
+   ],
+   [
+    "US Dollar",
+    "Fabrikam",
+    null,
+    null,
+    null,
+    10401
+   ],
+   [
+    "Euro",
+    "Fabrikam",
+    null,
+    null,
+    null,
+    10401
+   ],
+   [
+    "Australian Dollar",
+    "Fabrikam",
+    null,
+    null,
+    null,
+    10401
+   ],
+   [
+    null,
+    "Fabrikam",
+    null,
+    null,
+    null,
+    10401
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0049": {
+  "hash": "87117c6fd4913a61d8be42e736afc6d10d4a7e78",
+  "columns": [
+   "Customer[Country]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Australia",
+    29
+   ],
+   [
+    "France",
+    29
+   ],
+   [
+    "United States",
+    28
+   ],
+   [
+    "Germany",
+    35
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0050": {
+  "hash": "d942a8a1273f639afd798b1ab4041ecba0a8ea09",
+  "columns": [
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    121,
+    null,
+    4
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0051": {
+  "hash": "6e7af7c133807629fd08b3fec08227ab9eb4fb84",
+  "columns": [
+   "Product[Color]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Yellow",
+    5
+   ],
+   [
+    "Blue",
+    5
+   ],
+   [
+    "Red",
+    5
+   ],
+   [
+    "White",
+    5
+   ],
+   [
+    "Black",
+    5
+   ],
+   [
+    "Silver",
+    5
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0052": {
+  "hash": "d4ed9f794a393c7c4c75f5f349e64e397e34eef3",
+  "columns": [
+   "Time Intelligence[Time Intelligence]",
+   "[m0]"
+  ],
+  "rows": []
+ },
+ "blind20261206x47654918857-0053": {
+  "hash": "e9034af5b247db8850b0c130ce46a815e5c85d69",
+  "columns": [
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    null,
+    118
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0054": {
+  "hash": "e5fbfba796227d32fd754b94e7ed25bbec0aa4b0",
+  "columns": [
+   "Date[Quarter]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    4,
+    444,
+    1
+   ],
+   [
+    3,
+    343,
+    1
+   ],
+   [
+    2,
+    241,
+    1
+   ],
+   [
+    1,
+    225,
+    1
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0055": {
+  "hash": "a07a2ef9317291e9bf763bca0bffbb739c6e1086",
+  "columns": [
+   "Employee[Title]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "VP Online",
+    null
+   ],
+   [
+    null,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0056": {
+  "hash": "bac0c7ac84016d878be17466ea8598340f525c8d",
+  "columns": [
+   "Currency[Currency]",
+   "Date[Year]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    "US Dollar",
+    2023,
+    2.6724137931034484,
+    155
+   ],
+   [
+    "US Dollar",
+    2024,
+    3.074829931972789,
+    452
+   ],
+   [
+    "US Dollar",
+    2022,
+    2.6666666666666665,
+    24
+   ],
+   [
+    "Euro",
+    2023,
+    2.9523809523809526,
+    186
+   ],
+   [
+    "Euro",
+    2024,
+    2.7577639751552794,
+    444
+   ],
+   [
+    "Euro",
+    2022,
+    3.0,
+    12
+   ],
+   [
+    "Australian Dollar",
+    2023,
+    3.0618556701030926,
+    297
+   ],
+   [
+    "Australian Dollar",
+    2024,
+    2.7131147540983607,
+    331
+   ],
+   [
+    "Australian Dollar",
+    2022,
+    3.3076923076923075,
+    86
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0057": {
+  "hash": "4d8f12b44341d71de49d615819a86710232a8589",
+  "columns": [
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    1,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0058": {
+  "hash": "85a3adb1ca3acb536bffcb13df12895b8743c0ef",
+  "columns": [
+   "[m0]"
+  ],
+  "rows": [
+   [
+    12.0
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0059": {
+  "hash": "3c4a27ff13340bab3d6c489cb6a58185e3e43c88",
+  "columns": [
+   "Time Intelligence[Time Intelligence]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Current",
+    1245874.9399999985
+   ],
+   [
+    "PY",
+    650540.29
+   ],
+   [
+    "YoY",
+    595334.6499999985
+   ],
+   [
+    "YoY %",
+    46.0
+   ],
+   [
+    "YTD",
+    1245874.9399999985
+   ],
+   [
+    "MAT",
+    1245874.9399999985
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0060": {
+  "hash": "a63f8219a022cdbf33a3636d932ba08f7de5a6ba",
+  "columns": [
+   "Customer[Country]",
+   "Product[Brand]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "United States",
+    "Contoso",
+    195425.7900000001
+   ],
+   [
+    "Germany",
+    "Fabrikam",
+    187131.93999999994
+   ],
+   [
+    "Germany",
+    "Northwind",
+    219563.45999999996
+   ],
+   [
+    "Germany",
+    "Contoso",
+    205514.74
+   ],
+   [
+    "France",
+    "Contoso",
+    171079.44999999995
+   ],
+   [
+    "France",
+    "Northwind",
+    174106.99000000002
+   ],
+   [
+    "France",
+    "Litware",
+    176864.64000000004
+   ],
+   [
+    "Australia",
+    "Contoso",
+    295032.37
+   ],
+   [
+    "Australia",
+    "Fabrikam",
+    262985.2200000001
+   ],
+   [
+    "Australia",
+    "Litware",
+    272321.07
+   ],
+   [
+    "Germany",
+    "Litware",
+    197248.67
+   ],
+   [
+    "Australia",
+    "Northwind",
+    340150.2499999999
+   ],
+   [
+    "United States",
+    "Fabrikam",
+    180466.22999999995
+   ],
+   [
+    "United States",
+    "Litware",
+    143456.49
+   ],
+   [
+    "France",
+    "Fabrikam",
+    158877.68
+   ],
+   [
+    "United States",
+    "Northwind",
+    183622.64
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0061": {
+  "hash": "5372be8915cfb6ecc11ee4756a4e0672d0b360a7",
+  "columns": [
+   "Date[Year]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    2023,
+    3.0660377358490565
+   ],
+   [
+    2024,
+    5.049586776859504
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0062": {
+  "hash": "8ec6ff37eadfe8bf4836cd8e48f86104151d21fe",
+  "columns": [
+   "Product[Color]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    "Red",
+    null,
+    53142.06
+   ],
+   [
+    "Silver",
+    null,
+    36208.77
+   ],
+   [
+    "Blue",
+    null,
+    34559.87
+   ],
+   [
+    "Black",
+    null,
+    79397.45999999999
+   ],
+   [
+    "Yellow",
+    null,
+    57623.00999999999
+   ],
+   [
+    "White",
+    null,
+    15410.57
+   ],
+   [
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0063": {
+  "hash": "616ce2e790209163f5ac1ee29e0eb0be2bdd11ef",
+  "columns": [
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    238121.53,
+    81
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0064": {
+  "hash": "d1310a3f697103421219051ede83bfebf90a13a7",
+  "columns": [
+   "Subcategory[Subcategory]",
+   "Customer[Country]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Mountain Bikes",
+    "Australia",
+    3199712.0
+   ],
+   [
+    "Touring Bikes",
+    "Australia",
+    3199712.0
+   ],
+   [
+    "Lights",
+    "Australia",
+    3199712.0
+   ],
+   [
+    "Chains",
+    "Australia",
+    3199712.0
+   ],
+   [
+    "Bottles",
+    "Australia",
+    3199712.0
+   ],
+   [
+    "Wheels",
+    "Australia",
+    3199712.0
+   ],
+   [
+    "Brakes",
+    "Australia",
+    3199712.0
+   ],
+   [
+    "Helmets",
+    "Australia",
+    3199712.0
+   ],
+   [
+    "Jerseys",
+    "Australia",
+    3199712.0
+   ],
+   [
+    "Road Bikes",
+    "Australia",
+    3199712.0
+   ],
+   [
+    "Gloves",
+    "Australia",
+    3199712.0
+   ],
+   [
+    "Shorts",
+    "Australia",
+    3199712.0
+   ],
+   [
+    null,
+    "Australia",
+    3199712.0
+   ],
+   [
+    "Mountain Bikes",
+    "France",
+    3199712.0
+   ],
+   [
+    "Touring Bikes",
+    "France",
+    3199712.0
+   ],
+   [
+    "Lights",
+    "France",
+    3199712.0
+   ],
+   [
+    "Chains",
+    "France",
+    3199712.0
+   ],
+   [
+    "Bottles",
+    "France",
+    3199712.0
+   ],
+   [
+    "Wheels",
+    "France",
+    3199712.0
+   ],
+   [
+    "Brakes",
+    "France",
+    3199712.0
+   ],
+   [
+    "Helmets",
+    "France",
+    3199712.0
+   ],
+   [
+    "Jerseys",
+    "France",
+    3199712.0
+   ],
+   [
+    "Road Bikes",
+    "France",
+    3199712.0
+   ],
+   [
+    "Gloves",
+    "France",
+    3199712.0
+   ],
+   [
+    "Shorts",
+    "France",
+    3199712.0
+   ],
+   [
+    null,
+    "France",
+    3199712.0
+   ],
+   [
+    "Mountain Bikes",
+    "United States",
+    3199712.0
+   ],
+   [
+    "Touring Bikes",
+    "United States",
+    3199712.0
+   ],
+   [
+    "Lights",
+    "United States",
+    3199712.0
+   ],
+   [
+    "Chains",
+    "United States",
+    3199712.0
+   ],
+   [
+    "Bottles",
+    "United States",
+    3199712.0
+   ],
+   [
+    "Wheels",
+    "United States",
+    3199712.0
+   ],
+   [
+    "Brakes",
+    "United States",
+    3199712.0
+   ],
+   [
+    "Helmets",
+    "United States",
+    3199712.0
+   ],
+   [
+    "Jerseys",
+    "United States",
+    3199712.0
+   ],
+   [
+    "Road Bikes",
+    "United States",
+    3199712.0
+   ],
+   [
+    "Gloves",
+    "United States",
+    3199712.0
+   ],
+   [
+    "Shorts",
+    "United States",
+    3199712.0
+   ],
+   [
+    null,
+    "United States",
+    3199712.0
+   ],
+   [
+    "Mountain Bikes",
+    "Germany",
+    3199712.0
+   ],
+   [
+    "Touring Bikes",
+    "Germany",
+    3199712.0
+   ],
+   [
+    "Lights",
+    "Germany",
+    3199712.0
+   ],
+   [
+    "Chains",
+    "Germany",
+    3199712.0
+   ],
+   [
+    "Bottles",
+    "Germany",
+    3199712.0
+   ],
+   [
+    "Wheels",
+    "Germany",
+    3199712.0
+   ],
+   [
+    "Brakes",
+    "Germany",
+    3199712.0
+   ],
+   [
+    "Helmets",
+    "Germany",
+    3199712.0
+   ],
+   [
+    "Jerseys",
+    "Germany",
+    3199712.0
+   ],
+   [
+    "Road Bikes",
+    "Germany",
+    3199712.0
+   ],
+   [
+    "Gloves",
+    "Germany",
+    3199712.0
+   ],
+   [
+    "Shorts",
+    "Germany",
+    3199712.0
+   ],
+   [
+    null,
+    "Germany",
+    3199712.0
+   ],
+   [
+    "Mountain Bikes",
+    null,
+    3199712.0
+   ],
+   [
+    "Touring Bikes",
+    null,
+    3199712.0
+   ],
+   [
+    "Lights",
+    null,
+    3199712.0
+   ],
+   [
+    "Chains",
+    null,
+    3199712.0
+   ],
+   [
+    "Bottles",
+    null,
+    3199712.0
+   ],
+   [
+    "Wheels",
+    null,
+    3199712.0
+   ],
+   [
+    "Brakes",
+    null,
+    3199712.0
+   ],
+   [
+    "Helmets",
+    null,
+    3199712.0
+   ],
+   [
+    "Jerseys",
+    null,
+    3199712.0
+   ],
+   [
+    "Road Bikes",
+    null,
+    3199712.0
+   ],
+   [
+    "Gloves",
+    null,
+    3199712.0
+   ],
+   [
+    "Shorts",
+    null,
+    3199712.0
+   ],
+   [
+    null,
+    null,
+    3199712.0
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0065": {
+  "hash": "5858fbf5558e8f0a050136a9818b296063c2fbda",
+  "columns": [
+   "Time Intelligence[Time Intelligence]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Current",
+    11.53
+   ],
+   [
+    "PY",
+    11.53
+   ],
+   [
+    "YoY",
+    11.53
+   ],
+   [
+    "YoY %",
+    11.53
+   ],
+   [
+    "YTD",
+    11.53
+   ],
+   [
+    "MAT",
+    11.53
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0066": {
+  "hash": "3908a9db8244b597979883cb06245fd0c4919c92",
+  "columns": [
+   "Time Intelligence[Time Intelligence]",
+   "Customer[Country]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Current",
+    "Australia",
+    6432754.3333
+   ],
+   [
+    "Current",
+    "France",
+    6432754.3333
+   ],
+   [
+    "Current",
+    "United States",
+    6432754.3333
+   ],
+   [
+    "Current",
+    "Germany",
+    6432754.3333
+   ],
+   [
+    "Current",
+    null,
+    6432754.3333
+   ],
+   [
+    "PY",
+    "Australia",
+    2997228.3333
+   ],
+   [
+    "PY",
+    "France",
+    2997228.3333
+   ],
+   [
+    "PY",
+    "United States",
+    2997228.3333
+   ],
+   [
+    "PY",
+    "Germany",
+    2997228.3333
+   ],
+   [
+    "PY",
+    null,
+    2997228.3333
+   ],
+   [
+    "YoY",
+    "Australia",
+    3468856.3333
+   ],
+   [
+    "YoY",
+    "France",
+    3468856.3333
+   ],
+   [
+    "YoY",
+    "United States",
+    3468856.3333
+   ],
+   [
+    "YoY",
+    "Germany",
+    3468856.3333
+   ],
+   [
+    "YoY",
+    null,
+    3468856.3333
+   ],
+   [
+    "YoY %",
+    "Australia",
+    33332.65154846874
+   ],
+   [
+    "YoY %",
+    "France",
+    33332.65154846874
+   ],
+   [
+    "YoY %",
+    "United States",
+    33332.65154846874
+   ],
+   [
+    "YoY %",
+    "Germany",
+    33332.65154846874
+   ],
+   [
+    "YoY %",
+    null,
+    33332.65154846874
+   ],
+   [
+    "YTD",
+    "Australia",
+    3468856.3333
+   ],
+   [
+    "YTD",
+    "France",
+    3468856.3333
+   ],
+   [
+    "YTD",
+    "United States",
+    3468856.3333
+   ],
+   [
+    "YTD",
+    "Germany",
+    3468856.3333
+   ],
+   [
+    "YTD",
+    null,
+    3468856.3333
+   ],
+   [
+    "MAT",
+    "Australia",
+    3468856.3333
+   ],
+   [
+    "MAT",
+    "France",
+    3468856.3333
+   ],
+   [
+    "MAT",
+    "United States",
+    3468856.3333
+   ],
+   [
+    "MAT",
+    "Germany",
+    3468856.3333
+   ],
+   [
+    "MAT",
+    null,
+    3468856.3333
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0067": {
+  "hash": "0c8d5d57ad147a0d37e81d179ba7597f6de59fe1",
+  "columns": [
+   "Date[Quarter]",
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    4,
+    0.013056409739375913,
+    121,
+    681093.0
+   ],
+   [
+    2,
+    0.015039649986327593,
+    120,
+    733686.0
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0068": {
+  "hash": "13abb990e1dfeeaaeb874a5dfcc0f186eff92a81",
+  "columns": [
+   "[m0]"
+  ],
+  "rows": [
+   [
+    33330.3333
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0069": {
+  "hash": "3585eaf1e9ddd4b806f62b42628167816ad0719d",
+  "columns": [
+   "Currency[Currency]",
+   "Customer[Country]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "US Dollar",
+    "France",
+    3941
+   ],
+   [
+    "Euro",
+    "France",
+    3941
+   ],
+   [
+    "Australian Dollar",
+    "France",
+    3941
+   ],
+   [
+    null,
+    "France",
+    3941
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0070": {
+  "hash": "23d5b02d0395e40e5bdb2c747f43cf2931feb6f5",
+  "columns": [
+   "Customer[Country]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    null,
+    1
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0071": {
+  "hash": "34534856dc802192d683a35446b2ec02987a858e",
+  "columns": [
+   "Time Intelligence[Time Intelligence]",
+   "Customer[Country]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Current",
+    "Australia",
+    1.0
+   ],
+   [
+    "Current",
+    "France",
+    1.0
+   ],
+   [
+    "Current",
+    "United States",
+    1.0
+   ],
+   [
+    "Current",
+    "Germany",
+    1.0
+   ],
+   [
+    "PY",
+    "Australia",
+    1.0
+   ],
+   [
+    "PY",
+    "France",
+    1.0
+   ],
+   [
+    "PY",
+    "United States",
+    1.0
+   ],
+   [
+    "PY",
+    "Germany",
+    1.0
+   ],
+   [
+    "YoY",
+    "Australia",
+    0.0
+   ],
+   [
+    "YoY",
+    "France",
+    0.0
+   ],
+   [
+    "YoY",
+    "United States",
+    0.0
+   ],
+   [
+    "YoY",
+    "Germany",
+    0.0
+   ],
+   [
+    "YoY %",
+    "Australia",
+    0.0
+   ],
+   [
+    "YoY %",
+    "France",
+    0.0
+   ],
+   [
+    "YoY %",
+    "United States",
+    0.0
+   ],
+   [
+    "YoY %",
+    "Germany",
+    0.0
+   ],
+   [
+    "YTD",
+    "Australia",
+    1.0
+   ],
+   [
+    "YTD",
+    "France",
+    1.0
+   ],
+   [
+    "YTD",
+    "United States",
+    1.0
+   ],
+   [
+    "YTD",
+    "Germany",
+    1.0
+   ],
+   [
+    "MAT",
+    "Australia",
+    1.0
+   ],
+   [
+    "MAT",
+    "France",
+    1.0
+   ],
+   [
+    "MAT",
+    "United States",
+    1.0
+   ],
+   [
+    "MAT",
+    "Germany",
+    1.0
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0072": {
+  "hash": "aa512ba8e043b15a520f566786526953ece9b1fe",
+  "columns": [
+   "Product[Color]",
+   "Employee[Title]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Red",
+    "CEO",
+    null
+   ],
+   [
+    "Silver",
+    "CEO",
+    null
+   ],
+   [
+    "Blue",
+    "CEO",
+    null
+   ],
+   [
+    "Black",
+    "CEO",
+    null
+   ],
+   [
+    "Yellow",
+    "CEO",
+    null
+   ],
+   [
+    "White",
+    "CEO",
+    null
+   ],
+   [
+    null,
+    "CEO",
+    null
+   ],
+   [
+    "Red",
+    "Rep",
+    null
+   ],
+   [
+    "Silver",
+    "Rep",
+    null
+   ],
+   [
+    "Blue",
+    "Rep",
+    null
+   ],
+   [
+    "Black",
+    "Rep",
+    null
+   ],
+   [
+    "Yellow",
+    "Rep",
+    null
+   ],
+   [
+    "White",
+    "Rep",
+    null
+   ],
+   [
+    null,
+    "Rep",
+    null
+   ],
+   [
+    "Red",
+    "Associate",
+    null
+   ],
+   [
+    "Silver",
+    "Associate",
+    null
+   ],
+   [
+    "Blue",
+    "Associate",
+    null
+   ],
+   [
+    "Black",
+    "Associate",
+    null
+   ],
+   [
+    "Yellow",
+    "Associate",
+    null
+   ],
+   [
+    "White",
+    "Associate",
+    null
+   ],
+   [
+    null,
+    "Associate",
+    null
+   ],
+   [
+    "Red",
+    "VP Sales",
+    null
+   ],
+   [
+    "Silver",
+    "VP Sales",
+    null
+   ],
+   [
+    "Blue",
+    "VP Sales",
+    null
+   ],
+   [
+    "Black",
+    "VP Sales",
+    null
+   ],
+   [
+    "Yellow",
+    "VP Sales",
+    null
+   ],
+   [
+    "White",
+    "VP Sales",
+    null
+   ],
+   [
+    null,
+    "VP Sales",
+    null
+   ],
+   [
+    "Red",
+    "Director",
+    null
+   ],
+   [
+    "Silver",
+    "Director",
+    null
+   ],
+   [
+    "Blue",
+    "Director",
+    null
+   ],
+   [
+    "Black",
+    "Director",
+    null
+   ],
+   [
+    "Yellow",
+    "Director",
+    null
+   ],
+   [
+    "White",
+    "Director",
+    null
+   ],
+   [
+    null,
+    "Director",
+    null
+   ],
+   [
+    "Red",
+    "VP Online",
+    null
+   ],
+   [
+    "Silver",
+    "VP Online",
+    null
+   ],
+   [
+    "Blue",
+    "VP Online",
+    null
+   ],
+   [
+    "Black",
+    "VP Online",
+    null
+   ],
+   [
+    "Yellow",
+    "VP Online",
+    null
+   ],
+   [
+    "White",
+    "VP Online",
+    null
+   ],
+   [
+    null,
+    "VP Online",
+    null
+   ],
+   [
+    "Red",
+    null,
+    null
+   ],
+   [
+    "Silver",
+    null,
+    null
+   ],
+   [
+    "Blue",
+    null,
+    null
+   ],
+   [
+    "Black",
+    null,
+    null
+   ],
+   [
+    "Yellow",
+    null,
+    null
+   ],
+   [
+    "White",
+    null,
+    null
+   ],
+   [
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0073": {
+  "hash": "b2a52c144d2933fbdd35948e3140e1ec0a807570",
+  "columns": [
+   "[m0]"
+  ],
+  "rows": [
+   [
+    8.0
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0074": {
+  "hash": "c3f139dc4e5fda3f3e9e3db9b8bcb8f824d8ec95",
+  "columns": [
+   "Category[Category]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Clothing",
+    84771.68000000001
+   ],
+   [
+    "Bikes",
+    576658.2700000003
+   ],
+   [
+    "Components",
+    350515.8099999999
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0075": {
+  "hash": "a95c8d4a422bd29076b33d37db497ffd3f804afd",
+  "columns": [
+   "Customer[Gender]",
+   "Product[Product]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "M",
+    "Brake D",
+    9
+   ],
+   [
+    "F",
+    "Brake D",
+    13
+   ],
+   [
+    null,
+    "Brake D",
+    null
+   ],
+   [
+    "M",
+    "Brake C",
+    13
+   ],
+   [
+    "F",
+    "Brake C",
+    7
+   ],
+   [
+    null,
+    "Brake C",
+    null
+   ],
+   [
+    "M",
+    "Brake B",
+    12
+   ],
+   [
+    "F",
+    "Brake B",
+    9
+   ],
+   [
+    null,
+    "Brake B",
+    null
+   ],
+   [
+    "M",
+    "Brake A",
+    9
+   ],
+   [
+    "F",
+    "Brake A",
+    9
+   ],
+   [
+    null,
+    "Brake A",
+    null
+   ],
+   [
+    "M",
+    "Chain C",
+    10
+   ],
+   [
+    "F",
+    "Chain C",
+    11
+   ],
+   [
+    null,
+    "Chain C",
+    null
+   ],
+   [
+    "M",
+    "Chain B",
+    13
+   ],
+   [
+    "F",
+    "Chain B",
+    10
+   ],
+   [
+    null,
+    "Chain B",
+    null
+   ],
+   [
+    "M",
+    "Chain A",
+    13
+   ],
+   [
+    "F",
+    "Chain A",
+    19
+   ],
+   [
+    null,
+    "Chain A",
+    null
+   ],
+   [
+    "M",
+    "Short D",
+    17
+   ],
+   [
+    "F",
+    "Short D",
+    10
+   ],
+   [
+    null,
+    "Short D",
+    null
+   ],
+   [
+    "M",
+    "Short C",
+    2
+   ],
+   [
+    "F",
+    "Short C",
+    9
+   ],
+   [
+    null,
+    "Short C",
+    null
+   ],
+   [
+    "M",
+    "Short B",
+    7
+   ],
+   [
+    "F",
+    "Short B",
+    9
+   ],
+   [
+    null,
+    "Short B",
+    null
+   ],
+   [
+    "M",
+    "Short A",
+    11
+   ],
+   [
+    "F",
+    "Short A",
+    9
+   ],
+   [
+    null,
+    "Short A",
+    null
+   ],
+   [
+    "M",
+    "Road Bike D",
+    6
+   ],
+   [
+    "F",
+    "Road Bike D",
+    5
+   ],
+   [
+    null,
+    "Road Bike D",
+    null
+   ],
+   [
+    "M",
+    "Road Bike C",
+    7
+   ],
+   [
+    "F",
+    "Road Bike C",
+    8
+   ],
+   [
+    null,
+    "Road Bike C",
+    null
+   ],
+   [
+    "M",
+    "Road Bike B",
+    7
+   ],
+   [
+    "F",
+    "Road Bike B",
+    7
+   ],
+   [
+    null,
+    "Road Bike B",
+    null
+   ],
+   [
+    "M",
+    "Road Bike A",
+    15
+   ],
+   [
+    "F",
+    "Road Bike A",
+    8
+   ],
+   [
+    null,
+    "Road Bike A",
+    null
+   ],
+   [
+    "M",
+    "Touring Bike C",
+    11
+   ],
+   [
+    "F",
+    "Touring Bike C",
+    9
+   ],
+   [
+    null,
+    "Touring Bike C",
+    null
+   ],
+   [
+    "M",
+    "Touring Bike B",
+    10
+   ],
+   [
+    "F",
+    "Touring Bike B",
+    15
+   ],
+   [
+    null,
+    "Touring Bike B",
+    null
+   ],
+   [
+    "M",
+    "Touring Bike A",
+    7
+   ],
+   [
+    "F",
+    "Touring Bike A",
+    13
+   ],
+   [
+    null,
+    "Touring Bike A",
+    null
+   ],
+   [
+    "M",
+    "Light D",
+    2
+   ],
+   [
+    "F",
+    "Light D",
+    5
+   ],
+   [
+    null,
+    "Light D",
+    null
+   ],
+   [
+    "M",
+    "Light C",
+    7
+   ],
+   [
+    "F",
+    "Light C",
+    13
+   ],
+   [
+    null,
+    "Light C",
+    null
+   ],
+   [
+    "M",
+    "Light B",
+    7
+   ],
+   [
+    "F",
+    "Light B",
+    8
+   ],
+   [
+    null,
+    "Light B",
+    null
+   ],
+   [
+    "M",
+    "Light A",
+    11
+   ],
+   [
+    "F",
+    "Light A",
+    9
+   ],
+   [
+    null,
+    "Light A",
+    null
+   ],
+   [
+    "M",
+    "Clearance Lot",
+    null
+   ],
+   [
+    "F",
+    "Clearance Lot",
+    null
+   ],
+   [
+    null,
+    "Clearance Lot",
+    null
+   ],
+   [
+    "M",
+    "Glove C",
+    6
+   ],
+   [
+    "F",
+    "Glove C",
+    14
+   ],
+   [
+    null,
+    "Glove C",
+    null
+   ],
+   [
+    "M",
+    "Glove B",
+    7
+   ],
+   [
+    "F",
+    "Glove B",
+    11
+   ],
+   [
+    null,
+    "Glove B",
+    null
+   ],
+   [
+    "M",
+    "Glove A",
+    6
+   ],
+   [
+    "F",
+    "Glove A",
+    8
+   ],
+   [
+    null,
+    "Glove A",
+    null
+   ],
+   [
+    "M",
+    "Mountain Bike D",
+    11
+   ],
+   [
+    "F",
+    "Mountain Bike D",
+    5
+   ],
+   [
+    null,
+    "Mountain Bike D",
+    null
+   ],
+   [
+    "M",
+    "Mountain Bike C",
+    8
+   ],
+   [
+    "F",
+    "Mountain Bike C",
+    11
+   ],
+   [
+    null,
+    "Mountain Bike C",
+    null
+   ],
+   [
+    "M",
+    "Mountain Bike B",
+    9
+   ],
+   [
+    "F",
+    "Mountain Bike B",
+    9
+   ],
+   [
+    null,
+    "Mountain Bike B",
+    null
+   ],
+   [
+    "M",
+    "Mountain Bike A",
+    7
+   ],
+   [
+    "F",
+    "Mountain Bike A",
+    12
+   ],
+   [
+    null,
+    "Mountain Bike A",
+    null
+   ],
+   [
+    "M",
+    "Wheel D",
+    11
+   ],
+   [
+    "F",
+    "Wheel D",
+    8
+   ],
+   [
+    null,
+    "Wheel D",
+    null
+   ],
+   [
+    "M",
+    "Wheel C",
+    8
+   ],
+   [
+    "F",
+    "Wheel C",
+    13
+   ],
+   [
+    null,
+    "Wheel C",
+    null
+   ],
+   [
+    "M",
+    "Wheel B",
+    10
+   ],
+   [
+    "F",
+    "Wheel B",
+    5
+   ],
+   [
+    null,
+    "Wheel B",
+    null
+   ],
+   [
+    "M",
+    "Wheel A",
+    10
+   ],
+   [
+    "F",
+    "Wheel A",
+    7
+   ],
+   [
+    null,
+    "Wheel A",
+    null
+   ],
+   [
+    "M",
+    "Helmet D",
+    9
+   ],
+   [
+    "F",
+    "Helmet D",
+    8
+   ],
+   [
+    null,
+    "Helmet D",
+    null
+   ],
+   [
+    "M",
+    "Helmet C",
+    8
+   ],
+   [
+    "F",
+    "Helmet C",
+    13
+   ],
+   [
+    null,
+    "Helmet C",
+    null
+   ],
+   [
+    "M",
+    "Helmet B",
+    5
+   ],
+   [
+    "F",
+    "Helmet B",
+    8
+   ],
+   [
+    null,
+    "Helmet B",
+    null
+   ],
+   [
+    "M",
+    "Helmet A",
+    12
+   ],
+   [
+    "F",
+    "Helmet A",
+    12
+   ],
+   [
+    null,
+    "Helmet A",
+    null
+   ],
+   [
+    "M",
+    "Unsold Widget",
+    null
+   ],
+   [
+    "F",
+    "Unsold Widget",
+    null
+   ],
+   [
+    null,
+    "Unsold Widget",
+    null
+   ],
+   [
+    "M",
+    "Bottle C",
+    13
+   ],
+   [
+    "F",
+    "Bottle C",
+    10
+   ],
+   [
+    null,
+    "Bottle C",
+    null
+   ],
+   [
+    "M",
+    "Bottle B",
+    12
+   ],
+   [
+    "F",
+    "Bottle B",
+    6
+   ],
+   [
+    null,
+    "Bottle B",
+    null
+   ],
+   [
+    "M",
+    "Bottle A",
+    10
+   ],
+   [
+    "F",
+    "Bottle A",
+    10
+   ],
+   [
+    null,
+    "Bottle A",
+    null
+   ],
+   [
+    "M",
+    "Jersey D",
+    11
+   ],
+   [
+    "F",
+    "Jersey D",
+    7
+   ],
+   [
+    null,
+    "Jersey D",
+    null
+   ],
+   [
+    "M",
+    "Jersey C",
+    6
+   ],
+   [
+    "F",
+    "Jersey C",
+    13
+   ],
+   [
+    null,
+    "Jersey C",
+    null
+   ],
+   [
+    "M",
+    "Jersey B",
+    8
+   ],
+   [
+    "F",
+    "Jersey B",
+    11
+   ],
+   [
+    null,
+    "Jersey B",
+    null
+   ],
+   [
+    "M",
+    "Jersey A",
+    7
+   ],
+   [
+    "F",
+    "Jersey A",
+    6
+   ],
+   [
+    null,
+    "Jersey A",
+    null
+   ],
+   [
+    "M",
+    null,
+    null
+   ],
+   [
+    "F",
+    null,
+    null
+   ],
+   [
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0076": {
+  "hash": "afba9df7f9cdfa437d5544052f7eab9a68c3968d",
+  "columns": [
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    null,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0077": {
+  "hash": "bf43e2a13a122451730f1b1ce1e9bbfd1403b7e0",
+  "columns": [
+   "Date[Year]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    2022,
+    null
+   ],
+   [
+    null,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0078": {
+  "hash": "32749c46d7bae57ee16236e42ded058a4eb5b00b",
+  "columns": [
+   "[m0]"
+  ],
+  "rows": [
+   [
+    3363847.6
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0079": {
+  "hash": "8008e01fa984c7e92e2b4c84dda2a7fda4cf0823",
+  "columns": [
+   "Date[Day Name]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Sunday",
+    493527.68000000005
+   ],
+   [
+    "Tuesday",
+    547500.7899999998
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0080": {
+  "hash": "03e15a0f38d07347f094d691a5b14b81043c7c8b",
+  "columns": [
+   "Customer[Country]",
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    "France",
+    null,
+    3,
+    39859.886666666665
+   ],
+   [
+    "Australia",
+    null,
+    2,
+    68318.25000000001
+   ],
+   [
+    "Germany",
+    null,
+    2,
+    66851.45333333332
+   ],
+   [
+    "United States",
+    null,
+    3,
+    55968.36000000001
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0081": {
+  "hash": "25228e560e4e3084f027c8df859d44402b4c4be5",
+  "columns": [
+   "Product[Product]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Brake D",
+    0.9385459171237073
+   ],
+   [
+    "Brake C",
+    0.9385459171237073
+   ],
+   [
+    "Brake B",
+    0.9385459171237073
+   ],
+   [
+    "Brake A",
+    0.9385459171237073
+   ],
+   [
+    "Chain C",
+    0.9385459171237073
+   ],
+   [
+    "Chain B",
+    0.9385459171237073
+   ],
+   [
+    "Chain A",
+    0.9385459171237073
+   ],
+   [
+    "Short D",
+    0.9385459171237073
+   ],
+   [
+    "Short C",
+    0.9385459171237073
+   ],
+   [
+    "Short B",
+    0.9385459171237073
+   ],
+   [
+    "Short A",
+    0.9385459171237073
+   ],
+   [
+    "Road Bike D",
+    0.9385459171237073
+   ],
+   [
+    "Road Bike C",
+    0.9385459171237073
+   ],
+   [
+    "Road Bike B",
+    0.9385459171237073
+   ],
+   [
+    "Road Bike A",
+    0.9385459171237073
+   ],
+   [
+    "Touring Bike C",
+    0.9385459171237073
+   ],
+   [
+    "Touring Bike B",
+    0.9385459171237073
+   ],
+   [
+    "Touring Bike A",
+    0.9385459171237073
+   ],
+   [
+    "Light D",
+    0.9385459171237073
+   ],
+   [
+    "Light C",
+    0.9385459171237073
+   ],
+   [
+    "Light B",
+    0.9385459171237073
+   ],
+   [
+    "Light A",
+    0.9385459171237073
+   ],
+   [
+    "Clearance Lot",
+    0.9385459171237073
+   ],
+   [
+    "Glove C",
+    0.9385459171237073
+   ],
+   [
+    "Glove B",
+    0.9385459171237073
+   ],
+   [
+    "Glove A",
+    0.9385459171237073
+   ],
+   [
+    "Mountain Bike D",
+    0.9385459171237073
+   ],
+   [
+    "Mountain Bike C",
+    0.9385459171237073
+   ],
+   [
+    "Mountain Bike B",
+    0.9385459171237073
+   ],
+   [
+    "Mountain Bike A",
+    0.9385459171237073
+   ],
+   [
+    "Wheel D",
+    0.9385459171237073
+   ],
+   [
+    "Wheel C",
+    0.9385459171237073
+   ],
+   [
+    "Wheel B",
+    0.9385459171237073
+   ],
+   [
+    "Wheel A",
+    0.9385459171237073
+   ],
+   [
+    "Helmet D",
+    0.9385459171237073
+   ],
+   [
+    "Helmet C",
+    0.9385459171237073
+   ],
+   [
+    "Helmet B",
+    0.9385459171237073
+   ],
+   [
+    "Helmet A",
+    0.9385459171237073
+   ],
+   [
+    "Unsold Widget",
+    0.9385459171237073
+   ],
+   [
+    "Bottle C",
+    0.9385459171237073
+   ],
+   [
+    "Bottle B",
+    0.9385459171237073
+   ],
+   [
+    "Bottle A",
+    0.9385459171237073
+   ],
+   [
+    "Jersey D",
+    0.9385459171237073
+   ],
+   [
+    "Jersey C",
+    0.9385459171237073
+   ],
+   [
+    "Jersey B",
+    0.9385459171237073
+   ],
+   [
+    "Jersey A",
+    0.9385459171237073
+   ],
+   [
+    null,
+    0.9385459171237073
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0082": {
+  "hash": "64bdd1e9edb5b79ca89a711878e5f1b0756cbfaf",
+  "columns": [
+   "Subcategory[Subcategory]",
+   "Currency[Currency]",
+   "Product[Product]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    "Brakes",
+    "US Dollar",
+    "Brake D",
+    0.03672089153288634,
+    1
+   ],
+   [
+    "Brakes",
+    "Euro",
+    "Brake D",
+    0.03305862247742639,
+    1
+   ],
+   [
+    "Brakes",
+    "Australian Dollar",
+    "Brake D",
+    0.051211203489619196,
+    1
+   ],
+   [
+    "Touring Bikes",
+    "US Dollar",
+    "Touring Bike B",
+    1.0779039207169963,
+    1
+   ],
+   [
+    "Touring Bikes",
+    "Euro",
+    "Touring Bike B",
+    0.9779332244184172,
+    1
+   ],
+   [
+    "Touring Bikes",
+    "Australian Dollar",
+    "Touring Bike B",
+    1.5020122546529249,
+    1
+   ],
+   [
+    "Wheels",
+    "US Dollar",
+    "Wheel D",
+    0.4498616675372323,
+    1
+   ],
+   [
+    "Wheels",
+    "Euro",
+    "Wheel D",
+    0.40312917826596223,
+    1
+   ],
+   [
+    "Wheels",
+    "Australian Dollar",
+    "Wheel D",
+    0.6372504766102524,
+    1
+   ],
+   [
+    "Wheels",
+    "US Dollar",
+    "Wheel B",
+    0.1271490395126236,
+    1
+   ],
+   [
+    "Wheels",
+    "Euro",
+    "Wheel B",
+    0.11655977703409762,
+    1
+   ],
+   [
+    "Wheels",
+    "Australian Dollar",
+    "Wheel B",
+    0.17495695329961522,
+    1
+   ],
+   [
+    "Helmets",
+    "Euro",
+    "Helmet A",
+    36,
+    1
+   ],
+   [
+    "Touring Bikes",
+    "Australian Dollar",
+    "Touring Bike C",
+    21,
+    1
+   ],
+   [
+    "Mountain Bikes",
+    "Australian Dollar",
+    "Mountain Bike B",
+    12,
+    1
+   ],
+   [
+    "Chains",
+    "Euro",
+    "Chain A",
+    35,
+    1
+   ],
+   [
+    "Jerseys",
+    "Euro",
+    "Jersey D",
+    32,
+    1
+   ],
+   [
+    "Chains",
+    "US Dollar",
+    "Chain B",
+    16,
+    1
+   ],
+   [
+    "Lights",
+    "Australian Dollar",
+    "Light B",
+    12,
+    1
+   ],
+   [
+    "Road Bikes",
+    "Australian Dollar",
+    "Road Bike C",
+    16,
+    1
+   ],
+   [
+    "Shorts",
+    "Euro",
+    "Short C",
+    27,
+    1
+   ],
+   [
+    "Jerseys",
+    "US Dollar",
+    "Jersey B",
+    15,
+    1
+   ],
+   [
+    "Shorts",
+    "Australian Dollar",
+    "Short B",
+    13,
+    1
+   ],
+   [
+    "Lights",
+    "Euro",
+    "Light C",
+    33,
+    1
+   ],
+   [
+    "Lights",
+    "US Dollar",
+    "Light D",
+    17,
+    1
+   ],
+   [
+    "Jerseys",
+    "Euro",
+    "Jersey A",
+    29,
+    1
+   ],
+   [
+    "Mountain Bikes",
+    "US Dollar",
+    "Mountain Bike D",
+    14,
+    1
+   ],
+   [
+    "Wheels",
+    "Australian Dollar",
+    "Wheel A",
+    13,
+    1
+   ],
+   [
+    "Bottles",
+    "Australian Dollar",
+    "Bottle A",
+    16,
+    1
+   ],
+   [
+    "Wheels",
+    "US Dollar",
+    "Wheel C",
+    19,
+    1
+   ],
+   [
+    "Touring Bikes",
+    "Euro",
+    "Touring Bike A",
+    30,
+    1
+   ],
+   [
+    "Road Bikes",
+    "Euro",
+    "Road Bike D",
+    32,
+    1
+   ],
+   [
+    "Shorts",
+    "US Dollar",
+    "Short A",
+    16,
+    1
+   ],
+   [
+    "Gloves",
+    "Euro",
+    "Glove B",
+    26,
+    1
+   ],
+   [
+    "Bottles",
+    "Euro",
+    "Bottle B",
+    25,
+    1
+   ],
+   [
+    "Bottles",
+    "US Dollar",
+    "Bottle C",
+    19,
+    2
+   ],
+   [
+    "Road Bikes",
+    "Euro",
+    "Road Bike A",
+    33,
+    1
+   ],
+   [
+    "Brakes",
+    "Australian Dollar",
+    "Brake B",
+    16,
+    1
+   ],
+   [
+    "Road Bikes",
+    "US Dollar",
+    "Road Bike B",
+    13,
+    1
+   ],
+   [
+    "Chains",
+    "Euro",
+    "Chain C",
+    27,
+    1
+   ],
+   [
+    "Lights",
+    "Australian Dollar",
+    "Light D",
+    7,
+    3
+   ],
+   [
+    "Helmets",
+    "Australian Dollar",
+    "Helmet B",
+    13,
+    1
+   ],
+   [
+    "Brakes",
+    "Euro",
+    "Brake C",
+    30,
+    1
+   ],
+   [
+    "Wheels",
+    "Australian Dollar",
+    "Wheel C",
+    15,
+    1
+   ],
+   [
+    "Chains",
+    "Australian Dollar",
+    "Chain B",
+    16,
+    1
+   ],
+   [
+    "Shorts",
+    "Euro",
+    "Short B",
+    33,
+    1
+   ],
+   [
+    "Mountain Bikes",
+    "Australian Dollar",
+    "Mountain Bike D",
+    13,
+    1
+   ],
+   [
+    "Helmets",
+    "US Dollar",
+    "Helmet D",
+    12,
+    1
+   ],
+   [
+    "Gloves",
+    "Australian Dollar",
+    "Glove C",
+    17,
+    1
+   ],
+   [
+    "Jerseys",
+    "US Dollar",
+    "Jersey D",
+    13,
+    1
+   ],
+   [
+    "Lights",
+    "Euro",
+    "Light B",
+    33,
+    1
+   ],
+   [
+    "Shorts",
+    "Australian Dollar",
+    "Short A",
+    14,
+    1
+   ],
+   [
+    "Shorts",
+    "US Dollar",
+    "Short C",
+    13,
+    1
+   ],
+   [
+    "Jerseys",
+    "Euro",
+    "Jersey C",
+    32,
+    1
+   ],
+   [
+    "Helmets",
+    "Euro",
+    "Helmet C",
+    35,
+    1
+   ],
+   [
+    "Wheels",
+    "Euro",
+    "Wheel A",
+    24,
+    1
+   ],
+   [
+    "Lights",
+    "Australian Dollar",
+    "Light A",
+    18,
+    1
+   ],
+   [
+    "Road Bikes",
+    "Euro",
+    "Road Bike C",
+    33,
+    1
+   ],
+   [
+    "Gloves",
+    "Euro",
+    "Glove A",
+    32,
+    1
+   ],
+   [
+    "Bottles",
+    "US Dollar",
+    "Bottle B",
+    17,
+    2
+   ],
+   [
+    "Lights",
+    "US Dollar",
+    "Light C",
+    18,
+    1
+   ],
+   [
+    "Road Bikes",
+    "US Dollar",
+    "Road Bike D",
+    14,
+    1
+   ],
+   [
+    "Touring Bikes",
+    "Euro",
+    "Touring Bike C",
+    39,
+    1
+   ],
+   [
+    "Mountain Bikes",
+    "Euro",
+    "Mountain Bike B",
+    32,
+    1
+   ],
+   [
+    "Jerseys",
+    "Australian Dollar",
+    "Jersey B",
+    14,
+    1
+   ],
+   [
+    "Brakes",
+    "US Dollar",
+    "Brake C",
+    15,
+    1
+   ],
+   [
+    "Helmets",
+    "Australian Dollar",
+    "Helmet D",
+    12,
+    1
+   ],
+   [
+    "Bottles",
+    "Euro",
+    "Bottle A",
+    30,
+    1
+   ],
+   [
+    "Road Bikes",
+    "Australian Dollar",
+    "Road Bike B",
+    16,
+    1
+   ],
+   [
+    "Shorts",
+    "Euro",
+    "Short D",
+    31,
+    1
+   ],
+   [
+    "Jerseys",
+    "US Dollar",
+    "Jersey A",
+    15,
+    1
+   ],
+   [
+    "Gloves",
+    "US Dollar",
+    "Glove B",
+    15,
+    1
+   ],
+   [
+    "Lights",
+    "Euro",
+    "Light D",
+    30,
+    1
+   ],
+   [
+    "Mountain Bikes",
+    "Euro",
+    "Mountain Bike D",
+    32,
+    1
+   ],
+   [
+    "Road Bikes",
+    "US Dollar",
+    "Road Bike A",
+    15,
+    1
+   ],
+   [
+    "Chains",
+    "Euro",
+    "Chain B",
+    34,
+    1
+   ],
+   [
+    "Mountain Bikes",
+    "Australian Dollar",
+    "Mountain Bike C",
+    18,
+    1
+   ],
+   [
+    "Chains",
+    "US Dollar",
+    "Chain C",
+    12,
+    1
+   ],
+   [
+    "Chains",
+    "Australian Dollar",
+    "Chain A",
+    21,
+    1
+   ],
+   [
+    "Helmets",
+    "US Dollar",
+    "Helmet C",
+    14,
+    1
+   ],
+   [
+    "Touring Bikes",
+    "US Dollar",
+    "Touring Bike A",
+    18,
+    1
+   ],
+   [
+    "Road Bikes",
+    "Australian Dollar",
+    "Road Bike D",
+    17,
+    1
+   ],
+   [
+    "Helmets",
+    "Euro",
+    "Helmet B",
+    40,
+    1
+   ],
+   [
+    "Bottles",
+    "Euro",
+    "Bottle C",
+    31,
+    1
+   ],
+   [
+    "Shorts",
+    "Australian Dollar",
+    "Short C",
+    13,
+    1
+   ],
+   [
+    "Lights",
+    "US Dollar",
+    "Light B",
+    11,
+    1
+   ],
+   [
+    "Jerseys",
+    "Australian Dollar",
+    "Jersey A",
+    15,
+    1
+   ],
+   [
+    "Mountain Bikes",
+    "US Dollar",
+    "Mountain Bike B",
+    10,
+    1
+   ],
+   [
+    "Brakes",
+    "Australian Dollar",
+    "Brake C",
+    14,
+    1
+   ],
+   [
+    "Jerseys",
+    "Euro",
+    "Jersey B",
+    29,
+    1
+   ],
+   [
+    "Gloves",
+    "Australian Dollar",
+    "Glove B",
+    20,
+    1
+   ],
+   [
+    "Wheels",
+    "Euro",
+    "Wheel C",
+    36,
+    1
+   ],
+   [
+    "Gloves",
+    "Euro",
+    "Glove C",
+    36,
+    1
+   ],
+   [
+    "Helmets",
+    "Australian Dollar",
+    "Helmet A",
+    16,
+    1
+   ],
+   [
+    "Shorts",
+    "US Dollar",
+    "Short B",
+    15,
+    1
+   ],
+   [
+    "Mountain Bikes",
+    "Euro",
+    "Mountain Bike A",
+    35,
+    1
+   ],
+   [
+    "Lights",
+    "Euro",
+    "Light A",
+    37,
+    1
+   ],
+   [
+    "Jerseys",
+    "US Dollar",
+    "Jersey C",
+    16,
+    1
+   ],
+   [
+    "Road Bikes",
+    "Euro",
+    "Road Bike B",
+    28,
+    1
+   ],
+   [
+    "Bottles",
+    "Australian Dollar",
+    "Bottle B",
+    15,
+    1
+   ],
+   [
+    "Helmets",
+    "Euro",
+    "Helmet D",
+    38,
+    1
+   ],
+   [
+    "Road Bikes",
+    "US Dollar",
+    "Road Bike C",
+    15,
+    1
+   ],
+   [
+    "Brakes",
+    "US Dollar",
+    "Brake B",
+    12,
+    1
+   ],
+   [
+    "Bottles",
+    "US Dollar",
+    "Bottle A",
+    17,
+    1
+   ],
+   [
+    "Chains",
+    "Australian Dollar",
+    "Chain C",
+    15,
+    1
+   ],
+   [
+    "Road Bikes",
+    "Australian Dollar",
+    "Road Bike A",
+    20,
+    1
+   ],
+   [
+    "Brakes",
+    "Euro",
+    "Brake A",
+    29,
+    1
+   ],
+   [
+    "Helmets",
+    "Australian Dollar",
+    "Helmet C",
+    17,
+    1
+   ],
+   [
+    "Gloves",
+    "US Dollar",
+    "Glove A",
+    15,
+    1
+   ],
+   [
+    "Jerseys",
+    "Australian Dollar",
+    "Jersey C",
+    15,
+    1
+   ],
+   [
+    "Shorts",
+    "US Dollar",
+    "Short D",
+    17,
+    1
+   ],
+   [
+    "Mountain Bikes",
+    "Euro",
+    "Mountain Bike C",
+    32,
+    1
+   ],
+   [
+    "Lights",
+    "US Dollar",
+    "Light A",
+    14,
+    1
+   ],
+   [
+    "Mountain Bikes",
+    "US Dollar",
+    "Mountain Bike A",
+    15,
+    1
+   ],
+   [
+    "Brakes",
+    "US Dollar",
+    "Brake A",
+    15,
+    1
+   ],
+   [
+    "Helmets",
+    "US Dollar",
+    "Helmet A",
+    13,
+    1
+   ],
+   [
+    "Bottles",
+    "Australian Dollar",
+    "Bottle C",
+    15,
+    1
+   ],
+   [
+    "Chains",
+    "US Dollar",
+    "Chain A",
+    16,
+    1
+   ],
+   [
+    "Mountain Bikes",
+    "US Dollar",
+    "Mountain Bike C",
+    15,
+    1
+   ],
+   [
+    "Mountain Bikes",
+    "Australian Dollar",
+    "Mountain Bike A",
+    17,
+    1
+   ],
+   [
+    "Brakes",
+    "Euro",
+    "Brake B",
+    29,
+    1
+   ],
+   [
+    "Brakes",
+    "Australian Dollar",
+    "Brake A",
+    13,
+    1
+   ],
+   [
+    "Jerseys",
+    "Australian Dollar",
+    "Jersey D",
+    17,
+    1
+   ],
+   [
+    "Lights",
+    "Australian Dollar",
+    "Light C",
+    16,
+    1
+   ],
+   [
+    "Shorts",
+    "Euro",
+    "Short A",
+    26,
+    1
+   ],
+   [
+    "Touring Bikes",
+    "Australian Dollar",
+    "Touring Bike A",
+    17,
+    1
+   ],
+   [
+    "Wheels",
+    "US Dollar",
+    "Wheel A",
+    13,
+    1
+   ],
+   [
+    "Gloves",
+    "US Dollar",
+    "Glove C",
+    13,
+    1
+   ],
+   [
+    "Gloves",
+    "Australian Dollar",
+    "Glove A",
+    17,
+    1
+   ],
+   [
+    "Shorts",
+    "Australian Dollar",
+    "Short D",
+    20,
+    1
+   ],
+   [
+    "Touring Bikes",
+    "US Dollar",
+    "Touring Bike C",
+    11,
+    1
+   ],
+   [
+    "Chains",
+    "US Dollar",
+    "Clearance Lot",
+    1,
+    2
+   ],
+   [
+    "Helmets",
+    "US Dollar",
+    "Helmet B",
+    11,
+    1
+   ],
+   [
+    "Chains",
+    "Euro",
+    "Clearance Lot",
+    1,
+    1
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0083": {
+  "hash": "f0c6cfe3e0422b3e4647a2ba4bb3d65740f0614a",
+  "columns": [
+   "Category[Category]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Accessories",
+    30
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0084": {
+  "hash": "60f30e62747384483528bcb69cc08455cd59ba45",
+  "columns": [
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    143,
+    2
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0085": {
+  "hash": "db81bd8bce30ae10490f4b2d0ff4a492dd88f93a",
+  "columns": [
+   "Category[Category]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    "Bikes",
+    56,
+    0.9268455555555556
+   ],
+   [
+    "Components",
+    177,
+    0.9268455555555556
+   ],
+   [
+    "Clothing",
+    204,
+    0.9268455555555556
+   ],
+   [
+    "Accessories",
+    148,
+    0.9268455555555556
+   ],
+   [
+    null,
+    null,
+    0.9268455555555556
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0086": {
+  "hash": "88abb37150cdc9b80d4c3190cd75945bb5748bcb",
+  "columns": [
+   "Customer[City]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Berlin",
+    134167.0
+   ],
+   [
+    "Austin",
+    134167.0
+   ],
+   [
+    "Sydney",
+    134167.0
+   ],
+   [
+    "Melbourne",
+    134167.0
+   ],
+   [
+    "Seattle",
+    134167.0
+   ],
+   [
+    "Paris",
+    134167.0
+   ],
+   [
+    "Boston",
+    134167.0
+   ],
+   [
+    "Lyon",
+    134167.0
+   ],
+   [
+    "Munich",
+    134167.0
+   ],
+   [
+    "Marseille",
+    134167.0
+   ],
+   [
+    null,
+    134167.0
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0087": {
+  "hash": "61fd83ef8009c9a056e43642d3ada7a4848dc4df",
+  "columns": [
+   "Time Intelligence[Time Intelligence]",
+   "[m0]"
+  ],
+  "rows": []
+ },
+ "blind20261206x47654918857-0088": {
+  "hash": "fd922fd3237a10bc2b635eea227663755afa539f",
+  "columns": [
+   "Date[Day Name]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Saturday",
+    29
+   ],
+   [
+    "Monday",
+    29
+   ],
+   [
+    null,
+    29
+   ],
+   [
+    "Friday",
+    29
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0089": {
+  "hash": "b21c86d4ace2d2940a17584431d5a80d7067fcc1",
+  "columns": [
+   "Time Intelligence[Time Intelligence]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Current",
+    8
+   ],
+   [
+    "PY",
+    8
+   ],
+   [
+    "YoY",
+    8
+   ],
+   [
+    "YoY %",
+    8
+   ],
+   [
+    "YTD",
+    8
+   ],
+   [
+    "MAT",
+    8
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0090": {
+  "hash": "e465db0afbf19c7568b5cea1499d7d4681fa3e90",
+  "columns": [
+   "Product[Brand]",
+   "Customer[Gender]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Northwind",
+    "M",
+    51
+   ],
+   [
+    "Contoso",
+    "M",
+    52
+   ],
+   [
+    "Litware",
+    "M",
+    56
+   ],
+   [
+    "Fabrikam",
+    "M",
+    40
+   ],
+   [
+    null,
+    "M",
+    null
+   ],
+   [
+    "Northwind",
+    "F",
+    45
+   ],
+   [
+    "Contoso",
+    "F",
+    52
+   ],
+   [
+    "Litware",
+    "F",
+    44
+   ],
+   [
+    "Fabrikam",
+    "F",
+    43
+   ],
+   [
+    null,
+    "F",
+    null
+   ],
+   [
+    "Northwind",
+    null,
+    null
+   ],
+   [
+    "Contoso",
+    null,
+    null
+   ],
+   [
+    "Litware",
+    null,
+    null
+   ],
+   [
+    "Fabrikam",
+    null,
+    null
+   ],
+   [
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0091": {
+  "hash": "4404bbd2f39a1a038a566ca43916d738c4ad7a51",
+  "columns": [
+   "Date[Month]",
+   "Date[Year]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    1,
+    2022,
+    2
+   ],
+   [
+    2,
+    2022,
+    2
+   ],
+   [
+    3,
+    2022,
+    2
+   ],
+   [
+    4,
+    2022,
+    2
+   ],
+   [
+    5,
+    2022,
+    2
+   ],
+   [
+    6,
+    2022,
+    2
+   ],
+   [
+    7,
+    2022,
+    2
+   ],
+   [
+    8,
+    2022,
+    2
+   ],
+   [
+    9,
+    2022,
+    2
+   ],
+   [
+    10,
+    2022,
+    2
+   ],
+   [
+    11,
+    2022,
+    2
+   ],
+   [
+    12,
+    2022,
+    4
+   ],
+   [
+    1,
+    2023,
+    4
+   ],
+   [
+    4,
+    2023,
+    4
+   ],
+   [
+    5,
+    2023,
+    2
+   ],
+   [
+    6,
+    2023,
+    2
+   ],
+   [
+    8,
+    2023,
+    2
+   ],
+   [
+    9,
+    2023,
+    2
+   ],
+   [
+    10,
+    2023,
+    2
+   ],
+   [
+    11,
+    2023,
+    2
+   ],
+   [
+    12,
+    2023,
+    4
+   ],
+   [
+    2,
+    2024,
+    2
+   ],
+   [
+    4,
+    2024,
+    6
+   ],
+   [
+    5,
+    2024,
+    2
+   ],
+   [
+    6,
+    2024,
+    4
+   ],
+   [
+    8,
+    2024,
+    2
+   ],
+   [
+    9,
+    2024,
+    2
+   ],
+   [
+    10,
+    2024,
+    2
+   ],
+   [
+    11,
+    2024,
+    2
+   ],
+   [
+    12,
+    2024,
+    2
+   ],
+   [
+    2,
+    2023,
+    2
+   ],
+   [
+    3,
+    2023,
+    2
+   ],
+   [
+    7,
+    2023,
+    2
+   ],
+   [
+    3,
+    2024,
+    2
+   ],
+   [
+    7,
+    2024,
+    2
+   ],
+   [
+    1,
+    2024,
+    2
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0092": {
+  "hash": "48cd75d832d60bb97e9d770754161347394d03e2",
+  "columns": [
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    46,
+    94165064.45471312
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0093": {
+  "hash": "027d0e2463ff7d94499f1939bbbb2ba3fd659c32",
+  "columns": [
+   "Date[Month]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    4,
+    2,
+    1.0
+   ],
+   [
+    8,
+    2,
+    1.0
+   ],
+   [
+    12,
+    2,
+    1.0
+   ],
+   [
+    1,
+    2,
+    1.0
+   ],
+   [
+    5,
+    2,
+    1.0
+   ],
+   [
+    9,
+    2,
+    1.0
+   ],
+   [
+    2,
+    2,
+    1.0
+   ],
+   [
+    6,
+    2,
+    1.0
+   ],
+   [
+    10,
+    2,
+    1.0
+   ],
+   [
+    3,
+    2,
+    1.0
+   ],
+   [
+    7,
+    2,
+    1.0
+   ],
+   [
+    11,
+    2,
+    1.0
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0094": {
+  "hash": "b922346383886d7879a118f4345e83d0736d6e93",
+  "columns": [
+   "Time Intelligence[Time Intelligence]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Current",
+    231
+   ],
+   [
+    "PY",
+    231
+   ],
+   [
+    "YoY",
+    231
+   ],
+   [
+    "YoY %",
+    231
+   ],
+   [
+    "YTD",
+    231
+   ],
+   [
+    "MAT",
+    231
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0095": {
+  "hash": "63619909208d907596f459b59af61e20bf3ad44a",
+  "columns": [
+   "Date[Month]",
+   "Customer[Gender]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    12,
+    "F",
+    10,
+    2782191.0
+   ],
+   [
+    7,
+    "M",
+    null,
+    2352517.0
+   ],
+   [
+    6,
+    "M",
+    5,
+    1918544.0
+   ],
+   [
+    10,
+    "M",
+    6,
+    2782191.0
+   ],
+   [
+    10,
+    "F",
+    5,
+    2782191.0
+   ],
+   [
+    1,
+    "M",
+    10,
+    1481949.0
+   ],
+   [
+    2,
+    "M",
+    4,
+    1481949.0
+   ],
+   [
+    12,
+    "M",
+    13,
+    2782191.0
+   ],
+   [
+    8,
+    "M",
+    1,
+    2352517.0
+   ],
+   [
+    6,
+    "F",
+    6,
+    1918544.0
+   ],
+   [
+    11,
+    "M",
+    2,
+    2782191.0
+   ],
+   [
+    8,
+    "F",
+    6,
+    2352517.0
+   ],
+   [
+    9,
+    "M",
+    2,
+    2352517.0
+   ],
+   [
+    9,
+    "F",
+    3,
+    2352517.0
+   ],
+   [
+    2,
+    "F",
+    null,
+    1481949.0
+   ],
+   [
+    7,
+    "F",
+    1,
+    2352517.0
+   ],
+   [
+    11,
+    "F",
+    11,
+    2782191.0
+   ],
+   [
+    3,
+    "M",
+    2,
+    1481949.0
+   ],
+   [
+    5,
+    "M",
+    5,
+    1918544.0
+   ],
+   [
+    4,
+    "M",
+    8,
+    1918544.0
+   ],
+   [
+    4,
+    "F",
+    13,
+    1918544.0
+   ],
+   [
+    3,
+    "F",
+    6,
+    1481949.0
+   ],
+   [
+    5,
+    "F",
+    2,
+    1918544.0
+   ],
+   [
+    1,
+    "F",
+    null,
+    1481949.0
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0096": {
+  "hash": "ff588940b24e236b3b3d41039b8c7696160855c5",
+  "columns": [
+   "Employee[Title]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "CEO",
+    265156.0600000001
+   ],
+   [
+    "Rep",
+    1435166.8100000003
+   ],
+   [
+    "Associate",
+    806786.4699999987
+   ],
+   [
+    "VP Sales",
+    null
+   ],
+   [
+    "Director",
+    856738.29
+   ],
+   [
+    "VP Online",
+    null
+   ],
+   [
+    null,
+    null
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0097": {
+  "hash": "1ca220f24dc64d65b774c59c381a211d00a8902a",
+  "columns": [
+   "Customer[City]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Berlin",
+    20
+   ],
+   [
+    "Austin",
+    11
+   ],
+   [
+    "Sydney",
+    14
+   ],
+   [
+    "Melbourne",
+    15
+   ],
+   [
+    "Seattle",
+    8
+   ],
+   [
+    "Paris",
+    13
+   ],
+   [
+    "Boston",
+    9
+   ],
+   [
+    "Lyon",
+    7
+   ],
+   [
+    "Munich",
+    15
+   ],
+   [
+    "Marseille",
+    9
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0098": {
+  "hash": "fc658bd32580e0ca0b7e2e51f2a0b5872dad36a6",
+  "columns": [
+   "Customer[City]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": []
+ },
+ "blind20261206x47654918857-0099": {
+  "hash": "ad31d8e5ceb532b0b78dc8a828977eb3b0d45ba6",
+  "columns": [
+   "Time Intelligence[Time Intelligence]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Current",
+    956198.5100000002
+   ],
+   [
+    "PY",
+    329668.77
+   ],
+   [
+    "YoY",
+    626529.7400000002
+   ],
+   [
+    "YoY %",
+    1.9004825358495443
+   ],
+   [
+    "YTD",
+    956198.5100000002
+   ],
+   [
+    "MAT",
+    956198.5100000002
+   ]
+  ]
+ },
+ "blind20261206x47654918857-0100": {
+  "hash": "e297475a5b59897e9f6ea8274d1a54639ea0298e",
+  "columns": [
+   "Category[Category]",
+   "Customer[City]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Bikes",
+    "Berlin",
+    121
+   ],
+   [
+    "Components",
+    "Berlin",
+    121
+   ],
+   [
+    "Clothing",
+    "Berlin",
+    121
+   ],
+   [
+    "Accessories",
+    "Berlin",
+    121
+   ],
+   [
+    null,
+    "Berlin",
+    121
+   ],
+   [
+    "Bikes",
+    "Austin",
+    121
+   ],
+   [
+    "Components",
+    "Austin",
+    121
+   ],
+   [
+    "Clothing",
+    "Austin",
+    121
+   ],
+   [
+    "Accessories",
+    "Austin",
+    121
+   ],
+   [
+    null,
+    "Austin",
+    121
+   ],
+   [
+    "Bikes",
+    "Sydney",
+    121
+   ],
+   [
+    "Components",
+    "Sydney",
+    121
+   ],
+   [
+    "Clothing",
+    "Sydney",
+    121
+   ],
+   [
+    "Accessories",
+    "Sydney",
+    121
+   ],
+   [
+    null,
+    "Sydney",
+    121
+   ],
+   [
+    "Bikes",
+    "Melbourne",
+    121
+   ],
+   [
+    "Components",
+    "Melbourne",
+    121
+   ],
+   [
+    "Clothing",
+    "Melbourne",
+    121
+   ],
+   [
+    "Accessories",
+    "Melbourne",
+    121
+   ],
+   [
+    null,
+    "Melbourne",
+    121
+   ],
+   [
+    "Bikes",
+    "Seattle",
+    121
+   ],
+   [
+    "Components",
+    "Seattle",
+    121
+   ],
+   [
+    "Clothing",
+    "Seattle",
+    121
+   ],
+   [
+    "Accessories",
+    "Seattle",
+    121
+   ],
+   [
+    null,
+    "Seattle",
+    121
+   ],
+   [
+    "Bikes",
+    "Paris",
+    121
+   ],
+   [
+    "Components",
+    "Paris",
+    121
+   ],
+   [
+    "Clothing",
+    "Paris",
+    121
+   ],
+   [
+    "Accessories",
+    "Paris",
+    121
+   ],
+   [
+    null,
+    "Paris",
+    121
+   ],
+   [
+    "Bikes",
+    "Boston",
+    121
+   ],
+   [
+    "Components",
+    "Boston",
+    121
+   ],
+   [
+    "Clothing",
+    "Boston",
+    121
+   ],
+   [
+    "Accessories",
+    "Boston",
+    121
+   ],
+   [
+    null,
+    "Boston",
+    121
+   ],
+   [
+    "Bikes",
+    "Lyon",
+    121
+   ],
+   [
+    "Components",
+    "Lyon",
+    121
+   ],
+   [
+    "Clothing",
+    "Lyon",
+    121
+   ],
+   [
+    "Accessories",
+    "Lyon",
+    121
+   ],
+   [
+    null,
+    "Lyon",
+    121
+   ],
+   [
+    "Bikes",
+    "Munich",
+    121
+   ],
+   [
+    "Components",
+    "Munich",
+    121
+   ],
+   [
+    "Clothing",
+    "Munich",
+    121
+   ],
+   [
+    "Accessories",
+    "Munich",
+    121
+   ],
+   [
+    null,
+    "Munich",
+    121
+   ],
+   [
+    "Bikes",
+    "Marseille",
+    121
+   ],
+   [
+    "Components",
+    "Marseille",
+    121
+   ],
+   [
+    "Clothing",
+    "Marseille",
+    121
+   ],
+   [
+    "Accessories",
+    "Marseille",
+    121
+   ],
+   [
+    null,
+    "Marseille",
+    121
+   ],
+   [
+    "Bikes",
+    null,
+    121
+   ],
+   [
+    "Components",
+    null,
+    121
+   ],
+   [
+    "Clothing",
+    null,
+    121
+   ],
+   [
+    "Accessories",
+    null,
+    121
+   ],
+   [
+    null,
+    null,
+    121
+   ]
+  ]
+ }
+}

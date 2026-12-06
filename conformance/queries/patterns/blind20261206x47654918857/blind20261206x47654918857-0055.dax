@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 410278623 blind20261206x47654918857, number 55)
+EVALUATE TOPN(2, ADDCOLUMNS(VALUES('Employee'[Title]), "m0", SUMX(SUMMARIZE('Sales', 'Customer'[Gender]), (DIVIDE(DISTINCTCOUNT('Product'[Product]), CALCULATE([Segment Customer Sales Fixed], ALL('Customer'[Country]))) - TOTALYTD([Customers with Sales Relationship], 'Date'[Date])))), [m0], DESC, 'Employee'[Title], ASC)

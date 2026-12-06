@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 410278623 blind20261206x47654918857, number 77)
+// roles: Bikes
+EVALUATE TOPN(2, ADDCOLUMNS(VALUES('Date'[Year]), "m0", CALCULATE(COUNTROWS(FILTER(VALUES('Date'[Day Name]), MAX('Inventory'[On Hand]) > 100)), NOT('Product'[Brand] IN { "Fabrikam", "Litware" }), NOT('Date'[Year] IN { 2023, 2024 }))), [m0], DESC, 'Date'[Year], ASC)

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 86)
+EVALUATE SUMMARIZECOLUMNS('customer_demographics'[cd_marital_status], 'date_dim'[d_moy], "m0", IF([Catalog Revenue] > 1, IF(OR(COUNTROWS('item') > 1, NOT(ISBLANK(AVERAGE('store_sales'[ss_net_profit])))), COUNTROWS('item'), MAX('catalog_sales'[cs_quantity])), ([Store Distinct Customers] * [Store Profit % by Item Category])))

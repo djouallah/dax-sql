@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 410278623 blind20261206x47654918857, number 75)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Country'[Country]), VALUES('Product'[Product])), "m0", CALCULATE([Margin %], INDEX(2, ALL('Date'[Weekend]), ORDERBY('Date'[Weekend], ASC))))

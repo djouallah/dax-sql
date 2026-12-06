@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 41)
+EVALUATE SUMMARIZE('store_sales', 'date_dim'[d_moy], "m0", SUMX(VALUES('customer_demographics'[cd_education_status]), [Store Revenue YTD]))

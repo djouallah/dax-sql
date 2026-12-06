@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 410278623 blind20261206x47654918857, number 48)
+// roles: Paris
+EVALUATE SUMMARIZECOLUMNS('Date'[Quarter], 'Product'[Color], 'Date'[Month], "m0", CALCULATE(DIVIDE(IF(OR([Sales YTD] > 1, NOT(ISBLANK([Red Sales Kept]))), AVERAGE('Sales'[Amount]), [Orders]), DIVIDE([Orders], MIN('Sales'[Qty]))), DATESBETWEEN('Date'[Date], DATE(2023, 1, 25), DATE(2023, 3, 21))), "m1", CALCULATE([Target Total], FILTER(VALUES('Category'[Category]), [Share of Category] > 1000)), "m2", CALCULATE(SUM('Returns'[ReturnQty]), DATESINPERIOD('Date'[Date], DATE(2024, 9, 10), -3, YEAR)))

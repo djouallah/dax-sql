@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 410278623 blind20261206x47654918857, number 30)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Date'[Month], "m0", TOTALYTD(TOTALYTD([Inventory Closing Month], 'Date'[Date]), 'Date'[Date]), "m1", CALCULATE(AVERAGE('Budget'[Budget]), DATESINPERIOD('Date'[Date], DATE(2024, 12, 12), -1, MONTH))), ALL('Product'[Brand]))

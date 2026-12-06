@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 410278623 blind20261206x47654918857, number 37)
+EVALUATE SUMMARIZECOLUMNS('Subcategory'[Subcategory], "m0", CALCULATE([Sales Last Day With Sales], SAMEPERIODLASTYEAR('Date'[Date])))

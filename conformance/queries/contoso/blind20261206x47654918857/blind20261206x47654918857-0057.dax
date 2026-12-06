@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 410278623 blind20261206x47654918857, number 57)
+EVALUATE ROW("m0", RANKX(ALL('Date'[Quarter]), COALESCE([Share of Category], 0), , DESC, Dense), "m1", CALCULATE(CALCULATE(MIN('Returns'[ReturnQty]), PARALLELPERIOD('Date'[Date], -4, YEAR), ALLEXCEPT('Product', 'Product'[Price])), DATESBETWEEN('Date'[Date], DATE(2023, 8, 27), DATE(2024, 1, 9))))

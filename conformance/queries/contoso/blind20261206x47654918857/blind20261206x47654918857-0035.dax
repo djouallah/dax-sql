@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 410278623 blind20261206x47654918857, number 35)
+EVALUATE TOPN(3, ADDCOLUMNS(VALUES('Customer'[City]), "m0", RANKX(ALL('Customer'[Customer]), CALCULATE(CALCULATE([Returned], DATESBETWEEN('Date'[Date], DATE(2024, 3, 2), DATE(2024, 4, 22))), ALLSELECTED('Date'[Month])))), [m0], DESC, 'Customer'[City], ASC)

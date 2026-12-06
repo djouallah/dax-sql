@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 410278623 blind20261206x47654918857, number 63)
+EVALUATE ROW("m0", [Shipped Amount], "m1", CALCULATE(COALESCE([Customers No Blank], 0), FILTER(VALUES('Date'[Quarter]), CALCULATE([Sales YoY %], DATESINPERIOD('Date'[Date], DATE(2023, 12, 22), -3, MONTH)) > 1000), DATESINPERIOD('Date'[Date], DATE(2023, 12, 27), -6, YEAR)))

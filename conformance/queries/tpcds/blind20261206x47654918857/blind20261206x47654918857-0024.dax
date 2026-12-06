@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 24)
+EVALUATE SUMMARIZE('store_sales', 'item'[i_current_price], "m0", DIVIDE(MAXX(VALUES('date_dim'[d_qoy]), [Store Revenue]), CALCULATE(DIVIDE(SUM('store_sales'[ss_ext_sales_price]), [Archive Files]), ALL('item'[i_color]))))

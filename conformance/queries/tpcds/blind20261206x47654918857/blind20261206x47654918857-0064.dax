@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 64)
+EVALUATE SUMMARIZECOLUMNS(FILTER(VALUES('date_dim'[d_year]), 'date_dim'[d_year] IN { 2026, 2025 }), "m0", DIVIDE(TOTALYTD(IF(HASONEVALUE('store'[s_city]), [Catalog Sales Same Period LY]), 'date_dim'[d_date]), CALCULATE(COALESCE(SUMX(SUMMARIZE('store_sales', 'customer_demographics'[cd_marital_status]), DISTINCTCOUNT('customer_address'[ca_state])), 0), ALL('item'[i_brand]))))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 410278623 blind20261206x47654918857, number 54)
+EVALUATE SUMMARIZE('Sales', 'Date'[Year], "m0", [Big Orders], "m1", RANKX(ALL('Product'[Name]), IF(SELECTEDVALUE('Date'[Quarter]) = 4, DISTINCTCOUNT('Product'[Color]), LEN(CONCATENATEX(VALUES('Date'[Month]), 'Date'[Month], ",")))))

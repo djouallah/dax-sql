@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 410278623 blind20261206x47654918857, number 23)
+// roles: France
+EVALUATE TOPN(4, SUMMARIZECOLUMNS('Customer'[Gender], "m0", CALCULATE(DIVIDE(SUM('Sales'[Quantity]), [Visual Running Sales]), ALLSELECTED('Date'[Year]))), [m0], DESC)

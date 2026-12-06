@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 410278623 blind20261206x47654918857, number 40)
+EVALUATE ROW("m0", [Share In Scope], "m1", CALCULATE(MIN('Target'[Target]), DATESBETWEEN('Date'[Date], DATE(2024, 11, 3), DATE(2023, 12, 15))), "m2", DIVIDE([Lines], [Margin %]))

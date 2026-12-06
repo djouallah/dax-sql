@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 72)
+EVALUATE SUMMARIZECOLUMNS('date_dim'[d_qoy], 'customer_address'[ca_state], 'date_dim'[d_year], "m0", CALCULATE(DISTINCTCOUNT('store'[s_city]), PARALLELPERIOD('date_dim'[d_date], -1, QUARTER)))

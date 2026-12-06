@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 410278623 blind20261206x47654918857, number 52)
+EVALUATE SUMMARIZECOLUMNS('Adjust'[Adjust], "m0", DIVIDE(TOTALYTD(IF(HASONEVALUE('Country'[Country]), [Sales PY]), 'Date'[Date]), CALCULATE(COALESCE(SUMX(SUMMARIZE('Sales', 'Region'[Region]), DISTINCTCOUNT('Country'[Country])), 0), ALL('Product'[Product]))))

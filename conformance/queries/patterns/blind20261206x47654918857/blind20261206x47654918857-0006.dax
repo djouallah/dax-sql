@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 410278623 blind20261206x47654918857, number 6)
+EVALUATE SUMMARIZECOLUMNS('Date'[Quarter], 'Customer'[Gender], 'Customer'[Country], "m0", MAX('Sales'[Quantity]), "m1", IF(HASONEVALUE('Customer'[City]), [Sales Month To Date]), "m2", COALESCE(COUNTROWS('Inventory'), 0))

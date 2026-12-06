@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 410278623 blind20261206x47654918857, number 27)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Date'[Month], 'Date'[Year], "m0", [Customers with Sales Relationship], "m1", [Sales YoY % DateAdd]), TREATAS({ "Bikes", "Clothing" }, 'Category'[Category]))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 410278623 blind20261206x47654918857, number 20)
+EVALUATE SUMMARIZECOLUMNS('Date'[Day Name], 'Date'[Year], KEEPFILTERS(TREATAS({ 3, 4, 1 }, 'Date'[Quarter])), "m0", SWITCH(TRUE(), [Snapshots] > 10, MIN('Budget'[Budget]), SUM('Sales'[Net Price]) < 0, [Inventory Opening Quarter], MAX('Sales'[Quantity])))

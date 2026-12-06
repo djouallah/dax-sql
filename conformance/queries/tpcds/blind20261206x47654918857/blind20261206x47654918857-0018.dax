@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 18)
+EVALUATE ADDCOLUMNS(VALUES('store'[s_store_name]), "m0", CALCULATE(DISTINCTCOUNT('item'[i_class]), ALLSELECTED('item'[i_class])))

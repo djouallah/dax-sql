@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 410278623 blind20261206x47654918857, number 57)
+EVALUATE ROW("m0", RANKX(ALL('StoreProfile'[Format]), COALESCE([Total Weight], 0), , DESC, Dense), "m1", CALCULATE(CALCULATE(MIN('Target'[Target]), PARALLELPERIOD('Date'[Date], -4, YEAR), ALLEXCEPT('Customer', 'Customer'[Segment])), DATESBETWEEN('Date'[Date], DATE(2023, 8, 27), DATE(2024, 1, 9))))

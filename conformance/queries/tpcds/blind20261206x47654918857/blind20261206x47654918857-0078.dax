@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 78)
+EVALUATE ADDCOLUMNS(VALUES('date_dim'[d_qoy]), "m0", LEN(CONCATENATEX(VALUES('store'[s_store_name]), 'store'[s_store_name], ",")))

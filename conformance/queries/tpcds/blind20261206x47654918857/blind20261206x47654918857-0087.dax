@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 87)
+EVALUATE TOPN(2, SUMMARIZECOLUMNS('item'[i_color], "m0", SWITCH(TRUE(), CALCULATE(DISTINCTCOUNT('item'[i_current_price]), NOT('item'[i_current_price] IN { 61.94, 39.27 })) > 0, [Catalog Sales Quantity], CALCULATE([Archive Files], ALLEXCEPT('item', 'item'[i_color]), 'date_dim'[d_moy] > 6) < 100, CALCULATE(MAX('store_sales'[ss_net_profit]), DATESBETWEEN('date_dim'[d_date], DATE(2025, 6, 5), DATE(1999, 1, 1))), [Store Revenue])), [m0], ASC)

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 410278623 blind20261206x47654918857, number 57)
+EVALUATE ROW("m0", RANKX(ALL('Currency'[Currency]), COALESCE([Sales Fiscal PY Manual], 0), , DESC, Dense), "m1", CALCULATE(CALCULATE(MIN('Budget'[Budget]), PARALLELPERIOD('Date'[Date], -4, YEAR), ALLEXCEPT('Subcategory', 'Subcategory'[Subcategory])), DATESBETWEEN('Date'[Date], DATE(2022, 12, 24), DATE(2023, 7, 15))))

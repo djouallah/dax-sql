@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 57)
+EVALUATE SUMMARIZECOLUMNS('date_dim'[d_moy], "m0", CALCULATE(DIVIDE(IF(OR([Catalog Sales Quantity] > 1, NOT(ISBLANK([Store Revenue YoY]))), AVERAGE('catalog_sales'[cs_quantity]), [Store Profit % by Item Category]), DIVIDE([Store Distinct Customers], MIN('store_sales'[ss_ext_sales_price]))), DATESBETWEEN('date_dim'[d_date], DATE(2024, 2, 6), DATE(2024, 4, 28))))

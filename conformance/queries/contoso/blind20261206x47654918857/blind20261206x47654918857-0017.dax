@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 410278623 blind20261206x47654918857, number 17)
+// roles: Paris
+EVALUATE ROW("m0", LEN(CONCATENATEX(VALUES('Product'[Color]), 'Product'[Color], ",")), "m1", [Sales YTD], "m2", COUNTROWS(FILTER(VALUES('Product'[Price]), IF(HASONEVALUE('Category'[Category]), DISTINCTCOUNT('Date'[Year])) > 1000)))

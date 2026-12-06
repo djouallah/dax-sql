@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 410278623 blind20261206x47654918857, number 50)
+EVALUATE SUMMARIZECOLUMNS("m0", VAR v = MIN('Inventory'[On Hand]) RETURN v * 2 + [Cumulative Customers Distinct], "m1", ROUND([ABC Product Class], 1), "m2", CALCULATE(DISTINCTCOUNT('Date'[Quarter]), DATESBETWEEN('Date'[Date], DATE(2022, 2, 12), DATE(2023, 6, 28))))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 48)
+EVALUATE ADDCOLUMNS(VALUES('date_dim'[d_qoy]), "m0", DIVIDE(COALESCE(ROUND([Store Revenue YoY], 1), 0), CALCULATE(CALCULATE(IF(COUNTROWS('store') > 1, DISTINCTCOUNT('ship_mode'[sm_type]), [Store Revenue YoY]), INDEX(1, ALL('customer_demographics'[cd_education_status]), ORDERBY('customer_demographics'[cd_education_status], DESC))), ALL('item'[i_brand]))), "m1", SUM('store_sales'[ss_ext_sales_price]))

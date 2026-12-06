@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 410278623 blind20261206x47654918857, number 9)
+EVALUATE SUMMARIZECOLUMNS('Date'[Quarter], "m0", RANKX(ALL('Date'[Month]), ABS(IF(ISBLANK([Target Amount]), 0, MAX('Sales'[Discount])))), "m1", IF(SELECTEDVALUE('Product'[Color]) = "Silver", CALCULATE(CALCULATE([Total Cost], USERELATIONSHIP('Sales'[Ship Date], 'Date'[Date])), INDEX(2, ALL('Product'[Color]), ORDERBY('Product'[Color], ASC))), [Sales PY]))

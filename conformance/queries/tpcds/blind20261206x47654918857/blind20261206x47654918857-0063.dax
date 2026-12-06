@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 63)
+EVALUATE TOPN(3, SUMMARIZECOLUMNS('item'[i_class], "m0", CALCULATE(CALCULATE(VAR v = [Store Revenue YoY] RETURN v * 2 + COUNTROWS('store'), INDEX(2, ALL('store'[s_city]), ORDERBY('store'[s_city], ASC))), KEEPFILTERS('store'[s_store_name] = "ought"))), [m0], DESC)

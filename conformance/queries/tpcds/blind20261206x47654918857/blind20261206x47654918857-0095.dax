@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 95)
+EVALUATE TOPN(5, ADDCOLUMNS(VALUES('date_dim'[d_qoy]), "m0", DIVIDE(IF(ISBLANK(CALCULATE([Store Profit % by Item Category], DATESINPERIOD('date_dim'[d_date], DATE(2025, 8, 12), -12, MONTH))), 0, [Store Revenue YoY]), COALESCE(DISTINCTCOUNT('item'[i_brand]), 0))), [m0], DESC, 'date_dim'[d_qoy], ASC)

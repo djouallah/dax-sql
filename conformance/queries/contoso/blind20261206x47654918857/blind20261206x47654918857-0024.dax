@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 410278623 blind20261206x47654918857, number 24)
+EVALUATE ROW("m0", RANKX(ALL('Date'[Month]), [Best Customer Sales]), "m1", IF(ABS([Quantity]) > 10, CALCULATE([Quantity], FILTER(VALUES('Date'[Month]), IF(AVERAGE('Sales'[Qty]) > 1, AVERAGE('Sales'[Amount]), [Target Total]) > 0)), CALCULATE([All Sales], 'Date'[Quarter] <> 1, 'Product'[Name] = "Mountain Bike")), "m2", CALCULATE(CALCULATE(MAX('Sales'[Qty]), ALLSELECTED('Date'[Month])), INDEX(-1, ALL('Date'[Year]), ORDERBY('Date'[Year], DESC))))

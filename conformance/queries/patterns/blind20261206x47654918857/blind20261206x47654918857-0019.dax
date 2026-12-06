@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 410278623 blind20261206x47654918857, number 19)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Product'[Brand], "m0", IF(OR(ABS(MAX('Inventory'[On Hand])) > 1, NOT(ISBLANK(COUNTROWS('Customer')))), DIVIDE([Cumulative Sales Delivered], CALCULATE([Cumulative Sales All Dates], ALL('Subcategory'[Subcategory]))), DIVIDE([Avg Order Value], MIN('Budget'[Budget])))), NOT('Date'[Day Name] IN { "Thursday" }))

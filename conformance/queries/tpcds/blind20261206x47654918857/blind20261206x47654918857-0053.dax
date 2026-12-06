@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 53)
+EVALUATE TOPN(3, SUMMARIZECOLUMNS('store'[s_state], "m0", COALESCE(DISTINCTCOUNT('item'[i_class]), 0)), [m0], ASC)

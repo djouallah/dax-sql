@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 27)
+EVALUATE ADDCOLUMNS(VALUES('item'[i_color]), "m0", CALCULATE([Catalog Net Profit], ALL('item'[i_current_price]), 'store'[s_state] >= "GA"), "m1", AVERAGE('catalog_sales'[cs_quantity]))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 410278623 blind20261206x47654918857, number 56)
+EVALUATE SUMMARIZECOLUMNS('Currency'[Currency], 'Date'[Year], TREATAS({ 3 }, 'Date'[Quarter]), FILTER(ALL('Customer'[Country]), 'Customer'[Country] <> "Germany"), "m0", AVERAGE('Sales'[Quantity]), "m1", SUM('Sales'[Quantity]))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 410278623 blind20261206x47654918857, number 27)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Date'[Quarter], 'Region'[Region], "m0", [Sales Amount], "m1", [Shipped Amount]), TREATAS({ "Kyoto", "Nice" }, 'Customer'[City]))

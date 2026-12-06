@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 410278623 blind20261206x47654918857, number 42)
+EVALUATE SUMMARIZECOLUMNS('Region'[Region], 'Product'[Color], "m0", RANKX(ALL('Customer'[City]), TOTALYTD(DISTINCTCOUNT('Customer'[City]), 'Date'[Date]), , DESC, Dense), "m1", SUM('Sales'[Discount]))

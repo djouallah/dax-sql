@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 32)
+EVALUATE ROW("m0", IF(SELECTEDVALUE('promotion'[p_promo_name]) = "ese", IF(HASONEVALUE('date_dim'[d_moy]), [Store Distinct Customers]), AVERAGEX(VALUES('date_dim'[d_moy]), ABS(SUM('catalog_sales'[cs_quantity])))))

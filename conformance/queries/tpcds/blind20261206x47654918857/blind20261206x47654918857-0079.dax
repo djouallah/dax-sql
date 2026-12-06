@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 79)
+EVALUATE SUMMARIZECOLUMNS('customer_demographics'[cd_education_status], "m0", CALCULATE(IF(MIN('store_sales'[ss_quantity]) > 1, [Archive Files], [Store Revenue YTD]), DATESBETWEEN('date_dim'[d_date], DATE(2025, 6, 24), DATE(2024, 4, 3))))

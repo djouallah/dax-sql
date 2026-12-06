@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 410278623 blind20261206x47654918857, number 50)
+EVALUATE SUMMARIZECOLUMNS("m0", VAR v = MIN('Returns'[ReturnQty]) RETURN v * 2 + [All Sales], "m1", ROUND([Orders], 1), "m2", CALCULATE(DISTINCTCOUNT('Date'[Year]), DATESBETWEEN('Date'[Date], DATE(2023, 1, 29), DATE(2023, 12, 29))))

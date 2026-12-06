@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 97)
+EVALUATE ROW("m0", CALCULATE([Store Net Profit], DATESBETWEEN('date_dim'[d_date], DATE(2025, 9, 3), DATE(2026, 3, 3))), "m1", IF(ISBLANK([Store Net Profit]), 0, IF(AND(MIN('store_sales'[ss_net_profit]) > 100, NOT(ISBLANK([Archive Source Rows]))), SUM('catalog_sales'[cs_net_profit]), AVERAGE('catalog_sales'[cs_ext_sales_price]))))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 410278623 blind20261206x47654918857, number 52)
+EVALUATE SUMMARIZECOLUMNS('Time Calc'[Time Calc], "m0", DIVIDE(TOTALYTD(IF(HASONEVALUE('Customer'[Customer]), [Big Orders]), 'Date'[Date]), CALCULATE(COALESCE(SUMX(SUMMARIZE('Sales', 'Customer'[City]), DISTINCTCOUNT('Customer'[Customer])), 0), ALL('Product'[Name]))))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 410278623 blind20261206x47654918857, number 73)
+EVALUATE SUMMARIZECOLUMNS("m0", IF(OR(IF(HASONEVALUE('Date'[Day Name]), COUNTROWS(FILTER(VALUES('Customer'[City]), COUNTROWS('Inventory') > 10))) > 1000, NOT(ISBLANK(CALCULATE(AVERAGEX(VALUES('Product'[Brand]), MIN('Sales'[Net Price])), DATESINPERIOD('Date'[Date], DATE(2023, 2, 13), -12, MONTH))))), RANKX(ALL('Date'[Day Name]), TOTALYTD([Visual Prev Month Sales], 'Date'[Date])), TOTALYTD(DIVIDE(AVERAGE('Sales'[Quantity]), SUM('Sales'[Quantity])), 'Date'[Date])))

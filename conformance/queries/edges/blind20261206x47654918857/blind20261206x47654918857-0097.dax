@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 410278623 blind20261206x47654918857, number 97)
+EVALUATE SUMMARIZE('Sales', 'Store'[Store], "m0", COUNTROWS('Store'))

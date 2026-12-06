@@ -79,6 +79,33 @@ export class TSqlDialect extends Dialect {
   // A text constant with a letter outside ASCII (an NVARCHAR, str) as UTF-8 text: REPLACE of a
   // UTF-8 column by an NVARCHAR one removes 1,864 letters of 5,500 for 500 Å on Fabric.
   utf8(s) { return /^N'/.test(s) ? `CAST(${s} COLLATE ${BIN} AS VARCHAR(8000))` : s; }
+  standard(name, a, nodes, t) {
+    const [x, y, z] = a;
+    switch (name) {
+      // (CHARINDEX finds no empty text, which is at 1.)
+      case 'strpos': return `CASE WHEN DATALENGTH(${y}) = 0 THEN 1 ELSE CHARINDEX(${y}, ${x}) END`;
+      case 'substring_from': return `SUBSTRING(${x}, ${y}, LEN(${x}))`;
+      // Every match (REGEXP_REPLACE replaces each by default; its fourth argument is where it
+      // starts, a number: 'g' failed as one).
+      case 'regexp_replace': return `REGEXP_REPLACE(${x}, ${y}, ${z})`;
+      case 'extract_dow': return `(DATEPART(weekday, ${x}) - 1)`;
+      case 'make_date': return `DATEFROMPARTS(${a.join(', ')})`;
+      case 'ceil': return `CEILING(${x})`;
+      // (REPLACE of a UTF-8 text by an NVARCHAR constant, a letter outside ASCII, removes what it
+      // does not match on Fabric: the constant as UTF-8 text, utf8.)
+      case 'replace': return `REPLACE(${x}, ${this.utf8(y)}, ${this.utf8(z)})`;
+      // The n-th of STRING_SPLIT's parts by their ordinal (none past the last, as a blank).
+      case 'split_part': return `(SELECT value FROM STRING_SPLIT(${x}, ${y}, 1) WHERE ordinal = ${z})`;
+      case 'date_diff_microsecond': return `DATEDIFF_BIG(microsecond, ${x}, ${y})`;
+      case 'add_microseconds': return `DATEADD(microsecond, ${y}, ${x})`;
+      // Trailing spaces only (passes/trim.js: text as Power BI loads it).
+      case 'rtrim': return `RTRIM(${x})`;
+      case 'trunc': return `ROUND(${x}, 0, 1)`;
+      // A fixed decimal (CURRENCY): rounded as a DECIMAL, not as the FLOAT's binary value
+      // (1.0001 / 2.0, 0.50005, is 0.5001), as the compiled SQL rounds one.
+      case 'round': if (t === 'decimal') return `CAST(ROUND(CAST(${x} AS DECIMAL(38,12)), ${y}) AS DECIMAL(19,4))`;
+    }
+  }
   // A blank of its type: Fabric's IN over an untyped NULL (an INT) keeps nothing. With no type,
   // text, which converts to the type it meets.
   // A column's blank (a row of constants, a subtotal's key) typed: an untyped NULL is an INT, and

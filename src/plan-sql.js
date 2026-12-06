@@ -485,10 +485,9 @@ export class PlanSql {
       })
         .filter(({ x }) => !seen.has(x) && seen.add(x)).map(o => this.orderBy(o.v, o.desc));
     }
-    // Text's MIN and MAX in its order: DuckDB's the value at the least or greatest sort key; another
-    // engine's (T-SQL's) of the value sorted so.
+    // Text's MIN and MAX in its order: the dialect's own (textMinMax: DuckDB's the value at the
+    // least or greatest sort key), or of the value sorted so (T-SQL).
     if ((fn === 'min' || fn === 'max') && arg?.t === 'string' && this.d.textSortKey) {
-      if (this.d.name === 'duckdb') return `arg_${fn}(${x}, ${this.sortValue(x, 'string')})`;
       if (this.d.textMinMax) return this.d.textMinMax(fn, x, this.sortValue(x, 'string'), e);
       return this.d.agg(fn, this.sortValue(x, 'string'), e);
     }
@@ -528,8 +527,7 @@ export class PlanSql {
       const A = x.a.map(v => (typed && v.k === 'lit' && v.v == null && !isNum(v.t) ? this.d.literal(null, typed) : this.scalar(v, scope, logic))).map((s, i) => (arith && this.d.operand ? this.d.operand(s, x.a[i].t, x.t, x.op) : s));
       // A blank member's projected NULL can have an inferred integer SQL type even for a text key.
       // (T-SQL: equalities folded so, its database's collation aside; its order is the collation's.)
-      const duck = this.d.name === 'duckdb';
-      if ((duck ? textComparisons.has(x.op) : (this.d.asciiUpper && equalities.has(x.op)) || (this.d.textSortKey && textComparisons.has(x.op) && !equalities.has(x.op))) && x.a[0]?.t === 'string'
+      if (((this.d.asciiUpper && equalities.has(x.op)) || (this.d.textSortKey && textComparisons.has(x.op) && !equalities.has(x.op))) && x.a[0]?.t === 'string'
         // (IS NOT DISTINCT FROM of two columns: a group's key read back, grouped as it is; collated it
         // keeps DuckDB from decorrelating, 2x slower)
         && !(x.op === 'key' && x.a.every(v => v.k === 'ref'))) {
@@ -540,10 +538,11 @@ export class PlanSql {
         // a text with a letter is none of them either way.)
         const letterless = v => v.k === 'lit' && typeof v.v === 'string' && !/[A-Za-z]/.test(v.v);
         if (equalities.has(x.op) && x.op !== 'key' && x.a.slice(1).every(letterless)) { /* compared as they are */ }
-        else if (equalities.has(x.op)) for (let i = 0; i < A.length; i++) A[i] = this.d.asciiUpper(duck && i === 0 && !plain ? `CAST(${A[i]} AS VARCHAR)` : A[i], x.a[i].k === 'lit' ? x.a[i].v : undefined);
+        // (comparedText: the first side as the dialect reads it as text, when it is no column or constant.)
+        else if (equalities.has(x.op)) for (let i = 0; i < A.length; i++) A[i] = this.d.asciiUpper(i === 0 && !plain && this.d.comparedText ? this.d.comparedText(A[i]) : A[i], x.a[i].k === 'lit' ? x.a[i].v : undefined);
 
         // Before and after as text sorts (MIN and MAX's order): "Łukasz" after "Lyon", before "Müller".
-        else if (this.d.textSortKey) for (let i = 0; i < A.length; i++) {
+        else for (let i = 0; i < A.length; i++) {
           A[i] = this.sortValue(A[i], 'string');
           const L = this.keyLift ?? { local: new Set() }, f = (this.keyLift || this.outerLift || this.sideLift) && x.a[i].k !== 'lit' && refsOf(x.a[i]);
           const O = this.outerLift;
@@ -553,7 +552,6 @@ export class PlanSql {
             else if (this.sideLift) { const side = [...this.sideLift.values()].find(v => [...f].every(c => v.local.has(c))); if (side) A[i] = side.lift(A[i]); }
           }
         }
-        else A[0] = plain ? `(${A[0]} COLLATE NOCASE)` : `(CAST(${A[0]} AS VARCHAR) COLLATE NOCASE)`;
       }
       const [a, b] = A;
       // A text constant that ends in a space, compared where the engine pads text with spaces: each
@@ -610,24 +608,16 @@ export class PlanSql {
   // A value among values of other kinds, as text.
   variant(v, scope) {
     const s = this.scalar(v, scope);
-    if (this.d.name === 'duckdb' && v.t === 'variant') return s;
+    if (this.d.variantType && v.t === 'variant') return s;
     return v.t === 'string' || v.t === 'blank' ? s : this.d.text(s, v.t);
   }
 
   // A standard function, as the dialect writes it.
   call(name, a, nodes, t) {
-    const d = this.d, [x, y, z] = a, df = d.name === 'datafusion', pg = d.name === 'polars' || df, ts = d.name === 'tsql';
-    if (name === 'dax_variant' && d.name === 'duckdb') return `CAST(${x} AS VARIANT)`;
-    // The last day of a month (EOMONTH, the end of a period: the month's start, q months on, a day
-    // back) as DuckDB's last_day, which it pushes below a join as a condition on the column
-    // (the month ends of SAMEPERIODLASTYEAR: 1.2 million rows tested after a join, 39 thousand so).
-    if (name === 'add_days' && d.name === 'duckdb') {
-      const [m, k] = nodes, call = (v, n) => v?.k === 'pop' && v.op === 'call' && v.name === n;
-      if (k?.k === 'lit' && k.v === -1 && call(m, 'add_months') && call(m.a[0], 'date_trunc_month')) {
-        const p = this.scalar(m.a[0].a[0], EMPTY), q = m.a[1];
-        return q.k === 'lit' && q.v === 1 ? `last_day(${p})` : `last_day(${p} + to_months(CAST(round(${this.scalar(q, EMPTY)}) - 1 AS INTEGER)))`;
-      }
-    }
+    const d = this.d, [x, y, z] = a;
+    // The dialect's own writing of it (Dialect.standard), when it has one; else the common one.
+    const own = d.standard(name, a, nodes, t, v => this.scalar(v, EMPTY));
+    if (own != null) return own;
     switch (name) {
       // DAX's runtime error: the dialect's (of the value's type), or a blank where an engine
       // computes a CASE's branches no row takes (Polars, DataFusion: it would always fail).
@@ -637,24 +627,17 @@ export class PlanSql {
         if (when?.length > GUARDS) return d.nullOf(t);
         return d.err ? d.err(x, t, when) : d.fn('error', a, nodes);
       }
-      // (T-SQL: CHARINDEX finds no empty text, which is at 1.)
-      case 'strpos': return ts ? `CASE WHEN DATALENGTH(${y}) = 0 THEN 1 ELSE CHARINDEX(${y}, ${x}) END` : pg ? `strpos(${x}, ${y})` : `instr(${x}, ${y})`;
-      case 'substring_from': return ts ? `SUBSTRING(${x}, ${y}, LEN(${x}))` : `substring(${x}, ${y})`;
-      // Every match (T-SQL's REGEXP_REPLACE replaces each by default; its fourth argument is where
-      // it starts, a number: 'g' failed as one).
-      case 'regexp_replace': return ts ? `REGEXP_REPLACE(${x}, ${y}, ${z})` : `regexp_replace(${x}, ${y}, ${z}, 'g')`;
-      case 'extract_dow': return ts ? `(DATEPART(weekday, ${x}) - 1)` : pg ? `CAST(EXTRACT(DOW FROM ${x}) AS BIGINT)` : `dayofweek(${x})`;
-      case 'make_date': return ts ? `DATEFROMPARTS(${a.join(', ')})` : pg ? `make_date(${a.map(v => `CAST(${v} AS INTEGER)`).join(', ')})` : `make_date(${a.join(', ')})`;
-      case 'ceil': return ts ? `CEILING(${x})` : `ceil(${x})`;
-      // (T-SQL: REPLACE of a UTF-8 text by an NVARCHAR constant, a letter outside ASCII, removes
-      // what it does not match on Fabric: the constant as UTF-8 text, tsql.js utf8.)
-      case 'replace': return ts ? `REPLACE(${x}, ${d.utf8(y)}, ${d.utf8(z)})` : `replace(${x}, ${y}, ${z})`;
-      // T-SQL: the n-th of STRING_SPLIT's parts by their ordinal (none past the last, as a blank).
-      case 'split_part': return ts ? `(SELECT value FROM STRING_SPLIT(${x}, ${y}, 1) WHERE ordinal = ${z})`
-        // DataFusion computes a CASE's branch no row takes too, and a position below 1 is an error.
-        : df ? `split_part(${x}, ${y}, CAST(greatest(${z}, 1) AS INTEGER))` : pg ? `split_part(${x}, ${y}, CAST(${z} AS INTEGER))` : `split_part(${x}, ${y}, ${z})`;
-      case 'date_diff_microsecond': return ts ? `DATEDIFF_BIG(microsecond, ${x}, ${y})` : d.name === 'polars' || df ? `CAST(round((EXTRACT(EPOCH FROM ${y}) - EXTRACT(EPOCH FROM ${x})) * 1000000) AS BIGINT)` : pg ? `CAST(EXTRACT(EPOCH FROM (${y} - ${x})) * 1000000 AS BIGINT)` : `date_diff('microsecond', ${x}, ${y})`;
-      case 'add_microseconds': return ts ? `DATEADD(microsecond, ${y}, ${x})` : df ? `(CAST(${x} AS TIMESTAMP) + CAST(CONCAT(CAST(CAST(${y} AS BIGINT) AS VARCHAR), ' microseconds') AS INTERVAL))` : d.name === 'polars' ? `(CAST(${x} AS TIMESTAMP) + CAST(${y} AS BIGINT) * INTERVAL '1 microsecond')` : pg ? `(${x} + ${y} * INTERVAL '1 microsecond')` : `(${x} + to_microseconds(${y}))`;
+      case 'strpos': return `instr(${x}, ${y})`;
+      case 'substring_from': return `substring(${x}, ${y})`;
+      // Every match.
+      case 'regexp_replace': return `regexp_replace(${x}, ${y}, ${z}, 'g')`;
+      case 'extract_dow': return `dayofweek(${x})`;
+      case 'make_date': return `make_date(${a.join(', ')})`;
+      case 'ceil': return `ceil(${x})`;
+      case 'replace': return `replace(${x}, ${y}, ${z})`;
+      case 'split_part': return `split_part(${x}, ${y}, ${z})`;
+      case 'date_diff_microsecond': return `date_diff('microsecond', ${x}, ${y})`;
+      case 'add_microseconds': return `(${x} + to_microseconds(${y}))`;
     }
     const m = /^(extract|date_trunc|date_diff)_(\w+)$/.exec(name);
     if (m?.[1] === 'extract') return d.fn(m[2], [x], nodes);
@@ -667,15 +650,12 @@ export class PlanSql {
       case 'substring': return d.fn('mid', a, nodes);
       case 'trim': return d.fn('trim_ends', a, nodes);
       // Trailing spaces only (passes/trim.js: text as Power BI loads it).
-      case 'rtrim': return ts ? `RTRIM(${x})` : `rtrim(${x})`;
+      case 'rtrim': return `rtrim(${x})`;
       case 'contains': return d.fn('containsstringexact', a, nodes);
       case 'mod': return `(${x} % ${y})`;
-      // Whole-number division.
-      case 'idiv': return d.name === 'duckdb' ? `(${x} // ${y})` : df ? `(CAST(${x} AS BIGINT) / CAST(${y} AS BIGINT))` : pg ? `div(${x}, ${y})` : `(${x} / ${y})`;
-      case 'trunc': return ts ? `ROUND(${x}, 0, 1)` : `trunc(${x})`;
-      // A fixed decimal (CURRENCY) on T-SQL: rounded as a DECIMAL, not as the FLOAT's binary value
-      // (1.0001 / 2.0, 0.50005, is 0.5001), as the compiled SQL rounds one.
-      case 'round': if (ts && t === 'decimal') return `CAST(ROUND(CAST(${x} AS DECIMAL(38,12)), ${y}) AS DECIMAL(19,4))`; break;
+      // Whole-number division (of whole numbers, where / of them is one).
+      case 'idiv': return `(${x} / ${y})`;
+      case 'trunc': return `trunc(${x})`;
       case 'floor': return `floor(${x})`;
     }
     return d.fn(name, a, nodes);
@@ -706,8 +686,7 @@ export class PlanSql {
       }
       return `EXISTS (${this.rel(x.rel)})`;
     }
-    // A number in its exact digits (a decimal no double holds).
-    if (x.k === 'lit') return x.digits ? x.v : this.d.literal(x.v, x.t);
+    if (x.k === 'lit') return this.d.literal(x.v, x.t);
     if (x.k === 'param') return this.d.param(x.v, x.t);
     if (x.k === 'case') {
       // (An error of no type of its own, DAX's ERROR(): the CASE's.)

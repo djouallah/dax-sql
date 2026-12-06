@@ -34,6 +34,19 @@ export class PostgresDialect extends Dialect {
   // A series whose bounds are a row's: read off that row by scalar subqueries.
   seriesBoundsAsSubqueries = true;
   isNotDistinct(a, b) { return `(${a} IS NOT DISTINCT FROM ${b})`; }
+  standard(name, a) {
+    const [x, y, z] = a;
+    switch (name) {
+      case 'strpos': return `strpos(${x}, ${y})`;
+      case 'extract_dow': return `CAST(EXTRACT(DOW FROM ${x}) AS BIGINT)`;
+      case 'make_date': return `make_date(${a.map(v => `CAST(${v} AS INTEGER)`).join(', ')})`;
+      case 'split_part': return `split_part(${x}, ${y}, CAST(${z} AS INTEGER))`;
+      case 'date_diff_microsecond': return `CAST(round((EXTRACT(EPOCH FROM ${y}) - EXTRACT(EPOCH FROM ${x})) * 1000000) AS BIGINT)`;
+      case 'add_microseconds': return `(${x} + ${y} * INTERVAL '1 microsecond')`;
+      // Whole-number division.
+      case 'idiv': return `div(${x}, ${y})`;
+    }
+  }
 
   type(t) { return t === 'string' ? 'TEXT' : t === 'date' ? 'DATE' : super.type(t); }
   // A NULL in a subquery's column is TEXT, which no UNION arm of a number matches: typed.
@@ -252,9 +265,9 @@ export class PostgresDialect extends Dialect {
     const and = c => ` FILTER (WHERE ${c}${extra.filter ? ` AND ${extra.filter}` : ''})`;
     switch (fn) {
       // extra.exact: a sum of floating-point values as a DECIMAL's, the same in any order
-      // (duckdb.js); 'groups': left a DECIMAL, for the groups it is added up from.
+      // (duckdb.js).
       case 'sum': return extra.exact && extra.t === 'double'
-        ? (extra.exact === 'groups' ? `SUM(CAST(${x} AS DECIMAL(38,15)))${f}` : `CAST(SUM(CAST(${x} AS DECIMAL(38,15)))${f} AS DOUBLE PRECISION)`) : `SUM(${x})${f}`;
+        ? `CAST(SUM(CAST(${x} AS DECIMAL(38,15)))${f} AS DOUBLE PRECISION)` : `SUM(${x})${f}`;
       // A sum of fixed decimals: each rounded to four places, and an error if one is out of
       // range, the range checked once, on the largest.
       case 'sum_currency': return `CASE WHEN MAX(abs(${x}))${f} >= 922337203685477.5808 THEN ${this.err(this.str(ERR_FIXED), 'decimal', `MAX(abs(${x}))${f} >= 922337203685477.5808`)} ELSE SUM(round(CAST(${x} AS NUMERIC), 4))${f} END`;

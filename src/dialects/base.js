@@ -57,6 +57,11 @@ export class Dialect {
   param(v) { throw new DaxError(`SQL: the parameter ${v}: ${this.name}'s SQL has no parameters here`, { code: 'ERROR' }); }
   // A blank of type t where a column is one (a subtotal's key): NULL, which the engine types.
   nullOf() { return 'NULL'; }
+  // A standard function of the plan (strpos, make_date, idiv, add_microseconds, …) as this engine
+  // writes it, where that is not the common writing (plan-sql.js call): its SQL, or nothing.
+  // `a`: the arguments' SQL; `nodes`: their plan scalars; `t`: the result's type; `scalar(v)`:
+  // a plan scalar's SQL.
+  standard() {}
 
   // a / b as a number with a fraction.
   div(a, b) { return `(CAST(${a} AS DOUBLE PRECISION) / ${b})`; }

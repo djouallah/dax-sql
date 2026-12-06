@@ -59,6 +59,10 @@ export class PolarsDialect extends PostgresDialect {
   // Text in Power BI's order (text-key.js): ORDER BY, MIN and MAX, < and >.
   textSortKey(sql) { return textKey(sql); }
   textMinMax(fn, x, key, e) { return textMinMax((f, v, o) => this.agg(f, v, o), fn, x, key, e); }
+  standard(name, a, nodes, t, scalar) {
+    if (name === 'add_microseconds') return `(CAST(${a[0]} AS TIMESTAMP) + CAST(${a[1]} AS BIGINT) * INTERVAL '1 microsecond')`;
+    return super.standard(name, a, nodes, t, scalar);
+  }
   asciiUpper(sql, v) {
     if (typeof v === 'string') return this.str(`${v.toUpperCase()}\u0001${v.replace(/[A-Za-z]/g, '')}`);
     return `(UPPER(${sql}) || CHR(1) || REGEXP_REPLACE(${sql}, '[A-Za-z]', '', 'g'))`;

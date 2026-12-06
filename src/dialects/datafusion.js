@@ -41,6 +41,16 @@ export class DataFusionDialect extends PostgresDialect {
   // Text in Power BI's order (text-key.js): ORDER BY, MIN and MAX, < and >.
   textSortKey(sql) { return textKey(sql, { ref: true }); }
   textMinMax(fn, x, key, e) { return textMinMax((f, v, o) => this.agg(f, v, o), fn, x, key, e); }
+  standard(name, a, nodes, t, scalar) {
+    const [x, y, z] = a;
+    switch (name) {
+      // DataFusion computes a CASE's branch no row takes too, and a position below 1 is an error.
+      case 'split_part': return `split_part(${x}, ${y}, CAST(greatest(${z}, 1) AS INTEGER))`;
+      case 'add_microseconds': return `(CAST(${x} AS TIMESTAMP) + CAST(CONCAT(CAST(CAST(${y} AS BIGINT) AS VARCHAR), ' microseconds') AS INTERVAL))`;
+      case 'idiv': return `(CAST(${x} AS BIGINT) / CAST(${y} AS BIGINT))`;
+    }
+    return super.standard(name, a, nodes, t, scalar);
+  }
 
   type(t) { return t === 'string' ? 'VARCHAR' : t === 'double' ? 'DOUBLE' : super.type(t); }
   // Text to a number or a date: TRY_CAST, DataFusion folding a CASE's untaken branches too

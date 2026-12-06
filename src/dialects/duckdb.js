@@ -46,6 +46,30 @@ export class DuckDBDialect extends Dialect {
     if (typeof v === 'number' && t === 'double' && !Number.isInteger(v)) { const s = this.num(v); return /e/i.test(s) ? s : `${s}e0`; }
     return super.literal(v, t);
   }
+  // A value of any kind is a VARIANT: it stays one among values of other kinds.
+  variantType = true;
+  // Text's MIN and MAX in its order: the value at the least or greatest sort key.
+  textMinMax(fn, x, key) { return `arg_${fn}(${x}, ${key})`; }
+  // The first side of a text equality that is no column or constant, read as text.
+  comparedText(sql) { return `CAST(${sql} AS VARCHAR)`; }
+  standard(name, a, nodes, t, scalar) {
+    const [x, y] = a;
+    switch (name) {
+      case 'dax_variant': return `CAST(${x} AS VARIANT)`;
+      // Whole-number division.
+      case 'idiv': return `(${x} // ${y})`;
+      // The last day of a month (EOMONTH, the end of a period: the month's start, q months on, a day
+      // back) as last_day, which DuckDB pushes below a join as a condition on the column (the month
+      // ends of SAMEPERIODLASTYEAR: 1.2 million rows tested after a join, 39 thousand so).
+      case 'add_days': {
+        const [m, k] = nodes, call = (v, n) => v?.k === 'pop' && v.op === 'call' && v.name === n;
+        if (k?.k === 'lit' && k.v === -1 && call(m, 'add_months') && call(m.a[0], 'date_trunc_month')) {
+          const p = scalar(m.a[0].a[0]), q = m.a[1];
+          return q.k === 'lit' && q.v === 1 ? `last_day(${p})` : `last_day(${p} + to_months(CAST(round(${scalar(q)}) - 1 AS INTEGER)))`;
+        }
+      }
+    }
+  }
   textSortKey(sql, culture) {
     // ASCII's symbols in their code points' order, as Power BI sorts them (" leading", "#tag",
     // "$5", "(x)", "@at", "~t": adv-ty-sort-text-punctuation): each as the symbol ICU ranks in
@@ -59,7 +83,6 @@ export class DuckDBDialect extends Dialect {
     // Word sorting ignores hyphens and apostrophes at the primary level. Prefer the
     // unpunctuated spelling on ties, then distinguish the original spellings.
     // (The text and its word computed once, bound: they are read four times.)
-    if (typeof process !== 'undefined' && process.env?.OLDKEY) { const k = `translate(lower(left(${raw}, 4096)), ${this.str(SYMBOLS)}, ${this.str(ICU_SYMBOLS)})`, w = `translate(${k}, '-''', '')`; return `(icu_sort_key(${w}, ${locale}) || '00' || CASE WHEN ${w} = ${k} THEN '0' ELSE '1' END || icu_sort_key(${k}, ${locale}) || ${rest})`; }
     return `[[icu_sort_key(dax_w, ${locale}) || '00' || CASE WHEN dax_w = dax_k THEN '0' ELSE '1' END || icu_sort_key(dax_k, ${locale}) FOR dax_w IN [translate(dax_k, '-''', '')]][1] FOR dax_k IN [${text}]][1] || ${rest}`;
   }
   // Text with its letters of ASCII upper case, the others as they are (upper() raises them all);
@@ -292,11 +315,10 @@ export class DuckDBDialect extends Dialect {
     switch (fn) {
       case 'ordered_sum': return `SUM(${x} ORDER BY ${extra.order.join(', ')})${f}`;
       // extra.exact: a sum of floating-point values as a DECIMAL's, the same in any order (a
-      // measure written twice and compared: a RANKX's row and the rows it ranks; 'groups': left a
-      // DECIMAL, for the groups it is added up from).
+      // measure written twice and compared: a RANKX's row and the rows it ranks).
       case 'sum': if (extra.order?.length) return `SUM(${x} ORDER BY ${extra.order.join(', ')})${f}`;
         return extra.exact && extra.t === 'double'
-        ? (extra.exact === 'groups' ? `SUM(CAST(${x} AS DECIMAL(38,15)))${f}` : `CAST(SUM(CAST(${x} AS DECIMAL(38,15)))${f} AS DOUBLE)`)
+        ? `CAST(SUM(CAST(${x} AS DECIMAL(38,15)))${f} AS DOUBLE)`
         : extra.t === 'double' ? `SUM(${x}${inOrder})${f}` : `SUM(${x})${f}`;
       // A sum of fixed decimals (x is the value before it is made one): each rounded to four
       // places, and an error if one is out of range, as currency() does row by row; the range

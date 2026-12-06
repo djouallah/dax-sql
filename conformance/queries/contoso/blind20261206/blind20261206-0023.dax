@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 50 395878778 blind20261206, number 23)
+EVALUATE SUMMARIZECOLUMNS('Customer'[City], "m0", DIVIDE(COUNTROWS('Sales'), [Red Sales Kept]), "m1", COUNTROWS(CROSSJOIN(VALUES('Date'[Month]), VALUES('Product'[Name]))))

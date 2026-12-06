@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 50 395878778 blind20261206, number 1)
+EVALUATE SUMMARIZE('Sales', 'Customer'[Country], "m0", (TOTALYTD(VAR v = [Inventory Last Per Product] RETURN v * 2 + [Avg Daily Rate Relationship], 'Date'[Date]) + DIVIDE(ROUND(COUNTROWS('Product'), 1), CALCULATE(AVERAGE('Sales'[Net Price]), ALL('Currency'[Currency])))))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 50 395878778 blind20261206, number 27)
+EVALUATE SUMMARIZECOLUMNS('Product'[Brand], 'Product'[Product], "m0", SWITCH(TRUE(), COUNTROWS(UNION(VALUES('Employee'[Title]), VALUES('Employee'[Title]))) > 10, IF(ISINSCOPE('Date'[Year]), [Pareto Customer Cumulative Sales], [Context Pct Of Selected]), MIN('Sales'[Net Price]) < 10, [Segment Customer Sales], MAX(SUM('Inventory'[On Hand]), [Orders])), "m1", ROUND(IF([Budget at Valid Grain] > 100, [Sales Delivered via Relationship], AVERAGE('Sales'[Net Price])), 2))

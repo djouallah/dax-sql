@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 50 395878778 blind20261206, number 1)
+EVALUATE SUMMARIZE('Sales', 'Customer'[Customer], "m0", (TOTALYTD(VAR v = [Target Total] RETURN v * 2 + [Product Count], 'Date'[Date]) + DIVIDE(ROUND(COUNTROWS('Returns'), 1), CALCULATE(AVERAGE('Sales'[Qty]), ALL('Date'[Quarter])))))

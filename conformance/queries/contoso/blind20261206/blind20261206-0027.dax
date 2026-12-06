@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 50 395878778 blind20261206, number 27)
+EVALUATE SUMMARIZECOLUMNS('Product'[Color], 'Product'[Name], "m0", SWITCH(TRUE(), COUNTROWS(UNION(VALUES('Date'[Quarter]), VALUES('Date'[Quarter]))) > 10, IF(ISINSCOPE('Customer'[City]), [Orders], [Products Sold]), MIN('Sales'[Amount]) < 10, [Quantity], MAX(SUM('Sales'[Amount]), [Sales Amount])), "m1", ROUND(IF([Returned] > 100, [Big Orders], AVERAGE('Sales'[Amount])), 2))

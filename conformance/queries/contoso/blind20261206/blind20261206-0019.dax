@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 50 395878778 blind20261206, number 19)
+EVALUATE ROW("m0", CALCULATE(AVERAGE('Sales'[Amount]), REMOVEFILTERS('Category')), "m1", MIN('Sales'[Amount]))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 50 395878778 blind20261206, number 4)
+EVALUATE SUMMARIZECOLUMNS(TREATAS({ "Jerseys", "Road Bikes", "Shorts" }, 'Subcategory'[Subcategory]), "m0", CALCULATE(DIVIDE([Basket Bike Attach %], SUM('Budget'[Budget])), REMOVEFILTERS('Sales'), FILTER(VALUES('Customer'[Gender]), COUNTROWS(FILTER(VALUES('Employee'[Title]), COUNTROWS('Customer') > 1000)) > 10)), "m1", VAR v = TOTALYTD(AVERAGE('Sales'[Quantity]), 'Date'[Date]) RETURN v * 2 + COALESCE(MIN('Sales'[Net Price]), 0), "m2", DISTINCTCOUNT('Subcategory'[Subcategory]))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 50 395878778 blind20261206, number 36)
+EVALUATE SUMMARIZECOLUMNS('date_dim'[d_moy], 'customer_address'[ca_state], 'item'[i_color], "m0", IF(ISBLANK([Catalog Sales YoY]), 0, CALCULATE(DISTINCTCOUNT('store'[s_store_name]), INDEX(-1, ALL('promotion'[p_promo_name]), ORDERBY('promotion'[p_promo_name], DESC)))))

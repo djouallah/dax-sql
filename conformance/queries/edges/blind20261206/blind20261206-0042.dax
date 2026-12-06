@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 50 395878778 blind20261206, number 42)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Store'[Store], "m0", [Target Amount], "m1", ROUND(IF([Sales YTD] > 10, MIN('Sales'[Unit Price]), COUNTROWS('Customer')), 2)), 'Date'[Weekend] >= FALSE())

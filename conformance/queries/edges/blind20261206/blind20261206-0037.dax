@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 50 395878778 blind20261206, number 37)
+EVALUATE ROW("m0", RANKX(ALL('Product'[Product]), [Margin %]), "m1", CALCULATE([Unshipped Lines], ALLSELECTED('Date'[Month]), KEEPFILTERS('Country'[Country] IN { "Australia" })))

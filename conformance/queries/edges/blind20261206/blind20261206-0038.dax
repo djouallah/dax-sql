@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 50 395878778 blind20261206, number 38)
+EVALUATE SUMMARIZECOLUMNS('Region'[Region], 'StoreProfile'[Format], 'Country'[Country], "m0", (CALCULATE(CALCULATE([Customers No Blank], FILTER(ALL('Store'[Store]), 'Store'[Store] <> "Lyon Part-Dieu")), FILTER(VALUES('Date'[Quarter]), [Target Amount] > 0)) * [Customers No Blank]), "m1", IF(ISBLANK(COALESCE([Lines], 0)), 0, ROUND([Margin], 1)), "m2", IF(ISINSCOPE('Product'[Brand]), VAR v = DISTINCTCOUNT('Date'[Month]) RETURN v * 2 + [Margin %], [Sales vs Target]))

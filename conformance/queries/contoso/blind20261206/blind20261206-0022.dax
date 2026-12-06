@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 50 395878778 blind20261206, number 22)
+EVALUATE TOPN(4, ADDCOLUMNS(VALUES('Product'[Color]), "m0", IF(SELECTEDVALUE('Product'[Name]) = "Road Bike", [All Sales], [Returned])), [m0], DESC, 'Product'[Color], ASC)

@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 50 395878778 blind20261206, number 17)
+// roles: Europe
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Product'[Brand], "m0", [Sales YoY %], "m1", IF(HASONEVALUE('Product'[Brand]), CALCULATE([Sales Amount], ALL('Customer'[City])))), DATESINPERIOD('Date'[Date], DATE(2024, 7, 8), -1, DAY))

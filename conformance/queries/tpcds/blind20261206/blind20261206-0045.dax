@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 50 395878778 blind20261206, number 45)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('store'[s_store_name]), VALUES('store'[s_city])), "m0", CALCULATE(IF(HASONEVALUE('customer_address'[ca_state]), MIN('catalog_sales'[cs_net_profit])), DATESBETWEEN('date_dim'[d_date], DATE(2025, 11, 2), DATE(1999, 1, 1))))

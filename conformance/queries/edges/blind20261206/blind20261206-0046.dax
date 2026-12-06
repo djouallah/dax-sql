@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 50 395878778 blind20261206, number 46)
+EVALUATE SUMMARIZECOLUMNS('Product'[Product], 'Customer'[City], 'Date'[Month], TREATAS({ 1 }, 'Date'[Month]), "m0", [Avg Per Customer], "m1", CALCULATE(TOTALYTD([Avg Per Customer], 'Date'[Date]), DATESINPERIOD('Date'[Date], DATE(2024, 2, 20), -3, QUARTER)))

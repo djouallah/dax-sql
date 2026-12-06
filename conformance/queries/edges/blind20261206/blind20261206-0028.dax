@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 50 395878778 blind20261206, number 28)
+// roles: Retail
+EVALUATE TOPN(4, ADDCOLUMNS(VALUES('Date'[Year]), "m0", MAX('Target'[Target])), [m0], DESC, 'Date'[Year], ASC)

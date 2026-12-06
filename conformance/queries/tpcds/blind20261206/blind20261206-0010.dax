@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 50 395878778 blind20261206, number 10)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('promotion'[p_promo_name], "m0", [Archive Source Rows], "m1", ROUND(IF(HASONEVALUE('date_dim'[d_year]), DIVIDE(SUM('catalog_sales'[cs_quantity]), [Store Revenue YTD])), 1)), 'customer_demographics'[cd_education_status] <> "Advanced Degree")

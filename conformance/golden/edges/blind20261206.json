@@ -1,0 +1,4008 @@
+{
+ "blind20261206-0001": {
+  "hash": "0868b5f5fc416afb86c65070a8f5b6b1d1b9ebf0",
+  "columns": [
+   "Country[Country]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "United States",
+    6534.439049588772
+   ],
+   [
+    "Netherlands",
+    1565.3672109717227
+   ],
+   [
+    "France",
+    6706.293588978688
+   ],
+   [
+    "Japan",
+    5019.992499819863
+   ],
+   [
+    "Australia",
+    991352.1074559392
+   ],
+   [
+    null,
+    103.46141901526389
+   ]
+  ]
+ },
+ "blind20261206-0002": {
+  "hash": "a10c5023abc3cce351f23be0003207ee1b3a023c",
+  "columns": [
+   "Adjust[Adjust]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Current",
+    8
+   ],
+   [
+    "PY",
+    7
+   ],
+   [
+    "YTD",
+    8
+   ],
+   [
+    "Shipped",
+    8
+   ],
+   [
+    "Per Customer",
+    8
+   ]
+  ]
+ },
+ "blind20261206-0003": {
+  "hash": "edd9ba4e14bd9351c3179bbdaa386e9027278cd2",
+  "columns": [
+   "Date[Quarter]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    "Q1",
+    null,
+    118
+   ]
+  ]
+ },
+ "blind20261206-0004": {
+  "hash": "c4777b03d410833dd29bfc8a6148addc8eb30ae2",
+  "columns": [
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    null,
+    5.1959798994974875,
+    2
+   ]
+  ]
+ },
+ "blind20261206-0005": {
+  "hash": "50ac42c2809171a9688c5a85709580a547fbe747",
+  "columns": [
+   "Adjust[Adjust]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Current",
+    -21.750000000000014
+   ],
+   [
+    "PY",
+    -21.750000000000014
+   ],
+   [
+    "YTD",
+    -21.750000000000014
+   ],
+   [
+    "Shipped",
+    -21.750000000000014
+   ],
+   [
+    "Per Customer",
+    -21.750000000000014
+   ]
+  ]
+ },
+ "blind20261206-0006": {
+  "hash": "3d30e5546329cb9f3cf566658ad32c0da109167d",
+  "columns": [
+   "Region[Region]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Europe",
+    0.06501650165016505
+   ]
+  ]
+ },
+ "blind20261206-0007": {
+  "hash": "9b003c5ed636a9eb1d2a0bd53b9f5db0f9712ba7",
+  "columns": [
+   "Date[Year]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    2023,
+    786.71
+   ],
+   [
+    2024,
+    1235535.5799999998
+   ]
+  ]
+ },
+ "blind20261206-0008": {
+  "hash": "a573a01dd99888e939942b5fd3fe9cd1b031641a",
+  "columns": [
+   "Customer[Segment]",
+   "Date[Year]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    null,
+    2023,
+    33
+   ],
+   [
+    "",
+    2023,
+    46
+   ],
+   [
+    "Retail",
+    2023,
+    323
+   ],
+   [
+    "Wholesale",
+    2023,
+    191
+   ],
+   [
+    "Online",
+    2023,
+    232
+   ],
+   [
+    null,
+    2024,
+    33
+   ],
+   [
+    "",
+    2024,
+    69
+   ],
+   [
+    "Retail",
+    2024,
+    308
+   ],
+   [
+    "Wholesale",
+    2024,
+    119
+   ],
+   [
+    "Online",
+    2024,
+    205
+   ],
+   [
+    null,
+    null,
+    null
+   ],
+   [
+    "",
+    null,
+    null
+   ],
+   [
+    "Retail",
+    null,
+    null
+   ],
+   [
+    "Wholesale",
+    null,
+    null
+   ],
+   [
+    "Online",
+    null,
+    null
+   ]
+  ]
+ },
+ "blind20261206-0009": {
+  "hash": "004d800fae43e341ae779d316193bbb771c777f8",
+  "error": "Query (3, 10) The column '<oii>Brand</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
+ },
+ "blind20261206-0010": {
+  "hash": "a66a5ac757c3f2d52b1e91b245804f91c4a63701",
+  "columns": [
+   "Country[Country]",
+   "Product[Product]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "France",
+    null,
+    9.0
+   ],
+   [
+    "United States",
+    null,
+    16.25
+   ],
+   [
+    "Japan",
+    null,
+    5.0
+   ],
+   [
+    "France",
+    "",
+    13.5
+   ],
+   [
+    "France",
+    "Ångström Gauge",
+    500.0
+   ],
+   [
+    "Japan",
+    "Ångström Gauge",
+    500.0
+   ],
+   [
+    "United States",
+    "Ångström Gauge",
+    750.0
+   ],
+   [
+    null,
+    "Šunka Slicer",
+    149.0
+   ],
+   [
+    "France",
+    "Šunka Slicer",
+    -268.2
+   ],
+   [
+    "Japan",
+    "Šunka Slicer",
+    298.0
+   ],
+   [
+    "United States",
+    "Šunka Slicer",
+    402.29999999999995
+   ],
+   [
+    "France",
+    "Desk Fan ",
+    180.0
+   ],
+   [
+    "Japan",
+    "Desk Fan ",
+    225.0
+   ],
+   [
+    "United States",
+    "Desk Fan ",
+    60.0
+   ],
+   [
+    "France",
+    "Naïve Notebook",
+    0.0
+   ],
+   [
+    "United States",
+    "Naïve Notebook",
+    7.42
+   ],
+   [
+    "Japan",
+    "Naïve Notebook",
+    12.36
+   ],
+   [
+    "Netherlands",
+    "Naïve Notebook",
+    12.36
+   ],
+   [
+    "France",
+    "Free Sample",
+    0.0
+   ],
+   [
+    "United States",
+    "Free Sample",
+    0.0
+   ],
+   [
+    "Australia",
+    "Free Sample",
+    0.0
+   ],
+   [
+    "France",
+    "Café Crème Mug",
+    82.52000000000001
+   ],
+   [
+    "United States",
+    "Café Crème Mug",
+    12.5
+   ],
+   [
+    "Australia",
+    "Café Crème Mug",
+    25.0
+   ],
+   [
+    "France",
+    "Crème Brûlée Torch",
+    119.97
+   ],
+   [
+    "United States",
+    "Crème Brûlée Torch",
+    119.97
+   ],
+   [
+    "France",
+    "Zero Price Promo",
+    -0.0
+   ],
+   [
+    "United States",
+    "Zero Price Promo",
+    0.0
+   ],
+   [
+    "Australia",
+    "Zero Price Promo",
+    0.0
+   ],
+   [
+    "France",
+    "Dust Mote",
+    0.0
+   ],
+   [
+    "Japan",
+    "Dust Mote",
+    0.0
+   ],
+   [
+    null,
+    "Gadget",
+    75.0
+   ],
+   [
+    "France",
+    "Gadget",
+    196.875
+   ],
+   [
+    "United States",
+    "Gadget",
+    200.0
+   ],
+   [
+    "Japan",
+    "Gadget",
+    150.0
+   ],
+   [
+    "Netherlands",
+    "Gadget",
+    50.0
+   ],
+   [
+    "France",
+    " Spaced Lamp",
+    322.2
+   ],
+   [
+    "United States",
+    " Spaced Lamp",
+    279.695
+   ],
+   [
+    "Japan",
+    " Spaced Lamp",
+    201.39
+   ],
+   [
+    "Netherlands",
+    " Spaced Lamp",
+    358.0
+   ],
+   [
+    "Australia",
+    "Container Ship",
+    1234567.89
+   ]
+  ]
+ },
+ "blind20261206-0011": {
+  "hash": "59cf8e8b2d31693150a903e276346114e0fad456",
+  "columns": [
+   "Store[Store]",
+   "Customer[City]",
+   "StoreProfile[Format]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    null,
+    0.299400329940033
+   ],
+   [
+    "Sydney Harbour ",
+    null,
+    null,
+    0.05306376510390989
+   ],
+   [
+    "New York 5th Ave",
+    null,
+    "",
+    1.7290231100476903
+   ],
+   [
+    "Paris Rivoli",
+    null,
+    "Flagship",
+    2.323209498962593
+   ],
+   [
+    "Tōkyō Ginza",
+    null,
+    "Flagship",
+    42.380714696281416
+   ],
+   [
+    "Amsterdam Centraal",
+    null,
+    "Flagship",
+    2.0911368903693894
+   ],
+   [
+    "New York 5th Ave",
+    "",
+    "",
+    8.03056442677378
+   ],
+   [
+    "Sydney Harbour ",
+    "København",
+    null,
+    5.179494846950855
+   ],
+   [
+    "New York 5th Ave",
+    "København",
+    "",
+    0.02553673181107045
+   ],
+   [
+    "Tōkyō Ginza",
+    "København",
+    "Flagship",
+    7.05449793442624
+   ],
+   [
+    "Sydney Harbour ",
+    "Hà Nội",
+    null,
+    0.24516071247870036
+   ],
+   [
+    "New York 5th Ave",
+    "Hà Nội",
+    "",
+    15.41407588652506
+   ],
+   [
+    "Tōkyō Ginza",
+    "Hà Nội",
+    "Flagship",
+    3.131419235783212
+   ],
+   [
+    "Sydney Harbour ",
+    "Austin",
+    null,
+    6.0687472870406465
+   ],
+   [
+    "Paris Rivoli",
+    "Austin",
+    "Flagship",
+    0.3337147877847239
+   ],
+   [
+    "Tōkyō Ginza",
+    "Austin",
+    "Flagship",
+    9.91735987806409
+   ],
+   [
+    "Amsterdam Centraal",
+    "Austin",
+    "Flagship",
+    0.004344655460825973
+   ],
+   [
+    "Sydney Harbour ",
+    "Malmö",
+    null,
+    1.6466381466496685
+   ],
+   [
+    "New York 5th Ave",
+    "Malmö",
+    "",
+    0.0012329833257353506
+   ],
+   [
+    "Tōkyō Ginza",
+    "Malmö",
+    "Flagship",
+    4.033908117051064
+   ],
+   [
+    "Amsterdam Centraal",
+    "Malmö",
+    "Flagship",
+    -0.0
+   ],
+   [
+    "Sydney Harbour ",
+    "Utrecht",
+    null,
+    0.23328119679346168
+   ],
+   [
+    "New York 5th Ave",
+    "Utrecht",
+    "",
+    10.738047951780889
+   ],
+   [
+    "Paris Rivoli",
+    "Utrecht",
+    "Flagship",
+    18.343604200562247
+   ],
+   [
+    "Tōkyō Ginza",
+    "Utrecht",
+    "Flagship",
+    0.8683533470077649
+   ],
+   [
+    "Amsterdam Centraal",
+    "Utrecht",
+    "Flagship",
+    0.509086612033474
+   ],
+   [
+    "Sydney Harbour ",
+    "Ōsaka",
+    null,
+    0.2050179891717257
+   ],
+   [
+    "New York 5th Ave",
+    "Ōsaka",
+    "",
+    11.752581820536165
+   ],
+   [
+    "Paris Rivoli",
+    "Ōsaka",
+    "Flagship",
+    13.415667287458364
+   ],
+   [
+    "Tōkyō Ginza",
+    "Ōsaka",
+    "Flagship",
+    4.594861086027641
+   ],
+   [
+    "Amsterdam Centraal",
+    "Ōsaka",
+    "Flagship",
+    0.3234017628035127
+   ],
+   [
+    "Sydney Harbour ",
+    "Brisbane",
+    null,
+    0.166767636176066
+   ],
+   [
+    "New York 5th Ave",
+    "Brisbane",
+    "",
+    0.3990557681303452
+   ],
+   [
+    "Paris Rivoli",
+    "Brisbane",
+    "Flagship",
+    1.2366050450580752
+   ],
+   [
+    "Tōkyō Ginza",
+    "Brisbane",
+    "Flagship",
+    0.3391497051754652
+   ],
+   [
+    "Amsterdam Centraal",
+    "Brisbane",
+    "Flagship",
+    0.039992719374708864
+   ],
+   [
+    "Sydney Harbour ",
+    "Seattle",
+    null,
+    1.646142545972508
+   ],
+   [
+    "New York 5th Ave",
+    "Seattle",
+    "",
+    0.004931933302941403
+   ],
+   [
+    "Paris Rivoli",
+    "Seattle",
+    "Flagship",
+    62.14582638555477
+   ],
+   [
+    "Tōkyō Ginza",
+    "Seattle",
+    "Flagship",
+    0.0167584223942717
+   ],
+   [
+    "Amsterdam Centraal",
+    "Seattle",
+    "Flagship",
+    40.082490244832556
+   ],
+   [
+    "Sydney Harbour ",
+    "Paris",
+    null,
+    14.657009825567176
+   ],
+   [
+    "New York 5th Ave",
+    "Paris",
+    "",
+    47.377505682082976
+   ],
+   [
+    "Paris Rivoli",
+    "Paris",
+    "Flagship",
+    27.292595644836624
+   ],
+   [
+    "Tōkyō Ginza",
+    "Paris",
+    "Flagship",
+    13.051580437071873
+   ],
+   [
+    "Amsterdam Centraal",
+    "Paris",
+    "Flagship",
+    0.07268818262990405
+   ],
+   [
+    null,
+    "Sevilla",
+    null,
+    150.5280150528015
+   ],
+   [
+    "Sydney Harbour ",
+    "Sevilla",
+    null,
+    2.867701964520132
+   ],
+   [
+    "New York 5th Ave",
+    "Sevilla",
+    "",
+    2.089694260213536
+   ],
+   [
+    "Paris Rivoli",
+    "Sevilla",
+    "Flagship",
+    9.13306557368905
+   ],
+   [
+    "Tōkyō Ginza",
+    "Sevilla",
+    "Flagship",
+    0.011910927248995897
+   ],
+   [
+    "Amsterdam Centraal",
+    "Sevilla",
+    "Flagship",
+    0.0531937680440623
+   ],
+   [
+    "New York 5th Ave",
+    "München",
+    "",
+    0.009193223451985363
+   ],
+   [
+    "Paris Rivoli",
+    "München",
+    "Flagship",
+    5.492753910970886
+   ],
+   [
+    "Tōkyō Ginza",
+    "München",
+    "Flagship",
+    6.725982423914998
+   ],
+   [
+    "Amsterdam Centraal",
+    "München",
+    "Flagship",
+    0.3316419010964883
+   ],
+   [
+    "Sydney Harbour ",
+    "Boston",
+    null,
+    21.821984585998194
+   ],
+   [
+    "New York 5th Ave",
+    "Boston",
+    "",
+    1.1839076037954728
+   ],
+   [
+    "Tōkyō Ginza",
+    "Boston",
+    "Flagship",
+    0.04759292966679457
+   ],
+   [
+    "Amsterdam Centraal",
+    "Boston",
+    "Flagship",
+    6.1492805310552345
+   ],
+   [
+    "Sydney Harbour ",
+    "Lyon",
+    null,
+    0.27456612540436065
+   ],
+   [
+    "New York 5th Ave",
+    "Lyon",
+    "",
+    0.4995060406635931
+   ],
+   [
+    "Paris Rivoli",
+    "Lyon",
+    "Flagship",
+    26.78165684932718
+   ],
+   [
+    "Tōkyō Ginza",
+    "Lyon",
+    "Flagship",
+    0.058625161981372735
+   ],
+   [
+    "Amsterdam Centraal",
+    "Lyon",
+    "Flagship",
+    4.449467126615343
+   ],
+   [
+    "Sydney Harbour ",
+    "Nice",
+    null,
+    0.5090287471120755
+   ],
+   [
+    "New York 5th Ave",
+    "Nice",
+    "",
+    0.003228347330189647
+   ],
+   [
+    "Paris Rivoli",
+    "Nice",
+    "Flagship",
+    0.07461262863130964
+   ],
+   [
+    "Tōkyō Ginza",
+    "Nice",
+    "Flagship",
+    1.5555678277156317
+   ],
+   [
+    "Amsterdam Centraal",
+    "Nice",
+    "Flagship",
+    0.4054404300692085
+   ],
+   [
+    "Sydney Harbour ",
+    "Kyoto",
+    null,
+    2.599106040691437
+   ],
+   [
+    "New York 5th Ave",
+    "Kyoto",
+    "",
+    2.4257435994654686
+   ],
+   [
+    "Paris Rivoli",
+    "Kyoto",
+    "Flagship",
+    0.026124869968945953
+   ],
+   [
+    "Tōkyō Ginza",
+    "Kyoto",
+    "Flagship",
+    3.10665833005502
+   ],
+   [
+    "Amsterdam Centraal",
+    "Kyoto",
+    "Flagship",
+    0.08407541443038387
+   ],
+   [
+    "Sydney Harbour ",
+    "Praha",
+    null,
+    12572296.986342536
+   ],
+   [
+    "New York 5th Ave",
+    "Praha",
+    "",
+    24.859042792353215
+   ],
+   [
+    "Paris Rivoli",
+    "Praha",
+    "Flagship",
+    0.13688180482456164
+   ],
+   [
+    "Tōkyō Ginza",
+    "Praha",
+    "Flagship",
+    2.656836599885836
+   ],
+   [
+    "Amsterdam Centraal",
+    "Praha",
+    "Flagship",
+    13.539464121333332
+   ],
+   [
+    "Sydney Harbour ",
+    "Kraków",
+    null,
+    17.046775806781202
+   ],
+   [
+    "New York 5th Ave",
+    "Kraków",
+    "",
+    33.3620428410488
+   ],
+   [
+    "Paris Rivoli",
+    "Kraków",
+    "Flagship",
+    0.9322371680652658
+   ],
+   [
+    "Tōkyō Ginza",
+    "Kraków",
+    "Flagship",
+    22.18412787150228
+   ]
+  ]
+ },
+ "blind20261206-0012": {
+  "hash": "147ec615bfb7057b3ec7716ac3df35b3ffbd076c",
+  "columns": [
+   "Country[Country]",
+   "Product[Brand]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "France",
+    "Contoso",
+    3
+   ],
+   [
+    "France",
+    "Fabrikam",
+    3
+   ]
+  ]
+ },
+ "blind20261206-0013": {
+  "hash": "90a1357d9c1bfb304e3f38abe79970db05a975ca",
+  "columns": [
+   "Customer[Segment]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    null,
+    1
+   ],
+   [
+    "",
+    1
+   ],
+   [
+    "Retail",
+    1
+   ],
+   [
+    "Wholesale",
+    1
+   ],
+   [
+    "Online",
+    1
+   ]
+  ]
+ },
+ "blind20261206-0014": {
+  "hash": "b8172ace5300f7e9d9bc9221a0020e4310afe965",
+  "columns": [
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    13,
+    1813,
+    null
+   ]
+  ]
+ },
+ "blind20261206-0015": {
+  "hash": "be8b75d8428e2b8a14ace99581e0efee1009c231",
+  "columns": [
+   "Date[Year]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    2023,
+    null
+   ],
+   [
+    2024,
+    null
+   ],
+   [
+    null,
+    0
+   ]
+  ]
+ },
+ "blind20261206-0016": {
+  "hash": "7cc51e807d15b51a99acd892b3e20411ad101b8d",
+  "columns": [
+   "Adjust[Adjust]",
+   "Region[Region]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Current",
+    null,
+    9.99
+   ],
+   [
+    "Current",
+    "Asia Pacific",
+    2068.4300000000003
+   ],
+   [
+    "Current",
+    "Americas",
+    2008.97
+   ],
+   [
+    "Current",
+    "Europe",
+    6644.83
+   ],
+   [
+    "YTD",
+    null,
+    9.99
+   ],
+   [
+    "YTD",
+    "Asia Pacific",
+    10384.349999999999
+   ],
+   [
+    "YTD",
+    "Americas",
+    11274.600000000002
+   ],
+   [
+    "YTD",
+    "Europe",
+    19242.99
+   ],
+   [
+    "Shipped",
+    "Asia Pacific",
+    1972.3799999999999
+   ],
+   [
+    "Shipped",
+    "Americas",
+    2021.47
+   ],
+   [
+    "Shipped",
+    "Europe",
+    5849.83
+   ],
+   [
+    "Per Customer",
+    null,
+    9.99
+   ],
+   [
+    "Per Customer",
+    "Asia Pacific",
+    2068.4300000000003
+   ],
+   [
+    "Per Customer",
+    "Americas",
+    2008.97
+   ],
+   [
+    "Per Customer",
+    "Europe",
+    6644.83
+   ]
+  ]
+ },
+ "blind20261206-0017": {
+  "hash": "6fb5c3f0f374ed9999c22fb05f43f030bec22936",
+  "columns": [
+   "Product[Brand]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": []
+ },
+ "blind20261206-0018": {
+  "hash": "9c7c9d0e817c86ae7ba67157a75511405d068547",
+  "columns": [
+   "Date[Year]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    2023,
+    2
+   ],
+   [
+    2024,
+    2
+   ],
+   [
+    null,
+    2
+   ]
+  ]
+ },
+ "blind20261206-0019": {
+  "hash": "94066d30dc8747e30acb1045e5082339d1c51fb7",
+  "columns": [
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    0.0668613138686133,
+    0.0
+   ]
+  ]
+ },
+ "blind20261206-0020": {
+  "hash": "6eaa74e1761023cca7277dc734a9edbdb886ed46",
+  "columns": [
+   "Country[Country]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    "Australia",
+    1,
+    8.847688406622893
+   ],
+   [
+    "France",
+    3,
+    0.22040731626549137
+   ],
+   [
+    "Côte d'Ivoire",
+    null,
+    null
+   ],
+   [
+    "Netherlands",
+    1,
+    0.06008588731478685
+   ],
+   [
+    "United States",
+    2,
+    0.16886747110405897
+   ],
+   [
+    "Japan",
+    1,
+    0.09407167842648674
+   ],
+   [
+    null,
+    null,
+    0.7019700701970071
+   ]
+  ]
+ },
+ "blind20261206-0021": {
+  "hash": "439164ed625d80714d423d07e49e4c34894e9e0c",
+  "columns": [
+   "Date[Year]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    2023,
+    12
+   ],
+   [
+    2024,
+    12
+   ]
+  ]
+ },
+ "blind20261206-0022": {
+  "hash": "894f478d9742ff43b675ac20ba949739154653c5",
+  "columns": [
+   "Product[Color]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Silver",
+    242094.5964
+   ],
+   [
+    "Grey",
+    426025.4135
+   ],
+   [
+    "Black",
+    403876.8735
+   ],
+   [
+    "Blue",
+    426025.4135
+   ]
+  ]
+ },
+ "blind20261206-0023": {
+  "hash": "d4314aa965ea2a2f75c34d3f5a880f1bacb563c7",
+  "columns": [
+   "Region[Region]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    null,
+    4.0,
+    221
+   ],
+   [
+    "Asia Pacific",
+    10.1,
+    221
+   ],
+   [
+    "Americas",
+    7.333333333333333,
+    221
+   ],
+   [
+    "Europe",
+    13.173913043478262,
+    221
+   ],
+   [
+    "Antarctica",
+    null,
+    221
+   ],
+   [
+    "Africa",
+    null,
+    221
+   ]
+  ]
+ },
+ "blind20261206-0024": {
+  "hash": "b82106e98bd35cc77f3d37128d316167a53f3e89",
+  "columns": [
+   "Country[Country]",
+   "Product[Color]",
+   "Region[Region]",
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    "Australia",
+    "Green",
+    "Asia Pacific",
+    4.0,
+    5,
+    null
+   ],
+   [
+    "France",
+    "Green",
+    "Europe",
+    4.0,
+    5,
+    null
+   ],
+   [
+    "Netherlands",
+    "Green",
+    "Europe",
+    4.0,
+    5,
+    null
+   ],
+   [
+    "United States",
+    "Green",
+    "Americas",
+    4.0,
+    5,
+    null
+   ],
+   [
+    "Japan",
+    "Green",
+    "Asia Pacific",
+    4.0,
+    4,
+    null
+   ],
+   [
+    "Australia",
+    null,
+    "Asia Pacific",
+    0.1,
+    4,
+    null
+   ],
+   [
+    "France",
+    null,
+    "Europe",
+    0.25,
+    5,
+    null
+   ],
+   [
+    "Netherlands",
+    null,
+    "Europe",
+    0.1,
+    5,
+    null
+   ],
+   [
+    "United States",
+    null,
+    "Americas",
+    0.25,
+    5,
+    null
+   ],
+   [
+    "Japan",
+    null,
+    "Asia Pacific",
+    0.25,
+    5,
+    null
+   ],
+   [
+    "Australia",
+    "",
+    "Asia Pacific",
+    0.25,
+    5,
+    null
+   ],
+   [
+    "France",
+    "",
+    "Europe",
+    0.25,
+    5,
+    null
+   ],
+   [
+    "Netherlands",
+    "",
+    "Europe",
+    0.25,
+    4,
+    null
+   ],
+   [
+    "United States",
+    "",
+    "Americas",
+    0.25,
+    5,
+    null
+   ],
+   [
+    "Japan",
+    "",
+    "Asia Pacific",
+    0.25,
+    5,
+    null
+   ],
+   [
+    "Australia",
+    "Red",
+    "Asia Pacific",
+    0.1,
+    5,
+    null
+   ],
+   [
+    "France",
+    "Red",
+    "Europe",
+    0.25,
+    5,
+    null
+   ],
+   [
+    "Netherlands",
+    "Red",
+    "Europe",
+    0.25,
+    4,
+    null
+   ],
+   [
+    "United States",
+    "Red",
+    "Americas",
+    0.1,
+    4,
+    null
+   ],
+   [
+    null,
+    "Silver",
+    null,
+    0.0,
+    1,
+    null
+   ],
+   [
+    "Australia",
+    "Silver",
+    "Asia Pacific",
+    0.0,
+    5,
+    null
+   ],
+   [
+    "France",
+    "Silver",
+    "Europe",
+    0.25,
+    5,
+    null
+   ],
+   [
+    "Netherlands",
+    "Silver",
+    "Europe",
+    0.25,
+    4,
+    null
+   ],
+   [
+    "United States",
+    "Silver",
+    "Americas",
+    0.25,
+    5,
+    null
+   ],
+   [
+    "Japan",
+    "Silver",
+    "Asia Pacific",
+    0.25,
+    5,
+    null
+   ],
+   [
+    "Australia",
+    "Blue",
+    "Asia Pacific",
+    0.25,
+    4,
+    null
+   ],
+   [
+    "France",
+    "Blue",
+    "Europe",
+    0.1,
+    5,
+    null
+   ],
+   [
+    "Netherlands",
+    "Blue",
+    "Europe",
+    0.0,
+    5,
+    null
+   ],
+   [
+    "United States",
+    "Blue",
+    "Americas",
+    0.1,
+    6,
+    null
+   ],
+   [
+    "Japan",
+    "Blue",
+    "Asia Pacific",
+    0.25,
+    5,
+    null
+   ],
+   [
+    null,
+    "Black",
+    null,
+    0.0,
+    2,
+    null
+   ],
+   [
+    "Australia",
+    "Black",
+    "Asia Pacific",
+    0.25,
+    5,
+    null
+   ],
+   [
+    "France",
+    "Black",
+    "Europe",
+    0.25,
+    5,
+    null
+   ],
+   [
+    "Netherlands",
+    "Black",
+    "Europe",
+    0.25,
+    5,
+    null
+   ],
+   [
+    "United States",
+    "Black",
+    "Americas",
+    0.25,
+    5,
+    null
+   ],
+   [
+    "Japan",
+    "Black",
+    "Asia Pacific",
+    0.25,
+    5,
+    null
+   ],
+   [
+    "Australia",
+    "Grey",
+    "Asia Pacific",
+    0.1,
+    5,
+    null
+   ],
+   [
+    "France",
+    "Grey",
+    "Europe",
+    0.25,
+    5,
+    null
+   ],
+   [
+    "Netherlands",
+    "Grey",
+    "Europe",
+    0.1,
+    5,
+    null
+   ],
+   [
+    "United States",
+    "Grey",
+    "Americas",
+    0.25,
+    5,
+    null
+   ],
+   [
+    "Japan",
+    "Grey",
+    "Asia Pacific",
+    0.1,
+    5,
+    null
+   ],
+   [
+    null,
+    "Céladon",
+    null,
+    0.0,
+    1,
+    null
+   ],
+   [
+    "Australia",
+    "Céladon",
+    "Asia Pacific",
+    0.0,
+    4,
+    null
+   ],
+   [
+    "France",
+    "Céladon",
+    "Europe",
+    0.25,
+    5,
+    null
+   ],
+   [
+    "Netherlands",
+    "Céladon",
+    "Europe",
+    0.0,
+    5,
+    null
+   ],
+   [
+    "United States",
+    "Céladon",
+    "Americas",
+    0.25,
+    5,
+    null
+   ],
+   [
+    "Japan",
+    "Céladon",
+    "Asia Pacific",
+    0.25,
+    5,
+    null
+   ],
+   [
+    "Australia",
+    "White",
+    "Asia Pacific",
+    0.0,
+    5,
+    null
+   ],
+   [
+    "France",
+    "White",
+    "Europe",
+    0.25,
+    5,
+    null
+   ],
+   [
+    "United States",
+    "White",
+    "Americas",
+    0.25,
+    5,
+    null
+   ],
+   [
+    "Japan",
+    "White",
+    "Asia Pacific",
+    0.1,
+    2,
+    null
+   ],
+   [
+    null,
+    null,
+    null,
+    1.0,
+    1,
+    null
+   ],
+   [
+    "Japan",
+    "Red",
+    "Asia Pacific",
+    null,
+    4,
+    null
+   ],
+   [
+    "Netherlands",
+    "White",
+    "Europe",
+    null,
+    5,
+    null
+   ]
+  ]
+ },
+ "blind20261206-0025": {
+  "hash": "7b876aec905e1aa373df66eddb92764ba6a6781b",
+  "columns": [
+   "Product[Color]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    null,
+    646971.4699,
+    2.54
+   ],
+   [
+    "",
+    646971.4699,
+    2.5555555555555554
+   ],
+   [
+    "Red",
+    646971.4699,
+    2.1
+   ],
+   [
+    "Silver",
+    646971.4699,
+    2.694736842105263
+   ],
+   [
+    "Blue",
+    646971.4699,
+    2.892857142857143
+   ],
+   [
+    "Black",
+    646971.4699,
+    2.767195767195767
+   ],
+   [
+    "Grey",
+    646971.4699,
+    2.6037735849056602
+   ],
+   [
+    "Céladon",
+    646971.4699,
+    2.457627118644068
+   ],
+   [
+    "White",
+    646971.4699,
+    2.641509433962264
+   ],
+   [
+    "Green",
+    646971.4699,
+    2.7777777777777777
+   ]
+  ]
+ },
+ "blind20261206-0026": {
+  "hash": "fcce86d1e92f73e8c57a39fe454b8ad99b177f7a",
+  "columns": [
+   "Date[Quarter]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    "Q3",
+    0.9341719596765236,
+    3
+   ],
+   [
+    "Q2",
+    5.70122437434149,
+    2
+   ],
+   [
+    "Q1",
+    null,
+    3
+   ],
+   [
+    "Q4",
+    5.031190713895591,
+    4
+   ]
+  ]
+ },
+ "blind20261206-0027": {
+  "hash": "e096a04e2a07d012c3db132037481f6fa8e6662a",
+  "columns": [
+   "Product[Color]",
+   "Product[Product]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    0.5614656164262324,
+    112.99
+   ],
+   [
+    "Red",
+    "Café Crème Mug",
+    0.40629291955531854,
+    561.29
+   ],
+   [
+    "Blue",
+    "Naïve Notebook",
+    0.41792741922168863,
+    293.35
+   ],
+   [
+    "Black",
+    null,
+    0.42253139293139297,
+    430.25
+   ],
+   [
+    "Black",
+    "",
+    0.4148328299409061,
+    223.5
+   ],
+   [
+    "Grey",
+    "Dust Mote",
+    0.9723333333333334,
+    0.3
+   ],
+   [
+    null,
+    "Desk Fan ",
+    2608.5555999999997,
+    4203.0
+   ],
+   [
+    "",
+    " Spaced Lamp",
+    4322.062700000002,
+    5218.03
+   ],
+   [
+    "Silver",
+    "Ångström Gauge",
+    11456.8706,
+    12637.5
+   ],
+   [
+    "Silver",
+    "Gadget",
+    1252.0969,
+    1532.5
+   ],
+   [
+    "Blue",
+    "Twin B",
+    27.5,
+    30.0
+   ],
+   [
+    "Blue",
+    "Twin A",
+    27.5,
+    30.0
+   ],
+   [
+    "Black",
+    "Crème Brûlée Torch",
+    2343.963499999998,
+    2647.27
+   ],
+   [
+    "Black",
+    "Gadget",
+    1542.0906,
+    1548.75
+   ],
+   [
+    "Grey",
+    "Container Ship",
+    246913.56809999992,
+    null
+   ],
+   [
+    "Céladon",
+    "Šunka Slicer",
+    8423.659199999993,
+    11443.2
+   ],
+   [
+    "White",
+    "Free Sample",
+    null,
+    0.0
+   ],
+   [
+    "Green",
+    "Zero Price Promo",
+    null,
+    0.0
+   ]
+  ]
+ },
+ "blind20261206-0028": {
+  "hash": "0a72550aa33031f9531726bf42314e5376591383",
+  "columns": [
+   "Date[Year]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    2023,
+    4968.9039
+   ],
+   [
+    2024,
+    4968.9039
+   ],
+   [
+    null,
+    4968.9039
+   ]
+  ]
+ },
+ "blind20261206-0029": {
+  "hash": "19c657fbb8de1a6f4da9f8e67b37af8a3c61dd51",
+  "columns": [
+   "Adjust[Adjust]",
+   "Product[Brand]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Current",
+    null,
+    4.0
+   ],
+   [
+    "YTD",
+    null,
+    4.0
+   ],
+   [
+    "Shipped",
+    null,
+    4.0
+   ],
+   [
+    "Per Customer",
+    null,
+    4.0
+   ],
+   [
+    "Current",
+    "Contoso",
+    5.0
+   ],
+   [
+    "YTD",
+    "Contoso",
+    5.0
+   ],
+   [
+    "Shipped",
+    "Contoso",
+    5.0
+   ],
+   [
+    "Per Customer",
+    "Contoso",
+    5.0
+   ],
+   [
+    "Current",
+    "Ünïcorn",
+    5.0
+   ],
+   [
+    "YTD",
+    "Ünïcorn",
+    5.0
+   ],
+   [
+    "Shipped",
+    "Ünïcorn",
+    5.0
+   ],
+   [
+    "Per Customer",
+    "Ünïcorn",
+    5.0
+   ],
+   [
+    "Current",
+    "Fabrikam",
+    5.0
+   ],
+   [
+    "YTD",
+    "Fabrikam",
+    5.0
+   ],
+   [
+    "Shipped",
+    "Fabrikam",
+    5.0
+   ],
+   [
+    "Per Customer",
+    "Fabrikam",
+    5.0
+   ],
+   [
+    "PY",
+    null,
+    188.0
+   ],
+   [
+    "PY",
+    "Contoso",
+    0.0
+   ],
+   [
+    "PY",
+    "Ünïcorn",
+    0.0
+   ],
+   [
+    "PY",
+    "Fabrikam",
+    0.0
+   ]
+  ]
+ },
+ "blind20261206-0030": {
+  "hash": "744d91adad0841ca4003415f5aa399f0f2127972",
+  "columns": [
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    1,
+    17.0,
+    1
+   ]
+  ]
+ },
+ "blind20261206-0031": {
+  "hash": "2083af0120f181803239c5d4e9b6b4c23fefe69c",
+  "columns": [
+   "Date[Weekend]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    true,
+    256306.7779
+   ],
+   [
+    false,
+    23736.109799999984
+   ]
+  ]
+ },
+ "blind20261206-0032": {
+  "hash": "5ac3747941eb15911c86e009a808ee24cc426e63",
+  "columns": [
+   "Date[Year]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    2023,
+    4
+   ],
+   [
+    2024,
+    4
+   ]
+  ]
+ },
+ "blind20261206-0033": {
+  "hash": "8f664943e0ed502ca68b1617cb30bbab12bbaf09",
+  "columns": [
+   "Product[Brand]",
+   "Customer[Segment]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    750.0147662500485
+   ],
+   [
+    "Contoso",
+    null,
+    219195.63762956223
+   ],
+   [
+    "Ünïcorn",
+    null,
+    241344.328951151
+   ],
+   [
+    "Fabrikam",
+    null,
+    184680.48855303673
+   ],
+   [
+    null,
+    "",
+    749.7172898653413
+   ],
+   [
+    "Contoso",
+    "",
+    219195.60248375763
+   ],
+   [
+    "Ünïcorn",
+    "",
+    241344.30742120967
+   ],
+   [
+    "Fabrikam",
+    "",
+    184680.84270516736
+   ],
+   [
+    null,
+    "Retail",
+    749.8675879607551
+   ],
+   [
+    "Contoso",
+    "Retail",
+    219195.69434675906
+   ],
+   [
+    "Ünïcorn",
+    "Retail",
+    241344.33282437973
+   ],
+   [
+    "Fabrikam",
+    "Retail",
+    184680.57514090044
+   ],
+   [
+    null,
+    "Wholesale",
+    750.2472473351121
+   ],
+   [
+    "Contoso",
+    "Wholesale",
+    219195.80467979066
+   ],
+   [
+    "Ünïcorn",
+    "Wholesale",
+    241343.35684668957
+   ],
+   [
+    "Fabrikam",
+    "Wholesale",
+    184681.06112618465
+   ],
+   [
+    null,
+    "Online",
+    749.9551386407313
+   ],
+   [
+    "Contoso",
+    "Online",
+    219195.66539718394
+   ],
+   [
+    "Ünïcorn",
+    "Online",
+    241344.28508936922
+   ],
+   [
+    "Fabrikam",
+    "Online",
+    184680.56427480612
+   ]
+  ]
+ },
+ "blind20261206-0034": {
+  "hash": "3e2e3d384d55c79434ded0e7b5160e4877ab7dff",
+  "columns": [
+   "Date[Month]",
+   "Store[Store]",
+   "[m0]"
+  ],
+  "rows": []
+ },
+ "blind20261206-0035": {
+  "hash": "b194c53957e29987d061527fa530f46dba9a9c02",
+  "columns": [
+   "Region[Region]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    "Asia Pacific",
+    220000000571.0,
+    8
+   ],
+   [
+    "Americas",
+    446.0,
+    7
+   ],
+   [
+    "Antarctica",
+    null,
+    null
+   ],
+   [
+    "Africa",
+    null,
+    null
+   ],
+   [
+    "Europe",
+    745.0,
+    7
+   ],
+   [
+    null,
+    4.0,
+    3
+   ]
+  ]
+ },
+ "blind20261206-0036": {
+  "hash": "0b81673aae7b886a20b4c30a00c2b53a468179b9",
+  "columns": [
+   "Customer[Segment]",
+   "Date[Year]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    "Retail",
+    2023,
+    10,
+    1.3799999999999994
+   ],
+   [
+    "Retail",
+    2024,
+    10,
+    1.8299999999999987
+   ],
+   [
+    "Retail",
+    null,
+    10,
+    0.0
+   ]
+  ]
+ },
+ "blind20261206-0037": {
+  "hash": "100a9ddbe3f9384a357e825207161bff301ffaf2",
+  "columns": [
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    14,
+    9
+   ]
+  ]
+ },
+ "blind20261206-0038": {
+  "hash": "7645f97240d05d3cee39cafc3c6ddb3501f78f86",
+  "columns": [
+   "Region[Region]",
+   "StoreProfile[Format]",
+   "Country[Country]",
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    "Americas",
+    "",
+    "United States",
+    441,
+    5803.0,
+    0.10103944080372104
+   ],
+   [
+    "Asia Pacific",
+    null,
+    "Australia",
+    361,
+    250975.8,
+    8.847688406622893
+   ],
+   [
+    "Asia Pacific",
+    "Flagship",
+    "Japan",
+    361,
+    5349.0,
+    0.09407167842648674
+   ],
+   [
+    "Europe",
+    "Flagship",
+    "Netherlands",
+    400,
+    2894.8,
+    0.06008588731478685
+   ],
+   [
+    "Europe",
+    "Flagship",
+    "France",
+    256,
+    5184.5,
+    0.09437611224567147
+   ],
+   [
+    null,
+    null,
+    null,
+    1,
+    127.3,
+    0.7019700701970071
+   ],
+   [
+    "Americas",
+    null,
+    "United States",
+    null,
+    3647.6,
+    null
+   ],
+   [
+    "Europe",
+    "Outlet",
+    "France",
+    null,
+    6060.8,
+    null
+   ]
+  ]
+ },
+ "blind20261206-0039": {
+  "hash": "b7734675ad7fe4ea26d122a8ffe23b898d4f2e9e",
+  "columns": [
+   "Adjust[Adjust]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Current",
+    467
+   ],
+   [
+    "PY",
+    467
+   ],
+   [
+    "YTD",
+    467
+   ],
+   [
+    "Shipped",
+    467
+   ],
+   [
+    "Per Customer",
+    467
+   ]
+  ]
+ },
+ "blind20261206-0040": {
+  "hash": "1d6b995786b687285439e4f6bbec8c5165b17574",
+  "columns": [
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    43.22352059925094,
+    2.6467153284671534,
+    6
+   ]
+  ]
+ },
+ "blind20261206-0041": {
+  "hash": "d529452f1e43daa16d3fcbe2f0a5fee12a7cc9ed",
+  "columns": [
+   "Date[Weekend]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    false,
+    8.0,
+    6
+   ],
+   [
+    true,
+    8.0,
+    6
+   ],
+   [
+    null,
+    8.0,
+    6
+   ]
+  ]
+ },
+ "blind20261206-0042": {
+  "hash": "51e18fdb707f0614e3b3f968b2d152df4b60e48b",
+  "columns": [
+   "Store[Store]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    null,
+    333.3333,
+    9.99
+   ],
+   [
+    "Paris Rivoli",
+    121341.6163,
+    0.0
+   ],
+   [
+    "Tōkyō Ginza",
+    137842.2307,
+    0.0
+   ],
+   [
+    "New York 5th Ave",
+    136328.4465,
+    0.0
+   ],
+   [
+    "Sydney Harbour ",
+    140808.9235,
+    0.0
+   ],
+   [
+    "Amsterdam Centraal",
+    110316.9196,
+    0.0
+   ],
+   [
+    "Paris Bercy",
+    null,
+    0.0
+   ],
+   [
+    "San Francisco",
+    null,
+    0.0
+   ]
+  ]
+ },
+ "blind20261206-0043": {
+  "hash": "8f2d703dfd875210c80809a830859b1284d0fa72",
+  "columns": [
+   "Date[Year]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    null,
+    10732.009999999998
+   ],
+   [
+    2023,
+    35319.299999999996
+   ],
+   [
+    2024,
+    1269377.72
+   ]
+  ]
+ },
+ "blind20261206-0044": {
+  "hash": "9442a12afb261ba0b53d775c1f9caccf17749579",
+  "columns": [
+   "Product[Brand]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Contoso",
+    685
+   ],
+   [
+    null,
+    685
+   ]
+  ]
+ },
+ "blind20261206-0045": {
+  "hash": "922e02c379bd1c72829f43d61fabaadc3569d7f7",
+  "columns": [
+   "Date[Year]",
+   "Product[Product]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    2023,
+    null,
+    1
+   ],
+   [
+    2024,
+    null,
+    1
+   ],
+   [
+    null,
+    null,
+    1
+   ],
+   [
+    2023,
+    "",
+    1
+   ],
+   [
+    2024,
+    "",
+    1
+   ],
+   [
+    null,
+    "",
+    1
+   ],
+   [
+    2023,
+    "Ångström Gauge",
+    1
+   ],
+   [
+    2024,
+    "Ångström Gauge",
+    1
+   ],
+   [
+    null,
+    "Ångström Gauge",
+    1
+   ],
+   [
+    2023,
+    "Never Sold",
+    1
+   ],
+   [
+    2024,
+    "Never Sold",
+    1
+   ],
+   [
+    null,
+    "Never Sold",
+    1
+   ],
+   [
+    2023,
+    "Šunka Slicer",
+    1
+   ],
+   [
+    2024,
+    "Šunka Slicer",
+    1
+   ],
+   [
+    null,
+    "Šunka Slicer",
+    1
+   ],
+   [
+    2023,
+    "Desk Fan ",
+    1
+   ],
+   [
+    2024,
+    "Desk Fan ",
+    1
+   ],
+   [
+    null,
+    "Desk Fan ",
+    1
+   ],
+   [
+    2023,
+    "Naïve Notebook",
+    1
+   ],
+   [
+    2024,
+    "Naïve Notebook",
+    1
+   ],
+   [
+    null,
+    "Naïve Notebook",
+    1
+   ],
+   [
+    2023,
+    "Free Sample",
+    1
+   ],
+   [
+    2024,
+    "Free Sample",
+    1
+   ],
+   [
+    null,
+    "Free Sample",
+    1
+   ],
+   [
+    2023,
+    "Café Crème Mug",
+    1
+   ],
+   [
+    2024,
+    "Café Crème Mug",
+    1
+   ],
+   [
+    null,
+    "Café Crème Mug",
+    1
+   ],
+   [
+    2023,
+    "Crème Brûlée Torch",
+    1
+   ],
+   [
+    2024,
+    "Crème Brûlée Torch",
+    1
+   ],
+   [
+    null,
+    "Crème Brûlée Torch",
+    1
+   ],
+   [
+    2023,
+    "Zero Price Promo",
+    1
+   ],
+   [
+    2024,
+    "Zero Price Promo",
+    1
+   ],
+   [
+    null,
+    "Zero Price Promo",
+    1
+   ],
+   [
+    2023,
+    "Dust Mote",
+    1
+   ],
+   [
+    2024,
+    "Dust Mote",
+    1
+   ],
+   [
+    null,
+    "Dust Mote",
+    1
+   ],
+   [
+    2023,
+    "Twin B",
+    1
+   ],
+   [
+    2024,
+    "Twin B",
+    1
+   ],
+   [
+    null,
+    "Twin B",
+    1
+   ],
+   [
+    2023,
+    "Twin A",
+    1
+   ],
+   [
+    2024,
+    "Twin A",
+    1
+   ],
+   [
+    null,
+    "Twin A",
+    1
+   ],
+   [
+    2023,
+    "Gadget",
+    1
+   ],
+   [
+    2024,
+    "Gadget",
+    1
+   ],
+   [
+    null,
+    "Gadget",
+    1
+   ],
+   [
+    2023,
+    " Spaced Lamp",
+    1
+   ],
+   [
+    2024,
+    " Spaced Lamp",
+    1
+   ],
+   [
+    null,
+    " Spaced Lamp",
+    1
+   ],
+   [
+    2023,
+    "Container Ship",
+    1
+   ],
+   [
+    2024,
+    "Container Ship",
+    1
+   ],
+   [
+    null,
+    "Container Ship",
+    1
+   ]
+  ]
+ },
+ "blind20261206-0046": {
+  "hash": "c7d9c73b6c2b4e0228110d9f48c7877e31ddf905",
+  "columns": [
+   "Product[Product]",
+   "Customer[City]",
+   "Date[Month]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    "Ångström Gauge",
+    "Nice",
+    1,
+    1000.0,
+    null
+   ],
+   [
+    "Gadget",
+    "Nice",
+    1,
+    115.0,
+    25.0
+   ],
+   [
+    null,
+    "Brisbane",
+    1,
+    33.5,
+    null
+   ],
+   [
+    "Šunka Slicer",
+    "Brisbane",
+    1,
+    298.0,
+    null
+   ],
+   [
+    "Café Crème Mug",
+    "Brisbane",
+    1,
+    12.5,
+    null
+   ],
+   [
+    "Ångström Gauge",
+    "",
+    1,
+    750.0,
+    null
+   ],
+   [
+    " Spaced Lamp",
+    "",
+    1,
+    201.39,
+    358.0
+   ],
+   [
+    "Café Crème Mug",
+    "Paris",
+    1,
+    87.5,
+    null
+   ],
+   [
+    "Crème Brûlée Torch",
+    "Paris",
+    1,
+    39.99,
+    null
+   ],
+   [
+    "Gadget",
+    "Paris",
+    1,
+    50.0,
+    -50.0
+   ],
+   [
+    "Naïve Notebook",
+    "Sevilla",
+    1,
+    12.36,
+    12.36
+   ],
+   [
+    "Gadget",
+    "München",
+    1,
+    125.0,
+    125.0
+   ],
+   [
+    "Café Crème Mug",
+    "Seattle",
+    1,
+    32.82,
+    28.14
+   ],
+   [
+    "Desk Fan ",
+    "Seattle",
+    1,
+    60.0,
+    60.0
+   ],
+   [
+    "Zero Price Promo",
+    "München",
+    1,
+    0.0,
+    0.0
+   ],
+   [
+    "Ångström Gauge",
+    "München",
+    1,
+    500.0,
+    500.0
+   ],
+   [
+    "Zero Price Promo",
+    "Seattle",
+    1,
+    0.0,
+    0.0
+   ],
+   [
+    " Spaced Lamp",
+    "Seattle",
+    1,
+    447.5,
+    447.5
+   ],
+   [
+    "Šunka Slicer",
+    "Paris",
+    1,
+    447.0,
+    298.0
+   ],
+   [
+    " Spaced Lamp",
+    "Paris",
+    1,
+    335.65,
+    469.90999999999997
+   ],
+   [
+    "Zero Price Promo",
+    "Paris",
+    1,
+    0.0,
+    0.0
+   ],
+   [
+    "Dust Mote",
+    "Paris",
+    1,
+    0.0,
+    null
+   ],
+   [
+    "Dust Mote",
+    "Seattle",
+    1,
+    0.0,
+    null
+   ],
+   [
+    "Šunka Slicer",
+    "Kraków",
+    1,
+    1043.0,
+    447.0
+   ],
+   [
+    "Zero Price Promo",
+    "Kraków",
+    1,
+    0.0,
+    null
+   ],
+   [
+    "Šunka Slicer",
+    "Seattle",
+    1,
+    536.4,
+    null
+   ],
+   [
+    "Šunka Slicer",
+    "Hà Nội",
+    1,
+    596.0,
+    596.0
+   ],
+   [
+    "Zero Price Promo",
+    "Hà Nội",
+    1,
+    -0.0,
+    -0.0
+   ],
+   [
+    "Free Sample",
+    "Hà Nội",
+    1,
+    0.0,
+    0.0
+   ],
+   [
+    "Crème Brûlée Torch",
+    "Utrecht",
+    1,
+    59.98,
+    null
+   ],
+   [
+    "Free Sample",
+    "München",
+    1,
+    0.0,
+    0.0
+   ],
+   [
+    "Naïve Notebook",
+    "Ōsaka",
+    1,
+    16.48,
+    16.48
+   ],
+   [
+    "Café Crème Mug",
+    null,
+    1,
+    37.5,
+    37.5
+   ],
+   [
+    "Desk Fan ",
+    null,
+    1,
+    45.0,
+    45.0
+   ],
+   [
+    null,
+    "Seattle",
+    1,
+    22.5,
+    null
+   ],
+   [
+    "Dust Mote",
+    "München",
+    1,
+    0.0,
+    0.0
+   ],
+   [
+    "Café Crème Mug",
+    "Kraków",
+    1,
+    25.0,
+    25.0
+   ],
+   [
+    "Dust Mote",
+    "Ōsaka",
+    1,
+    0.0,
+    null
+   ],
+   [
+    null,
+    "Ōsaka",
+    1,
+    5.0,
+    -10.0
+   ],
+   [
+    "",
+    "Ōsaka",
+    1,
+    25.0,
+    null
+   ],
+   [
+    "Free Sample",
+    "Seattle",
+    1,
+    0.0,
+    null
+   ],
+   [
+    "Café Crème Mug",
+    "Nice",
+    1,
+    -25.0,
+    null
+   ],
+   [
+    "Gadget",
+    "Seattle",
+    1,
+    75.0,
+    null
+   ],
+   [
+    "Naïve Notebook",
+    "Seattle",
+    1,
+    8.24,
+    null
+   ],
+   [
+    "Naïve Notebook",
+    null,
+    1,
+    24.72,
+    24.72
+   ],
+   [
+    "Šunka Slicer",
+    "Ōsaka",
+    1,
+    null,
+    745.0
+   ],
+   [
+    "Gadget",
+    "Malmö",
+    1,
+    null,
+    100.0
+   ],
+   [
+    "Free Sample",
+    "Malmö",
+    1,
+    null,
+    0.0
+   ],
+   [
+    "Crème Brûlée Torch",
+    "Malmö",
+    1,
+    null,
+    149.95
+   ],
+   [
+    "Café Crème Mug",
+    "Sevilla",
+    1,
+    null,
+    45.0
+   ],
+   [
+    "",
+    "Seattle",
+    1,
+    null,
+    4.5
+   ],
+   [
+    "Crème Brûlée Torch",
+    "Brisbane",
+    1,
+    null,
+    143.96
+   ],
+   [
+    "Gadget",
+    "",
+    1,
+    null,
+    100.0
+   ],
+   [
+    "Free Sample",
+    "Lyon",
+    1,
+    null,
+    0.0
+   ]
+  ]
+ },
+ "blind20261206-0047": {
+  "hash": "9211a7dfedc5a050d9f6d866f228d57d7ce84672",
+  "columns": [
+   "Customer[Segment]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    null,
+    646971.4699
+   ],
+   [
+    "",
+    646971.4699
+   ],
+   [
+    "Retail",
+    646971.4699
+   ],
+   [
+    "Wholesale",
+    646971.4699
+   ],
+   [
+    "Online",
+    646971.4699
+   ]
+  ]
+ },
+ "blind20261206-0048": {
+  "hash": "a23ea8e2929475367afc1621520f538943ae96a3",
+  "columns": [
+   "Country[Country]",
+   "Customer[City]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Australia",
+    null,
+    1
+   ],
+   [
+    "France",
+    null,
+    1
+   ],
+   [
+    "Côte d'Ivoire",
+    null,
+    1
+   ],
+   [
+    "Netherlands",
+    null,
+    1
+   ],
+   [
+    "United States",
+    null,
+    1
+   ],
+   [
+    "Japan",
+    null,
+    1
+   ],
+   [
+    null,
+    null,
+    1
+   ],
+   [
+    "Australia",
+    "",
+    1
+   ],
+   [
+    "France",
+    "",
+    1
+   ],
+   [
+    "Côte d'Ivoire",
+    "",
+    1
+   ],
+   [
+    "Netherlands",
+    "",
+    1
+   ],
+   [
+    "United States",
+    "",
+    1
+   ],
+   [
+    "Japan",
+    "",
+    1
+   ],
+   [
+    null,
+    "",
+    1
+   ],
+   [
+    "Australia",
+    "København",
+    1
+   ],
+   [
+    "France",
+    "København",
+    1
+   ],
+   [
+    "Côte d'Ivoire",
+    "København",
+    1
+   ],
+   [
+    "Netherlands",
+    "København",
+    1
+   ],
+   [
+    "United States",
+    "København",
+    1
+   ],
+   [
+    "Japan",
+    "København",
+    1
+   ],
+   [
+    null,
+    "København",
+    1
+   ],
+   [
+    "Australia",
+    "Hà Nội",
+    1
+   ],
+   [
+    "France",
+    "Hà Nội",
+    1
+   ],
+   [
+    "Côte d'Ivoire",
+    "Hà Nội",
+    1
+   ],
+   [
+    "Netherlands",
+    "Hà Nội",
+    1
+   ],
+   [
+    "United States",
+    "Hà Nội",
+    1
+   ],
+   [
+    "Japan",
+    "Hà Nội",
+    1
+   ],
+   [
+    null,
+    "Hà Nội",
+    1
+   ],
+   [
+    "Australia",
+    "Austin",
+    1
+   ],
+   [
+    "France",
+    "Austin",
+    1
+   ],
+   [
+    "Côte d'Ivoire",
+    "Austin",
+    1
+   ],
+   [
+    "Netherlands",
+    "Austin",
+    1
+   ],
+   [
+    "United States",
+    "Austin",
+    1
+   ],
+   [
+    "Japan",
+    "Austin",
+    1
+   ],
+   [
+    null,
+    "Austin",
+    1
+   ],
+   [
+    "Australia",
+    "Malmö",
+    1
+   ],
+   [
+    "France",
+    "Malmö",
+    1
+   ],
+   [
+    "Côte d'Ivoire",
+    "Malmö",
+    1
+   ],
+   [
+    "Netherlands",
+    "Malmö",
+    1
+   ],
+   [
+    "United States",
+    "Malmö",
+    1
+   ],
+   [
+    "Japan",
+    "Malmö",
+    1
+   ],
+   [
+    null,
+    "Malmö",
+    1
+   ],
+   [
+    "Australia",
+    "Utrecht",
+    1
+   ],
+   [
+    "France",
+    "Utrecht",
+    1
+   ],
+   [
+    "Côte d'Ivoire",
+    "Utrecht",
+    1
+   ],
+   [
+    "Netherlands",
+    "Utrecht",
+    1
+   ],
+   [
+    "United States",
+    "Utrecht",
+    1
+   ],
+   [
+    "Japan",
+    "Utrecht",
+    1
+   ],
+   [
+    null,
+    "Utrecht",
+    1
+   ],
+   [
+    "Australia",
+    "Ōsaka",
+    1
+   ],
+   [
+    "France",
+    "Ōsaka",
+    1
+   ],
+   [
+    "Côte d'Ivoire",
+    "Ōsaka",
+    1
+   ],
+   [
+    "Netherlands",
+    "Ōsaka",
+    1
+   ],
+   [
+    "United States",
+    "Ōsaka",
+    1
+   ],
+   [
+    "Japan",
+    "Ōsaka",
+    1
+   ],
+   [
+    null,
+    "Ōsaka",
+    1
+   ],
+   [
+    "Australia",
+    "Brisbane",
+    1
+   ],
+   [
+    "France",
+    "Brisbane",
+    1
+   ],
+   [
+    "Côte d'Ivoire",
+    "Brisbane",
+    1
+   ],
+   [
+    "Netherlands",
+    "Brisbane",
+    1
+   ],
+   [
+    "United States",
+    "Brisbane",
+    1
+   ],
+   [
+    "Japan",
+    "Brisbane",
+    1
+   ],
+   [
+    null,
+    "Brisbane",
+    1
+   ],
+   [
+    "Australia",
+    "Seattle",
+    1
+   ],
+   [
+    "France",
+    "Seattle",
+    1
+   ],
+   [
+    "Côte d'Ivoire",
+    "Seattle",
+    1
+   ],
+   [
+    "Netherlands",
+    "Seattle",
+    1
+   ],
+   [
+    "United States",
+    "Seattle",
+    1
+   ],
+   [
+    "Japan",
+    "Seattle",
+    1
+   ],
+   [
+    null,
+    "Seattle",
+    1
+   ],
+   [
+    "Australia",
+    "Paris",
+    1
+   ],
+   [
+    "France",
+    "Paris",
+    1
+   ],
+   [
+    "Côte d'Ivoire",
+    "Paris",
+    1
+   ],
+   [
+    "Netherlands",
+    "Paris",
+    1
+   ],
+   [
+    "United States",
+    "Paris",
+    1
+   ],
+   [
+    "Japan",
+    "Paris",
+    1
+   ],
+   [
+    null,
+    "Paris",
+    1
+   ],
+   [
+    "Australia",
+    "Sevilla",
+    1
+   ],
+   [
+    "France",
+    "Sevilla",
+    1
+   ],
+   [
+    "Côte d'Ivoire",
+    "Sevilla",
+    1
+   ],
+   [
+    "Netherlands",
+    "Sevilla",
+    1
+   ],
+   [
+    "United States",
+    "Sevilla",
+    1
+   ],
+   [
+    "Japan",
+    "Sevilla",
+    1
+   ],
+   [
+    null,
+    "Sevilla",
+    1
+   ],
+   [
+    "Australia",
+    "München",
+    1
+   ],
+   [
+    "France",
+    "München",
+    1
+   ],
+   [
+    "Côte d'Ivoire",
+    "München",
+    1
+   ],
+   [
+    "Netherlands",
+    "München",
+    1
+   ],
+   [
+    "United States",
+    "München",
+    1
+   ],
+   [
+    "Japan",
+    "München",
+    1
+   ],
+   [
+    null,
+    "München",
+    1
+   ],
+   [
+    "Australia",
+    "Perth",
+    1
+   ],
+   [
+    "France",
+    "Perth",
+    1
+   ],
+   [
+    "Côte d'Ivoire",
+    "Perth",
+    1
+   ],
+   [
+    "Netherlands",
+    "Perth",
+    1
+   ],
+   [
+    "United States",
+    "Perth",
+    1
+   ],
+   [
+    "Japan",
+    "Perth",
+    1
+   ],
+   [
+    null,
+    "Perth",
+    1
+   ],
+   [
+    "Australia",
+    "Boston",
+    1
+   ],
+   [
+    "France",
+    "Boston",
+    1
+   ],
+   [
+    "Côte d'Ivoire",
+    "Boston",
+    1
+   ],
+   [
+    "Netherlands",
+    "Boston",
+    1
+   ],
+   [
+    "United States",
+    "Boston",
+    1
+   ],
+   [
+    "Japan",
+    "Boston",
+    1
+   ],
+   [
+    null,
+    "Boston",
+    1
+   ],
+   [
+    "Australia",
+    "Lyon",
+    1
+   ],
+   [
+    "France",
+    "Lyon",
+    1
+   ],
+   [
+    "Côte d'Ivoire",
+    "Lyon",
+    1
+   ],
+   [
+    "Netherlands",
+    "Lyon",
+    1
+   ],
+   [
+    "United States",
+    "Lyon",
+    1
+   ],
+   [
+    "Japan",
+    "Lyon",
+    1
+   ],
+   [
+    null,
+    "Lyon",
+    1
+   ],
+   [
+    "Australia",
+    "Nice",
+    1
+   ],
+   [
+    "France",
+    "Nice",
+    1
+   ],
+   [
+    "Côte d'Ivoire",
+    "Nice",
+    1
+   ],
+   [
+    "Netherlands",
+    "Nice",
+    1
+   ],
+   [
+    "United States",
+    "Nice",
+    1
+   ],
+   [
+    "Japan",
+    "Nice",
+    1
+   ],
+   [
+    null,
+    "Nice",
+    1
+   ],
+   [
+    "Australia",
+    "Kyoto",
+    1
+   ],
+   [
+    "France",
+    "Kyoto",
+    1
+   ],
+   [
+    "Côte d'Ivoire",
+    "Kyoto",
+    1
+   ],
+   [
+    "Netherlands",
+    "Kyoto",
+    1
+   ],
+   [
+    "United States",
+    "Kyoto",
+    1
+   ],
+   [
+    "Japan",
+    "Kyoto",
+    1
+   ],
+   [
+    null,
+    "Kyoto",
+    1
+   ],
+   [
+    "Australia",
+    "Praha",
+    1
+   ],
+   [
+    "France",
+    "Praha",
+    1
+   ],
+   [
+    "Côte d'Ivoire",
+    "Praha",
+    1
+   ],
+   [
+    "Netherlands",
+    "Praha",
+    1
+   ],
+   [
+    "United States",
+    "Praha",
+    1
+   ],
+   [
+    "Japan",
+    "Praha",
+    1
+   ],
+   [
+    null,
+    "Praha",
+    1
+   ],
+   [
+    "Australia",
+    "Kraków",
+    1
+   ],
+   [
+    "France",
+    "Kraków",
+    1
+   ],
+   [
+    "Côte d'Ivoire",
+    "Kraków",
+    1
+   ],
+   [
+    "Netherlands",
+    "Kraków",
+    1
+   ],
+   [
+    "United States",
+    "Kraków",
+    1
+   ],
+   [
+    "Japan",
+    "Kraków",
+    1
+   ],
+   [
+    null,
+    "Kraków",
+    1
+   ]
+  ]
+ },
+ "blind20261206-0049": {
+  "hash": "d24e53013f6c1140f64e1437b9a4a7d4c89fd0a4",
+  "columns": [
+   "Adjust[Adjust]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Current",
+    121345836.60567135
+   ],
+   [
+    "PY",
+    0.5382835515719799
+   ],
+   [
+    "YTD",
+    121345836.06738779
+   ],
+   [
+    "Shipped",
+    121345836.60567135
+   ],
+   [
+    "Per Customer",
+    121345836.60567135
+   ]
+  ]
+ },
+ "blind20261206-0050": {
+  "hash": "b9f5c14a879b614a1380b7b714eb78088ceb824c",
+  "error": "Query (3, 322) The column '<oii>City</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
+ }
+}

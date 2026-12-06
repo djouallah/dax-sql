@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 50 395878778 blind20261206, number 10)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Customer'[Customer], 'Product'[Name], "m0", AVERAGEX(VALUES('Category'[Category]), [Sales PY])), 'Product'[Price] IN { -1, 800, 60 })

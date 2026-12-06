@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 50 395878778 blind20261206, number 11)
+EVALUATE SUMMARIZECOLUMNS('Store'[Store], 'Customer'[City], 'StoreProfile'[Format], "m0", ([Sales Amount] * CALCULATE([Sales vs Target], PARALLELPERIOD('Date'[Date], -1, QUARTER))))

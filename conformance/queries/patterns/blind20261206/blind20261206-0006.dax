@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 50 395878778 blind20261206, number 6)
+// roles: Bikes
+EVALUATE TOPN(1, SUMMARIZECOLUMNS('Customer'[Gender], "m0", AVERAGE('Inventory'[On Hand])), [m0], DESC)

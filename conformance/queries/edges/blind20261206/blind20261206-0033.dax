@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 50 395878778 blind20261206, number 33)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Product'[Brand]), VALUES('Customer'[Segment])), "m0", ([Target Amount] - [Share In Scope]))

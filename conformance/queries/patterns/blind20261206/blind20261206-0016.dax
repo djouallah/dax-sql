@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 50 395878778 blind20261206, number 16)
+EVALUATE SUMMARIZECOLUMNS('Time Intelligence'[Time Intelligence], 'Customer'[Gender], "m0", CALCULATE([Orders in Transit Relationship], 'Date'[Month] IN { 9, 8 }, TREATAS({ 8, 5 }, 'Date'[Month])))

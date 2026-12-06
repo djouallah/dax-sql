@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 50 395878778 blind20261206, number 10)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Country'[Country], 'Product'[Product], "m0", AVERAGEX(VALUES('Store'[Store]), [Sales YTD])), 'Customer'[Segment] IN { "zz-none", "Wholesale" })

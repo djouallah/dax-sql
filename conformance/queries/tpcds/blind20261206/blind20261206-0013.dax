@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 50 395878778 blind20261206, number 13)
+EVALUATE SUMMARIZECOLUMNS("m0", CALCULATE(COUNTROWS(FILTER(VALUES('date_dim'[d_qoy]), AVERAGE('store_sales'[ss_net_profit]) > 10)), ALLSELECTED('date_dim'[d_year])), "m1", COALESCE([Store Profit % by Item Category], 0), "m2", DIVIDE(IF(HASONEVALUE('item'[i_color]), LEN(CONCATENATEX(VALUES('item'[i_class]), 'item'[i_class], ","))), RANKX(ALL('item'[i_color]), IF(HASONEVALUE('date_dim'[d_year]), COUNTROWS('store_sales')))))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 50 395878778 blind20261206, number 4)
+EVALUATE SUMMARIZECOLUMNS(TREATAS({ 50, 60, 800 }, 'Product'[Price]), "m0", CALCULATE(DIVIDE([Share of Category], SUM('Returns'[ReturnQty])), REMOVEFILTERS('Date'), FILTER(VALUES('Customer'[Customer]), COUNTROWS(FILTER(VALUES('Date'[Month]), COUNTROWS('Product') > 1000)) > 10)), "m1", VAR v = TOTALYTD(AVERAGE('Sales'[Qty]), 'Date'[Date]) RETURN v * 2 + COALESCE(MIN('Sales'[Amount]), 0), "m2", DISTINCTCOUNT('Product'[Price]))

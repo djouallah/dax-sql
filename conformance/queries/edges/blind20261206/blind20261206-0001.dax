@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 50 395878778 blind20261206, number 1)
+EVALUATE SUMMARIZE('Sales', 'Country'[Country], "m0", (TOTALYTD(VAR v = [Sales vs Target] RETURN v * 2 + [Total Cost], 'Date'[Date]) + DIVIDE(ROUND(COUNTROWS('Product'), 1), CALCULATE(AVERAGE('Sales'[Unit Price]), ALL('StoreProfile'[Format])))))

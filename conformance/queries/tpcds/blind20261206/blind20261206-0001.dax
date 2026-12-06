@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 50 395878778 blind20261206, number 1)
+EVALUATE SUMMARIZE('store_sales', 'store'[s_city], "m0", (TOTALYTD(VAR v = [Archive Source Rows] RETURN v * 2 + [Store Revenue], 'date_dim'[d_date]) + DIVIDE(ROUND(COUNTROWS('catalog_sales'), 1), CALCULATE(AVERAGE('store_sales'[ss_ext_sales_price]), ALL('ship_mode'[sm_type])))))

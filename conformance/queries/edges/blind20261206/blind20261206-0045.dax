@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 50 395878778 blind20261206, number 45)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Date'[Year]), VALUES('Product'[Product])), "m0", RANKX(ALL('Region'[Region]), MAX('Sales'[Unit Price]), , DESC, Dense))

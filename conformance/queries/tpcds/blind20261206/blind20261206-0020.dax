@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 50 395878778 blind20261206, number 20)
+EVALUATE TOPN(5, ADDCOLUMNS(VALUES('item'[i_brand]), "m0", CALCULATE(SUM('store_sales'[ss_net_profit]), DATESBETWEEN('date_dim'[d_date], DATE(2024, 4, 14), DATE(2026, 1, 12)))), [m0], DESC, 'item'[i_brand], ASC)

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 50 395878778 blind20261206, number 9)
+EVALUATE ROW("m0", SUM('catalog_sales'[cs_quantity]), "m1", CALCULATE(SUM('store_sales'[ss_ext_sales_price]), DATESBETWEEN('date_dim'[d_date], DATE(1999, 1, 1), DATE(1999, 1, 1))))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 50 395878778 blind20261206, number 4)
+EVALUATE SUMMARIZECOLUMNS(TREATAS({ "Retail", "Wholesale" }, 'Customer'[Segment]), "m0", CALCULATE(DIVIDE([Total Weight], SUM('Target'[Target])), REMOVEFILTERS('Sales'), FILTER(VALUES('Country'[Country]), COUNTROWS(FILTER(VALUES('Date'[Weekend]), COUNTROWS('Store') > 1000)) > 10)), "m1", VAR v = TOTALYTD(AVERAGE('Sales'[Quantity]), 'Date'[Date]) RETURN v * 2 + COALESCE(MIN('Sales'[Unit Price]), 0), "m2", DISTINCTCOUNT('Customer'[Segment]))

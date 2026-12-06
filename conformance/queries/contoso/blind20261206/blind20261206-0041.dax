@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 50 395878778 blind20261206, number 41)
+EVALUATE ADDCOLUMNS(VALUES('Date'[Month]), "m0", IF(OR(CALCULATE([Customers], ALL('Product'[Price])) > 100, NOT(ISBLANK(CALCULATE([Customers], ALLSELECTED('Customer'[City]))))), CALCULATE(COUNTROWS('Product'), PARALLELPERIOD('Date'[Date], -1, MONTH), 'Product'[Price] <> 60), CALCULATE(MAX('Sales'[Qty]), PARALLELPERIOD('Date'[Date], -1, YEAR))), "m1", LEN(LEFT(UPPER(CONCATENATEX(VALUES('Product'[Color]), 'Product'[Color], "|", 'Product'[Color], ASC)), 6)))

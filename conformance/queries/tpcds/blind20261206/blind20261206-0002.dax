@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 50 395878778 blind20261206, number 2)
+EVALUATE ADDCOLUMNS(VALUES('ship_mode'[sm_type]), "m0", COALESCE(CALCULATE(SWITCH(TRUE(), MIN('catalog_sales'[cs_ext_sales_price]) > 10, [Store Revenue YoY], AVERAGE('catalog_sales'[cs_ext_sales_price]) < 0, [Store Revenue Same Period LY], AVERAGE('store_sales'[ss_ext_sales_price])), DATESBETWEEN('date_dim'[d_date], DATE(2026, 1, 12), DATE(2026, 9, 16))), 0))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 50 395878778 blind20261206, number 29)
+EVALUATE SUMMARIZECOLUMNS('Adjust'[Adjust], 'Product'[Brand], "m0", CALCULATE(ROUND(SWITCH(TRUE(), [Total Quantity] > 0, MAX('Sales'[Quantity]), [Total Quantity] < 10, MIN('Sales'[Unit Price]), SUM('Sales'[Quantity])), 0), 'Date'[Month] IN { 8 }))

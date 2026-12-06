@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 50 395878778 blind20261206, number 49)
+EVALUATE SUMMARIZECOLUMNS('Time Intelligence'[Time Intelligence], "m0", DIVIDE(CALCULATE([Basket Bike Attach %], ALLSELECTED('Currency'[Currency])), CALCULATE(IF(SELECTEDVALUE('Date'[Day Name]) = "zz-none", SUM('Sales'[Quantity]), [Margin %]), ALL('Customer'[City]))))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 50 395878778 blind20261206, number 9)
+EVALUATE SUMMARIZE('Inventory', 'Product'[Color], "m0", IF(AND([Sales PY SPLY] > 100, NOT(ISBLANK([Segment Customer Count AOV]))), AVERAGE('Budget'[Budget]), SUM('Budget'[Budget])), "m1", IF(ISINSCOPE('Product'[Brand]), MAX('Budget'[Budget]), MIN('Budget'[Budget])))

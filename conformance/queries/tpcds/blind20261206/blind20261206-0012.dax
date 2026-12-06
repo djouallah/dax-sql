@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 50 395878778 blind20261206, number 12)
+EVALUATE TOPN(2, SUMMARIZECOLUMNS('item'[i_class], "m0", DIVIDE(CALCULATE(IF(SELECTEDVALUE('date_dim'[d_moy]) = 2, [Store Revenue Same Period LY], [Store Revenue YTD]), DATESBETWEEN('date_dim'[d_date], DATE(2025, 3, 22), DATE(2025, 4, 14))), CALCULATE(IF(IF(HASONEVALUE('item'[i_current_price]), [Store Profit % by Item Category]) > 1000, [Store Net Profit], [Catalog Sales YoY]), ALL('customer_demographics'[cd_education_status])))), [m0], ASC)

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 50 395878778 blind20261206, number 29)
+EVALUATE SUMMARIZECOLUMNS('Time Calc'[Time Calc], 'Product'[Color], "m0", CALCULATE(ROUND(SWITCH(TRUE(), [Orders] > 0, MAX('Sales'[Qty]), [Orders] < 10, MIN('Sales'[Amount]), SUM('Sales'[Qty])), 0), 'Date'[Month] IN { 8 }))

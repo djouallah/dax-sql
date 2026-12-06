@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 50 395878778 blind20261206, number 15)
+EVALUATE TOPN(4, ADDCOLUMNS(VALUES('Date'[Year]), "m0", IF(ISBLANK([Margin]), 0, IF(HASONEVALUE('Category'[Category]), IF(AND([Customer First Purchase] > 1, NOT(ISBLANK([Sales Amount]))), [Product Sales Rank Skip], [Sales Ignoring Date Relationship])))), [m0], DESC, 'Date'[Year], ASC)

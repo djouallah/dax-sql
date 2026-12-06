@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 50 395878778 blind20261206, number 9)
+EVALUATE SUMMARIZE('Returns', 'Product'[Color], "m0", IF(AND([Sales by Ship Date] > 100, NOT(ISBLANK([Quantity]))), AVERAGE('Returns'[ReturnQty]), SUM('Returns'[ReturnQty])), "m1", IF(ISINSCOPE('Product'[Color]), MAX('Returns'[ReturnQty]), MIN('Returns'[ReturnQty])))

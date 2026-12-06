@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 50 395878778 blind20261206, number 27)
+EVALUATE SUMMARIZECOLUMNS('Product'[Color], 'Product'[Product], "m0", SWITCH(TRUE(), COUNTROWS(UNION(VALUES('Date'[Weekend]), VALUES('Date'[Weekend]))) > 10, IF(ISINSCOPE('Date'[Year]), [Total Quantity], [Share In Scope]), MIN('Sales'[Unit Price]) < 10, [Margin %], MAX(SUM('Sales'[Discount]), [Margin])), "m1", ROUND(IF([Target Amount] > 100, [Sales PY], AVERAGE('Sales'[Unit Price])), 2))

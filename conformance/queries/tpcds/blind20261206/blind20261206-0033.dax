@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 50 395878778 blind20261206, number 33)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('item'[i_class], "m0", MAX([Store Revenue YoY], AVERAGE('catalog_sales'[cs_net_profit]))), ALLSELECTED('item'))

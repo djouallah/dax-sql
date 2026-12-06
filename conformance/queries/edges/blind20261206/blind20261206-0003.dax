@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 50 395878778 blind20261206, number 3)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Date'[Quarter], "m0", IF(ISINSCOPE('Country'[Country]), ([Sales YoY %] + [Margin]), DIVIDE(DISTINCTCOUNT('Date'[Year]), CALCULATE(MIN('Sales'[Unit Price]), ALL('Customer'[City])))), "m1", LEN(CONCATENATEX(VALUES('Store'[Store]), 'Store'[Store], ","))), DATESINPERIOD('Date'[Date], DATE(2023, 1, 24), -1, YEAR))

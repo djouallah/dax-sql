@@ -1,0 +1,3 @@
+// expect: error
+// note: a random query (conformance/tools/fuzz.mjs edges 50 395878778 blind20261206, number 9)
+EVALUATE SUMMARIZE('Target', 'Product'[Brand], "m0", IF(AND([Unshipped Lines] > 100, NOT(ISBLANK([Margin %]))), AVERAGE('Target'[Target]), SUM('Target'[Target])), "m1", IF(ISINSCOPE('Product'[Color]), MAX('Target'[Target]), MIN('Target'[Target])))

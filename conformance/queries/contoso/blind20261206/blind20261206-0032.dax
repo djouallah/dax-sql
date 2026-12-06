@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 50 395878778 blind20261206, number 32)
+EVALUATE TOPN(4, SUMMARIZECOLUMNS('Customer'[City], "m0", CALCULATE(DISTINCTCOUNT('Product'[Price]), INDEX(-1, ALL('Product'[Name]), ORDERBY('Product'[Name], DESC)))), [m0], ASC)

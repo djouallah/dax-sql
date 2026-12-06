@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 50 395878778 blind20261206, number 44)
+EVALUATE ADDCOLUMNS(VALUES('item'[i_current_price]), "m0", MAX(DIVIDE([Store Revenue YoY], AVERAGE('catalog_sales'[cs_net_profit])), RANKX(ALL('date_dim'[d_moy]), [Archive Source Rows], , DESC, Dense)))

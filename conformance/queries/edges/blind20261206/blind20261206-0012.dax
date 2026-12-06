@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 50 395878778 blind20261206, number 12)
+// roles: Retail
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Country'[Country], 'Product'[Brand], "m0", IF(CALCULATE([Customers No Blank], NOT('StoreProfile'[Format] IN { "Flagship", "Outlet" })) > 0, CALCULATE([Margin %], PARALLELPERIOD('Date'[Date], -1, YEAR)), COUNTROWS(FILTER(VALUES('Store'[Store]), COUNTROWS('Sales') > 10)))), KEEPFILTERS('Date'[Year] = 2023))

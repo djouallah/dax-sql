@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 50 395878778 blind20261206, number 34)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Date'[Day Name], 'Customer'[Country], "m0", MIN('Inventory'[On Hand])), TREATAS({ 2022 }, 'Date'[Year]))

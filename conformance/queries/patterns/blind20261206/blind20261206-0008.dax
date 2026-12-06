@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 50 395878778 blind20261206, number 8)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Subcategory'[Subcategory]), VALUES('Date'[Quarter])), "m0", TOTALYTD(CALCULATE([Customer Sales Band], NOT('Product'[Product] IN { "Bottle A", "Touring Bike C" })), 'Date'[Date]))

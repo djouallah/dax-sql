@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 50 395878778 blind20261206, number 3)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Date'[Year], "m0", IF(ISINSCOPE('Customer'[Customer]), ([Best Customer Sales] + [Sales Amount]), DIVIDE(DISTINCTCOUNT('Customer'[City]), CALCULATE(MIN('Sales'[Amount]), ALL('Category'[Category])))), "m1", LEN(CONCATENATEX(VALUES('Category'[Category]), 'Category'[Category], ","))), DATESINPERIOD('Date'[Date], DATE(2023, 1, 24), -1, YEAR))

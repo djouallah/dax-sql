@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 50 395878778 blind20261206, number 15)
+EVALUATE TOPN(4, ADDCOLUMNS(VALUES('Date'[Year]), "m0", IF(ISBLANK([Total Cost]), 0, IF(HASONEVALUE('Customer'[City]), IF(AND([Customers No Blank] > 1, NOT(ISBLANK([Total Cost]))), [Quantity Or Zero], [Sales YoY %])))), [m0], DESC, 'Date'[Year], ASC)

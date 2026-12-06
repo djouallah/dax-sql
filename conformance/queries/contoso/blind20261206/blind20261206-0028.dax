@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 50 395878778 blind20261206, number 28)
+// roles: Paris
+EVALUATE TOPN(4, ADDCOLUMNS(VALUES('Date'[Year]), "m0", MAX('Returns'[ReturnQty])), [m0], DESC, 'Date'[Year], ASC)

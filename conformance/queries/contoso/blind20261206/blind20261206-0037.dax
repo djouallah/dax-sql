@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 50 395878778 blind20261206, number 37)
+EVALUATE ROW("m0", RANKX(ALL('Product'[Name]), [Quantity]), "m1", CALCULATE([Sales by Ship Date], ALLSELECTED('Date'[Month]), KEEPFILTERS('Customer'[Customer] IN { "Alice" })))

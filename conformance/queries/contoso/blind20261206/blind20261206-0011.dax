@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 50 395878778 blind20261206, number 11)
+EVALUATE SUMMARIZECOLUMNS('Category'[Category], 'Product'[Price], 'Date'[Quarter], "m0", ([Avg Price] * CALCULATE([Target Total], PARALLELPERIOD('Date'[Date], -1, QUARTER))))

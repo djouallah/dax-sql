@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 50 395878778 blind20261206, number 22)
+EVALUATE SUMMARIZECOLUMNS('ship_mode'[sm_type], 'item'[i_brand], 'customer_demographics'[cd_marital_status], FILTER(VALUES('date_dim'[d_year]), 'date_dim'[d_year] IN { 2026, 2025 }), "m0", IF(HASONEVALUE('customer_address'[ca_state]), IF(AND(AVERAGE('store_sales'[ss_quantity]) > 100, NOT(ISBLANK([Store Revenue YTD]))), [Store Revenue YTD], SUM('store_sales'[ss_ext_sales_price]))))

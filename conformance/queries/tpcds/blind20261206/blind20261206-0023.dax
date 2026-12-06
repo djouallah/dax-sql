@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 50 395878778 blind20261206, number 23)
+EVALUATE TOPN(4, SUMMARIZECOLUMNS('item'[i_brand], "m0", RANKX(ALL('customer_demographics'[cd_education_status]), MAX('catalog_sales'[cs_ext_sales_price]), , DESC, Dense)), [m0], DESC)

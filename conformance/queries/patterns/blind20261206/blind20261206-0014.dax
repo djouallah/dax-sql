@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 50 395878778 blind20261206, number 14)
+EVALUATE SUMMARIZECOLUMNS("m0", CALCULATE(COUNTROWS(FILTER(VALUES('Date'[Day Name]), AVERAGE('Sales'[Net Price]) > 10)), ALLSELECTED('Date'[Month])), "m1", COALESCE([Subcategory Rank In Scope], 0), "m2", DIVIDE(IF(HASONEVALUE('Subcategory'[Subcategory]), LEN(CONCATENATEX(VALUES('Product'[Color]), 'Product'[Color], ","))), RANKX(ALL('Subcategory'[Subcategory]), IF(HASONEVALUE('Date'[Quarter]), COUNTROWS('Sales')))))

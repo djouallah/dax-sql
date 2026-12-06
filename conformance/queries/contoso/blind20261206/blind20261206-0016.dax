@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 50 395878778 blind20261206, number 16)
+EVALUATE SUMMARIZECOLUMNS('Scale'[Scale], 'Customer'[City], "m0", CALCULATE([Big Orders], 'Date'[Year] IN { 2024 }, TREATAS({ 2024 }, 'Date'[Year])))

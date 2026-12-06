@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 50 395878778 blind20261206, number 3)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Date'[Quarter], 'Date'[Month], "m0", IF(ISINSCOPE('Customer'[Country]), ([List Price Amount Related] + [Customers]), DIVIDE(DISTINCTCOUNT('Date'[Year]), CALCULATE(MIN('Sales'[Net Price]), ALL('Category'[Category])))), "m1", LEN(CONCATENATEX(VALUES('Customer'[Country]), 'Customer'[Country], ","))), DATESINPERIOD('Date'[Date], DATE(2022, 2, 5), -1, YEAR))

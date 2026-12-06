@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 50 395878778 blind20261206, number 39)
+EVALUATE SUMMARIZECOLUMNS('Time Intelligence'[Time Intelligence], "m0", CALCULATE(SUM('Sales'[Quantity]), INDEX(1, ALL('Customer'[Gender]), ORDERBY('Customer'[Gender], DESC))))

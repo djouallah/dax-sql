@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 50 395878778 blind20261206, number 27)
+EVALUATE TOPN(4, SUMMARIZECOLUMNS('item'[i_current_price], "m0", IF(ISINSCOPE('store'[s_state]), DISTINCTCOUNT('promotion'[p_promo_name]), DIVIDE([Catalog Sales YoY], [Archive Files]))), [m0], DESC)

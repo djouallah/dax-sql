@@ -1730,6 +1730,94 @@
    ]
   ]
  },
+ "relationships-summarize-cluster-date-visible": {
+  "hash": "0864981e822cbe0abf35cafe9bab3bcbaade9ced",
+  "columns": [
+   "Customer[Segment]",
+   "[maxd]",
+   "[nd]",
+   "[nt]"
+  ],
+  "rows": [
+   [
+    "Wholesale",
+    "2024-12-30",
+    61,
+    null
+   ],
+   [
+    "Retail",
+    "2024-12-28",
+    133,
+    4
+   ],
+   [
+    "Online",
+    "2024-12-18",
+    90,
+    7
+   ],
+   [
+    "",
+    "2024-11-07",
+    21,
+    null
+   ],
+   [
+    null,
+    "2024-11-01",
+    13,
+    1
+   ]
+  ]
+ },
+ "relationships-summarize-cluster-target-chain": {
+  "hash": "220428b6069be3711b5559ce56d1f2bcf957d156",
+  "columns": [
+   "Country[Country]",
+   "[nt]",
+   "[nbrand]",
+   "[ndate]"
+  ],
+  "rows": [
+   [
+    "United States",
+    3,
+    3,
+    2
+   ],
+   [
+    "Netherlands",
+    1,
+    1,
+    1
+   ],
+   [
+    "France",
+    2,
+    2,
+    1
+   ],
+   [
+    "Japan",
+    2,
+    1,
+    2
+   ],
+   [
+    "Australia",
+    1,
+    1,
+    1
+   ],
+   [
+    null,
+    null,
+    null,
+    null
+   ]
+  ]
+ },
  "relationships-summarize-sales-blank-store-reaches-profile": {
   "hash": "9d17ff773ee6db5bb2983f26ceb242dfa7ac3b04",
   "columns": [

@@ -1,6 +1,6 @@
 {
  "reporter": "djouallah",
- "updated": "2026-12-06T03:45:06Z",
+ "updated": "2026-12-06T03:56:50Z",
  "items": [
   {
    "engine": "Polars",
@@ -450,6 +450,17 @@
    "title": "SQL: array_position, array_min/array_max, array_reduce and isfinite are missing; a nested lambda cannot read the outer parameter",
    "author": "djouallah",
    "opened": "2026-12-06",
+   "closed": null,
+   "state": "open"
+  },
+  {
+   "engine": "Polars",
+   "id": "pola-rs/polars#10827",
+   "kind": "issue",
+   "url": "https://github.com/pola-rs/polars/issues/10827",
+   "title": "Feature request: Union dtype support",
+   "author": "mkarbo",
+   "opened": "2023-08-31",
    "closed": null,
    "state": "open"
   },

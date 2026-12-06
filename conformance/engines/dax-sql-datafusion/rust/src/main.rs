@@ -9,7 +9,8 @@
 // not stop 2 s later (the optimizers' work is not async: it never yields to tokio's timeout) ends
 // the process, exit code 3 (the adapter runs the rest again).
 // DATAFUSION_PARTITIONS: each query's partitions (DataFusion's default, the cores, when not given;
-// the adapter gives the cores shared among its runners).
+// the adapter gives the cores shared among its runners). DATAFUSION_CONFIG: DataFusion's settings,
+// key=value,... (datafusion.execution.collect_statistics=false ...), on each session.
 // The SQL parser's nesting to PARSER_DEPTH (50 by default, past which a deep expression is
 // refused as a syntax error: Expected ), found WHEN).
 // DATAFUSION_DEBUG (a folder): for each query DataFusion fails, <id>.txt there: its SQL, its plan
@@ -47,6 +48,10 @@ fn context(memory: usize) -> SessionContext {
     let partitions: usize = env("DATAFUSION_PARTITIONS", 0);
     if partitions > 0 {
         config = config.with_target_partitions(partitions);
+    }
+    for kv in std::env::var("DATAFUSION_CONFIG").unwrap_or_default().split(',').filter(|kv| !kv.trim().is_empty()) {
+        let (k, v) = kv.split_once('=').expect("DATAFUSION_CONFIG: key=value,...");
+        config.options_mut().set(k.trim(), v.trim()).expect("DATAFUSION_CONFIG");
     }
     let ctx = if memory == 0 {
         SessionContext::new_with_config(config)

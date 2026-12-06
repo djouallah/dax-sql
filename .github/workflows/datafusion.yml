@@ -13,12 +13,15 @@ on:
       grep:
         description: "Only the queries matching this regex (family/id); their failures' SQL, plan and CTE rows as an artifact"
         default: ""
+      config:
+        description: "DataFusion settings for the runner, key=value,... (datafusion.execution.collect_statistics=false)"
+        default: ""
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 concurrency:
-  group: datafusion-${{ github.ref }}-${{ inputs.grep && 'grep' || 'suite' }}  # a grep run beside the suite's
+  group: datafusion-${{ github.ref }}-${{ inputs.grep && 'grep' || 'suite' }}-${{ inputs.config }}  # a grep run beside the suite's, a run of other settings beside it
   cancel-in-progress: true
 
 permissions:
@@ -48,6 +51,7 @@ jobs:
           DAXSQL_TIMES: ${{ runner.temp }}/times.json
           NODE_OPTIONS: --max-old-space-size=6144
           GREP: ${{ inputs.grep }}
+          DATAFUSION_CONFIG: ${{ inputs.config }}
         # Fails when a query does not match Power BI's answer (the summary below still runs).
         run: |
           set +e

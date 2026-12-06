@@ -82,7 +82,8 @@ is answered `{ "id": ..., "results": [{ "columns": [...], "rows": [...] }, ...] 
   otherwise.
 - **Errors:** when Power BI rejects a query that says `expect: error`, an error from the engine
   is Power BI's answer: the engine's own rejection, not a query its compiler does not compile yet
-  (an adapter's `ERROR:`, `INPUT:`, `TOO_LARGE:` or `CATALOG:`), a timeout or no answer. A query
+  (an adapter's `ERROR: … does not work yet`), a call it does not take (`INPUT:`, `TOO_LARGE:`,
+  `CATALOG:`), a timeout or no answer. A query
   Power BI rejects without saying so is a query to fix.
 
 Each query works or it does not. It works when the engine gives Power BI's answer. Anything else

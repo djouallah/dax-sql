@@ -134,9 +134,10 @@ for (let rest = queries; rest.length;) {
 
 // (tools/rows.mjs: as a multiset unless the query has an ORDER BY, numbers within 1e-9.)
 
-// An error that is no rejection of the query (expect: error): the compiler's ERROR (valid DAX it
-// does not compile yet), INPUT, TOO_LARGE or CATALOG, a timeout, no answer.
-const NO_REJECTION = /^(ERROR|INPUT|TOO_LARGE|CATALOG|ETIMEOUT): |^timeout|^no answer from the adapter|^the adapter stopped|^the Polars worker ended/i;
+// An error that is no rejection of the query (expect: error): an engine saying it does not
+// compile it yet ("does not work yet"; an ERROR that is Power BI's own, a date too old to
+// carry, is a rejection), INPUT, TOO_LARGE or CATALOG, a timeout, no answer.
+const NO_REJECTION = /^ERROR: .*does not work yet|^(INPUT|TOO_LARGE|CATALOG|ETIMEOUT): |^timeout|^no answer from the adapter|^the adapter stopped|^the Polars worker ended/i;
 
 function outcome(q) {
   const g = golden(q), a = answers.get(q.key) ?? { error: 'no answer from the adapter' };

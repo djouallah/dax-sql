@@ -42,7 +42,7 @@ export class Dialect {
 
   // The SQL type of a DAX type, for CAST.
   type(t) {
-    return { int: 'BIGINT', double: 'DOUBLE PRECISION', decimal: 'DECIMAL(19,4)', string: 'VARCHAR', bool: 'BOOLEAN', datetime: 'TIMESTAMP' }[t];
+    return { int: 'BIGINT', double: 'DOUBLE PRECISION', decimal: 'DECIMAL(19,4)', string: 'VARCHAR', bool: 'BOOLEAN', datetime: 'TIMESTAMP', date: 'DATE' }[t];
   }
   cast(sql, t) { return `CAST(${sql} AS ${this.type(t)})`; }
   // n! of a whole number n, for an engine with no factorial function: its values, 0! to 20! (the

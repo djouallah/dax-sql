@@ -107,5 +107,7 @@ test('what Substrait has compiles, on every dialect', () => {
     for (const d of DIALECTS) assert.equal(outcome(compilers[d], `EVALUATE ROW("x", ${f})`), 'sql', `${d} ${f}`);
   }
   assert.equal(outcome(compilers.duckdb, 'EVALUATE ROW("x", FACT(4))'), 'sql');
-  assert.equal(outcome(compilers.duckdb, 'EVALUATE ROW("x", AND(1, "a"))'), 'SEMANTIC');
+  // (A text is the condition it reads as, DAX's error where it reads as none: the engine's, as it runs. A date is no condition.)
+  assert.equal(outcome(compilers.duckdb, 'EVALUATE ROW("x", AND(1, "a"))'), 'sql');
+  assert.equal(outcome(compilers.duckdb, 'EVALUATE ROW("x", AND(1, DATE(2024, 1, 1)))'), 'SEMANTIC');
 });

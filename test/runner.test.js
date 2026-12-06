@@ -15,6 +15,7 @@ test('the runner scores each answer match or not match', t => {
   for (const [answer, status, expected] of [
     [{ error: 'unknown measure' }, 0, 'match'],
     [{ error: 'SEMANTIC: DAX: unknown measure' }, 0, 'match'],
+    [{ error: 'ERROR: A DateTime value is outside of the supported range.' }, 0, 'match'],
     // Not the engine's rejection: a query the compiler does not compile yet, a timeout.
     [{ error: 'ERROR: DAX: function X does not work yet' }, 1, 'notMatch'],
     [{ error: 'timeout after 30 s' }, 1, 'notMatch'],

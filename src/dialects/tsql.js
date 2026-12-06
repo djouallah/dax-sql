@@ -173,7 +173,7 @@ export class TSqlDialect extends Dialect {
     return `(${x} IS NOT NULL AND UPPER(${x}) COLLATE ${BIN} = ${c} AND DATALENGTH(CAST(${x} AS VARCHAR(MAX))) = ${bytes})`;
   }
   type(t) {
-    return { int: 'BIGINT', double: 'FLOAT', decimal: 'DECIMAL(19,4)', string: 'VARCHAR(MAX)', bool: 'BIT', datetime: 'DATETIME2(6)' }[t];
+    return { int: 'BIGINT', double: 'FLOAT', decimal: 'DECIMAL(19,4)', string: 'VARCHAR(MAX)', bool: 'BIT', datetime: 'DATETIME2(6)', date: 'DATE' }[t];
   }
   div(a, b) { return `(${fl(a)} / NULLIF(${b}, 0))`; }
   // OFFSET needs an ORDER BY: none, when the query has none.

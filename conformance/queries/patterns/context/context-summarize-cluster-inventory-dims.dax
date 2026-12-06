@@ -1,0 +1,2 @@
+// note: SUMMARIZE's cluster (Inventory by color): the dates, months and categories it filters
+EVALUATE SUMMARIZE('Inventory', 'Product'[Color], "maxd", MAX('Date'[Date]), "nym", COUNTROWS(VALUES('Date'[YearMonth])), "ncat", COUNTROWS(VALUES('Category'[CategoryKey])))

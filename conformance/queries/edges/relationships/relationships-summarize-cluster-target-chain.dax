@@ -1,0 +1,2 @@
+// note: SUMMARIZE's cluster (Sales by country, through Store) on Target, reached by store and date (regular) and brand (many-to-many)
+EVALUATE SUMMARIZE('Sales', 'Country'[Country], "nt", COUNTROWS('Target'), "nbrand", COUNTROWS(VALUES('Target'[Brand])), "ndate", COUNTROWS(VALUES('Target'[Date])))

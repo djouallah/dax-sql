@@ -1,0 +1,2 @@
+// note: SUMMARIZE's cluster (Sales by year and color) on Budget: category and month as pairs or each alone
+EVALUATE SUMMARIZE('Sales', 'Date'[Year], 'Product'[Color], "nb", COUNTROWS('Budget'), "sb", SUM('Budget'[Budget]))

@@ -1,0 +1,2 @@
+// note: SUMMARIZE's cluster (Sales by segment): which dates are visible, and Target's rows (date, store and brand)
+EVALUATE SUMMARIZE('Sales', 'Customer'[Segment], "maxd", MAX('Date'[Date]), "nd", COUNTROWS(VALUES('Date'[Date])), "nt", COUNTROWS('Target'))

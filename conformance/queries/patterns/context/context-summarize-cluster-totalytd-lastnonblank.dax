@@ -1,0 +1,2 @@
+// note: SUMMARIZE's cluster (Sales by country): TOTALYTD of the last date with inventory
+EVALUATE SUMMARIZE('Sales', 'Customer'[Country], "lnb", TOTALYTD(MAXX(LASTNONBLANK('Date'[Date], CALCULATE(COUNTROWS('Inventory'))), 'Date'[Date]), 'Date'[Date]))

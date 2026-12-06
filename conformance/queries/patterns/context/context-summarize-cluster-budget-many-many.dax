@@ -1,0 +1,2 @@
+// note: SUMMARIZE's cluster (Inventory by color) on Budget, reached by Category (regular, through Product) and by month (many-to-many): its rows, months and categories
+EVALUATE SUMMARIZE('Inventory', 'Product'[Color], "nb", COUNTROWS('Budget'), "nbym", COUNTROWS(VALUES('Budget'[YearMonth])), "nbcat", COUNTROWS(VALUES('Budget'[CategoryKey])))

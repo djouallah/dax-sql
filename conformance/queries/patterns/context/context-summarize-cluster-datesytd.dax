@@ -1,0 +1,2 @@
+// note: SUMMARIZE's cluster (Sales by country): the dates DATESYTD gives, from the cluster's last date
+EVALUATE SUMMARIZE('Sales', 'Customer'[Country], "ytdmax", CALCULATE(MAX('Date'[Date]), DATESYTD('Date'[Date])), "ytdn", CALCULATE(COUNTROWS('Date'), DATESYTD('Date'[Date])))

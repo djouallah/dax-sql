@@ -297,16 +297,25 @@ function summarize(c, args, env) {
     // model table's rows) as a table filter, so a filter that replaces or removes a grouping
     // column's (ALL('Date'[Year]), a filter on a date table's date) still keeps the group's
     // rows. A level with no column left has all the table's rows. ALLSELECTED, putting back
-    // the groups' shadow, takes them away with the group's values.
+    // the groups' shadow, widens them: the table's rows that have the group's values in the
+    // columns it leaves alone, all of the table's when it leaves none (Power BI: by month and
+    // customer under ALLSELECTED('Date'), a customer's sales of every month; contoso
+    // context-summarize-cluster-allselected-parallelperiod, edges
+    // relationships-summarize-cluster-allselected-target).
     const grow = ir.rowOf(grouped, 'table');
     const rolledUp = new Set(keys.filter((_, n) => roll[n] >= j).map(k => k.lineage).filter(Boolean));
-    const frow = ir.rowOf(src);
-    const same = on.map((k, n) => ir.op('eqs', ir.col(frow, keyRef(frow, src, refs[keys.indexOf(k)])), ir.col(grow, n)));
-    const rows = ir.filter(src, frow, same.reduce((a, b) => ir.op('and', a, b), ir.TRUE));
-    let ctx = c.transitionRow(env.ctx, grow);
     // Each filter knows the table the group's rows are of (whole): a table the cluster reaches by
     // a many-to-many relationship pairs its key from that table's rows (relCond).
-    for (const f of [c.tableFilter(rows, env.ctx)].flat().filter(Boolean)) ctx = ctx.add({ ...f, group: grow, whole: src });
+    const cluster = (kept, first) => {
+      if (!kept.length && !first) return [c.tableFilter(src, env.ctx)].flat().filter(Boolean);
+      const frow = ir.rowOf(src);
+      const same = kept.map(k => ir.op('eqs', ir.col(frow, keyRef(frow, src, refs[keys.indexOf(k)])), ir.col(grow, on.indexOf(k))));
+      const rows = ir.filter(src, frow, same.reduce((a, b) => ir.op('and', a, b), ir.TRUE));
+      const widen = drop => cluster(kept.filter(k => !(k.lineage && drop(k.lineage))), false);
+      return [c.tableFilter(rows, env.ctx)].flat().filter(Boolean).map(f => ({ ...f, group: grow, whole: src, widen }));
+    };
+    let ctx = c.transitionRow(env.ctx, grow);
+    for (const f of cluster(on, true)) ctx = ctx.add(f);
     // ISINSCOPE: the columns this level groups by (a subtotal's rolled-up ones not among them).
     const inner = { ...c.iter(env, grow), ctx, rolledUp, grouped: new Set(on.map(k => k.lineage).filter(Boolean)) };
     return { grouped, on, grow, items: ext.map(([n, x]) => item(c, n, x, inner)) };

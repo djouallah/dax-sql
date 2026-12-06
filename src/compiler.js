@@ -904,9 +904,19 @@ export class Compiler {
     }
     if (drop.size) ctx = ctx.remove(c => drop.has(c));
     // A SUMMARIZE group's rows (`group`, the filter its context transition adds besides its
-    // values) go with the iteration whose shadow is put back.
+    // values) widen with the iteration whose shadow is put back: the summarized table's rows
+    // that have the group's values in the columns left alone (functions/table.js summarize).
     const back = new Set([...by.keys()].map(s => s.row).filter(Boolean));
-    if (ctx.filters.some(f => back.has(f.group))) ctx = new Ctx(ctx.filters.filter(f => !back.has(f.group)), ctx.mods);
+    if (ctx.filters.some(f => back.has(f.group))) {
+      const done = new Set(), out = [];
+      for (const f of ctx.filters) {
+        if (!back.has(f.group)) { out.push(f); continue; }
+        if (done.has(f.group)) continue;
+        done.add(f.group);
+        out.push(...f.widen(c => drop.has(c)));
+      }
+      ctx = new Ctx(out, ctx.mods);
+    }
     // The one-side rows an iterated model row reached (its expanded table's), with it (Power BI:
     // adv-ctx-allselected-shadow-filter-all-table).
     const reached = f => f.via && back.has(f.via) && (!target || f.cols.every(c => target.has?.(c) ?? [...target].includes(c)));

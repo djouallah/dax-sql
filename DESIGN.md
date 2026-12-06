@@ -999,7 +999,9 @@ and gives each aggregate the filters that reach its table.
   - SUMMARIZE's expressions have their group as its rows of the table, a table filter (on the
     expanded table, for a model table's rows), besides its values: a filter that removes or
     replaces a grouping column's keeps the group's rows. `ALLSELECTED`, putting back the
-    groups' shadow, removes them. In DuckDB a cluster entering a fact through both regular
+    groups' shadow, widens them to the table's rows that have the group's values in the
+    columns it leaves alone (by month and customer under `ALLSELECTED('Date')`, the
+    customer's rows of every month). In DuckDB a cluster entering a fact through both regular
     and many-to-many relationships matches its related keys as tuples, not independent sets.
 - **Blanks follow DAX's rules:**
   - `BLANK() + 1` is 1, `BLANK() * 2` is blank, `BLANK() = 0` is true and `BLANK() == 0` is

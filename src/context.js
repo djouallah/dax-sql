@@ -11,7 +11,8 @@
 //                                    with `base`, src holds rows of that model table and the
 //                                    filter is on its expanded table (cols are its columns)
 // A filter with `group` is the rows of a SUMMARIZE group (that group's RowRef), which
-// ALLSELECTED removes when it puts back the shadow of that iteration.
+// ALLSELECTED widens when it puts back the shadow of that iteration (`widen`: the filters
+// of the summarized table's rows that have the group's values in the columns left alone).
 // Removing columns from a filter (ALL, or a new filter on the same column) drops what it says
 // about them and keeps what it says about the others.
 import { distinct, project, filter as filterRows, scan, itemOf, rowOf, newRow } from './ir.js';
@@ -51,15 +52,25 @@ export class Ctx {
 
 export const EMPTY_CTX = new Ctx();
 
+// A narrowed group's rows, widened: still without the columns taken from it (ALLSELECTED
+// puts back their shadow apart).
+function rewiden(f, keep) {
+  const gone = new Set(f.cols.filter(c => !keep.includes(c)));
+  return drop => f.widen(drop).flatMap(g => {
+    const k = g.cols.filter(c => !gone.has(c));
+    return k.length === g.cols.length ? [g] : k.length ? [narrow(g, k)] : [];
+  });
+}
+
 // A filter on fewer columns: what it said about `keep`.
 export function narrow(f, keep) {
   if (f.kind === 'bind') return f;   // one column: never narrowed
-  if (f.kind === 'rel' && f.base) return { ...f, cols: keep };
+  if (f.kind === 'rel' && f.base) return { ...f, cols: keep, ...(f.widen ? { widen: rewiden(f, keep) } : {}) };
   if (f.kind === 'rel') {
     const row = rowOf(f.src, 'table');
     const idx = keep.map(c => f.idx[f.cols.indexOf(c)]);
     const src = distinct(project(f.src, row, idx.map(i => itemOf(row, i))));
-    return { kind: 'rel', cols: keep, src, idx: keep.map((_, i) => i), base: null, group: f.group, ...(f.keys ? { keys: f.keys.filter(k => keep.includes(k)) } : {}) };
+    return { kind: 'rel', cols: keep, src, idx: keep.map((_, i) => i), base: null, group: f.group, ...(f.widen ? { widen: rewiden(f, keep) } : {}), ...(f.keys ? { keys: f.keys.filter(k => keep.includes(k)) } : {}) };
   }
   // A predicate on two columns of a table, narrowed to one: the values of that one in the
   // rows of the whole table where the predicate holds.

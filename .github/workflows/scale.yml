@@ -171,11 +171,13 @@ jobs:
           workspaces: conformance/engines/dax-sql-datafusion/rust
           shared-key: datafusion-runner  # one cache for the runner, the suite's, scale's and scale debug's
           cache-on-failure: true        # the suite fails on any query not matching Power BI: saved anyway
-      - name: DataFusion main
+      - name: DataFusion
         if: matrix.engine == 'datafusion'
         run: |
-          cargo build --release --manifest-path conformance/engines/dax-sql-datafusion/rust/Cargo.toml
-          echo "DataFusion main: $(cargo tree --manifest-path conformance/engines/dax-sql-datafusion/rust/Cargo.toml -p datafusion --depth 0 | head -1)" | tee -a "$GITHUB_STEP_SUMMARY"
+          # --locked once Cargo.lock is in the repo (after a bump, the run's artifact has the new one)
+          m=conformance/engines/dax-sql-datafusion/rust/Cargo.toml
+          cargo build --release --manifest-path $m $([ -f "${m%.toml}.lock" ] && echo --locked)
+          echo "DataFusion: $(cargo tree --manifest-path $m -p datafusion --depth 0 | head -1)" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: The tables
         uses: actions/cache/restore@v4
         with:

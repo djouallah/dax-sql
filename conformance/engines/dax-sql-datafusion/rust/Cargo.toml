@@ -1,5 +1,5 @@
-# The DataFusion runner, on DataFusion main (apache/datafusion's branch, no lock file: each build
-# the commit of the day, as Polars'). Built in CI only.
+# The DataFusion runner, on a pinned apache/datafusion main commit (rev: bumped by hand when main has
+# something worth having, Cargo.lock with it; the build kept in the runner's cache). Built in CI only.
 [package]
 name = "dax-sql-datafusion"
 version = "0.0.0"
@@ -7,7 +7,7 @@ edition = "2021"
 publish = false
 
 [dependencies]
-datafusion = { git = "https://github.com/apache/datafusion", branch = "main" }
+datafusion = { git = "https://github.com/apache/datafusion", rev = "4926a018a405890e82862d93b24317d51c082967" }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "time"] }
 futures = "0.3"
 serde_json = "1"

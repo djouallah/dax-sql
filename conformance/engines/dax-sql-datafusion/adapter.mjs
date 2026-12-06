@@ -1,6 +1,6 @@
 // dax-sql on Apache DataFusion: each query compiled with the `datafusion` dialect through the
 // query plan unnested (planSql { unnest: true }: its SQL written from the plan as Substrait,
-// read back) and run by DataFusion main (the Rust runner, rust/), over the suite's data written
+// read back) and run by DataFusion, a pinned main commit (the Rust runner, rust/), over the suite's data written
 // to Parquet by DuckDB (db.mjs), so both hold the same values of the same types.
 //
 //   cargo build --release --manifest-path engines/dax-sql-datafusion/rust/Cargo.toml

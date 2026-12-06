@@ -4,7 +4,7 @@ name: DataFusion
 # `datafusion` dialect, written from the query plan correlated as Substrait (DataFusion unnests it), read back; run over the
 # suite's data (Parquet written by DuckDB), held to Power BI's answers. A measure for now, not a
 # gate: the counts, the most common errors and the slowest queries go to the job summary.
-# DataFusion main, its Rust crates (rust/, the runner): the commit of the day, in the job summary.
+# DataFusion, a pinned main commit (rust/Cargo.toml's rev), its Rust crates (rust/, the runner).
 
 on:
   # Manual only: CI runs DuckDB alone (conformance.yml) while the compiler is worked on.
@@ -43,10 +43,12 @@ jobs:
           workspaces: conformance/engines/dax-sql-datafusion/rust
           shared-key: datafusion-runner  # one cache for the runner, the suite's, scale's and scale debug's
           cache-on-failure: true        # the suite fails on any query not matching Power BI: saved anyway
-      - name: The runner, on DataFusion main
+      - name: The runner, on DataFusion
         run: |
-          cargo build --release --manifest-path conformance/engines/dax-sql-datafusion/rust/Cargo.toml
-          echo "DataFusion main: $(cargo tree --manifest-path conformance/engines/dax-sql-datafusion/rust/Cargo.toml -p datafusion --depth 0 | head -1)" | tee -a "$GITHUB_STEP_SUMMARY"
+          # --locked once Cargo.lock is in the repo (after a bump, the run's artifact has the new one)
+          m=conformance/engines/dax-sql-datafusion/rust/Cargo.toml
+          cargo build --release --manifest-path $m $([ -f "${m%.toml}.lock" ] && echo --locked)
+          echo "DataFusion: $(cargo tree --manifest-path $m -p datafusion --depth 0 | head -1)" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: The suite on DataFusion
         env:
           DAXSQL_TIMES: ${{ runner.temp }}/times.json
@@ -96,4 +98,5 @@ jobs:
             ${{ runner.temp }}/run.txt
             ${{ runner.temp }}/times.json
             ${{ runner.temp }}/debug
+            conformance/engines/dax-sql-datafusion/rust/Cargo.lock
           if-no-files-found: ignore

@@ -1,7 +1,8 @@
 name: Polars
 
-# Runs the conformance suite on Polars built from pola-rs/polars main (as polars-probe.yml builds it,
-# or that workflow's wheels of a run given): each query compiled with the `polars`
+# Runs the conformance suite on Polars built from a pinned pola-rs/polars main commit
+# (conformance/engines/dax-sql-polars/polars.ref: bumped by hand when main has something worth
+# having; its wheels built once and kept in the cache): each query compiled with the `polars`
 # dialect through the query plan unnested (as the compiler gives Polars its SQL), run on Polars'
 # SQLContext over the suite's CSVs (conformance/engines/dax-sql-polars/adapter.mjs), held to Power
 # BI's answers, each query matching or not. Then the plan correlated (POLARS_PLAN=correlated:
@@ -13,11 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: "pola-rs/polars ref to build"
-        default: main
-      wheels_run:
-        description: "A run id of polars-probe.yml or of this workflow whose wheels to use (no build)"
-        type: string
+        description: "pola-rs/polars ref to build instead of the pinned commit (conformance/engines/dax-sql-polars/polars.ref)"
         default: ""
 
 env:
@@ -45,50 +42,53 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      # The commit: the pinned one (polars.ref), or the ref given, resolved to its commit.
+      - name: The Polars commit
+        id: ref
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ inputs.ref }}
+        run: |
+          if [ -n "$REF" ]; then sha=$(gh api "repos/pola-rs/polars/commits/$REF" -q .sha); else sha=$(tr -d '[:space:]' < conformance/engines/dax-sql-polars/polars.ref); fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      # Its wheels, built once: a commit's wheels are kept in the cache, the build only on a miss.
+      - uses: actions/cache@v4
+        id: wheels
+        with:
+          path: wheels
+          key: polars-wheels-${{ steps.ref.outputs.sha }}
       - uses: actions/checkout@v4
-        if: inputs.wheels_run == ''
+        if: steps.wheels.outputs.cache-hit != 'true'
         with:
           repository: pola-rs/polars
-          ref: ${{ inputs.ref || 'main' }}
+          ref: ${{ steps.ref.outputs.sha }}
           path: polars
           persist-credentials: false
       - name: Rust, from Polars' rust-toolchain.toml
-        if: inputs.wheels_run == ''
+        if: steps.wheels.outputs.cache-hit != 'true'
         working-directory: polars
         run: rustup show
       - uses: Swatinem/rust-cache@v2
-        if: inputs.wheels_run == ''
+        if: steps.wheels.outputs.cache-hit != 'true'
         with:
           workspaces: polars
       - name: The wheels, built
-        if: inputs.wheels_run == ''
+        if: steps.wheels.outputs.cache-hit != 'true'
         run: |
           pip install -q maturin build
-          export RUSTUP_TOOLCHAIN=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' polars/rust-toolchain.toml)
+          export RUSTUP_TOOLCHAIN=$(sed -n 's/^channel *= *"\(.*\)"//p' polars/rust-toolchain.toml)
           mkdir -p wheels
           (cd polars && maturin build -m py-polars/runtime/polars-runtime-32/Cargo.toml --features backtrace_filter --profile fast-release -o ../wheels)
           python -m build --wheel --outdir wheels polars/py-polars
-      - uses: actions/upload-artifact@v4
-        if: inputs.wheels_run == ''
-        with:
-          name: polars-wheels
-          path: wheels/*.whl
-      - name: The wheels of run ${{ inputs.wheels_run }}
-        if: inputs.wheels_run != ''
+          rm -rf polars
+      - name: Polars
         env:
-          GH_TOKEN: ${{ github.token }}
-          RUN: ${{ inputs.wheels_run }}
-        run: gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n polars-wheels -D wheels
-      - name: Polars main
-        env:
-          RUN: ${{ inputs.wheels_run }}
+          SHA: ${{ steps.ref.outputs.sha }}
+          HIT: ${{ steps.wheels.outputs.cache-hit }}
         run: |
           pip install -q --no-deps wheels/*.whl
-          rm -rf polars-src && [ -d polars ] && mv polars polars-src || true
           version=$(python -c "import polars as pl; print(pl.__version__)")
-          if [ -n "$RUN" ]; then built="wheels from run $RUN"
-          else built="$(git -C polars-src rev-parse HEAD) ($(git -C polars-src log -1 --format=%cs))"; fi
-          echo "Polars $version, main: $built" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Polars $version, pola-rs/polars $SHA$([ "$HIT" = true ] && echo ', wheels from the cache')" | tee -a "$GITHUB_STEP_SUMMARY"
       # The SQL shapes dax-sql's Polars dialect works around, on this Polars, against DuckDB.
       - name: The SQL shapes, on Polars
         if: always()

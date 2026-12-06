@@ -80,8 +80,8 @@
   ]
  },
  "audit-isafter-no-order": {
-  "hash": "6ec32585984234f75418d48ba96ab9f177c590d3",
-  "error": "Query (3, 32) Unexpected value for ORDER argument in ISAFTER function. Use 0/FALSE/DESC for descending order or 1/TRUE/ASC for ascending order."
+  "hash": "05e27998ddf103a04a8c1d1aaae5da6079685213",
+  "error": "Query (4, 32) Unexpected value for ORDER argument in ISAFTER function. Use 0/FALSE/DESC for descending order or 1/TRUE/ASC for ascending order."
  },
  "audit-isafter-order-numbers": {
   "hash": "d8f4b48b26105156935a7a9b12279ebddbc51135",
@@ -519,8 +519,8 @@
   ]
  },
  "audit-text-condition-column": {
-  "hash": "b3cbbf4ce1361a2f3cb4f9765268bda596228448",
-  "error": "Query (3, 36) Cannot convert value '<ccon>Contoso</ccon>' of type Text to type True/False."
+  "hash": "91b63327e07d8cb6557f359b0d585a3c1a8fec9e",
+  "error": "Query (4, 36) Cannot convert value '<ccon>Contoso</ccon>' of type Text to type True/False."
  },
  "audit-text-condition-filter": {
   "hash": "deaf81b9214f5949e3255e18dd04071cbf738dbd",
@@ -580,8 +580,8 @@
   ]
  },
  "audit-text-condition-not-letters": {
-  "hash": "5edd5173dd518d4323029b6b17465b4d7822629b",
-  "error": "Query (3, 15) Cannot convert value '<ccon>abc</ccon>' of type Text to type True/False."
+  "hash": "5cf6668676b7f1d99fef365c000d10e53b09e571",
+  "error": "Query (4, 15) Cannot convert value '<ccon>abc</ccon>' of type Text to type True/False."
  },
  "audit-text-condition-not-literal": {
   "hash": "ce6541399827ce8c900052b848b99130e347d8ed",

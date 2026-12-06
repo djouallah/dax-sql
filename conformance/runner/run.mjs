@@ -21,7 +21,7 @@ import { mkdtempSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { loadQueries, loadGoldens, modelDir } from '../tools/suite.mjs';
-import { sameRows, ordered, digestRows } from '../tools/rows.mjs';
+import { sameRows, ordered, digestRows, explainRows } from '../tools/rows.mjs';
 
 const args = process.argv.slice(2);
 const opt = name => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined; };
@@ -136,25 +136,30 @@ for (let rest = queries; rest.length;) {
 
 function outcome(q) {
   const g = golden(q), a = answers.get(q.key) ?? { error: 'no answer from the adapter' };
-  const no = detail => ({ match: false, detail });
+  // kind: differs (an answer, not Power BI's), error (no answer: the engine or the runner says why)
+  // or timeout (for site-results.mjs, the site's Engines tab).
+  const no = (detail, kind = 'error') => ({ match: false, detail, kind: kind === 'error' && /^(ETIMEOUT: )?timeout/i.test(detail) ? 'timeout' : kind });
+  // A wrong answer: what differs in words on the first line, the rows themselves after it.
+  const differs = (prefix, got, want) => no(`${prefix}${explainRows(got, want.rows, want.columns, ordered(q.dax))}\n    got ${JSON.stringify(got).slice(0, 400)}\n    want ${JSON.stringify(want.rows).slice(0, 400)}`, 'differs');
   if (!g || g.hash !== q.hash) return no(`no Power BI answer for this version of the query yet (engine: ${a.error ?? `${a.rows?.length} rows`})`);
   if (g.error) {
     if (q.expect !== 'error') return no(`Power BI rejects the query, which does not say expect: error: ${g.error}`);
-    return a.error ? { match: true } : no(`rows where Power BI raises: ${g.error}`);
+    return a.error ? { match: true } : no(`rows where Power BI raises: ${g.error}`, 'differs');
   }
   if (a.error) return no(a.error);
   // Several EVALUATEs: each result Power BI's, in order.
   if (g.results) {
-    if (!Array.isArray(a.results) || a.results.length !== g.results.length) return no(`${g.results.length} results (one for each EVALUATE), got ${a.results?.length ?? 1}`);
+    if (!Array.isArray(a.results) || a.results.length !== g.results.length) return no(`${g.results.length} results (one for each EVALUATE), got ${a.results?.length ?? 1}`, 'differs');
     for (let i = 0; i < g.results.length; i++) {
       const x = a.results[i], w = g.results[i];
       if (!Array.isArray(x.rows) || x.columns?.length !== w.columns.length) return no(`result ${i + 1}: the answer does not have the shape of the table`);
       if (w.digest) {
         const d = x.digested ?? digestOf(x.rows, w.columns.length, q);
-        if (d.n !== w.n || d.digest !== w.digest) return no(`result ${i + 1}: ${d.n} rows, not Power BI's ${w.n} (their hash)`);
+        if (d.n !== w.n) return no(`result ${i + 1}: Power BI has ${w.n} rows, the engine ${d.n}`, 'differs');
+        if (d.digest !== w.digest) return no(`result ${i + 1}: ${d.n} rows, not Power BI's (their hash)`, 'differs');
         continue;
       }
-      if (!sameRows(x.rows, w.rows, ordered(q.dax))) return no(`result ${i + 1}: got ${JSON.stringify(x.rows).slice(0, 300)}\n    want ${JSON.stringify(w.rows).slice(0, 300)}`);
+      if (!sameRows(x.rows, w.rows, ordered(q.dax))) return differs(`result ${i + 1}: `, x.rows, w);
     }
     return { match: true };
   }
@@ -163,16 +168,16 @@ function outcome(q) {
   // Power BI's answer kept as its count of rows and their hash (tools/rows.mjs digestRows).
   if (g.digest) {
     const d = a.digested ?? digestOf(a.rows, g.columns.length, q);
-    if (d.n !== g.n) return no(`${d.n} rows, Power BI ${g.n}`);
-    return d.digest === g.digest ? { match: true } : no(`${g.n} rows, not Power BI's (their hash)`);
+    if (d.n !== g.n) return no(`Power BI has ${g.n} rows, the engine ${d.n}`, 'differs');
+    return d.digest === g.digest ? { match: true } : no(`${g.n} rows, not Power BI's (their hash)`, 'differs');
   }
   if (sameRows(a.rows, g.rows, ordered(q.dax))) return { match: true };
-  return no(`got ${JSON.stringify(a.rows).slice(0, 400)}\n    want ${JSON.stringify(g.rows).slice(0, 400)}`);
+  return differs('', a.rows, g);
 }
 
 const report = queries.map(q => {
   const o = outcome(q);
-  return { id: q.key, outcome: o.match ? 'match' : 'notMatch', detail: o.detail ?? null };
+  return { id: q.key, outcome: o.match ? 'match' : 'notMatch', detail: o.detail ?? null, ...(o.match ? {} : { kind: o.kind }) };
 });
 const notMatch = report.filter(q => q.outcome === 'notMatch');
 for (const q of notMatch) console.log(`NOT MATCH ${q.id}: ${q.detail}`);

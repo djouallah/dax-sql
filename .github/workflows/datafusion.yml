@@ -76,7 +76,7 @@ jobs:
             out.push("### DataFusion", "", "| match | not match |", "|---|---|", `| ${t.match} | ${t.notMatch} |`, "");
             const groups = {};
             for (const q of r.queries.filter(q => q.outcome !== "match")) {
-              const k = `${String(q.detail ?? "").split("\n")[0].replace(/\d+/g, "N").replace(/got .*/, "got …").slice(0, 160)}`;
+              const k = q.kind === "differs" ? "a different answer" : `${String(q.detail ?? "").split("\n")[0].replace(/\d+/g, "N").replace(/got .*/, "got …").slice(0, 160)}`;
               groups[k] = (groups[k] ?? 0) + 1;
             }
             out.push("| queries | why |", "|---|---|", ...Object.entries(groups).sort((a, b) => b[1] - a[1]).slice(0, 40).map(([k, n]) => `| ${n} | ${k.replace(/\|/g, "\\|")} |`), "");

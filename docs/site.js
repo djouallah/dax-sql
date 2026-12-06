@@ -112,7 +112,7 @@ function engDetail(i) {
     $('#eng-detail').innerHTML = `<h4>${esc(e.engine)}</h4><p class="sub">Every one of the ${e.queries} queries matches Power BI's answer.</p>`;
     return;
   }
-  const item = m => `<li><span class="chip differs"><i>≠</i>${m.timeout ? 'timeout' : 'does not work'}</span> <code>${esc(m.id)}</code>${m.detail ? `<span class="why">${esc(m.detail)}</span>` : ''}</li>`;
+  const item = m => `<li><span class="chip differs"><i>≠</i>${m.timeout ? 'timeout' : m.kind === 'differs' ? 'different answer' : m.kind === 'error' ? 'error' : 'does not work'}</span> <code>${esc(m.id)}</code>${m.detail ? `<span class="why">${esc(m.detail)}</span>` : ''}</li>`;
   $('#eng-detail').innerHTML = `<h4>${esc(e.engine)}: the ${e.misses.length} queries that do not match Power BI's answer</h4><ul>${e.misses.map(item).join('')}</ul>`;
 }
 addEventListener('hashchange', () => { show(); scrollTo({ top: 0 }); });

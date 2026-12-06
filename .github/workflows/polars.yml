@@ -137,7 +137,8 @@ jobs:
               try { tm = JSON.parse(fs.readFileSync(`${dir}/${tim}`, "utf8")); } catch {}
               const lateral = new Set(tm.filter(x => x.lateral).map(x => x.id));
               out.push(`### Polars, ${label} plan`, "", "| match | not match |", "|---|---|", `| ${t.match} | ${t.notMatch} |`, "");
-              const errs = r.queries.filter(q => q.outcome !== "match" && !/^got /.test(q.detail ?? ""));
+              const wrong = q => (q.kind ? q.kind === "differs" : /^got /.test(q.detail ?? ""));
+              const errs = r.queries.filter(q => q.outcome !== "match" && !wrong(q));
               if (lateral.size) out.push(`**SQL with a LATERAL:** ${lateral.size} queries; ${errs.filter(q => lateral.has(q.id)).length} of the errors.`, "");
               const groups = new Map();
               for (const q of errs) {
@@ -146,7 +147,7 @@ jobs:
                 g.n++; groups.set(k, g);
               }
               out.push("| errors | kind | e.g. |", "|---|---|---|", ...[...groups].sort((a, b) => b[1].n - a[1].n).slice(0, 40).map(([k, g]) => `| ${g.n} | ${k.replace(/\|/g, "\|")} | ${g.ex} |`), "");
-              const fails = r.queries.filter(q => /^got /.test(q.detail ?? "")).map(q => q.id);
+              const fails = r.queries.filter(q => q.outcome !== "match" && wrong(q)).map(q => q.id);
               out.push(`**Different answers (${fails.length}):** ${fails.slice(0, 40).join(", ")}`, "");
               if (tm.length) out.push(`**Time:** ${tm.length} queries, ${(tm.reduce((a, x) => a + x.ms, 0) / 1000).toFixed(1)} s added up; the slowest: ${tm.slice(0, 8).map(x => `${x.id} ${(x.ms / 1000).toFixed(1)} s`).join(", ")}`, "");
             }

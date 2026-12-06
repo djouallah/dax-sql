@@ -28,7 +28,7 @@ for (const e of ENGINES) {
   if (!r) continue;
   // (A report from before the runner scored match or not match: its other outcomes are not matches.)
   const misses = r.queries.filter(q => q.outcome !== 'match')
-    .map(q => ({ id: q.id, detail: String(q.detail ?? '').split('\n')[0].slice(0, 300), timeout: timedOut(String(q.detail ?? '')) }));
+    .map(q => ({ id: q.id, kind: q.kind ?? null, detail: String(q.detail ?? '').split('\n')[0].slice(0, 400), timeout: q.kind ? q.kind === 'timeout' : timedOut(String(q.detail ?? '')) }));
   rows.push({ engine: e.engine, version: e.version, path: e.path, queries: r.queries.length, match: r.queries.length - misses.length, notMatch: misses.length, timeout: misses.filter(m => m.timeout).length, misses });
 }
 // One line per engine for the README's badges (shields.io reads a path, not a filter).

@@ -32,3 +32,49 @@ export const digestKeys = (keys, ordered) => {
 };
 export const digestRows = (rows, ordered) => digestKeys(rows.map(rowKey), ordered);
 export const ordered = dax => /\bORDER\s+BY\b/i.test(dax.replace(/\/\/.*$/gm, ''));
+
+// What differs between an answer and Power BI's, in words, for a reader who sees only this line
+// (the site's Engines tab): the rows both have are set aside, each of Power BI's rows left is paired
+// with the engine's row that shares most cells, and a pair is told by its first differing column.
+const IEEE = new Set(['Infinity', '-Infinity', 'NaN']);
+const kindOf = v => (v === null ? 'blank' : typeof v === 'number' || IEEE.has(v) ? 'number' : typeof v === 'boolean' ? 'true/false' : 'text');
+const show = (v, typed) => {
+  const s = v === null ? 'blank' : IEEE.has(v) ? v : typeof v === 'string' ? JSON.stringify(v.length > 40 ? `${v.slice(0, 40)}…` : v) : String(v);
+  return typed && v !== null ? `${s} (${kindOf(v)})` : s;
+};
+const label = c => String(c ?? '').replace(/^\[(.*)\]$/, '$1');
+const cells = (row, cols, keep) => row.map((v, j) => (keep(j) ? `${label(cols[j])} = ${show(v)}` : null)).filter(Boolean).slice(0, 3).join(', ');
+export const explainRows = (got, want, columns = [], ordered = false) => {
+  const cols = want[0]?.map((_, j) => columns[j] ?? `column ${j + 1}`) ?? columns;
+  const same = (a, b) => a.length === b.length && a.every((v, j) => close(v, b[j]));
+  let g = got.slice(), w = want.slice();
+  const pairs = [];
+  if (ordered && got.length === want.length) {
+    for (let i = 0; i < w.length; i++) if (!same(g[i], w[i])) pairs.push([w[i], g[i], i]);
+    g = []; w = [];
+  } else {
+    w = w.filter(r => { const i = g.findIndex(x => same(x, r)); if (i < 0) return true; g.splice(i, 1); return false; });
+    w = w.filter(r => {
+      let best = -1, n = 0;
+      g.forEach((x, i) => { const k = x.filter((v, j) => close(v, r[j])).length; if (k > n) { n = k; best = i; } });
+      if (best < 0 || (r.length > 1 && n === 0)) return true;
+      pairs.push([r, g[best]]); g.splice(best, 1); return false;
+    });
+  }
+  // A pair: named by the cells both rows agree on (the row of a one-row answer needs no name), then
+  // each cell that differs.
+  const says = [];
+  for (const [r, x, i] of pairs) {
+    const differ = r.map((v, j) => !close(v, x[j]));
+    const name = want.length > 1 ? cells(r, cols, j => !differ[j]) || (i != null ? `row ${i + 1}` : '') : '';
+    for (let j = 0; j < r.length; j++) {
+      if (!differ[j]) continue;
+      const typed = r[j] !== null && x[j] !== null && kindOf(r[j]) !== kindOf(x[j]);
+      says.push(`${label(cols[j])}${name ? ` (${name})` : ''}: Power BI ${show(r[j], typed)}, engine ${show(x[j], typed)}`);
+    }
+  }
+  for (const r of w) says.push(`a row Power BI has, the engine not: ${cells(r, cols, () => true)}`);
+  for (const x of g) says.push(`a row the engine has, Power BI not: ${cells(x, cols, () => true)}`);
+  const head = got.length !== want.length ? `Power BI has ${want.length} rows, the engine ${got.length}. ` : '';
+  return `${head}${says.slice(0, 3).join('; ')}${says.length > 3 ? `; and ${says.length - 3} more` : ''}.`;
+};

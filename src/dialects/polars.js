@@ -17,7 +17,9 @@ import { PostgresDialect } from './postgres.js';
 import { generalNumber } from './postgres-format.js';
 import { POLARS_MATH, polarsMath } from './polars-math.js';
 import { textKey, textMinMax } from './text-key.js';
-import { financialSQL, INLINE_FINANCIAL } from './duckdb-financial.js';
+import { financialSQL, INLINE_FINANCIAL, DATED_FINANCIAL, POLARS_DATES } from './duckdb-financial.js';
+
+const FINANCIAL = new Set([...INLINE_FINANCIAL, ...DATED_FINANCIAL]);
 
 // A whole number (64 bits: Polars computes a CASE's branches no row takes too).
 const int = v => `CAST(round(CAST(${v} AS NUMERIC)) AS BIGINT)`;
@@ -37,9 +39,15 @@ const months = (x, k) => (k === 0 ? x : `(${x} ${k > 0 ? '+' : '-'} INTERVAL '${
 export class PolarsDialect extends PostgresDialect {
   name = 'polars';
   // DAX's functions the plan writes from its common operators (functions/statistical.js).
-  daxFns = new Set(['GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX', 'FORMAT LOCALE', ...POLARS_MATH]);
-  // The financial functions of closed forms (duckdb-financial.js, inlined: no LATERAL).
-  financialFns = INLINE_FINANCIAL;
+  daxFns = new Set(['GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX', 'FORMAT LOCALE', 'NETWORKDAYS', 'RAND', 'RANDBETWEEN', ...POLARS_MATH]);
+  // The financial functions of closed forms (duckdb-financial.js, inlined: no LATERAL), their dates
+  // in Polars' arithmetic. Those of a list or a loop are not yet: their DuckDB forms use list_sum,
+  // list_reduce, list_position and struct_pack, which Polars main lacks (its array_transform /
+  // array_filter lambdas and WITH RECURSIVE are there; a port is to come, the gaps filed).
+  financialFns = FINANCIAL;
+  // An inner join's condition that holds a subquery in a WHERE: Polars refuses it in ON
+  // ("subqueries are not currently supported in the JOIN ... ON clause": pola-rs/polars#JOINON).
+  subqueryInOn = false;
   // Text as Power BI compares it equal (whatever the case of an ASCII letter, but é is no É): a key
   // equal for two texts exactly then, Polars having no TRANSLATE: the text upper, and its letters
   // past ASCII as they are (UPPER raises those too). A constant's computed here.
@@ -90,6 +98,10 @@ export class PolarsDialect extends PostgresDialect {
     }
     return super.cast(sql, t);
   }
+  // A double negated as times -1: Polars' -x of 0.0 is 0.0, not -0.0 (pola-rs/polars#NEGZERO;
+  // Power BI: -0.0 & "" is "-0", 1 / -0.0 is -Infinity).
+  neg(sql, t) { return t === 'double' ? `(${sql} * -1)` : `(-${sql})`; }
+  literal(v, t) { return Object.is(v, -0) && t === 'double' ? '(CAST(0 AS DOUBLE PRECISION) * -1)' : super.literal(v, t); }
   datetime(v) { return /\d:\d/.test(v) ? `TIMESTAMP ${this.str(v)}` : `TIMESTAMP ${this.str(`${v} 00:00:00`)}`; }
   blankOf(t) { return t === 'datetime' || t === 'date' ? "TIMESTAMP '1899-12-30 00:00:00'" : super.blankOf(t); }
   // generate_series as a table (its scalar form is a list); dates by a step of n days
@@ -117,8 +129,31 @@ export class PolarsDialect extends PostgresDialect {
   // double's: RANKX of costs that tie in Power BI, edges fuzz3-0118).
   result(sql, op, t) { return op === 'div' && t === 'decimal' ? `CAST(${sql} AS DECIMAL(19,4))` : sql; }
 
+  // NETWORKDAYS(start, end[, weekend[, holidays]]), as duckdb-math.js counts: whole weeks, then the
+  // days left (7 at most) one by one; the holidays counted by the plan (holiday_workday: whether
+  // one is a workday between them). A day is its number since 1970 (Thursday), its ISO weekday
+  // from that.
+  networkdays(name, [x, y, z, h]) {
+    const day = v => `CAST(CAST(COALESCE(${v}, ${this.blankOf('date')}) AS DATE) AS BIGINT)`;
+    const w = z ? int(z) : '1';
+    const iso = n => `((((${n}) % 7) + 10) % 7 + 1)`;
+    const bad = `NOT (${w} BETWEEN 1 AND 7 OR ${w} BETWEEN 11 AND 17)`;
+    const work = n => `CASE WHEN ${w} BETWEEN 1 AND 7 THEN CASE WHEN (${iso(n)} + 8 - ${w}) % 7 NOT IN (0, 6) THEN 1 ELSE 0 END
+      WHEN ${w} BETWEEN 11 AND 17 THEN CASE WHEN ${iso(n)} % 7 <> ${w} - 11 THEN 1 ELSE 0 END ELSE ${this.err("'DAX: invalid weekend code'", 'int', bad)} END`;
+    const s = day(x), e = day(y), lo = `LEAST(${s}, ${e})`;
+    if (name === 'dax_holiday_workday') return `(${day(h)} BETWEEN ${lo} AND GREATEST(${s}, ${e}) AND ${work(day(h))} = 1)`;
+    const days = `(ABS(${e} - ${s}) + 1)`;
+    const week = `CASE WHEN ${w} BETWEEN 1 AND 7 THEN 5 WHEN ${w} BETWEEN 11 AND 17 THEN 6 ELSE ${this.err("'DAX: invalid weekend code'", 'int', bad)} END`;
+    const rem = Array.from({ length: 7 }, (_, i) => `CASE WHEN ${i} < ${days} % 7 THEN ${work(`${lo} + ${i}`)} ELSE 0 END`).join(' + ');
+    return `CASE WHEN ${x} IS NULL AND ${y} IS NULL THEN NULL ELSE CAST(CASE WHEN ${s} > ${e} THEN -1 ELSE 1 END * (DIV(${days}, 7) * (${week}) + ${rem} - COALESCE(${h ?? '0'}, 0)) AS BIGINT) END`;
+  }
+
   fn(name, a, nodes = []) {
-    if (name.startsWith('dax_')) { const m = polarsMath(name, a) ?? financialSQL(name, a, nodes, { inline: true }); if (m != null) return m; }
+    if (name.startsWith('dax_')) { const m = polarsMath(name, a) ?? financialSQL(name, a, nodes, { inline: true, fns: FINANCIAL, dates: POLARS_DATES }); if (m != null) return m; }
+    if (name === 'dax_rand') return 'random()';
+    // (Its bounds whole numbers already: the plan's CEILING and FLOOR.)
+    if (name === 'dax_randbetween') return `CAST(floor(random() * (${a[1]} - ${a[0]} + 1)) + ${a[0]} AS BIGINT)`;
+    if (name === 'dax_networkdays' || name === 'dax_holiday_workday') return this.networkdays(name, a);
     if (name === 'divide') return super.fn(name, [a[0], `CAST(${a[1]} AS DOUBLE PRECISION)`, ...a.slice(2)], nodes);
     // TRIM of spaces alone (Polars' TRIM takes a tab, U+3000 too), runs of them inside one; LEN in
     // UTF-16 units, as DAX counts (a character past U+FFFF is two).

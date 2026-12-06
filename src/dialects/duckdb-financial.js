@@ -12,6 +12,24 @@ const checked = (name, valid, expr) => `CASE WHEN ${valid} THEN ${expr} ELSE ${[
   ? `error('${name}: invalid financial arguments')` : NAN} END`;
 const NAN = "'NaN'::DOUBLE";
 
+// The date arithmetic, as the engine writes it (financialSQL's o.dates): DuckDB's, or Polars'
+// (a date less a date is a duration there, no to_months, no //, no date_diff of months).
+const DUCK_DATES = {
+  sub: (a, b) => `${a}-${b}`, year: 'INTERVAL 1 YEAR', months: n => `to_months(${n})`,
+  monthsBetween: (a, b) => `date_diff('month',${a},${b})`, idiv: (a, b) => `${a}//${b}`, days: n => n,
+  feb29: y => `make_date(${y},2,29)`,
+};
+export const POLARS_DATES = {
+  sub: (a, b) => `(CAST(CAST(${a} AS DATE) AS BIGINT)-CAST(CAST(${b} AS DATE) AS BIGINT))`, year: "INTERVAL '1 year'",
+  months: n => `((${n})*INTERVAL '1 month')`,
+  monthsBetween: (a, b) => `((year(${b})-year(${a}))*12+month(${b})-month(${a}))`, idiv: (a, b) => `DIV(${a},${b})`,
+  days: n => `${n}*INTERVAL '1 day'`,
+  // (The day before March 1: a guard before it is no guard to Polars, which computes
+  // make_date(2007,2,29) for the rows it excludes too, and fails: pola-rs/polars#31178.)
+  feb29: y => `(make_date(${y},3,1)-INTERVAL '1 day')`,
+};
+let D = DUCK_DATES;
+
 // Each stage can refer to the columns named by its predecessor. In particular, expensive
 // input expressions (and expressions reading an outer row) appear only once.
 function bind(inputs, stages, body, inline = false) {
@@ -44,6 +62,9 @@ function inlined(inputs, stages, body) {
   for (const s of [...inputs, ...stages]) put(s);
   return `(${expand(body)})`;
 }
+// The functions of no list and no recursion whose dates Polars computes too (POLARS_DATES).
+export const DATED_FINANCIAL = new Set(['DISC', 'INTRATE', 'RECEIVED', 'PRICEDISC', 'YIELDDISC', 'TBILLPRICE', 'TBILLYIELD', 'TBILLEQ',
+  'ACCRINTM', 'COUPDAYS', 'COUPDAYBS', 'COUPDAYSNC', 'COUPNCD', 'COUPPCD', 'COUPNUM', 'AMORLINC', 'PRICEMAT', 'YIELDMAT']);
 export const INLINE_FINANCIAL = new Set(['PMT', 'PV', 'FV', 'IPMT', 'PPMT', 'CUMIPMT', 'CUMPRINC', 'NPER', 'ISPMT', 'EFFECT', 'NOMINAL', 'RRI', 'PDURATION',
   'SLN', 'SYD', 'DB', 'DDB', 'DOLLARDE', 'DOLLARFR']);
 
@@ -143,14 +164,14 @@ function days30(a, b) {
     THEN least(day(${b}),30)-least(day(${a}),30)
     ELSE (CASE WHEN ${us2} THEN 30 ELSE day(${b}) END)-(CASE WHEN ${us1} THEN 30 ELSE day(${a}) END) END)`;
 }
-const days = (a, b) => `(CASE WHEN basis IN (0,4) THEN ${days30(a, b)} ELSE ${b}-${a} END)`;
+const days = (a, b) => `(CASE WHEN basis IN (0,4) THEN ${days30(a, b)} ELSE ${D.sub(b, a)} END)`;
 function yearFraction(dt = 'dt', mat = 'mat') {
   // Actual/actual: up to a year use the leap-day rule; over a year use the average
   // length of the calendar years touched (including the year of maturity).
   const leap = d => `day(last_day(make_date(year(${d}),2,1)))=29`;
   return `(${days(dt, mat)}/(CASE WHEN basis IN (0,2,4) THEN 360 WHEN basis=3 THEN 365
-    WHEN ${mat} > ${dt} + INTERVAL 1 YEAR THEN
-      (make_date(year(${mat})+1,1,1)-make_date(year(${dt}),1,1))/(year(${mat})-year(${dt})+1)
+    WHEN ${mat} > ${dt} + ${D.year} THEN
+      (${D.sub(`make_date(year(${mat})+1,1,1)`, `make_date(year(${dt}),1,1)`)})/(year(${mat})-year(${dt})+1)
     WHEN (year(${dt})=year(${mat}) AND ${leap(dt)}) OR (${leap(dt)} AND month(${dt})<=2)
       OR (${leap(mat)} AND ${mat}>=last_day(make_date(year(${mat}),2,1))) THEN 366 ELSE 365 END))`;
 }
@@ -168,8 +189,8 @@ function security(name, stage) {
       if (name === 'ACCRINTM') return ck('coupon>0 AND par>0', 'coupon*par*yf');
       return ck('price>0 AND redeem>0', '(redeem-price)/price/yf');
     case 'TBILLPRICE': case 'TBILLYIELD': case 'TBILLEQ': {
-      const v = 'mat>dt AND mat<=dt+INTERVAL 1 YEAR';
-      stage('mat-dt AS d');
+      const v = `mat>dt AND mat<=dt+${D.year}`;
+      stage(`${D.sub('mat', 'dt')} AS d`);
       if (name === 'TBILLYIELD') return checked(name, `${v} AND price>0`, '(100-price)/price*360/d');
       if (name === 'TBILLPRICE') return checked(name, `${v} AND disc>0`, '100*(1-disc*d/360)');
       stage('1-disc*d/360 AS pr, CASE WHEN d=366 THEN 366 ELSE 365 END AS yr');
@@ -189,16 +210,16 @@ function bonds(name, stage) {
   const ck = (expr, cond = 'TRUE') => checked(name, `${valid} AND ${cond}`, expr);
   stage(`CAST(12/nullif(freq,0) AS INTEGER) AS months_step`);
   // Anchor every coupon directly to maturity, preserving end-of-month schedules.
-  const couponDate = n => `(CASE WHEN mat=last_day(mat) THEN last_day(mat-to_months(CAST((${n})*months_step AS INTEGER)))
-    ELSE CAST(mat-to_months(CAST((${n})*months_step AS INTEGER)) AS DATE) END)`;
-  stage(`date_diff('month',dt,mat)//nullif(months_step,0) AS approx`);
+  const couponDate = n => `(CASE WHEN mat=last_day(mat) THEN last_day(mat-${D.months(`CAST((${n})*months_step AS INTEGER)`)})
+    ELSE CAST(mat-${D.months(`CAST((${n})*months_step AS INTEGER)`)} AS DATE) END)`;
+  stage(`${D.idiv(D.monthsBetween('dt', 'mat'), 'nullif(months_step,0)')} AS approx`);
   stage(`approx+CASE WHEN ${couponDate('approx')}>dt THEN 1 ELSE 0 END AS nc`);
   if (name === 'COUPNUM') return ck('nc');
   stage(`${couponDate('nc')} AS prevdt, ${couponDate('nc-1')} AS nextdt`);
   if (name === 'COUPPCD' || name === 'COUPNCD') return ck(name === 'COUPPCD' ? 'prevdt' : 'nextdt');
-  stage(`CASE WHEN basis=1 THEN nextdt-prevdt WHEN basis=3 THEN 365/freq ELSE 360/freq END AS period_days,
+  stage(`CASE WHEN basis=1 THEN ${D.sub('nextdt', 'prevdt')} WHEN basis=3 THEN 365/freq ELSE 360/freq END AS period_days,
     ${days('prevdt', 'dt')} AS elapsed`);
-  stage('CASE WHEN basis IN (0,4) THEN period_days-elapsed ELSE nextdt-dt END AS left_days');
+  stage(`CASE WHEN basis IN (0,4) THEN period_days-elapsed ELSE ${D.sub('nextdt', 'dt')} END AS left_days`);
   if (name === 'COUPDAYS') return ck('period_days');
   if (name === 'COUPDAYBS') return ck('elapsed');
   if (name === 'COUPDAYSNC') return ck('left_days');
@@ -218,8 +239,8 @@ function bonds(name, stage) {
 
 // A coupon date k periods of months_step months from an anchor coupon (k < 0 before it); an
 // anchor at the end of a month keeps its schedule at the ends of months.
-const shifted = (anchor, k) => `(CASE WHEN ${anchor}=last_day(${anchor}) THEN last_day(CAST(${anchor}+to_months(CAST((${k})*months_step AS INTEGER)) AS DATE))
-  ELSE CAST(${anchor}+to_months(CAST((${k})*months_step AS INTEGER)) AS DATE) END)`;
+const shifted = (anchor, k) => `(CASE WHEN ${anchor}=last_day(${anchor}) THEN last_day(CAST(${anchor}+${D.months(`CAST((${k})*months_step AS INTEGER)`)} AS DATE))
+  ELSE CAST(${anchor}+${D.months(`CAST((${k})*months_step AS INTEGER)`)} AS DATE) END)`;
 // A coupon period's normal length in days, of its start a and end b.
 const normal = (a, b) => `(CASE WHEN basis=1 THEN (${b})-(${a}) WHEN basis=3 THEN 365/freq ELSE 360/freq END)`;
 // The coupon periods [a, b] around an anchor coupon, from k0 to k1 periods from it.
@@ -228,7 +249,7 @@ const periods = (anchor, k0, k1) => `list_transform(range(CAST(${k0} AS BIGINT),
 // The days of [lo, hi] (none when hi is not after lo).
 const span = (lo, hi) => `(CASE WHEN ${hi}>${lo} THEN ${days(lo, hi)} ELSE 0 END)`;
 // The periods from the anchor to the one holding d (a whole number, either side).
-const reach = (anchor, d) => `CAST(floor(date_diff('month',${anchor},${d})/months_step) AS BIGINT)`;
+const reach = (anchor, d) => `CAST(floor(${D.monthsBetween(anchor, d)}/months_step) AS BIGINT)`;
 const validBond = 'basis IN (0,1,2,3,4) AND freq IN (1,2,4)';
 
 function interestAndOdd(name, stage) {
@@ -237,12 +258,12 @@ function interestAndOdd(name, stage) {
       // Actual/actual: the days over YEARFRAC's year from issue to settlement: within one year,
       // 366 when it holds a February 29, else 365; past one, its years' average (Power BI:
       // adv-fn-pricemat, adv-fn-pricemat-yieldmat-basis1-years).
-      const days = y => `(make_date(${y}+1,1,1)-make_date(${y},1,1))`;
-      const feb29 = y => `(${days(y)}=366 AND make_date(${y},2,29) BETWEEN issue AND dt)`;
+      const days = y => `(${D.sub(`make_date(${y}+1,1,1)`, `make_date(${y},1,1)`)})`;
+      const feb29 = y => `(${days(y)}=366 AND ${D.feb29(y)} BETWEEN issue AND dt)`;
       const year = `(CASE WHEN year(issue)=year(dt) THEN ${days('year(issue)')}
-        WHEN dt<=issue+INTERVAL 1 YEAR THEN CASE WHEN ${feb29('year(issue)')} OR ${feb29('year(dt)')} THEN 366 ELSE 365 END
-        ELSE (make_date(year(dt)+1,1,1)-make_date(year(issue),1,1))/(year(dt)-year(issue)+1) END)`;
-      const frac = (a, b) => `(CASE WHEN basis=1 THEN (${b}-${a})/${year}
+        WHEN dt<=issue+${D.year} THEN CASE WHEN ${feb29('year(issue)')} OR ${feb29('year(dt)')} THEN 366 ELSE 365 END
+        ELSE (${D.sub('make_date(year(dt)+1,1,1)', 'make_date(year(issue),1,1)')})/(year(dt)-year(issue)+1) END)`;
+      const frac = (a, b) => `(CASE WHEN basis=1 THEN (${D.sub(b, a)})/${year}
         ELSE ${yearFraction(a, b)} END)`;
       stage(`${frac('issue', 'mat')} AS fim, ${frac('issue', 'dt')} AS fis, ${frac('dt', 'mat')} AS fsm`);
       const valid = 'mat>dt AND dt>=issue AND basis IN (0,1,2,3,4) AND rate>=0';
@@ -362,15 +383,21 @@ function xirrBisect() {
 
 function dateArg(sql, t) {
   return ['int', 'decimal', 'double'].includes(t)
-    ? `(DATE '1899-12-30' + CAST(trunc(${sql}) AS INTEGER))` : `CAST(${sql} AS DATE)`;
+    ? `(DATE '1899-12-30' + ${D.days(`CAST(trunc(${sql}) AS INTEGER)`)})` : `CAST(${sql} AS DATE)`;
 }
 
-// o.inline: each stage's names in place (inlined), the functions of INLINE_FINANCIAL alone.
+// o.inline: each stage's names in place (inlined), the functions of o.fns alone (else
+// INLINE_FINANCIAL); o.dates: the engine's date arithmetic (POLARS_DATES), else DuckDB's.
 export function financialSQL(fn, args, nodes = [], o = {}) {
+  const saved = D;
+  D = o.dates ?? DUCK_DATES;
+  try { return financial(fn, args, nodes, o); } finally { D = saved; }
+}
+function financial(fn, args, nodes, o) {
   if (fn === 'dax_cashflow') return `CAST(to_json(struct_pack(amount := CAST(${args[0]} AS DOUBLE), dt := ${dateArg(args[1], nodes[1]?.t)})) AS VARCHAR)`;
   if (!fn.startsWith('dax_')) return;
   const name = fn.slice(4).toUpperCase(), spec = financialArgs[name];
-  if (!spec || (o.inline && !INLINE_FINANCIAL.has(name))) return;
+  if (!spec || (o.inline && !(o.fns ?? INLINE_FINANCIAL).has(name))) return;
   if (name === 'XNPV' || name === 'XIRR') return cashflows(name, args);
   const ids = spec.split(' ').map(s => s.split('=')[0]);
   const inputs = args.map((sql, i) => `${financialDates.has(ids[i]) ? dateArg(sql, nodes[i]?.t) : `CAST(${sql} AS DOUBLE)`} AS ${ids[i]}`);

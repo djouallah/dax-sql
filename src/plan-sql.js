@@ -259,6 +259,9 @@ export class PlanSql {
           } finally { this.sideLift = saved; }
         };
         const l = side(x.left, 'l'), rt = side(x.right, 'r');
+        // An engine that takes no subquery in a join's ON (dialect subqueryInOn false): an inner
+        // join's condition, the same rows in a WHERE over both sides.
+        if (cond !== null && x.kind !== 'left' && this.d.subqueryInOn === false && /\bSELECT\b/.test(cond)) return { from: `${l} CROSS JOIN ${rt}`, where: [cond] };
         return { from: cond === null ? `${l} CROSS JOIN ${rt}` : `${l} ${x.kind === 'left' ? 'LEFT JOIN' : 'JOIN'} ${rt} ON ${cond}`, where: [] };
       }
       if (x.k === 'select') {
@@ -573,7 +576,7 @@ export class PlanSql {
           const exact = A.slice(1).filter((_, i) => spaced(x.a[i + 1])).map(v => `${P[0]} = ${pad(v)}`);
           return `(${[...(rest.length ? [`${a} IN (${rest.join(', ')})`] : []), ...exact].join(' OR ')})`;
         },
-        add: () => `(${a} + ${b})`, sub: () => `(${a} - ${b})`, mul: () => `(${a} * ${b})`, div: () => this.d.div(a, b), neg: () => `(-${a})`,
+        add: () => `(${a} + ${b})`, sub: () => `(${a} - ${b})`, mul: () => `(${a} * ${b})`, div: () => this.d.div(a, b), neg: () => (this.d.neg ? this.d.neg(a, x.t) : `(-${a})`),
         coalesce: () => `COALESCE(${A.join(', ')})`, nullif: () => `NULLIF(${a}, ${b})`,
         cast: () => this.d.cast(a, x.to, x.a[0].t), concat: () => this.d.concat(a, b),
         call: () => this.call(x.name, A, x.a, x.t),

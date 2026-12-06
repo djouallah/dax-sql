@@ -53,7 +53,7 @@ export function generalNumber(x, t, polars = false) {
   const plain = polars ? `rtrim(rtrim(CAST(CAST(CASE WHEN ${ex} BETWEEN -4 AND 14 THEN dax_ge END AS DECIMAL(38,18)) AS TEXT), '0'), '.')` : `CAST(trim_scale(CAST(dax_ge AS NUMERIC)) AS TEXT)`;
   // For Polars the digits written where they are read, not bound in a derived table: in a scalar
   // subquery, a function call over an outer column inside a derived table finds no column
-  // (SELECT (SELECT g FROM (SELECT abs(a) AS g) AS b) FROM t; pola-rs/polars#AGGSUB, CONCATENATEX
+  // (SELECT (SELECT g FROM (SELECT abs(a) AS g) AS b) FROM t; pola-rs/polars#31372, CONCATENATEX
   // of numbers, fuzz3-0136).
   return (polars ? (n, v, body) => body.replaceAll(n, `(${v})`) : bind)('dax_ge', (polars ? e14Polars : e14)(x), `CASE WHEN dax_ge IS NULL THEN NULL WHEN ${ex} < -4 OR ${ex} >= 15 THEN ${sci}
     ELSE ${plain} END`);

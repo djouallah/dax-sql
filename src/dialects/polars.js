@@ -46,7 +46,7 @@ export class PolarsDialect extends PostgresDialect {
   // array_filter lambdas and WITH RECURSIVE are there; a port is to come, the gaps filed).
   financialFns = FINANCIAL;
   // An inner join's condition that holds a subquery in a WHERE: Polars refuses it in ON
-  // ("subqueries are not currently supported in the JOIN ... ON clause": pola-rs/polars#JOINON).
+  // ("subqueries are not currently supported in the JOIN ... ON clause": pola-rs/polars#31413).
   subqueryInOn = false;
   // Text as Power BI compares it equal (whatever the case of an ASCII letter, but é is no É): a key
   // equal for two texts exactly then, Polars having no TRANSLATE: the text upper, and its letters
@@ -98,7 +98,7 @@ export class PolarsDialect extends PostgresDialect {
     }
     return super.cast(sql, t);
   }
-  // A double negated as times -1: Polars' -x of 0.0 is 0.0, not -0.0 (pola-rs/polars#NEGZERO;
+  // A double negated as times -1: Polars' -x of 0.0 is 0.0, not -0.0 (pola-rs/polars#31412;
   // Power BI: -0.0 & "" is "-0", 1 / -0.0 is -Infinity).
   neg(sql, t) { return t === 'double' ? `(${sql} * -1)` : `(-${sql})`; }
   literal(v, t) { return Object.is(v, -0) && t === 'double' ? '(CAST(0 AS DOUBLE PRECISION) * -1)' : super.literal(v, t); }

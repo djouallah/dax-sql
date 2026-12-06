@@ -22,6 +22,9 @@ const DUCK_DATES = {
   map: (l, f, sep = ' ') => `list_transform(${l},${sep}lambda ${f})`, filter: (l, f) => `list_filter(${l}, lambda ${f})`,
   sum: (l, f) => `list_sum(list_transform(${l}, lambda ${f}))`, min: (l, f) => `list_min(list_transform(${l}, lambda ${f}))`,
   len: l => `len(${l})`, pair: (a, b) => `struct_pack(a := ${a}, b := ${b})`,
+  // A cash flow (dax_cashflow) as JSON, the table's joined by commas read back as a list.
+  flow: (amount, dt) => `CAST(to_json(struct_pack(amount := CAST(${amount} AS DOUBLE), dt := ${dt})) AS VARCHAR)`,
+  flows: f => `CAST('[' || ${f} || ']' AS JSON)::STRUCT(amount DOUBLE, dt DATE)[]`, year365: '365.0',
 };
 export const POLARS_DATES = {
   sub: (a, b) => `(CAST(CAST(${a} AS DATE) AS BIGINT)-CAST(CAST(${b} AS DATE) AS BIGINT))`, year: "INTERVAL '1 year'",
@@ -35,6 +38,11 @@ export const POLARS_DATES = {
   map: (l, f, sep = ' ') => `array_transform(${l},${sep}lambda ${f})`, filter: (l, f) => `array_filter(${l}, lambda ${f})`,
   sum: (l, f) => `array_sum(array_transform(${l}, lambda ${f}))`, min: (l, f) => `array_lower(array_transform(${l}, lambda ${f}))`,
   len: l => `cardinality(${l})`, pair: (a, b) => `{'a': ${a}, 'b': ${b}}`,
+  // (A cash flow as `amount|date`, its double's text exact: Polars SQL reads no JSON.)
+  flow: (amount, dt) => `(COALESCE(CAST(CAST(${amount} AS DOUBLE) AS TEXT), '') || '|' || COALESCE(CAST(${dt} AS TEXT), ''))`,
+  flows: f => `array_transform(string_to_array(${f}, ','), lambda f: {'amount': CAST(NULLIF(split_part(f, '|', 1), '') AS DOUBLE), 'dt': CAST(NULLIF(split_part(f, '|', 2), '') AS DATE)})`,
+  // (A whole number over 365.0 is a DECIMAL of 6 places there, 152 / 365.0 = 0.416438: pola-rs/polars#31418.)
+  year365: 'CAST(365 AS DOUBLE)',
 };
 let D = DUCK_DATES;
 
@@ -73,7 +81,7 @@ function inlined(inputs, stages, body) {
 // The functions of no recursion whose dates and lists Polars computes too (POLARS_DATES).
 export const DATED_FINANCIAL = new Set(['DISC', 'INTRATE', 'RECEIVED', 'PRICEDISC', 'YIELDDISC', 'TBILLPRICE', 'TBILLYIELD', 'TBILLEQ',
   'ACCRINTM', 'COUPDAYS', 'COUPDAYBS', 'COUPDAYSNC', 'COUPNCD', 'COUPPCD', 'COUPNUM', 'AMORLINC', 'PRICEMAT', 'YIELDMAT',
-  'VDB', 'PRICE', 'DURATION', 'MDURATION', 'ACCRINT', 'ODDFPRICE', 'ODDLPRICE', 'ODDLYIELD']);
+  'VDB', 'PRICE', 'DURATION', 'MDURATION', 'ACCRINT', 'ODDFPRICE', 'ODDLPRICE', 'ODDLYIELD', 'XNPV']);
 export const INLINE_FINANCIAL = new Set(['PMT', 'PV', 'FV', 'IPMT', 'PPMT', 'CUMIPMT', 'CUMPRINC', 'NPER', 'ISPMT', 'EFFECT', 'NOMINAL', 'RRI', 'PDURATION',
   'SLN', 'SYD', 'DB', 'DDB', 'DOLLARDE', 'DOLLARFR']);
 
@@ -356,13 +364,13 @@ function interestAndOdd(name, stage) {
   }
 }
 
-function cashflows(name, args) {
+function cashflows(name, args, inline) {
   const [flows, rate, alt] = args;
-  const val = z => sum('flows', `f.amount/pow(1+${z},(f.dt-first_dt)/365.0)`, 'f');
-  const inputs = [`CAST('[' || ${flows} || ']' AS JSON)::STRUCT(amount DOUBLE, dt DATE)[] AS flows`, `CAST(${rate} AS DOUBLE) AS rr`];
+  const val = z => sum('flows', `f.amount/pow(1+${z},(${D.sub('f.dt', 'first_dt')})/${D.year365})`, 'f');
+  const inputs = [`${D.flows(flows)} AS flows`, `CAST(${rate} AS DOUBLE) AS rr`];
   if (alt !== undefined) inputs.push(`CAST(${alt} AS DOUBLE) AS alternate`);
   const failure = alt === undefined ? NAN : 'alternate';
-  if (name === 'XNPV') return bind(inputs, ['list_min(list_transform(flows, lambda f: f.dt)) AS first_dt'], checked(name, 'rr > -1', val('rr')));
+  if (name === 'XNPV') return bind(inputs, [`${D.min('flows', 'f: f.dt')} AS first_dt`], checked(name, 'rr > -1', val('rr')), inline);
   return bind(inputs, ['list_min(list_transform(flows, lambda f: f.dt)) AS first_dt', ...xirrStages()], `CASE WHEN rr > -1
     AND list_min(list_transform(flows, lambda f: f.amount)) < 0 AND list_max(list_transform(flows, lambda f: f.amount)) > 0
     AND jb IS NOT NULL THEN ${xirrBisect()} ELSE ${failure} END`);
@@ -403,11 +411,11 @@ export function financialSQL(fn, args, nodes = [], o = {}) {
   try { return financial(fn, args, nodes, o); } finally { D = saved; }
 }
 function financial(fn, args, nodes, o) {
-  if (fn === 'dax_cashflow') return `CAST(to_json(struct_pack(amount := CAST(${args[0]} AS DOUBLE), dt := ${dateArg(args[1], nodes[1]?.t)})) AS VARCHAR)`;
+  if (fn === 'dax_cashflow') return D.flow(args[0], dateArg(args[1], nodes[1]?.t));
   if (!fn.startsWith('dax_')) return;
   const name = fn.slice(4).toUpperCase(), spec = financialArgs[name];
   if (!spec || (o.inline && !(o.fns ?? INLINE_FINANCIAL).has(name))) return;
-  if (name === 'XNPV' || name === 'XIRR') return cashflows(name, args);
+  if (name === 'XNPV' || name === 'XIRR') return cashflows(name, args, o.inline);
   const ids = spec.split(' ').map(s => s.split('=')[0]);
   const inputs = args.map((sql, i) => `${financialDates.has(ids[i]) ? dateArg(sql, nodes[i]?.t) : `CAST(${sql} AS DOUBLE)`} AS ${ids[i]}`);
   const stages = [], stage = s => stages.push(s);

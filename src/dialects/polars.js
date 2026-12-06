@@ -44,7 +44,7 @@ export class PolarsDialect extends PostgresDialect {
   // in Polars' arithmetic, their lists in its array_* lambdas. Those of a loop are not: a WITH
   // RECURSIVE reads no outer row in a subquery (pola-rs/polars#31415; RATE, YIELD, ODDFYIELD,
   // AMORDEGRC, XIRR), and XIRR needs array_reduce and array_position too (pola-rs/polars#31416).
-  // XNPV and XIRR read their cash flows as JSON, which Polars SQL does not parse.
+  // (XNPV's cash flows as `amount|date` text, not JSON: Polars SQL parses none.)
   financialFns = FINANCIAL;
   // An inner join's condition that holds a subquery in a WHERE: Polars refuses it in ON
   // ("subqueries are not currently supported in the JOIN ... ON clause": pola-rs/polars#31413).

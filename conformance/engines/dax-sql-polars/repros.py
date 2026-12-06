@@ -55,6 +55,7 @@ REPROS = [
     ("array_position (pola-rs/polars#31416)", "SELECT array_position([10, 20, 30], 20) AS p", "XIRR refused"),
     ("array_min (pola-rs/polars#31416)", "SELECT array_min([3, 1, 2]) AS lo", "array_lower"),
     ("array_reduce (pola-rs/polars#31416)", "SELECT array_reduce([1, 2, 3], lambda a, b: a + b) AS s", "XIRR refused"),
+    ("a whole number over a decimal literal (pola-rs/polars#31418)", "SELECT 152 / 365.0 AS x", "a DOUBLE 365 in XNPV"),
     ("WITH ... AS MATERIALIZED", "WITH x AS MATERIALIZED (SELECT a FROM t) SELECT * FROM x", "no MATERIALIZED"),
     ("ORDER BY inside SUM", "SELECT SUM(a ORDER BY a DESC) AS s FROM t", "SUM without ORDER BY"),
     ("error(msg)", "SELECT CASE WHEN a > 5 THEN error('boom') ELSE a END AS r FROM t", "none needed"),

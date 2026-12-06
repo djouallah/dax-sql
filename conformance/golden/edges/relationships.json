@@ -1771,6 +1771,141 @@
    ]
   ]
  },
+ "relationships-summarize-cluster-sparse-domain": {
+  "hash": "5ba5bb2260de02bf98743f42ecba4f2f93e94dcc",
+  "columns": [
+   "Customer[Segment]",
+   "[allsales]",
+   "[ndates]",
+   "[target]",
+   "[targetnomm]"
+  ],
+  "rows": [
+   [
+    "Wholesale",
+    134,
+    61,
+    null,
+    70
+   ],
+   [
+    "Retail",
+    276,
+    133,
+    32,
+    70
+   ],
+   [
+    "Online",
+    203,
+    90,
+    58,
+    70
+   ],
+   [
+    "",
+    45,
+    21,
+    null,
+    70
+   ],
+   [
+    null,
+    27,
+    13,
+    10,
+    56
+   ]
+  ]
+ },
+ "relationships-summarize-cluster-sparse-domain-oneway": {
+  "hash": "9df4e5c7bf57f9db8b2350454f20fb6d77211982",
+  "columns": [
+   "Customer[Segment]",
+   "[allsales]",
+   "[ndates]",
+   "[target]"
+  ],
+  "rows": [
+   [
+    "Wholesale",
+    134,
+    61,
+    null
+   ],
+   [
+    "Retail",
+    276,
+    133,
+    32
+   ],
+   [
+    "Online",
+    203,
+    90,
+    58
+   ],
+   [
+    "",
+    45,
+    21,
+    null
+   ],
+   [
+    null,
+    27,
+    13,
+    10
+   ]
+  ]
+ },
+ "relationships-summarize-cluster-sparse-domain-store": {
+  "hash": "b6d98bc3cc298dc85d7b8d135ed0d1c0d847b6b0",
+  "columns": [
+   "Country[Country]",
+   "[allsales]",
+   "[ndates]",
+   "[target]"
+  ],
+  "rows": [
+   [
+    "United States",
+    176,
+    86,
+    7
+   ],
+   [
+    "Netherlands",
+    73,
+    36,
+    2
+   ],
+   [
+    "France",
+    230,
+    107,
+    5
+   ],
+   [
+    "Japan",
+    95,
+    48,
+    4
+   ],
+   [
+    "Australia",
+    107,
+    47,
+    2
+   ],
+   [
+    null,
+    4,
+    2,
+    null
+   ]
+  ]
+ },
  "relationships-summarize-cluster-target-base-cut": {
   "hash": "9dca9792e8318de80171f2a4257ab41b89ac4699",
   "columns": [

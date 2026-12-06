@@ -4816,6 +4816,110 @@
    ]
   ]
  },
+ "context-summarize-cluster-sparse-domain": {
+  "hash": "63acc2fe1c5278a8ec626e7a4db5b189a0598384",
+  "columns": [
+   "Customer[Country]",
+   "[allsales]",
+   "[ndates]",
+   "[budget]",
+   "[nbud]",
+   "[inv]",
+   "[xr]"
+  ],
+  "rows": [
+   [
+    "United States",
+    881,
+    241,
+    900,
+    225,
+    822,
+    439
+   ],
+   [
+    "Germany",
+    1052,
+    278,
+    1032,
+    258,
+    822,
+    439
+   ],
+   [
+    "France",
+    882,
+    235,
+    892,
+    223,
+    822,
+    1317
+   ],
+   [
+    "Australia",
+    953,
+    244,
+    896,
+    224,
+    822,
+    439
+   ]
+  ]
+ },
+ "context-summarize-cluster-sparse-domain-color": {
+  "hash": "ed24d0ed16b1dd9752605f64f0fe4fd67a989822",
+  "columns": [
+   "Product[Color]",
+   "[allsales]",
+   "[ndates]",
+   "[inv]",
+   "[xr]"
+  ],
+  "rows": [
+   [
+    "White",
+    354,
+    254,
+    78,
+    1317
+   ],
+   [
+    "Silver",
+    847,
+    417,
+    184,
+    1317
+   ],
+   [
+    "Black",
+    533,
+    357,
+    115,
+    1317
+   ],
+   [
+    "Red",
+    702,
+    377,
+    156,
+    1317
+   ],
+   [
+    "Blue",
+    760,
+    413,
+    160,
+    1317
+   ],
+   [
+    "Yellow",
+    572,
+    339,
+    129,
+    1317
+   ]
+  ]
+ },
  "context-summarize-cluster-totalytd-lastnonblank": {
   "hash": "87b5ff18199a7b8f7827e594f0cbfb2909bfc907",
   "columns": [

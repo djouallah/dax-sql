@@ -4,7 +4,7 @@ name: DataFusion
 # `datafusion` dialect, written from the query plan correlated as Substrait (DataFusion unnests it), read back; run over the
 # suite's data (Parquet written by DuckDB), held to Power BI's answers. A measure for now, not a
 # gate: the counts, the most common errors and the slowest queries go to the job summary.
-# DataFusion 56.0.0, its Rust crates (rust/, the runner).
+# DataFusion main, its Rust crates (rust/, the runner): the commit of the day, in the job summary.
 
 on:
   # Manual only: CI runs DuckDB alone (conformance.yml) while the compiler is worked on.
@@ -43,9 +43,10 @@ jobs:
           workspaces: conformance/engines/dax-sql-datafusion/rust
           shared-key: datafusion-runner  # one cache for the runner, the suite's, scale's and scale debug's
           cache-on-failure: true        # the suite fails on any query not matching Power BI: saved anyway
-      - name: The runner, on DataFusion 56.0.0
-        working-directory: conformance/engines/dax-sql-datafusion/rust
-        run: cargo build --release --locked
+      - name: The runner, on DataFusion main
+        run: |
+          cargo build --release --manifest-path conformance/engines/dax-sql-datafusion/rust/Cargo.toml
+          echo "DataFusion main: $(cargo tree --manifest-path conformance/engines/dax-sql-datafusion/rust/Cargo.toml -p datafusion --depth 0 | head -1)" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: The suite on DataFusion
         env:
           DAXSQL_TIMES: ${{ runner.temp }}/times.json

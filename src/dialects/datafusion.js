@@ -1,4 +1,4 @@
-// Apache DataFusion's SQL (tested on 56): PostgreSQL's SQL, as DataFusion reads it, over the
+// Apache DataFusion's SQL (tested on main): PostgreSQL's SQL, as DataFusion reads it, over the
 // query plan unnested (planSql { unnest: true }). DataFusion 56 unnests some correlated
 // subqueries itself (EXISTS and IN, a scalar subquery, LATERAL), but not robustly: the correlated
 // plan's suite run (2026-12-04) was stopped past 40 min. As postgres.js writes it, for DataFusion: each relation a SELECT reads a CTE of

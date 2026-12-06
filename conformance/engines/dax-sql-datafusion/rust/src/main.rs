@@ -1,4 +1,4 @@
-// The suite's SQL on DataFusion 56.0.0's Rust crates: jobs.json
+// The suite's SQL on DataFusion main's Rust crates: jobs.json
 // { models: { name: { table: parquet } }, queries: [{ id, model, sql }] } -> one JSON line per
 // query: { id, rows, ms } or { id, error }. Values as the runner writes them: a date as YYYY-MM-DD, a
 // date and time to the second (at midnight, the date alone), a decimal as a number, NaN and an

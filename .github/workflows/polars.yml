@@ -76,7 +76,7 @@ jobs:
         if: steps.wheels.outputs.cache-hit != 'true'
         run: |
           pip install -q maturin build
-          export RUSTUP_TOOLCHAIN=$(sed -n 's/^channel *= *"\(.*\)"//p' polars/rust-toolchain.toml)
+          export RUSTUP_TOOLCHAIN=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' polars/rust-toolchain.toml)
           mkdir -p wheels
           (cd polars && maturin build -m py-polars/runtime/polars-runtime-32/Cargo.toml --features backtrace_filter --profile fast-release -o ../wheels)
           python -m build --wheel --outdir wheels polars/py-polars

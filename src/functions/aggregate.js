@@ -210,8 +210,13 @@ function calculate(c, args, env) {
   if (!args.length) throw semantic('CALCULATE needs an expression');
   if (env.boolFilter) throw semantic('a True/False filter of CALCULATE cannot use CALCULATE: it has to be FILTER over a table');
   const ctx = c.calculateCtx(args.slice(1), env);
-  // Inside CALCULATE the row contexts are filters now: no row context is left.
-  return c.scalar(args[0], { ...env, ctx, rows: [], grouped: c.scopeIn(env.grouped, ctx) });
+  // Inside CALCULATE the row contexts are filters now: no row context is left. The columns of a
+  // table of values iterated are grouped by there, as in a measure's context transition
+  // (ISINSCOPE: patterns blind20261206x47653105119-0053, a measure under CALCULATE in MAXX over
+  // VALUES('Date'[Year]) in ADDCOLUMNS over subcategories).
+  const iterated = env.rows.filter(r => r.kind !== 'scan').flatMap(r => r.cols.map(x => x.lineage).filter(Boolean));
+  const grouped = iterated.length ? new Set([...(env.grouped ?? []), ...iterated]) : env.grouped;
+  return c.scalar(args[0], { ...env, ctx, rows: [], grouped: c.scopeIn(grouped, ctx) });
 }
 
 // A column or a table argument -> the model columns it names.

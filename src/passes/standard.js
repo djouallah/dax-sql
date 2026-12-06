@@ -365,10 +365,17 @@ const TEST = { eq: c => c === 0, ne: c => c !== 0, lt: c => c < 0, le: c => c <=
 function compare(o, l, r, pred) {
   // Two text constants: compared here, as Power BI compares texts.
   if (l.k === 'lit' && r.k === 'lit' && typeof l.v === 'string' && typeof r.v === 'string') return lit(TEST[o](textOrder(l.v, r.v)), 'bool');
-  // A text and a number or a date: DAX's error (a value of two kinds, or a blank, is compared as
-  // it is: its kind is known only row by row).
+  // A text and a number or a date: DAX's error where the comparison is evaluated, not where it
+  // is written (a branch of SWITCH that is never taken compares nothing: patterns
+  // blind20261206x47653105119-0037), and not of a blank (BLANK() < 100 is true). A value of two
+  // kinds is compared as it is: its kind is known only row by row.
   if ((l.t === 'string') !== (r.t === 'string') && KIND[l.t] && KIND[r.t]) {
-    throw semantic(`comparison operations do not support comparing values of type ${KIND[l.t]} with values of type ${KIND[r.t]}. Consider using the VALUE or FORMAT function to convert one of the values.`);
+    const msg = `DAX: comparison operations do not support comparing values of type ${KIND[l.t]} with values of type ${KIND[r.t]}. Consider using the VALUE or FORMAT function to convert one of the values.`;
+    const [txt, other] = l.t === 'string' ? [l, r] : [r, l];
+    if (txt.nn || txt.k === 'lit') return error(msg, 'bool');
+    // A blank text is "" to a number's side: compared as the number's blank, 0.
+    const asBlank = compare(o, l.t === 'string' ? lit(null, 'blank') : l, r.t === 'string' ? lit(null, 'blank') : r, pred);
+    return caseOf([[cond('isnull', [txt]), asBlank]], error(msg, 'bool'), 'bool');
   }
   // A date and a number: the date's serial number (days since 1899-12-30) and the number.
   if (isDate(l.t) && isNum(r.t)) l = serialOf(l);

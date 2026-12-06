@@ -122,7 +122,10 @@ function coalesce(c, args, env) {
 }
 
 function divide(c, args, env) {
-  const a = s(c, args[0], env), b = s(c, args[1], env), alt = opt(c, args[2], env, null);
+  // Text divided is the number it reads as, as with / (a text measure, blank here: patterns
+  // blind20261206x47653105119-0050).
+  const num = x => (x.t === 'string' ? ir.fn('value', [x], 'double', { nn: x.nn }) : x);
+  const a = num(s(c, args[0], env)), b = num(s(c, args[1], env)), alt = opt(c, args[2], env, null);
   // A fixed decimal divided by a number is one, as with /: by a whole number, the exact
   // quotient rounded (cydivide).
   const fixed = a.t === 'decimal' && (b.t === 'int' || b.t === 'double') && (!alt || ['int', 'decimal', 'blank'].includes(alt.t));

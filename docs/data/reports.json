@@ -1,6 +1,6 @@
 {
  "reporter": "djouallah",
- "updated": "2026-12-06T03:56:50Z",
+ "updated": "2026-12-06T04:09:30Z",
  "items": [
   {
    "engine": "Polars",
@@ -461,6 +461,17 @@
    "title": "Feature request: Union dtype support",
    "author": "mkarbo",
    "opened": "2023-08-31",
+   "closed": null,
+   "state": "open"
+  },
+  {
+   "engine": "Polars",
+   "id": "pola-rs/polars#31418",
+   "kind": "issue",
+   "url": "https://github.com/pola-rs/polars/issues/31418",
+   "title": "SQL: dividing by a decimal literal keeps only 6 decimal places (`152 / 365.0` = 0.416438); PostgreSQL and DuckDB keep the precision",
+   "author": "djouallah",
+   "opened": "2026-12-06",
    "closed": null,
    "state": "open"
   },

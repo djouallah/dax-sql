@@ -89,6 +89,13 @@ jobs:
             }
             fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, out.join("\n") + "\n");
           ' "$RUNNER_TEMP/datafusion.json" "$RUNNER_TEMP/times.json"
+      # The runner's Cargo.lock, its own artifact (the report's files stay at its root, the site reads them):
+      # after a bump of Cargo.toml's rev, the one to commit.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: datafusion-cargo-lock
+          path: conformance/engines/dax-sql-datafusion/rust/Cargo.lock
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -98,5 +105,4 @@ jobs:
             ${{ runner.temp }}/run.txt
             ${{ runner.temp }}/times.json
             ${{ runner.temp }}/debug
-            conformance/engines/dax-sql-datafusion/rust/Cargo.lock
           if-no-files-found: ignore

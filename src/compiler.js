@@ -37,6 +37,8 @@ const isNamed = (colName, table, name) => {
 const VISUAL_ONLY = new Set(['LOOKUP', 'LOOKUPWITHTOTALS', 'RANGE']);
 function refused(c, fn, env) {
   if (fn === 'IGNORE' || fn === 'ROLLUPADDISSUBTOTAL') return semantic(`${fn} function can only be used in the SUMMARIZECOLUMNS function`);
+  // (As ADDMISSINGITEMS' showAll column, say: contoso adv-fn-rollupissubtotal.)
+  if (fn === 'ROLLUPISSUBTOTAL') return semantic('ROLLUPISSUBTOTAL function can only be used on groupBy_ColumnName parameters of the ADDMISSINGITEMS function');
   if (VISUAL_ONLY.has(fn) && !env?.visual) return semantic(`${fn} can only be used in the expression of a visual calculation`);
   if (fn === 'EXTERNALMEASURE') return semantic("Cannot find data source in function 'EXTERNALMEASURE': the model reads no remote model");
   const level = c.model.def?.compatibilityLevel;

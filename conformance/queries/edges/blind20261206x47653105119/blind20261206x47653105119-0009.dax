@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 408464885 blind20261206x47653105119, number 9)
+// roles: Retail
+EVALUATE ADDCOLUMNS(VALUES('Date'[Weekend]), "m0", COUNTROWS(GENERATE(VALUES('Product'[Product]), TOPN(1, VALUES('Store'[Store]), [Target Amount]))), "m1", AVERAGE('Sales'[Unit Price]))

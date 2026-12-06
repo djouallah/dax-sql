@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 408464885 blind20261206x47653105119, number 65)
+EVALUATE TOPN(1, SUMMARIZECOLUMNS('Currency'[Currency], "m0", RANKX(ALL('Subcategory'[Subcategory]), CALCULATE([ABC Product Class], ALLSELECTED('Subcategory'[Subcategory])))), [m0], ASC)

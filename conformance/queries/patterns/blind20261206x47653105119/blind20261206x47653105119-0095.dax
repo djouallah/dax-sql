@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 408464885 blind20261206x47653105119, number 95)
+EVALUATE SUMMARIZECOLUMNS('Time Intelligence'[Time Intelligence], "m0", CALCULATE([Customers Returning], DATESBETWEEN('Date'[Date], DATE(2024, 8, 30), DATE(2023, 2, 28))))

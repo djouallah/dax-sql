@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 408464885 blind20261206x47653105119, number 88)
+EVALUATE ADDCOLUMNS(VALUES('Customer'[Country]), "m0", IF(SELECTEDVALUE('Customer'[City]) = "Paris", [Sales Delivered via Treatas], [Customers New Lineage]), "m1", DIVIDE([Cumulative Sales Delivered], [Sales PY DateAdd]))

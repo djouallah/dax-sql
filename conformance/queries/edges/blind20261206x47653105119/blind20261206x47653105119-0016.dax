@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 408464885 blind20261206x47653105119, number 16)
+EVALUATE SUMMARIZECOLUMNS('Product'[Product], 'Store'[Store], "m0", ROUND(CALCULATE([Sales YTD], DATESBETWEEN('Date'[Date], DATE(2023, 12, 31), DATE(2024, 5, 24))), 1))

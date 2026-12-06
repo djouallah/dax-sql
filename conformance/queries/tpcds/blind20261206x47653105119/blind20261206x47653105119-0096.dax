@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 408464885 blind20261206x47653105119, number 96)
+EVALUATE SUMMARIZECOLUMNS('item'[i_class], "m0", IF(ISBLANK([Store Net Profit]), 0, IF(ISBLANK([Store Profit % by Item Category]), 0, [Store Revenue YTD])))

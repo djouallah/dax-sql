@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 408464885 blind20261206x47653105119, number 63)
+EVALUATE SUMMARIZECOLUMNS('Customer'[Gender], "m0", IF([Budget Amount] > 10, [Total Quantity], [Visual Level Label]), "m1", CALCULATE(MAX('Sales'[Net Price]), DATESINPERIOD('Date'[Date], DATE(2023, 4, 28), -3, MONTH), ALLEXCEPT('Customer', 'Customer'[Gender])), "m2", [Total Cost])

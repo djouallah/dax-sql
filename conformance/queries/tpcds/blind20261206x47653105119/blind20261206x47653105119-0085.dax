@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 408464885 blind20261206x47653105119, number 85)
+EVALUATE SUMMARIZECOLUMNS('customer_demographics'[cd_education_status], 'date_dim'[d_qoy], 'store'[s_city], "m0", CALCULATE(COUNTROWS('store'), DATESINPERIOD('date_dim'[d_date], DATE(2024, 5, 5), -1, MONTH)), "m1", IF(HASONEVALUE('item'[i_color]), SUM('store_sales'[ss_ext_sales_price])), "m2", DIVIDE([Store Profit % by Item Category], CALCULATE([Store Revenue YTD], ALL('date_dim'[d_year]))))

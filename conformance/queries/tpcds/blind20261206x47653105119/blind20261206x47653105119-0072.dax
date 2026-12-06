@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 408464885 blind20261206x47653105119, number 72)
+EVALUATE ROW("m0", IF(SELECTEDVALUE('store'[s_state]) = "TN", [Catalog Sales Same Period LY], COUNTROWS(FILTER(VALUES('item'[i_category]), MAX('catalog_sales'[cs_ext_sales_price]) > 100))))

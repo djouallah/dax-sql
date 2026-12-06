@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 408464885 blind20261206x47653105119, number 54)
+EVALUATE SUMMARIZECOLUMNS("m0", LEN(CONCATENATEX(VALUES('Date'[Quarter]), 'Date'[Quarter], ",")), "m1", CALCULATE(CALCULATE(LEN(LEFT(UPPER(CONCATENATEX(VALUES('Date'[Year]), 'Date'[Year], "|", 'Date'[Year], ASC)), 2)), PREVIOUSMONTH('Date'[Date]), USERELATIONSHIP('Sales'[ShipDate], 'Date'[Date])), INDEX(1, ALL('Product'[Name]), ORDERBY('Product'[Name], DESC))))

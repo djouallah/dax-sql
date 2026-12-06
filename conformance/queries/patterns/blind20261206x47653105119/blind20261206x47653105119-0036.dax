@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 408464885 blind20261206x47653105119, number 36)
+EVALUATE SUMMARIZE('Sales', 'Date'[Day Name], "m0", SWITCH(TRUE(), [Basket Bike Attach %] > 10, SUM('Sales'[Quantity]), COUNTROWS('Sales') < 10, [Customers Avg Days Between Orders], [Segment Customer Sales Fixed]), "m1", [Customers Returning])

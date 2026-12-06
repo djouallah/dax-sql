@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 408464885 blind20261206x47653105119, number 36)
+EVALUATE SUMMARIZE('Sales', 'Date'[Month], "m0", SWITCH(TRUE(), [Total Weight] > 10, SUM('Sales'[Quantity]), COUNTROWS('Sales') < 10, [Customers No Blank], [Margin %]), "m1", [Customers])

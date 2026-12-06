@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 408464885 blind20261206x47653105119, number 28)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Date'[Quarter], "m0", [Sales YTD]), ALLEXCEPT('Store', 'Store'[Store]))

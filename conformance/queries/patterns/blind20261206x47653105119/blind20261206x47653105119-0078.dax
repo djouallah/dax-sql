@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 408464885 blind20261206x47653105119, number 78)
+EVALUATE SUMMARIZECOLUMNS('Product'[Brand], 'Customer'[Country], "m0", [Context Pct Of Parent], "m1", VAR v = COUNTROWS(FILTER(VALUES('Product'[Brand]), DISTINCTCOUNT('Date'[Month]) > 100)) RETURN v * 2 + ABS(CALCULATE([Exchange Rate], PARALLELPERIOD('Date'[Date], -1, QUARTER))))

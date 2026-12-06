@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 408464885 blind20261206x47653105119, number 78)
+EVALUATE SUMMARIZECOLUMNS('Product'[Brand], 'Country'[Country], "m0", [Share In Scope], "m1", VAR v = COUNTROWS(FILTER(VALUES('Product'[Color]), DISTINCTCOUNT('Date'[Quarter]) > 100)) RETURN v * 2 + ABS(CALCULATE([Sales Amount], PARALLELPERIOD('Date'[Date], -1, QUARTER))))

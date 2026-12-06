@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 408464885 blind20261206x47653105119, number 81)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Customer'[Gender]), VALUES('Date'[Day Name])), "m0", COUNTROWS(GENERATE(VALUES('Product'[Color]), TOPN(1, VALUES('Customer'[Gender]), CALCULATE([Sales YoY % DateAdd], TREATAS({ "Clothing", "Bikes" }, 'Category'[Category]), FILTER(ALL('Product'[Color]), 'Product'[Color] <> "Blue"))))))

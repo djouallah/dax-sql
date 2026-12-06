@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 408464885 blind20261206x47653105119, number 53)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('store'[s_store_name]), VALUES('date_dim'[d_date])), "m0", COUNTROWS(FILTER(VALUES('item'[i_class]), [Store Distinct Customers] > 10)))

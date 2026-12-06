@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 408464885 blind20261206x47653105119, number 55)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('item'[i_color], 'customer_address'[ca_state], "m0", LEN(LEFT(UPPER(CONCATENATEX(VALUES('customer_demographics'[cd_education_status]), 'customer_demographics'[cd_education_status], "|", 'customer_demographics'[cd_education_status], ASC)), 3))), ALLSELECTED('store'[s_city]))

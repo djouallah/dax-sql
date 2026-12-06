@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 408464885 blind20261206x47653105119, number 35)
+EVALUATE SUMMARIZECOLUMNS('Date'[Year], FILTER(ALL('Date'[Year]), 'Date'[Year] <> 2024), KEEPFILTERS(TREATAS({ "Bottles", "zz-none" }, 'Subcategory'[Subcategory])), "m0", CALCULATE(IF([Sales Prior Month To Date] > 1, DISTINCTCOUNT('Customer'[City]), DISTINCTCOUNT('Category'[Category])), ALLSELECTED('Date'[Quarter])))

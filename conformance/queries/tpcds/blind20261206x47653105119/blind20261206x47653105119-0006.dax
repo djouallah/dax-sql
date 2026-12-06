@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 408464885 blind20261206x47653105119, number 6)
+EVALUATE TOPN(1, ADDCOLUMNS(VALUES('customer_demographics'[cd_education_status]), "m0", COUNTROWS(GENERATE(VALUES('customer_demographics'[cd_education_status]), TOPN(1, VALUES('customer_demographics'[cd_marital_status]), MAX('store_sales'[ss_net_profit]))))), [m0], DESC, 'customer_demographics'[cd_education_status], ASC)

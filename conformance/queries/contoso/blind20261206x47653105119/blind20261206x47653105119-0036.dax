@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 408464885 blind20261206x47653105119, number 36)
+EVALUATE SUMMARIZE('Sales', 'Date'[Month], "m0", SWITCH(TRUE(), [Share of Category] > 10, SUM('Sales'[Qty]), COUNTROWS('Sales') < 10, [Red Sales Kept], [Quantity]), "m1", [Red Sales])

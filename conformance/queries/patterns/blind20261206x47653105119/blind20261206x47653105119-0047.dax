@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 408464885 blind20261206x47653105119, number 47)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Product'[Color], "m0", SUMX(SUMMARIZE('Inventory', 'Product'[Brand]), LEN(CONCATENATEX(VALUES('Employee'[Title]), 'Employee'[Title], ",")))), ALLEXCEPT('Subcategory', 'Subcategory'[Subcategory]))

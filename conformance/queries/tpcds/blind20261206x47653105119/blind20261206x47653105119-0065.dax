@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 408464885 blind20261206x47653105119, number 65)
+EVALUATE ADDCOLUMNS(VALUES('date_dim'[d_year]), "m0", SUM('store_sales'[ss_quantity]), "m1", CALCULATE(COALESCE([Store Revenue YTD], 0), 'store'[s_state] IN { "TX" }))

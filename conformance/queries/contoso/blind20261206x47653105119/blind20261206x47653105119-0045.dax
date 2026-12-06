@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 408464885 blind20261206x47653105119, number 45)
+EVALUATE TOPN(1, SUMMARIZECOLUMNS('Date'[Month], "m0", AVERAGEX(VALUES('Customer'[Customer]), (SUM('Sales'[Amount]) + MAX('Sales'[Qty])))), [m0], ASC)

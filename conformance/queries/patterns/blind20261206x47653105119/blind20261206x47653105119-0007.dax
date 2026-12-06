@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 408464885 blind20261206x47653105119, number 7)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Customer'[Country], "m0", (COUNTROWS(GENERATE(VALUES('Date'[Quarter]), TOPN(1, VALUES('Date'[Year]), MAX('Sales'[Net Price])))) * [Sales PY SPLY])), PARALLELPERIOD('Date'[Date], -1, QUARTER))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 408464885 blind20261206x47653105119, number 43)
+EVALUATE TOPN(4, SUMMARIZECOLUMNS('Date'[Year], "m0", DIVIDE(IF(SELECTEDVALUE('Product'[Color]) = "White", CALCULATE([Unshipped Lines], PARALLELPERIOD('Date'[Date], -1, YEAR)), DIVIDE([Customers], CALCULATE(AVERAGE('Sales'[Quantity]), ALL('StoreProfile'[Format])))), VAR v = ABS([Avg Per Customer]) RETURN v * 2 + CALCULATE([Sales YTD], KEEPFILTERS('Customer'[City] = "Seattle")))), [m0], ASC)

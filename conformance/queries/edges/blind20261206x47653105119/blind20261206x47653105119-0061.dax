@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 408464885 blind20261206x47653105119, number 61)
+EVALUATE SUMMARIZECOLUMNS('StoreProfile'[Format], 'Date'[Year], "m0", IF(ISBLANK(IF(HASONEVALUE('Store'[Store]), [Sales YoY %])), 0, IF(AND(MAX(DISTINCTCOUNT('Store'[Store]), SUM('Sales'[Discount])) > 1000, NOT(ISBLANK((MAX('Sales'[Quantity]) * COUNTROWS('Customer'))))), IF([Customers] > 1000, [Total Cost], [Share In Scope]), [Sales PY])), "m1", CALCULATE(DISTINCTCOUNT('Date'[Month]), PARALLELPERIOD('Date'[Date], -1, QUARTER)))

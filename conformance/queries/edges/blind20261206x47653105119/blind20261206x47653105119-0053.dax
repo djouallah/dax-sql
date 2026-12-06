@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 408464885 blind20261206x47653105119, number 53)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Customer'[Segment]), VALUES('Country'[Country])), "m0", MAXX(VALUES('Region'[Region]), CALCULATE([Quantity Or Zero], NOT('Store'[Store] IN { "Amsterdam Centraal", "Lyon Part-Dieu" }))))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 408464885 blind20261206x47653105119, number 10)
+EVALUATE TOPN(3, SUMMARIZECOLUMNS('Date'[Month], "m0", DIVIDE(MAX('Sales'[Net Price]), CALCULATE([Visual Metric Value], ALL('Customer'[City])))), [m0], ASC)

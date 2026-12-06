@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 408464885 blind20261206x47653105119, number 48)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('item'[i_category], "m0", COUNTROWS(CROSSJOIN(VALUES('customer_demographics'[cd_education_status]), VALUES('item'[i_category]))), "m1", [Store Revenue YoY]), TREATAS({ "n st" }, 'promotion'[p_promo_name]))

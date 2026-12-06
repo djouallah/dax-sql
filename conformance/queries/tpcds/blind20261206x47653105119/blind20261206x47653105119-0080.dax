@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 408464885 blind20261206x47653105119, number 80)
+EVALUATE TOPN(2, SUMMARIZECOLUMNS('store'[s_city], "m0", IF(SELECTEDVALUE('ship_mode'[sm_type]) = "NEXT DAY", [Store Revenue YTD], MAX('catalog_sales'[cs_quantity]))), [m0], DESC)

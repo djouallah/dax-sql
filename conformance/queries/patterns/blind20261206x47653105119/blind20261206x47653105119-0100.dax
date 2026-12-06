@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 408464885 blind20261206x47653105119, number 100)
+EVALUATE SUMMARIZECOLUMNS('Product'[Color], 'Subcategory'[Subcategory], 'Customer'[Country], "m0", CALCULATE([Customers To Date], ALLEXCEPT('Product', 'Product'[Brand])), "m1", ROUND([Sales Ignoring Date Relationship], 0), "m2", [Sales YoY % DateAdd])

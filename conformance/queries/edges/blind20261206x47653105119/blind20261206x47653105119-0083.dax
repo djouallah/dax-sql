@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 408464885 blind20261206x47653105119, number 83)
+EVALUATE ADDCOLUMNS(VALUES('Customer'[City]), "m0", MAX(COUNTROWS('Product'), AVERAGE('Sales'[Discount])), "m1", IF(ISBLANK([Sales YoY %]), 0, AVERAGE('Sales'[Unit Price])))

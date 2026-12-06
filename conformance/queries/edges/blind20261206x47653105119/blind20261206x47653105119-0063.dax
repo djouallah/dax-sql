@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 408464885 blind20261206x47653105119, number 63)
+EVALUATE SUMMARIZECOLUMNS('Country'[Country], "m0", IF([Big Customers] > 10, [Total Cost], [Avg Per Customer]), "m1", CALCULATE(MAX('Sales'[Unit Price]), DATESINPERIOD('Date'[Date], DATE(2023, 11, 18), -3, MONTH), ALLEXCEPT('Country', 'Country'[Country])), "m2", [Total Cost])

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 408464885 blind20261206x47653105119, number 15)
+EVALUATE TOPN(2, ADDCOLUMNS(VALUES('date_dim'[d_moy]), "m0", IF(SELECTEDVALUE('store'[s_city]) = "zz-none", DIVIDE([Store Revenue], CALCULATE([Archive Files], ALL('customer_demographics'[cd_marital_status]))), ([Store Profit % by Item Category] + SUM('catalog_sales'[cs_net_profit])))), [m0], DESC, 'date_dim'[d_moy], ASC)

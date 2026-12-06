@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 408464885 blind20261206x47653105119, number 67)
+EVALUATE SUMMARIZECOLUMNS("m0", COUNTROWS(FILTER(VALUES('Date'[Month]), COUNTROWS(FILTER(VALUES('Product'[Color]), [Margin %] > 10)) > 1)), "m1", [Lines], "m2", [Margin %])

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 408464885 blind20261206x47653105119, number 39)
+EVALUATE SUMMARIZECOLUMNS('Country'[Country], 'Customer'[City], 'Product'[Color], "m0", CALCULATE(COUNTROWS(UNION(VALUES('Product'[Color]), VALUES('Product'[Color]))), KEEPFILTERS('Date'[Month] = 6), PARALLELPERIOD('Date'[Date], 1, MONTH)), "m1", CALCULATE(MAX([Sales vs Target], [Sales Amount]), REMOVEFILTERS('Customer')))

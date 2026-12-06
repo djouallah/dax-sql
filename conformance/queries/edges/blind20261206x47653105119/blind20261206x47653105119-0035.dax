@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 408464885 blind20261206x47653105119, number 35)
+EVALUATE SUMMARIZECOLUMNS('Region'[Region], FILTER(ALL('Region'[Region]), 'Region'[Region] <> "Europe"), KEEPFILTERS(TREATAS({ "Online", "zz-none" }, 'Customer'[Segment])), "m0", CALCULATE(IF([Shipped Amount] > 1, DISTINCTCOUNT('Customer'[City]), DISTINCTCOUNT('Customer'[City])), ALLSELECTED('Date'[Year])))

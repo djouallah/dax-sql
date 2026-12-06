@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 408464885 blind20261206x47653105119, number 42)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Product'[Name], "m0", (COALESCE(IF([Line Value] > 0, AVERAGE('Returns'[ReturnQty]), [Red Sales Kept]), 0) - (CALCULATE(SUM('Sales'[Amount]), REMOVEFILTERS('Customer'), PARALLELPERIOD('Date'[Date], 1, MONTH)) + DIVIDE([Share of Category], CALCULATE([Line Value], ALL('Date'[Year]))))), "m1", [Red Sales]), KEEPFILTERS('Date'[Month] IN { 5, 3 }))

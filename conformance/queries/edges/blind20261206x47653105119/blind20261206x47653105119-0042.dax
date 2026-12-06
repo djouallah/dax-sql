@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 408464885 blind20261206x47653105119, number 42)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Product'[Product], "m0", (COALESCE(IF([Avg Per Customer] > 0, AVERAGE('Target'[Target]), [Customers No Blank]), 0) - (CALCULATE(SUM('Sales'[Discount]), REMOVEFILTERS('Customer'), PARALLELPERIOD('Date'[Date], 1, MONTH)) + DIVIDE([Total Weight], CALCULATE([Avg Per Customer], ALL('Date'[Quarter]))))), "m1", [Customers]), KEEPFILTERS('Date'[Weekend] IN { TRUE(), FALSE() }))

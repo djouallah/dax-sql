@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 408464885 blind20261206x47653105119, number 51)
+EVALUATE ROW("m0", RANKX(ALL('Date'[Year]), COALESCE(ABS([Sales ISO YTD]), 0), , DESC, Dense), "m1", COUNTROWS(GENERATE(VALUES('Category'[Category]), TOPN(1, VALUES('Date'[Year]), LEN(LEFT(UPPER(CONCATENATEX(VALUES('Date'[Year]), 'Date'[Year], "|", 'Date'[Year], ASC)), 4))))))

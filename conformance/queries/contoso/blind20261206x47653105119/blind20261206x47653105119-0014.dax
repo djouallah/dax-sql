@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 408464885 blind20261206x47653105119, number 14)
+EVALUATE SUMMARIZE('Sales', 'Product'[Name], "m0", VAR v = COALESCE(MAX('Sales'[Amount]), 0) RETURN v * 2 + IF(ISBLANK(MINX(VALUES('Product'[Price]), [Return Rate])), 0, SUMX(SUMMARIZE('Sales', 'Customer'[Customer]), [Target Total])), "m1", CALCULATE(CALCULATE(CALCULATE(SUM('Sales'[Qty]), 'Customer'[Customer] <> "Erin", 'Product'[Name] <> "Road Bike"), DATESBETWEEN('Date'[Date], DATE(2023, 12, 12), DATE(2024, 4, 29))), ALLSELECTED('Customer'[Customer])))

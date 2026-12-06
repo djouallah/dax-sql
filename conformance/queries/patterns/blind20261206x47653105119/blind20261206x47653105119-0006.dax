@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 408464885 blind20261206x47653105119, number 6)
+EVALUATE TOPN(1, ADDCOLUMNS(VALUES('Product'[Product]), "m0", LEN(LEFT(UPPER(CONCATENATEX(VALUES('Customer'[Gender]), 'Customer'[Gender], "|", 'Customer'[Gender], ASC)), 4))), [m0], DESC, 'Product'[Product], ASC)

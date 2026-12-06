@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 408464885 blind20261206x47653105119, number 93)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('StoreProfile'[Format], "m0", CALCULATE(DIVIDE(MIN('Sales'[Unit Price]), CALCULATE([Total Quantity], ALL('Product'[Color]))), ALLEXCEPT('Region', 'Region'[Region]))), ALLEXCEPT('Region', 'Region'[Region]))

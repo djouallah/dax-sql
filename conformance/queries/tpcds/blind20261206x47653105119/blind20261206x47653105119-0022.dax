@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 408464885 blind20261206x47653105119, number 22)
+EVALUATE TOPN(1, SUMMARIZECOLUMNS('date_dim'[d_year], "m0", MINX(VALUES('item'[i_current_price]), IF(AND([Store Revenue] > 0, NOT(ISBLANK([Catalog Revenue]))), COUNTROWS('store'), SUM('catalog_sales'[cs_quantity])))), [m0], ASC)

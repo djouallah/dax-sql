@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 408464885 blind20261206x47653105119, number 49)
+EVALUATE ROW("m0", IF(ISBLANK(MAX(VAR v = MAX('Sales'[Amount]) RETURN v * 2 + SUM('Sales'[Qty]), VAR v = COUNTROWS('Product') RETURN v * 2 + [Sales PY])), 0, ROUND(SUM('Sales'[Qty]), 0)))

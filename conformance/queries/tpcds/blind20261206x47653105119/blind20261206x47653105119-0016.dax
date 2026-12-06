@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 408464885 blind20261206x47653105119, number 16)
+EVALUATE TOPN(2, SUMMARIZECOLUMNS('store'[s_state], "m0", MIN('store_sales'[ss_ext_sales_price])), [m0], ASC)

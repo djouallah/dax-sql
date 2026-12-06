@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 408464885 blind20261206x47653105119, number 40)
+EVALUATE SUMMARIZE('store_sales', 'item'[i_brand], 'customer_address'[ca_state], "m0", ROUND(VAR v = DISTINCTCOUNT('customer_demographics'[cd_marital_status]) RETURN v * 2 + [Catalog Net Profit], 2), "m1", IF(HASONEVALUE('date_dim'[d_qoy]), COUNTROWS(FILTER(VALUES('item'[i_brand]), [Catalog Net Profit] > 1))))

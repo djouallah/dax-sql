@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 408464885 blind20261206x47653105119, number 2)
+EVALUATE SUMMARIZE('catalog_sales', 'date_dim'[d_qoy], "m0", DIVIDE(IF(HASONEVALUE('ship_mode'[sm_type]), MAX('store_sales'[ss_net_profit])), CALCULATE(CALCULATE(COUNTROWS('catalog_sales'), DATESINPERIOD('date_dim'[d_date], DATE(1999, 1, 1), -1, MONTH)), ALL('item'[i_class]))), "m1", SUMX(VALUES('item'[i_class]), [Store Revenue]))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 408464885 blind20261206x47653105119, number 4)
+EVALUATE SUMMARIZECOLUMNS('Subcategory'[Subcategory], 'Product'[Product], FILTER(ALL('Product'[Product]), 'Product'[Product] <> "Helmet D"), FILTER(VALUES('Date'[Day Name]), 'Date'[Day Name] IN { "Thursday", "Friday" }), "m0", COALESCE(CALCULATE(ABS([Customers Returning]), PARALLELPERIOD('Date'[Date], -1, YEAR)), 0))

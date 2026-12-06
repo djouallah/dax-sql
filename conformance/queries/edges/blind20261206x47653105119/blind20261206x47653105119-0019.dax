@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 408464885 blind20261206x47653105119, number 19)
+EVALUATE SUMMARIZECOLUMNS('Customer'[City], 'Date'[Quarter], 'Country'[Country], "m0", CALCULATE(DISTINCTCOUNT('Product'[Brand]), INDEX(1, ALL('StoreProfile'[Format]), ORDERBY('StoreProfile'[Format], DESC))))

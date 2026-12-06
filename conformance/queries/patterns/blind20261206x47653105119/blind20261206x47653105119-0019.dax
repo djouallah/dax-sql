@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 408464885 blind20261206x47653105119, number 19)
+EVALUATE SUMMARIZECOLUMNS('Category'[Category], 'Date'[Month], 'Customer'[Country], "m0", CALCULATE(DISTINCTCOUNT('Product'[Color]), INDEX(1, ALL('Currency'[Currency]), ORDERBY('Currency'[Currency], DESC))))

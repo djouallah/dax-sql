@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 408464885 blind20261206x47653105119, number 50)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Date'[Weekend]), VALUES('Region'[Region])), "m0", SWITCH(TRUE(), DIVIDE([Total Quantity], CALCULATE([Share In Scope], ALL('Product'[Brand]))) > 10, ROUND([Avg Per Customer], 0), DISTINCTCOUNT('Country'[Country]) < 10, ABS([Customers No Blank]), COUNTROWS(UNION(VALUES('Product'[Color]), VALUES('Product'[Color])))))

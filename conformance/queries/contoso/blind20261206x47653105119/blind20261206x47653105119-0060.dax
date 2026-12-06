@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 408464885 blind20261206x47653105119, number 60)
+EVALUATE SUMMARIZECOLUMNS('Product'[Name], 'Product'[Price], FILTER(VALUES('Product'[Color]), 'Product'[Color] IN { "Blue", "Black" }), FILTER(ALL('Date'[Month]), 'Date'[Month] <> 12), "m0", COUNTROWS(FILTER(VALUES('Product'[Color]), [Big Orders] > 1000)), "m1", IF(HASONEVALUE('Date'[Month]), [Sales by Ship Date]), "m2", [Big Orders])

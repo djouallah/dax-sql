@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 408464885 blind20261206x47653105119, number 31)
+EVALUATE ROW("m0", [All Sales], "m1", [All Sales], "m2", DIVIDE(ROUND(IF(AND([Return Rate] > 1, NOT(ISBLANK(SUM('Sales'[Qty])))), [Avg Price], [Returned]), 2), CALCULATE(DIVIDE(MAX('Sales'[Qty]), CALCULATE(ROUND([Best Customer Sales], 1), ALL('Date'[Month]))), ALL('Category'[Category]))))

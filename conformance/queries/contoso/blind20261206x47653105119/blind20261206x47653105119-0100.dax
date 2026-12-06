@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 408464885 blind20261206x47653105119, number 100)
+EVALUATE SUMMARIZECOLUMNS('Product'[Name], 'Product'[Price], 'Customer'[Customer], "m0", CALCULATE([Red Sales Kept], ALLEXCEPT('Product', 'Product'[Color])), "m1", ROUND([Best Customer Sales], 0), "m2", [Sales YTD])

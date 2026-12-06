@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 408464885 blind20261206x47653105119, number 50)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Date'[Month]), VALUES('Customer'[City])), "m0", SWITCH(TRUE(), DIVIDE([Orders], CALCULATE([Products Sold], ALL('Product'[Name]))) > 10, ROUND([Line Value], 0), DISTINCTCOUNT('Customer'[Customer]) < 10, ABS([Red Sales Kept]), COUNTROWS(UNION(VALUES('Product'[Price]), VALUES('Product'[Price])))))

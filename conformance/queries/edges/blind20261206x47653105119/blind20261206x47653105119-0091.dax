@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 408464885 blind20261206x47653105119, number 91)
+EVALUATE TOPN(4, ADDCOLUMNS(VALUES('Date'[Year]), "m0", IF(SELECTEDVALUE('Country'[Country]) = "United States", IF(HASONEVALUE('Date'[Quarter]), [Sales Amount]), IF(ISBLANK([Total Weight]), 0, SUM('Sales'[Unit Price])))), [m0], DESC, 'Date'[Year], ASC)

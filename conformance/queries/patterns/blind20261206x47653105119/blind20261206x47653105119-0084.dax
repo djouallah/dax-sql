@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 408464885 blind20261206x47653105119, number 84)
+EVALUATE SUMMARIZECOLUMNS("m0", [Accounts Held Bridge], "m1", CALCULATE([Sales without Account Bridge], ALLSELECTED('Customer'[City])), "m2", SUM('Sales'[Quantity]))

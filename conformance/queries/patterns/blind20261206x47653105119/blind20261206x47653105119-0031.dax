@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 408464885 blind20261206x47653105119, number 31)
+EVALUATE ROW("m0", [Cumulative Sales Window], "m1", [Cumulative Customers Distinct], "m2", DIVIDE(ROUND(IF(AND([Visual Prev Month Sales] > 1, NOT(ISBLANK(SUM('Sales'[Net Price])))), [Exchange Rate], [Budget Fiscal YTD]), 2), CALCULATE(DIVIDE(MAX('Sales'[Quantity]), CALCULATE(ROUND([List Price Amount Related], 1), ALL('Date'[Day Name]))), ALL('Customer'[City]))))

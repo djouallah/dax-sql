@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 408464885 blind20261206x47653105119, number 51)
+EVALUATE ROW("m0", RANKX(ALL('Customer'[City]), COALESCE(ABS([Sales by Ship Date]), 0), , DESC, Dense), "m1", COUNTROWS(GENERATE(VALUES('Product'[Price]), TOPN(1, VALUES('Customer'[City]), LEN(LEFT(UPPER(CONCATENATEX(VALUES('Customer'[City]), 'Customer'[City], "|", 'Customer'[City], ASC)), 4))))))

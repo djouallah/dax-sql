@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 408464885 blind20261206x47653105119, number 61)
+EVALUATE SUMMARIZECOLUMNS('Date'[Quarter], 'Customer'[City], "m0", IF(ISBLANK(IF(HASONEVALUE('Category'[Category]), [Best Customer Sales])), 0, IF(AND(MAX(DISTINCTCOUNT('Category'[Category]), SUM('Returns'[ReturnQty])) > 1000, NOT(ISBLANK((MAX('Sales'[Qty]) * COUNTROWS('Customer'))))), IF([Red Sales] > 1000, [Product Count], [Products Sold]), [Big Orders])), "m1", CALCULATE(DISTINCTCOUNT('Date'[Month]), PARALLELPERIOD('Date'[Date], -1, QUARTER)))

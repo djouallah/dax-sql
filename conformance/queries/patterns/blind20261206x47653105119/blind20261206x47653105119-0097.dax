@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 408464885 blind20261206x47653105119, number 97)
+EVALUATE SUMMARIZE('Sales', 'Product'[Product], "m0", IF(SELECTEDVALUE('Customer'[Gender]) = "F", DIVIDE(MIN('Sales'[Net Price]), [Budget Fiscal YTD]), COUNTROWS(FILTER(VALUES('Date'[Day Name]), [Cumulative Sales Delivered] > 1))))

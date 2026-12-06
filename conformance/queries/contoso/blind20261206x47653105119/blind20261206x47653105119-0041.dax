@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 408464885 blind20261206x47653105119, number 41)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Date'[Year]), VALUES('Customer'[Customer])), "m0", ROUND(MAXX(VALUES('Date'[Month]), ROUND(MAX('Returns'[ReturnQty]), 1)), 0))

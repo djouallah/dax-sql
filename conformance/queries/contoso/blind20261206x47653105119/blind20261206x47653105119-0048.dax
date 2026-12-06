@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 408464885 blind20261206x47653105119, number 48)
+EVALUATE SUMMARIZE('Sales', 'Date'[Month], "m0", CALCULATE([Share of Category], ALLSELECTED('Category'[Category])))

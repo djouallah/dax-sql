@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 408464885 blind20261206x47653105119, number 81)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Country'[Country]), VALUES('Date'[Month])), "m0", COUNTROWS(GENERATE(VALUES('Product'[Brand]), TOPN(1, VALUES('Region'[Region]), CALCULATE([Shipped Amount], TREATAS({ "Retail" }, 'Customer'[Segment]), FILTER(ALL('Product'[Brand]), 'Product'[Brand] <> "Contoso"))))))

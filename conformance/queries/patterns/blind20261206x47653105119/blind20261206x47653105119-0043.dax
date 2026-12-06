@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 408464885 blind20261206x47653105119, number 43)
+EVALUATE TOPN(4, SUMMARIZECOLUMNS('Date'[Quarter], "m0", DIVIDE(IF(SELECTEDVALUE('Product'[Brand]) = "Northwind", CALCULATE([Sales ISO Week PY], PARALLELPERIOD('Date'[Date], -1, YEAR)), DIVIDE([Customers Lost 90d], CALCULATE(AVERAGE('Sales'[Quantity]), ALL('Currency'[Currency])))), VAR v = ABS([Visual Metric Value]) RETURN v * 2 + CALCULATE([Orders In Transit EOP], KEEPFILTERS('Customer'[City] = "Paris")))), [m0], ASC)

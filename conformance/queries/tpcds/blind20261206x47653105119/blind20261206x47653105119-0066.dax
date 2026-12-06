@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 408464885 blind20261206x47653105119, number 66)
+EVALUATE ROW("m0", IF(SELECTEDVALUE('store'[s_state]) = "TX", ROUND(CALCULATE([Store Revenue YoY], ALLSELECTED('promotion'[p_promo_name])), 1), CALCULATE(DIVIDE(SUM('store_sales'[ss_ext_sales_price]), COUNTROWS('item')), DATESBETWEEN('date_dim'[d_date], DATE(2025, 6, 20), DATE(2026, 11, 4)))), "m1", MIN('store_sales'[ss_ext_sales_price]))

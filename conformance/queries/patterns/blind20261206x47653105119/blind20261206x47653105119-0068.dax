@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 408464885 blind20261206x47653105119, number 68)
+EVALUATE ADDCOLUMNS(VALUES('Date'[Quarter]), "m0", DIVIDE(CALCULATE(MIN('Inventory'[On Hand]), INDEX(2, ALL('Subcategory'[Subcategory]), ORDERBY('Subcategory'[Subcategory], ASC))), CALCULATE(COUNTROWS(CROSSJOIN(VALUES('Customer'[Country]), VALUES('Employee'[Title]))), ALL('Customer'[City]))), "m1", ROUND(IF(AVERAGE('Sales'[Net Price]) > 100, IF(ISBLANK(SUM('Inventory'[On Hand])), 0, [Customers To Date]), [Budget at Valid Grain]), 2))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 408464885 blind20261206x47653105119, number 89)
+EVALUATE SUMMARIZECOLUMNS("m0", CALCULATE(MIN('Sales'[Quantity]), ALLSELECTED('StoreProfile'[Format])), "m1", (DIVIDE(CALCULATE(MAX('Sales'[Unit Price]), DATESBETWEEN('Date'[Date], DATE(1999, 1, 1), DATE(2024, 5, 8))), [Big Customers]) * CALCULATE(RANKX(ALL('Region'[Region]), COUNTROWS('Product')), ALLSELECTED('Date'))))

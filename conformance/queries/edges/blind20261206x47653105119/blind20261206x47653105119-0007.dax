@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 408464885 blind20261206x47653105119, number 7)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Store'[Store], "m0", (COUNTROWS(GENERATE(VALUES('Date'[Year]), TOPN(1, VALUES('Region'[Region]), MAX('Sales'[Unit Price])))) * [Unshipped Lines])), PARALLELPERIOD('Date'[Date], -1, QUARTER))

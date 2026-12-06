@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 408464885 blind20261206x47653105119, number 50)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Employee'[Title]), VALUES('Date'[Year])), "m0", SWITCH(TRUE(), DIVIDE([ABC Product Class], CALCULATE([Context Pct Of Selected], ALL('Product'[Color]))) > 10, ROUND([Visual Metric Value], 0), DISTINCTCOUNT('Customer'[Country]) < 10, ABS([Customer First Purchase]), COUNTROWS(UNION(VALUES('Subcategory'[Subcategory]), VALUES('Subcategory'[Subcategory])))))

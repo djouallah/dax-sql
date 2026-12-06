@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 408464885 blind20261206x47653105119, number 62)
+EVALUATE SUMMARIZE('store_sales', 'item'[i_category], 'customer_demographics'[cd_education_status], "m0", CALCULATE(COUNTROWS(FILTER(VALUES('item'[i_class]), MAXX(VALUES('customer_address'[ca_state]), [Archive Source Rows]) > 0)), FILTER(ALL('item'[i_category]), 'item'[i_category] <> "Shoes")), "m1", LEN(LEFT(UPPER(CONCATENATEX(VALUES('store'[s_store_name]), 'store'[s_store_name], "|", 'store'[s_store_name], ASC)), 3)))

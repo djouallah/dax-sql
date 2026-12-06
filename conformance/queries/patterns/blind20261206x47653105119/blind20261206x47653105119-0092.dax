@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 408464885 blind20261206x47653105119, number 92)
+EVALUATE SUMMARIZE('Inventory', 'Subcategory'[Subcategory], "m0", SUMX(VALUES('Date'[Day Name]), RANKX(ALL('Customer'[City]), CALCULATE(SUM('Sales'[Quantity]), PARALLELPERIOD('Date'[Date], -1, QUARTER)))))

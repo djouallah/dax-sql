@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 408464885 blind20261206x47653105119, number 84)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('promotion'[p_promo_name]), VALUES('date_dim'[d_year])), "m0", (MAX([Store Revenue Same Period LY], [Store Revenue YTD]) * ABS(SUM('catalog_sales'[cs_quantity]))))

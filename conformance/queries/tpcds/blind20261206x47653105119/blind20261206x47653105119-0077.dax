@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 408464885 blind20261206x47653105119, number 77)
+EVALUATE ADDCOLUMNS(VALUES('ship_mode'[sm_type]), "m0", CALCULATE(IF(ISINSCOPE('item'[i_current_price]), [Store Profit % by Item Category], [Archive Files]), DATESINPERIOD('date_dim'[d_date], DATE(2024, 7, 14), -12, MONTH)), "m1", DIVIDE(SUM('catalog_sales'[cs_ext_sales_price]), [Archive Files]))

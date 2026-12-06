@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 408464885 blind20261206x47653105119, number 68)
+EVALUATE ADDCOLUMNS(VALUES('Date'[Quarter]), "m0", DIVIDE(CALCULATE(MIN('Sales'[Discount]), INDEX(2, ALL('Customer'[Segment]), ORDERBY('Customer'[Segment], ASC))), CALCULATE(COUNTROWS(CROSSJOIN(VALUES('Store'[Store]), VALUES('Date'[Weekend]))), ALL('Customer'[City]))), "m1", ROUND(IF(AVERAGE('Sales'[Unit Price]) > 100, IF(ISBLANK(SUM('Sales'[Discount])), 0, [Customers No Blank]), [Target Amount]), 2))

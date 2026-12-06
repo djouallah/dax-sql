@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 408464885 blind20261206x47653105119, number 57)
+EVALUATE SUMMARIZE('Sales', 'Date'[Year], "m0", CALCULATE(CALCULATE(IF(ISBLANK([ABC Product Cumulative %]), 0, [Visual Moving Avg 3M]), INDEX(-1, ALL('Customer'[City]), ORDERBY('Customer'[City], ASC))), INDEX(2, ALL('Customer'[City]), ORDERBY('Customer'[City], ASC))))

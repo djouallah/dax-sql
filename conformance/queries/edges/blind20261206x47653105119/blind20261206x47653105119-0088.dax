@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 408464885 blind20261206x47653105119, number 88)
+EVALUATE ADDCOLUMNS(VALUES('Country'[Country]), "m0", IF(SELECTEDVALUE('Store'[Store]) = "San Francisco", [Sales PY], [Customers]), "m1", DIVIDE([Lines], [Unshipped Lines]))

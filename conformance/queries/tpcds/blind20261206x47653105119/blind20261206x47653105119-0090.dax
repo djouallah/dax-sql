@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 408464885 blind20261206x47653105119, number 90)
+EVALUATE SUMMARIZECOLUMNS('item'[i_brand], 'item'[i_color], "m0", COUNTROWS(FILTER(VALUES('item'[i_brand]), [Store Revenue YoY] > 100)), "m1", AVERAGE('store_sales'[ss_quantity]))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 408464885 blind20261206x47653105119, number 84)
+EVALUATE SUMMARIZECOLUMNS("m0", [Avg Price], "m1", CALCULATE([Best Customer Sales], ALLSELECTED('Category'[Category])), "m2", SUM('Sales'[Qty]))

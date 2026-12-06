@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 408464885 blind20261206x47653105119, number 94)
+EVALUATE TOPN(2, ADDCOLUMNS(VALUES('date_dim'[d_moy]), "m0", CALCULATE(ABS(TOTALYTD([Store Profit % by Item Category], 'date_dim'[d_date])), KEEPFILTERS('item'[i_current_price] IN { 41.89 }), FILTER(ALL('customer_demographics'[cd_education_status]), 'customer_demographics'[cd_education_status] <> "2 yr Degree"))), [m0], DESC, 'date_dim'[d_moy], ASC)

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 408464885 blind20261206x47653105119, number 60)
+EVALUATE SUMMARIZECOLUMNS('Product'[Product], 'Subcategory'[Subcategory], FILTER(VALUES('Product'[Brand]), 'Product'[Brand] IN { "Litware", "Fabrikam" }), FILTER(ALL('Date'[Day Name]), 'Date'[Day Name] <> "Saturday"), "m0", COUNTROWS(FILTER(VALUES('Product'[Color]), [Sales Ordered and Delivered in Period] > 1000)), "m1", IF(HASONEVALUE('Date'[Day Name]), [Sales PY SPLY]), "m2", [Sales Delivered via Treatas])

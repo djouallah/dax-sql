@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 408464885 blind20261206x47653105119, number 77)
+EVALUATE ROW("m0", [Avg Price], "m1", MIN('Returns'[ReturnQty]), "m2", RANKX(ALL('Date'[Year]), [Sales Amount]))

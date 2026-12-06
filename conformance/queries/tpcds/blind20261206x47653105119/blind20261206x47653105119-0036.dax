@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 408464885 blind20261206x47653105119, number 36)
+EVALUATE SUMMARIZECOLUMNS("m0", [Store Revenue Same Period LY], "m1", LEN(CONCATENATEX(VALUES('item'[i_current_price]), 'item'[i_current_price], ",")))

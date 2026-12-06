@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 408464885 blind20261206x47653105119, number 23)
+EVALUATE TOPN(2, SUMMARIZECOLUMNS('store'[s_city], "m0", SWITCH(TRUE(), SUM('catalog_sales'[cs_net_profit]) > 0, [Catalog Sales Quantity], MIN('store_sales'[ss_ext_sales_price]) < 0, [Store Revenue Same Period LY], [Catalog Sales Same Period LY])), [m0], ASC)

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 408464885 blind20261206x47653105119, number 89)
+EVALUATE SUMMARIZECOLUMNS("m0", CALCULATE(MIN('Sales'[Qty]), ALLSELECTED('Date'[Quarter])), "m1", (DIVIDE(CALCULATE(MAX('Sales'[Amount]), DATESBETWEEN('Date'[Date], DATE(1999, 1, 1), DATE(2024, 5, 8))), [Return Rate]) * CALCULATE(RANKX(ALL('Customer'[City]), COUNTROWS('Returns')), ALLSELECTED('Date'))))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 408464885 blind20261206x47653105119, number 74)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Product'[Color]), VALUES('Date'[Date])), "m0", TOTALYTD(RANKX(ALL('Date'[Year]), COALESCE([Quantity], 0)), 'Date'[Date]))

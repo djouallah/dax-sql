@@ -1,6 +1,6 @@
 {
  "reporter": "djouallah",
- "updated": "2026-12-06T03:26:51Z",
+ "updated": "2026-12-06T03:45:06Z",
  "items": [
   {
    "engine": "Polars",
@@ -428,6 +428,28 @@
    "title": "Feature Request: Support inverse error and gamma function (and potentially more) for Series and Expr computations",
    "author": "RicardStark",
    "opened": "2026-11-22",
+   "closed": null,
+   "state": "open"
+  },
+  {
+   "engine": "Polars",
+   "id": "pola-rs/polars#31415",
+   "kind": "issue",
+   "url": "https://github.com/pola-rs/polars/issues/31415",
+   "title": "SQL: WITH RECURSIVE inside a correlated scalar subquery cannot read the outer row (\"unable to find column\")",
+   "author": "djouallah",
+   "opened": "2026-12-06",
+   "closed": null,
+   "state": "open"
+  },
+  {
+   "engine": "Polars",
+   "id": "pola-rs/polars#31416",
+   "kind": "issue",
+   "url": "https://github.com/pola-rs/polars/issues/31416",
+   "title": "SQL: array_position, array_min/array_max, array_reduce and isfinite are missing; a nested lambda cannot read the outer parameter",
+   "author": "djouallah",
+   "opened": "2026-12-06",
    "closed": null,
    "state": "open"
   },

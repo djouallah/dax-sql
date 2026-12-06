@@ -8,6 +8,11 @@ name: Blind
 # the seed and the commit scored). Then the round joins the suite as family blindYYYYMMDD: from
 # there it is held out no more, and its mismatches are bugs like any other.
 #
+# Two locks, so a round cannot be made easy by whoever fixes dax-sql: the grammar may not draw less
+# than the last round's (conformance/tools/grammar-coverage.mjs fails the round before Power BI is
+# asked), and the answers are scored again by the last round's runner (ratePinned in the row), so a
+# scorer change cannot raise the round it ships in.
+#
 # Manual only, like the Oracle: it publishes the models and costs the capacity's CU.
 
 on:
@@ -73,6 +78,18 @@ jobs:
           echo "FAMILY=$family" >> "$GITHUB_ENV"
           echo "SEED=$seed" >> "$GITHUB_ENV"
           echo "COMMIT=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+      # The last round's commit: its grammar is this one's floor, its runner scores this round too.
+      - name: The last round's commit
+        run: |
+          set -euo pipefail
+          prev=$(tail -n 1 conformance/blind/history.jsonl | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>process.stdout.write(JSON.parse(s).commit))")
+          git fetch -q --depth 1 origin "$prev"
+          git worktree add -q "$RUNNER_TEMP/prev" "$prev"
+          echo "PREV=$prev" >> "$GITHUB_ENV"
+      - name: The grammar asks no less than the last round's
+        run: |
+          set -euo pipefail
+          node conformance/tools/grammar-coverage.mjs "$RUNNER_TEMP/prev" . | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Azure federated login
         uses: azure/login@v2
         with:
@@ -99,8 +116,19 @@ jobs:
         run: |
           node conformance/runner/run.mjs --adapter "node conformance/engines/dax-sql/adapter.mjs ." --family "$FAMILY" \
             --report "$RUNNER_TEMP/blind.json" --answers "$RUNNER_TEMP/answers.json"
+      # The last round's run.mjs and rows.mjs (where a match is decided) over this checkout's suite.
+      - name: The same queries, scored by the last round's runner
+        continue-on-error: true
+        run: |
+          s="$RUNNER_TEMP/scorer"; mkdir -p "$s/runner" "$s/tools"
+          cp "$RUNNER_TEMP/prev/conformance/runner/run.mjs" "$s/runner/"
+          cp "$RUNNER_TEMP/prev/conformance/tools/rows.mjs" "$s/tools/"
+          ln -s "$GITHUB_WORKSPACE/conformance/tools/suite.mjs" "$s/tools/suite.mjs"
+          node "$s/runner/run.mjs" --adapter "node conformance/engines/dax-sql/adapter.mjs ." --family "$FAMILY" --report "$RUNNER_TEMP/pinned.json"
       - name: First contact
-        run: node conformance/tools/blind.mjs "$FAMILY" "$RUNNER_TEMP/blind.json" "$RUNNER_TEMP/answers.json" "$SEED" "$COMMIT" | tee -a "$GITHUB_STEP_SUMMARY"
+        run: |
+          set -euo pipefail
+          node conformance/tools/blind.mjs "$FAMILY" "$RUNNER_TEMP/blind.json" "$RUNNER_TEMP/answers.json" "$SEED" "$COMMIT"             "$RUNNER_TEMP/pinned.json" "$PREV" | tee -a "$GITHUB_STEP_SUMMARY"
       # blind.mjs wrote `expect: error` on the queries Power BI rejects, which makes their goldens
       # stale: Power BI asked them again, so the round joins the suite with an answer for each.
       - name: Ask Power BI the rejected ones again
@@ -123,6 +151,7 @@ jobs:
           path: |
             ${{ runner.temp }}/blind.json
             ${{ runner.temp }}/answers.json
+            ${{ runner.temp }}/pinned.json
       - name: Commit the round
         run: |
           set -euo pipefail

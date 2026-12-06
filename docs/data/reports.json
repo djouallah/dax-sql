@@ -1,6 +1,6 @@
 {
  "reporter": "djouallah",
- "updated": "2026-12-04T11:24:12Z",
+ "updated": "2026-12-06T03:26:51Z",
  "items": [
   {
    "engine": "Polars",
@@ -373,6 +373,61 @@
    "title": "SQL: a correlated EXISTS inside another correlated EXISTS is refused (\"not currently supported in this position\")",
    "author": "djouallah",
    "opened": "2026-12-04",
+   "closed": null,
+   "state": "open"
+  },
+  {
+   "engine": "Polars",
+   "id": "pola-rs/polars#31412",
+   "kind": "issue",
+   "url": "https://github.com/pola-rs/polars/issues/31412",
+   "title": "SQL: unary minus of a float 0.0 gives 0.0, not -0.0 (`1 / -x` is inf, not -inf); `-pl.col(\"x\")` is right",
+   "author": "djouallah",
+   "opened": "2026-12-06",
+   "closed": null,
+   "state": "open"
+  },
+  {
+   "engine": "Polars",
+   "id": "pola-rs/polars#31413",
+   "kind": "issue",
+   "url": "https://github.com/pola-rs/polars/issues/31413",
+   "title": "SQL: an EXISTS under OR in a JOIN ... ON is still refused (\"subqueries are not currently supported in the JOIN ... ON clause\"); follow-up to #30118",
+   "author": "djouallah",
+   "opened": "2026-12-06",
+   "closed": null,
+   "state": "open"
+  },
+  {
+   "engine": "Polars",
+   "id": "pola-rs/polars#31414",
+   "kind": "issue",
+   "url": "https://github.com/pola-rs/polars/issues/31414",
+   "title": "SQL: `gcd()` and `lcm()` are missing (\"unsupported function\"); PostgreSQL and DuckDB have both",
+   "author": "djouallah",
+   "opened": "2026-12-06",
+   "closed": null,
+   "state": "open"
+  },
+  {
+   "engine": "Polars",
+   "id": "pola-rs/polars#31153",
+   "kind": "issue",
+   "url": "https://github.com/pola-rs/polars/issues/31153",
+   "title": "Support a stable hash function (e.g. md5) in Polars SQL",
+   "author": "jonascrevecoeur",
+   "opened": "2026-11-27",
+   "closed": null,
+   "state": "open"
+  },
+  {
+   "engine": "Polars",
+   "id": "pola-rs/polars#30997",
+   "kind": "issue",
+   "url": "https://github.com/pola-rs/polars/issues/30997",
+   "title": "Feature Request: Support inverse error and gamma function (and potentially more) for Series and Expr computations",
+   "author": "RicardStark",
+   "opened": "2026-11-22",
    "closed": null,
    "state": "open"
   },

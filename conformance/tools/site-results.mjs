@@ -16,7 +16,7 @@ const ENGINES = [
   { engine: 'DuckDB', path: 'correlated', version: '2.0.1', artifact: 'plan-report', report: 'plan-correlated.json' },
   { engine: 'Fabric DWH', path: 'unnested by the compiler', version: '', artifact: 'tsql-report', report: 'tsql.json' },
   { engine: 'Polars', path: 'unnested', version: 'main', artifact: 'polars-report', report: 'polars.json' },
-  { engine: 'DataFusion', path: 'unnested by the compiler', version: '56', artifact: 'datafusion-report', report: 'datafusion.json' },
+  { engine: 'DataFusion', path: 'unnested by the compiler', version: 'main', artifact: 'datafusion-report', report: 'datafusion.json' },
 ];
 
 // A query the engine did not answer in time: the adapters' errors that start with "timeout" (T-SQL's

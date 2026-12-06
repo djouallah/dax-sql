@@ -1,0 +1,2 @@
+// note: SUMMARIZE's cluster (Sales by segment) on Target, reached by date and store (regular) and brand (many-to-many): the rows it keeps
+EVALUATE SUMMARIZE('Sales', 'Customer'[Segment], "rows", CONCATENATEX('Target', FORMAT('Target'[Date], "yyyy-MM-dd") & " " & 'Target'[StoreKey] & " " & 'Target'[Brand] & "|", ", ", 'Target'[Date], ASC, 'Target'[StoreKey], ASC, 'Target'[Brand], ASC, 'Target'[Target], ASC))

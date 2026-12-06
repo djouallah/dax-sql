@@ -1,0 +1,2 @@
+// note: SUMMARIZE's cluster on Target as in -target-rows, over the sales whose product has a brand only
+EVALUATE SUMMARIZE(FILTER('Sales', NOT ISBLANK(RELATED('Product'[Brand]))), 'Customer'[Segment], "nt", COUNTROWS('Target'), "rows", CONCATENATEX('Target', FORMAT('Target'[Date], "yyyy-MM-dd") & " " & 'Target'[StoreKey] & " " & 'Target'[Brand] & "|", ", ", 'Target'[Date], ASC, 'Target'[StoreKey], ASC, 'Target'[Brand], ASC, 'Target'[Target], ASC))

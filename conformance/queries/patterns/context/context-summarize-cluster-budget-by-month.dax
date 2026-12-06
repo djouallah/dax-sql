@@ -1,0 +1,2 @@
+// note: SUMMARIZE's cluster (Sales by month and color) on Budget: the categories it keeps each month
+EVALUATE SUMMARIZE('Sales', 'Date'[YearMonth], 'Product'[Color], "rows", CONCATENATEX('Budget', 'Budget'[CategoryKey], ",", 'Budget'[CategoryKey], ASC), "cat", CONCATENATEX(VALUES('Category'[CategoryKey]), 'Category'[CategoryKey], ",", 'Category'[CategoryKey], ASC))

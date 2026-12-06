@@ -1771,6 +1771,21 @@
    ]
   ]
  },
+ "relationships-summarize-cluster-target-base-cut": {
+  "hash": "9dca9792e8318de80171f2a4257ab41b89ac4699",
+  "columns": [
+   "Customer[Segment]",
+   "[nt]",
+   "[rows]"
+  ],
+  "rows": [
+   [
+    "Retail",
+    3,
+    "2023-07-01 TYO-01 Fabrikam|, 2024-06-01 NYC-01 Ünïcorn|, 2024-10-01 NYC-01 Contoso|"
+   ]
+  ]
+ },
  "relationships-summarize-cluster-target-branded": {
   "hash": "04e7c79c8c1d0580af2ff3789e154c977b402417",
   "columns": [
@@ -1879,6 +1894,59 @@
    [
     null,
     "2024-11-01 AMS-01 Fabrikam|"
+   ]
+  ]
+ },
+ "relationships-summarize-cluster-target-store-date": {
+  "hash": "16025a1474cde5761576a51f670a05eb5db2264c",
+  "columns": [
+   "Customer[Segment]",
+   "[nt]",
+   "[nds]",
+   "[nb]",
+   "[byday]",
+   "[bystore]"
+  ],
+  "rows": [
+   [
+    "Wholesale",
+    null,
+    null,
+    233,
+    null,
+    null
+   ],
+   [
+    "Retail",
+    4,
+    7,
+    233,
+    32,
+    4
+   ],
+   [
+    "Online",
+    7,
+    14,
+    233,
+    58,
+    7
+   ],
+   [
+    "",
+    null,
+    null,
+    233,
+    null,
+    null
+   ],
+   [
+    null,
+    1,
+    2,
+    233,
+    10,
+    1
    ]
   ]
  },

@@ -41,9 +41,10 @@ export class PolarsDialect extends PostgresDialect {
   // DAX's functions the plan writes from its common operators (functions/statistical.js).
   daxFns = new Set(['GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX', 'FORMAT LOCALE', 'NETWORKDAYS', 'RAND', 'RANDBETWEEN', ...POLARS_MATH]);
   // The financial functions of closed forms (duckdb-financial.js, inlined: no LATERAL), their dates
-  // in Polars' arithmetic. Those of a list or a loop are not yet: their DuckDB forms use list_sum,
-  // list_reduce, list_position and struct_pack, which Polars main lacks (its array_transform /
-  // array_filter lambdas and WITH RECURSIVE are there; a port is to come, the gaps filed).
+  // in Polars' arithmetic, their lists in its array_* lambdas. Those of a loop are not: a WITH
+  // RECURSIVE reads no outer row in a subquery (pola-rs/polars#31415; RATE, YIELD, ODDFYIELD,
+  // AMORDEGRC, XIRR), and XIRR needs array_reduce and array_position too (pola-rs/polars#31416).
+  // XNPV and XIRR read their cash flows as JSON, which Polars SQL does not parse.
   financialFns = FINANCIAL;
   // An inner join's condition that holds a subquery in a WHERE: Polars refuses it in ON
   // ("subqueries are not currently supported in the JOIN ... ON clause": pola-rs/polars#31413).

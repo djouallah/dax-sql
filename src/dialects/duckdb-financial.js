@@ -2,7 +2,7 @@ import { financialArgs, financialDates } from '../functions/financial.js';
 
 const bigint = x => `CAST(trunc(${x}) AS BIGINT)`;
 const sequence = (end, start = '0') => `range(${bigint(start)}, ${bigint(end)})`;
-const sum = (list, expr, v = 'k') => `list_sum(list_transform(${list}, lambda ${v}: ${expr}))`;
+const sum = (list, expr, v = 'k') => D.sum(list, `${v}: ${expr}`);
 const annuity = (r, n) => `(CASE WHEN ${r} = 0 THEN ${n}
   WHEN abs(${r}) * greatest(1,abs(${n})) < 1e-5 THEN ${n}*(1+(${n}-1)*${r}/2*(1+(${n}-2)*${r}/3))
   ELSE (pow(1+${r},${n})-1)/${r} END)`;
@@ -12,12 +12,16 @@ const checked = (name, valid, expr) => `CASE WHEN ${valid} THEN ${expr} ELSE ${[
   ? `error('${name}: invalid financial arguments')` : NAN} END`;
 const NAN = "'NaN'::DOUBLE";
 
-// The date arithmetic, as the engine writes it (financialSQL's o.dates): DuckDB's, or Polars'
-// (a date less a date is a duration there, no to_months, no //, no date_diff of months).
+// The date arithmetic and the lists, as the engine writes them (financialSQL's o.dates): DuckDB's,
+// or Polars' (a date less a date is a duration there, no to_months, no //, no date_diff of months;
+// its list functions array_*, a struct a literal). A list function's lambda is `v: body`.
 const DUCK_DATES = {
   sub: (a, b) => `${a}-${b}`, year: 'INTERVAL 1 YEAR', months: n => `to_months(${n})`,
   monthsBetween: (a, b) => `date_diff('month',${a},${b})`, idiv: (a, b) => `${a}//${b}`, days: n => n,
   feb29: y => `make_date(${y},2,29)`,
+  map: (l, f, sep = ' ') => `list_transform(${l},${sep}lambda ${f})`, filter: (l, f) => `list_filter(${l}, lambda ${f})`,
+  sum: (l, f) => `list_sum(list_transform(${l}, lambda ${f}))`, min: (l, f) => `list_min(list_transform(${l}, lambda ${f}))`,
+  len: l => `len(${l})`, pair: (a, b) => `struct_pack(a := ${a}, b := ${b})`,
 };
 export const POLARS_DATES = {
   sub: (a, b) => `(CAST(CAST(${a} AS DATE) AS BIGINT)-CAST(CAST(${b} AS DATE) AS BIGINT))`, year: "INTERVAL '1 year'",
@@ -27,6 +31,10 @@ export const POLARS_DATES = {
   // (The day before March 1: a guard before it is no guard to Polars, which computes
   // make_date(2007,2,29) for the rows it excludes too, and fails: pola-rs/polars#31178.)
   feb29: y => `(make_date(${y},3,1)-INTERVAL '1 day')`,
+  // (No array_min, pola-rs/polars#31416: array_lower is the least element. An empty list's sum is 0.)
+  map: (l, f, sep = ' ') => `array_transform(${l},${sep}lambda ${f})`, filter: (l, f) => `array_filter(${l}, lambda ${f})`,
+  sum: (l, f) => `array_sum(array_transform(${l}, lambda ${f}))`, min: (l, f) => `array_lower(array_transform(${l}, lambda ${f}))`,
+  len: l => `cardinality(${l})`, pair: (a, b) => `{'a': ${a}, 'b': ${b}}`,
 };
 let D = DUCK_DATES;
 
@@ -62,9 +70,10 @@ function inlined(inputs, stages, body) {
   for (const s of [...inputs, ...stages]) put(s);
   return `(${expand(body)})`;
 }
-// The functions of no list and no recursion whose dates Polars computes too (POLARS_DATES).
+// The functions of no recursion whose dates and lists Polars computes too (POLARS_DATES).
 export const DATED_FINANCIAL = new Set(['DISC', 'INTRATE', 'RECEIVED', 'PRICEDISC', 'YIELDDISC', 'TBILLPRICE', 'TBILLYIELD', 'TBILLEQ',
-  'ACCRINTM', 'COUPDAYS', 'COUPDAYBS', 'COUPDAYSNC', 'COUPNCD', 'COUPPCD', 'COUPNUM', 'AMORLINC', 'PRICEMAT', 'YIELDMAT']);
+  'ACCRINTM', 'COUPDAYS', 'COUPDAYBS', 'COUPDAYSNC', 'COUPNCD', 'COUPPCD', 'COUPNUM', 'AMORLINC', 'PRICEMAT', 'YIELDMAT',
+  'VDB', 'PRICE', 'DURATION', 'MDURATION', 'ACCRINT', 'ODDFPRICE', 'ODDLPRICE', 'ODDLYIELD']);
 export const INLINE_FINANCIAL = new Set(['PMT', 'PV', 'FV', 'IPMT', 'PPMT', 'CUMIPMT', 'CUMPRINC', 'NPER', 'ISPMT', 'EFFECT', 'NOMINAL', 'RRI', 'PDURATION',
   'SLN', 'SYD', 'DB', 'DDB', 'DOLLARDE', 'DOLLARFR']);
 
@@ -149,8 +158,8 @@ function depreciation(name, stage) {
       // Prior to switching, book(k) is the ordinary declining-balance schedule.
       const remaining = t => `least(${book(`floor(${t})`)}-(${t}-floor(${t}))*(${book(`floor(${t})`)}-${book(`floor(${t})+1`)}),
         CASE WHEN noswitch<>0 OR ${t}=0 THEN greatest(cost,salvage)
-        ELSE list_min(list_transform(${sequence(`ceil(${t})`)}, lambda k:
-          salvage+(${book('k')}-salvage)*(life-${t})/nullif(life-k,0))) END)`;
+        ELSE ${D.min(sequence(`ceil(${t})`), `k:
+          salvage+(${book('k')}-salvage)*(life-${t})/nullif(life-k,0)`)} END)`;
       return ck('factor>0 AND p1>=0 AND p2 BETWEEN p1 AND life', `${remaining('p1')}-${remaining('p2')}`);
     }
   }
@@ -242,10 +251,10 @@ function bonds(name, stage) {
 const shifted = (anchor, k) => `(CASE WHEN ${anchor}=last_day(${anchor}) THEN last_day(CAST(${anchor}+${D.months(`CAST((${k})*months_step AS INTEGER)`)} AS DATE))
   ELSE CAST(${anchor}+${D.months(`CAST((${k})*months_step AS INTEGER)`)} AS DATE) END)`;
 // A coupon period's normal length in days, of its start a and end b.
-const normal = (a, b) => `(CASE WHEN basis=1 THEN (${b})-(${a}) WHEN basis=3 THEN 365/freq ELSE 360/freq END)`;
+const normal = (a, b) => `(CASE WHEN basis=1 THEN ${D.sub(`(${b})`, `(${a})`)} WHEN basis=3 THEN 365/freq ELSE 360/freq END)`;
 // The coupon periods [a, b] around an anchor coupon, from k0 to k1 periods from it.
-const periods = (anchor, k0, k1) => `list_transform(range(CAST(${k0} AS BIGINT), CAST(${k1} AS BIGINT)+1),
-  lambda k: struct_pack(a := ${shifted(anchor, 'k-1')}, b := ${shifted(anchor, 'k')}))`;
+const periods = (anchor, k0, k1) => D.map(`range(CAST(${k0} AS BIGINT), CAST(${k1} AS BIGINT)+1)`,
+  `k: ${D.pair(shifted(anchor, 'k-1'), shifted(anchor, 'k'))}`, '\n  ');
 // The days of [lo, hi] (none when hi is not after lo).
 const span = (lo, hi) => `(CASE WHEN ${hi}>${lo} THEN ${days(lo, hi)} ELSE 0 END)`;
 // The periods from the anchor to the one holding d (a whole number, either side).
@@ -303,10 +312,10 @@ function interestAndOdd(name, stage) {
       // At basis 1 each part over one length: the days of the period that ends at the first
       // coupon (Power BI: adv-fn-accrint-calc-method's end of a month, 247 / 182).
       stage('CAST(12/nullif(freq,0) AS INTEGER) AS months_step, issue AS st');
-      stage(`fcoup-${shifted('fcoup', '-1')} AS e1`);
-      const part = `list_sum(list_transform(${periods('fcoup', `${reach('fcoup', 'st')}-1`, `${reach('fcoup', 'dt')}+2`)}, lambda q:
+      stage(`${D.sub('fcoup', shifted('fcoup', '-1'))} AS e1`);
+      const part = D.sum(periods('fcoup', `${reach('fcoup', 'st')}-1`, `${reach('fcoup', 'dt')}+2`), `q:
         CASE WHEN least(dt,q.b)<=greatest(st,q.a) THEN 0 WHEN q.a>=st AND q.b<=dt THEN 1
-        ELSE ${span('greatest(st,q.a)', 'least(dt,q.b)')}/(CASE WHEN basis=1 THEN e1 ELSE ${normal('q.a', 'q.b')} END) END))`;
+        ELSE ${span('greatest(st,q.a)', 'least(dt,q.b)')}/(CASE WHEN basis=1 THEN e1 ELSE ${normal('q.a', 'q.b')} END) END`);
       return checked(name, `${validBond} AND dt>issue AND rate>0 AND par>0`, `par*rate/freq*${part}`);
     }
     case 'ODDFPRICE': case 'ODDFYIELD': {
@@ -314,13 +323,13 @@ function interestAndOdd(name, stage) {
       // what is from issue (DC), what from issue to settlement (A); of the one holding
       // settlement its days to its end (DSC) over its length (E), with Nq whole ones after it.
       stage('CAST(12/nullif(freq,0) AS INTEGER) AS months_step, 100*rate/freq AS cp');
-      stage(`list_filter(${periods('fcoup', `${reach('fcoup', 'issue')}-1`, '0')}, lambda q: q.b>issue) AS odd,
-        date_diff('month',fcoup,mat)//months_step AS m`);
+      stage(`${D.filter(periods('fcoup', `${reach('fcoup', 'issue')}-1`, '0'), 'q: q.b>issue')} AS odd,
+        ${D.idiv(D.monthsBetween('fcoup', 'mat'), 'months_step')} AS m`);
       // (A whole quasi-coupon period after issue is 1, not its days over the normal length: Power BI at
       // basis 3, adv-fn-oddfprice-long-first's 365 / 4.)
-      stage(`list_sum(list_transform(odd, lambda q: CASE WHEN q.a>=issue THEN 1 ELSE ${span('greatest(issue,q.a)', 'q.b')}/${normal('q.a', 'q.b')} END)) AS dc,
-        list_sum(list_transform(odd, lambda q: ${span('greatest(issue,q.a)', 'least(dt,q.b)')}/${normal('q.a', 'q.b')})) AS acc,
-        list_filter(odd, lambda q: q.a<=dt AND dt<q.b)[1] AS sq, len(list_filter(odd, lambda q: q.a>dt)) AS nq`);
+      stage(`${D.sum('odd', `q: CASE WHEN q.a>=issue THEN 1 ELSE ${span('greatest(issue,q.a)', 'q.b')}/${normal('q.a', 'q.b')} END`)} AS dc,
+        ${D.sum('odd', `q: ${span('greatest(issue,q.a)', 'least(dt,q.b)')}/${normal('q.a', 'q.b')}`)} AS acc,
+        ${D.filter('odd', 'q: q.a<=dt AND dt<q.b')}[1] AS sq, ${D.len(D.filter('odd', 'q: q.a>dt'))} AS nq`);
       stage(`nq+${span('dt', 'sq.b')}/${normal('sq.a', 'sq.b')} AS lead`);
       const price = z => `(redeem/pow(1+${z}/freq,m+lead)+cp*dc/pow(1+${z}/freq,lead)
         +${sum('range(1,m+1)', `cp/pow(1+${z}/freq,k+lead)`)}-cp*acc)`;
@@ -332,14 +341,14 @@ function interestAndOdd(name, stage) {
     }
     case 'ODDLPRICE': case 'ODDLYIELD': {
       // (A quasi-coupon period at basis 2 its actual days, as at 1: Power BI, adv-fn-oddlprice-long-last.)
-      const normalL = (a, b) => `(CASE WHEN basis IN (1,2) THEN (${b})-(${a}) WHEN basis=3 THEN 365/freq ELSE 360/freq END)`;
+      const normalL = (a, b) => `(CASE WHEN basis IN (1,2) THEN ${D.sub(`(${b})`, `(${a})`)} WHEN basis=3 THEN 365/freq ELSE 360/freq END)`;
       // The quasi-coupon periods from the last coupon to maturity: of each what is before
       // maturity (DC), before settlement (A), from settlement to maturity (DSC).
       stage('CAST(12/nullif(freq,0) AS INTEGER) AS months_step, 100*rate/freq AS cp');
-      stage(`list_filter(${periods('lcoup', '1', `${reach('lcoup', 'mat')}+2`)}, lambda q: q.a<mat) AS odd`);
-      stage(`list_sum(list_transform(odd, lambda q: ${span('q.a', 'least(mat,q.b)')}/${normalL('q.a', 'q.b')})) AS dc,
-        list_sum(list_transform(odd, lambda q: ${span('q.a', 'least(dt,q.b)')}/${normalL('q.a', 'q.b')})) AS acc,
-        list_sum(list_transform(odd, lambda q: ${span('greatest(dt,q.a)', 'least(mat,q.b)')}/${normalL('q.a', 'q.b')})) AS dsc`);
+      stage(`${D.filter(periods('lcoup', '1', `${reach('lcoup', 'mat')}+2`), 'q: q.a<mat')} AS odd`);
+      stage(`${D.sum('odd', `q: ${span('q.a', 'least(mat,q.b)')}/${normalL('q.a', 'q.b')}`)} AS dc,
+        ${D.sum('odd', `q: ${span('q.a', 'least(dt,q.b)')}/${normalL('q.a', 'q.b')}`)} AS acc,
+        ${D.sum('odd', `q: ${span('greatest(dt,q.a)', 'least(mat,q.b)')}/${normalL('q.a', 'q.b')}`)} AS dsc`);
       const valid = `${validBond} AND mat>dt AND dt>lcoup AND rate>=0 AND redeem>0`;
       if (name === 'ODDLPRICE') return checked(name, `${valid} AND yld>=0`, '(redeem+dc*cp)/(1+dsc*yld/freq)-acc*cp');
       return checked(name, `${valid} AND price>0`, '((redeem+dc*cp)/(price+acc*cp)-1)*freq/dsc');

@@ -1462,6 +1462,19 @@
    ]
   ]
  },
+ "context-lastnonblank-datesbetween-no-cluster": {
+  "hash": "64e3dfa700dc1b906bea0b9b1b1681ebf0cf3d45",
+  "columns": [
+   "[lnb]",
+   "[lnbytd]"
+  ],
+  "rows": [
+   [
+    "2024-11-30",
+    "2024-11-30"
+   ]
+  ]
+ },
  "context-matrix-crossed-totals-shares": {
   "hash": "00a576bec0a032cba2c846c52b8763ebf176aca1",
   "columns": [
@@ -3080,6 +3093,76 @@
    ]
   ]
  },
+ "context-summarize-cluster-lastnonblank-dates": {
+  "hash": "7c23377bef3b7c0e248a7f5e58aa124b72fe1cda",
+  "columns": [
+   "Customer[Country]",
+   "[lnb1]",
+   "[lnbinv]",
+   "[vmax]",
+   "[ninv]"
+  ],
+  "rows": [
+   [
+    "United States",
+    "2024-12-31",
+    "2024-12-31",
+    "2024-12-31",
+    12
+   ],
+   [
+    "Germany",
+    "2024-12-31",
+    "2024-12-31",
+    "2024-12-31",
+    12
+   ],
+   [
+    "France",
+    "2024-12-30",
+    "2024-12-31",
+    "2024-12-30",
+    12
+   ],
+   [
+    "Australia",
+    "2024-12-30",
+    "2024-12-31",
+    "2024-12-30",
+    12
+   ]
+  ]
+ },
+ "context-summarize-cluster-lastnonblank-plain": {
+  "hash": "d4f332d4305eeb5e8c9918317bdb61555c90b743",
+  "columns": [
+   "Customer[Country]",
+   "[lnb]",
+   "[ld]"
+  ],
+  "rows": [
+   [
+    "United States",
+    "2024-12-31",
+    "2024-12-31"
+   ],
+   [
+    "Germany",
+    "2024-12-31",
+    "2024-12-31"
+   ],
+   [
+    "France",
+    "2024-12-31",
+    "2024-12-30"
+   ],
+   [
+    "Australia",
+    "2024-12-31",
+    "2024-12-30"
+   ]
+  ]
+ },
  "context-summarize-cluster-totalytd-lastnonblank": {
   "hash": "87b5ff18199a7b8f7827e594f0cbfb2909bfc907",
   "columns": [
@@ -3679,6 +3762,35 @@
     4023,
     2464,
     2211
+   ]
+  ]
+ },
+ "context-summarizecolumns-country-totalytd-lastnonblank": {
+  "hash": "f248c824d2ecfe049100c5f9f912446987e91e35",
+  "columns": [
+   "Customer[Country]",
+   "[lnb]"
+  ],
+  "rows": [
+   [
+    "Australia",
+    "2024-11-30"
+   ],
+   [
+    "France",
+    "2024-11-30"
+   ],
+   [
+    "United States",
+    "2024-11-30"
+   ],
+   [
+    "Germany",
+    "2024-11-30"
+   ],
+   [
+    null,
+    "2024-11-30"
    ]
   ]
  },

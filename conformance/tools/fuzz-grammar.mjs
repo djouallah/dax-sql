@@ -197,7 +197,7 @@ export function generator(model, seed, { extended = false } = {}) {
       case 8: return `ROUND(${e()}, ${int(0, 2)})`;
       case 9: return `${pick(['SUMX', 'AVERAGEX', 'MAXX', 'MINX'])}(VALUES(${c}), ${e()})`;
       case 10: return `COUNTROWS(FILTER(VALUES(${c}), ${e()} > ${k}))`;
-      case 11: return `RANKX(ALL(${c}), ${e()}${chance(0.3) ? ', , DESC, Dense' : ''})`;
+      case 11: return `RANKX(ALL(${c}), ROUND(${e()}, 4)${chance(0.3) ? ', , DESC, Dense' : ''})`;
       case 12: return `VAR v = ${e()} RETURN v * 2 + ${e()}`;
       case 13: return `IF(HASONEVALUE(${c}), ${e()})`;
       case 14: return `TOTALYTD(${e()}, ${col(cfg.date)})`;

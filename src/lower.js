@@ -675,23 +675,40 @@ export class Lowerer {
     const minimal = covered.filter(V => !covered.some(W => W !== V && this.model.expand(W, state).has(V.name)));
     const settled = new Set(minimal.flatMap(W => [...this.model.expand(W, state).keys()]));
     const cols = [...minimal.map(V => V.key), ...D.filter(c => !settled.has(c.table.name))];
-    // A cluster may also reach this scan over a limited relationship. Match that relationship
-    // key in the same tuple as the regular dimensions when those are the summarized table's own
-    // (edges: Target by date and store, Sales' too, and by brand over many-to-many); a
-    // dimension further off (patterns: Budget by category, three steps from Inventory, and by
-    // month) is matched alone, each set by itself (patterns context-summarize-cluster-*).
-    const K = f.src?.base, kexp = K && this.model.expand(K, state);
-    const near = !kexp || [...this.model.expand(table, state)].every(([n, h]) => h.length !== 1 || !tables.some(V => V.name === n) || kexp.get(n)?.length <= 1);
-    const links = f.group && near ? this.model.inbound(table, state)
-      .filter(e => e.rel.fromCard === 'many' && e.rel.toCard === 'many' && f.cols.includes(e.there)) : [];
     const b = this.open(this.table(f.src, scope));
-    const source = [...cols, ...links.map(e => e.there)];
-    b.setOut(source.map(c => ({ name: c.name, lineage: c })), source.map(c => b.res.meta(c)));
+    b.setOut(cols.map(c => ({ name: c.name, lineage: c })), cols.map(c => b.res.meta(c)));
     const sub = b.render();
     // A column read through a relationship is blank for rows that match no row of its table; one
     // that may hold a NULL can be blank on both sides.
     const blanks = cols.some(c => mayHoldNull(c) || this.blankSide(table, c, state, res) && this.blankSide(f.base, c, state));
-    return member([...cols, ...links.map(e => e.here)].map(c => res.meta(c)), sub.list.map(o => o.expr), sub.rel, blanks || !!links.length);
+    const own = member(cols.map(c => res.meta(c)), sub.list.map(o => o.expr), sub.rel, blanks);
+    // A cluster reaching this scan over a many-to-many relationship as well: the regular
+    // dimensions' tuple is the group's (above), and the relationship's key comes paired with them
+    // from the rows of the summarized table whose row of the many-to-many side's table is one of
+    // the group's, whatever their group (Power BI: patterns' Budget by category and month, from
+    // the sales on the group's dates; edges' Target by date, store and brand, from the sales of
+    // the group's products; the probes context-summarize-cluster-budget-* and
+    // relationships-summarize-cluster-target-*).
+    // A table filter that is no cluster pairs them from its own rows (patterns
+    // context-budget-table-filter).
+    const keysOf = M => (M.key && f.cols.includes(M.key) ? [M.key] : M.columns.filter(c => f.cols.includes(c)));
+    const links = f.base ? this.model.inbound(table, state)
+      .filter(e => e.rel.fromCard === 'many' && e.rel.toCard === 'many' && keysOf(e.there.table).length) : [];
+    if (!links.length) return own;
+    const parts = [own];
+    for (const e of links) {
+      let S = f.src;
+      if (f.group && f.whole) {
+        const r2 = ir.rowOf(f.whole), g = ir.rowOf(f.src);
+        const same = keysOf(e.there.table).map(k => ir.op('eqs', ir.col(g, k), ir.col(r2, k))).reduce((a, x) => ir.op('and', a, x));
+        S = ir.filter(f.whole, r2, ir.exists(ir.filter(f.src, g, same)));
+      }
+      const pb = this.open(this.table(S, scope)), source = [...cols, e.there];
+      pb.setOut(source.map(c => ({ name: c.name, lineage: c })), source.map(c => pb.res.meta(c)));
+      const ps = pb.render();
+      parts.push(member([...cols, e.here].map(c => res.meta(c)), ps.list.map(o => o.expr), ps.rel, true));
+    }
+    return P.and(parts);
   }
 
   // Values of a table's columns, unfiltered but for conditions on those columns alone

@@ -3,7 +3,7 @@
 import * as ir from '../ir.js';
 import { parseExpression } from '../parser.js';
 import { semantic } from '../errors.js';
-import { tableOfRef } from './table.js';
+import { tableOfRef, wholeCluster } from './table.js';
 
 const lc = s => String(s).toLowerCase();
 const numType = t => (t === 'int' || t === 'decimal' ? t : 'double');
@@ -15,13 +15,14 @@ function overColumn(c, ast, env, what) {
   return { src, row, arg: ir.col(row, col), col };
 }
 // SUMX(table, expr) and its kind: expr in a row context of the table.
-function overTable(c, args, env) {
+function overTable(c, args, env, blankSkipped = false) {
   // SUMX(CURRENTGROUP(), expr) inside GROUPBY: the rows of the group.
   if (args[0]?.k === 'call' && args[0].fn === 'CURRENTGROUP') {
     if (!env.currentGroup) throw semantic('CURRENTGROUP() is only valid inside GROUPBY');
     const { row } = env.currentGroup, inner = { ...env, rows: [...env.rows, row], currentGroup: null };
     return { src: { k: 'currentgroup', cols: row.cols }, row, arg: c.scalar(args[1], inner), inner };
   }
+  env = blankSkipped ? wholeCluster(c, args[0], args[1], 'x', env) ?? env : env;
   const src = c.table(args[0], env), row = ir.rowOf(src);
   const inner = c.iter(env, row);
   return { src, row, arg: c.scalar(args[1], inner), inner };
@@ -79,7 +80,8 @@ function runningSum(c, env, src, row, arg) {
   return ir.agg('max', at, ar, ir.col(ar, S.cols.length), t);
 }
 const iterator = (fn, type) => (c, args, env) => {
-  const { src, row, arg } = overTable(c, args, env);
+  // (A sum, count, least or greatest of a context transition skips its blanks: wholeCluster.)
+  const { src, row, arg } = overTable(c, args, env, ['sum', 'count', 'min', 'max'].includes(fn));
   if (fn === 'sum') { const run = runningSum(c, env, src, row, arg) ?? windowRun(src, row, arg); if (run) return run; }
   // A sum of logicals is DAX's error (TRUE + TRUE is 2, but not SUMX of them).
   if (fn === 'sum' && arg.t === 'bool') throw semantic('The function SUMX cannot work with values of type Boolean');

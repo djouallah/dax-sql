@@ -2,7 +2,7 @@
 // and SUMMARIZECOLUMNS.
 import * as ir from '../ir.js';
 import { rowsTable } from '../ir.js';
-import { Ctx } from '../context.js';
+import { Ctx, narrow } from '../context.js';
 import { isDateKey } from '../model.js';
 import { semantic, unsupported } from '../errors.js';
 import { isDesc, filtersTable } from './aggregate.js';
@@ -102,8 +102,113 @@ function relatedTable(c, args, env) {
 }
 
 function filterFn(c, args, env) {
+  env = wholeCluster(c, args[0], args[1], 'filter', env) ?? env;
   const src = c.table(args[0], env), row = ir.rowOf(src);
   return ir.filter(src, row, c.scalar(args[1], c.iter(env, row)));
+}
+
+// A SUMMARIZE cluster under an iteration of a date key's values whose expression skips the blank
+// of a context transition (FILTER(VALUES('Date'[Date]), CALCULATE(...) > 0), SUMX of a
+// CALCULATE, LASTNONBLANK): Power BI reads the dates, and a period taken from them (DATESYTD),
+// from all the rows of the summarized table, its group's values still filtering: France's dates
+// with inventory are those of any sale, and its year to date runs to the last of any sale. An
+// expression that keeps the blank's rows (CALCULATE(...) + 1 > 0) iterates the group's dates
+// (patterns context-summarize-cluster-filter-transition*, -inventory-forms). The filter
+// context so read, or null when it is not the case. `kind`: 'filter' for a condition, 'x' for a
+// value whose blank is skipped, 'any' for one that already skips it (LASTNONBLANK).
+export function wholeCluster(c, tableAst, body, kind, env) {
+  if (!env.ctx.filters.some(f => f.group)) return null;
+  const a = tableAst;
+  if (!(a?.k === 'call' && (a.fn === 'VALUES' || a.fn === 'DISTINCT') && a.args.length === 1 && a.args[0].k === 'col' && a.args[0].table)) return null;
+  const col = c.modelColumn(a.args[0], env);
+  if (!isDateKey(c.model, col)) return null;
+  const transition = x => x?.k === 'call' && (x.fn === 'CALCULATE' || x.fn === 'CALCULATETABLE')
+    || x?.k === 'col' && !x.table && !!c.model.measure(x.name) || x?.k === 'paren' && transition(x.e);
+  const num = x => x?.k === 'num' ? Number(x.v) : null;
+  const notOf = x => x?.k === 'not' ? x.e : x?.k === 'call' && x.fn === 'NOT' && x.args.length === 1 ? x.args[0] : null;
+  const skips = x => {
+    if (kind === 'any') return true;
+    if (kind === 'x') return transition(x);
+    const n = notOf(x);
+    if (n) return n.k === 'call' && n.fn === 'ISBLANK' && transition(n.args[0]);
+    if (x?.k !== 'bin') return false;
+    if (x.op === '&&') return skips(x.l) || skips(x.r);
+    const [t, k, op] = transition(x.l) ? [x.l, num(x.r), x.op] : transition(x.r) ? [x.r, num(x.l), { '<': '>', '<=': '>=' }[x.op]] : [];
+    return !!t && k != null && (op === '>' && k >= 0 || op === '>=' && k > 0);
+  };
+  if (!skips(body)) return null;
+  // Only for what the summarized table reaches by regular relationships alone: the summarized
+  // table's own rows on each date (Sales), and a table a many-to-many relationship filters
+  // (Target by brand, Budget by month), are the group's dates' (patterns and edges
+  // *-summarize-cluster-sparse-domain*).
+  const whole = env.ctx.filters.find(f => f.group && f.whole)?.whole;
+  const base = whole?.base;
+  const read = tablesRead(c, body);
+  if (!base || !read.size) return null;
+  // (A many-to-many relationship the expression turns off, CROSSFILTER(..., NONE), filters nothing.)
+  const off = [];
+  const visit = x => {
+    if (!x || typeof x !== 'object') return;
+    if (x.k === 'call' && x.fn === 'CROSSFILTER' && x.args[2]?.k === 'name' && /^none$/i.test(x.args[2].name)
+      && x.args[0]?.k === 'col' && x.args[1]?.k === 'col') off.push([x.args[0], x.args[1]].map(a => `${a.table}|${a.name}`.toLowerCase()));
+    for (const v of Object.values(x)) if (v && typeof v === 'object') visit(v);
+  };
+  visit(body);
+  const key = x => `${x.table.name}|${x.name}`.toLowerCase();
+  const isOff = e => off.some(p => p.includes(key(e.here)) && p.includes(key(e.there)));
+  for (const T of read) {
+    if (T === base) return null;
+    if (c.model.inbound(T, c.model.state(env.ctx.mods)).some(e => e.rel.fromCard === 'many' && e.rel.toCard === 'many' && !isOff(e))) return null;
+  }
+  return { ...env, ctx: wholeCtx(c, env.ctx, col) };
+}
+
+// The model tables an expression reads (its measures' too).
+function tablesRead(c, ast, out = new Set(), seen = new Set()) {
+  const visit = x => {
+    if (!x || typeof x !== 'object') return;
+    if (Array.isArray(x)) { x.forEach(visit); return; }
+    const T = n => c.model.tables.get(String(n).toLowerCase());
+    if (x.k === 'name' && T(x.name)) out.add(T(x.name));
+    if (x.k === 'col' && x.table && T(x.table)) out.add(T(x.table));
+    if (x.k === 'col' && !x.table) {
+      const m = c.model.measure(x.name);
+      if (m && !seen.has(m)) { seen.add(m); visit(m.ast ?? parseExpression(m.text)); }
+    }
+    for (const v of Object.values(x)) if (v && typeof v === 'object') visit(v);
+  };
+  visit(ast);
+  return out;
+}
+
+// The filter context with each SUMMARIZE cluster's dates (its columns of the iterated column's
+// table) those of all the summarized table's rows, its other columns still the group's
+// (Inventory of the group's products, ExchangeRate of its currencies); a period read from the
+// group's dates (DATESYTD) read again. The group's own values on that table (SUMMARIZE by
+// 'Date'[Year]) are taken away (patterns context-summarize-year-lastnonblank-inventory).
+function wholeCtx(c, ctx, col) {
+  const done = new Set(), groups = new Set(ctx.filters.map(f => f.group).filter(Boolean));
+  const onT = x => x.table === col.table;
+  let filters = ctx.filters.flatMap(f => {
+    if (f.kind === 'bind' && groups.has(f.val.row)) return new Ctx([f]).remove(onT).filters;
+    if (!f.group) return [f];
+    const rest = f.cols.filter(x => !onT(x)), mine = f.cols.filter(onT);
+    const out = rest.length === f.cols.length ? [f] : rest.length ? [narrow(f, rest)] : [];
+    if (!f.whole || !mine.length || done.has(f.group)) return out;
+    done.add(f.group);
+    // (On the date columns the cluster still filters: a CALCULATE's date filter took them away.)
+    const on = new Set(ctx.filters.filter(g => g.group === f.group).flatMap(g => g.cols.filter(onT)));
+    return [...out, ...[c.tableFilter(f.whole, ctx)].flat().filter(Boolean).flatMap(w => {
+      const keep = w.cols.filter(x => on.has(x));
+      return keep.length ? [narrow(w, keep)] : [];
+    })];
+  });
+  filters = filters.flatMap(f => {
+    if (!f.src?.reanchor) return [f];
+    const t = f.src.reanchor(new Ctx(filters.filter(g => g !== f), ctx.mods));
+    return [c.tableFilter(t, ctx)].flat().filter(Boolean);
+  });
+  return new Ctx(filters, ctx.mods);
 }
 
 // A column a function adds with the name of one it has, or of another it adds: DAX's error.
@@ -199,7 +304,9 @@ function summarize(c, args, env) {
     const same = on.map((k, n) => ir.op('eqs', ir.col(frow, keyRef(frow, src, refs[keys.indexOf(k)])), ir.col(grow, n)));
     const rows = ir.filter(src, frow, same.reduce((a, b) => ir.op('and', a, b), ir.TRUE));
     let ctx = c.transitionRow(env.ctx, grow);
-    for (const f of [c.tableFilter(rows, env.ctx)].flat().filter(Boolean)) ctx = ctx.add({ ...f, group: grow });
+    // Each filter knows the table the group's rows are of (whole): a table the cluster reaches by
+    // a many-to-many relationship pairs its key from that table's rows (relCond).
+    for (const f of [c.tableFilter(rows, env.ctx)].flat().filter(Boolean)) ctx = ctx.add({ ...f, group: grow, whole: src });
     // ISINSCOPE: the columns this level groups by (a subtotal's rolled-up ones not among them).
     const inner = { ...c.iter(env, grow), ctx, rolledUp, grouped: new Set(on.map(k => k.lineage).filter(Boolean)) };
     return { grouped, on, grow, items: ext.map(([n, x]) => item(c, n, x, inner)) };
@@ -587,27 +694,15 @@ function nonBlank(fn) {
     }
     let row = ir.rowOf(src, 'table');
     let e = c.scalar(args[1], c.iter(env, row));
-    // A nonempty search over a date key tests the measure under each date's
-    // context transition. A SUMMARIZE cluster is not an explicit date selection:
-    // its date portion is replaced there, while external date filters still bound
-    // the search. A row-independent expression simply takes the visible dates.
+    // A search over a date key whose expression depends on the date, in a SUMMARIZE cluster:
+    // the dates of all the summarized table's rows (wholeCluster). One that does not takes the
+    // visible dates.
     if (args[0].k === 'col' && isDateKey(c.model, col) && ir.freeRows(e).has(row.id)) {
-      const groups = new Set(env.ctx.filters.map(f => f.group).filter(Boolean));
-      if (groups.size) {
-        let filters = env.ctx.filters.flatMap(f => {
-          if (!(f.group || (f.kind === 'bind' && groups.has(f.val.row)))) return [f];
-          return new Ctx([f]).remove(k => k.table === col.table).filters;
-        });
-        // A period read from the cluster's dates (DATESYTD's last date) is read again without
-        // them: TOTALYTD in the cluster searches up to the year's last date.
-        filters = filters.flatMap(f => {
-          if (!f.src?.reanchor) return [f];
-          const t = f.src.reanchor(new Ctx(filters.filter(g => g !== f), env.ctx.mods));
-          return [c.tableFilter(t, env.ctx)].flat().filter(Boolean);
-        });
-        src = ir.values(col.table, new Ctx(filters, env.ctx.mods), [col], (tb, ctx) => c.scan(tb, ctx));
+      const whole = wholeCluster(c, { k: 'call', fn: 'VALUES', args: [args[0]] }, args[1], 'any', env);
+      if (whole) {
+        src = ir.values(col.table, c.transition(whole), [col], (tb, ctx) => c.scan(tb, ctx));
         row = ir.rowOf(src, 'table');
-        e = c.scalar(args[1], c.iter(env, row));
+        e = c.scalar(args[1], c.iter(whole, row));
       }
     }
     const kept = ir.filter(src, row, ir.op('not', ir.fn('isblank', [e], 'bool', { nn: true })));

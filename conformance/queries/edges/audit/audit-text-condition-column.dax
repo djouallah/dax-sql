@@ -1,3 +1,4 @@
-// note: a text column as a condition: NOT of a product's name in a filter
+// note: a text column as a condition: a brand that is no number and no TRUE or FALSE
+// expect: error
 EVALUATE
 FILTER(VALUES(Product[Brand]), NOT Product[Brand])

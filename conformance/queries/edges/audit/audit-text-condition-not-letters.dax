@@ -1,3 +1,4 @@
 // note: NOT of a text that is no number and no TRUE or FALSE
+// expect: error
 EVALUATE
 ROW("x", NOT ("ab" & "c"))

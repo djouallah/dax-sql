@@ -944,3 +944,19 @@ test('formatOf: a model file\'s format from its path and text, null for what is 
   assert.throws(() => readModel('tables/Sales.tmdl', tmdl.split('\n\n')[1]), e => e.code === 'INPUT' && /one file of a Power BI project/.test(e.message));
   assert.equal(readModel('model.json', JSON.stringify(contoso)).bim.name, contoso.name, 'any path, by its text');
 });
+
+test('ossieToTmsl: a document that lacks what the reader goes by, or names a type or cardinality Ossie has none of, is an INPUT error', () => {
+  const v = OSSIE.version, d = { name: 'T', source: 'dbo.t', fields: [{ name: 'k', datatype: 'Integer', expression: { sql: 'k' } }] };
+  const input = (doc, re) => assert.throws(() => ossieToTmsl({ version: v, name: 'm', ...doc }), e => e.code === 'INPUT' && re.test(e.message), re);
+  input({}, /Ossie: the document has no datasets list$/);
+  input({ datasets: [{ source: 'dbo.t' }] }, /a dataset has no name$/);
+  input({ datasets: [{ name: 'T' }] }, /dataset 'T': no source$/);
+  input({ datasets: [{ ...d, fields: [{ name: 'k', datatype: 'Number', expression: { sql: 'k' } }] }] }, /field 'T\.k': datatype 'Number' is none of Ossie's/);
+  input({ datasets: [d], relationships: [{ name: 'r', from: 'T', to: 'T' }] }, /relationship 'r': no from_columns$/);
+  input({ datasets: [d], relationships: [{ name: 'r', from: 'T', to: 'T', from_columns: ['k', 'k'], to_columns: ['k', 'k'] }] }, /relationship 'r': TMSL joins one column$/);
+  input({ datasets: [d], relationships: [{ name: 'r', from: 'T', to: 'T', from_columns: ['k'], to_columns: ['k'], cardinality: 'ManyToMany' }] }, /cardinality 'ManyToMany' is none of Ossie's \(ManyToOne, OneToMany, OneToOne\)$/);
+  input({ datasets: [d], metrics: [{ name: 'n', expression: { nonportable_dialects: [{ dialect: 'DAX', expression: 'COUNTROWS(T)' }] }, nonportable_extensions: [{ vendor_name: 'POWER_BI', data: { table: 'Nowhere' } }] }] }, /metric 'n': the model has no table 'Nowhere'$/);
+  // A time of day is a dateTime; a type outside the portable ones is not known.
+  const cols = ossieToTmsl({ version: v, name: 'm', datasets: [{ ...d, fields: [{ name: 'a', datatype: 'Time', expression: { sql: 'a' } }, { name: 'b', datatype: 'Opaque', expression: { sql: 'b' } }] }] }).model.tables[0].columns;
+  assert.deepEqual(cols.map(c => c.dataType), ['dateTime', undefined]);
+});

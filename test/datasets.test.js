@@ -64,7 +64,7 @@ const MODEL = {
       fields: [field('k1', 'String'), field('k2', 'Integer'), field('n', 'Integer')],
       metrics: [metric('visits', 'COUNT(*)', 'Integer'), metric('total', 'SUM(n)', 'Integer')] },
     { name: 'ev', source: 's.ev', primary_key: ['id'],
-      fields: [field('id', 'Integer'), field('ts', 'Timestamp'), field('label', 'String'), field('n', 'Integer')],
+      fields: [field('id', 'Integer'), field('ts', 'DateTime'), field('label', 'String'), field('n', 'Integer')],
       metrics: [metric('events', 'COUNT(*)', 'Integer')] },
   ],
   relationships: [

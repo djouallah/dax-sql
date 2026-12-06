@@ -68,7 +68,33 @@ function fromOssie(ms) {
 const text = e => (Array.isArray(e) ? e.join('\n') : e);
 const lc = s => String(s).toLowerCase();
 const TO_OSSIE = { string: 'String', int64: 'Integer', decimal: 'Decimal', double: 'Float', boolean: 'Boolean' };
-const TO_TMSL = { String: 'string', Integer: 'int64', Decimal: 'decimal', Float: 'double', Boolean: 'boolean', Date: 'dateTime', DateTime: 'dateTime', DateTimeTz: 'dateTime' };
+const TO_TMSL = { String: 'string', Integer: 'int64', Decimal: 'decimal', Float: 'double', Boolean: 'boolean', Date: 'dateTime', Time: 'dateTime', DateTime: 'dateTime', DateTimeTz: 'dateTime' };
+const CARDINALITIES = ['ManyToOne', 'OneToMany', 'OneToOne'];
+const badDoc = msg => new DaxError(`Ossie: ${msg}`, { code: 'INPUT' });
+// A field's datatype as TMSL's: none when it gives none, or says Opaque (a type outside the
+// portable ones: not known). A name the spec does not have is an INPUT error, not read as none.
+const tmslTypeOf = (f, where) => {
+  if (f.datatype == null || f.datatype === 'Opaque') return undefined;
+  if (!Object.hasOwn(TO_TMSL, f.datatype)) throw badDoc(`${where}: datatype '${f.datatype}' is none of Ossie's (${[...Object.keys(TO_TMSL), 'Opaque'].join(', ')})`);
+  return TO_TMSL[f.datatype];
+};
+// What the reader goes by, there and of its kind: a document that lacks it is an INPUT error
+// naming what, not a TypeError from where it is first read.
+const checkShape = doc => {
+  if (!Array.isArray(doc.datasets)) throw badDoc('the document has no datasets list');
+  for (const d of doc.datasets) {
+    if (typeof d?.name !== 'string' || !d.name) throw badDoc('a dataset has no name');
+    if (typeof d.source !== 'string' || !d.source) throw badDoc(`dataset '${d.name}': no source`);
+    for (const f of d.fields ?? []) if (typeof f?.name !== 'string' || !f.name) throw badDoc(`dataset '${d.name}': a field has no name`);
+  }
+  for (const r of doc.relationships ?? []) {
+    const where = `relationship '${r?.name ?? ''}'`;
+    for (const k of ['from', 'to']) if (typeof r?.[k] !== 'string' || !r[k]) throw badDoc(`${where}: no ${k} dataset`);
+    for (const k of ['from_columns', 'to_columns']) if (!Array.isArray(r[k]) || !r[k].length) throw badDoc(`${where}: no ${k}`);
+    if (r.from_columns.length !== 1 || r.to_columns.length !== 1) throw badDoc(`${where}: TMSL joins one column`);
+    if (r.cardinality != null && !CARDINALITIES.includes(r.cardinality)) throw badDoc(`${where}: cardinality '${r.cardinality}' is none of Ossie's (${CARDINALITIES.join(', ')})`);
+  }
+};
 // A TMSL dataType as a field's datatype (a source column columnsOf gives).
 const FROM_TMSL = { ...TO_OSSIE, dateTime: 'DateTime' };
 // A dateTime column whose format has no time of day is a date.
@@ -370,6 +396,7 @@ export function ossieToTmsl(doc, { onSkip = () => {}, catalog = null, columnsOf 
   if (checkAs('ossieToTmsl', as)) return fabricView(doc, { onSkip, catalog, columnsOf });
   if (isFolder(doc)) doc = ossieFolder(doc);
   else checkVersion(doc?.version, 'the document');
+  checkShape(doc);
   // `partition`: the one a dataset with none of its own has. The rest is the TMSL's.
   const { model: modelExtra = {}, partition: defaults = {}, ...docExtra } = powerBi(doc);
   // A dataset with no fields has its source's (columnsOf): for its table and for its metrics alike.
@@ -409,7 +436,7 @@ export function ossieToTmsl(doc, { onSkip = () => {}, catalog = null, columnsOf 
       // or DAX alone.
       const same = def.sourceColumn != null && !e.type ? f.expression?.sql === sqlName(def.sourceColumn) && !dialectsOf(f.expression)
         : code != null && Object.keys(f.expression).length === 1 && dialectsOf(f.expression)?.length === 1;
-      const col = tmsl({ name: f.name, description: f.description, dataType: TO_TMSL[f.datatype], ...def }, {});
+      const col = tmsl({ name: f.name, description: f.description, dataType: tmslTypeOf(f, `field '${d.name}.${f.name}'`), ...def }, {});
       return [tmsl({
         ...col,
         ...unshown(f),
@@ -433,7 +460,7 @@ export function ossieToTmsl(doc, { onSkip = () => {}, catalog = null, columnsOf 
   const byName = new Map(tables.map(t => [t.name.toLowerCase(), t]));
   const place = (m, table, code, dataset) => {
     const home = table == null ? tables[0] : byName.get(String(table).toLowerCase());
-    if (!home) throw new Error(`metric '${m.name}': the model has no table '${table}'`);
+    if (!home) throw badDoc(`metric '${m.name}': the model has no table '${table}'`);
     const { table: named, ...extra } = powerBi(m);
     // Its SQL, kept to write back: alone, it was read as DAX; beside a DAX, the DAX is read.
     const sql = sqlOf(m);
@@ -455,10 +482,7 @@ export function ossieToTmsl(doc, { onSkip = () => {}, catalog = null, columnsOf 
     if (skip) onSkip({ kind: 'metric', name: m.name, dataset: null, why: skip });
     else place(m, powerBi(m).table ?? table, code, null);
   }
-  const relationships = doc.relationships?.map(r => {
-    if (r.from_columns.length !== 1 || r.to_columns.length !== 1) throw new Error(`relationship '${r.name}': TMSL joins one column`);
-    return tmsl({ name: r.name, ...side(r) }, powerBi(r));
-  });
+  const relationships = doc.relationships?.map(r => tmsl({ name: r.name, ...side(r) }, powerBi(r)));
   // A Power BI model (V3), which Power BI imports from JSON, unless the extension says otherwise.
   return tmsl({
     name: doc.name,

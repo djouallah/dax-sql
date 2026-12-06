@@ -594,9 +594,16 @@ function nonBlank(fn) {
     if (args[0].k === 'col' && isDateKey(c.model, col) && ir.freeRows(e).has(row.id)) {
       const groups = new Set(env.ctx.filters.map(f => f.group).filter(Boolean));
       if (groups.size) {
-        const filters = env.ctx.filters.flatMap(f => {
+        let filters = env.ctx.filters.flatMap(f => {
           if (!(f.group || (f.kind === 'bind' && groups.has(f.val.row)))) return [f];
           return new Ctx([f]).remove(k => k.table === col.table).filters;
+        });
+        // A period read from the cluster's dates (DATESYTD's last date) is read again without
+        // them: TOTALYTD in the cluster searches up to the year's last date.
+        filters = filters.flatMap(f => {
+          if (!f.src?.reanchor) return [f];
+          const t = f.src.reanchor(new Ctx(filters.filter(g => g !== f), env.ctx.mods));
+          return [c.tableFilter(t, env.ctx)].flat().filter(Boolean);
         });
         src = ir.values(col.table, new Ctx(filters, env.ctx.mods), [col], (tb, ctx) => c.scan(tb, ctx));
         row = ir.rowOf(src, 'table');

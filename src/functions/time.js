@@ -95,7 +95,13 @@ function toDate(unit) {
     const { col, visible } = datesOf(c, args[0], env, ast.fn);
     const end = last(visible);
     const start = periodStart(end, unit, yearEndOf(unit, args[1]));
-    return dates(c, col, env, v => between(v, start, end));
+    const out = dates(c, col, env, v => between(v, start, end));
+    // Its last date read in a SUMMARIZE cluster: FIRST/LASTNONBLANK's search, which takes the
+    // cluster's dates away, reads it again without them (functions/table.js nonBlank; Power
+    // BI: TOTALYTD of the last date with inventory, by country in a cluster whose last sale is
+    // December 30, is December 31: patterns context-summarize-cluster-lastnonblank-dates).
+    if (!env.ctx.filters.some(f => f.group)) return out;
+    return { ...out, reanchor: ctx => toDate(unit)(c, args, { ...env, ctx }, ast) };
   };
 }
 

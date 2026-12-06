@@ -1,0 +1,2 @@
+// note: SUMMARIZE's cluster (Sales by country), no DATESYTD: the last date with inventory LASTNONBLANK finds, and LASTDATE
+EVALUATE SUMMARIZE('Sales', 'Customer'[Country], "lnb", MAXX(LASTNONBLANK('Date'[Date], CALCULATE(COUNTROWS('Inventory'))), 'Date'[Date]), "ld", MAXX(LASTDATE('Date'[Date]), 'Date'[Date]))

@@ -1,0 +1,2 @@
+// note: TOTALYTD of the last date with inventory by country, SUMMARIZECOLUMNS (no cluster): the dates of each country's sales do not filter
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Customer'[Country], "lnb", TOTALYTD(MAXX(LASTNONBLANK('Date'[Date], CALCULATE(COUNTROWS('Inventory'))), 'Date'[Date]), 'Date'[Date])), 'Date'[Date] <= DATE(2024, 12, 30), 'Date'[Year] = 2024)

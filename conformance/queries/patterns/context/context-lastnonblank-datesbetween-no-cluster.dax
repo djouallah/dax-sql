@@ -1,0 +1,2 @@
+// note: LASTNONBLANK of inventory over dates that end the day before the last snapshot, no SUMMARIZE: the snapshot before, or the one after
+EVALUATE ROW("lnb", CALCULATE(MAXX(LASTNONBLANK('Date'[Date], CALCULATE(COUNTROWS('Inventory'))), 'Date'[Date]), DATESBETWEEN('Date'[Date], DATE(2024, 1, 1), DATE(2024, 12, 30))), "lnbytd", CALCULATE(CALCULATE(MAXX(LASTNONBLANK('Date'[Date], CALCULATE(COUNTROWS('Inventory'))), 'Date'[Date]), DATESYTD('Date'[Date])), 'Date'[Date] <= DATE(2024, 12, 30), 'Date'[Year] = 2024))

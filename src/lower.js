@@ -675,9 +675,14 @@ export class Lowerer {
     const minimal = covered.filter(V => !covered.some(W => W !== V && this.model.expand(W, state).has(V.name)));
     const settled = new Set(minimal.flatMap(W => [...this.model.expand(W, state).keys()]));
     const cols = [...minimal.map(V => V.key), ...D.filter(c => !settled.has(c.table.name))];
-    // A cluster may also reach this scan over a limited relationship. Match that
-    // relationship key in the same tuple as the regular dimensions, not independently.
-    const links = f.group ? this.model.inbound(table, state)
+    // A cluster may also reach this scan over a limited relationship. Match that relationship
+    // key in the same tuple as the regular dimensions when those are the summarized table's own
+    // (edges: Target by date and store, Sales' too, and by brand over many-to-many); a
+    // dimension further off (patterns: Budget by category, three steps from Inventory, and by
+    // month) is matched alone, each set by itself (patterns context-summarize-cluster-*).
+    const K = f.src?.base, kexp = K && this.model.expand(K, state);
+    const near = !kexp || [...this.model.expand(table, state)].every(([n, h]) => h.length !== 1 || !tables.some(V => V.name === n) || kexp.get(n)?.length <= 1);
+    const links = f.group && near ? this.model.inbound(table, state)
       .filter(e => e.rel.fromCard === 'many' && e.rel.toCard === 'many' && f.cols.includes(e.there)) : [];
     const b = this.open(this.table(f.src, scope));
     const source = [...cols, ...links.map(e => e.there)];

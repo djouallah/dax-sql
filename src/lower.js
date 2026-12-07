@@ -422,6 +422,7 @@ export class Lowerer {
     for (const f of ctx.filters) {
       const D = f.cols.filter(inExp);
       if (!D.length) continue;
+      if (f.kind === 'rel' && !f.base && f.idx && D.length < f.cols.length) this.jointConds(f, D, f.cols.filter(c => !inExp(c)), ctx, res, scope, state, exp, excluded, out);
       const ghost = f.kind !== 'bind' ? this.ghostTable(table, D, state, res) : null;
       if (ghost) {
         const at = out.length;
@@ -434,6 +435,34 @@ export class Lowerer {
     }
     this.inboundConds(table, ctx, res, scope, excluded, exp, state, out);
     return out;
+  }
+
+  // A table filter whose columns reach the scan partly over its expanded table (D) and partly (R)
+  // only through a table X whose filters reach it (a many-to-many relationship, or one both ways):
+  // its rows are pairs, so a row of the scan is kept where one of them holds its values of D and,
+  // on a row of X related to it, X's values of R. Each side alone is the filter's projection
+  // (narrow, inboundConds), which keeps rows no pair does (Power BI, edges sql-report/sql-where-or:
+  // Country = "France" || Color = "Red" keeps Target's rows of France, and of a brand with a red
+  // product).
+  jointConds(f, D, R, ctx, res, scope, state, exp, excluded, out) {
+    for (const name of exp.keys()) {
+      for (const e of this.model.inbound(this.model.table(name), state)) {
+        const X = e.there.table;
+        if (exp.has(X.name) || excluded?.has(X.name)) continue;
+        const reach = this.model.expand(X, state);
+        if (!R.every(c => reach.has(c.table.name))) continue;
+        const sb = this.scanBlock(X, ctx, scope, new Set([...(excluded ?? []), ...exp.keys()]));
+        const xc = [...R, e.there];
+        sb.setOut(xc.map(c => ({ name: c.name, lineage: c })), xc.map(c => sb.res.meta(c)));
+        const xs = sb.render(), fs = this.table(f.src, scope).render();
+        const at = c => fs.list[f.idx[f.cols.indexOf(c)]].expr;
+        const mm = e.rel.fromCard === 'many' && e.rel.toCard === 'many';
+        const pairs = P.join('inner', fs.rel, xs.rel, P.and(R.map((c, i) => P.same(at(c), xs.list[i].expr))));
+        const on = [...D.map(c => P.same(at(c), res.meta(c))), (mm ? P.same : P.eq)(xs.list[R.length].expr, res.meta(e.here))];
+        out.push(P.exists(P.select(pairs, P.and(on))));
+        return;
+      }
+    }
   }
 
   // A filter's conditions on the scan, pushed onto out.
@@ -2242,6 +2271,11 @@ class Fusion {
       conds = lw.isolated(() => [...lw.conds(S.table, new Ctx(rest, S.ctx.mods), res, new Map()), ...lw.securityConds(S.table, res, new Map())]);
     } catch (err) { if (err.code === 'SEMANTIC') return undo(); throw err; }
     if (b.applies.length > applies || conds.some(c => scalarReads(c).query)) return undo();
+    // A condition that reads a column the block neither makes nor reads already (a VAR's value
+    // made in the aggregate's own block, computed once and shared, aac's [Capacity factor]
+    // beside [Capture price]): not this block's to test.
+    const made = new Set([...b.from.cols, ...[...b.joins, ...b.applies, ...b.late].flatMap(j => j.rel.cols), ...b.where.flatMap(c => [...scalarReads(c).cols])]);
+    if (conds.some(c => [...scalarReads(c).cols].some(x => !made.has(x)))) return undo();
     const ids = canon(b.body(), true).ids, T = c => text(c, ids);
     const theirs = new Map(b.where.map(c => [T(c), c]));
     const out = [...new Map(conds.map(c => [T(c), theirs.get(T(c)) ?? c])).values()];

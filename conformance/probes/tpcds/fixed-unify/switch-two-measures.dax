@@ -1,0 +1,2 @@
+// note: 0062's SWITCH of its two measures
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('ship_mode'[sm_type], 'customer_demographics'[cd_education_status], "x", DIVIDE([Store Net Profit], SWITCH(TRUE(), MAX('catalog_sales'[cs_quantity]) > 10, [Catalog Revenue], [Store Revenue YoY]))), KEEPFILTERS('item'[i_brand] IN { "amalgpack #6" }))

@@ -1,0 +1,2 @@
+// note: 0062's SWITCH as the numerator, / 7
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('ship_mode'[sm_type], 'customer_demographics'[cd_education_status], "x", SWITCH(TRUE(), MAX('catalog_sales'[cs_quantity]) > 10, [Catalog Revenue], [Store Revenue YTD] < 100, [Store Revenue YoY], AVERAGE('catalog_sales'[cs_quantity])) / 7), KEEPFILTERS('item'[i_brand] IN { "amalgpack #6" }))

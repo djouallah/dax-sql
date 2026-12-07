@@ -1,0 +1,2 @@
+// note: fuzz2-0115's IF over [Catalog Sales YoY]
+EVALUATE ADDCOLUMNS(VALUES('date_dim'[d_qoy]), "x", DIVIDE(IF(SUM('catalog_sales'[cs_quantity]) > 1000, SUM('store_sales'[ss_net_profit]), [Catalog Sales YoY]), [Catalog Sales YoY]))

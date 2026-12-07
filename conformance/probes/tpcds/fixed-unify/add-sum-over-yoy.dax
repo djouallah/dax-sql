@@ -1,0 +1,2 @@
+// note: a fixed-decimal SUM (no transition) over fuzz2-0115's decimal number
+EVALUATE ADDCOLUMNS(VALUES('date_dim'[d_qoy]), "x", DIVIDE(SUM('store_sales'[ss_net_profit]), CALCULATE(CALCULATE([Catalog Sales YoY], KEEPFILTERS('customer_address'[ca_state] = "CO"), 'ship_mode'[sm_type] >= "NEXT DAY"), ALL('store'[s_city]))))

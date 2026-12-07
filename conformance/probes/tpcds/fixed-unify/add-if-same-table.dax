@@ -1,0 +1,2 @@
+// note: fuzz2-0115 with the IF's test on the store sales
+EVALUATE ADDCOLUMNS(VALUES('date_dim'[d_qoy]), "x", DIVIDE(IF(SUM('store_sales'[ss_quantity]) > 1000, SUM('store_sales'[ss_net_profit]), [Catalog Sales YoY]), CALCULATE(CALCULATE([Catalog Sales YoY], KEEPFILTERS('customer_address'[ca_state] = "CO"), 'ship_mode'[sm_type] >= "NEXT DAY"), ALL('store'[s_city]))))

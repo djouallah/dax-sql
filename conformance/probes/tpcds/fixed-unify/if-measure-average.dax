@@ -1,0 +1,2 @@
+// note: 0062's SWITCH as an IF of [Catalog Revenue] or an AVERAGE
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('ship_mode'[sm_type], 'customer_demographics'[cd_education_status], "x", DIVIDE([Store Net Profit], IF(MAX('catalog_sales'[cs_quantity]) > 10, [Catalog Revenue], AVERAGE('catalog_sales'[cs_quantity])))), KEEPFILTERS('item'[i_brand] IN { "amalgpack #6" }))

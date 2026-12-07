@@ -1231,10 +1231,10 @@ export class Lowerer {
   scalar(x, scope, blk) {
     // A node read twice in the same scope (a variable used twice) is lowered once, so that the plan
     // holds one node, read twice, not two copies of it.
-    if (x.k !== 'op' && x.k !== 'fn' && x.k !== 'case') return this.scalar0(x, scope, blk);
+    if (x.k !== 'op' && x.k !== 'fn' && x.k !== 'case') return planOnly(this.scalar0(x, scope, blk));
     const memo = (this.scalarMemo ??= new Map()).get(x);
     if (memo && memo.scope === scope && memo.blk === blk) return memo.out;
-    const out = this.scalar0(x, scope, blk);
+    const out = planOnly(this.scalar0(x, scope, blk));
     this.scalarMemo.set(x, { scope, blk, out });
     return out;
   }
@@ -2691,6 +2691,13 @@ function keyedAgg(x, reaches, keys) {
 // reads no rows reaching T (reach), before one that does, blank. st.seen: one that does was.
 // A dimension's HASONEVALUE, SELECTEDVALUE (HASONEVALUE('store'[s_state]) by ship mode) is not one
 // of those: its value there (fuzz2-0074); its COUNTROWS is (fuzz2-0126).
+// A plan scalar without the compiler's notes on the value it came from (a number's kind row by
+// row, a measure's: ir.kindOf, ir.readsMeasure), which hold the compiler's nodes, not the plan's.
+function planOnly(x) {
+  if (!x || typeof x !== 'object' || !('kinds' in x || 'varies' in x || 'measure' in x)) return x;
+  const { kinds, varies, measure, ...rest } = x;
+  return rest;
+}
 function ghostVariant(x, reach, st, dim) {
   if (!x || typeof x !== 'object' || x.kind) return x;
   if (x.k === 'agg') {

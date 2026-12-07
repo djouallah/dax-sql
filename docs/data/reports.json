@@ -1,6 +1,6 @@
 {
  "reporter": "djouallah",
- "updated": "2026-12-06T04:09:30Z",
+ "updated": "2026-12-07T05:48:25Z",
  "items": [
   {
    "engine": "Polars",
@@ -494,8 +494,8 @@
    "title": "2.0.1: LATERAL correlated on an expression of the outer column estimated at 10.8 B rows (delim_join_as_cte); fixed on main, backport to 2.0?",
    "author": "djouallah",
    "opened": "2026-11-28",
-   "closed": null,
-   "state": "open"
+   "closed": "2026-12-06",
+   "state": "fixed"
   },
   {
    "engine": "Apache Ossie",

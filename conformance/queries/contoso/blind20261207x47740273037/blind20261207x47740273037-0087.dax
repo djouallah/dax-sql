@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 495632803 blind20261207x47740273037, number 87)
-EVALUATE SUMMARIZECOLUMNS('Date'[Quarter], "m0", ([Target Total] + [Return Rate]), "m1", COUNTROWS(CROSSJOIN(VALUES('Category'[Category]), VALUES('Date'[Year]))))

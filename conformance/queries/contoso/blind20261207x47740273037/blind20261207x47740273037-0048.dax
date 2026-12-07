@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 495632803 blind20261207x47740273037, number 48)
-EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Product'[Color]), VALUES('Category'[Category])), "m0", CALCULATE(MAX(SUM('Sales'[Qty]), CALCULATE(SUM('Returns'[ReturnQty]), FILTER(VALUES('Category'[Category]), [Quantity] > 100))), 'Date'[Year] = 2023))

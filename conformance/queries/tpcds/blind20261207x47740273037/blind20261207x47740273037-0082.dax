@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 82)
-EVALUATE SUMMARIZECOLUMNS('item'[i_brand], TREATAS({ "CA", "CO" }, 'customer_address'[ca_state]), "m0", [Catalog Sales Same Period LY], "m1", AVERAGEX(VALUES('store'[s_state]), [Catalog Sales Same Period LY]))

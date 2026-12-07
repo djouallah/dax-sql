@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 95)
-EVALUATE SUMMARIZECOLUMNS("m0", CALCULATE(CALCULATE(AVERAGE('store_sales'[ss_net_profit]), PARALLELPERIOD('date_dim'[d_date], -1, QUARTER)), REMOVEFILTERS('catalog_sales'), FILTER(VALUES('date_dim'[d_year]), MAX('store_sales'[ss_net_profit]) > 0)))

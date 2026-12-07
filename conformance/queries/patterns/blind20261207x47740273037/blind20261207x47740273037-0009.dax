@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 9)
-EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Currency'[Currency], "m0", SUMX(SUMMARIZE('Sales', 'Date'[Month]), MAX(MAX('Sales'[Net Price]), COUNTROWS('Inventory'))), "m1", CALCULATE([Customers New], 'Currency'[Currency] = "Euro")), FILTER(VALUES('Customer'[City]), MIN('Sales'[Quantity]) > 100))

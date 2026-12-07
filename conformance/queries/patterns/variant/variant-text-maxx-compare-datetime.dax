@@ -1,0 +1,2 @@
+// note: a measure that is MAXX of a text, compared with a datetime
+EVALUATE ROW("t", [Visual Best Subcategory] > DATE(2020, 1, 1) + TIME(6, 0, 0))

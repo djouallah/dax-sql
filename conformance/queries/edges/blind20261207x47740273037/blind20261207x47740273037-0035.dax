@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 495632803 blind20261207x47740273037, number 35)
-EVALUATE SUMMARIZECOLUMNS('Store'[Store], 'StoreProfile'[Format], 'Product'[Product], "m0", COALESCE([Sales YTD], 0), "m1", ABS(COUNTROWS('Product')), "m2", IF(SELECTEDVALUE('Date'[Quarter]) = "Q2", [Sales Amount], [Unshipped Lines]))

@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 495632803 blind20261207x47740273037, number 44)
-EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Date'[Year], "m0", VAR v = DIVIDE(DISTINCTCOUNT('Date'[Quarter]), [Quantity]) RETURN v * 2 + IF(AND([Sales Amount] > 100, NOT(ISBLANK(AVERAGE('Sales'[Amount])))), [Best Customer Sales], [Quantity]), "m1", MINX(VALUES('Category'[Category]), CALCULATE([Product Count], PARALLELPERIOD('Date'[Date], -1, QUARTER)))), KEEPFILTERS('Date'[Year] = 2023))

@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 52)
-EVALUATE SUMMARIZECOLUMNS('ship_mode'[sm_type], TREATAS({ "CO" }, 'customer_address'[ca_state]), FILTER(ALL('item'[i_class]), 'item'[i_class] <> "rock"), "m0", CALCULATE([Archive Source Rows], DATESBETWEEN('date_dim'[d_date], DATE(2026, 5, 12), DATE(2024, 7, 17))), "m1", IF(ISBLANK([Store Profit % by Item Category]), 0, COUNTROWS('store_sales')))

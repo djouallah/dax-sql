@@ -1,0 +1,2 @@
+// note: a measure that is MAXX of a text, compared with a number that is not whole (Power BI: MAXX of a text > -1E300 was the comparison error, > 100 true)
+EVALUATE ROW("d", [Visual Best Subcategory] > 100.5)

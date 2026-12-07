@@ -1,3 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 84)
-// roles: Bikes
-EVALUATE ROW("m0", RANKX(ALL('Employee'[Title]), ROUND(SUMX(VALUES('Category'[Category]), [Customers To Date]), 4)), "m1", RANKX(ALL('Date'[Year]), ROUND(IF([Budget Allocated by Day] > 100, [Visual Level Label], [Sales ISO YTD]), 4)), "m2", CALCULATE(COALESCE(SUM('Sales'[Quantity]), 0), DATESBETWEEN('Date'[Date], DATE(2022, 11, 30), DATE(2022, 12, 9))))

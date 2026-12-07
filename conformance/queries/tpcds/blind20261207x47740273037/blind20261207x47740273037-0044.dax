@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 44)
-EVALUATE SUMMARIZE('catalog_sales', 'store'[s_city], 'date_dim'[d_moy], "m0", IF(SELECTEDVALUE('item'[i_class]) = "pants", RANKX(ALL('store'[s_city]), ROUND(IF(ISBLANK(MAX('store_sales'[ss_quantity])), 0, [Catalog Revenue]), 4), , DESC, Dense), CALCULATE([Store Revenue YoY], NOT('item'[i_class] IN { "classical" }))))

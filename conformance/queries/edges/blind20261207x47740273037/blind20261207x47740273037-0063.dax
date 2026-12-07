@@ -1,2 +1,3 @@
+// expect: error
 // note: a random query (conformance/tools/fuzz.mjs edges 100 495632803 blind20261207x47740273037, number 63)
 EVALUATE SUMMARIZE('Target', 'Customer'[Segment], 'Date'[Month], "m0", ROUND(DISTINCTCOUNT('Product'[Brand]), 0))

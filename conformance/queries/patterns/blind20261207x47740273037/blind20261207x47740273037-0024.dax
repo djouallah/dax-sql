@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 24)
-EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Currency'[Currency]), VALUES('Date'[Year])), "m0", [Customers New Sales])

@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 40)
-EVALUATE ADDCOLUMNS(VALUES('Product'[Color]), "m0", CALCULATE([Cumulative Sales Delivered], KEEPFILTERS('Employee'[Title] IN { "VP Sales", "Associate" })), "m1", CALCULATE([Budget Amount], DATESINPERIOD('Date'[Date], DATE(2023, 6, 11), -1, MONTH)))

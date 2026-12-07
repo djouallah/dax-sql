@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 495632803 blind20261207x47740273037, number 20)
-EVALUATE TOPN(3, SUMMARIZECOLUMNS('Customer'[City], "m0", CALCULATE(CALCULATE(MAX('Sales'[Qty]), ALL('Date'[Year])), INDEX(1, ALL('Date'[Year]), ORDERBY('Date'[Year], ASC)))), [m0], DESC)

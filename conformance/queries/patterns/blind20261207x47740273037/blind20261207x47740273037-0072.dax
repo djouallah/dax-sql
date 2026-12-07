@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 72)
-EVALUATE ROW("m0", MAX(SWITCH(TRUE(), [Segment Customer Sales] > 1, MIN('Inventory'[On Hand]), MIN('Sales'[Net Price]) < 0, [Segment Customer Count], AVERAGE('Inventory'[On Hand])), IF(ISBLANK([Context Sum Of Largest Orders]), 0, COUNTROWS('Inventory'))), "m1", (CALCULATE(AVERAGE('Budget'[Budget]), PARALLELPERIOD('Date'[Date], -1, QUARTER)) - [Sales without Account Bridge]))

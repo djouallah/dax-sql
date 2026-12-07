@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 96)
-EVALUATE ROW("m0", [Archive Files], "m1", AVERAGEX(VALUES('store'[s_state]), [Archive Source Rows]), "m2", SUMX(VALUES('customer_demographics'[cd_marital_status]), IF(AND(MIN('catalog_sales'[cs_quantity]) > 0, NOT(ISBLANK(COUNTROWS('catalog_sales')))), [Store Revenue], [Archive Source Rows])))

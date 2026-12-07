@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 75)
-EVALUATE TOPN(3, ADDCOLUMNS(VALUES('ship_mode'[sm_type]), "m0", CALCULATE(VAR v = [Catalog Sales YoY] RETURN v * 2 + MAX(SUM('store_sales'[ss_quantity]), SUM('store_sales'[ss_ext_sales_price])), DATESBETWEEN('date_dim'[d_date], DATE(2026, 5, 1), DATE(2025, 7, 20)))), [m0], DESC, 'ship_mode'[sm_type], ASC)

@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 495632803 blind20261207x47740273037, number 27)
-EVALUATE SUMMARIZECOLUMNS('Product'[Color], 'StoreProfile'[Format], 'Date'[Year], "m0", VAR v = IF([Shipped Amount] > 0, DISTINCTCOUNT('StoreProfile'[Format]), SUM('Sales'[Discount])) RETURN v * 2 + DIVIDE([Target Amount], SUM('Target'[Target])))

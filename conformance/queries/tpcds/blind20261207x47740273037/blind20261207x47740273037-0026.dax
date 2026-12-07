@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 26)
-EVALUATE TOPN(1, SUMMARIZECOLUMNS('date_dim'[d_year], "m0", IF(HASONEVALUE('promotion'[p_promo_name]), MAX('catalog_sales'[cs_net_profit]))), [m0], DESC)

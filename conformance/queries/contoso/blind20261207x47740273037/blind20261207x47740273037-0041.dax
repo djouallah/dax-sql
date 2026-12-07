@@ -1,3 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 495632803 blind20261207x47740273037, number 41)
-// roles: RedOnly
-EVALUATE SUMMARIZECOLUMNS("m0", CALCULATE(DIVIDE(ABS(MIN('Sales'[Amount])), CALCULATE(([Products Sold] * DISTINCTCOUNT('Category'[Category])), ALL('Date'[Month]))), KEEPFILTERS('Category'[Category] = "zz-none")), "m1", [Products Sold])

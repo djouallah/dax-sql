@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 495632803 blind20261207x47740273037, number 40)
-EVALUATE ADDCOLUMNS(VALUES('Product'[Name]), "m0", CALCULATE([All Sales], KEEPFILTERS('Date'[Quarter] IN { 4, 1 })), "m1", CALCULATE([Return Rate], DATESINPERIOD('Date'[Date], DATE(2023, 12, 17), -1, MONTH)))

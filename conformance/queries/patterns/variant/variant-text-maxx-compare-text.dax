@@ -1,0 +1,2 @@
+// note: a measure that is MAXX of a text, compared with texts
+EVALUATE ROW("a", [Visual Best Subcategory] > "Z", "b", [Visual Best Subcategory] = "mountain bikes", "c", [Visual Best Subcategory] < "N")

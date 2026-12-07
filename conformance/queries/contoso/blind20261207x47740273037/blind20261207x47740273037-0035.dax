@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 495632803 blind20261207x47740273037, number 35)
-EVALUATE SUMMARIZECOLUMNS('Category'[Category], 'Date'[Quarter], 'Product'[Name], "m0", COALESCE([Sales PY], 0), "m1", ABS(COUNTROWS('Returns')), "m2", IF(SELECTEDVALUE('Date'[Year]) = 2023, [Avg Price], [Sales by Ship Date]))

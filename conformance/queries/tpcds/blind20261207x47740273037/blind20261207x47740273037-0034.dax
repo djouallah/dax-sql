@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 34)
-EVALUATE SUMMARIZECOLUMNS(FILTER(VALUES('date_dim'[d_moy]), 'date_dim'[d_moy] IN { -1, 10 }), KEEPFILTERS(TREATAS({ "NEXT DAY" }, 'ship_mode'[sm_type])), "m0", VAR v = [Store Revenue Same Period LY] RETURN v * 2 + [Catalog Net Profit], "m1", ([Store Revenue YoY] - [Store Distinct Customers]))

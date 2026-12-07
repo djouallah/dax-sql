@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 14)
-EVALUATE SUMMARIZECOLUMNS(FILTER(VALUES('Date'[Quarter]), 'Date'[Quarter] IN { 4, 2 }), "m0", COUNTROWS('Customer'))

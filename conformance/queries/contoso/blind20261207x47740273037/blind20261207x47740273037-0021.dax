@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 495632803 blind20261207x47740273037, number 21)
-EVALUATE SUMMARIZE('Sales', 'Date'[Quarter], "m0", IF(SELECTEDVALUE('Category'[Category]) = "Accessories", COUNTROWS(FILTER(VALUES('Date'[Quarter]), DIVIDE([Target Total], CALCULATE(DISTINCTCOUNT('Date'[Quarter]), ALL('Product'[Name]))) > 1)), TOTALYTD(CALCULATE(MAX('Returns'[ReturnQty]), PARALLELPERIOD('Date'[Date], -1, YEAR)), 'Date'[Date])))

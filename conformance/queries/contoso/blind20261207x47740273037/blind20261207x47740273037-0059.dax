@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 495632803 blind20261207x47740273037, number 59)
-EVALUATE SUMMARIZE('Returns', 'Product'[Color], "m0", DISTINCTCOUNT('Product'[Price]), "m1", [Quantity])

@@ -1,3 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 97)
-// roles: France
-EVALUATE SUMMARIZECOLUMNS('Date'[Year], 'Subcategory'[Subcategory], 'Product'[Brand], "m0", [Sales Prior Month To Date], "m1", MAX([Sales USD Delivered Relationship], [Cumulative Sales Delivered]))

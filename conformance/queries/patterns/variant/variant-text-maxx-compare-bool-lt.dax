@@ -1,0 +1,2 @@
+// note: a measure that is MAXX of a text, compared with TRUE and FALSE by the other operators
+EVALUATE ROW("lt", [Visual Best Subcategory] < TRUE(), "ne", [Visual Best Subcategory] <> TRUE(), "gf", [Visual Best Subcategory] > FALSE(), "lf", [Visual Best Subcategory] < FALSE())

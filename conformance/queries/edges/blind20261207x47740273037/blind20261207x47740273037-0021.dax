@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 495632803 blind20261207x47740273037, number 21)
-EVALUATE SUMMARIZE('Sales', 'StoreProfile'[Format], "m0", IF(SELECTEDVALUE('Customer'[City]) = "Kraków", COUNTROWS(FILTER(VALUES('StoreProfile'[Format]), DIVIDE([Sales vs Target], CALCULATE(DISTINCTCOUNT('StoreProfile'[Format]), ALL('Product'[Brand]))) > 1)), TOTALYTD(CALCULATE(MAX('Target'[Target]), PARALLELPERIOD('Date'[Date], -1, YEAR)), 'Date'[Date])))

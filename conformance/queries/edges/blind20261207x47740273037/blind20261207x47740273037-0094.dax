@@ -1,2 +1,3 @@
+// expect: error
 // note: a random query (conformance/tools/fuzz.mjs edges 100 495632803 blind20261207x47740273037, number 94)
 EVALUATE SUMMARIZE('Target', 'Product'[Color], 'Product'[Brand], "m0", MINX(VALUES('Product'[Color]), [Margin]), "m1", COUNTROWS('Customer'))

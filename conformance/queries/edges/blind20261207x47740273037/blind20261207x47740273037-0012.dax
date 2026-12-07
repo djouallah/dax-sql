@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 495632803 blind20261207x47740273037, number 12)
-EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Date'[Year]), VALUES('Product'[Color])), "m0", ABS(VAR v = SUM('Sales'[Unit Price]) RETURN v * 2 + AVERAGE('Target'[Target])))

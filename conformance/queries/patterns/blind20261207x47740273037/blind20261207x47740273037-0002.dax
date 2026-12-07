@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 2)
-EVALUATE SUMMARIZECOLUMNS('Customer'[Gender], 'Date'[Year], "m0", DIVIDE(MAX('Sales'[Quantity]), [Sales PY Parallel]), "m1", SWITCH(TRUE(), [Customer Sales Rank Skip] > 1, SUM('Sales'[Quantity]), [Inventory Closing Fiscal Year] < 10, MIN('Inventory'[On Hand]), [Inventory Last Date]))

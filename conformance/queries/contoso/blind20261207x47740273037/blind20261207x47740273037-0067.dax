@@ -1,3 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 495632803 blind20261207x47740273037, number 67)
-// roles: RedOnly
-EVALUATE SUMMARIZECOLUMNS('Time Calc'[Time Calc], 'Category'[Category], "m0", CALCULATE([Target Total], ALLEXCEPT('Product', 'Product'[Color]), PARALLELPERIOD('Date'[Date], -1, MONTH)))

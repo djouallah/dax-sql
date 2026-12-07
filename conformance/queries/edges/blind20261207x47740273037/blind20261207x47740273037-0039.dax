@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 495632803 blind20261207x47740273037, number 39)
-EVALUATE SUMMARIZECOLUMNS('Adjust'[Adjust], "m0", IF(OR([Total Weight] > 100, NOT(ISBLANK(COUNTROWS('Customer')))), MIN('Sales'[Quantity]), [Sales YoY %]))

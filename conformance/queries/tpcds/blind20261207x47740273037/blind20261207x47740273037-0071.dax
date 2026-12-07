@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 71)
-EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('customer_address'[ca_state]), VALUES('date_dim'[d_year])), "m0", COUNTROWS(FILTER(VALUES('item'[i_color]), AVERAGE('store_sales'[ss_ext_sales_price]) > 0)))

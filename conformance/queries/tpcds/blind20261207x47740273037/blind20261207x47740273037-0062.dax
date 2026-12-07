@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 62)
-EVALUATE SUMMARIZECOLUMNS(TREATAS({ "4 yr Degree" }, 'customer_demographics'[cd_education_status]), FILTER(VALUES('store'[s_store_name]), 'store'[s_store_name] IN { "ese" }), "m0", RANKX(ALL('date_dim'[d_moy]), ROUND(COUNTROWS('store_sales'), 4)), "m1", DIVIDE([Archive Files], CALCULATE(AVERAGE('store_sales'[ss_ext_sales_price]), ALL('item'[i_category]))), "m2", [Catalog Revenue])

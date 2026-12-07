@@ -1,0 +1,2 @@
+// note: a measure that is MAXX of a text, compared with a negative whole number and with 0
+EVALUATE ROW("a", [Visual Best Subcategory] > -5, "z", [Visual Best Subcategory] > 0, "e", [Visual Best Subcategory] = 0)

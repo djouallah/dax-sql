@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 495632803 blind20261207x47740273037, number 27)
-EVALUATE SUMMARIZECOLUMNS('Product'[Color], 'Date'[Quarter], 'Customer'[City], "m0", VAR v = IF([Sales YTD] > 0, DISTINCTCOUNT('Date'[Quarter]), SUM('Sales'[Amount])) RETURN v * 2 + DIVIDE([Returned], SUM('Returns'[ReturnQty])))

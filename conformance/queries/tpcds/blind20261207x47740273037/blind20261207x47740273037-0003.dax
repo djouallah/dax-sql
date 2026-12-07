@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 3)
-EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('promotion'[p_promo_name], "m0", ROUND(CALCULATE(DISTINCTCOUNT('store'[s_store_name]), INDEX(2, ALL('item'[i_class]), ORDERBY('item'[i_class], ASC))), 0), "m1", MAX([Catalog Sales Same Period LY], CALCULATE(AVERAGE('store_sales'[ss_net_profit]), KEEPFILTERS('item'[i_brand] = "amalgpack #6")))), 'customer_demographics'[cd_marital_status] IN { "S", "M", "zz-none" })

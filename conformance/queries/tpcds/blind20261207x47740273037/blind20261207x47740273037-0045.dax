@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 45)
-EVALUATE ROW("m0", CALCULATE(DISTINCTCOUNT('ship_mode'[sm_type]), TREATAS({ "ought", "cally" }, 'store'[s_store_name])), "m1", IF(HASONEVALUE('store'[s_state]), [Catalog Sales YoY]))

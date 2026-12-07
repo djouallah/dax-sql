@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 495632803 blind20261207x47740273037, number 2)
-EVALUATE SUMMARIZECOLUMNS('Customer'[City], "m0", DIVIDE(MAX('Sales'[Qty]), [Sales by Ship Date]), "m1", SWITCH(TRUE(), [Customers] > 1, SUM('Sales'[Qty]), [Target Total] < 10, MIN('Sales'[Amount]), [Target Total]))

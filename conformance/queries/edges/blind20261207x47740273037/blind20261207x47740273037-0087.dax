@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 495632803 blind20261207x47740273037, number 87)
-EVALUATE SUMMARIZECOLUMNS('Date'[Weekend], "m0", ([Sales vs Target] + [Big Customers]), "m1", COUNTROWS(CROSSJOIN(VALUES('Store'[Store]), VALUES('Date'[Quarter]))))

@@ -1,0 +1,2 @@
+// note: a measure that is MAXX of a text, compared with a whole-number aggregate
+EVALUATE ROW("q", [Visual Best Subcategory] > MAX('Sales'[Quantity]), "n", [Visual Best Subcategory] < COUNTROWS('Sales'))

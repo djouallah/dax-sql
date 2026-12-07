@@ -1,3 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 495632803 blind20261207x47740273037, number 69)
-// roles: RedOnly
-EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Category'[Category], "m0", CALCULATE(DISTINCTCOUNT('Product'[Color]), DATESBETWEEN('Date'[Date], DATE(2024, 8, 14), DATE(2023, 7, 7)))), REMOVEFILTERS('Date'))

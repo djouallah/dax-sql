@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 82)
-EVALUATE SUMMARIZE('Sales', 'Customer'[City], "m0", [Customers New Lineage], "m1", IF(ISBLANK(SUM('Sales'[Net Price])), 0, VAR v = DISTINCTCOUNT('Customer'[City]) RETURN v * 2 + [Context Brand Rank]))

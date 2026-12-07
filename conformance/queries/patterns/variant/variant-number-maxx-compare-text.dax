@@ -1,0 +1,2 @@
+// note: MAXX of a number column compared with a text
+EVALUATE ROW("a", MAXX(VALUES('Sales'[Quantity]), 'Sales'[Quantity]) > "5")

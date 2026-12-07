@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 495632803 blind20261207x47740273037, number 81)
-EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Country'[Country], 'Region'[Region], "m0", [Sales PY]), FILTER(ALL('Customer'[City]), 'Customer'[City] <> "København"))

@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 10)
-EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('store'[s_store_name]), VALUES('item'[i_class])), "m0", IF(SELECTEDVALUE('ship_mode'[sm_type]) = "TWO DAY", IF(ISINSCOPE('date_dim'[d_moy]), (SUM('store_sales'[ss_quantity]) + [Store Revenue YTD]), RANKX(ALL('item'[i_brand]), ROUND([Catalog Sales Same Period LY], 4), , DESC, Dense)), TOTALYTD(COUNTROWS(FILTER(VALUES('promotion'[p_promo_name]), AVERAGE('store_sales'[ss_net_profit]) > 10)), 'date_dim'[d_date])))

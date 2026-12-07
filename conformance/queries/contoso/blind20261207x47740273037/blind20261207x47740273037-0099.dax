@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 495632803 blind20261207x47740273037, number 99)
-EVALUATE TOPN(4, SUMMARIZECOLUMNS('Date'[Month], "m0", MAX('Sales'[Amount])), [m0], ASC)

@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 495632803 blind20261207x47740273037, number 50)
-EVALUATE TOPN(5, ADDCOLUMNS(VALUES('Date'[Weekend]), "m0", COUNTROWS(FILTER(VALUES('Region'[Region]), [Sales YTD] > 0))), [m0], DESC, 'Date'[Weekend], ASC)

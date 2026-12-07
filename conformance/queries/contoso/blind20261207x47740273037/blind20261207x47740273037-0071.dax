@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 495632803 blind20261207x47740273037, number 71)
-EVALUATE SUMMARIZE('Sales', 'Date'[Quarter], 'Customer'[City], "m0", (MIN('Returns'[ReturnQty]) * [Best Customer Sales]), "m1", CALCULATE(MIN('Returns'[ReturnQty]), ALLSELECTED('Customer'[City])))

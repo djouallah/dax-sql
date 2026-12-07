@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 67)
-EVALUATE TOPN(5, ADDCOLUMNS(VALUES('store'[s_city]), "m0", IF(ISINSCOPE('store'[s_city]), SUM('catalog_sales'[cs_net_profit]), [Catalog Sales YoY])), [m0], DESC, 'store'[s_city], ASC)

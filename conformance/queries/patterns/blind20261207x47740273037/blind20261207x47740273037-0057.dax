@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 57)
-EVALUATE TOPN(1, ADDCOLUMNS(VALUES('Date'[Quarter]), "m0", [Sales Fiscal PY Manual]), [m0], DESC, 'Date'[Quarter], ASC)

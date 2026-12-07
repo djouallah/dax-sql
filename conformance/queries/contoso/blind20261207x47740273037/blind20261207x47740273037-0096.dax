@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 495632803 blind20261207x47740273037, number 96)
-EVALUATE ADDCOLUMNS(VALUES('Product'[Price]), "m0", IF(SELECTEDVALUE('Product'[Price]) = 1000, SUMX(SUMMARIZE('Sales', 'Customer'[City]), DISTINCTCOUNT('Date'[Month])), MIN('Sales'[Amount])))

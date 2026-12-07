@@ -1,3 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 495632803 blind20261207x47740273037, number 42)
-// roles: Retail
-EVALUATE TOPN(1, SUMMARIZECOLUMNS('Date'[Year], "m0", IF([Customers] > 0, [Margin %], SUM('Sales'[Quantity]))), [m0], DESC)

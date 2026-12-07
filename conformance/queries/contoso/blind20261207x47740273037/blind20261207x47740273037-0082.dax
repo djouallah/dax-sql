@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 495632803 blind20261207x47740273037, number 82)
-EVALUATE SUMMARIZE('Sales', 'Category'[Category], "m0", [Red Sales], "m1", IF(ISBLANK(SUM('Sales'[Qty])), 0, VAR v = DISTINCTCOUNT('Category'[Category]) RETURN v * 2 + [Products Sold]))

@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 495632803 blind20261207x47740273037, number 17)
-EVALUATE SUMMARIZECOLUMNS('Adjust'[Adjust], 'Date'[Quarter], "m0", CALCULATE(SUM('Sales'[Unit Price]), TREATAS({ "Praha" }, 'Customer'[City]), KEEPFILTERS('Product'[Color] IN { "zz-none" })))

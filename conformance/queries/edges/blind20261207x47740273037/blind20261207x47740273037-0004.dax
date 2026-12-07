@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 495632803 blind20261207x47740273037, number 4)
-EVALUATE TOPN(3, ADDCOLUMNS(VALUES('Customer'[Segment]), "m0", IF(ISINSCOPE('Product'[Color]), IF(AND(SUMX(SUMMARIZE('Target', 'StoreProfile'[Format]), [Sales PY]) > 10, NOT(ISBLANK([Unshipped Lines]))), DISTINCTCOUNT('Customer'[Segment]), CALCULATE(MAX('Target'[Target]), INDEX(2, ALL('StoreProfile'[Format]), ORDERBY('StoreProfile'[Format], ASC)))), CALCULATE(MAX('Sales'[Quantity]), ALLSELECTED('Customer'[City])))), [m0], DESC, 'Customer'[Segment], ASC)

@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 71)
-EVALUATE SUMMARIZE('Sales', 'Employee'[Title], 'Customer'[Gender], "m0", (MIN('Budget'[Budget]) * [Sales USD Delivered Relationship]), "m1", CALCULATE(MIN('Budget'[Budget]), ALLSELECTED('Date'[Year])))

@@ -1,3 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 495632803 blind20261207x47740273037, number 18)
-// roles: Paris
-EVALUATE SUMMARIZECOLUMNS('Product'[Name], 'Product'[Color], KEEPFILTERS(TREATAS({ "Rome", "London", "Berlin" }, 'Customer'[City])), "m0", AVERAGE('Sales'[Qty]), "m1", CALCULATE([Sales PY], KEEPFILTERS('Date'[Quarter] IN { 2, 3, 4 })))

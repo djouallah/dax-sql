@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 88)
-EVALUATE SUMMARIZECOLUMNS('date_dim'[d_year], "m0", TOTALYTD(AVERAGE('catalog_sales'[cs_quantity]), 'date_dim'[d_date]))

@@ -1,0 +1,2 @@
+// note: a measure that is MAXX of a text, compared with a currency
+EVALUATE ROW("c", [Visual Best Subcategory] > CURRENCY(1))

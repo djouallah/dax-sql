@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 80)
-EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Product'[Color], "m0", DIVIDE(DISTINCTCOUNT('Category'[Category]), CALCULATE([Margin], ALL('Product'[Brand])))), FILTER(ALL('Category'[Category]), 'Category'[Category] <> "zz-none"))

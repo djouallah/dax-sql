@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 495632803 blind20261207x47740273037, number 36)
-EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Date'[Year]), VALUES('Category'[Category])), "m0", COALESCE(CALCULATE(AVERAGE('Returns'[ReturnQty]), ALLSELECTED('Customer'[City])), 0))

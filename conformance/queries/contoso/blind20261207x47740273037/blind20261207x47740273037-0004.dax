@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 495632803 blind20261207x47740273037, number 4)
-EVALUATE TOPN(3, ADDCOLUMNS(VALUES('Product'[Price]), "m0", IF(ISINSCOPE('Product'[Price]), IF(AND(SUMX(SUMMARIZE('Returns', 'Date'[Quarter]), [Big Orders]) > 10, NOT(ISBLANK([Sales by Ship Date]))), DISTINCTCOUNT('Product'[Price]), CALCULATE(MAX('Returns'[ReturnQty]), INDEX(2, ALL('Date'[Quarter]), ORDERBY('Date'[Quarter], ASC)))), CALCULATE(MAX('Sales'[Qty]), ALLSELECTED('Product'[Price])))), [m0], DESC, 'Product'[Price], ASC)

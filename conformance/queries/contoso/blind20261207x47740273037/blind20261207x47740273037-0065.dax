@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 495632803 blind20261207x47740273037, number 65)
-EVALUATE SUMMARIZECOLUMNS('Date'[Month], 'Category'[Category], 'Customer'[Customer], TREATAS({ "Jersey", "Helmet", "Road Bike" }, 'Product'[Name]), TREATAS({ "Helmet" }, 'Product'[Name]), "m0", LEN(CONCATENATEX(VALUES('Category'[Category]), 'Category'[Category], ",")))

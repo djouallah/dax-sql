@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 11)
-EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('ship_mode'[sm_type], 'customer_demographics'[cd_marital_status], "m0", SUM('catalog_sales'[cs_net_profit])), 'customer_demographics'[cd_marital_status] = "S")

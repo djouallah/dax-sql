@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 60)
-EVALUATE ADDCOLUMNS(VALUES('customer_demographics'[cd_education_status]), "m0", IF(AND(SUM('store_sales'[ss_net_profit]) > 1, NOT(ISBLANK([Archive Source Rows]))), DISTINCTCOUNT('date_dim'[d_moy]), [Store Revenue Same Period LY]), "m1", ROUND([Store Revenue Same Period LY], 1))

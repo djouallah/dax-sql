@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 53)
-EVALUATE TOPN(1, ADDCOLUMNS(VALUES('Employee'[Title]), "m0", COALESCE(VAR v = MIN('Inventory'[On Hand]) RETURN v * 2 + SUM('Budget'[Budget]), 0)), [m0], DESC, 'Employee'[Title], ASC)

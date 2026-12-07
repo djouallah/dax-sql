@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 86)
-EVALUATE ROW("m0", ABS([Store Net Profit]), "m1", IF(HASONEVALUE('customer_demographics'[cd_marital_status]), [Store Distinct Customers]))

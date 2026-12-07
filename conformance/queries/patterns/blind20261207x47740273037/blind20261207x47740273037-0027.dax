@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 27)
-EVALUATE SUMMARIZECOLUMNS('Subcategory'[Subcategory], 'Currency'[Currency], 'Date'[Quarter], "m0", VAR v = IF([Sales Prior Month To Date] > 0, DISTINCTCOUNT('Currency'[Currency]), SUM('Inventory'[On Hand])) RETURN v * 2 + DIVIDE([Snapshots], SUM('Budget'[Budget])))

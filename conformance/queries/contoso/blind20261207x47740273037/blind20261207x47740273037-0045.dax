@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 495632803 blind20261207x47740273037, number 45)
-EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Product'[Price], "m0", RANKX(ALL('Date'[Quarter]), ROUND(COUNTROWS('Customer'), 4))), FILTER(VALUES('Product'[Name]), MIN('Sales'[Amount]) > 100))

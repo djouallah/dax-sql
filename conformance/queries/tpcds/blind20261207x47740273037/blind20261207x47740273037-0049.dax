@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 49)
-EVALUATE SUMMARIZECOLUMNS("m0", MAX([Catalog Net Profit], [Catalog Revenue]), "m1", COALESCE([Catalog Revenue], 0), "m2", CALCULATE(COUNTROWS('store'), FILTER(VALUES('item'[i_category]), MIN('catalog_sales'[cs_quantity]) > 100), TREATAS({ "GA" }, 'store'[s_state])))

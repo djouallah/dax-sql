@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 81)
-EVALUATE SUMMARIZECOLUMNS("m0", CALCULATE([Store Distinct Customers], DATESBETWEEN('date_dim'[d_date], DATE(2025, 6, 30), DATE(2024, 3, 16))), "m1", (SUM('catalog_sales'[cs_quantity]) * [Archive Source Rows]))

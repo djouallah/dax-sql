@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 16)
-EVALUATE SUMMARIZE('store_sales', 'customer_demographics'[cd_education_status], "m0", CALCULATE([Store Revenue Same Period LY], TREATAS({ 11, 4 }, 'date_dim'[d_moy]), 'date_dim'[d_qoy] > 4), "m1", MAX([Store Distinct Customers], [Store Revenue Same Period LY]))

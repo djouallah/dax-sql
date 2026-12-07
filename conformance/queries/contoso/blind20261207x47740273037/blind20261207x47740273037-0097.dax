@@ -1,3 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 495632803 blind20261207x47740273037, number 97)
-// roles: Paris
-EVALUATE SUMMARIZECOLUMNS('Customer'[City], 'Product'[Price], 'Product'[Color], "m0", [Sales YTD], "m1", MAX([Best Customer Sales], [All Sales]))

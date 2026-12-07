@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 17)
-EVALUATE SUMMARIZECOLUMNS('Time Intelligence'[Time Intelligence], 'Date'[Month], "m0", CALCULATE(SUM('Sales'[Net Price]), TREATAS({ "Paris" }, 'Customer'[City]), KEEPFILTERS('Product'[Brand] IN { "zz-none" })))

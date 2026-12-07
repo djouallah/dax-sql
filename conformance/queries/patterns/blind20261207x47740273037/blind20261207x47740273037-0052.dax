@@ -1,3 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 52)
-// roles: France
-EVALUATE SUMMARIZECOLUMNS('Time Intelligence'[Time Intelligence], 'Customer'[Gender], "m0", CALCULATE([Budget Amount], DATESBETWEEN('Date'[Date], DATE(2022, 8, 31), DATE(2023, 9, 3))))

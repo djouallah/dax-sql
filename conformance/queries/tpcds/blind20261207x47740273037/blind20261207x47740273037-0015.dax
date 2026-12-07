@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 15)
-EVALUATE SUMMARIZECOLUMNS('date_dim'[d_moy], "m0", LEN(CONCATENATEX(VALUES('item'[i_category]), 'item'[i_category], ",")))

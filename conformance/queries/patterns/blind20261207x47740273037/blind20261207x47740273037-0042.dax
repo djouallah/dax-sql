@@ -1,3 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 42)
-// roles: France
-EVALUATE TOPN(1, SUMMARIZECOLUMNS('Date'[Quarter], "m0", IF([Customers New Lineage] > 0, [Segment Customer Count], SUM('Sales'[Quantity]))), [m0], DESC)

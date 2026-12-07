@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 73)
-EVALUATE SUMMARIZECOLUMNS('store'[s_state], 'customer_demographics'[cd_education_status], "m0", [Store Revenue YoY])

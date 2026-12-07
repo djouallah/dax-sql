@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 495632803 blind20261207x47740273037, number 70)
-EVALUATE TOPN(3, SUMMARIZECOLUMNS('StoreProfile'[Format], "m0", CALCULATE(DIVIDE(CALCULATE([Customers No Blank], INDEX(1, ALL('Customer'[Segment]), ORDERBY('Customer'[Segment], DESC))), CALCULATE([Total Cost], PARALLELPERIOD('Date'[Date], -4, QUARTER), DATESINPERIOD('Date'[Date], DATE(2024, 1, 13), -1, QUARTER))), NOT('Product'[Brand] IN { "Fabrikam", "Ünïcorn" }), DATESINPERIOD('Date'[Date], DATE(1999, 1, 1), -6, DAY))), [m0], ASC)

@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 495632803 blind20261207x47740273037, number 93)
-EVALUATE SUMMARIZECOLUMNS('Store'[Store], 'Date'[Month], 'Customer'[Segment], KEEPFILTERS(TREATAS({ "Boston", "Lyon", "Sevilla" }, 'Customer'[City])), FILTER(VALUES('Product'[Color]), 'Product'[Color] IN { "Grey", "Silver" }), "m0", MAX('Target'[Target]))

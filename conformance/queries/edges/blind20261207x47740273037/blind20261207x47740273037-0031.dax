@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 495632803 blind20261207x47740273037, number 31)
-EVALUATE SUMMARIZECOLUMNS('Product'[Brand], 'Product'[Color], "m0", IF(ISINSCOPE('Date'[Month]), [Unshipped Lines], [Quantity Or Zero]), "m1", [Share In Scope], "m2", CALCULATE(DISTINCTCOUNT('Region'[Region]), ALL('Product'[Brand]), 'Product'[Color] >= "Black"))

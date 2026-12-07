@@ -103,8 +103,9 @@ export class PolarsDialect extends ArrowDialect {
     }
     return super.cast(sql, t);
   }
-  // A double negated as times -1: Polars' -x of 0.0 is 0.0, not -0.0 (pola-rs/polars#31412;
-  // Power BI: -0.0 & "" is "-0", 1 / -0.0 is -Infinity).
+  // A double negated as times -1: Polars' -x of 0.0 is 0.0, not -0.0 (pola-rs/polars#31412,
+  // declined: signed zero is outside Polars' data model, so this stays; Power BI: -0.0 & "" is
+  // "-0", 1 / -0.0 is -Infinity).
   neg(sql, t) { return t === 'double' ? `(${sql} * -1)` : `(-${sql})`; }
   literal(v, t) { return Object.is(v, -0) && t === 'double' ? '(CAST(0 AS DOUBLE PRECISION) * -1)' : super.literal(v, t); }
   datetime(v) { return /\d:\d/.test(v) ? `TIMESTAMP ${this.str(v)}` : `TIMESTAMP ${this.str(`${v} 00:00:00`)}`; }

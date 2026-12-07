@@ -1,0 +1,737 @@
+{
+ "add-if-fixed-measure": {
+  "hash": "acd0801c01263fd2e1cf44844709bd12178e848b",
+  "columns": [
+   "date_dim[d_qoy]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    4,
+    7992.3281
+   ],
+   [
+    1,
+    4677.312
+   ],
+   [
+    2,
+    11045.1231
+   ],
+   [
+    3,
+    8674.8927
+   ]
+  ]
+ },
+ "add-if-over-yoy-plain": {
+  "hash": "3a5d6474a2e6d16380d658f3a06485c15d0580b5",
+  "columns": [
+   "date_dim[d_qoy]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    4,
+    13883.404854368933
+   ],
+   [
+    1,
+    13498.390163934428
+   ],
+   [
+    2,
+    11294.645454545454
+   ],
+   [
+    3,
+    19915.983412322275
+   ]
+  ]
+ },
+ "add-if-same-table": {
+  "hash": "5a50cb8897e109b6296bdde153ea5105d1336789",
+  "columns": [
+   "date_dim[d_qoy]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    4,
+    7992.328078817734
+   ],
+   [
+    1,
+    4677.312
+   ],
+   [
+    2,
+    11045.123076923077
+   ],
+   [
+    3,
+    8674.89268292683
+   ]
+  ]
+ },
+ "add-if-slash": {
+  "hash": "904fa386476d94ec880c5223bc87d56868b02a3b",
+  "columns": [
+   "date_dim[d_qoy]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    4,
+    1044.0428571428572
+   ],
+   [
+    1,
+    1044.0428571428572
+   ],
+   [
+    2,
+    1044.0428571428572
+   ],
+   [
+    3,
+    1044.0428571428572
+   ]
+  ]
+ },
+ "add-sum-over-yoy": {
+  "hash": "d29b5426f07fc762ad7ce5ec6219dfbb0b9e12df",
+  "columns": [
+   "date_dim[d_qoy]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    4,
+    7992.3281
+   ],
+   [
+    1,
+    4677.312
+   ],
+   [
+    2,
+    11045.1231
+   ],
+   [
+    3,
+    8674.8927
+   ]
+  ]
+ },
+ "if-measure-average": {
+  "hash": "500ca9ac605a48adbd7e3ef82a71bb9bff710388",
+  "columns": [
+   "ship_mode[sm_type]",
+   "customer_demographics[cd_education_status]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "REGULAR",
+    "Secondary",
+    92.75
+   ],
+   [
+    "REGULAR",
+    "College",
+    -0.0271
+   ],
+   [
+    "EXPRESS",
+    "College",
+    -0.0933
+   ],
+   [
+    "REGULAR",
+    "Unknown",
+    0.0499
+   ],
+   [
+    "NEXT DAY",
+    "Unknown",
+    0.1945
+   ],
+   [
+    "OVERNIGHT",
+    "4 yr Degree",
+    1.263
+   ],
+   [
+    "EXPRESS",
+    "Advanced Degree",
+    0.1297
+   ],
+   [
+    "OVERNIGHT",
+    "Advanced Degree",
+    0.0263
+   ],
+   [
+    "TWO DAY",
+    "Advanced Degree",
+    0.0492
+   ],
+   [
+    "REGULAR",
+    "2 yr Degree",
+    -0.0642
+   ],
+   [
+    "OVERNIGHT",
+    "2 yr Degree",
+    -0.0848
+   ],
+   [
+    "TWO DAY",
+    "2 yr Degree",
+    -0.264
+   ]
+  ]
+ },
+ "sc-if-over-yoy": {
+  "hash": "93c006205a0a73c99dd5071c8748bf3d80a570db",
+  "columns": [
+   "date_dim[d_qoy]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    4,
+    2770.4178325123153
+   ],
+   [
+    1,
+    604.896
+   ],
+   [
+    2,
+    3135.7763800904972
+   ],
+   [
+    3,
+    2083.1351219512194
+   ]
+  ]
+ },
+ "switch-no-round": {
+  "hash": "c80185b41851621272e51a98b9053e388209ff5c",
+  "columns": [
+   "ship_mode[sm_type]",
+   "customer_demographics[cd_education_status]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "REGULAR",
+    "Secondary",
+    92.75
+   ],
+   [
+    "REGULAR",
+    "College",
+    -0.0271
+   ],
+   [
+    "EXPRESS",
+    "College",
+    -0.0933
+   ],
+   [
+    "REGULAR",
+    "Unknown",
+    0.0499
+   ],
+   [
+    "NEXT DAY",
+    "Unknown",
+    0.1945
+   ],
+   [
+    "EXPRESS",
+    "Unknown",
+    3436.9381
+   ],
+   [
+    "OVERNIGHT",
+    "Unknown",
+    3436.9381
+   ],
+   [
+    "TWO DAY",
+    "Unknown",
+    3436.9381
+   ],
+   [
+    "OVERNIGHT",
+    "4 yr Degree",
+    1.263
+   ],
+   [
+    "EXPRESS",
+    "Advanced Degree",
+    0.1297
+   ],
+   [
+    "OVERNIGHT",
+    "Advanced Degree",
+    0.0263
+   ],
+   [
+    "TWO DAY",
+    "Advanced Degree",
+    0.0492
+   ],
+   [
+    "REGULAR",
+    "2 yr Degree",
+    -0.0642
+   ],
+   [
+    "OVERNIGHT",
+    "2 yr Degree",
+    -0.0848
+   ],
+   [
+    "TWO DAY",
+    "2 yr Degree",
+    -0.264
+   ]
+  ]
+ },
+ "switch-numerator": {
+  "hash": "d94b2ad61e72d5522225b97bd52abd15afd16f92",
+  "columns": [
+   "ship_mode[sm_type]",
+   "customer_demographics[cd_education_status]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "REGULAR",
+    "College",
+    897.7485714285714
+   ],
+   [
+    "EXPRESS",
+    "College",
+    260.19571428571425
+   ],
+   [
+    "REGULAR",
+    "Unknown",
+    406.40142857142854
+   ],
+   [
+    "NEXT DAY",
+    "Unknown",
+    104.25142857142858
+   ],
+   [
+    "EXPRESS",
+    "Advanced Degree",
+    140.82714285714286
+   ],
+   [
+    "OVERNIGHT",
+    "Advanced Degree",
+    693.9442857142857
+   ],
+   [
+    "TWO DAY",
+    "Advanced Degree",
+    371.31142857142856
+   ],
+   [
+    "REGULAR",
+    "2 yr Degree",
+    922.9514285714286
+   ],
+   [
+    "OVERNIGHT",
+    "2 yr Degree",
+    698.61
+   ],
+   [
+    "TWO DAY",
+    "2 yr Degree",
+    224.41714285714286
+   ],
+   [
+    "REGULAR",
+    "Primary",
+    0.0
+   ],
+   [
+    "NEXT DAY",
+    "Primary",
+    0.0
+   ],
+   [
+    "EXPRESS",
+    "Primary",
+    0.0
+   ],
+   [
+    "OVERNIGHT",
+    "Primary",
+    0.0
+   ],
+   [
+    "TWO DAY",
+    "Primary",
+    0.0
+   ],
+   [
+    "EXPRESS",
+    "Unknown",
+    0.005900185224522694
+   ],
+   [
+    "OVERNIGHT",
+    "Unknown",
+    0.005900185224522694
+   ],
+   [
+    "TWO DAY",
+    "Unknown",
+    0.005900185224522694
+   ],
+   [
+    "NEXT DAY",
+    "2 yr Degree",
+    0.0
+   ],
+   [
+    "EXPRESS",
+    "2 yr Degree",
+    0.0
+   ],
+   [
+    "REGULAR",
+    "Secondary",
+    0.2857142857142857
+   ],
+   [
+    "OVERNIGHT",
+    "4 yr Degree",
+    1.4285714285714286
+   ]
+  ]
+ },
+ "switch-two-measures": {
+  "hash": "212fddfe97f34006bb3315d6593a90b9e34f33f0",
+  "columns": [
+   "ship_mode[sm_type]",
+   "customer_demographics[cd_education_status]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "REGULAR",
+    "College",
+    -0.0271
+   ],
+   [
+    "NEXT DAY",
+    "College",
+    -90.9405
+   ],
+   [
+    "EXPRESS",
+    "College",
+    -0.0933
+   ],
+   [
+    "OVERNIGHT",
+    "College",
+    -90.9405
+   ],
+   [
+    "TWO DAY",
+    "College",
+    -90.9405
+   ],
+   [
+    "REGULAR",
+    "Unknown",
+    0.0499
+   ],
+   [
+    "NEXT DAY",
+    "Unknown",
+    0.1945
+   ],
+   [
+    "EXPRESS",
+    "Unknown",
+    3436.9381
+   ],
+   [
+    "OVERNIGHT",
+    "Unknown",
+    3436.9381
+   ],
+   [
+    "TWO DAY",
+    "Unknown",
+    3436.9381
+   ],
+   [
+    "REGULAR",
+    "4 yr Degree",
+    3.8765
+   ],
+   [
+    "NEXT DAY",
+    "4 yr Degree",
+    3.8765
+   ],
+   [
+    "EXPRESS",
+    "4 yr Degree",
+    3.8765
+   ],
+   [
+    "OVERNIGHT",
+    "4 yr Degree",
+    3.8765
+   ],
+   [
+    "TWO DAY",
+    "4 yr Degree",
+    3.8765
+   ],
+   [
+    "REGULAR",
+    "Advanced Degree",
+    626.1216
+   ],
+   [
+    "NEXT DAY",
+    "Advanced Degree",
+    626.1216
+   ],
+   [
+    "EXPRESS",
+    "Advanced Degree",
+    0.1297
+   ],
+   [
+    "OVERNIGHT",
+    "Advanced Degree",
+    0.0263
+   ],
+   [
+    "TWO DAY",
+    "Advanced Degree",
+    0.0492
+   ],
+   [
+    "REGULAR",
+    "2 yr Degree",
+    -0.0642
+   ],
+   [
+    "OVERNIGHT",
+    "2 yr Degree",
+    -0.0848
+   ],
+   [
+    "TWO DAY",
+    "2 yr Degree",
+    -0.264
+   ]
+  ]
+ },
+ "switch-unfiltered": {
+  "hash": "6bc8e0af7ae778953006b1ab47f244a599e7f9ce",
+  "columns": [
+   "ship_mode[sm_type]",
+   "customer_demographics[cd_education_status]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "REGULAR",
+    "Primary",
+    -0.0698
+   ],
+   [
+    "NEXT DAY",
+    "Primary",
+    -0.0532
+   ],
+   [
+    "EXPRESS",
+    "Primary",
+    -0.2839
+   ],
+   [
+    "OVERNIGHT",
+    "Primary",
+    -0.1521
+   ],
+   [
+    "TWO DAY",
+    "Primary",
+    -0.7124
+   ],
+   [
+    "REGULAR",
+    "Secondary",
+    0.1515
+   ],
+   [
+    "NEXT DAY",
+    "Secondary",
+    0.0963
+   ],
+   [
+    "EXPRESS",
+    "Secondary",
+    0.2014
+   ],
+   [
+    "OVERNIGHT",
+    "Secondary",
+    0.0143
+   ],
+   [
+    "TWO DAY",
+    "Secondary",
+    0.035
+   ],
+   [
+    "REGULAR",
+    "College",
+    0.1426
+   ],
+   [
+    "NEXT DAY",
+    "College",
+    0.5439
+   ],
+   [
+    "EXPRESS",
+    "College",
+    0.0292
+   ],
+   [
+    "OVERNIGHT",
+    "College",
+    433.2283
+   ],
+   [
+    "TWO DAY",
+    "College",
+    0.3224
+   ],
+   [
+    "REGULAR",
+    "Unknown",
+    0.2015
+   ],
+   [
+    "NEXT DAY",
+    "Unknown",
+    0.2884
+   ],
+   [
+    "EXPRESS",
+    "Unknown",
+    0.1411
+   ],
+   [
+    "OVERNIGHT",
+    "Unknown",
+    3.7325
+   ],
+   [
+    "TWO DAY",
+    "Unknown",
+    0.1441
+   ],
+   [
+    "REGULAR",
+    "4 yr Degree",
+    0.7541
+   ],
+   [
+    "NEXT DAY",
+    "4 yr Degree",
+    1.3018
+   ],
+   [
+    "EXPRESS",
+    "4 yr Degree",
+    0.1176
+   ],
+   [
+    "OVERNIGHT",
+    "4 yr Degree",
+    0.2415
+   ],
+   [
+    "TWO DAY",
+    "4 yr Degree",
+    0.191
+   ],
+   [
+    "REGULAR",
+    "Advanced Degree",
+    0.2883
+   ],
+   [
+    "NEXT DAY",
+    "Advanced Degree",
+    0.1318
+   ],
+   [
+    "EXPRESS",
+    "Advanced Degree",
+    0.1436
+   ],
+   [
+    "OVERNIGHT",
+    "Advanced Degree",
+    0.0769
+   ],
+   [
+    "TWO DAY",
+    "Advanced Degree",
+    0.1373
+   ],
+   [
+    "REGULAR",
+    "2 yr Degree",
+    -0.0349
+   ],
+   [
+    "NEXT DAY",
+    "2 yr Degree",
+    -0.0264
+   ],
+   [
+    "EXPRESS",
+    "2 yr Degree",
+    -0.0197
+   ],
+   [
+    "OVERNIGHT",
+    "2 yr Degree",
+    -0.0172
+   ],
+   [
+    "TWO DAY",
+    "2 yr Degree",
+    -0.0249
+   ]
+  ]
+ }
+}

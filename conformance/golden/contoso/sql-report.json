@@ -1,0 +1,953 @@
+{
+ "sql-category-color": {
+  "hash": "7bac53f802531db16fcc83fe2be23b619bab2e11",
+  "columns": [
+   "Category[Category]",
+   "Product[Color]",
+   "[sales]",
+   "[qty]",
+   "[orders]"
+  ],
+  "rows": [
+   [
+    "Bikes",
+    "Red",
+    4000.0,
+    4,
+    3
+   ],
+   [
+    "Clothing",
+    "Red",
+    350.0,
+    7,
+    3
+   ],
+   [
+    "Clothing",
+    "Blue",
+    180.0,
+    9,
+    3
+   ],
+   [
+    "Bikes",
+    "Black",
+    1600.0,
+    2,
+    2
+   ]
+  ]
+ },
+ "sql-column-aggregates": {
+  "hash": "5857d58dd986404cccd51b0ad3d39ab5f47b2230",
+  "columns": [
+   "Category[Category]",
+   "[amount]",
+   "[buyers]",
+   "[most]",
+   "[sales]"
+  ],
+  "rows": [
+   [
+    "Bikes",
+    5600.0,
+    3,
+    2,
+    5600.0
+   ],
+   [
+    "Clothing",
+    530.0,
+    4,
+    5,
+    530.0
+   ]
+  ]
+ },
+ "sql-customers-by-year": {
+  "hash": "1d987f1ef937aff665244802eac549013446b0fe",
+  "columns": [
+   "Date[Year]",
+   "Customer[City]",
+   "[customers]",
+   "[orders]",
+   "[products]"
+  ],
+  "rows": [
+   [
+    2024,
+    "Paris",
+    2,
+    4,
+    4
+   ],
+   [
+    2023,
+    "Paris",
+    2,
+    3,
+    3
+   ],
+   [
+    2024,
+    "London",
+    1,
+    1,
+    1
+   ],
+   [
+    2024,
+    "Rome",
+    1,
+    1,
+    1
+   ],
+   [
+    2023,
+    "London",
+    1,
+    2,
+    2
+   ]
+  ]
+ },
+ "sql-dimension-aggregate": {
+  "hash": "2ba497558b623f410fa5346c9aa613724b0a3cd8",
+  "columns": [
+   "Customer[City]",
+   "[avg_price]",
+   "[measure_avg]",
+   "[products]"
+  ],
+  "rows": [
+   [
+    "Berlin",
+    386.0,
+    386.0,
+    5
+   ],
+   [
+    "Paris",
+    386.0,
+    386.0,
+    5
+   ],
+   [
+    "Rome",
+    386.0,
+    386.0,
+    5
+   ],
+   [
+    "London",
+    386.0,
+    386.0,
+    5
+   ],
+   [
+    null,
+    386.0,
+    386.0,
+    5
+   ]
+  ]
+ },
+ "sql-having-order": {
+  "hash": "6c6386c945588a75eeea5f28197fb2d81f2e9bce",
+  "columns": [
+   "Product[Name]",
+   "[sales]",
+   "[orders]"
+  ],
+  "rows": [
+   [
+    "Road Bike",
+    4000.0,
+    3
+   ],
+   [
+    "Mountain Bike",
+    1600.0,
+    2
+   ],
+   [
+    "Jersey",
+    350.0,
+    3
+   ],
+   [
+    "Cap",
+    180.0,
+    3
+   ]
+  ]
+ },
+ "sql-inactive-relationship": {
+  "hash": "88aedb31f9ecef8a3194f2f63f1d3d62b1271526",
+  "columns": [
+   "Date[Year]",
+   "Date[Quarter]",
+   "[ordered]",
+   "[shipped]"
+  ],
+  "rows": [
+   [
+    2023,
+    4,
+    50.0,
+    null
+   ],
+   [
+    2023,
+    1,
+    1900.0,
+    1900.0
+   ],
+   [
+    2024,
+    1,
+    3100.0,
+    3150.0
+   ],
+   [
+    2023,
+    2,
+    60.0,
+    60.0
+   ],
+   [
+    2024,
+    2,
+    1000.0,
+    null
+   ],
+   [
+    2024,
+    3,
+    20.0,
+    1020.0
+   ]
+  ]
+ },
+ "sql-m2m-city": {
+  "hash": "a7cedbed6ba8b0aabf39936ffa10603e6f9fb100",
+  "columns": [
+   "Customer[City]",
+   "[target]",
+   "[sales]"
+  ],
+  "rows": [
+   [
+    "Paris",
+    5000,
+    4260.0
+   ],
+   [
+    "Rome",
+    1000,
+    20.0
+   ],
+   [
+    "London",
+    2000,
+    1850.0
+   ]
+  ]
+ },
+ "sql-m2m-customer": {
+  "hash": "61d2391c3ba6b03c1ba4600f4adb781eb1806ac0",
+  "columns": [
+   "Customer[Customer]",
+   "Customer[City]",
+   "[target]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    "Paris",
+    5000
+   ],
+   [
+    "Chloe",
+    "Paris",
+    5000
+   ],
+   [
+    "Erin",
+    "Rome",
+    1000
+   ],
+   [
+    "Bob",
+    "London",
+    2000
+   ]
+  ]
+ },
+ "sql-m2m-filter-other-side": {
+  "hash": "0a5f2039c7fad56e5d0d03ad1175c5662381bfb3",
+  "columns": [
+   "Customer[Customer]",
+   "[sales]",
+   "[target]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    2000.0,
+    5000
+   ],
+   [
+    "Bob",
+    1850.0,
+    null
+   ],
+   [
+    "Erin",
+    20.0,
+    null
+   ],
+   [
+    "Chloe",
+    2260.0,
+    5000
+   ]
+  ]
+ },
+ "sql-m2m-filter-product": {
+  "hash": "03b226f821fc22592e3be3a16fa9cfa3bb045fc2",
+  "columns": [
+   "Customer[City]",
+   "[target]",
+   "[sales]"
+  ],
+  "rows": [
+   [
+    "Paris",
+    5000,
+    3300.0
+   ],
+   [
+    "Rome",
+    1000,
+    null
+   ],
+   [
+    "London",
+    2000,
+    1050.0
+   ]
+  ]
+ },
+ "sql-m2m-target-city": {
+  "hash": "966fba6ed213957ca04079d3aeb92edb9a39f568",
+  "columns": [
+   "CityTarget[City]",
+   "[sales]",
+   "[target]"
+  ],
+  "rows": [
+   [
+    "Paris",
+    6130.0,
+    5000
+   ],
+   [
+    "Rome",
+    6130.0,
+    1000
+   ],
+   [
+    "London",
+    6130.0,
+    2000
+   ]
+  ]
+ },
+ "sql-m2m-total": {
+  "hash": "7438c4eb7d5ea976e3f8db256cf7811ee56c425d",
+  "columns": [
+   "[target]",
+   "[sales]"
+  ],
+  "rows": [
+   [
+    5000,
+    4260.0
+   ]
+  ]
+ },
+ "sql-m2m-unrelated": {
+  "hash": "c3e82f7266b69eb562ae216ecaa98c6de806d033",
+  "columns": [
+   "Product[Color]",
+   "[target]",
+   "[sales]"
+  ],
+  "rows": [
+   [
+    "Red",
+    8000,
+    4350.0
+   ],
+   [
+    "Blue",
+    8000,
+    180.0
+   ],
+   [
+    "Black",
+    8000,
+    1600.0
+   ],
+   [
+    null,
+    8000,
+    null
+   ]
+  ]
+ },
+ "sql-role-paris": {
+  "hash": "257ab29bc3ef9f62b220f138f38f8db17edb8b7d",
+  "columns": [
+   "Customer[City]",
+   "Category[Category]",
+   "[sales]",
+   "[target]"
+  ],
+  "rows": [
+   [
+    "Paris",
+    "Bikes",
+    3800.0,
+    5000
+   ],
+   [
+    "Paris",
+    "Clothing",
+    460.0,
+    5000
+   ],
+   [
+    "Paris",
+    "Accessories",
+    null,
+    5000
+   ],
+   [
+    "Paris",
+    null,
+    null,
+    5000
+   ]
+  ]
+ },
+ "sql-role-redonly": {
+  "hash": "1139ff2465532423c4053b6373e669b0620e1435",
+  "columns": [
+   "Category[Category]",
+   "[sales]",
+   "[products]",
+   "[all_sales]"
+  ],
+  "rows": [
+   [
+    "Bikes",
+    4000.0,
+    1,
+    4350.0
+   ],
+   [
+    "Clothing",
+    350.0,
+    1,
+    4350.0
+   ],
+   [
+    "Accessories",
+    null,
+    null,
+    4350.0
+   ],
+   [
+    null,
+    null,
+    null,
+    4350.0
+   ]
+  ]
+ },
+ "sql-rollup": {
+  "hash": "3ceb41f9b7280ddd678b90c159c2510a4245cfe0",
+  "columns": [
+   "[Category]",
+   "[Color]",
+   "[sales]",
+   "[all_categories]",
+   "[all_colors]"
+  ],
+  "rows": [
+   [
+    "Bikes",
+    "Red",
+    4000.0,
+    false,
+    false
+   ],
+   [
+    "Clothing",
+    "Red",
+    350.0,
+    false,
+    false
+   ],
+   [
+    "Clothing",
+    "Blue",
+    180.0,
+    false,
+    false
+   ],
+   [
+    "Bikes",
+    "Black",
+    1600.0,
+    false,
+    false
+   ],
+   [
+    "Bikes",
+    null,
+    5600.0,
+    false,
+    true
+   ],
+   [
+    "Clothing",
+    null,
+    530.0,
+    false,
+    true
+   ],
+   [
+    null,
+    null,
+    6130.0,
+    true,
+    true
+   ]
+  ]
+ },
+ "sql-rollup-m2m": {
+  "hash": "6710da61d6eacb5168aebf87151293e4f9f83471",
+  "columns": [
+   "[City]",
+   "[Customer]",
+   "[target]",
+   "[sales]",
+   "[city_total]"
+  ],
+  "rows": [
+   [
+    "Paris",
+    "Alice",
+    5000,
+    2000.0,
+    false
+   ],
+   [
+    "Paris",
+    "Chloe",
+    5000,
+    2260.0,
+    false
+   ],
+   [
+    "Rome",
+    "Erin",
+    1000,
+    20.0,
+    false
+   ],
+   [
+    "London",
+    "Bob",
+    2000,
+    1850.0,
+    false
+   ],
+   [
+    "Paris",
+    null,
+    5000,
+    4260.0,
+    true
+   ],
+   [
+    "Rome",
+    null,
+    1000,
+    20.0,
+    true
+   ],
+   [
+    "London",
+    null,
+    2000,
+    1850.0,
+    true
+   ]
+  ]
+ },
+ "sql-share": {
+  "hash": "004399db19d9b5d24394e4a96145f548ca3d06a9",
+  "columns": [
+   "Category[Category]",
+   "Product[Color]",
+   "[sales]",
+   "[share]"
+  ],
+  "rows": [
+   [
+    "Bikes",
+    "Red",
+    4000.0,
+    0.7142857142857143
+   ],
+   [
+    "Clothing",
+    "Red",
+    350.0,
+    0.660377358490566
+   ],
+   [
+    "Clothing",
+    "Blue",
+    180.0,
+    0.33962264150943394
+   ],
+   [
+    "Bikes",
+    "Black",
+    1600.0,
+    0.2857142857142857
+   ]
+  ]
+ },
+ "sql-time-intelligence": {
+  "hash": "ea5cc1158c7e055390a917046520c903050a5f94",
+  "columns": [
+   "Date[Year]",
+   "Date[Month]",
+   "[sales]",
+   "[ytd]",
+   "[py]"
+  ],
+  "rows": [
+   [
+    2023,
+    12,
+    50.0,
+    2010.0,
+    null
+   ],
+   [
+    2023,
+    1,
+    1000.0,
+    1000.0,
+    null
+   ],
+   [
+    2024,
+    1,
+    2000.0,
+    2000.0,
+    1000.0
+   ],
+   [
+    2023,
+    2,
+    900.0,
+    1900.0,
+    null
+   ],
+   [
+    2024,
+    2,
+    300.0,
+    2300.0,
+    900.0
+   ],
+   [
+    2023,
+    6,
+    60.0,
+    1960.0,
+    null
+   ],
+   [
+    2024,
+    6,
+    1000.0,
+    4100.0,
+    60.0
+   ],
+   [
+    2024,
+    3,
+    800.0,
+    3100.0,
+    null
+   ],
+   [
+    2024,
+    7,
+    20.0,
+    4120.0,
+    null
+   ],
+   [
+    2024,
+    4,
+    null,
+    3100.0,
+    null
+   ],
+   [
+    2024,
+    8,
+    null,
+    4120.0,
+    null
+   ],
+   [
+    2024,
+    12,
+    null,
+    4120.0,
+    50.0
+   ],
+   [
+    2024,
+    5,
+    null,
+    3100.0,
+    null
+   ],
+   [
+    2024,
+    9,
+    null,
+    4120.0,
+    null
+   ],
+   [
+    2024,
+    10,
+    null,
+    4120.0,
+    null
+   ],
+   [
+    2024,
+    11,
+    null,
+    4120.0,
+    null
+   ],
+   [
+    2023,
+    4,
+    null,
+    1900.0,
+    null
+   ],
+   [
+    2023,
+    8,
+    null,
+    1960.0,
+    null
+   ],
+   [
+    2023,
+    5,
+    null,
+    1900.0,
+    null
+   ],
+   [
+    2023,
+    9,
+    null,
+    1960.0,
+    null
+   ],
+   [
+    2023,
+    10,
+    null,
+    1960.0,
+    null
+   ],
+   [
+    2023,
+    3,
+    null,
+    1900.0,
+    null
+   ],
+   [
+    2023,
+    7,
+    null,
+    1960.0,
+    null
+   ],
+   [
+    2023,
+    11,
+    null,
+    1960.0,
+    null
+   ]
+  ]
+ },
+ "sql-top": {
+  "hash": "e603b572cd01557908150019dc7112cc68ebfa92",
+  "columns": [
+   "Product[Name]",
+   "[sales]"
+  ],
+  "rows": [
+   [
+    "Road Bike",
+    4000.0
+   ],
+   [
+    "Mountain Bike",
+    1600.0
+   ]
+  ]
+ },
+ "sql-two-facts": {
+  "hash": "250550c71556b35570c801f79005990581a8dbb9",
+  "columns": [
+   "Date[Year]",
+   "Product[Color]",
+   "[sales]",
+   "[returned]"
+  ],
+  "rows": [
+   [
+    2023,
+    "Red",
+    1150.0,
+    1
+   ],
+   [
+    2023,
+    "Blue",
+    60.0,
+    null
+   ],
+   [
+    2023,
+    "Black",
+    800.0,
+    null
+   ],
+   [
+    2024,
+    "Red",
+    3200.0,
+    null
+   ],
+   [
+    2024,
+    "Blue",
+    120.0,
+    2
+   ],
+   [
+    2024,
+    "Black",
+    800.0,
+    1
+   ]
+  ]
+ },
+ "sql-two-facts-customer-filter": {
+  "hash": "a3eeaa03bf8dbe80d89a24553378b85deec8c848",
+  "columns": [
+   "Category[Category]",
+   "[returned]",
+   "[qty]"
+  ],
+  "rows": [
+   [
+    "Bikes",
+    1,
+    4
+   ],
+   [
+    "Clothing",
+    3,
+    14
+   ]
+  ]
+ },
+ "sql-where-and": {
+  "hash": "6d51ed2bed4ce2aad83067809b3502f33e85ba7e",
+  "columns": [
+   "Customer[Customer]",
+   "[sales]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    800.0
+   ],
+   [
+    "Bob",
+    1000.0
+   ],
+   [
+    "Chloe",
+    2000.0
+   ]
+  ]
+ },
+ "sql-where-or": {
+  "hash": "6fb61b3fdd6035bba969321eb2fbfc69c4928f10",
+  "columns": [
+   "Category[Category]",
+   "[sales]",
+   "[target]"
+  ],
+  "rows": [
+   [
+    "Bikes",
+    4800.0,
+    8000
+   ],
+   [
+    "Clothing",
+    350.0,
+    8000
+   ],
+   [
+    "Accessories",
+    null,
+    8000
+   ],
+   [
+    null,
+    null,
+    8000
+   ]
+  ]
+ }
+}

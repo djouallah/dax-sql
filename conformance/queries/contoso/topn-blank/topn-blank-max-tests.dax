@@ -1,0 +1,2 @@
+// note: MAX([Line Value], [Red Sales]) on each color: blank or not, = 4350, its sign, and plus 0
+EVALUATE ADDCOLUMNS(VALUES('Product'[Color]), "m0", MAX([Line Value], [Red Sales]), "b", ISBLANK(MAX([Line Value], [Red Sales])), "e", MAX([Line Value], [Red Sales]) = 4350, "g", MAX([Line Value], [Red Sales]) >= 4350, "p", MAX([Line Value], [Red Sales]) + 0)

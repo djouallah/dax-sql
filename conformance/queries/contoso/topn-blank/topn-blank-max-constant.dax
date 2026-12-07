@@ -1,0 +1,2 @@
+// note: TOPN(3) by MAX of [Line Value] and the constant 4350
+EVALUATE TOPN(3, ADDCOLUMNS(VALUES('Product'[Color]), "m0", MAX([Line Value], 4350)), [m0], DESC, 'Product'[Color], ASC)

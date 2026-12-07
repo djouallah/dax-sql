@@ -1,0 +1,2 @@
+// note: MAX([Line Value], [Red Sales]) on each color in ORDER BY, descending then by color (Power BI's TOPN(3) of it left the blank color out though all four are 4350)
+EVALUATE ADDCOLUMNS(VALUES('Product'[Color]), "m0", MAX([Line Value], [Red Sales])) ORDER BY [m0] DESC, 'Product'[Color] ASC

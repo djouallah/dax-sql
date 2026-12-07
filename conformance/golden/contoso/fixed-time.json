@@ -1,0 +1,127 @@
+{
+ "sc-other-py-ratio": {
+  "hash": "f359a7c7fc74e366fbbcf2c6a7c1cecaa860cca0",
+  "columns": [
+   "Customer[Customer]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    285.7143
+   ],
+   [
+    "Bob",
+    264.2857
+   ],
+   [
+    "Erin",
+    2.8571
+   ],
+   [
+    "Chloe",
+    322.8571
+   ]
+  ]
+ },
+ "sc-other-qty-ratio": {
+  "hash": "52942aa4abd8c5ed66edb9930f5a373471baa5c8",
+  "columns": [
+   "Customer[Customer]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    285.7143
+   ],
+   [
+    "Bob",
+    264.2857
+   ],
+   [
+    "Erin",
+    2.8571
+   ],
+   [
+    "Chloe",
+    322.8571
+   ]
+  ]
+ },
+ "sc-other-qty-yoy": {
+  "hash": "0f7d2f4233994a3861a9f9685bf460326ea54aa1",
+  "columns": [
+   "Customer[Customer]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    285.7143
+   ],
+   [
+    "Bob",
+    264.2857
+   ],
+   [
+    "Erin",
+    2.8571
+   ],
+   [
+    "Chloe",
+    322.8571
+   ]
+  ]
+ },
+ "sc-other-rate-py": {
+  "hash": "468dbf0c105a8c3ecdf6bc15589522e4255cc19f",
+  "columns": [
+   "Customer[Customer]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    285.7143
+   ],
+   [
+    "Bob",
+    264.2857
+   ],
+   [
+    "Erin",
+    2.8571
+   ],
+   [
+    "Chloe",
+    322.8571
+   ]
+  ]
+ },
+ "sc-other-rate-yoy": {
+  "hash": "f9859c7f9a5ab1dd733ec922279363da71100af6",
+  "columns": [
+   "Customer[Customer]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    285.7143
+   ],
+   [
+    "Bob",
+    264.2857
+   ],
+   [
+    "Erin",
+    2.8571
+   ],
+   [
+    "Chloe",
+    322.8571
+   ]
+  ]
+ }
+}

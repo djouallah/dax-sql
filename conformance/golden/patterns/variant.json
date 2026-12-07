@@ -333,6 +333,118 @@
   "hash": "b99f4517d044de90d409c7d04ee846d2f6a3cddd",
   "error": "Query (3, 21) DAX comparison operations do not support comparing values of type Text with values of type Number. Consider using the VALUE or FORMAT function to convert one of the values."
  },
+ "variant-text-measure-compare": {
+  "hash": "b48d1a3aec606f4aa15784721a2a9a0787af8b23",
+  "columns": [
+   "[gt]",
+   "[lt]",
+   "[eq]",
+   "[ne]",
+   "[big]",
+   "[d]"
+  ],
+  "rows": [
+   [
+    true,
+    false,
+    false,
+    true,
+    true,
+    true
+   ]
+  ]
+ },
+ "variant-text-measure-compare-bool": {
+  "hash": "66bf9b3631b01fbcdb9384299e62d3caac68be2c",
+  "columns": [
+   "[b]",
+   "[lt]"
+  ],
+  "rows": [
+   [
+    false,
+    true
+   ]
+  ]
+ },
+ "variant-text-measure-compare-by": {
+  "hash": "cfba4f45b8ec91057d9ecb3154ba60cf22e2f15f",
+  "columns": [
+   "Category[Category]",
+   "[tc]",
+   "[l]",
+   "[gt]",
+   "[lt]"
+  ],
+  "rows": [
+   [
+    "Bikes",
+    false,
+    "Category",
+    true,
+    false
+   ],
+   [
+    "Components",
+    false,
+    "Category",
+    true,
+    false
+   ],
+   [
+    "Clothing",
+    false,
+    "Category",
+    true,
+    false
+   ],
+   [
+    "Accessories",
+    false,
+    "Category",
+    true,
+    false
+   ],
+   [
+    null,
+    false,
+    "Category",
+    true,
+    false
+   ],
+   [
+    null,
+    true,
+    "Total",
+    true,
+    false
+   ]
+  ]
+ },
+ "variant-text-measure-compare-wrapped": {
+  "hash": "07a13e40d372cfb99e7d661698d54ec7dba7aee2",
+  "columns": [
+   "[c]",
+   "[v]"
+  ],
+  "rows": [
+   [
+    true,
+    true
+   ]
+  ]
+ },
+ "variant-text-measure-sumx": {
+  "hash": "71a40ef2279b624839fd0c74de6e9783144d3722",
+  "columns": [
+   "[s]"
+  ],
+  "rows": [
+   [
+    null
+   ]
+  ]
+ },
  "variant-text-sumx": {
   "hash": "4ab52ea9607e7d114ccde3909ef823967bbfc1fe",
   "error": "Query (3, 55) The function SUMX cannot work with values of type String."

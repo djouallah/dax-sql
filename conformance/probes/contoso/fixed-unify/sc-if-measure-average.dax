@@ -1,0 +1,2 @@
+// note: IF on a sum of a fixed-decimal measure or an AVERAGE, / 7
+EVALUATE SUMMARIZECOLUMNS('Customer'[Customer], "x", IF(SUM('Sales'[Qty]) > 0, [Sales Amount], AVERAGE('Sales'[Qty])) / 7)

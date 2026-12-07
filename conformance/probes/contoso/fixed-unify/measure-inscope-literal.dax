@@ -1,0 +1,2 @@
+// note: a measure: IF on ISINSCOPE of a decimal-number measure or 1, plus a fixed-decimal measure, / 7
+DEFINE MEASURE 'Sales'[m] = IF(ISINSCOPE('Product'[Name]), [Return Rate], 1) EVALUATE SUMMARIZECOLUMNS('Customer'[Customer], "x", DIVIDE([m] + [Sales Amount], 7))

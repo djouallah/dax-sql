@@ -1,0 +1,2 @@
+// note: a measure: IF on ISFILTERED of a fixed-decimal SUM or an AVERAGE, / 7
+DEFINE MEASURE 'Sales'[m] = IF(ISFILTERED('Customer'[Customer]), SUM('Sales'[Amount]), AVERAGE('Sales'[Qty])) EVALUATE SUMMARIZECOLUMNS('Customer'[Customer], "x", [m] / 7)

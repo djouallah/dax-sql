@@ -1,0 +1,2 @@
+// note: IF on a sum (no transition) of a fixed-decimal measure or a decimal-number one, over a decimal number (ADDCOLUMNS)
+EVALUATE ADDCOLUMNS(VALUES('Customer'[Customer]), "x", DIVIDE(IF(SUM('Sales'[Qty]) > 0, [Sales Amount], [Return Rate]), [Return Rate] + 0.25))

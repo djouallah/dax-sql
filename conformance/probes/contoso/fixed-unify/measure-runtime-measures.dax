@@ -1,0 +1,2 @@
+// note: a measure: IF on a sum of a fixed-decimal measure or a decimal-number one, / 7
+DEFINE MEASURE 'Sales'[m] = IF(SUM('Sales'[Qty]) > 0, [Sales Amount], [Return Rate]) EVALUATE SUMMARIZECOLUMNS('Customer'[Customer], "x", [m] / 7)

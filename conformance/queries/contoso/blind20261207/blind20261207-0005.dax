@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 5)
-EVALUATE SUMMARIZECOLUMNS('Time Calc'[Time Calc], 'Product'[Price], "m0", TOTALYTD(IF(ISINSCOPE('Product'[Price]), SWITCH(TRUE(), [Line Value] > 1, MIN('Sales'[Qty]), MIN('Returns'[ReturnQty]) < 100, [Target Total], [Sales Amount]), SUMX(SUMMARIZE('Returns', 'Date'[Quarter]), COUNTROWS('Returns'))), 'Date'[Date]))

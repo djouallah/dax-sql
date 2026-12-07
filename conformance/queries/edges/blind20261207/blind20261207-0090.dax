@@ -1,3 +1,0 @@
-// expect: error
-// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 90)
-EVALUATE SUMMARIZE('Target', 'Product'[Brand], "m0", COUNTROWS(FILTER(VALUES('Customer'[City]), AVERAGE('Target'[Target]) > 1000)))

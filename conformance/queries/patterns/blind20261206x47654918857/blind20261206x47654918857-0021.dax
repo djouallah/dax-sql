@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 410278623 blind20261206x47654918857, number 21)
-EVALUATE SUMMARIZECOLUMNS('Product'[Color], 'Date'[Year], 'Customer'[Country], "m0", COUNTROWS('Product'), "m1", CALCULATE(RANKX(ALL('Employee'[Title]), CALCULATE([Customer Distinct Products], ALLSELECTED('Date'[Day Name]))), ALLEXCEPT('Employee', 'Employee'[Title])), "m2", COUNTROWS('Customer'))

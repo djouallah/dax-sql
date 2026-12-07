@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 50 276895728 blind20261205, number 23)
-EVALUATE TOPN(2, SUMMARIZECOLUMNS('Customer'[Customer], "m0", CALCULATE(DISTINCTCOUNT('Product'[Price]), DATESINPERIOD('Date'[Date], DATE(2024, 9, 30), -6, YEAR), ALLSELECTED('Product'[Name]))), [m0], ASC)

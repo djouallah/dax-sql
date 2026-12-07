@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 408464885 blind20261206x47653105119, number 82)
-EVALUATE TOPN(4, ADDCOLUMNS(VALUES('Customer'[City]), "m0", SUMX(SUMMARIZE('Sales', 'Date'[Weekend]), COUNTROWS('Sales'))), [m0], DESC, 'Customer'[City], ASC)

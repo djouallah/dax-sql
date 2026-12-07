@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 15)
-EVALUATE ADDCOLUMNS(VALUES('date_dim'[d_moy]), "m0", IF(ISINSCOPE('item'[i_class]), MAX('store_sales'[ss_ext_sales_price]), [Archive Files]), "m1", CALCULATE([Store Revenue Same Period LY], SAMEPERIODLASTYEAR('date_dim'[d_date])))

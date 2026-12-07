@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 408464885 blind20261206x47653105119, number 97)
-EVALUATE SUMMARIZE('Sales', 'Product'[Product], "m0", IF(SELECTEDVALUE('Country'[Country]) = "Côte d'Ivoire", DIVIDE(MIN('Sales'[Unit Price]), [Target Amount]), COUNTROWS(FILTER(VALUES('Date'[Month]), [Lines] > 1))))

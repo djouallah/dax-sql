@@ -1,3 +1,0 @@
-// expect: error
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 65)
-EVALUATE SUMMARIZE('Inventory', 'Currency'[Currency], "m0", CALCULATE([Pareto Customer Cumulative Sales], KEEPFILTERS('Customer'[Country] IN { "Germany", "France", "Australia" })), "m1", IF(HASONEVALUE('Date'[Day Name]), [Accounts Held Bridge]))

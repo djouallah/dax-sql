@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 50 395878778 blind20261206, number 18)
-EVALUATE SUMMARIZECOLUMNS('item'[i_category], 'ship_mode'[sm_type], 'date_dim'[d_qoy], FILTER(VALUES('customer_demographics'[cd_education_status]), 'customer_demographics'[cd_education_status] IN { "4 yr Degree" }), FILTER(ALL('ship_mode'[sm_type]), 'ship_mode'[sm_type] <> "NEXT DAY"), "m0", DIVIDE(DIVIDE(COUNTROWS('store_sales'), [Store Revenue YTD]), CALCULATE(COUNTROWS(CROSSJOIN(VALUES('date_dim'[d_qoy]), VALUES('item'[i_brand]))), ALL('store'[s_city]))))

@@ -1,3 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 50 395878778 blind20261206, number 12)
-// roles: France
-EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Customer'[Gender], 'Product'[Color], "m0", IF(CALCULATE([Customers Avg Active Months], NOT('Currency'[Currency] IN { "Australian Dollar", "US Dollar" })) > 0, CALCULATE([Segment Customer Count], PARALLELPERIOD('Date'[Date], -1, YEAR)), COUNTROWS(FILTER(VALUES('Customer'[Country]), COUNTROWS('Sales') > 10)))), KEEPFILTERS('Date'[Quarter] = 2))

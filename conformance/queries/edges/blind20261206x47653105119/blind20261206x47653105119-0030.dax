@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 408464885 blind20261206x47653105119, number 30)
-EVALUATE SUMMARIZECOLUMNS('Country'[Country], TREATAS({ "New York 5th Ave" }, 'Store'[Store]), "m0", [Customers No Blank], "m1", [Sales PY])

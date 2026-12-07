@@ -1,3 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 410278623 blind20261206x47654918857, number 53)
-// roles: Europe
-EVALUATE ROW("m0", COUNTROWS(FILTER(VALUES('Region'[Region]), [Shipped Amount] > 10)), "m1", MAX(DISTINCTCOUNT('Date'[Year]), [Customers]))

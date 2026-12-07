@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 11)
-EVALUATE SUMMARIZE('store_sales', 'date_dim'[d_qoy], "m0", [Catalog Sales YoY], "m1", CALCULATE(CALCULATE([Store Revenue], USERELATIONSHIP('catalog_sales'[cs_ship_addr_sk], 'customer_address'[ca_address_sk])), INDEX(2, ALL('item'[i_class]), ORDERBY('item'[i_class], ASC))))

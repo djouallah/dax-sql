@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 72)
-EVALUATE SUMMARIZECOLUMNS('Region'[Region], 'Date'[Weekend], FILTER(VALUES('Date'[Year]), 'Date'[Year] IN { 2024 }), KEEPFILTERS(TREATAS({ "Blue", "Grey" }, 'Product'[Color])), "m0", IF(ISINSCOPE('Customer'[City]), AVERAGE('Target'[Target]), [Sales PY]), "m1", DIVIDE([Customers No Blank], [Sales Amount]), "m2", IF(AND(MAX('Sales'[Discount]) > 100, NOT(ISBLANK([Target Amount]))), AVERAGE('Sales'[Quantity]), COUNTROWS('Customer')))

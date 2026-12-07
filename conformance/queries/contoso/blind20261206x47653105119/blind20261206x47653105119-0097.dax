@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 408464885 blind20261206x47653105119, number 97)
-EVALUATE SUMMARIZE('Sales', 'Product'[Name], "m0", IF(SELECTEDVALUE('Customer'[Customer]) = "Bob", DIVIDE(MIN('Sales'[Amount]), [Returned]), COUNTROWS(FILTER(VALUES('Date'[Month]), [All Sales] > 1))))

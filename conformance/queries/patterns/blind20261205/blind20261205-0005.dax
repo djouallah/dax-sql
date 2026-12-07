@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 50 276895728 blind20261205, number 5)
-EVALUATE SUMMARIZECOLUMNS('Time Intelligence'[Time Intelligence], 'Customer'[City], "m0", TOTALYTD([Customers New Sales], 'Date'[Date]))

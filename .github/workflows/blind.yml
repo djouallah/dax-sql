@@ -6,7 +6,10 @@ name: Blind
 # answers (oracle.yml's steps), dax-sql's on DuckDB, and the score, first contact, before anyone
 # reads a query (conformance/tools/blind.mjs, a row a model in conformance/blind/history.jsonl with
 # the seed and the commit scored). Then the round joins the suite as family blindYYYYMMDD: from
-# there it is held out no more, and its mismatches are bugs like any other.
+# there it is held out no more, and its mismatches are bugs like any other. Only what tests
+# something joins (conformance/tools/novel.mjs): a query dax-sql missed at first contact, or one
+# with a pattern the model's suite does not ask. The others are removed with their goldens; the
+# round's score over all of them stays in history.jsonl.
 #
 # Two locks, so a round cannot be made easy by whoever fixes dax-sql: the grammar may not draw less
 # than the last round's (conformance/tools/grammar-coverage.mjs fails the round before Power BI is
@@ -144,6 +147,10 @@ jobs:
           rm -rf "$RUNNER_TEMP/oracle"
           node conformance/oracle/export.mjs "$RUNNER_TEMP/oracle"
           python conformance/oracle/oracle.py "$RUNNER_TEMP/oracle"
+      - name: What of the round joins the suite
+        run: |
+          set -euo pipefail
+          node conformance/tools/novel.mjs "$FAMILY" "$RUNNER_TEMP/blind.json" "$RUNNER_TEMP/answers.json" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

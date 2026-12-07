@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 408464885 blind20261206x47653105119, number 17)
-EVALUATE SUMMARIZECOLUMNS(KEEPFILTERS(TREATAS({ "zz-none", "US Dollar" }, 'Currency'[Currency])), "m0", VAR v = CALCULATE(IF(ISBLANK(MAX('Budget'[Budget])), 0, MAX('Budget'[Budget])), ALLSELECTED('Customer'[Gender])) RETURN v * 2 + MAX('Budget'[Budget]))

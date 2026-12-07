@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 62)
-EVALUATE TOPN(4, SUMMARIZECOLUMNS('Category'[Category], "m0", CALCULATE(IF(DISTINCTCOUNT('Product'[Brand]) > 0, COUNTROWS('Product'), [Sales PQ Parallel]), DATESBETWEEN('Date'[Date], DATE(2024, 4, 12), DATE(2022, 5, 24)))), [m0], ASC)

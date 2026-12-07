@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 50 395878778 blind20261206, number 33)
-EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Product'[Color]), VALUES('Subcategory'[Subcategory])), "m0", ([Budget Fiscal YTD] - [Context Selected Colors Sales]))

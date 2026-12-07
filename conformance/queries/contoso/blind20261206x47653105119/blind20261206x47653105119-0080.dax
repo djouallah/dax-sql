@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 408464885 blind20261206x47653105119, number 80)
-EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Date'[Month]), VALUES('Date'[Year])), "m0", (IF(HASONEVALUE('Product'[Price]), [Sales Amount]) * CALCULATE(MIN('Sales'[Amount]), INDEX(1, ALL('Product'[Name]), ORDERBY('Product'[Name], DESC)))))

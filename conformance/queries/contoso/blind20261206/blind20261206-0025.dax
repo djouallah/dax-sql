@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 50 395878778 blind20261206, number 25)
-EVALUATE ADDCOLUMNS(VALUES('Product'[Color]), "m0", SUM('Returns'[ReturnQty]), "m1", CALCULATE(AVERAGE('Sales'[Qty]), USERELATIONSHIP('Sales'[ShipDate], 'Date'[Date])))

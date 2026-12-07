@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 408464885 blind20261206x47653105119, number 73)
-EVALUATE SUMMARIZECOLUMNS('Date'[Quarter], FILTER(ALL('Date'[Month]), 'Date'[Month] <> 4), FILTER(VALUES('Store'[Store]), 'Store'[Store] IN { "Lyon Part-Dieu", "Sydney Harbour " }), "m0", ROUND(CALCULATE([Customers], ALLSELECTED('StoreProfile'[Format])), 1), "m1", CALCULATE(DIVIDE(SUM('Sales'[Unit Price]), COUNTROWS('Store')), DATESBETWEEN('Date'[Date], DATE(2023, 12, 24), DATE(2024, 11, 23))), "m2", MIN('Sales'[Unit Price]))

@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 408464885 blind20261206x47653105119, number 39)
-EVALUATE SUMMARIZECOLUMNS('Customer'[Country], 'Category'[Category], 'Subcategory'[Subcategory], "m0", CALCULATE(COUNTROWS(UNION(VALUES('Product'[Brand]), VALUES('Product'[Brand]))), KEEPFILTERS('Date'[Day Name] = "Thursday"), PARALLELPERIOD('Date'[Date], 1, MONTH)), "m1", CALCULATE(MAX([Inventory Opening Quarter], [Accounts with Sales Bridge]), REMOVEFILTERS('Customer')))

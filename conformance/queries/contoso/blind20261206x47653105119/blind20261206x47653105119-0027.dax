@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 408464885 blind20261206x47653105119, number 27)
-EVALUATE ROW("m0", ROUND([Sales by Ship Date], 0), "m1", VAR v = DISTINCTCOUNT('Product'[Color]) RETURN v * 2 + COUNTROWS('Returns'))

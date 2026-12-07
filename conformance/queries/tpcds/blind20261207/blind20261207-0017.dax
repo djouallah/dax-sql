@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 17)
-EVALUATE SUMMARIZECOLUMNS('promotion'[p_promo_name], 'store'[s_state], "m0", CALCULATE(COUNTROWS('store_sales'), DATESBETWEEN('date_dim'[d_date], DATE(2026, 12, 4), DATE(2026, 5, 15))))

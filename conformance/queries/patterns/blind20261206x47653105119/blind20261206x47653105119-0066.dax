@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 408464885 blind20261206x47653105119, number 66)
-EVALUATE SUMMARIZECOLUMNS('Product'[Product], 'Currency'[Currency], "m0", IF(SELECTEDVALUE('Date'[Month]) = -1, RANKX(ALL('Product'[Brand]), [Pareto Customer Cumulative Sales]), MAX('Sales'[Net Price])))

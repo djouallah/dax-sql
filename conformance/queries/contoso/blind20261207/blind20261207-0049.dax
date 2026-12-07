@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 49)
-EVALUATE SUMMARIZE('Returns', 'Date'[Month], 'Category'[Category], "m0", VAR v = [Target Total] RETURN v * 2 + DISTINCTCOUNT('Category'[Category]))

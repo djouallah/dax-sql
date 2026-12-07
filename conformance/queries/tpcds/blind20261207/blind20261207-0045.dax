@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 45)
-EVALUATE SUMMARIZECOLUMNS('item'[i_brand], 'item'[i_current_price], "m0", COUNTROWS(FILTER(VALUES('store'[s_store_name]), MAX(AVERAGE('catalog_sales'[cs_quantity]), AVERAGE('store_sales'[ss_net_profit])) > 0)), "m1", ABS(MAX('store_sales'[ss_net_profit])), "m2", IF(ISINSCOPE('customer_demographics'[cd_education_status]), RANKX(ALL('ship_mode'[sm_type]), ROUND(DISTINCTCOUNT('store'[s_city]), 4)), [Catalog Sales Quantity]))

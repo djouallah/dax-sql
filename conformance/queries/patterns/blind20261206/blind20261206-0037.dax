@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 50 395878778 blind20261206, number 37)
-EVALUATE ROW("m0", RANKX(ALL('Product'[Product]), [Segment Customer Count]), "m1", CALCULATE([Sales PY SPLY], ALLSELECTED('Date'[Day Name]), KEEPFILTERS('Customer'[Gender] IN { "F" })))

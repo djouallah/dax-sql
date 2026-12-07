@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 3)
-EVALUATE TOPN(4, ADDCOLUMNS(VALUES('item'[i_brand]), "m0", CALCULATE(VAR v = IF(HASONEVALUE('store'[s_state]), [Archive Source Rows]) RETURN v * 2 + RANKX(ALL('item'[i_class]), MIN('store_sales'[ss_net_profit])), DATESINPERIOD('date_dim'[d_date], DATE(2025, 8, 30), -12, MONTH))), [m0], DESC, 'item'[i_brand], ASC)

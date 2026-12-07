@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 408464885 blind20261206x47653105119, number 56)
-EVALUATE SUMMARIZECOLUMNS('item'[i_current_price], 'customer_address'[ca_state], "m0", CALCULATE(DISTINCTCOUNT('promotion'[p_promo_name]), INDEX(-1, ALL('date_dim'[d_moy]), ORDERBY('date_dim'[d_moy], DESC))))

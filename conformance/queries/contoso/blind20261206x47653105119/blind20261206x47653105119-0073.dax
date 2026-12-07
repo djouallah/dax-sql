@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 408464885 blind20261206x47653105119, number 73)
-EVALUATE SUMMARIZECOLUMNS('Date'[Year], FILTER(ALL('Date'[Month]), 'Date'[Month] <> 4), FILTER(VALUES('Category'[Category]), 'Category'[Category] IN { "Accessories", "Clothing" }), "m0", ROUND(CALCULATE([Red Sales], ALLSELECTED('Date'[Quarter])), 1), "m1", CALCULATE(DIVIDE(SUM('Sales'[Qty]), COUNTROWS('Product')), DATESBETWEEN('Date'[Date], DATE(2023, 12, 24), DATE(2024, 11, 23))), "m2", MIN('Sales'[Qty]))

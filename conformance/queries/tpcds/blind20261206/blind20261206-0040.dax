@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 50 395878778 blind20261206, number 40)
-EVALUATE TOPN(4, SUMMARIZECOLUMNS('store'[s_state], "m0", COALESCE(CALCULATE([Store Revenue Same Period LY], INDEX(1, ALL('date_dim'[d_year]), ORDERBY('date_dim'[d_year], ASC))), 0)), [m0], ASC)

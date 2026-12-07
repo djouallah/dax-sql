@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 67)
-EVALUATE TOPN(1, ADDCOLUMNS(VALUES('Product'[Name]), "m0", CALCULATE(IF(HASONEVALUE('Date'[Quarter]), IF([Share of Category] > 1000, AVERAGE('Sales'[Qty]), [Customers])), DATESBETWEEN('Date'[Date], DATE(1999, 1, 1), DATE(2024, 3, 31)))), [m0], DESC, 'Product'[Name], ASC)

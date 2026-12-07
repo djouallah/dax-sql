@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 47)
-EVALUATE SUMMARIZE('catalog_sales', 'customer_address'[ca_state], "m0", CALCULATE(IF(ISBLANK(SUM('store_sales'[ss_net_profit])), 0, CALCULATE(COUNTROWS('store'), PARALLELPERIOD('date_dim'[d_date], -1, QUARTER))), NOT('date_dim'[d_moy] IN { 6 }), PARALLELPERIOD('date_dim'[d_date], -4, QUARTER)))

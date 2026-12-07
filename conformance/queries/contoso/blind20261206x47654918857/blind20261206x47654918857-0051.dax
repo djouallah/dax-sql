@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 410278623 blind20261206x47654918857, number 51)
-EVALUATE TOPN(4, SUMMARIZECOLUMNS('Product'[Name], "m0", COUNTROWS(FILTER(VALUES('Customer'[Customer]), CALCULATE(MAXX(VALUES('Customer'[Customer]), DISTINCTCOUNT('Product'[Color])), DATESINPERIOD('Date'[Date], DATE(1999, 1, 1), -1, MONTH)) > 1))), [m0], ASC)

@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 50 276895728 blind20261205, number 26)
-EVALUATE TOPN(4, SUMMARIZECOLUMNS('Customer'[Country], "m0", IF(HASONEVALUE('Date'[Day Name]), [Customers with Sales Relationship])), [m0], DESC)

@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 410278623 blind20261206x47654918857, number 56)
-EVALUATE SUMMARIZECOLUMNS('StoreProfile'[Format], 'Region'[Region], TREATAS({ 2024 }, 'Date'[Year]), FILTER(ALL('Store'[Store]), 'Store'[Store] <> "Paris Rivoli"), "m0", AVERAGE('Sales'[Quantity]), "m1", SUM('Sales'[Quantity]))

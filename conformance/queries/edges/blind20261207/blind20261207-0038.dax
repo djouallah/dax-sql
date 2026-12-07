@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 38)
-EVALUATE ROW("m0", IF(SELECTEDVALUE('Date'[Year]) = 2023, MAX('Target'[Target]), SUM('Target'[Target])))

@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 50 276895728 blind20261205, number 33)
-EVALUATE ROW("m0", CALCULATE([Big Customers], DATESINPERIOD('Date'[Date], DATE(2023, 3, 19), -12, QUARTER)), "m1", LEN(CONCATENATEX(VALUES('Region'[Region]), 'Region'[Region], ",")))

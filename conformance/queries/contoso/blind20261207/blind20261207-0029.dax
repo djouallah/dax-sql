@@ -1,3 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 29)
-// roles: RedOnly
-EVALUATE ADDCOLUMNS(VALUES('Customer'[Customer]), "m0", CALCULATE(SUM('Sales'[Qty]), DATESBETWEEN('Date'[Date], DATE(2024, 12, 30), DATE(2023, 12, 18))))

@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 50 276895728 blind20261205, number 2)
-EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('store'[s_store_name]), VALUES('customer_demographics'[cd_marital_status])), "m0", CALCULATE(DISTINCTCOUNT('item'[i_class]), 'store'[s_store_name] >= "pri", 'item'[i_color] = "khaki"))

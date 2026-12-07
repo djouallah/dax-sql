@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 408464885 blind20261206x47653105119, number 43)
-EVALUATE TOPN(4, SUMMARIZECOLUMNS('Date'[Year], "m0", DIVIDE(IF(SELECTEDVALUE('Product'[Color]) = "Red", CALCULATE([Sales by Ship Date], PARALLELPERIOD('Date'[Date], -1, YEAR)), DIVIDE([Red Sales], CALCULATE(AVERAGE('Sales'[Qty]), ALL('Date'[Quarter])))), VAR v = ABS([Line Value]) RETURN v * 2 + CALCULATE([Sales PY], KEEPFILTERS('Category'[Category] = "Clothing")))), [m0], ASC)

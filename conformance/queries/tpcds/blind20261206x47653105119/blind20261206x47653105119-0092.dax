@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 408464885 blind20261206x47653105119, number 92)
-EVALUATE SUMMARIZECOLUMNS('date_dim'[d_year], "m0", CALCULATE(MIN('catalog_sales'[cs_quantity]), INDEX(1, ALL('item'[i_category]), ORDERBY('item'[i_category], ASC))))

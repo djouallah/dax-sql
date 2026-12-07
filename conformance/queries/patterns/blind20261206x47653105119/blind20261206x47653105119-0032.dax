@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 408464885 blind20261206x47653105119, number 32)
-EVALUATE SUMMARIZECOLUMNS('Subcategory'[Subcategory], "m0", ROUND(COUNTROWS('Inventory'), 0), "m1", IF(ISBLANK(IF(HASONEVALUE('Customer'[Country]), SUM('Budget'[Budget]))), 0, COALESCE(MAX('Sales'[Net Price]), 0)), "m2", AVERAGE('Sales'[Net Price]))

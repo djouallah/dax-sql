@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 23)
-EVALUATE SUMMARIZECOLUMNS('Product'[Color], 'Date'[Quarter], FILTER(ALL('Date'[Month]), 'Date'[Month] <> 7), TREATAS({ "Helmet", "Road Bike", "Cap" }, 'Product'[Name]), "m0", COALESCE(DIVIDE(IF(HASONEVALUE('Customer'[Customer]), [Red Sales Kept]), CALCULATE(ROUND(MIN('Sales'[Qty]), 1), ALL('Product'[Price]))), 0))

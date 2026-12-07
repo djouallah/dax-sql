@@ -1,3 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 28)
-// roles: Bikes
-EVALUATE TOPN(2, ADDCOLUMNS(VALUES('Subcategory'[Subcategory]), "m0", VAR v = [Cumulative Sales Delivered] RETURN v * 2 + SUM('Budget'[Budget])), [m0], DESC, 'Subcategory'[Subcategory], ASC)

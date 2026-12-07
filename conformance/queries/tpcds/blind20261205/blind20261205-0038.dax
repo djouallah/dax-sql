@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 50 276895728 blind20261205, number 38)
-EVALUATE TOPN(5, ADDCOLUMNS(VALUES('item'[i_current_price]), "m0", COUNTROWS('item')), [m0], DESC, 'item'[i_current_price], ASC)

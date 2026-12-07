@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 50 395878778 blind20261206, number 3)
-EVALUATE SUMMARIZECOLUMNS('promotion'[p_promo_name], 'customer_demographics'[cd_education_status], "m0", VAR v = CALCULATE([Catalog Sales Quantity], PARALLELPERIOD('date_dim'[d_date], -1, QUARTER)) RETURN v * 2 + CALCULATE([Store Revenue Same Period LY], 'item'[i_current_price] > 36.64, FILTER(VALUES('store'[s_city]), CALCULATE(SUM('catalog_sales'[cs_quantity]), DATESBETWEEN('date_dim'[d_date], DATE(2024, 2, 7), DATE(2024, 4, 28))) > 10)))

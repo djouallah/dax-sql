@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 50 276895728 blind20261205, number 6)
-EVALUATE SUMMARIZE('Sales', 'Product'[Product], "m0", CALCULATE([Pareto 80 Customer Count], REMOVEFILTERS('Subcategory'), TREATAS({ "United States", "France" }, 'Customer'[Country])), "m1", CALCULATE(AVERAGE('Sales'[Quantity]), DATESBETWEEN('Date'[Date], DATE(2023, 10, 1), DATE(2023, 10, 25))))

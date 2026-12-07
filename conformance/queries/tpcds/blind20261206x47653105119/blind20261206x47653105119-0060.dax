@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 408464885 blind20261206x47653105119, number 60)
-EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('promotion'[p_promo_name], 'ship_mode'[sm_type], "m0", TOTALYTD(AVERAGE('catalog_sales'[cs_net_profit]), 'date_dim'[d_date]), "m1", COUNTROWS(UNION(VALUES('item'[i_class]), VALUES('item'[i_class])))), DATESYTD('date_dim'[d_date]))

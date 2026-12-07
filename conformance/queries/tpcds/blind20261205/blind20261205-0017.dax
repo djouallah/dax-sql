@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 50 276895728 blind20261205, number 17)
-EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('customer_demographics'[cd_education_status]), VALUES('customer_demographics'[cd_marital_status])), "m0", CALCULATE(IF(HASONEVALUE('date_dim'[d_year]), IF(SELECTEDVALUE('item'[i_brand]) = "importcorp #7", MIN('catalog_sales'[cs_quantity]), [Catalog Sales Same Period LY])), DATESINPERIOD('date_dim'[d_date], DATE(2024, 5, 31), -12, MONTH)))

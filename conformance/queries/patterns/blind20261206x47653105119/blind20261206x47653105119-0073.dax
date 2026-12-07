@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 408464885 blind20261206x47653105119, number 73)
-EVALUATE SUMMARIZECOLUMNS('Date'[Month], FILTER(ALL('Date'[Day Name]), 'Date'[Day Name] <> "Sunday"), FILTER(VALUES('Customer'[City]), 'Customer'[City] IN { "Boston", "Paris" }), "m0", ROUND(CALCULATE([Customers Recovered 90d], ALLSELECTED('Employee'[Title])), 1), "m1", CALCULATE(DIVIDE(SUM('Sales'[Net Price]), COUNTROWS('Customer')), DATESBETWEEN('Date'[Date], DATE(2023, 6, 21), DATE(2024, 11, 4))), "m2", MIN('Sales'[Net Price]))

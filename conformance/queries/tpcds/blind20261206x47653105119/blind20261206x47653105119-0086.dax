@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 408464885 blind20261206x47653105119, number 86)
-EVALUATE TOPN(2, SUMMARIZECOLUMNS('item'[i_brand], "m0", RANKX(ALL('store'[s_store_name]), CALCULATE(CALCULATE(AVERAGE('catalog_sales'[cs_ext_sales_price]), DATESBETWEEN('date_dim'[d_date], DATE(2025, 3, 22), DATE(2025, 8, 14))), PARALLELPERIOD('date_dim'[d_date], -1, YEAR)))), [m0], DESC)

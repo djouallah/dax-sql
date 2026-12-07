@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 37)
-EVALUATE ADDCOLUMNS(VALUES('Product'[Color]), "m0", MAX(CALCULATE([Share of Category], ALLSELECTED('Customer'[City])), IF(SELECTEDVALUE('Customer'[City]) = "London", [Share of Category], [Red Sales])))

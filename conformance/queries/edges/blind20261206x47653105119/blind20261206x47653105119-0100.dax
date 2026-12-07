@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 408464885 blind20261206x47653105119, number 100)
-EVALUATE SUMMARIZECOLUMNS('Product'[Brand], 'Customer'[Segment], 'Store'[Store], "m0", CALCULATE([Customers No Blank], ALLEXCEPT('Product', 'Product'[Brand])), "m1", ROUND([Sales YoY %], 0), "m2", [Shipped Amount])

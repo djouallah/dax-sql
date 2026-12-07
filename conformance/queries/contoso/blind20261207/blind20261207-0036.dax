@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 36)
-EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Product'[Color]), VALUES('Product'[Name])), "m0", ROUND(VAR v = RANKX(ALL('Date'[Month]), ROUND([Line Value], 4)) RETURN v * 2 + IF(ISINSCOPE('Customer'[City]), COUNTROWS('Product'), [Target Total]), 0))

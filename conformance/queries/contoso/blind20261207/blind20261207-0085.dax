@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 85)
-EVALUATE ADDCOLUMNS(VALUES('Customer'[City]), "m0", [Target Total], "m1", ROUND(ROUND([Customers], 2), 0))

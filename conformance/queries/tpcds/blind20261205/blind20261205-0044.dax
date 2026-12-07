@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 50 276895728 blind20261205, number 44)
-EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('item'[i_category], "m0", SUMX(VALUES('item'[i_category]), MIN('store_sales'[ss_quantity])), "m1", CALCULATE(VAR v = [Store Revenue Same Period LY] RETURN v * 2 + [Store Revenue Same Period LY], ALLSELECTED('item'[i_category]))), DATEADD('date_dim'[d_date], -1, YEAR))

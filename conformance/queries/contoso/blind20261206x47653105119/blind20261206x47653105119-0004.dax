@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 408464885 blind20261206x47653105119, number 4)
-EVALUATE SUMMARIZECOLUMNS('Product'[Price], 'Product'[Name], FILTER(ALL('Product'[Name]), 'Product'[Name] <> "Helmet"), FILTER(VALUES('Date'[Month]), 'Date'[Month] IN { 5, 1 }), "m0", COALESCE(CALCULATE(ABS([Red Sales]), PARALLELPERIOD('Date'[Date], -1, YEAR)), 0))

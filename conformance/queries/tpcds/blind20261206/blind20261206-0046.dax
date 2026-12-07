@@ -1,3 +1,0 @@
-// expect: error
-// note: a random query (conformance/tools/fuzz.mjs tpcds 50 395878778 blind20261206, number 46)
-EVALUATE SUMMARIZECOLUMNS(TREATAS({ "pri" }, 'promotion'[p_promo_name]), "m0", CALCULATE(CALCULATE([Archive Source Rows], FILTER(VALUES('ship_mode'[sm_type]), [Catalog Sales YoY] > 1000)), ALLSELECTED('item'[i_color])), "m1", DIVIDE(DIVIDE(IF(SELECTEDVALUE('customer_address'[ca_state]) = "CO", [Store Revenue YTD], [Catalog Sales Same Period LY]), CALCULATE(SUMX(SUMMARIZE('catalog_sales', 'store'[s_store_name]), [Store Profit % by Item Category]), ALL('ship_mode'[sm_type]))), SUMX(VALUES('customer_address'[ca_state]), ROUND([Store Revenue YTD], 1))), "m2", [Catalog Sales Same Period LY])

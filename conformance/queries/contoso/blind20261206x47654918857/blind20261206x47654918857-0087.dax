@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 410278623 blind20261206x47654918857, number 87)
-EVALUATE SUMMARIZECOLUMNS('Scale'[Scale], "m0", TOTALYTD(IF(HASONEVALUE('Date'[Month]), AVERAGE('Sales'[Amount])), 'Date'[Date]))

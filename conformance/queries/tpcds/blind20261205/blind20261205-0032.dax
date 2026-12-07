@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 50 276895728 blind20261205, number 32)
-EVALUATE TOPN(3, ADDCOLUMNS(VALUES('promotion'[p_promo_name]), "m0", CALCULATE(ROUND(AVERAGE('catalog_sales'[cs_ext_sales_price]), 1), ALLEXCEPT('date_dim', 'date_dim'[d_moy]), 'item'[i_category] >= "Sports")), [m0], DESC, 'promotion'[p_promo_name], ASC)

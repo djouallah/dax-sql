@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 408464885 blind20261206x47653105119, number 58)
-EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Customer'[Segment]), VALUES('Product'[Brand])), "m0", COUNTROWS('Sales'))

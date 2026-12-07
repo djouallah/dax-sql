@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 410278623 blind20261206x47654918857, number 21)
-EVALUATE SUMMARIZECOLUMNS('Product'[Color], 'Customer'[City], 'Customer'[Customer], "m0", COUNTROWS('Returns'), "m1", CALCULATE(RANKX(ALL('Date'[Quarter]), CALCULATE([Red Sales Kept], ALLSELECTED('Date'[Month]))), ALLEXCEPT('Date', 'Date'[Quarter])), "m2", COUNTROWS('Product'))

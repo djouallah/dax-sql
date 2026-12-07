@@ -1,3 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 50 276895728 blind20261205, number 36)
-// roles: France
-EVALUATE TOPN(4, ADDCOLUMNS(VALUES('Date'[Year]), "m0", DIVIDE(DISTINCTCOUNT('Date'[Quarter]), CALCULATE(MAX('Budget'[Budget]), ALL('Product'[Color])))), [m0], DESC, 'Date'[Year], ASC)

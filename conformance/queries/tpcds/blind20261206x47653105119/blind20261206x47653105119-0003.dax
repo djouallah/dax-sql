@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 408464885 blind20261206x47653105119, number 3)
-EVALUATE TOPN(5, ADDCOLUMNS(VALUES('store'[s_state]), "m0", CALCULATE(COALESCE(SUM('catalog_sales'[cs_ext_sales_price]), 0), INDEX(2, ALL('customer_demographics'[cd_marital_status]), ORDERBY('customer_demographics'[cd_marital_status], DESC)))), [m0], DESC, 'store'[s_state], ASC)

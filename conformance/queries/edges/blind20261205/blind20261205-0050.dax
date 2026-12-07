@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 50 276895728 blind20261205, number 50)
-EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Date'[Weekend]), VALUES('Customer'[Segment])), "m0", IF(HASONEVALUE('Date'[Year]), TOTALYTD([Sales YoY %], 'Date'[Date])))

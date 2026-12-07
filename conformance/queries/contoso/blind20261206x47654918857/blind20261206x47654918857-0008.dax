@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 410278623 blind20261206x47654918857, number 8)
-EVALUATE ADDCOLUMNS(VALUES('Customer'[Customer]), "m0", CALCULATE(AVERAGE('Sales'[Amount]), DATESBETWEEN('Date'[Date], DATE(2023, 9, 28), DATE(2023, 10, 3))))

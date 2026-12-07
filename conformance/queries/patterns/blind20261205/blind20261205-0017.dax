@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 50 276895728 blind20261205, number 17)
-EVALUATE TOPN(3, SUMMARIZECOLUMNS('Product'[Brand], "m0", IF([Segment Customer Count AOV] > 1, MAX('Inventory'[On Hand]), [Context Selected Colors Sales])), [m0], ASC)

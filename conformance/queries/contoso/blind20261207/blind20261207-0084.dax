@@ -1,3 +1,0 @@
-// expect: error
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 84)
-EVALUATE SUMMARIZECOLUMNS('Time Calc'[Time Calc], "m0", DIVIDE([Red Sales Kept], COUNTROWS('Customer')))

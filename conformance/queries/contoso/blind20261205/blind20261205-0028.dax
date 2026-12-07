@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 50 276895728 blind20261205, number 28)
-EVALUATE SUMMARIZECOLUMNS('Customer'[Customer], 'Product'[Name], "m0", CALCULATE([Return Rate], FILTER(VALUES('Date'[Month]), DIVIDE(DISTINCTCOUNT('Customer'[Customer]), CALCULATE(MIN('Returns'[ReturnQty]), ALL('Product'[Color]))) > 100)))

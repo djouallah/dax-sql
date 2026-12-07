@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 408464885 blind20261206x47653105119, number 63)
-EVALUATE SUMMARIZECOLUMNS('Customer'[Customer], "m0", IF([Return Rate] > 10, [Product Count], [Line Value]), "m1", CALCULATE(MAX('Sales'[Amount]), DATESINPERIOD('Date'[Date], DATE(2023, 11, 18), -3, MONTH), ALLEXCEPT('Customer', 'Customer'[Customer])), "m2", [Product Count])

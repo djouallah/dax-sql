@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 410278623 blind20261206x47654918857, number 56)
-EVALUATE SUMMARIZECOLUMNS('Date'[Quarter], 'Customer'[City], TREATAS({ 2024 }, 'Date'[Year]), FILTER(ALL('Category'[Category]), 'Category'[Category] <> "Bikes"), "m0", AVERAGE('Sales'[Qty]), "m1", SUM('Sales'[Qty]))

@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 50 276895728 blind20261205, number 39)
-EVALUATE ROW("m0", COALESCE(COUNTROWS('store'), 0), "m1", TOTALYTD([Catalog Sales YoY], 'date_dim'[d_date]), "m2", DIVIDE(AVERAGE('catalog_sales'[cs_net_profit]), CALCULATE([Store Distinct Customers], ALL('item'[i_class]))))

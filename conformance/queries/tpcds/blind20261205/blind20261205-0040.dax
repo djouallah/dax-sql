@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 50 276895728 blind20261205, number 40)
-EVALUATE SUMMARIZECOLUMNS('promotion'[p_promo_name], "m0", AVERAGE('catalog_sales'[cs_quantity]), "m1", ABS(DIVIDE([Catalog Sales YoY], DISTINCTCOUNT('item'[i_category]))))

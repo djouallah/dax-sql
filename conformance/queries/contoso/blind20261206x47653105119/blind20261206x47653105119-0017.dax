@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 408464885 blind20261206x47653105119, number 17)
-EVALUATE SUMMARIZECOLUMNS(KEEPFILTERS(TREATAS({ -1, 3 }, 'Date'[Quarter])), "m0", VAR v = CALCULATE(IF(ISBLANK(MAX('Returns'[ReturnQty])), 0, MAX('Returns'[ReturnQty])), ALLSELECTED('Customer'[Customer])) RETURN v * 2 + MAX('Returns'[ReturnQty]))

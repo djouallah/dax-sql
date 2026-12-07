@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 100)
-EVALUATE SUMMARIZECOLUMNS('customer_demographics'[cd_marital_status], 'customer_address'[ca_state], "m0", MAX('catalog_sales'[cs_quantity]), "m1", DISTINCTCOUNT('item'[i_category]))

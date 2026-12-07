@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 71)
-EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('item'[i_current_price], 'date_dim'[d_moy], "m0", MIN('catalog_sales'[cs_net_profit])), ALLSELECTED('catalog_sales'))

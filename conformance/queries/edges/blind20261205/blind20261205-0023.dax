@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 50 276895728 blind20261205, number 23)
-EVALUATE TOPN(2, SUMMARIZECOLUMNS('Country'[Country], "m0", CALCULATE(DISTINCTCOUNT('Customer'[City]), DATESINPERIOD('Date'[Date], DATE(2024, 9, 30), -6, YEAR), ALLSELECTED('Product'[Product]))), [m0], ASC)

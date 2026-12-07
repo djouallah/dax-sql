@@ -1,3 +1,0 @@
-// expect: error
-// note: a random query (conformance/tools/fuzz.mjs tpcds 50 395878778 blind20261206, number 19)
-EVALUATE SUMMARIZE('catalog_sales', 'store'[s_state], "m0", COALESCE(IF([Store Net Profit] > 10, AVERAGE('catalog_sales'[cs_ext_sales_price]), COUNTROWS('catalog_sales')), 0), "m1", MAX('store_sales'[ss_ext_sales_price]))

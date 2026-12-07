@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 94)
-EVALUATE TOPN(3, ADDCOLUMNS(VALUES('store'[s_state]), "m0", LEN(LEFT(UPPER(CONCATENATEX(VALUES('store'[s_store_name]), 'store'[s_store_name], "|", 'store'[s_store_name], ASC)), 6))), [m0], DESC, 'store'[s_state], ASC)

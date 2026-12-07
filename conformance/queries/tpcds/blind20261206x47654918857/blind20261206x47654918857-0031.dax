@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 31)
-EVALUATE TOPN(4, SUMMARIZECOLUMNS('item'[i_category], "m0", CALCULATE(COUNTROWS(UNION(VALUES('store'[s_store_name]), VALUES('store'[s_store_name]))), ALLSELECTED('item'[i_current_price]))), [m0], DESC)

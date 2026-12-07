@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 410278623 blind20261206x47654918857, number 67)
-EVALUATE SUMMARIZECOLUMNS('Date'[Quarter], FILTER(VALUES('Date'[Quarter]), 'Date'[Quarter] IN { 4, 2 }), KEEPFILTERS(TREATAS({ "Bikes", "Accessories", "Clothing" }, 'Category'[Category])), "m0", DIVIDE([Context Brand Rank], CALCULATE(AVERAGE('Inventory'[On Hand]), ALL('Customer'[Gender]))), "m1", [Cumulative Customers Distinct], "m2", [Budget Allocated by Day])

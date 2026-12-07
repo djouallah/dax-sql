@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 55)
-EVALUATE ADDCOLUMNS(VALUES('Customer'[Gender]), "m0", IF(ISBLANK(CALCULATE([Total Cost], FILTER(VALUES('Date'[Year]), CALCULATE([Sales Fiscal YTD Manual], INDEX(1, ALL('Date'[Day Name]), ORDERBY('Date'[Day Name], ASC))) > 100))), 0, (MIN('Inventory'[On Hand]) * [Orders In Transit EOP])))

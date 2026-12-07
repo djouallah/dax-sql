@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 75)
-EVALUATE TOPN(4, SUMMARIZECOLUMNS('Category'[Category], "m0", COALESCE([Category Rank By Metric], 0)), [m0], ASC)

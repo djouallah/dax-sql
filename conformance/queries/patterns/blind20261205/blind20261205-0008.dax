@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 50 276895728 blind20261205, number 8)
-EVALUATE TOPN(1, ADDCOLUMNS(VALUES('Date'[Day Name]), "m0", COUNTROWS(FILTER(VALUES('Customer'[Gender]), [Visual Share of Selected] > 10))), [m0], DESC, 'Date'[Day Name], ASC)

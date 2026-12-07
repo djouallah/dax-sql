@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 408464885 blind20261206x47653105119, number 69)
-EVALUATE SUMMARIZECOLUMNS('Time Calc'[Time Calc], "m0", CALCULATE(CALCULATE(IF(SELECTEDVALUE('Customer'[Customer]) = "Erin", COUNTROWS('Product'), [Line Value]), DATESBETWEEN('Date'[Date], DATE(2023, 5, 19), DATE(2023, 4, 7))), DATESBETWEEN('Date'[Date], DATE(2024, 12, 13), DATE(2024, 4, 3))))

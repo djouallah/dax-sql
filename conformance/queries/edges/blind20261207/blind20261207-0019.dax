@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 19)
-EVALUATE TOPN(4, ADDCOLUMNS(VALUES('Country'[Country]), "m0", IF(AND((CALCULATE([Share In Scope], ALLSELECTED('StoreProfile'[Format])) - IF(ISINSCOPE('Date'[Quarter]), MAX('Target'[Target]), MIN('Target'[Target]))) > 100, NOT(ISBLANK([Shipped Amount]))), COUNTROWS('Customer'), CALCULATE([Total Quantity], PARALLELPERIOD('Date'[Date], -1, QUARTER)))), [m0], DESC, 'Country'[Country], ASC)

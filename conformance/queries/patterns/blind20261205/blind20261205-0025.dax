@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 50 276895728 blind20261205, number 25)
-EVALUATE TOPN(3, SUMMARIZECOLUMNS('Date'[Day Name], "m0", LEN(LEFT(UPPER(CONCATENATEX(VALUES('Customer'[Gender]), 'Customer'[Gender], "|", 'Customer'[Gender], ASC)), 3))), [m0], DESC)

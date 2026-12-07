@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 80)
-EVALUATE SUMMARIZE('catalog_sales', 'date_dim'[d_qoy], 'customer_demographics'[cd_marital_status], "m0", MAX(LEN(LEFT(UPPER(CONCATENATEX(VALUES('date_dim'[d_year]), 'date_dim'[d_year], "|", 'date_dim'[d_year], ASC)), 3)), [Store Revenue YoY]), "m1", LEN(CONCATENATEX(VALUES('item'[i_category]), 'item'[i_category], ",")))

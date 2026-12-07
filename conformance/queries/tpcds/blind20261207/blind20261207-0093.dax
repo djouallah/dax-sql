@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 93)
-EVALUATE SUMMARIZECOLUMNS('date_dim'[d_year], 'customer_address'[ca_state], "m0", RANKX(ALL('promotion'[p_promo_name]), ROUND(DISTINCTCOUNT('item'[i_category]), 4), , DESC, Dense))

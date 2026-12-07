@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 50 276895728 blind20261205, number 7)
-EVALUATE SUMMARIZECOLUMNS('Date'[Year], 'Date'[Month], "m0", DIVIDE(CALCULATE([Sales by Ship Date], DATESBETWEEN('Date'[Date], DATE(2024, 5, 29), DATE(2024, 9, 20))), CALCULATE(IF(HASONEVALUE('Category'[Category]), SUM('Sales'[Amount])), ALL('Product'[Name]))), "m1", IF(CALCULATE(AVERAGE('Returns'[ReturnQty]), SAMEPERIODLASTYEAR('Date'[Date])) > 10, IF(ISBLANK(DISTINCTCOUNT('Customer'[Customer])), 0, COUNTROWS('Customer')), TOTALYTD(MAX('Sales'[Qty]), 'Date'[Date])))

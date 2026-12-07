@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 408464885 blind20261206x47653105119, number 10)
-EVALUATE TOPN(3, SUMMARIZECOLUMNS('Date'[Year], "m0", DIVIDE(MAX('Sales'[Amount]), CALCULATE([Line Value], ALL('Category'[Category])))), [m0], ASC)

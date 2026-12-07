@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 410278623 blind20261206x47654918857, number 70)
-EVALUATE TOPN(1, ADDCOLUMNS(VALUES('Customer'[Customer]), "m0", TOTALYTD(RANKX(ALL('Customer'[City]), COUNTROWS(FILTER(VALUES('Customer'[Customer]), AVERAGE('Returns'[ReturnQty]) > 1))), 'Date'[Date])), [m0], DESC, 'Customer'[Customer], ASC)

@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 78)
-EVALUATE SUMMARIZE('store_sales', 'date_dim'[d_year], 'item'[i_brand], "m0", IF(HASONEVALUE('item'[i_class]), CALCULATE([Store Profit % by Item Category], DATESBETWEEN('date_dim'[d_date], DATE(2025, 7, 15), DATE(2026, 11, 12)))))

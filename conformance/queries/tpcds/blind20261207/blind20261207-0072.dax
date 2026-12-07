@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 72)
-EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('customer_demographics'[cd_education_status]), VALUES('date_dim'[d_moy])), "m0", IF(CALCULATE([Store Revenue], INDEX(-1, ALL('item'[i_class]), ORDERBY('item'[i_class], DESC))) > 100, SUMX(SUMMARIZE('store_sales', 'customer_demographics'[cd_marital_status]), DISTINCTCOUNT('item'[i_color])), [Catalog Revenue]))

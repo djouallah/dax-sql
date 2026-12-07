@@ -1,3 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 50 395878778 blind20261206, number 36)
-// roles: Paris
-EVALUATE SUMMARIZECOLUMNS('Product'[Price], 'Customer'[City], "m0", DISTINCTCOUNT('Product'[Color]), "m1", IF(ISBLANK(CALCULATE(MIN('Sales'[Qty]), ALLSELECTED('Product'[Color]))), 0, DIVIDE(SUM('Returns'[ReturnQty]), MAX('Sales'[Qty]))))

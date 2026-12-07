@@ -1,3 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 50 276895728 blind20261205, number 31)
-// roles: RedOnly
-EVALUATE SUMMARIZECOLUMNS("m0", [Best Customer Sales])

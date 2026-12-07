@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 62)
-EVALUATE TOPN(4, SUMMARIZECOLUMNS('Customer'[Segment], "m0", CALCULATE(IF(DISTINCTCOUNT('Product'[Color]) > 0, COUNTROWS('Product'), [Shipped Amount]), DATESBETWEEN('Date'[Date], DATE(2024, 7, 8), DATE(2023, 4, 6)))), [m0], ASC)

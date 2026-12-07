@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 2)
-EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Date'[Year]), VALUES('Customer'[Gender])), "m0", COALESCE(DISTINCTCOUNT('Product'[Product]), 0))

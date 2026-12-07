@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 59)
-EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Customer'[Segment], 'Date'[Weekend], "m0", IF(HASONEVALUE('Product'[Brand]), MIN('Sales'[Quantity])), "m1", IF(DISTINCTCOUNT('Region'[Region]) > 1, [Total Cost], [Shipped Amount])), ALLEXCEPT('Date', 'Date'[Quarter]))

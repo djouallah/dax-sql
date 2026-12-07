@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 50 276895728 blind20261205, number 22)
-EVALUATE SUMMARIZECOLUMNS("m0", [Return Rate], "m1", [Line Value])

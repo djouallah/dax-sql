@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 94)
-EVALUATE SUMMARIZE('catalog_sales', 'date_dim'[d_year], 'promotion'[p_promo_name], "m0", CALCULATE(CALCULATE(CALCULATE(SUM('store_sales'[ss_net_profit]), FILTER(ALL('promotion'[p_promo_name]), 'promotion'[p_promo_name] <> "pri"), KEEPFILTERS('customer_address'[ca_state] = "GA")), DATESBETWEEN('date_dim'[d_date], DATE(2024, 12, 12), DATE(2026, 10, 6))), DATESINPERIOD('date_dim'[d_date], DATE(2026, 2, 9), -12, MONTH)))

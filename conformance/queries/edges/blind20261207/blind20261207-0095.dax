@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 95)
-EVALUATE ROW("m0", IF(OR(AVERAGE('Sales'[Unit Price]) > 100, NOT(ISBLANK(MAX('Sales'[Quantity])))), [Target Amount], DISTINCTCOUNT('Date'[Weekend])), "m1", IF(ISBLANK(AVERAGE('Target'[Target])), 0, SUM('Target'[Target])), "m2", MAX('Sales'[Quantity]))

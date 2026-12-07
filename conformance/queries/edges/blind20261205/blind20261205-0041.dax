@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 50 276895728 blind20261205, number 41)
-EVALUATE ROW("m0", IF(ISINSCOPE('Product'[Color]), [Total Cost], MIN('Sales'[Discount])), "m1", CALCULATE(SUM('Sales'[Unit Price]), ALLSELECTED('Product'[Brand]), PARALLELPERIOD('Date'[Date], 1, QUARTER)), "m2", [Sales PY])

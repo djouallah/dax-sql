@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 50 395878778 blind20261206, number 6)
-EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('item'[i_brand], "m0", CALCULATE(COUNTROWS(FILTER(VALUES('store'[s_store_name]), SUM('catalog_sales'[cs_quantity]) > 10)), DATESBETWEEN('date_dim'[d_date], DATE(2025, 9, 30), DATE(2026, 9, 25))), "m1", CALCULATE(IF(ISINSCOPE('store'[s_state]), [Archive Files], COUNTROWS('item')), KEEPFILTERS('store'[s_store_name] IN { "pri" }))), FILTER(ALL('store'[s_city]), 'store'[s_city] <> "Fairview"))

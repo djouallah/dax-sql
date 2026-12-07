@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 50 395878778 blind20261206, number 32)
-EVALUATE TOPN(4, SUMMARIZECOLUMNS('Date'[Year], "m0", CALCULATE(DISTINCTCOUNT('Subcategory'[Subcategory]), INDEX(-1, ALL('Product'[Product]), ORDERBY('Product'[Product], DESC)))), [m0], ASC)

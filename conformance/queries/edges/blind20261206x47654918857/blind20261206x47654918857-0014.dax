@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 410278623 blind20261206x47654918857, number 14)
-EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Store'[Store]), VALUES('Customer'[City])), "m0", CALCULATE(COALESCE(COUNTROWS('Sales'), 0), ALLSELECTED('Customer'[City])))

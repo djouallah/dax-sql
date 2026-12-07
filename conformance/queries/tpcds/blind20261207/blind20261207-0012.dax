@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 12)
-EVALUATE SUMMARIZE('catalog_sales', 'date_dim'[d_moy], 'promotion'[p_promo_name], "m0", CALCULATE(IF(ISBLANK(DIVIDE([Catalog Sales Quantity], CALCULATE([Catalog Revenue], ALL('promotion'[p_promo_name])))), 0, ABS([Catalog Net Profit])), ALLSELECTED('ship_mode'[sm_type])), "m1", IF(HASONEVALUE('store'[s_state]), VAR v = [Store Distinct Customers] RETURN v * 2 + IF(SELECTEDVALUE('promotion'[p_promo_name]) = "eing", AVERAGE('catalog_sales'[cs_net_profit]), [Catalog Net Profit])))

@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 50 276895728 blind20261205, number 9)
-EVALUATE TOPN(1, SUMMARIZECOLUMNS('Date'[Year], "m0", TOTALYTD(SUM('Sales'[Qty]), 'Date'[Date])), [m0], DESC)

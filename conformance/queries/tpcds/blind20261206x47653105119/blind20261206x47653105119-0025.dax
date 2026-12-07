@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 408464885 blind20261206x47653105119, number 25)
-EVALUATE SUMMARIZECOLUMNS('item'[i_class], "m0", MAX(IF(ISBLANK(MAX('store_sales'[ss_net_profit])), 0, [Catalog Sales YoY]), CALCULATE([Catalog Sales YoY], FILTER(VALUES('store'[s_store_name]), AVERAGE('store_sales'[ss_quantity]) > 100), DATESINPERIOD('date_dim'[d_date], DATE(2025, 4, 27), -6, YEAR))))

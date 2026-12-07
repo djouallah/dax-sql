@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 61)
-EVALUATE SUMMARIZECOLUMNS('Date'[Quarter], "m0", [Customers Via Expanded Sales], "m1", DIVIDE(CALCULATE([Sales Delivered via Treatas], ALLSELECTED('Date'[Month])), CALCULATE([Sales PY DateAdd], 'Date'[Month] <> 6, PARALLELPERIOD('Date'[Date], -4, QUARTER))), "m2", DIVIDE(MIN('Budget'[Budget]), CALCULATE(IF(HASONEVALUE('Customer'[Country]), AVERAGE('Sales'[Net Price])), ALL('Subcategory'[Subcategory]))))

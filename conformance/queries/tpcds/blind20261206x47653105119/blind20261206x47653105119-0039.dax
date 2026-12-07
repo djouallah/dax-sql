@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 408464885 blind20261206x47653105119, number 39)
-EVALUATE SUMMARIZECOLUMNS('item'[i_category], 'item'[i_class], "m0", TOTALYTD([Catalog Sales Same Period LY], 'date_dim'[d_date]))

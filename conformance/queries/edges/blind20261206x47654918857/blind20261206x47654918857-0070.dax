@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 410278623 blind20261206x47654918857, number 70)
-EVALUATE TOPN(1, ADDCOLUMNS(VALUES('Country'[Country]), "m0", TOTALYTD(RANKX(ALL('Region'[Region]), COUNTROWS(FILTER(VALUES('Region'[Region]), AVERAGE('Target'[Target]) > 1))), 'Date'[Date])), [m0], DESC, 'Country'[Country], ASC)

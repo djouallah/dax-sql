@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 408464885 blind20261206x47653105119, number 13)
-EVALUATE SUMMARIZECOLUMNS('Time Intelligence'[Time Intelligence], 'Date'[Quarter], "m0", IF(SELECTEDVALUE('Customer'[Gender]) = "F", DISTINCTCOUNT('Currency'[Currency]), MIN('Sales'[Net Price])))

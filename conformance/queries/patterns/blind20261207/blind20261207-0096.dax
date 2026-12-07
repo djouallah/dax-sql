@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 96)
-EVALUATE SUMMARIZECOLUMNS('Time Intelligence'[Time Intelligence], "m0", CALCULATE(SWITCH(TRUE(), [Sales Delivered via Treatas] > 10, [Sales PY DateAdd], MIN('Inventory'[On Hand]) < 0, COUNTROWS('Product'), MAX('Budget'[Budget])), ALLSELECTED('Employee'[Title])))

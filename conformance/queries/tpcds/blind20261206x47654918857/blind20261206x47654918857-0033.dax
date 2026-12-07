@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 33)
-EVALUATE SUMMARIZECOLUMNS(FILTER(ALL('store'[s_city]), 'store'[s_city] <> "Fairview"), KEEPFILTERS(TREATAS({ "able" }, 'store'[s_store_name])), "m0", DISTINCTCOUNT('ship_mode'[sm_type]))

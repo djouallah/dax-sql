@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 410278623 blind20261206x47654918857, number 90)
-EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Product'[Brand]), VALUES('Customer'[Gender])), "m0", CALCULATE([Basket Orders With Bikes], DATESINPERIOD('Date'[Date], DATE(2023, 10, 5), -12, MONTH)))

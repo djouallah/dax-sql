@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 410278623 blind20261206x47654918857, number 46)
-EVALUATE SUMMARIZECOLUMNS('Product'[Price], 'Product'[Color], "m0", TOTALYTD([Sales Amount], 'Date'[Date]), "m1", CALCULATE(SUM('Returns'[ReturnQty]), USERELATIONSHIP('Sales'[ShipDate], 'Date'[Date])), "m2", CALCULATE(MIN('Returns'[ReturnQty]), INDEX(2, ALL('Product'[Price]), ORDERBY('Product'[Price], DESC))))

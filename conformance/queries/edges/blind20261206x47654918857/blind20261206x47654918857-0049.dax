@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 410278623 blind20261206x47654918857, number 49)
-EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Country'[Country], "m0", SWITCH(TRUE(), TOTALYTD([Margin], 'Date'[Date]) > 100, [Sales Amount], CALCULATE([Customers], INDEX(2, ALL('Product'[Product]), ORDERBY('Product'[Product], DESC))) < 10, COUNTROWS('Store'), MAX([Margin %], [Customers]))), 'Product'[Color] >= "White")

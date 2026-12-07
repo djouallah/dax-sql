@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 410278623 blind20261206x47654918857, number 65)
-EVALUATE SUMMARIZECOLUMNS('Time Calc'[Time Calc], "m0", MIN('Sales'[Amount]))

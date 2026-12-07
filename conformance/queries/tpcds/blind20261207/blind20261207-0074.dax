@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 74)
-EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('store'[s_city]), VALUES('ship_mode'[sm_type])), "m0", IF(CALCULATE(SUM('store_sales'[ss_quantity]), PARALLELPERIOD('date_dim'[d_date], -1, QUARTER)) > 1000, MAXX(VALUES('date_dim'[d_year]), [Catalog Sales Same Period LY]), TOTALYTD([Archive Source Rows], 'date_dim'[d_date])))

@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 408464885 blind20261206x47653105119, number 93)
-EVALUATE SUMMARIZECOLUMNS('item'[i_color], 'date_dim'[d_qoy], "m0", MAX([Archive Files], MIN('store_sales'[ss_ext_sales_price])))

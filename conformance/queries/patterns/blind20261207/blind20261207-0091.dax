@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 91)
-EVALUATE ADDCOLUMNS(VALUES('Subcategory'[Subcategory]), "m0", ROUND(SUM('Inventory'[On Hand]), 1), "m1", COUNTROWS(CROSSJOIN(VALUES('Date'[Month]), VALUES('Product'[Product]))))

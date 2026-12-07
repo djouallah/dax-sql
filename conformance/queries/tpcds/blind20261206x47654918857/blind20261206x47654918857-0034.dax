@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 34)
-EVALUATE ROW("m0", [Catalog Revenue], "m1", COUNTROWS(UNION(VALUES('customer_address'[ca_state]), VALUES('customer_address'[ca_state]))), "m2", COUNTROWS(FILTER(VALUES('store'[s_store_name]), SUM('catalog_sales'[cs_net_profit]) > 100)))

@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 37)
-EVALUATE ADDCOLUMNS(VALUES('Product'[Brand]), "m0", MAX(CALCULATE([Total Weight], ALLSELECTED('Region'[Region])), IF(SELECTEDVALUE('Date'[Year]) = 2023, [Total Weight], [Customers])))

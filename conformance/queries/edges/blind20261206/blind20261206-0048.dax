@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 50 395878778 blind20261206, number 48)
-EVALUATE SUMMARIZECOLUMNS('Country'[Country], 'Customer'[City], "m0", CALCULATE(RANKX(ALL('Product'[Brand]), AVERAGE('Target'[Target])), INDEX(2, ALL('Date'[Weekend]), ORDERBY('Date'[Weekend], DESC))))

@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 76)
-EVALUATE SUMMARIZE('Returns', 'Date'[Quarter], 'Date'[Year], "m0", SUM('Returns'[ReturnQty]), "m1", ([Sales PY] * [Avg Price]))

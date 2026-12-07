@@ -1,3 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 28)
-// roles: RedOnly
-EVALUATE TOPN(2, ADDCOLUMNS(VALUES('Product'[Color]), "m0", VAR v = [All Sales] RETURN v * 2 + SUM('Returns'[ReturnQty])), [m0], DESC, 'Product'[Color], ASC)

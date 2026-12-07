@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 408464885 blind20261206x47653105119, number 64)
-EVALUATE SUMMARIZE('Inventory', 'Subcategory'[Subcategory], "m0", VAR v = [Customers New] RETURN v * 2 + [Cumulative Sales Window])

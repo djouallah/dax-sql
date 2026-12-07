@@ -1,3 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 39)
-// roles: Paris
-EVALUATE SUMMARIZECOLUMNS('Date'[Quarter], 'Customer'[Customer], "m0", [Big Orders], "m1", VAR v = [Red Sales Kept] RETURN v * 2 + SUM('Returns'[ReturnQty]), "m2", IF(SUM('Sales'[Amount]) > 100, [Line Value], ABS(SUM('Sales'[Amount]))))

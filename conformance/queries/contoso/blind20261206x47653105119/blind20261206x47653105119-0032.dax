@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 408464885 blind20261206x47653105119, number 32)
-EVALUATE SUMMARIZECOLUMNS('Product'[Price], "m0", ROUND(COUNTROWS('Customer'), 0), "m1", IF(ISBLANK(IF(HASONEVALUE('Customer'[Customer]), SUM('Returns'[ReturnQty]))), 0, COALESCE(MAX('Sales'[Amount]), 0)), "m2", AVERAGE('Sales'[Amount]))

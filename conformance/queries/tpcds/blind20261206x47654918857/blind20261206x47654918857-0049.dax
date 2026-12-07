@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 49)
-EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('customer_address'[ca_state], "m0", VAR v = MIN('store_sales'[ss_net_profit]) RETURN v * 2 + MIN('catalog_sales'[cs_ext_sales_price])), USERELATIONSHIP('catalog_sales'[cs_ship_addr_sk], 'customer_address'[ca_address_sk]))

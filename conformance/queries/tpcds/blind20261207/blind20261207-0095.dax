@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 95)
-EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('store'[s_store_name], "m0", MAX(RANKX(ALL('date_dim'[d_qoy]), ROUND([Catalog Revenue], 4), , DESC, Dense), IF([Store Revenue] > 100, AVERAGE('catalog_sales'[cs_ext_sales_price]), COUNTROWS('store_sales'))), "m1", COUNTROWS(GENERATE(VALUES('store'[s_city]), TOPN(1, VALUES('store'[s_state]), MAX('store_sales'[ss_net_profit]))))), ALLSELECTED('store_sales'))

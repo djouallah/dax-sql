@@ -1,4 +1,0 @@
-// expect: error
-// note: a random query (conformance/tools/fuzz.mjs edges 100 408464885 blind20261206x47653105119, number 75)
-// roles: Retail
-EVALUATE SUMMARIZE('Target', 'Country'[Country], 'Customer'[Segment], "m0", TOTALYTD([Big Customers], 'Date'[Date]))

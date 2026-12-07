@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 18)
-EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('promotion'[p_promo_name], 'customer_demographics'[cd_education_status], "m0", IF(HASONEVALUE('customer_address'[ca_state]), IF(HASONEVALUE('date_dim'[d_moy]), SWITCH(TRUE(), COUNTROWS('item') > 1000, [Catalog Sales Same Period LY], MAX('catalog_sales'[cs_ext_sales_price]) < 100, SUM('store_sales'[ss_net_profit]), [Catalog Revenue]))), "m1", COUNTROWS('store')), KEEPFILTERS('customer_address'[ca_state] IN { "TX" }))

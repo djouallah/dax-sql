@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 14)
-EVALUATE TOPN(3, ADDCOLUMNS(VALUES('item'[i_category]), "m0", TOTALYTD([Store Revenue YoY], 'date_dim'[d_date])), [m0], DESC, 'item'[i_category], ASC)

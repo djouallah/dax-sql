@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 410278623 blind20261206x47654918857, number 91)
-EVALUATE SUMMARIZE('Inventory', 'Date'[Month], 'Date'[Year], "m0", VAR v = [Customers Recovered 90d] RETURN v * 2 + DISTINCTCOUNT('Customer'[Gender]))

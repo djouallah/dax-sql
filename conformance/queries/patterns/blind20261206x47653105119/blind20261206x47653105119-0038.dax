@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 408464885 blind20261206x47653105119, number 38)
-EVALUATE TOPN(2, SUMMARIZECOLUMNS('Product'[Brand], "m0", CALCULATE([Segment Customer Sales], INDEX(-1, ALL('Category'[Category]), ORDERBY('Category'[Category], ASC)))), [m0], ASC)

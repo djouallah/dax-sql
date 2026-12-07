@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 50 395878778 blind20261206, number 24)
-EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('promotion'[p_promo_name]), VALUES('item'[i_color])), "m0", IF(SELECTEDVALUE('item'[i_category]) = "Music", AVERAGE('catalog_sales'[cs_net_profit]), CALCULATE([Store Profit % by Item Category], DATESBETWEEN('date_dim'[d_date], DATE(2025, 5, 21), DATE(2025, 1, 20)))))

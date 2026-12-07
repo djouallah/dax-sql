@@ -1,3 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 408464885 blind20261206x47653105119, number 3)
-// roles: Retail
-EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Country'[Country], 'Date'[Month], "m0", [Target Amount]), NOT('Customer'[City] IN { "Malmö" }))

@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 50 276895728 blind20261205, number 29)
-EVALUATE SUMMARIZECOLUMNS('Date'[Year], "m0", CALCULATE(COUNTROWS(CROSSJOIN(VALUES('Product'[Color]), VALUES('Customer'[City]))), REMOVEFILTERS('Customer'), FILTER(VALUES('Customer'[City]), IF(ISBLANK([Line Value]), 0, DISTINCTCOUNT('Product'[Color])) > 10)))

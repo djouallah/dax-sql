@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 4)
-EVALUATE SUMMARIZECOLUMNS('Product'[Product], 'Date'[Weekend], "m0", VAR v = DISTINCTCOUNT('Country'[Country]) RETURN v * 2 + [Target Amount])

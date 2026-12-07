@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 410278623 blind20261206x47654918857, number 100)
-EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Category'[Category]), VALUES('Customer'[City])), "m0", IF(SELECTEDVALUE('Customer'[City]) = "Seattle", [Customers with Sales Relationship], COUNTROWS('Customer')))

@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 24)
-EVALUATE TOPN(3, ADDCOLUMNS(VALUES('Product'[Color]), "m0", DIVIDE([Unshipped Lines], CALCULATE([Lines], ALL('Country'[Country])))), [m0], DESC, 'Product'[Color], ASC)

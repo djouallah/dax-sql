@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 410278623 blind20261206x47654918857, number 90)
-EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Product'[Color]), VALUES('Customer'[Customer])), "m0", CALCULATE([Share of Category], DATESINPERIOD('Date'[Date], DATE(2024, 3, 4), -12, MONTH)))

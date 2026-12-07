@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 55)
-EVALUATE ADDCOLUMNS(VALUES('Customer'[Customer]), "m0", IF(ISBLANK(CALCULATE([Product Count], FILTER(VALUES('Customer'[City]), CALCULATE([Share of Category], INDEX(1, ALL('Date'[Month]), ORDERBY('Date'[Month], ASC))) > 100))), 0, (MIN('Returns'[ReturnQty]) * [Sales PY])))

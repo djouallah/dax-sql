@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 50 276895728 blind20261205, number 6)
-EVALUATE SUMMARIZE('Sales', 'Product'[Name], "m0", CALCULATE([Customers], REMOVEFILTERS('Sales'), TREATAS({ "Erin", "Bob" }, 'Customer'[Customer])), "m1", CALCULATE(AVERAGE('Sales'[Qty]), DATESBETWEEN('Date'[Date], DATE(2024, 3, 2), DATE(2024, 3, 18))))

@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 49)
-EVALUATE SUMMARIZECOLUMNS('item'[i_category], "m0", COALESCE((IF([Store Net Profit] > 0, MAX('store_sales'[ss_net_profit]), MAX('catalog_sales'[cs_ext_sales_price])) + IF(ISINSCOPE('date_dim'[d_year]), DISTINCTCOUNT('store'[s_state]), [Store Distinct Customers])), 0))

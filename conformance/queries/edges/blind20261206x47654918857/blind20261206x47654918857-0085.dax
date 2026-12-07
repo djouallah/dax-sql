@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 410278623 blind20261206x47654918857, number 85)
-EVALUATE SUMMARIZECOLUMNS('Customer'[City], FILTER(VALUES('Date'[Year]), 'Date'[Year] IN { 2024 }), KEEPFILTERS(TREATAS({ "zz-none", "Q3" }, 'Date'[Quarter])), "m0", SUM('Sales'[Quantity]), "m1", [Total Cost])

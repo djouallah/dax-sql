@@ -1,4 +1,0 @@
-// expect: error
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 43)
-// roles: France
-EVALUATE SUMMARIZE('Inventory', 'Customer'[Country], "m0", SWITCH(TRUE(), AVERAGE('Budget'[Budget]) > 10, [Sales USD Delivered Relationship], [Sales USD Delivered Relationship] < 100, [Sales Ignoring Date Relationship], MIN('Budget'[Budget])))

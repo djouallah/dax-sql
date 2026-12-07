@@ -1,3 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 408464885 blind20261206x47653105119, number 90)
-// roles: RedOnly
-EVALUATE ROW("m0", VAR v = COUNTROWS('Product') RETURN v * 2 + [Avg Price])

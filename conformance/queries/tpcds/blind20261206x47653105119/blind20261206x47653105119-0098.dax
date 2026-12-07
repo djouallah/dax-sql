@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 408464885 blind20261206x47653105119, number 98)
-EVALUATE ADDCOLUMNS(VALUES('item'[i_color]), "m0", [Store Revenue YoY], "m1", [Catalog Sales YoY])

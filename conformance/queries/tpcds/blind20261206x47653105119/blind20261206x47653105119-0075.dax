@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 408464885 blind20261206x47653105119, number 75)
-EVALUATE SUMMARIZECOLUMNS('ship_mode'[sm_type], 'store'[s_state], 'store'[s_city], "m0", MAX('catalog_sales'[cs_net_profit]))

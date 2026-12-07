@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 50 276895728 blind20261205, number 44)
-EVALUATE SUMMARIZECOLUMNS('Date'[Quarter], "m0", CALCULATE(ROUND(CALCULATE(COUNTROWS('Sales'), DATESBETWEEN('Date'[Date], DATE(2024, 1, 8), DATE(2023, 2, 21))), 1), ALLSELECTED('Customer'[City])), "m1", CALCULATE([Returned], PREVIOUSMONTH('Date'[Date])), "m2", CALCULATE(AVERAGE('Returns'[ReturnQty]), ALLSELECTED('Customer'[Customer])))

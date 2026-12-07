@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 4)
-EVALUATE SUMMARIZECOLUMNS('item'[i_color], "m0", IF(MIN('store_sales'[ss_net_profit]) > 0, MAX(CALCULATE([Store Net Profit], 'promotion'[p_promo_name] <> "eing", PARALLELPERIOD('date_dim'[d_date], -1, MONTH)), IF(HASONEVALUE('item'[i_category]), [Store Revenue])), COALESCE(MINX(VALUES('item'[i_current_price]), [Store Revenue]), 0)))

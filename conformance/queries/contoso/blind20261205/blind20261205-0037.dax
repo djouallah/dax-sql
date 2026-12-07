@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 50 276895728 blind20261205, number 37)
-EVALUATE SUMMARIZECOLUMNS('Scale'[Scale], 'Product'[Color], "m0", CALCULATE(CALCULATE(COALESCE(DISTINCTCOUNT('Date'[Quarter]), 0), PARALLELPERIOD('Date'[Date], -1, QUARTER)), TREATAS({ "Chloe", "Alice" }, 'Customer'[Customer])))

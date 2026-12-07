@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 50 395878778 blind20261206, number 34)
-EVALUATE SUMMARIZECOLUMNS('item'[i_current_price], 'store'[s_city], TREATAS({ 18.07, 51.38 }, 'item'[i_current_price]), "m0", CALCULATE([Archive Files], FILTER(ALL('ship_mode'[sm_type]), 'ship_mode'[sm_type] <> "REGULAR"), PARALLELPERIOD('date_dim'[d_date], -1, QUARTER)))

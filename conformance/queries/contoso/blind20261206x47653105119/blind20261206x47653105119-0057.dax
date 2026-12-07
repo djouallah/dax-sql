@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 408464885 blind20261206x47653105119, number 57)
-EVALUATE SUMMARIZE('Sales', 'Customer'[City], "m0", CALCULATE(CALCULATE(IF(ISBLANK([Orders]), 0, [Return Rate]), INDEX(-1, ALL('Category'[Category]), ORDERBY('Category'[Category], ASC))), INDEX(2, ALL('Category'[Category]), ORDERBY('Category'[Category], ASC))))

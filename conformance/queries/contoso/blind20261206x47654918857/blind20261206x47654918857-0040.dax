@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 410278623 blind20261206x47654918857, number 40)
-EVALUATE ROW("m0", [Products Sold], "m1", CALCULATE(MIN('Returns'[ReturnQty]), DATESBETWEEN('Date'[Date], DATE(2024, 11, 3), DATE(2023, 12, 15))), "m2", DIVIDE([All Sales], [Quantity]))

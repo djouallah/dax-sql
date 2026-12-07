@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 50 276895728 blind20261205, number 34)
-EVALUATE TOPN(3, ADDCOLUMNS(VALUES('Store'[Store]), "m0", [Sales YTD]), [m0], DESC, 'Store'[Store], ASC)

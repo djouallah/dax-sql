@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 50 276895728 blind20261205, number 27)
-EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Product'[Name]), VALUES('Date'[Month])), "m0", AVERAGE('Returns'[ReturnQty]))

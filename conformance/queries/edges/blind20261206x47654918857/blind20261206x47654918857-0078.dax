@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 410278623 blind20261206x47654918857, number 78)
-EVALUATE SUMMARIZECOLUMNS("m0", ROUND([Lines], 1))

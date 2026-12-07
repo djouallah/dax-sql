@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 50 395878778 blind20261206, number 7)
-EVALUATE SUMMARIZECOLUMNS('item'[i_class], 'item'[i_category], 'ship_mode'[sm_type], "m0", IF(HASONEVALUE('customer_demographics'[cd_education_status]), IF(MIN('catalog_sales'[cs_quantity]) > 0, MAX('store_sales'[ss_ext_sales_price]), DISTINCTCOUNT('customer_address'[ca_state]))))

@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 30)
-EVALUATE SUMMARIZECOLUMNS(TREATAS({ "S" }, 'customer_demographics'[cd_marital_status]), "m0", SWITCH(TRUE(), MAX('store_sales'[ss_ext_sales_price]) > 0, [Catalog Sales YoY], MIN('catalog_sales'[cs_net_profit]) < 10, AVERAGE('catalog_sales'[cs_ext_sales_price]), COUNTROWS('item')))

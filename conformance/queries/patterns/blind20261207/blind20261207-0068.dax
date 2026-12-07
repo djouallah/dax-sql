@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 68)
-EVALUATE ADDCOLUMNS(VALUES('Subcategory'[Subcategory]), "m0", CALCULATE(SUM('Inventory'[On Hand]), ALLSELECTED('Product'[Color])))

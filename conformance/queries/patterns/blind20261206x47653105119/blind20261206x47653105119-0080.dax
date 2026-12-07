@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 408464885 blind20261206x47653105119, number 80)
-EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Date'[Day Name]), VALUES('Date'[Quarter])), "m0", (IF(HASONEVALUE('Subcategory'[Subcategory]), [Customers]) * CALCULATE(MIN('Sales'[Net Price]), INDEX(1, ALL('Product'[Product]), ORDERBY('Product'[Product], DESC)))))

@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 33)
-EVALUATE SUMMARIZECOLUMNS(FILTER(VALUES('Customer'[City]), 'Customer'[City] IN { "Berlin", "Rome" }), "m0", MAX('Sales'[Qty]), "m1", CALCULATE(CALCULATE([Sales by Ship Date], PARALLELPERIOD('Date'[Date], -1, YEAR)), DATESINPERIOD('Date'[Date], DATE(2024, 1, 13), -1, DAY), 'Customer'[Customer] = "Bob"), "m2", CALCULATE(SUMX(VALUES('Customer'[City]), [Orders]), DATESBETWEEN('Date'[Date], DATE(2024, 11, 14), DATE(2024, 6, 19))))

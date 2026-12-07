@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 408464885 blind20261206x47653105119, number 87)
-EVALUATE SUMMARIZECOLUMNS('customer_demographics'[cd_education_status], "m0", COUNTROWS(FILTER(VALUES('customer_demographics'[cd_marital_status]), [Store Profit % by Item Category] > 10)))

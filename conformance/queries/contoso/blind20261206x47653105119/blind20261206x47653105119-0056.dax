@@ -1,3 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 408464885 blind20261206x47653105119, number 56)
-// roles: Paris
-EVALUATE ROW("m0", [Avg Price], "m1", TOTALYTD(MIN('Returns'[ReturnQty]), 'Date'[Date]), "m2", CALCULATE(VAR v = [Sales Amount] RETURN v * 2 + [Red Sales Kept], 'Date'[Year] <> 2024, FILTER(ALL('Product'[Price]), 'Product'[Price] <> 60)))

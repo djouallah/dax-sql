@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 56)
-EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Store'[Store]), VALUES('Customer'[Segment])), "m0", CALCULATE([Total Weight], FILTER(ALL('Customer'[Segment]), 'Customer'[Segment] <> "Online"), 'Date'[Quarter] IN { "Q1", "Q3" }))

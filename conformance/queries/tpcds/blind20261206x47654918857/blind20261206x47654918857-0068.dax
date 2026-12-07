@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 68)
-EVALUATE TOPN(4, SUMMARIZECOLUMNS('customer_address'[ca_state], "m0", IF(ISINSCOPE('item'[i_current_price]), CALCULATE(SUM('store_sales'[ss_quantity]), 'item'[i_class] = "pants", USERELATIONSHIP('catalog_sales'[cs_ship_addr_sk], 'customer_address'[ca_address_sk])), CALCULATE(COUNTROWS('store_sales'), DATESBETWEEN('date_dim'[d_date], DATE(2026, 3, 2), DATE(2026, 1, 3))))), [m0], ASC)

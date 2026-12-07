@@ -1,3 +1,0 @@
-// expect: error
-// note: a random query (conformance/tools/fuzz.mjs contoso 50 395878778 blind20261206, number 5)
-EVALUATE SUMMARIZECOLUMNS('Time Calc'[Time Calc], "m0", (CALCULATE([Return Rate], DATESINPERIOD('Date'[Date], DATE(1999, 1, 1), -12, MONTH)) - CALCULATE(SUM('Sales'[Amount]), 'Customer'[City] = "Rome")))

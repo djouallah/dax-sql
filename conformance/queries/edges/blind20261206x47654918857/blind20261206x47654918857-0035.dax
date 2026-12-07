@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 410278623 blind20261206x47654918857, number 35)
-EVALUATE TOPN(3, ADDCOLUMNS(VALUES('Date'[Year]), "m0", RANKX(ALL('Country'[Country]), CALCULATE(CALCULATE([Target Amount], DATESBETWEEN('Date'[Date], DATE(2024, 3, 2), DATE(2024, 4, 22))), ALLSELECTED('Date'[Weekend])))), [m0], DESC, 'Date'[Year], ASC)

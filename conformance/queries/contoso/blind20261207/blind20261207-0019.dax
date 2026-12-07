@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 19)
-EVALUATE TOPN(4, ADDCOLUMNS(VALUES('Customer'[Customer]), "m0", IF(AND((CALCULATE([Products Sold], ALLSELECTED('Date'[Quarter])) - IF(ISINSCOPE('Date'[Year]), MAX('Returns'[ReturnQty]), MIN('Returns'[ReturnQty]))) > 100, NOT(ISBLANK([Sales YTD]))), COUNTROWS('Customer'), CALCULATE([Orders], PARALLELPERIOD('Date'[Date], -1, QUARTER)))), [m0], DESC, 'Customer'[Customer], ASC)

@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 51)
-EVALUATE SUMMARIZECOLUMNS(FILTER(ALL('customer_address'[ca_state]), 'customer_address'[ca_state] <> "CA"), "m0", COALESCE(MAX('store_sales'[ss_net_profit]), 0), "m1", IF(ISBLANK(DIVIDE(MAX('catalog_sales'[cs_quantity]), CALCULATE(COUNTROWS('catalog_sales'), ALL('item'[i_current_price])))), 0, ([Store Revenue YoY] - AVERAGE('store_sales'[ss_quantity]))))

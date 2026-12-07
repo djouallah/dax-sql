@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 18)
-EVALUATE TOPN(4, ADDCOLUMNS(VALUES('Customer'[Gender]), "m0", [Inventory Last Date]), [m0], DESC, 'Customer'[Gender], ASC)

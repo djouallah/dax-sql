@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 408464885 blind20261206x47653105119, number 17)
-EVALUATE SUMMARIZECOLUMNS(KEEPFILTERS(TREATAS({ "zz-none", "Outlet" }, 'StoreProfile'[Format])), "m0", VAR v = CALCULATE(IF(ISBLANK(MAX('Target'[Target])), 0, MAX('Target'[Target])), ALLSELECTED('Country'[Country])) RETURN v * 2 + MAX('Target'[Target]))

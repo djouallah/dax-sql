@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 8)
-EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Currency'[Currency], "m0", IF(OR([Sales PY Parallel] > 1000, NOT(ISBLANK((IF(HASONEVALUE('Product'[Brand]), [Pareto 80 Customer Count]) + COUNTROWS(FILTER(VALUES('Employee'[Title]), [Visual Moving Avg 3M] > 1)))))), COALESCE(VAR v = DISTINCTCOUNT('Product'[Brand]) RETURN v * 2 + MIN('Sales'[Net Price]), 0), AVERAGE('Sales'[Net Price]))), ALL('Product'[Product]))

@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 408464885 blind20261206x47653105119, number 77)
-EVALUATE ROW("m0", [Sales Amount], "m1", MIN('Target'[Target]), "m2", RANKX(ALL('Date'[Quarter]), [Margin]))

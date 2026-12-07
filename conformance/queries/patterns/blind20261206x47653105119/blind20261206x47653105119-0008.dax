@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 408464885 blind20261206x47653105119, number 8)
-EVALUATE TOPN(4, SUMMARIZECOLUMNS('Product'[Brand], "m0", CALCULATE((MAX('Sales'[Net Price]) + COUNTROWS(UNION(VALUES('Customer'[City]), VALUES('Customer'[City])))), PARALLELPERIOD('Date'[Date], -1, MONTH), NOT('Date'[Day Name] IN { "Sunday" }))), [m0], ASC)

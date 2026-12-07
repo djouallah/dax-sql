@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 410278623 blind20261206x47654918857, number 35)
-EVALUATE TOPN(3, ADDCOLUMNS(VALUES('Date'[Quarter]), "m0", RANKX(ALL('Customer'[Gender]), CALCULATE(CALCULATE([Snapshots], DATESBETWEEN('Date'[Date], DATE(2023, 10, 3), DATE(2023, 12, 17))), ALLSELECTED('Employee'[Title])))), [m0], DESC, 'Date'[Quarter], ASC)

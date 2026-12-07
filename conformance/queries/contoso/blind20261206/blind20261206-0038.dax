@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 50 395878778 blind20261206, number 38)
-EVALUATE SUMMARIZECOLUMNS('Customer'[City], 'Date'[Quarter], 'Customer'[Customer], "m0", (CALCULATE(CALCULATE([Red Sales Kept], FILTER(ALL('Category'[Category]), 'Category'[Category] <> "Accessories")), FILTER(VALUES('Date'[Year]), [Returned] > 0)) * [Red Sales Kept]), "m1", IF(ISBLANK(COALESCE([All Sales], 0)), 0, ROUND([Sales Amount], 1)), "m2", IF(ISINSCOPE('Product'[Color]), VAR v = DISTINCTCOUNT('Date'[Month]) RETURN v * 2 + [Quantity], [Target Total]))

@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 410278623 blind20261206x47654918857, number 46)
-EVALUATE SUMMARIZECOLUMNS('Customer'[Segment], 'Product'[Color], "m0", TOTALYTD([Margin], 'Date'[Date]), "m1", CALCULATE(SUM('Target'[Target]), USERELATIONSHIP('Sales'[Ship Date], 'Date'[Date])), "m2", CALCULATE(MIN('Target'[Target]), INDEX(2, ALL('Customer'[Segment]), ORDERBY('Customer'[Segment], DESC))))

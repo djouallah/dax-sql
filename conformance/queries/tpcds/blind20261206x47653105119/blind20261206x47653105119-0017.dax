@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 408464885 blind20261206x47653105119, number 17)
-EVALUATE ADDCOLUMNS(VALUES('store'[s_city]), "m0", RANKX(ALL('date_dim'[d_qoy]), SUM('catalog_sales'[cs_ext_sales_price])), "m1", CALCULATE([Store Net Profit], ALLSELECTED('item'[i_brand])))

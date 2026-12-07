@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 14)
-EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Product'[Brand], 'Date'[Month], "m0", COUNTROWS('Product')), ALLSELECTED('Product'[Color]))

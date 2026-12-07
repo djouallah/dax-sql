@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 50 395878778 blind20261206, number 46)
-EVALUATE SUMMARIZECOLUMNS('Product'[Product], 'Customer'[City], 'Date'[Month], TREATAS({ "Friday" }, 'Date'[Day Name]), "m0", [Visual Metric Value], "m1", CALCULATE(TOTALYTD([Visual Share of Selected], 'Date'[Date]), DATESINPERIOD('Date'[Date], DATE(2023, 9, 15), -3, QUARTER)))

@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 82)
-EVALUATE ROW("m0", IF(ISINSCOPE('customer_demographics'[cd_education_status]), COALESCE(COUNTROWS('item'), 0), COUNTROWS(CROSSJOIN(VALUES('item'[i_current_price]), VALUES('item'[i_brand])))), "m1", CALCULATE(TOTALYTD(COUNTROWS('catalog_sales'), 'date_dim'[d_date]), ALL('customer_address'[ca_state])), "m2", MINX(VALUES('customer_demographics'[cd_education_status]), COUNTROWS(FILTER(VALUES('promotion'[p_promo_name]), SUM('store_sales'[ss_net_profit]) > 1000))))

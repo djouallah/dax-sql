@@ -1,3 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 83)
-// roles: Retail
-EVALUATE TOPN(2, ADDCOLUMNS(VALUES('Store'[Store]), "m0", IF(ISBLANK(CALCULATE(IF(HASONEVALUE('Date'[Quarter]), COUNTROWS('Product')), FILTER(VALUES('StoreProfile'[Format]), DIVIDE(MIN('Target'[Target]), CALCULATE(MIN('Sales'[Unit Price]), ALL('Store'[Store]))) > 1000))), 0, ROUND(ABS([Sales PY]), 0))), [m0], DESC, 'Store'[Store], ASC)

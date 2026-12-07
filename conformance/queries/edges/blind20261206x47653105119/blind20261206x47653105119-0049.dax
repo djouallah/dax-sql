@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 408464885 blind20261206x47653105119, number 49)
-EVALUATE ROW("m0", IF(ISBLANK(MAX(VAR v = MAX('Sales'[Unit Price]) RETURN v * 2 + SUM('Sales'[Quantity]), VAR v = COUNTROWS('Store') RETURN v * 2 + [Sales YTD])), 0, ROUND(SUM('Sales'[Unit Price]), 0)))

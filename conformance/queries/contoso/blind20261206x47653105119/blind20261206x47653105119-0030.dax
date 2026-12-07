@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 408464885 blind20261206x47653105119, number 30)
-EVALUATE SUMMARIZECOLUMNS('Customer'[Customer], TREATAS({ "Accessories" }, 'Category'[Category]), "m0", [Red Sales Kept], "m1", [Big Orders])

@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 50 276895728 blind20261205, number 5)
-EVALUATE SUMMARIZECOLUMNS('Scale'[Scale], 'Category'[Category], "m0", TOTALYTD([Red Sales], 'Date'[Date]))

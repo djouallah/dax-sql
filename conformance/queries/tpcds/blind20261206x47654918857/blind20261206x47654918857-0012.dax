@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 12)
-EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('item'[i_class], 'item'[i_color], "m0", LEN(CONCATENATEX(VALUES('customer_demographics'[cd_education_status]), 'customer_demographics'[cd_education_status], ",")), "m1", [Catalog Sales Same Period LY]), KEEPFILTERS('customer_demographics'[cd_marital_status] IN { "S", "M" }))

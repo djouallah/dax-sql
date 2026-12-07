@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 408464885 blind20261206x47653105119, number 100)
-EVALUATE SUMMARIZECOLUMNS('item'[i_brand], "m0", CALCULATE([Store Net Profit], ALLSELECTED('promotion'[p_promo_name]), DATESINPERIOD('date_dim'[d_date], DATE(2026, 9, 25), -3, DAY)))

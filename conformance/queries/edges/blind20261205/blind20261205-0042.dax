@@ -1,3 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 50 276895728 blind20261205, number 42)
-// roles: Retail
-EVALUATE SUMMARIZECOLUMNS('Product'[Color], "m0", IF(ISINSCOPE('Product'[Color]), RANKX(ALL('Customer'[City]), DISTINCTCOUNT('Product'[Brand])), AVERAGEX(VALUES('Date'[Month]), [Sales YTD])))

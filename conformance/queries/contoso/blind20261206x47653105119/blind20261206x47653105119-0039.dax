@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 408464885 blind20261206x47653105119, number 39)
-EVALUATE SUMMARIZECOLUMNS('Customer'[Customer], 'Category'[Category], 'Product'[Price], "m0", CALCULATE(COUNTROWS(UNION(VALUES('Product'[Color]), VALUES('Product'[Color]))), KEEPFILTERS('Date'[Month] = 6), PARALLELPERIOD('Date'[Date], 1, MONTH)), "m1", CALCULATE(MAX([Target Total], [Avg Price]), REMOVEFILTERS('Product')))

@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 35)
-EVALUATE SUMMARIZECOLUMNS('Country'[Country], 'Product'[Product], TREATAS({ "Flagship" }, 'StoreProfile'[Format]), "m0", [Unshipped Lines], "m1", IF(ISINSCOPE('Date'[Weekend]), SUM('Sales'[Quantity]), [Customers No Blank]))

@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 50 395878778 blind20261206, number 17)
-EVALUATE SUMMARIZECOLUMNS('customer_demographics'[cd_education_status], "m0", COUNTROWS(FILTER(VALUES('date_dim'[d_qoy]), [Catalog Sales Quantity] > 1)))

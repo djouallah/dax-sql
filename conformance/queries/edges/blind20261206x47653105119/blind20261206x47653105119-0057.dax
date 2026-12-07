@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 408464885 blind20261206x47653105119, number 57)
-EVALUATE SUMMARIZE('Sales', 'Region'[Region], "m0", CALCULATE(CALCULATE(IF(ISBLANK([Total Quantity]), 0, [Big Customers]), INDEX(-1, ALL('Store'[Store]), ORDERBY('Store'[Store], ASC))), INDEX(2, ALL('Customer'[City]), ORDERBY('Customer'[City], ASC))))

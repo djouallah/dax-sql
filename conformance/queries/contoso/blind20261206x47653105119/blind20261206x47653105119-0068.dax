@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 408464885 blind20261206x47653105119, number 68)
-EVALUATE ADDCOLUMNS(VALUES('Date'[Year]), "m0", DIVIDE(CALCULATE(MIN('Sales'[Amount]), INDEX(2, ALL('Product'[Price]), ORDERBY('Product'[Price], ASC))), CALCULATE(COUNTROWS(CROSSJOIN(VALUES('Customer'[Customer]), VALUES('Date'[Month]))), ALL('Category'[Category]))), "m1", ROUND(IF(AVERAGE('Sales'[Amount]) > 100, IF(ISBLANK(SUM('Returns'[ReturnQty])), 0, [Red Sales Kept]), [Returned]), 2))

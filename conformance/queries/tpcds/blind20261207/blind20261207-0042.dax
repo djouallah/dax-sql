@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 42)
-EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('store'[s_state]), VALUES('item'[i_class])), "m0", IF(ISBLANK(VAR v = [Store Profit % by Item Category] RETURN v * 2 + COUNTROWS('store')), 0, COALESCE([Store Net Profit], 0)))

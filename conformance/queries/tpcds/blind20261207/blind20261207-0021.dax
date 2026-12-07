@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 21)
-EVALUATE SUMMARIZECOLUMNS('item'[i_category], FILTER(VALUES('date_dim'[d_qoy]), 'date_dim'[d_qoy] IN { 2, 3 }), FILTER(ALL('promotion'[p_promo_name]), 'promotion'[p_promo_name] <> "barought"), "m0", MAX([Archive Source Rows], SUM('catalog_sales'[cs_ext_sales_price])))

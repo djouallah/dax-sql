@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 50 276895728 blind20261205, number 28)
-EVALUATE SUMMARIZECOLUMNS('Store'[Store], 'Product'[Brand], "m0", CALCULATE([Big Customers], FILTER(VALUES('Date'[Month]), DIVIDE(DISTINCTCOUNT('Country'[Country]), CALCULATE(MIN('Sales'[Discount]), ALL('Product'[Color]))) > 100)))

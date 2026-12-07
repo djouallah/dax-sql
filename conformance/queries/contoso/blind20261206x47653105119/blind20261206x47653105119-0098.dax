@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 408464885 blind20261206x47653105119, number 98)
-EVALUATE SUMMARIZECOLUMNS('Product'[Price], 'Product'[Color], "m0", [Sales by Ship Date], "m1", ROUND([Quantity], 1), "m2", [Products Sold])

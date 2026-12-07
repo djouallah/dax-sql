@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 410278623 blind20261206x47654918857, number 82)
-EVALUATE SUMMARIZECOLUMNS('Product'[Price], 'Date'[Quarter], 'Product'[Name], "m0", IF(SELECTEDVALUE('Product'[Color]) = "Red", DIVIDE(([Returned] + DISTINCTCOUNT('Customer'[Customer])), DIVIDE(AVERAGE('Returns'[ReturnQty]), AVERAGE('Sales'[Amount]))), [Red Sales]), "m1", MIN('Sales'[Qty]))

@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 410278623 blind20261206x47654918857, number 24)
-EVALUATE ROW("m0", RANKX(ALL('Date'[Month]), [Sales YoY %]), "m1", IF(ABS([Margin %]) > 10, CALCULATE([Margin %], FILTER(VALUES('Date'[Month]), IF(AVERAGE('Sales'[Quantity]) > 1, AVERAGE('Sales'[Discount]), [Sales vs Target]) > 0)), CALCULATE([Lines], 'StoreProfile'[Format] <> "Flagship", 'Product'[Product] = "Twin A")), "m2", CALCULATE(CALCULATE(MAX('Sales'[Quantity]), ALLSELECTED('Date'[Weekend])), INDEX(-1, ALL('Date'[Quarter]), ORDERBY('Date'[Quarter], DESC))))

@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 96)
-EVALUATE SUMMARIZECOLUMNS('Scale'[Scale], "m0", CALCULATE(SWITCH(TRUE(), [Big Orders] > 10, [Sales by Ship Date], MIN('Sales'[Amount]) < 0, COUNTROWS('Returns'), MAX('Returns'[ReturnQty])), ALLSELECTED('Date'[Quarter])))

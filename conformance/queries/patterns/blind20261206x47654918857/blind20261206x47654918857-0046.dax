@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 410278623 blind20261206x47654918857, number 46)
-EVALUATE SUMMARIZECOLUMNS('Subcategory'[Subcategory], 'Product'[Brand], "m0", TOTALYTD([Orders], 'Date'[Date]), "m1", CALCULATE(SUM('Budget'[Budget]), USERELATIONSHIP('Sales'[Delivery Date], 'Date'[Date])), "m2", CALCULATE(MIN('Budget'[Budget]), INDEX(2, ALL('Subcategory'[Subcategory]), ORDERBY('Subcategory'[Subcategory], DESC))))

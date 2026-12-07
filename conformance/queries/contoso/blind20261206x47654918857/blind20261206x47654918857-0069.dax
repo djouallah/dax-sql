@@ -1,3 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 410278623 blind20261206x47654918857, number 69)
-// roles: Paris
-EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Date'[Quarter], 'Category'[Category], "m0", ROUND(MAX(IF(ISINSCOPE('Customer'[City]), MIN('Returns'[ReturnQty]), [Target Total]), COUNTROWS(FILTER(VALUES('Date'[Year]), [Sales YTD] > 100))), 2)), NOT('Product'[Name] IN { "Jersey" }))

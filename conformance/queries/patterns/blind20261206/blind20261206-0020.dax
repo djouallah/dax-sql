@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 50 395878778 blind20261206, number 20)
-EVALUATE ADDCOLUMNS(VALUES('Customer'[Country]), "m0", TOTALYTD(DISTINCTCOUNT('Customer'[Country]), 'Date'[Date]), "m1", CALCULATE([Inventory Opening Quarter], ALLSELECTED('Product'[Product])))

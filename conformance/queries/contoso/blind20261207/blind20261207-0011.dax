@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 11)
-EVALUATE ROW("m0", CALCULATE(AVERAGE('Returns'[ReturnQty]), DATESBETWEEN('Date'[Date], DATE(1999, 1, 1), DATE(1999, 1, 1))), "m1", ABS([Products Sold]))

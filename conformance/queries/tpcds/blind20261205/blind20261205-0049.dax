@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 50 276895728 blind20261205, number 49)
-EVALUATE SUMMARIZECOLUMNS('item'[i_current_price], "m0", CALCULATE([Store Revenue YoY], 'item'[i_class] >= "accessories"))

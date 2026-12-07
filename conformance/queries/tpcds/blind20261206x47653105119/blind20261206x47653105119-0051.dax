@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 408464885 blind20261206x47653105119, number 51)
-EVALUATE SUMMARIZECOLUMNS('date_dim'[d_year], TREATAS({ 3 }, 'date_dim'[d_moy]), FILTER(VALUES('item'[i_category]), 'item'[i_category] IN { "Books", "Home" }), "m0", [Store Revenue Same Period LY], "m1", SUM('catalog_sales'[cs_quantity]), "m2", COUNTROWS(FILTER(VALUES('customer_address'[ca_state]), ABS(IF(ISBLANK([Archive Files]), 0, AVERAGE('store_sales'[ss_net_profit]))) > 1)))

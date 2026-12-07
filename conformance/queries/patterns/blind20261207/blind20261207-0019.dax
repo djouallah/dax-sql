@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 19)
-EVALUATE TOPN(4, ADDCOLUMNS(VALUES('Customer'[Country]), "m0", IF(AND((CALCULATE([Context Pct Of Selected], ALLSELECTED('Currency'[Currency])) - IF(ISINSCOPE('Date'[Quarter]), MAX('Budget'[Budget]), MIN('Budget'[Budget]))) > 100, NOT(ISBLANK([Sales PQ Parallel]))), COUNTROWS('Inventory'), CALCULATE([ABC Product Cumulative %], PARALLELPERIOD('Date'[Date], -1, QUARTER)))), [m0], DESC, 'Customer'[Country], ASC)

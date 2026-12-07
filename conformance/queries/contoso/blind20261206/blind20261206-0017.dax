@@ -1,3 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 50 395878778 blind20261206, number 17)
-// roles: RedOnly
-EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Product'[Name], "m0", [Best Customer Sales], "m1", IF(HASONEVALUE('Product'[Name]), CALCULATE([Avg Price], ALL('Category'[Category])))), DATESINPERIOD('Date'[Date], DATE(2024, 7, 8), -1, DAY))

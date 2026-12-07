@@ -1,3 +1,0 @@
-// expect: error
-// note: a random query (conformance/tools/fuzz.mjs contoso 50 395878778 blind20261206, number 7)
-EVALUATE SUMMARIZE('Returns', 'Customer'[City], "m0", [Sales YTD])

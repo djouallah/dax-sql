@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 408464885 blind20261206x47653105119, number 88)
-EVALUATE TOPN(4, SUMMARIZECOLUMNS('customer_demographics'[cd_marital_status], "m0", DIVIDE(LEN(LEFT(UPPER(CONCATENATEX(VALUES('ship_mode'[sm_type]), 'ship_mode'[sm_type], "|", 'ship_mode'[sm_type], ASC)), 2)), RANKX(ALL('item'[i_color]), [Store Revenue]))), [m0], ASC)

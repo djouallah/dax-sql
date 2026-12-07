@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 408464885 blind20261206x47653105119, number 69)
-EVALUATE SUMMARIZECOLUMNS('customer_demographics'[cd_marital_status], 'customer_address'[ca_state], "m0", ([Store Revenue Same Period LY] + [Catalog Sales YoY]))

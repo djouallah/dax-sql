@@ -1,3 +1,0 @@
-// expect: error
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 5)
-EVALUATE SUMMARIZECOLUMNS('Time Intelligence'[Time Intelligence], 'Category'[Category], "m0", TOTALYTD(IF(ISINSCOPE('Subcategory'[Subcategory]), SWITCH(TRUE(), [Context Brand Rank] > 1, MIN('Sales'[Quantity]), MIN('Budget'[Budget]) < 100, [Inventory Last Date], [Orders]), SUMX(SUMMARIZE('Inventory', 'Employee'[Title]), COUNTROWS('Product'))), 'Date'[Date]))

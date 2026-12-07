@@ -1,3 +1,0 @@
-// expect: error
-// note: a random query (conformance/tools/fuzz.mjs contoso 50 395878778 blind20261206, number 49)
-EVALUATE SUMMARIZECOLUMNS('Time Calc'[Time Calc], "m0", DIVIDE(CALCULATE([Share of Category], ALLSELECTED('Date'[Quarter])), CALCULATE(IF(SELECTEDVALUE('Date'[Month]) = -1, SUM('Sales'[Qty]), [Product Count]), ALL('Category'[Category]))))

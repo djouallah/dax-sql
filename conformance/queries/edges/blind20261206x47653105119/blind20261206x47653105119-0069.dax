@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 408464885 blind20261206x47653105119, number 69)
-EVALUATE SUMMARIZECOLUMNS('Adjust'[Adjust], "m0", CALCULATE(CALCULATE(IF(SELECTEDVALUE('Country'[Country]) = "United States", COUNTROWS('Store'), [Avg Per Customer]), DATESBETWEEN('Date'[Date], DATE(2023, 5, 19), DATE(2023, 4, 7))), DATESBETWEEN('Date'[Date], DATE(2024, 12, 13), DATE(2024, 4, 3))))

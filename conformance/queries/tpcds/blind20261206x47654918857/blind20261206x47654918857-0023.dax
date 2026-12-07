@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 410278623 blind20261206x47654918857, number 23)
-EVALUATE TOPN(4, ADDCOLUMNS(VALUES('store'[s_state]), "m0", TOTALYTD(ROUND(MAX([Catalog Net Profit], DISTINCTCOUNT('date_dim'[d_moy])), 2), 'date_dim'[d_date])), [m0], DESC, 'store'[s_state], ASC)

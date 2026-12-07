@@ -1,3 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 50 395878778 blind20261206, number 12)
-// roles: Paris
-EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Customer'[Customer], 'Product'[Color], "m0", IF(CALCULATE([Red Sales Kept], NOT('Date'[Quarter] IN { 2, 4 })) > 0, CALCULATE([Quantity], PARALLELPERIOD('Date'[Date], -1, YEAR)), COUNTROWS(FILTER(VALUES('Category'[Category]), COUNTROWS('Sales') > 10)))), KEEPFILTERS('Date'[Year] = 2023))

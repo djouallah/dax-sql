@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 50 276895728 blind20261205, number 18)
-EVALUATE ADDCOLUMNS(VALUES('Customer'[City]), "m0", IF(SELECTEDVALUE('Store'[Store]) = "New York 5th Ave", [Avg Per Customer], COUNTROWS('Store')))

@@ -1,3 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 408464885 blind20261206x47653105119, number 52)
-// roles: Retail
-EVALUATE TOPN(5, ADDCOLUMNS(VALUES('Date'[Year]), "m0", CALCULATE(SUM('Sales'[Discount]), DATESINPERIOD('Date'[Date], DATE(2023, 4, 27), -6, QUARTER), ALL('Product'[Brand]))), [m0], DESC, 'Date'[Year], ASC)

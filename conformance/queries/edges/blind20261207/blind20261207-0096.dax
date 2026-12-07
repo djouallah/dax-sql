@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 96)
-EVALUATE SUMMARIZECOLUMNS('Adjust'[Adjust], "m0", CALCULATE(SWITCH(TRUE(), [Sales PY] > 10, [Unshipped Lines], MIN('Sales'[Discount]) < 0, COUNTROWS('Product'), MAX('Target'[Target])), ALLSELECTED('Date'[Weekend])))

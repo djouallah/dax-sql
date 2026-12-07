@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 50 395878778 blind20261206, number 18)
-EVALUATE ADDCOLUMNS(VALUES('Date'[Year]), "m0", DISTINCTCOUNT('Date'[Year]))

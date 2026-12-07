@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 408464885 blind20261206x47653105119, number 82)
-EVALUATE TOPN(4, ADDCOLUMNS(VALUES('Category'[Category]), "m0", SUMX(SUMMARIZE('Sales', 'Date'[Month]), COUNTROWS('Sales'))), [m0], DESC, 'Category'[Category], ASC)

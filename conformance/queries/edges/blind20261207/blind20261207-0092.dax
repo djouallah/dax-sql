@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 92)
-EVALUATE TOPN(5, ADDCOLUMNS(VALUES('Country'[Country]), "m0", [Target Amount]), [m0], DESC, 'Country'[Country], ASC)

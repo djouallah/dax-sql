@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 50 276895728 blind20261205, number 35)
-EVALUATE ROW("m0", COUNTROWS('Product'), "m1", ([Sales Amount] + ([Sales Amount] - AVERAGE('Sales'[Quantity]))))

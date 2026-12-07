@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 71)
-EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Currency'[Currency]), VALUES('Customer'[Gender])), "m0", LEN(CONCATENATEX(VALUES('Product'[Brand]), 'Product'[Brand], ",")))

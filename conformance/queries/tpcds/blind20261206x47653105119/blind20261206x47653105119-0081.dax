@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 408464885 blind20261206x47653105119, number 81)
-EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('store'[s_state]), VALUES('item'[i_category])), "m0", DISTINCTCOUNT('item'[i_color]))

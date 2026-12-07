@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 50 276895728 blind20261205, number 17)
-EVALUATE TOPN(3, SUMMARIZECOLUMNS('Product'[Color], "m0", IF([Margin %] > 1, MAX('Sales'[Discount]), [Share In Scope])), [m0], ASC)

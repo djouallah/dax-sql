@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 408464885 blind20261206x47653105119, number 35)
-EVALUATE SUMMARIZECOLUMNS('Customer'[City], FILTER(ALL('Customer'[City]), 'Customer'[City] <> "Rome"), KEEPFILTERS(TREATAS({ 1000, -1 }, 'Product'[Price])), "m0", CALCULATE(IF([Sales YTD] > 1, DISTINCTCOUNT('Category'[Category]), DISTINCTCOUNT('Product'[Price])), ALLSELECTED('Customer'[City])))

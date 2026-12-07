@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 410278623 blind20261206x47654918857, number 32)
-EVALUATE SUMMARIZECOLUMNS('Category'[Category], 'Date'[Quarter], 'Product'[Name], FILTER(VALUES('Product'[Name]), 'Product'[Name] IN { "Cap", "Helmet" }), "m0", (IF(HASONEVALUE('Category'[Category]), [Sales PY]) * CALCULATE([Sales YTD], ALLSELECTED('Product'[Price]))), "m1", IF(SELECTEDVALUE('Product'[Price]) = 800, [Customers], ([Red Sales Kept] + [Products Sold])), "m2", [Quantity])

@@ -62,6 +62,48 @@
    ]
   ]
  },
+ "topn-blank-max-asc": {
+  "hash": "f4ae3186722a0dd77f9122d52e2c70e5cdc7279b",
+  "columns": [
+   "Product[Color]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Blue",
+    4350.0
+   ],
+   [
+    null,
+    4350.0
+   ],
+   [
+    "Black",
+    4350.0
+   ]
+  ]
+ },
+ "topn-blank-max-constant": {
+  "hash": "f6328daecb8f107829b5fb35e68d325953f35d6a",
+  "columns": [
+   "Product[Color]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Red",
+    4350.0
+   ],
+   [
+    "Blue",
+    4350.0
+   ],
+   [
+    "Black",
+    4350.0
+   ]
+  ]
+ },
  "topn-blank-max-divide": {
   "hash": "2b29dc287e161afd5bd15f9613afa7490183119f",
   "columns": [
@@ -79,6 +121,118 @@
    ],
    [
     "Black",
+    4350.0
+   ]
+  ]
+ },
+ "topn-blank-max-order-by": {
+  "hash": "74b05b63ceac3e886252dd13c6bfd0a279895fed",
+  "columns": [
+   "Product[Color]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Black",
+    4350.0
+   ],
+   [
+    "Blue",
+    4350.0
+   ],
+   [
+    "Red",
+    4350.0
+   ],
+   [
+    null,
+    4350.0
+   ]
+  ]
+ },
+ "topn-blank-max-plus-zero": {
+  "hash": "7f5d3e37b91e9991bf157ea3ab49b4456c0c3fba",
+  "columns": [
+   "Product[Color]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Red",
+    4350.0
+   ],
+   [
+    "Blue",
+    4350.0
+   ],
+   [
+    "Black",
+    4350.0
+   ]
+  ]
+ },
+ "topn-blank-max-reversed": {
+  "hash": "2bf13cf23c81010684080de953a7e53b0f0af91f",
+  "columns": [
+   "Product[Color]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Red",
+    4350.0
+   ],
+   [
+    "Blue",
+    4350.0
+   ],
+   [
+    "Black",
+    4350.0
+   ]
+  ]
+ },
+ "topn-blank-max-tests": {
+  "hash": "ce087903f2ef066e8ef12afdaa81c9b8caf2be9e",
+  "columns": [
+   "Product[Color]",
+   "[m0]",
+   "[b]",
+   "[e]",
+   "[g]",
+   "[p]"
+  ],
+  "rows": [
+   [
+    "Red",
+    4350.0,
+    false,
+    true,
+    true,
+    4350.0
+   ],
+   [
+    "Blue",
+    4350.0,
+    false,
+    true,
+    true,
+    4350.0
+   ],
+   [
+    "Black",
+    4350.0,
+    false,
+    true,
+    true,
+    4350.0
+   ],
+   [
+    null,
+    4350.0,
+    false,
+    true,
+    true,
     4350.0
    ]
   ]

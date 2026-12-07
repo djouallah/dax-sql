@@ -12,6 +12,19 @@
    ]
   ]
  },
+ "currency-branch-literal-double": {
+  "hash": "415e9ace5b46f222f43b80b1a3d3ad1f719ebb74",
+  "columns": [
+   "[a]",
+   "[b]"
+  ],
+  "rows": [
+   [
+    147912.59175714286,
+    147912.59175714286
+   ]
+  ]
+ },
  "currency-branch-measure-double": {
   "hash": "c0700bca5a97456f91a69f1bb4962bc969aa3896",
   "columns": [
@@ -20,6 +33,17 @@
   "rows": [
    [
     147944.9250904762
+   ]
+  ]
+ },
+ "currency-branch-measure-plain": {
+  "hash": "194a31948def3af7ac9e1aa85667fadbbc0c4c60",
+  "columns": [
+   "[a]"
+  ],
+  "rows": [
+   [
+    147912.4489
    ]
   ]
  },
@@ -63,6 +87,52 @@
    [
     147912.5918,
     147912.306
+   ]
+  ]
+ },
+ "currency-branch-runtime-if-currency": {
+  "hash": "a9182dc000632d1d25eaf0b39a7f778755c60db5",
+  "columns": [
+   "[a]",
+   "[b]"
+  ],
+  "rows": [
+   [
+    147912.306,
+    147912.306
+   ]
+  ]
+ },
+ "currency-branch-runtime-if-double": {
+  "hash": "4a7e4eb7ac668a49c0e3343cf0708fcfd1498b09",
+  "columns": [
+   "[a]"
+  ],
+  "rows": [
+   [
+    147912.66318571428
+   ]
+  ]
+ },
+ "currency-branch-runtime-if-int": {
+  "hash": "ec389791a545a7ebbd51915e28f89399224eca83",
+  "columns": [
+   "[a]"
+  ],
+  "rows": [
+   [
+    147912.4489
+   ]
+  ]
+ },
+ "currency-branch-runtime-switch-int": {
+  "hash": "053f6821dca7cb39486776b503793d8342af8e92",
+  "columns": [
+   "[a]"
+  ],
+  "rows": [
+   [
+    147912.4489
    ]
   ]
  }

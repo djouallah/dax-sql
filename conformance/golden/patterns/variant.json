@@ -48,7 +48,7 @@
   ]
  },
  "variant-text-sumx": {
-  "hash": "874af4643744788447e15f2a99ce281571e2fb5b",
-  "error": "Query (2, 55) The function SUMX cannot work with values of type String."
+  "hash": "4ab52ea9607e7d114ccde3909ef823967bbfc1fe",
+  "error": "Query (3, 55) The function SUMX cannot work with values of type String."
  }
 }

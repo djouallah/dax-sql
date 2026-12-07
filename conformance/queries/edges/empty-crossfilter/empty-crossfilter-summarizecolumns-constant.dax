@@ -1,0 +1,2 @@
+// note: SUMMARIZECOLUMNS of Customer under a filter that leaves no product: Sales filters Customer both ways (blind20261207x47740273037-0045: Power BI listed every segment, dax-sql none)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Customer'[Segment], "m0", 1), FILTER(VALUES('Product'[Product]), FALSE()))

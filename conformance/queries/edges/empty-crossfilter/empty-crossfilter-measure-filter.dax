@@ -1,0 +1,2 @@
+// note: the blind query's filter (MIN of a fact column over each product), on VALUES and COUNTROWS of Customer
+EVALUATE ROW("n", CALCULATE(COUNTROWS('Customer'), FILTER(VALUES('Product'[Product]), MIN('Sales'[Discount]) > 100)), "s", CALCULATE(COUNTROWS(VALUES('Customer'[Segment])), FILTER(VALUES('Product'[Product]), MIN('Sales'[Discount]) > 100)))

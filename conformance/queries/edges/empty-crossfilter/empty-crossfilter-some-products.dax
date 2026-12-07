@@ -1,0 +1,2 @@
+// note: a filter that leaves some products: the customers who bought them, by segment
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Customer'[Segment], "m0", 1, "c", COUNTROWS('Customer')), FILTER(VALUES('Product'[Product]), LEFT('Product'[Product], 1) = "C"))

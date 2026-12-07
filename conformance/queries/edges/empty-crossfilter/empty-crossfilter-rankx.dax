@@ -1,0 +1,2 @@
+// note: the blind query's RANKX alone under the filter that leaves no product, by segment
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Customer'[Segment], "r", RANKX(ALL('StoreProfile'[Format]), ROUND(COUNTROWS('Customer'), 4)), "c", COUNTROWS('Customer')), FILTER(VALUES('Product'[Product]), FALSE()))

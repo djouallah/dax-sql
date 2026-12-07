@@ -1,0 +1,2 @@
+// note: VALUES of a Customer column under a filter to a product that does not exist
+EVALUATE CALCULATETABLE(VALUES('Customer'[Segment]), 'Product'[Product] = "no such product")

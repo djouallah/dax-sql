@@ -1,0 +1,2 @@
+// note: the same with COUNTROWS of Customer, a measure that can be blank
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Customer'[Segment], "m0", COUNTROWS('Customer'), "m1", COUNTROWS('Sales')), FILTER(VALUES('Product'[Product]), FALSE()))

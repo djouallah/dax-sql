@@ -1,0 +1,2 @@
+// note: VALUES of a Customer column under a filter that leaves no product
+EVALUATE CALCULATETABLE(VALUES('Customer'[Segment]), FILTER(VALUES('Product'[Product]), FALSE()))

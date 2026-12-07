@@ -1,0 +1,2 @@
+// note: COUNTROWS of Customer and of Sales under filters that leave no product, and one that leaves some
+EVALUATE ROW("none", CALCULATE(COUNTROWS('Customer'), FILTER(VALUES('Product'[Product]), FALSE())), "absent", CALCULATE(COUNTROWS('Customer'), 'Product'[Product] = "no such product"), "sales", CALCULATE(COUNTROWS('Sales'), FILTER(VALUES('Product'[Product]), FALSE())), "all", COUNTROWS('Customer'))

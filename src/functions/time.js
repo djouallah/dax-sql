@@ -176,7 +176,10 @@ function dateAdd(c, args, env, ast) {
     const brow = ir.rowOf(visible, 'table');
     const twoBefore = ir.project(visible, brow, [{ name: col.name, expr: shift(ir.col(brow, 0), -2, 'day'), lineage: col, t: 'datetime' }]);
     const near = { k: 'union', srcs: [visible, twoBefore], cols: [{ name: col.name, lineage: col, t: 'datetime' }], base: null };
-    const ends = ir.filter(visible, erow, and(ir.op('eq', e, endOf(e, 'month')), { k: 'insub', e: [shift(e, -1, 'day')], src: near, t: 'bool', nn: true }));
+    // (The day before a month's last day, never blank where the test holds: a plain IN, not a
+    // blank-safe match against the union, which DuckDB runs as a correlated EXISTS per date:
+    // TPC-DS SF1 fuzz3-0112 3 s to 10 s.)
+    const ends = ir.filter(visible, erow, and(ir.op('eq', e, endOf(e, 'month')), { k: 'insub', e: [{ ...shift(e, -1, 'day'), nn: true }], src: near, t: 'bool', nn: true }));
     for (const k of [1, 2, 3]) {
       const lrow = ir.rowOf(ends, 'table'), to = shift(ir.col(lrow, 0), n, unit), next = shift(to, k, 'day');
       const day = ir.project(ends, lrow, [{ name: col.name, expr: next, lineage: col, t: 'datetime' }, { name: 'end', expr: endOf(to, 'month'), lineage: null, t: 'datetime' }]);

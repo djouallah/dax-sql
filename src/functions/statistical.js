@@ -173,7 +173,8 @@ function regression(src, row, y, xs, intercept) {
 // LINESTX(table, y, x1, .., [const]): y and the xs of each of the table's rows.
 function linestX(c, args, env) {
   const given = flagOf(args.at(-1)), n = args.length - (given === undefined ? 0 : 1);
-  if (n < 3) arity('LINESTX', args, 3);
+  // (Its last argument the constant flag, no x is left: LINEST(y, FALSE).)
+  if (n < 3) throw semantic(`LINESTX requires at least 3 arguments besides its constant flag`);
   const src = c.table(args[0], env), row = ir.rowOf(src), inner = c.iter(env, row);
   const xs = args.slice(2, n).map(a => c.scalar(a, inner));
   return regression(src, row, c.scalar(args[1], inner), xs, given ?? true);
@@ -182,7 +183,8 @@ function linestX(c, args, env) {
 // LINEST(y, x1, .., [const]): columns of one table, its rows in the filter context.
 function linest(c, args, env) {
   const given = flagOf(args.at(-1)), n = args.length - (given === undefined ? 0 : 1);
-  if (n < 2) arity('LINEST', args, 2);
+  // (Its last argument the constant flag, no x is left: LINEST(y, FALSE).)
+  if (n < 2) throw semantic(`LINEST requires at least 2 arguments besides its constant flag`);
   const cols = args.slice(0, n).map(a => c.modelColumn(a, env));
   if (cols.some(col => col.table !== cols[0].table)) throw unsupported('LINEST of columns of several tables');
   const src = c.scan(cols[0].table, env.ctx), row = ir.rowOf(src);

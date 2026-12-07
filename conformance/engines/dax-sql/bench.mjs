@@ -2,21 +2,26 @@
 // dax-sql checkouts, a base and a head, on the same machine and the same DuckDB: a head that is
 // slower fails. .github/workflows/perf.yml runs it on each push against the commit before.
 //   node engines/dax-sql/bench.mjs <base checkout> <head checkout> [--rounds 3] [--grep regex]
-//     [--base-option name=value]...
+//     [--base-option name=value]... [--report times.json] [--no-fail]
 // --base-option: an option of the base's compilers (createCompiler's), the head's as they are.
 // Each round times every query by both, the order alternating; a query's time is its fastest
 // round, the least noise. The head fails when the whole suite is more than 10% slower, or a
 // query takes more than 1.5 times as long and 50 ms more (with no change, a query moves up to
-// 1.3 times and 30 ms). The slowest changes are in the report.
-import { appendFileSync } from 'node:fs';
+// 1.3 times and 30 ms) (bench-verdict.mjs). The slowest changes are in the report.
+// --report: every query's times, { timed: [[key, { base, head }]] }; --no-fail: exit 0 whatever
+// the times (stable.yml judges them in its answer, leaving out the queries stable answered wrong).
+import { appendFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadQueries, modelDir } from '../../tools/suite.mjs';
 import { engine } from './db.mjs';
+import { slowdowns } from './bench-verdict.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, d) => { const i = args.indexOf(name); return i < 0 ? d : args.splice(i, 2)[1]; };
 const rounds = Number(opt('--rounds', 3));
 const grep = opt('--grep', null);
+const reportFile = opt('--report', null);
+const noFail = args.includes('--no-fail') ? (args.splice(args.indexOf('--no-fail'), 1), true) : false;
 const baseOptions = {};
 for (let i; (i = args.indexOf('--base-option')) >= 0;) {
   const [name, v] = args.splice(i, 2)[1].split('=');
@@ -25,7 +30,6 @@ for (let i; (i = args.indexOf('--base-option')) >= 0;) {
 const against = Object.keys(baseOptions).length ? `the base with ${Object.entries(baseOptions).map(([k, v]) => `${k}: ${v}`).join(', ')}` : 'the commit before';
 const [baseDir, headDir] = args;
 if (!baseDir || !headDir) throw new Error('usage: bench.mjs <base checkout> <head checkout> [--rounds 3] [--grep regex]');
-const TOTAL = 1.10, QUERY = 1.5, MS = 50;
 
 const head = await engine(headDir);
 const base = await engine(baseDir, { DuckDBInstance: head.DuckDBInstance });
@@ -71,10 +75,8 @@ for (let r = 0; r < rounds; r++) {
 const timed = [...best].filter(([, b]) => !b.failed && Number.isFinite(b.base) && Number.isFinite(b.head));
 const sum = side => timed.reduce((n, [, b]) => n + b[side], 0);
 const [tb, th] = [sum('base'), sum('head')];
-const slower = timed.filter(([, b]) => b.head > QUERY * b.base && b.head - b.base > MS);
-const bad = [];
-if (th > TOTAL * tb) bad.push(`the suite takes ${(th / 1000).toFixed(1)} s, ${((th / tb - 1) * 100).toFixed(0)}% more than ${(tb / 1000).toFixed(1)} s`);
-for (const [k, b] of slower) bad.push(`${k}: ${b.head.toFixed(0)} ms, ${(b.head / b.base).toFixed(1)}x ${b.base.toFixed(0)} ms`);
+const bad = slowdowns(timed);
+if (reportFile) writeFileSync(reportFile, JSON.stringify({ timed }));
 
 const ms = v => v.toFixed(0);
 const top = [...timed].sort((x, y) => (y[1].head - y[1].base) - (x[1].head - x[1].base)).slice(0, 10);
@@ -87,5 +89,5 @@ const summary = [
 ].join('\n');
 console.log(summary);
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary + '\n');
-for (const b of bad) console.log(`::error::slower: ${b}`);
-process.exit(bad.length ? 1 : 0);
+for (const b of bad) console.log(`${noFail ? '' : '::error::'}slower: ${b}`);
+process.exit(bad.length && !noFail ? 1 : 0);

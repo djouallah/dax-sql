@@ -10,21 +10,24 @@
 //     where the SQL sets none (determinism.mjs);
 //   - at SF1, a query that ran at stable fails or times out now, takes more than twice as long and
 //     1 s more, or is missing (a query Power BI rejects, refused by the compiler now, is answered);
-//   - the public surface changed, unless the run was told the change is meant (ACCEPT_CONTRACT).
+//   - the public surface changed, unless the run was told the change is meant (ACCEPT_CONTRACT);
+//   - the suite is slower than at stable (bench-verdict.mjs), the queries the stable commit
+//     answered otherwise than Power BI left out: a right answer may cost more than a wrong one.
 //
-//   RESULTS='{...}' ACCEPT_CONTRACT=false node conformance/tools/stable-answer.mjs <suite dir> <scale dir> <contract dir>
+//   RESULTS='{...}' ACCEPT_CONTRACT=false node conformance/tools/stable-answer.mjs <suite dir> <scale dir> <contract dir> <speed dir>
 import { existsSync, readFileSync, appendFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { differences } from './determinism.mjs';
+import { slowdowns } from '../engines/dax-sql/bench-verdict.mjs';
 
-const [suiteDir, scaleDir, contractDir] = process.argv.slice(2);
+const [suiteDir, scaleDir, contractDir, speedDir] = process.argv.slice(2);
 const needs = JSON.parse(process.env.RESULTS ?? '{}');
 const accept = process.env.ACCEPT_CONTRACT === 'true';
 const read = f => (existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : null);
 const out = [], fail = [], notes = [];
 
 for (const [job, r] of Object.entries(needs)) {
-  if (job === 'conformance' || job === 'scale') continue;
+  if (job === 'conformance' || job === 'scale' || job === 'speed') continue;
   out.push(`| ${job} | ${r.result} |`);
   if (r.result !== 'success') fail.push(job);
 }
@@ -93,6 +96,19 @@ for (const facts of ['plain', 'orphans']) {
     out.push(`| contract | ${changed ? `${changed} change(s)${accept ? ', accepted' : ''}` : 'unchanged'} |`);
     if (changed && !accept) fail.push('contract');
     if (changed) notes.push('', `The public surface, against stable${accept ? ' (accepted by this run)' : ' (not accepted: run again with accept_contract to move stable with it)'}:`, '```diff', ...removed.map(x => `- ${x}`), ...added.map(x => `+ ${x}`), '```');
+  }
+}
+
+// Speed: this commit's times against stable's, the queries stable answered wrong left out.
+{
+  const times = read(join(speedDir ?? '', 'speed.json')), base = read(join(suiteDir, 'stable-plain.json'));
+  if (!times || !base || needs.speed?.result !== 'success') { out.push(`| speed | ${needs.speed?.result ?? 'missing'}: no times |`); fail.push('speed'); }
+  else {
+    const matched = new Set(base.queries.filter(q => q.outcome === 'match').map(q => q.id));
+    const kept = times.timed.filter(([k]) => matched.has(k)), left = times.timed.length - kept.length;
+    const bad = slowdowns(kept);
+    out.push(`| speed | ${kept.length} queries timed against stable (${left} left out: stable answered them otherwise than Power BI); ${bad.length ? `${bad.length} slower` : 'none slower'} |`);
+    if (bad.length) { fail.push('speed'); notes.push('', 'Slower than at stable:', ...bad.map(x => `- ${x}`)); }
   }
 }
 

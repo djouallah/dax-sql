@@ -6,7 +6,8 @@ name: Stable
 #   ossie        the Ossie dax-sql writes, by Ossie's own tools (ossie.yml)
 #   substrait    every query's plan, a valid Substrait plan that comes back the same
 #   speed        the suite timed against the stable commit on one runner (bench.mjs): no more
-#                than 10% slower in all, no query 1.5 times as slow
+#                than 10% slower in all, no query 1.5 times as slow; the queries the stable commit
+#                answered otherwise than Power BI left out (a right answer may cost more)
 #   scale        the tpcds queries at TPC-DS SF1 by the stable commit's compiler and by this one,
 #                on one runner, 30 s a query at most (a timeout is the query's error): no query that
 #                runs at stable may fail now, or take more than twice as long and 1 s more. A query
@@ -100,8 +101,14 @@ jobs:
         working-directory: head
       - run: npm ci --no-audit --no-fund
         working-directory: base
-      - run: node conformance/engines/dax-sql/bench.mjs ../base . --rounds 3
+      # The times alone: the answer judges them (bench-verdict.mjs), leaving out the queries the
+      # stable commit answered otherwise than Power BI (a right answer may cost more than a wrong one).
+      - run: node conformance/engines/dax-sql/bench.mjs ../base . --rounds 3 --report "$RUNNER_TEMP/speed.json" --no-fail
         working-directory: head
+      - uses: actions/upload-artifact@v4
+        with:
+          name: speed
+          path: ${{ runner.temp }}/speed.json
 
   scale:
     runs-on: ubuntu-latest
@@ -213,6 +220,11 @@ jobs:
           name: scale
           path: ${{ runner.temp }}/scale
       - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: speed
+          path: ${{ runner.temp }}/speed
+      - uses: actions/download-artifact@v4
         with:
           pattern: suite-*
           merge-multiple: true
@@ -236,7 +248,7 @@ jobs:
         env:
           RESULTS: ${{ toJSON(needs) }}
           ACCEPT_CONTRACT: ${{ inputs.accept_contract }}
-        run: node conformance/tools/stable-answer.mjs "$RUNNER_TEMP/suite" "$RUNNER_TEMP/scale" "$RUNNER_TEMP/contract"
+        run: node conformance/tools/stable-answer.mjs "$RUNNER_TEMP/suite" "$RUNNER_TEMP/scale" "$RUNNER_TEMP/contract" "$RUNNER_TEMP/speed"
       - name: Commits since stable
         if: always()
         run: |

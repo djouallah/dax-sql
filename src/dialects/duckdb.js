@@ -112,6 +112,10 @@ export class DuckDBDialect extends Dialect {
 
   // / divides as DOUBLE already.
   div(a, b) { return `(${a} / ${b})`; }
+  // DAX's runtime error, typed: DuckDB's error() is a NULL constant to its planner, which folds
+  // error(..) * 2 to NULL without raising it (patterns blind20261207x47749403849-0052: "Total" * 2
+  // was blank, Power BI's error).
+  err(msg, t) { return this.type(t) ? `CAST(error(${msg}) AS ${this.type(t)})` : `error(${msg})`; }
 
   // As DAX converts: 3.0 as "3", 0.1 + 0.2 as "0.3" (15 digits), 1E+20; a date as 1/5/2024, with
   // the time when it is not midnight; TRUE as "TRUE".

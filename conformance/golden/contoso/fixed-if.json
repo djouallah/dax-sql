@@ -1,0 +1,284 @@
+{
+ "add-selected-measure": {
+  "hash": "c86bca26ec98500fb32d0581f09fba6bbf9ce0fd",
+  "columns": [
+   "Customer[Customer]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    0.06349206349206349
+   ],
+   [
+    "Bob",
+    0.19047619047619047
+   ],
+   [
+    "Dan",
+    null
+   ],
+   [
+    "Erin",
+    0.5714285714285714
+   ],
+   [
+    "Chloe",
+    0.06349206349206349
+   ],
+   [
+    null,
+    null
+   ]
+  ]
+ },
+ "add-sum-measure": {
+  "hash": "7157de28587339ae5f650f302a102d334b567990",
+  "columns": [
+   "Customer[Customer]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    285.7143
+   ],
+   [
+    "Bob",
+    264.2857
+   ],
+   [
+    "Dan",
+    null
+   ],
+   [
+    "Erin",
+    2.8571
+   ],
+   [
+    "Chloe",
+    322.8571
+   ],
+   [
+    null,
+    null
+   ]
+  ]
+ },
+ "add-sum-sum": {
+  "hash": "d2bfe6c6480276d5dff34b057e43354e7d527499",
+  "columns": [
+   "Customer[Customer]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    875.7143
+   ],
+   [
+    "Bob",
+    875.7143
+   ],
+   [
+    "Dan",
+    875.7143
+   ],
+   [
+    "Erin",
+    875.7143
+   ],
+   [
+    "Chloe",
+    875.7143
+   ],
+   [
+    null,
+    875.7143
+   ]
+  ]
+ },
+ "sc-selected-by-number": {
+  "hash": "82152d992a6df6352195182614308bec50d5fd17",
+  "columns": [
+   "Customer[Customer]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    2880.0
+   ],
+   [
+    "Bob",
+    1168.4211
+   ],
+   [
+    "Erin",
+    4.7059
+   ],
+   [
+    "Chloe",
+    3254.4
+   ]
+  ]
+ },
+ "sc-selected-sum": {
+  "hash": "af3f753d7ab74e138a329349986bff2417a38459",
+  "columns": [
+   "Customer[Customer]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    285.7143
+   ],
+   [
+    "Bob",
+    264.2857
+   ],
+   [
+    "Erin",
+    2.8571
+   ],
+   [
+    "Chloe",
+    322.8571
+   ]
+  ]
+ },
+ "sc-sum-by-number": {
+  "hash": "88642ba69a7199d0f0c726fa703c4a369ce4a039",
+  "columns": [
+   "Customer[Customer]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    2880.0
+   ],
+   [
+    "Bob",
+    1168.4211
+   ],
+   [
+    "Erin",
+    4.7059
+   ],
+   [
+    "Chloe",
+    3254.4
+   ]
+  ]
+ },
+ "sc-sum-constant": {
+  "hash": "da6ae10c2e8672269de9fbd7481b51d62391e8e7",
+  "columns": [
+   "Customer[Customer]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    285.7143
+   ],
+   [
+    "Bob",
+    264.2857
+   ],
+   [
+    "Dan",
+    0.07142857142857142
+   ],
+   [
+    "Erin",
+    2.8571
+   ],
+   [
+    "Chloe",
+    322.8571
+   ],
+   [
+    null,
+    0.07142857142857142
+   ]
+  ]
+ },
+ "sc-sum-measure": {
+  "hash": "3a28cfe2db3d9e30ea9e69cf68fe74df2d4920a3",
+  "columns": [
+   "Customer[Customer]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    285.7143
+   ],
+   [
+    "Bob",
+    264.2857
+   ],
+   [
+    "Erin",
+    2.8571
+   ],
+   [
+    "Chloe",
+    322.8571
+   ]
+  ]
+ },
+ "sc-sum-slash": {
+  "hash": "0e77a46f05153acc4bd2a13bdce0431f48519df0",
+  "columns": [
+   "Customer[Customer]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    285.7143
+   ],
+   [
+    "Bob",
+    264.2857
+   ],
+   [
+    "Erin",
+    2.8571
+   ],
+   [
+    "Chloe",
+    322.8571
+   ]
+  ]
+ },
+ "sc-sum-sum": {
+  "hash": "4dc2041e2cb82fd6f9a620a4453151ee5295f724",
+  "columns": [
+   "Customer[Customer]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    285.7143
+   ],
+   [
+    "Bob",
+    264.2857
+   ],
+   [
+    "Erin",
+    2.8571
+   ],
+   [
+    "Chloe",
+    322.8571
+   ]
+  ]
+ }
+}

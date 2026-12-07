@@ -134,7 +134,10 @@ function query() {
   let order = '';
   if (dims.length && chance(0.25)) {
     const by = pick(aggs).name;
-    order = `ORDER BY ${by} DESC, ${dims.map(col).join(', ')}`;
+    // Then every other column of the SELECT, by its place: rows tied on the first are in an order
+    // the query says (a subtotal row and a blank group's tie on the groups and the measure).
+    const at = select.findIndex(s => s.endsWith(` AS ${by}`)) + 1;
+    order = `ORDER BY ${at} DESC, ${select.map((_, i) => i + 1).filter(i => i !== at).join(', ')}`;
     if (chance(0.4)) order += ` FETCH FIRST ${int(1, 5)} ROWS WITH TIES`;
   }
   const roles = cfg.roles.length && chance(0.1) ? [pick(cfg.roles)] : null;

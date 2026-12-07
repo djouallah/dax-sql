@@ -44,6 +44,13 @@ is a bug.
 - The suite in `conformance/` measures progress: its queries, the goldens from Power BI, and
   the badges on the README. Nothing else counts toward conformance, and nobody keeps a list of
   known mismatches.
+- **DuckDB is always at 100%.** That is an invariant, not a target: every query in the suite
+  matches Power BI on DuckDB. A new query joins the suite only once DuckDB answers it as Power BI
+  does: fix DuckDB first, then add it. A new case DuckDB misses is fixed before anything else.
+- **Only deterministic answers are tests.** A query whose Power BI answer is not deterministic
+  (it changes from run to run, or depends on unordered storage) or is floating-point noise is
+  not a test: it does not go in the suite. Rewrite it so the answer is deterministic, or leave
+  it out.
 - Never edit a query or a golden to make dax-sql pass. Fix the compiler instead.
 - CI is the check. Push your work, read the workflows, and treat `stable` as the commit CI
   vouches for.

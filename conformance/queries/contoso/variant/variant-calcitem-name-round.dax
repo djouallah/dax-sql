@@ -1,0 +1,2 @@
+// note: ROUND of MINX over the years of a measure the Name calculation item turns into its name, by year (blind20261207-0007's shape)
+EVALUATE SUMMARIZECOLUMNS('Date'[Year], "r", CALCULATE(ROUND(MINX(VALUES('Date'[Year]), [Products Sold]), 2), 'Time Calc'[Time Calc] = "Name"), "plain", CALCULATE([Products Sold], 'Time Calc'[Time Calc] = "Name"))

@@ -1,0 +1,2 @@
+// note: MINX and MAXX of an expression that is a number for one product and a text for the others: the text left out, or compared
+EVALUATE ROW("minx", MINX(VALUES('Product'[Name]), IF('Product'[Name] = "Cap", 5, 'Product'[Name])), "maxx", MAXX(VALUES('Product'[Name]), IF('Product'[Name] = "Cap", 5, 'Product'[Name])), "sumx", SUMX(VALUES('Product'[Name]), IF('Product'[Name] = "Cap", 5, 'Product'[Name])), "countx", COUNTX(VALUES('Product'[Name]), IF('Product'[Name] = "Cap", 5, 'Product'[Name])))

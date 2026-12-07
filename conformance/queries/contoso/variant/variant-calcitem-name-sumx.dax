@@ -1,0 +1,2 @@
+// note: SUMX over the years of a measure the Name calculation item turns into its name (text)
+EVALUATE ROW("sumx", CALCULATE(SUMX(VALUES('Date'[Year]), [Products Sold]), 'Time Calc'[Time Calc] = "Name"))

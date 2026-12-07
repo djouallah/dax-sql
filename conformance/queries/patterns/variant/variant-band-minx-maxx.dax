@@ -1,0 +1,2 @@
+// note: MINX and MAXX over genders of a measure that is MAXX of a text (a band's name)
+EVALUATE ROW("minx", MINX(VALUES('Customer'[Gender]), [Customer Sales Band]), "maxx", MAXX(VALUES('Customer'[Gender]), [Customer Sales Band]))

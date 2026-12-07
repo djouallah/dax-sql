@@ -1,0 +1,2 @@
+// note: MINX over the years of a measure the Name calculation item turns into its name (text): a variant's text left out, or the text
+EVALUATE ROW("minx", CALCULATE(MINX(VALUES('Date'[Year]), [Products Sold]), 'Time Calc'[Time Calc] = "Name"))

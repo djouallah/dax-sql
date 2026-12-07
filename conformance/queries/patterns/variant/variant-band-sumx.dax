@@ -1,0 +1,2 @@
+// note: SUMX over genders of a measure that is MAXX of a text (a band's name): the text left out, or Power BI's error
+EVALUATE ROW("sumx", SUMX(VALUES('Customer'[Gender]), [Customer Sales Band]))

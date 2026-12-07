@@ -1,0 +1,2 @@
+// note: COUNTX and AVERAGEX over genders of a measure that is MAXX of a text (a band's name)
+EVALUATE ROW("countx", COUNTX(VALUES('Customer'[Gender]), [Customer Sales Band]), "averagex", AVERAGEX(VALUES('Customer'[Gender]), [Customer Sales Band]))

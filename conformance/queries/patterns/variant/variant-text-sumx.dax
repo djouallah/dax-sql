@@ -1,0 +1,2 @@
+// note: SUMX over genders of the gender itself, a text column: Power BI's error, or the text left out
+EVALUATE ROW("sumx", SUMX(VALUES('Customer'[Gender]), 'Customer'[Gender]))

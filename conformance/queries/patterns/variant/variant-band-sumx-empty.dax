@@ -1,0 +1,2 @@
+// note: SUMX over genders of a measure that is MAXX of a text (a band's name), on dates that are none: each blank (blind20261207-0033's shape)
+EVALUATE ROW("sumx", CALCULATE(SUMX(VALUES('Customer'[Gender]), [Customer Sales Band]), DATESBETWEEN('Date'[Date], DATE(2024, 10, 21), DATE(2024, 3, 13))))

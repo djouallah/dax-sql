@@ -1,0 +1,2 @@
+// note: MINX and MAXX with their variant argument TRUE, of an expression that is a number for one product and a text for the others
+EVALUATE ROW("minx", MINX(VALUES('Product'[Name]), IF('Product'[Name] = "Cap", 5, 'Product'[Name]), TRUE), "maxx", MAXX(VALUES('Product'[Name]), IF('Product'[Name] = "Cap", 5, 'Product'[Name]), TRUE))

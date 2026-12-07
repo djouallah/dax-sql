@@ -180,14 +180,17 @@ function dateAdd(c, args, env, ast) {
     // blank-safe match against the union, which DuckDB runs as a correlated EXISTS per date:
     // TPC-DS SF1 fuzz3-0112 3 s to 10 s.)
     const ends = ir.filter(visible, erow, and(ir.op('eq', e, endOf(e, 'month')), { k: 'insub', e: [{ ...shift(e, -1, 'day'), nn: true }], src: near, t: 'bool', nn: true }));
-    for (const k of [1, 2, 3]) {
-      const lrow = ir.rowOf(ends, 'table'), to = shift(ir.col(lrow, 0), n, unit), next = shift(to, k, 'day');
-      const day = ir.project(ends, lrow, [{ name: col.name, expr: next, lineage: col, t: 'datetime' }, { name: 'end', expr: endOf(to, 'month'), lineage: null, t: 'datetime' }]);
-      const drow = ir.rowOf(day, 'table'), dv = ir.col(drow, 0);
-      const kept = ir.filter(day, drow, and(ir.op('le', dv, ir.col(drow, 1)), { k: 'insub', e: [dv], src: all, t: 'bool', nn: true }));
-      const krow = ir.rowOf(kept, 'table');
-      out.push(ir.project(kept, krow, [{ name: col.name, expr: ir.col(krow, 0), lineage: col, t: 'datetime' }]));
-    }
+    // The 1 to 3 days after: the ends by the rows 1, 2, 3, one relation (three, one per day, wrote
+    // the visible dates out three times more: edges blind20261206x47654918857-0052's SQL 173 KB to
+    // 290 KB, twice its time).
+    const ks = { k: 'rows', rows: [1, 2, 3].map(k => [ir.lit(k, 'int')]), cols: [{ name: 'k', lineage: null, t: 'int' }], base: null };
+    const byK = { k: 'cross', srcs: [ends, ks], cols: [...ends.cols, ...ks.cols], base: null };
+    const lrow = ir.rowOf(byK, 'table'), to = shift(ir.col(lrow, 0), n, unit), next = shift(to, ir.col(lrow, ends.cols.length), 'day');
+    const day = ir.project(byK, lrow, [{ name: col.name, expr: next, lineage: col, t: 'datetime' }, { name: 'end', expr: endOf(to, 'month'), lineage: null, t: 'datetime' }]);
+    const drow = ir.rowOf(day, 'table'), dv = ir.col(drow, 0);
+    const kept = ir.filter(day, drow, and(ir.op('le', dv, ir.col(drow, 1)), { k: 'insub', e: [dv], src: all, t: 'bool', nn: true }));
+    const krow = ir.rowOf(kept, 'table');
+    out.push(ir.project(kept, krow, [{ name: col.name, expr: ir.col(krow, 0), lineage: col, t: 'datetime' }]));
   }
   const cols = [{ name: col.name, lineage: col, t: 'datetime' }];
   let moved1 = out.length === 1 ? out[0] : { k: 'union', srcs: out, cols, base: null };

@@ -58,7 +58,7 @@ function semi(src, c) {
   const inner = rest.length ? P.select(R, P.and(rest)) : R;
   const around = [...free(inner)];
   if (around.some(col => mine.has(col))) return null;
-  if (keys.length < 2 && !around.length) return null;
+  if (!keys.length || keys.length < 2 && !around.length) return null;
   const vals = P.distinct(P.project(inner, keys.map((k, i) => ({ name: `${k.x.col.name}_${i}`, expr: k.a, t: k.x.col.t }))));
   const j = P.join('inner', src, vals, P.and(keys.map((k, i) => k.m(P.ref(k.x.col), P.ref(vals.cols[i])))));
   return P.projectAs(j, src.cols.map(col => ({ col, expr: P.ref(col) })));

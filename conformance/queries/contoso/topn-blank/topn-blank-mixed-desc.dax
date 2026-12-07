@@ -1,0 +1,2 @@
+// note: TOPN by a value that is the whole number 5 on the blank color and the number 5.0 on the others (blind20261207x47737757243-0086: Power BI's TOPN put the blank color's whole 4350 after the others' 4350.0)
+EVALUATE TOPN(1, ADDCOLUMNS(VALUES('Product'[Color]), "m", IF(ISBLANK('Product'[Color]), 5, 5.5 - 0.5)), [m], DESC, 'Product'[Color], ASC)

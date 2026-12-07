@@ -1,0 +1,2 @@
+// note: the same, ascending
+EVALUATE TOPN(1, ADDCOLUMNS(VALUES('Product'[Color]), "m", IF(ISBLANK('Product'[Color]), 5, 5.5 - 0.5)), [m], ASC, 'Product'[Color], ASC)

@@ -1,0 +1,2 @@
+// note: TOPN by MAX of a blank or a number and a whole-number sum, as in the blind query
+EVALUATE TOPN(3, ADDCOLUMNS(VALUES('Product'[Color]), "m", MAX(DIVIDE(SUM('Sales'[Qty]), 1000000), SUM('Sales'[Amount]) * 0 + 5)), [m], DESC, 'Product'[Color], ASC)

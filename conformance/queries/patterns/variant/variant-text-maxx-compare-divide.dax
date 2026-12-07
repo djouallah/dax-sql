@@ -1,0 +1,2 @@
+// note: a measure that is MAXX of a text, compared with DIVIDE(1, 3)
+EVALUATE ROW("d", [Visual Best Subcategory] > DIVIDE(1, 3))

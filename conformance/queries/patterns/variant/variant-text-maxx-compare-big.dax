@@ -1,0 +1,2 @@
+// note: a measure that is MAXX of a text, compared with 1E300 (MAXX of a text > -1E300 was Power BI's comparison error, > 100.5 true)
+EVALUATE ROW("b", [Visual Best Subcategory] > 1E300)

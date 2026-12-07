@@ -1,0 +1,2 @@
+// note: a measure that is MAXX of a text, compared with SQRT(2), a number that is no decimal
+EVALUATE ROW("s", [Visual Best Subcategory] > SQRT(2))

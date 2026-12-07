@@ -1,0 +1,2 @@
+// note: MAXX of a text written in the query, compared with 1E300
+EVALUATE ROW("pos", MAXX(VALUES('Subcategory'[Subcategory]), 'Subcategory'[Subcategory]) > 1E300)

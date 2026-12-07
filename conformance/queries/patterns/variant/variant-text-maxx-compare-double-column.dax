@@ -1,0 +1,2 @@
+// note: a measure that is MAXX of a text, compared with MAX of a column of doubles
+EVALUATE ROW("c", [Visual Best Subcategory] > MAX('Sales'[Net Price]))

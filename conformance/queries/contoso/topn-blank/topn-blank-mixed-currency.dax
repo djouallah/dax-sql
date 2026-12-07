@@ -1,0 +1,2 @@
+// note: TOPN by a currency 5 on the blank color and the number 5.0 on the others
+EVALUATE TOPN(1, ADDCOLUMNS(VALUES('Product'[Color]), "m", IF(ISBLANK('Product'[Color]), CURRENCY(5), 5.5 - 0.5)), [m], DESC, 'Product'[Color], ASC)

@@ -1,0 +1,2 @@
+// note: a measure that is MAXX of a text, compared with -100.5 and with -(100.5)
+EVALUATE ROW("a", [Visual Best Subcategory] > -100.5)

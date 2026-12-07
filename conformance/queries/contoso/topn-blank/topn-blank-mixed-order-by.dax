@@ -1,0 +1,2 @@
+// note: the same values in ORDER BY, and whether they are equal
+EVALUATE ADDCOLUMNS(VALUES('Product'[Color]), "m", IF(ISBLANK('Product'[Color]), 5, 5.5 - 0.5), "e", IF(ISBLANK('Product'[Color]), 5, 5.5 - 0.5) = 5) ORDER BY [m] DESC, 'Product'[Color] ASC

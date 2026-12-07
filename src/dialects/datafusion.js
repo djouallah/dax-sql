@@ -1,7 +1,7 @@
-// Apache DataFusion's SQL (tested on main): PostgreSQL's SQL, as DataFusion reads it, over the
+// Apache DataFusion's SQL (tested on main): arrow.js's SQL, as DataFusion reads it, over the
 // query plan unnested (planSql { unnest: true }). DataFusion 56 unnests some correlated
 // subqueries itself (EXISTS and IN, a scalar subquery, LATERAL), but not robustly: the correlated
-// plan's suite run (2026-12-04) was stopped past 40 min. As postgres.js writes it, for DataFusion: each relation a SELECT reads a CTE of
+// plan's suite run (2026-12-04) was stopped past 40 min. As arrow.js writes it, for DataFusion: each relation a SELECT reads a CTE of
 // its own (DataFusion's parser nests only so deep); a blank-safe key IS NOT DISTINCT FROM, which
 // DataFusion joins on as on =; a value written where it is read (not bound in a subquery's row: a
 // correlated subquery). What it writes differently:
@@ -9,7 +9,7 @@
 // - generate_series is a table (its rows' column `value`); a series whose bounds are a row's
 //   reads them by scalar subqueries (its table function takes constant arguments only).
 // - A sum of floating-point values as a DECIMAL's (the same at each read of its CTE); MEDIAN is median.
-import { PostgresDialect, KEEP_UPPER } from './postgres.js';
+import { ArrowDialect, KEEP_UPPER } from './arrow.js';
 import { POLARS_MATH, polarsMath } from './polars-math.js';
 import { textKey, textMinMax } from './text-key.js';
 import { financialSQL, INLINE_FINANCIAL } from './duckdb-financial.js';
@@ -25,7 +25,7 @@ const days = v => `CAST(CAST(${v} AS DATE) AS BIGINT)`;
 // A series of bounds that are not constants: this many steps at most.
 export const SERIES_STEPS = 1000000;
 
-export class DataFusionDialect extends PostgresDialect {
+export class DataFusionDialect extends ArrowDialect {
   name = 'datafusion';
   // DAX's functions the plan writes from its common operators (functions/statistical.js).
   // DAX's math functions as Polars writes them (polars-math.js), in DataFusion's operators.
@@ -93,7 +93,7 @@ export class DataFusionDialect extends PostgresDialect {
     if (name.startsWith('dax_')) { const m = polarsMath(name, a, { ops: true, ref: true }) ?? financialSQL(name, a, nodes, { inline: true }); if (m != null) return m; }
     switch (name) {
       case 'log10': return `log10(${x})`;
-      // (postgres.js: the characters whose upper case is more than one kept out, by translate.)
+      // (arrow.js: the characters whose upper case is more than one kept out, by translate.)
       case 'upper': {
         const keep = [...KEEP_UPPER, 'ŉ', 'ǰ', 'ẖ', 'ẗ', 'ẘ', 'ẙ', 'ẚ'], marks = keep.map((_, i) => String.fromCharCode(0xE000 + i)).join('');
         return `translate(upper(translate(${x}, '${keep.join('')}', '${marks}')), '${marks}', '${keep.join('')}')`;

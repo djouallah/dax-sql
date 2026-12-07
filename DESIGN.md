@@ -1277,7 +1277,7 @@ LIMIT 10
   keeps the rows tied with the n-th.
 - Conditions: comparisons, `AND`, `OR`, `NOT`, `IN`, `BETWEEN`, `IS NULL` (`ISBLANK`), `LIKE`
   (`'x'`, `'x%'`, `'%x'`, `'%x%'`), `CASE`, `CAST` (`AS DATE` drops the time), `DATE '…'`,
-  `TIMESTAMP '…'`, `||` (below `+` and `-`, as in PostgreSQL), `%` (SQL's remainder, the sign of
+  `TIMESTAMP '…'`, `||` (below `+` and `-`, as in DuckDB), `%` (SQL's remainder, the sign of
   the dividend), `LOG(base, x)`, `TRIM` (the ends only, as SQL's); other functions are DAX's of
   the same name. Values compare as in DAX: text by case (as the engine compares it), a blank
   equal to 0 or `""`.
@@ -1379,7 +1379,7 @@ SELECT m.*, p.n FROM m JOIN (SELECT "Color", COUNT(*) AS n FROM "Product" GROUP 
 | `passes/` | the optimizer: passes over the query plan (`decorrelate.js`, `fuse.js`, `fuse-applies.js`, `joins.js`, `outer.js`, `standard.js`, `exact.js`, `share.js`, `inline.js`, `renames.js`, `prune.js`) |
 | `plan-sql.js`, `explain.js` | the query plan as SQL; drawn as a tree |
 | `format.js` | FORMAT's patterns, read into what a dialect writes |
-| `dialects/` | what differs between SQL engines: `base.js` (the interface), `duckdb.js`, `duckdb-format.js`, `tsql.js`, `tsql-format.js`, `postgres.js` and `postgres-format.js` (PostgreSQL's SQL, which Polars and DataFusion read), `polars.js`, `datafusion.js` |
+| `dialects/` | what differs between SQL engines: `base.js` (the interface), `duckdb.js`, `duckdb-format.js`, `tsql.js`, `tsql-format.js`, `arrow.js` and `arrow-format.js` (the SQL Polars and DataFusion read), `polars.js`, `datafusion.js` |
 | `errors.js` | `DaxError` and its codes |
 
 The SQL it writes:
@@ -1471,9 +1471,9 @@ the tables a model reads, run by Fabric's distributed engine. It has its own dri
 package depends on nothing new. `tsql.yml` runs it on each push that changes the compiler or the
 suite, signed in as the Oracle is (an OIDC federated login); a query has 30 s to answer.
 
-### PostgreSQL's SQL
+### Arrow engines' SQL
 
-`dialects/postgres.js` writes PostgreSQL's SQL as Polars and DataFusion read it; it is not a
+`dialects/arrow.js` writes the SQL Polars and DataFusion read; it is not a
 dialect of its own. It has what DuckDB has but `QUALIFY` (a SELECT around the window) and lists;
 each relation a SELECT reads is a CTE of its own (no `MATERIALIZED`), a value is written where it
 is read, and a blank-safe key is `IS NOT DISTINCT FROM`. Where it differs from DuckDB's:
@@ -1489,11 +1489,11 @@ is read, and a blank-safe key is `IS NOT DISTINCT FROM`. Where it differs from D
 
 ### Polars
 
-`dialect: 'polars'` writes PostgreSQL's SQL as Polars' SQLContext reads it (Polars 2.2), over
+`dialect: 'polars'` writes `arrow.js`'s SQL as Polars' SQLContext reads it (Polars 2.2), over
 the query plan unnested, as T-SQL's: Polars main does not unnest every correlated subquery yet
 (pola-rs/polars#31372, #31373). What it fails on correlated is a Polars bug to file.
 `polars.yml` runs the correlated plan beside, as a measure.
-Where it differs from PostgreSQL's:
+Where it differs from `arrow.js`'s:
 
 - No `MATERIALIZED`. Each relation a SELECT reads is a CTE of its own (`flatSql`): Polars runs the
   suite 13% faster so than with relations nested.

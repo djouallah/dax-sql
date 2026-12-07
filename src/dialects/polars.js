@@ -1,8 +1,8 @@
-// Polars SQL (pl.SQLContext, Polars main): PostgreSQL's SQL, as Polars reads it, over the
+// Polars SQL (pl.SQLContext, Polars main): arrow.js's SQL, as Polars reads it, over the
 // query plan unnested, as T-SQL's: Polars main does not unnest every correlated subquery yet
 // (pola-rs/polars#31372, #31373); what it fails on correlated is its bug to file (polars.yml
 // measures the correlated plan beside).
-// As postgres.js writes it, for Polars: WITH has no MATERIALIZED (a CTE is a lazy frame, computed
+// As arrow.js writes it, for Polars: WITH has no MATERIALIZED (a CTE is a lazy frame, computed
 // once where it is read); each relation a SELECT reads a CTE of its own (the suite in 111.6 s so,
 // 125.9 s nested); a blank-safe key is IS NOT DISTINCT FROM (as fast as = since
 // pola-rs/polars#31049); a value is bound in a row of its own, read by a derived table's
@@ -13,8 +13,8 @@
 //   date column so): a Polars DATE takes no time of day (a fraction of a day added, FORMAT's
 //   hours: "`nanosecond` operation not supported for dtype `date`").
 // What each is for, on the Polars it runs on: conformance/engines/dax-sql-polars/repros.py.
-import { PostgresDialect } from './postgres.js';
-import { generalNumber } from './postgres-format.js';
+import { ArrowDialect } from './arrow.js';
+import { generalNumber } from './arrow-format.js';
 import { POLARS_MATH, polarsMath } from './polars-math.js';
 import { textKey, textMinMax } from './text-key.js';
 import { financialSQL, INLINE_FINANCIAL, DATED_FINANCIAL, POLARS_DATES } from './duckdb-financial.js';
@@ -36,7 +36,7 @@ const constInt = n => (n?.k === 'lit' && Number.isInteger(n.v) ? n.v
 const months = (x, k) => (k === 0 ? x : `(${x} ${k > 0 ? '+' : '-'} INTERVAL '${Math.abs(k)} months')`);
 
 
-export class PolarsDialect extends PostgresDialect {
+export class PolarsDialect extends ArrowDialect {
   name = 'polars';
   // DAX's functions the plan writes from its common operators (functions/statistical.js).
   daxFns = new Set(['GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX', 'FORMAT LOCALE', 'FORMAT 37 DECIMALS', 'NETWORKDAYS', 'RAND', 'RANDBETWEEN', ...POLARS_MATH]);
@@ -168,7 +168,7 @@ export class PolarsDialect extends PostgresDialect {
     // naive timestamp: pola-rs/polars#31355), which no TIMESTAMP compares with.
     if (name === 'utcnow') return "CAST(timezone('UTC', now()) AS TIMESTAMP)";
     if (name === 'utctoday') return "CAST(CAST(timezone('UTC', now()) AS DATE) AS TIMESTAMP)";
-    // PostgreSQL's functions of a date that give a DATE: a TIMESTAMP.
+    // The functions of a date that give a DATE: a TIMESTAMP.
     if (DATES.has(name)) return `CAST(${super.fn(name, a, nodes)} AS TIMESTAMP)`;
     const [x, y, z] = a;
     switch (name) {

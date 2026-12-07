@@ -1,5 +1,5 @@
 // A number or a date as DAX writes it by default (General Number, General Date), for Polars and
-// DataFusion (postgres.js). FORMAT by a pattern is the plan's (passes/text.js), not written here.
+// DataFusion (arrow.js). FORMAT by a pattern is the plan's (passes/text.js), not written here.
 //
 // A value is bound once (bind: a subquery's row the body reads); one that aggregates or windows
 // the rows around it is written in place instead, as a subquery's own COUNT(*) would count its

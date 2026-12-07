@@ -1,12 +1,12 @@
-// PostgreSQL's SQL, which Polars (polars.js) and DataFusion (datafusion.js) read: not a dialect of
-// its own. Booleans, IS NOT DISTINCT FROM, FILTER on an aggregate, as DuckDB; no QUALIFY (a SELECT
+// The SQL the two Arrow engines, Polars (polars.js) and DataFusion (datafusion.js), read: not a
+// dialect of its own. Booleans, IS NOT DISTINCT FROM, FILTER on an aggregate, as DuckDB; no QUALIFY (a SELECT
 // around the window), no list (an array), / of two whole numbers a whole number, a division by
 // zero an error, and its own names for the date functions. Each relation a SELECT reads is a CTE
 // of its own (no MATERIALIZED), a value is written where it is read, a blank-safe key is
 // IS NOT DISTINCT FROM.
 import { Dialect } from './base.js';
 import { semantic } from '../errors.js';
-import { generalNumber, generalDate, dateSerial, serialDate, e14 } from './postgres-format.js';
+import { generalNumber, generalDate, dateSerial, serialDate, e14 } from './arrow-format.js';
 
 const UNIT_SQL = { day: 'DAY', week: 'WEEK', month: 'MONTH', quarter: 'QUARTER', year: 'YEAR', hour: 'HOUR', minute: 'MINUTE', second: 'SECOND' };
 const fl = x => `CAST(${x} AS DOUBLE PRECISION)`;
@@ -22,7 +22,7 @@ export const KEEP_UPPER = ['ß', 'ﬀ', 'ﬁ', 'ﬂ', 'ﬃ', 'ﬄ', 'ﬅ', 'ﬆ'
 // 21! to 170! as doubles, each the one before times n (as Power BI's).
 const FACTS = Array.from({ length: 150 }, (_, i) => { let f = 1; for (let k = i + 21; k >= 1; k--) f *= k; return `WHEN ${i + 21} THEN ${String(f).replace('e+', 'E+')}`; }).join(' ');
 const ERR_FIXED = 'DAX: the result of a conversion or arithmetic operation is too large or too small for a fixed decimal number';
-export class PostgresDialect extends Dialect {
+export class ArrowDialect extends Dialect {
   // The plan's defined functions it has its own of (UNICODE: ascii(), of any character; EXACT:
   // its texts' own =, which Polars' text equality, folded as Power BI compares, is not).
   nativeFns = new Set(['unicode', 'exact']);
@@ -50,11 +50,11 @@ export class PostgresDialect extends Dialect {
 
   type(t) { return t === 'string' ? 'TEXT' : t === 'date' ? 'DATE' : super.type(t); }
   // A NULL in a subquery's column is TEXT, which no UNION arm of a number matches: typed.
-  // A comparison with a NaN operand: true for <>, else false (IEEE's, Power BI's; PostgreSQL,
+  // A comparison with a NaN operand: true for <>, else false (IEEE's, Power BI's;
   // Polars and DataFusion order NaN as a number, past the others, equal to itself).
   nanCompare(cmp, xs, ne) { return `(CASE WHEN ${xs.map(v => this.fn('isnan', [v])).join(' OR ')} THEN ${ne ? 'TRUE' : 'FALSE'} ELSE ${cmp} END)`; }
-  // A number with a fraction as a double (0.1e0): 0.1 is a NUMERIC to PostgreSQL, a DECIMAL to
-  // Polars, exact (0.1 + 0.2 = 0.3, which DAX's doubles are not: adv-ty-float-equality).
+  // A number with a fraction as a double (0.1e0): 0.1 is an exact DECIMAL to
+  // Polars (0.1 + 0.2 = 0.3, which DAX's doubles are not: adv-ty-float-equality).
   literal(v, t) {
     if (v === null) return this.nullOf(t);
     if (typeof v === 'number' && t === 'double' && Number.isFinite(v) && !Number.isInteger(v)) { const s = this.num(v); return /e/i.test(s) ? s : `${s}e0`; }
@@ -155,7 +155,7 @@ export class PostgresDialect extends Dialect {
       case 'even': return `CAST(sign(${x}) * ceil(abs(${fl(x)}) / 2) * 2 AS BIGINT)`;
       case 'odd': return `CAST(sign(${x}) * (ceil((abs(${fl(x)}) + 1) / 2) * 2 - 1) AS BIGINT)`;
       case 'value': return fl(x);
-      // Text as a date: PostgreSQL reads ISO, and en-US's 3/5/2024 and March 5, 2024 (DateStyle MDY).
+      // Text as a date: ISO, and en-US's 3/5/2024 and March 5, 2024 (DateStyle MDY).
       case 'cast': return this.cast(x, JSON.parse(y.replace(/^'|'$/g, '"')));
       // text
       case 'left': return `left(${x}, ${y ? int(y) : 1})`;

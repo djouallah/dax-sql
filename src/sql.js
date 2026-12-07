@@ -328,7 +328,7 @@ class Parser {
     if (not) throw this.err('expected IN, BETWEEN or LIKE');
     return l;
   }
-  // || binds looser than + and -, as in PostgreSQL and DuckDB: 'a' || 1 + 2 is 'a3'.
+  // || binds looser than + and -, as in DuckDB: 'a' || 1 + 2 is 'a3'.
   add() {
     const at = this.tok?.at;
     let l = this.sum();

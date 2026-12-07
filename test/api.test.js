@@ -23,7 +23,7 @@ test('createCompiler takes its documented options and refuses any other, or a va
   });
   createCompiler(model(), { dialect: new DuckDBDialect(), castOutput: false, roles: 'Paris', tableSource: undefined });
   for (const o of [{ blankRows: false }, { aliasStart: 3 }, { security: [] }, { orphan: () => 1 }]) inputError(() => createCompiler(model(), o));
-  for (const o of [{ orphans: true }, { dialect: 'postgres' }, { columnNames: 'long' }, { castOutput: 'yes' }, { roles: [1] }, { user: 1 }])
+  for (const o of [{ orphans: true }, { dialect: 'nope' }, { columnNames: 'long' }, { castOutput: 'yes' }, { roles: [1] }, { user: 1 }])
     inputError(() => createCompiler(model(), o));
   inputError(() => createCompiler(model(), []));
 });

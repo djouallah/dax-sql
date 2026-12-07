@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 504763615 blind20261207x47749403849, number 39)
+EVALUATE ADDCOLUMNS(VALUES('Date'[Year]), "m0", MAX(CALCULATE([Share of Category], DATESINPERIOD('Date'[Date], DATE(2024, 9, 11), -1, MONTH)), LEN(CONCATENATEX(VALUES('Date'[Month]), 'Date'[Month], ","))), "m1", RANKX(ALL('Product'[Color]), ROUND(IF(SUM('Sales'[Qty]) > 100, AVERAGE('Returns'[ReturnQty]), [Big Orders]), 4), , DESC, Dense))

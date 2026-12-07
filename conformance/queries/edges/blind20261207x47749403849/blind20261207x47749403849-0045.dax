@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 504763615 blind20261207x47749403849, number 45)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Country'[Country], "m0", IF(ISINSCOPE('Region'[Region]), MAXX(VALUES('Product'[Product]), [Margin]), [Share In Scope]), "m1", MAX('Sales'[Unit Price])), 'StoreProfile'[Format] IN { "Flagship", "Outlet", "zz-none" })

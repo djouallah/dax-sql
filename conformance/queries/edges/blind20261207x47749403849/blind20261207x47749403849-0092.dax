@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 504763615 blind20261207x47749403849, number 92)
+// roles: Retail
+EVALUATE SUMMARIZECOLUMNS(FILTER(VALUES('Product'[Brand]), 'Product'[Brand] IN { "zz-none", "Ünïcorn" }), "m0", COUNTROWS(GENERATE(VALUES('Date'[Weekend]), TOPN(1, VALUES('Customer'[Segment]), SUM('Target'[Target])))), "m1", [Customers No Blank], "m2", [Sales YoY %])

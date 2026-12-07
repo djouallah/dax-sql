@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 504763615 blind20261207x47749403849, number 14)
+EVALUATE ROW("m0", IF(ISINSCOPE('date_dim'[d_year]), DIVIDE(CALCULATE(AVERAGE('store_sales'[ss_net_profit]), DATESBETWEEN('date_dim'[d_date], DATE(1999, 1, 1), DATE(2026, 10, 24))), CALCULATE(MAXX(VALUES('item'[i_class]), [Catalog Net Profit]), ALL('ship_mode'[sm_type]))), CALCULATE(AVERAGEX(VALUES('customer_demographics'[cd_marital_status]), [Store Revenue Same Period LY]), USERELATIONSHIP('catalog_sales'[cs_ship_addr_sk], 'customer_address'[ca_address_sk]))))

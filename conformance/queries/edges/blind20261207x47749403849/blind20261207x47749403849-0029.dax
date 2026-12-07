@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 504763615 blind20261207x47749403849, number 29)
+EVALUATE ROW("m0", DISTINCTCOUNT('Date'[Year]), "m1", IF(VAR v = CALCULATE([Sales PY], PARALLELPERIOD('Date'[Date], -1, YEAR)) RETURN v * 2 + [Shipped Amount] > 10, SUM('Sales'[Quantity]), SUM('Sales'[Discount])))

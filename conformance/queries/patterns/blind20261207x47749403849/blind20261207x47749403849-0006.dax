@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 504763615 blind20261207x47749403849, number 6)
+// roles: France
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Product'[Color], 'Subcategory'[Subcategory], "m0", CALCULATE(LEN(CONCATENATEX(VALUES('Date'[Month]), 'Date'[Month], ",")), REMOVEFILTERS('Customer')), "m1", CALCULATE(CALCULATE((MAX('Sales'[Net Price]) - [Total Cost]), DATESBETWEEN('Date'[Date], DATE(2024, 2, 14), DATE(2022, 1, 24))), INDEX(1, ALL('Category'[Category]), ORDERBY('Category'[Category], ASC)))), 'Product'[Color] <> "White")

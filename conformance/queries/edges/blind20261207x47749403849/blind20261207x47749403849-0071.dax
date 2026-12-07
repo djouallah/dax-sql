@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 504763615 blind20261207x47749403849, number 71)
+EVALUATE SUMMARIZECOLUMNS('Adjust'[Adjust], "m0", DIVIDE(VAR v = [Share In Scope] RETURN v * 2 + CALCULATE([Total Cost], TREATAS({ 2024 }, 'Date'[Year])), COALESCE([Lines], 0)))

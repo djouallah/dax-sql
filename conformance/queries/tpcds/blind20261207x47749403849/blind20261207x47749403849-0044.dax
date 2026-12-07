@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 504763615 blind20261207x47749403849, number 44)
+EVALUATE ADDCOLUMNS(VALUES('store'[s_state]), "m0", TOTALYTD(ABS(ABS(MAX('store_sales'[ss_quantity]))), 'date_dim'[d_date]), "m1", DIVIDE(MINX(VALUES('date_dim'[d_qoy]), ([Store Profit % by Item Category] + [Archive Files])), CALCULATE(([Catalog Net Profit] - COUNTROWS(GENERATE(VALUES('item'[i_class]), TOPN(1, VALUES('item'[i_brand]), [Store Revenue YTD])))), ALL('customer_demographics'[cd_marital_status]))))

@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 504763615 blind20261207x47749403849, number 99)
+// roles: France
+EVALUATE SUMMARIZECOLUMNS('Product'[Brand], "m0", (CALCULATE(MIN('Budget'[Budget]), PARALLELPERIOD('Date'[Date], -1, QUARTER)) * RANKX(ALL('Subcategory'[Subcategory]), ROUND(IF(COUNTROWS('Sales') > 1000, [Visual Moving Avg 3M], DISTINCTCOUNT('Currency'[Currency])), 4))), "m1", [Segment Product Count])

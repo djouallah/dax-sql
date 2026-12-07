@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 504763615 blind20261207x47749403849, number 39)
+EVALUATE ADDCOLUMNS(VALUES('Date'[Year]), "m0", MAX(CALCULATE([Total Weight], DATESINPERIOD('Date'[Date], DATE(2024, 9, 11), -1, MONTH)), LEN(CONCATENATEX(VALUES('Date'[Weekend]), 'Date'[Weekend], ","))), "m1", RANKX(ALL('Product'[Brand]), ROUND(IF(SUM('Sales'[Quantity]) > 100, AVERAGE('Target'[Target]), [Sales PY]), 4), , DESC, Dense))

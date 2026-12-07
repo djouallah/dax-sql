@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 504763615 blind20261207x47749403849, number 98)
+EVALUATE SUMMARIZECOLUMNS('Product'[Price], 'Category'[Category], "m0", DISTINCTCOUNT('Date'[Year]), "m1", TOTALYTD((SWITCH(TRUE(), AVERAGE('Sales'[Qty]) > 1, COUNTROWS('Product'), AVERAGE('Sales'[Amount]) < 0, SUM('Sales'[Qty]), [Big Orders]) - MAXX(VALUES('Product'[Color]), [Avg Price])), 'Date'[Date]))

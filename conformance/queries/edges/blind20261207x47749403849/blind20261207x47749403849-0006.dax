@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 504763615 blind20261207x47749403849, number 6)
+// roles: Retail
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Product'[Brand], 'Customer'[Segment], "m0", CALCULATE(LEN(CONCATENATEX(VALUES('Date'[Quarter]), 'Date'[Quarter], ",")), REMOVEFILTERS('Customer')), "m1", CALCULATE(CALCULATE((MAX('Sales'[Unit Price]) - [Total Cost]), DATESBETWEEN('Date'[Date], DATE(2024, 5, 31), DATE(2023, 1, 16))), INDEX(1, ALL('Customer'[City]), ORDERBY('Customer'[City], ASC)))), 'Product'[Brand] <> "Ünïcorn")

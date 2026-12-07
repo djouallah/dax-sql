@@ -1,0 +1,3 @@
+// expect: error
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 504763615 blind20261207x47749403849, number 27)
+EVALUATE SUMMARIZE('Returns', 'Customer'[Customer], "m0", IF([Sales Amount] > 100, DISTINCTCOUNT('Product'[Price]), [Product Count]), "m1", AVERAGEX(VALUES('Customer'[City]), COUNTROWS('Customer')))

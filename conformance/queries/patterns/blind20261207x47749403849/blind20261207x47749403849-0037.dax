@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 504763615 blind20261207x47749403849, number 37)
+EVALUATE ROW("m0", SWITCH(TRUE(), COUNTROWS(FILTER(VALUES('Customer'[Gender]), [Sales via Account Iteration] > 1)) > 100, [Segment Customer Sales], SUMX(VALUES('Customer'[Country]), [Budget at Valid Grain]) < 10, IF(MIN('Budget'[Budget]) > 1, DISTINCTCOUNT('Customer'[Country]), DISTINCTCOUNT('Product'[Product])), IF(ISBLANK([ABC Product Class]), 0, DISTINCTCOUNT('Date'[Day Name]))))

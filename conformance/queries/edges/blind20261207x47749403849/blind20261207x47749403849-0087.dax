@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 504763615 blind20261207x47749403849, number 87)
+EVALUATE SUMMARIZECOLUMNS('Date'[Month], 'Product'[Product], KEEPFILTERS(TREATAS({ FALSE() }, 'Date'[Weekend])), "m0", AVERAGEX(VALUES('Region'[Region]), TOTALYTD([Total Quantity], 'Date'[Date])), "m1", LEN(LEFT(UPPER(CONCATENATEX(VALUES('Product'[Brand]), 'Product'[Brand], "|", 'Product'[Brand], ASC)), 5)), "m2", IF(ISINSCOPE('Date'[Weekend]), MAX('Sales'[Discount]), IF(ISBLANK(MAX(MAX('Sales'[Unit Price]), [Sales YTD])), 0, TOTALYTD([Margin %], 'Date'[Date]))))

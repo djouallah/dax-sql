@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 504763615 blind20261207x47749403849, number 97)
+EVALUATE ROW("m0", CALCULATE(ABS(SUMX(SUMMARIZE('catalog_sales', 'date_dim'[d_qoy]), [Archive Files])), DATESBETWEEN('date_dim'[d_date], DATE(2025, 2, 19), DATE(2024, 2, 14))), "m1", CALCULATE(LEN(LEFT(UPPER(CONCATENATEX(VALUES('item'[i_color]), 'item'[i_color], "|", 'item'[i_color], ASC)), 4)), 'date_dim'[d_qoy] = 4), "m2", MAX('store_sales'[ss_quantity]))

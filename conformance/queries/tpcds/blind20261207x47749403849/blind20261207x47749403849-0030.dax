@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 504763615 blind20261207x47749403849, number 30)
+EVALUATE SUMMARIZECOLUMNS("m0", MINX(VALUES('promotion'[p_promo_name]), LEN(LEFT(UPPER(CONCATENATEX(VALUES('item'[i_category]), 'item'[i_category], "|", 'item'[i_category], ASC)), 1))))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 504763615 blind20261207x47749403849, number 36)
+EVALUATE SUMMARIZE('Sales', 'Date'[Quarter], 'StoreProfile'[Format], "m0", ABS(TOTALYTD(DISTINCTCOUNT('Product'[Product]), 'Date'[Date])))

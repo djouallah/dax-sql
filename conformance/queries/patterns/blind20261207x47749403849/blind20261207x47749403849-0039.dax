@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 504763615 blind20261207x47749403849, number 39)
+EVALUATE ADDCOLUMNS(VALUES('Date'[Quarter]), "m0", MAX(CALCULATE([Basket Bike Attach %], DATESINPERIOD('Date'[Date], DATE(2024, 7, 17), -1, MONTH)), LEN(CONCATENATEX(VALUES('Employee'[Title]), 'Employee'[Title], ","))), "m1", RANKX(ALL('Product'[Color]), ROUND(IF(SUM('Sales'[Quantity]) > 100, AVERAGE('Budget'[Budget]), [Orders in Transit Relationship]), 4), , DESC, Dense))

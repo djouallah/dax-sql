@@ -1,0 +1,483 @@
+{
+ "blind20261207x47749403849-0012": {
+  "hash": "ef78f7c40f9c35c1c73909d569efd46c740fc6f6",
+  "columns": [
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    24,
+    null
+   ]
+  ]
+ },
+ "blind20261207x47749403849-0022": {
+  "hash": "a652921da43df46c86823279f77922fbf195fa85",
+  "columns": [
+   "Category[Category]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    "Bikes",
+    -6128.0,
+    0.0005357142857142857
+   ],
+   [
+    "Clothing",
+    -6129.0,
+    0.005660377358490566
+   ],
+   [
+    "Accessories",
+    -6129.0,
+    null
+   ],
+   [
+    null,
+    -6130.0,
+    null
+   ]
+  ]
+ },
+ "blind20261207x47749403849-0027": {
+  "hash": "24aa3beff8e7d4ff8067a72153476408977383a8",
+  "error": "Query (3, 10) The column '<oii>Customer</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
+ },
+ "blind20261207x47749403849-0029": {
+  "hash": "1bd06f4ed0449cb6c11d2f9f306501a333a9fbab",
+  "columns": [
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    2,
+    22.0
+   ]
+  ]
+ },
+ "blind20261207x47749403849-0036": {
+  "hash": "8b5fb57d015a8b8a129d7edd906a91f448408ce9",
+  "columns": [
+   "Date[Year]",
+   "Date[Quarter]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    2023,
+    1,
+    3
+   ],
+   [
+    2023,
+    2,
+    1
+   ],
+   [
+    2023,
+    4,
+    1
+   ],
+   [
+    2024,
+    1,
+    4
+   ],
+   [
+    2024,
+    2,
+    1
+   ],
+   [
+    2024,
+    3,
+    1
+   ]
+  ]
+ },
+ "blind20261207x47749403849-0037": {
+  "hash": "a5e4af778e850bd25fb568f88b8834ef329ae598",
+  "columns": [
+   "[m0]"
+  ],
+  "rows": [
+   [
+    12
+   ]
+  ]
+ },
+ "blind20261207x47749403849-0039": {
+  "hash": "d7d1199dc7a9c485d983615ed94e6463d66187d8",
+  "columns": [
+   "Date[Year]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    2023,
+    27,
+    1
+   ],
+   [
+    2024,
+    27,
+    1
+   ],
+   [
+    null,
+    27,
+    1
+   ]
+  ]
+ },
+ "blind20261207x47749403849-0049": {
+  "hash": "eab2ab4913314947c44b5195ae9c55d914ebb598",
+  "columns": [
+   "Customer[City]",
+   "Product[Price]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    "Paris",
+    20.0,
+    3,
+    60.0
+   ],
+   [
+    "Rome",
+    20.0,
+    1,
+    20.0
+   ],
+   [
+    "Paris",
+    1000.0,
+    2,
+    2000.0
+   ],
+   [
+    "Paris",
+    50.0,
+    4,
+    200.0
+   ],
+   [
+    "London",
+    1000.0,
+    1,
+    1000.0
+   ],
+   [
+    "London",
+    50.0,
+    1,
+    50.0
+   ],
+   [
+    "London",
+    800.0,
+    1,
+    800.0
+   ],
+   [
+    "Berlin",
+    20.0,
+    2,
+    null
+   ],
+   [
+    null,
+    20.0,
+    2,
+    null
+   ],
+   [
+    "Berlin",
+    50.0,
+    1,
+    null
+   ],
+   [
+    null,
+    50.0,
+    1,
+    null
+   ],
+   [
+    "Berlin",
+    800.0,
+    1,
+    null
+   ],
+   [
+    null,
+    800.0,
+    1,
+    null
+   ]
+  ]
+ },
+ "blind20261207x47749403849-0052": {
+  "hash": "544f1765a00b63f85f76acafefb38a2623bc8594",
+  "columns": [
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    3200.0,
+    1.0,
+    1.0
+   ]
+  ]
+ },
+ "blind20261207x47749403849-0056": {
+  "hash": "174381638753dc0ab2c86469cae03f2a63f4d1c7",
+  "columns": [
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    3200.0,
+    3200.0
+   ]
+  ]
+ },
+ "blind20261207x47749403849-0071": {
+  "hash": "ee0487dcf8ee22dc9cf7879f52b2b6b1324ccac1",
+  "error": "Query (3, 95) Cannot convert value '<ccon>Products Sold</ccon>' of type Text to type Numeric."
+ },
+ "blind20261207x47749403849-0087": {
+  "hash": "5555d6bdbc3f72404f66ee7b051bbe227e564ecb",
+  "columns": [
+   "Date[Month]",
+   "Product[Name]",
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    11,
+    "Road Bike",
+    1.0,
+    5,
+    0
+   ],
+   [
+    11,
+    "Cap",
+    1.0,
+    3,
+    0
+   ],
+   [
+    11,
+    "Jersey",
+    1.0,
+    5,
+    0
+   ],
+   [
+    11,
+    "Mountain Bike",
+    1.0,
+    5,
+    0
+   ],
+   [
+    11,
+    "Helmet",
+    null,
+    5,
+    0
+   ],
+   [
+    11,
+    null,
+    null,
+    0,
+    0
+   ]
+  ]
+ },
+ "blind20261207x47749403849-0092": {
+  "hash": "cfed737aab0f5e58ed6c14c17e220043e2dfc400",
+  "columns": [
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    13,
+    3000.0,
+    2000.0
+   ]
+  ]
+ },
+ "blind20261207x47749403849-0098": {
+  "hash": "2dd4466ceab1b42d8cac90bec556be31bceee839",
+  "columns": [
+   "Product[Price]",
+   "Category[Category]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    1000.0,
+    "Bikes",
+    2,
+    -999.0
+   ],
+   [
+    20.0,
+    "Bikes",
+    2,
+    null
+   ],
+   [
+    50.0,
+    "Bikes",
+    2,
+    null
+   ],
+   [
+    60.0,
+    "Bikes",
+    2,
+    null
+   ],
+   [
+    800.0,
+    "Bikes",
+    2,
+    -799.0
+   ],
+   [
+    null,
+    "Bikes",
+    2,
+    null
+   ],
+   [
+    1000.0,
+    "Clothing",
+    2,
+    null
+   ],
+   [
+    20.0,
+    "Clothing",
+    2,
+    -19.0
+   ],
+   [
+    50.0,
+    "Clothing",
+    2,
+    -49.0
+   ],
+   [
+    60.0,
+    "Clothing",
+    2,
+    null
+   ],
+   [
+    800.0,
+    "Clothing",
+    2,
+    null
+   ],
+   [
+    null,
+    "Clothing",
+    2,
+    null
+   ],
+   [
+    1000.0,
+    "Accessories",
+    2,
+    null
+   ],
+   [
+    20.0,
+    "Accessories",
+    2,
+    null
+   ],
+   [
+    50.0,
+    "Accessories",
+    2,
+    null
+   ],
+   [
+    60.0,
+    "Accessories",
+    2,
+    -60.0
+   ],
+   [
+    800.0,
+    "Accessories",
+    2,
+    null
+   ],
+   [
+    null,
+    "Accessories",
+    2,
+    null
+   ],
+   [
+    1000.0,
+    null,
+    2,
+    null
+   ],
+   [
+    20.0,
+    null,
+    2,
+    null
+   ],
+   [
+    50.0,
+    null,
+    2,
+    null
+   ],
+   [
+    60.0,
+    null,
+    2,
+    null
+   ],
+   [
+    800.0,
+    null,
+    2,
+    null
+   ],
+   [
+    null,
+    null,
+    2,
+    null
+   ]
+  ]
+ }
+}

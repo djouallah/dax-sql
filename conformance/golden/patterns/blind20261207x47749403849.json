@@ -1,0 +1,3657 @@
+{
+ "blind20261207x47749403849-0004": {
+  "hash": "b2ea67917f3a0faa4d71e3cd3671f11b697dd47b",
+  "columns": [
+   "Time Intelligence[Time Intelligence]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Current",
+    1.0345
+   ],
+   [
+    "PY",
+    1.0345
+   ],
+   [
+    "YoY",
+    1.0345
+   ],
+   [
+    "YoY %",
+    1.0345
+   ],
+   [
+    "YTD",
+    1.0345
+   ],
+   [
+    "MAT",
+    1.0345
+   ]
+  ]
+ },
+ "blind20261207x47749403849-0006": {
+  "hash": "3f43599aa63f44c1791fdbb963af44f39ccecd26",
+  "columns": [
+   "Product[Color]",
+   "Subcategory[Subcategory]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    "Red",
+    "Mountain Bikes",
+    27,
+    null
+   ],
+   [
+    "Silver",
+    "Mountain Bikes",
+    27,
+    null
+   ],
+   [
+    "Blue",
+    "Mountain Bikes",
+    27,
+    null
+   ],
+   [
+    "Black",
+    "Mountain Bikes",
+    27,
+    null
+   ],
+   [
+    "Yellow",
+    "Mountain Bikes",
+    27,
+    null
+   ],
+   [
+    null,
+    "Mountain Bikes",
+    27,
+    null
+   ],
+   [
+    "Red",
+    "Touring Bikes",
+    27,
+    null
+   ],
+   [
+    "Silver",
+    "Touring Bikes",
+    27,
+    null
+   ],
+   [
+    "Blue",
+    "Touring Bikes",
+    27,
+    null
+   ],
+   [
+    "Black",
+    "Touring Bikes",
+    27,
+    null
+   ],
+   [
+    "Yellow",
+    "Touring Bikes",
+    27,
+    null
+   ],
+   [
+    null,
+    "Touring Bikes",
+    27,
+    null
+   ],
+   [
+    "Red",
+    "Lights",
+    27,
+    null
+   ],
+   [
+    "Silver",
+    "Lights",
+    27,
+    null
+   ],
+   [
+    "Blue",
+    "Lights",
+    27,
+    null
+   ],
+   [
+    "Black",
+    "Lights",
+    27,
+    null
+   ],
+   [
+    "Yellow",
+    "Lights",
+    27,
+    null
+   ],
+   [
+    null,
+    "Lights",
+    27,
+    null
+   ],
+   [
+    "Red",
+    "Chains",
+    27,
+    null
+   ],
+   [
+    "Silver",
+    "Chains",
+    27,
+    null
+   ],
+   [
+    "Blue",
+    "Chains",
+    27,
+    null
+   ],
+   [
+    "Black",
+    "Chains",
+    27,
+    null
+   ],
+   [
+    "Yellow",
+    "Chains",
+    27,
+    null
+   ],
+   [
+    null,
+    "Chains",
+    27,
+    null
+   ],
+   [
+    "Red",
+    "Bottles",
+    27,
+    null
+   ],
+   [
+    "Silver",
+    "Bottles",
+    27,
+    null
+   ],
+   [
+    "Blue",
+    "Bottles",
+    27,
+    null
+   ],
+   [
+    "Black",
+    "Bottles",
+    27,
+    null
+   ],
+   [
+    "Yellow",
+    "Bottles",
+    27,
+    null
+   ],
+   [
+    null,
+    "Bottles",
+    27,
+    null
+   ],
+   [
+    "Red",
+    "Wheels",
+    27,
+    null
+   ],
+   [
+    "Silver",
+    "Wheels",
+    27,
+    null
+   ],
+   [
+    "Blue",
+    "Wheels",
+    27,
+    null
+   ],
+   [
+    "Black",
+    "Wheels",
+    27,
+    null
+   ],
+   [
+    "Yellow",
+    "Wheels",
+    27,
+    null
+   ],
+   [
+    null,
+    "Wheels",
+    27,
+    null
+   ],
+   [
+    "Red",
+    "Brakes",
+    27,
+    null
+   ],
+   [
+    "Silver",
+    "Brakes",
+    27,
+    null
+   ],
+   [
+    "Blue",
+    "Brakes",
+    27,
+    null
+   ],
+   [
+    "Black",
+    "Brakes",
+    27,
+    null
+   ],
+   [
+    "Yellow",
+    "Brakes",
+    27,
+    null
+   ],
+   [
+    null,
+    "Brakes",
+    27,
+    null
+   ],
+   [
+    "Red",
+    "Helmets",
+    27,
+    null
+   ],
+   [
+    "Silver",
+    "Helmets",
+    27,
+    null
+   ],
+   [
+    "Blue",
+    "Helmets",
+    27,
+    null
+   ],
+   [
+    "Black",
+    "Helmets",
+    27,
+    null
+   ],
+   [
+    "Yellow",
+    "Helmets",
+    27,
+    null
+   ],
+   [
+    null,
+    "Helmets",
+    27,
+    null
+   ],
+   [
+    "Red",
+    "Jerseys",
+    27,
+    null
+   ],
+   [
+    "Silver",
+    "Jerseys",
+    27,
+    null
+   ],
+   [
+    "Blue",
+    "Jerseys",
+    27,
+    null
+   ],
+   [
+    "Black",
+    "Jerseys",
+    27,
+    null
+   ],
+   [
+    "Yellow",
+    "Jerseys",
+    27,
+    null
+   ],
+   [
+    null,
+    "Jerseys",
+    27,
+    null
+   ],
+   [
+    "Red",
+    "Road Bikes",
+    27,
+    null
+   ],
+   [
+    "Silver",
+    "Road Bikes",
+    27,
+    null
+   ],
+   [
+    "Blue",
+    "Road Bikes",
+    27,
+    null
+   ],
+   [
+    "Black",
+    "Road Bikes",
+    27,
+    null
+   ],
+   [
+    "Yellow",
+    "Road Bikes",
+    27,
+    null
+   ],
+   [
+    null,
+    "Road Bikes",
+    27,
+    null
+   ],
+   [
+    "Red",
+    "Gloves",
+    27,
+    null
+   ],
+   [
+    "Silver",
+    "Gloves",
+    27,
+    null
+   ],
+   [
+    "Blue",
+    "Gloves",
+    27,
+    null
+   ],
+   [
+    "Black",
+    "Gloves",
+    27,
+    null
+   ],
+   [
+    "Yellow",
+    "Gloves",
+    27,
+    null
+   ],
+   [
+    null,
+    "Gloves",
+    27,
+    null
+   ],
+   [
+    "Red",
+    "Shorts",
+    27,
+    null
+   ],
+   [
+    "Silver",
+    "Shorts",
+    27,
+    null
+   ],
+   [
+    "Blue",
+    "Shorts",
+    27,
+    null
+   ],
+   [
+    "Black",
+    "Shorts",
+    27,
+    null
+   ],
+   [
+    "Yellow",
+    "Shorts",
+    27,
+    null
+   ],
+   [
+    null,
+    "Shorts",
+    27,
+    null
+   ],
+   [
+    "Red",
+    null,
+    27,
+    null
+   ],
+   [
+    "Silver",
+    null,
+    27,
+    null
+   ],
+   [
+    "Blue",
+    null,
+    27,
+    null
+   ],
+   [
+    "Black",
+    null,
+    27,
+    null
+   ],
+   [
+    "Yellow",
+    null,
+    27,
+    null
+   ],
+   [
+    null,
+    null,
+    27,
+    null
+   ]
+  ]
+ },
+ "blind20261207x47749403849-0012": {
+  "hash": "3ae380dd014556f8a283024c4e13d305a495ff0f",
+  "columns": [
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    72,
+    null
+   ]
+  ]
+ },
+ "blind20261207x47749403849-0022": {
+  "hash": "8881902c04801752cc0cbf603c08355694a8cfa2",
+  "columns": [
+   "Customer[Country]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    "Australia",
+    4,
+    0.07142497220882094
+   ],
+   [
+    "France",
+    4,
+    0.048873533927974624
+   ],
+   [
+    "United States",
+    4,
+    0.04598093392595126
+   ],
+   [
+    "Germany",
+    4,
+    0.04406781576838381
+   ],
+   [
+    null,
+    4,
+    null
+   ]
+  ]
+ },
+ "blind20261207x47749403849-0027": {
+  "hash": "f958caf5a83db915fe784c42397e29bfddb9830e",
+  "error": "Query (3, 10) The column '<oii>Gender</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
+ },
+ "blind20261207x47749403849-0029": {
+  "hash": "9e20ede7969a5462c99b9dde4b6e0c199ec09e5c",
+  "columns": [
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    4,
+    10855
+   ]
+  ]
+ },
+ "blind20261207x47749403849-0034": {
+  "hash": "be6315279560240935869de3b8c3f514fe4ee384",
+  "columns": [
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    6,
+    1466338.859999999,
+    6
+   ]
+  ]
+ },
+ "blind20261207x47749403849-0036": {
+  "hash": "548024498ebbcb646cfea2d1b23f09ba41e46651",
+  "columns": [
+   "Date[Month]",
+   "Currency[Currency]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    12,
+    "US Dollar",
+    42
+   ],
+   [
+    7,
+    "Euro",
+    42
+   ],
+   [
+    6,
+    "Euro",
+    42
+   ],
+   [
+    10,
+    "Australian Dollar",
+    40
+   ],
+   [
+    12,
+    "Euro",
+    44
+   ],
+   [
+    1,
+    "Australian Dollar",
+    34
+   ],
+   [
+    2,
+    "Euro",
+    44
+   ],
+   [
+    6,
+    "Australian Dollar",
+    34
+   ],
+   [
+    7,
+    "US Dollar",
+    35
+   ],
+   [
+    8,
+    "US Dollar",
+    41
+   ],
+   [
+    11,
+    "Australian Dollar",
+    40
+   ],
+   [
+    8,
+    "Australian Dollar",
+    34
+   ],
+   [
+    9,
+    "Euro",
+    44
+   ],
+   [
+    6,
+    "US Dollar",
+    36
+   ],
+   [
+    10,
+    "Euro",
+    44
+   ],
+   [
+    9,
+    "US Dollar",
+    28
+   ],
+   [
+    1,
+    "Euro",
+    43
+   ],
+   [
+    2,
+    "US Dollar",
+    31
+   ],
+   [
+    2,
+    "Australian Dollar",
+    32
+   ],
+   [
+    12,
+    "Australian Dollar",
+    43
+   ],
+   [
+    8,
+    "Euro",
+    45
+   ],
+   [
+    11,
+    "US Dollar",
+    41
+   ],
+   [
+    3,
+    "Euro",
+    38
+   ],
+   [
+    7,
+    "Australian Dollar",
+    35
+   ],
+   [
+    11,
+    "Euro",
+    44
+   ],
+   [
+    5,
+    "Euro",
+    39
+   ],
+   [
+    4,
+    "Australian Dollar",
+    36
+   ],
+   [
+    4,
+    "Euro",
+    41
+   ],
+   [
+    5,
+    "Australian Dollar",
+    33
+   ],
+   [
+    9,
+    "Australian Dollar",
+    40
+   ],
+   [
+    10,
+    "US Dollar",
+    39
+   ],
+   [
+    4,
+    "US Dollar",
+    32
+   ],
+   [
+    5,
+    "US Dollar",
+    35
+   ],
+   [
+    1,
+    "US Dollar",
+    25
+   ],
+   [
+    3,
+    "US Dollar",
+    28
+   ],
+   [
+    3,
+    "Australian Dollar",
+    38
+   ]
+  ]
+ },
+ "blind20261207x47749403849-0037": {
+  "hash": "a69a207f0bfabf228743c9881957f8ed27d16dc1",
+  "columns": [
+   "[m0]"
+  ],
+  "rows": [
+   [
+    0
+   ]
+  ]
+ },
+ "blind20261207x47749403849-0039": {
+  "hash": "daec7c63d9a93111abffdc05774468a62f28fdfd",
+  "columns": [
+   "Date[Quarter]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    4,
+    46.0,
+    1
+   ],
+   [
+    1,
+    46.0,
+    1
+   ],
+   [
+    2,
+    46.0,
+    1
+   ],
+   [
+    3,
+    46.0,
+    1
+   ],
+   [
+    null,
+    46.0,
+    1
+   ]
+  ]
+ },
+ "blind20261207x47749403849-0045": {
+  "hash": "897b87a501893d5d4c4ac59f1bb6720f15bd7e93",
+  "columns": [
+   "Customer[Gender]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    "M",
+    0.5431794832691547,
+    3107.22
+   ],
+   [
+    "F",
+    0.45682051673084534,
+    3107.22
+   ]
+  ]
+ },
+ "blind20261207x47749403849-0049": {
+  "hash": "746c88e77cb5a58f8c2453ba954bfdc705ad0c57",
+  "columns": [
+   "Date[Year]",
+   "Category[Category]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    2023,
+    "Bikes",
+    192,
+    1239644.7499999974
+   ],
+   [
+    2024,
+    "Bikes",
+    496,
+    1239644.7499999974
+   ],
+   [
+    2023,
+    "Components",
+    756,
+    647533.7500000003
+   ],
+   [
+    2024,
+    "Components",
+    1515,
+    647533.7500000003
+   ],
+   [
+    2023,
+    "Clothing",
+    753,
+    173988.0800000004
+   ],
+   [
+    2024,
+    "Clothing",
+    1647,
+    173988.0800000004
+   ],
+   [
+    2023,
+    "Accessories",
+    768,
+    132192.1399999999
+   ],
+   [
+    2024,
+    "Accessories",
+    1585,
+    132192.1399999999
+   ],
+   [
+    2022,
+    "Bikes",
+    1,
+    68015.19
+   ],
+   [
+    2022,
+    "Components",
+    1,
+    8387.530000000002
+   ],
+   [
+    2022,
+    "Clothing",
+    1,
+    2068.5499999999993
+   ],
+   [
+    2022,
+    "Accessories",
+    1,
+    1914.3599999999997
+   ]
+  ]
+ },
+ "blind20261207x47749403849-0052": {
+  "hash": "4e09ad659d3691889f73dae5cf9cb438700f7c68",
+  "error": "Query (3, 891) Cannot convert value '<ccon>Total</ccon>' of type Text to type Numeric."
+ },
+ "blind20261207x47749403849-0055": {
+  "hash": "a0f6989d4e407337cfda9c077d860e2b6aa21bbf",
+  "columns": [
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    6,
+    1577585.8199999994
+   ]
+  ]
+ },
+ "blind20261207x47749403849-0056": {
+  "hash": "1e3bb455b0bb4d26aa17562015b91fefee46570c",
+  "columns": [
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    8.50883442497425e-06,
+    154819.21999999997
+   ]
+  ]
+ },
+ "blind20261207x47749403849-0087": {
+  "hash": "a4dac509ed528f8a15e00d7ad2f89325bb91b276",
+  "columns": [
+   "Date[Day Name]",
+   "Product[Product]",
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    "Monday",
+    "Touring Bike C",
+    null,
+    3,
+    26452.09
+   ],
+   [
+    "Saturday",
+    "Touring Bike C",
+    null,
+    3,
+    0
+   ],
+   [
+    "Tuesday",
+    "Touring Bike C",
+    null,
+    3,
+    26452.09
+   ],
+   [
+    "Friday",
+    "Touring Bike C",
+    null,
+    3,
+    26452.09
+   ],
+   [
+    "Thursday",
+    "Touring Bike C",
+    null,
+    3,
+    26452.09
+   ],
+   [
+    "Sunday",
+    "Touring Bike C",
+    null,
+    3,
+    26452.09
+   ],
+   [
+    "Wednesday",
+    "Touring Bike C",
+    null,
+    3,
+    26452.09
+   ],
+   [
+    null,
+    "Touring Bike C",
+    null,
+    3,
+    0
+   ],
+   [
+    "Monday",
+    "Touring Bike A",
+    null,
+    3,
+    16161.87
+   ],
+   [
+    "Saturday",
+    "Touring Bike A",
+    null,
+    3,
+    16161.87
+   ],
+   [
+    "Tuesday",
+    "Touring Bike A",
+    null,
+    3,
+    16161.87
+   ],
+   [
+    "Friday",
+    "Touring Bike A",
+    null,
+    3,
+    16161.87
+   ],
+   [
+    "Thursday",
+    "Touring Bike A",
+    null,
+    3,
+    16161.87
+   ],
+   [
+    "Sunday",
+    "Touring Bike A",
+    null,
+    3,
+    16161.87
+   ],
+   [
+    "Wednesday",
+    "Touring Bike A",
+    null,
+    3,
+    16161.87
+   ],
+   [
+    null,
+    "Touring Bike A",
+    null,
+    3,
+    0
+   ],
+   [
+    "Monday",
+    "Glove A",
+    null,
+    3,
+    0
+   ],
+   [
+    "Saturday",
+    "Glove A",
+    null,
+    3,
+    0
+   ],
+   [
+    "Tuesday",
+    "Glove A",
+    null,
+    3,
+    294.65
+   ],
+   [
+    "Friday",
+    "Glove A",
+    null,
+    3,
+    294.65
+   ],
+   [
+    "Thursday",
+    "Glove A",
+    null,
+    3,
+    0
+   ],
+   [
+    "Sunday",
+    "Glove A",
+    null,
+    3,
+    294.65
+   ],
+   [
+    "Wednesday",
+    "Glove A",
+    null,
+    3,
+    294.65
+   ],
+   [
+    null,
+    "Glove A",
+    null,
+    3,
+    0
+   ],
+   [
+    "Monday",
+    "Wheel A",
+    null,
+    3,
+    4246.52
+   ],
+   [
+    "Saturday",
+    "Wheel A",
+    null,
+    3,
+    4246.52
+   ],
+   [
+    "Tuesday",
+    "Wheel A",
+    null,
+    3,
+    4246.52
+   ],
+   [
+    "Friday",
+    "Wheel A",
+    null,
+    3,
+    4246.52
+   ],
+   [
+    "Thursday",
+    "Wheel A",
+    null,
+    3,
+    0
+   ],
+   [
+    "Sunday",
+    "Wheel A",
+    null,
+    3,
+    4246.52
+   ],
+   [
+    "Wednesday",
+    "Wheel A",
+    null,
+    3,
+    4246.52
+   ],
+   [
+    null,
+    "Wheel A",
+    null,
+    3,
+    0
+   ],
+   [
+    "Monday",
+    "Helmet B",
+    null,
+    3,
+    1866.13
+   ],
+   [
+    "Saturday",
+    "Helmet B",
+    null,
+    3,
+    0
+   ],
+   [
+    "Tuesday",
+    "Helmet B",
+    null,
+    3,
+    1866.13
+   ],
+   [
+    "Friday",
+    "Helmet B",
+    null,
+    3,
+    1866.13
+   ],
+   [
+    "Thursday",
+    "Helmet B",
+    null,
+    3,
+    1866.13
+   ],
+   [
+    "Sunday",
+    "Helmet B",
+    null,
+    3,
+    1866.13
+   ],
+   [
+    "Wednesday",
+    "Helmet B",
+    null,
+    3,
+    1866.13
+   ],
+   [
+    null,
+    "Helmet B",
+    null,
+    3,
+    0
+   ],
+   [
+    "Monday",
+    "Helmet A",
+    null,
+    3,
+    287.35
+   ],
+   [
+    "Saturday",
+    "Helmet A",
+    null,
+    3,
+    287.35
+   ],
+   [
+    "Tuesday",
+    "Helmet A",
+    null,
+    3,
+    287.35
+   ],
+   [
+    "Friday",
+    "Helmet A",
+    null,
+    3,
+    0
+   ],
+   [
+    "Thursday",
+    "Helmet A",
+    null,
+    3,
+    287.35
+   ],
+   [
+    "Sunday",
+    "Helmet A",
+    null,
+    3,
+    287.35
+   ],
+   [
+    "Wednesday",
+    "Helmet A",
+    null,
+    3,
+    287.35
+   ],
+   [
+    null,
+    "Helmet A",
+    null,
+    3,
+    0
+   ],
+   [
+    "Monday",
+    "Jersey C",
+    null,
+    3,
+    0
+   ],
+   [
+    "Saturday",
+    "Jersey C",
+    null,
+    3,
+    445.39
+   ],
+   [
+    "Tuesday",
+    "Jersey C",
+    null,
+    3,
+    701.5899999999999
+   ],
+   [
+    "Friday",
+    "Jersey C",
+    null,
+    3,
+    0
+   ],
+   [
+    "Thursday",
+    "Jersey C",
+    null,
+    3,
+    445.39
+   ],
+   [
+    "Sunday",
+    "Jersey C",
+    null,
+    3,
+    445.39
+   ],
+   [
+    "Wednesday",
+    "Jersey C",
+    null,
+    3,
+    0
+   ],
+   [
+    null,
+    "Jersey C",
+    null,
+    3,
+    0
+   ],
+   [
+    "Monday",
+    "Jersey B",
+    null,
+    3,
+    755.68
+   ],
+   [
+    "Saturday",
+    "Jersey B",
+    null,
+    3,
+    755.68
+   ],
+   [
+    "Tuesday",
+    "Jersey B",
+    null,
+    3,
+    755.68
+   ],
+   [
+    "Friday",
+    "Jersey B",
+    null,
+    3,
+    755.68
+   ],
+   [
+    "Thursday",
+    "Jersey B",
+    null,
+    3,
+    755.68
+   ],
+   [
+    "Sunday",
+    "Jersey B",
+    null,
+    3,
+    755.68
+   ],
+   [
+    "Wednesday",
+    "Jersey B",
+    null,
+    3,
+    755.68
+   ],
+   [
+    null,
+    "Jersey B",
+    null,
+    3,
+    0
+   ],
+   [
+    "Monday",
+    "Short D",
+    null,
+    5,
+    2130.76
+   ],
+   [
+    "Saturday",
+    "Short D",
+    null,
+    5,
+    2130.76
+   ],
+   [
+    "Tuesday",
+    "Short D",
+    null,
+    5,
+    2130.76
+   ],
+   [
+    "Friday",
+    "Short D",
+    null,
+    5,
+    2130.76
+   ],
+   [
+    "Thursday",
+    "Short D",
+    null,
+    5,
+    2130.76
+   ],
+   [
+    "Sunday",
+    "Short D",
+    null,
+    5,
+    2130.76
+   ],
+   [
+    "Wednesday",
+    "Short D",
+    null,
+    5,
+    2130.76
+   ],
+   [
+    null,
+    "Short D",
+    null,
+    5,
+    0
+   ],
+   [
+    "Monday",
+    "Short A",
+    null,
+    5,
+    3028.14
+   ],
+   [
+    "Saturday",
+    "Short A",
+    null,
+    5,
+    0
+   ],
+   [
+    "Tuesday",
+    "Short A",
+    null,
+    5,
+    3028.14
+   ],
+   [
+    "Friday",
+    "Short A",
+    null,
+    5,
+    3028.14
+   ],
+   [
+    "Thursday",
+    "Short A",
+    null,
+    5,
+    3028.14
+   ],
+   [
+    "Sunday",
+    "Short A",
+    null,
+    5,
+    3028.14
+   ],
+   [
+    "Wednesday",
+    "Short A",
+    null,
+    5,
+    3028.14
+   ],
+   [
+    null,
+    "Short A",
+    null,
+    5,
+    0
+   ],
+   [
+    "Monday",
+    "Light C",
+    null,
+    5,
+    913.1600000000001
+   ],
+   [
+    "Saturday",
+    "Light C",
+    null,
+    5,
+    913.1600000000001
+   ],
+   [
+    "Tuesday",
+    "Light C",
+    null,
+    5,
+    913.1600000000001
+   ],
+   [
+    "Friday",
+    "Light C",
+    null,
+    5,
+    913.1600000000001
+   ],
+   [
+    "Thursday",
+    "Light C",
+    null,
+    5,
+    0
+   ],
+   [
+    "Sunday",
+    "Light C",
+    null,
+    5,
+    913.1600000000001
+   ],
+   [
+    "Wednesday",
+    "Light C",
+    null,
+    5,
+    913.1600000000001
+   ],
+   [
+    null,
+    "Light C",
+    null,
+    5,
+    0
+   ],
+   [
+    "Monday",
+    "Light A",
+    null,
+    5,
+    524.3399999999999
+   ],
+   [
+    "Saturday",
+    "Light A",
+    null,
+    5,
+    524.3399999999999
+   ],
+   [
+    "Tuesday",
+    "Light A",
+    null,
+    5,
+    524.3399999999999
+   ],
+   [
+    "Friday",
+    "Light A",
+    null,
+    5,
+    524.3399999999999
+   ],
+   [
+    "Thursday",
+    "Light A",
+    null,
+    5,
+    524.3399999999999
+   ],
+   [
+    "Sunday",
+    "Light A",
+    null,
+    5,
+    524.3399999999999
+   ],
+   [
+    "Wednesday",
+    "Light A",
+    null,
+    5,
+    524.3399999999999
+   ],
+   [
+    null,
+    "Light A",
+    null,
+    5,
+    0
+   ],
+   [
+    "Monday",
+    "Mountain Bike C",
+    null,
+    5,
+    13209.86
+   ],
+   [
+    "Saturday",
+    "Mountain Bike C",
+    null,
+    5,
+    13209.86
+   ],
+   [
+    "Tuesday",
+    "Mountain Bike C",
+    null,
+    5,
+    13209.86
+   ],
+   [
+    "Friday",
+    "Mountain Bike C",
+    null,
+    5,
+    0
+   ],
+   [
+    "Thursday",
+    "Mountain Bike C",
+    null,
+    5,
+    13209.86
+   ],
+   [
+    "Sunday",
+    "Mountain Bike C",
+    null,
+    5,
+    13209.86
+   ],
+   [
+    "Wednesday",
+    "Mountain Bike C",
+    null,
+    5,
+    13209.86
+   ],
+   [
+    null,
+    "Mountain Bike C",
+    null,
+    5,
+    0
+   ],
+   [
+    "Monday",
+    "Mountain Bike B",
+    null,
+    5,
+    9707.07
+   ],
+   [
+    "Saturday",
+    "Mountain Bike B",
+    null,
+    5,
+    0
+   ],
+   [
+    "Tuesday",
+    "Mountain Bike B",
+    null,
+    5,
+    9707.07
+   ],
+   [
+    "Friday",
+    "Mountain Bike B",
+    null,
+    5,
+    9707.07
+   ],
+   [
+    "Thursday",
+    "Mountain Bike B",
+    null,
+    5,
+    9707.07
+   ],
+   [
+    "Sunday",
+    "Mountain Bike B",
+    null,
+    5,
+    9707.07
+   ],
+   [
+    "Wednesday",
+    "Mountain Bike B",
+    null,
+    5,
+    9707.07
+   ],
+   [
+    null,
+    "Mountain Bike B",
+    null,
+    5,
+    0
+   ],
+   [
+    "Monday",
+    "Helmet D",
+    null,
+    5,
+    1150.16
+   ],
+   [
+    "Saturday",
+    "Helmet D",
+    null,
+    5,
+    0
+   ],
+   [
+    "Tuesday",
+    "Helmet D",
+    null,
+    5,
+    1150.16
+   ],
+   [
+    "Friday",
+    "Helmet D",
+    null,
+    5,
+    1150.16
+   ],
+   [
+    "Thursday",
+    "Helmet D",
+    null,
+    5,
+    1150.16
+   ],
+   [
+    "Sunday",
+    "Helmet D",
+    null,
+    5,
+    1150.16
+   ],
+   [
+    "Wednesday",
+    "Helmet D",
+    null,
+    5,
+    1150.16
+   ],
+   [
+    null,
+    "Helmet D",
+    null,
+    5,
+    0
+   ],
+   [
+    "Monday",
+    "Bottle C",
+    null,
+    5,
+    1276.7199999999998
+   ],
+   [
+    "Saturday",
+    "Bottle C",
+    null,
+    5,
+    968.8299999999999
+   ],
+   [
+    "Tuesday",
+    "Bottle C",
+    null,
+    5,
+    1276.7199999999998
+   ],
+   [
+    "Friday",
+    "Bottle C",
+    null,
+    5,
+    968.8299999999999
+   ],
+   [
+    "Thursday",
+    "Bottle C",
+    null,
+    5,
+    968.8299999999999
+   ],
+   [
+    "Sunday",
+    "Bottle C",
+    null,
+    5,
+    1276.7199999999998
+   ],
+   [
+    "Wednesday",
+    "Bottle C",
+    null,
+    5,
+    0
+   ],
+   [
+    null,
+    "Bottle C",
+    null,
+    5,
+    0
+   ],
+   [
+    "Monday",
+    "Bottle B",
+    null,
+    5,
+    646.23
+   ],
+   [
+    "Saturday",
+    "Bottle B",
+    null,
+    5,
+    0
+   ],
+   [
+    "Tuesday",
+    "Bottle B",
+    null,
+    5,
+    0
+   ],
+   [
+    "Friday",
+    "Bottle B",
+    null,
+    5,
+    646.23
+   ],
+   [
+    "Thursday",
+    "Bottle B",
+    null,
+    5,
+    646.23
+   ],
+   [
+    "Sunday",
+    "Bottle B",
+    null,
+    5,
+    646.23
+   ],
+   [
+    "Wednesday",
+    "Bottle B",
+    null,
+    5,
+    646.23
+   ],
+   [
+    null,
+    "Bottle B",
+    null,
+    5,
+    0
+   ],
+   [
+    "Monday",
+    "Jersey D",
+    null,
+    5,
+    803.9
+   ],
+   [
+    "Saturday",
+    "Jersey D",
+    null,
+    5,
+    803.9
+   ],
+   [
+    "Tuesday",
+    "Jersey D",
+    null,
+    5,
+    803.9
+   ],
+   [
+    "Friday",
+    "Jersey D",
+    null,
+    5,
+    803.9
+   ],
+   [
+    "Thursday",
+    "Jersey D",
+    null,
+    5,
+    803.9
+   ],
+   [
+    "Sunday",
+    "Jersey D",
+    null,
+    5,
+    803.9
+   ],
+   [
+    "Wednesday",
+    "Jersey D",
+    null,
+    5,
+    618.26
+   ],
+   [
+    null,
+    "Jersey D",
+    null,
+    5,
+    0
+   ],
+   [
+    "Monday",
+    "Brake A",
+    null,
+    4,
+    0
+   ],
+   [
+    "Saturday",
+    "Brake A",
+    null,
+    4,
+    3259.79
+   ],
+   [
+    "Tuesday",
+    "Brake A",
+    null,
+    4,
+    3259.79
+   ],
+   [
+    "Friday",
+    "Brake A",
+    null,
+    4,
+    0
+   ],
+   [
+    "Thursday",
+    "Brake A",
+    null,
+    4,
+    0
+   ],
+   [
+    "Sunday",
+    "Brake A",
+    null,
+    4,
+    3259.79
+   ],
+   [
+    "Wednesday",
+    "Brake A",
+    null,
+    4,
+    3259.79
+   ],
+   [
+    null,
+    "Brake A",
+    null,
+    4,
+    0
+   ],
+   [
+    "Monday",
+    "Chain A",
+    null,
+    4,
+    1955.98
+   ],
+   [
+    "Saturday",
+    "Chain A",
+    null,
+    4,
+    1955.98
+   ],
+   [
+    "Tuesday",
+    "Chain A",
+    null,
+    4,
+    0
+   ],
+   [
+    "Friday",
+    "Chain A",
+    null,
+    4,
+    1955.98
+   ],
+   [
+    "Thursday",
+    "Chain A",
+    null,
+    4,
+    1955.98
+   ],
+   [
+    "Sunday",
+    "Chain A",
+    null,
+    4,
+    1955.98
+   ],
+   [
+    "Wednesday",
+    "Chain A",
+    null,
+    4,
+    0
+   ],
+   [
+    null,
+    "Chain A",
+    null,
+    4,
+    0
+   ],
+   [
+    "Monday",
+    "Short B",
+    null,
+    4,
+    1349.51
+   ],
+   [
+    "Saturday",
+    "Short B",
+    null,
+    4,
+    1151.47
+   ],
+   [
+    "Tuesday",
+    "Short B",
+    null,
+    4,
+    1349.51
+   ],
+   [
+    "Friday",
+    "Short B",
+    null,
+    4,
+    1151.47
+   ],
+   [
+    "Thursday",
+    "Short B",
+    null,
+    4,
+    1002.94
+   ],
+   [
+    "Sunday",
+    "Short B",
+    null,
+    4,
+    1349.51
+   ],
+   [
+    "Wednesday",
+    "Short B",
+    null,
+    4,
+    1002.94
+   ],
+   [
+    null,
+    "Short B",
+    null,
+    4,
+    0
+   ],
+   [
+    "Monday",
+    "Road Bike C",
+    null,
+    4,
+    2828.0000000000005
+   ],
+   [
+    "Saturday",
+    "Road Bike C",
+    null,
+    4,
+    2828.0000000000005
+   ],
+   [
+    "Tuesday",
+    "Road Bike C",
+    null,
+    4,
+    2828.0000000000005
+   ],
+   [
+    "Friday",
+    "Road Bike C",
+    null,
+    4,
+    2828.0000000000005
+   ],
+   [
+    "Thursday",
+    "Road Bike C",
+    null,
+    4,
+    0
+   ],
+   [
+    "Sunday",
+    "Road Bike C",
+    null,
+    4,
+    2828.0000000000005
+   ],
+   [
+    "Wednesday",
+    "Road Bike C",
+    null,
+    4,
+    2219.1200000000003
+   ],
+   [
+    null,
+    "Road Bike C",
+    null,
+    4,
+    0
+   ],
+   [
+    "Monday",
+    "Road Bike A",
+    null,
+    4,
+    0
+   ],
+   [
+    "Saturday",
+    "Road Bike A",
+    null,
+    4,
+    4035.06
+   ],
+   [
+    "Tuesday",
+    "Road Bike A",
+    null,
+    4,
+    4035.06
+   ],
+   [
+    "Friday",
+    "Road Bike A",
+    null,
+    4,
+    4035.06
+   ],
+   [
+    "Thursday",
+    "Road Bike A",
+    null,
+    4,
+    4035.06
+   ],
+   [
+    "Sunday",
+    "Road Bike A",
+    null,
+    4,
+    4035.06
+   ],
+   [
+    "Wednesday",
+    "Road Bike A",
+    null,
+    4,
+    3275.35
+   ],
+   [
+    null,
+    "Road Bike A",
+    null,
+    4,
+    0
+   ],
+   [
+    "Monday",
+    "Light D",
+    null,
+    4,
+    368.69
+   ],
+   [
+    "Saturday",
+    "Light D",
+    null,
+    4,
+    368.69
+   ],
+   [
+    "Tuesday",
+    "Light D",
+    null,
+    4,
+    368.69
+   ],
+   [
+    "Friday",
+    "Light D",
+    null,
+    4,
+    368.69
+   ],
+   [
+    "Thursday",
+    "Light D",
+    null,
+    4,
+    368.69
+   ],
+   [
+    "Sunday",
+    "Light D",
+    null,
+    4,
+    368.69
+   ],
+   [
+    "Wednesday",
+    "Light D",
+    null,
+    4,
+    368.69
+   ],
+   [
+    null,
+    "Light D",
+    null,
+    4,
+    0
+   ],
+   [
+    "Monday",
+    "Glove B",
+    null,
+    4,
+    1716.52
+   ],
+   [
+    "Saturday",
+    "Glove B",
+    null,
+    4,
+    1716.52
+   ],
+   [
+    "Tuesday",
+    "Glove B",
+    null,
+    4,
+    1716.52
+   ],
+   [
+    "Friday",
+    "Glove B",
+    null,
+    4,
+    1716.52
+   ],
+   [
+    "Thursday",
+    "Glove B",
+    null,
+    4,
+    1716.52
+   ],
+   [
+    "Sunday",
+    "Glove B",
+    null,
+    4,
+    1716.52
+   ],
+   [
+    "Wednesday",
+    "Glove B",
+    null,
+    4,
+    1716.52
+   ],
+   [
+    null,
+    "Glove B",
+    null,
+    4,
+    0
+   ],
+   [
+    "Monday",
+    "Bottle A",
+    null,
+    4,
+    1179.3600000000001
+   ],
+   [
+    "Saturday",
+    "Bottle A",
+    null,
+    4,
+    1179.3600000000001
+   ],
+   [
+    "Tuesday",
+    "Bottle A",
+    null,
+    4,
+    1179.3600000000001
+   ],
+   [
+    "Friday",
+    "Bottle A",
+    null,
+    4,
+    1179.3600000000001
+   ],
+   [
+    "Thursday",
+    "Bottle A",
+    null,
+    4,
+    1179.3600000000001
+   ],
+   [
+    "Sunday",
+    "Bottle A",
+    null,
+    4,
+    1179.3600000000001
+   ],
+   [
+    "Wednesday",
+    "Bottle A",
+    null,
+    4,
+    1179.3600000000001
+   ],
+   [
+    null,
+    "Bottle A",
+    null,
+    4,
+    0
+   ],
+   [
+    "Monday",
+    "Jersey A",
+    null,
+    4,
+    737.26
+   ],
+   [
+    "Saturday",
+    "Jersey A",
+    null,
+    4,
+    737.26
+   ],
+   [
+    "Tuesday",
+    "Jersey A",
+    null,
+    4,
+    737.26
+   ],
+   [
+    "Friday",
+    "Jersey A",
+    null,
+    4,
+    737.26
+   ],
+   [
+    "Thursday",
+    "Jersey A",
+    null,
+    4,
+    737.26
+   ],
+   [
+    "Sunday",
+    "Jersey A",
+    null,
+    4,
+    737.26
+   ],
+   [
+    "Wednesday",
+    "Jersey A",
+    null,
+    4,
+    737.26
+   ],
+   [
+    null,
+    "Jersey A",
+    null,
+    4,
+    0
+   ],
+   [
+    "Monday",
+    "Brake C",
+    null,
+    5,
+    3711.75
+   ],
+   [
+    "Saturday",
+    "Brake C",
+    null,
+    5,
+    3000.15
+   ],
+   [
+    "Tuesday",
+    "Brake C",
+    null,
+    5,
+    3711.75
+   ],
+   [
+    "Friday",
+    "Brake C",
+    null,
+    5,
+    3000.15
+   ],
+   [
+    "Thursday",
+    "Brake C",
+    null,
+    5,
+    0
+   ],
+   [
+    "Sunday",
+    "Brake C",
+    null,
+    5,
+    3711.75
+   ],
+   [
+    "Wednesday",
+    "Brake C",
+    null,
+    5,
+    3000.15
+   ],
+   [
+    null,
+    "Brake C",
+    null,
+    5,
+    0
+   ],
+   [
+    "Monday",
+    "Brake B",
+    null,
+    5,
+    0
+   ],
+   [
+    "Saturday",
+    "Brake B",
+    null,
+    5,
+    5604.1
+   ],
+   [
+    "Tuesday",
+    "Brake B",
+    null,
+    5,
+    5604.1
+   ],
+   [
+    "Friday",
+    "Brake B",
+    null,
+    5,
+    5604.1
+   ],
+   [
+    "Thursday",
+    "Brake B",
+    null,
+    5,
+    0
+   ],
+   [
+    "Sunday",
+    "Brake B",
+    null,
+    5,
+    5604.1
+   ],
+   [
+    "Wednesday",
+    "Brake B",
+    null,
+    5,
+    5604.1
+   ],
+   [
+    null,
+    "Brake B",
+    null,
+    5,
+    0
+   ],
+   [
+    "Monday",
+    "Chain B",
+    null,
+    5,
+    0
+   ],
+   [
+    "Saturday",
+    "Chain B",
+    null,
+    5,
+    2990.91
+   ],
+   [
+    "Tuesday",
+    "Chain B",
+    null,
+    5,
+    3191.3
+   ],
+   [
+    "Friday",
+    "Chain B",
+    null,
+    5,
+    2990.91
+   ],
+   [
+    "Thursday",
+    "Chain B",
+    null,
+    5,
+    0
+   ],
+   [
+    "Sunday",
+    "Chain B",
+    null,
+    5,
+    2990.91
+   ],
+   [
+    "Wednesday",
+    "Chain B",
+    null,
+    5,
+    2990.91
+   ],
+   [
+    null,
+    "Chain B",
+    null,
+    5,
+    0
+   ],
+   [
+    "Monday",
+    "Road Bike D",
+    null,
+    5,
+    9438.53
+   ],
+   [
+    "Saturday",
+    "Road Bike D",
+    null,
+    5,
+    9438.53
+   ],
+   [
+    "Tuesday",
+    "Road Bike D",
+    null,
+    5,
+    9438.53
+   ],
+   [
+    "Friday",
+    "Road Bike D",
+    null,
+    5,
+    9438.53
+   ],
+   [
+    "Thursday",
+    "Road Bike D",
+    null,
+    5,
+    0
+   ],
+   [
+    "Sunday",
+    "Road Bike D",
+    null,
+    5,
+    9438.53
+   ],
+   [
+    "Wednesday",
+    "Road Bike D",
+    null,
+    5,
+    9438.53
+   ],
+   [
+    null,
+    "Road Bike D",
+    null,
+    5,
+    0
+   ],
+   [
+    "Monday",
+    "Clearance Lot",
+    null,
+    5,
+    0
+   ],
+   [
+    "Saturday",
+    "Clearance Lot",
+    null,
+    5,
+    0
+   ],
+   [
+    "Tuesday",
+    "Clearance Lot",
+    null,
+    5,
+    0
+   ],
+   [
+    "Friday",
+    "Clearance Lot",
+    null,
+    5,
+    0
+   ],
+   [
+    "Thursday",
+    "Clearance Lot",
+    null,
+    5,
+    0
+   ],
+   [
+    "Sunday",
+    "Clearance Lot",
+    null,
+    5,
+    0
+   ],
+   [
+    "Wednesday",
+    "Clearance Lot",
+    null,
+    5,
+    0
+   ],
+   [
+    null,
+    "Clearance Lot",
+    null,
+    5,
+    0
+   ],
+   [
+    "Monday",
+    "Mountain Bike A",
+    null,
+    5,
+    13972.650000000001
+   ],
+   [
+    "Saturday",
+    "Mountain Bike A",
+    null,
+    5,
+    13972.650000000001
+   ],
+   [
+    "Tuesday",
+    "Mountain Bike A",
+    null,
+    5,
+    13972.650000000001
+   ],
+   [
+    "Friday",
+    "Mountain Bike A",
+    null,
+    5,
+    13972.650000000001
+   ],
+   [
+    "Thursday",
+    "Mountain Bike A",
+    null,
+    5,
+    13972.650000000001
+   ],
+   [
+    "Sunday",
+    "Mountain Bike A",
+    null,
+    5,
+    13972.650000000001
+   ],
+   [
+    "Wednesday",
+    "Mountain Bike A",
+    null,
+    5,
+    13972.650000000001
+   ],
+   [
+    null,
+    "Mountain Bike A",
+    null,
+    5,
+    0
+   ],
+   [
+    "Monday",
+    "Wheel C",
+    null,
+    5,
+    0
+   ],
+   [
+    "Saturday",
+    "Wheel C",
+    null,
+    5,
+    3427.79
+   ],
+   [
+    "Tuesday",
+    "Wheel C",
+    null,
+    5,
+    3427.79
+   ],
+   [
+    "Friday",
+    "Wheel C",
+    null,
+    5,
+    3427.79
+   ],
+   [
+    "Thursday",
+    "Wheel C",
+    null,
+    5,
+    3427.79
+   ],
+   [
+    "Sunday",
+    "Wheel C",
+    null,
+    5,
+    3427.79
+   ],
+   [
+    "Wednesday",
+    "Wheel C",
+    null,
+    5,
+    3427.79
+   ],
+   [
+    null,
+    "Wheel C",
+    null,
+    5,
+    0
+   ],
+   [
+    "Monday",
+    "Unsold Widget",
+    null,
+    5,
+    0
+   ],
+   [
+    "Saturday",
+    "Unsold Widget",
+    null,
+    5,
+    0
+   ],
+   [
+    "Tuesday",
+    "Unsold Widget",
+    null,
+    5,
+    0
+   ],
+   [
+    "Friday",
+    "Unsold Widget",
+    null,
+    5,
+    0
+   ],
+   [
+    "Thursday",
+    "Unsold Widget",
+    null,
+    5,
+    0
+   ],
+   [
+    "Sunday",
+    "Unsold Widget",
+    null,
+    5,
+    0
+   ],
+   [
+    "Wednesday",
+    "Unsold Widget",
+    null,
+    5,
+    0
+   ],
+   [
+    null,
+    "Unsold Widget",
+    null,
+    5,
+    0
+   ],
+   [
+    "Monday",
+    "Chain C",
+    null,
+    5,
+    6874.040000000001
+   ],
+   [
+    "Saturday",
+    "Chain C",
+    null,
+    5,
+    6874.040000000001
+   ],
+   [
+    "Tuesday",
+    "Chain C",
+    null,
+    5,
+    6874.040000000001
+   ],
+   [
+    "Friday",
+    "Chain C",
+    null,
+    5,
+    0
+   ],
+   [
+    "Thursday",
+    "Chain C",
+    null,
+    5,
+    6874.040000000001
+   ],
+   [
+    "Sunday",
+    "Chain C",
+    null,
+    5,
+    6874.040000000001
+   ],
+   [
+    "Wednesday",
+    "Chain C",
+    null,
+    5,
+    6874.040000000001
+   ],
+   [
+    null,
+    "Chain C",
+    null,
+    5,
+    0
+   ],
+   [
+    "Monday",
+    "Short C",
+    null,
+    5,
+    2531.83
+   ],
+   [
+    "Saturday",
+    "Short C",
+    null,
+    5,
+    0
+   ],
+   [
+    "Tuesday",
+    "Short C",
+    null,
+    5,
+    2531.83
+   ],
+   [
+    "Friday",
+    "Short C",
+    null,
+    5,
+    2531.83
+   ],
+   [
+    "Thursday",
+    "Short C",
+    null,
+    5,
+    2531.83
+   ],
+   [
+    "Sunday",
+    "Short C",
+    null,
+    5,
+    2531.83
+   ],
+   [
+    "Wednesday",
+    "Short C",
+    null,
+    5,
+    2531.83
+   ],
+   [
+    null,
+    "Short C",
+    null,
+    5,
+    0
+   ],
+   [
+    "Monday",
+    "Road Bike B",
+    null,
+    5,
+    2001.64
+   ],
+   [
+    "Saturday",
+    "Road Bike B",
+    null,
+    5,
+    2001.64
+   ],
+   [
+    "Tuesday",
+    "Road Bike B",
+    null,
+    5,
+    0
+   ],
+   [
+    "Friday",
+    "Road Bike B",
+    null,
+    5,
+    2001.64
+   ],
+   [
+    "Thursday",
+    "Road Bike B",
+    null,
+    5,
+    2001.64
+   ],
+   [
+    "Sunday",
+    "Road Bike B",
+    null,
+    5,
+    2001.64
+   ],
+   [
+    "Wednesday",
+    "Road Bike B",
+    null,
+    5,
+    0
+   ],
+   [
+    null,
+    "Road Bike B",
+    null,
+    5,
+    0
+   ],
+   [
+    "Monday",
+    "Light B",
+    null,
+    5,
+    1059.25
+   ],
+   [
+    "Saturday",
+    "Light B",
+    null,
+    5,
+    1059.25
+   ],
+   [
+    "Tuesday",
+    "Light B",
+    null,
+    5,
+    0
+   ],
+   [
+    "Friday",
+    "Light B",
+    null,
+    5,
+    1059.25
+   ],
+   [
+    "Thursday",
+    "Light B",
+    null,
+    5,
+    1059.25
+   ],
+   [
+    "Sunday",
+    "Light B",
+    null,
+    5,
+    1059.25
+   ],
+   [
+    "Wednesday",
+    "Light B",
+    null,
+    5,
+    1059.25
+   ],
+   [
+    null,
+    "Light B",
+    null,
+    5,
+    0
+   ],
+   [
+    "Monday",
+    "Glove C",
+    null,
+    5,
+    2142.36
+   ],
+   [
+    "Saturday",
+    "Glove C",
+    null,
+    5,
+    1761.41
+   ],
+   [
+    "Tuesday",
+    "Glove C",
+    null,
+    5,
+    2142.36
+   ],
+   [
+    "Friday",
+    "Glove C",
+    null,
+    5,
+    1761.41
+   ],
+   [
+    "Thursday",
+    "Glove C",
+    null,
+    5,
+    1761.41
+   ],
+   [
+    "Sunday",
+    "Glove C",
+    null,
+    5,
+    2142.36
+   ],
+   [
+    "Wednesday",
+    "Glove C",
+    null,
+    5,
+    1761.41
+   ],
+   [
+    null,
+    "Glove C",
+    null,
+    5,
+    0
+   ],
+   [
+    "Monday",
+    "Mountain Bike D",
+    null,
+    5,
+    13049.189999999999
+   ],
+   [
+    "Saturday",
+    "Mountain Bike D",
+    null,
+    5,
+    13049.189999999999
+   ],
+   [
+    "Tuesday",
+    "Mountain Bike D",
+    null,
+    5,
+    16029.49
+   ],
+   [
+    "Friday",
+    "Mountain Bike D",
+    null,
+    5,
+    0
+   ],
+   [
+    "Thursday",
+    "Mountain Bike D",
+    null,
+    5,
+    13049.189999999999
+   ],
+   [
+    "Sunday",
+    "Mountain Bike D",
+    null,
+    5,
+    0
+   ],
+   [
+    "Wednesday",
+    "Mountain Bike D",
+    null,
+    5,
+    13049.189999999999
+   ],
+   [
+    null,
+    "Mountain Bike D",
+    null,
+    5,
+    0
+   ],
+   [
+    "Monday",
+    "Helmet C",
+    null,
+    5,
+    354.77000000000004
+   ],
+   [
+    "Saturday",
+    "Helmet C",
+    null,
+    5,
+    0
+   ],
+   [
+    "Tuesday",
+    "Helmet C",
+    null,
+    5,
+    354.77000000000004
+   ],
+   [
+    "Friday",
+    "Helmet C",
+    null,
+    5,
+    354.77000000000004
+   ],
+   [
+    "Thursday",
+    "Helmet C",
+    null,
+    5,
+    0
+   ],
+   [
+    "Sunday",
+    "Helmet C",
+    null,
+    5,
+    354.77000000000004
+   ],
+   [
+    "Wednesday",
+    "Helmet C",
+    null,
+    5,
+    354.77000000000004
+   ],
+   [
+    null,
+    "Helmet C",
+    null,
+    5,
+    0
+   ],
+   [
+    "Monday",
+    "Brake D",
+    null,
+    5,
+    802.28
+   ],
+   [
+    "Saturday",
+    "Brake D",
+    null,
+    5,
+    0
+   ],
+   [
+    "Tuesday",
+    "Brake D",
+    null,
+    5,
+    802.28
+   ],
+   [
+    "Friday",
+    "Brake D",
+    null,
+    5,
+    802.28
+   ],
+   [
+    "Thursday",
+    "Brake D",
+    null,
+    5,
+    802.28
+   ],
+   [
+    "Sunday",
+    "Brake D",
+    null,
+    5,
+    802.28
+   ],
+   [
+    "Wednesday",
+    "Brake D",
+    null,
+    5,
+    802.28
+   ],
+   [
+    null,
+    "Brake D",
+    null,
+    5,
+    0
+   ],
+   [
+    "Monday",
+    "Touring Bike B",
+    null,
+    5,
+    6834.01
+   ],
+   [
+    "Saturday",
+    "Touring Bike B",
+    null,
+    5,
+    6834.01
+   ],
+   [
+    "Tuesday",
+    "Touring Bike B",
+    null,
+    5,
+    6834.01
+   ],
+   [
+    "Friday",
+    "Touring Bike B",
+    null,
+    5,
+    6834.01
+   ],
+   [
+    "Thursday",
+    "Touring Bike B",
+    null,
+    5,
+    6834.01
+   ],
+   [
+    "Sunday",
+    "Touring Bike B",
+    null,
+    5,
+    6834.01
+   ],
+   [
+    "Wednesday",
+    "Touring Bike B",
+    null,
+    5,
+    6834.01
+   ],
+   [
+    null,
+    "Touring Bike B",
+    null,
+    5,
+    0
+   ],
+   [
+    "Monday",
+    "Wheel D",
+    null,
+    5,
+    0
+   ],
+   [
+    "Saturday",
+    "Wheel D",
+    null,
+    5,
+    1841.5800000000002
+   ],
+   [
+    "Tuesday",
+    "Wheel D",
+    null,
+    5,
+    1841.5800000000002
+   ],
+   [
+    "Friday",
+    "Wheel D",
+    null,
+    5,
+    1841.5800000000002
+   ],
+   [
+    "Thursday",
+    "Wheel D",
+    null,
+    5,
+    1841.5800000000002
+   ],
+   [
+    "Sunday",
+    "Wheel D",
+    null,
+    5,
+    1841.5800000000002
+   ],
+   [
+    "Wednesday",
+    "Wheel D",
+    null,
+    5,
+    1841.5800000000002
+   ],
+   [
+    null,
+    "Wheel D",
+    null,
+    5,
+    0
+   ],
+   [
+    "Monday",
+    "Wheel B",
+    null,
+    5,
+    2566.09
+   ],
+   [
+    "Saturday",
+    "Wheel B",
+    null,
+    5,
+    2566.09
+   ],
+   [
+    "Tuesday",
+    "Wheel B",
+    null,
+    5,
+    2566.09
+   ],
+   [
+    "Friday",
+    "Wheel B",
+    null,
+    5,
+    2566.09
+   ],
+   [
+    "Thursday",
+    "Wheel B",
+    null,
+    5,
+    2566.09
+   ],
+   [
+    "Sunday",
+    "Wheel B",
+    null,
+    5,
+    2566.09
+   ],
+   [
+    "Wednesday",
+    "Wheel B",
+    null,
+    5,
+    2322.53
+   ],
+   [
+    null,
+    "Wheel B",
+    null,
+    5,
+    0
+   ],
+   [
+    "Monday",
+    null,
+    null,
+    0,
+    0
+   ],
+   [
+    "Saturday",
+    null,
+    null,
+    0,
+    0
+   ],
+   [
+    "Tuesday",
+    null,
+    null,
+    0,
+    0
+   ],
+   [
+    "Friday",
+    null,
+    null,
+    0,
+    0
+   ],
+   [
+    "Thursday",
+    null,
+    null,
+    0,
+    0
+   ],
+   [
+    "Sunday",
+    null,
+    null,
+    0,
+    0
+   ],
+   [
+    "Wednesday",
+    null,
+    null,
+    0,
+    0
+   ],
+   [
+    null,
+    null,
+    null,
+    0,
+    0
+   ]
+  ]
+ },
+ "blind20261207x47749403849-0092": {
+  "hash": "4878dfe3d9c9fed947bfc54afb07847dc6126709",
+  "columns": [
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    91,
+    3.25,
+    121397.97001100001
+   ]
+  ]
+ },
+ "blind20261207x47749403849-0099": {
+  "hash": "19a086a3a0f7c642dd25d98b68c705c245c60dc8",
+  "columns": [
+   "Product[Brand]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    "Northwind",
+    4097.0,
+    10
+   ],
+   [
+    "Contoso",
+    4097.0,
+    17
+   ],
+   [
+    "Litware",
+    4097.0,
+    10
+   ],
+   [
+    "Fabrikam",
+    4097.0,
+    8
+   ],
+   [
+    null,
+    4097.0,
+    null
+   ]
+  ]
+ }
+}

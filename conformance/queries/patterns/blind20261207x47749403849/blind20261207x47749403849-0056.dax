@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 504763615 blind20261207x47749403849, number 56)
+// roles: Bikes
+EVALUATE SUMMARIZECOLUMNS("m0", DIVIDE(IF(SELECTEDVALUE('Product'[Brand]) = "Litware", [Sales YoY % DateAdd], DISTINCTCOUNT('Subcategory'[Subcategory])), MAXX(VALUES('Employee'[Title]), [Sales Fiscal YTD])), "m1", [Sales Prior Month To Date])

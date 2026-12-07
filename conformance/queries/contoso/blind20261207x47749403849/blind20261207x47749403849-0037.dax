@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 504763615 blind20261207x47749403849, number 37)
+EVALUATE ROW("m0", SWITCH(TRUE(), COUNTROWS(FILTER(VALUES('Customer'[Customer]), [Best Customer Sales] > 1)) > 100, [Quantity], SUMX(VALUES('Customer'[Customer]), [Returned]) < 10, IF(MIN('Returns'[ReturnQty]) > 1, DISTINCTCOUNT('Category'[Category]), DISTINCTCOUNT('Product'[Name])), IF(ISBLANK([Orders]), 0, DISTINCTCOUNT('Date'[Month]))))

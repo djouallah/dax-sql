@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 504763615 blind20261207x47749403849, number 87)
+EVALUATE SUMMARIZECOLUMNS('Date'[Month], 'Product'[Name], KEEPFILTERS(TREATAS({ 11 }, 'Date'[Month])), "m0", AVERAGEX(VALUES('Customer'[Customer]), TOTALYTD([Orders], 'Date'[Date])), "m1", LEN(LEFT(UPPER(CONCATENATEX(VALUES('Product'[Name]), 'Product'[Name], "|", 'Product'[Name], ASC)), 5)), "m2", IF(ISINSCOPE('Date'[Quarter]), MAX('Sales'[Amount]), IF(ISBLANK(MAX(MAX('Sales'[Qty]), [Sales PY])), 0, TOTALYTD([Quantity], 'Date'[Date]))))

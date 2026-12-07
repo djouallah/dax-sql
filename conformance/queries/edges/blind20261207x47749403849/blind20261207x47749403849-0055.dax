@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 504763615 blind20261207x47749403849, number 55)
+EVALUATE ROW("m0", MAX([Sales PY], MAX('Sales'[Quantity])), "m1", [Total Weight])

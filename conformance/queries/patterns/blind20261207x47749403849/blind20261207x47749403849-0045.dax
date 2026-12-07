@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 504763615 blind20261207x47749403849, number 45)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Customer'[Gender], "m0", IF(ISINSCOPE('Date'[Year]), MAXX(VALUES('Product'[Product]), [Order Lines]), [Context Pct Of Selected]), "m1", MAX('Sales'[Net Price])), 'Currency'[Currency] IN { "Euro", "US Dollar", "zz-none" })

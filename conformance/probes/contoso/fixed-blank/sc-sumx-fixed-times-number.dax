@@ -1,0 +1,2 @@
+// note: SUMX of a fixed decimal times a decimal number, / 7
+EVALUATE SUMMARIZECOLUMNS('Customer'[Customer], "x", DIVIDE(SUMX('Sales', 'Sales'[Amount] * 0.5), 7))

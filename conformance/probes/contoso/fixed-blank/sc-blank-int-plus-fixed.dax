@@ -1,0 +1,2 @@
+// note: a blank whole-number SUM plus a fixed-decimal measure, / 7
+EVALUATE SUMMARIZECOLUMNS('Customer'[Customer], "x", DIVIDE(CALCULATE(SUM('Sales'[Qty]), 'Sales'[Qty] < 0) + [Sales Amount], 7))

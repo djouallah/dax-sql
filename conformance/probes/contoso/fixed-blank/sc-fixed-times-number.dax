@@ -1,0 +1,2 @@
+// note: a fixed-decimal measure times a decimal number, / 7
+EVALUATE SUMMARIZECOLUMNS('Customer'[Customer], "x", DIVIDE([Sales Amount] * ([Return Rate] + 0.25), 7))

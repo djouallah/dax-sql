@@ -1,0 +1,2 @@
+// note: a blank fixed-decimal SUMX plus a decimal number, / 7
+EVALUATE SUMMARIZECOLUMNS('Customer'[Customer], "x", DIVIDE(SUMX(FILTER('Sales', 'Sales'[Qty] < 0), 'Sales'[Amount]) + [Return Rate] + 0.25, 7))

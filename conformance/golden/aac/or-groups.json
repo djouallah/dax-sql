@@ -1,0 +1,474 @@
+{
+ "or-groups-calculate": {
+  "hash": "1b56df7ef8e68dbef8cdd3897ce0a8e0ad5e77a9",
+  "columns": [
+   "[m3]"
+  ],
+  "rows": [
+   [
+    4023.8708
+   ]
+  ]
+ },
+ "or-groups-keepfilters": {
+  "hash": "7e474d9bf7b0901c09b933731f6c18bdaf5cab5f",
+  "columns": [
+   "[m3]"
+  ],
+  "rows": [
+   [
+    4023.8708
+   ]
+  ]
+ },
+ "or-groups-region": {
+  "hash": "5be5542963c04fc6fca63f5d179e848da26f0f5f",
+  "columns": [
+   "dim_region[Region]",
+   "[m3]"
+  ],
+  "rows": [
+   [
+    "NSW1",
+    4832.0925
+   ],
+   [
+    "SA1",
+    4023.8708
+   ]
+  ]
+ },
+ "or-groups-technology": {
+  "hash": "e4f7a5f150dd54f82d3d0cc3f8bd7a0c5d1c7b0a",
+  "columns": [
+   "dim_duid[TechnologyType]",
+   "[m3]"
+  ],
+  "rows": [
+   [
+    "Photovoltaic Tracking Flat panel",
+    4832.0925
+   ],
+   [
+    null,
+    4023.8708
+   ],
+   [
+    "Battery Storage",
+    4023.8708
+   ],
+   [
+    "Steam Sub-Critical",
+    4023.8708
+   ],
+   [
+    "Wind - Onshore",
+    4023.8708
+   ],
+   [
+    "Compression Reciprocating Engine",
+    4023.8708
+   ]
+  ]
+ },
+ "or-groups-technology-date": {
+  "hash": "07647d4bc03baac3ce2bc1d3fcfe7046682937bd",
+  "columns": [
+   "dim_duid[TechnologyType]",
+   "dim_calendar[date]",
+   "[m3]"
+  ],
+  "rows": [
+   [
+    "Photovoltaic Tracking Flat panel",
+    "2026-08-01",
+    152.5033
+   ],
+   [
+    null,
+    "2026-08-01",
+    408.3725
+   ],
+   [
+    "Battery Storage",
+    "2026-08-01",
+    408.3725
+   ],
+   [
+    "Steam Sub-Critical",
+    "2026-08-01",
+    408.3725
+   ],
+   [
+    "Wind - Onshore",
+    "2026-08-01",
+    408.3725
+   ],
+   [
+    "Compression Reciprocating Engine",
+    "2026-08-01",
+    408.3725
+   ],
+   [
+    "Photovoltaic Tracking Flat panel",
+    "2026-08-02",
+    276.9408
+   ],
+   [
+    null,
+    "2026-08-02",
+    458.0042
+   ],
+   [
+    "Battery Storage",
+    "2026-08-02",
+    458.0042
+   ],
+   [
+    "Steam Sub-Critical",
+    "2026-08-02",
+    458.0042
+   ],
+   [
+    "Wind - Onshore",
+    "2026-08-02",
+    458.0042
+   ],
+   [
+    "Compression Reciprocating Engine",
+    "2026-08-02",
+    458.0042
+   ],
+   [
+    "Photovoltaic Tracking Flat panel",
+    "2026-08-03",
+    168.8367
+   ],
+   [
+    null,
+    "2026-08-03",
+    365.64
+   ],
+   [
+    "Battery Storage",
+    "2026-08-03",
+    365.64
+   ],
+   [
+    "Steam Sub-Critical",
+    "2026-08-03",
+    365.64
+   ],
+   [
+    "Wind - Onshore",
+    "2026-08-03",
+    365.64
+   ],
+   [
+    "Compression Reciprocating Engine",
+    "2026-08-03",
+    365.64
+   ],
+   [
+    "Photovoltaic Tracking Flat panel",
+    "2026-08-04",
+    443.0533
+   ],
+   [
+    null,
+    "2026-08-04",
+    432.1233
+   ],
+   [
+    "Battery Storage",
+    "2026-08-04",
+    432.1233
+   ],
+   [
+    "Steam Sub-Critical",
+    "2026-08-04",
+    432.1233
+   ],
+   [
+    "Wind - Onshore",
+    "2026-08-04",
+    432.1233
+   ],
+   [
+    "Compression Reciprocating Engine",
+    "2026-08-04",
+    432.1233
+   ],
+   [
+    "Photovoltaic Tracking Flat panel",
+    "2026-08-05",
+    571.0792
+   ],
+   [
+    null,
+    "2026-08-05",
+    86.5908
+   ],
+   [
+    "Battery Storage",
+    "2026-08-05",
+    86.5908
+   ],
+   [
+    "Steam Sub-Critical",
+    "2026-08-05",
+    86.5908
+   ],
+   [
+    "Wind - Onshore",
+    "2026-08-05",
+    86.5908
+   ],
+   [
+    "Compression Reciprocating Engine",
+    "2026-08-05",
+    86.5908
+   ],
+   [
+    "Photovoltaic Tracking Flat panel",
+    "2026-08-06",
+    681.0875
+   ],
+   [
+    null,
+    "2026-08-06",
+    313.6742
+   ],
+   [
+    "Battery Storage",
+    "2026-08-06",
+    313.6742
+   ],
+   [
+    "Steam Sub-Critical",
+    "2026-08-06",
+    313.6742
+   ],
+   [
+    "Wind - Onshore",
+    "2026-08-06",
+    313.6742
+   ],
+   [
+    "Compression Reciprocating Engine",
+    "2026-08-06",
+    313.6742
+   ],
+   [
+    "Photovoltaic Tracking Flat panel",
+    "2026-08-07",
+    205.1708
+   ],
+   [
+    null,
+    "2026-08-07",
+    51.5375
+   ],
+   [
+    "Battery Storage",
+    "2026-08-07",
+    51.5375
+   ],
+   [
+    "Steam Sub-Critical",
+    "2026-08-07",
+    51.5375
+   ],
+   [
+    "Wind - Onshore",
+    "2026-08-07",
+    51.5375
+   ],
+   [
+    "Compression Reciprocating Engine",
+    "2026-08-07",
+    51.5375
+   ],
+   [
+    "Photovoltaic Tracking Flat panel",
+    "2026-08-08",
+    337.5333
+   ],
+   [
+    null,
+    "2026-08-08",
+    286.9933
+   ],
+   [
+    "Battery Storage",
+    "2026-08-08",
+    286.9933
+   ],
+   [
+    "Steam Sub-Critical",
+    "2026-08-08",
+    286.9933
+   ],
+   [
+    "Wind - Onshore",
+    "2026-08-08",
+    286.9933
+   ],
+   [
+    "Compression Reciprocating Engine",
+    "2026-08-08",
+    286.9933
+   ],
+   [
+    "Photovoltaic Tracking Flat panel",
+    "2026-08-09",
+    290.07
+   ],
+   [
+    null,
+    "2026-08-09",
+    450.3067
+   ],
+   [
+    "Battery Storage",
+    "2026-08-09",
+    450.3067
+   ],
+   [
+    "Steam Sub-Critical",
+    "2026-08-09",
+    450.3067
+   ],
+   [
+    "Wind - Onshore",
+    "2026-08-09",
+    450.3067
+   ],
+   [
+    "Compression Reciprocating Engine",
+    "2026-08-09",
+    450.3067
+   ],
+   [
+    "Photovoltaic Tracking Flat panel",
+    "2026-08-10",
+    536.8608
+   ],
+   [
+    null,
+    "2026-08-10",
+    276.1383
+   ],
+   [
+    "Battery Storage",
+    "2026-08-10",
+    276.1383
+   ],
+   [
+    "Steam Sub-Critical",
+    "2026-08-10",
+    276.1383
+   ],
+   [
+    "Wind - Onshore",
+    "2026-08-10",
+    276.1383
+   ],
+   [
+    "Compression Reciprocating Engine",
+    "2026-08-10",
+    276.1383
+   ],
+   [
+    "Photovoltaic Tracking Flat panel",
+    "2026-08-11",
+    372.115
+   ],
+   [
+    null,
+    "2026-08-11",
+    348.48
+   ],
+   [
+    "Battery Storage",
+    "2026-08-11",
+    348.48
+   ],
+   [
+    "Steam Sub-Critical",
+    "2026-08-11",
+    348.48
+   ],
+   [
+    "Wind - Onshore",
+    "2026-08-11",
+    348.48
+   ],
+   [
+    "Compression Reciprocating Engine",
+    "2026-08-11",
+    348.48
+   ],
+   [
+    "Photovoltaic Tracking Flat panel",
+    "2026-08-12",
+    181.8267
+   ],
+   [
+    null,
+    "2026-08-12",
+    386.0967
+   ],
+   [
+    "Battery Storage",
+    "2026-08-12",
+    386.0967
+   ],
+   [
+    "Steam Sub-Critical",
+    "2026-08-12",
+    386.0967
+   ],
+   [
+    "Wind - Onshore",
+    "2026-08-12",
+    386.0967
+   ],
+   [
+    "Compression Reciprocating Engine",
+    "2026-08-12",
+    386.0967
+   ],
+   [
+    "Photovoltaic Tracking Flat panel",
+    "2026-08-13",
+    615.015
+   ],
+   [
+    null,
+    "2026-08-13",
+    159.9133
+   ],
+   [
+    "Battery Storage",
+    "2026-08-13",
+    159.9133
+   ],
+   [
+    "Steam Sub-Critical",
+    "2026-08-13",
+    159.9133
+   ],
+   [
+    "Wind - Onshore",
+    "2026-08-13",
+    159.9133
+   ],
+   [
+    "Compression Reciprocating Engine",
+    "2026-08-13",
+    159.9133
+   ]
+  ]
+ }
+}

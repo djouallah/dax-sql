@@ -1,0 +1,152 @@
+{
+ "m2m-groups-citytarget-category": {
+  "hash": "b79dcb89b61a0bc7385dea0f4564ccfd57114e15",
+  "columns": [
+   "CityTarget[City]",
+   "Customer[Customer]",
+   "[t]",
+   "[c]"
+  ],
+  "rows": [
+   [
+    "Paris",
+    "Alice",
+    5000,
+    1
+   ],
+   [
+    "Paris",
+    "Chloe",
+    5000,
+    1
+   ],
+   [
+    "Rome",
+    "Erin",
+    1000,
+    1
+   ],
+   [
+    "London",
+    "Bob",
+    2000,
+    1
+   ],
+   [
+    "Rome",
+    "Chloe",
+    null,
+    1
+   ],
+   [
+    "London",
+    "Chloe",
+    null,
+    1
+   ],
+   [
+    "Paris",
+    "Bob",
+    null,
+    1
+   ],
+   [
+    "Rome",
+    "Bob",
+    null,
+    1
+   ],
+   [
+    "Paris",
+    "Erin",
+    null,
+    1
+   ],
+   [
+    "London",
+    "Erin",
+    null,
+    1
+   ],
+   [
+    "Rome",
+    "Alice",
+    null,
+    1
+   ],
+   [
+    "London",
+    "Alice",
+    null,
+    1
+   ]
+  ]
+ },
+ "m2m-groups-color-category": {
+  "hash": "47014d818d123cd5b7444236f7ffac22b898ff3f",
+  "columns": [
+   "Product[Color]",
+   "[t]"
+  ],
+  "rows": [
+   [
+    "Red",
+    8000
+   ],
+   [
+    "Blue",
+    8000
+   ],
+   [
+    "Black",
+    8000
+   ],
+   [
+    null,
+    8000
+   ]
+  ]
+ },
+ "m2m-groups-color-category-values": {
+  "hash": "ce2b0b172cab6776f3deb6438dd22b0deb4a7e17",
+  "columns": [
+   "Product[Color]"
+  ],
+  "rows": [
+   [
+    "Red"
+   ],
+   [
+    "Blue"
+   ],
+   [
+    "Black"
+   ]
+  ]
+ },
+ "m2m-groups-color-none": {
+  "hash": "1934624c10889b8ac07fd56c1d457fe44ab4a222",
+  "columns": [
+   "Product[Color]",
+   "[t]"
+  ],
+  "rows": [
+   [
+    "Red",
+    8000
+   ],
+   [
+    "Blue",
+    8000
+   ],
+   [
+    "Black",
+    8000
+   ],
+   [
+    null,
+    8000
+   ]
+  ]
+ }
+}

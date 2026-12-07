@@ -1,0 +1,387 @@
+{
+ "m2m-groups-color-sc": {
+  "hash": "c5e1c574271f96d3347b0b8eaa7a7243716faefe",
+  "columns": [
+   "Target[Brand]",
+   "[s]",
+   "[t]"
+  ],
+  "rows": [
+   [
+    null,
+    30376.25,
+    750.25
+   ],
+   [
+    "Contoso",
+    30376.25,
+    null
+   ],
+   [
+    "Ünïcorn",
+    30376.25,
+    241344.3464
+   ],
+   [
+    "Ghost",
+    30376.25,
+    null
+   ],
+   [
+    "Fabrikam",
+    30376.25,
+    null
+   ]
+  ]
+ },
+ "m2m-groups-customer-sc": {
+  "hash": "709ce78ae74bdb8e967208c4521d0d355bbb7bcd",
+  "columns": [
+   "Target[Brand]",
+   "[s]"
+  ],
+  "rows": [
+   [
+    null,
+    2987.62
+   ],
+   [
+    "Contoso",
+    2987.62
+   ],
+   [
+    "Ünïcorn",
+    2987.62
+   ],
+   [
+    "Ghost",
+    2987.62
+   ],
+   [
+    "Fabrikam",
+    2987.62
+   ]
+  ]
+ },
+ "m2m-groups-date-count": {
+  "hash": "2442232ac4110a5bd8cfee79a0dba815e24397c4",
+  "columns": [
+   "Target[Brand]",
+   "[c]",
+   "[s]"
+  ],
+  "rows": [
+   [
+    "Contoso",
+    8,
+    6654.67
+   ],
+   [
+    "Ünïcorn",
+    7,
+    6654.67
+   ],
+   [
+    "Ghost",
+    1,
+    6654.67
+   ],
+   [
+    "Fabrikam",
+    7,
+    6654.67
+   ],
+   [
+    null,
+    null,
+    6654.67
+   ]
+  ]
+ },
+ "m2m-groups-date-sc": {
+  "hash": "f2b9799de34e4c276ad36e93b4aa0d1320e4303e",
+  "columns": [
+   "Target[Brand]",
+   "[s]"
+  ],
+  "rows": [
+   [
+    null,
+    6654.67
+   ],
+   [
+    "Contoso",
+    6654.67
+   ],
+   [
+    "Ünïcorn",
+    6654.67
+   ],
+   [
+    "Ghost",
+    6654.67
+   ],
+   [
+    "Fabrikam",
+    6654.67
+   ]
+  ]
+ },
+ "m2m-groups-date-store": {
+  "hash": "da74d2c695dc708531f69d1f038c3c19c6246705",
+  "columns": [
+   "Target[Brand]",
+   "Target[StoreKey]",
+   "[s]"
+  ],
+  "rows": [
+   [
+    null,
+    "PAR-01",
+    6654.67
+   ],
+   [
+    "Contoso",
+    "SYD-01",
+    6654.67
+   ],
+   [
+    "Contoso",
+    "ZZZ-00",
+    6654.67
+   ],
+   [
+    "Contoso",
+    "PAR-01",
+    6654.67
+   ],
+   [
+    "Contoso",
+    "NYC-01",
+    6654.67
+   ],
+   [
+    "Contoso",
+    "AMS-01",
+    6654.67
+   ],
+   [
+    "Contoso",
+    "TYO-01",
+    6654.67
+   ],
+   [
+    "Ünïcorn",
+    "SYD-01",
+    6654.67
+   ],
+   [
+    "Ünïcorn",
+    "PAR-01",
+    6654.67
+   ],
+   [
+    "Ünïcorn",
+    "NYC-01",
+    6654.67
+   ],
+   [
+    "Ünïcorn",
+    "AMS-01",
+    6654.67
+   ],
+   [
+    "Ünïcorn",
+    "TYO-01",
+    6654.67
+   ],
+   [
+    "Ghost",
+    "AMS-01",
+    6654.67
+   ],
+   [
+    "Fabrikam",
+    "SYD-01",
+    6654.67
+   ],
+   [
+    "Fabrikam",
+    "PAR-01",
+    6654.67
+   ],
+   [
+    "Fabrikam",
+    "NYC-01",
+    6654.67
+   ],
+   [
+    "Fabrikam",
+    "AMS-01",
+    6654.67
+   ],
+   [
+    "Fabrikam",
+    "TYO-01",
+    6654.67
+   ]
+  ]
+ },
+ "m2m-groups-date-storekey": {
+  "hash": "8efaa98a8b2673aaf30f29cf1df097aa8fce33b2",
+  "columns": [
+   "Target[StoreKey]",
+   "[s]"
+  ],
+  "rows": [
+   [
+    "SYD-01",
+    6654.67
+   ],
+   [
+    "ZZZ-00",
+    6654.67
+   ],
+   [
+    "PAR-01",
+    6654.67
+   ],
+   [
+    "NYC-01",
+    6654.67
+   ],
+   [
+    "AMS-01",
+    6654.67
+   ],
+   [
+    "TYO-01",
+    6654.67
+   ]
+  ]
+ },
+ "m2m-groups-date-values": {
+  "hash": "fae3ef7f29415499f77d3569f51062636b476483",
+  "columns": [
+   "Target[Brand]"
+  ],
+  "rows": [
+   [
+    "Contoso"
+   ],
+   [
+    "Ünïcorn"
+   ],
+   [
+    "Ghost"
+   ],
+   [
+    "Fabrikam"
+   ]
+  ]
+ },
+ "m2m-groups-none": {
+  "hash": "a55a5637e1da6eac3914107daa760b2995fd7ba2",
+  "columns": [
+   "Target[Brand]",
+   "[c]",
+   "[s]"
+  ],
+  "rows": [
+   [
+    null,
+    1,
+    1315429.0299999998
+   ],
+   [
+    "Contoso",
+    80,
+    1315429.0299999998
+   ],
+   [
+    "Ünïcorn",
+    80,
+    1315429.0299999998
+   ],
+   [
+    "Ghost",
+    1,
+    1315429.0299999998
+   ],
+   [
+    "Fabrikam",
+    72,
+    1315429.0299999998
+   ]
+  ]
+ },
+ "m2m-groups-product-sc": {
+  "hash": "2910f5338a923e98dedc6ff72d0e14100f2afdc3",
+  "columns": [
+   "Target[Brand]",
+   "[s]"
+  ],
+  "rows": [
+   [
+    null,
+    10999.479999999998
+   ],
+   [
+    "Contoso",
+    10999.479999999998
+   ],
+   [
+    "Ünïcorn",
+    10999.479999999998
+   ],
+   [
+    "Ghost",
+    10999.479999999998
+   ],
+   [
+    "Fabrikam",
+    10999.479999999998
+   ]
+  ]
+ },
+ "m2m-groups-product-values": {
+  "hash": "3df525331e0f19481451279e851a96f79e770176",
+  "columns": [
+   "Target[Brand]"
+  ],
+  "rows": [
+   [
+    "Contoso"
+   ]
+  ]
+ },
+ "m2m-groups-store-sc": {
+  "hash": "66a103efc90a73ecbccd945cd5fde8d376ab516f",
+  "columns": [
+   "Target[Brand]",
+   "[s]"
+  ],
+  "rows": [
+   [
+    null,
+    11451.749999999998
+   ],
+   [
+    "Contoso",
+    11451.749999999998
+   ],
+   [
+    "Ünïcorn",
+    11451.749999999998
+   ],
+   [
+    "Ghost",
+    11451.749999999998
+   ],
+   [
+    "Fabrikam",
+    11451.749999999998
+   ]
+  ]
+ }
+}

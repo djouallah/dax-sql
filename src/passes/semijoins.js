@@ -66,13 +66,70 @@ function semi(src, c, alone) {
   // INTERSECT of two facts' keys by year, adv-r2-basket-items-in-both-channels: 0.6 s, over 120 s
   // as a join). Several columns (a row's identity: TREATAS of a table's columns), it
   // crosses them with those values anyway.
-  const inner = rest.length ? P.select(R, P.and(rest)) : R;
+  let inner = rest.length ? P.select(R, P.and(rest)) : R;
   const around = [...free(inner)];
   if (around.some(col => mine.has(col))) return null;
   if (!keys.length || keys.length < 2 && !(around.length && alone && src.k === 'scan' && keys[0].x.col.lineage === src.table.key && src.table.dataCategory !== 'Time')) return null;
+  // R's rows matched to a value of the rows around by their own column (a SUMMARIZE row's sales,
+  // of its year: Year ≡ y, in R's σ or the EXISTS' own): the match a condition of the join, R's
+  // column among the values, when nothing else of R reads the rows around. The values are then
+  // R's alone, made once, not for each row around (under an iterator that reads the rows around,
+  // as SUMX(VALUES(Product)) of LASTNONBLANK under SUMMARIZE('Sales', Year): those values rebuilt
+  // for each year, product and date, a hundred million rows over patterns' 3,769 sales;
+  // context-summarize-year-lastnonblank-inventory 1.5 s, 48 ms so). Exact: of the values, those
+  // matching the one value around are R's rows that match it.
+  if (around.length) {
+    const out = new Set(around), lifted = [];
+    const R2 = peel(R, out, lifted);
+    const left = [];
+    for (const e of rest) {
+      const p = liftable(e, out, x => ofR(x) || refsOf(x).size > 0 && [...refsOf(x)].every(col => R2.cols.includes(col)) && !hasExists(x));
+      if (p) lifted.push(p); else left.push(e);
+    }
+    const closed = left.length ? P.select(R2, P.and(left)) : R2;
+    if (lifted.length && !free(closed).size) { inner = closed; keys.push(...lifted); }
+  }
   const vals = P.distinct(P.project(inner, keys.map((k, i) => ({ name: `${k.x.col.name}_${i}`, expr: k.a, t: k.x.col.t }))));
   const j = P.join('inner', src, vals, P.and(keys.map((k, i) => k.m(P.ref(k.x.col), P.ref(vals.cols[i])))));
   return P.projectAs(j, src.cols.map(col => ({ col, expr: P.ref(col) })));
+}
+
+// x ≡ a, x a column of the rows around (out), a of the relation's own (own): { x, a, m }, or null.
+function liftable(e, out, own) {
+  const m = e.k === 'op' && e.op === 'eqs' ? P.key : e.k === 'pop' && (e.op === 'eq' || e.op === 'key') ? (e.op === 'eq' ? P.eq : P.key) : null;
+  if (!m) return null;
+  const [l, r] = e.a;
+  const pair = l.k === 'ref' && out.has(l.col) && own(r) ? [l, r] : r.k === 'ref' && out.has(r.col) && own(l) ? [r, l] : null;
+  return pair && { x: pair[0], a: pair[1], m };
+}
+
+// R with its σ's matches to the rows around (out) taken out, each's value of R's own a column of
+// R (under its π and δ): those matches pushed to `lifted` as { x, a: R's column, m }. R itself
+// when there are none.
+function peel(R, out, lifted) {
+  if (R.k === 'distinct') { const s = peel(R.src, out, lifted); return s === R.src ? R : P.distinct(s); }
+  if (R.k === 'project') {
+    const n = lifted.length, s = peel(R.src, out, lifted);
+    if (s === R.src) return R;
+    const items = [...R.items];
+    for (const p of lifted.slice(n)) {
+      const col = P.newCol(`${p.x.col.name}_m`, p.x.col.t);
+      items.push({ col, expr: p.a });
+      p.a = P.ref(col);
+    }
+    return P.projectAs(s, items);
+  }
+  if (R.k === 'select') {
+    const own = new Set(R.src.cols), keep = [], found = [];
+    for (const e of conjuncts(R.pred)) {
+      const p = liftable(e, out, x => refsOf(x).size > 0 && [...refsOf(x)].every(col => own.has(col)) && !hasExists(x));
+      if (p) found.push(p); else keep.push(e);
+    }
+    if (!found.length) return R;
+    lifted.push(...found);
+    return keep.length ? P.select(R.src, P.and(keep)) : R.src;
+  }
+  return R;
 }
 
 function hasExists(x) {

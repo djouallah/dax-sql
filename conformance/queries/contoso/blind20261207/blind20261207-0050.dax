@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 50)
+EVALUATE SUMMARIZECOLUMNS('Date'[Quarter], TREATAS({ 2 }, 'Date'[Quarter]), FILTER(VALUES('Product'[Name]), 'Product'[Name] IN { "Mountain Bike", "Jersey" }), "m0", COUNTROWS(FILTER(VALUES('Customer'[Customer]), [Return Rate] > 1)), "m1", IF([Return Rate] > 1000, SUM('Returns'[ReturnQty]), SUM('Sales'[Amount])))

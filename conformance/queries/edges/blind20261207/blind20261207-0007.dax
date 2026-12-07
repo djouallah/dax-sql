@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 7)
+// roles: Retail
+EVALUATE SUMMARIZECOLUMNS('Adjust'[Adjust], 'Date'[Year], "m0", VAR v = ROUND(MINX(VALUES('Date'[Quarter]), [Share In Scope]), 2) RETURN v * 2 + SUM('Sales'[Discount]))

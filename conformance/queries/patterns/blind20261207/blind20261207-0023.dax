@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 23)
+EVALUATE SUMMARIZECOLUMNS('Product'[Brand], 'Currency'[Currency], FILTER(ALL('Date'[Day Name]), 'Date'[Day Name] <> "Tuesday"), TREATAS({ "Helmet B", "Wheel D", "Brake D" }, 'Product'[Product]), "m0", COALESCE(DIVIDE(IF(HASONEVALUE('Customer'[Country]), [Customers Avg Days Between Orders]), CALCULATE(ROUND(MIN('Sales'[Net Price]), 1), ALL('Category'[Category]))), 0))

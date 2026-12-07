@@ -1,0 +1,3 @@
+// expect: error
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 79)
+EVALUATE SUMMARIZE('catalog_sales', 'item'[i_category], 'store'[s_store_name], "m0", DISTINCTCOUNT('store'[s_state]), "m1", COALESCE([Store Revenue YTD], 0))

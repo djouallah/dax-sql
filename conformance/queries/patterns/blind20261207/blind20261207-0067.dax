@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 67)
+EVALUATE TOPN(1, ADDCOLUMNS(VALUES('Product'[Color]), "m0", CALCULATE(IF(HASONEVALUE('Currency'[Currency]), IF([Sales Fiscal PY Manual] > 1000, AVERAGE('Sales'[Quantity]), [Category Rank By Metric])), DATESBETWEEN('Date'[Date], DATE(1999, 1, 1), DATE(2023, 11, 15)))), [m0], DESC, 'Product'[Color], ASC)

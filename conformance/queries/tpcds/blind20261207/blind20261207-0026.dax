@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 26)
+EVALUATE SUMMARIZECOLUMNS("m0", [Store Revenue YoY], "m1", CALCULATE(MIN('store_sales'[ss_ext_sales_price]), REMOVEFILTERS('customer_address'), SAMEPERIODLASTYEAR('date_dim'[d_date])), "m2", [Archive Source Rows])

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 24)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('ship_mode'[sm_type]), VALUES('item'[i_color])), "m0", CALCULATE(SUM('store_sales'[ss_net_profit]), ALLSELECTED('customer_address'[ca_state])))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 7)
+EVALUATE SUMMARIZECOLUMNS('customer_demographics'[cd_marital_status], "m0", VAR v = CALCULATE(COUNTROWS(CROSSJOIN(VALUES('date_dim'[d_year]), VALUES('store'[s_store_name]))), ALLEXCEPT('store', 'store'[s_city])) RETURN v * 2 + CALCULATE(CALCULATE(SUM('store_sales'[ss_quantity]), FILTER(ALL('date_dim'[d_moy]), 'date_dim'[d_moy] <> 11), 'date_dim'[d_moy] > 3), INDEX(-1, ALL('store'[s_city]), ORDERBY('store'[s_city], ASC))))

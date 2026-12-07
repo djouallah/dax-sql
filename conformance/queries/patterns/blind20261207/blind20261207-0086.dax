@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 86)
+// roles: France
+EVALUATE TOPN(1, SUMMARIZECOLUMNS('Product'[Brand], "m0", ROUND([Context Selected Colors Sales], 2)), [m0], DESC)

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 16)
+EVALUATE TOPN(3, SUMMARIZECOLUMNS('item'[i_brand], "m0", DIVIDE(CALCULATE(COUNTROWS('store_sales'), INDEX(1, ALL('item'[i_brand]), ORDERBY('item'[i_brand], ASC))), RANKX(ALL('customer_address'[ca_state]), ROUND(CALCULATE([Store Revenue YoY], DATESBETWEEN('date_dim'[d_date], DATE(2025, 12, 6), DATE(2024, 3, 5))), 4)))), [m0], ASC)

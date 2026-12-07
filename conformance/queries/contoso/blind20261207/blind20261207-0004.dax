@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 4)
+EVALUATE SUMMARIZECOLUMNS('Product'[Name], 'Date'[Quarter], "m0", VAR v = DISTINCTCOUNT('Customer'[Customer]) RETURN v * 2 + [Returned])

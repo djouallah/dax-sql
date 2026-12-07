@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 85)
+EVALUATE TOPN(2, ADDCOLUMNS(VALUES('store'[s_state]), "m0", IF(ISBLANK(CALCULATE(IF(HASONEVALUE('date_dim'[d_qoy]), COUNTROWS('catalog_sales')), FILTER(VALUES('ship_mode'[sm_type]), DIVIDE(MIN('catalog_sales'[cs_ext_sales_price]), CALCULATE(MIN('store_sales'[ss_net_profit]), ALL('store'[s_city]))) > 1000))), 0, ROUND(ABS([Catalog Sales Same Period LY]), 0))), [m0], DESC, 'store'[s_state], ASC)

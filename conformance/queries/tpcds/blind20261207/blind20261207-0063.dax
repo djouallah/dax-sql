@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 63)
+EVALUATE SUMMARIZECOLUMNS("m0", MAXX(VALUES('customer_demographics'[cd_education_status]), [Catalog Net Profit]), "m1", CALCULATE([Store Revenue YoY], DATESBETWEEN('date_dim'[d_date], DATE(2025, 8, 24), DATE(2024, 4, 8))))

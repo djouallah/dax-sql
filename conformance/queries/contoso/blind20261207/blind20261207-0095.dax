@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 95)
+EVALUATE ROW("m0", IF(OR(AVERAGE('Sales'[Amount]) > 100, NOT(ISBLANK(MAX('Sales'[Qty])))), [Returned], DISTINCTCOUNT('Date'[Quarter])), "m1", IF(ISBLANK(AVERAGE('Returns'[ReturnQty])), 0, SUM('Returns'[ReturnQty])), "m2", MAX('Sales'[Qty]))

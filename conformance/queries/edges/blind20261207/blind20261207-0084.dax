@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 84)
+EVALUATE SUMMARIZECOLUMNS('Adjust'[Adjust], "m0", DIVIDE([Customers No Blank], COUNTROWS('Customer')))

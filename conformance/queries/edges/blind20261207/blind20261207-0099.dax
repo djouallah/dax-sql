@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 99)
+EVALUATE SUMMARIZECOLUMNS('Region'[Region], 'StoreProfile'[Format], "m0", CALCULATE(MAX(SUM('Sales'[Unit Price]), [Unshipped Lines]), INDEX(-1, ALL('Region'[Region]), ORDERBY('Region'[Region], DESC))), "m1", CALCULATE(IF(AND([Total Cost] > 1000, NOT(ISBLANK(COUNTROWS('Sales')))), [Total Cost], AVERAGE('Sales'[Discount])), ALLEXCEPT('Product', 'Product'[Color]), KEEPFILTERS('Product'[Color] IN { "White", "Black" })))

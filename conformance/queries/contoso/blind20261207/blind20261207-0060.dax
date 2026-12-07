@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 60)
+EVALUATE SUMMARIZECOLUMNS('Product'[Color], 'Customer'[City], 'Product'[Price], "m0", SUMX(SUMMARIZE('Sales', 'Category'[Category]), IF(ISBLANK([Big Orders]), 0, IF(ISBLANK(DISTINCTCOUNT('Date'[Quarter])), 0, MAX('Sales'[Amount])))))

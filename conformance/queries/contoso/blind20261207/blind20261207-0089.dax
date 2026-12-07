@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 89)
+EVALUATE ROW("m0", DIVIDE([Avg Price], CALCULATE([Sales Amount], ALL('Product'[Price]))), "m1", COUNTROWS('Customer'), "m2", VAR v = MAX('Sales'[Amount]) RETURN v * 2 + [Line Value])

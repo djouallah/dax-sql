@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 6)
+EVALUATE TOPN(1, SUMMARIZECOLUMNS('Customer'[City], "m0", [Segment Product Count]), [m0], DESC)

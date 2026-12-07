@@ -1,0 +1,4 @@
+// expect: error
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 43)
+// roles: Paris
+EVALUATE SUMMARIZE('Returns', 'Customer'[Customer], "m0", SWITCH(TRUE(), AVERAGE('Returns'[ReturnQty]) > 10, [Best Customer Sales], [Best Customer Sales] < 100, [Best Customer Sales], MIN('Returns'[ReturnQty])))

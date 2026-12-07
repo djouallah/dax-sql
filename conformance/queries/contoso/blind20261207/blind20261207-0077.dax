@@ -1,0 +1,3 @@
+// expect: error
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 77)
+EVALUATE SUMMARIZE('Returns', 'Product'[Name], 'Customer'[City], "m0", CALCULATE(MAX(COALESCE([Best Customer Sales], 0), (AVERAGE('Sales'[Qty]) + AVERAGE('Sales'[Qty]))), INDEX(2, ALL('Date'[Year]), ORDERBY('Date'[Year], DESC))))

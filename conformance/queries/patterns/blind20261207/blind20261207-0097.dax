@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 97)
+EVALUATE SUMMARIZECOLUMNS('Time Intelligence'[Time Intelligence], "m0", ABS(COALESCE(CALCULATE(AVERAGE('Budget'[Budget]), SAMEPERIODLASTYEAR('Date'[Date]), KEEPFILTERS('Subcategory'[Subcategory] = "Brakes")), 0)))

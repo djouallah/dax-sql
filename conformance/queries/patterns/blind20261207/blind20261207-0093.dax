@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 93)
+EVALUATE SUMMARIZE('Inventory', 'Date'[Year], "m0", AVERAGE('Sales'[Quantity]))

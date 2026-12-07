@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 95)
+EVALUATE ROW("m0", IF(OR(AVERAGE('Sales'[Net Price]) > 100, NOT(ISBLANK(MAX('Sales'[Quantity])))), [Budget Fiscal YTD], DISTINCTCOUNT('Employee'[Title])), "m1", IF(ISBLANK(AVERAGE('Budget'[Budget])), 0, SUM('Budget'[Budget])), "m2", MAX('Sales'[Quantity]))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 20)
+EVALUATE SUMMARIZECOLUMNS('Scale'[Scale], "m0", CALCULATE(MAX(CALCULATE(SUM('Sales'[Qty]), ALLSELECTED('Category'[Category])), CALCULATE(MIN('Sales'[Amount]), ALLSELECTED('Customer'[City]))), 'Customer'[Customer] <> "Alice", 'Product'[Price] > -1))

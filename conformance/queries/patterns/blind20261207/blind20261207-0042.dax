@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 42)
+EVALUATE ROW("m0", SWITCH(TRUE(), COUNTROWS('Sales') > 10, VAR v = [ABC Product Class] RETURN v * 2 + COUNTROWS('Inventory'), COALESCE([Orders], 0) < 0, ABS([Margin]), DISTINCTCOUNT('Date'[Day Name])))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 64)
+EVALUATE SUMMARIZE('store_sales', 'item'[i_current_price], 'item'[i_color], "m0", MAX(CALCULATE(VAR v = [Archive Source Rows] RETURN v * 2 + [Store Revenue YoY], ALLSELECTED('item'[i_category])), IF(ISINSCOPE('promotion'[p_promo_name]), LEN(CONCATENATEX(VALUES('date_dim'[d_year]), 'date_dim'[d_year], ",")), TOTALYTD(MAX('store_sales'[ss_net_profit]), 'date_dim'[d_date]))))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 40)
+EVALUATE ROW("m0", CALCULATE(AVERAGE('Sales'[Amount]), 'Date'[Quarter] > 4))

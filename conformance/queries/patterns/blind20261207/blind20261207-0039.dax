@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 39)
+// roles: France
+EVALUATE SUMMARIZECOLUMNS('Employee'[Title], 'Customer'[Gender], "m0", [Orders in Transit Relationship], "m1", VAR v = [Customers To Date] RETURN v * 2 + SUM('Budget'[Budget]), "m2", IF(SUM('Inventory'[On Hand]) > 100, [Visual Metric Value], ABS(SUM('Sales'[Net Price]))))

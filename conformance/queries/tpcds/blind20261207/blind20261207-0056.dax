@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 56)
+EVALUATE ROW("m0", CALCULATE(CALCULATE(AVERAGE('store_sales'[ss_ext_sales_price]), PARALLELPERIOD('date_dim'[d_date], -1, YEAR)), 'item'[i_brand] IN { "amalgcorp #6", "scholaruniv #6", "amalgcorp #9" }, USERELATIONSHIP('catalog_sales'[cs_ship_addr_sk], 'customer_address'[ca_address_sk])), "m1", IF(HASONEVALUE('item'[i_current_price]), LEN(LEFT(UPPER(CONCATENATEX(VALUES('store'[s_store_name]), 'store'[s_store_name], "|", 'store'[s_store_name], ASC)), 3))))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 22)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Date'[Weekend]), VALUES('Customer'[Segment])), "m0", TOTALYTD(SUMX(SUMMARIZE('Target', 'Date'[Quarter]), [Customers No Blank]), 'Date'[Date]))

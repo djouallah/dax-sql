@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 61)
+EVALUATE SUMMARIZECOLUMNS('Date'[Year], "m0", [Avg Price], "m1", DIVIDE(CALCULATE([Big Orders], ALLSELECTED('Date'[Year])), CALCULATE([Sales by Ship Date], 'Date'[Year] <> 2024, PARALLELPERIOD('Date'[Date], -4, QUARTER))), "m2", DIVIDE(MIN('Returns'[ReturnQty]), CALCULATE(IF(HASONEVALUE('Customer'[Customer]), AVERAGE('Sales'[Amount])), ALL('Product'[Price]))))

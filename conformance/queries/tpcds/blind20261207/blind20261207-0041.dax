@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 41)
+EVALUATE SUMMARIZECOLUMNS('item'[i_class], TREATAS({ "S" }, 'customer_demographics'[cd_marital_status]), "m0", [Archive Source Rows], "m1", DISTINCTCOUNT('item'[i_brand]), "m2", IF(AND(MIN('store_sales'[ss_quantity]) > 1000, NOT(ISBLANK([Archive Source Rows]))), SUM('store_sales'[ss_net_profit]), [Catalog Sales YoY]))

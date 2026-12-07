@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 43)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('store'[s_store_name]), VALUES('store'[s_city])), "m0", DIVIDE(DISTINCTCOUNT('date_dim'[d_moy]), COUNTROWS('item')))

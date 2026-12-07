@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 43)
+// roles: Retail
+EVALUATE SUMMARIZE('Target', 'Store'[Store], "m0", SWITCH(TRUE(), AVERAGE('Target'[Target]) > 10, [Sales YoY %], [Sales YoY %] < 100, [Sales YoY %], MIN('Target'[Target])))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 27)
+EVALUATE ADDCOLUMNS(VALUES('Customer'[City]), "m0", SUMX(SUMMARIZE('Sales', 'StoreProfile'[Format]), COUNTROWS(FILTER(VALUES('Customer'[City]), [Total Cost] > 1000))))

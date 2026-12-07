@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 9)
+EVALUATE ROW("m0", COALESCE(COALESCE((DISTINCTCOUNT('Product'[Price]) + [Target Total]), 0), 0), "m1", DIVIDE(DIVIDE(VAR v = [Red Sales Kept] RETURN v * 2 + [Quantity], CALCULATE(SWITCH(TRUE(), [Share of Category] > 100, [Line Value], [Sales Amount] < 0, MAX('Sales'[Qty]), MIN('Sales'[Qty])), ALL('Date'[Month]))), CALCULATE(DIVIDE(COUNTROWS(FILTER(VALUES('Date'[Month]), [Best Customer Sales] > 1)), AVERAGEX(VALUES('Product'[Price]), [Sales YTD])), ALL('Product'[Color]))))

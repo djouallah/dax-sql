@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 27)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('promotion'[p_promo_name], "m0", COALESCE(COUNTROWS(FILTER(VALUES('store'[s_store_name]), MAX([Catalog Revenue], [Catalog Sales Same Period LY]) > 1)), 0), "m1", MIN('catalog_sales'[cs_quantity])), SAMEPERIODLASTYEAR('date_dim'[d_date]))

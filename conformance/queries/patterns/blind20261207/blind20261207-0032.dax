@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 32)
+EVALUATE TOPN(2, ADDCOLUMNS(VALUES('Date'[Quarter]), "m0", IF(ISINSCOPE('Category'[Category]), [Segment Customer Sales Fixed], CALCULATE(CALCULATE(MAX('Inventory'[On Hand]), INDEX(-1, ALL('Employee'[Title]), ORDERBY('Employee'[Title], DESC))), PARALLELPERIOD('Date'[Date], -1, YEAR)))), [m0], DESC, 'Date'[Quarter], ASC)

@@ -1,0 +1,3 @@
+// expect: error
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 76)
+EVALUATE SUMMARIZE('Inventory', 'Employee'[Title], 'Date'[Month], "m0", SUM('Budget'[Budget]), "m1", ([Sales By Delivery Date] * [Customers with Sales Relationship]))

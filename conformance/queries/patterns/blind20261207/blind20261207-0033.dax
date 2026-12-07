@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 33)
+EVALUATE SUMMARIZECOLUMNS(FILTER(VALUES('Customer'[Gender]), 'Customer'[Gender] IN { "F", "M" }), "m0", MAX('Sales'[Quantity]), "m1", CALCULATE(CALCULATE([Sales PY SPLY], PARALLELPERIOD('Date'[Date], -1, YEAR)), DATESINPERIOD('Date'[Date], DATE(2023, 7, 20), -1, DAY), 'Customer'[Gender] = "F"), "m2", CALCULATE(SUMX(VALUES('Customer'[Gender]), [Customer Sales Band]), DATESBETWEEN('Date'[Date], DATE(2024, 10, 21), DATE(2024, 3, 13))))

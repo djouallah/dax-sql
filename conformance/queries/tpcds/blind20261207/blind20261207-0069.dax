@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 69)
+EVALUATE ROW("m0", [Catalog Sales Quantity], "m1", IF((MAXX(VALUES('ship_mode'[sm_type]), COUNTROWS('item')) + RANKX(ALL('item'[i_color]), ROUND([Archive Files], 4))) > 0, ROUND(IF(SUM('store_sales'[ss_ext_sales_price]) > 1000, DISTINCTCOUNT('date_dim'[d_qoy]), [Store Net Profit]), 2), CALCULATE(SUM('store_sales'[ss_net_profit]), KEEPFILTERS('promotion'[p_promo_name] IN { "ought" }))))

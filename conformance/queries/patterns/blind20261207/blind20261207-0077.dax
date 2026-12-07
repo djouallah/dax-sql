@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 77)
+EVALUATE SUMMARIZE('Inventory', 'Product'[Product], 'Date'[Year], "m0", CALCULATE(MAX(COALESCE([Sales Ignoring Date Relationship], 0), (AVERAGE('Sales'[Quantity]) + AVERAGE('Sales'[Quantity]))), INDEX(2, ALL('Date'[Quarter]), ORDERBY('Date'[Quarter], DESC))))

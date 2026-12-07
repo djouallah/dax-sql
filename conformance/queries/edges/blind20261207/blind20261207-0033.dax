@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 33)
+EVALUATE SUMMARIZECOLUMNS(FILTER(VALUES('Region'[Region]), 'Region'[Region] IN { "Africa", "Europe" }), "m0", MAX('Sales'[Quantity]), "m1", CALCULATE(CALCULATE([Unshipped Lines], PARALLELPERIOD('Date'[Date], -1, YEAR)), DATESINPERIOD('Date'[Date], DATE(2024, 1, 13), -1, DAY), 'Country'[Country] = "France"), "m2", CALCULATE(SUMX(VALUES('Region'[Region]), [Total Quantity]), DATESBETWEEN('Date'[Date], DATE(2024, 11, 14), DATE(2024, 6, 19))))

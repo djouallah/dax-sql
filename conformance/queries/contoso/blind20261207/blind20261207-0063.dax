@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 63)
+EVALUATE ADDCOLUMNS(VALUES('Customer'[Customer]), "m0", AVERAGEX(VALUES('Customer'[Customer]), IF(SUM('Sales'[Qty]) > 1000, DISTINCTCOUNT('Date'[Month]), [Sales Amount])), "m1", CALCULATE([Returned], DATESBETWEEN('Date'[Date], DATE(2023, 4, 1), DATE(2024, 10, 10))))

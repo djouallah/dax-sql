@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 42)
+EVALUATE ROW("m0", SWITCH(TRUE(), COUNTROWS('Sales') > 10, VAR v = [Total Quantity] RETURN v * 2 + COUNTROWS('Customer'), COALESCE([Margin], 0) < 0, ABS([Total Cost]), DISTINCTCOUNT('Date'[Weekend])))

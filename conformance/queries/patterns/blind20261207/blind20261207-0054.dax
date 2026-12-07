@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 54)
+// roles: France
+EVALUATE TOPN(3, SUMMARIZECOLUMNS('Product'[Color], "m0", DIVIDE(CALCULATE(DIVIDE([Segment Customer Count AOV], CALCULATE([Orders], ALL('Employee'[Title]))), ALLSELECTED('Product'[Brand])), CALCULATE((ROUND(MIN('Budget'[Budget]), 1) + IF(ISINSCOPE('Date'[Month]), [Customers New], MIN('Budget'[Budget]))), ALL('Customer'[City])))), [m0], ASC)

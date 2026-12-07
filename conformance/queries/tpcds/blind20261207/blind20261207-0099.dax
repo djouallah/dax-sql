@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 99)
+EVALUATE SUMMARIZECOLUMNS("m0", COUNTROWS(FILTER(VALUES('date_dim'[d_moy]), COUNTROWS(FILTER(VALUES('item'[i_color]), [Store Distinct Customers] > 1000)) > 0)))

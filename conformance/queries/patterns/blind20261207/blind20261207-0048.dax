@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 48)
+EVALUATE SUMMARIZECOLUMNS('Customer'[City], 'Currency'[Currency], 'Date'[Month], "m0", TOTALYTD(COALESCE([Sales Ordered and Delivered in Period], 0), 'Date'[Date]), "m1", [Sales USD Delivered Relationship], "m2", CALCULATE(LEN(LEFT(UPPER(CONCATENATEX(VALUES('Product'[Color]), 'Product'[Color], "|", 'Product'[Color], ASC)), 2)), INDEX(1, ALL('Employee'[Title]), ORDERBY('Employee'[Title], DESC))))

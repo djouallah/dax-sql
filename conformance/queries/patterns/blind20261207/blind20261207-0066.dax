@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 66)
+EVALUATE ADDCOLUMNS(VALUES('Date'[Month]), "m0", CALCULATE(COUNTROWS(UNION(VALUES('Subcategory'[Subcategory]), VALUES('Subcategory'[Subcategory]))), DATESBETWEEN('Date'[Date], DATE(2022, 8, 11), DATE(2022, 7, 22))))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 64)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Product'[Color], 'Country'[Country], "m0", SWITCH(TRUE(), [Margin] > 100, [Sales PY], [Margin %] < 100, [Customers No Blank], MAX('Sales'[Quantity])), "m1", CALCULATE([Sales YoY %], PARALLELPERIOD('Date'[Date], -1, YEAR))), FILTER(VALUES('Date'[Year]), CALCULATE([Customers No Blank], DATESBETWEEN('Date'[Date], DATE(1999, 1, 1), DATE(2024, 10, 7))) > 10))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 61)
+EVALUATE SUMMARIZECOLUMNS('Date'[Quarter], "m0", [Sales Amount], "m1", DIVIDE(CALCULATE([Sales PY], ALLSELECTED('Date'[Month])), CALCULATE([Unshipped Lines], 'Date'[Quarter] <> "Q3", PARALLELPERIOD('Date'[Date], -4, QUARTER))), "m2", DIVIDE(MIN('Target'[Target]), CALCULATE(IF(HASONEVALUE('Country'[Country]), AVERAGE('Sales'[Unit Price])), ALL('Customer'[Segment]))))

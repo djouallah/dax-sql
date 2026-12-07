@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 85)
+EVALUATE ADDCOLUMNS(VALUES('Date'[Quarter]), "m0", [Inventory Closing Fiscal Year], "m1", ROUND(ROUND([Subcategory Rank In Scope], 2), 0))

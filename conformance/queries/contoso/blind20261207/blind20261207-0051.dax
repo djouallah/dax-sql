@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 51)
+EVALUATE ROW("m0", CALCULATE(COUNTROWS('Product'), TREATAS({ "Dan" }, 'Customer'[Customer]), 'Customer'[City] >= "London"))

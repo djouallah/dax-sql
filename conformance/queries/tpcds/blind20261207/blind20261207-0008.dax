@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 8)
+EVALUATE ROW("m0", LEN(LEFT(UPPER(CONCATENATEX(VALUES('store'[s_store_name]), 'store'[s_store_name], "|", 'store'[s_store_name], ASC)), 3)), "m1", CALCULATE(DISTINCTCOUNT('item'[i_color]), PARALLELPERIOD('date_dim'[d_date], -1, QUARTER)), "m2", COALESCE([Archive Source Rows], 0))

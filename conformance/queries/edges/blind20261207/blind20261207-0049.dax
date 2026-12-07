@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 49)
+EVALUATE SUMMARIZE('Target', 'Date'[Month], 'Store'[Store], "m0", VAR v = [Sales vs Target] RETURN v * 2 + DISTINCTCOUNT('Customer'[City]))

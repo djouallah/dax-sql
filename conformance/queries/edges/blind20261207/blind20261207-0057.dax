@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 57)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Product'[Color], 'Date'[Year], "m0", RANKX(ALL('Customer'[Segment]), ROUND(IF(HASONEVALUE('Product'[Product]), DIVIDE([Shipped Amount], [Shipped Amount])), 4), , DESC, Dense), "m1", VAR v = ABS(DIVIDE([Sales YoY %], CALCULATE([Customers], ALL('Region'[Region])))) RETURN v * 2 + CALCULATE([Customers], INDEX(1, ALL('StoreProfile'[Format]), ORDERBY('StoreProfile'[Format], DESC)))), 'Store'[Store] <> "San Francisco")

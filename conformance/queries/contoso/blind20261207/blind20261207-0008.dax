@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 8)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Date'[Quarter], "m0", IF(OR([Sales by Ship Date] > 1000, NOT(ISBLANK((IF(HASONEVALUE('Product'[Color]), [Customers]) + COUNTROWS(FILTER(VALUES('Date'[Quarter]), [Return Rate] > 1)))))), COALESCE(VAR v = DISTINCTCOUNT('Product'[Color]) RETURN v * 2 + MIN('Sales'[Amount]), 0), AVERAGE('Sales'[Qty]))), ALL('Product'[Name]))

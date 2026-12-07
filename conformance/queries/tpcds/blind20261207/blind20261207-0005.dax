@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 5)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('date_dim'[d_year], 'item'[i_current_price], "m0", DIVIDE(VAR v = DISTINCTCOUNT('item'[i_class]) RETURN v * 2 + [Catalog Sales Quantity], CALCULATE(COUNTROWS('catalog_sales'), PARALLELPERIOD('date_dim'[d_date], -1, YEAR)))), USERELATIONSHIP('catalog_sales'[cs_ship_addr_sk], 'customer_address'[ca_address_sk]))

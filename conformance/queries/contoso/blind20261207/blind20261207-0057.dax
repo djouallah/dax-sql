@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 57)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Product'[Color], 'Customer'[City], "m0", RANKX(ALL('Product'[Price]), ROUND(IF(HASONEVALUE('Product'[Name]), DIVIDE([Sales YTD], [Sales YTD])), 4), , DESC, Dense), "m1", VAR v = ABS(DIVIDE([Best Customer Sales], CALCULATE([Red Sales], ALL('Customer'[City])))) RETURN v * 2 + CALCULATE([Red Sales], INDEX(1, ALL('Date'[Quarter]), ORDERBY('Date'[Quarter], DESC)))), 'Customer'[Customer] <> "Dan")

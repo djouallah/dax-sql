@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 36)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Product'[Color]), VALUES('Date'[Date])), "m0", ROUND(VAR v = RANKX(ALL('Employee'[Title]), ROUND([Context Big Customer Sales], 4)) RETURN v * 2 + IF(ISINSCOPE('Date'[Year]), COUNTROWS('Customer'), [Inventory Opening Quarter]), 0))

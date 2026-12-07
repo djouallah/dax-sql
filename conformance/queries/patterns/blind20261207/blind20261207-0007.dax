@@ -1,0 +1,4 @@
+// expect: error
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 7)
+// roles: France
+EVALUATE SUMMARIZECOLUMNS('Time Intelligence'[Time Intelligence], 'Date'[Quarter], "m0", VAR v = ROUND(MINX(VALUES('Date'[Month]), [Context Level]), 2) RETURN v * 2 + SUM('Inventory'[On Hand]))

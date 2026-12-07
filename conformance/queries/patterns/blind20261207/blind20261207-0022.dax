@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 22)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Employee'[Title]), VALUES('Subcategory'[Subcategory])), "m0", TOTALYTD(SUMX(SUMMARIZE('Inventory', 'Date'[Quarter]), [Customer Distinct Products]), 'Date'[Date]))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 79)
+EVALUATE SUMMARIZECOLUMNS('Date'[Month], 'Customer'[Customer], 'Date'[Year], "m0", LEN(CONCATENATEX(VALUES('Date'[Month]), 'Date'[Month], ",")), "m1", MAX([Big Orders], SUM('Returns'[ReturnQty])), "m2", RANKX(ALL('Customer'[Customer]), ROUND(AVERAGE('Sales'[Qty]), 4), , DESC, Dense))

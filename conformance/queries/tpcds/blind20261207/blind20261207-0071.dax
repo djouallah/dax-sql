@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 71)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('item'[i_category], 'date_dim'[d_year], "m0", CALCULATE(AVERAGE('catalog_sales'[cs_ext_sales_price]), 'item'[i_category] = "Home"), "m1", IF(ISINSCOPE('date_dim'[d_qoy]), MAX('store_sales'[ss_quantity]), [Store Profit % by Item Category])), ALLSELECTED('item'))

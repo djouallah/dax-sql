@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 52)
+EVALUATE ROW("m0", CALCULATE(ABS([Store Revenue YTD]), ALLSELECTED('date_dim'[d_moy])), "m1", [Store Distinct Customers], "m2", [Archive Files])

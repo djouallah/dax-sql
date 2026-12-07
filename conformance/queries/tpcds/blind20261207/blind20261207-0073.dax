@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 73)
+EVALUATE SUMMARIZECOLUMNS("m0", [Store Profit % by Item Category], "m1", [Store Net Profit])

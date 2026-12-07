@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 19)
+EVALUATE SUMMARIZECOLUMNS("m0", RANKX(ALL('item'[i_color]), ROUND(COUNTROWS('catalog_sales'), 4)), "m1", CALCULATE(COUNTROWS('catalog_sales'), DATESINPERIOD('date_dim'[d_date], DATE(2026, 6, 13), -12, MONTH)))

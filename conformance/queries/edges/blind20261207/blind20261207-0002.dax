@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 2)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Region'[Region]), VALUES('Country'[Country])), "m0", COALESCE(DISTINCTCOUNT('Product'[Product]), 0))

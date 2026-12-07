@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 62)
+EVALUATE TOPN(4, SUMMARIZECOLUMNS('Product'[Price], "m0", CALCULATE(IF(DISTINCTCOUNT('Product'[Color]) > 0, COUNTROWS('Returns'), [Sales YTD]), DATESBETWEEN('Date'[Date], DATE(2024, 7, 8), DATE(2023, 4, 6)))), [m0], ASC)

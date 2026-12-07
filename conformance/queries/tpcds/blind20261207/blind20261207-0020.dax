@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 20)
+EVALUATE SUMMARIZE('catalog_sales', 'date_dim'[d_qoy], 'item'[i_current_price], "m0", IF(HASONEVALUE('store'[s_state]), [Store Net Profit]), "m1", [Store Distinct Customers])

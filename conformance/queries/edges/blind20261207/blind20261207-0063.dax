@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 63)
+EVALUATE ADDCOLUMNS(VALUES('Country'[Country]), "m0", AVERAGEX(VALUES('Country'[Country]), IF(SUM('Sales'[Unit Price]) > 1000, DISTINCTCOUNT('Date'[Month]), [Margin])), "m1", CALCULATE([Target Amount], DATESBETWEEN('Date'[Date], DATE(2023, 4, 1), DATE(2024, 10, 10))))

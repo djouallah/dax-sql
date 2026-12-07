@@ -1,0 +1,3 @@
+// expect: error
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 49)
+EVALUATE SUMMARIZE('Inventory', 'Date'[Month], 'Customer'[Country], "m0", VAR v = [Inventory Last Date] RETURN v * 2 + DISTINCTCOUNT('Customer'[City]))

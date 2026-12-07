@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 31)
+EVALUATE SUMMARIZECOLUMNS(FILTER(VALUES('Category'[Category]), 'Category'[Category] IN { "Bikes", "Components" }), "m0", TOTALYTD(COUNTROWS('Product'), 'Date'[Date]), "m1", MIN('Budget'[Budget]), "m2", ABS([Sales Delivered via Treatas]))

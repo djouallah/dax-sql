@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 26)
+EVALUATE SUMMARIZECOLUMNS('Scale'[Scale], 'Customer'[Customer], "m0", COUNTROWS(CROSSJOIN(VALUES('Product'[Name]), VALUES('Customer'[Customer]))))

@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 83)
+// roles: Paris
+EVALUATE TOPN(2, ADDCOLUMNS(VALUES('Category'[Category]), "m0", IF(ISBLANK(CALCULATE(IF(HASONEVALUE('Date'[Year]), COUNTROWS('Returns')), FILTER(VALUES('Date'[Quarter]), DIVIDE(MIN('Returns'[ReturnQty]), CALCULATE(MIN('Sales'[Amount]), ALL('Customer'[Customer]))) > 1000))), 0, ROUND(ABS([Big Orders]), 0))), [m0], DESC, 'Category'[Category], ASC)

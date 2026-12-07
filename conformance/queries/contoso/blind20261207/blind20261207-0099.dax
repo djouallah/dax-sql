@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 99)
+EVALUATE SUMMARIZECOLUMNS('Customer'[Customer], 'Date'[Quarter], "m0", CALCULATE(MAX(SUM('Sales'[Amount]), [Sales by Ship Date]), INDEX(-1, ALL('Customer'[Customer]), ORDERBY('Customer'[Customer], DESC))), "m1", CALCULATE(IF(AND([Product Count] > 1000, NOT(ISBLANK(COUNTROWS('Sales')))), [Product Count], AVERAGE('Returns'[ReturnQty])), ALLEXCEPT('Product', 'Product'[Color]), KEEPFILTERS('Product'[Color] IN { "Red", "Black" })))

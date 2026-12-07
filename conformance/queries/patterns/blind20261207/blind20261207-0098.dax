@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 98)
+// roles: Bikes
+EVALUATE ROW("m0", [Pareto 80 Customer Count], "m1", COUNTROWS('Customer'), "m2", RANKX(ALL('Employee'[Title]), ROUND(CALCULATE(DISTINCTCOUNT('Currency'[Currency]), 'Employee'[Title] IN { "CEO", "Rep" }, DATEADD('Date'[Date], -1, YEAR)), 4)))

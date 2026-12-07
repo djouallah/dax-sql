@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 64)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Product'[Price], 'Customer'[Customer], "m0", SWITCH(TRUE(), [Sales Amount] > 100, [Big Orders], [Quantity] < 100, [Red Sales Kept], MAX('Sales'[Qty])), "m1", CALCULATE([Best Customer Sales], PARALLELPERIOD('Date'[Date], -1, YEAR))), FILTER(VALUES('Customer'[City]), CALCULATE([Red Sales Kept], DATESBETWEEN('Date'[Date], DATE(1999, 1, 1), DATE(2024, 10, 7))) > 10))

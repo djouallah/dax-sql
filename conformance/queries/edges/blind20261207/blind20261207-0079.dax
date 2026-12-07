@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 79)
+EVALUATE SUMMARIZECOLUMNS('Date'[Weekend], 'Country'[Country], 'Date'[Year], "m0", LEN(CONCATENATEX(VALUES('Date'[Month]), 'Date'[Month], ",")), "m1", MAX([Sales PY], SUM('Target'[Target])), "m2", RANKX(ALL('Country'[Country]), ROUND(AVERAGE('Sales'[Quantity]), 4), , DESC, Dense))

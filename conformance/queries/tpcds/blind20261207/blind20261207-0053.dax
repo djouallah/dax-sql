@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 53)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('date_dim'[d_moy], "m0", ROUND(COUNTROWS('item'), 1), "m1", CALCULATE([Catalog Revenue], ALLEXCEPT('store', 'store'[s_city]))), 'customer_demographics'[cd_marital_status] IN { "S", "M" })

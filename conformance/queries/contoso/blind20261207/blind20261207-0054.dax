@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 54)
+// roles: Paris
+EVALUATE TOPN(3, SUMMARIZECOLUMNS('Product'[Name], "m0", DIVIDE(CALCULATE(DIVIDE([Quantity], CALCULATE([Sales Amount], ALL('Date'[Month]))), ALLSELECTED('Product'[Color])), CALCULATE((ROUND(MIN('Returns'[ReturnQty]), 1) + IF(ISINSCOPE('Date'[Year]), [All Sales], MIN('Returns'[ReturnQty]))), ALL('Category'[Category])))), [m0], ASC)

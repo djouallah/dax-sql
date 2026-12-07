@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 65)
+EVALUATE SUMMARIZE('Target', 'StoreProfile'[Format], "m0", CALCULATE([Total Quantity], KEEPFILTERS('Country'[Country] IN { "Netherlands", "France", "Australia" })), "m1", IF(HASONEVALUE('Date'[Month]), [Sales Amount]))

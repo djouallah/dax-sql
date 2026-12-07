@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 38)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('item'[i_category], "m0", IF(SELECTEDVALUE('customer_demographics'[cd_education_status]) = "Advanced Degree", COUNTROWS(UNION(VALUES('date_dim'[d_qoy]), VALUES('date_dim'[d_qoy]))), IF(ISBLANK([Catalog Sales Same Period LY]), 0, SUM('store_sales'[ss_ext_sales_price])))), 'store'[s_city] <> "Midway")

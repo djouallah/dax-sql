@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 55)
+EVALUATE ADDCOLUMNS(VALUES('Country'[Country]), "m0", IF(ISBLANK(CALCULATE([Total Cost], FILTER(VALUES('Region'[Region]), CALCULATE([Total Weight], INDEX(1, ALL('Date'[Month]), ORDERBY('Date'[Month], ASC))) > 100))), 0, (MIN('Sales'[Discount]) * [Sales YTD])))

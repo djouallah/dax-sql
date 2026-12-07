@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 66)
+EVALUATE ADDCOLUMNS(VALUES('Date'[Month]), "m0", CALCULATE(COUNTROWS(UNION(VALUES('Product'[Price]), VALUES('Product'[Price]))), DATESBETWEEN('Date'[Date], DATE(2023, 5, 29), DATE(2023, 5, 15))))

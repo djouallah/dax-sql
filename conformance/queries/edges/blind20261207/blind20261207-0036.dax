@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 36)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Product'[Brand]), VALUES('Date'[Date])), "m0", ROUND(VAR v = RANKX(ALL('Date'[Weekend]), ROUND([Avg Per Customer], 4)) RETURN v * 2 + IF(ISINSCOPE('Region'[Region]), COUNTROWS('Store'), [Sales vs Target]), 0))

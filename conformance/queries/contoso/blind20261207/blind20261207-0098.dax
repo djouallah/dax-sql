@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 98)
+// roles: RedOnly
+EVALUATE ROW("m0", [Orders], "m1", COUNTROWS('Product'), "m2", RANKX(ALL('Date'[Quarter]), ROUND(CALCULATE(DISTINCTCOUNT('Date'[Quarter]), 'Date'[Quarter] IN { 2, 3 }, DATEADD('Date'[Date], -1, YEAR)), 4)))

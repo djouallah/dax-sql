@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 50)
+EVALUATE SUMMARIZECOLUMNS('StoreProfile'[Format], TREATAS({ "Flagship" }, 'StoreProfile'[Format]), FILTER(VALUES('Product'[Product]), 'Product'[Product] IN { "Twin B", "Naïve Notebook" }), "m0", COUNTROWS(FILTER(VALUES('Store'[Store]), [Big Customers] > 1)), "m1", IF([Big Customers] > 1000, SUM('Target'[Target]), SUM('Sales'[Discount])))

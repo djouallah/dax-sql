@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 11)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('item'[i_color], "m0", COALESCE(LEN(CONCATENATEX(VALUES('customer_demographics'[cd_marital_status]), 'customer_demographics'[cd_marital_status], ",")), 0), "m1", ABS(CALCULATE(COALESCE([Catalog Sales YoY], 0), DATESINPERIOD('date_dim'[d_date], DATE(2026, 11, 12), -12, MONTH)))), DATESINPERIOD('date_dim'[d_date], DATE(2026, 11, 24), -12, DAY))

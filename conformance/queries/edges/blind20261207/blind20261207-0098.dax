@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 98)
+// roles: Europe
+EVALUATE ROW("m0", [Total Quantity], "m1", COUNTROWS('Store'), "m2", RANKX(ALL('StoreProfile'[Format]), ROUND(CALCULATE(DISTINCTCOUNT('StoreProfile'[Format]), 'StoreProfile'[Format] IN { "Flagship", "Outlet" }, DATEADD('Date'[Date], -1, YEAR)), 4)))

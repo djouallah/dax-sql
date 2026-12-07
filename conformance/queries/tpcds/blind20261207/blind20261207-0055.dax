@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 55)
+EVALUATE ADDCOLUMNS(VALUES('item'[i_brand]), "m0", ABS(VAR v = DISTINCTCOUNT('date_dim'[d_year]) RETURN v * 2 + SUM('catalog_sales'[cs_ext_sales_price])), "m1", IF(MAX([Store Distinct Customers], DISTINCTCOUNT('customer_demographics'[cd_marital_status])) > 1000, CALCULATE(SUM('catalog_sales'[cs_net_profit]), 'promotion'[p_promo_name] <> "cally"), DISTINCTCOUNT('date_dim'[d_qoy])))

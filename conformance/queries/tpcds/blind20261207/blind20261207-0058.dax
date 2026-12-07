@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 58)
+EVALUATE SUMMARIZECOLUMNS('item'[i_color], 'item'[i_brand], 'store'[s_state], FILTER(ALL('store'[s_state]), 'store'[s_state] <> "TN"), TREATAS({ "2 yr Degree", "College" }, 'customer_demographics'[cd_education_status]), "m0", [Catalog Net Profit], "m1", CALCULATE([Store Net Profit], INDEX(1, ALL('customer_address'[ca_state]), ORDERBY('customer_address'[ca_state], ASC))))

@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 54)
+// roles: Retail
+EVALUATE TOPN(3, SUMMARIZECOLUMNS('Product'[Brand], "m0", DIVIDE(CALCULATE(DIVIDE([Margin %], CALCULATE([Margin], ALL('Date'[Weekend]))), ALLSELECTED('Product'[Color])), CALCULATE((ROUND(MIN('Target'[Target]), 1) + IF(ISINSCOPE('Date'[Quarter]), [Lines], MIN('Target'[Target]))), ALL('Customer'[City])))), [m0], ASC)

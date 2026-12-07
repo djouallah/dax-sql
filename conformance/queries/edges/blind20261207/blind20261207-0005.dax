@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 5)
+EVALUATE SUMMARIZECOLUMNS('Adjust'[Adjust], 'Customer'[Segment], "m0", TOTALYTD(IF(ISINSCOPE('Customer'[Segment]), SWITCH(TRUE(), [Avg Per Customer] > 1, MIN('Sales'[Quantity]), MIN('Target'[Target]) < 100, [Sales vs Target], [Margin]), SUMX(SUMMARIZE('Target', 'Date'[Weekend]), COUNTROWS('Product'))), 'Date'[Date]))

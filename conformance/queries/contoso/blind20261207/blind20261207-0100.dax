@@ -1,0 +1,3 @@
+// expect: error
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 100)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Customer'[Customer]), VALUES('Date'[Month])), "m0", TOTALYTD(VAR v = COUNTROWS(GENERATE(VALUES('Date'[Month]), TOPN(1, VALUES('Date'[Month]), AVERAGE('Sales'[Qty])))) RETURN v * 2 + (AVERAGE('Sales'[Qty]) - [Line Value]), 'Date'[Date]))

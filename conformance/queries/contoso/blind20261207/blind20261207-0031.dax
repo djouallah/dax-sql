@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 31)
+EVALUATE SUMMARIZECOLUMNS(FILTER(VALUES('Product'[Price]), 'Product'[Price] IN { 20, 800 }), "m0", TOTALYTD(COUNTROWS('Returns'), 'Date'[Date]), "m1", MIN('Returns'[ReturnQty]), "m2", ABS([Big Orders]))

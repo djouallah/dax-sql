@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 37)
+EVALUATE ADDCOLUMNS(VALUES('Product'[Color]), "m0", MAX(CALCULATE([Sales Fiscal PY Manual], ALLSELECTED('Date'[Year])), IF(SELECTEDVALUE('Date'[Quarter]) = 2, [Sales Fiscal YTD], [Customers New Lineage])))

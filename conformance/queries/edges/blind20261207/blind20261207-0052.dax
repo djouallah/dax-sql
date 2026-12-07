@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 52)
+EVALUATE TOPN(4, SUMMARIZECOLUMNS('Date'[Month], "m0", ROUND(CALCULATE(LEN(LEFT(UPPER(CONCATENATEX(VALUES('StoreProfile'[Format]), 'StoreProfile'[Format], "|", 'StoreProfile'[Format], ASC)), 5)), FILTER(ALL('Region'[Region]), 'Region'[Region] <> "Antarctica")), 1)), [m0], DESC)

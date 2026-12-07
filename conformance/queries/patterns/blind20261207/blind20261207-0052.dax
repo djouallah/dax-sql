@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 52)
+EVALUATE TOPN(4, SUMMARIZECOLUMNS('Date'[Day Name], "m0", ROUND(CALCULATE(LEN(LEFT(UPPER(CONCATENATEX(VALUES('Currency'[Currency]), 'Currency'[Currency], "|", 'Currency'[Currency], ASC)), 5)), FILTER(ALL('Date'[Year]), 'Date'[Year] <> 2023)), 1)), [m0], DESC)

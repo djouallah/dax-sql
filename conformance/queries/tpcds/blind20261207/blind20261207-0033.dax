@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 33)
+EVALUATE SUMMARIZECOLUMNS('promotion'[p_promo_name], "m0", [Store Revenue Same Period LY], "m1", IF(SELECTEDVALUE('store'[s_store_name]) = "pri", TOTALYTD([Store Distinct Customers], 'date_dim'[d_date]), MAXX(VALUES('item'[i_brand]), MAX('store_sales'[ss_ext_sales_price]))), "m2", SUMX(VALUES('customer_demographics'[cd_marital_status]), [Store Distinct Customers]))

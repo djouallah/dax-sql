@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 23)
+EVALUATE SUMMARIZECOLUMNS('Product'[Color], 'StoreProfile'[Format], FILTER(ALL('Date'[Weekend]), 'Date'[Weekend] <> TRUE()), TREATAS({ "Dust Mote", "Šunka Slicer", "Container Ship" }, 'Product'[Product]), "m0", COALESCE(DIVIDE(IF(HASONEVALUE('Country'[Country]), [Customers No Blank]), CALCULATE(ROUND(MIN('Sales'[Unit Price]), 1), ALL('Customer'[Segment]))), 0))

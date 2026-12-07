@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 32)
+EVALUATE TOPN(2, ADDCOLUMNS(VALUES('Date'[Year]), "m0", IF(ISINSCOPE('Customer'[City]), [Margin %], CALCULATE(CALCULATE(MAX('Sales'[Discount]), INDEX(-1, ALL('Date'[Weekend]), ORDERBY('Date'[Weekend], DESC))), PARALLELPERIOD('Date'[Date], -1, YEAR)))), [m0], DESC, 'Date'[Year], ASC)

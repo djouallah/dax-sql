@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 24)
+EVALUATE TOPN(3, ADDCOLUMNS(VALUES('Product'[Brand]), "m0", DIVIDE([Sales PY Parallel], CALCULATE([Cumulative Customers Distinct], ALL('Customer'[Country])))), [m0], DESC, 'Product'[Brand], ASC)

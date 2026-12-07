@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 491485372 blind20261207, number 89)
+EVALUATE ROW("m0", DIVIDE([Sales Amount], CALCULATE([Margin], ALL('Product'[Color]))), "m1", COUNTROWS('Customer'), "m2", VAR v = MAX('Sales'[Discount]) RETURN v * 2 + [Avg Per Customer])

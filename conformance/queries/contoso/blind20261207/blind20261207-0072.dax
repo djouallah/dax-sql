@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 72)
+EVALUATE SUMMARIZECOLUMNS('Customer'[City], 'Date'[Month], FILTER(VALUES('Customer'[City]), 'Customer'[City] IN { "Rome" }), KEEPFILTERS(TREATAS({ 1000, 50 }, 'Product'[Price])), "m0", IF(ISINSCOPE('Category'[Category]), AVERAGE('Returns'[ReturnQty]), [Big Orders]), "m1", DIVIDE([Red Sales Kept], [Avg Price]), "m2", IF(AND(MAX('Sales'[Amount]) > 100, NOT(ISBLANK([Returned]))), AVERAGE('Sales'[Qty]), COUNTROWS('Customer')))

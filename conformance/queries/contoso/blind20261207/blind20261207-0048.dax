@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 491485372 blind20261207, number 48)
+EVALUATE SUMMARIZECOLUMNS('Category'[Category], 'Date'[Quarter], 'Date'[Year], "m0", TOTALYTD(COALESCE([Big Orders], 0), 'Date'[Date]), "m1", [Best Customer Sales], "m2", CALCULATE(LEN(LEFT(UPPER(CONCATENATEX(VALUES('Product'[Name]), 'Product'[Name], "|", 'Product'[Name], ASC)), 2)), INDEX(1, ALL('Date'[Quarter]), ORDERBY('Date'[Quarter], DESC))))

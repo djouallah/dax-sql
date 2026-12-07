@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 89)
+EVALUATE ROW("m0", DIVIDE([Exchange Rate], CALCULATE([Sales USD], ALL('Subcategory'[Subcategory]))), "m1", COUNTROWS('Inventory'), "m2", VAR v = MAX('Inventory'[On Hand]) RETURN v * 2 + [Context Big Customer Sales])

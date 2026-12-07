@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 491485372 blind20261207, number 63)
+EVALUATE ADDCOLUMNS(VALUES('Customer'[Gender]), "m0", AVERAGEX(VALUES('Customer'[Gender]), IF(SUM('Sales'[Net Price]) > 1000, DISTINCTCOUNT('Date'[Day Name]), [Order Lines])), "m1", CALCULATE([Inventory Closing Month], DATESBETWEEN('Date'[Date], DATE(2022, 5, 16), DATE(2024, 8, 30))))

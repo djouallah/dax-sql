@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 491485372 blind20261207, number 30)
+EVALUATE SUMMARIZECOLUMNS('item'[i_color], 'promotion'[p_promo_name], KEEPFILTERS(TREATAS({ "TN", "zz-none", "TX" }, 'store'[s_state])), KEEPFILTERS(TREATAS({ "bar", "barought", "ese" }, 'promotion'[p_promo_name])), "m0", [Store Distinct Customers], "m1", CALCULATE(CALCULATE(MAX('catalog_sales'[cs_quantity]), INDEX(-1, ALL('promotion'[p_promo_name]), ORDERBY('promotion'[p_promo_name], DESC))), PARALLELPERIOD('date_dim'[d_date], -1, YEAR)))

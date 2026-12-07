@@ -868,7 +868,7 @@
   ]
  },
  "blind20261207x47737757243-0097": {
-  "hash": "ec4c14a27fbcbcff7c00ab5a56a412e19a054117",
+  "hash": "025edeebcacf557526777a25b49a6a40dd400c80",
   "columns": [
    "Product[Color]",
    "[m0]"
@@ -876,7 +876,7 @@
   "rows": [
    [
     "Red",
-    101
+    99
    ]
   ]
  },

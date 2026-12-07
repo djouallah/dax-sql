@@ -1,0 +1,2 @@
+// note: a measure that is a DIVIDE (a number that is not whole) plus a fixed decimal sum, divided by 7
+EVALUATE ROW("a", DIVIDE(DIVIDE([Lines], 3) + [Total Cost], 7))

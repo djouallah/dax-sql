@@ -1,0 +1,2 @@
+// note: a SWITCH of 0.5 or 1 written in the query (1 here), plus a fixed decimal sum, divided by 7
+EVALUATE ROW("a", DIVIDE(SWITCH(TRUE(), 1 > 2, 0.5, 1) + [Total Cost], 7), "b", DIVIDE(SWITCH(TRUE(), ISINSCOPE('Product'[Brand]), 0.5, 1) + [Total Cost], 7))

@@ -1,0 +1,2 @@
+// note: a fixed decimal sum plus a number that is not whole, and that divided by 7 (blind20261207x47749403849-0071, edges: Power BI's answer had 4 places)
+EVALUATE ROW("a", [Total Cost] + 0.5, "b", DIVIDE([Total Cost] + 0.5, 7), "c", ([Total Cost] + 0.5) / 7)

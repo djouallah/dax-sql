@@ -1,0 +1,2 @@
+// note: a fixed decimal sum plus a whole number, divided by 7
+EVALUATE ROW("a", DIVIDE([Total Cost] + 2, 7), "b", DIVIDE([Total Cost], 7))

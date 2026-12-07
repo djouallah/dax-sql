@@ -1,0 +1,2 @@
+// note: a fixed decimal sum divided by an IF of a ratio or a fixed decimal sum, under CALCULATE and not (blind20261207x47744742458-0026, contoso: Power BI's quotient was no fixed decimal)
+EVALUATE ADDCOLUMNS(VALUES('Customer'[Customer]), "c", DIVIDE([Sales PY], CALCULATE(IF(SELECTEDVALUE('Product'[Name]) = "Cap", [Return Rate], [Sales by Ship Date]), ALL('Category'[Category]))), "i", DIVIDE([Sales PY], IF(SELECTEDVALUE('Product'[Name]) = "Cap", [Return Rate], [Sales by Ship Date])), "m", DIVIDE(MAX([Sales PY], COUNTROWS('Returns')), [Sales by Ship Date]))

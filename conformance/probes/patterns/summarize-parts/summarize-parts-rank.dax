@@ -1,2 +1,0 @@
-// note: the parts of blind20261207x47751818213-0031 (Power BI twice dax-sql's value) in SUMMARIZE of Inventory by product and color: the product's sales rank
-EVALUATE SUMMARIZE('Inventory', 'Product'[Product], 'Product'[Color], "rank", [Product Sales Rank Skip])

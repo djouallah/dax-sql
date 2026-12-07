@@ -1854,6 +1854,12 @@ class Fusion {
         for (const e of lw.model.inbound(lw.model.table(name), state)) if (e.there.table === X) edge ??= e;
       }
       if (!edge) return null;
+      // A table filter on columns of both sides (TechnologyType || State, the key's table reaching
+      // the regions both ways) pairs them: the key's pairs below would hold its projection on the
+      // key's side only, so each group is computed apart, the pairs kept (conds, jointConds; Power
+      // BI: aac or-groups probes).
+      const reachX = lw.model.expand(X, state, new Set(exp.keys()));
+      if (rest.some(f => f.kind === 'rel' && !f.base && f.cols.some(c => exp.has(c.table.name)) && f.cols.some(c => !exp.has(c.table.name) && reachX.has(c.table.name)))) return null;
       lw.securityTree(edge.here.table, edge.rel, state);
     }
     if (this.mappedOnly && !mapped.length) return null;

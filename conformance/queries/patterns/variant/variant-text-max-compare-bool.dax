@@ -1,0 +1,2 @@
+// note: MAX of a text column (a text, not a value of two kinds) compared with TRUE and with FALSE
+EVALUATE ROW("t", MAX('Subcategory'[Subcategory]) = TRUE(), "f", MAX('Subcategory'[Subcategory]) <> FALSE())

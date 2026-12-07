@@ -1137,11 +1137,16 @@ export class Lowerer {
 
   // The filters that decide which values the grouping columns of table t take;
   // `of`: the filters they come from (not narrowed to t's columns).
+  // A filter of the context around reaches them as it reaches t, but not across a relationship
+  // the model makes filter both ways (many to one): Power BI lists every customer segment under a
+  // filter that leaves no product, Sales filtering Customer both ways (edges
+  // blind20261207x47740273037-0045, empty-crossfilter probes); the expressions see it.
   keyFilters(x, t, of = false) {
     const state = this.model.state(x.ctx0.mods), out = [];
+    const oneWay = Object.assign(state.map(s => (s.cross === 'both' && s.rel.cross === 'both' && !(s.rel.fromCard === 'one' && s.rel.toCard === 'one') ? { ...s, cross: 'single' } : s)), { key: `${state.key}|oneway` });
     for (const f of x.ctx0.filters) {
       if (x.outer.includes(f)) {
-        if (f.cols.some(c => this.model.reaches(c.table, t, state))) out.push(f);
+        if (f.cols.some(c => this.model.reaches(c.table, t, oneWay))) out.push(f);
       } else if (f.kind === 'rel' && f.base) {
         if (f.base === t) out.push(f);
       } else {

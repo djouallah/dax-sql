@@ -41,9 +41,10 @@ export class DuckDBDialect extends Dialect {
   // is 3, of -0.5 -1): DuckDB's cast takes a half to the even number.
   cast(sql, t, from) { return t === 'int' && from === 'double' ? `CAST(round(${sql}) AS BIGINT)` : super.cast(sql, t); }
   // A number with a fraction as a DOUBLE (0.1e0): DuckDB reads 0.1 as a DECIMAL, its sums exact
-  // (0.1 + 0.2 = 0.3, which DAX's doubles are not).
+  // (0.1 + 0.2 = 0.3, which DAX's doubles are not). A whole one too (-1e0): DuckDB reads -1 as an
+  // INTEGER, and [Value] * 0 * -1.0 a whole 0, not DAX's -0 (adv-ty-negative-zero-aggregate-probe).
   literal(v, t) {
-    if (typeof v === 'number' && t === 'double' && !Number.isInteger(v)) { const s = this.num(v); return /e/i.test(s) ? s : `${s}e0`; }
+    if (typeof v === 'number' && t === 'double' && Number.isFinite(v) && !Object.is(v, -0)) { const s = this.num(v); return /e/i.test(s) ? s : `${s}e0`; }
     return super.literal(v, t);
   }
   // A value of any kind is a VARIANT: it stays one among values of other kinds.
@@ -319,19 +320,23 @@ export class DuckDBDialect extends Dialect {
     // product's sales against each product's, to sum those selling as much or more:
     // adv-r2-abc-class-under-py-item) then equals itself, as in Power BI.
     const inOrder = ` ORDER BY ${x}`;
+    // A sum or mean of doubles that is 0, every value's sign negative: -0, as IEEE adds -0s (DuckDB
+    // starts a sum at +0: SUMX(GENERATESERIES(1, 3), [Value] * 0 * -1.0) & "" is "-0" in Power BI,
+    // adv-ty-negative-zero-aggregate-probe).
+    const negZero = s => `CASE WHEN ${s} = 0 AND bool_and(signbit(${x}))${f} THEN -CAST(0 AS DOUBLE) ELSE ${s} END`;
     switch (fn) {
       case 'ordered_sum': return `SUM(${x} ORDER BY ${extra.order.join(', ')})${f}`;
       // extra.exact: a sum of floating-point values as a DECIMAL's, the same in any order (a
       // measure written twice and compared: a RANKX's row and the rows it ranks).
       case 'sum': if (extra.order?.length) return `SUM(${x} ORDER BY ${extra.order.join(', ')})${f}`;
         return extra.exact && extra.t === 'double'
-        ? `CAST(SUM(CAST(${x} AS DECIMAL(38,15)))${f} AS DOUBLE)`
-        : extra.t === 'double' ? `SUM(${x}${inOrder})${f}` : `SUM(${x})${f}`;
+        ? negZero(`CAST(SUM(CAST(${x} AS DECIMAL(38,15)))${f} AS DOUBLE)`)
+        : extra.t === 'double' ? negZero(`SUM(${x}${inOrder})${f}`) : `SUM(${x})${f}`;
       // A sum of fixed decimals (x is the value before it is made one): each rounded to four
       // places, and an error if one is out of range, as currency() does row by row; the range
       // checked once, on the largest.
       case 'sum_currency': return `CASE WHEN MAX(abs(${x}))${f} >= 922337203685477.5808 THEN error('DAX: the result of a conversion or arithmetic operation is too large or too small for a fixed decimal number') ELSE SUM(round(${x}, 4))${f} END`;
-      case 'avg': return extra.exact && extra.t === 'double' ? `CAST(AVG(CAST(${x} AS DECIMAL(38,15)))${f} AS DOUBLE)` : `AVG(${x}${inOrder})${f}`;
+      case 'avg': return negZero(extra.exact && extra.t === 'double' ? `CAST(AVG(CAST(${x} AS DECIMAL(38,15)))${f} AS DOUBLE)` : `AVG(${x}${inOrder})${f}`);
       case 'min': return `MIN(${x})${f}`;
       case 'max': return `MAX(${x})${f}`;
       case 'count': return `NULLIF(COUNT(${x})${f}, 0)`;

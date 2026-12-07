@@ -1,0 +1,2 @@
+// note: IF of [Sales Amount] or 0.5 where Erin takes 0.5, / 7
+EVALUATE SUMMARIZECOLUMNS('Customer'[Customer], "x", IF(SUM('Sales'[Qty]) > 2, [Sales Amount], 0.5) / 7)

@@ -1,0 +1,2 @@
+// note: IF of [Store Revenue] or 0.5 where one state takes 0.5, / 7
+EVALUATE SUMMARIZECOLUMNS('store'[s_state], "x", IF(SUM('store_sales'[ss_quantity]) > 1000, [Store Revenue], 0.5) / 7)

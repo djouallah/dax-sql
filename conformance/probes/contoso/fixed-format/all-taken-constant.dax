@@ -1,0 +1,2 @@
+// note: IF of [Sales Amount] or 0.5 where every customer takes [Sales Amount], / 7
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Customer'[Customer], "x", IF(SUM('Sales'[Qty]) > 0, [Sales Amount], 0.5) / 7), 'Customer'[Customer] IN { "Alice", "Bob" })

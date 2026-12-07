@@ -35,10 +35,12 @@ const num = x => (x.t === 'string' ? ir.fn('value', [x], 'double', { nn: x.nn })
 const both = a => (a.every(x => x.t === 'int') ? 'int' : 'double');
 
 // The type of a branch a condition known now leaves out (it still types IF and SWITCH, as in
-// DAX), or none when it does not compile here.
+// DAX), or none when it does not compile here. DAX's own errors in it are still errors: Power BI
+// checks the branch an ISINSCOPE leaves out (CROSSJOIN of a column twice, SUMMARIZE by a column
+// its table does not reach: tpcds blind20261207x47740273037-0100, patterns -0004).
 const typeOf = (c, a, env) => {
   if (!a || a.k === 'empty') return null;
-  try { return s(c, a, env).t; } catch { return null; }
+  try { return s(c, a, env).t; } catch (e) { if (e.code === 'SEMANTIC') throw e; return null; }
 };
 
 // A condition that is a constant (TRUE(), 1 = 2: literals, and operators and this module's

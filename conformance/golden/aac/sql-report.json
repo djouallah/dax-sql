@@ -97,6 +97,26 @@
    ]
   ]
  },
+ "sql-both-way-where-or": {
+  "hash": "09c49c45d08c37b667339ad37aa45fb0be37f309",
+  "columns": [
+   "dim_region[Region]",
+   "[demand]",
+   "[price]"
+  ],
+  "rows": [
+   [
+    "SA1",
+    454561.5531,
+    214.5336
+   ],
+   [
+    "VIC1",
+    1994591.6302,
+    108.472
+   ]
+  ]
+ },
  "sql-calendar": {
   "hash": "6e162ce604483fe88b7dcea7aa4cec3b4e707b2a",
   "columns": [

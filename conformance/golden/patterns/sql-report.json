@@ -1635,6 +1635,36 @@
    ]
   ]
  },
+ "sql-m2m-budget-where-or": {
+  "hash": "3191e872de5d181bb42b2fe780e10126dc31ed47",
+  "columns": [
+   "Category[Category]",
+   "[budget]",
+   "[sales]"
+  ],
+  "rows": [
+   [
+    "Bikes",
+    2492271.0,
+    1913841.8799999985
+   ],
+   [
+    "Components",
+    223798.0,
+    634670.7500000002
+   ],
+   [
+    "Clothing",
+    89676.0,
+    169398.95000000024
+   ],
+   [
+    "Accessories",
+    69893.0,
+    118461.12
+   ]
+  ]
+ },
  "sql-product-snowflake": {
   "hash": "9df8d0cceee7a59ce73a79c132e37ee27e0206fc",
   "columns": [

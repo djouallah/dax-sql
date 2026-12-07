@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 500102224 blind20261207x47744742458, number 5)
+EVALUATE SUMMARIZE('Returns', 'Category'[Category], "m0", COALESCE(LEN(LEFT(UPPER(CONCATENATEX(VALUES('Date'[Month]), 'Date'[Month], "|", 'Date'[Month], ASC)), 4)), 0))

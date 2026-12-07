@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 500102224 blind20261207x47744742458, number 60)
+EVALUATE SUMMARIZE('Sales', 'Customer'[Gender], "m0", MIN('Inventory'[On Hand]), "m1", IF(ISBLANK(DISTINCTCOUNT('Product'[Product])), 0, RANKX(ALL('Date'[Year]), ROUND(COALESCE(COUNTROWS('Inventory'), 0), 4))))

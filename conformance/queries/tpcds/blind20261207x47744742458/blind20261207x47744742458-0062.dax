@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 500102224 blind20261207x47744742458, number 62)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('ship_mode'[sm_type], 'customer_demographics'[cd_education_status], "m0", DIVIDE(ROUND([Store Net Profit], 2), SWITCH(TRUE(), MAX('catalog_sales'[cs_quantity]) > 10, [Catalog Revenue], [Store Revenue YTD] < 100, [Store Revenue YoY], AVERAGE('catalog_sales'[cs_quantity])))), KEEPFILTERS('item'[i_brand] IN { "amalgpack #6" }))

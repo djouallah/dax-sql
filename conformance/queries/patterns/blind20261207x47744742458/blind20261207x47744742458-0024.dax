@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 500102224 blind20261207x47744742458, number 24)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Date'[Quarter]), VALUES('Date'[Year])), "m0", IF(SELECTEDVALUE('Category'[Category]) = "Components", DIVIDE((SUM('Budget'[Budget]) * SUM('Budget'[Budget])), CALCULATE(DISTINCTCOUNT('Product'[Product]), ALLSELECTED('Date'[Day Name]))), DIVIDE(MAX(DISTINCTCOUNT('Product'[Brand]), [Visual Category Rank]), VAR v = [Customers Avg Active Months] RETURN v * 2 + MIN('Budget'[Budget]))))

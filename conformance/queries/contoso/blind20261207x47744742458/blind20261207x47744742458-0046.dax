@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 500102224 blind20261207x47744742458, number 46)
+EVALUATE SUMMARIZECOLUMNS('Product'[Name], FILTER(ALL('Product'[Price]), 'Product'[Price] <> 60), "m0", SUMX(SUMMARIZE('Sales', 'Product'[Price]), VAR v = ABS([Orders]) RETURN v * 2 + [Line Value]))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 500102224 blind20261207x47744742458, number 82)
+EVALUATE SUMMARIZECOLUMNS('customer_address'[ca_state], "m0", SWITCH(TRUE(), MIN('catalog_sales'[cs_ext_sales_price]) > 0, RANKX(ALL('customer_demographics'[cd_marital_status]), ROUND([Store Net Profit], 4), , DESC, Dense), SUM('store_sales'[ss_quantity]) < 100, IF(ISBLANK(COUNTROWS('catalog_sales')), 0, [Catalog Revenue]), ([Archive Source Rows] + [Catalog Net Profit])))

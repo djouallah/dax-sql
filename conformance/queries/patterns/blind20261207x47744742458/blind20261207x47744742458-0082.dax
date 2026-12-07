@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 500102224 blind20261207x47744742458, number 82)
+EVALUATE SUMMARIZECOLUMNS("m0", COALESCE(IF(AND([Sales Month To Date] > 0, NOT(ISBLANK(AVERAGE('Budget'[Budget])))), [Visual Share of Selected], MAX('Budget'[Budget])), 0), "m1", CALCULATE(RANKX(ALL('Employee'[Title]), ROUND([Customers New], 4), , DESC, Dense), ALLSELECTED('Date'[Month])))

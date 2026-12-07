@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 500102224 blind20261207x47744742458, number 72)
+EVALUATE SUMMARIZECOLUMNS('Customer'[City], 'Date'[Quarter], "m0", [Customers], "m1", SUMX(SUMMARIZE('Target', 'Region'[Region]), DIVIDE(COUNTROWS(GENERATE(VALUES('Date'[Quarter]), TOPN(1, VALUES('Product'[Brand]), [Sales PY]))), CALCULATE(IF(SELECTEDVALUE('Product'[Brand]) = "Contoso", COUNTROWS('Product'), MIN('Target'[Target])), ALL('Country'[Country])))), "m2", ROUND(CALCULATE(COUNTROWS('Sales'), INDEX(-1, ALL('Date'[Month]), ORDERBY('Date'[Month], ASC))), 1))

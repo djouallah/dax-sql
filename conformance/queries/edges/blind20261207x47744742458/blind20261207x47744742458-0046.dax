@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 500102224 blind20261207x47744742458, number 46)
+EVALUATE SUMMARIZECOLUMNS('Product'[Product], FILTER(ALL('Customer'[City]), 'Customer'[City] <> "Seattle"), "m0", SUMX(SUMMARIZE('Sales', 'Customer'[Segment]), VAR v = ABS([Total Quantity]) RETURN v * 2 + [Avg Per Customer]))

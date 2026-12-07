@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 500102224 blind20261207x47744742458, number 98)
+EVALUATE SUMMARIZECOLUMNS('promotion'[p_promo_name], "m0", CALCULATE(MINX(VALUES('date_dim'[d_year]), MINX(VALUES('date_dim'[d_qoy]), SUM('catalog_sales'[cs_net_profit]))), DATESBETWEEN('date_dim'[d_date], DATE(2026, 12, 15), DATE(2025, 5, 27))))

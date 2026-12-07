@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 500102224 blind20261207x47744742458, number 83)
+EVALUATE ROW("m0", IF(COALESCE(IF(HASONEVALUE('Currency'[Currency]), AVERAGE('Sales'[Net Price])), 0) > 100, MINX(VALUES('Date'[Day Name]), IF(HASONEVALUE('Date'[Day Name]), MAX('Budget'[Budget]))), MAX(SUM('Budget'[Budget]), DISTINCTCOUNT('Product'[Product]))))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 500102224 blind20261207x47744742458, number 82)
+EVALUATE SUMMARIZECOLUMNS("m0", COALESCE(IF(AND([Shipped Amount] > 0, NOT(ISBLANK(AVERAGE('Target'[Target])))), [Avg Per Customer], MAX('Target'[Target])), 0), "m1", CALCULATE(RANKX(ALL('Date'[Weekend]), ROUND([Lines], 4), , DESC, Dense), ALLSELECTED('Date'[Month])))

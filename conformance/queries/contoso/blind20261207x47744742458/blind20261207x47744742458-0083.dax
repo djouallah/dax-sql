@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 500102224 blind20261207x47744742458, number 83)
+EVALUATE ROW("m0", IF(COALESCE(IF(HASONEVALUE('Date'[Quarter]), AVERAGE('Sales'[Qty])), 0) > 100, MINX(VALUES('Date'[Month]), IF(HASONEVALUE('Date'[Month]), MAX('Returns'[ReturnQty]))), MAX(SUM('Returns'[ReturnQty]), DISTINCTCOUNT('Product'[Name]))))

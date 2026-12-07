@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 500102224 blind20261207x47744742458, number 99)
+EVALUATE SUMMARIZECOLUMNS('Product'[Brand], 'Customer'[Country], FILTER(ALL('Subcategory'[Subcategory]), 'Subcategory'[Subcategory] <> "Touring Bikes"), "m0", MAX(RANKX(ALL('Product'[Brand]), ROUND(ABS([List Price Amount Related]), 4)), [Customers Lost 90d]), "m1", VAR v = COALESCE(CALCULATE([Budget Fiscal YTD], PARALLELPERIOD('Date'[Date], -1, QUARTER)), 0) RETURN v * 2 + [Sales Amount])

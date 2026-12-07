@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 500102224 blind20261207x47744742458, number 8)
+EVALUATE TOPN(1, SUMMARIZECOLUMNS('Product'[Color], "m0", TOTALYTD(ROUND([Sales Rolling 12M Manual], 0), 'Date'[Date])), [m0], DESC)

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 500102224 blind20261207x47744742458, number 30)
+EVALUATE TOPN(1, ADDCOLUMNS(VALUES('Product'[Brand]), "m0", IF(ISINSCOPE('Store'[Store]), MINX(VALUES('Customer'[City]), COUNTROWS('Customer')), CALCULATE([Total Weight], INDEX(-1, ALL('Date'[Month]), ORDERBY('Date'[Month], ASC))))), [m0], DESC, 'Product'[Brand], ASC)

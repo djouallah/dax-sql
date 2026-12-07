@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 500102224 blind20261207x47744742458, number 67)
+EVALUATE TOPN(3, SUMMARIZECOLUMNS('Customer'[Country], "m0", MAX(TOTALYTD([Orders In Transit EOP], 'Date'[Date]), [Customers])), [m0], ASC)

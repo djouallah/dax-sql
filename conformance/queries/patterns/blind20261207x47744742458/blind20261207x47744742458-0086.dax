@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 500102224 blind20261207x47744742458, number 86)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Date'[Year], "m0", SWITCH(TRUE(), [Visual Level Label] > 10, [List Price Amount Related], [Orders In Transit EOP] < 10, MIN('Inventory'[On Hand]), SUM('Inventory'[On Hand])), "m1", RANKX(ALL('Customer'[Country]), ROUND([Customers Returning], 4))), 'Product'[Product] <> "Wheel C")

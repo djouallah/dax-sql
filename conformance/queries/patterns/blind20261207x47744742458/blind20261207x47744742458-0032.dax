@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 500102224 blind20261207x47744742458, number 32)
+EVALUATE ROW("m0", SUM('Inventory'[On Hand]), "m1", COUNTROWS(UNION(VALUES('Date'[Year]), VALUES('Date'[Year]))), "m2", CALCULATE([Inventory Closing Fiscal Year], ALL('Customer'[City])))

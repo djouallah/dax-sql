@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 500102224 blind20261207x47744742458, number 70)
+EVALUATE ROW("m0", IF(AND(AVERAGE('store_sales'[ss_net_profit]) > 1000, NOT(ISBLANK(MAX('catalog_sales'[cs_net_profit])))), [Catalog Sales Same Period LY], [Catalog Sales Quantity]), "m1", RANKX(ALL('ship_mode'[sm_type]), ROUND(SUM('store_sales'[ss_quantity]), 4)))

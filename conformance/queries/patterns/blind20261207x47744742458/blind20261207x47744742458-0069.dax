@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 500102224 blind20261207x47744742458, number 69)
+// roles: Bikes
+EVALUATE ADDCOLUMNS(VALUES('Employee'[Title]), "m0", COUNTROWS(GENERATE(VALUES('Date'[Day Name]), TOPN(1, VALUES('Employee'[Title]), RANKX(ALL('Customer'[Country]), ROUND(MAX(AVERAGE('Budget'[Budget]), [Orders]), 4))))))

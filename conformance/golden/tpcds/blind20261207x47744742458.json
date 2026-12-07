@@ -1,0 +1,589 @@
+{
+ "blind20261207x47744742458-0005": {
+  "hash": "6255bf57f77eed6675130643781721564c9a9cd0",
+  "columns": [
+   "date_dim[d_year]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    2025,
+    null,
+    null
+   ],
+   [
+    2024,
+    null,
+    null
+   ],
+   [
+    2026,
+    null,
+    null
+   ]
+  ]
+ },
+ "blind20261207x47744742458-0028": {
+  "hash": "a55c8c32396f6fb9a2395cea3c8d806a76cfe492",
+  "columns": [
+   "date_dim[d_qoy]",
+   "customer_address[ca_state]",
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    1,
+    "CO",
+    7,
+    43,
+    151
+   ],
+   [
+    1,
+    "CA",
+    7,
+    43,
+    156
+   ],
+   [
+    1,
+    "AR",
+    7,
+    39,
+    109
+   ],
+   [
+    1,
+    "GA",
+    7,
+    49,
+    173
+   ],
+   [
+    1,
+    "TX",
+    7,
+    47,
+    88
+   ]
+  ]
+ },
+ "blind20261207x47744742458-0039": {
+  "hash": "5cbb8ef531d6eb3947ecb37d55841746c58fdbfe",
+  "columns": [
+   "date_dim[d_year]",
+   "customer_demographics[cd_education_status]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    2026,
+    "Primary",
+    1
+   ],
+   [
+    2024,
+    "Primary",
+    1
+   ],
+   [
+    2025,
+    "Primary",
+    1
+   ],
+   [
+    2026,
+    "Secondary",
+    1
+   ],
+   [
+    2024,
+    "Secondary",
+    1
+   ],
+   [
+    2025,
+    "Secondary",
+    1
+   ],
+   [
+    2026,
+    "College",
+    1
+   ],
+   [
+    2024,
+    "College",
+    1
+   ],
+   [
+    2025,
+    "College",
+    1
+   ],
+   [
+    2026,
+    "Unknown",
+    1
+   ],
+   [
+    2024,
+    "Unknown",
+    1
+   ],
+   [
+    2025,
+    "Unknown",
+    1
+   ],
+   [
+    2026,
+    "4 yr Degree",
+    1
+   ],
+   [
+    2024,
+    "4 yr Degree",
+    1
+   ],
+   [
+    2025,
+    "4 yr Degree",
+    1
+   ],
+   [
+    2026,
+    "Advanced Degree",
+    1
+   ],
+   [
+    2024,
+    "Advanced Degree",
+    1
+   ],
+   [
+    2025,
+    "Advanced Degree",
+    1
+   ],
+   [
+    2026,
+    "2 yr Degree",
+    1
+   ],
+   [
+    2024,
+    "2 yr Degree",
+    1
+   ],
+   [
+    2025,
+    "2 yr Degree",
+    1
+   ]
+  ]
+ },
+ "blind20261207x47744742458-0045": {
+  "hash": "a29165614488194f2b877450b6a4fa3e835810e0",
+  "columns": [
+   "store[s_state]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    "GA",
+    1,
+    60996.44
+   ],
+   [
+    "TX",
+    1,
+    60996.44
+   ],
+   [
+    "TN",
+    1,
+    60996.44
+   ]
+  ]
+ },
+ "blind20261207x47744742458-0062": {
+  "hash": "432775a3f40c1f2334783596d87fd9caaced91b2",
+  "columns": [
+   "ship_mode[sm_type]",
+   "customer_demographics[cd_education_status]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "REGULAR",
+    "Secondary",
+    92.75
+   ],
+   [
+    "REGULAR",
+    "College",
+    -0.0271
+   ],
+   [
+    "EXPRESS",
+    "College",
+    -0.0933
+   ],
+   [
+    "REGULAR",
+    "Unknown",
+    0.0499
+   ],
+   [
+    "NEXT DAY",
+    "Unknown",
+    0.1945
+   ],
+   [
+    "EXPRESS",
+    "Unknown",
+    3436.9381
+   ],
+   [
+    "OVERNIGHT",
+    "Unknown",
+    3436.9381
+   ],
+   [
+    "TWO DAY",
+    "Unknown",
+    3436.9381
+   ],
+   [
+    "OVERNIGHT",
+    "4 yr Degree",
+    1.263
+   ],
+   [
+    "EXPRESS",
+    "Advanced Degree",
+    0.1297
+   ],
+   [
+    "OVERNIGHT",
+    "Advanced Degree",
+    0.0263
+   ],
+   [
+    "TWO DAY",
+    "Advanced Degree",
+    0.0492
+   ],
+   [
+    "REGULAR",
+    "2 yr Degree",
+    -0.0642
+   ],
+   [
+    "OVERNIGHT",
+    "2 yr Degree",
+    -0.0848
+   ],
+   [
+    "TWO DAY",
+    "2 yr Degree",
+    -0.264
+   ]
+  ]
+ },
+ "blind20261207x47744742458-0067": {
+  "hash": "c711b19d3763b7e7eaf2c26c5bed806ad8243311",
+  "columns": [
+   "date_dim[d_qoy]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    4,
+    440.9671,
+    20.0
+   ],
+   [
+    1,
+    440.9671,
+    20.0
+   ],
+   [
+    2,
+    440.9671,
+    20.0
+   ],
+   [
+    3,
+    440.9671,
+    20.0
+   ]
+  ]
+ },
+ "blind20261207x47744742458-0070": {
+  "hash": "79a08cc201f871de196af01eef507ad9310d4efc",
+  "columns": [
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    7296,
+    1
+   ]
+  ]
+ },
+ "blind20261207x47744742458-0075": {
+  "hash": "1f9cc4d147242c7d8d64165959aa61d176bb16d3",
+  "columns": [
+   "store[s_state]",
+   "date_dim[d_year]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    "GA",
+    2026,
+    7,
+    0.0149208097654344
+   ],
+   [
+    "TX",
+    2026,
+    7,
+    0.0149208097654344
+   ],
+   [
+    "TN",
+    2026,
+    7,
+    0.0149208097654344
+   ],
+   [
+    "GA",
+    2024,
+    7,
+    null
+   ],
+   [
+    "TX",
+    2024,
+    7,
+    null
+   ],
+   [
+    "TN",
+    2024,
+    7,
+    null
+   ],
+   [
+    "GA",
+    2025,
+    7,
+    0.00742089959152477
+   ],
+   [
+    "TX",
+    2025,
+    7,
+    0.00742089959152477
+   ],
+   [
+    "TN",
+    2025,
+    7,
+    0.00742089959152477
+   ]
+  ]
+ },
+ "blind20261207x47744742458-0076": {
+  "hash": "aa6ab6b472c75e13196dcc07c77a8b69d4c896eb",
+  "columns": [
+   "store[s_city]",
+   "item[i_class]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "Fairview",
+    "fiction",
+    10.7
+   ],
+   [
+    "Midway",
+    "fiction",
+    10.7
+   ],
+   [
+    "Oak Grove",
+    "fiction",
+    10.7
+   ],
+   [
+    "Fairview",
+    "dresses",
+    10.7
+   ],
+   [
+    "Midway",
+    "dresses",
+    10.7
+   ],
+   [
+    "Oak Grove",
+    "dresses",
+    10.7
+   ],
+   [
+    "Fairview",
+    "pants",
+    10.7
+   ],
+   [
+    "Midway",
+    "pants",
+    10.7
+   ],
+   [
+    "Oak Grove",
+    "pants",
+    10.7
+   ],
+   [
+    "Fairview",
+    "classical",
+    10.7
+   ],
+   [
+    "Midway",
+    "classical",
+    10.7
+   ],
+   [
+    "Oak Grove",
+    "classical",
+    10.7
+   ],
+   [
+    "Fairview",
+    "rock",
+    10.7
+   ],
+   [
+    "Midway",
+    "rock",
+    10.7
+   ],
+   [
+    "Oak Grove",
+    "rock",
+    10.7
+   ],
+   [
+    "Fairview",
+    "accessories",
+    10.7
+   ],
+   [
+    "Midway",
+    "accessories",
+    10.7
+   ],
+   [
+    "Oak Grove",
+    "accessories",
+    10.7
+   ],
+   [
+    "Fairview",
+    null,
+    10.7
+   ],
+   [
+    "Midway",
+    null,
+    10.7
+   ],
+   [
+    "Oak Grove",
+    null,
+    10.7
+   ]
+  ]
+ },
+ "blind20261207x47744742458-0082": {
+  "hash": "0eb2c9ca0c2702e307a5fd43abcc92732af97a0e",
+  "columns": [
+   "customer_address[ca_state]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    "CO",
+    1.0
+   ],
+   [
+    "CA",
+    2.0
+   ],
+   [
+    "AR",
+    1.0
+   ],
+   [
+    "GA",
+    2.0
+   ],
+   [
+    "TX",
+    1.0
+   ]
+  ]
+ },
+ "blind20261207x47744742458-0086": {
+  "hash": "abae1824b570b079a8ccdb3923ac82e4c9cc8c0b",
+  "columns": [
+   "date_dim[d_qoy]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    4,
+    33712.99,
+    74
+   ],
+   [
+    1,
+    23646.06,
+    77
+   ],
+   [
+    2,
+    23559.02,
+    70
+   ],
+   [
+    3,
+    17252.08,
+    64
+   ]
+  ]
+ },
+ "blind20261207x47744742458-0098": {
+  "hash": "fa0c5692ba1fad36c60c7c16073a837f85a2259b",
+  "columns": [
+   "promotion[p_promo_name]",
+   "[m0]"
+  ],
+  "rows": []
+ }
+}

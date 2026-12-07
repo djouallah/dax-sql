@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 500102224 blind20261207x47744742458, number 30)
+EVALUATE TOPN(1, ADDCOLUMNS(VALUES('Product'[Brand]), "m0", IF(ISINSCOPE('Customer'[Country]), MINX(VALUES('Category'[Category]), COUNTROWS('Inventory')), CALCULATE([Basket Orders With Bikes], INDEX(-1, ALL('Date'[Day Name]), ORDERBY('Date'[Day Name], ASC))))), [m0], DESC, 'Product'[Brand], ASC)

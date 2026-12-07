@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 500102224 blind20261207x47744742458, number 45)
+EVALUATE SUMMARIZECOLUMNS('store'[s_state], KEEPFILTERS(TREATAS({ "scholaruniv #4", "importcorp #7" }, 'item'[i_brand])), "m0", ABS(RANKX(ALL('customer_demographics'[cd_education_status]), ROUND(DISTINCTCOUNT('date_dim'[d_qoy]), 4), , DESC, Dense)), "m1", MINX(VALUES('promotion'[p_promo_name]), SUM('catalog_sales'[cs_ext_sales_price])))

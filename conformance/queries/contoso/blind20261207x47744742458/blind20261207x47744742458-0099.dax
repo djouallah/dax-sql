@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 500102224 blind20261207x47744742458, number 99)
+EVALUATE SUMMARIZECOLUMNS('Product'[Color], 'Category'[Category], FILTER(ALL('Product'[Price]), 'Product'[Price] <> 800), "m0", MAX(RANKX(ALL('Product'[Color]), ROUND(ABS([Best Customer Sales]), 4)), [Red Sales]), "m1", VAR v = COALESCE(CALCULATE([Return Rate], PARALLELPERIOD('Date'[Date], -1, QUARTER)), 0) RETURN v * 2 + [Product Count])

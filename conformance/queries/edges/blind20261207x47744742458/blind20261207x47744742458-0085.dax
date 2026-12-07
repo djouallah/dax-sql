@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 500102224 blind20261207x47744742458, number 85)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Customer'[City]), VALUES('Date'[Quarter])), "m0", MAXX(VALUES('Date'[Year]), IF([Avg Per Customer] > 100, [Unshipped Lines], SUM('Sales'[Discount]))))

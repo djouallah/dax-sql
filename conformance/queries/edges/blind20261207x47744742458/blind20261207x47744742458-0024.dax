@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 500102224 blind20261207x47744742458, number 24)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Date'[Year]), VALUES('Region'[Region])), "m0", IF(SELECTEDVALUE('Customer'[Segment]) = "Wholesale", DIVIDE((SUM('Target'[Target]) * SUM('Target'[Target])), CALCULATE(DISTINCTCOUNT('Product'[Product]), ALLSELECTED('Date'[Month]))), DIVIDE(MAX(DISTINCTCOUNT('Product'[Color]), [Avg Per Customer]), VAR v = [Customers No Blank] RETURN v * 2 + MIN('Target'[Target]))))

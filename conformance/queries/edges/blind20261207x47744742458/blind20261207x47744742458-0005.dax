@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 500102224 blind20261207x47744742458, number 5)
+EVALUATE SUMMARIZE('Target', 'Store'[Store], "m0", COALESCE(LEN(LEFT(UPPER(CONCATENATEX(VALUES('Date'[Month]), 'Date'[Month], "|", 'Date'[Month], ASC)), 4)), 0))

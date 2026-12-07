@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 500102224 blind20261207x47744742458, number 67)
+EVALUATE TOPN(3, SUMMARIZECOLUMNS('Country'[Country], "m0", MAX(TOTALYTD([Sales YTD], 'Date'[Date]), [Margin])), [m0], ASC)

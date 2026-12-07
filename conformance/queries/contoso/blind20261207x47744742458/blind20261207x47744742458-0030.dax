@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 500102224 blind20261207x47744742458, number 30)
+EVALUATE TOPN(1, ADDCOLUMNS(VALUES('Product'[Color]), "m0", IF(ISINSCOPE('Category'[Category]), MINX(VALUES('Category'[Category]), COUNTROWS('Customer')), CALCULATE([Share of Category], INDEX(-1, ALL('Date'[Month]), ORDERBY('Date'[Month], ASC))))), [m0], DESC, 'Product'[Color], ASC)

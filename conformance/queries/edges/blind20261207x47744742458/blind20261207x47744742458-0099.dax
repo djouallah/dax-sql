@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 500102224 blind20261207x47744742458, number 99)
+EVALUATE SUMMARIZECOLUMNS('Product'[Color], 'Store'[Store], FILTER(ALL('Customer'[Segment]), 'Customer'[Segment] <> "Wholesale"), "m0", MAX(RANKX(ALL('Product'[Color]), ROUND(ABS([Sales YoY %]), 4)), [Customers]), "m1", VAR v = COALESCE(CALCULATE([Big Customers], PARALLELPERIOD('Date'[Date], -1, QUARTER)), 0) RETURN v * 2 + [Total Cost])

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 500102224 blind20261207x47744742458, number 65)
+EVALUATE ROW("m0", [Unshipped Lines], "m1", DIVIDE(AVERAGE('Sales'[Quantity]), TOTALYTD([Shipped Amount], 'Date'[Date])), "m2", COUNTROWS(UNION(VALUES('Country'[Country]), VALUES('Country'[Country]))))

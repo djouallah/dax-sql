@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 500102224 blind20261207x47744742458, number 15)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Date'[Month]), VALUES('Date'[Date])), "m0", VAR v = MINX(VALUES('Category'[Category]), MIN('Budget'[Budget])) RETURN v * 2 + CALCULATE(SUM('Sales'[Quantity]), DATESBETWEEN('Date'[Date], DATE(1999, 1, 1), DATE(2023, 8, 5))))

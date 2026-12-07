@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 500102224 blind20261207x47744742458, number 39)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('date_dim'[d_year]), VALUES('customer_demographics'[cd_education_status])), "m0", RANKX(ALL('date_dim'[d_moy]), ROUND(SUMX(VALUES('store'[s_state]), CALCULATE(AVERAGE('catalog_sales'[cs_net_profit]), DATESINPERIOD('date_dim'[d_date], DATE(2024, 1, 27), -12, MONTH))), 4)))

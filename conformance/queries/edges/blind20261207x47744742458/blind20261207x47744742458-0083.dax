@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 500102224 blind20261207x47744742458, number 83)
+EVALUATE ROW("m0", IF(COALESCE(IF(HASONEVALUE('StoreProfile'[Format]), AVERAGE('Sales'[Unit Price])), 0) > 100, MINX(VALUES('Date'[Month]), IF(HASONEVALUE('Date'[Weekend]), MAX('Target'[Target]))), MAX(SUM('Target'[Target]), DISTINCTCOUNT('Product'[Product]))))

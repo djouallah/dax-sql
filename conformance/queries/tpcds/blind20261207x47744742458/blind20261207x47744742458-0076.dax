@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 500102224 blind20261207x47744742458, number 76)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('store'[s_city]), VALUES('item'[i_class])), "m0", IF(ISBLANK(IF(OR(LEN(CONCATENATEX(VALUES('store'[s_store_name]), 'store'[s_store_name], ",")) > 1000, NOT(ISBLANK(COALESCE(MIN('catalog_sales'[cs_net_profit]), 0)))), COUNTROWS('store_sales'), COALESCE(MIN('catalog_sales'[cs_net_profit]), 0))), 0, ROUND(MINX(VALUES('date_dim'[d_qoy]), AVERAGE('catalog_sales'[cs_net_profit])), 1)))

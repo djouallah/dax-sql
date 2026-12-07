@@ -1,0 +1,384 @@
+{
+ "add-if-sum-over-rate": {
+  "hash": "42ec6b17d8dd8dab9c386c866f34fc3ebaab3611",
+  "columns": [
+   "Customer[Customer]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    13792.5
+   ],
+   [
+    "Bob",
+    4597.5
+   ],
+   [
+    "Dan",
+    null
+   ],
+   [
+    "Erin",
+    1532.5
+   ],
+   [
+    "Chloe",
+    13792.5
+   ],
+   [
+    null,
+    null
+   ]
+  ]
+ },
+ "add-measure-over-rate": {
+  "hash": "87073427ffe382d40c4617e472958440bac315de",
+  "columns": [
+   "Customer[Customer]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    4500.0
+   ],
+   [
+    "Bob",
+    1387.5
+   ],
+   [
+    "Dan",
+    null
+   ],
+   [
+    "Erin",
+    5.0
+   ],
+   [
+    "Chloe",
+    5085.0
+   ],
+   [
+    null,
+    null
+   ]
+  ]
+ },
+ "add-sum-over-number": {
+  "hash": "bacaf93b92df2c8039aa11d89020fbf2fe5dc77f",
+  "columns": [
+   "Customer[Customer]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    8827.2
+   ],
+   [
+    "Bob",
+    3871.5789
+   ],
+   [
+    "Dan",
+    24520.0
+   ],
+   [
+    "Erin",
+    1442.3529
+   ],
+   [
+    "Chloe",
+    8827.2
+   ],
+   [
+    null,
+    24520.0
+   ]
+  ]
+ },
+ "add-sum-over-rate": {
+  "hash": "c36a8be2baf955517e77f480591a44cef49eebfa",
+  "columns": [
+   "Customer[Customer]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    13792.5
+   ],
+   [
+    "Bob",
+    4597.5
+   ],
+   [
+    "Dan",
+    null
+   ],
+   [
+    "Erin",
+    1532.5
+   ],
+   [
+    "Chloe",
+    13792.5
+   ],
+   [
+    null,
+    null
+   ]
+  ]
+ },
+ "sc-double-over-fixed": {
+  "hash": "78b4de555031e0b2a00ef8232bdf4b695ae0894d",
+  "columns": [
+   "Customer[Customer]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    0.00034722222222222224
+   ],
+   [
+    "Bob",
+    0.0008558558558558558
+   ],
+   [
+    "Erin",
+    0.2125
+   ],
+   [
+    "Chloe",
+    0.00030727630285152407
+   ]
+  ]
+ },
+ "sc-if-agg-inscope": {
+  "hash": "ab7800733260a7b233533b20bbdeea4d681c9238",
+  "columns": [
+   "Customer[Customer]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "Chloe",
+    0.4286
+   ],
+   [
+    "Alice",
+    0.4286
+   ],
+   [
+    "Bob",
+    0.1429
+   ],
+   [
+    "Erin",
+    0.1429
+   ]
+  ]
+ },
+ "sc-if-agg-inscope-by-number": {
+  "hash": "21a54b121a4181588e34b656487077fa3cd4c15c",
+  "columns": [
+   "Customer[Customer]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "Chloe",
+    0.9836
+   ],
+   [
+    "Alice",
+    1.2766
+   ],
+   [
+    "Bob",
+    0.9524
+   ],
+   [
+    "Erin",
+    0.9524
+   ]
+  ]
+ },
+ "sc-if-agg-runtime": {
+  "hash": "96f8d566335b1f9199ce7d1dcfae786ff69fbd28",
+  "columns": [
+   "Customer[Customer]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "Chloe",
+    0.4286
+   ],
+   [
+    "Alice",
+    0.4286
+   ],
+   [
+    "Bob",
+    0.1429
+   ],
+   [
+    "Erin",
+    0.1429
+   ]
+  ]
+ },
+ "sc-if-measure-int-inscope": {
+  "hash": "84b52a07894d2204680b116bb7ac0c338923b628",
+  "columns": [
+   "Customer[Customer]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "Chloe",
+    0.42857142857142855
+   ],
+   [
+    "Alice",
+    0.42857142857142855
+   ],
+   [
+    "Bob",
+    0.14285714285714285
+   ],
+   [
+    "Erin",
+    0.14285714285714285
+   ]
+  ]
+ },
+ "sc-measure-over-rate": {
+  "hash": "b9c99337becb7e178b17f20205c32090177baab2",
+  "columns": [
+   "Customer[Customer]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    4500.0
+   ],
+   [
+    "Bob",
+    1387.5
+   ],
+   [
+    "Erin",
+    5.0
+   ],
+   [
+    "Chloe",
+    5085.0
+   ]
+  ]
+ },
+ "sc-round-den-fixed": {
+  "hash": "cbd5d1d13b6cee36b9579c3e550dbe41c653d19c",
+  "columns": [
+   "Customer[Customer]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    0.3333333333333333
+   ],
+   [
+    "Bob",
+    0.3333333333333333
+   ],
+   [
+    "Erin",
+    0.3333333333333333
+   ],
+   [
+    "Chloe",
+    0.3333333333333333
+   ]
+  ]
+ },
+ "sc-round-over-switch": {
+  "hash": "d0eedf277d768b748a411688470442f1c1e63b3e",
+  "columns": [
+   "Customer[Customer]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    888.8889
+   ],
+   [
+    "Bob",
+    1850.0
+   ],
+   [
+    "Erin",
+    5.0
+   ],
+   [
+    "Chloe",
+    753.3333
+   ]
+  ]
+ },
+ "sc-round-slash": {
+  "hash": "2fe6e9f74e64479ceb1e477b87a5a085075f0f4d",
+  "columns": [
+   "Customer[Customer]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    285.7143
+   ],
+   [
+    "Bob",
+    264.2857
+   ],
+   [
+    "Erin",
+    2.8571
+   ],
+   [
+    "Chloe",
+    322.8571
+   ]
+  ]
+ },
+ "sc-switch-three-den": {
+  "hash": "593ad7ed32938d08fb8ce86246abec12e911d19d",
+  "columns": [
+   "Customer[Customer]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    888.8889
+   ],
+   [
+    "Bob",
+    1850.0
+   ],
+   [
+    "Erin",
+    5.0
+   ],
+   [
+    "Chloe",
+    753.3333
+   ]
+  ]
+ }
+}

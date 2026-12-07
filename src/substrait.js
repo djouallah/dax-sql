@@ -344,6 +344,10 @@ export function toSubstrait(plan, options = {}) {
     now: () => local({ executionContextVariable: { currentTimezone: { nullability: REQ } } }),
     utcnow: () => local({ literal: { string: 'Etc/UTC' } }),
     utctoday: () => ({ cast: { type: typeOf('datetime', true), input: { cast: { type: { date: { nullability: REQ } }, input: local({ literal: { string: 'Etc/UTC' } }), failureBehavior: 'FAILURE_BEHAVIOR_THROW_EXCEPTION' } }, failureBehavior: 'FAILURE_BEHAVIOR_THROW_EXCEPTION' } }),
+    // A value of mixed kinds (a text in Substrait: KIND) as a number, blank when it reads as none;
+    // as a text, blank when it reads as a number.
+    variant_number: p => ({ cast: { type: typeOf('double'), input: p[0], failureBehavior: 'FAILURE_BEHAVIOR_RETURN_NULL' } }),
+    variant_text: p => ({ ifThen: { ifs: [{ if: call(['comparison', 'is_null'], [{ cast: { type: typeOf('double'), input: p[0], failureBehavior: 'FAILURE_BEHAVIOR_RETURN_NULL' } }], 'bool'), then: p[0] }], else: { literal: { null: typeOf('string'), nullable: true } } } }),
     error: (p, x) => ({ cast: { type: typeOf(x.t), input: { cast: { type: typeOf('int'), input: p[0], failureBehavior: 'FAILURE_BEHAVIOR_THROW_EXCEPTION' } }, failureBehavior: 'FAILURE_BEHAVIOR_THROW_EXCEPTION' } }),
   };
   const named = (x, S) => {

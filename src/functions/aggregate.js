@@ -79,9 +79,38 @@ function runningSum(c, env, src, row, arg) {
   const ar = ir.rowOf(at, 'table');
   return ir.agg('max', at, ar, ir.col(ar, S.cols.length), t);
 }
+// A value of mixed kinds (an IF of a number or a text, a measure declared a variant, a calculation
+// item's value) counts only its numbers in SUMX, AVERAGEX, COUNTX, MINX and MAXX: of texts alone
+// they are blank. MINX and MAXX with their variant argument TRUE compare every value, a number
+// before a text. SUMX and AVERAGEX of a text that is no variant are DAX's error (Power BI:
+// contoso and patterns variant-*; blind20261207-0007, the Name item's text in MINX, and -0033).
+const NUMBERS_ONLY = { sum: 'SUMX', avg: 'AVERAGEX', count: 'COUNTX', min: 'MINX', max: 'MAXX' };
+const mixed = x => x.t === 'variant' || x.dax === 'variant' || !!x.calculationItem;
+const constTrue = a => a && (a.k === 'bool' ? a.v : a.k === 'call' && !a.args.length ? a.fn === 'TRUE' : a.k === 'num' ? Number(a.v) !== 0 : null);
+function numbersOnly(fn, src, row, arg, type, variantArg) {
+  if (arg.t === 'string') {
+    if (variantArg && (fn === 'min' || fn === 'max')) return null;
+    return ir.lit(null, type(fn === 'count' ? 'int' : 'double'));
+  }
+  if (arg.t !== 'variant') return null;
+  const num = ir.fn('variant_number', [arg], 'double');
+  if (!variantArg || (fn !== 'min' && fn !== 'max')) return ir.agg(fn, src, row, num, type('double'));
+  // Every value: a number before a text, so MINX's least is a number when there is one, MAXX's
+  // greatest a text.
+  const text = ir.fn('variant_text', [arg], 'string');
+  const n = ir.agg(fn, src, row, num, 'double'), s = ir.agg(fn, src, row, text, 'string');
+  const [first, second] = fn === 'min' ? [n, s] : [s, n];
+  return ir.kase([[ir.op('not', ir.fn('isblank', [first], 'bool', { nn: true })), first]], second, 'variant');
+}
 const iterator = (fn, type) => (c, args, env) => {
   // (A sum, count, least or greatest of a context transition skips its blanks: wholeCluster.)
   const { src, row, arg } = overTable(c, args, env, ['sum', 'count', 'min', 'max'].includes(fn));
+  if (NUMBERS_ONLY[fn] && mixed(arg)) {
+    const x = numbersOnly(fn, src, row, arg, type, constTrue(args[2]));
+    if (x) return x;
+  } else if ((fn === 'sum' || fn === 'avg') && arg.t === 'string') {
+    throw semantic(`The function ${NUMBERS_ONLY[fn]} cannot work with values of type String.`);
+  }
   if (fn === 'sum') { const run = runningSum(c, env, src, row, arg) ?? windowRun(src, row, arg); if (run) return run; }
   // A sum of logicals is DAX's error (TRUE + TRUE is 2, but not SUMX of them).
   if (fn === 'sum' && arg.t === 'bool') throw semantic('The function SUMX cannot work with values of type Boolean');

@@ -56,6 +56,9 @@ export class DuckDBDialect extends Dialect {
     const [x, y] = a;
     switch (name) {
       case 'dax_variant': return `CAST(${x} AS VARIANT)`;
+      // A VARIANT's number or text, by the kind it holds.
+      case 'variant_number': return nodes[0]?.t === 'variant' ? `CASE WHEN regexp_matches(variant_typeof(${x}), '^(U?INT|HUGEINT|UHUGEINT|FLOAT|DOUBLE|DECIMAL)') THEN CAST(${x} AS DOUBLE) END` : undefined;
+      case 'variant_text': return nodes[0]?.t === 'variant' ? `CASE WHEN variant_typeof(${x}) = 'VARCHAR' THEN CAST(${x} AS VARCHAR) END` : undefined;
       // Whole-number division.
       case 'idiv': return `(${x} // ${y})`;
       // The last day of a month (EOMONTH, the end of a period: the month's start, q months on, a day

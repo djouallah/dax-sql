@@ -684,6 +684,10 @@ function fn(x) {
   const [p, q, s] = a;
   switch (x.name) {
     case 'isblank': return cond('isnull', [p]);
+    // A value of mixed kinds' number, or its text (blank when it holds the other kind): each
+    // dialect reads its kind (functions/aggregate.js numbersOnly).
+    case 'variant_number': return call('variant_number', [p], 'double');
+    case 'variant_text': return call('variant_text', [p], 'string');
     // DAX's ERROR: the query fails with its message.
     // (escapes: an error IFERROR and ISERROR do not catch, as Power BI's does not: tryOf.)
     case 'error': { const e = call('error', [T(0)], x.t === 'variant' ? 'string' : x.t); if (x.escapes) e.escapes = true; return e; }

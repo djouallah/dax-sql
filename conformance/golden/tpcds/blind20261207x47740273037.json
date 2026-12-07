@@ -2725,7 +2725,7 @@
   ]
  },
  "blind20261207x47740273037-0100": {
-  "hash": "1d553318ed73770bd84e2840e741d93fdd8ab74b",
-  "error": "Query (2, 234) Function CROSSJOIN does not allow two columns with the same name '<oii>customer_demographics</oii>'[<oii>cd_marital_status</oii>]."
+  "hash": "ee9dad66d8d015bc724644630a9fae955e43bb05",
+  "error": "Query (3, 234) Function CROSSJOIN does not allow two columns with the same name '<oii>customer_demographics</oii>'[<oii>cd_marital_status</oii>]."
  }
 }

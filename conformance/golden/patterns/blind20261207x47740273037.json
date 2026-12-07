@@ -2168,16 +2168,16 @@
   ]
  },
  "blind20261207x47740273037-0003": {
-  "hash": "9dbc73f6351ba117c92f94566441e85e57087924",
-  "error": "Query (2, 419) Cannot convert value '<ccon>Top</ccon>' of type Text to type Numeric."
+  "hash": "bcd1987238accdb7bf9d6826052108a19e2146f4",
+  "error": "Query (3, 419) Cannot convert value '<ccon>Top</ccon>' of type Text to type Numeric."
  },
  "blind20261207x47740273037-0004": {
-  "hash": "a3bc7af8f89e5e40b694e93febf670de90499b87",
-  "error": "Query (2, 125) The column '<oii>Currency</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
+  "hash": "19d3ae494114fbed9b4fd2b5ce9effd94205974a",
+  "error": "Query (3, 125) The column '<oii>Currency</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
  },
  "blind20261207x47740273037-0006": {
-  "hash": "588ce73071bea92736e9e5b60a729ec69166d9df",
-  "error": "Query (2, 79) Cannot convert value '<ccon>Total</ccon>' of type Text to type Number."
+  "hash": "f4a802f9d2dd4d1721889ab9962baf5bfa4cc955",
+  "error": "Query (3, 79) Cannot convert value '<ccon>Total</ccon>' of type Text to type Number."
  },
  "blind20261207x47740273037-0016": {
   "hash": "fbc0c66b055c985e7751d96b354bce8361d86207",
@@ -2677,8 +2677,8 @@
   ]
  },
  "blind20261207x47740273037-0083": {
-  "hash": "388a9f938dc5709f8e831f8af900d36b07fa2e68",
-  "error": "Query (2, 690) The column '<oii>Title</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
+  "hash": "c8ebb63de205b549dc5900941b6a9f0f89e77b23",
+  "error": "Query (3, 690) The column '<oii>Title</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
  },
  "blind20261207x47740273037-0089": {
   "hash": "8633047301d94debbad7fa7358e85c354798a7d1",

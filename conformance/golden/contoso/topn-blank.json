@@ -1,0 +1,112 @@
+{
+ "topn-blank-number-asc": {
+  "hash": "e58ff91181b8332547be9b9f902c2f8ff2354752",
+  "columns": [
+   "Product[Price]"
+  ],
+  "rows": [
+   [
+    null
+   ],
+   [
+    1000.0
+   ]
+  ]
+ },
+ "topn-blank-order-by": {
+  "hash": "e90b4b6644088fca35ee635c28e95355157ba856",
+  "columns": [
+   "Product[Color]"
+  ],
+  "rows": [
+   [
+    null
+   ],
+   [
+    "Black"
+   ],
+   [
+    "Blue"
+   ],
+   [
+    "Red"
+   ]
+  ]
+ },
+ "topn-blank-text-asc": {
+  "hash": "b75b66ab2ab9fe2e5ace1505779d1eefaafc5a23",
+  "columns": [
+   "Product[Color]"
+  ],
+  "rows": [
+   [
+    "Black"
+   ],
+   [
+    null
+   ]
+  ]
+ },
+ "topn-blank-text-asc-one": {
+  "hash": "8d029d70c75d9ac7d2e44f85523ded283caeab34",
+  "columns": [
+   "Product[Color]"
+  ],
+  "rows": [
+   [
+    null
+   ],
+   [
+    null
+   ]
+  ]
+ },
+ "topn-blank-text-desc": {
+  "hash": "13c6970cb4cca1d9f45560f01e37cd1fc8f6a422",
+  "columns": [
+   "Product[Color]"
+  ],
+  "rows": [
+   [
+    "Blue"
+   ],
+   [
+    "Red"
+   ]
+  ]
+ },
+ "topn-blank-tie-then-text-asc": {
+  "hash": "dc1bc2f8f72baf3bacb375dc5dd0d59817c923b8",
+  "columns": [
+   "Product[Color]",
+   "[k]"
+  ],
+  "rows": [
+   [
+    "Black",
+    1
+   ],
+   [
+    null,
+    1
+   ]
+  ]
+ },
+ "topn-blank-tie-then-text-desc": {
+  "hash": "d0b59c4ed13b15f94ebe988ac9461a541ac72330",
+  "columns": [
+   "Product[Color]",
+   "[k]"
+  ],
+  "rows": [
+   [
+    "Blue",
+    1
+   ],
+   [
+    "Red",
+    1
+   ]
+  ]
+ }
+}

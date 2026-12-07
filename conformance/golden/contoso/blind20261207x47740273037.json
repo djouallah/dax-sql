@@ -165,8 +165,8 @@
   ]
  },
  "blind20261207x47740273037-0016": {
-  "hash": "c3206654858e874423e1c1c44e6864fb23e06570",
-  "error": "Query (2, 195) Cannot convert value '<ccon>Red Sales</ccon>' of type Text to type Numeric/Date."
+  "hash": "7c8a3d89020a3fb73375a43218ff75ec08bf9011",
+  "error": "Query (3, 195) Cannot convert value '<ccon>Red Sales</ccon>' of type Text to type Numeric/Date."
  },
  "blind20261207x47740273037-0019": {
   "hash": "b0d7b3238fdc8ad7f30df45b63ff0bbbef0550c8",

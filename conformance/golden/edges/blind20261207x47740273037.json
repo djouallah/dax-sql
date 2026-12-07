@@ -1920,8 +1920,8 @@
   ]
  },
  "blind20261207x47740273037-0054": {
-  "hash": "8916acc428a14cd095b896cdf162a655f9e0ad46",
-  "error": "Query (2, 10) The column '<oii>Product</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
+  "hash": "657a6752c096297211ae83ed9b5af721e80525e5",
+  "error": "Query (3, 10) The column '<oii>Product</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
  },
  "blind20261207x47740273037-0062": {
   "hash": "5450832feb629eee3935069d957ce3bd9f773bbb",
@@ -1935,8 +1935,8 @@
   ]
  },
  "blind20261207x47740273037-0063": {
-  "hash": "41f3eaaa1042dc5531b7ca428416d27abc706c98",
-  "error": "Query (2, 10) The column '<oii>Segment</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
+  "hash": "57b8b3faec782b7234ec6c88fbe1293a616668aa",
+  "error": "Query (3, 10) The column '<oii>Segment</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
  },
  "blind20261207x47740273037-0073": {
   "hash": "e7e403b2947856b69d2e1d0c84d2d2ed4117bb35",
@@ -2294,8 +2294,8 @@
   ]
  },
  "blind20261207x47740273037-0094": {
-  "hash": "cd56f144e211f6a5badeca3811562a4f181dc843",
-  "error": "Query (2, 10) The column '<oii>Brand</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
+  "hash": "6c41cd3d6c570bb636032444c7cf40550f3ba20d",
+  "error": "Query (3, 10) The column '<oii>Brand</oii>' specified in the 'SUMMARIZE' function was not found in the input table."
  },
  "blind20261207x47740273037-0095": {
   "hash": "db349e51696ae99f27b913d72e5225bf6491e498",

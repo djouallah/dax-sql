@@ -47,6 +47,10 @@
    ]
   ]
  },
+ "variant-number-maxx-compare-text": {
+  "hash": "f524c0dfe22c04b757fb3d34619b08017e71e769",
+  "error": "Query (2, 19) DAX comparison operations do not support comparing values of type Integer with values of type Text. Consider using the VALUE or FORMAT function to convert one of the values."
+ },
  "variant-text-max-compare": {
   "hash": "c77b2f834535a99c00804e1c63ee98d2e2ab3d50",
   "error": "Query (2, 20) DAX comparison operations do not support comparing values of type Text with values of type Integer. Consider using the VALUE or FORMAT function to convert one of the values."
@@ -86,6 +90,23 @@
    [
     false,
     false
+   ]
+  ]
+ },
+ "variant-text-maxx-compare-bool-lt": {
+  "hash": "b9851046482cd0bd6b3244698b2d0358b19a630e",
+  "columns": [
+   "[lt]",
+   "[ne]",
+   "[gf]",
+   "[lf]"
+  ],
+  "rows": [
+   [
+    true,
+    true,
+    false,
+    true
    ]
   ]
  },
@@ -130,6 +151,17 @@
    ]
   ]
  },
+ "variant-text-maxx-compare-currency": {
+  "hash": "8ca46df3afc581afa4ab6e6b19c359aa4c0a8f21",
+  "columns": [
+   "[c]"
+  ],
+  "rows": [
+   [
+    true
+   ]
+  ]
+ },
  "variant-text-maxx-compare-date": {
   "hash": "d5557a0747d23443611e61ada748d2f870c5bcea",
   "columns": [
@@ -140,6 +172,97 @@
    [
     true,
     false
+   ]
+  ]
+ },
+ "variant-text-maxx-compare-datetime": {
+  "hash": "835580ed90e4af53c1ac4704fb2cbc52119a9742",
+  "columns": [
+   "[t]"
+  ],
+  "rows": [
+   [
+    true
+   ]
+  ]
+ },
+ "variant-text-maxx-compare-double": {
+  "hash": "59489a02349f490317a421488890558736638f94",
+  "columns": [
+   "[d]"
+  ],
+  "rows": [
+   [
+    true
+   ]
+  ]
+ },
+ "variant-text-maxx-compare-double-whole": {
+  "hash": "42268f95c717ff894b5d2f8bc52a56821f4952ec",
+  "columns": [
+   "[a]",
+   "[b]"
+  ],
+  "rows": [
+   [
+    true,
+    true
+   ]
+  ]
+ },
+ "variant-text-maxx-compare-measure": {
+  "hash": "ebdec7a7be314f95e8449acfeabf22ac4a8e27a6",
+  "columns": [
+   "[s]",
+   "[q]"
+  ],
+  "rows": [
+   [
+    true,
+    true
+   ]
+  ]
+ },
+ "variant-text-maxx-compare-measure-int": {
+  "hash": "9ed011e5b79a9a8575080e472787457cdd405dd5",
+  "columns": [
+   "[q]",
+   "[n]"
+  ],
+  "rows": [
+   [
+    true,
+    false
+   ]
+  ]
+ },
+ "variant-text-maxx-compare-negative": {
+  "hash": "96f3a4bba58d306c0e8d76b5e06ecab090ec3ab4",
+  "columns": [
+   "[a]",
+   "[z]",
+   "[e]"
+  ],
+  "rows": [
+   [
+    true,
+    true,
+    false
+   ]
+  ]
+ },
+ "variant-text-maxx-compare-text": {
+  "hash": "e977622f3f981457011334f6bb226da0fceac865",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]"
+  ],
+  "rows": [
+   [
+    false,
+    true,
+    true
    ]
   ]
  },

@@ -270,9 +270,11 @@ export class PlanSql {
         // category against "Home" keyed for 2 million sales rows).
         if (x.src.k === 'join' && this.d.textSortKey) {
           const leaves = new Map(), alias = p => this.alias(p);
-          // (Not into a left join's right side: a key of a row it lacks is the key of its blank
-          // (COALESCE(x, '')), not NULL, so it is computed on the joined rows.)
-          const walk = (y, nullable = false) => { if (y.k === 'join') { walk(y.left, nullable); walk(y.right, nullable || y.kind === 'left'); } else if (!nullable) leaves.set(y, { local: new Set(y.cols), out: [], seen: new Map(), lift(k) { if (!this.seen.has(k)) { const c = alias('x'); this.out.push(`${k} AS ${c}`); this.seen.set(k, c); } return this.seen.get(k); } }); };
+          // (Into a left join's right side too, read as COALESCE(lifted, key): of a row that side
+          // lacks the key is its blank's (COALESCE(x, '')), not NULL, so it is computed on the
+          // joined row then, and only then: fuzz2-0138 at SF1, promotion's name keyed for each
+          // catalog sale.)
+          const walk = (y, nullable = false) => { if (y.k === 'join') { walk(y.left, nullable); walk(y.right, nullable || y.kind === 'left'); } else leaves.set(y, { local: new Set(y.cols), out: [], seen: new Map(), lift(k) { if (!this.seen.has(k)) { const c = alias('x'); this.out.push(`${k} AS ${c}`); this.seen.set(k, c); } return nullable ? `COALESCE(${this.seen.get(k)}, ${k})` : this.seen.get(k); } }); };
           walk(x.src);
           const saved = this.sideLift;
           this.sideLift = leaves;

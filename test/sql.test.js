@@ -40,6 +40,10 @@ const PAIRS = [
     GROUP BY Category.Category, ROLLUP(Product.Color)`,
     `EVALUATE SELECTCOLUMNS(SUMMARIZECOLUMNS(Category[Category], ROLLUPADDISSUBTOTAL(Product[Color], "sub"), "s", [Sales Amount]),
       "Category", Category[Category], "Color", Product[Color], "s", [s], "sub", [sub])`],
+  // A ROLLUP the SELECT has no GROUPING of: its flags left out of the result.
+  [`SELECT Category.Category, Product.Color, AGG("Sales Amount") AS s FROM m GROUP BY ROLLUP(Category.Category, Product.Color)`,
+    `EVALUATE SELECTCOLUMNS(SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Category[Category], "a", Product[Color], "b"), "s", [Sales Amount]),
+      "Category", Category[Category], "Color", Product[Color], "s", [s])`],
   [`SELECT Category, Color, AGG(Orders) o, GROUPING(Category) "all" FROM m WHERE Customer.City <> 'Paris'
     GROUP BY ROLLUP((Category, Color)) HAVING o > 1`,
     `EVALUATE SELECTCOLUMNS(CALCULATETABLE(FILTER(SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(ROLLUPGROUP(Category[Category], Product[Color]), "all"), "o", [Orders]), [o] > 1),
@@ -132,7 +136,6 @@ test('SQL errors carry their codes', async () => {
   await fails(`SELECT AGG(Orders) FROM m WHERE Product.Name LIKE 'a_c'`, 'ERROR');
   await fails('SELECT Color, AGG(Orders) FROM m GROUP BY ALL ORDER BY Color NULLS LAST', 'ERROR');
   await fails('SELECT Color, AGG(Orders) FROM m GROUP BY ALL ORDER BY ALL NULLS LAST', 'ERROR');
-  await fails('SELECT Color, AGG(Orders) FROM m GROUP BY ROLLUP(Color)', 'SEMANTIC');
   await fails('SELECT Color, AGG(Orders), GROUPING(Color) g FROM m GROUP BY ALL', 'SEMANTIC');
   await fails('SELECT Color, AGG(Orders), GROUPING(Color) g FROM m GROUP BY Color, ROLLUP(Color)', 'SEMANTIC');
   await fails('SELECT Color, AGG(Orders) FROM m GROUP BY ALL FETCH FIRST 2 ROWS WITH TIES', 'SEMANTIC');

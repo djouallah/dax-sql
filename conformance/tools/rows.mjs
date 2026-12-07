@@ -31,7 +31,7 @@ export const digestKeys = (keys, ordered) => {
   return h.digest('hex');
 };
 export const digestRows = (rows, ordered) => digestKeys(rows.map(rowKey), ordered);
-export const ordered = dax => /\bORDER\s+BY\b/i.test(dax.replace(/\/\/.*$/gm, ''));
+export const ordered = dax => /\bORDER\s+BY\b/i.test(dax.replace(/\/\/.*$/gm, '').replace(/^\s*--.*$/gm, ''));
 
 // What differs between an answer and Power BI's, in words, for a reader who sees only this line
 // (the site's Engines tab): the rows both have are set aside, each of Power BI's rows left is paired

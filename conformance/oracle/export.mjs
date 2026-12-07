@@ -9,7 +9,8 @@
 //                                Without DIRECTLAKE_HOST, an Import model whose tables are M
 //                                #table literals (no data source, no credentials)
 //   <out>/queries.json           the deployed name of each model, and every query:
-//                                { model, family, id, dax, roles, hash }
+//                                { model, family, id, dax, roles, hash }; a SELECT's dax is the
+//                                DAX query it stands for (the compiler's sqlToDax)
 //
 //   node oracle/export.mjs <out> [--model <model> --as <name>]
 //
@@ -21,6 +22,8 @@ import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { loadQueries, readBim, modelDir } from '../tools/suite.mjs';
 import { parseCsv } from '../tools/csv.mjs';
+import { createCompiler } from '../../src/index.js';
+import { tmslToModel } from '../../formats/tmsl.js';
 
 const argv = process.argv.slice(2);
 const opt = name => { const i = argv.indexOf(`--${name}`); return i >= 0 ? argv[i + 1] : undefined; };
@@ -91,6 +94,14 @@ function powerbiBim(model) {
 }
 
 const queries = loadQueries({ model: only });
+// A SELECT's DAX query, which Power BI answers. A LIMIT or OFFSET is not DAX: no suite SELECT has one.
+const compilers = new Map();
+function daxOf(model, text) {
+  if (!compilers.has(model)) compilers.set(model, createCompiler(tmslToModel(readBim(model))));
+  const { dax, limit, offset } = compilers.get(model).sqlToDax(text);
+  if (limit != null || offset != null) throw new Error(`${model}: a suite SELECT has no LIMIT or OFFSET: ${text}`);
+  return dax;
+}
 const models = [...new Set(queries.map(q => q.model))];
 const names = Object.fromEntries(models.map(m => [m, `dax-conformance-${as ?? m}`]));
 for (const model of models) {
@@ -112,6 +123,6 @@ for (const model of models) {
 }
 writeFileSync(join(out, 'queries.json'), JSON.stringify({
   models: names,
-  queries: queries.map(({ model, family, id, dax, roles, hash }) => ({ model, family, id, dax, roles, hash })),
+  queries: queries.map(({ model, family, id, dax, roles, hash, sql }) => ({ model, family, id, dax: sql ? daxOf(model, dax) : dax, roles, hash })),
 }, null, 1));
 console.log(`${queries.length} queries`);

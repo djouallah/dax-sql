@@ -1,7 +1,9 @@
 // The suite as files: models/<model>/ (model.bim, data/<Table>.csv), queries/<model>/<family>/<id>.dax,
 // golden/<model>/<family>.json. Shared by the runner and the oracle's export.
 //
-// A query file is DAX, with optional header comments:
+// A query file is DAX (<id>.dax), or a SELECT over the model (<id>.sql, the SQL front end: dax-sql
+// runs the SELECT, the oracle the DAX query it stands for), with optional header comments
+// (-- in a .sql):
 //   // note: what the query tests
 //   // roles: France, Bikes
 // A query's hash covers what its golden depends on: its text and roles, its model's structure
@@ -58,9 +60,9 @@ function closure(measures, text, groups = []) {
 export function parseQuery(text) {
   const header = {};
   for (const line of text.split('\n')) {
-    const m = /^\s*\/\/\s*(note|roles|expect)\s*:\s*(.*?)\s*$/i.exec(line);
+    const m = /^\s*(?:\/\/|--)\s*(note|roles|expect)\s*:\s*(.*?)\s*$/i.exec(line);
     if (m) header[m[1].toLowerCase()] = m[2];
-    else if (line.trim() && !/^\s*\/\//.test(line)) break;
+    else if (line.trim() && !/^\s*(?:\/\/|--)/.test(line)) break;
   }
   const roles = header.roles ? header.roles.split(',').map(s => s.trim()).filter(Boolean) : null;
   return { note: header.note ?? '', roles, expect: header.expect?.toLowerCase() || null };
@@ -73,11 +75,15 @@ export function loadQueries({ model: only } = {}) {
     const info = modelInfo(model);
     for (const family of dirs(join(ROOT, 'queries', model))) {
       const dir = join(ROOT, 'queries', model, family);
-      for (const file of readdirSync(dir).filter(f => f.endsWith('.dax')).sort()) {
-        const dax = readFileSync(join(dir, file), 'utf8').replace(/\r\n/g, '\n');
+      for (const file of readdirSync(dir).filter(f => f.endsWith('.dax') || f.endsWith('.sql')).sort()) {
+        // A .sql query's text is the SELECT: dax-sql compiles it as it does DAX.
+        const dax = readFileSync(join(dir, file), 'utf8').replace(/\r\n/g, '\n'), sql = file.endsWith('.sql');
         const { note, roles, expect } = parseQuery(dax);
-        const hash = sha(JSON.stringify([info.structure, dax, roles, closure(info.measures, dax, info.groups)]));
-        out.push({ model, family, id: file.slice(0, -4), dax, note, roles, expect, hash });
+        // A SELECT names a measure bare or quoted (AGG(Orders), AGG("Sales Amount")).
+        const low = dax.toLowerCase(), esc = n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const named = sql ? [...info.measures.keys()].filter(n => new RegExp(`(^|[^a-z0-9_])${esc(n)}($|[^a-z0-9_])`).test(low)).map(n => `[${n}]`).join(' ') : '';
+        const hash = sha(JSON.stringify([info.structure, dax, roles, closure(info.measures, dax + named, info.groups)]));
+        out.push({ model, family, id: file.slice(0, -4), dax, note, roles, expect, hash, ...(sql && { sql: true }) });
       }
     }
   }

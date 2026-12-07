@@ -1268,7 +1268,8 @@ LIMIT 10
   (`ROLLUPADDISSUBTOTAL(b, "name")`); a level in parentheses rolls its columns up together
   (`ROLLUP((b, c))`, `ROLLUPGROUP`), and several levels are DAX's hierarchy of them. Each level
   is named by a `GROUPING(col) AS name` of the SELECT, `col` one of its columns: the subtotal
-  rows' flag, a True/False as DAX has it (not SQL's 1/0).
+  rows' flag, a True/False as DAX has it (not SQL's 1/0). A level the SELECT has no `GROUPING`
+  of has a flag of its own, left out of the result.
 - **HAVING** is a `FILTER` of the groups. It reads the SELECT's names and aggregates, the
   groups' columns, and measures the SELECT leaves out, on each group (context transition).
 - **ORDER BY** is DAX's, by the result's columns (names, positions) or aggregates, blanks first
@@ -1310,7 +1311,7 @@ they differ from a DAX query's:
   or `FULL` join pads the subquery's rows), and a measure keeps its identity when renamed. A join to a subquery whose columns only its `ON` reads is a filter of the
   other side (a top N, a list of keys). A scalar subquery is computed once, outside the query's
   filters; `IN (SELECT ...)` too.
-- `ROLLUP` needs no `GROUPING` in the `SELECT`; `NULLS FIRST` and `NULLS LAST` sort either way;
+- `NULLS FIRST` and `NULLS LAST` sort either way;
   `GROUP BY` takes expressions (`EXTRACT(YEAR FROM hiredate)`).
 
 One table grouped by its columns is the `SUMMARIZECOLUMNS` above, with the table's rows

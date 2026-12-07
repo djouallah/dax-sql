@@ -151,7 +151,7 @@ async function answer(ses, q) {
     // unnest itself, as DuckDB is given it: a trial beside compile()'s, the plan unnested.
     const c = db.compilers.get(roles);
     // Each EVALUATE of the query, in order: one is the answer itself, several its results.
-    const all = process.env.DAXSQL_PLAN === 'correlated' ? c.planSqlAll(q.dax, { correlated: true }) : c.compileAll(q.dax);
+    const all = process.env.DAXSQL_PLAN === 'correlated' ? c.planSqlAll(q.dax, { correlated: true }) : c.isSql(q.dax) ? [c.compile(q.dax)] : c.compileAll(q.dax);
     const results = [];
     for (const { sql, columns } of all) {
       if (process.env.TSQL_SHOW) console.error(`${q.id}\n${sql}\n`);

@@ -11,7 +11,7 @@
 //
 // is SUMMARIZECOLUMNS of the groups and the aggregates, under CALCULATETABLE of the WHERE's
 // conditions, FILTERed by the HAVING, with the ORDER BY of DAX; LIMIT and OFFSET are the
-// SQL's. GROUP BY a, ROLLUP(b) with GROUPING(b) AS name in the SELECT is ROLLUPADDISSUBTOTAL;
+// SQL's. GROUP BY a, ROLLUP(b) is ROLLUPADDISSUBTOTAL, GROUPING(b) AS name in the SELECT its flag;
 // FETCH FIRST n ROWS WITH TIES is TOPN. A measure keeps its own definition: there is no way
 // to change the filter context besides WHERE. The result is the DAX query's syntax tree
 // (parser.js's), which the compiler takes as it is: no DAX text between them.
@@ -1332,9 +1332,8 @@ export class SqlTranslator {
           rollups.push(g.args.map(level => {
             const cols = (level.k === 'row' ? level.items : [level]).map(groupCol);
             const flag = flags.find(f => cols.includes(f.grouping))
-              // Over datasets, a level the SELECT has no GROUPING of: its flag, left out of the result.
-              ?? (ossie ? { name: `__level${rollups.length + 1}_${cols.map(c => c.name).join('_')}`, hidden: true } : null);
-            if (!flag) throw sqlSemantic(`ROLLUP(${level.src}) needs GROUPING(${level.k === 'row' ? level.items[0].src : level.src}) in the SELECT: its subtotal rows' flag`);
+              // A level the SELECT has no GROUPING of: its flag, left out of the result.
+              ?? { name: `__level${rollups.length + 1}_${cols.map(c => c.name).join('_')}`, hidden: true };
             return { cols, flag };
           }));
           continue;

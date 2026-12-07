@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 507177979 blind20261207x47751818213, number 24)
+EVALUATE SUMMARIZE('Sales', 'Country'[Country], 'Product'[Color], "m0", IF(HASONEVALUE('Customer'[Segment]), IF(AND([Margin] > 1000, NOT(ISBLANK(MIN('Target'[Target])))), [Big Customers], COUNTROWS('Customer'))), "m1", COUNTROWS(FILTER(VALUES('Date'[Weekend]), VAR v = COUNTROWS('Sales') RETURN v * 2 + [Quantity Or Zero] > 1000)))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 507177979 blind20261207x47751818213, number 63)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Date'[Quarter], "m0", [Big Customers], "m1", TOTALYTD([Sales PY], 'Date'[Date])), DATESYTD('Date'[Date]))

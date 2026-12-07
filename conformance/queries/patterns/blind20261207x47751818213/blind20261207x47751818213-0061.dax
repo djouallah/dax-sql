@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 507177979 blind20261207x47751818213, number 61)
+EVALUATE SUMMARIZECOLUMNS("m0", [Sales Rolling 30D], "m1", [Visual Moving Avg 3M])

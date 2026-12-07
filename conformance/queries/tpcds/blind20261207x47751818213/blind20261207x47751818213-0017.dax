@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 507177979 blind20261207x47751818213, number 17)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('store'[s_store_name], "m0", COUNTROWS(UNION(VALUES('date_dim'[d_moy]), VALUES('date_dim'[d_moy]))), "m1", (LEN(CONCATENATEX(VALUES('item'[i_current_price]), 'item'[i_current_price], ",")) * ABS([Store Profit % by Item Category]))), TREATAS({ "Books", "Music" }, 'item'[i_category]))

@@ -1,0 +1,201 @@
+{
+ "blind20261207x47751818213-0024": {
+  "hash": "16553a9fc13ceee86f397367b94d71f3c8c1e41e",
+  "columns": [
+   "Customer[Customer]",
+   "Product[Color]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    "Red",
+    null,
+    null
+   ],
+   [
+    "Bob",
+    "Black",
+    1,
+    null
+   ],
+   [
+    "Chloe",
+    "Blue",
+    1,
+    null
+   ],
+   [
+    "Bob",
+    "Red",
+    null,
+    null
+   ],
+   [
+    "Chloe",
+    "Red",
+    null,
+    null
+   ],
+   [
+    "Alice",
+    "Blue",
+    1,
+    null
+   ],
+   [
+    "Alice",
+    "Black",
+    1,
+    null
+   ],
+   [
+    "Erin",
+    "Blue",
+    1,
+    null
+   ]
+  ]
+ },
+ "blind20261207x47751818213-0033": {
+  "hash": "90981624fcf21718d727182cd32f5997a593014a",
+  "columns": [
+   "Customer[City]",
+   "Date[Quarter]",
+   "Date[Year]",
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    "Paris",
+    1,
+    2023,
+    2,
+    1,
+    1
+   ],
+   [
+    "Paris",
+    1,
+    2024,
+    4,
+    1,
+    3
+   ],
+   [
+    "Paris",
+    2,
+    2023,
+    1,
+    null,
+    0
+   ],
+   [
+    "Paris",
+    4,
+    2023,
+    null,
+    null,
+    0
+   ],
+   [
+    "Paris",
+    4,
+    2024,
+    null,
+    null,
+    0
+   ],
+   [
+    "Paris",
+    2,
+    2024,
+    null,
+    null,
+    0
+   ],
+   [
+    "Paris",
+    3,
+    2023,
+    null,
+    null,
+    0
+   ],
+   [
+    "Paris",
+    3,
+    2024,
+    null,
+    null,
+    0
+   ],
+   [
+    "Paris",
+    null,
+    null,
+    null,
+    null,
+    0
+   ]
+  ]
+ },
+ "blind20261207x47751818213-0042": {
+  "hash": "4a2e9cdbd00fcd3b47a0ec9ffdca83459d60c9c5",
+  "columns": [
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    6,
+    2.0,
+    2000.0
+   ]
+  ]
+ },
+ "blind20261207x47751818213-0065": {
+  "hash": "41f2a680469b2004c710b0f2c1b315e502db344c",
+  "columns": [
+   "Product[Name]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    null,
+    null
+   ],
+   [
+    "Mountain Bike",
+    1
+   ],
+   [
+    "Jersey",
+    1
+   ],
+   [
+    "Cap",
+    1
+   ]
+  ]
+ },
+ "blind20261207x47751818213-0099": {
+  "hash": "67483f41a0186532597ab5c703a26eb79bcc70af",
+  "columns": [
+   "[m0]",
+   "[m1]",
+   "[m2]"
+  ],
+  "rows": [
+   [
+    5,
+    6130.0,
+    null
+   ]
+  ]
+ }
+}

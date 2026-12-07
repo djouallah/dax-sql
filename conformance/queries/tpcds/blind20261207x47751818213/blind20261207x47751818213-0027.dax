@@ -1,0 +1,3 @@
+// expect: error
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 507177979 blind20261207x47751818213, number 27)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('date_dim'[d_moy], "m0", COUNTROWS(GENERATE(VALUES('date_dim'[d_moy]), TOPN(1, VALUES('date_dim'[d_moy]), DISTINCTCOUNT('date_dim'[d_moy]))))), TREATAS({ "bar" }, 'promotion'[p_promo_name]))

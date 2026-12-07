@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 507177979 blind20261207x47751818213, number 24)
+EVALUATE SUMMARIZE('Sales', 'Customer'[Gender], 'Product'[Brand], "m0", IF(HASONEVALUE('Subcategory'[Subcategory]), IF(AND([Avg Order Value] > 1000, NOT(ISBLANK(MIN('Budget'[Budget])))), [Visual Running Sales], COUNTROWS('Inventory'))), "m1", COUNTROWS(FILTER(VALUES('Employee'[Title]), VAR v = COUNTROWS('Sales') RETURN v * 2 + [Customer Sales Rank Skip] > 1000)))

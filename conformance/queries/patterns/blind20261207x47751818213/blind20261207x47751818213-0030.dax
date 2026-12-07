@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 507177979 blind20261207x47751818213, number 30)
+EVALUATE ROW("m0", TOTALYTD(COUNTROWS('Product'), 'Date'[Date]), "m1", SWITCH(TRUE(), DISTINCTCOUNT('Category'[Category]) > 1000, MIN('Sales'[Quantity]), MIN('Sales'[Net Price]) < 10, [Visual Share of Selected], [Segment Customer Count]), "m2", MAX('Budget'[Budget]))

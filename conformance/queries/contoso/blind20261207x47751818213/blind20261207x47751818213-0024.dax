@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 507177979 blind20261207x47751818213, number 24)
+EVALUATE SUMMARIZE('Sales', 'Customer'[Customer], 'Product'[Color], "m0", IF(HASONEVALUE('Product'[Price]), IF(AND([Sales Amount] > 1000, NOT(ISBLANK(MIN('Returns'[ReturnQty])))), [Return Rate], COUNTROWS('Customer'))), "m1", COUNTROWS(FILTER(VALUES('Date'[Month]), VAR v = COUNTROWS('Sales') RETURN v * 2 + [Customers] > 1000)))

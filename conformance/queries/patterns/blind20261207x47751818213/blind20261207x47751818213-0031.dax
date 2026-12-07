@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 507177979 blind20261207x47751818213, number 31)
+EVALUATE SUMMARIZE('Inventory', 'Product'[Product], 'Product'[Color], "m0", MAX(COALESCE(AVERAGE('Sales'[Quantity]), 0), DIVIDE(ROUND([Product Sales Rank Skip], 0), CALCULATE(DIVIDE(DISTINCTCOUNT('Category'[Category]), [Sales USD Delivered Relationship]), ALL('Currency'[Currency])))))

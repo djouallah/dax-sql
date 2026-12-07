@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 507177979 blind20261207x47751818213, number 33)
+EVALUATE SUMMARIZECOLUMNS('Region'[Region], 'StoreProfile'[Format], 'Date'[Quarter], FILTER(ALL('Country'[Country]), 'Country'[Country] <> "United States"), FILTER(VALUES('Date'[Year]), 'Date'[Year] IN { 2024 }), "m0", COUNTROWS('Sales'), "m1", MIN('Sales'[Discount]), "m2", COALESCE(SWITCH(TRUE(), MAX('Sales'[Discount]) > 0, [Target Amount], [Sales Amount] < 100, MAX('Target'[Target]), MIN('Sales'[Quantity])), 0))

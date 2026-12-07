@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 507177979 blind20261207x47751818213, number 33)
+EVALUATE SUMMARIZECOLUMNS('Date'[Year], 'Currency'[Currency], 'Date'[Month], FILTER(ALL('Customer'[Country]), 'Customer'[Country] <> "United States"), FILTER(VALUES('Date'[Quarter]), 'Date'[Quarter] IN { 4, 3 }), "m0", COUNTROWS('Sales'), "m1", MIN('Inventory'[On Hand]), "m2", COALESCE(SWITCH(TRUE(), MAX('Inventory'[On Hand]) > 0, [Budget Fiscal YTD], [Customers with Sales Relationship] < 100, MAX('Budget'[Budget]), MIN('Sales'[Quantity])), 0))

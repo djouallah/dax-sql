@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 507177979 blind20261207x47751818213, number 25)
+EVALUATE TOPN(3, ADDCOLUMNS(VALUES('item'[i_category]), "m0", AVERAGEX(VALUES('store'[s_state]), LEN(LEFT(UPPER(CONCATENATEX(VALUES('customer_address'[ca_state]), 'customer_address'[ca_state], "|", 'customer_address'[ca_state], ASC)), 4)))), [m0], DESC, 'item'[i_category], ASC)

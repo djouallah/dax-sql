@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 507177979 blind20261207x47751818213, number 63)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Date'[Month], "m0", [Visual Best Subcategory], "m1", TOTALYTD([Sales Ordered and Delivered in Period], 'Date'[Date])), DATESYTD('Date'[Date]))

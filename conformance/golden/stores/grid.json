@@ -168,27 +168,6 @@
    ]
   ]
  },
- "grid-0011": {
-  "hash": "2ca3a8238ea0abc8f8f9b1f1f51d6b457549027b",
-  "columns": [
-   "[customer_id]",
-   "[v]"
-  ],
-  "rows": [
-   [
-    "C3",
-    1
-   ],
-   [
-    "C2",
-    1
-   ],
-   [
-    "C1",
-    1
-   ]
-  ]
- },
  "grid-0012": {
   "hash": "a721650dc780ca7cd2076b2f336340e2f9c22b32",
   "columns": [
@@ -250,27 +229,6 @@
    "[v]"
   ],
   "rows": [
-   [
-    "C2",
-    1
-   ],
-   [
-    "C1",
-    1
-   ]
-  ]
- },
- "grid-0015": {
-  "hash": "9eee5a176a6abe1efccf1aca058b73beab1671e8",
-  "columns": [
-   "[customer_id]",
-   "[v]"
-  ],
-  "rows": [
-   [
-    "C3",
-    1
-   ],
    [
     "C2",
     1
@@ -490,27 +448,6 @@
    ]
   ]
  },
- "grid-0029": {
-  "hash": "6bd4f35e71c7d8f927cbf372eae8a6ed9c2a7298",
-  "columns": [
-   "[region]",
-   "[v]"
-  ],
-  "rows": [
-   [
-    null,
-    1
-   ],
-   [
-    "EAST",
-    1
-   ],
-   [
-    "WEST",
-    1
-   ]
-  ]
- },
  "grid-0030": {
   "hash": "fdc4cb002f14e5b0ef4034dfb295248571a3075d",
   "columns": [
@@ -547,27 +484,6 @@
    "[v]"
   ],
   "rows": [
-   [
-    "EAST",
-    1
-   ],
-   [
-    "WEST",
-    1
-   ]
-  ]
- },
- "grid-0032": {
-  "hash": "35e04974896b08b9bfa1de61f4e9a37ad73d85a0",
-  "columns": [
-   "[region]",
-   "[v]"
-  ],
-  "rows": [
-   [
-    null,
-    1
-   ],
    [
     "EAST",
     1
@@ -772,27 +688,6 @@
    ]
   ]
  },
- "grid-0046": {
-  "hash": "58e3a1a6dfc1cb8862ea1266889b19b6b57fd6d0",
-  "columns": [
-   "[region]",
-   "[v]"
-  ],
-  "rows": [
-   [
-    null,
-    1
-   ],
-   [
-    "EAST",
-    1
-   ],
-   [
-    "WEST",
-    1
-   ]
-  ]
- },
  "grid-0047": {
   "hash": "30aea09fccf739a24281ccbebf8b7719efc24387",
   "columns": [
@@ -982,23 +877,6 @@
    ]
   ]
  },
- "grid-0058": {
-  "hash": "f4de2c7cfee457cca105d92f9830b8d2c13292e8",
-  "columns": [
-   "[sale_date_id]",
-   "[v]"
-  ],
-  "rows": [
-   [
-    "D2023",
-    125
-   ],
-   [
-    "D2024a",
-    290
-   ]
-  ]
- },
  "grid-0059": {
   "hash": "9853849fd499f508be47a685db9e30e191b0b3fe",
   "columns": [
@@ -1045,23 +923,6 @@
  },
  "grid-0061": {
   "hash": "f6ab1a3d3c3b998c0acb3a3ec42aa6b5a8dc89e7",
-  "columns": [
-   "[sale_date_id]",
-   "[v]"
-  ],
-  "rows": [
-   [
-    "D2023",
-    125
-   ],
-   [
-    "D2024a",
-    290
-   ]
-  ]
- },
- "grid-0062": {
-  "hash": "58da58b6d3882cdce4426822ed3a23c8a9bb1edd",
   "columns": [
    "[sale_date_id]",
    "[v]"
@@ -1299,31 +1160,6 @@
    ]
   ]
  },
- "grid-0073": {
-  "hash": "98b6d4437904966254b1d45960a591cda99d7a59",
-  "columns": [
-   "[customer_id]",
-   "[v]"
-  ],
-  "rows": [
-   [
-    null,
-    25
-   ],
-   [
-    "C3",
-    40
-   ],
-   [
-    "C2",
-    200
-   ],
-   [
-    "C1",
-    150
-   ]
-  ]
- },
  "grid-0074": {
   "hash": "19aeb548e35cfec2ba6418dd4073307412825a4d",
   "columns": [
@@ -1390,31 +1226,6 @@
    [
     null,
     25
-   ]
-  ]
- },
- "grid-0077": {
-  "hash": "47b1d81e8aabf6f96c57607b788bc8e8bec342eb",
-  "columns": [
-   "[customer_id]",
-   "[v]"
-  ],
-  "rows": [
-   [
-    null,
-    25
-   ],
-   [
-    "C3",
-    40
-   ],
-   [
-    "C2",
-    200
-   ],
-   [
-    "C1",
-    150
    ]
   ]
  },
@@ -1968,23 +1779,6 @@
    ]
   ]
  },
- "grid-0107": {
-  "hash": "06cae9a4cccfc50fbe4442fb73fee64547b391bb",
-  "columns": [
-   "[item_id]",
-   "[v]"
-  ],
-  "rows": [
-   [
-    "I2",
-    90
-   ],
-   [
-    "I1",
-    325
-   ]
-  ]
- },
  "grid-0108": {
   "hash": "fd31813fe2d74af61fd10c4edf630b21352a5609",
   "columns": [
@@ -2051,23 +1845,6 @@
    [
     "I1",
     125
-   ]
-  ]
- },
- "grid-0111": {
-  "hash": "5c3d16e50d237d6f4b05774a3d085e13e958a914",
-  "columns": [
-   "[item_id]",
-   "[v]"
-  ],
-  "rows": [
-   [
-    "I2",
-    90
-   ],
-   [
-    "I1",
-    325
    ]
   ]
  },
@@ -2237,23 +2014,6 @@
    ]
   ]
  },
- "grid-0123": {
-  "hash": "b45ba8ead6f8e7dee620374ea3f4842c998830bc",
-  "columns": [
-   "[return_id]",
-   "[v]"
-  ],
-  "rows": [
-   [
-    "SR2",
-    5
-   ],
-   [
-    "SR1",
-    10
-   ]
-  ]
- },
  "grid-0124": {
   "hash": "a78a241a714e8053e215681ad13f8666eb352fbf",
   "columns": [
@@ -2305,23 +2065,6 @@
    "[v]"
   ],
   "rows": [
-   [
-    "SR1",
-    10
-   ]
-  ]
- },
- "grid-0127": {
-  "hash": "167fb2d7e574c3f51346462f3966b0e766dadd84",
-  "columns": [
-   "[return_id]",
-   "[v]"
-  ],
-  "rows": [
-   [
-    "SR2",
-    5
-   ],
    [
     "SR1",
     10
@@ -2473,23 +2216,6 @@
    ]
   ]
  },
- "grid-0138": {
-  "hash": "4a12d66ddb577c36b3329307e0159e3b3bc11a99",
-  "columns": [
-   "[return_amount]",
-   "[v]"
-  ],
-  "rows": [
-   [
-    5,
-    5
-   ],
-   [
-    10,
-    10
-   ]
-  ]
- },
  "grid-0139": {
   "hash": "2b95c512bd9a699dd71adc12dc59833de0832a8f",
   "columns": [
@@ -2544,23 +2270,6 @@
    [
     5,
     5
-   ]
-  ]
- },
- "grid-0142": {
-  "hash": "2f0134200afbb1e5a7a4864070f8f792a9c606bc",
-  "columns": [
-   "[return_amount]",
-   "[v]"
-  ],
-  "rows": [
-   [
-    5,
-    5
-   ],
-   [
-    10,
-    10
    ]
   ]
  },
@@ -2963,17 +2672,6 @@
    ]
   ]
  },
- "grid-0168": {
-  "hash": "b4803b10d5698f2ab7cb69fdfc76d06a94a84ef3",
-  "columns": [
-   "[v]"
-  ],
-  "rows": [
-   [
-    415
-   ]
-  ]
- },
  "grid-0169": {
   "hash": "ac35891abfba8802c61a09dec542633f67ba735b",
   "columns": [
@@ -3181,17 +2879,6 @@
     "D2024a",
     "I1",
     200
-   ]
-  ]
- },
- "grid-0180": {
-  "hash": "e294623681ef9ee9e0d92dc33280de5dc37c3a00",
-  "columns": [
-   "[v]"
-  ],
-  "rows": [
-   [
-    415
    ]
   ]
  },
@@ -3568,17 +3255,6 @@
    ]
   ]
  },
- "grid-0202": {
-  "hash": "e045cd46c113cc8c3e5f4c3ada12ffe83d56df3e",
-  "columns": [
-   "[v]"
-  ],
-  "rows": [
-   [
-    415
-   ]
-  ]
- },
  "grid-0203": {
   "hash": "dbc33a91eaa74a29e28db0d18ffebb991bbb40e1",
   "columns": [
@@ -3829,17 +3505,6 @@
     "WEST",
     "S1",
     200
-   ]
-  ]
- },
- "grid-0215": {
-  "hash": "9ba513693646fde1dfbf4abe9413be4fb3ea012d",
-  "columns": [
-   "[v]"
-  ],
-  "rows": [
-   [
-    415
    ]
   ]
  },
@@ -4133,17 +3798,6 @@
    ]
   ]
  },
- "grid-0229": {
-  "hash": "4a681bfe020c6c9dffddd363ec05e5e54ee222f7",
-  "columns": [
-   "[v]"
-  ],
-  "rows": [
-   [
-    15
-   ]
-  ]
- },
  "grid-0230": {
   "hash": "8a08f4b9e50e3d8f8682f77437c0467451cd9bb3",
   "columns": [
@@ -4423,17 +4077,6 @@
     "D2023",
     "SR1",
     10
-   ]
-  ]
- },
- "grid-0248": {
-  "hash": "19062156dccbdf69cd3e59118de032d0c1294e12",
-  "columns": [
-   "[v]"
-  ],
-  "rows": [
-   [
-    15
    ]
   ]
  },

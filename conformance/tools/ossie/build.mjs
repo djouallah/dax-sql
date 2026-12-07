@@ -30,13 +30,24 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const read = p => readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
 const QUERY = join(ossie, 'compliance', 'query'), WIDE = join(ossie, 'compliance', 'wide_table');
 
-// A query file: its note, the SQL it is, and the DAX.
+// A query file: its note, the SQL it is, and the DAX. A DAX query the model has already (two SQL
+// queries the SQL front end writes the same) is written once: the suite counts what it asks.
+const written = new Map();
 function writeQueries(model, family, list) {
   const dir = join(root, 'queries', model, family);
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
-  for (const { id, note, sql, dax } of list) writeFileSync(join(dir, `${id}.dax`), `// note: ${note}\n// ${sql.replace(/\s+/g, ' ')}\n${dax}\n`);
-  return list.length;
+  if (!written.has(model)) written.set(model, new Set());
+  const seen = written.get(model);
+  let n = 0;
+  for (const { id, note, sql, dax } of list) {
+    const key = dax.replace(/\s+/g, ' ').trim();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    writeFileSync(join(dir, `${id}.dax`), `// note: ${note}\n// ${sql.replace(/\s+/g, ' ')}\n${dax}\n`);
+    n++;
+  }
+  return n;
 }
 // The DAX of SQL over a model: the query's, or each model query's of a statement.
 function daxOf(compiler, modelName, sql) {

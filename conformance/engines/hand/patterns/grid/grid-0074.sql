@@ -1,1 +1,0 @@
-SELECT CurrencyCode, COUNT(DISTINCT "Order Number") AS v FROM Sales GROUP BY CurrencyCode

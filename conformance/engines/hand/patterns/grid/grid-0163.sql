@@ -1,1 +1,0 @@
-SELECT NULLIF(COUNT(DISTINCT ProductKey), 0) AS v FROM Sales

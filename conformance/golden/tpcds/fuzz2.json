@@ -10501,39 +10501,6 @@
   ],
   "rows": []
  },
- "fuzz2-0088": {
-  "hash": "87073d13ee40832a3b7955d229a30aa9eb5a55ba",
-  "columns": [
-   "item[i_class]",
-   "[m0]"
-  ],
-  "rows": [
-   [
-    "fiction",
-    498
-   ],
-   [
-    "dresses",
-    1199
-   ],
-   [
-    "pants",
-    1150
-   ],
-   [
-    "classical",
-    418
-   ],
-   [
-    "rock",
-    373
-   ],
-   [
-    "accessories",
-    1160
-   ]
-  ]
- },
  "fuzz2-0089": {
   "hash": "102a0c9265a4e0899eca83f6a90281108dd4e232",
   "columns": [

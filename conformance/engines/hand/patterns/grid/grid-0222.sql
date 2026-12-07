@@ -1,1 +1,0 @@
-SELECT NULLIF(COUNT(DISTINCT f."Order Number"), 0) AS v FROM Sales AS f

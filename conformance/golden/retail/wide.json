@@ -39,26 +39,6 @@
    ]
   ]
  },
- "wide-a02-1": {
-  "hash": "6f1fb6568371f6d8700bb19e584b97ac8fad2825",
-  "columns": [
-   "[region]",
-   "[c1]",
-   "[present]"
-  ],
-  "rows": [
-   [
-    "EAST",
-    350,
-    1
-   ],
-   [
-    "WEST",
-    300,
-    1
-   ]
-  ]
- },
  "wide-a02-2": {
   "hash": "1b1b6dfcd2888f32ac1c8fd5ce54753e03f94fe3",
   "columns": [
@@ -75,46 +55,6 @@
    [
     "NORTH",
     1,
-    1
-   ]
-  ]
- },
- "wide-a03-1": {
-  "hash": "5d0ab91bf31140b2396f00d0fd46f033bd4244de",
-  "columns": [
-   "[region]",
-   "[c1]",
-   "[present]"
-  ],
-  "rows": [
-   [
-    "EAST",
-    350,
-    1
-   ],
-   [
-    "WEST",
-    300,
-    1
-   ]
-  ]
- },
- "wide-a03-2": {
-  "hash": "52a332e78d065cc33fec79d0dd8bcf2889fdfcf7",
-  "columns": [
-   "[region]",
-   "[c1]",
-   "[present]"
-  ],
-  "rows": [
-   [
-    "EAST",
-    25,
-    1
-   ],
-   [
-    "NORTH",
-    10,
     1
    ]
   ]

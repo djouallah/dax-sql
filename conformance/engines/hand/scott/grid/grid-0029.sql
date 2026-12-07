@@ -1,1 +1,0 @@
-SELECT avg(CAST(sal AS DOUBLE)) FROM emp

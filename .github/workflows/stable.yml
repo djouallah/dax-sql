@@ -7,7 +7,8 @@ name: Stable
 #   substrait    every query's plan, a valid Substrait plan that comes back the same
 #   speed        the suite timed against the stable commit on one runner (bench.mjs): no more
 #                than 10% slower in all, no query 1.5 times as slow; the queries the stable commit
-#                answered otherwise than Power BI left out (a right answer may cost more)
+#                answered otherwise than Power BI left out (a right answer may cost more); timed
+#                with the orphans known (bench.mjs --orphans), as a Direct Lake host compiles
 #   scale        the tpcds queries at TPC-DS SF1 by the stable commit's compiler and by this one,
 #                on one runner, 30 s a query at most (a timeout is the query's error): no query that
 #                runs at stable may fail now, or take more than twice as long and 1 s more. A query
@@ -103,7 +104,7 @@ jobs:
         working-directory: base
       # The times alone: the answer judges them (bench-verdict.mjs), leaving out the queries the
       # stable commit answered otherwise than Power BI (a right answer may cost more than a wrong one).
-      - run: node conformance/engines/dax-sql/bench.mjs ../base . --rounds 3 --report "$RUNNER_TEMP/speed.json" --no-fail
+      - run: node conformance/engines/dax-sql/bench.mjs ../base . --rounds 3 --report "$RUNNER_TEMP/speed.json" --no-fail --orphans
         working-directory: head
       - uses: actions/upload-artifact@v4
         with:

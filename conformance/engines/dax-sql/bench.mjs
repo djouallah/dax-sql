@@ -2,7 +2,7 @@
 // dax-sql checkouts, a base and a head, on the same machine and the same DuckDB: a head that is
 // slower fails. .github/workflows/perf.yml runs it on each push against the commit before.
 //   node engines/dax-sql/bench.mjs <base checkout> <head checkout> [--rounds 3] [--grep regex]
-//     [--base-option name=value]... [--report times.json] [--no-fail]
+//     [--base-option name=value]... [--report times.json] [--no-fail] [--orphans]
 // --base-option: an option of the base's compilers (createCompiler's), the head's as they are.
 // Each round times every query by both, the order alternating; a query's time is its fastest
 // round, the least noise. The head fails when the whole suite is more than 10% slower, or a
@@ -10,6 +10,9 @@
 // 1.3 times and 30 ms) (bench-verdict.mjs). The slowest changes are in the report.
 // --report: every query's times, { timed: [[key, { base, head }]] }; --no-fail: exit 0 whatever
 // the times (stable.yml judges them in its answer, leaving out the queries stable answered wrong).
+// --orphans: each side's compilers told which relationships' many sides hold keys their one side
+// lacks, as the data says (createCompiler's orphans, found by its orphanCheck): a Direct Lake host's
+// queries, which pass them; without, the plan allows for the ghost member wherever it may be.
 import { appendFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadQueries, modelDir } from '../../tools/suite.mjs';
@@ -21,6 +24,7 @@ const opt = (name, d) => { const i = args.indexOf(name); return i < 0 ? d : args
 const rounds = Number(opt('--rounds', 3));
 const grep = opt('--grep', null);
 const reportFile = opt('--report', null);
+const knowOrphans = args.includes('--orphans') ? (args.splice(args.indexOf('--orphans'), 1), true) : false;
 const noFail = args.includes('--no-fail') ? (args.splice(args.indexOf('--no-fail'), 1), true) : false;
 const baseOptions = {};
 for (let i; (i = args.indexOf('--base-option')) >= 0;) {
@@ -42,14 +46,21 @@ async function dbOf(q) {
   if (!dbs.has(dir)) {
     const h = await head.database(resolve(dir, 'model.bim'), resolve(dir, 'data'));
     const b = await base.database(resolve(dir, 'model.bim'), resolve(dir, 'data'), h.con);
-    dbs.set(dir, { con: h.con, models: { head: h.model, base: b.model }, compilers: new Map() });
+    const orphansOf = async (e, model) => {
+      if (!knowOrphans) return {};
+      const { sql, rels } = e.createCompiler(model).orphanCheck();
+      const row = (await h.con.runAndReadAll(sql)).getRowsJS()[0];
+      const known = new Map(rels.map((r, i) => [r.key, row[i] === true]));
+      return { orphans: rel => known.get(rel.key) };
+    };
+    dbs.set(dir, { con: h.con, models: { head: h.model, base: b.model }, facts: { head: await orphansOf(head, h.model), base: await orphansOf(base, b.model) }, compilers: new Map() });
   }
   return dbs.get(dir);
 }
 async function time(side, e, q) {
   const db = await dbOf(q);
   const k = `${side}|${JSON.stringify(q.roles ?? null)}`;
-  if (!db.compilers.has(k)) db.compilers.set(k, e.createCompiler(db.models[side], { columnNames: 'dax', user: 'oracle@dax-sql.invalid', ...(side === 'base' ? baseOptions : {}), ...(q.roles ? { roles: q.roles } : {}) }));
+  if (!db.compilers.has(k)) db.compilers.set(k, e.createCompiler(db.models[side], { columnNames: 'dax', user: 'oracle@dax-sql.invalid', ...db.facts[side], ...(side === 'base' ? baseOptions : {}), ...(q.roles ? { roles: q.roles } : {}) }));
   const t0 = performance.now();
   try {
     await db.con.runAndReadAll(db.compilers.get(k).compile(q.dax).sql);
@@ -82,7 +93,7 @@ const ms = v => v.toFixed(0);
 const top = [...timed].sort((x, y) => (y[1].head - y[1].base) - (x[1].head - x[1].base)).slice(0, 10);
 const gain = [...timed].sort((x, y) => (x[1].head - x[1].base) - (y[1].head - y[1].base)).slice(0, 5);
 const summary = [
-  `### Speed against ${against}: ${(th / 1000).toFixed(1)} s, was ${(tb / 1000).toFixed(1)} s (${th >= tb ? '+' : ''}${((th / tb - 1) * 100).toFixed(1)}%), ${timed.length} queries, fastest of ${rounds} rounds`, '',
+  `### Speed against ${against}${knowOrphans ? ' (orphans known)' : ''}: ${(th / 1000).toFixed(1)} s, was ${(tb / 1000).toFixed(1)} s (${th >= tb ? '+' : ''}${((th / tb - 1) * 100).toFixed(1)}%), ${timed.length} queries, fastest of ${rounds} rounds`, '',
   '| query | before, ms | now, ms |', '|---|---|---|',
   ...top.map(([k, b]) => `| ${k} | ${ms(b.base)} | ${ms(b.head)} |`),
   ...gain.map(([k, b]) => `| ${k} | ${ms(b.base)} | ${ms(b.head)} |`), '',

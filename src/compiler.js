@@ -133,15 +133,24 @@ export class Compiler {
         const r = ir.rowOf(table, 'table');
         table = ir.project(table, r, table.cols.map((x, i) => [x, i]).filter(([x]) => !(x.lineage && c.model.isHidden(x.lineage))).map(([, i]) => ir.itemOf(r, i)));
       }
-      const row = ir.rowOf(table, 'table');
-      const order = ev.order.map(o => ({ expr: c.scalar(o.e, { ...env0, rows: [row], orderBy: true }), desc: o.desc }));
+      // A column of numbers of either kind (ir.kindOf, `varies`): its kind a hidden last column,
+      // ordered by after it (Power BI: a fixed decimal 4350 after a decimal number 4350, descending:
+      // contoso topn-blank-max-order-by).
+      const width = table.cols.length, items = table.k === 'project' ? table.items : [];
+      const kinds = ev.order.length && !ev.start.length ? items.map((it, i) => (it.expr.kinds && it.expr.varies ? i : -1)).filter(i => i >= 0) : [];
+      if (kinds.length) table = ir.project(table.src, table.row, [...items, ...kinds.map(i => ({ name: `\u0000kind${i}`, expr: items[i].expr.kinds, t: 'int' }))], table.keep);
+      const row = ir.rowOf(table, 'table'), at = new Map(kinds.map((i, j) => [width - items.length + i, width + j]));
+      const order = ev.order.flatMap(o => {
+        const expr = c.scalar(o.e, { ...env0, rows: [row], orderBy: true });
+        return [{ expr, desc: o.desc }, ...(expr.k === 'col' && expr.row === row && at.has(expr.ref) ? [{ expr: ir.col(row, at.get(expr.ref)), desc: o.desc }] : [])];
+      });
       // START AT: constants (or parameters), one per ORDER BY column from the first.
       const start = ev.start.map(v => {
         const x = c.scalar(v, env0);
         if (x.k !== 'lit') throw semantic('START AT takes constants or parameters');
         return x;
       });
-      return { table, row, order, start };
+      return { table, row, order, start, ...(kinds.length ? { width } : {}) };
     });
   }
 
@@ -259,6 +268,12 @@ export class Compiler {
     const grouped = iterated.length ? new Set([...(env.grouped ?? []), ...iterated]) : env.grouped;
     let x = this.applyGroups(m, { ...env, ctx, rows: [], cg: null, grouped }, 0);
     if (x.branchArithmetic) x = { ...x, branchArithmetic: false }; // a measure has its declared result type
+    // In a model with calculation groups a measure's value is a variant, of its own value's type
+    // row by row: an IF or SWITCH of it, a sum with it, keeps that (ir.readsMeasure). Without
+    // them, a measure is of its one type, as an expression written in the query (Power BI:
+    // IF(SUM(..) > 0, [Sales Amount], 0.5) / 7 is rounded in contoso, not in tpcds: probes
+    // fixed-format).
+    if (this.model.calcGroups.length) x = { ...x, measure: true };
     // A measure that is a text compares with a number as a value of either kind (Power BI: patterns
     // [Visual Level Label] > 10, blind20261207x47744742458-0086; a text written in the query is its error).
     if (x.t === 'string' && !x.decl && !x.calculationItem) return { ...x, decl: 'variant', dax: 'variant' };
@@ -607,7 +622,8 @@ export class Compiler {
       case 'call': {
         const x = this.call(ast, env);
         return ast.fn === 'IF' && x.k === 'case' && x.t === 'double'
-          && [...x.w.map(([, v]) => v), x.e].some(v => v.t === 'decimal') ? { ...x, branchArithmetic: true } : x;
+          && [...x.w.map(([, v]) => v), x.e].some(v => v.t === 'decimal')
+          && [...x.w.map(([, v]) => v), x.e].some(v => ir.readsMeasure(v)) ? { ...x, branchArithmetic: true } : x;
       }
       case 'table': return this.single(this.table(ast, env));
       case 'empty': return ir.BLANK;

@@ -38,9 +38,9 @@ const both = a => (a.every(x => x.t === 'int') ? 'int' : 'double');
 // DAX), or none when it does not compile here. DAX's own errors in it are still errors: Power BI
 // checks the branch an ISINSCOPE leaves out (CROSSJOIN of a column twice, SUMMARIZE by a column
 // its table does not reach: tpcds blind20261207x47740273037-0100, patterns -0004).
-const typeOf = (c, a, env) => {
+const branchOf = (c, a, env) => {
   if (!a || a.k === 'empty') return null;
-  try { return s(c, a, env).t; } catch (e) { if (e.code === 'SEMANTIC') throw e; return null; }
+  try { return s(c, a, env); } catch (e) { if (e.code === 'SEMANTIC') throw e; return null; }
 };
 
 // A condition that is a constant (TRUE(), 1 = 2: literals, and operators and this module's
@@ -64,12 +64,14 @@ function iff(c, args, env) {
   const cond = s(c, args[0], env);
   const v = settled(cond, args[0]);
   if (v !== undefined) return holds(v) ? s(c, args[1], env) : opt(c, args[2], env, ir.BLANK);
-  // A condition known now, in this context (ISFILTERED, ISINSCOPE), keeps one side; the other
-  // is compiled for its type only.
+  // A condition known now, in this context (ISFILTERED, ISINSCOPE), keeps one side, of its own
+  // type or of both sides' (ir.widen, as ir.kase has them); the other is compiled for that and
+  // for DAX's errors in it.
   if (cond.k === 'lit') {
     const yes = holds(cond.v);
     const kept = yes ? s(c, args[1], env) : opt(c, args[2], env, ir.BLANK);
-    return ir.widen(kept, [typeOf(c, args[yes ? 2 : 1], env)]);
+    const other = branchOf(c, args[yes ? 2 : 1], env);
+    return other ? ir.widen(kept, [other]) : kept;
   }
   return ir.kase([[cond, s(c, args[1], env)]], opt(c, args[2], env, ir.BLANK));
 }
@@ -92,15 +94,16 @@ function switchFn(c, args, env) {
     }
     if (cond.k === 'lit') {
       if (cond.v === true) { w.push([ir.TRUE, s(c, args[i + 1], env)]); break; }
-      left.push(typeOf(c, args[i + 1], env));   // never this branch
+      left.push(branchOf(c, args[i + 1], env));   // never this branch
       continue;
     }
     w.push([cond, s(c, args[i + 1], env)]);
   }
   const done = w.at(-1)?.[0] === ir.TRUE;
-  if (done && !ruled) for (let j = i + 2; j < args.length; j += 2) left.push(typeOf(c, args[j + 1 < args.length ? j + 1 : j], env));
+  if (done && !ruled) for (let j = i + 2; j < args.length; j += 2) left.push(branchOf(c, args[j + 1 < args.length ? j + 1 : j], env));
   const els = i < args.length && !done ? s(c, args[i], env) : ir.BLANK;
-  return ir.kase(w, els, undefined, left);
+  const x = ir.kase(w, els), others = left.filter(Boolean);
+  return others.length ? ir.widen(x, others) : x;
 }
 
 function logical(o) {
@@ -132,6 +135,15 @@ function divide(c, args, env) {
   // Text divided is the number it reads as, as with / (a text measure, blank here: patterns
   // blind20261206x47653105119-0050).
   const a = num(s(c, args[0], env)), b = num(s(c, args[1], env)), alt = opt(c, args[2], env, null);
+  // A blank divided is blank, the divisor not read (Power BI: DIVIDE(BLANK(), "Total") is blank).
+  if (a.k === 'lit' && a.v === null) return ir.lit(null, 'double');
+  // A value of varying kind (ir.kindOf): / as ir.op has it, row by row, a blank or zero divisor DIVIDE's.
+  if ((a.kinds || (b.kinds && b.t === 'double')) && ir.kindOf(a) && ir.kindOf(b)) {
+    const k = ir.divKind(ir.kindOf(a), ir.kindOf(b)), args = alt ? [a, b, alt] : [a, b];
+    const raw = ir.fn('divide', args, 'double');
+    const exact = b.t === 'int' && !b.kinds ? ir.fn('cydivide', args, 'double') : raw;
+    return { ...ir.fixedIf(k, exact, raw), kinds: k, ...(a.varies || b.varies ? { varies: true } : {}) };
+  }
   // A fixed decimal divided by a number is one, as with /: by a whole number, the exact
   // quotient rounded (cydivide).
   const fixed = a.t === 'decimal' && (b.t === 'int' || b.t === 'double') && (!alt || ['int', 'decimal', 'blank'].includes(alt.t));
@@ -499,7 +511,7 @@ export const scalar = {
   USERCULTURE: () => ir.lit('en-US', 'string'),
   HASH: hash,
   // math
-  ABS: plain('abs', first, { numeric: true }), SIGN: plain('sign', 'int', { dates: true }), SQRT: domain('sqrt', x => ir.op('lt', x, ir.lit(0))),
+  ABS: (c, args, env) => { const x = plain('abs', first, { numeric: true })(c, args, env); return x.k === 'fn' ? ir.keepKinds(x, x.a[0]) : x; }, SIGN: plain('sign', 'int', { dates: true }), SQRT: domain('sqrt', x => ir.op('lt', x, ir.lit(0))),
   EXP: (c, args, env) => ir.fn('exp', [ir.fn('coalesce', [s(c, args[0], env), ir.lit(0)], 'double', { nn: true })], 'double', { nn: true }),
   LN: domain('ln', x => ir.op('le', x, ir.lit(0))),
   LOG: (c, args, env) => {

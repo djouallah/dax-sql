@@ -108,10 +108,10 @@ export class Lowerer {
 
   // --- the query ---------------------------------------------------------------------------
 
-  query({ table, row, order, start = [] }) {
+  query({ table, row, order, start = [], width = table.cols.length }) {
     // Rows tied in the ORDER BY keep the order of the table of constants they come from (a table
     // constructor's, an INFO function's: Power BI's answers), carried up as a hidden last column.
-    const width = table.cols.length;
+    // (`width`: the columns shown, a sort key's kind hidden after them: compiler.evaluates.)
     const pos = order.length ? carryPosition(table) : -1;
     const inner = this.table(table, new Map()).render();
     const outCols = table.cols.slice(0, width);
@@ -2635,6 +2635,8 @@ function feOnly(x, reaches) {
   if (pickOf(x)) return x.w.some(([, v]) => feOnly(v, reaches));
   if (x.k === 'case' && x.w.some(([c]) => readsRowsOf(c, reaches))) return true;
   if (x.k === 'fn' && x.name === 'coalesce') return true;
+  // A number's kind's choice (ir.fixedIf): its value's, either way.
+  if (x.k === 'fn' && x.name === 'fixedif') return feOnly(x.a[2], reaches);
   // An IF one of whose branches is MAX(a, b), MIN(a, b) (tpcdssf probe ri-ghost-if-dimension-test:
   // IF(DISTINCTCOUNT('item'[..]) > .., 1, MAX([Store Revenue], ..)) blank in the ghost's group;
   // IF(.., 1, [Store Revenue]) and MAX(a, b) alone not; TPC-DS SF1 fuzz2-0075).
@@ -2690,7 +2692,7 @@ function keyedAgg(x, reaches, keys) {
 // A dimension's HASONEVALUE, SELECTEDVALUE (HASONEVALUE('store'[s_state]) by ship mode) is not one
 // of those: its value there (fuzz2-0074); its COUNTROWS is (fuzz2-0126).
 function ghostVariant(x, reach, st, dim) {
-  if (!x || typeof x !== 'object') return x;
+  if (!x || typeof x !== 'object' || x.kind) return x;
   if (x.k === 'agg') {
     let sc = x.src;
     while (sc && sc.k !== 'scan' && sc.src) sc = sc.src;
@@ -2777,6 +2779,7 @@ function seTerms(x, t, reaches) {
   if (x?.k === 'agg' && x.arg && ['min', 'max', 'sum', 'avg'].includes(x.fn)) return seTerms(x.arg, t, reaches).map(arg => ({ ...x, arg }));
   if (x && pickOf(x)) return [x.w[0][1], x.w[1][1]].flatMap(y => seTerms(y, t, reaches));
   if (x?.k === 'fn' && ['divide', 'cydivide', 'currency'].includes(x.name)) return seTerms(x.a[0], t, reaches);
+  if (x?.k === 'fn' && x.name === 'fixedif') return seTerms(x.a[2], t, reaches);
   if (x?.k === 'op' && (x.op === 'mul' || x.op === 'div')) return x.a.flatMap(y => seTerms(y, t, reaches));
   // An IF whose test reads no rows that reach t (IF(SELECTEDVALUE('item'[..]) = .., ..) by date):
   // its branches' (fuzz3-0069).
@@ -2805,6 +2808,7 @@ function blankWithoutRows(x, t, reaches, loose = false, keys = null) {
   }
   if (x.k === 'fn') {
     if (x.name === 'divide' || x.name === 'currency' || x.name === 'cydiv' || x.name === 'cydivide') return r(x.a[0]);
+    if (x.name === 'fixedif') return r(x.a[2]);
     return !!x.strict && x.a.length > 0 && r(x.a[0]);
   }
   if (x.k === 'case') return x.w.every(([, v]) => r(v)) && r(x.e ?? { k: 'lit', v: null });

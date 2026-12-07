@@ -727,6 +727,8 @@ function fn(x) {
       return caseOf([[cond('ge', [pop('sub', [call('abs', [v], v.t), lit(922337203685477, 'int')], v.t), lit(0.5808, 'double')]), error(FIXED, 'decimal')]],
         four, 'decimal');
     }
+    // A fixed decimal's four places where the value is one (ir.fixedIf), else the decimal number.
+    case 'fixedif': return caseOf([[bool(p, true), q]], s, 'double');
     // Values of different kinds together (a number or a text): as text, as DAX writes them.
     case 'coalesce': return x.t === 'variant' ? coalesce(...a.map(asText)) : coalesce(...a);
     // Two fixed decimals: their ten-thousandths divided, as whole numbers (exact as doubles), so

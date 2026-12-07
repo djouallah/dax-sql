@@ -991,8 +991,9 @@ and gives each aggregate the filters that reach its table.
     the measure, which can be wider than the expression's inline: a measure that is `MAXX` of
     text (or an `IF` over one) is a variant, the same `MAXX` written in the query is text.
     In DuckDB, mixed-kind conditional results and calculation items retain each row's native
-    type as `VARIANT`; a numeric branch is not formatted as text. An inline numeric `IF`
-    can have a fixed-decimal branch whose multiplication or division rounds to four places.
+    type as `VARIANT`; a numeric branch is not formatted as text. A numeric `IF` of a measure
+    in a model with calculation groups can have a fixed-decimal branch whose multiplication or
+    division rounds to four places (fixed decimals, below).
   - Context transition turns every row context into filters, one on each column of the row.
   - `EARLIER`, `RELATED` and `RELATEDTABLE` work. `RELATED` follows a relationship whichever
     way `CROSSFILTER` makes it filter, but not one it turns off (`None`).
@@ -1034,14 +1035,26 @@ and gives each aggregate the filters that reach its table.
   of ten-thousandths) is an error.
 - **`IF` and `SWITCH` are typed by all their branches**, before anything is evaluated: a
   fixed decimal in one branch and a decimal number in another make a decimal number, also
-  where the compiler knows the condition (`ISFILTERED`, `ISINSCOPE`) and keeps one branch. So
-  a measure `IF([Detailed], SUMX(T, T[Price] * T[Factor]), [Daily] + 0.5)` is a decimal
+  where the compiler knows the condition (`ISFILTERED`, `ISINSCOPE`) and keeps one branch
+  (`ir.widen`). So `IF([Detailed], SUMX(T, T[Price] * T[Factor]), [Daily] + 0.5)` is a decimal
   number, and `DIVIDE` of it by another number is not rounded to four places, though the
-  branch it takes is a fixed decimal. A branch left out is compiled for its type only. A
-  condition that is a constant (`TRUE()`, `1 = 2`: literals, and operators and functions of
-  values on them, with no column, measure, variable or parameter) is settled first, as DAX
-  folds it before typing: the `IF` is the branch it takes, of that branch's type, and the
-  branches a constant rules out of a `SWITCH` do not type it.
+  branch it takes is a fixed decimal. A condition that is a constant (`TRUE()`, `1 = 2`:
+  literals, and operators and functions of values on them, with no column, measure, variable
+  or parameter) is settled first, as DAX folds it before typing: the `IF` is the branch it
+  takes, of that branch's type, and the branches a constant rules out of a `SWITCH` do not
+  type it.
+- **In a model with calculation groups, a measure's value is a variant**: it has its own
+  value's type, row by row, not the measure's one type. An `IF` or `SWITCH` with a branch that
+  reads a measure is then the type of the branch it takes, row by row (`kinds` on the value:
+  `IF(SUM(Qty) > 0, [Sales Amount], 0.5) / 7` is rounded where it takes the sales, not where
+  it takes 0.5), and a sum with a measure of a blank's kind is the other side's (`DIVIDE(2 +
+  [Sales Amount], 7)` is 2/7 unrounded where the sales are blank). Branches and sums of values
+  written in the query (`IF(.., MAX(T[Amount]), DISTINCTCOUNT(T[Qty]))`), and every measure of
+  a model without calculation groups, are of the one type (Power BI: contoso and tpcds probes
+  fixed-branch, fixed-if, fixed-mix, fixed-unify, fixed-blank, fixed-format). `MAX(a, b)` and
+  `MIN(a, b)` of two kinds sort, in `TOPN` and `ORDER BY`, a whole number before a fixed
+  decimal before a decimal number where their values tie; an `IF`'s values tie (contoso
+  topn-blank).
 - **SUMMARIZECOLUMNS:**
   - Its groups are the key combinations that exist within each table, and every combination
     across tables.

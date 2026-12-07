@@ -114,8 +114,55 @@ export function op(o, ...a) {
   const nn = t === 'bool' || o === 'concat' || (o === 'add' || o === 'sub') && (l.nn || r.nn)
     || (o === 'mul' || o === 'neg') && a.every(x => x.nn);
   const x = { k: 'op', op: o, a, t, nn };
+  if (o === 'neg') return keepKinds(x, l);
+  const kl = ['add', 'sub', 'mul', 'div'].includes(o) && kindOf(l), kr = kl && kindOf(r);
+  if (kl && kr) {
+    // A value of varying kind: the kind of the result row by row, and a fixed decimal's
+    // rounding where the result is one.
+    // (Only a decimal number's, or a numerator's: a fixed decimal of a whole number's kind where
+    // it is blank stays a fixed decimal as a value summed or multiplied, as DAX types it.)
+    if ((l.kinds && (l.t === 'double' || o === 'div')) || (r.kinds && r.t === 'double')) {
+      const varies = l.varies || r.varies ? { varies: true } : {};
+      if (o === 'add' || o === 'sub') return { ...x, t: x.t === 'int' ? 'double' : x.t, kinds: sumKind(l, r, kl, kr), ...varies };
+      const k = o === 'mul' ? kase([[OR(AND(isK(kl, 1), notK(kr, 1)), AND(isK(kr, 1), notK(kl, 1))), lit(1, 'int')], [AND(isK(kl, 0), isK(kr, 0)), lit(0, 'int')]], lit(2, 'int'), 'int')
+        : divKind(kl, kr);
+      const raw = { ...x, t: 'double' };
+      const exact = o === 'div' && r.t === 'int' && !r.kinds ? fn('cydiv', a, 'double', { strict: true }) : raw;
+      return { ...fixedIf(k, exact, raw), kinds: k, ...varies };
+    }
+    // A fixed decimal and a whole number added (or a decimal number), either blank: the
+    // other's kind (Power BI: DIVIDE(2 + [Sales Amount], 7) is 2/7 unrounded where the sales
+    // are blank: contoso fixed-branch probes). Only with a measure: of values written in the
+    // query, the sum's one type (a blank SUMX of decimal numbers plus CALCULATE(SUMX(Amount)) / 12
+    // is a decimal number, plus [Sales Amount] a fixed decimal: contoso fixed-blank probes).
+    if ((o === 'add' || o === 'sub') && kl.v !== kr.v && !(l.nn && r.nn) && (readsMeasure(l) || readsMeasure(r))) {
+      const v = fx && t !== 'decimal' ? currency(x) : x;
+      return { ...v, kinds: sumKind(l, r, kl, kr) };
+    }
+  }
   if (fx && o === 'div' && r.t === 'int') return currency(fn('cydiv', a, 'double', { strict: true }));
   return fx && t !== 'decimal' ? currency(x) : x;
+}
+// A quotient or product of kind k (kindOf): a fixed decimal's four places where k is one, its
+// `exact` value rounded (cydiv's), else `raw`. (`fixedif`: its test marked `kind`, no value of the
+// query's: lower.js ghostVariant reads none of it.)
+export function fixedIf(k, exact, raw) {
+  const test = isK(k, 1);
+  if (test.k === 'lit') return test.v ? currency(exact) : raw;
+  return fn('fixedif', [{ ...test, kind: true }, currency(exact), raw], 'double');
+}
+// The kind of a quotient of kinds kl and kr: a fixed decimal by a number is one, else a decimal number.
+export const divKind = (kl, kr) => kase([[AND(isK(kl, 1), notK(kr, 1)), lit(1, 'int')]], lit(2, 'int'), 'int');
+// Kinds (kindOf) compared, folded where they are constants.
+const isK = (k, n) => (k.k === 'lit' ? lit(k.v === n) : op('eq', k, lit(n, 'int')));
+const notK = (k, n) => (k.k === 'lit' ? lit(k.v !== n) : op('ne', k, lit(n, 'int')));
+const AND = (p, q) => op('and', p, q), OR = (p, q) => op('or', p, q);
+// The kind of a sum: the wider of the two (a whole number, then a fixed decimal, then a decimal
+// number), or the one of them not blank.
+function sumKind(l, r, kl, kr) {
+  const wide = kl.k === 'lit' && kr.k === 'lit' ? lit(Math.max(kl.v, kr.v), 'int') : kase([[op('gt', kl, kr), kl]], kr, 'int');
+  const blank = v => fn('isblank', [v], 'bool', { nn: true });
+  return kase([...(l.nn ? [] : [[blank(l), kr]]), ...(r.nn ? [] : [[blank(r), kl]])], wide, 'int');
 }
 // A fixed decimal (currency) with a number, as DAX types it: + and - with a whole number or
 // another fixed decimal are one; * by a whole or decimal number (either side), and / by one,
@@ -130,6 +177,33 @@ const fixed = (o, a, b) => {
   return o === 'div' && a === 'decimal' && n(b);
 };
 export const currency = x => fn('currency', [x], 'decimal', { strict: true });
+
+// A number's kind, as Power BI sorts equal numbers of different kinds (TOPN and ORDER BY): a
+// whole number before a fixed decimal before a decimal number, ascending (contoso topn-blank:
+// MAX([Line Value], [Red Sales]) is the fixed decimal 4350 where [Line Value] is blank, below the
+// decimal number 4350 of the other colors). `kinds` on a value: its kind row by row, where it
+// varies (IF and SWITCH of two kinds, MAX and MIN; `varies` where the value's own type is either,
+// as MAX's is, not one as IF's); else its type's. -> an int expression, or null (no number).
+const KIND = { int: 0, decimal: 1, double: 2 };
+export const kindOf = x => x.kinds ?? (x.t in KIND ? lit(KIND[x.t], 'int') : null);
+// `x` a function of `v` that keeps its kind (ABS, a whole number added).
+// Whether a value reads a measure (compiler measureRef marks one `measure`): an IF or SWITCH of
+// branches that do not is of their one type (kase).
+export function readsMeasure(x, seen = new Set()) {
+  if (!x || typeof x !== 'object' || seen.has(x)) return false;
+  seen.add(x);
+  if (x.measure) return true;
+  if (Array.isArray(x)) return x.some(y => readsMeasure(y, seen));
+  return ['a', 'w', 'e', 'arg'].some(k => readsMeasure(x[k], seen));
+}
+// A branch an IF or SWITCH keeps where its condition is known now, of the type of all its
+// branches when none reads a measure (kase).
+export function widen(v, others) {
+  if (!isNum(v.t) || others.some(o => !o || !isNum(o.t) && o.t !== 'blank') || [v, ...others].some(y => readsMeasure(y))) return v;
+  const u = unify([v.t, ...others.map(o => o.t)]);
+  return u === v.t ? v : fn('cast', [v, lit(u, 'string')], u, { strict: true, nn: v.nn });
+}
+export const keepKinds = (x, v) => (v?.kinds && isNum(x.t) ? { ...x, kinds: v.kinds, ...(v.varies ? { varies: true } : {}) } : x);
 
 // Compare a variant by its selected DAX type. Native VARIANT sort order
 // distinguishes differently stored numeric types that DAX compares as numbers.
@@ -222,33 +296,36 @@ export const fn = (name, a, t, { nn = false, strict = false } = {}) => {
     a = a.map((x, i) => (DATE_ARGS[name].includes(i) && x.t === 'string' ? fn('cast', [x, lit('datetime', 'string')], 'datetime', { strict: true }) : x));
   return strict && a[0]?.k === 'lit' && a[0].v === null ? lit(null, t) : ({ k: 'fn', name, a, t, nn, strict });
 };
-// IF and SWITCH: the type is that of all their branches (and of `others`, the types of branches
-// a condition known when compiling left out), as DAX types them before it evaluates anything.
-export function kase(w, e, t, others = []) {
-  const types = [...w.map(x => x[1].t), e?.t, ...others];
-  const one = v => (t ? v : widen(v, types));
+// IF and SWITCH: the type is that of all their branches; the value is the branch's, of its own
+// kind (`kinds`, kindOf), where their kinds differ: Power BI types a number as it is computed,
+// not as written (DIVIDE(IF(…, [Sales Amount], [Return Rate]), 7) is rounded to four places
+// where the fixed decimal is taken, the condition known only when run or ISINSCOPE's: contoso
+// fixed-branch probes).
+export function kase(w, e, t) {
+  const given = !!t;
   w = w.filter(([c]) => !isLit(c, false) && !(c.k === 'lit' && c.v === null));
   const first = w.findIndex(([c]) => isLit(c, true));
-  if (first === 0) return one(w[0][1]);
+  if (first === 0) return w[0][1];
   if (first > 0) { e = w[first][1]; w = w.slice(0, first); }
   e ??= BLANK;
-  if (!w.length) return one(e);
+  if (!w.length) return e;
   const all = [...w.map(x => x[1]), e];
-  t ??= wider(unify(all.map(x => x.t)), types);
+  t ??= unify(all.map(x => x.t));
   const x = { k: 'case', w, e, t, nn: all.every(x => x.nn) };
+  // Branches none of which reads a measure are of the one type, the widest (Power BI: contoso
+  // probes fixed-mix, fixed-unify: IF(.., SUM(Amount), AVERAGE(Qty)) / 7 is not rounded,
+  // IF(.., [Sales Amount], AVERAGE(Qty)) / 7 is).
+  if (!given && isNum(t) && all.some(v => readsMeasure(v))) {
+    const ks = all.map(v => (v.t === 'blank' ? null : kindOf(v)));
+    const known = ks.filter(Boolean);
+    if (known.length && !known.every(k => k.k === 'lit' && known[0].k === 'lit' && k.v === known[0].v)) {
+      const k = v => ks[all.indexOf(v)] ?? known[0];
+      x.kinds = kase(w.map(([c, v]) => [c, k(v)]), k(e), 'int');
+    }
+  }
   // A branch's DAX type (`dax`) and the type a measure of it declares (`decl`) carry over.
   const typed = key => all.some(v => v[key]) ? { [key]: unify(all.map(v => v[key] ?? v.dax ?? v.t)) } : {};
   return { ...x, ...typed('dax'), ...typed('decl') };
-}
-// A number as the wider number type of `types` too, when they are all numbers: the branch an
-// IF keeps of a fixed decimal and a decimal number is a decimal number.
-const wider = (t, types) => {
-  const ts = types.filter(x => x && x !== 'blank');
-  return isNum(t) && ts.every(isNum) ? unify([t, ...ts]) : t;
-};
-export function widen(v, types) {
-  const u = wider(v.t, types);
-  return u === v.t ? v : fn('cast', [v, lit(u, 'string')], u, { strict: true, nn: v.nn });
 }
 export const agg = (f, src, row, arg, t, a = []) => ({ k: 'agg', fn: f, src, row, arg, a, t, nn: false });
 export const exists = src => ({ k: 'exists', src, t: 'bool', nn: true });

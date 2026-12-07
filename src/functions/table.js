@@ -403,9 +403,19 @@ function topN(c, args, env) {
   // The count rounded to a whole number (TOPN(2.5, ...) is 3 rows).
   let n = c.scalar(args[0], env);
   if (n.k === 'lit' && typeof n.v === 'number' && !Number.isInteger(n.v)) n = ir.lit(Math.sign(n.v) * Math.round(Math.abs(n.v)), 'int');
-  const src = c.table(args[1], env), row = ir.rowOf(src);
+  let src = c.table(args[1], env);
+  // A column of numbers of either kind (ir.kindOf, `varies`): its kind a column too, to order by next.
+  const shown = src.cols, items = src.items ?? [];
+  const kinds = src.k === 'project' ? items.map((it, i) => (it.expr.kinds && it.expr.varies ? i : -1)).filter(i => i >= 0) : [];
+  if (kinds.length) src = ir.project(src.src, src.row, [...items, ...kinds.map(i => ({ name: `\u0000kind${i}`, expr: items[i].expr.kinds, t: 'int' }))], src.keep);
+  const row = ir.rowOf(src), first = shown.length - items.length;
+  const at = new Map(kinds.map((i, j) => [first + i, shown.length + j]));
   const inner = c.iter(env, row), order = [];
-  for (let i = 2; i < args.length; i += 2) order.push({ expr: c.scalar(args[i], inner), desc: isDesc(args[i + 1], true) });
+  for (let i = 2; i < args.length; i += 2) {
+    const expr = c.scalar(args[i], inner), desc = isDesc(args[i + 1], true);
+    order.push({ expr, desc });
+    if (expr.k === 'col' && expr.row === row && at.has(expr.ref)) order.push({ expr: ir.col(row, at.get(expr.ref)), desc });
+  }
   // No order: N of its rows, any (here those first by every column, so N and no ties).
   if (!order.length) src.cols.forEach((_, i) => order.push({ expr: ir.col(row, i), desc: false }));
   // Ordered by a text column read cut (trailingSpaces): Power BI's page-size error where a cut
@@ -417,7 +427,10 @@ function topN(c, args, env) {
     const rows = ir.agg('countrows', src, r2, null, 'int');
     n = ir.kase([[ir.op('and', ir.op('eq', anyCut, ir.lit(1)), ir.op('gt', rows, ir.lit(1))), c.pageError()]], n, n.t);
   }
-  return { k: 'topn', src, row, n, order, cols: src.cols, base: src.base };
+  const top = { k: 'topn', src, row, n, order, cols: src.cols, base: src.base };
+  if (!kinds.length) return top;
+  const r = ir.rowOf(top);
+  return ir.project(top, r, shown.map((_, i) => ir.itemOf(r, i)));
 }
 
 // expression, [order], expression, [order] ... from argument `from` on, the order ASC or DESC

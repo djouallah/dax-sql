@@ -157,7 +157,15 @@ function minMax(fn) {
       // A number and a date, neither blank: the number, the date its serial (patterns
       // blind20261205-0004: MAX(a sum, a date) is 44788 where the date wins); a blank and a date: the date.
       const date = x => x.t === 'datetime' || x.t === 'date';
-      if (!((date(a) && ir.isNum(b.t)) || (ir.isNum(a.t) && date(b)))) return pick;
+      if (!((date(a) && ir.isNum(b.t)) || (ir.isNum(a.t) && date(b)))) {
+        // A decimal number and a whole or fixed decimal one: the value is the one not blank, of
+        // its own kind, where the other is blank (ir.kindOf); a value of either kind (`varies`), as
+        // a column sorted too, where an IF's is of its one type.
+        const ka = ir.kindOf(a), kb = ir.kindOf(b);
+        if (ka == null || kb == null || t !== 'double' || (ka.k === 'lit' && kb.k === 'lit' && ka.v === kb.v)) return pick;
+        const blank = x => ir.fn('isblank', [x], 'bool', { nn: true });
+        return { ...pick, kinds: ir.kase([[blank(a), kb], [blank(b), ka]], ir.kindOf({ t }), 'int'), varies: true };
+      }
       const n = x => (date(x) ? ir.fn('date_serial', [x], 'double') : x);
       const na = n(a), nb = n(b);
       const both = ir.op('and', ir.op('not', ir.fn('isblank', [a], 'bool', { nn: true })), ir.op('not', ir.fn('isblank', [b], 'bool', { nn: true })));

@@ -9,7 +9,7 @@
 //   - an answer of this commit's differs between its legs: plain, orphans known, rows in any order
 //     where the SQL sets none (determinism.mjs);
 //   - at SF1, a query that ran at stable fails or times out now, takes more than twice as long and
-//     1 s more, or is missing;
+//     1 s more, or is missing (a query Power BI rejects, refused by the compiler now, is answered);
 //   - the public surface changed, unless the run was told the change is meant (ACCEPT_CONTRACT).
 //
 //   RESULTS='{...}' ACCEPT_CONTRACT=false node conformance/tools/stable-answer.mjs <suite dir> <scale dir> <contract dir>
@@ -65,7 +65,9 @@ for (const facts of ['plain', 'orphans']) {
   const now = read(join(scaleDir, 'scale-this.json')), base = read(join(scaleDir, 'scale-stable.json'));
   if (!now || !base || needs.scale?.result !== 'success') { out.push(`| scale | ${needs.scale?.result ?? 'missing'}: no SF1 results |`); fail.push('scale'); }
   else {
-    const bad = r => !!(r.error || r.compileError);
+    // A query Power BI rejects (expect: error) refused by the compiler: that is its answer, no regression.
+    const rejects = id => { const f = join('conformance/queries/tpcds', `${id}.dax`); return existsSync(f) && /^\/\/ expect: error\b/m.test(readFileSync(f, 'utf8')); };
+    const bad = r => !!(r.error || (r.compileError && !rejects(r.id)));
     const sound = new Map(base.filter(r => !bad(r)).map(r => [r.id, r.ms]));
     const byId = new Map(now.map(r => [r.id, r]));
     const lost = [...sound].flatMap(([id, ms]) => {

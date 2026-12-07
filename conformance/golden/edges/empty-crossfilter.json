@@ -1,0 +1,154 @@
+{
+ "empty-crossfilter-countrows": {
+  "hash": "599d67719da2c6074815423dbc77ddc0ea381b92",
+  "columns": [
+   "[none]",
+   "[absent]",
+   "[sales]",
+   "[all]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    null,
+    24
+   ]
+  ]
+ },
+ "empty-crossfilter-measure-filter": {
+  "hash": "5331c97f1f7eec4461d3c3771c91c302a692a097",
+  "columns": [
+   "[n]",
+   "[s]"
+  ],
+  "rows": [
+   [
+    null,
+    null
+   ]
+  ]
+ },
+ "empty-crossfilter-rankx": {
+  "hash": "85740f1a738f73c96eeeb947014308e100dfe513",
+  "columns": [
+   "Customer[Segment]",
+   "[r]",
+   "[c]"
+  ],
+  "rows": [
+   [
+    null,
+    1,
+    null
+   ],
+   [
+    "",
+    1,
+    null
+   ],
+   [
+    "Retail",
+    1,
+    null
+   ],
+   [
+    "Wholesale",
+    1,
+    null
+   ],
+   [
+    "Online",
+    1,
+    null
+   ]
+  ]
+ },
+ "empty-crossfilter-some-products": {
+  "hash": "537eab6150990f1921ed53a3ea5fe5d0d6d90668",
+  "columns": [
+   "Customer[Segment]",
+   "[m0]",
+   "[c]"
+  ],
+  "rows": [
+   [
+    null,
+    1,
+    1
+   ],
+   [
+    "",
+    1,
+    1
+   ],
+   [
+    "Retail",
+    1,
+    9
+   ],
+   [
+    "Wholesale",
+    1,
+    3
+   ],
+   [
+    "Online",
+    1,
+    6
+   ]
+  ]
+ },
+ "empty-crossfilter-summarizecolumns-constant": {
+  "hash": "11e9653237c9b5c5eb703753a8275787f8ab938b",
+  "columns": [
+   "Customer[Segment]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    null,
+    1
+   ],
+   [
+    "",
+    1
+   ],
+   [
+    "Retail",
+    1
+   ],
+   [
+    "Wholesale",
+    1
+   ],
+   [
+    "Online",
+    1
+   ]
+  ]
+ },
+ "empty-crossfilter-summarizecolumns-count": {
+  "hash": "88f061801a330c9be1598a723cde5be73054634f",
+  "columns": [
+   "Customer[Segment]",
+   "[m0]",
+   "[m1]"
+  ],
+  "rows": []
+ },
+ "empty-crossfilter-values": {
+  "hash": "e8d3b6593cfe0d60933ebd497d28a0ccce471f98",
+  "columns": [
+   "Customer[Segment]"
+  ],
+  "rows": []
+ },
+ "empty-crossfilter-values-no-value": {
+  "hash": "c050f68e97f7d457683171d821dfc57111a8a542",
+  "columns": [
+   "Customer[Segment]"
+  ],
+  "rows": []
+ }
+}

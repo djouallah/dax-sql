@@ -80,6 +80,17 @@
    ]
   ]
  },
+ "variant-text-maxx-compare-big": {
+  "hash": "209c30677a3f6ec9ab7d8600c2446f8173bd8067",
+  "columns": [
+   "[b]"
+  ],
+  "rows": [
+   [
+    true
+   ]
+  ]
+ },
  "variant-text-maxx-compare-bool": {
   "hash": "db8f6ef19f2bbb8a3ca6ae4e6b22187485593693",
   "columns": [
@@ -186,10 +197,32 @@
    ]
   ]
  },
+ "variant-text-maxx-compare-divide": {
+  "hash": "072684dce06eb22e1b45da36b526777dadf30e74",
+  "columns": [
+   "[d]"
+  ],
+  "rows": [
+   [
+    true
+   ]
+  ]
+ },
  "variant-text-maxx-compare-double": {
   "hash": "59489a02349f490317a421488890558736638f94",
   "columns": [
    "[d]"
+  ],
+  "rows": [
+   [
+    true
+   ]
+  ]
+ },
+ "variant-text-maxx-compare-double-column": {
+  "hash": "925278074a022b8364911777fa3a087c2eb0c0f6",
+  "columns": [
+   "[c]"
   ],
   "rows": [
    [
@@ -251,6 +284,28 @@
    ]
   ]
  },
+ "variant-text-maxx-compare-negative-decimal": {
+  "hash": "4ce31a07423dd2314087038bf67fa49470fbf7ae",
+  "columns": [
+   "[a]"
+  ],
+  "rows": [
+   [
+    true
+   ]
+  ]
+ },
+ "variant-text-maxx-compare-sqrt": {
+  "hash": "0561741ac573bc1d5930deda59a6442133646fa3",
+  "columns": [
+   "[s]"
+  ],
+  "rows": [
+   [
+    true
+   ]
+  ]
+ },
  "variant-text-maxx-compare-text": {
   "hash": "e977622f3f981457011334f6bb226da0fceac865",
   "columns": [
@@ -269,6 +324,14 @@
  "variant-text-maxx-inline-compare": {
   "hash": "4bf9f469c6f21d466b72333296b14bc99f79bf44",
   "error": "Query (2, 185) DAX comparison operations do not support comparing values of type Text with values of type Number. Consider using the VALUE or FORMAT function to convert one of the values."
+ },
+ "variant-text-maxx-inline-compare-neg": {
+  "hash": "516d506b8193c228e075566c2af0e6a8d6b57bb5",
+  "error": "Query (2, 21) DAX comparison operations do not support comparing values of type Text with values of type Number. Consider using the VALUE or FORMAT function to convert one of the values."
+ },
+ "variant-text-maxx-inline-compare-pos": {
+  "hash": "2ff3af55821608935323f97b172b7a4e471b090e",
+  "error": "Query (2, 21) DAX comparison operations do not support comparing values of type Text with values of type Number. Consider using the VALUE or FORMAT function to convert one of the values."
  },
  "variant-text-sumx": {
   "hash": "4ab52ea9607e7d114ccde3909ef823967bbfc1fe",

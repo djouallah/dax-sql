@@ -1,4 +1,94 @@
 {
+ "topn-blank-mixed-asc": {
+  "hash": "1d44517f362bd562e4084cf63236a532ed647616",
+  "columns": [
+   "Product[Color]",
+   "[m]"
+  ],
+  "rows": [
+   [
+    null,
+    5.0
+   ]
+  ]
+ },
+ "topn-blank-mixed-currency": {
+  "hash": "40662b124e5c38ff68f7748b9f299ffb616624f3",
+  "columns": [
+   "Product[Color]",
+   "[m]"
+  ],
+  "rows": [
+   [
+    null,
+    5.0
+   ]
+  ]
+ },
+ "topn-blank-mixed-desc": {
+  "hash": "70da31c8b451e7856b8bc4b2b06f5bfd66071a94",
+  "columns": [
+   "Product[Color]",
+   "[m]"
+  ],
+  "rows": [
+   [
+    null,
+    5.0
+   ]
+  ]
+ },
+ "topn-blank-mixed-max": {
+  "hash": "dc105b7d0f25bd791bfe19a0c61be82e7385cc65",
+  "columns": [
+   "Product[Color]",
+   "[m]"
+  ],
+  "rows": [
+   [
+    "Blue",
+    5.0
+   ],
+   [
+    null,
+    5.0
+   ],
+   [
+    "Black",
+    5.0
+   ]
+  ]
+ },
+ "topn-blank-mixed-order-by": {
+  "hash": "c4bb447c8fd774aa06fd9f04e53ede9b39f54374",
+  "columns": [
+   "Product[Color]",
+   "[m]",
+   "[e]"
+  ],
+  "rows": [
+   [
+    null,
+    5.0,
+    true
+   ],
+   [
+    "Black",
+    5.0,
+    true
+   ],
+   [
+    "Blue",
+    5.0,
+    true
+   ],
+   [
+    "Red",
+    5.0,
+    true
+   ]
+  ]
+ },
  "topn-blank-number-asc": {
   "hash": "e58ff91181b8332547be9b9f902c2f8ff2354752",
   "columns": [

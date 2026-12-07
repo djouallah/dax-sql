@@ -1,0 +1,69 @@
+{
+ "all-taken-constant": {
+  "hash": "da13cf12fe7df3445b779202d044b439187164f3",
+  "columns": [
+   "Customer[Customer]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    285.7143
+   ],
+   [
+    "Bob",
+    264.2857
+   ]
+  ]
+ },
+ "all-taken-ratio": {
+  "hash": "155e48cb4a9b532fde20e6bae4ce67df791e9fad",
+  "columns": [
+   "Customer[Customer]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    285.7143
+   ],
+   [
+    "Bob",
+    264.2857
+   ]
+  ]
+ },
+ "split-constant": {
+  "hash": "b7384836d3f82c4db24a3c7f1184f0e07c8dab4d",
+  "columns": [
+   "Customer[Customer]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    285.7143
+   ],
+   [
+    "Bob",
+    264.2857
+   ],
+   [
+    "Dan",
+    0.07142857142857142
+   ],
+   [
+    "Erin",
+    0.07142857142857142
+   ],
+   [
+    "Chloe",
+    322.8571
+   ],
+   [
+    null,
+    0.07142857142857142
+   ]
+  ]
+ }
+}

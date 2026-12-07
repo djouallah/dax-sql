@@ -91,6 +91,61 @@
    ]
   ]
  },
+ "one-state-constant": {
+  "hash": "b4760f0d79f9df12980d96e42f851576041a66d5",
+  "columns": [
+   "store[s_state]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "GA",
+    8500.07142857143
+   ]
+  ]
+ },
+ "split-constant": {
+  "hash": "733a1d67d826f9eabdaa7b8ee960fd2ddd5f51e8",
+  "columns": [
+   "store[s_state]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "GA",
+    8500.07142857143
+   ],
+   [
+    "TX",
+    0.07142857142857142
+   ],
+   [
+    "TN",
+    11560.252857142857
+   ]
+  ]
+ },
+ "split-ratio": {
+  "hash": "097498f3d848a6a1a56d1d0816abbc3e3244a769",
+  "columns": [
+   "store[s_state]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "GA",
+    8500.07142857143
+   ],
+   [
+    "TN",
+    11560.252857142857
+   ],
+   [
+    "TX",
+    0.006986823803903681
+   ]
+  ]
+ },
  "unformatted-both": {
   "hash": "3161d5d7339edef4433691fb623e824ea8c06e81",
   "columns": [

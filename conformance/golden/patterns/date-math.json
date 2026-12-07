@@ -1,0 +1,112 @@
+{
+ "date-math-abs-sign": {
+  "hash": "1c2d76b703c912a1b901ece94e8d4d1114c1fe42",
+  "columns": [
+   "[a]",
+   "[s]",
+   "[e]",
+   "[o]"
+  ],
+  "rows": [
+   [
+    43831.0,
+    1,
+    43832.0,
+    43831.0
+   ]
+  ]
+ },
+ "date-math-measure": {
+  "hash": "288b7b5db1f3550702b136ef5b7ed9541b052110",
+  "columns": [
+   "Customer[Gender]",
+   "[r]",
+   "[p]",
+   "[t]"
+  ],
+  "rows": [
+   [
+    "M",
+    44695.0,
+    true,
+    44695.0
+   ],
+   [
+    "F",
+    44734.0,
+    true,
+    44734.0
+   ],
+   [
+    null,
+    null,
+    false,
+    null
+   ]
+  ]
+ },
+ "date-math-multiple": {
+  "hash": "77548a702083600111f017308c3de8643eb4bf98",
+  "columns": [
+   "[m]",
+   "[c]",
+   "[f]"
+  ],
+  "rows": [
+   [
+    43832,
+    43832,
+    43827
+   ]
+  ]
+ },
+ "date-math-round": {
+  "hash": "2f09d5a4e87c5bbc808e386c711970c8f969191d",
+  "columns": [
+   "[d1]",
+   "[d0]",
+   "[dm]",
+   "[dt]"
+  ],
+  "rows": [
+   [
+    43831.0,
+    43832.0,
+    43830.0,
+    43831.75
+   ]
+  ]
+ },
+ "date-math-roundupdown": {
+  "hash": "a8eb2ab902e4e54aa9a66c2329c52195482dd7d3",
+  "columns": [
+   "[u]",
+   "[d]",
+   "[u1]"
+  ],
+  "rows": [
+   [
+    43832.0,
+    43831.0,
+    43831.0
+   ]
+  ]
+ },
+ "date-math-trunc": {
+  "hash": "cb764317ef114e4c4fa76d04b6e967d779412fea",
+  "columns": [
+   "[t]",
+   "[t1]",
+   "[i]",
+   "[td]"
+  ],
+  "rows": [
+   [
+    43831.0,
+    43831.7,
+    43831,
+    43831.0
+   ]
+  ]
+ }
+}

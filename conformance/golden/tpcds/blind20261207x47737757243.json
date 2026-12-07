@@ -409,8 +409,8 @@
   ]
  },
  "blind20261207x47737757243-0012": {
-  "hash": "92c52dc76a987bfbfb3dfd32bae7f84a2d3bb6d5",
-  "error": "Query (2, 109) Function GENERATE does not allow two columns with the same name '<oii>item</oii>'[<oii>i_color</oii>]."
+  "hash": "06e50a48aa5b101b2dad428f53e1bc9970e304c0",
+  "error": "Query (3, 109) Function GENERATE does not allow two columns with the same name '<oii>item</oii>'[<oii>i_color</oii>]."
  },
  "blind20261207x47737757243-0018": {
   "hash": "1fadeb62481e1da44639db4581d4776caa890fa3",

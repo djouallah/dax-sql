@@ -3,10 +3,11 @@
 //
 //   σ_{EXISTS(σ x₁ ≡ a₁ ∧ … ∧ xₙ ≡ aₙ ∧ q (R))}(S)  →  S ⋈ δ(π_{a₁…aₙ} σ_q R) on x₁ ≡ a₁ ∧ … ∧ xₙ ≡ aₙ
 //
-// for n ≥ 2 (a row matched by its identity: the TREATAS of a table's columns), or n = 1 when q
-// reads the rows around S, x the rows' columns (S's), a of R's alone, q reading none of S's (a column of the rows around S,
-// it may: the join is then over the values of those rows). The distinct rows of R's values keep
-// each row of S once. Unnested by an engine, the EXISTS is a semi join of S's rows for each value
+// for n ≥ 2 (a row matched by its identity: the TREATAS of a table's columns), or n = 1 for a
+// model table's rows matched on its key by a q that reads the rows around (below), x the rows'
+// columns (S's), a of R's alone, q reading none of S's (a column of the rows around S, it may:
+// the join is then over the values of those rows). The distinct rows of R's values keep each row
+// of S once. Unnested by an engine, the EXISTS is a semi join of S's rows for each value
 // of the rows around them, every one of S's rows crossed with those values first: on rows that a
 // TREATAS of many columns matches (the SQL front end's AGG over a join), a product of millions.
 import * as P from '../plan.js';
@@ -24,9 +25,12 @@ export function semijoins(root) {
     r = mapScalars(mapKids(r, R), S);
     if (r.k !== 'select') return r;
     let src = r.src;
-    const keep = [];
-    for (const c of conjuncts(r.pred)) {
-      const j = semi(src, c);
+    const keep = [], all = conjuncts(r.pred);
+    // Another condition that reads the rows around: S is crossed with their values anyway (semi).
+    const mine = new Set(src.cols), reads = e => e.k !== 'exists' && [...refsOf(e)].some(col => !mine.has(col));
+    const alone = !all.some(reads);
+    for (const c of all) {
+      const j = semi(src, c, alone);
       if (j) src = j; else keep.push(c);
     }
     if (src === r.src) return r;
@@ -37,7 +41,7 @@ export function semijoins(root) {
 }
 
 // S ⋈ δ(π_a σ_q R) for the condition c of S's rows, or null when c is not of that kind.
-function semi(src, c) {
+function semi(src, c, alone) {
   if (c.k !== 'exists' || c.rel.k !== 'select') return null;
   const mine = new Set(src.cols), R = c.rel.src, theirs = new Set(R.cols);
   if ([...free(R)].some(col => mine.has(col))) return null;
@@ -51,14 +55,21 @@ function semi(src, c) {
     else rest.push(e);
   }
   // One column DuckDB matches as it is (a mark join on it), unless the EXISTS reads the rows
-  // around S too: it then crosses S's rows with their values first (a dimension's rows in a
-  // SUMMARIZE cluster: DISTINCTCOUNT of customer_demographics for each brand and state, 1.9
-  // million rows by 36 thousand groups at SF1; tpcds blind20261206x47653105119-0040). Several
-  // (a row's identity: TREATAS of a table's columns), it crosses them with those values anyway.
+  // around S too: it then crosses S's rows with their values first. For a model table's rows
+  // matched on its key, and nothing else of S reading those rows, that is the table by the groups
+  // (a dimension's rows in a SUMMARIZE cluster: DISTINCTCOUNT of customer_demographics for each
+  // brand and state, 1.9 million rows by 36 thousand groups at SF1; tpcds
+  // blind20261206x47653105119-0040, over 300 s). Not a date table: a calendar's thousands of rows
+  // crossed are few, and DuckDB plans the join worse (fuzz3-0112, PARALLELPERIOD's dates by city
+  // and color: 19 s, over 120 s as a join). Not where another condition on S reads the rows
+  // around (store by city there): DuckDB pairs them already. Not rows that are no table's (the
+  // INTERSECT of two facts' keys by year, adv-r2-basket-items-in-both-channels: 0.6 s, over 120 s
+  // as a join). Several columns (a row's identity: TREATAS of a table's columns), it
+  // crosses them with those values anyway.
   const inner = rest.length ? P.select(R, P.and(rest)) : R;
   const around = [...free(inner)];
   if (around.some(col => mine.has(col))) return null;
-  if (!keys.length || keys.length < 2 && !around.length) return null;
+  if (!keys.length || keys.length < 2 && !(around.length && alone && src.k === 'scan' && keys[0].x.col.lineage === src.table.key && src.table.dataCategory !== 'Time')) return null;
   const vals = P.distinct(P.project(inner, keys.map((k, i) => ({ name: `${k.x.col.name}_${i}`, expr: k.a, t: k.x.col.t }))));
   const j = P.join('inner', src, vals, P.and(keys.map((k, i) => k.m(P.ref(k.x.col), P.ref(vals.cols[i])))));
   return P.projectAs(j, src.cols.map(col => ({ col, expr: P.ref(col) })));

@@ -1,0 +1,2 @@
+// note: SUMMARIZECOLUMNS with the filter that leaves no product as its own filter argument, by segment, a constant
+EVALUATE SUMMARIZECOLUMNS('Customer'[Segment], FILTER(VALUES('Product'[Product]), FALSE()), "m0", 1)

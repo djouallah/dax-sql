@@ -1,0 +1,2 @@
+// note: TOPN(3) by -0086's IF(ISINSCOPE(..)) alone
+EVALUATE TOPN(3, ADDCOLUMNS(VALUES('Product'[Color]), "m0", IF(ISINSCOPE('Category'[Category]), [Line Value], [Red Sales])), [m0], DESC, 'Product'[Color], ASC)

@@ -582,7 +582,11 @@ export class Compiler {
         if (o === 'and' && l.k === 'lit' && l.v === false) return ir.FALSE;
         if (o === 'or' && l.k === 'lit' && l.v === true) return ir.TRUE;
         const r = this.scalar(ast.r, env);
-        if (COMPARE.has(o) && (l.calculationItem || r.calculationItem || l.t === 'variant' || r.t === 'variant'))
+        // A MAXX or MINX of a text is a value of either kind: compared with a number as one (a text
+        // above every number); written in the query, not with a number that is no whole one or
+        // decimal (Power BI: MAXX(…) > 1E300 is its comparison error, [measure of it] > 1E300 true).
+        const open = (x, y) => x.dax === 'variant' || (x.decl === 'variant' && y.t !== 'double');
+        if (COMPARE.has(o) && ([l, r].some(x => x.calculationItem || x.t === 'variant') || open(l, r) || open(r, l)))
           return ir.compareVariant(o, l, r);
         if ((o === 'mul' || o === 'div') && (l.branchArithmetic || r.branchArithmetic)) return ir.branchArithmetic(o, l, r);
         const date = t => t === 'date' || t === 'datetime';

@@ -379,7 +379,7 @@ function op(x, pred) {
 
 // DAX compares a blank as the other side's default (0, "", FALSE); a comparison is never blank.
 // The kinds of value DAX does not compare a text with (Power BI's names for them).
-const KIND = { string: 'Text', int: 'Integer', double: 'Number', decimal: 'Currency', datetime: 'Date', date: 'Date' };
+const KIND = { string: 'Text', int: 'Integer', double: 'Number', decimal: 'Currency', datetime: 'Date', date: 'Date', bool: 'True/False' };
 // Two texts as Power BI compares them: without regard to case, with regard to accents, ß as ss
 // and æ as ae, a hyphen or an apostrophe left out but after the same text without it (Power BI:
 // "Ünïcorn" = "ünïcorn", "ß" = "ss", "æ" = "ae", "é" <> "e", "a-b" > "ab": adv-ty-text-compare-collation,

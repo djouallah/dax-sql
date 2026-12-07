@@ -1,0 +1,2 @@
+// note: a filter that leaves one product, bought by one customer: SUMMARIZECOLUMNS of Customer by segment with a constant, across Sales' two-way relationship (does it list the segments that did not buy it?)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Customer'[Segment], "m0", 1, "c", COUNTROWS('Customer')), 'Product'[ProductKey] = 14)

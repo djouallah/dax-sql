@@ -1,0 +1,2 @@
+// note: TOPN(3) by ABS of MAX of -0086's DIVIDE and [Red Sales]
+EVALUATE TOPN(3, ADDCOLUMNS(VALUES('Product'[Color]), "m0", ABS(MAX(DIVIDE([Line Value], CALCULATE([Return Rate], ALL('Customer'[Customer]))), [Red Sales]))), [m0], DESC, 'Product'[Color], ASC)

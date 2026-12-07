@@ -1,0 +1,2 @@
+// note: VALUES of segment under a filter that leaves one product, bought by one customer
+EVALUATE CALCULATETABLE(VALUES('Customer'[Segment]), 'Product'[ProductKey] = 14)

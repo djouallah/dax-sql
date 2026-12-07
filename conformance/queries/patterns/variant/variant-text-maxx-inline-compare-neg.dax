@@ -1,2 +1,3 @@
+// expect: error
 // note: MAXX of a text written in the query, compared with -1E300 alone (beside two other comparisons it was Power BI's error) and with 1E300
 EVALUATE ROW("neg", MAXX(VALUES('Subcategory'[Subcategory]), 'Subcategory'[Subcategory]) > -1E300)

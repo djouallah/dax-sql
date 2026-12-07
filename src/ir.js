@@ -134,10 +134,15 @@ export function compareVariant(o, a, b) {
   const cmp = (l, r) => compareVariant(o, l, r);
   if (a.k === 'case' && a.t === 'variant') return kase(a.w.map(([c, v]) => [c, cmp(v, b)]), cmp(a.e, b));
   if (b.k === 'case' && b.t === 'variant') return kase(b.w.map(([c, v]) => [c, cmp(a, v)]), cmp(a, b.e));
+  // A text is above every number and date, a logical above every text (Power BI: a MAXX of a
+  // text > 100 and > a date, < TRUE() and < FALSE(): patterns variant-text-maxx-compare probes).
   const textLeft = a.t === 'string';
-  if ((textLeft && isNum(b.t)) || (b.t === 'string' && isNum(a.t))) {
+  const under = t => isNum(t) || t === 'date' || t === 'datetime';
+  const other = textLeft ? b.t : a.t;
+  if ((textLeft || b.t === 'string') && (under(other) || other === 'bool')) {
     const text = textLeft ? a : b;
-    const ordered = lit(o === 'ne' || (textLeft ? o === 'gt' || o === 'ge' : o === 'lt' || o === 'le'));
+    const above = (textLeft === under(other)) ? o === 'gt' || o === 'ge' : o === 'lt' || o === 'le';
+    const ordered = lit(o === 'ne' || above);
     return text.nn ? ordered : kase([[fn('isblank', [text], 'bool'), textLeft ? op(o, BLANK, b) : op(o, a, BLANK)]], ordered);
   }
   return op(o, a, b);

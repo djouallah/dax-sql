@@ -1,0 +1,2 @@
+// note: TOPN(3) by [Red Sales], the same on every color (blind20261207x47737757243-0086: its TOPN left the blank color out of a tie)
+EVALUATE TOPN(3, ADDCOLUMNS(VALUES('Product'[Color]), "m0", [Red Sales]), [m0], DESC, 'Product'[Color], ASC)

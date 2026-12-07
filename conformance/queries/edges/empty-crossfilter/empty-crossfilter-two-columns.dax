@@ -1,0 +1,2 @@
+// note: SUMMARIZECOLUMNS by segment and by customer under the filter that leaves no product, a constant
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Customer'[Segment], 'Customer'[Customer], "m0", 1), FILTER(VALUES('Product'[Product]), FALSE()))

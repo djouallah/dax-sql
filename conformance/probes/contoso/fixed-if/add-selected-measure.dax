@@ -1,0 +1,2 @@
+// note: IF on SELECTEDVALUE, of a fixed-decimal measure or a decimal-number one, divided by 7 (ADDCOLUMNS)
+EVALUATE ADDCOLUMNS(VALUES('Customer'[Customer]), "x", DIVIDE(IF(NOT ISBLANK(SELECTEDVALUE('Customer'[Customer])), [Sales Amount], [Return Rate]), 7))

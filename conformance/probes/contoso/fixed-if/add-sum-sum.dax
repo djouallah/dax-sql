@@ -1,0 +1,2 @@
+// note: IF on a sum, of a fixed-decimal SUM or a decimal-number measure, divided by 7 (ADDCOLUMNS)
+EVALUATE ADDCOLUMNS(VALUES('Customer'[Customer]), "x", DIVIDE(IF(SUM('Sales'[Qty]) > 0, SUM('Sales'[Amount]), [Return Rate]), 7))

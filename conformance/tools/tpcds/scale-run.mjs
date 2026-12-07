@@ -104,8 +104,9 @@ for (const q of queries) {
   const r = { id: `${q.family}/${q.id}` };
   results.push(r);
   // A query of several EVALUATEs: each statement run, their times added, their rows one after another.
+  // A SELECT (the SQL front end) is one statement, compiled as one (as the adapter does).
   let sqls;
-  try { sqls = compiler(q.roles).compileAll(q.dax).map(s => s.sql); } catch (err) { r.compileError = `${err.code ? `${err.code}: ` : ''}${err.message.split('\n')[0]}`; continue; }
+  try { const c = compiler(q.roles); sqls = (c.isSql(q.dax) ? [c.compile(q.dax)] : c.compileAll(q.dax)).map(s => s.sql); } catch (err) { r.compileError = `${err.code ? `${err.code}: ` : ''}${err.message.split('\n')[0]}`; continue; }
   let a = null;
   for (const one of sqls) {
     const b = await run(one);

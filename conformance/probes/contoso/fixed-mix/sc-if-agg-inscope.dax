@@ -1,0 +1,2 @@
+// note: IF on ISINSCOPE (false) of a fixed-decimal MAX or a DISTINCTCOUNT, / 7
+EVALUATE SUMMARIZECOLUMNS('Customer'[Customer], "x", IF(ISINSCOPE('Product'[Name]), MAX('Sales'[Amount]), DISTINCTCOUNT('Sales'[Qty])) / 7)

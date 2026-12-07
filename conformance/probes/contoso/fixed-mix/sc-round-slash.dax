@@ -1,0 +1,2 @@
+// note: ROUND of a fixed-decimal measure, / 7
+EVALUATE SUMMARIZECOLUMNS('Customer'[Customer], "x", ROUND([Sales Amount], 2) / 7)

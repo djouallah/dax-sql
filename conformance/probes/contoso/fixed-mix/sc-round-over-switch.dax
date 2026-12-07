@@ -1,0 +1,2 @@
+// note: ROUND of a fixed-decimal measure over a SWITCH of a fixed decimal, a decimal-number measure or an AVERAGE
+EVALUATE SUMMARIZECOLUMNS('Customer'[Customer], "x", DIVIDE(ROUND([Sales Amount], 2), SWITCH(TRUE(), SUM('Sales'[Qty]) > 10, [Sales Amount] * 3, [Sales Amount] < 100, [Return Rate], AVERAGE('Sales'[Qty]))))

@@ -1,0 +1,2 @@
+// note: a fixed-decimal SUM, no transition, over CALCULATE of a decimal-number measure
+EVALUATE ADDCOLUMNS(VALUES('Customer'[Customer]), "x", DIVIDE(SUM('Sales'[Amount]), CALCULATE([Return Rate])))

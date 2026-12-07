@@ -1,0 +1,2 @@
+// note: IF on ISINSCOPE (false) of a fixed-decimal MAX or a DISTINCTCOUNT, over a rounded AVERAGE
+EVALUATE SUMMARIZECOLUMNS('Customer'[Customer], "x", DIVIDE(IF(ISINSCOPE('Product'[Name]), MAX('Sales'[Amount]), DISTINCTCOUNT('Sales'[Qty])), ROUND(AVERAGE('Sales'[Qty]), 1) + 0.05))

@@ -1,0 +1,2 @@
+// note: ROUND of a fixed-decimal measure over a fixed-decimal one
+EVALUATE SUMMARIZECOLUMNS('Customer'[Customer], "x", DIVIDE(ROUND([Sales Amount], 2), [Sales Amount] * 3))

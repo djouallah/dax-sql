@@ -16,6 +16,35 @@
    ]
   ]
  },
+ "empty-crossfilter-filter-arg": {
+  "hash": "3ca3c2cc734ce1e5f4f6cee487861bbe5fa9b8f5",
+  "columns": [
+   "Customer[Segment]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    null,
+    1
+   ],
+   [
+    "",
+    1
+   ],
+   [
+    "Retail",
+    1
+   ],
+   [
+    "Wholesale",
+    1
+   ],
+   [
+    "Online",
+    1
+   ]
+  ]
+ },
  "empty-crossfilter-measure-filter": {
   "hash": "5331c97f1f7eec4461d3c3771c91c302a692a097",
   "columns": [
@@ -26,6 +55,52 @@
    [
     null,
     null
+   ]
+  ]
+ },
+ "empty-crossfilter-one-product": {
+  "hash": "cc66b98d52715db987d7434dd9ee17a5f83484ed",
+  "columns": [
+   "Customer[Segment]",
+   "[m0]",
+   "[c]"
+  ],
+  "rows": [
+   [
+    null,
+    1,
+    null
+   ],
+   [
+    "",
+    1,
+    null
+   ],
+   [
+    "Retail",
+    1,
+    null
+   ],
+   [
+    "Wholesale",
+    1,
+    1
+   ],
+   [
+    "Online",
+    1,
+    null
+   ]
+  ]
+ },
+ "empty-crossfilter-one-product-values": {
+  "hash": "d0ac4dfe163aa8d4230c978b880bfc7b1b570573",
+  "columns": [
+   "Customer[Segment]"
+  ],
+  "rows": [
+   [
+    "Wholesale"
    ]
   ]
  },
@@ -136,6 +211,141 @@
    "[m1]"
   ],
   "rows": []
+ },
+ "empty-crossfilter-two-columns": {
+  "hash": "59fcf817092d76cb61c14af30929ad3cbbb44c95",
+  "columns": [
+   "Customer[Segment]",
+   "Customer[Customer]",
+   "[m0]"
+  ],
+  "rows": [
+   [
+    null,
+    "Nguyễn Văn An",
+    1
+   ],
+   [
+    "",
+    "Ōsaka Trading",
+    1
+   ],
+   [
+    "Retail",
+    null,
+    1
+   ],
+   [
+    "Retail",
+    "Customer 20",
+    1
+   ],
+   [
+    "Retail",
+    "Customer 19",
+    1
+   ],
+   [
+    "Retail",
+    "Customer 18",
+    1
+   ],
+   [
+    "Retail",
+    "Customer 16",
+    1
+   ],
+   [
+    "Retail",
+    "12345",
+    1
+   ],
+   [
+    "Retail",
+    "The \"Best\" Co",
+    1
+   ],
+   [
+    "Retail",
+    "Zoë Ångström",
+    1
+   ],
+   [
+    "Retail",
+    "Łukasz Żółć",
+    1
+   ],
+   [
+    "Retail",
+    "Chloé Dubois",
+    1
+   ],
+   [
+    "Wholesale",
+    "",
+    1
+   ],
+   [
+    "Wholesale",
+    "José Núñez",
+    1
+   ],
+   [
+    "Wholesale",
+    "Müller GmbH",
+    1
+   ],
+   [
+    "Wholesale",
+    "Dvořák & Sons",
+    1
+   ],
+   [
+    "Online",
+    "  Padded Name  ",
+    1
+   ],
+   [
+    "Online",
+    "Customer 24",
+    1
+   ],
+   [
+    "Online",
+    "Customer 23",
+    1
+   ],
+   [
+    "Online",
+    "Customer 22",
+    1
+   ],
+   [
+    "Online",
+    "Customer 21",
+    1
+   ],
+   [
+    "Online",
+    "Customer 17",
+    1
+   ],
+   [
+    "Online",
+    "Søren Kierkegaard",
+    1
+   ],
+   [
+    "Online",
+    "Never Bought",
+    1
+   ],
+   [
+    null,
+    null,
+    1
+   ]
+  ]
  },
  "empty-crossfilter-values": {
   "hash": "e8d3b6593cfe0d60933ebd497d28a0ccce471f98",

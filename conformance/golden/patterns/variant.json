@@ -48,16 +48,16 @@
   ]
  },
  "variant-number-maxx-compare-text": {
-  "hash": "f524c0dfe22c04b757fb3d34619b08017e71e769",
-  "error": "Query (2, 19) DAX comparison operations do not support comparing values of type Integer with values of type Text. Consider using the VALUE or FORMAT function to convert one of the values."
+  "hash": "9a682314d03ddc372fbb76e18711c90cb973de14",
+  "error": "Query (3, 19) DAX comparison operations do not support comparing values of type Integer with values of type Text. Consider using the VALUE or FORMAT function to convert one of the values."
  },
  "variant-text-max-compare": {
-  "hash": "c77b2f834535a99c00804e1c63ee98d2e2ab3d50",
-  "error": "Query (2, 20) DAX comparison operations do not support comparing values of type Text with values of type Integer. Consider using the VALUE or FORMAT function to convert one of the values."
+  "hash": "e3ad22ecac279989ab3b9db58bee5a6c68d59520",
+  "error": "Query (3, 20) DAX comparison operations do not support comparing values of type Text with values of type Integer. Consider using the VALUE or FORMAT function to convert one of the values."
  },
  "variant-text-max-compare-bool": {
-  "hash": "b9d5ec8f3813170f002e1fcc50a7c0633d36e2a7",
-  "error": "Query (2, 66) DAX comparison operations do not support comparing values of type Text with values of type True/False. Consider using the VALUE or FORMAT function to convert one of the values."
+  "hash": "312b4a731caf84a34092d050254288a2ab9b6e3a",
+  "error": "Query (3, 66) DAX comparison operations do not support comparing values of type Text with values of type True/False. Consider using the VALUE or FORMAT function to convert one of the values."
  },
  "variant-text-maxx-compare": {
   "hash": "0df02a1e55650544ed64989454bc89efc10759e5",
@@ -322,16 +322,16 @@
   ]
  },
  "variant-text-maxx-inline-compare": {
-  "hash": "4bf9f469c6f21d466b72333296b14bc99f79bf44",
-  "error": "Query (2, 185) DAX comparison operations do not support comparing values of type Text with values of type Number. Consider using the VALUE or FORMAT function to convert one of the values."
+  "hash": "6390d6049af76a3f3f1f692f003379877d7f9b4e",
+  "error": "Query (3, 185) DAX comparison operations do not support comparing values of type Text with values of type Number. Consider using the VALUE or FORMAT function to convert one of the values."
  },
  "variant-text-maxx-inline-compare-neg": {
-  "hash": "516d506b8193c228e075566c2af0e6a8d6b57bb5",
-  "error": "Query (2, 21) DAX comparison operations do not support comparing values of type Text with values of type Number. Consider using the VALUE or FORMAT function to convert one of the values."
+  "hash": "4a62542b795d0c40fb358594e741fec5b83ea69e",
+  "error": "Query (3, 21) DAX comparison operations do not support comparing values of type Text with values of type Number. Consider using the VALUE or FORMAT function to convert one of the values."
  },
  "variant-text-maxx-inline-compare-pos": {
-  "hash": "2ff3af55821608935323f97b172b7a4e471b090e",
-  "error": "Query (2, 21) DAX comparison operations do not support comparing values of type Text with values of type Number. Consider using the VALUE or FORMAT function to convert one of the values."
+  "hash": "b99f4517d044de90d409c7d04ee846d2f6a3cddd",
+  "error": "Query (3, 21) DAX comparison operations do not support comparing values of type Text with values of type Number. Consider using the VALUE or FORMAT function to convert one of the values."
  },
  "variant-text-sumx": {
   "hash": "4ab52ea9607e7d114ccde3909ef823967bbfc1fe",

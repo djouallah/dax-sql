@@ -1,2 +1,2 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 97)
-EVALUATE TOPN(1, SUMMARIZECOLUMNS('Product'[Color], "m0", CALCULATE(VAR v = [Product Sales Rank Skip] RETURN v * 2 + COUNTROWS('Sales'), 'Product'[Brand] = "Fabrikam")), [m0], ASC)
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 97); the rank of ROUND([Sales Amount], 2), not [Product Sales Rank Skip]: Power BI ranked a sum against itself in its last bits (248896.5800000001 ranked 2 of 1)
+EVALUATE TOPN(1, SUMMARIZECOLUMNS('Product'[Color], "m0", CALCULATE(VAR v = IF(HASONEVALUE('Product'[Product]), RANKX(ALLSELECTED('Product'[Product]), ROUND([Sales Amount], 2), , DESC, SKIP)) RETURN v * 2 + COUNTROWS('Sales'), 'Product'[Brand] = "Fabrikam")), [m0], ASC)

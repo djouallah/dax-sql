@@ -1,0 +1,2 @@
+// note: IF on a sum of a fixed-decimal measure or a query measure of the quantity's change on last year, / 7
+DEFINE MEASURE 'Sales'[Q PY] = CALCULATE([Quantity], SAMEPERIODLASTYEAR('Date'[Date])) MEASURE 'Sales'[Q YoY] = DIVIDE([Quantity] - [Q PY], [Q PY]) EVALUATE SUMMARIZECOLUMNS('Customer'[Customer], "x", IF(SUM('Sales'[Qty]) > 0, [Sales Amount], [Q YoY]) / 7)

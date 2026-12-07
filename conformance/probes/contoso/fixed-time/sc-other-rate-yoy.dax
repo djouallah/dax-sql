@@ -1,0 +1,2 @@
+// note: IF on a sum of a fixed-decimal measure or a query measure of [Return Rate]'s change on last year, / 7
+DEFINE MEASURE 'Sales'[RR PY] = CALCULATE([Return Rate], SAMEPERIODLASTYEAR('Date'[Date])) MEASURE 'Sales'[RR YoY] = DIVIDE([Return Rate] - [RR PY], [RR PY]) EVALUATE SUMMARIZECOLUMNS('Customer'[Customer], "x", IF(SUM('Sales'[Qty]) > 0, [Sales Amount], [RR YoY]) / 7)

@@ -1,0 +1,2 @@
+// note: IF on a sum of a fixed-decimal measure or last year's [Return Rate], / 7
+EVALUATE SUMMARIZECOLUMNS('Customer'[Customer], "x", IF(SUM('Sales'[Qty]) > 0, [Sales Amount], CALCULATE([Return Rate], SAMEPERIODLASTYEAR('Date'[Date]))) / 7)

@@ -1,0 +1,2 @@
+// note: IF on a sum of a fixed-decimal measure or a ratio of [Sales PY], / 7
+EVALUATE SUMMARIZECOLUMNS('Customer'[Customer], "x", IF(SUM('Sales'[Qty]) > 0, [Sales Amount], DIVIDE([Sales PY], [Quantity])) / 7)

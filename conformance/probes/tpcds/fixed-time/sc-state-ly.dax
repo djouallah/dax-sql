@@ -1,0 +1,2 @@
+// note: IF on a sum of [Store Revenue] or last year's catalog quantity over 3, by state, / 7
+EVALUATE SUMMARIZECOLUMNS('store'[s_state], "x", IF(SUM('store_sales'[ss_quantity]) > 0, [Store Revenue], [Catalog Sales Same Period LY] / 3) / 7)

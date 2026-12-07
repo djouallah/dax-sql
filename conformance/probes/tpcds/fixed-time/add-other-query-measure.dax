@@ -1,0 +1,2 @@
+// note: fuzz2-0115's IF with a query measure of a quantity ratio, no time, as the other branch, / 7
+DEFINE MEASURE 'catalog_sales'[Q R] = DIVIDE([Catalog Sales Quantity] - 1, [Catalog Sales Quantity]) EVALUATE ADDCOLUMNS(VALUES('date_dim'[d_qoy]), "x", DIVIDE(IF(SUM('store_sales'[ss_quantity]) > 1000, SUM('store_sales'[ss_net_profit]), [Q R]), 7))

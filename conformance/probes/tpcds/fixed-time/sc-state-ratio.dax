@@ -1,0 +1,2 @@
+// note: IF on a sum of [Store Revenue] or a ratio of revenues by state, / 7
+EVALUATE SUMMARIZECOLUMNS('store'[s_state], "x", IF(SUM('store_sales'[ss_quantity]) > 0, [Store Revenue], DIVIDE([Store Revenue], [Catalog Revenue])) / 7)

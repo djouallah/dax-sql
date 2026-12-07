@@ -1,0 +1,2 @@
+// note: a measure that is a text compared with a number under CALCULATE and through a VAR
+EVALUATE ROW("c", CALCULATE([Visual Level Label], ALL('Date')) > 10, "v", VAR x = [Visual Level Label] RETURN x > 10)

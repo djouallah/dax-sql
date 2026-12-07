@@ -1,0 +1,2 @@
+// note: a measure that is a text (a SWITCH of texts), compared with numbers and a date (blind20261207x47744742458-0086, -0003: Power BI compared [Visual Level Label] > 10)
+EVALUATE ROW("gt", [Visual Level Label] > 10, "lt", [Visual Level Label] < 10, "eq", [Visual Level Label] = 10, "ne", [Visual Level Label] <> 10, "big", [Visual Level Label] > 1E300, "d", [Visual Level Label] > DATE(2020, 1, 1))

@@ -1,0 +1,2 @@
+// note: SUMX and MAXX over a measure that is a text
+EVALUATE ROW("s", SUMX(VALUES('Category'[Category]), [Visual Level Label]))

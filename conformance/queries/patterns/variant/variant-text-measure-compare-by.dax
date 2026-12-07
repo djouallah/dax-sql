@@ -1,0 +1,2 @@
+// note: a measure that is a text compared with a number, by the columns that change it
+EVALUATE SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL('Category'[Category], "tc"), "l", [Visual Level Label], "gt", [Visual Level Label] > 1000, "lt", [Visual Level Label] < 1000)

@@ -1,0 +1,2 @@
+// note: a measure that is a text compared with TRUE
+EVALUATE ROW("b", [Visual Level Label] = TRUE(), "lt", [Visual Level Label] < TRUE())

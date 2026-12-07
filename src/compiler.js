@@ -259,6 +259,9 @@ export class Compiler {
     const grouped = iterated.length ? new Set([...(env.grouped ?? []), ...iterated]) : env.grouped;
     let x = this.applyGroups(m, { ...env, ctx, rows: [], cg: null, grouped }, 0);
     if (x.branchArithmetic) x = { ...x, branchArithmetic: false }; // a measure has its declared result type
+    // A measure that is a text compares with a number as a value of either kind (Power BI: patterns
+    // [Visual Level Label] > 10, blind20261207x47744742458-0086; a text written in the query is its error).
+    if (x.t === 'string' && !x.decl && !x.calculationItem) return { ...x, decl: 'variant', dax: 'variant' };
     return x.decl ? { ...x, dax: x.decl } : x;
   }
   measureBody(m, env) {

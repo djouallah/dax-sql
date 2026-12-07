@@ -1,0 +1,185 @@
+{
+ "sc-blank-fixed-plus-number": {
+  "hash": "f6d3c3d82fc10007dfff27929dd149d5badea284",
+  "columns": [
+   "Customer[Customer]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    0.0992063492063492
+   ],
+   [
+    "Bob",
+    0.2261904761904762
+   ],
+   [
+    "Dan",
+    0.03571428571428571
+   ],
+   [
+    "Erin",
+    0.6071428571428571
+   ],
+   [
+    "Chloe",
+    0.0992063492063492
+   ],
+   [
+    null,
+    0.03571428571428571
+   ]
+  ]
+ },
+ "sc-blank-int-plus-fixed": {
+  "hash": "f74be0cdf1820bda43bfbbf828bf43ba734e137c",
+  "columns": [
+   "Customer[Customer]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    285.7143
+   ],
+   [
+    "Bob",
+    264.2857
+   ],
+   [
+    "Erin",
+    2.8571
+   ],
+   [
+    "Chloe",
+    322.8571
+   ]
+  ]
+ },
+ "sc-blank-number-plus-calculate": {
+  "hash": "db8671d0d0cfcddfa95c424bdf87c7ee7f6edd37",
+  "columns": [
+   "Customer[Customer]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    23.80952857142857
+   ],
+   [
+    "Bob",
+    22.023814285714284
+   ],
+   [
+    "Erin",
+    0.2381
+   ],
+   [
+    "Chloe",
+    26.904757142857143
+   ]
+  ]
+ },
+ "sc-blank-number-plus-fixed": {
+  "hash": "09c21a0fa70c4ecb8bf1e7a4a996f29a9c89636c",
+  "columns": [
+   "Customer[Customer]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    285.7143
+   ],
+   [
+    "Bob",
+    264.2857
+   ],
+   [
+    "Erin",
+    2.8571
+   ],
+   [
+    "Chloe",
+    322.8571
+   ]
+  ]
+ },
+ "sc-fixed-times-number": {
+  "hash": "9fe27b8649d14d967601892de7e08ba7f1ccd2f3",
+  "columns": [
+   "Customer[Customer]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    198.4127
+   ],
+   [
+    "Bob",
+    418.4524
+   ],
+   [
+    "Erin",
+    12.1429
+   ],
+   [
+    "Chloe",
+    224.2063
+   ]
+  ]
+ },
+ "sc-sumx-fixed-times-number": {
+  "hash": "8dd6c7887a29b8a5fab0b3580c9f177b66b609ba",
+  "columns": [
+   "Customer[Customer]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    142.8571
+   ],
+   [
+    "Bob",
+    132.1429
+   ],
+   [
+    "Erin",
+    1.4286
+   ],
+   [
+    "Chloe",
+    161.4286
+   ]
+  ]
+ },
+ "sc-sumx-max-times-number": {
+  "hash": "decf58a3a560c0b5625fff2f1f59784888f4764e",
+  "columns": [
+   "Customer[Customer]",
+   "[x]"
+  ],
+  "rows": [
+   [
+    "Alice",
+    11.9048
+   ],
+   [
+    "Bob",
+    11.0119
+   ],
+   [
+    "Erin",
+    0.119
+   ],
+   [
+    "Chloe",
+    13.4524
+   ]
+  ]
+ }
+}

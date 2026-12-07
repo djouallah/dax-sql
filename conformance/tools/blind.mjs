@@ -28,7 +28,7 @@ const date = new Date().toISOString().slice(0, 10);
 const rows = [];
 for (const model of [...new Set(queries.map(q => q.model))].sort()) {
   const goldens = loadGoldens(model, family);
-  const row = { date, family, seed: Number(seed), commit, model, n: 0, match: 0, notMatch: 0, rejected: 0, noAnswer: 0 };
+  const row = { date, family, shape: queries.some(q => q.sql) ? 'report' : 'deep', seed: Number(seed), commit, model, n: 0, match: 0, notMatch: 0, rejected: 0, noAnswer: 0 };
   let matchPinned = 0;
   const functions = {};
   for (const q of queries.filter(x => x.model === model)) {
@@ -39,8 +39,8 @@ for (const model of [...new Set(queries.map(q => q.model))].sort()) {
     if (g.error) {
       row.rejected++;
       if (answers[key]?.error) { row.match++; matchPinned++; } else row.notMatch++;
-      const file = join(ROOT, 'queries', q.model, q.family, `${q.id}.dax`);
-      writeFileSync(file, `// expect: error\n${q.dax}`);
+      const file = join(ROOT, 'queries', q.model, q.family, `${q.id}.${q.sql ? 'sql' : 'dax'}`);
+      writeFileSync(file, `${q.sql ? '--' : '//'} expect: error\n${q.dax}`);
       continue;
     }
     if (report.get(key) === 'match') row.match++; else row.notMatch++;

@@ -1,8 +1,8 @@
 // What of a blind round joins the suite (blind.yml): the queries dax-sql did not answer as Power BI
 // did at first contact, and those that ask something the model's suite does not, a function as an
 // argument of another (at its place: CALCULATE's expression or its filters), or under an
-// operator. The others ask again what the suite asks already; they are removed with their
-// goldens, so the suite's count is of queries that each test something. The round's score, over
+// operator; for a SELECT, an aggregate by or under a table it was not asked with (sqlPatterns).
+// The others ask again what the suite asks already; they are removed with their goldens, so the suite's count is of queries that each test something. The round's score, over
 // every query it asked, stays in blind/history.jsonl. A query the compiler, its tests, DESIGN.md or a
 // commit names (a bug it showed, a timing it set) stays too.
 //   node conformance/tools/novel.mjs <family> [<report.json> <answers.json>] [--dry]
@@ -13,6 +13,7 @@ import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'no
 import { join } from 'node:path';
 import { ROOT, loadQueries, loadGoldens } from './suite.mjs';
 import { parseQuery } from '../../src/parser.js';
+import { parseSql } from '../../src/sql.js';
 
 const args = process.argv.slice(2);
 const dry = args.includes('--dry');
@@ -37,6 +38,39 @@ export function patterns(dax) {
   return out;
 }
 
+// A SELECT's (the SQL front end's): each aggregate by each table it is grouped by, or its total,
+// and under each table its WHERE filters, rolled up or not; so a round keeps a measure asked by
+// or under a table it never was, a relationship the suite has not crossed it with.
+export function sqlPatterns(sql) {
+  const q = parseSql(sql), out = new Set();
+  const lc = s => String(s).toLowerCase();
+  const tables = (e, acc = new Set()) => {
+    if (!e || typeof e !== 'object') return acc;
+    if (Array.isArray(e)) { e.forEach(x => tables(x, acc)); return acc; }
+    if (e.k === 'name' && e.parts.length === 2) acc.add(lc(e.parts[0]));
+    for (const [k, v] of Object.entries(e)) if (k !== 'src' && k !== 'pos') tables(v, acc);
+    return acc;
+  };
+  const isAgg = e => e.k === 'call' && /^(AGG|MEASURE|SUM|MIN|MAX|AVG|COUNT)$/i.test(e.fn);
+  const aggs = [], by = new Set();
+  const walk = e => {
+    if (!e || typeof e !== 'object') return;
+    if (Array.isArray(e)) return e.forEach(walk);
+    if (isAgg(e)) { const a = e.args[0]; aggs.push(`${/^(AGG|MEASURE)$/i.test(e.fn) ? '' : `${e.fn.toUpperCase()}${e.distinct ? ' DISTINCT' : ''} `}${a?.k === 'name' ? a.parts.map(lc).join('.') : '*'}`); return; }
+    if (e.k === 'name' && e.parts.length === 2) by.add(lc(e.parts[0]));
+    for (const [k, v] of Object.entries(e)) if (k !== 'src' && k !== 'pos') walk(v);
+  };
+  walk(q.select.map(s => s.e));
+  const under = tables(q.where), rolled = (q.groupBy ?? []).some?.(g => g.k === 'call' && g.fn === 'ROLLUP') ? ' rolled up' : '';
+  for (const a of aggs) {
+    if (!by.size) out.add(`${a} total`);
+    for (const t of by) out.add(`${a} by ${t}${rolled}`);
+    for (const t of under) out.add(`${a} under ${t}`);
+  }
+  return out;
+}
+const patternsOf = q => (q.sql ? sqlPatterns(q.dax) : patterns(q.dax));
+
 const all = loadQueries();
 const round = all.filter(q => q.family === family);
 if (!round.length) throw new Error(`no queries in family ${family}`);
@@ -45,7 +79,7 @@ const known = new Map();
 for (const q of all) {
   if (q.family === family || (isRound(q.family) && q.family > family)) continue;
   let p;
-  try { p = patterns(q.dax); } catch { continue; }
+  try { p = patternsOf(q); } catch { continue; }
   if (!known.has(q.model)) known.set(q.model, new Set());
   for (const x of p) known.get(q.model).add(x);
 }
@@ -79,7 +113,7 @@ for (const q of round) {
   const seen = known.get(q.model) ?? new Set();
   known.set(q.model, seen);
   let mine;
-  try { mine = [...patterns(q.dax)]; } catch { kept.push({ q, why: 'not read' }); continue; }
+  try { mine = [...patternsOf(q)]; } catch { kept.push({ q, why: 'not read' }); continue; }
   const fresh = mine.filter(x => !seen.has(x));
   for (const x of fresh) seen.add(x);
   if (missed(q)) kept.push({ q, why: 'missed at first contact' });
@@ -101,7 +135,7 @@ if (dry) {
   for (const { q, why } of kept) console.log(`${q.model}/${q.id}: ${why}`);
   process.exit(0);
 }
-for (const q of dropped) rmSync(join(ROOT, 'queries', q.model, family, `${q.id}.dax`));
+for (const q of dropped) rmSync(join(ROOT, 'queries', q.model, family, `${q.id}.${q.sql ? 'sql' : 'dax'}`));
 // The goldens as the Oracle wrote them (one space a level), entries cut as text: a JSON round trip
 // would write Power BI's 2000.0 as 2000.
 for (const m of new Set(dropped.map(q => q.model))) {

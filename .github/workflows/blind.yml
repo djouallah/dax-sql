@@ -2,7 +2,9 @@ name: Blind
 
 # Whether dax-sql's rules are DAX's or fitted to the suite. The suite's queries are the ones dax-sql
 # was fixed against; a blind round asks fresh ones nobody has seen. In one run: random queries from
-# a seed never used (fuzz-grammar.mjs's extended grammar, conformance/tools/fuzz.mjs), Power BI's
+# a seed never used (shape report: SELECTs a client sends, conformance/tools/fuzz-sql.mjs, measures
+# by dimensions over every relationship of the model; shape deep: fuzz-grammar.mjs's extended DAX
+# grammar, conformance/tools/fuzz.mjs), Power BI's
 # answers (oracle.yml's steps), dax-sql's on DuckDB, and the score, first contact, before anyone
 # reads a query (conformance/tools/blind.mjs, a row a model in conformance/blind/history.jsonl with
 # the seed and the commit scored). Then the round joins the suite as family blindYYYYMMDD: from
@@ -25,6 +27,11 @@ on:
         description: "Queries per model"
         type: number
         default: 50
+      shape:
+        description: "report: SQL SELECTs of measures by dimensions; deep: nested DAX"
+        type: choice
+        options: [report, deep]
+        default: report
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -75,9 +82,15 @@ jobs:
           family="blind$(date -u +%Y%m%d)"
           test ! -e "conformance/queries/contoso/$family" || family="${family}x${{ github.run_id }}"
           seed=$(( ${{ github.run_id }} % 2147483647 ))
-          for model in contoso tpcds patterns edges; do
-            node conformance/tools/fuzz.mjs "$model" "${{ inputs.count }}" "$seed" "$family"
-          done
+          if [ "${{ inputs.shape }}" = deep ]; then
+            for model in contoso tpcds patterns edges; do
+              node conformance/tools/fuzz.mjs "$model" "${{ inputs.count }}" "$seed" "$family"
+            done
+          else
+            for model in contoso tpcds patterns edges aac; do
+              node conformance/tools/fuzz-sql.mjs "$model" "${{ inputs.count }}" "$seed" "$family"
+            done
+          fi
           echo "FAMILY=$family" >> "$GITHUB_ENV"
           echo "SEED=$seed" >> "$GITHUB_ENV"
           echo "COMMIT=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
@@ -89,7 +102,9 @@ jobs:
           git fetch -q --depth 1 origin "$prev"
           git worktree add -q "$RUNNER_TEMP/prev" "$prev"
           echo "PREV=$prev" >> "$GITHUB_ENV"
+      # (The DAX grammar's: a report round draws from fuzz-sql.mjs.)
       - name: The grammar asks no less than the last round's
+        if: inputs.shape == 'deep'
         run: |
           set -euo pipefail
           node conformance/tools/grammar-coverage.mjs "$RUNNER_TEMP/prev" . | tee -a "$GITHUB_STEP_SUMMARY"
@@ -140,7 +155,7 @@ jobs:
         run: |
           set -euo pipefail
           # The round's queries are new files: git diff does not see them (it said "none" with one rejected).
-          if ! grep -rlq '^// expect: error' conformance/queries/*/"$FAMILY"; then echo "Power BI rejected none"; exit 0; fi
+          if ! grep -rlqE '^(//|--) expect: error' conformance/queries/*/"$FAMILY"; then echo "Power BI rejected none"; exit 0; fi
           TOKEN=$(az account get-access-token --resource https://analysis.windows.net/powerbi/api --query accessToken -o tsv)
           echo "::add-mask::$TOKEN"
           export POWERBI_TOKEN=$TOKEN

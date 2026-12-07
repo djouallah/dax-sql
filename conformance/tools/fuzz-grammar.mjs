@@ -63,7 +63,7 @@ export const CONFIG = {
 };
 
 // mulberry32: a seeded generator.
-function seeded(seed) {
+export function seeded(seed) {
   let state = seed >>> 0;
   return () => {
     state = (state + 0x6d2b79f5) >>> 0;
@@ -74,7 +74,7 @@ function seeded(seed) {
   };
 }
 
-function csv(model, table) {
+export function csv(model, table) {
   const text = readFileSync(join(modelDir(model), 'data', `${table}.csv`), 'utf8').replace(/\r\n/g, '\n').trim();
   const split = line => {
     const out = [];

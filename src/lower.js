@@ -1015,6 +1015,17 @@ export class Lowerer {
       // An absolute end: its position (0 is the first row); a relative one: from the current row.
       const end = (v, abs) => (abs ? when([[P.cmp('gt', v, int(0)), v], [P.eq(v, int(0)), int(1)]], fromEnd(v), 'int') : P.add(c, v));
       b.where.push(P.and([P.cmp('ge', rn, end(f, x.fromAbs)), P.cmp('le', rn, end(t, x.toAbs))]));
+      // Several current rows (a column with no outer value takes each of its values): the rows
+      // in any of their windows, each once, not once per window that holds it (Power BI: patterns
+      // blind20261207x47751818213-0061, [Visual Moving Avg 3M] at the total is the average of
+      // every month's sales).
+      if (x.unbound && c) {
+        b.setOut([...x.rel.cols, { name: 'rn' }, ...r.parts.map((_, i) => ({ name: `p${i}` }))], [...r.own, rn, ...r.parts]);
+        b.open = false;
+        const out = b.render();
+        const d = P.distinct(P.project(out.rel, out.list.map((o, i) => ({ name: `w${i}`, expr: o.expr }))));
+        return this.fromRel(P.project(d, x.rel.cols.map((col, i) => ({ name: col.name, expr: P.ref(d.cols[i]) }))), x.rel.cols);
+      }
     }
     b.setOut(x.rel.cols, r.own);
     b.open = false;

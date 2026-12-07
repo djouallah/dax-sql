@@ -13,8 +13,8 @@ name: Stable
 #                that already took over 30 s (or failed) at stable is not protected
 #   conformance  the suite on DuckDB by this commit and by the stable commit's compiler, against
 #                the same queries and Power BI answers, plain and with the facts a host passes
-#                (orphans known): no query the stable commit matches may stop matching or be
-#                missing. Full conformance is not asked; no regression is.
+#                (orphans known): every query must match Power BI (0 mismatches), and no query
+#                the stable commit matches may stop matching or be missing.
 #   determinism  this commit's answers the same in every leg: plain, with the orphans known (a fact
 #                true of the data changes no answer), and with DuckDB free to give rows in any order
 #                where the SQL sets none (conformance/tools/determinism.mjs). An answer that moves

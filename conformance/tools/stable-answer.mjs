@@ -3,6 +3,8 @@
 // the stable commit's, plain and with orphans known), the SF1 reports (both compilers, one runner),
 // and the public surface of both (contract.mjs). Writes a table to the run's summary, and fails when:
 //   - a job failed;
+//   - a query of the suite is not answered as Power BI answers it, plain or with orphans known:
+//     DuckDB stays at 0 mismatches;
 //   - a query the stable commit matched no longer matches, or is missing from the report;
 //   - an answer of this commit's differs between its legs: plain, orphans known, rows in any order
 //     where the SQL sets none (determinism.mjs);
@@ -38,7 +40,10 @@ for (const facts of ['plain', 'orphans']) {
   const lost = [...a].filter(([id, o]) => o === 'match' && b.has(id) && b.get(id) !== 'match').map(([id]) => id);
   const gained = [...b].filter(([id, o]) => o === 'match' && a.get(id) !== 'match').length;
   out.push(`| ${name} | ${count(b)} of ${b.size} match (stable ${base.sha.slice(0, 7)}: ${count(a)}); ${gained} more, ${lost.length} regressed, ${missing.length} missing from the report |`);
-  if (lost.length || missing.length) fail.push(name);
+  const unmatched = [...b].filter(([, o]) => o !== 'match').map(([id]) => id);
+  if (unmatched.length) out.push(`| ${name}: 0 mismatches | ${unmatched.length} not matching Power BI |`);
+  if (lost.length || missing.length || unmatched.length) fail.push(name);
+  if (unmatched.length) notes.push('', `Not matching Power BI, ${facts} (stable needs 0 mismatches):`, ...unmatched.map(id => `- ${id}`));
   if (lost.length) notes.push('', `Regressed, ${facts} (matched at the stable commit, not now):`, ...lost.map(id => `- ${id}`));
   if (missing.length) notes.push('', `Missing from this commit's report, ${facts} (the run stopped before them?):`, ...missing.map(id => `- ${id}`));
 }

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 493117009 blind20261207x47737757243, number 69)
+EVALUATE TOPN(1, ADDCOLUMNS(VALUES('Product'[Brand]), "m0", IF(AND(IF(ISBLANK([Lines]), 0, [Lines]) > 0, NOT(ISBLANK(([Total Quantity] * [Sales YTD])))), IF(ISBLANK([Total Cost]), 0, [Unshipped Lines]), COUNTROWS(UNION(VALUES('Date'[Weekend]), VALUES('Date'[Weekend]))))), [m0], DESC, 'Product'[Brand], ASC)

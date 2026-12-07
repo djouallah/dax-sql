@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 18)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('date_dim'[d_year]), VALUES('item'[i_brand])), "m0", IF(SELECTEDVALUE('ship_mode'[sm_type]) = "zz-none", DIVIDE(MAX([Store Revenue], DISTINCTCOUNT('store'[s_city])), MAXX(VALUES('item'[i_brand]), [Archive Files])), TOTALYTD(CALCULATE([Store Revenue YTD], ALLSELECTED('store'[s_state])), 'date_dim'[d_date])))

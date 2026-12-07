@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 4)
+EVALUATE SUMMARIZECOLUMNS('date_dim'[d_year], 'store'[s_city], "m0", CALCULATE(COUNTROWS('catalog_sales'), FILTER(VALUES('store'[s_city]), ABS([Catalog Revenue]) > 1000), USERELATIONSHIP('catalog_sales'[cs_ship_addr_sk], 'customer_address'[ca_address_sk])))

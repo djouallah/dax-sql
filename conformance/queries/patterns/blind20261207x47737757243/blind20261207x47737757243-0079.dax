@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 79)
+EVALUATE ROW("m0", CALCULATE(MAX('Inventory'[On Hand]), NOT('Date'[Day Name] IN { "Monday", "Saturday" }), 'Customer'[Gender] = "M"), "m1", CALCULATE(MIN('Inventory'[On Hand]), DATESINPERIOD('Date'[Date], DATE(2022, 8, 25), -3, MONTH)), "m2", CALCULATE([Pareto 80 Customer Count], DATESINPERIOD('Date'[Date], DATE(2022, 10, 29), -3, MONTH)))

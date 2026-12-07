@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 493117009 blind20261207x47737757243, number 7)
+// roles: Retail
+EVALUATE TOPN(1, SUMMARIZECOLUMNS('Date'[Year], "m0", AVERAGE('Sales'[Unit Price])), [m0], ASC)

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 493117009 blind20261207x47737757243, number 4)
+EVALUATE SUMMARIZECOLUMNS('Product'[Color], 'Product'[Name], 'Date'[Month], "m0", [Customers], "m1", [Line Value], "m2", CALCULATE([Line Value], DATESINPERIOD('Date'[Date], DATE(2024, 7, 21), -12, MONTH)))

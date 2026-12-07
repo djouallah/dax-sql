@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 29)
+EVALUATE TOPN(1, SUMMARIZECOLUMNS('Product'[Product], "m0", (IF(IF(SUM('Inventory'[On Hand]) > 10, [ABC Product Class], [Sales without Account Bridge]) > 1000, CALCULATE([Sales Prior Month To Date], FILTER(ALL('Product'[Brand]), 'Product'[Brand] <> "Litware"), TREATAS({ "Chains" }, 'Subcategory'[Subcategory])), [Inventory Avg Month End]) - [Context Pct Of Parent])), [m0], ASC)

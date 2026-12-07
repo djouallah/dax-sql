@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 91)
+EVALUATE TOPN(2, SUMMARIZECOLUMNS('date_dim'[d_qoy], "m0", CALCULATE(CALCULATE(CALCULATE(SUM('store_sales'[ss_ext_sales_price]), FILTER(ALL('item'[i_class]), 'item'[i_class] <> "classical"), NOT('customer_demographics'[cd_education_status] IN { "Primary" })), PARALLELPERIOD('date_dim'[d_date], -1, YEAR)), KEEPFILTERS('item'[i_class] IN { "rock", "dresses" }), 'customer_address'[ca_state] >= "CA")), [m0], DESC)

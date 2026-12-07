@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 87)
+EVALUATE TOPN(2, SUMMARIZECOLUMNS('Employee'[Title], "m0", IF(ISINSCOPE('Employee'[Title]), [Total Cost], RANKX(ALL('Subcategory'[Subcategory]), ROUND(COUNTROWS('Product'), 4)))), [m0], ASC)

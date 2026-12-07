@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 493117009 blind20261207x47737757243, number 72)
+EVALUATE SUMMARIZECOLUMNS('Time Calc'[Time Calc], 'Customer'[City], "m0", CALCULATE(IF(ISINSCOPE('Date'[Year]), CALCULATE(DISTINCTCOUNT('Product'[Color]), FILTER(VALUES('Product'[Name]), CALCULATE([Product Count], DATESINPERIOD('Date'[Date], DATE(2023, 4, 22), -3, YEAR)) > 100)), SUMX(SUMMARIZE('Returns', 'Product'[Color]), [Sales Amount])), 'Customer'[City] IN { "Paris", "Rome" }))

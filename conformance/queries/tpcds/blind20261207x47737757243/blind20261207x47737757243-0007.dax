@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 7)
+EVALUATE TOPN(5, ADDCOLUMNS(VALUES('customer_demographics'[cd_education_status]), "m0", RANKX(ALL('item'[i_category]), ROUND(DISTINCTCOUNT('date_dim'[d_qoy]), 4), , DESC, Dense)), [m0], DESC, 'customer_demographics'[cd_education_status], ASC)

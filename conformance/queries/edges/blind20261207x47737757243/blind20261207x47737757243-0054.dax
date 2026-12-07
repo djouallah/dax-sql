@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 493117009 blind20261207x47737757243, number 54)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('StoreProfile'[Format], "m0", CALCULATE(SUM('Target'[Target]), INDEX(2, ALL('Customer'[City]), ORDERBY('Customer'[City], DESC))), "m1", DISTINCTCOUNT('Customer'[Segment])), PARALLELPERIOD('Date'[Date], -1, YEAR))

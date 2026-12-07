@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 50)
+EVALUATE SUMMARIZECOLUMNS('Product'[Product], 'Customer'[Gender], "m0", [Visual Category Rank], "m1", [Sales ISO YTD], "m2", IF(HASONEVALUE('Currency'[Currency]), [Inventory Closing Fiscal Year]))

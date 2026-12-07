@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 13)
+EVALUATE SUMMARIZECOLUMNS('customer_address'[ca_state], "m0", [Store Distinct Customers], "m1", CALCULATE(CALCULATE([Archive Source Rows], USERELATIONSHIP('catalog_sales'[cs_ship_addr_sk], 'customer_address'[ca_address_sk])), ALLEXCEPT('date_dim', 'date_dim'[d_moy]), USERELATIONSHIP('catalog_sales'[cs_ship_addr_sk], 'customer_address'[ca_address_sk])))

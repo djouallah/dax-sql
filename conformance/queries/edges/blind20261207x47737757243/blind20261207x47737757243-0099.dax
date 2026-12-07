@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 493117009 blind20261207x47737757243, number 99)
+EVALUATE TOPN(4, ADDCOLUMNS(VALUES('Customer'[Segment]), "m0", ABS(IF(AND(RANKX(ALL('Product'[Brand]), ROUND([Sales Amount], 4)) > 1000, NOT(ISBLANK(MINX(VALUES('Date'[Year]), DISTINCTCOUNT('StoreProfile'[Format]))))), COUNTROWS(FILTER(VALUES('Country'[Country]), [Share In Scope] > 100)), IF(COUNTROWS('Product') > 100, DISTINCTCOUNT('Country'[Country]), [Avg Per Customer])))), [m0], DESC, 'Customer'[Segment], ASC)

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 493117009 blind20261207x47737757243, number 28)
+EVALUATE ADDCOLUMNS(VALUES('Date'[Quarter]), "m0", CALCULATE(VAR v = CALCULATE([Returned], 'Product'[Color] = "Black", NOT('Date'[Year] IN { 2023, 2024 })) RETURN v * 2 + IF(ISBLANK([Products Sold]), 0, [Returned]), ALLSELECTED('Product'[Price])), "m1", [Sales Amount])

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 99)
+EVALUATE TOPN(4, ADDCOLUMNS(VALUES('Category'[Category]), "m0", ABS(IF(AND(RANKX(ALL('Product'[Color]), ROUND([Customers Via Expanded Sales], 4)) > 1000, NOT(ISBLANK(MINX(VALUES('Date'[Quarter]), DISTINCTCOUNT('Currency'[Currency]))))), COUNTROWS(FILTER(VALUES('Customer'[Country]), [Context Brand Rank] > 100)), IF(COUNTROWS('Product') > 100, DISTINCTCOUNT('Customer'[Country]), [Visual Category Rank])))), [m0], DESC, 'Category'[Category], ASC)

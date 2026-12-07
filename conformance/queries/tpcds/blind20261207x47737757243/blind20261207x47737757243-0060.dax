@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 60)
+EVALUATE SUMMARIZE('catalog_sales', 'store'[s_state], 'item'[i_class], "m0", CALCULATE(CALCULATE(SUM('store_sales'[ss_ext_sales_price]), DATESBETWEEN('date_dim'[d_date], DATE(1999, 1, 1), DATE(2026, 5, 1))), INDEX(1, ALL('date_dim'[d_qoy]), ORDERBY('date_dim'[d_qoy], DESC))), "m1", CALCULATE(([Store Revenue] * [Catalog Revenue]), ALL('item'[i_brand]), ALL('item'[i_brand])))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 33)
+EVALUATE ADDCOLUMNS(VALUES('item'[i_current_price]), "m0", [Catalog Sales YoY], "m1", CALCULATE(IF(ISBLANK(DISTINCTCOUNT('promotion'[p_promo_name])), 0, [Store Revenue YoY]), TREATAS({ "importcorp #1" }, 'item'[i_brand]), FILTER(VALUES('date_dim'[d_year]), IF(ISINSCOPE('store'[s_state]), MIN('store_sales'[ss_ext_sales_price]), [Store Revenue Same Period LY]) > 1000)))

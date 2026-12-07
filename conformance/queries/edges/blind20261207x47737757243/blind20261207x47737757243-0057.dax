@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 493117009 blind20261207x47737757243, number 57)
+// roles: Retail
+EVALUATE SUMMARIZE('Sales', 'Country'[Country], "m0", CALCULATE([Sales vs Target], INDEX(2, ALL('Date'[Weekend]), ORDERBY('Date'[Weekend], DESC))), "m1", IF(HASONEVALUE('StoreProfile'[Format]), IF(SELECTEDVALUE('Country'[Country]) = "Netherlands", [Sales YTD], [Share In Scope])))

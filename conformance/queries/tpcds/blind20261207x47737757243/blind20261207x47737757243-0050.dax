@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 50)
+EVALUATE SUMMARIZECOLUMNS('customer_address'[ca_state], 'store'[s_city], 'item'[i_brand], "m0", ROUND([Catalog Net Profit], 0), "m1", MAX('store_sales'[ss_quantity]), "m2", [Store Revenue Same Period LY])

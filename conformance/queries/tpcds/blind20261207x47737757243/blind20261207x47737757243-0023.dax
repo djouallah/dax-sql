@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 23)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('customer_demographics'[cd_education_status]), VALUES('item'[i_category])), "m0", SUMX(SUMMARIZE('store_sales', 'store'[s_state]), COUNTROWS(FILTER(VALUES('customer_address'[ca_state]), SUM('store_sales'[ss_net_profit]) > 10))))

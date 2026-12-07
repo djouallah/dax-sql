@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 493117009 blind20261207x47737757243, number 24)
+EVALUATE TOPN(4, SUMMARIZECOLUMNS('Date'[Month], "m0", MINX(VALUES('Customer'[Customer]), COUNTROWS(FILTER(VALUES('Product'[Color]), MINX(VALUES('Customer'[Customer]), [Target Total]) > 100)))), [m0], ASC)

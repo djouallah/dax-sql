@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 92)
+EVALUATE SUMMARIZECOLUMNS('Customer'[Country], FILTER(ALL('Customer'[City]), 'Customer'[City] <> "Boston"), FILTER(ALL('Date'[Month]), 'Date'[Month] <> 1), "m0", DISTINCTCOUNT('Product'[Color]))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 493117009 blind20261207x47737757243, number 96)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('StoreProfile'[Format]), VALUES('Date'[Weekend])), "m0", ([Sales YoY %] * SWITCH(TRUE(), SUM('Sales'[Quantity]) > 100, COUNTROWS('Product'), MAX('Target'[Target]) < 100, [Total Weight], AVERAGE('Target'[Target]))))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 493117009 blind20261207x47737757243, number 13)
+EVALUATE SUMMARIZECOLUMNS('Product'[Color], KEEPFILTERS(TREATAS({ "Contoso" }, 'Product'[Brand])), TREATAS({ "Outlet" }, 'StoreProfile'[Format]), "m0", [Margin %], "m1", DIVIDE(IF(COUNTROWS('Store') > 10, MAX('Target'[Target]), [Share In Scope]), CALCULATE(CALCULATE([Total Quantity], INDEX(-1, ALL('StoreProfile'[Format]), ORDERBY('StoreProfile'[Format], DESC))), ALL('StoreProfile'[Format]))), "m2", DISTINCTCOUNT('Customer'[Segment]))

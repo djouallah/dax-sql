@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 74)
+EVALUATE SUMMARIZECOLUMNS('Date'[Quarter], 'Date'[Day Name], 'Date'[Year], "m0", IF(OR([Sales without Account Bridge] > 1000, NOT(ISBLANK([Customers Returning]))), SUM('Sales'[Quantity]), AVERAGE('Inventory'[On Hand])), "m1", RANKX(ALL('Product'[Color]), ROUND(MIN('Sales'[Quantity]), 4)))

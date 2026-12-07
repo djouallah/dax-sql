@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 88)
+EVALUATE ROW("m0", [Store Distinct Customers], "m1", [Store Revenue YTD], "m2", ABS(CALCULATE(MAX(AVERAGE('catalog_sales'[cs_net_profit]), DISTINCTCOUNT('promotion'[p_promo_name])), INDEX(-1, ALL('customer_demographics'[cd_education_status]), ORDERBY('customer_demographics'[cd_education_status], DESC)))))

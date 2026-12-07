@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 56)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('ship_mode'[sm_type], "m0", COUNTROWS('catalog_sales'), "m1", CALCULATE(CALCULATE([Archive Files], INDEX(1, ALL('date_dim'[d_qoy]), ORDERBY('date_dim'[d_qoy], ASC))), DATESINPERIOD('date_dim'[d_date], DATE(2025, 4, 12), -3, DAY), USERELATIONSHIP('catalog_sales'[cs_ship_addr_sk], 'customer_address'[ca_address_sk]))), TREATAS({ "GA", "TN", "TX" }, 'store'[s_state]))

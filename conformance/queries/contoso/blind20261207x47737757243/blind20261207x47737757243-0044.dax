@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 493117009 blind20261207x47737757243, number 44)
+EVALUATE SUMMARIZECOLUMNS(TREATAS({ 8, -1, 2 }, 'Date'[Month]), TREATAS({ 1 }, 'Date'[Month]), "m0", (MIN('Sales'[Amount]) + ABS(MAX('Returns'[ReturnQty]))))

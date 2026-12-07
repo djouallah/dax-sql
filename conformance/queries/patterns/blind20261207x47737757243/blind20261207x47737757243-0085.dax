@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 85)
+EVALUATE ADDCOLUMNS(VALUES('Customer'[City]), "m0", VAR v = MAX('Inventory'[On Hand]) RETURN v * 2 + [Context Level])

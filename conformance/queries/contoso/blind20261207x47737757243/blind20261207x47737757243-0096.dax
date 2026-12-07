@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 493117009 blind20261207x47737757243, number 96)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Date'[Quarter]), VALUES('Date'[Date])), "m0", ([Best Customer Sales] * SWITCH(TRUE(), SUM('Sales'[Qty]) > 100, COUNTROWS('Returns'), MAX('Returns'[ReturnQty]) < 100, [Share of Category], AVERAGE('Returns'[ReturnQty]))))

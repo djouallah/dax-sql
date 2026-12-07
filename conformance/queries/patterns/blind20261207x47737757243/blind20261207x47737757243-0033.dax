@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 33)
+EVALUATE ADDCOLUMNS(VALUES('Subcategory'[Subcategory]), "m0", [Context Pct Of Parent], "m1", CALCULATE(IF(ISBLANK(DISTINCTCOUNT('Employee'[Title])), 0, [Customers New Sales]), TREATAS({ "Light C" }, 'Product'[Product]), FILTER(VALUES('Date'[Quarter]), IF(ISINSCOPE('Customer'[City]), MIN('Sales'[Net Price]), [Cumulative Customers Distinct]) > 1000)))

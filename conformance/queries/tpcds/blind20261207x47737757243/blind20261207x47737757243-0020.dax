@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 20)
+EVALUATE SUMMARIZECOLUMNS('promotion'[p_promo_name], 'customer_demographics'[cd_education_status], "m0", CALCULATE(AVERAGE('catalog_sales'[cs_quantity]), NOT('item'[i_category] IN { "Children" }), PREVIOUSMONTH('date_dim'[d_date])))

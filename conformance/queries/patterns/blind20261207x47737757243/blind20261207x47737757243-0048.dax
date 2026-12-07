@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 48)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Employee'[Title]), VALUES('Customer'[City])), "m0", MAX('Sales'[Net Price]))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 35)
+EVALUATE TOPN(3, SUMMARIZECOLUMNS('Product'[Color], "m0", DIVIDE(IF(OR([Context Big Customer Sales] > 10, NOT(ISBLANK(COUNTROWS('Sales')))), DISTINCTCOUNT('Employee'[Title]), [Sales Delivered via Relationship]), CALCULATE(CALCULATE([Segment Product Count], DATESBETWEEN('Date'[Date], DATE(2022, 11, 29), DATE(2022, 2, 13))), ALL('Product'[Product])))), [m0], ASC)

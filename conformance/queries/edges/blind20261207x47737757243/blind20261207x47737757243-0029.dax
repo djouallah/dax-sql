@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 493117009 blind20261207x47737757243, number 29)
+EVALUATE TOPN(1, SUMMARIZECOLUMNS('Product'[Product], "m0", (IF(IF(SUM('Sales'[Discount]) > 10, [Total Quantity], [Sales YoY %]) > 1000, CALCULATE([Shipped Amount], FILTER(ALL('Product'[Color]), 'Product'[Color] <> "Grey"), TREATAS({ "Online" }, 'Customer'[Segment])), [Sales vs Target]) - [Share In Scope])), [m0], ASC)

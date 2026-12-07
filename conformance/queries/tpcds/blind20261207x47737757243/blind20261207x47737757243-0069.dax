@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 69)
+EVALUATE SUMMARIZECOLUMNS('customer_demographics'[cd_education_status], "m0", [Store Revenue], "m1", CALCULATE((COUNTROWS('store') * [Archive Source Rows]), DATESBETWEEN('date_dim'[d_date], DATE(2026, 7, 14), DATE(2026, 2, 3))), "m2", [Store Distinct Customers])

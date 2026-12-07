@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 59)
+EVALUATE SUMMARIZE('catalog_sales', 'date_dim'[d_qoy], "m0", [Store Distinct Customers], "m1", ABS(LEN(CONCATENATEX(VALUES('store'[s_city]), 'store'[s_city], ","))))

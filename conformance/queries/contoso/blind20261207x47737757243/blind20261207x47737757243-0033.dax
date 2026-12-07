@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 493117009 blind20261207x47737757243, number 33)
+EVALUATE ADDCOLUMNS(VALUES('Product'[Price]), "m0", [Products Sold], "m1", CALCULATE(IF(ISBLANK(DISTINCTCOUNT('Date'[Quarter])), 0, [Red Sales]), TREATAS({ "Jersey" }, 'Product'[Name]), FILTER(VALUES('Date'[Year]), IF(ISINSCOPE('Category'[Category]), MIN('Sales'[Qty]), [All Sales]) > 1000)))

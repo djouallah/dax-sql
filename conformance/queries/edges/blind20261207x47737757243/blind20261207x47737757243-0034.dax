@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 493117009 blind20261207x47737757243, number 34)
+// roles: Europe
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Product'[Color]), VALUES('Date'[Month])), "m0", AVERAGE('Sales'[Discount]))

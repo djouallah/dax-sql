@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 73)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('store'[s_city], 'item'[i_brand], "m0", [Store Revenue YoY], "m1", MIN('store_sales'[ss_quantity])), PARALLELPERIOD('date_dim'[d_date], 1, MONTH))

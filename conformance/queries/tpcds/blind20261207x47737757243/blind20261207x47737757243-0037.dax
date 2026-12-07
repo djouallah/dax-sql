@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 37)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('date_dim'[d_year], "m0", MIN('store_sales'[ss_net_profit])), 'date_dim'[d_moy] IN { -1, 10, 2 })

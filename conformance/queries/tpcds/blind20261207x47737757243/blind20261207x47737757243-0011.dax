@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 11)
+EVALUATE SUMMARIZE('store_sales', 'customer_demographics'[cd_marital_status], 'item'[i_category], "m0", AVERAGE('store_sales'[ss_ext_sales_price]), "m1", MINX(VALUES('item'[i_category]), COUNTROWS('item')))

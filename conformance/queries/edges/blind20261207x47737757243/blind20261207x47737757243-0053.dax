@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 493117009 blind20261207x47737757243, number 53)
+EVALUATE TOPN(4, ADDCOLUMNS(VALUES('Date'[Weekend]), "m0", IF(ISBLANK(CALCULATE(MIN('Sales'[Unit Price]), ALLSELECTED('Date'[Month]))), 0, COUNTROWS(CROSSJOIN(VALUES('Product'[Color]), VALUES('Store'[Store]))))), [m0], DESC, 'Date'[Weekend], ASC)

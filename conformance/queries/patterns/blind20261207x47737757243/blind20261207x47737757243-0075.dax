@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 75)
+EVALUATE TOPN(3, ADDCOLUMNS(VALUES('Customer'[Gender]), "m0", IF(AND((MIN('Sales'[Quantity]) + [Sales YoY % DateAdd]) > 0, NOT(ISBLANK(ROUND([Customer First Purchase], 1)))), CALCULATE(MIN('Sales'[Quantity]), INDEX(2, ALL('Employee'[Title]), ORDERBY('Employee'[Title], ASC))), TOTALYTD([Customers To Date], 'Date'[Date]))), [m0], DESC, 'Customer'[Gender], ASC)

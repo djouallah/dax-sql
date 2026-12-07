@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 493117009 blind20261207x47737757243, number 75)
+EVALUATE TOPN(3, ADDCOLUMNS(VALUES('Region'[Region]), "m0", IF(AND((MIN('Sales'[Quantity]) + [Shipped Amount]) > 0, NOT(ISBLANK(ROUND([Customers No Blank], 1)))), CALCULATE(MIN('Sales'[Quantity]), INDEX(2, ALL('Date'[Weekend]), ORDERBY('Date'[Weekend], ASC))), TOTALYTD([Customers No Blank], 'Date'[Date]))), [m0], DESC, 'Region'[Region], ASC)

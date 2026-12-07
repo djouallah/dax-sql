@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 86)
+EVALUATE TOPN(3, ADDCOLUMNS(VALUES('customer_demographics'[cd_marital_status]), "m0", IF(SELECTEDVALUE('store'[s_state]) = "TN", AVERAGE('store_sales'[ss_quantity]), AVERAGE('catalog_sales'[cs_net_profit]))), [m0], DESC, 'customer_demographics'[cd_marital_status], ASC)

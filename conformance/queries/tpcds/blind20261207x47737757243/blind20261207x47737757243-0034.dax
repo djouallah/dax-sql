@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 34)
+EVALUATE TOPN(3, SUMMARIZECOLUMNS('item'[i_class], "m0", IF(ISINSCOPE('item'[i_color]), [Catalog Net Profit], DIVIDE(DIVIDE(MAX('catalog_sales'[cs_net_profit]), CALCULATE(COUNTROWS('store_sales'), ALL('item'[i_brand]))), CALCULATE(DISTINCTCOUNT('date_dim'[d_moy]), ALLSELECTED('promotion'[p_promo_name]))))), [m0], DESC)

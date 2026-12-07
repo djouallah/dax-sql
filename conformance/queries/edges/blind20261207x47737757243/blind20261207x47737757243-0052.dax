@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 493117009 blind20261207x47737757243, number 52)
+EVALUATE TOPN(2, SUMMARIZECOLUMNS('StoreProfile'[Format], "m0", LEN(LEFT(UPPER(CONCATENATEX(VALUES('Product'[Product]), 'Product'[Product], "|", 'Product'[Product], ASC)), 1))), [m0], ASC)

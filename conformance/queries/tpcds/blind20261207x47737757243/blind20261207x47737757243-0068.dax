@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 68)
+EVALUATE TOPN(5, ADDCOLUMNS(VALUES('customer_demographics'[cd_education_status]), "m0", LEN(LEFT(UPPER(CONCATENATEX(VALUES('item'[i_current_price]), 'item'[i_current_price], "|", 'item'[i_current_price], ASC)), 3))), [m0], DESC, 'customer_demographics'[cd_education_status], ASC)

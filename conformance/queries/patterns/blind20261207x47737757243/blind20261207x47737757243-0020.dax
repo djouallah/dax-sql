@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 20)
+EVALUATE TOPN(2, ADDCOLUMNS(VALUES('Product'[Color]), "m0", SUM('Sales'[Quantity])), [m0], DESC, 'Product'[Color], ASC)

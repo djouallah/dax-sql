@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 42)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('store'[s_city], 'store'[s_store_name], "m0", COUNTROWS(UNION(VALUES('item'[i_category]), VALUES('item'[i_category])))), KEEPFILTERS('item'[i_brand] = "scholarpack #8"))

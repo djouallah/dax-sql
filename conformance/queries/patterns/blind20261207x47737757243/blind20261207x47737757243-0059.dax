@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 59)
+EVALUATE SUMMARIZE('Sales', 'Date'[Month], 'Date'[Day Name], "m0", IF(ISINSCOPE('Product'[Brand]), MIN('Inventory'[On Hand]), [Sales Prior Month To Date]))

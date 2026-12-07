@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 493117009 blind20261207x47737757243, number 56)
+EVALUATE SUMMARIZECOLUMNS("m0", MAX('Sales'[Unit Price]), "m1", IF(SELECTEDVALUE('Region'[Region]) = "Europe", [Customers No Blank], SUM('Target'[Target])), "m2", [Share In Scope])

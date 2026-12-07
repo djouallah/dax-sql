@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 58)
+EVALUATE TOPN(4, SUMMARIZECOLUMNS('date_dim'[d_year], "m0", CALCULATE([Catalog Revenue], DATESINPERIOD('date_dim'[d_date], DATE(2024, 6, 3), -12, YEAR), FILTER(VALUES('customer_address'[ca_state]), [Catalog Sales Quantity] > 10))), [m0], ASC)

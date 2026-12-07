@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 56)
+EVALUATE SUMMARIZECOLUMNS("m0", MAX('Sales'[Net Price]), "m1", IF(SELECTEDVALUE('Date'[Year]) = 2024, [Customers To Date], SUM('Budget'[Budget])), "m2", [Context Pct Of Selected])

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 493117009 blind20261207x47737757243, number 61)
+EVALUATE ADDCOLUMNS(VALUES('Customer'[Segment]), "m0", IF(COUNTROWS(FILTER(VALUES('StoreProfile'[Format]), [Customers No Blank] > 0)) > 10, SUMX(SUMMARIZE('Target', 'Date'[Weekend]), SUM('Target'[Target])), MAX('Sales'[Discount])))

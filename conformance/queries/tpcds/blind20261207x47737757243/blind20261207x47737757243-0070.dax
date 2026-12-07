@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 70)
+EVALUATE ROW("m0", IF(SELECTEDVALUE('customer_address'[ca_state]) = "CO", SUM('catalog_sales'[cs_net_profit]), SUM('store_sales'[ss_net_profit])), "m1", [Catalog Net Profit], "m2", SWITCH(TRUE(), [Store Revenue Same Period LY] > 1000, SUM('store_sales'[ss_net_profit]), [Catalog Sales YoY] < 10, [Store Revenue YoY], AVERAGE('store_sales'[ss_net_profit])))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 87)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('promotion'[p_promo_name], 'store'[s_state], "m0", IF(MIN('catalog_sales'[cs_ext_sales_price]) > 0, CALCULATE(SUM('store_sales'[ss_ext_sales_price]), ALLEXCEPT('customer_address', 'customer_address'[ca_state]), DATESINPERIOD('date_dim'[d_date], DATE(2025, 10, 16), -12, MONTH)), ROUND(MAX('store_sales'[ss_net_profit]), 0)), "m1", COUNTROWS('store_sales')), DATESINPERIOD('date_dim'[d_date], DATE(2025, 4, 26), -3, MONTH))

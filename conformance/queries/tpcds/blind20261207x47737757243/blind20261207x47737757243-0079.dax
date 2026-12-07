@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 79)
+EVALUATE SUMMARIZECOLUMNS('date_dim'[d_moy], 'store'[s_city], 'date_dim'[d_year], KEEPFILTERS(TREATAS({ 61.94, 41.89, 6.91 }, 'item'[i_current_price])), FILTER(VALUES('customer_demographics'[cd_education_status]), 'customer_demographics'[cd_education_status] IN { "4 yr Degree", "Advanced Degree" }), "m0", DIVIDE(DISTINCTCOUNT('item'[i_category]), MIN('store_sales'[ss_ext_sales_price])), "m1", SUM('store_sales'[ss_net_profit]))

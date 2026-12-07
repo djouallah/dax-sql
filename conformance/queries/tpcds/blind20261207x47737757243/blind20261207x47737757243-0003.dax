@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 3)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('customer_address'[ca_state], 'date_dim'[d_qoy], "m0", ABS(DIVIDE(COUNTROWS('catalog_sales'), MIN('catalog_sales'[cs_net_profit]))), "m1", [Catalog Sales YoY]), ALL('item'[i_color]))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 21)
+EVALUATE TOPN(1, ADDCOLUMNS(VALUES('Date'[Quarter]), "m0", IF(AND(DIVIDE([Sales Last Day With Sales], SUM('Inventory'[On Hand])) > 0, NOT(ISBLANK(COUNTROWS(UNION(VALUES('Customer'[City]), VALUES('Customer'[City])))))), AVERAGE('Inventory'[On Hand]), COUNTROWS('Customer'))), [m0], DESC, 'Date'[Quarter], ASC)

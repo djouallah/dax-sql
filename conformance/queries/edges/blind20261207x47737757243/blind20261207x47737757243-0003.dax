@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 493117009 blind20261207x47737757243, number 3)
+EVALUATE TOPN(5, ADDCOLUMNS(VALUES('Date'[Year]), "m0", RANKX(ALL('Product'[Brand]), ROUND(DISTINCTCOUNT('Date'[Month]), 4), , DESC, Dense)), [m0], DESC, 'Date'[Year], ASC)

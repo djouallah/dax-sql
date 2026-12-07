@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 493117009 blind20261207x47737757243, number 74)
+EVALUATE SUMMARIZECOLUMNS('Customer'[City], 'Date'[Month], "m0", IF(OR([Best Customer Sales] > 1000, NOT(ISBLANK([Red Sales]))), SUM('Sales'[Qty]), AVERAGE('Sales'[Amount])), "m1", RANKX(ALL('Product'[Color]), ROUND(MIN('Sales'[Qty]), 4)))

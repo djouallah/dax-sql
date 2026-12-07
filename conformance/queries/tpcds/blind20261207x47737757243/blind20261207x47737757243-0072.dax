@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 72)
+EVALUATE SUMMARIZECOLUMNS("m0", ROUND([Store Net Profit], 0), "m1", CALCULATE([Archive Source Rows], ALLSELECTED('item'[i_current_price])), "m2", [Store Revenue Same Period LY])

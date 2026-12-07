@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 96)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Currency'[Currency]), VALUES('Employee'[Title])), "m0", ([Sales without Account Bridge] * SWITCH(TRUE(), SUM('Sales'[Quantity]) > 100, COUNTROWS('Product'), MAX('Budget'[Budget]) < 100, [Basket Bike Attach %], AVERAGE('Budget'[Budget]))))

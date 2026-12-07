@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 493117009 blind20261207x47737757243, number 25)
+EVALUATE TOPN(2, SUMMARIZECOLUMNS('Product'[Color], "m0", IF(SELECTEDVALUE('Date'[Year]) = 2023, [Margin %], [Quantity Or Zero])), [m0], ASC)

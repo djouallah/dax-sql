@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 91)
+EVALUATE SUMMARIZECOLUMNS('Time Intelligence'[Time Intelligence], 'Date'[Day Name], "m0", IF([Sales PQ Parallel] > 100, [Sales YoY % DateAdd], [Sales USD Delivered Relationship]))

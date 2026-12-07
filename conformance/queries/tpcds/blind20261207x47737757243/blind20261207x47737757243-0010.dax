@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 10)
+EVALUATE SUMMARIZE('catalog_sales', 'item'[i_class], 'customer_demographics'[cd_education_status], "m0", COALESCE(DISTINCTCOUNT('date_dim'[d_qoy]), 0), "m1", SUMX(VALUES('date_dim'[d_year]), COUNTROWS('catalog_sales')))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 32)
+EVALUATE SUMMARIZECOLUMNS('Category'[Category], 'Date'[Month], 'Date'[Day Name], "m0", VAR v = MIN('Budget'[Budget]) RETURN v * 2 + [Subcategory Rank In Scope], "m1", [Visual Category Rank])

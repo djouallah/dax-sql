@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 8)
+EVALUATE TOPN(1, ADDCOLUMNS(VALUES('Currency'[Currency]), "m0", RANKX(ALL('Customer'[Gender]), ROUND(LEN(LEFT(UPPER(CONCATENATEX(VALUES('Date'[Year]), 'Date'[Year], "|", 'Date'[Year], ASC)), 6)), 4))), [m0], DESC, 'Currency'[Currency], ASC)

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 493117009 blind20261207x47737757243, number 52)
+EVALUATE TOPN(2, SUMMARIZECOLUMNS('Date'[Quarter], "m0", LEN(LEFT(UPPER(CONCATENATEX(VALUES('Product'[Name]), 'Product'[Name], "|", 'Product'[Name], ASC)), 1))), [m0], ASC)

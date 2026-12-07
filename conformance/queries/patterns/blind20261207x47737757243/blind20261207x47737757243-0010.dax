@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 10)
+EVALUATE SUMMARIZECOLUMNS('Date'[Year], 'Date'[Day Name], "m0", MIN('Inventory'[On Hand]))

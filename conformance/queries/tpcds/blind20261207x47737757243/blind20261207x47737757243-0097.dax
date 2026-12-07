@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 97)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('item'[i_current_price], "m0", LEN(LEFT(UPPER(CONCATENATEX(VALUES('date_dim'[d_year]), 'date_dim'[d_year], "|", 'date_dim'[d_year], ASC)), 6))), 'promotion'[p_promo_name] = "ese")

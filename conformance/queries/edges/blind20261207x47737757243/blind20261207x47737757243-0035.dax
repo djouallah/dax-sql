@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 493117009 blind20261207x47737757243, number 35)
+EVALUATE TOPN(3, SUMMARIZECOLUMNS('Product'[Brand], "m0", DIVIDE(IF(OR([Avg Per Customer] > 10, NOT(ISBLANK(COUNTROWS('Sales')))), DISTINCTCOUNT('Date'[Weekend]), [Sales PY]), CALCULATE(CALCULATE([Total Quantity], DATESBETWEEN('Date'[Date], DATE(2023, 8, 10), DATE(2023, 1, 29))), ALL('Product'[Product])))), [m0], ASC)

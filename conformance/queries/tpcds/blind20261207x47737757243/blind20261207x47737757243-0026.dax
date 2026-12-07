@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 26)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('store'[s_state]), VALUES('item'[i_category])), "m0", CALCULATE(COALESCE(SUM('catalog_sales'[cs_ext_sales_price]), 0), FILTER(VALUES('item'[i_class]), [Store Revenue Same Period LY] > 100)))

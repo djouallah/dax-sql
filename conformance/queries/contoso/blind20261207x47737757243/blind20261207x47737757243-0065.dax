@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 493117009 blind20261207x47737757243, number 65)
+EVALUATE ADDCOLUMNS(VALUES('Date'[Year]), "m0", DIVIDE([Red Sales Kept], MAX('Sales'[Amount])), "m1", RANKX(ALL('Date'[Quarter]), ROUND(SUM('Sales'[Qty]), 4), , DESC, Dense))

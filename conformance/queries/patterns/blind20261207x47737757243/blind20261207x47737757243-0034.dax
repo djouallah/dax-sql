@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 34)
+// roles: Bikes
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Product'[Brand]), VALUES('Date'[Day Name])), "m0", AVERAGE('Inventory'[On Hand]))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 66)
+EVALUATE SUMMARIZE('store_sales', 'item'[i_category], 'store'[s_state], "m0", DIVIDE([Archive Files], CALCULATE([Store Distinct Customers], ALL('store'[s_state]))), "m1", CALCULATE([Store Profit % by Item Category], DATESBETWEEN('date_dim'[d_date], DATE(2026, 9, 7), DATE(2025, 2, 12))))

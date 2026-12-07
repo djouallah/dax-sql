@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 57)
+EVALUATE ROW("m0", IF(ISBLANK([Store Revenue]), 0, [Store Revenue YTD]), "m1", [Store Distinct Customers], "m2", [Catalog Net Profit])

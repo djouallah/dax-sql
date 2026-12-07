@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 49)
+EVALUATE SUMMARIZECOLUMNS('Date'[Day Name], 'Product'[Product], "m0", CALCULATE(COUNTROWS('Customer'), ALLEXCEPT('Customer', 'Customer'[Country]), ALLSELECTED('Subcategory')))

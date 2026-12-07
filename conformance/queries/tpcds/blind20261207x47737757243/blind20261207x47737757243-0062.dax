@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 62)
+EVALUATE SUMMARIZE('store_sales', 'item'[i_class], 'store'[s_state], "m0", RANKX(ALL('promotion'[p_promo_name]), ROUND([Archive Files], 4)), "m1", MIN('store_sales'[ss_net_profit]))

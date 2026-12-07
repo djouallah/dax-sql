@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 493117009 blind20261207x47737757243, number 79)
+EVALUATE ROW("m0", CALCULATE(MAX('Sales'[Discount]), NOT('Date'[Month] IN { 11, 2 }), 'Region'[Region] = "Antarctica"), "m1", CALCULATE(MIN('Sales'[Discount]), DATESINPERIOD('Date'[Date], DATE(2023, 6, 7), -3, MONTH)), "m2", CALCULATE([Quantity Or Zero], DATESINPERIOD('Date'[Date], DATE(2023, 7, 20), -3, MONTH)))

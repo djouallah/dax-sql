@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 493117009 blind20261207x47737757243, number 28)
+EVALUATE ADDCOLUMNS(VALUES('Date'[Weekend]), "m0", CALCULATE(VAR v = CALCULATE([Target Amount], 'Product'[Color] = "Blue", NOT('Date'[Quarter] IN { "Q1", "Q3" })) RETURN v * 2 + IF(ISBLANK([Share In Scope]), 0, [Target Amount]), ALLSELECTED('Customer'[Segment])), "m1", [Margin])

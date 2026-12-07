@@ -166,6 +166,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -q -m "Blind round $FAMILY (seed $SEED): first contact scored at ${COMMIT:0:8} before anyone read it (blind run ${{ github.run_id }})"
+          # Power BI also answered suite queries that had no golden yet (a probe pushed meanwhile):
+          # those are the Oracle's to commit, and left here they stop the rebase.
+          git reset -q --hard HEAD && git clean -fdq
           for attempt in 1 2 3; do
             if git pull --rebase -q && git push -q; then exit 0; fi
           done

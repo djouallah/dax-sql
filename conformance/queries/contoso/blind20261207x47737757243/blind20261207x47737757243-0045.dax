@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 493117009 blind20261207x47737757243, number 45)
+EVALUATE ADDCOLUMNS(VALUES('Customer'[City]), "m0", [Returned], "m1", SWITCH(TRUE(), [Orders] > 1, MAX('Sales'[Amount]), [Returned] < 10, [Customers], SUM('Sales'[Amount])))

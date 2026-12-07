@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 78)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Employee'[Title]), VALUES('Product'[Color])), "m0", CALCULATE(COUNTROWS(CROSSJOIN(VALUES('Date'[Day Name]), VALUES('Date'[Day Name]))), 'Date'[Year] > 2024, 'Customer'[City] >= "Boston"))

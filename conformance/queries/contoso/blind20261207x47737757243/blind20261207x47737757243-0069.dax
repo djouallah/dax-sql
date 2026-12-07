@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 493117009 blind20261207x47737757243, number 69)
+EVALUATE TOPN(1, ADDCOLUMNS(VALUES('Product'[Name]), "m0", IF(AND(IF(ISBLANK([All Sales]), 0, [All Sales]) > 0, NOT(ISBLANK(([Orders] * [Sales PY])))), IF(ISBLANK([Product Count]), 0, [Sales by Ship Date]), COUNTROWS(UNION(VALUES('Date'[Month]), VALUES('Date'[Month]))))), [m0], DESC, 'Product'[Name], ASC)

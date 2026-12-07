@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 493117009 blind20261207x47737757243, number 67)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Date'[Year], 'Product'[Name], "m0", [Sales PY], "m1", AVERAGE('Sales'[Amount])), FILTER(VALUES('Product'[Color]), IF(ISINSCOPE('Product'[Color]), [Returned], MIN('Sales'[Qty])) > 100))

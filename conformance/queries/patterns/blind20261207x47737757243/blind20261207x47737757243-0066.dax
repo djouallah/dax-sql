@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 66)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Date'[Month], 'Customer'[Country], "m0", COUNTROWS(FILTER(VALUES('Customer'[Country]), ROUND(AVERAGE('Inventory'[On Hand]), 2) > 100))), SAMEPERIODLASTYEAR('Date'[Date]))

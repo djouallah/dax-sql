@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 29)
+EVALUATE SUMMARIZECOLUMNS('item'[i_class], 'item'[i_brand], 'store'[s_store_name], "m0", [Store Distinct Customers], "m1", IF(IF(SUM('catalog_sales'[cs_ext_sales_price]) > 10, [Store Profit % by Item Category], [Catalog Sales YoY]) > 1000, CALCULATE([Catalog Sales Quantity], FILTER(ALL('item'[i_color]), 'item'[i_color] <> "navy"), TREATAS({ "blue" }, 'item'[i_color])), [Archive Source Rows]))

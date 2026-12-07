@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 493117009 blind20261207x47737757243, number 80)
+EVALUATE ROW("m0", DIVIDE([Target Total], CALCULATE([Red Sales], ALL('Date'[Month]))), "m1", CALCULATE([Product Count], DATESINPERIOD('Date'[Date], DATE(1999, 1, 1), -1, MONTH)), "m2", CALCULATE(AVERAGE('Sales'[Amount]), DATESBETWEEN('Date'[Date], DATE(2024, 11, 21), DATE(2023, 7, 4))))

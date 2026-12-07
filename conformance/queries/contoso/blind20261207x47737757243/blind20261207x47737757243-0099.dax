@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 493117009 blind20261207x47737757243, number 99)
+EVALUATE TOPN(4, ADDCOLUMNS(VALUES('Product'[Price]), "m0", ABS(IF(AND(RANKX(ALL('Product'[Name]), ROUND([Avg Price], 4)) > 1000, NOT(ISBLANK(MINX(VALUES('Customer'[City]), DISTINCTCOUNT('Date'[Quarter]))))), COUNTROWS(FILTER(VALUES('Customer'[Customer]), [Products Sold] > 100)), IF(COUNTROWS('Returns') > 100, DISTINCTCOUNT('Customer'[Customer]), [Line Value])))), [m0], DESC, 'Product'[Price], ASC)

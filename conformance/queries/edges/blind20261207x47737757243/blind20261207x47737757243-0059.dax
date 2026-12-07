@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 493117009 blind20261207x47737757243, number 59)
+EVALUATE SUMMARIZE('Sales', 'Date'[Quarter], 'Date'[Month], "m0", IF(ISINSCOPE('Product'[Color]), MIN('Sales'[Discount]), [Shipped Amount]))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 493117009 blind20261207x47737757243, number 13)
+EVALUATE SUMMARIZECOLUMNS('Product'[Color], KEEPFILTERS(TREATAS({ "Cap", "Helmet" }, 'Product'[Name])), TREATAS({ 3, 4 }, 'Date'[Quarter]), "m0", [Quantity], "m1", DIVIDE(IF(COUNTROWS('Product') > 10, MAX('Returns'[ReturnQty]), [Products Sold]), CALCULATE(CALCULATE([Orders], INDEX(-1, ALL('Date'[Quarter]), ORDERBY('Date'[Quarter], DESC))), ALL('Date'[Quarter]))), "m2", DISTINCTCOUNT('Product'[Price]))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 94)
+EVALUATE TOPN(2, ADDCOLUMNS(VALUES('Customer'[Country]), "m0", IF(SELECTEDVALUE('Date'[Month]) = 5, [Sales ISO YTD], AVERAGE('Sales'[Quantity]))), [m0], DESC, 'Customer'[Country], ASC)

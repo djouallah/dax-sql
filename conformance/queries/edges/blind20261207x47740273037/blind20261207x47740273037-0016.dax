@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 495632803 blind20261207x47740273037, number 16)
+EVALUATE SUMMARIZECOLUMNS('Adjust'[Adjust], "m0", MAX(VAR v = CALCULATE(SUM('Sales'[Discount]), 'Store'[Store] = "Tōkyō Ginza", KEEPFILTERS('Product'[Brand] = "Ünïcorn")) RETURN v * 2 + TOTALYTD([Customers], 'Date'[Date]), AVERAGEX(VALUES('Product'[Brand]), MAX([Lines], [Big Customers]))))

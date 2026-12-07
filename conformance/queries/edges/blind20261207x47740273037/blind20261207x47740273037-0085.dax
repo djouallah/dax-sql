@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 495632803 blind20261207x47740273037, number 85)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Customer'[Segment]), VALUES('Store'[Store])), "m0", [Avg Per Customer])

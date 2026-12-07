@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 50)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('date_dim'[d_qoy]), VALUES('item'[i_class])), "m0", ABS([Catalog Sales Same Period LY]))

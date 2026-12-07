@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 495632803 blind20261207x47740273037, number 58)
+EVALUATE SUMMARIZE('Sales', 'Customer'[City], 'Product'[Price], "m0", LEN(CONCATENATEX(VALUES('Product'[Name]), 'Product'[Name], ",")))

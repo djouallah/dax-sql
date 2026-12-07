@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 495632803 blind20261207x47740273037, number 36)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Date'[Quarter]), VALUES('Store'[Store])), "m0", COALESCE(CALCULATE(AVERAGE('Target'[Target]), ALLSELECTED('Region'[Region])), 0))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 495632803 blind20261207x47740273037, number 6)
+EVALUATE ROW("m0", (COUNTROWS('Customer') + ABS(RANKX(ALL('Store'[Store]), ROUND([Share In Scope], 4)))), "m1", CALCULATE(IF(ISINSCOPE('Product'[Brand]), SUM('Sales'[Discount]), IF(OR(MIN('Sales'[Discount]) > 10, NOT(ISBLANK(MIN('Target'[Target])))), [Lines], DISTINCTCOUNT('Customer'[City]))), DATESINPERIOD('Date'[Date], DATE(2024, 3, 24), -1, MONTH)))

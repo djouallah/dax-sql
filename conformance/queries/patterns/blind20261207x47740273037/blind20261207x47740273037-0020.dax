@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 20)
+EVALUATE TOPN(3, SUMMARIZECOLUMNS('Date'[Year], "m0", CALCULATE(CALCULATE(MAX('Sales'[Quantity]), ALL('Date'[Quarter])), INDEX(1, ALL('Date'[Month]), ORDERBY('Date'[Month], ASC)))), [m0], DESC)

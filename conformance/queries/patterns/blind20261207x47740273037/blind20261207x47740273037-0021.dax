@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 21)
+EVALUATE SUMMARIZE('Sales', 'Currency'[Currency], "m0", IF(SELECTEDVALUE('Customer'[City]) = "Boston", COUNTROWS(FILTER(VALUES('Currency'[Currency]), DIVIDE([Inventory Last Per Product], CALCULATE(DISTINCTCOUNT('Currency'[Currency]), ALL('Product'[Color]))) > 1)), TOTALYTD(CALCULATE(MAX('Budget'[Budget]), PARALLELPERIOD('Date'[Date], -1, YEAR)), 'Date'[Date])))

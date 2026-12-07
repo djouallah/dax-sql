@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 41)
+EVALUATE SUMMARIZE('store_sales', 'customer_demographics'[cd_education_status], "m0", CALCULATE((MIN('catalog_sales'[cs_net_profit]) - DISTINCTCOUNT('customer_demographics'[cd_marital_status])), PARALLELPERIOD('date_dim'[d_date], -1, YEAR)), "m1", ((SUM('store_sales'[ss_net_profit]) - MIN('catalog_sales'[cs_net_profit])) + [Store Revenue Same Period LY]))

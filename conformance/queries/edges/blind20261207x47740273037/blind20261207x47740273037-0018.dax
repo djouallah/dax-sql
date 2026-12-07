@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 495632803 blind20261207x47740273037, number 18)
+// roles: Retail
+EVALUATE SUMMARIZECOLUMNS('Product'[Product], 'Product'[Brand], KEEPFILTERS(TREATAS({ 2024, 2023 }, 'Date'[Year])), "m0", AVERAGE('Sales'[Quantity]), "m1", CALCULATE([Sales YTD], KEEPFILTERS('StoreProfile'[Format] IN { "Flagship", "Outlet" })))

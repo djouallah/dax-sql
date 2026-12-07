@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 31)
+EVALUATE ROW("m0", CALCULATE(CALCULATE([Catalog Sales Quantity], PARALLELPERIOD('date_dim'[d_date], -4, YEAR), 'customer_demographics'[cd_marital_status] <> "S"), INDEX(-1, ALL('customer_demographics'[cd_education_status]), ORDERBY('customer_demographics'[cd_education_status], ASC))))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 16)
+EVALUATE SUMMARIZECOLUMNS('Time Intelligence'[Time Intelligence], "m0", MAX(VAR v = CALCULATE(SUM('Inventory'[On Hand]), 'Customer'[Country] = "United States", KEEPFILTERS('Product'[Color] = "White")) RETURN v * 2 + TOTALYTD([Customers Recovered 90d], 'Date'[Date]), AVERAGEX(VALUES('Product'[Color]), MAX([Cumulative Sales In Selection], [Visual Running Sales]))))

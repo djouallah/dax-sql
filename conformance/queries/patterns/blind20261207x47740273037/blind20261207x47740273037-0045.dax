@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 45)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Category'[Category], "m0", RANKX(ALL('Currency'[Currency]), ROUND(COUNTROWS('Inventory'), 4))), FILTER(VALUES('Product'[Product]), MIN('Inventory'[On Hand]) > 100))

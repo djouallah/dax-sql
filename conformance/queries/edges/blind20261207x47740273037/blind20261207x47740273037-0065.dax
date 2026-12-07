@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 495632803 blind20261207x47740273037, number 65)
+EVALUATE SUMMARIZECOLUMNS('Date'[Weekend], 'Store'[Store], 'Country'[Country], TREATAS({ "Naïve Notebook", "Dust Mote", "Zero Price Promo" }, 'Product'[Product]), TREATAS({ "Crème Brûlée Torch" }, 'Product'[Product]), "m0", LEN(CONCATENATEX(VALUES('Customer'[City]), 'Customer'[City], ",")))

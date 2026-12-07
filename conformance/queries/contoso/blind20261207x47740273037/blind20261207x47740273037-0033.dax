@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 495632803 blind20261207x47740273037, number 33)
+EVALUATE SUMMARIZECOLUMNS("m0", AVERAGE('Returns'[ReturnQty]), "m1", AVERAGEX(VALUES('Product'[Name]), [Target Total]), "m2", COUNTROWS(FILTER(VALUES('Product'[Color]), AVERAGE('Sales'[Amount]) > 0)))

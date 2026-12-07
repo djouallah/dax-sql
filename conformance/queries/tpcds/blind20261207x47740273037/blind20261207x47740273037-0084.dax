@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 84)
+EVALUATE TOPN(2, ADDCOLUMNS(VALUES('ship_mode'[sm_type]), "m0", CALCULATE(IF(HASONEVALUE('customer_address'[ca_state]), AVERAGE('store_sales'[ss_quantity])), ALLSELECTED('ship_mode'[sm_type]))), [m0], DESC, 'ship_mode'[sm_type], ASC)

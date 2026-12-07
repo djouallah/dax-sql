@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 495632803 blind20261207x47740273037, number 41)
+// roles: Europe
+EVALUATE SUMMARIZECOLUMNS("m0", CALCULATE(DIVIDE(ABS(MIN('Sales'[Discount])), CALCULATE(([Share In Scope] * DISTINCTCOUNT('Store'[Store])), ALL('Date'[Month]))), KEEPFILTERS('Store'[Store] = "zz-none")), "m1", [Share In Scope])

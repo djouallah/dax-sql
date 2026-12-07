@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 495632803 blind20261207x47740273037, number 77)
+EVALUATE TOPN(2, SUMMARIZECOLUMNS('Date'[Month], "m0", COUNTROWS(FILTER(VALUES('Date'[Month]), DIVIDE(COUNTROWS(FILTER(VALUES('Product'[Brand]), MIN('Target'[Target]) > 1)), [Quantity Or Zero]) > 1))), [m0], DESC)

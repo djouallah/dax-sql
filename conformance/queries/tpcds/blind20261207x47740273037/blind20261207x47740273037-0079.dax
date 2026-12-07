@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 79)
+EVALUATE SUMMARIZECOLUMNS('store'[s_state], 'date_dim'[d_qoy], "m0", COUNTROWS(FILTER(VALUES('date_dim'[d_moy]), DIVIDE(COUNTROWS(FILTER(VALUES('item'[i_class]), MIN('catalog_sales'[cs_net_profit]) > 1)), [Store Profit % by Item Category]) > 1)), "m1", COUNTROWS('store_sales'))

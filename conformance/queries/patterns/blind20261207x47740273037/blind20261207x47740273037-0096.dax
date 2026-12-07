@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 96)
+EVALUATE ADDCOLUMNS(VALUES('Subcategory'[Subcategory]), "m0", IF(SELECTEDVALUE('Category'[Category]) = "Accessories", SUMX(SUMMARIZE('Sales', 'Date'[Year]), DISTINCTCOUNT('Employee'[Title])), MIN('Sales'[Net Price])))

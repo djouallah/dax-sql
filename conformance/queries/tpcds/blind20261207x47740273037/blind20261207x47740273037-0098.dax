@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 98)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('item'[i_current_price], "m0", COALESCE(AVERAGEX(VALUES('date_dim'[d_qoy]), MAX('catalog_sales'[cs_quantity])), 0)), FILTER(VALUES('date_dim'[d_year]), IF(OR([Catalog Sales Quantity] > 1000, NOT(ISBLANK(DISTINCTCOUNT('date_dim'[d_qoy])))), [Catalog Revenue], [Archive Source Rows]) > 1000))

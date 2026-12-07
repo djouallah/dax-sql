@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 495632803 blind20261207x47740273037, number 86)
+EVALUATE SUMMARIZECOLUMNS('Date'[Weekend], TREATAS({ "zz-none", "Free Sample", "Ångström Gauge" }, 'Product'[Product]), "m0", CALCULATE(DIVIDE([Sales YTD], [Margin %]), DATESBETWEEN('Date'[Date], DATE(2024, 8, 6), DATE(2023, 10, 12))))

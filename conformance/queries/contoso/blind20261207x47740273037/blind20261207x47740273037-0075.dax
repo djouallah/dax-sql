@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 495632803 blind20261207x47740273037, number 75)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Date'[Year]), VALUES('Date'[Date])), "m0", [Target Total])

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 61)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('item'[i_category]), VALUES('date_dim'[d_moy])), "m0", RANKX(ALL('store'[s_store_name]), ROUND(IF(SELECTEDVALUE('store'[s_city]) = "zz-none", COUNTROWS('store'), [Store Revenue Same Period LY]), 4)))

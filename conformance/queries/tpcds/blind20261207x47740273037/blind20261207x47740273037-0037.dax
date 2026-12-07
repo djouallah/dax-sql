@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 37)
+EVALUATE SUMMARIZE('store_sales', 'item'[i_brand], 'store'[s_city], "m0", ABS(ABS(COUNTROWS('catalog_sales'))), "m1", IF(SELECTEDVALUE('date_dim'[d_year]) = 2024, [Store Profit % by Item Category], SWITCH(TRUE(), [Store Profit % by Item Category] > 1, [Store Revenue YTD], [Catalog Sales Same Period LY] < 10, [Catalog Net Profit], DISTINCTCOUNT('item'[i_class]))))

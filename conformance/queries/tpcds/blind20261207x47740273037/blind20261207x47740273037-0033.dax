@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 33)
+EVALUATE TOPN(4, SUMMARIZECOLUMNS('store'[s_city], "m0", CALCULATE(TOTALYTD(DIVIDE([Store Revenue Same Period LY], CALCULATE([Catalog Revenue], ALL('store'[s_city]))), 'date_dim'[d_date]), NOT('item'[i_brand] IN { "amalgcorp #6", "importpack #1" }), FILTER(VALUES('store'[s_city]), CALCULATE([Store Revenue], REMOVEFILTERS('item'), TREATAS({ 2024, 2026, 2025 }, 'date_dim'[d_year])) > 10))), [m0], ASC)

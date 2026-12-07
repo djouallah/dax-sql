@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 91)
+EVALUATE TOPN(1, SUMMARIZECOLUMNS('Currency'[Currency], "m0", DIVIDE(CALCULATE(ROUND(SUM('Sales'[Net Price]), 0), DATESINPERIOD('Date'[Date], DATE(2022, 2, 7), -3, MONTH)), CALCULATE([Visual Metric Value], ALL('Customer'[Country])))), [m0], DESC)

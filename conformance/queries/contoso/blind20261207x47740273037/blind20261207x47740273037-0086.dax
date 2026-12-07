@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 495632803 blind20261207x47740273037, number 86)
+EVALUATE SUMMARIZECOLUMNS('Date'[Quarter], TREATAS({ "zz-none", "Jersey", "Road Bike" }, 'Product'[Name]), "m0", CALCULATE(DIVIDE([Sales PY], [Quantity]), DATESBETWEEN('Date'[Date], DATE(2024, 8, 6), DATE(2023, 10, 12))))

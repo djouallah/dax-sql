@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 73)
+EVALUATE ROW("m0", ABS([Margin %]), "m1", TOTALYTD(MAX('Budget'[Budget]), 'Date'[Date]), "m2", [Context Pct Of Parent])

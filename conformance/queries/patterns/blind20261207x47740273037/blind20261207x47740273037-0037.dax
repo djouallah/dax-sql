@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 37)
+EVALUATE TOPN(3, SUMMARIZECOLUMNS('Date'[Day Name], "m0", CALCULATE([Sales PY Parallel], REMOVEFILTERS('Product'))), [m0], ASC)

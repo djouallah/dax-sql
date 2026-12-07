@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 42)
+EVALUATE TOPN(2, ADDCOLUMNS(VALUES('customer_demographics'[cd_education_status]), "m0", CALCULATE(AVERAGE('store_sales'[ss_net_profit]), ALL('item'[i_class]), PARALLELPERIOD('date_dim'[d_date], -4, QUARTER))), [m0], DESC, 'customer_demographics'[cd_education_status], ASC)

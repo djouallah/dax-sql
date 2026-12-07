@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 21)
+EVALUATE ADDCOLUMNS(VALUES('date_dim'[d_year]), "m0", TOTALYTD([Store Revenue YoY], 'date_dim'[d_date]), "m1", AVERAGEX(VALUES('item'[i_category]), MIN('store_sales'[ss_quantity])))

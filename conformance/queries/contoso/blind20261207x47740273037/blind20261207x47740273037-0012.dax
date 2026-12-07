@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 495632803 blind20261207x47740273037, number 12)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Customer'[City]), VALUES('Product'[Price])), "m0", ABS(VAR v = SUM('Sales'[Amount]) RETURN v * 2 + AVERAGE('Returns'[ReturnQty])))

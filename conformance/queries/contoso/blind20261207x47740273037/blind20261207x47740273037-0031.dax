@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 495632803 blind20261207x47740273037, number 31)
+EVALUATE SUMMARIZECOLUMNS('Product'[Color], "m0", IF(ISINSCOPE('Date'[Month]), [Sales by Ship Date], [Customers]), "m1", [Products Sold], "m2", CALCULATE(DISTINCTCOUNT('Customer'[City]), ALL('Product'[Name]), 'Product'[Color] >= "Black"))

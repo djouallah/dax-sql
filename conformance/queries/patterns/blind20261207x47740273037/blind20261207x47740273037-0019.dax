@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 19)
+EVALUATE ADDCOLUMNS(VALUES('Date'[Year]), "m0", [List Price Amount Related], "m1", COUNTROWS(GENERATE(VALUES('Date'[Month]), TOPN(1, VALUES('Product'[Brand]), COALESCE(ROUND(MIN('Inventory'[On Hand]), 1), 0)))))

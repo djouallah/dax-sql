@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 44)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Date'[Month], "m0", VAR v = DIVIDE(DISTINCTCOUNT('Currency'[Currency]), [Segment Customer Count Fixed]) RETURN v * 2 + IF(AND([Order Lines] > 100, NOT(ISBLANK(AVERAGE('Inventory'[On Hand])))), [Sales USD Delivered Relationship], [Segment Customer Count Fixed]), "m1", MINX(VALUES('Customer'[Country]), CALCULATE([Margin], PARALLELPERIOD('Date'[Date], -1, QUARTER)))), KEEPFILTERS('Date'[Quarter] = 1))

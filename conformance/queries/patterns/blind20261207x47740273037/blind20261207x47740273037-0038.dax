@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 38)
+EVALUATE SUMMARIZECOLUMNS('Category'[Category], "m0", IF(SELECTEDVALUE('Product'[Color]) = "Black", ABS([Cumulative Sales All Dates]), ([Budget Fiscal YTD] * [Orders in Transit Relationship])))

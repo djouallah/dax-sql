@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 9)
+EVALUATE SUMMARIZECOLUMNS('item'[i_category], 'store'[s_city], "m0", CALCULATE(CALCULATE(DIVIDE([Catalog Sales Same Period LY], [Archive Files]), INDEX(2, ALL('item'[i_brand]), ORDERBY('item'[i_brand], DESC))), DATESBETWEEN('date_dim'[d_date], DATE(2025, 11, 13), DATE(2024, 12, 5))))

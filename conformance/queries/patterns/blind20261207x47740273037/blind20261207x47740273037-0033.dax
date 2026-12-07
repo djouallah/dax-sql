@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 33)
+EVALUATE SUMMARIZECOLUMNS("m0", AVERAGE('Budget'[Budget]), "m1", AVERAGEX(VALUES('Product'[Product]), [Inventory Avg Month End]), "m2", COUNTROWS(FILTER(VALUES('Product'[Brand]), AVERAGE('Inventory'[On Hand]) > 0)))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 57)
+EVALUATE ADDCOLUMNS(VALUES('customer_demographics'[cd_education_status]), "m0", [Catalog Revenue])

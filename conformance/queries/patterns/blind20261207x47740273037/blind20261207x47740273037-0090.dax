@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 90)
+EVALUATE SUMMARIZECOLUMNS('Currency'[Currency], TREATAS({ "Touring Bikes", "Bottles", "Shorts" }, 'Subcategory'[Subcategory]), KEEPFILTERS(TREATAS({ "Touring Bike C", "zz-none" }, 'Product'[Product])), "m0", ROUND(IF(ISBLANK(COUNTROWS('Inventory')), 0, DISTINCTCOUNT('Date'[Year])), 1), "m1", COUNTROWS('Product'))

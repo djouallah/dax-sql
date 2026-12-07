@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 7)
+EVALUATE SUMMARIZECOLUMNS("m0", CALCULATE(DIVIDE(SWITCH(TRUE(), [Store Net Profit] > 1, [Catalog Net Profit], MIN('catalog_sales'[cs_net_profit]) < 0, DISTINCTCOUNT('item'[i_class]), COUNTROWS('catalog_sales')), CALCULATE(COUNTROWS(FILTER(VALUES('item'[i_category]), [Store Net Profit] > 100)), ALL('date_dim'[d_moy]))), DATESINPERIOD('date_dim'[d_date], DATE(2024, 12, 24), -12, MONTH)))

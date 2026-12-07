@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 48)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Product'[Color]), VALUES('Customer'[City])), "m0", CALCULATE(MAX(SUM('Sales'[Net Price]), CALCULATE(SUM('Budget'[Budget]), FILTER(VALUES('Customer'[City]), [Segment Customer Sales Fixed] > 100))), 'Date'[Month] = 12))

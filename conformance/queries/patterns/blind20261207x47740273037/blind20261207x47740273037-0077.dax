@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 77)
+EVALUATE TOPN(2, SUMMARIZECOLUMNS('Date'[Day Name], "m0", COUNTROWS(FILTER(VALUES('Date'[Day Name]), DIVIDE(COUNTROWS(FILTER(VALUES('Product'[Color]), MIN('Budget'[Budget]) > 1)), [Subcategory Rank In Scope]) > 1))), [m0], DESC)

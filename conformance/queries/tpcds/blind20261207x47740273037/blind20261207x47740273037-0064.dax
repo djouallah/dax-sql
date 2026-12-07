@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 64)
+EVALUATE SUMMARIZE('catalog_sales', 'store'[s_state], 'item'[i_class], "m0", DISTINCTCOUNT('store'[s_store_name]), "m1", [Store Distinct Customers])

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 495632803 blind20261207x47740273037, number 98)
+EVALUATE SUMMARIZECOLUMNS('Product'[Price], 'Date'[Quarter], "m0", RANKX(ALL('Date'[Year]), ROUND(MINX(VALUES('Product'[Price]), AVERAGE('Sales'[Qty])), 4), , DESC, Dense), "m1", IF(ISBLANK(COALESCE(AVERAGE('Sales'[Qty]), 0)), 0, [Customers]))

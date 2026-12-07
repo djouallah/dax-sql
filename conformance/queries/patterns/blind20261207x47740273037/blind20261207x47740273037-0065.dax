@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 65)
+EVALUATE SUMMARIZECOLUMNS('Employee'[Title], 'Customer'[City], 'Customer'[Country], TREATAS({ "Mountain Bike A", "Helmet D", "Short D" }, 'Product'[Product]), TREATAS({ "Glove A" }, 'Product'[Product]), "m0", LEN(CONCATENATEX(VALUES('Category'[Category]), 'Category'[Category], ",")))

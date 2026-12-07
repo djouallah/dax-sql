@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 495632803 blind20261207x47740273037, number 40)
+EVALUATE ADDCOLUMNS(VALUES('Product'[Brand]), "m0", CALCULATE([Lines], KEEPFILTERS('Date'[Weekend] IN { TRUE(), FALSE() })), "m1", CALCULATE([Big Customers], DATESINPERIOD('Date'[Date], DATE(2023, 12, 17), -1, MONTH)))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 68)
+EVALUATE ADDCOLUMNS(VALUES('date_dim'[d_moy]), "m0", COUNTROWS(FILTER(VALUES('item'[i_color]), CALCULATE(COUNTROWS('item'), PARALLELPERIOD('date_dim'[d_date], -1, QUARTER)) > 1)))

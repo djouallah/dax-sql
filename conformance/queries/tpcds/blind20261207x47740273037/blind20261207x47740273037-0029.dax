@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 29)
+EVALUATE TOPN(1, SUMMARIZECOLUMNS('item'[i_color], "m0", CALCULATE(COUNTROWS('store'), ALLSELECTED('store'[s_city]))), [m0], ASC)

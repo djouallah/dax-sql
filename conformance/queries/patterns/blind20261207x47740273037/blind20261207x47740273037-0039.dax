@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 39)
+EVALUATE SUMMARIZECOLUMNS('Time Intelligence'[Time Intelligence], "m0", IF(OR([Sales Fiscal YTD Manual] > 100, NOT(ISBLANK(COUNTROWS('Inventory')))), MIN('Sales'[Quantity]), [List Price Amount Related]))

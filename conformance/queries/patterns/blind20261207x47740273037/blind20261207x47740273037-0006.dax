@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 6)
+EVALUATE ROW("m0", (COUNTROWS('Inventory') + ABS(RANKX(ALL('Customer'[City]), ROUND([Context Level], 4)))), "m1", CALCULATE(IF(ISINSCOPE('Product'[Color]), SUM('Inventory'[On Hand]), IF(OR(MIN('Inventory'[On Hand]) > 10, NOT(ISBLANK(MIN('Budget'[Budget])))), [Cumulative Sales All Dates], DISTINCTCOUNT('Category'[Category]))), DATESINPERIOD('Date'[Date], DATE(2023, 11, 5), -1, MONTH)))

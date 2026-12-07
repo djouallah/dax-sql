@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 495632803 blind20261207x47740273037, number 28)
+EVALUATE ADDCOLUMNS(VALUES('Product'[Color]), "m0", DIVIDE([Products Sold], DISTINCTCOUNT('Customer'[City])), "m1", SUMX(SUMMARIZE('Sales', 'Customer'[Customer]), COUNTROWS('Product')))

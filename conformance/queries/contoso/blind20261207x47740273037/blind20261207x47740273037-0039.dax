@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 495632803 blind20261207x47740273037, number 39)
+EVALUATE SUMMARIZECOLUMNS('Scale'[Scale], "m0", IF(OR([Share of Category] > 100, NOT(ISBLANK(COUNTROWS('Customer')))), MIN('Sales'[Qty]), [Best Customer Sales]))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 495632803 blind20261207x47740273037, number 96)
+EVALUATE ADDCOLUMNS(VALUES('Product'[Color]), "m0", IF(SELECTEDVALUE('Customer'[City]) = "Boston", SUMX(SUMMARIZE('Sales', 'Region'[Region]), DISTINCTCOUNT('Date'[Weekend])), MIN('Sales'[Unit Price])))

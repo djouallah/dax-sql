@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 495632803 blind20261207x47740273037, number 44)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Date'[Quarter], "m0", VAR v = DIVIDE(DISTINCTCOUNT('StoreProfile'[Format]), [Margin %]) RETURN v * 2 + IF(AND([Margin] > 100, NOT(ISBLANK(AVERAGE('Sales'[Discount])))), [Sales YoY %], [Margin %]), "m1", MINX(VALUES('Store'[Store]), CALCULATE([Total Cost], PARALLELPERIOD('Date'[Date], -1, QUARTER)))), KEEPFILTERS('Date'[Quarter] = "Q1"))

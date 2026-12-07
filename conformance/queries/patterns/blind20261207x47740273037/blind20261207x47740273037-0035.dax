@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 35)
+EVALUATE SUMMARIZECOLUMNS('Customer'[City], 'Currency'[Currency], 'Product'[Product], "m0", COALESCE([Sales Rolling 12M Manual], 0), "m1", ABS(COUNTROWS('Product')), "m2", IF(SELECTEDVALUE('Date'[Month]) = 12, [Customers Via Expanded Sales], [Sales PY DateAdd]))

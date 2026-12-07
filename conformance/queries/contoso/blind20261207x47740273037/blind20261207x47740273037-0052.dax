@@ -1,0 +1,3 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 495632803 blind20261207x47740273037, number 52)
+// roles: Paris
+EVALUATE SUMMARIZECOLUMNS('Time Calc'[Time Calc], 'Customer'[Customer], "m0", CALCULATE([Return Rate], DATESBETWEEN('Date'[Date], DATE(2023, 6, 11), DATE(2024, 2, 12))))

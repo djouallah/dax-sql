@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 86)
+EVALUATE SUMMARIZECOLUMNS('Employee'[Title], TREATAS({ "zz-none", "Jersey B", "Unsold Widget" }, 'Product'[Product]), "m0", CALCULATE(DIVIDE([Sales By Delivery Date], [Segment Customer Sales Fixed]), DATESBETWEEN('Date'[Date], DATE(2024, 5, 25), DATE(2023, 3, 3))))

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 47)
+EVALUATE SUMMARIZECOLUMNS('Time Intelligence'[Time Intelligence], "m0", CALCULATE(COUNTROWS('Customer'), NOT('Product'[Brand] IN { "Northwind" }), FILTER(ALL('Employee'[Title]), 'Employee'[Title] <> "Associate")))

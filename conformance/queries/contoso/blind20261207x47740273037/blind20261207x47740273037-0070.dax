@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 495632803 blind20261207x47740273037, number 70)
+EVALUATE TOPN(3, SUMMARIZECOLUMNS('Date'[Quarter], "m0", CALCULATE(DIVIDE(CALCULATE([Red Sales Kept], INDEX(1, ALL('Product'[Price]), ORDERBY('Product'[Price], DESC))), CALCULATE([Product Count], PARALLELPERIOD('Date'[Date], -4, QUARTER), DATESINPERIOD('Date'[Date], DATE(2024, 1, 13), -1, QUARTER))), NOT('Product'[Color] IN { "Blue", "Red" }), DATESINPERIOD('Date'[Date], DATE(1999, 1, 1), -6, DAY))), [m0], ASC)

@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 495632803 blind20261207x47740273037, number 47)
+EVALUATE SUMMARIZECOLUMNS('Time Calc'[Time Calc], "m0", CALCULATE(COUNTROWS('Product'), NOT('Product'[Color] IN { "Red" }), FILTER(ALL('Date'[Quarter]), 'Date'[Quarter] <> 1)))

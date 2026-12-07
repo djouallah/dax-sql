@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 80)
+EVALUATE TOPN(3, ADDCOLUMNS(VALUES('item'[i_category]), "m0", CALCULATE(CALCULATE([Store Revenue Same Period LY], ALLSELECTED('item'[i_color])), ALLSELECTED('store'[s_store_name]))), [m0], DESC, 'item'[i_category], ASC)

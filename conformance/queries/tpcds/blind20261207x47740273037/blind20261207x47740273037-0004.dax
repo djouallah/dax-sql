@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 4)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('item'[i_brand], 'store'[s_state], "m0", CALCULATE(DISTINCTCOUNT('date_dim'[d_moy]), ALLSELECTED('customer_demographics'[cd_marital_status])), "m1", CALCULATE(COALESCE(AVERAGE('store_sales'[ss_net_profit]), 0), PARALLELPERIOD('date_dim'[d_date], -1, QUARTER))), NOT('ship_mode'[sm_type] IN { "TWO DAY", "REGULAR" }))

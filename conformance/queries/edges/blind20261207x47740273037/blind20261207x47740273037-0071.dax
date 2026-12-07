@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 495632803 blind20261207x47740273037, number 71)
+EVALUATE SUMMARIZE('Sales', 'StoreProfile'[Format], 'Region'[Region], "m0", (MIN('Target'[Target]) * [Sales YoY %]), "m1", CALCULATE(MIN('Target'[Target]), ALLSELECTED('Region'[Region])))

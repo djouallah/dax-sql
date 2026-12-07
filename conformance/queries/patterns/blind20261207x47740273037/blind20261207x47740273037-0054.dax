@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 54)
+EVALUATE SUMMARIZE('Inventory', 'Product'[Product], "m0", CALCULATE(COALESCE(MINX(VALUES('Date'[Day Name]), MAX('Sales'[Quantity])), 0), ALLSELECTED('Date'[Day Name]), TREATAS({ "Accessories" }, 'Category'[Category])))

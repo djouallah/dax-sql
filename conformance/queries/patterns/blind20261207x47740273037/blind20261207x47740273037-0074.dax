@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 74)
+EVALUATE TOPN(4, ADDCOLUMNS(VALUES('Product'[Brand]), "m0", [Customers Avg Active Months]), [m0], DESC, 'Product'[Brand], ASC)

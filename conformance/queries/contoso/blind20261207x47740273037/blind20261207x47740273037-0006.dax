@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 495632803 blind20261207x47740273037, number 6)
+EVALUATE ROW("m0", (COUNTROWS('Customer') + ABS(RANKX(ALL('Category'[Category]), ROUND([Products Sold], 4)))), "m1", CALCULATE(IF(ISINSCOPE('Product'[Color]), SUM('Sales'[Amount]), IF(OR(MIN('Sales'[Amount]) > 10, NOT(ISBLANK(MIN('Returns'[ReturnQty])))), [All Sales], DISTINCTCOUNT('Category'[Category]))), DATESINPERIOD('Date'[Date], DATE(2024, 3, 24), -1, MONTH)))

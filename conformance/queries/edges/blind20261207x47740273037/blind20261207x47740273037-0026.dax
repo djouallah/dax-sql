@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 495632803 blind20261207x47740273037, number 26)
+EVALUATE SUMMARIZECOLUMNS('Date'[Year], 'Date'[Quarter], "m0", [Sales vs Target], "m1", [Lines])

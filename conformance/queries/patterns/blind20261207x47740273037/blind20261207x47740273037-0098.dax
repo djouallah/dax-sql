@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 98)
+EVALUATE SUMMARIZECOLUMNS('Category'[Category], 'Employee'[Title], "m0", RANKX(ALL('Date'[Quarter]), ROUND(MINX(VALUES('Category'[Category]), AVERAGE('Sales'[Net Price])), 4), , DESC, Dense), "m1", IF(ISBLANK(COALESCE(AVERAGE('Sales'[Net Price]), 0)), 0, [Subcategory Rank In Scope]))

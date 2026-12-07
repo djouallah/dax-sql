@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 99)
+EVALUATE SUMMARIZECOLUMNS('item'[i_brand], 'store'[s_city], 'date_dim'[d_moy], "m0", IF(ROUND([Store Revenue], 0) > 10, COUNTROWS(GENERATE(VALUES('customer_demographics'[cd_marital_status]), TOPN(1, VALUES('item'[i_color]), [Catalog Sales YoY]))), AVERAGE('catalog_sales'[cs_quantity])))

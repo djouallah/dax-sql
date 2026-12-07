@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 495632803 blind20261207x47740273037, number 57)
+EVALUATE TOPN(1, ADDCOLUMNS(VALUES('Date'[Year]), "m0", [Share of Category]), [m0], DESC, 'Date'[Year], ASC)

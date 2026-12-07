@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 495632803 blind20261207x47740273037, number 79)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Product'[Name]), VALUES('Customer'[Customer])), "m0", IF(MIN('Sales'[Amount]) > 1, [Return Rate], AVERAGE('Sales'[Amount])))

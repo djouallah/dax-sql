@@ -1,0 +1,2 @@
+# Rows appended by blind rounds and by hand: a rebase keeps both sides.
+conformance/blind/history.jsonl merge=union

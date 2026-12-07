@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs contoso 100 495632803 blind20261207x47740273037, number 54)
+EVALUATE SUMMARIZE('Returns', 'Product'[Name], "m0", CALCULATE(COALESCE(MINX(VALUES('Date'[Month]), MAX('Sales'[Qty])), 0), ALLSELECTED('Date'[Month]), TREATAS({ 1000 }, 'Product'[Price])))

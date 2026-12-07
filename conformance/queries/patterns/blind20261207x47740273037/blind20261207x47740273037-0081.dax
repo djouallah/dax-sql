@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 81)
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Customer'[Gender], "m0", [Sales Ordered and Delivered in Period]), FILTER(ALL('Category'[Category]), 'Category'[Category] <> "Bikes"))

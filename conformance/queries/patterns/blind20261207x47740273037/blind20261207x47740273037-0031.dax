@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 31)
+EVALUATE SUMMARIZECOLUMNS('Product'[Brand], "m0", IF(ISINSCOPE('Date'[Day Name]), [Sales PY DateAdd], [Product Sales Rank Skip]), "m1", [Context Pct Of Parent], "m2", CALCULATE(DISTINCTCOUNT('Customer'[Gender]), ALL('Product'[Color]), 'Product'[Brand] >= "Contoso"))

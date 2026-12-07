@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 43)
+EVALUATE SUMMARIZECOLUMNS("m0", ABS(MIN('catalog_sales'[cs_quantity])), "m1", [Catalog Net Profit], "m2", SUM('catalog_sales'[cs_quantity]))

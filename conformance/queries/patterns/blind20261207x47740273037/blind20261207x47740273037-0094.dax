@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 94)
+EVALUATE SUMMARIZE('Inventory', 'Product'[Brand], 'Product'[Color], "m0", MINX(VALUES('Subcategory'[Subcategory]), [Sales USD]), "m1", COUNTROWS('Inventory'))

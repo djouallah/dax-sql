@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs patterns 100 495632803 blind20261207x47740273037, number 70)
+EVALUATE TOPN(3, SUMMARIZECOLUMNS('Currency'[Currency], "m0", CALCULATE(DIVIDE(CALCULATE([Customers To Date], INDEX(1, ALL('Category'[Category]), ORDERBY('Category'[Category], DESC))), CALCULATE([Margin %], PARALLELPERIOD('Date'[Date], -4, QUARTER), DATESINPERIOD('Date'[Date], DATE(2023, 7, 20), -1, QUARTER))), NOT('Product'[Brand] IN { "Fabrikam", "Northwind" }), DATESINPERIOD('Date'[Date], DATE(1999, 1, 1), -6, DAY))), [m0], ASC)

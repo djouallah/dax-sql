@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs edges 100 495632803 blind20261207x47740273037, number 48)
+EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Product'[Brand]), VALUES('Store'[Store])), "m0", CALCULATE(MAX(SUM('Sales'[Unit Price]), CALCULATE(SUM('Target'[Target]), FILTER(VALUES('Store'[Store]), [Margin %] > 100))), 'Date'[Quarter] = "Q2"))

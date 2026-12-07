@@ -1,0 +1,2 @@
+// note: a random query (conformance/tools/fuzz.mjs tpcds 100 495632803 blind20261207x47740273037, number 97)
+EVALUATE TOPN(4, SUMMARIZECOLUMNS('item'[i_category], "m0", [Store Profit % by Item Category]), [m0], DESC)

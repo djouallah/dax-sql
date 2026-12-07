@@ -1,0 +1,2 @@
+// note: ABS, SIGN, EVEN and ODD of a date
+EVALUATE ROW("a", ABS(DATE(2020, 1, 1)), "s", SIGN(DATE(2020, 1, 1)), "e", EVEN(DATE(2020, 1, 1)), "o", ODD(DATE(2020, 1, 1)))

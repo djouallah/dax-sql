@@ -1,0 +1,2 @@
+// note: MROUND, CEILING and FLOOR of a datetime
+EVALUATE ROW("m", MROUND(DATE(2020, 1, 1) + TIME(18, 0, 0), 1), "c", CEILING(DATE(2020, 1, 1) + TIME(6, 0, 0), 1), "f", FLOOR(DATE(2020, 1, 1) + TIME(18, 0, 0), 7))

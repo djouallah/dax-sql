@@ -1,0 +1,2 @@
+// note: TRUNC and INT of a datetime, TRUNC to a digit
+EVALUATE ROW("t", TRUNC(DATE(2020, 1, 1) + TIME(18, 0, 0)), "t1", TRUNC(DATE(2020, 1, 1) + TIME(18, 0, 0), 1), "i", INT(DATE(2020, 1, 1) + TIME(18, 0, 0)), "td", TRUNC(DATE(2020, 1, 1)))

@@ -1,0 +1,2 @@
+// note: ROUND of a measure that is a date, by a column (the blind query's shape)
+EVALUATE ADDCOLUMNS(VALUES('Customer'[Gender]), "r", ROUND([Customer First Purchase], 1), "p", ROUND([Customer First Purchase], 1) > 0, "t", TRUNC([Customer First Purchase]))

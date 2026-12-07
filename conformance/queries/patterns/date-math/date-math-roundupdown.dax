@@ -1,0 +1,2 @@
+// note: ROUNDUP and ROUNDDOWN of a date and a datetime
+EVALUATE ROW("u", ROUNDUP(DATE(2020, 1, 1) + TIME(6, 0, 0), 0), "d", ROUNDDOWN(DATE(2020, 1, 1) + TIME(18, 0, 0), 0), "u1", ROUNDUP(DATE(2020, 1, 1), 1))

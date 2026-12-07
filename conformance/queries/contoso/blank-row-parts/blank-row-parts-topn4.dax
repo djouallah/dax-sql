@@ -1,0 +1,2 @@
+// note: blind20261207x47737757243-0086 with every color: where the blank color's value sorts
+EVALUATE TOPN(4, ADDCOLUMNS(VALUES('Product'[Color]), "m0", ABS(MAX(DIVIDE([Line Value], CALCULATE([Return Rate], ALL('Customer'[Customer]))), IF(ISINSCOPE('Category'[Category]), [Line Value], [Red Sales])))), [m0], DESC, 'Product'[Color], ASC)

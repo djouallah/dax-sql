@@ -1,0 +1,2 @@
+// note: ROUND of a date and of a datetime, to a digit, to none, to tens (blind20261207x47737757243-0075, patterns: DuckDB had no DATE * DOUBLE)
+EVALUATE ROW("d1", ROUND(DATE(2020, 1, 1), 1), "d0", ROUND(DATE(2020, 1, 1) + TIME(18, 0, 0), 0), "dm", ROUND(DATE(2020, 1, 1) + TIME(6, 0, 0), -1), "dt", ROUND(DATE(2020, 1, 1) + TIME(18, 0, 0), 2))

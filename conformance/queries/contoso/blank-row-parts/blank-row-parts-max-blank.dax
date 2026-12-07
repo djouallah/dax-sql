@@ -1,0 +1,2 @@
+// note: MAX of a blank and a number, and of a number and a blank, on the blank color
+EVALUATE ADDCOLUMNS(VALUES('Product'[Color]), "a", MAX(BLANK(), [Red Sales]), "b", MAX([Red Sales], BLANK()), "c", MAX([Line Value], [Red Sales]), "e", ABS(MAX([Line Value], [Red Sales])))

@@ -260,7 +260,7 @@ export class Lowerer {
         // VALUES, ALL: the rows, and the table's blank row when it has one.
         const r = this.table(x.src, scope).render();
         const blank = this.blankRow(x.table, x.ctx, scope, bb => { bb.setOut(x.cols, x.lineage.map(l => bb.res.listed(l))); return bb.render(); })
-          ?? (x.ghost ? this.ghostRow(x.table, x.ctx, x.lineage) : null);
+          ?? (x.ghost ? this.ghostRow(x.table, x.ctx, x.lineage, scope) : null);
         if (!blank) return this.fromRendered(r, x.cols);
         return this.fromRel(P.distinct(P.union([this.exact(r), this.exact(blank)])), x.cols);
       }

@@ -1,0 +1,2 @@
+// note: TOPN of one row by a text column ascending, and by an expression of it
+EVALUATE UNION(TOPN(1, VALUES('Product'[Color]), 'Product'[Color], ASC), TOPN(1, VALUES('Product'[Color]), 'Product'[Color] & "", ASC))

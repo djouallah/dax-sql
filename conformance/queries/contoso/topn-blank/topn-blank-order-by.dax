@@ -1,0 +1,2 @@
+// note: the same values in ORDER BY, ascending: where the blank color sorts there
+EVALUATE VALUES('Product'[Color]) ORDER BY 'Product'[Color] ASC

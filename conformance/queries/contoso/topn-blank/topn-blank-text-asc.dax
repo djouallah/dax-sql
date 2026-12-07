@@ -1,0 +1,2 @@
+// note: TOPN by a text column ascending, its blank among the values (blind20261207x47737757243-0086: Power BI's TOPN left the blank color out of a tie)
+EVALUATE TOPN(2, VALUES('Product'[Color]), 'Product'[Color], ASC)

@@ -1,0 +1,2 @@
+// note: TOPN by a constant, then by a text column ascending
+EVALUATE TOPN(2, ADDCOLUMNS(VALUES('Product'[Color]), "k", 1), [k], DESC, 'Product'[Color], ASC)

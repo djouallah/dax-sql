@@ -1,0 +1,2 @@
+// note: TOPN by a number column ascending and descending, its blank among the values
+EVALUATE UNION(TOPN(1, VALUES('Product'[Price]), 'Product'[Price], ASC), TOPN(1, VALUES('Product'[Price]), 'Product'[Price], DESC))

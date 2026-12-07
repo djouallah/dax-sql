@@ -1,0 +1,2 @@
+// note: TOPN by a text column descending, its blank among the values
+EVALUATE TOPN(2, VALUES('Product'[Color]), 'Product'[Color], DESC)

@@ -1,0 +1,2 @@
+// note: IF of a query measure (no format string) or the ratio of model measures, / 7
+DEFINE MEASURE 'store_sales'[SR] = SUM('store_sales'[ss_ext_sales_price]) MEASURE 'store_sales'[R] = DIVIDE([SR], SUM('catalog_sales'[cs_ext_sales_price])) EVALUATE SUMMARIZECOLUMNS('store'[s_state], "x", IF(SUM('store_sales'[ss_quantity]) > 0, [SR], DIVIDE([Store Revenue], [Catalog Revenue])) / 7)

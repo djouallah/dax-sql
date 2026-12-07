@@ -1,0 +1,2 @@
+// note: DIVIDE(2 + [Store Revenue], 7) and DIVIDE(2 + a query measure of the same sum, 7)
+DEFINE MEASURE 'store_sales'[SR] = SUM('store_sales'[ss_ext_sales_price]) MEASURE 'store_sales'[R] = DIVIDE([SR], SUM('catalog_sales'[cs_ext_sales_price])) EVALUATE SUMMARIZECOLUMNS('store'[s_state], "x", DIVIDE(2 + [Store Revenue], 7), "y", DIVIDE(2 + [SR], 7))

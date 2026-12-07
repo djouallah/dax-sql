@@ -1,0 +1,652 @@
+{
+ "coalesce-text-gt": {
+  "hash": "6f6af874d60d0e91fc2d87e9f2254701957842ed",
+  "columns": [
+   "Customer[Customer]",
+   "[band]",
+   "[gt]"
+  ],
+  "rows": [
+   [
+    "Customer 059",
+    "Top",
+    1
+   ],
+   [
+    "Customer 058",
+    "Top",
+    1
+   ],
+   [
+    "Customer 057",
+    "Top",
+    1
+   ],
+   [
+    "Customer 056",
+    "Top",
+    1
+   ],
+   [
+    "Customer 055",
+    "High",
+    1
+   ],
+   [
+    "Customer 054",
+    "Top",
+    1
+   ],
+   [
+    "Customer 053",
+    "Top",
+    1
+   ],
+   [
+    "Customer 052",
+    "High",
+    1
+   ],
+   [
+    "Customer 051",
+    "Top",
+    1
+   ],
+   [
+    "Customer 050",
+    "Top",
+    1
+   ],
+   [
+    "Customer 049",
+    "High",
+    1
+   ],
+   [
+    "Customer 048",
+    "Top",
+    1
+   ],
+   [
+    "Customer 047",
+    "Top",
+    1
+   ],
+   [
+    "Customer 046",
+    "Top",
+    1
+   ],
+   [
+    "Customer 045",
+    "High",
+    1
+   ],
+   [
+    "Customer 044",
+    "High",
+    1
+   ],
+   [
+    "Customer 043",
+    "Top",
+    1
+   ],
+   [
+    "Customer 042",
+    "Top",
+    1
+   ],
+   [
+    "Customer 041",
+    "High",
+    1
+   ],
+   [
+    "Customer 040",
+    "Top",
+    1
+   ],
+   [
+    "Customer 039",
+    "High",
+    1
+   ],
+   [
+    "Customer 038",
+    "Top",
+    1
+   ],
+   [
+    "Customer 037",
+    "Top",
+    1
+   ],
+   [
+    "Customer 036",
+    "Top",
+    1
+   ],
+   [
+    "Customer 035",
+    "Top",
+    1
+   ],
+   [
+    "Customer 034",
+    "High",
+    1
+   ],
+   [
+    "Customer 033",
+    "High",
+    1
+   ],
+   [
+    "Customer 032",
+    "Top",
+    1
+   ],
+   [
+    "Customer 031",
+    "High",
+    1
+   ],
+   [
+    "Customer 030",
+    "Top",
+    1
+   ],
+   [
+    "Customer 029",
+    "Top",
+    1
+   ],
+   [
+    "Customer 028",
+    "Top",
+    1
+   ],
+   [
+    "Customer 027",
+    "Top",
+    1
+   ],
+   [
+    "Customer 026",
+    "Top",
+    1
+   ],
+   [
+    "Customer 025",
+    "High",
+    1
+   ],
+   [
+    "Customer 024",
+    "High",
+    1
+   ],
+   [
+    "Customer 023",
+    "Top",
+    1
+   ],
+   [
+    "Customer 022",
+    "Top",
+    1
+   ],
+   [
+    "Customer 021",
+    "Top",
+    1
+   ],
+   [
+    "Customer 020",
+    "Top",
+    1
+   ],
+   [
+    "Customer 019",
+    "Top",
+    1
+   ],
+   [
+    "Customer 018",
+    "High",
+    1
+   ],
+   [
+    "Customer 017",
+    "Top",
+    1
+   ],
+   [
+    "Customer 016",
+    "Top",
+    1
+   ],
+   [
+    "Customer 015",
+    "Top",
+    1
+   ],
+   [
+    "Customer 014",
+    "Top",
+    1
+   ],
+   [
+    "Customer 013",
+    "High",
+    1
+   ],
+   [
+    "Customer 012",
+    "Top",
+    1
+   ],
+   [
+    "Customer 011",
+    "Top",
+    1
+   ],
+   [
+    "Customer 010",
+    "Top",
+    1
+   ],
+   [
+    "Customer 009",
+    "High",
+    1
+   ],
+   [
+    "Customer 008",
+    "Top",
+    1
+   ],
+   [
+    "Customer 007",
+    "High",
+    1
+   ],
+   [
+    "Customer 006",
+    "Top",
+    1
+   ],
+   [
+    "Customer 005",
+    "Top",
+    1
+   ],
+   [
+    "Customer 004",
+    "Top",
+    1
+   ],
+   [
+    "Customer 003",
+    "Top",
+    1
+   ],
+   [
+    "Customer 002",
+    "High",
+    1
+   ],
+   [
+    "Customer 001",
+    "Top",
+    1
+   ],
+   [
+    "Customer 000",
+    "Low",
+    1
+   ],
+   [
+    "Customer 099",
+    "High",
+    1
+   ],
+   [
+    "Customer 098",
+    "Top",
+    1
+   ],
+   [
+    "Customer 097",
+    "Top",
+    1
+   ],
+   [
+    "Customer 096",
+    "Top",
+    1
+   ],
+   [
+    "Customer 095",
+    "High",
+    1
+   ],
+   [
+    "Customer 094",
+    "Top",
+    1
+   ],
+   [
+    "Customer 093",
+    "Top",
+    1
+   ],
+   [
+    "Customer 092",
+    "Top",
+    1
+   ],
+   [
+    "Customer 091",
+    "Top",
+    1
+   ],
+   [
+    "Customer 090",
+    "Medium",
+    1
+   ],
+   [
+    "Customer 089",
+    "Top",
+    1
+   ],
+   [
+    "Customer 088",
+    "High",
+    1
+   ],
+   [
+    "Customer 087",
+    "Top",
+    1
+   ],
+   [
+    "Customer 086",
+    "Top",
+    1
+   ],
+   [
+    "Customer 085",
+    "Top",
+    1
+   ],
+   [
+    "Customer 084",
+    "Top",
+    1
+   ],
+   [
+    "Customer 083",
+    "Top",
+    1
+   ],
+   [
+    "Customer 082",
+    "High",
+    1
+   ],
+   [
+    "Customer 081",
+    "Top",
+    1
+   ],
+   [
+    "Customer 080",
+    "High",
+    1
+   ],
+   [
+    "Customer 079",
+    "Top",
+    1
+   ],
+   [
+    "Customer 078",
+    "Top",
+    1
+   ],
+   [
+    "Customer 077",
+    "Top",
+    1
+   ],
+   [
+    "Customer 076",
+    "Top",
+    1
+   ],
+   [
+    "Customer 075",
+    "Top",
+    1
+   ],
+   [
+    "Customer 074",
+    "Top",
+    1
+   ],
+   [
+    "Customer 073",
+    "Top",
+    1
+   ],
+   [
+    "Customer 072",
+    "High",
+    1
+   ],
+   [
+    "Customer 071",
+    "Top",
+    1
+   ],
+   [
+    "Customer 070",
+    "Top",
+    1
+   ],
+   [
+    "Customer 069",
+    "Top",
+    1
+   ],
+   [
+    "Customer 068",
+    "Top",
+    1
+   ],
+   [
+    "Customer 067",
+    "High",
+    1
+   ],
+   [
+    "Customer 066",
+    "Top",
+    1
+   ],
+   [
+    "Customer 065",
+    "Top",
+    1
+   ],
+   [
+    "Customer 064",
+    "High",
+    1
+   ],
+   [
+    "Customer 063",
+    "Top",
+    1
+   ],
+   [
+    "Customer 062",
+    "High",
+    1
+   ],
+   [
+    "Customer 061",
+    "Top",
+    1
+   ],
+   [
+    "Customer 060",
+    "Top",
+    1
+   ],
+   [
+    "Customer 119",
+    "High",
+    1
+   ],
+   [
+    "Customer 118",
+    "High",
+    1
+   ],
+   [
+    "Customer 117",
+    "High",
+    1
+   ],
+   [
+    "Customer 116",
+    "Top",
+    1
+   ],
+   [
+    "Customer 115",
+    "High",
+    1
+   ],
+   [
+    "Customer 114",
+    "High",
+    1
+   ],
+   [
+    "Customer 113",
+    "Top",
+    1
+   ],
+   [
+    "Customer 112",
+    "Top",
+    1
+   ],
+   [
+    "Customer 111",
+    "Top",
+    1
+   ],
+   [
+    "Customer 110",
+    "High",
+    1
+   ],
+   [
+    "Customer 109",
+    "Top",
+    1
+   ],
+   [
+    "Customer 108",
+    "High",
+    1
+   ],
+   [
+    "Customer 107",
+    "Top",
+    1
+   ],
+   [
+    "Customer 106",
+    "Top",
+    1
+   ],
+   [
+    "Customer 105",
+    "High",
+    1
+   ],
+   [
+    "Customer 104",
+    "High",
+    1
+   ],
+   [
+    "Customer 103",
+    "Top",
+    1
+   ],
+   [
+    "Customer 102",
+    "High",
+    1
+   ],
+   [
+    "Customer 101",
+    "Top",
+    1
+   ],
+   [
+    "Customer 100",
+    "Top",
+    1
+   ],
+   [
+    "Customer 120",
+    "Top",
+    1
+   ],
+   [
+    null,
+    null,
+    2
+   ]
+  ]
+ },
+ "text-divide-branch": {
+  "hash": "ff2c2fc1a0bee9bdfdfed0bc40ace138835512e5",
+  "columns": [
+   "Date[Year]",
+   "[never]",
+   "[blank]"
+  ],
+  "rows": [
+   [
+    2023,
+    1.0,
+    null
+   ],
+   [
+    2024,
+    1.0,
+    null
+   ],
+   [
+    2022,
+    1.0,
+    null
+   ],
+   [
+    null,
+    1.0,
+    null
+   ]
+  ]
+ }
+}

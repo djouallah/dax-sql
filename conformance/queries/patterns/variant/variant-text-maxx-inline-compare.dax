@@ -1,0 +1,2 @@
+// note: MAXX and MINX of a text column, written in the query, compared with a number
+EVALUATE ROW("mx", MAXX(VALUES('Subcategory'[Subcategory]), 'Subcategory'[Subcategory]) > 100, "mn", MINX(VALUES('Subcategory'[Subcategory]), 'Subcategory'[Subcategory]) < 100, "neg", MAXX(VALUES('Subcategory'[Subcategory]), 'Subcategory'[Subcategory]) > -1E300)

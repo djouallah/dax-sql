@@ -1,0 +1,2 @@
+// note: MAX of a text column compared with a number
+EVALUATE ROW("gt", MAX('Subcategory'[Subcategory]) > 100)

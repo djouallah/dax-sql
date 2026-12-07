@@ -1,0 +1,2 @@
+// note: a measure that is MAXX of a text compared with a number, by a column (blank on some rows)
+EVALUATE ADDCOLUMNS(VALUES('Category'[Category]), "t", [Visual Best Subcategory], "gt", [Visual Best Subcategory] > 100, "lt", [Visual Best Subcategory] < 100)

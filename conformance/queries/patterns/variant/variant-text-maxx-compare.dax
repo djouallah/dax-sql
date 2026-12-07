@@ -1,0 +1,2 @@
+// note: a measure that is MAXX of a text, compared with a number by each operator (blind20261207x47737757243-0095, patterns: Power BI took > 100 as true)
+EVALUATE ROW("gt", [Visual Best Subcategory] > 100, "ge", [Visual Best Subcategory] >= 100, "lt", [Visual Best Subcategory] < 100, "le", [Visual Best Subcategory] <= 100, "eq", [Visual Best Subcategory] = 100, "ne", [Visual Best Subcategory] <> 100)

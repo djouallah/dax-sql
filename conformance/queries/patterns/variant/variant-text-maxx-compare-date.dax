@@ -1,0 +1,2 @@
+// note: a measure that is MAXX of a text, compared with a date and with a logical
+EVALUATE ROW("d", [Visual Best Subcategory] > DATE(2020, 1, 1), "dl", [Visual Best Subcategory] < DATE(2020, 1, 1))

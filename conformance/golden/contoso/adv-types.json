@@ -1986,6 +1986,33 @@
    ]
   ]
  },
+ "adv-ty-negative-zero-aggregate-probe": {
+  "hash": "ec127562b951518b28a7c0d2269721c6e96aa0af",
+  "columns": [
+   "[sumx3]",
+   "[sumx3 inv]",
+   "[sumx1]",
+   "[avgx]",
+   "[minx]",
+   "[maxx]",
+   "[col sumx]",
+   "[col inv]",
+   "[distinct]"
+  ],
+  "rows": [
+   [
+    "-0",
+    "-Infinity",
+    "-0",
+    "-0",
+    "-0",
+    "-0",
+    "-0",
+    "-Infinity",
+    1
+   ]
+  ]
+ },
  "adv-ty-negative-zero-text-probe": {
   "hash": "75e9840c6293b1cb737d4c75d08a7221e8b32f2f",
   "columns": [

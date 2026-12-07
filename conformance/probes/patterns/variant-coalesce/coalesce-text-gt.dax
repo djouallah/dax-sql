@@ -1,0 +1,2 @@
+// note: COALESCE of a text measure and 0 compared with a number, where the text is not blank: Power BI's error, or text above numbers
+EVALUATE ADDCOLUMNS(VALUES('Customer'[Customer]), "band", [Customer Sales Band], "gt", IF(COALESCE([Customer Sales Band], 0) > 10, 1, 2))

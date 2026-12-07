@@ -1,0 +1,2 @@
+// note: a fixed decimal divided by a decimal number, DIVIDE and /
+EVALUATE SUMMARIZECOLUMNS('Customer'[Customer], "d", DIVIDE([Sales Amount], [Return Rate] + 0.25), "s", [Sales Amount] / ([Return Rate] + 0.25))

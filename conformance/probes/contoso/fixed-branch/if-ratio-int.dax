@@ -1,0 +1,2 @@
+// note: IF of a quotient of fixed decimals and a whole number (taken), plus a fixed decimal, divided by 7
+EVALUATE SUMMARIZECOLUMNS('Customer'[Customer], "x", DIVIDE(IF(ISBLANK(SELECTEDVALUE('Customer'[Customer])), DIVIDE([Sales Amount], [Sales Amount] * 3), 1) + [Sales Amount], 7))

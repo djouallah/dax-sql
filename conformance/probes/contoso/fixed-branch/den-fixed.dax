@@ -1,0 +1,2 @@
+// note: a fixed decimal divided by a fixed decimal, then added to a fixed decimal and divided by 7
+EVALUATE SUMMARIZECOLUMNS('Customer'[Customer], "q", DIVIDE([Sales Amount], [Sales Amount] * 3), "r", DIVIDE(DIVIDE([Sales Amount], [Sales Amount] * 3) + [Sales Amount], 7))

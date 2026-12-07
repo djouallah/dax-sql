@@ -1,0 +1,2 @@
+// note: a text constant that is no number, divided, in a branch never taken and in one taken
+EVALUATE ADDCOLUMNS(VALUES('Date'[Year]), "never", IF(COUNTROWS('Sales') > 0, 1, DIVIDE(1, "Total")), "blank", IFERROR(DIVIDE(BLANK(), "Total"), -1))

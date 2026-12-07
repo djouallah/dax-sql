@@ -1,0 +1,2 @@
+// note: as switch-int-inscope, the SWITCH a variable
+EVALUATE SUMMARIZECOLUMNS('Customer'[Customer], "x", DIVIDE(VAR v = SWITCH(TRUE(), ISINSCOPE('Product'[Name]), DIVIDE([Sales Amount], [Sales Amount] * 3), ISINSCOPE('Category'[Category]), [Return Rate], 1) RETURN v * 2 + [Sales Amount], 7))

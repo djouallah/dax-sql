@@ -1,0 +1,2 @@
+// note: IF of a fixed decimal (taken, ISINSCOPE) and a decimal number, divided by 7
+EVALUATE SUMMARIZECOLUMNS('Customer'[Customer], "x", DIVIDE(IF(ISINSCOPE('Customer'[Customer]), [Sales Amount], [Return Rate]), 7))

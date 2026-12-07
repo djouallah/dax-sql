@@ -1,0 +1,2 @@
+// note: a fixed decimal divided by an IF of a fixed decimal (taken) and a decimal number
+EVALUATE SUMMARIZECOLUMNS('Customer'[Customer], "x", DIVIDE([Sales Amount], IF(NOT ISBLANK(SELECTEDVALUE('Customer'[Customer])), [Sales Amount] * 3, [Return Rate])))

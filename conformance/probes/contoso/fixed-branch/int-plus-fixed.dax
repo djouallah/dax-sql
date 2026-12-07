@@ -1,0 +1,2 @@
+// note: a whole number plus a fixed decimal divided by 7; a decimal number plus one
+EVALUATE SUMMARIZECOLUMNS('Customer'[Customer], "i", DIVIDE(2 + [Sales Amount], 7), "d", DIVIDE(2.5 + [Sales Amount], 7))

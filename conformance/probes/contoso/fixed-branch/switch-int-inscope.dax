@@ -1,0 +1,2 @@
+// note: SWITCH of decimal numbers and a whole number (taken, ISINSCOPE), times 2 plus a fixed decimal, divided by 7
+EVALUATE SUMMARIZECOLUMNS('Customer'[Customer], "x", DIVIDE(SWITCH(TRUE(), ISINSCOPE('Product'[Name]), DIVIDE([Sales Amount], [Sales Amount] * 3), ISINSCOPE('Category'[Category]), [Return Rate], 1) * 2 + [Sales Amount], 7))

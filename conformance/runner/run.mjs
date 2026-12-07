@@ -2,7 +2,7 @@
 // BI's (golden/). The engine is a black box: the runner knows only the adapter protocol
 // (CONTRACT.md).
 //
-//   node runner/run.mjs --adapter "<command>" [--model m] [--family f] [--grep regex] [--ids file] [--report report.json] [--answers answers.json]
+//   node runner/run.mjs --adapter "<command>" [--model m] [--family f] [--grep regex] [--ids file] [--probes] [--report report.json] [--answers answers.json]
 //     [--data <dir> --goldens <dir>]
 //
 // --data and --goldens: the model's tables another folder's (<dir>/model.bim, <dir>/data/*.csv: TPC-DS
@@ -42,7 +42,10 @@ const golden = q => {
   if (!goldens.has(k)) goldens.set(k, loadGoldens(q.model, q.family, goldenDir && resolve(goldenDir)));
   return goldens.get(k)[q.id];
 };
-const queries = loadQueries({ model: opt('model') })
+// --probes: the probes (conformance/probes/) only, held to their goldens, to see what dax-sql
+// answers of what Power BI said; they are not the suite.
+const queries = loadQueries({ model: opt('model'), probes: args.includes('--probes') })
+  .filter(q => !!q.probe === args.includes('--probes'))
   .filter(q => !opt('family') || q.family === opt('family'))
   .map(q => ({ ...q, key: `${q.model}/${q.family}/${q.id}` }))
   .filter(q => !grep || grep.test(q.key))

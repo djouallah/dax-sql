@@ -81,6 +81,9 @@ export function op(o, ...a) {
   // TRUE and FALSE in arithmetic are 1 and 0 (TRUE + TRUE is 2).
   if (ARITHMETIC.has(o) && a.some(x => x.t === 'bool')) a = a.map(x => (x.t === 'bool' ? (x.k === 'lit' ? lit(x.v ? 1 : 0) : fn('cast', [x, lit('int', 'string')], 'int', { nn: x.nn, strict: true })) : x));
   const [l, r] = a;
+  // Arithmetic or a comparison of DAX's error known now is the error.
+  const failed = !['and', 'or'].includes(o) && a.find(isError);
+  if (failed) return fn('error', failed.a, ARITHMETIC.has(o) && o !== 'neg' ? 'double' : o === 'concat' ? 'string' : o === 'neg' ? l.t : 'bool');
   // Constants fold: the conditions ISFILTERED and its kind settle at compile time.
   if (o === 'and') {
     if (isLit(l, false) || isLit(r, false)) return FALSE;
@@ -134,6 +137,12 @@ export function compareVariant(o, a, b) {
   const cmp = (l, r) => compareVariant(o, l, r);
   if (a.k === 'case' && a.t === 'variant') return kase(a.w.map(([c, v]) => [c, cmp(v, b)]), cmp(a.e, b));
   if (b.k === 'case' && b.t === 'variant') return kase(b.w.map(([c, v]) => [c, cmp(a, v)]), cmp(a, b.e));
+  // A COALESCE of a text and a number is the first value that is no blank, of its own kind
+  // (COALESCE([a text measure], 0) > 10 compares 0 where the text is blank: patterns
+  // blind20261207x47751818213-0065).
+  const split = x => kase(x.a.slice(0, -1).map(v => [op('not', fn('isblank', [v], 'bool', { nn: true })), v]), x.a.at(-1), 'variant');
+  if (a.k === 'fn' && a.name === 'coalesce' && a.t === 'variant') return cmp(split(a), b);
+  if (b.k === 'fn' && b.name === 'coalesce' && b.t === 'variant') return cmp(a, split(b));
   // A text is above every number and date, a logical above every text (Power BI: a MAXX of a
   // text > 100 and > a date, < TRUE() and < FALSE(): patterns variant-text-maxx-compare probes).
   const textLeft = a.t === 'string';
@@ -189,9 +198,26 @@ const boolOf = x => x.t === 'bool' && x.nn ? x : { k: 'op', op: 'bool', a: [x], 
 // `strict`: the function gives a blank when its first argument is blank (and on a constant
 // blank, is one).
 // The arguments of a function that are dates: text there is the date it reads as, as DATEVALUE gives.
+// DAX's error, a constant (ERROR("…") or one known when compiling).
+export const isError = x => x?.k === 'fn' && x.name === 'error' && x.a[0]?.k === 'lit';
+// What VALUE reads (passes/standard.js textValue): a number ("1,000", "$5", "(3)"), a date
+// (YYYY-MM-DD, M/D/YYYY) or a time of day.
+const readsAsNumber = v => {
+  const s = v.replace(/^ +| +$/g, ''), n = s.replaceAll(',', '').replaceAll('$', '');
+  return /^[-+]?([0-9]+[.]?[0-9]*|[.][0-9]+)([eE][-+]?[0-9]+)?$/.test(/^\(.*\)$/.test(n) ? n.slice(1, -1) : n)
+    || /^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}$/.test(s) || /^[0-9]{1,2}\/[0-9]{1,2}\/[0-9]{4}$/.test(s) || /^[0-9]{1,2}:[0-9]{2}(:[0-9]{2})? ?([AaPp][Mm])?$/.test(s);
+};
+const FAILS_WITH = new Set(['value', 'divide', 'cydivide', 'cydiv', 'currency', 'cast']);
 const DATE_ARGS = { year: [0], month: [0], day: [0], hour: [0], minute: [0], second: [0], quarter: [0], weekday: [0], weeknum: [0],
   eomonth: [0], add_interval: [0], datediff: [0, 1] };
 export const fn = (name, a, t, { nn = false, strict = false } = {}) => {
+  // A text constant read as a number that is none (not a number, a date or a time) is DAX's
+  // error, and so is a division or a conversion of one: known now, it is written where its value
+  // is taken (a branch never taken compares or divides by nothing), not in a value computed
+  // before it (patterns blind20261207-0012: DIVIDE by a label, "Total", in a branch never taken).
+  if (name === 'value' && a[0]?.k === 'lit' && typeof a[0].v === 'string' && !readsAsNumber(a[0].v))
+    return fn('error', [lit('DAX: Cannot convert value of type Text to type Number', 'string')], t);
+  if (FAILS_WITH.has(name) && a.some(isError)) return fn('error', a.find(isError).a, t);
   if (DATE_ARGS[name]?.some(i => a[i]?.t === 'string'))
     a = a.map((x, i) => (DATE_ARGS[name].includes(i) && x.t === 'string' ? fn('cast', [x, lit('datetime', 'string')], 'datetime', { strict: true }) : x));
   return strict && a[0]?.k === 'lit' && a[0].v === null ? lit(null, t) : ({ k: 'fn', name, a, t, nn, strict });

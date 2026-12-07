@@ -1185,7 +1185,11 @@ export class Lowerer {
     const state = this.model.state(x.ctx0.mods), out = [];
     const oneWay = Object.assign(state.map(s => (s.cross === 'both' && s.rel.cross === 'both' && !(s.rel.fromCard === 'one' && s.rel.toCard === 'one') ? { ...s, cross: 'single' } : s)), { key: `${state.key}|oneway` });
     for (const f of x.ctx0.filters) {
-      if (x.outer.includes(f)) {
+      // A filter of the context on columns, as a filter table: only those of the table limit
+      // its groups, not one that reaches it from another table (Power BI: by Target[Brand]
+      // under 'Date'[Month Name] = "June", or Product[Brand] = "Contoso" across a many-to-many
+      // relationship, every brand of Target is a group; edges probes m2m-groups).
+      if (x.outer.includes(f) && f.kind === 'rel' && f.base) {
         if (f.cols.some(c => this.model.reaches(c.table, t, oneWay))) out.push(f);
       } else if (f.kind === 'rel' && f.base) {
         if (f.base === t) out.push(f);

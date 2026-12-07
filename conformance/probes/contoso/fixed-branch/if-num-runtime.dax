@@ -1,0 +1,2 @@
+// note: IF of a fixed decimal (taken, condition known only when run) and a decimal number, divided by 7
+EVALUATE SUMMARIZECOLUMNS('Customer'[Customer], "x", DIVIDE(IF(NOT ISBLANK(SELECTEDVALUE('Customer'[Customer])), [Sales Amount], [Return Rate]), 7))

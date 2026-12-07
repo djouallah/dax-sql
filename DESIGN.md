@@ -1013,6 +1013,10 @@ and gives each aggregate the filters that reach its table.
   - `MIN(a, b)` and `MAX(a, b)` compare a blank as 0 (or `""`) and return it: `MAX(-1,
     BLANK())` is blank; of a blank and a value equal to it, the value.
   - `x IN { … }` compares with `==`: a blank member matches only a blank.
+  - `COALESCE` of a text and a number is a value of either kind, compared as the first that
+    is not blank: `COALESCE([a text measure], 0) > 10` compares 0 where the text is blank.
+  - DAX's errors are raised where a value is taken, not before: a text constant that reads as
+    no number (`DIVIDE(1, "Total")`) in a branch never taken raises nothing.
   - `RANKX` compares a blank as 0 (or ""): a blank and 0 tie, and `DENSE` counts them as one
     value.
   - `PERCENTILEX.INC/EXC` and `MEDIANX` (`PERCENTILEX.INC` at 0.5) count the blanks among
@@ -1044,7 +1048,9 @@ and gives each aggregate the filters that reach its table.
   - A filter table on another table does not limit a table's keys, even when it reaches that
     table: by `Product[Name]` under a filter on `Category[Category]`, every product is a
     group, kept when one of its expressions is not blank. Filter tables on the table's own
-    columns do (auto-exist).
+    columns do (auto-exist). A filter of the context on columns (`CALCULATETABLE`'s) is the
+    same: by `Target[Brand]` under `'Date'[Month Name] = "June"`, every brand of `Target` is
+    a group, though `VALUES(Target[Brand])` there has only June's.
   - A group whose expressions are all blank is left out (`IGNORE` excludes an expression from
     that test).
   - Filter tables, `ROLLUPADDISSUBTOTAL`/`ROLLUPGROUP`, and `ISINSCOPE` are supported.

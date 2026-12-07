@@ -16,16 +16,18 @@ const whole = v => {
   if (v.k === 'lit' && typeof v.v === 'number') return ir.lit(Math.sign(v.v) * Math.round(Math.abs(v.v)), 'int');
   return ir.fn('cast', [ir.fn('round', [v, ir.lit(0)], 'double', { strict: true }), ir.lit('int', 'string')], 'int', { strict: true, nn: v.nn });
 };
-const plain = (name, t, { arity, strict = true, nn = false, numeric = false, counts = [] } = {}) => (c, args, env) => {
+// dates: a date or a datetime is its serial number, as for a number function in DAX (Power BI:
+// SIGN, EVEN, ODD, MROUND, CEILING, FLOOR of one: patterns date-math probes).
+const plain = (name, t, { arity, strict = true, nn = false, numeric = false, dates = numeric, counts = [] } = {}) => (c, args, env) => {
   if (arity != null && args.length < arity) throw semantic(`${name.toUpperCase()} needs ${arity} argument(s)`);
   const a = args.map((x, i) => {
     const v = numeric ? num(s(c, x, env)) : s(c, x, env);
     if (counts.includes(i)) return whole(v);
-    return numeric && c.options.daxDates && (v.t === 'date' || v.t === 'datetime')
-      ? ir.fn('date_serial', [v], 'double', { strict: true }) : v;
+    return dates ? serial(c, v) : v;
   });
   return ir.fn(name, a, typeof t === 'function' ? t(a) : t, { strict, nn });
 };
+const serial = (c, v) => (c.options.daxDates && (v.t === 'date' || v.t === 'datetime') ? ir.fn('date_serial', [v], 'double', { strict: true }) : v);
 const first = a => (ir.isNum(a[0].t) ? a[0].t : 'double');
 // Text where a number goes is the number it reads as, as in arithmetic (a text measure, blank
 // at the grand total: patterns blind20261206x47654918857-0050, ROUND of one).
@@ -141,7 +143,9 @@ function isBlank(c, args, env) { return ir.fn('isblank', [s(c, args[0], env)], '
 // decimal-round-max-var-divided); the rest are doubles.
 function round(name) {
   return (c, args, env) => {
-    const x = num(s(c, args[0], env));
+    // A date is its serial number (Power BI: ROUND(DATE(2020, 1, 1) + TIME(18, 0, 0), 0) is 43832:
+    // patterns blind20261207x47737757243-0075, date-math-round).
+    const x = serial(c, num(s(c, args[0], env)));
     // The digits rounded to a whole number (ROUND(2.567, 1.9) is to 2 places).
     return ir.fn(name, [x, whole(opt(c, args[1], env, ir.lit(0)))], name === 'round' && x.t === 'decimal' ? 'decimal' : 'double', { strict: true });
   };
@@ -493,7 +497,7 @@ export const scalar = {
   USERCULTURE: () => ir.lit('en-US', 'string'),
   HASH: hash,
   // math
-  ABS: plain('abs', first, { numeric: true }), SIGN: plain('sign', 'int'), SQRT: domain('sqrt', x => ir.op('lt', x, ir.lit(0))),
+  ABS: plain('abs', first, { numeric: true }), SIGN: plain('sign', 'int', { dates: true }), SQRT: domain('sqrt', x => ir.op('lt', x, ir.lit(0))),
   EXP: (c, args, env) => ir.fn('exp', [ir.fn('coalesce', [s(c, args[0], env), ir.lit(0)], 'double', { nn: true })], 'double', { nn: true }),
   LN: domain('ln', x => ir.op('le', x, ir.lit(0))),
   LOG: (c, args, env) => {
@@ -502,12 +506,12 @@ export const scalar = {
   },
   LOG10: domain('log10', x => ir.op('le', x, ir.lit(0))), POWER: power, MOD: byZero('mod', both), ISAFTER: isAfter('ISAFTER', ir.FALSE), ISONORAFTER: isAfter('ISONORAFTER', ir.TRUE),
   QUOTIENT: byZero('quotient', () => 'int'), ROUND: round('round'), ROUNDUP: round('roundup'), ROUNDDOWN: round('rounddown'),
-  INT: plain('int', 'int', { numeric: true }), TRUNC: round('trunc'), CEILING: plain('ceiling', 'double'), FLOOR: plain('floor', 'double'),
+  INT: plain('int', 'int', { numeric: true }), TRUNC: round('trunc'), CEILING: plain('ceiling', 'double', { dates: true }), FLOOR: plain('floor', 'double', { dates: true }),
   // ISO.CEILING: to the multiple's size, whatever its sign.
-  'ISO.CEILING': (c, args, env) => ir.fn('ceiling', [s(c, args[0], env), ...(args[1] && args[1].k !== 'empty' ? [ir.fn('abs', [s(c, args[1], env)], 'double', { strict: true })] : [])], 'double', { strict: true }), MROUND: plain('mround', 'double'), PI: () => ir.lit(Math.PI, 'double'),
+  'ISO.CEILING': (c, args, env) => ir.fn('ceiling', [s(c, args[0], env), ...(args[1] && args[1].k !== 'empty' ? [ir.fn('abs', [s(c, args[1], env)], 'double', { strict: true })] : [])], 'double', { strict: true }), MROUND: plain('mround', 'double', { dates: true }), PI: () => ir.lit(Math.PI, 'double'),
   RAND: duckOr('RAND', 'a random number', () => ir.fn('dax_rand', [], 'double', { nn: true })),
   RANDBETWEEN: duckOr('RANDBETWEEN', 'a random number', randBetween),
-  GCD: duckOr('GCD', 'a greatest common divisor', gcdLcm('GCD')), LCM: duckOr('LCM', 'a least common multiple', gcdLcm('LCM')), FACT: plain('fact', 'double'), EVEN: plain('even', 'int'), ODD: plain('odd', 'int'),
+  GCD: duckOr('GCD', 'a greatest common divisor', gcdLcm('GCD')), LCM: duckOr('LCM', 'a least common multiple', gcdLcm('LCM')), FACT: plain('fact', 'double'), EVEN: plain('even', 'int', { dates: true }), ODD: plain('odd', 'int', { dates: true }),
   CONVERT: convert, CURRENCY: castTo('decimal'), VALUE: plain('value', 'double'), FIXED: fixed,
   // text
   CONCATENATE: concatenate, COMBINEVALUES: combineValues, LEFT: plain('left', 'string', { counts: [1] }), RIGHT: plain('right', 'string', { counts: [1] }),

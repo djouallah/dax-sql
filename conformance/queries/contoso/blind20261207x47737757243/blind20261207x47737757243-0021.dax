@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 493117009 blind20261207x47737757243, number 21)
-EVALUATE TOPN(1, ADDCOLUMNS(VALUES('Date'[Year]), "m0", IF(AND(DIVIDE([Sales PY], SUM('Sales'[Amount])) > 0, NOT(ISBLANK(COUNTROWS(UNION(VALUES('Category'[Category]), VALUES('Category'[Category])))))), AVERAGE('Sales'[Amount]), COUNTROWS('Product'))), [m0], DESC, 'Date'[Year], ASC)

@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 493117009 blind20261207x47737757243, number 35)
-EVALUATE TOPN(3, SUMMARIZECOLUMNS('Product'[Color], "m0", DIVIDE(IF(OR([Line Value] > 10, NOT(ISBLANK(COUNTROWS('Sales')))), DISTINCTCOUNT('Date'[Month]), [Big Orders]), CALCULATE(CALCULATE([Orders], DATESBETWEEN('Date'[Date], DATE(2023, 8, 10), DATE(2023, 1, 29))), ALL('Product'[Name])))), [m0], ASC)

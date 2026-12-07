@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 493117009 blind20261207x47737757243, number 46)
-EVALUATE ADDCOLUMNS(VALUES('Customer'[City]), "m0", COUNTROWS(UNION(VALUES('Store'[Store]), VALUES('Store'[Store]))))

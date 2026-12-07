@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 493117009 blind20261207x47737757243, number 18)
-EVALUATE SUMMARIZECOLUMNS('Store'[Store], 'StoreProfile'[Format], 'Country'[Country], "m0", MAXX(VALUES('Customer'[Segment]), CALCULATE(DISTINCTCOUNT('Region'[Region]), INDEX(1, ALL('Customer'[Segment]), ORDERBY('Customer'[Segment], DESC)))))

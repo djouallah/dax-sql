@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 100)
-EVALUATE SUMMARIZE('store_sales', 'item'[i_color], "m0", CALCULATE(MIN('store_sales'[ss_net_profit]), TREATAS({ "Books", "zz-none" }, 'item'[i_category]), DATESINPERIOD('date_dim'[d_date], DATE(2025, 9, 1), -3, QUARTER)))

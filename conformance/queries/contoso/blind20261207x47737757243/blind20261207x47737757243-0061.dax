@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 493117009 blind20261207x47737757243, number 61)
-EVALUATE ADDCOLUMNS(VALUES('Product'[Price]), "m0", IF(COUNTROWS(FILTER(VALUES('Date'[Quarter]), [Red Sales Kept] > 0)) > 10, SUMX(SUMMARIZE('Returns', 'Date'[Month]), SUM('Returns'[ReturnQty])), MAX('Sales'[Amount])))

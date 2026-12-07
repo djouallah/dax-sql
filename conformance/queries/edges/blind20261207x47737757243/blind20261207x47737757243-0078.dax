@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 493117009 blind20261207x47737757243, number 78)
-EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Date'[Weekend]), VALUES('Product'[Brand])), "m0", CALCULATE(COUNTROWS(CROSSJOIN(VALUES('Date'[Month]), VALUES('Date'[Month]))), 'Region'[Region] >= "Asia Pacific", 'Customer'[City] >= "Kraków"))

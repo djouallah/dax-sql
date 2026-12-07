@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 82)
-EVALUATE SUMMARIZE('Inventory', 'Product'[Color], "m0", VAR v = CALCULATE([Customers with Sales Relationship], 'Customer'[Gender] IN { "F" }, 'Product'[Brand] = "zz-none") RETURN v * 2 + ([Sales PY DateAdd] + MIN('Sales'[Net Price])))

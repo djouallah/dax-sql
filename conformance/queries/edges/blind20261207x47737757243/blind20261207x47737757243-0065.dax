@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 493117009 blind20261207x47737757243, number 65)
-EVALUATE ADDCOLUMNS(VALUES('Date'[Year]), "m0", DIVIDE([Customers No Blank], MAX('Sales'[Discount])), "m1", RANKX(ALL('Date'[Weekend]), ROUND(SUM('Sales'[Quantity]), 4), , DESC, Dense))

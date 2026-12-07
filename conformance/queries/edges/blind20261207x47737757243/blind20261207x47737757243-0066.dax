@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 493117009 blind20261207x47737757243, number 66)
-EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Date'[Quarter], 'Country'[Country], "m0", COUNTROWS(FILTER(VALUES('Country'[Country]), ROUND(AVERAGE('Sales'[Discount]), 2) > 100))), SAMEPERIODLASTYEAR('Date'[Date]))

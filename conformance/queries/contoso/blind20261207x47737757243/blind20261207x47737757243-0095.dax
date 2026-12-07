@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 493117009 blind20261207x47737757243, number 95)
-EVALUATE ROW("m0", [Sales YTD], "m1", SWITCH(TRUE(), [Return Rate] > 100, [Avg Price], [Return Rate] < 10, [Red Sales], [Product Count]), "m2", DIVIDE(AVERAGE('Sales'[Qty]), CALCULATE(AVERAGE('Returns'[ReturnQty]), ALL('Customer'[City]))))

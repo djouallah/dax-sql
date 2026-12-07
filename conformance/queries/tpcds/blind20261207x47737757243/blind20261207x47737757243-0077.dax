@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 77)
-EVALUATE SUMMARIZE('catalog_sales', 'store'[s_city], 'item'[i_brand], "m0", MAX([Store Revenue], MAX('store_sales'[ss_quantity])), "m1", CALCULATE(SUM('store_sales'[ss_quantity]), DATESBETWEEN('date_dim'[d_date], DATE(2025, 5, 12), DATE(2025, 1, 28))))

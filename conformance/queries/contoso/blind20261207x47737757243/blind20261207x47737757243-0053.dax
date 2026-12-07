@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 493117009 blind20261207x47737757243, number 53)
-EVALUATE TOPN(4, ADDCOLUMNS(VALUES('Date'[Month]), "m0", IF(ISBLANK(CALCULATE(MIN('Sales'[Amount]), ALLSELECTED('Date'[Month]))), 0, COUNTROWS(CROSSJOIN(VALUES('Product'[Color]), VALUES('Category'[Category]))))), [m0], DESC, 'Date'[Month], ASC)

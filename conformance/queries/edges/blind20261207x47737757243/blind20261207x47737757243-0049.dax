@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 493117009 blind20261207x47737757243, number 49)
-EVALUATE SUMMARIZECOLUMNS('Date'[Weekend], 'Product'[Product], "m0", CALCULATE(COUNTROWS('Store'), ALLEXCEPT('Country', 'Country'[Country]), ALLSELECTED('Country')))

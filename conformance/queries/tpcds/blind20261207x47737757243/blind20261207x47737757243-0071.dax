@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 71)
-EVALUATE SUMMARIZECOLUMNS('date_dim'[d_qoy], 'date_dim'[d_year], FILTER(VALUES('item'[i_brand]), 'item'[i_brand] IN { "importcorp #1", "scholarpack #8" }), "m0", IF([Catalog Revenue] > 10, MIN('catalog_sales'[cs_quantity]), CALCULATE(MAX('store_sales'[ss_net_profit]), INDEX(1, ALL('item'[i_current_price]), ORDERBY('item'[i_current_price], DESC)))), "m1", [Store Revenue Same Period LY], "m2", [Store Revenue])

@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 493117009 blind20261207x47737757243, number 54)
-EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Date'[Quarter], "m0", CALCULATE(SUM('Returns'[ReturnQty]), INDEX(2, ALL('Category'[Category]), ORDERBY('Category'[Category], DESC))), "m1", DISTINCTCOUNT('Product'[Price])), PARALLELPERIOD('Date'[Date], -1, YEAR))

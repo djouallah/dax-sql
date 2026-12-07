@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 82)
-EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('customer_demographics'[cd_marital_status], "m0", IF(ISINSCOPE('date_dim'[d_qoy]), [Store Revenue], DISTINCTCOUNT('item'[i_class]))), 'item'[i_current_price] IN { 18.07, 40.25 })

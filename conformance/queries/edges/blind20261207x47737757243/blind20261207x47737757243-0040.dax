@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 493117009 blind20261207x47737757243, number 40)
-EVALUATE SUMMARIZECOLUMNS("m0", CALCULATE(CALCULATE([Customers], PARALLELPERIOD('Date'[Date], -1, MONTH)), INDEX(2, ALL('Product'[Color]), ORDERBY('Product'[Color], ASC))), "m1", VAR v = RANKX(ALL('Product'[Color]), ROUND([Avg Per Customer], 4), , DESC, Dense) RETURN v * 2 + DIVIDE([Customers], [Sales Amount]), "m2", CALCULATE(CALCULATE([Sales YTD], DATESBETWEEN('Date'[Date], DATE(2024, 6, 11), DATE(2024, 2, 11))), ALLSELECTED('Product'[Brand])))

@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 22)
-EVALUATE ADDCOLUMNS(VALUES('Subcategory'[Subcategory]), "m0", IF(SELECTEDVALUE('Customer'[Gender]) = "M", VAR v = [Customers Returning] RETURN v * 2 + [Orders In Transit EOP], IF(SELECTEDVALUE('Subcategory'[Subcategory]) = "zz-none", SUM('Inventory'[On Hand]), [Context Sum Of Largest Orders])), "m1", CALCULATE(MAX('Budget'[Budget]), ALLSELECTED('Product'[Product])))

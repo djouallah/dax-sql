@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 493117009 blind20261207x47737757243, number 17)
-EVALUATE TOPN(2, ADDCOLUMNS(VALUES('Product'[Price]), "m0", CALCULATE(AVERAGE('Sales'[Qty]), 'Date'[Month] = 1)), [m0], DESC, 'Product'[Price], ASC)

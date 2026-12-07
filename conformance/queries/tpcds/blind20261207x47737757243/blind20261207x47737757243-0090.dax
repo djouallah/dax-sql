@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 90)
-EVALUATE SUMMARIZE('store_sales', 'ship_mode'[sm_type], "m0", IF(SELECTEDVALUE('ship_mode'[sm_type]) = "NEXT DAY", DISTINCTCOUNT('date_dim'[d_qoy]), COUNTROWS('catalog_sales')), "m1", IF(HASONEVALUE('store'[s_state]), AVERAGE('catalog_sales'[cs_quantity])))

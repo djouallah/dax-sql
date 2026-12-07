@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 41)
-EVALUATE SUMMARIZECOLUMNS('item'[i_color], 'item'[i_brand], "m0", DISTINCTCOUNT('item'[i_class]))

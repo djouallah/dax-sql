@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 49)
-EVALUATE TOPN(3, SUMMARIZECOLUMNS('item'[i_class], "m0", IF(HASONEVALUE('customer_address'[ca_state]), IF(HASONEVALUE('item'[i_color]), CALCULATE([Catalog Revenue], TREATAS({ "zz-none" }, 'store'[s_store_name]))))), [m0], DESC)

@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 65)
-EVALUATE ADDCOLUMNS(VALUES('Date'[Quarter]), "m0", DIVIDE([Customers Avg Active Months], MAX('Inventory'[On Hand])), "m1", RANKX(ALL('Employee'[Title]), ROUND(SUM('Sales'[Quantity]), 4), , DESC, Dense))

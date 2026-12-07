@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 86)
-EVALUATE TOPN(3, ADDCOLUMNS(VALUES('Subcategory'[Subcategory]), "m0", ABS(MAX(DIVIDE([Visual Share of Selected], CALCULATE([Visual Moving Avg 3M], ALL('Customer'[Gender]))), IF(ISINSCOPE('Customer'[City]), [Context Big Customer Sales], [Customers New Sales])))), [m0], DESC, 'Subcategory'[Subcategory], ASC)

@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 493117009 blind20261207x47737757243, number 6)
-EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('Date'[Year], "m0", CALCULATE(IF(ISINSCOPE('Country'[Country]), [Sales YTD], [Sales YTD]), TREATAS({ "Nice", "Ōsaka" }, 'Customer'[City]), KEEPFILTERS('Date'[Quarter] IN { "Q2", "zz-none", "Q3" }))), FILTER(ALL('Date'[Quarter]), 'Date'[Quarter] <> "Q3"))

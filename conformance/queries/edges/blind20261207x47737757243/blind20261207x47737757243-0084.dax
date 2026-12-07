@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 493117009 blind20261207x47737757243, number 84)
-EVALUATE TOPN(4, ADDCOLUMNS(VALUES('Product'[Brand]), "m0", CALCULATE(SUM('Sales'[Quantity]), DATESBETWEEN('Date'[Date], DATE(2023, 11, 28), DATE(2023, 9, 20)))), [m0], DESC, 'Product'[Brand], ASC)

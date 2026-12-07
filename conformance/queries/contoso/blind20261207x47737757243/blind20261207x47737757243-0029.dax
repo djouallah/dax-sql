@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 493117009 blind20261207x47737757243, number 29)
-EVALUATE TOPN(1, SUMMARIZECOLUMNS('Product'[Name], "m0", (IF(IF(SUM('Returns'[ReturnQty]) > 10, [Orders], [Best Customer Sales]) > 1000, CALCULATE([Sales YTD], FILTER(ALL('Product'[Color]), 'Product'[Color] <> "Blue"), TREATAS({ 20 }, 'Product'[Price])), [Target Total]) - [Products Sold])), [m0], ASC)

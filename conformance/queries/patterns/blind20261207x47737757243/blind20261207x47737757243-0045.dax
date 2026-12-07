@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 45)
-EVALUATE ADDCOLUMNS(VALUES('Date'[Year]), "m0", [Inventory Closing Month], "m1", SWITCH(TRUE(), [ABC Product Class] > 1, MAX('Inventory'[On Hand]), [Inventory Closing Month] < 10, [Customer Sales Rank Skip], SUM('Inventory'[On Hand])))

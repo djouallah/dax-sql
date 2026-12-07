@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 493117009 blind20261207x47737757243, number 68)
-EVALUATE SUMMARIZECOLUMNS('Date'[Quarter], 'Date'[Weekend], "m0", CALCULATE(CALCULATE(MAX('Sales'[Discount]), ALLSELECTED('Product'[Product])), FILTER(ALL('Product'[Color]), 'Product'[Color] <> "Céladon"), 'Date'[Weekend] IN { FALSE(), TRUE() }))

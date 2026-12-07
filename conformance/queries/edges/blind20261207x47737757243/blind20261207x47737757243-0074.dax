@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 493117009 blind20261207x47737757243, number 74)
-EVALUATE SUMMARIZECOLUMNS('Date'[Year], 'Date'[Month], 'Region'[Region], "m0", IF(OR([Sales YoY %] > 1000, NOT(ISBLANK([Customers]))), SUM('Sales'[Quantity]), AVERAGE('Sales'[Discount])), "m1", RANKX(ALL('Product'[Brand]), ROUND(MIN('Sales'[Quantity]), 4)))

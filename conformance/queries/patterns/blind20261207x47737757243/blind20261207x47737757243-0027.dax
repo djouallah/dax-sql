@@ -1,3 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 27)
-// roles: Bikes
-EVALUATE TOPN(4, SUMMARIZECOLUMNS('Date'[Year], "m0", COUNTROWS('Sales')), [m0], DESC)

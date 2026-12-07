@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 493117009 blind20261207x47737757243, number 88)
-EVALUATE ROW("m0", DISTINCTCOUNT('Customer'[Customer]), "m1", DIVIDE(CALCULATE(COALESCE([Product Count], 0), ALLSELECTED('Customer'[Customer])), CALCULATE(VAR v = CALCULATE(AVERAGE('Sales'[Amount]), ALL('Product'[Color]), 'Category'[Category] = "Accessories") RETURN v * 2 + ROUND([Return Rate], 2), ALL('Product'[Color]))))

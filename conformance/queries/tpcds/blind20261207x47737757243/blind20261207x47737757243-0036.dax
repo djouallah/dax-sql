@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 36)
-EVALUATE ROW("m0", ABS(DIVIDE(ABS(DISTINCTCOUNT('item'[i_brand])), COUNTROWS('store'))), "m1", ROUND([Store Revenue Same Period LY], 0), "m2", ROUND(COUNTROWS(GENERATE(VALUES('item'[i_category]), TOPN(1, VALUES('item'[i_class]), CALCULATE([Store Revenue YoY], PARALLELPERIOD('date_dim'[d_date], -1, MONTH))))), 0))

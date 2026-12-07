@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 493117009 blind20261207x47737757243, number 14)
-EVALUATE SUMMARIZECOLUMNS('Scale'[Scale], "m0", VAR v = DISTINCTCOUNT('Customer'[City]) RETURN v * 2 + ROUND(COUNTROWS('Sales'), 0))

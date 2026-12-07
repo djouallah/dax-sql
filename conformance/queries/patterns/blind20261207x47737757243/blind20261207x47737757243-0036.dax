@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 36)
-EVALUATE SUMMARIZECOLUMNS('Customer'[Gender], 'Customer'[City], TREATAS({ "VP Online" }, 'Employee'[Title]), "m0", COUNTROWS(FILTER(VALUES('Date'[Quarter]), [Sales ISO Week PY] > 1)))

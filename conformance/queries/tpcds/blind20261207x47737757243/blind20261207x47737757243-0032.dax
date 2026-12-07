@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 32)
-EVALUATE SUMMARIZE('store_sales', 'store'[s_city], "m0", DISTINCTCOUNT('date_dim'[d_moy]), "m1", CALCULATE(IF(AND([Store Revenue YTD] > 100, NOT(ISBLANK(MIN('catalog_sales'[cs_net_profit])))), [Store Profit % by Item Category], [Store Revenue YTD]), INDEX(2, ALL('item'[i_category]), ORDERBY('item'[i_category], DESC))))

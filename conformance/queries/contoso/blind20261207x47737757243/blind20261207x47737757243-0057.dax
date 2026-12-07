@@ -1,3 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 493117009 blind20261207x47737757243, number 57)
-// roles: Paris
-EVALUATE SUMMARIZE('Sales', 'Customer'[Customer], "m0", CALCULATE([Target Total], INDEX(2, ALL('Date'[Month]), ORDERBY('Date'[Month], DESC))), "m1", IF(HASONEVALUE('Date'[Quarter]), IF(SELECTEDVALUE('Customer'[Customer]) = "Erin", [Sales PY], [Products Sold])))

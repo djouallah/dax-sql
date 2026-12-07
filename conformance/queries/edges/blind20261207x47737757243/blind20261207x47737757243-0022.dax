@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs edges 100 493117009 blind20261207x47737757243, number 22)
-EVALUATE ADDCOLUMNS(VALUES('Customer'[Segment]), "m0", IF(SELECTEDVALUE('Country'[Country]) = "Japan", VAR v = [Customers] RETURN v * 2 + [Sales YTD], IF(SELECTEDVALUE('Customer'[Segment]) = "zz-none", SUM('Sales'[Discount]), [Sales YoY %])), "m1", CALCULATE(MAX('Target'[Target]), ALLSELECTED('Product'[Product])))

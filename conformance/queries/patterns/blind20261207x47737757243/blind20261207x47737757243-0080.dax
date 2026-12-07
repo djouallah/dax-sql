@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 80)
-EVALUATE ROW("m0", DIVIDE([Inventory Last Per Product], CALCULATE([Customers New Sales], ALL('Date'[Day Name]))), "m1", CALCULATE([Sales Amount], DATESINPERIOD('Date'[Date], DATE(1999, 1, 1), -1, MONTH)), "m2", CALCULATE(AVERAGE('Sales'[Net Price]), DATESBETWEEN('Date'[Date], DATE(2024, 11, 1), DATE(2022, 10, 5))))

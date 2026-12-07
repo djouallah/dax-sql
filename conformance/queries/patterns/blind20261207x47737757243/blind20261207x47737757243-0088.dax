@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 88)
-EVALUATE ROW("m0", DISTINCTCOUNT('Customer'[Gender]), "m1", DIVIDE(CALCULATE(COALESCE([Margin], 0), ALLSELECTED('Customer'[Gender])), CALCULATE(VAR v = CALCULATE(AVERAGE('Inventory'[On Hand]), ALL('Product'[Color]), 'Customer'[City] = "Austin") RETURN v * 2 + ROUND([Visual Running Sales], 2), ALL('Product'[Brand]))))

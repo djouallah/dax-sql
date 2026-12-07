@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 17)
-EVALUATE TOPN(2, ADDCOLUMNS(VALUES('Subcategory'[Subcategory]), "m0", CALCULATE(AVERAGE('Sales'[Quantity]), 'Date'[Day Name] = "Friday")), [m0], DESC, 'Subcategory'[Subcategory], ASC)

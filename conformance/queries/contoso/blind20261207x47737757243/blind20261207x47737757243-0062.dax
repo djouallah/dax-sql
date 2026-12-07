@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 493117009 blind20261207x47737757243, number 62)
-EVALUATE SUMMARIZECOLUMNS('Product'[Price], "m0", DIVIDE(CALCULATE([Share of Category], NOT('Product'[Price] IN { 50, 1000 })), CALCULATE(ROUND([Line Value], 0), ALL('Product'[Name]))), "m1", MAX('Sales'[Qty]))

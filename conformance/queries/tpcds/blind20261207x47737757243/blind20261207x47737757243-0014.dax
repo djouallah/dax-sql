@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 14)
-EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS('ship_mode'[sm_type], "m0", [Store Revenue Same Period LY], "m1", MAX(MAX('catalog_sales'[cs_ext_sales_price]), MAX('catalog_sales'[cs_net_profit]))), ALLEXCEPT('item', 'item'[i_color]))

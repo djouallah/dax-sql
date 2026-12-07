@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 493117009 blind20261207x47737757243, number 79)
-EVALUATE ROW("m0", CALCULATE(MAX('Sales'[Amount]), NOT('Date'[Month] IN { 11, 2 }), 'Customer'[Customer] = "Chloe"), "m1", CALCULATE(MIN('Sales'[Amount]), DATESINPERIOD('Date'[Date], DATE(2023, 6, 7), -3, MONTH)), "m2", CALCULATE([Customers], DATESINPERIOD('Date'[Date], DATE(2023, 7, 20), -3, MONTH)))

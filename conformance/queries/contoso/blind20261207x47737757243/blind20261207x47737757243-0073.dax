@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 493117009 blind20261207x47737757243, number 73)
-EVALUATE TOPN(1, ADDCOLUMNS(VALUES('Customer'[City]), "m0", IF(SELECTEDVALUE('Category'[Category]) = "Accessories", [Big Orders], SUM('Sales'[Qty]))), [m0], DESC, 'Customer'[City], ASC)

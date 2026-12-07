@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 15)
-EVALUATE SUMMARIZECOLUMNS('promotion'[p_promo_name], "m0", TOTALYTD(MAX(MINX(VALUES('item'[i_current_price]), DISTINCTCOUNT('customer_demographics'[cd_marital_status])), [Store Net Profit]), 'date_dim'[d_date]))

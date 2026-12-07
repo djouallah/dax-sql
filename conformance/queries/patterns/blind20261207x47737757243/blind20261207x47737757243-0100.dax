@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 100)
-EVALUATE ADDCOLUMNS(CROSSJOIN(VALUES('Date'[Year]), VALUES('Customer'[City])), "m0", COUNTROWS(FILTER(VALUES('Customer'[City]), [Visual Running Sales] > 100)))

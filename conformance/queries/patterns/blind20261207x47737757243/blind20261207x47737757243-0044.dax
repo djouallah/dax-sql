@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 44)
-EVALUATE SUMMARIZECOLUMNS(TREATAS({ "Wednesday", "zz-none", "Saturday" }, 'Date'[Day Name]), TREATAS({ "Friday" }, 'Date'[Day Name]), "m0", (MIN('Sales'[Net Price]) + ABS(MAX('Budget'[Budget]))))

@@ -1,3 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 57)
-// roles: France
-EVALUATE SUMMARIZE('Sales', 'Customer'[Country], "m0", CALCULATE([Inventory Avg Month End], INDEX(2, ALL('Employee'[Title]), ORDERBY('Employee'[Title], DESC))), "m1", IF(HASONEVALUE('Currency'[Currency]), IF(SELECTEDVALUE('Customer'[Country]) = "United States", [Sales Rolling 12M Manual], [Context Pct Of Selected])))

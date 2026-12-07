@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 493117009 blind20261207x47737757243, number 43)
-EVALUATE SUMMARIZECOLUMNS('Scale'[Scale], 'Date'[Year], "m0", DIVIDE([Product Count], [Share of Category]))

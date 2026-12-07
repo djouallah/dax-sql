@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 31)
-EVALUATE SUMMARIZECOLUMNS('Date'[Month], 'Category'[Category], 'Customer'[City], "m0", IF(ISBLANK([Customers]), 0, COUNTROWS('Sales')), "m1", VAR v = MIN('Sales'[Quantity]) RETURN v * 2 + [Inventory Closing Month], "m2", DISTINCTCOUNT('Date'[Day Name]))

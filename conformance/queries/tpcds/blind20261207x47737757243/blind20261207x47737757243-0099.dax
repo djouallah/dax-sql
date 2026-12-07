@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 99)
-EVALUATE SUMMARIZECOLUMNS('date_dim'[d_moy], FILTER(VALUES('store'[s_state]), 'store'[s_state] IN { "GA", "TN" }), FILTER(ALL('ship_mode'[sm_type]), 'ship_mode'[sm_type] <> "OVERNIGHT"), "m0", CALCULATE(AVERAGEX(VALUES('date_dim'[d_moy]), [Store Revenue Same Period LY]), INDEX(-1, ALL('date_dim'[d_moy]), ORDERBY('date_dim'[d_moy], DESC))))

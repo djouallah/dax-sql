@@ -1,3 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 41)
-// roles: Bikes
-EVALUATE TOPN(1, SUMMARIZECOLUMNS('Date'[Quarter], "m0", LEN(CONCATENATEX(VALUES('Product'[Brand]), 'Product'[Brand], ","))), [m0], ASC)

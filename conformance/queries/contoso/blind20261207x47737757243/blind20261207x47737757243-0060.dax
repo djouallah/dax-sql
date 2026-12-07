@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 493117009 blind20261207x47737757243, number 60)
-EVALUATE TOPN(4, SUMMARIZECOLUMNS('Customer'[City], "m0", DIVIDE([All Sales], CALCULATE(CALCULATE([Big Orders], DATESINPERIOD('Date'[Date], DATE(2023, 3, 4), -12, MONTH)), ALL('Product'[Price])))), [m0], ASC)

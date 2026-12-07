@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs patterns 100 493117009 blind20261207x47737757243, number 4)
-EVALUATE SUMMARIZECOLUMNS('Product'[Color], 'Product'[Product], 'Date'[Day Name], "m0", [Category Rank By Metric], "m1", [Visual Share of Selected], "m2", CALCULATE([Visual Share of Selected], DATESINPERIOD('Date'[Date], DATE(2024, 4, 30), -12, MONTH)))

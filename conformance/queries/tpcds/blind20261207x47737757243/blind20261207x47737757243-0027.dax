@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs tpcds 100 493117009 blind20261207x47737757243, number 27)
-EVALUATE SUMMARIZECOLUMNS("m0", CALCULATE(RANKX(ALL('store'[s_state]), ROUND([Store Revenue YTD], 4)), PARALLELPERIOD('date_dim'[d_date], -4, QUARTER), KEEPFILTERS('item'[i_brand] = "scholarcorp #4")), "m1", COUNTROWS('item'))

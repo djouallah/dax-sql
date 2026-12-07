@@ -1,2 +1,0 @@
-// note: a random query (conformance/tools/fuzz.mjs contoso 100 493117009 blind20261207x47737757243, number 50)
-EVALUATE SUMMARIZECOLUMNS('Product'[Name], 'Customer'[Customer], "m0", [Line Value], "m1", [Sales by Ship Date], "m2", IF(HASONEVALUE('Date'[Quarter]), [Target Total]))

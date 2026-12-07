@@ -151,7 +151,15 @@ export function definitions(bind) {
     // Month D, YYYY.
     const w = bind(pos(t, S(' ')), 'w');
     const word = bind(call('lower', [left(t, sub(w, I(1)))], 'string'), 'word');
-    const monthOf = v => caseOf(MONTHS.map((m, i) => [or(eq(v, S(m)), eq(v, S(m.slice(0, 3)))), S(String(i + 1).padStart(2, '0'))]), lit(null, 'string'), 'string');
+    // A month's word (of lower case), its name or its first three letters: its place in one list
+    // of them, |january|jan|february|...| (24 comparisons of text, each folding the word as DAX
+    // compares text, were 3x the time of edges adv-ty-code-text-to-number once three words were).
+    const NAMES = MONTHS.flatMap(m => [m, m.slice(0, 3)]), LIST = `|${NAMES.join('|')}|`;
+    const at = NAMES.map(n => LIST.indexOf(`|${n}|`) + 1);
+    const monthOf = v => {
+      const p = bind(pos(S(LIST), cat(S('|'), v, S('|'))), 'mpos');
+      return caseOf([[gt(pos(v, S('|')), I(0)), lit(null, 'string')], ...MONTHS.map((m, i) => [or(eq(p, I(at[2 * i])), eq(p, I(at[2 * i + 1]))), S(String(i + 1).padStart(2, '0'))])], lit(null, 'string'), 'string');
+    };
     const month = bind(monthOf(word), 'mon');
     const after = bind(from(t, add(w, I(1))), 'after');
     const c = bind(pos(after, S(',')), 'c');
@@ -162,14 +170,16 @@ export function definitions(bind) {
     // Month YYYY: its first day (Power BI: DATEVALUE("March 2024") is 2024-03-01).
     const monthYear = cat(after, S('-'), month, S('-01'));
     // D Month YYYY (Power BI: DATEVALUE("1 March 2024") is 2024-03-01).
-    const month2 = bind(monthOf(call('lower', [left(after, sub(sp2, I(1)))], 'string')), 'mon2');
+    // (Each month's word bound once: monthOf compares it 24 times, an unbound one written out at
+    // each: edges adv-ty-code-text-to-number's SQL 24 KB to 64 KB, 3x its time.)
+    const month2 = bind(monthOf(bind(call('lower', [left(after, sub(sp2, I(1)))], 'string'), 'word2')), 'mon2');
     const dayFirst = cat(call('trim', [from(after, add(sp2, I(1)))], 'string'), S('-'), month2, S('-'), twoText(left(t, sub(w, I(1)))));
     // D-Mon-YYYY (Power BI: DATEVALUE("29-Feb-2024") is 2024-02-29).
     const dashed = eq(call('regexp_replace', [t, S('^[0-9]{1,2}-[A-Za-z]+-[0-9]{4}$'), S('')], 'string'), S(''));
     const d1 = bind(pos(t, S('-')), 'd1');
     const rest2 = bind(from(t, add(d1, I(1))), 'rest2');
     const d2 = bind(pos(rest2, S('-')), 'd2');
-    const dashedDate = cat(from(rest2, add(d2, I(1))), S('-'), monthOf(call('lower', [left(rest2, sub(d2, I(1)))], 'string')), S('-'), twoText(left(t, sub(d1, I(1)))));
+    const dashedDate = cat(from(rest2, add(d2, I(1))), S('-'), monthOf(bind(call('lower', [left(rest2, sub(d2, I(1)))], 'string'), 'word3')), S('-'), twoText(left(t, sub(d1, I(1)))));
     const digits = v => eq(call('regexp_replace', [v, S('^[0-9]{1,2}$'), S('')], 'string'), S(''));
     const year4only = eq(call('regexp_replace', [after, S('^[0-9]{4}$'), S('')], 'string'), S(''));
     // A time alone: the day of no date, 1899-12-30 (Power BI: DATEVALUE("12:30")).

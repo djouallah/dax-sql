@@ -74,7 +74,7 @@
   ]
  },
  "blind20261207x47751818213-0031": {
-  "hash": "2561ff62665f042724e8aec505fb07a3329836dc",
+  "hash": "9cac66ce771e59743ad1d02f02e3e8a6476097c2",
   "columns": [
    "Product[Product]",
    "Product[Color]",
@@ -129,7 +129,7 @@
    [
     "Touring Bike B",
     "White",
-    8781.92382
+    4390.96191
    ],
    [
     "Touring Bike C",
@@ -299,7 +299,7 @@
    [
     "Chain C",
     "Yellow",
-    11458.7808
+    5729.3904
    ]
   ]
  },

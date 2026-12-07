@@ -1,0 +1,112 @@
+{
+ "variant-calcitem-name-averagex": {
+  "hash": "75462e386b3bebd7fc92662b1ba7c7d635588331",
+  "columns": [
+   "[averagex]"
+  ],
+  "rows": [
+   [
+    null
+   ]
+  ]
+ },
+ "variant-calcitem-name-countx": {
+  "hash": "a1f8f87da9d5640900082419faa62b0f16205250",
+  "columns": [
+   "[countx]"
+  ],
+  "rows": [
+   [
+    null
+   ]
+  ]
+ },
+ "variant-calcitem-name-maxx": {
+  "hash": "d51038fdbd5f7566675b38beb2dbcbf422cb5a06",
+  "columns": [
+   "[maxx]"
+  ],
+  "rows": [
+   [
+    null
+   ]
+  ]
+ },
+ "variant-calcitem-name-minx": {
+  "hash": "b95f5e7c2a2e2aee8309aa0bffe82b0294be298d",
+  "columns": [
+   "[minx]"
+  ],
+  "rows": [
+   [
+    null
+   ]
+  ]
+ },
+ "variant-calcitem-name-round": {
+  "hash": "a2d7fe6d715173c69b8266706f80e9bb7d750a2b",
+  "columns": [
+   "Date[Year]",
+   "[r]",
+   "[plain]"
+  ],
+  "rows": [
+   [
+    2023,
+    null,
+    "Products Sold"
+   ],
+   [
+    2024,
+    null,
+    "Products Sold"
+   ],
+   [
+    null,
+    null,
+    "Products Sold"
+   ]
+  ]
+ },
+ "variant-calcitem-name-sumx": {
+  "hash": "2afb89365852330bcc9e4510763133d34dd85bb9",
+  "columns": [
+   "[sumx]"
+  ],
+  "rows": [
+   [
+    null
+   ]
+  ]
+ },
+ "variant-mixed-minx-maxx": {
+  "hash": "c36a2e3a15311f207be9caed614a33f08e275fb7",
+  "columns": [
+   "[minx]",
+   "[maxx]",
+   "[sumx]",
+   "[countx]"
+  ],
+  "rows": [
+   [
+    5,
+    5,
+    5,
+    1
+   ]
+  ]
+ },
+ "variant-mixed-variant-arg": {
+  "hash": "179f0acf04f5d0bf71aee988f2974193e0eabc60",
+  "columns": [
+   "[minx]",
+   "[maxx]"
+  ],
+  "rows": [
+   [
+    5,
+    "Road Bike"
+   ]
+  ]
+ }
+}

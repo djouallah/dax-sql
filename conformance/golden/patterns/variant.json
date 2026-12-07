@@ -1,0 +1,54 @@
+{
+ "variant-band-countx-averagex": {
+  "hash": "45d5531603808ad4b154f760073a637d3178ab28",
+  "columns": [
+   "[countx]",
+   "[averagex]"
+  ],
+  "rows": [
+   [
+    null,
+    null
+   ]
+  ]
+ },
+ "variant-band-minx-maxx": {
+  "hash": "9973beb67d9954532b078043d8cbaa175adb33cd",
+  "columns": [
+   "[minx]",
+   "[maxx]"
+  ],
+  "rows": [
+   [
+    null,
+    null
+   ]
+  ]
+ },
+ "variant-band-sumx": {
+  "hash": "b4741c9a215f16ef3a49199e674d495e16e019d6",
+  "columns": [
+   "[sumx]"
+  ],
+  "rows": [
+   [
+    null
+   ]
+  ]
+ },
+ "variant-band-sumx-empty": {
+  "hash": "ed473c35491e7304ba4c65b81a9cb7d574a9f3ec",
+  "columns": [
+   "[sumx]"
+  ],
+  "rows": [
+   [
+    null
+   ]
+  ]
+ },
+ "variant-text-sumx": {
+  "hash": "874af4643744788447e15f2a99ce281571e2fb5b",
+  "error": "Query (2, 55) The function SUMX cannot work with values of type String."
+ }
+}

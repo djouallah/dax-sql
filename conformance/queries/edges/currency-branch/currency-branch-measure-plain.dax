@@ -1,0 +1,2 @@
+// note: [Share In Scope] (a SWITCH of DIVIDE or 1, 1 here) plus a fixed decimal sum, divided by 7
+EVALUATE ROW("a", DIVIDE([Share In Scope] + [Total Cost], 7))

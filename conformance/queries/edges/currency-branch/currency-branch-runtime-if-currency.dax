@@ -1,0 +1,2 @@
+// note: an IF on a measure's value, a fixed decimal sum or 0.5 (the sum taken), divided by 7
+EVALUATE ROW("a", DIVIDE(IF([Lines] > 0, [Total Cost], 0.5), 7), "b", IF([Lines] > 0, [Total Cost], 0.5) / 7)

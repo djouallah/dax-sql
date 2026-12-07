@@ -1,0 +1,2 @@
+// note: 2.0 and CONVERT(2, DOUBLE), numbers that are not fixed decimals, plus a fixed decimal sum, divided by 7 (edges blind20261207x47749403849-0071)
+EVALUATE ROW("a", DIVIDE(2.0 + [Total Cost], 7), "b", DIVIDE(CONVERT(2, DOUBLE) + [Total Cost], 7))

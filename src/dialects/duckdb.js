@@ -312,6 +312,9 @@ export class DuckDBDialect extends Dialect {
     return super.fn(name, a);
   }
 
+  // A sum or mean of doubles reads its argument more than once (negZero, in agg): a column of the
+  // rows below, not an expression (plan-sql's aggregate).
+  argReadTwice(fn, extra = {}) { return (fn === 'avg' || (fn === 'sum' && !extra.order?.length)) && extra.t === 'double'; }
   agg(fn, x, extra = {}) {
     const f = extra.filter ? ` FILTER (WHERE ${extra.filter})` : '';
     // A floating-point aggregate added up in the order of its values: DuckDB adds in parallel, in
@@ -323,7 +326,9 @@ export class DuckDBDialect extends Dialect {
     // A sum or mean of doubles that is 0, every value's sign negative: -0, as IEEE adds -0s (DuckDB
     // starts a sum at +0: SUMX(GENERATESERIES(1, 3), [Value] * 0 * -1.0) & "" is "-0" in Power BI,
     // adv-ty-negative-zero-aggregate-probe).
-    const negZero = s => `CASE WHEN ${s} = 0 AND bool_and(signbit(${x}))${f} THEN -CAST(0 AS DOUBLE) ELSE ${s} END`;
+    // (Each value's 1 / x is -Infinity only of -0; x a column below, not an expression written
+    // again (argReadTwice): patterns adv-ty-yearfrac-sum-bases, 2x its planning time.)
+    const negZero = s => `CASE WHEN bool_and(1 / ${x} = -CAST('Infinity' AS DOUBLE))${f} THEN -CAST(0 AS DOUBLE) ELSE ${s} END`;
     switch (fn) {
       case 'ordered_sum': return `SUM(${x} ORDER BY ${extra.order.join(', ')})${f}`;
       // extra.exact: a sum of floating-point values as a DECIMAL's, the same in any order (a

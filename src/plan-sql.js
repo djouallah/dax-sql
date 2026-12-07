@@ -379,6 +379,10 @@ export class PlanSql {
         this.keyLift = this.d.textSortKey ? { local, seen: new Map(), lift(k) { if (!this.seen.has(k)) { const c = alias('x'); below.push(`${k} AS ${c}`); this.seen.set(k, c); } return this.seen.get(k); } } : null;
         const args = r.aggs.map(a => {
           const x = a.arg ? this.scalar(a.arg, EMPTY) : null;
+          // An argument the dialect reads more than once (DuckDB's sum of doubles, tested for -0s),
+          // not a column: a column below, its expression written and planned once
+          // (patterns adv-ty-yearfrac-sum-bases).
+          if (x != null && a.arg.k !== 'ref' && this.d.argReadTwice?.(a.fn, { ...a.extra, t: a.extra?.t ?? a.col?.t })) { const c = this.alias('x'); below.push(`${x} AS ${c}`); return c; }
           if (x == null || this.d.subqueryInAggregate || !/\(SELECT\b/i.test(x)) return x;
           const c = this.alias('x');
           below.push(`${x} AS ${c}`);

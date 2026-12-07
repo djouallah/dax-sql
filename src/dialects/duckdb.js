@@ -49,8 +49,13 @@ export class DuckDBDialect extends Dialect {
   }
   // A value of any kind is a VARIANT: it stays one among values of other kinds.
   variantType = true;
-  // Text's MIN and MAX in its order: the value at the least or greatest sort key.
-  textMinMax(fn, x, key) { return `arg_${fn}(${x}, ${key})`; }
+  // Text's MIN and MAX in its order: the value at the least or greatest sort key, the key of each
+  // distinct text, not of each row (an ICU key is costly: SELECTEDVALUE of a status keyed 1.9 million
+  // customer_demographics rows at TPC-DS SF1, a second; its 5 texts 7 ms). A blank is no text here.
+  textMinMax(fn, x, key, e, keyOf) {
+    if (!keyOf) return `arg_${fn}(${x}, ${key})`;
+    return `list_${fn}([{'k': ${keyOf('dax_u')}, 'v': dax_u} FOR dax_u IN list(DISTINCT ${x}) IF dax_u IS NOT NULL]).v`;
+  }
   // The first side of a text equality that is no column or constant, read as text.
   comparedText(sql) { return `CAST(${sql} AS VARCHAR)`; }
   standard(name, a, nodes, t, scalar) {

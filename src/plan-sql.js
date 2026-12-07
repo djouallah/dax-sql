@@ -492,9 +492,9 @@ export class PlanSql {
         .filter(({ x }) => !seen.has(x) && seen.add(x)).map(o => this.orderBy(o.v, o.desc));
     }
     // Text's MIN and MAX in its order: the dialect's own (textMinMax: DuckDB's the value at the
-    // least or greatest sort key), or of the value sorted so (T-SQL).
+    // least or greatest sort key; keyOf the key of any value), or of the value sorted so (T-SQL).
     if ((fn === 'min' || fn === 'max') && arg?.t === 'string' && this.d.textSortKey) {
-      if (this.d.textMinMax) return this.d.textMinMax(fn, x, this.sortValue(x, 'string'), e);
+      if (this.d.textMinMax) return this.d.textMinMax(fn, x, this.sortValue(x, 'string'), e, v => this.sortValue(v, 'string'));
       return this.d.agg(fn, this.sortValue(x, 'string'), e);
     }
     if (extra.k) e.k = this.scalar(extra.k, EMPTY);

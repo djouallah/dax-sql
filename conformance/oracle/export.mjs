@@ -93,7 +93,8 @@ function powerbiBim(model) {
   return bim;
 }
 
-const queries = loadQueries({ model: only });
+// The suite's queries, and the probes (suite.mjs): Power BI answers both.
+const queries = loadQueries({ model: only, probes: true });
 // A SELECT's DAX query, which Power BI answers. A LIMIT or OFFSET is not DAX: no suite SELECT has one.
 const compilers = new Map();
 function daxOf(model, text) {

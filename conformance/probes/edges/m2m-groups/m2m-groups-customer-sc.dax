@@ -1,0 +1,2 @@
+// note: which values a grouping column of the many-to-many target table takes under filters on other tables (report round blind20261207x47760853195): a customer filter, which reaches the target through no relationship
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS(Target[Brand], "s", [Sales Amount]), Customer[City] = "Austin")

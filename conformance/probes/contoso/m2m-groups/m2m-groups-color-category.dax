@@ -1,0 +1,2 @@
+// note: which values a grouping column takes under a filter on a related table, its blank row among them (report round blind20261207x47760853195-0045): product colors under a category filter
+EVALUATE CALCULATETABLE(SUMMARIZECOLUMNS(Product[Color], "t", [Target Total]), Category[Category] IN {"Bikes", "Clothing", "Accessories"})

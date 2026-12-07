@@ -14,6 +14,8 @@ for (const model of readdirSync(join(root, 'golden')).sort()) {
   let answered = 0, files = 0, match = 0;
   for (const f of readdirSync(join(root, 'golden', model)).filter(x => x.endsWith('.json'))) {
     const family = f.slice(0, -5);
+    // A probe's golden (suite.mjs) answers no query of the suite.
+    if (!existsSync(join(root, 'queries', model, family))) continue;
     for (const [key, g] of Object.entries(JSON.parse(readFileSync(join(root, 'golden', model, f), 'utf8')))) {
       if (g.error) continue;
       const id = `${model}/${family}/${key}`;

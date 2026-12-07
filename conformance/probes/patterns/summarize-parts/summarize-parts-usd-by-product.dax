@@ -1,0 +1,2 @@
+// note: the parts of blind20261207x47751818213-0031 (Power BI twice dax-sql's value) in SUMMARIZE of Inventory by product and color: the same measures by product and color, SUMMARIZECOLUMNS
+EVALUATE SUMMARIZECOLUMNS('Product'[Product], 'Product'[Color], "usd", [Sales USD Delivered Relationship], "usd_all_currency", CALCULATE([Sales USD Delivered Relationship], ALL('Currency'[Currency])), "rank", [Product Sales Rank Skip])

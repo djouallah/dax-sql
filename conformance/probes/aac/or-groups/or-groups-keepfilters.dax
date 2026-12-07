@@ -1,0 +1,2 @@
+// note: one OR filter over three tables, one of them across the both-way unit-region relationship, with a grouping column in it (report round blind20261207x47760853195-0054): one technology kept with KEEPFILTERS
+EVALUATE CALCULATETABLE(ROW("m3", [Regional wind available MWh]), KEEPFILTERS(dim_duid[TechnologyType] = "Steam Sub-Critical"), FILTER(CROSSJOIN(ALL(dim_duid[TechnologyType]), ALL(dim_region[State]), ALL(dim_time[hour])), dim_duid[TechnologyType] = "Photovoltaic Tracking Flat panel" || dim_region[State] = "South Australia" || dim_time[hour] = 21))

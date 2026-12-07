@@ -1,0 +1,2 @@
+// note: which values a grouping column of the many-to-many target table takes under filters on other tables (report round blind20261207x47760853195): a product filter across the many-to-many, VALUES
+EVALUATE CALCULATETABLE(VALUES(Target[Brand]), Product[Brand] = "Contoso")

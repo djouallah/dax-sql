@@ -1,0 +1,2 @@
+// note: the parts of blind20261207x47751818213-0031 (Power BI twice dax-sql's value) in SUMMARIZE of Inventory by product and color: the ratio with every currency
+EVALUATE SUMMARIZE('Inventory', 'Product'[Product], 'Product'[Color], "ratio", CALCULATE(DIVIDE(DISTINCTCOUNT('Category'[Category]), [Sales USD Delivered Relationship]), ALL('Currency'[Currency])))

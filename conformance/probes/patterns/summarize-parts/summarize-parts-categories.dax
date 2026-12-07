@@ -1,0 +1,2 @@
+// note: the parts of blind20261207x47751818213-0031 (Power BI twice dax-sql's value) in SUMMARIZE of Inventory by product and color: the distinct categories
+EVALUATE SUMMARIZE('Inventory', 'Product'[Product], 'Product'[Color], "dc", DISTINCTCOUNT('Category'[Category]), "dc_all_currency", CALCULATE(DISTINCTCOUNT('Category'[Category]), ALL('Currency'[Currency])))

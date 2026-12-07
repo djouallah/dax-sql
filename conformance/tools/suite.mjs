@@ -68,13 +68,17 @@ export function parseQuery(text) {
   return { note: header.note ?? '', roles, expect: header.expect?.toLowerCase() || null };
 }
 
-export function loadQueries({ model: only } = {}) {
+// probes: the queries of probes/<model>/<family>/ too, each marked probe. A probe asks Power BI
+// what dax-sql does not answer yet; the Oracle answers it (its golden is golden/<model>/<family>.json
+// as a query's), the suite does not hold it: it moves to queries/ when DuckDB answers it as Power
+// BI does (SPEC: DuckDB at 100% is an invariant).
+export function loadQueries({ model: only, probes = false } = {}) {
   const out = [];
-  for (const model of dirs(join(ROOT, 'queries'))) {
+  for (const [root, probe] of [['queries', false], ...(probes ? [['probes', true]] : [])]) for (const model of dirs(join(ROOT, root))) {
     if (only && model !== only) continue;
     const info = modelInfo(model);
-    for (const family of dirs(join(ROOT, 'queries', model))) {
-      const dir = join(ROOT, 'queries', model, family);
+    for (const family of dirs(join(ROOT, root, model))) {
+      const dir = join(ROOT, root, model, family);
       for (const file of readdirSync(dir).filter(f => f.endsWith('.dax') || f.endsWith('.sql')).sort()) {
         // A .sql query's text is the SELECT: dax-sql compiles it as it does DAX.
         const dax = readFileSync(join(dir, file), 'utf8').replace(/\r\n/g, '\n'), sql = file.endsWith('.sql');
@@ -83,7 +87,7 @@ export function loadQueries({ model: only } = {}) {
         const low = dax.toLowerCase(), esc = n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         const named = sql ? [...info.measures.keys()].filter(n => new RegExp(`(^|[^a-z0-9_])${esc(n)}($|[^a-z0-9_])`).test(low)).map(n => `[${n}]`).join(' ') : '';
         const hash = sha(JSON.stringify([info.structure, dax, roles, closure(info.measures, dax + named, info.groups)]));
-        out.push({ model, family, id: file.slice(0, -4), dax, note, roles, expect, hash, ...(sql && { sql: true }) });
+        out.push({ model, family, id: file.slice(0, -4), dax, note, roles, expect, hash, ...(sql && { sql: true }), ...(probe && { probe: true }) });
       }
     }
   }

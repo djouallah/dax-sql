@@ -13,7 +13,7 @@ import { loadQueries } from './suite.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const golden = join(ROOT, 'golden');
-const ordered = new Map(loadQueries({}).map(q => [`${q.model}/${q.family}/${q.id}`, /\bORDER\s+BY\b/i.test(q.dax.replace(/\/\/.*$/gm, ''))]));
+const ordered = new Map(loadQueries({ probes: true }).map(q => [`${q.model}/${q.family}/${q.id}`, /\bORDER\s+BY\b/i.test(q.dax.replace(/\/\/.*$/gm, ''))]));
 const was = {}, now = {};
 for (const model of readdirSync(golden)) for (const f of readdirSync(join(golden, model)).filter(f => f.endsWith('.json'))) {
   const family = f.slice(0, -5), rel = `conformance/golden/${model}/${f}`;

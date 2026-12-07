@@ -47,6 +47,106 @@
    ]
   ]
  },
+ "variant-text-max-compare": {
+  "hash": "c77b2f834535a99c00804e1c63ee98d2e2ab3d50",
+  "error": "Query (2, 20) DAX comparison operations do not support comparing values of type Text with values of type Integer. Consider using the VALUE or FORMAT function to convert one of the values."
+ },
+ "variant-text-max-compare-bool": {
+  "hash": "b9d5ec8f3813170f002e1fcc50a7c0633d36e2a7",
+  "error": "Query (2, 66) DAX comparison operations do not support comparing values of type Text with values of type True/False. Consider using the VALUE or FORMAT function to convert one of the values."
+ },
+ "variant-text-maxx-compare": {
+  "hash": "0df02a1e55650544ed64989454bc89efc10759e5",
+  "columns": [
+   "[gt]",
+   "[ge]",
+   "[lt]",
+   "[le]",
+   "[eq]",
+   "[ne]"
+  ],
+  "rows": [
+   [
+    true,
+    true,
+    false,
+    false,
+    false,
+    true
+   ]
+  ]
+ },
+ "variant-text-maxx-compare-bool": {
+  "hash": "db8f6ef19f2bbb8a3ca6ae4e6b22187485593693",
+  "columns": [
+   "[b]",
+   "[bg]"
+  ],
+  "rows": [
+   [
+    false,
+    false
+   ]
+  ]
+ },
+ "variant-text-maxx-compare-by": {
+  "hash": "875a8bcdf1548fd5df57864886ac5dd81595d491",
+  "columns": [
+   "Category[Category]",
+   "[t]",
+   "[gt]",
+   "[lt]"
+  ],
+  "rows": [
+   [
+    "Bikes",
+    "Mountain Bikes",
+    true,
+    false
+   ],
+   [
+    "Components",
+    "Wheels",
+    true,
+    false
+   ],
+   [
+    "Clothing",
+    "Shorts",
+    true,
+    false
+   ],
+   [
+    "Accessories",
+    "Bottles",
+    true,
+    false
+   ],
+   [
+    null,
+    null,
+    false,
+    true
+   ]
+  ]
+ },
+ "variant-text-maxx-compare-date": {
+  "hash": "d5557a0747d23443611e61ada748d2f870c5bcea",
+  "columns": [
+   "[d]",
+   "[dl]"
+  ],
+  "rows": [
+   [
+    true,
+    false
+   ]
+  ]
+ },
+ "variant-text-maxx-inline-compare": {
+  "hash": "4bf9f469c6f21d466b72333296b14bc99f79bf44",
+  "error": "Query (2, 185) DAX comparison operations do not support comparing values of type Text with values of type Number. Consider using the VALUE or FORMAT function to convert one of the values."
+ },
  "variant-text-sumx": {
   "hash": "4ab52ea9607e7d114ccde3909ef823967bbfc1fe",
   "error": "Query (3, 55) The function SUMX cannot work with values of type String."

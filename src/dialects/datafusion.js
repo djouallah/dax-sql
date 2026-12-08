@@ -14,8 +14,9 @@ import { POLARS_MATH, polarsMath } from './polars-math.js';
 import { POLARS_STATISTICAL, polarsStatisticalSQL } from './polars-statistical.js';
 import { textKey, textMinMax } from './text-key.js';
 import { financialSQL, INLINE_FINANCIAL, DATED_SIMPLE_FINANCIAL, DATAFUSION_DATES } from './duckdb-financial.js';
+import { datafusionFinancialSQL, DATAFUSION_EXTRA_FINANCIAL } from './datafusion-financial.js';
 
-const FINANCIAL = new Set([...INLINE_FINANCIAL, ...DATED_SIMPLE_FINANCIAL]);
+const FINANCIAL = new Set([...INLINE_FINANCIAL, ...DATED_SIMPLE_FINANCIAL, ...DATAFUSION_EXTRA_FINANCIAL]);
 
 const UNITS = { day: 'DAY', week: 'WEEK', month: 'MONTH', quarter: 'QUARTER', year: 'YEAR', hour: 'HOUR', minute: 'MINUTE', second: 'SECOND' };
 const unit = u => UNITS[String(u).replace(/'/g, '').toLowerCase()] ?? String(u).replace(/'/g, '').toUpperCase();
@@ -142,7 +143,7 @@ export class DataFusionDialect extends ArrowDialect {
       // First 15 hex nibbles (60 bits) as a non-negative BIGINT.
       return `(${Array.from({ length: 15 }, (_, i) => `(CAST(strpos('0123456789abcdef', substr(${h}, ${i + 1}, 1)) - 1 AS BIGINT) * ${16n ** BigInt(14 - i)}n)`.replace(/n\)$/, ')')).join(' + ')})`;
     }
-    if (name.startsWith('dax_')) { const m = polarsMath(name, a, { ops: true, ref: true }) ?? polarsStatisticalSQL(name, a, { df: true }) ?? financialSQL(name, a, nodes, { inline: true, fns: FINANCIAL, dates: DATAFUSION_DATES }); if (m != null) return m; }
+    if (name.startsWith('dax_')) { const m = polarsMath(name, a, { ops: true, ref: true }) ?? polarsStatisticalSQL(name, a, { df: true }) ?? datafusionFinancialSQL(name, a, nodes) ?? financialSQL(name, a, nodes, { inline: true, fns: FINANCIAL, dates: DATAFUSION_DATES }); if (m != null) return m; }
     switch (name) {
       case 'isnan': return `isnan(CAST(${x} AS DOUBLE))`;
       case 'now': case 'utcnow': return 'CAST(now() AS TIMESTAMP)';

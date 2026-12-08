@@ -49,10 +49,11 @@ export class TSqlDialect extends Dialect {
   subqueryInAggregate = false;
   padSpace = s => `(${s} + '.')`;
   // Text equal: the same and as long (T-SQL's = pads the shorter with spaces: 'a ' = 'a', where
-  // Power BI's 'a ' is no 'a'); a blank unknown, as in =.
+  // Power BI's 'a ' is no 'a'); a blank unknown, as in =. Against an ASCII constant, use asciiKey
+  // (UPPER + DATALENGTH) to avoid emitting TRANSLATE twice and hitting Fabric's expression limit.
   // (Their characters counted, trailing spaces too: LEN of each with a character after it; a
   // constant with letters past ASCII is NVARCHAR, whose bytes are not the column's.)
-  sameText = (a, b) => `(${a} = ${b} AND LEN(${a} + '.') = LEN(${b} + '.'))`;
+  sameText = (a, b) => this.asciiKey(a, b, false) ?? this.asciiKey(b, a, false) ?? `(${a} = ${b} AND LEN(${a} + '.') = LEN(${b} + '.'))`;
 
   // Text in Power BI's order: case aside, hyphens and apostrophes aside first (a word sort), as
   // the endpoint's Windows collation sorts it; its MIN and MAX too.
@@ -157,7 +158,7 @@ export class TSqlDialect extends Dialect {
   // more than ASCII's letters, a letter past ASCII is two bytes or more). TRANSLATE's 26 letters
   // in each comparison went past Fabric's expression limit (a calculation group's items picked
   // by name: iterators-calc-group-maxx-over-items). Else nothing.
-  asciiKey(a, c) {
+  asciiKey(a, c, nullSafe = true) {
     const head = 'TRANSLATE(CAST(', tail = ` AS VARCHAR(MAX)) COLLATE ${BIN}, 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')`;
     const lit = new RegExp(`^'((?:[ -&(-~]|'')*)' COLLATE ${BIN}$`).exec(c);
     if (!lit || !a.startsWith(head) || !a.endsWith(tail)) return null;
@@ -170,7 +171,7 @@ export class TSqlDialect extends Dialect {
     }
     if (depth) return null;
     const bytes = lit[1].replace(/''/g, "'").length;
-    return `(${x} IS NOT NULL AND UPPER(${x}) COLLATE ${BIN} = ${c} AND DATALENGTH(CAST(${x} AS VARCHAR(MAX))) = ${bytes})`;
+    return `(${nullSafe ? `${x} IS NOT NULL AND ` : ''}UPPER(${x}) COLLATE ${BIN} = ${c} AND DATALENGTH(CAST(${x} AS VARCHAR(MAX))) = ${bytes})`;
   }
   type(t) {
     return { int: 'BIGINT', double: 'FLOAT', decimal: 'DECIMAL(19,4)', string: 'VARCHAR(MAX)', bool: 'BIT', datetime: 'DATETIME2(6)', date: 'DATE' }[t];

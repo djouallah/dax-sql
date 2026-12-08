@@ -49,9 +49,10 @@ test("a whole-number blank is typed, and text compares as Power BI's does (ASCII
     partitions: [{ source: { type: 'entity', entityName: 'T' } }] }] } };
   const c = createCompiler(tmslToModel(bim), { dialect: 'tsql' });
   const { sql } = c.compile('EVALUATE FILTER(T, T[a] = "x" && T[n] <> BLANK())');
-  assert.match(sql, /TRANSLATE\(CAST\(\w+ AS VARCHAR\(MAX\)\) COLLATE Latin1_General_100_BIN2_UTF8/);
-  assert.match(sql, /'X' COLLATE Latin1_General_100_BIN2_UTF8/);
+  assert.match(sql, /UPPER\(\w+\) COLLATE Latin1_General_100_BIN2_UTF8 = 'X' COLLATE Latin1_General_100_BIN2_UTF8 AND DATALENGTH\(CAST\(\w+ AS VARCHAR\(MAX\)\)\) = 1/);
   assert.doesNotMatch(code(sql), /\b(TRUE|FALSE)\b/);
+  const { sql: sqlNonAscii } = c.compile('EVALUATE FILTER(T, T[a] = "é")');
+  assert.match(sqlNonAscii, /TRANSLATE\(CAST\(\w+ AS VARCHAR\(MAX\)\) COLLATE Latin1_General_100_BIN2_UTF8/);
 });
 
 test('the default is DuckDB', () => {

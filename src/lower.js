@@ -1084,7 +1084,7 @@ export class Lowerer {
     // removed one has rows of groups SUMMARIZECOLUMNS does not have); else every combination of
     // the keys' values.
     const own = rel => P.projectAs(rel, active.map((ki, j) => ({ col: keyCol.get(ki), expr: P.ref(rel.cols[j]) })));
-    let from = [];
+    let from = [], direct = null;
     // No keys: the block's one row (Block.body: its groupings of no keys are the row).
     if (!active.length) kb.from = null;
     else if (counted.length && counted.every(i => blankOnly(i.expr))) kb.from = P.values([], [...keyCol.values()]);
@@ -1093,13 +1093,14 @@ export class Lowerer {
       const full = g => g.keys.length === active.length && !g.outside;
       if (supports.every(sp => sp && [...sp].every(full)) && supports.some(sp => sp.size)) {
         from = [...new Set(supports.flatMap(sp => [...sp]))];
-        kb.from = own(fusion.keysOf(from));
+        if (from.length === 1) { direct = from[0]; kb.from = fusion.directFrom(direct, keyCol); }
+        else kb.from = own(fusion.keysOf(from));
       } else {
         const kc = this.keyCombinations(x, L, scope);
         kb.from = P.projectAs(kc.rel, active.map(ki => ({ col: keyCol.get(ki), expr: kc.refs.get(ki) })));
       }
     }
-    fusion.finish(kb, ki => refs.get(ki), from);
+    fusion.finish(kb, ki => refs.get(ki), from, direct);
     kb.setOut(cols, [
       ...x.keyCols.map((c, i) => (active.includes(i) ? refs.get(i) : ir.lit(L.consts?.has(i) ? L.consts.get(i) : null, c.type))),
       ...L.flags.map(f => ir.lit(f, 'bool')),
@@ -2307,9 +2308,11 @@ class Fusion {
   }
 
   // The groups joined to the level's block kb (a key's value there: keyOf(i)). Those in `from`
-  // (the level's keys come from them) are definitions, read there too.
-  finish(kb, keyOf, from = []) {
+  // (the level's keys come from them) are definitions, read there too. `direct` is a single
+  // driving group already used as kb.from (its keys and aggregates are columns of kb.from).
+  finish(kb, keyOf, from = [], direct = null) {
     for (const g of this.groups) {
+      if (g === direct) continue;
       // (A group another level may read off is read as a definition too: read once, it is written
       // in place again, passes/inline.js.)
       if (from.includes(g) || (g.keys.length && this.rolled(g) && !free(this.relOf(g)).size)) {
@@ -2326,6 +2329,17 @@ class Fusion {
       if (!g.keys.length) kb.joins.push({ kind: 'cross', rel, on: null });
       else kb.joins.push({ kind: 'left', rel, on: P.and(g.keys.map((ki, j) => P.key(P.ref(rel.cols[j]), keyOf(ki)))) });
     }
+  }
+
+  // A single driving group used directly as the level's source: its GROUP BY keys are already
+  // distinct, avoiding a CTE materialization, DISTINCT, and self-join.
+  directFrom(g, keyCol) {
+    const src = this.rolled(g) && !free(this.relOf(g)).size ? this.lw.shared(g, () => clone(this.relOf(g)).rel) : this.relOf(g);
+    const n = g.keys.length;
+    return P.projectAs(src, [
+      ...this.active.map(ki => ({ col: keyCol.get(ki), expr: P.ref(src.cols[g.keys.indexOf(ki)]) })),
+      ...g.aggs.map((a, i) => ({ col: a.col, expr: P.ref(src.cols[n + i]) })),
+    ]);
   }
 
   // The level's keys from groups gs (each by every active key): each group's keys, all of them
@@ -2361,11 +2375,15 @@ Fusion.prototype.belowJoins = function belowJoins(g) {
   if (!g.aggs.every(a => OVER[a.fn] && !a.extra?.exact && !a.extra?.k && !a.extra?.delim && !a.extra?.order?.length && (!a.arg || [...R(a.arg).cols].every(c => base.has(c))))) return null;
   const readsJoined = e => [...R(e).cols].some(c => joined.has(c)), readsBase = e => [...R(e).cols].some(c => base.has(c));
   if (b.where.some(c => readsJoined(c) && readsBase(c))) return null;
-  const after = b.where.filter(readsJoined), before = b.where.filter(c => !readsJoined(c));
+  let after = b.where.filter(readsJoined);
+  const before = b.where.filter(c => !readsJoined(c));
   // A condition on a table joined to the scan's own column by one equality keeps only the rows
   // whose column it keeps: the inner grouping has it too, as a semi-join, so the engine skips the
   // rows no group would keep. Only a condition a blank fails (a row that meets no row of the
-  // table meets a blank, which the outer condition drops too). The outer condition stays.
+  // table meets a blank, which the outer condition drops too). When the joined key is on the one
+  // side (at most one row per key), the semi-join is exact and the outer condition is dropped,
+  // allowing unreferenced filter-only joins (and their FKs from the inner GROUP BY) to be pruned.
+  const dropped = new Set();
   for (const j of b.joins) {
     const on = j.on;
     if (on?.k !== 'pop' || on.op !== 'eq') continue;
@@ -2377,14 +2395,29 @@ Fusion.prototype.belowJoins = function belowJoins(g) {
     const { rel, map: m } = clone(j.rel);
     // A membership: the scan's column one of the table's kept (written IN).
     before.push({ ...P.exists(P.select(rel, P.and([...cs.map(c => subst(c, m)), P.eq(P.ref(m.get(to.col)), fk)]))), member: true });
+    if (this.lw.oneSideOf(to.col, fk.col)) for (const c of cs) dropped.add(c);
   }
-  const cols = [...new Set([...g.keyExprs, ...b.joins.map(j => j.on)].flatMap(e => [...R(e).cols].filter(c => base.has(c))))];
+  if (dropped.size) after = after.filter(c => !dropped.has(c));
+  // Keep only joins still referenced by the grouping keys, remaining outer predicates, or other kept joins.
+  const keptJoins = b.joins.slice();
+  for (let changed = true; changed;) {
+    changed = false;
+    for (let i = keptJoins.length - 1; i >= 0; i--) {
+      const otherUsed = new Set([...g.keyExprs, ...after, ...keptJoins.filter((_, k) => k !== i).map(x => x.on)].flatMap(e => [...R(e).cols]));
+      if (keptJoins[i].rel.cols.every(c => !otherUsed.has(c))) { keptJoins.splice(i, 1); changed = true; }
+    }
+  }
+  if (!keptJoins.length) {
+    return P.aggregate(before.length ? P.select(b.from, P.and(before)) : b.from, g.keyExprs.map((e, j) => ({ name: `g${j}`, expr: e })),
+      g.aggs.map(a => ({ col: a.col, fn: a.fn, arg: a.arg, extra: a.extra })));
+  }
+  const cols = [...new Set([...g.keyExprs, ...keptJoins.map(j => j.on)].flatMap(e => [...R(e).cols].filter(c => base.has(c))))];
   if (!cols.length) return null;
   const inner = P.aggregate(before.length ? P.select(b.from, P.and(before)) : b.from, cols.map(c => ({ name: c.name, expr: P.ref(c), lineage: c.lineage })),
     g.aggs.map(a => ({ name: a.col.name, t: a.col.t, fn: a.fn, arg: a.arg, extra: a.extra })));
   const map = new Map(cols.map((c, i) => [c, inner.keys[i].col]));
   let r = inner;
-  for (const j of b.joins) r = P.join(j.kind, r, j.rel, subst(j.on, map));
+  for (const j of keptJoins) r = P.join(j.kind, r, j.rel, subst(j.on, map));
   if (after.length) r = P.select(r, P.and(after));
   return P.aggregate(r, g.keyExprs.map((e, j) => ({ name: `g${j}`, expr: subst(e, map) })),
     g.aggs.map((a, i) => ({ col: a.col, fn: OVER[a.fn], arg: P.ref(inner.aggs[i].col), extra: { ...a.extra, t: a.col.t } })));

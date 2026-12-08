@@ -239,6 +239,12 @@ export class DataFusionDialect extends ArrowDialect {
   }
 
   agg(fn, x, extra = {}) {
+    // Disambiguate exact vs non-exact SUM/AVG of the same expression in one SELECT: DataFusion
+    // strips CAST() when naming aggregate columns, colliding "sum(x)" with "sum(CAST(x AS DECIMAL))".
+    if ((fn === 'sum' || fn === 'avg') && extra.t === 'double' && extra.exact) {
+      const f = extra.filter ? ` FILTER (WHERE ${extra.filter})` : '';
+      return `CAST(${fn.toUpperCase()}(CAST(${x} + 0.0 AS DECIMAL(38,15)))${f} AS DOUBLE PRECISION)`;
+    }
     if (fn === 'median') return `median(${x})${extra.filter ? ` FILTER (WHERE ${extra.filter})` : ''}`;
     return super.agg(fn, x, extra);
   }

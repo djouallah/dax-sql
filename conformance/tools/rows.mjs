@@ -5,8 +5,8 @@ import { createHash } from 'node:crypto';
 
 export const close = (a, b) => {
   if (a === b) return true;
-  // Two whole numbers are counts or keys: equal or not, however large.
-  if (Number.isInteger(a) && Number.isInteger(b)) return false;
+  // Two whole numbers are counts or keys: equal or not, within safe-integer precision (floats >= 2^53 use relative tolerance).
+  if (Number.isSafeInteger(a) && Number.isSafeInteger(b)) return false;
   if (typeof a === 'number' && typeof b === 'number') return Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
   return false;
 };

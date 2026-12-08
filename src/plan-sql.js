@@ -262,7 +262,10 @@ export class PlanSql {
             return lift.out.length ? `(SELECT *, ${lift.out.join(', ')} FROM ${from(y, 's')}) AS ${this.alias(p)}` : from(y, p);
           } finally { this.sideLift = saved; }
         };
-        const l = side(x.left, 'l'), rt = side(x.right, 'r');
+        // SQL joins are left-associative: chain a left-nested join directly instead of wrapping it
+        // in a single-use SELECT * FROM wN CTE (avoids hundreds of wrapper CTEs on multi-measure plans).
+        const lb = x.left.k === 'join' && !this.sideLift?.has(x.left) ? body(x.left) : null;
+        const l = lb && !lb.where.length ? lb.from : side(x.left, 'l'), rt = side(x.right, 'r');
         // An engine that takes no subquery in a join's ON (dialect subqueryInOn false): an inner
         // join's condition, the same rows in a WHERE over both sides.
         if (cond !== null && x.kind !== 'left' && this.d.subqueryInOn === false && /\bSELECT\b/.test(cond)) return { from: `${l} CROSS JOIN ${rt}`, where: [cond] };

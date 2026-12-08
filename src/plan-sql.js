@@ -233,8 +233,9 @@ export class PlanSql {
     const from = (x, p = 's') => {
       const a = this.alias(p);
       // A relation that reads an outer row (in a correlated subquery) stays where it is: a CTE
-      // sees no outer row.
-      if (!this.d.flatSql || free(x).size) return `(${this.rel(x)}) AS ${a}`;
+      // sees no outer row. Leaf relations (scan, values, shared) add no nesting depth, so they
+      // stay inline instead of creating single-use wrapper CTEs.
+      if (!this.d.flatSql || x.k === 'scan' || x.k === 'values' || x.k === 'shared' || free(x).size) return `(${this.rel(x)}) AS ${a}`;
       const e = { name: this.alias('w'), sql: this.rel(x) };
       this.ctes.push(e);
       return `${e.name} AS ${a}`;

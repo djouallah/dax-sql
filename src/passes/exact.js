@@ -42,8 +42,10 @@ export function exact(root) {
         at.add(col);
         const m = made.get(col);
         if (!m) continue;
-        if (m.agg) { if (FLOAT.has(m.agg.fn) && (m.agg.extra?.t ?? col.t) === 'double') out.add(m.agg); }
-        else stack.push(...m.reads);
+        if (m.agg) {
+          if (FLOAT.has(m.agg.fn) && (m.agg.extra?.t ?? col.t) === 'double') out.add(m.agg);
+          if (m.agg.arg) stack.push(...refs(m.agg.arg));
+        } else stack.push(...m.reads);
       }
     }
     return out;

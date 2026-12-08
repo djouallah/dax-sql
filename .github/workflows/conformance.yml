@@ -122,6 +122,7 @@ jobs:
         if: always()
         env:
           DAXSQL_PLAN: correlated
+          DAXSQL_TIMES: ${{ runner.temp }}/duckdb-correlated-times.json
         run: |
           node conformance/runner/run.mjs --adapter "node conformance/engines/dax-sql/adapter.mjs ." --report "$RUNNER_TEMP/plan-correlated.json"
       # The correlated plan unnested (src/passes/unnest.js): no apply, no correlated EXISTS, the
@@ -147,7 +148,9 @@ jobs:
           name: plan-report
           path: |
             ${{ runner.temp }}/plan-correlated.json
+            ${{ runner.temp }}/duckdb-correlated-times.json
             ${{ runner.temp }}/plan-unnest.json
+            ${{ runner.temp }}/duckdb-unnest-times.json
             ${{ runner.temp }}/plan.json
 
   # What of src/ the suite reaches (c8 over the adapter, compile and the unnested and optimized

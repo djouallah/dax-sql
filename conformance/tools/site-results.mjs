@@ -13,10 +13,10 @@ const read = p => (existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : null);
 // One for each engine, its version the one CI runs (none for a service), with the query plan it is given (DuckDB unnests the correlated plan
 // itself; the others are given it unnested, src/passes/unnest.js).
 const ENGINES = [
-  { engine: 'DuckDB', path: 'correlated', version: '2.0.1', artifact: 'plan-report', report: 'plan-correlated.json' },
-  { engine: 'Fabric DWH', path: 'unnested by the compiler', version: '', artifact: 'tsql-report', report: 'tsql.json' },
-  { engine: 'Polars', path: 'unnested', version: 'main', artifact: 'polars-report', report: 'polars.json' },
-  { engine: 'DataFusion', path: 'unnested by the compiler', version: 'main', artifact: 'datafusion-report', report: 'datafusion.json' },
+  { engine: 'DuckDB', path: 'correlated', version: '2.0.1', artifact: 'plan-report', report: 'plan-correlated.json', times: 'duckdb-correlated-times.json' },
+  { engine: 'Fabric DWH', path: 'unnested by the compiler', version: '', artifact: 'tsql-report', report: 'tsql.json', times: 'tsql-times.json' },
+  { engine: 'Polars', path: 'unnested', version: 'main', artifact: 'polars-report', report: 'polars.json', times: 'polars-times.json' },
+  { engine: 'DataFusion', path: 'unnested by the compiler', version: 'main', artifact: 'datafusion-report', report: 'datafusion.json', times: 'times.json' },
 ];
 
 // A query the engine did not answer in time: the adapters' errors that start with "timeout" (T-SQL's
@@ -26,10 +26,12 @@ const rows = [];
 for (const e of ENGINES) {
   const r = read(join(dir, e.artifact, e.report));
   if (!r) continue;
+  const tm = read(join(dir, e.artifact, e.times));
+  const durationSec = Array.isArray(tm) ? Math.round(tm.reduce((a, x) => a + (x.ms ?? 0), 0) / 100) / 10 : null;
   // (A report from before the runner scored match or not match: its other outcomes are not matches.)
   const misses = r.queries.filter(q => q.outcome !== 'match')
     .map(q => ({ id: q.id, kind: q.kind ?? null, detail: String(q.detail ?? '').split('\n')[0].slice(0, 400), timeout: q.kind ? q.kind === 'timeout' : timedOut(String(q.detail ?? '')) }));
-  rows.push({ engine: e.engine, version: e.version, path: e.path, queries: r.queries.length, match: r.queries.length - misses.length, notMatch: misses.length, timeout: misses.filter(m => m.timeout).length, misses });
+  rows.push({ engine: e.engine, version: e.version, path: e.path, queries: r.queries.length, match: r.queries.length - misses.length, notMatch: misses.length, durationSec, misses });
 }
 // One line per engine for the README's badges (shields.io reads a path, not a filter).
 const n = x => x.toLocaleString('en-US');

@@ -574,6 +574,9 @@ const domainError = (name, bad, v, t) => caseOf([[bad, error(`DAX: An argument o
 // 6/30/2024) its serial number, a time (12:00, 3:00 PM) its fraction of a day; anything else
 // ("", "abc", "10%") DAX's error.
 function textValue(p) {
+  if (p.k === 'lit' && p.v === null) return lit(null, 'double');
+  const allLits = x => (x.k === 'lit' && (x.v === null || typeof x.v === 'string')) || (x.k === 'case' && x.w.every(([, v]) => allLits(v)) && allLits(x.e));
+  if (p.k === 'case' && allLits(p)) return bind(caseOf(p.w.map(([c, v]) => [c, textValue(v)]), textValue(p.e), 'double'), 'tv');
   const S = v => lit(v, 'string');
   const number = '^[-+]?([0-9]+[.]?[0-9]*|[.][0-9]+)([eE][-+]?[0-9]+)?$';
   // A constant that reads as a number: its value, here (the SQL below for it is long).

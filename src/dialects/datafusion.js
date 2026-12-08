@@ -58,6 +58,8 @@ export class DataFusionDialect extends ArrowDialect {
   }
 
   type(t) { return t === 'string' ? 'VARCHAR' : t === 'double' ? 'DOUBLE' : super.type(t); }
+  // DataFusion coerces DECIMAL compared/combined with DOUBLE to DECIMAL, losing precision (8.14 != 8.14e0).
+  operand(sql, from, to) { return from === 'decimal' && to === 'double' ? `CAST(${sql} AS DOUBLE)` : sql; }
   // DataFusion's to_char takes dates/timestamps only (no DOUBLE): General Number (15 significant
   // digits, no trailing .0, scientific notation past [-4, 14]).
   text(sql, t) {

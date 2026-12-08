@@ -1,6 +1,6 @@
 {
  "reporter": "djouallah",
- "updated": "2026-12-07T05:48:25Z",
+ "updated": "2026-12-08T05:48:32Z",
  "items": [
   {
    "engine": "Polars",
@@ -384,8 +384,9 @@
    "title": "SQL: unary minus of a float 0.0 gives 0.0, not -0.0 (`1 / -x` is inf, not -inf); `-pl.col(\"x\")` is right",
    "author": "djouallah",
    "opened": "2026-12-06",
-   "closed": null,
-   "state": "open"
+   "closed": "2026-12-07",
+   "state": "closed",
+   "note": "closed: not_planned"
   },
   {
    "engine": "Polars",

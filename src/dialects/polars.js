@@ -16,6 +16,7 @@
 import { ArrowDialect } from './arrow.js';
 import { generalNumber } from './arrow-format.js';
 import { POLARS_MATH, polarsMath } from './polars-math.js';
+import { POLARS_STATISTICAL, polarsStatisticalSQL } from './polars-statistical.js';
 import { textKey, textMinMax } from './text-key.js';
 import { financialSQL, INLINE_FINANCIAL, DATED_FINANCIAL, POLARS_DATES } from './duckdb-financial.js';
 
@@ -39,7 +40,7 @@ const months = (x, k) => (k === 0 ? x : `(${x} ${k > 0 ? '+' : '-'} INTERVAL '${
 export class PolarsDialect extends ArrowDialect {
   name = 'polars';
   // DAX's functions the plan writes from its common operators (functions/statistical.js).
-  daxFns = new Set(['GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX', 'FORMAT LOCALE', 'FORMAT 37 DECIMALS', 'NETWORKDAYS', 'RAND', 'RANDBETWEEN', ...POLARS_MATH]);
+  daxFns = new Set(['GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX', 'FORMAT LOCALE', 'FORMAT 37 DECIMALS', 'NETWORKDAYS', 'RAND', 'RANDBETWEEN', ...POLARS_MATH, ...POLARS_STATISTICAL]);
   // The financial functions of closed forms (duckdb-financial.js, inlined: no LATERAL), their dates
   // in Polars' arithmetic, their lists in its array_* lambdas. Those of a loop are not: a WITH
   // RECURSIVE reads no outer row in a subquery (pola-rs/polars#31415; RATE, YIELD, ODDFYIELD,
@@ -155,7 +156,7 @@ export class PolarsDialect extends ArrowDialect {
   }
 
   fn(name, a, nodes = []) {
-    if (name.startsWith('dax_')) { const m = polarsMath(name, a) ?? financialSQL(name, a, nodes, { inline: true, fns: FINANCIAL, dates: POLARS_DATES }); if (m != null) return m; }
+    if (name.startsWith('dax_')) { const m = polarsMath(name, a) ?? polarsStatisticalSQL(name, a) ?? financialSQL(name, a, nodes, { inline: true, fns: FINANCIAL, dates: POLARS_DATES }); if (m != null) return m; }
     if (name === 'dax_rand') return 'random()';
     // (Its bounds whole numbers already: the plan's CEILING and FLOOR.)
     if (name === 'dax_randbetween') return `CAST(floor(random() * (${a[1]} - ${a[0]} + 1)) + ${a[0]} AS BIGINT)`;

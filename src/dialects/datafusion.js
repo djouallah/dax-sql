@@ -16,7 +16,7 @@ import { financialSQL, INLINE_FINANCIAL } from './duckdb-financial.js';
 
 const UNITS = { day: 'DAY', week: 'WEEK', month: 'MONTH', quarter: 'QUARTER', year: 'YEAR', hour: 'HOUR', minute: 'MINUTE', second: 'SECOND' };
 const unit = u => UNITS[String(u).replace(/'/g, '').toLowerCase()] ?? String(u).replace(/'/g, '').toUpperCase();
-const part = (f, x) => `CAST(date_part('${f.toLowerCase()}', ${x}) AS BIGINT)`;
+const part = (f, x) => `CAST(date_part('${f.toLowerCase()}', ${x === 'NULL' ? 'CAST(NULL AS TIMESTAMP)' : x}) AS BIGINT)`;
 // A whole number, rounded half away from zero.
 const int = v => `CAST(round(CAST(${v} AS DOUBLE)) AS BIGINT)`;
 // n units as an interval.
@@ -29,7 +29,7 @@ export class DataFusionDialect extends ArrowDialect {
   name = 'datafusion';
   // DAX's functions the plan writes from its common operators (functions/statistical.js).
   // DAX's math functions as Polars writes them (polars-math.js), in DataFusion's operators.
-  daxFns = new Set(['GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX', 'FORMAT LOCALE', ...POLARS_MATH]);
+  daxFns = new Set(['GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX', 'FORMAT LOCALE', 'FORMAT 37 DECIMALS', 'GCD', 'LCM', 'HASH', 'NETWORKDAYS', 'RAND', 'RANDBETWEEN', ...POLARS_MATH]);
   // The financial functions of closed forms (duckdb-financial.js, inlined).
   financialFns = INLINE_FINANCIAL;
   // One order of the ordered aggregates in a SELECT (plan-sql: aggregate): DataFusion refuses
@@ -37,6 +37,8 @@ export class DataFusionDialect extends ArrowDialect {
   oneAggOrder = true;
   // Text as Power BI compares it equal: its ASCII letters upper, the others as they are.
   asciiUpper(sql, v) { return typeof v === 'string' ? this.str(v.replace(/[a-z]+/g, m => m.toUpperCase())) : `translate(${sql}, 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')`; }
+  foldText(sql) { return this.asciiUpper(sql); }
+  firstOf(sql, order) { return `substr(MIN(CASE WHEN ${sql} IS NOT NULL THEN CONCAT(lpad(CAST(${order} AS VARCHAR), 19, '0'), ${sql}) END), 20)`; }
 
   // Text in Power BI's order (text-key.js): ORDER BY, MIN and MAX, < and >.
   textSortKey(sql) { return textKey(sql, { ref: true }); }
@@ -64,6 +66,9 @@ export class DataFusionDialect extends ArrowDialect {
       return `TRY_CAST(CASE WHEN regexp_like(${sql}, '^[0-9]{4}-[0-9]{2}-[0-9]{2}[ T][0-9]{1,2}:[0-9]{2}$') THEN ${sql} || ':00' ELSE ${sql} END AS ${this.type(t)})`;
     }
     if (from === 'string' && ['int', 'double', 'decimal'].includes(t)) return `TRY_CAST(${sql} AS ${this.type(t)})`;
+    // A number to a whole number or fixed decimal rounded half away from zero, as DAX (DataFusion's CAST truncates).
+    if (t === 'int' && (from === 'double' || from === 'decimal')) return `CAST(round(CAST(${sql} AS DOUBLE)) AS BIGINT)`;
+    if (t === 'decimal' && (from === 'double' || from === 'decimal')) return `CAST(round(CAST(${sql} AS DOUBLE) * 10000) / 10000 AS DECIMAL(19,4))`;
     return super.cast(sql, t, from);
   }
 
@@ -90,10 +95,41 @@ export class DataFusionDialect extends ArrowDialect {
     return `(SELECT ${start} + ${step} * value AS v FROM generate_series(0, CAST(floor(CAST((${end}) - (${start}) AS DOUBLE) / (${step})) AS BIGINT)))`;
   }
 
+  networkdays(name, [x, y, z, h]) {
+    const day = v => `CAST(CAST(COALESCE(${v}, DATE '1899-12-30') AS DATE) AS BIGINT)`;
+    const w = z ? int(z) : '1';
+    const iso = n => `((((${n}) % 7) + 10) % 7 + 1)`;
+    const bad = `NOT (${w} BETWEEN 1 AND 7 OR ${w} BETWEEN 11 AND 17)`;
+    const work = n => `CASE WHEN ${w} BETWEEN 1 AND 7 THEN CASE WHEN (${iso(n)} + 8 - ${w}) % 7 NOT IN (0, 6) THEN 1 ELSE 0 END
+      WHEN ${w} BETWEEN 11 AND 17 THEN CASE WHEN ${iso(n)} % 7 <> ${w} - 11 THEN 1 ELSE 0 END ELSE ${this.err("'DAX: invalid weekend code'", 'int', bad)} END`;
+    const s = day(x), e = day(y), lo = `LEAST(${s}, ${e})`;
+    if (name === 'dax_holiday_workday') return `(${day(h)} BETWEEN ${lo} AND GREATEST(${s}, ${e}) AND ${work(day(h))} = 1)`;
+    const d = `(ABS(${e} - ${s}) + 1)`;
+    const week = `CASE WHEN ${w} BETWEEN 1 AND 7 THEN 5 WHEN ${w} BETWEEN 11 AND 17 THEN 6 ELSE ${this.err("'DAX: invalid weekend code'", 'int', bad)} END`;
+    const rem = Array.from({ length: 7 }, (_, i) => `CASE WHEN ${i} < ${d} % 7 THEN ${work(`${lo} + ${i}`)} ELSE 0 END`).join(' + ');
+    return `CASE WHEN ${x} IS NULL AND ${y} IS NULL THEN NULL ELSE CAST(CASE WHEN ${s} > ${e} THEN -1 ELSE 1 END * ((CAST(${d} AS BIGINT) / 7) * (${week}) + ${rem} - COALESCE(${h ?? '0'}, 0)) AS BIGINT) END`;
+  }
+
   fn(name, a, nodes = []) {
     const [x, y, z] = a;
+    if (name === 'dax_gcd' || name === 'dax_lcm') return `${name.slice(4)}(CAST(${x} AS BIGINT), CAST(${y} AS BIGINT))`;
+    if (name === 'dax_rand') return 'random()';
+    if (name === 'dax_randbetween') return `CAST(floor(random() * (${y} - ${x} + 1)) + ${x} AS BIGINT)`;
+    if (name === 'dax_networkdays' || name === 'dax_holiday_workday') return this.networkdays(name, a);
+    if (name === 'dax_hash') {
+      const h = `md5(CONCAT(${a.map((v, i) => {
+        const t = nodes[i]?.t ?? 'variant';
+        const s = t === 'string' ? `rtrim(lower(${v}), ' ')` : `CAST(${v} AS VARCHAR)`;
+        return `${this.str(t)}, CASE WHEN ${v} IS NULL THEN 'n' ELSE 'v' || ${s} END`;
+      }).join(", chr(31), ")}))`;
+      // First 15 hex nibbles (60 bits) as a non-negative BIGINT.
+      return `(${Array.from({ length: 15 }, (_, i) => `(CAST(strpos('0123456789abcdef', substr(${h}, ${i + 1}, 1)) - 1 AS BIGINT) * ${16n ** BigInt(14 - i)}n)`.replace(/n\)$/, ')')).join(' + ')})`;
+    }
     if (name.startsWith('dax_')) { const m = polarsMath(name, a, { ops: true, ref: true }) ?? financialSQL(name, a, nodes, { inline: true }); if (m != null) return m; }
     switch (name) {
+      case 'isnan': return `isnan(CAST(${x} AS DOUBLE))`;
+      case 'now': case 'utcnow': return 'CAST(now() AS TIMESTAMP)';
+      case 'utctoday': return 'CAST(now() AS DATE)';
       case 'log10': return `log10(${x})`;
       // (arrow.js: the characters whose upper case is more than one kept out, by translate.)
       case 'upper': {

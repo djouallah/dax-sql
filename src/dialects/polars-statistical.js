@@ -39,9 +39,9 @@ class Builder {
   }
   finish(expr) {
     if (this.inline || !this.stages.length) return `(${expr})`;
-    let from = `(SELECT ${this.stages[0]}) AS dax_b0`;
-    for (let i = 1; i < this.stages.length; i++) from = `(SELECT *, ${this.stages[i]} FROM ${from}) AS dax_b${i}`;
-    return `(SELECT ${expr} FROM ${from})`;
+    const ctes = [`dax_b0 AS (SELECT ${this.stages[0]})`];
+    for (let i = 1; i < this.stages.length; i++) ctes.push(`dax_b${i} AS (SELECT *, ${this.stages[i]} FROM dax_b${i - 1})`);
+    return `(WITH ${ctes.join(', ')} SELECT ${expr} FROM dax_b${this.stages.length - 1})`;
   }
 }
 

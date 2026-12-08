@@ -40,7 +40,7 @@ const months = (x, k) => (k === 0 ? x : `(${x} ${k > 0 ? '+' : '-'} INTERVAL '${
 export class PolarsDialect extends ArrowDialect {
   name = 'polars';
   // DAX's functions the plan writes from its common operators (functions/statistical.js).
-  daxFns = new Set(['GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX', 'FORMAT LOCALE', 'FORMAT 37 DECIMALS', 'NETWORKDAYS', 'RAND', 'RANDBETWEEN', ...POLARS_MATH, ...POLARS_STATISTICAL]);
+  daxFns = new Set(['GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX', 'FORMAT LOCALE', 'FORMAT 37 DECIMALS', 'NETWORKDAYS', 'RAND', 'RANDBETWEEN', 'GCD', 'LCM', 'HASH', ...POLARS_MATH, ...POLARS_STATISTICAL]);
   // The financial functions of closed forms (duckdb-financial.js, inlined: no LATERAL), their dates
   // in Polars' arithmetic, their lists in its array_* lambdas. Those of a loop are not: a WITH
   // RECURSIVE reads no outer row in a subquery (pola-rs/polars#31415; RATE, YIELD, ODDFYIELD,
@@ -155,7 +155,26 @@ export class PolarsDialect extends ArrowDialect {
     return `CASE WHEN ${x} IS NULL AND ${y} IS NULL THEN NULL ELSE CAST(CASE WHEN ${s} > ${e} THEN -1 ELSE 1 END * (DIV(${days}, 7) * (${week}) + ${rem} - COALESCE(${h ?? '0'}, 0)) AS BIGINT) END`;
   }
 
+  gcdLcm(name, x, y) {
+    const m = `LEAST(CAST(${x} AS BIGINT), CAST(${y} AS BIGINT))`;
+    const n = `GREATEST(CAST(${x} AS BIGINT), CAST(${y} AS BIGINT))`;
+    const r = `range(CAST(1 AS BIGINT), CAST(FLOOR(SQRT(CAST(GREATEST(${m}, 1) AS DOUBLE PRECISION))) AS BIGINT) + 1)`;
+    const big = `array_get(array_filter(array_transform(${r}, lambda dax_d: CASE WHEN (${m}) > 0 AND (${m}) % dax_d = 0 AND (${n}) % GREATEST(DIV(${m}, dax_d), 1) = 0 THEN DIV(${m}, dax_d) ELSE CAST(0 AS BIGINT) END), lambda dax_x: dax_x > 0), 1)`;
+    const small = `array_get(array_reverse(array_filter(array_transform(${r}, lambda dax_d: CASE WHEN (${m}) > 0 AND (${m}) % dax_d = 0 AND (${n}) % dax_d = 0 THEN dax_d ELSE CAST(0 AS BIGINT) END), lambda dax_x: dax_x > 0)), 1)`;
+    const g = `CASE WHEN (${m}) <= 0 THEN GREATEST(${n}, CAST(0 AS BIGINT)) ELSE COALESCE(${big}, ${small}, CAST(1 AS BIGINT)) END`;
+    return name === 'dax_gcd' ? g : `CASE WHEN (${m}) <= 0 THEN CAST(0 AS BIGINT) ELSE DIV(${n}, GREATEST(${g}, 1)) * (${m}) END`;
+  }
+
   fn(name, a, nodes = []) {
+    if (name === 'dax_gcd' || name === 'dax_lcm') return this.gcdLcm(name, a[0], a[1]);
+    if (name === 'dax_hash') {
+      const s = `CONCAT(${a.map((v, i) => {
+        const t = nodes[i]?.t ?? 'variant';
+        const val = t === 'string' ? `TRIM(TRAILING ' ' FROM LOWER(${v}))` : `CAST(${v} AS TEXT)`;
+        return `${this.str(t)}, CASE WHEN ${v} IS NULL THEN 'n' ELSE 'v' || ${val} END`;
+      }).join(", CHR(31), ")})`;
+      return `CAST(array_sum(array_transform(range(CAST(1 AS BIGINT), CAST(LENGTH(${s}) AS BIGINT) + 1), lambda dax_i: CAST(ASCII(SUBSTR(${s}, dax_i, 1)) AS BIGINT) * ((dax_i * 1000003 + 17) % 1000000007) + dax_i * 31)) AS BIGINT)`;
+    }
     if (name.startsWith('dax_')) { const m = polarsMath(name, a) ?? polarsStatisticalSQL(name, a) ?? financialSQL(name, a, nodes, { inline: true, fns: FINANCIAL, dates: POLARS_DATES }); if (m != null) return m; }
     if (name === 'dax_rand') return 'random()';
     // (Its bounds whole numbers already: the plan's CEILING and FLOOR.)

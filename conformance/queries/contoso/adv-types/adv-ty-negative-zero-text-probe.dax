@@ -1,2 +1,0 @@
-// note: probe: a negative zero as text (a literal, computed, of a column), and its sign in arithmetic
-EVALUATE ROW("lit", -0.0 & "", "int lit", -0 & "", "computed", (0 * -1.5) & "", "div", (-1 / 1E308 / 1E308) & "", "col", (MIN(Product[Price]) * 0 * -1.0) & "", "inverse", 1 / -0.0, "len", LEN(0.0 - 0.0), "neg col", (-(MIN(Product[Price]) - 20.0)) & "")

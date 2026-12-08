@@ -9,7 +9,7 @@ const annuity = (r, n) => `(CASE WHEN ${r} = 0 THEN ${n}
 // Arguments a function has no answer for: NaN, which the plan reads as DAX's error (IFERROR
 // catches it); a date has no NaN, so a coupon date's is the error itself.
 const checked = (name, valid, expr) => `CASE WHEN ${valid} THEN ${expr} ELSE ${['COUPPCD', 'COUPNCD'].includes(name)
-  ? `error('${name}: invalid financial arguments')` : NAN} END`;
+  ? (D.dateError ? D.dateError(name, valid) : `error('${name}: invalid financial arguments')`) : NAN} END`;
 const NAN = "'NaN'::DOUBLE";
 
 // The date arithmetic and the lists, as the engine writes them (financialSQL's o.dates): DuckDB's,
@@ -19,6 +19,7 @@ const DUCK_DATES = {
   sub: (a, b) => `${a}-${b}`, year: 'INTERVAL 1 YEAR', months: n => `to_months(${n})`,
   monthsBetween: (a, b) => `date_diff('month',${a},${b})`, idiv: (a, b) => `${a}//${b}`, days: n => n,
   feb29: y => `make_date(${y},2,29)`,
+  yearOf: d => `year(${d})`, monthOf: d => `month(${d})`, dayOf: d => `day(${d})`, lastDay: d => `last_day(${d})`,
   map: (l, f, sep = ' ') => `list_transform(${l},${sep}lambda ${f})`, filter: (l, f) => `list_filter(${l}, lambda ${f})`,
   sum: (l, f) => `list_sum(list_transform(${l}, lambda ${f}))`, min: (l, f) => `list_min(list_transform(${l}, lambda ${f}))`,
   len: l => `len(${l})`, pair: (a, b) => `struct_pack(a := ${a}, b := ${b})`,
@@ -34,6 +35,7 @@ export const POLARS_DATES = {
   // (The day before March 1: a guard before it is no guard to Polars, which computes
   // make_date(2007,2,29) for the rows it excludes too, and fails: pola-rs/polars#31178.)
   feb29: y => `(make_date(${y},3,1)-INTERVAL '1 day')`,
+  yearOf: d => `year(${d})`, monthOf: d => `month(${d})`, dayOf: d => `day(${d})`, lastDay: d => `last_day(${d})`,
   // (No array_min, pola-rs/polars#31416: array_lower is the least element. An empty list's sum is 0.)
   map: (l, f, sep = ' ') => `array_transform(${l},${sep}lambda ${f})`, filter: (l, f) => `array_filter(${l}, lambda ${f})`,
   sum: (l, f) => `array_sum(array_transform(${l}, lambda ${f}))`, min: (l, f) => `array_lower(array_transform(${l}, lambda ${f}))`,
@@ -42,6 +44,19 @@ export const POLARS_DATES = {
   flow: (amount, dt) => `(COALESCE(CAST(CAST(${amount} AS DOUBLE) AS TEXT), '') || '|' || COALESCE(CAST(${dt} AS TEXT), ''))`,
   flows: f => `array_transform(string_to_array(${f}, ','), lambda f: {'amount': CAST(NULLIF(split_part(f, '|', 1), '') AS DOUBLE), 'dt': CAST(NULLIF(split_part(f, '|', 2), '') AS DATE)})`,
   // (A whole number over 365.0 is a DECIMAL of 6 places there, 152 / 365.0 = 0.416438: pola-rs/polars#31418.)
+  year365: 'CAST(365 AS DOUBLE)',
+};
+export const DATAFUSION_DATES = {
+  sub: (a, b) => `(CAST(${a} AS BIGINT)-CAST(${b} AS BIGINT))`, year: "INTERVAL '1 year'",
+  months: n => `CAST(CONCAT(${n}, ' months') AS INTERVAL)`,
+  monthsBetween: (a, b) => `((date_part('year',${b})-date_part('year',${a}))*12+date_part('month',${b})-date_part('month',${a}))`,
+  idiv: (a, b) => `(CAST(${a} AS BIGINT)/CAST(${b} AS BIGINT))`,
+  days: n => `CAST(CONCAT(${n}, ' days') AS INTERVAL)`,
+  feb29: y => `CAST(make_date(CAST(${y} AS INTEGER),3,1)-INTERVAL '1 day' AS DATE)`,
+  yearOf: d => `date_part('year',${d})`, monthOf: d => `date_part('month',${d})`,
+  dayOf: d => `date_part('day',${d})`,
+  lastDay: d => `CAST(date_trunc('month',${d})+INTERVAL '1 month'-INTERVAL '1 day' AS DATE)`,
+  dateError: (name, valid) => `CAST(CAST(CASE WHEN NOT (${valid}) THEN '${name}: invalid financial arguments' END AS INTEGER) AS DATE)`,
   year365: 'CAST(365 AS DOUBLE)',
 };
 let D = DUCK_DATES;
@@ -71,16 +86,24 @@ function inlined(inputs, stages, body) {
     }
     for (const item of items) {
       const m = /^([\s\S]*)\sAS\s+(\w+)\s*$/.exec(item);
-      defs.set(m[2], `(${expand(m[1].trim())})`);
+      const val = expand(m[1].trim());
+      let wrapped = val.startsWith('(') && val.endsWith(')');
+      if (wrapped) {
+        let d = 0;
+        for (let i = 0; i < val.length - 1; i++) { if (val[i] === '(') d++; else if (val[i] === ')') d--; if (d === 0) { wrapped = false; break; } }
+      }
+      defs.set(m[2], wrapped ? val : `(${val})`);
     }
   };
   const expand = e => e.replace(/'[^']*'|\b[A-Za-z_]\w*\b/g, w => (defs.has(w) ? defs.get(w) : w));
   for (const s of [...inputs, ...stages]) put(s);
   return `(${expand(body)})`;
 }
+// The functions of no recursion and no list lambdas whose dates DataFusion computes too (DATAFUSION_DATES).
+export const DATED_SIMPLE_FINANCIAL = new Set(['DISC', 'INTRATE', 'RECEIVED', 'PRICEDISC', 'YIELDDISC', 'TBILLPRICE', 'TBILLYIELD', 'TBILLEQ',
+  'ACCRINTM', 'COUPDAYS', 'COUPDAYSNC', 'COUPNCD', 'COUPPCD', 'COUPNUM', 'AMORLINC', 'PRICEMAT', 'YIELDMAT']);
 // The functions of no recursion whose dates and lists Polars computes too (POLARS_DATES).
-export const DATED_FINANCIAL = new Set(['DISC', 'INTRATE', 'RECEIVED', 'PRICEDISC', 'YIELDDISC', 'TBILLPRICE', 'TBILLYIELD', 'TBILLEQ',
-  'ACCRINTM', 'COUPDAYS', 'COUPDAYBS', 'COUPDAYSNC', 'COUPNCD', 'COUPPCD', 'COUPNUM', 'AMORLINC', 'PRICEMAT', 'YIELDMAT',
+export const DATED_FINANCIAL = new Set([...DATED_SIMPLE_FINANCIAL, 'COUPDAYBS',
   'VDB', 'PRICE', 'DURATION', 'MDURATION', 'ACCRINT', 'ODDFPRICE', 'ODDLPRICE', 'ODDLYIELD', 'XNPV']);
 export const INLINE_FINANCIAL = new Set(['PMT', 'PV', 'FV', 'IPMT', 'PPMT', 'CUMIPMT', 'CUMPRINC', 'NPER', 'ISPMT', 'EFFECT', 'NOMINAL', 'RRI', 'PDURATION',
   'SLN', 'SYD', 'DB', 'DDB', 'DOLLARDE', 'DOLLARFR']);
@@ -173,24 +196,24 @@ function depreciation(name, stage) {
   }
 }
 
-const febEnd = d => `(month(${d})=2 AND ${d}=last_day(${d}))`;
+const febEnd = d => `(${D.monthOf(d)}=2 AND ${d}=${D.lastDay(d)})`;
 function days30(a, b) {
-  const us1 = `(day(${a})=31 OR ${febEnd(a)})`;
-  const us2 = `((day(${b})=31 AND (day(${a})>=30 OR ${febEnd(a)})) OR (${febEnd(a)} AND ${febEnd(b)}))`;
-  return `(360*(year(${b})-year(${a}))+30*(month(${b})-month(${a}))+CASE WHEN basis=4
-    THEN least(day(${b}),30)-least(day(${a}),30)
-    ELSE (CASE WHEN ${us2} THEN 30 ELSE day(${b}) END)-(CASE WHEN ${us1} THEN 30 ELSE day(${a}) END) END)`;
+  const us1 = `(${D.dayOf(a)}=31 OR ${febEnd(a)})`;
+  const us2 = `((${D.dayOf(b)}=31 AND (${D.dayOf(a)}>=30 OR ${febEnd(a)})) OR (${febEnd(a)} AND ${febEnd(b)}))`;
+  return `(360*(${D.yearOf(b)}-${D.yearOf(a)})+30*(${D.monthOf(b)}-${D.monthOf(a)})+CASE WHEN basis=4
+    THEN least(${D.dayOf(b)},30)-least(${D.dayOf(a)},30)
+    ELSE (CASE WHEN ${us2} THEN 30 ELSE ${D.dayOf(b)} END)-(CASE WHEN ${us1} THEN 30 ELSE ${D.dayOf(a)} END) END)`;
 }
 const days = (a, b) => `(CASE WHEN basis IN (0,4) THEN ${days30(a, b)} ELSE ${D.sub(b, a)} END)`;
 function yearFraction(dt = 'dt', mat = 'mat') {
   // Actual/actual: up to a year use the leap-day rule; over a year use the average
   // length of the calendar years touched (including the year of maturity).
-  const leap = d => `day(last_day(make_date(year(${d}),2,1)))=29`;
-  return `(${days(dt, mat)}/(CASE WHEN basis IN (0,2,4) THEN 360 WHEN basis=3 THEN 365
+  const leap = d => `${D.dayOf(D.lastDay(`make_date(${D.yearOf(d)},2,1)`) )}=29`;
+  return `(CAST(${days(dt, mat)} AS DOUBLE)/(CASE WHEN basis IN (0,2,4) THEN 360.0 WHEN basis=3 THEN 365.0
     WHEN ${mat} > ${dt} + ${D.year} THEN
-      (${D.sub(`make_date(year(${mat})+1,1,1)`, `make_date(year(${dt}),1,1)`)})/(year(${mat})-year(${dt})+1)
-    WHEN (year(${dt})=year(${mat}) AND ${leap(dt)}) OR (${leap(dt)} AND month(${dt})<=2)
-      OR (${leap(mat)} AND ${mat}>=last_day(make_date(year(${mat}),2,1))) THEN 366 ELSE 365 END))`;
+      CAST(${D.sub(`make_date(${D.yearOf(mat)}+1,1,1)`, `make_date(${D.yearOf(dt)},1,1)`)} AS DOUBLE)/(${D.yearOf(mat)}-${D.yearOf(dt)}+1)
+    WHEN (${D.yearOf(dt)}=${D.yearOf(mat)} AND ${leap(dt)}) OR (${leap(dt)} AND ${D.monthOf(dt)}<=2)
+      OR (${leap(mat)} AND ${mat}>=${D.lastDay(`make_date(${D.yearOf(mat)},2,1)`)}) THEN 366.0 ELSE 365.0 END))`;
 }
 
 function security(name, stage) {
@@ -227,7 +250,7 @@ function bonds(name, stage) {
   const ck = (expr, cond = 'TRUE') => checked(name, `${valid} AND ${cond}`, expr);
   stage(`CAST(12/nullif(freq,0) AS INTEGER) AS months_step`);
   // Anchor every coupon directly to maturity, preserving end-of-month schedules.
-  const couponDate = n => `(CASE WHEN mat=last_day(mat) THEN last_day(mat-${D.months(`CAST((${n})*months_step AS INTEGER)`)})
+  const couponDate = n => `(CASE WHEN mat=${D.lastDay('mat')} THEN ${D.lastDay(`mat-${D.months(`CAST((${n})*months_step AS INTEGER)`)}`)}
     ELSE CAST(mat-${D.months(`CAST((${n})*months_step AS INTEGER)`)} AS DATE) END)`;
   stage(`${D.idiv(D.monthsBetween('dt', 'mat'), 'nullif(months_step,0)')} AS approx`);
   stage(`approx+CASE WHEN ${couponDate('approx')}>dt THEN 1 ELSE 0 END AS nc`);
@@ -256,7 +279,7 @@ function bonds(name, stage) {
 
 // A coupon date k periods of months_step months from an anchor coupon (k < 0 before it); an
 // anchor at the end of a month keeps its schedule at the ends of months.
-const shifted = (anchor, k) => `(CASE WHEN ${anchor}=last_day(${anchor}) THEN last_day(CAST(${anchor}+${D.months(`CAST((${k})*months_step AS INTEGER)`)} AS DATE))
+const shifted = (anchor, k) => `(CASE WHEN ${anchor}=${D.lastDay(anchor)} THEN ${D.lastDay(`CAST(${anchor}+${D.months(`CAST((${k})*months_step AS INTEGER)`)} AS DATE)`)}
   ELSE CAST(${anchor}+${D.months(`CAST((${k})*months_step AS INTEGER)`)} AS DATE) END)`;
 // A coupon period's normal length in days, of its start a and end b.
 const normal = (a, b) => `(CASE WHEN basis=1 THEN ${D.sub(`(${b})`, `(${a})`)} WHEN basis=3 THEN 365/freq ELSE 360/freq END)`;
@@ -277,10 +300,11 @@ function interestAndOdd(name, stage) {
       // adv-fn-pricemat, adv-fn-pricemat-yieldmat-basis1-years).
       const days = y => `(${D.sub(`make_date(${y}+1,1,1)`, `make_date(${y},1,1)`)})`;
       const feb29 = y => `(${days(y)}=366 AND ${D.feb29(y)} BETWEEN issue AND dt)`;
-      const year = `(CASE WHEN year(issue)=year(dt) THEN ${days('year(issue)')}
-        WHEN dt<=issue+${D.year} THEN CASE WHEN ${feb29('year(issue)')} OR ${feb29('year(dt)')} THEN 366 ELSE 365 END
-        ELSE (${D.sub('make_date(year(dt)+1,1,1)', 'make_date(year(issue),1,1)')})/(year(dt)-year(issue)+1) END)`;
-      const frac = (a, b) => `(CASE WHEN basis=1 THEN (${D.sub(b, a)})/${year}
+      const yi = D.yearOf('issue'), yd = D.yearOf('dt');
+      const year = `(CASE WHEN ${yi}=${yd} THEN CAST(${days(yi)} AS DOUBLE)
+        WHEN dt<=issue+${D.year} THEN CASE WHEN ${feb29(yi)} OR ${feb29(yd)} THEN 366.0 ELSE 365.0 END
+        ELSE CAST(${D.sub(`make_date(${yd}+1,1,1)`, `make_date(${yi},1,1)`)} AS DOUBLE)/(${yd}-${yi}+1) END)`;
+      const frac = (a, b) => `(CASE WHEN basis=1 THEN CAST(${D.sub(b, a)} AS DOUBLE)/${year}
         ELSE ${yearFraction(a, b)} END)`;
       stage(`${frac('issue', 'mat')} AS fim, ${frac('issue', 'dt')} AS fis, ${frac('dt', 'mat')} AS fsm`);
       const valid = 'mat>dt AND dt>=issue AND basis IN (0,1,2,3,4) AND rate>=0';

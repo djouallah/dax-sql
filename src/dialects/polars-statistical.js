@@ -23,24 +23,51 @@ const lgammaInline = x => {
   return `(CASE WHEN (${x}) >= 0.5e0 THEN ${lgPosInline(x)} ELSE LN(PI() / SIN(PI() * ${s})) - ${lgPosInline(`(1e0 - ${s})`)} END)`;
 };
 
-// Staged builder: when inputs are uncorrelated, each let() adds a SELECT *, expr AS name FROM (...)
-// layer so every intermediate is computed once; when inputs reference outer columns, inlines.
+// Staged builder: when inputs are uncorrelated, each let() adds a CTE layer so every intermediate
+// is computed once; when inputs reference outer columns, inlines.
 class Builder {
-  constructor(inline) {
+  constructor(inline, df = false) {
     this.inline = inline;
+    this.df = df;
+    this.sign = df ? 'signum' : 'SIGN';
     this.stages = [];
+    this.cols = [];
+    this.layerCols = [];
     this.n = 0;
   }
   let(expr, p = 's') {
     if (this.inline) return `(${expr})`;
     const name = `dax_${p}${++this.n}`;
-    this.stages.push(`${expr} AS ${name}`);
+    const last = this.stages.at(-1);
+    if (!last || last.sum || this.layerCols.some(c => expr.includes(c))) {
+      this.stages.push({ items: [`${expr} AS ${name}`] });
+      this.layerCols = [name];
+    } else {
+      last.items.push(`${expr} AS ${name}`);
+      this.layerCols.push(name);
+    }
+    this.cols.push(name);
+    return name;
+  }
+  sum(nExpr, termExpr, p = 's') {
+    if (!this.df) return this.let(`array_sum(array_transform(range(CAST(0 AS BIGINT), ${nExpr}), lambda dax_k: ${termExpr}))`, p);
+    if (this.inline) return `(SELECT SUM(${termExpr}) FROM generate_series(0, 200) AS dax_t(dax_k) WHERE dax_k < ${nExpr})`;
+    const name = `dax_${p}${++this.n}`;
+    this.stages.push({ sum: true, n: nExpr, term: termExpr, name, prevCols: [...this.cols] });
+    this.layerCols = [name];
+    this.cols.push(name);
     return name;
   }
   finish(expr) {
     if (this.inline || !this.stages.length) return `(${expr})`;
-    const ctes = [`dax_b0 AS (SELECT ${this.stages[0]})`];
-    for (let i = 1; i < this.stages.length; i++) ctes.push(`dax_b${i} AS (SELECT *, ${this.stages[i]} FROM dax_b${i - 1})`);
+    const ctes = [`dax_b0 AS (SELECT ${this.stages[0].items.join(', ')})`];
+    for (let i = 1; i < this.stages.length; i++) {
+      const st = this.stages[i];
+      if (st.sum) {
+        const carry = st.prevCols.map(c => `MAX(${c}) AS ${c}`).join(', ');
+        ctes.push(`dax_b${i} AS (SELECT ${carry}, SUM(${st.term}) AS ${st.name} FROM (SELECT *, UNNEST(range(CAST(0 AS BIGINT), CAST(${st.n} AS BIGINT))) AS dax_k FROM dax_b${i - 1}))`);
+      } else ctes.push(`dax_b${i} AS (SELECT *, ${st.items.join(', ')} FROM dax_b${i - 1})`);
+    }
     return `(WITH ${ctes.join(', ')} SELECT ${expr} FROM dax_b${this.stages.length - 1})`;
   }
 }
@@ -51,7 +78,7 @@ function gammaP(b, a, x) {
   const X = b.let(`CASE WHEN (${x}) > 0e0 THEN (${x}) ELSE 1e0 END`, 'gx');
   const lnX = b.let(`LN(${X})`, 'glx');
   const n = b.let(`CAST(GREATEST(LEAST(CEIL(${X} + 10e0 * SQRT(${X}) + 50e0), 200000e0), 1e0) AS BIGINT)`, 'gn');
-  const s = `array_sum(array_transform(range(CAST(0 AS BIGINT), ${n}), lambda dax_k: EXP(${A} * ${lnX} - ${X} + CAST(dax_k AS DOUBLE PRECISION) * ${lnX} - ${lgPosInline(`(${A} + CAST(dax_k AS DOUBLE PRECISION) + 1e0)`)})))`;
+  const s = b.sum(n, `EXP(${A} * ${lnX} - ${X} + CAST(dax_k AS DOUBLE PRECISION) * ${lnX} - ${lgPosInline(`(${A} + CAST(dax_k AS DOUBLE PRECISION) + 1e0)`)})`, 'gs');
   return b.let(`CASE WHEN (${x}) <= 0e0 THEN 0e0 WHEN (${x}) > ${A} + 40e0 * SQRT(${A}) + 100e0 THEN 1e0 ELSE LEAST(${s}, 1e0) END`, 'gp');
 }
 
@@ -67,14 +94,14 @@ function betaCDF(b, a, bb, x) {
   const ln1X = b.let(`LN(1e0 - ${X})`, 'bl1x');
   const lgB = b.let(lgammaInline(B), 'blgb');
   const n = b.let(`CAST(GREATEST(LEAST(CEIL(45e0 / (-${lnX}) + 3e0 * (${A} + ${B}) + 50e0), 500000e0), 1e0) AS BIGINT)`, 'bn');
-  const sum = b.let(`array_sum(array_transform(range(CAST(0 AS BIGINT), ${n}), lambda dax_k: EXP(${A} * ${lnX} + ${B} * ${ln1X} + CAST(dax_k AS DOUBLE PRECISION) * ${lnX} + ${lgammaInline(`(${A} + ${B} + CAST(dax_k AS DOUBLE PRECISION))`)} - ${lgPosInline(`(${A} + CAST(dax_k AS DOUBLE PRECISION) + 1e0)`)} - ${lgB})))`, 'bs');
+  const sum = b.sum(n, `EXP(${A} * ${lnX} + ${B} * ${ln1X} + CAST(dax_k AS DOUBLE PRECISION) * ${lnX} + ${lgammaInline(`(${A} + ${B} + CAST(dax_k AS DOUBLE PRECISION))`)} - ${lgPosInline(`(${A} + CAST(dax_k AS DOUBLE PRECISION) + 1e0)`)} - ${lgB})`, 'bs');
   return b.let(`CASE WHEN (${x}) <= 0e0 THEN 0e0 WHEN (${x}) >= 1e0 THEN 1e0 WHEN ${flip} = 1 THEN 1e0 - LEAST(${sum}, 1e0) ELSE LEAST(${sum}, 1e0) END`, 'bc');
 }
 
 const phi = (b, z) => {
   const v = b.let(z, 'pz');
   const g = gammaP(b, '0.5e0', `(${v} * ${v} / 2e0)`);
-  return b.let(`CASE WHEN ${v} >= 9e0 THEN 1e0 WHEN ${v} <= -39e0 THEN 0e0 ELSE (0.5e0 + SIGN(${v}) * 0.5e0 * ${g}) END`, 'phi');
+  return b.let(`CASE WHEN ${v} >= 9e0 THEN 1e0 WHEN ${v} <= -39e0 THEN 0e0 ELSE (0.5e0 + ${b.sign}(${v}) * 0.5e0 * ${g}) END`, 'phi');
 };
 const pdfNormal = z => `(EXP(-0.5e0 * (${z}) * (${z})) / SQRT(2e0 * PI()))`;
 
@@ -104,7 +131,7 @@ function normalInv(b, p) {
   return b.let(`CASE WHEN ${v} = 0.5e0 THEN 0e0 ELSE ${x} END`, 'ni');
 }
 
-const round0 = x => `(SIGN(${x}) * FLOOR(ABS(${x}) + 0.5e0))`;
+const round0 = (b, x) => `(${b.sign}(${x}) * FLOOR(ABS(${x}) + 0.5e0))`;
 const domain = (test, expr) => `CASE WHEN ${test} THEN ${expr} ELSE ${NAN} END`;
 
 function newton(b, x0, p, F, f, space = 'x') {
@@ -177,7 +204,7 @@ const emitters = {
   norm_inv: (b, [p, m, s]) => domain(`${p} > 0e0 AND ${p} < 1e0 AND ${s} > 0e0`, `(${m} + ${s} * ${normalInv(b, p)})`),
   expon_dist: (_b, [x, rate, cum]) => domain(`${x} >= 0e0 AND ${rate} > 0e0`, `CASE WHEN ${cum} <> 0e0 THEN 1e0 - EXP(-${rate} * ${x}) ELSE ${rate} * EXP(-${rate} * ${x}) END`),
   poisson_dist: (b, [x, mean, cum]) => {
-    const k = b.let(`GREATEST(${round0(x)}, 0e0)`, 'pk');
+    const k = b.let(`GREATEST(${round0(b, x)}, 0e0)`, 'pk');
     const g = gammaP(b, `(${k} + 1e0)`, mean);
     return domain(`${x} >= 0e0 AND ${mean} >= 0e0`, `CASE WHEN ${mean} = 0e0 THEN CASE WHEN ${cum} <> 0e0 OR ${k} = 0e0 THEN 1e0 ELSE 0e0 END
       WHEN ${cum} <> 0e0 THEN 1e0 - ${g}
@@ -193,29 +220,29 @@ const emitters = {
         WHEN ${x} = 1e0 THEN CASE WHEN ${bb} = 1e0 THEN ${a} / (${hi} - ${lo}) WHEN ${bb} > 1e0 THEN 0e0 ELSE CAST('Infinity' AS DOUBLE PRECISION) END
         ELSE EXP((${a} - 1e0) * LN(GREATEST(${x}, 1e-300)) + (${bb} - 1e0) * LN(GREATEST(1e0 - ${x}, 1e-300)) + ${lgC}) / (${hi} - ${lo}) END`);
   },
-  confidence_norm: (b, [alpha, sd, n]) => domain(`${alpha} > 0e0 AND ${alpha} < 1e0 AND ${sd} > 0e0 AND ${round0(n)} >= 1e0`,
-    `(${normalInv(b, `(1e0 - ${alpha} / 2e0)`)} * ${sd} / SQRT(GREATEST(${round0(n)}, 1e0)))`),
+  confidence_norm: (b, [alpha, sd, n]) => domain(`${alpha} > 0e0 AND ${alpha} < 1e0 AND ${sd} > 0e0 AND ${round0(b, n)} >= 1e0`,
+    `(${normalInv(b, `(1e0 - ${alpha} / 2e0)`)} * ${sd} / SQRT(GREATEST(${round0(b, n)}, 1e0)))`),
   t_inv: (b, [p, degrees]) => {
-    const df = b.let(`GREATEST(${round0(degrees)}, 1e0)`, 'tdf');
-    return domain(`${round0(degrees)} >= 1e0 AND ${p} > 0e0 AND ${p} < 1e0`, tInv(b, p, df));
+    const df = b.let(`GREATEST(${round0(b, degrees)}, 1e0)`, 'tdf');
+    return domain(`${round0(b, degrees)} >= 1e0 AND ${p} > 0e0 AND ${p} < 1e0`, tInv(b, p, df));
   },
   t_inv_2t: (b, [p, degrees]) => {
-    const df = b.let(`GREATEST(${round0(degrees)}, 1e0)`, 'tdf');
-    return domain(`${round0(degrees)} >= 1e0 AND ${p} > 0e0 AND ${p} <= 1e0`, `CASE WHEN ${p} = 1e0 THEN 0e0 ELSE ${tInv(b, `(1e0 - ${p} / 2e0)`, df)} END`);
+    const df = b.let(`GREATEST(${round0(b, degrees)}, 1e0)`, 'tdf');
+    return domain(`${round0(b, degrees)} >= 1e0 AND ${p} > 0e0 AND ${p} <= 1e0`, `CASE WHEN ${p} = 1e0 THEN 0e0 ELSE ${tInv(b, `(1e0 - ${p} / 2e0)`, df)} END`);
   },
   chisq_inv: (b, [p, degrees]) => {
-    const k = b.let(`GREATEST(${round0(degrees)}, 1e0)`, 'ck');
-    return domain(`${round0(degrees)} BETWEEN 1e0 AND 1e10 AND ${p} >= 0e0 AND ${p} < 1e0`, `CASE WHEN ${p} = 0e0 THEN 0e0 ELSE ${chisqInv(b, p, k)} END`);
+    const k = b.let(`GREATEST(${round0(b, degrees)}, 1e0)`, 'ck');
+    return domain(`${round0(b, degrees)} BETWEEN 1e0 AND 1e10 AND ${p} >= 0e0 AND ${p} < 1e0`, `CASE WHEN ${p} = 0e0 THEN 0e0 ELSE ${chisqInv(b, p, k)} END`);
   },
   chisq_inv_rt: (b, [p, degrees]) => {
-    const k = b.let(`GREATEST(${round0(degrees)}, 1e0)`, 'ck');
-    return domain(`${round0(degrees)} BETWEEN 1e0 AND 1e10 AND ${p} > 0e0 AND ${p} <= 1e0`, `CASE WHEN ${p} = 1e0 THEN 0e0 ELSE ${chisqInv(b, `(1e0 - ${p})`, k)} END`);
+    const k = b.let(`GREATEST(${round0(b, degrees)}, 1e0)`, 'ck');
+    return domain(`${round0(b, degrees)} BETWEEN 1e0 AND 1e10 AND ${p} > 0e0 AND ${p} <= 1e0`, `CASE WHEN ${p} = 1e0 THEN 0e0 ELSE ${chisqInv(b, `(1e0 - ${p})`, k)} END`);
   },
   beta_inv: (b, [p, a, bb, lo = '0e0', hi = '1e0']) => domain(`${p} > 0e0 AND ${p} <= 1e0 AND ${a} > 0e0 AND ${bb} > 0e0 AND ${hi} > ${lo}`,
     `CASE WHEN ${p} = 1e0 THEN ${hi} ELSE ${lo} + (${hi} - ${lo}) * ${betaInv(b, p, a, bb)} END`),
   confidence_t: (b, [alpha, sd, n]) => {
-    const size = b.let(`GREATEST(${round0(n)}, 2e0)`, 'cn');
-    return domain(`${alpha} > 0e0 AND ${alpha} < 1e0 AND ${sd} > 0e0 AND ${round0(n)} >= 2e0`,
+    const size = b.let(`GREATEST(${round0(b, n)}, 2e0)`, 'cn');
+    return domain(`${alpha} > 0e0 AND ${alpha} < 1e0 AND ${sd} > 0e0 AND ${round0(b, n)} >= 2e0`,
       `(${tInv(b, `(1e0 - ${alpha} / 2e0)`, `(${size} - 1e0)`)} * ${sd} / SQRT(${size}))`);
   },
 };
@@ -224,23 +251,23 @@ emitters.norm_s_inv = (b, [p]) => emitters.norm_inv(b, [p, '0e0', '1e0']);
 
 for (const name of ['t_dist', 't_dist_rt', 't_dist_2t']) {
   emitters[name] = (b, [x, degrees, cum]) => {
-    const df = b.let(`GREATEST(${round0(degrees)}, 1e0)`, 'tdf');
-    if (name === 't_dist_2t') return domain(`${round0(degrees)} >= 1e0 AND ${x} >= 0e0`, tTails(b, x, df));
+    const df = b.let(`GREATEST(${round0(b, degrees)}, 1e0)`, 'tdf');
+    if (name === 't_dist_2t') return domain(`${round0(b, degrees)} >= 1e0 AND ${x} >= 0e0`, tTails(b, x, df));
     const rt = name === 't_dist_rt';
     const c = tCDF(b, x, df, rt);
-    return domain(`${round0(degrees)} >= 1e0`, rt ? c : `CASE WHEN ${cum} <> 0e0 THEN ${c} ELSE ${tPDF(b, x, df)} END`);
+    return domain(`${round0(b, degrees)} >= 1e0`, rt ? c : `CASE WHEN ${cum} <> 0e0 THEN ${c} ELSE ${tPDF(b, x, df)} END`);
   };
 }
 
 for (const name of ['chisq_dist', 'chisq_dist_rt']) {
   emitters[name] = (b, [x, degrees, cum]) => {
-    const df = b.let(`GREATEST(${round0(degrees)}, 1e0)`, 'cdf');
+    const df = b.let(`GREATEST(${round0(b, degrees)}, 1e0)`, 'cdf');
     const a = b.let(`(${df} / 2e0)`, 'ca');
     const lower = gammaP(b, a, `(${x} / 2e0)`);
     const lga = b.let(lgammaInline(a), 'clga');
     const pdf = `CASE WHEN ${x} = 0e0 THEN CASE WHEN ${df} = 2e0 THEN 0.5e0 WHEN ${df} > 2e0 THEN 0e0 ELSE CAST('Infinity' AS DOUBLE PRECISION) END
       ELSE 0.5e0 * EXP((${a} - 1e0) * LN(GREATEST(${x} / 2e0, 1e-300)) - ${x} / 2e0 - ${lga}) END`;
-    return domain(`${round0(degrees)} BETWEEN 1e0 AND 1e10 AND ${x} >= 0e0`, name === 'chisq_dist_rt' ? `(1e0 - ${lower})` : `CASE WHEN ${cum} <> 0e0 THEN ${lower} ELSE ${pdf} END`);
+    return domain(`${round0(b, degrees)} BETWEEN 1e0 AND 1e10 AND ${x} >= 0e0`, name === 'chisq_dist_rt' ? `(1e0 - ${lower})` : `CASE WHEN ${cum} <> 0e0 THEN ${lower} ELSE ${pdf} END`);
   };
 }
 
@@ -248,11 +275,11 @@ export const POLARS_STATISTICAL = ['NORM.DIST', 'NORM.INV', 'NORM.S.DIST', 'NORM
   'CONFIDENCE.NORM', 'T.DIST', 'T.DIST.RT', 'T.DIST.2T', 'CHISQ.DIST', 'CHISQ.DIST.RT', 'T.INV', 'T.INV.2T', 'CHISQ.INV', 'CHISQ.INV.RT',
   'BETA.INV', 'CONFIDENCE.T'];
 
-export function polarsStatisticalSQL(name, args) {
+export function polarsStatisticalSQL(name, args, { df = false } = {}) {
   const emit = Object.hasOwn(emitters, name.slice(4)) && emitters[name.slice(4)];
   if (!emit) return null;
   const hasCol = args.some(a => /\b_c\d+\b/.test(a));
-  const b = new Builder(hasCol);
+  const b = new Builder(hasCol, df);
   const vs = args.map((a, i) => b.let(fl(a), `a${i}`));
   return b.finish(emit(b, vs));
 }

@@ -11,8 +11,11 @@
 // - A sum of floating-point values as a DECIMAL's (the same at each read of its CTE); MEDIAN is median.
 import { ArrowDialect, KEEP_UPPER } from './arrow.js';
 import { POLARS_MATH, polarsMath } from './polars-math.js';
+import { POLARS_STATISTICAL, polarsStatisticalSQL } from './polars-statistical.js';
 import { textKey, textMinMax } from './text-key.js';
-import { financialSQL, INLINE_FINANCIAL } from './duckdb-financial.js';
+import { financialSQL, INLINE_FINANCIAL, DATED_SIMPLE_FINANCIAL, DATAFUSION_DATES } from './duckdb-financial.js';
+
+const FINANCIAL = new Set([...INLINE_FINANCIAL, ...DATED_SIMPLE_FINANCIAL]);
 
 const UNITS = { day: 'DAY', week: 'WEEK', month: 'MONTH', quarter: 'QUARTER', year: 'YEAR', hour: 'HOUR', minute: 'MINUTE', second: 'SECOND' };
 const unit = u => UNITS[String(u).replace(/'/g, '').toLowerCase()] ?? String(u).replace(/'/g, '').toUpperCase();
@@ -29,9 +32,9 @@ export class DataFusionDialect extends ArrowDialect {
   name = 'datafusion';
   // DAX's functions the plan writes from its common operators (functions/statistical.js).
   // DAX's math functions as Polars writes them (polars-math.js), in DataFusion's operators.
-  daxFns = new Set(['GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX', 'FORMAT LOCALE', 'FORMAT 37 DECIMALS', 'GCD', 'LCM', 'HASH', 'NETWORKDAYS', 'RAND', 'RANDBETWEEN', ...POLARS_MATH]);
+  daxFns = new Set(['GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX', 'FORMAT LOCALE', 'FORMAT 37 DECIMALS', 'GCD', 'LCM', 'HASH', 'NETWORKDAYS', 'RAND', 'RANDBETWEEN', ...POLARS_MATH, ...POLARS_STATISTICAL]);
   // The financial functions of closed forms (duckdb-financial.js, inlined).
-  financialFns = INLINE_FINANCIAL;
+  financialFns = FINANCIAL;
   // One order of the ordered aggregates in a SELECT (plan-sql: aggregate): DataFusion refuses
   // two ("Conflicting ordering requirements in aggregate functions is not supported").
   oneAggOrder = true;
@@ -55,8 +58,18 @@ export class DataFusionDialect extends ArrowDialect {
   }
 
   type(t) { return t === 'string' ? 'VARCHAR' : t === 'double' ? 'DOUBLE' : super.type(t); }
-  // DataFusion's to_char takes dates/timestamps only (no DOUBLE): format numbers via DOUBLE->VARCHAR.
-  text(sql, t) { return t === 'double' || t === 'decimal' ? `CAST(CAST(${sql} AS DOUBLE) AS VARCHAR)` : super.text(sql, t); }
+  // DataFusion's to_char takes dates/timestamps only (no DOUBLE): General Number (15 significant
+  // digits, no trailing .0, scientific notation past [-4, 14]).
+  text(sql, t) {
+    if (t !== 'double' && t !== 'decimal') return super.text(sql, t);
+    const d = `CAST(${sql} AS DOUBLE)`;
+    const e = `CAST(floor(log10(CASE WHEN abs(${d}) > 0 AND abs(${d}) < CAST('Infinity' AS DOUBLE) THEN abs(${d}) ELSE 1.0 END)) AS INTEGER)`;
+    const ce = `GREATEST(LEAST(${e}, 14), -4)`;
+    const plain = `regexp_replace(CAST(round(${d}, 14 - ${ce}) AS VARCHAR), '\\.0$', '')`;
+    const mant = `regexp_replace(CAST(round(${d} / power(10.0, ${e}), 14) AS VARCHAR), '\\.0$', '')`;
+    const sci = `(${mant} || 'E' || CASE WHEN ${e} < 0 THEN '-' ELSE '+' END || lpad(CAST(abs(${e}) AS VARCHAR), 2, '0'))`;
+    return `CASE WHEN ${d} IS NULL THEN NULL WHEN ${d} = 0 THEN CASE WHEN 1.0 / ${d} < 0 THEN '-0' ELSE '0' END WHEN isnan(${d}) THEN 'NaN' WHEN abs(${d}) = CAST('Infinity' AS DOUBLE) THEN CASE WHEN ${d} < 0 THEN '-Infinity' ELSE 'Infinity' END WHEN ${e} BETWEEN -4 AND 14 THEN ${plain} ELSE ${sci} END`;
+  }
   // Text to a number or a date: TRY_CAST, DataFusion folding a CASE's untaken branches too
   // (CAST('abc' AS DOUBLE) fails its optimizer; the plan tests the text itself).
   cast(sql, t, from) {
@@ -125,7 +138,7 @@ export class DataFusionDialect extends ArrowDialect {
       // First 15 hex nibbles (60 bits) as a non-negative BIGINT.
       return `(${Array.from({ length: 15 }, (_, i) => `(CAST(strpos('0123456789abcdef', substr(${h}, ${i + 1}, 1)) - 1 AS BIGINT) * ${16n ** BigInt(14 - i)}n)`.replace(/n\)$/, ')')).join(' + ')})`;
     }
-    if (name.startsWith('dax_')) { const m = polarsMath(name, a, { ops: true, ref: true }) ?? financialSQL(name, a, nodes, { inline: true }); if (m != null) return m; }
+    if (name.startsWith('dax_')) { const m = polarsMath(name, a, { ops: true, ref: true }) ?? polarsStatisticalSQL(name, a, { df: true }) ?? financialSQL(name, a, nodes, { inline: true, fns: FINANCIAL, dates: DATAFUSION_DATES }); if (m != null) return m; }
     switch (name) {
       case 'isnan': return `isnan(CAST(${x} AS DOUBLE))`;
       case 'now': case 'utcnow': return 'CAST(now() AS TIMESTAMP)';

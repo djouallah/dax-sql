@@ -6,28 +6,33 @@ import { cultureNamed, generalDateOf, dateFormat } from '../format.js';
 const q = s => `'${String(s).replace(/'/g, "''")}'`;
 const cat = parts => (parts.length ? (parts.length === 1 ? parts[0] : `(${parts.join(' || ')})`) : "''");
 
-// General Number for DataFusion (15 significant digits, no trailing .0, scientific past [-4, 14]).
+// General Number for DataFusion (15 significant digits, no trailing .0; below 1 written out iff
+// leading zeros + significant digits <= 15, else scientific notation with 2-digit exponent).
 export function dfGeneralNumber(x, t) {
   if (t === 'int') return `CAST(${x} AS VARCHAR)`;
   if (t === 'bool') return `CASE ${x} WHEN TRUE THEN 'True' WHEN FALSE THEN 'False' END`;
   const d = `CAST(${x} AS DOUBLE)`;
-  const e = `CAST(floor(log10(CASE WHEN abs(${d}) > 0 AND abs(${d}) < CAST('Infinity' AS DOUBLE) THEN abs(${d}) ELSE 1.0 END)) AS INTEGER)`;
-  const ce = `GREATEST(LEAST(${e}, 14), -4)`;
-  const plain = `regexp_replace(CAST(round(${d}, 14 - ${ce}) AS VARCHAR), '\\.0$', '')`;
-  const mant = `regexp_replace(CAST(round(${d} / power(10.0, ${e}), 14) AS VARCHAR), '\\.0$', '')`;
-  const sci = `(${mant} || 'E' || CASE WHEN ${e} < 0 THEN '-' ELSE '+' END || lpad(CAST(abs(${e}) AS VARCHAR), 2, '0'))`;
-  return `CASE WHEN ${d} IS NULL THEN NULL WHEN ${d} = 0 THEN CASE WHEN 1.0 / ${d} < 0 THEN '-0' ELSE '0' END WHEN isnan(${d}) THEN 'NaN' WHEN abs(${d}) = CAST('Infinity' AS DOUBLE) THEN CASE WHEN ${d} < 0 THEN '-Infinity' ELSE 'Infinity' END WHEN ${e} BETWEEN -4 AND 14 THEN ${plain} ELSE ${sci} END`;
+  const ad = `abs(${d})`;
+  const e = `CAST(floor(log10(CASE WHEN ${ad} > 0 AND ${ad} < CAST('Infinity' AS DOUBLE) THEN ${ad} ELSE 1.0 END)) AS INTEGER)`;
+  const mant = `regexp_replace(CAST(round(${ad} / power(10.0, ${e}), 14) AS VARCHAR), '\\.0$', '')`;
+  const digs = `rtrim(replace(${mant}, '.', ''), '0')`;
+  const zeros = `(-(${e}) - 1)`;
+  const sign = `CASE WHEN ${d} < 0 THEN '-' ELSE '' END`;
+  const sub1 = `CASE WHEN ${zeros} + length(${digs}) <= 15 THEN (${sign} || '0.' || repeat('0', GREATEST(${zeros}, 0)) || ${digs}) ELSE (${sign} || ${mant} || 'E-' || lpad(CAST(abs(${e}) AS VARCHAR), 2, '0')) END`;
+  const ge1 = `regexp_replace(CAST(round(${d}, GREATEST(LEAST(14 - ${e}, 14), 0)) AS VARCHAR), '\\.0$', '')`;
+  const sciPos = `(${sign} || ${mant} || 'E+' || lpad(CAST(abs(${e}) AS VARCHAR), 2, '0'))`;
+  return `CASE WHEN ${d} IS NULL THEN NULL WHEN ${d} = 0 THEN CASE WHEN 1.0 / ${d} < 0 THEN '-0' ELSE '0' END WHEN isnan(${d}) THEN 'NaN' WHEN ${ad} = CAST('Infinity' AS DOUBLE) THEN CASE WHEN ${d} < 0 THEN '-Infinity' ELSE 'Infinity' END WHEN ${e} < 0 THEN ${sub1} WHEN ${e} < 15 THEN ${ge1} ELSE ${sciPos} END`;
 }
 
-// m >= 0 rounded to 15 significant digits first (when n > 14), then to n decimal places as DECIMAL.
+// m >= 0 rounded to 15 significant digits first (when n > 0), then to n decimal places as DECIMAL.
 function decOf(m, n) {
   const dec = n <= 22 ? 'DECIMAL(38,22)' : 'DECIMAL(38,37)';
-  if (n > 14) {
+  if (n > 0) {
     const e = `CAST(floor(log10(CASE WHEN (${m}) > 0 AND (${m}) < CAST('Infinity' AS DOUBLE) THEN (${m}) ELSE 1.0 END)) AS INTEGER)`;
     const sig = `round(${m}, GREATEST(LEAST(14 - ${e}, 37), 0))`;
     return `round(COALESCE(TRY_CAST(CAST(CAST(${sig} AS DOUBLE) AS VARCHAR) AS ${dec}), TRY_CAST(${sig} AS ${dec})), ${n})`;
   }
-  return `round(COALESCE(TRY_CAST(CAST(${m} AS VARCHAR) AS ${dec}), TRY_CAST(${m} AS ${dec})), ${n})`;
+  return `round(COALESCE(TRY_CAST(CAST(${m} AS VARCHAR) AS ${dec}), TRY_CAST(${m} AS ${dec})), 0)`;
 }
 
 // m >= 0 rounded to n places, as text with n decimals ("1234.50").

@@ -32,8 +32,8 @@ export const SERIES_STEPS = 1000000;
 
 export class DataFusionDialect extends ArrowDialect {
   name = 'datafusion';
-  // Native FORMAT and parse_datetime avoid passes/text.js's cascading projection chains (exponential push_down_filter/ProjectionPushdown).
-  nativeFns = new Set(['unicode', 'exact', 'format_number', 'format_date', 'dax_format_number', 'dax_format_date', 'parse_datetime']);
+  // Native FORMAT, general_number, and parse_datetime avoid passes/text.js's cascading projection chains.
+  nativeFns = new Set(['unicode', 'exact', 'format_number', 'format_date', 'dax_format_number', 'dax_format_date', 'general_number', 'parse_datetime']);
   // DAX's functions the plan writes from its common operators (functions/statistical.js).
   // DAX's math functions as Polars writes them (polars-math.js), in DataFusion's operators.
   daxFns = new Set(['GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX', 'FORMAT LOCALE', 'FORMAT 37 DECIMALS', 'GCD', 'LCM', 'HASH', 'NETWORKDAYS', 'RAND', 'RANDBETWEEN', ...POLARS_MATH, ...POLARS_STATISTICAL]);
@@ -178,6 +178,7 @@ export class DataFusionDialect extends ArrowDialect {
     if (name === 'dax_format_number') return formatNumber(a[0], JSON.parse(nodes[1].v), nodes[0]?.t, nodes[2]?.v);
     if (name === 'format_date') return formatDate(a[0], JSON.parse(nodes[1].v));
     if (name === 'dax_format_date') return formatDate(a[0], JSON.parse(nodes[1].v), nodes[2]?.v);
+    if (name === 'general_number') return dfGeneralNumber(a[0], nodes[0]?.t, false);
     if (name === 'parse_datetime') return this.parseDatetime(a[0]);
     if (name === 'dax_gcd' || name === 'dax_lcm') return `${name.slice(4)}(CAST(${x} AS BIGINT), CAST(${y} AS BIGINT))`;
     if (name === 'dax_rand') return 'random()';

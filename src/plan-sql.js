@@ -174,6 +174,7 @@ export class PlanSql {
     // The WITH's relations in order, each after those it reads: the definitions and (a dialect
     // whose parser nests subqueries only so deep: Polars) each relation a SELECT reads.
     this.ctes = [];
+    this.recursive = false;
     // (Each definition's references to definitions, as written: this.reads.)
     for (const d of root.defs) {
       const e = { name: this.alias('v'), reads: [] };
@@ -217,7 +218,7 @@ export class PlanSql {
       const out = this.d.statements(this.ctes.map(d => ({ name: d.name, sql: this.d.finish(d.sql), reads: d.reads.map(x => x.name) })), this.d.finish(sql), bodyReads.map(x => x.name));
       if (out) return out;
     }
-    if (ctes.length) sql = `WITH ${ctes.join(',\n')}\n${sql}`;
+    if (ctes.length) sql = `WITH ${this.recursive ? 'RECURSIVE ' : ''}${ctes.join(',\n')}\n${sql}`;
     return this.d.finish(sql);
   }
 
@@ -328,6 +329,35 @@ export class PlanSql {
         return `SELECT ${b.lifted ? r.cols.map(cn).join(', ') : '*'} FROM ${b.from}${b.where.length ? ` WHERE ${b.where.join(' AND ')}` : ''}`;
       }
       case 'project': {
+        if (this.d.liftCalls) {
+          const calls = [];
+          const find = x => {
+            if (!x || typeof x !== 'object') return;
+            if (x.k === 'pop' && x.op === 'call' && this.d.liftCalls.has(x.name)) { calls.push(x); return; }
+            if (x.k === 'case') { x.w.forEach(([c, v]) => { find(c); find(v); }); find(x.e); return; }
+            if (Array.isArray(x.a)) x.a.forEach(find);
+          };
+          r.items.forEach(i => find(i.expr));
+          if (calls.length) {
+            const rid = this.alias('_rid'), sName = this.alias('w'), sAlias = this.alias('s');
+            this.ctes.push({ name: sName, sql: `SELECT *, ROW_NUMBER() OVER () AS ${rid} FROM ${read(r.src)}` });
+            const prev = this.liftedCalls;
+            this.liftedCalls = new Map(prev);
+            const joins = [];
+            try {
+              for (const call of calls) {
+                const argsSql = call.a.map(a => this.scalar(a, EMPTY));
+                const { cte, col, recursive } = this.d.liftCall(call.name, argsSql, sName, rid, p => this.alias(p), e => this.ctes.push(e));
+                if (recursive) this.recursive = true;
+                const jAlias = this.alias('x');
+                joins.push(` LEFT JOIN ${cte} AS ${jAlias} ON ${sAlias}.${rid} = ${jAlias}.${rid}`);
+                this.liftedCalls.set(call, `${jAlias}.${col}`);
+              }
+              const items = r.items.map(i => `${this.val(i.expr, i.col)} AS ${cn(i.col)}`);
+              return `SELECT ${items.length ? items.join(', ') : `1 AS ${this.alias('_e')}`} FROM ${sName} AS ${sAlias}${joins.join('')}`;
+            } finally { this.liftedCalls = prev; }
+          }
+        }
         const items = r.items.map(i => `${this.val(i.expr, i.col)} AS ${cn(i.col)}`);
         return `SELECT ${items.length ? items.join(', ') : `1 AS ${this.alias('_e')}`} FROM ${read(r.src)}`;
       }
@@ -524,6 +554,7 @@ export class PlanSql {
       if (this.d.valueFns?.has(x.name)) return pred ? this.d.cond(s) : s;
       return pred ? s : this.d.value(s);
     }
+    if (this.liftedCalls?.has(x)) return this.liftedCalls.get(x);
     if (x.k === 'pop') {
       // The conditions of AND, OR and NOT as conditions; the others' arguments as values.
       const logic = x.op === 'and' || x.op === 'or' || x.op === 'not';

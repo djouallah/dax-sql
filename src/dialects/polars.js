@@ -20,7 +20,7 @@ import { POLARS_STATISTICAL, polarsStatisticalSQL } from './polars-statistical.j
 import { textKey, textMinMax } from './text-key.js';
 import { financialSQL, INLINE_FINANCIAL, DATED_FINANCIAL, POLARS_DATES } from './duckdb-financial.js';
 
-const FINANCIAL = new Set([...INLINE_FINANCIAL, ...DATED_FINANCIAL]);
+const FINANCIAL = new Set([...INLINE_FINANCIAL, ...DATED_FINANCIAL, 'XIRR']);
 
 // A whole number (64 bits: Polars computes a CASE's branches no row takes too).
 const int = v => `CAST(round(CAST(${v} AS NUMERIC)) AS BIGINT)`;
@@ -47,6 +47,23 @@ export class PolarsDialect extends ArrowDialect {
   // AMORDEGRC, XIRR), and XIRR needs array_reduce and array_position too (pola-rs/polars#31416).
   // (XNPV's cash flows as `amount|date` text, not JSON: Polars SQL parses none.)
   financialFns = FINANCIAL;
+  liftCalls = new Set(['dax_xirr']);
+  liftCall(name, [flows, rate, alt], src, rid, alias, addCte) {
+    const f0 = alias('x'), f1 = alias('x'), f2 = alias('x'), fjb = alias('x'), f3 = alias('x'), bis = alias('x'), res = alias('x');
+    const xf = v => `array_sum(array_transform(fl, lambda f: f.amount * pow(1.0e0 + ((${v}) - 1.0e0), -CAST(f.dt - first_dt AS DOUBLE) / 365.0e0)))`;
+    const failure = alt === undefined ? "CAST('NaN' AS DOUBLE PRECISION)" : `CAST(${alt} AS DOUBLE PRECISION)`;
+    addCte({ name: f0, sql: `SELECT ${rid}, CAST(${rate} AS DOUBLE PRECISION) AS rr, ${failure} AS fail, array_filter(array_transform(string_to_array(${flows}, ','), lambda f: {'amount': CAST(NULLIF(split_part(f, '|', 1), '') AS DOUBLE PRECISION), 'dt': CAST(CAST(NULLIF(split_part(f, '|', 2), '') AS DATE) AS BIGINT)}), lambda f: f.amount IS NOT NULL AND f.dt IS NOT NULL) AS fl FROM ${src}` });
+    addCte({ name: f1, sql: `SELECT ${rid}, rr, fail, fl, array_lower(array_transform(fl, lambda f: f.dt)) AS first_dt, array_lower(array_transform(fl, lambda f: f.amount)) AS lo_amt, array_upper(array_transform(fl, lambda f: f.amount)) AS hi_amt FROM ${f0}` });
+    addCte({ name: f2, sql: `SELECT ${rid}, rr, fail, fl, first_dt, 1.0e0 + rr AS v0, abs(array_sum(array_transform(array_filter(fl, lambda f: f.dt = first_dt), lambda f: f.amount))) AS s0, ${xf('1.0e0 + rr')} >= 0.0e0 AS up FROM ${f1} WHERE rr > -1.0e0 AND lo_amt < 0.0e0 AND hi_amt > 0.0e0` });
+    addCte({ name: fjb, sql: `SELECT ${rid}, MIN(CASE WHEN up AND ${xf('v0 * pow(2.0e0, j)')} < 0.0e0 THEN j WHEN NOT up AND ${xf('v0 / pow(2.0e0, j)')} >= 0.0e0 THEN j END) AS jb FROM ${f2} CROSS JOIN (SELECT * FROM generate_series(CAST(1 AS BIGINT), CAST(63 AS BIGINT)) AS r(j)) AS js GROUP BY ${rid}` });
+    addCte({ name: f3, sql: `SELECT a.*, b.jb FROM ${f2} AS a LEFT JOIN ${fjb} AS b ON a.${rid} = b.${rid}` });
+    const aExpr = 'CASE WHEN up THEN v0 * pow(2.0e0, jb - 1) ELSE v0 / pow(2.0e0, jb) END';
+    const bExpr = 'CASE WHEN up THEN v0 * pow(2.0e0, jb) ELSE v0 / pow(2.0e0, jb - 1) END';
+    const mid = '((lo + hi) / 2.0e0)', fm = xf(mid);
+    addCte({ name: `${bis}(i, ${rid}, lo, hi, flo, up, s0, first_dt, fl)`, sql: `SELECT CAST(0 AS BIGINT), ${rid}, ${aExpr}, ${bExpr}, ${xf(aExpr)}, up, s0, first_dt, fl FROM ${f3} WHERE jb IS NOT NULL UNION ALL SELECT i + 1, ${rid}, CASE WHEN ${fm} >= 0.0e0 THEN ${mid} ELSE lo END, CASE WHEN ${fm} >= 0.0e0 THEN hi ELSE ${mid} END, CASE WHEN ${fm} >= 0.0e0 THEN ${fm} ELSE flo END, up, s0, first_dt, fl FROM ${bis} WHERE i < 200 AND NOT (i > 0 AND hi - lo < 1e-8 * greatest(1.0e0, lo) AND abs(flo) < 1e-8 * s0)` });
+    addCte({ name: res, sql: `SELECT s.${rid}, COALESCE(CASE WHEN r.up THEN r.hi ELSE r.lo END - 1.0e0, s.fail) AS val FROM ${f0} AS s LEFT JOIN (SELECT ${rid}, lo, hi, up FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY ${rid} ORDER BY i DESC) AS rn FROM ${bis}) AS q WHERE rn = 1) AS r ON s.${rid} = r.${rid}` });
+    return { cte: res, col: 'val', recursive: true };
+  }
   // An inner join's condition that holds a subquery in a WHERE: Polars refuses it in ON
   // ("subqueries are not currently supported in the JOIN ... ON clause": pola-rs/polars#31413).
   subqueryInOn = false;

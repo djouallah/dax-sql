@@ -17,7 +17,7 @@ import { financialSQL, INLINE_FINANCIAL, DATED_SIMPLE_FINANCIAL, DATAFUSION_DATE
 import { datafusionFinancialSQL, DATAFUSION_EXTRA_FINANCIAL } from './datafusion-financial.js';
 import { formatNumber, formatDate, dfGeneralNumber } from './datafusion-format.js';
 
-const FINANCIAL = new Set([...INLINE_FINANCIAL, ...DATED_SIMPLE_FINANCIAL, ...DATAFUSION_EXTRA_FINANCIAL]);
+const FINANCIAL = new Set([...INLINE_FINANCIAL, ...DATED_SIMPLE_FINANCIAL, ...DATAFUSION_EXTRA_FINANCIAL, 'XNPV']);
 
 const UNITS = { day: 'DAY', week: 'WEEK', month: 'MONTH', quarter: 'QUARTER', year: 'YEAR', hour: 'HOUR', minute: 'MINUTE', second: 'SECOND' };
 const unit = u => UNITS[String(u).replace(/'/g, '').toLowerCase()] ?? String(u).replace(/'/g, '').toUpperCase();
@@ -39,6 +39,14 @@ export class DataFusionDialect extends ArrowDialect {
   daxFns = new Set(['GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX', 'FORMAT LOCALE', 'FORMAT 37 DECIMALS', 'GCD', 'LCM', 'HASH', 'NETWORKDAYS', 'RAND', 'RANDBETWEEN', ...POLARS_MATH, ...POLARS_STATISTICAL]);
   // The financial functions of closed forms (duckdb-financial.js, inlined).
   financialFns = FINANCIAL;
+  liftCalls = new Set(['dax_xnpv']);
+  liftCall(name, [flows, rate], src, rid, alias, addCte) {
+    const f0 = alias('x'), f1 = alias('x'), res = alias('x');
+    addCte({ name: f0, sql: `SELECT ${rid}, rr, TRY_CAST(NULLIF(split_part(f, '|', 1), '') AS DOUBLE) AS amount, TRY_CAST(NULLIF(split_part(f, '|', 2), '') AS DATE) AS dt FROM (SELECT ${rid}, CAST(${rate} AS DOUBLE) AS rr, UNNEST(string_to_array(${flows}, ',')) AS f FROM ${src}) AS u` });
+    addCte({ name: f1, sql: `SELECT *, MIN(dt) OVER (PARTITION BY ${rid}) AS first_dt FROM ${f0} WHERE amount IS NOT NULL AND dt IS NOT NULL` });
+    addCte({ name: res, sql: `SELECT ${rid}, CASE WHEN MAX(rr) > -1.0 THEN SUM(amount / pow(1.0 + rr, CAST(CAST(dt AS BIGINT) - CAST(first_dt AS BIGINT) AS DOUBLE) / 365.0)) ELSE 'NaN'::DOUBLE END AS val FROM ${f1} GROUP BY ${rid}` });
+    return { cte: res, col: 'val', recursive: false };
+  }
   // One order of the ordered aggregates in a SELECT (plan-sql: aggregate): DataFusion refuses
   // two ("Conflicting ordering requirements in aggregate functions is not supported").
   oneAggOrder = true;

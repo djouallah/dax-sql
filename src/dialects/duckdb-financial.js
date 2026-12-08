@@ -57,6 +57,7 @@ export const DATAFUSION_DATES = {
   dayOf: d => `date_part('day',${d})`,
   lastDay: d => `CAST(date_trunc('month',${d})+INTERVAL '1 month'-INTERVAL '1 day' AS DATE)`,
   idx: (a, i) => `array_element(${a}, ${i})`,
+  flow: (amount, dt) => `(COALESCE(CAST(CAST(${amount} AS DOUBLE) AS VARCHAR), '') || '|' || COALESCE(CAST(${dt} AS VARCHAR), ''))`,
   dateError: (name, valid) => `CAST(CAST(CASE WHEN NOT (${valid}) THEN '${name}: invalid financial arguments' END AS INTEGER) AS DATE)`,
   year365: 'CAST(365 AS DOUBLE)', noLateral: true,
 };

@@ -158,7 +158,11 @@ async function answer(ses, q) {
       const t0 = performance.now();
       const r = await ses.run(sql);
       times.push({ id: q.id, ms: Math.round(performance.now() - t0), bytes: sql.length });
-      results.push({ columns: columns.map(c => c.name), rows: r.rows.map(row => row.map((v, i) => value(v, r.cols[i]))) });
+      results.push({ columns: columns.map(c => c.name), rows: r.rows.map(row => row.map((v, i) => {
+        const val = value(v, r.cols[i]);
+        if (columns[i]?.type !== 'variant' || typeof val !== 'string') return val;
+        try { return JSON.parse(val); } catch { return val; }
+      })) });
     }
     return results.length === 1 ? { id: q.id, ...results[0] } : { id: q.id, results };
   } catch (e) {

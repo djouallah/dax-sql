@@ -1106,7 +1106,7 @@ export class Lowerer {
       ...L.flags.map(f => ir.lit(f, 'bool')),
       ...items.map((v, i) => {
         const t = cols[x.keyCols.length + L.flags.length + i]?.t ?? v.t;
-        if (this.options.duckdbSemantics && t === 'variant' && v.t !== 'variant') return ir.fn('dax_variant', [v], t);
+        if (this.options.variantType && t === 'variant' && v.t !== 'variant') return ir.fn('dax_variant', [v], t);
         return v.k === 'lit' && v.v === null ? ir.lit(null, t) : v;
       }),
     ]);
@@ -1264,7 +1264,7 @@ export class Lowerer {
             return ir.fn('error', [ir.lit(e.message)], v.t);
           }
         };
-        return { ...x, shared: false, nativeVariant: this.options.duckdbSemantics && x.t === 'variant', w: x.w.map(([c, v]) => [this.scalar(c, scope, blk), arm(v)]), e: arm(x.e) };
+        return { ...x, shared: false, nativeVariant: !!this.options.variantType && x.t === 'variant', w: x.w.map(([c, v]) => [this.scalar(c, scope, blk), arm(v)]), e: arm(x.e) };
       }
       case 'agg': return this.agg(x, scope, blk);
       case 'exists': return P.exists(this.table(x.src, scope).render().rel);

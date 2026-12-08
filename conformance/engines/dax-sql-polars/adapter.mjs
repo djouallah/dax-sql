@@ -96,7 +96,9 @@ for (const [modelPath, qs] of byModel) {
       }
       times.push({ id: q.id, ms: Math.round(performance.now() - t0), bytes: sql.length, ...(/\bLATERAL\b/.test(sql) ? { lateral: true } : {}) });
       if (got.error) { bad = new Error(got.error); break; }
-      results.push({ columns: columns.map(c => c.name), rows: got.rows });
+      const varCols = columns.map(c => c.type === 'variant');
+      const rows = varCols.some(Boolean) ? got.rows.map(r => r.map((v, i) => { if (!varCols[i] || typeof v !== 'string') return v; try { return JSON.parse(v); } catch { return v; } })) : got.rows;
+      results.push({ columns: columns.map(c => c.name), rows });
     }
     if (bad) { failed(q, bad); continue; }
     out(results.length === 1 ? { id: q.id, ...results[0] } : { id: q.id, results });

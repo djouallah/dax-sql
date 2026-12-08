@@ -28,6 +28,7 @@ const g15 = v => `CAST(FORMAT(CAST(${v} AS FLOAT), 'G15') AS FLOAT)`;
 
 export class TSqlDialect extends Dialect {
   name = 'tsql';
+  variantType = true;
   boolValues = false;
   // Functions written as a BIT value, not a condition (fn): a condition where one is asked for.
   valueFns = new Set(['exact']);
@@ -83,6 +84,18 @@ export class TSqlDialect extends Dialect {
   standard(name, a, nodes, t) {
     const [x, y, z] = a;
     switch (name) {
+      case 'dax_variant': {
+        const ft = nodes?.[0]?.t;
+        if (ft === 'variant') return x;
+        if (ft === 'blank') return 'CAST(NULL AS VARCHAR(1))';
+        if (ft === 'int') return `CAST(${x} AS VARCHAR(30))`;
+        if (ft === 'double' || ft === 'decimal') return `CONVERT(VARCHAR(40), CAST(${x} AS FLOAT), 3)`;
+        if (ft === 'bool') return `CASE WHEN ${x} = 1 THEN 'true' WHEN ${x} = 0 THEN 'false' END`;
+        if (ft === 'date' || ft === 'datetime') return `CASE WHEN ${x} IS NOT NULL THEN CONCAT('"', CONVERT(VARCHAR(40), CAST(${x} AS DATETIME2(6)), 126), '"') END`;
+        return `CASE WHEN ${x} IS NOT NULL THEN CONCAT('"', REPLACE(REPLACE(CAST(${x} AS VARCHAR(MAX)), CHAR(92), CHAR(92) + CHAR(92)), '"', CHAR(92) + '"'), '"') END`;
+      }
+      case 'variant_number': return nodes?.[0]?.t === 'variant' ? `(CASE WHEN LEFT(${x}, 1) BETWEEN '0' AND '9' OR LEFT(${x}, 1) = '-' THEN TRY_CAST(${x} AS FLOAT) END)` : undefined;
+      case 'variant_text': return nodes?.[0]?.t === 'variant' ? `(CASE WHEN LEFT(${x}, 1) = '"' THEN REPLACE(REPLACE(SUBSTRING(${x}, 2, GREATEST(LEN(${x} + '.') - 3, 0)), CHAR(92) + '"', '"'), CHAR(92) + CHAR(92), CHAR(92)) END)` : undefined;
       // (CHARINDEX finds no empty text, which is at 1.)
       case 'strpos': return `CASE WHEN DATALENGTH(${y}) = 0 THEN 1 ELSE CHARINDEX(${y}, ${x}) END`;
       case 'substring_from': return `SUBSTRING(${x}, ${y}, LEN(${x}))`;

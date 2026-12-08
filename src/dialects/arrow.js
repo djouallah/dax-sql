@@ -23,6 +23,7 @@ export const KEEP_UPPER = ['ß', 'ﬀ', 'ﬁ', 'ﬂ', 'ﬃ', 'ﬄ', 'ﬅ', 'ﬆ'
 const FACTS = Array.from({ length: 150 }, (_, i) => { let f = 1; for (let k = i + 21; k >= 1; k--) f *= k; return `WHEN ${i + 21} THEN ${String(f).replace('e+', 'E+')}`; }).join(' ');
 const ERR_FIXED = 'DAX: the result of a conversion or arithmetic operation is too large or too small for a fixed decimal number';
 export class ArrowDialect extends Dialect {
+  variantType = true;
   // The plan's defined functions it has its own of (UNICODE: ascii(), of any character; EXACT:
   // its texts' own =, which Polars' text equality, folded as Power BI compares, is not).
   nativeFns = new Set(['unicode', 'exact']);
@@ -34,9 +35,24 @@ export class ArrowDialect extends Dialect {
   // A series whose bounds are a row's: read off that row by scalar subqueries.
   seriesBoundsAsSubqueries = true;
   isNotDistinct(a, b) { return `(${a} IS NOT DISTINCT FROM ${b})`; }
-  standard(name, a) {
+  standard(name, a, nodes) {
     const [x, y, z] = a;
     switch (name) {
+      case 'dax_variant': {
+        const ft = nodes?.[0]?.t, str = this.type('string');
+        if (ft === 'variant') return x;
+        if (ft === 'blank') return `CAST(NULL AS ${str})`;
+        if (ft === 'int') return `CAST(${x} AS ${str})`;
+        if (ft === 'double' || ft === 'decimal') {
+          const d = `CAST(${x} AS DOUBLE PRECISION)`;
+          return `CASE WHEN ${x} IS NULL THEN NULL WHEN ${this.fn('isnan', [x])} THEN '"NaN"' WHEN abs(${d}) = CAST('Infinity' AS DOUBLE PRECISION) THEN CASE WHEN ${d} < 0 THEN '"-Infinity"' ELSE '"Infinity"' END ELSE CAST(${d} AS ${str}) END`;
+        }
+        if (ft === 'bool') return `CASE WHEN ${x} THEN 'true' WHEN NOT ${x} THEN 'false' END`;
+        if (ft === 'date' || ft === 'datetime') return `('"' || CAST(${x} AS ${str}) || '"')`;
+        return `('"' || replace(replace(CAST(${x} AS ${str}), chr(92), chr(92) || chr(92)), '"', chr(92) || '"') || '"')`;
+      }
+      case 'variant_number': return nodes?.[0]?.t === 'variant' ? `(CASE WHEN substr(${x}, 1, 1) BETWEEN '0' AND '9' OR substr(${x}, 1, 1) = '-' THEN TRY_CAST(${x} AS ${this.type('double')}) END)` : undefined;
+      case 'variant_text': return nodes?.[0]?.t === 'variant' ? `(CASE WHEN substr(${x}, 1, 1) = '"' THEN replace(replace(substr(${x}, 2, CAST(greatest(length(${x}) - 2, 0) AS INTEGER)), chr(92) || '"', '"'), chr(92) || chr(92), chr(92)) END)` : undefined;
       case 'strpos': return `strpos(${x}, ${y})`;
       case 'extract_dow': return `CAST(EXTRACT(DOW FROM ${x}) AS BIGINT)`;
       case 'make_date': return `make_date(${a.map(v => `CAST(${v} AS INTEGER)`).join(', ')})`;

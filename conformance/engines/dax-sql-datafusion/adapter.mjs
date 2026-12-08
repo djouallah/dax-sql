@@ -58,7 +58,7 @@ for (const q of request.queries) {
     if (!db.compilers.has(roles)) db.compilers.set(roles, e.createCompiler(db.model, { dialect: 'datafusion', columnNames: 'dax', user: ORACLE_USER, userObjectId: ORACLE_OBJECT_ID, tableSource: t => ident(t.source?.entity ?? t.name), ...(q.roles ? { roles: q.roles } : {}), ...(db.padded ? { trailingSpaces: db.padded } : {}) }));
     // Each EVALUATE of the query, in order: one is the answer itself, several its results (a job each).
     const all = db.compilers.get(roles).planSqlAll(q.dax, { unnest: true });
-    all.forEach(({ sql, columns }, n) => jobs.push({ id: all.length === 1 ? q.id : `${q.id}#${n}`, model: db.name, sql, columns: columns.map(x => x.name) }));
+    all.forEach(({ sql, columns }, n) => jobs.push({ id: all.length === 1 ? q.id : `${q.id}#${n}`, model: db.name, sql, columns: columns.map(x => x.name), varCols: columns.map(x => x.type === 'variant') }));
     if (all.length > 1) several.set(q.id, all.length);
   } catch (err) {
     answers.set(q.id, { id: q.id, error: `${err.code ? `${err.code}: ` : ''}${err.message.split('\n')[0]}` });
@@ -94,7 +94,8 @@ async function worker(mine, w) {
     for (const line of (run.stdout ?? '').split('\n').filter(Boolean)) {
       const a = JSON.parse(line), job = byId.get(a.id);
       if (a.ms != null || a.phases) times.push({ id: a.id, ms: a.ms ?? null, bytes: job.sql.length, phases: a.phases, rules: a.rules, ...(a.error ? { error: a.error } : {}) });
-      answers.set(a.id, a.error ? { id: a.id, error: a.error } : { id: a.id, columns: job.columns, rows: a.rows });
+      const rows = !a.error && job.varCols?.some(Boolean) ? a.rows.map(r => r.map((v, i) => { if (!job.varCols[i] || typeof v !== 'string') return v; try { return JSON.parse(v); } catch { return v; } })) : a.rows;
+      answers.set(a.id, a.error ? { id: a.id, error: a.error } : { id: a.id, columns: job.columns, rows });
       if (/^timeout/.test(a.error ?? '')) process.stderr.write(`${a.id}: ${a.error}\n`);
     }
     if (run.status === 0) break;

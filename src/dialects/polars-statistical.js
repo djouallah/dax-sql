@@ -8,8 +8,7 @@
 const fl = x => `CAST(${x} AS DOUBLE PRECISION)`;
 const NAN = "CAST('NaN' AS DOUBLE PRECISION)";
 const bind1 = (name, val, body) => `array_lower(array_transform([${val}], lambda ${name}: ${body(name)}))`;
-const bindObj = (name, fields, body) =>
-  `array_lower(array_transform([{${Object.entries(fields).map(([k, v]) => `'${k}': ${v}`).join(', ')}}], lambda ${name}: ${body(name)}))`;
+const bindMany = (names, vals, body) => names.reduceRight((next, name, i) => acc => bind1(name, vals[i], v => next([...acc, v])), body)([]);
 
 const LANCZOS = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059,
   12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
@@ -25,29 +24,28 @@ const lgamma = x => bind1('dax_lg', x, v =>
 
 // Regularized lower incomplete gamma P(a, x) = e^-x x^a sum_{k=0}^n x^k / Γ(a + k + 1).
 function gammaP(a, x) {
-  return bindObj('dax_gp', { a, x }, g => {
-    const A = `GREATEST(${g}.a, 1e-15)`, X = `CASE WHEN ${g}.x > 0e0 THEN ${g}.x ELSE 1e0 END`;
+  return bindMany(['dax_ga', 'dax_gx'], [a, x], ([ga, gx]) => {
+    const A = `GREATEST(${ga}, 1e-15)`, X = `CASE WHEN ${gx} > 0e0 THEN ${gx} ELSE 1e0 END`;
     const n = `CAST(GREATEST(LEAST(CEIL(${X} + 10e0 * SQRT(${X}) + 50e0), 200000e0), 1e0) AS BIGINT)`;
     const s = `array_sum(array_transform(range(CAST(0 AS BIGINT), ${n}), lambda dax_k: EXP(${A} * LN(${X}) - ${X} + CAST(dax_k AS DOUBLE PRECISION) * LN(${X}) - ${lgPos(`(${A} + CAST(dax_k AS DOUBLE PRECISION) + 1e0)`)})))`;
-    return `CASE WHEN ${g}.x <= 0e0 THEN 0e0 WHEN ${g}.x > ${A} + 40e0 * SQRT(${A}) + 100e0 THEN 1e0 ELSE LEAST(${s}, 1e0) END`;
+    return `CASE WHEN ${gx} <= 0e0 THEN 0e0 WHEN ${gx} > ${A} + 40e0 * SQRT(${A}) + 100e0 THEN 1e0 ELSE LEAST(${s}, 1e0) END`;
   });
 }
 
 // Regularized incomplete beta I_x(a, b) via power series on the rapidly converging side.
 function betaCDF(a, b, x) {
-  return bindObj('dax_bc', { a, b, x }, g => {
-    const a0 = `GREATEST(${g}.a, 1e-15)`, b0 = `GREATEST(${g}.b, 1e-15)`;
-    const flip = `(${g}.x > (${a0} + 1e0) / (${a0} + ${b0} + 2e0))`;
-    return bindObj('dax_bs', {
-      a: `CASE WHEN ${flip} THEN ${b0} ELSE ${a0} END`,
-      b: `CASE WHEN ${flip} THEN ${a0} ELSE ${b0} END`,
-      x: `CASE WHEN ${g}.x <= 0e0 OR ${g}.x >= 1e0 THEN 0.5e0 WHEN ${flip} THEN 1e0 - ${g}.x ELSE ${g}.x END`,
-    }, s => {
-      const A = `${s}.a`, B = `${s}.b`, X = `${s}.x`;
+  return bindMany(['dax_ba', 'dax_bb', 'dax_bx'], [a, b, x], ([ba, bb, bx]) => {
+    const a0 = `GREATEST(${ba}, 1e-15)`, b0 = `GREATEST(${bb}, 1e-15)`;
+    const flip = `(${bx} > (${a0} + 1e0) / (${a0} + ${b0} + 2e0))`;
+    return bindMany(['dax_bsa', 'dax_bsb', 'dax_bsx'], [
+      `CASE WHEN ${flip} THEN ${b0} ELSE ${a0} END`,
+      `CASE WHEN ${flip} THEN ${a0} ELSE ${b0} END`,
+      `CASE WHEN ${bx} <= 0e0 OR ${bx} >= 1e0 THEN 0.5e0 WHEN ${flip} THEN 1e0 - ${bx} ELSE ${bx} END`,
+    ], ([A, B, X]) => {
       const n = `CAST(GREATEST(LEAST(CEIL(45e0 / (-LN(${X})) + 3e0 * (${A} + ${B}) + 50e0), 500000e0), 1e0) AS BIGINT)`;
       const lgB = lgamma(B);
       const sum = `array_sum(array_transform(range(CAST(0 AS BIGINT), ${n}), lambda dax_k: EXP(${A} * LN(${X}) + ${B} * LN(1e0 - ${X}) + CAST(dax_k AS DOUBLE PRECISION) * LN(${X}) + ${lgamma(`(${A} + ${B} + CAST(dax_k AS DOUBLE PRECISION))`)} - ${lgPos(`(${A} + CAST(dax_k AS DOUBLE PRECISION) + 1e0)`)} - ${lgB})))`;
-      return bind1('dax_bv', sum, v => `CASE WHEN ${g}.x <= 0e0 THEN 0e0 WHEN ${g}.x >= 1e0 THEN 1e0 WHEN ${flip} THEN 1e0 - LEAST(${v}, 1e0) ELSE LEAST(${v}, 1e0) END`);
+      return bind1('dax_bv', sum, v => `CASE WHEN ${bx} <= 0e0 THEN 0e0 WHEN ${bx} >= 1e0 THEN 1e0 WHEN ${flip} THEN 1e0 - LEAST(${v}, 1e0) ELSE LEAST(${v}, 1e0) END`);
     });
   });
 }
@@ -66,11 +64,11 @@ const horner = (cs, x) => cs.slice(1).reduce((acc, c) => `(${acc} * ${x} + ${c})
 
 function acklam(p) {
   return bind1('dax_ap', `LEAST(GREATEST(${p}, 1e-300), 1e0 - 1e-16)`, v =>
-    bindObj('dax_aq', { q: `SQRT(-2e0 * LN(CASE WHEN ${v} < 0.5e0 THEN ${v} ELSE 1e0 - ${v} END))`, c: `(${v} - 0.5e0)` }, s =>
-      bind1('dax_ar', `(${s}.c * ${s}.c)`, r => {
-        const tail = `${horner(C, `${s}.q`)} / (${horner(D, `${s}.q`)} * ${s}.q + 1e0)`;
+    bindMany(['dax_aq', 'dax_ac'], [`SQRT(-2e0 * LN(CASE WHEN ${v} < 0.5e0 THEN ${v} ELSE 1e0 - ${v} END))`, `(${v} - 0.5e0)`], ([q, c]) =>
+      bind1('dax_ar', `(${c} * ${c})`, r => {
+        const tail = `${horner(C, q)} / (${horner(D, q)} * ${q} + 1e0)`;
         return `CASE WHEN ${v} < 0.02425e0 THEN ${tail} WHEN ${v} > 0.97575e0 THEN -(${tail})
-          ELSE ${horner(A, r)} * ${s}.c / (${horner(B, r)} * ${r} + 1e0) END`;
+          ELSE ${horner(A, r)} * ${c} / (${horner(B, r)} * ${r} + 1e0) END`;
       })));
 }
 
@@ -117,10 +115,10 @@ const betaInv = (p, a, b) => {
   const sa = `GREATEST(${a}, 1e-15)`, sb = `GREATEST(${b}, 1e-15)`;
   const big = bind1('dax_bt', `SQRT(-2e0 * LN(CASE WHEN ${cp} < 0.5e0 THEN ${cp} ELSE 1e0 - ${cp} END))`, t =>
     bind1('dax_bz', `(CASE WHEN ${cp} < 0.5e0 THEN -1e0 ELSE 1e0 END * ((2.30753e0 + ${t} * 0.27061e0) / (1e0 + ${t} * (0.99229e0 + ${t} * 0.04481e0)) - ${t}))`, z =>
-      bindObj('dax_bh', { al: `((${z} * ${z} - 3e0) / 6e0)`, h: `(2e0 / (1e0 / GREATEST(2e0 * ${sa} - 1e0, 1e-15) + 1e0 / GREATEST(2e0 * ${sb} - 1e0, 1e-15)))` }, r =>
-        `(${sa} / (${sa} + ${sb} * EXP(2e0 * (${z} * SQRT(GREATEST(${r}.al + ${r}.h, 0e0)) / ${r}.h - (1e0 / GREATEST(2e0 * ${sb} - 1e0, 1e-15) - 1e0 / GREATEST(2e0 * ${sa} - 1e0, 1e-15)) * (${r}.al + 5e0 / 6e0 - 2e0 / (3e0 * ${r}.h))))))`)));
-  const small = bindObj('dax_bm', { t: `(EXP(${sa} * LN(${sa} / (${sa} + ${sb}))) / ${sa})`, u: `(EXP(${sb} * LN(${sb} / (${sa} + ${sb}))) / ${sb})` }, m =>
-    `CASE WHEN ${cp} < ${m}.t / (${m}.t + ${m}.u) THEN POWER(GREATEST(${sa} * (${m}.t + ${m}.u) * ${cp}, 1e-300), 1e0 / ${sa}) ELSE 1e0 - POWER(GREATEST(${sb} * (${m}.t + ${m}.u) * (1e0 - ${cp}), 1e-300), 1e0 / ${sb}) END`);
+      bindMany(['dax_bal', 'dax_bh'], [`((${z} * ${z} - 3e0) / 6e0)`, `(2e0 / (1e0 / GREATEST(2e0 * ${sa} - 1e0, 1e-15) + 1e0 / GREATEST(2e0 * ${sb} - 1e0, 1e-15)))`], ([al, h]) =>
+        `(${sa} / (${sa} + ${sb} * EXP(2e0 * (${z} * SQRT(GREATEST(${al} + ${h}, 0e0)) / ${h} - (1e0 / GREATEST(2e0 * ${sb} - 1e0, 1e-15) - 1e0 / GREATEST(2e0 * ${sa} - 1e0, 1e-15)) * (${al} + 5e0 / 6e0 - 2e0 / (3e0 * ${h}))))))`)));
+  const small = bindMany(['dax_bmt', 'dax_bmu'], [`(EXP(${sa} * LN(${sa} / (${sa} + ${sb}))) / ${sa})`, `(EXP(${sb} * LN(${sb} / (${sa} + ${sb}))) / ${sb})`], ([t, u]) =>
+    `CASE WHEN ${cp} < ${t} / (${t} + ${u}) THEN POWER(GREATEST(${sa} * (${t} + ${u}) * ${cp}, 1e-300), 1e0 / ${sa}) ELSE 1e0 - POWER(GREATEST(${sb} * (${t} + ${u}) * (1e0 - ${cp}), 1e-300), 1e0 / ${sb}) END`);
   const x0 = `LEAST(GREATEST(CASE WHEN ${sa} >= 1e0 AND ${sb} >= 1e0 THEN ${big} ELSE ${small} END, 1e-300), 1e0 - 1e-16)`;
   const pdf = x => `EXP((${sa} - 1e0) * LN(GREATEST(${x}, 1e-300)) + (${sb} - 1e0) * LN(GREATEST(1e0 - ${x}, 1e-300)) + ${lgamma(`(${sa} + ${sb})`)} - ${lgamma(sa)} - ${lgamma(sb)})`;
   return newton(x0, cp, x => betaCDF(sa, sb, x), pdf, 'logit');
@@ -183,6 +181,5 @@ export const POLARS_STATISTICAL = ['NORM.DIST', 'NORM.INV', 'NORM.S.DIST', 'NORM
 export function polarsStatisticalSQL(name, args) {
   const emit = Object.hasOwn(emitters, name.slice(4)) && emitters[name.slice(4)];
   if (!emit) return null;
-  const fields = Object.fromEntries(args.map((a, i) => [`a${i}`, fl(a)]));
-  return bindObj('dax_st', fields, r => emit(args.map((_, i) => `${r}.a${i}`)));
+  return bindMany(args.map((_, i) => `dax_a${i}`), args.map(fl), emit);
 }

@@ -1093,7 +1093,7 @@ export class Lowerer {
       const full = g => g.keys.length === active.length && !g.outside;
       if (supports.every(sp => sp && [...sp].every(full)) && supports.some(sp => sp.size)) {
         from = [...new Set(supports.flatMap(sp => [...sp]))];
-        if (from.length === 1) { direct = from[0]; kb.from = fusion.directFrom(direct, keyCol); }
+        if (from.length === 1 && fusion.groups.length === 1 && !kb.applies.length) { direct = from[0]; kb.from = fusion.directFrom(direct, keyCol); }
         else kb.from = own(fusion.keysOf(from));
       } else {
         const kc = this.keyCombinations(x, L, scope);

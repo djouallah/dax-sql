@@ -90,6 +90,62 @@ export class DataFusionDialect extends ArrowDialect {
     return super.standard(name, a, nodes, t, scalar);
   }
 
+  // Collapse PATH()'s 6-level doubling CTE chain (2^6 = 64 inlined table scans per read on
+  // DataFusion, which does not materialize CTEs) into a single WITH RECURSIVE CTE.
+  rewriteCtes(ctes, alias) {
+    const stepRe = /^SELECT (_c\d+) AS (_c\d+), (_c\d+) AS (_c\d+), \(COALESCE\(\((_c\d+) \|\| '\|'\), ''\) \|\| (_c\d+)\) AS (_c\d+), \(\((_c\d+) \+ CASE WHEN \(\((_c\d+) IS NOT NULL\) AND \((_c\d+) IS NULL\)\) THEN 1 ELSE 0 END\) \+ COALESCE\((_c\d+), 0\)\) AS (_c\d+) FROM \(SELECT [^)]+ FROM ([vw]\d+)\) AS \w+ LEFT JOIN \(SELECT [^)]+ FROM ([vw]\d+)\) AS \w+ ON \(_c\d+ = _c\d+\)$/;
+    const baseRe = /^SELECT (_c\d+|[^,]+) AS (_c\d+), (_c\d+|[^,]+) AS (_c\d+), [^,]+ AS (_c\d+), 0 AS (_c\d+) FROM /;
+    const byName = new Map(ctes.map((c, i) => [c.name, i]));
+    const chains = new Map(); // endIdx -> { baseIdx, members, outCols }
+    for (let i = 0; i < ctes.length; i++) {
+      const m = stepRe.exec(ctes[i].sql);
+      if (!m || m[13] !== m[14]) continue;
+      const prevIdx = byName.get(m[13]);
+      if (prevIdx == null) continue;
+      const prev = chains.get(prevIdx);
+      const outCols = [m[2], m[4], m[7], m[12]];
+      if (prev) {
+        chains.delete(prevIdx);
+        chains.set(i, { baseIdx: prev.baseIdx, members: [...prev.members, i], outCols });
+      } else if (baseRe.test(ctes[prevIdx].sql)) {
+        chains.set(i, { baseIdx: prevIdx, members: [i], outCols });
+      }
+    }
+    let changed = false;
+    const drop = new Set();
+    for (const [endIdx, ch] of chains) {
+      if (ch.members.length < 3) continue;
+      const bm = baseRe.exec(ctes[ch.baseIdx].sql);
+      if (!bm) continue;
+      const [bk, ba, bs, bbad] = [bm[2], bm[4], bm[5], bm[6]];
+      const [ok, oa, os, obad] = ch.outCols;
+      const baseName = ctes[ch.baseIdx].name;
+      const rec = alias('pr');
+      const recCte = {
+        name: `${rec}(lvl, k, a, s, bad)`,
+        sql: `SELECT 0, ${bk}, ${ba}, ${bs}, ${bbad} FROM ${baseName} UNION ALL SELECT r.lvl + 1, r.k, e.${ba}, CASE WHEN e.${bk} IS NOT NULL THEN e.${bs} || '|' || r.s ELSE r.s END, r.bad + CASE WHEN r.a IS NOT NULL AND e.${bk} IS NULL THEN 1 ELSE 0 END FROM ${rec} AS r LEFT JOIN ${baseName} AS e ON e.${bk} = r.a WHERE r.a IS NOT NULL AND r.bad = 0 AND r.lvl < 64`,
+      };
+      // Replace intermediate members with nothing, keep endIdx with the recursive output.
+      for (const idx of ch.members.slice(0, -1)) drop.add(idx);
+      ctes[endIdx] = {
+        name: ctes[endIdx].name,
+        sql: `SELECT k AS ${ok}, a AS ${oa}, s AS ${os}, bad AS ${obad} FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY k ORDER BY lvl DESC) AS _rn FROM ${rec}) AS _t WHERE _rn = 1`,
+        _insertBefore: recCte,
+      };
+      changed = true;
+    }
+    if (!changed) return false;
+    const out = [];
+    for (let i = 0; i < ctes.length; i++) {
+      if (drop.has(i)) continue;
+      if (ctes[i]._insertBefore) { out.push(ctes[i]._insertBefore); delete ctes[i]._insertBefore; }
+      out.push(ctes[i]);
+    }
+    ctes.length = 0;
+    ctes.push(...out);
+    return true;
+  }
+
   // DataFusion's physical planner rejects EXISTS inside OR (even uncorrelated): rewrite as scalar COUNT(*) > 0.
   existsSql(rel) { return `(SELECT COUNT(*) > 0 FROM (${rel}) AS _ex)`; }
   type(t) { return t === 'string' ? 'VARCHAR' : t === 'double' ? 'DOUBLE' : super.type(t); }

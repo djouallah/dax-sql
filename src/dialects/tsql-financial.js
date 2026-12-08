@@ -338,7 +338,9 @@ function cashflows(name, args) {
   }
   return bind(inputs, stages, `CASE WHEN v0 IS NOT NULL AND jb IS NOT NULL THEN CASE WHEN up = 1 THEN fin_hi${BISECT} ELSE fin_lo${BISECT} END - 1 ELSE ${failure} END`);
 }
-const BISECT = 64;
+// 36 bisection steps give 2^-36 (~1.5e-11), well past Power BI's 1e-8 stopping rule while
+// keeping Fabric's OPENJSON/CROSS APPLY chain under the 30 s timeout (adv-fn-xirr-probe-guesses).
+const BISECT = 36;
 
 function dateArg(sql, t) {
   return ['int', 'decimal', 'double'].includes(t)

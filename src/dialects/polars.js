@@ -87,7 +87,14 @@ export class PolarsDialect extends ArrowDialect {
   }
 
   // No var_pop or stddev_pop: the sample's, times (n - 1) / n (0 for one value).
+  // PRODUCT: sum log magnitudes as DECIMAL(38,15) so parallel addition order is deterministic.
   agg(fn, x, extra = {}) {
+    if (fn === 'product') {
+      const f = extra.filter ? ` FILTER (WHERE ${extra.filter})` : '';
+      const and = c => ` FILTER (WHERE ${c}${extra.filter ? ` AND ${extra.filter}` : ''})`;
+      return `CASE WHEN COUNT(${x})${f} = 0 THEN NULL WHEN COUNT(*)${and(`${x} = 0`)} > 0 THEN 0
+        ELSE CAST((1 - 2 * ((COUNT(*)${and(`${x} < 0`)}) % 2)) * exp(CAST(SUM(CAST(ln(abs(CAST(${x} AS NUMERIC))) AS DECIMAL(38,15)))${f} AS DOUBLE PRECISION)) AS DOUBLE PRECISION) END`;
+    }
     if (fn !== 'var_p' && fn !== 'stdev_p') return super.agg(fn, x, extra);
     const f = extra.filter ? ` FILTER (WHERE ${extra.filter})` : '', n = `COUNT(${x})${f}`;
     const v = `CASE WHEN ${n} = 1 THEN 0e0 ELSE var_samp(${x})${f} * (${n} - 1) / ${n} END`;
@@ -141,9 +148,9 @@ export class PolarsDialect extends ArrowDialect {
 
   // A quotient is a double, as DAX's is: Polars keeps a decimal's scale in a division by one (a
   // DECIMAL(38,10), by design: pola-rs/polars#29520), so that at scale the digits past it are
-  // lost (tpcds fuzz3-0126 at SF1: 111.77739, DuckDB 111.777384). (An average of a decimal is a
-  // double on Polars 2.2.)
-  div(a, b) { return super.div(a, `CAST(${b} AS DOUBLE PRECISION)`); }
+  // lost (tpcds fuzz3-0126 at SF1: 111.77739, DuckDB 111.777384). TRY_CAST avoids failing on
+  // untaken string branches of variant CASEs (blind20261206x47654918857-0011).
+  div(a, b) { return `(TRY_CAST(${a} AS DOUBLE PRECISION) / TRY_CAST(${b} AS DOUBLE PRECISION))`; }
   // A decimal in arithmetic whose result is a double (a fixed decimal times a double): a double, as
   // DAX computes it. Polars keeps it a decimal, exactly (85.719 * 0.25 is 21.42975, where a double's
   // 21.429749999999998 rounds to 21.4297 as a fixed decimal, as Power BI has it).

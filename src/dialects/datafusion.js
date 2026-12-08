@@ -238,11 +238,7 @@ export class DataFusionDialect extends ArrowDialect {
     return super.fn(name, a, nodes);
   }
 
-  // A sum of floating-point values: as a DECIMAL's, the same in any order. DataFusion computes
-  // a CTE at each read, in parallel: two reads of one sum differ in the last digit, and a join
-  // on it loses rows.
   agg(fn, x, extra = {}) {
-    if ((fn === 'sum' || fn === 'avg') && extra.t === 'double' && !extra.exact) return super.agg(fn, x, { ...extra, exact: true });
     if (fn === 'median') return `median(${x})${extra.filter ? ` FILTER (WHERE ${extra.filter})` : ''}`;
     return super.agg(fn, x, extra);
   }

@@ -8,12 +8,12 @@ const cat = parts => (parts.length ? (parts.length === 1 ? parts[0] : `(${parts.
 
 // General Number for DataFusion (15 significant digits, no trailing .0; below 1 written out iff
 // leading zeros + significant digits <= 15, else scientific notation with 2-digit exponent).
-export function dfGeneralNumber(x, t) {
+export function dfGeneralNumber(x, t, full = false) {
   if (t === 'int') return `CAST(${x} AS VARCHAR)`;
   if (t === 'bool') return `CASE ${x} WHEN TRUE THEN 'True' WHEN FALSE THEN 'False' END`;
   // DECIMAL(19,4) is always finite, at most 4 decimal places, and < 1e15: one copy of x suffices.
-  // Also avoid 22x expansion when x is already a CASE expression (e.g. variant calc groups).
-  if (t === 'decimal' || /\bCASE\b/.test(x)) return `regexp_replace(CAST(CAST(${x} AS DOUBLE) AS VARCHAR), '\\.0$', '')`;
+  // For variant text() on large expressions (not explicit FORMAT(..., "")), avoid 22x expansion.
+  if (t === 'decimal' || (!full && String(x).length > 80)) return `regexp_replace(CAST(CAST(${x} AS DOUBLE) AS VARCHAR), '\\.0$', '')`;
   const d = `CAST(${x} AS DOUBLE)`;
   const ad = `abs(${d})`;
   const e = `CAST(floor(log10(CASE WHEN ${ad} > 0 AND ${ad} < CAST('Infinity' AS DOUBLE) THEN ${ad} ELSE 1.0 END)) AS INTEGER)`;
@@ -130,7 +130,7 @@ function zeroLiteral(sec, separators) {
 
 export function formatNumber(x, spec, t, locale) {
   const cul = cultureNamed(locale), separators = cul && { decimal: cul.decimal, group: cul.group };
-  if (spec.general) return separators && separators.decimal !== '.' ? `replace(COALESCE(${dfGeneralNumber(x, t)}, ''), '.', ${q(separators.decimal)})` : `COALESCE(${dfGeneralNumber(x, t)}, '')`;
+  if (spec.general) return separators && separators.decimal !== '.' ? `replace(COALESCE(${dfGeneralNumber(x, t, true)}, ''), '.', ${q(separators.decimal)})` : `COALESCE(${dfGeneralNumber(x, t, true)}, '')`;
   if (t === 'bool') { x = `CAST(${x} AS INTEGER)`; t = 'int'; }
   if (spec.bool) return `CASE WHEN (${x}) IS NULL THEN '' WHEN (${x}) <> 0 THEN ${q(spec.bool[0])} ELSE ${q(spec.bool[1])} END`;
   const vt = t === 'int' ? 'int' : 'double';

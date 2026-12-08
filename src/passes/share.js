@@ -91,7 +91,7 @@ function order(defs) {
 // A node's own values as text (its kids are in its key apart).
 function own(r, S) {
   switch (r.k) {
-    case 'scan': return `${r.table.name}`;
+    case 'scan': return `${r.table.name}|${r.cols.map(c => c.lineage?.source ?? c.name).join(',')}`;
     case 'shared': return `${ids(r.def)}|${r.picks.map(c => r.def.rel.cols.indexOf(c)).join(',')}`;
     case 'join': return `${r.kind}|${r.on ? S(r.on) : ''}`;
     case 'apply': return `${r.outer ? 'outer' : 'inner'}`;

@@ -15,6 +15,7 @@ import { POLARS_STATISTICAL, polarsStatisticalSQL } from './polars-statistical.j
 import { textKey, textMinMax } from './text-key.js';
 import { financialSQL, INLINE_FINANCIAL, DATED_SIMPLE_FINANCIAL, DATAFUSION_DATES } from './duckdb-financial.js';
 import { datafusionFinancialSQL, DATAFUSION_EXTRA_FINANCIAL } from './datafusion-financial.js';
+import { formatNumber, formatDate, dfGeneralNumber } from './datafusion-format.js';
 
 const FINANCIAL = new Set([...INLINE_FINANCIAL, ...DATED_SIMPLE_FINANCIAL, ...DATAFUSION_EXTRA_FINANCIAL]);
 
@@ -31,6 +32,8 @@ export const SERIES_STEPS = 1000000;
 
 export class DataFusionDialect extends ArrowDialect {
   name = 'datafusion';
+  // Native FORMAT and parse_datetime avoid passes/text.js's cascading projection chains (exponential push_down_filter/ProjectionPushdown).
+  nativeFns = new Set(['unicode', 'exact', 'format_number', 'format_date', 'dax_format_number', 'dax_format_date', 'parse_datetime']);
   // DAX's functions the plan writes from its common operators (functions/statistical.js).
   // DAX's math functions as Polars writes them (polars-math.js), in DataFusion's operators.
   daxFns = new Set(['GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX', 'FORMAT LOCALE', 'FORMAT 37 DECIMALS', 'GCD', 'LCM', 'HASH', 'NETWORKDAYS', 'RAND', 'RANDBETWEEN', ...POLARS_MATH, ...POLARS_STATISTICAL]);
@@ -66,14 +69,7 @@ export class DataFusionDialect extends ArrowDialect {
   // DataFusion's to_char takes dates/timestamps only (no DOUBLE): General Number (15 significant
   // digits, no trailing .0, scientific notation past [-4, 14]).
   text(sql, t) {
-    if (t !== 'double' && t !== 'decimal') return super.text(sql, t);
-    const d = `CAST(${sql} AS DOUBLE)`;
-    const e = `CAST(floor(log10(CASE WHEN abs(${d}) > 0 AND abs(${d}) < CAST('Infinity' AS DOUBLE) THEN abs(${d}) ELSE 1.0 END)) AS INTEGER)`;
-    const ce = `GREATEST(LEAST(${e}, 14), -4)`;
-    const plain = `regexp_replace(CAST(round(${d}, 14 - ${ce}) AS VARCHAR), '\\.0$', '')`;
-    const mant = `regexp_replace(CAST(round(${d} / power(10.0, ${e}), 14) AS VARCHAR), '\\.0$', '')`;
-    const sci = `(${mant} || 'E' || CASE WHEN ${e} < 0 THEN '-' ELSE '+' END || lpad(CAST(abs(${e}) AS VARCHAR), 2, '0'))`;
-    return `CASE WHEN ${d} IS NULL THEN NULL WHEN ${d} = 0 THEN CASE WHEN 1.0 / ${d} < 0 THEN '-0' ELSE '0' END WHEN isnan(${d}) THEN 'NaN' WHEN abs(${d}) = CAST('Infinity' AS DOUBLE) THEN CASE WHEN ${d} < 0 THEN '-Infinity' ELSE 'Infinity' END WHEN ${e} BETWEEN -4 AND 14 THEN ${plain} ELSE ${sci} END`;
+    return t === 'double' || t === 'decimal' ? dfGeneralNumber(sql, t) : super.text(sql, t);
   }
   // Text to a number or a date: TRY_CAST, DataFusion folding a CASE's untaken branches too
   // (CAST('abc' AS DOUBLE) fails its optimizer; the plan tests the text itself).
@@ -113,6 +109,25 @@ export class DataFusionDialect extends ArrowDialect {
     return `(SELECT ${start} + ${step} * value AS v FROM generate_series(0, CAST(floor(CAST((${end}) - (${start}) AS DOUBLE) / (${step})) AS BIGINT)))`;
   }
 
+  // Text as a date and time (ISO, YYYY/M/D, M/D/YYYY, M/D/YY, Month D[,] YYYY, D[- ]Mon[- ]YYYY, Month YYYY, time-only):
+  // normalized to YYYY-MM-DD[ HH:MM:SS] and parsed via TRY_CAST so invalid dates return NULL.
+  parseDatetime(x) {
+    const t = `trim(${x})`;
+    const pad2 = s => `lpad(${s}, 2, '0')`;
+    const mon = s => `(CASE lower(left(${s}, 3)) WHEN 'jan' THEN '01' WHEN 'feb' THEN '02' WHEN 'mar' THEN '03' WHEN 'apr' THEN '04' WHEN 'may' THEN '05' WHEN 'jun' THEN '06' WHEN 'jul' THEN '07' WHEN 'aug' THEN '08' WHEN 'sep' THEN '09' WHEN 'oct' THEN '10' WHEN 'nov' THEN '11' WHEN 'dec' THEN '12' END)`;
+    const dpart = `split_part(${t}, ' ', 1)`, rest = `CASE WHEN strpos(${t}, ' ') > 0 THEN substr(${t}, strpos(${t}, ' ')) ELSE '' END`;
+    const y4 = `CASE WHEN length(split_part(${dpart}, '/', 3)) = 2 THEN CONCAT(CASE WHEN TRY_CAST(split_part(${dpart}, '/', 3) AS INTEGER) < 50 THEN '20' ELSE '19' END, split_part(${dpart}, '/', 3)) ELSE split_part(${dpart}, '/', 3) END`;
+    const mdy = `CASE WHEN regexp_like(${t}, '^[0-9]{1,2}/[0-9]{1,2}/[0-9]{2,4}($| )') THEN CONCAT(${y4}, '-', ${pad2(`split_part(${dpart}, '/', 1)`)}, '-', ${pad2(`split_part(${dpart}, '/', 2)`)}, ${rest}) END`;
+    const ymdS = `CASE WHEN regexp_like(${t}, '^[0-9]{4}/[0-9]{1,2}/[0-9]{1,2}($| )') THEN CONCAT(split_part(${dpart}, '/', 1), '-', ${pad2(`split_part(${dpart}, '/', 2)`)}, '-', ${pad2(`split_part(${dpart}, '/', 3)`)}, ${rest}) END`;
+    const iso = `CASE WHEN regexp_like(${t}, '^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}($|[ T])') THEN CONCAT(split_part(${dpart}, '-', 1), '-', ${pad2(`split_part(${dpart}, '-', 2)`)}, '-', ${pad2(`split_part(${dpart}, '-', 3)`)}, ${rest}) END`;
+    const monDY = `CASE WHEN regexp_like(${t}, '^[A-Za-z]{3,9} [0-9]{1,2},? [0-9]{4}($| )') THEN CONCAT(split_part(replace(${t}, ',', ''), ' ', 3), '-', ${mon(`split_part(${t}, ' ', 1)`)}, '-', ${pad2(`split_part(replace(${t}, ',', ''), ' ', 2)`)}) END`;
+    const dMonY = `CASE WHEN regexp_like(${t}, '^[0-9]{1,2}[- ][A-Za-z]{3,9}[- ][0-9]{4}$') THEN CONCAT(split_part(replace(${t}, '-', ' '), ' ', 3), '-', ${mon(`split_part(replace(${t}, '-', ' '), ' ', 2)`)}, '-', ${pad2(`split_part(replace(${t}, '-', ' '), ' ', 1)`)}) END`;
+    const monY = `CASE WHEN regexp_like(${t}, '^[A-Za-z]{3,9} [0-9]{4}$') THEN CONCAT(split_part(${t}, ' ', 2), '-', ${mon(`split_part(${t}, ' ', 1)`)}, '-01') END`;
+    const norm = `COALESCE(${mdy}, ${ymdS}, ${iso}, ${monDY}, ${dMonY}, ${monY}, ${t})`;
+    const withSec = `CASE WHEN regexp_like(${norm}, '^[0-9]{4}-[0-9]{2}-[0-9]{2}[ T][0-9]{1,2}:[0-9]{2}$') THEN ${norm} || ':00' ELSE ${norm} END`;
+    return `CASE WHEN regexp_like(${t}, '^[0-9]{1,2}:[0-9]{2}(:[0-9]{2})?( ?[AaPp][Mm])?$') THEN TIMESTAMP '1899-12-30' ELSE TRY_CAST(${withSec} AS TIMESTAMP) END`;
+  }
+
   networkdays(name, [x, y, z, h]) {
     const day = v => `CAST(CAST(COALESCE(${v}, DATE '1899-12-30') AS DATE) AS BIGINT)`;
     const w = z ? int(z) : '1';
@@ -130,6 +145,11 @@ export class DataFusionDialect extends ArrowDialect {
 
   fn(name, a, nodes = []) {
     const [x, y, z] = a;
+    if (name === 'format_number') return formatNumber(a[0], JSON.parse(nodes[1].v), nodes[0]?.t);
+    if (name === 'dax_format_number') return formatNumber(a[0], JSON.parse(nodes[1].v), nodes[0]?.t, nodes[2]?.v);
+    if (name === 'format_date') return formatDate(a[0], JSON.parse(nodes[1].v));
+    if (name === 'dax_format_date') return formatDate(a[0], JSON.parse(nodes[1].v), nodes[2]?.v);
+    if (name === 'parse_datetime') return this.parseDatetime(a[0]);
     if (name === 'dax_gcd' || name === 'dax_lcm') return `${name.slice(4)}(CAST(${x} AS BIGINT), CAST(${y} AS BIGINT))`;
     if (name === 'dax_rand') return 'random()';
     if (name === 'dax_randbetween') return `CAST(floor(random() * (${y} - ${x} + 1)) + ${x} AS BIGINT)`;

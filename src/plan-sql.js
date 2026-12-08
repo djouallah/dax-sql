@@ -223,6 +223,7 @@ export class PlanSql {
 
   // A relation: a SELECT of its columns.
   rel(r) {
+    while (r.k === 'project' && r.items.length === r.src.cols.length && r.items.every(i => i.expr.k === 'ref' && i.expr.col === i.col)) r = r.src;
     const guards = this.guards;
     this.guards = [];
     try { return this.relOf(r); } finally { this.guards = guards; }
@@ -231,6 +232,7 @@ export class PlanSql {
   relOf(r) {
     const cn = c => this.cn(c);
     const from = (x, p = 's') => {
+      while (x.k === 'project' && x.items.length === x.src.cols.length && x.items.every(i => i.expr.k === 'ref' && i.expr.col === i.col)) x = x.src;
       const a = this.alias(p);
       // A relation that reads an outer row (in a correlated subquery) stays where it is: a CTE
       // sees no outer row. Leaf relations (scan, values, shared) add no nesting depth, so they

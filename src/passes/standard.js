@@ -247,7 +247,8 @@ function L0(x, pred) {
     // Values of different kinds together (a number or a text): as text, as DAX writes them.
     case 'case': {
       const V = v => x.nativeVariant ? call('dax_variant', [L(v)], 'variant', v.nn) : x.t === 'variant' ? asText(L(v)) : L(v);
-      return { ...x, w: x.w.map(([c, v]) => [L(c, true), V(v)]), e: V(x.e) };
+      const C = c => { const p = L(c, true); return isNum(p.t) || p.t === 'string' ? bool(p, true) : p; };
+      return { ...x, w: x.w.map(([c, v]) => [C(c), V(v)]), e: V(x.e) };
     }
     case 'pop': return { ...x, a: x.a.map(a => L(a, pred && (x.op === 'and' || x.op === 'or'))) };
     case 'exists': return { ...x, rel: R(x.rel) };

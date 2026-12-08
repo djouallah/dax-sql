@@ -583,7 +583,7 @@ function textValue(p) {
     if (new RegExp(number).test(inner)) return lit(neg ? -Number(inner) : Number(inner), 'double');
     // Else the branch below it takes, chosen here: a date's, a time's, or DAX's error.
     const tt = p.v.replace(/^ +| +$/g, '');
-    if (/^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}$/.test(tt) || /^[0-9]{1,2}\/[0-9]{1,2}\/[0-9]{4}$/.test(tt)) return serialOf(DEF.parseDatetime(lit(tt, 'string')));
+    if (/^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}$/.test(tt) || /^[0-9]{1,2}\/[0-9]{1,2}\/[0-9]{4}$/.test(tt)) { const d = lit(tt, 'string'); return serialOf(P.defined('parse_datetime', [d], DEF.parseDatetime(d))); }
     if (!/^[0-9]{1,2}:[0-9]{2}(:[0-9]{2})? ?([AaPp][Mm])?$/.test(tt)) return error('DAX: Cannot convert value of type Text to type Number', 'double');
   }
   // Each value read more than once bound (written once, not again at each read).
@@ -605,7 +605,7 @@ function textValue(p) {
   return caseOf([
     [cond('isnull', [p]), lit(null, 'double')],
     [isNumber, caseOf([[neg, pop('neg', [n], 'double')]], n, 'double')],
-    [cond('or', [is(t, '^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}$'), is(t, '^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}$')]), serialOf(DEF.parseDatetime(t))],
+    [cond('or', [is(t, '^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}$'), is(t, '^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}$')]), serialOf(P.defined('parse_datetime', [t], DEF.parseDatetime(t)))],
     [is(t, '^[0-9]{1,2}:[0-9]{2}(:[0-9]{2})? ?([AaPp][Mm])?$'), time],
   ], error('DAX: Cannot convert value of type Text to type Number', 'double'), 'double');
 }

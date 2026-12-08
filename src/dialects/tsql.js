@@ -49,10 +49,11 @@ export class TSqlDialect extends Dialect {
   subqueryInAggregate = false;
   padSpace = s => `(${s} + '.')`;
   // Text equal: the same and as long (T-SQL's = pads the shorter with spaces: 'a ' = 'a', where
-  // Power BI's 'a ' is no 'a'); a blank unknown, as in =.
+  // Power BI's 'a ' is no 'a'); a blank unknown, as in =. Against '', DATALENGTH(x) = 0 is exact
+  // (0 bytes iff '', FALSE for spaces, NULL iff NULL) and evaluates x once instead of twice.
   // (Their characters counted, trailing spaces too: LEN of each with a character after it; a
   // constant with letters past ASCII is NVARCHAR, whose bytes are not the column's.)
-  sameText = (a, b) => `(${a} = ${b} AND LEN(${a} + '.') = LEN(${b} + '.'))`;
+  sameText = (a, b) => (b === "''" ? `(DATALENGTH(${a}) = 0)` : a === "''" ? `(DATALENGTH(${b}) = 0)` : `(${a} = ${b} AND LEN(${a} + '.') = LEN(${b} + '.'))`);
 
   // Text in Power BI's order: case aside, hyphens and apostrophes aside first (a word sort), as
   // the endpoint's Windows collation sorts it; its MIN and MAX too.

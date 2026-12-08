@@ -87,14 +87,7 @@ export class PolarsDialect extends ArrowDialect {
   }
 
   // No var_pop or stddev_pop: the sample's, times (n - 1) / n (0 for one value).
-  // PRODUCT: sum log magnitudes as DECIMAL(38,15) so parallel addition order is deterministic.
   agg(fn, x, extra = {}) {
-    if (fn === 'product') {
-      const f = extra.filter ? ` FILTER (WHERE ${extra.filter})` : '';
-      const and = c => ` FILTER (WHERE ${c}${extra.filter ? ` AND ${extra.filter}` : ''})`;
-      return `CASE WHEN COUNT(${x})${f} = 0 THEN NULL WHEN COUNT(*)${and(`${x} = 0`)} > 0 THEN 0
-        ELSE CAST((1 - 2 * ((COUNT(*)${and(`${x} < 0`)}) % 2)) * exp(CAST(SUM(CAST(ln(abs(CAST(${x} AS NUMERIC))) AS DECIMAL(38,15)))${f} AS DOUBLE PRECISION)) AS DOUBLE PRECISION) END`;
-    }
     if (fn !== 'var_p' && fn !== 'stdev_p') return super.agg(fn, x, extra);
     const f = extra.filter ? ` FILTER (WHERE ${extra.filter})` : '', n = `COUNT(${x})${f}`;
     const v = `CASE WHEN ${n} = 1 THEN 0e0 ELSE var_samp(${x})${f} * (${n} - 1) / ${n} END`;

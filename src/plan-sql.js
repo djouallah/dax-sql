@@ -340,7 +340,8 @@ export class PlanSql {
           r.items.forEach(i => find(i.expr));
           if (calls.length) {
             const rid = this.alias('_rid'), sName = this.alias('w'), sAlias = this.alias('s');
-            this.ctes.push({ name: sName, sql: `SELECT *, ROW_NUMBER() OVER () AS ${rid} FROM ${read(r.src)}` });
+            const ord = r.src.cols.length ? `ORDER BY ${r.src.cols.map(c => `${cn(c)} ASC NULLS FIRST`).join(', ')}` : '';
+            this.ctes.push({ name: sName, sql: `SELECT *, ROW_NUMBER() OVER (${ord}) AS ${rid} FROM ${read(r.src)}` });
             const prev = this.liftedCalls;
             this.liftedCalls = new Map(prev);
             const joins = [];

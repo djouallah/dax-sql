@@ -17,7 +17,7 @@ import { financialSQL, INLINE_FINANCIAL, DATED_SIMPLE_FINANCIAL, DATAFUSION_DATE
 import { datafusionFinancialSQL, DATAFUSION_EXTRA_FINANCIAL } from './datafusion-financial.js';
 import { formatNumber, formatDate, dfGeneralNumber } from './datafusion-format.js';
 
-const FINANCIAL = new Set([...INLINE_FINANCIAL, ...DATED_SIMPLE_FINANCIAL, ...DATAFUSION_EXTRA_FINANCIAL, 'XNPV']);
+const FINANCIAL = new Set([...INLINE_FINANCIAL, ...DATED_SIMPLE_FINANCIAL, ...DATAFUSION_EXTRA_FINANCIAL, 'XNPV', 'XIRR']);
 
 const UNITS = { day: 'DAY', week: 'WEEK', month: 'MONTH', quarter: 'QUARTER', year: 'YEAR', hour: 'HOUR', minute: 'MINUTE', second: 'SECOND' };
 const unit = u => UNITS[String(u).replace(/'/g, '').toLowerCase()] ?? String(u).replace(/'/g, '').toUpperCase();
@@ -39,12 +39,29 @@ export class DataFusionDialect extends ArrowDialect {
   daxFns = new Set(['GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX', 'FORMAT LOCALE', 'FORMAT 37 DECIMALS', 'GCD', 'LCM', 'HASH', 'NETWORKDAYS', 'RAND', 'RANDBETWEEN', ...POLARS_MATH, ...POLARS_STATISTICAL]);
   // The financial functions of closed forms (duckdb-financial.js, inlined).
   financialFns = FINANCIAL;
-  liftCalls = new Set(['dax_xnpv']);
-  liftCall(name, [flows, rate], src, rid, alias, addCte) {
+  liftCalls = new Set(['dax_xnpv', 'dax_xirr']);
+  liftCall(name, [flows, rate, alt], src, rid, alias, addCte) {
     const f0 = alias('x'), f1 = alias('x'), res = alias('x');
-    addCte({ name: f0, sql: `SELECT ${rid}, rr, TRY_CAST(NULLIF(split_part(f, '|', 1), '') AS DOUBLE) AS amount, TRY_CAST(NULLIF(split_part(f, '|', 2), '') AS DATE) AS dt FROM (SELECT ${rid}, CAST(${rate} AS DOUBLE) AS rr, UNNEST(string_to_array(${flows}, ',')) AS f FROM ${src}) AS u` });
-    addCte({ name: f1, sql: `SELECT *, MIN(dt) OVER (PARTITION BY ${rid}) AS first_dt FROM ${f0} WHERE amount IS NOT NULL AND dt IS NOT NULL` });
-    addCte({ name: res, sql: `SELECT ${rid}, CASE WHEN MAX(rr) > -1.0 THEN SUM(amount / pow(1.0 + rr, CAST(CAST(dt AS BIGINT) - CAST(first_dt AS BIGINT) AS DOUBLE) / 365.0)) ELSE 'NaN'::DOUBLE END AS val FROM ${f1} GROUP BY ${rid}` });
+    if (name === 'dax_xnpv') {
+      addCte({ name: f0, sql: `SELECT ${rid}, rr, TRY_CAST(NULLIF(split_part(f, '|', 1), '') AS DOUBLE) AS amount, TRY_CAST(NULLIF(split_part(f, '|', 2), '') AS DATE) AS dt FROM (SELECT ${rid}, CAST(${rate} AS DOUBLE) AS rr, UNNEST(string_to_array(${flows}, ',')) AS f FROM ${src}) AS u` });
+      addCte({ name: f1, sql: `SELECT *, MIN(dt) OVER (PARTITION BY ${rid}) AS first_dt FROM ${f0} WHERE amount IS NOT NULL AND dt IS NOT NULL` });
+      addCte({ name: res, sql: `SELECT ${rid}, CASE WHEN MAX(rr) > -1.0 THEN SUM(amount / pow(1.0 + rr, CAST(CAST(dt AS BIGINT) - CAST(first_dt AS BIGINT) AS DOUBLE) / 365.0)) ELSE 'NaN'::DOUBLE END AS val FROM ${f1} GROUP BY ${rid}` });
+      return { cte: res, col: 'val', recursive: false };
+    }
+    // XIRR: bracket on v = 1 + rate by doubling/halving from v0 = 1 + guess, refine with
+    // 3 x 256-way dyadic steps (24 bits) + 1 Newton step (~48 bits, < 1e-13).
+    const s0 = alias('x'), fl = alias('x'), fjb = alias('x'), b0 = alias('x'), b1 = alias('x'), b2 = alias('x'), b3 = alias('x'), b4 = alias('x');
+    const fail = alt === undefined ? "'NaN'::DOUBLE" : `CAST(${alt} AS DOUBLE)`;
+    addCte({ name: s0, sql: `SELECT ${rid}, CAST(${rate} AS DOUBLE) AS rr, ${fail} AS fail, ${flows} AS flows FROM ${src}` });
+    addCte({ name: f0, sql: `SELECT ${rid}, rr, TRY_CAST(NULLIF(split_part(f, '|', 1), '') AS DOUBLE) AS amount, TRY_CAST(NULLIF(split_part(f, '|', 2), '') AS DATE) AS dt FROM (SELECT ${rid}, rr, UNNEST(string_to_array(flows, ',')) AS f FROM ${s0} WHERE flows IS NOT NULL) AS u` });
+    addCte({ name: fl, sql: `SELECT ${rid}, rr, amount, CAST(CAST(dt AS BIGINT) - CAST(MIN(dt) OVER (PARTITION BY ${rid}) AS BIGINT) AS DOUBLE) / 365.0 AS yrs FROM ${f0} WHERE amount IS NOT NULL AND dt IS NOT NULL` });
+    addCte({ name: f1, sql: `SELECT ${rid}, 1.0 + MAX(rr) AS v0, SUM(amount * pow(1.0 + rr, -yrs)) >= 0.0 AS up FROM ${fl} GROUP BY ${rid} HAVING MAX(rr) > -1.0 AND MIN(amount) < 0.0 AND MAX(amount) > 0.0` });
+    addCte({ name: fjb, sql: `SELECT ${rid}, MIN(j) AS jb FROM (SELECT a.${rid}, gs.j, a.up, SUM(b.amount * pow(CASE WHEN a.up THEN a.v0 * pow(2.0, gs.j) ELSE a.v0 / pow(2.0, gs.j) END, -b.yrs)) AS fv FROM ${f1} AS a JOIN ${fl} AS b ON a.${rid} = b.${rid} CROSS JOIN generate_series(1, 63) AS gs(j) GROUP BY a.${rid}, gs.j, a.up) AS s WHERE (up AND fv < 0.0) OR (NOT up AND fv >= 0.0) GROUP BY ${rid}` });
+    addCte({ name: b0, sql: `SELECT a.${rid}, CASE WHEN a.up THEN a.v0 * pow(2.0, b.jb - 1) ELSE a.v0 / pow(2.0, b.jb) END AS lo, CASE WHEN a.up THEN a.v0 * pow(2.0, b.jb) ELSE a.v0 / pow(2.0, b.jb - 1) END AS hi FROM ${f1} AS a JOIN ${fjb} AS b ON a.${rid} = b.${rid}` });
+    const step = (prev, next) => addCte({ name: next, sql: `SELECT ${rid}, MAX(lo) + COALESCE(MAX(CASE WHEN fv >= 0.0 THEN k END), 0) * (MAX(hi) - MAX(lo)) / 256.0 AS lo, MAX(lo) + (COALESCE(MAX(CASE WHEN fv >= 0.0 THEN k END), 0) + 1) * (MAX(hi) - MAX(lo)) / 256.0 AS hi FROM (SELECT a.${rid}, a.lo, a.hi, gs.k, SUM(b.amount * pow(a.lo + gs.k * (a.hi - a.lo) / 256.0, -b.yrs)) AS fv FROM ${prev} AS a JOIN ${fl} AS b ON a.${rid} = b.${rid} CROSS JOIN generate_series(1, 255) AS gs(k) GROUP BY a.${rid}, a.lo, a.hi, gs.k) AS s GROUP BY ${rid}` });
+    step(b0, b1); step(b1, b2); step(b2, b3);
+    addCte({ name: b4, sql: `SELECT ${rid}, CASE WHEN m - fv / NULLIF(dfv, 0.0) BETWEEN lo AND hi THEN m - fv / NULLIF(dfv, 0.0) ELSE m END AS v FROM (SELECT a.${rid}, MAX(a.lo) AS lo, MAX(a.hi) AS hi, (MAX(a.lo) + MAX(a.hi)) / 2.0 AS m, SUM(b.amount * pow((a.lo + a.hi) / 2.0, -b.yrs)) AS fv, SUM(-b.yrs * b.amount * pow((a.lo + a.hi) / 2.0, -b.yrs - 1.0)) AS dfv FROM ${b3} AS a JOIN ${fl} AS b ON a.${rid} = b.${rid} GROUP BY a.${rid}) AS s` });
+    addCte({ name: res, sql: `SELECT a.${rid}, COALESCE(b.v - 1.0, a.fail) AS val FROM ${s0} AS a LEFT JOIN ${b4} AS b ON a.${rid} = b.${rid}` });
     return { cte: res, col: 'val', recursive: false };
   }
   // One order of the ordered aggregates in a SELECT (plan-sql: aggregate): DataFusion refuses

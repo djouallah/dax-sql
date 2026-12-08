@@ -57,6 +57,8 @@ export class DataFusionDialect extends ArrowDialect {
     return super.standard(name, a, nodes, t, scalar);
   }
 
+  // DataFusion's physical planner rejects EXISTS inside OR (even uncorrelated): rewrite as scalar COUNT(*) > 0.
+  existsSql(rel) { return `(SELECT COUNT(*) > 0 FROM (${rel}) AS _ex)`; }
   type(t) { return t === 'string' ? 'VARCHAR' : t === 'double' ? 'DOUBLE' : super.type(t); }
   // DataFusion coerces DECIMAL compared/combined with DOUBLE to DECIMAL, losing precision (8.14 != 8.14e0).
   operand(sql, from, to) { return from === 'decimal' && to === 'double' ? `CAST(${sql} AS DOUBLE)` : sql; }

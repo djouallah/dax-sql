@@ -39,12 +39,12 @@ export const POLARS_DATES = {
   // (No array_min, pola-rs/polars#31416: array_lower is the least element. An empty list's sum is 0.)
   map: (l, f, sep = ' ') => `array_transform(${l},${sep}lambda ${f})`, filter: (l, f) => `array_filter(${l}, lambda ${f})`,
   sum: (l, f) => `array_sum(array_transform(${l}, lambda ${f}))`, min: (l, f) => `array_lower(array_transform(${l}, lambda ${f}))`,
-  len: l => `cardinality(${l})`, pair: (a, b) => `{'a': ${a}, 'b': ${b}}`,
+  len: l => `cardinality(${l})`, pair: (a, b) => `{'a': ${a}, 'b': ${b}}`, idx: (a, i) => `array_get(${a}, ${i})`,
   // (A cash flow as `amount|date`, its double's text exact: Polars SQL reads no JSON.)
   flow: (amount, dt) => `(COALESCE(CAST(CAST(${amount} AS DOUBLE) AS TEXT), '') || '|' || COALESCE(CAST(${dt} AS TEXT), ''))`,
   flows: f => `array_transform(string_to_array(${f}, ','), lambda f: {'amount': CAST(NULLIF(split_part(f, '|', 1), '') AS DOUBLE), 'dt': CAST(NULLIF(split_part(f, '|', 2), '') AS DATE)})`,
   // (A whole number over 365.0 is a DECIMAL of 6 places there, 152 / 365.0 = 0.416438: pola-rs/polars#31418.)
-  year365: 'CAST(365 AS DOUBLE)',
+  year365: 'CAST(365 AS DOUBLE)', noLateral: true,
 };
 export const DATAFUSION_DATES = {
   sub: (a, b) => `(CAST(${a} AS BIGINT)-CAST(${b} AS BIGINT))`, year: "INTERVAL '1 year'",
@@ -56,18 +56,64 @@ export const DATAFUSION_DATES = {
   yearOf: d => `date_part('year',${d})`, monthOf: d => `date_part('month',${d})`,
   dayOf: d => `date_part('day',${d})`,
   lastDay: d => `CAST(date_trunc('month',${d})+INTERVAL '1 month'-INTERVAL '1 day' AS DATE)`,
+  idx: (a, i) => `array_element(${a}, ${i})`,
   dateError: (name, valid) => `CAST(CAST(CASE WHEN NOT (${valid}) THEN '${name}: invalid financial arguments' END AS INTEGER) AS DATE)`,
-  year365: 'CAST(365 AS DOUBLE)',
+  year365: 'CAST(365 AS DOUBLE)', noLateral: true,
 };
 let D = DUCK_DATES;
 
 // Each stage can refer to the columns named by its predecessor. In particular, expensive
 // input expressions (and expressions reading an outer row) appear only once.
 function bind(inputs, stages, body, inline = false) {
-  if (inline) return inlined(inputs, stages, body);
+  if (inline) {
+    if (body && typeof body === 'object' && body.recursive) return stagedRecursive(inputs, stages, body);
+    return inlined(inputs, stages, body);
+  }
   let from = `(SELECT ${inputs.join(', ')}) AS fin_input`;
   for (const [i, stage] of stages.entries()) from += ` CROSS JOIN LATERAL (SELECT ${stage}) AS fin_s${i}`;
   return `(SELECT ${body} FROM ${from})`;
+}
+
+// Uncorrelated CTE staging with a recursive solver CTE (Polars, DataFusion: no LATERAL).
+function stagedRecursive(inputs, stages, { name, valid, guess, value, derivative, floor, failure, result = 'z', wrap = e => e }) {
+  const ctes = [`fin_in AS (SELECT ${inputs.join(', ')})`];
+  let prev = 'fin_in';
+  for (const [i, s] of stages.entries()) { ctes.push(`fin_s${i} AS (SELECT *, ${s} FROM ${prev})`); prev = `fin_s${i}`; }
+  const step = `(z-(${value})/nullif(${derivative},0e0))`;
+  const fin = '(z IS NOT NULL AND abs(z) < 1e308)';
+  ctes.push(`fin_root(i, z, delta) AS (
+    SELECT CAST(0 AS BIGINT), CAST(CASE WHEN ${valid} THEN ${guess} END AS DOUBLE), CAST(1e308 AS DOUBLE) FROM ${prev}
+    UNION ALL SELECT i+1, CASE WHEN ${step} <= ${floor} THEN (z+(${floor}))/2e0 ELSE ${step} END,
+      CASE WHEN ${step} <= ${floor} THEN CAST(1e308 AS DOUBLE) ELSE abs(${step}-z) END
+    FROM fin_root, ${prev} WHERE i<100 AND delta>1e-12*(1+abs(z)) AND ${fin})`);
+  const ans = `CASE WHEN fin_a.delta<=1e-12*(1+abs(fin_a.z)) AND (fin_a.z IS NOT NULL AND abs(fin_a.z) < 1e308) THEN ${result.replace(/\bz\b/g, 'fin_a.z')} ELSE ${failure} END`;
+  return `(WITH RECURSIVE ${ctes.join(', ')} SELECT ${checked(name, valid, wrap(ans))} FROM ${prev} CROSS JOIN (SELECT z, delta FROM fin_root ORDER BY i DESC LIMIT 1) AS fin_a)`;
+}
+
+// AMORDEGRC with no LATERAL (Polars, DataFusion): compute the depreciation schedule [dep_0..dep_{h+1}]
+// in an uncorrelated WITH RECURSIVE + array_agg, then index by trunc(per) + 1 (per may be a column).
+function amordegrcNoLateral(args, nodes) {
+  const ids = financialArgs.AMORDEGRC.split(' ').map(s => s.split('=')[0]);
+  const perSql = `CAST(${args[4]} AS DOUBLE)`;
+  const nonPer = args.map((sql, i) => (i === 4 ? null : `${financialDates.has(ids[i]) ? dateArg(sql, nodes[i]?.t) : `CAST(${sql} AS DOUBLE)`} AS ${ids[i]}`)).filter(Boolean);
+  const validBase = 'basis IN (0,1,3,4) AND rate>0 AND cost>=0 AND salvage>=0 AND fper>=bought AND 1/rate>2';
+  const r0 = x => `floor((${x}) + 0.5e0)`;
+  const ctes = [
+    `fin_in AS (SELECT ${nonPer.join(', ')})`,
+    `fin_s0 AS (SELECT *, ${yearFraction('bought', 'fper')} AS yf, rate*CASE WHEN 1/rate<=4 THEN 1.5e0 WHEN 1/rate<=6 THEN 2e0 ELSE 2.5e0 END AS rr, CAST(ceil(1/rate-1e-9)-2 AS BIGINT) AS h FROM fin_in)`,
+    `fin_s1 AS (SELECT *, ${r0('yf*rr*cost')} AS first_dep FROM fin_s0)`,
+    `fin_amor(n, book, dep, half) AS (
+      SELECT CAST(0 AS BIGINT), CAST(cost-first_dep AS DOUBLE), CAST(first_dep AS DOUBLE), CAST(NULL AS DOUBLE) FROM fin_s1
+      UNION ALL SELECT n+1,
+        book - CASE WHEN book<salvage THEN 0e0 WHEN n+1=h THEN ${r0('book*0.5e0')} WHEN n+1=h+1 THEN half ELSE ${r0('rr*book')} END,
+        CASE WHEN book<salvage THEN 0e0 WHEN n+1=h THEN ${r0('book*0.5e0')} WHEN n+1=h+1 THEN half ELSE ${r0('rr*book')} END,
+        CASE WHEN n+1=h THEN ${r0('book*0.5e0')} ELSE half END
+      FROM fin_amor, fin_s1 WHERE n < GREATEST(h+1, 0) AND ${validBase} AND n < 100)`,
+  ];
+  const arr = `(WITH RECURSIVE ${ctes.join(', ')} SELECT array_agg(dep ORDER BY n) FROM fin_amor)`;
+  const hExpr = `(WITH ${ctes.slice(0, 2).join(', ')} SELECT CASE WHEN ${validBase} THEN h ELSE CAST(-2 AS BIGINT) END FROM fin_s0)`;
+  const p = `CAST(trunc(${perSql}) AS BIGINT)`;
+  return `(CASE WHEN (${perSql}) < 0 OR (${hExpr}) < -1 THEN ${NAN} WHEN ${p} > (${hExpr}) + 1 THEN 0e0 ELSE ${D.idx(arr, `${p} + 1`)} END)`;
 }
 
 // An engine with no LATERAL (Polars, DataFusion): each name written where it is read, its
@@ -99,11 +145,11 @@ function inlined(inputs, stages, body) {
   for (const s of [...inputs, ...stages]) put(s);
   return `(${expand(body)})`;
 }
-// The functions of no recursion and no list lambdas whose dates DataFusion computes too (DATAFUSION_DATES).
+// The functions of no list lambdas whose dates DataFusion computes too (DATAFUSION_DATES).
 export const DATED_SIMPLE_FINANCIAL = new Set(['DISC', 'INTRATE', 'RECEIVED', 'PRICEDISC', 'YIELDDISC', 'TBILLPRICE', 'TBILLYIELD', 'TBILLEQ',
-  'ACCRINTM', 'COUPDAYS', 'COUPDAYSNC', 'COUPNCD', 'COUPPCD', 'COUPNUM', 'AMORLINC', 'PRICEMAT', 'YIELDMAT']);
-// The functions of no recursion whose dates and lists Polars computes too (POLARS_DATES).
-export const DATED_FINANCIAL = new Set([...DATED_SIMPLE_FINANCIAL, 'COUPDAYBS',
+  'ACCRINTM', 'COUPDAYS', 'COUPDAYSNC', 'COUPNCD', 'COUPPCD', 'COUPNUM', 'AMORLINC', 'AMORDEGRC', 'PRICEMAT', 'YIELDMAT', 'RATE']);
+// The functions whose dates, lists, or uncorrelated solvers Polars computes too (POLARS_DATES).
+export const DATED_FINANCIAL = new Set([...DATED_SIMPLE_FINANCIAL, 'COUPDAYBS', 'YIELD', 'ODDFYIELD',
   'VDB', 'PRICE', 'DURATION', 'MDURATION', 'ACCRINT', 'ODDFPRICE', 'ODDLPRICE', 'ODDLYIELD', 'XNPV']);
 export const INLINE_FINANCIAL = new Set(['PMT', 'PV', 'FV', 'IPMT', 'PPMT', 'CUMIPMT', 'CUMPRINC', 'NPER', 'ISPMT', 'EFFECT', 'NOMINAL', 'RRI', 'PDURATION',
   'SLN', 'SYD', 'DB', 'DDB', 'DOLLARDE', 'DOLLARFR']);
@@ -158,8 +204,10 @@ function loan(name, stage, inline = false) {
       const ann = annuity('z', 'n'), gr = 'pow(1+z,n)', dg = 'n*pow(1+z,n-1)';
       const da = `(CASE WHEN abs(z)*greatest(1,n)<1e-5 THEN n*(n-1)/2*(1+2*(n-2)*z/3)
         ELSE (${dg}*z-(${gr}-1))/(z*z) END)`;
-      return ck(`n>0 AND guess > -1 AND ${due}`, solve('guess', `pv*${gr}+pay*(1+z*due)*${ann}+fv`,
-        `pv*${dg}+pay*(due*${ann}+(1+z*due)*${da})`, '-1', NAN));
+      const valid = `n>0 AND guess > -1 AND ${due}`;
+      const val = `pv*${gr}+pay*(1+z*due)*${ann}+fv`, drv = `pv*${dg}+pay*(due*${ann}+(1+z*due)*${da})`;
+      if (inline) return { recursive: true, name, valid, guess: 'guess', value: val, derivative: drv, floor: '-1', failure: NAN };
+      return ck(valid, solve('guess', val, drv, '-1', NAN));
     }
     case 'ISPMT': return ck('n<>0', '-pv*r*(1-per/n)');
     case 'EFFECT': return ck('r>0 AND trunc(n)>=1', 'pow(1+r/trunc(n),trunc(n))-1');
@@ -272,6 +320,9 @@ function bonds(name, stage) {
   if (name === 'PRICE') return ck(`(CASE WHEN nc=1 THEN (redeem+cp)/(1+w*yld/freq)
     ELSE ${pv('yld')} END)-cp*elapsed/period_days`, 'coupon>=0 AND yld>=0 AND redeem>0');
   stage('price+cp*elapsed/period_days AS dirty');
+  if (D.noLateral) return { recursive: true, name, valid: `${valid} AND coupon>=0 AND price>0 AND redeem>0`, guess: '0.05e0',
+    value: `${pv('z')}-dirty`, derivative: sum(list, `-(k+w)*${discounted('z')}/(freq+z)`), floor: '-freq', failure: NAN,
+    wrap: ans => `CASE WHEN nc=1 THEN ((redeem+cp)/dirty-1)*freq/w ELSE ${ans} END` };
   return ck(`CASE WHEN nc=1 THEN ((redeem+cp)/dirty-1)*freq/w ELSE
     ${solve('0.05', `${pv('z')}-dirty`, sum(list, `-(k+w)*${discounted('z')}/(freq+z)`), '-freq', NAN)} END`,
   'coupon>=0 AND price>0 AND redeem>0');
@@ -368,6 +419,8 @@ function interestAndOdd(name, stage) {
       const valid = `${validBond} AND mat>fcoup AND fcoup>dt AND dt>issue AND rate>=0 AND redeem>0`;
       if (name === 'ODDFPRICE') return checked(name, `${valid} AND yld>=0`, price('yld'));
       const h = '1e-7';
+      if (D.noLateral) return { recursive: true, name, valid: `${valid} AND price>0`, guess: '0.1e0',
+        value: `${price('z')}-price`, derivative: `(${price(`(z+${h})`)}-${price('z')})/${h}`, floor: '-freq', failure: NAN };
       return checked(name, `${valid} AND price>0`, solve('0.1', `${price('z')}-price`,
         `(${price(`(z+${h})`)}-${price('z')})/${h}`, '-freq', NAN));
     }
@@ -440,6 +493,7 @@ function financial(fn, args, nodes, o) {
   const name = fn.slice(4).toUpperCase(), spec = financialArgs[name];
   if (!spec || (o.inline && !(o.fns ?? INLINE_FINANCIAL).has(name))) return;
   if (name === 'XNPV' || name === 'XIRR') return cashflows(name, args, o.inline);
+  if (name === 'AMORDEGRC' && o.inline) return amordegrcNoLateral(args, nodes);
   const ids = spec.split(' ').map(s => s.split('=')[0]);
   const inputs = args.map((sql, i) => `${financialDates.has(ids[i]) ? dateArg(sql, nodes[i]?.t) : `CAST(${sql} AS DOUBLE)`} AS ${ids[i]}`);
   const stages = [], stage = s => stages.push(s);

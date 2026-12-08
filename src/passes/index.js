@@ -13,6 +13,6 @@ import { renames } from './renames.js';
 import { prune } from './prune.js';
 import { pipe } from '../check.js';
 
-export const PASSES = [ownRows, decorrelate, fuse, joins, standard, outer, exact, share, inline, renames, prune];
+export const PASSES = [ownRows, decorrelate, fuse, joins, standard, outer, share, inline, renames, prune, exact];
 
 export const optimize = pipe(PASSES.map(pass => [pass.name, pass]));

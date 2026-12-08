@@ -33,7 +33,8 @@ export function exact(root) {
   index(root.src);
 
   // The floating-point sums a value reads, through the columns it reads.
-  const sums = (x, out = new Set(), at = new Set()) => {
+  // deep: also walk into an aggregate's argument (inner pre-aggregated sums from belowJoins/rollUp).
+  const sums = (x, deep = false, out = new Set(), at = new Set()) => {
     for (const c of refs(x)) {
       const stack = [c];
       while (stack.length) {
@@ -44,7 +45,7 @@ export function exact(root) {
         if (!m) continue;
         if (m.agg) {
           if (FLOAT.has(m.agg.fn) && (m.agg.extra?.t ?? col.t) === 'double') out.add(m.agg);
-          if (m.agg.arg) stack.push(...refs(m.agg.arg));
+          if (deep && m.agg.arg) stack.push(...refs(m.agg.arg));
         } else stack.push(...m.reads);
       }
     }
@@ -52,7 +53,7 @@ export function exact(root) {
   };
   const mark = x => walk(x, y => {
     if ((y.k !== 'pop' && y.k !== 'op') || !COMPARE.has(y.op) || y.a.length !== 2) return;
-    const a = sums(y.a[0]), b = sums(y.a[1]);
+    const a = sums(y.a[0], true), b = sums(y.a[1], true);
     if (!a.size || !b.size) return;
     for (const g of [...a, ...b]) g.extra = { ...g.extra, exact: true };
   });

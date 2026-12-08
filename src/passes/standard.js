@@ -586,28 +586,29 @@ function textValue(p) {
     if (/^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}$/.test(tt) || /^[0-9]{1,2}\/[0-9]{1,2}\/[0-9]{4}$/.test(tt)) { const d = lit(tt, 'string'); return serialOf(P.defined('parse_datetime', [d], DEF.parseDatetime(d))); }
     if (!/^[0-9]{1,2}:[0-9]{2}(:[0-9]{2})? ?([AaPp][Mm])?$/.test(tt)) return error('DAX: Cannot convert value of type Text to type Number', 'double');
   }
-  // Each value read more than once bound (written once, not again at each read).
-  const t = bind(call('trim', [p], 'string'), 'vt');
-  // x matches re whole: replaced by a character no text holds, it is that character alone.
-  const is = (x, re) => cond('eq', [call('regexp_replace', [x, S(re), S('')], 'string'), S('')]);
-  const grab = (re, k = '\\1') => call('regexp_replace', [t, S(re), S(k)], 'string');
-  const s1 = bind(call('replace', [call('replace', [t, S(','), S('')], 'string'), S('$'), S('')], 'string'), 'vs');
-  const neg = bind(is(s1, '^\\(.*\\)$'), 'vneg');
-  const inner = bind(caseOf([[neg, call('substring', [s1, int(2), pop('sub', [call('length', [s1], 'int'), int(2)], 'int')], 'string')]], s1, 'string'), 'vin');
-  const isNumber = bind(is(inner, number), 'visn');
-  // (Cast only what is a number: an engine may compute a branch's constant it does not take.)
-  const n = bind(cast(caseOf([[isNumber, inner]], lit(null, 'string'), 'string'), 'double'), 'vn');
-  const h = cast(grab('^([0-9]+):[\\s\\S]*$'), 'int'), m = cast(grab('^[0-9]+:([0-9]+)[\\s\\S]*$'), 'int');
-  const sec = caseOf([[is(t, '^[0-9]+:[0-9]+:[0-9]+[\\s\\S]*$'), cast(grab('^[0-9]+:[0-9]+:([0-9]+)[\\s\\S]*$'), 'int')]], int(0), 'int');
-  const pm = is(t, '^[\\s\\S]*[Pp][Mm]$'), am = is(t, '^[\\s\\S]*[Aa][Mm]$');
-  const hour = caseOf([[cond('and', [pm, cond('lt', [h, int(12)])]), pop('add', [h, int(12)], 'int')], [cond('and', [am, cond('eq', [h, int(12)])]), int(0)]], h, 'int');
-  const time = pop('div', [pop('add', [pop('add', [pop('mul', [hour, int(3600)], 'int'), pop('mul', [m, int(60)], 'int')], 'int'), sec], 'int'), lit(86400, 'double')], 'double');
-  return caseOf([
-    [cond('isnull', [p]), lit(null, 'double')],
-    [isNumber, caseOf([[neg, pop('neg', [n], 'double')]], n, 'double')],
-    [cond('or', [is(t, '^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}$'), is(t, '^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}$')]), serialOf(P.defined('parse_datetime', [t], DEF.parseDatetime(t)))],
-    [is(t, '^[0-9]{1,2}:[0-9]{2}(:[0-9]{2})? ?([AaPp][Mm])?$'), time],
-  ], error('DAX: Cannot convert value of type Text to type Number', 'double'), 'double');
+  const raw = bind(p, 'vraw');
+  const parsed = bind(P.defined('parse_number', [raw], (() => {
+    const t = bind(call('trim', [raw], 'string'), 'vt');
+    const is = (x, re) => cond('eq', [call('regexp_replace', [x, S(re), S('')], 'string'), S('')]);
+    const grab = (re, k = '\\1') => call('regexp_replace', [t, S(re), S(k)], 'string');
+    const s1 = bind(call('replace', [call('replace', [t, S(','), S('')], 'string'), S('$'), S('')], 'string'), 'vs');
+    const neg = bind(is(s1, '^\\(.*\\)$'), 'vneg');
+    const inner = bind(caseOf([[neg, call('substring', [s1, int(2), pop('sub', [call('length', [s1], 'int'), int(2)], 'int')], 'string')]], s1, 'string'), 'vin');
+    const isNumber = bind(is(inner, number), 'visn');
+    const n = bind(cast(caseOf([[isNumber, inner]], lit(null, 'string'), 'string'), 'double'), 'vn');
+    const h = cast(grab('^([0-9]+):[\\s\\S]*$'), 'int'), m = cast(grab('^[0-9]+:([0-9]+)[\\s\\S]*$'), 'int');
+    const sec = caseOf([[is(t, '^[0-9]+:[0-9]+:[0-9]+[\\s\\S]*$'), cast(grab('^[0-9]+:[0-9]+:([0-9]+)[\\s\\S]*$'), 'int')]], int(0), 'int');
+    const pm = is(t, '^[\\s\\S]*[Pp][Mm]$'), am = is(t, '^[\\s\\S]*[Aa][Mm]$');
+    const hour = caseOf([[cond('and', [pm, cond('lt', [h, int(12)])]), pop('add', [h, int(12)], 'int')], [cond('and', [am, cond('eq', [h, int(12)])]), int(0)]], h, 'int');
+    const time = pop('div', [pop('add', [pop('add', [pop('mul', [hour, int(3600)], 'int'), pop('mul', [m, int(60)], 'int')], 'int'), sec], 'int'), lit(86400, 'double')], 'double');
+    return caseOf([
+      [cond('isnull', [raw]), lit(null, 'double')],
+      [isNumber, caseOf([[neg, pop('neg', [n], 'double')]], n, 'double')],
+      [cond('or', [is(t, '^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}$'), is(t, '^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}$')]), serialOf(P.defined('parse_datetime', [t], DEF.parseDatetime(t)))],
+      [is(t, '^[0-9]{1,2}:[0-9]{2}(:[0-9]{2})? ?([AaPp][Mm])?$'), time],
+    ], lit(null, 'double'), 'double');
+  })()), 'vp');
+  return caseOf([[cond('and', [cond('notnull', [raw]), cond('isnull', [parsed])]), error('DAX: Cannot convert value of type Text to type Number', 'double')]], parsed, 'double');
 }
 
 // Text as a date and time: an ISO constant (YYYY-MM-DD) a cast, or DAX's error where it is no

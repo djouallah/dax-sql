@@ -32,8 +32,8 @@ export const SERIES_STEPS = 1000000;
 
 export class DataFusionDialect extends ArrowDialect {
   name = 'datafusion';
-  // Native FORMAT, general_number, and parse_datetime avoid passes/text.js's cascading projection chains.
-  nativeFns = new Set(['unicode', 'exact', 'format_number', 'format_date', 'dax_format_number', 'dax_format_date', 'general_number', 'parse_datetime']);
+  // Native FORMAT, general_number, parse_number, and parse_datetime avoid passes/text.js's cascading projection chains.
+  nativeFns = new Set(['unicode', 'exact', 'format_number', 'format_date', 'dax_format_number', 'dax_format_date', 'general_number', 'parse_number', 'parse_datetime']);
   // DAX's functions the plan writes from its common operators (functions/statistical.js).
   // DAX's math functions as Polars writes them (polars-math.js), in DataFusion's operators.
   daxFns = new Set(['GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX', 'FORMAT LOCALE', 'FORMAT 37 DECIMALS', 'GCD', 'LCM', 'HASH', 'NETWORKDAYS', 'RAND', 'RANDBETWEEN', ...POLARS_MATH, ...POLARS_STATISTICAL]);
@@ -194,6 +194,23 @@ export class DataFusionDialect extends ArrowDialect {
     return `(SELECT ${start} + ${step} * value AS v FROM generate_series(0, CAST(floor(CAST((${end}) - (${start}) AS DOUBLE) / (${step})) AS BIGINT)))`;
   }
 
+  // Text as a number (VALUE / implicit coercion): plain numbers, $, commas, (neg), dates, times.
+  parseNumber(x) {
+    const t = `trim(${x})`;
+    const s = `replace(replace(${t}, ',', ''), '$', '')`;
+    const isNeg = `(left(${s}, 1) = '(' AND right(${s}, 1) = ')')`;
+    const inner = `CASE WHEN ${isNeg} THEN substr(${s}, 2, GREATEST(length(${s}) - 2, 0)) ELSE ${s} END`;
+    const num = `TRY_CAST(${inner} AS DOUBLE)`;
+    const d = this.parseDatetime(t);
+    const serial = `(EXTRACT(EPOCH FROM ${d}) / 86400.0 + 25569.0)`;
+    const h = `TRY_CAST(split_part(${t}, ':', 1) AS INTEGER)`, m = `TRY_CAST(split_part(split_part(${t}, ':', 2), ' ', 1) AS INTEGER)`;
+    const sec = `COALESCE(TRY_CAST(split_part(split_part(${t}, ':', 3), ' ', 1) AS INTEGER), 0)`;
+    const pm = `regexp_like(${t}, '[Pp][Mm]$')`, am = `regexp_like(${t}, '[Aa][Mm]$')`;
+    const hr = `CASE WHEN ${pm} AND ${h} < 12 THEN ${h} + 12 WHEN ${am} AND ${h} = 12 THEN 0 ELSE ${h} END`;
+    const tm = `(CAST(${hr} * 3600 + ${m} * 60 + ${sec} AS DOUBLE) / 86400.0)`;
+    return `CASE WHEN ${x} IS NULL THEN NULL WHEN ${num} IS NOT NULL THEN CASE WHEN ${isNeg} THEN -(${num}) ELSE ${num} END WHEN regexp_like(${t}, '^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}$|^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}$') THEN ${serial} WHEN regexp_like(${t}, '^[0-9]{1,2}:[0-9]{2}(:[0-9]{2})? ?([AaPp][Mm])?$') THEN ${tm} END`;
+  }
+
   // Text as a date and time (ISO, YYYY/M/D, M/D/YYYY, M/D/YY, Month D[,] YYYY, D[- ]Mon[- ]YYYY, Month YYYY, time-only):
   // normalized to YYYY-MM-DD[ HH:MM:SS] and parsed via TRY_CAST so invalid dates return NULL.
   parseDatetime(x) {
@@ -235,6 +252,7 @@ export class DataFusionDialect extends ArrowDialect {
     if (name === 'format_date') return formatDate(a[0], JSON.parse(nodes[1].v));
     if (name === 'dax_format_date') return formatDate(a[0], JSON.parse(nodes[1].v), nodes[2]?.v);
     if (name === 'general_number') return dfGeneralNumber(a[0], nodes[0]?.t, false);
+    if (name === 'parse_number') return this.parseNumber(a[0]);
     if (name === 'parse_datetime') return this.parseDatetime(a[0]);
     if (name === 'dax_gcd' || name === 'dax_lcm') return `${name.slice(4)}(CAST(${x} AS BIGINT), CAST(${y} AS BIGINT))`;
     if (name === 'dax_rand') return 'random()';

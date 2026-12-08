@@ -100,10 +100,10 @@ async function loadEngines() {
     body.innerHTML = '<tr><td colspan="6">No results yet: CI writes them when the site is deployed.</td></tr>';
     return;
   }
-  const fmtDur = s => { if (s == null) return ''; const t = Math.round(s); return t < 60 ? `${s.toFixed(1)}s` : `${Math.floor(t / 60)}m ${t % 60}s`; };
+  const fmtMs = ms => (ms == null ? '' : ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(2)} s`);
   body.innerHTML = engines.map((e, i) => `<tr data-i="${i}"><td><b>${esc(e.engine)}</b></td><td>${esc(e.version ?? '')}</td><td class="n">${e.queries ?? e.match + e.notMatch}</td>
       <td class="n"><b>${e.match}</b></td><td class="n${e.notMatch ? ' bad' : ''}"><b>${e.notMatch}</b></td>
-      <td class="n">${fmtDur(e.durationSec)}</td></tr>`).join('');
+      <td class="n">${fmtMs(e.p90Ms)}</td></tr>`).join('');
   for (const tr of body.querySelectorAll('tr')) tr.addEventListener('click', () => engDetail(+tr.dataset.i));
 }
 function engDetail(i) {

@@ -53,6 +53,8 @@ export class DataFusionDialect extends ArrowDialect {
   }
 
   type(t) { return t === 'string' ? 'VARCHAR' : t === 'double' ? 'DOUBLE' : super.type(t); }
+  // DataFusion's to_char takes dates/timestamps only (no DOUBLE): format numbers via DOUBLE->VARCHAR.
+  text(sql, t) { return t === 'double' || t === 'decimal' ? `CAST(CAST(${sql} AS DOUBLE) AS VARCHAR)` : super.text(sql, t); }
   // Text to a number or a date: TRY_CAST, DataFusion folding a CASE's untaken branches too
   // (CAST('abc' AS DOUBLE) fails its optimizer; the plan tests the text itself).
   cast(sql, t, from) {

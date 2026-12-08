@@ -382,7 +382,7 @@ export class PlanSql {
           // An argument the dialect reads more than once (DuckDB's sum of doubles, tested for -0s),
           // not a column: a column below, its expression written and planned once
           // (patterns adv-ty-yearfrac-sum-bases).
-          if (x != null && a.arg.k !== 'ref' && this.d.argReadTwice?.(a.fn, { ...a.extra, t: a.extra?.t ?? a.col?.t })) { const c = this.alias('x'); below.push(`${x} AS ${c}`); return c; }
+          if (x != null && a.arg.k !== 'ref' && this.d.argReadTwice?.(a.fn, { ...a.extra, t: a.extra?.t ?? a.col?.t, argT: a.arg?.t })) { const c = this.alias('x'); below.push(`${x} AS ${c}`); return c; }
           if (x == null || this.d.subqueryInAggregate || !/\(SELECT\b/i.test(x)) return x;
           const c = this.alias('x');
           below.push(`${x} AS ${c}`);

@@ -319,9 +319,10 @@ export class DuckDBDialect extends Dialect {
 
   // A sum or mean of doubles reads its argument more than once (negZero, in agg): a column of the
   // rows below, not an expression (plan-sql's aggregate).
-  argReadTwice(fn, extra = {}) { return (fn === 'avg' || (fn === 'sum' && !extra.order?.length)) && extra.t === 'double'; }
+  argReadTwice(fn, extra = {}) { return (fn === 'avg' || (fn === 'sum' && !extra.order?.length)) && extra.t === 'double' && (extra.argT == null || extra.argT === 'double'); }
   agg(fn, x, extra = {}) {
     const f = extra.filter ? ` FILTER (WHERE ${extra.filter})` : '';
+    const isDblArg = extra.argT == null || extra.argT === 'double';
     // A floating-point aggregate added up in the order of its values: DuckDB adds in parallel, in
     // an order that moves from run to run, and a sum's last digit with it; the same values added
     // in their order are the same sum every time. A measure computed twice and compared (a
@@ -330,10 +331,10 @@ export class DuckDBDialect extends Dialect {
     const inOrder = ` ORDER BY ${x}`;
     // A sum or mean of doubles that is 0, every value's sign negative: -0, as IEEE adds -0s (DuckDB
     // starts a sum at +0: SUMX(GENERATESERIES(1, 3), [Value] * 0 * -1.0) & "" is "-0" in Power BI,
-    // adv-ty-negative-zero-aggregate-probe).
+    // adv-ty-negative-zero-aggregate-probe). Integer/decimal arguments cannot hold -0.0.
     // (Each value's 1 / x is -Infinity only of -0; x a column below, not an expression written
     // again (argReadTwice): patterns adv-ty-yearfrac-sum-bases, 2x its planning time.)
-    const negZero = s => `CASE WHEN bool_and(1 / ${x} = -CAST('Infinity' AS DOUBLE))${f} THEN -CAST(0 AS DOUBLE) ELSE ${s} END`;
+    const negZero = s => (isDblArg ? `CASE WHEN bool_and(1 / ${x} = -CAST('Infinity' AS DOUBLE))${f} THEN -CAST(0 AS DOUBLE) ELSE ${s} END` : s);
     switch (fn) {
       case 'ordered_sum': return `SUM(${x} ORDER BY ${extra.order.join(', ')})${f}`;
       // extra.exact: a sum of floating-point values as a DECIMAL's, the same in any order (a
@@ -341,12 +342,12 @@ export class DuckDBDialect extends Dialect {
       case 'sum': if (extra.order?.length) return `SUM(${x} ORDER BY ${extra.order.join(', ')})${f}`;
         return extra.exact && extra.t === 'double'
         ? negZero(`CAST(SUM(CAST(${x} AS DECIMAL(38,15)))${f} AS DOUBLE)`)
-        : extra.t === 'double' ? negZero(`SUM(${x}${inOrder})${f}`) : `SUM(${x})${f}`;
+        : extra.t === 'double' ? negZero(`SUM(${x}${isDblArg ? inOrder : ''})${f}`) : `SUM(${x})${f}`;
       // A sum of fixed decimals (x is the value before it is made one): each rounded to four
       // places, and an error if one is out of range, as currency() does row by row; the range
       // checked once, on the largest.
       case 'sum_currency': return `CASE WHEN MAX(abs(${x}))${f} >= 922337203685477.5808 THEN error('DAX: the result of a conversion or arithmetic operation is too large or too small for a fixed decimal number') ELSE SUM(round(${x}, 4))${f} END`;
-      case 'avg': return negZero(extra.exact && extra.t === 'double' ? `CAST(AVG(CAST(${x} AS DECIMAL(38,15)))${f} AS DOUBLE)` : `AVG(${x}${inOrder})${f}`);
+      case 'avg': return negZero(extra.exact && extra.t === 'double' ? `CAST(AVG(CAST(${x} AS DECIMAL(38,15)))${f} AS DOUBLE)` : `AVG(${x}${isDblArg ? inOrder : ''})${f}`);
       case 'min': return `MIN(${x})${f}`;
       case 'max': return `MAX(${x})${f}`;
       case 'count': return `NULLIF(COUNT(${x})${f}, 0)`;

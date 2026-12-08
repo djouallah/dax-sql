@@ -48,7 +48,7 @@ export class ArrowDialect extends Dialect {
           return `CASE WHEN ${x} IS NULL THEN NULL WHEN ${this.fn('isnan', [x])} THEN '"NaN"' WHEN abs(${d}) = CAST('Infinity' AS DOUBLE PRECISION) THEN CASE WHEN ${d} < 0 THEN '"-Infinity"' ELSE '"Infinity"' END ELSE CAST(${d} AS ${str}) END`;
         }
         if (ft === 'bool') return `CASE WHEN ${x} THEN 'true' WHEN NOT ${x} THEN 'false' END`;
-        if (ft === 'date' || ft === 'datetime') return `('"' || CAST(${x} AS ${str}) || '"')`;
+        if (ft === 'date' || ft === 'datetime') return `CASE WHEN ${x} IS NULL THEN NULL WHEN CAST(${x} AS TIMESTAMP) = CAST(CAST(${x} AS DATE) AS TIMESTAMP) THEN '"' || CAST(CAST(${x} AS DATE) AS ${str}) || '"' ELSE '"' || left(CAST(${x} AS ${str}), 19) || '"' END`;
         return `('"' || replace(replace(CAST(${x} AS ${str}), chr(92), chr(92) || chr(92)), '"', chr(92) || '"') || '"')`;
       }
       case 'variant_number': return nodes?.[0]?.t === 'variant' ? `(CASE WHEN substr(${x}, 1, 1) BETWEEN '0' AND '9' OR substr(${x}, 1, 1) = '-' THEN TRY_CAST(${x} AS ${this.type('double')}) END)` : undefined;

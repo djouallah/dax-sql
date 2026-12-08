@@ -91,7 +91,7 @@ export class TSqlDialect extends Dialect {
         if (ft === 'int') return `CAST(${x} AS VARCHAR(30))`;
         if (ft === 'double' || ft === 'decimal') return `CONVERT(VARCHAR(40), CAST(${x} AS FLOAT), 3)`;
         if (ft === 'bool') return `CASE WHEN ${x} = 1 THEN 'true' WHEN ${x} = 0 THEN 'false' END`;
-        if (ft === 'date' || ft === 'datetime') return `CASE WHEN ${x} IS NOT NULL THEN CONCAT('"', CONVERT(VARCHAR(40), CAST(${x} AS DATETIME2(6)), 126), '"') END`;
+        if (ft === 'date' || ft === 'datetime') return `CASE WHEN ${x} IS NULL THEN NULL WHEN CAST(${x} AS DATETIME2(6)) = CAST(CAST(${x} AS DATE) AS DATETIME2(6)) THEN CONCAT('"', CONVERT(VARCHAR(10), CAST(${x} AS DATE), 23), '"') ELSE CONCAT('"', CONVERT(VARCHAR(19), CAST(${x} AS DATETIME2(6)), 120), '"') END`;
         return `CASE WHEN ${x} IS NOT NULL THEN CONCAT('"', REPLACE(REPLACE(CAST(${x} AS VARCHAR(MAX)), CHAR(92), CHAR(92) + CHAR(92)), '"', CHAR(92) + '"'), '"') END`;
       }
       case 'variant_number': return nodes?.[0]?.t === 'variant' ? `(CASE WHEN LEFT(${x}, 1) BETWEEN '0' AND '9' OR LEFT(${x}, 1) = '-' THEN TRY_CAST(${x} AS FLOAT) END)` : undefined;

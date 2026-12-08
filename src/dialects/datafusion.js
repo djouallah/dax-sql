@@ -79,7 +79,7 @@ export class DataFusionDialect extends ArrowDialect {
     if (from === 'string' && (t === 'datetime' || t === 'date')) {
       return `TRY_CAST(CASE WHEN regexp_like(${sql}, '^[0-9]{4}-[0-9]{2}-[0-9]{2}[ T][0-9]{1,2}:[0-9]{2}$') THEN ${sql} || ':00' ELSE ${sql} END AS ${this.type(t)})`;
     }
-    if (from === 'string' && ['int', 'double', 'decimal'].includes(t)) return `TRY_CAST(${sql} AS ${this.type(t)})`;
+    if ((from === 'string' || from === 'variant') && ['int', 'double', 'decimal'].includes(t)) return `TRY_CAST(${sql} AS ${this.type(t)})`;
     // A number to a whole number or fixed decimal rounded half away from zero, as DAX (DataFusion's CAST truncates).
     if (t === 'int' && (from === 'double' || from === 'decimal')) return `CAST(round(CAST(${sql} AS DOUBLE)) AS BIGINT)`;
     if (t === 'decimal' && (from === 'double' || from === 'decimal')) return `CAST(round(CAST(${sql} AS DOUBLE) * 10000) / 10000 AS DECIMAL(19,4))`;
@@ -91,7 +91,7 @@ export class DataFusionDialect extends ArrowDialect {
   // row false, "all true"), a constant there as one value, which the failing cast raises: an error
   // a branch no row takes raised (measures-average-mw-at-hour, fuzz-0037).
   err(msg, t = 'double', when) {
-    return super.err(`(${msg} || left(CAST(${when ?? 'random() < 2'} AS VARCHAR), 0))`, t, when);
+    return super.err(`(${msg} || left(CAST(random() AS VARCHAR), 0))`, t, when);
   }
 
   // generate_series takes constants only: bounds of a row (CALENDARAUTO's) the steps of a series

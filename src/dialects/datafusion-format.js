@@ -11,6 +11,9 @@ const cat = parts => (parts.length ? (parts.length === 1 ? parts[0] : `(${parts.
 export function dfGeneralNumber(x, t) {
   if (t === 'int') return `CAST(${x} AS VARCHAR)`;
   if (t === 'bool') return `CASE ${x} WHEN TRUE THEN 'True' WHEN FALSE THEN 'False' END`;
+  // DECIMAL(19,4) is always finite, at most 4 decimal places, and < 1e15: one copy of x suffices.
+  // Also avoid 22x expansion when x is already a large CASE expression (e.g. variant calc groups).
+  if (t === 'decimal' || String(x).length > 80) return `regexp_replace(CAST(CAST(${x} AS DOUBLE) AS VARCHAR), '\\.0$', '')`;
   const d = `CAST(${x} AS DOUBLE)`;
   const ad = `abs(${d})`;
   const e = `CAST(floor(log10(CASE WHEN ${ad} > 0 AND ${ad} < CAST('Infinity' AS DOUBLE) THEN ${ad} ELSE 1.0 END)) AS INTEGER)`;
@@ -26,13 +29,11 @@ export function dfGeneralNumber(x, t) {
 
 // m >= 0 rounded to 15 significant digits first (when n > 0), then to n decimal places as DECIMAL.
 function decOf(m, n) {
+  if (n === 0) return `TRY_CAST(round(CAST(${m} AS DOUBLE), 0) AS BIGINT)`;
   const dec = n <= 22 ? 'DECIMAL(38,22)' : 'DECIMAL(38,37)';
-  if (n > 0) {
-    const e = `CAST(floor(log10(CASE WHEN (${m}) > 0 AND (${m}) < CAST('Infinity' AS DOUBLE) THEN (${m}) ELSE 1.0 END)) AS INTEGER)`;
-    const sig = `round(${m}, GREATEST(LEAST(14 - ${e}, 37), 0))`;
-    return `round(COALESCE(TRY_CAST(CAST(CAST(${sig} AS DOUBLE) AS VARCHAR) AS ${dec}), TRY_CAST(${sig} AS ${dec})), ${n})`;
-  }
-  return `round(COALESCE(TRY_CAST(CAST(${m} AS VARCHAR) AS ${dec}), TRY_CAST(${m} AS ${dec})), 0)`;
+  const e = `CAST(floor(log10(CASE WHEN (${m}) > 0 AND (${m}) < CAST('Infinity' AS DOUBLE) THEN (${m}) ELSE 1.0 END)) AS INTEGER)`;
+  const sig = `round(${m}, GREATEST(LEAST(14 - ${e}, 37), 0))`;
+  return `round(COALESCE(TRY_CAST(CAST(CAST(${sig} AS DOUBLE) AS VARCHAR) AS ${dec}), TRY_CAST(${sig} AS ${dec})), ${n})`;
 }
 
 // m >= 0 rounded to n places, as text with n decimals ("1234.50").
@@ -52,7 +53,7 @@ const isWhole = (sec, t) => t === 'int' && !sec.scale && !sec.sci;
 function scaled(sec, a) {
   const up = 100 ** sec.pct, down = 1000 ** sec.scale;
   if (up === 1 && down === 1) return a;
-  return `((${a})${up > 1 ? ` * ${up}` : ''}${down > 1 ? ` / ${down}` : ''})`;
+  return `((${a})${up > 1 ? ` * ${up}` : ''}${down > 1 ? ` / ${down}.0` : ''})`;
 }
 
 function roundsToZero(sec, a, t) {

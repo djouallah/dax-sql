@@ -22,10 +22,12 @@ const LACKS = [
   [/\b(DATE|TIMESTAMP)\s+''/i, 'a DATE literal'],
 ];
 
+const ALL_QUERIES = loadQueries({});
+
 test('every conformance query is T-SQL with nothing Fabric lacks, or refused by name', () => {
   const compilers = new Map();
   let compiled = 0;
-  for (const q of loadQueries({})) {
+  for (const q of ALL_QUERIES) {
     if (!compilers.has(q.model)) {
       const bim = JSON.parse(readFileSync(`${modelDir(q.model)}/model.bim`, 'utf8'));
       compilers.set(q.model, createCompiler(tmslToModel(bim), { dialect: 'tsql' }));
@@ -68,7 +70,7 @@ const compileAs = (model, dax, dialect = 'tsql', o = {}) => {
   const bim = JSON.parse(readFileSync(`${modelDir(model)}/model.bim`, 'utf8'));
   return createCompiler(tmslToModel(bim), { dialect: dialect ?? 'duckdb', ...o }).compile(dax).sql;
 };
-const query = id => loadQueries({}).find(q => q.id === id);
+const query = (id, model = null) => ALL_QUERIES.find(q => q.id === id && (!model || q.model === model));
 const reads = (sql, table) => sql.split(`FROM "${table}"`).length - 1;
 
 test('SUMMARIZECOLUMNS reads its one fused group once, not joined to itself', () => {
@@ -148,3 +150,36 @@ test('T-SQL: a statement with model queries in it has one WITH at the top, an or
     if (/UNION/.test(text)) assert.match(sql, /\) AS '' UNION ALL SELECT \* FROM \(/, text);
   }
 });
+
+test('T-SQL: statistical series, XIRR, and VALUE avoid window spools, 36-step bisection chains, and CLR TRY_PARSE', () => {
+  const stat = compileAs('tpcds', query('stress-statistical-distributions', 'tpcds').dax);
+  assert.doesNotMatch(code(stat), /\bOVER\s*\(/i);
+  const fin = compileAs('tpcds', query('stress-financial-bonds-and-xirr', 'tpcds').dax);
+  assert.doesNotMatch(code(fin), /\bOVER\s*\(/i);
+  assert.ok(fin.length < 35000, `expected compact financial SQL, got ${fin.length} bytes`);
+  const val = compileAs('patterns', query('blind20261206x47654918857-0050', 'patterns').dax);
+  assert.doesNotMatch(code(val), /\bTRY_PARSE\b/i);
+});
+
+test('range-filtered VALUES under EXCEPT and INTERSECT pre-aggregates MIN(Date) per key once', () => {
+  const dax = `DEFINE
+    MEASURE Sales[NewCust] = VAR cur = VALUES(Sales[CustKey]) VAR prev = CALCULATETABLE(VALUES(Sales[CustKey]), FILTER(ALL('Date'[Date]), 'Date'[Date] < MIN('Date'[Date]))) RETURN COUNTROWS(EXCEPT(cur, prev))
+    MEASURE Sales[RetCust] = VAR cur = VALUES(Sales[CustKey]) VAR prev = CALCULATETABLE(VALUES(Sales[CustKey]), FILTER(ALL('Date'[Date]), 'Date'[Date] < MIN('Date'[Date]))) RETURN COUNTROWS(INTERSECT(cur, prev))
+    EVALUATE SUMMARIZECOLUMNS('Date'[Year], "New", [NewCust], "Ret", [RetCust])`;
+  const bim = {
+    model: {
+      tables: [
+        { name: 'Sales', columns: [{ name: 'CustKey', dataType: 'int64', sourceColumn: 'CustKey' }, { name: 'OrderDate', dataType: 'dateTime', sourceColumn: 'OrderDate' }], partitions: [{ source: { type: 'entity', entityName: 'Sales' } }] },
+        { name: 'Date', dataCategory: 'Time', columns: [{ name: 'Date', dataType: 'dateTime', isKey: true, sourceColumn: 'Date' }, { name: 'Year', dataType: 'int64', sourceColumn: 'Year' }], partitions: [{ source: { type: 'entity', entityName: 'Date' } }] },
+      ],
+      relationships: [{ name: 'r1', fromTable: 'Sales', fromColumn: 'OrderDate', toTable: 'Date', toColumn: 'Date' }],
+    },
+  };
+  for (const dialect of ['duckdb', 'tsql']) {
+    const c = createCompiler(tmslToModel(bim), { dialect });
+    const { sql } = c.planSql(dax, dialect === 'duckdb' ? { correlated: true } : { unnest: true });
+    // One shared CTE computes MIN(COALESCE(Date, ...)) per CustKey for both New and Returning.
+    assert.equal((sql.match(/\bMIN\(COALESCE\(/g) ?? []).length, 1, `${dialect}:\n${sql}`);
+  }
+});
+

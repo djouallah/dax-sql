@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createCompiler } from '../../../src/index.js';
 import { tmslToModel } from '../../../formats/tmsl.js';
+import { digestRows, explainRows, ordered, sameRows } from '../rows.mjs';
 import { QUERIES } from './queries.mjs';
 
 const args = process.argv.slice(2);
@@ -56,19 +57,23 @@ const tableSource = dialect === 'tsql' ? (t => `"daxconf"."${tsqlModel}_${(t.sou
 const compiler = createCompiler(model, { dialect, ...(tableSource ? { tableSource } : {}) });
 
 const compiled = QUERIES.map(q => {
-  const { sql } = compiler.planSql(q.dax, planOpts);
-  return { ...q, sql, bytes: sql.length };
+  const { sql, columns } = compiler.planSql(q.dax, planOpts);
+  return { ...q, sql, columns: columns.map(c => c.name), ordered: ordered(q.dax), bytes: sql.length };
 });
 
-const normVal = v => {
+const normCell = v => {
   if (v === null || v === undefined) return null;
   if (typeof v === 'bigint') return Number(v);
-  if (typeof v === 'number') return Number.isFinite(v) ? Number(v.toPrecision(7)) : String(v);
+  if (typeof v === 'number') return Number.isFinite(v) ? v : String(v);
   if (v instanceof Date) return v.toISOString().slice(0, 10);
   if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}[T ]00:00:00/.test(v)) return v.slice(0, 10);
+  if (typeof v === 'object' && typeof v.toString === 'function') {
+    const s = v.toString();
+    return /^\d{4}-\d{2}-\d{2}[T ]00:00:00/.test(s) ? s.slice(0, 10) : s;
+  }
   return v;
 };
-const hashRows = rows => createHash('sha1').update(rows.map(r => JSON.stringify(r.map(normVal))).sort().join('\n')).digest('hex');
+const normRows = rows => rows.map(r => r.map(normCell));
 
 let results = [];
 
@@ -88,8 +93,8 @@ if (engineName === 'duckdb') {
       const res = await con.runAndReadAll(q.sql);
       clearTimeout(timer);
       const ms = Math.round(performance.now() - t0);
-      const rows = res.getRowsJS();
-      results.push({ id: q.id, group: q.group, ms, bytes: q.bytes, rows: rows.length, hash: hashRows(rows), outcome: 'same' });
+      const rows = normRows(res.getRowsJS());
+      results.push({ id: q.id, group: q.group, ms, bytes: q.bytes, rows: rows.length, hash: digestRows(rows, q.ordered), ...(rows.length <= 5000 ? { data: rows } : {}), outcome: 'same' });
     } catch (e) {
       clearTimeout(timer);
       results.push({ id: q.id, group: q.group, ms: null, bytes: q.bytes, outcome: /interrupt/i.test(e.message) ? 'timeout' : 'error', error: e.message.split('\n')[0] });
@@ -135,9 +140,12 @@ json.dump(out, open(sys.argv[2], "w", encoding="utf-8"))
     const r = spawnSync(process.env.PY || 'python', ['-c', py, jobsFile, outFile], { stdio: 'inherit', timeout: timeoutSec * 1000 * compiled.length });
     if (r.status !== 0) throw new Error(`Polars worker exited with ${r.status}`);
     const raw = JSON.parse(readFileSync(outFile, 'utf8'));
-    results = raw.map(x => (x.error
-      ? { id: x.id, group: x.group, ms: null, bytes: x.bytes, outcome: 'error', error: x.error }
-      : { id: x.id, group: x.group, ms: x.ms, bytes: x.bytes, rows: x.rows.length, hash: hashRows(x.rows), outcome: 'same' }));
+    const qById = new Map(compiled.map(q => [q.id, q]));
+    results = raw.map(x => {
+      if (x.error) return { id: x.id, group: x.group, ms: null, bytes: x.bytes, outcome: 'error', error: x.error };
+      const q = qById.get(x.id), rows = normRows(x.rows);
+      return { id: x.id, group: x.group, ms: x.ms, bytes: x.bytes, rows: rows.length, hash: digestRows(rows, q.ordered), _rows: rows, outcome: 'same' };
+    });
   } finally { rmSync(work, { recursive: true, force: true }); }
 } else if (engineName === 'datafusion') {
   const bin = resolve(new URL('../../engines/dax-sql-datafusion/rust/target/release/dax-sql-datafusion', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
@@ -158,7 +166,8 @@ json.dump(out, open(sys.argv[2], "w", encoding="utf-8"))
       const a = byId.get(q.id);
       if (!a) return { id: q.id, group: q.group, ms: null, bytes: q.bytes, outcome: 'error', error: 'no answer from datafusion runner' };
       if (a.error) return { id: q.id, group: q.group, ms: null, bytes: q.bytes, outcome: /timeout/i.test(a.error) ? 'timeout' : 'error', error: a.error };
-      return { id: q.id, group: q.group, ms: a.ms, bytes: q.bytes, rows: a.rows.length, hash: hashRows(a.rows), outcome: 'same' };
+      const rows = normRows(a.rows);
+      return { id: q.id, group: q.group, ms: a.ms, bytes: q.bytes, rows: rows.length, hash: digestRows(rows, q.ordered), _rows: rows, outcome: 'same' };
     });
   } finally { rmSync(work, { recursive: true, force: true }); }
 } else if (engineName === 'tsql') {
@@ -198,7 +207,8 @@ json.dump(out, open(sys.argv[2], "w", encoding="utf-8"))
     try {
       const r = await runSql(q.sql);
       const ms = Math.round(performance.now() - t0);
-      results.push({ id: q.id, group: q.group, ms, bytes: q.bytes, rows: r.rows.length, hash: hashRows(r.rows), outcome: 'same' });
+      const rows = normRows(r.rows);
+      results.push({ id: q.id, group: q.group, ms, bytes: q.bytes, rows: rows.length, hash: digestRows(rows, q.ordered), _rows: rows, outcome: 'same' });
     } catch (e) {
       const msg = (e.message || (e.errors ?? []).map(x => x.message).join('; ') || String(e)).split('\n')[0];
       results.push({ id: q.id, group: q.group, ms: null, bytes: q.bytes, outcome: /timeout/i.test(msg) ? 'timeout' : 'error', error: msg });
@@ -211,11 +221,23 @@ json.dump(out, open(sys.argv[2], "w", encoding="utf-8"))
 
 if (answersFile && existsSync(answersFile)) {
   const duck = new Map(JSON.parse(readFileSync(answersFile, 'utf8')).map(x => [x.id, x]));
+  const qById = new Map(compiled.map(q => [q.id, q]));
   for (const r of results) {
-    const d = duck.get(r.id);
-    if (!d || r.outcome !== 'same') continue;
-    if (r.hash !== d.hash) { r.outcome = 'differs'; r.detail = `${r.rows} rows, DuckDB ${d.rows}`; }
+    const d = duck.get(r.id), q = qById.get(r.id);
+    if (!d || r.outcome !== 'same') { delete r._rows; continue; }
+    if (Array.isArray(d.data) && Array.isArray(r._rows)) {
+      if (!sameRows(r._rows, d.data, q.ordered)) {
+        r.outcome = 'differs';
+        r.detail = explainRows(r._rows, d.data, q.columns, q.ordered).replaceAll('Power BI', 'DuckDB');
+      }
+    } else if (r.hash !== d.hash) {
+      r.outcome = 'differs';
+      r.detail = `${r.rows} rows, DuckDB ${d.rows}`;
+    }
+    delete r._rows;
   }
+} else {
+  for (const r of results) delete r._rows;
 }
 
 const timed = results.filter(r => typeof r.ms === 'number').map(r => r.ms).sort((a, b) => a - b);

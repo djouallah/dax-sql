@@ -217,7 +217,7 @@ export class PlanSql {
     // A dialect whose engine writes a definition where it is read, not once (Fabric), may write
     // some as statements before the query's (T-SQL: temporary tables).
     if (ctes.length && this.d.statements) {
-      const out = this.d.statements(this.ctes.map(d => ({ name: d.name, sql: this.d.finish(d.sql), reads: d.reads.map(x => x.name) })), this.d.finish(sql), bodyReads.map(x => x.name));
+      const out = this.d.statements(this.ctes.map(d => ({ name: d.name, sql: this.d.finish(d.sql), reads: (d.reads ?? []).map(x => x.name) })), this.d.finish(sql), bodyReads.map(x => x.name));
       if (out) return out;
     }
     if (ctes.length) sql = `WITH ${this.recursive ? 'RECURSIVE ' : ''}${ctes.join(',\n')}\n${sql}`;

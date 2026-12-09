@@ -327,20 +327,25 @@ function cashflows(name, args) {
     WHEN value <= 20 AND ${xf('v0/POWER(CAST(2 AS FLOAT), value)')} >= 0 THEN 1 END = 1) AS jb`);
   stage(once([[`CASE WHEN up = 1 THEN v0*POWER(CAST(2 AS FLOAT), jb-1) ELSE v0/POWER(CAST(2 AS FLOAT), jb) END`, 'fin_lo0'],
     [`CASE WHEN up = 1 THEN v0*POWER(CAST(2 AS FLOAT), jb) ELSE v0/POWER(CAST(2 AS FLOAT), jb-1) END`, 'fin_hi0'], ['0', 'fin_done0']]));
-  stage(`${xf('fin_lo0')} AS fin_flo0`);
-  for (let i = 0; i < BISECT; i++) {
-    const [lo, hi, flo, done] = [`fin_lo${i}`, `fin_hi${i}`, `fin_flo${i}`, `fin_done${i}`];
-    stage(`CASE WHEN ${done} = 1 THEN NULL ELSE ${xf(`(${lo}+${hi})/2`)} END AS fin_fm${i}`);
-    const up = `fin_fm${i} >= 0`, nlo = `CASE WHEN ${done} = 0 AND ${up} THEN (${lo}+${hi})/2 ELSE ${lo} END`, nhi = `CASE WHEN ${done} = 0 AND NOT ${up} THEN (${lo}+${hi})/2 ELSE ${hi} END`;
-    const nflo = `CASE WHEN ${done} = 0 AND ${up} THEN fin_fm${i} ELSE ${flo} END`;
-    stage(once([[nlo, `fin_lo${i + 1}`], [nhi, `fin_hi${i + 1}`], [nflo, `fin_flo${i + 1}`]]));
-    stage(`CASE WHEN ${done} = 1 OR (fin_hi${i + 1}-fin_lo${i + 1} < 1e-8*GREATEST(1, fin_lo${i + 1}) AND ABS(fin_flo${i + 1}) < 1e-8*s0) THEN 1 ELSE 0 END AS fin_done${i + 1}`);
+  // 4 dyadic macro-steps of 9 bits each (512-way grid = 36 bisection bits total), finding the
+  // exact sub-bit sb in 1..9 where Power BI's stopping rule first holds, with no window spools.
+  for (let b = 0; b < XIRR_STEPS; b++) {
+    const [lo, hi, done] = [`fin_lo${b}`, `fin_hi${b}`, `fin_done${b}`];
+    const vk = idx => `(${lo}+(${idx})*(${hi}-${lo})/512.0)`;
+    const term = idx => `CASE WHEN 1+(${vk(idx)}-1) > 0 THEN f.amount*${pow(`1+(${vk(idx)}-1)`, `-(${years})`)} END`;
+    stage(`(SELECT COALESCE(MAX(CASE WHEN fin_fv >= 0 THEN fin_k END), 0) FROM (SELECT CAST(g.value AS INT) AS fin_k, SUM(${term('CAST(g.value AS FLOAT)')}) AS fin_fv FROM GENERATE_SERIES(CAST(0 AS BIGINT), CAST(511 AS BIGINT)) AS g CROSS JOIN ${FLOWS} WHERE ${done} = 0 GROUP BY g.value) AS fin_g) AS fin_ks${b}`);
+    const st = sb => `POWER(2, 9 - (${sb}))`;
+    const k0 = sb => `((fin_ks${b} / ${st(sb)}) * ${st(sb)})`;
+    stage(`(SELECT MIN(fin_sb) FROM (SELECT CAST(s.value AS INT) AS fin_sb, SUM(${term(`CAST(${k0('CAST(s.value AS INT)')} AS FLOAT)`)}) AS fin_fv FROM GENERATE_SERIES(CAST(1 AS BIGINT), CAST(9 AS BIGINT)) AS s CROSS JOIN ${FLOWS} WHERE ${done} = 0 GROUP BY s.value) AS fin_s WHERE (CAST(${st('fin_sb')} AS FLOAT)*(${hi}-${lo})/512.0) < 1e-8*GREATEST(1.0, ${vk(`CAST(${k0('fin_sb')} AS FLOAT)`)}) AND ABS(fin_fv) < 1e-8*s0) AS fin_sb${b}`);
+    const effSb = `COALESCE(fin_sb${b}, 9)`, effSt = st(effSb), effK0 = k0(effSb);
+    const nlo = `CASE WHEN ${done} = 1 THEN ${lo} ELSE ${vk(`CAST(${effK0} AS FLOAT)`)} END`;
+    const nhi = `CASE WHEN ${done} = 1 THEN ${hi} ELSE ${vk(`CAST((${effK0} + ${effSt}) AS FLOAT)`)} END`;
+    const ndone = `CASE WHEN ${done} = 1 OR fin_sb${b} IS NOT NULL THEN 1 ELSE 0 END`;
+    stage(once([[nlo, `fin_lo${b + 1}`], [nhi, `fin_hi${b + 1}`], [ndone, `fin_done${b + 1}`]]));
   }
-  return bind(inputs, stages, `CASE WHEN v0 IS NOT NULL AND jb IS NOT NULL THEN CASE WHEN up = 1 THEN fin_hi${BISECT} ELSE fin_lo${BISECT} END - 1 ELSE ${failure} END`);
+  return bind(inputs, stages, `CASE WHEN v0 IS NOT NULL AND jb IS NOT NULL THEN CASE WHEN up = 1 THEN fin_hi${XIRR_STEPS} ELSE fin_lo${XIRR_STEPS} END - 1 ELSE ${failure} END`);
 }
-// 36 bisection steps give 2^-36 (~1.5e-11), well past Power BI's 1e-8 stopping rule while
-// keeping Fabric's OPENJSON/CROSS APPLY chain under the 30 s timeout (adv-fn-xirr-probe-guesses).
-const BISECT = 36;
+const XIRR_STEPS = 4;
 
 function dateArg(sql, t) {
   return ['int', 'decimal', 'double'].includes(t)

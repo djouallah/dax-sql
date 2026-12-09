@@ -312,7 +312,7 @@ export class TSqlDialect extends Dialect {
     const quoted = sql => [...sql.matchAll(/'(?:[^']|'')*'|"(?:[^"]|"")*"/g)].map(q => [q.index, q.index + q[0].length]);
     const rename = sql => {
       const qs = quoted(sql);
-      return sql.replace(/\bFROM (v\d+)\b/g, (all, n, at) => (temp.has(n) && !qs.some(([a, b]) => at >= a && at < b) ? `FROM ${tbl(n)}` : all));
+      return sql.replace(/\b(FROM|JOIN) (v\d+)\b/g, (all, kw, n, at) => (temp.has(n) && !qs.some(([a, b]) => at >= a && at < b) ? `${kw} ${tbl(n)}` : all));
     };
     const withOf = (reads, sql) => {
       const need = new Set();
@@ -408,17 +408,17 @@ export class TSqlDialect extends Dialect {
       // .NET's parser (TRY_PARSE), but a time alone the day of no date (Power BI: DATEVALUE("12:30")
       // is 1899-12-30, not today) and D.M.Y none (DATEVALUE("05.03.2024") an error). The plan's own
       // parser, a CASE over each form, past Fabric's expression services limit for a few in a row.
-      case 'parse_number': return this.bind([`TRIM(${x})`], t => {
-        const s = `REPLACE(REPLACE(${t}, ',', ''), '$', '')`;
+      case 'parse_number': return this.bind([`TRIM(${x})`], t => this.bind([`REPLACE(REPLACE(${t}, ',', ''), '$', '')`], s => {
         const neg = `(LEFT(${s}, 1) = '(' AND RIGHT(${s}, 1) = ')')`;
-        const inner = `CASE WHEN ${neg} THEN SUBSTRING(${s}, 2, GREATEST(LEN(${s}) - 2, 0)) ELSE ${s} END`;
-        const d = `TRY_PARSE(${t} AS DATETIME2(6) USING 'en-US')`;
-        const tm = `TRY_PARSE(${t} AS TIME USING 'en-US')`;
-        return `CASE WHEN ${t} IS NULL OR DATALENGTH(${t}) = 0 THEN NULL
-          WHEN TRY_CAST(${inner} AS FLOAT) IS NOT NULL THEN CASE WHEN ${neg} THEN -TRY_CAST(${inner} AS FLOAT) ELSE TRY_CAST(${inner} AS FLOAT) END
-          WHEN REGEXP_LIKE(${t}, '^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}$|^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}$') THEN CAST(DATEDIFF_BIG(microsecond, ${DAY0}, ${d}) AS FLOAT) / 86400000000.0
-          WHEN REGEXP_LIKE(${t}, '^[0-9]{1,2}:[0-9]{2}(:[0-9]{2})? ?([AaPp][Mm])?$') THEN CAST(DATEDIFF_BIG(microsecond, CAST('00:00:00' AS TIME), ${tm}) AS FLOAT) / 86400000000.0 END`;
-      });
+        return this.bind([`CASE WHEN ${neg} THEN SUBSTRING(${s}, 2, GREATEST(LEN(${s}) - 2, 0)) ELSE ${s} END`], inner => {
+          const d = `COALESCE(TRY_CONVERT(DATE, ${t}, 23), TRY_CONVERT(DATE, ${t}, 101), TRY_CAST(${t} AS DATE))`;
+          const tm = `TRY_CAST(${t} AS TIME)`;
+          return `CASE WHEN ${t} IS NULL OR DATALENGTH(${t}) = 0 THEN NULL
+            WHEN TRY_CAST(${inner} AS FLOAT) IS NOT NULL THEN CASE WHEN ${neg} THEN -TRY_CAST(${inner} AS FLOAT) ELSE TRY_CAST(${inner} AS FLOAT) END
+            WHEN REGEXP_LIKE(${t}, '^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}$|^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}$') THEN CAST(DATEDIFF_BIG(microsecond, ${DAY0}, ${d}) AS FLOAT) / 86400000000.0
+            WHEN REGEXP_LIKE(${t}, '^[0-9]{1,2}:[0-9]{2}(:[0-9]{2})? ?([AaPp][Mm])?$') THEN CAST(DATEDIFF_BIG(microsecond, CAST('00:00:00' AS TIME), ${tm}) AS FLOAT) / 86400000000.0 END`;
+        });
+      }));
       case 'parse_datetime': return this.bind([`TRIM(${x})`], t => `CASE
         WHEN REGEXP_LIKE(${t}, '^[0-9]{1,2}:[0-9]{2}(:[0-9]{2})?$') THEN CAST('1899-12-30' AS DATETIME2(6))
         WHEN REGEXP_LIKE(${t}, '^[0-9]{1,2}[.][0-9]{1,2}[.][0-9]{2,4}$') THEN NULL

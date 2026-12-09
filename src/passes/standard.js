@@ -452,12 +452,16 @@ function asText(v) {
 // Scaled: v * 10^k rounded to a whole number, over 10^k (round(v, k) of a double rounds its binary
 // value on some engines, DuckDB 2.0.1's: 0.50005, a hair below, to 0.5 at 4 places, not 0.5001).
 const g15 = v => {
+  v = bind(v, 'g');
   const p10 = () => call('power', [lit(10, 'double'), pop('sub', [int(14), call('floor', [call('log10', [call('abs', [v], 'double')], 'double')], 'double')], 'double')], 'double');
   return caseOf([[cond('eq', [v, int(0)]), lit(0, 'double')]],
     pop('div', [call('round', [pop('mul', [v, p10()], 'double'), int(0)], 'double'), p10()], 'double'), 'double');
 };
 // A value read to 15 digits, rounded to a whole number half away from zero.
-const halfAway = v => pop('mul', [call('sign', [v], 'double'), call('floor', [pop('add', [g15(call('abs', [v], 'double')), lit(0.5, 'double')], 'double')], 'double')], 'double');
+const halfAway = v => {
+  v = bind(v, 'ha');
+  return pop('mul', [call('sign', [v], 'double'), call('floor', [pop('add', [g15(call('abs', [v], 'double')), lit(0.5, 'double')], 'double')], 'double')], 'double');
+};
 // A date and time as days since day zero (1899-12-30), with the fraction; and back.
 const Z0 = lit('1899-12-30 00:00:00', 'datetime');
 const MICRO = lit(86400000000, 'int');

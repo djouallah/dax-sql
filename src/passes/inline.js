@@ -16,7 +16,8 @@ export function inline(root) {
   count(root);
   defs.forEach(d => count(d.rel));
   const once = new Set(defs.filter(d => reads.get(d) === 1));
-  if (!once.size) return root;
+  const dead = new Set(defs.filter(d => !reads.get(d)));
+  if (!once.size && !dead.size) return root;
   const I = r => {
     if (r.k === 'shared' && once.has(r.def)) {
       const rel = I(r.def.rel);
@@ -33,7 +34,7 @@ export function inline(root) {
     const at = rel.src.cols.indexOf(rel.pred.col), j = at >= 0 ? d.cols.indexOf(rel.src.picks[at]) : -1;
     return j >= 0 ? inExists(d.rows[0][j], I, one) : null;
   };
-  const kept = defs.filter(d => !once.has(d));
+  const kept = defs.filter(d => !once.has(d) && !dead.has(d));
   for (const d of kept) d.rel = I(d.rel);
   kept.forEach((d, i) => { d.n = i + 1; });
   return { ...I(root), defs: kept };

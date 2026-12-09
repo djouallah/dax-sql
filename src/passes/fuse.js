@@ -96,12 +96,24 @@ export function canon(rel, deep = false, around = null) {
   return { key: parts.join(';'), cols, ids };
 }
 
-let defIds = new WeakMap(), nextDef = 0;
+const relKeys = new WeakMap();
+function hash64(s) {
+  let h1 = 0x811c9dc5, h2 = 5381;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+    h2 = (Math.imul(h2, 33) ^ c) >>> 0;
+  }
+  return `${h1.toString(36)}_${h2.toString(36)}`;
+}
 function nodeText(r, ids) {
   const S = x => text(x, ids);
   switch (r.k) {
     case 'scan': return `${r.table.name}`;
-    case 'shared': { if (!defIds.has(r.def)) defIds.set(r.def, nextDef++); return `v${defIds.get(r.def)}`; }
+    case 'shared': {
+      if (!relKeys.has(r.def.rel)) relKeys.set(r.def.rel, hash64(canon(r.def.rel, true).key));
+      return `v(${relKeys.get(r.def.rel)}|${r.picks.map(c => r.def.rel.cols.indexOf(c)).join(',')})`;
+    }
     case 'join': return `${r.kind}|${r.on ? S(r.on) : ''}`;
     case 'apply': return `${r.outer}`;
     case 'union': return r.picks.map(p => p.map(c => ids.get(c)).join(',')).join('/');

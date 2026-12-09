@@ -9,17 +9,18 @@ import { kids, scalarsOf, mapKids, existsOf } from './decorrelate.js';
 import { clone } from './clone.js';
 
 export function share(root) {
-  const keys = new WeakMap(), count = new Map();
+  const keys = new WeakMap(), count = new Map(), sym = new Map();
+  const intern = s => { let i = sym.get(s); if (i === undefined) { i = sym.size; sym.set(s, i); } return i; };
   // Each subtree's key: its operator, its own values (a column as the position its kids give
   // it), its kids' keys. A column from outside is named by its id ('@'): no subtree with one is
   // shared.
   const key = r => {
     if (keys.has(r)) return keys.get(r);
-    const ks = kids(r).map(key);
+    const ks = kids(r).map(key).map(k => (k.includes('@') ? `@${intern(k)}` : `k${intern(k)}`));
     const at = new Map();
     kids(r).forEach((k, i) => k.cols.forEach((c, j) => { if (!at.has(c)) at.set(c, `${i}.${j}`); }));
     if (r.k === 'shared') r.def.rel.cols.forEach((c, j) => at.set(c, `d.${j}`));
-    const k = `${r.k}(${ks.join(',')}){${own(r, x => text(x, at, key))}}`;
+    const k = `${r.k}(${ks.join(',')}){${own(r, x => text(x, at, key, intern), key, intern)}}`;
     keys.set(r, k);
     return k;
   };
@@ -89,10 +90,10 @@ function order(defs) {
 }
 
 // A node's own values as text (its kids are in its key apart).
-function own(r, S) {
+function own(r, S, key, intern) {
   switch (r.k) {
     case 'scan': return `${r.table.name}|${r.cols.map(c => c.lineage?.source ?? c.name).join(',')}`;
-    case 'shared': return `${ids(r.def)}|${r.picks.map(c => r.def.rel.cols.indexOf(c)).join(',')}`;
+    case 'shared': { const dk = key(r.def.rel); return `${dk.includes('@') ? '@' : 's'}${intern(dk)}|${r.picks.map(c => r.def.rel.cols.indexOf(c)).join(',')}`; }
     case 'join': return `${r.kind}|${r.on ? S(r.on) : ''}`;
     case 'apply': return `${r.outer ? 'outer' : 'inner'}`;
     case 'union': return r.picks.map((p, k) => p.map(c => r.srcs[k].cols.indexOf(c)).join(',')).join('/');
@@ -105,13 +106,10 @@ function own(r, S) {
   return `${r.cols.length}|${scalarsOf(r).map(S).join(',')}`;
 }
 const extra = (e, S) => (e ? JSON.stringify({ ...e, delim: e.delim && S(e.delim), k: e.k && S(e.k), order: e.order?.map(o => `${S(o.expr)} ${o.desc}`) }) : '');
-const defIds = new WeakMap();
-let nextDef = 0;
-const ids = d => { if (!defIds.has(d)) defIds.set(d, nextDef++); return defIds.get(d); };
 
-function text(x, at, key) {
+function text(x, at, key, intern) {
   if (!x || typeof x !== 'object') return String(x);
-  const S = y => text(y, at, key);
+  const S = y => text(y, at, key, intern);
   switch (x.k) {
     case 'ref': return at.has(x.col) ? `#${at.get(x.col)}` : `@${x.col.id}`;
     case 'lit': return `${x.t}:${typeof x.v === 'bigint' ? `${x.v}n` : JSON.stringify(x.v)}`;
@@ -120,7 +118,7 @@ function text(x, at, key) {
     case 'pop': return `${x.op}${x.name ?? ''}${x.to ?? ''}:${x.t}(${x.a.map(S).join(',')})`;
     case 'case': return `case(${x.w.map(([c, v]) => `${S(c)}:${S(v)}`).join(',')};${S(x.e)})`;
     // A subquery's relation: its key (a column of the row around it, from outside it: '@').
-    case 'exists': return `exists(${key(x.rel)})`;
+    case 'exists': { const ek = key(x.rel); return `exists(${ek.includes('@') ? '@' : 'e'}${intern(ek)})`; }
   }
   return `?${x.k}`;
 }

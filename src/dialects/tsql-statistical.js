@@ -19,27 +19,26 @@ const lgamma = x => `CASE WHEN ${x} >= 0.5 THEN ${lgPos(x)} ELSE LOG(PI() / SIN(
 // log Γ of a value, named once.
 const lg = (d, v) => d.bind([v], lgamma);
 
-// The sum of a series over n = 0 .. count of terms each the one before times a ratio: e^(l0 + the
-// sum of the logarithms of the ratios to n), `ratio` the logarithm of the n-th (n a name, @n),
-// a row each, summed in order by a window. (Each value of a row is computed in a table of its
-// own: an aggregate or window takes no column of the series beside an outer one.)
-function series(count, l0, ratio) {
+// The sum of a series over n = 0 .. count of closed-form terms `term` (n a name, @n): each
+// row's term computed in a derived table so SUM aggregates a plain column with no window spool.
+function series(count, term) {
   const n = 'CAST(value AS FLOAT)';
-  return `(SELECT COALESCE(SUM(dax_t), 0) FROM (SELECT EXP(${l0} + dax_c) AS dax_t FROM (SELECT SUM(dax_l) OVER (ORDER BY dax_k ROWS UNBOUNDED PRECEDING) AS dax_c
-    FROM (SELECT value AS dax_k, CASE WHEN value = 0 THEN 0e0 ELSE ${ratio.replaceAll('@n', n)} END AS dax_l
-    FROM GENERATE_SERIES(CAST(0 AS BIGINT), CAST(${count} AS BIGINT))) AS dax_a) AS dax_b) AS dax_s)`;
+  return `(SELECT COALESCE(SUM(dax_t), 0) FROM (SELECT ${term.replaceAll('@n', n)} AS dax_t
+    FROM GENERATE_SERIES(CAST(0 AS BIGINT), CAST(${count} AS BIGINT))) AS dax_s)`;
 }
 
-// P(a, x), the regularized lower incomplete gamma: e^-x x^a sum x^n / Γ(a + n + 1), each term
-// the one before times x / (a + n). They rise to n near x and fall after; x + 10 sqrt(x) + 50 of
-// them leave none past 1e-17. (Of x = 0, none: its logarithm is a blank.)
-const gammaP = (d, a, x) => d.bind([a, x], (a, x) => d.bind([`${a} + 1`], a1 => series(`CEILING(LEAST(${x} + 10 * SQRT(${x}) + 50, 200000))`,
-  `${a} * LOG(NULLIF(${x}, 0)) - ${x} - ${lgamma(a1)}`, `LOG(NULLIF(${x}, 0)) - LOG(${a} + @n)`)));
+// P(a, x), the regularized lower incomplete gamma: e^-x x^a sum x^n / Γ(a + n + 1).
+// They rise to n near x and fall after; x + 10 sqrt(x) + 50 of them leave none past 1e-17.
+// (a > 0 and n >= 0 give a + n + 1 >= 1 > 0.5, so lgPos applies directly; of x = 0, none.)
+const gammaP = (d, a, x) => d.bind([a, x], (a, x) => d.bind([`LOG(NULLIF(${x}, 0))`], lnx =>
+  series(`CEILING(LEAST(${x} + 10 * SQRT(${x}) + 50, 200000))`,
+    `EXP((${a} + @n) * ${lnx} - ${x} - ${lgPos(`(${a} + @n + 1)`)})`)));
 
-// I_x(a, b) of 0 < x < 1, the regularized incomplete beta: x^a (1 - x)^b / (a B(a, b)) times
-// sum (a + b)_n / (a + 1)_n x^n, each term the one before times (a + b + n - 1) x / (a + n).
-const betaS = (d, a, b, x) => d.bind([`${a} + ${b}`], ab => series(`CEILING(LEAST(45 / -LOG(${x}) + 3 * ${ab} + 50, 500000))`,
-  `${a} * LOG(${x}) + ${b} * LOG(1 - ${x}) - LOG(${a}) - ${lg(d, a)} - ${lg(d, b)} + ${lgamma(ab)}`, `LOG(${x}) + LOG((${ab} + @n - 1) / (${a} + @n))`));
+// I_x(a, b) of 0 < x < 1, the regularized incomplete beta: x^a (1 - x)^b sum Γ(a + b + n) /
+// (Γ(a + n + 1) Γ(b)) x^n, each term closed-form by Lanczos with no window sort.
+const betaS = (d, a, b, x) => d.bind([`${a} + ${b}`, `LOG(${x})`, `${a} * LOG(${x}) + ${b} * LOG(1 - ${x}) - ${lg(d, b)}`], (ab, lnx, base) =>
+  series(`CEILING(LEAST(45 / -${lnx} + 3 * ${ab} + 50, 500000))`,
+    `EXP(${base} + @n * ${lnx} + ${lgamma(`(${ab} + @n)`)} - ${lgPos(`(${a} + @n + 1)`)})`));
 // One series, on the side of the mean where it converges fast: past it, 1 - I_(1-x)(b, a). (x
 // outside 0 to 1 reads 1/2 in the series, whose value is not taken.)
 function betaCDF(d, a, b, x) {
@@ -125,7 +124,7 @@ function newton(d, x0, p, F, f, space = 'x') {
   const dxdu = { x: () => '1', log: x => x, logit: x => `${x} * (1 - ${x})` }[space];
   let u = d.bind([x0], x => to(x));
   for (let i = 0; i < STEPS; i++) {
-    u = d.bind([solid(u)], u => d.bind([from(u)], x => `(${u} - (${F(x)} - ${p}) / NULLIF(${f(x)} * ${dxdu(x)}, 0))`));
+    u = d.bind([solid(u)], u => d.bind([solid(from(u))], x => `(${u} - (${F(x)} - ${p}) / NULLIF(${f(x)} * ${dxdu(x)}, 0))`));
   }
   return from(u);
 }

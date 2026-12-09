@@ -1,0 +1,16 @@
+// note: stress test exposing FORMAT number/date, General Number, and ordered CONCATENATEX with text sorting
+EVALUATE
+SUMMARIZECOLUMNS(
+    'item'[i_category],
+    'item'[i_class],
+    "fmt_cur", FORMAT([Store Revenue], "$#,##0.00;($#,##0.00);0.00"),
+    "fmt_pct", FORMAT([Store Revenue YoY], "0.00%"),
+    "fmt_dt", FORMAT(MAX('date_dim'[d_date]), "dddd, mmmm dd, yyyy"),
+    "top_brands", CONCATENATEX(
+        TOPN(3, VALUES('item'[i_brand]), [Store Revenue], DESC, 'item'[i_brand], ASC),
+        'item'[i_brand] & "=" & FORMAT([Store Revenue], "#,##0.0"),
+        " | ",
+        [Store Revenue], DESC, 'item'[i_brand], ASC
+    )
+)
+ORDER BY 'item'[i_category], 'item'[i_class]

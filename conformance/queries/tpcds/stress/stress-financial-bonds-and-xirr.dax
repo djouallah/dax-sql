@@ -1,0 +1,17 @@
+// note: stress test exposing financial function SQL workarounds (MDURATION, PRICE, XIRR) per category
+EVALUATE
+SUMMARIZECOLUMNS(
+    'item'[i_category],
+    "rev", [Store Revenue],
+    "mdur", MDURATION(DATE(2020, 1, 1), DATE(2028, 1, 1), 0.06, 0.05 + DIVIDE(MOD(ABS(INT([Store Revenue])), 50), 1000, 0), 2, 1),
+    "price", PRICE(DATE(2020, 1, 1), DATE(2028, 1, 1), 0.06, 0.05 + DIVIDE(MOD(ABS(INT([Store Revenue])), 50), 1000, 0), 100, 2, 1),
+    "xirr", XIRR(
+        UNION(
+            ROW("amt", -1000.0, "dt", DATE(2024, 1, 1)),
+            ROW("amt", 600.0, "dt", DATE(2024, 7, 1)),
+            ROW("amt", 550.0 + MOD(ABS(INT([Store Revenue])), 100), "dt", DATE(2025, 1, 1))
+        ),
+        [amt], [dt], 0.1
+    )
+)
+ORDER BY 'item'[i_category]

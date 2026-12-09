@@ -1,0 +1,12 @@
+// note: stress test exposing correlated Pareto cumulative sum + PERCENTILEX.INC + MEDIANX
+EVALUATE
+SUMMARIZECOLUMNS(
+    'item'[i_category],
+    "rev", [Store Revenue],
+    "cum_rev",
+        VAR cur = [Store Revenue]
+        RETURN SUMX(FILTER(ALL('item'[i_category]), [Store Revenue] >= cur), [Store Revenue]),
+    "p90_class", PERCENTILEX.INC(VALUES('item'[i_class]), [Store Revenue], 0.9),
+    "med_class", MEDIANX(VALUES('item'[i_class]), [Store Revenue])
+)
+ORDER BY [rev] DESC, 'item'[i_category]

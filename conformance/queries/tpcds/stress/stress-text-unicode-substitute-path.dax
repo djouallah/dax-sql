@@ -1,0 +1,11 @@
+// note: stress test exposing text workarounds (nth SUBSTITUTE, UTF-16 LEN, UPPER/LOWER, PATHITEM, text sort key)
+EVALUATE
+SUMMARIZECOLUMNS(
+    'item'[i_category],
+    "rev", [Store Revenue],
+    "sub2", SUBSTITUTE(UPPER(TRIM(MAX('item'[i_brand]))), " ", "_", 2),
+    "len_u16", LEN(MAX('item'[i_brand]) & " | " & MIN('item'[i_brand])),
+    "path_item", PATHITEM(MAX('item'[i_category]) & "|" & MAX('item'[i_class]) & "|" & MAX('item'[i_brand]), 2),
+    "first_code", UNICODE(LEFT(MIN('item'[i_brand]), 1))
+)
+ORDER BY 'item'[i_category]

@@ -1,0 +1,14 @@
+// note: stress test exposing multi-measure time intelligence (YTD, LY, YoY) + RANKX + ALLSELECTED share
+EVALUATE
+SUMMARIZECOLUMNS(
+    'store'[s_state],
+    'date_dim'[d_year],
+    "rev", [Store Revenue],
+    "ytd", [Store Revenue YTD],
+    "ly", [Store Revenue Same Period LY],
+    "yoy", [Store Revenue YoY],
+    "cat_yoy", [Catalog Sales YoY],
+    "rank_ytd", RANKX(ALL('store'[s_state]), [Store Revenue YTD], , DESC, Dense),
+    "share_ytd", DIVIDE([Store Revenue YTD], CALCULATE([Store Revenue YTD], ALLSELECTED('store'[s_state])))
+)
+ORDER BY 'date_dim'[d_year], 'store'[s_state]

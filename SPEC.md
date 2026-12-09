@@ -12,6 +12,10 @@ read from a `.bim`, TMDL, or an [Apache Ossie](https://github.com/apache/ossie) 
   [formats/ossie.js](formats/ossie.js) records the commit dax-sql was last checked against.
   [ossie.yml](.github/workflows/ossie.yml) lists the `core-spec` commits made since then. Read
   them, follow them, then move `OSSIE.commit` forward.
+- **Substrait: `substrait-io/substrait` main.** Emit and read back valid Substrait plans against
+  `substrait-io/substrait` `main`, keeping `VERSION` in [src/substrait.js](src/substrait.js)
+  current and adopting new spec features (such as `RelCommon` on `ReferenceRel` in v0.110) as
+  they land so the plan stays clean and free of unnecessary wrappers.
 - **Power BI decides the answer.** A query that returns anything other than Power BI's answer is
   a bug, with no waivers. If a semantic is unclear, write probe queries and run them through
   the Oracle rather than guessing.

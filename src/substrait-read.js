@@ -77,10 +77,15 @@ export function readSubstrait(plan, model, options = {}) {
         anchor(b, src.cols);
         return P.select(src, ex(b.condition, src.cols));
       }
+      case 'reference': {
+        const d = defs[b.subtreeOrdinal];
+        const map = b.common?.emit?.outputMapping ?? d.rel.cols.map((_, i) => i);
+        return { k: 'shared', def: d, picks: map.map(i => d.rel.cols[i]), cols: out() };
+      }
       case 'project': {
         if (aliasOf(b) === 'series') return series(b, out());
         const input = b.input;
-        if (input.reference) {
+        if (input.reference && !input.reference.common) {
           const d = defs[input.reference.subtreeOrdinal];
           return { k: 'shared', def: d, picks: b.expressions.map(e => d.rel.cols[fieldOf(e)]), cols: out() };
         }

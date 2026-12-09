@@ -1,4 +1,4 @@
-// The query plan as a Substrait plan (https://substrait.io, the specification on main: v0.109),
+// The query plan as a Substrait plan (https://substrait.io, the specification on main: v0.110),
 // in its JSON form: what every dialect's SQL is written from (substrait-read.js reads it back).
 // Each relation and scalar is a Substrait relation or expression, each function one of
 // Substrait's own extension functions (comparison, boolean, arithmetic, rounding, logarithmic,
@@ -27,7 +27,7 @@
 //                         ('i64', 'fp64', 'string', 'bool', 'date', 'timestamp', 'decimal(19,4)');
 //                         by default from the model's columns
 
-export const VERSION = { minorNumber: 109, producer: 'dax-sql' };
+export const VERSION = { minorNumber: 110, producer: 'dax-sql' };
 export const URN = {
   dax: 'extension:dax-sql:duckdb_scalar',
   comparison: 'extension:io.substrait:functions_comparison',
@@ -448,8 +448,8 @@ export function toSubstrait(plan, options = {}) {
       case 'shared': {
         const d = r.def;
         const at = r.picks.map(c => d.rel.cols.indexOf(c));
-        const input = options.inline ? inlined(d) : { reference: { subtreeOrdinal: D(d) } };
-        return { project: { common: emitOf(range(d.rel.cols.length, at.length)), input, expressions: at.map(i => field(i)) } };
+        if (!options.inline) return { reference: { common: emitOf(at), subtreeOrdinal: D(d) } };
+        return { project: { common: emitOf(range(d.rel.cols.length, at.length)), input: inlined(d), expressions: at.map(i => field(i)) } };
       }
       // GENERATESERIES: generate_series of the steps 0 .. n, each start + its number of steps;
       // the start, end and step beside it (not output). Bounds of the one row of src: a lateral

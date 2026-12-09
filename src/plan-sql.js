@@ -361,16 +361,20 @@ export class PlanSql {
             const prev = this.liftedCalls;
             this.liftedCalls = new Map(prev);
             const joins = [], grouped = [];
-            const gName = this.alias('fn'), gAlias = this.alias('x');
             try {
               for (const call of calls) {
                 const rawArgs = call.op === 'defined' ? call.a.slice(0, call.argc ?? call.a.length - 1) : call.a;
                 const argsSql = rawArgs.map(a => this.scalar(a, EMPTY));
                 const exprSql = this.d.liftExpr?.(call.name, argsSql, rawArgs);
                 if (exprSql != null) {
-                  const col = `_v${grouped.length}`;
-                  grouped.push(`${exprSql} AS ${col}`);
-                  this.liftedCalls.set(call, `${gAlias}.${col}`);
+                  let bucket = grouped.at(-1);
+                  if (!bucket || bucket.items.length >= 2) {
+                    bucket = { name: this.alias('fn'), alias: this.alias('x'), items: [] };
+                    grouped.push(bucket);
+                  }
+                  const col = `_v${bucket.items.length}`;
+                  bucket.items.push(`${exprSql} AS ${col}`);
+                  this.liftedCalls.set(call, `${bucket.alias}.${col}`);
                   continue;
                 }
                 const { cte, col, recursive } = this.d.liftCall(call.name, argsSql, sName, rid, p => this.alias(p), e => this.ctes.push(e), rawArgs);
@@ -379,9 +383,9 @@ export class PlanSql {
                 joins.push(` LEFT JOIN ${cte} AS ${jAlias} ON ${sAlias}.${rid} = ${jAlias}.${rid}`);
                 this.liftedCalls.set(call, `${jAlias}.${col}`);
               }
-              if (grouped.length) {
-                this.ctes.push({ name: gName, sql: `SELECT ${rid}, ${grouped.join(', ')} FROM ${sName}`, temp: true });
-                joins.unshift(` LEFT JOIN ${gName} AS ${gAlias} ON ${sAlias}.${rid} = ${gAlias}.${rid}`);
+              for (const b of grouped.reverse()) {
+                this.ctes.push({ name: b.name, sql: `SELECT ${rid}, ${b.items.join(', ')} FROM ${sName}`, temp: true });
+                joins.unshift(` LEFT JOIN ${b.name} AS ${b.alias} ON ${sAlias}.${rid} = ${b.alias}.${rid}`);
               }
               const items = r.items.map(i => `${this.val(i.expr, i.col)} AS ${cn(i.col)}`);
               return `SELECT ${items.length ? items.join(', ') : `1 AS ${this.alias('_e')}`} FROM ${sName} AS ${sAlias}${joins.join('')}`;

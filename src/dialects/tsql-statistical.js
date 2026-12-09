@@ -19,25 +19,26 @@ const lgamma = x => `CASE WHEN ${x} >= 0.5 THEN ${lgPos(x)} ELSE LOG(PI() / SIN(
 // log Γ of a value, named once.
 const lg = (d, v) => d.bind([v], lgamma);
 
-// The sum of a series over n = 0 .. count of closed-form terms `term` (n a name, @n): each
-// row's term computed in a derived table so SUM aggregates a plain column with no window spool.
+// The sum of a series over n = 0 .. count of closed-form terms `term` (n a name, @n): bounded by
+// a constant literal stop (4096) with WHERE value <= count so Fabric Polaris sees exact compile-time
+// cardinality instead of an unbounded dynamic BIGINT TVF.
 function series(count, term) {
   const n = 'CAST(value AS FLOAT)';
   return `(SELECT COALESCE(SUM(dax_t), 0) FROM (SELECT ${term.replaceAll('@n', n)} AS dax_t
-    FROM GENERATE_SERIES(CAST(0 AS BIGINT), CAST(${count} AS BIGINT))) AS dax_s)`;
+    FROM GENERATE_SERIES(CAST(0 AS BIGINT), CAST(4096 AS BIGINT)) WHERE value <= ${count}) AS dax_s)`;
 }
 
 // P(a, x), the regularized lower incomplete gamma: e^-x x^a sum x^n / Γ(a + n + 1).
 // They rise to n near x and fall after; x + 10 sqrt(x) + 50 of them leave none past 1e-17.
 // (a > 0 and n >= 0 give a + n + 1 >= 1 > 0.5, so lgPos applies directly; of x = 0, none.)
 const gammaP = (d, a, x) => d.bind([a, x], (a, x) => d.bind([`LOG(NULLIF(${x}, 0))`], lnx =>
-  series(`CEILING(LEAST(${x} + 10 * SQRT(${x}) + 50, 200000))`,
+  series(`CEILING(LEAST(${x} + 10 * SQRT(${x}) + 50, 4096))`,
     `EXP((${a} + @n) * ${lnx} - ${x} - ${lgPos(`(${a} + @n + 1)`)})`)));
 
 // I_x(a, b) of 0 < x < 1, the regularized incomplete beta: x^a (1 - x)^b sum Γ(a + b + n) /
 // (Γ(a + n + 1) Γ(b)) x^n, each term closed-form by Lanczos with no window sort.
 const betaS = (d, a, b, x) => d.bind([`${a} + ${b}`, `LOG(${x})`, `${a} * LOG(${x}) + ${b} * LOG(1 - ${x}) - ${lg(d, b)}`], (ab, lnx, base) =>
-  series(`CEILING(LEAST(45 / -${lnx} + 3 * ${ab} + 50, 500000))`,
+  series(`CEILING(LEAST(45 / -${lnx} + 3 * ${ab} + 50, 4096))`,
     `EXP(${base} + @n * ${lnx} + ${lgamma(`(${ab} + @n)`)} - ${lgPos(`(${a} + @n + 1)`)})`));
 // One series, on the side of the mean where it converges fast: past it, 1 - I_(1-x)(b, a). (x
 // outside 0 to 1 reads 1/2 in the series, whose value is not taken.)
@@ -52,23 +53,23 @@ function betaCDF(d, a, b, x) {
 const phi = (d, z) => d.bind([z], z => `(0.5 + SIGN(${z}) * 0.5 * ${gammaP(d, '0.5e0', `(${z} * ${z} / 2)`)})`);
 const pdfNormal = z => `(EXP(-0.5 * ${z} * ${z}) / SQRT(2 * PI()))`;
 
-// Acklam's inverse of the normal CDF (relative error 1.15e-9), of 0 < p < 1.
-const A = [-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02, 1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239e+00];
-const B = [-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02, 6.680131188771972e+01, -1.328068155288572e+01];
-const C = [-7.784894002430293e-03, -3.223964580411365e-01, -2.400758277161838e+00, -2.549732539343734e+00, 4.374664141464968e+00, 2.938163982698783e+00];
-const D = [7.784695709041462e-03, 3.224671290700398e-01, 2.445134137142996e+00, 3.754408661907416e+00];
-const horner = (cs, x) => cs.slice(1).reduce((acc, c) => `(${acc} * ${x} + ${c})`, String(cs[0]));
-function acklam(d, p) {
-  return d.bind([`LEAST(GREATEST(${p}, 1e-300), 1 - 1e-16)`], p => d.bind([`SQRT(-2 * LOG(CASE WHEN ${p} < 0.5 THEN ${p} ELSE 1 - ${p} END))`, `(${p} - 0.5)`], (q, c) => d.bind([`${c} * ${c}`], r => {
-    const tail = `${horner(C, q)} / (${horner(D, q)} * ${q} + 1)`;
-    return `CASE WHEN ${p} < 0.02425 THEN ${tail} WHEN ${p} > 0.97575 THEN -(${tail})
-      ELSE ${horner(A, r)} * ${c} / (${horner(B, r)} * ${r} + 1) END`;
-  })));
-}
-// Newton's steps on the CDF from Acklam's value: two take it to a double's precision.
+// Wichura's Algorithm AS 241 (PPND16, 1988): inverse of the standard normal CDF to 1.1e-16
+// (full IEEE 754 double precision) across 0 < p < 1 with rational polynomials and no series.
+const WA = [3.3871328727963666080e0, 1.3314166789178437745e2, 1.9715909503065514427e3, 1.3731693765509461125e4, 4.5921953931549871457e4, 6.7265770927008700853e4, 3.3430575583588128105e4, 2.5090809287301226727e3];
+const WB = [1.0, 4.2313330701600911252e1, 6.8718700749205790830e2, 5.3941960214247511077e3, 2.1213794301586595867e4, 3.9307895800092710610e4, 2.8729085735721942674e4, 5.2264952788528545610e3];
+const WC = [1.42343711074968357734e0, 4.63033784615654529590e0, 5.76949722146069140550e0, 3.64784832476320460504e0, 1.27045825245236838258e0, 2.41780725177450611770e-1, 2.27238449892691845833e-2, 7.74545014278341407640e-4];
+const WD = [1.0, 2.05319162663775882187e0, 1.67638483018380384940e0, 6.89767334985100004550e-1, 1.48103976427480074590e-1, 1.51986665636164571966e-2, 5.47593808499534494600e-4, 1.05075007164441684324e-9];
+const WE = [6.65790464350110377720e0, 5.46378491116411436990e0, 1.78482653991729133580e0, 2.96560571828504891230e-1, 2.65321895265761230930e-2, 1.24266094738807843860e-3, 2.71155556874348757815e-5, 2.01033439929228813265e-7];
+const WF = [1.0, 5.99832206555887937690e-1, 1.36929880922735805310e-1, 1.48753612908506148525e-2, 7.86869131145613259100e-4, 1.84631831751005468180e-5, 1.42151175831644588870e-7, 2.04426310338993978564e-15];
+const polyAsc = (cs, x) => [...cs].reverse().slice(1).reduce((acc, c) => `(${acc} * ${x} + ${c})`, String(cs[cs.length - 1]));
 function normalInv(d, p) {
-  const step = (x, vp) => d.bind([x], x => `(${x} - (${phi(d, x)} - ${vp}) / NULLIF(${pdfNormal(x)}, 0))`);
-  return d.bind([`LEAST(GREATEST(${p}, 1e-300), 1 - 1e-16)`], p => `CASE WHEN ${p} = 0.5 THEN 0e0 ELSE ${step(step(acklam(d, p), p), p)} END`);
+  return d.bind([`LEAST(GREATEST(${p}, 1e-300), 1 - 1e-16)`], p =>
+    d.bind([`(${p} - 0.5)`, `SQRT(-LOG(CASE WHEN ${p} < 0.5 THEN ${p} ELSE 1 - ${p} END))`], (q, r) =>
+      d.bind([`(0.180625 - ${q} * ${q})`, `(${r} - 1.6)`, `(${r} - 5.0)`, `CASE WHEN ${q} < 0 THEN -1e0 ELSE 1e0 END`], (r0, r1, r2, sgn) =>
+        `CASE WHEN ${p} = 0.5 THEN 0e0
+          WHEN ABS(${q}) <= 0.425 THEN ${q} * ${polyAsc(WA, r0)} / ${polyAsc(WB, r0)}
+          WHEN ${r} <= 5.0 THEN ${sgn} * ${polyAsc(WC, r1)} / ${polyAsc(WD, r1)}
+          ELSE ${sgn} * ${polyAsc(WE, r2)} / ${polyAsc(WF, r2)} END`)));
 }
 
 const domain = (test, expr) => `CASE WHEN ${test} THEN ${expr} ELSE ${NAN} END`;
@@ -128,8 +129,8 @@ function newton(d, x0, p, F, f, space = 'x') {
   }
   return from(u);
 }
-// The standard normal quantile, roughly (Acklam's alone): a start for the others.
-const z0 = (d, p) => acklam(d, p);
+// The standard normal quantile (Wichura AS 241): a start for the others.
+const z0 = (d, p) => normalInv(d, p);
 
 // t with P(T <= t) = p of 0 < p < 1: from Cornish and Fisher's expansion about the normal's.
 const tInv = (d, p, df) => d.bind([z0(d, p)], z => {

@@ -8,7 +8,6 @@ import { formatNumber, formatDate } from './tsql-format.js';
 import { financialSQL } from './tsql-financial.js';
 import { mathSQL, NAN, over } from './tsql-math.js';
 import { statisticalSQL, STATISTICAL } from './tsql-statistical.js';
-import { LIFT_STATISTICAL } from './polars-statistical.js';
 
 const safePow = (base, exp) => {
   const b = `CAST(${base} AS FLOAT)`, lg = `(${exp}) * LOG(CASE WHEN (${b}) > 0.0 THEN ${b} ELSE 1.0 END)`;
@@ -64,7 +63,7 @@ export class TSqlDialect extends Dialect {
   // definition, many values each read several times, is past Fabric's expression limit, which
   // merges the projections that read each once).
   nativeFns = new Set(['format_number', 'format_date', 'dax_format_number', 'dax_format_date', 'unicode', 'exact', 'general_number', 'replace_nth', 'parse_number', 'parse_datetime']);
-  liftCalls = new Set([...LIFT_STATISTICAL, 'dax_xirr', 'parse_number']);
+  liftCalls = new Set(['dax_t_inv', 'dax_t_inv_2t', 'dax_chisq_inv', 'dax_chisq_inv_rt', 'dax_beta_inv', 'dax_confidence_t', 'dax_xirr', 'parse_number']);
   liftExpr(name, args, nodes) {
     return name === 'dax_xirr' ? null : `CAST(${this.fn(name, args, nodes)} AS FLOAT)`;
   }

@@ -1,2961 +1,2961 @@
 {
-  "adv-ty-blank-comparisons": {
-    "hash": "f8552a625749ab3d6e6b86217dcc16beb0be357b",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]",
-      "[h]",
-      "[i]",
-      "[j]",
-      "[k]",
-      "[l]"
-    ],
-    "rows": [
-      [
-        true,
-        true,
-        true,
-        false,
-        true,
-        false,
-        true,
-        false,
-        true,
-        true,
-        true,
-        true
-      ]
-    ]
-  },
-  "adv-ty-blank-date-arithmetic": {
-    "hash": "5e646e03ec99235aff94d241e7aacaddc8c4f7df",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]",
-      "[h]"
-    ],
-    "rows": [
-      [
-        "2024-01-01",
-        "2024-01-01",
-        -45292,
-        "1899-12-30 06:00:00",
-        null,
-        null,
-        null,
-        null
-      ]
-    ]
-  },
-  "adv-ty-blank-math-functions": {
-    "hash": "e064d855b61b39fb908a18bd967346c2ec9bd905",
-    "columns": [
-      "[abs]",
-      "[sign]",
-      "[int]",
-      "[round]",
-      "[sqrt]",
-      "[exp]",
-      "[pow]",
-      "[mod]",
-      "[trunc]",
-      "[ceil]",
-      "[floor]",
-      "[mround]",
-      "[even]",
-      "[quot]"
-    ],
-    "rows": [
-      [
-        null,
-        null,
-        null,
-        null,
-        null,
-        1,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    ]
-  },
-  "adv-ty-blank-text-functions": {
-    "hash": "3e0f898857b95507d9b6c3908eb5f8cf3e50e792",
-    "columns": [
-      "[len]",
-      "[left]",
-      "[upper]",
-      "[trim]",
-      "[amp]",
-      "[concat]",
-      "[rept]",
-      "[subst]",
-      "[isblank]",
-      "[eq]",
-      "[lenempty]",
-      "[ampblank]",
-      "[mid]",
-      "[find]",
-      "[exact]"
-    ],
-    "rows": [
-      [
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        false,
-        true,
-        0,
-        false,
-        null,
-        -1,
-        true
-      ]
-    ]
-  },
-  "adv-ty-boolean-arithmetic": {
-    "hash": "4f1548a4a29426d812e84a0ab6e519ac20872fcf",
-    "error": "Query (4, 95) The function SUMX cannot work with values of type Boolean."
-  },
-  "adv-ty-boolean-comparisons": {
-    "hash": "56e5431077e36e3f7f36735230d361d7718527ee",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]",
-      "[h]",
-      "[i]",
-      "[j]"
-    ],
-    "rows": [
-      [
-        true,
-        true,
-        true,
-        true,
-        false,
-        "t",
-        "t",
-        false,
-        true,
-        true
-      ]
-    ]
-  },
-  "adv-ty-boolean-eq-number": {
-    "hash": "db9e4968736cedc9a44154b0795537efa378e3d0",
-    "error": "Query (3, 19) DAX comparison operations do not support comparing values of type True/False with values of type Integer. Consider using the VALUE or FORMAT function to convert one of the values."
-  },
-  "adv-ty-ceiling-floor-negatives": {
-    "hash": "634326693520cea48815083893d4c671a0911e62",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]",
-      "[h]",
-      "[i]",
-      "[j]"
-    ],
-    "rows": [
-      [
-        -2,
-        -3,
-        -3,
-        -2,
-        0,
-        -2,
-        -2,
-        3,
-        6,
-        -6
-      ]
-    ]
-  },
-  "adv-ty-closingbalance-noncontiguous": {
-    "hash": "832094d150c836889eb491ad9e0023b83ba18d1c",
-    "columns": [
-      "[m]",
-      "[q]",
-      "[y]",
-      "[om]"
-    ],
-    "rows": [
-      [
-        "2024-04-30",
-        "2024-06-30",
-        "2024-12-31",
-        "2024-01-31"
-      ]
-    ]
-  },
-  "adv-ty-compare-accented-case": {
-    "hash": "0a61692b5a7e7c256be225bc70a387bc29453565",
-    "columns": [
-      "[Ü ü]",
-      "[É é]",
-      "[ß SS]",
-      "[Ø ø]"
-    ],
-    "rows": [
-      [
-        true,
-        true,
-        true,
-        true
-      ]
-    ]
-  },
-  "adv-ty-concat-number-text": {
-    "hash": "be021cc1981c5bb22813051f73812d6289527d57",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]",
-      "[h]",
-      "[i]",
-      "[j]",
-      "[k]",
-      "[l]",
-      "[m]"
-    ],
-    "rows": [
-      [
-        "0.333333333333333",
-        "0.00001",
-        "123456789012345678",
-        "-0.5",
-        "0.666666666666667",
-        "1E+15",
-        "1E+16",
-        "0.1",
-        "1.5",
-        "0.0000000001",
-        "110",
-        "12345678.9",
-        "-0.0000001"
-      ]
-    ]
-  },
-  "adv-ty-concatenatex-blanks-delimiters": {
-    "hash": "57c9fc7c856875385a647e13a787f1b6c6a39a11",
-    "columns": [
-      "[empty]",
-      "[nodelim]",
-      "[blanks]",
-      "[allblank]"
-    ],
-    "rows": [
-      [
-        true,
-        "Road BikeMountain BikeJerseyCapHelmet",
-        "Road Bike,Mountain Bike,,,",
-        ",,,,"
-      ]
-    ]
-  },
-  "adv-ty-concatenatex-number-text": {
-    "hash": "a955b674b9425853b87a9eca595530e488bf2d37",
-    "columns": [
-      "[a]",
-      "[b]"
-    ],
-    "rows": [
-      [
-        "333.333333333333;266.666666666667;16.6666666666667;6.66666666666667;20",
-        "142.8571|14.2857|114.2857|8.5714|7.1429|285.7143|14.2857|28.5714|114.2857|142.8571|2.8571"
-      ]
-    ]
-  },
-  "adv-ty-containsstring-wildcards": {
-    "hash": "8b32efcc30df7a07ed6e7de73ce33ec33003a341",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]",
-      "[h]",
-      "[i]",
-      "[j]"
-    ],
-    "rows": [
-      [
-        true,
-        true,
-        true,
-        false,
-        true,
-        true,
-        true,
-        false,
-        false,
-        true
-      ]
-    ]
-  },
-  "adv-ty-convert-integer-rounding": {
-    "hash": "e30fbad63f81dd9448be7cb5c28748dd3d790761",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]",
-      "[h]"
-    ],
-    "rows": [
-      [
-        3,
-        -3,
-        4,
-        2,
-        -1,
-        8,
-        1,
-        45293
-      ]
-    ]
-  },
-  "adv-ty-convert-number-halves": {
-    "hash": "89e1897d2dbe6e26de9ccf31898edc596f945e7c",
-    "columns": [
-      "[12.5]",
-      "[13.5]",
-      "[12.7]",
-      "[-12.5]"
-    ],
-    "rows": [
-      [
-        13,
-        14,
-        13,
-        -13
-      ]
-    ]
-  },
-  "adv-ty-convert-text-halves": {
-    "hash": "edf13eae110db2e50d03585ee35c29e675d6904d",
-    "columns": [
-      "[13.5]",
-      "[12.7]",
-      "[12.2]",
-      "[-12.5]",
-      "[0.5]"
-    ],
-    "rows": [
-      [
-        14,
-        13,
-        12,
-        -12,
-        0
-      ]
-    ]
-  },
-  "adv-ty-convert-text-number": {
-    "hash": "54084c29908f33218039ae8d4538df2c0a067334",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]"
-    ],
-    "rows": [
-      [
-        12,
-        12,
-        1000,
-        1234,
-        45292,
-        -1
-      ]
-    ]
-  },
-  "adv-ty-convert-types": {
-    "hash": "ff1d719fe3797e3084cbb39e9eccea22a206ab40",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]",
-      "[h]",
-      "[i]",
-      "[j]"
-    ],
-    "rows": [
-      [
-        "2024-01-01",
-        45292.5,
-        1.2346,
-        false,
-        "12",
-        "0.3",
-        "1/5/2024",
-        "2024-02-29",
-        "1899-12-29 12:00:00",
-        true
-      ]
-    ]
-  },
-  "adv-ty-currency-conversion-rounding": {
-    "hash": "213a6e1b2e3e2e19519e7eacf65d98e4f2a9ede7",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]",
-      "[h]"
-    ],
-    "rows": [
-      [
-        1.2346,
-        -1.2346,
-        1.0001,
-        1.0002,
-        0,
-        -0.0001,
-        12.3457,
-        2.0003
-      ]
-    ]
-  },
-  "adv-ty-currency-function-results": {
-    "hash": "7ff7113326c2b5f351ad398c6ab994883e3bdb79",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]",
-      "[h]"
-    ],
-    "rows": [
-      [
-        2,
-        2.556,
-        1.5,
-        1.4142135623730951,
-        23.3333,
-        1,
-        1.2100000000000002,
-        2.0002
-      ]
-    ]
-  },
-  "adv-ty-currency-products": {
-    "hash": "8f3a92e8db38d4157ad3b5f7979fd1604b178d4f",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]",
-      "[h]"
-    ],
-    "rows": [
-      [
-        1.00020001,
-        0.9999,
-        3.3333,
-        3.3333333333333335,
-        1.25,
-        1e-8,
-        0.99999,
-        0
-      ]
-    ]
-  },
-  "adv-ty-currency-sumx-per-row": {
-    "hash": "76a5d05432a0ff3dfcbb18df3210c839a0f2c57d",
-    "columns": [
-      "[rows]",
-      "[total]",
-      "[rows7]",
-      "[avg]",
-      "[mult]",
-      "[avgx]"
-    ],
-    "rows": [
-      [
-        2043.3334,
-        2043.3333,
-        875.7141,
-        79.6104,
-        2043.3129,
-        185.7576
-      ]
-    ]
-  },
-  "adv-ty-date-compare-number": {
-    "hash": "0217687e42d69f7789c5dcaa0086679367a4d92b",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]"
-    ],
-    "rows": [
-      [
-        true,
-        true,
-        true,
-        45293,
-        10,
-        true
-      ]
-    ]
-  },
-  "adv-ty-date-extremes": {
-    "hash": "0faf17093cb9eb7a4a22964b6b16daad70d2530e",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]"
-    ],
-    "rows": [
-      [
-        "9999-12-31",
-        "1899-12-31",
-        2,
-        "1899-12-31",
-        "2024-03-02",
-        "2025-01-01"
-      ]
-    ]
-  },
-  "adv-ty-date-from-serial-parts": {
-    "hash": "e8e68cae47cd07ec47d8ca7db0c188754b604dc5",
-    "columns": [
-      "[y1]",
-      "[m60]",
-      "[d60]",
-      "[m0]",
-      "[d0]",
-      "[w0]",
-      "[y-1]",
-      "[q]",
-      "[q2]",
-      "[yf]"
-    ],
-    "rows": [
-      [
-        1899,
-        2,
-        28,
-        12,
-        30,
-        7,
-        1899,
-        4,
-        2,
-        2024
-      ]
-    ]
-  },
-  "adv-ty-date-number-arithmetic": {
-    "hash": "a98c33697bc506c503439ed5d49b537ba6ba121b",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]",
-      "[h]",
-      "[i]"
-    ],
-    "rows": [
-      [
-        "2024-02-29",
-        "1900-12-30",
-        "1899-12-30 06:00:00",
-        "1899-12-21",
-        0,
-        "2024-02-29",
-        "2024-02-29",
-        45292.5,
-        90584
-      ]
-    ]
-  },
-  "adv-ty-date-rollover": {
-    "hash": "8d815a15e3016c4d2a92f9651ac1f0b17211b806",
-    "error": "Query (3, 66) An argument of function 'DATE' has the wrong data type or the result is too large or too small."
-  },
-  "adv-ty-date-serials": {
-    "hash": "994a9cd69191bc4cc6d06c908ea254d6e551683a",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]"
-    ],
-    "rows": [
-      [
-        0,
-        2,
-        45292,
-        45356,
-        "2024-01-01",
-        -1,
-        0.25
-      ]
-    ]
-  },
-  "adv-ty-date-year-past-9999": {
-    "hash": "16e27a4a5b1198e8d65d5f192a0e616ef38a4a28",
-    "error": "Query (3, 19) An argument of function 'DATE' has the wrong data type or the result is too large or too small."
-  },
-  "adv-ty-dateadd-days-past-table": {
-    "hash": "292cb9bc5b5207bbdf70202ce825aab5c6aa0329",
-    "columns": [
-      "[fwd]",
-      "[fwdmin]",
-      "[back]",
-      "[out]"
-    ],
-    "rows": [
-      [
-        2,
-        "2024-12-30",
-        null,
-        null
-      ]
-    ]
-  },
-  "adv-ty-dateadd-fact-column": {
-    "hash": "c2fdf94824681b6a03b624c04f13957b176f8c7f",
-    "columns": [
-      "[n]",
-      "[list]"
-    ],
-    "rows": [
-      [
-        5,
-        "2023-02-10,2023-02-20,2023-06-05,2023-12-30,2024-01-10"
-      ]
-    ]
-  },
-  "adv-ty-dateadd-fact-column-one-date": {
-    "hash": "a4858237aee4470281fb46b410fe089d9dfc70a6",
-    "columns": [
-      "[list]"
-    ],
-    "rows": [
-      [
-        null
-      ]
-    ]
-  },
-  "adv-ty-dateadd-fact-column-one-date-month-end": {
-    "hash": "45215652de6edef7d0f0282d835301f6d6d751ef",
-    "columns": [
-      "[list]"
-    ],
-    "rows": [
-      [
-        null
-      ]
-    ]
-  },
-  "adv-ty-dateadd-fact-column-part-of-month-back": {
-    "hash": "86868737326f562911cb05cae5064f334e8a9399",
-    "columns": [
-      "[list]"
-    ],
-    "rows": [
-      [
-        null
-      ]
-    ]
-  },
-  "adv-ty-dateadd-fact-column-two-months": {
-    "hash": "da68675c423d000752aec7d55c8b66535417cdb3",
-    "error": "Query (3, 50) Function 'DATEADD' expects a contiguous selection when the date column is not unique, has gaps or it contains time portion."
-  },
-  "adv-ty-dateadd-fractional-interval": {
-    "hash": "ab7a317d962f585efd4911dc0212b04a5e879b22",
-    "columns": [
-      "[n]",
-      "[min]"
-    ],
-    "rows": [
-      [
-        1,
-        "2024-03-15"
-      ]
-    ]
-  },
-  "adv-ty-dateadd-noncontiguous-month-ends": {
-    "hash": "ae0b59c430aa86a21be9b8e0ed5e032f283857fa",
-    "columns": [
-      "[list]"
-    ],
-    "rows": [
-      [
-        "2024-02-29,2024-04-30,2024-06-30"
-      ]
-    ]
-  },
-  "adv-ty-dateadd-quarter-month-ends": {
-    "hash": "aa6c437690ba1942df7da008bf50eda5a8161b8c",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]"
-    ],
-    "rows": [
-      [
-        "02-29",
-        "08-29,08-30,08-31",
-        "11-30"
-      ]
-    ]
-  },
-  "adv-ty-dateadd-year-february": {
-    "hash": "d5fc2a0e2cf2ce280a0378a81342cdc7b38a7616",
-    "columns": [
-      "[fwd]",
-      "[back]",
-      "[part]",
-      "[last]"
-    ],
-    "rows": [
-      [
-        29,
-        28,
-        10,
-        "2024-02-29"
-      ]
-    ]
-  },
-  "adv-ty-datediff-fraction-seconds": {
-    "hash": "b149961d8301cb1b55ffe68ca638a6a5391c7ee6",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]"
-    ],
-    "rows": [
-      [
-        1,
-        1,
-        1
-      ]
-    ]
-  },
-  "adv-ty-datediff-negative-spans": {
-    "hash": "e95daca8ad466da39b6aebd3065224e2a1fadf18",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]",
-      "[h]",
-      "[i]"
-    ],
-    "rows": [
-      [
-        -2,
-        1,
-        -1,
-        1,
-        1,
-        -1,
-        1,
-        0,
-        -481
-      ]
-    ]
-  },
-  "adv-ty-datediff-time-units": {
-    "hash": "b57a2957d09e99d43d561f9e4dc3d233f8e6ec95",
-    "columns": [
-      "[h]",
-      "[m]",
-      "[s]",
-      "[ys]",
-      "[d]",
-      "[hb]",
-      "[t]"
-    ],
-    "rows": [
-      [
-        1,
-        1,
-        1,
-        31622400,
-        1,
-        -2,
-        -30
-      ]
-    ]
-  },
-  "adv-ty-datesbetween-blanks": {
-    "hash": "7a6d80bccc107725ec2bae9380cd840c25236bc3",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]"
-    ],
-    "rows": [
-      [
-        5,
-        4,
-        731,
-        null,
-        1960
-      ]
-    ]
-  },
-  "adv-ty-datesbetween-datetime-bounds": {
-    "hash": "49544b79ceda26f9a3a3ca8d48a312d279941b6a",
-    "columns": [
-      "[n]",
-      "[min]"
-    ],
-    "rows": [
-      [
-        3,
-        "2024-01-01"
-      ]
-    ]
-  },
-  "adv-ty-datesbetween-ignores-month-filter": {
-    "hash": "11d5ea3bbf167e962a8287c35f48bcbd01a37553",
-    "columns": [
-      "[n]",
-      "[s]"
-    ],
-    "rows": [
-      [
-        366,
-        4120
-      ]
-    ]
-  },
-  "adv-ty-datesinperiod-fact-column-from-order": {
-    "hash": "1919a5681005fea52a1b53cdce7d05034533b784",
-    "columns": [
-      "[back]",
-      "[on]",
-      "[before first]"
-    ],
-    "rows": [
-      [
-        "2023-02-10,2023-02-20",
-        "2023-02-20",
-        "2023-01-15,2023-02-10,2023-02-20"
-      ]
-    ]
-  },
-  "adv-ty-datesinperiod-fact-column-gap": {
-    "hash": "65ac8d2428878e8f47f4b01ae923ddada5614bf3",
-    "columns": [
-      "[on]",
-      "[back]"
-    ],
-    "rows": [
-      [
-        null,
-        null
-      ]
-    ]
-  },
-  "adv-ty-datesinperiod-grains": {
-    "hash": "0f4ab757a72d99dae0739375abbd15a8ac9a5412",
-    "columns": [
-      "[yback]",
-      "[yfwd]",
-      "[mfwd]",
-      "[qback]",
-      "[dback]",
-      "[zero]",
-      "[ybackmin]"
-    ],
-    "rows": [
-      [
-        366,
-        307,
-        29,
-        92,
-        7,
-        null,
-        "2023-03-01"
-      ]
-    ]
-  },
-  "adv-ty-datesinperiod-outside-table": {
-    "hash": "f9bfa4ac8088951e1c42f827727264171f7ac503",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]"
-    ],
-    "rows": [
-      [
-        null,
-        31,
-        null,
-        null
-      ]
-    ]
-  },
-  "adv-ty-datesmtd-across-quarter": {
-    "hash": "00741fed1781caa14355e92b2efc2c43fdc24f75",
-    "columns": [
-      "[mtd]",
-      "[qtd]",
-      "[ytd]",
-      "[s]"
-    ],
-    "rows": [
-      [
-        5,
-        5,
-        96,
-        null
-      ]
-    ]
-  },
-  "adv-ty-datesytd-fiscal-year-ends": {
-    "hash": "1f8ae2ee14ab83c0f7aeab32793bb56001b5f754",
-    "columns": [
-      "[dec]",
-      "[jun]",
-      "[mar]",
-      "[sep]",
-      "[first]"
-    ],
-    "rows": [
-      [
-        152,
-        336,
-        61,
-        244,
-        "2024-04-01"
-      ]
-    ]
-  },
-  "adv-ty-datesytd-noncontiguous": {
-    "hash": "2f8904a6541ae2f71b56ecbf7457fb54da99ebf3",
-    "columns": [
-      "[days]",
-      "[s]",
-      "[ytd]"
-    ],
-    "rows": [
-      [
-        197,
-        4120,
-        4120
-      ]
-    ]
-  },
-  "adv-ty-datesytd-year-end-month-name": {
-    "hash": "cc141c24e01e488e88866f097851b5cc42df8912",
-    "columns": [
-      "[n]",
-      "[first]"
-    ],
-    "rows": [
-      [
-        336,
-        "2023-07-01"
-      ]
-    ]
-  },
-  "adv-ty-datesytd-year-end-with-year": {
-    "hash": "38f99c53476fc0e852d02a0a185e20f306d986d6",
-    "columns": [
-      "[n]",
-      "[first]"
-    ],
-    "rows": [
-      [
-        336,
-        "2023-07-01"
-      ]
-    ]
-  },
-  "adv-ty-datevalue-forms": {
-    "hash": "87466eca457cbf37bee151a61f809726270a75b3",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]"
-    ],
-    "rows": [
-      [
-        "2024-02-29",
-        "2024-02-29",
-        "2024-02-29",
-        "2024-03-05",
-        "2024-03-01",
-        "2024-02-29",
-        "2024-03-05"
-      ]
-    ]
-  },
-  "adv-ty-datevalue-more-forms": {
-    "hash": "3264ce7cc7a560fb751165e351a5c56fec534a4c",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]"
-    ],
-    "rows": [
-      [
-        "2024-03-01",
-        "2024-03-05",
-        null,
-        "2024-03-05",
-        "1899-12-30",
-        null
-      ]
-    ]
-  },
-  "adv-ty-distinct-accents-sharp-s": {
-    "hash": "e2ce5540dc52a523de0472e07562a3f5765f0718",
-    "columns": [
-      "[Å å]",
-      "[é e]",
-      "[ß ss]",
-      "[æ ae]",
-      "[Ü ü]"
-    ],
-    "rows": [
-      [
-        2,
-        2,
-        2,
-        2,
-        2
-      ]
-    ]
-  },
-  "adv-ty-distinct-case-kept": {
-    "hash": "38639bb1f877aabe8bf540c47a0d4d843d3ab5e3",
-    "columns": [
-      "[kept]",
-      "[n]"
-    ],
-    "rows": [
-      [
-        "Red",
-        1
-      ]
-    ]
-  },
-  "adv-ty-distinct-case-kept-upper-first": {
-    "hash": "dd4ba7aba9704366f110aa690252efcfb09a442e",
-    "columns": [
-      "[kept]"
-    ],
-    "rows": [
-      [
-        "RED"
-      ]
-    ]
-  },
-  "adv-ty-divide-zero-blank": {
-    "hash": "695a162eccde59d6e0bdac662ededdff6116ebdd",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]",
-      "[h]",
-      "[i]",
-      "[j]",
-      "[k]",
-      "[l]"
-    ],
-    "rows": [
-      [
-        true,
-        true,
-        null,
-        true,
-        7,
-        true,
-        null,
-        null,
-        0,
-        null,
-        true,
-        true
-      ]
-    ]
-  },
-  "adv-ty-double-extremes": {
-    "hash": "258fc601747d222cce2ec99103d06d44be8d4aa0",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]"
-    ],
-    "rows": [
-      [
-        true,
-        true,
-        0,
-        "9.99988867182683E-321",
-        "1.79769313486232E+308",
-        true,
-        true
-      ]
-    ]
-  },
-  "adv-ty-edate-month-ends": {
-    "hash": "2fd76e6081f8178e3e0ab35e8b5571eea24f2cf3",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]",
-      "[h]"
-    ],
-    "rows": [
-      [
-        "2024-02-29",
-        "2025-02-28",
-        "2023-02-28",
-        "2024-07-31",
-        "2024-04-30",
-        "2024-02-15",
-        "2024-02-29",
-        "2024-02-29"
-      ]
-    ]
-  },
-  "adv-ty-eomonth-edges": {
-    "hash": "e012011a7e08fa9b407a4803eca75bc51599d124",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]"
-    ],
-    "rows": [
-      [
-        "2023-11-30",
-        "2025-02-28",
-        "2023-04-30",
-        "2024-12-31",
-        "2022-12-31",
-        "2024-02-29"
-      ]
-    ]
-  },
-  "adv-ty-exact-case": {
-    "hash": "318e6b43f431e8b5dc84b728efc6a109073579ba",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]",
-      "[h]"
-    ],
-    "rows": [
-      [
-        false,
-        false,
-        true,
-        true,
-        true,
-        false,
-        false,
-        true
-      ]
-    ]
-  },
-  "adv-ty-find-not-found-values": {
-    "hash": "a065fcaef9a967b896709b549ae3214f62c515f7",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]"
-    ],
-    "rows": [
-      [
-        null,
-        0,
-        -1,
-        -1,
-        -2,
-        true
-      ]
-    ]
-  },
-  "adv-ty-firstdate-lastdate-noncontiguous": {
-    "hash": "f103e3d785dee5d00a09fe25544c33da9fbfdb19",
-    "columns": [
-      "[f]",
-      "[l]",
-      "[fs]",
-      "[ls]"
-    ],
-    "rows": [
-      [
-        "2023-07-04",
-        "2024-12-31",
-        "2024-01-10",
-        "2024-02-29"
-      ]
-    ]
-  },
-  "adv-ty-fiscal-year-end-feb28-leap-day": {
-    "hash": "df035b829bb3a61509017c5b55b73e6d29625d44",
-    "columns": [
-      "[eoy]",
-      "[soy]",
-      "[ytd]"
-    ],
-    "rows": [
-      [
-        "2024-12-31",
-        "2024-02-29",
-        1
-      ]
-    ]
-  },
-  "adv-ty-fiscal-year-end-mid-month": {
-    "hash": "a7da47eb6e1e31731b7ed2b79c43f966cd529414",
-    "columns": [
-      "[soy 6/15]",
-      "[eoy 6/15]",
-      "[soy 2/29 2024]",
-      "[soy 2/29 2023]"
-    ],
-    "rows": [
-      [
-        "2024-06-16",
-        "2023-06-15",
-        "2024-02-02",
-        "2023-02-02"
-      ]
-    ]
-  },
-  "adv-ty-fixed-function": {
-    "hash": "b1a7a8c0b3a9f851fe84af760798e5779f25fd14",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]",
-      "[h]",
-      "[i]"
-    ],
-    "rows": [
-      [
-        "1,234.6",
-        "1,230",
-        "1234.57",
-        "-1",
-        "3",
-        "0.13",
-        "1,234,567.89",
-        "-1,234.5",
-        "0.0"
-      ]
-    ]
-  },
-  "adv-ty-float-equality": {
-    "hash": "ded6064aef94220ac5a569b25223e777c0d6bfe8",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]",
-      "[h]",
-      "[i]"
-    ],
-    "rows": [
-      [
-        false,
-        false,
-        true,
-        false,
-        5.551115123125783e-17,
-        false,
-        false,
-        "gt",
-        false
-      ]
-    ]
-  },
-  "adv-ty-floor-negative-significance": {
-    "hash": "f37ecd0981c70fff0eaa64e27cea3f1063073ea0",
-    "error": "Query (3, 19) An argument of function 'FLOOR' has the wrong data type or the result is too large or too small."
-  },
-  "adv-ty-format-currency-cultures": {
-    "hash": "5b9b838e2cc806dc3b1e44f3ed4eaf37fc67693e",
-    "columns": [
-      "[gb]",
-      "[ja]",
-      "[fr]",
-      "[es]"
-    ],
-    "rows": [
-      [
-        "-£1,234.50",
-        "-¥1,235",
-        "1 234,50 €",
-        "1.234,50 €"
-      ]
-    ]
-  },
-  "adv-ty-format-currency-values": {
-    "hash": "82450fbbbdd9d483ad01c1ea81ff54375a7499cc",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]"
-    ],
-    "rows": [
-      [
-        "1.234600",
-        "$6,130.00",
-        "-0.0001",
-        "1.5",
-        "875.714300",
-        "($1,234.50)"
-      ]
-    ]
-  },
-  "adv-ty-format-date-cultures-named": {
-    "hash": "e039e0c82f8eb0ef8e16b0635b8ad5c5c1e1c40e",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]",
-      "[h]",
-      "[i]",
-      "[j]"
-    ],
-    "rows": [
-      [
-        "05 March 2024",
-        "martes, 5 de marzo de 2024",
-        "2024年3月5日",
-        "mardi 5 mars 2024",
-        "05/03/2024",
-        "05.03.2024",
-        "05.03.2024 07:08:09",
-        "2024/03/05 7:08:09",
-        "7:08:09",
-        "7:08:09"
-      ]
-    ]
-  },
-  "adv-ty-format-date-locales": {
-    "hash": "2d23b3da20c6f3cea0ff2354537652d55e4d6385",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]"
-    ],
-    "rows": [
-      [
-        "05/03/2024",
-        "Dienstag, 5. März 2024",
-        "March",
-        "martes",
-        "05/03/2024 19:08:00",
-        "2024/03/05",
-        "19:08:00"
-      ]
-    ]
-  },
-  "adv-ty-format-date-tokens": {
-    "hash": "2b262a1f9bdfa6f82a40da4637371568825c20b6",
-    "columns": [
-      "[d]",
-      "[m]",
-      "[y]",
-      "[t]",
-      "[ampm]",
-      "[ttttt]",
-      "[wqy]",
-      "[ap]"
-    ],
-    "rows": [
-      [
-        "5 05 Tue Tuesday",
-        "3 03 Mar March",
-        "24 2024",
-        "7 07 8 08 9 09",
-        "07:08:09 PM",
-        "7:08:09 PM",
-        "3 1 65",
-        "12:30 am"
-      ]
-    ]
-  },
-  "adv-ty-format-dotnet-date-tokens": {
-    "hash": "f4413f54e4f116199f3e5832e79338b1115f4908",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]"
-    ],
-    "rows": [
-      [
-        "19:08",
-        "Mar",
-        "2024-03-05",
-        "tt",
-        "05.03.2024 19:08:09",
-        "19:08"
-      ]
-    ]
-  },
-  "adv-ty-format-general-number-ranges": {
-    "hash": "67b531d3c7e45d31a2e3174725252da6f4232eb0",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]",
-      "[h]"
-    ],
-    "rows": [
-      [
-        "0.0000123",
-        "0.333333333333333",
-        "-0.0000000001",
-        "123456789012",
-        "1E+15",
-        "1E+16",
-        "0.666666666666667",
-        "0.00001"
-      ]
-    ]
-  },
-  "adv-ty-format-ja-names": {
-    "hash": "bbb5e7a00186220936535305c3f223c50b90d57d",
-    "columns": [
-      "[dddd]",
-      "[ddd]",
-      "[mmm]"
-    ],
-    "rows": [
-      [
-        "Tuesday",
-        "Tue",
-        "Mar"
-      ]
-    ]
-  },
-  "adv-ty-format-large-numbers": {
-    "hash": "38d57b7f10452752cb95037a407d6e6bd0fa9497",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]"
-    ],
-    "rows": [
-      [
-        "9007199254740993",
-        "123,456,789,012,345,678",
-        "1000000000000000000000",
-        "-1,000,000,000,000,000.00",
-        "1E+21",
-        "123456789.123457000",
-        "0.0000001000"
-      ]
-    ]
-  },
-  "adv-ty-format-literals": {
-    "hash": "d05c91576c10db1f7d7e6fba5c006687c4e575e3",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]",
-      "[h]"
-    ],
-    "rows": [
-      [
-        "#5",
-        "5 unit",
-        "5 a;b",
-        "2024年3月5日",
-        "5 €",
-        "5!",
-        "x5x",
-        "5 %"
-      ]
-    ]
-  },
-  "adv-ty-format-named-dates-times": {
-    "hash": "95c034bbe3d767b28c141c91996e4eaec29ae851",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]",
-      "[h]",
-      "[i]"
-    ],
-    "rows": [
-      [
-        "05-Mar-24",
-        "07:08 PM",
-        "19:08",
-        "12:00:00 AM",
-        "12:00:00 AM",
-        "1:00:00 PM",
-        "12:00:00 PM",
-        "12/30/1899",
-        "Tuesday, March 5, 2024"
-      ]
-    ]
-  },
-  "adv-ty-format-negative-zero-ties": {
-    "hash": "0e02782fc3b87c092b1ee92487bd682a7fb6a5db",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]",
-      "[h]",
-      "[i]",
-      "[j]",
-      "[k]",
-      "[l]"
-    ],
-    "rows": [
-      [
-        "0",
-        "0.00",
-        "-1",
-        "1",
-        "2",
-        "0.13",
-        "0.38",
-        "-0.13",
-        "1.00E-20",
-        "0.0",
-        "2.68",
-        "1.01"
-      ]
-    ]
-  },
-  "adv-ty-format-number-locales": {
-    "hash": "70137b2493f18d682c68163d9ff680f3f6b2e783",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]"
-    ],
-    "rows": [
-      [
-        "£1,234.50",
-        "¥1,235",
-        "1 234,50",
-        "25,00%",
-        "-1.234,50 €",
-        "1234,5",
-        "1,234,567.5"
-      ]
-    ]
-  },
-  "adv-ty-format-percent": {
-    "hash": "a4934dd6180634cb36e8a1bd317b806a0c17a22b",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]",
-      "[h]",
-      "[i]",
-      "[j]"
-    ],
-    "rows": [
-      [
-        "50%",
-        "-0.5%",
-        "100.00%",
-        "12.35%",
-        "zero",
-        "0.0%",
-        "0%",
-        "%1",
-        "0.5%",
-        "-12.50%"
-      ]
-    ]
-  },
-  "adv-ty-format-percent-leading": {
-    "hash": "572537d5b679cf101a91dd6f03a42fced966036e",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]"
-    ],
-    "rows": [
-      [
-        "%0.5",
-        "%0",
-        "%12",
-        "%50%",
-        "50 %",
-        "%3"
-      ]
-    ]
-  },
-  "adv-ty-format-sections": {
-    "hash": "8e29d97e60653e89e48816967220e6f905ea9854",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]",
-      "[h]",
-      "[i]"
-    ],
-    "rows": [
-      [
-        "z",
-        "z",
-        "0",
-        "-1",
-        "",
-        "2",
-        "(2)",
-        "5",
-        ""
-      ]
-    ]
-  },
-  "adv-ty-format-text-input": {
-    "hash": "a4e439cfe6921427ab855b1a6a98911983b57845",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]"
-    ],
-    "rows": [
-      [
-        "12.5",
-        "2024-01-05",
-        "abc",
-        "abc",
-        "ABC",
-        "12"
-      ]
-    ]
-  },
-  "adv-ty-format-yyyymmdd-variants": {
-    "hash": "f5de0c9c7839066ef6fb2c9c177003ef23f15005",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]",
-      "[h]"
-    ],
-    "rows": [
-      [
-        "20240305",
-        "2024-03-05 07:08",
-        "03/05/2024",
-        "3/5/24",
-        "05-Mar-2024",
-        "2024-03-05T07:08:09",
-        "2024-03-05",
-        "2024-03-05 07:08:09"
-      ]
-    ]
-  },
-  "adv-ty-gcd-blank-half": {
-    "hash": "796622ab5b146c3dfacacfd535307a1ecc9949db",
-    "columns": [
-      "[gcd blank]",
-      "[lcm blank]",
-      "[gcd half]",
-      "[gcd half 2]",
-      "[gcd neg]"
-    ],
-    "rows": [
-      [
-        6,
-        0,
-        3,
-        2,
-        6
-      ]
-    ]
-  },
-  "adv-ty-gcd-three-args": {
-    "hash": "c734af20bb7c78b883cf333b3fad14d88d685b69",
-    "error": "Query (3, 33) Too many arguments were passed to the GCD function. The maximum argument count for the function is 2."
-  },
-  "adv-ty-int64-add-overflow": {
-    "hash": "3114ef07bd6be032d6ecad6bd57a0313028c2752",
-    "columns": [
-      "[a]"
-    ],
-    "rows": [
-      [
-        -9223372036854776000
-      ]
-    ]
-  },
-  "adv-ty-int64-past-double-precision": {
-    "hash": "3862c681104efea3c1398cfa01e8af5c3044cdd2",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]"
-    ],
-    "rows": [
-      [
-        9007199254740992,
-        9007199254740992,
-        9007199254740992,
-        9007199254740992,
-        "9007199254740993",
-        123456789012345680,
-        "9.00719925474099E+15"
-      ]
-    ]
-  },
-  "adv-ty-left-negative": {
-    "hash": "1d1ace8b50201d9417ab11f706d1ccbb069583d8",
-    "error": "Query (3, 19) An argument of function 'LEFT' has the wrong data type or has an invalid value."
-  },
-  "adv-ty-left-right-lengths": {
-    "hash": "3072cad5b09c090b7a77e3f5dcc03671c77c257f",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]",
-      "[h]",
-      "[i]",
-      "[j]",
-      "[k]"
-    ],
-    "rows": [
-      [
-        "abc",
-        "abc",
-        "",
-        "",
-        "a",
-        "45",
-        "ab",
-        "abc",
-        "1/5/",
-        "333",
-        false
-      ]
-    ]
-  },
-  "adv-ty-mid-beyond-length": {
-    "hash": "3bab327596219f9515701e4001a424ff5ff139a7",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]",
-      "[h]",
-      "[i]"
-    ],
-    "rows": [
-      [
-        "",
-        "bc",
-        "",
-        "ab",
-        "b",
-        "",
-        0,
-        false,
-        "234"
-      ]
-    ]
-  },
-  "adv-ty-mid-start-zero": {
-    "hash": "5335b56c32c7ca1402d8b891541220a48a262dfe",
-    "error": "Query (3, 19) An argument of function 'MID' has the wrong data type or has an invalid value."
-  },
-  "adv-ty-mod-quotient-negatives": {
-    "hash": "197f2d93493e646d2d0d09f4eb3fda9623e0be6a",
-    "error": "Query (4, 59) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
-  },
-  "adv-ty-mround-ties-signs": {
-    "hash": "4f4911fc913a7fa1c05e4f94af889178306c4061",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]",
-      "[h]"
-    ],
-    "rows": [
-      [
-        -6,
-        9,
-        -9,
-        3,
-        0,
-        0,
-        12,
-        -12
-      ]
-    ]
-  },
-  "adv-ty-nan-comparisons": {
-    "hash": "0fa93a2164f168094ff1a1e94222707c18b1961d",
-    "columns": [
-      "[eq]",
-      "[isnum]",
-      "[blank]",
-      "[gt]",
-      "[lt]",
-      "[label]"
-    ],
-    "rows": [
-      [
-        false,
-        true,
-        false,
-        false,
-        false,
-        "nan"
-      ]
-    ]
-  },
-  "adv-ty-openingbalance-dates": {
-    "hash": "0cd8a157fa82ac7f801dac983a13b35ecdd04925",
-    "columns": [
-      "[y]",
-      "[fy]",
-      "[q]",
-      "[m]"
-    ],
-    "rows": [
-      [
-        "2023-12-31",
-        "2023-06-30",
-        "2024-03-31",
-        "2024-04-30"
-      ]
-    ]
-  },
-  "adv-ty-openingbalance-first-period": {
-    "hash": "9d64fde2ccb03dff02fa8b73a0d2afa41f566d7f",
-    "columns": [
-      "[y]",
-      "[q]",
-      "[m]",
-      "[cm]"
-    ],
-    "rows": [
-      [
-        null,
-        null,
-        null,
-        "2023-01-31"
-      ]
-    ]
-  },
-  "adv-ty-operator-precedence-concat": {
-    "hash": "5f3b6d2f8ee28246fe17493ae1140edeb4c6ded2",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]"
-    ],
-    "rows": [
-      [
-        "33",
-        "645",
-        "15",
-        "-1",
-        "8",
-        "81"
-      ]
-    ]
-  },
-  "adv-ty-parallelperiod-grains": {
-    "hash": "0fc4c35f4474e8c6aa1b9d7f51b70cd6ecc0cf1b",
-    "columns": [
-      "[pm]",
-      "[nq]",
-      "[py]",
-      "[zero]",
-      "[span]"
-    ],
-    "rows": [
-      [
-        29,
-        92,
-        365,
-        29,
-        60
-      ]
-    ]
-  },
-  "adv-ty-power-edges": {
-    "hash": "88e455fd0ff23e40ef62792f80d55812cd10e73c",
-    "error": "Query (3, 19) An argument of function 'POWER' has the wrong data type or the result is too large or too small."
-  },
-  "adv-ty-previous-next-grains": {
-    "hash": "7fcc49fbbf35bea9eae712a7b13704688b0103ac",
-    "columns": [
-      "[pm]",
-      "[nm]",
-      "[pq]",
-      "[nq]",
-      "[pd]",
-      "[ny]"
-    ],
-    "rows": [
-      [
-        29,
-        29,
-        91,
-        null,
-        null,
-        366
-      ]
-    ]
-  },
-  "adv-ty-previous-next-noncontiguous": {
-    "hash": "86db4172ff581ed3653604081134ffcc8cf39622",
-    "columns": [
-      "[pm]",
-      "[pmn]",
-      "[nm]",
-      "[nmn]",
-      "[py]",
-      "[nd]"
-    ],
-    "rows": [
-      [
-        "2023-12-01",
-        31,
-        "2024-05-01",
-        31,
-        365,
-        "2024-04-16"
-      ]
-    ]
-  },
-  "adv-ty-randbetween-fraction": {
-    "hash": "cd6130141e33b8ccb6f8aaf96ddb66768194998c",
-    "error": "Query (3, 35) An argument of function 'RANDBETWEEN' has the wrong data type or the result is too large or too small."
-  },
-  "adv-ty-replace-more": {
-    "hash": "20aa9661ca435a1164ff15f83188392f734d68c3",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]"
-    ],
-    "rows": [
-      [
-        "ac",
-        "1x45",
-        "axc",
-        "x",
-        3,
-        "ax"
-      ]
-    ]
-  },
-  "adv-ty-round-negative-digits": {
-    "hash": "574f2407ccab9581d97c42d74023cc67b28f07d6",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]",
-      "[h]"
-    ],
-    "rows": [
-      [
-        1200,
-        -1300,
-        1300,
-        -1200,
-        -1200,
-        10,
-        -20,
-        -1300
-      ]
-    ]
-  },
-  "adv-ty-round-ties-signs": {
-    "hash": "7faa6d1ca5ca2870b56e82e627316ebb40693c1f",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]",
-      "[h]",
-      "[i]"
-    ],
-    "rows": [
-      [
-        -3,
-        -1,
-        1,
-        -1.5,
-        1.5,
-        2.35,
-        -2.35,
-        0.29,
-        2.57
-      ]
-    ]
-  },
-  "adv-ty-search-find-basics": {
-    "hash": "530eea1c0ab149e712eaf689096111cb2ccc2d92",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]",
-      "[h]",
-      "[i]",
-      "[j]"
-    ],
-    "rows": [
-      [
-        2,
-        -1,
-        4,
-        1,
-        1,
-        2,
-        3,
-        2,
-        2,
-        4
-      ]
-    ]
-  },
-  "adv-ty-search-not-found": {
-    "hash": "8401324b0ddf03b1f6792aa733efe0a4ab491ae7",
-    "error": "Query (3, 19) The search Text provided to function 'SEARCH' could not be found in the given text."
-  },
-  "adv-ty-sort-text-culture": {
-    "hash": "2bdac4c8b3a320841cf8686c7a136727484cc41b",
-    "columns": [
-      "[t]"
-    ],
-    "rows": [
-      [
-        "_x"
-      ],
-      [
-        "1"
-      ],
-      [
-        "10"
-      ],
-      [
-        "2"
-      ],
-      [
-        "A"
-      ],
-      [
-        "ä"
-      ],
-      [
-        "b"
-      ],
-      [
-        "-c"
-      ],
-      [
-        "coop"
-      ],
-      [
-        "co-op"
-      ],
-      [
-        "e"
-      ],
-      [
-        "é"
-      ],
-      [
-        "Ł"
-      ],
-      [
-        "m"
-      ],
-      [
-        "n"
-      ],
-      [
-        "ñ"
-      ],
-      [
-        "Ö"
-      ],
-      [
-        "ø"
-      ],
-      [
-        "ß"
-      ],
-      [
-        "st"
-      ],
-      [
-        "Z"
-      ],
-      [
-        "Ω"
-      ],
-      [
-        "я"
-      ]
-    ]
-  },
-  "adv-ty-sort-text-punctuation": {
-    "hash": "5ae1280fc6d0b358a3906ac1b8bc850b39ffbd31",
-    "columns": [
-      "[t]"
-    ],
-    "rows": [
-      [
-        " leading"
-      ],
-      [
-        "#tag"
-      ],
-      [
-        "$5"
-      ],
-      [
-        "(x)"
-      ],
-      [
-        "@at"
-      ],
-      [
-        "~t"
-      ],
-      [
-        "9 lives"
-      ],
-      [
-        "apple"
-      ],
-      [
-        "Äpple"
-      ],
-      [
-        "apple pie"
-      ],
-      [
-        "apple_pie"
-      ],
-      [
-        "Apple2"
-      ],
-      [
-        "applepie"
-      ],
-      [
-        "apple-pie"
-      ],
-      [
-        "apples"
-      ]
-    ]
-  },
-  "adv-ty-sply-fact-column": {
-    "hash": "26e5ec9aa0a943d5dd1d47d18a59ea52d03e7041",
-    "columns": [
-      "[n]",
-      "[list]"
-    ],
-    "rows": [
-      [
-        4,
-        "2023-01-15,2023-02-10,2023-02-20,2023-06-05"
-      ]
-    ]
-  },
-  "adv-ty-sply-noncontiguous-leap": {
-    "hash": "b6d96e1def5f158d844f4f98cf14793794393397",
-    "columns": [
-      "[n]",
-      "[list]",
-      "[py]"
-    ],
-    "rows": [
-      [
-        3,
-        "2023-01-10,2023-02-28,2023-03-31",
-        null
-      ]
-    ]
-  },
-  "adv-ty-startof-endof-noncontiguous": {
-    "hash": "d76a49ec64825e4f1d259b06751418b3b47911ec",
-    "columns": [
-      "[soy]",
-      "[eoy]",
-      "[som]",
-      "[eom]",
-      "[soq]",
-      "[eoq]"
-    ],
-    "rows": [
-      [
-        "2023-04-01",
-        "2024-12-31",
-        "2024-02-01",
-        "2024-05-31",
-        "2024-01-01",
-        "2024-06-30"
-      ]
-    ]
-  },
-  "adv-ty-substitute-edges": {
-    "hash": "01a8ea0e2d0dbb7c26573ece6498780e82f99d25",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]",
-      "[h]"
-    ],
-    "rows": [
-      [
-        "ba",
-        "abc",
-        "Abc",
-        "aba",
-        "abc",
-        "9239",
-        "ac",
-        "aba"
-      ]
-    ]
-  },
-  "adv-ty-text-compare-collation": {
-    "hash": "25b6e0229b490346f6e82518cc5b9cf18e6ad2d0",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]",
-      "[h]",
-      "[i]",
-      "[j]",
-      "[k]",
-      "[l]"
-    ],
-    "rows": [
-      [
-        false,
-        true,
-        true,
-        false,
-        true,
-        true,
-        true,
-        false,
-        false,
-        true,
-        true,
-        true
-      ]
-    ]
-  },
-  "adv-ty-text-currency-symbol-arithmetic": {
-    "hash": "0f27a7345f9dcc1a606f09803dda9e043a6ea06c",
-    "columns": [
-      "[a]"
-    ],
-    "rows": [
-      [
-        5
-      ]
-    ]
-  },
-  "adv-ty-text-date-plus-number": {
-    "hash": "7d3f9d6a3c44e5463e4d87a47b86ecbff1fe7bed",
-    "columns": [
-      "[a]"
-    ],
-    "rows": [
-      [
-        45297
-      ]
-    ]
-  },
-  "adv-ty-text-functions-on-numbers": {
-    "hash": "112c82f0d5407a369a66aa5c028ba9b21d164125",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]",
-      "[h]",
-      "[i]",
-      "[j]"
-    ],
-    "rows": [
-      [
-        17,
-        5,
-        "TRUE",
-        8,
-        "0.3",
-        "1234,5",
-        3,
-        "12",
-        "1/5/2024 3:04:09 pm",
-        2
-      ]
-    ]
-  },
-  "adv-ty-text-number-parse": {
-    "hash": "4158b32dd2622d45caa8b6b7416bc7d8e9f758d8",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]"
-    ],
-    "rows": [
-      [
-        4,
-        1000,
-        -1,
-        7,
-        12,
-        1
-      ]
-    ]
-  },
-  "adv-ty-text-thousands-separator-arithmetic": {
-    "hash": "90d42b201cacae6df79aae03f97e34131d2068eb",
-    "columns": [
-      "[a]"
-    ],
-    "rows": [
-      [
-        1000
-      ]
-    ]
-  },
-  "adv-ty-time-intelligence-empty-selection": {
-    "hash": "401dabd2e16eeee149b0082f128a516b19aa6728",
-    "columns": [
-      "[f]",
-      "[eom]",
-      "[n]",
-      "[pm]",
-      "[ytd]"
-    ],
-    "rows": [
-      [
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    ]
-  },
-  "adv-ty-time-negative-carry": {
-    "hash": "8260c96b72c43236eceab9c5742ddaad34475561",
-    "error": "Query (3, 84) An argument of function 'TIME' has the wrong data type or the result is too large or too small."
-  },
-  "adv-ty-time-parts-rounding": {
-    "hash": "9c15031c7073cc1f9a28158ca78cdb13c98f1dd9",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]",
-      "[h]"
-    ],
-    "rows": [
-      [
-        59,
-        0,
-        0,
-        23,
-        6,
-        15,
-        1,
-        0
-      ]
-    ]
-  },
-  "adv-ty-timevalue-forms": {
-    "hash": "acb0c84075deecf6af23f41c40380fcd400a05ad",
-    "error": "Query (4, 10) Cannot convert value '<ccon>14:30:15.5</ccon>' of type Text to type Date."
-  },
-  "adv-ty-timevalue-more-forms": {
-    "hash": "be0a5fdda0b542f824dcd5dab067354b61229773",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]"
-    ],
-    "rows": [
-      [
-        "1899-12-30 13:45:00",
-        "1899-12-30 15:00:00",
-        "1899-12-30 13:02:03",
-        null,
-        "1899-12-30",
-        "1899-12-30 13:45:00"
-      ]
-    ]
-  },
-  "adv-ty-totalqtd-totalmtd-by-month": {
-    "hash": "3b3a252a65a6c8f6ab4d4961d2ad10665d866408",
-    "columns": [
-      "Date[Month]",
-      "[qtd]",
-      "[mtd]",
-      "[pyqtd]"
-    ],
-    "rows": [
-      [
-        1,
-        2000,
-        2000,
-        1000
-      ],
-      [
-        2,
-        2300,
-        300,
-        1900
-      ],
-      [
-        3,
-        3100,
-        800,
-        1900
-      ],
-      [
-        6,
-        1000,
-        1000,
-        60
-      ],
-      [
-        7,
-        20,
-        20,
-        null
-      ],
-      [
-        8,
-        20,
-        null,
-        null
-      ],
-      [
-        9,
-        20,
-        null,
-        null
-      ],
-      [
-        12,
-        null,
-        null,
-        50
-      ]
-    ]
-  },
-  "adv-ty-totalytd-fiscal-and-filter": {
-    "hash": "db01994d8d94be2832e2fb62796e30db13fb40d5",
-    "columns": [
-      "Date[Month]",
-      "[fy]",
-      "[red]",
-      "[both]"
-    ],
-    "rows": [
-      [
-        1,
-        2050,
-        2000,
-        2050
-      ],
-      [
-        2,
-        2350,
-        2200,
-        2250
-      ],
-      [
-        3,
-        3150,
-        2200,
-        2250
-      ],
-      [
-        4,
-        3150,
-        2200,
-        2250
-      ],
-      [
-        5,
-        3150,
-        2200,
-        2250
-      ],
-      [
-        6,
-        4150,
-        3200,
-        3250
-      ],
-      [
-        7,
-        20,
-        3200,
-        null
-      ],
-      [
-        8,
-        20,
-        3200,
-        null
-      ],
-      [
-        9,
-        20,
-        3200,
-        null
-      ],
-      [
-        10,
-        20,
-        3200,
-        null
-      ],
-      [
-        11,
-        20,
-        3200,
-        null
-      ],
-      [
-        12,
-        20,
-        3200,
-        null
-      ]
-    ]
-  },
-  "adv-ty-trailing-space-compare": {
-    "hash": "ee47b652efdd020348b8e9d76c0f6e0efa01e658",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]",
-      "[h]"
-    ],
-    "rows": [
-      [
-        false,
-        false,
-        2,
-        true,
-        false,
-        false,
-        false,
-        "a |"
-      ]
-    ]
-  },
-  "adv-ty-trim-whitespace": {
-    "hash": "7f8d0276f7b90b3835779646df8994f8cf784951",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]",
-      "[h]"
-    ],
-    "rows": [
-      [
-        "a b",
-        2,
-        2,
-        "",
-        0,
-        2,
-        false,
-        false
-      ]
-    ]
-  },
-  "adv-ty-unichar-half": {
-    "hash": "f673a406cd6a1e8d6e61c168e0cb87acd972d2d2",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]"
-    ],
-    "rows": [
-      [
-        "B",
-        "C",
-        "err",
-        "err"
-      ]
-    ]
-  },
-  "adv-ty-unichar-unicode": {
-    "hash": "a9b155c4f6233fd043307d7442c4fb1dfa45d4d3",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]"
-    ],
-    "rows": [
-      [
-        "é",
-        233,
-        65,
-        "AB",
-        32,
-        "€",
-        "B"
-      ]
-    ]
-  },
-  "adv-ty-unicode-surrogates": {
-    "hash": "1be119bdb9fc73cd159060ad48dac810998170e2",
-    "error": "Query (4, 36) An argument of function 'UNICODE' has the wrong data type or has an invalid value."
-  },
-  "adv-ty-upper-lower-unicode": {
-    "hash": "693d02729c7a344a04be05bda2e5df8711fff8aa",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]",
-      "[h]",
-      "[i]"
-    ],
-    "rows": [
-      [
-        "STRAßE",
-        1,
-        "ß",
-        "ÉÀÇ",
-        "àéî",
-        "ﬁ",
-        6,
-        "σασ",
-        "I"
-      ]
-    ]
-  },
-  "adv-ty-value-date-time-strings": {
-    "hash": "8f6fe9cad7f1d189a1e52dced0c1ab9254b98603",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]"
-    ],
-    "rows": [
-      [
-        0.5,
-        45292,
-        45473,
-        0.625
-      ]
-    ]
-  },
-  "adv-ty-value-formatted-strings": {
-    "hash": "a3a68d4b88cfe72f44309e48f13521ea4fd15822",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]"
-    ],
-    "rows": [
-      [
-        12,
-        1000,
-        1234.5,
-        1000,
-        0,
-        0.5,
-        12
-      ]
-    ]
-  },
-  "adv-ty-yearfrac-bases": {
-    "hash": "e9536d500269f2527460300b1a29247fcf9c5a29",
-    "columns": [
-      "[b0]",
-      "[b1]",
-      "[b2]",
-      "[b3]",
-      "[b4]",
-      "[rev]",
-      "[rev0]"
-    ],
-    "rows": [
-      [
-        0.16666666666666666,
-        0.16393442622950818,
-        0.16666666666666666,
-        0.1643835616438356,
-        0.16666666666666666,
-        0.16393442622950818,
-        0.16666666666666666
-      ]
-    ]
-  },
-  "adv-ty-yearfrac-february-ends": {
-    "hash": "075216b32ef03cccc80443eaf5dd95b90f80ecea",
-    "columns": [
-      "[a]",
-      "[b]",
-      "[c]",
-      "[d]",
-      "[e]",
-      "[f]",
-      "[g]"
-    ],
-    "rows": [
-      [
-        1,
-        0.9972677595628415,
-        1,
-        1.0027777777777778,
-        1,
-        2.0009124087591244,
-        0.08055555555555556
-      ]
-    ]
-  }
+ "adv-ty-blank-comparisons": {
+  "hash": "f8552a625749ab3d6e6b86217dcc16beb0be357b",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]",
+   "[h]",
+   "[i]",
+   "[j]",
+   "[k]",
+   "[l]"
+  ],
+  "rows": [
+   [
+    true,
+    true,
+    true,
+    false,
+    true,
+    false,
+    true,
+    false,
+    true,
+    true,
+    true,
+    true
+   ]
+  ]
+ },
+ "adv-ty-blank-date-arithmetic": {
+  "hash": "5e646e03ec99235aff94d241e7aacaddc8c4f7df",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]",
+   "[h]"
+  ],
+  "rows": [
+   [
+    "2024-01-01",
+    "2024-01-01",
+    -45292,
+    "1899-12-30 06:00:00",
+    null,
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ "adv-ty-blank-math-functions": {
+  "hash": "e064d855b61b39fb908a18bd967346c2ec9bd905",
+  "columns": [
+   "[abs]",
+   "[sign]",
+   "[int]",
+   "[round]",
+   "[sqrt]",
+   "[exp]",
+   "[pow]",
+   "[mod]",
+   "[trunc]",
+   "[ceil]",
+   "[floor]",
+   "[mround]",
+   "[even]",
+   "[quot]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    null,
+    null,
+    null,
+    1,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ "adv-ty-blank-text-functions": {
+  "hash": "3e0f898857b95507d9b6c3908eb5f8cf3e50e792",
+  "columns": [
+   "[len]",
+   "[left]",
+   "[upper]",
+   "[trim]",
+   "[amp]",
+   "[concat]",
+   "[rept]",
+   "[subst]",
+   "[isblank]",
+   "[eq]",
+   "[lenempty]",
+   "[ampblank]",
+   "[mid]",
+   "[find]",
+   "[exact]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    false,
+    true,
+    0,
+    false,
+    null,
+    -1,
+    true
+   ]
+  ]
+ },
+ "adv-ty-boolean-arithmetic": {
+  "hash": "4f1548a4a29426d812e84a0ab6e519ac20872fcf",
+  "error": "Query (4, 95) The function SUMX cannot work with values of type Boolean."
+ },
+ "adv-ty-boolean-comparisons": {
+  "hash": "56e5431077e36e3f7f36735230d361d7718527ee",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]",
+   "[h]",
+   "[i]",
+   "[j]"
+  ],
+  "rows": [
+   [
+    true,
+    true,
+    true,
+    true,
+    false,
+    "t",
+    "t",
+    false,
+    true,
+    true
+   ]
+  ]
+ },
+ "adv-ty-boolean-eq-number": {
+  "hash": "db9e4968736cedc9a44154b0795537efa378e3d0",
+  "error": "Query (3, 19) DAX comparison operations do not support comparing values of type True/False with values of type Integer. Consider using the VALUE or FORMAT function to convert one of the values."
+ },
+ "adv-ty-ceiling-floor-negatives": {
+  "hash": "634326693520cea48815083893d4c671a0911e62",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]",
+   "[h]",
+   "[i]",
+   "[j]"
+  ],
+  "rows": [
+   [
+    -2,
+    -3,
+    -3,
+    -2,
+    0,
+    -2,
+    -2,
+    3,
+    6,
+    -6
+   ]
+  ]
+ },
+ "adv-ty-closingbalance-noncontiguous": {
+  "hash": "832094d150c836889eb491ad9e0023b83ba18d1c",
+  "columns": [
+   "[m]",
+   "[q]",
+   "[y]",
+   "[om]"
+  ],
+  "rows": [
+   [
+    "2024-04-30",
+    "2024-06-30",
+    "2024-12-31",
+    "2024-01-31"
+   ]
+  ]
+ },
+ "adv-ty-compare-accented-case": {
+  "hash": "0a61692b5a7e7c256be225bc70a387bc29453565",
+  "columns": [
+   "[Ü ü]",
+   "[É é]",
+   "[ß SS]",
+   "[Ø ø]"
+  ],
+  "rows": [
+   [
+    true,
+    true,
+    true,
+    true
+   ]
+  ]
+ },
+ "adv-ty-concat-number-text": {
+  "hash": "be021cc1981c5bb22813051f73812d6289527d57",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]",
+   "[h]",
+   "[i]",
+   "[j]",
+   "[k]",
+   "[l]",
+   "[m]"
+  ],
+  "rows": [
+   [
+    "0.333333333333333",
+    "0.00001",
+    "123456789012345678",
+    "-0.5",
+    "0.666666666666667",
+    "1E+15",
+    "1E+16",
+    "0.1",
+    "1.5",
+    "0.0000000001",
+    "110",
+    "12345678.9",
+    "-0.0000001"
+   ]
+  ]
+ },
+ "adv-ty-concatenatex-blanks-delimiters": {
+  "hash": "57c9fc7c856875385a647e13a787f1b6c6a39a11",
+  "columns": [
+   "[empty]",
+   "[nodelim]",
+   "[blanks]",
+   "[allblank]"
+  ],
+  "rows": [
+   [
+    true,
+    "Road BikeMountain BikeJerseyCapHelmet",
+    "Road Bike,Mountain Bike,,,",
+    ",,,,"
+   ]
+  ]
+ },
+ "adv-ty-concatenatex-number-text": {
+  "hash": "a955b674b9425853b87a9eca595530e488bf2d37",
+  "columns": [
+   "[a]",
+   "[b]"
+  ],
+  "rows": [
+   [
+    "333.333333333333;266.666666666667;16.6666666666667;6.66666666666667;20",
+    "142.8571|14.2857|114.2857|8.5714|7.1429|285.7143|14.2857|28.5714|114.2857|142.8571|2.8571"
+   ]
+  ]
+ },
+ "adv-ty-containsstring-wildcards": {
+  "hash": "8b32efcc30df7a07ed6e7de73ce33ec33003a341",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]",
+   "[h]",
+   "[i]",
+   "[j]"
+  ],
+  "rows": [
+   [
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true,
+    false,
+    false,
+    true
+   ]
+  ]
+ },
+ "adv-ty-convert-integer-rounding": {
+  "hash": "e30fbad63f81dd9448be7cb5c28748dd3d790761",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]",
+   "[h]"
+  ],
+  "rows": [
+   [
+    3,
+    -3,
+    4,
+    2,
+    -1,
+    8,
+    1,
+    45293
+   ]
+  ]
+ },
+ "adv-ty-convert-number-halves": {
+  "hash": "89e1897d2dbe6e26de9ccf31898edc596f945e7c",
+  "columns": [
+   "[12.5]",
+   "[13.5]",
+   "[12.7]",
+   "[-12.5]"
+  ],
+  "rows": [
+   [
+    13,
+    14,
+    13,
+    -13
+   ]
+  ]
+ },
+ "adv-ty-convert-text-halves": {
+  "hash": "edf13eae110db2e50d03585ee35c29e675d6904d",
+  "columns": [
+   "[13.5]",
+   "[12.7]",
+   "[12.2]",
+   "[-12.5]",
+   "[0.5]"
+  ],
+  "rows": [
+   [
+    14,
+    13,
+    12,
+    -12,
+    0
+   ]
+  ]
+ },
+ "adv-ty-convert-text-number": {
+  "hash": "54084c29908f33218039ae8d4538df2c0a067334",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]"
+  ],
+  "rows": [
+   [
+    12,
+    12,
+    1000,
+    1234,
+    45292,
+    -1
+   ]
+  ]
+ },
+ "adv-ty-convert-types": {
+  "hash": "ff1d719fe3797e3084cbb39e9eccea22a206ab40",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]",
+   "[h]",
+   "[i]",
+   "[j]"
+  ],
+  "rows": [
+   [
+    "2024-01-01",
+    45292.5,
+    1.2346,
+    false,
+    "12",
+    "0.3",
+    "1/5/2024",
+    "2024-02-29",
+    "1899-12-29 12:00:00",
+    true
+   ]
+  ]
+ },
+ "adv-ty-currency-conversion-rounding": {
+  "hash": "213a6e1b2e3e2e19519e7eacf65d98e4f2a9ede7",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]",
+   "[h]"
+  ],
+  "rows": [
+   [
+    1.2346,
+    -1.2346,
+    1.0001,
+    1.0002,
+    0,
+    -0.0001,
+    12.3457,
+    2.0003
+   ]
+  ]
+ },
+ "adv-ty-currency-function-results": {
+  "hash": "7ff7113326c2b5f351ad398c6ab994883e3bdb79",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]",
+   "[h]"
+  ],
+  "rows": [
+   [
+    2,
+    2.556,
+    1.5,
+    1.4142135623730951,
+    23.3333,
+    1,
+    1.2100000000000002,
+    2.0002
+   ]
+  ]
+ },
+ "adv-ty-currency-products": {
+  "hash": "8f3a92e8db38d4157ad3b5f7979fd1604b178d4f",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]",
+   "[h]"
+  ],
+  "rows": [
+   [
+    1.00020001,
+    0.9999,
+    3.3333,
+    3.3333333333333335,
+    1.25,
+    1e-08,
+    0.99999,
+    0
+   ]
+  ]
+ },
+ "adv-ty-currency-sumx-per-row": {
+  "hash": "76a5d05432a0ff3dfcbb18df3210c839a0f2c57d",
+  "columns": [
+   "[rows]",
+   "[total]",
+   "[rows7]",
+   "[avg]",
+   "[mult]",
+   "[avgx]"
+  ],
+  "rows": [
+   [
+    2043.3334,
+    2043.3333,
+    875.7141,
+    79.6104,
+    2043.3129,
+    185.7576
+   ]
+  ]
+ },
+ "adv-ty-date-compare-number": {
+  "hash": "0217687e42d69f7789c5dcaa0086679367a4d92b",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]"
+  ],
+  "rows": [
+   [
+    true,
+    true,
+    true,
+    45293,
+    10,
+    true
+   ]
+  ]
+ },
+ "adv-ty-date-extremes": {
+  "hash": "0faf17093cb9eb7a4a22964b6b16daad70d2530e",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]"
+  ],
+  "rows": [
+   [
+    "9999-12-31",
+    "1899-12-31",
+    2,
+    "1899-12-31",
+    "2024-03-02",
+    "2025-01-01"
+   ]
+  ]
+ },
+ "adv-ty-date-from-serial-parts": {
+  "hash": "e8e68cae47cd07ec47d8ca7db0c188754b604dc5",
+  "columns": [
+   "[y1]",
+   "[m60]",
+   "[d60]",
+   "[m0]",
+   "[d0]",
+   "[w0]",
+   "[y-1]",
+   "[q]",
+   "[q2]",
+   "[yf]"
+  ],
+  "rows": [
+   [
+    1899,
+    2,
+    28,
+    12,
+    30,
+    7,
+    1899,
+    4,
+    2,
+    2024
+   ]
+  ]
+ },
+ "adv-ty-date-number-arithmetic": {
+  "hash": "a98c33697bc506c503439ed5d49b537ba6ba121b",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]",
+   "[h]",
+   "[i]"
+  ],
+  "rows": [
+   [
+    "2024-02-29",
+    "1900-12-30",
+    "1899-12-30 06:00:00",
+    "1899-12-21",
+    0,
+    "2024-02-29",
+    "2024-02-29",
+    45292.5,
+    90584
+   ]
+  ]
+ },
+ "adv-ty-date-rollover": {
+  "hash": "8d815a15e3016c4d2a92f9651ac1f0b17211b806",
+  "error": "Query (3, 66) An argument of function 'DATE' has the wrong data type or the result is too large or too small."
+ },
+ "adv-ty-date-serials": {
+  "hash": "994a9cd69191bc4cc6d06c908ea254d6e551683a",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]"
+  ],
+  "rows": [
+   [
+    0,
+    2,
+    45292,
+    45356,
+    "2024-01-01",
+    -1,
+    0.25
+   ]
+  ]
+ },
+ "adv-ty-date-year-past-9999": {
+  "hash": "16e27a4a5b1198e8d65d5f192a0e616ef38a4a28",
+  "error": "Query (3, 19) An argument of function 'DATE' has the wrong data type or the result is too large or too small."
+ },
+ "adv-ty-dateadd-days-past-table": {
+  "hash": "292cb9bc5b5207bbdf70202ce825aab5c6aa0329",
+  "columns": [
+   "[fwd]",
+   "[fwdmin]",
+   "[back]",
+   "[out]"
+  ],
+  "rows": [
+   [
+    2,
+    "2024-12-30",
+    null,
+    null
+   ]
+  ]
+ },
+ "adv-ty-dateadd-fact-column": {
+  "hash": "c2fdf94824681b6a03b624c04f13957b176f8c7f",
+  "columns": [
+   "[n]",
+   "[list]"
+  ],
+  "rows": [
+   [
+    5,
+    "2023-02-10,2023-02-20,2023-06-05,2023-12-30,2024-01-10"
+   ]
+  ]
+ },
+ "adv-ty-dateadd-fact-column-one-date": {
+  "hash": "a4858237aee4470281fb46b410fe089d9dfc70a6",
+  "columns": [
+   "[list]"
+  ],
+  "rows": [
+   [
+    null
+   ]
+  ]
+ },
+ "adv-ty-dateadd-fact-column-one-date-month-end": {
+  "hash": "45215652de6edef7d0f0282d835301f6d6d751ef",
+  "columns": [
+   "[list]"
+  ],
+  "rows": [
+   [
+    null
+   ]
+  ]
+ },
+ "adv-ty-dateadd-fact-column-part-of-month-back": {
+  "hash": "86868737326f562911cb05cae5064f334e8a9399",
+  "columns": [
+   "[list]"
+  ],
+  "rows": [
+   [
+    null
+   ]
+  ]
+ },
+ "adv-ty-dateadd-fact-column-two-months": {
+  "hash": "da68675c423d000752aec7d55c8b66535417cdb3",
+  "error": "Query (3, 50) Function 'DATEADD' expects a contiguous selection when the date column is not unique, has gaps or it contains time portion."
+ },
+ "adv-ty-dateadd-fractional-interval": {
+  "hash": "ab7a317d962f585efd4911dc0212b04a5e879b22",
+  "columns": [
+   "[n]",
+   "[min]"
+  ],
+  "rows": [
+   [
+    1,
+    "2024-03-15"
+   ]
+  ]
+ },
+ "adv-ty-dateadd-noncontiguous-month-ends": {
+  "hash": "ae0b59c430aa86a21be9b8e0ed5e032f283857fa",
+  "columns": [
+   "[list]"
+  ],
+  "rows": [
+   [
+    "2024-02-29,2024-04-30,2024-06-30"
+   ]
+  ]
+ },
+ "adv-ty-dateadd-quarter-month-ends": {
+  "hash": "aa6c437690ba1942df7da008bf50eda5a8161b8c",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]"
+  ],
+  "rows": [
+   [
+    "02-29",
+    "08-29,08-30,08-31",
+    "11-30"
+   ]
+  ]
+ },
+ "adv-ty-dateadd-year-february": {
+  "hash": "d5fc2a0e2cf2ce280a0378a81342cdc7b38a7616",
+  "columns": [
+   "[fwd]",
+   "[back]",
+   "[part]",
+   "[last]"
+  ],
+  "rows": [
+   [
+    29,
+    28,
+    10,
+    "2024-02-29"
+   ]
+  ]
+ },
+ "adv-ty-datediff-fraction-seconds": {
+  "hash": "b149961d8301cb1b55ffe68ca638a6a5391c7ee6",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]"
+  ],
+  "rows": [
+   [
+    1,
+    1,
+    1
+   ]
+  ]
+ },
+ "adv-ty-datediff-negative-spans": {
+  "hash": "e95daca8ad466da39b6aebd3065224e2a1fadf18",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]",
+   "[h]",
+   "[i]"
+  ],
+  "rows": [
+   [
+    -2,
+    1,
+    -1,
+    1,
+    1,
+    -1,
+    1,
+    0,
+    -481
+   ]
+  ]
+ },
+ "adv-ty-datediff-time-units": {
+  "hash": "b57a2957d09e99d43d561f9e4dc3d233f8e6ec95",
+  "columns": [
+   "[h]",
+   "[m]",
+   "[s]",
+   "[ys]",
+   "[d]",
+   "[hb]",
+   "[t]"
+  ],
+  "rows": [
+   [
+    1,
+    1,
+    1,
+    31622400,
+    1,
+    -2,
+    -30
+   ]
+  ]
+ },
+ "adv-ty-datesbetween-blanks": {
+  "hash": "7a6d80bccc107725ec2bae9380cd840c25236bc3",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]"
+  ],
+  "rows": [
+   [
+    5,
+    4,
+    731,
+    null,
+    1960
+   ]
+  ]
+ },
+ "adv-ty-datesbetween-datetime-bounds": {
+  "hash": "49544b79ceda26f9a3a3ca8d48a312d279941b6a",
+  "columns": [
+   "[n]",
+   "[min]"
+  ],
+  "rows": [
+   [
+    3,
+    "2024-01-01"
+   ]
+  ]
+ },
+ "adv-ty-datesbetween-ignores-month-filter": {
+  "hash": "11d5ea3bbf167e962a8287c35f48bcbd01a37553",
+  "columns": [
+   "[n]",
+   "[s]"
+  ],
+  "rows": [
+   [
+    366,
+    4120
+   ]
+  ]
+ },
+ "adv-ty-datesinperiod-fact-column-from-order": {
+  "hash": "1919a5681005fea52a1b53cdce7d05034533b784",
+  "columns": [
+   "[back]",
+   "[on]",
+   "[before first]"
+  ],
+  "rows": [
+   [
+    "2023-02-10,2023-02-20",
+    "2023-02-20",
+    "2023-01-15,2023-02-10,2023-02-20"
+   ]
+  ]
+ },
+ "adv-ty-datesinperiod-fact-column-gap": {
+  "hash": "65ac8d2428878e8f47f4b01ae923ddada5614bf3",
+  "columns": [
+   "[on]",
+   "[back]"
+  ],
+  "rows": [
+   [
+    null,
+    null
+   ]
+  ]
+ },
+ "adv-ty-datesinperiod-grains": {
+  "hash": "0f4ab757a72d99dae0739375abbd15a8ac9a5412",
+  "columns": [
+   "[yback]",
+   "[yfwd]",
+   "[mfwd]",
+   "[qback]",
+   "[dback]",
+   "[zero]",
+   "[ybackmin]"
+  ],
+  "rows": [
+   [
+    366,
+    307,
+    29,
+    92,
+    7,
+    null,
+    "2023-03-01"
+   ]
+  ]
+ },
+ "adv-ty-datesinperiod-outside-table": {
+  "hash": "f9bfa4ac8088951e1c42f827727264171f7ac503",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]"
+  ],
+  "rows": [
+   [
+    null,
+    31,
+    null,
+    null
+   ]
+  ]
+ },
+ "adv-ty-datesmtd-across-quarter": {
+  "hash": "00741fed1781caa14355e92b2efc2c43fdc24f75",
+  "columns": [
+   "[mtd]",
+   "[qtd]",
+   "[ytd]",
+   "[s]"
+  ],
+  "rows": [
+   [
+    5,
+    5,
+    96,
+    null
+   ]
+  ]
+ },
+ "adv-ty-datesytd-fiscal-year-ends": {
+  "hash": "1f8ae2ee14ab83c0f7aeab32793bb56001b5f754",
+  "columns": [
+   "[dec]",
+   "[jun]",
+   "[mar]",
+   "[sep]",
+   "[first]"
+  ],
+  "rows": [
+   [
+    152,
+    336,
+    61,
+    244,
+    "2024-04-01"
+   ]
+  ]
+ },
+ "adv-ty-datesytd-noncontiguous": {
+  "hash": "2f8904a6541ae2f71b56ecbf7457fb54da99ebf3",
+  "columns": [
+   "[days]",
+   "[s]",
+   "[ytd]"
+  ],
+  "rows": [
+   [
+    197,
+    4120,
+    4120
+   ]
+  ]
+ },
+ "adv-ty-datesytd-year-end-month-name": {
+  "hash": "cc141c24e01e488e88866f097851b5cc42df8912",
+  "columns": [
+   "[n]",
+   "[first]"
+  ],
+  "rows": [
+   [
+    336,
+    "2023-07-01"
+   ]
+  ]
+ },
+ "adv-ty-datesytd-year-end-with-year": {
+  "hash": "38f99c53476fc0e852d02a0a185e20f306d986d6",
+  "columns": [
+   "[n]",
+   "[first]"
+  ],
+  "rows": [
+   [
+    336,
+    "2023-07-01"
+   ]
+  ]
+ },
+ "adv-ty-datevalue-forms": {
+  "hash": "87466eca457cbf37bee151a61f809726270a75b3",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]"
+  ],
+  "rows": [
+   [
+    "2024-02-29",
+    "2024-02-29",
+    "2024-02-29",
+    "2024-03-05",
+    "2024-03-01",
+    "2024-02-29",
+    "2024-03-05"
+   ]
+  ]
+ },
+ "adv-ty-datevalue-more-forms": {
+  "hash": "3264ce7cc7a560fb751165e351a5c56fec534a4c",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]"
+  ],
+  "rows": [
+   [
+    "2024-03-01",
+    "2024-03-05",
+    null,
+    "2024-03-05",
+    "1899-12-30",
+    null
+   ]
+  ]
+ },
+ "adv-ty-distinct-accents-sharp-s": {
+  "hash": "e2ce5540dc52a523de0472e07562a3f5765f0718",
+  "columns": [
+   "[Å å]",
+   "[é e]",
+   "[ß ss]",
+   "[æ ae]",
+   "[Ü ü]"
+  ],
+  "rows": [
+   [
+    2,
+    2,
+    2,
+    2,
+    2
+   ]
+  ]
+ },
+ "adv-ty-distinct-case-kept": {
+  "hash": "38639bb1f877aabe8bf540c47a0d4d843d3ab5e3",
+  "columns": [
+   "[kept]",
+   "[n]"
+  ],
+  "rows": [
+   [
+    "Red",
+    1
+   ]
+  ]
+ },
+ "adv-ty-distinct-case-kept-upper-first": {
+  "hash": "dd4ba7aba9704366f110aa690252efcfb09a442e",
+  "columns": [
+   "[kept]"
+  ],
+  "rows": [
+   [
+    "RED"
+   ]
+  ]
+ },
+ "adv-ty-divide-zero-blank": {
+  "hash": "695a162eccde59d6e0bdac662ededdff6116ebdd",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]",
+   "[h]",
+   "[i]",
+   "[j]",
+   "[k]",
+   "[l]"
+  ],
+  "rows": [
+   [
+    true,
+    true,
+    null,
+    true,
+    7,
+    true,
+    null,
+    null,
+    0,
+    null,
+    true,
+    true
+   ]
+  ]
+ },
+ "adv-ty-double-extremes": {
+  "hash": "258fc601747d222cce2ec99103d06d44be8d4aa0",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]"
+  ],
+  "rows": [
+   [
+    true,
+    true,
+    0,
+    "9.99988867182683E-321",
+    "1.79769313486232E+308",
+    true,
+    true
+   ]
+  ]
+ },
+ "adv-ty-edate-month-ends": {
+  "hash": "2fd76e6081f8178e3e0ab35e8b5571eea24f2cf3",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]",
+   "[h]"
+  ],
+  "rows": [
+   [
+    "2024-02-29",
+    "2025-02-28",
+    "2023-02-28",
+    "2024-07-31",
+    "2024-04-30",
+    "2024-02-15",
+    "2024-02-29",
+    "2024-02-29"
+   ]
+  ]
+ },
+ "adv-ty-eomonth-edges": {
+  "hash": "e012011a7e08fa9b407a4803eca75bc51599d124",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]"
+  ],
+  "rows": [
+   [
+    "2023-11-30",
+    "2025-02-28",
+    "2023-04-30",
+    "2024-12-31",
+    "2022-12-31",
+    "2024-02-29"
+   ]
+  ]
+ },
+ "adv-ty-exact-case": {
+  "hash": "318e6b43f431e8b5dc84b728efc6a109073579ba",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]",
+   "[h]"
+  ],
+  "rows": [
+   [
+    false,
+    false,
+    true,
+    true,
+    true,
+    false,
+    false,
+    true
+   ]
+  ]
+ },
+ "adv-ty-find-not-found-values": {
+  "hash": "a065fcaef9a967b896709b549ae3214f62c515f7",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]"
+  ],
+  "rows": [
+   [
+    null,
+    0,
+    -1,
+    -1,
+    -2,
+    true
+   ]
+  ]
+ },
+ "adv-ty-firstdate-lastdate-noncontiguous": {
+  "hash": "f103e3d785dee5d00a09fe25544c33da9fbfdb19",
+  "columns": [
+   "[f]",
+   "[l]",
+   "[fs]",
+   "[ls]"
+  ],
+  "rows": [
+   [
+    "2023-07-04",
+    "2024-12-31",
+    "2024-01-10",
+    "2024-02-29"
+   ]
+  ]
+ },
+ "adv-ty-fiscal-year-end-feb28-leap-day": {
+  "hash": "df035b829bb3a61509017c5b55b73e6d29625d44",
+  "columns": [
+   "[eoy]",
+   "[soy]",
+   "[ytd]"
+  ],
+  "rows": [
+   [
+    "2024-12-31",
+    "2024-02-29",
+    1
+   ]
+  ]
+ },
+ "adv-ty-fiscal-year-end-mid-month": {
+  "hash": "a7da47eb6e1e31731b7ed2b79c43f966cd529414",
+  "columns": [
+   "[soy 6/15]",
+   "[eoy 6/15]",
+   "[soy 2/29 2024]",
+   "[soy 2/29 2023]"
+  ],
+  "rows": [
+   [
+    "2024-06-16",
+    "2023-06-15",
+    "2024-02-02",
+    "2023-02-02"
+   ]
+  ]
+ },
+ "adv-ty-fixed-function": {
+  "hash": "b1a7a8c0b3a9f851fe84af760798e5779f25fd14",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]",
+   "[h]",
+   "[i]"
+  ],
+  "rows": [
+   [
+    "1,234.6",
+    "1,230",
+    "1234.57",
+    "-1",
+    "3",
+    "0.13",
+    "1,234,567.89",
+    "-1,234.5",
+    "0.0"
+   ]
+  ]
+ },
+ "adv-ty-float-equality": {
+  "hash": "ded6064aef94220ac5a569b25223e777c0d6bfe8",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]",
+   "[h]",
+   "[i]"
+  ],
+  "rows": [
+   [
+    false,
+    false,
+    true,
+    false,
+    5.551115123125783e-17,
+    false,
+    false,
+    "gt",
+    false
+   ]
+  ]
+ },
+ "adv-ty-floor-negative-significance": {
+  "hash": "f37ecd0981c70fff0eaa64e27cea3f1063073ea0",
+  "error": "Query (3, 19) An argument of function 'FLOOR' has the wrong data type or the result is too large or too small."
+ },
+ "adv-ty-format-currency-cultures": {
+  "hash": "5b9b838e2cc806dc3b1e44f3ed4eaf37fc67693e",
+  "columns": [
+   "[gb]",
+   "[ja]",
+   "[fr]",
+   "[es]"
+  ],
+  "rows": [
+   [
+    "-£1,234.50",
+    "-¥1,235",
+    "1 234,50 €",
+    "1.234,50 €"
+   ]
+  ]
+ },
+ "adv-ty-format-currency-values": {
+  "hash": "82450fbbbdd9d483ad01c1ea81ff54375a7499cc",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]"
+  ],
+  "rows": [
+   [
+    "1.234600",
+    "$6,130.00",
+    "-0.0001",
+    "1.5",
+    "875.714300",
+    "($1,234.50)"
+   ]
+  ]
+ },
+ "adv-ty-format-date-cultures-named": {
+  "hash": "e039e0c82f8eb0ef8e16b0635b8ad5c5c1e1c40e",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]",
+   "[h]",
+   "[i]",
+   "[j]"
+  ],
+  "rows": [
+   [
+    "05 March 2024",
+    "martes, 5 de marzo de 2024",
+    "2024年3月5日",
+    "mardi 5 mars 2024",
+    "05/03/2024",
+    "05.03.2024",
+    "05.03.2024 07:08:09",
+    "2024/03/05 7:08:09",
+    "7:08:09",
+    "7:08:09"
+   ]
+  ]
+ },
+ "adv-ty-format-date-locales": {
+  "hash": "2d23b3da20c6f3cea0ff2354537652d55e4d6385",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]"
+  ],
+  "rows": [
+   [
+    "05/03/2024",
+    "Dienstag, 5. März 2024",
+    "March",
+    "martes",
+    "05/03/2024 19:08:00",
+    "2024/03/05",
+    "19:08:00"
+   ]
+  ]
+ },
+ "adv-ty-format-date-tokens": {
+  "hash": "2b262a1f9bdfa6f82a40da4637371568825c20b6",
+  "columns": [
+   "[d]",
+   "[m]",
+   "[y]",
+   "[t]",
+   "[ampm]",
+   "[ttttt]",
+   "[wqy]",
+   "[ap]"
+  ],
+  "rows": [
+   [
+    "5 05 Tue Tuesday",
+    "3 03 Mar March",
+    "24 2024",
+    "7 07 8 08 9 09",
+    "07:08:09 PM",
+    "7:08:09 PM",
+    "3 1 65",
+    "12:30 am"
+   ]
+  ]
+ },
+ "adv-ty-format-dotnet-date-tokens": {
+  "hash": "f4413f54e4f116199f3e5832e79338b1115f4908",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]"
+  ],
+  "rows": [
+   [
+    "19:08",
+    "Mar",
+    "2024-03-05",
+    "tt",
+    "05.03.2024 19:08:09",
+    "19:08"
+   ]
+  ]
+ },
+ "adv-ty-format-general-number-ranges": {
+  "hash": "67b531d3c7e45d31a2e3174725252da6f4232eb0",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]",
+   "[h]"
+  ],
+  "rows": [
+   [
+    "0.0000123",
+    "0.333333333333333",
+    "-0.0000000001",
+    "123456789012",
+    "1E+15",
+    "1E+16",
+    "0.666666666666667",
+    "0.00001"
+   ]
+  ]
+ },
+ "adv-ty-format-ja-names": {
+  "hash": "bbb5e7a00186220936535305c3f223c50b90d57d",
+  "columns": [
+   "[dddd]",
+   "[ddd]",
+   "[mmm]"
+  ],
+  "rows": [
+   [
+    "Tuesday",
+    "Tue",
+    "Mar"
+   ]
+  ]
+ },
+ "adv-ty-format-large-numbers": {
+  "hash": "38d57b7f10452752cb95037a407d6e6bd0fa9497",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]"
+  ],
+  "rows": [
+   [
+    "9007199254740993",
+    "123,456,789,012,345,678",
+    "1000000000000000000000",
+    "-1,000,000,000,000,000.00",
+    "1E+21",
+    "123456789.123457000",
+    "0.0000001000"
+   ]
+  ]
+ },
+ "adv-ty-format-literals": {
+  "hash": "d05c91576c10db1f7d7e6fba5c006687c4e575e3",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]",
+   "[h]"
+  ],
+  "rows": [
+   [
+    "#5",
+    "5 unit",
+    "5 a;b",
+    "2024年3月5日",
+    "5 €",
+    "5!",
+    "x5x",
+    "5 %"
+   ]
+  ]
+ },
+ "adv-ty-format-named-dates-times": {
+  "hash": "95c034bbe3d767b28c141c91996e4eaec29ae851",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]",
+   "[h]",
+   "[i]"
+  ],
+  "rows": [
+   [
+    "05-Mar-24",
+    "07:08 PM",
+    "19:08",
+    "12:00:00 AM",
+    "12:00:00 AM",
+    "1:00:00 PM",
+    "12:00:00 PM",
+    "12/30/1899",
+    "Tuesday, March 5, 2024"
+   ]
+  ]
+ },
+ "adv-ty-format-negative-zero-ties": {
+  "hash": "0e02782fc3b87c092b1ee92487bd682a7fb6a5db",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]",
+   "[h]",
+   "[i]",
+   "[j]",
+   "[k]",
+   "[l]"
+  ],
+  "rows": [
+   [
+    "0",
+    "0.00",
+    "-1",
+    "1",
+    "2",
+    "0.13",
+    "0.38",
+    "-0.13",
+    "1.00E-20",
+    "0.0",
+    "2.68",
+    "1.01"
+   ]
+  ]
+ },
+ "adv-ty-format-number-locales": {
+  "hash": "70137b2493f18d682c68163d9ff680f3f6b2e783",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]"
+  ],
+  "rows": [
+   [
+    "£1,234.50",
+    "¥1,235",
+    "1 234,50",
+    "25,00%",
+    "-1.234,50 €",
+    "1234,5",
+    "1,234,567.5"
+   ]
+  ]
+ },
+ "adv-ty-format-percent": {
+  "hash": "a4934dd6180634cb36e8a1bd317b806a0c17a22b",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]",
+   "[h]",
+   "[i]",
+   "[j]"
+  ],
+  "rows": [
+   [
+    "50%",
+    "-0.5%",
+    "100.00%",
+    "12.35%",
+    "zero",
+    "0.0%",
+    "0%",
+    "%1",
+    "0.5%",
+    "-12.50%"
+   ]
+  ]
+ },
+ "adv-ty-format-percent-leading": {
+  "hash": "572537d5b679cf101a91dd6f03a42fced966036e",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]"
+  ],
+  "rows": [
+   [
+    "%0.5",
+    "%0",
+    "%12",
+    "%50%",
+    "50 %",
+    "%3"
+   ]
+  ]
+ },
+ "adv-ty-format-sections": {
+  "hash": "8e29d97e60653e89e48816967220e6f905ea9854",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]",
+   "[h]",
+   "[i]"
+  ],
+  "rows": [
+   [
+    "z",
+    "z",
+    "0",
+    "-1",
+    "",
+    "2",
+    "(2)",
+    "5",
+    ""
+   ]
+  ]
+ },
+ "adv-ty-format-text-input": {
+  "hash": "a4e439cfe6921427ab855b1a6a98911983b57845",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]"
+  ],
+  "rows": [
+   [
+    "12.5",
+    "2024-01-05",
+    "abc",
+    "abc",
+    "ABC",
+    "12"
+   ]
+  ]
+ },
+ "adv-ty-format-yyyymmdd-variants": {
+  "hash": "f5de0c9c7839066ef6fb2c9c177003ef23f15005",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]",
+   "[h]"
+  ],
+  "rows": [
+   [
+    "20240305",
+    "2024-03-05 07:08",
+    "03/05/2024",
+    "3/5/24",
+    "05-Mar-2024",
+    "2024-03-05T07:08:09",
+    "2024-03-05",
+    "2024-03-05 07:08:09"
+   ]
+  ]
+ },
+ "adv-ty-gcd-blank-half": {
+  "hash": "796622ab5b146c3dfacacfd535307a1ecc9949db",
+  "columns": [
+   "[gcd blank]",
+   "[lcm blank]",
+   "[gcd half]",
+   "[gcd half 2]",
+   "[gcd neg]"
+  ],
+  "rows": [
+   [
+    6,
+    0,
+    3,
+    2,
+    6
+   ]
+  ]
+ },
+ "adv-ty-gcd-three-args": {
+  "hash": "c734af20bb7c78b883cf333b3fad14d88d685b69",
+  "error": "Query (3, 33) Too many arguments were passed to the GCD function. The maximum argument count for the function is 2."
+ },
+ "adv-ty-int64-add-overflow": {
+  "hash": "3114ef07bd6be032d6ecad6bd57a0313028c2752",
+  "columns": [
+   "[a]"
+  ],
+  "rows": [
+   [
+    -9223372036854776000
+   ]
+  ]
+ },
+ "adv-ty-int64-past-double-precision": {
+  "hash": "3862c681104efea3c1398cfa01e8af5c3044cdd2",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]"
+  ],
+  "rows": [
+   [
+    9007199254740992,
+    9007199254740992,
+    9007199254740992,
+    9007199254740992,
+    "9007199254740993",
+    123456789012345680,
+    "9.00719925474099E+15"
+   ]
+  ]
+ },
+ "adv-ty-left-negative": {
+  "hash": "1d1ace8b50201d9417ab11f706d1ccbb069583d8",
+  "error": "Query (3, 19) An argument of function 'LEFT' has the wrong data type or has an invalid value."
+ },
+ "adv-ty-left-right-lengths": {
+  "hash": "3072cad5b09c090b7a77e3f5dcc03671c77c257f",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]",
+   "[h]",
+   "[i]",
+   "[j]",
+   "[k]"
+  ],
+  "rows": [
+   [
+    "abc",
+    "abc",
+    "",
+    "",
+    "a",
+    "45",
+    "ab",
+    "abc",
+    "1/5/",
+    "333",
+    false
+   ]
+  ]
+ },
+ "adv-ty-mid-beyond-length": {
+  "hash": "3bab327596219f9515701e4001a424ff5ff139a7",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]",
+   "[h]",
+   "[i]"
+  ],
+  "rows": [
+   [
+    "",
+    "bc",
+    "",
+    "ab",
+    "b",
+    "",
+    0,
+    false,
+    "234"
+   ]
+  ]
+ },
+ "adv-ty-mid-start-zero": {
+  "hash": "5335b56c32c7ca1402d8b891541220a48a262dfe",
+  "error": "Query (3, 19) An argument of function 'MID' has the wrong data type or has an invalid value."
+ },
+ "adv-ty-mod-quotient-negatives": {
+  "hash": "197f2d93493e646d2d0d09f4eb3fda9623e0be6a",
+  "error": "Query (4, 59) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
+ },
+ "adv-ty-mround-ties-signs": {
+  "hash": "4f4911fc913a7fa1c05e4f94af889178306c4061",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]",
+   "[h]"
+  ],
+  "rows": [
+   [
+    -6,
+    9,
+    -9,
+    3,
+    0,
+    0,
+    12,
+    -12
+   ]
+  ]
+ },
+ "adv-ty-nan-comparisons": {
+  "hash": "0fa93a2164f168094ff1a1e94222707c18b1961d",
+  "columns": [
+   "[eq]",
+   "[isnum]",
+   "[blank]",
+   "[gt]",
+   "[lt]",
+   "[label]"
+  ],
+  "rows": [
+   [
+    false,
+    true,
+    false,
+    false,
+    false,
+    "nan"
+   ]
+  ]
+ },
+ "adv-ty-openingbalance-dates": {
+  "hash": "0cd8a157fa82ac7f801dac983a13b35ecdd04925",
+  "columns": [
+   "[y]",
+   "[fy]",
+   "[q]",
+   "[m]"
+  ],
+  "rows": [
+   [
+    "2023-12-31",
+    "2023-06-30",
+    "2024-03-31",
+    "2024-04-30"
+   ]
+  ]
+ },
+ "adv-ty-openingbalance-first-period": {
+  "hash": "9d64fde2ccb03dff02fa8b73a0d2afa41f566d7f",
+  "columns": [
+   "[y]",
+   "[q]",
+   "[m]",
+   "[cm]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    null,
+    "2023-01-31"
+   ]
+  ]
+ },
+ "adv-ty-operator-precedence-concat": {
+  "hash": "5f3b6d2f8ee28246fe17493ae1140edeb4c6ded2",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]"
+  ],
+  "rows": [
+   [
+    "33",
+    "645",
+    "15",
+    "-1",
+    "8",
+    "81"
+   ]
+  ]
+ },
+ "adv-ty-parallelperiod-grains": {
+  "hash": "0fc4c35f4474e8c6aa1b9d7f51b70cd6ecc0cf1b",
+  "columns": [
+   "[pm]",
+   "[nq]",
+   "[py]",
+   "[zero]",
+   "[span]"
+  ],
+  "rows": [
+   [
+    29,
+    92,
+    365,
+    29,
+    60
+   ]
+  ]
+ },
+ "adv-ty-power-edges": {
+  "hash": "88e455fd0ff23e40ef62792f80d55812cd10e73c",
+  "error": "Query (3, 19) An argument of function 'POWER' has the wrong data type or the result is too large or too small."
+ },
+ "adv-ty-previous-next-grains": {
+  "hash": "7fcc49fbbf35bea9eae712a7b13704688b0103ac",
+  "columns": [
+   "[pm]",
+   "[nm]",
+   "[pq]",
+   "[nq]",
+   "[pd]",
+   "[ny]"
+  ],
+  "rows": [
+   [
+    29,
+    29,
+    91,
+    null,
+    null,
+    366
+   ]
+  ]
+ },
+ "adv-ty-previous-next-noncontiguous": {
+  "hash": "86db4172ff581ed3653604081134ffcc8cf39622",
+  "columns": [
+   "[pm]",
+   "[pmn]",
+   "[nm]",
+   "[nmn]",
+   "[py]",
+   "[nd]"
+  ],
+  "rows": [
+   [
+    "2023-12-01",
+    31,
+    "2024-05-01",
+    31,
+    365,
+    "2024-04-16"
+   ]
+  ]
+ },
+ "adv-ty-randbetween-fraction": {
+  "hash": "cd6130141e33b8ccb6f8aaf96ddb66768194998c",
+  "error": "Query (3, 35) An argument of function 'RANDBETWEEN' has the wrong data type or the result is too large or too small."
+ },
+ "adv-ty-replace-more": {
+  "hash": "20aa9661ca435a1164ff15f83188392f734d68c3",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]"
+  ],
+  "rows": [
+   [
+    "ac",
+    "1x45",
+    "axc",
+    "x",
+    3,
+    "ax"
+   ]
+  ]
+ },
+ "adv-ty-round-negative-digits": {
+  "hash": "574f2407ccab9581d97c42d74023cc67b28f07d6",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]",
+   "[h]"
+  ],
+  "rows": [
+   [
+    1200,
+    -1300,
+    1300,
+    -1200,
+    -1200,
+    10,
+    -20,
+    -1300
+   ]
+  ]
+ },
+ "adv-ty-round-ties-signs": {
+  "hash": "7faa6d1ca5ca2870b56e82e627316ebb40693c1f",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]",
+   "[h]",
+   "[i]"
+  ],
+  "rows": [
+   [
+    -3,
+    -1,
+    1,
+    -1.5,
+    1.5,
+    2.35,
+    -2.35,
+    0.29,
+    2.57
+   ]
+  ]
+ },
+ "adv-ty-search-find-basics": {
+  "hash": "530eea1c0ab149e712eaf689096111cb2ccc2d92",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]",
+   "[h]",
+   "[i]",
+   "[j]"
+  ],
+  "rows": [
+   [
+    2,
+    -1,
+    4,
+    1,
+    1,
+    2,
+    3,
+    2,
+    2,
+    4
+   ]
+  ]
+ },
+ "adv-ty-search-not-found": {
+  "hash": "8401324b0ddf03b1f6792aa733efe0a4ab491ae7",
+  "error": "Query (3, 19) The search Text provided to function 'SEARCH' could not be found in the given text."
+ },
+ "adv-ty-sort-text-culture": {
+  "hash": "2bdac4c8b3a320841cf8686c7a136727484cc41b",
+  "columns": [
+   "[t]"
+  ],
+  "rows": [
+   [
+    "_x"
+   ],
+   [
+    "1"
+   ],
+   [
+    "10"
+   ],
+   [
+    "2"
+   ],
+   [
+    "A"
+   ],
+   [
+    "ä"
+   ],
+   [
+    "b"
+   ],
+   [
+    "-c"
+   ],
+   [
+    "coop"
+   ],
+   [
+    "co-op"
+   ],
+   [
+    "e"
+   ],
+   [
+    "é"
+   ],
+   [
+    "Ł"
+   ],
+   [
+    "m"
+   ],
+   [
+    "n"
+   ],
+   [
+    "ñ"
+   ],
+   [
+    "Ö"
+   ],
+   [
+    "ø"
+   ],
+   [
+    "ß"
+   ],
+   [
+    "st"
+   ],
+   [
+    "Z"
+   ],
+   [
+    "Ω"
+   ],
+   [
+    "я"
+   ]
+  ]
+ },
+ "adv-ty-sort-text-punctuation": {
+  "hash": "5ae1280fc6d0b358a3906ac1b8bc850b39ffbd31",
+  "columns": [
+   "[t]"
+  ],
+  "rows": [
+   [
+    " leading"
+   ],
+   [
+    "#tag"
+   ],
+   [
+    "$5"
+   ],
+   [
+    "(x)"
+   ],
+   [
+    "@at"
+   ],
+   [
+    "~t"
+   ],
+   [
+    "9 lives"
+   ],
+   [
+    "apple"
+   ],
+   [
+    "Äpple"
+   ],
+   [
+    "apple pie"
+   ],
+   [
+    "apple_pie"
+   ],
+   [
+    "Apple2"
+   ],
+   [
+    "applepie"
+   ],
+   [
+    "apple-pie"
+   ],
+   [
+    "apples"
+   ]
+  ]
+ },
+ "adv-ty-sply-fact-column": {
+  "hash": "26e5ec9aa0a943d5dd1d47d18a59ea52d03e7041",
+  "columns": [
+   "[n]",
+   "[list]"
+  ],
+  "rows": [
+   [
+    4,
+    "2023-01-15,2023-02-10,2023-02-20,2023-06-05"
+   ]
+  ]
+ },
+ "adv-ty-sply-noncontiguous-leap": {
+  "hash": "b6d96e1def5f158d844f4f98cf14793794393397",
+  "columns": [
+   "[n]",
+   "[list]",
+   "[py]"
+  ],
+  "rows": [
+   [
+    3,
+    "2023-01-10,2023-02-28,2023-03-31",
+    null
+   ]
+  ]
+ },
+ "adv-ty-startof-endof-noncontiguous": {
+  "hash": "d76a49ec64825e4f1d259b06751418b3b47911ec",
+  "columns": [
+   "[soy]",
+   "[eoy]",
+   "[som]",
+   "[eom]",
+   "[soq]",
+   "[eoq]"
+  ],
+  "rows": [
+   [
+    "2023-04-01",
+    "2024-12-31",
+    "2024-02-01",
+    "2024-05-31",
+    "2024-01-01",
+    "2024-06-30"
+   ]
+  ]
+ },
+ "adv-ty-substitute-edges": {
+  "hash": "01a8ea0e2d0dbb7c26573ece6498780e82f99d25",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]",
+   "[h]"
+  ],
+  "rows": [
+   [
+    "ba",
+    "abc",
+    "Abc",
+    "aba",
+    "abc",
+    "9239",
+    "ac",
+    "aba"
+   ]
+  ]
+ },
+ "adv-ty-text-compare-collation": {
+  "hash": "25b6e0229b490346f6e82518cc5b9cf18e6ad2d0",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]",
+   "[h]",
+   "[i]",
+   "[j]",
+   "[k]",
+   "[l]"
+  ],
+  "rows": [
+   [
+    false,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true,
+    false,
+    false,
+    true,
+    true,
+    true
+   ]
+  ]
+ },
+ "adv-ty-text-currency-symbol-arithmetic": {
+  "hash": "0f27a7345f9dcc1a606f09803dda9e043a6ea06c",
+  "columns": [
+   "[a]"
+  ],
+  "rows": [
+   [
+    5
+   ]
+  ]
+ },
+ "adv-ty-text-date-plus-number": {
+  "hash": "7d3f9d6a3c44e5463e4d87a47b86ecbff1fe7bed",
+  "columns": [
+   "[a]"
+  ],
+  "rows": [
+   [
+    45297
+   ]
+  ]
+ },
+ "adv-ty-text-functions-on-numbers": {
+  "hash": "112c82f0d5407a369a66aa5c028ba9b21d164125",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]",
+   "[h]",
+   "[i]",
+   "[j]"
+  ],
+  "rows": [
+   [
+    17,
+    5,
+    "TRUE",
+    8,
+    "0.3",
+    "1234,5",
+    3,
+    "12",
+    "1/5/2024 3:04:09 pm",
+    2
+   ]
+  ]
+ },
+ "adv-ty-text-number-parse": {
+  "hash": "4158b32dd2622d45caa8b6b7416bc7d8e9f758d8",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]"
+  ],
+  "rows": [
+   [
+    4,
+    1000,
+    -1,
+    7,
+    12,
+    1
+   ]
+  ]
+ },
+ "adv-ty-text-thousands-separator-arithmetic": {
+  "hash": "90d42b201cacae6df79aae03f97e34131d2068eb",
+  "columns": [
+   "[a]"
+  ],
+  "rows": [
+   [
+    1000
+   ]
+  ]
+ },
+ "adv-ty-time-intelligence-empty-selection": {
+  "hash": "401dabd2e16eeee149b0082f128a516b19aa6728",
+  "columns": [
+   "[f]",
+   "[eom]",
+   "[n]",
+   "[pm]",
+   "[ytd]"
+  ],
+  "rows": [
+   [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ "adv-ty-time-negative-carry": {
+  "hash": "8260c96b72c43236eceab9c5742ddaad34475561",
+  "error": "Query (3, 84) An argument of function 'TIME' has the wrong data type or the result is too large or too small."
+ },
+ "adv-ty-time-parts-rounding": {
+  "hash": "9c15031c7073cc1f9a28158ca78cdb13c98f1dd9",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]",
+   "[h]"
+  ],
+  "rows": [
+   [
+    59,
+    0,
+    0,
+    23,
+    6,
+    15,
+    1,
+    0
+   ]
+  ]
+ },
+ "adv-ty-timevalue-forms": {
+  "hash": "acb0c84075deecf6af23f41c40380fcd400a05ad",
+  "error": "Query (4, 10) Cannot convert value '<ccon>14:30:15.5</ccon>' of type Text to type Date."
+ },
+ "adv-ty-timevalue-more-forms": {
+  "hash": "be0a5fdda0b542f824dcd5dab067354b61229773",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]"
+  ],
+  "rows": [
+   [
+    "1899-12-30 13:45:00",
+    "1899-12-30 15:00:00",
+    "1899-12-30 13:02:03",
+    null,
+    "1899-12-30",
+    "1899-12-30 13:45:00"
+   ]
+  ]
+ },
+ "adv-ty-totalqtd-totalmtd-by-month": {
+  "hash": "3b3a252a65a6c8f6ab4d4961d2ad10665d866408",
+  "columns": [
+   "Date[Month]",
+   "[qtd]",
+   "[mtd]",
+   "[pyqtd]"
+  ],
+  "rows": [
+   [
+    1,
+    2000,
+    2000,
+    1000
+   ],
+   [
+    2,
+    2300,
+    300,
+    1900
+   ],
+   [
+    3,
+    3100,
+    800,
+    1900
+   ],
+   [
+    6,
+    1000,
+    1000,
+    60
+   ],
+   [
+    7,
+    20,
+    20,
+    null
+   ],
+   [
+    8,
+    20,
+    null,
+    null
+   ],
+   [
+    9,
+    20,
+    null,
+    null
+   ],
+   [
+    12,
+    null,
+    null,
+    50
+   ]
+  ]
+ },
+ "adv-ty-totalytd-fiscal-and-filter": {
+  "hash": "db01994d8d94be2832e2fb62796e30db13fb40d5",
+  "columns": [
+   "Date[Month]",
+   "[fy]",
+   "[red]",
+   "[both]"
+  ],
+  "rows": [
+   [
+    1,
+    2050,
+    2000,
+    2050
+   ],
+   [
+    2,
+    2350,
+    2200,
+    2250
+   ],
+   [
+    3,
+    3150,
+    2200,
+    2250
+   ],
+   [
+    4,
+    3150,
+    2200,
+    2250
+   ],
+   [
+    5,
+    3150,
+    2200,
+    2250
+   ],
+   [
+    6,
+    4150,
+    3200,
+    3250
+   ],
+   [
+    7,
+    20,
+    3200,
+    null
+   ],
+   [
+    8,
+    20,
+    3200,
+    null
+   ],
+   [
+    9,
+    20,
+    3200,
+    null
+   ],
+   [
+    10,
+    20,
+    3200,
+    null
+   ],
+   [
+    11,
+    20,
+    3200,
+    null
+   ],
+   [
+    12,
+    20,
+    3200,
+    null
+   ]
+  ]
+ },
+ "adv-ty-trailing-space-compare": {
+  "hash": "ee47b652efdd020348b8e9d76c0f6e0efa01e658",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]",
+   "[h]"
+  ],
+  "rows": [
+   [
+    false,
+    false,
+    2,
+    true,
+    false,
+    false,
+    false,
+    "a |"
+   ]
+  ]
+ },
+ "adv-ty-trim-whitespace": {
+  "hash": "7f8d0276f7b90b3835779646df8994f8cf784951",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]",
+   "[h]"
+  ],
+  "rows": [
+   [
+    "a b",
+    2,
+    2,
+    "",
+    0,
+    2,
+    false,
+    false
+   ]
+  ]
+ },
+ "adv-ty-unichar-half": {
+  "hash": "f673a406cd6a1e8d6e61c168e0cb87acd972d2d2",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]"
+  ],
+  "rows": [
+   [
+    "B",
+    "C",
+    "err",
+    "err"
+   ]
+  ]
+ },
+ "adv-ty-unichar-unicode": {
+  "hash": "a9b155c4f6233fd043307d7442c4fb1dfa45d4d3",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]"
+  ],
+  "rows": [
+   [
+    "é",
+    233,
+    65,
+    "AB",
+    32,
+    "€",
+    "B"
+   ]
+  ]
+ },
+ "adv-ty-unicode-surrogates": {
+  "hash": "1be119bdb9fc73cd159060ad48dac810998170e2",
+  "error": "Query (4, 36) An argument of function 'UNICODE' has the wrong data type or has an invalid value."
+ },
+ "adv-ty-upper-lower-unicode": {
+  "hash": "693d02729c7a344a04be05bda2e5df8711fff8aa",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]",
+   "[h]",
+   "[i]"
+  ],
+  "rows": [
+   [
+    "STRAßE",
+    1,
+    "ß",
+    "ÉÀÇ",
+    "àéî",
+    "ﬁ",
+    6,
+    "σασ",
+    "I"
+   ]
+  ]
+ },
+ "adv-ty-value-date-time-strings": {
+  "hash": "8f6fe9cad7f1d189a1e52dced0c1ab9254b98603",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]"
+  ],
+  "rows": [
+   [
+    0.5,
+    45292,
+    45473,
+    0.625
+   ]
+  ]
+ },
+ "adv-ty-value-formatted-strings": {
+  "hash": "a3a68d4b88cfe72f44309e48f13521ea4fd15822",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]"
+  ],
+  "rows": [
+   [
+    12,
+    1000,
+    1234.5,
+    1000,
+    0,
+    0.5,
+    12
+   ]
+  ]
+ },
+ "adv-ty-yearfrac-bases": {
+  "hash": "e9536d500269f2527460300b1a29247fcf9c5a29",
+  "columns": [
+   "[b0]",
+   "[b1]",
+   "[b2]",
+   "[b3]",
+   "[b4]",
+   "[rev]",
+   "[rev0]"
+  ],
+  "rows": [
+   [
+    0.16666666666666666,
+    0.16393442622950818,
+    0.16666666666666666,
+    0.1643835616438356,
+    0.16666666666666666,
+    0.16393442622950818,
+    0.16666666666666666
+   ]
+  ]
+ },
+ "adv-ty-yearfrac-february-ends": {
+  "hash": "075216b32ef03cccc80443eaf5dd95b90f80ecea",
+  "columns": [
+   "[a]",
+   "[b]",
+   "[c]",
+   "[d]",
+   "[e]",
+   "[f]",
+   "[g]"
+  ],
+  "rows": [
+   [
+    1,
+    0.9972677595628415,
+    1,
+    1.0027777777777778,
+    1,
+    2.0009124087591244,
+    0.08055555555555556
+   ]
+  ]
+ }
 }

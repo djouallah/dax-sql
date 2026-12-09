@@ -137,8 +137,9 @@ function engDetail(i) {
   if (same) { detail.hidden = true; detail.innerHTML = ''; return; }
   detail.hidden = false;
   const e = engines[i];
-  if (!e.misses.length) {
-    detail.innerHTML = `<h4>${esc(e.engine)}</h4><p class="sub">Every one of the ${e.queries} queries matches Power BI's answer.</p>`;
+  const sbFails = e.sqlbi?.fails ?? [];
+  if (!e.misses.length && !sbFails.length) {
+    detail.innerHTML = `<h4>${esc(e.engine)}</h4><p class="sub">Every one of the ${e.queries} conformance queries${e.sqlbi ? ` and all ${e.sqlbi.total} Contoso 10M queries` : ''} matched.</p>`;
     return;
   }
   const groups = new Map();
@@ -148,8 +149,19 @@ function engDetail(i) {
     groups.get(g.key).items.push(m);
   }
   const ordered = [...groups.values()].sort((a, b) => b.items.length - a.items.length || a.title.localeCompare(b.title));
+  if (sbFails.length) {
+    ordered.push({
+      key: 'sqlbi-10m',
+      title: 'Contoso 10M (SQLBI)',
+      why: 'Queries that failed or differed on the 10M-row SQLBI Contoso V2 benchmark.',
+      items: sbFails.map(s => { const k = s.indexOf(': '); return { id: k > 0 ? s.slice(0, k) : s, kind: 'error', detail: k > 0 ? s.slice(k + 2) : '' }; }),
+    });
+  }
   const item = m => `<li><span class="chip differs"><i>≠</i>${m.timeout ? 'timeout' : m.kind === 'differs' ? 'different answer' : m.kind === 'error' ? 'error' : 'does not work'}</span> <code>${esc(m.id)}</code>${m.detail ? `<span class="why">${esc(m.detail)}</span>` : ''}</li>`;
-  detail.innerHTML = `<h4>${esc(e.engine)}: ${e.misses.length} queries that do not match Power BI's answer</h4>`
+  const parts = [];
+  if (e.misses.length) parts.push(`${e.misses.length} conformance ${e.misses.length === 1 ? 'miss' : 'misses'}`);
+  if (sbFails.length) parts.push(`${sbFails.length} Contoso 10M ${sbFails.length === 1 ? 'failure' : 'failures'}`);
+  detail.innerHTML = `<h4>${esc(e.engine)}: ${parts.join(' · ')}</h4>`
     + `<div class="subtabs eng-tabs" role="tablist">${ordered.map((g, k) => `<button type="button" role="tab" data-g="${k}" aria-selected="false">${esc(g.title)} <span class="cnt">${g.items.length}</span></button>`).join('')}</div>`
     + `<div class="eng-panel" hidden></div>`;
   const panel = $('.eng-panel', detail);

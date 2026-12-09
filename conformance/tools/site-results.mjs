@@ -13,10 +13,10 @@ const read = p => (existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : null);
 // One for each engine, its version the one CI runs (none for a service), with the query plan it is given (DuckDB unnests the correlated plan
 // itself; the others are given it unnested, src/passes/unnest.js).
 const ENGINES = [
-  { engine: 'DuckDB', path: 'correlated', pathDetail: 'Correlated plan (LATERAL / subqueries); DuckDB unnests it itself', version: '2.0.1', artifact: 'plan-report', report: 'plan-correlated.json', times: 'duckdb-correlated-times.json', scaleArtifact: 'scale-report-duckdb', scaleReport: 'duckdb.json' },
-  { engine: 'Fabric DWH', path: 'unnested + temp tables', pathDetail: 'Unnested by the compiler; multi-read CTEs materialized into temp tables', version: '', artifact: 'tsql-report', report: 'tsql.json', times: 'tsql-times.json', scaleArtifact: 'scale-report-tsql', scaleReport: 'tsql.json' },
-  { engine: 'Polars', path: 'unnested + CTEs', pathDetail: 'Unnested by the compiler; each relation a SELECT reads is a CTE', version: 'main', artifact: 'polars-report', report: 'polars.json', times: 'polars-times.json', scaleArtifact: 'scale-report-polars', scaleReport: 'polars.json' },
-  { engine: 'DataFusion', path: 'unnested + CTEs', pathDetail: 'Unnested by the compiler; each relation a SELECT reads is a CTE', version: 'main', artifact: 'datafusion-report', report: 'datafusion.json', times: 'times.json', scaleArtifact: 'scale-report-datafusion', scaleReport: 'datafusion.json' },
+  { engine: 'DuckDB', path: 'correlated', pathDetail: 'Correlated plan (LATERAL / subqueries); DuckDB unnests it itself', version: '2.0.1', artifact: 'plan-report', report: 'plan-correlated.json', times: 'duckdb-correlated-times.json', scaleArtifact: 'scale-report-duckdb', scaleReport: 'duckdb.json', sqlbiArtifact: 'sqlbi-report-duckdb', sqlbiReport: 'duckdb.json' },
+  { engine: 'Fabric DWH', path: 'temp tables', pathDetail: 'Unnested by the compiler; multi-read CTEs materialized into temp tables', version: '', artifact: 'tsql-report', report: 'tsql.json', times: 'tsql-times.json', scaleArtifact: 'scale-report-tsql', scaleReport: 'tsql.json' },
+  { engine: 'Polars', path: 'unnested', pathDetail: 'Unnested by the compiler; CTEs for deep nesting', version: 'main', artifact: 'polars-report', report: 'polars.json', times: 'polars-times.json', scaleArtifact: 'scale-report-polars', scaleReport: 'polars.json', sqlbiArtifact: 'sqlbi-report-polars', sqlbiReport: 'polars.json' },
+  { engine: 'DataFusion', path: 'unnested', pathDetail: 'Unnested by the compiler; CTEs for deep nesting', version: 'main', artifact: 'datafusion-report', report: 'datafusion.json', times: 'times.json', scaleArtifact: 'scale-report-datafusion', scaleReport: 'datafusion.json', sqlbiArtifact: 'sqlbi-report-datafusion', sqlbiReport: 'datafusion.json' },
 ];
 
 // A query the engine did not answer in time: the adapters' errors that start with "timeout" (T-SQL's
@@ -43,10 +43,18 @@ for (const e of ENGINES) {
     : [];
   const ms = answered.map(x => x.ms).sort((a, b) => a - b);
   const p90Ms = pctOf(ms, 0.9), p99Ms = pctOf(ms, 0.99);
+  const sb = e.sqlbiArtifact ? read(join(dir, e.sqlbiArtifact, e.sqlbiReport)) : null;
+  let sqlbi = null;
+  if (Array.isArray(sb) && sb.length) {
+    const sbOk = sb.filter(x => x.outcome === 'same');
+    const sbMs = sbOk.map(x => x.ms).filter(v => typeof v === 'number').sort((a, b) => a - b);
+    const sbFails = sb.filter(x => x.outcome !== 'same').map(x => `${x.id}: ${x.error || x.detail || x.outcome}`);
+    sqlbi = { pass: sbOk.length, total: sb.length, p90Ms: pctOf(sbMs, 0.9), p99Ms: pctOf(sbMs, 0.99), fails: sbFails };
+  }
   // (A report from before the runner scored match or not match: its other outcomes are not matches.)
   const misses = r.queries.filter(q => q.outcome !== 'match')
     .map(q => ({ id: q.id, kind: q.kind ?? null, detail: String(q.detail ?? '').split('\n')[0].slice(0, 400), timeout: q.kind ? q.kind === 'timeout' : timedOut(String(q.detail ?? '')) }));
-  rows.push({ engine: e.engine, version: e.version, path: e.path, pathDetail: e.pathDetail, queries: r.queries.length, match: r.queries.length - misses.length, notMatch: misses.length, p90Ms, p99Ms, maxSqlBytes, maxSqlId, misses });
+  rows.push({ engine: e.engine, version: e.version, path: e.path, pathDetail: e.pathDetail, queries: r.queries.length, match: r.queries.length - misses.length, notMatch: misses.length, p90Ms, p99Ms, maxSqlBytes, maxSqlId, sqlbi, misses });
 }
 // One line per engine for the README's badges (shields.io reads a path, not a filter).
 const n = x => x.toLocaleString('en-US');

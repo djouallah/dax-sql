@@ -13,23 +13,23 @@ const read = p => (existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : null);
 // One for each engine, its version the one CI runs (none for a service), with the query plan it is given (DuckDB unnests the correlated plan
 // itself; the others are given it unnested, src/passes/unnest.js).
 const ENGINES = [
-  { engine: 'DuckDB', path: 'correlated', version: '2.0.1', artifact: 'plan-report', report: 'plan-correlated.json', times: 'duckdb-correlated-times.json' },
-  { engine: 'Fabric DWH', path: 'unnested by the compiler', version: '', artifact: 'tsql-report', report: 'tsql.json', times: 'tsql-times.json' },
-  { engine: 'Polars', path: 'unnested', version: 'main', artifact: 'polars-report', report: 'polars.json', times: 'polars-times.json' },
-  { engine: 'DataFusion', path: 'unnested by the compiler', version: 'main', artifact: 'datafusion-report', report: 'datafusion.json', times: 'times.json' },
+  { engine: 'DuckDB', path: 'correlated', pathDetail: 'Correlated plan (LATERAL / subqueries); DuckDB unnests it itself', version: '2.0.1', artifact: 'plan-report', report: 'plan-correlated.json', times: 'duckdb-correlated-times.json' },
+  { engine: 'Fabric DWH', path: 'unnested + temp tables', pathDetail: 'Unnested by the compiler; multi-read CTEs materialized into temp tables', version: '', artifact: 'tsql-report', report: 'tsql.json', times: 'tsql-times.json' },
+  { engine: 'Polars', path: 'unnested + CTEs', pathDetail: 'Unnested by the compiler; each relation a SELECT reads is a CTE', version: 'main', artifact: 'polars-report', report: 'polars.json', times: 'polars-times.json' },
+  { engine: 'DataFusion', path: 'unnested + CTEs', pathDetail: 'Unnested by the compiler; each relation a SELECT reads is a CTE', version: 'main', artifact: 'datafusion-report', report: 'datafusion.json', times: 'times.json' },
 ];
 
 // A query the engine did not answer in time: the adapters' errors that start with "timeout" (T-SQL's
 // driver: "ETIMEOUT: Timeout: ...").
 const timedOut = d => /^(ETIMEOUT: )?timeout/i.test(d);
+const pctOf = (arr, p) => (arr.length ? Math.round(arr[Math.min(arr.length - 1, Math.floor(arr.length * p))]) : null);
 const rows = [];
 for (const e of ENGINES) {
   const r = read(join(dir, e.artifact, e.report));
   if (!r) continue;
   const tm = read(join(dir, e.artifact, e.times));
   const ms = Array.isArray(tm) ? tm.map(x => x.ms).filter(v => typeof v === 'number').sort((a, b) => a - b) : [];
-  const pct = p => (ms.length ? Math.round(ms[Math.min(ms.length - 1, Math.floor(ms.length * p))]) : null);
-  const p90Ms = pct(0.9), p99Ms = pct(0.99);
+  const p90Ms = pctOf(ms, 0.9), p99Ms = pctOf(ms, 0.99);
   let maxSqlBytes = null, maxSqlId = null;
   if (Array.isArray(tm)) {
     for (const x of tm) {
@@ -42,7 +42,7 @@ for (const e of ENGINES) {
   // (A report from before the runner scored match or not match: its other outcomes are not matches.)
   const misses = r.queries.filter(q => q.outcome !== 'match')
     .map(q => ({ id: q.id, kind: q.kind ?? null, detail: String(q.detail ?? '').split('\n')[0].slice(0, 400), timeout: q.kind ? q.kind === 'timeout' : timedOut(String(q.detail ?? '')) }));
-  rows.push({ engine: e.engine, version: e.version, path: e.path, queries: r.queries.length, match: r.queries.length - misses.length, notMatch: misses.length, p90Ms, p99Ms, maxSqlBytes, maxSqlId, misses });
+  rows.push({ engine: e.engine, version: e.version, path: e.path, pathDetail: e.pathDetail, queries: r.queries.length, match: r.queries.length - misses.length, notMatch: misses.length, p90Ms, p99Ms, maxSqlBytes, maxSqlId, misses });
 }
 // One line per engine for the README's badges (shields.io reads a path, not a filter).
 const n = x => x.toLocaleString('en-US');

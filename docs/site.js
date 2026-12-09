@@ -97,14 +97,15 @@ async function loadEngines() {
     // the Power BI row was dropped still carries it: left out).
     engines = (await r.json()).engines.filter(e => !e.reference).sort((x, y) => x.notMatch - y.notMatch);
   } catch {
-    body.innerHTML = '<tr><td colspan="8">No results yet: CI writes them when the site is deployed.</td></tr>';
+    body.innerHTML = '<tr><td colspan="9">No results yet: CI writes them when the site is deployed.</td></tr>';
     return;
   }
   const fmtMs = ms => (ms == null ? '' : ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(2)} s`);
   const fmtSql = n => (n == null ? '' : n < 1000 ? `${n} B` : n < 1e6 ? `${(n / 1000).toFixed(1)} KB` : `${(n / 1e6).toFixed(2)} MB`);
   body.innerHTML = engines.map((e, i) => {
+    const planTitle = e.pathDetail ? ` title="${esc(e.pathDetail)}"` : '';
     const sqlTitle = e.maxSqlBytes == null ? '' : ` title="${esc(`${e.maxSqlBytes.toLocaleString('en-US')} chars${e.maxSqlId ? ` (${e.maxSqlId})` : ''}`)}"`;
-    return `<tr data-i="${i}"><td><b>${esc(e.engine)}</b></td><td>${esc(e.version ?? '')}</td><td class="n">${e.queries ?? e.match + e.notMatch}</td>
+    return `<tr data-i="${i}"><td><b>${esc(e.engine)}</b></td><td>${esc(e.version ?? '')}</td><td${planTitle}><small>${esc(e.path ?? '')}</small></td><td class="n">${e.queries ?? e.match + e.notMatch}</td>
       <td class="n"><b>${e.match}</b></td><td class="n${e.notMatch ? ' bad' : ''}"><b>${e.notMatch}</b></td>
       <td class="n">${fmtMs(e.p90Ms)}</td><td class="n">${fmtMs(e.p99Ms)}</td><td class="n"${sqlTitle}>${fmtSql(e.maxSqlBytes)}</td></tr>`;
   }).join('');

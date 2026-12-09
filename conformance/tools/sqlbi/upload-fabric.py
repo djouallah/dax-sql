@@ -43,13 +43,13 @@ def main():
     import lakehouse as lh_mod  # noqa: E402
 
     opts = {"bearer_token": lh_mod.token("https://storage.azure.com"), "use_fabric_endpoint": "true"}
-    version = f"sqlbi-contoso-v2-{size}-v2"
+    version = f"sqlbi-contoso-v2-{size}-v3"
     if lh_mod.stored_hash(opts, model) == version:
         print(f"{model}: up to date")
         return 0
 
     bim = json.loads((HERE / "model.bim").read_text(encoding="utf-8"))
-    DUCK = {"int64": "BIGINT", "double": "DOUBLE", "string": "VARCHAR", "dateTime": "TIMESTAMP"}
+    DUCK = {"int64": "BIGINT", "double": "DOUBLE", "string": "VARCHAR", "dateTime": "TIMESTAMPTZ"}
     cols_by_entity = {}
     for tbl in bim["model"]["tables"]:
         ent = tbl["partitions"][0]["source"]["entityName"].lower()

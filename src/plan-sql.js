@@ -362,7 +362,7 @@ export class PlanSql {
             try {
               for (const call of calls) {
                 const argsSql = call.a.map(a => this.scalar(a, EMPTY));
-                const { cte, col, recursive } = this.d.liftCall(call.name, argsSql, sName, rid, p => this.alias(p), e => this.ctes.push(e));
+                const { cte, col, recursive } = this.d.liftCall(call.name, argsSql, sName, rid, p => this.alias(p), e => this.ctes.push(e), call.a);
                 if (recursive) this.recursive = true;
                 const jAlias = this.alias('x');
                 joins.push(` LEFT JOIN ${cte} AS ${jAlias} ON ${sAlias}.${rid} = ${jAlias}.${rid}`);

@@ -14,7 +14,7 @@ import { POLARS_MATH, polarsMath } from './polars-math.js';
 import { POLARS_STATISTICAL, LIFT_STATISTICAL, polarsStatisticalSQL, liftPolarsStatistical } from './polars-statistical.js';
 import { textKey, textMinMax } from './text-key.js';
 import { financialSQL, INLINE_FINANCIAL, DATED_SIMPLE_FINANCIAL, DATAFUSION_DATES } from './duckdb-financial.js';
-import { datafusionFinancialSQL, DATAFUSION_EXTRA_FINANCIAL } from './datafusion-financial.js';
+import { datafusionFinancialSQL, DATAFUSION_EXTRA_FINANCIAL, LIFT_DF_FINANCIAL, liftDatafusionFinancial } from './datafusion-financial.js';
 import { formatNumber, formatDate, dfGeneralNumber } from './datafusion-format.js';
 
 const FINANCIAL = new Set([...INLINE_FINANCIAL, ...DATED_SIMPLE_FINANCIAL, ...DATAFUSION_EXTRA_FINANCIAL, 'XNPV', 'XIRR']);
@@ -39,8 +39,9 @@ export class DataFusionDialect extends ArrowDialect {
   daxFns = new Set(['GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX', 'FORMAT LOCALE', 'FORMAT 37 DECIMALS', 'GCD', 'LCM', 'HASH', 'NETWORKDAYS', 'RAND', 'RANDBETWEEN', ...POLARS_MATH, ...POLARS_STATISTICAL]);
   // The financial functions of closed forms (duckdb-financial.js, inlined).
   financialFns = FINANCIAL;
-  liftCalls = new Set(['dax_xnpv', 'dax_xirr', ...LIFT_STATISTICAL]);
-  liftCall(name, args, src, rid, alias, addCte) {
+  liftCalls = new Set(['dax_xnpv', 'dax_xirr', ...LIFT_STATISTICAL, ...LIFT_DF_FINANCIAL]);
+  liftCall(name, args, src, rid, alias, addCte, nodes) {
+    if (LIFT_DF_FINANCIAL.includes(name)) return liftDatafusionFinancial(name, args, nodes, src, rid, alias, addCte);
     if (name !== 'dax_xnpv' && name !== 'dax_xirr') return liftPolarsStatistical(name, args, src, rid, alias, addCte, { df: true });
     const [flows, rate, alt] = args;
     const f0 = alias('x'), f1 = alias('x'), res = alias('x');

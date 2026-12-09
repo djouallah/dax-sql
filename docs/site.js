@@ -97,24 +97,54 @@ async function loadEngines() {
     // the Power BI row was dropped still carries it: left out).
     engines = (await r.json()).engines.filter(e => !e.reference).sort((x, y) => x.notMatch - y.notMatch);
   } catch {
-    body.innerHTML = '<tr><td colspan="6">No results yet: CI writes them when the site is deployed.</td></tr>';
+    body.innerHTML = '<tr><td colspan="8">No results yet: CI writes them when the site is deployed.</td></tr>';
     return;
   }
   const fmtMs = ms => (ms == null ? '' : ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(2)} s`);
-  body.innerHTML = engines.map((e, i) => `<tr data-i="${i}"><td><b>${esc(e.engine)}</b></td><td>${esc(e.version ?? '')}</td><td class="n">${e.queries ?? e.match + e.notMatch}</td>
+  const fmtSql = n => (n == null ? '' : n < 1000 ? `${n} B` : n < 1e6 ? `${(n / 1000).toFixed(1)} KB` : `${(n / 1e6).toFixed(2)} MB`);
+  body.innerHTML = engines.map((e, i) => {
+    const sqlTitle = e.maxSqlBytes == null ? '' : ` title="${esc(`${e.maxSqlBytes.toLocaleString('en-US')} chars${e.maxSqlId ? ` (${e.maxSqlId})` : ''}`)}"`;
+    return `<tr data-i="${i}"><td><b>${esc(e.engine)}</b></td><td>${esc(e.version ?? '')}</td><td class="n">${e.queries ?? e.match + e.notMatch}</td>
       <td class="n"><b>${e.match}</b></td><td class="n${e.notMatch ? ' bad' : ''}"><b>${e.notMatch}</b></td>
-      <td class="n">${fmtMs(e.p90Ms)}</td></tr>`).join('');
+      <td class="n">${fmtMs(e.p90Ms)}</td><td class="n">${fmtMs(e.p99Ms)}</td><td class="n"${sqlTitle}>${fmtSql(e.maxSqlBytes)}</td></tr>`;
+  }).join('');
   for (const tr of body.querySelectorAll('tr')) tr.addEventListener('click', () => engDetail(+tr.dataset.i));
 }
+function classifyMiss(m) {
+  const id = m.id ?? '', d = m.detail ?? '';
+  if (m.timeout) return { key: 'timeout', title: 'Timeout', why: 'Query did not finish within the time limit.' };
+  if (/arithmetic overflow.*float/i.test(d)) return { key: 'float-overflow', title: 'Float overflow instead of Infinity', why: 'Overflowing FLOAT raises an arithmetic error instead of returning ±Infinity.' };
+  if (/Power BI\s+-?Infinity\b/.test(d) || /slash-infinity|divide-zero-blank|divide-by-blank/.test(id) || (/scalar-constants-int64-text-blank/.test(id) && /1e\+300/.test(d))) {
+    return { key: 'no-infinity', title: 'No support for Infinity', why: 'FLOAT has no ±Infinity; division by zero or blank returns blank instead.' };
+  }
+  if (/Power BI\s+NaN\b/.test(d) || /nan-comparisons/.test(id)) return { key: 'no-nan', title: 'No support for NaN', why: 'FLOAT has no NaN; 0 / 0 returns blank instead of NaN.' };
+  if (/double-point-one-plus-point-two/.test(id)) return { key: 'exact-double-sum', title: 'Decimal-exact double SUM', why: 'SUM over FLOAT is cast to DECIMAL(38,15) for deterministic parallel sums, so 0.1 + 0.2 = 0.3 evaluates to true.' };
+  if (m.kind === 'error') return { key: 'error', title: 'Engine error', why: 'The engine raised an error while running the query.' };
+  if (m.kind === 'differs') return { key: 'differs', title: 'Different answer', why: 'Returned rows or values differ from Power BI.' };
+  return { key: 'other', title: 'Other', why: 'Query did not match Power BI.' };
+}
 function engDetail(i) {
-  for (const tr of $$('#eng-table tbody tr')) tr.setAttribute('aria-selected', String(+tr.dataset.i === i));
+  const detail = $('#eng-detail');
+  const rows = $$('#eng-table tbody tr');
+  const same = rows.find(tr => +tr.dataset.i === i)?.getAttribute('aria-selected') === 'true';
+  for (const tr of rows) tr.setAttribute('aria-selected', String(!same && +tr.dataset.i === i));
+  if (same) { detail.hidden = true; detail.innerHTML = ''; return; }
+  detail.hidden = false;
   const e = engines[i];
   if (!e.misses.length) {
-    $('#eng-detail').innerHTML = `<h4>${esc(e.engine)}</h4><p class="sub">Every one of the ${e.queries} queries matches Power BI's answer.</p>`;
+    detail.innerHTML = `<h4>${esc(e.engine)}</h4><p class="sub">Every one of the ${e.queries} queries matches Power BI's answer.</p>`;
     return;
   }
+  const groups = new Map();
+  for (const m of e.misses) {
+    const g = classifyMiss(m);
+    if (!groups.has(g.key)) groups.set(g.key, { ...g, items: [] });
+    groups.get(g.key).items.push(m);
+  }
+  const ordered = [...groups.values()].sort((a, b) => b.items.length - a.items.length || a.title.localeCompare(b.title));
   const item = m => `<li><span class="chip differs"><i>≠</i>${m.timeout ? 'timeout' : m.kind === 'differs' ? 'different answer' : m.kind === 'error' ? 'error' : 'does not work'}</span> <code>${esc(m.id)}</code>${m.detail ? `<span class="why">${esc(m.detail)}</span>` : ''}</li>`;
-  $('#eng-detail').innerHTML = `<h4>${esc(e.engine)}: the ${e.misses.length} queries that do not match Power BI's answer</h4><ul>${e.misses.map(item).join('')}</ul>`;
+  detail.innerHTML = `<h4>${esc(e.engine)}: ${e.misses.length} queries that do not match Power BI's answer (${ordered.length} ${ordered.length === 1 ? 'type' : 'types'})</h4>`
+    + ordered.map(g => `<details open class="eng-grp"><summary><b>${esc(g.title)}</b><span class="cnt">${g.items.length}</span><span class="gwhy">${esc(g.why)}</span></summary><ul>${g.items.map(item).join('')}</ul></details>`).join('');
 }
 addEventListener('hashchange', () => { show(); scrollTo({ top: 0 }); });
 addEventListener('resize', moveInd);

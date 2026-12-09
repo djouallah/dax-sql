@@ -138,21 +138,28 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
 .runbox { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 12px; border: 1px dashed var(--line-2); border-radius: 10px; }
 
 /* the engines */
-#engines.view.on { gap: 14px; padding: 18px 0 12px; height: calc(100vh - var(--top, 64px) - 8px); grid-template-rows: auto minmax(0, 1fr); }
+#engines.view.on { gap: 14px; padding: 18px 0 24px; }
 .engbar { display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; }
 .engbar h2 { margin: 0; font-size: 18px; }
-.enggrid { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: 16px; min-height: 0; }
-.engl, .engr { min-height: 0; overflow: auto; }
+.engstack { display: grid; gap: 16px; }
 .engl tbody tr { cursor: pointer; }
 .engl tbody tr[aria-selected="true"] td { background: var(--sunken); }
 .engl td small { color: var(--muted); }
-.engr { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 12px 14px; }
-.engr h4 { margin: 0 0 8px; }
-.engr ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.engr { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 14px 16px; }
+.engr h4 { margin: 0 0 10px; }
+.engr ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
 .engr li { font-size: 13px; }
 .engr li code { font-size: 12px; }
 .engr li .why { color: var(--ink-2); display: block; margin-top: 2px; }
-@media (max-width: 900px) { #engines.view.on { height: auto; } .enggrid { grid-template-columns: 1fr; height: auto; } .engl, .engr { overflow: visible; } }
+.eng-grp { border: 1px solid var(--line); border-radius: 8px; background: var(--sunken); padding: 10px 12px; }
+.eng-grp + .eng-grp { margin-top: 10px; }
+.eng-grp summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; font-size: 13.5px; list-style: none; }
+.eng-grp summary::-webkit-details-marker { display: none; }
+.eng-grp summary::before { content: "▸"; color: var(--muted); font-size: 12px; transition: transform .15s; }
+.eng-grp[open] summary::before { transform: rotate(90deg); }
+.eng-grp summary b { color: var(--ink); }
+.eng-grp summary .cnt { font: 600 11.5px var(--mono); color: var(--crit); background: color-mix(in srgb, var(--crit) 12%, transparent); padding: 1px 7px; border-radius: 999px; }
+.eng-grp summary .gwhy { color: var(--muted); font-size: 12.5px; }
 
 /* the walkthrough */
 .demo-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
@@ -521,9 +528,9 @@ svg.pgx.grab { cursor: grabbing; }
     <h2>The compiler on each engine</h2>
     <span class="sub" id="eng-sub">The conformance suite's queries, each answered by Power BI, compiled by dax-sql and run on each engine (the latest CI run of each). Each query matches Power BI's answer or it does not; choose an engine for the ones that do not.</span>
   </div>
-  <div class="enggrid">
-    <div class="engl tw"><table id="eng-table"><thead><tr><th>Engine</th><th>Version</th><th class="n" title="The queries the latest run asked: match plus not match">Total</th><th class="n">Match</th><th class="n" title="Queries whose answer is not Power BI's: other rows, an error, or refused">Not match</th><th class="n" title="90th percentile query latency across answered queries">p90</th></tr></thead><tbody></tbody></table></div>
-    <div class="engr" id="eng-detail"><p class="sub">Choose an engine to see the queries it does not answer as Power BI does.</p></div>
+  <div class="engstack">
+    <div class="engl tw"><table id="eng-table"><thead><tr><th>Engine</th><th>Version</th><th class="n" title="The queries the latest run asked: match plus not match">Total</th><th class="n">Match</th><th class="n" title="Queries whose answer is not Power BI's: other rows, an error, or refused">Not match</th><th class="n" title="90th percentile query latency across answered queries">p90</th><th class="n" title="99th percentile query latency across answered queries">p99</th><th class="n" title="Maximum generated SQL statement text length across the suite">Max SQL</th></tr></thead><tbody></tbody></table></div>
+    <div class="engr" id="eng-detail" hidden></div>
   </div>
 </section>
 

@@ -28,11 +28,21 @@ for (const e of ENGINES) {
   if (!r) continue;
   const tm = read(join(dir, e.artifact, e.times));
   const ms = Array.isArray(tm) ? tm.map(x => x.ms).filter(v => typeof v === 'number').sort((a, b) => a - b) : [];
-  const p90Ms = ms.length ? Math.round(ms[Math.min(ms.length - 1, Math.floor(ms.length * 0.9))]) : null;
+  const pct = p => (ms.length ? Math.round(ms[Math.min(ms.length - 1, Math.floor(ms.length * p))]) : null);
+  const p90Ms = pct(0.9), p99Ms = pct(0.99);
+  let maxSqlBytes = null, maxSqlId = null;
+  if (Array.isArray(tm)) {
+    for (const x of tm) {
+      if (typeof x.bytes === 'number' && (maxSqlBytes == null || x.bytes > maxSqlBytes)) {
+        maxSqlBytes = x.bytes;
+        maxSqlId = x.id ?? null;
+      }
+    }
+  }
   // (A report from before the runner scored match or not match: its other outcomes are not matches.)
   const misses = r.queries.filter(q => q.outcome !== 'match')
     .map(q => ({ id: q.id, kind: q.kind ?? null, detail: String(q.detail ?? '').split('\n')[0].slice(0, 400), timeout: q.kind ? q.kind === 'timeout' : timedOut(String(q.detail ?? '')) }));
-  rows.push({ engine: e.engine, version: e.version, path: e.path, queries: r.queries.length, match: r.queries.length - misses.length, notMatch: misses.length, p90Ms, misses });
+  rows.push({ engine: e.engine, version: e.version, path: e.path, queries: r.queries.length, match: r.queries.length - misses.length, notMatch: misses.length, p90Ms, p99Ms, maxSqlBytes, maxSqlId, misses });
 }
 // One line per engine for the README's badges (shields.io reads a path, not a filter).
 const n = x => x.toLocaleString('en-US');

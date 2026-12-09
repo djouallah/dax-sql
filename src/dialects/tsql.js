@@ -8,7 +8,32 @@ import { formatNumber, formatDate } from './tsql-format.js';
 import { financialSQL } from './tsql-financial.js';
 import { mathSQL, NAN, over } from './tsql-math.js';
 import { statisticalSQL, STATISTICAL } from './tsql-statistical.js';
-import { LIFT_STATISTICAL } from './polars-statistical.js';
+import { LIFT_STATISTICAL, liftPolarsStatistical } from './polars-statistical.js';
+
+const safePow = (base, exp) => {
+  const b = `CAST(${base} AS FLOAT)`, lg = `(${exp}) * LOG(CASE WHEN (${b}) > 0.0 THEN ${b} ELSE 1.0 END)`;
+  return `CASE WHEN (${b}) <= 0.0 THEN 0.0 WHEN ${lg} > 700.0 THEN 1e300 WHEN ${lg} < -700.0 THEN 0.0 ELSE POWER(${b}, ${exp}) END`;
+};
+
+function liftTsqlXirr(args, src, rid, alias, addCte) {
+  const [flows, rate, alt] = args;
+  const fail = alt === undefined ? NAN : `CAST(${alt} AS FLOAT)`;
+  const s0 = alias('x'), fl = alias('x'), f1 = alias('x'), fjb = alias('x'), b0 = alias('x'), res = alias('x');
+  addCte({ name: s0, sql: `SELECT ${rid}, CAST(${rate} AS FLOAT) AS rr, ${fail} AS fail, CASE WHEN ${flows} IS NOT NULL THEN CONCAT('[', ${flows}, ']') END AS flows FROM ${src}` });
+  addCte({ name: fl, sql: `SELECT u.${rid}, u.rr, u.amount, CAST(DATEDIFF(DAY, m.first_dt, u.dt) AS FLOAT) / 365.0 AS yrs, CASE WHEN u.dt = m.first_dt THEN 1 ELSE 0 END AS is_first FROM (SELECT s.${rid}, s.rr, f.amount, f.dt FROM ${s0} AS s CROSS APPLY OPENJSON(s.flows) WITH (amount FLOAT, dt DATE) AS f WHERE s.flows IS NOT NULL AND f.amount IS NOT NULL AND f.dt IS NOT NULL) AS u JOIN (SELECT s.${rid}, MIN(f.dt) AS first_dt FROM ${s0} AS s CROSS APPLY OPENJSON(s.flows) WITH (amount FLOAT, dt DATE) AS f WHERE s.flows IS NOT NULL AND f.amount IS NOT NULL AND f.dt IS NOT NULL GROUP BY s.${rid}) AS m ON u.${rid} = m.${rid}` });
+  addCte({ name: f1, sql: `SELECT ${rid}, 1.0 + MAX(rr) AS v0, ABS(SUM(CASE WHEN is_first = 1 THEN amount ELSE 0.0 END)) AS s0, CASE WHEN SUM(amount * ${safePow('1.0 + rr', '-yrs')}) >= 0.0 THEN 1 ELSE 0 END AS up FROM ${fl} GROUP BY ${rid} HAVING MAX(rr) > -1.0 AND MIN(amount) < 0.0 AND MAX(amount) > 0.0` });
+  addCte({ name: fjb, sql: `SELECT ${rid}, MIN(j) AS jb FROM (SELECT a.${rid}, CAST(gs.value AS INT) AS j, a.up, SUM(b.amount * ${safePow('CASE WHEN a.up = 1 THEN a.v0 * POWER(CAST(2.0 AS FLOAT), CAST(gs.value AS FLOAT)) ELSE a.v0 / POWER(CAST(2.0 AS FLOAT), CAST(gs.value AS FLOAT)) END', '-b.yrs')}) AS fv FROM ${f1} AS a JOIN ${fl} AS b ON a.${rid} = b.${rid} CROSS JOIN GENERATE_SERIES(CAST(1 AS BIGINT), CAST(63 AS BIGINT)) AS gs WHERE a.up = 1 OR gs.value <= 20 GROUP BY a.${rid}, gs.value, a.up) AS s WHERE (up = 1 AND fv < 0.0) OR (up = 0 AND fv >= 0.0) GROUP BY ${rid}` });
+  addCte({ name: b0, sql: `SELECT a.${rid}, a.up, a.s0, CASE WHEN a.up = 1 THEN a.v0 * POWER(CAST(2.0 AS FLOAT), b.jb - 1) ELSE a.v0 / POWER(CAST(2.0 AS FLOAT), b.jb) END AS lo, CASE WHEN a.up = 1 THEN a.v0 * POWER(CAST(2.0 AS FLOAT), b.jb) ELSE a.v0 / POWER(CAST(2.0 AS FLOAT), b.jb - 1) END AS hi, CAST(0 AS INT) AS done FROM ${f1} AS a JOIN ${fjb} AS b ON a.${rid} = b.${rid}` });
+  let prev = b0;
+  for (let i = 0; i < 4; i++) {
+    const g = alias('x'), next = alias('x');
+    addCte({ name: g, sql: `SELECT p.${rid}, MAX(p.up) AS up, MAX(p.s0) AS s0, MAX(p.lo) AS lo, MAX(p.hi) AS hi, MAX(p.done) AS done, COALESCE(MAX(CASE WHEN p.done = 0 AND p.fv >= 0.0 THEN p.k END), 0) AS ks FROM (SELECT a.${rid}, a.up, a.s0, a.lo, a.hi, a.done, CAST(gs.value AS INT) AS k, SUM(CASE WHEN a.done = 0 THEN b.amount * ${safePow('a.lo + CAST(gs.value AS FLOAT) * (a.hi - a.lo) / 512.0', '-b.yrs')} END) AS fv FROM ${prev} AS a JOIN ${fl} AS b ON a.${rid} = b.${rid} CROSS JOIN GENERATE_SERIES(CAST(0 AS BIGINT), CAST(511 AS BIGINT)) AS gs WHERE a.done = 0 OR gs.value = 0 GROUP BY a.${rid}, a.up, a.s0, a.lo, a.hi, a.done, gs.value) AS p GROUP BY p.${rid}` });
+    addCte({ name: next, sql: `SELECT u.${rid}, MAX(u.up) AS up, MAX(u.s0) AS s0, CASE WHEN MAX(u.done) = 1 THEN MAX(u.lo) ELSE MAX(u.lo) + CAST((MAX(u.ks) / POWER(2, 9 - COALESCE(MIN(u.hit), 9))) * POWER(2, 9 - COALESCE(MIN(u.hit), 9)) AS FLOAT) * (MAX(u.hi) - MAX(u.lo)) / 512.0 END AS lo, CASE WHEN MAX(u.done) = 1 THEN MAX(u.hi) ELSE MAX(u.lo) + CAST((MAX(u.ks) / POWER(2, 9 - COALESCE(MIN(u.hit), 9))) * POWER(2, 9 - COALESCE(MIN(u.hit), 9)) + POWER(2, 9 - COALESCE(MIN(u.hit), 9)) AS FLOAT) * (MAX(u.hi) - MAX(u.lo)) / 512.0 END AS hi, CASE WHEN MAX(u.done) = 1 OR MIN(u.hit) IS NOT NULL THEN 1 ELSE 0 END AS done FROM (SELECT p.${rid}, p.up, p.s0, p.lo, p.hi, p.done, p.ks, CASE WHEN p.done = 0 AND (CAST(POWER(2, 9 - CAST(sv.value AS INT)) AS FLOAT) * (p.hi - p.lo) / 512.0) < 1e-8 * GREATEST(1.0, p.lo + CAST((p.ks / POWER(2, 9 - CAST(sv.value AS INT))) * POWER(2, 9 - CAST(sv.value AS INT)) AS FLOAT) * (p.hi - p.lo) / 512.0) AND ABS(SUM(CASE WHEN p.done = 0 THEN b.amount * ${safePow('p.lo + CAST((p.ks / POWER(2, 9 - CAST(sv.value AS INT))) * POWER(2, 9 - CAST(sv.value AS INT)) AS FLOAT) * (p.hi - p.lo) / 512.0', '-b.yrs')} END)) < 1e-8 * p.s0 THEN CAST(sv.value AS INT) END AS hit FROM ${g} AS p JOIN ${fl} AS b ON p.${rid} = b.${rid} CROSS JOIN GENERATE_SERIES(CAST(1 AS BIGINT), CAST(9 AS BIGINT)) AS sv WHERE p.done = 0 OR sv.value = 1 GROUP BY p.${rid}, p.up, p.s0, p.lo, p.hi, p.done, p.ks, sv.value) AS u GROUP BY u.${rid}` });
+    prev = next;
+  }
+  addCte({ name: res, sql: `SELECT a.${rid}, CAST(CASE WHEN b.${rid} IS NOT NULL THEN (CASE WHEN b.up = 1 THEN b.hi ELSE b.lo END) - 1.0 ELSE a.fail END AS FLOAT) AS val FROM ${s0} AS a LEFT JOIN ${prev} AS b ON a.${rid} = b.${rid}` });
+  return { cte: res, col: 'val', recursive: false };
+}
 
 const UNIT_SQL = { day: 'DAY', week: 'WEEK', month: 'MONTH', quarter: 'QUARTER', year: 'YEAR', hour: 'HOUR', minute: 'MINUTE', second: 'SECOND' };
 // Text compared exactly whatever the database's collation (EXACT, FIND, SUBSTITUTE).
@@ -39,12 +64,15 @@ export class TSqlDialect extends Dialect {
   // definition, many values each read several times, is past Fabric's expression limit, which
   // merges the projections that read each once).
   nativeFns = new Set(['format_number', 'format_date', 'dax_format_number', 'dax_format_date', 'unicode', 'exact', 'general_number', 'replace_nth', 'parse_number', 'parse_datetime']);
-  liftCalls = new Set([...LIFT_STATISTICAL, 'dax_xirr', 'dax_mduration', 'dax_duration', 'dax_price', 'parse_number']);
+  liftCalls = new Set([...LIFT_STATISTICAL, 'dax_xirr', 'parse_number']);
   liftCall(name, args, src, rid, alias, addCte, nodes) {
-    const cte = alias('fn');
-    const val = this.nativeFns.has(name) ? this.standard(name, args, nodes) : this.fn(name, args, nodes);
-    addCte({ name: cte, sql: `SELECT ${rid}, CAST(${val} AS FLOAT) AS val FROM ${src}` });
-    return { cte, col: 'val', recursive: false };
+    if (name === 'dax_xirr') return liftTsqlXirr(args, src, rid, alias, addCte);
+    if (name === 'parse_number') {
+      const cte = alias('fn');
+      addCte({ name: cte, sql: `SELECT ${rid}, CAST(${this.fn(name, args, nodes)} AS FLOAT) AS val FROM ${src}`, temp: true });
+      return { cte, col: 'val', recursive: false };
+    }
+    return liftPolarsStatistical(name, args, src, rid, alias, addCte, { tsql: true });
   }
   // The financial functions (tsql-financial.js).
   financialFns = true;
@@ -282,48 +310,43 @@ export class TSqlDialect extends Dialect {
   // written first (one is about a second), until it does not: a batch, its last statement the
   // query's. ctes: { name, sql, reads } in order, each read after those it reads.
   statements(ctes, body, bodyReads) {
-    const INLINE = 200000, MAX_JOINS = 12;
+    const INLINE = 200000;
     const unquoted = sql => sql.replace(/'(?:[^']|'')*'|"(?:[^"]|"")*"/g, "''");
     const names = new Set(ctes.map(c => c.name));
     const scanReads = sql => [...unquoted(sql).matchAll(/\b(?:FROM|JOIN)\s+([a-z]+\d+)\b/gi)].map(m => m[1]).filter(n => names.has(n));
     ctes = ctes.map(c => ({ ...c, reads: scanReads(c.sql) }));
     bodyReads = scanReads(body);
-    const ownJoins = new Map(ctes.map(c => [c.name, (unquoted(c.sql).match(/\bJOIN\b/gi) ?? []).length]));
-    const bodyJoins = (unquoted(body).match(/\bJOIN\b/gi) ?? []).length;
     const byName = new Map(ctes.map(c => [c.name, c]));
     const temp = new Set();
+    for (const c of ctes) {
+      if (c.temp) temp.add(c.name);
+      else if (/^w\d+$/.test(c.name)) {
+        const uses = bodyReads.filter(r => r === c.name).length + ctes.reduce((a, x) => a + x.reads.filter(r => r === c.name).length, 0);
+        if (uses > 1) temp.add(c.name);
+      }
+    }
     // Each definition's size written out (a temporary table's, its name), and the times the
     // query's statement writes it.
     const measure = () => {
-      const size = new Map(), joins = new Map();
-      for (const c of ctes) {
-        size.set(c.name, c.sql.length + c.reads.reduce((a, r) => a + (temp.has(r) ? 0 : size.get(r)), 0));
-        joins.set(c.name, ownJoins.get(c.name) + c.reads.reduce((a, r) => a + (temp.has(r) ? 0 : joins.get(r)), 0));
-      }
+      const size = new Map();
+      for (const c of ctes) size.set(c.name, c.sql.length + c.reads.reduce((a, r) => a + (temp.has(r) ? 0 : size.get(r)), 0));
       const times = new Map(ctes.map(c => [c.name, 0]));
       for (const r of bodyReads) times.set(r, times.get(r) + 1);
       for (const c of [...ctes].reverse()) {
         const k = temp.has(c.name) ? 1 : times.get(c.name);
         for (const r of c.reads) times.set(r, times.get(r) + k);
       }
-      const total = body.length + bodyReads.reduce((a, r) => a + (temp.has(r) ? 0 : size.get(r)), 0)
-        + [...temp].reduce((a, t) => a + size.get(t), 0);
-      const mainJoins = bodyJoins + bodyReads.reduce((a, r) => a + (temp.has(r) ? 0 : joins.get(r)), 0);
-      return { size, joins, times, total, mainJoins };
+      const total = Math.max(
+        body.length + bodyReads.reduce((a, r) => a + (temp.has(r) ? 0 : size.get(r)), 0),
+        ...[...temp].map(t => size.get(t)),
+      );
+      return { size, times, total };
     };
-    for (const c of ctes) {
-      if (/^w\d+$/.test(c.name)) {
-        const uses = bodyReads.filter(r => r === c.name).length + ctes.reduce((a, x) => a + x.reads.filter(r => r === c.name).length, 0);
-        if (uses > 1) temp.add(c.name);
-      }
-    }
-    const fnCtes = ctes.filter(c => /^fn\d+$/.test(c.name));
-    for (const c of fnCtes) if (fnCtes.length >= 2 || /REGEXP_LIKE/.test(c.sql)) temp.add(c.name);
-    for (let m = measure(); m.total > INLINE || m.mainJoins > MAX_JOINS;) {
+    for (let m = measure(); m.total > INLINE && temp.size < 12;) {
       let best = null, saves = 0;
       for (const c of ctes) {
-        if (temp.has(c.name) || (m.total <= INLINE && !m.joins.get(c.name))) continue;
-        const s = (m.times.get(c.name) - 1) * (m.size.get(c.name) + 5000 * m.joins.get(c.name));
+        if (temp.has(c.name)) continue;
+        const s = (m.times.get(c.name) - 1) * m.size.get(c.name);
         if (s > saves) { best = c.name; saves = s; }
       }
       if (!best) break;

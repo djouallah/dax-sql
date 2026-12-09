@@ -179,10 +179,8 @@ const tCDF = (b, x, df, rt = false, lgC = null) => {
 };
 const tPDFMaker = (b, df) => {
   // lgC = lgamma((df + 1)/2) - lgamma(df/2) - lgamma(0.5); lgamma(0.5) = 0.5 * LOG(PI()).
-  const [lgC, lgDiff] = b.cols([
-    `(${lgamma(`((${df} + 1) / 2)`)}) - (${lgamma(`(${df} / 2)`)}) - 0.5 * LOG(PI())`,
-    `(${lgamma(`((${df} + 1) / 2)`)}) - (${lgamma(`(${df} / 2)`)}) - 0.5 * LOG(${df} * PI())`,
-  ], 'tlg');
+  const [lgD] = b.cols([`(${lgamma(`((${df} + 1) / 2)`)}) - (${lgamma(`(${df} / 2)`)})`], 'tlgd');
+  const [lgC, lgDiff] = b.cols([`${lgD} - 0.5 * LOG(PI())`, `${lgD} - 0.5 * LOG(${df} * PI())`], 'tlg');
   return { lgC, pdf: x => `EXP(${lgDiff} - ((${df} + 1) / 2) * LOG(1 + ${x} * ${x} / ${df}))` };
 };
 for (const name of ['t_dist', 't_dist_rt', 't_dist_2t']) {
@@ -304,5 +302,62 @@ export function statisticalSQL(_d, name, args) {
   const emit = Object.hasOwn(emitters, name.slice(4)) && emitters[name.slice(4)];
   if (!emit) return null;
   const b = new StageBuilder(args);
+  return b.finish(emit(b, b.args));
+}
+
+class LiftStageBuilder {
+  constructor(args, src, rid, alias, addCte) {
+    this.src = src;
+    this.rid = rid;
+    this.alias = alias;
+    this.addCte = addCte;
+    this.steps = [];
+    this.n = 0;
+    const raw = this.cols(args, 'in');
+    this.args = this.once(raw, 'a');
+  }
+  cols(exprs, p = 'c') {
+    const defs = exprs.map(e => [fl(e), `st_${p}${++this.n}`]);
+    this.steps.push({ kind: 'proj', defs });
+    return defs.map(d => d[1]);
+  }
+  once(exprs, p = 'o') {
+    const defs = exprs.map(e => [fl(e), `st_${p}${++this.n}`]);
+    this.steps.push({ kind: 'agg', defs });
+    return defs.map(d => d[1]);
+  }
+  finish(body) {
+    const stRefs = s => [...new Set(s.match(/\bst_[a-z]+\d+\b/g) ?? [])];
+    const needed = new Set(stRefs(body));
+    const plans = Array(this.steps.length);
+    for (let i = this.steps.length - 1; i >= 0; i--) {
+      const st = this.steps[i];
+      const defs = st.defs.filter(([, nm]) => needed.has(nm));
+      for (const [, nm] of defs) needed.delete(nm);
+      const carry = [...needed];
+      for (const [e] of defs) for (const r of stRefs(e)) needed.add(r);
+      plans[i] = { kind: st.kind, carry, defs };
+    }
+    let prev = this.src;
+    for (const p of plans) {
+      if (!p.defs.length && p.kind === 'proj') continue;
+      const next = this.alias('st');
+      const items = p.kind === 'agg'
+        ? [...p.carry.map(c => `MAX(${c}) AS ${c}`), ...p.defs.map(([e, nm]) => `MAX(${e}) AS ${nm}`)]
+        : [...p.carry, ...p.defs.map(([e, nm]) => `${e} AS ${nm}`)];
+      const grp = p.kind === 'agg' ? ` GROUP BY ${this.rid}` : '';
+      this.addCte({ name: next, sql: `SELECT ${[this.rid, ...items].join(', ')} FROM ${prev}${grp}` });
+      prev = next;
+    }
+    const res = this.alias('st');
+    this.addCte({ name: res, sql: `SELECT ${this.rid}, MAX(CAST(${body} AS FLOAT)) AS val FROM ${prev} GROUP BY ${this.rid}` });
+    return { cte: res, col: 'val', recursive: false };
+  }
+}
+
+export function liftStatistical(name, args, src, rid, alias, addCte) {
+  const emit = Object.hasOwn(emitters, name.slice(4)) && emitters[name.slice(4)];
+  if (!emit) throw new Error(`tsql-statistical: unknown lifted function ${name}`);
+  const b = new LiftStageBuilder(args, src, rid, alias, addCte);
   return b.finish(emit(b, b.args));
 }

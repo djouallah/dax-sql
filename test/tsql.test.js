@@ -169,7 +169,9 @@ test('T-SQL: a statement with model queries in it has one WITH at the top, an or
 test('T-SQL: statistical series, XIRR, and VALUE avoid window spools, 36-step bisection chains, and CLR TRY_PARSE', () => {
   const stat = compileAs('tpcds', query('stress-statistical-distributions', 'tpcds').dax);
   assert.doesNotMatch(code(stat), /\bSUM\s*\([^)]*\)\s*OVER\b/i);
-  assert.match(stat, /INTO #fn\d+_/);
+  assert.doesNotMatch(code(stat), /\bGENERATE_SERIES\b/i);
+  assert.match(stat, /INTO #w\d+_/);
+  assert.match(stat, /GROUP BY _rid\d+/);
   const fin = compileAs('tpcds', query('stress-financial-bonds-and-xirr', 'tpcds').dax);
   assert.doesNotMatch(code(fin), /\bSUM\s*\([^)]*\)\s*OVER\b/i);
   assert.match(fin, /INTO #w\d+_/);

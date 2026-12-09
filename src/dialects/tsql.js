@@ -7,7 +7,7 @@ import { unsupported, semantic } from '../errors.js';
 import { formatNumber, formatDate } from './tsql-format.js';
 import { financialSQL } from './tsql-financial.js';
 import { mathSQL, NAN, over } from './tsql-math.js';
-import { statisticalSQL, STATISTICAL } from './tsql-statistical.js';
+import { statisticalSQL, liftStatistical, STATISTICAL } from './tsql-statistical.js';
 
 const safePow = (base, exp) => {
   const b = `CAST(${base} AS FLOAT)`, lg = `(${exp}) * LOG(CASE WHEN (${b}) > 0.0 THEN ${b} ELSE 1.0 END)`;
@@ -65,11 +65,11 @@ export class TSqlDialect extends Dialect {
   nativeFns = new Set(['format_number', 'format_date', 'dax_format_number', 'dax_format_date', 'unicode', 'exact', 'general_number', 'replace_nth', 'parse_number', 'parse_datetime']);
   liftCalls = new Set(['dax_t_inv', 'dax_t_inv_2t', 'dax_chisq_inv', 'dax_chisq_inv_rt', 'dax_beta_inv', 'dax_confidence_t', 'dax_xirr', 'parse_number']);
   liftExpr(name, args, nodes) {
-    return name === 'dax_xirr' ? null : `CAST(${this.fn(name, args, nodes)} AS FLOAT)`;
+    return name === 'parse_number' ? `CAST(${this.fn(name, args, nodes)} AS FLOAT)` : null;
   }
   liftCall(name, args, src, rid, alias, addCte) {
     if (name === 'dax_xirr') return liftTsqlXirr(args, src, rid, alias, addCte);
-    throw new Error(`tsql: unexpected liftCall ${name}`);
+    return liftStatistical(name, args, src, rid, alias, addCte);
   }
   // The financial functions (tsql-financial.js).
   financialFns = true;

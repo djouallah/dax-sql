@@ -8,7 +8,7 @@ import { formatNumber, formatDate } from './tsql-format.js';
 import { financialSQL } from './tsql-financial.js';
 import { mathSQL, NAN, over } from './tsql-math.js';
 import { statisticalSQL, STATISTICAL } from './tsql-statistical.js';
-import { LIFT_STATISTICAL, liftPolarsStatistical } from './polars-statistical.js';
+import { LIFT_STATISTICAL } from './polars-statistical.js';
 
 const UNIT_SQL = { day: 'DAY', week: 'WEEK', month: 'MONTH', quarter: 'QUARTER', year: 'YEAR', hour: 'HOUR', minute: 'MINUTE', second: 'SECOND' };
 // Text compared exactly whatever the database's collation (EXACT, FIND, SUBSTITUTE).
@@ -39,9 +39,12 @@ export class TSqlDialect extends Dialect {
   // definition, many values each read several times, is past Fabric's expression limit, which
   // merges the projections that read each once).
   nativeFns = new Set(['format_number', 'format_date', 'dax_format_number', 'dax_format_date', 'unicode', 'exact', 'general_number', 'replace_nth', 'parse_number', 'parse_datetime']);
-  liftCalls = new Set(LIFT_STATISTICAL);
-  liftCall(name, args, src, rid, alias, addCte) {
-    return liftPolarsStatistical(name, args, src, rid, alias, addCte, { tsql: true });
+  liftCalls = new Set([...LIFT_STATISTICAL, 'dax_xirr', 'dax_mduration', 'dax_duration', 'dax_price', 'parse_number']);
+  liftCall(name, args, src, rid, alias, addCte, nodes) {
+    const cte = alias('fn');
+    const val = this.nativeFns.has(name) ? this.standard(name, args, nodes) : this.fn(name, args, nodes);
+    addCte({ name: cte, sql: `SELECT ${rid}, CAST(${val} AS FLOAT) AS val FROM ${src}` });
+    return { cte, col: 'val', recursive: false };
   }
   // The financial functions (tsql-financial.js).
   financialFns = true;
@@ -314,6 +317,8 @@ export class TSqlDialect extends Dialect {
         if (uses > 1) temp.add(c.name);
       }
     }
+    const fnCtes = ctes.filter(c => /^fn\d+$/.test(c.name));
+    for (const c of fnCtes) if (fnCtes.length >= 2 || /REGEXP_LIKE/.test(c.sql)) temp.add(c.name);
     for (let m = measure(); m.total > INLINE || m.mainJoins > MAX_JOINS;) {
       let best = null, saves = 0;
       for (const c of ctes) {

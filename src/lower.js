@@ -2367,7 +2367,7 @@ Fusion.prototype.belowJoins = function belowJoins(g) {
   const base = new Set(b.from.cols);
   const joined = new Set(b.joins.flatMap(j => j.rel.cols));
   const R = e => scalarReads(e);
-  if ([...g.keyExprs, ...b.joins.map(j => j.on), ...b.where].some(e => R(e).query)) return null;
+  if ([...g.keyExprs, ...b.joins.map(j => j.on)].some(e => R(e).query) || b.where.some(e => [...R(e).cols].some(c => !base.has(c) && !joined.has(c)))) return null;
   if (!g.aggs.every(a => OVER[a.fn] && !a.extra?.exact && !a.extra?.k && !a.extra?.delim && !a.extra?.order?.length && (!a.arg || [...R(a.arg).cols].every(c => base.has(c))))) return null;
   const readsJoined = e => [...R(e).cols].some(c => joined.has(c)), readsBase = e => [...R(e).cols].some(c => base.has(c));
   if (b.where.some(c => readsJoined(c) && readsBase(c))) return null;

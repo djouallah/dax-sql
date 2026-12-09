@@ -347,7 +347,7 @@ export class PlanSql {
           const calls = [];
           const find = x => {
             if (!x || typeof x !== 'object') return;
-            if (x.k === 'pop' && x.op === 'call' && this.d.liftCalls.has(x.name)) { calls.push(x); return; }
+            if (x.k === 'pop' && (x.op === 'call' || x.op === 'defined') && this.d.liftCalls.has(x.name)) { calls.push(x); return; }
             if (x.k === 'case') { x.w.forEach(([c, v]) => { find(c); find(v); }); find(x.e); return; }
             if (Array.isArray(x.a)) x.a.forEach(find);
           };
@@ -363,8 +363,9 @@ export class PlanSql {
             const joins = [];
             try {
               for (const call of calls) {
-                const argsSql = call.a.map(a => this.scalar(a, EMPTY));
-                const { cte, col, recursive } = this.d.liftCall(call.name, argsSql, sName, rid, p => this.alias(p), e => this.ctes.push(e), call.a);
+                const rawArgs = call.op === 'defined' ? call.a.slice(0, call.argc ?? call.a.length - 1) : call.a;
+                const argsSql = rawArgs.map(a => this.scalar(a, EMPTY));
+                const { cte, col, recursive } = this.d.liftCall(call.name, argsSql, sName, rid, p => this.alias(p), e => this.ctes.push(e), rawArgs);
                 if (recursive) this.recursive = true;
                 const jAlias = this.alias('x');
                 joins.push(` LEFT JOIN ${cte} AS ${jAlias} ON ${sAlias}.${rid} = ${jAlias}.${rid}`);

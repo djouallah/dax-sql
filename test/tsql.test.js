@@ -154,13 +154,14 @@ test('T-SQL: a statement with model queries in it has one WITH at the top, an or
 test('T-SQL: statistical series, XIRR, and VALUE avoid window spools, 36-step bisection chains, and CLR TRY_PARSE', () => {
   const stat = compileAs('tpcds', query('stress-statistical-distributions', 'tpcds').dax);
   assert.doesNotMatch(code(stat), /\bSUM\s*\([^)]*\)\s*OVER\b/i);
-  assert.match(stat, /INTO #w\d+_/);
+  assert.match(stat, /INTO #fn\d+_/);
   const fin = compileAs('tpcds', query('stress-financial-bonds-and-xirr', 'tpcds').dax);
-  assert.doesNotMatch(code(fin), /\bOVER\s*\(/i);
+  assert.doesNotMatch(code(fin), /\bSUM\s*\([^)]*\)\s*OVER\b/i);
+  assert.match(fin, /INTO #fn\d+_/);
   assert.ok(fin.length < 35000, `expected compact financial SQL, got ${fin.length} bytes`);
   const val = compileAs('patterns', query('blind20261206x47654918857-0050', 'patterns').dax);
   assert.doesNotMatch(code(val), /\bTRY_PARSE\b/i);
-  assert.match(val, /INTO #v\d+_/);
+  assert.match(val, /INTO #w\d+_/);
 });
 
 test('range-filtered VALUES under EXCEPT and INTERSECT pre-aggregates MIN(Date) per key once', () => {

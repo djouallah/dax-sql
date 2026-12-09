@@ -1131,6 +1131,13 @@ export class Lowerer {
         const dep = all.filter(i => blankWithoutRows(L.items[i].expr, t, sr, false, kset));
         const terms = extras.map((e, j) => (e.t === t && e.item == null ? n0 + L.items.length + j : -1)).filter(j => j >= 0);
 
+        const needFilter = dep.length < all.length;
+        const reach = this.reachesFn(t), fact = X => this.model.expand(X, this.model.state(null), null).size > 1;
+        const keyed = agg => keyedAgg(agg, sr, kset);
+        const away = all.filter(i => feOnly(L.items[i].expr, fact) || !readsRowsOf(L.items[i].expr, reach) || !readsRowsOf(L.items[i].expr, null, new Set(), keyed));
+        const variant = new Map(extras.map((e, j) => [e, j]).filter(([e]) => e.t === t && e.item != null).map(([e, j]) => [e.item, n0 + L.items.length + j]));
+        if (!needFilter && !away.length && !variant.size) continue;
+
         const blankKeys = P.and(ks.map(ki => P.isNull(z.res.col(ki))));
         const real = this.unsecured(() => {
           const sb = this.scanBlock(t, EMPTY_CTX, new Map());
@@ -1138,18 +1145,7 @@ export class Lowerer {
           sb.setOut([{ name: 'one', lineage: null }], [ir.lit(1, 'int')]);
           return sb.render().rel;
         });
-        z.where.push(P.or([P.not(blankKeys), P.exists(real), dep.length ? some(dep) : P.FALSE, ...terms.map(j => P.notNull(z.res.col(j)))]));
-        // In the ghost's group, an expression none of whose aggregates reads rows that reach T is
-        // blank (Power BI's query of it is not grouped by T, and T's values hold no ghost:
-        // tpcdssf fuzz3-0085, fuzz2-0144).
-        // Nor is one the formula engine computes over T's values (IF, COALESCE over the
-        // aggregates: tpcdssf fuzz2-0025, fuzz-0106).
-        const reach = this.reachesFn(t), fact = X => this.model.expand(X, this.model.state(null), null).size > 1;
-        // Nor one whose aggregates of those rows all left the group's columns (DATESBETWEEN by year:
-        // fuzz2-0026).
-        const keyed = agg => keyedAgg(agg, sr, kset);
-        const away = all.filter(i => feOnly(L.items[i].expr, fact) || !readsRowsOf(L.items[i].expr, reach) || !readsRowsOf(L.items[i].expr, null, new Set(), keyed));
-        const variant = new Map(extras.map((e, j) => [e, j]).filter(([e]) => e.t === t && e.item != null).map(([e, j]) => [e.item, n0 + L.items.length + j]));
+        if (needFilter) z.where.push(P.or([P.not(blankKeys), P.exists(real), dep.length ? some(dep) : P.FALSE, ...terms.map(j => P.notNull(z.res.col(j)))]));
         if (away.length || variant.size) {
           blanked = true;
           const ghost = P.and([blankKeys, P.not(P.exists(real))]), outs = z.outList().map(o => o.expr);

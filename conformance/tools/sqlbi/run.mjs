@@ -21,7 +21,7 @@ const parquetDir = opt('--parquet-dir', null);
 const answersFile = opt('--answers', null);
 const reportFile = opt('--report', null);
 const timeoutSec = Number(opt('--timeout', 120));
-if (!parquetDir) throw new Error('usage: run.mjs --engine duckdb|polars|datafusion --parquet-dir <dir> [--answers file] [--report file]');
+if (!parquetDir && engineName !== 'tsql') throw new Error('usage: run.mjs --engine duckdb|polars|datafusion|tsql --parquet-dir <dir> [--answers file] [--report file]');
 
 const TABLES = ['sales', 'product', 'customer', 'store', 'date', 'currencyexchange'];
 // Locate each table's parquet file or directory (SQLBI 100k/1m has <table>.parquet; 10m may have a folder or .parquet).
@@ -41,17 +41,19 @@ function findTable(dir, name) {
   }
   return null;
 }
-const tablePaths = Object.fromEntries(TABLES.map(t => {
+const tablePaths = parquetDir ? Object.fromEntries(TABLES.map(t => {
   const p = findTable(parquetDir, t);
   if (!p) throw new Error(`Could not find parquet for table "${t}" under ${parquetDir}`);
   return [t, p];
-}));
+})) : {};
 
 const bim = JSON.parse(readFileSync(new URL('./model.bim', import.meta.url), 'utf8'));
 const model = tmslToModel(bim);
-const dialect = engineName === 'duckdb' ? 'duckdb' : engineName === 'polars' ? 'polars' : 'datafusion';
+const dialect = engineName === 'duckdb' ? 'duckdb' : engineName === 'polars' ? 'polars' : engineName === 'tsql' ? 'tsql' : 'datafusion';
 const planOpts = dialect === 'duckdb' ? { correlated: true } : { unnest: true };
-const compiler = createCompiler(model, { dialect });
+const tsqlModel = opt('--tsql-model', 'sqlbi_10m');
+const tableSource = dialect === 'tsql' ? (t => `"daxconf"."${tsqlModel}_${(t.source?.entity ?? t.name).toLowerCase()}"`) : undefined;
+const compiler = createCompiler(model, { dialect, ...(tableSource ? { tableSource } : {}) });
 
 const compiled = QUERIES.map(q => {
   const { sql } = compiler.planSql(q.dax, planOpts);
@@ -159,6 +161,50 @@ json.dump(out, open(sys.argv[2], "w", encoding="utf-8"))
       return { id: q.id, group: q.group, ms: a.ms, bytes: q.bytes, rows: a.rows.length, hash: hashRows(a.rows), outcome: 'same' };
     });
   } finally { rmSync(work, { recursive: true, force: true }); }
+} else if (engineName === 'tsql') {
+  const requireTsql = createRequire(new URL('../../engines/dax-sql-tsql/package.json', import.meta.url));
+  const { Connection, Request } = requireTsql('tedious');
+  const HOST = process.env.TSQL_HOST, DB = process.env.TSQL_DB, token = process.env.TSQL_TOKEN;
+  if (!HOST || !DB || !token) throw new Error('TSQL_HOST, TSQL_DB, and TSQL_TOKEN are required for --engine tsql');
+  const connect = () => new Promise((ok, fail) => {
+    const conn = new Connection({
+      server: HOST,
+      authentication: { type: 'azure-active-directory-access-token', options: { token } },
+      options: { database: DB, port: 1433, encrypt: true, connectTimeout: 30000, requestTimeout: timeoutSec * 1000, abortTransactionOnError: null },
+    });
+    conn.on('connect', e => (e ? fail(e) : ok(conn)));
+    conn.connect();
+  });
+  let conn = await connect();
+  const runSql = async sql => {
+    if (conn.state !== conn.STATE.LOGGED_IN) { try { conn.close(); } catch {} conn = await connect(); }
+    return new Promise((ok, fail) => {
+      let cols = [];
+      const rows = [];
+      const req = new Request(sql, e => (e ? fail(e) : ok({ cols, rows })));
+      req.on('columnMetadata', c => { cols = c.map(x => x.type.name); });
+      req.on('row', r => rows.push(r.map((c, i) => {
+        const v = c.value;
+        if (v === null || v === undefined) return null;
+        if (typeof v === 'string' && /Int|Decimal|Numeric|Money/i.test(cols[i])) return Number(v);
+        if (v instanceof Date) return v.toISOString().slice(0, 10);
+        return v;
+      })));
+      conn.execSqlBatch(req);
+    });
+  };
+  for (const q of compiled) {
+    const t0 = performance.now();
+    try {
+      const r = await runSql(q.sql);
+      const ms = Math.round(performance.now() - t0);
+      results.push({ id: q.id, group: q.group, ms, bytes: q.bytes, rows: r.rows.length, hash: hashRows(r.rows), outcome: 'same' });
+    } catch (e) {
+      const msg = (e.message || String(e)).split('\n')[0];
+      results.push({ id: q.id, group: q.group, ms: null, bytes: q.bytes, outcome: /timeout/i.test(msg) ? 'timeout' : 'error', error: msg });
+    }
+  }
+  try { conn.close(); } catch {}
 } else {
   throw new Error(`Unsupported engine: ${engineName}`);
 }

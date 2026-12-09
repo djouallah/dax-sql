@@ -27,6 +27,7 @@ env:
 permissions:
   contents: read
   actions: read
+  id-token: write   # OIDC federated login to Azure (for Fabric DWH / tsql)
 
 jobs:
   duckdb:
@@ -77,7 +78,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [polars, datafusion]
+        engine: [polars, datafusion, tsql]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -86,9 +87,21 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - uses: actions/setup-python@v5
-        if: matrix.engine == 'polars'
+        if: matrix.engine == 'polars' || matrix.engine == 'tsql'
         with:
           python-version: "3.12"
+      - run: npm ci --no-audit --no-fund
+        if: matrix.engine == 'tsql'
+        working-directory: conformance/engines/dax-sql-tsql
+      - run: pip install -q "duckdb>=2.0.1" pyarrow deltalake
+        if: matrix.engine == 'tsql'
+      - name: Azure federated login
+        if: matrix.engine == 'tsql'
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
       - name: Polars commit
         id: polars_ref
         if: matrix.engine == 'polars'
@@ -131,13 +144,28 @@ jobs:
         with:
           name: sqlbi-report-duckdb
           path: ${{ runner.temp }}/duck
+      - name: Upload SQLBI Contoso V2 tables to Fabric Lakehouse (if needed)
+        if: matrix.engine == 'tsql'
+        env:
+          WS_ID: ${{ vars.WS_ID }}
+          TSQL_DB: ${{ vars.TSQL_DB }}
+        run: python conformance/tools/sqlbi/upload-fabric.py "$SIZE" "$RUNNER_TEMP/sqlbi-$SIZE"
+      - name: Mint the SQL endpoint's token
+        if: matrix.engine == 'tsql'
+        run: |
+          TOKEN=$(az account get-access-token --resource https://database.windows.net --query accessToken -o tsv)
+          echo "::add-mask::$TOKEN"
+          echo "TSQL_TOKEN=$TOKEN" >> "$GITHUB_ENV"
       - name: Run 25 SQLBI DAX Patterns queries on ${{ matrix.engine }}
         env:
           PY: python
           DATAFUSION_MEMORY: "6000000000"
+          TSQL_HOST: ${{ vars.TSQL_HOST }}
+          TSQL_DB: ${{ vars.TSQL_DB }}
         run: |
           node conformance/tools/sqlbi/run.mjs --engine "${{ matrix.engine }}" \
             --parquet-dir "$RUNNER_TEMP/sqlbi-$SIZE" \
+            --tsql-model "sqlbi_${SIZE}" \
             --answers "$RUNNER_TEMP/duck/duckdb.json" \
             --timeout "$TIMEOUT" \
             --report "$RUNNER_TEMP/${{ matrix.engine }}.json"

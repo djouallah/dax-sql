@@ -57,7 +57,7 @@ jobs:
               gh run download "$id" -R "$GITHUB_REPOSITORY" -n "$art" -D "$A/$art" >/dev/null 2>&1 && break
             done
           done
-          for art in report-duckdb report-polars report-datafusion; do
+          for art in report-duckdb report-polars report-datafusion report-tsql; do
             for id in $(gh run list -R "$GITHUB_REPOSITORY" --workflow scale.yml --branch main --status completed --limit 20 --json databaseId -q '.[].databaseId'); do
               gh run download "$id" -R "$GITHUB_REPOSITORY" -n "$art" -D "$A/scale-$art" >/dev/null 2>&1 && break
             done

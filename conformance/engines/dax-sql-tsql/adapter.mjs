@@ -102,9 +102,11 @@ function dataHash(modelPath, dataDir) {
 // A model's tables, read in a session: each the Delta table's columns under the model's names.
 async function database({ run }, modelPath, dataDir) {
   const bim = await readModel(modelPath);
-  const name = basename(dirname(modelPath));
-  const stored = (await run(`SELECT hash FROM ${ident(SCHEMA)}.${ident(`${name}__data`)}`)).rows[0]?.[0];
-  if (stored !== dataHash(modelPath, dataDir)) throw new Error(`the lakehouse's tables of ${name} are not this checkout's data: run engines/dax-sql-tsql/lakehouse.py ${name}`);
+  const name = process.env.TSQL_MODEL || basename(dirname(modelPath));
+  if (!process.env.TSQL_MODEL) {
+    const stored = (await run(`SELECT hash FROM ${ident(SCHEMA)}.${ident(`${name}__data`)}`)).rows[0]?.[0];
+    if (stored !== dataHash(modelPath, dataDir)) throw new Error(`the lakehouse's tables of ${name} are not this checkout's data: run engines/dax-sql-tsql/lakehouse.py ${name}`);
+  }
   const sources = new Map();
   for (const t of bim.model.tables) {
     const s = t.partitions?.[0]?.source;
@@ -182,4 +184,5 @@ await Promise.all(sessions.map(async ses => {
   for (let q; (q = queue.shift());) process.stdout.write(`${JSON.stringify(await answer(ses, q))}\n`);
 }));
 sessions.forEach(s => s.close());
-if (process.env.TSQL_TIMES) writeFileSync(process.env.TSQL_TIMES, JSON.stringify(times.sort((a, b) => b.ms - a.ms), null, 1));
+const timesFile = process.env.TSQL_TIMES || process.env.DAXSQL_TIMES;
+if (timesFile) writeFileSync(timesFile, JSON.stringify(times.sort((a, b) => b.ms - a.ms), null, 1));

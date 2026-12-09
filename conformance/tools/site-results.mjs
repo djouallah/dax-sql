@@ -14,7 +14,7 @@ const read = p => (existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : null);
 // itself; the others are given it unnested, src/passes/unnest.js).
 const ENGINES = [
   { engine: 'DuckDB', path: 'correlated', pathDetail: 'Correlated plan (LATERAL / subqueries); DuckDB unnests it itself', version: '2.0.1', artifact: 'plan-report', report: 'plan-correlated.json', scaleArtifact: 'scale-report-duckdb', scaleReport: 'duckdb.json' },
-  { engine: 'Fabric DWH', path: 'unnested + temp tables', pathDetail: 'Unnested by the compiler; multi-read CTEs materialized into temp tables', version: '', artifact: 'tsql-report', report: 'tsql.json' },
+  { engine: 'Fabric DWH', path: 'unnested + temp tables', pathDetail: 'Unnested by the compiler; multi-read CTEs materialized into temp tables', version: '', artifact: 'tsql-report', report: 'tsql.json', scaleArtifact: 'scale-report-tsql', scaleReport: 'tsql.json' },
   { engine: 'Polars', path: 'unnested + CTEs', pathDetail: 'Unnested by the compiler; each relation a SELECT reads is a CTE', version: 'main', artifact: 'polars-report', report: 'polars.json', scaleArtifact: 'scale-report-polars', scaleReport: 'polars.json' },
   { engine: 'DataFusion', path: 'unnested + CTEs', pathDetail: 'Unnested by the compiler; each relation a SELECT reads is a CTE', version: 'main', artifact: 'datafusion-report', report: 'datafusion.json', scaleArtifact: 'scale-report-datafusion', scaleReport: 'datafusion.json' },
 ];

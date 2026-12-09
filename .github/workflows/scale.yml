@@ -46,7 +46,9 @@ on:
           - duckdb only
           - datafusion
           - polars
+          - tsql
           - polars and datafusion
+          - all
   workflow_call:
 
 env:
@@ -57,6 +59,7 @@ env:
 permissions:
   contents: read
   actions: read
+  id-token: write   # OIDC federated login to Azure (for Fabric DWH / tsql)
 
 jobs:
   data:
@@ -139,7 +142,7 @@ jobs:
         # Polars and DataFusion by hand only (a push and a release: DuckDB alone).
         # hand: the SQL written by hand (conformance/engines/hand), on every run (it is quick): an oracle
         # of the answers, not of the times.
-        engine: ${{ fromJSON(inputs.engines == 'duckdb only' && '["duckdb","hand"]' || inputs.engines == 'polars' && '["duckdb","hand","polars"]' || inputs.engines == 'polars and datafusion' && '["duckdb","hand","datafusion","polars"]' || inputs.engines == 'datafusion' && '["duckdb","hand","datafusion"]' || '["duckdb","hand"]') }}
+        engine: ${{ fromJSON(inputs.engines == 'duckdb only' && '["duckdb","hand"]' || inputs.engines == 'polars' && '["duckdb","hand","polars"]' || inputs.engines == 'tsql' && '["duckdb","hand","tsql"]' || inputs.engines == 'polars and datafusion' && '["duckdb","hand","datafusion","polars"]' || inputs.engines == 'all' && '["duckdb","hand","datafusion","polars","tsql"]' || inputs.engines == 'datafusion' && '["duckdb","hand","datafusion"]' || '["duckdb","hand"]') }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -150,9 +153,25 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - uses: actions/setup-python@v5
-        if: matrix.engine != 'duckdb' && matrix.engine != 'hand'
+        if: matrix.engine == 'polars' || matrix.engine == 'datafusion'
         with:
           python-version: "3.12"
+      - run: npm ci --no-audit --no-fund
+        if: matrix.engine == 'tsql'
+        working-directory: conformance/engines/dax-sql-tsql
+      - name: Azure federated login
+        if: matrix.engine == 'tsql'
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+      - name: Mint the SQL endpoint's token
+        if: matrix.engine == 'tsql'
+        run: |
+          TOKEN=$(az account get-access-token --resource https://database.windows.net --query accessToken -o tsv)
+          echo "::add-mask::$TOKEN"
+          echo "TSQL_TOKEN=$TOKEN" >> "$GITHUB_ENV"
       # Polars main, the wheels polars.yml cached (or uploaded as an artifact): main's fixes, which
       # no release has yet.
       - name: The Polars commit
@@ -219,9 +238,12 @@ jobs:
           PY: python
           DATAFUSION_MEMORY: "6000000000"
           DATAFUSION_WORKERS: "1"  # one runner: its pool is 6 GB, and the times are one query's alone
+          TSQL_HOST: ${{ vars.TSQL_HOST }}
+          TSQL_DB: ${{ vars.TSQL_DB }}
           NODE_OPTIONS: --max-old-space-size=6144
         run: |
-          export POLARS_TIMEOUT_MS=$((TIMEOUT * 1000)) DATAFUSION_TIMEOUT=$TIMEOUT
+          export POLARS_TIMEOUT_MS=$((TIMEOUT * 1000)) DATAFUSION_TIMEOUT=$TIMEOUT TSQL_TIMEOUT_MS=$((TIMEOUT * 1000))
+          export TSQL_MODEL="tpcds_sf$(echo "$SF" | tr . _)"
           node conformance/tools/tpcds/scale-engine.mjs --adapter "node conformance/engines/dax-sql-${{ matrix.engine }}/adapter.mjs ." \
             --label "${{ matrix.engine }}" --model-dir "$RUNNER_TEMP/tpcds/model" --answers "$RUNNER_TEMP/duck/answers.json" \
             --report "$RUNNER_TEMP/${{ matrix.engine }}.json"

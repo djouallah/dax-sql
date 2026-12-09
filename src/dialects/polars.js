@@ -94,10 +94,12 @@ export class PolarsDialect extends ArrowDialect {
     return fn === 'var_p' ? v : `sqrt(${v})`;
   }
 
-  // Polars main supports error(msg) natively (pola-rs/polars#31182), raising only for rows that reach it.
-  err(msg, t = 'double') {
+  // Polars main supports error(msg) natively (pola-rs/polars#31182); guard with `when` when inside
+  // an aggregate or CASE branch that Polars evaluates eagerly.
+  err(msg, t = 'double', when) {
+    const e = when ? `CASE WHEN ${when} THEN error(${msg}) END` : `error(${msg})`;
     const ty = this.type(t);
-    return ty ? `CAST(error(${msg}) AS ${ty})` : `error(${msg})`;
+    return ty ? `CAST(${e} AS ${ty})` : e;
   }
 
   // A date: a TIMESTAMP (a cast to one at midnight), a constant one too.

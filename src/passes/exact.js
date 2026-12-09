@@ -66,10 +66,12 @@ export function exact(root) {
     if (r.k === 'shared') visit(r.def.rel);
     scalarsOf(r).forEach(mark);
     // A ranking (TOPN's ties, RANK's) compares the values it orders by: each of their sums exact.
-    if (r.k === 'window') for (const f of r.fns) for (const o of f.order) for (const g of sums(o.expr)) g.extra = { ...g.extra, exact: true };
+    if (r.k === 'window') for (const f of r.fns) for (const o of f.order) for (const g of sums(o.expr, true)) g.extra = { ...g.extra, exact: true };
   };
   for (const d of root.defs ?? []) visit(d.rel);
   visit(root.src);
+  // Explicit ORDER BY keys on a float sum can tie and be broken by secondary keys: sum exact.
+  for (const o of root.order ?? []) if (o.explicit) for (const g of sums(o.expr, true)) g.extra = { ...g.extra, exact: true };
   return root;
 }
 

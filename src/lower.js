@@ -130,7 +130,7 @@ export class Lowerer {
     return {
       // Rows tied in the query's ORDER BY in the order of their columns' values, so that an answer
       // is the same from one run to the next (an engine leaves ties in any order).
-      plan: P.output(b.body(), items, [...keys.map((k, i) => ({ expr: k, desc: order[i].desc })),
+      plan: P.output(b.body(), items, [...keys.map((k, i) => ({ expr: k, desc: order[i].desc, explicit: true })),
         ...(pos >= 0 ? [{ expr: inner.list[pos].expr, desc: false }] : keys.length ? items.filter(it => it.expr.k !== 'lit').map(it => ({ expr: it.expr, desc: false })) : [])], this.defs),
       ordered: order.length > 0, orderKeys: keys.length,
       columns: outCols.map((c, i) => ({ name: outNames[i], dax: daxName(c), type: c.t, lineage: c.lineage ? `'${c.lineage.table.name}'[${c.lineage.name}]` : null })),

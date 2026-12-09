@@ -1,0 +1,145 @@
+{
+  "name": "sqlbi-contoso-v2",
+  "compatibilityLevel": 1604,
+  "model": {
+    "culture": "en-US",
+    "tables": [
+      {
+        "name": "Sales",
+        "columns": [
+          { "name": "OrderKey", "dataType": "int64", "sourceColumn": "OrderKey" },
+          { "name": "LineNumber", "dataType": "int64", "sourceColumn": "LineNumber" },
+          { "name": "OrderDate", "dataType": "dateTime", "sourceColumn": "OrderDate" },
+          { "name": "DeliveryDate", "dataType": "dateTime", "sourceColumn": "DeliveryDate" },
+          { "name": "CustomerKey", "dataType": "int64", "sourceColumn": "CustomerKey" },
+          { "name": "StoreKey", "dataType": "int64", "sourceColumn": "StoreKey" },
+          { "name": "ProductKey", "dataType": "int64", "sourceColumn": "ProductKey" },
+          { "name": "Quantity", "dataType": "int64", "sourceColumn": "Quantity" },
+          { "name": "UnitPrice", "dataType": "double", "sourceColumn": "UnitPrice" },
+          { "name": "NetPrice", "dataType": "double", "sourceColumn": "NetPrice" },
+          { "name": "UnitCost", "dataType": "double", "sourceColumn": "UnitCost" },
+          { "name": "CurrencyCode", "dataType": "string", "sourceColumn": "CurrencyCode" },
+          { "name": "ExchangeRate", "dataType": "double", "sourceColumn": "ExchangeRate" }
+        ],
+        "measures": [
+          { "name": "Sales Amount", "expression": "SUMX('Sales', 'Sales'[Quantity] * 'Sales'[NetPrice])" },
+          { "name": "Total Cost", "expression": "SUMX('Sales', 'Sales'[Quantity] * 'Sales'[UnitCost])" },
+          { "name": "Margin", "expression": "[Sales Amount] - [Total Cost]" },
+          { "name": "Margin %", "expression": "DIVIDE([Margin], [Sales Amount])" },
+          { "name": "Total Quantity", "expression": "SUM('Sales'[Quantity])" },
+          { "name": "Orders", "expression": "DISTINCTCOUNT('Sales'[OrderKey])" },
+          { "name": "Active Customers", "expression": "DISTINCTCOUNT('Sales'[CustomerKey])" },
+          { "name": "Avg Order Value", "expression": "DIVIDE([Sales Amount], [Orders])" },
+          { "name": "Sales YTD", "expression": "CALCULATE([Sales Amount], DATESYTD('Date'[Date]))" },
+          { "name": "Sales PY", "expression": "CALCULATE([Sales Amount], SAMEPERIODLASTYEAR('Date'[Date]))" },
+          { "name": "Sales YoY", "expression": "VAR cur = [Sales Amount] VAR py = [Sales PY] RETURN IF(NOT ISBLANK(cur) && NOT ISBLANK(py), cur - py)" },
+          { "name": "Sales YoY %", "expression": "DIVIDE([Sales YoY], [Sales PY])" },
+          { "name": "Sales MAT", "expression": "CALCULATE([Sales Amount], DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -1, YEAR))" },
+          { "name": "Sales Delivered", "expression": "CALCULATE([Sales Amount], USERELATIONSHIP('Sales'[DeliveryDate], 'Date'[Date]))" },
+          { "name": "Sales in USD", "expression": "SUMX('Sales', 'Sales'[Quantity] * 'Sales'[NetPrice] * 'Sales'[ExchangeRate])" },
+          { "name": "Open Orders", "expression": "VAR d = MAX('Date'[Date]) RETURN CALCULATE(DISTINCTCOUNT('Sales'[OrderKey]), REMOVEFILTERS('Date'), 'Sales'[OrderDate] <= d, 'Sales'[DeliveryDate] > d)" },
+          { "name": "New Customers", "expression": "VAR cur = VALUES('Sales'[CustomerKey]) VAR prev = CALCULATETABLE(VALUES('Sales'[CustomerKey]), FILTER(ALL('Date'[Date]), 'Date'[Date] < MIN('Date'[Date]))) RETURN COUNTROWS(EXCEPT(cur, prev))" },
+          { "name": "Returning Customers", "expression": "VAR cur = VALUES('Sales'[CustomerKey]) VAR prev = CALCULATETABLE(VALUES('Sales'[CustomerKey]), FILTER(ALL('Date'[Date]), 'Date'[Date] < MIN('Date'[Date]))) RETURN COUNTROWS(INTERSECT(cur, prev))" }
+        ],
+        "partitions": [{ "name": "Sales", "source": { "type": "entity", "entityName": "sales" } }]
+      },
+      {
+        "name": "Product",
+        "columns": [
+          { "name": "ProductKey", "dataType": "int64", "sourceColumn": "ProductKey", "isKey": true },
+          { "name": "ProductCode", "dataType": "string", "sourceColumn": "ProductCode" },
+          { "name": "ProductName", "dataType": "string", "sourceColumn": "ProductName" },
+          { "name": "Manufacturer", "dataType": "string", "sourceColumn": "Manufacturer" },
+          { "name": "Brand", "dataType": "string", "sourceColumn": "Brand" },
+          { "name": "Color", "dataType": "string", "sourceColumn": "Color" },
+          { "name": "WeightUnit", "dataType": "string", "sourceColumn": "WeightUnit" },
+          { "name": "Weight", "dataType": "double", "sourceColumn": "Weight" },
+          { "name": "Cost", "dataType": "double", "sourceColumn": "Cost" },
+          { "name": "Price", "dataType": "double", "sourceColumn": "Price" },
+          { "name": "CategoryKey", "dataType": "int64", "sourceColumn": "CategoryKey" },
+          { "name": "CategoryName", "dataType": "string", "sourceColumn": "CategoryName" },
+          { "name": "SubCategoryKey", "dataType": "int64", "sourceColumn": "SubCategoryKey" },
+          { "name": "SubCategoryName", "dataType": "string", "sourceColumn": "SubCategoryName" }
+        ],
+        "partitions": [{ "name": "Product", "source": { "type": "entity", "entityName": "product" } }]
+      },
+      {
+        "name": "Customer",
+        "columns": [
+          { "name": "CustomerKey", "dataType": "int64", "sourceColumn": "CustomerKey", "isKey": true },
+          { "name": "GeoAreaKey", "dataType": "int64", "sourceColumn": "GeoAreaKey" },
+          { "name": "Continent", "dataType": "string", "sourceColumn": "Continent" },
+          { "name": "Gender", "dataType": "string", "sourceColumn": "Gender" },
+          { "name": "GivenName", "dataType": "string", "sourceColumn": "GivenName" },
+          { "name": "Surname", "dataType": "string", "sourceColumn": "Surname" },
+          { "name": "City", "dataType": "string", "sourceColumn": "City" },
+          { "name": "State", "dataType": "string", "sourceColumn": "State" },
+          { "name": "StateFull", "dataType": "string", "sourceColumn": "StateFull" },
+          { "name": "Country", "dataType": "string", "sourceColumn": "Country" },
+          { "name": "CountryFull", "dataType": "string", "sourceColumn": "CountryFull" },
+          { "name": "Age", "dataType": "int64", "sourceColumn": "Age" },
+          { "name": "Occupation", "dataType": "string", "sourceColumn": "Occupation" },
+          { "name": "Company", "dataType": "string", "sourceColumn": "Company" }
+        ],
+        "partitions": [{ "name": "Customer", "source": { "type": "entity", "entityName": "customer" } }]
+      },
+      {
+        "name": "Store",
+        "columns": [
+          { "name": "StoreKey", "dataType": "int64", "sourceColumn": "StoreKey", "isKey": true },
+          { "name": "StoreCode", "dataType": "int64", "sourceColumn": "StoreCode" },
+          { "name": "CountryCode", "dataType": "string", "sourceColumn": "CountryCode" },
+          { "name": "CountryName", "dataType": "string", "sourceColumn": "CountryName" },
+          { "name": "State", "dataType": "string", "sourceColumn": "State" },
+          { "name": "OpenDate", "dataType": "dateTime", "sourceColumn": "OpenDate" },
+          { "name": "CloseDate", "dataType": "dateTime", "sourceColumn": "CloseDate" },
+          { "name": "Description", "dataType": "string", "sourceColumn": "Description" },
+          { "name": "SquareMeters", "dataType": "int64", "sourceColumn": "SquareMeters" },
+          { "name": "Status", "dataType": "string", "sourceColumn": "Status" }
+        ],
+        "partitions": [{ "name": "Store", "source": { "type": "entity", "entityName": "store" } }]
+      },
+      {
+        "name": "Date",
+        "dataCategory": "Time",
+        "columns": [
+          { "name": "Date", "dataType": "dateTime", "sourceColumn": "Date", "isKey": true },
+          { "name": "DateKey", "dataType": "string", "sourceColumn": "DateKey" },
+          { "name": "Year", "dataType": "int64", "sourceColumn": "Year" },
+          { "name": "YearQuarter", "dataType": "string", "sourceColumn": "YearQuarter" },
+          { "name": "YearQuarterNumber", "dataType": "int64", "sourceColumn": "YearQuarterNumber" },
+          { "name": "Quarter", "dataType": "string", "sourceColumn": "Quarter" },
+          { "name": "YearMonth", "dataType": "string", "sourceColumn": "YearMonth" },
+          { "name": "YearMonthShort", "dataType": "string", "sourceColumn": "YearMonthShort" },
+          { "name": "YearMonthNumber", "dataType": "int64", "sourceColumn": "YearMonthNumber" },
+          { "name": "Month", "dataType": "string", "sourceColumn": "Month" },
+          { "name": "MonthShort", "dataType": "string", "sourceColumn": "MonthShort" },
+          { "name": "MonthNumber", "dataType": "int64", "sourceColumn": "MonthNumber" },
+          { "name": "DayofWeek", "dataType": "string", "sourceColumn": "DayofWeek" },
+          { "name": "DayofWeekShort", "dataType": "string", "sourceColumn": "DayofWeekShort" },
+          { "name": "DayofWeekNumber", "dataType": "int64", "sourceColumn": "DayofWeekNumber" },
+          { "name": "WorkingDay", "dataType": "int64", "sourceColumn": "WorkingDay" },
+          { "name": "WorkingDayNumber", "dataType": "int64", "sourceColumn": "WorkingDayNumber" }
+        ],
+        "partitions": [{ "name": "Date", "source": { "type": "entity", "entityName": "date" } }]
+      },
+      {
+        "name": "CurrencyExchange",
+        "columns": [
+          { "name": "Date", "dataType": "dateTime", "sourceColumn": "Date" },
+          { "name": "FromCurrency", "dataType": "string", "sourceColumn": "FromCurrency" },
+          { "name": "ToCurrency", "dataType": "string", "sourceColumn": "ToCurrency" },
+          { "name": "Exchange", "dataType": "double", "sourceColumn": "Exchange" }
+        ],
+        "partitions": [{ "name": "CurrencyExchange", "source": { "type": "entity", "entityName": "currencyexchange" } }]
+      }
+    ],
+    "relationships": [
+      { "name": "Sales_Product", "fromTable": "Sales", "fromColumn": "ProductKey", "toTable": "Product", "toColumn": "ProductKey", "relyOnReferentialIntegrity": true },
+      { "name": "Sales_Customer", "fromTable": "Sales", "fromColumn": "CustomerKey", "toTable": "Customer", "toColumn": "CustomerKey", "relyOnReferentialIntegrity": true },
+      { "name": "Sales_Store", "fromTable": "Sales", "fromColumn": "StoreKey", "toTable": "Store", "toColumn": "StoreKey", "relyOnReferentialIntegrity": true },
+      { "name": "Sales_OrderDate", "fromTable": "Sales", "fromColumn": "OrderDate", "toTable": "Date", "toColumn": "Date", "relyOnReferentialIntegrity": true },
+      { "name": "Sales_DeliveryDate", "fromTable": "Sales", "fromColumn": "DeliveryDate", "toTable": "Date", "toColumn": "Date", "isActive": false, "relyOnReferentialIntegrity": true }
+    ]
+  }
+}

@@ -1,0 +1,148 @@
+name: SQLBI Benchmark
+
+# Runs 25 canonical SQLBI DAX Patterns queries (conformance/tools/sqlbi/) over SQLBI's official
+# Contoso V2 Parquet dataset (https://github.com/sql-bi/Contoso-Data-Generator-V2-Data, MIT License)
+# on DuckDB, Polars, and DataFusion.
+
+on:
+  workflow_dispatch:
+    inputs:
+      size:
+        description: "Contoso V2 dataset size (10m, 1m, or 100k)"
+        type: choice
+        default: "10m"
+        options:
+          - "10m"
+          - "1m"
+          - "100k"
+      timeout:
+        description: "Per-query timeout in seconds"
+        default: "120"
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  SIZE: ${{ inputs.size || '10m' }}
+  TIMEOUT: ${{ inputs.timeout || '120' }}
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  duckdb:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: SQLBI Contoso V2 Parquet (cached)
+        id: data
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/sqlbi-${{ env.SIZE }}
+          key: sqlbi-contoso-v2-parquet-${{ env.SIZE }}-v1
+      - name: Download SQLBI Contoso V2 Parquet
+        if: steps.data.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/sqlbi-$SIZE"
+          if [ "$SIZE" = "10m" ]; then
+            URL="https://github.com/sql-bi/Contoso-Data-Generator-V2-Data/releases/download/ready-to-use-data/parquet-10m.7z"
+          else
+            URL="https://github.com/sql-bi/Contoso-Data-Generator-V2-Data/releases/download/ready-to-use-data-2024/parquet-${SIZE}.7z"
+          fi
+          curl -fsSL "$URL" -o "$RUNNER_TEMP/sqlbi.7z"
+          7z x "$RUNNER_TEMP/sqlbi.7z" -o"$RUNNER_TEMP/sqlbi-$SIZE" -y >/dev/null
+          rm -f "$RUNNER_TEMP/sqlbi.7z"
+      - name: Run 25 SQLBI DAX Patterns queries on DuckDB
+        run: |
+          node conformance/tools/sqlbi/run.mjs --engine duckdb \
+            --parquet-dir "$RUNNER_TEMP/sqlbi-$SIZE" \
+            --timeout "$TIMEOUT" \
+            --report "$RUNNER_TEMP/duckdb.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sqlbi-report-duckdb
+          path: ${{ runner.temp }}/duckdb.json
+
+  engines:
+    needs: duckdb
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [polars, datafusion]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/setup-python@v5
+        if: matrix.engine == 'polars'
+        with:
+          python-version: "3.12"
+      - name: Polars commit
+        id: polars_ref
+        if: matrix.engine == 'polars'
+        run: echo "sha=$(tr -d '[:space:]' < conformance/engines/dax-sql-polars/polars.ref)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        id: polars_wheels
+        if: matrix.engine == 'polars'
+        with:
+          path: wheels
+          key: polars-wheels-${{ steps.polars_ref.outputs.sha }}
+      - name: Install Polars main
+        if: matrix.engine == 'polars'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ steps.polars_wheels.outputs.cache-hit }}" != "true" ]; then
+            for run in $(gh run list -R "$GITHUB_REPOSITORY" -w polars.yml -L 30 --json databaseId -q '.[].databaseId'); do
+              gh run download "$run" -R "$GITHUB_REPOSITORY" -n polars-wheels -D wheels 2>/dev/null && break
+            done
+          fi
+          pip install -q --no-deps wheels/*.whl
+      - uses: Swatinem/rust-cache@v2
+        if: matrix.engine == 'datafusion'
+        with:
+          workspaces: conformance/engines/dax-sql-datafusion/rust
+          shared-key: datafusion-runner
+          cache-on-failure: true
+      - name: Build DataFusion runner
+        if: matrix.engine == 'datafusion'
+        run: |
+          m=conformance/engines/dax-sql-datafusion/rust/Cargo.toml
+          cargo build --release --manifest-path $m $([ -f "${m%.toml}.lock" ] && echo --locked)
+      - name: Restore SQLBI Contoso V2 Parquet
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/sqlbi-${{ env.SIZE }}
+          key: sqlbi-contoso-v2-parquet-${{ env.SIZE }}-v1
+          fail-on-cache-miss: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: sqlbi-report-duckdb
+          path: ${{ runner.temp }}/duck
+      - name: Run 25 SQLBI DAX Patterns queries on ${{ matrix.engine }}
+        env:
+          PY: python
+          DATAFUSION_MEMORY: "6000000000"
+        run: |
+          node conformance/tools/sqlbi/run.mjs --engine "${{ matrix.engine }}" \
+            --parquet-dir "$RUNNER_TEMP/sqlbi-$SIZE" \
+            --answers "$RUNNER_TEMP/duck/duckdb.json" \
+            --timeout "$TIMEOUT" \
+            --report "$RUNNER_TEMP/${{ matrix.engine }}.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sqlbi-report-${{ matrix.engine }}
+          path: ${{ runner.temp }}/${{ matrix.engine }}.json

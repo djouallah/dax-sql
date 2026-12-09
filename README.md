@@ -16,4 +16,10 @@ Compiles a DAX or SQL query over a semantic model to one SQL `SELECT` for DuckDB
 
 The compiler never looks at the data, so a query can return the right answer and still be slow, sometimes very slow :) Generating good SQL is very hard, even for AI, but it will get better.
 
-Initially written by [N.S. Devaraj](https://github.com/nsdevaraj).
+## Credits & third-party datasets
+
+- **SQLBI** — [Contoso Data Generator V2](https://github.com/sql-bi/Contoso-Data-Generator-V2-Data) (MIT License) for the Contoso V2 Parquet benchmark datasets, and [DAX Patterns](https://www.daxpatterns.com/) for the canonical DAX patterns used in the `patterns` and `sqlbi` benchmark suites.
+- **TPC** — TPC-DS schema and data generation (via DuckDB's `dsdgen`) used in `scale.yml`.
+- **Apache Ossie** — [apache/ossie](https://github.com/apache/ossie) open semantic model specification.
+- **Substrait** — [substrait-io/substrait](https://github.com/substrait-io/substrait) cross-language query plan specification.
+- Initially written by [N.S. Devaraj](https://github.com/nsdevaraj).

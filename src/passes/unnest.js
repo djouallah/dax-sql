@@ -15,7 +15,7 @@
 // its D carrying the columns of every level above: an apply is unnested once, from the top, and
 // no apply is left.
 import * as P from '../plan.js';
-import { mapKids, mapScalars, subst, refsOf, conjuncts, free } from './decorrelate.js';
+import { mapKids, mapScalars, scalarsOf, subst, refsOf, conjuncts, free } from './decorrelate.js';
 import { clone } from './clone.js';
 
 export function unnest(root) {
@@ -38,13 +38,21 @@ export function unnest(root) {
 // (adv-r2-pareto-customers-80-by-state at TPC-DS SF1: past 120 s, 0.5 s unnested).
 export function unnestWindows(root) {
   const windows = r => { const out = []; const walk = y => { if (y.k === 'window') out.push(y); if (y.k !== 'shared') kids(y).forEach(walk); }; walk(r); return out; };
+  const existsIn = r => {
+    const out = [];
+    const ex = x => { if (!x || typeof x !== 'object') return; if (x.k === 'exists') { out.push(x.rel); return; } if (x.k === 'case') { x.w.forEach(([c, v]) => { ex(c); ex(v); }); ex(x.e); return; } if (Array.isArray(x.a)) x.a.forEach(ex); };
+    const walk = y => { if (y.k === 'shared') return; scalarsOf(y).forEach(ex); kids(y).forEach(walk); };
+    walk(r);
+    return out;
+  };
   const narrow = r => {
     let found = false;
     const walk = y => {
       if (found || y.k === 'shared') return;
       if (y.k === 'apply') {
         const fr = free(y.right);
-        if (fr.size && windows(y.right).some(w => { const fw = free(w); return fw.size && [...fr].some(c => !fw.has(c)); })) { found = true; return; }
+        if (fr.size && (windows(y.right).some(w => { const fw = free(w); return fw.size && [...fr].some(c => !fw.has(c)); })
+          || existsIn(y.right).some(e => { const fe = free(e); return [...fe].some(c => fr.has(c)) && [...fe].some(c => !fr.has(c)); }))) { found = true; return; }
       }
       kids(y).forEach(walk);
     };

@@ -1,0 +1,189 @@
+// Runs the 25 canonical SQLBI DAX Patterns queries over SQLBI's Contoso V2 Parquet dataset
+// (https://github.com/sql-bi/Contoso-Data-Generator-V2-Data, MIT License) on DuckDB, Polars,
+// or DataFusion.
+//
+//   node conformance/tools/sqlbi/run.mjs --engine duckdb|polars|datafusion --parquet-dir <dir>
+//     [--answers <duckdb.json>] [--report <out.json>] [--timeout 120]
+import { appendFileSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { createRequire } from 'node:module';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { createCompiler } from '../../../src/index.js';
+import { tmslToModel } from '../../../formats/tmsl.js';
+import { QUERIES } from './queries.mjs';
+
+const args = process.argv.slice(2);
+const opt = (name, d) => { const i = args.indexOf(name); return i < 0 ? d : args.splice(i, 2)[1]; };
+const engineName = opt('--engine', 'duckdb');
+const parquetDir = opt('--parquet-dir', null);
+const answersFile = opt('--answers', null);
+const reportFile = opt('--report', null);
+const timeoutSec = Number(opt('--timeout', 120));
+if (!parquetDir) throw new Error('usage: run.mjs --engine duckdb|polars|datafusion --parquet-dir <dir> [--answers file] [--report file]');
+
+const TABLES = ['sales', 'product', 'customer', 'store', 'date', 'currencyexchange'];
+// Locate each table's parquet file or directory (SQLBI 100k/1m has <table>.parquet; 10m may have a folder or .parquet).
+function findTable(dir, name) {
+  const entries = readdirSync(dir);
+  const exact = entries.find(e => e.toLowerCase() === `${name}.parquet`);
+  if (exact) return resolve(dir, exact);
+  const sub = entries.find(e => e.toLowerCase() === name && statSync(join(dir, e)).isDirectory());
+  if (sub) return resolve(dir, sub);
+  // Recurse one level (e.g. parquet-10m/sales.parquet).
+  for (const e of entries) {
+    const p = join(dir, e);
+    if (statSync(p).isDirectory()) {
+      const inner = findTable(p, name);
+      if (inner) return inner;
+    }
+  }
+  return null;
+}
+const tablePaths = Object.fromEntries(TABLES.map(t => {
+  const p = findTable(parquetDir, t);
+  if (!p) throw new Error(`Could not find parquet for table "${t}" under ${parquetDir}`);
+  return [t, p];
+}));
+
+const bim = JSON.parse(readFileSync(new URL('./model.bim', import.meta.url), 'utf8'));
+const model = tmslToModel(bim);
+const dialect = engineName === 'duckdb' ? 'duckdb' : engineName === 'polars' ? 'polars' : 'datafusion';
+const planOpts = dialect === 'duckdb' ? { correlated: true } : { unnest: true };
+const compiler = createCompiler(model, { dialect });
+
+const compiled = QUERIES.map(q => {
+  const { sql } = compiler.planSql(q.dax, planOpts);
+  return { ...q, sql, bytes: sql.length };
+});
+
+const normVal = v => {
+  if (v === null || v === undefined) return null;
+  if (typeof v === 'bigint') return Number(v);
+  if (typeof v === 'number') return Number.isFinite(v) ? Number(v.toPrecision(7)) : String(v);
+  if (v instanceof Date) return v.toISOString().slice(0, 10);
+  if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}[T ]00:00:00/.test(v)) return v.slice(0, 10);
+  return v;
+};
+const hashRows = rows => createHash('sha1').update(rows.map(r => JSON.stringify(r.map(normVal))).sort().join('\n')).digest('hex');
+
+let results = [];
+
+if (engineName === 'duckdb') {
+  const require = createRequire(new URL('../../../package.json', import.meta.url));
+  const { DuckDBInstance } = require('@duckdb/node-api');
+  const db = await DuckDBInstance.create(':memory:');
+  const con = await db.connect();
+  for (const [t, p] of Object.entries(tablePaths)) {
+    const spec = statSync(p).isDirectory() ? `${p.replace(/\\/g, '/')}/*.parquet` : p.replace(/\\/g, '/');
+    await con.run(`CREATE VIEW "${t}" AS SELECT * FROM read_parquet('${spec}')`);
+  }
+  for (const q of compiled) {
+    const timer = setTimeout(() => con.interrupt(), timeoutSec * 1000);
+    const t0 = performance.now();
+    try {
+      const res = await con.runAndReadAll(q.sql);
+      clearTimeout(timer);
+      const ms = Math.round(performance.now() - t0);
+      const rows = res.getRowsJS();
+      results.push({ id: q.id, group: q.group, ms, bytes: q.bytes, rows: rows.length, hash: hashRows(rows), outcome: 'same' });
+    } catch (e) {
+      clearTimeout(timer);
+      results.push({ id: q.id, group: q.group, ms: null, bytes: q.bytes, outcome: /interrupt/i.test(e.message) ? 'timeout' : 'error', error: e.message.split('\n')[0] });
+    }
+  }
+} else if (engineName === 'polars') {
+  const work = mkdtempSync(join(tmpdir(), 'sqlbi-polars-'));
+  try {
+    const jobsFile = join(work, 'jobs.json');
+    const outFile = join(work, 'out.json');
+    writeFileSync(jobsFile, JSON.stringify({ tables: tablePaths, queries: compiled.map(q => ({ id: q.id, group: q.group, sql: q.sql, bytes: q.bytes })) }));
+    const py = `
+import datetime, json, os, sys, time
+import polars as pl
+jobs = json.load(open(sys.argv[1], encoding="utf-8"))
+ctx = pl.SQLContext()
+for name, p in jobs["tables"].items():
+    spec = os.path.join(p, "*.parquet") if os.path.isdir(p) else p
+    lf = pl.scan_parquet(spec)
+    schema = lf.collect_schema()
+    casts = [pl.col(c).cast(pl.Datetime("us")) for c, dt in schema.items() if dt == pl.Date]
+    if casts:
+        lf = lf.with_columns(casts)
+    ctx.register(name, lf)
+def conv(v):
+    if v is None: return None
+    if isinstance(v, datetime.datetime): return v.strftime("%Y-%m-%d") if v.time() == datetime.time() else v.strftime("%Y-%m-%d %H:%M:%S")
+    if isinstance(v, datetime.date): return v.isoformat()
+    if isinstance(v, float) and (v != v or v in (float("inf"), float("-inf"))): return str(v)
+    return float(v) if type(v).__name__ == "Decimal" else v
+out = []
+for q in jobs["queries"]:
+    t0 = time.perf_counter()
+    try:
+        df = ctx.execute(q["sql"], eager=True)
+        ms = round((time.perf_counter() - t0) * 1000)
+        rows = [[conv(v) for v in r] for r in df.rows()]
+        out.append({"id": q["id"], "group": q["group"], "ms": ms, "bytes": q["bytes"], "rows": rows})
+    except Exception as e:
+        out.append({"id": q["id"], "group": q["group"], "ms": None, "bytes": q["bytes"], "error": str(e).splitlines()[0][:300]})
+json.dump(out, open(sys.argv[2], "w", encoding="utf-8"))
+`;
+    const r = spawnSync(process.env.PY || 'python', ['-c', py, jobsFile, outFile], { stdio: 'inherit', timeout: timeoutSec * 1000 * compiled.length });
+    if (r.status !== 0) throw new Error(`Polars worker exited with ${r.status}`);
+    const raw = JSON.parse(readFileSync(outFile, 'utf8'));
+    results = raw.map(x => (x.error
+      ? { id: x.id, group: x.group, ms: null, bytes: x.bytes, outcome: 'error', error: x.error }
+      : { id: x.id, group: x.group, ms: x.ms, bytes: x.bytes, rows: x.rows.length, hash: hashRows(x.rows), outcome: 'same' }));
+  } finally { rmSync(work, { recursive: true, force: true }); }
+} else if (engineName === 'datafusion') {
+  const bin = resolve(new URL('../../engines/dax-sql-datafusion/rust/target/release/dax-sql-datafusion', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
+  const work = mkdtempSync(join(tmpdir(), 'sqlbi-df-'));
+  try {
+    const jobsFile = join(work, 'jobs.json');
+    writeFileSync(jobsFile, JSON.stringify({
+      models: { sqlbi: tablePaths },
+      queries: compiled.map(q => ({ id: q.id, model: 'sqlbi', sql: q.sql })),
+    }));
+    const r = spawnSync(bin, [jobsFile], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, env: { ...process.env, DATAFUSION_TIMEOUT: String(timeoutSec) } });
+    const byId = new Map();
+    for (const line of (r.stdout || '').split(/\r?\n/)) {
+      if (!line.trim()) continue;
+      try { const a = JSON.parse(line); byId.set(a.id, a); } catch {}
+    }
+    results = compiled.map(q => {
+      const a = byId.get(q.id);
+      if (!a) return { id: q.id, group: q.group, ms: null, bytes: q.bytes, outcome: 'error', error: 'no answer from datafusion runner' };
+      if (a.error) return { id: q.id, group: q.group, ms: null, bytes: q.bytes, outcome: /timeout/i.test(a.error) ? 'timeout' : 'error', error: a.error };
+      return { id: q.id, group: q.group, ms: a.ms, bytes: q.bytes, rows: a.rows.length, hash: hashRows(a.rows), outcome: 'same' };
+    });
+  } finally { rmSync(work, { recursive: true, force: true }); }
+} else {
+  throw new Error(`Unsupported engine: ${engineName}`);
+}
+
+if (answersFile && existsSync(answersFile)) {
+  const duck = new Map(JSON.parse(readFileSync(answersFile, 'utf8')).map(x => [x.id, x]));
+  for (const r of results) {
+    const d = duck.get(r.id);
+    if (!d || r.outcome !== 'same') continue;
+    if (r.hash !== d.hash) { r.outcome = 'differs'; r.detail = `${r.rows} rows, DuckDB ${d.rows}`; }
+  }
+}
+
+const timed = results.filter(r => typeof r.ms === 'number').map(r => r.ms).sort((a, b) => a - b);
+const pct = p => (timed.length ? timed[Math.min(timed.length - 1, Math.floor(timed.length * p))] : null);
+const totalMs = timed.reduce((s, v) => s + v, 0);
+const maxBytes = Math.max(...results.map(r => r.bytes ?? 0));
+const same = results.filter(r => r.outcome === 'same').length;
+const summary = [
+  `### SQLBI Contoso V2 — ${engineName}: ${same}/${results.length} matched (${(totalMs / 1000).toFixed(1)} s total · p50 ${pct(0.5)} ms · p90 ${pct(0.9)} ms · p99 ${pct(0.99)} ms · max SQL ${(maxBytes / 1000).toFixed(1)} KB)`,
+  '',
+  '| query | group | rows | ms | KB | outcome |',
+  '|---|---|---:|---:|---:|---|',
+  ...results.map(r => `| ${r.id} | ${r.group} | ${r.rows ?? ''} | ${r.ms ?? ''} | ${(r.bytes / 1000).toFixed(1)} | ${r.outcome}${r.error ? `: ${r.error.slice(0, 80)}` : r.detail ? `: ${r.detail}` : ''} |`),
+].join('\n');
+console.log(summary);
+if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${summary}\n\n`);
+if (reportFile) writeFileSync(reportFile, JSON.stringify(results, null, 1));

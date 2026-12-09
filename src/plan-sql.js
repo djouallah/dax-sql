@@ -367,9 +367,10 @@ export class PlanSql {
                 const argsSql = rawArgs.map(a => this.scalar(a, EMPTY));
                 const exprSql = this.d.liftExpr?.(call.name, argsSql, rawArgs);
                 if (exprSql != null) {
+                  const cap = call.name === 'parse_number' ? 4 : 1;
                   let bucket = grouped.at(-1);
-                  if (!bucket || bucket.items.length >= 2) {
-                    bucket = { name: this.alias('fn'), alias: this.alias('x'), items: [] };
+                  if (!bucket || bucket.cap !== cap || bucket.items.length >= cap) {
+                    bucket = { name: this.alias('fn'), alias: this.alias('x'), cap, items: [] };
                     grouped.push(bucket);
                   }
                   const col = `_v${bucket.items.length}`;

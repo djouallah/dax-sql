@@ -8,9 +8,10 @@ import { clone } from './clone.js';
 
 export function prune(root) {
   const needs = new Map();   // definition -> the columns of its relation its readers need
+  const nonUnique = new Set(); // definitions that have at least one multiplicity-sensitive reader
   const need = (d, c) => { if (!needs.has(d)) needs.set(d, new Set()); needs.get(d).add(c); };
-  // unique: an ancestor DISTINCT makes row multiplicities irrelevant, so a LEFT JOIN whose right
-  // columns are never read can be dropped (it never removes a left row).
+  // unique: an ancestor DISTINCT (or MIN/MAX-only GROUP BY) makes row multiplicities irrelevant,
+  // so a LEFT JOIN whose right columns are never read can be dropped (it never removes a left row).
   const N = (r, want, unique = false) => {
     switch (r.k) {
       case 'scan': {
@@ -40,7 +41,8 @@ export function prune(root) {
       case 'aggregate': {
         let aggs = r.aggs.filter(a => want.has(a.col));
         if (!r.keys.length && !aggs.length && r.aggs.length) aggs = [r.aggs[0]];
-        const src = N(r.src, union(...r.keys.map(k => refs(k.expr)), ...aggs.map(a => aggRefs(a))), false);
+        const srcUnique = aggs.every(a => a.fn === 'min' || a.fn === 'max');
+        const src = N(r.src, union(...r.keys.map(k => refs(k.expr)), ...aggs.map(a => aggRefs(a))), srcUnique);
         return { ...r, src, keys: r.keys.map(k => ({ ...k, expr: S(k.expr) })), aggs: aggs.map(a => ({ ...a, arg: a.arg && S(a.arg) })), cols: [...r.keys.map(k => k.col), ...aggs.map(a => a.col)] };
       }
       case 'join': {
@@ -94,6 +96,7 @@ export function prune(root) {
             return { k: 'project', src: sub, items, cols: items.map(i => i.col) };
           }
         }
+        if (!unique) nonUnique.add(r.def);
         for (const i of at) need(r.def, r.picks[i]);
         return { ...r, picks: at.map(i => r.picks[i]), cols: at.map(i => r.cols[i]) };
       }
@@ -106,7 +109,7 @@ export function prune(root) {
     throw new Error(`prune: ${r.k}`);
   };
   // A scalar's subqueries (EXISTS): their relations, of the columns they read themselves.
-  const S = x => mapExists(x, rel => N(rel, new Set()));
+  const S = x => mapExists(x, rel => N(rel, new Set(), true));
   const aggRefs = a => union(a.arg ? refs(a.arg) : new Set(), ...['delim', 'k'].map(k => (a.extra?.[k] ? refs(a.extra[k]) : new Set())), ...(a.extra?.order ?? []).map(o => refs(o.expr)));
 
   // The root: the output, whose items and order are what the query reads.
@@ -114,10 +117,11 @@ export function prune(root) {
   // Each definition after all that read it (they come after it): its readers' needs are known.
   const defs = root.defs ?? [];
   for (let i = defs.length - 1; i >= 0; i--) {
-    const d = defs[i], want = needs.get(d) ?? new Set(d.rel.cols.slice(0, 1));
-    d.rel = N(d.rel, want);
+    const d = defs[i];
+    if (!needs.has(d)) continue;
+    d.rel = N(d.rel, needs.get(d), !nonUnique.has(d));
   }
-  return { ...top, defs };
+  return { ...top, defs: defs.filter(d => needs.has(d)) };
 }
 
 const union = (...sets) => { const out = new Set(); for (const s of sets) for (const c of s) out.add(c); return out; };

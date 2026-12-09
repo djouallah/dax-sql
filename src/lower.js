@@ -14,7 +14,7 @@ import { Ctx, narrow, EMPTY_CTX } from './context.js';
 import { DaxError, semantic, unsupported } from './errors.js';
 import { outputNames, daxName } from './plan-sql.js';
 import { canon, text } from './passes/fuse.js';
-import { free, subst, conjuncts } from './passes/decorrelate.js';
+import { free, subst, conjuncts, existsOf } from './passes/decorrelate.js';
 import { clone } from './passes/clone.js';
 import { orphanHint, relSide } from './model.js';
 
@@ -1093,7 +1093,7 @@ export class Lowerer {
       const full = g => g.keys.length === active.length && !g.outside;
       if (supports.every(sp => sp && [...sp].every(full)) && supports.some(sp => sp.size)) {
         from = [...new Set(supports.flatMap(sp => [...sp]))];
-        if (from.length === 1 && fusion.groups.length === 1 && !kb.applies.length) { direct = from[0]; kb.from = fusion.directFrom(direct, keyCol); }
+        if (from.length === 1 && !kb.applies.length) { direct = from[0]; kb.from = fusion.directFrom(direct, keyCol); }
         else kb.from = own(fusion.keysOf(from));
       } else {
         const kc = this.keyCombinations(x, L, scope);
@@ -1958,7 +1958,7 @@ class Fusion {
     if (!this.domain.every(d => S.ctx.filters.includes(d)) || mapped.length) g.outside = true;
     lw.fusedIn.set(x, g);
     const parts = lw.isolated(() => lw.aggParts(x, withRow(new Map(), x.row, g.block.res), g.block));
-    const M = new Map(), T = e => (e ? text(e, M) : '');
+    const M = new Map(); M.deep = true; const T = e => (e ? text(e, M) : '');
     const e = parts.extra ?? {};
     const key = [parts.fn, T(parts.arg), e.t, e.exact, e.text, T(e.delim), T(e.k), (e.order ?? []).map(o => `${T(o.expr)} ${o.desc}`).join(','), conds.map(T).sort().join(' AND ')].join('|');
     let a = g.aggs.find(y => y.key === key);
@@ -2057,7 +2057,7 @@ class Fusion {
       if (a.fn === 'countrows') return { col: a.col, fn: 'count', arg: when([[q, ir.lit(1, 'int')]], ir.lit(null, 'int'), 'int'), extra: { t: 'int' } };
       return { col: a.col, fn: a.fn, arg: when([[q, a.arg]], ir.lit(null, a.arg.t), a.arg.t), extra: a.extra };
     });
-    const below = owns.some(o => o.length) ? null : this.belowJoins(g);
+    const below = this.belowJoins(g, owns);
     if (!below) this.semis(g);
     g.rel = below ?? (owns.some(o => o.length) ? null : this.belowMappings(g, aggs)) ?? P.aggregate(g.block.body(), g.keyExprs.map((e, j) => ({ name: `g${j}`, expr: e })), aggs);
     return g.rel;
@@ -2288,13 +2288,13 @@ class Fusion {
     try {
       conds = lw.isolated(() => [...lw.conds(S.table, new Ctx(rest, S.ctx.mods), res, new Map()), ...lw.securityConds(S.table, res, new Map())]);
     } catch (err) { if (err.code === 'SEMANTIC') return undo(); throw err; }
-    if (b.applies.length > applies || conds.some(c => scalarReads(c).query)) return undo();
+    if (b.applies.length > applies || conds.some(c => existsOf(c).some(r => free(r).size > 0))) return undo();
     // A condition that reads a column the block neither makes nor reads already (a VAR's value
     // made in the aggregate's own block, computed once and shared, aac's [Capacity factor]
     // beside [Capture price]): not this block's to test.
     const made = new Set([...b.from.cols, ...[...b.joins, ...b.applies, ...b.late].flatMap(j => j.rel.cols), ...b.where.flatMap(c => [...scalarReads(c).cols])]);
     if (conds.some(c => [...scalarReads(c).cols].some(x => !made.has(x)))) return undo();
-    const ids = canon(b.body(), true).ids, T = c => text(c, ids);
+    const ids = canon(b.body(), true).ids; ids.deep = true; const T = c => text(c, ids);
     const theirs = new Map(b.where.map(c => [T(c), c]));
     const out = [...new Map(conds.map(c => [T(c), theirs.get(T(c)) ?? c])).values()];
     const base = new Set(b.from.cols);
@@ -2359,7 +2359,7 @@ class Fusion {
 // Only for sums, counts, mins and maxes of the scan's own columns, under conditions on its own
 // columns or on the joined tables alone, over joins to the one side of its expanded table (each
 // row meets at most one row of each, so it is counted once).
-Fusion.prototype.belowJoins = function belowJoins(g) {
+Fusion.prototype.belowJoins = function belowJoins(g, owns = g.aggs.map(() => [])) {
   const OVER = { sum: 'sum', min: 'min', max: 'max', count: 'sum', countrows: 'sum' };
   const b = g.block;
   if (!g.plain || b.from?.k !== 'scan' || !g.keyExprs.length || !b.joins.length || b.applies.length) return null;
@@ -2371,6 +2371,9 @@ Fusion.prototype.belowJoins = function belowJoins(g) {
   if (!g.aggs.every(a => OVER[a.fn] && !a.extra?.exact && !a.extra?.k && !a.extra?.delim && !a.extra?.order?.length && (!a.arg || [...R(a.arg).cols].every(c => base.has(c))))) return null;
   const readsJoined = e => [...R(e).cols].some(c => joined.has(c)), readsBase = e => [...R(e).cols].some(c => base.has(c));
   if (b.where.some(c => readsJoined(c) && readsBase(c))) return null;
+  // Per-aggregate conditions that read only joined one-side columns are constant per inner key group,
+  // so sum/min/max can filter the pre-aggregated group value in the outer aggregate.
+  if (owns.some((o, i) => o.length && (!['sum', 'min', 'max'].includes(g.aggs[i].fn) || o.some(c => readsBase(c) || [...R(c).cols].some(x => !joined.has(x)))))) return null;
   let after = b.where.filter(readsJoined);
   const before = b.where.filter(c => !readsJoined(c));
   // A condition on a table joined to the scan's own column by one equality keeps only the rows
@@ -2395,28 +2398,47 @@ Fusion.prototype.belowJoins = function belowJoins(g) {
   }
   if (dropped.size) after = after.filter(c => !dropped.has(c));
   // Keep only joins still referenced by the grouping keys, remaining outer predicates, or other kept joins.
+  const ownConds = owns.flat();
   const keptJoins = b.joins.slice();
   for (let changed = true; changed;) {
     changed = false;
     for (let i = keptJoins.length - 1; i >= 0; i--) {
-      const otherUsed = new Set([...g.keyExprs, ...after, ...keptJoins.filter((_, k) => k !== i).map(x => x.on)].flatMap(e => [...R(e).cols]));
+      const otherUsed = new Set([...g.keyExprs, ...after, ...ownConds, ...keptJoins.filter((_, k) => k !== i).map(x => x.on)].flatMap(e => [...R(e).cols]));
       if (keptJoins[i].rel.cols.every(c => !otherUsed.has(c))) { keptJoins.splice(i, 1); changed = true; }
     }
   }
   if (!keptJoins.length) {
+    if (ownConds.length) return null;
     return P.aggregate(before.length ? P.select(b.from, P.and(before)) : b.from, g.keyExprs.map((e, j) => ({ name: `g${j}`, expr: e })),
       g.aggs.map(a => ({ col: a.col, fn: a.fn, arg: a.arg, extra: a.extra })));
   }
   const cols = [...new Set([...g.keyExprs, ...keptJoins.map(j => j.on)].flatMap(e => [...R(e).cols].filter(c => base.has(c))))];
   if (!cols.length) return null;
-  const inner = P.aggregate(before.length ? P.select(b.from, P.and(before)) : b.from, cols.map(c => ({ name: c.name, expr: P.ref(c), lineage: c.lineage })),
-    g.aggs.map(a => ({ name: a.col.name, t: a.col.t, fn: a.fn, arg: a.arg, extra: a.extra })));
+  // Share identical inner aggregates across fused measures (e.g. filtered and unfiltered SUM(amt))
+  // so the inner pre-aggregation matches single-measure groups for CTE sharing.
+  const baseNames = new Map(b.from.cols.map((c, i) => [c, `b#${i}`]));
+  const innerSpecs = [], innerIdx = [], specByKey = new Map();
+  for (const a of g.aggs) {
+    const k = `${a.fn}|${a.arg ? text(a.arg, baseNames) : ''}|${JSON.stringify(a.extra ?? {})}`;
+    let idx = specByKey.get(k);
+    if (idx === undefined) {
+      idx = innerSpecs.length;
+      specByKey.set(k, idx);
+      innerSpecs.push({ name: a.col.name, t: a.col.t, fn: a.fn, arg: a.arg, extra: a.extra });
+    }
+    innerIdx.push(idx);
+  }
+  const inner = P.aggregate(before.length ? P.select(b.from, P.and(before)) : b.from, cols.map(c => ({ name: c.name, expr: P.ref(c), lineage: c.lineage })), innerSpecs);
   const map = new Map(cols.map((c, i) => [c, inner.keys[i].col]));
   let r = inner;
   for (const j of keptJoins) r = P.join(j.kind, r, j.rel, subst(j.on, map));
   if (after.length) r = P.select(r, P.and(after));
   return P.aggregate(r, g.keyExprs.map((e, j) => ({ name: `g${j}`, expr: subst(e, map) })),
-    g.aggs.map((a, i) => ({ col: a.col, fn: OVER[a.fn], arg: P.ref(inner.aggs[i].col), extra: { ...a.extra, t: a.col.t } })));
+    g.aggs.map((a, i) => {
+      const ref = P.ref(inner.aggs[innerIdx[i]].col);
+      const arg = owns[i].length ? when([[subst(P.and(owns[i]), map), ref]], ir.lit(null, a.col.t), a.col.t) : ref;
+      return { col: a.col, fn: OVER[a.fn], arg, extra: { ...a.extra, t: a.col.t } };
+    }));
 };
 
 // Whether a condition fails for a blank in what it reads: comparisons and lists of values, and

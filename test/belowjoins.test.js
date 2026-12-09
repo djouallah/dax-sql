@@ -83,3 +83,23 @@ test("a condition a blank passes stays outside the scan: the sale to a customer 
   assert.ok(want.length > 0, "customer 99's sale");
   assert.deepEqual(got.map(Object.values), want.map(Object.values));
 });
+
+test("segmented dimension CALCULATE sums fuse into one pre-aggregated scan alongside distinct count", async () => {
+  const q = `EVALUATE SUMMARIZECOLUMNS(Customer[City],
+    "lo", CALCULATE([Sales Amount], Product[Price] < 100),
+    "mid", CALCULATE([Sales Amount], Product[Price] >= 100 && Product[Price] <= 500),
+    "hi", CALCULATE([Sales Amount], Product[Price] > 500),
+    "avg", DIVIDE([Sales Amount], [Customers]))`;
+  const { sql } = h.dax.planSql(q, { unnest: true });
+  assert.equal((sql.match(/"Sales"/g) ?? []).length, 2, sql);
+  const got = sorted(await h.run(q));
+  const want = sorted(await h.sql(`SELECT c."City",
+      SUM(CASE WHEN COALESCE(p."Price", 0) < 100 THEN s."Amount" END) AS lo,
+      SUM(CASE WHEN COALESCE(p."Price", 0) >= 100 AND COALESCE(p."Price", 0) <= 500 THEN s."Amount" END) AS mid,
+      SUM(CASE WHEN COALESCE(p."Price", 0) > 500 THEN s."Amount" END) AS hi,
+      SUM(s."Amount") * 1.0 / NULLIF(COUNT(DISTINCT s."CustomerKey"), 0) AS avg
+    FROM "Sales" s LEFT JOIN "Customer" c ON c."CustomerKey" = s."CustomerKey"
+    LEFT JOIN "Product" p ON p."ProductKey" = s."ProductKey" GROUP BY 1`));
+  assert.deepEqual(got.map(Object.values), want.map(Object.values));
+});
+

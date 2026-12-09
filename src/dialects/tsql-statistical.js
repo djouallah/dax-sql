@@ -1,9 +1,9 @@
 // DAX's distributions (dax_norm_dist, ...) as T-SQL writes them: Lanczos's 9-term log-gamma
-// (to 1e-15), closed-form power series over GENERATE_SERIES for incomplete gamma and beta,
-// Wichura's AS 241 rational approximation for normal quantiles (to 1.1e-16 with no series), and
-// 4 Newton steps in a flat CROSS APPLY + OPENJSON pipeline (as tsql-financial.js's solve) so
-// Fabric neither expands projections exponentially across steps nor decorrelates deep nested
-// scalar subqueries on column inputs.
+// (to 1e-15), fixed-depth backward Horner series + Legendre continued fraction for incomplete
+// gamma, paired Gautschi continued fraction for incomplete beta (zero GENERATE_SERIES, zero
+// subqueries), Wichura's AS 241 rational approximation for normal quantiles, and 4 Newton steps
+// in a flat CROSS APPLY + OPENJSON pipeline so Fabric neither expands projections exponentially
+// nor plans correlated TVFs on column inputs.
 import { NAN } from './tsql-math.js';
 
 const fl = x => `CAST(${x} AS FLOAT)`;
@@ -37,12 +37,6 @@ class StageBuilder {
     this.stage(`* FROM OPENJSON(${json}) WITH (${cols})`);
     return names;
   }
-  series(cntCol, term, p = 's') {
-    const out = `st_${p}${++this.n}`;
-    const k = 'CAST(value AS FLOAT)';
-    this.stage(`(SELECT COALESCE(SUM(dax_t), 0) FROM (SELECT ${term.replaceAll('@n', k)} AS dax_t FROM GENERATE_SERIES(CAST(0 AS BIGINT), COALESCE(CAST(${cntCol} AS BIGINT), CAST(0 AS BIGINT)), CAST(1 AS BIGINT))) AS dax_s) AS ${out}`);
-    return out;
-  }
   finish(body) {
     let from = `(SELECT ${this.stages[0]}) AS st_s0`;
     for (let i = 1; i < this.stages.length; i++) from += ` CROSS APPLY (SELECT ${this.stages[i]}) AS st_s${i}`;
@@ -52,41 +46,70 @@ class StageBuilder {
 
 const lg = (b, v) => { const [x] = b.cols([v], 'lgx'); return b.cols([lgamma(x)], 'lg')[0]; };
 
-// P(a, x), the regularized lower incomplete gamma: e^-x x^a sum x^n / Γ(a + n + 1).
-function gammaP(b, a, x) {
-  const ga = `GREATEST(${a}, 1e-15)`, gx = `(CASE WHEN (${x}) > 0 THEN (${x}) ELSE 1e0 END)`;
-  const [cGa, cGx, lnx, cnt] = b.cols([
-    ga, gx, `LOG(${gx})`,
-    `CASE WHEN (${x}) <= 0 THEN 0 ELSE CEILING(LEAST(${gx} + 10 * SQRT(${gx}) + 50, 200000)) END`,
-  ], 'g');
-  const s = b.series(cnt, `EXP((${cGa} + @n) * ${lnx} - ${cGx} - ${lgPos(`(${cGa} + @n + 1)`)})`, 'gp');
-  return `(CASE WHEN (${x}) <= 0 THEN 0e0 ELSE LEAST(${s}, 1e0) END)`;
+// Regularized incomplete gamma tail: P(a, x) when !upper, Q(a, x) when upper.
+// Below a + 1: backward Horner power series (clamped to Xp <= A + 1 so untaken branch evaluation
+// never overflows). At or above a + 1: backward Legendre continued fraction (clamped to Xq >= A + 1
+// so denominators stay strictly positive). Unrolled in 4 scalar Compute-Scalar chunks (zero TVFs).
+// Regularized incomplete gamma tail: P(a, x) when !upper, Q(a, x) when upper.
+// Below a + 1: backward Horner power series (clamped to Xp <= A + 1 so untaken branch evaluation
+// never overflows). At or above a + 1: backward Legendre continued fraction (clamped to Xq >= A + 1
+// so d0 >= 2 and every denominator d0 + 2i + sq > 1 is strictly positive with single evaluation).
+function gammaTail(b, a, x, upper = false, lgA = null) {
+  const [A, X] = b.cols([`GREATEST(${a}, 1e-15)`, `CASE WHEN (${x}) > 0 THEN LEAST(${x}, 1e300) ELSE 1e0 END`], 'g');
+  const lgaExpr = lgA ?? `(${lgamma(A)})`;
+  const [front, Xp, d0] = b.cols([
+    `EXP(LEAST(GREATEST(${A} * LOG(${X}) - ${X} - ${lgaExpr}, -745), 700))`,
+    `LEAST(${X}, ${A} + 1e0)`,
+    `GREATEST(${X}, ${A} + 1e0) + 1e0 - ${A}`,
+  ], 'gf');
+  let sp = '1e0', sq = '0e0';
+  for (const [hi, lo] of [[48, 25], [24, 1]]) {
+    for (let i = hi; i >= lo; i--) {
+      sp = `(1 + ${Xp} * ${sp} / (${A} + ${i}))`;
+      sq = `(${i} * (${A} - ${i}) / (${d0} + ${2 * i} + ${sq}))`;
+    }
+    [sp, sq] = b.cols([sp, sq], 'gs');
+  }
+  const p = `LEAST(${front} / ${A} * ${sp}, 1e0)`;
+  const q = `LEAST(GREATEST(${front} / (${d0} + ${sq}), 0e0), 1e0)`;
+  return `(CASE WHEN (${x}) <= 0 THEN ${upper ? '1e0' : '0e0'} WHEN ${X} < ${A} + 1e0 THEN ${upper ? `1e0 - ${p}` : p} ELSE ${upper ? q : `1e0 - ${q}`} END)`;
 }
+const gammaP = (b, a, x, lgA = null) => gammaTail(b, a, x, false, lgA);
 
-// I_x(a, b) of 0 < x < 1, the regularized incomplete beta on the rapidly converging side of the mean.
-function betaCDF(b, a, bb, x) {
+// I_x(a, b) of 0 < x < 1: paired Gautschi continued fraction on the rapidly converging side
+// x <= (a + 1) / (a + b + 2), where Worpitzky's bound keeps every convergent strictly > 0.2.
+function betaCDF(b, a, bb, x, lgC = null) {
   const ba = `GREATEST(${a}, 1e-15)`, bb0 = `GREATEST(${bb}, 1e-15)`;
-  const cond = `((${x}) > (${ba} + 1) / (${ba} + ${bb0} + 2))`;
-  const [flip, A, B, X, ab] = b.once([
+  const turn = `((${ba} + 1e0) / (${ba} + ${bb0} + 2e0))`;
+  const cond = `((${x}) > ${turn})`;
+  const [flip, A, B, X, ab] = b.cols([
     `CASE WHEN ${cond} THEN 1 ELSE 0 END`,
     `CASE WHEN ${cond} THEN ${bb0} ELSE ${ba} END`,
     `CASE WHEN ${cond} THEN ${ba} ELSE ${bb0} END`,
-    `CASE WHEN (${x}) <= 0 OR (${x}) >= 1 THEN 0.5e0 WHEN ${cond} THEN 1 - (${x}) ELSE (${x}) END`,
+    `CASE WHEN (${x}) <= 0 OR (${x}) >= 1 THEN 0.5e0 * ${turn} WHEN ${cond} THEN 1e0 - (${x}) ELSE (${x}) END`,
     `${ba} + ${bb0}`,
   ], 'b');
-  const [lnx, base, cnt] = b.cols([
-    `LOG(${X})`,
-    `${A} * LOG(${X}) + ${B} * LOG(1 - ${X}) - (${lgamma(B)})`,
-    `CASE WHEN (${x}) <= 0 OR (${x}) >= 1 THEN 0 ELSE CEILING(LEAST(45 / -LOG(${X}) + 3 * ${ab} + 50, 500000)) END`,
-  ], 'b');
-  const s = b.series(cnt, `EXP(${base} + @n * ${lnx} + (${lgamma(`(${ab} + @n)`)}) - ${lgPos(`(${A} + @n + 1)`)})`, 'bs');
-  return `(CASE WHEN (${x}) <= 0 THEN 0e0 WHEN (${x}) >= 1 THEN 1e0 ELSE ${flip} + (1 - 2 * ${flip}) * LEAST(${s}, 1e0) END)`;
+  const lgcExpr = lgC ?? `((${lgamma(ab)}) - (${lgamma(A)}) - (${lgamma(B)}))`;
+  const [pref] = b.cols([
+    `EXP(LEAST(GREATEST(${lgcExpr} + ${A} * LOG(${X}) + ${B} * LOG(1e0 - ${X}), -745), 700))`,
+  ], 'bp');
+  let cf = '1e0';
+  for (const [hi, lo] of [[20, 11], [10, 1]]) {
+    for (let m = hi; m >= lo; m--) {
+      const even = `(${m} * (${B} - ${m}) * ${X} / ((${A} + ${2 * m - 1}) * (${A} + ${2 * m})))`;
+      const odd = `(-(${A} + ${m - 1}) * (${ab} + ${m - 1}) * ${X} / ((${A} + ${2 * m - 2}) * (${A} + ${2 * m - 1})))`;
+      cf = `(1 + ${odd} / (1 + ${even} / ${cf}))`;
+    }
+    [cf] = b.cols([cf], 'bcf');
+  }
+  const tail = `LEAST(GREATEST(${pref} / (${A} * ${cf}), 0e0), 1e0)`;
+  return `(CASE WHEN (${x}) <= 0 THEN 0e0 WHEN (${x}) >= 1 THEN 1e0 ELSE ${flip} + (1 - 2 * ${flip}) * ${tail} END)`;
 }
 
 const phi = (b, z) => {
   const [vz] = b.cols([z], 'pz');
-  const gp = gammaP(b, '0.5e0', `(${vz} * ${vz} / 2)`);
-  return `(0.5 + SIGN(${vz}) * 0.5 * ${gp})`;
+  const q = `0.5e0 * ${gammaTail(b, '0.5e0', `(${vz} * ${vz} / 2)`, true)}`;
+  return `(CASE WHEN ${vz} < 0 THEN 0e0 ELSE 1e0 END + CASE WHEN ${vz} < 0 THEN 1e0 ELSE -1e0 END * (${q}))`;
 };
 const pdfNormal = z => `(EXP(-0.5 * ${z} * ${z}) / SQRT(2 * PI()))`;
 
@@ -125,15 +148,15 @@ const emitters = {
   expon_dist: (_b, [x, rate, cum]) => domain(`${x} >= 0 AND ${rate} > 0`, `CASE WHEN ${cum} <> 0 THEN 1 - EXP(-${rate} * ${x}) ELSE ${rate} * EXP(-${rate} * ${x}) END`),
   poisson_dist: (b, [x, mean, cum]) => {
     const [k] = b.cols([`ROUND(${x}, 0)`], 'pk');
-    const gp = gammaP(b, `(${k} + 1)`, mean);
+    const gq = gammaTail(b, `(${k} + 1)`, mean, true);
     const lgk = lg(b, `GREATEST(${k} + 1, 1)`);
     return domain(`${x} >= 0 AND ${mean} >= 0`, `CASE WHEN ${mean} = 0 THEN CASE WHEN ${cum} <> 0 OR ${k} = 0 THEN 1e0 ELSE 0e0 END
-      WHEN ${cum} <> 0 THEN 1 - ${gp} ELSE EXP(${k} * LOG(GREATEST(${mean}, 1e-300)) - ${mean} - ${lgk}) END`);
+      WHEN ${cum} <> 0 THEN ${gq} ELSE EXP(${k} * LOG(GREATEST(${mean}, 1e-300)) - ${mean} - ${lgk}) END`);
   },
   beta_dist: (b, [v, a, bb, cum, lo = '0e0', hi = '1e0']) => {
     const [span, x, sa, sb] = b.cols([`NULLIF(${hi} - ${lo}, 0)`, `(${v} - ${lo}) / NULLIF(${hi} - ${lo}, 0)`, `GREATEST(${a}, 1e-15)`, `GREATEST(${bb}, 1e-15)`], 'bd');
-    const c = betaCDF(b, a, bb, x);
     const [lgC] = b.cols([`(${lgamma(`(${sa} + ${sb})`)} - (${lgamma(sa)}) - (${lgamma(sb)}))`], 'blgc');
+    const c = betaCDF(b, sa, sb, x, lgC);
     return domain(`${a} > 0 AND ${bb} > 0 AND ${hi} > ${lo} AND ${v} BETWEEN ${lo} AND ${hi}`,
       `CASE WHEN ${cum} <> 0 THEN ${c}
         WHEN ${x} = 0 THEN CASE WHEN ${a} = 1 THEN ${bb} / ${span} WHEN ${a} > 1 THEN 0e0 ELSE ${NAN} END
@@ -149,31 +172,37 @@ const emitters = {
 emitters.norm_s_dist = (b, [x, cum]) => emitters.norm_dist(b, [x, '0e0', '1e0', cum]);
 emitters.norm_s_inv = (b, [p]) => emitters.norm_inv(b, [p, '0e0', '1e0']);
 
-const tTails = (b, x, df) => betaCDF(b, `(${df} / 2)`, '0.5e0', `(${df} / (${df} + ${x} * ${x}))`);
-const tCDF = (b, x, df, rt = false) => {
+const tTails = (b, x, df, lgC = null) => betaCDF(b, `(${df} / 2)`, '0.5e0', `(${df} / (${df} + ${x} * ${x}))`, lgC);
+const tCDF = (b, x, df, rt = false, lgC = null) => {
   const cmp = `${x} ${rt ? '>=' : '<'} 0`;
-  return `(CASE WHEN ${cmp} THEN 0e0 ELSE 1e0 END + CASE WHEN ${cmp} THEN 0.5e0 ELSE -0.5e0 END * ${tTails(b, x, df)})`;
+  return `(CASE WHEN ${cmp} THEN 0e0 ELSE 1e0 END + CASE WHEN ${cmp} THEN 0.5e0 ELSE -0.5e0 END * ${tTails(b, x, df, lgC)})`;
 };
 const tPDFMaker = (b, df) => {
-  const [lgDiff] = b.cols([`(${lgamma(`((${df} + 1) / 2)`)}) - (${lgamma(`(${df} / 2)`)}) - 0.5 * LOG(${df} * PI())`], 'tlg');
-  return x => `EXP(${lgDiff} - ((${df} + 1) / 2) * LOG(1 + ${x} * ${x} / ${df}))`;
+  // lgC = lgamma((df + 1)/2) - lgamma(df/2) - lgamma(0.5); lgamma(0.5) = 0.5 * LOG(PI()).
+  const [lgC, lgDiff] = b.cols([
+    `(${lgamma(`((${df} + 1) / 2)`)}) - (${lgamma(`(${df} / 2)`)}) - 0.5 * LOG(PI())`,
+    `(${lgamma(`((${df} + 1) / 2)`)}) - (${lgamma(`(${df} / 2)`)}) - 0.5 * LOG(${df} * PI())`,
+  ], 'tlg');
+  return { lgC, pdf: x => `EXP(${lgDiff} - ((${df} + 1) / 2) * LOG(1 + ${x} * ${x} / ${df}))` };
 };
 for (const name of ['t_dist', 't_dist_rt', 't_dist_2t']) {
   emitters[name] = (b, [x, degrees, cum]) => {
     const [df, sdf] = b.cols([`ROUND(${degrees}, 0)`, `GREATEST(ROUND(${degrees}, 0), 1)`], 'tdf');
-    if (name === 't_dist_2t') return domain(`${df} >= 1 AND ${x} >= 0`, tTails(b, x, sdf));
-    const rt = name === 't_dist_rt', cdf = tCDF(b, x, sdf, rt), pdf = tPDFMaker(b, sdf)(x);
-    return domain(`${df} >= 1`, rt ? cdf : `CASE WHEN ${cum} <> 0 THEN ${cdf} ELSE ${pdf} END`);
+    const { lgC, pdf } = tPDFMaker(b, sdf);
+    if (name === 't_dist_2t') return domain(`${df} >= 1 AND ${x} >= 0`, tTails(b, x, sdf, lgC));
+    const rt = name === 't_dist_rt', cdf = tCDF(b, x, sdf, rt, lgC);
+    return domain(`${df} >= 1`, rt ? cdf : `CASE WHEN ${cum} <> 0 THEN ${cdf} ELSE ${pdf(x)} END`);
   };
 }
 for (const name of ['chisq_dist', 'chisq_dist_rt']) {
   emitters[name] = (b, [x, degrees, cum]) => {
     const [df, a] = b.cols([`ROUND(${degrees}, 0)`, `GREATEST(ROUND(${degrees}, 0), 1) / 2`], 'cdf');
-    const lower = gammaP(b, a, `(${x} / 2)`);
+    const rt = name === 'chisq_dist_rt';
     const lga = lg(b, a);
+    const cdf = gammaTail(b, a, `(${x} / 2)`, rt, lga);
     const pdf = `CASE WHEN ${x} = 0 THEN CASE WHEN ${df} = 2 THEN 0.5e0 WHEN ${df} > 2 THEN 0e0 ELSE ${NAN} END
       ELSE 0.5 * EXP((${a} - 1) * LOG(GREATEST(${x} / 2, 1e-300)) - ${x} / 2 - ${lga}) END`;
-    return domain(`${df} BETWEEN 1 AND 1e10 AND ${x} >= 0`, name === 'chisq_dist_rt' ? `(1 - ${lower})` : `CASE WHEN ${cum} <> 0 THEN ${lower} ELSE ${pdf} END`);
+    return domain(`${df} BETWEEN 1 AND 1e10 AND ${x} >= 0`, rt ? cdf : `CASE WHEN ${cum} <> 0 THEN ${cdf} ELSE ${pdf} END`);
   };
 }
 
@@ -200,8 +229,8 @@ function tInv(b, p, df) {
   const z = normalInv(b, vp);
   const t0 = `(${z} + (POWER(${z}, 3) + ${z}) / (4 * ${df}) + (5 * POWER(${z}, 5) + 16 * POWER(${z}, 3) + 3 * ${z}) / (96 * POWER(${df}, 2))
     + (3 * POWER(${z}, 7) + 19 * POWER(${z}, 5) + 17 * POWER(${z}, 3) - 15 * ${z}) / (384 * POWER(${df}, 3)))`;
-  const pdf = tPDFMaker(b, df);
-  const res = newton(b, t0, vp, x => tCDF(b, x, df), pdf);
+  const { lgC, pdf } = tPDFMaker(b, df);
+  const res = newton(b, t0, vp, x => tCDF(b, x, df, false, lgC), pdf);
   return `CASE WHEN ${p} = 0.5 THEN 0e0 WHEN ${df} = 1 THEN TAN(PI() * (${vp} - 0.5)) WHEN ${df} = 2 THEN (2 * ${vp} - 1) / SQRT(2 * ${vp} * (1 - ${vp})) ELSE ${res} END`;
 }
 
@@ -210,7 +239,7 @@ function chisqInv(b, p, k) {
   const z = normalInv(b, vp);
   const x0 = `(${k} * POWER(GREATEST(1 - 2 / (9 * ${k}) + ${z} * SQRT(2 / (9 * ${k})), 0.05), 3))`;
   const [lga] = b.cols([lgamma(a)], 'clga');
-  return newton(b, x0, vp, x => gammaP(b, a, `(${x} / 2)`), x => `(0.5 * EXP((${a} - 1) * LOG(GREATEST(${x} / 2, 1e-300)) - ${x} / 2 - ${lga}))`, 'log');
+  return newton(b, x0, vp, x => gammaP(b, a, `(${x} / 2)`, lga), x => `(0.5 * EXP((${a} - 1) * LOG(GREATEST(${x} / 2, 1e-300)) - ${x} / 2 - ${lga}))`, 'log');
 }
 
 function betaInv(b, p, a, bb) {
@@ -230,7 +259,7 @@ function betaInv(b, p, a, bb) {
   const small = `CASE WHEN ${vp} < ${mt} / (${mt} + ${mu}) THEN POWER(GREATEST(${sa} * (${mt} + ${mu}) * ${vp}, 1e-300), 1 / ${sa}) ELSE 1 - POWER(GREATEST(${sb} * (${mt} + ${mu}) * (1 - ${vp}), 1e-300), 1 / ${sb}) END`;
   const [x0] = b.once([`LEAST(GREATEST(CASE WHEN ${sa} >= 1 AND ${sb} >= 1 THEN ${big} ELSE ${small} END, 1e-300), 1 - 1e-16)`], 'bx0');
   const pdf = x => `EXP((${sa} - 1) * LOG(GREATEST(${x}, 1e-300)) + (${sb} - 1) * LOG(GREATEST(1 - ${x}, 1e-300)) + ${lgC})`;
-  return newton(b, x0, vp, x => betaCDF(b, sa, sb, x), pdf, 'logit');
+  return newton(b, x0, vp, x => betaCDF(b, sa, sb, x, lgC), pdf, 'logit');
 }
 
 Object.assign(emitters, {

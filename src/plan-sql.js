@@ -367,10 +367,10 @@ export class PlanSql {
                 const argsSql = rawArgs.map(a => this.scalar(a, EMPTY));
                 const exprSql = this.d.liftExpr?.(call.name, argsSql, rawArgs);
                 if (exprSql != null) {
-                  const cap = call.name === 'parse_number' ? 4 : 1;
+                  const cap = 4;
                   let bucket = grouped.at(-1);
-                  if (!bucket || bucket.cap !== cap || bucket.items.length >= cap) {
-                    bucket = { name: this.alias('fn'), alias: this.alias('x'), cap, items: [] };
+                  if (!bucket || bucket.items.length >= cap) {
+                    bucket = { name: this.alias('fn'), alias: this.alias('x'), items: [] };
                     grouped.push(bucket);
                   }
                   const col = `_v${bucket.items.length}`;
@@ -440,11 +440,12 @@ export class PlanSql {
         const folded = r.keys.map(k => !!this.d.foldText && k.expr.t === 'string' && !unfoldedExpr(k.expr, r.src));
         // An argument that holds a subquery (a value bound once, FIXED's on T-SQL), where the
         // engine's aggregates take none: a column of the rows below, which the aggregate reads.
-        const below = [];
+        const keyBelow = [], below = [];
         // (A text's sort key of the rows' own columns, compared in an argument (RANKX's count of
-        // the texts before a row's): a column below, each row's computed once, not at each pair.)
+        // the texts before a row's): a column below, each row's computed once, not at each pair.
+        // Kept in an inner layer when `below` also lifts an aggregate argument reading that key.)
         const local = new Set(r.src.cols), saved = this.keyLift, alias = p => this.alias(p);
-        this.keyLift = this.d.textSortKey ? { local, seen: new Map(), lift(k) { if (!this.seen.has(k)) { const c = alias('x'); below.push(`${k} AS ${c}`); this.seen.set(k, c); } return this.seen.get(k); } } : null;
+        this.keyLift = this.d.textSortKey ? { local, seen: new Map(), lift(k) { if (!this.seen.has(k)) { const c = alias('x'); keyBelow.push(`${k} AS ${c}`); this.seen.set(k, c); } return this.seen.get(k); } } : null;
         const args = r.aggs.map(a => {
           const x = a.arg ? this.scalar(a.arg, EMPTY) : null;
           // An argument the dialect reads more than once (DuckDB's sum of doubles, tested for -0s),
@@ -463,7 +464,9 @@ export class PlanSql {
         if (o) below.push(`${this.d.rowNumber ? this.d.rowNumber() : 'row_number() OVER ()'} AS ${o}`);
         const lift = x => { const c = this.alias('x'); below.push(`${x} AS ${c}`); return c; };
         const sel = [...keys.map((k, i) => `${folded[i] ? this.d.firstOf(k, o) : k} AS ${cn(r.keys[i].col)}`), ...r.aggs.map((a, i) => `${this.aggSql(a, args[i], lift)} AS ${cn(a.col)}`)];
-        const src = below.length ? `(SELECT *, ${below.join(', ')} FROM ${read(r.src)}) AS ${this.alias('s')}` : read(r.src);
+        let src = read(r.src);
+        if (keyBelow.length) src = `(SELECT *, ${keyBelow.join(', ')} FROM ${src}) AS ${this.alias('s')}`;
+        if (below.length) src = `(SELECT *, ${below.join(', ')} FROM ${src}) AS ${this.alias('s')}`;
         const by = keys.map((k, i) => (folded[i] ? this.d.foldText(k) : k));
         return `SELECT ${sel.join(', ')} FROM ${src}${keys.length ? ` GROUP BY ${by.join(', ')}` : ''}`;
       }

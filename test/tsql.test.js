@@ -41,7 +41,22 @@ test('every conformance query is T-SQL with nothing Fabric lacks, or refused by 
       throw new Error(`${q.model}/${q.family}/${q.id}: ${e.message}`);
     }
     compiled++;
-    for (const [re, what] of LACKS) assert.doesNotMatch(code(sql), re, `${q.model}/${q.family}/${q.id} writes ${what}:\n${sql}`);
+    const clean = code(sql);
+    for (const [re, what] of LACKS) assert.doesNotMatch(clean, re, `${q.model}/${q.family}/${q.id} writes ${what}:\n${sql}`);
+    // No (SELECT *, ... AS xN, ... FROM ...) layer may reference a sibling alias xN defined in the same SELECT list.
+    for (let pos = 0; (pos = clean.indexOf('(SELECT *, ', pos)) >= 0; pos += 11) {
+      let depth = 0, i = pos + 11;
+      for (; i < clean.length; i++) {
+        const ch = clean[i];
+        if (ch === '(') depth++;
+        else if (ch === ')') { if (depth === 0) break; depth--; }
+        else if (depth === 0 && clean.startsWith(' FROM ', i)) break;
+      }
+      const list = clean.slice(pos + 11, i);
+      for (const m of list.matchAll(/\bAS (x\d+)\b/g)) {
+        assert.equal((list.match(new RegExp(`\\b${m[1]}\\b`, 'g')) ?? []).length, 1, `${q.model}/${q.family}/${q.id} references sibling alias ${m[1]} in same SELECT`);
+      }
+    }
   }
   assert.ok(compiled > 1000, `${compiled} compiled`);
 });

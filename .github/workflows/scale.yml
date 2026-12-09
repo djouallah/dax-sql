@@ -153,18 +153,30 @@ jobs:
         if: matrix.engine != 'duckdb' && matrix.engine != 'hand'
         with:
           python-version: "3.12"
-      # Polars main, the wheels polars.yml last built (the suite's Polars): main's fixes, which no
-      # release has yet.
+      # Polars main, the wheels polars.yml cached (or uploaded as an artifact): main's fixes, which
+      # no release has yet.
+      - name: The Polars commit
+        id: polars_ref
+        if: matrix.engine == 'polars'
+        run: echo "sha=$(tr -d '[:space:]' < conformance/engines/dax-sql-polars/polars.ref)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        id: polars_wheels
+        if: matrix.engine == 'polars'
+        with:
+          path: wheels
+          key: polars-wheels-${{ steps.polars_ref.outputs.sha }}
       - name: Polars main
         if: matrix.engine == 'polars'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for run in $(gh run list -R "$GITHUB_REPOSITORY" -w polars.yml -L 20 --json databaseId -q '.[].databaseId'); do
-            gh run download "$run" -R "$GITHUB_REPOSITORY" -n polars-wheels -D wheels 2>/dev/null && break
-          done
+          if [ "${{ steps.polars_wheels.outputs.cache-hit }}" != "true" ]; then
+            for run in $(gh run list -R "$GITHUB_REPOSITORY" -w polars.yml -L 30 --json databaseId -q '.[].databaseId'); do
+              gh run download "$run" -R "$GITHUB_REPOSITORY" -n polars-wheels -D wheels 2>/dev/null && break
+            done
+          fi
           pip install -q --no-deps wheels/*.whl
-          python -c "import polars as pl; print('Polars', pl.__version__, 'main, wheels of run', '$run')" | tee -a "$GITHUB_STEP_SUMMARY"
+          python -c "import polars as pl; print('Polars', pl.__version__, 'main, commit', '${{ steps.polars_ref.outputs.sha }}')" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: Swatinem/rust-cache@v2
         if: matrix.engine == 'datafusion'
         with:

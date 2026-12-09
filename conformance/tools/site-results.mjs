@@ -13,10 +13,10 @@ const read = p => (existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : null);
 // One for each engine, its version the one CI runs (none for a service), with the query plan it is given (DuckDB unnests the correlated plan
 // itself; the others are given it unnested, src/passes/unnest.js).
 const ENGINES = [
-  { engine: 'DuckDB', path: 'correlated', pathDetail: 'Correlated plan (LATERAL / subqueries); DuckDB unnests it itself', version: '2.0.1', artifact: 'plan-report', report: 'plan-correlated.json', times: 'duckdb-correlated-times.json' },
-  { engine: 'Fabric DWH', path: 'unnested + temp tables', pathDetail: 'Unnested by the compiler; multi-read CTEs materialized into temp tables', version: '', artifact: 'tsql-report', report: 'tsql.json', times: 'tsql-times.json' },
-  { engine: 'Polars', path: 'unnested + CTEs', pathDetail: 'Unnested by the compiler; each relation a SELECT reads is a CTE', version: 'main', artifact: 'polars-report', report: 'polars.json', times: 'polars-times.json' },
-  { engine: 'DataFusion', path: 'unnested + CTEs', pathDetail: 'Unnested by the compiler; each relation a SELECT reads is a CTE', version: 'main', artifact: 'datafusion-report', report: 'datafusion.json', times: 'times.json' },
+  { engine: 'DuckDB', path: 'correlated', pathDetail: 'Correlated plan (LATERAL / subqueries); DuckDB unnests it itself', version: '2.0.1', artifact: 'plan-report', report: 'plan-correlated.json', scaleArtifact: 'scale-report-duckdb', scaleReport: 'duckdb.json' },
+  { engine: 'Fabric DWH', path: 'unnested + temp tables', pathDetail: 'Unnested by the compiler; multi-read CTEs materialized into temp tables', version: '', artifact: 'tsql-report', report: 'tsql.json' },
+  { engine: 'Polars', path: 'unnested + CTEs', pathDetail: 'Unnested by the compiler; each relation a SELECT reads is a CTE', version: 'main', artifact: 'polars-report', report: 'polars.json', scaleArtifact: 'scale-report-polars', scaleReport: 'polars.json' },
+  { engine: 'DataFusion', path: 'unnested + CTEs', pathDetail: 'Unnested by the compiler; each relation a SELECT reads is a CTE', version: 'main', artifact: 'datafusion-report', report: 'datafusion.json', scaleArtifact: 'scale-report-datafusion', scaleReport: 'datafusion.json' },
 ];
 
 // A query the engine did not answer in time: the adapters' errors that start with "timeout" (T-SQL's
@@ -27,12 +27,15 @@ const rows = [];
 for (const e of ENGINES) {
   const r = read(join(dir, e.artifact, e.report));
   if (!r) continue;
-  const tm = read(join(dir, e.artifact, e.times));
-  const ms = Array.isArray(tm) ? tm.map(x => x.ms).filter(v => typeof v === 'number').sort((a, b) => a - b) : [];
+  const sc = e.scaleArtifact ? read(join(dir, e.scaleArtifact, e.scaleReport)) : null;
+  const answered = Array.isArray(sc)
+    ? sc.filter(x => typeof x.ms === 'number' && !x.error && !x.compileError && !x.daxError && (!x.outcome || x.outcome === 'same' || x.outcome === 'differs'))
+    : [];
+  const ms = answered.map(x => x.ms).sort((a, b) => a - b);
   const p90Ms = pctOf(ms, 0.9), p99Ms = pctOf(ms, 0.99);
   let maxSqlBytes = null, maxSqlId = null;
-  if (Array.isArray(tm)) {
-    for (const x of tm) {
+  if (Array.isArray(sc)) {
+    for (const x of sc) {
       if (typeof x.bytes === 'number' && (maxSqlBytes == null || x.bytes > maxSqlBytes)) {
         maxSqlBytes = x.bytes;
         maxSqlId = x.id ?? null;

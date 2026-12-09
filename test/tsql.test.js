@@ -170,8 +170,7 @@ test('T-SQL: statistical series, XIRR, and VALUE avoid window spools, 36-step bi
   const stat = compileAs('tpcds', query('stress-statistical-distributions', 'tpcds').dax);
   assert.doesNotMatch(code(stat), /\bSUM\s*\([^)]*\)\s*OVER\b/i);
   assert.doesNotMatch(code(stat), /\bGENERATE_SERIES\b/i);
-  assert.match(stat, /INTO #w\d+_/);
-  assert.match(stat, /GROUP BY _rid\d+/);
+  assert.match(stat, /INTO #fn\d+_/);
   const fin = compileAs('tpcds', query('stress-financial-bonds-and-xirr', 'tpcds').dax);
   assert.doesNotMatch(code(fin), /\bSUM\s*\([^)]*\)\s*OVER\b/i);
   assert.match(fin, /INTO #w\d+_/);

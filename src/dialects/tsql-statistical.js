@@ -19,25 +19,33 @@ const lgamma = x => {
 class StageBuilder {
   constructor(args) {
     this.stages = [];
+    this.cur = [];
     this.n = 0;
+    this.b = 0;
     this.args = this.once(args.map(fl), 'a');
-  }
-  stage(selectSql) {
-    this.stages.push(selectSql);
   }
   cols(exprs, p = 'c') {
     const names = exprs.map(() => `st_${p}${++this.n}`);
-    this.stage(exprs.map((e, i) => `${fl(e)} AS ${names[i]}`).join(', '));
+    this.cur.push(exprs.map((e, i) => `${fl(e)} AS ${names[i]}`).join(', '));
     return names;
   }
+  flushCols() {
+    if (!this.cur.length) return;
+    let sub = `(SELECT ${this.cur[0]}) AS st_b${++this.b}`;
+    for (let i = 1; i < this.cur.length; i++) sub = `(SELECT *, ${this.cur[i]} FROM ${sub}) AS st_b${++this.b}`;
+    this.stages.push(`* FROM ${sub}`);
+    this.cur = [];
+  }
   once(exprs, p = 'o') {
+    this.flushCols();
     const names = exprs.map(() => `st_${p}${++this.n}`);
     const json = `CONCAT('[[', ${exprs.map(e => `COALESCE(CONVERT(VARCHAR(40), ${fl(e)}, 3), 'null')`).join(", ',', ")}, ']]')`;
     const cols = names.map((nm, i) => `${nm} FLOAT '$[${i}]'`).join(', ');
-    this.stage(`* FROM OPENJSON(${json}) WITH (${cols})`);
+    this.stages.push(`* FROM OPENJSON(${json}) WITH (${cols})`);
     return names;
   }
   finish(body) {
+    this.flushCols();
     let from = `(SELECT ${this.stages[0]}) AS st_s0`;
     for (let i = 1; i < this.stages.length; i++) from += ` CROSS APPLY (SELECT ${this.stages[i]}) AS st_s${i}`;
     return `(SELECT ${body} FROM ${from})`;
@@ -302,62 +310,5 @@ export function statisticalSQL(_d, name, args) {
   const emit = Object.hasOwn(emitters, name.slice(4)) && emitters[name.slice(4)];
   if (!emit) return null;
   const b = new StageBuilder(args);
-  return b.finish(emit(b, b.args));
-}
-
-class LiftStageBuilder {
-  constructor(args, src, rid, alias, addCte) {
-    this.src = src;
-    this.rid = rid;
-    this.alias = alias;
-    this.addCte = addCte;
-    this.steps = [];
-    this.n = 0;
-    const raw = this.cols(args, 'in');
-    this.args = this.once(raw, 'a');
-  }
-  cols(exprs, p = 'c') {
-    const defs = exprs.map(e => [fl(e), `st_${p}${++this.n}`]);
-    this.steps.push({ kind: 'proj', defs });
-    return defs.map(d => d[1]);
-  }
-  once(exprs, p = 'o') {
-    const defs = exprs.map(e => [fl(e), `st_${p}${++this.n}`]);
-    this.steps.push({ kind: 'agg', defs });
-    return defs.map(d => d[1]);
-  }
-  finish(body) {
-    const stRefs = s => [...new Set(s.match(/\bst_[a-z]+\d+\b/g) ?? [])];
-    const needed = new Set(stRefs(body));
-    const plans = Array(this.steps.length);
-    for (let i = this.steps.length - 1; i >= 0; i--) {
-      const st = this.steps[i];
-      const defs = st.defs.filter(([, nm]) => needed.has(nm));
-      for (const [, nm] of defs) needed.delete(nm);
-      const carry = [...needed];
-      for (const [e] of defs) for (const r of stRefs(e)) needed.add(r);
-      plans[i] = { kind: st.kind, carry, defs };
-    }
-    let prev = this.src;
-    for (const p of plans) {
-      if (!p.defs.length && p.kind === 'proj') continue;
-      const next = this.alias('st');
-      const items = p.kind === 'agg'
-        ? [...p.carry.map(c => `MAX(${c}) AS ${c}`), ...p.defs.map(([e, nm]) => `MAX(${e}) AS ${nm}`)]
-        : [...p.carry, ...p.defs.map(([e, nm]) => `${e} AS ${nm}`)];
-      const grp = p.kind === 'agg' ? ` GROUP BY ${this.rid}` : '';
-      this.addCte({ name: next, sql: `SELECT ${[this.rid, ...items].join(', ')} FROM ${prev}${grp}` });
-      prev = next;
-    }
-    const res = this.alias('st');
-    this.addCte({ name: res, sql: `SELECT ${this.rid}, MAX(CAST(${body} AS FLOAT)) AS val FROM ${prev} GROUP BY ${this.rid}` });
-    return { cte: res, col: 'val', recursive: false };
-  }
-}
-
-export function liftStatistical(name, args, src, rid, alias, addCte) {
-  const emit = Object.hasOwn(emitters, name.slice(4)) && emitters[name.slice(4)];
-  if (!emit) throw new Error(`tsql-statistical: unknown lifted function ${name}`);
-  const b = new LiftStageBuilder(args, src, rid, alias, addCte);
   return b.finish(emit(b, b.args));
 }

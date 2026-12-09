@@ -360,16 +360,28 @@ export class PlanSql {
             this.ctes.push({ name: sName, sql: `SELECT *, ${rn} AS ${rid} FROM ${read(r.src)}` });
             const prev = this.liftedCalls;
             this.liftedCalls = new Map(prev);
-            const joins = [];
+            const joins = [], grouped = [];
+            const gName = this.alias('fn'), gAlias = this.alias('x');
             try {
               for (const call of calls) {
                 const rawArgs = call.op === 'defined' ? call.a.slice(0, call.argc ?? call.a.length - 1) : call.a;
                 const argsSql = rawArgs.map(a => this.scalar(a, EMPTY));
+                const exprSql = this.d.liftExpr?.(call.name, argsSql, rawArgs);
+                if (exprSql != null) {
+                  const col = `_v${grouped.length}`;
+                  grouped.push(`${exprSql} AS ${col}`);
+                  this.liftedCalls.set(call, `${gAlias}.${col}`);
+                  continue;
+                }
                 const { cte, col, recursive } = this.d.liftCall(call.name, argsSql, sName, rid, p => this.alias(p), e => this.ctes.push(e), rawArgs);
                 if (recursive) this.recursive = true;
                 const jAlias = this.alias('x');
                 joins.push(` LEFT JOIN ${cte} AS ${jAlias} ON ${sAlias}.${rid} = ${jAlias}.${rid}`);
                 this.liftedCalls.set(call, `${jAlias}.${col}`);
+              }
+              if (grouped.length) {
+                this.ctes.push({ name: gName, sql: `SELECT ${rid}, ${grouped.join(', ')} FROM ${sName}`, temp: true });
+                joins.unshift(` LEFT JOIN ${gName} AS ${gAlias} ON ${sAlias}.${rid} = ${gAlias}.${rid}`);
               }
               const items = r.items.map(i => `${this.val(i.expr, i.col)} AS ${cn(i.col)}`);
               return `SELECT ${items.length ? items.join(', ') : `1 AS ${this.alias('_e')}`} FROM ${sName} AS ${sAlias}${joins.join('')}`;

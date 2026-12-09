@@ -59,7 +59,7 @@ const C = [-7.784894002430293e-03, -3.223964580411365e-01, -2.400758277161838e+0
 const D = [7.784695709041462e-03, 3.224671290700398e-01, 2.445134137142996e+00, 3.754408661907416e+00];
 const horner = (cs, x) => cs.slice(1).reduce((acc, c) => `(${acc} * ${x} + ${c})`, String(cs[0]));
 function acklam(d, p) {
-  return d.bind([p], p => d.bind([`SQRT(-2 * LOG(CASE WHEN ${p} < 0.5 THEN ${p} ELSE 1 - ${p} END))`, `(${p} - 0.5)`], (q, c) => d.bind([`${c} * ${c}`], r => {
+  return d.bind([`LEAST(GREATEST(${p}, 1e-300), 1 - 1e-16)`], p => d.bind([`SQRT(-2 * LOG(CASE WHEN ${p} < 0.5 THEN ${p} ELSE 1 - ${p} END))`, `(${p} - 0.5)`], (q, c) => d.bind([`${c} * ${c}`], r => {
     const tail = `${horner(C, q)} / (${horner(D, q)} * ${q} + 1)`;
     return `CASE WHEN ${p} < 0.02425 THEN ${tail} WHEN ${p} > 0.97575 THEN -(${tail})
       ELSE ${horner(A, r)} * ${c} / (${horner(B, r)} * ${r} + 1) END`;
@@ -67,8 +67,8 @@ function acklam(d, p) {
 }
 // Newton's steps on the CDF from Acklam's value: two take it to a double's precision.
 function normalInv(d, p) {
-  const step = x => d.bind([x], x => `(${x} - (${phi(d, x)} - ${p}) / ${pdfNormal(x)})`);
-  return d.bind([p], p => `CASE WHEN ${p} = 0.5 THEN 0e0 ELSE ${step(step(acklam(d, p)))} END`);
+  const step = (x, vp) => d.bind([x], x => `(${x} - (${phi(d, x)} - ${vp}) / NULLIF(${pdfNormal(x)}, 0))`);
+  return d.bind([`LEAST(GREATEST(${p}, 1e-300), 1 - 1e-16)`], p => `CASE WHEN ${p} = 0.5 THEN 0e0 ELSE ${step(step(acklam(d, p), p), p)} END`);
 }
 
 const domain = (test, expr) => `CASE WHEN ${test} THEN ${expr} ELSE ${NAN} END`;
@@ -86,7 +86,7 @@ const emitters = {
     WHEN ${x} = 1 THEN CASE WHEN ${b} = 1 THEN ${a} / (${hi} - ${lo}) WHEN ${b} > 1 THEN 0e0 ELSE ${NAN} END
     ELSE EXP((${a} - 1) * LOG(${x}) + (${b} - 1) * LOG(1 - ${x}) + ${lg(d, `${a} + ${b}`)} - ${lg(d, a)} - ${lg(d, b)}) / (${hi} - ${lo}) END`)),
   confidence_norm: (d, [alpha, sd, n]) => domain(`${alpha} > 0 AND ${alpha} < 1 AND ${sd} > 0 AND ROUND(${n}, 0) >= 1`,
-    `(${normalInv(d, `(1 - ${alpha} / 2)`)} * ${sd} / SQRT(ROUND(${n}, 0)))`),
+    `(${normalInv(d, `(1 - ${alpha} / 2)`)} * ${sd} / SQRT(GREATEST(ROUND(${n}, 0), 1)))`),
 };
 emitters.norm_s_dist = (d, [x, cum]) => emitters.norm_dist(d, [x, '0e0', '1e0', cum]);
 emitters.norm_s_inv = (d, [p]) => emitters.norm_inv(d, [p, '0e0', '1e0']);
@@ -144,30 +144,30 @@ const chisqInv = (d, p, k) => d.bind([z0(d, p)], z => {
   return newton(d, x0, p, x => gammaP(d, a, `(${x} / 2)`), x => `0.5 * EXP((${a} - 1) * LOG(${x} / 2) - ${x} / 2 - ${lg(d, a)})`, 'log');
 });
 // The beta quantile of p on 0 to 1: Numerical Recipes' start (invbetai), in the logit of x.
-const betaInv = (d, p, a, b) => {
+const betaInv = (d, p, a, b) => d.bind([`LEAST(GREATEST(${p}, 1e-300), 1 - 1e-16)`, `GREATEST(${a}, 1e-15)`, `GREATEST(${b}, 1e-15)`], (p, a, b) => {
   const big = d.bind([`SQRT(-2 * LOG(CASE WHEN ${p} < 0.5 THEN ${p} ELSE 1 - ${p} END))`], t =>
     d.bind([`CASE WHEN ${p} < 0.5 THEN -1 ELSE 1 END * ((2.30753 + ${t} * 0.27061) / (1 + ${t} * (0.99229 + ${t} * 0.04481)) - ${t})`], z =>
-      d.bind([`(${z} * ${z} - 3) / 6`, `2 / (1 / (2 * ${a} - 1) + 1 / (2 * ${b} - 1))`], (al, h) =>
-        `(${a} / (${a} + ${b} * EXP(2 * (${z} * SQRT(${al} + ${h}) / ${h} - (1 / (2 * ${b} - 1) - 1 / (2 * ${a} - 1)) * (${al} + 5e0 / 6 - 2 / (3 * ${h}))))))`)));
+      d.bind([`(${z} * ${z} - 3) / 6`, `2 / (1 / GREATEST(2 * ${a} - 1, 1e-15) + 1 / GREATEST(2 * ${b} - 1, 1e-15))`], (al, h) =>
+        `(${a} / (${a} + ${b} * EXP(2 * (${z} * SQRT(GREATEST(${al} + ${h}, 0)) / ${h} - (1 / GREATEST(2 * ${b} - 1, 1e-15) - 1 / GREATEST(2 * ${a} - 1, 1e-15)) * (${al} + 5e0 / 6 - 2 / (3 * ${h}))))))`)));
   const small = d.bind([`EXP(${a} * LOG(${a} / (${a} + ${b}))) / ${a}`, `EXP(${b} * LOG(${b} / (${a} + ${b}))) / ${b}`], (t, u) =>
-    `CASE WHEN ${p} < ${t} / (${t} + ${u}) THEN POWER(${a} * (${t} + ${u}) * ${p}, 1 / ${a}) ELSE 1 - POWER(${b} * (${t} + ${u}) * (1 - ${p}), 1 / ${b}) END`);
+    `CASE WHEN ${p} < ${t} / (${t} + ${u}) THEN POWER(GREATEST(${a} * (${t} + ${u}) * ${p}, 1e-300), 1 / ${a}) ELSE 1 - POWER(GREATEST(${b} * (${t} + ${u}) * (1 - ${p}), 1e-300), 1 / ${b}) END`);
   const x0 = `LEAST(GREATEST(CASE WHEN ${a} >= 1 AND ${b} >= 1 THEN ${big} ELSE ${small} END, 1e-300), 1 - 1e-16)`;
   const pdf = x => `EXP((${a} - 1) * LOG(${x}) + (${b} - 1) * LOG(1 - ${x}) + ${lg(d, `${a} + ${b}`)} - ${lg(d, a)} - ${lg(d, b)})`;
   return newton(d, x0, p, x => betaCDF(d, a, b, x), pdf, 'logit');
-};
+});
 
 Object.assign(emitters, {
-  t_inv: (d, [p, degrees]) => d.bind([`ROUND(${degrees}, 0)`], df => domain(`${df} >= 1 AND ${p} > 0 AND ${p} < 1`, tInv(d, p, df))),
+  t_inv: (d, [p, degrees]) => d.bind([`ROUND(${degrees}, 0)`], df => domain(`${df} >= 1 AND ${p} > 0 AND ${p} < 1`, tInv(d, p, `GREATEST(${df}, 1)`))),
   t_inv_2t: (d, [p, degrees]) => d.bind([`ROUND(${degrees}, 0)`], df => domain(`${df} >= 1 AND ${p} > 0 AND ${p} <= 1`,
-    `CASE WHEN ${p} = 1 THEN 0e0 ELSE ${tInv(d, `(1 - ${p} / 2)`, df)} END`)),
+    `CASE WHEN ${p} = 1 THEN 0e0 ELSE ${tInv(d, `(1 - ${p} / 2)`, `GREATEST(${df}, 1)`)} END`)),
   chisq_inv: (d, [p, degrees]) => d.bind([`ROUND(${degrees}, 0)`], k => domain(`${k} BETWEEN 1 AND 1e10 AND ${p} >= 0 AND ${p} < 1`,
-    `CASE WHEN ${p} = 0 THEN 0e0 ELSE ${chisqInv(d, p, k)} END`)),
+    `CASE WHEN ${p} = 0 THEN 0e0 ELSE ${chisqInv(d, p, `GREATEST(${k}, 1)`)} END`)),
   chisq_inv_rt: (d, [p, degrees]) => d.bind([`ROUND(${degrees}, 0)`], k => domain(`${k} BETWEEN 1 AND 1e10 AND ${p} > 0 AND ${p} <= 1`,
-    `CASE WHEN ${p} = 1 THEN 0e0 ELSE ${chisqInv(d, `(1 - ${p})`, k)} END`)),
+    `CASE WHEN ${p} = 1 THEN 0e0 ELSE ${chisqInv(d, `(1 - ${p})`, `GREATEST(${k}, 1)`)} END`)),
   beta_inv: (d, [p, a, b, lo = '0e0', hi = '1e0']) => domain(`${p} > 0 AND ${p} <= 1 AND ${a} > 0 AND ${b} > 0 AND ${hi} > ${lo}`,
     `CASE WHEN ${p} = 1 THEN ${hi} ELSE ${lo} + (${hi} - ${lo}) * ${betaInv(d, p, a, b)} END`),
   confidence_t: (d, [alpha, sd, n]) => d.bind([`ROUND(${n}, 0)`], size => domain(`${alpha} > 0 AND ${alpha} < 1 AND ${sd} > 0 AND ${size} >= 2`,
-    `(${tInv(d, `(1 - ${alpha} / 2)`, `(${size} - 1)`)} * ${sd} / SQRT(${size}))`)),
+    `(${tInv(d, `(1 - ${alpha} / 2)`, `(GREATEST(${size}, 2) - 1)`)} * ${sd} / SQRT(GREATEST(${size}, 2)))`)),
 });
 
 // The DAX functions written here (the others are not: Compiler.writes refuses them).

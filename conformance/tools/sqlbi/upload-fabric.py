@@ -4,6 +4,7 @@ the SQL analytics endpoint metadata.
 
     WS_ID=... TSQL_DB=... python conformance/tools/sqlbi/upload-fabric.py <size> <parquet-dir>
 """
+import json
 import os
 import sys
 import time
@@ -42,10 +43,17 @@ def main():
     import lakehouse as lh_mod  # noqa: E402
 
     opts = {"bearer_token": lh_mod.token("https://storage.azure.com"), "use_fabric_endpoint": "true"}
-    version = f"sqlbi-contoso-v2-{size}-v1"
+    version = f"sqlbi-contoso-v2-{size}-v2"
     if lh_mod.stored_hash(opts, model) == version:
         print(f"{model}: up to date")
         return 0
+
+    bim = json.loads((HERE / "model.bim").read_text(encoding="utf-8"))
+    DUCK = {"int64": "BIGINT", "double": "DOUBLE", "string": "VARCHAR", "dateTime": "TIMESTAMP"}
+    cols_by_entity = {}
+    for tbl in bim["model"]["tables"]:
+        ent = tbl["partitions"][0]["source"]["entityName"].lower()
+        cols_by_entity[ent] = [(c.get("sourceColumn", c["name"]), DUCK[c["dataType"]]) for c in tbl["columns"]]
 
     con = duckdb.connect()
     con.sql("INSTALL delta; LOAD delta; INSTALL azure; LOAD azure; SET TimeZone = 'UTC'")
@@ -56,8 +64,9 @@ def main():
         p = find_table(parquet_dir, t)
         spec = f"{p.as_posix()}/*.parquet" if p.is_dir() else p.as_posix()
         name = f"{model}_{t}"
+        select_list = ", ".join(f'CAST("{c}" AS {ty}) AS "{c}"' for c, ty in cols_by_entity[t])
         lh_mod.call_dfs("DELETE", lh_mod.dfs(name, "?recursive=true"))
-        con.sql(f"""COPY (SELECT * FROM read_parquet('{spec}')) TO '{lh_mod.tables_url(name)}' (FORMAT delta, "delta.columnMapping.mode" 'name')""")
+        con.sql(f"""COPY (SELECT {select_list} FROM read_parquet('{spec}')) TO '{lh_mod.tables_url(name)}' (FORMAT delta, "delta.columnMapping.mode" 'name')""")
         written.append(f"{lh_mod.SCHEMA}.{name}")
         print(f"uploaded {lh_mod.SCHEMA}.{name}")
     write_deltalake(lh_mod.tables_url(f"{model}__data"), pa.table({"hash": [version]}), mode="overwrite", schema_mode="overwrite", storage_options=opts)

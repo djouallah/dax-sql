@@ -200,7 +200,7 @@ json.dump(out, open(sys.argv[2], "w", encoding="utf-8"))
       const ms = Math.round(performance.now() - t0);
       results.push({ id: q.id, group: q.group, ms, bytes: q.bytes, rows: r.rows.length, hash: hashRows(r.rows), outcome: 'same' });
     } catch (e) {
-      const msg = (e.message || String(e)).split('\n')[0];
+      const msg = (e.message || (e.errors ?? []).map(x => x.message).join('; ') || String(e)).split('\n')[0];
       results.push({ id: q.id, group: q.group, ms: null, bytes: q.bytes, outcome: /timeout/i.test(msg) ? 'timeout' : 'error', error: msg });
     }
   }

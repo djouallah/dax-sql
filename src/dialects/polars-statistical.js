@@ -70,6 +70,21 @@ class Builder {
     }
     return `(WITH ${ctes.join(', ')} SELECT ${expr} FROM dax_b${this.stages.length - 1})`;
   }
+  lift(expr, src, rid, alias, addCte) {
+    let prev = alias('st');
+    addCte({ name: prev, sql: `SELECT ${rid}, ${this.stages[0].items.join(', ')} FROM ${src}` });
+    for (let i = 1; i < this.stages.length; i++) {
+      const st = this.stages[i], next = alias('st');
+      if (st.sum) {
+        const carry = st.prevCols.map(c => `MAX(${c}) AS ${c}`).join(', ');
+        addCte({ name: next, sql: `SELECT ${rid}, ${carry}, SUM(${st.term}) AS ${st.name} FROM (SELECT *, UNNEST(range(CAST(0 AS BIGINT), COALESCE(CAST(${st.n} AS BIGINT), CAST(1 AS BIGINT)))) AS dax_k FROM ${prev}) AS _u GROUP BY ${rid}` });
+      } else addCte({ name: next, sql: `SELECT *, ${st.items.join(', ')} FROM ${prev}` });
+      prev = next;
+    }
+    const res = alias('st');
+    addCte({ name: res, sql: `SELECT ${rid}, ${expr} AS val FROM ${prev}` });
+    return { cte: res, col: 'val', recursive: false };
+  }
 }
 
 // Regularized lower incomplete gamma P(a, x) = e^-x x^a sum_{k=0}^n x^k / Γ(a + k + 1).
@@ -274,6 +289,19 @@ for (const name of ['chisq_dist', 'chisq_dist_rt']) {
 export const POLARS_STATISTICAL = ['NORM.DIST', 'NORM.INV', 'NORM.S.DIST', 'NORM.S.INV', 'EXPON.DIST', 'POISSON.DIST', 'BETA.DIST',
   'CONFIDENCE.NORM', 'T.DIST', 'T.DIST.RT', 'T.DIST.2T', 'CHISQ.DIST', 'CHISQ.DIST.RT', 'T.INV', 'T.INV.2T', 'CHISQ.INV', 'CHISQ.INV.RT',
   'BETA.INV', 'CONFIDENCE.T'];
+
+export const LIFT_STATISTICAL = [
+  'dax_t_inv', 'dax_t_inv_2t', 'dax_chisq_inv', 'dax_chisq_inv_rt', 'dax_beta_inv',
+  'dax_norm_inv', 'dax_norm_s_inv', 'dax_confidence_norm', 'dax_confidence_t',
+];
+
+export function liftPolarsStatistical(name, args, src, rid, alias, addCte, { df = false } = {}) {
+  const emit = Object.hasOwn(emitters, name.slice(4)) && emitters[name.slice(4)];
+  if (!emit) return null;
+  const b = new Builder(false, df);
+  const vs = args.map((a, i) => b.let(fl(a), `a${i}`));
+  return b.lift(emit(b, vs), src, rid, alias, addCte);
+}
 
 export function polarsStatisticalSQL(name, args, { df = false } = {}) {
   const emit = Object.hasOwn(emitters, name.slice(4)) && emitters[name.slice(4)];

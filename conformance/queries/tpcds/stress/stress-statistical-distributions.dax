@@ -1,0 +1,11 @@
+// note: stress test exposing statistical distribution inverse SQL workarounds (T.INV.2T, CHISQ.INV.RT, BETA.INV, NORM.S.INV)
+EVALUATE
+SUMMARIZECOLUMNS(
+    'store'[s_state],
+    "rev", [Store Revenue],
+    "t_inv", VAR p = DIVIDE(MOD(ABS(INT([Store Revenue])), 80) + 10, 100) RETURN T.INV.2T(p, 12),
+    "chisq_inv", VAR p = DIVIDE(MOD(ABS(INT([Store Revenue])), 80) + 10, 100) RETURN CHISQ.INV.RT(p, 8),
+    "beta_inv", VAR p = DIVIDE(MOD(ABS(INT([Store Revenue])), 80) + 10, 100) RETURN BETA.INV(p, 2.5, 4.5, 0, 100),
+    "norm_inv", VAR p = DIVIDE(MOD(ABS(INT([Store Revenue])), 80) + 10, 100) RETURN NORM.S.INV(p)
+)
+ORDER BY 'store'[s_state]

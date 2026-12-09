@@ -16,7 +16,7 @@
 import { ArrowDialect } from './arrow.js';
 import { generalNumber } from './arrow-format.js';
 import { POLARS_MATH, polarsMath } from './polars-math.js';
-import { POLARS_STATISTICAL, polarsStatisticalSQL } from './polars-statistical.js';
+import { POLARS_STATISTICAL, LIFT_STATISTICAL, polarsStatisticalSQL, liftPolarsStatistical } from './polars-statistical.js';
 import { textKey, textMinMax } from './text-key.js';
 import { financialSQL, INLINE_FINANCIAL, DATED_FINANCIAL, POLARS_DATES } from './duckdb-financial.js';
 
@@ -47,8 +47,10 @@ export class PolarsDialect extends ArrowDialect {
   // AMORDEGRC, XIRR), and XIRR needs array_reduce and array_position too (pola-rs/polars#31416).
   // (XNPV's cash flows as `amount|date` text, not JSON: Polars SQL parses none.)
   financialFns = FINANCIAL;
-  liftCalls = new Set(['dax_xirr']);
-  liftCall(name, [flows, rate, alt], src, rid, alias, addCte) {
+  liftCalls = new Set(['dax_xirr', ...LIFT_STATISTICAL]);
+  liftCall(name, args, src, rid, alias, addCte) {
+    if (name !== 'dax_xirr') return liftPolarsStatistical(name, args, src, rid, alias, addCte);
+    const [flows, rate, alt] = args;
     const f0 = alias('x'), f1 = alias('x'), f2 = alias('x'), fjb = alias('x'), f3 = alias('x'), bis = alias('x'), res = alias('x');
     const xf = v => `array_sum(array_transform(fl, lambda f: f.amount * pow(1.0e0 + ((${v}) - 1.0e0), -CAST(f.dt - first_dt AS DOUBLE) / 365.0e0)))`;
     const failure = alt === undefined ? "CAST('NaN' AS DOUBLE PRECISION)" : `CAST(${alt} AS DOUBLE PRECISION)`;

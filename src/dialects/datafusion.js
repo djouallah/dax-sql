@@ -11,7 +11,7 @@
 // - A sum of floating-point values as a DECIMAL's (the same at each read of its CTE); MEDIAN is median.
 import { ArrowDialect, KEEP_UPPER } from './arrow.js';
 import { POLARS_MATH, polarsMath } from './polars-math.js';
-import { POLARS_STATISTICAL, polarsStatisticalSQL } from './polars-statistical.js';
+import { POLARS_STATISTICAL, LIFT_STATISTICAL, polarsStatisticalSQL, liftPolarsStatistical } from './polars-statistical.js';
 import { textKey, textMinMax } from './text-key.js';
 import { financialSQL, INLINE_FINANCIAL, DATED_SIMPLE_FINANCIAL, DATAFUSION_DATES } from './duckdb-financial.js';
 import { datafusionFinancialSQL, DATAFUSION_EXTRA_FINANCIAL } from './datafusion-financial.js';
@@ -39,8 +39,10 @@ export class DataFusionDialect extends ArrowDialect {
   daxFns = new Set(['GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX', 'FORMAT LOCALE', 'FORMAT 37 DECIMALS', 'GCD', 'LCM', 'HASH', 'NETWORKDAYS', 'RAND', 'RANDBETWEEN', ...POLARS_MATH, ...POLARS_STATISTICAL]);
   // The financial functions of closed forms (duckdb-financial.js, inlined).
   financialFns = FINANCIAL;
-  liftCalls = new Set(['dax_xnpv', 'dax_xirr']);
-  liftCall(name, [flows, rate, alt], src, rid, alias, addCte) {
+  liftCalls = new Set(['dax_xnpv', 'dax_xirr', ...LIFT_STATISTICAL]);
+  liftCall(name, args, src, rid, alias, addCte) {
+    if (name !== 'dax_xnpv' && name !== 'dax_xirr') return liftPolarsStatistical(name, args, src, rid, alias, addCte, { df: true });
+    const [flows, rate, alt] = args;
     const f0 = alias('x'), f1 = alias('x'), res = alias('x');
     if (name === 'dax_xnpv') {
       addCte({ name: f0, sql: `SELECT ${rid}, rr, TRY_CAST(NULLIF(split_part(f, '|', 1), '') AS DOUBLE) AS amount, TRY_CAST(NULLIF(split_part(f, '|', 2), '') AS DATE) AS dt FROM (SELECT ${rid}, CAST(${rate} AS DOUBLE) AS rr, UNNEST(string_to_array(${flows}, ',')) AS f FROM ${src}) AS u` });

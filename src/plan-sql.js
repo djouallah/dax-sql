@@ -343,7 +343,7 @@ export class PlanSql {
         return `SELECT ${b.lifted ? r.cols.map(cn).join(', ') : '*'} FROM ${b.from}${b.where.length ? ` WHERE ${b.where.join(' AND ')}` : ''}`;
       }
       case 'project': {
-        if (this.d.liftCalls) {
+        if (this.d.liftCalls && !free(r).size) {
           const calls = [];
           const find = x => {
             if (!x || typeof x !== 'object') return;

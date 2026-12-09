@@ -8,6 +8,7 @@ import { formatNumber, formatDate } from './tsql-format.js';
 import { financialSQL } from './tsql-financial.js';
 import { mathSQL, NAN, over } from './tsql-math.js';
 import { statisticalSQL, STATISTICAL } from './tsql-statistical.js';
+import { LIFT_STATISTICAL, liftPolarsStatistical } from './polars-statistical.js';
 
 const UNIT_SQL = { day: 'DAY', week: 'WEEK', month: 'MONTH', quarter: 'QUARTER', year: 'YEAR', hour: 'HOUR', minute: 'MINUTE', second: 'SECOND' };
 // Text compared exactly whatever the database's collation (EXACT, FIND, SUBSTITUTE).
@@ -38,6 +39,10 @@ export class TSqlDialect extends Dialect {
   // definition, many values each read several times, is past Fabric's expression limit, which
   // merges the projections that read each once).
   nativeFns = new Set(['format_number', 'format_date', 'dax_format_number', 'dax_format_date', 'unicode', 'exact', 'general_number', 'replace_nth', 'parse_number', 'parse_datetime']);
+  liftCalls = new Set(LIFT_STATISTICAL);
+  liftCall(name, args, src, rid, alias, addCte) {
+    return liftPolarsStatistical(name, args, src, rid, alias, addCte, { tsql: true });
+  }
   // The financial functions (tsql-financial.js).
   financialFns = true;
   // DAX's functions past the common plan it writes (Compiler.writes): its dax_* functions
@@ -274,14 +279,24 @@ export class TSqlDialect extends Dialect {
   // written first (one is about a second), until it does not: a batch, its last statement the
   // query's. ctes: { name, sql, reads } in order, each read after those it reads.
   statements(ctes, body, bodyReads) {
-    const INLINE = 200000;
+    const INLINE = 200000, MAX_JOINS = 12;
+    const unquoted = sql => sql.replace(/'(?:[^']|'')*'|"(?:[^"]|"")*"/g, "''");
+    const names = new Set(ctes.map(c => c.name));
+    const scanReads = sql => [...unquoted(sql).matchAll(/\b(?:FROM|JOIN)\s+([a-z]+\d+)\b/gi)].map(m => m[1]).filter(n => names.has(n));
+    ctes = ctes.map(c => ({ ...c, reads: scanReads(c.sql) }));
+    bodyReads = scanReads(body);
+    const ownJoins = new Map(ctes.map(c => [c.name, (unquoted(c.sql).match(/\bJOIN\b/gi) ?? []).length]));
+    const bodyJoins = (unquoted(body).match(/\bJOIN\b/gi) ?? []).length;
     const byName = new Map(ctes.map(c => [c.name, c]));
     const temp = new Set();
     // Each definition's size written out (a temporary table's, its name), and the times the
     // query's statement writes it.
     const measure = () => {
-      const size = new Map();
-      for (const c of ctes) size.set(c.name, c.sql.length + c.reads.reduce((a, r) => a + (temp.has(r) ? 0 : size.get(r)), 0));
+      const size = new Map(), joins = new Map();
+      for (const c of ctes) {
+        size.set(c.name, c.sql.length + c.reads.reduce((a, r) => a + (temp.has(r) ? 0 : size.get(r)), 0));
+        joins.set(c.name, ownJoins.get(c.name) + c.reads.reduce((a, r) => a + (temp.has(r) ? 0 : joins.get(r)), 0));
+      }
       const times = new Map(ctes.map(c => [c.name, 0]));
       for (const r of bodyReads) times.set(r, times.get(r) + 1);
       for (const c of [...ctes].reverse()) {
@@ -290,13 +305,21 @@ export class TSqlDialect extends Dialect {
       }
       const total = body.length + bodyReads.reduce((a, r) => a + (temp.has(r) ? 0 : size.get(r)), 0)
         + [...temp].reduce((a, t) => a + size.get(t), 0);
-      return { size, times, total };
+      const mainJoins = bodyJoins + bodyReads.reduce((a, r) => a + (temp.has(r) ? 0 : joins.get(r)), 0);
+      return { size, joins, times, total, mainJoins };
     };
-    for (let m = measure(); m.total > INLINE;) {
+    for (const c of ctes) {
+      if (/^w\d+$/.test(c.name)) {
+        const uses = bodyReads.filter(r => r === c.name).length + ctes.reduce((a, x) => a + x.reads.filter(r => r === c.name).length, 0);
+        if (uses > 1) temp.add(c.name);
+      }
+    }
+    for (let m = measure(); m.total > INLINE || m.mainJoins > MAX_JOINS;) {
       let best = null, saves = 0;
       for (const c of ctes) {
-        const s = (m.times.get(c.name) - 1) * m.size.get(c.name);
-        if (!temp.has(c.name) && s > saves) { best = c.name; saves = s; }
+        if (temp.has(c.name) || (m.total <= INLINE && !m.joins.get(c.name))) continue;
+        const s = (m.times.get(c.name) - 1) * (m.size.get(c.name) + 5000 * m.joins.get(c.name));
+        if (s > saves) { best = c.name; saves = s; }
       }
       if (!best) break;
       temp.add(best);
@@ -312,7 +335,7 @@ export class TSqlDialect extends Dialect {
     const quoted = sql => [...sql.matchAll(/'(?:[^']|'')*'|"(?:[^"]|"")*"/g)].map(q => [q.index, q.index + q[0].length]);
     const rename = sql => {
       const qs = quoted(sql);
-      return sql.replace(/\b(FROM|JOIN) (v\d+)\b/g, (all, kw, n, at) => (temp.has(n) && !qs.some(([a, b]) => at >= a && at < b) ? `${kw} ${tbl(n)}` : all));
+      return sql.replace(/\b(FROM|JOIN) ([a-z]+\d+)\b/g, (all, kw, n, at) => (temp.has(n) && !qs.some(([a, b]) => at >= a && at < b) ? `${kw} ${tbl(n)}` : all));
     };
     const withOf = (reads, sql) => {
       const need = new Set();
@@ -408,17 +431,17 @@ export class TSqlDialect extends Dialect {
       // .NET's parser (TRY_PARSE), but a time alone the day of no date (Power BI: DATEVALUE("12:30")
       // is 1899-12-30, not today) and D.M.Y none (DATEVALUE("05.03.2024") an error). The plan's own
       // parser, a CASE over each form, past Fabric's expression services limit for a few in a row.
-      case 'parse_number': return this.bind([`TRIM(${x})`], t => this.bind([`REPLACE(REPLACE(${t}, ',', ''), '$', '')`], s => {
+      case 'parse_number': {
+        const t = `TRIM(${x})`, s = `REPLACE(REPLACE(${t}, ',', ''), '$', '')`;
         const neg = `(LEFT(${s}, 1) = '(' AND RIGHT(${s}, 1) = ')')`;
-        return this.bind([`CASE WHEN ${neg} THEN SUBSTRING(${s}, 2, GREATEST(LEN(${s}) - 2, 0)) ELSE ${s} END`], inner => {
-          const d = `COALESCE(TRY_CONVERT(DATE, ${t}, 23), TRY_CONVERT(DATE, ${t}, 101), TRY_CAST(${t} AS DATE))`;
-          const tm = `TRY_CAST(${t} AS TIME)`;
-          return `CASE WHEN ${t} IS NULL OR DATALENGTH(${t}) = 0 THEN NULL
-            WHEN TRY_CAST(${inner} AS FLOAT) IS NOT NULL THEN CASE WHEN ${neg} THEN -TRY_CAST(${inner} AS FLOAT) ELSE TRY_CAST(${inner} AS FLOAT) END
-            WHEN REGEXP_LIKE(${t}, '^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}$|^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}$') THEN CAST(DATEDIFF_BIG(microsecond, ${DAY0}, ${d}) AS FLOAT) / 86400000000.0
-            WHEN REGEXP_LIKE(${t}, '^[0-9]{1,2}:[0-9]{2}(:[0-9]{2})? ?([AaPp][Mm])?$') THEN CAST(DATEDIFF_BIG(microsecond, CAST('00:00:00' AS TIME), ${tm}) AS FLOAT) / 86400000000.0 END`;
-        });
-      }));
+        const inner = `CASE WHEN ${neg} THEN SUBSTRING(${s}, 2, GREATEST(LEN(${s}) - 2, 0)) ELSE ${s} END`;
+        const d = `COALESCE(TRY_CONVERT(DATE, ${t}, 23), TRY_CONVERT(DATE, ${t}, 101), TRY_CAST(${t} AS DATE))`;
+        const tm = `TRY_CAST(${t} AS TIME)`;
+        return `CASE WHEN ${t} IS NULL OR DATALENGTH(${t}) = 0 THEN NULL
+          WHEN TRY_CAST(${inner} AS FLOAT) IS NOT NULL THEN CASE WHEN ${neg} THEN -TRY_CAST(${inner} AS FLOAT) ELSE TRY_CAST(${inner} AS FLOAT) END
+          WHEN REGEXP_LIKE(${t}, '^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}$|^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}$') THEN CAST(DATEDIFF_BIG(microsecond, ${DAY0}, ${d}) AS FLOAT) / 86400000000.0
+          WHEN REGEXP_LIKE(${t}, '^[0-9]{1,2}:[0-9]{2}(:[0-9]{2})? ?([AaPp][Mm])?$') THEN CAST(DATEDIFF_BIG(microsecond, CAST('00:00:00' AS TIME), ${tm}) AS FLOAT) / 86400000000.0 END`;
+      }
       case 'parse_datetime': return this.bind([`TRIM(${x})`], t => `CASE
         WHEN REGEXP_LIKE(${t}, '^[0-9]{1,2}:[0-9]{2}(:[0-9]{2})?$') THEN CAST('1899-12-30' AS DATETIME2(6))
         WHEN REGEXP_LIKE(${t}, '^[0-9]{1,2}[.][0-9]{1,2}[.][0-9]{2,4}$') THEN NULL

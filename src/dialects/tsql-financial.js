@@ -333,10 +333,10 @@ function cashflows(name, args) {
     const [lo, hi, done] = [`fin_lo${b}`, `fin_hi${b}`, `fin_done${b}`];
     const vk = idx => `(${lo}+(${idx})*(${hi}-${lo})/512.0)`;
     const term = idx => `CASE WHEN 1+(${vk(idx)}-1) > 0 THEN f.amount*${pow(`1+(${vk(idx)}-1)`, `-(${years})`)} END`;
-    stage(`(SELECT COALESCE(MAX(CASE WHEN fin_fv >= 0 THEN fin_k END), 0) FROM (SELECT CAST(g.value AS INT) AS fin_k, SUM(${term('CAST(g.value AS FLOAT)')}) AS fin_fv FROM GENERATE_SERIES(CAST(0 AS BIGINT), CAST(511 AS BIGINT)) AS g CROSS JOIN ${FLOWS} WHERE ${done} = 0 GROUP BY g.value) AS fin_g) AS fin_ks${b}`);
+    stage(`(SELECT COALESCE(MAX(CASE WHEN fin_fv >= 0 THEN fin_k END), 0) FROM (SELECT fin_k, SUM(fin_e) AS fin_fv FROM (SELECT CAST(g.value AS INT) AS fin_k, ${term('CAST(g.value AS FLOAT)')} AS fin_e FROM GENERATE_SERIES(CAST(0 AS BIGINT), CAST(511 AS BIGINT)) AS g CROSS JOIN ${FLOWS} WHERE ${done} = 0) AS fin_t GROUP BY fin_k) AS fin_g) AS fin_ks${b}`);
     const st = sb => `POWER(2, 9 - (${sb}))`;
     const k0 = sb => `((fin_ks${b} / ${st(sb)}) * ${st(sb)})`;
-    stage(`(SELECT MIN(fin_sb) FROM (SELECT CAST(s.value AS INT) AS fin_sb, SUM(${term(`CAST(${k0('CAST(s.value AS INT)')} AS FLOAT)`)}) AS fin_fv FROM GENERATE_SERIES(CAST(1 AS BIGINT), CAST(9 AS BIGINT)) AS s CROSS JOIN ${FLOWS} WHERE ${done} = 0 GROUP BY s.value) AS fin_s WHERE (CAST(${st('fin_sb')} AS FLOAT)*(${hi}-${lo})/512.0) < 1e-8*GREATEST(1.0, ${vk(`CAST(${k0('fin_sb')} AS FLOAT)`)}) AND ABS(fin_fv) < 1e-8*s0) AS fin_sb${b}`);
+    stage(`(SELECT MIN(fin_sb) FROM (SELECT fin_sb, SUM(fin_e) AS fin_fv FROM (SELECT CAST(s.value AS INT) AS fin_sb, ${term(`CAST(${k0('CAST(s.value AS INT)')} AS FLOAT)`)} AS fin_e FROM GENERATE_SERIES(CAST(1 AS BIGINT), CAST(9 AS BIGINT)) AS s CROSS JOIN ${FLOWS} WHERE ${done} = 0) AS fin_t GROUP BY fin_sb) AS fin_s WHERE (CAST(${st('fin_sb')} AS FLOAT)*(${hi}-${lo})/512.0) < 1e-8*GREATEST(1.0, ${vk(`CAST(${k0('fin_sb')} AS FLOAT)`)}) AND ABS(fin_fv) < 1e-8*s0) AS fin_sb${b}`);
     const effSb = `COALESCE(fin_sb${b}, 9)`, effSt = st(effSb), effK0 = k0(effSb);
     const nlo = `CASE WHEN ${done} = 1 THEN ${lo} ELSE ${vk(`CAST(${effK0} AS FLOAT)`)} END`;
     const nhi = `CASE WHEN ${done} = 1 THEN ${hi} ELSE ${vk(`CAST((${effK0} + ${effSt}) AS FLOAT)`)} END`;

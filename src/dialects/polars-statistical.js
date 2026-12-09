@@ -23,13 +23,22 @@ const lgammaInline = x => {
   return `(CASE WHEN (${x}) >= 0.5e0 THEN ${lgPosInline(x)} ELSE LN(PI() / SIN(PI() * ${s})) - ${lgPosInline(`(1e0 - ${s})`)} END)`;
 };
 
+const TSQL_NAN = 'CAST(-1.7976931348623157E+308 AS FLOAT)';
+const asTsql = s => s
+  .replaceAll("CAST('NaN' AS DOUBLE PRECISION)", TSQL_NAN)
+  .replaceAll("CAST('Infinity' AS DOUBLE PRECISION)", TSQL_NAN)
+  .replaceAll('DOUBLE PRECISION', 'FLOAT')
+  .replace(/\bLN\(/g, 'LOG(')
+  .replace(/\bCEIL\(/g, 'CEILING(');
+
 // Staged builder: when inputs are uncorrelated, each let() adds a CTE layer so every intermediate
 // is computed once; when inputs reference outer columns, inlines.
 class Builder {
-  constructor(inline, df = false) {
+  constructor(inline, df = false, tsql = false) {
     this.inline = inline;
-    this.df = df;
-    this.sign = df ? 'signum' : 'SIGN';
+    this.df = df || tsql;
+    this.tsql = tsql;
+    this.sign = df && !tsql ? 'signum' : 'SIGN';
     this.stages = [];
     this.cols = [];
     this.layerCols = [];
@@ -71,18 +80,22 @@ class Builder {
     return `(WITH ${ctes.join(', ')} SELECT ${expr} FROM dax_b${this.stages.length - 1})`;
   }
   lift(expr, src, rid, alias, addCte) {
+    const tr = (s, skipFirst = false) => (this.tsql && !skipFirst ? asTsql(s) : s);
     let prev = alias('st');
-    addCte({ name: prev, sql: `SELECT ${rid}, ${this.stages[0].items.join(', ')} FROM ${src}` });
+    addCte({ name: prev, sql: `SELECT ${rid}, ${this.stages[0].items.map((it, idx) => (idx < this.argCount ? it : tr(it))).join(', ')} FROM ${src}` });
     for (let i = 1; i < this.stages.length; i++) {
       const st = this.stages[i], next = alias('st');
       if (st.sum) {
         const carry = st.prevCols.map(c => `MAX(${c}) AS ${c}`).join(', ');
-        addCte({ name: next, sql: `SELECT ${rid}, ${carry}, SUM(${st.term}) AS ${st.name} FROM (SELECT *, UNNEST(range(CAST(0 AS BIGINT), COALESCE(CAST(${st.n} AS BIGINT), CAST(1 AS BIGINT)))) AS dax_k FROM ${prev}) AS _u GROUP BY ${rid}` });
-      } else addCte({ name: next, sql: `SELECT *, ${st.items.join(', ')} FROM ${prev}` });
+        const gen = this.tsql
+          ? `(SELECT _p.*, _g.value AS dax_k FROM ${prev} AS _p CROSS APPLY GENERATE_SERIES(CAST(0 AS BIGINT), COALESCE(CAST(${st.n} AS BIGINT), CAST(1 AS BIGINT)) - 1) AS _g) AS _u`
+          : `(SELECT *, UNNEST(range(CAST(0 AS BIGINT), COALESCE(CAST(${st.n} AS BIGINT), CAST(1 AS BIGINT)))) AS dax_k FROM ${prev}) AS _u`;
+        addCte({ name: next, sql: tr(`SELECT ${rid}, ${carry}, SUM(${st.term}) AS ${st.name} FROM ${gen} GROUP BY ${rid}`) });
+      } else addCte({ name: next, sql: tr(`SELECT *, ${st.items.join(', ')} FROM ${prev}`) });
       prev = next;
     }
     const res = alias('st');
-    addCte({ name: res, sql: `SELECT ${rid}, ${expr} AS val FROM ${prev}` });
+    addCte({ name: res, sql: tr(`SELECT ${rid}, ${expr} AS val FROM ${prev}`) });
     return { cte: res, col: 'val', recursive: false };
   }
 }
@@ -295,11 +308,13 @@ export const LIFT_STATISTICAL = [
   'dax_norm_inv', 'dax_norm_s_inv', 'dax_confidence_norm', 'dax_confidence_t',
 ];
 
-export function liftPolarsStatistical(name, args, src, rid, alias, addCte, { df = false } = {}) {
+export function liftPolarsStatistical(name, args, src, rid, alias, addCte, { df = false, tsql = false } = {}) {
   const emit = Object.hasOwn(emitters, name.slice(4)) && emitters[name.slice(4)];
   if (!emit) return null;
-  const b = new Builder(false, df);
-  const vs = args.map((a, i) => b.let(fl(a), `a${i}`));
+  const b = new Builder(false, df, tsql);
+  b.argCount = args.length;
+  const castFlt = tsql ? (x => `CAST(${x} AS FLOAT)`) : fl;
+  const vs = args.map((a, i) => b.let(castFlt(a), `a${i}`));
   return b.lift(emit(b, vs), src, rid, alias, addCte);
 }
 

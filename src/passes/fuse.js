@@ -82,9 +82,10 @@ const same = (x, y) => text(x, new Map()) === text(y, new Map());
 export function canon(rel, deep = false, around = null) {
   const ids = new Map(around ?? []), cols = [];
   ids.deep = deep;
+  let local = 0;
   const number = r => {
     for (const k of kids(r)) number(k);
-    for (const c of r.cols) if (!ids.has(c)) { ids.set(c, ids.size); cols.push(c); }
+    for (const c of r.cols) if (!ids.has(c)) { ids.set(c, around ? `e${local++}` : local++); cols.push(c); }
   };
   number(rel);
   const parts = [];

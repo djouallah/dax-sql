@@ -1,7 +1,21 @@
 name: Test
 on:
   push:
+    paths-ignore:
+      - "docs/**"
+      - "blog/**"
+      - "conformance/tools/site-results.mjs"
+      - "conformance/tools/reports.mjs"
+      - ".github/workflows/pages.yml"
+      - ".github/workflows/reports.yml"
   pull_request:
+    paths-ignore:
+      - "docs/**"
+      - "blog/**"
+      - "conformance/tools/site-results.mjs"
+      - "conformance/tools/reports.mjs"
+      - ".github/workflows/pages.yml"
+      - ".github/workflows/reports.yml"
   workflow_dispatch:
 jobs:
   test:

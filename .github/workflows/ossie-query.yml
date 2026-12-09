@@ -10,6 +10,13 @@ name: Ossie queries
 
 on:
   push:
+    paths-ignore:
+      - "docs/**"
+      - "blog/**"
+      - "conformance/tools/site-results.mjs"
+      - "conformance/tools/reports.mjs"
+      - ".github/workflows/pages.yml"
+      - ".github/workflows/reports.yml"
   schedule:
     - cron: "37 5 * * *"
   workflow_dispatch:

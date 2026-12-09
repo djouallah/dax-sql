@@ -143,8 +143,20 @@ function engDetail(i) {
   }
   const ordered = [...groups.values()].sort((a, b) => b.items.length - a.items.length || a.title.localeCompare(b.title));
   const item = m => `<li><span class="chip differs"><i>≠</i>${m.timeout ? 'timeout' : m.kind === 'differs' ? 'different answer' : m.kind === 'error' ? 'error' : 'does not work'}</span> <code>${esc(m.id)}</code>${m.detail ? `<span class="why">${esc(m.detail)}</span>` : ''}</li>`;
-  detail.innerHTML = `<h4>${esc(e.engine)}: ${e.misses.length} queries that do not match Power BI's answer (${ordered.length} ${ordered.length === 1 ? 'type' : 'types'})</h4>`
-    + ordered.map(g => `<details open class="eng-grp"><summary><b>${esc(g.title)}</b><span class="cnt">${g.items.length}</span><span class="gwhy">${esc(g.why)}</span></summary><ul>${g.items.map(item).join('')}</ul></details>`).join('');
+  detail.innerHTML = `<h4>${esc(e.engine)}: ${e.misses.length} queries that do not match Power BI's answer</h4>`
+    + `<div class="subtabs eng-tabs" role="tablist">${ordered.map((g, k) => `<button type="button" role="tab" data-g="${k}" aria-selected="false">${esc(g.title)} <span class="cnt">${g.items.length}</span></button>`).join('')}</div>`
+    + `<div class="eng-panel" hidden></div>`;
+  const panel = $('.eng-panel', detail);
+  let active = -1;
+  const showGroup = k => {
+    active = active === k ? -1 : k;
+    for (const b of $$('.eng-tabs button', detail)) b.setAttribute('aria-selected', String(+b.dataset.g === active));
+    if (active < 0) { panel.hidden = true; panel.innerHTML = ''; return; }
+    const g = ordered[active];
+    panel.hidden = false;
+    panel.innerHTML = `<p class="gwhy">${esc(g.why)}</p><ul>${g.items.map(item).join('')}</ul>`;
+  };
+  $('.eng-tabs', detail).addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) showGroup(+b.dataset.g); });
 }
 addEventListener('hashchange', () => { show(); scrollTo({ top: 0 }); });
 addEventListener('resize', moveInd);

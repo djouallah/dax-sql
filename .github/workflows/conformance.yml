@@ -8,6 +8,13 @@ name: Conformance
 
 on:
   push:
+    paths-ignore:
+      - "docs/**"
+      - "blog/**"
+      - "conformance/tools/site-results.mjs"
+      - "conformance/tools/reports.mjs"
+      - ".github/workflows/pages.yml"
+      - ".github/workflows/reports.yml"
   workflow_dispatch:
   workflow_call:
 

@@ -107,7 +107,7 @@ async function loadEngines() {
     const sqlTitle = e.maxSqlBytes == null ? '' : ` title="${esc(`${e.maxSqlBytes.toLocaleString('en-US')} chars${e.maxSqlId ? ` (${e.maxSqlId})` : ''}`)}"`;
     const sb = e.sqlbi;
     const sbBad = sb && sb.pass < sb.total;
-    const sbTitle = sb?.fails?.length ? ` title="${esc(sb.fails.join('\n'))}"` : '';
+    const sbTitle = sb?.fails?.length ? ` title="${esc(sb.fails.map(f => (typeof f === 'string' ? f : `${f.id}: ${f.detail}`)).join('\n'))}"` : '';
     const sbPass = sb ? `${sb.pass}/${sb.total}` : '—';
     return `<tr data-i="${i}"><td><b>${esc(e.engine)}</b></td><td>${esc(e.version ?? '')}</td><td${planTitle}><small>${esc(e.path ?? '')}</small></td><td class="n sep">${e.queries ?? e.match + e.notMatch}</td>
       <td class="n"><b>${e.match}</b></td><td class="n${e.notMatch ? ' bad' : ''}"><b>${e.notMatch}</b></td><td class="n"${sqlTitle}>${fmtSql(e.maxSqlBytes)}</td>
@@ -154,10 +154,12 @@ function engDetail(i) {
       key: 'sqlbi-10m',
       title: 'Contoso 10M (SQLBI)',
       why: 'Queries that failed or differed on the 10M-row SQLBI Contoso V2 benchmark.',
-      items: sbFails.map(s => { const k = s.indexOf(': '); return { id: k > 0 ? s.slice(0, k) : s, kind: 'error', detail: k > 0 ? s.slice(k + 2) : '' }; }),
+      items: sbFails.map(s => (typeof s === 'string'
+        ? (() => { const k = s.indexOf(': '); return { id: k > 0 ? s.slice(0, k) : s, kind: 'error', detail: k > 0 ? s.slice(k + 2) : '' }; })()
+        : { id: s.id, kind: 'error', detail: s.detail, dax: s.dax })),
     });
   }
-  const item = m => `<li><span class="chip differs"><i>≠</i>${m.timeout ? 'timeout' : m.kind === 'differs' ? 'different answer' : m.kind === 'error' ? 'error' : 'does not work'}</span> <code>${esc(m.id)}</code>${m.detail ? `<span class="why">${esc(m.detail)}</span>` : ''}</li>`;
+  const item = m => `<li><span class="chip differs"><i>≠</i>${m.timeout ? 'timeout' : m.kind === 'differs' ? 'different answer' : m.kind === 'error' ? 'error' : 'does not work'}</span> <code>${esc(m.id)}</code>${m.detail ? `<span class="why">${esc(m.detail)}</span>` : ''}${m.dax ? `<details class="eng-dax"><summary>DAX</summary>${daxBlock(m.dax)}</details>` : ''}</li>`;
   const parts = [];
   if (e.misses.length) parts.push(`${e.misses.length} conformance ${e.misses.length === 1 ? 'miss' : 'misses'}`);
   if (sbFails.length) parts.push(`${sbFails.length} Contoso 10M ${sbFails.length === 1 ? 'failure' : 'failures'}`);

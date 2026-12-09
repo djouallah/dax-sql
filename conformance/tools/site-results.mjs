@@ -6,9 +6,18 @@
 //   node conformance/tools/site-results.mjs <artifacts dir> <out.json>
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { QUERIES as SQLBI_QUERIES } from './sqlbi/queries.mjs';
 
 const [dir, out] = process.argv.slice(2);
 const read = p => (existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : null);
+const sqlbiDax = new Map(SQLBI_QUERIES.map(q => [q.id, q.dax.trim()]));
+const queryText = id => {
+  for (const ext of ['.dax', '.sql']) {
+    const p = join('conformance', 'queries', `${id}${ext}`);
+    if (existsSync(p)) return readFileSync(p, 'utf8').trim().slice(0, 1500);
+  }
+  return null;
+};
 
 // One for each engine, its version the one CI runs (none for a service), with the query plan it is given (DuckDB unnests the correlated plan
 // itself; the others are given it unnested, src/passes/unnest.js).
@@ -48,12 +57,16 @@ for (const e of ENGINES) {
   if (Array.isArray(sb) && sb.length) {
     const sbOk = sb.filter(x => x.outcome === 'same');
     const sbMs = sbOk.map(x => x.ms).filter(v => typeof v === 'number').sort((a, b) => a - b);
-    const sbFails = sb.filter(x => x.outcome !== 'same').map(x => `${x.id}: ${x.error || x.detail || x.outcome}`);
+    const sbFails = sb.filter(x => x.outcome !== 'same').map(x => ({
+      id: x.id,
+      detail: String(x.error || x.detail || x.outcome).split('\n')[0].slice(0, 400),
+      dax: sqlbiDax.get(x.id) ?? null,
+    }));
     sqlbi = { pass: sbOk.length, total: sb.length, p90Ms: pctOf(sbMs, 0.9), p99Ms: pctOf(sbMs, 0.99), fails: sbFails };
   }
   // (A report from before the runner scored match or not match: its other outcomes are not matches.)
   const misses = r.queries.filter(q => q.outcome !== 'match')
-    .map(q => ({ id: q.id, kind: q.kind ?? null, detail: String(q.detail ?? '').split('\n')[0].slice(0, 400), timeout: q.kind ? q.kind === 'timeout' : timedOut(String(q.detail ?? '')) }));
+    .map(q => ({ id: q.id, kind: q.kind ?? null, detail: String(q.detail ?? '').split('\n')[0].slice(0, 400), dax: queryText(q.id), timeout: q.kind ? q.kind === 'timeout' : timedOut(String(q.detail ?? '')) }));
   rows.push({ engine: e.engine, version: e.version, path: e.path, pathDetail: e.pathDetail, queries: r.queries.length, match: r.queries.length - misses.length, notMatch: misses.length, p90Ms, p99Ms, maxSqlBytes, maxSqlId, sqlbi, misses });
 }
 // One line per engine for the README's badges (shields.io reads a path, not a filter).

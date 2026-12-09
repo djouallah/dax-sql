@@ -94,11 +94,10 @@ export class PolarsDialect extends ArrowDialect {
     return fn === 'var_p' ? v : `sqrt(${v})`;
   }
 
-  // A date's error: the failing integer cast to one as it is (text to a date is no elementwise
-  // expression to Polars, which a join's key must be).
-  err(msg, t = 'double', when) {
-    if (t !== 'date' && t !== 'datetime') return super.err(msg, t, when);
-    return `CAST(CAST(CASE WHEN ${when ?? 'random() < 2'} THEN ${msg} END AS INTEGER) AS TIMESTAMP)`;
+  // Polars main supports error(msg) natively (pola-rs/polars#31182), raising only for rows that reach it.
+  err(msg, t = 'double') {
+    const ty = this.type(t);
+    return ty ? `CAST(error(${msg}) AS ${ty})` : `error(${msg})`;
   }
 
   // A date: a TIMESTAMP (a cast to one at midnight), a constant one too.
@@ -244,8 +243,8 @@ export class PolarsDialect extends ArrowDialect {
       }
       case 'eomonth': {
         const k = constInt(nodes[1]);
-        if (k != null) return `(CAST(date_trunc('month', ${months(x, k)}) AS TIMESTAMP) + INTERVAL '1 months' - INTERVAL '1 day')`;
-        return `(CAST(date_trunc('month', ${x} + ${int(y)} * INTERVAL '1 month') AS TIMESTAMP) + INTERVAL '1 months' - INTERVAL '1 day')`;
+        if (k != null) return `CAST(last_day(${months(x, k)}) AS TIMESTAMP)`;
+        return `CAST(last_day(${x} + ${int(y)} * INTERVAL '1 month') AS TIMESTAMP)`;
       }
       case 'add_interval': {
         const u = unit(z);

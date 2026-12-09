@@ -129,6 +129,7 @@ export class PlanSql {
     this.oldDates = oldDatesOf(options);
     this.n = options.aliasStart ?? 0;   // aliases go on from here (compileStatement: one numbering for all)
     this.ctes = [];
+    this.depth = 0;
     // The conditions of the CASE branches being written (an engine that computes every branch:
     // a DAX error fails the query only where a row takes its branch), in this relation's row.
     this.guards = [];
@@ -238,9 +239,18 @@ export class PlanSql {
       const a = this.alias(p);
       // A relation that reads an outer row (in a correlated subquery) stays where it is: a CTE
       // sees no outer row. Leaf relations (scan, values, shared) add no nesting depth, so they
-      // stay inline instead of creating single-use wrapper CTEs.
-      if (!this.d.flatSql || x.k === 'scan' || x.k === 'values' || x.k === 'shared' || free(x).size) return `(${this.rel(x)}) AS ${a}`;
-      const e = { name: this.alias('w'), sql: this.rel(x) };
+      // stay inline. With flatSql, hoist to a CTE only past nesting depth 6 to keep parser depth
+      // bounded without wrapping simple queries in single-use CTEs.
+      const limit = typeof this.d.flatSql === 'number' ? this.d.flatSql : 6;
+      if (!this.d.flatSql || this.depth < limit || x.k === 'scan' || x.k === 'values' || x.k === 'shared' || free(x).size) {
+        this.depth++;
+        try { return `(${this.rel(x)}) AS ${a}`; } finally { this.depth--; }
+      }
+      const prev = this.depth;
+      this.depth = 0;
+      let sql;
+      try { sql = this.rel(x); } finally { this.depth = prev; }
+      const e = { name: this.alias('w'), sql };
       this.ctes.push(e);
       return `${e.name} AS ${a}`;
     };

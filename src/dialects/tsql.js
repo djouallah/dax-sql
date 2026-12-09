@@ -593,8 +593,9 @@ export class TSqlDialect extends Dialect {
     const exact = v => `CAST(${v} AS DECIMAL(38,15))`;
     switch (fn) {
       // A whole number's sum as 64 bits: SUM of an INT column is an INT, and overflows as one.
-      case 'sum': return extra.t === 'double' ? `CAST(SUM(${exact(only(x))}) AS FLOAT)` : extra.t === 'int' ? `SUM(CAST(${only(x)} AS BIGINT))` : `SUM(${only(x)})`;
-      case 'avg': return extra.t === 'double' ? `CAST(AVG(${exact(only(x))}) AS FLOAT)` : `AVG(${fl(only(x))})`;
+      // extra.exact: a sum/avg of floating-point values as a DECIMAL's, the same in any order.
+      case 'sum': return extra.exact && extra.t === 'double' ? `CAST(SUM(${exact(only(x))}) AS FLOAT)` : extra.t === 'int' ? `SUM(CAST(${only(x)} AS BIGINT))` : `SUM(${only(x)})`;
+      case 'avg': return extra.exact && extra.t === 'double' ? `CAST(AVG(${exact(only(x))}) AS FLOAT)` : `AVG(${fl(only(x))})`;
       case 'min': return `MIN(${only(x)})`;
       case 'max': return `MAX(${only(x)})`;
       case 'count': return `NULLIF(COUNT_BIG(${only(x)}), 0)`;

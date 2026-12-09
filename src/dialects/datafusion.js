@@ -77,7 +77,7 @@ export class DataFusionDialect extends ArrowDialect {
   firstOf(sql, order) { return `substr(MIN(CASE WHEN ${sql} IS NOT NULL THEN CONCAT(lpad(CAST(${order} AS VARCHAR), 19, '0'), ${sql}) END), 20)`; }
 
   // Text in Power BI's order (text-key.js): ORDER BY, MIN and MAX, < and >.
-  textSortKey(sql) { return textKey(sql, { ref: true }); }
+  textSortKey(sql) { return textKey(sql, { ref: true, translate: true }); }
   textMinMax(fn, x, key, e) { return textMinMax((f, v, o) => this.agg(f, v, o), fn, x, key, e); }
   standard(name, a, nodes, t, scalar) {
     const [x, y, z] = a;

@@ -24,6 +24,9 @@ const FOLD = (() => {
   return Object.entries(bases).sort();
 })();
 
+const FOLD_FROM = FOLD.map(([, cs]) => cs.join('')).join('');
+const FOLD_TO = FOLD.map(([b, cs]) => b.repeat(cs.length)).join('');
+
 // Text's MIN or MAX in that order: the least or greatest key with the text after it, the text
 // read back (the key has no CHR(1) || CHR(2); two texts of one key are the same text).
 export function textMinMax(agg, fn, x, key, e) {
@@ -31,12 +34,14 @@ export function textMinMax(agg, fn, x, key, e) {
 }
 
 // o.ref: a regular expression's group in a replacement as ${1} (DataFusion), else \1 (Polars).
+// o.translate: engine has SQL TRANSLATE(s, from, to) (DataFusion), replacing 26 accent regexes with one call.
 export function textKey(x, o = {}) {
   let k = `LOWER(${x})`;
-  for (const [b, cs] of FOLD) k = `REGEXP_REPLACE(${k}, '[${cs.join('')}]', '${b}', 'g')`;
+  if (o.translate) k = `TRANSLATE(${k}, '${FOLD_FROM}', '${FOLD_TO}')`;
+  else for (const [b, cs] of FOLD) k = `REGEXP_REPLACE(${k}, '[${cs.join('')}]', '${b}', 'g')`;
   for (const [c, r] of MULTI) k = `REPLACE(${k}, '${c}', '${r}')`;
   const g = o.ref ? '${1}' : `${BS}1`;
-  const primary = `REGEXP_REPLACE(REGEXP_REPLACE(${k}, '[-'']', '', 'g'), '([0-9a-z])', '${DEL}${g}', 'g')`;
+  const primary = `REGEXP_REPLACE(REPLACE(REPLACE(${k}, '-', ''), '''', ''), '([0-9a-z])', '${DEL}${g}', 'g')`;
   const marked = `CASE WHEN STRPOS(${x}, '-') > 0 OR STRPOS(${x}, '''') > 0 THEN '1' ELSE '0' END`;
   const cased = `REGEXP_REPLACE(REGEXP_REPLACE(${x}, '${BS}p{Ll}', '0', 'g'), '${BS}p{Lu}', '1', 'g')`;
   return `(${primary} || CHR(1) || ${marked} || CHR(1) || LOWER(${x}) || CHR(1) || ${cased})`;

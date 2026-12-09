@@ -106,8 +106,8 @@ async function loadEngines() {
     const planTitle = e.pathDetail ? ` title="${esc(e.pathDetail)}"` : '';
     const sqlTitle = e.maxSqlBytes == null ? '' : ` title="${esc(`${e.maxSqlBytes.toLocaleString('en-US')} chars${e.maxSqlId ? ` (${e.maxSqlId})` : ''}`)}"`;
     return `<tr data-i="${i}"><td><b>${esc(e.engine)}</b></td><td>${esc(e.version ?? '')}</td><td${planTitle}><small>${esc(e.path ?? '')}</small></td><td class="n sep">${e.queries ?? e.match + e.notMatch}</td>
-      <td class="n"><b>${e.match}</b></td><td class="n${e.notMatch ? ' bad' : ''}"><b>${e.notMatch}</b></td>
-      <td class="n sep">${fmtMs(e.p90Ms)}</td><td class="n">${fmtMs(e.p99Ms)}</td><td class="n"${sqlTitle}>${fmtSql(e.maxSqlBytes)}</td></tr>`;
+      <td class="n"><b>${e.match}</b></td><td class="n${e.notMatch ? ' bad' : ''}"><b>${e.notMatch}</b></td><td class="n"${sqlTitle}>${fmtSql(e.maxSqlBytes)}</td>
+      <td class="n sep">${fmtMs(e.p90Ms)}</td><td class="n">${fmtMs(e.p99Ms)}</td></tr>`;
   }).join('');
   for (const tr of body.querySelectorAll('tr')) tr.addEventListener('click', () => engDetail(+tr.dataset.i));
 }

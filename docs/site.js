@@ -97,7 +97,7 @@ async function loadEngines() {
     // the Power BI row was dropped still carries it: left out).
     engines = (await r.json()).engines.filter(e => !e.reference).sort((x, y) => x.notMatch - y.notMatch);
   } catch {
-    body.innerHTML = '<tr><td colspan="12">No results yet: CI writes them when the site is deployed.</td></tr>';
+    body.innerHTML = '<tr><td colspan="11">No results yet: CI writes them when the site is deployed.</td></tr>';
     return;
   }
   const fmtMs = ms => (ms == null ? '—' : ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(2)} s`);
@@ -109,10 +109,10 @@ async function loadEngines() {
     const sbBad = sb && sb.pass < sb.total;
     const sbTitle = sb?.fails?.length ? ` title="${esc(sb.fails.map(f => (typeof f === 'string' ? f : `${f.id}: ${f.detail}`)).join('\n'))}"` : '';
     const sbPass = sb ? `${sb.pass}/${sb.total}` : '—';
+    const sbStorage = sb?.storage ?? (e.engine === 'Fabric DWH' ? 'OneLake' : 'Local');
     return `<tr data-i="${i}"><td><b>${esc(e.engine)}</b></td><td>${esc(e.version ?? '')}</td><td${planTitle}><small>${esc(e.path ?? '')}</small></td><td class="n sep">${e.queries ?? e.match + e.notMatch}</td>
       <td class="n"><b>${e.match}</b></td><td class="n${e.notMatch ? ' bad' : ''}"><b>${e.notMatch}</b></td><td class="n"${sqlTitle}>${fmtSql(e.maxSqlBytes)}</td>
-      <td class="n sep">${fmtMs(e.p90Ms)}</td><td class="n">${fmtMs(e.p99Ms)}</td>
-      <td class="n sep${sbBad ? ' bad' : ''}"${sbTitle}>${sb ? `<b>${sbPass}</b>` : '—'}</td><td class="n">${fmtMs(sb?.p90Ms)}</td><td class="n">${fmtMs(sb?.p99Ms)}</td></tr>`;
+      <td class="sep"><small>${esc(sbStorage)}</small></td><td class="n${sbBad ? ' bad' : ''}"${sbTitle}>${sb ? `<b>${sbPass}</b>` : '—'}</td><td class="n">${fmtMs(sb?.p90Ms)}</td><td class="n">${fmtMs(sb?.p99Ms)}</td></tr>`;
   }).join('');
   for (const tr of body.querySelectorAll('tr')) tr.addEventListener('click', () => engDetail(+tr.dataset.i));
 }

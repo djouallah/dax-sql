@@ -125,7 +125,9 @@ function order(defs) {
 function own(r, S, key, intern) {
   switch (r.k) {
     case 'scan': return `${r.table.name}|${r.cols.map(c => c.lineage?.source ?? c.name).join(',')}`;
-    case 'shared': { const dk = key(r.def.rel); return `${dk.includes('@') ? '@' : 's'}${intern(dk)}|${r.picks.map(c => r.def.rel.cols.indexOf(c)).join(',')}`; }
+    // A WITH definition is closed (no free outer columns); internal apply correlation inside
+    // def.rel must not mark callers with '@' and block sharing.
+    case 'shared': return `s${intern(key(r.def.rel))}|${r.picks.map(c => r.def.rel.cols.indexOf(c)).join(',')}`;
     case 'join': return `${r.kind}|${r.on ? S(r.on) : ''}`;
     case 'apply': return `${r.outer ? 'outer' : 'inner'}`;
     case 'union': return r.picks.map((p, k) => p.map(c => r.srcs[k].cols.indexOf(c)).join(',')).join('/');

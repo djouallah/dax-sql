@@ -622,6 +622,33 @@ test('a metric with neither DAX nor SQL dax-sql reads is left out, saying why', 
   assert.ok(!ossieToTmsl(doc).model.tables.flatMap(t => (t.measures ?? []).map(m => m.name)).includes('y'));
 });
 
+test('Ossie window fields (LAG, framed SUM, RANK, OVER () / PARTITION BY) round-trip and compile', () => {
+  const doc = {
+    version: '0.3.0.dev0',
+    name: 'm7_sales',
+    datasets: [{ name: 'sales', source: 'samples.sales.orders', fields: [
+      { name: 'amount', expression: { sql: 'amount' }, datatype: 'Decimal' },
+      { name: 'order_date', expression: { sql: 'order_date' }, datatype: 'Date' },
+      { name: 'region', expression: { sql: 'region' }, datatype: 'String' },
+      { name: 'prior_order_amount', expression: { sql: 'LAG(amount) OVER (ORDER BY order_date NULLS LAST)' }, datatype: 'Decimal' },
+      { name: 'running_total_amount', expression: { sql: 'SUM(amount) OVER (ORDER BY order_date NULLS LAST ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)' }, datatype: 'Decimal' },
+      { name: 'amount_rank', expression: { sql: 'RANK() OVER (ORDER BY amount DESC)' }, datatype: 'Integer' },
+      { name: 'pct_of_total', expression: { sql: 'amount / SUM(amount) OVER ()' }, datatype: 'Decimal' },
+      { name: 'pct_of_region', expression: { sql: 'amount / SUM(amount) OVER (PARTITION BY region)' }, datatype: 'Decimal' },
+    ] }],
+  };
+  const bim = ossieToTmsl(doc);
+  const back = tmslToOssie(bim, doc.name);
+  assert.deepEqual(
+    back.datasets[0].fields.map(f => [f.name, f.expression]),
+    doc.datasets[0].fields.map(f => [f.name, f.expression]),
+  );
+  const sql = createCompiler(tmslToModel(bim)).compile(
+    `EVALUATE SELECTCOLUMNS('sales', "p", 'sales'[prior_order_amount], "r", 'sales'[running_total_amount], "k", 'sales'[amount_rank], "t", 'sales'[pct_of_total], "g", 'sales'[pct_of_region])`
+  ).sql;
+  assert.match(sql, /select/i);
+});
+
 // A Fabric semantic view's folder of Ossie files (#11), parsed by the caller: merged as Fabric
 // merges on publish, it reads as the one document it was split from.
 test('Ossie: a folder of files reads as the document it was split from, merged as Fabric merges', () => {

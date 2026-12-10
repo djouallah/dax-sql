@@ -310,14 +310,46 @@ function parseSql(src) {
       if (!op(')')) do args.push(level(0)); while (eat(','));
       need(')');
       // agg(x) FILTER (WHERE cond): the aggregate over the rows where cond is true.
+      let filter = null, over = null;
       if (kw('FILTER') && toks[i + 1]?.t === 'op' && toks[i + 1].v === '(') {
         i += 2;
         need('WHERE');
-        const filter = level(0);
+        filter = level(0);
         need(')');
-        return { k: 'call', fn: t.up, args, distinct, filter };
       }
-      return { k: 'call', fn: t.up, args, distinct };
+      // fn(...) OVER ([PARTITION BY ...] [ORDER BY ...] [ROWS|RANGE ...]): portable window expression.
+      if (kw('OVER') && toks[i + 1]?.t === 'op' && toks[i + 1].v === '(') {
+        i += 2;
+        const part = [], order = [];
+        let frame = null;
+        if (eat('PARTITION')) {
+          need('BY');
+          do part.push(level(0)); while (eat(','));
+        }
+        if (eat('ORDER')) {
+          need('BY');
+          do {
+            const e = level(0);
+            const desc = eat('DESC') ? true : (eat('ASC'), false);
+            let nulls = null;
+            if (eat('NULLS')) nulls = eat('FIRST') ? 'FIRST' : (need('LAST'), 'LAST');
+            order.push({ e, desc, nulls });
+          } while (eat(','));
+        }
+        if (kw('ROWS') || kw('RANGE') || kw('GROUPS')) {
+          const start = i;
+          let depth = 0;
+          while (i < toks.length && !(depth === 0 && op(')'))) {
+            if (op('(')) depth++;
+            else if (op(')')) depth--;
+            i++;
+          }
+          frame = toks.slice(start, i).map(x => x.up ?? x.v).join(' ');
+        }
+        need(')');
+        over = { part, order, frame };
+      }
+      return { k: 'call', fn: t.up, args, distinct, ...(filter ? { filter } : {}), ...(over ? { over } : {}) };
     }
     const parts = [t.v];
     while (op('.') && toks[i + 1]?.t === 'id') { i++; parts.push(toks[i++].v); }
@@ -410,6 +442,71 @@ function toDax(root, resolve, metric = () => null) {
         return `CONVERT(${dax(e.e)}, ${to})`;
       }
       case 'call': {
+        // Window expression: fn(...) OVER ([PARTITION BY ...] [ORDER BY ...] [ROWS|RANGE ...]).
+        if (e.over) {
+          const { part, order, frame } = e.over;
+          const t = (e.args.length ? firstTable(e.args[0]) : null) ?? order.map(o => firstTable(o.e)).find(Boolean) ?? part.map(firstTable).find(Boolean) ?? home();
+          const cols = [], seen = new Set();
+          const collectCols = node => {
+            if (!node || typeof node !== 'object') return;
+            if (node.k === 'id') {
+              const c = col(node);
+              if (c && c.table === t) {
+                const ref = daxCol(c.table, c.column);
+                if (!seen.has(ref)) { seen.add(ref); cols.push(ref); }
+              }
+              return;
+            }
+            for (const v of Object.values(node)) {
+              if (Array.isArray(v)) v.forEach(collectCols);
+              else if (v && typeof v === 'object') collectCols(v);
+            }
+          };
+          part.forEach(collectCols);
+          order.forEach(o => collectCols(o.e));
+          if (e.fn === 'LAG' || e.fn === 'LEAD') e.args.slice(0, 1).forEach(collectCols);
+          const rel = cols.length ? `ALL(${cols.join(', ')})` : `ALL(${daxTable(t)})`;
+          const ob = order.length ? `ORDERBY(${order.map(o => `${dax(o.e)}, ${o.desc ? 'DESC' : 'ASC'}`).join(', ')})` : null;
+          const pb = part.length ? `PARTITIONBY(${part.map(dax).join(', ')})` : null;
+          const clauses = [rel, ...(ob ? [ob] : []), ...(pb ? [pb] : [])].join(', ');
+          if (e.fn === 'LAG' || e.fn === 'LEAD') {
+            if (e.args.length < 1 || !ob) throw new Error(`${e.fn}() OVER requires an expression and ORDER BY`);
+            const step = e.args[1] ? Number(dax(e.args[1])) : 1;
+            const delta = e.fn === 'LAG' ? -step : step;
+            return `CALCULATE(SELECTEDVALUE(${dax(e.args[0])}), OFFSET(${delta}, ${clauses}))`;
+          }
+          if (e.fn === 'RANK' || e.fn === 'DENSE_RANK' || e.fn === 'ROW_NUMBER') {
+            if (!ob) throw new Error(`${e.fn}() OVER requires ORDER BY`);
+            const ties = e.fn === 'DENSE_RANK' ? 'DENSE' : 'SKIP';
+            return e.fn === 'ROW_NUMBER' ? `ROWNUMBER(${clauses})` : `RANK(${ties}, ${clauses})`;
+          }
+          const names = AGG[e.fn] ?? (e.fn === 'COUNT' && !e.distinct ? ['COUNT', e.star ? 'COUNTROWS' : 'COUNTAX'] : null);
+          if (names && !e.distinct) {
+            const aggExpr = e.fn === 'COUNT' ? count(e) : (e.args[0]?.k === 'id' && col(e.args[0])
+              ? `${names[0]}(${daxCol(col(e.args[0]).table, col(e.args[0]).column)})`
+              : `${names[1]}(${daxTable(t)}, ${dax(avgArg(e.fn, e.args[0]))})`);
+            if (!ob) {
+              return part.length ? `CALCULATE(${aggExpr}, ALLEXCEPT(${daxTable(t)}, ${part.map(dax).join(', ')}))` : `CALCULATE(${aggExpr}, ${rel})`;
+            }
+            let fromPos = '1, ABS', toPos = '0, REL';
+            if (frame) {
+              const m = /^(?:ROWS|RANGE)\s+BETWEEN\s+(.+?)\s+AND\s+(.+)$/.exec(frame);
+              const bound = (b, side) => {
+                if (b === 'UNBOUNDED PRECEDING') return '1, ABS';
+                if (b === 'UNBOUNDED FOLLOWING') return '-1, ABS';
+                if (b === 'CURRENT ROW') return '0, REL';
+                const n = /^(\d+)\s+(PRECEDING|FOLLOWING)$/.exec(b);
+                if (n) return `${n[2] === 'PRECEDING' ? -Number(n[1]) : Number(n[1])}, REL`;
+                throw new Error(`window frame ${frame}`);
+              };
+              if (m) { fromPos = bound(m[1], 'from'); toPos = bound(m[2], 'to'); }
+              else if (/^(?:ROWS|RANGE)\s+UNBOUNDED PRECEDING$/.test(frame)) { fromPos = '1, ABS'; toPos = '0, REL'; }
+              else throw new Error(`window frame ${frame}`);
+            }
+            return `CALCULATE(${aggExpr}, WINDOW(${fromPos}, ${toPos}, ${clauses}))`;
+          }
+          throw new Error(`${e.fn}() OVER (...)`);
+        }
         // agg(x) FILTER (WHERE cond): its X form over the rows of its table that cond keeps.
         if (e.filter) {
           const names = AGG[e.fn] ?? (e.fn === 'COUNT' && !e.distinct ? ['COUNT', e.star ? 'COUNTROWS' : 'COUNTAX'] : null);

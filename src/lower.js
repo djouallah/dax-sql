@@ -2288,7 +2288,7 @@ class Fusion {
     try {
       conds = lw.isolated(() => [...lw.conds(S.table, new Ctx(rest, S.ctx.mods), res, new Map()), ...lw.securityConds(S.table, res, new Map())]);
     } catch (err) { if (err.code === 'SEMANTIC') return undo(); throw err; }
-    if (b.applies.length > applies || conds.some(c => existsOf(c).some(r => free(r).size > 0))) return undo();
+    if (b.applies.length > applies || conds.some(c => (h.keys.length ? existsOf(c).some(r => free(r).size > 0) : scalarReads(c).query))) return undo();
     // A condition that reads a column the block neither makes nor reads already (a VAR's value
     // made in the aggregate's own block, computed once and shared, aac's [Capacity factor]
     // beside [Capture price]): not this block's to test.

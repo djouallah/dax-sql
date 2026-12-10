@@ -103,3 +103,14 @@ test("segmented dimension CALCULATE sums fuse into one pre-aggregated scan along
   assert.deepEqual(got.map(Object.values), want.map(Object.values));
 });
 
+test("shared CTE containing a LATERAL (apply) does not block sharing of fact aggregates that reference it", async () => {
+  const q = `DEFINE
+    MEASURE Sales[LY] = CALCULATE([Sales Amount], SAMEPERIODLASTYEAR('Date'[Date]))
+    MEASURE Sales[LY2] = [LY] + [LY] + CALCULATE([Sales Amount], SAMEPERIODLASTYEAR('Date'[Date]), Product[Color] <> "")
+  EVALUATE SUMMARIZECOLUMNS('Date'[Year], 'Date'[Month], "a", [LY], "b", [LY2])`;
+  const { sql } = h.dax.planSql(q, { unnest: true });
+  assert.ok((sql.match(/FROM\s+"Sales"/g) ?? []).length <= 2, sql);
+  const got = sorted(await h.run(q));
+  assert.ok(got.length > 0);
+});
+

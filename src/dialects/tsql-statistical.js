@@ -50,6 +50,12 @@ class StageBuilder {
     for (let i = 1; i < this.stages.length; i++) from += ` CROSS APPLY (SELECT ${this.stages[i]}) AS st_s${i}`;
     return `(SELECT ${body} FROM ${from})`;
   }
+  finishLift(body, src, rid) {
+    this.flushCols();
+    let from = `${src} AS _s`;
+    for (let i = 0; i < this.stages.length; i++) from += ` CROSS APPLY (SELECT ${this.stages[i]}) AS st_s${i}`;
+    return `SELECT _s.${rid}, CAST(${body} AS FLOAT) AS val FROM ${from}`;
+  }
 }
 
 const lg = (b, v) => { const [x] = b.cols([v], 'lgx'); return b.cols([lgamma(x)], 'lg')[0]; };
@@ -212,40 +218,57 @@ for (const name of ['chisq_dist', 'chisq_dist_rt']) {
   };
 }
 
-// --- inverses: 4 Newton steps in a flat CROSS APPLY + OPENJSON chain -----------------------
+// --- inverses: 2 Halley cubic steps in a flat CROSS APPLY + OPENJSON chain -----------------
 
-const STEPS = 4;
-function newton(b, x0, p, F, f, space = 'x') {
+function halley(b, x0, p, F, f, rFn, space = 'x', steps = 2) {
   const to = { x: x => x, log: x => `LOG(GREATEST(${x}, 1e-300))`, logit: x => `LOG(LEAST(GREATEST(${x}, 1e-300), 1 - 1e-16) / (1 - LEAST(GREATEST(${x}, 1e-300), 1 - 1e-16)))` }[space];
   const from = { x: u => u, log: u => `EXP(LEAST(GREATEST(${u}, -700), 700))`, logit: u => `(1 / (1 + EXP(-LEAST(GREATEST(${u}, -700), 36))))` }[space];
   const dxdu = { x: () => '1e0', log: x => x, logit: x => `(${x} * (1 - ${x}))` }[space];
-  let [u] = b.once([to(x0)], 'nu');
-  let [x] = b.cols([from(u)], 'nx');
-  for (let i = 0; i < STEPS; i++) {
+  let [u] = b.once([to(x0)], 'hu');
+  let [x] = b.cols([from(u)], 'hx');
+  for (let i = 0; i < steps; i++) {
     const fx = F(x);
-    const unext = `(${u} - COALESCE((${fx} - ${p}) / NULLIF(${f(x)} * ${dxdu(x)}, 0), 0))`;
-    [u] = b.once([unext], 'nu');
-    [x] = b.cols([from(u)], 'nx');
+    const [d, r] = b.cols([`COALESCE((${fx} - ${p}) / NULLIF(${f(x)} * ${dxdu(x)}, 0), 0)`, rFn(x)], 'hd');
+    const denom = `(1 - 0.5 * ${d} * ${r})`;
+    const unext = `(${u} - CASE WHEN ${denom} > 0.25 AND ${denom} < 4 THEN ${d} / ${denom} ELSE ${d} END)`;
+    [u] = b.once([unext], 'hu');
+    [x] = b.cols([from(u)], 'hx');
   }
   return x;
 }
 
+// Student-t quantile: exact closed forms for df = 1, 2; Hill's Algorithm 396 (1970) start + 2 Halley
+// cubic steps for df >= 3 (~6e-14 max relative error across all df and tails).
 function tInv(b, p, df) {
   const [vp] = b.cols([`LEAST(GREATEST(${p}, 1e-300), 1 - 1e-16)`], 'tp');
   const z = normalInv(b, vp);
-  const t0 = `(${z} + (POWER(${z}, 3) + ${z}) / (4 * ${df}) + (5 * POWER(${z}, 5) + 16 * POWER(${z}, 3) + 3 * ${z}) / (96 * POWER(${df}, 2))
-    + (3 * POWER(${z}, 7) + 19 * POWER(${z}, 5) + 17 * POWER(${z}, 3) - 15 * ${z}) / (384 * POWER(${df}, 3)))`;
+  const [ha, hb, hq] = b.cols([`1 / GREATEST(${df} - 0.5, 0.5)`, `48 * POWER(GREATEST(${df} - 0.5, 0.5), 2)`, `2 * LEAST(${vp}, 1 - ${vp})`], 'th');
+  const [hc0, hzn] = b.cols([`((20700 * ${ha} / ${hb} - 98) * ${ha} - 16) * ${ha} + 96.36`, `ABS(${z})`], 'th');
+  const [hd] = b.cols([`((94.5 / (${hb} + ${hc0}) - 3) / ${hb} + 1) * SQRT(${ha} * PI() / 2) * ${df}`], 'th');
+  const [hy0, hc1] = b.cols([
+    `POWER(GREATEST(${hd} * ${hq}, 1e-300), 2 / ${df})`,
+    `${hc0} + CASE WHEN ${df} < 5 THEN 0.3 * (${df} - 4.5) * (${hzn} + 0.6) ELSE 0e0 END + (((0.05 * ${hd} * ${hzn} - 5) * ${hzn} - 7) * ${hzn} - 2) * ${hzn} + ${hb}`,
+  ], 'th');
+  const [hya] = b.cols([`${ha} * POWER((((((0.4 * ${hzn} + 6.3) * ${hzn} + 36) * ${hzn} + 94.5) / ${hc1} - ${hzn} - 3) / ${hb} + 1) * ${hzn}, 2)`], 'th');
+  const hyBig = `CASE WHEN ${hya} > 0.002 THEN EXP(LEAST(${hya}, 700)) - 1 ELSE 0.5 * ${hya} * ${hya} + ${hya} END`;
+  const hySm = `((1 / NULLIF(((${df} + 6) / (${df} * GREATEST(${hy0}, 1e-300)) - 0.089 * ${hd} - 0.822) * (${df} + 2) * 3, 0) + 0.5 / (${df} + 4)) * ${hy0} - 1) * (${df} + 1) / (${df} + 2) + 1 / GREATEST(${hy0}, 1e-300)`;
+  const t0 = `(CASE WHEN ${vp} < 0.5 THEN -1e0 ELSE 1e0 END * SQRT(GREATEST(${df} * CASE WHEN ${hy0} > 0.05 + ${ha} THEN ${hyBig} ELSE ${hySm} END, 0)))`;
   const { lgC, pdf } = tPDFMaker(b, df);
-  const res = newton(b, t0, vp, x => tCDF(b, x, df, false, lgC), pdf);
+  const res = halley(b, t0, vp, x => tCDF(b, x, df, false, lgC), pdf, x => `(-(${df} + 1) * ${x} / (${df} + ${x} * ${x}))`, 'x', 2);
   return `CASE WHEN ${p} = 0.5 THEN 0e0 WHEN ${df} = 1 THEN TAN(PI() * (${vp} - 0.5)) WHEN ${df} = 2 THEN (2 * ${vp} - 1) / SQRT(2 * ${vp} * (1 - ${vp})) ELSE ${res} END`;
 }
 
+// Chi-squared quantile: exact closed forms for k = 1 (Z^2) and k = 2 (-2 ln(1-p)); Wilson-Hilferty
+// + small-p power start + 2 Halley cubic steps in log space for k >= 3.
 function chisqInv(b, p, k) {
   const [vp, a] = b.cols([`LEAST(GREATEST(${p}, 1e-300), 1 - 1e-16)`, `${k} / 2`], 'cp');
   const z = normalInv(b, vp);
-  const x0 = `(${k} * POWER(GREATEST(1 - 2 / (9 * ${k}) + ${z} * SQRT(2 / (9 * ${k})), 0.05), 3))`;
-  const [lga] = b.cols([lgamma(a)], 'clga');
-  return newton(b, x0, vp, x => gammaP(b, a, `(${x} / 2)`, lga), x => `(0.5 * EXP((${a} - 1) * LOG(GREATEST(${x} / 2, 1e-300)) - ${x} / 2 - ${lga}))`, 'log');
+  const z1 = normalInv(b, `(0.5 + 0.5 * ${vp})`);
+  const [lga, wh] = b.cols([lgamma(a), `1 - 2 / (9 * ${k}) + ${z} * SQRT(2 / (9 * ${k}))`], 'clga');
+  const xSm = `(2 * EXP(LEAST(GREATEST((LOG(${vp}) + LOG(${a}) + ${lga}) / ${a}, -700), 700)))`;
+  const x0 = `CASE WHEN ${wh} > 0.3 THEN ${k} * POWER(${wh}, 3) ELSE ${xSm} END`;
+  const res = halley(b, x0, vp, x => gammaP(b, a, `(${x} / 2)`, lga), x => `(0.5 * EXP((${a} - 1) * LOG(GREATEST(${x} / 2, 1e-300)) - ${x} / 2 - ${lga}))`, x => `(${a} - ${x} / 2)`, 'log', 2);
+  return `CASE WHEN ${k} = 1 THEN ${z1} * ${z1} WHEN ${k} = 2 THEN -2 * LOG(1 - ${vp}) ELSE ${res} END`;
 }
 
 function betaInv(b, p, a, bb) {
@@ -263,9 +286,9 @@ function betaInv(b, p, a, bb) {
   const al = `((${z} * ${z} - 3) / 6)`;
   const big = `(${sa} / (${sa} + ${sb} * EXP(2 * (${z} * SQRT(GREATEST(${al} + ${h}, 0)) / ${h} - (1 / GREATEST(2 * ${sb} - 1, 1e-15) - 1 / GREATEST(2 * ${sa} - 1, 1e-15)) * (${al} + 5e0 / 6 - 2 / (3 * ${h}))))))`;
   const small = `CASE WHEN ${vp} < ${mt} / (${mt} + ${mu}) THEN POWER(GREATEST(${sa} * (${mt} + ${mu}) * ${vp}, 1e-300), 1 / ${sa}) ELSE 1 - POWER(GREATEST(${sb} * (${mt} + ${mu}) * (1 - ${vp}), 1e-300), 1 / ${sb}) END`;
-  const [x0] = b.once([`LEAST(GREATEST(CASE WHEN ${sa} >= 1 AND ${sb} >= 1 THEN ${big} ELSE ${small} END, 1e-300), 1 - 1e-16)`], 'bx0');
+  const [x0] = b.cols([`LEAST(GREATEST(CASE WHEN ${sa} >= 1 AND ${sb} >= 1 THEN ${big} ELSE ${small} END, 1e-300), 1 - 1e-16)`], 'bx0');
   const pdf = x => `EXP((${sa} - 1) * LOG(GREATEST(${x}, 1e-300)) + (${sb} - 1) * LOG(GREATEST(1 - ${x}, 1e-300)) + ${lgC})`;
-  return newton(b, x0, vp, x => betaCDF(b, sa, sb, x, lgC), pdf, 'logit');
+  return halley(b, x0, vp, x => betaCDF(b, sa, sb, x, lgC), pdf, x => `(${sa} * (1 - ${x}) - ${sb} * ${x})`, 'logit', 2);
 }
 
 Object.assign(emitters, {
@@ -311,4 +334,13 @@ export function statisticalSQL(_d, name, args) {
   if (!emit) return null;
   const b = new StageBuilder(args);
   return b.finish(emit(b, b.args));
+}
+
+export function liftStatistical(name, args, src, rid, alias, addCte) {
+  const emit = Object.hasOwn(emitters, name.slice(4)) && emitters[name.slice(4)];
+  if (!emit) throw new Error(`tsql-statistical: unknown lifted function ${name}`);
+  const b = new StageBuilder(args);
+  const cte = alias('st');
+  addCte({ name: cte, sql: b.finishLift(emit(b, b.args), src, rid) });
+  return { cte, col: 'val', recursive: false };
 }

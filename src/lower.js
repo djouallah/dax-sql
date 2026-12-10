@@ -2414,6 +2414,27 @@ Fusion.prototype.belowJoins = function belowJoins(g, owns = g.aggs.map(() => [])
   }
   const cols = [...new Set([...g.keyExprs, ...keptJoins.map(j => j.on)].flatMap(e => [...R(e).cols].filter(c => base.has(c))))];
   if (!cols.length) return null;
+  // When tableRows cardinality hints are provided, skip fact pre-aggregation if the inner GROUP BY
+  // grain is near the fact table's row count (pre-grouping barely collapses rows and adds hash cost).
+  if (typeof this.lw.options.tableRows === 'function') {
+    const factRows = this.lw.options.tableRows(b.from.table);
+    if (typeof factRows === 'number' && factRows > 0) {
+      if (cols.some(c => c.lineage && (c.lineage.unique || b.from.table.key === c.lineage))) return null;
+      const fkTables = new Set();
+      for (const c of cols) {
+        const j = keptJoins.find(x => x.on?.k === 'pop' && x.on.op === 'eq' && x.on.a.some(a => a.k === 'ref' && a.col === c));
+        if (j?.rel.k === 'scan') fkTables.add(j.rel.table);
+      }
+      if (fkTables.size) {
+        let est = 1, known = 0;
+        for (const tb of fkTables) {
+          const n = this.lw.options.tableRows(tb);
+          if (typeof n === 'number' && n > 0) { est *= n; known++; }
+        }
+        if (known > 0 && est >= 0.25 * factRows) return null;
+      }
+    }
+  }
   // Share identical inner aggregates across fused measures (e.g. filtered and unfiltered SUM(amt))
   // so the inner pre-aggregation matches single-measure groups for CTE sharing.
   const baseNames = new Map(b.from.cols.map((c, i) => [c, `b#${i}`]));

@@ -8,7 +8,8 @@ import * as P from '../plan.js';
 import { kids, scalarsOf, mapKids, existsOf } from './decorrelate.js';
 import { clone } from './clone.js';
 
-export function share(root) {
+export function share(root, options = {}) {
+  const tableRows = typeof options?.tableRows === 'function' ? options.tableRows : null;
   const keys = new WeakMap(), count = new Map(), sym = new Map();
   const intern = s => { let i = sym.get(s); if (i === undefined) { i = sym.size; sym.set(s, i); } return i; };
   // Each subtree's key: its operator, its own values (a column as the position its kids give
@@ -34,7 +35,38 @@ export function share(root) {
   // joined to its dimensions), written once they are read whole at each place, the conditions
   // each place puts on them no longer below the join; what is shared inside it still is.
   const top = r => (r.k === 'project' ? top(r.src) : r);
-  const worth = r => r.k !== 'shared' && !key(r).includes('@') && hasWork(r) && top(r).k !== 'join';
+  const scansOf = (r, out = new Set()) => {
+    if (r.k === 'scan') out.add(r.table);
+    else if (r.k === 'shared') scansOf(r.def.rel, out);
+    else kids(r).forEach(k => scansOf(k, out));
+    return out;
+  };
+  const nearFactGrain = r => {
+    if (!tableRows) return false;
+    const t = top(r);
+    if (t.k !== 'aggregate' && t.k !== 'distinct') return false;
+    const scans = scansOf(t.src);
+    let fact = null, factRows = 0;
+    for (const tb of scans) {
+      const n = tableRows(tb);
+      if (typeof n === 'number' && n > factRows) { factRows = n; fact = tb; }
+    }
+    if (!fact || factRows <= 0) return false;
+    const keyCols = t.k === 'aggregate'
+      ? t.keys.map(k => k.col.lineage ?? (k.expr.k === 'ref' ? k.expr.col.lineage : null)).filter(Boolean)
+      : t.cols.map(c => c.lineage).filter(Boolean);
+    if (!keyCols.length) return false;
+    if (keyCols.some(c => c.table === fact && (c.unique || fact.key === c))) return true;
+    const keyTables = new Set(keyCols.map(c => c.table).filter(tb => tb !== fact));
+    if (!keyTables.size) return false;
+    let est = 1, known = 0;
+    for (const tb of keyTables) {
+      const n = tableRows(tb);
+      if (typeof n === 'number' && n > 0) { est *= n; known++; }
+    }
+    return known > 0 && est >= 0.5 * factRows;
+  };
+  const worth = r => r.k !== 'shared' && !key(r).includes('@') && hasWork(r) && top(r).k !== 'join' && !nearFactGrain(r);
   // A node the tree holds twice (the same object) becomes one node, read twice.
   const memo = new Map();
   const S = r => {

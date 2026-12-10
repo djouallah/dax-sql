@@ -274,3 +274,37 @@ test('(SUMMARIZE | DESCRIBE <model query>) inside parentheses: the query compile
   assert.deepEqual(described.map(r => r.column_name), ['Color', 'orders']);
   // (EXPLAIN is no subquery in DuckDB at all.)
 });
+
+// views.update() (#46) and views.setFacts() (#42): swap tableSource, metadata, and facts without rebuilding Model.
+test('views.update() and views.setFacts(): update tableSource, metadata, and facts in place (#42, #46)', async () => {
+  const v = createViews({ viewColumns: [['data_as_of', 'VARCHAR']] });
+  v.define('contoso', tmslToModel(bim), { tablesFrom: 'local', columns: { data_as_of: '2026-01-01' } });
+  const modelBefore = v.get('contoso').compiler.model;
+  const q = 'SELECT Product.ProductKey, AGG("Sales Amount") AS s FROM contoso GROUP BY ALL';
+  const sqlBefore = v.rewrite(q)[0].sql;
+
+  v.update('contoso', {
+    tableSource: (t, fallback) => `"onelake".${fallback}`,
+    tablesFrom: 'onelake',
+    columns: { data_as_of: '2026-12-10' },
+  });
+  assert.equal(v.get('contoso').compiler.model, modelBefore, 'Model instance is reused');
+  const sqlUpdated = v.rewrite(q)[0].sql;
+  assert.match(sqlUpdated, /"onelake"\."Sales"/);
+  assert.match(sqlUpdated, /"onelake"\."Product"/);
+  assert.notEqual(sqlUpdated, sqlBefore);
+  const [shown] = await h.sql(v.rewrite('SHOW SEMANTIC VIEWS')[0].sql);
+  assert.equal(shown.tables_from, 'onelake');
+  assert.equal(shown.data_as_of, '2026-12-10');
+
+  const rels = v.get('contoso').compiler.orphanCheck().rels;
+  const orphans = Object.fromEntries(rels.map(r => [r.key, false]));
+  v.setFacts('contoso', { orphans });
+  assert.equal(v.get('contoso').compiler.model, modelBefore, 'setFacts reuses Model instance');
+  const sqlWithFacts = v.rewrite(q)[0].sql;
+  assert.doesNotMatch(sqlWithFacts, /"Product"/);
+  assert.notEqual(sqlWithFacts, sqlUpdated);
+  assert.throws(() => v.update('missing', { tablesFrom: 'x' }), e => e.code === 'CATALOG');
+  assert.throws(() => v.setFacts('missing', { orphans: {} }), e => e.code === 'CATALOG');
+});
+

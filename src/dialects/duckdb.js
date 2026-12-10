@@ -19,11 +19,14 @@ const g15 = v => `CAST(printf('%.15g', CAST(${v} AS DOUBLE)) AS DOUBLE)`;
 const EN_US_DATES = ['%m/%d/%Y', '%m/%d/%Y %I:%M:%S %p', '%m/%d/%Y %I:%M %p', '%m/%d/%Y %H:%M:%S', '%m/%d/%Y %H:%M',
   '%B %d, %Y', '%b %d, %Y', '%B %d, %Y %I:%M:%S %p', '%B %d, %Y %I:%M %p', '%B %d, %Y %H:%M:%S', '%B %d, %Y %H:%M',
   '%B %d %Y', '%b %d %Y', '%d %B %Y', '%d %b %Y', '%B %Y', '%b %Y', '%d-%B-%Y', '%d-%b-%Y', '%Y/%m/%d', '%Y/%m/%d %H:%M:%S', '%Y/%m/%d %H:%M', '%Y-%m-%d'];
-// Text as a date and time (dax_d): M/D/YY in this century (DuckDB's cast reads 3/5/24 as the year
+// Text as a date and time (`v`): M/D/YY in this century (DuckDB's cast reads 3/5/24 as the year
 // 3), a time alone on 1899-12-30 (Power BI: DATEVALUE("12:30")), ISO, then as en-US writes one.
-const enUsDate = last => `CASE WHEN regexp_full_match(dax_d, '[0-9]{1,2}/[0-9]{1,2}/[0-9]{2}') THEN try_strptime(dax_d, '%m/%d/%y')
-  WHEN regexp_full_match(dax_d, '[0-9]{1,2}:[0-9]{2}(:[0-9]{2})?') THEN TIMESTAMP '1899-12-30'
-  ELSE COALESCE(TRY_CAST(dax_d AS TIMESTAMP), try_strptime(dax_d, [${EN_US_DATES.map(f => `'${f}'`).join(', ')}])${last}) END`;
+const enUsDate = (last, v = 'dax_d') => `CASE WHEN regexp_full_match(${v}, '[0-9]{1,2}/[0-9]{1,2}/[0-9]{2}') THEN try_strptime(${v}, '%m/%d/%y')
+  WHEN regexp_full_match(${v}, '[0-9]{1,2}:[0-9]{2}(:[0-9]{2})?') THEN TIMESTAMP '1899-12-30'
+  ELSE COALESCE(TRY_CAST(${v} AS TIMESTAMP), try_strptime(${v}, [${EN_US_DATES.map(f => `'${f}'`).join(', ')}])${last}) END`;
+// Safe to repeat inline instead of allocating a per-row [body FOR x IN [v]][1] list wrapper:
+// DuckDB 2.0 CSEs repeated flat expressions without list allocation overhead.
+const safeInline = s => s.length <= 160 && !/\b(random|SELECT)\b/i.test(s);
 
 export class DuckDBDialect extends Dialect {
   // DuckDB orders no window by a volatile expression, and error() is one (blind20261205-0019:
@@ -34,7 +37,12 @@ export class DuckDBDialect extends Dialect {
   nativeFns = new Set(['format_number', 'format_date', 'dax_format_number', 'dax_format_date', 'unicode', 'exact', 'parse_datetime']);
   // The financial functions (duckdb-financial.js).
   financialFns = true;
+  // Reserve MATERIALIZED for chained or >=3-use CTEs (e.g. PATH doubling chains); leave 2-read leaf
+  // CTEs un-fenced so DuckDB 2.0 can push filters and projections across them.
   materialized = 'MATERIALIZED ';
+  materializeCte(_d, { totalReads, cteReads, readsCte }) {
+    return cteReads >= 2 || (totalReads >= 2 && readsCte) || totalReads >= 3;
+  }
 
   type(t) { return t === 'double' ? 'DOUBLE' : super.type(t); }
   // A double to a whole number half away from zero, as DAX converts one (CONVERT(2.5, INTEGER)
@@ -127,7 +135,7 @@ export class DuckDBDialect extends Dialect {
   // the time when it is not midnight; TRUE as "TRUE".
   text(sql, t) {
     if (t === 'double' || t === 'decimal') return generalNumber(sql, t);
-    if (t === 'datetime' || t === 'date') return `[${generalDate('dax_tv')} FOR dax_tv IN [${sql}]][1]`;
+    if (t === 'datetime' || t === 'date') return safeInline(sql) ? `(${generalDate(sql)})` : `[${generalDate('dax_tv')} FOR dax_tv IN [${sql}]][1]`;
     return super.text(sql, t);
   }
 
@@ -167,9 +175,13 @@ export class DuckDBDialect extends Dialect {
       // A fixed decimal over a whole number: the exact quotient of ten-thousandths, rounded half
       // away from zero. Over 0 (or, for /, a blank): as / and DIVIDE do with any number.
       case 'cydiv': case 'cydivide': {
-        const zero = name === 'cydiv' ? 'CAST(sign(dax_q.n) AS DOUBLE) / 0' : z ?? 'NULL';
-        return `[CASE WHEN COALESCE(dax_q.d, 0) = 0 THEN ${zero}
-          ELSE sign(dax_q.n) * sign(dax_q.d) * ((2 * abs(dax_q.n) + abs(dax_q.d)) // (2 * abs(dax_q.d))) / 10000 END
+        const body = (n, d) => {
+          const zero = name === 'cydiv' ? `CAST(sign(${n}) AS DOUBLE) / 0` : z ?? 'NULL';
+          return `CASE WHEN COALESCE(${d}, 0) = 0 THEN ${zero}
+          ELSE sign(${n}) * sign(${d}) * ((2 * abs(${n}) + abs(${d})) // (2 * abs(${d}))) / 10000 END`;
+        };
+        if (safeInline(x) && safeInline(y)) return `(${body(`CAST(round(${x} * 10000) AS HUGEINT)`, `CAST(${y} AS HUGEINT)`)})`;
+        return `[${body('dax_q.n', 'dax_q.d')}
           FOR dax_q IN [{'n': CAST(round(${x} * 10000) AS HUGEINT), 'd': CAST(${y} AS HUGEINT)}]][1]`;
       }
       case 'iseven': return `(CAST(trunc(${x}) AS BIGINT) % 2 = 0)`;
@@ -184,9 +196,12 @@ export class DuckDBDialect extends Dialect {
       case 'mod': return `(${x} - ${y} * floor(${x} / ${y}))`;
       case 'quotient': return `CAST(trunc(${x} / ${y}) AS BIGINT)`;
       case 'round': return `round(${x}, CAST(${y} AS INTEGER))`;
-      // A fixed decimal: four places, within a 64-bit count of ten-thousandths (bound once).
-      case 'currency': return `[CASE WHEN abs(dax_c) >= 922337203685477.5808 THEN error('DAX: the result of a conversion or arithmetic operation is too large or too small for a fixed decimal number')
-        ELSE round(dax_c, 4) END FOR dax_c IN [${x}]][1]`;
+      // A fixed decimal: four places, within a 64-bit count of ten-thousandths.
+      case 'currency': {
+        const body = v => `CASE WHEN abs(${v}) >= 922337203685477.5808 THEN error('DAX: the result of a conversion or arithmetic operation is too large or too small for a fixed decimal number')
+        ELSE round(${v}, 4) END`;
+        return safeInline(x) ? `(${body(x)})` : `[${body('dax_c')} FOR dax_c IN [${x}]][1]`;
+      }
       // The value scaled to the digit that is kept is read to 15 significant digits before it is
       // cut, as Power BI does: 0.29 * 100 is 28.999999999999996 in binary, and ROUNDDOWN(0.29, 2)
       // is 0.29, not 0.28. The same for a multiple: 0.3 / 0.1 is 2.9999999999999996.
@@ -207,13 +222,15 @@ export class DuckDBDialect extends Dialect {
       case 'value': return `CAST(${x} AS DOUBLE)`;
       // Text as a date and time: ISO, or as en-US writes one (3/5/2024, March 5, 2024, 29-Feb-2024,
       // with a time); a blank where it is none (the plan raises DAX's error there).
-      case 'parse_datetime':
-        return `[${enUsDate('')} FOR dax_d IN [trim(${x})]][1]`;
+      case 'parse_datetime': {
+        const tv = `trim(${x})`;
+        return safeInline(x) ? `(${enUsDate('', tv)})` : `[${enUsDate('')} FOR dax_d IN [${tv}]][1]`;
+      }
       case 'cast': {
         const t = JSON.parse(y.replace(/^'|'$/g, '"'));
         // Text as a date: ISO, or as en-US writes one (3/5/2024, March 5, 2024, with a time).
         if (t === 'datetime' && nodes[0]?.t === 'string')
-          return `[${enUsDate(', CAST(dax_d AS TIMESTAMP)')} FOR dax_d IN [${x}]][1]`;
+          return safeInline(x) ? `(${enUsDate(`, CAST(${x} AS TIMESTAMP)`, x)})` : `[${enUsDate(', CAST(dax_d AS TIMESTAMP)')} FOR dax_d IN [${x}]][1]`;
         return this.cast(x, t);
       }
       // text
@@ -225,7 +242,7 @@ export class DuckDBDialect extends Dialect {
       // characters, at least) is searched for them.
       case 'len': {
         const n = v => `(length(${v}) + CASE WHEN strlen(${v}) - length(${v}) >= 3 THEN length(regexp_replace(${v}, '[^\\x{10000}-\\x{10FFFF}]', '', 'g')) ELSE 0 END)`;
-        return /^[\w."]+$/.test(x) ? n(x) : `[${n('dax_l')} FOR dax_l IN [${x}]][1]`;
+        return safeInline(x) ? n(x) : `[${n('dax_l')} FOR dax_l IN [${x}]][1]`;
       }
       // (ß kept: DuckDB's upper makes it ẞ, Power BI's UPPER("straße") is "STRAßE".)
       case 'upper': return `array_to_string(list_transform(string_split(${x}, 'ß'), lambda dax_u: upper(dax_u)), 'ß')`;

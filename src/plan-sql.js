@@ -212,7 +212,24 @@ export class PlanSql {
     if (this.d.rewriteCtes && this.ctes.length && this.d.rewriteCtes(this.ctes, p => this.alias(p))) this.recursive = true;
     // The definitions, each evaluated once. The same as its CTEs and the SELECT that reads them
     // (parts), for an engine that cannot nest a WITH (compileStatement lifts them).
-    const ctes = this.ctes.map(d => `${d.name} AS ${this.d.materialized}(${d.sql})`);
+    const cteReads = new Map(), totalReads = new Map();
+    for (const d of this.ctes) {
+      for (const r of d.reads ?? []) {
+        cteReads.set(r.name, (cteReads.get(r.name) ?? 0) + 1);
+        totalReads.set(r.name, (totalReads.get(r.name) ?? 0) + 1);
+      }
+    }
+    for (const r of bodyReads) totalReads.set(r.name, (totalReads.get(r.name) ?? 0) + 1);
+    const mat = d => {
+      if (!this.d.materialized) return '';
+      if (!this.d.materializeCte) return this.d.materialized;
+      return this.d.materializeCte(d, {
+        totalReads: totalReads.get(d.name) ?? 0,
+        cteReads: cteReads.get(d.name) ?? 0,
+        readsCte: (d.reads?.length ?? 0) > 0,
+      }) ? this.d.materialized : '';
+    };
+    const ctes = this.ctes.map(d => `${d.name} AS ${mat(d)}(${d.sql})`);
     this.parts = { ctes: ctes.map(c => this.d.finish(c)), body: this.d.finish(sql) };
     // A dialect whose engine writes a definition where it is read, not once (Fabric), may write
     // some as statements before the query's (T-SQL: temporary tables).

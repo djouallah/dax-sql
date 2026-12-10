@@ -34,7 +34,7 @@
 // missing (a statement that reads one: SHOW, DESCRIBE, a query) or already there (define).
 import { DaxError } from './errors.js';
 import { nameParts, spliceStatement, numberMarkers } from './sql.js';
-import { checkOptions, input, VIEWS, DEFINE, DROP, NAMES } from './options.js';
+import { checkOptions, input, VIEWS, DEFINE, UPDATE, DROP, NAMES } from './options.js';
 
 const lc = s => String(s).toLowerCase();
 const str = s => (s == null ? 'NULL' : `'${String(s).replace(/'/g, "''")}'`);
@@ -370,6 +370,23 @@ export function makeViews(createCompiler, options = {}) {
     v.columns = { ...v.columns, ...columnValues('annotate', values) };
   }
 
+  // Update tableSource, tablesFrom, and/or host columns in place without rebuilding Model.
+  function update(name, given = {}) {
+    const { tableSource, tablesFrom, columns } = checkOptions('update', given, UPDATE);
+    const v = resolve(name);
+    if (!v) throw fail(`semantic view ${nameParts(name).join('.')} does not exist`, 'CATALOG');
+    if (Object.hasOwn(given ?? {}, 'tablesFrom')) v.tablesFrom = tablesFrom ?? 'search path';
+    if (columns !== undefined) v.columns = { ...v.columns, ...columnValues('update', columns) };
+    if (Object.hasOwn(given ?? {}, 'tableSource') && v.compiler) v.compiler.setTableSource(tableSource);
+  }
+
+  // Merge newly discovered data facts (orphans, trailingSpaces) into a view's compiler in place.
+  function setFacts(name, facts) {
+    const v = resolve(name);
+    if (!v) throw fail(`semantic view ${nameParts(name).join('.')} does not exist`, 'CATALOG');
+    usable(v).compiler.setFacts(facts);
+  }
+
   function drop(name, given = {}) {
     const { ifExists = false } = checkOptions('drop', given, DROP);
     const v = resolve(name);
@@ -561,6 +578,8 @@ export function makeViews(createCompiler, options = {}) {
   return {
     define,
     annotate,
+    update,
+    setFacts,
     drop,
     names,
     // A view by its name, in full or in part (an error when the part fits more than one).

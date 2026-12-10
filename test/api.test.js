@@ -271,3 +271,62 @@ test('describe(): the model\'s name and description, whatever its format', async
   assert.equal(none.name, null);
   assert.equal(none.description, null);
 });
+
+// Mutable setFacts() and scoped orphanCheck({ only }) (#42): lazy orphan discovery without rebuilding Model.
+test('setFacts() and orphanCheck({ only }): update facts in place matching createCompiler byte-for-byte (#42)', () => {
+  const m = model();
+  const c = createCompiler(m);
+  const all = c.orphanCheck();
+  assert.ok(all.rels.length >= 2);
+  const firstKey = all.rels[0].key;
+  const scoped = c.orphanCheck({ only: [firstKey] });
+  assert.deepEqual(scoped.rels.map(r => r.key), [firstKey]);
+  inputError(() => c.orphanCheck({ only: ['no|such|rel'] }));
+  inputError(() => c.setFacts(null));
+  inputError(() => c.setFacts({ bad: {} }));
+
+  const q = `EVALUATE SUMMARIZECOLUMNS(Product[ProductKey], "s", [Sales Amount])`;
+  const before = c.compile(q).sql;
+  const orphans = Object.fromEntries(all.rels.map(r => [r.key, false]));
+  c.setFacts({ orphans });
+  const after = c.compile(q).sql;
+  const fresh = createCompiler(m, { orphans: r => orphans[r.key] }).compile(q).sql;
+  assert.equal(after, fresh, 'setFacts matches fresh createCompiler(model, { orphans }) byte-for-byte');
+  assert.notEqual(after, before, 'orphans=false drops key-only dimension join');
+  assert.doesNotMatch(after, /"Product"/);
+  // Incremental merge: setting trailingSpaces preserves previously merged orphans.
+  const qColor = `EVALUATE SUMMARIZECOLUMNS(Product[Color], "s", [Sales Amount])`;
+  c.setFacts({ trailingSpaces: { 'Product|Color': true } });
+  const withTrim = c.compile(qColor).sql;
+  const freshBoth = createCompiler(m, { orphans: r => orphans[r.key], trailingSpaces: col => col.key === 'Product|Color' }).compile(qColor).sql;
+  assert.equal(withTrim, freshBoth);
+});
+
+// Optional tableRows cardinality hint (#44): skips counterproductive pre-aggregation when near fact grain.
+test('tableRows: skips belowJoins pre-aggregation when FK dimension grain approaches fact rows (#44)', async () => {
+  const m = model();
+  const q = `EVALUATE SUMMARIZECOLUMNS(Customer[City], "s", [Sales Amount])`;
+  const plain = createCompiler(m).compile(q).sql;
+  const smallDim = createCompiler(m, { tableRows: t => (t.name === 'Sales' ? 1_000_000 : 100) }).compile(q).sql;
+  const largeDim = createCompiler(m, { tableRows: t => (t.name === 'Sales' ? 1000 : 900) }).compile(q).sql;
+  assert.equal(smallDim, plain, 'small dimension keeps belowJoins pre-aggregation');
+  assert.notEqual(largeDim, plain, 'near-fact-grain dimension skips belowJoins pre-aggregation');
+  assert.equal((plain.match(/\bGROUP BY\b/g) ?? []).length, 2);
+  assert.equal((largeDim.match(/\bGROUP BY\b/g) ?? []).length, 1);
+  inputError(() => createCompiler(m, { tableRows: 42 }));
+});
+
+// DuckDB dialect (#45): inline short non-volatile expressions instead of [body FOR x IN [v]][1] list bindings,
+// while preserving list bindings for volatile expressions like RAND().
+test('DuckDB dialect: inlines non-volatile short expressions and keeps list bindings for volatile ones (#45)', () => {
+  const c = createCompiler(model());
+  const cy = c.compile('EVALUATE ROW("a", FIXED(12.34567, 4), "b", LEN(TRIM(" hello ")), "d", DATEVALUE("2024-03-05"))').sql;
+  assert.doesNotMatch(cy, /\bFOR dax_(c|l|d) IN \[/);
+  const vol = c.compile('EVALUATE ROW("r", LEN(FORMAT(RAND(), "0.00")))').sql;
+  assert.match(vol, /\bFOR dax_l IN \[/);
+  // Direct SQL matches Substrait round-trip SQL (#41).
+  const direct = c.compile(Q).sql;
+  const viaPlanSql = c.planSql(Q, { correlated: true }).sql;
+  assert.equal(direct, viaPlanSql);
+});
+

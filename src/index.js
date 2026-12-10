@@ -80,7 +80,7 @@ import { trimScans, paddedOf, LOAD_TEXT, FIRST_DAY } from './passes/trim.js';
 import { ownRows } from './passes/own-rows.js';
 import * as P from './plan.js';
 import { kids, scalarsOf } from './passes/decorrelate.js';
-import { pipe, checked } from './check.js';
+import { pipe, checked, checking } from './check.js';
 // The correlated plan: the plan before decorrelation, its scalars standard, its measures fused,
 // a subtree held more than once one definition.
 // A plan's size: its operators and its scalars' nodes, its definitions' once each.
@@ -97,15 +97,17 @@ function planSize(root) {
   for (const d of root.defs ?? []) R(d.rel);
   return n;
 }
-const correlated = pipe([['ownRows', ownRows], ['fuseApplies', fuseApplies], ['standard', standard], ['unnestWindows', unnestWindows], ['closed', closed], ['semijoins', semijoins], ['outer', outer], ['prune', prune], ['joins', joins], ['share', share], ['inline', inline], ['renames', renames], ['prune', prune], ['exact', exact]]);
+const makeCorrelated = sharePass => pipe([['ownRows', ownRows], ['fuseApplies', fuseApplies], ['standard', standard], ['unnestWindows', unnestWindows], ['closed', closed], ['semijoins', semijoins], ['outer', outer], ['prune', prune], ['joins', joins], ['share', sharePass], ['inline', inline], ['renames', renames], ['prune', prune], ['exact', exact]]);
+const makeUnnested = sharePass => pipe([['ownRows', ownRows], ['fuseApplies', fuseApplies], ['standard', standard], ['unnest', unnest], ['joins', joins], ['fuse', fuse], ['outer', outer], ['prune', prune], ['joins', joins], ['share', sharePass], ['inline', inline], ['renames', renames], ['prune', prune], ['exact', exact]]);
+const correlated = makeCorrelated(share);
 // The correlated plan unnested (passes/unnest.js), for an engine that does not unnest: no apply,
 // no correlated EXISTS; the σ over × it leaves joins, the measures over the same rows one grouping.
-const unnested = pipe([['ownRows', ownRows], ['fuseApplies', fuseApplies], ['standard', standard], ['unnest', unnest], ['joins', joins], ['fuse', fuse], ['outer', outer], ['prune', prune], ['joins', joins], ['share', share], ['inline', inline], ['renames', renames], ['prune', prune], ['exact', exact]]);
+const unnested = makeUnnested(share);
 // The plan read back from Substrait, checked as any pass's (DAXSQL_CHECK).
 const readBack = checked('the Substrait read back', x => x, { final: true });
 import { explain as drawPlan } from './explain.js';
 import { optimize } from './passes/index.js';
-import { checkOptions, input as inputError, COMPILER, PLAN, SUBSTRAIT, FACTS_CHECK } from './options.js';
+import { checkOptions, input as inputError, COMPILER, PLAN, SUBSTRAIT, FACTS_CHECK, ORPHAN_CHECK } from './options.js';
 
 export { DaxError } from './errors.js';
 export { Dialect } from './dialects/base.js';
@@ -229,15 +231,17 @@ export function createCompiler(input, options = {}) {
   }
 
   const cache = new Map();
-  // Every dialect's SQL is the query plan's (lower.js), written from it as Substrait (substrait.js)
-  // read back (substrait-read.js): nothing reaches the SQL that the Substrait does not carry.
-  // DuckDB is given the plan correlated (it unnests it itself), T-SQL, Polars and DataFusion the
-  // plan unnested (passes/unnest.js: Fabric runs some correlated subqueries row by row; Polars
-  // main does not unnest them all yet, what it fails on its bug to file; DataFusion 56 unnests
-  // them, but the suite measures it on the unnested plan). There is no other way to SQL.
-  const pipeline = dialect.name === 'duckdb' ? correlated : unnested;
+  // Every dialect's SQL is the query plan's (lower.js). When DAXSQL_CHECK is enabled, it round-trips
+  // through Substrait JSON (substrait.js -> substrait-read.js) to verify nothing reaches SQL that
+  // Substrait does not carry; when unset (QuickJS / production hosts), skip the JSON round-trip.
+  const sharePass = options.tableRows ? r => share(r, { tableRows: options.tableRows }) : share;
+  const corrPipe = options.tableRows ? makeCorrelated(sharePass) : correlated;
+  const unnestPipe = options.tableRows ? makeUnnested(sharePass) : unnested;
+  const pipeline = dialect.name === 'duckdb' ? corrPipe : unnestPipe;
   // The text columns the caller says hold trailing spaces, read trimmed (passes/trim.js).
-  const padded = paddedOf(options);
+  let padded = paddedOf(options);
+  const baseOrphans = options.orphans, baseTrailing = options.trailingSpaces;
+  const mergedOrphans = {}, mergedTrailing = {};
   // The engine's pass, after the Substrait is read: a function the plan defines that the dialect
   // writes as its own (DuckDB's FORMAT) its arguments alone, and what only its definition read
   // pruned. (In place: the plan is the one just read.)
@@ -255,15 +259,19 @@ export function createCompiler(input, options = {}) {
     walk(plan);
     return found ? prune(plan) : plan;
   };
+  const finalize = (plan, columns, castOutput) => (checking
+    ? readBack(engine(readSubstrait(JSON.parse(JSON.stringify(toSubstrait(plan).plan)), model, { columns, castOutput })))
+    : engine(plan));
   const planned = opts => statements => statements.map(s => {
     const o = { ...opts, calcColumn, calcTable, security, duckdbSemantics: dialect.name === 'duckdb', variantType: !!dialect.variantType, daxDates: true, financialFns: dialect.financialFns ?? false, daxFns: dialect.daxFns };
     const lw = new Lowerer(model, o), p = lw.query(s);
     const passed = pipeline(p.plan);
-    const plan = readBack(engine(readSubstrait(JSON.parse(JSON.stringify(toSubstrait(trimScans(passed, padded)).plan)), model, { columns: p.columns, castOutput: options.castOutput })));
+    const size = planSize(passed);
+    const plan = finalize(trimScans(passed, padded), p.columns, options.castOutput);
     const ps = new PlanSql(model, dialect, o);
     const sql = ps.query({ ...p, plan });
     // Its size (the smaller of a calculation group's two forms is kept): the plan's, after the passes.
-    return { sql, ctes: ps.parts.ctes, body: ps.parts.body, aliases: ps.n, ordered: p.ordered, columns: p.columns, size: planSize(passed) };
+    return { sql, ctes: ps.parts.ctes, body: ps.parts.body, aliases: ps.n, ordered: p.ordered, columns: p.columns, size };
   });
   // `dax`: the query's text, or its tree (keyed by `key`, the text it was built from).
   // `extra`: options of this compilation only (aliasStart).
@@ -354,7 +362,7 @@ export function createCompiler(input, options = {}) {
     return [p];
   }
   // The plan a call asks for: { unnest }, { correlated }, { optimize: false } (as lowered), or optimized.
-  const pick = (plan, o) => (o.unnest ? unnested(plan) : o.correlated ? correlated(plan) : o.optimize === false ? plan : optimize(plan));
+  const pick = (plan, o) => (o.unnest ? unnestPipe(plan) : o.correlated ? corrPipe(plan) : o.optimize === false ? plan : optimize(plan));
   // A measure's type alone: the type of its query's one column, as lowered (no SQL written).
   const measureTypes = new Map();
   const measureType = m => {
@@ -462,9 +470,9 @@ export function createCompiler(input, options = {}) {
     }
     return { items, columns };
   };
-  // A statement's plan -> { sql, columns }: written as Substrait and read back (planSql).
+  // A statement's plan -> { sql, columns }: written as Substrait and read back when DAXSQL_CHECK is set.
   const sqlOf = (p, o) => {
-    const plan = readBack(engine(readSubstrait(JSON.parse(JSON.stringify(toSubstrait(trimScans(pick(p.plan, o), padded)).plan)), model, { columns: p.columns, castOutput: options.castOutput })));
+    const plan = finalize(trimScans(pick(p.plan, o), padded), p.columns, options.castOutput);
     return { sql: new PlanSql(model, dialect, options).query({ ...p, plan }), columns: p.columns };
   };
   const onePlan = text => {
@@ -518,16 +526,54 @@ export function createCompiler(input, options = {}) {
     },
     // (Its key and extra arguments are the compiler's own: SQL's, and a statement's aliases.)
     compileAll: dax => compileAll(dax),
+    // Merge newly discovered data facts (orphans, trailingSpaces) into this compiler without
+    // rebuilding Model or measureTypes, clearing only the compiled SQL cache.
+    setFacts(facts) {
+      if (facts == null || typeof facts !== 'object' || Array.isArray(facts)) {
+        throw inputError('setFacts: facts is { orphans: { key: true or false }, trailingSpaces: { key: true or false } }');
+      }
+      checkOptions('setFacts', { facts }, { facts: COMPILER.facts });
+      if (facts.orphans) {
+        Object.assign(mergedOrphans, facts.orphans);
+        options.orphans = r => (Object.hasOwn(mergedOrphans, r.key) ? mergedOrphans[r.key] : baseOrphans?.(r));
+      }
+      if (facts.trailingSpaces) {
+        Object.assign(mergedTrailing, facts.trailingSpaces);
+        options.trailingSpaces = c => (Object.hasOwn(mergedTrailing, c.key) ? mergedTrailing[c.key] === true : baseTrailing?.(c) === true);
+        padded = paddedOf(options);
+        base.options.trailingSpaces = options.trailingSpaces;
+        base.padded = null;
+        calc.clear();
+        tables.clear();
+      }
+      cache.clear();
+    },
+    // Swap the tableSource resolver in place without rebuilding Model, clearing only the SQL cache.
+    setTableSource(fn) {
+      if (fn != null && typeof fn !== 'function') throw inputError('setTableSource: tableSource is a function');
+      if (fn == null) delete options.tableSource;
+      else options.tableSource = fn;
+      cache.clear();
+    },
     // The orphans option's answers, as one statement to run on the data: { sql, rels }. sql is a
     // SELECT of one row, a boolean column for each entry of rels (true: that relationship's many
     // side holds a key its one side lacks, a NULL or empty one too); rels are what orphans
     // receives ({ key, name, many, one }), so a caller keys its answers by rel.key. In this
     // compiler's dialect and with its tableSource. It reads the tables as the blank row's own test
     // does: without row-level security. A relationship on a calculated column is not listed.
-    orphanCheck() {
+    // `only`: check only the listed relationship keys.
+    orphanCheck(opts) {
+      opts = checkOptions('orphanCheck', opts, ORPHAN_CHECK);
       const o = { ...options, calcColumn, calcTable, security };
-      const p = new Lowerer(model, o).orphanCheck();
-      const plan = readBack(engine(readSubstrait(JSON.parse(JSON.stringify(toSubstrait(trimScans(pipeline(p.plan), padded)).plan)), model, { columns: p.columns, castOutput: false })));
+      let want = () => true;
+      if (opts.only != null) {
+        const all = new Set(new Lowerer(model, o).orphanCheck().rels.map(r => r.key));
+        for (const k of opts.only) if (!all.has(k)) throw inputError(`orphanCheck: no relationship ${k} (only takes keys of orphanCheck().rels)`);
+        const set = new Set(opts.only);
+        want = k => set.has(k);
+      }
+      const p = new Lowerer(model, o).orphanCheck(() => true, want);
+      const plan = finalize(trimScans(pipeline(p.plan), padded), p.columns, false);
       return { sql: new PlanSql(model, dialect, o).query({ ...p, plan }), rels: p.rels };
     },
     // The trailingSpaces option's answers, as one statement to run on the data: { sql, columns }.
@@ -538,7 +584,7 @@ export function createCompiler(input, options = {}) {
     trailingSpacesCheck() {
       const { items, columns } = trailingParts();
       const p = { plan: P.output(P.oneRow(), items, [], []), ordered: false, columns: items.map(i => ({ name: i.name, dax: null, type: 'bool', lineage: null })) };
-      const plan = readBack(engine(readSubstrait(JSON.parse(JSON.stringify(toSubstrait(pipeline(p.plan)).plan)), model, { columns: p.columns, castOutput: false })));
+      const plan = finalize(pipeline(p.plan), p.columns, false);
       return { sql: new PlanSql(model, dialect, options).query({ ...p, plan }), columns };
     },
     // Both checks in one statement, and what its row says as plain data (the facts option):
@@ -584,7 +630,7 @@ export function createCompiler(input, options = {}) {
       const items = [...a.items, ...b.items];
       const columns = items.map(i => ({ name: i.name, dax: null, type: /^sample\d/.test(i.name) ? 'string' : 'bool', lineage: null }));
       const joined = { ...a, items, defs: [...(a.defs ?? []), ...(b.defs ?? [])] };
-      const plan = readBack(engine(readSubstrait(JSON.parse(JSON.stringify(toSubstrait(joined).plan)), model, { columns, castOutput: false })));
+      const plan = finalize(joined, columns, false);
       const sql = new PlanSql(model, dialect, o).query({ plan, ordered: false, columns });
       const rels = op.rels, cols = tp.columns, names = columns.map(c => c.name), tpNames = b.items.map(i => i.name);
       const answer = v => (v === true || v === false ? v

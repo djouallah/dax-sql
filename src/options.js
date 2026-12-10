@@ -30,6 +30,7 @@ export function checkOptions(what, options, spec) {
 
 export const COMPILER = {
   tableSource: fn,
+  tableRows: fn,
   dialect: Object.assign(v => str(v) || (object(v) && typeof v.name === 'string'), { says: '"duckdb", "tsql", "polars", "datafusion" or a Dialect' }),
   columnNames: oneOf('short', 'dax'),
   castOutput: Object.assign(v => bool(v) || (object(v) && Object.values(v).every(fn)), { says: 'true, false or an object of functions by type' }),
@@ -48,6 +49,9 @@ export const COMPILER = {
 };
 
 export const PLAN = { optimize: bool, correlated: bool, unnest: bool };
+export const ORPHAN_CHECK = {
+  only: Object.assign(v => Array.isArray(v) && v.every(str), { says: "a list of relationship keys (orphanCheck().rels' keys)" }),
+};
 export const FACTS_CHECK = {
   tables: Object.assign(v => Array.isArray(v) && v.every(str), { says: 'a list of the model\'s table names' }),
   only: Object.assign(v => Array.isArray(v) && v.every(str), { says: 'a list of fact keys (factsCheck().tables\' keys)' }),
@@ -69,6 +73,9 @@ export const VIEWS = {
 export const DEFINE = {
   path: str, db: str, schema: str, mode: oneOf('create', 'replace', 'if_not_exists', 'restore'), tablesFrom: str,
   columns: object, error: str, ...COMPILER,
+};
+export const UPDATE = {
+  tableSource: fn, tablesFrom: str, columns: object,
 };
 export const DROP = { ifExists: bool };
 export const NAMES = { match: fn };

@@ -79,3 +79,7 @@ export const UPDATE = {
 };
 export const DROP = { ifExists: bool };
 export const NAMES = { match: fn };
+const probeMap = Object.assign(v => v instanceof Map || object(v), { says: 'a Map or object of probe results' });
+const posInt = Object.assign(v => Number.isInteger(v) && v >= 1, { says: 'a positive integer' });
+export const COMPILE = { probes: probeMap, maxKeys: posInt };
+export const REWRITE = { probes: probeMap, maxKeys: posInt };

@@ -308,3 +308,23 @@ test('views.update() and views.setFacts(): update tableSource, metadata, and fac
   assert.throws(() => v.setFacts('missing', { orphans: {} }), e => e.code === 'CATALOG');
 });
 
+test('views.rewrite(sql, { probes }): 2-stage key pruning through semantic views (#43)', async () => {
+  const v = createViews();
+  v.define('contoso', tmslToModel(bim));
+  const q = `SELECT "Product"."Color" AS c, AGG("Sales Amount") AS s FROM contoso WHERE "Customer"."City" = 'Paris' GROUP BY ALL`;
+  const plain = v.rewrite(q);
+  assert.equal(plain[0].probes, undefined);
+
+  const cache = new Map();
+  const r1 = v.rewrite(q, { probes: cache });
+  assert.equal(r1[0].probes.length, 1);
+  cache.set(r1[0].probes[0].key, (await h.sql(r1[0].probes[0].sql)).map(r => Object.values(r)[0]));
+
+  const r2 = v.rewrite(q, { probes: cache });
+  assert.deepEqual(r2[0].probes, []);
+  assert.doesNotMatch(r2[0].sql, /"Customer"/);
+  const sortRows = rs => [...rs].sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
+  assert.deepEqual(sortRows(await h.sql(r2[0].sql)), sortRows(await h.sql(plain[0].sql)));
+  assert.throws(() => v.rewrite(q, { probes: 123 }), e => e.code === 'INPUT');
+});
+

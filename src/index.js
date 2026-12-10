@@ -78,6 +78,7 @@ import { joins } from './passes/joins.js';
 import { outer } from './passes/outer.js';
 import { trimScans, paddedOf, LOAD_TEXT, FIRST_DAY } from './passes/trim.js';
 import { ownRows } from './passes/own-rows.js';
+import { applyProbes } from './passes/probes.js';
 import * as P from './plan.js';
 import { kids, scalarsOf } from './passes/decorrelate.js';
 import { pipe, checked, checking } from './check.js';
@@ -107,7 +108,7 @@ const unnested = makeUnnested(share);
 const readBack = checked('the Substrait read back', x => x, { final: true });
 import { explain as drawPlan } from './explain.js';
 import { optimize } from './passes/index.js';
-import { checkOptions, input as inputError, COMPILER, PLAN, SUBSTRAIT, FACTS_CHECK, ORPHAN_CHECK } from './options.js';
+import { checkOptions, input as inputError, COMPILER, PLAN, SUBSTRAIT, FACTS_CHECK, ORPHAN_CHECK, COMPILE } from './options.js';
 
 export { DaxError } from './errors.js';
 export { Dialect } from './dialects/base.js';
@@ -267,23 +268,36 @@ export function createCompiler(input, options = {}) {
     const lw = new Lowerer(model, o), p = lw.query(s);
     const passed = pipeline(p.plan);
     const size = planSize(passed);
-    const plan = finalize(trimScans(passed, padded), p.columns, options.castOutput);
+    const trimmed = trimScans(passed, padded);
+    let probed = null;
+    if (opts.probes) {
+      const probeOpts = { ...o, aliasStart: 0, castOutput: false };
+      const compileProbe = probePlan => {
+        const fp = finalize(probePlan, [{ name: 'k', type: probePlan.items[0].expr.t }], false);
+        return new PlanSql(model, dialect, probeOpts).query({ plan: fp, orderKeys: 0 });
+      };
+      probed = applyProbes(trimmed, { compileProbe, probes: opts.probes, ...(opts.maxKeys != null ? { maxKeys: opts.maxKeys } : {}) });
+    }
+    const plan = finalize(probed ? probed.plan : trimmed, p.columns, options.castOutput);
     const ps = new PlanSql(model, dialect, o);
     const sql = ps.query({ ...p, plan });
     // Its size (the smaller of a calculation group's two forms is kept): the plan's, after the passes.
-    return { sql, ctes: ps.parts.ctes, body: ps.parts.body, aliases: ps.n, ordered: p.ordered, columns: p.columns, size };
+    return { sql, ctes: ps.parts.ctes, body: ps.parts.body, aliases: ps.n, ordered: p.ordered, columns: p.columns, size, ...(probed ? { probes: probed.probes } : {}) };
   });
   // `dax`: the query's text, or its tree (keyed by `key`, the text it was built from).
-  // `extra`: options of this compilation only (aliasStart).
+  // `extra`: options of this compilation only (aliasStart, probes, maxKeys).
   function compileAll(dax, key = dax, extra = null) {
     query(dax);
     if (rolesError) throw semantic(rolesError);
     const opts = extra ? { ...options, ...extra } : options;
-    if (extra) key = `${key}\u0000${JSON.stringify(extra)}`;
-    let out = cache.get(key);
-    if (out) return out;
+    const useCache = !extra?.probes;
+    if (useCache && extra) key = `${key}\u0000${JSON.stringify(extra)}`;
+    if (useCache) {
+      const hit = cache.get(key);
+      if (hit) return hit;
+    }
     const make = planned(opts);
-    out = base.query(dax, make);
+    let out = base.query(dax, make);
     if (base.splitOne && dialect.splitOneGroup === 'smaller') {
       // The smaller: the plan's size (as plans keeps), else the SQL's.
       const size = o => o.reduce((n, x) => n + (x.size ?? (x.sql ?? '').length), 0);
@@ -293,8 +307,10 @@ export function createCompiler(input, options = {}) {
         if (size(whole) < size(out)) out = whole;
       } finally { base.noSplit = false; }
     }
-    if (cache.size >= 500) cache.clear();
-    cache.set(key, out);
+    if (useCache) {
+      if (cache.size >= 500) cache.clear();
+      cache.set(key, out);
+    }
     return out;
   }
   // A SELECT over the model: the DAX query's tree it builds, compiled as DAX's is (no DAX text
@@ -307,32 +323,43 @@ export function createCompiler(input, options = {}) {
     const limit = dialect.limit(t.limit, t.offset, out.ordered);
     return { ...t, out: { ...out, sql: out.sql + limit, body: out.body + limit, limited: true } };
   }
-  const compileSql = text => translateSql(text).out;
+  const compileSql = (text, extra = null) => translateSql(text, extra).out;
   // Any SQL with SELECTs over the model in it: each one's SQL in its place, the rest as written.
   // The model queries of a statement, each compiled, where they are in it: { whole, relations:
   // [{ start, end, arm, text, dax, sql, ctes, body, ordered }], aliases }. Aliases are numbered
   // from `aliases` on, so that queries of several models can share one WITH. A ? is numbered
   // across the statement ($n, the n-th), in the model's queries and out of them: `text` is the
   // statement so numbered, which the positions are of.
-  function statementRelations(text, name = 'model', aliases = 0) {
+  function statementRelations(text, name = 'model', aliases = 0, extra = null) {
     query(text, false);
     text = numberMarkers(text);
     if (/^\s*(DEFINE|EVALUATE)\b/i.test(text)) throw new DaxError('SQL: a DAX query is not SQL', { code: 'ERROR' });
     const relation = t => {
-      const { query, out } = translateSql(t, dialect.nestedWith ? null : { aliasStart: aliases });
+      const ex = dialect.nestedWith ? extra : { ...(extra ?? {}), aliasStart: aliases };
+      const { query, out } = translateSql(t, ex);
       aliases = out.aliases;
-      return { text: t, dax: printDaxQuery(query), sql: out.sql, ctes: out.ctes, body: out.body, ordered: out.ordered && !out.limited };
+      return { text: t, dax: printDaxQuery(query), sql: out.sql, ctes: out.ctes, body: out.body, ordered: out.ordered && !out.limited, ...(out.probes ? { probes: out.probes } : {}) };
     };
     const found = modelRelations(text, name);
     if (found.whole) return { whole: relation(text), relations: [], aliases, text };
     const relations = found.relations.map(r => ({ ...r, ...relation(r.text) }));
     return { whole: null, relations, aliases, text };
   }
+  const mergeProbes = items => {
+    const seen = new Map();
+    for (const item of items) for (const p of item.probes ?? []) if (!seen.has(p.key)) seen.set(p.key, p);
+    return [...seen.values()];
+  };
   // Any SQL with SELECTs over the model in it: each one's SQL in its place, the rest as written.
-  function compileStatement(text, name = 'model') {
-    const { whole, relations, text: numbered } = statementRelations(text, name);
+  function compileStatement(text, name = 'model', o = {}) {
+    const extra = o && Object.keys(checkOptions('compileStatement', o, COMPILE)).length ? o : null;
+    const { whole, relations, text: numbered } = statementRelations(text, name, 0, extra);
     const out = whole ? [whole] : relations;
-    return { sql: whole ? whole.sql : spliceStatement(numbered, relations, dialect), relations: out.map(({ text: t, dax, sql }) => ({ text: t, dax, sql })) };
+    return {
+      sql: whole ? whole.sql : spliceStatement(numbered, relations, dialect),
+      relations: out.map(({ text: t, dax, sql }) => ({ text: t, dax, sql })),
+      ...(extra?.probes ? { probes: mergeProbes(out) } : {}),
+    };
   }
   // The query plan: what an engine has to do for the query, as relational algebra (lower.js),
   // with no rewrite; one per EVALUATE. -> [{ plan, columns, ordered }]
@@ -517,15 +544,19 @@ export function createCompiler(input, options = {}) {
       return { ...result, columns: p.columns };
     },
     // One EVALUATE, or a SELECT over the model -> { sql, columns: [{ name, dax, type, lineage }] }.
-    compile(dax) {
+    compile(dax, o = {}) {
       query(dax);
-      if (isSqlQuery(dax)) return compileSql(dax);
-      const out = compileAll(dax);
+      const extra = o && Object.keys(checkOptions('compile', o, COMPILE)).length ? o : null;
+      if (isSqlQuery(dax)) return compileSql(dax, extra);
+      const out = compileAll(dax, dax, extra);
       if (out.length !== 1) throw new DaxError(`the query has ${out.length} EVALUATE statements; use compileAll`);
       return out[0];
     },
     // (Its key and extra arguments are the compiler's own: SQL's, and a statement's aliases.)
-    compileAll: dax => compileAll(dax),
+    compileAll(dax, o = {}) {
+      const extra = o && Object.keys(checkOptions('compileAll', o, COMPILE)).length ? o : null;
+      return compileAll(dax, dax, extra);
+    },
     // Merge newly discovered data facts (orphans, trailingSpaces) into this compiler without
     // rebuilding Model or measureTypes, clearing only the compiled SQL cache.
     setFacts(facts) {

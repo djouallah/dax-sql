@@ -34,7 +34,7 @@
 // missing (a statement that reads one: SHOW, DESCRIBE, a query) or already there (define).
 import { DaxError } from './errors.js';
 import { nameParts, spliceStatement, numberMarkers } from './sql.js';
-import { checkOptions, input, VIEWS, DEFINE, UPDATE, DROP, NAMES } from './options.js';
+import { checkOptions, input, VIEWS, DEFINE, UPDATE, DROP, NAMES, REWRITE } from './options.js';
 
 const lc = s => String(s).toLowerCase();
 const str = s => (s == null ? 'NULL' : `'${String(s).replace(/'/g, "''")}'`);
@@ -486,7 +486,7 @@ export function makeViews(createCompiler, options = {}) {
   // A query's text, its model queries compiled in place; the same text when it names no view.
   // A view is named after FROM or JOIN, in full or in part (`ws.model`, `model`); each way it
   // is written is compiled as written, so the compiled text matches the query's own.
-  function compiled(text, toks) {
+  function compiled(text, toks, probeOpts = null, collected = null) {
     const found = new Map();   // the name as written (lower-cased) -> [view, its parts]
     const isName = t => t?.t === 'word' || t?.t === 'name';
     const isDot = t => t?.t === 'sym' && t.v === '.';
@@ -507,8 +507,12 @@ export function makeViews(createCompiler, options = {}) {
     let aliases = 0;
     const relations = [];
     for (const [v, parts] of found.values()) {
-      const r = v.compiler.statementRelations(text, parts, aliases);
-      if (r.whole) return r.whole.sql;
+      const r = v.compiler.statementRelations(text, parts, aliases, probeOpts);
+      if (r.whole) {
+        if (collected) for (const p of r.whole.probes ?? []) if (!collected.has(p.key)) collected.set(p.key, p);
+        return r.whole.sql;
+      }
+      if (collected) for (const rel of r.relations) for (const p of rel.probes ?? []) if (!collected.has(p.key)) collected.set(p.key, p);
       aliases = r.aliases;
       relations.push(...r.relations);
     }
@@ -519,7 +523,7 @@ export function makeViews(createCompiler, options = {}) {
   // it lists, so they can be read as subqueries; and each (DESCRIBE | EXPLAIN | SUMMARIZE <query>)
   // with its query compiled, the word kept (a client wraps a statement so: DuckDB's Python
   // client shows a relation as SELECT * FROM (<its text>)).
-  function nested(s) {
+  function nested(s, probeOpts = null, collected = null) {
     const { toks } = s;
     const found = [];
     for (let k = 0; k < toks.length; k++) {
@@ -537,7 +541,7 @@ export function makeViews(createCompiler, options = {}) {
       const own = ownStatement(inner);
       if (own?.sql) found.push({ start, end, sql: own.sql });
       // (DESCRIBE SELECT ...), (EXPLAIN SELECT ...): the query after the prefix compiled.
-      else if (!own) found.push({ start, end, sql: statementSql({ text: s.text.slice(start, end), toks: inner, start: toks[k].end }) });
+      else if (!own) found.push({ start, end, sql: statementSql({ text: s.text.slice(start, end), toks: inner, start: toks[k].end }, probeOpts, collected) });
       k = e;
     }
     let out = s.text;
@@ -547,18 +551,20 @@ export function makeViews(createCompiler, options = {}) {
 
   // A statement that is not the views' own, as the engine runs it: the query after any prefix
   // compiled as a statement of its own, so that a model query can follow EXPLAIN or AS.
-  function statementSql(s) {
+  function statementSql(s, probeOpts = null, collected = null) {
     const first = s.toks[0];
     const k = first?.t === 'word' && !/^(SELECT|WITH)$/i.test(first.v) ? queryStart(s.toks) : -1;
-    if (k < 0) return compiled(nested(s), s.toks);
+    if (k < 0) return compiled(nested(s, probeOpts, collected), s.toks, probeOpts, collected);
     const at = s.toks[k].at;
     const head = { text: s.text.slice(0, at - s.start), toks: s.toks.slice(0, k), start: s.start };
     const tail = { text: s.text.slice(at - s.start), toks: s.toks.slice(k), start: at };
-    return nested(head) + compiled(nested(tail), tail.toks);
+    return nested(head, probeOpts, collected) + compiled(nested(tail, probeOpts, collected), tail.toks, probeOpts, collected);
   }
 
   // One entry per statement, or null when nothing in the text is a view's.
-  function rewrite(sql) {
+  function rewrite(sql, given = {}) {
+    const checked = checkOptions('rewrite', given, REWRITE);
+    const probeOpts = checked.probes ? checked : null;
     let changed = false;
     const out = [];
     for (const s of statements(String(sql))) {
@@ -568,9 +574,10 @@ export function makeViews(createCompiler, options = {}) {
         out.push(own);
         continue;
       }
-      const c = statementSql(s);
+      const collected = probeOpts ? new Map() : null;
+      const c = statementSql(s, probeOpts, collected);
       if (c !== s.text) changed = true;
-      out.push({ sql: c });
+      out.push(collected ? { sql: c, probes: [...collected.values()] } : { sql: c });
     }
     return changed ? out : null;
   }

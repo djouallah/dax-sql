@@ -7,7 +7,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { createCompiler, createViews, DaxError, DuckDBDialect } from '../src/index.js';
 import { tmslToModel } from '../formats/tmsl.js';
-import { harness } from './helpers.js';
+import { harness, sorted } from './helpers.js';
 import { bim, setup } from './fixtures/contoso.js';
 
 let h;
@@ -328,5 +328,81 @@ test('DuckDB dialect: inlines non-volatile short expressions and keeps list bind
   const direct = c.compile(Q).sql;
   const viaPlanSql = c.planSql(Q, { correlated: true }).sql;
   assert.equal(direct, viaPlanSql);
+});
+
+// Optional 2-stage key probe protocol (#43): callers omitting probes get identical single-shot SQL;
+// passing { probes } discovers closed selective key probes and rewrites exact/empty/range filters.
+test('probes: opt-in 2-stage key pruning for slicer, TREATAS cache hit, empty, range, and skip (#43)', async () => {
+  const slicer = `EVALUATE SUMMARIZECOLUMNS(Product[Color], FILTER(VALUES(Customer[City]), Customer[City] IN {"Paris", "Berlin"}), "s", [Sales Amount])`;
+  const treatas = `EVALUATE SUMMARIZECOLUMNS(Product[Color], TREATAS({"Paris", "Berlin"}, Customer[City]), "s", [Sales Amount])`;
+  const emptyQ = `EVALUATE SUMMARIZECOLUMNS(Product[Color], FILTER(VALUES(Customer[City]), Customer[City] = "NoSuchCity"), "s", [Sales Amount])`;
+
+  // Callers omitting probes get no probes field and single-shot SQL.
+  const single = h.dax.compile(slicer);
+  assert.equal(single.probes, undefined);
+  assert.match(single.sql, /"Customer"/);
+
+  // Stage 1 discovers the CustomerKey probe; Stage 2 inlines IN (...) and drops the Customer scan.
+  const cache = new Map();
+  const s1 = h.dax.compile(slicer, { probes: cache });
+  assert.equal(s1.probes.length, 1);
+  assert.equal(s1.probes[0].kind, 'keys');
+  assert.equal(s1.probes[0].type, 'int');
+  const rows = await h.sql(s1.probes[0].sql);
+  cache.set(s1.probes[0].key, rows.map(r => Object.values(r)[0]));
+
+  const s2 = h.dax.compile(slicer, { probes: cache });
+  assert.deepEqual(s2.probes, []);
+  assert.doesNotMatch(s2.sql, /"Customer"/);
+  assert.match(s2.sql, /\bIN \(/);
+  assert.deepEqual(sorted(await h.sql(s2.sql)), sorted(await h.sql(single.sql)));
+
+  // TREATAS with the same filter shares the exact same probe key (cache hit).
+  const t2 = h.dax.compile(treatas, { probes: cache });
+  assert.deepEqual(t2.probes, []);
+  assert.doesNotMatch(t2.sql, /"Customer"/);
+  assert.deepEqual(sorted(await h.sql(t2.sql)), sorted(await h.sql(h.dax.compile(treatas).sql)));
+
+  // Empty key list short-circuits the semi-join to FALSE without scanning Customer.
+  const e1 = h.dax.compile(emptyQ, { probes: cache });
+  assert.equal(e1.probes.length, 1);
+  cache.set(e1.probes[0].key, []);
+  const e2 = h.dax.compile(emptyQ, { probes: cache });
+  assert.deepEqual(e2.probes, []);
+  assert.doesNotMatch(e2.sql, /"Customer"/);
+  assert.deepEqual(await h.sql(e2.sql), []);
+
+  // Over maxKeys: numeric keys emit >= min AND <= max while keeping the EXISTS; { skip: true } leaves untouched.
+  const ranged = h.dax.compile(slicer, { probes: cache, maxKeys: 1 });
+  assert.match(ranged.sql, />=/);
+  assert.match(ranged.sql, /<=/);
+  assert.match(ranged.sql, /"Customer"/);
+  assert.deepEqual(sorted(await h.sql(ranged.sql)), sorted(await h.sql(single.sql)));
+
+  const skipped = h.dax.compile(slicer, { probes: { [s1.probes[0].key]: { skip: true } } });
+  assert.deepEqual(skipped.probes, []);
+  assert.equal(skipped.sql, single.sql);
+
+  // compileStatement also accepts { probes } and drops Customer on stage 2; all 4 dialects compile probes.
+  const stmtSql = `SELECT "Product"."Color" AS c, AGG("Sales Amount") AS s FROM model WHERE "Customer"."City" = 'Paris' GROUP BY ALL`;
+  const stCache = new Map();
+  const st1 = h.dax.compileStatement(stmtSql, 'model', { probes: stCache });
+  assert.equal(st1.probes.length, 1);
+  stCache.set(st1.probes[0].key, (await h.sql(st1.probes[0].sql)).map(r => Object.values(r)[0]));
+  const st2 = h.dax.compileStatement(stmtSql, 'model', { probes: stCache });
+  assert.deepEqual(st2.probes, []);
+  assert.doesNotMatch(st2.sql, /"Customer"/);
+  assert.deepEqual(sorted(await h.sql(st2.sql)), sorted(await h.sql(h.dax.compileStatement(stmtSql).sql)));
+
+  for (const dialect of ['duckdb', 'tsql', 'polars', 'datafusion']) {
+    const dc = createCompiler(model(), { dialect });
+    const d1 = dc.compile(slicer, { probes: new Map() });
+    assert.equal(d1.probes.length, 1, dialect);
+    const d2 = dc.compile(slicer, { probes: { [d1.probes[0].key]: [1, 3, 4] } });
+    assert.deepEqual(d2.probes, [], dialect);
+    assert.doesNotMatch(d2.sql, /"Customer"|\[Customer\]/, dialect);
+  }
+  inputError(() => h.dax.compile(slicer, { probes: 'bad' }));
+  inputError(() => h.dax.compile(slicer, { probes: new Map(), maxKeys: 0 }));
 });
 

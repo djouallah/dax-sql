@@ -71,7 +71,8 @@ const lg = (b, v) => { const [x] = b.cols([v], 'lgx'); return b.cols([lgamma(x)]
 function gammaTail(b, a, x, upper = false, lgA = null) {
   const [A, X] = b.cols([`GREATEST(${a}, 1e-15)`, `CASE WHEN (${x}) > 0 THEN LEAST(${x}, 1e300) ELSE 1e0 END`], 'g');
   const lgaExpr = lgA ?? `(${lgamma(A)})`;
-  const [front, Xp, d0] = b.cols([
+  const [cA, cX, front, Xp, d0] = b.once([
+    A, X,
     `EXP(LEAST(GREATEST(${A} * LOG(${X}) - ${X} - ${lgaExpr}, -745), 700))`,
     `LEAST(${X}, ${A} + 1e0)`,
     `GREATEST(${X}, ${A} + 1e0) + 1e0 - ${A}`,
@@ -79,14 +80,14 @@ function gammaTail(b, a, x, upper = false, lgA = null) {
   let sp = '1e0', sq = '0e0';
   for (const [hi, lo] of [[48, 25], [24, 1]]) {
     for (let i = hi; i >= lo; i--) {
-      sp = `(1 + ${Xp} * ${sp} / (${A} + ${i}))`;
-      sq = `(${i} * (${A} - ${i}) / (${d0} + ${2 * i} + ${sq}))`;
+      sp = `(1 + ${Xp} * ${sp} / (${cA} + ${i}))`;
+      sq = `(${i} * (${cA} - ${i}) / (${d0} + ${2 * i} + ${sq}))`;
     }
-    [sp, sq] = b.cols([sp, sq], 'gs');
+    [sp, sq] = b.once([sp, sq], 'gs');
   }
-  const p = `LEAST(${front} / ${A} * ${sp}, 1e0)`;
+  const p = `LEAST(${front} / ${cA} * ${sp}, 1e0)`;
   const q = `LEAST(GREATEST(${front} / (${d0} + ${sq}), 0e0), 1e0)`;
-  return `(CASE WHEN (${x}) <= 0 THEN ${upper ? '1e0' : '0e0'} WHEN ${X} < ${A} + 1e0 THEN ${upper ? `1e0 - ${p}` : p} ELSE ${upper ? q : `1e0 - ${q}`} END)`;
+  return `(CASE WHEN (${x}) <= 0 THEN ${upper ? '1e0' : '0e0'} WHEN ${cX} < ${cA} + 1e0 THEN ${upper ? `1e0 - ${p}` : p} ELSE ${upper ? q : `1e0 - ${q}`} END)`;
 }
 const gammaP = (b, a, x, lgA = null) => gammaTail(b, a, x, false, lgA);
 
@@ -96,7 +97,7 @@ function betaCDF(b, a, bb, x, lgC = null) {
   const ba = `GREATEST(${a}, 1e-15)`, bb0 = `GREATEST(${bb}, 1e-15)`;
   const turn = `((${ba} + 1e0) / (${ba} + ${bb0} + 2e0))`;
   const cond = `((${x}) > ${turn})`;
-  const [flip, A, B, X, ab] = b.cols([
+  const [flip, A, B, X, ab] = b.once([
     `CASE WHEN ${cond} THEN 1 ELSE 0 END`,
     `CASE WHEN ${cond} THEN ${bb0} ELSE ${ba} END`,
     `CASE WHEN ${cond} THEN ${ba} ELSE ${bb0} END`,
@@ -114,7 +115,7 @@ function betaCDF(b, a, bb, x, lgC = null) {
       const odd = `(-(${A} + ${m - 1}) * (${ab} + ${m - 1}) * ${X} / ((${A} + ${2 * m - 2}) * (${A} + ${2 * m - 1})))`;
       cf = `(1 + ${odd} / (1 + ${even} / ${cf}))`;
     }
-    [cf] = b.cols([cf], 'bcf');
+    [cf] = b.once([cf], 'bcf');
   }
   const tail = `LEAST(GREATEST(${pref} / (${A} * ${cf}), 0e0), 1e0)`;
   return `(CASE WHEN (${x}) <= 0 THEN 0e0 WHEN (${x}) >= 1 THEN 1e0 ELSE ${flip} + (1 - 2 * ${flip}) * ${tail} END)`;
@@ -139,10 +140,10 @@ const polyAsc = (cs, x) => [...cs].reverse().slice(1).reduce((acc, c) => `(${acc
 function normalInv(b, p) {
   const [vp] = b.cols([`LEAST(GREATEST(${p}, 1e-300), 1 - 1e-16)`], 'np');
   const [q, r] = b.cols([`${vp} - 0.5`, `SQRT(-LOG(CASE WHEN ${vp} < 0.5 THEN ${vp} ELSE 1 - ${vp} END))`], 'nq');
-  const [r0, r1, r2, sgn] = b.cols([`GREATEST(0.180625 - ${q} * ${q}, 0)`, `GREATEST(${r} - 1.6, 0)`, `GREATEST(${r} - 5.0, 0)`, `CASE WHEN ${q} < 0 THEN -1e0 ELSE 1e0 END`], 'nr');
-  const [z] = b.once([`CASE WHEN ${vp} = 0.5 THEN 0e0
-    WHEN ABS(${q}) <= 0.425 THEN ${q} * ${polyAsc(WA, r0)} / ${polyAsc(WB, r0)}
-    WHEN ${r} <= 5.0 THEN ${sgn} * ${polyAsc(WC, r1)} / ${polyAsc(WD, r1)}
+  const [cvp, cq, cr, r0, r1, r2, sgn] = b.once([vp, q, r, `GREATEST(0.180625 - ${q} * ${q}, 0)`, `GREATEST(${r} - 1.6, 0)`, `GREATEST(${r} - 5.0, 0)`, `CASE WHEN ${q} < 0 THEN -1e0 ELSE 1e0 END`], 'nr');
+  const [z] = b.once([`CASE WHEN ${cvp} = 0.5 THEN 0e0
+    WHEN ABS(${cq}) <= 0.425 THEN ${cq} * ${polyAsc(WA, r0)} / ${polyAsc(WB, r0)}
+    WHEN ${cr} <= 5.0 THEN ${sgn} * ${polyAsc(WC, r1)} / ${polyAsc(WD, r1)}
     ELSE ${sgn} * ${polyAsc(WE, r2)} / ${polyAsc(WF, r2)} END`], 'ni');
   return z;
 }
@@ -193,8 +194,8 @@ const tCDF = (b, x, df, rt = false, lgC = null) => {
 };
 const tPDFMaker = (b, df) => {
   // lgC = lgamma((df + 1)/2) - lgamma(df/2) - lgamma(0.5); lgamma(0.5) = 0.5 * LOG(PI()).
-  const [lgD] = b.cols([`(${lgamma(`((${df} + 1) / 2)`)}) - (${lgamma(`(${df} / 2)`)})`], 'tlgd');
-  const [lgC, lgDiff] = b.cols([`${lgD} - 0.5 * LOG(PI())`, `${lgD} - 0.5 * LOG(${df} * PI())`], 'tlg');
+  const [lgD] = b.once([`(${lgamma(`((${df} + 1) / 2)`)}) - (${lgamma(`(${df} / 2)`)})`], 'tlgd');
+  const [lgC, lgDiff] = b.once([`${lgD} - 0.5 * LOG(PI())`, `${lgD} - 0.5 * LOG(${df} * PI())`], 'tlg');
   return { lgC, pdf: x => `EXP(${lgDiff} - ((${df} + 1) / 2) * LOG(1 + ${x} * ${x} / ${df}))` };
 };
 for (const name of ['t_dist', 't_dist_rt', 't_dist_2t']) {
@@ -242,14 +243,14 @@ function halley(b, x0, p, F, f, rFn, space = 'x', steps = 2) {
 function tInv(b, p, df) {
   const [vp] = b.cols([`LEAST(GREATEST(${p}, 1e-300), 1 - 1e-16)`], 'tp');
   const z = normalInv(b, vp);
-  const [ha, hb, hq] = b.cols([`1 / GREATEST(${df} - 0.5, 0.5)`, `48 * POWER(GREATEST(${df} - 0.5, 0.5), 2)`, `2 * LEAST(${vp}, 1 - ${vp})`], 'th');
+  const [ha, hb, hq] = b.once([`1 / GREATEST(${df} - 0.5, 0.5)`, `48 * POWER(GREATEST(${df} - 0.5, 0.5), 2)`, `2 * LEAST(${vp}, 1 - ${vp})`], 'th');
   const [hc0, hzn] = b.cols([`((20700 * ${ha} / ${hb} - 98) * ${ha} - 16) * ${ha} + 96.36`, `ABS(${z})`], 'th');
-  const [hd] = b.cols([`((94.5 / (${hb} + ${hc0}) - 3) / ${hb} + 1) * SQRT(${ha} * PI() / 2) * ${df}`], 'th');
-  const [hy0, hc1] = b.cols([
+  const [hd, hc0b] = b.once([`((94.5 / (${hb} + ${hc0}) - 3) / ${hb} + 1) * SQRT(${ha} * PI() / 2) * ${df}`, hc0], 'th');
+  const [hy0, hc1] = b.once([
     `POWER(GREATEST(${hd} * ${hq}, 1e-300), 2 / ${df})`,
-    `${hc0} + CASE WHEN ${df} < 5 THEN 0.3 * (${df} - 4.5) * (${hzn} + 0.6) ELSE 0e0 END + (((0.05 * ${hd} * ${hzn} - 5) * ${hzn} - 7) * ${hzn} - 2) * ${hzn} + ${hb}`,
+    `${hc0b} + CASE WHEN ${df} < 5 THEN 0.3 * (${df} - 4.5) * (${hzn} + 0.6) ELSE 0e0 END + (((0.05 * ${hd} * ${hzn} - 5) * ${hzn} - 7) * ${hzn} - 2) * ${hzn} + ${hb}`,
   ], 'th');
-  const [hya] = b.cols([`${ha} * POWER((((((0.4 * ${hzn} + 6.3) * ${hzn} + 36) * ${hzn} + 94.5) / ${hc1} - ${hzn} - 3) / ${hb} + 1) * ${hzn}, 2)`], 'th');
+  const [hya] = b.once([`${ha} * POWER((((((0.4 * ${hzn} + 6.3) * ${hzn} + 36) * ${hzn} + 94.5) / ${hc1} - ${hzn} - 3) / ${hb} + 1) * ${hzn}, 2)`], 'th');
   const hyBig = `CASE WHEN ${hya} > 0.002 THEN EXP(LEAST(${hya}, 700)) - 1 ELSE 0.5 * ${hya} * ${hya} + ${hya} END`;
   const hySm = `((1 / NULLIF(((${df} + 6) / (${df} * GREATEST(${hy0}, 1e-300)) - 0.089 * ${hd} - 0.822) * (${df} + 2) * 3, 0) + 0.5 / (${df} + 4)) * ${hy0} - 1) * (${df} + 1) / (${df} + 2) + 1 / GREATEST(${hy0}, 1e-300)`;
   const t0 = `(CASE WHEN ${vp} < 0.5 THEN -1e0 ELSE 1e0 END * SQRT(GREATEST(${df} * CASE WHEN ${hy0} > 0.05 + ${ha} THEN ${hyBig} ELSE ${hySm} END, 0)))`;
@@ -261,10 +262,10 @@ function tInv(b, p, df) {
 // Chi-squared quantile: exact closed forms for k = 1 (Z^2) and k = 2 (-2 ln(1-p)); Wilson-Hilferty
 // + small-p power start + 2 Halley cubic steps in log space for k >= 3.
 function chisqInv(b, p, k) {
-  const [vp, a] = b.cols([`LEAST(GREATEST(${p}, 1e-300), 1 - 1e-16)`, `${k} / 2`], 'cp');
+  const [vp, a] = b.once([`LEAST(GREATEST(${p}, 1e-300), 1 - 1e-16)`, `${k} / 2`], 'cp');
   const z = normalInv(b, vp);
   const z1 = normalInv(b, `(0.5 + 0.5 * ${vp})`);
-  const [lga, wh] = b.cols([lgamma(a), `1 - 2 / (9 * ${k}) + ${z} * SQRT(2 / (9 * ${k}))`], 'clga');
+  const [lga, wh] = b.once([lgamma(a), `1 - 2 / (9 * ${k}) + ${z} * SQRT(2 / (9 * ${k}))`], 'clga');
   const xSm = `(2 * EXP(LEAST(GREATEST((LOG(${vp}) + LOG(${a}) + ${lga}) / ${a}, -700), 700)))`;
   const x0 = `CASE WHEN ${wh} > 0.3 THEN ${k} * POWER(${wh}, 3) ELSE ${xSm} END`;
   const res = halley(b, x0, vp, x => gammaP(b, a, `(${x} / 2)`, lga), x => `(0.5 * EXP((${a} - 1) * LOG(GREATEST(${x} / 2, 1e-300)) - ${x} / 2 - ${lga}))`, x => `(${a} - ${x} / 2)`, 'log', 2);
@@ -272,21 +273,21 @@ function chisqInv(b, p, k) {
 }
 
 function betaInv(b, p, a, bb) {
-  const [vp, sa, sb] = b.cols([`LEAST(GREATEST(${p}, 1e-300), 1 - 1e-16)`, `GREATEST(${a}, 1e-15)`, `GREATEST(${bb}, 1e-15)`], 'bp');
-  const [t, mt, mu, lgC] = b.cols([
+  const [vp, sa, sb] = b.once([`LEAST(GREATEST(${p}, 1e-300), 1 - 1e-16)`, `GREATEST(${a}, 1e-15)`, `GREATEST(${bb}, 1e-15)`], 'bp');
+  const [t, mt, mu, lgC] = b.once([
     `SQRT(-2 * LOG(CASE WHEN ${vp} < 0.5 THEN ${vp} ELSE 1 - ${vp} END))`,
     `EXP(${sa} * LOG(${sa} / (${sa} + ${sb}))) / ${sa}`,
     `EXP(${sb} * LOG(${sb} / (${sa} + ${sb}))) / ${sb}`,
     `(${lgamma(`(${sa} + ${sb})`)} - (${lgamma(sa)}) - (${lgamma(sb)}))`,
   ], 'bt');
-  const [z, h] = b.cols([
+  const [z, h] = b.once([
     `CASE WHEN ${vp} < 0.5 THEN -1e0 ELSE 1e0 END * ((2.30753 + ${t} * 0.27061) / (1 + ${t} * (0.99229 + ${t} * 0.04481)) - ${t})`,
     `2 / (1 / GREATEST(2 * ${sa} - 1, 1e-15) + 1 / GREATEST(2 * ${sb} - 1, 1e-15))`,
   ], 'bz');
   const al = `((${z} * ${z} - 3) / 6)`;
   const big = `(${sa} / (${sa} + ${sb} * EXP(2 * (${z} * SQRT(GREATEST(${al} + ${h}, 0)) / ${h} - (1 / GREATEST(2 * ${sb} - 1, 1e-15) - 1 / GREATEST(2 * ${sa} - 1, 1e-15)) * (${al} + 5e0 / 6 - 2 / (3 * ${h}))))))`;
   const small = `CASE WHEN ${vp} < ${mt} / (${mt} + ${mu}) THEN POWER(GREATEST(${sa} * (${mt} + ${mu}) * ${vp}, 1e-300), 1 / ${sa}) ELSE 1 - POWER(GREATEST(${sb} * (${mt} + ${mu}) * (1 - ${vp}), 1e-300), 1 / ${sb}) END`;
-  const [x0] = b.cols([`LEAST(GREATEST(CASE WHEN ${sa} >= 1 AND ${sb} >= 1 THEN ${big} ELSE ${small} END, 1e-300), 1 - 1e-16)`], 'bx0');
+  const [x0] = b.once([`LEAST(GREATEST(CASE WHEN ${sa} >= 1 AND ${sb} >= 1 THEN ${big} ELSE ${small} END, 1e-300), 1 - 1e-16)`], 'bx0');
   const pdf = x => `EXP((${sa} - 1) * LOG(GREATEST(${x}, 1e-300)) + (${sb} - 1) * LOG(GREATEST(1 - ${x}, 1e-300)) + ${lgC})`;
   return halley(b, x0, vp, x => betaCDF(b, sa, sb, x, lgC), pdf, x => `(${sa} * (1 - ${x}) - ${sb} * ${x})`, 'logit', 2);
 }

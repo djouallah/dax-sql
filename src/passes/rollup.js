@@ -849,11 +849,14 @@ function rollupFromFiner(root, model) {
       && r.keys[0].expr.k === 'ref' && r.keys[0].expr.col.lineage) {
       fkDistinctProviders.push({ node: r, table: r.src.table, fkLin: r.keys[0].expr.col.lineage, keyCol: r.keys[0].col });
     }
-    // Any closed DISTINCT over scan(T, C) (or project of scan(T, C)) can serve duplicate-insensitive aggs.
+    // Any closed DISTINCT over a non-unique scan(T, C) (no PK/unique col of T) can serve duplicate-insensitive aggs.
     if (r.k === 'distinct' && !free(r).size) {
-      if (r.src.k === 'scan' && r.cols.every(c => c.lineage)) {
+      const isUniqueCol = (t, c) => Boolean(c.lineage && (c.lineage.unique || t.key === c.lineage));
+      if (r.src.k === 'scan' && r.cols.every(c => c.lineage) && !r.cols.some(c => isUniqueCol(r.src.table, c))) {
         distScanProviders.push({ node: r, table: r.src.table, lins: new Map(r.cols.map((c, i) => [c.lineage, i])) });
-      } else if (r.src.k === 'project' && r.src.src.k === 'scan' && r.src.items.every(i => i.expr.k === 'ref' && i.expr.col.lineage)) {
+      } else if (r.src.k === 'project' && r.src.src.k === 'scan'
+        && r.src.items.every(i => i.expr.k === 'ref' && i.expr.col.lineage)
+        && !r.src.items.some(i => isUniqueCol(r.src.src.table, i.expr.col))) {
         distScanProviders.push({ node: r, table: r.src.src.table, lins: new Map(r.src.items.map((it, i) => [it.expr.col.lineage, i])) });
       }
     }

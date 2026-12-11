@@ -62,7 +62,7 @@ jobs:
               gh run download "$id" -R "$GITHUB_REPOSITORY" -n "$art" -D "$A/scale-$art" >/dev/null 2>&1 && break
             done
           done
-          for art in sqlbi-report-duckdb sqlbi-report-duckdb-ext sqlbi-report-hand-duckdb sqlbi-report-polars sqlbi-report-datafusion sqlbi-report-tsql sqlbi-report-hand-tsql; do
+          for art in sqlbi-report-duckdb sqlbi-report-hand-duckdb sqlbi-report-polars sqlbi-report-datafusion sqlbi-report-tsql sqlbi-report-hand-tsql; do
             for id in $(gh run list -R "$GITHUB_REPOSITORY" --workflow sqlbi.yml --branch main --status completed --limit 10 --json databaseId -q '.[].databaseId'); do
               gh run download "$id" -R "$GITHUB_REPOSITORY" -n "$art" -D "$A/$art" >/dev/null 2>&1 && break
             done

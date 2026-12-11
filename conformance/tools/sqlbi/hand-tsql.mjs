@@ -10,17 +10,24 @@ export function handTsql(tableOf) {
 
   return {
     '01-sales-by-category-year': `
+WITH by_pd AS (
+    SELECT "ProductKey", "OrderDate",
+           SUM("Quantity" * "NetPrice") AS sales,
+           SUM("Quantity" * "UnitCost") AS cost,
+           SUM("Quantity") AS qty
+    FROM ${S}
+    GROUP BY "ProductKey", "OrderDate"
+)
 SELECT
     p."CategoryName",
     d."Year",
-    SUM(s."Quantity" * s."NetPrice") AS "Sales",
-    SUM(s."Quantity" * s."NetPrice") - SUM(s."Quantity" * s."UnitCost") AS "Margin",
-    (SUM(s."Quantity" * s."NetPrice") - SUM(s."Quantity" * s."UnitCost"))
-        / NULLIF(SUM(s."Quantity" * s."NetPrice"), 0) AS "MarginPct",
-    SUM(s."Quantity") AS "Qty"
-FROM ${S} s
-JOIN ${P} p ON p."ProductKey" = s."ProductKey"
-JOIN ${D} d ON d."Date" = s."OrderDate"
+    SUM(b.sales) AS "Sales",
+    SUM(b.sales) - SUM(b.cost) AS "Margin",
+    (SUM(b.sales) - SUM(b.cost)) / NULLIF(SUM(b.sales), 0) AS "MarginPct",
+    SUM(b.qty) AS "Qty"
+FROM by_pd b
+JOIN ${P} p ON p."ProductKey" = b."ProductKey"
+JOIN ${D} d ON d."Date" = b."OrderDate"
 GROUP BY p."CategoryName", d."Year"
 ORDER BY d."Year", p."CategoryName"`,
 
@@ -216,10 +223,13 @@ GROUP BY c."Continent", cy."Year"
 ORDER BY cy."Year", c."Continent"`,
 
     '09-abc-pareto-category-cumulative-share': `
-WITH cat_sales AS (
-    SELECT p."CategoryName", SUM(s."Quantity" * s."NetPrice") AS sales
-    FROM ${S} s
-    JOIN ${P} p ON p."ProductKey" = s."ProductKey"
+WITH by_prod AS (
+    SELECT "ProductKey", SUM("Quantity" * "NetPrice") AS sales FROM ${S} GROUP BY "ProductKey"
+),
+cat_sales AS (
+    SELECT p."CategoryName", SUM(b.sales) AS sales
+    FROM by_prod b
+    JOIN ${P} p ON p."ProductKey" = b."ProductKey"
     GROUP BY p."CategoryName"
 )
 SELECT
@@ -766,14 +776,17 @@ GROUP BY d."Year"
 ORDER BY d."Year"`,
 
     '33-product-price-tier-bucketing-switch': `
+WITH by_prod AS (
+    SELECT "ProductKey", SUM("Quantity" * "NetPrice") AS sales FROM ${S} GROUP BY "ProductKey"
+)
 SELECT
     p."CategoryName",
-    SUM(CASE WHEN p."Price" < 100 THEN s."Quantity" * s."NetPrice" END) AS "Budget",
-    SUM(CASE WHEN p."Price" >= 100 AND p."Price" < 500 THEN s."Quantity" * s."NetPrice" END) AS "MidRange",
-    SUM(CASE WHEN p."Price" >= 500 THEN s."Quantity" * s."NetPrice" END) AS "Premium",
-    SUM(s."Quantity" * s."NetPrice") AS "Total"
-FROM ${S} s
-JOIN ${P} p ON p."ProductKey" = s."ProductKey"
+    SUM(CASE WHEN p."Price" < 100 THEN b.sales END) AS "Budget",
+    SUM(CASE WHEN p."Price" >= 100 AND p."Price" < 500 THEN b.sales END) AS "MidRange",
+    SUM(CASE WHEN p."Price" >= 500 THEN b.sales END) AS "Premium",
+    SUM(b.sales) AS "Total"
+FROM by_prod b
+JOIN ${P} p ON p."ProductKey" = b."ProductKey"
 GROUP BY p."CategoryName"
 ORDER BY p."CategoryName"`,
 

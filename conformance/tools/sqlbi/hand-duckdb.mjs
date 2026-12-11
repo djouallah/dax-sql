@@ -25,9 +25,9 @@ SELECT
     COUNT(DISTINCT s."OrderKey") AS "Orders",
     COUNT(DISTINCT s."CustomerKey") AS "Customers"
 FROM "sales" s
-JOIN "customer" c ON c."CustomerKey" = s."CustomerKey"
-JOIN "product" p ON p."ProductKey" = s."ProductKey"
-JOIN "date" d ON d."Date" = s."OrderDate"
+LEFT JOIN "customer" c ON c."CustomerKey" = s."CustomerKey"
+LEFT JOIN "product" p ON p."ProductKey" = s."ProductKey"
+LEFT JOIN "date" d ON d."Date" = s."OrderDate"
 GROUP BY c."Continent", p."Brand", d."YearQuarter"
 ORDER BY d."YearQuarter", c."Continent", p."Brand"`,
 
@@ -106,16 +106,20 @@ WHERE "Sales" IS NOT NULL OR "MAT" IS NOT NULL
 ORDER BY "Year", "Quarter", "CategoryName"`,
 
   '05-userelationship-ordered-vs-delivered': `
-WITH ordered AS (
-    SELECT d."Year", d."MonthNumber", SUM(s."Quantity" * s."NetPrice") AS amt
-    FROM "sales" s
-    JOIN "date" d ON d."Date" = s."OrderDate"
+WITH ord_d AS (
+    SELECT "OrderDate" AS dt, SUM("Quantity" * "NetPrice") AS amt FROM "sales" GROUP BY "OrderDate"
+),
+del_d AS (
+    SELECT "DeliveryDate" AS dt, SUM("Quantity" * "NetPrice") AS amt FROM "sales" GROUP BY "DeliveryDate"
+),
+ordered AS (
+    SELECT d."Year", d."MonthNumber", SUM(o.amt) AS amt
+    FROM ord_d o JOIN "date" d ON d."Date" = o.dt
     GROUP BY d."Year", d."MonthNumber"
 ),
 delivered AS (
-    SELECT d."Year", d."MonthNumber", SUM(s."Quantity" * s."NetPrice") AS amt
-    FROM "sales" s
-    JOIN "date" d ON d."Date" = s."DeliveryDate"
+    SELECT d."Year", d."MonthNumber", SUM(dv.amt) AS amt
+    FROM del_d dv JOIN "date" d ON d."Date" = dv.dt
     GROUP BY d."Year", d."MonthNumber"
 )
 SELECT
@@ -742,14 +746,19 @@ GROUP BY d."Year"
 ORDER BY d."Year"`,
 
   '33-product-price-tier-bucketing-switch': `
+WITH by_prod AS (
+    SELECT "ProductKey", SUM("Quantity" * "NetPrice") AS sales
+    FROM "sales"
+    GROUP BY "ProductKey"
+)
 SELECT
     p."CategoryName",
-    SUM(s."Quantity" * s."NetPrice") FILTER (WHERE p."Price" < 100) AS "Budget",
-    SUM(s."Quantity" * s."NetPrice") FILTER (WHERE p."Price" >= 100 AND p."Price" < 500) AS "MidRange",
-    SUM(s."Quantity" * s."NetPrice") FILTER (WHERE p."Price" >= 500) AS "Premium",
-    SUM(s."Quantity" * s."NetPrice") AS "Total"
-FROM "sales" s
-JOIN "product" p ON p."ProductKey" = s."ProductKey"
+    SUM(b.sales) FILTER (WHERE p."Price" < 100) AS "Budget",
+    SUM(b.sales) FILTER (WHERE p."Price" >= 100 AND p."Price" < 500) AS "MidRange",
+    SUM(b.sales) FILTER (WHERE p."Price" >= 500) AS "Premium",
+    SUM(b.sales) AS "Total"
+FROM by_prod b
+JOIN "product" p ON p."ProductKey" = b."ProductKey"
 GROUP BY p."CategoryName"
 ORDER BY p."CategoryName"`,
 
@@ -908,8 +917,8 @@ SELECT
     AVG(DATEDIFF('day', s."OrderDate", s."DeliveryDate")) AS "AvgLeadDays",
     MAX(DATEDIFF('day', s."OrderDate", s."DeliveryDate")) AS "MaxLeadDays"
 FROM "sales" s
-JOIN "customer" c ON c."CustomerKey" = s."CustomerKey"
-JOIN "date" d ON d."Date" = s."OrderDate"
+LEFT JOIN "customer" c ON c."CustomerKey" = s."CustomerKey"
+LEFT JOIN "date" d ON d."Date" = s."OrderDate"
 GROUP BY c."Continent", d."Year"
 ORDER BY d."Year", c."Continent"`,
 

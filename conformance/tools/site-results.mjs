@@ -28,11 +28,10 @@ const ENGINES = [
   { engine: 'DataFusion', path: 'unnested', pathDetail: 'Unnested by the compiler; CTEs for deep nesting', version: 'main', artifact: 'datafusion-report', report: 'datafusion.json', times: 'times.json', scaleArtifact: 'scale-report-datafusion', scaleReport: 'datafusion.json', sqlbiArtifact: 'sqlbi-report-datafusion', sqlbiReport: 'datafusion.json', sqlbiStorage: 'Local' },
 ];
 
-// Contoso V2 10M (50 SQLBI DAX Patterns queries): pure compiled SQL vs native data-aware
-// extension vs hand-written SQL floors (Local Parquet and OneLake / Fabric DWH).
+// Contoso V2 10M (50 SQLBI DAX Patterns queries): pure compiled SQL vs hand-written SQL floors
+// (Local Parquet and OneLake / Fabric DWH).
 const BENCHMARKS = [
   { engine: 'DuckDB (hand SQL)', version: '2.0.1', mode: 'hand SQL', modeDetail: 'Hand-written optimal DuckDB SQL for all 50 Contoso V2 10M queries (local floor)', storage: 'Local', isFloor: true, artifact: 'sqlbi-report-hand-duckdb', report: 'hand-duckdb.json' },
-  { engine: 'DuckDB (dax_sql ext)', version: '0.1.3', mode: 'native extension', modeDetail: 'Native DuckDB C++ extension (dax-sql-duckdb): automatic orphans, tableRows, cached dims & key probes', storage: 'Local', isFloor: false, artifact: 'sqlbi-report-duckdb-ext', report: 'duckdb-ext.json' },
   { engine: 'DuckDB', version: '2.0.1', mode: 'pure SQL', modeDetail: 'Pure compiled DuckDB SQL (correlated plan), no engine hints', storage: 'Local', isFloor: false, artifact: 'sqlbi-report-duckdb', report: 'duckdb.json' },
   { engine: 'Polars', version: 'main', mode: 'pure SQL', modeDetail: 'Pure compiled Polars SQL (unnested plan)', storage: 'Local', isFloor: false, artifact: 'sqlbi-report-polars', report: 'polars.json' },
   { engine: 'DataFusion', version: 'main', mode: 'pure SQL', modeDetail: 'Pure compiled DataFusion SQL (unnested plan)', storage: 'Local', isFloor: false, artifact: 'sqlbi-report-datafusion', report: 'datafusion.json' },

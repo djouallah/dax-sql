@@ -2,8 +2,8 @@ name: SQLBI Benchmark
 
 # Runs 50 canonical SQLBI DAX Patterns queries (conformance/tools/sqlbi/) over SQLBI's official
 # Contoso V2 Parquet dataset (https://github.com/sql-bi/Contoso-Data-Generator-V2-Data, MIT License)
-# on DuckDB (pure SQL, native dax_sql extension, and hand-written SQL), Fabric DWH (pure T-SQL and
-# hand-written T-SQL), Polars, and DataFusion.
+# on DuckDB (pure SQL and hand-written SQL), Fabric DWH (pure T-SQL and hand-written T-SQL),
+# Polars, and DataFusion.
 
 on:
   workflow_dispatch:
@@ -79,7 +79,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [duckdb-ext, hand-duckdb, polars, datafusion, tsql, hand-tsql]
+        engine: [hand-duckdb, polars, datafusion, tsql]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -88,22 +88,16 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - uses: actions/setup-python@v5
-        if: matrix.engine == 'duckdb-ext' || matrix.engine == 'polars' || matrix.engine == 'tsql' || matrix.engine == 'hand-tsql'
+        if: matrix.engine == 'polars' || matrix.engine == 'tsql'
         with:
           python-version: "3.12"
-      - name: Install DuckDB & download dax_sql extension
-        if: matrix.engine == 'duckdb-ext'
-        run: |
-          pip install -q "duckdb==2.0.1"
-          curl -fsSL "https://github.com/djouallah/dax-sql-duckdb/releases/download/dev/dax_sql.linux_amd64.duckdb_extension" \
-            -o "$RUNNER_TEMP/dax_sql.duckdb_extension"
       - run: npm ci --no-audit --no-fund
-        if: matrix.engine == 'tsql' || matrix.engine == 'hand-tsql'
+        if: matrix.engine == 'tsql'
         working-directory: conformance/engines/dax-sql-tsql
       - run: pip install -q "duckdb>=2.0.1" pyarrow deltalake
-        if: matrix.engine == 'tsql' || matrix.engine == 'hand-tsql'
+        if: matrix.engine == 'tsql'
       - name: Azure federated login
-        if: matrix.engine == 'tsql' || matrix.engine == 'hand-tsql'
+        if: matrix.engine == 'tsql'
         uses: azure/login@v2
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
@@ -152,13 +146,13 @@ jobs:
           name: sqlbi-report-duckdb
           path: ${{ runner.temp }}/duck
       - name: Upload SQLBI Contoso V2 tables to Fabric Lakehouse (if needed)
-        if: matrix.engine == 'tsql' || matrix.engine == 'hand-tsql'
+        if: matrix.engine == 'tsql'
         env:
           WS_ID: ${{ vars.WS_ID }}
           TSQL_DB: ${{ vars.TSQL_DB }}
         run: python conformance/tools/sqlbi/upload-fabric.py "$SIZE" "$RUNNER_TEMP/sqlbi-$SIZE"
       - name: Mint the SQL endpoint's token
-        if: matrix.engine == 'tsql' || matrix.engine == 'hand-tsql'
+        if: matrix.engine == 'tsql'
         run: |
           TOKEN=$(az account get-access-token --resource https://database.windows.net --query accessToken -o tsv)
           echo "::add-mask::$TOKEN"
@@ -170,19 +164,31 @@ jobs:
           TSQL_HOST: ${{ vars.TSQL_HOST }}
           TSQL_DB: ${{ vars.TSQL_DB }}
         run: |
-          EXT_ARGS=""
-          if [ "${{ matrix.engine }}" = "duckdb-ext" ]; then
-            EXT_ARGS="--ext $RUNNER_TEMP/dax_sql.duckdb_extension"
-          fi
           node conformance/tools/sqlbi/run.mjs --engine "${{ matrix.engine }}" \
-            $EXT_ARGS \
             --parquet-dir "$RUNNER_TEMP/sqlbi-$SIZE" \
             --tsql-model "sqlbi_${SIZE}" \
             --answers "$RUNNER_TEMP/duck/duckdb.json" \
             --timeout "$TIMEOUT" \
             --report "$RUNNER_TEMP/${{ matrix.engine }}.json"
+      - name: Run 50 SQLBI DAX Patterns queries on hand-tsql (sequential on same Fabric capacity)
+        if: matrix.engine == 'tsql'
+        env:
+          TSQL_HOST: ${{ vars.TSQL_HOST }}
+          TSQL_DB: ${{ vars.TSQL_DB }}
+        run: |
+          node conformance/tools/sqlbi/run.mjs --engine hand-tsql \
+            --parquet-dir "$RUNNER_TEMP/sqlbi-$SIZE" \
+            --tsql-model "sqlbi_${SIZE}" \
+            --answers "$RUNNER_TEMP/duck/duckdb.json" \
+            --timeout "$TIMEOUT" \
+            --report "$RUNNER_TEMP/hand-tsql.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: sqlbi-report-${{ matrix.engine }}
           path: ${{ runner.temp }}/${{ matrix.engine }}.json
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.engine == 'tsql'
+        with:
+          name: sqlbi-report-hand-tsql
+          path: ${{ runner.temp }}/hand-tsql.json

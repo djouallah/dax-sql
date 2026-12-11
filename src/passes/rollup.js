@@ -134,7 +134,9 @@ function simplifyNullGuards(root) {
     if (x.k !== 'pop') return Array.isArray(x.a) ? { ...x, a: x.a.map(y => simp(y, nnCols, projExprs)) } : x;
     const a = x.a.map(y => simp(y, nnCols, projExprs));
     if (x.op === 'coalesce' && a.length >= 2 && a[0].t === x.t && isNonNull(a[0], nnCols, projExprs)) return a[0];
-    if (x.op === 'isnull' && a.length === 1 && isNonNull(a[0], nnCols, projExprs)) return P.FALSE;
+    // Only fold IS NULL(a) when `a` is intrinsically non-null (not via nnCols, which would
+    // self-cancel the very `NOT (col IS NULL)` conjunct that proved `col` non-null).
+    if (x.op === 'isnull' && a.length === 1 && isNonNull(a[0], new Set(), projExprs)) return P.FALSE;
     if (x.op === 'not' && a.length === 1 && a[0].k === 'lit') return a[0].v ? P.FALSE : P.TRUE;
     if (x.op === 'or') {
       if (a.some(y => y.k === 'lit' && y.v === true)) return P.TRUE;

@@ -28,15 +28,15 @@ const ENGINES = [
   { engine: 'DataFusion', path: 'unnested', pathDetail: 'Unnested by the compiler; CTEs for deep nesting', version: 'main', artifact: 'datafusion-report', report: 'datafusion.json', times: 'times.json', scaleArtifact: 'scale-report-datafusion', scaleReport: 'datafusion.json', sqlbiArtifact: 'sqlbi-report-datafusion', sqlbiReport: 'datafusion.json', sqlbiStorage: 'Local' },
 ];
 
-// Contoso V2 10M (50 SQLBI DAX Patterns queries): pure compiled SQL vs hand-written SQL floors
-// (Local Parquet and OneLake / Fabric DWH).
+// Contoso V2 10M (50 SQLBI DAX Patterns queries): auto-generated SQL from DAX vs manually written
+// SQL baselines (Local Parquet and OneLake / Fabric DWH).
 const BENCHMARKS = [
-  { engine: 'DuckDB (hand SQL)', version: '2.0.1', mode: 'hand SQL', modeDetail: 'Hand-written optimal DuckDB SQL for all 50 Contoso V2 10M queries (local floor)', storage: 'Local', isFloor: true, artifact: 'sqlbi-report-hand-duckdb', report: 'hand-duckdb.json' },
-  { engine: 'DuckDB', version: '2.0.1', mode: 'pure SQL', modeDetail: 'Pure compiled DuckDB SQL (correlated plan), no engine hints', storage: 'Local', isFloor: false, artifact: 'sqlbi-report-duckdb', report: 'duckdb.json' },
-  { engine: 'Polars', version: 'main', mode: 'pure SQL', modeDetail: 'Pure compiled Polars SQL (unnested plan)', storage: 'Local', isFloor: false, artifact: 'sqlbi-report-polars', report: 'polars.json' },
-  { engine: 'DataFusion', version: 'main', mode: 'pure SQL', modeDetail: 'Pure compiled DataFusion SQL (unnested plan)', storage: 'Local', isFloor: false, artifact: 'sqlbi-report-datafusion', report: 'datafusion.json' },
-  { engine: 'Fabric DWH (hand T-SQL)', version: '', mode: 'hand T-SQL', modeDetail: 'Hand-written optimal T-SQL on Fabric Data Warehouse for all 50 Contoso V2 10M queries (OneLake floor)', storage: 'OneLake', isFloor: true, artifact: 'sqlbi-report-hand-tsql', report: 'hand-tsql.json' },
-  { engine: 'Fabric DWH', version: '', mode: 'pure T-SQL', modeDetail: 'Pure compiled T-SQL (unnested + temp tables) on Fabric Data Warehouse', storage: 'OneLake', isFloor: false, artifact: 'sqlbi-report-tsql', report: 'tsql.json' },
+  { engine: 'DuckDB (manual)', version: '2.0.1', mode: 'manual', modeDetail: 'Manually written DuckDB SQL for all 50 Contoso V2 10M queries (local baseline)', storage: 'Local', isFloor: true, artifact: 'sqlbi-report-hand-duckdb', report: 'hand-duckdb.json' },
+  { engine: 'DuckDB', version: '2.0.1', mode: 'auto-generated', modeDetail: 'Auto-generated DuckDB SQL from DAX (correlated plan)', storage: 'Local', isFloor: false, artifact: 'sqlbi-report-duckdb', report: 'duckdb.json' },
+  { engine: 'Polars', version: 'main', mode: 'auto-generated', modeDetail: 'Auto-generated Polars SQL from DAX (unnested plan)', storage: 'Local', isFloor: false, artifact: 'sqlbi-report-polars', report: 'polars.json' },
+  { engine: 'DataFusion', version: 'main', mode: 'auto-generated', modeDetail: 'Auto-generated DataFusion SQL from DAX (unnested plan)', storage: 'Local', isFloor: false, artifact: 'sqlbi-report-datafusion', report: 'datafusion.json' },
+  { engine: 'Fabric DWH (manual)', version: '', mode: 'manual', modeDetail: 'Manually written T-SQL on Fabric Data Warehouse for all 50 Contoso V2 10M queries (OneLake baseline)', storage: 'OneLake', isFloor: true, artifact: 'sqlbi-report-hand-tsql', report: 'hand-tsql.json' },
+  { engine: 'Fabric DWH', version: '', mode: 'auto-generated', modeDetail: 'Auto-generated T-SQL from DAX (unnested + temp tables) on Fabric Data Warehouse', storage: 'OneLake', isFloor: false, artifact: 'sqlbi-report-tsql', report: 'tsql.json' },
 ];
 
 // A query the engine did not answer in time: the adapters' errors that start with "timeout" (T-SQL's

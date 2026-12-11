@@ -89,7 +89,7 @@ async function loadBugs() {
 let engines = null, benchmarks = null, engMode = 'conformance';
 const ENG_SUB = {
   conformance: "The conformance suite's queries, each answered by Power BI, compiled by dax-sql and run on each engine (the latest CI run of each). Each query matches Power BI's answer or it does not; choose an engine for the ones that do not.",
-  benchmark: '50 SQLBI DAX Patterns queries on Contoso V2 10M: pure compiled SQL vs hand-written SQL floors on Local Parquet and OneLake (Fabric DWH). Choose a row to inspect per-query timings.',
+  benchmark: '50 SQLBI DAX Patterns queries on Contoso V2 10M: auto-generated SQL from DAX vs manually written SQL baselines on Local Parquet and OneLake (Fabric DWH). Choose a row to inspect per-query timings.',
 };
 function setEngTab(k) {
   engMode = k === 'benchmark' ? 'benchmark' : 'conformance';
@@ -142,7 +142,7 @@ async function loadEngines() {
     const modeTitle = b.modeDetail ? ` title="${esc(b.modeDetail)}"` : '';
     const bad = b.pass < b.total;
     const failTitle = b.fails?.length ? ` title="${esc(b.fails.map(f => `${f.id}: ${f.detail}`).join('\n'))}"` : '';
-    const ratio = b.vsFloor == null ? '—' : b.isFloor ? '1.00x (floor)' : `${b.vsFloor.toFixed(2)}x`;
+    const ratio = b.vsFloor == null ? '—' : b.isFloor ? '1.00x (baseline)' : `${b.vsFloor.toFixed(2)}x`;
     bRows.push(`<tr data-bi="${i}"${b.isFloor ? ' class="floor"' : ''}><td><b>${esc(b.engine)}</b></td><td>${esc(b.version ?? '')}</td><td${modeTitle}><small>${esc(b.mode ?? '')}</small></td><td class="sep"><small>${esc(b.storage ?? '')}</small></td><td class="n sep${bad ? ' bad' : ''}"${failTitle}><b>${b.pass}/${b.total}</b></td><td class="n">${fmtMs(b.totalMs)}</td><td class="n">${fmtMs(b.p50Ms)}</td><td class="n">${fmtMs(b.p90Ms)}</td><td class="n">${fmtMs(b.p99Ms)}</td><td class="n"><b>${esc(ratio)}</b></td></tr>`);
   });
   bbody.innerHTML = bRows.join('');
@@ -158,9 +158,9 @@ function benchDetail(i) {
   detail.hidden = false;
   const b = benchmarks[i];
   const qs = [...(b.queries ?? [])].sort((a, c) => (c.ms ?? 1e9) - (a.ms ?? 1e9));
-  const summary = `${b.pass}/${b.total} matched · total ${fmtMs(b.totalMs)} · p50 ${fmtMs(b.p50Ms)} · p90 ${fmtMs(b.p90Ms)} · p99 ${fmtMs(b.p99Ms)}${b.vsFloor != null && !b.isFloor ? ` · ${b.vsFloor.toFixed(2)}x hand floor` : ''}`;
+  const summary = `${b.pass}/${b.total} matched · total ${fmtMs(b.totalMs)} · p50 ${fmtMs(b.p50Ms)} · p90 ${fmtMs(b.p90Ms)} · p99 ${fmtMs(b.p99Ms)}${b.vsFloor != null && !b.isFloor ? ` · ${b.vsFloor.toFixed(2)}x manual baseline` : ''}`;
   detail.innerHTML = `<h4>${esc(b.engine)}</h4><p class="sub">${esc(summary)}</p>`
-    + `<div class="tw"><table class="bq-table"><thead><tr><th>Query</th><th>Group</th><th class="n">Time</th><th class="n">Hand floor</th><th class="n">vs Floor</th><th>Status</th></tr></thead><tbody>`
+    + `<div class="tw"><table class="bq-table"><thead><tr><th>Query</th><th>Group</th><th class="n">Time</th><th class="n">Manual</th><th class="n">vs Manual</th><th>Status</th></tr></thead><tbody>`
     + qs.map(q => {
       const ratio = q.ms != null && q.floorMs ? `${(q.ms / q.floorMs).toFixed(2)}x` : '—';
       const st = q.outcome === 'same' ? 'ok' : esc(q.detail || q.outcome);

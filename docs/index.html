@@ -550,7 +550,7 @@ svg.pgx.grab { cursor: grabbing; }
     <div class="engr" id="eng-detail" hidden></div>
   </div>
   <div class="engstack" data-eng-pane="benchmark" hidden>
-    <div class="engl tw"><table id="bench-table"><thead><tr><th>Engine</th><th>Version</th><th title="Pure compiled SQL vs native data-aware extension vs hand-written SQL floor">Mode</th><th class="sep" title="Where the 10M-row Contoso V2 tables are read from">Storage</th><th class="n sep" title="Queries matching DuckDB on SQLBI Contoso V2 10M">Pass</th><th class="n" title="Total execution time across all matched queries">Total</th><th class="n" title="Median query latency">p50</th><th class="n" title="90th percentile query latency">p90</th><th class="n" title="99th percentile query latency">p99</th><th class="n" title="Total time relative to the hand-written SQL floor on the same storage">vs Floor</th></tr></thead><tbody></tbody></table></div>
+    <div class="engl tw"><table id="bench-table"><thead><tr><th>Engine</th><th>Version</th><th title="Auto-generated SQL from DAX vs manually written SQL baseline">SQL</th><th class="sep" title="Where the 10M-row Contoso V2 tables are read from">Storage</th><th class="n sep" title="Queries matching DuckDB on SQLBI Contoso V2 10M">Pass</th><th class="n" title="Total execution time across all matched queries">Total</th><th class="n" title="Median query latency">p50</th><th class="n" title="90th percentile query latency">p90</th><th class="n" title="99th percentile query latency">p99</th><th class="n" title="Total time relative to manually written SQL on the same storage">vs Manual</th></tr></thead><tbody></tbody></table></div>
     <div class="engr" id="bench-detail" hidden></div>
   </div>
 </section>

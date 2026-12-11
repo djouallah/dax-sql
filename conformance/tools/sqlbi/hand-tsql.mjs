@@ -40,9 +40,9 @@ SELECT
     COUNT_BIG(DISTINCT s."OrderKey") AS "Orders",
     COUNT_BIG(DISTINCT s."CustomerKey") AS "Customers"
 FROM ${S} s
-JOIN ${C} c ON c."CustomerKey" = s."CustomerKey"
-JOIN ${P} p ON p."ProductKey" = s."ProductKey"
-JOIN ${D} d ON d."Date" = s."OrderDate"
+LEFT JOIN ${C} c ON c."CustomerKey" = s."CustomerKey"
+LEFT JOIN ${P} p ON p."ProductKey" = s."ProductKey"
+LEFT JOIN ${D} d ON d."Date" = s."OrderDate"
 GROUP BY c."Continent", p."Brand", d."YearQuarter"
 ORDER BY d."YearQuarter", c."Continent", p."Brand"`,
 
@@ -50,7 +50,7 @@ ORDER BY d."YearQuarter", c."Continent", p."Brand"`,
 WITH monthly AS (
     SELECT d."Year", d."MonthNumber", SUM(s."Quantity" * s."NetPrice") AS sales
     FROM ${S} s
-    JOIN ${D} d ON d."Date" = s."OrderDate"
+    LEFT JOIN ${D} d ON d."Date" = s."OrderDate"
     GROUP BY d."Year", d."MonthNumber"
 ),
 cal AS (
@@ -84,8 +84,8 @@ WITH qtr_sales AS (
     SELECT p."CategoryName", d."Year", d."Quarter", d."YearQuarterNumber",
            SUM(s."Quantity" * s."NetPrice") AS sales
     FROM ${S} s
-    JOIN ${P} p ON p."ProductKey" = s."ProductKey"
-    JOIN ${D} d ON d."Date" = s."OrderDate"
+    LEFT JOIN ${P} p ON p."ProductKey" = s."ProductKey"
+    LEFT JOIN ${D} d ON d."Date" = s."OrderDate"
     GROUP BY p."CategoryName", d."Year", d."Quarter", d."YearQuarterNumber"
 ),
 cats AS (SELECT DISTINCT "CategoryName" FROM ${P}),
@@ -124,13 +124,13 @@ ORDER BY "Year", "Quarter", "CategoryName"`,
 WITH ordered AS (
     SELECT d."Year", d."MonthNumber", SUM(s."Quantity" * s."NetPrice") AS amt
     FROM ${S} s
-    JOIN ${D} d ON d."Date" = s."OrderDate"
+    LEFT JOIN ${D} d ON d."Date" = s."OrderDate"
     GROUP BY d."Year", d."MonthNumber"
 ),
 delivered AS (
     SELECT d."Year", d."MonthNumber", SUM(s."Quantity" * s."NetPrice") AS amt
     FROM ${S} s
-    JOIN ${D} d ON d."Date" = s."DeliveryDate"
+    LEFT JOIN ${D} d ON d."Date" = s."DeliveryDate"
     GROUP BY d."Year", d."MonthNumber"
 )
 SELECT
@@ -191,7 +191,7 @@ WITH cust_years AS (
     SELECT s."CustomerKey", d."Year",
            MIN(d."Year") OVER (PARTITION BY s."CustomerKey") AS first_year
     FROM ${S} s
-    JOIN ${D} d ON d."Date" = s."OrderDate"
+    LEFT JOIN ${D} d ON d."Date" = s."OrderDate"
     GROUP BY s."CustomerKey", d."Year"
 )
 SELECT
@@ -208,7 +208,7 @@ WITH cust_years AS (
     SELECT s."CustomerKey", d."Year",
            MIN(d."Year") OVER (PARTITION BY s."CustomerKey") AS first_year
     FROM ${S} s
-    JOIN ${D} d ON d."Date" = s."OrderDate"
+    LEFT JOIN ${D} d ON d."Date" = s."OrderDate"
     GROUP BY s."CustomerKey", d."Year"
 )
 SELECT
@@ -245,7 +245,7 @@ ORDER BY "Sales" DESC, "CategoryName"`,
 WITH brand_sales AS (
     SELECT p."Brand", SUM(s."Quantity" * s."NetPrice") AS sales
     FROM ${S} s
-    JOIN ${P} p ON p."ProductKey" = s."ProductKey"
+    LEFT JOIN ${P} p ON p."ProductKey" = s."ProductKey"
     GROUP BY p."Brand"
 ),
 pct AS (
@@ -267,7 +267,7 @@ ORDER BY "Sales" DESC, "Brand"`,
 WITH sub_sales AS (
     SELECT p."CategoryName", p."SubCategoryName", SUM(s."Quantity" * s."NetPrice") AS sales
     FROM ${S} s
-    JOIN ${P} p ON p."ProductKey" = s."ProductKey"
+    LEFT JOIN ${P} p ON p."ProductKey" = s."ProductKey"
     GROUP BY p."CategoryName", p."SubCategoryName"
 )
 SELECT
@@ -283,7 +283,7 @@ ORDER BY "CategoryName", "RankInCat", "SubCategoryName"`,
 WITH prod_sales AS (
     SELECT p."CategoryName", s."ProductKey", SUM(s."Quantity" * s."NetPrice") AS sales
     FROM ${S} s
-    JOIN ${P} p ON p."ProductKey" = s."ProductKey"
+    LEFT JOIN ${P} p ON p."ProductKey" = s."ProductKey"
     GROUP BY p."CategoryName", s."ProductKey"
 ),
 ranked AS (
@@ -306,7 +306,7 @@ ORDER BY "CategoryName"`,
 WITH cust_cat AS (
     SELECT DISTINCT s."CustomerKey", p."CategoryName"
     FROM ${S} s
-    JOIN ${P} p ON p."ProductKey" = s."ProductKey"
+    LEFT JOIN ${P} p ON p."ProductKey" = s."ProductKey"
 ),
 audio_cust AS (
     SELECT "CustomerKey" FROM cust_cat WHERE "CategoryName" = 'Audio'
@@ -328,7 +328,7 @@ SELECT
     SUM(s."Quantity" * s."NetPrice" * s."ExchangeRate") AS "USDSales",
     COUNT_BIG(DISTINCT s."OrderKey") AS "Orders"
 FROM ${S} s
-JOIN ${D} d ON d."Date" = s."OrderDate"
+LEFT JOIN ${D} d ON d."Date" = s."OrderDate"
 GROUP BY s."CurrencyCode", d."Year"
 ORDER BY d."Year", s."CurrencyCode"`,
 
@@ -340,7 +340,7 @@ SELECT
     SUM(CASE WHEN c."Age" > 50 THEN s."Quantity" * s."NetPrice" END) AS "Over50",
     SUM(s."Quantity" * s."NetPrice") / NULLIF(CAST(COUNT_BIG(DISTINCT s."OrderKey") AS FLOAT), 0) AS "AvgOrder"
 FROM ${S} s
-JOIN ${C} c ON c."CustomerKey" = s."CustomerKey"
+LEFT JOIN ${C} c ON c."CustomerKey" = s."CustomerKey"
 GROUP BY c."Continent"
 ORDER BY c."Continent"`,
 
@@ -354,9 +354,9 @@ base AS (
         SUM(s."Quantity" * s."NetPrice") AS sales,
         SUM(s."Quantity" * s."UnitCost") AS cost
     FROM ${S} s
-    JOIN ${C} c ON c."CustomerKey" = s."CustomerKey"
-    JOIN ${P} p ON p."ProductKey" = s."ProductKey"
-    JOIN ${D} d ON d."Date" = s."OrderDate"
+    LEFT JOIN ${C} c ON c."CustomerKey" = s."CustomerKey"
+    LEFT JOIN ${P} p ON p."ProductKey" = s."ProductKey"
+    LEFT JOIN ${D} d ON d."Date" = s."OrderDate"
     GROUP BY c."Continent", p."CategoryName", d."Year"
 ),
 cells AS (
@@ -413,7 +413,7 @@ ORDER BY st."CountryName", st."Status"`,
 WITH daily AS (
     SELECT d."YearMonthNumber" AS ym, s."OrderDate" AS dt, SUM(s."Quantity" * s."NetPrice") AS sales
     FROM ${S} s
-    JOIN ${D} d ON d."Date" = s."OrderDate"
+    LEFT JOIN ${D} d ON d."Date" = s."OrderDate"
     GROUP BY d."YearMonthNumber", s."OrderDate"
 ),
 months AS (
@@ -450,7 +450,7 @@ ORDER BY m."Year", m."MonthNumber"`,
 WITH sub_sales AS (
     SELECT p."CategoryName", p."SubCategoryName", SUM(s."Quantity" * s."NetPrice") AS sales
     FROM ${S} s
-    JOIN ${P} p ON p."ProductKey" = s."ProductKey"
+    LEFT JOIN ${P} p ON p."ProductKey" = s."ProductKey"
     GROUP BY p."CategoryName", p."SubCategoryName"
 ),
 pct AS (
@@ -494,7 +494,7 @@ WITH brand_sales AS (
         SUM(s."Quantity" * s."NetPrice") AS sales,
         SUM(s."Quantity" * s."UnitCost") AS cost
     FROM ${S} s
-    JOIN ${P} p ON p."ProductKey" = s."ProductKey"
+    LEFT JOIN ${P} p ON p."ProductKey" = s."ProductKey"
     GROUP BY p."CategoryName", p."Brand"
 ),
 ranked AS (
@@ -526,7 +526,7 @@ SELECT
     COUNT_BIG(DISTINCT s."OrderKey") AS "Orders",
     SUM(s."Quantity" * s."NetPrice") / NULLIF(CAST(COUNT_BIG(DISTINCT s."OrderKey") AS FLOAT), 0) AS "AvgOrder"
 FROM ${S} s
-JOIN ${D} d ON d."Date" = s."OrderDate"
+LEFT JOIN ${D} d ON d."Date" = s."OrderDate"
 GROUP BY d."Year", d."WorkingDay"
 ORDER BY d."Year", d."WorkingDay"`,
 
@@ -611,7 +611,7 @@ ORDER BY "CategoryName", "Continent"`,
 WITH monthly AS (
     SELECT d."Year", d."Quarter", d."MonthNumber", SUM(s."Quantity" * s."NetPrice") AS sales
     FROM ${S} s
-    JOIN ${D} d ON d."Date" = s."OrderDate"
+    LEFT JOIN ${D} d ON d."Date" = s."OrderDate"
     GROUP BY d."Year", d."Quarter", d."MonthNumber"
 ),
 cal AS (
@@ -636,7 +636,7 @@ ORDER BY "Year", "MonthNumber"`,
 WITH qtr AS (
     SELECT d."Year", d."Quarter", d."YearQuarterNumber", SUM(s."Quantity" * s."NetPrice") AS sales
     FROM ${S} s
-    JOIN ${D} d ON d."Date" = s."OrderDate"
+    LEFT JOIN ${D} d ON d."Date" = s."OrderDate"
     GROUP BY d."Year", d."Quarter", d."YearQuarterNumber"
 ),
 yr AS (
@@ -666,7 +666,7 @@ ORDER BY "Year", "Quarter"`,
 WITH monthly AS (
     SELECT d."Year", d."MonthNumber", d."YearMonthNumber", SUM(s."Quantity" * s."NetPrice") AS sales
     FROM ${S} s
-    JOIN ${D} d ON d."Date" = s."OrderDate"
+    LEFT JOIN ${D} d ON d."Date" = s."OrderDate"
     GROUP BY d."Year", d."MonthNumber", d."YearMonthNumber"
 ),
 cal AS (
@@ -696,7 +696,7 @@ ORDER BY "Year", "MonthNumber"`,
 WITH monthly AS (
     SELECT d."Year", d."MonthNumber", d."YearMonthNumber", SUM(s."Quantity" * s."NetPrice") AS sales
     FROM ${S} s
-    JOIN ${D} d ON d."Date" = s."OrderDate"
+    LEFT JOIN ${D} d ON d."Date" = s."OrderDate"
     GROUP BY d."Year", d."MonthNumber", d."YearMonthNumber"
 ),
 cal AS (
@@ -720,7 +720,7 @@ ORDER BY "Year", "MonthNumber"`,
 WITH cust_years AS (
     SELECT DISTINCT s."CustomerKey", d."Year"
     FROM ${S} s
-    JOIN ${D} d ON d."Date" = s."OrderDate"
+    LEFT JOIN ${D} d ON d."Date" = s."OrderDate"
 ),
 active AS (
     SELECT "Year", COUNT_BIG(*) AS active_cnt FROM cust_years GROUP BY "Year"
@@ -753,7 +753,7 @@ SELECT
     MAX(s."OrderDate") AS "LastOrder",
     SUM(s."Quantity" * s."NetPrice") / NULLIF(CAST(COUNT_BIG(DISTINCT s."OrderKey") AS FLOAT), 0) AS "AvgOrder"
 FROM ${S} s
-JOIN ${C} c ON c."CustomerKey" = s."CustomerKey"
+LEFT JOIN ${C} c ON c."CustomerKey" = s."CustomerKey"
 GROUP BY c."Continent", c."Gender"
 ORDER BY c."Continent", c."Gender"`,
 
@@ -770,8 +770,8 @@ SELECT
     SUM(CASE WHEN st."OpenDate" < CAST('2018-01-01' AS DATETIME2(6)) THEN b.sales END)
         / NULLIF(SUM(b.sales), 0) AS "MatureShare"
 FROM by_ds b
-JOIN ${D} d ON d."Date" = b."OrderDate"
-JOIN ${ST} st ON st."StoreKey" = b."StoreKey"
+LEFT JOIN ${D} d ON d."Date" = b."OrderDate"
+LEFT JOIN ${ST} st ON st."StoreKey" = b."StoreKey"
 GROUP BY d."Year"
 ORDER BY d."Year"`,
 
@@ -794,7 +794,7 @@ ORDER BY p."CategoryName"`,
 WITH base AS (
     SELECT p."CategoryName", p."SubCategoryName", SUM(s."Quantity" * s."NetPrice") AS sales
     FROM ${S} s
-    JOIN ${P} p ON p."ProductKey" = s."ProductKey"
+    LEFT JOIN ${P} p ON p."ProductKey" = s."ProductKey"
     GROUP BY p."CategoryName", p."SubCategoryName"
 ),
 cat_tot AS (
@@ -821,7 +821,7 @@ ORDER BY "IsTotalCat", "CategoryName", "IsTotalSub", "SubCategoryName"`,
 WITH brand_margin AS (
     SELECT p."Brand", SUM(s."Quantity" * s."NetPrice") - SUM(s."Quantity" * s."UnitCost") AS margin
     FROM ${S} s
-    JOIN ${P} p ON p."ProductKey" = s."ProductKey"
+    LEFT JOIN ${P} p ON p."ProductKey" = s."ProductKey"
     GROUP BY p."Brand"
 )
 SELECT
@@ -836,7 +836,7 @@ ORDER BY "RankDense", "Brand"`,
 WITH brand_sales AS (
     SELECT p."Brand", SUM(s."Quantity" * s."NetPrice") AS sales
     FROM ${S} s
-    JOIN ${P} p ON p."ProductKey" = s."ProductKey"
+    LEFT JOIN ${P} p ON p."ProductKey" = s."ProductKey"
     GROUP BY p."Brand"
 ),
 ranked AS (
@@ -856,7 +856,7 @@ ORDER BY "Sales" DESC, "Brand"`,
 WITH ym AS (
     SELECT d."YearMonthNumber", SUM(s."Quantity" * s."NetPrice") AS sales
     FROM ${S} s
-    JOIN ${D} d ON d."Date" = s."OrderDate"
+    LEFT JOIN ${D} d ON d."Date" = s."OrderDate"
     GROUP BY d."YearMonthNumber"
 )
 SELECT
@@ -870,8 +870,8 @@ ORDER BY "YearMonthNumber"`,
 WITH cy AS (
     SELECT p."CategoryName", d."Year", SUM(s."Quantity" * s."NetPrice") AS sales
     FROM ${S} s
-    JOIN ${P} p ON p."ProductKey" = s."ProductKey"
-    JOIN ${D} d ON d."Date" = s."OrderDate"
+    LEFT JOIN ${P} p ON p."ProductKey" = s."ProductKey"
+    LEFT JOIN ${D} d ON d."Date" = s."OrderDate"
     GROUP BY p."CategoryName", d."Year"
 )
 SELECT
@@ -886,7 +886,7 @@ ORDER BY "CategoryName", "Year"`,
 WITH cc AS (
     SELECT p."CategoryName", p."Color", SUM(s."Quantity" * s."NetPrice") AS sales
     FROM ${S} s
-    JOIN ${P} p ON p."ProductKey" = s."ProductKey"
+    LEFT JOIN ${P} p ON p."ProductKey" = s."ProductKey"
     GROUP BY p."CategoryName", p."Color"
 )
 SELECT
@@ -906,8 +906,8 @@ SELECT
     SUM(CASE WHEN p."Brand" = 'Litware' THEN s."Quantity" * s."NetPrice" END) AS "Litware",
     SUM(s."Quantity" * s."NetPrice") AS "AllBrands"
 FROM ${S} s
-JOIN ${D} d ON d."Date" = s."OrderDate"
-JOIN ${P} p ON p."ProductKey" = s."ProductKey"
+LEFT JOIN ${D} d ON d."Date" = s."OrderDate"
+LEFT JOIN ${P} p ON p."ProductKey" = s."ProductKey"
 GROUP BY d."Year"
 ORDER BY d."Year"`,
 
@@ -919,7 +919,7 @@ SELECT
     SUM(CASE WHEN s."OrderDate" >= CAST('2019-07-01' AS DATETIME2(6)) AND s."OrderDate" < CAST('2020-01-01' AS DATETIME2(6))
              THEN s."Quantity" * s."NetPrice" END) AS "H2_2019"
 FROM ${S} s
-JOIN ${P} p ON p."ProductKey" = s."ProductKey"
+LEFT JOIN ${P} p ON p."ProductKey" = s."ProductKey"
 WHERE s."OrderDate" >= CAST('2019-01-01' AS DATETIME2(6)) AND s."OrderDate" < CAST('2020-01-01' AS DATETIME2(6))
 GROUP BY p."CategoryName"
 ORDER BY p."CategoryName"`,
@@ -928,7 +928,7 @@ ORDER BY p."CategoryName"`,
 WITH prod_sales AS (
     SELECT p."CategoryName", s."ProductKey", SUM(s."Quantity" * s."NetPrice") AS sales
     FROM ${S} s
-    JOIN ${P} p ON p."ProductKey" = s."ProductKey"
+    LEFT JOIN ${P} p ON p."ProductKey" = s."ProductKey"
     GROUP BY p."CategoryName", s."ProductKey"
 )
 SELECT
@@ -949,8 +949,8 @@ SELECT
     AVG(CAST(DATEDIFF(DAY, s."OrderDate", s."DeliveryDate") AS FLOAT)) AS "AvgLeadDays",
     MAX(DATEDIFF(DAY, s."OrderDate", s."DeliveryDate")) AS "MaxLeadDays"
 FROM ${S} s
-JOIN ${C} c ON c."CustomerKey" = s."CustomerKey"
-JOIN ${D} d ON d."Date" = s."OrderDate"
+LEFT JOIN ${C} c ON c."CustomerKey" = s."CustomerKey"
+LEFT JOIN ${D} d ON d."Date" = s."OrderDate"
 GROUP BY c."Continent", d."Year"
 ORDER BY d."Year", c."Continent"`,
 
@@ -962,7 +962,7 @@ SELECT
     SUM(s."Quantity" * (s."UnitPrice" - s."NetPrice")) AS "DiscountAmt",
     SUM(s."Quantity" * (s."UnitPrice" - s."NetPrice")) / NULLIF(SUM(s."Quantity" * s."UnitPrice"), 0) AS "DiscountPct"
 FROM ${S} s
-JOIN ${P} p ON p."ProductKey" = s."ProductKey"
+LEFT JOIN ${P} p ON p."ProductKey" = s."ProductKey"
 GROUP BY p."CategoryName"
 ORDER BY "DiscountAmt" DESC, p."CategoryName"`,
 
@@ -970,8 +970,8 @@ ORDER BY "DiscountAmt" DESC, p."CategoryName"`,
 WITH cont_cat AS (
     SELECT c."Continent", p."CategoryName", SUM(s."Quantity" * s."NetPrice") AS sales
     FROM ${S} s
-    JOIN ${C} c ON c."CustomerKey" = s."CustomerKey"
-    JOIN ${P} p ON p."ProductKey" = s."ProductKey"
+    LEFT JOIN ${C} c ON c."CustomerKey" = s."CustomerKey"
+    LEFT JOIN ${P} p ON p."ProductKey" = s."ProductKey"
     GROUP BY c."Continent", p."CategoryName"
 ),
 ranked AS (
@@ -1034,7 +1034,7 @@ WITH dow AS (
         SUM(s."Quantity" * s."NetPrice") AS sales,
         COUNT_BIG(DISTINCT s."OrderKey") AS orders
     FROM ${S} s
-    JOIN ${D} d ON d."Date" = s."OrderDate"
+    LEFT JOIN ${D} d ON d."Date" = s."OrderDate"
     GROUP BY d."DayofWeekNumber", d."DayofWeek"
 )
 SELECT
@@ -1054,7 +1054,7 @@ SELECT
     SUM(s."Quantity" * s."NetPrice" * s."ExchangeRate") AS "USDSales",
     AVG(s."ExchangeRate") AS "AvgRate"
 FROM ${S} s
-JOIN ${ST} st ON st."StoreKey" = s."StoreKey"
+    LEFT JOIN ${ST} st ON st."StoreKey" = s."StoreKey"
 GROUP BY st."CountryName", s."CurrencyCode"
 ORDER BY st."CountryName", s."CurrencyCode"`,
 
@@ -1062,7 +1062,7 @@ ORDER BY st."CountryName", s."CurrencyCode"`,
 WITH prod_sales AS (
     SELECT p."CategoryName", s."ProductKey", SUM(s."Quantity" * s."NetPrice") AS sales
     FROM ${S} s
-    JOIN ${P} p ON p."ProductKey" = s."ProductKey"
+    LEFT JOIN ${P} p ON p."ProductKey" = s."ProductKey"
     GROUP BY p."CategoryName", s."ProductKey"
 ),
 ranked AS (

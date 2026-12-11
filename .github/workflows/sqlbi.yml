@@ -157,24 +157,17 @@ jobs:
           TOKEN=$(az account get-access-token --resource https://database.windows.net --query accessToken -o tsv)
           echo "::add-mask::$TOKEN"
           echo "TSQL_TOKEN=$TOKEN" >> "$GITHUB_ENV"
-      - name: Run 50 SQLBI DAX Patterns queries on ${{ matrix.engine }}
-        env:
-          PY: python
-          DATAFUSION_MEMORY: "6000000000"
-          TSQL_HOST: ${{ vars.TSQL_HOST }}
-          TSQL_DB: ${{ vars.TSQL_DB }}
-        run: |
-          node conformance/tools/sqlbi/run.mjs --engine "${{ matrix.engine }}" \
-            --parquet-dir "$RUNNER_TEMP/sqlbi-$SIZE" \
-            --tsql-model "sqlbi_${SIZE}" \
-            --answers "$RUNNER_TEMP/duck/duckdb.json" \
-            --timeout "$TIMEOUT" \
-            --report "$RUNNER_TEMP/${{ matrix.engine }}.json"
-      - name: Run 50 SQLBI DAX Patterns queries on hand-tsql (sequential on same Fabric capacity)
+      - name: Sync native Fabric Data Warehouse tables via CTAS
         if: matrix.engine == 'tsql'
         env:
-          TSQL_HOST: ${{ vars.TSQL_HOST }}
+          WS_ID: ${{ vars.WS_ID }}
           TSQL_DB: ${{ vars.TSQL_DB }}
+        run: node conformance/tools/sqlbi/sync-warehouse.mjs "$SIZE"
+      - name: Run 50 SQLBI DAX Patterns queries on hand-tsql FIRST (native Fabric Warehouse, unthrottled)
+        if: matrix.engine == 'tsql'
+        env:
+          TSQL_HOST: ${{ env.TSQL_WH_HOST }}
+          TSQL_DB: ${{ env.TSQL_WH_DB }}
         run: |
           node conformance/tools/sqlbi/run.mjs --engine hand-tsql \
             --parquet-dir "$RUNNER_TEMP/sqlbi-$SIZE" \
@@ -182,6 +175,19 @@ jobs:
             --answers "$RUNNER_TEMP/duck/duckdb.json" \
             --timeout "$TIMEOUT" \
             --report "$RUNNER_TEMP/hand-tsql.json"
+      - name: Run 50 SQLBI DAX Patterns queries on ${{ matrix.engine }}
+        env:
+          PY: python
+          DATAFUSION_MEMORY: "6000000000"
+          TSQL_HOST: ${{ matrix.engine == 'tsql' && env.TSQL_WH_HOST || vars.TSQL_HOST }}
+          TSQL_DB: ${{ matrix.engine == 'tsql' && env.TSQL_WH_DB || vars.TSQL_DB }}
+        run: |
+          node conformance/tools/sqlbi/run.mjs --engine "${{ matrix.engine }}" \
+            --parquet-dir "$RUNNER_TEMP/sqlbi-$SIZE" \
+            --tsql-model "sqlbi_${SIZE}" \
+            --answers "$RUNNER_TEMP/duck/duckdb.json" \
+            --timeout "$TIMEOUT" \
+            --report "$RUNNER_TEMP/${{ matrix.engine }}.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -128,10 +128,33 @@ try {
     console.log(`${WH_NAME}.${model}: native Warehouse tables synced`);
   }
 
-  // Warm Warehouse cache & auto-stats before timing.
+  // Warm all table columns, Warehouse SSD cache, and auto-created statistics before any timed run.
   const t0 = performance.now();
-  const cnt = await execSql(conn, `SELECT COUNT_BIG(*) FROM "daxconf"."${model}_sales"`);
-  console.log(`Warmup count(${model}_sales) = ${cnt[0]?.[0]} in ${Math.round(performance.now() - t0)} ms`);
+  const S = `"daxconf"."${model}_sales"`;
+  const P = `"daxconf"."${model}_product"`;
+  const C = `"daxconf"."${model}_customer"`;
+  const ST = `"daxconf"."${model}_store"`;
+  const D = `"daxconf"."${model}_date"`;
+  const cnt = await execSql(conn, `
+    SELECT COUNT_BIG(*),
+           MIN("OrderKey"), MIN("LineNumber"), MIN("OrderDate"), MIN("DeliveryDate"),
+           MIN("CustomerKey"), MIN("StoreKey"), MIN("ProductKey"), MIN("Quantity"),
+           MIN("UnitPrice"), MIN("NetPrice"), MIN("UnitCost"), MIN("CurrencyCode"), MIN("ExchangeRate")
+    FROM ${S};
+  `);
+  await execSql(conn, `
+    SELECT c."Continent", c."Gender", p."CategoryName", p."Brand", d."Year", st."CountryName",
+           COUNT_BIG(DISTINCT s."OrderKey") AS o, COUNT_BIG(DISTINCT s."CustomerKey") AS cu,
+           SUM(s."Quantity" * s."NetPrice") AS sales
+    FROM ${S} s
+    LEFT JOIN ${C} c ON c."CustomerKey" = s."CustomerKey"
+    LEFT JOIN ${P} p ON p."ProductKey" = s."ProductKey"
+    LEFT JOIN ${D} d ON d."Date" = s."OrderDate"
+    LEFT JOIN ${ST} st ON st."StoreKey" = s."StoreKey"
+    WHERE d."Year" >= 1900 AND (p."Price" >= 0 OR p."Price" IS NULL) AND (c."Age" >= 0 OR c."Age" IS NULL)
+    GROUP BY c."Continent", c."Gender", p."CategoryName", p."Brand", d."Year", st."CountryName";
+  `);
+  console.log(`Warmup (${cnt[0]?.[0]} sales rows + full column/stats hydration) in ${Math.round(performance.now() - t0)} ms`);
 } finally {
   try { conn.close(); } catch {}
 }

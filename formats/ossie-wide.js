@@ -1,5 +1,5 @@
 // Apache Ossie's Wide Table Query Interface (Layer 3, core-spec/wide_table_semantics.md): a
-// query as JSON ({ dimensions, metrics, filter }) over an Ossie model, checked in the order of
+// query as JSON ({ dimensions, metrics, filters }) over an Ossie model, checked in the order of
 // its Section 8 and lowered as its Section 5 does, to the Layer 2 SQL it means, which dax-sql
 // compiles as any SQL over the model.
 //
@@ -9,7 +9,7 @@
 //                                                       options).compileStatement)
 //
 // An error is a DaxError whose message starts with the code of Section 8 (`wide` holds it):
-// E_INVALID_QUERY is SYNTAX, E_DEFERRED_WINDOWED_METRIC ERROR, every other SEMANTIC.
+// E_INVALID_QUERY is SYNTAX, E_DEFERRED_* ERROR, every other SEMANTIC.
 import { DaxError } from '../src/errors.js';
 import { parseSql } from '../src/sql.js';
 import { createCompiler } from '../src/index.js';
@@ -17,7 +17,7 @@ import { ossieToModel, dialectsOf } from './ossie.js';
 import { sqlName } from './ossie-sql.js';
 
 const fail = (wide, msg) => {
-  const code = wide === 'E_INVALID_QUERY' ? 'SYNTAX' : wide === 'E_DEFERRED_WINDOWED_METRIC' ? 'ERROR' : 'SEMANTIC';
+  const code = wide === 'E_INVALID_QUERY' ? 'SYNTAX' : wide.startsWith('E_DEFERRED_') ? 'ERROR' : 'SEMANTIC';
   const e = new DaxError(`${wide}: ${msg}`, { code });
   e.wide = wide;
   throw e;
@@ -145,19 +145,26 @@ export function wideToSql(doc, query) {
   const model = index(doc);
   // 1. E_INVALID_QUERY
   if (!query || typeof query !== 'object' || Array.isArray(query)) fail('E_INVALID_QUERY', 'the query must be an object');
-  for (const k of Object.keys(query)) if (!['dimensions', 'metrics', 'filter'].includes(k)) fail('E_INVALID_QUERY', `unsupported key "${k}"`);
+  for (const k of Object.keys(query)) if (!['dimensions', 'metrics', 'filters'].includes(k)) fail('E_INVALID_QUERY', `unsupported key "${k}"`);
   for (const k of ['dimensions', 'metrics']) if (query[k] === null) fail('E_INVALID_QUERY', `${k} must be an array`);
-  if (query.filter === null || (query.filter !== undefined && typeof query.filter !== 'string')) fail('E_INVALID_QUERY', 'filter must be a string');
+  const rawFilters = query.filters === undefined ? [] : query.filters;
+  if (!Array.isArray(rawFilters)) fail('E_INVALID_QUERY', 'filters must be an array');
   const dims = entries(query, 'dimensions', 'field'), mets = entries(query, 'metrics', 'metric');
-  const filter = query.filter ?? null;
-  let filterTree = null, filterWindow = false;
-  if (filter != null) {
-    filterWindow = WINDOW.test(filter);
-    try { filterTree = parse(filterWindow ? withoutWindows(filter) : filter); } catch (e) { fail('E_INVALID_QUERY', `the filter does not parse: ${e.message}`); }
-  }
-  // 2. E_EMPTY_AGGREGATION_QUERY
+  const parsedFilters = rawFilters.map(f => {
+    if (typeof f !== 'string') fail('E_INVALID_QUERY', `a filter must be a string: ${JSON.stringify(f)}`);
+    const window = WINDOW.test(f);
+    let tree;
+    try { tree = parse(window ? withoutWindows(f) : f); } catch (e) { fail('E_INVALID_QUERY', `the filter does not parse: ${e.message}`); }
+    return { text: f, tree, window };
+  });
+  // 2. E_DEFERRED_MULTIPLE_FILTERS
+  if (parsedFilters.length > 1) fail('E_DEFERRED_MULTIPLE_FILTERS', `the query has ${parsedFilters.length} filters; this version allows at most one`);
+  const filter = parsedFilters[0]?.text ?? null;
+  const filterTree = parsedFilters[0]?.tree ?? null;
+  const filterWindow = parsedFilters[0]?.window ?? false;
+  // 3. E_EMPTY_AGGREGATION_QUERY
   if (!dims.length && !mets.length) fail('E_EMPTY_AGGREGATION_QUERY', 'the query has neither dimensions nor metrics');
-  // 3. E_NAME_NOT_FOUND: the dimensions, the metrics, then the filter's references.
+  // 4. E_NAME_NOT_FOUND: the dimensions, the metrics, then the filter's references.
   for (const e of [...dims, ...mets]) {
     e.r = resolve(model, e.ref);
     if (!e.r) fail('E_NAME_NOT_FOUND', `${e.ref} does not resolve`);
@@ -387,7 +394,7 @@ export function sqlToWide(doc, sql) {
       const n = sets.length === 2 ? 'two' : String(sets.length);
       return { why: `its WHERE reads ${n} datasets (${sets.map(dataset).join(', ')}); Layer 3 takes a filter on one.` };
     }
-    query.filter = q.where.src;
+    query.filters = [q.where.src];
   }
   try { wideToSql(doc, query); } catch (e) { return { why: e.message.split('\n')[0] }; }
   return { query };

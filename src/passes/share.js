@@ -10,6 +10,7 @@ import { clone } from './clone.js';
 
 export function share(root, options = {}) {
   const tableRows = typeof options?.tableRows === 'function' ? options.tableRows : null;
+  const model = options?.model ?? null;
   const keys = new WeakMap(), count = new Map(), sym = new Map();
   const intern = s => { let i = sym.get(s); if (i === undefined) { i = sym.size; sym.set(s, i); } return i; };
   // Each subtree's key: its operator, its own values (a column as the position its kids give
@@ -57,7 +58,17 @@ export function share(root, options = {}) {
       : t.cols.map(c => c.lineage).filter(Boolean);
     if (!keyCols.length) return false;
     if (keyCols.some(c => c.table === fact && (c.unique || fact.key === c))) return true;
-    const keyTables = new Set(keyCols.map(c => c.table).filter(tb => tb !== fact));
+    const keyTables = new Set();
+    for (const c of keyCols) {
+      if (c.table !== fact) {
+        // Only dimension key/unique columns have cardinality ~tableRows(dim); low-cardinality
+        // attributes like Date[Year] or Customer[Continent] must not multiply full dimension rows.
+        if (c.unique || c.table.key === c) keyTables.add(c.table);
+      } else if (model) {
+        const rel = model.relationships.find(rel => rel.from === c && rel.to.table !== fact);
+        if (rel) keyTables.add(rel.to.table);
+      }
+    }
     if (!keyTables.size) return false;
     let est = 1, known = 0;
     for (const tb of keyTables) {

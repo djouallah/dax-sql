@@ -78,6 +78,7 @@ import { joins } from './passes/joins.js';
 import { outer } from './passes/outer.js';
 import { trimScans, paddedOf, LOAD_TEXT, FIRST_DAY } from './passes/trim.js';
 import { ownRows } from './passes/own-rows.js';
+import { rollup } from './passes/rollup.js';
 import { applyProbes } from './passes/probes.js';
 import * as P from './plan.js';
 import { kids, scalarsOf } from './passes/decorrelate.js';
@@ -98,8 +99,8 @@ function planSize(root) {
   for (const d of root.defs ?? []) R(d.rel);
   return n;
 }
-const makeCorrelated = sharePass => pipe([['ownRows', ownRows], ['fuseApplies', fuseApplies], ['standard', standard], ['unnestWindows', unnestWindows], ['closed', closed], ['semijoins', semijoins], ['outer', outer], ['prune', prune], ['joins', joins], ['share', sharePass], ['inline', inline], ['renames', renames], ['prune', prune], ['exact', exact]]);
-const makeUnnested = sharePass => pipe([['ownRows', ownRows], ['fuseApplies', fuseApplies], ['standard', standard], ['unnest', unnest], ['joins', joins], ['fuse', fuse], ['outer', outer], ['prune', prune], ['joins', joins], ['share', sharePass], ['inline', inline], ['renames', renames], ['prune', prune], ['exact', exact]]);
+const makeCorrelated = (sharePass, rollupPass = rollup) => pipe([['ownRows', ownRows], ['fuseApplies', fuseApplies], ['standard', standard], ['unnestWindows', unnestWindows], ['closed', closed], ['semijoins', semijoins], ['outer', outer], ['prune', prune], ['joins', joins], ['rollup', rollupPass], ['share', sharePass], ['inline', inline], ['renames', renames], ['prune', prune], ['exact', exact]]);
+const makeUnnested = (sharePass, rollupPass = rollup) => pipe([['ownRows', ownRows], ['fuseApplies', fuseApplies], ['standard', standard], ['unnest', unnest], ['joins', joins], ['fuse', fuse], ['outer', outer], ['prune', prune], ['joins', joins], ['rollup', rollupPass], ['share', sharePass], ['inline', inline], ['renames', renames], ['prune', prune], ['exact', exact]]);
 const correlated = makeCorrelated(share);
 // The correlated plan unnested (passes/unnest.js), for an engine that does not unnest: no apply,
 // no correlated EXISTS; the σ over × it leaves joins, the measures over the same rows one grouping.
@@ -235,9 +236,10 @@ export function createCompiler(input, options = {}) {
   // Every dialect's SQL is the query plan's (lower.js). When DAXSQL_CHECK is enabled, it round-trips
   // through Substrait JSON (substrait.js -> substrait-read.js) to verify nothing reaches SQL that
   // Substrait does not carry; when unset (QuickJS / production hosts), skip the JSON round-trip.
-  const sharePass = options.tableRows ? r => share(r, { tableRows: options.tableRows }) : share;
-  const corrPipe = options.tableRows ? makeCorrelated(sharePass) : correlated;
-  const unnestPipe = options.tableRows ? makeUnnested(sharePass) : unnested;
+  const sharePass = options.tableRows ? r => share(r, { tableRows: options.tableRows, model }) : share;
+  const rollupPass = r => rollup(r, { model });
+  const corrPipe = makeCorrelated(sharePass, rollupPass);
+  const unnestPipe = makeUnnested(sharePass, rollupPass);
   const pipeline = dialect.name === 'duckdb' ? corrPipe : unnestPipe;
   // The text columns the caller says hold trailing spaces, read trimmed (passes/trim.js).
   let padded = paddedOf(options);

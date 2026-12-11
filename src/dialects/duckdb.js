@@ -37,11 +37,11 @@ export class DuckDBDialect extends Dialect {
   nativeFns = new Set(['format_number', 'format_date', 'dax_format_number', 'dax_format_date', 'unicode', 'exact', 'parse_datetime']);
   // The financial functions (duckdb-financial.js).
   financialFns = true;
-  // Reserve MATERIALIZED for chained or >=3-use CTEs (e.g. PATH doubling chains); leave 2-read leaf
-  // CTEs un-fenced so DuckDB 2.0 can push filters and projections across them.
+  // Reserve MATERIALIZED for chained, >=3-use, or multi-read large-fact CTEs (>= 250k rows);
+  // leave 2-read small leaf CTEs un-fenced so DuckDB 2.0 can push filters and projections across them.
   materialized = 'MATERIALIZED ';
-  materializeCte(_d, { totalReads, cteReads, readsCte }) {
-    return cteReads >= 2 || (totalReads >= 2 && readsCte) || totalReads >= 3;
+  materializeCte(_d, { totalReads, cteReads, readsCte, scansLarge }) {
+    return cteReads >= 2 || (totalReads >= 2 && (readsCte || scansLarge)) || totalReads >= 3;
   }
 
   type(t) { return t === 'double' ? 'DOUBLE' : super.type(t); }

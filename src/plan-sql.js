@@ -178,7 +178,7 @@ export class PlanSql {
     this.recursive = false;
     // (Each definition's references to definitions, as written: this.reads.)
     for (const d of root.defs) {
-      const e = { name: this.alias('v'), reads: [] };
+      const e = { name: this.alias('v'), reads: [], rel: d.rel };
       this.defs.set(d, e);
       this.reads = e.reads;
       e.sql = this.rel(d.rel);
@@ -220,6 +220,24 @@ export class PlanSql {
       }
     }
     for (const r of bodyReads) totalReads.set(r.name, (totalReads.get(r.name) ?? 0) + 1);
+    const scansLarge = rel => {
+      if (!rel || typeof this.options.tableRows !== 'function') return false;
+      const seen = new Set();
+      let large = false;
+      const walk = r => {
+        if (large || !r || typeof r !== 'object' || seen.has(r)) return;
+        seen.add(r);
+        if (r.k === 'scan') {
+          const n = this.options.tableRows(r.table);
+          if (typeof n === 'number' && n >= 250_000) large = true;
+          return;
+        }
+        if (r.k === 'shared') { walk(r.def.rel); return; }
+        for (const k of [r.src, r.left, r.right, ...(r.srcs ?? [])]) walk(k);
+      };
+      walk(rel);
+      return large;
+    };
     const mat = d => {
       if (!this.d.materialized) return '';
       if (!this.d.materializeCte) return this.d.materialized;
@@ -227,6 +245,7 @@ export class PlanSql {
         totalReads: totalReads.get(d.name) ?? 0,
         cteReads: cteReads.get(d.name) ?? 0,
         readsCte: (d.reads?.length ?? 0) > 0,
+        scansLarge: scansLarge(d.rel),
       }) ? this.d.materialized : '';
     };
     const ctes = this.ctes.map(d => `${d.name} AS ${mat(d)}(${d.sql})`);

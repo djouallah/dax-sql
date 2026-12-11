@@ -18,7 +18,26 @@ const remap = (x, map) => x && subst(x, map);
 const remapExtra = (e, map) => (e ? { ...e, ...(e.delim ? { delim: remap(e.delim, map) } : {}), ...(e.k ? { k: remap(e.k, map) } : {}), ...(e.order ? { order: e.order.map(o => ({ ...o, expr: remap(o.expr, map) })) } : {}) } : e);
 
 // Aggregates whose value over rows is their value over the rows whose argument is not NULL.
-const SKIP_NULL = new Set(['sum', 'avg', 'min', 'max', 'count_values', 'count_distinct', 'string_agg', 'median', 'stdev_s', 'stdev_p', 'var_s', 'var_p', 'product']);
+const SKIP_NULL = new Set(['sum', 'avg', 'min', 'max', 'count', 'count0', 'count_values', 'count_distinct', 'dcount0', 'dcountnb', 'string_agg', 'median', 'stdev_s', 'stdev_p', 'var_s', 'var_p', 'product']);
+const canGuard = x => SKIP_NULL.has(x.fn) || x.fn === 'count_star' || x.fn === 'countrows';
+
+function hasExists(x) {
+  if (!x || typeof x !== 'object') return false;
+  if (x.k === 'exists') return true;
+  if (x.k === 'op' || x.k === 'fn' || x.k === 'pop') return x.a.some(hasExists);
+  if (x.k === 'case') return x.w.some(([c, v]) => hasExists(c) || hasExists(v)) || hasExists(x.e);
+  return false;
+}
+
+function guardAgg(x, q, map) {
+  const when = (v, t) => ({ k: 'case', w: [[q, v]], e: { k: 'lit', v: null, t }, t });
+  const arg = x.arg && (map ? remap(x.arg, map) : x.arg);
+  const extra = map ? remapExtra(x.extra, map) : x.extra;
+  if (!q) return { ...x, arg, extra };
+  if (x.fn === 'count_star') return { ...x, fn: 'count_values', arg: when({ k: 'lit', v: 1, t: 'int', nn: true }, 'int'), extra: { ...extra, t: 'int' } };
+  if (x.fn === 'countrows') return { ...x, fn: 'count', arg: when({ k: 'lit', v: 1, t: 'int', nn: true }, 'int'), extra: { ...extra, t: 'int' } };
+  return { ...x, arg: when(arg, arg.t), extra };
+}
 
 export function fuseApplies(root) {
   const F = r => {
@@ -46,29 +65,30 @@ const oneRow = r => r.k === 'aggregate' && !r.keys.length;
 // A grouping's rows and its filter's terms (none when it is over no filter).
 const rowsOf = g => (g.src.k === 'select' ? { rel: g.src.src, terms: conjuncts(g.src.pred) } : { rel: g.src, terms: [] });
 
-// g's grouping with h's aggregates joined to it, or null: the same rows, h's filter g's and more.
+// g's grouping with h's aggregates joined to it, or null: the same rows, with any terms unique
+// to g or h moved into CASE WHEN guards on their aggregates.
 function merge(g, h) {
   const G = rowsOf(g), H = rowsOf(h);
   // deep: two copies whose EXISTS reads the row it tests are the same rows.
   const a = canon(G.rel, true), b = canon(H.rel, true);
   if (a.key !== b.key) return null;
   const map = new Map(b.cols.map((c, i) => [c, a.cols[i]]));
-  const gs = G.terms.map(c => text(c, a.ids)), hs = H.terms;
-  const rest = [...gs];
-  const more = [];
-  for (const c of hs) {
-    const i = rest.indexOf(text(c, b.ids));
-    if (i >= 0) rest.splice(i, 1); else more.push(remap(c, map));
+  const gEntries = G.terms.map(term => ({ term, key: text(term, a.ids) }));
+  const common = [], onlyH = [];
+  for (const c of H.terms) {
+    const k = text(c, b.ids);
+    const i = gEntries.findIndex(e => e.key === k);
+    if (i >= 0) { common.push(gEntries[i].term); gEntries.splice(i, 1); }
+    else onlyH.push(remap(c, map));
   }
-  if (rest.length) return null;   // g's filter has a term h's has not
-  const q = more.length ? P.and(more) : null;
-  if (q && !h.aggs.every(x => SKIP_NULL.has(x.fn) || x.fn === 'count_star')) return null;
-  const when = (v, t) => ({ k: 'case', w: [[q, v]], e: { k: 'lit', v: null, t }, t });
-  const aggs = h.aggs.map(x => {
-    if (!q) return { ...x, arg: x.arg && remap(x.arg, map), extra: remapExtra(x.extra, map) };
-    if (x.fn === 'count_star') return { ...x, fn: 'count_values', arg: when({ k: 'lit', v: 1, t: 'int', nn: true }, 'int'), extra: { ...x.extra, t: 'int' } };
-    return { ...x, arg: when(remap(x.arg, map), x.arg.t), extra: remapExtra(x.extra, map) };
-  });
-  return { ...g, aggs: [...g.aggs, ...aggs], cols: [...g.cols, ...aggs.map(x => x.col)] };
+  const onlyG = gEntries.map(e => e.term);
+  if (onlyG.length && (onlyG.some(hasExists) || !g.aggs.every(canGuard))) return null;
+  if (onlyH.length && (onlyH.some(hasExists) || !h.aggs.every(canGuard))) return null;
+  const qG = onlyG.length ? P.and(onlyG) : null;
+  const qH = onlyH.length ? P.and(onlyH) : null;
+  const src = common.length ? P.select(G.rel, P.and(common)) : G.rel;
+  const gAggs = qG ? g.aggs.map(x => guardAgg(x, qG, null)) : g.aggs;
+  const hAggs = h.aggs.map(x => guardAgg(x, qH, map));
+  return { ...g, src, aggs: [...gAggs, ...hAggs], cols: [...gAggs.map(x => x.col), ...hAggs.map(x => x.col)] };
 }
 

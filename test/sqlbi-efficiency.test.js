@@ -416,3 +416,48 @@ test('efficiency: 06-events-in-progress-open-orders should deduplicate (OrderKey
   const openOrdersScan = /SELECT\s+DISTINCT[^;]*?"OrderKey"[^;]*?"OrderDate"[^;]*?"DeliveryDate"|GROUP\s+BY[^;]*?"OrderKey"/i.test(sql);
   assert.ok(openOrdersScan, `06 joins all raw 10M order lines into the 116-month inequality join before deduplicating OrderKey:\n${sql}`);
 });
+
+// ---------------------------------------------------------------------------
+// 4. General relational-algebra efficiency tests closing the hand-SQL floor gap
+// ---------------------------------------------------------------------------
+
+test('efficiency: functional-dependency join deferral pushes GROUP BY below many-to-one LEFT JOIN on FK (24)', () => {
+  const q = queryById('24-');
+  const { sql } = compiler10M.compile(q.dax);
+  // CustomerKey is the PK of "customer", so GROUP BY CustomerKey should run directly over "sales"
+  // BEFORE LEFT JOIN "customer" (no LEFT JOIN "customer" inside the 10M "sales" GROUP BY).
+  const joinsCustomerBeforeAgg = /FROM\s+\(SELECT[^()]+FROM\s+"sales"[^)]*\)\s+AS\s+\w+\s+LEFT\s+JOIN\s+\(SELECT[^()]+FROM\s+"customer"/i.test(sql);
+  assert.ok(!joinsCustomerBeforeAgg, `24 joins 10M "sales" to "customer" BEFORE GROUP BY CustomerKey:\n${sql}`);
+});
+
+test('efficiency: non-null COALESCE simplification strips COALESCE(col, sentinel) when col IS NOT NULL (41)', () => {
+  const q = queryById('41-');
+  const { sql } = compiler10M.compile(q.dax);
+  // With orphans=false, DATESBETWEEN emits OrderDate IS NOT NULL alongside COALESCE(OrderDate, DATE '1899-12-30') >= ...
+  // Stripping the redundant COALESCE restores Parquet/Iceberg row-group min/max pushdown.
+  assert.ok(!/COALESCE\(_c\d+,\s*DATE\s+'1899-12-30'\)/i.test(sql), `41 still wraps OrderDate in COALESCE despite IS NOT NULL:\n${sql}`);
+});
+
+test('efficiency: GROUP BY K acts as DISTINCT(K) provider so 23 scans "sales" once (<= 1 scan)', () => {
+  const q = queryById('23-');
+  const { sql } = compiler10M.compile(q.dax);
+  const scans = countSalesScans(sql);
+  assert.ok(scans <= 1, `23 scans "sales" ${scans} times (target <= 1; Active Customers should reuse GROUP BY CustomerKey)`);
+  // Also should not join 10M "sales" to "customer" before grouping by CustomerKey.
+  const joinsCustomerBeforeAgg = /FROM\s+\(SELECT[^()]+FROM\s+"sales"[^)]*\)\s+AS\s+\w+\s+LEFT\s+JOIN\s+\(SELECT[^()]+FROM\s+"customer"/i.test(sql);
+  assert.ok(!joinsCustomerBeforeAgg, `23 joins 10M "sales" to "customer" before GROUP BY CustomerKey:\n${sql}`);
+});
+
+test('efficiency: closed DISTINCT scan reuse and DISTINCT+MIN merge give 1 scan of "sales" for 06, 07, and 08', () => {
+  for (const prefix of ['06-', '07-', '08-']) {
+    const q = queryById(prefix);
+    const { sql } = compiler10M.compile(q.dax);
+    const scans = countSalesScans(sql);
+    assert.ok(scans <= 1, `${q.id} scans "sales" ${scans} times (target <= 1)`);
+  }
+  // 08 must also defer the "customer" LEFT JOIN above the 10M sales grouping/distinct.
+  const sql08 = compiler10M.compile(queryById('08-').dax).sql;
+  const joinsCustomerBeforeAgg = /FROM\s+\(SELECT[^()]+FROM\s+"sales"[^)]*\)\s+AS\s+\w+\s+LEFT\s+JOIN\s+\(SELECT[^()]+FROM\s+"customer"/i.test(sql08);
+  assert.ok(!joinsCustomerBeforeAgg, `08 joins 10M "sales" to "customer" before GROUP BY CustomerKey:\n${sql08}`);
+});
+

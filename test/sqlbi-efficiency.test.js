@@ -1,0 +1,418 @@
+// SQL efficiency & correctness tests capturing the slowest SQLBI Contoso V2 10M query patterns
+// (dax-sql-duckdb Contoso 10M p99 = 7.6 s: queries 06, 07, 08, 13, 23, 30, 45, 46, 50, plus
+// unmaterialized 2-read fact CTEs across 18 queries).
+//
+// Each query is checked both:
+//   1. For exact correctness against hand-written reference DuckDB SQL on a synthetic Contoso V2
+//      fixture (multi-line orders, month-boundary open orders, multi-year new/returning customers,
+//      single- vs multi-order repeat customers, TopN, basket overlap, and Pareto).
+//   2. For SQL plan efficiency (fact scan counts and CTE materialization under tableRows hints).
+import { after, before, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { DuckDBInstance } from '@duckdb/node-api';
+import { createCompiler } from '../src/index.js';
+import { tmslToModel } from '../formats/tmsl.js';
+import { QUERIES } from '../conformance/tools/sqlbi/queries.mjs';
+import { plain } from './helpers.js';
+
+const bim = JSON.parse(readFileSync(new URL('../conformance/tools/sqlbi/model.bim', import.meta.url), 'utf8'));
+const model = tmslToModel(bim);
+const queryById = prefix => {
+  const q = QUERIES.find(x => x.id.startsWith(prefix));
+  if (!q) throw new Error(`SQLBI query not found: ${prefix}`);
+  return q;
+};
+
+// Realistic Contoso V2 10M table cardinalities (passed by hosts like dax-sql-duckdb).
+const CONTOSO_10M_ROWS = {
+  sales: 10_000_000,
+  customer: 100_000,
+  product: 2_517,
+  store: 74,
+  date: 4_018,
+  currencyexchange: 15_000,
+};
+
+const compilerPlain = createCompiler(model, { dialect: 'duckdb', orphans: () => false });
+const compiler10M = createCompiler(model, {
+  dialect: 'duckdb',
+  orphans: () => false,
+  tableRows: t => CONTOSO_10M_ROWS[t.name.toLowerCase()],
+});
+
+const countSalesScans = sql => (sql.match(/FROM\s+"sales"/g) ?? []).length;
+const countDistincts = sql => (sql.match(/COUNT\s*\(\s*DISTINCT\b/gi) ?? []).length;
+
+// Find top-level CTEs that scan "sales" and are read >= 2 times without AS MATERIALIZED.
+function unmaterializedFactCtes(sql) {
+  const ctes = [...sql.matchAll(/\b(v\d+)\s+AS\s+(MATERIALIZED\s+)?\(/g)].map(m => ({
+    name: m[1],
+    mat: Boolean(m[2]),
+    at: m.index,
+  }));
+  const bad = [];
+  for (let i = 0; i < ctes.length; i++) {
+    const cte = ctes[i];
+    if (cte.mat) continue;
+    const end = i + 1 < ctes.length ? ctes[i + 1].at : sql.indexOf('\nSELECT ', cte.at);
+    const body = end > cte.at ? sql.slice(cte.at, end) : sql.slice(cte.at);
+    if (!/FROM\s+"sales"/.test(body)) continue;
+    const refs = (sql.match(new RegExp(`\\bFROM\\s+${cte.name}\\b`, 'g')) ?? []).length;
+    if (refs >= 2) bad.push({ name: cte.name, refs });
+  }
+  return bad;
+}
+
+// Synthetic Contoso V2 dataset exercising every edge case in the slow SQLBI patterns.
+const SETUP_SQL = `
+CREATE TABLE "date" AS
+SELECT
+  d::DATE AS "Date",
+  strftime(d, '%Y%m%d') AS "DateKey",
+  year(d)::BIGINT AS "Year",
+  year(d) || 'Q' || quarter(d) AS "YearQuarter",
+  (year(d) * 10 + quarter(d))::BIGINT AS "YearQuarterNumber",
+  'Q' || quarter(d) AS "Quarter",
+  strftime(d, '%B %Y') AS "YearMonth",
+  strftime(d, '%b %Y') AS "YearMonthShort",
+  (year(d) * 100 + month(d))::BIGINT AS "YearMonthNumber",
+  strftime(d, '%B') AS "Month",
+  strftime(d, '%b') AS "MonthShort",
+  month(d)::BIGINT AS "MonthNumber",
+  strftime(d, '%A') AS "DayofWeek",
+  strftime(d, '%a') AS "DayofWeekShort",
+  (dayofweek(d) + 1)::BIGINT AS "DayofWeekNumber",
+  CASE WHEN dayofweek(d) IN (0, 6) THEN 0 ELSE 1 END::BIGINT AS "WorkingDay",
+  CASE WHEN dayofweek(d) IN (0, 6) THEN 0 ELSE 1 END::BIGINT AS "WorkingDayNumber"
+FROM generate_series(DATE '2018-01-01', DATE '2020-12-31', INTERVAL 1 DAY) t(d);
+
+CREATE TABLE "product" (
+  "ProductKey" BIGINT, "ProductCode" VARCHAR, "ProductName" VARCHAR, "Manufacturer" VARCHAR,
+  "Brand" VARCHAR, "Color" VARCHAR, "WeightUnit" VARCHAR, "Weight" DOUBLE,
+  "Cost" DOUBLE, "Price" DOUBLE, "CategoryKey" BIGINT, "CategoryName" VARCHAR,
+  "SubCategoryKey" BIGINT, "SubCategoryName" VARCHAR
+);
+INSERT INTO "product" VALUES
+  (1, 'P1', 'Speaker A',  'Contoso',  'Contoso',  'Black',  'kg', 1.0,  50.0,  100.0, 1, 'Audio',       11, 'Speakers'),
+  (2, 'P2', 'Headset B',  'Contoso',  'Contoso',  'Silver', 'kg', 0.5,  80.0,  200.0, 1, 'Audio',       12, 'Headsets'),
+  (3, 'P3', 'Laptop C',   'Fabrikam', 'Fabrikam', 'Black',  'kg', 2.0, 400.0,  900.0, 2, 'Computers',   21, 'Laptops'),
+  (4, 'P4', 'Desktop D',  'Fabrikam', 'Fabrikam', 'Blue',   'kg', 5.0, 600.0, 1200.0, 2, 'Computers',   22, 'Desktops'),
+  (5, 'P5', 'Phone E',    'Litware',  'Litware',  'Black',  'kg', 0.2, 200.0,  500.0, 3, 'Cell phones', 31, 'Smartphones'),
+  (6, 'P6', 'Phone F',    'Litware',  'Litware',  'Silver', 'kg', 0.2, 120.0,  300.0, 3, 'Cell phones', 31, 'Smartphones');
+
+CREATE TABLE "customer" (
+  "CustomerKey" BIGINT, "GeoAreaKey" BIGINT, "Continent" VARCHAR, "Gender" VARCHAR,
+  "GivenName" VARCHAR, "Surname" VARCHAR, "City" VARCHAR, "State" VARCHAR, "StateFull" VARCHAR,
+  "Country" VARCHAR, "CountryFull" VARCHAR, "Age" BIGINT, "Occupation" VARCHAR, "Company" VARCHAR
+);
+INSERT INTO "customer" VALUES
+  (1, 1, 'Europe',        'F', 'Alice', 'A', 'Paris',  'IDF', 'Ile-de-France', 'FR', 'France',        28, 'Eng', 'Co1'),
+  (2, 1, 'Europe',        'M', 'Bob',   'B', 'Berlin', 'BE',  'Berlin',        'DE', 'Germany',       42, 'Mgr', 'Co2'),
+  (3, 2, 'North America', 'F', 'Carol', 'C', 'NYC',    'NY',  'New York',      'US', 'United States', 35, 'Dev', 'Co3'),
+  (4, 2, 'North America', 'M', 'Dan',   'D', 'Austin', 'TX',  'Texas',         'US', 'United States', 55, 'Ops', 'Co4'),
+  (5, 3, 'Asia',          'F', 'Eve',   'E', 'Tokyo',  'TK',  'Tokyo',         'JP', 'Japan',         31, 'PM',  'Co5');
+
+CREATE TABLE "store" (
+  "StoreKey" BIGINT, "StoreCode" BIGINT, "CountryCode" VARCHAR, "CountryName" VARCHAR,
+  "State" VARCHAR, "OpenDate" DATE, "CloseDate" DATE, "Description" VARCHAR,
+  "SquareMeters" BIGINT, "Status" VARCHAR
+);
+INSERT INTO "store" VALUES
+  (1, 101, 'FR', 'France',        'IDF', DATE '2015-01-01', NULL, 'Paris Flagship',  500, 'Open'),
+  (2, 102, 'US', 'United States', 'NY',  DATE '2019-06-01', NULL, 'NYC Store',       800, 'Open');
+
+CREATE TABLE "currencyexchange" (
+  "Date" DATE, "FromCurrency" VARCHAR, "ToCurrency" VARCHAR, "Exchange" DOUBLE
+);
+INSERT INTO "currencyexchange" VALUES
+  (DATE '2018-01-15', 'USD', 'USD', 1.0),
+  (DATE '2019-01-15', 'USD', 'USD', 1.0);
+
+-- Multi-line orders (same OrderKey with multiple LineNumbers), open orders crossing month ends,
+-- single-order customers (2, 5) vs multi-order customers (1, 3, 4), and multi-year returning customers.
+CREATE TABLE "sales" (
+  "OrderKey" BIGINT, "LineNumber" BIGINT, "OrderDate" DATE, "DeliveryDate" DATE,
+  "CustomerKey" BIGINT, "StoreKey" BIGINT, "ProductKey" BIGINT,
+  "Quantity" BIGINT, "UnitPrice" DOUBLE, "NetPrice" DOUBLE, "UnitCost" DOUBLE,
+  "CurrencyCode" VARCHAR, "ExchangeRate" DOUBLE
+);
+INSERT INTO "sales" VALUES
+  -- 2018: Cust 1 (Europe) Order 1001 spans Jan->Feb (2 lines), Order 1002 in Mar
+  (1001, 1, DATE '2018-01-25', DATE '2018-02-05', 1, 1, 1, 2,  100.0,  100.0,  50.0, 'USD', 1.0),
+  (1001, 2, DATE '2018-01-25', DATE '2018-02-05', 1, 1, 3, 1,  900.0,  900.0, 400.0, 'USD', 1.0),
+  (1002, 1, DATE '2018-03-10', DATE '2018-03-15', 1, 1, 5, 1,  500.0,  500.0, 200.0, 'USD', 1.0),
+  -- 2018: Cust 3 (NA) Order 1003 spans Dec 2018 -> Jan 2019
+  (1003, 1, DATE '2018-12-20', DATE '2019-01-10', 3, 2, 3, 2,  900.0,  900.0, 400.0, 'USD', 1.0),
+  (1003, 2, DATE '2018-12-20', DATE '2019-01-10', 3, 2, 4, 1, 1200.0, 1200.0, 600.0, 'USD', 1.0),
+  -- 2019: Cust 1 (returning Europe) Order 1004, Cust 2 (new single-order Europe) Order 1005
+  (1004, 1, DATE '2019-02-14', DATE '2019-03-02', 1, 1, 2, 3,  200.0,  200.0,  80.0, 'USD', 1.0),
+  (1005, 1, DATE '2019-04-01', DATE '2019-04-05', 2, 1, 1, 1,  100.0,  100.0,  50.0, 'USD', 1.0),
+  -- 2019: Cust 3 (returning NA) Order 1006, Cust 4 (new NA) Orders 1007 & 1008
+  (1006, 1, DATE '2019-05-20', DATE '2019-06-05', 3, 2, 1, 1,  100.0,  100.0,  50.0, 'USD', 1.0),
+  (1007, 1, DATE '2019-07-01', DATE '2019-07-04', 4, 2, 5, 2,  500.0,  500.0, 200.0, 'USD', 1.0),
+  (1008, 1, DATE '2019-08-15', DATE '2019-08-20', 4, 2, 6, 4,  300.0,  300.0, 120.0, 'USD', 1.0),
+  -- 2020: Cust 4 (returning NA) Order 1009, Cust 5 (new single-order Asia) Order 1010
+  (1009, 1, DATE '2020-01-10', DATE '2020-01-18', 4, 2, 4, 1, 1200.0, 1200.0, 600.0, 'USD', 1.0),
+  (1010, 1, DATE '2020-02-25', DATE '2020-03-05', 5, 2, 2, 5,  200.0,  200.0,  80.0, 'USD', 1.0);
+`;
+
+let db, con;
+before(async () => {
+  db = await DuckDBInstance.create(':memory:');
+  con = await db.connect();
+  await con.run(SETUP_SQL);
+});
+after(() => {
+  con?.closeSync?.();
+  db?.closeSync?.();
+});
+
+async function runSql(sql) {
+  const r = await con.runAndReadAll(sql);
+  return r.getRowObjectsJS().map(plain);
+}
+
+async function runDax(compiler, dax) {
+  const { sql } = compiler.compile(dax);
+  return { sql, rows: await runSql(sql) };
+}
+
+// ---------------------------------------------------------------------------
+// 1. Correctness baselines on the synthetic Contoso V2 fixture
+// ---------------------------------------------------------------------------
+
+test('correctness: 06-events-in-progress-open-orders matches hand-written DuckDB SQL', async () => {
+  const q = queryById('06-');
+  const { rows: got } = await runDax(compiler10M, q.dax);
+  const want = await runSql(`
+    WITH months AS (
+      SELECT "Year", "MonthNumber", MAX("Date") AS month_end
+      FROM "date" GROUP BY 1, 2
+    ),
+    ord AS (
+      SELECT d."Year", d."MonthNumber", COUNT(DISTINCT s."OrderKey")::BIGINT AS "Orders"
+      FROM "sales" s JOIN "date" d ON d."Date" = s."OrderDate"
+      GROUP BY 1, 2
+    ),
+    open_ord AS (
+      SELECT m."Year", m."MonthNumber", COUNT(DISTINCT s."OrderKey")::BIGINT AS "OpenOrders"
+      FROM months m
+      JOIN "sales" s ON s."OrderDate" <= m.month_end AND s."DeliveryDate" > m.month_end
+      GROUP BY 1, 2
+    )
+    SELECT m."Year", m."MonthNumber", o."Orders", op."OpenOrders"
+    FROM months m
+    LEFT JOIN ord o USING ("Year", "MonthNumber")
+    LEFT JOIN open_ord op USING ("Year", "MonthNumber")
+    WHERE o."Orders" IS NOT NULL OR op."OpenOrders" IS NOT NULL
+    ORDER BY 1, 2
+  `);
+  assert.deepEqual(got.map(Object.values), want.map(Object.values));
+  // Sanity: month-spanning orders (1001 in 2018-01, 1003 in 2018-12, 1004 in 2019-02, 1006 in 2019-05, 1010 in 2020-02)
+  assert.ok(got.some(r => r.Year === 2018 && r.MonthNumber === 1 && r.OpenOrders === 1));
+  assert.ok(got.some(r => r.Year === 2018 && r.MonthNumber === 12 && r.OpenOrders === 1));
+});
+
+test('correctness: 08-new-and-returning-by-continent matches hand-written DuckDB SQL', async () => {
+  const q = queryById('08-');
+  const { rows: got } = await runDax(compiler10M, q.dax);
+  const want = await runSql(`
+    WITH cust_year AS (
+      SELECT DISTINCT c."Continent", d."Year", s."CustomerKey"
+      FROM "sales" s
+      JOIN "customer" c USING ("CustomerKey")
+      JOIN "date" d ON d."Date" = s."OrderDate"
+    ),
+    first_year AS (
+      SELECT "Continent", "CustomerKey", MIN("Year") AS first_yr
+      FROM cust_year GROUP BY 1, 2
+    )
+    SELECT cy."Continent", cy."Year",
+      COUNT(*)::BIGINT AS "Active",
+      NULLIF(COUNT(*) FILTER (WHERE cy."Year" = fy.first_yr), 0)::BIGINT AS "New",
+      NULLIF(COUNT(*) FILTER (WHERE cy."Year" > fy.first_yr), 0)::BIGINT AS "Returning"
+    FROM cust_year cy
+    JOIN first_year fy USING ("Continent", "CustomerKey")
+    GROUP BY 1, 2
+    ORDER BY cy."Year", cy."Continent"
+  `);
+  assert.deepEqual(got.map(Object.values), want.map(Object.values));
+});
+
+test('correctness: 23-repeat-purchase-frequency matches hand-written DuckDB SQL', async () => {
+  const q = queryById('23-');
+  const { rows: got } = await runDax(compiler10M, q.dax);
+  const want = await runSql(`
+    WITH co AS (
+      SELECT c."Continent", s."CustomerKey", COUNT(DISTINCT s."OrderKey") AS orders
+      FROM "sales" s JOIN "customer" c USING ("CustomerKey")
+      GROUP BY 1, 2
+    )
+    SELECT "Continent",
+      NULLIF(COUNT(*) FILTER (WHERE orders = 1), 0)::BIGINT AS "OneOrder",
+      NULLIF(COUNT(*) FILTER (WHERE orders > 1), 0)::BIGINT AS "MultiOrder",
+      (NULLIF(COUNT(*) FILTER (WHERE orders > 1), 0)::DOUBLE / COUNT(*)) AS "RepeatShare"
+    FROM co
+    GROUP BY 1
+    ORDER BY 1
+  `);
+  assert.deepEqual(got.map(Object.values), want.map(Object.values));
+});
+
+test('correctness: 45-top-category-per-continent-selectedvalue matches hand-written DuckDB SQL', async () => {
+  const q = queryById('45-');
+  const { rows: got } = await runDax(compiler10M, q.dax);
+  const want = await runSql(`
+    WITH cat AS (
+      SELECT c."Continent", p."CategoryName", SUM(s."Quantity" * s."NetPrice") AS sales
+      FROM "sales" s
+      JOIN "customer" c USING ("CustomerKey")
+      JOIN "product" p USING ("ProductKey")
+      GROUP BY 1, 2
+    ),
+    ranked AS (
+      SELECT *, ROW_NUMBER() OVER (PARTITION BY "Continent" ORDER BY sales DESC, "CategoryName" ASC) AS rn,
+        SUM(sales) OVER (PARTITION BY "Continent") AS total_sales
+      FROM cat
+    )
+    SELECT "Continent", total_sales AS "TotalSales", "CategoryName" AS "TopCategory", sales AS "TopCatSales"
+    FROM ranked WHERE rn = 1
+    ORDER BY 1
+  `);
+  assert.deepEqual(got.map(Object.values), want.map(Object.values));
+});
+
+test('correctness: 13 & 46 basket queries and 50 Pareto query match hand-written DuckDB SQL', async () => {
+  const { rows: got13 } = await runDax(compiler10M, queryById('13-').dax);
+  const want13 = await runSql(`
+    WITH cc AS (
+      SELECT DISTINCT p."CategoryName", s."CustomerKey"
+      FROM "sales" s JOIN "product" p USING ("ProductKey")
+    ),
+    audio AS (SELECT "CustomerKey" FROM cc WHERE "CategoryName" = 'Audio')
+    SELECT cc."CategoryName",
+      COUNT(*)::BIGINT AS "Customers",
+      NULLIF(COUNT(*) FILTER (WHERE cc."CustomerKey" IN (SELECT "CustomerKey" FROM audio)), 0)::BIGINT AS "AlsoBoughtAudio"
+    FROM cc GROUP BY 1 ORDER BY 1
+  `);
+  assert.deepEqual(got13.map(Object.values), want13.map(Object.values));
+
+  const { rows: got46 } = await runDax(compiler10M, queryById('46-').dax);
+  const want46 = await runSql(`
+    WITH cc AS (
+      SELECT DISTINCT p."CategoryName", s."CustomerKey"
+      FROM "sales" s JOIN "product" p USING ("ProductKey")
+    ),
+    a AS (SELECT "CustomerKey" FROM cc WHERE "CategoryName" = 'Audio'),
+    c AS (SELECT "CustomerKey" FROM cc WHERE "CategoryName" = 'Computers'),
+    p AS (SELECT "CustomerKey" FROM cc WHERE "CategoryName" = 'Cell phones')
+    SELECT
+      (SELECT COUNT(*)::BIGINT FROM a) AS "Audio",
+      (SELECT COUNT(*)::BIGINT FROM c) AS "Computers",
+      (SELECT COUNT(*)::BIGINT FROM (SELECT * FROM a INTERSECT SELECT * FROM c)) AS "AudioAndComputers",
+      (SELECT COUNT(*)::BIGINT FROM (SELECT * FROM a INTERSECT SELECT * FROM c INTERSECT SELECT * FROM p)) AS "AllThree"
+  `);
+  assert.deepEqual(got46.map(Object.values), want46.map(Object.values));
+
+  const { rows: got50 } = await runDax(compiler10M, queryById('50-').dax);
+  const want50 = await runSql(`
+    WITH ps AS (
+      SELECT p."CategoryName", s."ProductKey", SUM(s."Quantity" * s."NetPrice") AS sales
+      FROM "sales" s JOIN "product" p USING ("ProductKey")
+      GROUP BY 1, 2
+    ),
+    cat AS (
+      SELECT "CategoryName", COUNT(*) AS prods, GREATEST(1, FLOOR(COUNT(*) * 0.2)::BIGINT) AS n, SUM(sales) AS tot
+      FROM ps GROUP BY 1
+    ),
+    ranked AS (
+      SELECT ps.*, cat.prods, cat.n, cat.tot,
+        ROW_NUMBER() OVER (PARTITION BY ps."CategoryName" ORDER BY ps.sales DESC) AS rn
+      FROM ps JOIN cat USING ("CategoryName")
+    )
+    SELECT "CategoryName", MAX(prods)::BIGINT AS "TotalProducts",
+      SUM(sales) FILTER (WHERE rn <= n) AS "Top20PctSales",
+      SUM(sales) FILTER (WHERE rn <= n) / MAX(tot) AS "Top20PctShare"
+    FROM ranked GROUP BY 1 ORDER BY 1
+  `);
+  assert.deepEqual(got50.map(Object.values), want50.map(Object.values));
+});
+
+// ---------------------------------------------------------------------------
+// 2. Regression guards for already-optimal 1-scan SQLBI queries
+// ---------------------------------------------------------------------------
+
+test('guard: 02, 24, and 47 stay at 1 scan of "sales"', () => {
+  for (const prefix of ['02-', '24-', '47-']) {
+    const q = queryById(prefix);
+    const { sql } = compiler10M.compile(q.dax);
+    assert.equal(countSalesScans(sql), 1, `${q.id} regressed to ${countSalesScans(sql)} scans of "sales"`);
+  }
+});
+
+// ---------------------------------------------------------------------------
+// 3. Efficiency tests capturing the bad Contoso 10M query plans
+// ---------------------------------------------------------------------------
+
+test('efficiency: multi-read CTEs scanning a large fact table (10M "sales") must emit AS MATERIALIZED', () => {
+  const offenders = [];
+  for (const q of QUERIES) {
+    const { sql } = compiler10M.compile(q.dax);
+    const bad = unmaterializedFactCtes(sql);
+    if (bad.length) offenders.push(`${q.id}: ${bad.map(b => `${b.name}(refs=${b.refs})`).join(', ')}`);
+  }
+  assert.deepEqual(offenders, [], `multi-read fact CTEs missing AS MATERIALIZED:\n  ${offenders.join('\n  ')}`);
+});
+
+test('efficiency: 08-new-and-returning-by-continent must not regress scan count under tableRows and should scan "sales" <= 2 times', () => {
+  const q = queryById('08-');
+  const plainScans = countSalesScans(compilerPlain.compile(q.dax).sql);
+  const hintedScans = countSalesScans(compiler10M.compile(q.dax).sql);
+  assert.ok(hintedScans <= plainScans, `tableRows regressed 08 from ${plainScans} to ${hintedScans} scans of "sales"`);
+  assert.ok(hintedScans <= 2, `08 scans "sales" ${hintedScans} times (target <= 2)`);
+});
+
+test('efficiency: 07-new-and-returning-customers-by-year should scan "sales" <= 2 times', () => {
+  const q = queryById('07-');
+  const scans = countSalesScans(compiler10M.compile(q.dax).sql);
+  assert.ok(scans <= 2, `07 scans "sales" ${scans} times (target <= 2)`);
+});
+
+test('efficiency: 23-repeat-purchase-frequency should fuse sibling FILTER(VALUES(CustomerKey), [Orders] ...) subqueries', () => {
+  const q = queryById('23-');
+  const { sql } = compiler10M.compile(q.dax);
+  const scans = countSalesScans(sql);
+  const cds = countDistincts(sql);
+  assert.ok(scans <= 2, `23 scans "sales" ${scans} times (target <= 2; sibling [Orders]=1 and [Orders]>1 are not fused)`);
+  assert.ok(cds <= 2, `23 emits ${cds} COUNT(DISTINCT ...) aggregates (target <= 2)`);
+});
+
+test('efficiency: 45-top-category-per-continent-selectedvalue should share the (Continent, CategoryName) sales scan (<= 1 scan)', () => {
+  const q = queryById('45-');
+  const scans = countSalesScans(compiler10M.compile(q.dax).sql);
+  assert.ok(scans <= 1, `45 scans "sales" ${scans} times for 24 (Continent, CategoryName) sums (target <= 1)`);
+});
+
+test('efficiency: 50-pareto-80pct-product-count-by-category should share the product sales scan (<= 2 scans)', () => {
+  const q = queryById('50-');
+  const scans = countSalesScans(compiler10M.compile(q.dax).sql);
+  assert.ok(scans <= 2, `50 scans "sales" ${scans} times (target <= 2)`);
+});
+
+test('efficiency: 13 & 46 basket cross-sell queries should share the (CustomerKey, CategoryName) scan (<= 1 scan)', () => {
+  for (const prefix of ['13-', '46-']) {
+    const q = queryById(prefix);
+    const scans = countSalesScans(compiler10M.compile(q.dax).sql);
+    assert.ok(scans <= 1, `${q.id} scans "sales" ${scans} times (target <= 1)`);
+  }
+});
+
+test('efficiency: 06-events-in-progress-open-orders should deduplicate (OrderKey, OrderDate, DeliveryDate) before the non-equi date range join', () => {
+  const q = queryById('06-');
+  const { sql } = compiler10M.compile(q.dax);
+  // Look for a DISTINCT or GROUP BY over OrderKey/OrderDate/DeliveryDate inside the open-orders subquery
+  // before the <= / > inequality comparison against month-end date.
+  const openOrdersScan = /SELECT\s+DISTINCT[^;]*?"OrderKey"[^;]*?"OrderDate"[^;]*?"DeliveryDate"|GROUP\s+BY[^;]*?"OrderKey"/i.test(sql);
+  assert.ok(openOrdersScan, `06 joins all raw 10M order lines into the 116-month inequality join before deduplicating OrderKey:\n${sql}`);
+});

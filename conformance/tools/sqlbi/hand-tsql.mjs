@@ -32,42 +32,28 @@ GROUP BY p."CategoryName", d."Year"
 ORDER BY d."Year", p."CategoryName"`,
 
     '02-sales-by-continent-brand-quarter': `
-WITH ord_agg AS (
+SELECT
+    "Continent",
+    "Brand",
+    "YearQuarter",
+    "Sales",
+    "Orders",
+    "Customers"
+FROM (
     SELECT
         c."Continent",
         p."Brand",
         d."YearQuarter",
         SUM(s."Quantity" * s."NetPrice") AS "Sales",
-        COUNT_BIG(DISTINCT s."OrderKey") AS "Orders"
-    FROM ${S} s
-    LEFT JOIN ${C} c ON c."CustomerKey" = s."CustomerKey"
-    LEFT JOIN ${P} p ON p."ProductKey" = s."ProductKey"
-    LEFT JOIN ${D} d ON d."Date" = s."OrderDate"
-    GROUP BY c."Continent", p."Brand", d."YearQuarter"
-),
-cust_agg AS (
-    SELECT
-        c."Continent",
-        p."Brand",
-        d."YearQuarter",
+        COUNT_BIG(DISTINCT s."OrderKey") AS "Orders",
         COUNT_BIG(DISTINCT s."CustomerKey") AS "Customers"
-    FROM ${S} s
-    LEFT JOIN ${C} c ON c."CustomerKey" = s."CustomerKey"
-    LEFT JOIN ${P} p ON p."ProductKey" = s."ProductKey"
-    LEFT JOIN ${D} d ON d."Date" = s."OrderDate"
+    FROM (SELECT "OrderKey", "OrderDate", "CustomerKey", "ProductKey", "Quantity", "NetPrice" FROM ${S}) s
+    LEFT JOIN (SELECT "CustomerKey", "Continent" FROM ${C}) c ON c."CustomerKey" = s."CustomerKey"
+    LEFT JOIN (SELECT "ProductKey", "Brand" FROM ${P}) p ON p."ProductKey" = s."ProductKey"
+    LEFT JOIN (SELECT "Date", "YearQuarter" FROM ${D}) d ON d."Date" = s."OrderDate"
     GROUP BY c."Continent", p."Brand", d."YearQuarter"
-)
-SELECT
-    o."Continent",
-    o."Brand",
-    o."YearQuarter",
-    o."Sales",
-    o."Orders",
-    cu."Customers"
-FROM ord_agg o
-JOIN cust_agg cu
-    ON o."Continent" = cu."Continent" AND o."Brand" = cu."Brand" AND o."YearQuarter" = cu."YearQuarter"
-ORDER BY o."YearQuarter", o."Continent", o."Brand"`,
+) q
+ORDER BY "YearQuarter", "Continent", "Brand"`,
 
     '03-time-intel-ytd-py-yoy': `
 WITH monthly AS (
@@ -768,37 +754,27 @@ WHERE a.active_cnt IS NOT NULL OR l.lost_cnt IS NOT NULL
 ORDER BY cy."Year"`,
 
     '31-customer-first-and-last-order-year': `
-WITH ord_agg AS (
+WITH by_cust AS (
     SELECT
-        c."Continent",
-        c."Gender",
-        MIN(s."OrderDate") AS "FirstOrder",
-        MAX(s."OrderDate") AS "LastOrder",
-        SUM(s."Quantity" * s."NetPrice") / NULLIF(CAST(COUNT_BIG(DISTINCT s."OrderKey") AS FLOAT), 0) AS "AvgOrder"
-    FROM ${S} s
-    LEFT JOIN ${C} c ON c."CustomerKey" = s."CustomerKey"
-    GROUP BY c."Continent", c."Gender"
-),
-cust_agg AS (
-    SELECT
-        c."Continent",
-        c."Gender",
-        COUNT_BIG(DISTINCT s."CustomerKey") AS "Customers"
-    FROM ${S} s
-    LEFT JOIN ${C} c ON c."CustomerKey" = s."CustomerKey"
-    GROUP BY c."Continent", c."Gender"
+        "CustomerKey",
+        MIN("OrderDate") AS first_o,
+        MAX("OrderDate") AS last_o,
+        SUM("Quantity" * "NetPrice") AS sales,
+        COUNT_BIG(DISTINCT "OrderKey") AS orders
+    FROM ${S}
+    GROUP BY "CustomerKey"
 )
 SELECT
-    o."Continent",
-    o."Gender",
-    cu."Customers",
-    o."FirstOrder",
-    o."LastOrder",
-    o."AvgOrder"
-FROM ord_agg o
-JOIN cust_agg cu
-    ON o."Continent" = cu."Continent" AND o."Gender" = cu."Gender"
-ORDER BY o."Continent", o."Gender"`,
+    c."Continent",
+    c."Gender",
+    COUNT_BIG(*) AS "Customers",
+    MIN(b.first_o) AS "FirstOrder",
+    MAX(b.last_o) AS "LastOrder",
+    SUM(b.sales) / NULLIF(CAST(SUM(b.orders) AS FLOAT), 0) AS "AvgOrder"
+FROM by_cust b
+LEFT JOIN ${C} c ON c."CustomerKey" = b."CustomerKey"
+GROUP BY c."Continent", c."Gender"
+ORDER BY c."Continent", c."Gender"`,
 
     '32-same-store-sales-open-before-2018': `
 WITH by_ds AS (

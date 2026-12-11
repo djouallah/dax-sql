@@ -715,15 +715,25 @@ WHERE a.active_cnt IS NOT NULL OR l.lost_cnt IS NOT NULL
 ORDER BY cy."Year"`,
 
   '31-customer-first-and-last-order-year': `
+WITH by_cust AS (
+    SELECT
+        "CustomerKey",
+        MIN("OrderDate") AS first_o,
+        MAX("OrderDate") AS last_o,
+        SUM("Quantity" * "NetPrice") AS sales,
+        COUNT(DISTINCT "OrderKey") AS orders
+    FROM "sales"
+    GROUP BY "CustomerKey"
+)
 SELECT
     c."Continent",
     c."Gender",
-    COUNT(DISTINCT s."CustomerKey") AS "Customers",
-    MIN(s."OrderDate") AS "FirstOrder",
-    MAX(s."OrderDate") AS "LastOrder",
-    SUM(s."Quantity" * s."NetPrice") / NULLIF(COUNT(DISTINCT s."OrderKey"), 0) AS "AvgOrder"
-FROM "sales" s
-JOIN "customer" c ON c."CustomerKey" = s."CustomerKey"
+    COUNT(*) AS "Customers",
+    MIN(b.first_o) AS "FirstOrder",
+    MAX(b.last_o) AS "LastOrder",
+    SUM(b.sales) / NULLIF(SUM(b.orders), 0) AS "AvgOrder"
+FROM by_cust b
+LEFT JOIN "customer" c ON c."CustomerKey" = b."CustomerKey"
 GROUP BY c."Continent", c."Gender"
 ORDER BY c."Continent", c."Gender"`,
 

@@ -128,6 +128,12 @@ try {
     console.log(`${WH_NAME}.${model}: native Warehouse tables synced`);
   }
 
+  // Disable Result Set Caching so repeated runs measure true warm columnar execution
+  // rather than cached final result sets (which skews manual vs auto-generated SQL).
+  await execSql(conn, `ALTER DATABASE "${WH_NAME}" SET RESULT_SET_CACHING OFF;`);
+  const rsc = await execSql(conn, `SELECT is_result_set_caching_on FROM sys.databases WHERE database_id = DB_ID();`);
+  console.log(`${WH_NAME}: is_result_set_caching_on = ${rsc[0]?.[0]}`);
+
   // Warm all table columns, Warehouse SSD cache, and auto-created statistics before any timed run.
   const t0 = performance.now();
   const S = `"daxconf"."${model}_sales"`;

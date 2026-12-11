@@ -366,12 +366,20 @@ svg.pgx.grab { cursor: grabbing; }
 .bg-list td.st { white-space: nowrap; }
 .bg-list td.st.fixed { color: var(--good-ink); }
 .bg-list td.st.open { color: var(--warn-ink); }
-#eng-table td.n.bad { color: var(--crit); font-weight: 700; }
-#eng-table th, #eng-table td { padding: 7px 6px; }
-#eng-table th.n { font-size: 11px; }
-#eng-table th.grp { text-align: center; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); border-bottom: 1px solid var(--line); }
-#eng-table .sep { border-left: 1px solid var(--line); }
-#eng-table td:first-child { padding-left: 10px; }
+#eng-table td.n.bad, #bench-table td.n.bad { color: var(--crit); font-weight: 700; }
+#eng-table th, #eng-table td, #bench-table th, #bench-table td { padding: 7px 6px; }
+#eng-table th.n, #bench-table th.n { font-size: 11px; }
+#eng-table th.grp, #bench-table th.grp { text-align: center; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); border-bottom: 1px solid var(--line); }
+#eng-table .sep, #bench-table .sep { border-left: 1px solid var(--line); }
+#eng-table td:first-child, #bench-table td:first-child { padding-left: 10px; }
+#bench-table tr.floor td { background: color-mix(in srgb, var(--sunken) 65%, transparent); }
+#bench-table tr.grp-sep td { background: var(--sunken); color: var(--muted); font-size: 11px; font-weight: 650; letter-spacing: .04em; text-transform: uppercase; padding: 5px 10px; cursor: default; }
+.enghead { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.enghead h2 { margin: 0; }
+.bq-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+.bq-table th, .bq-table td { padding: 5px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+.bq-table th.n, .bq-table td.n { text-align: right; font-variant-numeric: tabular-nums; }
+.bq-table td.bad { color: var(--crit); font-weight: 600; }
 .plain { display: grid; gap: 12px; }
 .plain > p { max-width: 95ch; }
 .plain p, .plain li { color: var(--ink-2); font-size: 15px; line-height: 1.55; }
@@ -528,12 +536,22 @@ svg.pgx.grab { cursor: grabbing; }
 <!-- ============================== 3. the engines -->
 <section id="engines" class="view">
   <div class="engbar">
-    <h2>The compiler on each engine</h2>
+    <div class="enghead">
+      <h2>The compiler on each engine</h2>
+      <div class="subtabs" id="eng-tabs" role="tablist">
+        <button type="button" role="tab" data-k="conformance" aria-selected="true">Conformance</button>
+        <button type="button" role="tab" data-k="benchmark" aria-selected="false">Contoso 10M</button>
+      </div>
+    </div>
     <span class="sub" id="eng-sub">The conformance suite's queries, each answered by Power BI, compiled by dax-sql and run on each engine (the latest CI run of each). Each query matches Power BI's answer or it does not; choose an engine for the ones that do not.</span>
   </div>
-  <div class="engstack">
-    <div class="engl tw"><table id="eng-table"><thead><tr><th rowspan="2">Engine</th><th rowspan="2">Version</th><th rowspan="2" title="How the query plan is lowered to SQL for this engine">Plan</th><th colspan="4" class="grp sep">Conformance</th><th colspan="4" class="grp sep" title="50 SQLBI DAX Patterns queries on Contoso V2 10M">Contoso 10M (SQLBI)</th></tr><tr><th class="n sep" title="The queries the latest run asked: match plus not match">Total</th><th class="n">Match</th><th class="n" title="Queries whose answer is not Power BI's: other rows, an error, or refused">Not match</th><th class="n" title="Maximum generated SQL statement text length across the conformance suite">Max SQL</th><th class="sep" title="Where the 10M-row Contoso V2 tables are read from">Storage</th><th class="n" title="Queries matching DuckDB on SQLBI Contoso V2 10M">Pass</th><th class="n" title="90th percentile query latency on SQLBI Contoso V2 10M">p90</th><th class="n" title="99th percentile query latency on SQLBI Contoso V2 10M">p99</th></tr></thead><tbody></tbody></table></div>
+  <div class="engstack" data-eng-pane="conformance">
+    <div class="engl tw"><table id="eng-table"><thead><tr><th>Engine</th><th>Version</th><th title="How the query plan is lowered to SQL for this engine">Plan</th><th class="n sep" title="The queries the latest run asked: match plus not match">Total</th><th class="n">Match</th><th class="n" title="Queries whose answer is not Power BI's: other rows, an error, or refused">Not match</th><th class="n" title="Maximum generated SQL statement text length across the conformance suite">Max SQL</th></tr></thead><tbody></tbody></table></div>
     <div class="engr" id="eng-detail" hidden></div>
+  </div>
+  <div class="engstack" data-eng-pane="benchmark" hidden>
+    <div class="engl tw"><table id="bench-table"><thead><tr><th>Engine</th><th>Version</th><th title="Pure compiled SQL vs native data-aware extension vs hand-written SQL floor">Mode</th><th class="sep" title="Where the 10M-row Contoso V2 tables are read from">Storage</th><th class="n sep" title="Queries matching DuckDB on SQLBI Contoso V2 10M">Pass</th><th class="n" title="Total execution time across all matched queries">Total</th><th class="n" title="Median query latency">p50</th><th class="n" title="90th percentile query latency">p90</th><th class="n" title="99th percentile query latency">p99</th><th class="n" title="Total time relative to the hand-written SQL floor on the same storage">vs Floor</th></tr></thead><tbody></tbody></table></div>
+    <div class="engr" id="bench-detail" hidden></div>
   </div>
 </section>
 

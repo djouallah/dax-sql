@@ -28,6 +28,18 @@ const ENGINES = [
   { engine: 'DataFusion', path: 'unnested', pathDetail: 'Unnested by the compiler; CTEs for deep nesting', version: 'main', artifact: 'datafusion-report', report: 'datafusion.json', times: 'times.json', scaleArtifact: 'scale-report-datafusion', scaleReport: 'datafusion.json', sqlbiArtifact: 'sqlbi-report-datafusion', sqlbiReport: 'datafusion.json', sqlbiStorage: 'Local' },
 ];
 
+// Contoso V2 10M (50 SQLBI DAX Patterns queries): pure compiled SQL vs native data-aware
+// extension vs hand-written SQL floors (Local Parquet and OneLake / Fabric DWH).
+const BENCHMARKS = [
+  { engine: 'DuckDB (hand SQL)', version: '2.0.1', mode: 'hand SQL', modeDetail: 'Hand-written optimal DuckDB SQL for all 50 Contoso V2 10M queries (local floor)', storage: 'Local', isFloor: true, artifact: 'sqlbi-report-hand-duckdb', report: 'hand-duckdb.json' },
+  { engine: 'DuckDB (dax_sql ext)', version: '0.1.3', mode: 'native extension', modeDetail: 'Native DuckDB C++ extension (dax-sql-duckdb): automatic orphans, tableRows, cached dims & key probes', storage: 'Local', isFloor: false, artifact: 'sqlbi-report-duckdb-ext', report: 'duckdb-ext.json' },
+  { engine: 'DuckDB', version: '2.0.1', mode: 'pure SQL', modeDetail: 'Pure compiled DuckDB SQL (correlated plan), no engine hints', storage: 'Local', isFloor: false, artifact: 'sqlbi-report-duckdb', report: 'duckdb.json' },
+  { engine: 'Polars', version: 'main', mode: 'pure SQL', modeDetail: 'Pure compiled Polars SQL (unnested plan)', storage: 'Local', isFloor: false, artifact: 'sqlbi-report-polars', report: 'polars.json' },
+  { engine: 'DataFusion', version: 'main', mode: 'pure SQL', modeDetail: 'Pure compiled DataFusion SQL (unnested plan)', storage: 'Local', isFloor: false, artifact: 'sqlbi-report-datafusion', report: 'datafusion.json' },
+  { engine: 'Fabric DWH (hand T-SQL)', version: '', mode: 'hand T-SQL', modeDetail: 'Hand-written optimal T-SQL on Fabric Data Warehouse for all 50 Contoso V2 10M queries (OneLake floor)', storage: 'OneLake', isFloor: true, artifact: 'sqlbi-report-hand-tsql', report: 'hand-tsql.json' },
+  { engine: 'Fabric DWH', version: '', mode: 'pure T-SQL', modeDetail: 'Pure compiled T-SQL (unnested + temp tables) on Fabric Data Warehouse', storage: 'OneLake', isFloor: false, artifact: 'sqlbi-report-tsql', report: 'tsql.json' },
+];
+
 // A query the engine did not answer in time: the adapters' errors that start with "timeout" (T-SQL's
 // driver: "ETIMEOUT: Timeout: ...").
 const timedOut = d => /^(ETIMEOUT: )?timeout/i.test(d);
@@ -72,5 +84,58 @@ for (const e of ENGINES) {
 // One line per engine for the README's badges (shields.io reads a path, not a filter).
 const n = x => x.toLocaleString('en-US');
 const badges = Object.fromEntries(rows.map(r => [r.engine.replace(/\W/g, ''), `${n(r.match)} of ${n(r.queries)} match, ${n(r.notMatch)} do not`]));
-writeFileSync(out, JSON.stringify({ built: new Date().toISOString(), engines: rows, badges }));
-console.log(`${rows.length} engines: ${rows.map(r => `${r.engine} ${r.match}/${r.queries}`).join('; ')}`);
+
+// Build dedicated Contoso V2 10M benchmark rows, referencing each storage group's hand-written floor.
+const floorByStorage = new Map();
+for (const b of BENCHMARKS) {
+  if (!b.isFloor) continue;
+  const sb = read(join(dir, b.artifact, b.report));
+  if (Array.isArray(sb) && sb.length) {
+    floorByStorage.set(b.storage, new Map(sb.filter(x => x.outcome === 'same' && typeof x.ms === 'number').map(x => [x.id, x.ms])));
+  }
+}
+const benchmarks = [];
+for (const b of BENCHMARKS) {
+  const sb = read(join(dir, b.artifact, b.report));
+  if (!Array.isArray(sb) || !sb.length) continue;
+  const sbOk = sb.filter(x => x.outcome === 'same');
+  const sbMs = sbOk.map(x => x.ms).filter(v => typeof v === 'number').sort((a, b2) => a - b2);
+  const totalMs = sbMs.reduce((s, v) => s + v, 0);
+  const floorMap = floorByStorage.get(b.storage) ?? null;
+  let vsFloor = null;
+  if (b.isFloor) {
+    vsFloor = 1;
+  } else if (floorMap) {
+    let engSum = 0, flrSum = 0;
+    for (const x of sbOk) {
+      if (typeof x.ms === 'number' && floorMap.has(x.id)) {
+        engSum += x.ms;
+        flrSum += floorMap.get(x.id);
+      }
+    }
+    if (flrSum > 0) vsFloor = Math.round((engSum / flrSum) * 100) / 100;
+  }
+  const fails = sb.filter(x => x.outcome !== 'same').map(x => ({
+    id: x.id,
+    detail: String(x.error || x.detail || x.outcome).split('\n')[0].slice(0, 400),
+    dax: sqlbiDax.get(x.id) ?? null,
+  }));
+  const queries = sb.map(x => ({
+    id: x.id,
+    group: x.group ?? '',
+    ms: typeof x.ms === 'number' ? x.ms : null,
+    floorMs: floorMap?.get(x.id) ?? null,
+    outcome: x.outcome,
+    ...(x.outcome !== 'same' ? { detail: String(x.error || x.detail || x.outcome).split('\n')[0].slice(0, 400), dax: sqlbiDax.get(x.id) ?? null } : {}),
+  }));
+  benchmarks.push({
+    engine: b.engine, version: b.version, mode: b.mode, modeDetail: b.modeDetail,
+    storage: b.storage, isFloor: b.isFloor,
+    pass: sbOk.length, total: sb.length, totalMs,
+    p50Ms: pctOf(sbMs, 0.5), p90Ms: pctOf(sbMs, 0.9), p99Ms: pctOf(sbMs, 0.99),
+    vsFloor, queries, fails,
+  });
+}
+
+writeFileSync(out, JSON.stringify({ built: new Date().toISOString(), engines: rows, benchmarks, badges }));
+console.log(`${rows.length} engines: ${rows.map(r => `${r.engine} ${r.match}/${r.queries}`).join('; ')} | ${benchmarks.length} Contoso 10M benchmarks`);

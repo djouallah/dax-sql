@@ -1,8 +1,9 @@
 name: SQLBI Benchmark
 
-# Runs 25 canonical SQLBI DAX Patterns queries (conformance/tools/sqlbi/) over SQLBI's official
+# Runs 50 canonical SQLBI DAX Patterns queries (conformance/tools/sqlbi/) over SQLBI's official
 # Contoso V2 Parquet dataset (https://github.com/sql-bi/Contoso-Data-Generator-V2-Data, MIT License)
-# on DuckDB, Polars, and DataFusion.
+# on DuckDB (pure SQL, native dax_sql extension, and hand-written SQL), Fabric DWH (pure T-SQL and
+# hand-written T-SQL), Polars, and DataFusion.
 
 on:
   workflow_dispatch:
@@ -58,7 +59,7 @@ jobs:
           curl -fsSL "$URL" -o "$RUNNER_TEMP/sqlbi.7z"
           7z x "$RUNNER_TEMP/sqlbi.7z" -o"$RUNNER_TEMP/sqlbi-$SIZE" -y >/dev/null
           rm -f "$RUNNER_TEMP/sqlbi.7z"
-      - name: Run 25 SQLBI DAX Patterns queries on DuckDB
+      - name: Run 50 SQLBI DAX Patterns queries on DuckDB
         run: |
           node conformance/tools/sqlbi/run.mjs --engine duckdb \
             --parquet-dir "$RUNNER_TEMP/sqlbi-$SIZE" \
@@ -78,7 +79,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [polars, datafusion, tsql]
+        engine: [duckdb-ext, hand-duckdb, polars, datafusion, tsql, hand-tsql]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -87,16 +88,22 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - uses: actions/setup-python@v5
-        if: matrix.engine == 'polars' || matrix.engine == 'tsql'
+        if: matrix.engine == 'duckdb-ext' || matrix.engine == 'polars' || matrix.engine == 'tsql' || matrix.engine == 'hand-tsql'
         with:
           python-version: "3.12"
+      - name: Install DuckDB & download dax_sql extension
+        if: matrix.engine == 'duckdb-ext'
+        run: |
+          pip install -q "duckdb==2.0.1"
+          curl -fsSL "https://github.com/djouallah/dax-sql-duckdb/releases/download/dev/dax_sql.linux_amd64.duckdb_extension" \
+            -o "$RUNNER_TEMP/dax_sql.duckdb_extension"
       - run: npm ci --no-audit --no-fund
-        if: matrix.engine == 'tsql'
+        if: matrix.engine == 'tsql' || matrix.engine == 'hand-tsql'
         working-directory: conformance/engines/dax-sql-tsql
       - run: pip install -q "duckdb>=2.0.1" pyarrow deltalake
-        if: matrix.engine == 'tsql'
+        if: matrix.engine == 'tsql' || matrix.engine == 'hand-tsql'
       - name: Azure federated login
-        if: matrix.engine == 'tsql'
+        if: matrix.engine == 'tsql' || matrix.engine == 'hand-tsql'
         uses: azure/login@v2
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
@@ -145,25 +152,30 @@ jobs:
           name: sqlbi-report-duckdb
           path: ${{ runner.temp }}/duck
       - name: Upload SQLBI Contoso V2 tables to Fabric Lakehouse (if needed)
-        if: matrix.engine == 'tsql'
+        if: matrix.engine == 'tsql' || matrix.engine == 'hand-tsql'
         env:
           WS_ID: ${{ vars.WS_ID }}
           TSQL_DB: ${{ vars.TSQL_DB }}
         run: python conformance/tools/sqlbi/upload-fabric.py "$SIZE" "$RUNNER_TEMP/sqlbi-$SIZE"
       - name: Mint the SQL endpoint's token
-        if: matrix.engine == 'tsql'
+        if: matrix.engine == 'tsql' || matrix.engine == 'hand-tsql'
         run: |
           TOKEN=$(az account get-access-token --resource https://database.windows.net --query accessToken -o tsv)
           echo "::add-mask::$TOKEN"
           echo "TSQL_TOKEN=$TOKEN" >> "$GITHUB_ENV"
-      - name: Run 25 SQLBI DAX Patterns queries on ${{ matrix.engine }}
+      - name: Run 50 SQLBI DAX Patterns queries on ${{ matrix.engine }}
         env:
           PY: python
           DATAFUSION_MEMORY: "6000000000"
           TSQL_HOST: ${{ vars.TSQL_HOST }}
           TSQL_DB: ${{ vars.TSQL_DB }}
         run: |
+          EXT_ARGS=""
+          if [ "${{ matrix.engine }}" = "duckdb-ext" ]; then
+            EXT_ARGS="--ext $RUNNER_TEMP/dax_sql.duckdb_extension"
+          fi
           node conformance/tools/sqlbi/run.mjs --engine "${{ matrix.engine }}" \
+            $EXT_ARGS \
             --parquet-dir "$RUNNER_TEMP/sqlbi-$SIZE" \
             --tsql-model "sqlbi_${SIZE}" \
             --answers "$RUNNER_TEMP/duck/duckdb.json" \

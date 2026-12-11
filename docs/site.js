@@ -86,35 +86,87 @@ async function loadBugs() {
 }
 
 // ---------------------------------------------------------------- the engines (CI's results)
-let engines = null;
+let engines = null, benchmarks = null, engMode = 'conformance';
+const ENG_SUB = {
+  conformance: "The conformance suite's queries, each answered by Power BI, compiled by dax-sql and run on each engine (the latest CI run of each). Each query matches Power BI's answer or it does not; choose an engine for the ones that do not.",
+  benchmark: '50 SQLBI DAX Patterns queries on Contoso V2 10M: pure compiled SQL vs the native data-aware DuckDB extension (dax_sql) vs hand-written SQL floors on Local Parquet and OneLake (Fabric DWH). Choose a row to inspect per-query timings.',
+};
+function setEngTab(k) {
+  engMode = k === 'benchmark' ? 'benchmark' : 'conformance';
+  for (const b of $$('#eng-tabs button')) b.setAttribute('aria-selected', String(b.dataset.k === engMode));
+  for (const p of $$('[data-eng-pane]')) p.hidden = p.dataset.engPane !== engMode;
+  $('#eng-sub').textContent = ENG_SUB[engMode];
+}
+$('#eng-tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setEngTab(b.dataset.k); });
+
+const fmtMs = ms => (ms == null ? '—' : ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(2)} s`);
+const fmtSql = n => (n == null ? '—' : n < 1000 ? `${n} B` : n < 1e6 ? `${(n / 1000).toFixed(1)} KB` : `${(n / 1e6).toFixed(2)} MB`);
+
 async function loadEngines() {
   if (engines) return;
   engines = [];
+  benchmarks = [];
   const body = $('#eng-table tbody');
+  const bbody = $('#bench-table tbody');
   try {
-    const r = await fetch('results.json', { cache: 'no-cache' });
+    const j = await (await fetch('results.json', { cache: 'no-cache' })).json();
     // By how many queries do not match Power BI's answer, fewest first (a results.json from before
     // the Power BI row was dropped still carries it: left out).
-    engines = (await r.json()).engines.filter(e => !e.reference).sort((x, y) => x.notMatch - y.notMatch);
+    engines = (j.engines ?? []).filter(e => !e.reference).sort((x, y) => x.notMatch - y.notMatch);
+    benchmarks = j.benchmarks ?? [];
   } catch {
-    body.innerHTML = '<tr><td colspan="11">No results yet: CI writes them when the site is deployed.</td></tr>';
+    body.innerHTML = '<tr><td colspan="7">No results yet: CI writes them when the site is deployed.</td></tr>';
+    bbody.innerHTML = '<tr><td colspan="10">No benchmark results yet: CI writes them when SQLBI Benchmark completes.</td></tr>';
     return;
   }
-  const fmtMs = ms => (ms == null ? '—' : ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(2)} s`);
-  const fmtSql = n => (n == null ? '—' : n < 1000 ? `${n} B` : n < 1e6 ? `${(n / 1000).toFixed(1)} KB` : `${(n / 1e6).toFixed(2)} MB`);
   body.innerHTML = engines.map((e, i) => {
     const planTitle = e.pathDetail ? ` title="${esc(e.pathDetail)}"` : '';
     const sqlTitle = e.maxSqlBytes == null ? '' : ` title="${esc(`${e.maxSqlBytes.toLocaleString('en-US')} chars${e.maxSqlId ? ` (${e.maxSqlId})` : ''}`)}"`;
-    const sb = e.sqlbi;
-    const sbBad = sb && sb.pass < sb.total;
-    const sbTitle = sb?.fails?.length ? ` title="${esc(sb.fails.map(f => (typeof f === 'string' ? f : `${f.id}: ${f.detail}`)).join('\n'))}"` : '';
-    const sbPass = sb ? `${sb.pass}/${sb.total}` : '—';
-    const sbStorage = sb?.storage ?? (e.engine === 'Fabric DWH' ? 'OneLake' : 'Local');
     return `<tr data-i="${i}"><td><b>${esc(e.engine)}</b></td><td>${esc(e.version ?? '')}</td><td${planTitle}><small>${esc(e.path ?? '')}</small></td><td class="n sep">${e.queries ?? e.match + e.notMatch}</td>
-      <td class="n"><b>${e.match}</b></td><td class="n${e.notMatch ? ' bad' : ''}"><b>${e.notMatch}</b></td><td class="n"${sqlTitle}>${fmtSql(e.maxSqlBytes)}</td>
-      <td class="sep"><small>${esc(sbStorage)}</small></td><td class="n${sbBad ? ' bad' : ''}"${sbTitle}>${sb ? `<b>${sbPass}</b>` : '—'}</td><td class="n">${fmtMs(sb?.p90Ms)}</td><td class="n">${fmtMs(sb?.p99Ms)}</td></tr>`;
+      <td class="n"><b>${e.match}</b></td><td class="n${e.notMatch ? ' bad' : ''}"><b>${e.notMatch}</b></td><td class="n"${sqlTitle}>${fmtSql(e.maxSqlBytes)}</td></tr>`;
   }).join('');
   for (const tr of body.querySelectorAll('tr')) tr.addEventListener('click', () => engDetail(+tr.dataset.i));
+
+  if (!benchmarks.length) {
+    bbody.innerHTML = '<tr><td colspan="10">No Contoso 10M benchmark results yet.</td></tr>';
+    return;
+  }
+  const bRows = [];
+  let prevStorage = null;
+  benchmarks.forEach((b, i) => {
+    if (b.storage !== prevStorage) {
+      prevStorage = b.storage;
+      const label = b.storage === 'OneLake' ? 'OneLake (Fabric Data Warehouse)' : 'Local Parquet (GitHub Actions 2-vCPU runner)';
+      bRows.push(`<tr class="grp-sep"><td colspan="10">${esc(label)}</td></tr>`);
+    }
+    const modeTitle = b.modeDetail ? ` title="${esc(b.modeDetail)}"` : '';
+    const bad = b.pass < b.total;
+    const failTitle = b.fails?.length ? ` title="${esc(b.fails.map(f => `${f.id}: ${f.detail}`).join('\n'))}"` : '';
+    const ratio = b.vsFloor == null ? '—' : b.isFloor ? '1.00x (floor)' : `${b.vsFloor.toFixed(2)}x`;
+    bRows.push(`<tr data-bi="${i}"${b.isFloor ? ' class="floor"' : ''}><td><b>${esc(b.engine)}</b></td><td>${esc(b.version ?? '')}</td><td${modeTitle}><small>${esc(b.mode ?? '')}</small></td><td class="sep"><small>${esc(b.storage ?? '')}</small></td><td class="n sep${bad ? ' bad' : ''}"${failTitle}><b>${b.pass}/${b.total}</b></td><td class="n">${fmtMs(b.totalMs)}</td><td class="n">${fmtMs(b.p50Ms)}</td><td class="n">${fmtMs(b.p90Ms)}</td><td class="n">${fmtMs(b.p99Ms)}</td><td class="n"><b>${esc(ratio)}</b></td></tr>`);
+  });
+  bbody.innerHTML = bRows.join('');
+  for (const tr of bbody.querySelectorAll('tr[data-bi]')) tr.addEventListener('click', () => benchDetail(+tr.dataset.bi));
+}
+
+function benchDetail(i) {
+  const detail = $('#bench-detail');
+  const rows = $$('#bench-table tbody tr[data-bi]');
+  const same = rows.find(tr => +tr.dataset.bi === i)?.getAttribute('aria-selected') === 'true';
+  for (const tr of rows) tr.setAttribute('aria-selected', String(!same && +tr.dataset.bi === i));
+  if (same) { detail.hidden = true; detail.innerHTML = ''; return; }
+  detail.hidden = false;
+  const b = benchmarks[i];
+  const qs = [...(b.queries ?? [])].sort((a, c) => (c.ms ?? 1e9) - (a.ms ?? 1e9));
+  const summary = `${b.pass}/${b.total} matched · total ${fmtMs(b.totalMs)} · p50 ${fmtMs(b.p50Ms)} · p90 ${fmtMs(b.p90Ms)} · p99 ${fmtMs(b.p99Ms)}${b.vsFloor != null && !b.isFloor ? ` · ${b.vsFloor.toFixed(2)}x hand floor` : ''}`;
+  detail.innerHTML = `<h4>${esc(b.engine)}</h4><p class="sub">${esc(summary)}</p>`
+    + `<div class="tw"><table class="bq-table"><thead><tr><th>Query</th><th>Group</th><th class="n">Time</th><th class="n">Hand floor</th><th class="n">vs Floor</th><th>Status</th></tr></thead><tbody>`
+    + qs.map(q => {
+      const ratio = q.ms != null && q.floorMs ? `${(q.ms / q.floorMs).toFixed(2)}x` : '—';
+      const st = q.outcome === 'same' ? 'ok' : esc(q.detail || q.outcome);
+      return `<tr><td><code>${esc(q.id)}</code>${q.dax ? `<details class="eng-dax"><summary>DAX</summary>${daxBlock(q.dax)}</details>` : ''}</td><td><small>${esc(q.group)}</small></td><td class="n">${fmtMs(q.ms)}</td><td class="n">${fmtMs(q.floorMs)}</td><td class="n">${esc(ratio)}</td><td${q.outcome !== 'same' ? ' class="bad"' : ''}>${st}</td></tr>`;
+    }).join('')
+    + `</tbody></table></div>`;
 }
 function classifyMiss(m) {
   const id = m.id ?? '', d = m.detail ?? '';
@@ -137,9 +189,8 @@ function engDetail(i) {
   if (same) { detail.hidden = true; detail.innerHTML = ''; return; }
   detail.hidden = false;
   const e = engines[i];
-  const sbFails = e.sqlbi?.fails ?? [];
-  if (!e.misses.length && !sbFails.length) {
-    detail.innerHTML = `<h4>${esc(e.engine)}</h4><p class="sub">Every one of the ${e.queries} conformance queries${e.sqlbi ? ` and all ${e.sqlbi.total} Contoso 10M queries` : ''} matched.</p>`;
+  if (!e.misses.length) {
+    detail.innerHTML = `<h4>${esc(e.engine)}</h4><p class="sub">Every one of the ${e.queries} conformance queries matched.</p>`;
     return;
   }
   const groups = new Map();
@@ -149,20 +200,8 @@ function engDetail(i) {
     groups.get(g.key).items.push(m);
   }
   const ordered = [...groups.values()].sort((a, b) => b.items.length - a.items.length || a.title.localeCompare(b.title));
-  if (sbFails.length) {
-    ordered.push({
-      key: 'sqlbi-10m',
-      title: 'Contoso 10M (SQLBI)',
-      why: 'Queries that failed or differed on the 10M-row SQLBI Contoso V2 benchmark.',
-      items: sbFails.map(s => (typeof s === 'string'
-        ? (() => { const k = s.indexOf(': '); return { id: k > 0 ? s.slice(0, k) : s, kind: 'error', detail: k > 0 ? s.slice(k + 2) : '' }; })()
-        : { id: s.id, kind: 'error', detail: s.detail, dax: s.dax })),
-    });
-  }
   const item = m => `<li><span class="chip differs"><i>≠</i>${m.timeout ? 'timeout' : m.kind === 'differs' ? 'different answer' : m.kind === 'error' ? 'error' : 'does not work'}</span> <code>${esc(m.id)}</code>${m.detail ? `<span class="why">${esc(m.detail)}</span>` : ''}${m.dax ? `<details class="eng-dax"><summary>DAX</summary>${daxBlock(m.dax)}</details>` : ''}</li>`;
-  const parts = [];
-  if (e.misses.length) parts.push(`${e.misses.length} conformance ${e.misses.length === 1 ? 'miss' : 'misses'}`);
-  if (sbFails.length) parts.push(`${sbFails.length} Contoso 10M ${sbFails.length === 1 ? 'failure' : 'failures'}`);
+  const parts = [`${e.misses.length} conformance ${e.misses.length === 1 ? 'miss' : 'misses'}`];
   detail.innerHTML = `<h4>${esc(e.engine)}: ${parts.join(' · ')}</h4>`
     + `<div class="subtabs eng-tabs" role="tablist">${ordered.map((g, k) => `<button type="button" role="tab" data-g="${k}" aria-selected="false">${esc(g.title)} <span class="cnt">${g.items.length}</span></button>`).join('')}</div>`
     + `<div class="eng-panel" hidden></div>`;

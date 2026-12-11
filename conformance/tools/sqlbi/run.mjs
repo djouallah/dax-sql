@@ -14,15 +14,20 @@ import { createCompiler } from '../../../src/index.js';
 import { tmslToModel } from '../../../formats/tmsl.js';
 import { digestRows, explainRows, ordered, sameRows } from '../rows.mjs';
 import { QUERIES } from './queries.mjs';
+import { HAND_DUCKDB } from './hand-duckdb.mjs';
+import { handTsql } from './hand-tsql.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, d) => { const i = args.indexOf(name); return i < 0 ? d : args.splice(i, 2)[1]; };
 const engineName = opt('--engine', 'duckdb');
 const parquetDir = opt('--parquet-dir', null);
+const extPath = opt('--ext', null);
 const answersFile = opt('--answers', null);
 const reportFile = opt('--report', null);
 const timeoutSec = Number(opt('--timeout', 120));
-if (!parquetDir && engineName !== 'tsql') throw new Error('usage: run.mjs --engine duckdb|polars|datafusion|tsql --parquet-dir <dir> [--answers file] [--report file]');
+if (!parquetDir && engineName !== 'tsql' && engineName !== 'hand-tsql') {
+  throw new Error('usage: run.mjs --engine duckdb|duckdb-ext|hand-duckdb|polars|datafusion|tsql|hand-tsql --parquet-dir <dir> [--ext file] [--answers file] [--report file]');
+}
 
 const TABLES = ['sales', 'product', 'customer', 'store', 'date', 'currencyexchange'];
 // Locate each table's parquet file or directory (SQLBI 100k/1m has <table>.parquet; 10m may have a folder or .parquet).
@@ -50,13 +55,30 @@ const tablePaths = parquetDir ? Object.fromEntries(TABLES.map(t => {
 
 const bim = JSON.parse(readFileSync(new URL('./model.bim', import.meta.url), 'utf8'));
 const model = tmslToModel(bim);
-const dialect = engineName === 'duckdb' ? 'duckdb' : engineName === 'polars' ? 'polars' : engineName === 'tsql' ? 'tsql' : 'datafusion';
+const isTsql = engineName === 'tsql' || engineName === 'hand-tsql';
+const dialect = (engineName === 'duckdb' || engineName === 'duckdb-ext' || engineName === 'hand-duckdb')
+  ? 'duckdb' : engineName === 'polars' ? 'polars' : isTsql ? 'tsql' : 'datafusion';
 const planOpts = dialect === 'duckdb' ? { correlated: true } : { unnest: true };
 const tsqlModel = opt('--tsql-model', 'sqlbi_10m');
-const tableSource = dialect === 'tsql' ? (t => `"daxconf"."${tsqlModel}_${(t.source?.entity ?? t.name).toLowerCase()}"`) : undefined;
+const tsqlTable = name => `"daxconf"."${tsqlModel}_${name.toLowerCase()}"`;
+const tableSource = dialect === 'tsql' ? (t => tsqlTable(t.source?.entity ?? t.name)) : undefined;
 const compiler = createCompiler(model, { dialect, ...(tableSource ? { tableSource } : {}) });
+const handTsqlMap = engineName === 'hand-tsql' ? handTsql(tsqlTable) : null;
 
 const compiled = QUERIES.map(q => {
+  if (engineName === 'hand-duckdb') {
+    const sql = HAND_DUCKDB[q.id];
+    if (!sql) throw new Error(`Missing hand-duckdb SQL for ${q.id}`);
+    return { ...q, sql, columns: [], ordered: ordered(q.dax), bytes: sql.length };
+  }
+  if (engineName === 'hand-tsql') {
+    const sql = handTsqlMap[q.id];
+    if (!sql) throw new Error(`Missing hand-tsql SQL for ${q.id}`);
+    return { ...q, sql, columns: [], ordered: ordered(q.dax), bytes: sql.length };
+  }
+  if (engineName === 'duckdb-ext') {
+    return { ...q, sql: null, columns: [], ordered: ordered(q.dax), bytes: 0 };
+  }
   const { sql, columns } = compiler.planSql(q.dax, planOpts);
   return { ...q, sql, columns: columns.map(c => c.name), ordered: ordered(q.dax), bytes: sql.length };
 });
@@ -77,7 +99,7 @@ const normRows = rows => rows.map(r => r.map(normCell));
 
 let results = [];
 
-if (engineName === 'duckdb') {
+if (engineName === 'duckdb' || engineName === 'hand-duckdb') {
   const require = createRequire(new URL('../../../package.json', import.meta.url));
   const { DuckDBInstance } = require('@duckdb/node-api');
   const db = await DuckDBInstance.create(':memory:');
@@ -86,6 +108,8 @@ if (engineName === 'duckdb') {
     const spec = statSync(p).isDirectory() ? `${p.replace(/\\/g, '/')}/*.parquet` : p.replace(/\\/g, '/');
     await con.run(`CREATE VIEW "${t}" AS SELECT * FROM read_parquet('${spec}')`);
   }
+  // Warm OS page cache across all Parquet files before timing.
+  for (const t of Object.keys(tablePaths)) await con.runAndReadAll(`SELECT COUNT(*) FROM "${t}"`);
   for (const q of compiled) {
     const timer = setTimeout(() => con.interrupt(), timeoutSec * 1000);
     const t0 = performance.now();
@@ -94,12 +118,81 @@ if (engineName === 'duckdb') {
       clearTimeout(timer);
       const ms = Math.round(performance.now() - t0);
       const rows = normRows(res.getRowsJS());
-      results.push({ id: q.id, group: q.group, ms, bytes: q.bytes, rows: rows.length, hash: digestRows(rows, q.ordered), ...(rows.length <= 5000 ? { data: rows } : {}), outcome: 'same' });
+      results.push({
+        id: q.id, group: q.group, ms, bytes: q.bytes, rows: rows.length,
+        hash: digestRows(rows, q.ordered),
+        ...(engineName === 'duckdb' && rows.length <= 5000 ? { data: rows } : {}),
+        ...(engineName === 'hand-duckdb' ? { _rows: rows } : {}),
+        outcome: 'same',
+      });
     } catch (e) {
       clearTimeout(timer);
       results.push({ id: q.id, group: q.group, ms: null, bytes: q.bytes, outcome: /interrupt/i.test(e.message) ? 'timeout' : 'error', error: e.message.split('\n')[0] });
     }
   }
+} else if (engineName === 'duckdb-ext') {
+  if (!extPath || !existsSync(extPath)) throw new Error('--ext <path/to/dax_sql.duckdb_extension> is required for --engine duckdb-ext');
+  const work = mkdtempSync(join(tmpdir(), 'sqlbi-duckext-'));
+  try {
+    const jobsFile = join(work, 'jobs.json');
+    const outFile = join(work, 'out.json');
+    const bimPath = resolve(new URL('./model.bim', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
+    writeFileSync(jobsFile, JSON.stringify({
+      ext: resolve(extPath),
+      bim: bimPath,
+      timeout: timeoutSec,
+      tables: tablePaths,
+      queries: compiled.map(q => ({ id: q.id, group: q.group, dax: q.dax })),
+    }));
+    const py = `
+import datetime, decimal, json, math, os, sys, threading, time
+import duckdb
+jobs = json.load(open(sys.argv[1], encoding="utf-8"))
+def sql_str(s): return "'" + s.replace("'", "''") + "'"
+con = duckdb.connect(":memory:", config={"allow_unsigned_extensions": "true"})
+con.execute(f"LOAD {sql_str(jobs['ext'])}")
+for name, p in jobs["tables"].items():
+    spec = (p.replace("\\\\", "/") + "/*.parquet") if os.path.isdir(p) else p.replace("\\\\", "/")
+    con.execute(f'CREATE VIEW "{name}" AS SELECT * FROM read_parquet({sql_str(spec)})')
+con.execute(f"CREATE SEMANTIC VIEW sqlbi FROM {sql_str(jobs['bim'])}")
+for name in jobs["tables"]:
+    con.execute(f'SELECT COUNT(*) FROM "{name}"').fetchall()
+def conv(v):
+    if v is None: return None
+    if isinstance(v, bool): return v
+    if isinstance(v, decimal.Decimal): v = float(v)
+    if isinstance(v, float) and (math.isnan(v) or math.isinf(v)): return str(v)
+    if isinstance(v, datetime.datetime):
+        return v.strftime("%Y-%m-%d") if v.time() == datetime.time() else v.strftime("%Y-%m-%d %H:%M:%S")
+    if isinstance(v, datetime.date): return v.isoformat()
+    return v
+out = []
+for q in jobs["queries"]:
+    timed_out = threading.Event()
+    timer = threading.Timer(jobs["timeout"], lambda: (timed_out.set(), con.interrupt()))
+    timer.start()
+    t0 = time.perf_counter()
+    try:
+        rows = [[conv(v) for v in r] for r in con.execute(f"SELECT * FROM dax_query('sqlbi', {sql_str(q['dax'])})").fetchall()]
+        ms = round((time.perf_counter() - t0) * 1000)
+        out.append({"id": q["id"], "group": q["group"], "ms": ms, "rows": rows})
+    except Exception as e:
+        msg = str(e).splitlines()[0][:300]
+        out.append({"id": q["id"], "group": q["group"], "ms": None, "timeout": timed_out.is_set() or "interrupt" in msg.lower(), "error": msg})
+    finally:
+        timer.cancel()
+json.dump(out, open(sys.argv[2], "w", encoding="utf-8"))
+`;
+    const r = spawnSync(process.env.PY || 'python', ['-c', py, jobsFile, outFile], { stdio: 'inherit', timeout: timeoutSec * 1000 * compiled.length });
+    if (r.status !== 0) throw new Error(`duckdb-ext worker exited with ${r.status}`);
+    const raw = JSON.parse(readFileSync(outFile, 'utf8'));
+    const qById = new Map(compiled.map(q => [q.id, q]));
+    results = raw.map(x => {
+      if (x.error) return { id: x.id, group: x.group, ms: null, bytes: 0, outcome: x.timeout ? 'timeout' : 'error', error: x.error };
+      const q = qById.get(x.id), rows = normRows(x.rows);
+      return { id: x.id, group: x.group, ms: x.ms, bytes: 0, rows: rows.length, hash: digestRows(rows, q.ordered), _rows: rows, outcome: 'same' };
+    });
+  } finally { rmSync(work, { recursive: true, force: true }); }
 } else if (engineName === 'polars') {
   const work = mkdtempSync(join(tmpdir(), 'sqlbi-polars-'));
   try {
@@ -170,7 +263,7 @@ json.dump(out, open(sys.argv[2], "w", encoding="utf-8"))
       return { id: q.id, group: q.group, ms: a.ms, bytes: q.bytes, rows: rows.length, hash: digestRows(rows, q.ordered), _rows: rows, outcome: 'same' };
     });
   } finally { rmSync(work, { recursive: true, force: true }); }
-} else if (engineName === 'tsql') {
+} else if (engineName === 'tsql' || engineName === 'hand-tsql') {
   const requireTsql = createRequire(new URL('../../engines/dax-sql-tsql/package.json', import.meta.url));
   const { Connection, Request } = requireTsql('tedious');
   const HOST = process.env.TSQL_HOST, DB = process.env.TSQL_DB, token = process.env.TSQL_TOKEN;

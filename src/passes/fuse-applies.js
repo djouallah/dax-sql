@@ -10,7 +10,7 @@
 // NULL, so the rows q drops count for none. Each aggregate keeps its column: what reads it reads
 // the same column.
 import * as P from '../plan.js';
-import { mapKids, conjuncts, free, subst } from './decorrelate.js';
+import { mapKids, conjuncts, free, refsOf, subst } from './decorrelate.js';
 import { canon, text } from './fuse.js';
 
 // A scalar reading R's columns for R''s (an EXISTS' relation too).
@@ -82,8 +82,22 @@ function merge(g, h) {
     else onlyH.push(remap(c, map));
   }
   const onlyG = gEntries.map(e => e.term);
-  if (onlyG.length && (onlyG.some(hasExists) || !g.aggs.every(canGuard))) return null;
-  if (onlyH.length && (onlyH.some(hasExists) || !h.aggs.every(canGuard))) return null;
+  const innerCols = new Set(G.rel.cols);
+  const isInnerOnly = t => !hasExists(t) && [...refsOf(t)].every(c => innerCols.has(c));
+  const isOuterOnly = t => {
+    const rs = refsOf(t);
+    return rs.size > 0 && [...rs].every(c => !innerCols.has(c));
+  };
+  // Moving correlated terms out of WHERE into CASE WHEN inside an aggregate both breaks
+  // decorrelation (turning hash LEFT JOINs into nested-loop LATERAL scans, e.g. RANKX) and, for
+  // outer-only predicates, fails DuckDB's binder ("LATERAL join cannot contain aggregates").
+  // When both sides have unique predicates (onlyG non-empty), only move purely inner predicates.
+  if (onlyG.length) {
+    if (!onlyG.every(isInnerOnly) || !onlyH.every(isInnerOnly)) return null;
+    if (!g.aggs.every(canGuard) || !h.aggs.every(canGuard)) return null;
+  } else if (onlyH.length) {
+    if (onlyH.some(t => hasExists(t) || isOuterOnly(t)) || !h.aggs.every(canGuard)) return null;
+  }
   const qG = onlyG.length ? P.and(onlyG) : null;
   const qH = onlyH.length ? P.and(onlyH) : null;
   const src = common.length ? P.select(G.rel, P.and(common)) : G.rel;

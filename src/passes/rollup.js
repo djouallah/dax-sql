@@ -153,8 +153,10 @@ function liftEqui(root) {
           for (const a of r.aggs) {
             const ic = P.newCol(a.col.name, a.col.t, { nn: a.col.nn });
             innerAggs.push({ col: ic, fn: a.fn, arg: a.arg, extra: a.extra });
-            const outerFn = a.fn === 'count_distinct' ? 'max' : a.fn;
-            outerAggs.push({ col: a.col, fn: outerFn, arg: P.ref(ic), extra: a.fn === 'sum' ? { t: a.col.t } : {} });
+            // grouped is keyed by every column equated in outerCond, so P.select(grouped, outerCond)
+            // yields 0 or 1 row: MAX(ic) returns NULL on 0 rows and bit-identical ic on 1 row
+            // (avoiding double-rounding exact float sums through DECIMAL(38,15)).
+            outerAggs.push({ col: a.col, fn: 'max', arg: P.ref(ic), extra: {} });
           }
           const grouped = { k: 'aggregate', src: innerSrc, keys: innerKeys, aggs: innerAggs, cols: [...innerKeys.map(k => k.col), ...innerAggs.map(a => a.col)] };
           const outerCond = P.and(eqs.map(e => (e.op === 'key' ? P.key : P.eq)(P.ref(keyMap.get(e.col)), e.outer)));

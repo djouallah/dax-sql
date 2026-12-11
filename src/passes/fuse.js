@@ -110,7 +110,7 @@ function hash64(s) {
 function nodeText(r, ids) {
   const S = x => text(x, ids);
   switch (r.k) {
-    case 'scan': return `${r.table.name}`;
+    case 'scan': return `${r.table.name}|${r.cols.map(c => c.lineage?.source ?? c.name).join(',')}`;
     case 'shared': {
       if (!relKeys.has(r.def.rel)) relKeys.set(r.def.rel, hash64(canon(r.def.rel, true).key));
       return `v(${relKeys.get(r.def.rel)}|${r.picks.map(c => r.def.rel.cols.indexOf(c)).join(',')})`;

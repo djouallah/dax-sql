@@ -607,10 +607,12 @@ function matchFilteredDistinct(r, model) {
   const src = r.src.src;
 
   let base = null, filterCol = null, lit = null;
-  if (src.k === 'join' && src.kind === 'inner' && src.right.k === 'scan' && src.on) {
-    const rightSet = new Set(src.right.cols);
+  if (src.k === 'join' && src.kind === 'inner' && src.on && (src.right.k === 'scan' || (src.right.k === 'select' && src.right.src.k === 'scan'))) {
+    const dimScan = src.right.k === 'select' ? src.right.src : src.right;
+    const rightSet = new Set(dimScan.cols);
+    const allConds = [...conjuncts(src.on), ...(src.right.k === 'select' ? conjuncts(src.right.pred) : [])];
     const joinEqs = [], litEqs = [], rest = [];
-    for (const c of conjuncts(src.on)) {
+    for (const c of allConds) {
       if (c.k === 'pop' && c.op === 'eq') {
         const [a, b] = c.a;
         if (a.k === 'ref' && rightSet.has(a.col) && b.k === 'lit' && b.v !== null) { litEqs.push({ col: a.col, lit: b }); continue; }
@@ -624,7 +626,7 @@ function matchFilteredDistinct(r, model) {
       const dimRef = rightSet.has(a.col) ? a : b;
       if (isOneSideKey(dimRef.col.lineage, model)) {
         // Equivalent to LEFT JOIN + WHERE filterCol = lit (since non-null lit rejects NULLs).
-        base = P.join('left', src.left, src.right, joinEqs[0]);
+        base = P.join('left', src.left, dimScan, joinEqs[0]);
         filterCol = litEqs[0].col;
         lit = litEqs[0].lit;
       }
@@ -781,6 +783,9 @@ function fkSumProvider(r) {
   return { node: r, table: r.src.table, fkLin, argKey, keyCol: r.keys[0].col, sumCol: r.aggs[0].col };
 }
 
+const joinEdgeSig = (leftCol, dimCol) => (leftCol?.lineage && dimCol?.lineage
+  ? `${leftCol.lineage.table.name}.${leftCol.lineage.name}=${dimCol.lineage.table.name}.${dimCol.lineage.name}` : null);
+
 // Match a closed star-grouped SUM `γ by K; SUM(expr) (starShape(fact, ...dims))` (e.g. 45).
 function starSumProvider(r, model) {
   if (r.k !== 'aggregate' || !r.keys.length || r.aggs.length !== 1 || free(r).size) return null;
@@ -789,8 +794,9 @@ function starSumProvider(r, model) {
   if (!star) return null;
   const keySigs = r.keys.map(k => lineageExprKey(k.expr));
   const argKey = lineageExprKey(r.aggs[0].arg);
-  if (keySigs.some(s => !s) || !argKey) return null;
-  return { node: r, table: star.base.table, keySigs, argKey, keyCols: r.keys.map(k => k.col), sumCol: r.aggs[0].col };
+  const edges = star.joins.map(j => joinEdgeSig(j.leftCol, j.dimCol));
+  if (keySigs.some(s => !s) || !argKey || edges.some(e => !e)) return null;
+  return { node: r, table: star.base.table, keySigs, argKey, joinSigs: new Set(edges), keyCols: r.keys.map(k => k.col), sumCol: r.aggs[0].col };
 }
 
 // Match a coarser star SUM (possibly pre-aggregated by belowJoins on an FK, like 45's TotalSales):
@@ -803,15 +809,22 @@ function matchCoarseStarSum(r, model) {
   if (direct) {
     const keySigs = r.keys.map(k => lineageExprKey(k.expr));
     const argKey = lineageExprKey(r.aggs[0].arg);
-    if (keySigs.every(Boolean) && argKey) return { table: direct.base.table, keySigs, argKey };
+    const edges = direct.joins.map(j => joinEdgeSig(j.leftCol, j.dimCol));
+    if (keySigs.every(Boolean) && argKey && edges.every(Boolean)) return { table: direct.base.table, keySigs, argKey, joinSigs: new Set(edges) };
   }
   // Pre-aggregated by belowJoins: `γ by G; SUM(inner.sum)` over `(γ by fk; SUM(expr) (scan(fact))) ⟕ dim`.
-  if (r.aggs[0].arg.k === 'ref' && r.src.k === 'join' && r.src.kind === 'left' && r.src.right.k === 'scan' && r.src.left.k === 'aggregate') {
+  if (r.aggs[0].arg.k === 'ref' && r.src.k === 'join' && r.src.kind === 'left' && r.src.right.k === 'scan' && r.src.left.k === 'aggregate'
+    && r.src.on?.k === 'pop' && r.src.on.op === 'eq' && r.src.on.a[0]?.k === 'ref' && r.src.on.a[1]?.k === 'ref') {
     const inner = r.src.left;
-    if (inner.src.k === 'scan' && inner.aggs.length === 1 && inner.aggs[0].fn === 'sum' && !hasExtraExpr(inner.aggs[0]) && inner.aggs[0].col === r.aggs[0].arg.col && inner.aggs[0].arg) {
+    const rightSet = new Set(r.src.right.cols);
+    const [a, b] = r.src.on.a;
+    const dimRef = rightSet.has(a.col) ? a : rightSet.has(b.col) ? b : null;
+    const fkRef = dimRef === a ? b : a;
+    const edge = dimRef && fkRef ? joinEdgeSig(fkRef.col, dimRef.col) : null;
+    if (edge && inner.src.k === 'scan' && inner.aggs.length === 1 && inner.aggs[0].fn === 'sum' && !hasExtraExpr(inner.aggs[0]) && inner.aggs[0].col === r.aggs[0].arg.col && inner.aggs[0].arg) {
       const keySigs = r.keys.map(k => lineageExprKey(k.expr));
       const argKey = lineageExprKey(inner.aggs[0].arg);
-      if (keySigs.every(Boolean) && argKey) return { table: inner.src.table, keySigs, argKey };
+      if (keySigs.every(Boolean) && argKey) return { table: inner.src.table, keySigs, argKey, joinSigs: new Set([edge]) };
     }
   }
   return null;
@@ -1111,6 +1124,7 @@ function rollupFromFiner(root, model) {
         for (const sp of starProviders) {
           if (sp.table !== coarse.table || sp.argKey !== coarse.argKey) continue;
           if (sp.keySigs.length <= coarse.keySigs.length) continue;
+          if (![...coarse.joinSigs].every(e => sp.joinSigs.has(e))) continue;
           const pos = coarse.keySigs.map(s => sp.keySigs.indexOf(s));
           if (pos.some(i => i < 0)) continue;
           const copy = clone(sp.node);
@@ -1133,6 +1147,9 @@ function rollupFromFiner(root, model) {
 const DUP_INSENSITIVE = new Set(['count_distinct', 'min', 'max']);
 
 function dedupUnderInequalityDcount(root) {
+  const canDedup = scan => scan.k === 'scan'
+    && !scan.cols.some(c => c.lineage && (c.lineage.unique || scan.table.key === c.lineage))
+    && scan.cols.length <= 4;
   const rewriteScalar = x => {
     if (!x || typeof x !== 'object') return x;
     if (x.k === 'exists') return { ...x, rel: R(x.rel) };
@@ -1144,17 +1161,881 @@ function dedupUnderInequalityDcount(root) {
     r = mapKids(r, R);
     r = mapScalars(r, rewriteScalar);
     if (r.k === 'aggregate' && r.aggs.length && r.aggs.some(a => a.fn === 'count_distinct')
-      && r.aggs.every(a => DUP_INSENSITIVE.has(a.fn))
-      && r.src.k === 'select' && hasInequality(r.src.pred)
-      && r.src.src.k === 'apply' && r.src.src.left.k === 'scan') {
-      const scan = r.src.src.left;
-      const hasUnique = scan.cols.some(c => c.lineage && (c.lineage.unique || scan.table.key === c.lineage));
-      if (!hasUnique && scan.cols.length <= 4) {
-        const dedup = P.distinct(scan);
-        const app = { ...r.src.src, left: dedup };
-        return { ...r, src: { ...r.src, src: app } };
+      && r.aggs.every(a => DUP_INSENSITIVE.has(a.fn))) {
+      // Correlated form: σ_{ineq}(scan ×ᴬ outer)
+      if (r.src.k === 'select' && hasInequality(r.src.pred) && r.src.src.k === 'apply' && canDedup(r.src.src.left)) {
+        const dedup = P.distinct(r.src.src.left);
+        return { ...r, src: { ...r.src, src: { ...r.src.src, left: dedup } } };
+      }
+      // Unnested form: σ_{ineq}(π?(L × scan)) or L ⋈_{ineq} scan (or scan on left).
+      if (r.src.k === 'select' && hasInequality(r.src.pred)) {
+        const unwrapProj = n => (n.k === 'project' && n.items.every(i => i.expr.k === 'ref') ? { proj: n, join: n.src } : { proj: null, join: n });
+        const { proj, join: j } = unwrapProj(r.src.src);
+        if (j.k === 'join' && (j.kind === 'cross' || j.kind === 'inner')) {
+          let nj = null;
+          if (canDedup(j.right)) nj = { ...j, right: P.distinct(j.right) };
+          else if (canDedup(j.left)) nj = { ...j, left: P.distinct(j.left) };
+          if (nj) {
+            const inner = proj ? { ...proj, src: nj } : nj;
+            return { ...r, src: { ...r.src, src: inner } };
+          }
+        }
+      }
+      if (r.src.k === 'join' && r.src.kind === 'inner' && r.src.on && hasInequality(r.src.on)) {
+        const j = r.src;
+        if (canDedup(j.right)) return { ...r, src: { ...j, right: P.distinct(j.right) } };
+        if (canDedup(j.left)) return { ...r, src: { ...j, left: P.distinct(j.left) } };
       }
     }
+    return r;
+  };
+  for (const d of root.defs ?? []) d.rel = R(d.rel);
+  return { ...root, src: R(root.src) };
+}
+
+// --- 4c. Exact K1/K2 interval-bucket decomposition for inequality COUNT(DISTINCT k) (06) ---
+// For `γ by G; COUNT(DISTINCT k) [, MAX(isNull(k))] (L ⋈_{ineq(attrs, L)} D)` where D = δ(scan(T, [k, attrs...]))
+// and `ineq` reads only `attrs` and `L` (never `k`):
+// Partition k into strictly disjoint K1 (keys appearing with exactly 1 attr-tuple in D, k NOT NULL)
+// and K2 (keys with >1 attr-tuples in D, plus NULL).
+//   - K1 is pre-aggregated by `attrs` (`COUNT(*) -> cnt`), collapsing 4.3M orders into ~30K (od, dd) pairs!
+//   - K2 is filtered via semi-join on `k` (0 rows when k functionally determines attrs; exact otherwise).
+// Total distinct count per group G = SUM(cnt over K1) + COUNT(DISTINCT k over K2) + MAX(isNull over K2),
+// returning NULL iff neither K1 nor K2 has any matching row (matching DAX's exact blank semantics).
+function splitInequalityDcount(root) {
+  const rewriteScalar = x => {
+    if (!x || typeof x !== 'object') return x;
+    if (x.k === 'exists') return { ...x, rel: R(x.rel) };
+    if (x.k === 'case') return { ...x, w: x.w.map(([c, v]) => [rewriteScalar(c), rewriteScalar(v)]), e: rewriteScalar(x.e) };
+    if (Array.isArray(x.a)) return { ...x, a: x.a.map(rewriteScalar) };
+    return x;
+  };
+  const R = r => {
+    r = mapKids(r, R);
+    r = mapScalars(r, rewriteScalar);
+    if (r.k !== 'aggregate' || !r.keys.length || !r.aggs.length || free(r).size) return r;
+    const cd = r.aggs.find(a => a.fn === 'count_distinct' && a.arg?.k === 'ref' && !hasExtraExpr(a));
+    if (!cd) return r;
+    const kCol = cd.arg.col;
+    const nf = r.aggs.find(a => a.fn === 'max' && isNullFlagExpr(a.arg, kCol) && !hasExtraExpr(a));
+    if (r.aggs.length !== (nf ? 2 : 1)) return r;
+    // Match `select(π?(join('cross'|'inner', L, D)), pred)` or `join('inner', L, D, on)` with inequality.
+    let L = null, D = null, cond = null, keyExprs = r.keys, effK = kCol;
+    if (r.src.k === 'select' && hasInequality(r.src.pred)) {
+      let mid = r.src.src, pMap = null;
+      if (mid.k === 'project' && mid.items.every(i => i.expr.k === 'ref')) {
+        pMap = new Map(mid.items.map(i => [i.col, i.expr.col]));
+        mid = mid.src;
+      }
+      if (mid.k === 'join' && (mid.kind === 'cross' || mid.kind === 'inner')) {
+        const pred = pMap ? subst(r.src.pred, pMap) : r.src.pred;
+        cond = mid.on ? P.and([mid.on, pred]) : pred;
+        if (pMap) {
+          keyExprs = r.keys.map(k => ({ ...k, expr: subst(k.expr, pMap) }));
+          effK = pMap.get(kCol) ?? kCol;
+        }
+        if (mid.right.k === 'distinct' && mid.right.src.k === 'scan') { L = mid.left; D = mid.right; }
+        else if (mid.left.k === 'distinct' && mid.left.src.k === 'scan') { L = mid.right; D = mid.left; }
+      }
+    } else if (r.src.k === 'join' && r.src.kind === 'inner' && r.src.on && hasInequality(r.src.on)) {
+      const j = r.src;
+      cond = j.on;
+      if (j.right.k === 'distinct' && j.right.src.k === 'scan') { L = j.left; D = j.right; }
+      else if (j.left.k === 'distinct' && j.left.src.k === 'scan') { L = j.right; D = j.left; }
+    }
+    if (!L || !D || !cond || hasExists(cond)) return r;
+    if (!D.cols.includes(effK) || D.cols.length < 2 || D.cols.length > 4) return r;
+    // Only keys from L, and condition must NOT reference effK (so predicate depends solely on attrs + L).
+    const lSet = new Set(L.cols);
+    if (!keyExprs.every(k => [...refsOf(k.expr)].every(c => lSet.has(c)))) return r;
+    const condRefs = refsOf(cond);
+    if (condRefs.has(effK)) return r;
+    const attrs = D.cols.filter(c => c !== effK);
+    if (!attrs.some(c => condRefs.has(c))) return r;
+    // Every attribute type must support MIN (not string/bool/variant, e.g. date/datetime/int/double/decimal).
+    if (!attrs.every(c => c.t === 'date' || c.t === 'datetime' || c.t === 'int' || c.t === 'double' || c.t === 'decimal')) return r;
+
+    // 1. Per-key cardinality over D: `G_k = γ by k; COUNT(*) -> n, MIN(a1), MIN(a2)... (D)`
+    const dForGk = clone(D);
+    const gkKey = P.newCol(effK.name, effK.t, { lineage: effK.lineage });
+    const gkN = P.newCol('_n', 'int', { nn: true });
+    const gkAttrs = attrs.map(a => P.newCol(a.name, a.t, { lineage: a.lineage }));
+    const gk = P.aggregate(
+      dForGk.rel,
+      [{ col: gkKey, expr: P.ref(dForGk.map.get(effK)) }],
+      [
+        { col: gkN, fn: 'count_star', arg: null, extra: {} },
+        ...attrs.map((a, i) => ({ col: gkAttrs[i], fn: 'min', arg: P.ref(dForGk.map.get(a)), extra: { t: a.t } })),
+      ],
+    );
+
+    // 2. K1 buckets: `B1 = γ by attrs; COUNT(*) -> cnt (σ (n = 1 ∧ k IS NOT NULL) (G_k))`
+    const onePred = P.and([P.eq(P.ref(gkN), { k: 'lit', v: 1, t: 'int', nn: true }), P.notNull(P.ref(gkKey))]);
+    const b1Keys = gkAttrs.map((a, i) => ({ col: P.newCol(attrs[i].name, attrs[i].t, { lineage: attrs[i].lineage }), expr: P.ref(a) }));
+    const b1Cnt = P.newCol('_cnt', 'int', { nn: true });
+    const b1 = P.aggregate(P.select(gk, onePred), b1Keys, [{ col: b1Cnt, fn: 'count_star', arg: null, extra: {} }]);
+
+    // 3. Branch 1 (single-interval orders): `L ⋈_{cond} B1`, grouped by G -> SUM(_cnt)
+    const l1 = clone(L);
+    const map1 = new Map(l1.map);
+    attrs.forEach((a, i) => map1.set(a, b1Keys[i].col));
+    const j1 = P.join('inner', l1.rel, b1, subst(cond, map1));
+    const g1Keys = keyExprs.map(k => ({ col: P.newCol(k.col.name, k.col.t, { lineage: k.col.lineage }), expr: subst(k.expr, map1) }));
+    const s1Col = P.newCol('_s1', 'int');
+    const agg1 = P.aggregate(j1, g1Keys, [{ col: s1Col, fn: 'sum', arg: P.ref(b1Cnt), extra: { t: 'int' } }]);
+
+    // 4. Branch 2 (multi-interval keys or NULL keys): `D2 = D ⋈_{k ≡ gk.k} σ(n > 1 ∨ k IS NULL)(G_k)`
+    const gk2 = clone(gk);
+    const gk2Key = gk2.map.get(gkKey), gk2N = gk2.map.get(gkN);
+    const multiKeys = P.project(
+      P.select(gk2.rel, P.or([P.cmp('gt', P.ref(gk2N), { k: 'lit', v: 1, t: 'int', nn: true }), P.isNull(P.ref(gk2Key))])),
+      [{ name: 'mk', expr: P.ref(gk2Key), t: effK.t }],
+    );
+    const d2 = clone(D);
+    const d2K = d2.map.get(effK);
+    const multiRows = P.join('inner', d2.rel, multiKeys, P.key(P.ref(d2K), P.ref(multiKeys.cols[0])));
+    const l2 = clone(L);
+    const map2 = new Map(l2.map);
+    attrs.forEach(a => map2.set(a, d2.map.get(a)));
+    const j2 = P.join('inner', l2.rel, multiRows, subst(cond, map2));
+    const g2Keys = keyExprs.map(k => ({ col: P.newCol(k.col.name, k.col.t, { lineage: k.col.lineage }), expr: subst(k.expr, map2) }));
+    const s2Col = P.newCol('_s2', 'int');
+    const m2Col = P.newCol('_m2', 'int');
+    const agg2 = P.aggregate(j2, g2Keys, [
+      { col: s2Col, fn: 'count_distinct', arg: P.ref(d2K), extra: {} },
+      { col: m2Col, fn: 'max', arg: { k: 'case', w: [[P.isNull(P.ref(d2K)), { k: 'lit', v: 1, t: 'int', nn: true }]], e: { k: 'lit', v: 0, t: 'int', nn: true }, t: 'int', nn: true }, extra: { t: 'int' } },
+    ]);
+
+    // 5. Combine per distinct group key G from L: `G_dom ⟕ agg1 ⟕ agg2` filtered to `s1 IS NOT NULL ∨ m2 IS NOT NULL`.
+    const gDom = P.distinct(P.project(L, keyExprs.map(k => ({ name: k.col.name, expr: k.expr, t: k.col.t, lineage: k.col.lineage }))));
+    const join1 = P.join('left', gDom, agg1, P.and(gDom.cols.map((c, i) => P.key(P.ref(c), P.ref(g1Keys[i].col)))));
+    const join2 = P.join('left', join1, agg2, P.and(gDom.cols.map((c, i) => P.key(P.ref(c), P.ref(g2Keys[i].col)))));
+    const hasAny = P.or([P.notNull(P.ref(s1Col)), P.notNull(P.ref(m2Col))]);
+    const filtered = P.select(join2, hasAny);
+    const zero = { k: 'lit', v: 0, t: 'int', nn: true };
+    const totalCd = { k: 'pop', op: 'add', a: [P.coalesce(P.ref(s1Col), zero), P.coalesce(P.ref(s2Col), zero)], t: 'int', nn: true };
+    const totalNf = P.coalesce(P.ref(m2Col), zero);
+    const outItems = [
+      ...r.keys.map((k, i) => ({ col: k.col, expr: P.ref(gDom.cols[i]) })),
+      ...r.aggs.map(a => (a === cd ? { col: a.col, expr: totalCd } : { col: a.col, expr: totalNf })),
+    ];
+    return P.projectAs(filtered, outItems);
+  };
+  for (const d of root.defs ?? []) d.rel = R(d.rel);
+  return { ...root, src: R(root.src) };
+}
+
+// --- 4b. Simplify range semi-/anti-joins over unique-keyed functional maps (07, 08) --------
+// When unnesting `EXISTS (SELECT 1 FROM R WHERE R.k ≡ L.k ∧ cmp(R.bound, L.t))` (or NOT EXISTS)
+// after `rangeDistinct` reduced R to a 1-row-per-key aggregate `γ by k; MIN/MAX(...) → bound`,
+// unnest still materializes `M = δ(π(R ⋈_{cmp} T))` (~|R| × |T| rows) and joins M back to L.
+// Whenever R is unique on k and T provably covers L's values of t, rewrite directly to:
+//   semi-join  (L ⋈ M)                 -> L ⋈_{L.k ≡ R.k ∧ cmp(R.bound, L.t)} R
+//   anti-join  (σ ¬(rows>0)(L ⟕ γ(M))) -> σ ¬COALESCE(_hit IS NOT NULL ∧ cmp(R.bound, L.t), FALSE)(L ⟕_{L.k ≡ R.k} (R, 1 AS _hit))
+
+function uniqueOnKey(r, keyCol, model) {
+  let cur = r, col = keyCol;
+  for (;;) {
+    if (cur.k === 'aggregate') return cur.keys.length === 1 && cur.keys[0].col === col;
+    if (cur.k === 'shared') {
+      const idx = cur.cols.indexOf(col);
+      if (idx < 0) return false;
+      col = cur.picks[idx];
+      cur = cur.def.rel;
+      continue;
+    }
+    if (cur.k === 'project') {
+      const it = cur.items.find(i => i.col === col);
+      if (!it || it.expr.k !== 'ref') return false;
+      col = it.expr.col;
+      cur = cur.src;
+      continue;
+    }
+    if (cur.k === 'join' && cur.kind === 'left' && cur.right.k === 'scan' && cur.on?.k === 'pop' && cur.on.op === 'eq' && cur.left.cols.includes(col)) {
+      const [a, b] = cur.on.a;
+      const rightSet = new Set(cur.right.cols);
+      if (a.k === 'ref' && b.k === 'ref') {
+        const dimRef = rightSet.has(a.col) ? a : rightSet.has(b.col) ? b : null;
+        if (dimRef && isOneSideKey(dimRef.col.lineage, model)) { cur = cur.left; continue; }
+      }
+    }
+    return false;
+  }
+}
+
+// Collect the canonical definition keys that produce `col` inside `rel` (tracking shared defs and
+// LEFT JOINs to shared defs) so we can prove `T` covers every value `L` can hold for `lCols`.
+function defSourcesOf(rel, targetCols) {
+  const found = new Set();
+  const walk = (r, want) => {
+    if (!r || !want.size) return;
+    if (r.k === 'shared') {
+      if (r.cols.some(c => want.has(c))) {
+        found.add(canon(r.def.rel, true).key);
+        // Also record defs inside r.def.rel producing the picked columns (e.g. V2 = V1_keys ⟕ V1).
+        const subWant = new Set();
+        r.cols.forEach((c, i) => { if (want.has(c)) subWant.add(r.picks[i]); });
+        walk(r.def.rel, subWant);
+      }
+      return;
+    }
+    if (r.k === 'project') {
+      const next = new Set();
+      for (const it of r.items) if (want.has(it.col)) for (const c of refsOf(it.expr)) next.add(c);
+      walk(r.src, next);
+      return;
+    }
+    if (r.k === 'distinct' || r.k === 'select') { walk(r.src, want); return; }
+    if (r.k === 'join') {
+      const lw = new Set([...want].filter(c => r.left.cols.includes(c)));
+      const rw = new Set([...want].filter(c => r.right.cols.includes(c)));
+      walk(r.left, lw);
+      walk(r.right, rw);
+    }
+  };
+  walk(rel, new Set(targetCols));
+  return found;
+}
+
+function coversDomain(T, tCols, L, lCols) {
+  const lDefs = defSourcesOf(L, lCols);
+  if (!lDefs.size) return false;
+  // Unwrap self-join `T1 ⋈_{a ≡ b} T2` over the same def (08 Returning's V4 ⋈ V4).
+  const unwrapSelfJoin = x => {
+    let cur = x;
+    while (cur.k === 'distinct' || (cur.k === 'project' && cur.items.every(i => i.expr.k === 'ref'))) cur = cur.src;
+    if (cur.k === 'join' && cur.kind === 'inner') {
+      let l = cur.left, r = cur.right;
+      while (l.k === 'project' && l.items.every(i => i.expr.k === 'ref')) l = l.src;
+      while (r.k === 'project' && r.items.every(i => i.expr.k === 'ref')) r = r.src;
+      if (l.k === 'shared' && r.k === 'shared' && canon(l.def.rel, true).key === canon(r.def.rel, true).key) return l;
+    }
+    return cur;
+  };
+  // Case 1: T is `shared(d)` (or self-join / ref-only project/distinct over it) and L gets `lCols` from the same def.
+  const cur = unwrapSelfJoin(T);
+  if (cur.k === 'shared' && lDefs.has(canon(cur.def.rel, true).key)) return true;
+  // Case 2: T is `union([branch1, Values({NULL})])` (single col), where branch1 reads a def in `lDefs`.
+  if (tCols.length === 1 && cur.k === 'union' && cur.srcs.length === 2) {
+    const isNullVal = s => s.k === 'values' && s.rows.length === 1 && s.rows[0].length === 1 && s.rows[0][0].k === 'lit' && s.rows[0][0].v === null;
+    const other = isNullVal(cur.srcs[0]) ? cur.srcs[1] : isNullVal(cur.srcs[1]) ? cur.srcs[0] : null;
+    if (other) {
+      let o = other;
+      while (o.k === 'distinct' || (o.k === 'project' && o.items.every(i => i.expr.k === 'ref'))) o = o.src;
+      if (o.k === 'shared') {
+        const k = canon(o.def.rel, true).key;
+        if (lDefs.has(k)) return true;
+        // Unwrap single-projection defs like V3 = π min (V1).
+        let inner = o.def.rel;
+        while (inner.k === 'project' && inner.items.every(i => i.expr.k === 'ref')) inner = inner.src;
+        if (inner.k === 'shared' && lDefs.has(canon(inner.def.rel, true).key)) return true;
+      }
+    }
+  }
+  return false;
+}
+
+// Unpack M = δ(π [...](R ⋈_{rangeOn} T)) (peeling nested δ / ref-only π wrappers).
+function matchRangeMap(node, model) {
+  let cur = node;
+  const colToInner = new Map(node.cols.map(c => [c, c]));
+  let sawDistinct = false;
+  for (;;) {
+    if (cur.k === 'distinct') { sawDistinct = true; cur = cur.src; continue; }
+    if (cur.k === 'project' && cur.items.every(i => i.expr.k === 'ref')) {
+      const m = new Map(cur.items.map(i => [i.col, i.expr.col]));
+      for (const [k, v] of colToInner) if (m.has(v)) colToInner.set(k, m.get(v));
+      cur = cur.src;
+      continue;
+    }
+    break;
+  }
+  if (!sawDistinct || cur.k !== 'join' || cur.kind !== 'inner' || !cur.on || hasExists(cur.on)) return null;
+  if (!hasInequality(cur.on)) return null;
+  // Determine which side is R (unique on a projected key col) and which side is T.
+  for (const [Rside, Tside] of [[cur.left, cur.right], [cur.right, cur.left]]) {
+    const rSet = new Set(Rside.cols), tSet = new Set(Tside.cols);
+    const outR = [], outT = [];
+    for (const [outCol, srcCol] of colToInner) {
+      if (rSet.has(srcCol)) outR.push({ outCol, srcCol });
+      else if (tSet.has(srcCol)) outT.push({ outCol, srcCol });
+      else return null;
+    }
+    if (!outR.length || !outT.length) continue;
+    const keyOut = outR.find(x => uniqueOnKey(Rside, x.srcCol, model));
+    if (!keyOut) continue;
+    // Every T column read in cur.on must be exposed via outT (or equated via key() inside Tside,
+    // e.g. T1 ⋈_{t1 ≡ t2} T2, or a T-side column equated to an R-side column in cur.on that is in outR).
+    const exposedT = new Map(outT.map(x => [x.srcCol, x.outCol]));
+    const tEquiv = new Map(); // internal T col -> exposed T col (or exposed R col via cur.on)
+    if (Tside.k === 'join' && Tside.kind === 'inner' && Tside.on) {
+      for (const c of conjuncts(Tside.on)) {
+        if (c.k === 'pop' && (c.op === 'key' || c.op === 'eq') && c.a[0]?.k === 'ref' && c.a[1]?.k === 'ref') {
+          const [a, b] = c.a;
+          if (exposedT.has(a.col) && !exposedT.has(b.col)) tEquiv.set(b.col, a.col);
+          else if (exposedT.has(b.col) && !exposedT.has(a.col)) tEquiv.set(a.col, b.col);
+        }
+      }
+    }
+    // Also check if cur.on has `T.c ≡ R.c'` where R.c' is exposed in outR (e.g. 08 Returning's V4.Continent ≡ Customer.Continent).
+    const rToT = new Map();
+    const outRSet = new Set(outR.map(x => x.srcCol));
+    for (const c of conjuncts(cur.on)) {
+      if (c.k === 'pop' && c.op === 'key' && c.a[0]?.k === 'ref' && c.a[1]?.k === 'ref') {
+        const [a, b] = c.a;
+        if (tSet.has(a.col) && !exposedT.has(a.col) && outRSet.has(b.col)) rToT.set(a.col, b.col);
+        else if (tSet.has(b.col) && !exposedT.has(b.col) && outRSet.has(a.col)) rToT.set(b.col, a.col);
+      }
+    }
+    const onRefs = [...refsOf(cur.on)];
+    if (!onRefs.every(c => rSet.has(c) || exposedT.has(c) || tEquiv.has(c) || rToT.has(c))) continue;
+    // Strip redundant `T.c ≡ R.c'` conjuncts that are satisfied automatically when T covers R.c' (matched to L),
+    // and substitute internal T aliases via tEquiv.
+    const keptConds = conjuncts(cur.on).filter(c => {
+      if (c.k === 'pop' && c.op === 'key' && c.a[0]?.k === 'ref' && c.a[1]?.k === 'ref') {
+        const [a, b] = c.a;
+        if (rToT.get(a.col) === b.col || rToT.get(b.col) === a.col) return false;
+      }
+      return true;
+    });
+    if (!keptConds.length) continue;
+    const normOn = tEquiv.size ? subst(P.and(keptConds), tEquiv) : P.and(keptConds);
+    return { Rside, Tside, on: normOn, keyOut, outR, outT, exposedT };
+  }
+  return null;
+}
+
+function simplifyFunctionalRangeJoin(root, model) {
+  if (!model) return root;
+  const walkScalar = x => {
+    if (!x || typeof x !== 'object') return x;
+    if (x.k === 'exists') return { ...x, rel: R(x.rel) };
+    if (x.k === 'case') return { ...x, w: x.w.map(([c, v]) => [walkScalar(c), walkScalar(v)]), e: walkScalar(x.e) };
+    if (Array.isArray(x.a)) return { ...x, a: x.a.map(walkScalar) };
+    return x;
+  };
+  const parseKeyMatch = (on, lCols, rCols) => {
+    const lSet = new Set(lCols), rSet = new Set(rCols);
+    const map = new Map(); // rCol -> { lCol, op }
+    for (const c of conjuncts(on)) {
+      if (c.k !== 'pop' || (c.op !== 'key' && c.op !== 'eq') || c.a[0]?.k !== 'ref' || c.a[1]?.k !== 'ref') return null;
+      const [a, b] = c.a;
+      if (lSet.has(a.col) && rSet.has(b.col)) map.set(b.col, { lCol: a.col, op: c.op });
+      else if (rSet.has(a.col) && lSet.has(b.col)) map.set(a.col, { lCol: b.col, op: c.op });
+      else return null;
+    }
+    return map;
+  };
+
+  const R = r => {
+    r = mapKids(r, R);
+    r = mapScalars(r, walkScalar);
+
+    // Case A (Semi-join / Returning): `L ⋈_{on} M` where M = δ(π(R ⋈_{range} T)).
+    if (r.k === 'join' && r.kind === 'inner' && r.on) {
+      const m = matchRangeMap(r.right, model);
+      if (m) {
+        const match = parseKeyMatch(r.on, r.left.cols, r.right.cols);
+        if (match && match.size === r.right.cols.length) {
+          const tCols = m.outT.map(x => x.srcCol);
+          const lTCols = m.outT.map(x => match.get(x.outCol)?.lCol);
+          if (lTCols.every(Boolean) && coversDomain(m.Tside, tCols, r.left, lTCols)) {
+            const tToL = new Map(m.outT.map(x => [x.srcCol, match.get(x.outCol).lCol]));
+            const subRange = subst(m.on, tToL);
+            const rEqs = m.outR.map(x => {
+              const { lCol, op } = match.get(x.outCol);
+              return (op === 'eq' ? P.eq : P.key)(P.ref(lCol), P.ref(x.srcCol));
+            });
+            const joined = P.join('inner', r.left, m.Rside, P.and([...rEqs, subRange]));
+            // Expose the exact columns r originally exposed (r.left.cols + r.right.cols) so parent refs stay valid.
+            const outItems = [
+              ...r.left.cols.map(c => ({ col: c, expr: P.ref(c) })),
+              ...r.right.cols.map(c => {
+                const ro = m.outR.find(x => x.outCol === c);
+                if (ro) return { col: c, expr: P.ref(ro.srcCol) };
+                return { col: c, expr: P.ref(match.get(c).lCol) };
+              }),
+            ];
+            return P.projectAs(joined, outItems);
+          }
+        }
+      }
+    }
+
+    // Case B (Anti-join / New): `σ ¬(rows > 0) (π [..., rows = COALESCE(cnt, 0)] (L ⟕_{on} γ_{keys; COUNT(*) → cnt}(M)))`
+    if (r.k === 'select' && r.pred.k === 'pop' && r.pred.op === 'not'
+      && r.pred.a[0]?.k === 'pop' && r.pred.a[0].op === 'gt'
+      && r.pred.a[0].a[0]?.k === 'ref' && r.pred.a[0].a[1]?.k === 'lit' && r.pred.a[0].a[1].v === 0
+      && r.src.k === 'project' && r.src.src.k === 'join' && r.src.src.kind === 'left') {
+      const rowsCol = r.pred.a[0].a[0].col;
+      const proj = r.src, j = proj.src, agg = j.right;
+      const rowsItem = proj.items.find(i => i.col === rowsCol);
+      if (agg.k === 'aggregate' && agg.aggs.length === 1 && agg.aggs[0].fn === 'count_star'
+        && rowsItem?.expr.k === 'pop' && rowsItem.expr.op === 'coalesce'
+        && rowsItem.expr.a[0]?.k === 'ref' && rowsItem.expr.a[0].col === agg.aggs[0].col
+        && rowsItem.expr.a[1]?.k === 'lit' && rowsItem.expr.a[1].v === 0
+        && agg.keys.every(k => k.expr.k === 'ref')
+        && proj.items.every(i => i === rowsItem || (i.expr.k === 'ref' && j.left.cols.includes(i.expr.col)))) {
+        const m = matchRangeMap(agg.src, model);
+        if (m) {
+          const match = parseKeyMatch(j.on, j.left.cols, agg.keys.map(k => k.col));
+          if (match && match.size === agg.keys.length && agg.keys.length === agg.src.cols.length) {
+            // Map agg key col -> M outCol -> match in L.
+            const mToL = new Map();
+            for (const k of agg.keys) mToL.set(k.expr.col, match.get(k.col));
+            const tCols = m.outT.map(x => x.srcCol);
+            const lTCols = m.outT.map(x => mToL.get(x.outCol)?.lCol);
+            if (lTCols.every(Boolean) && coversDomain(m.Tside, tCols, j.left, lTCols)) {
+              const tToL = new Map(m.outT.map(x => [x.srcCol, mToL.get(x.outCol).lCol]));
+              const subRange = subst(m.on, tToL);
+              const hitCol = P.newCol('_hit', 'int', { nn: true });
+              const rWithHit = P.projectAs(m.Rside, [
+                ...m.Rside.cols.map(c => ({ col: c, expr: P.ref(c) })),
+                { col: hitCol, expr: { k: 'lit', v: 1, t: 'int', nn: true } },
+              ]);
+              const rEqs = m.outR.map(x => {
+                const { lCol, op } = mToL.get(x.outCol);
+                return (op === 'eq' ? P.eq : P.key)(P.ref(lCol), P.ref(x.srcCol));
+              });
+              const lj = P.join('left', j.left, rWithHit, P.and(rEqs));
+              const matched = P.and([P.notNull(P.ref(hitCol)), subRange]);
+              const filtered = P.select(lj, P.not(P.coalesce(matched, P.FALSE)));
+              const outItems = proj.items.map(i => (i === rowsItem
+                ? { col: rowsCol, expr: { k: 'lit', v: 0, t: 'int', nn: true } }
+                : i));
+              return P.projectAs(filtered, outItems);
+            }
+          }
+        }
+      }
+    }
+
+    return r;
+  };
+  for (const d of root.defs ?? []) d.rel = R(d.rel);
+  return { ...root, src: R(root.src) };
+}
+
+// --- 5. Relational algebra cleanup (PK distinct, stacked GROUP BY, FD join keys, dead 1-side LEFT JOIN) ---
+
+// Extract dimension lookups available on a relation `r`:
+// Map<table, Array<{ keyCol, viaLeftJoin, attrs: Map<lineage, col> }>>
+function dimLookups(r, model, out = new Map()) {
+  if (!r || !model) return out;
+  const add = (table, entry) => {
+    const list = out.get(table) ?? [];
+    list.push(entry);
+    out.set(table, list);
+  };
+  if (r.k === 'scan') {
+    const pk = r.cols.find(c => c.lineage && isOneSideKey(c.lineage, model));
+    if (pk) {
+      const attrs = new Map();
+      for (const c of r.cols) if (c.lineage && c !== pk) attrs.set(c.lineage, c);
+      add(r.table, { keyCol: pk, viaLeftJoin: false, attrs });
+    }
+    return out;
+  }
+  if (r.k === 'distinct') return dimLookups(r.src, model, out);
+  if (r.k === 'project') {
+    const inner = dimLookups(r.src, model);
+    const colMap = new Map();
+    for (const it of r.items) if (it.expr.k === 'ref') colMap.set(it.expr.col, it.col);
+    for (const [tb, list] of inner) {
+      for (const e of list) {
+        const nk = colMap.get(e.keyCol);
+        if (!nk) continue;
+        const attrs = new Map();
+        for (const [lin, c] of e.attrs) if (colMap.has(c)) attrs.set(lin, colMap.get(c));
+        if (attrs.size) add(tb, { keyCol: nk, viaLeftJoin: e.viaLeftJoin, attrs });
+      }
+    }
+    return out;
+  }
+  if (r.k === 'join') {
+    dimLookups(r.left, model, out);
+    if (r.kind === 'left' && r.right.k === 'scan' && r.on?.k === 'pop' && r.on.op === 'eq') {
+      const [a, b] = r.on.a;
+      const rightSet = new Set(r.right.cols);
+      if (a.k === 'ref' && b.k === 'ref') {
+        const dimRef = rightSet.has(a.col) ? a : rightSet.has(b.col) ? b : null;
+        const fkRef = dimRef === a ? b : a;
+        if (dimRef && !rightSet.has(fkRef.col) && isOneSideKey(dimRef.col.lineage, model)) {
+          const attrs = new Map();
+          for (const c of r.right.cols) if (c.lineage && c !== dimRef.col) attrs.set(c.lineage, c);
+          if (attrs.size) add(r.right.table, { keyCol: fkRef.col, viaLeftJoin: true, attrs });
+        }
+      }
+    } else if (r.kind === 'inner') {
+      dimLookups(r.right, model, out);
+    }
+  }
+  return out;
+}
+
+function simplifyRelAlgebra(root, model) {
+  if (!model) return root;
+  const walkScalar = x => {
+    if (!x || typeof x !== 'object') return x;
+    if (x.k === 'exists') return { ...x, rel: R(x.rel) };
+    if (x.k === 'case') return { ...x, w: x.w.map(([c, v]) => [walkScalar(c), walkScalar(v)]), e: walkScalar(x.e) };
+    if (Array.isArray(x.a)) return { ...x, a: x.a.map(walkScalar) };
+    return x;
+  };
+  const R = r => {
+    r = mapKids(r, R);
+    r = mapScalars(r, walkScalar);
+
+    // 5a. Drop DISTINCT directly over a table scan (or ref-only projection of a scan) containing a unique/PK col.
+    if (r.k === 'distinct') {
+      if (r.src.k === 'scan' && r.src.cols.some(c => c.lineage && isOneSideKey(c.lineage, model))) return r.src;
+      if (r.src.k === 'project' && r.src.src.k === 'scan'
+        && r.src.items.every(i => i.expr.k === 'ref')
+        && r.src.items.some(i => i.expr.col.lineage && isOneSideKey(i.expr.col.lineage, model))) return r.src;
+    }
+
+    // 5b. Collapse stacked identical-key GROUP BY: γ_{K; SUM/MIN/MAX(a)}(γ_{K; a}(R)) -> π(γ_{K; a}(R)).
+    if (r.k === 'aggregate' && r.keys.length && r.keys.every(k => k.expr.k === 'ref')) {
+      let cur = r.src;
+      const resolve = c => {
+        let x = c;
+        for (const m of maps) x = m.get(x) ?? x;
+        return x;
+      };
+      const maps = [];
+      while (cur.k === 'project' && cur.items.every(i => i.expr.k === 'ref')) {
+        maps.push(new Map(cur.items.map(i => [i.col, i.expr.col])));
+        cur = cur.src;
+      }
+      let innerKeySet = null, innerAggCols = null;
+      if (cur.k === 'aggregate' && cur.keys.length === r.keys.length) {
+        innerKeySet = new Set(cur.keys.map(k => k.col));
+        innerAggCols = new Set(cur.aggs.map(a => a.col));
+      } else if (cur.k === 'shared' && cur.def.rel.k === 'aggregate' && cur.def.rel.keys.length === r.keys.length) {
+        const defAgg = cur.def.rel;
+        const dKeys = new Set(defAgg.keys.map(k => k.col));
+        const dAggs = new Set(defAgg.aggs.map(a => a.col));
+        innerKeySet = new Set();
+        innerAggCols = new Set();
+        cur.cols.forEach((c, i) => {
+          if (dKeys.has(cur.picks[i])) innerKeySet.add(c);
+          if (dAggs.has(cur.picks[i])) innerAggCols.add(c);
+        });
+      }
+      if (innerKeySet && innerKeySet.size === r.keys.length) {
+        const mappedKeys = r.keys.map(k => resolve(k.expr.col));
+        const sameKeys = mappedKeys.every(c => innerKeySet.has(c)) && new Set(mappedKeys).size === r.keys.length;
+        const passAggs = r.aggs.every(a => (a.fn === 'sum' || a.fn === 'min' || a.fn === 'max')
+          && !hasExtraExpr(a) && a.arg?.k === 'ref' && innerAggCols.has(resolve(a.arg.col)));
+        if (sameKeys && passAggs) {
+          const items = [
+            ...r.keys.map((k, i) => ({ col: k.col, expr: P.ref(mappedKeys[i]) })),
+            ...r.aggs.map(a => ({ col: a.col, expr: P.ref(resolve(a.arg.col)) })),
+          ];
+          return P.projectAs(cur, items);
+        }
+      }
+    }
+
+    // 5c. Prune functionally-dependent redundant join conjuncts (e.g. L.CustomerKey = R.CustomerKey
+    // AND L.Continent ≡ R.Continent -> L.CustomerKey = R.CustomerKey).
+    if (r.k === 'join' && (r.kind === 'left' || r.kind === 'inner') && r.on) {
+      const cs = conjuncts(r.on);
+      if (cs.length >= 2) {
+        const Lset = new Set(r.left.cols), Rset = new Set(r.right.cols);
+        const eqPairs = new Map(); // lCol -> Map<rCol, op>
+        const addEq = (lc, rc, op) => {
+          let m = eqPairs.get(lc);
+          if (!m) { m = new Map(); eqPairs.set(lc, m); }
+          if (op === 'eq' || !m.has(rc)) m.set(rc, op);
+        };
+        for (const c of cs) {
+          if (c.k === 'pop' && (c.op === 'eq' || c.op === 'key') && c.a[0]?.k === 'ref' && c.a[1]?.k === 'ref') {
+            const [a, b] = c.a;
+            if (Lset.has(a.col) && Rset.has(b.col)) addEq(a.col, b.col, c.op);
+            else if (Rset.has(a.col) && Lset.has(b.col)) addEq(b.col, a.col, c.op);
+          }
+        }
+        if (eqPairs.size) {
+          const lLook = dimLookups(r.left, model), rLook = dimLookups(r.right, model);
+          const redundant = c => {
+            if (c.k !== 'pop' || c.op !== 'key' || c.a[0]?.k !== 'ref' || c.a[1]?.k !== 'ref') return false;
+            const [a, b] = c.a;
+            const [lc, rc] = Lset.has(a.col) && Rset.has(b.col) ? [a.col, b.col]
+              : Rset.has(a.col) && Lset.has(b.col) ? [b.col, a.col] : [null, null];
+            if (!lc || !lc.lineage || lc.lineage !== rc.lineage) return false;
+            const lList = lLook.get(lc.lineage.table), rList = rLook.get(lc.lineage.table);
+            if (!lList || !rList) return false;
+            for (const le of lList) {
+              if (le.attrs.get(lc.lineage) !== lc) continue;
+              const rm = eqPairs.get(le.keyCol);
+              if (!rm) continue;
+              for (const re of rList) {
+                if (re.attrs.get(rc.lineage) !== rc) continue;
+                const op = rm.get(re.keyCol);
+                if (!op) continue;
+                if (op === 'eq' || le.viaLeftJoin === re.viaLeftJoin) return true;
+              }
+            }
+            return false;
+          };
+          const kept = cs.filter(c => !redundant(c));
+          if (kept.length && kept.length < cs.length) return { ...r, on: P.and(kept) };
+        }
+      }
+    }
+
+    return r;
+  };
+  for (const d of root.defs ?? []) d.rel = R(d.rel);
+  let out = { ...root, src: R(root.src) };
+
+  // 5d. Drop unused row-preserving many-to-one LEFT JOINs to dimension scans (`fk = D.pk`, D unreferenced).
+  const dropDead = (rel, want, defNeeds) => {
+    const union = (...sets) => { const s = new Set(); for (const x of sets) for (const v of x) s.add(v); return s; };
+    const needDef = (d, c) => { let s = defNeeds.get(d); if (!s) { s = new Set(); defNeeds.set(d, s); } s.add(c); };
+    const S = x => {
+      if (!x || typeof x !== 'object') return x;
+      if (x.k === 'exists') return { ...x, rel: N(x.rel, new Set()) };
+      if (x.k === 'case') return { ...x, w: x.w.map(([c, v]) => [S(c), S(v)]), e: S(x.e) };
+      if (Array.isArray(x.a)) return { ...x, a: x.a.map(S) };
+      return x;
+    };
+    const N = (r, w) => {
+      switch (r.k) {
+        case 'select': {
+          const src = N(r.src, union(w, deepRefs(r.pred)));
+          return { ...r, src, pred: S(r.pred), cols: src.cols };
+        }
+        case 'project': {
+          let items = r.items.filter(i => w.has(i.col));
+          if (!items.length && r.items.length) items = [r.items[0]];
+          const src = N(r.src, union(...items.map(i => deepRefs(i.expr))));
+          return { ...r, src, items: items.map(i => ({ ...i, expr: S(i.expr) })), cols: items.map(i => i.col) };
+        }
+        case 'distinct': {
+          const src = N(r.src, new Set(r.src.cols));
+          return { ...r, src, cols: src.cols };
+        }
+        case 'aggregate': {
+          const src = N(r.src, union(...r.keys.map(k => deepRefs(k.expr)), ...r.aggs.map(aggRefs)));
+          return { ...r, src, keys: r.keys.map(k => ({ ...k, expr: S(k.expr) })), aggs: r.aggs.map(a => ({ ...a, arg: a.arg && S(a.arg) })) };
+        }
+        case 'join': {
+          if (r.kind === 'left' && r.right.k === 'scan' && r.on?.k === 'pop' && r.on.op === 'eq'
+            && !r.right.cols.some(c => w.has(c))) {
+            const [a, b] = r.on.a;
+            const rightSet = new Set(r.right.cols);
+            if (a.k === 'ref' && b.k === 'ref') {
+              const dimRef = rightSet.has(a.col) ? a : rightSet.has(b.col) ? b : null;
+              if (dimRef && isOneSideKey(dimRef.col.lineage, model)) return N(r.left, w);
+            }
+          }
+          const on = r.on ? deepRefs(r.on) : new Set();
+          const left = N(r.left, union(w, on)), right = N(r.right, union(w, on));
+          return { ...r, left, right, on: r.on && S(r.on), cols: [...left.cols, ...right.cols] };
+        }
+        case 'apply': {
+          const left = N(r.left, union(w, free(r.right))), right = N(r.right, w);
+          return { ...r, left, right, cols: [...left.cols, ...right.cols] };
+        }
+        case 'union': {
+          const srcs = r.srcs.map((s, k) => N(s, new Set(r.picks[k])));
+          return { ...r, srcs };
+        }
+        case 'window': {
+          const src = N(r.src, union(w, ...r.part.map(p => deepRefs(p)), ...r.fns.flatMap(f => [...(f.a ?? []).map(x => deepRefs(x)), ...f.order.map(o => deepRefs(o.expr))])));
+          return { ...r, src, part: r.part.map(S), fns: r.fns.map(f => ({ ...f, ...(f.a ? { a: f.a.map(S) } : {}), order: f.order.map(o => ({ ...o, expr: S(o.expr) })) })), cols: [...src.cols, ...r.fns.map(f => f.col)] };
+        }
+        case 'shared': {
+          for (const c of r.picks) needDef(r.def, c);
+          return r;
+        }
+        case 'series': return r.src ? { ...r, src: N(r.src, union(deepRefs(r.start), deepRefs(r.end), deepRefs(r.step))) } : r;
+        case 'output': {
+          const src = N(r.src, union(...r.items.map(i => deepRefs(i.expr)), ...r.order.map(o => deepRefs(o.expr))));
+          return { ...r, src, items: r.items.map(i => ({ ...i, expr: S(i.expr) })), order: r.order.map(o => ({ ...o, expr: S(o.expr) })) };
+        }
+      }
+      return r;
+    };
+    return N(rel, want);
+  };
+  const defNeeds = new Map();
+  const top = dropDead(out, new Set(), defNeeds);
+  const defs = out.defs ?? [];
+  for (let i = defs.length - 1; i >= 0; i--) {
+    const d = defs[i];
+    if (defNeeds.has(d)) d.rel = dropDead(d.rel, defNeeds.get(d), defNeeds);
+  }
+  const cleaned = { ...top, defs };
+  // Re-run collapse/prune once after dead 1-side LEFT JOIN removal exposes stacked GROUP BYs (20, 47).
+  for (const d of cleaned.defs ?? []) d.rel = R(d.rel);
+  return { ...cleaned, src: R(cleaned.src) };
+}
+
+// Check if relation `r` is provably unique on key columns `keyCols` (e.g. aggregate grouped by keyCols,
+// distinct on keyCols, or select/ref-only project over one).
+function uniqueOnCols(r, keyCols) {
+  let cur = r, cols = keyCols;
+  for (;;) {
+    if (cur.k === 'select') { cur = cur.src; continue; }
+    if (cur.k === 'project' && cur.items.every(i => i.expr.k === 'ref')) {
+      const m = new Map(cur.items.map(i => [i.col, i.expr.col]));
+      if (!cols.every(c => m.has(c))) return false;
+      cols = cols.map(c => m.get(c));
+      cur = cur.src;
+      continue;
+    }
+    if (cur.k === 'shared') {
+      const m = new Map(cur.cols.map((c, i) => [c, cur.picks[i]]));
+      if (!cols.every(c => m.has(c))) return false;
+      cols = cols.map(c => m.get(c));
+      cur = cur.def.rel;
+      continue;
+    }
+    if (cur.k === 'aggregate') {
+      const kSet = new Set(cols);
+      return cur.keys.length > 0 && cur.keys.every(k => kSet.has(k.col));
+    }
+    if (cur.k === 'distinct') {
+      const kSet = new Set(cols);
+      return cur.cols.every(c => kSet.has(c));
+    }
+    return false;
+  }
+}
+
+// --- 5e. Collapse self-window join/apply: `L ⟕_{K} γ_{K; MAX(w)}(window(L'))` or `L ×ᴬ γ MAX(w)(σ_{K} window(L'))` -> `window(L)` (37, 38) ---
+function collapseSelfWindow(root) {
+  const walkScalar = x => {
+    if (!x || typeof x !== 'object') return x;
+    if (x.k === 'exists') return { ...x, rel: R(x.rel) };
+    if (x.k === 'case') return { ...x, w: x.w.map(([c, v]) => [walkScalar(c), walkScalar(v)]), e: walkScalar(x.e) };
+    if (Array.isArray(x.a)) return { ...x, a: x.a.map(walkScalar) };
+    return x;
+  };
+  // Unwrap `γ_{K; MAX(w)}(π?(window(src)))` (unnested) or `γ_{MAX(w)}(σ_{K≡outer}(π?(window(src))))` (correlated).
+  const unwrapWindow = node => {
+    let cur = node, colMap = new Map(node.cols.map(c => [c, c]));
+    while (cur.k === 'project' && cur.items.every(i => i.expr.k === 'ref')) {
+      const m = new Map(cur.items.map(i => [i.col, i.expr.col]));
+      for (const [k, v] of colMap) if (m.has(v)) colMap.set(k, m.get(v));
+      cur = cur.src;
+    }
+    return cur.k === 'window' ? { win: cur, colMap } : null;
+  };
+  const inlineWindow = (L, win, wFn, lKeyCols, winKeyCols, outCol) => {
+    if (!uniqueOnCols(L, lKeyCols)) return null;
+    const cL = canon(L, true), cW = canon(win.src, true);
+    if (cL.key !== cW.key) return null;
+    const wToL = new Map(cW.cols.map((c, i) => [c, cL.cols[i]]));
+    // Verify each equated window key maps back to the exact matching column of L.
+    for (let i = 0; i < lKeyCols.length; i++) {
+      if (wToL.get(winKeyCols[i]) !== lKeyCols[i]) return null;
+    }
+    const newFn = {
+      ...wFn,
+      col: outCol,
+      ...(wFn.a ? { a: wFn.a.map(x => subst(x, wToL)) } : {}),
+      order: wFn.order.map(o => ({ ...o, expr: subst(o.expr, wToL) })),
+    };
+    return {
+      k: 'window',
+      src: L,
+      part: win.part.map(p => subst(p, wToL)),
+      fns: [newFn],
+      cols: [...L.cols, outCol],
+    };
+  };
+
+  const R = r => {
+    r = mapKids(r, R);
+    r = mapScalars(r, walkScalar);
+
+    // Correlated form (DuckDB): `L ×ᴬ γ_{MAX(w) → out} (σ_{winKeys ≡ lKeys} (π?(window(L'))))`
+    // (Also handles after liftEqui: `L ×ᴬ γ_{MAX(ic) → out} (σ_{gKeys ≡ lKeys} (γ_{gKeys; MAX(w) → ic} (window(L'))))`)
+    if (r.k === 'apply' && r.right.k === 'aggregate' && !r.right.keys.length && r.right.aggs.length === 1
+      && r.right.aggs[0].fn === 'max' && r.right.aggs[0].arg?.k === 'ref' && r.right.src.k === 'select') {
+      const outCol = r.right.aggs[0].col;
+      const sel = r.right.src;
+      let winNode = sel.src, wRef = r.right.aggs[0].arg.col, eqKeyMap = null;
+      if (winNode.k === 'aggregate' && winNode.aggs.length === 1 && winNode.aggs[0].fn === 'max'
+        && winNode.aggs[0].col === wRef && winNode.aggs[0].arg?.k === 'ref'
+        && winNode.keys.every(k => k.expr.k === 'ref')) {
+        eqKeyMap = new Map(winNode.keys.map(k => [k.col, k.expr.col]));
+        wRef = winNode.aggs[0].arg.col;
+        winNode = winNode.src;
+      }
+      const uw = unwrapWindow(winNode);
+      if (uw) {
+        const wCol = uw.colMap.get(wRef);
+        const wFn = uw.win.fns.find(f => f.col === wCol);
+        if (wFn) {
+          const lSet = new Set(r.left.cols), cs = conjuncts(sel.pred);
+          const lKeys = [], wKeys = [];
+          let ok = cs.length > 0;
+          for (const c of cs) {
+            if (c.k !== 'pop' || c.op !== 'key' || c.a[0]?.k !== 'ref' || c.a[1]?.k !== 'ref') { ok = false; break; }
+            const [a, b] = c.a;
+            const [lc, wc] = lSet.has(a.col) ? [a.col, b.col] : lSet.has(b.col) ? [b.col, a.col] : [null, null];
+            if (!lc) { ok = false; break; }
+            const rawWc = eqKeyMap ? eqKeyMap.get(wc) : wc;
+            const mappedWc = uw.colMap.get(rawWc);
+            if (!mappedWc || !uw.win.src.cols.includes(mappedWc)) { ok = false; break; }
+            lKeys.push(lc);
+            wKeys.push(mappedWc);
+          }
+          if (ok) {
+            const fused = inlineWindow(r.left, uw.win, wFn, lKeys, wKeys, outCol);
+            if (fused) return fused;
+          }
+        }
+      }
+    }
+
+    // Unnested form (T-SQL, Polars, DataFusion): `L ⟕_{lKeys ≡ aggKeys} γ_{aggKeys; MAX(w) → out} (π?(window(L')))`
+    if (r.k === 'join' && r.kind === 'left' && r.on && r.right.k === 'aggregate' && r.right.keys.length
+      && r.right.aggs.length === 1 && r.right.aggs[0].fn === 'max' && r.right.aggs[0].arg?.k === 'ref'
+      && r.right.keys.every(k => k.expr.k === 'ref')) {
+      const agg = r.right;
+      const uw = unwrapWindow(agg.src);
+      if (uw) {
+        const wCol = uw.colMap.get(agg.aggs[0].arg.col);
+        const wFn = uw.win.fns.find(f => f.col === wCol);
+        if (wFn) {
+          const lSet = new Set(r.left.cols), keyToSrc = new Map(agg.keys.map(k => [k.col, k.expr.col]));
+          const cs = conjuncts(r.on);
+          const lKeys = [], wKeys = [], aggKeyToL = new Map();
+          let ok = cs.length === agg.keys.length;
+          for (const c of cs) {
+            if (!ok || c.k !== 'pop' || c.op !== 'key' || c.a[0]?.k !== 'ref' || c.a[1]?.k !== 'ref') { ok = false; break; }
+            const [a, b] = c.a;
+            const [lc, ak] = lSet.has(a.col) && keyToSrc.has(b.col) ? [a.col, b.col]
+              : lSet.has(b.col) && keyToSrc.has(a.col) ? [b.col, a.col] : [null, null];
+            if (!lc) { ok = false; break; }
+            const mappedWc = uw.colMap.get(keyToSrc.get(ak));
+            if (!mappedWc || !uw.win.src.cols.includes(mappedWc)) { ok = false; break; }
+            lKeys.push(lc);
+            wKeys.push(mappedWc);
+            aggKeyToL.set(ak, lc);
+          }
+          if (ok && aggKeyToL.size === agg.keys.length) {
+            const outCol = agg.aggs[0].col;
+            const fused = inlineWindow(r.left, uw.win, wFn, lKeys, wKeys, outCol);
+            if (fused) {
+              // Expose all original join columns (`r.left.cols` + `agg.keys` aliased to `lKeys` + `outCol`).
+              return P.projectAs(fused, [
+                ...r.left.cols.map(c => ({ col: c, expr: P.ref(c) })),
+                ...agg.keys.map(k => ({ col: k.col, expr: P.ref(aggKeyToL.get(k.col)) })),
+                { col: outCol, expr: P.ref(outCol) },
+              ]);
+            }
+          }
+        }
+      }
+    }
+
     return r;
   };
   for (const d of root.defs ?? []) d.rel = R(d.rel);
@@ -1170,5 +2051,13 @@ export function rollup(root, options = {}) {
   r = mergeDistinctAndMinMax(r, model);
   r = coalesceFilteredDistincts(r, model);
   r = rollupFromFiner(r, model);
+  r = splitInequalityDcount(r);
+  // Prune dead project items first (without dropping FD join keys yet), then simplify range joins,
+  // then run full relational cleanup (FD join-key pruning + dead 1-side LEFT JOIN removal).
+  r = simplifyFunctionalRangeJoin(r, model);
+  r = simplifyRelAlgebra(r, model);
+  r = simplifyFunctionalRangeJoin(r, model);
+  r = simplifyRelAlgebra(r, model);
+  r = collapseSelfWindow(r);
   return r;
 }

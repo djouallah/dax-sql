@@ -240,6 +240,35 @@ export class Lowerer {
         return this.fromRel(this.shared(x, () => this.exact(this.table(x.src, new Map()).render())), x.cols);
       case 'paths': return this.fromRel(this.paths(x), x.cols);
       case 'sc': return this.summarizeColumns(x, scope);
+      case 'densify': {
+        const r = this.exact(this.table(x.src, scope).render());
+        const key = `densify|${this.defs.size}|${r.cols.map(c => c.id).join(',')}`;
+        const axisRels = x.axes.map(idxs => {
+          const s = this.shared(key, () => r);
+          return P.distinct(P.project(s, idxs.map(i => ({ name: r.cols[i].name, expr: P.ref(s.cols[i]), lineage: r.cols[i].lineage, t: r.cols[i].t }))));
+        });
+        const crossed = axisRels.reduce((a, b) => P.join('cross', a, b));
+        const rightBase = this.shared(key, () => r);
+        const present = P.newCol('_present', 'int', { nn: true });
+        const right = P.projectAs(rightBase, [
+          ...rightBase.cols.map(c => ({ col: c, expr: P.ref(c) })),
+          { col: present, expr: { k: 'lit', v: 1, t: 'int', nn: true } },
+        ]);
+        const flatAxes = x.axes.flat();
+        const on = P.and(flatAxes.map((ci, k) => P.same(P.ref(crossed.cols[k]), P.ref(right.cols[ci]))));
+        const j = P.join('left', crossed, right, on);
+        const axisPos = new Map(flatAxes.map((ci, k) => [ci, k]));
+        const isNull = P.isNull(P.ref(present));
+        const items = x.cols.slice(0, -1).map((col, i) => {
+          if (axisPos.has(i)) {
+            const ck = P.ref(crossed.cols[axisPos.get(i)]), rk = P.ref(right.cols[i]);
+            return { name: col.name, lineage: col.lineage, t: col.t, expr: when([[isNull, ck]], rk, col.t) };
+          }
+          return { name: col.name, lineage: col.lineage, t: col.t, expr: P.ref(right.cols[i]) };
+        });
+        items.push({ name: x.cols.at(-1).name, lineage: null, t: 'bool', expr: isNull });
+        return this.fromRel(P.project(j, items), x.cols);
+      }
       case 'window': return this.windowRows(x, scope);
       case 'prefix': {
         const b = this.wrap(this.table(x.src, scope));
@@ -936,8 +965,9 @@ export class Lowerer {
 
   // --- window functions -------------------------------------------------------------------
 
-  // The relation's rows with their number in the partition (ties broken by every column), its
-  // size, and their rank: { rel, own (the relation's columns), parts, rn, n, rank, drank }.
+  // The relation's rows with their number in the partition (ties broken by every column not
+  // already covered when parts ∪ order does not already uniquely determine a row), its size,
+  // and their rank: { rel, own (the relation's columns), parts, rn, n, rank, drank }.
   numbered(x, scope, run = null) {
     const b = this.wrap(this.table(x.rel, scope));
     const s2 = withRow(scope, x.row, b.res);
@@ -949,14 +979,23 @@ export class Lowerer {
     const own = r.list.slice(0, n).map(o => o.expr);
     const parts = r.list.slice(n + os.length).map(o => o.expr);
     const order = x.order.map((o, i) => ({ expr: r.list[n + i].expr, desc: o.desc, blanks: o.blanks, t: o.t, mode: 'term' }));
-    const ties = own.map(e => ({ expr: e, mode: 'plain' }));
+    const covered = new Set();
+    const markCovered = e => {
+      if (e?.k === 'col' && e.row === x.row && typeof e.ref === 'number') covered.add(e.ref);
+    };
+    x.parts.forEach(markCovered);
+    x.order.forEach(o => markCovered(o.expr));
+    const uniq = uniqueColsOf(x.rel);
+    const alreadyUnique = uniq && uniq.length > 0 && uniq.every(i => covered.has(i));
+    const ties = alreadyUnique ? [] : own.filter((_, i) => !covered.has(i)).map(e => ({ expr: e, mode: 'plain' }));
+    const fullOrder = [...order, ...ties];
     const w = P.window(r.rel, parts, [
-      { name: 'rn', fn: 'row_number', order: [...order, ...ties] },
+      { name: 'rn', fn: 'row_number', order: fullOrder },
       { name: 'n', fn: 'count', order: [] },
       { name: 'rank', fn: 'rank', order: order.length ? order : ties },
       { name: 'drank', fn: 'dense_rank', order: order.length ? order : ties },
-      // (run: the index of a column summed from the first row to each, in the numbering's order.)
-      ...(run == null ? [] : [{ name: 'run', fn: 'sum', t: run.t, a: [own[run.i]], order: [...order, ...ties] }]),
+      // (run: the index of a column summed over the running/moving frame, in the numbering's order.)
+      ...(run == null ? [] : [{ name: 'run', fn: 'sum', t: run.t, a: [own[run.i]], order: fullOrder, ...(run.frame ? { frame: run.frame } : {}) }]),
     ]);
     const [rn, cnt, rank, drank, sum] = w.fns.map(f => P.ref(f.col));
     return { rel: w, own, parts, rn, n: cnt, rank, drank, run: sum };
@@ -977,11 +1016,15 @@ export class Lowerer {
   // INDEX, OFFSET, WINDOW: the rows at the position, the offset or within the window, in the
   // current row's partition.
   windowRows(x, scope) {
-    // A running sum at the current row (functions/aggregate.js windowRun): its row, the sum beside it.
+    // A running/moving sum or offset at the current row (functions/aggregate.js windowRun): its row, the sum beside it.
     if (x.fn === 'running') {
-      const r = this.numbered(x, scope, { i: x.runArg, t: x.cols.at(-1).t });
+      const r = this.numbered(x, scope, { i: x.runArg, t: x.cols.at(-1).t, frame: x.frame });
       const b = new Block(this, r.rel, x.cols);
-      for (const m of x.match) b.where.push(P.same(r.own[m.i], this.scalar(m.val, scope, b)));
+      const uniq = uniqueColsOf(x.rel);
+      const matchSet = new Set(x.match.map(m => m.i));
+      const useUniq = uniq && uniq.length > 0 && uniq.every(i => matchSet.has(i));
+      const matches = useUniq ? x.match.filter(m => uniq.includes(m.i)) : x.match;
+      for (const m of matches) b.where.push(P.same(r.own[m.i], this.scalar(m.val, scope, b)));
       b.setOut(x.cols, [...r.own, r.run]);
       b.open = false;
       return b;
@@ -1245,11 +1288,9 @@ export class Lowerer {
       }
       case 'op': return { ...x, shared: false, a: x.a.map(v => this.scalar(v, scope, blk)) };
       case 'fn': {
-        // A value written twice and compared (RANKX's): its sums are added exactly.
-        if (x.name === 'same') {
-          this.exactSums++;
-          try { return this.scalar(x.a[0], scope, blk); } finally { this.exactSums--; }
-        }
+        // passes/exact.js marks compared and ranked floating-point sums as exact after sharing
+        // and belowJoins so identical measures (e.g. RANKX + outer SUMMARIZECOLUMNS) share one scan.
+        if (x.name === 'same') return this.scalar(x.a[0], scope, blk);
         return { ...x, shared: false, a: x.a.map(v => this.scalar(v, scope, blk)) };
       }
       case 'case': {
@@ -2016,8 +2057,7 @@ class Fusion {
     const b = g.block;
     const ok = b.from?.k === 'scan' && !b.applies.length && !b.late.length && !b.distinct && !b.qualify && !g.outer.length
       && b.joins.every(j => !free(j.rel).size) && g.keyExprs.every(e => e.k === 'ref')
-      && g.aggs.every(a => OVER.has(a.fn) && !a.extra?.exact && !a.extra?.k && !a.extra?.delim && !a.extra?.order?.length
-        && a.conds.length === b.where.length && a.conds.every(c => b.where.includes(c)));
+      && g.aggs.every(a => OVER.has(a.fn) && !a.extra?.exact && !a.extra?.k && !a.extra?.delim && !a.extra?.order?.length);
     if (!ok) return (g.rolledAs = null);
     const names = new Map();
     names.deep = true;
@@ -2032,11 +2072,16 @@ class Fusion {
     }
     const T = e => text(e, names);
     if (g.keyExprs.some(e => !names.has(e.col))) return (g.rolledAs = null);
+    const common = b.where.filter(c => g.aggs.every(a => a.conds.includes(c)));
+    const commonSet = new Set(common);
     return (g.rolledAs = {
       table: g.sig.split('|').slice(0, 2).join('|'),
-      conds: b.where.map(T).sort().join(' AND '),
+      conds: common.map(T).sort().join(' AND '),
       keys: g.keyExprs.map(T),
-      aggs: g.aggs.map(a => `${a.fn}|${a.arg ? T(a.arg) : ''}|${JSON.stringify(a.extra ?? {})}`),
+      aggs: g.aggs.map(a => {
+        const ownC = a.conds.filter(c => !commonSet.has(c)).map(T).sort().join(' AND ');
+        return `${a.fn}|${a.arg ? T(a.arg) : ''}|${JSON.stringify(a.extra ?? {})}|${ownC}`;
+      }),
     });
   }
 
@@ -2288,18 +2333,21 @@ class Fusion {
     try {
       conds = lw.isolated(() => [...lw.conds(S.table, new Ctx(rest, S.ctx.mods), res, new Map()), ...lw.securityConds(S.table, res, new Map())]);
     } catch (err) { if (err.code === 'SEMANTIC') return undo(); throw err; }
-    if (b.applies.length > applies || conds.some(c => (h.keys.length ? existsOf(c).some(r => free(r).size > 0) : scalarReads(c).query))) return undo();
+    const made = new Set([...b.from.cols, ...[...b.joins, ...b.applies, ...b.late].flatMap(j => j.rel.cols), ...b.where.flatMap(c => [...scalarReads(c).cols])]);
+    if (b.applies.length > applies || conds.some(c => existsOf(c).some(r => [...free(r)].some(col => !made.has(col))))) return undo();
     // A condition that reads a column the block neither makes nor reads already (a VAR's value
     // made in the aggregate's own block, computed once and shared, aac's [Capacity factor]
     // beside [Capture price]): not this block's to test.
-    const made = new Set([...b.from.cols, ...[...b.joins, ...b.applies, ...b.late].flatMap(j => j.rel.cols), ...b.where.flatMap(c => [...scalarReads(c).cols])]);
     if (conds.some(c => [...scalarReads(c).cols].some(x => !made.has(x)))) return undo();
     const ids = canon(b.body(), true).ids; ids.deep = true; const T = c => text(c, ids);
     const theirs = new Map(b.where.map(c => [T(c), c]));
     const out = [...new Map(conds.map(c => [T(c), theirs.get(T(c)) ?? c])).values()];
     const base = new Set(b.from.cols);
     const ownOnly = cs => cs.filter(c => [...scalarReads(c).cols].every(x => base.has(x))).map(T).sort().join(' AND ');
-    if (ownOnly(out) !== ownOnly(b.where)) return undo();
+    // If h already scans the full base table (no base-only WHERE), merging a filtered aggregate
+    // via CASE WHEN loses no row-skipping and eliminates an entire redundant fact scan (e.g. SQLBI 16).
+    const hOwn = ownOnly(b.where);
+    if (hOwn && ownOnly(out) !== hOwn) return undo();
     return out;
   }
 
@@ -2434,6 +2482,11 @@ Fusion.prototype.belowJoins = function belowJoins(g, owns = g.aggs.map(() => [])
         if (known > 0 && est >= 0.25 * factRows) return null;
       }
     }
+  } else if (cols.length > 1) {
+    // Without tableRows hints, pre-aggregating by >= 2 foreign keys (e.g. CustomerKey x ProductKey
+    // or ProductKey x OrderDate) commonly creates millions of near-fact-grain groups before a tiny
+    // final GROUP BY; keep single-FK pre-aggregation (which reliably collapses fact rows).
+    return null;
   }
   // Share identical inner aggregates across fused measures (e.g. filtered and unfiltered SUM(amt))
   // so the inner pre-aggregation matches single-measure groups for CTE sharing.
@@ -3156,6 +3209,28 @@ class Block {
     if (this.distinct) r = P.distinct(r);
     return { rel: r, list: r.cols.map((c, i) => ({ expr: P.ref(c), name: list[i].name, lineage: list[i].lineage })) };
   }
+}
+
+function uniqueColsOf(rel) {
+  if (!rel) return null;
+  switch (rel.k) {
+    case 'shared': case 'filter': case 'topn': return uniqueColsOf(rel.src);
+    case 'distinct': return rel.cols.map((_, i) => i);
+    case 'group': return rel.keys.map((_, i) => i);
+    case 'sc': return rel.levels.length === 1 ? rel.levels[0].active.map(c => rel.keyCols.indexOf(c)).filter(i => i >= 0) : null;
+    case 'project': {
+      const inner = uniqueColsOf(rel.src);
+      if (!inner) return null;
+      const out = [];
+      for (const idx of inner) {
+        const at = rel.items.findIndex(it => it.expr.k === 'col' && it.expr.row === rel.row && it.expr.ref === idx);
+        if (at < 0) return null;
+        out.push(at);
+      }
+      return out;
+    }
+  }
+  return null;
 }
 
 const colOf = (rel, m) => {

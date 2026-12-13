@@ -40,8 +40,8 @@ export class DuckDBDialect extends Dialect {
   // Reserve MATERIALIZED for chained, >=3-use, or multi-read large-fact CTEs (>= 250k rows);
   // leave 2-read small leaf CTEs un-fenced so DuckDB 2.0 can push filters and projections across them.
   materialized = 'MATERIALIZED ';
-  materializeCte(_d, { totalReads, cteReads, readsCte, scansLarge }) {
-    return cteReads >= 2 || (totalReads >= 2 && (readsCte || scansLarge)) || totalReads >= 3;
+  materializeCte(_d, { totalReads, cteReads, readsCte, scansLarge, expensiveLeaf }) {
+    return cteReads >= 2 || (totalReads >= 2 && (readsCte || scansLarge || expensiveLeaf)) || totalReads >= 3;
   }
 
   type(t) { return t === 'double' ? 'DOUBLE' : super.type(t); }

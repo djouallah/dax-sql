@@ -99,8 +99,8 @@ function planSize(root) {
   for (const d of root.defs ?? []) R(d.rel);
   return n;
 }
-const makeCorrelated = (sharePass, rollupPass = rollup) => pipe([['ownRows', ownRows], ['fuseApplies', fuseApplies], ['standard', standard], ['unnestWindows', unnestWindows], ['closed', closed], ['semijoins', semijoins], ['outer', outer], ['prune', prune], ['joins', joins], ['rollup', rollupPass], ['share', sharePass], ['inline', inline], ['renames', renames], ['prune', prune], ['exact', exact]]);
-const makeUnnested = (sharePass, rollupPass = rollup) => pipe([['ownRows', ownRows], ['fuseApplies', fuseApplies], ['standard', standard], ['unnest', unnest], ['joins', joins], ['fuse', fuse], ['outer', outer], ['prune', prune], ['joins', joins], ['rollup', rollupPass], ['share', sharePass], ['inline', inline], ['renames', renames], ['prune', prune], ['exact', exact]]);
+const makeCorrelated = (sharePass, rollupPass = rollup) => pipe([['ownRows', ownRows], ['fuseApplies', fuseApplies], ['standard', standard], ['unnestWindows', unnestWindows], ['closed', closed], ['semijoins', semijoins], ['outer', outer], ['prune', prune], ['joins', joins], ['rollup', rollupPass], ['outer', outer], ['share', sharePass], ['inline', inline], ['renames', renames], ['share', sharePass], ['inline', inline], ['renames', renames], ['prune', prune], ['exact', exact]]);
+const makeUnnested = (sharePass, rollupPass = rollup) => pipe([['ownRows', ownRows], ['fuseApplies', fuseApplies], ['standard', standard], ['unnest', unnest], ['joins', joins], ['fuse', fuse], ['outer', outer], ['prune', prune], ['joins', joins], ['rollup', rollupPass], ['outer', outer], ['share', sharePass], ['inline', inline], ['renames', renames], ['share', sharePass], ['inline', inline], ['renames', renames], ['prune', prune], ['exact', exact]]);
 const correlated = makeCorrelated(share);
 // The correlated plan unnested (passes/unnest.js), for an engine that does not unnest: no apply,
 // no correlated EXISTS; the σ over × it leaves joins, the measures over the same rows one grouping.

@@ -15,6 +15,7 @@
 // What each is for, on the Polars it runs on: conformance/engines/dax-sql-polars/repros.py.
 import { ArrowDialect } from './arrow.js';
 import { generalNumber } from './arrow-format.js';
+import { formatNumber } from './polars-format.js';
 import { POLARS_MATH, polarsMath } from './polars-math.js';
 import { POLARS_STATISTICAL, LIFT_STATISTICAL, polarsStatisticalSQL, liftPolarsStatistical } from './polars-statistical.js';
 import { textKey, textMinMax } from './text-key.js';
@@ -39,6 +40,7 @@ const months = (x, k) => (k === 0 ? x : `(${x} ${k > 0 ? '+' : '-'} INTERVAL '${
 
 export class PolarsDialect extends ArrowDialect {
   name = 'polars';
+  nativeFns = new Set(['unicode', 'exact', 'format_number', 'dax_format_number']);
   // DAX's functions the plan writes from its common operators (functions/statistical.js).
   daxFns = new Set(['GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX', 'FORMAT LOCALE', 'FORMAT 37 DECIMALS', 'NETWORKDAYS', 'RAND', 'RANDBETWEEN', 'GCD', 'LCM', 'HASH', ...POLARS_MATH, ...POLARS_STATISTICAL]);
   // The financial functions of closed forms (duckdb-financial.js, inlined: no LATERAL), their dates
@@ -186,6 +188,7 @@ export class PolarsDialect extends ArrowDialect {
   }
 
   fn(name, a, nodes = []) {
+    if (name === 'format_number' || name === 'dax_format_number') return formatNumber(a[0], JSON.parse(nodes[1].v), nodes[0].t, nodes[2]?.v);
     if (name === 'dax_gcd' || name === 'dax_lcm') return this.gcdLcm(name, a[0], a[1]);
     if (name === 'dax_hash') {
       const s = `CONCAT(${a.map((v, i) => {

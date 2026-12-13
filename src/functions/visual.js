@@ -37,18 +37,23 @@ export function visualTable(c, ast, env) {
   const { axes, densify } = ast.shape;
   for (const n of axes.flatMap(axisCols)) if (!names.some(x => lc(x) === lc(n))) throw semantic(`WITH VISUAL SHAPE: the table has no column [${n}]`);
   let base = name(v('in'));
+  let densifyIr = null;
   if (densify) {
     const flagged = (src, val) => call('ADDCOLUMNS', src, str(densify), bool(val));
-    base = flagged(base, false);
     if (axes.length > 1) {
-      const place = new Set(axes.flatMap(axisCols).map(lc));
-      const crossed = call('CROSSJOIN', ...axes.map(a => call('DISTINCT', columns(name(v('in')), axisCols(a)))));
-      const missing = call('EXCEPT', crossed, columns(name(v('in')), axes.flatMap(axisCols)));
-      const cells = call('SELECTCOLUMNS', missing, ...names.flatMap(n => [str(n), place.has(lc(n)) ? col(n) : call('BLANK')]), str(densify), bool(true));
-      base = call('UNION', base, cells);
+      const axisIdxs = axes.map(a => axisCols(a).map(n => names.findIndex(x => lc(x) === lc(n))));
+      densifyIr = {
+        k: 'densify',
+        src: input,
+        axes: axisIdxs,
+        cols: [...input.cols.map(x => ({ ...x })), { name: densify, lineage: null, t: 'bool' }],
+        base: null,
+      };
+    } else {
+      base = flagged(base, false);
     }
   }
-  const defs = [{ name: v(0), e: base }];
+  const defs = [{ name: v(0), e: densifyIr ? { k: 'ir', ir: densifyIr } : base }];
   ast.columns.forEach((d, i) => defs.push({ name: v(i + 1),
     e: call('ADDCOLUMNS', name(v(i)), str(d.name), { k: 'visual', e: d.e, rel: name(v(i)), axes }) }));
   e = c.withVars(defs, e);

@@ -174,7 +174,7 @@ export class Compiler {
         if (v) return this.isTable(v.ast, v.env);
         return env.queryTables.has(lc(ast.name)) || this.model.hasTable(ast.name);
       }
-      case 'table': case 'visualtable': return true;
+      case 'table': case 'visualtable': case 'ir': return true;
       case 'var': return this.isTable(ast.body, this.withVars(ast.defs, env));
       default: return false;
     }
@@ -749,6 +749,7 @@ export class Compiler {
       }
       case 'var': return this.table(ast.body, this.withVars(ast.defs, env));
       case 'visualtable': return visualTable(this, ast, env);
+      case 'ir': return ast.ir;
       case 'call': {
         const f = TABLE.get(ast.fn);
         if (!f) {

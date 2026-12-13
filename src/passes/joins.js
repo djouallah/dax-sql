@@ -49,6 +49,8 @@ function rangeDistinct(r) {
   };
   collect(top);
   if (leaves.length < 2 || leaves.length > 8) return r;
+  // Already pre-aggregated on one side of the range join: do not re-aggregate the opposite side.
+  if (leaves.some(l => l.k === 'aggregate')) return r;
   const leafOf = new Map();
   leaves.forEach((l, idx) => l.cols.forEach(c => leafOf.set(c, idx)));
   const outSrc = r.cols.map(resolve);

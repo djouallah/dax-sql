@@ -455,7 +455,7 @@ export function freeRows(x) {
     case 'scan': for (const f of x.ctx.filters) addFilter(f, add, bound); break;
     case 'filter': add(x.src); add(x.pred); bound.add(x.row.id); break;
     case 'project': add(x.src); x.items.forEach(i => add(i.expr)); bound.add(x.row.id); break;
-    case 'distinct': case 'shared': add(x.src); break;
+    case 'distinct': case 'shared': case 'densify': add(x.src); break;
     case 'group': add(x.src); x.keys.forEach(i => add(i.expr)); x.items.forEach(i => add(i.expr)); bound.add(x.row.id); break;
     case 'cross': case 'union': case 'intersect': case 'except': x.srcs.forEach(add); break;
     case 'rows': x.rows.forEach(r => r.forEach(add)); break;

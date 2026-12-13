@@ -238,14 +238,33 @@ export class PlanSql {
       walk(rel);
       return large;
     };
+    const cteInfo = rel => {
+      let hasJoin = false, hasAgg = false, expensiveLeaf = false;
+      const seen = new Set();
+      const walk = r => {
+        if (!r || typeof r !== 'object' || seen.has(r)) return;
+        seen.add(r);
+        if (r.k === 'join') hasJoin = true;
+        else if (r.k === 'aggregate' || r.k === 'window') {
+          hasAgg = true;
+          if (r.k === 'aggregate' && r.aggs.some(a => a.fn === 'count_distinct')) expensiveLeaf = true;
+        } else if (r.k === 'distinct' && r.cols.length >= 2) expensiveLeaf = true;
+        if (r.k === 'shared') { walk(r.def.rel); return; }
+        for (const k of [r.src, r.left, r.right, ...(r.srcs ?? [])]) walk(k);
+      };
+      walk(rel);
+      return { hasJoin, heavy: hasJoin || hasAgg || expensiveLeaf, expensiveLeaf, scansLarge: scansLarge(rel) };
+    };
     const mat = d => {
       if (!this.d.materialized) return '';
       if (!this.d.materializeCte) return this.d.materialized;
+      const info = cteInfo(d.rel);
       return this.d.materializeCte(d, {
         totalReads: totalReads.get(d.name) ?? 0,
         cteReads: cteReads.get(d.name) ?? 0,
         readsCte: (d.reads?.length ?? 0) > 0,
-        scansLarge: scansLarge(d.rel),
+        scansLarge: info.scansLarge,
+        expensiveLeaf: info.expensiveLeaf,
       }) ? this.d.materialized : '';
     };
     const ctes = this.ctes.map(d => `${d.name} AS ${mat(d)}(${d.sql})`);
@@ -253,7 +272,7 @@ export class PlanSql {
     // A dialect whose engine writes a definition where it is read, not once (Fabric), may write
     // some as statements before the query's (T-SQL: temporary tables).
     if (ctes.length && this.d.statements) {
-      const out = this.d.statements(this.ctes.map(d => ({ name: d.name, sql: this.d.finish(d.sql), reads: (d.reads ?? []).map(x => x.name), temp: !!d.temp })), this.d.finish(sql), bodyReads.map(x => x.name));
+      const out = this.d.statements(this.ctes.map(d => ({ name: d.name, sql: this.d.finish(d.sql), reads: (d.reads ?? []).map(x => x.name), temp: !!d.temp, ...cteInfo(d.rel) })), this.d.finish(sql), bodyReads.map(x => x.name));
       if (out) return out;
     }
     if (ctes.length) sql = `WITH ${this.recursive ? 'RECURSIVE ' : ''}${ctes.join(',\n')}\n${sql}`;
@@ -535,10 +554,12 @@ export class PlanSql {
           below.push(`${sql} AS ${c}`);
           return c;
         };
+        const rowBoundSql = (n, isStart) => (n == null ? (isStart ? 'UNBOUNDED PRECEDING' : 'UNBOUNDED FOLLOWING') : n === 0 ? 'CURRENT ROW' : n < 0 ? `${-n} PRECEDING` : `${n} FOLLOWING`);
         const part = r.part.length ? `PARTITION BY ${r.part.map(p => key(this.scalar(p, EMPTY))).join(', ')}` : '';
         const fns = r.fns.map(f => {
           const call = f.fn === 'sum' ? `SUM(${this.scalar(f.a[0], EMPTY)})` : { row_number: 'ROW_NUMBER()', rank: 'RANK()', dense_rank: 'DENSE_RANK()', count: 'COUNT(*)' }[f.fn];
-          const over = [part, this.d.windowOrder(f.order.map(o => this.term(o, key(this.scalar(o.expr, EMPTY)))))].filter(Boolean).join(' ');
+          const frameSql = f.frame?.type === 'rows' ? `ROWS BETWEEN ${rowBoundSql(f.frame.start, true)} AND ${rowBoundSql(f.frame.end, false)}` : '';
+          const over = [part, this.d.windowOrder(f.order.map(o => this.term(o, key(this.scalar(o.expr, EMPTY))))), frameSql].filter(Boolean).join(' ');
           return `${call} OVER (${over}) AS ${cn(f.col)}`;
         });
         if (!below.length) return `SELECT *, ${fns.join(', ')} FROM ${read(r.src)}`;

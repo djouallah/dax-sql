@@ -45,6 +45,52 @@ export function unnestWindows(root) {
     walk(r);
     return out;
   };
+  // Detect a 2-level nested correlated apply where an outer aggregate applies an inner 0-key
+  // equi-correlated aggregate reading both the outer apply's left and the inner apply's left
+  // (e.g. SUMMARIZECOLUMNS(Continent, COUNTROWS(FILTER(VALUES(CustomerKey), [Orders] = 1)))).
+  // DuckDB fails to flatten 2-level correlated LATERAL + scalar subqueries cleanly (SQLBI 23: 9.8x).
+  const nestedCorrelatedAgg = (rel, outerFree) => {
+    let top = rel;
+    while (top.k === 'project') top = top.src;
+    if (top.k !== 'aggregate' || top.keys.length) return false;
+    let found = false;
+    const walk = n => {
+      if (found || !n || n.k === 'shared') return;
+      if (n.k === 'apply') {
+        let ir = n.right;
+        while (ir.k === 'project') ir = ir.src;
+        if (ir.k === 'aggregate' && !ir.keys.length && ir.src.k === 'select') {
+          const ifr = free(ir);
+          const readsOuter = [...ifr].some(c => outerFree.has(c));
+          const readsInner = n.left.cols.some(c => ifr.has(c));
+          const cs = conjuncts(ir.src.pred);
+          const hasEqui = cs.length > 0 && cs.every(c => c.k === 'pop' && (c.op === 'eq' || c.op === 'key'));
+          if (readsOuter && readsInner && hasEqui && !existsIn(ir).length) { found = true; return; }
+        }
+      }
+      kids(n).forEach(walk);
+    };
+    walk(top.src);
+    return found;
+  };
+  // Also unnest a 0-key aggregate over an inequality filter that attaches an outer-only apply
+  // (e.g. OpenOrders: MAX(Date) per month attached inside a 10M-row sales scan -> SQLBI 06).
+  const ineqWithOuterApply = (rel, outerFree) => {
+    let top = rel;
+    while (top.k === 'project') top = top.src;
+    if (top.k !== 'aggregate' || top.keys.length || top.src.k !== 'select') return false;
+    if (top.src.src.k !== 'apply' || top.src.src.left.k !== 'scan') return false;
+    const innerR = top.src.src.right;
+    const ifr = free(innerR);
+    if (!ifr.size || ![...ifr].every(c => outerFree.has(c))) return false;
+    const hasIneq = x => {
+      if (!x || typeof x !== 'object') return false;
+      if (x.k === 'pop' && (x.op === 'lt' || x.op === 'le' || x.op === 'gt' || x.op === 'ge')) return true;
+      if (x.k === 'case') return x.w.some(([c, v]) => hasIneq(c) || hasIneq(v)) || hasIneq(x.e);
+      return Array.isArray(x.a) && x.a.some(hasIneq);
+    };
+    return hasIneq(top.src.pred);
+  };
   const narrow = r => {
     let found = false;
     const walk = y => {
@@ -52,7 +98,9 @@ export function unnestWindows(root) {
       if (y.k === 'apply') {
         const fr = free(y.right);
         if (fr.size && (windows(y.right).some(w => { const fw = free(w); return fw.size && [...fr].some(c => !fw.has(c)); })
-          || existsIn(y.right).some(e => { const fe = free(e); return [...fe].some(c => fr.has(c)) && [...fe].some(c => !fr.has(c)); }))) { found = true; return; }
+          || existsIn(y.right).some(e => { const fe = free(e); return [...fe].some(c => fr.has(c)) && [...fe].some(c => !fr.has(c)); })
+          || nestedCorrelatedAgg(y.right, fr)
+          || ineqWithOuterApply(y.right, fr))) { found = true; return; }
       }
       kids(y).forEach(walk);
     };

@@ -461,3 +461,162 @@ test('efficiency: closed DISTINCT scan reuse and DISTINCT+MIN merge give 1 scan 
   assert.ok(!joinsCustomerBeforeAgg, `08 joins 10M "sales" to "customer" before GROUP BY CustomerKey:\n${sql08}`);
 });
 
+// ---------------------------------------------------------------------------
+// 5. Pathological SQL elimination tests (pushdown, fan-out, unnest, window frames)
+// ---------------------------------------------------------------------------
+
+test('efficiency: post-rollup outer+pushdown filters "product" before joining "sales" in 46 and deduplicates CTEs in 09', () => {
+  for (const dialect of ['duckdb', 'tsql', 'polars']) {
+    const c = createCompiler(model, { dialect, orphans: () => false });
+    const sql46 = c.compile(queryById('46-').dax).sql;
+    assert.equal(countSalesScans(sql46), 1, `46 [${dialect}] should scan "sales" once`);
+    // Product dimension must be filtered inside an INNER JOIN subquery before hitting "sales".
+    assert.match(sql46, /\bJOIN\s+\(SELECT\s+\*\s+FROM\s+\(SELECT[^()]+FROM\s+"product"[^)]*\)\s+AS\s+\w+\s+WHERE\b/i,
+      `46 [${dialect}] did not push CategoryName filter onto "product" before joining "sales":\n${sql46}`);
+  }
+  const ts = createCompiler(model, { dialect: 'tsql', orphans: () => false });
+  const sql09 = ts.compile(queryById('09-').dax).sql;
+  // Duplicate CategoryName sales CTEs collapse to one, materialized as #temp for multi-read T-SQL.
+  assert.equal((sql09.match(/FROM\s+"product"/g) ?? []).length, 2, `09 [tsql] duplicated CategoryName CTE:\n${sql09}`);
+  assert.match(sql09, /SELECT \* INTO #v\d+_/i, `09 [tsql] should materialize multi-read fact CTE:\n${sql09}`);
+});
+
+test('efficiency: 16 rollup fuses PY Sales into 1 scan across all 4 dialects and skips multi-FK belowJoins without tableRows', () => {
+  const q16 = queryById('16-');
+  for (const dialect of ['duckdb', 'tsql', 'polars', 'datafusion']) {
+    const c = createCompiler(model, { dialect, orphans: () => false });
+    const { sql } = c.compile(q16.dax);
+    assert.equal(countSalesScans(sql), 1, `16 [${dialect}] scans "sales" ${countSalesScans(sql)} times (target 1)`);
+    assert.doesNotMatch(sql, /GROUP\s+BY\s+_c\d+,\s*_c\d+\)\s+AS\s+\w+\s+LEFT\s+JOIN\s+\(SELECT[^()]+FROM\s+"customer"/i,
+      `16 [${dialect}] pre-aggregated by 2 FKs without tableRows:\n${sql}`);
+    if (dialect === 'tsql') assert.match(sql, /SELECT \* INTO #v\d+_/i, `16 [tsql] should materialize rollup base CTE`);
+  }
+});
+
+test('efficiency: 23, 20, and 47 eliminate nested LATERAL, PK DISTINCT, stacked GROUP BY, and redundant FD string join keys', () => {
+  const ts = createCompiler(model, { dialect: 'tsql', orphans: () => false });
+  for (const prefix of ['23-', '20-', '47-']) {
+    const q = queryById(prefix);
+    const dkSql = compiler10M.compile(q.dax).sql;
+    assert.doesNotMatch(dkSql, /\bLATERAL\b/i, `${q.id} [duckdb] still emits nested LATERAL:\n${dkSql}`);
+    assert.doesNotMatch(dkSql, /SELECT\s+DISTINCT\s+\*\s+FROM\s+\(SELECT[^()]*"CustomerKey"/i, `${q.id} [duckdb] runs redundant DISTINCT over PK CustomerKey:\n${dkSql}`);
+    assert.doesNotMatch(dkSql, /GROUP\s+BY\s+_c\d+\)\s+AS\s+\w+\s+GROUP\s+BY\s+_c\d+/i, `${q.id} [duckdb] emits stacked identical GROUP BY:\n${dkSql}`);
+    const tsSql = ts.compile(q.dax).sql;
+    assert.doesNotMatch(tsSql, /ON\s+\(\(_c\d+\s*=\s*_c\d+\)\s+AND\s+\([^)]*DATALENGTH/i,
+      `${q.id} [tsql] still joins 100K rows on redundant FD DATALENGTH string predicate:\n${tsSql}`);
+  }
+});
+
+test('efficiency: 07 and 08 simplify range-EXISTS over unique first_date aggregates into direct 1:1 joins', () => {
+  for (const prefix of ['07-', '08-']) {
+    const q = queryById(prefix);
+    const sql = compiler10M.compile(q.dax).sql;
+    // Must not materialize a UNION ALL {NULL} or self-join V21 range-join map over (first_date × Years).
+    assert.doesNotMatch(sql, /\bUNION\s+ALL\b/i,
+      `${q.id} still materializes UNION ALL {NULL} domain for first_date × Years range join:\n${sql}`);
+    assert.doesNotMatch(sql, /FROM\s+(v\d+)\)\s+AS\s+\w+\s+JOIN\s+\(SELECT[^()]+FROM\s+\1\)/i,
+      `${q.id} still emits redundant self-join over year-start CTE:\n${sql}`);
+  }
+});
+
+test('efficiency & correctness: 06 K1/K2 interval bucketing scans "sales" once on all 4 dialects and matches Power BI on multi-date and NULL OrderKey', async () => {
+  const q06 = queryById('06-');
+  for (const dialect of ['duckdb', 'tsql', 'polars', 'datafusion']) {
+    const c = createCompiler(model, { dialect, orphans: () => false });
+    const { sql } = c.compile(q06.dax);
+    assert.equal(countSalesScans(sql), 1, `06 [${dialect}] scans "sales" ${countSalesScans(sql)} times (target 1)`);
+    if (dialect === 'tsql') assert.match(sql, /SELECT \* INTO #v\d+_/i, `06 [tsql] should materialize multi-read DISTINCT sales CTE`);
+  }
+  // Verify K2 multi-date OrderKey + NULL OrderKey + NULL DeliveryDate edge cases in an isolated DuckDB.
+  const edgeDb = await DuckDBInstance.create(':memory:');
+  const edgeCon = await edgeDb.connect();
+  try {
+    await edgeCon.run(`
+      CREATE TABLE "date" AS
+      SELECT d::DATE AS "Date", year(d)::BIGINT AS "Year", month(d)::BIGINT AS "MonthNumber"
+      FROM generate_series(DATE '2020-01-01', DATE '2020-04-30', INTERVAL 1 DAY) t(d);
+      CREATE TABLE "sales" (
+        "OrderKey" BIGINT, "LineNumber" BIGINT, "OrderDate" DATE, "DeliveryDate" DATE,
+        "CustomerKey" BIGINT, "StoreKey" BIGINT, "ProductKey" BIGINT,
+        "Quantity" BIGINT, "UnitPrice" DOUBLE, "NetPrice" DOUBLE, "UnitCost" DOUBLE,
+        "CurrencyCode" VARCHAR, "ExchangeRate" DOUBLE
+      );
+      INSERT INTO "sales" VALUES
+        (1, 1, DATE '2020-01-15', DATE '2020-02-10', 1, 1, 1, 1, 10, 10, 5, 'USD', 1),
+        (2, 1, DATE '2020-01-20', DATE '2020-02-05', 1, 1, 1, 1, 10, 10, 5, 'USD', 1),
+        (2, 2, DATE '2020-01-20', DATE '2020-03-05', 1, 1, 1, 1, 10, 10, 5, 'USD', 1),
+        (NULL, 1, DATE '2020-01-25', DATE '2020-02-02', 1, 1, 1, 1, 10, 10, 5, 'USD', 1),
+        (3, 1, DATE '2020-03-10', NULL, 1, 1, 1, 1, 10, 10, 5, 'USD', 1);
+    `);
+    const got = (await edgeCon.runAndReadAll(compilerPlain.compile(q06.dax).sql)).getRowObjectsJS().map(plain);
+    assert.deepEqual(got.map(Object.values), [[2020, 1, 3, 3], [2020, 2, null, 1], [2020, 3, 1, null]]);
+  } finally {
+    edgeCon.closeSync?.();
+    edgeDb.closeSync?.();
+  }
+});
+
+test('efficiency & correctness: 35 shares belowJoins across RANKX (1 scan), 37 & 38 emit single-pass ROWS BETWEEN frames with 0 DECIMAL(38,15), and Polars 21 uses native FORMAT', async () => {
+  // 35: RANKX shares belowJoins -> 1 scan of "sales" across all dialects.
+  const q35 = queryById('35-');
+  assert.equal(countSalesScans(compilerPlain.compile(q35.dax).sql), 1, '35 should scan "sales" once');
+  const { rows: got35 } = await runDax(compilerPlain, q35.dax);
+  const want35 = await runSql(`
+    WITH b AS (
+      SELECT p."Brand", SUM(s."Quantity" * s."NetPrice") - SUM(s."Quantity" * s."UnitCost") AS m
+      FROM "sales" s JOIN "product" p USING ("ProductKey") GROUP BY 1
+    )
+    SELECT "Brand", m AS "Margin", RANK() OVER (ORDER BY m DESC)::BIGINT AS "RankSkip",
+      DENSE_RANK() OVER (ORDER BY m DESC)::BIGINT AS "RankDense"
+    FROM b ORDER BY "RankDense", "Brand"
+  `);
+  assert.deepEqual(got35.map(Object.values), want35.map(Object.values));
+
+  // 37 & 38: single-pass ROWS BETWEEN window frames, 0 CTEs, 0 DECIMAL(38,15), exact answers.
+  for (const [prefix, frameRe] of [
+    ['37-', /ROWS BETWEEN 2 PRECEDING AND CURRENT ROW/],
+    ['38-', /ROWS BETWEEN 1 PRECEDING AND 1 PRECEDING/],
+  ]) {
+    const q = queryById(prefix);
+    for (const dialect of ['duckdb', 'tsql', 'polars', 'datafusion']) {
+      const sql = createCompiler(model, { dialect, orphans: () => false }).compile(q.dax).sql;
+      assert.match(sql, frameRe, `${q.id} [${dialect}] did not emit native ROWS BETWEEN frame:\n${sql}`);
+      assert.doesNotMatch(sql, /\bWITH\s+v\d+\s+AS\b/i, `${q.id} [${dialect}] should not need a self-joined CTE:\n${sql}`);
+      assert.doesNotMatch(sql, /DECIMAL\s*\(\s*38\s*,\s*15\s*\)/i, `${q.id} [${dialect}] should not trigger exact DECIMAL(38,15):\n${sql}`);
+    }
+  }
+  const { rows: got37 } = await runDax(compilerPlain, queryById('37-').dax);
+  const want37 = await runSql(`
+    WITH ym AS (SELECT d."YearMonthNumber", SUM(s."Quantity" * s."NetPrice") AS s FROM "sales" s JOIN "date" d ON d."Date" = s."OrderDate" GROUP BY 1)
+    SELECT "YearMonthNumber", s, SUM(s) OVER (ORDER BY "YearMonthNumber" ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) FROM ym ORDER BY 1
+  `);
+  assert.deepEqual(got37.map(Object.values), want37.map(Object.values));
+
+  const { rows: got38 } = await runDax(compilerPlain, queryById('38-').dax);
+  const want38 = await runSql(`
+    WITH cy AS (SELECT p."CategoryName", d."Year", SUM(s."Quantity" * s."NetPrice") AS s FROM "sales" s JOIN "product" p USING ("ProductKey") JOIN "date" d ON d."Date" = s."OrderDate" GROUP BY 1, 2)
+    SELECT "CategoryName", "Year", s, SUM(s) OVER (PARTITION BY "CategoryName" ORDER BY "Year" ROWS BETWEEN 1 PRECEDING AND 1 PRECEDING) FROM cy ORDER BY 1, 2
+  `);
+  assert.deepEqual(got38.map(Object.values), want38.map(Object.values));
+
+  // Polars 21 native FORMAT cuts 63 KB cascading projection bloat by ~3x.
+  const pl21 = createCompiler(model, { dialect: 'polars', orphans: () => false }).compile(queryById('21-').dax).sql;
+  assert.ok(pl21.length < 30000, `21 [polars] SQL too large (${pl21.length} bytes; expected < 30 KB with native FORMAT)`);
+
+  // Guard: starSumProvider must never roll up USERELATIONSHIP (DeliveryDate) from active (OrderDate) sums.
+  const urelDax = `EVALUATE SUMMARIZECOLUMNS('Date'[Year], 'Product'[CategoryName], "Ordered", [Sales Amount], "Delivered", [Sales Delivered], "CatTotal", CALCULATE([Sales Amount], REMOVEFILTERS('Date'))) ORDER BY 'Date'[Year], 'Product'[CategoryName]`;
+  const { rows: gotUrel } = await runDax(compilerPlain, urelDax);
+  const wantUrel = await runSql(`
+    WITH o AS (SELECT d."Year", p."CategoryName", SUM(s."Quantity" * s."NetPrice") AS ord FROM "sales" s JOIN "date" d ON d."Date" = s."OrderDate" JOIN "product" p USING ("ProductKey") GROUP BY 1, 2),
+         del AS (SELECT d."Year", p."CategoryName", SUM(s."Quantity" * s."NetPrice") AS dv FROM "sales" s JOIN "date" d ON d."Date" = s."DeliveryDate" JOIN "product" p USING ("ProductKey") GROUP BY 1, 2),
+         ct AS (SELECT p."CategoryName", SUM(s."Quantity" * s."NetPrice") AS tot FROM "sales" s JOIN "product" p USING ("ProductKey") GROUP BY 1),
+         k AS (SELECT DISTINCT d."Year", p."CategoryName" FROM "date" d CROSS JOIN "product" p)
+    SELECT k."Year", k."CategoryName", o.ord, del.dv, ct.tot
+    FROM k LEFT JOIN o USING ("Year", "CategoryName") LEFT JOIN del USING ("Year", "CategoryName") LEFT JOIN ct USING ("CategoryName")
+    WHERE o.ord IS NOT NULL OR del.dv IS NOT NULL OR ct.tot IS NOT NULL
+    ORDER BY 1, 2
+  `);
+  assert.deepEqual(gotUrel.map(Object.values), wantUrel.map(Object.values));
+});
+
+

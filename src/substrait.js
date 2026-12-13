@@ -430,12 +430,16 @@ export function toSubstrait(plan, options = {}) {
       case 'window': {
         const n = r.src.cols.length, input = R(r.src);
         const part = r.part.map(p => E(p, r.src.cols));
+        const rowBound = b => (b == null ? { unbounded: {} } : b === 0 ? { currentRow: {} } : b < 0 ? { preceding: { offset: String(-b) } } : { following: { offset: String(b) } });
         return { project: { input, expressions: r.fns.map(f => {
           const sorts = f.order.flatMap(o => sort(o, r.src.cols));
           const whole = f.fn === 'count' && !sorts.length;
+          const bounds = f.frame?.type === 'rows'
+            ? { boundsType: 'BOUNDS_TYPE_ROWS', lowerBound: rowBound(f.frame.start), upperBound: rowBound(f.frame.end) }
+            : { boundsType: 'BOUNDS_TYPE_RANGE', lowerBound: { unbounded: {} }, upperBound: whole ? { unbounded: {} } : { currentRow: {} } };
           return { windowFunction: { functionReference: fn(WINDOWS[f.fn]), partitions: part, sorts, ...(f.a?.length ? { arguments: f.a.map(x => ({ value: E(x, r.src.cols) })) } : {}),
             outputType: f.a?.length ? typeOf(f.col.t, false) : typeOf('int', true), phase: 'AGGREGATION_PHASE_INITIAL_TO_RESULT', invocation: 'AGGREGATION_INVOCATION_ALL',
-            boundsType: 'BOUNDS_TYPE_RANGE', lowerBound: { unbounded: {} }, upperBound: whole ? { unbounded: {} } : { currentRow: {} } } };
+            ...bounds } };
         }), common: emitOf(range(0, n + r.fns.length)) } };
       }
       // The right evaluated for each row of the left, reading its row (outer: a row of the left

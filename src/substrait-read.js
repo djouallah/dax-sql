@@ -147,10 +147,12 @@ export function readSubstrait(plan, model, options = {}) {
   const window = (b, src, cs) => {
     const n = src.cols.length;
     const part = (b.expressions[0].windowFunction.partitions ?? []).map(p => ex(p, src.cols));
+    const readBound = b => (b?.unbounded ? null : b?.currentRow ? 0 : b?.preceding ? -Number(b.preceding.offset) : b?.following ? Number(b.following.offset) : null);
     const fns = b.expressions.map((e, i) => {
       const w = e.windowFunction;
       const name = Object.entries(WINDOWS).find(([, [f, nm]]) => { const g = fnOf.get(w.functionReference); return g.family === f && g.name === nm; })[0];
-      return { col: cs[n + i], fn: name, order: sorts(w.sorts ?? [], src.cols), ...(w.arguments?.length ? { a: w.arguments.map(x => ex(x.value, src.cols)), t: cs[n + i].t } : {}) };
+      const frame = w.boundsType === 'BOUNDS_TYPE_ROWS' ? { type: 'rows', start: readBound(w.lowerBound), end: readBound(w.upperBound) } : null;
+      return { col: cs[n + i], fn: name, order: sorts(w.sorts ?? [], src.cols), ...(w.arguments?.length ? { a: w.arguments.map(x => ex(x.value, src.cols)), t: cs[n + i].t } : {}), ...(frame ? { frame } : {}) };
     });
     return { k: 'window', src, part, fns, cols: cs };
   };

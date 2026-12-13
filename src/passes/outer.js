@@ -7,18 +7,32 @@
 //   G: (X ⋈ G) ⋈ Y, each side matched on its own keys (the groups of two tables' columns
 //   crossed, then matched to the measures' grouping: the cross product never made).
 import * as P from '../plan.js';
-import { mapKids } from './decorrelate.js';
+import { mapKids, mapScalars } from './decorrelate.js';
 
 export function outer(root) {
+  const S = x => {
+    if (!x || typeof x !== 'object') return x;
+    if (x.k === 'exists') return { ...x, rel: O(x.rel) };
+    if (x.k === 'case') return { ...x, w: x.w.map(([c, v]) => [S(c), S(v)]), e: S(x.e) };
+    if (Array.isArray(x.a)) return { ...x, a: x.a.map(S) };
+    return x;
+  };
   const O = r => {
-    r = mapKids(r, O);
+    r = mapScalars(mapKids(r, O), S);
+    // Reassociate (A × B) ⟕ C when C's ON only touches A or only touches B, so C joins the small
+    // matching side before the cross join (e.g. (months × sales) ⟕ month_ends -> (months ⟕ month_ends) × sales).
+    if (r.k === 'join' && r.kind === 'left' && r.left.k === 'join' && r.left.kind === 'cross' && r.on && !hasExists(r.on)) {
+      const A = new Set(r.left.left.cols), B = new Set(r.left.right.cols), rs = [...refs(r.on)];
+      if (!rs.some(col => A.has(col))) return P.join('cross', r.left.left, O(P.join('left', r.left.right, r.right, r.on)));
+      if (!rs.some(col => B.has(col))) return P.join('cross', O(P.join('left', r.left.left, r.right, r.on)), r.left.right);
+    }
     // The left joins below a filter (through projections, filters and inner joins) whose added
     // rows it drops.
     if (r.k === 'select') {
       const src = inner(r.src, r.pred);
       const sel = src === r.src ? r : { ...r, src, cols: src.cols };
-      // Over an inner join (or one just made so): its condition (no EXISTS in it).
-      if (sel.src.k === 'join' && sel.src.kind === 'inner' && !hasExists(sel.pred)) return uncross(P.join('inner', sel.src.left, sel.src.right, sel.src.on ? P.and([sel.src.on, sel.pred]) : sel.pred));
+      // Over an inner or cross join (or one just made so): its condition (no EXISTS in it).
+      if (sel.src.k === 'join' && (sel.src.kind === 'inner' || sel.src.kind === 'cross') && !hasExists(sel.pred)) return uncross(P.join('inner', sel.src.left, sel.src.right, sel.src.on ? P.and([sel.src.on, sel.pred]) : sel.pred));
       return sel;
     }
     if (r.k === 'join' && r.kind === 'inner') return uncross(r);
@@ -83,14 +97,35 @@ function uncross(j) {
       const on = rest.length ? P.and(rest) : P.TRUE;
       return uncross(side === 'left' ? P.join('inner', below, j.right, on) : P.join('inner', j.left, below, on));
     }
+    // Single-side predicates pushed onto a leaf/filtered/left-join side of an inner join (e.g.
+    // filtering a small dimension table before joining a large fact table).
+    if (c.k !== 'join' || c.kind === 'left') {
+      const S = new Set(c.cols), cs = conjuncts(j.on);
+      const mine = cs.filter(t => { const f = refs(t); return f.size > 0 && !hasExists(t) && !hasError(t) && [...f].every(col => S.has(col)); });
+      if (mine.length) {
+        const rest = cs.filter(t => !mine.includes(t));
+        let below;
+        if (c.k === 'select') below = P.select(c.src, P.and([...conjuncts(c.pred), ...mine]));
+        else if (c.k === 'join' && c.kind === 'left') {
+          const pred = P.and(mine), pushed = inner(c, pred);
+          below = pushed.k === 'join' && pushed.kind === 'inner'
+            ? uncross(P.join('inner', pushed.left, pushed.right, pushed.on ? P.and([pushed.on, pred]) : pred))
+            : P.select(pushed, pred);
+        } else below = P.select(c, P.and(mine));
+        const out = rest.length
+          ? (side === 'left' ? P.join('inner', below, j.right, P.and(rest)) : P.join('inner', j.left, below, P.and(rest)))
+          : (side === 'left' ? P.join('cross', below, j.right) : P.join('cross', j.left, below));
+        return out.kind === 'inner' ? uncross(out) : out;
+      }
+    }
     if (c.k !== 'join' || c.kind !== 'cross') continue;
     const S = new Set(c.cols), O = new Set(c.left.cols), Q = new Set(c.right.cols);
     const cs = conjuncts(j.on);
     const mine = cs.filter(t => { const f = refs(t); return f.size > 0 && [...f].every(col => S.has(col)) && [...f].some(col => O.has(col)) && [...f].some(col => Q.has(col)); });
     if (!mine.length) continue;
     const rest = cs.filter(t => !mine.includes(t));
-    const inner = uncross(P.join('inner', c.left, c.right, P.and(mine)));
-    const out = side === 'left' ? P.join('inner', inner, j.right, rest.length ? P.and(rest) : P.TRUE) : P.join('inner', j.left, inner, rest.length ? P.and(rest) : P.TRUE);
+    const joined = uncross(P.join('inner', c.left, c.right, P.and(mine)));
+    const out = side === 'left' ? P.join('inner', joined, j.right, rest.length ? P.and(rest) : P.TRUE) : P.join('inner', j.left, joined, rest.length ? P.and(rest) : P.TRUE);
     return uncross(out);
   }
   const flip = j.right.k === 'join' && j.right.kind === 'cross' && !(j.left.k === 'join' && j.left.kind === 'cross');
@@ -103,9 +138,9 @@ function uncross(j) {
   const xg = cs.filter(c => within(c, X, G) && touches(c, X) && touches(c, G));
   const yg = cs.filter(c => within(c, Y, G) && touches(c, Y) && touches(c, G));
   if (!xg.length || !yg.length || cs.some(c => touches(c, X) && touches(c, Y))) return j;
-  const inner = cs.filter(c => within(c, X, G));
-  const inside = uncross(P.join('inner', cross.left, g, P.and(inner)));
-  return uncross(P.join('inner', inside, cross.right, P.and(cs.filter(c => !inner.includes(c)))));
+  const innerConds = cs.filter(c => within(c, X, G));
+  const inside = uncross(P.join('inner', cross.left, g, P.and(innerConds)));
+  return uncross(P.join('inner', inside, cross.right, P.and(cs.filter(c => !innerConds.includes(c)))));
 }
 
 // Whether a condition is false or unknown when the columns `nulls` are all NULL (the rows a left
@@ -217,4 +252,10 @@ function hasExists(x) {
   if (x.k === 'exists') return true;
   if (x.k === 'case') return x.w.some(([c, v]) => hasExists(c) || hasExists(v)) || hasExists(x.e);
   return Array.isArray(x.a) && x.a.some(hasExists);
+}
+function hasError(x) {
+  if (!x || typeof x !== 'object') return false;
+  if ((x.k === 'pop' || x.k === 'fn') && (x.op === 'error' || x.name === 'error')) return true;
+  if (x.k === 'case') return x.w.some(([c, v]) => hasError(c) || hasError(v)) || hasError(x.e);
+  return Array.isArray(x.a) && x.a.some(hasError);
 }

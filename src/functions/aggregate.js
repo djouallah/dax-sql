@@ -53,12 +53,24 @@ function sample(fn, src, row, arg, x) {
 // order is the numbering's, every column breaking ties: a row of its own (DAX refuses a relation
 // with duplicate rows), so the frame is the rows up to the current one.
 function windowRun(src, row, arg) {
-  const one = (x, v) => x?.k === 'lit' && x.v === v;
-  if (src.k !== 'window' || src.fn !== 'window' || !src.fromAbs || src.toAbs || !one(src.from, 1) || !one(src.to, 0)) return null;
-  if (src.unbound || src.parts.length || arg.k !== 'col' || arg.row !== row || typeof arg.ref !== 'number') return null;
+  const constInt = x => (x?.k === 'lit' && Number.isInteger(x.v) ? x.v
+    : x?.k === 'op' && x.op === 'neg' && x.a[0]?.k === 'lit' && Number.isInteger(x.a[0].v) ? -x.a[0].v : null);
+  if (src.k !== 'window' || src.unbound || arg.k !== 'col' || arg.row !== row || typeof arg.ref !== 'number') return null;
   if (src.match.length !== src.rel.cols.length || !ir.isNum(arg.t)) return null;
+  let frame = null;
+  if (src.fn === 'window') {
+    const f = constInt(src.from), to = constInt(src.to);
+    if (f == null || to == null) return null;
+    if (src.fromAbs && !src.toAbs && f === 1 && to === 0) frame = null;
+    else if (!src.fromAbs && !src.toAbs && f <= to) frame = { type: 'rows', start: f, end: to };
+    else return null;
+  } else if (src.fn === 'offset') {
+    const d = constInt(src.delta);
+    if (d == null) return null;
+    frame = { type: 'rows', start: d, end: d };
+  } else return null;
   const t = arg.t === 'int' ? 'int' : arg.t === 'decimal' ? 'decimal' : 'double';
-  const runs = { ...src, fn: 'running', runArg: arg.ref, cols: [...src.cols.map(x => ({ ...x })), { name: 'run', lineage: null, t }] };
+  const runs = { ...src, fn: 'running', runArg: arg.ref, ...(frame ? { frame } : {}), cols: [...src.cols.map(x => ({ ...x })), { name: 'run', lineage: null, t }] };
   const r = ir.rowOf(runs, 'table');
   return ir.agg('max', runs, r, ir.col(r, src.cols.length), t);
 }

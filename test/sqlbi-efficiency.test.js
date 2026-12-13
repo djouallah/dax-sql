@@ -476,14 +476,9 @@ test('efficiency: post-rollup outer+pushdown filters "product" before joining "s
   }
   const ts = createCompiler(model, { dialect: 'tsql', orphans: () => false });
   const sql09 = ts.compile(queryById('09-').dax).sql;
-  // Duplicate CategoryName sales CTEs collapse to one; 5x-read compact star aggregate materializes once as #temp.
+  // Duplicate CategoryName sales CTEs collapse to one single-statement WITH (no Fabric #temp DDL overhead).
   assert.equal((sql09.match(/FROM\s+"product"/g) ?? []).length, 2, `09 [tsql] duplicated CategoryName CTE:\n${sql09}`);
-  assert.equal((sql09.match(/SELECT \* INTO #v\d+_/gi) ?? []).length, 1, `09 [tsql] should materialize 5x-read compact star CTE once:\n${sql09}`);
-  // Queries without >= 5x compact aggregate fan-out (e.g. 07, 03) must stay single WITH statements (no #temp DDL tax).
-  for (const prefix of ['03-', '07-']) {
-    const s = createCompiler(model, { dialect: 'tsql' }).compile(queryById(prefix).dax).sql;
-    assert.doesNotMatch(s, /SELECT \* INTO #v\d+_/i, `${prefix} [tsql] should stay single WITH without #temp:\n${s}`);
-  }
+  assert.doesNotMatch(sql09, /SELECT \* INTO #v\d+_/i, `09 [tsql] should stay single WITH below INLINE:\n${sql09}`);
   // Default mode (no orphans hint): Polars 46 & 40 fold impossible blank-row EXISTS and use regex-free OCTET_LENGTH=LENGTH ASCII equality.
   const plDef = createCompiler(model, { dialect: 'polars' });
   const pl46 = plDef.planSql(queryById('46-').dax, { unnest: true }).sql;
@@ -491,6 +486,18 @@ test('efficiency: post-rollup outer+pushdown filters "product" before joining "s
   assert.doesNotMatch(pl46, /REGEXP_REPLACE|EXISTS/i, `46 [polars default] should eliminate REGEXP_REPLACE and impossible EXISTS:\n${pl46}`);
   const pl40 = plDef.planSql(queryById('40-').dax, { unnest: true }).sql;
   assert.doesNotMatch(pl40, /REGEXP_REPLACE|EXISTS/i, `40 [polars default] should eliminate REGEXP_REPLACE and impossible EXISTS:\n${pl40}`);
+  // Default mode: 07 & 08 strip redundant date self-join and merge DISTINCT + MIN(Date) into one sales work scan.
+  const dkDef = createCompiler(model, { dialect: 'duckdb' });
+  const dk07 = dkDef.planSql(queryById('07-').dax, { correlated: true }).sql;
+  assert.equal(countSalesScans(dk07), 3, `07 [duckdb default] should have only 1 work scan + 2 orphan checks (3 total):\n${dk07}`);
+  // Default mode: 23 pushes DISTINCT(CustomerKey) below LEFT JOIN customer and replaces COUNT(DISTINCT) with COUNT.
+  const dk23 = dkDef.planSql(queryById('23-').dax, { correlated: true }).sql;
+  assert.match(dk23, /FROM\s+\(SELECT\s+DISTINCT\s+\*\s+FROM\s+\(SELECT\s+t\d+\."CustomerKey"[^)]+FROM\s+"sales"/i,
+    `23 [duckdb default] should push DISTINCT(CustomerKey) below LEFT JOIN customer:\n${dk23}`);
+  // Default mode: 25 & 41 keep selective date filters pushed onto sales (do not drop WHERE into full scan).
+  const dk41 = dkDef.planSql(queryById('41-').dax, { correlated: true }).sql;
+  assert.match(dk41, /FROM\s+"sales"[^)]*\)\s+AS\s+\w+\s+WHERE\s+EXISTS/i,
+    `41 [duckdb default] should push DATESBETWEEN filter onto sales:\n${dk41}`);
 });
 
 test('efficiency: 16 rollup fuses PY Sales and collapses into single-pass GROUPING SETS across all 4 dialects', () => {

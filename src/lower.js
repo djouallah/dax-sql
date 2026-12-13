@@ -2348,6 +2348,11 @@ class Fusion {
     const ids = canon(b.body(), true).ids; ids.deep = true; const T = c => text(c, ids);
     const theirs = new Map(b.where.map(c => [T(c), c]));
     const out = [...new Map(conds.map(c => [T(c), theirs.get(T(c)) ?? c])).values()];
+    // If the incoming aggregate uses a correlated member semi-join (e.g. PY Sales / DATESBETWEEN)
+    // and would drop an existing selective WHERE condition from h (e.g. SQLBI 25 Year IN (2019,2020)
+    // or SQLBI 41 H1 DATESBETWEEN), do not fuse: fusing would turn two selective scans into a full
+    // unpruned scan of the fact table. (SQLBI 16 has empty b.where, so it still fuses into 1 scan.)
+    if (out.some(c => existsOf(c).some(r => free(r).size > 0)) && !b.where.every(c => out.includes(c))) return undo();
     const base = new Set(b.from.cols);
     const ownOnly = cs => cs.filter(c => [...scalarReads(c).cols].every(x => base.has(x))).map(T).sort().join(' AND ');
     // If h already scans the full base table (no base-only WHERE), merging a filtered aggregate

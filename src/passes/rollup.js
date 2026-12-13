@@ -456,7 +456,135 @@ function deferFdJoins(root, model) {
   return { ...root, src: R(root.src) };
 }
 
+// Push `SELECT DISTINCT fk FROM base` below a many-to-one LEFT JOIN chain when the aggregate
+// only computes `COUNT(DISTINCT fk)` (+ optional `MAX(isNull(fk))`) and reads no other column of
+// `base`: every distinct `fk` matches at most one dimension row, so `COUNT(DISTINCT fk)` over 10M
+// joined rows becomes plain `COUNT(fk)` over 100K distinct keys (100% exact with orphans & NULLs).
+// Runs AFTER `rollupFromFiner` so an existing `GROUP BY fk` provider still wins (1 scan vs 2).
+function pushDistinctFkBelowJoin(root, model) {
+  if (!model) return root;
+  const walkScalar = x => {
+    if (!x || typeof x !== 'object') return x;
+    if (x.k === 'exists') return { ...x, rel: R(x.rel) };
+    if (x.k === 'case') return { ...x, w: x.w.map(([c, v]) => [walkScalar(c), walkScalar(v)]), e: walkScalar(x.e) };
+    if (Array.isArray(x.a)) return { ...x, a: x.a.map(walkScalar) };
+    return x;
+  };
+  const tryPush = r => {
+    if (r.k !== 'aggregate' || r.sets || !r.keys.length || !r.aggs.length || r.aggs.length > 2) return null;
+    const { base, steps } = extractJoinChain(r.src);
+    if (!steps.length || !steps.every(s => s.kind === 'left')) return null;
+    if (base.k !== 'scan' && !(base.k === 'select' && base.src.k === 'scan')) return null;
+    const leftCols = new Set(base.cols);
+    for (const step of steps) {
+      if (!matchFdStep(step, leftCols, model)) return null;
+      for (const c of step.right.cols) leftCols.add(c);
+    }
+    const baseSet = new Set(base.cols);
+    const cd = r.aggs.find(a => a.fn === 'count_distinct' && a.arg?.k === 'ref' && baseSet.has(a.arg.col) && !hasExtraExpr(a));
+    if (!cd) return null;
+    const fk = cd.arg.col;
+    const nf = r.aggs.find(a => a !== cd && a.fn === 'max' && isNullFlagExpr(a.arg, fk) && !hasExtraExpr(a));
+    if (r.aggs.length !== (nf ? 2 : 1)) return null;
+    const usedBase = new Set();
+    for (const k of r.keys) for (const c of deepRefs(k.expr)) if (baseSet.has(c)) usedBase.add(c);
+    for (const s of steps) {
+      if (hasExists(s.on)) return null;
+      for (const c of deepRefs(s.on)) if (baseSet.has(c)) usedBase.add(c);
+    }
+    if ([...usedBase].some(c => c !== fk)) return null;
+    if (!r.keys.some(k => [...deepRefs(k.expr)].some(c => !baseSet.has(c)))) return null;
+
+    const fkOut = P.newCol(fk.name, fk.t, { lineage: fk.lineage, table: fk.table, nn: fk.nn });
+    const d = P.distinct(P.projectAs(base, [{ col: fkOut, expr: P.ref(fk) }]));
+    const fkMap = new Map([[fk, fkOut]]);
+    let cur = d;
+    for (const s of steps) cur = P.join('left', cur, s.right, subst(s.on, fkMap));
+    const newKeys = r.keys.map(k => ({ ...k, expr: subst(k.expr, fkMap) }));
+    const newAggs = r.aggs.map(a => (a === cd
+      ? { col: a.col, fn: 'count_values', arg: P.ref(fkOut), extra: {} }
+      : { col: a.col, fn: a.fn, arg: subst(a.arg, fkMap), extra: a.extra }));
+    return { k: 'aggregate', src: cur, keys: newKeys, aggs: newAggs, cols: r.cols };
+  };
+  const R = r => {
+    r = mapKids(r, R);
+    r = mapScalars(r, walkScalar);
+    return tryPush(r) ?? r;
+  };
+  for (const d of root.defs ?? []) d.rel = R(d.rel);
+  return { ...root, src: R(root.src) };
+}
+
 // --- 1c. Merge closed DISTINCT(K) + closed GROUP BY K' ⊆ K; MIN/MAX(expr) over same base ---
+
+// Strip redundant identity self-join on a dimension's unique PK (`(L ⋈_{d1.pk = fk} σ?(D)) ⋈_{d1.pk = d2.pk} D`
+// where d2 only outputs d2.pk) and redundant `d1.pk IS NOT NULL` under `INNER JOIN ON d1.pk = fk`.
+function stripIdentityDimJoin(r, model) {
+  if (!model) return r;
+  const walkScalar = x => {
+    if (!x || typeof x !== 'object') return x;
+    if (x.k === 'exists') return { ...x, rel: R(x.rel) };
+    if (x.k === 'case') return { ...x, w: x.w.map(([c, v]) => [walkScalar(c), walkScalar(v)]), e: walkScalar(x.e) };
+    if (Array.isArray(x.a)) return { ...x, a: x.a.map(walkScalar) };
+    return x;
+  };
+  const nonNullFromDimScan = (rel, col) => {
+    if (rel.k === 'join' && rel.kind === 'inner' && rel.on?.k === 'pop' && rel.on.op === 'eq') {
+      const [a, b] = rel.on.a;
+      if ((a.k === 'ref' && a.col === col) || (b.k === 'ref' && b.col === col)) {
+        const rightScan = rel.right.k === 'scan' ? rel.right : rel.right.k === 'select' && rel.right.src.k === 'scan' ? rel.right.src : null;
+        if (rightScan && rightScan.cols.includes(col)) return true;
+        if (rel.left.k === 'scan' && rel.left.cols.includes(col)) return true;
+      }
+      return nonNullFromDimScan(rel.left, col) || nonNullFromDimScan(rel.right, col);
+    }
+    return false;
+  };
+  const R = node => {
+    let cur = mapScalars(mapKids(node, R), walkScalar);
+    // Drop redundant `d.pk IS NOT NULL` filter on the right of `INNER JOIN ON d.pk = fk`.
+    if (cur.k === 'join' && cur.kind === 'inner' && cur.on?.k === 'pop' && cur.on.op === 'eq'
+      && cur.right.k === 'select' && cur.right.src.k === 'scan'
+      && cur.right.pred.k === 'pop' && cur.right.pred.op === 'notnull' && cur.right.pred.a[0]?.k === 'ref') {
+      const nnCol = cur.right.pred.a[0].col;
+      const [a, b] = cur.on.a;
+      if ((a.k === 'ref' && a.col === nnCol) || (b.k === 'ref' && b.col === nnCol)) {
+        cur = P.join('inner', cur.left, cur.right.src, cur.on);
+      }
+    }
+    // Drop redundant `INNER JOIN scan(D) d2 ON d1.pk = d2.pk` when d1 is already non-null from scan(D).
+    if (cur.k === 'join' && cur.kind === 'inner' && cur.right.k === 'scan' && cur.right.cols.length === 1
+      && cur.on?.k === 'pop' && cur.on.op === 'eq') {
+      const d2 = cur.right.cols[0];
+      const [a, b] = cur.on.a;
+      const d1 = a.k === 'ref' && b.k === 'ref' ? (a.col === d2 ? b.col : b.col === d2 ? a.col : null) : null;
+      if (d1 && d1.lineage && d1.lineage === d2.lineage && isOneSideKey(d2.lineage, model) && nonNullFromDimScan(cur.left, d1)) {
+        cur = P.projectAs(cur.left, [
+          ...cur.left.cols.map(c => ({ col: c, expr: P.ref(c) })),
+          { col: d2, expr: P.ref(d1) },
+        ]);
+      }
+    }
+    // Push ref-only project over a join inside aggregate directly through so matchBinaryScanJoin
+    // sees the bare join (only local refs in cur.src.src.cols, never outer correlated columns).
+    if (cur.k === 'aggregate' && !cur.sets && cur.src.k === 'project' && cur.src.src.k === 'join'
+      && cur.src.items.every(i => i.expr.k === 'ref' && cur.src.src.cols.includes(i.expr.col))) {
+      const pMap = new Map(cur.src.items.map(i => [i.col, i.expr.col]));
+      if (cur.keys.every(k => [...deepRefs(k.expr)].every(c => pMap.has(c)))
+        && cur.aggs.every(a => !hasExtraExpr(a) && [...aggRefs(a)].every(c => pMap.has(c)))) {
+        cur = {
+          ...cur,
+          src: cur.src.src,
+          keys: cur.keys.map(k => ({ ...k, expr: subst(k.expr, pMap) })),
+          aggs: cur.aggs.map(a => ({ ...a, arg: a.arg && subst(a.arg, pMap) })),
+        };
+      }
+    }
+    return cur;
+  };
+  for (const d of r.defs ?? []) d.rel = R(d.rel);
+  return { ...r, src: R(r.src) };
+}
 
 function matchBinaryScanJoin(r, model) {
   if (r.k !== 'join' || (r.kind !== 'left' && r.kind !== 'inner') || r.left.k !== 'scan' || r.right.k !== 'scan') return null;
@@ -1027,7 +1155,7 @@ function rollupFromFiner(root, model) {
             const wantSet = new Set([...gIdxs, cIdx]);
             for (const dp of candidates) {
               if (containsNode(r, dp.node)) continue;
-              if (dp.idxs.length !== wantSet.size || !dp.idxs.every(i => wantSet.has(i))) continue;
+              if (dp.idxs.length !== wantSet.size || new Set(dp.idxs).size !== wantSet.size || !dp.idxs.every(i => wantSet.has(i))) continue;
               const copy = clone(dp.node);
               const byIdx = new Map(dp.idxs.map((idx, pos) => [idx, copy.map.get(dp.cols[pos])]));
               const newC = byIdx.get(cIdx);
@@ -2327,9 +2455,11 @@ export function rollup(root, options = {}) {
   r = liftEqui(r);
   r = deferFdJoins(r, model);
   r = dedupUnderInequalityDcount(r);
+  r = stripIdentityDimJoin(r, model);
   r = mergeDistinctAndMinMax(r, model);
   r = coalesceFilteredDistincts(r, model);
   r = rollupFromFiner(r, model);
+  r = pushDistinctFkBelowJoin(r, model);
   r = splitInequalityDcount(r);
   // Prune dead project items first (without dropping FD join keys yet), then simplify range joins,
   // then run full relational cleanup (FD join-key pruning + dead 1-side LEFT JOIN removal).

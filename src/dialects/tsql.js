@@ -339,22 +339,8 @@ export class TSqlDialect extends Dialect {
       );
       return { size, times, total };
     };
-    // Materialize a compact star-aggregated CTE ONLY when expanded inline >= 5 times (e.g.
-    // ABC Pareto / RANKX queries 09, 10, 11, 35: ~8-32 rows, saving 4x fact scans for 1 #temp).
-    // Never materialize large DISTINCTs or 2-4x CTEs (Fabric charges ~2-3s DDL per #temp table).
-    for (let m = measure(); temp.size < 2;) {
-      let best = null, score = 0;
-      for (const c of ctes) {
-        if (temp.has(c.name) || !c.compactAgg || m.times.get(c.name) < 5) continue;
-        const s = (m.times.get(c.name) - 1) * Math.max(m.size.get(c.name), 1);
-        if (s > score) { best = c.name; score = s; }
-      }
-      if (!best) break;
-      temp.add(best);
-      m = measure();
-    }
     // Inline-size budget (INLINE = 200000): Fabric Warehouse charges ~2-3s of DDL/metadata overhead
-    // per #temp table, so only materialize other CTEs into #temp when CTE expansion exceeds INLINE.
+    // per #temp table, so only materialize CTEs into #temp when CTE expansion exceeds INLINE.
     for (let m = measure(); m.total > INLINE && temp.size < 12;) {
       let best = null, saves = 0;
       for (const c of ctes) {

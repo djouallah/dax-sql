@@ -10,6 +10,7 @@ import * as P from '../plan.js';
 import { mapKids, mapScalars } from './decorrelate.js';
 
 export function outer(root) {
+  const memo = new WeakMap();
   const S = x => {
     if (!x || typeof x !== 'object') return x;
     if (x.k === 'exists') return { ...x, rel: O(x.rel) };
@@ -17,26 +18,28 @@ export function outer(root) {
     if (Array.isArray(x.a)) return { ...x, a: x.a.map(S) };
     return x;
   };
-  const O = r => {
-    r = mapScalars(mapKids(r, O), S);
+  const O = orig => {
+    if (memo.has(orig)) return memo.get(orig);
+    let r = mapScalars(mapKids(orig, O), S), res = r;
     // Reassociate (A × B) ⟕ C when C's ON only touches A or only touches B, so C joins the small
     // matching side before the cross join (e.g. (months × sales) ⟕ month_ends -> (months ⟕ month_ends) × sales).
     if (r.k === 'join' && r.kind === 'left' && r.left.k === 'join' && r.left.kind === 'cross' && r.on && !hasExists(r.on)) {
       const A = new Set(r.left.left.cols), B = new Set(r.left.right.cols), rs = [...refs(r.on)];
-      if (!rs.some(col => A.has(col))) return P.join('cross', r.left.left, O(P.join('left', r.left.right, r.right, r.on)));
-      if (!rs.some(col => B.has(col))) return P.join('cross', O(P.join('left', r.left.left, r.right, r.on)), r.left.right);
-    }
-    // The left joins below a filter (through projections, filters and inner joins) whose added
-    // rows it drops.
-    if (r.k === 'select') {
+      if (!rs.some(col => A.has(col))) res = P.join('cross', r.left.left, O(P.join('left', r.left.right, r.right, r.on)));
+      else if (!rs.some(col => B.has(col))) res = P.join('cross', O(P.join('left', r.left.left, r.right, r.on)), r.left.right);
+    } else if (r.k === 'select') {
+      // The left joins below a filter (through projections, filters and inner joins) whose added
+      // rows it drops.
       const src = inner(r.src, r.pred);
       const sel = src === r.src ? r : { ...r, src, cols: src.cols };
       // Over an inner or cross join (or one just made so): its condition (no EXISTS in it).
-      if (sel.src.k === 'join' && (sel.src.kind === 'inner' || sel.src.kind === 'cross') && !hasExists(sel.pred)) return uncross(P.join('inner', sel.src.left, sel.src.right, sel.src.on ? P.and([sel.src.on, sel.pred]) : sel.pred));
-      return sel;
-    }
-    if (r.k === 'join' && r.kind === 'inner') return uncross(r);
-    return r;
+      res = sel.src.k === 'join' && (sel.src.kind === 'inner' || sel.src.kind === 'cross') && !hasExists(sel.pred)
+        ? uncross(P.join('inner', sel.src.left, sel.src.right, sel.src.on ? P.and([sel.src.on, sel.pred]) : sel.pred))
+        : sel;
+    } else if (r.k === 'join' && r.kind === 'inner') res = uncross(r);
+    memo.set(orig, res);
+    memo.set(res, res);
+    return res;
   };
   for (const d of root.defs ?? []) d.rel = O(d.rel);
   return { ...root, src: O(root.src) };

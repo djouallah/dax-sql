@@ -15,15 +15,22 @@ export function share(root, options = {}) {
   const intern = s => { let i = sym.get(s); if (i === undefined) { i = sym.size; sym.set(s, i); } return i; };
   // Each subtree's key: its operator, its own values (a column as the position its kids give
   // it), its kids' keys. A column from outside is named by its id ('@'): no subtree with one is
-  // shared.
-  const key = r => {
-    if (keys.has(r)) return keys.get(r);
-    const ks = kids(r).map(key).map(k => (k.includes('@') ? `@${intern(k)}` : `k${intern(k)}`));
+  // shared. Inside an EXISTS scalar, columns bound by the enclosing node's own inputs resolve
+  // positionally ('^') so closed semi-joins (e.g. IN subqueries) do not block sharing.
+  const key = (r, outer = null) => {
+    if (!outer && keys.has(r)) return keys.get(r);
+    const ks = kids(r).map(k => key(k, outer)).map(k => (k.includes('@') ? `@${intern(k)}` : `k${intern(k)}`));
     const at = new Map();
     kids(r).forEach((k, i) => k.cols.forEach((c, j) => { if (!at.has(c)) at.set(c, `${i}.${j}`); }));
     if (r.k === 'shared') r.def.rel.cols.forEach((c, j) => at.set(c, `d.${j}`));
-    const k = `${r.k}(${ks.join(',')}){${own(r, x => text(x, at, key, intern), key, intern)}}`;
-    keys.set(r, k);
+    const subKey = sub => {
+      const scope = new Map();
+      if (outer) for (const [c, p] of outer) scope.set(c, `^${p}`);
+      for (const [c, p] of at) scope.set(c, `^${p}`);
+      return key(sub, scope);
+    };
+    const k = `${r.k}(${ks.join(',')}){${own(r, x => text(x, at, outer, subKey, intern), sub => key(sub, null), intern)}}`;
+    if (!outer) keys.set(r, k);
     return k;
   };
   // A node twice in the tree (the same object) is written twice: counted twice.
@@ -152,18 +159,19 @@ function own(r, S, key, intern) {
 }
 const extra = (e, S) => (e ? JSON.stringify({ ...e, delim: e.delim && S(e.delim), k: e.k && S(e.k), order: e.order?.map(o => `${S(o.expr)} ${o.desc}`) }) : '');
 
-function text(x, at, key, intern) {
+function text(x, at, outer, subKey, intern) {
   if (!x || typeof x !== 'object') return String(x);
-  const S = y => text(y, at, key, intern);
+  const S = y => text(y, at, outer, subKey, intern);
   switch (x.k) {
-    case 'ref': return at.has(x.col) ? `#${at.get(x.col)}` : `@${x.col.id}`;
+    case 'ref': return at.has(x.col) ? `#${at.get(x.col)}` : outer?.has(x.col) ? outer.get(x.col) : `@${x.col.id}`;
     case 'lit': return `${x.t}:${typeof x.v === 'bigint' ? `${x.v}n` : JSON.stringify(x.v)}`;
     case 'param': return `param:${x.t}:${x.v}`;
     case 'op': case 'fn': return `${x.k}${x.op ?? x.name}(${x.a.map(S).join(',')})`;
     case 'pop': return `${x.op}${x.name ?? ''}${x.to ?? ''}:${x.t}(${x.a.map(S).join(',')})`;
     case 'case': return `case(${x.w.map(([c, v]) => `${S(c)}:${S(v)}`).join(',')};${S(x.e)})`;
-    // A subquery's relation: its key (a column of the row around it, from outside it: '@').
-    case 'exists': { const ek = key(x.rel); return `exists(${ek.includes('@') ? '@' : 'e'}${intern(ek)})`; }
+    // A subquery's relation: its key under the enclosing node's scope (a column from outside the
+    // enclosing node still produces '@').
+    case 'exists': { const ek = subKey(x.rel); return `exists(${ek.includes('@') ? '@' : 'e'}${intern(ek)})`; }
   }
   return `?${x.k}`;
 }

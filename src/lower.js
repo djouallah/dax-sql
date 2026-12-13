@@ -1290,7 +1290,11 @@ export class Lowerer {
       case 'fn': {
         // passes/exact.js marks compared and ranked floating-point sums as exact after sharing
         // and belowJoins so identical measures (e.g. RANKX + outer SUMMARIZECOLUMNS) share one scan.
-        if (x.name === 'same') return this.scalar(x.a[0], scope, blk);
+        // Track inSame so groupedFirst does not shred multi-measure SWITCH inside RANKX before fuse.js.
+        if (x.name === 'same') {
+          this.inSame = (this.inSame ?? 0) + 1;
+          try { return this.scalar(x.a[0], scope, blk); } finally { this.inSame--; }
+        }
         return { ...x, shared: false, a: x.a.map(v => this.scalar(v, scope, blk)) };
       }
       case 'case': {
@@ -1568,7 +1572,7 @@ export class Lowerer {
 
   groupedFirst(b, a, col, table) {
     const OVER = { sum: 'sum', min: 'min', max: 'max', count: 'sum', countrows: 'sum', count0: 'sum' };
-    if (!OVER[a.fn] || a.extra?.exact || a.extra?.k || a.extra?.delim || b.distinct || b.qualify || b.applies.length || b.from?.k !== 'scan') return null;
+    if (this.inSame || !OVER[a.fn] || a.extra?.exact || a.extra?.k || a.extra?.delim || b.distinct || b.qualify || b.applies.length || b.from?.k !== 'scan') return null;
     const base = new Set(b.from.cols);
     const own = e => { const r = scalarReads(e); return !r.query && [...r.cols].every(c => base.has(c)); };
     if (a.arg && !own(a.arg)) return null;
@@ -2333,16 +2337,17 @@ class Fusion {
     try {
       conds = lw.isolated(() => [...lw.conds(S.table, new Ctx(rest, S.ctx.mods), res, new Map()), ...lw.securityConds(S.table, res, new Map())]);
     } catch (err) { if (err.code === 'SEMANTIC') return undo(); throw err; }
-    const made = new Set([...b.from.cols, ...[...b.joins, ...b.applies, ...b.late].flatMap(j => j.rel.cols), ...b.where.flatMap(c => [...scalarReads(c).cols])]);
-    if (b.applies.length > applies || conds.some(c => existsOf(c).some(r => [...free(r)].some(col => !made.has(col))))) return undo();
+    const base = new Set(b.from.cols);
+    const isBaseSemi = c => c.k === 'exists' && (() => { const f = free(c.rel); return f.size > 0 && [...f].every(col => base.has(col)); })();
+    if (b.applies.length > applies || conds.some(c => !isBaseSemi(c) && (h.keys.length ? existsOf(c).some(r => free(r).size > 0) : scalarReads(c).query))) return undo();
     // A condition that reads a column the block neither makes nor reads already (a VAR's value
     // made in the aggregate's own block, computed once and shared, aac's [Capacity factor]
     // beside [Capture price]): not this block's to test.
+    const made = new Set([...b.from.cols, ...[...b.joins, ...b.applies, ...b.late].flatMap(j => j.rel.cols), ...b.where.flatMap(c => [...scalarReads(c).cols])]);
     if (conds.some(c => [...scalarReads(c).cols].some(x => !made.has(x)))) return undo();
     const ids = canon(b.body(), true).ids; ids.deep = true; const T = c => text(c, ids);
     const theirs = new Map(b.where.map(c => [T(c), c]));
     const out = [...new Map(conds.map(c => [T(c), theirs.get(T(c)) ?? c])).values()];
-    const base = new Set(b.from.cols);
     const ownOnly = cs => cs.filter(c => [...scalarReads(c).cols].every(x => base.has(x))).map(T).sort().join(' AND ');
     // If h already scans the full base table (no base-only WHERE), merging a filtered aggregate
     // via CASE WHEN loses no row-skipping and eliminates an entire redundant fact scan (e.g. SQLBI 16).

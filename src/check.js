@@ -70,10 +70,12 @@ export function checkPlan(root, { stage = 'plan', final = false } = {}) {
         break;
       case 'select': case 'distinct': same(r, r.cols, r.src.cols, 'its input\'s'); break;
       case 'project': if (fresh) makes(r, r.items.map(i => i.col)); same(r, r.cols, r.items.map(i => i.col), 'its items\''); break;
-      case 'aggregate':
-        if (fresh) makes(r, [...r.keys.map(k => k.col), ...r.aggs.map(a => a.col)]);
-        same(r, r.cols, [...r.keys.map(k => k.col), ...r.aggs.map(a => a.col)], 'its keys\' then its aggregates\'');
+      case 'aggregate': {
+        const expected = [...r.keys.map(k => k.col), ...r.aggs.map(a => a.col), ...(r.setCol ? [r.setCol] : [])];
+        if (fresh) makes(r, expected);
+        same(r, r.cols, expected, 'its keys\' then its aggregates\'');
         break;
+      }
       case 'join': case 'apply': same(r, r.cols, [...r.left.cols, ...r.right.cols], 'the left\'s then the right\'s'); break;
       case 'window': if (fresh) makes(r, r.fns.map(f => f.col)); same(r, r.cols, [...r.src.cols, ...r.fns.map(f => f.col)], 'its input\'s then its functions\''); break;
       case 'union':

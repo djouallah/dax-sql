@@ -149,7 +149,7 @@ function own(r, S, key, intern) {
     case 'join': return `${r.kind}|${r.on ? S(r.on) : ''}`;
     case 'apply': return `${r.outer ? 'outer' : 'inner'}`;
     case 'union': return r.picks.map((p, k) => p.map(c => r.srcs[k].cols.indexOf(c)).join(',')).join('/');
-    case 'aggregate': return `${r.keys.map(k => S(k.expr)).join(',')}|${r.aggs.map(a => `${a.fn}(${a.arg ? S(a.arg) : ''})${extra(a.extra, S)}`).join(',')}`;
+    case 'aggregate': return `${r.keys.map(k => S(k.expr)).join(',')}|${r.sets ? JSON.stringify(r.sets) : ''}|${r.aggs.map(a => `${a.fn}(${a.arg ? S(a.arg) : ''})${extra(a.extra, S)}`).join(',')}`;
     case 'window': return `${r.part.map(S).join(',')}|${r.fns.map(f => `${f.fn}(${(f.a ?? []).map(S).join(',')}|${f.order.map(o => `${S(o.expr)} ${o.desc} ${o.mode} ${o.blanks} ${o.t}`).join(',')}|${f.frame ? `${f.frame.type}:${f.frame.start}:${f.frame.end}` : ''})`).join(',')}`;
     case 'values': return `${r.cols.map(c => c.t).join(',')}|${r.rows.map(row => row.map(S).join(',')).join('/')}`;
     case 'series': return `${S(r.start)},${S(r.end)},${S(r.step)},${r.t}`;

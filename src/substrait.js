@@ -411,7 +411,10 @@ export function toSubstrait(plan, options = {}) {
         // Of no key and no aggregate: its one row (a count of the rows, of no column).
         if (!r.keys.length && !r.aggs.length) return { aggregate: { common: emitOf([]), input, groupings: [], measures: [{ measure: countRows() }] } };
         const g = r.keys.map(k => E(k.expr, r.src.cols));
-        return { aggregate: { input, groupings: g.length ? [{ expressionReferences: g.map((_, i) => i) }] : [], groupingExpressions: g, measures: r.aggs.map(a => ({ measure: measure(a, r.src.cols) })) } };
+        const groupings = r.sets
+          ? r.sets.map(s => ({ expressionReferences: s }))
+          : (g.length ? [{ expressionReferences: g.map((_, i) => i) }] : []);
+        return { aggregate: { input, groupings, groupingExpressions: g, measures: r.aggs.map(a => ({ measure: measure(a, r.src.cols) })) } };
       }
       case 'join': {
         if (r.kind === 'cross') return { cross: { left: R(r.left), right: R(r.right) } };

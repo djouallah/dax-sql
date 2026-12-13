@@ -13,8 +13,41 @@ export function outer(root) {
   const memo = new WeakMap();
   const S = x => {
     if (!x || typeof x !== 'object') return x;
-    if (x.k === 'exists') return { ...x, rel: O(x.rel) };
-    if (x.k === 'case') return { ...x, w: x.w.map(([c, v]) => [S(c), S(v)]), e: S(x.e) };
+    if (x.k === 'exists') {
+      const rel = O(x.rel);
+      if (isEmptyRel(rel)) return P.FALSE;
+      return rel === x.rel ? x : { ...x, rel };
+    }
+    if (x.k === 'case') {
+      const nw = [], e = S(x.e);
+      for (const [c, v] of x.w) {
+        const sc = S(c), sv = S(v);
+        if (sc.k === 'pop' && sc.op === 'false' && !hasError(sv)) continue;
+        if (sc.k === 'pop' && sc.op === 'true' && !nw.length) return sv;
+        nw.push([sc, sv]);
+      }
+      return nw.length ? { ...x, w: nw, e } : e;
+    }
+    if (x.k === 'pop') {
+      const a = x.a.map(S);
+      if (x.op === 'not' && a[0].k === 'pop') {
+        if (a[0].op === 'false') return P.TRUE;
+        if (a[0].op === 'true') return P.FALSE;
+      }
+      if (x.op === 'and') {
+        if (a.some(y => y.k === 'pop' && y.op === 'false') && a.every(y => !hasError(y))) return P.FALSE;
+        const kept = a.filter(y => !(y.k === 'pop' && y.op === 'true'));
+        if (!kept.length) return P.TRUE;
+        return kept.length === 1 ? kept[0] : { ...x, a: kept };
+      }
+      if (x.op === 'or') {
+        if (a.some(y => y.k === 'pop' && y.op === 'true') && a.every(y => !hasError(y))) return P.TRUE;
+        const kept = a.filter(y => !(y.k === 'pop' && y.op === 'false'));
+        if (!kept.length) return P.FALSE;
+        return kept.length === 1 ? kept[0] : { ...x, a: kept };
+      }
+      return { ...x, a };
+    }
     if (Array.isArray(x.a)) return { ...x, a: x.a.map(S) };
     return x;
   };
@@ -207,9 +240,31 @@ function ev(x, nulls) {
     const v = A();
     if (v.some(t => t === null)) return null;
     if (v.some(t => t === undefined || typeof t !== 'number' && typeof t !== 'string')) return undefined;
+    if (typeof v[0] === 'string' && typeof v[1] === 'string' && x.op !== 'eq' && x.op !== 'ne') {
+      // Only empty-string order is collation-independent: '' is strictly less than every non-empty string.
+      if (v[0] !== '' && v[1] !== '') return undefined;
+    }
     return (ARITH[x.op] ?? CMP[x.op])(v[0], v[1]);
   }
   return undefined;
+}
+// Whether relation r provably emits zero rows (e.g. realBlankPasses `WHERE col IS NULL AND col = 'X'`).
+function isEmptyRel(r) {
+  if (!r) return false;
+  if (r.k === 'values') return r.rows.length === 0;
+  if (r.k === 'project' || r.k === 'distinct') return isEmptyRel(r.src);
+  if (r.k === 'join') return isEmptyRel(r.left) || (r.kind !== 'left' && isEmptyRel(r.right));
+  if (r.k === 'select') {
+    if (isEmptyRel(r.src)) return true;
+    if (hasError(r.pred)) return false;
+    const nulls = new Set();
+    for (const c of conjuncts(r.pred)) {
+      if (c.k === 'pop' && c.op === 'isnull' && c.a[0]?.k === 'ref') nulls.add(c.a[0].col);
+    }
+    const v = ev(r.pred, nulls);
+    return v === false || v === null;
+  }
+  return false;
 }
 const conjuncts = x => (x.k === 'pop' && x.op === 'and' ? x.a.flatMap(conjuncts) : [x]);
 function refs(x, out = new Set()) {

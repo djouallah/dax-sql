@@ -111,6 +111,14 @@ export class PolarsDialect extends ArrowDialect {
     if (typeof v === 'string') return this.str(`${v.toUpperCase()}\u0001${v.replace(/[A-Za-z]/g, '')}`);
     return `(UPPER(${sql}) || CHR(1) || REGEXP_REPLACE(${sql}, '[A-Za-z]', '', 'g'))`;
   }
+  // Exact ASCII case-insensitive equality against pure-ASCII constants without REGEXP_REPLACE:
+  // non-ASCII strings have OCTET_LENGTH > LENGTH and can never equal a pure-ASCII constant.
+  asciiEq(op, col, lits) {
+    const test = op === 'in'
+      ? `(OCTET_LENGTH(${col}) = LENGTH(${col}) AND UPPER(${col}) IN (${lits.map(v => this.str(v.toUpperCase())).join(', ')}))`
+      : `(OCTET_LENGTH(${col}) = LENGTH(${col}) AND UPPER(${col}) = ${this.str(lits[0].toUpperCase())})`;
+    return op === 'ne' ? `(NOT ${test})` : test;
+  }
 
   // No var_pop or stddev_pop: the sample's, times (n - 1) / n (0 for one value).
   agg(fn, x, extra = {}) {

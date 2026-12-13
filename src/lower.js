@@ -2337,17 +2337,18 @@ class Fusion {
     try {
       conds = lw.isolated(() => [...lw.conds(S.table, new Ctx(rest, S.ctx.mods), res, new Map()), ...lw.securityConds(S.table, res, new Map())]);
     } catch (err) { if (err.code === 'SEMANTIC') return undo(); throw err; }
-    const base = new Set(b.from.cols);
-    const isBaseSemi = c => c.k === 'exists' && (() => { const f = free(c.rel); return f.size > 0 && [...f].every(col => base.has(col)); })();
-    if (b.applies.length > applies || conds.some(c => !isBaseSemi(c) && (h.keys.length ? existsOf(c).some(r => free(r).size > 0) : scalarReads(c).query))) return undo();
+    const made = new Set([...b.from.cols, ...[...b.joins, ...b.applies, ...b.late].flatMap(j => j.rel.cols), ...b.where.flatMap(c => [...scalarReads(c).cols])]);
+    const isMemberSemi = c => conjuncts(c).every(t => !existsOf(t).length
+      || (t.k === 'exists' && t.member && [...free(t.rel)].every(col => made.has(col))));
+    if (b.applies.length > applies || conds.some(c => !isMemberSemi(c) && (h.keys.length ? existsOf(c).some(r => free(r).size > 0) : scalarReads(c).query))) return undo();
     // A condition that reads a column the block neither makes nor reads already (a VAR's value
     // made in the aggregate's own block, computed once and shared, aac's [Capacity factor]
     // beside [Capture price]): not this block's to test.
-    const made = new Set([...b.from.cols, ...[...b.joins, ...b.applies, ...b.late].flatMap(j => j.rel.cols), ...b.where.flatMap(c => [...scalarReads(c).cols])]);
     if (conds.some(c => [...scalarReads(c).cols].some(x => !made.has(x)))) return undo();
     const ids = canon(b.body(), true).ids; ids.deep = true; const T = c => text(c, ids);
     const theirs = new Map(b.where.map(c => [T(c), c]));
     const out = [...new Map(conds.map(c => [T(c), theirs.get(T(c)) ?? c])).values()];
+    const base = new Set(b.from.cols);
     const ownOnly = cs => cs.filter(c => [...scalarReads(c).cols].every(x => base.has(x))).map(T).sort().join(' AND ');
     // If h already scans the full base table (no base-only WHERE), merging a filtered aggregate
     // via CASE WHEN loses no row-skipping and eliminates an entire redundant fact scan (e.g. SQLBI 16).
@@ -2487,6 +2488,10 @@ Fusion.prototype.belowJoins = function belowJoins(g, owns = g.aggs.map(() => [])
         if (known > 0 && est >= 0.25 * factRows) return null;
       }
     }
+  } else if (cols.length >= 3) {
+    // Without tableRows hints, pre-aggregating by >= 3 foreign keys (e.g. OrderDate x CustomerKey x ProductKey
+    // in SQLBI 16) approaches full fact-table grain and wastes hash-aggregation memory/time.
+    return null;
   }
   // Share identical inner aggregates across fused measures (e.g. filtered and unfiltered SUM(amt))
   // so the inner pre-aggregation matches single-measure groups for CTE sharing.

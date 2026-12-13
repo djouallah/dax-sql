@@ -611,8 +611,9 @@ function matchFilteredDistinct(r, model) {
     const dimScan = src.right.k === 'select' ? src.right.src : src.right;
     const rightSet = new Set(dimScan.cols);
     const allConds = [...conjuncts(src.on), ...(src.right.k === 'select' ? conjuncts(src.right.pred) : [])];
-    const joinEqs = [], litEqs = [], rest = [];
+    const joinEqs = [], litEqs = [], notNulls = [], rest = [];
     for (const c of allConds) {
+      if (c.k === 'pop' && c.op === 'notnull' && c.a[0]?.k === 'ref' && rightSet.has(c.a[0].col)) { notNulls.push(c.a[0].col); continue; }
       if (c.k === 'pop' && c.op === 'eq') {
         const [a, b] = c.a;
         if (a.k === 'ref' && rightSet.has(a.col) && b.k === 'lit' && b.v !== null) { litEqs.push({ col: a.col, lit: b }); continue; }
@@ -624,7 +625,7 @@ function matchFilteredDistinct(r, model) {
     if (litEqs.length === 1 && joinEqs.length === 1 && !rest.length) {
       const [a, b] = joinEqs[0].a;
       const dimRef = rightSet.has(a.col) ? a : b;
-      if (isOneSideKey(dimRef.col.lineage, model)) {
+      if (notNulls.every(col => col === dimRef.col) && isOneSideKey(dimRef.col.lineage, model)) {
         // Equivalent to LEFT JOIN + WHERE filterCol = lit (since non-null lit rejects NULLs).
         base = P.join('left', src.left, dimScan, joinEqs[0]);
         filterCol = litEqs[0].col;
@@ -1275,16 +1276,7 @@ function splitInequalityDcount(root) {
     const b1Cnt = P.newCol('_cnt', 'int', { nn: true });
     const b1 = P.aggregate(P.select(gk, onePred), b1Keys, [{ col: b1Cnt, fn: 'count_star', arg: null, extra: {} }]);
 
-    // 3. Branch 1 (single-interval orders): `L ⋈_{cond} B1`, grouped by G -> SUM(_cnt)
-    const l1 = clone(L);
-    const map1 = new Map(l1.map);
-    attrs.forEach((a, i) => map1.set(a, b1Keys[i].col));
-    const j1 = P.join('inner', l1.rel, b1, subst(cond, map1));
-    const g1Keys = keyExprs.map(k => ({ col: P.newCol(k.col.name, k.col.t, { lineage: k.col.lineage }), expr: subst(k.expr, map1) }));
-    const s1Col = P.newCol('_s1', 'int');
-    const agg1 = P.aggregate(j1, g1Keys, [{ col: s1Col, fn: 'sum', arg: P.ref(b1Cnt), extra: { t: 'int' } }]);
-
-    // 4. Branch 2 (multi-interval keys or NULL keys): `D2 = D ⋈_{k ≡ gk.k} σ(n > 1 ∨ k IS NULL)(G_k)`
+    // 3. K2 rows (multi-interval keys or NULL keys): `D2 = D ⋈_{k ≡ gk.k} σ(n > 1 ∨ k IS NULL)(G_k)`
     const gk2 = clone(gk);
     const gk2Key = gk2.map.get(gkKey), gk2N = gk2.map.get(gkN);
     const multiKeys = P.project(
@@ -1294,32 +1286,46 @@ function splitInequalityDcount(root) {
     const d2 = clone(D);
     const d2K = d2.map.get(effK);
     const multiRows = P.join('inner', d2.rel, multiKeys, P.key(P.ref(d2K), P.ref(multiKeys.cols[0])));
-    const l2 = clone(L);
-    const map2 = new Map(l2.map);
-    attrs.forEach(a => map2.set(a, d2.map.get(a)));
-    const j2 = P.join('inner', l2.rel, multiRows, subst(cond, map2));
-    const g2Keys = keyExprs.map(k => ({ col: P.newCol(k.col.name, k.col.t, { lineage: k.col.lineage }), expr: subst(k.expr, map2) }));
+
+    // 4. Combine K1 buckets + K2 rows into a single UNION ALL and join ONCE against L, so L
+    //    (which may contain expensive orphan checks on non-materializing engines) is evaluated once.
+    const zero = { k: 'lit', v: 0, t: 'int', nn: true };
+    const one = { k: 'lit', v: 1, t: 'int', nn: true };
+    const u1 = P.project(b1, [
+      ...b1Keys.map((bk, i) => ({ name: attrs[i].name, expr: P.ref(bk.col), t: attrs[i].t, lineage: attrs[i].lineage })),
+      { name: '_w', expr: P.ref(b1Cnt), t: 'int', nn: true },
+      { name: '_mk', expr: { k: 'lit', v: null, t: effK.t }, t: effK.t },
+      { name: '_nl', expr: zero, t: 'int', nn: true },
+    ]);
+    const u2 = P.project(multiRows, [
+      ...attrs.map(a => ({ name: a.name, expr: P.ref(d2.map.get(a)), t: a.t, lineage: a.lineage })),
+      { name: '_w', expr: zero, t: 'int', nn: true },
+      { name: '_mk', expr: P.ref(d2K), t: effK.t },
+      { name: '_nl', expr: { k: 'case', w: [[P.isNull(P.ref(d2K)), one]], e: zero, t: 'int', nn: true }, t: 'int', nn: true },
+    ]);
+    const combined = P.union([u1, u2]);
+    const uMap = new Map();
+    attrs.forEach((a, i) => uMap.set(a, combined.cols[i]));
+    const uW = combined.cols[attrs.length];
+    const uMk = combined.cols[attrs.length + 1];
+    const uNl = combined.cols[attrs.length + 2];
+
+    const j = P.join('inner', L, combined, subst(cond, uMap));
+    const gKeys = keyExprs.map(k => ({ col: P.newCol(k.col.name, k.col.t, { lineage: k.col.lineage }), expr: k.expr }));
+    const s1Col = P.newCol('_s1', 'int');
     const s2Col = P.newCol('_s2', 'int');
     const m2Col = P.newCol('_m2', 'int');
-    const agg2 = P.aggregate(j2, g2Keys, [
-      { col: s2Col, fn: 'count_distinct', arg: P.ref(d2K), extra: {} },
-      { col: m2Col, fn: 'max', arg: { k: 'case', w: [[P.isNull(P.ref(d2K)), { k: 'lit', v: 1, t: 'int', nn: true }]], e: { k: 'lit', v: 0, t: 'int', nn: true }, t: 'int', nn: true }, extra: { t: 'int' } },
+    const g = P.aggregate(j, gKeys, [
+      { col: s1Col, fn: 'sum', arg: P.ref(uW), extra: { t: 'int' } },
+      { col: s2Col, fn: 'count_distinct', arg: P.ref(uMk), extra: {} },
+      ...(nf ? [{ col: m2Col, fn: 'max', arg: P.ref(uNl), extra: { t: 'int' } }] : []),
     ]);
-
-    // 5. Combine per distinct group key G from L: `G_dom ⟕ agg1 ⟕ agg2` filtered to `s1 IS NOT NULL ∨ m2 IS NOT NULL`.
-    const gDom = P.distinct(P.project(L, keyExprs.map(k => ({ name: k.col.name, expr: k.expr, t: k.col.t, lineage: k.col.lineage }))));
-    const join1 = P.join('left', gDom, agg1, P.and(gDom.cols.map((c, i) => P.key(P.ref(c), P.ref(g1Keys[i].col)))));
-    const join2 = P.join('left', join1, agg2, P.and(gDom.cols.map((c, i) => P.key(P.ref(c), P.ref(g2Keys[i].col)))));
-    const hasAny = P.or([P.notNull(P.ref(s1Col)), P.notNull(P.ref(m2Col))]);
-    const filtered = P.select(join2, hasAny);
-    const zero = { k: 'lit', v: 0, t: 'int', nn: true };
-    const totalCd = { k: 'pop', op: 'add', a: [P.coalesce(P.ref(s1Col), zero), P.coalesce(P.ref(s2Col), zero)], t: 'int', nn: true };
-    const totalNf = P.coalesce(P.ref(m2Col), zero);
+    const totalCd = { k: 'pop', op: 'add', a: [P.coalesce(P.ref(s1Col), zero), P.ref(s2Col)], t: 'int', nn: true };
     const outItems = [
-      ...r.keys.map((k, i) => ({ col: k.col, expr: P.ref(gDom.cols[i]) })),
-      ...r.aggs.map(a => (a === cd ? { col: a.col, expr: totalCd } : { col: a.col, expr: totalNf })),
+      ...r.keys.map((k, i) => ({ col: k.col, expr: P.ref(gKeys[i].col) })),
+      ...r.aggs.map(a => (a === cd ? { col: a.col, expr: totalCd } : { col: a.col, expr: P.ref(m2Col) })),
     ];
-    return P.projectAs(filtered, outItems);
+    return P.projectAs(g, outItems);
   };
   for (const d of root.defs ?? []) d.rel = R(d.rel);
   return { ...root, src: R(root.src) };
@@ -2042,6 +2048,279 @@ function collapseSelfWindow(root) {
   return { ...root, src: R(root.src) };
 }
 
+// --- 5f. Collapse ROLLUP UNION ALL over a shared base aggregate into GROUPING SETS (16, etc.) ---
+// When every branch of a UNION ALL reads the same shared aggregate B (either B directly or an
+// additive SUM/MIN/MAX rollup of B on a subset of B's stored grouping keys), rewrite the entire
+// UNION ALL into a single standard Substrait AggregateRel with multiple `groupings` (`sets`) and
+// its 0-based `setCol` index. Eliminates 4x-14x CTE fan-out on non-materializing engines
+// (DataFusion, T-SQL) and scans the fact table once on every engine.
+function collapseRollupUnion(root) {
+  const OVER_SET = { sum: 'sum', min: 'min', max: 'max' };
+  const hasError = x => {
+    if (!x || typeof x !== 'object') return false;
+    if (x.k === 'pop' && x.op === 'call' && x.name === 'error') return true;
+    if (x.k === 'exists') return relHasError(x.rel);
+    if (x.k === 'case') return x.w.some(([c, v]) => hasError(c) || hasError(v)) || hasError(x.e);
+    if (Array.isArray(x.a)) return x.a.some(hasError);
+    return false;
+  };
+  const relHasError = r => {
+    if (!r || typeof r !== 'object') return false;
+    if (scalarsOf(r).some(hasError)) return true;
+    return kids(r).some(relHasError);
+  };
+  const substExpr = (x, map, budget) => {
+    if (!x || typeof x !== 'object') return x;
+    if (--budget.left < 0) return null;
+    if (x.k === 'ref') return map.has(x.col) ? map.get(x.col) : x;
+    if (x.k === 'exists') {
+      // Only allow uncorrelated EXISTS (e.g. blank-row probe `SELECT 1 FROM product WHERE col IS NULL`).
+      if ([...free(x.rel)].some(c => map.has(c))) return null;
+      return x;
+    }
+    if (x.k === 'case') {
+      const w = [];
+      for (const [c, v] of x.w) {
+        const sc = substExpr(c, map, budget), sv = substExpr(v, map, budget);
+        if (!sc || !sv) return null;
+        w.push([sc, sv]);
+      }
+      const e = x.e == null ? x.e : substExpr(x.e, map, budget);
+      if (x.e != null && !e) return null;
+      return { ...x, w, e };
+    }
+    if (Array.isArray(x.a)) {
+      const a = [];
+      for (const y of x.a) {
+        const sy = substExpr(y, map, budget);
+        if (!sy) return null;
+        a.push(sy);
+      }
+      return { ...x, a };
+    }
+    return x;
+  };
+  const tryCollapse = u => {
+    if (u.k !== 'union' || u.srcs.length < 2) return null;
+    let baseDef = null, baseAgg = null;
+    const branches = [];
+    const seenSets = new Set();
+
+    // Hoist any outermost select predicate that is identical across all branches (e.g.
+    // SUMMARIZECOLUMNS's `m0 IS NOT NULL OR m1 IS NOT NULL ...`) above the final project so we
+    // don't inline measure formulas into both SELECT and WHERE.
+    let sharedOuterPred = null;
+    if (u.srcs.every(s => s.k === 'select')) {
+      const remapped = u.srcs.map((s, j) => {
+        const m = new Map();
+        for (let i = 0; i < u.cols.length; i++) m.set(u.picks[j][i], u.cols[i]);
+        if ([...refsOf(s.pred)].some(c => !m.has(c))) return null;
+        return subst(s.pred, m);
+      });
+      if (remapped.every(Boolean)) {
+        const k0 = text(remapped[0], new Map());
+        if (remapped.every(p => text(p, new Map()) === k0)) sharedOuterPred = remapped[0];
+      }
+    }
+
+    for (let j = 0; j < u.srcs.length; j++) {
+      let cur = sharedOuterPred ? u.srcs[j].src : u.srcs[j];
+      let outExprs = u.picks[j].map(c => P.ref(c));
+      let preds = [];
+      const budget = { left: 2000 };
+      while (cur.k === 'select' || cur.k === 'project') {
+        if (cur.k === 'select') {
+          preds.push(cur.pred);
+          cur = cur.src;
+        } else {
+          const pMap = new Map(cur.items.map(i => [i.col, i.expr]));
+          const nextOut = [], nextPreds = [];
+          for (const e of outExprs) {
+            const se = substExpr(e, pMap, budget);
+            if (!se) return null;
+            nextOut.push(se);
+          }
+          for (const p of preds) {
+            const sp = substExpr(p, pMap, budget);
+            if (!sp) return null;
+            nextPreds.push(sp);
+          }
+          outExprs = nextOut;
+          preds = nextPreds;
+          cur = cur.src;
+        }
+      }
+      if (outExprs.some(hasError) || preds.some(hasError)) return null;
+
+      let def = null, set = null, colToBaseIdx = new Map();
+      const unwrapRefProj = node => {
+        let s = node, pMap = new Map(node.cols.map(c => [c, c]));
+        while (s.k === 'project' && s.items.every(i => i.expr.k === 'ref')) {
+          const m = new Map(s.items.map(i => [i.col, i.expr.col]));
+          for (const [k, v] of pMap) if (m.has(v)) pMap.set(k, m.get(v));
+          s = s.src;
+        }
+        return { leaf: s, pMap };
+      };
+      // Follow single-hop shared wrapper around a rollup aggregate (`b1 -> shared(def#3)` where
+      // `def#3 = aggregate(shared(def#2))`), before `inline` has eliminated single-read rollup defs.
+      let leafColMap = null;
+      if (cur.k === 'shared' && cur.def.rel.k === 'aggregate' && !cur.def.rel.sets) {
+        const inner = unwrapRefProj(cur.def.rel.src).leaf;
+        if (inner.k === 'shared' && inner.def.rel.k === 'aggregate' && !inner.def.rel.sets) {
+          leafColMap = new Map(cur.cols.map((c, i) => [c, cur.picks[i]]));
+          cur = cur.def.rel;
+        }
+      }
+      if (cur.k === 'shared' && cur.def.rel.k === 'aggregate' && !cur.def.rel.sets) {
+        def = cur.def;
+        const B = def.rel;
+        set = B.keys.map((_, i) => i);
+        for (let i = 0; i < cur.cols.length; i++) {
+          const idx = B.cols.indexOf(cur.picks[i]);
+          if (idx < 0) return null;
+          colToBaseIdx.set(cur.cols[i], idx);
+        }
+      } else if (cur.k === 'aggregate' && !cur.sets) {
+        const { leaf: sh, pMap: shProj } = unwrapRefProj(cur.src);
+        if (sh.k !== 'shared' || sh.def.rel.k !== 'aggregate' || sh.def.rel.sets) return null;
+        def = sh.def;
+        const B = def.rel;
+        const shToBaseIdx = new Map(sh.cols.map((c, i) => [c, B.cols.indexOf(sh.picks[i])]));
+        const sMap = new Map();
+        for (const [c, shCol] of shProj) sMap.set(c, shToBaseIdx.get(shCol));
+        set = [];
+        const usedKeys = new Set();
+        const aggColToBase = new Map();
+        for (const k of cur.keys) {
+          if (k.expr.k !== 'ref') return null;
+          const idx = sMap.get(k.expr.col);
+          if (idx == null || idx < 0 || idx >= B.keys.length || usedKeys.has(idx)) return null;
+          usedKeys.add(idx);
+          set.push(idx);
+          aggColToBase.set(k.col, idx);
+        }
+        for (const a of cur.aggs) {
+          if (a.arg?.k !== 'ref' || hasExtraExpr(a)) return null;
+          const idx = sMap.get(a.arg.col);
+          if (idx == null || idx < B.keys.length || idx >= B.keys.length + B.aggs.length) return null;
+          const ba = B.aggs[idx - B.keys.length];
+          if (OVER_SET[ba.fn] !== a.fn || hasExtraExpr(ba) || !!a.extra?.exact !== !!ba.extra?.exact) return null;
+          aggColToBase.set(a.col, idx);
+        }
+        if (leafColMap) {
+          for (const [outC, aggC] of leafColMap) {
+            const idx = aggColToBase.get(aggC);
+            if (idx == null) return null;
+            colToBaseIdx.set(outC, idx);
+          }
+        } else {
+          colToBaseIdx = aggColToBase;
+        }
+      } else {
+        return null;
+      }
+
+      if (!baseDef) {
+        baseDef = def;
+        baseAgg = def.rel;
+        if (!baseAgg.keys.length || free(baseAgg).size) return null;
+        // Require plain stored model column refs so GROUPING(col) is always simple and unfolded across all 4 engines.
+        if (!baseAgg.keys.every(k => k.expr.k === 'ref' && k.expr.col.lineage && !k.expr.col.lineage.expr)) return null;
+      } else if (def !== baseDef) {
+        return null;
+      }
+
+      const sig = [...set].sort((a, b) => a - b).join(',');
+      if (seenSets.has(sig)) return null;
+      seenSets.add(sig);
+      branches.push({ set, colToBaseIdx, outExprs, preds });
+    }
+
+    // Substrait requires every grouping expression in `groupingExpressions` to appear in at least one set.
+    const covered = new Set(branches.flatMap(b => b.set));
+    if (covered.size !== baseAgg.keys.length) return null;
+
+    // Clone baseAgg and turn it into a single multi-grouping-set AggregateRel.
+    const bc = clone(baseAgg);
+    const B = bc.rel;
+    const sets = branches.map(b => b.set);
+    for (let i = 0; i < B.keys.length; i++) {
+      if (!sets.every(s => s.includes(i))) B.keys[i].col.nn = false;
+    }
+    const setCol = P.newCol('gset', 'int', { nn: true });
+    const G = { ...B, sets, setCol, cols: [...B.keys.map(k => k.col), ...B.aggs.map(a => a.col), setCol] };
+
+    // Remap each branch's output expressions and predicates onto G's columns.
+    const mapped = branches.map(b => {
+      const m = new Map();
+      for (const [col, idx] of b.colToBaseIdx) m.set(col, P.ref(G.cols[idx]));
+      const budget = { left: 4000 };
+      const outExprs = b.outExprs.map(e => substExpr(e, m, budget));
+      const preds = b.preds.map(p => substExpr(p, m, budget));
+      if (outExprs.some(e => !e) || preds.some(p => !p)) return null;
+      const pred = preds.length ? P.and(preds) : P.TRUE;
+      return { set: b.set, outExprs, pred };
+    });
+    if (mapped.some(x => !x)) return null;
+
+    const exprKey = e => text(e, new Map());
+    const combine = (exprs, t) => {
+      const firstKey = exprKey(exprs[0]);
+      if (exprs.every(e => exprKey(e) === firstKey)) return exprs[0];
+      // Direct rolled-up key optimization: if every branch with key i active emits ref(G.keys[i])
+      // and every branch with key i rolled up emits NULL literal, G.keys[i] already produces it directly!
+      for (let i = 0; i < B.keys.length; i++) {
+        const kCol = B.keys[i].col;
+        const ok = mapped.every((b, j) => (b.set.includes(i)
+          ? (exprs[j].k === 'ref' && exprs[j].col === kCol)
+          : (exprs[j].k === 'lit' && exprs[j].v === null)));
+        if (ok) return P.ref(kCol);
+      }
+      // Ensure NULL literals carry the union column's type so CASE branches have uniform SQL types.
+      const typed = exprs.map(e => (e.k === 'lit' && e.v === null && e.t !== t ? { ...e, t } : e));
+      return {
+        k: 'case',
+        w: typed.slice(0, -1).map((e, j) => [P.eq(P.ref(setCol), { k: 'lit', v: j, t: 'int', nn: true }), e]),
+        e: typed.at(-1),
+        t,
+      };
+    };
+
+    const branchPreds = mapped.map(b => b.pred);
+    const allTrue = branchPreds.every(p => p.k === 'pop' && p.op === 'true');
+    const predKey0 = exprKey(branchPreds[0]);
+    const combinedPred = branchPreds.every(p => exprKey(p) === predKey0)
+      ? branchPreds[0]
+      : P.or(branchPreds.map((p, j) => (p.k === 'pop' && p.op === 'true'
+        ? P.eq(P.ref(setCol), { k: 'lit', v: j, t: 'int', nn: true })
+        : P.and([P.eq(P.ref(setCol), { k: 'lit', v: j, t: 'int', nn: true }), p]))));
+    const filtered = allTrue ? G : P.select(G, combinedPred);
+    const outItems = u.cols.map((c, i) => ({ col: c, expr: combine(mapped.map(b => b.outExprs[i]), c.t) }));
+    const proj = P.projectAs(filtered, outItems);
+    return sharedOuterPred ? P.select(proj, sharedOuterPred) : proj;
+  };
+
+  const walkScalar = x => {
+    if (!x || typeof x !== 'object') return x;
+    if (x.k === 'exists') return { ...x, rel: R(x.rel) };
+    if (x.k === 'case') return { ...x, w: x.w.map(([c, v]) => [walkScalar(c), walkScalar(v)]), e: walkScalar(x.e) };
+    if (Array.isArray(x.a)) return { ...x, a: x.a.map(walkScalar) };
+    return x;
+  };
+  const R = r => {
+    r = mapKids(r, R);
+    r = mapScalars(r, walkScalar);
+    if (r.k === 'union') {
+      const collapsed = tryCollapse(r);
+      if (collapsed) return collapsed;
+    }
+    return r;
+  };
+  for (const d of root.defs ?? []) d.rel = R(d.rel);
+  return { ...root, src: R(root.src) };
+}
+
 export function rollup(root, options = {}) {
   const model = options?.model ?? null;
   let r = simplifyNullGuards(root);
@@ -2059,5 +2338,6 @@ export function rollup(root, options = {}) {
   r = simplifyFunctionalRangeJoin(r, model);
   r = simplifyRelAlgebra(r, model);
   r = collapseSelfWindow(r);
+  r = collapseRollupUnion(r);
   return r;
 }

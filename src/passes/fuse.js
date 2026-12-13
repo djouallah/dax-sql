@@ -30,7 +30,7 @@ function F(r) {
 function measureJoin(r) {
   if (r.k !== 'project' || r.src.k !== 'join' || r.src.kind !== 'left') return null;
   const g = r.src.right;
-  if (g.k !== 'aggregate' || !g.keys.length) return null;
+  if (g.k !== 'aggregate' || !g.keys.length || g.sets) return null;
   const on = conjuncts(r.src.on);
   if (on.length !== g.keys.length) return null;
   const outer = [], ops = [];
@@ -118,7 +118,7 @@ function nodeText(r, ids) {
     case 'join': return `${r.kind}|${r.on ? S(r.on) : ''}`;
     case 'apply': return `${r.outer}`;
     case 'union': return r.picks.map(p => p.map(c => ids.get(c)).join(',')).join('/');
-    case 'aggregate': return `${r.keys.map(k => S(k.expr)).join(',')}|${r.aggs.map(a => `${a.fn}(${a.arg ? S(a.arg) : ''})${JSON.stringify({ ...a.extra, delim: a.extra?.delim && S(a.extra.delim), k: a.extra?.k && S(a.extra.k), order: a.extra?.order?.map(o => `${S(o.expr)} ${o.desc}`) })}`).join(',')}`;
+    case 'aggregate': return `${r.keys.map(k => S(k.expr)).join(',')}|${r.sets ? JSON.stringify(r.sets) : ''}|${r.aggs.map(a => `${a.fn}(${a.arg ? S(a.arg) : ''})${JSON.stringify({ ...a.extra, delim: a.extra?.delim && S(a.extra.delim), k: a.extra?.k && S(a.extra.k), order: a.extra?.order?.map(o => `${S(o.expr)} ${o.desc}`) })}`).join(',')}`;
     case 'window': return `${r.part.map(S).join(',')}|${r.fns.map(f => `${f.fn}(${(f.a ?? []).map(S).join(',')}|${f.order.map(o => `${S(o.expr)} ${o.desc} ${o.mode} ${o.blanks} ${o.t}`).join(',')}|${f.frame ? `${f.frame.type}:${f.frame.start}:${f.frame.end}` : ''})`).join(',')}`;
     case 'values': return `${r.cols.map(c => c.t).join(',')}|${r.rows.map(row => row.map(S).join(',')).join('/')}`;
     case 'series': return `${S(r.start)},${S(r.end)},${S(r.step)},${r.t}`;

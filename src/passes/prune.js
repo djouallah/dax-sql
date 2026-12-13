@@ -43,7 +43,8 @@ export function prune(root) {
         if (!r.keys.length && !aggs.length && r.aggs.length) aggs = [r.aggs[0]];
         const srcUnique = aggs.every(a => a.fn === 'min' || a.fn === 'max');
         const src = N(r.src, union(...r.keys.map(k => refs(k.expr)), ...aggs.map(a => aggRefs(a))), srcUnique);
-        return { ...r, src, keys: r.keys.map(k => ({ ...k, expr: S(k.expr) })), aggs: aggs.map(a => ({ ...a, arg: a.arg && S(a.arg) })), cols: [...r.keys.map(k => k.col), ...aggs.map(a => a.col)] };
+        const cols = [...r.keys.map(k => k.col), ...aggs.map(a => a.col), ...(r.setCol ? [r.setCol] : [])];
+        return { ...r, src, keys: r.keys.map(k => ({ ...k, expr: S(k.expr) })), aggs: aggs.map(a => ({ ...a, arg: a.arg && S(a.arg) })), cols };
       }
       case 'join': {
         if (unique && r.kind === 'left' && !r.right.cols.some(c => want.has(c))) return N(r.left, want, true);

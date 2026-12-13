@@ -102,7 +102,9 @@ export function readSubstrait(plan, model, options = {}) {
         const cs = out();
         const keys = (b.groupingExpressions ?? []).map((e, i) => ({ col: cs[i], expr: ex(e, src.cols) }));
         const aggs = (b.measures ?? []).map((m, j) => ({ col: cs[keys.length + j], ...measure(m.measure, src.cols) }));
-        return { k: 'aggregate', src, keys, aggs, cols: cs };
+        const sets = b.groupings?.length > 1 ? b.groupings.map(g => g.expressionReferences ?? []) : null;
+        const setCol = sets ? cs[keys.length + aggs.length] : null;
+        return { k: 'aggregate', src, keys, aggs, ...(sets ? { sets, setCol } : {}), cols: cs };
       }
       case 'join': {
         const left = rd(b.left), right = rd(b.right);

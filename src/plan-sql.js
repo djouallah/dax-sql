@@ -253,7 +253,8 @@ export class PlanSql {
         for (const k of [r.src, r.left, r.right, ...(r.srcs ?? [])]) walk(k);
       };
       walk(rel);
-      return { hasJoin, heavy: hasJoin || hasAgg || expensiveLeaf, expensiveLeaf, scansLarge: scansLarge(rel) };
+      const compactAgg = rel?.k === 'aggregate' && !rel.sets && rel.keys.length <= 3 && hasJoin;
+      return { hasJoin, heavy: hasJoin || hasAgg || expensiveLeaf, expensiveLeaf, compactAgg, scansLarge: scansLarge(rel) };
     };
     const mat = d => {
       if (!this.d.materialized) return '';
@@ -523,6 +524,12 @@ export class PlanSql {
         if (keyBelow.length) src = `(SELECT *, ${keyBelow.join(', ')} FROM ${src}) AS ${this.alias('s')}`;
         if (below.length) src = `(SELECT *, ${below.join(', ')} FROM ${src}) AS ${this.alias('s')}`;
         const by = keys.map((k, i) => (folded[i] ? this.d.foldText(k) : k));
+        if (r.sets) {
+          const gs = r.sets.map(s => `(${s.map(i => by[i]).join(', ')})`).join(', ');
+          const setExpr = `CASE ${r.sets.slice(0, -1).map((s, idx) => `WHEN ${by.map((b, i) => `GROUPING(${b}) = ${s.includes(i) ? 0 : 1}`).join(' AND ')} THEN ${idx}`).join(' ')} ELSE ${r.sets.length - 1} END`;
+          sel.push(`${setExpr} AS ${cn(r.setCol)}`);
+          return `SELECT ${sel.join(', ')} FROM ${src} GROUP BY GROUPING SETS (${gs})`;
+        }
         return `SELECT ${sel.join(', ')} FROM ${src}${keys.length ? ` GROUP BY ${by.join(', ')}` : ''}`;
       }
       case 'join': return `SELECT * FROM ${read(r)}`;
@@ -682,7 +689,12 @@ export class PlanSql {
         // (Against constants of no ASCII letter alone ('', '0', '|'): as they are, the same answer:
         // a text with a letter is none of them either way.)
         const letterless = v => v.k === 'lit' && typeof v.v === 'string' && !/[A-Za-z]/.test(v.v);
+        const asciiLit = v => v.k === 'lit' && typeof v.v === 'string' && /^[\x00-\x7f]*$/.test(v.v);
         if (equalities.has(x.op) && x.op !== 'key' && x.a.slice(1).every(letterless)) { /* compared as they are */ }
+        // (asciiEq: e.g. Polars compares a column to pure-ASCII literals via OCTET_LENGTH=LENGTH AND UPPER without REGEXP_REPLACE.)
+        else if (this.d.asciiEq && (x.op === 'eq' || x.op === 'ne' || x.op === 'in') && x.a[0].k === 'ref' && x.a.slice(1).every(asciiLit)) {
+          return this.d.asciiEq(x.op, A[0], x.a.slice(1).map(v => v.v));
+        }
         // (comparedText: the first side as the dialect reads it as text, when it is no column or constant.)
         else if (equalities.has(x.op)) for (let i = 0; i < A.length; i++) A[i] = this.d.asciiUpper(i === 0 && !plain && this.d.comparedText ? this.d.comparedText(A[i]) : A[i], x.a[i].k === 'lit' ? x.a[i].v : undefined);
 

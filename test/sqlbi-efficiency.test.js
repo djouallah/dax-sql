@@ -476,17 +476,31 @@ test('efficiency: post-rollup outer+pushdown filters "product" before joining "s
   }
   const ts = createCompiler(model, { dialect: 'tsql', orphans: () => false });
   const sql09 = ts.compile(queryById('09-').dax).sql;
-  // Duplicate CategoryName sales CTEs collapse to one single-statement WITH (avoiding Fabric #temp DDL tax).
+  // Duplicate CategoryName sales CTEs collapse to one; 5x-read compact star aggregate materializes once as #temp.
   assert.equal((sql09.match(/FROM\s+"product"/g) ?? []).length, 2, `09 [tsql] duplicated CategoryName CTE:\n${sql09}`);
-  assert.doesNotMatch(sql09, /SELECT \* INTO #v\d+_/i, `09 [tsql] should stay a single WITH statement (avoid Fabric #temp DDL overhead):\n${sql09}`);
+  assert.equal((sql09.match(/SELECT \* INTO #v\d+_/gi) ?? []).length, 1, `09 [tsql] should materialize 5x-read compact star CTE once:\n${sql09}`);
+  // Queries without >= 5x compact aggregate fan-out (e.g. 07, 03) must stay single WITH statements (no #temp DDL tax).
+  for (const prefix of ['03-', '07-']) {
+    const s = createCompiler(model, { dialect: 'tsql' }).compile(queryById(prefix).dax).sql;
+    assert.doesNotMatch(s, /SELECT \* INTO #v\d+_/i, `${prefix} [tsql] should stay single WITH without #temp:\n${s}`);
+  }
+  // Default mode (no orphans hint): Polars 46 & 40 fold impossible blank-row EXISTS and use regex-free OCTET_LENGTH=LENGTH ASCII equality.
+  const plDef = createCompiler(model, { dialect: 'polars' });
+  const pl46 = plDef.planSql(queryById('46-').dax, { unnest: true }).sql;
+  assert.equal(countSalesScans(pl46), 1, `46 [polars default] should scan "sales" once:\n${pl46}`);
+  assert.doesNotMatch(pl46, /REGEXP_REPLACE|EXISTS/i, `46 [polars default] should eliminate REGEXP_REPLACE and impossible EXISTS:\n${pl46}`);
+  const pl40 = plDef.planSql(queryById('40-').dax, { unnest: true }).sql;
+  assert.doesNotMatch(pl40, /REGEXP_REPLACE|EXISTS/i, `40 [polars default] should eliminate REGEXP_REPLACE and impossible EXISTS:\n${pl40}`);
 });
 
-test('efficiency: 16 rollup fuses PY Sales into 1 scan across all 4 dialects and keeps belowJoins pre-agg on 16/25/40', () => {
+test('efficiency: 16 rollup fuses PY Sales and collapses into single-pass GROUPING SETS across all 4 dialects', () => {
   const q16 = queryById('16-');
   for (const dialect of ['duckdb', 'tsql', 'polars', 'datafusion']) {
-    const c = createCompiler(model, { dialect, orphans: () => false });
-    const { sql } = c.compile(q16.dax);
+    // Test default mode (no orphans hint, matching sqlbi/run.mjs)
+    const c = createCompiler(model, { dialect });
+    const { sql } = c.planSql(q16.dax, dialect === 'duckdb' ? { correlated: true } : { unnest: true });
     assert.equal(countSalesScans(sql), 1, `16 [${dialect}] scans "sales" ${countSalesScans(sql)} times (target 1)`);
+    assert.match(sql, /GROUP BY GROUPING SETS/i, `16 [${dialect}] should collapse rollup UNION ALL into GROUPING SETS:\n${sql}`);
   }
   // Without tableRows, 2-FK belowJoins must still pre-aggregate 40 and 25 before dimension joins.
   const df = createCompiler(model, { dialect: 'datafusion' });

@@ -287,12 +287,24 @@ function parseSql(src) {
     if (t.t !== 'id') throw new Error(`unexpected ${t.v}`);
     if (!t.q && t.up === 'NULL') return { k: 'null' };
     if (!t.q && (t.up === 'TRUE' || t.up === 'FALSE')) return { k: 'bool', v: t.up === 'TRUE' };
+    if (!t.q && (t.up === 'DATE' || t.up === 'TIMESTAMP' || t.up === 'TIMESTAMP_NTZ') && peek()?.t === 'str') {
+      return { k: 'date', v: toks[i++].v };
+    }
     if (!t.q && t.up === 'CASE') {
       const whens = [];
       while (eat('WHEN')) { const when = level(0); need('THEN'); whens.push({ when, then: level(0) }); }
       const otherwise = eat('ELSE') ? level(0) : null;
       need('END');
       return { k: 'case', whens, else: otherwise };
+    }
+    if (!t.q && t.up === 'EXTRACT' && op('(')) {
+      i++;
+      const part = toks[i++]?.up;
+      if (!part) throw new Error('EXTRACT expects a date part');
+      need('FROM');
+      const e = level(0);
+      need(')');
+      return { k: 'call', fn: 'EXTRACT', args: [{ k: 'str', v: part }, e], distinct: false };
     }
     if (!t.q && t.up === 'CAST' && op('(')) {
       i++;
@@ -436,8 +448,18 @@ function toDax(root, resolve, metric = () => null) {
         if (!c) throw new Error(`no field ${e.parts.join('.')}`);
         return daxCol(c.table, c.column);
       }
+      case 'date': {
+        const m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?$/.exec(e.v.trim());
+        if (!m) throw new Error(`date literal ${e.v}`);
+        const d = `DATE(${+m[1]}, ${+m[2]}, ${+m[3]})`;
+        return m[4] != null ? `(${d} + TIME(${+m[4]}, ${+m[5]}, ${+(m[6] ?? 0)}))` : d;
+      }
       case 'cast': {
-        const to = { DOUBLE: 'DOUBLE', FLOAT: 'DOUBLE', INTEGER: 'INTEGER', INT: 'INTEGER', BIGINT: 'INTEGER', DECIMAL: 'CURRENCY', NUMERIC: 'CURRENCY' }[e.type];
+        if (e.type === 'DATE') {
+          const x = dax(e.e);
+          return `IF(ISBLANK(${x}), BLANK(), DATE(YEAR(${x}), MONTH(${x}), DAY(${x})))`;
+        }
+        const to = { DOUBLE: 'DOUBLE', FLOAT: 'DOUBLE', INTEGER: 'INTEGER', INT: 'INTEGER', BIGINT: 'INTEGER', DECIMAL: 'CURRENCY', NUMERIC: 'CURRENCY', TIMESTAMP: 'DATETIME', TIMESTAMP_NTZ: 'DATETIME' }[e.type];
         if (!to) throw new Error(`CAST to ${e.type}`);
         return `CONVERT(${dax(e.e)}, ${to})`;
       }
@@ -518,14 +540,29 @@ function toDax(root, resolve, metric = () => null) {
         }
         // Dates, blank where SQL's are NULL (DAX's YEAR of a blank is 1899).
         const orBlank = (args, x) => `IF(${args.map(a => `ISBLANK(${a})`).join(' || ')}, BLANK(), ${x})`;
-        if (['YEAR', 'MONTH', 'DAY'].includes(e.fn) && e.args.length === 1 && !e.distinct) {
-          const d = dax(e.args[0]);
-          return orBlank([d], `${e.fn}(${d})`);
+        const datePart = (part, arg) => {
+          const d = dax(arg);
+          // OSSIE_SQL_2026 DAYOFWEEK is ISO 8601 (Monday=1 .. Sunday=7, apache/ossie#848).
+          if (part === 'DAYOFWEEK') return orBlank([d], `WEEKDAY(${d}, 2)`);
+          if (part === 'DAYOFYEAR') return orBlank([d], `DATEDIFF(DATE(YEAR(${d}), 1, 1), ${d}, DAY) + 1`);
+          if (['YEAR', 'QUARTER', 'MONTH', 'DAY', 'HOUR', 'MINUTE', 'SECOND'].includes(part)) return orBlank([d], `${part}(${d})`);
+          throw new Error(`date part ${part}`);
+        };
+        if (['YEAR', 'QUARTER', 'MONTH', 'DAY', 'HOUR', 'MINUTE', 'SECOND', 'DAYOFWEEK', 'DAYOFYEAR'].includes(e.fn) && e.args.length === 1 && !e.distinct) {
+          return datePart(e.fn, e.args[0]);
+        }
+        if ((e.fn === 'EXTRACT' || e.fn === 'DATE_PART') && e.args.length === 2 && !e.distinct && e.args[0].k === 'str') {
+          return datePart(e.args[0].v.toUpperCase(), e.args[1]);
         }
         if (e.fn === 'DATE_TRUNC' && e.args.length === 2 && e.args[0].k === 'str') {
           const d = dax(e.args[1]), unit = e.args[0].v.toLowerCase();
-          const start = { year: `DATE(YEAR(${d}), 1, 1)`, quarter: `DATE(YEAR(${d}), (QUARTER(${d}) - 1) * 3 + 1, 1)`,
-            month: `DATE(YEAR(${d}), MONTH(${d}), 1)`, day: `DATE(YEAR(${d}), MONTH(${d}), DAY(${d}))` }[unit];
+          const start = {
+            year: `DATE(YEAR(${d}), 1, 1)`,
+            quarter: `DATE(YEAR(${d}), (QUARTER(${d}) - 1) * 3 + 1, 1)`,
+            month: `DATE(YEAR(${d}), MONTH(${d}), 1)`,
+            week: `(DATE(YEAR(${d}), MONTH(${d}), DAY(${d})) - (WEEKDAY(${d}, 2) - 1))`,
+            day: `DATE(YEAR(${d}), MONTH(${d}), DAY(${d}))`,
+          }[unit];
           if (!start) throw new Error(`DATE_TRUNC('${e.args[0].v}', ...)`);
           return orBlank([d], start);
         }
@@ -533,6 +570,9 @@ function toDax(root, resolve, metric = () => null) {
           const unit = e.args[0].parts[0].toUpperCase();
           if (!['DAY', 'WEEK', 'MONTH', 'QUARTER', 'YEAR', 'HOUR', 'MINUTE', 'SECOND'].includes(unit)) throw new Error(`DATEDIFF(${unit}, ...)`);
           const a = dax(e.args[1]), b = dax(e.args[2]);
+          // OSSIE_SQL_2026 DATEDIFF counts boundaries crossed; week boundaries are Monday-start
+          // (DATE_TRUNC('week', ...), apache/ossie#816), whereas DAX WEEK starts Sunday.
+          if (unit === 'WEEK') return orBlank([a, b], `DATEDIFF((${a}) - 1, (${b}) - 1, WEEK)`);
           return orBlank([a, b], `DATEDIFF(${a}, ${b}, ${unit})`);
         }
         if (e.fn === 'COUNT') return count(e);

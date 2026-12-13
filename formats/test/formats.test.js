@@ -19,6 +19,7 @@ import { DuckDBInstance } from '@duckdb/node-api';
 import { createCompiler } from '../../src/index.js';
 import { tmslToModel, directLakeTables, unplacedTables, storageMode } from '../tmsl.js';
 import { tmslToOssie, ossieToTmsl, ossieToModel, ossieSources, tmslType, OSSIE, fabricRefusals } from '../ossie.js';
+import { compileWide } from '../ossie-wide.js';
 import { metricDax } from '../ossie-sql.js';
 import { readModel, formatOf, modelFiles } from '../model.js';
 import { stringify } from 'yaml';
@@ -986,4 +987,126 @@ test('ossieToTmsl: a document that lacks what the reader goes by, or names a typ
   // A time of day is a dateTime; a type outside the portable ones is not known.
   const cols = ossieToTmsl({ version: v, name: 'm', datasets: [{ ...d, fields: [{ name: 'a', datatype: 'Time', expression: { sql: 'a' } }, { name: 'b', datatype: 'Opaque', expression: { sql: 'b' } }] }] }).model.tables[0].columns;
   assert.deepEqual(cols.map(c => c.dataType), ['dateTime', undefined]);
+});
+
+test('Ossie main (#868, #848, #816, #753): opaque OSSIE_SQL_2026 in nonportable_dialects, ISO DAYOFWEEK, boundary DATEDIFF, DATE_TRUNC week', async () => {
+  const skipped = [];
+  const doc = {
+    version: OSSIE.version,
+    name: 'dates',
+    datasets: [{
+      name: 'events',
+      source: 'events',
+      primary_key: ['id'],
+      fields: [
+        { name: 'id', datatype: 'Integer', expression: { sql: 'id' } },
+        { name: 'd1', datatype: 'Date', expression: { sql: 'd1' } },
+        { name: 'd2', datatype: 'Date', expression: { sql: 'd2' } },
+        { name: 'dow_ex', datatype: 'Integer', expression: { sql: 'EXTRACT(DAYOFWEEK FROM d1)' } },
+        { name: 'dow_dp', datatype: 'Integer', expression: { sql: "DATE_PART('dayofweek', d1)" } },
+        { name: 'wk_trunc', datatype: 'Date', expression: { sql: "DATE_TRUNC('week', d1)" } },
+        { name: 'wk_diff', datatype: 'Integer', expression: { sql: 'DATEDIFF(week, d1, d2)' } },
+        { name: 'mo_diff', datatype: 'Integer', expression: { sql: 'DATEDIFF(month, d1, d2)' } },
+        { name: 'ts_ntz', datatype: 'DateTime', expression: { sql: 'CAST(d1 AS TIMESTAMP_NTZ)' } },
+      ],
+      metrics: [
+        { name: 'n', expression: { sql: 'COUNT(*)' } },
+        // #868: OSSIE_SQL_2026 inside nonportable_dialects is opaque (not portable sql).
+        { name: 'opaque_only', expression: { nonportable_dialects: [{ dialect: 'OSSIE_SQL_2026', expression: 'COUNT(*)' }] } },
+      ],
+    }],
+  };
+  const bim = ossieToTmsl(doc, { onSkip: s => skipped.push(s) });
+  assert.deepEqual(skipped.map(s => s.name), ['opaque_only']);
+  const c = createCompiler(tmslToModel(bim));
+  const db = await DuckDBInstance.create(':memory:');
+  const con = await db.connect();
+  try {
+    await con.run(`CREATE TABLE events (id INT, d1 DATE, d2 DATE);
+      INSERT INTO events VALUES
+        (1, DATE '1981-01-05', DATE '1981-01-11'),
+        (2, DATE '2026-01-03', DATE '2026-01-04'),
+        (3, DATE '2026-01-04', DATE '2026-01-05'),
+        (4, DATE '2015-12-31', DATE '2016-01-01'),
+        (5, DATE '2016-01-01', DATE '2015-12-31'),
+        (6, NULL, DATE '2026-01-05');`);
+    const { sql } = c.compile(`EVALUATE SUMMARIZECOLUMNS(events[id], events[dow_ex], events[dow_dp], events[wk_trunc], events[wk_diff], events[mo_diff], "n", [n]) ORDER BY events[id]`);
+    const rows = (await con.runAndReadAll(sql)).getRowsJS();
+    // 1: Mon 1981-01-05 -> ISO dow=1, trunc=1981-01-05, Mon..Sun wk_diff=0
+    assert.deepEqual([Number(rows[0][0]), Number(rows[0][1]), Number(rows[0][2]), Number(rows[0][4])], [1, 1, 1, 0]);
+    // 2: Sat 2026-01-03 -> Sun 2026-01-04: ISO dow=6, Monday-week diff=0
+    assert.deepEqual([Number(rows[1][0]), Number(rows[1][1]), Number(rows[1][4])], [2, 6, 0]);
+    // 3: Sun 2026-01-04 -> Mon 2026-01-05: ISO dow=7, Monday-week diff=1
+    assert.deepEqual([Number(rows[2][0]), Number(rows[2][1]), Number(rows[2][4])], [3, 7, 1]);
+    // 4 & 5: boundary-crossing DATEDIFF(month) forward (+1) and backward (-1)
+    assert.equal(Number(rows[3][5]), 1);
+    assert.equal(Number(rows[4][5]), -1);
+    // 6: NULL date yields NULL
+    assert.equal(rows[5][1], null);
+    assert.equal(rows[5][4], null);
+    // Layer 2 SQL front end: EXTRACT(DAYOFWEEK), DATE_PART('dayofweek'), DATE_TRUNC('week'), DATEDIFF(week)
+    const { sql: l2 } = c.compileStatement(`SELECT EXTRACT(DAYOFWEEK FROM d1) AS dow, DATE_PART('dayofweek', d1) AS dp, DATEDIFF(week, d1, d2) AS wdiff, AGG(events.n) AS n FROM dates.events WHERE d1 IS NOT NULL AND DATE_TRUNC('week', d1) = d1 GROUP BY 1, 2, 3`, 'dates');
+    const l2Rows = (await con.runAndReadAll(l2)).getRowsJS();
+    assert.equal(l2Rows.length, 1);
+    assert.deepEqual([Number(l2Rows[0][0]), Number(l2Rows[0][1]), Number(l2Rows[0][2]), Number(l2Rows[0][3])], [1, 1, 0, 1]);
+  } finally {
+    con.closeSync();
+    db.closeSync();
+  }
+});
+
+test('Ossie Layer 3 (#881): equal output column names allowed in single-branch and multi-branch queries', async () => {
+  const doc = {
+    version: OSSIE.version,
+    name: 'shop',
+    datasets: [
+      { name: 'customers', source: 'customers', primary_key: ['customer_id'], fields: [
+        { name: 'customer_id', datatype: 'String', expression: { sql: 'customer_id' } },
+        { name: 'region', datatype: 'String', expression: { sql: 'region' } },
+      ] },
+      { name: 'orders', source: 'orders', primary_key: ['order_id'], fields: [
+        { name: 'order_id', datatype: 'String', expression: { sql: 'order_id' } },
+        { name: 'customer_id', datatype: 'String', expression: { sql: 'customer_id' } },
+        { name: 'amount', datatype: 'Integer', expression: { sql: 'amount' } },
+      ], metrics: [{ name: 'total_revenue', expression: { sql: 'SUM(amount)' } }] },
+      { name: 'returns', source: 'returns', primary_key: ['return_id'], fields: [
+        { name: 'return_id', datatype: 'String', expression: { sql: 'return_id' } },
+        { name: 'customer_id', datatype: 'String', expression: { sql: 'customer_id' } },
+        { name: 'amount', datatype: 'Integer', expression: { sql: 'amount' } },
+      ], metrics: [{ name: 'total_returns', expression: { sql: 'SUM(amount)' } }] },
+    ],
+    relationships: [
+      { name: 'o_c', from: 'orders', to: 'customers', from_columns: ['customer_id'], to_columns: ['customer_id'] },
+      { name: 'r_c', from: 'returns', to: 'customers', from_columns: ['customer_id'], to_columns: ['customer_id'] },
+    ],
+  };
+  const db = await DuckDBInstance.create(':memory:');
+  const con = await db.connect();
+  try {
+    await con.run(`CREATE TABLE customers (customer_id VARCHAR, region VARCHAR);
+      INSERT INTO customers VALUES ('C1', 'EAST'), ('C2', 'WEST');
+      CREATE TABLE orders (order_id VARCHAR, customer_id VARCHAR, amount INT);
+      INSERT INTO orders VALUES ('O1', 'C1', 300), ('O2', 'C2', 50);
+      CREATE TABLE returns (return_id VARCHAR, customer_id VARCHAR, amount INT);
+      INSERT INTO returns VALUES ('R1', 'C1', 25);`);
+    // Single-branch duplicate output names (a25)
+    const q1 = compileWide(doc, {
+      dimensions: ['customers.customer_id', 'orders.customer_id'],
+      metrics: [{ metric: 'orders.total_revenue', alias: 'customer_id' }],
+    });
+    const r1 = await con.runAndReadAll(q1.sql);
+    assert.deepEqual(r1.columnNames(), ['customer_id', 'customer_id', 'customer_id']);
+    assert.deepEqual(r1.getRowsJS().map(r => [r[0], r[1], Number(r[2])]).sort(), [['C1', 'C1', 300], ['C2', 'C2', 50]]);
+    // Multi-branch duplicate metric names (a26)
+    const q2 = compileWide(doc, {
+      dimensions: ['customers.region'],
+      metrics: ['returns.total_returns', { metric: 'orders.total_revenue', alias: 'total_returns' }],
+    });
+    const r2 = await con.runAndReadAll(q2.sql);
+    assert.deepEqual(r2.columnNames(), ['region', 'total_returns', 'total_returns']);
+    assert.deepEqual(r2.getRowsJS().map(r => [r[0], r[1] == null ? null : Number(r[1]), Number(r[2])]).sort(), [['EAST', 25, 300], ['WEST', null, 50]]);
+  } finally {
+    con.closeSync();
+    db.closeSync();
+  }
 });

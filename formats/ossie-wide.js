@@ -9,15 +9,18 @@
 //                                                       options).compileStatement)
 //
 // An error is a DaxError whose message starts with the code of Section 8 (`wide` holds it):
-// E_INVALID_QUERY is SYNTAX, E_DEFERRED_* ERROR, every other SEMANTIC.
+// E_INVALID_QUERY is SYNTAX, E_DEFERRED_* ERROR, E_UNSUPPORTED_QUERY UNSUPPORTED, every other SEMANTIC.
 import { DaxError } from '../src/errors.js';
 import { parseSql } from '../src/sql.js';
 import { createCompiler } from '../src/index.js';
-import { ossieToModel, dialectsOf } from './ossie.js';
+import { ossieToModel } from './ossie.js';
 import { sqlName } from './ossie-sql.js';
 
 const fail = (wide, msg) => {
-  const code = wide === 'E_INVALID_QUERY' ? 'SYNTAX' : wide.startsWith('E_DEFERRED_') ? 'ERROR' : 'SEMANTIC';
+  const code = wide === 'E_INVALID_QUERY' ? 'SYNTAX'
+    : wide === 'E_UNSUPPORTED_QUERY' ? 'UNSUPPORTED'
+    : wide.startsWith('E_DEFERRED_') ? 'ERROR'
+    : 'SEMANTIC';
   const e = new DaxError(`${wide}: ${msg}`, { code });
   e.wide = wide;
   throw e;
@@ -71,7 +74,10 @@ function index(doc) {
   });
   return { datasets, metrics, steps };
 }
-const sqlOf = m => m?.expression?.sql ?? (dialectsOf(m?.expression) ?? []).find(d => /^(OSSIE_SQL_2026|ANSI_SQL)$/i.test(d.dialect))?.expression ?? null;
+const sqlOf = m => m?.expression?.sql
+  ?? m?.expression?.dialects?.find(d => /^(OSSIE_SQL_2026|ANSI_SQL)$/i.test(d.dialect))?.expression
+  ?? m?.expression?.nonportable_dialects?.find(d => /^ANSI_SQL$/i.test(d.dialect))?.expression
+  ?? null;
 
 // Every path from dataset x to dataset y: steps with no dataset twice (the path to itself empty).
 function paths(model, x, y) {
@@ -190,15 +196,16 @@ export function wideToSql(doc, query) {
   const filterSets = [...new Set(filterRefs.map(r => r.ds))];
   if (filterSets.length > 1) fail('E_CROSS_DATASET_FILTER', `filter reads datasets ${filterSets.map(d => model.datasets.get(d).name).join(', ')}: ${filter}`);
   const filterDs = filterSets[0] ?? null;
-  // 9. Output names, unique.
-  const names = new Map();
+  // Output names (Section 3.8.1): need not be unique (E_NAME_COLLISION removed in apache/ossie#881).
+  const outSeen = new Set();
+  let hasDupOut = false;
   for (const e of [...dims, ...mets]) {
     e.out = e.alias ?? String(e.ref).split('.').pop();
-    const other = names.get(lc(e.out));
-    if (other) fail('E_NAME_COLLISION', `${other.ref} and ${e.ref} have output name ${e.out}`);
-    names.set(lc(e.out), e);
+    const k = lc(e.out);
+    if (outSeen.has(k)) hasDupOut = true;
+    outSeen.add(k);
   }
-  // 10-12. Each metric's components (Section 5.2): a dataset's metric is one, with its dataset
+  // 9-11. Each metric's components (Section 5.2): a dataset's metric is one, with its dataset
   // as home; in a model's metric, each aggregate is one, its home the one dataset it reads.
   const added = new Map();   // home -> [{ name, sql }]: the measures the lowering adds
   let n = 0;
@@ -314,8 +321,18 @@ export function wideToSql(doc, query) {
   let sql;
   if (branches.length === 1) {
     const b = branches[0];
-    const items = [...dims.map(d => `${dimSql(d)} AS ${sqlName(d.out)}`), ...mets.map(e => `${metricSql(e, agg)} AS ${sqlName(e.out)}`)];
-    sql = `SELECT\n  ${items.join(',\n  ')}\n${from(b.home)}${where}${groupBy}`;
+    if (!hasDupOut) {
+      const items = [...dims.map(d => `${dimSql(d)} AS ${sqlName(d.out)}`), ...mets.map(e => `${metricSql(e, agg)} AS ${sqlName(e.out)}`)];
+      sql = `SELECT\n  ${items.join(',\n  ')}\n${from(b.home)}${where}${groupBy}`;
+    } else {
+      // Equal output names (apache/ossie#881): give the single-branch model query unique internal
+      // names so DAX compilation stays unambiguous, then project the requested output names outside.
+      const inner = [
+        ...dims.map((d, i) => ({ expr: dimSql(d), internal: `__c${i + 1}`, out: d.out })),
+        ...mets.map((e, i) => ({ expr: metricSql(e, agg), internal: `__c${dims.length + i + 1}`, out: e.out })),
+      ];
+      sql = `WITH b AS (\nSELECT\n  ${inner.map(x => `${x.expr} AS ${x.internal}`).join(',\n  ')}\n${from(b.home)}${where}${groupBy}\n)\nSELECT\n  ${inner.map(x => `b.${x.internal} AS ${sqlName(x.out)}`).join(',\n  ')}\nFROM b`;
+    }
   } else {
     const used = new Set();
     for (const b of branches) {
@@ -325,8 +342,17 @@ export function wideToSql(doc, query) {
       b.name = name;
       b.cols = new Map(b.parts.map((p, i) => [p.measure, `c${i + 1}`]));
     }
+    const maxParts = Math.max(0, ...branches.map(b => b.parts.length));
+    const reserved = new Set(['present', ...Array.from({ length: maxParts }, (_, i) => `c${i + 1}`)]);
+    const dimKeySeen = new Set();
+    const dimKeys = dims.map((d, i) => {
+      const k = lc(d.out);
+      const unique = !dimKeySeen.has(k) && !reserved.has(k);
+      dimKeySeen.add(k);
+      return unique ? d.out : `__k${i + 1}`;
+    });
     const ctes = branches.map(b => {
-      const items = [...dims.map(d => `${dimSql(d)} AS ${sqlName(d.out)}`), ...b.parts.map(p => `${agg(p)} AS ${b.cols.get(p.measure)}`), ...(dims.length ? ['1 AS present'] : [])];
+      const items = [...dims.map((d, i) => `${dimSql(d)} AS ${sqlName(dimKeys[i])}`), ...b.parts.map(p => `${agg(p)} AS ${b.cols.get(p.measure)}`), ...(dims.length ? ['1 AS present'] : [])];
       return `${b.name} AS (\nSELECT\n  ${items.join(',\n  ')}\n${from(b.home)}${where}${groupBy}\n)`;
     });
     const branchOf = p => branches.find(b => b.home === p.home);
@@ -334,9 +360,12 @@ export function wideToSql(doc, query) {
       const b = branchOf(p), v = `${b.name}.${b.cols.get(p.measure)}`;
       return dims.length && p.empty != null ? `CASE WHEN ${b.name}.present IS NULL THEN ${p.empty} ELSE ${v} END` : v;
     };
-    const items = [...dims.map(d => `keys.${sqlName(d.out)}`), ...mets.map(e => `${metricSql(e, val)} AS ${sqlName(e.out)}`)];
+    const items = [
+      ...dims.map((d, i) => (dimKeys[i] === d.out ? `keys.${sqlName(d.out)}` : `keys.${sqlName(dimKeys[i])} AS ${sqlName(d.out)}`)),
+      ...mets.map(e => `${metricSql(e, val)} AS ${sqlName(e.out)}`),
+    ];
     if (dims.length) {
-      const keyCols = dims.map(d => sqlName(d.out));
+      const keyCols = dimKeys.map(k => sqlName(k));
       ctes.push(`keys AS (\n${branches.map(b => `SELECT ${keyCols.join(', ')} FROM ${b.name}`).join('\nUNION\n')}\n)`);
       const joins = branches.map(b => `LEFT JOIN ${b.name}\n  ON ${keyCols.map(k => `${b.name}.${k} IS NOT DISTINCT FROM keys.${k}`).join(' AND ')}`);
       sql = `WITH ${ctes.join(', ')}\nSELECT\n  ${items.join(',\n  ')}\nFROM keys\n${joins.join('\n')}`;

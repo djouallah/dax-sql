@@ -341,10 +341,12 @@ export function tmslToOssie(bim, name = 'model', { source = () => null } = {}) {
 }
 
 const dax = o => dialectsOf(o.expression)?.find(d => d.dialect === 'DAX')?.expression;
-// A field's or a metric's SQL: the portable `sql`, or a SQL dialect (files of earlier drafts
-// wrote ANSI_SQL).
+// A field's or a metric's SQL: the portable `sql`, or an ANSI_SQL entry (files of earlier drafts
+// wrote ANSI_SQL or OSSIE_SQL_2026 under `dialects`; per apache/ossie#868 an OSSIE_SQL_2026 entry
+// in `nonportable_dialects` is opaque and never stands in for top-level `sql`).
 const sqlOf = o => o.expression?.sql
-  ?? dialectsOf(o.expression)?.find(d => d.dialect === 'OSSIE_SQL_2026' || d.dialect === 'ANSI_SQL')?.expression;
+  ?? o.expression?.dialects?.find(d => d.dialect === 'OSSIE_SQL_2026' || d.dialect === 'ANSI_SQL')?.expression
+  ?? o.expression?.nonportable_dialects?.find(d => d.dialect === 'ANSI_SQL')?.expression;
 // Back: what the core says, and the extension over it; a property it holds as null is one
 // the TMSL did not have.
 // A relationship's Power BI sides: its many side from, its one side to. Ossie states its
@@ -567,7 +569,7 @@ const PUBLISH = { version: '0.2.0.dev0', dialects: ['DAX', 'ANSI_SQL', 'SNOWFLAK
 const freeze = xs => Object.freeze([...xs]);
 export const OSSIE = Object.freeze({
   version: VERSION,
-  commit: 'f42608903ecf1075f941435326e083f4a8d8a085',
+  commit: 'ba526df64bb16ef8e18f72e4f60b20366a0f7572',
   reads: freeze(READS),
   fabric: freeze(FABRIC_VERSIONS),
   dialects: Object.freeze({ reads: freeze(['DAX', 'OSSIE_SQL_2026', 'ANSI_SQL']), writes: freeze(['DAX', 'OSSIE_SQL_2026']), standard: 'OSSIE_SQL_2026' }),

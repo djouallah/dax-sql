@@ -113,8 +113,8 @@ const KEYWORDS = new Set(['SELECT', 'FROM', 'WHERE', 'GROUP', 'BY', 'HAVING', 'O
   'OR', 'NOT', 'IN', 'IS', 'NULL', 'BETWEEN', 'LIKE', 'CASE', 'WHEN', 'THEN', 'ELSE', 'END', 'ASC', 'DESC', 'NULLS',
   'ALL', 'DISTINCT', 'TRUE', 'FALSE', 'CAST', 'JOIN', 'UNION', 'ON', 'WITH', 'QUALIFY', 'WINDOW', 'OVER', 'INTERSECT',
   'EXCEPT', 'FETCH', 'INNER', 'LEFT', 'RIGHT', 'FULL', 'OUTER', 'CROSS', 'USING', 'NATURAL']);
-// EXTRACT(field FROM x): DAX's function of the field.
-const EXTRACT = new Set(['YEAR', 'QUARTER', 'MONTH', 'DAY', 'HOUR', 'MINUTE', 'SECOND']);
+// EXTRACT(field FROM x): DAX's function of the field (DAYOFWEEK is ISO 8601 Monday=1..Sunday=7).
+const EXTRACT = new Set(['YEAR', 'QUARTER', 'MONTH', 'DAY', 'HOUR', 'MINUTE', 'SECOND', 'DAYOFWEEK', 'DAYOFYEAR']);
 
 class Parser {
   constructor(src) { this.src = src; this.toks = lex(src); this.i = 0; }
@@ -403,10 +403,10 @@ class Parser {
       const up = t.v.toUpperCase();
       if (up === 'NULL') return this.node({ k: 'null' }, at);
       if (up === 'TRUE' || up === 'FALSE') return this.node({ k: 'bool', v: up === 'TRUE' }, at);
-      if ((up === 'DATE' || up === 'TIMESTAMP') && this.tok?.t === 'str') {
+      if ((up === 'DATE' || up === 'TIMESTAMP' || up === 'TIMESTAMP_NTZ') && this.tok?.t === 'str') {
         const s = this.tok;
         this.i++;
-        return this.node({ k: 'date', v: s.v, time: up === 'TIMESTAMP' }, at);
+        return this.node({ k: 'date', v: s.v, time: up !== 'DATE' }, at);
       }
       if (up === 'CASE') return this.caseExpr(at);
       if (up === 'EXTRACT' && this.isOp('(')) {
@@ -481,7 +481,7 @@ const FUNCS = { LENGTH: 'LEN', CHAR_LENGTH: 'LEN', SUBSTRING: 'MID', SUBSTR: 'MI
 const CASTS = { INT: 'INTEGER', INTEGER: 'INTEGER', BIGINT: 'INTEGER', SMALLINT: 'INTEGER', TINYINT: 'INTEGER',
   DOUBLE: 'DOUBLE', FLOAT: 'DOUBLE', REAL: 'DOUBLE', DECIMAL: 'DOUBLE', NUMERIC: 'DOUBLE',
   VARCHAR: 'STRING', TEXT: 'STRING', STRING: 'STRING', CHAR: 'STRING', BOOLEAN: 'BOOLEAN', BOOL: 'BOOLEAN',
-  DATE: 'DATETIME', TIMESTAMP: 'DATETIME', DATETIME: 'DATETIME' };
+  DATE: 'DATETIME', TIMESTAMP: 'DATETIME', TIMESTAMP_NTZ: 'DATETIME', DATETIME: 'DATETIME' };
 
 // The DAX tree's nodes (parser.js).
 const D = {
@@ -732,6 +732,36 @@ export class SqlTranslator {
           if (e.args.length !== 2) throw sqlSemantic(`NULLIF takes two arguments: ${e.src}`);
           const [a, b] = e.args.map(sub);
           return D.call('IF', D.bin('==', a, b), D.call('BLANK'), a);
+        }
+        const orBlank = (xs, body) => D.call('IF', xs.map(x => D.call('ISBLANK', x)).reduce((a, b) => D.bin('||', a, b)), D.call('BLANK'), body);
+        const datePart = (part, x) => {
+          // OSSIE_SQL_2026 DAYOFWEEK is ISO 8601 (Monday=1..Sunday=7, apache/ossie#848).
+          if (part === 'DAYOFWEEK') return orBlank([x], D.call('WEEKDAY', x, D.num(2)));
+          if (part === 'DAYOFYEAR') return orBlank([x], D.bin('+', D.call('DATEDIFF', D.call('DATE', D.call('YEAR', x), D.num(1), D.num(1)), x, D.word('DAY')), D.num(1)));
+          if (EXTRACT.has(part)) return orBlank([x], D.call(part, x));
+          throw sqlUnsupported(`DATE_PART('${part}', ...)`);
+        };
+        if ((e.fn === 'DAYOFWEEK' || e.fn === 'DAYOFYEAR') && e.args.length === 1) return datePart(e.fn, sub(e.args[0]));
+        if (e.fn === 'DATE_PART' && e.args.length === 2 && e.args[0].k === 'str') return datePart(e.args[0].v.toUpperCase(), sub(e.args[1]));
+        if (e.fn === 'DATE_TRUNC' && e.args.length === 2 && e.args[0].k === 'str') {
+          const d = sub(e.args[1]), u = e.args[0].v.toLowerCase();
+          const body = u === 'year' ? D.call('DATE', D.call('YEAR', d), D.num(1), D.num(1))
+            : u === 'quarter' ? D.call('DATE', D.call('YEAR', d), D.bin('+', D.bin('*', D.bin('-', D.call('QUARTER', d), D.num(1)), D.num(3)), D.num(1)), D.num(1))
+            : u === 'month' ? D.call('DATE', D.call('YEAR', d), D.call('MONTH', d), D.num(1))
+            : u === 'week' ? D.bin('-', D.call('DATE', D.call('YEAR', d), D.call('MONTH', d), D.call('DAY', d)), D.bin('-', D.call('WEEKDAY', d, D.num(2)), D.num(1)))
+            : u === 'day' ? D.call('DATE', D.call('YEAR', d), D.call('MONTH', d), D.call('DAY', d))
+            : null;
+          if (!body) throw sqlUnsupported(`DATE_TRUNC('${e.args[0].v}', ...)`);
+          return orBlank([d], body);
+        }
+        // OSSIE_SQL_2026 DATEDIFF(part, start, end): boundary-crossing count, Monday-start week (#816).
+        if (e.fn === 'DATEDIFF' && e.args.length === 3 && e.args[0].k === 'name' && e.args[0].parts.length === 1) {
+          const unit = e.args[0].parts[0].toUpperCase();
+          if (['YEAR', 'QUARTER', 'MONTH', 'WEEK', 'DAY', 'HOUR', 'MINUTE', 'SECOND'].includes(unit)) {
+            const a = sub(e.args[1]), b = sub(e.args[2]);
+            if (unit === 'WEEK') return orBlank([a, b], D.call('DATEDIFF', D.bin('-', a, D.num(1)), D.bin('-', b, D.num(1)), D.word('WEEK')));
+            return orBlank([a, b], D.call('DATEDIFF', a, b, D.word(unit)));
+          }
         }
         // LOG(b, x): SQL's base comes first, DAX's last.
         if (e.fn === 'LOG' && e.args.length === 2) return D.call('LOG', sub(e.args[1]), sub(e.args[0]));

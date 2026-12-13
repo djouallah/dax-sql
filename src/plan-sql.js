@@ -557,9 +557,15 @@ export class PlanSql {
         const rowBoundSql = (n, isStart) => (n == null ? (isStart ? 'UNBOUNDED PRECEDING' : 'UNBOUNDED FOLLOWING') : n === 0 ? 'CURRENT ROW' : n < 0 ? `${-n} PRECEDING` : `${n} FOLLOWING`);
         const part = r.part.length ? `PARTITION BY ${r.part.map(p => key(this.scalar(p, EMPTY))).join(', ')}` : '';
         const fns = r.fns.map(f => {
+          const orderSql = this.d.windowOrder(f.order.map(o => this.term(o, key(this.scalar(o.expr, EMPTY)))));
+          const overNoFrame = [part, orderSql].filter(Boolean).join(' ');
+          if (f.fn === 'sum' && f.frame?.type === 'rows' && this.d.windowSum) {
+            const custom = this.d.windowSum(this.scalar(f.a[0], EMPTY), f.a[0]?.t, overNoFrame, f.frame, rowBoundSql);
+            if (custom != null) return `${custom} AS ${cn(f.col)}`;
+          }
           const call = f.fn === 'sum' ? `SUM(${this.scalar(f.a[0], EMPTY)})` : { row_number: 'ROW_NUMBER()', rank: 'RANK()', dense_rank: 'DENSE_RANK()', count: 'COUNT(*)' }[f.fn];
           const frameSql = f.frame?.type === 'rows' ? `ROWS BETWEEN ${rowBoundSql(f.frame.start, true)} AND ${rowBoundSql(f.frame.end, false)}` : '';
-          const over = [part, this.d.windowOrder(f.order.map(o => this.term(o, key(this.scalar(o.expr, EMPTY))))), frameSql].filter(Boolean).join(' ');
+          const over = [overNoFrame, frameSql].filter(Boolean).join(' ');
           return `${call} OVER (${over}) AS ${cn(f.col)}`;
         });
         if (!below.length) return `SELECT *, ${fns.join(', ')} FROM ${read(r.src)}`;

@@ -476,21 +476,23 @@ test('efficiency: post-rollup outer+pushdown filters "product" before joining "s
   }
   const ts = createCompiler(model, { dialect: 'tsql', orphans: () => false });
   const sql09 = ts.compile(queryById('09-').dax).sql;
-  // Duplicate CategoryName sales CTEs collapse to one, materialized as #temp for multi-read T-SQL.
+  // Duplicate CategoryName sales CTEs collapse to one single-statement WITH (avoiding Fabric #temp DDL tax).
   assert.equal((sql09.match(/FROM\s+"product"/g) ?? []).length, 2, `09 [tsql] duplicated CategoryName CTE:\n${sql09}`);
-  assert.match(sql09, /SELECT \* INTO #v\d+_/i, `09 [tsql] should materialize multi-read fact CTE:\n${sql09}`);
+  assert.doesNotMatch(sql09, /SELECT \* INTO #v\d+_/i, `09 [tsql] should stay a single WITH statement (avoid Fabric #temp DDL overhead):\n${sql09}`);
 });
 
-test('efficiency: 16 rollup fuses PY Sales into 1 scan across all 4 dialects and skips multi-FK belowJoins without tableRows', () => {
+test('efficiency: 16 rollup fuses PY Sales into 1 scan across all 4 dialects and keeps belowJoins pre-agg on 16/25/40', () => {
   const q16 = queryById('16-');
   for (const dialect of ['duckdb', 'tsql', 'polars', 'datafusion']) {
     const c = createCompiler(model, { dialect, orphans: () => false });
     const { sql } = c.compile(q16.dax);
     assert.equal(countSalesScans(sql), 1, `16 [${dialect}] scans "sales" ${countSalesScans(sql)} times (target 1)`);
-    assert.doesNotMatch(sql, /GROUP\s+BY\s+_c\d+,\s*_c\d+\)\s+AS\s+\w+\s+LEFT\s+JOIN\s+\(SELECT[^()]+FROM\s+"customer"/i,
-      `16 [${dialect}] pre-aggregated by 2 FKs without tableRows:\n${sql}`);
-    if (dialect === 'tsql') assert.match(sql, /SELECT \* INTO #v\d+_/i, `16 [tsql] should materialize rollup base CTE`);
   }
+  // Without tableRows, 2-FK belowJoins must still pre-aggregate 40 and 25 before dimension joins.
+  const df = createCompiler(model, { dialect: 'datafusion' });
+  const sql40 = df.compile(queryById('40-').dax).sql;
+  assert.match(sql40, /FROM\s+\(SELECT[^()]+FROM\s+"sales"[^)]*\)\s+AS\s+\w+\s+GROUP\s+BY\s+_c\d+,\s*_c\d+/i,
+    `40 [datafusion] lost 2-FK belowJoins pre-aggregation:\n${sql40}`);
 });
 
 test('efficiency: 23, 20, and 47 eliminate nested LATERAL, PK DISTINCT, stacked GROUP BY, and redundant FD string join keys', () => {
@@ -525,7 +527,6 @@ test('efficiency & correctness: 06 K1/K2 interval bucketing scans "sales" once o
     const c = createCompiler(model, { dialect, orphans: () => false });
     const { sql } = c.compile(q06.dax);
     assert.equal(countSalesScans(sql), 1, `06 [${dialect}] scans "sales" ${countSalesScans(sql)} times (target 1)`);
-    if (dialect === 'tsql') assert.match(sql, /SELECT \* INTO #v\d+_/i, `06 [tsql] should materialize multi-read DISTINCT sales CTE`);
   }
   // Verify K2 multi-date OrderKey + NULL OrderKey + NULL DeliveryDate edge cases in an isolated DuckDB.
   const edgeDb = await DuckDBInstance.create(':memory:');
@@ -572,15 +573,16 @@ test('efficiency & correctness: 35 shares belowJoins across RANKX (1 scan), 37 &
   `);
   assert.deepEqual(got35.map(Object.values), want35.map(Object.values));
 
-  // 37 & 38: single-pass ROWS BETWEEN window frames, 0 CTEs, 0 DECIMAL(38,15), exact answers.
-  for (const [prefix, frameRe] of [
-    ['37-', /ROWS BETWEEN 2 PRECEDING AND CURRENT ROW/],
-    ['38-', /ROWS BETWEEN 1 PRECEDING AND 1 PRECEDING/],
+  // 37 & 38: single-pass ROWS BETWEEN window frames (LAG on Polars to avoid rolling_sum on decimal), 0 CTEs, 0 DECIMAL(38,15).
+  for (const [prefix, frameRe, polarsRe] of [
+    ['37-', /ROWS BETWEEN 2 PRECEDING AND CURRENT ROW/, /LAG\([^)]+,\s*2\)\s+OVER/],
+    ['38-', /ROWS BETWEEN 1 PRECEDING AND 1 PRECEDING/, /LAG\([^)]+,\s*1\)\s+OVER/],
   ]) {
     const q = queryById(prefix);
     for (const dialect of ['duckdb', 'tsql', 'polars', 'datafusion']) {
       const sql = createCompiler(model, { dialect, orphans: () => false }).compile(q.dax).sql;
-      assert.match(sql, frameRe, `${q.id} [${dialect}] did not emit native ROWS BETWEEN frame:\n${sql}`);
+      assert.match(sql, dialect === 'polars' ? polarsRe : frameRe, `${q.id} [${dialect}] unexpected window SQL:\n${sql}`);
+      if (dialect === 'polars') assert.doesNotMatch(sql, /ROWS BETWEEN/, `${q.id} [polars] should avoid rolling_sum ROWS BETWEEN on decimal:\n${sql}`);
       assert.doesNotMatch(sql, /\bWITH\s+v\d+\s+AS\b/i, `${q.id} [${dialect}] should not need a self-joined CTE:\n${sql}`);
       assert.doesNotMatch(sql, /DECIMAL\s*\(\s*38\s*,\s*15\s*\)/i, `${q.id} [${dialect}] should not trigger exact DECIMAL(38,15):\n${sql}`);
     }

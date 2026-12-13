@@ -2487,11 +2487,6 @@ Fusion.prototype.belowJoins = function belowJoins(g, owns = g.aggs.map(() => [])
         if (known > 0 && est >= 0.25 * factRows) return null;
       }
     }
-  } else if (cols.length > 1) {
-    // Without tableRows hints, pre-aggregating by >= 2 foreign keys (e.g. CustomerKey x ProductKey
-    // or ProductKey x OrderDate) commonly creates millions of near-fact-grain groups before a tiny
-    // final GROUP BY; keep single-FK pre-aggregation (which reliably collapses fact rows).
-    return null;
   }
   // Share identical inner aggregates across fused measures (e.g. filtered and unfiltered SUM(amt))
   // so the inner pre-aggregation matches single-measure groups for CTE sharing.

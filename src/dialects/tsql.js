@@ -339,29 +339,8 @@ export class TSqlDialect extends Dialect {
       );
       return { size, times, total };
     };
-    // Materialize multi-read heavy/large-fact CTEs before inline-size expansion so Fabric DWH
-    // never re-scans a 10M-row fact table 4x-14x across rollup/basket/visual diamond DAGs.
-    // Pick bottom-up (cheapest dependencies first) and re-measure after each #temp barrier.
-    const needsMat = (c, m) => {
-      if (temp.has(c.name) || !c.heavy) return false;
-      const t = m.times.get(c.name);
-      if (c.scansLarge && t >= 2) return true;
-      if (c.expensiveLeaf && t >= 3) return true;
-      return c.hasJoin && t >= 4;
-    };
-    for (let m = measure(); temp.size < 12;) {
-      let best = null, score = 0;
-      for (const c of ctes) {
-        if (!needsMat(c, m)) continue;
-        // Prefer leaf heavy CTEs (fewer unmaterialized CTE deps) with highest repeated work.
-        const unmatDeps = c.reads.filter(r => !temp.has(r) && byName.get(r)?.heavy).length;
-        const s = (m.times.get(c.name) - 1) * (c.scansLarge ? 10 : 1) * Math.max(m.size.get(c.name), 1) / (1 + unmatDeps * 4);
-        if (s > score) { best = c.name; score = s; }
-      }
-      if (!best) break;
-      temp.add(best);
-      m = measure();
-    }
+    // Inline-size budget (INLINE = 200000): Fabric Warehouse charges ~2-3s of DDL/metadata overhead
+    // per #temp table, so only materialize CTEs into #temp when CTE expansion would exceed INLINE.
     for (let m = measure(); m.total > INLINE && temp.size < 12;) {
       let best = null, saves = 0;
       for (const c of ctes) {

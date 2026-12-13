@@ -81,6 +81,28 @@ export class PolarsDialect extends ArrowDialect {
   // Text in Power BI's order (text-key.js): ORDER BY, MIN and MAX, < and >.
   textSortKey(sql) { return textKey(sql); }
   textMinMax(fn, x, key, e) { return textMinMax((f, v, o) => this.agg(f, v, o), fn, x, key, e); }
+  // Polars' rolling_sum does not support decimal[38,s] on bounded ROWS BETWEEN frames. Use exact
+  // LAG/LEAD for single-row offsets and small windows (preserving decimal precision), and cast
+  // larger/unbounded-offset decimal frames to DOUBLE.
+  windowSum(argSql, argType, overSpec, frame, rowBoundSql) {
+    const { start, end } = frame;
+    const shift = k => (k === 0 ? argSql : k < 0 ? `LAG(${argSql}, ${-k}) OVER (${overSpec})` : `LEAD(${argSql}, ${k}) OVER (${overSpec})`);
+    if (start != null && end != null) {
+      if (start === end) return shift(start);
+      if (end - start <= 12) {
+        const terms = Array.from({ length: end - start + 1 }, (_, i) => shift(start + i));
+        return `CASE WHEN (${terms.map(t => `(${t} IS NOT NULL)`).join(' OR ')}) THEN (${terms.map(t => `COALESCE(${t}, 0)`).join(' + ')}) END`;
+      }
+      if (argType === 'decimal') {
+        const f = `ROWS BETWEEN ${rowBoundSql(start, true)} AND ${rowBoundSql(end, false)}`;
+        return `SUM(CAST(${argSql} AS DOUBLE)) OVER (${[overSpec, f].filter(Boolean).join(' ')})`;
+      }
+    } else if (argType === 'decimal' && !(start == null && end === 0)) {
+      const f = `ROWS BETWEEN ${rowBoundSql(start, true)} AND ${rowBoundSql(end, false)}`;
+      return `SUM(CAST(${argSql} AS DOUBLE)) OVER (${[overSpec, f].filter(Boolean).join(' ')})`;
+    }
+    return null;
+  }
   standard(name, a, nodes, t, scalar) {
     if (name === 'add_microseconds') return `(CAST(${a[0]} AS TIMESTAMP) + CAST(${a[1]} AS BIGINT) * INTERVAL '1 microsecond')`;
     return super.standard(name, a, nodes, t, scalar);

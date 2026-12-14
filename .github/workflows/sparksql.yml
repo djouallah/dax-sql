@@ -64,9 +64,10 @@ jobs:
               ("div_safe", "SELECT CASE WHEN b IS NULL OR b = 0.0e0 THEN CAST(NULL AS DOUBLE) ELSE (a / CASE WHEN b IS NULL OR b = 0.0e0 THEN 1.0e0 ELSE b END) END FROM VALUES (1.0e0, 0.0e0), (2.0e0, 4.0e0) AS t(a, b)"),
               ("sign_inf", "SELECT SIGNUM(5.0e0) * CAST('Infinity' AS DOUBLE), SIGNUM(-5.0e0) * CAST('Infinity' AS DOUBLE), SIGNUM(0.0e0) * CAST('Infinity' AS DOUBLE)"),
               ("values_list", "SELECT * FROM (VALUES ('ABS', 0L), ('SUM', 1L)) AS v1(_c1, _c2) WHERE _c1 = 'SUM'"),
-              ("err_false", "SELECT CAST(CASE WHEN x > 10 THEN 'DAX: boom' END AS BIGINT) FROM (SELECT 1L AS x) t"),
-              ("err_empty", "SELECT CAST(CASE WHEN x > 10 THEN 'DAX: boom' END AS BIGINT) FROM (SELECT 1L AS x WHERE FALSE) t"),
-              ("try_elem", "SELECT TRY_ELEMENT_AT(ARRAY('a', 'b'), 1), TRY_ELEMENT_AT(ARRAY('a', 'b'), 5)"),
+              ("join_ns_eq", "SELECT COUNT(*) FROM (SELECT CAST(NULL AS BIGINT) AS a UNION ALL SELECT 1L) l JOIN (SELECT CAST(NULL AS BIGINT) AS b UNION ALL SELECT 1L) r ON (l.a <=> r.b)"),
+              ("join_isndf", "SELECT COUNT(*) FROM (SELECT CAST(NULL AS BIGINT) AS a UNION ALL SELECT 1L) l JOIN (SELECT CAST(NULL AS BIGINT) AS b UNION ALL SELECT 1L) r ON (l.a IS NOT DISTINCT FROM r.b)"),
+              ("join_or_null", "SELECT COUNT(*) FROM (SELECT CAST(NULL AS BIGINT) AS a UNION ALL SELECT 1L) l JOIN (SELECT CAST(NULL AS BIGINT) AS b UNION ALL SELECT 1L) r ON (l.a = r.b OR (l.a IS NULL AND r.b IS NULL))"),
+              ("err_empty_nc", "SELECT CAST(CASE WHEN x > 10 THEN CONCAT('DAX: boom', CASE WHEN x > 10 THEN '' ELSE '' END) END AS BIGINT) FROM (SELECT 1L AS x WHERE FALSE) t"),
           ]
           for name, sql in checks:
               try:

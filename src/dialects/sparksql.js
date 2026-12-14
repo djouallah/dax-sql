@@ -67,7 +67,7 @@ export class SparkSqlDialect extends Dialect {
     }
     return super.literal(v, t);
   }
-  isNotDistinct(a, b) { return `(${a} <=> ${b})`; }
+  isNotDistinct(a, b) { return `(${a} IS NOT DISTINCT FROM ${b})`; }
   limit(n, offset) {
     if (n != null) return ` LIMIT ${n}${offset ? ` OFFSET ${offset}` : ''}`;
     return offset ? ` LIMIT 2147483647 OFFSET ${offset}` : '';
@@ -83,17 +83,23 @@ export class SparkSqlDialect extends Dialect {
   // divisor and compute IEEE ±Infinity / NaN via SIGNUM(a) * Infinity (at most 2 copies of a).
   div(a, b) {
     const bt = String(b).trim();
-    if (isNonZero(bt)) return `(${fl(a)} / ${fl(b)})`;
+    if (NONZERO_LIT.test(bt)) return `(${fl(a)} / ${fl(b)})`;
+    if (isNonZero(bt)) {
+      const db = fl(b);
+      return `(${fl(a)} / CASE WHEN ${db} = 0.0e0 THEN 1.0e0 ELSE ${db} END)`;
+    }
     const m = /^NULLIF\((.+),\s*0(?:L|\.0e0)?\)$/i.exec(bt);
     if (m) return safeDiv(fl(a), fl(m[1]));
     const db = fl(b);
     return `(CASE WHEN ${db} IS NULL THEN CAST(NULL AS DOUBLE) WHEN ${db} = 0.0e0 THEN SIGNUM(${fl(a)}) * CAST('Infinity' AS DOUBLE) ELSE (${fl(a)} / CASE WHEN ${db} IS NULL OR ${db} = 0.0e0 THEN 1.0e0 ELSE ${db} END) END)`;
   }
 
-  // ANSI-mode runtime error: CAST('DAX: ...' AS BIGINT) raises CAST_INVALID_INPUT only on rows
-  // where `when` holds, returns NULL on FALSE/NULL/empty batches, and is deterministic (legal in aggregates).
+  // ANSI-mode runtime error: non-constant THEN value avoids DataFusion/Sail's empty-batch constant
+  // evaluation bug (case.rs) while staying deterministic when guarded (legal inside aggregates).
   err(msg, t = 'double', when) {
-    const body = when ? `CAST(CASE WHEN ${when} THEN ${msg} END AS BIGINT)` : `CAST(${msg} AS BIGINT)`;
+    const body = when
+      ? `CAST(CASE WHEN ${when} THEN CONCAT(${msg}, CASE WHEN ${when} THEN '' ELSE '' END) END AS BIGINT)`
+      : `CAST(CASE WHEN RAND() < 2.0e0 THEN CONCAT(${msg}, LEFT(CAST(RAND() AS STRING), 0)) END AS BIGINT)`;
     return this.type(t) ? `CAST(${body} AS ${this.type(t)})` : body;
   }
 
@@ -401,8 +407,8 @@ export class SparkSqlDialect extends Dialect {
       case 'add_interval': {
         const u = unit(z);
         const asDate = v => `CAST(${v} AS TIMESTAMP)`;
-        if (u === 'DAY') return asDate(`DATE_ADD(CAST(${x} AS DATE), CAST(${int(y)} AS INT))`);
-        if (u === 'WEEK') return asDate(`DATE_ADD(CAST(${x} AS DATE), CAST(7 * ${int(y)} AS INT))`);
+        if (u === 'DAY') return nodes[0]?.t === 'date' ? asDate(`DATE_ADD(CAST(${x} AS DATE), CAST(${int(y)} AS INT))`) : `TIMESTAMP_MICROS(UNIX_MICROS(CAST(${x} AS TIMESTAMP)) + CAST(${int(y)} AS BIGINT) * 86400000000L)`;
+        if (u === 'WEEK') return nodes[0]?.t === 'date' ? asDate(`DATE_ADD(CAST(${x} AS DATE), CAST(7 * ${int(y)} AS INT))`) : `TIMESTAMP_MICROS(UNIX_MICROS(CAST(${x} AS TIMESTAMP)) + CAST(${int(y)} AS BIGINT) * 604800000000L)`;
         if (u === 'MONTH' || u === 'QUARTER' || u === 'YEAR') {
           const mul = u === 'YEAR' ? 12 : u === 'QUARTER' ? 3 : 1;
           return asDate(`ADD_MONTHS(CAST(${x} AS DATE), CAST(${mul} * ${int(y)} AS INT))`);

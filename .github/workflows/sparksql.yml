@@ -46,9 +46,27 @@ jobs:
           python -c "import importlib.metadata as m; print('pysail', m.version('pysail'), '| pyspark', m.version('pyspark-client' if 'pyspark-client' in {d.metadata['Name'].lower() for d in m.distributions()} else 'pyspark'))" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Sail Spark SQL capability probe
         run: |
+          node --input-type=module - <<'JS' > /tmp/diag.json
+          import { engine } from './conformance/engines/dax-sql/db.mjs';
+          import fs from 'fs';
+          const e = await engine('.');
+          const out = {};
+          for (const id of [
+            'contoso/adv-functions/adv-fn-columnstatistics',
+            'contoso/adv-types/adv-ty-format-negative-zero-ties',
+          ]) {
+            const [m] = id.split('/');
+            const db = await e.database(`conformance/models/${m}/model.bim`, `conformance/models/${m}/data`);
+            const c = e.createCompiler(db.model, { dialect: 'sparksql', columnNames: 'dax' });
+            const dax = fs.readFileSync(`conformance/queries/${id}.dax`, 'utf8');
+            out[id] = c.planSql(dax, { unnest: true }).sql;
+          }
+          console.log(JSON.stringify(out));
+          JS
           python - <<'PY'
-          import os
+          import json, os, re, time
           os.environ["SPARK_CONNECT_MODE_ENABLED"] = "1"
+          os.environ["SAIL_EXECUTION__DEFAULT_PARALLELISM"] = "1"
           from pysail.spark import SparkConnectServer
           server = SparkConnectServer(port=0)
           server.start()
@@ -58,31 +76,40 @@ jobs:
           spark = SparkSession.builder.remote(f"sc://127.0.0.1:{port}").getOrCreate()
           spark.conf.set("spark.sql.ansi.enabled", "true")
           spark.conf.set("spark.sql.session.timeZone", "UTC")
+          spark.conf.set("spark.sql.shuffle.partitions", "1")
           print("ansi:", spark.conf.get("spark.sql.ansi.enabled"), "tz:", spark.conf.get("spark.sql.session.timeZone"))
-          checks = [
-              ("basic", "SELECT 1L <=> 1L, NULL <=> NULL, CAST('NaN' AS DOUBLE), ISNAN(CAST('NaN' AS DOUBLE)), 1L + 2L"),
-              ("div_safe", "SELECT CASE WHEN b IS NULL OR b = 0.0e0 THEN CAST(NULL AS DOUBLE) ELSE (a / CASE WHEN b IS NULL OR b = 0.0e0 THEN 1.0e0 ELSE b END) END FROM VALUES (1.0e0, 0.0e0), (2.0e0, 4.0e0) AS t(a, b)"),
-              ("sign_inf", "SELECT SIGNUM(5.0e0) * CAST('Infinity' AS DOUBLE), SIGNUM(-5.0e0) * CAST('Infinity' AS DOUBLE), SIGNUM(0.0e0) * CAST('Infinity' AS DOUBLE)"),
-              ("values_list", "SELECT * FROM (VALUES ('ABS', 0L), ('SUM', 1L)) AS v1(_c1, _c2) WHERE _c1 = 'SUM'"),
-              ("join_ns_eq", "SELECT COUNT(*) FROM (SELECT CAST(NULL AS BIGINT) AS a UNION ALL SELECT 1L) l JOIN (SELECT CAST(NULL AS BIGINT) AS b UNION ALL SELECT 1L) r ON (l.a <=> r.b)"),
-              ("join_isndf", "SELECT COUNT(*) FROM (SELECT CAST(NULL AS BIGINT) AS a UNION ALL SELECT 1L) l JOIN (SELECT CAST(NULL AS BIGINT) AS b UNION ALL SELECT 1L) r ON (l.a IS NOT DISTINCT FROM r.b)"),
-              ("err_empty_nc", "SELECT CAST(CASE WHEN x > 10 THEN CONCAT('DAX: boom', CASE WHEN x > 10 THEN '' ELSE '' END) END AS BIGINT) FROM (SELECT 1L AS x WHERE FALSE) t"),
-              ("err_short_circuit", "SELECT CASE WHEN x > 10 THEN CAST(CONCAT('DAX: boom', LEFT(CAST(MONOTONICALLY_INCREASING_ID() AS STRING), 0)) AS BIGINT) ELSE x END FROM (SELECT 1L AS x) t"),
-              ("err_short_empty", "SELECT CASE WHEN x > 10 THEN CAST(CONCAT('DAX: boom', LEFT(CAST(MONOTONICALLY_INCREASING_ID() AS STRING), 0)) AS BIGINT) ELSE x END FROM (SELECT 1L AS x WHERE FALSE) t"),
-              ("err_short_agg", "SELECT MAX(CASE WHEN x > 10 THEN CAST(CONCAT('DAX: boom', LEFT(CAST(MONOTONICALLY_INCREASING_ID() AS STRING), 0)) AS BIGINT) ELSE x END) FROM (SELECT 1L AS x) t"),
-              ("err_short_part", "SELECT MAX(CASE WHEN x > 10 THEN CAST(CONCAT('DAX: boom', LEFT(CAST(SPARK_PARTITION_ID() AS STRING), 0)) AS BIGINT) ELSE x END) FROM (SELECT 1L AS x) t"),
-              ("struct_lambda", "SELECT ELEMENT_AT(TRANSFORM(ARRAY(NAMED_STRUCT('n', CAST(10 AS DOUBLE), 'd', CAST(2 AS DOUBLE))), _p -> CASE WHEN _p.d IS NULL OR _p.d = 0.0e0 THEN CAST(NULL AS DOUBLE) ELSE _p.n / CASE WHEN _p.d IS NULL OR _p.d = 0.0e0 THEN 1.0e0 ELSE _p.d END END), 1)"),
-              ("err_const_false", "SELECT CASE WHEN FALSE THEN CAST(CONCAT('DAX: boom', LEFT(CAST(SPARK_PARTITION_ID() AS STRING), 0)) AS BIGINT) ELSE 1L END"),
-              ("adv_colstats_tr", "SELECT _c4 FROM (SELECT _c7 AS _c8, _c9 AS _c4 FROM (SELECT 'Time Calc' AS _c7, 'TC' AS _c9 FROM (SELECT 1L AS a) l CROSS JOIN (SELECT 2L AS b) r) u1 UNION ALL SELECT _c17 AS _c8, _c19 AS _c4 FROM (SELECT 'Fields' AS _c17, 'F' AS _c19 FROM (SELECT 1L AS a) l CROSS JOIN (SELECT 2L AS b) r) u2) s WHERE TRANSLATE(_c8, 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') = 'PRODUCT'"),
-              ("adv_colstats_up", "SELECT _c4 FROM (SELECT _c7 AS _c8, _c9 AS _c4 FROM (SELECT 'Time Calc' AS _c7, 'TC' AS _c9 FROM (SELECT 1L AS a) l CROSS JOIN (SELECT 2L AS b) r) u1 UNION ALL SELECT _c17 AS _c8, _c19 AS _c4 FROM (SELECT 'Fields' AS _c17, 'F' AS _c19 FROM (SELECT 1L AS a) l CROSS JOIN (SELECT 2L AS b) r) u2) s WHERE UPPER(_c8) = 'PRODUCT'"),
-              ("adv_colstats_ex", "EXPLAIN SELECT _c4 FROM (SELECT _c7 AS _c8, _c9 AS _c4 FROM (SELECT 'Time Calc' AS _c7, 'TC' AS _c9 FROM (SELECT 1L AS a) l CROSS JOIN (SELECT 2L AS b) r) u1 UNION ALL SELECT _c17 AS _c8, _c19 AS _c4 FROM (SELECT 'Fields' AS _c17, 'F' AS _c19 FROM (SELECT 1L AS a) l CROSS JOIN (SELECT 2L AS b) r) u2) s WHERE TRANSLATE(_c8, 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') = 'PRODUCT'"),
-          ]
-          for name, sql in checks:
+          diag = json.load(open("/tmp/diag.json"))
+          # 1. Test paren depth scaling in Sail parser
+          for d in (10, 18, 22, 26):
+              t0 = time.perf_counter()
+              res = spark.sql("SELECT " + "(" * d + "1L" + ")" * d).collect()
+              print(f"paren_depth_{d}: {(time.perf_counter()-t0)*1000:.1f} ms")
+          # 2. Test adv-ty-format-negative-zero-ties column by column!
+          q = diag['contoso/adv-types/adv-ty-format-negative-zero-ties']
+          body = q[q.index('(SELECT ') + 8 : q.rindex(') AS q')]
+          cols = re.split(r' AS _c\d+,\s*', body)
+          for i, expr in enumerate(cols):
+              expr = re.sub(r' AS _c\d+$', '', expr)
+              if i == 8:
+                  # skip slow raw _c9 first; test stripped parens vs sub-parts!
+                  print(f"fmt_col_9 len={len(expr)} (testing separately)")
+                  continue
+              t0 = time.perf_counter()
+              res = spark.sql(f"SELECT {expr}").collect()
+              print(f"fmt_col_{i+1} ({len(expr)}B): {(time.perf_counter()-t0)*1000:.1f} ms -> {res[0][0]!r}")
+          # 3. Inspect adv-fn-columnstatistics EXPLAIN and output!
+          cs = diag['contoso/adv-functions/adv-fn-columnstatistics']
+          print("colstats_res:", spark.sql(cs).collect())
+          print("colstats_explain:\n" + spark.sql("EXPLAIN " + cs).collect()[0][0][:2500])
+          # 4. Test nested lambda capture + struct lambda
+          for name, sql in [
+              ("nest_lam", "SELECT ELEMENT_AT(TRANSFORM(ARRAY(10.0e0), _m -> ELEMENT_AT(TRANSFORM(ARRAY(_m + 1.0e0), _e -> _m * _e), 1)), 1)"),
+              ("nest_struct", "SELECT ELEMENT_AT(TRANSFORM(ARRAY(NAMED_STRUCT('m', 10.0e0, 'e0', 2L)), _s -> _s.m + _s.e0), 1)"),
+          ]:
               try:
-                  res = spark.sql(sql).collect()
-                  print(f"OK {name}: {res}")
-              except Exception as e:
-                  print(f"FAIL {name}: {type(e).__name__}: {str(e).splitlines()[0]}")
+                  print(f"OK {name}: {spark.sql(sql).collect()}")
+              except Exception as ex:
+                  print(f"ERR {name}: {str(ex)[:200]}")
           spark.stop()
           server.stop()
           PY

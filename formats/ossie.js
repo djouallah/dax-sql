@@ -80,11 +80,23 @@ const tmslTypeOf = (f, where) => {
 };
 // What the reader goes by, there and of its kind: a document that lacks it is an INPUT error
 // naming what, not a TypeError from where it is first read.
+const checkSource = d => {
+  const s = d.source;
+  if (typeof s === 'string') {
+    if (!s) throw badDoc(`dataset '${d.name}': no source`);
+    return;
+  }
+  if (!s || typeof s !== 'object' || Array.isArray(s)) throw badDoc(`dataset '${d.name}': no source`);
+  if (s.kind !== 'table') throw badDoc(`dataset '${d.name}': unsupported source kind '${s.kind ?? '(none)'}'`);
+  if (!Array.isArray(s.identifier) || !s.identifier.length || s.identifier.some(p => typeof p !== 'string' || !p)) {
+    throw badDoc(`dataset '${d.name}': table source identifier must be a non-empty list of non-empty strings`);
+  }
+};
 const checkShape = doc => {
   if (!Array.isArray(doc.datasets)) throw badDoc('the document has no datasets list');
   for (const d of doc.datasets) {
     if (typeof d?.name !== 'string' || !d.name) throw badDoc('a dataset has no name');
-    if (typeof d.source !== 'string' || !d.source) throw badDoc(`dataset '${d.name}': no source`);
+    checkSource(d);
     for (const f of d.fields ?? []) if (typeof f?.name !== 'string' || !f.name) throw badDoc(`dataset '${d.name}': a field has no name`);
   }
   for (const r of doc.relationships ?? []) {
@@ -406,13 +418,22 @@ export function ossieToTmsl(doc, { onSkip = () => {}, catalog = null, columnsOf 
   const tables = datasets.map(d => {
     const keys = new Set(d.primary_key ?? []);
     const extra = powerBi(d);
-    const dot = lastDot(d.source);
-    let [schema, entityName] = dot < 0 ? [null, d.source] : [d.source.slice(0, dot), d.source.slice(dot + 1)];
-    // TMSL's entityName is the table's name itself: "DUID list" is DUID list.
-    entityName = unquoteName(entityName);
+    let schema, entityName, partCount;
+    if (typeof d.source === 'object') {
+      const parts = d.source.identifier;
+      partCount = parts.length;
+      entityName = parts.at(-1);
+      schema = parts.length > 1 ? parts.slice(0, -1).map(p => (/[."\s]/.test(p) ? quoteName(p) : p)).join('.') : null;
+    } else {
+      const dot = lastDot(d.source);
+      [schema, entityName] = dot < 0 ? [null, d.source] : [d.source.slice(0, dot), d.source.slice(dot + 1)];
+      partCount = dot < 0 ? 1 : lastDot(schema) < 0 ? 2 : 3;
+      // TMSL's entityName is the table's name itself: "DUID list" is DUID list.
+      entityName = unquoteName(entityName);
+    }
     // A source named in full says where it is: the model's partition is for schema.table.
-    const own = dot < 0 || lastDot(schema) < 0 ? defaults : {};
-    if (catalog != null && !own.expressionSource && (dot < 0 || lastDot(schema) < 0)) {
+    const own = partCount < 3 ? defaults : {};
+    if (catalog != null && !own.expressionSource && partCount < 3) {
       schema = `${quoteName(catalog)}.${schema?.startsWith('"') ? schema : quoteName(schema ?? 'dbo')}`;
     }
     // A field is a source column when its SQL is one (a file of an earlier draft wrote it as
@@ -524,8 +545,9 @@ const fabricPlace = (d, catalog) => {
   const [schema, entity] = fabricSource(d);
   return { dataset: d.name, source: d.source, catalog: catalog ?? null, schema, entity };
 };
-// A source's names, split at the dots outside "quotes", each unquoted.
+// A source's names: an object's identifier parts, or a string split at dots outside "quotes", each unquoted.
 function sourceParts(source) {
+  if (source && typeof source === 'object' && Array.isArray(source.identifier)) return source.identifier.slice();
   const out = [];
   let rest = String(source ?? '');
   for (let at = lastDot(rest); at >= 0; at = lastDot(rest)) { out.unshift(unquoteName(rest.slice(at + 1))); rest = rest.slice(0, at); }
@@ -569,7 +591,7 @@ const PUBLISH = { version: '0.2.0.dev0', dialects: ['DAX', 'ANSI_SQL', 'SNOWFLAK
 const freeze = xs => Object.freeze([...xs]);
 export const OSSIE = Object.freeze({
   version: VERSION,
-  commit: 'ba526df64bb16ef8e18f72e4f60b20366a0f7572',
+  commit: '8edad4f7f82fd959cf6968726f0eb1474e77f809',
   reads: freeze(READS),
   fabric: freeze(FABRIC_VERSIONS),
   dialects: Object.freeze({ reads: freeze(['DAX', 'OSSIE_SQL_2026', 'ANSI_SQL']), writes: freeze(['DAX', 'OSSIE_SQL_2026']), standard: 'OSSIE_SQL_2026' }),

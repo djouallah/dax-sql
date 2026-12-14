@@ -91,7 +91,7 @@ test("segmented dimension CALCULATE sums fuse into one pre-aggregated scan along
     "hi", CALCULATE([Sales Amount], Product[Price] > 500),
     "avg", DIVIDE([Sales Amount], [Customers]))`;
   const { sql } = h.dax.planSql(q, { unnest: true });
-  assert.equal((sql.match(/"Sales"/g) ?? []).length, 2, sql);
+  assert.equal((sql.match(/"Sales"/g) ?? []).length, 1, sql);
   const got = sorted(await h.run(q));
   const want = sorted(await h.sql(`SELECT c."City",
       SUM(CASE WHEN COALESCE(p."Price", 0) < 100 THEN s."Amount" END) AS lo,

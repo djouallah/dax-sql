@@ -147,7 +147,7 @@ function emptyOf(model, ds, text, depth = 0) {
   return /^\(*\s*NULL\s*\)*$/i.test(out) ? null : out;
 }
 
-export function wideToSql(doc, query) {
+export function wideToSql(doc, query, { binding = 'sql' } = {}) {
   const model = index(doc);
   // 1. E_INVALID_QUERY
   if (!query || typeof query !== 'object' || Array.isArray(query)) fail('E_INVALID_QUERY', 'the query must be an object');
@@ -298,6 +298,24 @@ export function wideToSql(doc, query) {
     if (k > 1) fail('E_AMBIGUOUS_PATH', `${k} paths lead from ${dsName(b.home)} to ${dsName(t)}`);
   }
 
+  // Section 3.8.2 JSON result binding: column names use alias or model-spelled reference, and
+  // collisions raise E_NAME_COLLISION AFTER all Section 8 errors have been checked (apache/ossie#778).
+  const spell = n => (/^[A-Za-z_][A-Za-z0-9_]*$/.test(n) ? n : `"${String(n).replace(/"/g, '""')}"`);
+  const refSpell = e => (e.r.ds != null ? `${spell(dsName(e.r.ds))}.${spell(e.r.name)}` : spell(e.r.name));
+  const columns = [...dims, ...mets].map(e => {
+    const expression = refSpell(e);
+    const sqlNameOut = e.alias ?? e.r.name;
+    return { name: e.alias ?? expression, expression, sql_name: sqlNameOut };
+  });
+  if (binding === 'json') {
+    const seenJson = new Map();
+    columns.forEach((c, i) => {
+      const k = c.name;
+      if (seenJson.has(k)) fail('E_NAME_COLLISION', `columns ${seenJson.get(k)} and ${i + 1} are both named ${k} in the JSON result binding`);
+      seenJson.set(k, i + 1);
+    });
+  }
+
   // The lowering (Sections 5.4-5.6).
   const M = sqlName(doc.name);
   const col = (d, f) => `${sqlName(dsName(d))}.${sqlName(f)}`;
@@ -383,7 +401,7 @@ export function wideToSql(doc, query) {
       if (more) d.metrics = [...(d.metrics ?? []), ...more.map(m => ({ name: m.name, expression: { sql: m.sql } }))];
     }
   }
-  return { sql, doc: out };
+  return { sql, doc: out, columns };
 }
 
 // The Layer 3 query a SQL query over the model stands for ({ query }), or why it has none
@@ -430,7 +448,8 @@ export function sqlToWide(doc, sql) {
 }
 
 export function compileWide(doc, query, options = {}) {
-  const { sql: layer2, doc: model } = wideToSql(doc, query);
-  const compiler = createCompiler(ossieToModel(model), options);
-  return { sql: compiler.compileStatement(layer2, model.name).sql, layer2 };
+  const { binding = 'sql', ...compilerOptions } = options;
+  const { sql: layer2, doc: model, columns } = wideToSql(doc, query, { binding });
+  const compiler = createCompiler(ossieToModel(model), compilerOptions);
+  return { sql: compiler.compileStatement(layer2, model.name).sql, layer2, columns };
 }

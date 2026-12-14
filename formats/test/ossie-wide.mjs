@@ -21,18 +21,19 @@ const text = p => readFileSync(join(dir, p), 'utf8').replace(/\r\n/g, '\n');
 const docs = new Map();
 const docOf = path => (docs.has(path) ? docs.get(path) : docs.set(path, parse(text(path))).get(path));
 
-// executeLower(name, <JSON>): the JSON, from its opening brace to the one that closes it.
-function jsonOf(src) {
-  const at = src.indexOf('executeLower(');
-  if (at < 0) return null;
-  const open = src.indexOf('{', at);
+// executeLower(name, <JSON>) or executeJson(name, <JSON>): the JSON, from its opening brace to the one that closes it.
+function callOf(src) {
+  const m = /\b(executeLower|executeJson)\(/.exec(src);
+  if (!m) return null;
+  const binding = m[1] === 'executeJson' ? 'json' : 'sql';
+  const open = src.indexOf('{', m.index);
   let depth = 0, inStr = false;
   for (let i = open; i < src.length; i++) {
     const ch = src[i];
     if (inStr) { if (ch === '\\') i++; else if (ch === '"') inStr = false; continue; }
     if (ch === '"') inStr = true;
     else if (ch === '{') depth++;
-    else if (ch === '}' && --depth === 0) return JSON.parse(src.slice(open, i + 1));
+    else if (ch === '}' && --depth === 0) return { binding, query: JSON.parse(src.slice(open, i + 1)) };
   }
   return null;
 }
@@ -48,12 +49,13 @@ for (const file of cases) {
   const model = src.match(/modelFile\("[^"]+",\s*"([^"]+)"\)/)?.[1];
   const r = { id, name, wantError, outcome: 'error', detail: '' };
   results.push(r);
-  let query;
-  try { query = jsonOf(src); } catch (e) { r.detail = `the case's JSON does not parse: ${e.message}`; continue; }
+  let parsed;
+  try { parsed = callOf(src); } catch (e) { r.detail = `the case's JSON does not parse: ${e.message}`; continue; }
+  const query = parsed?.query ?? null, binding = parsed?.binding ?? 'sql';
   r.query = query;
   if (!model || !query) { r.detail = 'the case names no model or query'; continue; }
   try {
-    compileWide(docOf(model), query);
+    compileWide(docOf(model), query, { binding });
     r.outcome = 'fail'; r.detail = `rows where Ossie raises ${wantError}`;
   } catch (e) {
     if (e.wide === wantError) { r.outcome = 'match'; r.detail = e.message.split('\n')[0]; }

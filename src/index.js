@@ -237,7 +237,7 @@ export function createCompiler(input, options = {}) {
   // through Substrait JSON (substrait.js -> substrait-read.js) to verify nothing reaches SQL that
   // Substrait does not carry; when unset (QuickJS / production hosts), skip the JSON round-trip.
   const sharePass = options.tableRows ? r => share(r, { tableRows: options.tableRows, model }) : share;
-  const rollupPass = r => rollup(r, { model });
+  const rollupPass = r => rollup(r, { model, tableRows: options.tableRows });
   const corrPipe = makeCorrelated(sharePass, rollupPass);
   const unnestPipe = makeUnnested(sharePass, rollupPass);
   const pipeline = dialect.name === 'duckdb' ? corrPipe : unnestPipe;

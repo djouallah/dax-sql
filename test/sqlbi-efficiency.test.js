@@ -642,4 +642,82 @@ test('efficiency & correctness: 35 shares belowJoins across RANKX (1 scan), 37 &
   assert.deepEqual(gotUrel.map(Object.values), wantUrel.map(Object.values));
 });
 
+test('general-purpose opts: dim-leaf sortKey lift, TOPN FD attr deferral, FD join-key pruning, monotonic as-of DISTINCTCOUNT, and single-pass Pareto/RANKX windows', async () => {
+  // 1. textSortKey lifts into the dimension leaf for aggregate(join) (computed once per product, not per fact row).
+  const textCmpSql = createCompiler(model, { dialect: 'duckdb' }).compile(`
+    EVALUATE SUMMARIZECOLUMNS('Date'[Year], "MPlus", SUMX('Sales', IF(RELATED('Product'[Brand]) > "M", 'Sales'[Quantity] * 'Sales'[NetPrice])))
+  `).sql;
+  assert.ok(textCmpSql.includes('icu_sort_key'), 'expected DuckDB ICU sort key for text comparison');
+  assert.match(textCmpSql, /icu_sort_key[\s\S]*?AS x\d+\s+FROM \(SELECT[^)]+FROM "product"/, `expected icu_sort_key lifted into "product" leaf:\n${textCmpSql}`);
+
+  // 2. 03 time-intel pre-aggregates sales by OrderDate below LEFT JOIN date.
+  const q03Sql = createCompiler(model, { dialect: 'duckdb' }).compile(queryById('03-').dax).sql;
+  assert.match(q03Sql, /FROM \(SELECT [^)]+"OrderDate"[^)]+FROM "sales"[^)]+\) AS s\d+ GROUP BY _c\d+\) AS l\d+ LEFT JOIN \(SELECT [^)]+FROM "date"/,
+    `03 should pre-aggregate sales by OrderDate before joining date:\n${q03Sql}`);
+
+  // 3. 24 defers CountryFull out of GROUP BY and hoists the 1-to-1 lookup above RANK() <= 20.
+  const q24 = queryById('24-');
+  const q24Sql = createCompiler(model, { dialect: 'duckdb' }).compile(q24.dax).sql;
+  const rankIdx = q24Sql.indexOf('<= 20');
+  const countryIdx = q24Sql.indexOf('."CountryFull"');
+  assert.ok(rankIdx > 0 && countryIdx > rankIdx, `24 should join CountryFull AFTER RANK() <= 20:\n${q24Sql}`);
+  const { rows: got24 } = await runDax(compilerPlain, q24.dax);
+  const want24 = await runSql(`
+    SELECT c."CustomerKey", c."CountryFull",
+      SUM(s."Quantity" * s."NetPrice") AS "Sales",
+      COUNT(DISTINCT s."OrderKey")::BIGINT AS "Orders",
+      SUM(s."Quantity" * s."NetPrice") - SUM(s."Quantity" * s."UnitCost") AS "Margin"
+    FROM "sales" s JOIN "customer" c USING ("CustomerKey")
+    GROUP BY 1, 2 ORDER BY "Sales" DESC, 1 LIMIT 20
+  `);
+  assert.deepEqual(got24.map(Object.values), want24.map(Object.values));
+
+  // 4. 20, 23, 47 strip FD dimension attributes from inner GROUP BY and outer JOIN ON (and stay hash-joinable on Polars).
+  for (const prefix of ['20-', '23-', '47-']) {
+    const q = queryById(prefix);
+    const { rows: gotDefault } = await runDax(createCompiler(model, { dialect: 'duckdb' }), q.dax);
+    const { rows: gotNoOrphans } = await runDax(compilerPlain, q.dax);
+    assert.deepEqual(gotDefault.map(Object.values), gotNoOrphans.map(Object.values), `${q.id} default vs orphans=false mismatch`);
+  }
+
+  // 5. Monotonic as-of DISTINCTCOUNT collapses O(|fact| x |periods|) LATERAL mapping into MIN(Date) per customer -> GROUP BY first_d.
+  const asofDax = `EVALUATE SUMMARIZECOLUMNS('Date'[Year], 'Date'[MonthNumber],
+    "ToDate", CALCULATE([Active Customers], FILTER(ALL('Date'), 'Date'[Date] <= MAX('Date'[Date]))),
+    "Month", [Active Customers]) ORDER BY 'Date'[Year], 'Date'[MonthNumber]`;
+  const asofSql = createCompiler(model, { dialect: 'duckdb' }).compile(asofDax).sql;
+  assert.doesNotMatch(asofSql, /\bLATERAL\b/i, `monotonic as-of DISTINCTCOUNT should eliminate LATERAL:\n${asofSql}`);
+  assert.match(asofSql, /\bMIN\(/i, `monotonic as-of DISTINCTCOUNT should compute MIN(date) per key:\n${asofSql}`);
+  const { rows: gotAsof } = await runDax(createCompiler(model, { dialect: 'duckdb' }), asofDax);
+  const wantAsof = await runSql(`
+    WITH periods AS (SELECT "Year", "MonthNumber", MAX("Date") AS max_d FROM "date" GROUP BY 1, 2),
+         first_c AS (SELECT s."CustomerKey", MIN(d."Date") AS fd FROM "sales" s JOIN "date" d ON d."Date" = s."OrderDate" GROUP BY 1),
+         todate AS (SELECT p."Year", p."MonthNumber", COUNT(DISTINCT f."CustomerKey")::BIGINT AS td FROM periods p JOIN first_c f ON f.fd <= p.max_d GROUP BY 1, 2),
+         mon AS (SELECT d."Year", d."MonthNumber", COUNT(DISTINCT s."CustomerKey")::BIGINT AS m FROM "sales" s JOIN "date" d ON d."Date" = s."OrderDate" GROUP BY 1, 2)
+    SELECT p."Year", p."MonthNumber", t.td, m.m
+    FROM periods p LEFT JOIN todate t USING ("Year", "MonthNumber") LEFT JOIN mon m USING ("Year", "MonthNumber")
+    WHERE t.td IS NOT NULL OR m.m IS NOT NULL ORDER BY 1, 2
+  `);
+  assert.deepEqual(gotAsof.map(Object.values), wantAsof.map(Object.values));
+
+  // 6. 09 & 10 Pareto cumulative & total collapse to single-pass OVER () + OVER (ORDER BY ...) with 0 CTEs on all 4 dialects.
+  for (const prefix of ['09-', '10-']) {
+    const q = queryById(prefix);
+    for (const dialect of ['duckdb', 'polars', 'datafusion', 'tsql']) {
+      const sql = createCompiler(model, { dialect }).compile(q.dax).sql;
+      assert.doesNotMatch(sql, /\bWITH\s+v\d+\s+AS\b/i, `${q.id} [${dialect}] should need 0 CTEs:\n${sql}`);
+      assert.match(sql, /SUM\([^)]+\)\s+OVER\s*\(\s*\)/i, `${q.id} [${dialect}] should use SUM() OVER () for grand total:\n${sql}`);
+      assert.match(sql, /SUM\([^)]+\)\s+OVER\s*\(\s*ORDER BY\b/i, `${q.id} [${dialect}] should use SUM() OVER (ORDER BY) for cumulative:\n${sql}`);
+    }
+    const { rows: gotDefault } = await runDax(createCompiler(model, { dialect: 'duckdb' }), q.dax);
+    const { rows: gotPlain } = await runDax(compilerPlain, q.dax);
+    assert.deepEqual(gotDefault.map(Object.values), gotPlain.map(Object.values), `${q.id} default vs orphans=false mismatch`);
+  }
+
+  // 7. 35 fuses sibling RANK + DENSE_RANK windows into one LEFT JOIN and fuses sibling CROSS JOIN count aggregates.
+  const q35Sql = createCompiler(model, { dialect: 'duckdb' }).compile(queryById('35-').dax).sql;
+  assert.equal((q35Sql.match(/\bFROM v19\b/g) ?? []).length, 2, `35 should reference v19 twice (1 fused window join + 1 fused count agg):\n${q35Sql}`);
+  assert.doesNotMatch(q35Sql, /\bv30\b|\bv32\b/, `35 should drop redundant v30/v32 CTEs:\n${q35Sql}`);
+});
+
+
 

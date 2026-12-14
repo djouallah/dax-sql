@@ -1105,6 +1105,63 @@ test('Ossie Layer 3 (#881): equal output column names allowed in single-branch a
     const r2 = await con.runAndReadAll(q2.sql);
     assert.deepEqual(r2.columnNames(), ['region', 'total_returns', 'total_returns']);
     assert.deepEqual(r2.getRowsJS().map(r => [r[0], r[1] == null ? null : Number(r[1]), Number(r[2])]).sort(), [['EAST', 25, 300], ['WEST', null, 50]]);
+    // JSON result binding (#778): names columns by model-spelled reference, rejects collisions after Section 8
+    const qj = compileWide(doc, {
+      dimensions: ['customers.region'],
+      metrics: ['orders.total_revenue', 'returns.total_returns'],
+    }, { binding: 'json' });
+    assert.deepEqual(qj.columns, [
+      { name: 'customers.region', expression: 'customers.region', sql_name: 'region' },
+      { name: 'orders.total_revenue', expression: 'orders.total_revenue', sql_name: 'total_revenue' },
+      { name: 'returns.total_returns', expression: 'returns.total_returns', sql_name: 'total_returns' },
+    ]);
+    assert.throws(() => compileWide(doc, {
+      dimensions: ['customers.region'],
+      metrics: ['orders.total_revenue', 'ORDERS.Total_Revenue'],
+    }, { binding: 'json' }), e => e.wide === 'E_NAME_COLLISION');
+  } finally {
+    con.closeSync();
+    db.closeSync();
+  }
+});
+
+test('Ossie main (#704, #933): structured table sources and SQL:2023 T054 GREATEST/LEAST NULL propagation', async () => {
+  const doc = {
+    version: OSSIE.version,
+    name: 't054',
+    datasets: [{
+      name: 'emp',
+      source: { kind: 'table', identifier: ['lake', 'hr', 'emp.v1'] },
+      primary_key: ['id'],
+      fields: [
+        { name: 'id', datatype: 'Integer', expression: { sql: 'id' } },
+        { name: 'sal', datatype: 'Integer', expression: { sql: 'sal' } },
+        { name: 'comm', datatype: 'Integer', expression: { sql: 'comm' } },
+        { name: 'g', datatype: 'Integer', expression: { sql: 'GREATEST(sal, comm)' } },
+        { name: 'l', datatype: 'Integer', expression: { sql: 'LEAST(sal, comm, 500)' } },
+      ],
+      metrics: [{ name: 'sum_g', expression: { sql: 'SUM(GREATEST(sal, comm))' } }],
+    }],
+  };
+  const bim = ossieToTmsl(doc);
+  assert.deepEqual(bim.model.tables[0].partitions[0].source, { type: 'entity', entityName: 'emp.v1', schemaName: 'lake.hr' });
+  assert.deepEqual(ossieSources({ ...doc, datasets: [{ name: 'emp', source: { kind: 'table', identifier: ['lake', 'hr', 'emp.v1'] } }] }),
+    [{ dataset: 'emp', source: { kind: 'table', identifier: ['lake', 'hr', 'emp.v1'] }, catalog: 'lake', schema: 'hr', entity: 'emp.v1' }]);
+  assert.throws(() => ossieToTmsl({ ...doc, datasets: [{ name: 'bad', source: { kind: 'file', locations: ['a'] } }] }), e => e.code === 'INPUT' && /unsupported source kind 'file'/.test(e.message));
+
+  const db = await DuckDBInstance.create(':memory:');
+  const con = await db.connect();
+  try {
+    await con.run(`CREATE SCHEMA lake; CREATE TABLE "emp" (id INT, sal INT, comm INT); INSERT INTO "emp" VALUES (1, 1000, 200), (2, 800, NULL), (3, NULL, 300);`);
+    const c = createCompiler(tmslToModel({ ...bim, model: { ...bim.model, tables: [{ ...bim.model.tables[0], partitions: [{ name: 'emp', source: { type: 'entity', entityName: 'emp' } }] }] } }));
+    const { sql } = c.compile('EVALUATE SUMMARIZECOLUMNS(emp[id], emp[g], emp[l], "s", [sum_g], "k", SUM(emp[id])) ORDER BY emp[id]');
+    const rows = (await con.runAndReadAll(sql)).getRowsJS();
+    // Row 1: GREATEST(1000,200)=1000, LEAST(1000,200,500)=200; Rows 2 & 3: NULL propagates!
+    assert.deepEqual(rows.map(r => r.map(v => v == null ? null : Number(v))), [
+      [1, 1000, 200, 1000, 1],
+      [2, null, null, null, 2],
+      [3, null, null, null, 3],
+    ]);
   } finally {
     con.closeSync();
     db.closeSync();

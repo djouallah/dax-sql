@@ -497,30 +497,46 @@ export class PlanSql {
         // An argument that holds a subquery (a value bound once, FIXED's on T-SQL), where the
         // engine's aggregates take none: a column of the rows below, which the aggregate reads.
         const keyBelow = [], below = [];
-        // (A text's sort key of the rows' own columns, compared in an argument (RANKX's count of
-        // the texts before a row's): a column below, each row's computed once, not at each pair.
-        // Kept in an inner layer when `below` also lifts an aggregate argument reading that key.)
-        const local = new Set(r.src.cols), saved = this.keyLift, alias = p => this.alias(p);
+        // (A text's sort key of a single join leaf's columns lifted directly into that leaf — e.g.
+        // computing icu_sort_key once per 18K item row instead of 2.8M joined store_sales rows in
+        // TPC-DS fuzz-0003. Multi-leaf or non-join keys still lift into keyBelow.)
+        const local = new Set(r.src.cols), saved = this.keyLift, savedSide = this.sideLift, alias = p => this.alias(p);
+        let aggLeaves = null;
+        if (this.d.textSortKey && r.src.k === 'join') {
+          aggLeaves = new Map();
+          const walkLeaf = (y, nullable = false) => {
+            if (y.k === 'join') { walkLeaf(y.left, nullable); walkLeaf(y.right, nullable || y.kind === 'left'); }
+            else aggLeaves.set(y, { local: new Set(y.cols), out: [], seen: new Map(), lift(k) { if (!this.seen.has(k)) { const c = alias('x'); this.out.push(`${k} AS ${c}`); this.seen.set(k, c); } return nullable ? `COALESCE(${this.seen.get(k)}, ${k})` : this.seen.get(k); } });
+          };
+          walkLeaf(r.src);
+          this.sideLift = aggLeaves;
+        }
         this.keyLift = this.d.textSortKey ? { local, seen: new Map(), lift(k) { if (!this.seen.has(k)) { const c = alias('x'); keyBelow.push(`${k} AS ${c}`); this.seen.set(k, c); } return this.seen.get(k); } } : null;
-        const args = r.aggs.map(a => {
-          const x = a.arg ? this.scalar(a.arg, EMPTY) : null;
-          // An argument the dialect reads more than once (DuckDB's sum of doubles, tested for -0s),
-          // not a column: a column below, its expression written and planned once
-          // (patterns adv-ty-yearfrac-sum-bases).
-          if (x != null && a.arg.k !== 'ref' && this.d.argReadTwice?.(a.fn, { ...a.extra, t: a.extra?.t ?? a.col?.t, argT: a.arg?.t })) { const c = this.alias('x'); below.push(`${x} AS ${c}`); return c; }
-          if (x == null || this.d.subqueryInAggregate || !/\(SELECT\b/i.test(x)) return x;
-          const c = this.alias('x');
-          below.push(`${x} AS ${c}`);
-          return c;
-        });
-        this.keyLift = saved;
+        let args, src;
+        try {
+          args = r.aggs.map(a => {
+            const x = a.arg ? this.scalar(a.arg, EMPTY) : null;
+            // An argument the dialect reads more than once (DuckDB's sum of doubles, tested for -0s),
+            // not a column: a column below, its expression written and planned once
+            // (patterns adv-ty-yearfrac-sum-bases).
+            if (x != null && a.arg.k !== 'ref' && this.d.argReadTwice?.(a.fn, { ...a.extra, t: a.extra?.t ?? a.col?.t, argT: a.arg?.t })) { const c = this.alias('x'); below.push(`${x} AS ${c}`); return c; }
+            if (x == null || this.d.subqueryInAggregate || !/\(SELECT\b/i.test(x)) return x;
+            const c = this.alias('x');
+            below.push(`${x} AS ${c}`);
+            return c;
+          });
+          this.keyLift = saved;
+          src = read(r.src);
+        } finally {
+          this.keyLift = saved;
+          this.sideLift = savedSide;
+        }
         // A key that holds a subquery, where the engine groups by none (T-SQL): a column below too.
         for (let i = 0; i < keys.length; i++) if (!this.d.subqueryInAggregate && /\(SELECT\b/i.test(keys[i])) { const c = this.alias('x'); below.push(`${keys[i]} AS ${c}`); keys[i] = c; }
         const o = folded.some(Boolean) ? this.alias('_o') : null;
         if (o) below.push(`${this.d.rowNumber ? this.d.rowNumber() : 'row_number() OVER ()'} AS ${o}`);
         const lift = x => { const c = this.alias('x'); below.push(`${x} AS ${c}`); return c; };
         const sel = [...keys.map((k, i) => `${folded[i] ? this.d.firstOf(k, o) : k} AS ${cn(r.keys[i].col)}`), ...r.aggs.map((a, i) => `${this.aggSql(a, args[i], lift)} AS ${cn(a.col)}`)];
-        let src = read(r.src);
         if (keyBelow.length) src = `(SELECT *, ${keyBelow.join(', ')} FROM ${src}) AS ${this.alias('s')}`;
         if (below.length) src = `(SELECT *, ${below.join(', ')} FROM ${src}) AS ${this.alias('s')}`;
         const by = keys.map((k, i) => (folded[i] ? this.d.foldText(k) : k));
@@ -564,7 +580,7 @@ export class PlanSql {
         const rowBoundSql = (n, isStart) => (n == null ? (isStart ? 'UNBOUNDED PRECEDING' : 'UNBOUNDED FOLLOWING') : n === 0 ? 'CURRENT ROW' : n < 0 ? `${-n} PRECEDING` : `${n} FOLLOWING`);
         const part = r.part.length ? `PARTITION BY ${r.part.map(p => key(this.scalar(p, EMPTY))).join(', ')}` : '';
         const fns = r.fns.map(f => {
-          const orderSql = this.d.windowOrder(f.order.map(o => this.term(o, key(this.scalar(o.expr, EMPTY)))));
+          const orderSql = (f.fn === 'sum' || f.fn === 'count') && !f.order.length ? '' : this.d.windowOrder(f.order.map(o => this.term(o, key(this.scalar(o.expr, EMPTY)))));
           const overNoFrame = [part, orderSql].filter(Boolean).join(' ');
           if (f.fn === 'sum' && f.frame?.type === 'rows' && this.d.windowSum) {
             const custom = this.d.windowSum(this.scalar(f.a[0], EMPTY), f.a[0]?.t, overNoFrame, f.frame, rowBoundSql);
@@ -704,9 +720,10 @@ export class PlanSql {
           const L = this.keyLift ?? { local: new Set() }, f = (this.keyLift || this.outerLift || this.sideLift) && x.a[i].k !== 'lit' && refsOf(x.a[i]);
           const O = this.outerLift;
           if (f && f.size && !/SELECT/i.test(A[i])) {
-            if ([...f].every(c => L.local.has(c))) A[i] = L.lift(A[i]);
+            const side = this.sideLift ? [...this.sideLift.values()].find(v => [...f].every(c => v.local.has(c))) : null;
+            if (side) A[i] = side.lift(A[i]);
+            else if ([...f].every(c => L.local.has(c))) A[i] = L.lift(A[i]);
             else if (O && [...f].every(c => O.local.has(c))) A[i] = O.lift(A[i]);
-            else if (this.sideLift) { const side = [...this.sideLift.values()].find(v => [...f].every(c => v.local.has(c))); if (side) A[i] = side.lift(A[i]); }
           }
         }
       }

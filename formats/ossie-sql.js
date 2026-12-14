@@ -575,6 +575,12 @@ function toDax(root, resolve, metric = () => null) {
           if (unit === 'WEEK') return orBlank([a, b], `DATEDIFF((${a}) - 1, (${b}) - 1, WEEK)`);
           return orBlank([a, b], `DATEDIFF(${a}, ${b}, ${unit})`);
         }
+        // SQL:2023 feature T054 (apache/ossie#933): GREATEST/LEAST return NULL if any argument is NULL.
+        if ((e.fn === 'GREATEST' || e.fn === 'LEAST') && e.args.length >= 2 && !e.distinct) {
+          const fn = e.fn === 'GREATEST' ? 'MAX' : 'MIN';
+          const xs = e.args.map(dax);
+          return orBlank(xs, xs.reduce((a, b) => `${fn}(${a}, ${b})`));
+        }
         if (e.fn === 'COUNT') return count(e);
         if (e.fn === 'NULLIF' && e.args.length === 2 && isZero(e.args[1])) {
           const a = e.args[0];

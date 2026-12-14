@@ -763,6 +763,12 @@ export class SqlTranslator {
             return orBlank([a, b], D.call('DATEDIFF', a, b, D.word(unit)));
           }
         }
+        // SQL:2023 feature T054 (apache/ossie#933): GREATEST/LEAST return NULL if any argument is NULL.
+        if ((e.fn === 'GREATEST' || e.fn === 'LEAST') && e.args.length >= 2) {
+          const fn = e.fn === 'GREATEST' ? 'MAX' : 'MIN';
+          const xs = e.args.map(sub);
+          return orBlank(xs, xs.reduce((a, b) => D.call(fn, a, b)));
+        }
         // LOG(b, x): SQL's base comes first, DAX's last.
         if (e.fn === 'LOG' && e.args.length === 2) return D.call('LOG', sub(e.args[1]), sub(e.args[0]));
         // SQL's TRIM trims the ends only (DAX's also makes each run of spaces inside one space).

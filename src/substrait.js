@@ -436,7 +436,7 @@ export function toSubstrait(plan, options = {}) {
         const rowBound = b => (b == null ? { unbounded: {} } : b === 0 ? { currentRow: {} } : b < 0 ? { preceding: { offset: String(-b) } } : { following: { offset: String(b) } });
         return { project: { input, expressions: r.fns.map(f => {
           const sorts = f.order.flatMap(o => sort(o, r.src.cols));
-          const whole = f.fn === 'count' && !sorts.length;
+          const whole = (f.fn === 'count' || f.fn === 'sum') && !sorts.length;
           const bounds = f.frame?.type === 'rows'
             ? { boundsType: 'BOUNDS_TYPE_ROWS', lowerBound: rowBound(f.frame.start), upperBound: rowBound(f.frame.end) }
             : { boundsType: 'BOUNDS_TYPE_RANGE', lowerBound: { unbounded: {} }, upperBound: whole ? { unbounded: {} } : { currentRow: {} } };

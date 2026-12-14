@@ -37,6 +37,7 @@ jobs:
     permissions:
       contents: read
       actions: read   # scale.yml reads polars.yml's wheels (Polars main)
+      id-token: write # scale.yml declares id-token: write for optional Fabric DWH OIDC
 
   publish:
     needs: [ossie, queries, conformance, scale]

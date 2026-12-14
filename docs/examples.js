@@ -23,13 +23,25 @@ GROUP BY d."Year"
 ORDER BY d."Year"`;
 
 const dax2 = `EVALUATE
-SUMMARIZECOLUMNS(
-  'Date'[Year],
-  "Sales", [Sales Amount],
-  "Audio", CALCULATE([Sales Amount], 'Product'[CategoryName] = "Audio"),
-  "Audio share", DIVIDE(CALCULATE([Sales Amount], 'Product'[CategoryName] = "Audio"), [Sales Amount])
+SUMMARIZECOLUMNS (
+    'Date'[Year],
+    "Sales", [Sales Amount],
+    "Audio",
+        CALCULATE (
+            [Sales Amount],
+            'Product'[CategoryName] = "Audio"
+        ),
+    "Audio share",
+        DIVIDE (
+            CALCULATE (
+                [Sales Amount],
+                'Product'[CategoryName] = "Audio"
+            ),
+            [Sales Amount]
+        )
 )
-ORDER BY 'Date'[Year]`;
+ORDER BY
+    'Date'[Year]`;
 
 const checks2 = [
   'Sales meets Date on OrderDate, not DeliveryDate',
@@ -81,18 +93,22 @@ export const problem = [
 // giving the Playground's [DAX | Semantic SQL] input tabs clean, idiomatic queries in both languages.
 export const playground = [
   ['Sales by year',
-`SELECT "Date".Year, AGG("Sales Amount") AS sales, AGG(Margin) AS margin, AGG(Orders) AS orders
+`SELECT "Date".Year,
+  AGG("Sales Amount") AS sales,
+  AGG(Margin) AS margin,
+  AGG(Orders) AS orders
 FROM contoso
 GROUP BY ALL
 ORDER BY Year`,
 `EVALUATE
-SUMMARIZECOLUMNS(
+SUMMARIZECOLUMNS (
     'Date'[Year],
-    "Sales",  [Sales Amount],
+    "Sales", [Sales Amount],
     "Margin", [Margin],
     "Orders", [Orders]
 )
-ORDER BY 'Date'[Year]`],
+ORDER BY
+    'Date'[Year]`],
   ['Measures that change the filter',
 `SELECT "Date".Year, "Date".MonthNumber,
   AGG("Sales Amount") AS sales,
@@ -103,29 +119,38 @@ FROM contoso
 GROUP BY ALL
 ORDER BY Year, MonthNumber`,
 `EVALUATE
-SUMMARIZECOLUMNS(
+SUMMARIZECOLUMNS (
     'Date'[Year],
     'Date'[MonthNumber],
     "Sales", [Sales Amount],
-    "YTD",   [Sales YTD],
-    "PY",    [Sales PY],
+    "YTD", [Sales YTD],
+    "PY", [Sales PY],
     "YoY %", [Sales YoY %]
 )
-ORDER BY 'Date'[Year], 'Date'[MonthNumber]`],
+ORDER BY
+    'Date'[Year],
+    'Date'[MonthNumber]`],
   ['Filters',
-`SELECT Product.CategoryName, Product.Color, AGG("Sales Amount") AS sales, AGG(Orders) AS orders
+`SELECT Product.CategoryName, Product.Color,
+  AGG("Sales Amount") AS sales,
+  AGG(Orders) AS orders
 FROM contoso
 WHERE Customer.Continent IN ('Europe', 'North America')
 GROUP BY ALL`,
 `EVALUATE
-SUMMARIZECOLUMNS(
+SUMMARIZECOLUMNS (
     'Product'[CategoryName],
     'Product'[Color],
-    FILTER(VALUES('Customer'[Continent]), 'Customer'[Continent] IN { "Europe", "North America" }),
-    "Sales",  [Sales Amount],
+    FILTER (
+        VALUES ( 'Customer'[Continent] ),
+        'Customer'[Continent] IN { "Europe", "North America" }
+    ),
+    "Sales", [Sales Amount],
     "Orders", [Orders]
 )
-ORDER BY 'Product'[CategoryName], 'Product'[Color]`],
+ORDER BY
+    'Product'[CategoryName],
+    'Product'[Color]`],
   ['Inactive relationship (Ordered vs Delivered)',
 `SELECT "Date".Year, "Date".MonthNumber,
   AGG("Sales Amount") AS ordered,
@@ -134,13 +159,15 @@ FROM contoso
 GROUP BY ALL
 ORDER BY Year, MonthNumber`,
 `EVALUATE
-SUMMARIZECOLUMNS(
+SUMMARIZECOLUMNS (
     'Date'[Year],
     'Date'[MonthNumber],
-    "Ordered",   [Sales Amount],
+    "Ordered", [Sales Amount],
     "Delivered", [Sales Delivered]
 )
-ORDER BY 'Date'[Year], 'Date'[MonthNumber]`],
+ORDER BY
+    'Date'[Year],
+    'Date'[MonthNumber]`],
   ['Events in progress (Open Orders)',
 `SELECT "Date".Year, "Date".MonthNumber,
   AGG(Orders) AS placed,
@@ -149,13 +176,15 @@ FROM contoso
 GROUP BY ALL
 ORDER BY Year, MonthNumber`,
 `EVALUATE
-SUMMARIZECOLUMNS(
+SUMMARIZECOLUMNS (
     'Date'[Year],
     'Date'[MonthNumber],
-    "Placed",      [Orders],
+    "Placed", [Orders],
     "Open Orders", [Open Orders]
 )
-ORDER BY 'Date'[Year], 'Date'[MonthNumber]`],
+ORDER BY
+    'Date'[Year],
+    'Date'[MonthNumber]`],
   ['New vs returning customers',
 `SELECT "Date".Year,
   AGG("Active Customers") AS active,
@@ -164,96 +193,148 @@ ORDER BY 'Date'[Year], 'Date'[MonthNumber]`],
 FROM contoso
 GROUP BY ALL`,
 `EVALUATE
-SUMMARIZECOLUMNS(
+SUMMARIZECOLUMNS (
     'Date'[Year],
-    "Active",    [Active Customers],
-    "New",       [New Customers],
+    "Active", [Active Customers],
+    "New", [New Customers],
     "Returning", [Returning Customers]
 )
-ORDER BY 'Date'[Year]`],
+ORDER BY
+    'Date'[Year]`],
   ['Top products',
-`SELECT Product.ProductName, AGG("Sales Amount") AS sales, AGG("Margin %") AS margin_pct
+`SELECT Product.ProductName,
+  AGG("Sales Amount") AS sales,
+  AGG("Margin %") AS margin_pct
 FROM contoso
 GROUP BY ALL
 ORDER BY sales DESC
 FETCH FIRST 5 ROWS WITH TIES`,
 `EVALUATE
-TOPN(
+TOPN (
     5,
-    SUMMARIZECOLUMNS(
+    SUMMARIZECOLUMNS (
         'Product'[ProductName],
-        "Sales",    [Sales Amount],
+        "Sales", [Sales Amount],
         "Margin %", [Margin %]
     ),
-    [Sales], DESC
+    [Sales],
+    DESC
 )
-ORDER BY [Sales] DESC`],
+ORDER BY
+    [Sales] DESC`],
   ['Subtotals (ROLLUP)',
-`SELECT Product.CategoryName, Product.Color, AGG("Sales Amount") AS sales,
+`SELECT Product.CategoryName, Product.Color,
+  AGG("Sales Amount") AS sales,
   GROUPING(Product.Color) AS is_total
 FROM contoso
 GROUP BY Product.CategoryName, ROLLUP(Product.Color)
 ORDER BY CategoryName, is_total, Color`,
 `EVALUATE
-SUMMARIZECOLUMNS(
+SUMMARIZECOLUMNS (
     'Product'[CategoryName],
-    ROLLUPADDISSUBTOTAL('Product'[Color], "IsTotalColor"),
+    ROLLUPADDISSUBTOTAL ( 'Product'[Color], "IsTotalColor" ),
     "Sales", [Sales Amount]
 )
-ORDER BY 'Product'[CategoryName], [IsTotalColor], 'Product'[Color]`],
+ORDER BY
+    'Product'[CategoryName],
+    [IsTotalColor],
+    'Product'[Color]`],
   ['Groups that pass a test (HAVING)',
-`SELECT Customer.CountryFull, AGG(Orders) AS orders, AGG("Sales Amount") AS sales
+`SELECT Customer.CountryFull,
+  AGG(Orders) AS orders,
+  AGG("Sales Amount") AS sales
 FROM contoso
 GROUP BY ALL
 HAVING orders > 1
 ORDER BY sales DESC`,
 `EVALUATE
-FILTER(
-    SUMMARIZECOLUMNS(
+FILTER (
+    SUMMARIZECOLUMNS (
         'Customer'[CountryFull],
         "Orders", [Orders],
-        "Sales",  [Sales Amount]
+        "Sales", [Sales Amount]
     ),
     [Orders] > 1
 )
-ORDER BY [Sales] DESC`],
+ORDER BY
+    [Sales] DESC`],
   ['ABC / Pareto cumulative share (DAX)', `EVALUATE
-VAR AllSales = CALCULATE([Sales Amount], REMOVEFILTERS('Product'[CategoryName]))
+VAR AllSales =
+    CALCULATE (
+        [Sales Amount],
+        REMOVEFILTERS ( 'Product'[CategoryName] )
+    )
 RETURN
-SUMMARIZECOLUMNS(
-    'Product'[CategoryName],
-    "Sales", [Sales Amount],
-    "CumSales",
-        VAR CurSales = [Sales Amount]
-        RETURN SUMX(
-            FILTER(ALL('Product'[CategoryName]), [Sales Amount] >= CurSales),
-            [Sales Amount]
-        ),
-    "CumShare",
-        VAR CurSales = [Sales Amount]
-        RETURN DIVIDE(
-            SUMX(FILTER(ALL('Product'[CategoryName]), [Sales Amount] >= CurSales), [Sales Amount]),
-            AllSales
-        )
-)
-ORDER BY [Sales] DESC`],
+    SUMMARIZECOLUMNS (
+        'Product'[CategoryName],
+        "Sales", [Sales Amount],
+        "CumSales",
+            VAR CurSales = [Sales Amount]
+            RETURN
+                SUMX (
+                    FILTER (
+                        ALL ( 'Product'[CategoryName] ),
+                        [Sales Amount] >= CurSales
+                    ),
+                    [Sales Amount]
+                ),
+        "CumShare",
+            VAR CurSales = [Sales Amount]
+            RETURN
+                DIVIDE (
+                    SUMX (
+                        FILTER (
+                            ALL ( 'Product'[CategoryName] ),
+                            [Sales Amount] >= CurSales
+                        ),
+                        [Sales Amount]
+                    ),
+                    AllSales
+                )
+    )
+ORDER BY
+    [Sales] DESC`],
   ['RANKX Skip vs Dense (DAX)', `EVALUATE
-SUMMARIZECOLUMNS(
+SUMMARIZECOLUMNS (
     'Product'[Brand],
     "Margin", [Margin],
-    "RankSkip", RANKX(ALL('Product'[Brand]), [Margin], , DESC, SKIP),
-    "RankDense", RANKX(ALL('Product'[Brand]), [Margin], , DESC, DENSE)
+    "RankSkip",
+        RANKX (
+            ALL ( 'Product'[Brand] ),
+            [Margin],
+            ,
+            DESC,
+            SKIP
+        ),
+    "RankDense",
+        RANKX (
+            ALL ( 'Product'[Brand] ),
+            [Margin],
+            ,
+            DESC,
+            DENSE
+        )
 )
-ORDER BY [RankDense], 'Product'[Brand]`],
+ORDER BY
+    [RankDense],
+    'Product'[Brand]`],
   ['3-month moving sum via WINDOW (DAX)', `EVALUATE
-SUMMARIZECOLUMNS(
+SUMMARIZECOLUMNS (
     'Date'[YearMonthNumber],
     "Sales", [Sales Amount],
     "Roll3M",
-        CALCULATE(
+        CALCULATE (
             [Sales Amount],
-            WINDOW(-2, REL, 0, REL, ALLSELECTED('Date'[YearMonthNumber]), ORDERBY('Date'[YearMonthNumber], ASC))
+            WINDOW (
+                -2,
+                REL,
+                0,
+                REL,
+                ALLSELECTED ( 'Date'[YearMonthNumber] ),
+                ORDERBY ( 'Date'[YearMonthNumber], ASC )
+            )
         )
 )
-ORDER BY 'Date'[YearMonthNumber]`],
+ORDER BY
+    'Date'[YearMonthNumber]`],
 ];

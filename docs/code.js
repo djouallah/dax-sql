@@ -102,9 +102,400 @@ export function formatSql(sql) {
   return lines.map(l => '  '.repeat(l.level) + l.html).join('\n');
 }
 
+// Plain-text SQL formatter (same layout as formatSql, for the editor's Format button).
+export function formatSqlText(sql) {
+  return formatSql(sql)
+    .replace(/<[^>]+>/g, '')
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&quot;/g, '"');
+}
+
+// SQL highlighted, its layout kept (for live syntax highlighting in the editor).
+const SQL_HI = /(--[^\n]*|\/\*[\s\S]*?\*\/)|('(?:[^']|'')*')|("(?:[^"]|"")*"|\[[^\]\n]*\])|(\d+(?:\.\d+)?)|([A-Za-z_][A-Za-z0-9_$]*)|(\s+)|(.)/gy;
+export function highlightSql(sql) {
+  let out = '', m;
+  SQL_HI.lastIndex = 0;
+  while (SQL_HI.lastIndex < sql.length && (m = SQL_HI.exec(sql))) {
+    const [t, com, str, id, num, word, ws] = m;
+    out += com ? span('com', t) : str ? span('str', t) : id ? span('id', t)
+      : num ? span('num', t) : word ? (KW.has(word.toUpperCase()) ? span('kw', t) : span('fn', t))
+      : ws ? t : esc(t);
+  }
+  return out;
+}
+
+// Authentic SQLBI DAX Formatter style (Marco & Alberto approved):
+// - Space before '(' on function calls: SUMMARIZECOLUMNS (, CALCULATE (, ALL ( 'Product'[Brand] ), BLANK ()
+// - 4-space indentation, multi-line layout for table/filter/branching calls, paired "Name", expr lines
+// - Clean EVALUATE / DEFINE / VAR / RETURN / ORDER BY / START AT blocks, lossless on comments & syntax errors.
+const DAX_LEX = /(\/\/[^\n]*|--[^\n]*|\/\*[\s\S]*?\*\/)|("(?:[^"]|"")*")|('(?:[^']|'')*'\[[^\]]*\])|([A-Za-z_][A-Za-z0-9_.]*\[[^\]]*\])|('(?:[^']|'')*')|(\[[^\]]*\])|(<=|>=|<>|&&|\|\||:=|==)|(\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|([A-Za-z_][A-Za-z0-9_.]*)|(\s+)|(.)/gy;
+const DAX_KEYWORDS = new Set([
+  'EVALUATE', 'DEFINE', 'MEASURE', 'TABLE', 'COLUMN', 'VAR', 'RETURN',
+  'ORDER', 'BY', 'START', 'AT', 'ASC', 'DESC', 'IN', 'NOT', 'AND', 'OR', 'TRUE', 'FALSE',
+]);
+const DAX_ENUMS = new Set(['DENSE', 'SKIP', 'REL', 'ABS', 'BLANKS', 'LAST', 'FIRST', 'DEFAULT', 'NONE', 'BOTH', 'ONEWAY']);
+const DAX_MULTILINE_FNS = new Set([
+  'SUMMARIZECOLUMNS', 'SUMMARIZE', 'ADDCOLUMNS', 'SELECTCOLUMNS', 'ROW', 'CALCULATE', 'CALCULATETABLE',
+  'FILTER', 'SUMX', 'AVERAGEX', 'MINX', 'MAXX', 'COUNTX', 'COUNTAX', 'CONCATENATEX', 'MEDIANX',
+  'PERCENTILEX.INC', 'PERCENTILEX.EXC', 'RANKX', 'TOPN', 'GENERATE', 'GENERATEALL', 'SWITCH',
+  'WINDOW', 'OFFSET', 'INDEX', 'GROUPBY', 'UNION', 'DATATABLE', 'IF',
+]);
+const DAX_PAIR_FNS = new Set(['SUMMARIZECOLUMNS', 'ADDCOLUMNS', 'SELECTCOLUMNS', 'ROW', 'SUMMARIZE', 'GROUPBY']);
+const DAX_BINOPS = new Set(['=', '<>', '==', '<', '<=', '>', '>=', '+', '-', '*', '/', '^', '&', '&&', '||', 'IN', 'AND', 'OR']);
+const DAX_VALUE_END = new Set(['str', 'col', 'ms', 'num', 'id', 'kw_val', ')', '}']);
+
+function lexDaxFmt(src) {
+  const toks = [];
+  DAX_LEX.lastIndex = 0;
+  let m;
+  while (DAX_LEX.lastIndex < src.length && (m = DAX_LEX.exec(src))) {
+    const [t, com, str, qcol, col, qtbl, ms, op2, num, word, ws] = m;
+    if (ws) continue;
+    if (com) { toks.push({ k: 'com', t }); continue; }
+    if (str) { toks.push({ k: 'str', t }); continue; }
+    if (qcol || col) { toks.push({ k: 'col', t }); continue; }
+    if (qtbl) { toks.push({ k: 'col', t }); continue; }
+    if (ms) { toks.push({ k: 'ms', t }); continue; }
+    if (op2) { toks.push({ k: 'op', t, u: op2 }); continue; }
+    if (num) { toks.push({ k: 'num', t }); continue; }
+    if (word) {
+      const u = word.toUpperCase();
+      if (u === 'TRUE' || u === 'FALSE') toks.push({ k: 'kw_val', t: u, u });
+      else if (DAX_KEYWORDS.has(u)) toks.push({ k: 'kw', t: u, u });
+      else toks.push({ k: 'id', t: word, u });
+      continue;
+    }
+    toks.push({ k: t === '(' || t === ')' || t === '{' || t === '}' || t === ',' || t === ';' ? t : 'op', t, u: t });
+  }
+  return toks;
+}
+
+const IND = n => '    '.repeat(n);
+
+export function formatDax(src) {
+  if (!src || !src.trim()) return src;
+  try {
+    const allToks = lexDaxFmt(src);
+    if (!allToks.length) return src;
+    // Preserve leading comments verbatim before the query/expression.
+    const leadComments = [];
+    let pos = 0;
+    while (pos < allToks.length && allToks[pos].k === 'com') leadComments.push(allToks[pos++].t);
+    const toks = allToks.slice(pos);
+    if (!toks.length) return leadComments.join('\n');
+    // Abort safely on embedded comments or unmatched brackets so we never lose user text.
+    if (toks.some(t => t.k === 'com')) return src;
+    let pDepth = 0, bDepth = 0;
+    for (const t of toks) {
+      if (t.k === '(') pDepth++;
+      else if (t.k === ')') { if (--pDepth < 0) return src; }
+      else if (t.k === '{') bDepth++;
+      else if (t.k === '}') { if (--bDepth < 0) return src; }
+    }
+    if (pDepth !== 0 || bDepth !== 0) return src;
+
+    const isKw = (i, u) => toks[i]?.k === 'kw' && toks[i].u === u;
+    const isOrderBy = i => isKw(i, 'ORDER') && isKw(i + 1, 'BY');
+    const isStartAt = i => isKw(i, 'START') && isKw(i + 1, 'AT');
+    const isDefItem = i => isKw(i, 'VAR') || isKw(i, 'MEASURE') || isKw(i, 'TABLE') || isKw(i, 'COLUMN');
+    const isTopStop = i => i >= toks.length || isKw(i, 'EVALUATE') || isOrderBy(i) || isStartAt(i);
+
+    const findMatching = (start, open, close) => {
+      let d = 0;
+      for (let i = start; i < toks.length; i++) {
+        if (toks[i].k === open) d++;
+        else if (toks[i].k === close && --d === 0) return i;
+      }
+      return -1;
+    };
+
+    const splitTopCommas = (start, end) => {
+      const args = [];
+      let cur = start, d = 0;
+      for (let i = start; i < end; i++) {
+        const k = toks[i].k;
+        if (k === '(' || k === '{') d++;
+        else if (k === ')' || k === '}') d--;
+        else if (k === ',' && d === 0) { args.push([cur, i]); cur = i + 1; }
+      }
+      if (cur < end || args.length) args.push([cur, end]);
+      return args;
+    };
+
+    const formatCall = (fnUpper, argStart, argEnd, ind) => {
+      const rawArgs = splitTopCommas(argStart, argEnd);
+      if (!rawArgs.length || (rawArgs.length === 1 && rawArgs[0][0] === rawArgs[0][1])) {
+        return `${fnUpper} ()`;
+      }
+      const isPairFn = DAX_PAIR_FNS.has(fnUpper);
+      const isRow = fnUpper === 'ROW';
+      const isAddOrSelect = fnUpper === 'ADDCOLUMNS' || fnUpper === 'SELECTCOLUMNS';
+      const args = rawArgs.map(([a, b]) => {
+        if (a === b) return { empty: true, text: '', multi: false, isStr: false };
+        const isStr = b - a === 1 && toks[a].k === 'str';
+        // Check if this is a single-token enum keyword like Dense/Skip/REL/ASC inside RANKX/WINDOW/ORDERBY
+        const singleEnum = b - a === 1 && toks[a].k === 'id' && DAX_ENUMS.has(toks[a].u);
+        const text = singleEnum ? toks[a].u : formatExpr(a, b, ind + 1);
+        return { empty: false, text, multi: text.includes('\n'), isStr, start: a, end: b };
+      });
+      // Group ("ColName", expr) pairs in SUMMARIZECOLUMNS / ADDCOLUMNS / SELECTCOLUMNS / ROW / SUMMARIZE / GROUPBY.
+      const items = [];
+      let i = 0;
+      while (i < args.length) {
+        const pairAllowed = isRow || (isAddOrSelect ? i >= 1 : isPairFn);
+        if (pairAllowed && args[i].isStr && i + 1 < args.length && !args[i + 1].empty) {
+          // For SUMMARIZECOLUMNS / SUMMARIZE / GROUPBY, pair string literal name with its expression.
+          const nameArg = args[i], valArg = args[i + 1];
+          // Re-indent valArg at ind + 2 if it's multi-line or if combined line is too long.
+          const single = !valArg.multi && (nameArg.text.length + 2 + valArg.text.length <= 72);
+          if (single) {
+            items.push({ text: `${nameArg.text}, ${valArg.text}`, multi: false, paired: true });
+          } else {
+            const valText = formatExpr(valArg.start, valArg.end, ind + 2);
+            items.push({ text: `${nameArg.text},\n${IND(ind + 2)}${valText}`, multi: true, paired: true });
+          }
+          i += 2;
+        } else {
+          items.push({ text: args[i].text, multi: args[i].multi, empty: args[i].empty, paired: false });
+          i++;
+        }
+      }
+      const anyMulti = items.some(it => it.multi);
+      const anyPaired = items.some(it => it.paired);
+      const joinedOne = items.map(it => (it.empty ? '' : it.text)).join(', ');
+      const forceMulti = anyMulti || anyPaired
+        || (DAX_MULTILINE_FNS.has(fnUpper) && args.length >= 2)
+        || (args.length >= 2 && fnUpper.length + 4 + joinedOne.length > 56)
+        || (args.length === 1 && fnUpper.length + 4 + joinedOne.length > 76);
+      if (!forceMulti) return `${fnUpper} ( ${joinedOne} )`;
+      const lines = items.map((it, idx) => {
+        const comma = idx < items.length - 1 ? ',' : '';
+        return `${IND(ind + 1)}${it.empty ? '' : it.text}${comma}`;
+      });
+      return `${fnUpper} (\n${lines.join('\n')}\n${IND(ind)})`;
+    };
+
+    const formatBraces = (start, end, ind) => {
+      const rawArgs = splitTopCommas(start, end);
+      if (!rawArgs.length || (rawArgs.length === 1 && rawArgs[0][0] === rawArgs[0][1])) return '{}';
+      const parts = rawArgs.map(([a, b]) => formatExpr(a, b, ind + 1));
+      const one = `{ ${parts.join(', ')} }`;
+      if (!parts.some(p => p.includes('\n')) && one.length <= 64) return one;
+      return `{\n${parts.map((p, idx) => `${IND(ind + 1)}${p}${idx < parts.length - 1 ? ',' : ''}`).join('\n')}\n${IND(ind)}}`;
+    };
+
+    const formatExpr = (start, end, ind) => {
+      // Check for VAR ... RETURN block at start of expression.
+      if (start < end && isKw(start, 'VAR')) {
+        const vars = [];
+        let p = start;
+        while (p < end && isKw(p, 'VAR')) {
+          p++; // skip VAR
+          const nameTok = toks[p++];
+          if (toks[p]?.t === '=') p++;
+          // Find next top-level VAR or RETURN
+          let d = 0, vEnd = p;
+          while (vEnd < end) {
+            const k = toks[vEnd].k;
+            if (k === '(' || k === '{') d++;
+            else if (k === ')' || k === '}') d--;
+            else if (d === 0 && (isKw(vEnd, 'VAR') || isKw(vEnd, 'RETURN'))) break;
+            vEnd++;
+          }
+          const rhsInline = formatExpr(p, vEnd, ind);
+          if (!rhsInline.includes('\n') && (`VAR ${nameTok.t} = ${rhsInline}`).length <= 72) {
+            vars.push(`VAR ${nameTok.t} = ${rhsInline}`);
+          } else {
+            const rhsBlock = formatExpr(p, vEnd, ind + 1);
+            vars.push(`VAR ${nameTok.t} =\n${IND(ind + 1)}${rhsBlock}`);
+          }
+          p = vEnd;
+        }
+        if (p < end && isKw(p, 'RETURN')) {
+          p++;
+          const retBody = formatExpr(p, end, ind + 1);
+          const head = vars.map((v, idx) => (idx === 0 ? v : `${IND(ind)}${v}`)).join('\n');
+          return `${head}\n${IND(ind)}RETURN\n${IND(ind + 1)}${retBody}`;
+        }
+      }
+
+      // Linear expression formatter (operators, function calls, parens, braces, atoms).
+      const out = [];
+      let prevKind = null;
+      let i = start;
+      while (i < end) {
+        const tok = toks[i];
+        // Function call: identifier or keyword followed by '(' (except IN/NOT/AND/OR/RETURN)
+        if ((tok.k === 'id' || (tok.k === 'kw' && !DAX_BINOPS.has(tok.u) && tok.u !== 'NOT')) && toks[i + 1]?.k === '(') {
+          const close = findMatching(i + 1, '(', ')');
+          if (close >= 0 && close < end) {
+            const call = formatCall(tok.u, i + 2, close, ind);
+            if (out.length) out.push(' ');
+            out.push(call);
+            prevKind = ')';
+            i = close + 1;
+            continue;
+          }
+        }
+        // Parenthesized expression
+        if (tok.k === '(') {
+          const close = findMatching(i, '(', ')');
+          if (close >= 0 && close < end) {
+            const inner = formatExpr(i + 1, close, ind + 1);
+            if (out.length) out.push(' ');
+            out.push(inner.includes('\n') ? `(\n${IND(ind + 1)}${inner}\n${IND(ind)})` : `( ${inner} )`);
+            prevKind = ')';
+            i = close + 1;
+            continue;
+          }
+        }
+        // Braced table constructor { ... }
+        if (tok.k === '{') {
+          const close = findMatching(i, '{', '}');
+          if (close >= 0 && close < end) {
+            const br = formatBraces(i + 1, close, ind);
+            if (out.length) out.push(' ');
+            out.push(br);
+            prevKind = '}';
+            i = close + 1;
+            continue;
+          }
+        }
+        // Unary +/- vs binary +/-
+        if ((tok.t === '-' || tok.t === '+') && !DAX_VALUE_END.has(prevKind)) {
+          if (out.length) out.push(' ');
+          out.push(tok.t);
+          prevKind = 'unary';
+          i++;
+          continue;
+        }
+        // Binary operators & keywords
+        if (tok.k === 'op' || (tok.k === 'kw' && DAX_BINOPS.has(tok.u))) {
+          if (out.length) out.push(' ');
+          out.push(tok.t);
+          prevKind = 'op';
+          i++;
+          continue;
+        }
+        // Atoms (numbers, strings, cols, measures, keywords like NOT/ASC/DESC)
+        const needSpace = out.length && prevKind !== 'unary';
+        if (needSpace) out.push(' ');
+        out.push(tok.k === 'id' && DAX_ENUMS.has(tok.u) ? tok.u : tok.t);
+        prevKind = tok.k;
+        i++;
+      }
+      return out.join('');
+    };
+
+    // Format top-level query (DEFINE / EVALUATE / ORDER BY / START AT) or standalone DAX expression (measure).
+    const hasQueryKw = isKw(0, 'DEFINE') || isKw(0, 'EVALUATE');
+    if (!hasQueryKw) {
+      const expr = formatExpr(0, toks.length, 0);
+      return leadComments.length ? `${leadComments.join('\n')}\n${expr}` : expr;
+    }
+
+    const sections = [];
+    let p = 0;
+    if (isKw(p, 'DEFINE')) {
+      p++;
+      const defLines = ['DEFINE'];
+      while (p < toks.length && !isKw(p, 'EVALUATE')) {
+        const kw = toks[p].u;
+        if (kw === 'VAR') {
+          p++;
+          const name = toks[p++]?.t ?? '';
+          if (toks[p]?.t === '=') p++;
+          let d = 0, eEnd = p;
+          while (eEnd < toks.length) {
+            const k = toks[eEnd].k;
+            if (k === '(' || k === '{') d++;
+            else if (k === ')' || k === '}') d--;
+            else if (d === 0 && (isKw(eEnd, 'EVALUATE') || isDefItem(eEnd))) break;
+            eEnd++;
+          }
+          const rhs = formatExpr(p, eEnd, 1);
+          defLines.push(!rhs.includes('\n') && (`    VAR ${name} = ${rhs}`).length <= 76
+            ? `    VAR ${name} = ${rhs}`
+            : `    VAR ${name} =\n${IND(2)}${formatExpr(p, eEnd, 2)}`);
+          p = eEnd;
+        } else if (kw === 'MEASURE' || kw === 'TABLE' || kw === 'COLUMN') {
+          p++;
+          let hdr = [];
+          while (p < toks.length && toks[p].t !== '=') hdr.push(toks[p++].t);
+          if (toks[p]?.t === '=') p++;
+          let d = 0, eEnd = p;
+          while (eEnd < toks.length) {
+            const k = toks[eEnd].k;
+            if (k === '(' || k === '{') d++;
+            else if (k === ')' || k === '}') d--;
+            else if (d === 0 && (isKw(eEnd, 'EVALUATE') || isDefItem(eEnd))) break;
+            eEnd++;
+          }
+          const rhs = formatExpr(p, eEnd, 2);
+          defLines.push(!rhs.includes('\n') && (`    ${kw} ${hdr.join('')} = ${rhs}`).length <= 76
+            ? `    ${kw} ${hdr.join('')} = ${rhs}`
+            : `    ${kw} ${hdr.join('')} =\n${IND(2)}${rhs}`);
+          p = eEnd;
+        } else {
+          return src;
+        }
+      }
+      sections.push(defLines.join('\n'));
+    }
+
+    while (p < toks.length) {
+      if (isKw(p, 'EVALUATE')) {
+        p++;
+        let d = 0, eEnd = p;
+        while (eEnd < toks.length) {
+          const k = toks[eEnd].k;
+          if (k === '(' || k === '{') d++;
+          else if (k === ')' || k === '}') d--;
+          else if (d === 0 && isTopStop(eEnd)) break;
+          eEnd++;
+        }
+        const body = formatExpr(p, eEnd, 0);
+        sections.push(`EVALUATE\n${body}`);
+        p = eEnd;
+      } else if (isOrderBy(p)) {
+        p += 2;
+        let d = 0, eEnd = p;
+        while (eEnd < toks.length) {
+          const k = toks[eEnd].k;
+          if (k === '(' || k === '{') d++;
+          else if (k === ')' || k === '}') d--;
+          else if (d === 0 && isTopStop(eEnd)) break;
+          eEnd++;
+        }
+        const items = splitTopCommas(p, eEnd).map(([a, b]) => formatExpr(a, b, 1));
+        sections.push(`ORDER BY\n${items.map((it, idx) => `${IND(1)}${it}${idx < items.length - 1 ? ',' : ''}`).join('\n')}`);
+        p = eEnd;
+      } else if (isStartAt(p)) {
+        p += 2;
+        let d = 0, eEnd = p;
+        while (eEnd < toks.length) {
+          const k = toks[eEnd].k;
+          if (k === '(' || k === '{') d++;
+          else if (k === ')' || k === '}') d--;
+          else if (d === 0 && isTopStop(eEnd)) break;
+          eEnd++;
+        }
+        const items = splitTopCommas(p, eEnd).map(([a, b]) => formatExpr(a, b, 1));
+        sections.push(`START AT\n${items.map((it, idx) => `${IND(1)}${it}${idx < items.length - 1 ? ',' : ''}`).join('\n')}`);
+        p = eEnd;
+      } else {
+        return src;
+      }
+    }
+    const out = sections.join('\n');
+    return leadComments.length ? `${leadComments.join('\n')}\n${out}` : out;
+  } catch {
+    return src;
+  }
+}
+
 // DAX highlighted, its layout kept.
-const DAX_TOKEN = /(\/\/[^\n]*|--[^\n]*)|("(?:[^"]|"")*")|('(?:[^']|'')*'(?:\[[^\]]*\])?|[A-Za-z_][A-Za-z0-9_]*\[[^\]]*\])|(\[[^\]]*\])|(\d+(?:\.\d+)?)|([A-Za-z_][A-Za-z0-9_.]*)|(\s+)|(.)/gy;
-const DAX_KW = new Set(['EVALUATE', 'DEFINE', 'VAR', 'RETURN', 'MEASURE', 'ORDER', 'BY', 'ASC', 'DESC', 'START', 'AT', 'TRUE', 'FALSE', 'IN', 'NOT', 'AND', 'OR']);
+const DAX_TOKEN = /(\/\/[^\n]*|--[^\n]*|\/\*[\s\S]*?\*\/)|("(?:[^"]|"")*")|('(?:[^']|'')*'(?:\[[^\]]*\])?|[A-Za-z_][A-Za-z0-9_]*\[[^\]]*\])|(\[[^\]]*\])|(\d+(?:\.\d+)?)|([A-Za-z_][A-Za-z0-9_.]*)|(\s+)|(.)/gy;
+const DAX_KW = new Set(['EVALUATE', 'DEFINE', 'VAR', 'RETURN', 'MEASURE', 'TABLE', 'COLUMN', 'ORDER', 'BY', 'ASC', 'DESC', 'START', 'AT', 'TRUE', 'FALSE', 'IN', 'NOT', 'AND', 'OR']);
 export function highlightDax(dax) {
   let out = '', m;
   DAX_TOKEN.lastIndex = 0;

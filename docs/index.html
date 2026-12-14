@@ -137,8 +137,8 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .runbox { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 12px; border: 1px dashed var(--line-2); border-radius: 10px; }
 
-/* the engines */
-#engines.view.on { gap: 14px; padding: 18px 0 24px; }
+/* the engines & contoso */
+#engines.view.on, #contoso.view.on { gap: 14px; padding: 18px 0 24px; }
 .engbar { display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; }
 .engbar h2 { margin: 0; font-size: 18px; }
 .engstack { display: grid; gap: 16px; }
@@ -215,9 +215,19 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
 .ins { font: 11.5px var(--mono); border: 1px solid var(--line); background: var(--sunken); color: var(--ink-2); border-radius: 6px; padding: 2px 6px; cursor: pointer; }
 .ins:hover { color: var(--ink); border-color: var(--line-2); }
 .ins.ms { color: var(--k-ctx); }
-textarea#pg-in { width: 100%; flex: 0 0 38%; min-height: 120px; resize: none; font: 13px/1.55 var(--mono); color: var(--ink); background: var(--sunken);
-  border: 1px solid var(--line-2); border-left: 3px solid color-mix(in srgb, var(--k-dax) 70%, transparent); border-radius: 10px; padding: 12px 14px; tab-size: 2; }
-textarea#pg-in:focus { outline: none; border-color: var(--k-dax); }
+.code-ed { position: relative; width: 100%; flex: 0 0 42%; min-height: 150px; background: var(--sunken);
+  border: 1px solid var(--line-2); border-left: 3px solid color-mix(in srgb, var(--k-dax) 70%, transparent); border-radius: 10px; overflow: hidden; }
+.code-ed.sql-mode { border-left-color: color-mix(in srgb, var(--k-eng) 75%, transparent); }
+.code-ed:focus-within { border-color: var(--k-dax); }
+.code-ed.sql-mode:focus-within { border-color: var(--k-eng); }
+.code-ed pre, .code-ed textarea { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 12px 14px;
+  border: 0; border-radius: 0; background: transparent; font-family: var(--mono); font-size: 13px; line-height: 1.55;
+  tab-size: 4; white-space: pre; overflow: auto; letter-spacing: normal; word-spacing: normal; }
+.code-ed pre { pointer-events: none; z-index: 1; max-height: none; border-left: 0; }
+.code-ed pre code { font: inherit; }
+.code-ed textarea { z-index: 2; color: transparent; caret-color: var(--ink); resize: none; outline: none; }
+.code-ed textarea::selection { background: color-mix(in srgb, var(--k-dax) 32%, transparent); }
+.code-ed.sql-mode textarea::selection { background: color-mix(in srgb, var(--k-eng) 32%, transparent); }
 select { font: inherit; font-size: 13.5px; color: var(--ink); background: var(--surface); border: 1px solid var(--line-2); border-radius: 8px; padding: 6px 8px; max-width: 100%; }
 .colchip { display: inline-flex; gap: 5px; font: 12px var(--mono); padding: 2px 8px; border-radius: 6px; background: var(--sunken); color: var(--muted); margin: 0 4px 4px 0; }
 .colchip b { color: var(--ink); font-weight: 600; }
@@ -445,7 +455,7 @@ svg.pgx.grab { cursor: grabbing; }
 }
 @media (max-width: 860px) {
   .grid2, .live-grid, .qgrid { grid-template-columns: 1fr; }
-  .qgrid { height: auto; } #pg-sql pre { height: auto; max-height: 60vh; } textarea#pg-in { min-height: 180px; }
+  .qgrid { height: auto; } #pg-sql pre { height: auto; max-height: 60vh; } .code-ed { min-height: 200px; }
   .stage { grid-template-columns: 1fr; } .stage .arrow { transform: rotate(90deg); }
 }
 @media (max-width: 600px) {
@@ -466,9 +476,10 @@ svg.pgx.grab { cursor: grabbing; }
     <span class="tagline">DAX &amp; semantic SQL &rarr; plain SQL</span>
     <div class="toplinks">
       <a href="#play">Playground</a>
+      <a href="#contoso">Contoso</a>
       <a href="#model">Model</a>
-      <a href="#how">How it compiles</a>
       <a href="#engines">Engines</a>
+      <a href="#how">How it compiles</a>
       <a href="#problem">Why</a>
       <a href="#bugs">Bugs</a>
       <a href="#limitations">Limitations</a>
@@ -569,8 +580,12 @@ svg.pgx.grab { cursor: grabbing; }
           <button type="button" role="tab" data-lang="sql" aria-selected="false">Semantic SQL</button>
         </div>
         <select id="pg-ex" aria-label="Examples"></select>
+        <button type="button" class="btn" id="pg-fmt" title="Format DAX (SQLBI style) or Semantic SQL">Format</button>
       </div>
-      <textarea id="pg-in" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Query"></textarea>
+      <div class="code-ed" id="pg-ed">
+        <pre class="code dax" id="pg-hi" aria-hidden="true"><code></code></pre>
+        <textarea id="pg-in" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Query"></textarea>
+      </div>
       <div id="pg-err"></div>
       <div class="qans"><h4>Data <small class="sub">(live in DuckDB-WASM · Contoso V2 100k)</small></h4><div id="pg-rows"></div><div id="pg-cols"></div></div>
     </div>
@@ -614,29 +629,35 @@ svg.pgx.grab { cursor: grabbing; }
   </div>
 </section>
 
-<!-- ============================== 3. the engines -->
-<section id="engines" class="view">
+<!-- ============================== 3. Contoso 10M SQLBI benchmark (top-level header) -->
+<section id="contoso" class="view">
   <div class="engbar">
     <div class="enghead">
-      <h2>The compiler on each engine</h2>
-      <div class="subtabs" id="eng-tabs" role="tablist">
-        <button type="button" role="tab" data-k="conformance" aria-selected="true">Conformance</button>
-        <button type="button" role="tab" data-k="benchmark" aria-selected="false">Contoso 10M</button>
-      </div>
+      <h2>Contoso 10M</h2>
     </div>
-    <span class="sub" id="eng-sub">The conformance suite's queries, each answered by Power BI, compiled by dax-sql and run on each engine (the latest CI run of each). Each query matches Power BI's answer or it does not; choose an engine for the ones that do not.</span>
+    <span class="sub">50 SQLBI DAX Patterns queries on Contoso V2 10M: auto-generated SQL from DAX vs manually written SQL baseline on Local Parquet (same 2-vCPU runner). Choose a row to inspect per-query timings or open any query in the Playground.</span>
   </div>
-  <div class="engstack" data-eng-pane="conformance">
-    <div class="engl tw"><table id="eng-table"><thead><tr><th>Engine</th><th>Version</th><th title="How the query plan is lowered to SQL for this engine">Plan</th><th class="n sep" title="The queries the latest run asked: match plus not match">Total</th><th class="n">Match</th><th class="n" title="Queries whose answer is not Power BI's: other rows, an error, or refused">Not match</th><th class="n" title="Maximum generated SQL statement text length across the conformance suite">Max SQL</th></tr></thead><tbody></tbody></table></div>
-    <div class="engr" id="eng-detail" hidden></div>
-  </div>
-  <div class="engstack" data-eng-pane="benchmark" hidden>
+  <div class="engstack">
     <details class="card sm-box" id="bench-model">
-      <summary><span>Semantic Model: Contoso V2 (SQLBI 10M)</span><span class="sub" id="bench-model-meta">Click to inspect tables, relationships, measures, Ossie YAML &amp; TMSL ▾</span></summary>
+      <summary><span>Semantic Model: Contoso V2 (SQLBI 10M)</span><span class="sub" id="bench-model-meta">Click to inspect tables, relationships, measures, Ossie YAML &amp; TMSL ▾ · <a href="#model" onclick="event.stopPropagation()">Full diagram &rarr;</a></span></summary>
       <div id="bench-model-body"><div class="sub">Loading model…</div></div>
     </details>
     <div class="engl tw"><table id="bench-table"><thead><tr><th>Engine</th><th>Version</th><th title="Auto-generated SQL from DAX vs manually written SQL baseline">SQL</th><th class="sep" title="Where the 10M-row Contoso V2 tables are read from">Storage</th><th class="n sep" title="Queries matching DuckDB on SQLBI Contoso V2 10M">Pass</th><th class="n" title="Total execution time across all matched queries">Total</th><th class="n" title="Median query latency">p50</th><th class="n" title="90th percentile query latency">p90</th><th class="n" title="99th percentile query latency">p99</th><th class="n" title="Total time relative to manually written SQL on the same storage">vs Manual</th></tr></thead><tbody></tbody></table></div>
     <div class="engr" id="bench-detail" hidden></div>
+  </div>
+</section>
+
+<!-- ============================== 4. the engines (Power BI conformance suite) -->
+<section id="engines" class="view">
+  <div class="engbar">
+    <div class="enghead">
+      <h2>The compiler on each engine</h2>
+    </div>
+    <span class="sub" id="eng-sub">The conformance suite's queries, each answered by Power BI, compiled by dax-sql and run on each engine (the latest CI run of each). Each query matches Power BI's answer or it does not; choose an engine for the ones that do not.</span>
+  </div>
+  <div class="engstack">
+    <div class="engl tw"><table id="eng-table"><thead><tr><th>Engine</th><th>Version</th><th title="How the query plan is lowered to SQL for this engine">Plan</th><th class="n sep" title="The queries the latest run asked: match plus not match">Total</th><th class="n">Match</th><th class="n" title="Queries whose answer is not Power BI's: other rows, an error, or refused">Not match</th><th class="n" title="Maximum generated SQL statement text length across the conformance suite">Max SQL</th></tr></thead><tbody></tbody></table></div>
+    <div class="engr" id="eng-detail" hidden></div>
   </div>
 </section>
 

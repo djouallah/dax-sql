@@ -5,7 +5,7 @@ import { tmslToModel } from './formats/tmsl.js';
 import { tmslToOssie } from './formats/ossie.js';
 import { bim, setup } from './contoso-v2.js';
 import * as ex from './examples.js';
-import { formatSql, highlightDax, arrowRows, cell } from './code.js';
+import { formatSql, formatSqlText, highlightSql, formatDax, highlightDax, arrowRows, cell } from './code.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -75,7 +75,7 @@ function renderModelDetails(rawBim, { onInsert = false } = {}) {
     return `<tr><td><code>${esc(r.fromTable)}[${esc(r.fromColumn)}]</code></td><td><code>${fc} → ${tc}</code></td><td><code>${esc(r.toTable)}[${esc(r.toColumn)}]</code></td><td>${flags}</td></tr>`;
   }).join('')}</tbody></table></div></div>` : '';
   const msHtml = measures.length ? `<div class="sm-sec"><h4>Measures (${measures.length})</h4><div class="tw"><table class="sm-tbl"><thead><tr><th>Measure</th><th>Table</th><th>DAX Expression</th>${onInsert ? '<th></th>' : ''}</tr></thead><tbody>${measures.map(ms =>
-    `<tr><td><code>[${esc(ms.name)}]</code></td><td><small>${esc(ms.table)}</small></td><td class="expr">${highlightDax(ms.expr)}</td>${onInsert ? `<td><button type="button" class="btn ins-go" data-t="${esc(`[${ms.name}]`)}">Use</button></td>` : ''}</tr>`
+    `<tr><td><code>[${esc(ms.name)}]</code></td><td><small>${esc(ms.table)}</small></td><td class="expr">${highlightDax(formatDax(ms.expr))}</td>${onInsert ? `<td><button type="button" class="btn ins-go" data-t="${esc(`[${ms.name}]`)}">Use</button></td>` : ''}</tr>`
   ).join('')}</tbody></table></div></div>` : '';
   const cgHtml = calcGroups.length ? `<div class="sm-sec"><h4>Calculation Groups (${calcGroups.length})</h4><div class="tw"><table class="sm-tbl"><thead><tr><th>Group</th><th>Item</th><th>DAX Expression</th></tr></thead><tbody>${calcGroups.flatMap(t => (t.calculationGroup.calculationItems ?? []).map(it =>
     `<tr><td><b>${esc(t.name)}</b></td><td><code>${esc(it.name)}</code></td><td class="expr">${highlightDax(exprText(it.expression))}</td></tr>`
@@ -109,7 +109,7 @@ function show() {
   }
   if (view.id === 'play') { loadEngine(); pgUpdate(); }
   if (view.id === 'model') { loadEngine(); requestAnimationFrame(() => drawModelLines()); }
-  if (view.id === 'engines') loadEngines();
+  if (view.id === 'engines' || view.id === 'contoso') loadEngines();
   if (view.id === 'bugs') loadBugs();
   if (view.id === 'how') showHow();
 }
@@ -161,7 +161,7 @@ let how = null;
 function showHow() {
   how ??= import('./pipeline.js');
   how.then(m => m.showHow({ compiler, esc, formatSql, sqlBlock, daxBlock, jsonBlock, errBlock, examples: ex.playground,
-    toPlayground: q => { pgIn.value = q; syncLangTab(q); location.hash = '#play'; } }))
+    toPlayground: q => { pgIn.value = isSqlText(q) ? q : formatDax(q); syncLangTab(pgIn.value); location.hash = '#play'; } }))
     .catch(e => { $('#how-body').innerHTML = errBlock({ code: 'ERROR', message: String(e.message ?? e) }); });
 }
 
@@ -192,19 +192,8 @@ async function loadBugs() {
     </tbody></table></div>`;
 }
 
-// ---------------------------------------------------------------- the engines (CI's results)
-let engines = null, benchmarks = null, benchDax = {}, engMode = 'conformance';
-const ENG_SUB = {
-  conformance: "The conformance suite's queries, each answered by Power BI, compiled by dax-sql and run on each engine (the latest CI run of each). Each query matches Power BI's answer or it does not; choose an engine for the ones that do not.",
-  benchmark: '50 SQLBI DAX Patterns queries on Contoso V2 10M: auto-generated SQL from DAX vs manually written SQL baseline on Local Parquet. Choose a row to inspect per-query timings.',
-};
-function setEngTab(k) {
-  engMode = k === 'benchmark' ? 'benchmark' : 'conformance';
-  for (const b of $$('#eng-tabs button')) b.setAttribute('aria-selected', String(b.dataset.k === engMode));
-  for (const p of $$('[data-eng-pane]')) p.hidden = p.dataset.engPane !== engMode;
-  $('#eng-sub').textContent = ENG_SUB[engMode];
-}
-$('#eng-tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setEngTab(b.dataset.k); });
+// ---------------------------------------------------------------- the engines & Contoso 10M (CI's results)
+let engines = null, benchmarks = null, benchDax = {};
 
 const fmtMs = ms => (ms == null ? '—' : ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(2)} s`);
 const fmtSql = n => (n == null ? '—' : n < 1000 ? `${n} B` : n < 1e6 ? `${(n / 1000).toFixed(1)} KB` : `${(n / 1e6).toFixed(2)} MB`);
@@ -284,8 +273,8 @@ function benchDetail(i) {
     const id = btn.dataset.qid;
     const dax = qs.find(x => x.id === id)?.dax ?? benchDax[id];
     if (!dax) return;
-    pgIn.value = dax;
-    syncLangTab(dax);
+    pgIn.value = formatDax(dax);
+    syncLangTab(pgIn.value);
     pgSetDialect(engDialect);
     location.hash = '#play';
   };
@@ -419,7 +408,7 @@ function run(sql) {
 
 // ---------------------------------------------------------------- rendering helpers
 const codeBlock = (html, cls = '') => `<pre class="code ${cls}"><code>${html}</code></pre>`;
-const daxBlock = q => codeBlock(highlightDax(q), 'dax');
+const daxBlock = q => codeBlock(highlightDax(formatDax(q)), 'dax');
 const sqlBlock = sql => codeBlock(formatSql(sql), 'sql');
 const errBlock = e => `<div class="err"><span class="chip refused"><i>&times;</i>${esc(e.code)}</span> <code>${esc(e.message.split('\n')[0])}</code></div>`;
 function rowsTable({ names, rows }) {
@@ -550,7 +539,7 @@ function rowsBox(el, getSql, { dialect = () => 'duckdb', auto = false } = {}) {
 
 // ---------------------------------------------------------------- 2. the playground
 // Clean 3-surface live playground: Input [DAX | Semantic SQL], Live Data (DuckDB-WASM), and Output SQL [DuckDB | Polars | DataFusion | T-SQL].
-const pgIn = $('#pg-in'), pgEx = $('#pg-ex');
+const pgIn = $('#pg-in'), pgEd = $('#pg-ed'), pgHi = $('#pg-hi'), pgHiCode = $('#pg-hi code'), pgEx = $('#pg-ex');
 const pg = { compiled: null, lang: 'dax', dialect: 'duckdb' };
 let ossieDoc = null;
 const isSqlText = t => /^\s*(?:--[^\n]*\n\s*)*(SELECT|WITH)\b/i.test(t);
@@ -559,13 +548,22 @@ const exQuery = (k, lang) => {
   const item = ex.playground[k];
   if (!item) return '';
   if (lang === 'sql') return isSqlText(item[1]) ? item[1] : null;
-  if (item[2]) return item[2];
-  if (!isSqlText(item[1])) return item[1];
-  try { return compiler().sqlToDax(item[1]).dax; } catch { return item[1]; }
+  if (item[2]) return formatDax(item[2]);
+  if (!isSqlText(item[1])) return formatDax(item[1]);
+  try { return formatDax(compiler().sqlToDax(item[1]).dax); } catch { return item[1]; }
+};
+const syncHighlight = text => {
+  const isSql = isSqlText(text);
+  pgEd.classList.toggle('sql-mode', isSql);
+  const src = text.endsWith('\n') ? `${text} ` : text;
+  pgHiCode.innerHTML = isSql ? highlightSql(src) : highlightDax(src);
+  pgHi.scrollTop = pgIn.scrollTop;
+  pgHi.scrollLeft = pgIn.scrollLeft;
 };
 const syncLangTab = text => {
   pg.lang = isSqlText(text) ? 'sql' : 'dax';
   for (const b of $$('#pg-lang button')) b.setAttribute('aria-selected', String(b.dataset.lang === pg.lang));
+  syncHighlight(text);
   const sqlBtn = $('#pg-lang button[data-lang="sql"]');
   const idx = Number(pgEx.value);
   if (sqlBtn) {
@@ -576,7 +574,7 @@ const syncLangTab = text => {
 
 pgEx.innerHTML = ex.playground.map(([name], k) => `<option value="${k}">${esc(name)}</option>`).join('');
 let saved = null;
-try { saved = localStorage.getItem('pg-v3'); } catch { /* none */ }
+try { saved = localStorage.getItem('pg-v4'); } catch { /* none */ }
 if (saved && compile(saved, { dialect: 'duckdb' }).error) saved = null;
 pgIn.value = saved ?? exQuery(0, 'dax');
 syncLangTab(pgIn.value);
@@ -608,7 +606,7 @@ function pgOutput() {
 function pgUpdate() {
   const text = pgIn.value;
   syncLangTab(text);
-  try { localStorage.setItem('pg-v3', text); } catch { /* none */ }
+  try { localStorage.setItem('pg-v4', text); } catch { /* none */ }
   pg.duckCompiled = compile(text, { dialect: 'duckdb' });
   pg.compiled = pg.dialect === 'duckdb' ? pg.duckCompiled : compile(text, { dialect: pg.dialect });
   if (pg.compiled.error) {
@@ -637,7 +635,7 @@ function pgSetLang(lang) {
       if (sqlMatch && pgIn.value.trim() === sqlMatch.trim()) {
         pgIn.value = exQuery(idx, 'dax');
       } else {
-        try { pgIn.value = compiler().sqlToDax(pgIn.value).dax; }
+        try { pgIn.value = formatDax(compiler().sqlToDax(pgIn.value).dax); }
         catch { pgIn.value = exQuery(idx, 'dax'); }
       }
     }
@@ -652,11 +650,16 @@ function pgSetLang(lang) {
 }
 $('#pg-lang').addEventListener('click', e => { const b = e.target.closest('button[data-lang]'); if (b) pgSetLang(b.dataset.lang); });
 $('#pg-dialect').addEventListener('click', e => { const b = e.target.closest('button[data-d]'); if (b) pgSetDialect(b.dataset.d); });
+$('#pg-fmt').addEventListener('click', () => {
+  pgIn.value = isSqlText(pgIn.value) ? formatSqlText(pgIn.value) : formatDax(pgIn.value);
+  pgUpdate();
+});
 for (const b of $$('#pg-dialect button')) b.setAttribute('aria-selected', String(b.dataset.d === pg.dialect));
 let pgTimer;
-pgIn.addEventListener('input', () => { clearTimeout(pgTimer); pgTimer = setTimeout(pgUpdate, 250); });
+pgIn.addEventListener('scroll', () => { pgHi.scrollTop = pgIn.scrollTop; pgHi.scrollLeft = pgIn.scrollLeft; });
+pgIn.addEventListener('input', () => { syncHighlight(pgIn.value); clearTimeout(pgTimer); pgTimer = setTimeout(pgUpdate, 250); });
 pgIn.addEventListener('keydown', e => {
-  if (e.key === 'Tab') { e.preventDefault(); insert('  '); }
+  if (e.key === 'Tab') { e.preventDefault(); insert('    '); }
   if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); clearTimeout(pgTimer); pgUpdate(); }
 });
 pgEx.addEventListener('change', () => {
@@ -673,6 +676,7 @@ function insert(text) {
   const { selectionStart: a, selectionEnd: b, value } = pgIn;
   pgIn.value = value.slice(0, a) + text + value.slice(b);
   pgIn.selectionStart = pgIn.selectionEnd = a + text.length;
+  syncHighlight(pgIn.value);
   pgIn.focus();
   clearTimeout(pgTimer); pgTimer = setTimeout(pgUpdate, 250);
 }
@@ -757,7 +761,7 @@ function insert(text) {
     const col = colByKey.get(key);
     if (ms) {
       const expr = Array.isArray(ms.expression) ? ms.expression.join('\n') : String(ms.expression ?? '');
-      insp.innerHTML = `<div><div><b>${esc(key)}</b> <span class="sm-pill">measure · ${esc(ms.table)}</span></div><code>${highlightDax(expr)}</code></div><button type="button" class="btn run" id="pg-minsp-go">Insert into query →</button>`;
+      insp.innerHTML = `<div><div><b>${esc(key)}</b> <span class="sm-pill">measure · ${esc(ms.table)}</span></div><code>${highlightDax(formatDax(expr))}</code></div><button type="button" class="btn run" id="pg-minsp-go">Insert into query →</button>`;
     } else if (col) {
       const extra = col.expression ? ` = ${Array.isArray(col.expression) ? col.expression.join(' ') : col.expression}` : '';
       insp.innerHTML = `<div><div><b>${esc(key)}</b> <span class="sm-pill">${esc(col.dataType ?? 'column')}${col.type === 'calculated' ? ' · calculated' : ''}</span></div>${extra ? `<code>${highlightDax(extra)}</code>` : `<small class="sub">Column on ${esc(col.table)}</small>`}</div><button type="button" class="btn run" id="pg-minsp-go">Insert into query →</button>`;

@@ -31,7 +31,7 @@ export function checkOptions(what, options, spec) {
 export const COMPILER = {
   tableSource: fn,
   tableRows: fn,
-  dialect: Object.assign(v => str(v) || (object(v) && typeof v.name === 'string'), { says: '"duckdb", "tsql", "polars", "datafusion" or a Dialect' }),
+  dialect: Object.assign(v => str(v) || (object(v) && typeof v.name === 'string'), { says: '"duckdb", "tsql", "polars", "sparksql" or a Dialect' }),
   columnNames: oneOf('short', 'dax'),
   castOutput: Object.assign(v => bool(v) || (object(v) && Object.values(v).every(fn)), { says: 'true, false or an object of functions by type' }),
   assumeIntegrity: bool,

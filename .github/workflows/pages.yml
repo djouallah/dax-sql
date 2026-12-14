@@ -10,7 +10,7 @@ on:
   # The "Engines" tab: the engines' latest results, deployed again when one has new ones;
   # the Bugs tab: reports.yml's commit of reports.json (its token's push starts no workflow).
   workflow_run:
-    workflows: [Conformance, T-SQL, Polars, DataFusion, Scale, SQLBI Benchmark, Bug reports]
+    workflows: [Conformance, T-SQL, Polars, Spark SQL, Scale, SQLBI Benchmark, Bug reports]
     types: [completed]
     branches: [main]
   workflow_dispatch:
@@ -98,18 +98,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           A="$RUNNER_TEMP/reports"; mkdir -p "$A"
-          for pair in conformance.yml:plan-report tsql.yml:tsql-report polars.yml:polars-report datafusion.yml:datafusion-report; do
+          for pair in conformance.yml:plan-report tsql.yml:tsql-report polars.yml:polars-report sparksql.yml:sparksql-report; do
             wf=${pair%%:*}; art=${pair#*:}
             for id in $(gh run list -R "$GITHUB_REPOSITORY" --workflow "$wf" --branch main --status completed --limit 10 --json databaseId -q '.[].databaseId'); do
               gh run download "$id" -R "$GITHUB_REPOSITORY" -n "$art" -D "$A/$art" >/dev/null 2>&1 && break
             done
           done
-          for art in report-duckdb report-polars report-datafusion report-tsql; do
+          for art in report-duckdb report-polars report-sparksql report-tsql; do
             for id in $(gh run list -R "$GITHUB_REPOSITORY" --workflow scale.yml --branch main --status completed --limit 20 --json databaseId -q '.[].databaseId'); do
               gh run download "$id" -R "$GITHUB_REPOSITORY" -n "$art" -D "$A/scale-$art" >/dev/null 2>&1 && break
             done
           done
-          for art in sqlbi-report-duckdb sqlbi-report-hand-duckdb sqlbi-report-polars sqlbi-report-datafusion; do
+          for art in sqlbi-report-duckdb sqlbi-report-hand-duckdb sqlbi-report-polars sqlbi-report-sparksql; do
             for id in $(gh run list -R "$GITHUB_REPOSITORY" --workflow sqlbi.yml --branch main --status completed --limit 10 --json databaseId -q '.[].databaseId'); do
               gh run download "$id" -R "$GITHUB_REPOSITORY" -n "$art" -D "$A/$art" >/dev/null 2>&1 && break
             done
@@ -138,7 +138,7 @@ jobs:
           }
           // "How it compiles": every stage it draws, for each of its queries (the playground's).
           const { planTree } = await import(`${s}/src/explain.js`);
-          const cs = Object.fromEntries(['duckdb', 'tsql', 'polars', 'datafusion'].map(d => [d, createCompiler(tmslToModel(bim), { dialect: d })]));
+          const cs = Object.fromEntries(['duckdb', 'tsql', 'polars', 'sparksql'].map(d => [d, createCompiler(tmslToModel(bim), { dialect: d })]));
           for (const [, q] of ex.playground) {
             for (const o of [{ optimize: false }, { correlated: true }, { unnest: true }]) planTree(cs.duckdb.plan(q, o));
             for (const o of [{ correlated: true }, { unnest: true }]) cs.duckdb.substrait(q, { ...o, duckdbExtensions: true });

@@ -25,7 +25,7 @@ const ENGINES = [
   { engine: 'DuckDB', path: 'correlated', pathDetail: 'Correlated plan (LATERAL / subqueries); DuckDB unnests it itself', version: '2.0.1', artifact: 'plan-report', report: 'plan-correlated.json', times: 'duckdb-correlated-times.json', scaleArtifact: 'scale-report-duckdb', scaleReport: 'duckdb.json', sqlbiArtifact: 'sqlbi-report-duckdb', sqlbiReport: 'duckdb.json', sqlbiStorage: 'Local' },
   { engine: 'Fabric DWH', path: 'temp tables', pathDetail: 'Unnested by the compiler; multi-read CTEs materialized into temp tables', version: '', artifact: 'tsql-report', report: 'tsql.json', times: 'tsql-times.json', scaleArtifact: 'scale-report-tsql', scaleReport: 'tsql.json' },
   { engine: 'Polars', path: 'unnested', pathDetail: 'Unnested by the compiler; CTEs for deep nesting', version: 'main', artifact: 'polars-report', report: 'polars.json', times: 'polars-times.json', scaleArtifact: 'scale-report-polars', scaleReport: 'polars.json', sqlbiArtifact: 'sqlbi-report-polars', sqlbiReport: 'polars.json', sqlbiStorage: 'Local' },
-  { engine: 'DataFusion', path: 'unnested', pathDetail: 'Unnested by the compiler; CTEs for deep nesting', version: 'main', artifact: 'datafusion-report', report: 'datafusion.json', times: 'times.json', scaleArtifact: 'scale-report-datafusion', scaleReport: 'datafusion.json', sqlbiArtifact: 'sqlbi-report-datafusion', sqlbiReport: 'datafusion.json', sqlbiStorage: 'Local' },
+  { engine: 'Spark SQL', path: 'unnested', pathDetail: 'Unnested by the compiler; executed on LakeSail Sail', version: 'Sail', artifact: 'sparksql-report', report: 'sparksql.json', times: 'sparksql-times.json', scaleArtifact: 'scale-report-sparksql', scaleReport: 'sparksql.json', sqlbiArtifact: 'sqlbi-report-sparksql', sqlbiReport: 'sparksql.json', sqlbiStorage: 'Local' },
 ];
 
 // Contoso V2 10M (50 SQLBI DAX Patterns queries): auto-generated SQL from DAX vs manually written
@@ -34,7 +34,7 @@ const BENCHMARKS = [
   { engine: 'DuckDB (manual)', version: '2.0.1', mode: 'manual', modeDetail: 'Manually written DuckDB SQL for all 50 Contoso V2 10M queries (local baseline)', storage: 'Local', isFloor: true, artifact: 'sqlbi-report-hand-duckdb', report: 'hand-duckdb.json' },
   { engine: 'DuckDB', version: '2.0.1', mode: 'auto-generated', modeDetail: 'Auto-generated DuckDB SQL from DAX (correlated plan)', storage: 'Local', isFloor: false, artifact: 'sqlbi-report-duckdb', report: 'duckdb.json' },
   { engine: 'Polars', version: 'main', mode: 'auto-generated', modeDetail: 'Auto-generated Polars SQL from DAX (unnested plan)', storage: 'Local', isFloor: false, artifact: 'sqlbi-report-polars', report: 'polars.json' },
-  { engine: 'DataFusion', version: 'main', mode: 'auto-generated', modeDetail: 'Auto-generated DataFusion SQL from DAX (unnested plan)', storage: 'Local', isFloor: false, artifact: 'sqlbi-report-datafusion', report: 'datafusion.json' },
+  { engine: 'Spark SQL', version: 'Sail', mode: 'auto-generated', modeDetail: 'Auto-generated Spark SQL from DAX on LakeSail Sail (unnested plan)', storage: 'Local', isFloor: false, artifact: 'sqlbi-report-sparksql', report: 'sparksql.json' },
 ];
 
 // A query the engine did not answer in time: the adapters' errors that start with "timeout" (T-SQL's

@@ -9,7 +9,7 @@
 // model.bim or an Apache Ossie model.
 // Options:
 //   dialect        'duckdb' (the default), 'tsql' (the Fabric SQL endpoint and Warehouse),
-//                  'polars' (Polars SQL), 'datafusion' (Apache DataFusion), or a Dialect
+//                  'polars' (Polars SQL), 'sparksql' (Spark SQL / LakeSail Sail), or a Dialect
 //                  instance (see dialects/base.js)
 //   tableSource    (table) => SQL that names a model table's rows; by default its source's
 //                  entity ("schema"."entity"), else its name
@@ -53,7 +53,7 @@ import { parseExpression } from './parser.js';
 import { DuckDBDialect } from './dialects/duckdb.js';
 import { TSqlDialect } from './dialects/tsql.js';
 import { PolarsDialect } from './dialects/polars.js';
-import { DataFusionDialect } from './dialects/datafusion.js';
+import { SparkSqlDialect } from './dialects/sparksql.js';
 import { Dialect } from './dialects/base.js';
 import { newRow } from './ir.js';
 import { DaxError, semantic, unsupported } from './errors.js';
@@ -116,7 +116,7 @@ export { Dialect } from './dialects/base.js';
 export { DuckDBDialect } from './dialects/duckdb.js';
 export { TSqlDialect } from './dialects/tsql.js';
 export { PolarsDialect } from './dialects/polars.js';
-export { DataFusionDialect } from './dialects/datafusion.js';
+export { SparkSqlDialect } from './dialects/sparksql.js';
 export { parseQuery, parseExpression } from './parser.js';
 export { parseSql, modelRelations, nameParts } from './sql.js';
 
@@ -125,7 +125,7 @@ import { makeViews } from './views.js';
 export const createViews = options => makeViews(createCompiler, options);
 export { Model } from './model.js';
 
-const DIALECTS = { duckdb: () => new DuckDBDialect(), tsql: () => new TSqlDialect(), polars: () => new PolarsDialect(), datafusion: () => new DataFusionDialect() };
+const DIALECTS = { duckdb: () => new DuckDBDialect(), tsql: () => new TSqlDialect(), polars: () => new PolarsDialect(), sparksql: () => new SparkSqlDialect() };
 
 // A query: its text (or, `tree`, the tree a DAX query parses to); anything else, a SYNTAX error.
 function query(q, tree = true) {

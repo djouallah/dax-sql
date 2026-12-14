@@ -23,7 +23,7 @@ const opt = (name, d) => { const i = args.indexOf(`--${name}`); return i >= 0 ? 
 const COUNT = Number(opt('count', 300)), SEED = Number(opt('seed', 1)), MUTATIONS = Number(opt('mutations', 300));
 const MODELS = opt('models', Object.keys(CONFIG).join(',')).split(',');
 const MODES = { correlated: { correlated: true }, unnest: { unnest: true }, optimized: {} };
-const OTHER = ['tsql', 'polars', 'datafusion'];
+const OTHER = ['tsql', 'polars', 'sparksql'];
 
 const e = await engine(join(ROOT, '..'));
 const { DaxError } = await import(new URL('../../src/index.js', import.meta.url));

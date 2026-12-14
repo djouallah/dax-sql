@@ -2,7 +2,7 @@
 // (the SF1 DuckDB file) and on the engine (its adapter, over the SF1 model folder), and the rows
 // one has and the other not; the engine's SQL written to <out>/<query>.sql.
 //   node tools/tpcds/scale-diff.mjs --grep <regex> --duckdb <sf.duckdb> --model-dir <dir>
-//     --adapter "<command>" --dialect polars|datafusion [--out <dir>] [--rows 10]
+//     --adapter "<command>" --dialect polars|sparksql [--out <dir>] [--rows 10]
 // .github/workflows/scale-debug.yml runs it by hand.
 import { appendFileSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -30,7 +30,9 @@ const duck = e.createCompiler(db.model, { columnNames: 'dax' });
 const name = basename(resolve(modelDir));
 const other = e.createCompiler(db.model, {
   dialect, columnNames: 'dax',
-  tableSource: dialect === 'polars' ? t => `"${name}__${t.source?.entity ?? t.name}"` : t => `"${String(t.source?.entity ?? t.name).replace(/"/g, '""')}"`,
+  tableSource: dialect === 'polars' ? t => `"${name}__${t.source?.entity ?? t.name}"`
+    : dialect === 'sparksql' ? t => `\`m0__${String(t.source?.entity ?? t.name).replace(/`/g, '``')}\``
+    : t => `"${String(t.source?.entity ?? t.name).replace(/"/g, '""')}"`,
 });
 
 const queries = loadQueries({ model: 'tpcds' }).map(q => ({ ...q, key: `${q.family}/${q.id}` })).filter(q => new RegExp(grep).test(q.key));

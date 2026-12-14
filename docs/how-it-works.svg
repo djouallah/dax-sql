@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 500" width="1300" height="500" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
-  <title>How dax-sql works: a model and a query in, one SQL SELECT out for DuckDB, Polars, T-SQL or DataFusion, tested against Power BI</title>
+  <title>How dax-sql works: a model and a query in, one SQL SELECT out for DuckDB, Polars, Spark SQL or T-SQL, tested against Power BI</title>
   <style>
     .bg { fill: #ffffff; }
     .label { fill: #6b7280; font-size: 12px; font-weight: 600; letter-spacing: .08em; }
@@ -97,7 +97,7 @@
   <rect class="eng" x="1140" y="166" width="140" height="32" rx="10"/><text class="eng-t" x="1210" y="187" text-anchor="middle">DuckDB</text>
   <rect class="eng" x="1140" y="206" width="140" height="32" rx="10"/><text class="eng-t" x="1210" y="227" text-anchor="middle">Polars</text>
   <rect class="eng" x="1140" y="246" width="140" height="32" rx="10"/><text class="eng-t" x="1210" y="267" text-anchor="middle">T-SQL (Fabric)</text>
-  <rect class="eng" x="1140" y="286" width="140" height="32" rx="10"/><text class="eng-t" x="1210" y="307" text-anchor="middle">DataFusion</text>
+  <rect class="eng" x="1140" y="286" width="140" height="32" rx="10"/><text class="eng-t" x="1210" y="307" text-anchor="middle">Spark SQL</text>
   <path class="edge" d="M1100 231 C1120 231 1118 182 1138 182" marker-end="url(#a)"/>
   <path class="edge" d="M1100 231 C1120 231 1118 222 1138 222" marker-end="url(#a)"/>
   <path class="edge" d="M1100 231 C1120 231 1118 262 1138 262" marker-end="url(#a)"/>

@@ -1,7 +1,7 @@
 # Agents working on dax-sql
 
 **Mission: [SPEC.md](SPEC.md).** Follow apache/ossie main and improve conformance: DuckDB first,
-then T-SQL, Polars, DataFusion.
+then T-SQL, Polars, Spark SQL.
 
 - **The plan is common and plain.** The query plan (and its Substrait) is simple operators any engine
   could run: scan, values, filter, project, distinct, aggregate, joins, union, window, sort/limit, and

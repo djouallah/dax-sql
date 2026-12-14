@@ -41,7 +41,7 @@ const compiler10M = createCompiler(model, {
   tableRows: t => CONTOSO_10M_ROWS[t.name.toLowerCase()],
 });
 
-const countSalesScans = sql => (sql.match(/FROM\s+"sales"/g) ?? []).length;
+const countSalesScans = sql => (sql.match(/FROM\s+["`]sales["`]/g) ?? []).length;
 const countDistincts = sql => (sql.match(/COUNT\s*\(\s*DISTINCT\b/gi) ?? []).length;
 
 // Find top-level CTEs that scan "sales" and are read >= 2 times without AS MATERIALIZED.
@@ -502,7 +502,7 @@ test('efficiency: post-rollup outer+pushdown filters "product" before joining "s
 
 test('efficiency: 16 rollup fuses PY Sales and collapses into single-pass GROUPING SETS across all 4 dialects', () => {
   const q16 = queryById('16-');
-  for (const dialect of ['duckdb', 'tsql', 'polars', 'datafusion']) {
+  for (const dialect of ['duckdb', 'tsql', 'polars', 'sparksql']) {
     // Test default mode (no orphans hint, matching sqlbi/run.mjs)
     const c = createCompiler(model, { dialect });
     const { sql } = c.planSql(q16.dax, dialect === 'duckdb' ? { correlated: true } : { unnest: true });
@@ -510,10 +510,10 @@ test('efficiency: 16 rollup fuses PY Sales and collapses into single-pass GROUPI
     assert.match(sql, /GROUP BY GROUPING SETS/i, `16 [${dialect}] should collapse rollup UNION ALL into GROUPING SETS:\n${sql}`);
   }
   // Without tableRows, 2-FK belowJoins must still pre-aggregate 40 and 25 before dimension joins.
-  const df = createCompiler(model, { dialect: 'datafusion' });
-  const sql40 = df.compile(queryById('40-').dax).sql;
-  assert.match(sql40, /FROM\s+\(SELECT[^()]+FROM\s+"sales"[^)]*\)\s+AS\s+\w+\s+GROUP\s+BY\s+_c\d+,\s*_c\d+/i,
-    `40 [datafusion] lost 2-FK belowJoins pre-aggregation:\n${sql40}`);
+  const sp = createCompiler(model, { dialect: 'sparksql' });
+  const sql40 = sp.compile(queryById('40-').dax).sql;
+  assert.match(sql40, /FROM\s+\(SELECT[^()]+FROM\s+`sales`[^)]*\)\s+AS\s+\w+\s+GROUP\s+BY\s+_c\d+,\s*_c\d+/i,
+    `40 [sparksql] lost 2-FK belowJoins pre-aggregation:\n${sql40}`);
 });
 
 test('efficiency: 23, 20, and 47 eliminate nested LATERAL, PK DISTINCT, stacked GROUP BY, and redundant FD string join keys', () => {
@@ -544,7 +544,7 @@ test('efficiency: 07 and 08 simplify range-EXISTS over unique first_date aggrega
 
 test('efficiency & correctness: 06 K1/K2 interval bucketing scans "sales" once on all 4 dialects and matches Power BI on multi-date and NULL OrderKey', async () => {
   const q06 = queryById('06-');
-  for (const dialect of ['duckdb', 'tsql', 'polars', 'datafusion']) {
+  for (const dialect of ['duckdb', 'tsql', 'polars', 'sparksql']) {
     const c = createCompiler(model, { dialect, orphans: () => false });
     const { sql } = c.compile(q06.dax);
     assert.equal(countSalesScans(sql), 1, `06 [${dialect}] scans "sales" ${countSalesScans(sql)} times (target 1)`);
@@ -600,7 +600,7 @@ test('efficiency & correctness: 35 shares belowJoins across RANKX (1 scan), 37 &
     ['38-', /ROWS BETWEEN 1 PRECEDING AND 1 PRECEDING/, /LAG\([^)]+,\s*1\)\s+OVER/],
   ]) {
     const q = queryById(prefix);
-    for (const dialect of ['duckdb', 'tsql', 'polars', 'datafusion']) {
+    for (const dialect of ['duckdb', 'tsql', 'polars', 'sparksql']) {
       const sql = createCompiler(model, { dialect, orphans: () => false }).compile(q.dax).sql;
       assert.match(sql, dialect === 'polars' ? polarsRe : frameRe, `${q.id} [${dialect}] unexpected window SQL:\n${sql}`);
       if (dialect === 'polars') assert.doesNotMatch(sql, /ROWS BETWEEN/, `${q.id} [polars] should avoid rolling_sum ROWS BETWEEN on decimal:\n${sql}`);
@@ -702,7 +702,7 @@ test('general-purpose opts: dim-leaf sortKey lift, TOPN FD attr deferral, FD joi
   // 6. 09 & 10 Pareto cumulative & total collapse to single-pass OVER () + OVER (ORDER BY ...) with 0 CTEs on all 4 dialects.
   for (const prefix of ['09-', '10-']) {
     const q = queryById(prefix);
-    for (const dialect of ['duckdb', 'polars', 'datafusion', 'tsql']) {
+    for (const dialect of ['duckdb', 'polars', 'sparksql', 'tsql']) {
       const sql = createCompiler(model, { dialect }).compile(q.dax).sql;
       assert.doesNotMatch(sql, /\bWITH\s+v\d+\s+AS\b/i, `${q.id} [${dialect}] should need 0 CTEs:\n${sql}`);
       assert.match(sql, /SUM\([^)]+\)\s+OVER\s*\(\s*\)/i, `${q.id} [${dialect}] should use SUM() OVER () for grand total:\n${sql}`);

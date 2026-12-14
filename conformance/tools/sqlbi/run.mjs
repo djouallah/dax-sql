@@ -1,8 +1,8 @@
-// Runs the 25 canonical SQLBI DAX Patterns queries over SQLBI's Contoso V2 Parquet dataset
+// Runs the 50 canonical SQLBI DAX Patterns queries over SQLBI's Contoso V2 Parquet dataset
 // (https://github.com/sql-bi/Contoso-Data-Generator-V2-Data, MIT License) on DuckDB, Polars,
-// or DataFusion.
+// or Spark SQL (LakeSail Sail).
 //
-//   node conformance/tools/sqlbi/run.mjs --engine duckdb|polars|datafusion --parquet-dir <dir>
+//   node conformance/tools/sqlbi/run.mjs --engine duckdb|polars|sparksql --parquet-dir <dir>
 //     [--answers <duckdb.json>] [--report <out.json>] [--timeout 120]
 import { appendFileSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -25,7 +25,7 @@ const answersFile = opt('--answers', null);
 const reportFile = opt('--report', null);
 const timeoutSec = Number(opt('--timeout', 120));
 if (!parquetDir && engineName !== 'tsql' && engineName !== 'hand-tsql') {
-  throw new Error('usage: run.mjs --engine duckdb|hand-duckdb|polars|datafusion|tsql|hand-tsql --parquet-dir <dir> [--answers file] [--report file]');
+  throw new Error('usage: run.mjs --engine duckdb|hand-duckdb|polars|sparksql|tsql|hand-tsql --parquet-dir <dir> [--answers file] [--report file]');
 }
 
 const TABLES = ['sales', 'product', 'customer', 'store', 'date', 'currencyexchange'];
@@ -56,7 +56,7 @@ const bim = JSON.parse(readFileSync(new URL('./model.bim', import.meta.url), 'ut
 const model = tmslToModel(bim);
 const isTsql = engineName === 'tsql' || engineName === 'hand-tsql';
 const dialect = (engineName === 'duckdb' || engineName === 'hand-duckdb')
-  ? 'duckdb' : engineName === 'polars' ? 'polars' : isTsql ? 'tsql' : 'datafusion';
+  ? 'duckdb' : engineName === 'polars' ? 'polars' : isTsql ? 'tsql' : 'sparksql';
 const planOpts = dialect === 'duckdb' ? { correlated: true } : { unnest: true };
 const tsqlModel = opt('--tsql-model', 'sqlbi_10m');
 const tsqlTable = name => `"daxconf"."${tsqlModel}_${name.toLowerCase()}"`;
@@ -173,27 +173,73 @@ json.dump(out, open(sys.argv[2], "w", encoding="utf-8"))
       return { id: x.id, group: x.group, ms: x.ms, bytes: x.bytes, rows: rows.length, hash: digestRows(rows, q.ordered), _rows: rows, outcome: 'same' };
     });
   } finally { rmSync(work, { recursive: true, force: true }); }
-} else if (engineName === 'datafusion') {
-  const bin = resolve(new URL('../../engines/dax-sql-datafusion/rust/target/release/dax-sql-datafusion', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
-  const work = mkdtempSync(join(tmpdir(), 'sqlbi-df-'));
+} else if (engineName === 'sparksql') {
+  const work = mkdtempSync(join(tmpdir(), 'sqlbi-sparksql-'));
   try {
     const jobsFile = join(work, 'jobs.json');
-    writeFileSync(jobsFile, JSON.stringify({
-      models: { sqlbi: tablePaths },
-      queries: compiled.map(q => ({ id: q.id, model: 'sqlbi', sql: q.sql })),
-    }));
-    const r = spawnSync(bin, [jobsFile], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, env: { ...process.env, DATAFUSION_TIMEOUT: String(timeoutSec) } });
-    const byId = new Map();
-    for (const line of (r.stdout || '').split(/\r?\n/)) {
-      if (!line.trim()) continue;
-      try { const a = JSON.parse(line); byId.set(a.id, a); } catch {}
-    }
-    results = compiled.map(q => {
-      const a = byId.get(q.id);
-      if (!a) return { id: q.id, group: q.group, ms: null, bytes: q.bytes, outcome: 'error', error: 'no answer from datafusion runner' };
-      if (a.error) return { id: q.id, group: q.group, ms: null, bytes: q.bytes, outcome: /timeout/i.test(a.error) ? 'timeout' : 'error', error: a.error };
-      const rows = normRows(a.rows);
-      return { id: q.id, group: q.group, ms: a.ms, bytes: q.bytes, rows: rows.length, hash: digestRows(rows, q.ordered), _rows: rows, outcome: 'same' };
+    const outFile = join(work, 'out.json');
+    writeFileSync(jobsFile, JSON.stringify({ tables: tablePaths, queries: compiled.map(q => ({ id: q.id, group: q.group, sql: q.sql, bytes: q.bytes })) }));
+    const py = `
+import datetime, decimal, json, math, os, sys, time
+from pysail.spark import SparkConnectServer
+from pyspark.sql import SparkSession
+
+jobs = json.load(open(sys.argv[1], encoding="utf-8"))
+try:
+    server = SparkConnectServer(ip="127.0.0.1", port=0)
+except TypeError:
+    server = SparkConnectServer(port=0)
+server.start()
+_, port = server.listening_address
+spark = SparkSession.builder.remote(f"sc://127.0.0.1:{port}").getOrCreate()
+try:
+    spark.conf.set("spark.sql.session.timeZone", "UTC")
+except Exception:
+    pass
+for name, p in jobs["tables"].items():
+    spark.read.parquet(p).createOrReplaceTempView(name)
+for name in jobs["tables"]:
+    spark.sql(f"SELECT COUNT(*) FROM \`{name}\`").collect()
+
+def conv(v):
+    if v is None: return None
+    if isinstance(v, bool): return v
+    if isinstance(v, datetime.datetime): return v.date().isoformat() if v.time() == datetime.time() else v.replace(microsecond=0).isoformat(sep=" ")
+    if isinstance(v, datetime.date): return v.isoformat()
+    if isinstance(v, decimal.Decimal): return float(v)
+    if isinstance(v, float) and (math.isnan(v) or math.isinf(v)): return "NaN" if math.isnan(v) else "Infinity" if v > 0 else "-Infinity"
+    return v
+
+out = []
+for q in jobs["queries"]:
+    t0 = time.perf_counter()
+    try:
+        df = spark.sql(q["sql"])
+        if hasattr(df, "toArrow"):
+            tbl = df.toArrow()
+            cols = [tbl.column(i).to_pylist() for i in range(tbl.num_columns)]
+            rows = [[conv(cols[c][r]) for c in range(len(cols))] for r in range(tbl.num_rows)]
+        else:
+            rows = [[conv(v) for v in row] for row in df.collect()]
+        ms = round((time.perf_counter() - t0) * 1000)
+        out.append({"id": q["id"], "group": q["group"], "ms": ms, "bytes": q["bytes"], "rows": rows})
+    except BaseException as e:
+        first = str(e).strip().splitlines()[0][:300] if str(e).strip() else ""
+        out.append({"id": q["id"], "group": q["group"], "ms": None, "bytes": q["bytes"], "error": f"{type(e).__name__}: {first}"})
+try: spark.stop()
+except Exception: pass
+try: server.stop()
+except Exception: pass
+json.dump(out, open(sys.argv[2], "w", encoding="utf-8"), default=str)
+`;
+    const r = spawnSync(process.env.PY || 'python', ['-c', py, jobsFile, outFile], { stdio: 'inherit', timeout: timeoutSec * 1000 * compiled.length });
+    if (r.status !== 0) throw new Error(`Spark SQL (Sail) worker exited with ${r.status}`);
+    const raw = JSON.parse(readFileSync(outFile, 'utf8'));
+    const qById = new Map(compiled.map(q => [q.id, q]));
+    results = raw.map(x => {
+      if (x.error) return { id: x.id, group: x.group, ms: null, bytes: x.bytes, outcome: 'error', error: x.error };
+      const q = qById.get(x.id), rows = normRows(x.rows);
+      return { id: x.id, group: x.group, ms: x.ms, bytes: x.bytes, rows: rows.length, hash: digestRows(rows, q.ordered), _rows: rows, outcome: 'same' };
     });
   } finally { rmSync(work, { recursive: true, force: true }); }
 } else if (engineName === 'tsql' || engineName === 'hand-tsql') {

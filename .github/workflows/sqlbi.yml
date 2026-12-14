@@ -2,7 +2,7 @@ name: SQLBI Benchmark
 
 # Runs 50 canonical SQLBI DAX Patterns queries (conformance/tools/sqlbi/) over SQLBI's official
 # Contoso V2 Parquet dataset (https://github.com/sql-bi/Contoso-Data-Generator-V2-Data, MIT License)
-# on DuckDB (auto-generated SQL and hand-written SQL baseline), Polars, and DataFusion.
+# on DuckDB (auto-generated SQL and hand-written SQL baseline), Polars, and Spark SQL (LakeSail Sail).
 
 on:
   workflow_dispatch:
@@ -62,15 +62,10 @@ jobs:
             done
           fi
           pip install -q --no-deps wheels/*.whl
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: conformance/engines/dax-sql-datafusion/rust
-          shared-key: datafusion-runner
-          cache-on-failure: true
-      - name: Build DataFusion runner
+      - name: Install LakeSail Sail (pysail)
         run: |
-          m=conformance/engines/dax-sql-datafusion/rust/Cargo.toml
-          cargo build --release --manifest-path $m $([ -f "${m%.toml}.lock" ] && echo --locked)
+          pip install -q pysail pyspark-client pyarrow
+          python -c "import importlib.metadata as m; print('pysail', m.version('pysail'))" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: SQLBI Contoso V2 Parquet (cached)
         id: data
         uses: actions/cache@v4
@@ -113,16 +108,16 @@ jobs:
             --answers "$RUNNER_TEMP/duckdb.json" \
             --timeout "$TIMEOUT" \
             --report "$RUNNER_TEMP/polars.json"
-      - name: Run 50 SQLBI DAX Patterns queries on DataFusion main
+      - name: Run 50 SQLBI DAX Patterns queries on Spark SQL (LakeSail Sail)
         continue-on-error: true
         env:
-          DATAFUSION_MEMORY: "6000000000"
+          PY: python
         run: |
-          node conformance/tools/sqlbi/run.mjs --engine datafusion \
+          node conformance/tools/sqlbi/run.mjs --engine sparksql \
             --parquet-dir "$RUNNER_TEMP/sqlbi-$SIZE" \
             --answers "$RUNNER_TEMP/duckdb.json" \
             --timeout "$TIMEOUT" \
-            --report "$RUNNER_TEMP/datafusion.json"
+            --report "$RUNNER_TEMP/sparksql.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -141,5 +136,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: sqlbi-report-datafusion
-          path: ${{ runner.temp }}/datafusion.json
+          name: sqlbi-report-sparksql
+          path: ${{ runner.temp }}/sparksql.json

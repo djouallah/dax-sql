@@ -29,17 +29,25 @@ const FOLD_TO = FOLD.map(([b, cs]) => b.repeat(cs.length)).join('');
 
 // Text's MIN or MAX in that order: the least or greatest key with the text after it, the text
 // read back (the key has no CHR(1) || CHR(2); two texts of one key are the same text).
-export function textMinMax(agg, fn, x, key, e) {
-  return `REGEXP_REPLACE(${agg(fn, `${key} || CHR(1) || CHR(2) || ${x}`, e)}, '^(?s).*${String.fromCharCode(1, 2)}', '')`;
+export function textMinMax(agg, fn, x, key, e, o = {}) {
+  const re = o.spark ? `^(?s).*${String.fromCharCode(1, 2)}` : `^(?s).*${String.fromCharCode(1, 2)}`;
+  return `REGEXP_REPLACE(${agg(fn, `${key} || CHR(1) || CHR(2) || ${x}`, e)}, '${re}', '')`;
 }
 
-// o.ref: a regular expression's group in a replacement as ${1} (DataFusion), else \1 (Polars).
-// o.translate: engine has SQL TRANSLATE(s, from, to) (DataFusion), replacing 26 accent regexes with one call.
+// o.ref: a regular expression's group in a replacement as ${1}, else \1 (Polars).
+// o.translate: engine has SQL TRANSLATE(s, from, to), replacing 26 accent regexes with one call.
+// o.spark: Spark SQL (3-arg REGEXP_REPLACE with $1, INSTR instead of STRPOS, backslash-escaped strings).
 export function textKey(x, o = {}) {
   let k = `LOWER(${x})`;
-  if (o.translate) k = `TRANSLATE(${k}, '${FOLD_FROM}', '${FOLD_TO}')`;
+  if (o.translate || o.spark) k = `TRANSLATE(${k}, '${FOLD_FROM}', '${FOLD_TO}')`;
   else for (const [b, cs] of FOLD) k = `REGEXP_REPLACE(${k}, '[${cs.join('')}]', '${b}', 'g')`;
   for (const [c, r] of MULTI) k = `REPLACE(${k}, '${c}', '${r}')`;
+  if (o.spark) {
+    const primary = `REGEXP_REPLACE(REPLACE(REPLACE(${k}, '-', ''), '\\'', ''), '([0-9a-z])', '${DEL}$1')`;
+    const marked = `CASE WHEN INSTR(${x}, '-') > 0 OR INSTR(${x}, '\\'') > 0 THEN '1' ELSE '0' END`;
+    const cased = `REGEXP_REPLACE(REGEXP_REPLACE(${x}, '\\\\p{Ll}', '0'), '\\\\p{Lu}', '1')`;
+    return `(${primary} || CHR(1) || ${marked} || CHR(1) || LOWER(${x}) || CHR(1) || ${cased})`;
+  }
   const g = o.ref ? '${1}' : `${BS}1`;
   const primary = `REGEXP_REPLACE(REPLACE(REPLACE(${k}, '-', ''), '''', ''), '([0-9a-z])', '${DEL}${g}', 'g')`;
   const marked = `CASE WHEN STRPOS(${x}, '-') > 0 OR STRPOS(${x}, '''') > 0 THEN '1' ELSE '0' END`;

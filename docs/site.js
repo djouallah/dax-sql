@@ -225,7 +225,7 @@ function benchDetail(i) {
   const b = benchmarks[i];
   const qs = [...(b.queries ?? [])].sort((a, c) => (c.ms ?? 1e9) - (a.ms ?? 1e9));
   const summary = `${b.pass}/${b.total} matched · total ${fmtMs(b.totalMs)} · p50 ${fmtMs(b.p50Ms)} · p90 ${fmtMs(b.p90Ms)} · p99 ${fmtMs(b.p99Ms)}${b.vsFloor != null && !b.isFloor ? ` · ${b.vsFloor.toFixed(2)}x manual baseline` : ''}`;
-  const engDialect = /polars/i.test(b.engine) ? 'polars' : /datafusion/i.test(b.engine) ? 'datafusion' : /fabric|tsql/i.test(b.engine) ? 'tsql' : 'duckdb';
+  const engDialect = /polars/i.test(b.engine) ? 'polars' : /spark|sail/i.test(b.engine) ? 'sparksql' : /fabric|tsql/i.test(b.engine) ? 'tsql' : 'duckdb';
   detail.innerHTML = `<h4>${esc(b.engine)}</h4><p class="sub">${esc(summary)}</p>`
     + `<div class="tw"><table class="bq-table"><thead><tr><th>Query</th><th>Group</th><th class="n">Time</th><th class="n">Manual</th><th class="n">vs Manual</th><th>Status</th></tr></thead><tbody>`
     + qs.map(q => {
@@ -481,7 +481,7 @@ function rowsBox(el, getSql, { dialect = () => 'duckdb', auto = false } = {}) {
 }
 
 // ---------------------------------------------------------------- 2. the playground
-// Clean 3-surface live playground: Input [DAX | Semantic SQL], Live Data (DuckDB-WASM), and Output SQL [DuckDB | Polars | DataFusion | T-SQL].
+// Clean 3-surface live playground: Input [DAX | Semantic SQL], Live Data (DuckDB-WASM), and Output SQL [DuckDB | Polars | Spark SQL | T-SQL].
 const pgIn = $('#pg-in'), pgEd = $('#pg-ed'), pgHi = $('#pg-hi'), pgHiCode = $('#pg-hi code'), pgEx = $('#pg-ex');
 const pg = { compiled: null, lang: 'dax', dialect: 'duckdb' };
 let ossieDoc = null;
@@ -555,7 +555,7 @@ function pgUpdate() {
   pgRows();
 }
 function pgSetDialect(d) {
-  pg.dialect = ['duckdb', 'polars', 'datafusion', 'tsql'].includes(d) ? d : 'duckdb';
+  pg.dialect = ['duckdb', 'polars', 'sparksql', 'tsql'].includes(d) ? d : 'duckdb';
   for (const b of $$('#pg-dialect button')) b.setAttribute('aria-selected', String(b.dataset.d === pg.dialect));
   try { localStorage.setItem('pgDialect', pg.dialect); } catch { /* none */ }
   pgUpdate();

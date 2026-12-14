@@ -521,7 +521,7 @@ svg.pgx.grab { cursor: grabbing; }
         <div class="subtabs pg-dialects" id="pg-dialect" role="tablist" aria-label="Target SQL dialect">
           <button type="button" role="tab" data-d="duckdb" aria-selected="true">DuckDB</button>
           <button type="button" role="tab" data-d="polars" aria-selected="false">Polars</button>
-          <button type="button" role="tab" data-d="datafusion" aria-selected="false">DataFusion</button>
+          <button type="button" role="tab" data-d="sparksql" aria-selected="false">Spark SQL</button>
           <button type="button" role="tab" data-d="tsql" aria-selected="false">T-SQL</button>
         </div>
         <span class="meta" id="pg-meta"></span>
@@ -603,7 +603,7 @@ svg.pgx.grab { cursor: grabbing; }
   <div class="card about">
     <h2>About</h2>
     <p><b>dax-sql is a compiler for semantic models.</b> A DAX query, or an Apache Ossie SQL query, goes in, with a Power BI
-      (TMSL) or Ossie model. One SQL <code>SELECT</code> comes out, for DuckDB, Polars, Microsoft Fabric or DataFusion. It has no dependencies and
+      (TMSL) or Ossie model. One SQL <code>SELECT</code> comes out, for DuckDB, Polars, Spark SQL (LakeSail Sail) or Microsoft Fabric. It has no dependencies and
       is MIT licensed. It was initially written by <a href="https://github.com/nsdevaraj">N.S. Devaraj</a>.</p>
 <pre class="code"><code>npm install dax-sql</code></pre>
 <pre class="code dax"><code>import { createCompiler } from 'dax-sql';

@@ -31,14 +31,17 @@ const asTsql = s => s
   .replace(/\bLN\(/g, 'LOG(')
   .replace(/\bCEIL\(/g, 'CEILING(');
 
+const asSpark = s => s.replaceAll('DOUBLE PRECISION', 'DOUBLE');
+
 // Staged builder: when inputs are uncorrelated, each let() adds a CTE layer so every intermediate
 // is computed once; when inputs reference outer columns, inlines.
 class Builder {
-  constructor(inline, df = false, tsql = false) {
+  constructor(inline, df = false, tsql = false, spark = false) {
     this.inline = inline;
     this.df = df || tsql;
     this.tsql = tsql;
-    this.sign = df && !tsql ? 'signum' : 'SIGN';
+    this.spark = spark;
+    this.sign = spark || (df && !tsql) ? 'signum' : 'SIGN';
     this.stages = [];
     this.cols = [];
     this.layerCols = [];
@@ -59,6 +62,7 @@ class Builder {
     return name;
   }
   sum(nExpr, termExpr, p = 's') {
+    if (this.spark) return this.let(`AGGREGATE(TRANSFORM(CASE WHEN CAST(${nExpr} AS BIGINT) > 0 THEN SEQUENCE(CAST(0 AS BIGINT), CAST(${nExpr} AS BIGINT) - 1) ELSE CAST(ARRAY() AS ARRAY<BIGINT>) END, dax_k -> ${termExpr}), CAST(0 AS DOUBLE), (dax_acc, dax_v) -> dax_acc + dax_v)`, p);
     if (!this.df) return this.let(`array_sum(array_transform(range(CAST(0 AS BIGINT), ${nExpr}), lambda dax_k: ${termExpr}))`, p);
     if (this.inline) return `(SELECT SUM(${termExpr}) FROM generate_series(0, 200) AS dax_t(dax_k) WHERE dax_k < ${nExpr})`;
     const name = `dax_${p}${++this.n}`;
@@ -68,7 +72,8 @@ class Builder {
     return name;
   }
   finish(expr) {
-    if (this.inline || !this.stages.length) return `(${expr})`;
+    const tr = s => (this.spark ? asSpark(s) : s);
+    if (this.inline || !this.stages.length) return tr(`(${expr})`);
     const ctes = [`dax_b0 AS (SELECT ${this.stages[0].items.join(', ')})`];
     for (let i = 1; i < this.stages.length; i++) {
       const st = this.stages[i];
@@ -77,10 +82,10 @@ class Builder {
         ctes.push(`dax_b${i} AS (SELECT ${carry}, SUM(${st.term}) AS ${st.name} FROM (SELECT *, UNNEST(range(CAST(0 AS BIGINT), CAST(${st.n} AS BIGINT))) AS dax_k FROM dax_b${i - 1}))`);
       } else ctes.push(`dax_b${i} AS (SELECT *, ${st.items.join(', ')} FROM dax_b${i - 1})`);
     }
-    return `(WITH ${ctes.join(', ')} SELECT ${expr} FROM dax_b${this.stages.length - 1})`;
+    return tr(`(WITH ${ctes.join(', ')} SELECT ${expr} FROM dax_b${this.stages.length - 1})`);
   }
   lift(expr, src, rid, alias, addCte) {
-    const tr = s => (this.tsql ? asTsql(s) : s);
+    const tr = s => (this.tsql ? asTsql(s) : this.spark ? asSpark(s) : s);
     let prev = alias('st'), sumCount = 0;
     addCte({ name: prev, sql: `SELECT ${rid}, ${this.stages[0].items.map((it, idx) => (idx < this.argCount ? it : tr(it))).join(', ')} FROM ${src}` });
     for (let i = 1; i < this.stages.length; i++) {
@@ -96,7 +101,7 @@ class Builder {
       prev = next;
     }
     const res = alias('st');
-    addCte({ name: res, sql: tr(`SELECT ${rid}, CAST(${expr} AS ${this.tsql ? 'FLOAT' : 'DOUBLE PRECISION'}) AS val FROM ${prev}`) });
+    addCte({ name: res, sql: tr(`SELECT ${rid}, CAST(${expr} AS ${this.tsql ? 'FLOAT' : this.spark ? 'DOUBLE' : 'DOUBLE PRECISION'}) AS val FROM ${prev}`) });
     return { cte: res, col: 'val', recursive: false };
   }
 }
@@ -309,21 +314,22 @@ export const LIFT_STATISTICAL = [
   'dax_norm_inv', 'dax_norm_s_inv', 'dax_confidence_norm', 'dax_confidence_t',
 ];
 
-export function liftPolarsStatistical(name, args, src, rid, alias, addCte, { df = false, tsql = false } = {}) {
+export function liftPolarsStatistical(name, args, src, rid, alias, addCte, { df = false, tsql = false, spark = false } = {}) {
   const emit = Object.hasOwn(emitters, name.slice(4)) && emitters[name.slice(4)];
   if (!emit) return null;
-  const b = new Builder(false, df, tsql);
+  const b = new Builder(false, df, tsql, spark);
   b.argCount = args.length;
-  const castFlt = tsql ? (x => `CAST(${x} AS FLOAT)`) : fl;
+  const castFlt = tsql ? (x => `CAST(${x} AS FLOAT)`) : spark ? (x => `CAST(${x} AS DOUBLE)`) : fl;
   const vs = args.map((a, i) => b.let(castFlt(a), `a${i}`));
   return b.lift(emit(b, vs), src, rid, alias, addCte);
 }
 
-export function polarsStatisticalSQL(name, args, { df = false } = {}) {
+export function polarsStatisticalSQL(name, args, { df = false, spark = false } = {}) {
   const emit = Object.hasOwn(emitters, name.slice(4)) && emitters[name.slice(4)];
   if (!emit) return null;
   const hasCol = args.some(a => /\b_c\d+\b/.test(a));
-  const b = new Builder(hasCol, df);
-  const vs = args.map((a, i) => b.let(fl(a), `a${i}`));
+  const b = new Builder(hasCol, df, false, spark);
+  const castFlt = spark ? (x => `CAST(${x} AS DOUBLE)`) : fl;
+  const vs = args.map((a, i) => b.let(castFlt(a), `a${i}`));
   return b.finish(emit(b, vs));
 }

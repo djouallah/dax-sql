@@ -4,7 +4,7 @@
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const span = (c, s) => `<span class="${c}">${esc(s)}</span>`;
 
-const SQL_TOKEN = /('(?:[^']|'')*')|("(?:[^"]|"")*"|\[[^\]\n]*\])|(\d+(?:\.\d+)?)|([A-Za-z_][A-Za-z0-9_$]*)|(\s+)|(<=|>=|<>|!=|\|\||::|->>|->|.)/gy;
+const SQL_TOKEN = /('(?:[^'\\]|\\.|'')*')|("(?:[^"]|"")*"|`(?:[^`]|``)*`|\[[^\]\n]*\])|(\d+(?:\.\d+)?)|([A-Za-z_][A-Za-z0-9_$]*)|(\s+)|(<=|>=|<>|!=|<=>|\|\||::|->>|->|.)/gy;
 const KW = new Set(`SELECT FROM WHERE GROUP BY ORDER HAVING JOIN LEFT RIGHT FULL INNER OUTER CROSS APPLY ON AS AND OR NOT
   IN IS NULL DISTINCT CASE WHEN THEN ELSE END WITH MATERIALIZED UNION ALL EXCEPT INTERSECT EXISTS ASC DESC NULLS FIRST
   LAST CAST LIMIT OFFSET FETCH NEXT ROWS ONLY TOP OVER PARTITION FILTER QUALIFY WINDOW TRUE FALSE LATERAL BETWEEN LIKE
@@ -110,7 +110,7 @@ export function formatSqlText(sql) {
 }
 
 // SQL highlighted, its layout kept (for live syntax highlighting in the editor).
-const SQL_HI = /(--[^\n]*|\/\*[\s\S]*?\*\/)|('(?:[^']|'')*')|("(?:[^"]|"")*"|\[[^\]\n]*\])|(\d+(?:\.\d+)?)|([A-Za-z_][A-Za-z0-9_$]*)|(\s+)|(.)/gy;
+const SQL_HI = /(--[^\n]*|\/\*[\s\S]*?\*\/)|('(?:[^'\\]|\\.|'')*')|("(?:[^"]|"")*"|`(?:[^`]|``)*`|\[[^\]\n]*\])|(\d+(?:\.\d+)?)|([A-Za-z_][A-Za-z0-9_$]*)|(\s+)|(.)/gy;
 export function highlightSql(sql) {
   let out = '', m;
   SQL_HI.lastIndex = 0;

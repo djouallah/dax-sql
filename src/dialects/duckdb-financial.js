@@ -1,15 +1,19 @@
 import { financialArgs, financialDates } from '../functions/financial.js';
 
-const bigint = x => `CAST(trunc(${x}) AS BIGINT)`;
-const sequence = (end, start = '0') => `range(${bigint(start)}, ${bigint(end)})`;
+const truncNum = x => (D.spark ? `CAST(CAST(${x} AS BIGINT) AS DOUBLE)` : `trunc(${x})`);
+const bigint = x => (D.spark ? `CAST(${x} AS BIGINT)` : `CAST(trunc(${x}) AS BIGINT)`);
+const sequence = (end, start = '0') => (D.spark
+  ? `CASE WHEN ${bigint(end)} > ${bigint(start)} THEN SEQUENCE(${bigint(start)}, ${bigint(end)} - 1) ELSE CAST(ARRAY() AS ARRAY<BIGINT>) END`
+  : `range(${bigint(start)}, ${bigint(end)})`);
 const sum = (list, expr, v = 'k') => D.sum(list, `${v}: ${expr}`);
 const annuity = (r, n) => `(CASE WHEN ${r} = 0 THEN ${n}
   WHEN abs(${r}) * greatest(1,abs(${n})) < 1e-5 THEN ${n}*(1+(${n}-1)*${r}/2*(1+(${n}-2)*${r}/3))
   ELSE (pow(1+${r},${n})-1)/${r} END)`;
 // Arguments a function has no answer for: NaN, which the plan reads as DAX's error (IFERROR
 // catches it); a date has no NaN, so a coupon date's is the error itself.
+const nanVal = () => (D.spark ? "CAST('NaN' AS DOUBLE)" : "'NaN'::DOUBLE");
 const checked = (name, valid, expr) => `CASE WHEN ${valid} THEN ${expr} ELSE ${['COUPPCD', 'COUPNCD'].includes(name)
-  ? (D.dateError ? D.dateError(name, valid) : `error('${name}: invalid financial arguments')`) : NAN} END`;
+  ? (D.dateError ? D.dateError(name, valid) : `error('${name}: invalid financial arguments')`) : nanVal()} END`;
 const NAN = "'NaN'::DOUBLE";
 
 // The date arithmetic and the lists, as the engine writes them (financialSQL's o.dates): DuckDB's,
@@ -46,20 +50,23 @@ export const POLARS_DATES = {
   // (A whole number over 365.0 is a DECIMAL of 6 places there, 152 / 365.0 = 0.416438: pola-rs/polars#31418.)
   year365: 'CAST(365 AS DOUBLE)', noLateral: true,
 };
-export const DATAFUSION_DATES = {
-  sub: (a, b) => `(CAST(${a} AS BIGINT)-CAST(${b} AS BIGINT))`, year: "INTERVAL '1 year'",
-  months: n => `CAST(CONCAT(${n}, ' months') AS INTERVAL)`,
-  monthsBetween: (a, b) => `((date_part('year',${b})-date_part('year',${a}))*12+date_part('month',${b})-date_part('month',${a}))`,
-  idiv: (a, b) => `(CAST(${a} AS BIGINT)/CAST(${b} AS BIGINT))`,
-  days: n => `CAST(CONCAT(${n}, ' days') AS INTERVAL)`,
-  feb29: y => `CAST(make_date(CAST(${y} AS INTEGER),3,1)-INTERVAL '1 day' AS DATE)`,
-  yearOf: d => `date_part('year',${d})`, monthOf: d => `date_part('month',${d})`,
-  dayOf: d => `date_part('day',${d})`,
-  lastDay: d => `CAST(date_trunc('month',${d})+INTERVAL '1 month'-INTERVAL '1 day' AS DATE)`,
-  idx: (a, i) => `array_element(${a}, ${i})`,
-  flow: (amount, dt) => `(COALESCE(CAST(CAST(${amount} AS DOUBLE) AS VARCHAR), '') || '|' || COALESCE(CAST(${dt} AS VARCHAR), ''))`,
-  dateError: (name, valid) => `CAST(CAST(CASE WHEN NOT (${valid}) THEN '${name}: invalid financial arguments' END AS INTEGER) AS DATE)`,
-  year365: 'CAST(365 AS DOUBLE)', noLateral: true,
+export const SPARK_DATES = {
+  sub: (a, b) => `CAST(DATEDIFF(CAST(${b} AS DATE), CAST(${a} AS DATE)) AS BIGINT)`, year: 'INTERVAL 1 YEAR',
+  months: n => `MAKE_YM_INTERVAL(0, CAST(${n} AS INT))`,
+  monthsBetween: (a, b) => `((YEAR(${b})-YEAR(${a}))*12+MONTH(${b})-MONTH(${a}))`,
+  idiv: (a, b) => `(CAST(${a} AS BIGINT) DIV CAST(${b} AS BIGINT))`,
+  days: n => `MAKE_DT_INTERVAL(CAST(${n} AS INT))`,
+  feb29: y => `DATE_SUB(MAKE_DATE(CAST(${y} AS INT),3,1), 1)`,
+  yearOf: d => `YEAR(${d})`, monthOf: d => `MONTH(${d})`, dayOf: d => `DAY(${d})`, lastDay: d => `LAST_DAY(${d})`,
+  map: (l, f) => { const i = f.indexOf(':'); return `TRANSFORM(${l}, ${f.slice(0, i).trim()} -> ${f.slice(i + 1).trim()})`; },
+  filter: (l, f) => { const i = f.indexOf(':'); return `FILTER(${l}, ${f.slice(0, i).trim()} -> ${f.slice(i + 1).trim()})`; },
+  sum: (l, f) => { const i = f.indexOf(':'); return `AGGREGATE(TRANSFORM(${l}, ${f.slice(0, i).trim()} -> CAST(${f.slice(i + 1).trim()} AS DOUBLE)), CAST(0 AS DOUBLE), (dax_acc, dax_v) -> dax_acc + dax_v)`; },
+  min: (l, f) => { const i = f.indexOf(':'); return `ARRAY_MIN(TRANSFORM(${l}, ${f.slice(0, i).trim()} -> ${f.slice(i + 1).trim()}))`; },
+  len: l => `SIZE(${l})`, pair: (a, b) => `NAMED_STRUCT('a', ${a}, 'b', ${b})`, idx: (a, i) => `ELEMENT_AT(${a}, CAST(${i} AS INT))`,
+  flow: (amount, dt) => `CONCAT(COALESCE(CAST(CAST(${amount} AS DOUBLE) AS STRING), ''), '|', COALESCE(CAST(${dt} AS STRING), ''))`,
+  flows: f => `TRANSFORM(SPLIT(${f}, ','), f -> NAMED_STRUCT('amount', TRY_CAST(NULLIF(SPLIT_PART(f, '|', 1), '') AS DOUBLE), 'dt', TRY_CAST(NULLIF(SPLIT_PART(f, '|', 2), '') AS DATE)))`,
+  dateError: (name, valid) => `CAST(CASE WHEN NOT (${valid}) THEN RAISE_ERROR('${name}: invalid financial arguments') END AS DATE)`,
+  year365: 'CAST(365 AS DOUBLE)', noLateral: true, spark: true,
 };
 let D = DUCK_DATES;
 
@@ -189,7 +196,7 @@ function loan(name, stage, inline = false) {
       // Inlined (no list): the interest's sum as a geometric series's, of periods a to b (whole),
       // the first period's interest none when payments are due at its start.
       if (inline) {
-        stage('trunc(p1) AS pa, trunc(p2) AS pb');
+        stage(`${truncNum('p1')} AS pa, ${truncNum('p2')} AS pb`);
         stage('CASE WHEN due=1 AND pa=1 THEN 2 ELSE pa END AS ia');
         stage('pay*(1+r*due) AS due_pay, (pow(1+r,pb)-pow(1+r,ia-1))/r AS geo');
         stage('-((r*pv+due_pay)*geo-due_pay*(pb-ia+1))/(1+r*due) AS cum');
@@ -287,9 +294,9 @@ function security(name, stage) {
         ELSE 2*(1/pr-1)/(d/yr+sqrt(pow(d/yr,2)+(2*d/yr-1)*(1/pr-1))) END`);
     }
     case 'DOLLARDE': case 'DOLLARFR':
-      stage('trunc(denom) AS den');
+      stage(`${truncNum('denom')} AS den`);
       stage('pow(10,ceil(log10(greatest(1,den)))) AS scale');
-      return checked(name, 'den>=1', `trunc(val)+(val-trunc(val))*${name === 'DOLLARDE' ? 'scale/den' : 'den/scale'}`);
+      return checked(name, 'den>=1', `${truncNum('val')}+(val-${truncNum('val')})*${name === 'DOLLARDE' ? 'scale/den' : 'den/scale'}`);
   }
 }
 

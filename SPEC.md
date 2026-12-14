@@ -28,7 +28,7 @@ answers it. Work on the engines in this order:
 1. **DuckDB** comes first. A feature lands here before any other engine gets it.
 2. **T-SQL** (Fabric DWH).
 3. **Polars**.
-4. **DataFusion**, then any other engine.
+4. **Spark SQL** (LakeSail Sail), then any other engine.
 
 Each engine is its own dialect. A fix for one engine goes in that engine's dialect, and an engine
 further down the list never holds back an engine above it.

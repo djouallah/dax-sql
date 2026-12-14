@@ -76,7 +76,7 @@ test('compile gives { sql, columns } with the contract\'s type names; the SQL is
 
 test('every built-in dialect compiles to one SELECT with the same columns', () => {
   const duck = createCompiler(model()).compile(Q).columns.map(c => [c.name, c.type]);
-  for (const dialect of ['duckdb', 'tsql', 'polars', 'datafusion']) {
+  for (const dialect of ['duckdb', 'tsql', 'polars', 'sparksql']) {
     const { sql, columns } = createCompiler(model(), { dialect }).compile(Q);
     assert.equal(typeof sql, 'string', dialect);
     assert.deepEqual(columns.map(c => [c.name, c.type]), duck, dialect);
@@ -394,13 +394,13 @@ test('probes: opt-in 2-stage key pruning for slicer, TREATAS cache hit, empty, r
   assert.doesNotMatch(st2.sql, /"Customer"/);
   assert.deepEqual(sorted(await h.sql(st2.sql)), sorted(await h.sql(h.dax.compileStatement(stmtSql).sql)));
 
-  for (const dialect of ['duckdb', 'tsql', 'polars', 'datafusion']) {
+  for (const dialect of ['duckdb', 'tsql', 'polars', 'sparksql']) {
     const dc = createCompiler(model(), { dialect });
     const d1 = dc.compile(slicer, { probes: new Map() });
     assert.equal(d1.probes.length, 1, dialect);
     const d2 = dc.compile(slicer, { probes: { [d1.probes[0].key]: [1, 3, 4] } });
     assert.deepEqual(d2.probes, [], dialect);
-    assert.doesNotMatch(d2.sql, /"Customer"|\[Customer\]/, dialect);
+    assert.doesNotMatch(d2.sql, /"Customer"|\[Customer\]|`Customer`/, dialect);
   }
   inputError(() => h.dax.compile(slicer, { probes: 'bad' }));
   inputError(() => h.dax.compile(slicer, { probes: new Map(), maxKeys: 0 }));

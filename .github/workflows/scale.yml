@@ -9,7 +9,7 @@ name: Scale
 #            --answers), every engine's answer held to them;
 #   engines  each engine on the same data, a job of its own: DuckDB (tools/tpcds/scale-run.mjs
 #            --gate, the release gate: a query that fails, takes more than the timeout, or is
-#            refused where Power BI answers it fails it), DataFusion and Polars by hand only
+#            refused where Power BI answers it fails it), Spark SQL and Polars by hand only
 #            (tools/tpcds/scale-engine.mjs, answers of more than 100,000 rows left out), not gates;
 #            and the SQL written by hand (conformance/engines/hand, each file held to Power BI's
 #            answers by conformance.yml), the answers held to an oracle that is not dax-sql's own;
@@ -44,10 +44,10 @@ on:
         default: duckdb only
         options:
           - duckdb only
-          - datafusion
+          - sparksql
           - polars
           - tsql
-          - polars and datafusion
+          - polars and sparksql
           - all
   workflow_call:
 
@@ -139,10 +139,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Polars and DataFusion by hand only (a push and a release: DuckDB alone).
+        # Polars and Spark SQL by hand only (a push and a release: DuckDB alone).
         # hand: the SQL written by hand (conformance/engines/hand), on every run (it is quick): an oracle
         # of the answers, not of the times.
-        engine: ${{ fromJSON(inputs.engines == 'duckdb only' && '["duckdb","hand"]' || inputs.engines == 'polars' && '["duckdb","hand","polars"]' || inputs.engines == 'tsql' && '["duckdb","hand","tsql"]' || inputs.engines == 'polars and datafusion' && '["duckdb","hand","datafusion","polars"]' || inputs.engines == 'all' && '["duckdb","hand","datafusion","polars","tsql"]' || inputs.engines == 'datafusion' && '["duckdb","hand","datafusion"]' || '["duckdb","hand"]') }}
+        engine: ${{ fromJSON(inputs.engines == 'duckdb only' && '["duckdb","hand"]' || inputs.engines == 'polars' && '["duckdb","hand","polars"]' || inputs.engines == 'tsql' && '["duckdb","hand","tsql"]' || inputs.engines == 'polars and sparksql' && '["duckdb","hand","sparksql","polars"]' || inputs.engines == 'all' && '["duckdb","hand","sparksql","polars","tsql"]' || inputs.engines == 'sparksql' && '["duckdb","hand","sparksql"]' || '["duckdb","hand"]') }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -153,7 +153,7 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - uses: actions/setup-python@v5
-        if: matrix.engine == 'polars' || matrix.engine == 'datafusion'
+        if: matrix.engine == 'polars' || matrix.engine == 'sparksql'
         with:
           python-version: "3.12"
       - run: npm ci --no-audit --no-fund
@@ -196,19 +196,11 @@ jobs:
           fi
           pip install -q --no-deps wheels/*.whl
           python -c "import polars as pl; print('Polars', pl.__version__, 'main, commit', '${{ steps.polars_ref.outputs.sha }}')" | tee -a "$GITHUB_STEP_SUMMARY"
-      - uses: Swatinem/rust-cache@v2
-        if: matrix.engine == 'datafusion'
-        with:
-          workspaces: conformance/engines/dax-sql-datafusion/rust
-          shared-key: datafusion-runner  # one cache for the runner, the suite's, scale's and scale debug's
-          cache-on-failure: true        # the suite fails on any query not matching Power BI: saved anyway
-      - name: DataFusion
-        if: matrix.engine == 'datafusion'
+      - name: Spark SQL (LakeSail Sail)
+        if: matrix.engine == 'sparksql'
         run: |
-          # --locked once Cargo.lock is in the repo (after a bump, the run's artifact has the new one)
-          m=conformance/engines/dax-sql-datafusion/rust/Cargo.toml
-          cargo build --release --manifest-path $m $([ -f "${m%.toml}.lock" ] && echo --locked)
-          echo "DataFusion: $(cargo tree --manifest-path $m -p datafusion --depth 0 | head -1)" | tee -a "$GITHUB_STEP_SUMMARY"
+          pip install -q pysail pyspark-client pyarrow
+          python -c "import importlib.metadata as m; print('Spark SQL via pysail', m.version('pysail'))" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: The tables
         uses: actions/cache/restore@v4
         with:
@@ -236,13 +228,12 @@ jobs:
         if: matrix.engine != 'duckdb' && matrix.engine != 'hand'
         env:
           PY: python
-          DATAFUSION_MEMORY: "6000000000"
-          DATAFUSION_WORKERS: "1"  # one runner: its pool is 6 GB, and the times are one query's alone
+          SPARKSQL_WORKERS: "1"
           TSQL_HOST: ${{ vars.TSQL_HOST }}
           TSQL_DB: ${{ vars.TSQL_DB }}
           NODE_OPTIONS: --max-old-space-size=6144
         run: |
-          export POLARS_TIMEOUT_MS=$((TIMEOUT * 1000)) DATAFUSION_TIMEOUT=$TIMEOUT TSQL_TIMEOUT_MS=$((TIMEOUT * 1000))
+          export POLARS_TIMEOUT_MS=$((TIMEOUT * 1000)) SPARKSQL_TIMEOUT_MS=$((TIMEOUT * 1000)) TSQL_TIMEOUT_MS=$((TIMEOUT * 1000))
           export TSQL_MODEL="tpcds_sf$(echo "$SF" | tr . _)"
           node conformance/tools/tpcds/scale-engine.mjs --adapter "node conformance/engines/dax-sql-${{ matrix.engine }}/adapter.mjs ." \
             --label "${{ matrix.engine }}" --model-dir "$RUNNER_TEMP/tpcds/model" --answers "$RUNNER_TEMP/duck/answers.json" \

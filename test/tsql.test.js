@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { createCompiler } from '../src/index.js';
 import { tmslToModel } from '../formats/tmsl.js';
 import { loadQueries, modelDir } from '../conformance/tools/suite.mjs';
+import { QUERIES as SQLBI_QUERIES } from '../conformance/tools/sqlbi/queries.mjs';
 
 // Outside string literals and quoted names.
 const code = sql => sql.replace(/'(?:[^']|'')*'|"(?:[^"]|"")*"/g, "''");
@@ -202,4 +203,16 @@ test('range-filtered VALUES under EXCEPT and INTERSECT pre-aggregates MIN(Date) 
     assert.equal((sql.match(/\bMIN\(COALESCE\(/g) ?? []).length, 1, `${dialect}:\n${sql}`);
   }
 });
+
+test('all 50 SQLBI Contoso DAX Patterns queries compile to valid Fabric T-SQL with nothing Fabric lacks', () => {
+  const bim = JSON.parse(readFileSync('conformance/tools/sqlbi/model.bim', 'utf8'));
+  const c = createCompiler(tmslToModel(bim), { dialect: 'tsql' });
+  assert.equal(SQLBI_QUERIES.length, 50);
+  for (const q of SQLBI_QUERIES) {
+    const { sql } = c.compile(q.dax);
+    const clean = code(sql);
+    for (const [re, what] of LACKS) assert.doesNotMatch(clean, re, `${q.id} writes ${what}:\n${sql}`);
+  }
+});
+
 

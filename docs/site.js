@@ -89,7 +89,7 @@ async function loadBugs() {
 let engines = null, benchmarks = null, engMode = 'conformance';
 const ENG_SUB = {
   conformance: "The conformance suite's queries, each answered by Power BI, compiled by dax-sql and run on each engine (the latest CI run of each). Each query matches Power BI's answer or it does not; choose an engine for the ones that do not.",
-  benchmark: '50 SQLBI DAX Patterns queries on Contoso V2 10M: auto-generated SQL from DAX vs manually written SQL baselines on Local Parquet and OneLake (Fabric DWH). Choose a row to inspect per-query timings.',
+  benchmark: '50 SQLBI DAX Patterns queries on Contoso V2 10M: auto-generated SQL from DAX vs manually written SQL baseline on Local Parquet. Choose a row to inspect per-query timings.',
 };
 function setEngTab(k) {
   engMode = k === 'benchmark' ? 'benchmark' : 'conformance';

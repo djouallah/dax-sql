@@ -102,6 +102,7 @@ let drawModelLines = () => {};
 function show() {
   let id = (location.hash || '#play').slice(1);
   if (id === 'limits') id = 'limitations';
+  if (id === 'engines') id = 'dialects';
   const view = views.find(v => v.id === id) ?? views.find(v => v.id === 'play');
   for (const v of views) v.classList.toggle('on', v === view);
   for (const a of $$('.toplinks a[href^="#"]')) {
@@ -109,7 +110,7 @@ function show() {
   }
   if (view.id === 'play') { loadEngine(); pgUpdate(); }
   if (view.id === 'model') { loadEngine(); requestAnimationFrame(() => drawModelLines()); }
-  if (view.id === 'engines' || view.id === 'contoso') loadEngines();
+  if (view.id === 'dialects' || view.id === 'contoso') loadEngines();
   if (view.id === 'bugs') loadBugs();
   if (view.id === 'how') showHow();
 }

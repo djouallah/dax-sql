@@ -65,7 +65,7 @@ h4 { font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color:
 .tagline { color: var(--ink-2); font-size: 15px; }
 .toplinks { margin-left: auto; display: flex; align-items: center; gap: 20px; }
 .toplinks a, .toplinks button { font: inherit; font-size: 15px; font-weight: 550; color: var(--ink-2); text-decoration: none;
-  background: none; border: 0; padding: 0; cursor: pointer; }
+  background: none; border: 0; padding: 0; cursor: pointer; white-space: nowrap; }
 .toplinks a:hover, .toplinks button:hover, .toplinks a[aria-current="page"] { color: var(--ink); }
 .toplinks .gh { display: inline-flex; color: var(--ink); }
 .toplinks .gh svg { width: 30px; height: 30px; fill: currentColor; }
@@ -137,8 +137,8 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .runbox { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 12px; border: 1px dashed var(--line-2); border-radius: 10px; }
 
-/* the engines & contoso */
-#engines.view.on, #contoso.view.on { gap: 14px; padding: 18px 0 24px; }
+/* SQL dialects & contoso */
+#dialects.view.on, #contoso.view.on { gap: 14px; padding: 18px 0 24px; }
 .engbar { display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; }
 .engbar h2 { margin: 0; font-size: 18px; }
 .engstack { display: grid; gap: 16px; }
@@ -478,7 +478,7 @@ svg.pgx.grab { cursor: grabbing; }
       <a href="#play">Playground</a>
       <a href="#contoso">Contoso</a>
       <a href="#model">Model</a>
-      <a href="#engines">Engines</a>
+      <a href="#dialects">SQL Dialects</a>
       <a href="#how">How it compiles</a>
       <a href="#problem">Why</a>
       <a href="#bugs">Bugs</a>
@@ -506,7 +506,7 @@ svg.pgx.grab { cursor: grabbing; }
 <section id="limitations" class="view">
   <div class="card plain">
     <h2>Limitations</h2>
-    <p><b>The only guarantee</b> is the test suite, and not every query of it matches Power BI's answer. The latest CI run: <span id="lim-live">see the engines tab</span>.
+    <p><b>The only guarantee</b> is the test suite, and not every query of it matches Power BI's answer. The latest CI run: <span id="lim-live">see the SQL Dialects tab</span>.
       Nothing guarantees that a query outside the suite does. Each query matches Power BI or it does not: one that does not is a bug, whatever the reason.</p>
 
     <p>A query that does not work stops with an error. dax-sql never returns a guessed answer.</p>
@@ -647,16 +647,16 @@ svg.pgx.grab { cursor: grabbing; }
   </div>
 </section>
 
-<!-- ============================== 4. the engines (Power BI conformance suite) -->
-<section id="engines" class="view">
+<!-- ============================== 4. SQL dialects (Power BI conformance suite) -->
+<section id="dialects" class="view">
   <div class="engbar">
     <div class="enghead">
-      <h2>The compiler on each engine</h2>
+      <h2>SQL Dialects</h2>
     </div>
-    <span class="sub" id="eng-sub">The conformance suite's queries, each answered by Power BI, compiled by dax-sql and run on each engine (the latest CI run of each). Each query matches Power BI's answer or it does not; choose an engine for the ones that do not.</span>
+    <span class="sub" id="eng-sub">The conformance suite's queries, each answered by Power BI, compiled by dax-sql and run on each SQL dialect (the latest CI run of each). Each query matches Power BI's answer or it does not; choose a dialect for the ones that do not.</span>
   </div>
   <div class="engstack">
-    <div class="engl tw"><table id="eng-table"><thead><tr><th>Engine</th><th>Version</th><th title="How the query plan is lowered to SQL for this engine">Plan</th><th class="n sep" title="The queries the latest run asked: match plus not match">Total</th><th class="n">Match</th><th class="n" title="Queries whose answer is not Power BI's: other rows, an error, or refused">Not match</th><th class="n" title="Maximum generated SQL statement text length across the conformance suite">Max SQL</th></tr></thead><tbody></tbody></table></div>
+    <div class="engl tw"><table id="eng-table"><thead><tr><th>Dialect</th><th>Version</th><th title="How the query plan is lowered to SQL for this dialect">Plan</th><th class="n sep" title="The queries the latest run asked: match plus not match">Total</th><th class="n">Match</th><th class="n" title="Queries whose answer is not Power BI's: other rows, an error, or refused">Not match</th><th class="n" title="Maximum generated SQL statement text length across the conformance suite">Max SQL</th></tr></thead><tbody></tbody></table></div>
     <div class="engr" id="eng-detail" hidden></div>
   </div>
 </section>

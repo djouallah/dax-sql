@@ -3,10 +3,31 @@
 // Uses Polars's printf('%.14e', ...) + DECIMAL(38,n) half-away-from-zero rounding, guarding every
 // CAST / log10 / repeat against eager CASE branch evaluation.
 import { cultureNamed } from '../format.js';
-import { generalNumber } from './arrow-format.js';
 
 const q = s => `'${String(s).replace(/'/g, "''")}'`;
 const cat = parts => (parts.length ? (parts.length === 1 ? parts[0] : `(${parts.join(' || ')})`) : "''");
+
+// General Number for Polars: Power BI / .NET 15-significant-digit formatting.
+// Below 1, written out iff leading zeros + significant digits <= 15 (e.g. 0.0000123, not 1.23E-05;
+// 4.02808988764045E-02, not 0.0402808988764045), else scientific notation with >= 2 exponent digits.
+// Guards every branch against Polars's eager CASE evaluation (TRY_CAST, clamped repeat/left/substr).
+export function polarsGeneralNumber(x, t) {
+  if (t === 'int') return `CAST(${x} AS TEXT)`;
+  if (t === 'bool') return `CASE ${x} WHEN TRUE THEN 'True' WHEN FALSE THEN 'False' END`;
+  const d = `CAST(${x} AS DOUBLE PRECISION)`;
+  const ad = `abs(${d})`;
+  const pe = `printf('%.14e', ${ad})`;
+  const e = `COALESCE(TRY_CAST(split_part(${pe}, 'e', 2) AS INTEGER), 0)`;
+  const mant = `rtrim(rtrim(split_part(${pe}, 'e', 1), '0'), '.')`;
+  const digs = `replace(${mant}, '.', '')`;
+  const k = `length(${digs})`;
+  const sign = `CASE WHEN ${d} < 0 THEN '-' ELSE '' END`;
+  const expStr = `CASE WHEN abs(${e}) < 10 THEN '0' || CAST(abs(${e}) AS TEXT) ELSE CAST(abs(${e}) AS TEXT) END`;
+  const sci = `(${sign} || ${mant} || 'E' || CASE WHEN ${e} < 0 THEN '-' ELSE '+' END || ${expStr})`;
+  const sub1 = `(${sign} || '0.' || repeat('0', LEAST(GREATEST(-(${e}) - 1, 0), 15)) || ${digs})`;
+  const ge1 = `(${sign} || CASE WHEN ${k} <= (${e} + 1) THEN ${digs} || repeat('0', LEAST(GREATEST((${e} + 1) - ${k}, 0), 15)) ELSE left(${digs}, LEAST(GREATEST(${e} + 1, 1), 15)) || '.' || substr(${digs}, LEAST(GREATEST(${e} + 2, 2), 16)) END)`;
+  return `CASE WHEN ${d} IS NULL THEN NULL WHEN (${d} = 'NaN'::float8) THEN 'NaN' WHEN ${ad} = CAST('Infinity' AS DOUBLE PRECISION) THEN CASE WHEN ${d} < 0 THEN '-Infinity' ELSE 'Infinity' END WHEN ${d} = 0 THEN CASE WHEN left(CAST(${d} AS TEXT), 1) = '-' THEN '-0' ELSE '0' END WHEN (${e} < 0 AND (${k} - ${e}) > 16) OR ${e} >= 15 THEN ${sci} WHEN ${e} < 0 THEN ${sub1} ELSE ${ge1} END`;
+}
 
 // m >= 0 rounded to n decimal places as exact DECIMAL text ("1234.50" or "1235").
 function decText(m, n) {
@@ -113,7 +134,7 @@ function zeroLiteral(sec, separators) {
 
 export function formatNumber(x, spec, t, locale) {
   const cul = cultureNamed(locale), separators = cul && { decimal: cul.decimal, group: cul.group };
-  if (spec.general) return separators && separators.decimal !== '.' ? `replace(COALESCE(${generalNumber(x, t, true)}, ''), '.', ${q(separators.decimal)})` : `COALESCE(${generalNumber(x, t, true)}, '')`;
+  if (spec.general) return separators && separators.decimal !== '.' ? `replace(COALESCE(${polarsGeneralNumber(x, t)}, ''), '.', ${q(separators.decimal)})` : `COALESCE(${polarsGeneralNumber(x, t)}, '')`;
   if (t === 'bool') { x = `CAST(${x} AS BIGINT)`; t = 'int'; }
   if (spec.bool) return `CASE WHEN (${x}) IS NULL THEN '' WHEN (${x}) <> 0 THEN ${q(spec.bool[0])} ELSE ${q(spec.bool[1])} END`;
   const vt = t === 'int' ? 'int' : 'double';

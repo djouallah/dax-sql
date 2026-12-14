@@ -114,3 +114,23 @@ test("shared CTE containing a LATERAL (apply) does not block sharing of fact agg
   assert.ok(got.length > 0);
 });
 
+test("canonicalizeLeftJoins deduplicates independent star-schema dimension LEFT JOIN orders", async () => {
+  const fs = await import('node:fs');
+  const { createCompiler } = await import('../src/index.js');
+  const { tmslToModel } = await import('../formats/tmsl.js');
+  const pat = tmslToModel(JSON.parse(fs.readFileSync('conformance/models/patterns/model.bim', 'utf8')));
+  const dax = fs.readFileSync('conformance/queries/patterns/adv-round2/adv-r2-cg-ti-py-on-rank-by-metric.dax', 'utf8');
+  const { sql } = createCompiler(pat, { dialect: 'polars' }).compile(dax);
+  // 1 scan for 2024 + 1 shared scan for 2023 PY (not 2 separate PY scans in different join orders).
+  assert.equal((sql.match(/FROM\s+"Sales"/g) ?? []).length, 2, sql);
+});
+
+test("polars FORMAT General Number uses Power BI leading-zeros + sig-digits <= 15 rule", async () => {
+  const { createCompiler } = await import('../src/index.js');
+  const c = createCompiler({ tables: [{ name: 'T', columns: [{ name: 'v', type: 'double' }] }] }, { dialect: 'polars' });
+  const { sql } = c.compile(`EVALUATE ROW("a", FORMAT(0.0000123, "General Number"), "b", FORMAT(0.0402808988764045, ""))`);
+  assert.match(sql, /'NaN'::float8/);
+  assert.match(sql, /> 16\)/);
+  assert.doesNotMatch(sql, /BETWEEN -4 AND 14/);
+});
+

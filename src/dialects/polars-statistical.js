@@ -87,8 +87,9 @@ class Builder {
   }
   lift(expr, src, rid, alias, addCte) {
     const tr = s => (this.tsql ? asTsql(s) : this.spark ? asSpark(s) : s);
+    const hint = this.spark ? '/*+ COALESCE(1) */ ' : '';
     let prev = alias('st'), sumCount = 0;
-    addCte({ name: prev, sql: `SELECT ${rid}, ${this.stages[0].items.map((it, idx) => (idx < this.argCount ? it : tr(it))).join(', ')} FROM ${src}` });
+    addCte({ name: prev, sql: `SELECT ${hint}${rid}, ${this.stages[0].items.map((it, idx) => (idx < this.argCount ? it : tr(it))).join(', ')} FROM ${src}` });
     for (let i = 1; i < this.stages.length; i++) {
       const st = this.stages[i], next = alias('st');
       if (st.sum) {
@@ -98,11 +99,11 @@ class Builder {
           ? `(SELECT _p.*, _g.value AS dax_k FROM ${prev} AS _p CROSS APPLY GENERATE_SERIES(CAST(0 AS BIGINT), COALESCE(CAST(${st.n} AS BIGINT), CAST(1 AS BIGINT)) - 1) AS _g) AS _u`
           : `(SELECT *, UNNEST(range(CAST(0 AS BIGINT), COALESCE(CAST(${st.n} AS BIGINT), CAST(1 AS BIGINT)))) AS dax_k FROM ${prev}) AS _u`;
         addCte({ name: next, sql: tr(`SELECT ${rid}, ${carry}, SUM(${st.term}) AS ${st.name} FROM ${gen} GROUP BY ${rid}`), temp: this.tsql && sumCount === 2 });
-      } else addCte({ name: next, sql: tr(`SELECT *, ${st.items.join(', ')} FROM ${prev}`) });
+      } else addCte({ name: next, sql: tr(`SELECT ${hint}*, ${st.items.join(', ')} FROM ${prev}`) });
       prev = next;
     }
     const res = alias('st');
-    addCte({ name: res, sql: tr(`SELECT ${rid}, CAST(${expr} AS ${this.tsql ? 'FLOAT' : this.spark ? 'DOUBLE' : 'DOUBLE PRECISION'}) AS val FROM ${prev}`) });
+    addCte({ name: res, sql: tr(`SELECT ${hint}${rid}, CAST(${expr} AS ${this.tsql ? 'FLOAT' : this.spark ? 'DOUBLE' : 'DOUBLE PRECISION'}) AS val FROM ${prev}`) });
     return { cte: res, col: 'val', recursive: false };
   }
 }

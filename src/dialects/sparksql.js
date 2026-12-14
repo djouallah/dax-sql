@@ -576,10 +576,11 @@ export class SparkSqlDialect extends Dialect {
         continue;
       }
       if (ch === '(') {
-        const before = sql.slice(Math.max(0, i - 8), i);
+        const before = sql.slice(Math.max(0, i - 10), i);
         const after = sql.slice(i + 1, i + 45);
         const isFrom = /\bFROM\s*$/i.test(before);
-        const sel = isFrom && /^(SELECT\s+)(?!\/\*|DISTINCT\b|t\d+\.|1L\b|CAST\(NULL\b)/i.exec(after);
+        const isCte = /\b[vw]\d+\s+AS\s*$/i.test(before);
+        const sel = (isFrom || isCte) && /^(SELECT\s+)(?!\/\*|DISTINCT\b|t\d+\.|1L\b|CAST\(NULL\b)/i.exec(after);
         stack.push({ start: i, isFrom, selLen: sel ? sel[1].length : 0, hasUnion: false, hasBaseScan: false, hasNestedFrom: false, hasBarrier: false });
         continue;
       }

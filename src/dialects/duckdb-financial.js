@@ -81,11 +81,12 @@ export const LIFT_FINANCIAL = new Set([
 function bind(inputs, stages, body, inline = false, lift = null) {
   if (lift) {
     const { src, rid, alias, addCte } = lift;
+    const hint = D.spark ? '/*+ COALESCE(1) */ ' : '';
     let prev = alias('fin');
-    addCte({ name: prev, sql: `SELECT ${rid}, ${inputs.join(', ')} FROM ${src}` });
+    addCte({ name: prev, sql: `SELECT ${hint}${rid}, ${inputs.join(', ')} FROM ${src}` });
     for (const s of stages) {
       const next = alias('fin');
-      addCte({ name: next, sql: `SELECT *, ${s} FROM ${prev}` });
+      addCte({ name: next, sql: `SELECT ${hint}*, ${s} FROM ${prev}` });
       prev = next;
     }
     const res = alias('fin');

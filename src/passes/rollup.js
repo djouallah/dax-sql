@@ -14,7 +14,14 @@ import { kids, mapKids, mapScalars, scalarsOf, conjuncts, free, refsOf, subst, e
 import { canon, text } from './fuse.js';
 import { clone } from './clone.js';
 
-const hasWork = r => r.k === 'join' || r.k === 'aggregate' || r.k === 'distinct' || r.k === 'window' || r.k === 'union' || kids(r).some(hasWork);
+const hasWorkMemo = new WeakMap();
+const hasWork = r => {
+  if (!r || typeof r !== 'object') return false;
+  if (hasWorkMemo.has(r)) return hasWorkMemo.get(r);
+  const v = r.k === 'join' || r.k === 'aggregate' || r.k === 'distinct' || r.k === 'window' || r.k === 'union' || kids(r).some(hasWork);
+  hasWorkMemo.set(r, v);
+  return v;
+};
 const hasExists = x => existsOf(x).length > 0;
 const hasExtraExpr = a => Boolean(a.extra?.order?.length || a.extra?.delim || a.extra?.k);
 const INEQ = new Set(['lt', 'le', 'gt', 'ge']);
@@ -1821,6 +1828,8 @@ function rollupFromFiner(root, model) {
 // from DISTINCT(cust_sk, year, qoy)).
 function rollupCoarserDistincts(root, model) {
   if (!model) return root;
+  const canonMemo = new WeakMap();
+  const getCanon = b => { let c = canonMemo.get(b); if (!c) { c = canon(b, true); canonMemo.set(b, c); } return c; };
   const unwrap = r => {
     let cur = r;
     const seen = new Set();
@@ -1831,32 +1840,35 @@ function rollupCoarserDistincts(root, model) {
     return cur;
   };
   const infoOf = r => {
-    if (free(r).size) return null;
     if (r.k === 'distinct') {
-      if (r.src.k === 'project' && r.src.items.length && r.src.items.every(i => i.expr.k === 'ref')) {
+      if (r.src.k === 'project' && r.src.items.length && r.src.items.length <= 8 && r.src.items.every(i => i.expr.k === 'ref')) {
         const base = r.src.src;
         const real = unwrap(base);
         if (real.k !== 'scan' && !hasWork(real)) return null;
+        if (real.k === 'scan' && r.src.items.some(i => isOneSideKey(i.expr.col.lineage, model))) return null;
+        if (free(r).size) return null;
         const star = real.k === 'scan' ? { base: real, joins: [] } : starShape(real, model);
-        const csrc = canon(base, true);
+        const csrc = getCanon(base);
         const idxs = r.src.items.map(i => csrc.cols.indexOf(i.expr.col));
         if (idxs.some(i => i < 0)) return null;
         const lins = r.src.items.map(i => i.expr.col.lineage);
         return { node: r, isDistinct: true, base, star, csrc, idxs, cols: r.src.items.map(i => i.col), lins };
       }
-      if (r.src.k === 'scan' && r.cols.length && r.cols.every(c => c.lineage)) {
+      if (r.src.k === 'scan' && r.cols.length && r.cols.length <= 8 && r.cols.every(c => c.lineage)) {
+        if (r.cols.some(c => isOneSideKey(c.lineage, model))) return null;
         const base = r.src;
-        const csrc = canon(base, true);
+        const csrc = getCanon(base);
         const idxs = r.cols.map(c => csrc.cols.indexOf(c));
         return { node: r, isDistinct: true, base, star: { base, joins: [] }, csrc, idxs, cols: r.cols, lins: r.cols.map(c => c.lineage) };
       }
     }
-    if (r.k === 'aggregate' && !r.sets && r.keys.length && r.keys.every(k => k.expr.k === 'ref')) {
+    if (r.k === 'aggregate' && !r.sets && r.keys.length && r.keys.length <= 8 && r.keys.every(k => k.expr.k === 'ref')) {
       const base = r.src;
       const real = unwrap(base);
       if (real.k !== 'scan' && !hasWork(real)) return null;
+      if (free(r).size) return null;
       const star = real.k === 'scan' ? { base: real, joins: [] } : starShape(real, model);
-      const csrc = canon(base, true);
+      const csrc = getCanon(base);
       const idxs = r.keys.map(k => csrc.cols.indexOf(k.expr.col));
       if (idxs.some(i => i < 0)) return null;
       const lins = r.keys.map(k => k.expr.col.lineage);
@@ -1866,31 +1878,38 @@ function rollupCoarserDistincts(root, model) {
   };
 
   const defOrder = new Map((root.defs ?? []).map((d, i) => [d, i]));
-  const maxDefRef = (node, seen = new Set()) => {
+  const defMaxMemo = new Map();
+  const maxDefRef = (node, memo = new WeakMap()) => {
     if (!node || typeof node !== 'object') return -1;
+    if (memo.has(node)) return memo.get(node);
     let mx = -1;
     if (node.k === 'shared' && node.def) {
       const idx = defOrder.get(node.def);
       if (idx != null && idx > mx) mx = idx;
-      if (!seen.has(node.def)) {
-        seen.add(node.def);
-        const sub = maxDefRef(node.def.rel, seen);
-        if (sub > mx) mx = sub;
+      if (!defMaxMemo.has(node.def)) {
+        defMaxMemo.set(node.def, mx);
+        defMaxMemo.set(node.def, Math.max(mx, maxDefRef(node.def.rel, memo)));
       }
+      mx = Math.max(mx, defMaxMemo.get(node.def));
+      memo.set(node, mx);
       return mx;
     }
     for (const s of scalarsOf(node)) {
       for (const ex of existsOf(s)) {
-        const sub = maxDefRef(ex, seen);
+        const sub = maxDefRef(ex, memo);
         if (sub > mx) mx = sub;
       }
     }
     for (const k of kids(node)) {
-      const sub = maxDefRef(k, seen);
+      const sub = maxDefRef(k, memo);
       if (sub > mx) mx = sub;
     }
+    memo.set(node, mx);
     return mx;
   };
+  const maxMemo = new WeakMap();
+  // Precompute maxDefRef bottom-up across defs in O(|defs|).
+  for (const d of root.defs ?? []) defMaxMemo.set(d, Math.max(defOrder.get(d), maxDefRef(d.rel, maxMemo)));
 
   const all = [];
   const scanExpr = (x, defIdx) => {
@@ -1902,7 +1921,7 @@ function rollupCoarserDistincts(root, model) {
   const collect = (r, defIdx) => {
     if (!r || typeof r !== 'object') return;
     const info = infoOf(r);
-    if (info) { info.defIdx = defIdx; info.maxDef = maxDefRef(r); all.push(info); }
+    if (info) { info.defIdx = defIdx; info.maxDef = maxDefRef(r, maxMemo); all.push(info); }
     scalarsOf(r).forEach(s => scanExpr(s, defIdx));
     kids(r).forEach(k => collect(k, defIdx));
   };
@@ -1911,16 +1930,24 @@ function rollupCoarserDistincts(root, model) {
 
   if (all.length < 2) return root;
 
+  // Direct tree containment only (no `shared` traversal: `p.maxDef < c.defIdx` already prevents
+  // any def-level cycle or forward reference, and within the same def/root direct containment suffices).
+  const directContains = (r, target) => {
+    if (!r || typeof r !== 'object') return false;
+    if (r === target) return true;
+    return kids(r).some(k => directContains(k, target));
+  };
+
   const canCover = (p, c) => {
     if (p.node === c.node || !c.isDistinct) return null;
     if (p.maxDef >= c.defIdx) return null;
-    if (containsNode(c.node, p.node) || containsNode(p.node, c.node)) return null;
     // Case A: Exact same canonical base.
     if (p.csrc.key === c.csrc.key) {
       const pIdxPos = new Map(p.idxs.map((idx, pos) => [idx, pos]));
       if (!c.idxs.every(idx => pIdxPos.has(idx))) return null;
       const pUniq = new Set(p.idxs).size, cUniq = new Set(c.idxs).size;
       if (pUniq > cUniq || (pUniq === cUniq && (!p.isDistinct || p.cols.length < c.cols.length))) {
+        if (p.defIdx === c.defIdx && (directContains(c.node, p.node) || directContains(p.node, c.node))) return null;
         return { map: c.idxs.map(idx => pIdxPos.get(idx)), exactKeys: pUniq === cUniq };
       }
       return null;
@@ -1945,23 +1972,38 @@ function rollupCoarserDistincts(root, model) {
       if (!c.lins.every(l => pLinPos.has(l))) return null;
       const pUniq = pLinPos.size, cUniq = new Set(c.lins).size;
       if (pUniq > cUniq || (pUniq === cUniq && (!p.isDistinct || p.cols.length < c.cols.length))) {
+        if (p.defIdx === c.defIdx && (directContains(c.node, p.node) || directContains(p.node, c.node))) return null;
         return { map: c.lins.map(l => pLinPos.get(l)), exactKeys: pUniq === cUniq };
       }
     }
     return null;
   };
 
+  // Index candidates by base key and star table so matching is O(bucket^2) instead of O(|all|^2).
+  const byCsrc = new Map(), byTable = new Map();
+  const pushBucket = (m, k, v) => { let a = m.get(k); if (!a) { a = []; m.set(k, a); } a.push(v); };
+  for (const x of all) {
+    pushBucket(byCsrc, x.csrc.key, x);
+    if (x.star) pushBucket(byTable, x.star.base.table, x);
+  }
+  const candidatesFor = c => {
+    const out = new Set();
+    for (const p of byCsrc.get(c.csrc.key) ?? []) out.add(p);
+    if (c.star) for (const p of byTable.get(c.star.base.table) ?? []) out.add(p);
+    return [...out];
+  };
+
   const hasFiner = new Set();
   for (const c of all) {
     if (!c.isDistinct) continue;
-    if (all.some(p => canCover(p, c) !== null)) hasFiner.add(c.node);
+    if (candidatesFor(c).some(p => canCover(p, c) !== null)) hasFiner.add(c.node);
   }
-  const maximal = all.filter(p => !hasFiner.has(p.node));
   const replacements = new Map();
   for (const c of all) {
     if (!hasFiner.has(c.node)) continue;
     let bestP = null, bestRes = null, bestScore = Infinity;
-    for (const p of maximal) {
+    for (const p of candidatesFor(c)) {
+      if (hasFiner.has(p.node)) continue;
       const res = canCover(p, c);
       if (!res) continue;
       const score = (p.star ? p.star.joins.length : 0) * 100 + p.cols.length;
@@ -2473,8 +2515,10 @@ function simplifyFunctionalRangeJoin(root, model) {
 
 // Extract dimension lookups available on a relation `r`:
 // Map<table, Array<{ keyCol, viaLeftJoin, attrs: Map<lineage, col> }>>
-function dimLookups(r, model, out = new Map()) {
-  if (!r || !model) return out;
+function dimLookups(r, model, memo = new WeakMap()) {
+  if (!r || !model) return new Map();
+  if (memo.has(r)) return memo.get(r);
+  const out = new Map();
   const add = (table, entry) => {
     const list = out.get(table) ?? [];
     list.push(entry);
@@ -2487,11 +2531,16 @@ function dimLookups(r, model, out = new Map()) {
       for (const c of r.cols) if (c.lineage && c !== pk) attrs.set(c.lineage, c);
       add(r.table, { keyCol: pk, viaLeftJoin: false, attrs });
     }
+    memo.set(r, out);
     return out;
   }
-  if (r.k === 'distinct' || r.k === 'select') return dimLookups(r.src, model, out);
+  if (r.k === 'distinct' || r.k === 'select') {
+    const res = dimLookups(r.src, model, memo);
+    memo.set(r, res);
+    return res;
+  }
   if (r.k === 'shared') {
-    const inner = dimLookups(r.def.rel, model);
+    const inner = dimLookups(r.def.rel, model, memo);
     const colMap = new Map();
     r.cols.forEach((c, i) => colMap.set(r.picks[i], c));
     for (const [tb, list] of inner) {
@@ -2503,10 +2552,11 @@ function dimLookups(r, model, out = new Map()) {
         if (attrs.size) add(tb, { keyCol: nk, viaLeftJoin: e.viaLeftJoin, attrs });
       }
     }
+    memo.set(r, out);
     return out;
   }
   if (r.k === 'aggregate' && !r.sets) {
-    const inner = dimLookups(r.src, model);
+    const inner = dimLookups(r.src, model, memo);
     const colMap = new Map();
     for (const k of r.keys) if (k.expr.k === 'ref') colMap.set(k.expr.col, k.col);
     for (const [tb, list] of inner) {
@@ -2518,10 +2568,11 @@ function dimLookups(r, model, out = new Map()) {
         if (attrs.size) add(tb, { keyCol: nk, viaLeftJoin: e.viaLeftJoin, attrs });
       }
     }
+    memo.set(r, out);
     return out;
   }
   if (r.k === 'project') {
-    const inner = dimLookups(r.src, model);
+    const inner = dimLookups(r.src, model, memo);
     const colMap = new Map();
     for (const it of r.items) if (it.expr.k === 'ref') colMap.set(it.expr.col, it.col);
     for (const [tb, list] of inner) {
@@ -2533,10 +2584,11 @@ function dimLookups(r, model, out = new Map()) {
         if (attrs.size) add(tb, { keyCol: nk, viaLeftJoin: e.viaLeftJoin, attrs });
       }
     }
+    memo.set(r, out);
     return out;
   }
   if (r.k === 'join') {
-    dimLookups(r.left, model, out);
+    for (const [tb, list] of dimLookups(r.left, model, memo)) for (const e of list) add(tb, e);
     if (r.kind === 'left' && r.right.k === 'scan' && r.on?.k === 'pop' && r.on.op === 'eq') {
       const [a, b] = r.on.a;
       const rightSet = new Set(r.right.cols);
@@ -2553,14 +2605,16 @@ function dimLookups(r, model, out = new Map()) {
         }
       }
     } else if (r.kind === 'inner') {
-      dimLookups(r.right, model, out);
+      for (const [tb, list] of dimLookups(r.right, model, memo)) for (const e of list) add(tb, e);
     }
   }
+  memo.set(r, out);
   return out;
 }
 
 function simplifyRelAlgebra(root, model) {
   if (!model) return root;
+  const lookMemo = new WeakMap();
   const walkScalar = x => {
     if (!x || typeof x !== 'object') return x;
     if (x.k === 'exists') return { ...x, rel: R(x.rel) };
@@ -2643,7 +2697,7 @@ function simplifyRelAlgebra(root, model) {
           }
         }
         if (eqPairs.size) {
-          const lLook = dimLookups(r.left, model), rLook = dimLookups(r.right, model);
+          const lLook = dimLookups(r.left, model, lookMemo), rLook = dimLookups(r.right, model, lookMemo);
           const simplifyConjunct = c => {
             if (c.k !== 'pop' || c.op !== 'key' || c.a[0]?.k !== 'ref' || c.a[1]?.k !== 'ref') return { kind: 'keep', c };
             const [a, b] = c.a;
@@ -2741,7 +2795,7 @@ function simplifyRelAlgebra(root, model) {
         }
         case 'distinct': {
           if (!keepTop && r.src.k === 'project' && r.src.items.length >= 2) {
-            const look = dimLookups(r.src.src, model);
+            const look = dimLookups(r.src.src, model, lookMemo);
             if (look.size) {
               const keptRefs = new Set();
               for (const it of r.src.items) if (w.has(it.col) && it.expr.k === 'ref') keptRefs.add(it.expr.col);
@@ -2764,7 +2818,7 @@ function simplifyRelAlgebra(root, model) {
         case 'aggregate': {
           let keys = r.keys;
           if (!r.sets && !keepTop && keys.length >= 2) {
-            const look = dimLookups(r.src, model);
+            const look = dimLookups(r.src, model, lookMemo);
             if (look.size) {
               const keptRefs = new Set();
               for (const k of keys) if (w.has(k.col) && k.expr.k === 'ref') keptRefs.add(k.expr.col);
@@ -3322,9 +3376,10 @@ const isOneRow = r => {
   }
 };
 
-// Expand `shared` references and strip ref-only `project` wrappers at every depth so structural
-// equivalence (`canon`) matches an inline subtree against a `shared` CTE copy identically.
-function canonExpanded(r) {
+// Expand `shared` references (bounded to small DAGs to avoid exponential blowup on deeply layered
+// CTEs) and strip ref-only `project` wrappers so `canon` matches inline subtrees against shared CTEs.
+function canonExpanded(r, memo) {
+  if (memo?.has(r)) return memo.get(r);
   const colMap = new Map();
   const resolve = c => {
     let x = c;
@@ -3340,9 +3395,12 @@ function canonExpanded(r) {
     if (Array.isArray(x.a)) return { ...x, a: x.a.map(substExpr) };
     return x;
   };
+  let budget = 80;
   const strip = (node, seenDefs) => {
     if (!node || typeof node !== 'object') return node;
-    if (node.k === 'shared' && node.def?.rel && !seenDefs.has(node.def)) {
+    if (budget <= 0) return node;
+    budget--;
+    if (node.k === 'shared' && node.def?.rel && !seenDefs.has(node.def) && budget > 10) {
       const nextSeen = new Set(seenDefs);
       nextSeen.add(node.def);
       const copy = clone(node.def.rel);
@@ -3383,7 +3441,9 @@ function canonExpanded(r) {
     const idx = c.cols.indexOf(resolve(rc));
     if (idx >= 0) idxOf.set(rc, idx);
   }
-  return { key: c.key, cols: c.cols, idxOf };
+  const res = { key: c.key, cols: c.cols, idxOf };
+  memo?.set(r, res);
+  return res;
 }
 
 function unwrapRefProject(r) {
@@ -3480,7 +3540,7 @@ function fuseSiblingJoins(root) {
   };
 
   // Step 2: Fuse sibling CROSS JOINs and sibling window/lookup LEFT JOINs in a join chain.
-  const fuseChain = r => {
+  const fuseChain = (r, canonMemo) => {
     if (r.k !== 'join' || (r.kind !== 'left' && r.kind !== 'cross')) return null;
     // Peel a chain of `left` / `cross` joins (allowing ref-only projects between joins).
     const steps = [];
@@ -3502,6 +3562,9 @@ function fuseSiblingJoins(root) {
       cur = next;
     }
     if (steps.length < 2) return null;
+    const nCross = steps.filter(s => s.kind === 'cross').length;
+    const nLeft = steps.length - nCross;
+    if (nCross < 2 && nLeft < 2) return null;
     steps.reverse();
     const base = cur;
     const substMap = new Map(refRewrite);
@@ -3515,7 +3578,7 @@ function fuseSiblingJoins(root) {
       const step = { kind: raw.kind, right: raw.right, on: fixExpr(raw.on) };
 
       if (step.kind === 'cross' && isOneRow(step.right)) {
-        const cRight = canonExpanded(step.right);
+        const cRight = canonExpanded(step.right, canonMemo);
         // 2a. Identical 1-row CROSS JOIN deduplication.
         const dup = kept.find(k => k.kind === 'cross' && k.cRight?.key === cRight.key);
         if (dup) {
@@ -3530,7 +3593,7 @@ function fuseSiblingJoins(root) {
         // 2b. Merge sibling 0-key CROSS JOIN aggregates over the exact same canonical source.
         const { rel: aggRight, colMap: aggRightMap } = unwrapRefProject(step.right);
         if (aggRight.k === 'aggregate' && !aggRight.keys.length && !aggRight.sets && !free(aggRight).size) {
-          const cSrc = canonExpanded(aggRight.src);
+          const cSrc = canonExpanded(aggRight.src, canonMemo);
           const sib = kept.find(k => k.kind === 'cross' && k.aggNode && k.cAggSrc?.key === cSrc.key);
           if (sib) {
             const srcMap = new Map();
@@ -3553,7 +3616,7 @@ function fuseSiblingJoins(root) {
             ];
             for (const c of step.right.cols) { sib.aggOutMap.set(c, aggRightMap.get(c)); availCols.add(c); }
             sib.right = P.projectAs(sib.aggNode, sibProjItems);
-            sib.cRight = canonExpanded(sib.right);
+            sib.cRight = canonExpanded(sib.right, canonMemo);
             changed = true;
             continue;
           }
@@ -3573,7 +3636,7 @@ function fuseSiblingJoins(root) {
           const info = unwrapWindowStack(step.right);
           const bKeyCols = pairs.map(p => info.colMap.get(p.rCol));
           if (bKeyCols.every(Boolean) && uniqueOnCols(info.base, bKeyCols)) {
-            const cBase = canonExpanded(info.base);
+            const cBase = canonExpanded(info.base, canonMemo);
             const sig = pairs.map((p, i) => `${p.op}:${resolveRef(p.lCol).id}=${cBase.idxOf.get(bKeyCols[i])}`).sort().join('|');
             const sib = kept.find(k => k.kind === 'left' && k.cBase?.key === cBase.key && k.sig === sig);
             if (sib) {
@@ -3652,21 +3715,46 @@ function fuseSiblingJoins(root) {
     return P.projectAs(built, items);
   };
 
+  const canonMemo = new WeakMap();
   const R1 = r => {
     r = mapKids(r, R1);
     r = mapScalars(r, x => walkScalar(R1, x));
     return applyToLeftJoin(r) ?? r;
   };
+  // Walk join chains TOP-DOWN so an N-join chain is fused once in O(N) rather than O(N^2).
   const R2 = r => {
+    if (r.k === 'join' && (r.kind === 'left' || r.kind === 'cross')) {
+      // Recurse into non-chain subtrees first (base + every arm's right + scalars), then fuse once.
+      const fused = fuseChain(r, canonMemo);
+      if (fused) {
+        // Recurse into the fused chain's leaves (base + right arms) and scalars, skipping chain spine.
+        return mapScalars(mapKids(fused, k => (k.k === 'join' && (k.kind === 'left' || k.kind === 'cross') ? recurseArms(k) : R2(k))), x => walkScalar(R2, x));
+      }
+      return recurseArms(r);
+    }
     r = mapKids(r, R2);
     r = mapScalars(r, x => walkScalar(R2, x));
-    return fuseChain(r) ?? r;
+    return r;
+  };
+  const recurseArms = r => {
+    if (r.k === 'join' && (r.kind === 'left' || r.kind === 'cross')) {
+      const left = recurseArms(r.left);
+      const right = R2(r.right);
+      const on = r.on ? walkScalar(R2, r.on) : r.on;
+      return left === r.left && right === r.right && on === r.on ? r : { ...r, left, right, on };
+    }
+    if (r.k === 'project' && r.items.every(i => i.expr.k === 'ref') && r.src.k === 'join' && (r.src.kind === 'left' || r.src.kind === 'cross')) {
+      const src = recurseArms(r.src);
+      return src === r.src ? r : { ...r, src };
+    }
+    return R2(r);
   };
   for (const d of root.defs ?? []) d.rel = R2(R1(d.rel));
   return { ...root, src: R2(R1(root.src)) };
 }
 
 function collapseCumulativeWindow(root, model) {
+  const canonMemo = new WeakMap();
   // Build column-producer map to verify a measure cannot produce NaN (no div/pow/log/sqrt).
   const made = new Map();
   const seenIdx = new Set();
@@ -3973,7 +4061,7 @@ function collapseCumulativeWindow(root, model) {
     const [kCol, vCol] = kSet.has(oa.col) && vSet.has(ob.col) ? [oa.col, ob.col]
       : vSet.has(oa.col) && kSet.has(ob.col) ? [ob.col, oa.col] : [null, null];
     if (!kCol || !uniqueOnCols(K, [kCol]) || !uniqueOnCols(V, [vCol])) return null;
-    const cV = canonExpanded(V), cT = canonExpanded(T.src);
+    const cV = canonExpanded(V, canonMemo), cT = canonExpanded(T.src, canonMemo);
     if (cV.key !== cT.key) return null;
     const tIdx = cT.idxOf.get(agg.arg.col);
     const vMCol = [...cV.idxOf.entries()].find(([, j]) => j === tIdx)?.[0];

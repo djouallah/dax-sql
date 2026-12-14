@@ -946,6 +946,12 @@ function deferDimAttrsAndLift(root, model) {
     const { base, steps } = extractJoinChain(r.src);
     if (!steps.length) return null;
     if (base.k !== 'scan' && !(base.k === 'select' && base.src.k === 'scan')) return null;
+    let joinFedSteps = 0;
+    for (const s of steps) {
+      if (s.kind !== 'left') continue;
+      const rs = new Set(s.right.cols);
+      if (r.keys.some(k => joinCols.has(k.col) && [...deepRefs(k.expr)].some(c => rs.has(c)))) joinFedSteps++;
+    }
     let leftCols = new Set(base.cols);
     for (let i = 0; i < steps.length; i++) {
       const step = steps[i];
@@ -957,7 +963,7 @@ function deferDimAttrsAndLift(root, model) {
         const usedByLaterJoin = steps.slice(i + 1).some(s => s.on && readsOtherD(s.on));
         const usedByAgg = r.aggs.some(a => [...aggRefs(a)].some(c => rightSet.has(c) && c !== dimCol));
         const deferredKeys = dimKey ? r.keys.filter(k => k !== dimKey && readsOtherD(k.expr)) : [];
-        if (dimKey && deferredKeys.length && !usedByLaterJoin && !usedByAgg && !deferredKeys.some(k => joinCols.has(k.col))) {
+        if (dimKey && deferredKeys.length && !usedByLaterJoin && !usedByAgg && !(joinFedSteps >= 3 && deferredKeys.some(k => joinCols.has(k.col)))) {
           const keptKeys = r.keys.filter(k => !deferredKeys.includes(k));
           const directKept = new Map();
           for (const k of keptKeys) if (k.expr.k === 'ref') directKept.set(k.expr.col, k);

@@ -6,7 +6,7 @@ name: Pages
 on:
   push:
     branches: [main]
-    paths: ['docs/**', 'src/**', 'formats/tmsl.js', 'formats/ossie.js', 'formats/ossie-sql.js', 'formats/ossie-wide.js', 'test/fixtures/contoso.js', 'conformance/tools/site-results.mjs', '.github/workflows/pages.yml']
+    paths: ['docs/**', 'src/**', 'formats/tmsl.js', 'formats/ossie.js', 'formats/ossie-sql.js', 'formats/ossie-wide.js', 'conformance/tools/site-results.mjs', '.github/workflows/pages.yml']
   # The "Engines" tab: the engines' latest results, deployed again when one has new ones;
   # the Bugs tab: reports.yml's commit of reports.json (its token's push starts no workflow).
   workflow_run:
@@ -36,14 +36,12 @@ jobs:
           node-version: 22
       - name: The site
         run: |
-          mkdir -p _site/formats _site/fixtures
+          mkdir -p _site/formats
           cp -r docs/. _site/
           # The script by this commit: a browser holds no old one against a new page.
           sed -i "s#src=\"site.js\"#src=\"site.js?v=${GITHUB_SHA::7}\"#" _site/index.html
           cp -r src _site/src
           cp formats/tmsl.js formats/ossie.js formats/ossie-sql.js formats/ossie-wide.js _site/formats/
-          cp test/fixtures/contoso.js _site/fixtures/
-          cp conformance/tools/sqlbi/model.bim _site/sqlbi-model.bim
           touch _site/.nojekyll
       # Each engine's latest report on main (the latest completed run that has the artifact), as
       # results.json for the "Engines" tab.
@@ -75,7 +73,7 @@ jobs:
           const s = process.argv[2];
           const { createCompiler } = await import(`${s}/src/index.js`);
           const { tmslToModel } = await import(`${s}/formats/tmsl.js`);
-          const { bim } = await import(`${s}/fixtures/contoso.js`);
+          const { bim } = await import(`${s}/contoso-v2.js`);
           const { tmslToOssie } = await import(`${s}/formats/ossie.js`);
           const { sqlToWide, compileWide } = await import(`${s}/formats/ossie-wide.js`);
           const ex = await import(`${s}/examples.js`);

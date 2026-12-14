@@ -194,7 +194,7 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
 
 /* playground */
 .mgwrap { overflow-x: auto; padding-bottom: 4px; }
-.mg { position: relative; display: grid; grid-template-columns: repeat(4, minmax(170px, 1fr)) minmax(170px, .9fr); gap: 26px 52px; min-width: 1080px; padding: 4px; align-items: start; }
+.mg { position: relative; display: grid; grid-template-columns: repeat(3, minmax(200px, 1fr)) minmax(180px, .85fr); gap: 26px 52px; min-width: 860px; padding: 4px; align-items: start; }
 .mg-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 .mg-lines line { stroke: var(--ink-2); stroke-width: 1.5; opacity: .6; }
 .mg-lines line.inactive { stroke-dasharray: 5 4; opacity: .45; }
@@ -240,7 +240,11 @@ kbd { font: 11px var(--mono); border: 1px solid var(--line-2); border-bottom-wid
 
 
 /* how it compiles */
-#how.view.on { gap: 10px; padding: 12px 0 10px; height: calc(100vh - var(--top, 64px) - 8px); min-height: 580px; grid-template-rows: auto auto auto 1fr; }
+#how.view.on { gap: 12px; padding: 16px 0 10px; height: calc(100vh - var(--top, 64px) - 8px); min-height: 560px; grid-template-rows: auto auto 1fr; }
+#play.view.on { gap: 10px; padding: 12px 0 12px; }
+#play .qgrid { height: calc(100vh - var(--top, 64px) - 182px); min-height: 420px; }
+.bq-acts { display: inline-flex; gap: 5px; margin-left: 8px; }
+.bq-acts button { font-size: 11px; padding: 2px 7px; }
 .hero-strip { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1.15fr); gap: 8px; align-items: stretch; }
 .hero-step { display: flex; flex-direction: column; justify-content: space-between; gap: 3px; padding: 8px 11px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--surface); text-decoration: none; color: inherit; transition: border-color .15s, box-shadow .15s; }
 .hero-step:hover { border-color: var(--k-dax); box-shadow: 0 0 16px -8px var(--k-dax); }
@@ -445,13 +449,13 @@ svg.pgx.grab { cursor: grabbing; }
 
 <div class="top"><div class="wrap">
   <div class="tophead">
-    <a class="brand" href="#how"><span class="logo" aria-hidden="true"></span>dax-sql</a>
+    <a class="brand" href="#play"><span class="logo" aria-hidden="true"></span>dax-sql</a>
     <span class="tagline">a compiler for semantic models</span>
     <nav id="nav">
       <span class="ind" aria-hidden="true"></span>
+      <a href="#play">Playground</a>
       <a href="#how">How it compiles</a>
       <a href="#engines">Engines</a>
-      <a href="#play">Playground</a>
     </nav>
     <div class="toplinks">
       <a href="#problem">Why</a>
@@ -489,25 +493,6 @@ svg.pgx.grab { cursor: grabbing; }
 
 <!-- ============================== how it compiles (pipeline.js, plangraph.js) -->
 <section id="how" class="view">
-  <div class="hero-strip" aria-label="What dax-sql does">
-    <a class="hero-step" href="#play" id="hero-model">
-      <span class="hk"><span>1 · Semantic Model</span><span>Inspect ↗</span></span>
-      <b>Power BI TMSL or Apache Ossie</b>
-      <small>Tables, relationships, measures, calc groups &amp; RLS defined once</small>
-    </a>
-    <div class="hero-op" aria-hidden="true">+</div>
-    <a class="hero-step" href="#play" id="hero-query">
-      <span class="hk"><span>2 · Query (no joins)</span><span>Try live ↗</span></span>
-      <b>DAX or Ossie SQL</b>
-      <small>Ask by measure &amp; column names — joins &amp; filter context are inferred</small>
-    </a>
-    <div class="hero-op" aria-hidden="true">&rarr;</div>
-    <a class="hero-step out" href="#engines" id="hero-out">
-      <span class="hk"><span>3 · One plain SQL SELECT</span><span id="hero-badge">4 engines ↗</span></span>
-      <b>DuckDB · Polars · DataFusion · Fabric T-SQL</b>
-      <small>Compiled through Substrait IR · zero runtime dependencies · Power BI exact</small>
-    </a>
-  </div>
   <div class="howbar">
     <select id="how-ex" aria-label="Query"></select>
     <button class="btn run" type="button" id="how-watch">&#9654; Watch it compile</button>
@@ -554,14 +539,33 @@ svg.pgx.grab { cursor: grabbing; }
   </div>
 </section>
 
-<!-- ============================== 2. playground -->
+<!-- ============================== 2. playground (default landing view) -->
 <section id="play" class="view">
+  <div class="hero-strip" aria-label="What dax-sql does">
+    <a class="hero-step" href="#play" id="hero-model">
+      <span class="hk"><span>1 · Semantic Model</span><span>Inspect model ↗</span></span>
+      <b>Contoso V2 · TMSL / Apache Ossie</b>
+      <small>6 tables · 5 relationships · 18 measures defined once</small>
+    </a>
+    <div class="hero-op" aria-hidden="true">+</div>
+    <a class="hero-step" href="#play" id="hero-query">
+      <span class="hk"><span>2 · Query (no joins)</span><span>Live editor ↓</span></span>
+      <b>DAX or Ossie SQL</b>
+      <small>Ask by measure &amp; column names — joins &amp; filter context are inferred</small>
+    </a>
+    <div class="hero-op" aria-hidden="true">&rarr;</div>
+    <a class="hero-step out" href="#engines" id="hero-out">
+      <span class="hk"><span>3 · One plain SQL SELECT</span><span id="hero-badge">4 engines ↗</span></span>
+      <b>DuckDB · Polars · DataFusion · Fabric T-SQL</b>
+      <small>Compiled through Substrait IR · zero dependencies · Power BI exact</small>
+    </a>
+  </div>
   <div class="playbar">
     <div class="subtabs" id="pg-tabs" role="tablist">
-      <button type="button" role="tab" data-k="model">Model</button>
       <button type="button" role="tab" data-k="query">Live query</button>
+      <button type="button" role="tab" data-k="model">Semantic model</button>
     </div>
-    <span class="sub">SQL over the model (<code>SELECT Color, AGG("Sales Amount") FROM contoso GROUP BY ALL</code>: a measure by its name, no joins), or DAX, answered by DuckDB in this tab.</span>
+    <span class="sub">SQL over Contoso V2 (<code>SELECT Color, AGG("Sales Amount") FROM contoso GROUP BY ALL</code>), or DAX — compiled live to 4 SQL dialects &amp; answered in DuckDB-WASM.</span>
   </div>
 
   <div class="card" data-pane="model">

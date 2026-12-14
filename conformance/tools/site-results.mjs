@@ -134,5 +134,5 @@ for (const b of BENCHMARKS) {
   });
 }
 
-writeFileSync(out, JSON.stringify({ built: new Date().toISOString(), engines: rows, benchmarks, badges }));
+writeFileSync(out, JSON.stringify({ built: new Date().toISOString(), engines: rows, benchmarks, sqlbiDax: Object.fromEntries(sqlbiDax), badges }));
 console.log(`${rows.length} engines: ${rows.map(r => `${r.engine} ${r.match}/${r.queries}`).join('; ')} | ${benchmarks.length} Contoso 10M benchmarks`);

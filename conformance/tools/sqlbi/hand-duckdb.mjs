@@ -331,30 +331,21 @@ GROUP BY c."Continent"
 ORDER BY c."Continent"`,
 
   '16-rollup-matrix-continent-category': `
-WITH base AS (
+WITH max_d AS (SELECT DATE_TRUNC('year', MAX("Date"))::DATE AS cut FROM "date"),
+cells AS (
     SELECT
         c."Continent",
         p."CategoryName",
-        d."Year",
-        SUM(s."Quantity" * s."NetPrice") AS sales,
-        SUM(s."Quantity" * s."UnitCost") AS cost
+        GROUPING(c."Continent")::BOOLEAN AS "IsTotalContinent",
+        GROUPING(p."CategoryName")::BOOLEAN AS "IsTotalCategory",
+        SUM(s."Quantity" * s."NetPrice") AS "Sales",
+        (SUM(s."Quantity" * s."NetPrice") - SUM(s."Quantity" * s."UnitCost"))
+            / NULLIF(SUM(s."Quantity" * s."NetPrice"), 0) AS "MarginPct",
+        SUM(s."Quantity" * s."NetPrice") FILTER (WHERE s."OrderDate" < (SELECT cut FROM max_d)) AS py_sales
     FROM "sales" s
     JOIN "customer" c ON c."CustomerKey" = s."CustomerKey"
     JOIN "product" p ON p."ProductKey" = s."ProductKey"
-    JOIN "date" d ON d."Date" = s."OrderDate"
-    GROUP BY c."Continent", p."CategoryName", d."Year"
-),
-cells AS (
-    SELECT
-        "Continent",
-        "CategoryName",
-        GROUPING("Continent")::BOOLEAN AS "IsTotalContinent",
-        GROUPING("CategoryName")::BOOLEAN AS "IsTotalCategory",
-        SUM(sales) AS "Sales",
-        (SUM(sales) - SUM(cost)) / NULLIF(SUM(sales), 0) AS "MarginPct",
-        SUM(sales) FILTER (WHERE "Year" < (SELECT MAX("Year") FROM "date")) AS py_sales
-    FROM base
-    GROUP BY CUBE("Continent", "CategoryName")
+    GROUP BY CUBE(c."Continent", p."CategoryName")
 )
 SELECT
     "Continent",
@@ -833,9 +824,14 @@ FROM ranked
 ORDER BY "Sales" DESC, "Brand"`,
 
   '37-window-3-month-moving-sum': `
-WITH ym AS (
-    SELECT d."YearMonthNumber", SUM(s."Quantity" * s."NetPrice") AS sales
-    FROM "sales" s
+WITH daily AS (
+    SELECT "OrderDate", SUM("Quantity" * "NetPrice") AS sales
+    FROM "sales"
+    GROUP BY "OrderDate"
+),
+ym AS (
+    SELECT d."YearMonthNumber", SUM(s.sales) AS sales
+    FROM daily s
     JOIN "date" d ON d."Date" = s."OrderDate"
     GROUP BY d."YearMonthNumber"
 )

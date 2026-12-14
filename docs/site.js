@@ -1,10 +1,10 @@
 // The site: views, theme, and every live example. The compiler is the one on main, served next
-// to this page (src/, formats/), and the model is the tests' fixture (fixtures/contoso.js).
+// to this page (src/, formats/), over the Contoso V2 semantic model (contoso-v2.js).
 import { createCompiler } from './src/index.js';
 import { tmslToModel } from './formats/tmsl.js';
 import { tmslToOssie } from './formats/ossie.js';
 import { sqlToWide } from './formats/ossie-wide.js';
-import { bim, setup } from './fixtures/contoso.js';
+import { bim, setup } from './contoso-v2.js';
 import * as ex from './examples.js';
 import { formatSql, highlightDax, arrowRows, cell } from './code.js';
 
@@ -109,9 +109,9 @@ function moveInd() {
   ind.style.transform = `translateX(${a.offsetLeft - 4}px)`;
 }
 function show() {
-  let id = (location.hash || '#how').slice(1);
+  let id = (location.hash || '#play').slice(1);
   if (id === 'limits') id = 'limitations';
-  const view = views.find(v => v.id === id) ?? views.find(v => v.id === 'how');
+  const view = views.find(v => v.id === id) ?? views.find(v => v.id === 'play');
   for (const v of views) v.classList.toggle('on', v === view);
   for (const a of [...navLinks, ...$$('.toplinks a[href^="#"]')]) {
     if (a.getAttribute('href') === `#${view.id}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -123,8 +123,8 @@ function show() {
   if (view.id === 'how') showHow();
 }
 
-$('#hero-model')?.addEventListener('click', () => pgTab('model'));
-$('#hero-query')?.addEventListener('click', () => pgTab('query'));
+$('#hero-model')?.addEventListener('click', e => { e.preventDefault(); pgTab('model'); });
+$('#hero-query')?.addEventListener('click', e => { e.preventDefault(); pgTab('query'); pgIn.focus(); });
 
 // Populate live conformance badge in the hero strip without blocking initial render.
 fetch('results.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => {
@@ -133,51 +133,46 @@ fetch('results.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).t
   if (dk && el) el.textContent = `${dk.match.toLocaleString('en-US')}/${(dk.queries ?? dk.match + dk.notMatch).toLocaleString('en-US')} match ↗`;
 }).catch(() => {});
 
-// Lazy-loaded Contoso V2 semantic model card inside Engines -> Contoso 10M tab.
+// Collapsible Contoso V2 semantic model card inside Engines -> Contoso 10M tab (uses the same model).
 let benchModelLoaded = false;
-$('#bench-model')?.addEventListener('toggle', async ev => {
+$('#bench-model')?.addEventListener('toggle', ev => {
   if (!ev.target.open || benchModelLoaded) return;
   benchModelLoaded = true;
   const body = $('#bench-model-body');
-  try {
-    const sbim = await (await fetch('sqlbi-model.bim', { cache: 'no-cache' })).json();
-    const tables = sbim.model?.tables ?? [];
-    const rels = sbim.model?.relationships ?? [];
-    const msCount = tables.reduce((s, t) => s + (t.measures?.length ?? 0), 0);
-    const meta = $('#bench-model-meta');
-    if (meta) meta.textContent = `${tables.length} tables · ${rels.length} relationships · ${msCount} measures`;
-    const ossieYaml = toYaml(tmslToOssie(sbim, 'contoso_v2'));
-    const tmslJson = JSON.stringify(sbim, null, 2);
-    body.innerHTML = `
-      <div class="sm-head">
-        <div class="subtabs" id="bm-tabs" role="tablist">
-          <button type="button" role="tab" data-bm="details" aria-selected="true">Tables &amp; Measures</button>
-          <button type="button" role="tab" data-bm="ossie" aria-selected="false">Ossie YAML</button>
-          <button type="button" role="tab" data-bm="tmsl" aria-selected="false">TMSL</button>
-        </div>
-        <button type="button" class="btn" id="bm-copy" hidden>Copy</button>
+  const tables = bim.model?.tables ?? [];
+  const rels = bim.model?.relationships ?? [];
+  const msCount = tables.reduce((s, t) => s + (t.measures?.length ?? 0), 0);
+  const meta = $('#bench-model-meta');
+  if (meta) meta.textContent = `${tables.length} tables · ${rels.length} relationships · ${msCount} measures`;
+  const ossieYaml = toYaml(tmslToOssie(bim, 'contoso'));
+  const tmslJson = JSON.stringify(bim, null, 2);
+  body.innerHTML = `
+    <div class="sm-head">
+      <div class="subtabs" id="bm-tabs" role="tablist">
+        <button type="button" role="tab" data-bm="details" aria-selected="true">Tables &amp; Measures</button>
+        <button type="button" role="tab" data-bm="ossie" aria-selected="false">Ossie YAML</button>
+        <button type="button" role="tab" data-bm="tmsl" aria-selected="false">TMSL</button>
       </div>
-      <div id="bm-details" class="sm-grid">${renderModelDetails(sbim)}</div>
-      <div id="bm-ossie" class="sm-code" hidden>${codeBlock(esc(ossieYaml), 'sql')}</div>
-      <div id="bm-tmsl" class="sm-code" hidden>${jsonBlock(tmslJson)}</div>`;
-    let bmMode = 'details';
-    const bmCopy = $('#bm-copy', body);
-    const showBm = k => {
-      bmMode = k;
-      for (const b of $$('#bm-tabs button', body)) b.setAttribute('aria-selected', String(b.dataset.bm === k));
-      $('#bm-details', body).hidden = k !== 'details';
-      $('#bm-ossie', body).hidden = k !== 'ossie';
-      $('#bm-tmsl', body).hidden = k !== 'tmsl';
-      bmCopy.hidden = k === 'details';
-      bmCopy.textContent = k === 'ossie' ? 'Copy YAML' : 'Copy TMSL';
-    };
-    $('#bm-tabs', body).addEventListener('click', e => { const b = e.target.closest('button[data-bm]'); if (b) showBm(b.dataset.bm); });
-    bmCopy.onclick = async () => {
-      try { await navigator.clipboard.writeText(bmMode === 'ossie' ? ossieYaml : tmslJson); bmCopy.textContent = 'Copied'; setTimeout(() => showBm(bmMode), 1200); } catch { /* none */ }
-    };
-  } catch {
-    body.innerHTML = '<div class="sub">Could not load sqlbi-model.bim.</div>';
-  }
+      <button type="button" class="btn" id="bm-copy" hidden>Copy</button>
+    </div>
+    <div id="bm-details" class="sm-grid">${renderModelDetails(bim)}</div>
+    <div id="bm-ossie" class="sm-code" hidden>${codeBlock(esc(ossieYaml), 'sql')}</div>
+    <div id="bm-tmsl" class="sm-code" hidden>${jsonBlock(tmslJson)}</div>`;
+  let bmMode = 'details';
+  const bmCopy = $('#bm-copy', body);
+  const showBm = k => {
+    bmMode = k;
+    for (const b of $$('#bm-tabs button', body)) b.setAttribute('aria-selected', String(b.dataset.bm === k));
+    $('#bm-details', body).hidden = k !== 'details';
+    $('#bm-ossie', body).hidden = k !== 'ossie';
+    $('#bm-tmsl', body).hidden = k !== 'tmsl';
+    bmCopy.hidden = k === 'details';
+    bmCopy.textContent = k === 'ossie' ? 'Copy YAML' : 'Copy TMSL';
+  };
+  $('#bm-tabs', body).addEventListener('click', e => { const b = e.target.closest('button[data-bm]'); if (b) showBm(b.dataset.bm); });
+  bmCopy.onclick = async () => {
+    try { await navigator.clipboard.writeText(bmMode === 'ossie' ? ossieYaml : tmslJson); bmCopy.textContent = 'Copied'; setTimeout(() => showBm(bmMode), 1200); } catch { /* none */ }
+  };
 });
 
 // ---------------------------------------------------------------- how it compiles (pipeline.js, on demand)
@@ -217,7 +212,7 @@ async function loadBugs() {
 }
 
 // ---------------------------------------------------------------- the engines (CI's results)
-let engines = null, benchmarks = null, engMode = 'conformance';
+let engines = null, benchmarks = null, benchDax = {}, engMode = 'conformance';
 const ENG_SUB = {
   conformance: "The conformance suite's queries, each answered by Power BI, compiled by dax-sql and run on each engine (the latest CI run of each). Each query matches Power BI's answer or it does not; choose an engine for the ones that do not.",
   benchmark: '50 SQLBI DAX Patterns queries on Contoso V2 10M: auto-generated SQL from DAX vs manually written SQL baseline on Local Parquet. Choose a row to inspect per-query timings.',
@@ -245,6 +240,7 @@ async function loadEngines() {
     // the Power BI row was dropped still carries it: left out).
     engines = (j.engines ?? []).filter(e => !e.reference).sort((x, y) => x.notMatch - y.notMatch);
     benchmarks = j.benchmarks ?? [];
+    benchDax = j.sqlbiDax ?? {};
   } catch {
     body.innerHTML = '<tr><td colspan="7">No results yet: CI writes them when the site is deployed.</td></tr>';
     bbody.innerHTML = '<tr><td colspan="10">No benchmark results yet: CI writes them when SQLBI Benchmark completes.</td></tr>';
@@ -290,14 +286,29 @@ function benchDetail(i) {
   const b = benchmarks[i];
   const qs = [...(b.queries ?? [])].sort((a, c) => (c.ms ?? 1e9) - (a.ms ?? 1e9));
   const summary = `${b.pass}/${b.total} matched · total ${fmtMs(b.totalMs)} · p50 ${fmtMs(b.p50Ms)} · p90 ${fmtMs(b.p90Ms)} · p99 ${fmtMs(b.p99Ms)}${b.vsFloor != null && !b.isFloor ? ` · ${b.vsFloor.toFixed(2)}x manual baseline` : ''}`;
+  const engDialect = /polars/i.test(b.engine) ? 'polars' : /datafusion/i.test(b.engine) ? 'datafusion' : /fabric|tsql/i.test(b.engine) ? 'tsql' : 'duckdb';
   detail.innerHTML = `<h4>${esc(b.engine)}</h4><p class="sub">${esc(summary)}</p>`
     + `<div class="tw"><table class="bq-table"><thead><tr><th>Query</th><th>Group</th><th class="n">Time</th><th class="n">Manual</th><th class="n">vs Manual</th><th>Status</th></tr></thead><tbody>`
     + qs.map(q => {
       const ratio = q.ms != null && q.floorMs ? `${(q.ms / q.floorMs).toFixed(2)}x` : '—';
       const st = q.outcome === 'same' ? 'ok' : esc(q.detail || q.outcome);
-      return `<tr><td><code>${esc(q.id)}</code>${q.dax ? `<details class="eng-dax"><summary>DAX</summary>${daxBlock(q.dax)}</details>` : ''}</td><td><small>${esc(q.group)}</small></td><td class="n">${fmtMs(q.ms)}</td><td class="n">${fmtMs(q.floorMs)}</td><td class="n">${esc(ratio)}</td><td${q.outcome !== 'same' ? ' class="bad"' : ''}>${st}</td></tr>`;
+      const dax = q.dax ?? benchDax[q.id] ?? null;
+      const acts = dax ? `<span class="bq-acts"><button type="button" class="btn bq-play" data-qid="${esc(q.id)}">Open in Playground ↗</button></span>` : '';
+      return `<tr><td><code>${esc(q.id)}</code>${acts}${dax ? `<details class="eng-dax"><summary>DAX</summary>${daxBlock(dax)}</details>` : ''}</td><td><small>${esc(q.group)}</small></td><td class="n">${fmtMs(q.ms)}</td><td class="n">${fmtMs(q.floorMs)}</td><td class="n">${esc(ratio)}</td><td${q.outcome !== 'same' ? ' class="bad"' : ''}>${st}</td></tr>`;
     }).join('')
     + `</tbody></table></div>`;
+  detail.onclick = e => {
+    const btn = e.target.closest('.bq-play');
+    if (!btn) return;
+    const id = btn.dataset.qid;
+    const dax = qs.find(x => x.id === id)?.dax ?? benchDax[id];
+    if (!dax) return;
+    pgIn.value = dax;
+    pgSetDialect(engDialect);
+    pgOut('sql');
+    pgTab('query');
+    location.hash = '#play';
+  };
 }
 function classifyMiss(m) {
   const id = m.id ?? '', d = m.detail ?? '';
@@ -675,9 +686,8 @@ function insert(text) {
 {
   const tables = bim.model.tables;
   const rels = bim.model.relationships ?? [];
-  // Where each related table sits (column, row); the fact spans two rows. Tables in no relationship
-  // (calculated tables, calculation groups, the field parameter) go below.
-  const place = { Category: [1, 1], Product: [2, 1], Sales: [3, '1 / span 2'], Customer: [4, 1], CityTarget: [4, 2], Returns: [2, 3], Date: [3, 3] };
+  // Contoso V2 star-schema layout: Sales center spanning 2 rows, surrounded by Product, Store, Customer, Date.
+  const place = { Product: [1, 1], Store: [1, 2], Sales: [2, '1 / span 2'], Customer: [3, 1], Date: [3, 2] };
   const related = new Set(rels.flatMap(r => [r.fromTable, r.toTable]));
   const q = t => (/^[A-Za-z_][A-Za-z0-9_]*$/.test(t) ? t : `'${t.replace(/'/g, "''")}'`);
   const kindOf = t => t.calculationGroup ? 'calculation group' : t.partitions?.[0]?.source?.type === 'calculated'
@@ -697,7 +707,7 @@ function insert(text) {
     return card(t).replace('<div class="mt', `<div style="grid-column:${c};grid-row:${r}" class="mt`);
   }).join('')}`;
   const others = tables.filter(t => !inGraph.includes(t));
-  if (others.length) graph.insertAdjacentHTML('beforeend', `<div class="mg-others" style="grid-column:5;grid-row:1 / span 3"><h4>Also in the model</h4>${others.map(card).join('')}</div>`);
+  if (others.length) graph.insertAdjacentHTML('beforeend', `<div class="mg-others" style="grid-column:4;grid-row:1 / span 2"><h4>Also in the model</h4>${others.map(card).join('')}</div>`);
 
   // Model summary & subviews (Diagram | Measures & Rules | Ossie YAML | TMSL).
   const msCount = tables.reduce((s, t) => s + (t.measures?.length ?? 0), 0);
@@ -806,7 +816,8 @@ function insert(text) {
     counted = true;
     for (const t of inGraph) {
       try {
-        const { rows } = await run(`SELECT count(*) FROM "${t.name.replace(/"/g, '""')}"`);
+        const ent = t.partitions?.[0]?.source?.entityName ?? t.name;
+        const { rows } = await run(`SELECT count(*) FROM "${ent.replace(/"/g, '""')}"`);
         const span = graph.querySelector(`.mt[data-table="${CSS.escape(t.name)}"] [data-count]`);
         span.textContent = `${rows[0][0].toLocaleString('en-US')} rows`;
       } catch { /* a table the data lacks */ }

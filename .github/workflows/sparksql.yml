@@ -46,8 +46,26 @@ jobs:
           python -c "import importlib.metadata as m; print('pysail', m.version('pysail'), '| pyspark', m.version('pyspark-client' if 'pyspark-client' in {d.metadata['Name'].lower() for d in m.distributions()} else 'pyspark'))" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Sail Spark SQL capability probe
         run: |
+          node --input-type=module - <<'JS' > /tmp/diag2.json
+          import { engine } from './conformance/engines/dax-sql/db.mjs';
+          import fs from 'fs';
+          const e = await engine('.');
+          const out = {};
+          for (const id of [
+            'patterns/relationships/relationships-currency-usd-by-country',
+            'tpcds/fuzz2/fuzz2-0009',
+            'contoso/adv-tables/adv-tb-sample-three-of-five',
+          ]) {
+            const [m] = id.split('/');
+            const db = await e.database(`conformance/models/${m}/model.bim`, `conformance/models/${m}/data`);
+            const c = e.createCompiler(db.model, { dialect: 'sparksql', columnNames: 'dax' });
+            const dax = fs.readFileSync(`conformance/queries/${id}.dax`, 'utf8');
+            out[id] = c.planSql(dax, { unnest: true }).sql;
+          }
+          console.log(JSON.stringify(out));
+          JS
           python -u - <<'PY'
-          import os, time
+          import json, os, re, time
           os.environ["SPARK_CONNECT_MODE_ENABLED"] = "1"
           os.environ["SAIL_EXECUTION__DEFAULT_PARALLELISM"] = "1"
           from pysail.spark import SparkConnectServer
@@ -60,25 +78,26 @@ jobs:
           spark.conf.set("spark.sql.ansi.enabled", "true")
           spark.conf.set("spark.sql.session.timeZone", "UTC")
           spark.conf.set("spark.sql.shuffle.partitions", "1")
-          print("ansi:", spark.conf.get("spark.sql.ansi.enabled"), "tz:", spark.conf.get("spark.sql.session.timeZone"))
-          for name, sql in [
-              ("explain_ns_eq", "EXPLAIN SELECT COUNT(*) FROM (SELECT id AS a FROM RANGE(1000) UNION ALL SELECT CAST(NULL AS BIGINT)) l JOIN (SELECT id AS b FROM RANGE(1000) UNION ALL SELECT CAST(NULL AS BIGINT)) r ON (l.a <=> r.b)"),
-              ("explain_isndf", "EXPLAIN SELECT COUNT(*) FROM (SELECT id AS a FROM RANGE(1000) UNION ALL SELECT CAST(NULL AS BIGINT)) l JOIN (SELECT id AS b FROM RANGE(1000) UNION ALL SELECT CAST(NULL AS BIGINT)) r ON (l.a IS NOT DISTINCT FROM r.b)"),
-              ("join_ns_eq_1k", "SELECT COUNT(*) FROM (SELECT id AS a FROM RANGE(1000) UNION ALL SELECT CAST(NULL AS BIGINT)) l JOIN (SELECT id AS b FROM RANGE(1000) UNION ALL SELECT CAST(NULL AS BIGINT)) r ON (l.a <=> r.b)"),
-              ("join_isndf_1k", "SELECT COUNT(*) FROM (SELECT id AS a FROM RANGE(1000) UNION ALL SELECT CAST(NULL AS BIGINT)) l JOIN (SELECT id AS b FROM RANGE(1000) UNION ALL SELECT CAST(NULL AS BIGINT)) r ON (l.a IS NOT DISTINCT FROM r.b)"),
-              ("join_dec_eq", "SELECT COUNT(*) FROM (SELECT CAST(NULL AS DECIMAL(19,4)) AS a) l JOIN (SELECT CAST(NULL AS DECIMAL(19,4)) AS b) r ON (l.a <=> r.b)"),
-              ("join_dec_isndf", "SELECT COUNT(*) FROM (SELECT CAST(NULL AS DECIMAL(19,4)) AS a) l JOIN (SELECT CAST(NULL AS DECIMAL(19,4)) AS b) r ON (l.a IS NOT DISTINCT FROM r.b)"),
-              ("join_multi_eq", "SELECT COUNT(*) FROM (SELECT CAST(NULL AS BIGINT) AS a) l LEFT JOIN (SELECT CAST(NULL AS BIGINT) AS c) m ON (l.a <=> m.c) JOIN (SELECT CAST(NULL AS BIGINT) AS b) r ON (l.a <=> r.b)"),
-              ("join_multi_isndf", "SELECT COUNT(*) FROM (SELECT CAST(NULL AS BIGINT) AS a) l LEFT JOIN (SELECT CAST(NULL AS BIGINT) AS c) m ON (l.a IS NOT DISTINCT FROM m.c) JOIN (SELECT CAST(NULL AS BIGINT) AS b) r ON (l.a IS NOT DISTINCT FROM r.b)"),
-              ("join_struct_eq", "SELECT COUNT(*) FROM (SELECT id AS a FROM RANGE(1000) UNION ALL SELECT CAST(NULL AS BIGINT)) l JOIN (SELECT id AS b FROM RANGE(1000) UNION ALL SELECT CAST(NULL AS BIGINT)) r ON (NAMED_STRUCT('v', l.a, 'n', l.a IS NULL) = NAMED_STRUCT('v', r.b, 'n', r.b IS NULL))"),
-          ]:
-              t0 = time.perf_counter()
-              try:
-                  res = spark.sql(sql).collect()
-                  val = res[0][0][:450] if name.startswith("explain_") else res
-                  print(f"OK {name} ({(time.perf_counter()-t0)*1000:.1f}ms): {val}")
-              except Exception as ex:
-                  print(f"ERR {name}: {type(ex).__name__}: {str(ex).splitlines()[0]}")
+          diag = json.load(open("/tmp/diag2.json"))
+          # 1. Check physical plan of NAMED_STRUCT = NAMED_STRUCT join
+          ex = spark.sql("EXPLAIN SELECT COUNT(*) FROM (SELECT id AS a FROM RANGE(1000) UNION ALL SELECT CAST(NULL AS BIGINT)) l JOIN (SELECT id AS b FROM RANGE(1000) UNION ALL SELECT CAST(NULL AS BIGINT)) r ON (NAMED_STRUCT('v', l.a, 'n', l.a IS NULL) = NAMED_STRUCT('v', r.b, 'n', r.b IS NULL))").collect()[0][0]
+          print("EXPLAIN struct_eq:\n" + ex[:600])
+          # 2. Check physical plan of <=> on actual fuzz2-0009 pattern (DECIMAL + LEFT JOIN + INNER JOIN)
+          q9 = diag['tpcds/fuzz2/fuzz2-0009'].replace(" IS NOT DISTINCT FROM ", " <=> ")
+          print("fuzz2-0009 <=> len:", len(q9))
+          # 3. Isolate adv-tb-sample-three-of-five stage by stage!
+          spark.sql("CREATE OR REPLACE TEMP VIEW Product AS SELECT * FROM VALUES ('A'),('B'),('C'),('D'),('E') AS t(Name)")
+          samp = diag['contoso/adv-tables/adv-tb-sample-three-of-five']
+          # Test with <=> instead of IS NOT DISTINCT FROM!
+          samp_eq = samp.replace(" IS NOT DISTINCT FROM ", " <=> ")
+          t0 = time.perf_counter()
+          r_eq = spark.sql(samp_eq).collect()
+          print(f"sample_with_nseq: {(time.perf_counter()-t0)*1000:.1f} ms -> {r_eq}")
+          # Test NAMED_STRUCT replacement on sample!
+          samp_st = re.sub(r'\((_c\d+) IS NOT DISTINCT FROM (_c\d+)\)', r"(NAMED_STRUCT('v', \1, 'n', \1 IS NULL) = NAMED_STRUCT('v', \2, 'n', \2 IS NULL))", samp)
+          t0 = time.perf_counter()
+          r_st = spark.sql(samp_st).collect()
+          print(f"sample_with_struct: {(time.perf_counter()-t0)*1000:.1f} ms -> {r_st}")
           spark.stop()
           server.stop()
           PY

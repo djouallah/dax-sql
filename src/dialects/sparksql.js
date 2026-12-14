@@ -27,6 +27,7 @@ const serialDate = x => `TIMESTAMP_MICROS(CAST(ROUND((CAST(${x} AS DOUBLE) - 255
 const FACTS = Array.from({ length: 150 }, (_, i) => { let f = 1; for (let k = i + 21; k >= 1; k--) f *= k; const s = String(f); return `WHEN ${i + 21}L THEN ${/e/i.test(s) ? s.replace('e+', 'E+') : `${s}e0`}`; }).join(' ');
 const ERR_FIXED = 'DAX: the result of a conversion or arithmetic operation is too large or too small for a fixed decimal number';
 const NONZERO_LIT = /^\(*-?(?:[1-9]\d*(?:\.\d+)?|0\.\d*[1-9]\d*)(?:e[+-]?\d+|L)?\)*$/i;
+const isNonZero = bt => NONZERO_LIT.test(bt) || /^\(*POWER\s*\(\s*(?:CAST\s*\(\s*)?10(?:L|\.0e0)?(?:\s+AS\s+DOUBLE\s*\))?\s*,/i.test(bt);
 const safeDiv = (num, den) => `(CASE WHEN ${den} IS NULL OR ${den} = 0.0e0 THEN CAST(NULL AS DOUBLE) ELSE (${num} / CASE WHEN ${den} IS NULL OR ${den} = 0.0e0 THEN 1.0e0 ELSE ${den} END) END)`;
 export const SERIES_STEPS = 1000000;
 
@@ -82,17 +83,17 @@ export class SparkSqlDialect extends Dialect {
   // divisor and compute IEEE ±Infinity / NaN via SIGNUM(a) * Infinity (at most 2 copies of a).
   div(a, b) {
     const bt = String(b).trim();
-    if (NONZERO_LIT.test(bt)) return `(${fl(a)} / ${fl(b)})`;
+    if (isNonZero(bt)) return `(${fl(a)} / ${fl(b)})`;
     const m = /^NULLIF\((.+),\s*0(?:L|\.0e0)?\)$/i.exec(bt);
     if (m) return safeDiv(fl(a), fl(m[1]));
     const db = fl(b);
     return `(CASE WHEN ${db} IS NULL THEN CAST(NULL AS DOUBLE) WHEN ${db} = 0.0e0 THEN SIGNUM(${fl(a)}) * CAST('Infinity' AS DOUBLE) ELSE (${fl(a)} / CASE WHEN ${db} IS NULL OR ${db} = 0.0e0 THEN 1.0e0 ELSE ${db} END) END)`;
   }
 
-  // Deterministic non-constant message prevents constant-folding of RAISE_ERROR inside untaken
-  // CASE branches while still being legal inside aggregate queries (no RAND()).
+  // ANSI-mode runtime error: CAST('DAX: ...' AS BIGINT) raises CAST_INVALID_INPUT only on rows
+  // where `when` holds, returns NULL on FALSE/NULL/empty batches, and is deterministic (legal in aggregates).
   err(msg, t = 'double', when) {
-    const body = when ? `CASE WHEN ${when} THEN RAISE_ERROR(CONCAT(${msg}, CASE WHEN ${when} THEN '' ELSE '' END)) END` : `RAISE_ERROR(${msg})`;
+    const body = when ? `CAST(CASE WHEN ${when} THEN ${msg} END AS BIGINT)` : `CAST(${msg} AS BIGINT)`;
     return this.type(t) ? `CAST(${body} AS ${this.type(t)})` : body;
   }
 
@@ -365,8 +366,8 @@ export class SparkSqlDialect extends Dialect {
       case 'containsstring': return `(INSTR(LOWER(COALESCE(${x}, '')), LOWER(COALESCE(${y}, ''))) > 0)`;
       case 'containsstringexact': return `(INSTR(COALESCE(${x}, ''), COALESCE(${y}, '')) > 0)`;
       case 'pathlength': return `CAST(CASE WHEN ${x} = '' THEN 0 ELSE SIZE(SPLIT(${x}, '\\\\|')) END AS BIGINT)`;
-      case 'pathitem': return `CASE WHEN ${y} >= 1 THEN ELEMENT_AT(SPLIT(NULLIF(${x}, ''), '\\\\|'), CAST(${y} AS INT)) END`;
-      case 'pathitemreverse': return `CASE WHEN ${y} >= 1 THEN ELEMENT_AT(SPLIT(NULLIF(${x}, ''), '\\\\|'), SIZE(SPLIT(NULLIF(${x}, ''), '\\\\|')) + 1 - CAST(${y} AS INT)) END`;
+      case 'pathitem': return `CASE WHEN ${y} >= 1 THEN TRY_ELEMENT_AT(SPLIT(NULLIF(${x}, ''), '\\\\|'), CAST(${y} AS INT)) END`;
+      case 'pathitemreverse': return `CASE WHEN ${y} >= 1 THEN TRY_ELEMENT_AT(SPLIT(NULLIF(${x}, ''), '\\\\|'), SIZE(SPLIT(NULLIF(${x}, ''), '\\\\|')) + 1 - CAST(${y} AS INT)) END`;
       case 'pathcontains': return `COALESCE(ARRAY_CONTAINS(SPLIT(NULLIF(${x}, ''), '\\\\|'), ${y}), FALSE)`;
       case 'combinevalues': return `CONCAT_WS(${x}, ${a.slice(1).map((v, i) => `COALESCE(${nodes[i + 1] ? this.text(v, nodes[i + 1].t) : `CAST(${v} AS STRING)`}, '')`).join(', ')})`;
       case 'date_serial': return dateSerial(x);
@@ -480,11 +481,11 @@ export class SparkSqlDialect extends Dialect {
         const n = 'SIZE(dax_l)';
         const r = inc ? `${k} * (${n} - 1) + 1.0e0` : `${k} * (${n} + 1)`;
         const range = inc ? 'PERCENTILE.INC: k must lie in 0..1' : 'PERCENTILE.EXC: k must lie in 1/(n + 1)..n/(n + 1)';
-        const lo = `COALESCE(ELEMENT_AT(dax_l, ${i}), 0.0e0)`;
-        const hi = `COALESCE(ELEMENT_AT(dax_l, ${i} + 1), 0.0e0)`;
+        const lo = `COALESCE(TRY_ELEMENT_AT(dax_l, ${i}), 0.0e0)`;
+        const hi = `COALESCE(TRY_ELEMENT_AT(dax_l, ${i} + 1), 0.0e0)`;
         const body = `CASE WHEN ${n} = 0 THEN NULL
           WHEN dax_r < 1.0e0 OR dax_r > ${n} THEN ${this.err(this.str(`DAX: ${range}`), 'double', `${n} <> 0 AND (dax_r < 1.0e0 OR dax_r > ${n})`)}
-          WHEN dax_r = ${i} THEN ELEMENT_AT(dax_l, ${i})
+          WHEN dax_r = ${i} THEN TRY_ELEMENT_AT(dax_l, ${i})
           ELSE ${lo} + (dax_r - ${i}) * (${hi} - ${lo}) END`;
         const val = fn.startsWith('pctx_') ? masked(`COALESCE(${fl(x)}, 0.0e0)`) : masked(fl(x));
         const list = `SORT_ARRAY(COLLECT_LIST(${val}))`;

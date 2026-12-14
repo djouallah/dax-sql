@@ -62,10 +62,10 @@ export const SPARK_DATES = {
   filter: (l, f) => { const i = f.indexOf(':'); return `FILTER(${l}, ${f.slice(0, i).trim()} -> ${f.slice(i + 1).trim()})`; },
   sum: (l, f) => { const i = f.indexOf(':'); return `AGGREGATE(TRANSFORM(${l}, ${f.slice(0, i).trim()} -> CAST(${f.slice(i + 1).trim()} AS DOUBLE)), CAST(0 AS DOUBLE), (dax_acc, dax_v) -> dax_acc + dax_v)`; },
   min: (l, f) => { const i = f.indexOf(':'); return `ARRAY_MIN(TRANSFORM(${l}, ${f.slice(0, i).trim()} -> ${f.slice(i + 1).trim()}))`; },
-  len: l => `CAST(SIZE(${l}) AS BIGINT)`, pair: (a, b) => `NAMED_STRUCT('a', ${a}, 'b', ${b})`, idx: (a, i) => `ELEMENT_AT(${a}, CAST(${i} AS INT))`,
+  len: l => `CAST(SIZE(${l}) AS BIGINT)`, pair: (a, b) => `NAMED_STRUCT('a', ${a}, 'b', ${b})`, idx: (a, i) => `TRY_ELEMENT_AT(${a}, CAST(${i} AS INT))`,
   flow: (amount, dt) => `CONCAT(COALESCE(CAST(CAST(${amount} AS DOUBLE) AS STRING), ''), '|', COALESCE(CAST(${dt} AS STRING), ''))`,
   flows: f => `TRANSFORM(SPLIT(${f}, ','), f -> NAMED_STRUCT('amount', TRY_CAST(NULLIF(SPLIT_PART(f, '|', 1), '') AS DOUBLE), 'dt', TRY_CAST(NULLIF(SPLIT_PART(f, '|', 2), '') AS DATE)))`,
-  dateError: (name, valid) => `CAST(CASE WHEN NOT (${valid}) THEN RAISE_ERROR(CONCAT('${name}: invalid financial arguments', LEFT(CAST(RAND() AS STRING), 0))) END AS DATE)`,
+  dateError: (name, valid) => `CAST(CAST(CASE WHEN NOT (${valid}) THEN '${name}: invalid financial arguments' END AS BIGINT) AS DATE)`,
   year365: 'CAST(365 AS DOUBLE)', noLateral: true, spark: true,
 };
 let D = DUCK_DATES;
@@ -130,7 +130,7 @@ function amordegrcNoLateral(args, nodes) {
     const loop = `AGGREGATE(CASE WHEN ${validBase} AND h >= 0 THEN SEQUENCE(1, CAST(LEAST(h+1, 100) AS INT)) ELSE CAST(ARRAY() AS ARRAY<INT>) END, NAMED_STRUCT('book', CAST(cost-first_dep AS DOUBLE), 'half', CAST(NULL AS DOUBLE), 'deps', ARRAY(CAST(first_dep AS DOUBLE))), (dax_s, dax_n) -> NAMED_STRUCT('book', dax_s.book - (${nd}), 'half', CASE WHEN dax_n=h THEN ${r0('dax_s.book*0.5e0')} ELSE dax_s.half END, 'deps', CONCAT(dax_s.deps, ARRAY(CAST(${nd} AS DOUBLE))))).deps`;
     const arr = `(WITH ${ctes.join(', ')} SELECT ${loop} FROM fin_s1)`;
     const hExpr = `(WITH ${ctes.slice(0, 2).join(', ')} SELECT CASE WHEN ${validBase} THEN h ELSE CAST(-2 AS BIGINT) END FROM fin_s0)`;
-    return `(CASE WHEN (${perSql}) < 0 OR (${hExpr}) < -1 THEN ${nanVal()} WHEN ${p} > (${hExpr}) + 1 THEN 0.0e0 ELSE ELEMENT_AT(${arr}, CAST(${p} + 1 AS INT)) END)`;
+    return `(CASE WHEN (${perSql}) < 0 OR (${hExpr}) < -1 THEN ${nanVal()} WHEN ${p} > (${hExpr}) + 1 THEN 0.0e0 ELSE TRY_ELEMENT_AT(${arr}, CAST(${p} + 1 AS INT)) END)`;
   }
   const ctes = [
     `fin_in AS (SELECT ${nonPer.join(', ')})`,
@@ -446,7 +446,7 @@ function interestAndOdd(name, stage) {
       // basis 3, adv-fn-oddfprice-long-first's 365 / 4.)
       stage(`${D.sum('odd', `q: CASE WHEN q.a>=issue THEN 1 ELSE ${span('greatest(issue,q.a)', 'q.b')}/${normal('q.a', 'q.b')} END`)} AS dc,
         ${D.sum('odd', `q: ${span('greatest(issue,q.a)', 'least(dt,q.b)')}/${normal('q.a', 'q.b')}`)} AS acc,
-        ${D.filter('odd', 'q: q.a<=dt AND dt<q.b')}[1] AS sq, ${D.len(D.filter('odd', 'q: q.a>dt'))} AS nq`);
+        ${D.idx ? D.idx(D.filter('odd', 'q: q.a<=dt AND dt<q.b'), 1) : `${D.filter('odd', 'q: q.a<=dt AND dt<q.b')}[1]`} AS sq, ${D.len(D.filter('odd', 'q: q.a>dt'))} AS nq`);
       stage(`nq+${span('dt', 'sq.b')}/${normal('sq.a', 'sq.b')} AS lead`);
       const price = z => `(redeem/pow(1+${z}/freq,m+lead)+cp*dc/pow(1+${z}/freq,lead)
         +${sum(sequence('m+1', '1'), `cp/pow(1+${z}/freq,k+lead)`)}-cp*acc)`;

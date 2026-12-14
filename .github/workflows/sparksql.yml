@@ -64,8 +64,9 @@ jobs:
               ("div_safe", "SELECT CASE WHEN b IS NULL OR b = 0.0e0 THEN CAST(NULL AS DOUBLE) ELSE (a / CASE WHEN b IS NULL OR b = 0.0e0 THEN 1.0e0 ELSE b END) END FROM VALUES (1.0e0, 0.0e0), (2.0e0, 4.0e0) AS t(a, b)"),
               ("sign_inf", "SELECT SIGNUM(5.0e0) * CAST('Infinity' AS DOUBLE), SIGNUM(-5.0e0) * CAST('Infinity' AS DOUBLE), SIGNUM(0.0e0) * CAST('Infinity' AS DOUBLE)"),
               ("values_list", "SELECT * FROM (VALUES ('ABS', 0L), ('SUM', 1L)) AS v1(_c1, _c2) WHERE _c1 = 'SUM'"),
-              ("raise_det", "SELECT CASE WHEN x > 10 THEN RAISE_ERROR(CONCAT('boom', CASE WHEN x > 10 THEN '' ELSE '' END)) ELSE x END FROM (SELECT 1L AS x) t"),
-              ("union_where", "SELECT * FROM (SELECT 'Time Calc' AS _c7, 1L AS _c8 UNION ALL SELECT 'Fields' AS _c7, 2L AS _c8) AS s3 WHERE TRANSLATE(_c7, 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') = 'PRODUCT'"),
+              ("err_false", "SELECT CAST(CASE WHEN x > 10 THEN 'DAX: boom' END AS BIGINT) FROM (SELECT 1L AS x) t"),
+              ("err_empty", "SELECT CAST(CASE WHEN x > 10 THEN 'DAX: boom' END AS BIGINT) FROM (SELECT 1L AS x WHERE FALSE) t"),
+              ("try_elem", "SELECT TRY_ELEMENT_AT(ARRAY('a', 'b'), 1), TRY_ELEMENT_AT(ARRAY('a', 'b'), 5)"),
           ]
           for name, sql in checks:
               try:

@@ -242,7 +242,20 @@ kbd { font: 11px var(--mono); border: 1px solid var(--line-2); border-bottom-wid
 /* how it compiles */
 #how.view.on { gap: 12px; padding: 16px 0 10px; height: calc(100vh - var(--top, 64px) - 8px); min-height: 560px; grid-template-rows: auto auto 1fr; }
 #play.view.on { gap: 10px; padding: 12px 0 12px; }
-#play .qgrid { height: calc(100vh - var(--top, 64px) - 182px); min-height: 420px; }
+#play .qgrid { height: calc(100vh - var(--top, 64px) - 88px); min-height: 460px; }
+.inhead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.inhead select { flex: 1 1 180px; min-width: 0; }
+.pane-lbl { font: 700 11px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.pg-lang { padding: 2px; }
+.pg-lang button { font-size: 12.5px; padding: 4px 12px; }
+.pg-lang button:disabled { opacity: .4; cursor: not-allowed; }
+.mstrip { padding: 7px 12px; margin: 0; }
+.mstrip > summary { font-size: 13px; }
+.mstrip-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; font-size: 12.5px; }
+.mstrip-card { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--sunken); }
+.mstrip-card h4 { margin: 0 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.mstrip-card ul { margin: 0; padding-left: 16px; display: grid; gap: 3px; color: var(--ink-2); }
+.toplinks a[aria-current="page"] { color: var(--ink); font-weight: 650; border-bottom: 2px solid var(--k-dax); padding-bottom: 2px; }
 .bq-acts { display: inline-flex; gap: 5px; margin-left: 8px; }
 .bq-acts button { font-size: 11px; padding: 2px 7px; }
 .hero-strip { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1.15fr); gap: 8px; align-items: stretch; }
@@ -450,14 +463,12 @@ svg.pgx.grab { cursor: grabbing; }
 <div class="top"><div class="wrap">
   <div class="tophead">
     <a class="brand" href="#play"><span class="logo" aria-hidden="true"></span>dax-sql</a>
-    <span class="tagline">a compiler for semantic models</span>
-    <nav id="nav">
-      <span class="ind" aria-hidden="true"></span>
+    <span class="tagline">DAX &amp; semantic SQL &rarr; plain SQL</span>
+    <div class="toplinks">
       <a href="#play">Playground</a>
+      <a href="#model">Model</a>
       <a href="#how">How it compiles</a>
       <a href="#engines">Engines</a>
-    </nav>
-    <div class="toplinks">
       <a href="#problem">Why</a>
       <a href="#bugs">Bugs</a>
       <a href="#limitations">Limitations</a>
@@ -539,36 +550,50 @@ svg.pgx.grab { cursor: grabbing; }
   </div>
 </section>
 
-<!-- ============================== 2. playground (default landing view) -->
+<!-- ============================== 2. playground (default landing view: DAX / Semantic SQL + Live Data + SQL Output) -->
 <section id="play" class="view">
-  <div class="hero-strip" aria-label="What dax-sql does">
-    <a class="hero-step" href="#play" id="hero-model">
-      <span class="hk"><span>1 · Semantic Model</span><span>Inspect model ↗</span></span>
-      <b>Contoso V2 · TMSL / Apache Ossie</b>
-      <small>6 tables · 5 relationships · 18 measures defined once</small>
-    </a>
-    <div class="hero-op" aria-hidden="true">+</div>
-    <a class="hero-step" href="#play" id="hero-query">
-      <span class="hk"><span>2 · Query (no joins)</span><span>Live editor ↓</span></span>
-      <b>DAX or Ossie SQL</b>
-      <small>Ask by measure &amp; column names — joins &amp; filter context are inferred</small>
-    </a>
-    <div class="hero-op" aria-hidden="true">&rarr;</div>
-    <a class="hero-step out" href="#engines" id="hero-out">
-      <span class="hk"><span>3 · One plain SQL SELECT</span><span id="hero-badge">4 engines ↗</span></span>
-      <b>DuckDB · Polars · DataFusion · Fabric T-SQL</b>
-      <small>Compiled through Substrait IR · zero dependencies · Power BI exact</small>
-    </a>
-  </div>
-  <div class="playbar">
-    <div class="subtabs" id="pg-tabs" role="tablist">
-      <button type="button" role="tab" data-k="query">Live query</button>
-      <button type="button" role="tab" data-k="model">Semantic model</button>
-    </div>
-    <span class="sub">SQL over Contoso V2 (<code>SELECT Color, AGG("Sales Amount") FROM contoso GROUP BY ALL</code>), or DAX — compiled live to 4 SQL dialects &amp; answered in DuckDB-WASM.</span>
-  </div>
+  <details class="card sm-box mstrip" id="pg-mstrip">
+    <summary>
+      <span>Semantic Model: <b>Contoso V2</b> <span class="sub" id="pg-mstrip-meta">— 6 tables · 5 joins · 18 measures · live in DuckDB-WASM</span></span>
+      <span class="sub">Inspect model &amp; measures ▾ · <a href="#model" onclick="event.stopPropagation()">Full diagram &rarr;</a></span>
+    </summary>
+    <div id="pg-mstrip-body" class="mstrip-grid"></div>
+  </details>
 
-  <div class="card" data-pane="model">
+  <div class="qgrid">
+    <div class="qleft">
+      <div class="inhead">
+        <span class="pane-lbl">Input</span>
+        <div class="subtabs pg-lang" id="pg-lang" role="tablist" aria-label="Input query language">
+          <button type="button" role="tab" data-lang="dax" aria-selected="true">DAX</button>
+          <button type="button" role="tab" data-lang="sql" aria-selected="false">Semantic SQL</button>
+        </div>
+        <select id="pg-ex" aria-label="Examples"></select>
+      </div>
+      <textarea id="pg-in" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Query"></textarea>
+      <div id="pg-err"></div>
+      <div class="qans"><h4>Data <small class="sub">(live in DuckDB-WASM · Contoso V2 100k)</small></h4><div id="pg-rows"></div><div id="pg-cols"></div></div>
+    </div>
+    <div class="qright">
+      <div class="sqlhead">
+        <span class="pane-lbl">SQL Output</span>
+        <div class="subtabs pg-dialects" id="pg-dialect" role="tablist" aria-label="Target SQL dialect">
+          <button type="button" role="tab" data-d="duckdb" aria-selected="true">DuckDB</button>
+          <button type="button" role="tab" data-d="polars" aria-selected="false">Polars</button>
+          <button type="button" role="tab" data-d="datafusion" aria-selected="false">DataFusion</button>
+          <button type="button" role="tab" data-d="tsql" aria-selected="false">T-SQL</button>
+        </div>
+        <span class="meta" id="pg-meta"></span>
+        <button class="btn" type="button" id="pg-copy">Copy SQL</button>
+      </div>
+      <div id="pg-sql"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 2b. semantic model viewer -->
+<section id="model" class="view">
+  <div class="card">
     <div class="sm-head">
       <div class="subtabs" id="pg-mviews" role="tablist">
         <button type="button" role="tab" data-mv="diagram" aria-selected="true">Diagram</button>
@@ -581,35 +606,11 @@ svg.pgx.grab { cursor: grabbing; }
     </div>
     <div id="pg-mv-diagram">
       <div class="mgwrap"><div class="mg" id="pg-graph"></div></div>
-      <div class="sm-inspector" id="pg-minsp"><div><small class="sub">Click any measure or column in the diagram to inspect its definition and insert it into Live query.</small></div></div>
+      <div class="sm-inspector" id="pg-minsp"><div><small class="sub">Click any measure or column in the diagram to inspect its definition and insert it into Playground.</small></div></div>
     </div>
     <div id="pg-mv-details" class="sm-grid" hidden></div>
     <div id="pg-mv-ossie" class="sm-code" hidden></div>
     <div id="pg-mv-tmsl" class="sm-code" hidden></div>
-  </div>
-
-  <div class="qgrid" data-pane="query">
-    <div class="qleft">
-      <select id="pg-ex" aria-label="Examples"></select>
-      <textarea id="pg-in" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Query"></textarea>
-      <div id="pg-err"></div>
-      <div id="pg-dax"></div>
-      <div class="qans"><h4>The answer <small class="sub">(live in DuckDB-WASM)</small></h4><div id="pg-rows"></div><div id="pg-cols"></div></div>
-    </div>
-    <div class="qright">
-      <div class="sqlhead">
-        <div class="subtabs" id="pg-out" role="tablist"><button type="button" role="tab" data-k="sql">SQL</button><button type="button" role="tab" data-k="substrait">Substrait</button></div>
-        <div class="subtabs pg-dialects" id="pg-dialect" role="tablist" aria-label="Target SQL dialect">
-          <button type="button" role="tab" data-d="duckdb" aria-selected="true">DuckDB</button>
-          <button type="button" role="tab" data-d="polars" aria-selected="false">Polars</button>
-          <button type="button" role="tab" data-d="datafusion" aria-selected="false">DataFusion</button>
-          <button type="button" role="tab" data-d="tsql" aria-selected="false">T-SQL</button>
-        </div>
-        <span class="meta" id="pg-meta"></span>
-        <button class="btn" type="button" id="pg-copy">Copy SQL</button>
-      </div>
-      <div id="pg-sql"></div>
-    </div>
   </div>
 </section>
 

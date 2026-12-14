@@ -3,7 +3,6 @@
 import { createCompiler } from './src/index.js';
 import { tmslToModel } from './formats/tmsl.js';
 import { tmslToOssie } from './formats/ossie.js';
-import { sqlToWide } from './formats/ossie-wide.js';
 import { bim, setup } from './contoso-v2.js';
 import * as ex from './examples.js';
 import { formatSql, highlightDax, arrowRows, cell } from './code.js';
@@ -99,39 +98,21 @@ themeBtn.addEventListener('click', () => {
 });
 
 const views = $$('section.view');
-const navLinks = $$('#nav a');
-const ind = $('#nav .ind');
-function moveInd() {
-  const a = navLinks.find(l => l.getAttribute('aria-current') === 'page');
-  if (!a) { ind.classList.add('off'); return; }
-  ind.classList.remove('off');
-  ind.style.width = `${a.offsetWidth}px`;
-  ind.style.transform = `translateX(${a.offsetLeft - 4}px)`;
-}
+let drawModelLines = () => {};
 function show() {
   let id = (location.hash || '#play').slice(1);
   if (id === 'limits') id = 'limitations';
   const view = views.find(v => v.id === id) ?? views.find(v => v.id === 'play');
   for (const v of views) v.classList.toggle('on', v === view);
-  for (const a of [...navLinks, ...$$('.toplinks a[href^="#"]')]) {
+  for (const a of $$('.toplinks a[href^="#"]')) {
     if (a.getAttribute('href') === `#${view.id}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
-  moveInd();
   if (view.id === 'play') { loadEngine(); pgUpdate(); }
+  if (view.id === 'model') { loadEngine(); requestAnimationFrame(() => drawModelLines()); }
   if (view.id === 'engines') loadEngines();
   if (view.id === 'bugs') loadBugs();
   if (view.id === 'how') showHow();
 }
-
-$('#hero-model')?.addEventListener('click', e => { e.preventDefault(); pgTab('model'); });
-$('#hero-query')?.addEventListener('click', e => { e.preventDefault(); pgTab('query'); pgIn.focus(); });
-
-// Populate live conformance badge in the hero strip without blocking initial render.
-fetch('results.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => {
-  const dk = j?.engines?.find(e => e.engine === 'DuckDB');
-  const el = $('#hero-badge');
-  if (dk && el) el.textContent = `${dk.match.toLocaleString('en-US')}/${(dk.queries ?? dk.match + dk.notMatch).toLocaleString('en-US')} match ↗`;
-}).catch(() => {});
 
 // Collapsible Contoso V2 semantic model card inside Engines -> Contoso 10M tab (uses the same model).
 let benchModelLoaded = false;
@@ -180,7 +161,7 @@ let how = null;
 function showHow() {
   how ??= import('./pipeline.js');
   how.then(m => m.showHow({ compiler, esc, formatSql, sqlBlock, daxBlock, jsonBlock, errBlock, examples: ex.playground,
-    toPlayground: q => { pgIn.value = q; pgTab('query'); location.hash = '#play'; } }))
+    toPlayground: q => { pgIn.value = q; syncLangTab(q); location.hash = '#play'; } }))
     .catch(e => { $('#how-body').innerHTML = errBlock({ code: 'ERROR', message: String(e.message ?? e) }); });
 }
 
@@ -304,9 +285,8 @@ function benchDetail(i) {
     const dax = qs.find(x => x.id === id)?.dax ?? benchDax[id];
     if (!dax) return;
     pgIn.value = dax;
+    syncLangTab(dax);
     pgSetDialect(engDialect);
-    pgOut('sql');
-    pgTab('query');
     location.hash = '#play';
   };
 }
@@ -360,7 +340,6 @@ function engDetail(i) {
   $('.eng-tabs', detail).addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) showGroup(+b.dataset.g); });
 }
 addEventListener('hashchange', () => { show(); scrollTo({ top: 0 }); });
-addEventListener('resize', moveInd);
 // The views fill the window under the header, whatever its height (one row, or wrapped).
 const setTop = () => document.documentElement.style.setProperty('--top', `${$('.top').offsetHeight}px`);
 setTop();
@@ -570,67 +549,68 @@ function rowsBox(el, getSql, { dialect = () => 'duckdb', auto = false } = {}) {
 }
 
 // ---------------------------------------------------------------- 2. the playground
-// The query, the SQL the compiler emits (DuckDB's, with its rewrites, as it ships), and DuckDB's answer.
+// Clean 3-surface live playground: Input [DAX | Semantic SQL], Live Data (DuckDB-WASM), and Output SQL [DuckDB | Polars | DataFusion | T-SQL].
 const pgIn = $('#pg-in'), pgEx = $('#pg-ex');
-const pg = { compiled: null };
+const pg = { compiled: null, lang: 'dax', dialect: 'duckdb' };
+let ossieDoc = null;
+const isSqlText = t => /^\s*(?:--[^\n]*\n\s*)*(SELECT|WITH)\b/i.test(t);
+const exHasSql = k => isSqlText(ex.playground[k]?.[1] ?? '');
+const exQuery = (k, lang) => {
+  const item = ex.playground[k];
+  if (!item) return '';
+  if (lang === 'sql') return isSqlText(item[1]) ? item[1] : null;
+  if (item[2]) return item[2];
+  if (!isSqlText(item[1])) return item[1];
+  try { return compiler().sqlToDax(item[1]).dax; } catch { return item[1]; }
+};
+const syncLangTab = text => {
+  pg.lang = isSqlText(text) ? 'sql' : 'dax';
+  for (const b of $$('#pg-lang button')) b.setAttribute('aria-selected', String(b.dataset.lang === pg.lang));
+  const sqlBtn = $('#pg-lang button[data-lang="sql"]');
+  const idx = Number(pgEx.value);
+  if (sqlBtn) {
+    const matchesEx = pgIn.value.trim() === (exQuery(idx, 'dax') ?? '').trim() || pgIn.value.trim() === (exQuery(idx, 'sql') ?? '').trim();
+    sqlBtn.title = matchesEx && !exHasSql(idx) ? 'DAX-only pattern — click to open Sales by year in Semantic SQL' : 'Join-free SQL over the semantic model (FROM contoso)';
+  }
+};
+
 pgEx.innerHTML = ex.playground.map(([name], k) => `<option value="${k}">${esc(name)}</option>`).join('');
 let saved = null;
-try { saved = localStorage.getItem('pg-v2'); } catch { /* none */ }
+try { saved = localStorage.getItem('pg-v3'); } catch { /* none */ }
 if (saved && compile(saved, { dialect: 'duckdb' }).error) saved = null;
-pgIn.value = saved ?? ex.playground[0][1];
+pgIn.value = saved ?? exQuery(0, 'dax');
+syncLangTab(pgIn.value);
 const pgRows = rowsBox($('#pg-rows'), () => pg.duckCompiled?.sql, { auto: true });
-// Two tabs: the model, and the live query.
-function pgTab(k) {
-  for (const b of $$('#pg-tabs button')) b.setAttribute('aria-selected', String(b.dataset.k === k));
-  for (const p of $$('#play [data-pane]')) p.classList.toggle('on', p.dataset.pane === k);
-  try { localStorage.setItem('pgTab-v2', k); } catch { /* none */ }
+
+// Inline collapsible Semantic Model summary strip right above the Playground.
+{
+  const tables = bim.model.tables, rels = bim.model.relationships ?? [];
+  const ms = tables.flatMap(t => t.measures ?? []);
+  $('#pg-mstrip-body').innerHTML = `
+    <div class="mstrip-card"><h4>Tables (${tables.length})</h4><ul>${tables.map(t => `<li><b>${esc(t.name)}</b> <span class="sub">(${(t.columns ?? []).length} cols)</span></li>`).join('')}</ul></div>
+    <div class="mstrip-card"><h4>Relationships (${rels.length})</h4><ul>${rels.map(r => `<li><code>${esc(r.fromTable)}[${esc(r.fromColumn)}]</code> &rarr; <code>${esc(r.toTable)}[${esc(r.toColumn)}]</code>${r.isActive === false ? ' <span class="sm-pill off">inactive</span>' : ''}</li>`).join('')}</ul></div>
+    <div class="mstrip-card"><h4>Measures (${ms.length})</h4><ul>${ms.slice(0, 7).map(m => `<li><code>[${esc(m.name)}]</code> = <code>${esc(String(m.expression).slice(0, 52))}${String(m.expression).length > 52 ? '…' : ''}</code></li>`).join('')}<li><a href="#model">All ${ms.length} measures &amp; diagram &rarr;</a></li></ul></div>`;
 }
-$('#pg-tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pgTab(b.dataset.k); });
-let pgTab0 = 'query';
-try { pgTab0 = localStorage.getItem('pgTab-v2') ?? 'query'; } catch { /* none */ }
-pgTab(pgTab0);
-// What the SQL stands for, beside it: its DAX, or the query of Apache Ossie's Wide Table Query
-// Interface (Layer 3, JSON) over the model read as Ossie, or why it has none.
-let ossieDoc = null;
-pg.sf = 'dax';
-try { pg.sf = localStorage.getItem('pgSf') ?? 'dax'; } catch { /* none */ }
-function pgStandFor() {
-  const el = $('#pg-dax'), s = pg.standFor;
-  if (!s) { el.innerHTML = ''; return; }
-  const tab = (k, label) => `<button type="button" role="tab" data-sf="${k}" aria-selected="${pg.sf === k}">${label}</button>`;
-  const body = pg.sf === 'wide'
-    ? (s.wide.query ? jsonBlock(JSON.stringify(s.wide.query, null, 2)) : `<p class="sfnote">No Layer 3 form: ${esc(s.wide.why)}</p>`)
-    : daxBlock(s.dax);
-  el.innerHTML = `<div class="sfhead"><h4>This SQL stands for</h4><div class="subtabs" id="pg-sf" role="tablist">${tab('dax', 'DAX')}${tab('wide', 'Ossie JSON')}</div></div>${body}`;
-}
-$('#pg-dax').addEventListener('click', e => {
-  const b = e.target.closest('button[data-sf]');
-  if (!b) return;
-  pg.sf = b.dataset.sf;
-  try { localStorage.setItem('pgSf', pg.sf); } catch { /* none */ }
-  pgStandFor();
-});
-pg.dialect = 'duckdb';
+
 try { pg.dialect = localStorage.getItem('pgDialect') ?? 'duckdb'; } catch { /* none */ }
+const JSON_TOKEN = /(&quot;(?:[^&]|&(?!quot;))*?&quot;)(\s*:)?|\b(-?\d+(?:\.\d+)?)\b/g;
+const jsonBlock = json => codeBlock(esc(json).replace(JSON_TOKEN, (m, str, colon, num) =>
+  num !== undefined ? `<span class="num">${num}</span>` : colon ? `<span class="id">${str}</span>${colon}` : `<span class="str">${str}</span>`), 'sql');
+
+function pgOutput() {
+  if (!pg.compiled) return;
+  $('#pg-copy').textContent = 'Copy SQL';
+  const text = pg.compiled.sql;
+  const lines = stats(text).lines;
+  $('#pg-meta').textContent = `${plural(lines, 'line')} · ${plural(text.length, 'character')}`;
+  $('#pg-sql').innerHTML = sqlBlock(text);
+}
 function pgUpdate() {
   const text = pgIn.value;
-  try { localStorage.setItem('pg-v2', text); } catch { /* none */ }
+  syncLangTab(text);
+  try { localStorage.setItem('pg-v3', text); } catch { /* none */ }
   pg.duckCompiled = compile(text, { dialect: 'duckdb' });
   pg.compiled = pg.dialect === 'duckdb' ? pg.duckCompiled : compile(text, { dialect: pg.dialect });
-  const isSql = /^\s*(?:--[^\n]*\n\s*)*(SELECT|WITH)\b/i.test(text);
-  pg.standFor = null;
-  if (isSql) {
-    let dax = null;
-    try { ({ dax } = compiler().sqlToDax(text)); } catch { /* the SQL's own error shows */ }
-    if (dax) {
-      ossieDoc ??= tmslToOssie(bim, 'contoso');
-      pg.standFor = { dax, wide: sqlToWide(ossieDoc, text) };
-    }
-  }
-  pgStandFor();
-  pg.dax = isSql ? null : text;
-  if (isSql) { try { pg.dax = compiler().sqlToDax(text).dax; } catch { /* the SQL's own error shows */ } }
-  pg.substrait = undefined;
   if (pg.compiled.error) {
     $('#pg-err').innerHTML = errBlock(pg.compiled.error);
     $('#pg-sql').innerHTML = ''; $('#pg-meta').textContent = ''; $('#pg-cols').innerHTML = '';
@@ -643,57 +623,51 @@ function pgUpdate() {
   }
   pgRows();
 }
-// The right pane: the SQL for the selected target dialect, or the engine-neutral Substrait IR plan.
-function pgSubstrait() {
-  if (pg.substrait === undefined) {
-    try { pg.substrait = { json: JSON.stringify(compiler().substrait(pg.dax, { correlated: true }).plan, null, 2) }; }
-    catch (e) { pg.substrait = { error: { code: e.code ?? 'ERROR', message: e.message } }; }
-  }
-  return pg.substrait;
-}
-const JSON_TOKEN = /(&quot;(?:[^&]|&(?!quot;))*?&quot;)(\s*:)?|\b(-?\d+(?:\.\d+)?)\b/g;
-const jsonBlock = json => codeBlock(esc(json).replace(JSON_TOKEN, (m, str, colon, num) =>
-  num !== undefined ? `<span class="num">${num}</span>` : colon ? `<span class="id">${str}</span>${colon}` : `<span class="str">${str}</span>`), 'sql');
-function pgOutput() {
-  if (!pg.compiled) return;
-  const sub = pg.out === 'substrait';
-  $('#pg-dialect').hidden = sub;
-  $('#pg-copy').textContent = sub ? 'Copy plan' : 'Copy SQL';
-  const text = sub ? pgSubstrait().json : pg.compiled.sql;
-  if (!text) { $('#pg-meta').textContent = ''; $('#pg-sql').innerHTML = errBlock(pgSubstrait().error); return; }
-  const lines = sub ? text.split('\n').length : stats(text).lines;
-  $('#pg-meta').textContent = `${plural(lines, 'line')} · ${plural(text.length, 'character')}`;
-  $('#pg-sql').innerHTML = sub ? jsonBlock(text) : sqlBlock(text);
-}
-function pgOut(k) {
-  pg.out = k === 'substrait' ? 'substrait' : 'sql';
-  for (const b of $$('#pg-out button')) b.setAttribute('aria-selected', String(b.dataset.k === pg.out));
-  try { localStorage.setItem('pgOut-v2', pg.out); } catch { /* none */ }
-  pgOutput();
-}
 function pgSetDialect(d) {
   pg.dialect = ['duckdb', 'polars', 'datafusion', 'tsql'].includes(d) ? d : 'duckdb';
   for (const b of $$('#pg-dialect button')) b.setAttribute('aria-selected', String(b.dataset.d === pg.dialect));
   try { localStorage.setItem('pgDialect', pg.dialect); } catch { /* none */ }
   pgUpdate();
 }
-$('#pg-out').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pgOut(b.dataset.k); });
+function pgSetLang(lang) {
+  const idx = Number(pgEx.value);
+  if (lang === 'dax') {
+    if (isSqlText(pgIn.value)) {
+      const sqlMatch = exQuery(idx, 'sql');
+      if (sqlMatch && pgIn.value.trim() === sqlMatch.trim()) {
+        pgIn.value = exQuery(idx, 'dax');
+      } else {
+        try { pgIn.value = compiler().sqlToDax(pgIn.value).dax; }
+        catch { pgIn.value = exQuery(idx, 'dax'); }
+      }
+    }
+  } else {
+    if (!isSqlText(pgIn.value)) {
+      const sqlText = exQuery(idx, 'sql');
+      if (sqlText) pgIn.value = sqlText;
+      else { pgEx.value = '0'; pgIn.value = exQuery(0, 'sql'); }
+    }
+  }
+  pgUpdate();
+}
+$('#pg-lang').addEventListener('click', e => { const b = e.target.closest('button[data-lang]'); if (b) pgSetLang(b.dataset.lang); });
 $('#pg-dialect').addEventListener('click', e => { const b = e.target.closest('button[data-d]'); if (b) pgSetDialect(b.dataset.d); });
-try { pg.out = localStorage.getItem('pgOut-v2') ?? 'sql'; } catch { pg.out = 'sql'; }
 for (const b of $$('#pg-dialect button')) b.setAttribute('aria-selected', String(b.dataset.d === pg.dialect));
-pgOut(pg.out);
 let pgTimer;
 pgIn.addEventListener('input', () => { clearTimeout(pgTimer); pgTimer = setTimeout(pgUpdate, 250); });
 pgIn.addEventListener('keydown', e => {
   if (e.key === 'Tab') { e.preventDefault(); insert('  '); }
   if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); clearTimeout(pgTimer); pgUpdate(); }
 });
-pgEx.addEventListener('change', () => { pgIn.value = ex.playground[Number(pgEx.value)][1]; pgUpdate(); });
+pgEx.addEventListener('change', () => {
+  const idx = Number(pgEx.value);
+  const next = exQuery(idx, pg.lang) ?? exQuery(idx, 'dax');
+  pgIn.value = next;
+  pgUpdate();
+});
 $('#pg-copy').onclick = async () => {
   if (!pg.compiled) return;
-  const text = pg.out === 'substrait' ? pgSubstrait().json : pg.compiled.sql;
-  if (!text) return;
-  try { await navigator.clipboard.writeText(text); $('#pg-copy').textContent = 'Copied'; setTimeout(pgOutput, 1200); } catch { /* no clipboard */ }
+  try { await navigator.clipboard.writeText(pg.compiled.sql); $('#pg-copy').textContent = 'Copied'; setTimeout(pgOutput, 1200); } catch { /* no clipboard */ }
 };
 function insert(text) {
   const { selectionStart: a, selectionEnd: b, value } = pgIn;
@@ -739,7 +713,7 @@ function insert(text) {
   detailsEl.innerHTML = renderModelDetails(bim, { onInsert: true });
   detailsEl.addEventListener('click', e => {
     const b = e.target.closest('.ins-go');
-    if (b) { pgTab('query'); insert(b.dataset.t); }
+    if (b) { location.hash = '#play'; insert(b.dataset.t); }
   });
   let mvMode = 'diagram', pgOssieYaml = null, pgTmslJson = null;
   const mCopy = $('#pg-mcopy');
@@ -788,9 +762,9 @@ function insert(text) {
       const extra = col.expression ? ` = ${Array.isArray(col.expression) ? col.expression.join(' ') : col.expression}` : '';
       insp.innerHTML = `<div><div><b>${esc(key)}</b> <span class="sm-pill">${esc(col.dataType ?? 'column')}${col.type === 'calculated' ? ' · calculated' : ''}</span></div>${extra ? `<code>${highlightDax(extra)}</code>` : `<small class="sub">Column on ${esc(col.table)}</small>`}</div><button type="button" class="btn run" id="pg-minsp-go">Insert into query →</button>`;
     }
-    $('#pg-minsp-go', insp)?.addEventListener('click', () => { pgTab('query'); insert(key); });
+    $('#pg-minsp-go', insp)?.addEventListener('click', () => { location.hash = '#play'; insert(key); });
   });
-  graph.addEventListener('dblclick', e => { const b = e.target.closest('.ins'); if (b) { pgTab('query'); insert(b.dataset.t); } });
+  graph.addEventListener('dblclick', e => { const b = e.target.closest('.ins'); if (b) { location.hash = '#play'; insert(b.dataset.t); } });
 
   // The relationships: a line from card to card, clipped at their borders; 1 and * at its ends.
   const svg = $('svg', graph);
@@ -829,6 +803,7 @@ function insert(text) {
       }
     }
   }
+  drawModelLines = draw;
   new ResizeObserver(draw).observe(graph);
 
   // Each table's rows, once DuckDB is there.

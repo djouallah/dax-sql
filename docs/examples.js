@@ -76,59 +76,147 @@ export const problem = [
   },
 ];
 
-// The playground's examples over Contoso V2: SQL over the model (a measure is AGG(name); the
-// model knows the joins), each shown beside as DAX and Apache Ossie Layer 3 JSON, plus real
-// SQLBI DAX Patterns queries.
+// The playground's examples over Contoso V2: each entry is [name, semanticSqlOrDax, dax?].
+// Keeping semantic SQL in slot [1] preserves Ossie Layer 3 + pipeline.js tour compatibility while
+// giving the Playground's [DAX | Semantic SQL] input tabs clean, idiomatic queries in both languages.
 export const playground = [
-  ['Sales by year', `SELECT "Date".Year, AGG("Sales Amount") AS sales, AGG(Margin) AS margin, AGG(Orders) AS orders
+  ['Sales by year',
+`SELECT "Date".Year, AGG("Sales Amount") AS sales, AGG(Margin) AS margin, AGG(Orders) AS orders
 FROM contoso
 GROUP BY ALL
-ORDER BY Year`],
-  ['Measures that change the filter', `SELECT "Date".Year, "Date".MonthNumber,
+ORDER BY Year`,
+`EVALUATE
+SUMMARIZECOLUMNS(
+    'Date'[Year],
+    "Sales",  [Sales Amount],
+    "Margin", [Margin],
+    "Orders", [Orders]
+)
+ORDER BY 'Date'[Year]`],
+  ['Measures that change the filter',
+`SELECT "Date".Year, "Date".MonthNumber,
   AGG("Sales Amount") AS sales,
   AGG("Sales YTD") AS ytd,
   AGG("Sales PY") AS py,
   AGG("Sales YoY %") AS yoy_pct
 FROM contoso
 GROUP BY ALL
-ORDER BY Year, MonthNumber`],
-  ['Filters', `SELECT Product.CategoryName, Product.Color, AGG("Sales Amount") AS sales, AGG(Orders) AS orders
+ORDER BY Year, MonthNumber`,
+`EVALUATE
+SUMMARIZECOLUMNS(
+    'Date'[Year],
+    'Date'[MonthNumber],
+    "Sales", [Sales Amount],
+    "YTD",   [Sales YTD],
+    "PY",    [Sales PY],
+    "YoY %", [Sales YoY %]
+)
+ORDER BY 'Date'[Year], 'Date'[MonthNumber]`],
+  ['Filters',
+`SELECT Product.CategoryName, Product.Color, AGG("Sales Amount") AS sales, AGG(Orders) AS orders
 FROM contoso
 WHERE Customer.Continent IN ('Europe', 'North America')
-GROUP BY ALL`],
-  ['Inactive relationship (Ordered vs Delivered)', `SELECT "Date".Year, "Date".MonthNumber,
+GROUP BY ALL`,
+`EVALUATE
+SUMMARIZECOLUMNS(
+    'Product'[CategoryName],
+    'Product'[Color],
+    FILTER(VALUES('Customer'[Continent]), 'Customer'[Continent] IN { "Europe", "North America" }),
+    "Sales",  [Sales Amount],
+    "Orders", [Orders]
+)
+ORDER BY 'Product'[CategoryName], 'Product'[Color]`],
+  ['Inactive relationship (Ordered vs Delivered)',
+`SELECT "Date".Year, "Date".MonthNumber,
   AGG("Sales Amount") AS ordered,
   AGG("Sales Delivered") AS delivered
 FROM contoso
 GROUP BY ALL
-ORDER BY Year, MonthNumber`],
-  ['Events in progress (Open Orders)', `SELECT "Date".Year, "Date".MonthNumber,
+ORDER BY Year, MonthNumber`,
+`EVALUATE
+SUMMARIZECOLUMNS(
+    'Date'[Year],
+    'Date'[MonthNumber],
+    "Ordered",   [Sales Amount],
+    "Delivered", [Sales Delivered]
+)
+ORDER BY 'Date'[Year], 'Date'[MonthNumber]`],
+  ['Events in progress (Open Orders)',
+`SELECT "Date".Year, "Date".MonthNumber,
   AGG(Orders) AS placed,
   AGG("Open Orders") AS open_orders
 FROM contoso
 GROUP BY ALL
-ORDER BY Year, MonthNumber`],
-  ['New vs returning customers', `SELECT "Date".Year,
+ORDER BY Year, MonthNumber`,
+`EVALUATE
+SUMMARIZECOLUMNS(
+    'Date'[Year],
+    'Date'[MonthNumber],
+    "Placed",      [Orders],
+    "Open Orders", [Open Orders]
+)
+ORDER BY 'Date'[Year], 'Date'[MonthNumber]`],
+  ['New vs returning customers',
+`SELECT "Date".Year,
   AGG("Active Customers") AS active,
   AGG("New Customers") AS new_cust,
   AGG("Returning Customers") AS returning_cust
 FROM contoso
-GROUP BY ALL`],
-  ['Top products', `SELECT Product.ProductName, AGG("Sales Amount") AS sales, AGG("Margin %") AS margin_pct
+GROUP BY ALL`,
+`EVALUATE
+SUMMARIZECOLUMNS(
+    'Date'[Year],
+    "Active",    [Active Customers],
+    "New",       [New Customers],
+    "Returning", [Returning Customers]
+)
+ORDER BY 'Date'[Year]`],
+  ['Top products',
+`SELECT Product.ProductName, AGG("Sales Amount") AS sales, AGG("Margin %") AS margin_pct
 FROM contoso
 GROUP BY ALL
 ORDER BY sales DESC
-FETCH FIRST 5 ROWS WITH TIES`],
-  ['Subtotals (ROLLUP)', `SELECT Product.CategoryName, Product.Color, AGG("Sales Amount") AS sales,
+FETCH FIRST 5 ROWS WITH TIES`,
+`EVALUATE
+TOPN(
+    5,
+    SUMMARIZECOLUMNS(
+        'Product'[ProductName],
+        "Sales",    [Sales Amount],
+        "Margin %", [Margin %]
+    ),
+    [Sales], DESC
+)
+ORDER BY [Sales] DESC`],
+  ['Subtotals (ROLLUP)',
+`SELECT Product.CategoryName, Product.Color, AGG("Sales Amount") AS sales,
   GROUPING(Product.Color) AS is_total
 FROM contoso
 GROUP BY Product.CategoryName, ROLLUP(Product.Color)
-ORDER BY CategoryName, is_total, Color`],
-  ['Groups that pass a test (HAVING)', `SELECT Customer.CountryFull, AGG(Orders) AS orders, AGG("Sales Amount") AS sales
+ORDER BY CategoryName, is_total, Color`,
+`EVALUATE
+SUMMARIZECOLUMNS(
+    'Product'[CategoryName],
+    ROLLUPADDISSUBTOTAL('Product'[Color], "IsTotalColor"),
+    "Sales", [Sales Amount]
+)
+ORDER BY 'Product'[CategoryName], [IsTotalColor], 'Product'[Color]`],
+  ['Groups that pass a test (HAVING)',
+`SELECT Customer.CountryFull, AGG(Orders) AS orders, AGG("Sales Amount") AS sales
 FROM contoso
 GROUP BY ALL
 HAVING orders > 1
-ORDER BY sales DESC`],
+ORDER BY sales DESC`,
+`EVALUATE
+FILTER(
+    SUMMARIZECOLUMNS(
+        'Customer'[CountryFull],
+        "Orders", [Orders],
+        "Sales",  [Sales Amount]
+    ),
+    [Orders] > 1
+)
+ORDER BY [Sales] DESC`],
   ['ABC / Pareto cumulative share (DAX)', `EVALUATE
 VAR AllSales = CALCULATE([Sales Amount], REMOVEFILTERS('Product'[CategoryName]))
 RETURN

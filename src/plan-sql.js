@@ -266,6 +266,7 @@ export class PlanSql {
         readsCte: (d.reads?.length ?? 0) > 0,
         scansLarge: info.scansLarge,
         expensiveLeaf: info.expensiveLeaf,
+        heavy: info.heavy,
       }) ? this.d.materialized : '';
     };
     const ctes = this.ctes.map(d => `${d.name} AS ${mat(d)}(${d.sql})`);

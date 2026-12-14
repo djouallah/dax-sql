@@ -32,6 +32,12 @@ export const SERIES_STEPS = 1000000;
 
 export class DataFusionDialect extends ArrowDialect {
   name = 'datafusion';
+  // DataFusion main supports spill-safe WITH x AS MATERIALIZED (...) (MaterializedCteExec);
+  // materialize multi-read CTEs with joins/aggregates so fact scans execute once instead of inline.
+  materialized = 'MATERIALIZED ';
+  materializeCte(d, { totalReads, cteReads, heavy }) {
+    return !d.recursive && (cteReads >= 2 || (totalReads >= 2 && heavy) || totalReads >= 3);
+  }
   // Native FORMAT, general_number, parse_number, and parse_datetime avoid passes/text.js's cascading projection chains.
   nativeFns = new Set(['unicode', 'exact', 'format_number', 'format_date', 'dax_format_number', 'dax_format_date', 'general_number', 'parse_number', 'parse_datetime']);
   // DAX's functions the plan writes from its common operators (functions/statistical.js).

@@ -65,20 +65,51 @@ export const SPARK_DATES = {
   len: l => `CAST(SIZE(${l}) AS BIGINT)`, pair: (a, b) => `NAMED_STRUCT('a', ${a}, 'b', ${b})`, idx: (a, i) => `TRY_ELEMENT_AT(${a}, CAST(${i} AS INT))`,
   flow: (amount, dt) => `CONCAT(COALESCE(CAST(CAST(${amount} AS DOUBLE) AS STRING), ''), '|', COALESCE(CAST(${dt} AS STRING), ''))`,
   flows: f => `TRANSFORM(SPLIT(${f}, ','), f -> NAMED_STRUCT('amount', TRY_CAST(NULLIF(SPLIT_PART(f, '|', 1), '') AS DOUBLE), 'dt', TRY_CAST(NULLIF(SPLIT_PART(f, '|', 2), '') AS DATE)))`,
-  dateError: (name, valid) => `CAST(CAST(CASE WHEN NOT (${valid}) THEN '${name}: invalid financial arguments' END AS BIGINT) AS DATE)`,
+  dateError: (name, valid) => `CAST(CAST(CASE WHEN NOT (${valid}) THEN CONCAT('${name}: invalid financial arguments', LEFT(CAST(SPARK_PARTITION_ID() AS STRING), 0)) END AS BIGINT) AS DATE)`,
   year365: 'CAST(365 AS DOUBLE)', noLateral: true, spark: true,
 };
 let D = DUCK_DATES;
 
+export const LIFT_FINANCIAL = new Set([
+  'dax_vdb', 'dax_coupdaybs', 'dax_price', 'dax_yield', 'dax_duration', 'dax_mduration',
+  'dax_accrint', 'dax_oddfprice', 'dax_oddfyield', 'dax_oddlprice', 'dax_oddlyield',
+  'dax_rate', 'dax_amorlinc',
+]);
+
 // Each stage can refer to the columns named by its predecessor. In particular, expensive
 // input expressions (and expressions reading an outer row) appear only once.
-function bind(inputs, stages, body, inline = false) {
+function bind(inputs, stages, body, inline = false, lift = null) {
+  if (lift) {
+    const { src, rid, alias, addCte } = lift;
+    let prev = alias('fin');
+    addCte({ name: prev, sql: `SELECT ${rid}, ${inputs.join(', ')} FROM ${src}` });
+    for (const s of stages) {
+      const next = alias('fin');
+      addCte({ name: next, sql: `SELECT *, ${s} FROM ${prev}` });
+      prev = next;
+    }
+    const res = alias('fin');
+    if (body && typeof body === 'object' && body.recursive) {
+      const { name, valid, guess, value, derivative, floor, failure, result = 'z', wrap = e => e } = body;
+      const valZ = value.replace(/\bz\b/g, 'dax_st.z'), drvZ = derivative.replace(/\bz\b/g, 'dax_st.z');
+      const step = `(dax_st.z-(${valZ})/nullif(${drvZ},0.0e0))`;
+      const fail = failure === NAN ? nanVal() : failure;
+      const solveExpr = `AGGREGATE(SEQUENCE(1, 100), NAMED_STRUCT('z', CAST(CASE WHEN ${valid} THEN ${guess} END AS DOUBLE), 'delta', CAST(1e308 AS DOUBLE)), (dax_st, dax_i) -> CASE WHEN dax_st.delta<=1e-12*(1.0e0+abs(dax_st.z)) OR dax_st.z IS NULL OR NOT (abs(dax_st.z) < 1e308) THEN dax_st ELSE NAMED_STRUCT('z', CASE WHEN ${step} <= ${floor} THEN (dax_st.z+(${floor}))/2.0e0 ELSE ${step} END, 'delta', CASE WHEN ${step} <= ${floor} THEN CAST(1e308 AS DOUBLE) ELSE abs(${step}-dax_st.z) END) END)`;
+      const ans = `CASE WHEN fin_a.delta<=1e-12*(1.0e0+abs(fin_a.z)) AND fin_a.z IS NOT NULL AND abs(fin_a.z) < 1e308 THEN ${result.replace(/\bz\b/g, 'fin_a.z')} ELSE ${fail} END`;
+      const solved = alias('fin');
+      addCte({ name: solved, sql: `SELECT *, ${solveExpr} AS fin_a FROM ${prev}` });
+      addCte({ name: res, sql: `SELECT ${rid}, ${checked(name, valid, wrap(ans))} AS val FROM ${solved}` });
+    } else {
+      addCte({ name: res, sql: `SELECT ${rid}, ${body} AS val FROM ${prev}` });
+    }
+    return { cte: res, col: 'val', recursive: false };
+  }
   if (inline) {
     if (body && typeof body === 'object' && body.recursive) return stagedRecursive(inputs, stages, body);
     if (D.spark && stages.length && !inputs.some(s => /\b_c\d+\b/.test(s))) {
-      const ctes = [`fin_in AS (SELECT ${inputs.join(', ')})`];
+      const ctes = [`fin_in AS (SELECT ${inputs.join(', ')} LIMIT 1)`];
       let prev = 'fin_in';
-      for (const [i, s] of stages.entries()) { ctes.push(`fin_s${i} AS (SELECT *, ${s} FROM ${prev})`); prev = `fin_s${i}`; }
+      for (const [i, s] of stages.entries()) { ctes.push(`fin_s${i} AS (SELECT *, ${s} FROM ${prev} LIMIT 1)`); prev = `fin_s${i}`; }
       return `(WITH ${ctes.join(', ')} SELECT ${body} FROM ${prev})`;
     }
     return inlined(inputs, stages, body);
@@ -531,5 +562,5 @@ function financial(fn, args, nodes, o) {
   const ids = spec.split(' ').map(s => s.split('=')[0]);
   const inputs = args.map((sql, i) => `${financialDates.has(ids[i]) ? dateArg(sql, nodes[i]?.t) : `CAST(${sql} AS DOUBLE)`} AS ${ids[i]}`);
   const stages = [], stage = s => stages.push(s);
-  return bind(inputs, stages, loan(name, stage, o.inline) ?? depreciation(name, stage) ?? security(name, stage) ?? bonds(name, stage) ?? interestAndOdd(name, stage), o.inline);
+  return bind(inputs, stages, loan(name, stage, o.inline) ?? depreciation(name, stage) ?? security(name, stage) ?? bonds(name, stage) ?? interestAndOdd(name, stage), o.inline, o.lift);
 }

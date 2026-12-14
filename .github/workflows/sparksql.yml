@@ -72,9 +72,10 @@ jobs:
               ("err_short_agg", "SELECT MAX(CASE WHEN x > 10 THEN CAST(CONCAT('DAX: boom', LEFT(CAST(MONOTONICALLY_INCREASING_ID() AS STRING), 0)) AS BIGINT) ELSE x END) FROM (SELECT 1L AS x) t"),
               ("err_short_part", "SELECT MAX(CASE WHEN x > 10 THEN CAST(CONCAT('DAX: boom', LEFT(CAST(SPARK_PARTITION_ID() AS STRING), 0)) AS BIGINT) ELSE x END) FROM (SELECT 1L AS x) t"),
               ("struct_lambda", "SELECT ELEMENT_AT(TRANSFORM(ARRAY(NAMED_STRUCT('n', CAST(10 AS DOUBLE), 'd', CAST(2 AS DOUBLE))), _p -> CASE WHEN _p.d IS NULL OR _p.d = 0.0e0 THEN CAST(NULL AS DOUBLE) ELSE _p.n / CASE WHEN _p.d IS NULL OR _p.d = 0.0e0 THEN 1.0e0 ELSE _p.d END END), 1)"),
-              ("union_translate", "SELECT * FROM (SELECT 'Time Calc' AS a, 'TC' AS b UNION ALL SELECT 'Fields' AS a, 'F' AS b) t WHERE TRANSLATE(a, 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') = 'PRODUCT'"),
-              ("union_upper", "SELECT * FROM (SELECT 'Time Calc' AS a, 'TC' AS b UNION ALL SELECT 'Fields' AS a, 'F' AS b) t WHERE UPPER(a) = 'PRODUCT'"),
-              ("explain_parts", "EXPLAIN SELECT a, SUM(b) FROM (SELECT 1L AS a, 2.0e0 AS b) t GROUP BY a"),
+              ("err_const_false", "SELECT CASE WHEN FALSE THEN CAST(CONCAT('DAX: boom', LEFT(CAST(SPARK_PARTITION_ID() AS STRING), 0)) AS BIGINT) ELSE 1L END"),
+              ("adv_colstats_tr", "SELECT _c4 FROM (SELECT _c7 AS _c8, _c9 AS _c4 FROM (SELECT 'Time Calc' AS _c7, 'TC' AS _c9 FROM (SELECT 1L AS a) l CROSS JOIN (SELECT 2L AS b) r) u1 UNION ALL SELECT _c17 AS _c8, _c19 AS _c4 FROM (SELECT 'Fields' AS _c17, 'F' AS _c19 FROM (SELECT 1L AS a) l CROSS JOIN (SELECT 2L AS b) r) u2) s WHERE TRANSLATE(_c8, 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') = 'PRODUCT'"),
+              ("adv_colstats_up", "SELECT _c4 FROM (SELECT _c7 AS _c8, _c9 AS _c4 FROM (SELECT 'Time Calc' AS _c7, 'TC' AS _c9 FROM (SELECT 1L AS a) l CROSS JOIN (SELECT 2L AS b) r) u1 UNION ALL SELECT _c17 AS _c8, _c19 AS _c4 FROM (SELECT 'Fields' AS _c17, 'F' AS _c19 FROM (SELECT 1L AS a) l CROSS JOIN (SELECT 2L AS b) r) u2) s WHERE UPPER(_c8) = 'PRODUCT'"),
+              ("adv_colstats_ex", "EXPLAIN SELECT _c4 FROM (SELECT _c7 AS _c8, _c9 AS _c4 FROM (SELECT 'Time Calc' AS _c7, 'TC' AS _c9 FROM (SELECT 1L AS a) l CROSS JOIN (SELECT 2L AS b) r) u1 UNION ALL SELECT _c17 AS _c8, _c19 AS _c4 FROM (SELECT 'Fields' AS _c17, 'F' AS _c19 FROM (SELECT 1L AS a) l CROSS JOIN (SELECT 2L AS b) r) u2) s WHERE TRANSLATE(_c8, 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') = 'PRODUCT'"),
           ]
           for name, sql in checks:
               try:

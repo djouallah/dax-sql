@@ -7,7 +7,7 @@ import { KEEP_UPPER } from './arrow.js';
 import { POLARS_MATH, polarsMath } from './polars-math.js';
 import { POLARS_STATISTICAL, LIFT_STATISTICAL, polarsStatisticalSQL, liftPolarsStatistical } from './polars-statistical.js';
 import { textKey, textMinMax } from './text-key.js';
-import { financialSQL, INLINE_FINANCIAL, DATED_SIMPLE_FINANCIAL, SPARK_DATES } from './duckdb-financial.js';
+import { financialSQL, INLINE_FINANCIAL, DATED_SIMPLE_FINANCIAL, SPARK_DATES, LIFT_FINANCIAL } from './duckdb-financial.js';
 import { formatNumber, formatDate, sparkGeneralNumber, sparkGeneralDate } from './sparksql-format.js';
 
 const FINANCIAL = new Set([...INLINE_FINANCIAL, ...DATED_SIMPLE_FINANCIAL, 'VDB', 'COUPDAYBS', 'PRICE', 'YIELD', 'DURATION', 'MDURATION', 'ACCRINT', 'ODDFPRICE', 'ODDFYIELD', 'ODDLPRICE', 'ODDLYIELD', 'XNPV', 'XIRR']);
@@ -28,7 +28,12 @@ const FACTS = Array.from({ length: 150 }, (_, i) => { let f = 1; for (let k = i 
 const ERR_FIXED = 'DAX: the result of a conversion or arithmetic operation is too large or too small for a fixed decimal number';
 const NONZERO_LIT = /^\(*-?(?:[1-9]\d*(?:\.\d+)?|0\.\d*[1-9]\d*)(?:e[+-]?\d+|L)?\)*$/i;
 const isNonZero = bt => NONZERO_LIT.test(bt) || /^\(*POWER\s*\(\s*(?:CAST\s*\(\s*)?10(?:L|\.0e0)?(?:\s+AS\s+DOUBLE\s*\))?\s*,/i.test(bt);
-const safeDiv = (num, den) => `(CASE WHEN ${den} IS NULL OR ${den} = 0.0e0 THEN CAST(NULL AS DOUBLE) ELSE (${num} / CASE WHEN ${den} IS NULL OR ${den} = 0.0e0 THEN 1.0e0 ELSE ${den} END) END)`;
+const safeDiv = (num, den) => {
+  if (den.length > 24 || num.length > 48) {
+    return `ELEMENT_AT(TRANSFORM(ARRAY(NAMED_STRUCT('n', ${num}, 'd', ${den})), _p -> CASE WHEN _p.d IS NULL OR _p.d = 0.0e0 THEN CAST(NULL AS DOUBLE) ELSE (_p.n / CASE WHEN _p.d IS NULL OR _p.d = 0.0e0 THEN 1.0e0 ELSE _p.d END) END), 1)`;
+  }
+  return `(CASE WHEN ${den} IS NULL OR ${den} = 0.0e0 THEN CAST(NULL AS DOUBLE) ELSE (${num} / CASE WHEN ${den} IS NULL OR ${den} = 0.0e0 THEN 1.0e0 ELSE ${den} END) END)`;
+};
 export const SERIES_STEPS = 1000000;
 
 export class SparkSqlDialect extends Dialect {
@@ -38,12 +43,12 @@ export class SparkSqlDialect extends Dialect {
   nativeFns = new Set(['unicode', 'exact', 'format_number', 'format_date', 'dax_format_number', 'dax_format_date', 'general_number', 'parse_number', 'parse_datetime']);
   daxFns = new Set(['GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX', 'FORMAT LOCALE', 'FORMAT 37 DECIMALS', 'GCD', 'LCM', 'HASH', 'NETWORKDAYS', 'RAND', 'RANDBETWEEN', ...POLARS_MATH, ...POLARS_STATISTICAL]);
   financialFns = FINANCIAL;
-  liftCalls = new Set(['dax_xnpv', 'dax_xirr', ...LIFT_STATISTICAL]);
+  liftCalls = new Set(['dax_xnpv', 'dax_xirr', ...LIFT_STATISTICAL, ...LIFT_FINANCIAL]);
 
   materialized = '';
   flatSql = true;
   subqueryInCase = true;
-  computesEveryBranch = true;
+  computesEveryBranch = false;
   seriesBoundsAsSubqueries = true;
   oneAggOrder = true;
 
@@ -86,6 +91,7 @@ export class SparkSqlDialect extends Dialect {
     if (NONZERO_LIT.test(bt)) return `(${fl(a)} / ${fl(b)})`;
     if (isNonZero(bt)) {
       const db = fl(b);
+      if (bt.length > 24) return `ELEMENT_AT(TRANSFORM(ARRAY(NAMED_STRUCT('n', ${fl(a)}, 'd', ${db})), _p -> _p.n / CASE WHEN _p.d = 0.0e0 THEN 1.0e0 ELSE _p.d END), 1)`;
       return `(${fl(a)} / CASE WHEN ${db} = 0.0e0 THEN 1.0e0 ELSE ${db} END)`;
     }
     const m = /^NULLIF\((.+),\s*0(?:L|\.0e0)?\)$/i.exec(bt);
@@ -94,16 +100,18 @@ export class SparkSqlDialect extends Dialect {
       if (NONZERO_LIT.test(inner)) return `(${fl(a)} / ${fl(inner)})`;
       return safeDiv(fl(a), fl(inner));
     }
-    const db = fl(b);
-    return `(CASE WHEN ${db} IS NULL THEN CAST(NULL AS DOUBLE) WHEN ${db} = 0.0e0 THEN SIGNUM(${fl(a)}) * CAST('Infinity' AS DOUBLE) ELSE (${fl(a)} / CASE WHEN ${db} IS NULL OR ${db} = 0.0e0 THEN 1.0e0 ELSE ${db} END) END)`;
+    const da = fl(a), db = fl(b);
+    if (bt.length > 24 || String(a).length > 48) {
+      return `ELEMENT_AT(TRANSFORM(ARRAY(NAMED_STRUCT('n', ${da}, 'd', ${db})), _p -> CASE WHEN _p.d IS NULL THEN CAST(NULL AS DOUBLE) WHEN _p.d = 0.0e0 THEN SIGNUM(_p.n) * CAST('Infinity' AS DOUBLE) ELSE (_p.n / CASE WHEN _p.d IS NULL OR _p.d = 0.0e0 THEN 1.0e0 ELSE _p.d END) END), 1)`;
+    }
+    return `(CASE WHEN ${db} IS NULL THEN CAST(NULL AS DOUBLE) WHEN ${db} = 0.0e0 THEN SIGNUM(${da}) * CAST('Infinity' AS DOUBLE) ELSE (${da} / CASE WHEN ${db} IS NULL OR ${db} = 0.0e0 THEN 1.0e0 ELSE ${db} END) END)`;
   }
 
-  // ANSI-mode runtime error: non-constant THEN value avoids DataFusion/Sail's empty-batch constant
-  // evaluation bug (case.rs) while staying deterministic when guarded (legal inside aggregates).
-  err(msg, t = 'double', when) {
-    const body = when
-      ? `CAST(CASE WHEN ${when} THEN CONCAT(${msg}, CASE WHEN ${when} THEN '' ELSE '' END) END AS BIGINT)`
-      : `CAST(CASE WHEN RAND() < 2.0e0 THEN CONCAT(${msg}, LEFT(CAST(RAND() AS STRING), 0)) END AS BIGINT)`;
+  // ANSI-mode runtime error: SPARK_PARTITION_ID() makes the THEN string non-constant so
+  // DataFusion/Sail cannot constant-fold it on empty batches or untaken CASE branches, while
+  // staying legal inside aggregates and requiring zero guard-condition repetition.
+  err(msg, t = 'double') {
+    const body = `CAST(CONCAT(${msg}, LEFT(CAST(SPARK_PARTITION_ID() AS STRING), 0)) AS BIGINT)`;
     return this.type(t) ? `CAST(${body} AS ${this.type(t)})` : body;
   }
 
@@ -155,7 +163,11 @@ export class SparkSqlDialect extends Dialect {
       case 'split_part': return `SPLIT_PART(${x}, ${y}, CAST(GREATEST(${z}, 1) AS INT))`;
       case 'regexp_replace': return `REGEXP_REPLACE(${x}, ${y}, ${z})`;
       case 'rtrim': return `TRIM(TRAILING ' ' FROM ${x})`;
-      case 'trunc': return `(CASE WHEN CAST(${x} AS DOUBLE) >= 0.0e0 THEN FLOOR(CAST(${x} AS DOUBLE)) ELSE CEIL(CAST(${x} AS DOUBLE)) END)`;
+      case 'trunc': {
+        const dx = fl(x);
+        if (String(x).length > 20) return `ELEMENT_AT(TRANSFORM(ARRAY(${dx}), _t -> CASE WHEN _t >= 0.0e0 THEN FLOOR(_t) ELSE CEIL(_t) END), 1)`;
+        return `(CASE WHEN ${dx} >= 0.0e0 THEN FLOOR(${dx}) ELSE CEIL(${dx}) END)`;
+      }
       case 'mod': return `(CAST(${x} AS BIGINT) % NULLIF(CAST(${y} AS BIGINT), 0L))`;
       case 'date_diff_microsecond': return `(UNIX_MICROS(CAST(${y} AS TIMESTAMP)) - UNIX_MICROS(CAST(${x} AS TIMESTAMP)))`;
       case 'add_microseconds': return `TIMESTAMP_MICROS(UNIX_MICROS(CAST(${x} AS TIMESTAMP)) + CAST(${y} AS BIGINT))`;
@@ -180,7 +192,10 @@ export class SparkSqlDialect extends Dialect {
     return `(SELECT (${start} + ${step} * id) AS v FROM RANGE(0, CAST(FLOOR(CAST((${end}) - (${start}) AS DOUBLE) / (${step})) AS BIGINT) + 1))`;
   }
 
-  liftCall(name, args, src, rid, alias, addCte) {
+  liftCall(name, args, src, rid, alias, addCte, rawArgs = []) {
+    if (LIFT_FINANCIAL.has(name)) {
+      return financialSQL(name, args, rawArgs, { inline: true, fns: FINANCIAL, dates: SPARK_DATES, lift: { src, rid, alias, addCte } });
+    }
     if (name !== 'dax_xnpv' && name !== 'dax_xirr') return liftPolarsStatistical(name, args, src, rid, alias, addCte, { spark: true });
     const [flows, rate, alt] = args;
     const f0 = alias('x'), f1 = alias('x'), res = alias('x');

@@ -240,7 +240,38 @@ kbd { font: 11px var(--mono); border: 1px solid var(--line-2); border-bottom-wid
 
 
 /* how it compiles */
-#how.view.on { gap: 12px; padding: 16px 0 10px; height: calc(100vh - var(--top, 64px) - 8px); min-height: 560px; grid-template-rows: auto auto 1fr; }
+#how.view.on { gap: 10px; padding: 12px 0 10px; height: calc(100vh - var(--top, 64px) - 8px); min-height: 580px; grid-template-rows: auto auto auto 1fr; }
+.hero-strip { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1.15fr); gap: 8px; align-items: stretch; }
+.hero-step { display: flex; flex-direction: column; justify-content: space-between; gap: 3px; padding: 8px 11px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--surface); text-decoration: none; color: inherit; transition: border-color .15s, box-shadow .15s; }
+.hero-step:hover { border-color: var(--k-dax); box-shadow: 0 0 16px -8px var(--k-dax); }
+.hero-step .hk { font: 700 10.5px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--k-dax); display: flex; justify-content: space-between; gap: 6px; }
+.hero-step.out .hk { color: var(--k-sql); }
+.hero-step b { font-size: 13px; color: var(--ink); line-height: 1.25; }
+.hero-step small { font-size: 11.5px; color: var(--muted); line-height: 1.3; }
+.hero-op { display: flex; align-items: center; justify-content: center; font: 700 16px var(--mono); color: var(--muted); padding: 0 2px; }
+@media (max-width: 860px) { .hero-strip { grid-template-columns: 1fr; } .hero-op { display: none; } }
+
+/* semantic model viewer */
+.sm-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.sm-head .sub { margin: 0; font-size: 12.5px; }
+.sm-inspector { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line-2); border-left: 3px solid var(--k-ctx); border-radius: 8px; background: var(--sunken); display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.sm-inspector code { font: 12px/1.45 var(--mono); white-space: pre-wrap; word-break: break-word; }
+.sm-grid { display: grid; gap: 14px; }
+.sm-sec h4 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.sm-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.sm-tbl th, .sm-tbl td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.sm-tbl th { color: var(--muted); font-size: 11.5px; font-weight: 600; }
+.sm-tbl td.expr { font: 12px/1.45 var(--mono); white-space: pre-wrap; word-break: break-word; }
+.sm-pill { display: inline-block; font: 600 10.5px var(--mono); padding: 1px 6px; border-radius: 999px; background: var(--sunken); border: 1px solid var(--line-2); color: var(--ink-2); }
+.sm-pill.off { opacity: .65; border-style: dashed; }
+.sm-code pre { max-height: 55vh; overflow: auto; margin: 0; }
+.sm-box { padding: 10px 14px; margin-bottom: 12px; }
+.sm-box > summary { cursor: pointer; font-weight: 650; font-size: 13.5px; color: var(--ink); display: flex; align-items: center; justify-content: space-between; gap: 10px; list-style: none; }
+.sm-box > summary::-webkit-details-marker { display: none; }
+.sm-box > summary .sub { font-weight: 400; font-size: 12.5px; }
+.sm-box[open] > summary { margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.pg-dialects { padding: 2px; }
+.pg-dialects button { font-size: 12px; padding: 3px 9px; }
 .howbar { display: flex; gap: 10px; align-items: center; flex-wrap: nowrap; min-width: 0; }
 .howbar > * { flex: none; }
 .howbar .howsub { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -458,6 +489,25 @@ svg.pgx.grab { cursor: grabbing; }
 
 <!-- ============================== how it compiles (pipeline.js, plangraph.js) -->
 <section id="how" class="view">
+  <div class="hero-strip" aria-label="What dax-sql does">
+    <a class="hero-step" href="#play" id="hero-model">
+      <span class="hk"><span>1 · Semantic Model</span><span>Inspect ↗</span></span>
+      <b>Power BI TMSL or Apache Ossie</b>
+      <small>Tables, relationships, measures, calc groups &amp; RLS defined once</small>
+    </a>
+    <div class="hero-op" aria-hidden="true">+</div>
+    <a class="hero-step" href="#play" id="hero-query">
+      <span class="hk"><span>2 · Query (no joins)</span><span>Try live ↗</span></span>
+      <b>DAX or Ossie SQL</b>
+      <small>Ask by measure &amp; column names — joins &amp; filter context are inferred</small>
+    </a>
+    <div class="hero-op" aria-hidden="true">&rarr;</div>
+    <a class="hero-step out" href="#engines" id="hero-out">
+      <span class="hk"><span>3 · One plain SQL SELECT</span><span id="hero-badge">4 engines ↗</span></span>
+      <b>DuckDB · Polars · DataFusion · Fabric T-SQL</b>
+      <small>Compiled through Substrait IR · zero runtime dependencies · Power BI exact</small>
+    </a>
+  </div>
   <div class="howbar">
     <select id="how-ex" aria-label="Query"></select>
     <button class="btn run" type="button" id="how-watch">&#9654; Watch it compile</button>
@@ -515,7 +565,23 @@ svg.pgx.grab { cursor: grabbing; }
   </div>
 
   <div class="card" data-pane="model">
-    <div class="mgwrap"><div class="mg" id="pg-graph"></div></div>
+    <div class="sm-head">
+      <div class="subtabs" id="pg-mviews" role="tablist">
+        <button type="button" role="tab" data-mv="diagram" aria-selected="true">Diagram</button>
+        <button type="button" role="tab" data-mv="details" aria-selected="false">Measures &amp; Rules</button>
+        <button type="button" role="tab" data-mv="ossie" aria-selected="false">Ossie YAML</button>
+        <button type="button" role="tab" data-mv="tmsl" aria-selected="false">TMSL</button>
+      </div>
+      <span class="sub" id="pg-mmeta"></span>
+      <button type="button" class="btn" id="pg-mcopy" hidden>Copy</button>
+    </div>
+    <div id="pg-mv-diagram">
+      <div class="mgwrap"><div class="mg" id="pg-graph"></div></div>
+      <div class="sm-inspector" id="pg-minsp"><div><small class="sub">Click any measure or column in the diagram to inspect its definition and insert it into Live query.</small></div></div>
+    </div>
+    <div id="pg-mv-details" class="sm-grid" hidden></div>
+    <div id="pg-mv-ossie" class="sm-code" hidden></div>
+    <div id="pg-mv-tmsl" class="sm-code" hidden></div>
   </div>
 
   <div class="qgrid" data-pane="query">
@@ -524,10 +590,20 @@ svg.pgx.grab { cursor: grabbing; }
       <textarea id="pg-in" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Query"></textarea>
       <div id="pg-err"></div>
       <div id="pg-dax"></div>
-      <div class="qans"><h4>The answer</h4><div id="pg-rows"></div><div id="pg-cols"></div></div>
+      <div class="qans"><h4>The answer <small class="sub">(live in DuckDB-WASM)</small></h4><div id="pg-rows"></div><div id="pg-cols"></div></div>
     </div>
     <div class="qright">
-      <div class="sqlhead"><div class="subtabs" id="pg-out" role="tablist"><button type="button" role="tab" data-k="substrait">Substrait</button><button type="button" role="tab" data-k="sql">SQL</button></div><span class="meta" id="pg-meta"></span><button class="btn" type="button" id="pg-copy">Copy SQL</button></div>
+      <div class="sqlhead">
+        <div class="subtabs" id="pg-out" role="tablist"><button type="button" role="tab" data-k="sql">SQL</button><button type="button" role="tab" data-k="substrait">Substrait</button></div>
+        <div class="subtabs pg-dialects" id="pg-dialect" role="tablist" aria-label="Target SQL dialect">
+          <button type="button" role="tab" data-d="duckdb" aria-selected="true">DuckDB</button>
+          <button type="button" role="tab" data-d="polars" aria-selected="false">Polars</button>
+          <button type="button" role="tab" data-d="datafusion" aria-selected="false">DataFusion</button>
+          <button type="button" role="tab" data-d="tsql" aria-selected="false">T-SQL</button>
+        </div>
+        <span class="meta" id="pg-meta"></span>
+        <button class="btn" type="button" id="pg-copy">Copy SQL</button>
+      </div>
       <div id="pg-sql"></div>
     </div>
   </div>
@@ -550,6 +626,10 @@ svg.pgx.grab { cursor: grabbing; }
     <div class="engr" id="eng-detail" hidden></div>
   </div>
   <div class="engstack" data-eng-pane="benchmark" hidden>
+    <details class="card sm-box" id="bench-model">
+      <summary><span>Semantic Model: Contoso V2 (SQLBI 10M)</span><span class="sub" id="bench-model-meta">Click to inspect tables, relationships, measures, Ossie YAML &amp; TMSL ▾</span></summary>
+      <div id="bench-model-body"><div class="sub">Loading model…</div></div>
+    </details>
     <div class="engl tw"><table id="bench-table"><thead><tr><th>Engine</th><th>Version</th><th title="Auto-generated SQL from DAX vs manually written SQL baseline">SQL</th><th class="sep" title="Where the 10M-row Contoso V2 tables are read from">Storage</th><th class="n sep" title="Queries matching DuckDB on SQLBI Contoso V2 10M">Pass</th><th class="n" title="Total execution time across all matched queries">Total</th><th class="n" title="Median query latency">p50</th><th class="n" title="90th percentile query latency">p90</th><th class="n" title="99th percentile query latency">p99</th><th class="n" title="Total time relative to manually written SQL on the same storage">vs Manual</th></tr></thead><tbody></tbody></table></div>
     <div class="engr" id="bench-detail" hidden></div>
   </div>

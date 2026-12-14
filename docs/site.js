@@ -13,6 +13,80 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const plural = (n, w) => `${n.toLocaleString('en-US')} ${w}${n === 1 ? '' : 's'}`;
 
+// Lightweight deterministic YAML formatter for Apache Ossie documents (zero dependencies).
+function toYaml(val, indent = 0) {
+  const pad = '  '.repeat(indent);
+  const scalar = v => {
+    if (v === null || v === undefined) return 'null';
+    if (typeof v === 'boolean' || typeof v === 'number') return String(v);
+    const s = String(v);
+    if (s.includes('\n')) return `|\n${s.split('\n').map(l => `${pad}  ${l}`).join('\n')}`;
+    if (!s || /^[\s#\-?:,\[\]{}&*!|>'"%@`]|[:#]\s|\s$|^(true|false|null|yes|no|on|off|~|[-+]?\d+(\.\d+)?)$/i.test(s)) {
+      return JSON.stringify(s);
+    }
+    return s;
+  };
+  if (val === null || val === undefined || typeof val !== 'object') return scalar(val);
+  if (Array.isArray(val)) {
+    if (!val.length) return '[]';
+    return val.map(item => {
+      if (item && typeof item === 'object' && !Array.isArray(item)) {
+        const entries = Object.entries(item).filter(([, v]) => v !== undefined);
+        if (!entries.length) return `${pad}- {}`;
+        const [fk, fv] = entries[0];
+        const first = (fv && typeof fv === 'object' && (!Array.isArray(fv) || fv.length))
+          ? `${pad}- ${fk}:\n${toYaml(fv, indent + 2)}`
+          : `${pad}- ${fk}: ${scalar(fv)}`;
+        const rest = entries.slice(1).map(([k, v]) => (v && typeof v === 'object' && (!Array.isArray(v) || v.length))
+          ? `${pad}  ${k}:\n${toYaml(v, indent + 2)}`
+          : `${pad}  ${k}: ${scalar(v)}`);
+        return [first, ...rest].join('\n');
+      }
+      return `${pad}- ${toYaml(item, indent + 1).trimStart()}`;
+    }).join('\n');
+  }
+  const entries = Object.entries(val).filter(([, v]) => v !== undefined);
+  if (!entries.length) return '{}';
+  return entries.map(([k, v]) => (v && typeof v === 'object' && (!Array.isArray(v) || v.length))
+    ? `${pad}${k}:\n${toYaml(v, indent + 1)}`
+    : `${pad}${k}: ${scalar(v)}`).join('\n');
+}
+
+// Structured human-readable view of any TMSL model (tables, columns, relationships, measures, calc groups, roles).
+function renderModelDetails(rawBim, { onInsert = false } = {}) {
+  const m = rawBim.model ?? rawBim;
+  const tables = m.tables ?? [];
+  const rels = m.relationships ?? [];
+  const roles = m.roles ?? [];
+  const exprText = e => (Array.isArray(e) ? e.join('\n') : String(e ?? ''));
+  const measures = tables.flatMap(t => (t.measures ?? []).map(ms => ({ table: t.name, name: ms.name, expr: exprText(ms.expression), fmt: ms.formatString ?? '' })));
+  const calcGroups = tables.filter(t => t.calculationGroup);
+  const tblHtml = `<div class="sm-sec"><h4>Tables &amp; Columns (${tables.length})</h4><div class="tw"><table class="sm-tbl"><thead><tr><th>Table</th><th>Columns</th></tr></thead><tbody>${tables.map(t => {
+    const cols = (t.columns ?? []).filter(c => !(t.calculationGroup && c.name === 'Ordinal'));
+    const kind = t.calculationGroup ? ' <span class="sm-pill">calc group</span>' : t.partitions?.[0]?.source?.type === 'calculated' ? ' <span class="sm-pill">calculated</span>' : '';
+    return `<tr><td><b>${esc(t.name)}</b>${kind}</td><td>${cols.map(c => `<span class="colchip"><b>${esc(c.name)}</b> ${esc(c.dataType ?? '')}${c.type === 'calculated' ? ' (calc)' : ''}</span>`).join('')}</td></tr>`;
+  }).join('')}</tbody></table></div></div>`;
+  const relHtml = rels.length ? `<div class="sm-sec"><h4>Relationships (${rels.length})</h4><div class="tw"><table class="sm-tbl"><thead><tr><th>From</th><th></th><th>To</th><th>Options</th></tr></thead><tbody>${rels.map(r => {
+    const fc = r.fromCardinality === 'one' ? '1' : '*', tc = r.toCardinality === 'many' ? '*' : '1';
+    const flags = [
+      r.isActive === false ? '<span class="sm-pill off">inactive (USERELATIONSHIP)</span>' : '<span class="sm-pill">active</span>',
+      r.crossFilteringBehavior === 'bothDirections' ? '<span class="sm-pill">both-way</span>' : '',
+      r.relyOnReferentialIntegrity ? '<span class="sm-pill">RI</span>' : '',
+    ].filter(Boolean).join(' ');
+    return `<tr><td><code>${esc(r.fromTable)}[${esc(r.fromColumn)}]</code></td><td><code>${fc} → ${tc}</code></td><td><code>${esc(r.toTable)}[${esc(r.toColumn)}]</code></td><td>${flags}</td></tr>`;
+  }).join('')}</tbody></table></div></div>` : '';
+  const msHtml = measures.length ? `<div class="sm-sec"><h4>Measures (${measures.length})</h4><div class="tw"><table class="sm-tbl"><thead><tr><th>Measure</th><th>Table</th><th>DAX Expression</th>${onInsert ? '<th></th>' : ''}</tr></thead><tbody>${measures.map(ms =>
+    `<tr><td><code>[${esc(ms.name)}]</code></td><td><small>${esc(ms.table)}</small></td><td class="expr">${highlightDax(ms.expr)}</td>${onInsert ? `<td><button type="button" class="btn ins-go" data-t="${esc(`[${ms.name}]`)}">Use</button></td>` : ''}</tr>`
+  ).join('')}</tbody></table></div></div>` : '';
+  const cgHtml = calcGroups.length ? `<div class="sm-sec"><h4>Calculation Groups (${calcGroups.length})</h4><div class="tw"><table class="sm-tbl"><thead><tr><th>Group</th><th>Item</th><th>DAX Expression</th></tr></thead><tbody>${calcGroups.flatMap(t => (t.calculationGroup.calculationItems ?? []).map(it =>
+    `<tr><td><b>${esc(t.name)}</b></td><td><code>${esc(it.name)}</code></td><td class="expr">${highlightDax(exprText(it.expression))}</td></tr>`
+  )).join('')}</tbody></table></div></div>` : '';
+  const roleHtml = roles.length ? `<div class="sm-sec"><h4>Row-Level Security Roles (${roles.length})</h4><div class="tw"><table class="sm-tbl"><thead><tr><th>Role</th><th>Table</th><th>Filter Expression</th></tr></thead><tbody>${roles.flatMap(r => (r.tablePermissions ?? []).map(tp =>
+    `<tr><td><b>${esc(r.name)}</b></td><td><code>${esc(tp.name)}</code></td><td class="expr">${highlightDax(exprText(tp.filterExpression))}</td></tr>`
+  )).join('')}</tbody></table></div></div>` : '';
+  return `${msHtml}${relHtml}${tblHtml}${cgHtml}${roleHtml}`;
+}
+
 // ---------------------------------------------------------------- theme and views
 const themeBtn = $('#theme');
 const setThemeLabel = () => { themeBtn.textContent = document.documentElement.dataset.theme === 'dark' ? 'Light' : 'Dark'; };
@@ -48,6 +122,63 @@ function show() {
   if (view.id === 'bugs') loadBugs();
   if (view.id === 'how') showHow();
 }
+
+$('#hero-model')?.addEventListener('click', () => pgTab('model'));
+$('#hero-query')?.addEventListener('click', () => pgTab('query'));
+
+// Populate live conformance badge in the hero strip without blocking initial render.
+fetch('results.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => {
+  const dk = j?.engines?.find(e => e.engine === 'DuckDB');
+  const el = $('#hero-badge');
+  if (dk && el) el.textContent = `${dk.match.toLocaleString('en-US')}/${(dk.queries ?? dk.match + dk.notMatch).toLocaleString('en-US')} match ↗`;
+}).catch(() => {});
+
+// Lazy-loaded Contoso V2 semantic model card inside Engines -> Contoso 10M tab.
+let benchModelLoaded = false;
+$('#bench-model')?.addEventListener('toggle', async ev => {
+  if (!ev.target.open || benchModelLoaded) return;
+  benchModelLoaded = true;
+  const body = $('#bench-model-body');
+  try {
+    const sbim = await (await fetch('sqlbi-model.bim', { cache: 'no-cache' })).json();
+    const tables = sbim.model?.tables ?? [];
+    const rels = sbim.model?.relationships ?? [];
+    const msCount = tables.reduce((s, t) => s + (t.measures?.length ?? 0), 0);
+    const meta = $('#bench-model-meta');
+    if (meta) meta.textContent = `${tables.length} tables · ${rels.length} relationships · ${msCount} measures`;
+    const ossieYaml = toYaml(tmslToOssie(sbim, 'contoso_v2'));
+    const tmslJson = JSON.stringify(sbim, null, 2);
+    body.innerHTML = `
+      <div class="sm-head">
+        <div class="subtabs" id="bm-tabs" role="tablist">
+          <button type="button" role="tab" data-bm="details" aria-selected="true">Tables &amp; Measures</button>
+          <button type="button" role="tab" data-bm="ossie" aria-selected="false">Ossie YAML</button>
+          <button type="button" role="tab" data-bm="tmsl" aria-selected="false">TMSL</button>
+        </div>
+        <button type="button" class="btn" id="bm-copy" hidden>Copy</button>
+      </div>
+      <div id="bm-details" class="sm-grid">${renderModelDetails(sbim)}</div>
+      <div id="bm-ossie" class="sm-code" hidden>${codeBlock(esc(ossieYaml), 'sql')}</div>
+      <div id="bm-tmsl" class="sm-code" hidden>${jsonBlock(tmslJson)}</div>`;
+    let bmMode = 'details';
+    const bmCopy = $('#bm-copy', body);
+    const showBm = k => {
+      bmMode = k;
+      for (const b of $$('#bm-tabs button', body)) b.setAttribute('aria-selected', String(b.dataset.bm === k));
+      $('#bm-details', body).hidden = k !== 'details';
+      $('#bm-ossie', body).hidden = k !== 'ossie';
+      $('#bm-tmsl', body).hidden = k !== 'tmsl';
+      bmCopy.hidden = k === 'details';
+      bmCopy.textContent = k === 'ossie' ? 'Copy YAML' : 'Copy TMSL';
+    };
+    $('#bm-tabs', body).addEventListener('click', e => { const b = e.target.closest('button[data-bm]'); if (b) showBm(b.dataset.bm); });
+    bmCopy.onclick = async () => {
+      try { await navigator.clipboard.writeText(bmMode === 'ossie' ? ossieYaml : tmslJson); bmCopy.textContent = 'Copied'; setTimeout(() => showBm(bmMode), 1200); } catch { /* none */ }
+    };
+  } catch {
+    body.innerHTML = '<div class="sub">Could not load sqlbi-model.bim.</div>';
+  }
+});
 
 // ---------------------------------------------------------------- how it compiles (pipeline.js, on demand)
 let how = null;
@@ -414,7 +545,7 @@ pgEx.innerHTML = ex.playground.map(([name], k) => `<option value="${k}">${esc(na
 let saved = null;
 try { saved = localStorage.getItem('pg'); } catch { /* none */ }
 pgIn.value = saved ?? ex.playground[0][1];
-const pgRows = rowsBox($('#pg-rows'), () => pg.compiled?.sql, { auto: true });
+const pgRows = rowsBox($('#pg-rows'), () => pg.duckCompiled?.sql, { auto: true });
 // Two tabs: the model, and the live query.
 function pgTab(k) {
   for (const b of $$('#pg-tabs button')) b.setAttribute('aria-selected', String(b.dataset.k === k));
@@ -422,8 +553,8 @@ function pgTab(k) {
   try { localStorage.setItem('pgTab', k); } catch { /* none */ }
 }
 $('#pg-tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pgTab(b.dataset.k); });
-let pgTab0 = 'model';
-try { pgTab0 = localStorage.getItem('pgTab') ?? 'model'; } catch { /* none */ }
+let pgTab0 = 'query';
+try { pgTab0 = localStorage.getItem('pgTab') ?? 'query'; } catch { /* none */ }
 pgTab(pgTab0);
 // What the SQL stands for, beside it: its DAX, or the query of Apache Ossie's Wide Table Query
 // Interface (Layer 3, JSON) over the model read as Ossie, or why it has none.
@@ -446,10 +577,13 @@ $('#pg-dax').addEventListener('click', e => {
   try { localStorage.setItem('pgSf', pg.sf); } catch { /* none */ }
   pgStandFor();
 });
+pg.dialect = 'duckdb';
+try { pg.dialect = localStorage.getItem('pgDialect') ?? 'duckdb'; } catch { /* none */ }
 function pgUpdate() {
   const text = pgIn.value;
   try { localStorage.setItem('pg', text); } catch { /* none */ }
-  pg.compiled = compile(text);
+  pg.duckCompiled = compile(text, { dialect: 'duckdb' });
+  pg.compiled = pg.dialect === 'duckdb' ? pg.duckCompiled : compile(text, { dialect: pg.dialect });
   const isSql = /^\s*(?:--[^\n]*\n\s*)*(SELECT|WITH)\b/i.test(text);
   pg.standFor = null;
   if (isSql) {
@@ -471,12 +605,12 @@ function pgUpdate() {
   } else {
     $('#pg-err').innerHTML = '';
     pgOutput();
-    $('#pg-cols').innerHTML = pg.compiled.columns.map(c => `<span class="colchip"><b>${esc(c.name)}</b> ${esc(c.type)}</span>`).join('');
+    const cols = (pg.duckCompiled?.columns ?? pg.compiled.columns ?? []);
+    $('#pg-cols').innerHTML = cols.map(c => `<span class="colchip"><b>${esc(c.name)}</b> ${esc(c.type)}</span>`).join('');
   }
   pgRows();
 }
-// The right pane: the query plan as a Substrait plan (its JSON form: DuckDB's, correlated), or
-// the SQL DuckDB runs, written from that Substrait read back; made when asked for.
+// The right pane: the SQL for the selected target dialect, or the engine-neutral Substrait IR plan.
 function pgSubstrait() {
   if (pg.substrait === undefined) {
     try { pg.substrait = { json: JSON.stringify(compiler().substrait(pg.dax, { correlated: true }).plan, null, 2) }; }
@@ -490,6 +624,7 @@ const jsonBlock = json => codeBlock(esc(json).replace(JSON_TOKEN, (m, str, colon
 function pgOutput() {
   if (!pg.compiled) return;
   const sub = pg.out === 'substrait';
+  $('#pg-dialect').hidden = sub;
   $('#pg-copy').textContent = sub ? 'Copy plan' : 'Copy SQL';
   const text = sub ? pgSubstrait().json : pg.compiled.sql;
   if (!text) { $('#pg-meta').textContent = ''; $('#pg-sql').innerHTML = errBlock(pgSubstrait().error); return; }
@@ -498,13 +633,21 @@ function pgOutput() {
   $('#pg-sql').innerHTML = sub ? jsonBlock(text) : sqlBlock(text);
 }
 function pgOut(k) {
-  pg.out = k === 'sql' ? 'sql' : 'substrait';
+  pg.out = k === 'substrait' ? 'substrait' : 'sql';
   for (const b of $$('#pg-out button')) b.setAttribute('aria-selected', String(b.dataset.k === pg.out));
   try { localStorage.setItem('pgOut', pg.out); } catch { /* none */ }
   pgOutput();
 }
+function pgSetDialect(d) {
+  pg.dialect = ['duckdb', 'polars', 'datafusion', 'tsql'].includes(d) ? d : 'duckdb';
+  for (const b of $$('#pg-dialect button')) b.setAttribute('aria-selected', String(b.dataset.d === pg.dialect));
+  try { localStorage.setItem('pgDialect', pg.dialect); } catch { /* none */ }
+  pgUpdate();
+}
 $('#pg-out').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pgOut(b.dataset.k); });
-try { pg.out = localStorage.getItem('pgOut') ?? 'substrait'; } catch { pg.out = 'substrait'; }
+$('#pg-dialect').addEventListener('click', e => { const b = e.target.closest('button[data-d]'); if (b) pgSetDialect(b.dataset.d); });
+try { pg.out = localStorage.getItem('pgOut') ?? 'sql'; } catch { pg.out = 'sql'; }
+for (const b of $$('#pg-dialect button')) b.setAttribute('aria-selected', String(b.dataset.d === pg.dialect));
 pgOut(pg.out);
 let pgTimer;
 pgIn.addEventListener('input', () => { clearTimeout(pgTimer); pgTimer = setTimeout(pgUpdate, 250); });
@@ -555,7 +698,67 @@ function insert(text) {
   }).join('')}`;
   const others = tables.filter(t => !inGraph.includes(t));
   if (others.length) graph.insertAdjacentHTML('beforeend', `<div class="mg-others" style="grid-column:5;grid-row:1 / span 3"><h4>Also in the model</h4>${others.map(card).join('')}</div>`);
-  graph.addEventListener('click', e => { const b = e.target.closest('.ins'); if (b) { pgTab('query'); insert(b.dataset.t); } });
+
+  // Model summary & subviews (Diagram | Measures & Rules | Ossie YAML | TMSL).
+  const msCount = tables.reduce((s, t) => s + (t.measures?.length ?? 0), 0);
+  const roleCount = (bim.model.roles ?? []).length;
+  $('#pg-mmeta').textContent = `${tables.length} tables · ${rels.length} relationships · ${msCount} measures${roleCount ? ` · ${roleCount} RLS roles` : ''}`;
+  const detailsEl = $('#pg-mv-details');
+  detailsEl.innerHTML = renderModelDetails(bim, { onInsert: true });
+  detailsEl.addEventListener('click', e => {
+    const b = e.target.closest('.ins-go');
+    if (b) { pgTab('query'); insert(b.dataset.t); }
+  });
+  let mvMode = 'diagram', pgOssieYaml = null, pgTmslJson = null;
+  const mCopy = $('#pg-mcopy');
+  const setMv = k => {
+    mvMode = k;
+    for (const b of $$('#pg-mviews button')) b.setAttribute('aria-selected', String(b.dataset.mv === k));
+    $('#pg-mv-diagram').hidden = k !== 'diagram';
+    detailsEl.hidden = k !== 'details';
+    $('#pg-mv-ossie').hidden = k !== 'ossie';
+    $('#pg-mv-tmsl').hidden = k !== 'tmsl';
+    if (k === 'ossie' && !pgOssieYaml) {
+      ossieDoc ??= tmslToOssie(bim, 'contoso');
+      pgOssieYaml = toYaml(ossieDoc);
+      $('#pg-mv-ossie').innerHTML = codeBlock(esc(pgOssieYaml), 'sql');
+    }
+    if (k === 'tmsl' && !pgTmslJson) {
+      pgTmslJson = JSON.stringify(bim, null, 2);
+      $('#pg-mv-tmsl').innerHTML = jsonBlock(pgTmslJson);
+    }
+    mCopy.hidden = k !== 'ossie' && k !== 'tmsl';
+    mCopy.textContent = k === 'ossie' ? 'Copy YAML' : 'Copy TMSL';
+    if (k === 'diagram') requestAnimationFrame(draw);
+  };
+  $('#pg-mviews').addEventListener('click', e => { const b = e.target.closest('button[data-mv]'); if (b) setMv(b.dataset.mv); });
+  mCopy.onclick = async () => {
+    const txt = mvMode === 'ossie' ? pgOssieYaml : pgTmslJson;
+    if (!txt) return;
+    try { await navigator.clipboard.writeText(txt); mCopy.textContent = 'Copied'; setTimeout(() => setMv(mvMode), 1200); } catch { /* none */ }
+  };
+
+  // Clicking a measure or column in the diagram inspects its exact definition first (with 1-click Insert);
+  // double-clicking inserts immediately into Live query.
+  const insp = $('#pg-minsp');
+  const measureByKey = new Map(tables.flatMap(t => (t.measures ?? []).map(m => [`[${m.name}]`, { table: t.name, ...m }])));
+  const colByKey = new Map(tables.flatMap(t => (t.columns ?? []).map(c => [`${q(t.name)}[${c.name}]`, { table: t.name, ...c }])));
+  graph.addEventListener('click', e => {
+    const b = e.target.closest('.ins');
+    if (!b) return;
+    const key = b.dataset.t;
+    const ms = measureByKey.get(key);
+    const col = colByKey.get(key);
+    if (ms) {
+      const expr = Array.isArray(ms.expression) ? ms.expression.join('\n') : String(ms.expression ?? '');
+      insp.innerHTML = `<div><div><b>${esc(key)}</b> <span class="sm-pill">measure · ${esc(ms.table)}</span></div><code>${highlightDax(expr)}</code></div><button type="button" class="btn run" id="pg-minsp-go">Insert into query →</button>`;
+    } else if (col) {
+      const extra = col.expression ? ` = ${Array.isArray(col.expression) ? col.expression.join(' ') : col.expression}` : '';
+      insp.innerHTML = `<div><div><b>${esc(key)}</b> <span class="sm-pill">${esc(col.dataType ?? 'column')}${col.type === 'calculated' ? ' · calculated' : ''}</span></div>${extra ? `<code>${highlightDax(extra)}</code>` : `<small class="sub">Column on ${esc(col.table)}</small>`}</div><button type="button" class="btn run" id="pg-minsp-go">Insert into query →</button>`;
+    }
+    $('#pg-minsp-go', insp)?.addEventListener('click', () => { pgTab('query'); insert(key); });
+  });
+  graph.addEventListener('dblclick', e => { const b = e.target.closest('.ins'); if (b) { pgTab('query'); insert(b.dataset.t); } });
 
   // The relationships: a line from card to card, clipped at their borders; 1 and * at its ends.
   const svg = $('svg', graph);

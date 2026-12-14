@@ -43,6 +43,7 @@ jobs:
           cp -r src _site/src
           cp formats/tmsl.js formats/ossie.js formats/ossie-sql.js formats/ossie-wide.js _site/formats/
           cp test/fixtures/contoso.js _site/fixtures/
+          cp conformance/tools/sqlbi/model.bim _site/sqlbi-model.bim
           touch _site/.nojekyll
       # Each engine's latest report on main (the latest completed run that has the artifact), as
       # results.json for the "Engines" tab.

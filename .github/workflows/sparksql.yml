@@ -46,8 +46,24 @@ jobs:
           python -c "import importlib.metadata as m; print('pysail', m.version('pysail'), '| pyspark', m.version('pyspark-client' if 'pyspark-client' in {d.metadata['Name'].lower() for d in m.distributions()} else 'pyspark'))" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Sail Spark SQL capability probe
         run: |
+          node --input-type=module - <<'JS' > /tmp/diag3.json
+          import { engine } from './conformance/engines/dax-sql/db.mjs';
+          import fs from 'fs';
+          const e = await engine('.');
+          const out = {};
+          for (const id of [
+            'tpcds/fuzz/fuzz-0069',
+            'contoso/adv-tables/adv-tb-sample-three-of-five',
+          ]) {
+            const [m] = id.split('/');
+            const db = await e.database(`conformance/models/${m}/model.bim`, `conformance/models/${m}/data`);
+            const c = e.createCompiler(db.model, { dialect: 'sparksql', columnNames: 'dax' });
+            out[id] = c.planSql(fs.readFileSync(`conformance/queries/${id}.dax`, 'utf8'), { unnest: true }).sql;
+          }
+          console.log(JSON.stringify(out));
+          JS
           python -u - <<'PY'
-          import os
+          import json, os, time
           os.environ["SPARK_CONNECT_MODE_ENABLED"] = "1"
           os.environ["SAIL_EXECUTION__DEFAULT_PARALLELISM"] = "1"
           from pysail.spark import SparkConnectServer
@@ -60,18 +76,40 @@ jobs:
           spark.conf.set("spark.sql.ansi.enabled", "true")
           spark.conf.set("spark.sql.session.timeZone", "UTC")
           spark.conf.set("spark.sql.shuffle.partitions", "1")
-          print("ansi:", spark.conf.get("spark.sql.ansi.enabled"), "tz:", spark.conf.get("spark.sql.session.timeZone"))
+          # Print optimizer/sail/datafusion config keys
+          try:
+              rows = spark.sql("SET -v").collect()
+              opt = [f"{r[0]}={r[1]}" for r in rows if any(k in str(r[0]).lower() for k in ("opt", "pass", "cse", "subexpr", "sail", "fusion", "parallel", "join", "plan"))]
+              print("CONF:", opt[:30])
+          except Exception as ex:
+              print("SET -v ERR:", ex)
+          # Verify fixed variant_dbl & nested_case_err
           for name, sql in [
-              ("coalesce_join_plan", "EXPLAIN SELECT COUNT(*) FROM (SELECT id AS a FROM RANGE(1000) UNION ALL SELECT CAST(NULL AS BIGINT)) l JOIN (SELECT id AS b FROM RANGE(1000) UNION ALL SELECT CAST(NULL AS BIGINT)) r ON (COALESCE(l.a, 0L) = COALESCE(r.b, 0L) AND (l.a IS NULL) = (r.b IS NULL))"),
-              ("nested_case_err", "SELECT CASE WHEN x > 10 THEN CASE WHEN x > 0 THEN CAST(CONCAT('DAX: boom', CASE WHEN x IS NULL THEN '' ELSE '' END) AS BIGINT) END ELSE x END FROM (SELECT 1L AS x) t"),
-              ("variant_dbl", "SELECT REGEXP_REPLACE(CAST(CAST('NaN' AS DOUBLE) AS STRING), '^(NaN|-?Infinity)$', '\"$1\"'), REGEXP_REPLACE(CAST(CAST('-Infinity' AS DOUBLE) AS STRING), '^(NaN|-?Infinity)$', '\"$1\"'), REGEXP_REPLACE(CAST(CAST(1.5e0 AS DOUBLE) AS STRING), '^(NaN|-?Infinity)$', '\"$1\"')"),
-              ("variant_ts", "SELECT REGEXP_REPLACE(CONCAT('\"', LEFT(CAST(TIMESTAMP '2024-01-01 00:00:00' AS STRING), 19), '\"'), ' 00:00:00\"$', '\"'), REGEXP_REPLACE(CONCAT('\"', LEFT(CAST(TIMESTAMP '2024-01-01 13:45:00' AS STRING), 19), '\"'), ' 00:00:00\"$', '\"')"),
+              ("nested_case_err", "SELECT CASE WHEN x > 10 THEN CASE WHEN x > 0 THEN CAST(CASE WHEN (x > 10 AND x > 0) THEN CONCAT('DAX: boom', CASE WHEN x IS NULL THEN '' ELSE '' END) END AS BIGINT) END ELSE x END FROM (SELECT 1L AS x) t"),
+              ("variant_dbl", "SELECT REGEXP_REPLACE(REGEXP_REPLACE(REGEXP_REPLACE(CAST(CAST('NaN' AS DOUBLE) AS STRING), '^inf$', '\"Infinity\"'), '^-inf$', '\"-Infinity\"'), '^(NaN|-?Infinity)$', '\"$1\"'), REGEXP_REPLACE(REGEXP_REPLACE(REGEXP_REPLACE(CAST(CAST('-Infinity' AS DOUBLE) AS STRING), '^inf$', '\"Infinity\"'), '^-inf$', '\"-Infinity\"'), '^(NaN|-?Infinity)$', '\"$1\"')"),
           ]:
-              try:
-                  res = spark.sql(sql).collect()
-                  print(f"OK {name}: {res[0][0][:400] if name.endswith('_plan') else res}")
-              except Exception as ex:
-                  print(f"ERR {name}: {type(ex).__name__}: {str(ex).splitlines()[0]}")
+              print(f"OK {name}: {spark.sql(sql).collect()}")
+          # Profile fuzz-0069: parse/analyze/logical/physical vs execute!
+          diag = json.load(open("/tmp/diag3.json"))
+          spark.sql("CREATE OR REPLACE TEMP VIEW date_dim AS SELECT CAST(1 AS BIGINT) AS d_date_sk_1, TIMESTAMP '2024-01-01 00:00:00' AS d_date")
+          spark.sql("CREATE OR REPLACE TEMP VIEW ship_mode AS SELECT CAST(1 AS BIGINT) AS sm_ship_mode_sk, 'AIR' AS sm_type")
+          spark.sql("CREATE OR REPLACE TEMP VIEW store_sales AS SELECT CAST(1 AS BIGINT) AS ss_sold_date_sk, CAST(10.0 AS DECIMAL(19,4)) AS ss_ext_sales_price")
+          spark.sql("CREATE OR REPLACE TEMP VIEW catalog_sales AS SELECT CAST(1 AS BIGINT) AS cs_ship_mode_sk")
+          q69 = diag['tpcds/fuzz/fuzz-0069']
+          for mode in ("EXPLAIN", "EXPLAIN COST", "EXEC"):
+              t0 = time.perf_counter()
+              r = spark.sql(q69 if mode == "EXEC" else f"{mode} {q69}").collect()
+              print(f"fuzz69 {mode}: {(time.perf_counter()-t0)*1000:.1f} ms")
+          # Test fuzz-0069 with LOG10/ROUND replaced by plain ROUND(x, 2) to isolate g15 vs subquery nesting!
+          spark.sql("CREATE OR REPLACE TEMP VIEW Product AS SELECT * FROM VALUES ('A'),('B'),('C'),('D'),('E') AS t(Name)")
+          samp = diag['contoso/adv-tables/adv-tb-sample-three-of-five']
+          # Split sample: measure ONLY w20+w24+s14 vs full query, AND with LIMIT 1000000 barrier on s12!
+          t0 = time.perf_counter()
+          r = spark.sql("EXPLAIN " + samp.replace(") AS s11)", " LIMIT 1000000) AS s11)").replace(") AS s12)", " LIMIT 1000000) AS s12)").replace(") AS s10)", " LIMIT 1000000) AS s10)")).collect()
+          print(f"sample_with_limit_barriers EXPLAIN: {(time.perf_counter()-t0)*1000:.1f} ms")
+          t0 = time.perf_counter()
+          r = spark.sql(samp.replace(") AS s11)", " LIMIT 1000000) AS s11)").replace(") AS s12)", " LIMIT 1000000) AS s12)").replace(") AS s10)", " LIMIT 1000000) AS s10)")).collect()
+          print(f"sample_with_limit_barriers EXEC: {(time.perf_counter()-t0)*1000:.1f} ms -> {r}")
           spark.stop()
           server.stop()
           PY

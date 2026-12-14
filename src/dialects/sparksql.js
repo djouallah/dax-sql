@@ -142,15 +142,15 @@ export class SparkSqlDialect extends Dialect {
     return `(CASE WHEN ${db} IS NULL THEN CAST(NULL AS DOUBLE) WHEN ${db} = 0.0e0 THEN SIGNUM(${da}) * CAST('Infinity' AS DOUBLE) ELSE (${da} / CASE WHEN ${db} IS NULL OR ${db} = 0.0e0 THEN 1.0e0 ELSE ${db} END) END)`;
   }
 
-  // ANSI-mode runtime error: reference a single column from `when` to make the THEN string
-  // non-constant and deterministic (immune to DataFusion/Sail's empty-batch constant folding and
-  // legal inside GROUP BY aggregates) without repeating the full `when` guard expression.
-  // Sail's CaseExpr short-circuits untaken CASE branches at runtime.
+  // ANSI-mode runtime error: keep `CASE WHEN when` once (Sail evaluates nested CASE branches
+  // eagerly) and reference a single column from `when` to keep the THEN string non-constant and
+  // deterministic (immune to empty-batch constant folding and legal inside GROUP BY aggregates).
   err(msg, t = 'double', when) {
     const col = when && /\b_c\d+\b/.exec(when)?.[0];
-    const body = col
-      ? `CAST(CONCAT(${msg}, CASE WHEN ${col} IS NULL THEN '' ELSE '' END) AS BIGINT)`
-      : `CAST(CONCAT(${msg}, LEFT(CAST(SPARK_PARTITION_ID() AS STRING), 0)) AS BIGINT)`;
+    const nc = col
+      ? `CONCAT(${msg}, CASE WHEN ${col} IS NULL THEN '' ELSE '' END)`
+      : `CONCAT(${msg}, LEFT(CAST(SPARK_PARTITION_ID() AS STRING), 0))`;
+    const body = when ? `CAST(CASE WHEN ${when} THEN ${nc} END AS BIGINT)` : `CAST(${nc} AS BIGINT)`;
     return this.type(t) ? `CAST(${body} AS ${this.type(t)})` : body;
   }
 
@@ -187,7 +187,7 @@ export class SparkSqlDialect extends Dialect {
         if (ft === 'blank') return 'CAST(NULL AS STRING)';
         if (ft === 'int') return `CAST(${x} AS STRING)`;
         if (ft === 'decimal') return `CAST(CAST(${x} AS DOUBLE) AS STRING)`;
-        if (ft === 'double') return `REGEXP_REPLACE(CAST(CAST(${x} AS DOUBLE) AS STRING), '^(NaN|-?Infinity)$', '"$1"')`;
+        if (ft === 'double') return `REGEXP_REPLACE(REGEXP_REPLACE(REGEXP_REPLACE(CAST(CAST(${x} AS DOUBLE) AS STRING), '^inf$', '"Infinity"'), '^-inf$', '"-Infinity"'), '^(NaN|-?Infinity)$', '"$1"')`;
         if (ft === 'bool') return `CASE WHEN ${x} THEN 'true' WHEN NOT ${x} THEN 'false' END`;
         if (ft === 'date' || ft === 'datetime') return `REGEXP_REPLACE(CONCAT('"', LEFT(CAST(CAST(${x} AS TIMESTAMP) AS STRING), 19), '"'), ' 00:00:00"$', '"')`;
         return `CONCAT('"', REPLACE(REPLACE(CAST(${x} AS STRING), CHR(92), CONCAT(CHR(92), CHR(92))), '"', CONCAT(CHR(92), '"')), '"')`;

@@ -47,7 +47,7 @@ jobs:
       - name: Sail Spark SQL capability probe
         run: |
           python -u - <<'PY'
-          import os
+          import os, time
           os.environ["SPARK_CONNECT_MODE_ENABLED"] = "1"
           os.environ["SAIL_EXECUTION__DEFAULT_PARALLELISM"] = "1"
           from pysail.spark import SparkConnectServer
@@ -62,14 +62,21 @@ jobs:
           spark.conf.set("spark.sql.shuffle.partitions", "1")
           print("ansi:", spark.conf.get("spark.sql.ansi.enabled"), "tz:", spark.conf.get("spark.sql.session.timeZone"))
           for name, sql in [
-              ("basic", "SELECT 1L <=> 1L, NULL IS NOT DISTINCT FROM NULL, CAST('NaN' AS DOUBLE), ISNAN(CAST('NaN' AS DOUBLE))"),
-              ("err_short_part", "SELECT MAX(CASE WHEN x > 10 THEN CAST(CONCAT('DAX: boom', LEFT(CAST(SPARK_PARTITION_ID() AS STRING), 0)) AS BIGINT) ELSE x END) FROM (SELECT 1L AS x) t"),
-              ("struct_lambda", "SELECT ELEMENT_AT(TRANSFORM(ARRAY(NAMED_STRUCT('n', CAST(10 AS DOUBLE), 'd', CAST(2 AS DOUBLE))), _p -> _p.n / _p.d), 1)"),
-              ("log10_zero", "SELECT LOG10(0.0e0), POWER(10.0e0, 14L - FLOOR(LOG10(0.0e0)))"),
-              ("round_inf", "SELECT ROUND(CAST(0.0e0 * POWER(10.0e0, 14L - FLOOR(LOG10(0.0e0))) AS DOUBLE), 0)"),
+              ("explain_ns_eq", "EXPLAIN SELECT COUNT(*) FROM (SELECT id AS a FROM RANGE(1000) UNION ALL SELECT CAST(NULL AS BIGINT)) l JOIN (SELECT id AS b FROM RANGE(1000) UNION ALL SELECT CAST(NULL AS BIGINT)) r ON (l.a <=> r.b)"),
+              ("explain_isndf", "EXPLAIN SELECT COUNT(*) FROM (SELECT id AS a FROM RANGE(1000) UNION ALL SELECT CAST(NULL AS BIGINT)) l JOIN (SELECT id AS b FROM RANGE(1000) UNION ALL SELECT CAST(NULL AS BIGINT)) r ON (l.a IS NOT DISTINCT FROM r.b)"),
+              ("join_ns_eq_1k", "SELECT COUNT(*) FROM (SELECT id AS a FROM RANGE(1000) UNION ALL SELECT CAST(NULL AS BIGINT)) l JOIN (SELECT id AS b FROM RANGE(1000) UNION ALL SELECT CAST(NULL AS BIGINT)) r ON (l.a <=> r.b)"),
+              ("join_isndf_1k", "SELECT COUNT(*) FROM (SELECT id AS a FROM RANGE(1000) UNION ALL SELECT CAST(NULL AS BIGINT)) l JOIN (SELECT id AS b FROM RANGE(1000) UNION ALL SELECT CAST(NULL AS BIGINT)) r ON (l.a IS NOT DISTINCT FROM r.b)"),
+              ("join_dec_eq", "SELECT COUNT(*) FROM (SELECT CAST(NULL AS DECIMAL(19,4)) AS a) l JOIN (SELECT CAST(NULL AS DECIMAL(19,4)) AS b) r ON (l.a <=> r.b)"),
+              ("join_dec_isndf", "SELECT COUNT(*) FROM (SELECT CAST(NULL AS DECIMAL(19,4)) AS a) l JOIN (SELECT CAST(NULL AS DECIMAL(19,4)) AS b) r ON (l.a IS NOT DISTINCT FROM r.b)"),
+              ("join_multi_eq", "SELECT COUNT(*) FROM (SELECT CAST(NULL AS BIGINT) AS a) l LEFT JOIN (SELECT CAST(NULL AS BIGINT) AS c) m ON (l.a <=> m.c) JOIN (SELECT CAST(NULL AS BIGINT) AS b) r ON (l.a <=> r.b)"),
+              ("join_multi_isndf", "SELECT COUNT(*) FROM (SELECT CAST(NULL AS BIGINT) AS a) l LEFT JOIN (SELECT CAST(NULL AS BIGINT) AS c) m ON (l.a IS NOT DISTINCT FROM m.c) JOIN (SELECT CAST(NULL AS BIGINT) AS b) r ON (l.a IS NOT DISTINCT FROM r.b)"),
+              ("join_struct_eq", "SELECT COUNT(*) FROM (SELECT id AS a FROM RANGE(1000) UNION ALL SELECT CAST(NULL AS BIGINT)) l JOIN (SELECT id AS b FROM RANGE(1000) UNION ALL SELECT CAST(NULL AS BIGINT)) r ON (NAMED_STRUCT('v', l.a, 'n', l.a IS NULL) = NAMED_STRUCT('v', r.b, 'n', r.b IS NULL))"),
           ]:
+              t0 = time.perf_counter()
               try:
-                  print(f"OK {name}: {spark.sql(sql).collect()}")
+                  res = spark.sql(sql).collect()
+                  val = res[0][0][:450] if name.startswith("explain_") else res
+                  print(f"OK {name} ({(time.perf_counter()-t0)*1000:.1f}ms): {val}")
               except Exception as ex:
                   print(f"ERR {name}: {type(ex).__name__}: {str(ex).splitlines()[0]}")
           spark.stop()

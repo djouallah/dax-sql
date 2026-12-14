@@ -114,7 +114,7 @@ function section(sec, a, t, separators) {
   const e0 = `CASE WHEN _m <= 0.0e0 THEN 0L ELSE CAST(FLOOR(LOG10(CASE WHEN _m > 0.0e0 AND _m < CAST('Infinity' AS DOUBLE) THEN _m ELSE 1.0e0 END)) AS BIGINT) - ${k - 1}L END`;
   const carry = `COALESCE(ROUND(TRY_CAST(${safePrintf('_m / POWER(10.0e0, _e0)')} AS ${dec}), ${n}) >= ${10 ** k}, FALSE)`;
   const e = `(_e0 + CASE WHEN _m > 0.0e0 AND ${carry} THEN 1L ELSE 0L END)`;
-  return `ELEMENT_AT(TRANSFORM(ARRAY(CAST(${m} AS DOUBLE)), _m -> ELEMENT_AT(TRANSFORM(ARRAY(${e0}), _e0 -> ELEMENT_AT(TRANSFORM(ARRAY(${e}), _e -> ${assemble(sec, digits('_m / POWER(10.0e0, _e)', n, false), '_e', separators)}), 1)), 1)), 1)`;
+  return `TRY_ELEMENT_AT(TRANSFORM(ARRAY(CAST(${m} AS DOUBLE)), _m -> TRY_ELEMENT_AT(TRANSFORM(ARRAY(${e0}), _e0 -> TRY_ELEMENT_AT(TRANSFORM(ARRAY(${e}), _e -> ${assemble(sec, digits('_m / POWER(10.0e0, _e)', n, false), '_e', separators)}), 1)), 1)), 1)`;
 }
 
 function zeroLiteral(sec, separators) {

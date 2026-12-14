@@ -62,13 +62,14 @@ jobs:
           spark.conf.set("spark.sql.shuffle.partitions", "1")
           print("ansi:", spark.conf.get("spark.sql.ansi.enabled"), "tz:", spark.conf.get("spark.sql.session.timeZone"))
           for name, sql in [
-              ("struct_int_dbl", "SELECT NAMED_STRUCT('v', 1L, 'n', FALSE) = NAMED_STRUCT('v', 1.0e0, 'n', FALSE)"),
-              ("struct_dec_dbl", "SELECT NAMED_STRUCT('v', CAST(1.5 AS DECIMAL(19,4)), 'n', FALSE) = NAMED_STRUCT('v', 1.5e0, 'n', FALSE)"),
-              ("struct_str_null", "SELECT NAMED_STRUCT('v', CAST(NULL AS STRING), 'n', TRUE) = NAMED_STRUCT('v', CAST(NULL AS STRING), 'n', TRUE)"),
-              ("struct_nan", "SELECT NAMED_STRUCT('v', CAST('NaN' AS DOUBLE), 'n', FALSE) = NAMED_STRUCT('v', CAST('NaN' AS DOUBLE), 'n', FALSE)"),
+              ("coalesce_join_plan", "EXPLAIN SELECT COUNT(*) FROM (SELECT id AS a FROM RANGE(1000) UNION ALL SELECT CAST(NULL AS BIGINT)) l JOIN (SELECT id AS b FROM RANGE(1000) UNION ALL SELECT CAST(NULL AS BIGINT)) r ON (COALESCE(l.a, 0L) = COALESCE(r.b, 0L) AND (l.a IS NULL) = (r.b IS NULL))"),
+              ("nested_case_err", "SELECT CASE WHEN x > 10 THEN CASE WHEN x > 0 THEN CAST(CONCAT('DAX: boom', CASE WHEN x IS NULL THEN '' ELSE '' END) AS BIGINT) END ELSE x END FROM (SELECT 1L AS x) t"),
+              ("variant_dbl", "SELECT REGEXP_REPLACE(CAST(CAST('NaN' AS DOUBLE) AS STRING), '^(NaN|-?Infinity)$', '\"$1\"'), REGEXP_REPLACE(CAST(CAST('-Infinity' AS DOUBLE) AS STRING), '^(NaN|-?Infinity)$', '\"$1\"'), REGEXP_REPLACE(CAST(CAST(1.5e0 AS DOUBLE) AS STRING), '^(NaN|-?Infinity)$', '\"$1\"')"),
+              ("variant_ts", "SELECT REGEXP_REPLACE(CONCAT('\"', LEFT(CAST(TIMESTAMP '2024-01-01 00:00:00' AS STRING), 19), '\"'), ' 00:00:00\"$', '\"'), REGEXP_REPLACE(CONCAT('\"', LEFT(CAST(TIMESTAMP '2024-01-01 13:45:00' AS STRING), 19), '\"'), ' 00:00:00\"$', '\"')"),
           ]:
               try:
-                  print(f"OK {name}: {spark.sql(sql).collect()}")
+                  res = spark.sql(sql).collect()
+                  print(f"OK {name}: {res[0][0][:400] if name.endswith('_plan') else res}")
               except Exception as ex:
                   print(f"ERR {name}: {type(ex).__name__}: {str(ex).splitlines()[0]}")
           spark.stop()

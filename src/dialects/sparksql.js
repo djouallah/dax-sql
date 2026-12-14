@@ -28,7 +28,27 @@ const FACTS = Array.from({ length: 150 }, (_, i) => { let f = 1; for (let k = i 
 const ERR_FIXED = 'DAX: the result of a conversion or arithmetic operation is too large or too small for a fixed decimal number';
 const NONZERO_LIT = /^\(*-?(?:[1-9]\d*(?:\.\d+)?|0\.\d*[1-9]\d*)(?:e[+-]?\d+|L)?\)*$/i;
 const CONST_POW10 = /^\(*POWER\s*\(\s*(?:CAST\s*\(\s*)?10(?:L|\.0e0)?(?:\s+AS\s+DOUBLE\s*\))?\s*,\s*-?(?:[0-9]|[1-9]\d|[12]\d\d)L?\s*\)\)*$/i;
-const isNonZero = bt => NONZERO_LIT.test(bt) || CONST_POW10.test(bt) || /^\(*POWER\s*\(\s*(?:CAST\s*\(\s*)?10(?:L|\.0e0)?(?:\s+AS\s+DOUBLE\s*\))?\s*,/i.test(bt);
+const NONNULL_LIT = /^(?:'(?:\\.|[^'])*'|-?\d+(?:\.\d+)?(?:e[+-]?\d+)?L?|TRUE|FALSE|(?:DATE|TIMESTAMP) '[^']*')$/i;
+function pow10Exp(bt) {
+  let s = bt;
+  while (s.startsWith('(') && s.endsWith(')')) {
+    let d = 0, ok = true;
+    for (let i = 0; i < s.length - 1; i++) {
+      if (s[i] === '(') d++;
+      else if (s[i] === ')' && --d === 0) { ok = false; break; }
+    }
+    if (!ok) break;
+    s = s.slice(1, -1).trim();
+  }
+  const m = /^POWER\s*\(\s*(?:CAST\s*\(\s*)?10(?:L|\.0e0)?(?:\s+AS\s+DOUBLE\s*\))?\s*,([\s\S]+)\)$/i.exec(s);
+  if (!m) return null;
+  let d = 0;
+  for (const ch of m[1]) {
+    if (ch === '(') d++;
+    else if (ch === ')' && --d < 0) return null;
+  }
+  return d === 0 ? m[1].trim() : null;
+}
 const safeDiv = (num, den) => `(CASE WHEN ${den} IS NULL OR ${den} = 0.0e0 THEN CAST(NULL AS DOUBLE) ELSE (${num} / CASE WHEN ${den} IS NULL OR ${den} = 0.0e0 THEN 1.0e0 ELSE ${den} END) END)`;
 export const SERIES_STEPS = 1000000;
 
@@ -69,9 +89,29 @@ export class SparkSqlDialect extends Dialect {
     return super.literal(v, t);
   }
   // Sail 0.8.0's `a <=> b` drops NULL=NULL rows in some multi-joins, while `IS NOT DISTINCT FROM`
-  // falls back to O(N*M) NestedLoopJoinExec. Comparing NAMED_STRUCT('v', a, 'n', a IS NULL) uses
-  // Spark's structural equality inside O(N) HashJoinExec with exact NULL=NULL matching.
-  isNotDistinct(a, b) { return `(NAMED_STRUCT('v', ${a}, 'n', ${a} IS NULL) = NAMED_STRUCT('v', ${b}, 'n', ${b} IS NULL))`; }
+  // falls back to O(N*M) NestedLoopJoinExec. Comparing COALESCE(a, stand) = COALESCE(b, stand) AND
+  // (a IS NULL) = (b IS NULL) compiles to O(N) HashJoinExec and stays strictly 2-valued (FALSE,
+  // never NULL) when negated or used in CASE/WHERE. When one side is a non-NULL literal, COALESCE(a = b, FALSE)
+  // avoids repeating the other operand.
+  isNotDistinct(a, b, t) {
+    if (NONNULL_LIT.test(String(b).trim()) || NONNULL_LIT.test(String(a).trim())) {
+      return `COALESCE(${a} = ${b}, FALSE)`;
+    }
+    const stand = {
+      int: '0L',
+      double: '0.0e0',
+      decimal: 'CAST(0 AS DECIMAL(19,4))',
+      string: "''",
+      variant: "''",
+      bool: 'FALSE',
+      datetime: "TIMESTAMP '1900-01-01 00:00:00'",
+      date: "DATE '1900-01-01'",
+    }[t];
+    if (stand) {
+      return `(COALESCE(${a}, ${stand}) = COALESCE(${b}, ${stand}) AND (${a} IS NULL) = (${b} IS NULL))`;
+    }
+    return `(${a} IS NOT DISTINCT FROM ${b})`;
+  }
   limit(n, offset) {
     if (n != null) return ` LIMIT ${n}${offset ? ` OFFSET ${offset}` : ''}`;
     return offset ? ` LIMIT 2147483647 OFFSET ${offset}` : '';
@@ -88,9 +128,9 @@ export class SparkSqlDialect extends Dialect {
   div(a, b) {
     const bt = String(b).trim();
     if (NONZERO_LIT.test(bt) || CONST_POW10.test(bt)) return `(${fl(a)} / ${fl(b)})`;
-    if (isNonZero(bt)) {
-      const db = fl(b);
-      return `(${fl(a)} / CASE WHEN ${db} = 0.0e0 THEN 1.0e0 ELSE ${db} END)`;
+    const exp = pow10Exp(bt);
+    if (exp) {
+      return `(${fl(a)} / POWER(10.0e0, GREATEST(COALESCE(CAST(${exp} AS DOUBLE), 0.0e0), -300.0e0)))`;
     }
     const m = /^NULLIF\((.+),\s*0(?:L|\.0e0)?\)$/i.exec(bt);
     if (m) {
@@ -102,13 +142,14 @@ export class SparkSqlDialect extends Dialect {
     return `(CASE WHEN ${db} IS NULL THEN CAST(NULL AS DOUBLE) WHEN ${db} = 0.0e0 THEN SIGNUM(${da}) * CAST('Infinity' AS DOUBLE) ELSE (${da} / CASE WHEN ${db} IS NULL OR ${db} = 0.0e0 THEN 1.0e0 ELSE ${db} END) END)`;
   }
 
-  // ANSI-mode runtime error: when `when` is present, make the THEN value non-constant and
-  // deterministic via CONCAT(msg, CASE WHEN when THEN '' ELSE '' END) so DataFusion/Sail cannot
-  // constant-fold it on empty batches while staying legal inside GROUP BY aggregates. When `when`
-  // is absent (ORDER BY long-text-sort, never inside an aggregate), use SPARK_PARTITION_ID().
+  // ANSI-mode runtime error: reference a single column from `when` to make the THEN string
+  // non-constant and deterministic (immune to DataFusion/Sail's empty-batch constant folding and
+  // legal inside GROUP BY aggregates) without repeating the full `when` guard expression.
+  // Sail's CaseExpr short-circuits untaken CASE branches at runtime.
   err(msg, t = 'double', when) {
-    const body = when
-      ? `CAST(CASE WHEN ${when} THEN CONCAT(${msg}, CASE WHEN ${when} THEN '' ELSE '' END) END AS BIGINT)`
+    const col = when && /\b_c\d+\b/.exec(when)?.[0];
+    const body = col
+      ? `CAST(CONCAT(${msg}, CASE WHEN ${col} IS NULL THEN '' ELSE '' END) AS BIGINT)`
       : `CAST(CONCAT(${msg}, LEFT(CAST(SPARK_PARTITION_ID() AS STRING), 0)) AS BIGINT)`;
     return this.type(t) ? `CAST(${body} AS ${this.type(t)})` : body;
   }
@@ -145,12 +186,10 @@ export class SparkSqlDialect extends Dialect {
         if (ft === 'variant') return x;
         if (ft === 'blank') return 'CAST(NULL AS STRING)';
         if (ft === 'int') return `CAST(${x} AS STRING)`;
-        if (ft === 'double' || ft === 'decimal') {
-          const d = `CAST(${x} AS DOUBLE)`;
-          return `CASE WHEN ${x} IS NULL THEN NULL WHEN ISNAN(${d}) THEN '"NaN"' WHEN ABS(${d}) = CAST('Infinity' AS DOUBLE) THEN CASE WHEN ${d} < 0.0e0 THEN '"-Infinity"' ELSE '"Infinity"' END ELSE CAST(${d} AS STRING) END`;
-        }
+        if (ft === 'decimal') return `CAST(CAST(${x} AS DOUBLE) AS STRING)`;
+        if (ft === 'double') return `REGEXP_REPLACE(CAST(CAST(${x} AS DOUBLE) AS STRING), '^(NaN|-?Infinity)$', '"$1"')`;
         if (ft === 'bool') return `CASE WHEN ${x} THEN 'true' WHEN NOT ${x} THEN 'false' END`;
-        if (ft === 'date' || ft === 'datetime') return `CASE WHEN ${x} IS NULL THEN NULL WHEN CAST(${x} AS TIMESTAMP) = CAST(CAST(${x} AS DATE) AS TIMESTAMP) THEN CONCAT('"', CAST(CAST(${x} AS DATE) AS STRING), '"') ELSE CONCAT('"', LEFT(CAST(${x} AS STRING), 19), '"') END`;
+        if (ft === 'date' || ft === 'datetime') return `REGEXP_REPLACE(CONCAT('"', LEFT(CAST(CAST(${x} AS TIMESTAMP) AS STRING), 19), '"'), ' 00:00:00"$', '"')`;
         return `CONCAT('"', REPLACE(REPLACE(CAST(${x} AS STRING), CHR(92), CONCAT(CHR(92), CHR(92))), '"', CONCAT(CHR(92), '"')), '"')`;
       }
       case 'variant_number': return nodes?.[0]?.t === 'variant' ? `(CASE WHEN SUBSTRING(${x}, 1, 1) BETWEEN '0' AND '9' OR SUBSTRING(${x}, 1, 1) = '-' THEN TRY_CAST(${x} AS DOUBLE) END)` : undefined;

@@ -583,16 +583,18 @@ export class SparkSqlDialect extends Dialect {
         const sel = (isFrom || isCte) && /^(SELECT\s+)(?!\/\*|DISTINCT\b|t\d+\.|1L\b|CAST\(NULL\b)/i.exec(after);
         const parent = stack.at(-1);
         if (parent && parent.selLen && !parent.seenFrom) parent.hasExpr = true;
-        stack.push({ start: i, isFrom, selLen: sel ? sel[1].length : 0, hasUnion: false, hasBaseScan: false, hasNestedFrom: false, hasBarrier: false, seenFrom: false, hasExpr: false });
+        stack.push({ start: i, isFrom, isCte, selLen: sel ? sel[1].length : 0, hasUnion: false, hasBaseScan: false, hasNestedFrom: false, hasBarrier: false, seenFrom: false, hasExpr: false, hasChildExpr: false });
         continue;
       }
       if (ch === ')') {
         const f = stack.pop();
         if (!f) continue;
-        if (f.isFrom && f.hasUnion && /^ AS \w+/i.test(sql.slice(i + 1, i + 20))) {
+        const parent = stack.at(-1);
+        if (parent && (f.hasExpr || f.hasChildExpr)) parent.hasChildExpr = true;
+        if (f.isFrom && f.hasUnion && /^ AS \w+ (?:WHERE|ORDER BY)\b/i.test(sql.slice(i + 1, i + 30))) {
           edits.push({ pos: f.start + 1, text: 'SELECT /*+ COALESCE(1) */ * FROM (' });
           edits.push({ pos: i, text: ') AS _u' });
-        } else if (f.selLen && !f.hasUnion && !f.hasBaseScan && !f.hasBarrier && f.hasNestedFrom && f.hasExpr) {
+        } else if (f.selLen && !f.hasUnion && !f.hasBaseScan && !f.hasBarrier && f.hasNestedFrom && f.hasExpr && (f.hasChildExpr || f.isCte)) {
           edits.push({ pos: f.start + 1 + f.selLen, text: '/*+ COALESCE(1) */ ' });
         }
         continue;

@@ -355,8 +355,56 @@ function aggRefs(a) {
   return out;
 }
 
+// Columns referenced in any INNER JOIN ON condition (propagated backward through pass-through
+// projections and shared definitions). Deferring a LEFT JOIN above GROUP BY/DISTINCT when the
+// deferred columns are joined on by an enclosing INNER JOIN destroys the aggregation barrier and
+// lets optimizers commute the INNER JOIN below the deferred LEFT JOINs into a Cartesian blowup.
+function innerJoinKeyCols(root) {
+  const cols = new Set();
+  const projs = [], shareds = [];
+  const walkScalar = x => {
+    if (!x || typeof x !== 'object') return;
+    if (x.k === 'exists') { walk(x.rel); return; }
+    if (x.k === 'case') { x.w.forEach(([c, v]) => { walkScalar(c); walkScalar(v); }); walkScalar(x.e); return; }
+    if (Array.isArray(x.a)) x.a.forEach(walkScalar);
+  };
+  const walk = r => {
+    if (!r || typeof r !== 'object') return;
+    if (r.k === 'join') {
+      if (r.kind === 'inner' && r.on) for (const c of deepRefs(r.on)) cols.add(c);
+      if (r.on) walkScalar(r.on);
+      walk(r.left); walk(r.right);
+      return;
+    }
+    if (r.k === 'project') projs.push(r);
+    else if (r.k === 'shared') shareds.push(r);
+    if (r.pred) walkScalar(r.pred);
+    if (r.items) r.items.forEach(i => walkScalar(i.expr));
+    if (r.keys) r.keys.forEach(k => walkScalar(k.expr));
+    if (r.aggs) r.aggs.forEach(a => walkScalar(a.arg));
+    for (const k of [r.src, r.left, r.right, ...(r.srcs ?? [])]) walk(k);
+  };
+  for (const d of root.defs ?? []) walk(d.rel);
+  walk(root.src);
+  for (let changed = true; changed;) {
+    changed = false;
+    for (const p of projs) {
+      for (const it of p.items) {
+        if (cols.has(it.col) && it.expr.k === 'ref' && !cols.has(it.expr.col)) { cols.add(it.expr.col); changed = true; }
+      }
+    }
+    for (const s of shareds) {
+      for (let i = 0; i < s.cols.length; i++) {
+        if (cols.has(s.cols[i]) && !cols.has(s.def.rel.cols[i])) { cols.add(s.def.rel.cols[i]); changed = true; }
+      }
+    }
+  }
+  return cols;
+}
+
 function deferFdJoins(root, model) {
   if (!model) return root;
+  const joinCols = innerJoinKeyCols(root);
   const walkScalar = x => {
     if (!x || typeof x !== 'object') return x;
     if (x.k === 'exists') return { ...x, rel: R(x.rel) };
@@ -369,6 +417,15 @@ function deferFdJoins(root, model) {
     if (r.k !== 'aggregate' || !r.keys.length) return null;
     const { base, steps } = extractJoinChain(r.src);
     if (!steps.length) return null;
+    // If >= 3 LEFT JOIN dimension steps feed keys into an enclosing INNER JOIN ON, keep the
+    // GROUP BY barrier intact so optimizers cannot commute the INNER JOIN past a multi-table
+    // LEFT JOIN chain (while preserving 1-2 dimension deferrals such as SQLBI 08/24).
+    let joinFedSteps = 0;
+    for (const s of steps) {
+      if (s.kind !== 'left') continue;
+      const rs = new Set(s.right.cols);
+      if (r.keys.some(k => joinCols.has(k.col) && [...deepRefs(k.expr)].some(c => rs.has(c)))) joinFedSteps++;
+    }
     let leftCols = new Set(base.cols);
     for (let i = 0; i < steps.length; i++) {
       const step = steps[i];
@@ -381,7 +438,7 @@ function deferFdJoins(root, model) {
         const readsD = k => [...deepRefs(k.expr)].some(c => rightSet.has(c));
         const keptKeys = r.keys.filter(k => !readsD(k));
         const deferredKeys = r.keys.filter(readsD);
-        if (!usedByLaterJoin && !usedByAgg && fkKey && deferredKeys.length) {
+        if (!usedByLaterJoin && !usedByAgg && fkKey && deferredKeys.length && !(joinFedSteps >= 3 && deferredKeys.some(k => joinCols.has(k.col)))) {
           // Every non-D ref inside a deferred key must be exposed by a direct-ref kept key.
           const directKept = new Map();
           for (const k of keptKeys) if (k.expr.k === 'ref') directKept.set(k.expr.col, k);
@@ -391,6 +448,7 @@ function deferFdJoins(root, model) {
             const freshMap = new Map();
             const innerKeys = keptKeys.map(k => {
               const fc = P.newCol(k.col.name, k.col.t, { lineage: k.col.lineage, table: k.col.table, nn: k.col.nn });
+              if (joinCols.has(k.col)) joinCols.add(fc);
               freshMap.set(k.col, fc);
               if (k.expr.k === 'ref') freshMap.set(k.expr.col, fc);
               return { col: fc, expr: k.expr };
@@ -873,6 +931,7 @@ function optimizeFanoutDcount(root, model) {
 // projects, filters, windows (TOPN RANK() <= N), and limits that don't read `D`.
 function deferDimAttrsAndLift(root, model) {
   if (!model) return root;
+  const joinCols = innerJoinKeyCols(root);
   const walkScalar = (fn, x) => {
     if (!x || typeof x !== 'object') return x;
     if (x.k === 'exists') return { ...x, rel: fn(x.rel) };
@@ -898,7 +957,7 @@ function deferDimAttrsAndLift(root, model) {
         const usedByLaterJoin = steps.slice(i + 1).some(s => s.on && readsOtherD(s.on));
         const usedByAgg = r.aggs.some(a => [...aggRefs(a)].some(c => rightSet.has(c) && c !== dimCol));
         const deferredKeys = dimKey ? r.keys.filter(k => k !== dimKey && readsOtherD(k.expr)) : [];
-        if (dimKey && deferredKeys.length && !usedByLaterJoin && !usedByAgg) {
+        if (dimKey && deferredKeys.length && !usedByLaterJoin && !usedByAgg && !deferredKeys.some(k => joinCols.has(k.col))) {
           const keptKeys = r.keys.filter(k => !deferredKeys.includes(k));
           const directKept = new Map();
           for (const k of keptKeys) if (k.expr.k === 'ref') directKept.set(k.expr.col, k);
@@ -907,6 +966,7 @@ function deferDimAttrsAndLift(root, model) {
             const freshMap = new Map();
             const innerKeys = keptKeys.map(k => {
               const fc = P.newCol(k.col.name, k.col.t, { lineage: k.col.lineage, table: k.col.table, nn: k.col.nn });
+              if (joinCols.has(k.col)) joinCols.add(fc);
               freshMap.set(k.col, fc);
               if (k.expr.k === 'ref') freshMap.set(k.expr.col, fc);
               return { col: fc, expr: k.expr };

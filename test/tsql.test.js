@@ -223,6 +223,16 @@ test('range-filtered VALUES under EXCEPT and INTERSECT pre-aggregates MIN(Date) 
   }
 });
 
+test('multi-table LEFT JOIN chains feeding an enclosing INNER JOIN stay inside GROUP BY (no Store re-scan)', () => {
+  for (const id of ['relationships-summarize-cluster-date-visible', 'relationships-summarize-cluster-target-rows']) {
+    const q = query(id, 'edges');
+    for (const dialect of ['tsql', null]) {
+      const sql = compileAs('edges', q.dax, dialect);
+      assert.equal(reads(sql, 'Store'), 3, `${dialect ?? 'duckdb'} ${id} scanned Store ${reads(sql, 'Store')} times`);
+    }
+  }
+});
+
 test('all 50 SQLBI Contoso DAX Patterns queries compile to valid Fabric T-SQL with nothing Fabric lacks', () => {
   const bim = JSON.parse(readFileSync('conformance/tools/sqlbi/model.bim', 'utf8'));
   const c = createCompiler(tmslToModel(bim), { dialect: 'tsql' });

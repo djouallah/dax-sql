@@ -46,31 +46,17 @@ jobs:
           python -c "import importlib.metadata as m; print('pysail', m.version('pysail'), '| pyspark', m.version('pyspark-client' if 'pyspark-client' in {d.metadata['Name'].lower() for d in m.distributions()} else 'pyspark'))" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Sail Spark SQL capability probe
         run: |
-          node --input-type=module - <<'JS' > /tmp/diag4.json
+          node --input-type=module - <<'JS' > /tmp/diag5.json
           import { engine } from './conformance/engines/dax-sql/db.mjs';
-          import { SparkSqlDialect } from './src/index.js';
           import fs from 'fs';
           const e = await engine('.');
-          const out = {};
-          for (const id of [
-            'tpcds/fuzz/fuzz-0069',
-            'contoso/adv-tables/adv-tb-sample-three-of-five',
-            'tpcds/fuzz/fuzz-0067',
-          ]) {
-            const [m] = id.split('/');
-            const db = await e.database(`conformance/models/${m}/model.bim`, `conformance/models/${m}/data`);
-            const d1 = new SparkSqlDialect();
-            d1.flatSql = 1;
-            const c1 = e.createCompiler(db.model, { dialect: d1, columnNames: 'dax' });
-            const c6 = e.createCompiler(db.model, { dialect: 'sparksql', columnNames: 'dax' });
-            const dax = fs.readFileSync(`conformance/queries/${id}.dax`, 'utf8');
-            out[id + '_flat1'] = c1.planSql(dax, { unnest: true }).sql;
-            out[id + '_flat6'] = c6.planSql(dax, { unnest: true }).sql;
-          }
-          console.log(JSON.stringify(out));
+          const db = await e.database('conformance/models/tpcds/model.bim', 'conformance/models/tpcds/data');
+          const c = e.createCompiler(db.model, { dialect: 'sparksql', columnNames: 'dax' });
+          const sql = c.planSql(fs.readFileSync('conformance/queries/tpcds/fuzz/fuzz-0069.dax', 'utf8'), { unnest: true }).sql;
+          console.log(JSON.stringify({ sql }));
           JS
           python -u - <<'PY'
-          import json, os, time
+          import json, os, re, time
           os.environ["SPARK_CONNECT_MODE_ENABLED"] = "1"
           os.environ["SAIL_EXECUTION__DEFAULT_PARALLELISM"] = "1"
           from pysail.spark import SparkConnectServer
@@ -87,20 +73,39 @@ jobs:
           spark.sql("CREATE OR REPLACE TEMP VIEW ship_mode AS SELECT CAST(1 AS BIGINT) AS sm_ship_mode_sk, 'AIR' AS sm_type")
           spark.sql("CREATE OR REPLACE TEMP VIEW store_sales AS SELECT CAST(1 AS BIGINT) AS ss_sold_date_sk, CAST(10.0 AS DECIMAL(19,4)) AS ss_ext_sales_price")
           spark.sql("CREATE OR REPLACE TEMP VIEW catalog_sales AS SELECT CAST(1 AS BIGINT) AS cs_ship_mode_sk")
-          spark.sql("CREATE OR REPLACE TEMP VIEW Product AS SELECT * FROM VALUES ('A'),('B'),('C'),('D'),('E') AS t(Name)")
-          diag = json.load(open("/tmp/diag4.json"))
-          # 1. Test flat1 on fuzz-0069 and adv-tb-sample-three-of-five!
-          for k in ('tpcds/fuzz/fuzz-0069_flat1', 'contoso/adv-tables/adv-tb-sample-three-of-five_flat1'):
-              t0 = time.perf_counter()
-              r = spark.sql(diag[k]).collect()
-              print(f"EXEC {k} ({len(diag[k])}B): {(time.perf_counter()-t0)*1000:.1f} ms -> {len(r)} rows")
-          # 2. Prove parse-only time on flat1 vs flat6 with syntax error at end!
-          for k in ('tpcds/fuzz/fuzz-0069_flat1', 'tpcds/fuzz/fuzz-0069_flat6', 'contoso/adv-tables/adv-tb-sample-three-of-five_flat1', 'tpcds/fuzz/fuzz-0067_flat1'):
-              t0 = time.perf_counter()
+          q = json.load(open("/tmp/diag5.json"))["sql"]
+          # Extract CTE header (WITH v1 ..., w41 ...)
+          idx = q.index("\nSELECT _c5")
+          with_part = q[:idx]
+          # 1. Time w41 alone
+          t0 = time.perf_counter()
+          spark.sql(with_part + " SELECT * FROM w41").collect()
+          print(f"stage1 w41 alone: {(time.perf_counter()-t0)*1000:.1f} ms")
+          # 2. Time outer SELECT reading a trivial 1-row w41 instead of full w41!
+          outer = q[idx+1:]
+          t0 = time.perf_counter()
+          spark.sql("WITH w41 AS (SELECT 'AIR' AS _c11, 10.0e0 AS _c16) " + outer).collect()
+          print(f"stage2 outer with dummy w41: {(time.perf_counter()-t0)*1000:.1f} ms")
+          # 3. Time outer with dummy w41 AND WITHOUT the two scalar subqueries (SELECT COUNT(*) > 0 ...)
+          outer_no_sub = re.sub(r'\(SELECT COUNT\(\*\) > 0 FROM \(SELECT 1L AS _c8[^)]+\) AS s\d+ WHERE \(_c9 IS NULL\)\) AS _ex\)', 'FALSE', outer)
+          t0 = time.perf_counter()
+          spark.sql("WITH w41 AS (SELECT 'AIR' AS _c11, 10.0e0 AS _c16) " + outer_no_sub).collect()
+          print(f"stage3 outer no scalar subq: {(time.perf_counter()-t0)*1000:.1f} ms")
+          # 4. Time outer with dummy w41 AND replacing ROUND(g15) inner s14 with simple _c14
+          outer_1rnd = re.sub(r'FROM \(SELECT _c11 AS _c11, \(CAST\(CASE WHEN .* FROM w41 AS s16\) AS s15\) AS s14\) AS s13', 'FROM (SELECT _c11 AS _c11, _c16 AS _c12, ABS(_c16) AS _c13 FROM w41) AS s13', outer)
+          t0 = time.perf_counter()
+          spark.sql("WITH w41 AS (SELECT 'AIR' AS _c11, 10.0e0 AS _c16) " + outer_1rnd).collect()
+          print(f"stage4 outer 1 round only: {(time.perf_counter()-t0)*1000:.1f} ms")
+          # 5. Time full query with datafusion.optimizer.max_passes=1 vs default!
+          for k, v in [("spark.sql.optimizer.maxIterations", "5"), ("datafusion.optimizer.max_passes", "1")]:
               try:
-                  spark.sql(diag[k] + " !!!").collect()
+                  spark.conf.set(k, v)
+                  print(f"SET {k}={v} OK")
               except Exception as ex:
-                  print(f"PARSE_ERR {k} ({len(diag[k])}B): {(time.perf_counter()-t0)*1000:.1f} ms")
+                  print(f"SET {k}={v} ERR: {ex}")
+          t0 = time.perf_counter()
+          spark.sql(q).collect()
+          print(f"stage5 full q after conf: {(time.perf_counter()-t0)*1000:.1f} ms")
           spark.stop()
           server.stop()
           PY

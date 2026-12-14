@@ -58,7 +58,6 @@ h4 { font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color:
   backdrop-filter: blur(14px) saturate(1.4); border-bottom: 1px solid var(--line); }
 .top .wrap { display: grid; gap: 10px; padding-top: 10px; padding-bottom: 10px; }
 .tophead { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-.tophead nav#nav { flex: 0 1 440px; }
 @media (max-width: 1500px) { .tagline { display: none; } }
 .brand { display: inline-flex; align-items: center; gap: 11px; font-size: 30px; font-weight: 800; letter-spacing: -.035em;
   line-height: 1.1; text-decoration: none; white-space: nowrap; }
@@ -73,15 +72,6 @@ h4 { font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color:
   background: conic-gradient(from 210deg, var(--k-dax), var(--k-ctx), var(--k-ir), var(--k-sql), var(--k-dax));
   box-shadow: 0 0 18px -2px color-mix(in srgb, var(--k-dax) 70%, transparent); }
 .logo::after { content: ""; position: absolute; inset: 6px; border-radius: 3px; background: var(--page); }
-nav#nav { position: relative; display: flex; padding: 4px; border-radius: 14px; background: var(--sunken); border: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
-nav#nav a { position: relative; z-index: 1; flex: 1; text-align: center; padding: 9px 10px; border-radius: 10px; text-decoration: none;
-  color: var(--ink-2); font-size: 15px; font-weight: 550; white-space: nowrap; transition: color .2s; }
-nav#nav a:hover { color: var(--ink); }
-nav#nav a[aria-current="page"] { color: var(--ink); font-weight: 650; }
-nav#nav .ind { position: absolute; top: 4px; bottom: 4px; left: 4px; border-radius: 10px; background: var(--surface);
-  box-shadow: 0 1px 2px rgba(0,0,0,.18), inset 0 0 0 1px var(--line-2), 0 0 22px -8px color-mix(in srgb, var(--k-dax) 60%, transparent);
-  transition: transform .35s cubic-bezier(.3,.8,.2,1), width .35s cubic-bezier(.3,.8,.2,1), opacity .2s; }
-nav#nav .ind.off { opacity: 0; }
 .btn { font: inherit; font-size: 13px; color: var(--ink-2); background: var(--surface); border: 1px solid var(--line-2);
   border-radius: 8px; padding: 6px 11px; cursor: pointer; white-space: nowrap; text-decoration: none; }
 .btn:hover { color: var(--ink); border-color: var(--muted); }
@@ -137,8 +127,8 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .runbox { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 12px; border: 1px dashed var(--line-2); border-radius: 10px; }
 
-/* SQL dialects & contoso */
-#dialects.view.on, #contoso.view.on { gap: 14px; padding: 18px 0 24px; }
+/* conformance & benchmark */
+#conformance.view.on, #benchmark.view.on { gap: 14px; padding: 18px 0 24px; }
 .engbar { display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; }
 .engbar h2 { margin: 0; font-size: 18px; }
 .engstack { display: grid; gap: 16px; }
@@ -207,7 +197,6 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
 .mt header span { font: 11px system-ui, sans-serif; color: var(--muted); }
 .mt .names { display: flex; flex-wrap: wrap; gap: 3px; padding: 6px; }
 #play .ins { font-size: 11px; padding: 1px 5px; }
-#play .card[data-pane] { padding: 12px; }
 .mg-others { position: relative; z-index: 1; display: grid; gap: 8px; align-content: start; }
 .mg-others h4 { margin: 0; }
 .mg-others .mt header { padding: 4px 9px; font-size: 12px; }
@@ -231,52 +220,27 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
 select { font: inherit; font-size: 13.5px; color: var(--ink); background: var(--surface); border: 1px solid var(--line-2); border-radius: 8px; padding: 6px 8px; max-width: 100%; }
 .colchip { display: inline-flex; gap: 5px; font: 12px var(--mono); padding: 2px 8px; border-radius: 6px; background: var(--sunken); color: var(--muted); margin: 0 4px 4px 0; }
 .colchip b { color: var(--ink); font-weight: 600; }
-#play.view.on { gap: 14px; padding: 18px 0 12px; }
-.playbar { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
 .subtabs { display: flex; gap: 4px; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
 .subtabs button { font: inherit; font-size: 14px; font-weight: 600; border: 0; background: none; color: var(--ink-2); padding: 7px 16px; border-radius: 8px; cursor: pointer; }
 .subtabs button[aria-selected="true"] { background: var(--sunken); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2), 0 0 18px -6px var(--k-dax); }
-[data-pane]:not(.on) { display: none !important; }
-[data-pane].on { animation: rise .3s cubic-bezier(.2,.8,.2,1) both; }
-.qgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; height: calc(100vh - var(--top, 64px) - 98px); min-height: 440px; }
+.qgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; height: calc(100vh - var(--top, 64px) - 36px); min-height: 480px; }
 .qleft, .qright { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
 .qans { flex: 1; min-height: 0; overflow: auto; }
-#pg-dax pre { max-height: 110px; }
-.sfhead { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; } .sfhead h4 { margin: 0; }
-#pg-sf { padding: 2px; } #pg-sf button { font-size: 13px; padding: 3px 12px; }
-.sfnote { margin: 0; font-size: 13px; color: var(--ink-2); }
 #pg-sql { flex: 1; min-height: 0; } #pg-sql pre { height: 100%; max-height: none; }
 kbd { font: 11px var(--mono); border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; }
 
-
 /* how it compiles */
 #how.view.on { gap: 12px; padding: 16px 0 10px; height: calc(100vh - var(--top, 64px) - 8px); min-height: 560px; grid-template-rows: auto auto 1fr; }
-#play.view.on { gap: 10px; padding: 12px 0 12px; }
-#play .qgrid { height: calc(100vh - var(--top, 64px) - 88px); min-height: 460px; }
+#play.view.on { gap: 10px; padding: 14px 0 14px; }
 .inhead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .inhead select { flex: 1 1 180px; min-width: 0; }
 .pane-lbl { font: 700 11px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .pg-lang { padding: 2px; }
 .pg-lang button { font-size: 12.5px; padding: 4px 12px; }
 .pg-lang button:disabled { opacity: .4; cursor: not-allowed; }
-.mstrip { padding: 7px 12px; margin: 0; }
-.mstrip > summary { font-size: 13px; }
-.mstrip-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; font-size: 12.5px; }
-.mstrip-card { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--sunken); }
-.mstrip-card h4 { margin: 0 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
-.mstrip-card ul { margin: 0; padding-left: 16px; display: grid; gap: 3px; color: var(--ink-2); }
 .toplinks a[aria-current="page"] { color: var(--ink); font-weight: 650; border-bottom: 2px solid var(--k-dax); padding-bottom: 2px; }
 .bq-acts { display: inline-flex; gap: 5px; margin-left: 8px; }
 .bq-acts button { font-size: 11px; padding: 2px 7px; }
-.hero-strip { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1.15fr); gap: 8px; align-items: stretch; }
-.hero-step { display: flex; flex-direction: column; justify-content: space-between; gap: 3px; padding: 8px 11px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--surface); text-decoration: none; color: inherit; transition: border-color .15s, box-shadow .15s; }
-.hero-step:hover { border-color: var(--k-dax); box-shadow: 0 0 16px -8px var(--k-dax); }
-.hero-step .hk { font: 700 10.5px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--k-dax); display: flex; justify-content: space-between; gap: 6px; }
-.hero-step.out .hk { color: var(--k-sql); }
-.hero-step b { font-size: 13px; color: var(--ink); line-height: 1.25; }
-.hero-step small { font-size: 11.5px; color: var(--muted); line-height: 1.3; }
-.hero-op { display: flex; align-items: center; justify-content: center; font: 700 16px var(--mono); color: var(--muted); padding: 0 2px; }
-@media (max-width: 860px) { .hero-strip { grid-template-columns: 1fr; } .hero-op { display: none; } }
 
 /* semantic model viewer */
 .sm-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
@@ -292,11 +256,6 @@ kbd { font: 11px var(--mono); border: 1px solid var(--line-2); border-bottom-wid
 .sm-pill { display: inline-block; font: 600 10.5px var(--mono); padding: 1px 6px; border-radius: 999px; background: var(--sunken); border: 1px solid var(--line-2); color: var(--ink-2); }
 .sm-pill.off { opacity: .65; border-style: dashed; }
 .sm-code pre { max-height: 55vh; overflow: auto; margin: 0; }
-.sm-box { padding: 10px 14px; margin-bottom: 12px; }
-.sm-box > summary { cursor: pointer; font-weight: 650; font-size: 13.5px; color: var(--ink); display: flex; align-items: center; justify-content: space-between; gap: 10px; list-style: none; }
-.sm-box > summary::-webkit-details-marker { display: none; }
-.sm-box > summary .sub { font-weight: 400; font-size: 12.5px; }
-.sm-box[open] > summary { margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
 .pg-dialects { padding: 2px; }
 .pg-dialects button { font-size: 12px; padding: 3px 9px; }
 .howbar { display: flex; gap: 10px; align-items: center; flex-wrap: nowrap; min-width: 0; }
@@ -402,7 +361,7 @@ svg.pgx.grab { cursor: grabbing; }
 
 /* about */
 /* Bugs: big numbers, one dot per report per engine, the list in a pane of its own. */
-.bugs { height: calc(100vh - var(--top, 64px) - 80px); min-height: 420px; grid-template-rows: auto auto 1fr; overflow: hidden; }
+.bugs { height: calc(100vh - var(--top, 64px) - 160px); min-height: 420px; grid-template-rows: 1fr; overflow: hidden; }
 #bugs-body { display: grid; grid-template-rows: auto auto 1fr; gap: 14px; min-height: 0; }
 .bg-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 .bg-tiles div { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; background: var(--sunken); }
@@ -431,7 +390,6 @@ svg.pgx.grab { cursor: grabbing; }
 #eng-table .sep, #bench-table .sep { border-left: 1px solid var(--line); }
 #eng-table td:first-child, #bench-table td:first-child { padding-left: 10px; }
 #bench-table tr.floor td { background: color-mix(in srgb, var(--sunken) 65%, transparent); }
-#bench-table tr.grp-sep td { background: var(--sunken); color: var(--muted); font-size: 11px; font-weight: 650; letter-spacing: .04em; text-transform: uppercase; padding: 5px 10px; cursor: default; }
 .enghead { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .enghead h2 { margin: 0; }
 .bq-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
@@ -461,7 +419,6 @@ svg.pgx.grab { cursor: grabbing; }
 @media (max-width: 600px) {
   .wrap { padding: 0 16px; }
   .brand { font-size: 24px; } .tagline { display: none; } .toplinks { gap: 14px; }
-  nav#nav a { flex: none; font-size: 14px; padding: 8px 9px; }
   .grid4 { grid-template-columns: 1fr; }
   h2 { font-size: 23px; }
   .card { padding: 14px; }
@@ -476,13 +433,11 @@ svg.pgx.grab { cursor: grabbing; }
     <span class="tagline">DAX &amp; semantic SQL &rarr; plain SQL</span>
     <div class="toplinks">
       <a href="#play">Playground</a>
-      <a href="#contoso">Contoso</a>
       <a href="#model">Model</a>
-      <a href="#dialects">SQL Dialects</a>
+      <a href="#benchmark">Benchmark</a>
+      <a href="#conformance">Conformance</a>
       <a href="#how">How it compiles</a>
       <a href="#problem">Why</a>
-      <a href="#bugs">Bugs</a>
-      <a href="#limitations">Limitations</a>
       <a href="#about" id="aboutlink">About</a>
       <button type="button" id="theme">Light</button>
       <a class="gh" href="https://github.com/djouallah/dax-sql" aria-label="GitHub repository"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
@@ -491,27 +446,6 @@ svg.pgx.grab { cursor: grabbing; }
 </div></div>
 
 <main class="wrap">
-
-<!-- ============================== bugs: what dax-sql found upstream (data/reports.json, reports.yml) -->
-<section id="bugs" class="view">
-  <div class="card plain bugs">
-    <h2>Bugs</h2>
-    <p>Bugs dax-sql found in the engines and specs it compiles to, each reported upstream with the smallest query that
-      shows it. Fixed means closed as completed on GitHub.</p>
-    <div id="bugs-body"><div class="sub">Loading…</div></div>
-  </div>
-</section>
-
-<!-- ============================== 0. limitations -->
-<section id="limitations" class="view">
-  <div class="card plain">
-    <h2>Limitations</h2>
-    <p><b>The only guarantee</b> is the test suite, and not every query of it matches Power BI's answer. The latest CI run: <span id="lim-live">see the SQL Dialects tab</span>.
-      Nothing guarantees that a query outside the suite does. Each query matches Power BI or it does not: one that does not is a bug, whatever the reason.</p>
-
-    <p>A query that does not work stops with an error. dax-sql never returns a guessed answer.</p>
-  </div>
-</section>
 
 <!-- ============================== how it compiles (pipeline.js, plangraph.js) -->
 <section id="how" class="view">
@@ -563,14 +497,6 @@ svg.pgx.grab { cursor: grabbing; }
 
 <!-- ============================== 2. playground (default landing view: DAX / Semantic SQL + Live Data + SQL Output) -->
 <section id="play" class="view">
-  <details class="card sm-box mstrip" id="pg-mstrip">
-    <summary>
-      <span>Semantic Model: <b>Contoso V2</b> <span class="sub" id="pg-mstrip-meta">— 6 tables · 5 joins · 18 measures · live in DuckDB-WASM</span></span>
-      <span class="sub">Inspect model &amp; measures ▾ · <a href="#model" onclick="event.stopPropagation()">Full diagram &rarr;</a></span>
-    </summary>
-    <div id="pg-mstrip-body" class="mstrip-grid"></div>
-  </details>
-
   <div class="qgrid">
     <div class="qleft">
       <div class="inhead">
@@ -587,7 +513,7 @@ svg.pgx.grab { cursor: grabbing; }
         <textarea id="pg-in" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Query"></textarea>
       </div>
       <div id="pg-err"></div>
-      <div class="qans"><h4>Data <small class="sub">(live in DuckDB-WASM · Contoso V2 100k)</small></h4><div id="pg-rows"></div><div id="pg-cols"></div></div>
+      <div class="qans"><h4>Data <small class="sub">(live in DuckDB-WASM · Contoso V2 100k · <a href="#model">View model &rarr;</a>)</small></h4><div id="pg-rows"></div><div id="pg-cols"></div></div>
     </div>
     <div class="qright">
       <div class="sqlhead">
@@ -629,35 +555,40 @@ svg.pgx.grab { cursor: grabbing; }
   </div>
 </section>
 
-<!-- ============================== 3. Contoso 10M SQLBI benchmark (top-level header) -->
-<section id="contoso" class="view">
+<!-- ============================== 3. Benchmark (50 SQLBI DAX Patterns on Contoso V2 10M) -->
+<section id="benchmark" class="view">
   <div class="engbar">
     <div class="enghead">
-      <h2>Contoso 10M</h2>
+      <h2>Benchmark</h2>
     </div>
-    <span class="sub">50 SQLBI DAX Patterns queries on Contoso V2 10M: auto-generated SQL from DAX vs manually written SQL baseline on Local Parquet (same 2-vCPU runner). Choose a row to inspect per-query timings or open any query in the Playground.</span>
+    <span class="sub">50 SQLBI DAX Patterns queries on <a href="#model">Contoso V2</a> 10M (Local Parquet, single 2-vCPU runner): auto-generated SQL from DAX vs manually written SQL baseline. Choose a row to inspect per-query timings or open any query in the Playground.</span>
   </div>
   <div class="engstack">
-    <details class="card sm-box" id="bench-model">
-      <summary><span>Semantic Model: Contoso V2 (SQLBI 10M)</span><span class="sub" id="bench-model-meta">Click to inspect tables, relationships, measures, Ossie YAML &amp; TMSL ▾ · <a href="#model" onclick="event.stopPropagation()">Full diagram &rarr;</a></span></summary>
-      <div id="bench-model-body"><div class="sub">Loading model…</div></div>
-    </details>
-    <div class="engl tw"><table id="bench-table"><thead><tr><th>Engine</th><th>Version</th><th title="Auto-generated SQL from DAX vs manually written SQL baseline">SQL</th><th class="sep" title="Where the 10M-row Contoso V2 tables are read from">Storage</th><th class="n sep" title="Queries matching DuckDB on SQLBI Contoso V2 10M">Pass</th><th class="n" title="Total execution time across all matched queries">Total</th><th class="n" title="Median query latency">p50</th><th class="n" title="90th percentile query latency">p90</th><th class="n" title="99th percentile query latency">p99</th><th class="n" title="Total time relative to manually written SQL on the same storage">vs Manual</th></tr></thead><tbody></tbody></table></div>
+    <div class="engl tw"><table id="bench-table"><thead><tr><th>Engine</th><th>Version</th><th title="Auto-generated SQL from DAX vs manually written SQL baseline">SQL</th><th class="n sep" title="Queries matching DuckDB on SQLBI Contoso V2 10M">Pass</th><th class="n" title="Total execution time across all matched queries">Total</th><th class="n" title="Median query latency">p50</th><th class="n" title="90th percentile query latency">p90</th><th class="n" title="99th percentile query latency">p99</th><th class="n" title="Total time relative to manually written SQL">vs Manual</th></tr></thead><tbody></tbody></table></div>
     <div class="engr" id="bench-detail" hidden></div>
   </div>
 </section>
 
-<!-- ============================== 4. SQL dialects (Power BI conformance suite) -->
-<section id="dialects" class="view">
+<!-- ============================== 4. Conformance (8,430 Power BI tests + upstream bugs) -->
+<section id="conformance" class="view">
   <div class="engbar">
     <div class="enghead">
-      <h2>SQL Dialects</h2>
+      <h2>Conformance</h2>
+      <div class="subtabs" id="conf-tabs" role="tablist">
+        <button type="button" role="tab" data-k="suite" aria-selected="true">Test suite</button>
+        <button type="button" role="tab" data-k="bugs" aria-selected="false">Upstream bugs</button>
+      </div>
     </div>
-    <span class="sub" id="eng-sub">The conformance suite's queries, each answered by Power BI, compiled by dax-sql and run on each SQL dialect (the latest CI run of each). Each query matches Power BI's answer or it does not; choose a dialect for the ones that do not.</span>
+    <span class="sub" id="conf-sub">The conformance suite's queries, each answered by Power BI, compiled by dax-sql and run on each engine (the latest CI run of each). Choose an engine to inspect any mismatches.</span>
   </div>
-  <div class="engstack">
-    <div class="engl tw"><table id="eng-table"><thead><tr><th>Dialect</th><th>Version</th><th title="How the query plan is lowered to SQL for this dialect">Plan</th><th class="n sep" title="The queries the latest run asked: match plus not match">Total</th><th class="n">Match</th><th class="n" title="Queries whose answer is not Power BI's: other rows, an error, or refused">Not match</th><th class="n" title="Maximum generated SQL statement text length across the conformance suite">Max SQL</th></tr></thead><tbody></tbody></table></div>
+  <div class="engstack" data-conf-pane="suite">
+    <div class="engl tw"><table id="eng-table"><thead><tr><th>Engine</th><th>Version</th><th title="How the query plan is lowered to SQL for this engine">Plan</th><th class="n sep" title="The queries the latest run asked: match plus not match">Total</th><th class="n">Match</th><th class="n" title="Queries whose answer is not Power BI's: other rows, an error, or refused">Not match</th><th class="n" title="Maximum generated SQL statement text length across the conformance suite">Max SQL</th></tr></thead><tbody></tbody></table></div>
     <div class="engr" id="eng-detail" hidden></div>
+  </div>
+  <div class="engstack" data-conf-pane="bugs" hidden>
+    <div class="card plain bugs">
+      <div id="bugs-body"><div class="sub">Loading…</div></div>
+    </div>
   </div>
 </section>
 
@@ -680,6 +611,9 @@ const { sql, columns } = dax.compile(`EVALUATE SUMMARIZECOLUMNS('Date'[Year], "S
     <p>dax-sql returns the same results as Power BI, on every engine, for both DAX and SQL queries. We check this by running
       the same queries in Power BI and comparing. Blanks (<code>NULL</code>) work the Power BI way, not the SQL way:
       blank + 1 = 1, blank × 2 = blank, blank = 0 is true, and a blank key joins to a blank key.</p>
+    <h3>Limitations</h3>
+    <p><b>The only guarantee</b> is the test suite, and not every query of it matches Power BI's answer. The latest CI run: <span id="lim-live">see the <a href="#conformance">Conformance</a> tab</span>.
+      Nothing guarantees that a query outside the suite does. Each query matches Power BI or it does not: one that does not is a bug, whatever the reason. A query that does not work stops with an error; dax-sql never returns a guessed answer.</p>
     <h3>API contract</h3>
     <p>The API is fixed: function names, options, result format, dialects and error codes. Changing any of these needs a new
       version. The generated SQL is not part of the contract. It can change in any release as the compiler improves; the

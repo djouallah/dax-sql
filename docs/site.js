@@ -99,10 +99,28 @@ themeBtn.addEventListener('click', () => {
 
 const views = $$('section.view');
 let drawModelLines = () => {};
+const CONF_SUB = {
+  suite: "The conformance suite's queries, each answered by Power BI, compiled by dax-sql and run on each engine (the latest CI run of each). Choose an engine to inspect any mismatches.",
+  bugs: 'Bugs dax-sql found in the engines and specs it compiles to, each reported upstream with the smallest query that shows it. Fixed means closed as completed on GitHub.',
+};
+let confMode = 'suite';
+function setConfTab(k) {
+  confMode = k === 'bugs' ? 'bugs' : 'suite';
+  for (const b of $$('#conf-tabs button')) b.setAttribute('aria-selected', String(b.dataset.k === confMode));
+  for (const p of $$('[data-conf-pane]')) p.hidden = p.dataset.confPane !== confMode;
+  $('#conf-sub').textContent = CONF_SUB[confMode];
+  if (confMode === 'bugs') loadBugs();
+  else loadEngines();
+}
+$('#conf-tabs').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b) setConfTab(b.dataset.k); });
+
 function show() {
   let id = (location.hash || '#play').slice(1);
-  if (id === 'limits') id = 'limitations';
-  if (id === 'engines') id = 'dialects';
+  let openBugs = false;
+  if (id === 'limits' || id === 'limitations') id = 'about';
+  else if (id === 'contoso') id = 'benchmark';
+  else if (id === 'engines' || id === 'dialects') id = 'conformance';
+  else if (id === 'bugs') { id = 'conformance'; openBugs = true; }
   const view = views.find(v => v.id === id) ?? views.find(v => v.id === 'play');
   for (const v of views) v.classList.toggle('on', v === view);
   for (const a of $$('.toplinks a[href^="#"]')) {
@@ -110,52 +128,10 @@ function show() {
   }
   if (view.id === 'play') { loadEngine(); pgUpdate(); }
   if (view.id === 'model') { loadEngine(); requestAnimationFrame(() => drawModelLines()); }
-  if (view.id === 'dialects' || view.id === 'contoso') loadEngines();
-  if (view.id === 'bugs') loadBugs();
+  if (view.id === 'benchmark') loadEngines();
+  if (view.id === 'conformance') setConfTab(openBugs ? 'bugs' : confMode);
   if (view.id === 'how') showHow();
 }
-
-// Collapsible Contoso V2 semantic model card inside Engines -> Contoso 10M tab (uses the same model).
-let benchModelLoaded = false;
-$('#bench-model')?.addEventListener('toggle', ev => {
-  if (!ev.target.open || benchModelLoaded) return;
-  benchModelLoaded = true;
-  const body = $('#bench-model-body');
-  const tables = bim.model?.tables ?? [];
-  const rels = bim.model?.relationships ?? [];
-  const msCount = tables.reduce((s, t) => s + (t.measures?.length ?? 0), 0);
-  const meta = $('#bench-model-meta');
-  if (meta) meta.textContent = `${tables.length} tables · ${rels.length} relationships · ${msCount} measures`;
-  const ossieYaml = toYaml(tmslToOssie(bim, 'contoso'));
-  const tmslJson = JSON.stringify(bim, null, 2);
-  body.innerHTML = `
-    <div class="sm-head">
-      <div class="subtabs" id="bm-tabs" role="tablist">
-        <button type="button" role="tab" data-bm="details" aria-selected="true">Tables &amp; Measures</button>
-        <button type="button" role="tab" data-bm="ossie" aria-selected="false">Ossie YAML</button>
-        <button type="button" role="tab" data-bm="tmsl" aria-selected="false">TMSL</button>
-      </div>
-      <button type="button" class="btn" id="bm-copy" hidden>Copy</button>
-    </div>
-    <div id="bm-details" class="sm-grid">${renderModelDetails(bim)}</div>
-    <div id="bm-ossie" class="sm-code" hidden>${codeBlock(esc(ossieYaml), 'sql')}</div>
-    <div id="bm-tmsl" class="sm-code" hidden>${jsonBlock(tmslJson)}</div>`;
-  let bmMode = 'details';
-  const bmCopy = $('#bm-copy', body);
-  const showBm = k => {
-    bmMode = k;
-    for (const b of $$('#bm-tabs button', body)) b.setAttribute('aria-selected', String(b.dataset.bm === k));
-    $('#bm-details', body).hidden = k !== 'details';
-    $('#bm-ossie', body).hidden = k !== 'ossie';
-    $('#bm-tmsl', body).hidden = k !== 'tmsl';
-    bmCopy.hidden = k === 'details';
-    bmCopy.textContent = k === 'ossie' ? 'Copy YAML' : 'Copy TMSL';
-  };
-  $('#bm-tabs', body).addEventListener('click', e => { const b = e.target.closest('button[data-bm]'); if (b) showBm(b.dataset.bm); });
-  bmCopy.onclick = async () => {
-    try { await navigator.clipboard.writeText(bmMode === 'ossie' ? ossieYaml : tmslJson); bmCopy.textContent = 'Copied'; setTimeout(() => showBm(bmMode), 1200); } catch { /* none */ }
-  };
-});
 
 // ---------------------------------------------------------------- how it compiles (pipeline.js, on demand)
 let how = null;
@@ -214,7 +190,7 @@ async function loadEngines() {
     benchDax = j.sqlbiDax ?? {};
   } catch {
     body.innerHTML = '<tr><td colspan="7">No results yet: CI writes them when the site is deployed.</td></tr>';
-    bbody.innerHTML = '<tr><td colspan="10">No benchmark results yet: CI writes them when SQLBI Benchmark completes.</td></tr>';
+    bbody.innerHTML = '<tr><td colspan="9">No benchmark results yet: CI writes them when SQLBI Benchmark completes.</td></tr>';
     return;
   }
   body.innerHTML = engines.map((e, i) => {
@@ -226,24 +202,16 @@ async function loadEngines() {
   for (const tr of body.querySelectorAll('tr')) tr.addEventListener('click', () => engDetail(+tr.dataset.i));
 
   if (!benchmarks.length) {
-    bbody.innerHTML = '<tr><td colspan="10">No Contoso 10M benchmark results yet.</td></tr>';
+    bbody.innerHTML = '<tr><td colspan="9">No Contoso 10M benchmark results yet.</td></tr>';
     return;
   }
-  const bRows = [];
-  let prevStorage = null;
-  benchmarks.forEach((b, i) => {
-    if (b.storage !== prevStorage) {
-      prevStorage = b.storage;
-      const label = b.storage === 'OneLake' ? 'OneLake (Fabric Data Warehouse)' : 'Local Parquet (GitHub Actions 2-vCPU runner)';
-      bRows.push(`<tr class="grp-sep"><td colspan="10">${esc(label)}</td></tr>`);
-    }
+  bbody.innerHTML = benchmarks.map((b, i) => {
     const modeTitle = b.modeDetail ? ` title="${esc(b.modeDetail)}"` : '';
     const bad = b.pass < b.total;
     const failTitle = b.fails?.length ? ` title="${esc(b.fails.map(f => `${f.id}: ${f.detail}`).join('\n'))}"` : '';
     const ratio = b.vsFloor == null ? '—' : b.isFloor ? '1.00x (baseline)' : `${b.vsFloor.toFixed(2)}x`;
-    bRows.push(`<tr data-bi="${i}"${b.isFloor ? ' class="floor"' : ''}><td><b>${esc(b.engine)}</b></td><td>${esc(b.version ?? '')}</td><td${modeTitle}><small>${esc(b.mode ?? '')}</small></td><td class="sep"><small>${esc(b.storage ?? '')}</small></td><td class="n sep${bad ? ' bad' : ''}"${failTitle}><b>${b.pass}/${b.total}</b></td><td class="n">${fmtMs(b.totalMs)}</td><td class="n">${fmtMs(b.p50Ms)}</td><td class="n">${fmtMs(b.p90Ms)}</td><td class="n">${fmtMs(b.p99Ms)}</td><td class="n"><b>${esc(ratio)}</b></td></tr>`);
-  });
-  bbody.innerHTML = bRows.join('');
+    return `<tr data-bi="${i}"${b.isFloor ? ' class="floor"' : ''}><td><b>${esc(b.engine)}</b></td><td>${esc(b.version ?? '')}</td><td${modeTitle}><small>${esc(b.mode ?? '')}</small></td><td class="n sep${bad ? ' bad' : ''}"${failTitle}><b>${b.pass}/${b.total}</b></td><td class="n">${fmtMs(b.totalMs)}</td><td class="n">${fmtMs(b.p50Ms)}</td><td class="n">${fmtMs(b.p90Ms)}</td><td class="n">${fmtMs(b.p99Ms)}</td><td class="n"><b>${esc(ratio)}</b></td></tr>`;
+  }).join('');
   for (const tr of bbody.querySelectorAll('tr[data-bi]')) tr.addEventListener('click', () => benchDetail(+tr.dataset.bi));
 }
 
@@ -469,26 +437,6 @@ function rowsBox(el, getSql, { dialect = () => 'duckdb', auto = false } = {}) {
     '// measures: what the numbers mean',
     ...s.measures.map(m => `[${m}] := ${raw.tables.flatMap(t => t.measures ?? []).find(x => x.name === m).expression}`),
   ].join('\n');
-  // The joins the compiler wrote, read from its SQL.
-  const joinsOf = sql => {
-    const alias = new Map([...sql.matchAll(/"([^"]+)" AS (\w+)/g)].map(m => [m[2], m[1]]));
-    return [...sql.matchAll(/JOIN "([^"]+)" AS (\w+) ON (\w+)\."([^"]+)" = (\w+)\."([^"]+)"/g)].map(m => {
-      const [, t, a, l, lc, r, rc] = m;
-      const [mine, other, otherCol] = l === a ? [lc, r, rc] : [rc, l, lc];
-      return `${alias.get(other) ?? other} meets ${t} on ${otherCol}${otherCol === mine ? '' : ` = ${mine}`}`;
-    });
-  };
-  // Step 5: the hand-written SQL and the compiler's, run side by side.
-  async function compare() {
-    const s = steps[i], el = $('#p-cmp');
-    if (!s.compare || !el || engineState !== 'ready') return;
-    const [x, y] = await Promise.all([run(s.sql), run(compile(s.dax).sql)]);
-    const norm = r => JSON.stringify(r.rows.map(row => row.map(cell)));
-    el.innerHTML = norm(x) === norm(y)
-      ? `<span class="chip match"><i>=</i>the same ${plural(x.rows.length, 'row')} as the hand-written SQL</span>`
-      : '<span class="chip differs"><i>&times;</i>the rows differ from the hand-written SQL</span>';
-  }
-  onEngine.add(compare);
   function render() {
     const s = steps[i];
     for (const b of $$('button', stepper)) {
@@ -498,28 +446,22 @@ function rowsBox(el, getSql, { dialect = () => 'duckdb', auto = false } = {}) {
     }
     $('#caption').textContent = s.say;
     $('#p-write-h').textContent = s.writeHead ?? (s.lang === 'model' ? 'What the model holds, written once'
-      : s.lang === 'sql' ? (s.compare ? 'What you wrote, by hand' : 'What you write, by hand') : 'What you write');
+      : s.lang === 'sql' ? 'What you write, by hand' : 'What you write');
     $('#p-write').innerHTML = s.lang === 'sql' ? sqlBlock(s.write) : daxBlock(s.lang === 'model' ? modelText(s) : s.write);
     rowsEl.parentElement.hidden = s.lang === 'model';
     const right = $('#p-right'), head = $('#p-right-h'), meta = $('#p-meta');
     meta.textContent = '';
     if (s.lang === 'model') {
       head.textContent = 'Written once, for every question';
-      right.innerHTML = `${chips('model', s.checks)}<p class="sub">A model answers nothing by itself: it is asked. The whole model is in the <a href="#play">Playground</a>.</p>`;
+      right.innerHTML = `${chips('model', s.checks)}<p class="sub">A model answers nothing by itself: it is asked. Inspect the full model in the <a href="#model">Model</a> tab.</p>`;
     } else if (!s.dax) {
       head.textContent = s.rightHead ?? 'What you must get right, in every query';
       right.innerHTML = chips(s.who ?? 'you', s.checks);
     } else {
       const sql = compile(s.dax).sql, st = stats(sql);
       meta.textContent = `${plural(st.lines, 'line')} · ${plural(st.selects, 'SELECT')}`;
-      if (s.compare) {
-        head.textContent = 'The SQL dax-sql compiled from the names: the same joins';
-        right.innerHTML = `${chips('join', joinsOf(sql))}${sqlBlock(sql)}<div id="p-cmp"></div>`;
-        compare();
-      } else {
-        head.textContent = 'The model did these';
-        right.innerHTML = `${chips('model', s.checks)}<h4>The SQL that runs, compiled in your browser</h4>${sqlBlock(sql)}`;
-      }
+      head.textContent = 'The model did these';
+      right.innerHTML = `${chips('model', s.checks)}<h4>The SQL that runs, compiled in your browser</h4>${sqlBlock(sql)}`;
     }
     for (const el of $$('#walk .rv')) { el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); }
     if (s.lang !== 'model') rows();
@@ -580,16 +522,6 @@ if (saved && compile(saved, { dialect: 'duckdb' }).error) saved = null;
 pgIn.value = saved ?? exQuery(0, 'dax');
 syncLangTab(pgIn.value);
 const pgRows = rowsBox($('#pg-rows'), () => pg.duckCompiled?.sql, { auto: true });
-
-// Inline collapsible Semantic Model summary strip right above the Playground.
-{
-  const tables = bim.model.tables, rels = bim.model.relationships ?? [];
-  const ms = tables.flatMap(t => t.measures ?? []);
-  $('#pg-mstrip-body').innerHTML = `
-    <div class="mstrip-card"><h4>Tables (${tables.length})</h4><ul>${tables.map(t => `<li><b>${esc(t.name)}</b> <span class="sub">(${(t.columns ?? []).length} cols)</span></li>`).join('')}</ul></div>
-    <div class="mstrip-card"><h4>Relationships (${rels.length})</h4><ul>${rels.map(r => `<li><code>${esc(r.fromTable)}[${esc(r.fromColumn)}]</code> &rarr; <code>${esc(r.toTable)}[${esc(r.toColumn)}]</code>${r.isActive === false ? ' <span class="sm-pill off">inactive</span>' : ''}</li>`).join('')}</ul></div>
-    <div class="mstrip-card"><h4>Measures (${ms.length})</h4><ul>${ms.slice(0, 7).map(m => `<li><code>[${esc(m.name)}]</code> = <code>${esc(String(m.expression).slice(0, 52))}${String(m.expression).length > 52 ? '…' : ''}</code></li>`).join('')}<li><a href="#model">All ${ms.length} measures &amp; diagram &rarr;</a></li></ul></div>`;
-}
 
 try { pg.dialect = localStorage.getItem('pgDialect') ?? 'duckdb'; } catch { /* none */ }
 const JSON_TOKEN = /(&quot;(?:[^&]|&(?!quot;))*?&quot;)(\s*:)?|\b(-?\d+(?:\.\d+)?)\b/g;

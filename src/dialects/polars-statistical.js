@@ -62,7 +62,7 @@ class Builder {
     return name;
   }
   sum(nExpr, termExpr, p = 's') {
-    if (this.spark) return this.let(`AGGREGATE(TRANSFORM(CASE WHEN CAST(${nExpr} AS BIGINT) > 0 THEN SEQUENCE(CAST(0 AS BIGINT), CAST(${nExpr} AS BIGINT) - 1) ELSE CAST(ARRAY() AS ARRAY<BIGINT>) END, dax_k -> ${termExpr}), CAST(0 AS DOUBLE), (dax_acc, dax_v) -> dax_acc + dax_v)`, p);
+    if (this.spark) return this.let(`AGGREGATE(CASE WHEN CAST(${nExpr} AS BIGINT) > 0 THEN SEQUENCE(CAST(0 AS BIGINT), CAST(${nExpr} AS BIGINT) - 1) ELSE CAST(ARRAY() AS ARRAY<BIGINT>) END, CAST(0 AS DOUBLE), (dax_acc, dax_k) -> dax_acc + (${termExpr}))`, p);
     if (!this.df) return this.let(`array_sum(array_transform(range(CAST(0 AS BIGINT), ${nExpr}), lambda dax_k: ${termExpr}))`, p);
     if (this.inline) return `(SELECT SUM(${termExpr}) FROM generate_series(0, 200) AS dax_t(dax_k) WHERE dax_k < ${nExpr})`;
     const name = `dax_${p}${++this.n}`;

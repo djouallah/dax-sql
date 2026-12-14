@@ -16,7 +16,8 @@ const safePrintf = m => `CASE WHEN CAST(${m} AS DOUBLE) > 0.0e0 AND CAST(${m} AS
 export function sparkGeneralNumber(x, t) {
   if (t === 'int') return `CAST(${x} AS STRING)`;
   if (t === 'bool') return `CASE ${x} WHEN TRUE THEN 'True' WHEN FALSE THEN 'False' END`;
-  const d = `CAST(${x} AS DOUBLE)`;
+  const bind = String(x).length > 32;
+  const d = bind ? '_fx' : `CAST(${x} AS DOUBLE)`;
   const ad = `ABS(${d})`;
   // Sail's printf('%.14e', x) misformats IEEE subnormals (|x| < 1e-307) and 0.0: scale subnormals
   // by 1e100 before formatting, and substitute 1.0e0 for 0/NULL/NaN/Infinity.
@@ -32,7 +33,8 @@ export function sparkGeneralNumber(x, t) {
   const sci = `CONCAT(${sign}, ${mant}, 'E', CASE WHEN ${e} < 0 THEN '-' ELSE '+' END, ${expStr})`;
   const sub1 = `CONCAT(${sign}, '0.', REPEAT('0', CAST(LEAST(GREATEST(-(${e}) - 1L, 0L), 15L) AS INT)), ${digs})`;
   const ge1 = `CONCAT(${sign}, CASE WHEN ${k} <= (${e} + 1L) THEN CONCAT(${digs}, REPEAT('0', CAST(LEAST(GREATEST((${e} + 1L) - ${k}, 0L), 15L) AS INT))) ELSE CONCAT(LEFT(${digs}, CAST(LEAST(GREATEST(${e} + 1L, 1L), 15L) AS INT)), '.', SUBSTRING(${digs}, CAST(LEAST(GREATEST(${e} + 2L, 2L), 16L) AS INT))) END)`;
-  return `CASE WHEN ${d} IS NULL THEN NULL WHEN ISNAN(${d}) THEN 'NaN' WHEN ${ad} = CAST('Infinity' AS DOUBLE) THEN CASE WHEN ${d} < 0.0e0 THEN '-Infinity' ELSE 'Infinity' END WHEN ${d} = 0.0e0 THEN CASE WHEN LEFT(CAST(${d} AS STRING), 1) = '-' THEN '-0' ELSE '0' END WHEN (${e} < 0L AND (${k} - ${e}) > 16L) OR ${e} >= 15L THEN ${sci} WHEN ${e} < 0L THEN ${sub1} ELSE ${ge1} END`;
+  const out = `CASE WHEN ${d} IS NULL THEN NULL WHEN ISNAN(${d}) THEN 'NaN' WHEN ${ad} = CAST('Infinity' AS DOUBLE) THEN CASE WHEN ${d} < 0.0e0 THEN '-Infinity' ELSE 'Infinity' END WHEN ${d} = 0.0e0 THEN CASE WHEN LEFT(CAST(${d} AS STRING), 1) = '-' THEN '-0' ELSE '0' END WHEN (${e} < 0L AND (${k} - ${e}) > 16L) OR ${e} >= 15L THEN ${sci} WHEN ${e} < 0L THEN ${sub1} ELSE ${ge1} END`;
+  return bind ? `TRY_ELEMENT_AT(TRANSFORM(ARRAY(CAST(${x} AS DOUBLE)), _fx -> ${out}), 1)` : out;
 }
 
 // m >= 0 rounded to n decimal places as exact DECIMAL text ("1234.50" or "1235").
@@ -143,18 +145,23 @@ export function formatNumber(x, spec, t, locale) {
   if (t === 'bool') { x = `CAST(${x} AS BIGINT)`; t = 'int'; }
   if (spec.bool) return `CASE WHEN (${x}) IS NULL THEN '' WHEN (${x}) <> 0 THEN ${q(spec.bool[0])} ELSE ${q(spec.bool[1])} END`;
   const vt = t === 'int' ? 'int' : 'double';
-  const v = vt === 'int' ? `(${x})` : `CAST(${x} AS DOUBLE)`;
+  const raw = vt === 'int' ? `CAST(${x} AS BIGINT)` : `CAST(${x} AS DOUBLE)`;
+  const bind = String(x).length > 32;
+  const v = bind ? '_fx' : (vt === 'int' ? `(${x})` : `CAST(${x} AS DOUBLE)`);
   const [pos, neg, zero] = spec.sections;
   const z = zeroLiteral(zero ?? pos, separators);
+  let out;
   if (!neg) {
     const a = `ABS(${v})`, body = section(pos, a, vt, separators);
     const rz = roundsToZero(pos, a, vt);
-    return `CASE WHEN ${v} IS NULL THEN '' WHEN ${v} = 0 OR ${rz} THEN ${z} ELSE CONCAT(CASE WHEN ${v} < 0 THEN '-' ELSE '' END, ${body}) END`;
+    out = `CASE WHEN ${v} IS NULL THEN '' WHEN ${v} = 0 OR ${rz} THEN ${z} ELSE CONCAT(CASE WHEN ${v} < 0 THEN '-' ELSE '' END, ${body}) END`;
+  } else {
+    const minus = `(-${v})`;
+    const negText = `CASE WHEN ${roundsToZero(neg, minus, vt)} THEN ${z} ELSE ${section(neg, minus, vt, separators)} END`;
+    const posText = zero ? `CASE WHEN ${roundsToZero(pos, v, vt)} THEN ${z} ELSE ${section(pos, v, vt, separators)} END` : section(pos, v, vt, separators);
+    out = `CASE WHEN ${v} IS NULL THEN '' WHEN ${v} > 0 THEN ${posText} WHEN ${v} = 0 THEN ${z} ELSE ${negText} END`;
   }
-  const minus = `(-${v})`;
-  const negText = `CASE WHEN ${roundsToZero(neg, minus, vt)} THEN ${z} ELSE ${section(neg, minus, vt, separators)} END`;
-  const posText = zero ? `CASE WHEN ${roundsToZero(pos, v, vt)} THEN ${z} ELSE ${section(pos, v, vt, separators)} END` : section(pos, v, vt, separators);
-  return `CASE WHEN ${v} IS NULL THEN '' WHEN ${v} > 0 THEN ${posText} WHEN ${v} = 0 THEN ${z} ELSE ${negText} END`;
+  return bind ? `TRY_ELEMENT_AT(TRANSFORM(ARRAY(${raw}), _fx -> ${out}), 1)` : out;
 }
 
 // --- dates (Java DateTimeFormatter via Spark SQL DATE_FORMAT) ----------------------------

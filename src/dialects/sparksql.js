@@ -581,7 +581,9 @@ export class SparkSqlDialect extends Dialect {
         const isFrom = /\bFROM\s*$/i.test(before);
         const isCte = /\b[vw]\d+\s+AS\s*$/i.test(before);
         const sel = (isFrom || isCte) && /^(SELECT\s+)(?!\/\*|DISTINCT\b|t\d+\.|1L\b|CAST\(NULL\b)/i.exec(after);
-        stack.push({ start: i, isFrom, selLen: sel ? sel[1].length : 0, hasUnion: false, hasBaseScan: false, hasNestedFrom: false, hasBarrier: false });
+        const parent = stack.at(-1);
+        if (parent && parent.selLen && !parent.seenFrom) parent.hasExpr = true;
+        stack.push({ start: i, isFrom, selLen: sel ? sel[1].length : 0, hasUnion: false, hasBaseScan: false, hasNestedFrom: false, hasBarrier: false, seenFrom: false, hasExpr: false });
         continue;
       }
       if (ch === ')') {
@@ -590,7 +592,7 @@ export class SparkSqlDialect extends Dialect {
         if (f.isFrom && f.hasUnion && /^ AS \w+/i.test(sql.slice(i + 1, i + 20))) {
           edits.push({ pos: f.start + 1, text: 'SELECT /*+ COALESCE(1) */ * FROM (' });
           edits.push({ pos: i, text: ') AS _u' });
-        } else if (f.selLen && !f.hasUnion && !f.hasBaseScan && !f.hasBarrier && f.hasNestedFrom) {
+        } else if (f.selLen && !f.hasUnion && !f.hasBaseScan && !f.hasBarrier && f.hasNestedFrom && f.hasExpr) {
           edits.push({ pos: f.start + 1 + f.selLen, text: '/*+ COALESCE(1) */ ' });
         }
         continue;
@@ -599,11 +601,14 @@ export class SparkSqlDialect extends Dialect {
       if (!top || (!top.isFrom && !top.selLen)) continue;
       if (ch === 'U' && sql.startsWith('UNION ALL', i)) top.hasUnion = true;
       else if (ch === 'F' && sql.startsWith('FROM ', i)) {
+        top.seenFrom = true;
         const next = sql.slice(i + 5, i + 12);
         if (next[0] === '`') top.hasBaseScan = true;
         else if (next[0] === '(' || /^[vw]\d+\b/.test(next)) top.hasNestedFrom = true;
       } else if ((ch === 'G' && sql.startsWith('GROUP BY ', i)) || (ch === 'J' && sql.startsWith('JOIN ', i))) {
         top.hasBarrier = true;
+      } else if (top.selLen && !top.seenFrom && ch === 'C' && sql.startsWith('CASE ', i)) {
+        top.hasExpr = true;
       }
     }
     if (!edits.length) return sql;

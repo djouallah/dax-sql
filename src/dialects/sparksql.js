@@ -89,7 +89,11 @@ export class SparkSqlDialect extends Dialect {
       return `(${fl(a)} / CASE WHEN ${db} = 0.0e0 THEN 1.0e0 ELSE ${db} END)`;
     }
     const m = /^NULLIF\((.+),\s*0(?:L|\.0e0)?\)$/i.exec(bt);
-    if (m) return safeDiv(fl(a), fl(m[1]));
+    if (m) {
+      const inner = m[1].trim();
+      if (NONZERO_LIT.test(inner)) return `(${fl(a)} / ${fl(inner)})`;
+      return safeDiv(fl(a), fl(inner));
+    }
     const db = fl(b);
     return `(CASE WHEN ${db} IS NULL THEN CAST(NULL AS DOUBLE) WHEN ${db} = 0.0e0 THEN SIGNUM(${fl(a)}) * CAST('Infinity' AS DOUBLE) ELSE (${fl(a)} / CASE WHEN ${db} IS NULL OR ${db} = 0.0e0 THEN 1.0e0 ELSE ${db} END) END)`;
   }

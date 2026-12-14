@@ -12,6 +12,8 @@ import sys
 import time
 
 os.environ["SPARK_CONNECT_MODE_ENABLED"] = "1"
+if os.environ.get("SPARKSQL_PARTITIONS"):
+    os.environ.setdefault("SAIL_EXECUTION__DEFAULT_PARALLELISM", os.environ["SPARKSQL_PARTITIONS"])
 from pysail.spark import SparkConnectServer
 
 

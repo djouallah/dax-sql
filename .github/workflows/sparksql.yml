@@ -66,8 +66,15 @@ jobs:
               ("values_list", "SELECT * FROM (VALUES ('ABS', 0L), ('SUM', 1L)) AS v1(_c1, _c2) WHERE _c1 = 'SUM'"),
               ("join_ns_eq", "SELECT COUNT(*) FROM (SELECT CAST(NULL AS BIGINT) AS a UNION ALL SELECT 1L) l JOIN (SELECT CAST(NULL AS BIGINT) AS b UNION ALL SELECT 1L) r ON (l.a <=> r.b)"),
               ("join_isndf", "SELECT COUNT(*) FROM (SELECT CAST(NULL AS BIGINT) AS a UNION ALL SELECT 1L) l JOIN (SELECT CAST(NULL AS BIGINT) AS b UNION ALL SELECT 1L) r ON (l.a IS NOT DISTINCT FROM r.b)"),
-              ("join_or_null", "SELECT COUNT(*) FROM (SELECT CAST(NULL AS BIGINT) AS a UNION ALL SELECT 1L) l JOIN (SELECT CAST(NULL AS BIGINT) AS b UNION ALL SELECT 1L) r ON (l.a = r.b OR (l.a IS NULL AND r.b IS NULL))"),
               ("err_empty_nc", "SELECT CAST(CASE WHEN x > 10 THEN CONCAT('DAX: boom', CASE WHEN x > 10 THEN '' ELSE '' END) END AS BIGINT) FROM (SELECT 1L AS x WHERE FALSE) t"),
+              ("err_short_circuit", "SELECT CASE WHEN x > 10 THEN CAST(CONCAT('DAX: boom', LEFT(CAST(MONOTONICALLY_INCREASING_ID() AS STRING), 0)) AS BIGINT) ELSE x END FROM (SELECT 1L AS x) t"),
+              ("err_short_empty", "SELECT CASE WHEN x > 10 THEN CAST(CONCAT('DAX: boom', LEFT(CAST(MONOTONICALLY_INCREASING_ID() AS STRING), 0)) AS BIGINT) ELSE x END FROM (SELECT 1L AS x WHERE FALSE) t"),
+              ("err_short_agg", "SELECT MAX(CASE WHEN x > 10 THEN CAST(CONCAT('DAX: boom', LEFT(CAST(MONOTONICALLY_INCREASING_ID() AS STRING), 0)) AS BIGINT) ELSE x END) FROM (SELECT 1L AS x) t"),
+              ("err_short_part", "SELECT MAX(CASE WHEN x > 10 THEN CAST(CONCAT('DAX: boom', LEFT(CAST(SPARK_PARTITION_ID() AS STRING), 0)) AS BIGINT) ELSE x END) FROM (SELECT 1L AS x) t"),
+              ("struct_lambda", "SELECT ELEMENT_AT(TRANSFORM(ARRAY(NAMED_STRUCT('n', CAST(10 AS DOUBLE), 'd', CAST(2 AS DOUBLE))), _p -> CASE WHEN _p.d IS NULL OR _p.d = 0.0e0 THEN CAST(NULL AS DOUBLE) ELSE _p.n / CASE WHEN _p.d IS NULL OR _p.d = 0.0e0 THEN 1.0e0 ELSE _p.d END END), 1)"),
+              ("union_translate", "SELECT * FROM (SELECT 'Time Calc' AS a, 'TC' AS b UNION ALL SELECT 'Fields' AS a, 'F' AS b) t WHERE TRANSLATE(a, 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') = 'PRODUCT'"),
+              ("union_upper", "SELECT * FROM (SELECT 'Time Calc' AS a, 'TC' AS b UNION ALL SELECT 'Fields' AS a, 'F' AS b) t WHERE UPPER(a) = 'PRODUCT'"),
+              ("explain_parts", "EXPLAIN SELECT a, SUM(b) FROM (SELECT 1L AS a, 2.0e0 AS b) t GROUP BY a"),
           ]
           for name, sql in checks:
               try:

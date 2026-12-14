@@ -68,7 +68,10 @@ export class SparkSqlDialect extends Dialect {
     }
     return super.literal(v, t);
   }
-  isNotDistinct(a, b) { return `(${a} IS NOT DISTINCT FROM ${b})`; }
+  // Sail 0.8.0's `a <=> b` drops NULL=NULL rows in some multi-joins, while `IS NOT DISTINCT FROM`
+  // falls back to O(N*M) NestedLoopJoinExec. Comparing NAMED_STRUCT('v', a, 'n', a IS NULL) uses
+  // Spark's structural equality inside O(N) HashJoinExec with exact NULL=NULL matching.
+  isNotDistinct(a, b) { return `(NAMED_STRUCT('v', ${a}, 'n', ${a} IS NULL) = NAMED_STRUCT('v', ${b}, 'n', ${b} IS NULL))`; }
   limit(n, offset) {
     if (n != null) return ` LIMIT ${n}${offset ? ` OFFSET ${offset}` : ''}`;
     return offset ? ` LIMIT 2147483647 OFFSET ${offset}` : '';
@@ -158,7 +161,7 @@ export class SparkSqlDialect extends Dialect {
       case 'split_part': return `SPLIT_PART(${x}, ${y}, CAST(GREATEST(${z}, 1) AS INT))`;
       case 'regexp_replace': return `REGEXP_REPLACE(${x}, ${y}, ${z})`;
       case 'rtrim': return `TRIM(TRAILING ' ' FROM ${x})`;
-      case 'trunc': return `(CASE WHEN CAST(${x} AS DOUBLE) >= 0.0e0 THEN FLOOR(CAST(${x} AS DOUBLE)) ELSE CEIL(CAST(${x} AS DOUBLE)) END)`;
+      case 'trunc': return `(SIGNUM(CAST(${x} AS DOUBLE)) * FLOOR(ABS(CAST(${x} AS DOUBLE))))`;
       case 'mod': return `(CAST(${x} AS BIGINT) % NULLIF(CAST(${y} AS BIGINT), 0L))`;
       case 'date_diff_microsecond': return `(UNIX_MICROS(CAST(${y} AS TIMESTAMP)) - UNIX_MICROS(CAST(${x} AS TIMESTAMP)))`;
       case 'add_microseconds': return `TIMESTAMP_MICROS(UNIX_MICROS(CAST(${x} AS TIMESTAMP)) + CAST(${y} AS BIGINT))`;

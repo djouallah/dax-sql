@@ -67,9 +67,12 @@ export class TSqlDialect extends Dialect {
   liftExpr(name, args, nodes) {
     return name === 'parse_number' ? `CAST(${this.fn(name, args, nodes)} AS FLOAT)` : null;
   }
+  _localStat = new Map();
   liftCall(name, args, src, rid, alias, addCte) {
     if (name === 'dax_xirr') return liftTsqlXirr(args, src, rid, alias, addCte);
-    return liftStatistical(name, args, src, rid, alias, addCte);
+    const res = liftStatistical(name, args, src, rid, alias, addCte);
+    if (res.local) this._localStat.set(res.cte, res.local);
+    return res;
   }
   // The financial functions (tsql-financial.js).
   financialFns = true;
@@ -308,30 +311,84 @@ export class TSqlDialect extends Dialect {
   // query's. ctes: { name, sql, reads } in order, each read after those it reads.
   statements(ctes, body, bodyReads) {
     const INLINE = 200000;
+    const localMap = new Map(this._localStat);
+    this._localStat.clear();
     const unquoted = sql => sql.replace(/'(?:[^']|'')*'|"(?:[^"]|"")*"/g, "''");
+    const noStr = sql => sql.replace(/'(?:[^']|'')*'/g, "''");
     const names = new Set(ctes.map(c => c.name));
     const scanReads = sql => [...unquoted(sql).matchAll(/\b(?:FROM|JOIN)\s+([a-z]+\d+)\b/gi)].map(m => m[1]).filter(n => names.has(n));
     ctes = ctes.map(c => ({ ...c, reads: scanReads(c.sql) }));
     bodyReads = scanReads(body);
     const byName = new Map(ctes.map(c => [c.name, c]));
+    const statByName = new Map();
+    for (const c of ctes) {
+      const info = localMap.get(c.name);
+      if (info && this.finish(info.rawSql) === c.sql) statByName.set(c.name, info);
+    }
+    const BUILTIN_TVF = new Set(['openjson', 'generate_series', 'string_split']);
+    const hasRealTable = sql => {
+      for (const m of noStr(sql).matchAll(/(?:^|[\s)])(?:FROM|JOIN)\s+([^\s(,;]+)/gi)) {
+        const tok = m[1];
+        if (names.has(tok) || BUILTIN_TVF.has(tok.toLowerCase())) continue;
+        return true;
+      }
+      return false;
+    };
+    // Fabric's distributed PDW optimizer explodes in compile time on correlated multi-stage
+    // OPENJSON pipelines whenever the statement touches any Delta or #temp table, while compiling
+    // the exact same pipeline locally on the Control Node in milliseconds. Decouple table-backed
+    // statistical lifts through local VARCHAR(MAX) JSON variables, and keep table-free queries
+    // out of #temp tables so they stay a single Control-Node SELECT.
+    const decouple = statByName.size > 0 && [...ctes.map(c => c.sql), body].some(hasRealTable);
+    const statGroups = [];
+    const lastStatOfGroup = new Map();
+    if (decouple) {
+      const bySrc = new Map();
+      for (const c of ctes) {
+        const info = statByName.get(c.name);
+        if (!info) continue;
+        if (!bySrc.has(info.src)) {
+          const g = { src: info.src, rid: info.rid, calls: [] };
+          bySrc.set(info.src, g);
+          statGroups.push(g);
+        }
+        bySrc.get(info.src).calls.push(info);
+      }
+      for (const g of statGroups) lastStatOfGroup.set(g.calls.at(-1).cte, g);
+    }
+    const hasNondet = name => {
+      const seen = new Set();
+      const walk = n => {
+        if (seen.has(n)) return false;
+        seen.add(n);
+        const c = byName.get(n);
+        if (!c) return false;
+        if (/\bNEWID\s*\(/i.test(noStr(c.sql))) return true;
+        return c.reads.some(walk);
+      };
+      return walk(name);
+    };
     const temp = new Set();
     for (const c of ctes) {
       if (c.temp) temp.add(c.name);
       else if (/^w\d+$/.test(c.name)) {
-        const uses = bodyReads.filter(r => r === c.name).length + ctes.reduce((a, x) => a + x.reads.filter(r => r === c.name).length, 0);
-        if (uses > 1) temp.add(c.name);
+        const nonStatUses = bodyReads.filter(r => r === c.name).length
+          + ctes.reduce((a, x) => a + (statByName.has(x.name) ? 0 : x.reads.filter(r => r === c.name).length), 0);
+        if (nonStatUses > 1 || (decouple && statGroups.some(g => g.src === c.name) && hasNondet(c.name))) temp.add(c.name);
       }
     }
     // Each definition's size written out (a temporary table's, its name), and the times the
-    // query's statement writes it.
+    // query's statement writes it. Decoupled statistical CTEs become 1-line projections over _out.
+    const effLen = c => (decouple && statByName.has(c.name) ? 64 : c.sql.length);
+    const effReads = c => (decouple && statByName.has(c.name) ? [] : c.reads);
     const measure = () => {
       const size = new Map();
-      for (const c of ctes) size.set(c.name, c.sql.length + c.reads.reduce((a, r) => a + (temp.has(r) ? 0 : size.get(r)), 0));
+      for (const c of ctes) size.set(c.name, effLen(c) + effReads(c).reduce((a, r) => a + (temp.has(r) ? 0 : size.get(r)), 0));
       const times = new Map(ctes.map(c => [c.name, 0]));
       for (const r of bodyReads) times.set(r, times.get(r) + 1);
       for (const c of [...ctes].reverse()) {
         const k = temp.has(c.name) ? 1 : times.get(c.name);
-        for (const r of c.reads) times.set(r, times.get(r) + k);
+        for (const r of effReads(c)) times.set(r, times.get(r) + k);
       }
       const total = Math.max(
         body.length + bodyReads.reduce((a, r) => a + (temp.has(r) ? 0 : size.get(r)), 0),
@@ -345,6 +402,7 @@ export class TSqlDialect extends Dialect {
       let best = null, saves = 0;
       for (const c of ctes) {
         if (temp.has(c.name)) continue;
+        if (statByName.size && !decouple && /^w\d+$/.test(c.name)) continue;
         const s = (m.times.get(c.name) - 1) * m.size.get(c.name);
         if (s > saves) { best = c.name; saves = s; }
       }
@@ -352,7 +410,7 @@ export class TSqlDialect extends Dialect {
       temp.add(best);
       m = measure();
     }
-    if (!temp.size) return null;
+    if (!temp.size && !decouple) return null;
     // A statement: the definitions it reads that are not tables, as its WITH; a table's name #vN_h,
     // h the batch's own (Fabric binds a batch's names before it runs, a #vN another batch of the
     // session left the columns of that one), each dropped after the query.
@@ -364,20 +422,70 @@ export class TSqlDialect extends Dialect {
       const qs = quoted(sql);
       return sql.replace(/\b(FROM|JOIN) ([a-z]+\d+)\b/g, (all, kw, n, at) => (temp.has(n) && !qs.some(([a, b]) => at >= a && at < b) ? `${kw} ${tbl(n)}` : all));
     };
+    const liveByName = new Map(ctes.map(c => [c.name, { name: c.name, sql: c.sql, reads: c.reads }]));
+    const order = ctes.map(c => c.name);
     const withOf = (reads, sql) => {
       const need = new Set();
-      const add = n => { if (temp.has(n) || need.has(n)) return; need.add(n); byName.get(n).reads.forEach(add); };
+      const add = n => { if (temp.has(n) || need.has(n)) return; need.add(n); liveByName.get(n).reads.forEach(add); };
       reads.forEach(add);
-      const list = ctes.filter(c => need.has(c.name)).map(c => `${c.name} AS (${rename(c.sql)})`);
+      const list = order.filter(n => need.has(n)).map(n => `${n} AS (${rename(liveByName.get(n).sql)})`);
       return `${list.length ? `WITH ${list.join(',\n')}\n` : ''}${rename(sql)}`;
     };
     const out = [];
     for (const c of ctes) {
-      if (!temp.has(c.name)) continue;
-      out.push(`DROP TABLE IF EXISTS ${tbl(c.name)};\n${withOf(c.reads, `SELECT * INTO ${tbl(c.name)} FROM (${c.sql}) AS ${c.name}`)};`);
+      if (temp.has(c.name)) {
+        out.push(`DROP TABLE IF EXISTS ${tbl(c.name)};\n${withOf(c.reads, `SELECT * INTO ${tbl(c.name)} FROM (${c.sql}) AS ${c.name}`)};`);
+      }
+      const g = lastStatOfGroup.get(c.name);
+      if (g) {
+        const allArgs = [], callArgSlices = [];
+        for (const info of g.calls) {
+          const start = allArgs.length;
+          for (const e of info.argExprs) allArgs.push(this.finish(e));
+          callArgSlices.push([start, allArgs.length]);
+        }
+        const inVar = `@_in_${g.src}`;
+        const packFields = [
+          `CAST(_s.${g.rid} AS VARCHAR(30))`,
+          ...allArgs.map(e => `ISNULL(CONVERT(VARCHAR(40), ${e}, 3), 'null')`),
+        ].join(", ',', ");
+        const packSql = `SELECT ${inVar} = CONCAT('[', STRING_AGG(CAST(CONCAT('[', ${packFields}, ']') AS VARCHAR(MAX)), ','), ']') FROM ${g.src} AS _s`;
+        out.push(`DECLARE ${inVar} VARCHAR(MAX);\n${withOf([g.src, ...scanReads(packSql)], packSql)};`);
+        const CHUNK = 8, numChunks = Math.ceil(g.calls.length / CHUNK);
+        for (let ci = 0; ci < numChunks; ci++) {
+          const sliceCalls = g.calls.slice(ci * CHUNK, (ci + 1) * CHUNK);
+          const sliceRanges = callArgSlices.slice(ci * CHUNK, (ci + 1) * CHUNK);
+          const suf = numChunks === 1 ? g.src : `${g.src}_${ci}`;
+          const outVar = `@_out_${suf}`, inCte = `_in_${suf}`, outCte = `_out_${suf}`;
+          const needIdx = new Set();
+          for (const [a, b] of sliceRanges) for (let k = a; k < b; k++) needIdx.add(k);
+          const inWith = [`${g.rid} BIGINT '$[0]'`, ...[...needIdx].map(k => `_a${k} FLOAT '$[${k + 1}]'`)].join(', ');
+          const localCtes = [`${inCte} AS (SELECT * FROM OPENJSON(ISNULL(${inVar}, '[]')) WITH (${inWith}))`];
+          for (let j = 0; j < sliceCalls.length; j++) {
+            const info = sliceCalls[j], [a, b] = sliceRanges[j];
+            const cols = [];
+            for (let k = a; k < b; k++) cols.push(`_a${k}`);
+            localCtes.push(`${info.cte} AS (${this.finish(info.localSql(inCte, cols))})`);
+          }
+          const outFields = [
+            `CAST(_s.${g.rid} AS VARCHAR(30))`,
+            ...sliceCalls.map((_, j) => `ISNULL(CONVERT(VARCHAR(40), _x${j}.val, 3), 'null')`),
+          ].join(", ',', ");
+          const joins = sliceCalls.map((info, j) => ` LEFT JOIN ${info.cte} AS _x${j} ON _s.${g.rid} = _x${j}.${g.rid}`).join('');
+          out.push(`DECLARE ${outVar} VARCHAR(MAX);\nWITH ${localCtes.join(',\n')}\nSELECT ${outVar} = CONCAT('[', STRING_AGG(CAST(CONCAT('[', ${outFields}, ']') AS VARCHAR(MAX)), ','), ']') FROM ${inCte} AS _s${joins};`);
+          const outWith = [`${g.rid} BIGINT '$[0]'`, ...sliceCalls.map((_, j) => `_v${j} FLOAT '$[${j + 1}]'`)].join(', ');
+          liveByName.set(outCte, { name: outCte, sql: `SELECT * FROM OPENJSON(ISNULL(${outVar}, '[]')) WITH (${outWith})`, reads: [] });
+          order.splice(order.indexOf(sliceCalls[0].cte), 0, outCte);
+          for (let j = 0; j < sliceCalls.length; j++) {
+            const cteName = sliceCalls[j].cte;
+            liveByName.set(cteName, { name: cteName, sql: `SELECT ${g.rid}, _v${j} AS val FROM ${outCte}`, reads: [outCte] });
+          }
+        }
+      }
     }
     out.push(`${withOf(bodyReads, body)};`);
-    out.push(`DROP TABLE ${ctes.filter(c => temp.has(c.name)).map(c => tbl(c.name)).join(', ')};`);
+    const temps = ctes.filter(c => temp.has(c.name));
+    if (temps.length) out.push(`DROP TABLE ${temps.map(c => tbl(c.name)).join(', ')};`);
     return out.join('\n');
   }
 

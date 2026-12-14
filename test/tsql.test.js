@@ -171,8 +171,27 @@ test('T-SQL: statistical series, XIRR, and VALUE avoid window spools, 36-step bi
   const stat = compileAs('tpcds', query('stress-statistical-distributions', 'tpcds').dax);
   assert.doesNotMatch(code(stat), /\bSUM\s*\([^)]*\)\s*OVER\b/i);
   assert.doesNotMatch(code(stat), /\bGENERATE_SERIES\b/i);
-  assert.match(stat, /INTO #w\d+_/);
-  assert.doesNotMatch(stat, /INTO #fn\d+_/);
+  assert.doesNotMatch(stat, /INTO #(?:w|fn)\d+_/);
+  assert.match(stat, /DECLARE @_in_w\d+ VARCHAR\(MAX\)/);
+  assert.match(stat, /DECLARE @_out_w\d+ VARCHAR\(MAX\)/);
+  assert.match(stat, /SELECT TOP \(1\) \* FROM OPENJSON\(/);
+  assert.doesNotMatch(stat, /COALESCE\(CONVERT\(VARCHAR\(40\),/);
+  // Table-free statistical queries stay a single Control-Node SELECT with no #temp table or DECLARE.
+  for (const id of ['functions-t-chisq-beta', 'adv-fn-inverse-distributions-bounds', 'functions-normal-distribution']) {
+    const q = query(id, 'contoso');
+    const sql = compileAs('contoso', q.dax);
+    assert.doesNotMatch(sql, /INTO #\w+/, `${id} should not create a #temp table`);
+    assert.doesNotMatch(sql, /\bDECLARE\b/, `${id} should stay a single SELECT`);
+    assert.match(sql, /SELECT TOP \(1\) \* FROM OPENJSON\(/);
+  }
+  // CHISQ.INV computes normalInv once (reused for k = 1 and k >= 3).
+  const chi = compileAs('contoso', `EVALUATE ROW("c", CHISQ.INV(0.5, 8))`);
+  assert.equal(new Set(chi.match(/st_ni\d+/g)).size, 1, chi);
+  // Non-deterministic (RAND -> NEWID) source materializes #w once while still running stats locally.
+  const rnd = compileAs('contoso', `EVALUATE ADDCOLUMNS(ADDCOLUMNS(VALUES(Product[Name]), "r", 0.1 + 0.8 * RAND()), "z", NORM.S.INV([r]))`);
+  assert.match(rnd, /INTO #w\d+_/);
+  assert.match(rnd, /DECLARE @_in_w\d+ VARCHAR\(MAX\)/);
+  assert.match(rnd, /DECLARE @_out_w\d+ VARCHAR\(MAX\)/);
   const fin = compileAs('tpcds', query('stress-financial-bonds-and-xirr', 'tpcds').dax);
   assert.doesNotMatch(code(fin), /\bSUM\s*\([^)]*\)\s*OVER\b/i);
   assert.match(fin, /INTO #w\d+_/);

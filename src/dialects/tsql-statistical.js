@@ -22,7 +22,8 @@ class StageBuilder {
     this.cur = [];
     this.n = 0;
     this.b = 0;
-    this.args = this.once(args.map(fl), 'a');
+    this.rawArgs = args.map(fl);
+    this.args = this.once(this.rawArgs, 'a');
   }
   cols(exprs, p = 'c') {
     const names = exprs.map(() => `st_${p}${++this.n}`);
@@ -39,9 +40,9 @@ class StageBuilder {
   once(exprs, p = 'o') {
     this.flushCols();
     const names = exprs.map(() => `st_${p}${++this.n}`);
-    const json = `CONCAT('[[', ${exprs.map(e => `COALESCE(CONVERT(VARCHAR(40), ${fl(e)}, 3), 'null')`).join(", ',', ")}, ']]')`;
+    const json = `CONCAT('[[', ${exprs.map(e => `ISNULL(CONVERT(VARCHAR(40), ${fl(e)}, 3), 'null')`).join(", ',', ")}, ']]')`;
     const cols = names.map((nm, i) => `${nm} FLOAT '$[${i}]'`).join(', ');
-    this.stages.push(`* FROM OPENJSON(${json}) WITH (${cols})`);
+    this.stages.push(`TOP (1) * FROM OPENJSON(${json}) WITH (${cols})`);
     return names;
   }
   finish(body) {
@@ -54,6 +55,13 @@ class StageBuilder {
     this.flushCols();
     let from = `${src} AS _s`;
     for (let i = 0; i < this.stages.length; i++) from += ` CROSS APPLY (SELECT ${this.stages[i]}) AS st_s${i}`;
+    return `SELECT _s.${rid}, CAST(${body} AS FLOAT) AS val FROM ${from}`;
+  }
+  finishLocal(body, inCte, rid, argCols) {
+    this.flushCols();
+    const s0 = argCols.map((c, i) => `_s.${c} AS ${this.args[i]}`).join(', ');
+    let from = `${inCte} AS _s CROSS APPLY (SELECT ${s0}) AS st_s0`;
+    for (let i = 1; i < this.stages.length; i++) from += ` CROSS APPLY (SELECT ${this.stages[i]}) AS st_s${i}`;
     return `SELECT _s.${rid}, CAST(${body} AS FLOAT) AS val FROM ${from}`;
   }
 }
@@ -263,13 +271,12 @@ function tInv(b, p, df) {
 // + small-p power start + 2 Halley cubic steps in log space for k >= 3.
 function chisqInv(b, p, k) {
   const [vp, a] = b.once([`LEAST(GREATEST(${p}, 1e-300), 1 - 1e-16)`, `${k} / 2`], 'cp');
-  const z = normalInv(b, vp);
-  const z1 = normalInv(b, `(0.5 + 0.5 * ${vp})`);
+  const z = normalInv(b, `CASE WHEN ${k} = 1 THEN 0.5 + 0.5 * ${vp} ELSE ${vp} END`);
   const [lga, wh] = b.once([lgamma(a), `1 - 2 / (9 * ${k}) + ${z} * SQRT(2 / (9 * ${k}))`], 'clga');
   const xSm = `(2 * EXP(LEAST(GREATEST((LOG(${vp}) + LOG(${a}) + ${lga}) / ${a}, -700), 700)))`;
   const x0 = `CASE WHEN ${wh} > 0.3 THEN ${k} * POWER(${wh}, 3) ELSE ${xSm} END`;
   const res = halley(b, x0, vp, x => gammaP(b, a, `(${x} / 2)`, lga), x => `(0.5 * EXP((${a} - 1) * LOG(GREATEST(${x} / 2, 1e-300)) - ${x} / 2 - ${lga}))`, x => `(${a} - ${x} / 2)`, 'log', 2);
-  return `CASE WHEN ${k} = 1 THEN ${z1} * ${z1} WHEN ${k} = 2 THEN -2 * LOG(1 - ${vp}) ELSE ${res} END`;
+  return `CASE WHEN ${k} = 1 THEN ${z} * ${z} WHEN ${k} = 2 THEN -2 * LOG(1 - ${vp}) ELSE ${res} END`;
 }
 
 function betaInv(b, p, a, bb) {
@@ -341,7 +348,12 @@ export function liftStatistical(name, args, src, rid, alias, addCte) {
   const emit = Object.hasOwn(emitters, name.slice(4)) && emitters[name.slice(4)];
   if (!emit) throw new Error(`tsql-statistical: unknown lifted function ${name}`);
   const b = new StageBuilder(args);
+  const body = emit(b, b.args);
   const cte = alias('st');
-  addCte({ name: cte, sql: b.finishLift(emit(b, b.args), src, rid) });
-  return { cte, col: 'val', recursive: false };
+  const rawSql = b.finishLift(body, src, rid);
+  addCte({ name: cte, sql: rawSql });
+  return {
+    cte, col: 'val', recursive: false,
+    local: { cte, src, rid, rawSql, argExprs: b.rawArgs, localSql: (inCte, argCols) => b.finishLocal(body, inCte, rid, argCols) },
+  };
 }

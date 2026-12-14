@@ -74,14 +74,14 @@ class Builder {
   finish(expr) {
     const tr = s => (this.spark ? asSpark(s) : s);
     if (this.inline || !this.stages.length) return tr(`(${expr})`);
-    const lim = this.spark ? ' LIMIT 1' : '';
-    const ctes = [`dax_b0 AS (SELECT ${this.stages[0].items.join(', ')}${lim})`];
+    const hint = this.spark ? '/*+ COALESCE(1) */ ' : '';
+    const ctes = [`dax_b0 AS (SELECT ${hint}${this.stages[0].items.join(', ')})`];
     for (let i = 1; i < this.stages.length; i++) {
       const st = this.stages[i];
       if (st.sum) {
         const carry = st.prevCols.map(c => `MAX(${c}) AS ${c}`).join(', ');
         ctes.push(`dax_b${i} AS (SELECT ${carry}, SUM(${st.term}) AS ${st.name} FROM (SELECT *, UNNEST(range(CAST(0 AS BIGINT), CAST(${st.n} AS BIGINT))) AS dax_k FROM dax_b${i - 1}))`);
-      } else ctes.push(`dax_b${i} AS (SELECT *, ${st.items.join(', ')} FROM dax_b${i - 1}${lim})`);
+      } else ctes.push(`dax_b${i} AS (SELECT ${hint}*, ${st.items.join(', ')} FROM dax_b${i - 1})`);
     }
     return tr(`(WITH ${ctes.join(', ')} SELECT ${expr} FROM dax_b${this.stages.length - 1})`);
   }

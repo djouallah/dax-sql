@@ -46,26 +46,8 @@ jobs:
           python -c "import importlib.metadata as m; print('pysail', m.version('pysail'), '| pyspark', m.version('pyspark-client' if 'pyspark-client' in {d.metadata['Name'].lower() for d in m.distributions()} else 'pyspark'))" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Sail Spark SQL capability probe
         run: |
-          node --input-type=module - <<'JS' > /tmp/diag6.json
-          import { engine } from './conformance/engines/dax-sql/db.mjs';
-          import fs from 'fs';
-          const e = await engine('.');
-          const out = {};
-          for (const id of [
-            'tpcds/fuzz/fuzz-0069',
-            'contoso/adv-tables/adv-tb-sample-three-of-five',
-            'contoso/adv-functions/adv-fn-columnstatistics',
-            'edges/iterators/iterators-shipped-role-playing-sumx-years',
-          ]) {
-            const [m] = id.split('/');
-            const db = await e.database(`conformance/models/${m}/model.bim`, `conformance/models/${m}/data`);
-            const c = e.createCompiler(db.model, { dialect: 'sparksql', columnNames: 'dax' });
-            out[id] = c.planSql(fs.readFileSync(`conformance/queries/${id}.dax`, 'utf8'), { unnest: true }).sql;
-          }
-          console.log(JSON.stringify(out));
-          JS
           python -u - <<'PY'
-          import json, os, re, time
+          import os
           os.environ["SPARK_CONNECT_MODE_ENABLED"] = "1"
           os.environ["SAIL_EXECUTION__DEFAULT_PARALLELISM"] = "1"
           from pysail.spark import SparkConnectServer
@@ -78,45 +60,12 @@ jobs:
           spark.conf.set("spark.sql.ansi.enabled", "true")
           spark.conf.set("spark.sql.session.timeZone", "UTC")
           spark.conf.set("spark.sql.shuffle.partitions", "1")
-          spark.sql("CREATE OR REPLACE TEMP VIEW date_dim AS SELECT CAST(1 AS BIGINT) AS d_date_sk_1, TIMESTAMP '2024-01-01 00:00:00' AS d_date")
-          spark.sql("CREATE OR REPLACE TEMP VIEW ship_mode AS SELECT CAST(1 AS BIGINT) AS sm_ship_mode_sk, 'AIR' AS sm_type")
-          spark.sql("CREATE OR REPLACE TEMP VIEW store_sales AS SELECT CAST(1 AS BIGINT) AS ss_sold_date_sk, CAST(10.0 AS DECIMAL(19,4)) AS ss_ext_sales_price")
-          spark.sql("CREATE OR REPLACE TEMP VIEW catalog_sales AS SELECT CAST(1 AS BIGINT) AS cs_ship_mode_sk")
-          spark.sql("CREATE OR REPLACE TEMP VIEW Product AS SELECT * FROM VALUES ('A'),('B'),('C'),('D'),('E') AS t(Name)")
-          spark.sql("CREATE OR REPLACE TEMP VIEW Date AS SELECT TIMESTAMP '2024-01-01 00:00:00' AS Date, 2024L AS Year")
-          spark.sql("CREATE OR REPLACE TEMP VIEW Sales AS SELECT TIMESTAMP '2024-01-01 00:00:00' AS `Ship Date`, 1L AS Quantity, 10.0e0 AS `Unit Price`")
-          diag = json.load(open("/tmp/diag6.json"))
-          # 1. Test /*+ COALESCE(1) */ on fuzz-0069 (previously 28,592 ms!)
-          q69 = diag['tpcds/fuzz/fuzz-0069'].replace("SELECT ", "SELECT /*+ COALESCE(1) */ ")
-          # Don't put hint inside scalar subqueries if invalid - test first on all SELECTs!
-          for label, sql in [
-              ("fuzz69_coalesce", diag['tpcds/fuzz/fuzz-0069'].replace("FROM (SELECT ", "FROM (SELECT /*+ COALESCE(1) */ ")),
-              ("fuzz69_repart", diag['tpcds/fuzz/fuzz-0069'].replace("FROM (SELECT ", "FROM (SELECT /*+ REPARTITION(1) */ ")),
-              ("sample_coalesce", diag['contoso/adv-tables/adv-tb-sample-three-of-five'].replace("FROM (SELECT ", "FROM (SELECT /*+ COALESCE(1) */ ")),
-              ("colstats_coalesce", diag['contoso/adv-functions/adv-fn-columnstatistics'].replace("SELECT * FROM (SELECT _c7", "SELECT /*+ COALESCE(1) */ * FROM (SELECT _c7").replace(") AS s3 WHERE", ") AS s3_u) AS s3 WHERE")),
-              ("iter_coalesce", diag['edges/iterators/iterators-shipped-role-playing-sumx-years'].replace("FROM (SELECT _c47", "FROM (SELECT /*+ COALESCE(1) */ * FROM (SELECT _c47").replace(") AS q34 ORDER BY", ") AS _u) AS q34 ORDER BY")),
+          print("ansi:", spark.conf.get("spark.sql.ansi.enabled"), "tz:", spark.conf.get("spark.sql.session.timeZone"))
+          for name, sql in [
+              ("basic", "SELECT 1L <=> 1L, NULL IS NOT DISTINCT FROM NULL, CAST('NaN' AS DOUBLE), ISNAN(CAST('NaN' AS DOUBLE))"),
+              ("coalesce_hint", "SELECT /*+ COALESCE(1) */ 1L"),
           ]:
-              t0 = time.perf_counter()
-              try:
-                  r = spark.sql(sql).collect()
-                  print(f"OK {label}: {(time.perf_counter()-t0)*1000:.1f} ms -> {len(r)} rows")
-              except Exception as ex:
-                  print(f"ERR {label} ({(time.perf_counter()-t0)*1000:.1f}ms): {type(ex).__name__}: {str(ex).splitlines()[0][:200]}")
-          # 2. Also test colstats with /*+ COALESCE(1) */ INSIDE s3 (right above UNION ALL, below WHERE)!
-          cs2 = diag['contoso/adv-functions/adv-fn-columnstatistics'].replace("SELECT * FROM (SELECT _c7", "SELECT * FROM (SELECT /*+ COALESCE(1) */ * FROM (SELECT _c7").replace(") AS s3 WHERE", ") AS _u) AS s3 WHERE")
-          try:
-              r = spark.sql(cs2).collect()
-              print(f"OK colstats_inner_coalesce: {len(r)} rows (want 0!)")
-          except Exception as ex:
-              print(f"ERR colstats_inner_coalesce: {str(ex).splitlines()[0][:200]}")
-          # 3. Also test datafusion.optimizer.max_passes=1 on raw fuzz-0069 (no hint)!
-          try:
-              spark.conf.set("datafusion.optimizer.max_passes", "1")
-              t0 = time.perf_counter()
-              r = spark.sql(diag['tpcds/fuzz/fuzz-0069']).collect()
-              print(f"OK fuzz69_maxpass1: {(time.perf_counter()-t0)*1000:.1f} ms -> {len(r)} rows")
-          except Exception as ex:
-              print(f"ERR fuzz69_maxpass1: {str(ex).splitlines()[0][:200]}")
+              print(f"OK {name}: {spark.sql(sql).collect()}")
           spark.stop()
           server.stop()
           PY

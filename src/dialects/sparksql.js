@@ -552,4 +552,63 @@ export class SparkSqlDialect extends Dialect {
     }
     return super.agg(fn, x);
   }
+
+  // LakeSail Sail 0.8.0 (DataFusion 51) has three optimizer/planner bugs on plain SQL:
+  // 1. MergeProjection collapses cascading SELECT projections into exponential expression trees
+  //    (e.g. ROUND/SAMPLE chains blow up from 90 ms to 28-48 s).
+  // 2. PushDownFilter drops a constant-column WHERE predicate above UNION ALL of CROSS JOINs
+  //    (COLUMNSTATISTICS).
+  // 3. SortPreservingMergeExec fails schema checks over ProjectionExec + UnionExec (ORDER BY over UNION ALL).
+  // Inserting Spark's standard /*+ COALESCE(1) */ hint on cascading pure-projection subqueries and
+  // derived UNION ALL tables acts as an optimizer barrier without affecting leaf scans, JOINs, or GROUP BYs.
+  finish(sql) {
+    const edits = [];
+    const stack = [];
+    const n = sql.length;
+    for (let i = 0; i < n; i++) {
+      const ch = sql[i];
+      if (ch === "'") {
+        while (++i < n) { if (sql[i] === '\\') i++; else if (sql[i] === "'") break; }
+        continue;
+      }
+      if (ch === '`') {
+        while (++i < n && sql[i] !== '`') {}
+        continue;
+      }
+      if (ch === '(') {
+        const before = sql.slice(Math.max(0, i - 8), i);
+        const after = sql.slice(i + 1, i + 45);
+        const isFrom = /\bFROM\s*$/i.test(before);
+        const sel = isFrom && /^(SELECT\s+)(?!\/\*|DISTINCT\b|t\d+\.|1L\b|CAST\(NULL\b)/i.exec(after);
+        stack.push({ start: i, isFrom, selLen: sel ? sel[1].length : 0, hasUnion: false, hasBaseScan: false, hasNestedFrom: false, hasBarrier: false });
+        continue;
+      }
+      if (ch === ')') {
+        const f = stack.pop();
+        if (!f) continue;
+        if (f.isFrom && f.hasUnion && /^ AS \w+/i.test(sql.slice(i + 1, i + 20))) {
+          edits.push({ pos: f.start + 1, text: 'SELECT /*+ COALESCE(1) */ * FROM (' });
+          edits.push({ pos: i, text: ') AS _u' });
+        } else if (f.selLen && !f.hasUnion && !f.hasBaseScan && !f.hasBarrier && f.hasNestedFrom) {
+          edits.push({ pos: f.start + 1 + f.selLen, text: '/*+ COALESCE(1) */ ' });
+        }
+        continue;
+      }
+      const top = stack.at(-1);
+      if (!top || (!top.isFrom && !top.selLen)) continue;
+      if (ch === 'U' && sql.startsWith('UNION ALL', i)) top.hasUnion = true;
+      else if (ch === 'F' && sql.startsWith('FROM ', i)) {
+        const next = sql.slice(i + 5, i + 12);
+        if (next[0] === '`') top.hasBaseScan = true;
+        else if (next[0] === '(' || /^[vw]\d+\b/.test(next)) top.hasNestedFrom = true;
+      } else if ((ch === 'G' && sql.startsWith('GROUP BY ', i)) || (ch === 'J' && sql.startsWith('JOIN ', i))) {
+        top.hasBarrier = true;
+      }
+    }
+    if (!edits.length) return sql;
+    edits.sort((a, b) => b.pos - a.pos);
+    let out = sql;
+    for (const e of edits) out = out.slice(0, e.pos) + e.text + out.slice(e.pos);
+    return out;
+  }
 }

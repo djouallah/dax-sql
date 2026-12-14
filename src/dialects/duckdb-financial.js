@@ -107,9 +107,9 @@ function bind(inputs, stages, body, inline = false, lift = null) {
   if (inline) {
     if (body && typeof body === 'object' && body.recursive) return stagedRecursive(inputs, stages, body);
     if (D.spark && stages.length && !inputs.some(s => /\b_c\d+\b/.test(s))) {
-      const ctes = [`fin_in AS (SELECT ${inputs.join(', ')} LIMIT 1)`];
+      const ctes = [`fin_in AS (SELECT /*+ COALESCE(1) */ ${inputs.join(', ')})`];
       let prev = 'fin_in';
-      for (const [i, s] of stages.entries()) { ctes.push(`fin_s${i} AS (SELECT *, ${s} FROM ${prev} LIMIT 1)`); prev = `fin_s${i}`; }
+      for (const [i, s] of stages.entries()) { ctes.push(`fin_s${i} AS (SELECT /*+ COALESCE(1) */ *, ${s} FROM ${prev})`); prev = `fin_s${i}`; }
       return `(WITH ${ctes.join(', ')} SELECT ${body} FROM ${prev})`;
     }
     return inlined(inputs, stages, body);

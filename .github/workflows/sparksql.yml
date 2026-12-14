@@ -47,22 +47,27 @@ jobs:
       - name: Sail Spark SQL capability probe
         run: |
           python - <<'PY'
+          import os
+          os.environ["SPARK_CONNECT_MODE_ENABLED"] = "1"
           from pysail.spark import SparkConnectServer
-          from pyspark.sql import SparkSession
           server = SparkConnectServer(port=0)
           server.start()
           _, port = server.listening_address
+          os.environ["SPARK_REMOTE"] = f"sc://127.0.0.1:{port}"
+          from pyspark.sql import SparkSession
           spark = SparkSession.builder.remote(f"sc://127.0.0.1:{port}").getOrCreate()
+          spark.conf.set("spark.sql.ansi.enabled", "true")
           spark.conf.set("spark.sql.session.timeZone", "UTC")
+          print("ansi:", spark.conf.get("spark.sql.ansi.enabled"), "tz:", spark.conf.get("spark.sql.session.timeZone"))
           checks = [
-              ("basic", "SELECT 1 <=> 1, NULL <=> NULL, CAST('NaN' AS DOUBLE), ISNAN(CAST('NaN' AS DOUBLE))"),
-              ("printf", "SELECT PRINTF('%.14e', 0.0000123e0), SPLIT_PART('a|b|c', '|', 2), TRIM(TRAILING '0' FROM '1.200')"),
-              ("regex", "SELECT REGEXP_REPLACE('123456', '([0-9]{3})', '$1,'), RLIKE('2024-01-01', '^[0-9]{4}-[0-9]{2}-[0-9]{2}$')"),
-              ("dates", "SELECT DATE_FORMAT(TIMESTAMP '2024-03-05 14:30:00', 'M/d/yyyy h:mm:ss a'), LAST_DAY(DATE '2024-02-01'), DATEDIFF(DATE '2024-01-10', DATE '2024-01-01')"),
-              ("range", "SELECT COUNT(*) FROM RANGE(0, 10)"),
-              ("string_agg", "SELECT STRING_AGG(v, ',') WITHIN GROUP (ORDER BY k DESC) FROM VALUES (1, 'a'), (2, 'b') AS t(k, v)"),
-              ("raise_error", "SELECT CASE WHEN FALSE THEN RAISE_ERROR('boom') ELSE 42 END"),
-              ("agg_lambda", "SELECT AGGREGATE(TRANSFORM(SEQUENCE(0, 4), k -> CAST(k AS DOUBLE)), CAST(0 AS DOUBLE), (acc, x) -> acc + x)"),
+              ("basic", "SELECT 1L <=> 1L, NULL <=> NULL, CAST('NaN' AS DOUBLE), ISNAN(CAST('NaN' AS DOUBLE)), 1L + 2L"),
+              ("div_nullif", "SELECT 1.0e0 / NULLIF(0.0e0, 0.0e0), 1.0e0 / NULLIF(CAST(0L AS DOUBLE), 0.0e0)"),
+              ("printf", "SELECT PRINTF('%.14e', 0.0000123e0), PRINTF('%.14e', 1e-320), CAST(1e-320 AS STRING)"),
+              ("len_regex", "SELECT LENGTH(REGEXP_REPLACE('a😀b', '[^\\\\x{10000}-\\\\x{10FFFF}]', ''))"),
+              ("raise_empty", "SELECT CASE WHEN x > 10 THEN RAISE_ERROR(CONCAT('boom', LEFT(CAST(RAND() AS STRING), 0))) ELSE x END FROM (SELECT 1L AS x WHERE FALSE) t"),
+              ("raise_false", "SELECT CASE WHEN x > 10 THEN RAISE_ERROR(CONCAT('boom', LEFT(CAST(RAND() AS STRING), 0))) ELSE x END FROM (SELECT 1L AS x) t"),
+              ("ts_date_mix", "SELECT CASE WHEN FALSE THEN CAST(NULL AS TIMESTAMP) WHEN FALSE THEN CAST(DATE '2024-01-01' AS TIMESTAMP) ELSE DATE '2024-11-14' END"),
+              ("agg_struct", "SELECT AGGREGATE(SEQUENCE(1, 5), NAMED_STRUCT('z', 1.0e0, 'd', 0.0e0), (s, i) -> NAMED_STRUCT('z', s.z + i, 'd', s.d + 1.0e0)).z"),
           ]
           for name, sql in checks:
               try:

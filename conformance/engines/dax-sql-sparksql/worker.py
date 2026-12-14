@@ -11,6 +11,7 @@ import os
 import sys
 import time
 
+os.environ["SPARK_CONNECT_MODE_ENABLED"] = "1"
 from pysail.spark import SparkConnectServer
 from pyspark.sql import SparkSession
 
@@ -21,6 +22,7 @@ def value(v):
     if isinstance(v, bool):
         return v
     if isinstance(v, datetime.datetime):
+        v = v.replace(tzinfo=None)
         return v.date().isoformat() if v.time() == datetime.time() else v.replace(microsecond=0).isoformat(sep=" ")
     if isinstance(v, datetime.date):
         return v.isoformat()
@@ -31,11 +33,28 @@ def value(v):
     return v
 
 
+def col_to_list(col):
+    try:
+        return col.to_pylist()
+    except OverflowError:
+        out = []
+        for i in range(len(col)):
+            s = col[i]
+            if not s.is_valid:
+                out.append(None)
+            else:
+                try:
+                    out.append(s.as_py())
+                except OverflowError:
+                    out.append(str(s))
+        return out
+
+
 def run_query(spark, sql):
     df = spark.sql(sql)
     if hasattr(df, "toArrow"):
         tbl = df.toArrow()
-        cols = [tbl.column(i).to_pylist() for i in range(tbl.num_columns)]
+        cols = [col_to_list(tbl.column(i)) for i in range(tbl.num_columns)]
         n = tbl.num_rows
         return [[value(cols[c][r]) for c in range(len(cols))] for r in range(n)]
     return [[value(v) for v in row] for row in df.collect()]
@@ -49,11 +68,10 @@ def main():
         server = SparkConnectServer(port=0)
     server.start()
     _, port = server.listening_address
+    os.environ["SPARK_REMOTE"] = f"sc://127.0.0.1:{port}"
     spark = SparkSession.builder.remote(f"sc://127.0.0.1:{port}").getOrCreate()
-    try:
-        spark.conf.set("spark.sql.session.timeZone", "UTC")
-    except Exception:
-        pass
+    spark.conf.set("spark.sql.ansi.enabled", "true")
+    spark.conf.set("spark.sql.session.timeZone", "UTC")
     parts = os.environ.get("SPARKSQL_PARTITIONS")
     if parts:
         try:

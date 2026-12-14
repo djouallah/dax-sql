@@ -40,7 +40,7 @@ for (const q of request.queries) {
         const s = t.partitions?.[0]?.source;
         if (s?.type !== 'entity') continue;
         const cols = (await db.con.runAndReadAll(`DESCRIBE ${duckIdent(s.entityName)}`)).getRowsJS().map(r => ({ name: r[0], type: String(r[1]) }));
-        const sel = cols.map(c => (/^(INTEGER|SMALLINT|TINYINT|HUGEINT|UBIGINT|UINTEGER)$/.test(c.type) ? `CAST(${duckIdent(c.name)} AS BIGINT) AS ${duckIdent(c.name)}` : duckIdent(c.name))).join(', ');
+        const sel = cols.map(c => (/^(INTEGER|SMALLINT|TINYINT|HUGEINT|UBIGINT|UINTEGER)$/.test(c.type) ? `CAST(${duckIdent(c.name)} AS BIGINT) AS ${duckIdent(c.name)}` : /^TIMESTAMP_NS/i.test(c.type) ? `CAST(${duckIdent(c.name)} AS TIMESTAMP) AS ${duckIdent(c.name)}` : duckIdent(c.name))).join(', ');
         const path = join(dir, `${s.entityName}.parquet`).replace(/\\/g, '/');
         await db.con.run(`COPY (SELECT ${sel} FROM ${duckIdent(s.entityName)}) TO '${path}' (FORMAT parquet)`);
         tables[s.entityName] = path;

@@ -179,9 +179,14 @@ export function formatDate(x, tokens, locale) {
 }
 
 function dateBody(v, tokens, cul) {
+  const merged = [];
+  for (const x of tokens) {
+    if (x.t === 'lit' && merged.length && merged.at(-1).t === 'lit') merged.at(-1).v += x.v;
+    else merged.push({ ...x });
+  }
   const pieces = [];
   const sql = s => pieces.push({ s });
-  for (const x of tokens) {
+  for (const x of merged) {
     if (x.t === 'lit') pieces.push({ f: javaLit(x.v) });
     else if (cul && x.t === 'c') {
       const g = generalDateOf(cul), date = dateBody(v, g.date, cul), time = dateBody(v, g.time, cul);

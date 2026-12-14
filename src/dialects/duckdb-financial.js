@@ -8,7 +8,7 @@ const sequence = (end, start = '0') => (D.spark
 const sum = (list, expr, v = 'k') => D.sum(list, `${v}: ${expr}`);
 const annuity = (r, n) => `(CASE WHEN ${r} = 0 THEN ${n}
   WHEN abs(${r}) * greatest(1,abs(${n})) < 1e-5 THEN ${n}*(1+(${n}-1)*${r}/2*(1+(${n}-2)*${r}/3))
-  ELSE (pow(1+${r},${n})-1)/${r} END)`;
+  ELSE (pow(1+${r},${n})-1)/nullif(${r},0) END)`;
 // Arguments a function has no answer for: NaN, which the plan reads as DAX's error (IFERROR
 // catches it); a date has no NaN, so a coupon date's is the error itself.
 const nanVal = () => (D.spark ? "CAST('NaN' AS DOUBLE)" : "'NaN'::DOUBLE");
@@ -51,21 +51,21 @@ export const POLARS_DATES = {
   year365: 'CAST(365 AS DOUBLE)', noLateral: true,
 };
 export const SPARK_DATES = {
-  sub: (a, b) => `CAST(DATEDIFF(CAST(${b} AS DATE), CAST(${a} AS DATE)) AS BIGINT)`, year: 'INTERVAL 1 YEAR',
+  sub: (a, b) => `CAST(DATEDIFF(CAST(${a} AS DATE), CAST(${b} AS DATE)) AS BIGINT)`, year: 'INTERVAL 1 YEAR',
   months: n => `MAKE_YM_INTERVAL(0, CAST(${n} AS INT))`,
-  monthsBetween: (a, b) => `((YEAR(${b})-YEAR(${a}))*12+MONTH(${b})-MONTH(${a}))`,
-  idiv: (a, b) => `(CAST(${a} AS BIGINT) DIV CAST(${b} AS BIGINT))`,
+  monthsBetween: (a, b) => `CAST((YEAR(${b})-YEAR(${a}))*12+MONTH(${b})-MONTH(${a}) AS BIGINT)`,
+  idiv: (a, b) => `(CAST(${a} AS BIGINT) DIV NULLIF(CAST(${b} AS BIGINT), 0L))`,
   days: n => `MAKE_DT_INTERVAL(CAST(${n} AS INT))`,
   feb29: y => `DATE_SUB(MAKE_DATE(CAST(${y} AS INT),3,1), 1)`,
-  yearOf: d => `YEAR(${d})`, monthOf: d => `MONTH(${d})`, dayOf: d => `DAY(${d})`, lastDay: d => `LAST_DAY(${d})`,
+  yearOf: d => `CAST(YEAR(${d}) AS BIGINT)`, monthOf: d => `CAST(MONTH(${d}) AS BIGINT)`, dayOf: d => `CAST(DAY(${d}) AS BIGINT)`, lastDay: d => `LAST_DAY(${d})`,
   map: (l, f) => { const i = f.indexOf(':'); return `TRANSFORM(${l}, ${f.slice(0, i).trim()} -> ${f.slice(i + 1).trim()})`; },
   filter: (l, f) => { const i = f.indexOf(':'); return `FILTER(${l}, ${f.slice(0, i).trim()} -> ${f.slice(i + 1).trim()})`; },
   sum: (l, f) => { const i = f.indexOf(':'); return `AGGREGATE(TRANSFORM(${l}, ${f.slice(0, i).trim()} -> CAST(${f.slice(i + 1).trim()} AS DOUBLE)), CAST(0 AS DOUBLE), (dax_acc, dax_v) -> dax_acc + dax_v)`; },
   min: (l, f) => { const i = f.indexOf(':'); return `ARRAY_MIN(TRANSFORM(${l}, ${f.slice(0, i).trim()} -> ${f.slice(i + 1).trim()}))`; },
-  len: l => `SIZE(${l})`, pair: (a, b) => `NAMED_STRUCT('a', ${a}, 'b', ${b})`, idx: (a, i) => `ELEMENT_AT(${a}, CAST(${i} AS INT))`,
+  len: l => `CAST(SIZE(${l}) AS BIGINT)`, pair: (a, b) => `NAMED_STRUCT('a', ${a}, 'b', ${b})`, idx: (a, i) => `ELEMENT_AT(${a}, CAST(${i} AS INT))`,
   flow: (amount, dt) => `CONCAT(COALESCE(CAST(CAST(${amount} AS DOUBLE) AS STRING), ''), '|', COALESCE(CAST(${dt} AS STRING), ''))`,
   flows: f => `TRANSFORM(SPLIT(${f}, ','), f -> NAMED_STRUCT('amount', TRY_CAST(NULLIF(SPLIT_PART(f, '|', 1), '') AS DOUBLE), 'dt', TRY_CAST(NULLIF(SPLIT_PART(f, '|', 2), '') AS DATE)))`,
-  dateError: (name, valid) => `CAST(CASE WHEN NOT (${valid}) THEN RAISE_ERROR('${name}: invalid financial arguments') END AS DATE)`,
+  dateError: (name, valid) => `CAST(CASE WHEN NOT (${valid}) THEN RAISE_ERROR(CONCAT('${name}: invalid financial arguments', LEFT(CAST(RAND() AS STRING), 0))) END AS DATE)`,
   year365: 'CAST(365 AS DOUBLE)', noLateral: true, spark: true,
 };
 let D = DUCK_DATES;
@@ -82,11 +82,19 @@ function bind(inputs, stages, body, inline = false) {
   return `(SELECT ${body} FROM ${from})`;
 }
 
-// Uncorrelated CTE staging with a recursive solver CTE (Polars, DataFusion: no LATERAL).
+// Uncorrelated CTE staging with a recursive solver CTE (Polars) or Spark AGGREGATE loop (Spark SQL).
 function stagedRecursive(inputs, stages, { name, valid, guess, value, derivative, floor, failure, result = 'z', wrap = e => e }) {
   const ctes = [`fin_in AS (SELECT ${inputs.join(', ')})`];
   let prev = 'fin_in';
   for (const [i, s] of stages.entries()) { ctes.push(`fin_s${i} AS (SELECT *, ${s} FROM ${prev})`); prev = `fin_s${i}`; }
+  if (D.spark) {
+    const valZ = value.replace(/\bz\b/g, 'dax_st.z'), drvZ = derivative.replace(/\bz\b/g, 'dax_st.z');
+    const step = `(dax_st.z-(${valZ})/nullif(${drvZ},0.0e0))`;
+    const fail = failure === NAN ? nanVal() : failure;
+    const solveExpr = `AGGREGATE(SEQUENCE(1, 100), NAMED_STRUCT('z', CAST(CASE WHEN ${valid} THEN ${guess} END AS DOUBLE), 'delta', CAST(1e308 AS DOUBLE)), (dax_st, dax_i) -> CASE WHEN dax_st.delta<=1e-12*(1.0e0+abs(dax_st.z)) OR dax_st.z IS NULL OR NOT (abs(dax_st.z) < 1e308) THEN dax_st ELSE NAMED_STRUCT('z', CASE WHEN ${step} <= ${floor} THEN (dax_st.z+(${floor}))/2.0e0 ELSE ${step} END, 'delta', CASE WHEN ${step} <= ${floor} THEN CAST(1e308 AS DOUBLE) ELSE abs(${step}-dax_st.z) END) END)`;
+    const ans = `CASE WHEN fin_a.delta<=1e-12*(1.0e0+abs(fin_a.z)) AND fin_a.z IS NOT NULL AND abs(fin_a.z) < 1e308 THEN ${result.replace(/\bz\b/g, 'fin_a.z')} ELSE ${fail} END`;
+    return `(WITH ${ctes.join(', ')} SELECT ${checked(name, valid, wrap(ans))} FROM (SELECT *, ${solveExpr} AS fin_a FROM ${prev}) AS fin_r)`;
+  }
   const step = `(z-(${value})/nullif(${derivative},0e0))`;
   const fin = '(z IS NOT NULL AND abs(z) < 1e308)';
   ctes.push(`fin_root(i, z, delta) AS (
@@ -98,14 +106,26 @@ function stagedRecursive(inputs, stages, { name, valid, guess, value, derivative
   return `(WITH RECURSIVE ${ctes.join(', ')} SELECT ${checked(name, valid, wrap(ans))} FROM ${prev} CROSS JOIN (SELECT z, delta FROM fin_root ORDER BY i DESC LIMIT 1) AS fin_a)`;
 }
 
-// AMORDEGRC with no LATERAL (Polars, DataFusion): compute the depreciation schedule [dep_0..dep_{h+1}]
-// in an uncorrelated WITH RECURSIVE + array_agg, then index by trunc(per) + 1 (per may be a column).
+// AMORDEGRC with no LATERAL (Polars: WITH RECURSIVE; Spark SQL: AGGREGATE loop).
 function amordegrcNoLateral(args, nodes) {
   const ids = financialArgs.AMORDEGRC.split(' ').map(s => s.split('=')[0]);
   const perSql = `CAST(${args[4]} AS DOUBLE)`;
   const nonPer = args.map((sql, i) => (i === 4 ? null : `${financialDates.has(ids[i]) ? dateArg(sql, nodes[i]?.t) : `CAST(${sql} AS DOUBLE)`} AS ${ids[i]}`)).filter(Boolean);
-  const validBase = 'basis IN (0,1,3,4) AND rate>0 AND cost>=0 AND salvage>=0 AND fper>=bought AND 1/rate>2';
+  const validBase = 'basis IN (0,1,3,4) AND rate>0 AND cost>=0 AND salvage>=0 AND fper>=bought AND 1/nullif(rate,0)>2';
   const r0 = x => `floor((${x}) + 0.5e0)`;
+  if (D.spark) {
+    const p = `CAST(${perSql} AS BIGINT)`;
+    const ctes = [
+      `fin_in AS (SELECT ${nonPer.join(', ')})`,
+      `fin_s0 AS (SELECT *, ${yearFraction('bought', 'fper')} AS yf, rate*CASE WHEN 1/nullif(rate,0)<=4 THEN 1.5e0 WHEN 1/nullif(rate,0)<=6 THEN 2e0 ELSE 2.5e0 END AS rr, CAST(ceil(1/nullif(rate,0)-1e-9)-2 AS BIGINT) AS h FROM fin_in)`,
+      `fin_s1 AS (SELECT *, ${r0('yf*rr*cost')} AS first_dep FROM fin_s0)`,
+    ];
+    const nd = `CASE WHEN dax_s.book<salvage THEN 0.0e0 WHEN dax_n=h THEN ${r0('dax_s.book*0.5e0')} WHEN dax_n=h+1 THEN dax_s.half ELSE ${r0('rr*dax_s.book')} END`;
+    const loop = `AGGREGATE(CASE WHEN ${validBase} AND h >= 0 THEN SEQUENCE(1, CAST(LEAST(h+1, 100) AS INT)) ELSE CAST(ARRAY() AS ARRAY<INT>) END, NAMED_STRUCT('book', CAST(cost-first_dep AS DOUBLE), 'half', CAST(NULL AS DOUBLE), 'deps', ARRAY(CAST(first_dep AS DOUBLE))), (dax_s, dax_n) -> NAMED_STRUCT('book', dax_s.book - (${nd}), 'half', CASE WHEN dax_n=h THEN ${r0('dax_s.book*0.5e0')} ELSE dax_s.half END, 'deps', CONCAT(dax_s.deps, ARRAY(CAST(${nd} AS DOUBLE))))).deps`;
+    const arr = `(WITH ${ctes.join(', ')} SELECT ${loop} FROM fin_s1)`;
+    const hExpr = `(WITH ${ctes.slice(0, 2).join(', ')} SELECT CASE WHEN ${validBase} THEN h ELSE CAST(-2 AS BIGINT) END FROM fin_s0)`;
+    return `(CASE WHEN (${perSql}) < 0 OR (${hExpr}) < -1 THEN ${nanVal()} WHEN ${p} > (${hExpr}) + 1 THEN 0.0e0 ELSE ELEMENT_AT(${arr}, CAST(${p} + 1 AS INT)) END)`;
+  }
   const ctes = [
     `fin_in AS (SELECT ${nonPer.join(', ')})`,
     `fin_s0 AS (SELECT *, ${yearFraction('bought', 'fper')} AS yf, rate*CASE WHEN 1/rate<=4 THEN 1.5e0 WHEN 1/rate<=6 THEN 2e0 ELSE 2.5e0 END AS rr, CAST(ceil(1/rate-1e-9)-2 AS BIGINT) AS h FROM fin_in)`,
@@ -198,7 +218,7 @@ function loan(name, stage, inline = false) {
       if (inline) {
         stage(`${truncNum('p1')} AS pa, ${truncNum('p2')} AS pb`);
         stage('CASE WHEN due=1 AND pa=1 THEN 2 ELSE pa END AS ia');
-        stage('pay*(1+r*due) AS due_pay, (pow(1+r,pb)-pow(1+r,ia-1))/r AS geo');
+        stage('pay*(1+r*due) AS due_pay, (pow(1+r,pb)-pow(1+r,ia-1))/nullif(r,0) AS geo');
         stage('-((r*pv+due_pay)*geo-due_pay*(pb-ia+1))/(1+r*due) AS cum');
         return ck(`${rn} AND r>0 AND pv>0 AND p1>=1 AND p2 BETWEEN p1 AND n`, name === 'CUMIPMT' ? 'cum' : 'pay*(pb-pa+1)-cum');
       }
@@ -343,7 +363,7 @@ const shifted = (anchor, k) => `(CASE WHEN ${anchor}=${D.lastDay(anchor)} THEN $
 // A coupon period's normal length in days, of its start a and end b.
 const normal = (a, b) => `(CASE WHEN basis=1 THEN ${D.sub(`(${b})`, `(${a})`)} WHEN basis=3 THEN 365/freq ELSE 360/freq END)`;
 // The coupon periods [a, b] around an anchor coupon, from k0 to k1 periods from it.
-const periods = (anchor, k0, k1) => D.map(`range(CAST(${k0} AS BIGINT), CAST(${k1} AS BIGINT)+1)`,
+const periods = (anchor, k0, k1) => D.map(sequence(`(${k1})+1`, k0),
   `k: ${D.pair(shifted(anchor, 'k-1'), shifted(anchor, 'k'))}`, '\n  ');
 // The days of [lo, hi] (none when hi is not after lo).
 const span = (lo, hi) => `(CASE WHEN ${hi}>${lo} THEN ${days(lo, hi)} ELSE 0 END)`;

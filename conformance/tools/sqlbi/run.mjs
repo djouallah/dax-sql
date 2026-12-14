@@ -180,9 +180,9 @@ json.dump(out, open(sys.argv[2], "w", encoding="utf-8"))
     const outFile = join(work, 'out.json');
     writeFileSync(jobsFile, JSON.stringify({ tables: tablePaths, queries: compiled.map(q => ({ id: q.id, group: q.group, sql: q.sql, bytes: q.bytes })) }));
     const py = `
-import datetime, decimal, json, math, os, sys, time
+import datetime, decimal, json, math, os, sys, time, traceback
+os.environ["SPARK_CONNECT_MODE_ENABLED"] = "1"
 from pysail.spark import SparkConnectServer
-from pyspark.sql import SparkSession
 
 jobs = json.load(open(sys.argv[1], encoding="utf-8"))
 try:
@@ -191,11 +191,11 @@ except TypeError:
     server = SparkConnectServer(port=0)
 server.start()
 _, port = server.listening_address
+os.environ["SPARK_REMOTE"] = f"sc://127.0.0.1:{port}"
+from pyspark.sql import SparkSession
 spark = SparkSession.builder.remote(f"sc://127.0.0.1:{port}").getOrCreate()
-try:
-    spark.conf.set("spark.sql.session.timeZone", "UTC")
-except Exception:
-    pass
+spark.conf.set("spark.sql.ansi.enabled", "true")
+spark.conf.set("spark.sql.session.timeZone", "UTC")
 for name, p in jobs["tables"].items():
     spark.read.parquet(p).createOrReplaceTempView(name)
 for name in jobs["tables"]:
@@ -204,7 +204,9 @@ for name in jobs["tables"]:
 def conv(v):
     if v is None: return None
     if isinstance(v, bool): return v
-    if isinstance(v, datetime.datetime): return v.date().isoformat() if v.time() == datetime.time() else v.replace(microsecond=0).isoformat(sep=" ")
+    if isinstance(v, datetime.datetime):
+        v = v.replace(tzinfo=None)
+        return v.date().isoformat() if v.time() == datetime.time() else v.replace(microsecond=0).isoformat(sep=" ")
     if isinstance(v, datetime.date): return v.isoformat()
     if isinstance(v, decimal.Decimal): return float(v)
     if isinstance(v, float) and (math.isnan(v) or math.isinf(v)): return "NaN" if math.isnan(v) else "Infinity" if v > 0 else "-Infinity"

@@ -10,7 +10,7 @@ import { textKey, textMinMax } from './text-key.js';
 import { financialSQL, INLINE_FINANCIAL, DATED_SIMPLE_FINANCIAL, SPARK_DATES } from './duckdb-financial.js';
 import { formatNumber, formatDate, sparkGeneralNumber, sparkGeneralDate } from './sparksql-format.js';
 
-const FINANCIAL = new Set([...INLINE_FINANCIAL, ...DATED_SIMPLE_FINANCIAL, 'VDB', 'COUPDAYBS', 'PRICE', 'DURATION', 'MDURATION', 'ACCRINT', 'ODDFPRICE', 'ODDLPRICE', 'ODDLYIELD', 'XNPV', 'XIRR']);
+const FINANCIAL = new Set([...INLINE_FINANCIAL, ...DATED_SIMPLE_FINANCIAL, 'VDB', 'COUPDAYBS', 'PRICE', 'YIELD', 'DURATION', 'MDURATION', 'ACCRINT', 'ODDFPRICE', 'ODDFYIELD', 'ODDLPRICE', 'ODDLYIELD', 'XNPV', 'XIRR']);
 
 const UNITS = { day: 'DAY', week: 'WEEK', month: 'MONTH', quarter: 'QUARTER', year: 'YEAR', hour: 'HOUR', minute: 'MINUTE', second: 'SECOND' };
 const unit = u => UNITS[String(u).replace(/'/g, '').toLowerCase()] ?? String(u).replace(/'/g, '').toUpperCase();
@@ -54,6 +54,9 @@ export class SparkSqlDialect extends Dialect {
   nullOf(t) { return this.type(t) ? `CAST(NULL AS ${this.type(t)})` : 'NULL'; }
   literal(v, t) {
     if (v === null) return this.nullOf(t);
+    if (Object.is(v, -0)) return t === 'double' ? '(-CAST(0 AS DOUBLE))' : '0L';
+    if (typeof v === 'bigint') return `${v}L`;
+    if (typeof v === 'number' && t === 'int' && Number.isInteger(v)) return `${v}L`;
     if (typeof v === 'number' && t === 'double' && Number.isFinite(v) && !Number.isInteger(v)) {
       const s = this.num(v);
       return /e/i.test(s) ? s : `${s}e0`;
@@ -71,17 +74,20 @@ export class SparkSqlDialect extends Dialect {
   nanCompare(cmp, xs, ne) { return `(CASE WHEN ${xs.map(v => `ISNAN(CAST(${v} AS DOUBLE))`).join(' OR ')} THEN ${ne ? 'TRUE' : 'FALSE'} ELSE ${cmp} END)`; }
   operand(sql, from, to) { return from === 'decimal' && to === 'double' ? `CAST(${sql} AS DOUBLE)` : sql; }
 
-  // Spark SQL's `/` returns NULL (non-ANSI) or throws (ANSI) on division by zero; DAX needs
-  // IEEE ±Infinity / NaN. Skip the zero-divisor CASE when the divisor is a non-zero constant
-  // or already wrapped in NULLIF(..., 0).
+  // Spark SQL ANSI mode throws on division by zero; DAX needs IEEE ±Infinity / NaN for `/` and
+  // NULL for DIVIDE(). Sail's TRY_DIVIDE rejects DOUBLE, so always guard DOUBLE denominators
+  // with NULLIF(..., 0.0e0) which is 100% ANSI-safe.
   div(a, b) {
     const bt = String(b).trim();
-    if (NONZERO_LIT.test(bt) || /^NULLIF\(.+,\s*0(?:\.0e0)?\)$/i.test(bt)) return `(${fl(a)} / ${fl(b)})`;
-    return `(CASE WHEN ${fl(b)} = 0.0e0 THEN CASE WHEN ${fl(a)} > 0.0e0 THEN CAST('Infinity' AS DOUBLE) WHEN ${fl(a)} < 0.0e0 THEN CAST('-Infinity' AS DOUBLE) WHEN ${fl(a)} = 0.0e0 THEN CAST('NaN' AS DOUBLE) ELSE CAST(NULL AS DOUBLE) END ELSE TRY_DIVIDE(${fl(a)}, ${fl(b)}) END)`;
+    if (NONZERO_LIT.test(bt)) return `(${fl(a)} / ${fl(b)})`;
+    const m = /^NULLIF\((.+),\s*0(?:L|\.0e0)?\)$/i.exec(bt);
+    if (m) return `(${fl(a)} / NULLIF(${fl(m[1])}, 0.0e0))`;
+    return `(CASE WHEN ${fl(b)} = 0.0e0 THEN CASE WHEN ${fl(a)} > 0.0e0 THEN CAST('Infinity' AS DOUBLE) WHEN ${fl(a)} < 0.0e0 THEN CAST('-Infinity' AS DOUBLE) WHEN ${fl(a)} = 0.0e0 THEN CAST('NaN' AS DOUBLE) ELSE CAST(NULL AS DOUBLE) END ELSE (${fl(a)} / NULLIF(${fl(b)}, 0.0e0)) END)`;
   }
 
   err(msg, t = 'double', when) {
-    const e = `CASE WHEN ${when ?? 'TRUE'} THEN RAISE_ERROR(${msg}) END`;
+    const nonConst = `CONCAT(${msg}, LEFT(CAST(RAND() AS STRING), 0))`;
+    const e = `CASE WHEN ${when ?? 'RAND() < 2.0e0'} THEN RAISE_ERROR(${nonConst}) END`;
     return this.type(t) ? `CAST(${e} AS ${this.type(t)})` : e;
   }
 
@@ -127,13 +133,17 @@ export class SparkSqlDialect extends Dialect {
       }
       case 'variant_number': return nodes?.[0]?.t === 'variant' ? `(CASE WHEN SUBSTRING(${x}, 1, 1) BETWEEN '0' AND '9' OR SUBSTRING(${x}, 1, 1) = '-' THEN TRY_CAST(${x} AS DOUBLE) END)` : undefined;
       case 'variant_text': return nodes?.[0]?.t === 'variant' ? `(CASE WHEN SUBSTRING(${x}, 1, 1) = '"' THEN REPLACE(REPLACE(SUBSTRING(${x}, 2, GREATEST(LENGTH(${x}) - 2, 0)), CONCAT(CHR(92), '"'), '"'), CONCAT(CHR(92), CHR(92)), CHR(92)) END)` : undefined;
-      case 'strpos': return `INSTR(${x}, ${y})`;
+      case 'strpos': return `CAST(INSTR(${x}, ${y}) AS BIGINT)`;
       case 'extract_dow': return `CAST(DAYOFWEEK(${x}) - 1 AS BIGINT)`;
       case 'make_date': return `MAKE_DATE(${a.map(v => `CAST(${v} AS INT)`).join(', ')})`;
       case 'split_part': return `SPLIT_PART(${x}, ${y}, CAST(GREATEST(${z}, 1) AS INT))`;
+      case 'regexp_replace': return `REGEXP_REPLACE(${x}, ${y}, ${z})`;
+      case 'rtrim': return `TRIM(TRAILING ' ' FROM ${x})`;
+      case 'trunc': return `(CASE WHEN CAST(${x} AS DOUBLE) >= 0.0e0 THEN FLOOR(CAST(${x} AS DOUBLE)) ELSE CEIL(CAST(${x} AS DOUBLE)) END)`;
+      case 'mod': return `(CAST(${x} AS BIGINT) % NULLIF(CAST(${y} AS BIGINT), 0L))`;
       case 'date_diff_microsecond': return `(UNIX_MICROS(CAST(${y} AS TIMESTAMP)) - UNIX_MICROS(CAST(${x} AS TIMESTAMP)))`;
       case 'add_microseconds': return `TIMESTAMP_MICROS(UNIX_MICROS(CAST(${x} AS TIMESTAMP)) + CAST(${y} AS BIGINT))`;
-      case 'idiv': return `(CAST(${x} AS BIGINT) DIV CAST(${y} AS BIGINT))`;
+      case 'idiv': return `(CAST(${x} AS BIGINT) DIV NULLIF(CAST(${y} AS BIGINT), 0L))`;
     }
   }
 
@@ -276,26 +286,26 @@ export class SparkSqlDialect extends Dialect {
       case 'coalesce': return `COALESCE(${a.join(', ')})`;
       case 'greatest': return `GREATEST(${a.join(', ')})`;
       case 'least': return `LEAST(${a.join(', ')})`;
-      case 'divide': return a.length === 2 ? `TRY_DIVIDE(${fl(x)}, NULLIF(${fl(y)}, 0.0e0))`
-        : `CASE WHEN COALESCE(${fl(y)}, 0.0e0) = 0.0e0 THEN ${z} ELSE TRY_DIVIDE(${fl(x)}, ${fl(y)}) END`;
+      case 'divide': return a.length === 2 ? `(${fl(x)} / NULLIF(${fl(y)}, 0.0e0))`
+        : `CASE WHEN COALESCE(${fl(y)}, 0.0e0) = 0.0e0 THEN ${z} ELSE (${fl(x)} / NULLIF(${fl(y)}, 0.0e0)) END`;
       case 'cydiv': case 'cydivide': {
         const n = `CAST(ROUND(CAST(${x} AS DECIMAL(38,4)) * 10000, 0) AS DECIMAL(38,0))`, d = `CAST(${y} AS DECIMAL(38,0))`;
         const zero = name === 'cydiv' ? `CASE WHEN ${n} > 0 THEN CAST('Infinity' AS DOUBLE) WHEN ${n} < 0 THEN CAST('-Infinity' AS DOUBLE) END` : z ?? 'NULL';
         return `CASE WHEN COALESCE(${y}, 0) = 0 THEN ${zero}
           ELSE CAST(SIGNUM(${n}) * SIGNUM(${d}) * FLOOR((2 * ABS(${n}) + ABS(${d})) / NULLIF(2 * ABS(${d}), 0)) / 10000 AS DECIMAL(19,4)) END`;
       }
-      case 'iseven': return `(${truncInt(x)} % 2 = 0)`;
-      case 'isodd': return `(${truncInt(x)} % 2 <> 0)`;
+      case 'iseven': return `(${truncInt(x)} % 2L = 0L)`;
+      case 'isodd': return `(${truncInt(x)} % 2L <> 0L)`;
       case 'error': return this.err(x);
       case 'row': return `STRUCT(${a.join(', ')})`;
       // math
       case 'abs': case 'sqrt': case 'exp': case 'ln': case 'log10': return `${name.toUpperCase()}(${x})`;
       case 'sign': return `SIGNUM(${x})`;
       case 'gcd': case 'lcm': return this.gcdLcm(`dax_${name}`, x, y);
-      case 'log': return `(LN(${x}) / LN(${y}))`;
+      case 'log': return `(LN(${x}) / NULLIF(LN(${y}), 0.0e0))`;
       case 'power': return `POWER(${fl(x)}, ${y})`;
-      case 'mod': return `(${x} - ${y} * FLOOR(TRY_DIVIDE(${fl(x)}, ${fl(y)})))`;
-      case 'quotient': return `CAST(TRY_DIVIDE(${fl(x)}, ${fl(y)}) AS BIGINT)`;
+      case 'mod': return `(${x} - ${y} * FLOOR(${fl(x)} / NULLIF(${fl(y)}, 0.0e0)))`;
+      case 'quotient': return `CAST(${fl(x)} / NULLIF(${fl(y)}, 0.0e0) AS BIGINT)`;
       case 'round': {
         const n = nodes[1];
         if (n?.k === 'lit' && Number.isInteger(n.v)) return `ROUND(CAST(${x} AS DOUBLE), ${n.v})`;
@@ -306,9 +316,9 @@ export class SparkSqlDialect extends Dialect {
       case 'roundup': return `(SIGNUM(${x}) * CEIL(${g15(`ABS(${x}) * POWER(10.0e0, ${y})`)}) / POWER(10.0e0, ${y}))`;
       case 'rounddown': case 'trunc': return `(CAST(${g15(`(${x}) * POWER(10.0e0, ${y})`)} AS BIGINT) / POWER(10.0e0, ${y}))`;
       case 'int': return `CAST(FLOOR(${x}) AS BIGINT)`;
-      case 'ceiling': return y ? `(CEIL(${g15(`TRY_DIVIDE(${fl(x)}, ${fl(y)})`)}) * ${y})` : `CEIL(${x})`;
-      case 'floor': return y ? `(FLOOR(${g15(`TRY_DIVIDE(${fl(x)}, ${fl(y)})`)}) * ${y})` : `FLOOR(${x})`;
-      case 'mround': return `(ROUND(${g15(`TRY_DIVIDE(${fl(x)}, ${fl(y)})`)}, 0) * ${y})`;
+      case 'ceiling': return y ? `(CEIL(${g15(`${fl(x)} / NULLIF(${fl(y)}, 0.0e0)`)}) * ${y})` : `CEIL(${x})`;
+      case 'floor': return y ? `(FLOOR(${g15(`${fl(x)} / NULLIF(${fl(y)}, 0.0e0)`)}) * ${y})` : `FLOOR(${x})`;
+      case 'mround': return `(ROUND(${g15(`${fl(x)} / NULLIF(${fl(y)}, 0.0e0)`)}, 0) * ${y})`;
       case 'rand': return 'RAND()';
       case 'randbetween': return `CAST(FLOOR(RAND() * (${y} - ${x} + 1)) + ${x} AS BIGINT)`;
       case 'fact': return `CASE WHEN ${x} <= 20 THEN CAST(${this.factTable(x)} AS DOUBLE) ELSE CASE CAST(${x} AS BIGINT) ${FACTS} END END`;
@@ -320,7 +330,7 @@ export class SparkSqlDialect extends Dialect {
       case 'left': return `LEFT(${x}, CAST(${y ? int(y) : 1} AS INT))`;
       case 'right': return `RIGHT(${x}, CAST(${y ? int(y) : 1} AS INT))`;
       case 'mid': return `SUBSTRING(${x}, CAST(${int(y)} AS INT), CAST(${int(z)} AS INT))`;
-      case 'len': return `(LENGTH(${x}) + LENGTH(REGEXP_REPLACE(${x}, '[^\\x{10000}-\\x{10FFFF}]', '')))`;
+      case 'len': return `CAST(LENGTH(${x}) + LENGTH(REGEXP_REPLACE(${x}, '[^\\\\x{10000}-\\\\x{10FFFF}]', '')) AS BIGINT)`;
       case 'upper': {
         const keep = [...KEEP_UPPER, 'ŉ', 'ǰ', 'ẖ', 'ẗ', 'ẘ', 'ẙ', 'ẚ'], marks = keep.map((_, i) => String.fromCharCode(0xE000 + i)).join('');
         return `TRANSLATE(UPPER(TRANSLATE(${x}, '${keep.join('')}', '${marks}')), '${marks}', '${keep.join('')}')`;
@@ -340,16 +350,16 @@ export class SparkSqlDialect extends Dialect {
       case 'search': case 'find': {
         const low = s => (name === 'search' ? `LOWER(${s})` : s);
         const z1 = int(z);
-        const pos = `INSTR(${low(`SUBSTRING(COALESCE(${y}, ''), CAST(${z1} AS INT))`)}, ${low(`COALESCE(${x}, '')`)})`;
-        return `CASE WHEN ${pos} = 0 THEN ${w} ELSE ${pos} + ${z1} - 1 END`;
+        const pos = `CAST(INSTR(${low(`SUBSTRING(COALESCE(${y}, ''), CAST(${z1} AS INT))`)}, ${low(`COALESCE(${x}, '')`)}) AS BIGINT)`;
+        return `CASE WHEN ${pos} = 0L THEN ${w} ELSE ${pos} + ${z1} - 1L END`;
       }
       case 'rept': return `REPEAT(${x}, CAST(${int(y)} AS INT))`;
       case 'exact': return `(COALESCE(${x}, '') = COALESCE(${y}, ''))`;
       case 'unichar': return `CHR(CAST(${int(x)} AS INT))`;
-      case 'unicode': return `NULLIF(ASCII(${x}), 0)`;
+      case 'unicode': return `CAST(NULLIF(ASCII(${x}), 0) AS BIGINT)`;
       case 'containsstring': return `(INSTR(LOWER(COALESCE(${x}, '')), LOWER(COALESCE(${y}, ''))) > 0)`;
       case 'containsstringexact': return `(INSTR(COALESCE(${x}, ''), COALESCE(${y}, '')) > 0)`;
-      case 'pathlength': return `CASE WHEN ${x} = '' THEN 0 ELSE SIZE(SPLIT(${x}, '\\\\|')) END`;
+      case 'pathlength': return `CAST(CASE WHEN ${x} = '' THEN 0 ELSE SIZE(SPLIT(${x}, '\\\\|')) END AS BIGINT)`;
       case 'pathitem': return `CASE WHEN ${y} >= 1 THEN ELEMENT_AT(SPLIT(NULLIF(${x}, ''), '\\\\|'), CAST(${y} AS INT)) END`;
       case 'pathitemreverse': return `CASE WHEN ${y} >= 1 THEN ELEMENT_AT(SPLIT(NULLIF(${x}, ''), '\\\\|'), SIZE(SPLIT(NULLIF(${x}, ''), '\\\\|')) + 1 - CAST(${y} AS INT)) END`;
       case 'pathcontains': return `COALESCE(ARRAY_CONTAINS(SPLIT(NULLIF(${x}, ''), '\\\\|'), ${y}), FALSE)`;
@@ -371,8 +381,8 @@ export class SparkSqlDialect extends Dialect {
       case 'second': return `CAST(SECOND(${x}) AS BIGINT)`;
       case 'quarter': return `CAST(QUARTER(${x}) AS BIGINT)`;
       case 'weekday': {
-        const iso = `((DAYOFWEEK(${x}) + 5) % 7 + 1)`;
-        return `CASE ${int(y)} WHEN 2 THEN ${iso} WHEN 3 THEN ${iso} - 1 ELSE DAYOFWEEK(${x}) END`;
+        const iso = `CAST((DAYOFWEEK(${x}) + 5) % 7 + 1 AS BIGINT)`;
+        return `CASE ${int(y)} WHEN 2L THEN ${iso} WHEN 3L THEN ${iso} - 1L ELSE CAST(DAYOFWEEK(${x}) AS BIGINT) END`;
       }
       case 'weeknum': {
         const jan1 = `MAKE_DATE(YEAR(${x}), 1, 1)`;

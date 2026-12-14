@@ -53,6 +53,7 @@ jobs:
           const out = {};
           for (const id of [
             'contoso/adv-functions/adv-fn-columnstatistics',
+            'contoso/adv-tables/adv-tb-sample-three-of-five',
             'contoso/adv-types/adv-ty-format-negative-zero-ties',
           ]) {
             const [m] = id.split('/');
@@ -77,39 +78,42 @@ jobs:
           spark.conf.set("spark.sql.ansi.enabled", "true")
           spark.conf.set("spark.sql.session.timeZone", "UTC")
           spark.conf.set("spark.sql.shuffle.partitions", "1")
-          print("ansi:", spark.conf.get("spark.sql.ansi.enabled"), "tz:", spark.conf.get("spark.sql.session.timeZone"))
+          spark.sql("CREATE OR REPLACE TEMP VIEW Product AS SELECT * FROM VALUES ('A'),('B'),('C'),('D'),('E') AS t(Name)")
           diag = json.load(open("/tmp/diag.json"))
-          # 1. Test paren depth scaling in Sail parser
-          for d in (10, 18, 22, 26):
-              t0 = time.perf_counter()
-              res = spark.sql("SELECT " + "(" * d + "1L" + ")" * d).collect()
-              print(f"paren_depth_{d}: {(time.perf_counter()-t0)*1000:.1f} ms")
-          # 2. Test adv-ty-format-negative-zero-ties column by column!
+          # 1. Isolate why fmt_col_10 took 36.6s!
           q = diag['contoso/adv-types/adv-ty-format-negative-zero-ties']
           body = q[q.index('(SELECT ') + 8 : q.rindex(') AS q')]
-          cols = re.split(r' AS _c\d+,\s*', body)
-          for i, expr in enumerate(cols):
-              expr = re.sub(r' AS _c\d+$', '', expr)
-              if i == 8:
-                  # skip slow raw _c9 first; test stripped parens vs sub-parts!
-                  print(f"fmt_col_9 len={len(expr)} (testing separately)")
-                  continue
+          cols = [re.sub(r' AS _c\d+$', '', c) for c in re.split(r' AS _c\d+,\s*', body)]
+          c10 = cols[9]
+          for label, expr in [
+              ("c10_as_neg0_lit", c10.replace("(-CAST(0 AS DOUBLE))", "-0.0e0")),
+              ("c10_as_pos0_lit", c10.replace("(-CAST(0 AS DOUBLE))", "0.0e0")),
+              ("c10_no_inner_paren", c10.replace("CAST((-CAST(0 AS DOUBLE)) AS DOUBLE)", "CAST(-CAST(0 AS DOUBLE) AS DOUBLE)")),
+              ("c10_single_neg", c10.replace("CAST((-CAST(0 AS DOUBLE)) AS DOUBLE)", "(-0.0e0)")),
+              ("c10_neg_cast_no_outer", c10.replace("CAST((-CAST(0 AS DOUBLE)) AS DOUBLE)", "(-CAST(0 AS DOUBLE))")),
+              ("printf_neg0", "PRINTF('%.14e', CAST((-CAST(0 AS DOUBLE)) AS DOUBLE))"),
+              ("printf_pos0", "PRINTF('%.14e', CAST(0.0e0 AS DOUBLE))"),
+          ]:
               t0 = time.perf_counter()
               res = spark.sql(f"SELECT {expr}").collect()
-              print(f"fmt_col_{i+1} ({len(expr)}B): {(time.perf_counter()-t0)*1000:.1f} ms -> {res[0][0]!r}")
-          # 3. Inspect adv-fn-columnstatistics EXPLAIN and output!
+              print(f"{label}: {(time.perf_counter()-t0)*1000:.1f} ms -> {res[0][0]!r}")
+          # 2. Isolate why adv-fn-columnstatistics drops WHERE TRANSLATE(_c8, ...) = 'PRODUCT'
           cs = diag['contoso/adv-functions/adv-fn-columnstatistics']
-          print("colstats_res:", spark.sql(cs).collect())
-          print("colstats_explain:\n" + spark.sql("EXPLAIN " + cs).collect()[0][0][:2500])
-          # 4. Test nested lambda capture + struct lambda
-          for name, sql in [
-              ("nest_lam", "SELECT ELEMENT_AT(TRANSFORM(ARRAY(10.0e0), _m -> ELEMENT_AT(TRANSFORM(ARRAY(_m + 1.0e0), _e -> _m * _e), 1)), 1)"),
-              ("nest_struct", "SELECT ELEMENT_AT(TRANSFORM(ARRAY(NAMED_STRUCT('m', 10.0e0, 'e0', 2L)), _s -> _s.m + _s.e0), 1)"),
-          ]:
-              try:
-                  print(f"OK {name}: {spark.sql(sql).collect()}")
-              except Exception as ex:
-                  print(f"ERR {name}: {str(ex)[:200]}")
+          cs_up = cs.replace("TRANSLATE(_c8, 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')", "UPPER(_c8)")
+          cs_eq = cs.replace("TRANSLATE(_c8, 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') = 'PRODUCT'", "_c8 = 'Product'")
+          cs_no_ci = cs.replace("WHERE (", "WHERE (_c8 = 'Product') AND (")
+          print("colstats_orig:", len(spark.sql(cs).collect()))
+          print("colstats_upper:", len(spark.sql(cs_up).collect()))
+          print("colstats_eq:", len(spark.sql(cs_eq).collect()))
+          print("colstats_both:", len(spark.sql(cs_no_ci).collect()))
+          # 3. Check adv-tb-sample-three-of-five: EXPLAIN vs collect, and without NAMED_STRUCT/TRANSFORM
+          samp = diag['contoso/adv-tables/adv-tb-sample-three-of-five']
+          t0 = time.perf_counter()
+          # Replace the innermost _c15 subquery with simple literal to locate the slow part
+          w_idx = samp.index("WHERE ")
+          t0 = time.perf_counter()
+          res = spark.sql(samp[:w_idx] + " AS q8").collect()
+          print(f"sample_no_where: {(time.perf_counter()-t0)*1000:.1f} ms -> {len(res)} rows")
           spark.stop()
           server.stop()
           PY

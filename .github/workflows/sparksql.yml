@@ -46,8 +46,25 @@ jobs:
           python -c "import importlib.metadata as m; print('pysail', m.version('pysail'), '| pyspark', m.version('pyspark-client' if 'pyspark-client' in {d.metadata['Name'].lower() for d in m.distributions()} else 'pyspark'))" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Sail Spark SQL capability probe
         run: |
+          node --input-type=module - <<'JS' > /tmp/diag036.json
+          import { engine } from './conformance/engines/dax-sql/db.mjs';
+          import { SparkSqlDialect } from './src/index.js';
+          import fs from 'fs';
+          const e = await engine('.');
+          const db = await e.database('conformance/models/tpcds/model.bim', 'conformance/models/tpcds/data');
+          for (const tbl of ['item', 'date_dim', 'store', 'catalog_sales']) {
+            await db.con.run(`COPY (SELECT * FROM "${tbl}") TO '/tmp/${tbl}.parquet' (FORMAT parquet)`);
+          }
+          const q = fs.readFileSync('conformance/queries/tpcds/blind20261207x47760853195/blind20261207x47760853195-0036.sql', 'utf8');
+          const d0 = new SparkSqlDialect(); d0.finish = s => s;
+          const d1 = new SparkSqlDialect();
+          console.log(JSON.stringify({
+            withFinish: e.createCompiler(db.model, { dialect: d1, columnNames: 'dax' }).planSql(q, { unnest: true }).sql,
+            noFinish: e.createCompiler(db.model, { dialect: d0, columnNames: 'dax' }).planSql(q, { unnest: true }).sql,
+          }));
+          JS
           python -u - <<'PY'
-          import os
+          import json, os, re
           os.environ["SPARK_CONNECT_MODE_ENABLED"] = "1"
           os.environ["SAIL_EXECUTION__DEFAULT_PARALLELISM"] = "1"
           from pysail.spark import SparkConnectServer
@@ -55,17 +72,25 @@ jobs:
           server.start()
           _, port = server.listening_address
           os.environ["SPARK_REMOTE"] = f"sc://127.0.0.1:{port}"
-          from pyspark.sql import SparkSession
+          from pyspark.sql import SparkSession, functions as F
           spark = SparkSession.builder.remote(f"sc://127.0.0.1:{port}").getOrCreate()
           spark.conf.set("spark.sql.ansi.enabled", "true")
           spark.conf.set("spark.sql.session.timeZone", "UTC")
           spark.conf.set("spark.sql.shuffle.partitions", "1")
-          print("ansi:", spark.conf.get("spark.sql.ansi.enabled"), "tz:", spark.conf.get("spark.sql.session.timeZone"))
-          for name, sql in [
-              ("basic", "SELECT 1L <=> 1L, NULL IS NOT DISTINCT FROM NULL, CAST('NaN' AS DOUBLE), ISNAN(CAST('NaN' AS DOUBLE))"),
-              ("coalesce_hint", "SELECT /*+ COALESCE(1) */ 1L"),
-          ]:
-              print(f"OK {name}: {spark.sql(sql).collect()}")
+          for tbl in ('item', 'date_dim', 'store', 'catalog_sales'):
+              df = spark.read.parquet(f"/tmp/{tbl}.parquet")
+              cols = [F.col(f"`{f.name}`").cast("timestamp").alias(f.name) if f.dataType.simpleString() == "date" else F.col(f"`{f.name}`") for f in df.schema.fields]
+              df.select(*cols).createOrReplaceTempView(tbl)
+          d = json.load(open("/tmp/diag036.json"))
+          for k in ('withFinish', 'noFinish'):
+              print(k, "=>", spark.sql(d[k]).collect())
+          w = d['withFinish']
+          hdr = w[:w.index("\nSELECT _c21")]
+          print("v24 edupack:", spark.sql(hdr + " SELECT COUNT(*) FROM v24 WHERE LOWER(_c15) = 'edupack #9'").collect())
+          print("v24 edupack noFinish:", spark.sql(d['noFinish'][:d['noFinish'].index("\nSELECT _c21")] + " SELECT COUNT(*) FROM v24 WHERE LOWER(_c15) = 'edupack #9'").collect())
+          print("v10 edupack:", spark.sql(hdr + " SELECT COUNT(*) FROM v10 WHERE LOWER(_c5) = 'edupack #9'").collect())
+          print("w79 distinct:", spark.sql(hdr + " SELECT COUNT(*), COUNT(DISTINCT _c47) FROM w79").collect())
+          print("r82 EXPLAIN:\n" + spark.sql("EXPLAIN " + w).collect()[0][0][:1800])
           spark.stop()
           server.stop()
           PY

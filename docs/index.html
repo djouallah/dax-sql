@@ -127,8 +127,8 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .runbox { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 12px; border: 1px dashed var(--line-2); border-radius: 10px; }
 
-/* conformance & benchmark */
-#conformance.view.on, #benchmark.view.on { gap: 14px; padding: 18px 0 24px; }
+/* model, conformance & benchmark */
+#model.view.on, #conformance.view.on, #benchmark.view.on { gap: 14px; padding: 18px 0 24px; }
 .engbar { display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; }
 .engbar h2 { margin: 0; font-size: 18px; }
 .engstack { display: grid; gap: 16px; }
@@ -534,6 +534,12 @@ svg.pgx.grab { cursor: grabbing; }
 
 <!-- ============================== 2b. semantic model viewer -->
 <section id="model" class="view">
+  <div class="engbar">
+    <div class="enghead">
+      <h2>Contoso V2</h2>
+    </div>
+    <span class="sub">Semantic model and dataset by <a href="https://www.sqlbi.com/" target="_blank" rel="noopener">SQLBI</a> (<a href="https://github.com/sql-bi/Contoso-Data-Generator-V2-Data" target="_blank" rel="noopener">Contoso Data Generator V2</a>, MIT License); measures and benchmark queries inspired by <a href="https://www.daxpatterns.com/" target="_blank" rel="noopener">DAX Patterns</a>.</span>
+  </div>
   <div class="card">
     <div class="sm-head">
       <div class="subtabs" id="pg-mviews" role="tablist">

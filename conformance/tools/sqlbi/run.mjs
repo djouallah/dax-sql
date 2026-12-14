@@ -174,75 +174,50 @@ json.dump(out, open(sys.argv[2], "w", encoding="utf-8"))
     });
   } finally { rmSync(work, { recursive: true, force: true }); }
 } else if (engineName === 'sparksql') {
+  const { spawn } = await import('node:child_process');
+  const { createInterface } = await import('node:readline');
+  const workerPy = resolve(new URL('../../engines/dax-sql-sparksql/worker.py', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
   const work = mkdtempSync(join(tmpdir(), 'sqlbi-sparksql-'));
   try {
-    const jobsFile = join(work, 'jobs.json');
-    const outFile = join(work, 'out.json');
-    writeFileSync(jobsFile, JSON.stringify({ tables: tablePaths, queries: compiled.map(q => ({ id: q.id, group: q.group, sql: q.sql, bytes: q.bytes })) }));
-    const py = `
-import datetime, decimal, json, math, os, sys, time, traceback
-os.environ["SPARK_CONNECT_MODE_ENABLED"] = "1"
-from pysail.spark import SparkConnectServer
-
-jobs = json.load(open(sys.argv[1], encoding="utf-8"))
-try:
-    server = SparkConnectServer(ip="127.0.0.1", port=0)
-except TypeError:
-    server = SparkConnectServer(port=0)
-server.start()
-_, port = server.listening_address
-os.environ["SPARK_REMOTE"] = f"sc://127.0.0.1:{port}"
-from pyspark.sql import SparkSession
-spark = SparkSession.builder.remote(f"sc://127.0.0.1:{port}").getOrCreate()
-spark.conf.set("spark.sql.ansi.enabled", "true")
-spark.conf.set("spark.sql.session.timeZone", "UTC")
-for name, p in jobs["tables"].items():
-    spark.read.parquet(p).createOrReplaceTempView(name)
-for name in jobs["tables"]:
-    spark.sql(f"SELECT COUNT(*) FROM \`{name}\`").collect()
-
-def conv(v):
-    if v is None: return None
-    if isinstance(v, bool): return v
-    if isinstance(v, datetime.datetime):
-        v = v.replace(tzinfo=None)
-        return v.date().isoformat() if v.time() == datetime.time() else v.replace(microsecond=0).isoformat(sep=" ")
-    if isinstance(v, datetime.date): return v.isoformat()
-    if isinstance(v, decimal.Decimal): return float(v)
-    if isinstance(v, float) and (math.isnan(v) or math.isinf(v)): return "NaN" if math.isnan(v) else "Infinity" if v > 0 else "-Infinity"
-    return v
-
-out = []
-for q in jobs["queries"]:
-    t0 = time.perf_counter()
-    try:
-        df = spark.sql(q["sql"])
-        if hasattr(df, "toArrow"):
-            tbl = df.toArrow()
-            cols = [tbl.column(i).to_pylist() for i in range(tbl.num_columns)]
-            rows = [[conv(cols[c][r]) for c in range(len(cols))] for r in range(tbl.num_rows)]
-        else:
-            rows = [[conv(v) for v in row] for row in df.collect()]
-        ms = round((time.perf_counter() - t0) * 1000)
-        out.append({"id": q["id"], "group": q["group"], "ms": ms, "bytes": q["bytes"], "rows": rows})
-    except BaseException as e:
-        first = str(e).strip().splitlines()[0][:300] if str(e).strip() else ""
-        out.append({"id": q["id"], "group": q["group"], "ms": None, "bytes": q["bytes"], "error": f"{type(e).__name__}: {first}"})
-try: spark.stop()
-except Exception: pass
-try: server.stop()
-except Exception: pass
-json.dump(out, open(sys.argv[2], "w", encoding="utf-8"), default=str)
-`;
-    const r = spawnSync(process.env.PY || 'python', ['-c', py, jobsFile, outFile], { stdio: 'inherit', timeout: timeoutSec * 1000 * compiled.length });
-    if (r.status !== 0) throw new Error(`Spark SQL (Sail) worker exited with ${r.status}`);
-    const raw = JSON.parse(readFileSync(outFile, 'utf8'));
-    const qById = new Map(compiled.map(q => [q.id, q]));
-    results = raw.map(x => {
-      if (x.error) return { id: x.id, group: x.group, ms: null, bytes: x.bytes, outcome: 'error', error: x.error };
-      const q = qById.get(x.id), rows = normRows(x.rows);
-      return { id: x.id, group: x.group, ms: x.ms, bytes: x.bytes, rows: rows.length, hash: digestRows(rows, q.ordered), _rows: rows, outcome: 'same' };
-    });
+    const modelsFile = join(work, 'models.json');
+    writeFileSync(modelsFile, JSON.stringify({ '': tablePaths }));
+    const spawnWorker = () => {
+      const p = spawn(process.env.PY || 'python', [workerPy, modelsFile], { stdio: ['pipe', 'pipe', 'inherit'] });
+      const waiting = [];
+      createInterface({ input: p.stdout }).on('line', l => {
+        const fn = waiting.shift();
+        if (!fn) return;
+        try { fn(JSON.parse(l)); } catch { fn({ error: `malformed worker output: ${l.slice(0, 120)}` }); }
+      });
+      p.on('exit', (code, sig) => { while (waiting.length) waiting.shift()({ crashed: true, error: `Sail worker exited (${sig ?? code})` }); });
+      const ask = (msg, ms) => new Promise(done => {
+        const t = setTimeout(() => done({ timeout: true }), ms);
+        waiting.push(v => { clearTimeout(t); done(v); });
+        if (msg) p.stdin.write(JSON.stringify(msg) + '\n');
+      });
+      return { p, ask };
+    };
+    let w = spawnWorker();
+    const ready = await w.ask(null, 120000);
+    if (!ready.ready) throw new Error(ready.error ?? 'Sail worker failed to start');
+    for (const name of Object.keys(tablePaths)) await w.ask({ sql: `SELECT COUNT(*) FROM \`${name}\`` }, 120000);
+    for (const q of compiled) {
+      const got = await w.ask({ sql: q.sql }, timeoutSec * 1000);
+      if (got.timeout || got.crashed) {
+        results.push({ id: q.id, group: q.group, ms: null, bytes: q.bytes, outcome: got.timeout ? 'timeout' : 'error', error: got.timeout ? `timeout: past ${timeoutSec} s` : got.error });
+        try { w.p.kill(); } catch {}
+        w = spawnWorker();
+        await w.ask(null, 120000);
+        continue;
+      }
+      if (got.error) {
+        results.push({ id: q.id, group: q.group, ms: null, bytes: q.bytes, outcome: 'error', error: got.error });
+        continue;
+      }
+      const rows = normRows(got.rows);
+      results.push({ id: q.id, group: q.group, ms: got.ms, bytes: q.bytes, rows: rows.length, hash: digestRows(rows, q.ordered), _rows: rows, outcome: 'same' });
+    }
+    try { w.p.stdin.end(); } catch {}
   } finally { rmSync(work, { recursive: true, force: true }); }
 } else if (engineName === 'tsql' || engineName === 'hand-tsql') {
   const requireTsql = createRequire(new URL('../../engines/dax-sql-tsql/package.json', import.meta.url));

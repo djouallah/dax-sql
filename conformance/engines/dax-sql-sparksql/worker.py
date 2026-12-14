@@ -13,7 +13,6 @@ import time
 
 os.environ["SPARK_CONNECT_MODE_ENABLED"] = "1"
 from pysail.spark import SparkConnectServer
-from pyspark.sql import SparkSession
 
 
 def value(v):
@@ -69,6 +68,8 @@ def main():
     server.start()
     _, port = server.listening_address
     os.environ["SPARK_REMOTE"] = f"sc://127.0.0.1:{port}"
+    from pyspark.sql import SparkSession, functions as F
+
     spark = SparkSession.builder.remote(f"sc://127.0.0.1:{port}").getOrCreate()
     spark.conf.set("spark.sql.ansi.enabled", "true")
     spark.conf.set("spark.sql.session.timeZone", "UTC")
@@ -81,7 +82,14 @@ def main():
     for model_name, tables in models.items():
         for tbl_name, path in tables.items():
             view_name = f"{model_name}__{tbl_name}" if model_name else tbl_name
-            spark.read.parquet(path).createOrReplaceTempView(view_name)
+            df = spark.read.parquet(path)
+            cols = [
+                F.col(f"`{f.name}`").cast("timestamp").alias(f.name)
+                if f.dataType.simpleString() == "date"
+                else F.col(f"`{f.name}`")
+                for f in df.schema.fields
+            ]
+            df.select(*cols).createOrReplaceTempView(view_name)
 
     print(json.dumps({"ready": True}), flush=True)
     for line in sys.stdin:

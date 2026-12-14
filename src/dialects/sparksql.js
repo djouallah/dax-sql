@@ -24,14 +24,16 @@ const epochSec = v => `CAST(UNIX_MICROS(CAST(${v} AS TIMESTAMP)) AS DOUBLE) / 10
 const dateSerial = x => `(CAST(UNIX_MICROS(CAST(${x} AS TIMESTAMP)) AS DOUBLE) / 86400000000.0e0 + 25569.0e0)`;
 const serialDate = x => `TIMESTAMP_MICROS(CAST(ROUND((CAST(${x} AS DOUBLE) - 25569.0e0) * 86400000000.0e0, 0) AS BIGINT))`;
 
-const FACTS = Array.from({ length: 150 }, (_, i) => { let f = 1; for (let k = i + 21; k >= 1; k--) f *= k; return `WHEN ${i + 21} THEN ${String(f).replace('e+', 'E+')}`; }).join(' ');
+const FACTS = Array.from({ length: 150 }, (_, i) => { let f = 1; for (let k = i + 21; k >= 1; k--) f *= k; const s = String(f); return `WHEN ${i + 21}L THEN ${/e/i.test(s) ? s.replace('e+', 'E+') : `${s}e0`}`; }).join(' ');
 const ERR_FIXED = 'DAX: the result of a conversion or arithmetic operation is too large or too small for a fixed decimal number';
-const NONZERO_LIT = /^\(*-?(?:[1-9]\d*(?:\.\d+)?|0\.\d*[1-9]\d*)(?:e[+-]?\d+)?\)*$/i;
+const NONZERO_LIT = /^\(*-?(?:[1-9]\d*(?:\.\d+)?|0\.\d*[1-9]\d*)(?:e[+-]?\d+|L)?\)*$/i;
+const safeDiv = (num, den) => `(CASE WHEN ${den} IS NULL OR ${den} = 0.0e0 THEN CAST(NULL AS DOUBLE) ELSE (${num} / CASE WHEN ${den} IS NULL OR ${den} = 0.0e0 THEN 1.0e0 ELSE ${den} END) END)`;
 export const SERIES_STEPS = 1000000;
 
 export class SparkSqlDialect extends Dialect {
   name = 'sparksql';
   variantType = true;
+  valuesList = true;
   nativeFns = new Set(['unicode', 'exact', 'format_number', 'format_date', 'dax_format_number', 'dax_format_date', 'general_number', 'parse_number', 'parse_datetime']);
   daxFns = new Set(['GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX', 'FORMAT LOCALE', 'FORMAT 37 DECIMALS', 'GCD', 'LCM', 'HASH', 'NETWORKDAYS', 'RAND', 'RANDBETWEEN', ...POLARS_MATH, ...POLARS_STATISTICAL]);
   financialFns = FINANCIAL;
@@ -48,6 +50,7 @@ export class SparkSqlDialect extends Dialect {
   str(v) {
     return `'${String(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, '\\n').replace(/\r/g, '\\r')}'`;
   }
+  datetime(v) { return `TIMESTAMP ${this.str(/\d:\d/.test(v) ? v : `${v} 00:00:00`)}`; }
   type(t) {
     return { int: 'BIGINT', double: 'DOUBLE', decimal: 'DECIMAL(19,4)', string: 'STRING', bool: 'BOOLEAN', datetime: 'TIMESTAMP', date: 'DATE' }[t];
   }
@@ -74,21 +77,23 @@ export class SparkSqlDialect extends Dialect {
   nanCompare(cmp, xs, ne) { return `(CASE WHEN ${xs.map(v => `ISNAN(CAST(${v} AS DOUBLE))`).join(' OR ')} THEN ${ne ? 'TRUE' : 'FALSE'} ELSE ${cmp} END)`; }
   operand(sql, from, to) { return from === 'decimal' && to === 'double' ? `CAST(${sql} AS DOUBLE)` : sql; }
 
-  // Spark SQL ANSI mode throws on division by zero; DAX needs IEEE ±Infinity / NaN for `/` and
-  // NULL for DIVIDE(). Sail's TRY_DIVIDE rejects DOUBLE, so always guard DOUBLE denominators
-  // with NULLIF(..., 0.0e0) which is 100% ANSI-safe.
+  // Spark SQL ANSI mode throws on division by zero, and Sail checks underlying Arrow values even
+  // in NULL-masked lanes of NULLIF(..., 0). Replace 0/NULL denominators with 1.0e0 inside the
+  // divisor and compute IEEE ±Infinity / NaN via SIGNUM(a) * Infinity (at most 2 copies of a).
   div(a, b) {
     const bt = String(b).trim();
     if (NONZERO_LIT.test(bt)) return `(${fl(a)} / ${fl(b)})`;
     const m = /^NULLIF\((.+),\s*0(?:L|\.0e0)?\)$/i.exec(bt);
-    if (m) return `(${fl(a)} / NULLIF(${fl(m[1])}, 0.0e0))`;
-    return `(CASE WHEN ${fl(b)} = 0.0e0 THEN CASE WHEN ${fl(a)} > 0.0e0 THEN CAST('Infinity' AS DOUBLE) WHEN ${fl(a)} < 0.0e0 THEN CAST('-Infinity' AS DOUBLE) WHEN ${fl(a)} = 0.0e0 THEN CAST('NaN' AS DOUBLE) ELSE CAST(NULL AS DOUBLE) END ELSE (${fl(a)} / NULLIF(${fl(b)}, 0.0e0)) END)`;
+    if (m) return safeDiv(fl(a), fl(m[1]));
+    const db = fl(b);
+    return `(CASE WHEN ${db} IS NULL THEN CAST(NULL AS DOUBLE) WHEN ${db} = 0.0e0 THEN SIGNUM(${fl(a)}) * CAST('Infinity' AS DOUBLE) ELSE (${fl(a)} / CASE WHEN ${db} IS NULL OR ${db} = 0.0e0 THEN 1.0e0 ELSE ${db} END) END)`;
   }
 
+  // Deterministic non-constant message prevents constant-folding of RAISE_ERROR inside untaken
+  // CASE branches while still being legal inside aggregate queries (no RAND()).
   err(msg, t = 'double', when) {
-    const nonConst = `CONCAT(${msg}, LEFT(CAST(RAND() AS STRING), 0))`;
-    const e = `CASE WHEN ${when ?? 'RAND() < 2.0e0'} THEN RAISE_ERROR(${nonConst}) END`;
-    return this.type(t) ? `CAST(${e} AS ${this.type(t)})` : e;
+    const body = when ? `CASE WHEN ${when} THEN RAISE_ERROR(CONCAT(${msg}, CASE WHEN ${when} THEN '' ELSE '' END)) END` : `RAISE_ERROR(${msg})`;
+    return this.type(t) ? `CAST(${body} AS ${this.type(t)})` : body;
   }
 
   cast(sql, t, from) {
@@ -150,13 +155,13 @@ export class SparkSqlDialect extends Dialect {
   series(start, end, step, t) {
     const constant = v => /^\(*-?[\d.]+\)*$|^(DATE|TIMESTAMP) '[^']*'$/.test(String(v).trim());
     if (![start, end, step].every(constant)) {
-      const n = t === 'datetime' ? `CAST(DATEDIFF(CAST(${end} AS DATE), CAST(${start} AS DATE)) AS BIGINT) DIV ${int(step)}` : `CAST(FLOOR(CAST((${end}) - (${start}) AS DOUBLE) / (${step})) AS BIGINT)`;
-      const v = t === 'datetime' ? `DATE_ADD(CAST(${start} AS DATE), CAST(id * ${int(step)} AS INT))` : `(${start} + ${step} * id)`;
+      const n = t === 'datetime' ? `CAST(DATEDIFF(CAST(${end} AS DATE), CAST(${start} AS DATE)) AS BIGINT) DIV NULLIF(${int(step)}, 0L)` : `CAST(FLOOR(CAST((${end}) - (${start}) AS DOUBLE) / NULLIF(CAST(${step} AS DOUBLE), 0.0e0)) AS BIGINT)`;
+      const v = t === 'datetime' ? `CAST(DATE_ADD(CAST(${start} AS DATE), CAST(id * ${int(step)} AS INT)) AS TIMESTAMP)` : `(${start} + ${step} * id)`;
       return `(SELECT ${v} AS v FROM RANGE(0, ${SERIES_STEPS + 1}) WHERE id <= ${n})`;
     }
     if (t === 'datetime') {
-      const n = `CAST(DATEDIFF(CAST(${end} AS DATE), CAST(${start} AS DATE)) AS BIGINT) DIV ${int(step)}`;
-      return `(SELECT DATE_ADD(CAST(${start} AS DATE), CAST(id * ${int(step)} AS INT)) AS v FROM RANGE(0, ${SERIES_STEPS + 1}) WHERE id <= ${n})`;
+      const n = `CAST(DATEDIFF(CAST(${end} AS DATE), CAST(${start} AS DATE)) AS BIGINT) DIV NULLIF(${int(step)}, 0L)`;
+      return `(SELECT CAST(DATE_ADD(CAST(${start} AS DATE), CAST(id * ${int(step)} AS INT)) AS TIMESTAMP) AS v FROM RANGE(0, ${SERIES_STEPS + 1}) WHERE id <= ${n})`;
     }
     if (t === 'int') {
       return `(SELECT id AS v FROM RANGE(CAST(${start} AS BIGINT), CAST(${end} AS BIGINT) + 1, CAST(${step} AS BIGINT)))`;
@@ -221,7 +226,7 @@ export class SparkSqlDialect extends Dialect {
     const monY = `CASE WHEN RLIKE(${t}, '^[A-Za-z]{3,9} [0-9]{4}$') THEN CONCAT(SPLIT_PART(${t}, ' ', 2), '-', ${mon(`SPLIT_PART(${t}, ' ', 1)`)}, '-01') END`;
     const norm = `COALESCE(${mdy}, ${ymdS}, ${iso}, ${monDY}, ${dMonY}, ${monY}, ${t})`;
     const withSec = `CASE WHEN RLIKE(${norm}, '^[0-9]{4}-[0-9]{2}-[0-9]{2}[ T][0-9]{1,2}:[0-9]{2}$') THEN CONCAT(${norm}, ':00') ELSE ${norm} END`;
-    return `CASE WHEN RLIKE(${t}, '^[0-9]{1,2}:[0-9]{2}(:[0-9]{2})?( ?[AaPp][Mm])?$') THEN TIMESTAMP '1899-12-30 00:00:00' ELSE TRY_CAST(${withSec} AS TIMESTAMP) END`;
+    return `CASE WHEN RLIKE(${t}, '^[0-9]+$') THEN CAST(NULL AS TIMESTAMP) WHEN RLIKE(${t}, '^[0-9]{1,2}:[0-9]{2}(:[0-9]{2})?( ?[AaPp][Mm])?$') THEN TIMESTAMP '1899-12-30 00:00:00' ELSE TRY_CAST(${withSec} AS TIMESTAMP) END`;
   }
 
   networkdays(name, [x, y, z, h]) {
@@ -286,8 +291,8 @@ export class SparkSqlDialect extends Dialect {
       case 'coalesce': return `COALESCE(${a.join(', ')})`;
       case 'greatest': return `GREATEST(${a.join(', ')})`;
       case 'least': return `LEAST(${a.join(', ')})`;
-      case 'divide': return a.length === 2 ? `(${fl(x)} / NULLIF(${fl(y)}, 0.0e0))`
-        : `CASE WHEN COALESCE(${fl(y)}, 0.0e0) = 0.0e0 THEN ${z} ELSE (${fl(x)} / NULLIF(${fl(y)}, 0.0e0)) END`;
+      case 'divide': return a.length === 2 ? safeDiv(fl(x), fl(y))
+        : `CASE WHEN COALESCE(${fl(y)}, 0.0e0) = 0.0e0 THEN ${z} ELSE ${safeDiv(fl(x), fl(y))} END`;
       case 'cydiv': case 'cydivide': {
         const n = `CAST(ROUND(CAST(${x} AS DECIMAL(38,4)) * 10000, 0) AS DECIMAL(38,0))`, d = `CAST(${y} AS DECIMAL(38,0))`;
         const zero = name === 'cydiv' ? `CASE WHEN ${n} > 0 THEN CAST('Infinity' AS DOUBLE) WHEN ${n} < 0 THEN CAST('-Infinity' AS DOUBLE) END` : z ?? 'NULL';
@@ -366,8 +371,8 @@ export class SparkSqlDialect extends Dialect {
       case 'combinevalues': return `CONCAT_WS(${x}, ${a.slice(1).map((v, i) => `COALESCE(${nodes[i + 1] ? this.text(v, nodes[i + 1].t) : `CAST(${v} AS STRING)`}, '')`).join(', ')})`;
       case 'date_serial': return dateSerial(x);
       case 'serial_date': return serialDate(x);
-      // dates
-      case 'date': return `DATE_ADD(ADD_MONTHS(MAKE_DATE(CAST(${int(x)} AS INT), 1, 1), CAST(${int(y)} - 1 AS INT)), CAST(${int(z)} - 1 AS INT))`;
+      // dates (DAX dates are datetime / TIMESTAMP so DATE and TIMESTAMP never mix in UNION/CASE)
+      case 'date': return `CAST(DATE_ADD(ADD_MONTHS(MAKE_DATE(CAST(${int(x)} AS INT), 1, 1), CAST(${int(y)} - 1 AS INT)), CAST(${int(z)} - 1 AS INT)) AS TIMESTAMP)`;
       case 'time': return `TIMESTAMP_MICROS(UNIX_MICROS(TIMESTAMP '1899-12-30 00:00:00') + CAST(ROUND(MOD(CAST(${x} AS DOUBLE) * 3600.0e0 + CAST(${y} AS DOUBLE) * 60.0e0 + CAST(${z} AS DOUBLE), 86400.0e0) * 1000000.0e0, 0) AS BIGINT))`;
       case 'add_datetimes': {
         const z0 = "TIMESTAMP '1899-12-30 00:00:00'", T = v => `COALESCE(CAST(${v} AS TIMESTAMP), ${z0})`;
@@ -391,10 +396,10 @@ export class SparkSqlDialect extends Dialect {
           WHEN ${int(y)} = 2 THEN CAST(FLOOR((DAYOFYEAR(${x}) - 1 + ${isoJan1} - 1) / 7.0e0) + 1 AS BIGINT)
           ELSE CAST(FLOOR((DAYOFYEAR(${x}) - 1 + DAYOFWEEK(${jan1}) - 1) / 7.0e0) + 1 AS BIGINT) END`;
       }
-      case 'eomonth': return `LAST_DAY(ADD_MONTHS(CAST(${x} AS DATE), CAST(${int(y)} AS INT)))`;
+      case 'eomonth': return `CAST(LAST_DAY(ADD_MONTHS(CAST(${x} AS DATE), CAST(${int(y)} AS INT))) AS TIMESTAMP)`;
       case 'add_interval': {
         const u = unit(z);
-        const asDate = v => (nodes[0]?.t === 'date' ? `CAST(${v} AS DATE)` : `CAST(${v} AS TIMESTAMP)`);
+        const asDate = v => `CAST(${v} AS TIMESTAMP)`;
         if (u === 'DAY') return asDate(`DATE_ADD(CAST(${x} AS DATE), CAST(${int(y)} AS INT))`);
         if (u === 'WEEK') return asDate(`DATE_ADD(CAST(${x} AS DATE), CAST(7 * ${int(y)} AS INT))`);
         if (u === 'MONTH' || u === 'QUARTER' || u === 'YEAR') {
@@ -415,16 +420,16 @@ export class SparkSqlDialect extends Dialect {
         const n = u === 'HOUR' ? 3600 : u === 'MINUTE' ? 60 : 1;
         return `CAST((${epochSec(`DATE_TRUNC('${u.toLowerCase()}', CAST(${y} AS TIMESTAMP))`)} - ${epochSec(`DATE_TRUNC('${u.toLowerCase()}', CAST(${x} AS TIMESTAMP))`)}) / ${n}.0e0 AS BIGINT)`;
       }
-      case 'start_of': return `CAST(DATE_TRUNC('${unit(y).toLowerCase()}', CAST(${x} AS TIMESTAMP)) AS DATE)`;
+      case 'start_of': return `CAST(CAST(DATE_TRUNC('${unit(y).toLowerCase()}', CAST(${x} AS TIMESTAMP)) AS DATE) AS TIMESTAMP)`;
       case 'end_of': {
         const u = unit(y);
-        if (u === 'DAY') return `CAST(${x} AS DATE)`;
+        if (u === 'DAY') return `CAST(CAST(${x} AS DATE) AS TIMESTAMP)`;
         const m = u === 'YEAR' ? 12 : u === 'QUARTER' ? 3 : 1;
-        return `DATE_SUB(ADD_MONTHS(CAST(DATE_TRUNC('${u.toLowerCase()}', CAST(${x} AS TIMESTAMP)) AS DATE), ${m}), 1)`;
+        return `CAST(DATE_SUB(ADD_MONTHS(CAST(DATE_TRUNC('${u.toLowerCase()}', CAST(${x} AS TIMESTAMP)) AS DATE), ${m}), 1) AS TIMESTAMP)`;
       }
-      case 'today': return 'CURRENT_DATE()';
+      case 'today': return 'CAST(CURRENT_DATE() AS TIMESTAMP)';
       case 'now': case 'utcnow': return 'CAST(CURRENT_TIMESTAMP() AS TIMESTAMP)';
-      case 'utctoday': return 'CAST(CURRENT_TIMESTAMP() AS DATE)';
+      case 'utctoday': return 'CAST(CAST(CURRENT_TIMESTAMP() AS DATE) AS TIMESTAMP)';
     }
     return super.fn(name, a);
   }

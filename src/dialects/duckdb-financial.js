@@ -75,6 +75,12 @@ let D = DUCK_DATES;
 function bind(inputs, stages, body, inline = false) {
   if (inline) {
     if (body && typeof body === 'object' && body.recursive) return stagedRecursive(inputs, stages, body);
+    if (D.spark && stages.length && !inputs.some(s => /\b_c\d+\b/.test(s))) {
+      const ctes = [`fin_in AS (SELECT ${inputs.join(', ')})`];
+      let prev = 'fin_in';
+      for (const [i, s] of stages.entries()) { ctes.push(`fin_s${i} AS (SELECT *, ${s} FROM ${prev})`); prev = `fin_s${i}`; }
+      return `(WITH ${ctes.join(', ')} SELECT ${body} FROM ${prev})`;
+    }
     return inlined(inputs, stages, body);
   }
   let from = `(SELECT ${inputs.join(', ')}) AS fin_input`;
@@ -237,11 +243,11 @@ function loan(name, stage, inline = false) {
       if (inline) return { recursive: true, name, valid, guess: 'guess', value: val, derivative: drv, floor: '-1', failure: NAN };
       return ck(valid, solve('guess', val, drv, '-1', NAN));
     }
-    case 'ISPMT': return ck('n<>0', '-pv*r*(1-per/n)');
-    case 'EFFECT': return ck('r>0 AND trunc(n)>=1', 'pow(1+r/trunc(n),trunc(n))-1');
-    case 'NOMINAL': return ck('r>0 AND trunc(n)>=1', 'trunc(n)*(pow(1+r,1/trunc(n))-1)');
-    case 'RRI': return ck('n>0 AND pv<>0 AND fv/pv>=0', 'pow(fv/pv,1/n)-1');
-    case 'PDURATION': return ck('r>0 AND pv>0 AND fv>0', '(ln(fv)-ln(pv))/ln(1+r)');
+    case 'ISPMT': return ck('n<>0', '-pv*r*(1-per/nullif(n,0))');
+    case 'EFFECT': return ck(`r>0 AND ${truncNum('n')}>=1`, `pow(1+r/nullif(${truncNum('n')},0),${truncNum('n')})-1`);
+    case 'NOMINAL': return ck(`r>0 AND ${truncNum('n')}>=1`, `${truncNum('n')}*(pow(1+r,1/nullif(${truncNum('n')},0))-1)`);
+    case 'RRI': return ck('n>0 AND pv<>0 AND fv/nullif(pv,0)>=0', 'pow(fv/nullif(pv,0),1/nullif(n,0))-1');
+    case 'PDURATION': return ck('r>0 AND pv>0 AND fv>0', '(ln(fv)-ln(pv))/nullif(ln(1+r),0)');
   }
 }
 
@@ -249,10 +255,10 @@ function depreciation(name, stage) {
   const valid = 'cost>=0 AND salvage>=0 AND life>0';
   const ck = (cond, expr) => checked(name, `${valid} AND ${cond}`, expr);
   switch (name) {
-    case 'SLN': return ck('TRUE', '(cost-salvage)/life');
-    case 'SYD': return ck('per>0 AND per<=life', '(cost-salvage)*(life-per+1)*2/(life*(life+1))');
+    case 'SLN': return ck('TRUE', '(cost-salvage)/nullif(life,0)');
+    case 'SYD': return ck('per>0 AND per<=life', '(cost-salvage)*(life-per+1)*2/nullif(life*(life+1),0)');
     case 'DB':
-      stage('CASE WHEN cost=0 THEN 0 ELSE round(1-pow(salvage/cost,1/nullif(life,0)),3) END AS rr');
+      stage('CASE WHEN cost=0 THEN 0 ELSE round(1-pow(salvage/nullif(cost,0),1/nullif(life,0)),3) END AS rr');
       stage('cost*rr*months/12 AS first_dep');
       return ck('months BETWEEN 1 AND 12 AND per BETWEEN 1 AND life+CASE WHEN months<12 THEN 1 ELSE 0 END',
         `CASE WHEN per=1 THEN first_dep ELSE (cost-first_dep)*pow(1-rr,per-2)*rr*
@@ -392,11 +398,11 @@ function interestAndOdd(name, stage) {
     }
     case 'AMORLINC': case 'AMORDEGRC': {
       const valid = 'basis IN (0,1,3,4) AND rate>0 AND cost>=0 AND salvage>=0 AND per>=0 AND fper>=bought';
-      stage(`${yearFraction('bought', 'fper')} AS yf, trunc(per) AS p`);
+      stage(`${yearFraction('bought', 'fper')} AS yf, ${truncNum('per')} AS p`);
       if (name === 'AMORLINC') {
         // The first period its share of a year, then whole periods of cost * rate, then the rest.
         stage('cost*rate AS one, yf*rate*cost AS first_dep');
-        stage('trunc((cost-salvage-first_dep)/one) AS whole');
+        stage(`${truncNum('(cost-salvage-first_dep)/nullif(one,0)')} AS whole`);
         return checked(name, valid, `CASE WHEN p=0 THEN first_dep WHEN p<=whole THEN one
           WHEN p=whole+1 THEN cost-salvage-one*whole-first_dep ELSE 0 END`);
       }
@@ -443,7 +449,7 @@ function interestAndOdd(name, stage) {
         ${D.filter('odd', 'q: q.a<=dt AND dt<q.b')}[1] AS sq, ${D.len(D.filter('odd', 'q: q.a>dt'))} AS nq`);
       stage(`nq+${span('dt', 'sq.b')}/${normal('sq.a', 'sq.b')} AS lead`);
       const price = z => `(redeem/pow(1+${z}/freq,m+lead)+cp*dc/pow(1+${z}/freq,lead)
-        +${sum('range(1,m+1)', `cp/pow(1+${z}/freq,k+lead)`)}-cp*acc)`;
+        +${sum(sequence('m+1', '1'), `cp/pow(1+${z}/freq,k+lead)`)}-cp*acc)`;
       const valid = `${validBond} AND mat>fcoup AND fcoup>dt AND dt>issue AND rate>=0 AND redeem>0`;
       if (name === 'ODDFPRICE') return checked(name, `${valid} AND yld>=0`, price('yld'));
       const h = '1e-7';
@@ -505,7 +511,7 @@ function xirrBisect() {
 
 function dateArg(sql, t) {
   return ['int', 'decimal', 'double'].includes(t)
-    ? `(DATE '1899-12-30' + ${D.days(`CAST(trunc(${sql}) AS INTEGER)`)})` : `CAST(${sql} AS DATE)`;
+    ? `(DATE '1899-12-30' + ${D.days(`CAST(${truncNum(sql)} AS INTEGER)`)})` : `CAST(${sql} AS DATE)`;
 }
 
 // o.inline: each stage's names in place (inlined), the functions of o.fns alone (else

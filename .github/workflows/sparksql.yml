@@ -61,13 +61,11 @@ jobs:
           print("ansi:", spark.conf.get("spark.sql.ansi.enabled"), "tz:", spark.conf.get("spark.sql.session.timeZone"))
           checks = [
               ("basic", "SELECT 1L <=> 1L, NULL <=> NULL, CAST('NaN' AS DOUBLE), ISNAN(CAST('NaN' AS DOUBLE)), 1L + 2L"),
-              ("div_nullif", "SELECT 1.0e0 / NULLIF(0.0e0, 0.0e0), 1.0e0 / NULLIF(CAST(0L AS DOUBLE), 0.0e0)"),
-              ("printf", "SELECT PRINTF('%.14e', 0.0000123e0), PRINTF('%.14e', 1e-320), CAST(1e-320 AS STRING)"),
-              ("len_regex", "SELECT LENGTH(REGEXP_REPLACE('a😀b', '[^\\\\x{10000}-\\\\x{10FFFF}]', ''))"),
-              ("raise_empty", "SELECT CASE WHEN x > 10 THEN RAISE_ERROR(CONCAT('boom', LEFT(CAST(RAND() AS STRING), 0))) ELSE x END FROM (SELECT 1L AS x WHERE FALSE) t"),
-              ("raise_false", "SELECT CASE WHEN x > 10 THEN RAISE_ERROR(CONCAT('boom', LEFT(CAST(RAND() AS STRING), 0))) ELSE x END FROM (SELECT 1L AS x) t"),
-              ("ts_date_mix", "SELECT CASE WHEN FALSE THEN CAST(NULL AS TIMESTAMP) WHEN FALSE THEN CAST(DATE '2024-01-01' AS TIMESTAMP) ELSE DATE '2024-11-14' END"),
-              ("agg_struct", "SELECT AGGREGATE(SEQUENCE(1, 5), NAMED_STRUCT('z', 1.0e0, 'd', 0.0e0), (s, i) -> NAMED_STRUCT('z', s.z + i, 'd', s.d + 1.0e0)).z"),
+              ("div_safe", "SELECT CASE WHEN b IS NULL OR b = 0.0e0 THEN CAST(NULL AS DOUBLE) ELSE (a / CASE WHEN b IS NULL OR b = 0.0e0 THEN 1.0e0 ELSE b END) END FROM VALUES (1.0e0, 0.0e0), (2.0e0, 4.0e0) AS t(a, b)"),
+              ("sign_inf", "SELECT SIGNUM(5.0e0) * CAST('Infinity' AS DOUBLE), SIGNUM(-5.0e0) * CAST('Infinity' AS DOUBLE), SIGNUM(0.0e0) * CAST('Infinity' AS DOUBLE)"),
+              ("values_list", "SELECT * FROM (VALUES ('ABS', 0L), ('SUM', 1L)) AS v1(_c1, _c2) WHERE _c1 = 'SUM'"),
+              ("raise_det", "SELECT CASE WHEN x > 10 THEN RAISE_ERROR(CONCAT('boom', CASE WHEN x > 10 THEN '' ELSE '' END)) ELSE x END FROM (SELECT 1L AS x) t"),
+              ("union_where", "SELECT * FROM (SELECT 'Time Calc' AS _c7, 1L AS _c8 UNION ALL SELECT 'Fields' AS _c7, 2L AS _c8) AS s3 WHERE TRANSLATE(_c7, 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') = 'PRODUCT'"),
           ]
           for name, sql in checks:
               try:

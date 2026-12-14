@@ -14,8 +14,12 @@ export function sparkGeneralNumber(x, t) {
   if (t === 'bool') return `CASE ${x} WHEN TRUE THEN 'True' WHEN FALSE THEN 'False' END`;
   const d = `CAST(${x} AS DOUBLE)`;
   const ad = `ABS(${d})`;
-  const pe = `PRINTF('%.14e', CASE WHEN ${d} IS NOT NULL AND NOT ISNAN(${d}) AND ${ad} < CAST('Infinity' AS DOUBLE) THEN ${ad} ELSE 0.0e0 END)`;
-  const e = `COALESCE(TRY_CAST(SPLIT_PART(${pe}, 'e', 2) AS INT), 0)`;
+  // Sail's printf('%.14e', x) misformats IEEE subnormals (|x| < 1e-307): scale subnormals by 1e100
+  // before formatting and subtract 100 from the parsed exponent.
+  const isSub = `(${ad} > 0.0e0 AND ${ad} < 1e-300)`;
+  const safeAd = `CASE WHEN ${d} IS NOT NULL AND NOT ISNAN(${d}) AND ${ad} < CAST('Infinity' AS DOUBLE) THEN CASE WHEN ${isSub} THEN ${ad} * 1e100 ELSE ${ad} END ELSE 0.0e0 END`;
+  const pe = `PRINTF('%.14e', ${safeAd})`;
+  const e = `(COALESCE(TRY_CAST(SPLIT_PART(${pe}, 'e', 2) AS INT), 0) - CASE WHEN ${isSub} THEN 100 ELSE 0 END)`;
   const mant = `TRIM(TRAILING '.' FROM TRIM(TRAILING '0' FROM SPLIT_PART(${pe}, 'e', 1)))`;
   const digs = `REPLACE(${mant}, '.', '')`;
   const k = `LENGTH(${digs})`;

@@ -397,7 +397,28 @@ function loadEngine() {
     await db.instantiate(bundle.mainModule, bundle.pthreadWorker);
     URL.revokeObjectURL(url);
     const con = await db.connect();
-    for (const s of setup.split(';').map(x => x.trim()).filter(Boolean)) await con.query(s);
+    // Prefer official Contoso V2 100k ZSTD Parquet hosted alongside the site (~5 MB, 100k real rows);
+    // fall back cleanly to the embedded miniature Contoso V2 dataset when running offline/locally.
+    const tables = ['sales', 'product', 'customer', 'store', 'date', 'currencyexchange'];
+    let loadedParquet = false;
+    try {
+      const probe = await fetch('data/sales.parquet', { method: 'HEAD' });
+      if (probe.ok) {
+        const bufs = await Promise.all(tables.map(async t => {
+          const res = await fetch(`data/${t}.parquet`);
+          if (!res.ok) throw new Error(`HTTP ${res.status} for ${t}.parquet`);
+          return [t, new Uint8Array(await res.arrayBuffer())];
+        }));
+        for (const [t, buf] of bufs) {
+          await db.registerFileBuffer(`${t}.parquet`, buf);
+          await con.query(`CREATE TABLE "${t}" AS SELECT * FROM read_parquet('${t}.parquet')`);
+        }
+        loadedParquet = true;
+      }
+    } catch { /* fall back to embedded sample */ }
+    if (!loadedParquet) {
+      for (const s of setup.split(';').map(x => x.trim()).filter(Boolean)) await con.query(s);
+    }
     return con;
   })();
   engine.then(() => { engineState = 'ready'; engineChanged(); }, e => {
@@ -554,18 +575,19 @@ const pgIn = $('#pg-in'), pgEx = $('#pg-ex');
 const pg = { compiled: null };
 pgEx.innerHTML = ex.playground.map(([name], k) => `<option value="${k}">${esc(name)}</option>`).join('');
 let saved = null;
-try { saved = localStorage.getItem('pg'); } catch { /* none */ }
+try { saved = localStorage.getItem('pg-v2'); } catch { /* none */ }
+if (saved && compile(saved, { dialect: 'duckdb' }).error) saved = null;
 pgIn.value = saved ?? ex.playground[0][1];
 const pgRows = rowsBox($('#pg-rows'), () => pg.duckCompiled?.sql, { auto: true });
 // Two tabs: the model, and the live query.
 function pgTab(k) {
   for (const b of $$('#pg-tabs button')) b.setAttribute('aria-selected', String(b.dataset.k === k));
   for (const p of $$('#play [data-pane]')) p.classList.toggle('on', p.dataset.pane === k);
-  try { localStorage.setItem('pgTab', k); } catch { /* none */ }
+  try { localStorage.setItem('pgTab-v2', k); } catch { /* none */ }
 }
 $('#pg-tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pgTab(b.dataset.k); });
 let pgTab0 = 'query';
-try { pgTab0 = localStorage.getItem('pgTab') ?? 'query'; } catch { /* none */ }
+try { pgTab0 = localStorage.getItem('pgTab-v2') ?? 'query'; } catch { /* none */ }
 pgTab(pgTab0);
 // What the SQL stands for, beside it: its DAX, or the query of Apache Ossie's Wide Table Query
 // Interface (Layer 3, JSON) over the model read as Ossie, or why it has none.
@@ -592,7 +614,7 @@ pg.dialect = 'duckdb';
 try { pg.dialect = localStorage.getItem('pgDialect') ?? 'duckdb'; } catch { /* none */ }
 function pgUpdate() {
   const text = pgIn.value;
-  try { localStorage.setItem('pg', text); } catch { /* none */ }
+  try { localStorage.setItem('pg-v2', text); } catch { /* none */ }
   pg.duckCompiled = compile(text, { dialect: 'duckdb' });
   pg.compiled = pg.dialect === 'duckdb' ? pg.duckCompiled : compile(text, { dialect: pg.dialect });
   const isSql = /^\s*(?:--[^\n]*\n\s*)*(SELECT|WITH)\b/i.test(text);
@@ -646,7 +668,7 @@ function pgOutput() {
 function pgOut(k) {
   pg.out = k === 'substrait' ? 'substrait' : 'sql';
   for (const b of $$('#pg-out button')) b.setAttribute('aria-selected', String(b.dataset.k === pg.out));
-  try { localStorage.setItem('pgOut', pg.out); } catch { /* none */ }
+  try { localStorage.setItem('pgOut-v2', pg.out); } catch { /* none */ }
   pgOutput();
 }
 function pgSetDialect(d) {
@@ -657,7 +679,7 @@ function pgSetDialect(d) {
 }
 $('#pg-out').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pgOut(b.dataset.k); });
 $('#pg-dialect').addEventListener('click', e => { const b = e.target.closest('button[data-d]'); if (b) pgSetDialect(b.dataset.d); });
-try { pg.out = localStorage.getItem('pgOut') ?? 'sql'; } catch { pg.out = 'sql'; }
+try { pg.out = localStorage.getItem('pgOut-v2') ?? 'sql'; } catch { pg.out = 'sql'; }
 for (const b of $$('#pg-dialect button')) b.setAttribute('aria-selected', String(b.dataset.d === pg.dialect));
 pgOut(pg.out);
 let pgTimer;

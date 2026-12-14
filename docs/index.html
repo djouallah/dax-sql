@@ -280,7 +280,7 @@ kbd { font: 11px var(--mono); border: 1px solid var(--line-2); border-bottom-wid
 .howbar > * { flex: none; }
 .howbar .howsub { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 900px) { .howbar { flex-wrap: wrap; } .howbar .howsub { white-space: normal; } }
-.gh:has(svg)::after { content: "drag to move · scroll to zoom · double-click to fit"; position: absolute; right: 10px; bottom: 7px;
+#how .gh:has(svg)::after { content: "drag to move · scroll to zoom · double-click to fit"; position: absolute; right: 10px; bottom: 7px;
   font: 11px system-ui, sans-serif; color: var(--muted); pointer-events: none; padding: 2px 8px; border-radius: 6px;
   background: color-mix(in srgb, var(--sunken) 88%, transparent); border: 1px solid var(--line); }
 .rail { display: flex; align-items: center; gap: 0; overflow-x: auto; scrollbar-width: thin; padding: 2px 0 4px; }

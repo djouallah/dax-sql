@@ -36,13 +36,61 @@ jobs:
           node-version: 22
       - name: The site
         run: |
-          mkdir -p _site/formats
+          mkdir -p _site/formats _site/data
           cp -r docs/. _site/
           # The script by this commit: a browser holds no old one against a new page.
           sed -i "s#src=\"site.js\"#src=\"site.js?v=${GITHUB_SHA::7}\"#" _site/index.html
           cp -r src _site/src
           cp formats/tmsl.js formats/ossie.js formats/ossie-sql.js formats/ossie-wide.js _site/formats/
           touch _site/.nojekyll
+      - name: Contoso V2 100k ZSTD Parquet for Playground (cached)
+        id: contoso_data
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/contoso-100k-zstd
+          key: contoso-v2-100k-zstd-v1
+      - name: Build Contoso V2 100k ZSTD Parquet
+        if: steps.contoso_data.outputs.cache-hit != 'true'
+        run: |
+          npm ci --no-audit --no-fund
+          mkdir -p "$RUNNER_TEMP/raw-100k" "$RUNNER_TEMP/contoso-100k-zstd"
+          curl -fsSL "https://github.com/sql-bi/Contoso-Data-Generator-V2-Data/releases/download/ready-to-use-data-2024/parquet-100k.7z" -o "$RUNNER_TEMP/p100k.7z"
+          7z x "$RUNNER_TEMP/p100k.7z" -o"$RUNNER_TEMP/raw-100k" -y >/dev/null
+          rm -f "$RUNNER_TEMP/p100k.7z"
+          node --input-type=module -e '
+            import { readdirSync, statSync } from "node:fs";
+            import { join } from "node:path";
+            import { DuckDBInstance } from "@duckdb/node-api";
+            const raw = process.argv[1], out = process.argv[2];
+            const find = name => {
+              const entries = readdirSync(raw);
+              const exact = entries.find(e => e.toLowerCase() === `${name}.parquet`);
+              if (exact) return join(raw, exact);
+              const sub = entries.find(e => e.toLowerCase() === name && statSync(join(raw, e)).isDirectory());
+              if (sub) return join(raw, sub, "*.parquet");
+              for (const e of entries) {
+                const p = join(raw, e);
+                if (!statSync(p).isDirectory()) continue;
+                const inner = readdirSync(p);
+                const m = inner.find(x => x.toLowerCase() === `${name}.parquet`);
+                if (m) return join(p, m);
+                const s = inner.find(x => x.toLowerCase() === name && statSync(join(p, x)).isDirectory());
+                if (s) return join(p, s, "*.parquet");
+              }
+              throw new Error(`Missing ${name} parquet in ${raw}`);
+            };
+            const db = await DuckDBInstance.create(":memory:");
+            const con = await db.connect();
+            for (const t of ["sales", "product", "customer", "store", "date", "currencyexchange"]) {
+              const src = find(t).replace(/\x27/g, "\x27\x27");
+              const dst = join(out, `${t}.parquet`).replace(/\x27/g, "\x27\x27");
+              await con.run(`COPY (SELECT * FROM read_parquet(\x27${src}\x27)) TO \x27${dst}\x27 (FORMAT PARQUET, COMPRESSION ZSTD, ROW_GROUP_SIZE 100000)`);
+            }
+            con.closeSync(); db.closeSync();
+          ' "$RUNNER_TEMP/raw-100k" "$RUNNER_TEMP/contoso-100k-zstd"
+          ls -lh "$RUNNER_TEMP/contoso-100k-zstd"
+      - name: Copy Contoso V2 100k Parquet into _site/data
+        run: cp "$RUNNER_TEMP/contoso-100k-zstd"/*.parquet _site/data/
       # Each engine's latest report on main (the latest completed run that has the artifact), as
       # results.json for the "Engines" tab.
       - name: The engines' results

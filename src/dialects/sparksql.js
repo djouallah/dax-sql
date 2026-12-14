@@ -18,7 +18,7 @@ const fl = x => `CAST(${x} AS DOUBLE)`;
 // Whole number rounded half away from zero (Spark ROUND on DOUBLE rounds half away from zero).
 const int = v => `CAST(ROUND(CAST(${v} AS DOUBLE), 0) AS BIGINT)`;
 const truncInt = v => `CAST(CAST(${v} AS DOUBLE) AS BIGINT)`;
-const g15 = v => `CAST(PRINTF('%.14e', CAST(${v} AS DOUBLE)) AS DOUBLE)`;
+const g15 = v => `CASE WHEN CAST(${v} AS DOUBLE) = 0.0e0 THEN 0.0e0 ELSE SIGNUM(CAST(${v} AS DOUBLE)) * CAST(PRINTF('%.14e', ABS(CAST(${v} AS DOUBLE))) AS DOUBLE) END`;
 const daysSinceEpoch = v => `CAST(DATEDIFF(CAST(${v} AS DATE), DATE '1970-01-01') AS BIGINT)`;
 const epochSec = v => `CAST(UNIX_MICROS(CAST(${v} AS TIMESTAMP)) AS DOUBLE) / 1000000.0e0`;
 const dateSerial = x => `(CAST(UNIX_MICROS(CAST(${x} AS TIMESTAMP)) AS DOUBLE) / 86400000000.0e0 + 25569.0e0)`;

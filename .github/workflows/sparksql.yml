@@ -46,26 +46,8 @@ jobs:
           python -c "import importlib.metadata as m; print('pysail', m.version('pysail'), '| pyspark', m.version('pyspark-client' if 'pyspark-client' in {d.metadata['Name'].lower() for d in m.distributions()} else 'pyspark'))" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Sail Spark SQL capability probe
         run: |
-          node --input-type=module - <<'JS' > /tmp/diag.json
-          import { engine } from './conformance/engines/dax-sql/db.mjs';
-          import fs from 'fs';
-          const e = await engine('.');
-          const out = {};
-          for (const id of [
-            'contoso/adv-functions/adv-fn-columnstatistics',
-            'contoso/adv-tables/adv-tb-sample-three-of-five',
-            'contoso/adv-types/adv-ty-format-negative-zero-ties',
-          ]) {
-            const [m] = id.split('/');
-            const db = await e.database(`conformance/models/${m}/model.bim`, `conformance/models/${m}/data`);
-            const c = e.createCompiler(db.model, { dialect: 'sparksql', columnNames: 'dax' });
-            const dax = fs.readFileSync(`conformance/queries/${id}.dax`, 'utf8');
-            out[id] = c.planSql(dax, { unnest: true }).sql;
-          }
-          console.log(JSON.stringify(out));
-          JS
-          python - <<'PY'
-          import json, os, re, time
+          python -u - <<'PY'
+          import os
           os.environ["SPARK_CONNECT_MODE_ENABLED"] = "1"
           os.environ["SAIL_EXECUTION__DEFAULT_PARALLELISM"] = "1"
           from pysail.spark import SparkConnectServer
@@ -78,42 +60,18 @@ jobs:
           spark.conf.set("spark.sql.ansi.enabled", "true")
           spark.conf.set("spark.sql.session.timeZone", "UTC")
           spark.conf.set("spark.sql.shuffle.partitions", "1")
-          spark.sql("CREATE OR REPLACE TEMP VIEW Product AS SELECT * FROM VALUES ('A'),('B'),('C'),('D'),('E') AS t(Name)")
-          diag = json.load(open("/tmp/diag.json"))
-          # 1. Isolate why fmt_col_10 took 36.6s!
-          q = diag['contoso/adv-types/adv-ty-format-negative-zero-ties']
-          body = q[q.index('(SELECT ') + 8 : q.rindex(') AS q')]
-          cols = [re.sub(r' AS _c\d+$', '', c) for c in re.split(r' AS _c\d+,\s*', body)]
-          c10 = cols[9]
-          for label, expr in [
-              ("c10_as_neg0_lit", c10.replace("(-CAST(0 AS DOUBLE))", "-0.0e0")),
-              ("c10_as_pos0_lit", c10.replace("(-CAST(0 AS DOUBLE))", "0.0e0")),
-              ("c10_no_inner_paren", c10.replace("CAST((-CAST(0 AS DOUBLE)) AS DOUBLE)", "CAST(-CAST(0 AS DOUBLE) AS DOUBLE)")),
-              ("c10_single_neg", c10.replace("CAST((-CAST(0 AS DOUBLE)) AS DOUBLE)", "(-0.0e0)")),
-              ("c10_neg_cast_no_outer", c10.replace("CAST((-CAST(0 AS DOUBLE)) AS DOUBLE)", "(-CAST(0 AS DOUBLE))")),
-              ("printf_neg0", "PRINTF('%.14e', CAST((-CAST(0 AS DOUBLE)) AS DOUBLE))"),
-              ("printf_pos0", "PRINTF('%.14e', CAST(0.0e0 AS DOUBLE))"),
+          print("ansi:", spark.conf.get("spark.sql.ansi.enabled"), "tz:", spark.conf.get("spark.sql.session.timeZone"))
+          for name, sql in [
+              ("basic", "SELECT 1L <=> 1L, NULL IS NOT DISTINCT FROM NULL, CAST('NaN' AS DOUBLE), ISNAN(CAST('NaN' AS DOUBLE))"),
+              ("err_short_part", "SELECT MAX(CASE WHEN x > 10 THEN CAST(CONCAT('DAX: boom', LEFT(CAST(SPARK_PARTITION_ID() AS STRING), 0)) AS BIGINT) ELSE x END) FROM (SELECT 1L AS x) t"),
+              ("struct_lambda", "SELECT ELEMENT_AT(TRANSFORM(ARRAY(NAMED_STRUCT('n', CAST(10 AS DOUBLE), 'd', CAST(2 AS DOUBLE))), _p -> _p.n / _p.d), 1)"),
+              ("log10_zero", "SELECT LOG10(0.0e0), POWER(10.0e0, 14L - FLOOR(LOG10(0.0e0)))"),
+              ("round_inf", "SELECT ROUND(CAST(0.0e0 * POWER(10.0e0, 14L - FLOOR(LOG10(0.0e0))) AS DOUBLE), 0)"),
           ]:
-              t0 = time.perf_counter()
-              res = spark.sql(f"SELECT {expr}").collect()
-              print(f"{label}: {(time.perf_counter()-t0)*1000:.1f} ms -> {res[0][0]!r}")
-          # 2. Isolate why adv-fn-columnstatistics drops WHERE TRANSLATE(_c8, ...) = 'PRODUCT'
-          cs = diag['contoso/adv-functions/adv-fn-columnstatistics']
-          cs_up = cs.replace("TRANSLATE(_c8, 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')", "UPPER(_c8)")
-          cs_eq = cs.replace("TRANSLATE(_c8, 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') = 'PRODUCT'", "_c8 = 'Product'")
-          cs_no_ci = cs.replace("WHERE (", "WHERE (_c8 = 'Product') AND (")
-          print("colstats_orig:", len(spark.sql(cs).collect()))
-          print("colstats_upper:", len(spark.sql(cs_up).collect()))
-          print("colstats_eq:", len(spark.sql(cs_eq).collect()))
-          print("colstats_both:", len(spark.sql(cs_no_ci).collect()))
-          # 3. Check adv-tb-sample-three-of-five: EXPLAIN vs collect, and without NAMED_STRUCT/TRANSFORM
-          samp = diag['contoso/adv-tables/adv-tb-sample-three-of-five']
-          t0 = time.perf_counter()
-          # Replace the innermost _c15 subquery with simple literal to locate the slow part
-          w_idx = samp.index("WHERE ")
-          t0 = time.perf_counter()
-          res = spark.sql(samp[:w_idx] + " AS q8").collect()
-          print(f"sample_no_where: {(time.perf_counter()-t0)*1000:.1f} ms -> {len(res)} rows")
+              try:
+                  print(f"OK {name}: {spark.sql(sql).collect()}")
+              except Exception as ex:
+                  print(f"ERR {name}: {type(ex).__name__}: {str(ex).splitlines()[0]}")
           spark.stop()
           server.stop()
           PY

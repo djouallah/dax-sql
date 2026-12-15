@@ -123,17 +123,36 @@ for line in sys.stdin:
     except BaseException as e: out = {"error": f"{type(e).__name__}: " + (str(e).splitlines()[0][:300] if str(e) else "")}
     print(json.dumps(out, default=str), flush=True)
 `;
-    const p = spawn(PY, ['-c', py, csvPath], { stdio: ['pipe', 'pipe', 'inherit'], env: { ...process.env, PYTHONUTF8: '1' } });
-    const waiting = [];
-    createInterface({ input: p.stdout }).on('line', l => waiting.shift()?.(JSON.parse(l)));
-    p.on('exit', () => { while (waiting.length) waiting.shift()({ error: 'Polars worker ended' }); });
-    const ask = msg => new Promise(done => { waiting.push(done); if (msg) p.stdin.write(JSON.stringify(msg) + '\n'); });
-    const ready = await ask(null);
+    const TIMEOUT_MS = Number(process.env.POLARS_TIMEOUT_MS || 30000);
+    const spawnPolars = () => {
+      const p = spawn(PY, ['-c', py, csvPath], { stdio: ['pipe', 'pipe', 'inherit'], env: { ...process.env, PYTHONUTF8: '1' } });
+      const waiting = [];
+      createInterface({ input: p.stdout }).on('line', l => waiting.shift()?.(JSON.parse(l)));
+      p.on('exit', () => { while (waiting.length) waiting.shift()({ error: 'Polars worker ended' }); });
+      const ask = (msg, ms = TIMEOUT_MS) => new Promise(done => {
+        const t = setTimeout(() => done({ timeout: true }), ms);
+        waiting.push(v => { clearTimeout(t); done(v); });
+        if (msg) p.stdin.write(JSON.stringify(msg) + '\n');
+      });
+      return { p, ask };
+    };
+    let w = spawnPolars();
+    const ready = await w.ask(null, 60000);
     if (!ready.ready) throw new Error('Polars worker failed to start');
     return {
       tableSource: null,
-      run: async sql => { const r = await ask({ sql }); if (r.error) throw new Error(r.error); return r.rows; },
-      close: async () => { p.stdin.end(); },
+      run: async sql => {
+        const r = await w.ask({ sql }, TIMEOUT_MS);
+        if (r.timeout) {
+          try { w.p.kill(); } catch {}
+          w = spawnPolars();
+          await w.ask(null, 60000);
+          throw new Error(`timeout: past ${TIMEOUT_MS / 1000} s`);
+        }
+        if (r.error) throw new Error(r.error);
+        return r.rows;
+      },
+      close: async () => { try { w.p.stdin.end(); } catch {} },
     };
   }
   if (dialect === 'sparksql') {

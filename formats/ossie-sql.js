@@ -550,7 +550,7 @@ function toCharDax(d, fmt) {
   return parts.length === 1 ? parts[0] : `(${parts.join(' & ')})`;
 }
 
-// OSSIE_SQL_2026 TO_DATE / TO_TIMESTAMP with fixed-width portable format tokens -> DAX DATE/TIME.
+// OSSIE_SQL_2026 TO_DATE / TO_TIMESTAMP with fixed-width portable format tokens -> ISO string -> DAX DATEVALUE/DATETIME.
 const PARSE_TOKEN_LEN = { YYYY: 4, YY: 2, MON: 3, MM: 2, DD: 2, HH24: 2, HH12: 2, HH: 2, MI: 2, SS: 2, AM: 2, PM: 2 };
 function parseDateFormatDax(s, fmt, withTime) {
   let pos = 1;
@@ -568,28 +568,28 @@ function parseDateFormatDax(s, fmt, withTime) {
     const tok = Object.keys(PARSE_TOKEN_LEN).find(k => rest.startsWith(k));
     if (!tok) { pos++; i++; continue; }
     const len = PARSE_TOKEN_LEN[tok];
-    if (tok === 'YYYY') y = `VALUE(${slice(pos, 4)})`;
-    else if (tok === 'YY') y = `(2000 + VALUE(${slice(pos, 2)}))`;
-    else if (tok === 'MM') mo = `VALUE(${slice(pos, 2)})`;
-    else if (tok === 'MON') mo = `SWITCH(UPPER(${slice(pos, 3)}), "JAN", 1, "FEB", 2, "MAR", 3, "APR", 4, "MAY", 5, "JUN", 6, "JUL", 7, "AUG", 8, "SEP", 9, "OCT", 10, "NOV", 11, "DEC", 12)`;
-    else if (tok === 'DD') day = `VALUE(${slice(pos, 2)})`;
-    else if (tok === 'HH24') { h = `VALUE(${slice(pos, 2)})`; is12 = false; }
-    else if (tok === 'HH12' || tok === 'HH') { h = `VALUE(${slice(pos, 2)})`; is12 = true; }
-    else if (tok === 'MI') mi = `VALUE(${slice(pos, 2)})`;
-    else if (tok === 'SS') sec = `VALUE(${slice(pos, 2)})`;
+    if (tok === 'YYYY') y = slice(pos, 4);
+    else if (tok === 'YY') y = `("20" & ${slice(pos, 2)})`;
+    else if (tok === 'MM') mo = slice(pos, 2);
+    else if (tok === 'MON') mo = `SWITCH(UPPER(${slice(pos, 3)}), "JAN", "01", "FEB", "02", "MAR", "03", "APR", "04", "MAY", "05", "JUN", "06", "JUL", "07", "AUG", "08", "SEP", "09", "OCT", "10", "NOV", "11", "DEC", "12")`;
+    else if (tok === 'DD') day = slice(pos, 2);
+    else if (tok === 'HH24') { h = slice(pos, 2); is12 = false; }
+    else if (tok === 'HH12' || tok === 'HH') { h = slice(pos, 2); is12 = true; }
+    else if (tok === 'MI') mi = slice(pos, 2);
+    else if (tok === 'SS') sec = slice(pos, 2);
     else if (tok === 'AM' || tok === 'PM') apPos = pos;
     pos += len;
     i += tok.length;
   }
   if (!y || !mo || !day) throw new Error(`date format '${fmt}'`);
-  const d = `DATE(${y}, ${mo}, ${day})`;
-  if (!withTime || (h == null && mi == null && sec == null)) return d;
-  let hh = h ?? '0';
+  const isoDate = `(${y} & "-" & ${mo} & "-" & ${day})`;
+  if (!withTime || (h == null && mi == null && sec == null)) return `DATEVALUE(${isoDate})`;
+  let hh = h ?? '"00"';
   if (is12 && apPos != null) {
     const ap = `UPPER(${slice(apPos, 2)})`;
-    hh = `IF(${ap} = "PM", IF(${hh} = 12, 12, ${hh} + 12), IF(${hh} = 12, 0, ${hh}))`;
+    hh = `IF(${ap} = "PM", SWITCH(${hh}, "01", "13", "02", "14", "03", "15", "04", "16", "05", "17", "06", "18", "07", "19", "08", "20", "09", "21", "10", "22", "11", "23", ${hh}), IF(${hh} = "12", "00", ${hh}))`;
   }
-  return `(${d} + TIME(${hh}, ${mi ?? '0'}, ${sec ?? '0'}))`;
+  return `CONVERT(${isoDate} & " " & ${hh} & ":" & ${mi ?? '"00"'} & ":" & ${sec ?? '"00"'}, DATETIME)`;
 }
 
 // `resolve(parts)`: the { table, column } an identifier names, or null. `metric(parts)`: the
@@ -902,7 +902,7 @@ function toDax(root, resolve, metric = () => null, keysOf = () => []) {
           if (part === 'DAYOFWEEK') return nullGuard([arg], [d], `WEEKDAY(${d}, 2)`);
           if (part === 'DAYOFYEAR') return nullGuard([arg], [d], `DATEDIFF(DATE(YEAR(${d}), 1, 1), ${d}, DAY) + 1`);
           if (part === 'WEEK') return nullGuard([arg], [d], `WEEKNUM(${d}, 21)`);
-          if (part === 'MILLISECOND') return nullGuard([arg], [d], `INT(ROUND(((${d}) - (DATE(YEAR(${d}), MONTH(${d}), DAY(${d})) + TIME(HOUR(${d}), MINUTE(${d}), SECOND(${d})))) * 86400000, 0))`);
+          if (part === 'MILLISECOND') return nullGuard([arg], [d], `INT((((${d}) - DATE(YEAR(${d}), MONTH(${d}), DAY(${d}))) * 86400 - (HOUR(${d}) * 3600 + MINUTE(${d}) * 60 + SECOND(${d}))) * 1000 + 0.5)`);
           if (['YEAR', 'QUARTER', 'MONTH', 'DAY', 'HOUR', 'MINUTE', 'SECOND'].includes(part)) return nullGuard([arg], [d], `${part}(${d})`);
           throw new Error(`date part ${part}`);
         };

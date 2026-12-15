@@ -104,7 +104,18 @@ export class PolarsDialect extends ArrowDialect {
     return null;
   }
   standard(name, a, nodes, t, scalar) {
-    if (name === 'add_microseconds') return `(CAST(${a[0]} AS TIMESTAMP) + CAST(${a[1]} AS BIGINT) * INTERVAL '1 microsecond')`;
+    if (name === 'add_microseconds') {
+      // fromSerial emits cast(round(days * 86400000000, 0), 'int'): keep microsecond rounding in
+      // f64 instead of Polars' CAST AS NUMERIC (Decimal(38,9)), which overflows f64's 53-bit
+      // mantissa past 9e6 and turns 3918413099999999.5 (2024-03-01 00:05:00) into .486328832 -> 00:04:59.
+      const r = nodes?.[1]?.k === 'pop' && nodes[1].op === 'cast' && nodes[1].a[0]?.k === 'pop' && nodes[1].a[0].op === 'call' && nodes[1].a[0].name === 'round' && nodes[1].a[0].a[1]?.k === 'lit' && nodes[1].a[0].a[1].v === 0
+        ? nodes[1].a[0].a[0] : null;
+      if (r) {
+        const v = `CAST(${scalar(r)} AS DOUBLE PRECISION)`;
+        return `(CAST(${a[0]} AS TIMESTAMP) + TRY_CAST(SIGN(${v}) * FLOOR(ABS(${v}) + 0.49999999999999994) AS BIGINT) * INTERVAL '1 microsecond')`;
+      }
+      return `(CAST(${a[0]} AS TIMESTAMP) + CAST(${a[1]} AS BIGINT) * INTERVAL '1 microsecond')`;
+    }
     return super.standard(name, a, nodes, t, scalar);
   }
   asciiUpper(sql, v) {
@@ -149,7 +160,8 @@ export class PolarsDialect extends ArrowDialect {
     }
     if (t === 'date') return `CAST(CAST(${sql} AS DATE) AS TIMESTAMP)`;
     // A number to a whole number rounded half away from zero, as DAX (Polars' CAST cuts: EOMONTH by -1.5 months is -2).
-    if (t === 'int' && (from === 'double' || from === 'decimal')) return `CAST(SIGN(${sql}) * FLOOR(ABS(${sql}) + 0.5) AS BIGINT)`;
+    // TRY_CAST avoids failing on ±Infinity/NaN in an untaken CASE branch Polars evaluates eagerly.
+    if (t === 'int' && (from === 'double' || from === 'decimal')) return `TRY_CAST(SIGN(${sql}) * FLOOR(ABS(${sql}) + 0.5) AS BIGINT)`;
     if (t === 'decimal' && (from === 'double' || from === 'decimal')) {
       const m = `(CAST(${sql} AS DOUBLE PRECISION) * 10000)`;
       return `CAST(SIGN(${m}) * FLOOR(ABS(${m}) + 0.5) / 10000 AS DECIMAL(19,4))`;
@@ -257,8 +269,8 @@ export class PolarsDialect extends ArrowDialect {
         // currency): Polars names no value once, so a value is written where it is read, and a
         // ROUND's 15 digits write their value inside several times already (tpcds fuzz-0069: its
         // SQL 1.9 MB, 6.7 MB were every whole-number round this one).
-        const tenThousandths = x0 => x0?.k === 'pop' && x0.op === 'mul' && x0.a[1]?.k === 'lit' && x0.a[1].v === 10000;
-        if (n?.k === 'lit' && n.v === 0 && nodes[0]?.t === 'double' && tenThousandths(nodes[0])) {
+        const exactWhole = x0 => x0?.k === 'pop' && x0.op === 'mul' && x0.a[1]?.k === 'lit' && (x0.a[1].v === 10000 || x0.a[1].v === 86400000000);
+        if (n?.k === 'lit' && n.v === 0 && nodes[0]?.t === 'double' && exactWhole(nodes[0])) {
           const v = `CAST(${x} AS DOUBLE PRECISION)`;
           return `(sign(${v}) * floor(abs(${v}) + 0.49999999999999994))`;
         }

@@ -815,7 +815,7 @@ function toDax(root, resolve, metric = () => null, keysOf = () => []) {
           if (e.fn === 'NTILE' && e.args.length === 1 && !e.distinct) {
             if (!ob) throw new Error('NTILE() OVER requires ORDER BY');
             const b = dax(e.args[0]);
-            return `(VAR __b = ${b} VAR __rn = ROWNUMBER(${clauses}) VAR __cnt = COUNTROWS(WINDOW(1, ABS, -1, ABS, ${clauses})) VAR __q = INT(__cnt / __b) VAR __r = MOD(__cnt, __b) RETURN IF(__rn <= __r * (__q + 1), INT((__rn - 1) / (__q + 1)) + 1, __r + INT((__rn - 1 - __r * (__q + 1)) / __q) + 1))`;
+            return `(VAR __b = ${b} VAR __rn = ROWNUMBER(${clauses}) VAR __cnt = COUNTROWS(WINDOW(1, ABS, -1, ABS, ${clauses})) VAR __q = INT(__cnt / __b) VAR __r = MOD(__cnt, __b) RETURN IF(__rn <= __r * (__q + 1), INT((__rn - 1) / (__q + 1)) + 1, __r + INT(DIVIDE(__rn - 1 - __r * (__q + 1), __q)) + 1))`;
           }
           if (e.fn === 'PERCENT_RANK' && e.args.length === 0) {
             if (!ob) throw new Error('PERCENT_RANK() OVER requires ORDER BY');

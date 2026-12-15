@@ -134,3 +134,12 @@ test("polars FORMAT General Number uses Power BI leading-zeros + sig-digits <= 1
   assert.doesNotMatch(sql, /BETWEEN -4 AND 14/);
 });
 
+test("polars add_microseconds rounds in f64 (no NUMERIC corruption) and double->int uses TRY_CAST", async () => {
+  const { createCompiler } = await import('../src/index.js');
+  const c = createCompiler({ tables: [{ name: 'T', columns: [{ name: 'd', type: 'datetime' }, { name: 'q', type: 'int' }] }] }, { dialect: 'polars' });
+  const { sql } = c.planSql(`EVALUATE SELECTCOLUMNS('T', "dt", 'T'[d] + TIME(0, 5, 0), "k", IF('T'[q] = 0, 1, INT(-1 / 'T'[q])))`, { unnest: true });
+  assert.match(sql, /0\.49999999999999994/);
+  assert.doesNotMatch(sql, /86400000000[\s\S]{0,80}AS NUMERIC/);
+  assert.match(sql, /TRY_CAST\(SIGN\(/);
+});
+

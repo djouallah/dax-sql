@@ -15,6 +15,7 @@ import { financial } from './financial.js';
 import { statistical, statisticalTables } from './statistical.js';
 
 export const SCALAR = new Map(Object.entries({ ...scalarFns.scalar, ...aggregateFns.scalar, ...timeFns.scalar, ...windowFns.scalar, ...visualFns.scalar, ...duckScalars, ...financial, ...statistical }));
+export const SQL_SCALAR = new Map(Object.entries(scalarFns.sqlScalar));
 export const TABLE = new Map(Object.entries({ ...tableFns.table, ...timeFns.table, ...windowFns.table, ...statisticalTables, ...infoFns.table }));
 export const MODIFIERS = new Map(Object.entries(tableFns.modifiers));
 

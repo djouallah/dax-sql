@@ -56,8 +56,8 @@ export const FNS = {
   round: ['rounding', 'round'], floor: ['rounding', 'floor'], ceil: ['rounding', 'ceil'], log10: ['logarithmic', 'log10'], ln: ['logarithmic', 'ln'],
   greatest: ['comparison', 'greatest'], least: ['comparison', 'least'],
   upper: ['string', 'upper'], lower: ['string', 'lower'], replace: ['string', 'replace'], strpos: ['string', 'strpos'], substring: ['string', 'substring'],
-  length: ['string', 'char_length'], left: ['string', 'left'], right: ['string', 'right'], trim: ['string', 'trim'], rtrim: ['string', 'rtrim'], contains: ['string', 'contains'],
-  regexp_replace: ['string', 'regexp_replace'], rept: ['string', 'repeat'], fact: ['arithmetic', 'factorial'],
+  length: ['string', 'char_length'], left: ['string', 'left'], right: ['string', 'right'], trim: ['string', 'trim'], ltrim: ['string', 'ltrim'], rtrim: ['string', 'rtrim'], contains: ['string', 'contains'], like: ['string', 'like'],
+  regexp_replace: ['string', 'regexp_replace'], regexp_extract: ['string', 'regexp_match_substring'], regexp_count: ['string', 'regexp_count_substring'], rept: ['string', 'repeat'], fact: ['arithmetic', 'factorial'],
   isnan: ['comparison', 'is_nan'],
 };
 export const AGGS = {
@@ -107,7 +107,7 @@ export function readType(x) {
     // A date and time written as a date alone: Substrait's date (the plan's datetime, a `typed`).
     case 'lit': return x.t === 'datetime' && /^\d{4}-\d\d-\d\d$/.test(String(x.v)) ? 'date' : real(x.t);
     case 'exists': return 'bool';
-    case 'case': return readType(x.w[0][1]);
+    case 'case': return x.w.map(c => c[1].t).find(t => t !== 'blank') ?? x.e.t;
     case 'pop':
       // Dialect extension calls carry their Substrait output type, not a named lambda.
       if (x.op === 'call' && x.name.startsWith('dax_')) return real(x.t);
@@ -334,6 +334,7 @@ export function toSubstrait(plan, options = {}) {
       return call(['string', 'regexp_match_substring'], [p[0], { literal: { string: `(?:^|${sep})([^${sep}]*)` } }, I(1), p[2], I(1)], 'string');
     },
     substring_from: p => call(['string', 'substring'], [p[0], p[1], call(['string', 'char_length'], [p[0]], 'int')], 'string'),
+    regexp_like: p => call(['comparison', 'is_not_null'], [call(['string', 'regexp_match_substring'], [p[0], p[1]], 'string')], 'bool'),
     add_days: (p, x) => call(['datetime', 'add'], [p[0], interval(p[1], DAY1)], x.t),
     add_months: (p, x) => call(['datetime', 'add'], [p[0], interval(p[1], MONTH1)], x.t),
     // DAX's runtime error: its message (a text no number reads as) cast to a number, which fails.

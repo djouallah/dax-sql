@@ -769,8 +769,8 @@ export class PlanSql {
       if (this.d.boolValues) return s;
       // Where a condition is no value (T-SQL): a condition asked for as a value is one; a
       // boolean value (COALESCE of conditions, a CASE) asked for as a condition is one too.
-      // (contains: the dialect's CONTAINSSTRING, a condition where there are no boolean values.)
-      if (isCondOp(x.op) || (x.op === 'call' && x.name === 'contains')) return pred ? s : this.d.value(s);
+      // (contains/like/regexp_like: predicates where there are no boolean values, e.g. T-SQL.)
+      if (isCondOp(x.op) || (x.op === 'call' && (x.name === 'contains' || x.name === 'like' || x.name === 'regexp_like'))) return pred ? s : this.d.value(s);
       return pred && x.t === 'bool' ? this.d.cond(s) : s;
     }
     // A column, a constant, a CASE, an EXISTS. Where a condition is no value (T-SQL has no boolean
@@ -826,10 +826,15 @@ export class PlanSql {
       case 'add_months': return d.fn('add_interval', [x, y, d.str('month')], nodes);
       case 'length': return d.fn('len', a, nodes);
       case 'substring': return d.fn('mid', a, nodes);
-      case 'trim': return d.fn('trim_ends', a, nodes);
-      // Trailing spaces only (passes/trim.js: text as Power BI loads it).
-      case 'rtrim': return `rtrim(${x})`;
+      case 'trim': return a.length === 2 ? `trim(${x}, ${y})` : d.fn('trim_ends', a, nodes);
+      case 'ltrim': return a.length === 2 ? `ltrim(${x}, ${y})` : `ltrim(${x})`;
+      // Trailing spaces only (passes/trim.js: text as Power BI loads it), or specified chars.
+      case 'rtrim': return a.length === 2 ? `rtrim(${x}, ${y})` : `rtrim(${x})`;
       case 'contains': return d.fn('containsstringexact', a, nodes);
+      case 'like': return `(${x} LIKE ${y})`;
+      case 'regexp_like': return `regexp_matches(${x}, ${y})`;
+      case 'regexp_extract': return `CASE WHEN regexp_matches(${x}, ${y}) THEN regexp_extract(${x}, ${y}) END`;
+      case 'regexp_count': return `CAST(len(regexp_extract_all(${x}, ${y})) AS BIGINT)`;
       case 'mod': return `(${x} % ${y})`;
       // Whole-number division (of whole numbers, where / of them is one).
       case 'idiv': return `(${x} / ${y})`;

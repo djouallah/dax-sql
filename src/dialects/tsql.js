@@ -154,8 +154,14 @@ export class TSqlDialect extends Dialect {
       case 'split_part': return `(SELECT value FROM STRING_SPLIT(${x}, ${y}, 1) WHERE ordinal = ${z})`;
       case 'date_diff_microsecond': return `DATEDIFF_BIG(microsecond, ${x}, ${y})`;
       case 'add_microseconds': return `DATEADD(microsecond, ${y}, ${x})`;
-      // Trailing spaces only (passes/trim.js: text as Power BI loads it).
-      case 'rtrim': return `RTRIM(${x})`;
+      // Trailing spaces only (passes/trim.js: text as Power BI loads it), or specified chars.
+      case 'trim': if (a.length === 2) return `TRIM(${y} FROM ${x})`; break;
+      case 'ltrim': return a.length === 2 ? `LTRIM(${x}, ${y})` : `LTRIM(${x})`;
+      case 'rtrim': return a.length === 2 ? `RTRIM(${x}, ${y})` : `RTRIM(${x})`;
+      case 'like': return `(${x} LIKE ${y} COLLATE ${BIN})`;
+      case 'regexp_like': return `REGEXP_LIKE(${x}, ${y})`;
+      case 'regexp_extract': return `REGEXP_SUBSTR(${x}, ${y})`;
+      case 'regexp_count': return `CAST(REGEXP_COUNT(${x}, ${y}) AS BIGINT)`;
       case 'trunc': return `ROUND(${x}, 0, 1)`;
       // A fixed decimal (CURRENCY): rounded as a DECIMAL, not as the FLOAT's binary value
       // (1.0001 / 2.0, 0.50005, is 0.5001), as the compiled SQL rounds one.

@@ -21,7 +21,7 @@ import { Ctx, EMPTY_CTX, narrow } from './context.js';
 import { isDateKey, Model } from './model.js';
 import * as ir from './ir.js';
 import { dateLit, rowsTable } from './ir.js';
-import { SCALAR, TABLE, MODIFIERS, minArgs, maxArgs } from './functions/index.js';
+import { SCALAR, SQL_SCALAR, TABLE, MODIFIERS, minArgs, maxArgs } from './functions/index.js';
 import { visualTable } from './functions/visual.js';
 import { paddedOf, LOAD_TEXT } from './passes/trim.js';
 
@@ -664,7 +664,7 @@ export class Compiler {
     // CURRENTGROUP() is the table of one of GROUPBY's aggregations only.
     if (ast.args?.[0]?.k === 'call' && ast.args[0].fn === 'CURRENTGROUP' && !GROUPBY_AGGREGATES.has(ast.fn))
       throw semantic(`GROUPBY's expressions aggregate CURRENTGROUP() with ${[...GROUPBY_AGGREGATES].join(', ')}, not ${ast.fn}`);
-    const f = SCALAR.get(ast.fn);
+    const f = SCALAR.get(ast.fn) ?? SQL_SCALAR.get(ast.fn);
     if (f) { enough(ast); return f(this, ast.args, env, ast); }
     if (TABLE.has(ast.fn)) return this.single(this.table(ast, env));
     if (MODIFIERS.has(ast.fn)) throw semantic(`${ast.fn} can only be a filter argument of CALCULATE or CALCULATETABLE`);

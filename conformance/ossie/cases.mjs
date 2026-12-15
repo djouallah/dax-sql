@@ -1,0 +1,215 @@
+// OSSIE_SQL_2026 expression conformance cases over expressions.ossie.yaml and data/items.csv.
+// One atomic case per OSSIE_SQL_2026 field or metric expression (plus SQL GROUP BY ALL) so
+// every engine's conformance table pinpoints exact function-level passes and misses.
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { parse } from 'yaml';
+
+export const MODEL_PATH = fileURLToPath(new URL('./expressions.ossie.yaml', import.meta.url));
+export const DATA_DIR = fileURLToPath(new URL('./data', import.meta.url));
+
+const doc = parse(readFileSync(MODEL_PATH, 'utf8'));
+const ds = doc.datasets[0];
+const fieldSql = new Map(ds.fields.map(f => [f.name, f.expression.sql]));
+const metricSql = new Map(ds.metrics.map(m => [m.name, m.expression.sql]));
+
+// Half-away-from-zero ROUND(x, d) matching OSSIE_SQL_2026 Numeric Semantics (apache/ossie#687).
+const roundHalfAway = (x, d) => {
+  const f = 10 ** d;
+  return `(CASE WHEN ${x} IS NULL THEN NULL ELSE SIGN(${x}) * FLOOR(ABS(${x}) * ${f} + 0.5) / ${f} END)`;
+};
+
+const fieldCase = (group, name, refExpr) => ({
+  id: `${group}/${name}`,
+  group,
+  ossieSql: fieldSql.get(name),
+  dax: `EVALUATE SELECTCOLUMNS('items', "id", 'items'[id], "v", 'items'[${name}]) ORDER BY [id]`,
+  referenceSql: `SELECT id, ${refExpr} FROM items ORDER BY id`,
+});
+
+const metricCase = (group, name, refExpr) => ({
+  id: `${group}/${name}`,
+  group,
+  ossieSql: metricSql.get(name),
+  sql: `SELECT grp, AGG(${name}) AS v FROM ossie_expr.items GROUP BY grp ORDER BY grp`,
+  referenceSql: `SELECT grp, ${refExpr} FROM items GROUP BY grp ORDER BY grp`,
+});
+
+export const CASES = [
+  // --- Strings: manipulation, search, pattern matching, regex (33) ---
+  fieldCase('string', 'f_sub3', 'SUBSTRING(s, 2, 3)'),
+  fieldCase('string', 'f_sub2', 'SUBSTRING(s, 3)'),
+  fieldCase('string', 'f_sub_ff', 'SUBSTRING(s FROM 2 FOR 3)'),
+  fieldCase('string', 'f_sub_f', 'SUBSTRING(s FROM 3)'),
+  fieldCase('string', 'f_substr', 'SUBSTR(s, 1, 2)'),
+  fieldCase('string', 'f_upper', 'UPPER(s)'),
+  fieldCase('string', 'f_lower', 'LOWER(s)'),
+  fieldCase('string', 'f_len', 'LENGTH(s)'),
+  fieldCase('string', 'f_trim', 'TRIM(s)'),
+  fieldCase('string', 'f_ltrim', 'LTRIM(s)'),
+  fieldCase('string', 'f_rtrim', 'RTRIM(s)'),
+  fieldCase('string', 'f_trim_both', "TRIM(BOTH 'x' FROM TRIM(s))"),
+  fieldCase('string', 'f_trim_lead', "TRIM(LEADING 'x' FROM TRIM(s))"),
+  fieldCase('string', 'f_trim_trail', "TRIM(TRAILING 'x' FROM TRIM(s))"),
+  fieldCase('string', 'f_left', 'LEFT(TRIM(s), 3)'),
+  fieldCase('string', 'f_right', 'RIGHT(TRIM(s), 3)'),
+  fieldCase('string', 'f_replace', "REPLACE(TRIM(s), 'a', 'X')"),
+  fieldCase('string', 'f_concat', "CONCAT('[', TRIM(s), ']')"),
+  fieldCase('string', 'f_pipe', "TRIM(s) || '!'"),
+  fieldCase('string', 'f_split', "SPLIT_PART(TRIM(s), ',', 2)"),
+  fieldCase('string', 'f_split_oob', "SPLIT_PART(TRIM(s), ',', 9)"),
+  fieldCase('string', 'f_pos', "POSITION('b' IN TRIM(s))"),
+  fieldCase('string', 'f_cidx', "INSTR(TRIM(s), 'b')"),
+  fieldCase('string', 'f_contains', "CONTAINS(TRIM(s), 'a1')"),
+  fieldCase('string', 'f_starts', "STARTS_WITH(TRIM(s), 'a1')"),
+  fieldCase('string', 'f_ends', "ENDS_WITH(TRIM(s), 'c3')"),
+  fieldCase('string', 'f_like_p', "TRIM(s) LIKE 'a1%'"),
+  fieldCase('string', 'f_like_w', "TRIM(s) LIKE 'a_b%'"),
+  fieldCase('string', 'f_ilike_w', "TRIM(s) ILIKE 'A_B%'"),
+  fieldCase('string', 'f_rlike', "regexp_matches(s, '[0-9]+')"),
+  fieldCase('string', 'f_rext', "CASE WHEN regexp_matches(s, '[0-9]+') THEN regexp_extract(s, '[0-9]+') END"),
+  fieldCase('string', 'f_rrep', "regexp_replace(TRIM(s), '[0-9]+', '#', 'g')"),
+  fieldCase('string', 'f_rcnt', "CAST(len(regexp_extract_all(s, '[0-9]+')) AS BIGINT)"),
+
+  // --- Conditionals, null handling, predicates (17) ---
+  fieldCase('conditional', 'f_coal', "COALESCE(s, 'none')"),
+  fieldCase('conditional', 'f_ifnull', "COALESCE(s, 'none')"),
+  fieldCase('conditional', 'f_nvl', "COALESCE(s, 'none')"),
+  fieldCase('conditional', 'f_nvl2', "CASE WHEN s IS NOT NULL THEN 'yes' ELSE 'no' END"),
+  fieldCase('conditional', 'f_zifn', 'COALESCE(n, 0)'),
+  fieldCase('conditional', 'f_nifz', 'NULLIF(n, 0)'),
+  fieldCase('conditional', 'f_nullif', "NULLIF(TRIM(s), 'Ab123')"),
+  fieldCase('conditional', 'f_if', "CASE WHEN COALESCE(n > 0, FALSE) THEN 'pos' ELSE 'nonpos' END"),
+  fieldCase('conditional', 'f_iff', "CASE WHEN COALESCE(n < 0, FALSE) THEN 'neg' ELSE 'nonneg' END"),
+  fieldCase('conditional', 'f_scase', "CASE grp WHEN 'A' THEN 'Alpha' WHEN 'B' THEN 'Beta' ELSE 'Other' END"),
+  fieldCase('conditional', 'f_case', "CASE WHEN n IS NULL THEN 'null' WHEN n = 0 THEN 'zero' ELSE 'nz' END"),
+  fieldCase('conditional', 'f_bet', 'n BETWEEN -7 AND 0'),
+  fieldCase('conditional', 'f_in', "grp IN ('A', 'B')"),
+  fieldCase('conditional', 'f_nin', "grp NOT IN ('A')"),
+  fieldCase('conditional', 'f_isd', 's IS DISTINCT FROM NULL'),
+  fieldCase('conditional', 'f_isnd', 's IS NOT DISTINCT FROM NULL'),
+  fieldCase('conditional', 'f_not', 'CASE WHEN COALESCE(n = 0, TRUE) THEN FALSE ELSE TRUE END'),
+
+  // --- Math & comparison (18) ---
+  fieldCase('math', 'f_abs', 'ABS(x)'),
+  fieldCase('math', 'f_round', roundHalfAway('x', 1)),
+  fieldCase('math', 'f_floor', 'CAST(FLOOR(x) AS BIGINT)'),
+  fieldCase('math', 'f_ceil', 'CAST(CEIL(x) AS BIGINT)'),
+  fieldCase('math', 'f_ceiling', 'CAST(CEIL(x) AS BIGINT)'),
+  fieldCase('math', 'f_trunc', 'TRUNC(x * 10) / 10'),
+  fieldCase('math', 'f_mod', 'n % 3'),
+  fieldCase('math', 'f_pct', 'n % 3'),
+  fieldCase('math', 'f_sign', 'CAST(SIGN(n) AS BIGINT)'),
+  fieldCase('math', 'f_pow', 'POWER(ABS(n), 2)'),
+  fieldCase('math', 'f_sqrt', 'ROUND(SQRT(ABS(n)), 6)'),
+  fieldCase('math', 'f_exp', 'ROUND(EXP(0), 4)'),
+  fieldCase('math', 'f_ln', 'ROUND(LN(EXP(1)), 4)'),
+  fieldCase('math', 'f_log', 'ROUND(LN(8) / LN(2), 4)'),
+  fieldCase('math', 'f_log10', 'ROUND(LOG10(100), 4)'),
+  fieldCase('math', 'f_pi', 'ROUND(PI(), 6)'),
+  fieldCase('math', 'f_great', 'CASE WHEN x IS NULL OR y IS NULL THEN NULL ELSE GREATEST(x, y) END'),
+  fieldCase('math', 'f_least', 'CASE WHEN x IS NULL OR y IS NULL THEN NULL ELSE LEAST(x, y, 5) END'),
+
+  // --- Trigonometric (7) ---
+  fieldCase('trig', 'f_sin', 'ROUND(SIN(RADIANS(30)), 6)'),
+  fieldCase('trig', 'f_cos', 'ROUND(COS(RADIANS(60)), 6)'),
+  fieldCase('trig', 'f_tan', 'ROUND(TAN(RADIANS(45)), 6)'),
+  fieldCase('trig', 'f_asin', 'ROUND(DEGREES(ASIN(0.5)), 4)'),
+  fieldCase('trig', 'f_acos', 'ROUND(DEGREES(ACOS(0.5)), 4)'),
+  fieldCase('trig', 'f_atan', 'ROUND(DEGREES(ATAN(1)), 4)'),
+  fieldCase('trig', 'f_atan2', 'CASE WHEN x IS NULL OR y IS NULL THEN NULL ELSE ROUND(DEGREES(ATAN2(y, x)), 4) END'),
+
+  // --- Date / time & casts (40) ---
+  fieldCase('date', 'f_year', 'YEAR(d)'),
+  fieldCase('date', 'f_qtr', 'QUARTER(d)'),
+  fieldCase('date', 'f_mon', 'MONTH(d)'),
+  fieldCase('date', 'f_day', 'DAY(d)'),
+  fieldCase('date', 'f_doy', 'DAYOFYEAR(d)'),
+  fieldCase('date', 'f_dow', 'ISODOW(d)'),
+  fieldCase('date', 'f_wk', 'WEEKOFYEAR(d)'),
+  fieldCase('date', 'f_hr', 'HOUR(ts)'),
+  fieldCase('date', 'f_min', 'MINUTE(ts)'),
+  fieldCase('date', 'f_sec', 'SECOND(ts)'),
+  fieldCase('date', 'f_ms', 'CASE WHEN ts IS NULL THEN NULL ELSE CAST(EXTRACT(MILLISECOND FROM ts) AS BIGINT) % 1000 END'),
+  fieldCase('date', 'f_ty', "CAST(DATE_TRUNC('year', d) AS DATE)"),
+  fieldCase('date', 'f_tq', "CAST(DATE_TRUNC('quarter', d) AS DATE)"),
+  fieldCase('date', 'f_tm', "CAST(DATE_TRUNC('month', d) AS DATE)"),
+  fieldCase('date', 'f_tw', "CAST(DATE_TRUNC('week', d) AS DATE)"),
+  fieldCase('date', 'f_td', "CAST(DATE_TRUNC('day', ts) AS DATE)"),
+  fieldCase('date', 'f_th', "DATE_TRUNC('hour', ts)"),
+  fieldCase('date', 'f_tmin', "DATE_TRUNC('minute', ts)"),
+  fieldCase('date', 'f_tsec', "DATE_TRUNC('second', ts)"),
+  fieldCase('date', 'f_dadd_d', 'CAST(d + INTERVAL 7 DAY AS DATE)'),
+  fieldCase('date', 'f_dadd_m', 'CAST(d + INTERVAL 1 MONTH AS DATE)'),
+  fieldCase('date', 'f_ddiff_d', "DATE_DIFF('day', DATE '2024-01-01', d)"),
+  fieldCase('date', 'f_ddiff_w', "DATE_DIFF('day', DATE_TRUNC('week', DATE '2024-01-01'), DATE_TRUNC('week', d)) // 7"),
+  fieldCase('date', 'f_ddiff_m', "DATE_DIFF('month', DATE '2024-01-01', d)"),
+  fieldCase('date', 'f_todate', "DATE '2024-03-15'"),
+  fieldCase('date', 'f_todate_f', "CAST(STRPTIME(dstr, '%d/%m/%Y') AS DATE)"),
+  fieldCase('date', 'f_tots', "TIMESTAMP '2024-03-15 10:30:00'"),
+  fieldCase('date', 'f_tots_f', "TIMESTAMP '2024-01-15 14:30:05'"),
+  fieldCase('date', 'f_tchar', "STRFTIME(ts, '%Y-%m-%d %H:%M:%S')"),
+  fieldCase('date', 'f_tchar12', "STRFTIME(ts, '%b %d, %Y %I:%M %p')"),
+  fieldCase('cast', 'f_cast_v', 'CAST(n AS VARCHAR)'),
+  fieldCase('cast', 'f_cast_d', 'CAST(ts AS DATE)'),
+  fieldCase('cast', 'f_cast_t', "CASE WHEN tstr IS NULL THEN NULL ELSE DATE '1899-12-30' + CAST(tstr AS TIME) END"),
+  fieldCase('cast', 'f_cast_ntz', "TIMESTAMP '2024-01-15 10:30:00'"),
+  fieldCase('cast', 'f_try_i', 'TRY_CAST(TRIM(s) AS BIGINT)'),
+  fieldCase('date', 'f_lit_ts', "TIMESTAMP '2024-01-15 10:30:00'"),
+  fieldCase('date', 'f_lit_t', "TIMESTAMP '1899-12-30 10:30:00'"),
+  fieldCase('date', 'f_curd_ok', '0'),
+  fieldCase('date', 'f_curts_ok', '0'),
+  fieldCase('date', 'f_curt_ok', 'TRUE'),
+
+  // --- Window functions (15) ---
+  fieldCase('window', 'w_rn', 'ROW_NUMBER() OVER (PARTITION BY grp ORDER BY id ASC NULLS LAST)'),
+  fieldCase('window', 'w_rank', 'RANK() OVER (PARTITION BY grp ORDER BY x ASC NULLS LAST)'),
+  fieldCase('window', 'w_drank', 'DENSE_RANK() OVER (PARTITION BY grp ORDER BY x ASC NULLS LAST)'),
+  fieldCase('window', 'w_ntile', 'NTILE(2) OVER (PARTITION BY grp ORDER BY id ASC NULLS LAST)'),
+  fieldCase('window', 'w_prank', 'PERCENT_RANK() OVER (PARTITION BY grp ORDER BY x ASC NULLS LAST)'),
+  fieldCase('window', 'w_cdist', 'CUME_DIST() OVER (PARTITION BY grp ORDER BY x ASC NULLS LAST)'),
+  fieldCase('window', 'w_lag', 'LAG(x) OVER (PARTITION BY grp ORDER BY id ASC NULLS LAST)'),
+  fieldCase('window', 'w_lag3', 'LAG(x, 1, -99) OVER (PARTITION BY grp ORDER BY id ASC NULLS LAST)'),
+  fieldCase('window', 'w_lead3', 'LEAD(x, 1, -88) OVER (PARTITION BY grp ORDER BY id ASC NULLS LAST)'),
+  fieldCase('window', 'w_fv', 'FIRST_VALUE(x) OVER (PARTITION BY grp ORDER BY id ASC NULLS LAST)'),
+  fieldCase('window', 'w_lv', 'LAST_VALUE(x) OVER (PARTITION BY grp ORDER BY id ASC NULLS LAST ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)'),
+  fieldCase('window', 'w_nv', 'NTH_VALUE(x, 2) OVER (PARTITION BY grp ORDER BY id ASC NULLS LAST ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)'),
+  fieldCase('window', 'w_rsum', 'SUM(x) OVER (PARTITION BY grp ORDER BY id ASC NULLS LAST ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)'),
+  fieldCase('window', 'w_psum', 'SUM(x) OVER (PARTITION BY grp)'),
+  fieldCase('window', 'w_tsum', 'SUM(x) OVER ()'),
+
+  // --- Aggregates: core, distinct, filtered, stats, percentiles, approximate (24) ---
+  metricCase('aggregate', 'm_sum', 'SUM(x)'),
+  metricCase('aggregate', 'm_avg', 'AVG(x)'),
+  metricCase('aggregate', 'm_min', 'MIN(x)'),
+  metricCase('aggregate', 'm_max', 'MAX(x)'),
+  metricCase('aggregate', 'm_cnt_star', 'COUNT(*)'),
+  metricCase('aggregate', 'm_cnt', 'COUNT(x)'),
+  metricCase('aggregate', 'm_cnt_d', 'COUNT(DISTINCT x)'),
+  metricCase('aggregate', 'm_sum_d', 'SUM(DISTINCT x)'),
+  metricCase('aggregate', 'm_sum_f', 'SUM(x) FILTER (WHERE n > 0)'),
+  metricCase('aggregate', 'm_cnt_f', 'COUNT(*) FILTER (WHERE n > 0)'),
+  metricCase('aggregate', 'm_cnt_df', 'COUNT(DISTINCT x) FILTER (WHERE x > 10)'),
+  metricCase('aggregate', 'm_sd_s', 'STDDEV_SAMP(x)'),
+  metricCase('aggregate', 'm_sd_s2', 'STDDEV_SAMP(x)'),
+  metricCase('aggregate', 'm_sd_p', 'STDDEV_POP(x)'),
+  metricCase('aggregate', 'm_var_s', 'VAR_SAMP(x)'),
+  metricCase('aggregate', 'm_var_s2', 'VAR_SAMP(x)'),
+  metricCase('aggregate', 'm_var_p', 'VAR_POP(x)'),
+  metricCase('aggregate', 'm_med', 'MEDIAN(x)'),
+  metricCase('aggregate', 'm_pcont', 'PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY x ASC)'),
+  metricCase('aggregate', 'm_pcont_d', 'PERCENTILE_CONT(0.25) WITHIN GROUP (ORDER BY x DESC)'),
+  metricCase('aggregate', 'm_pdisc', 'PERCENTILE_DISC(0.5) WITHIN GROUP (ORDER BY x ASC)'),
+  metricCase('aggregate', 'm_pdisc_d', 'PERCENTILE_DISC(0.5) WITHIN GROUP (ORDER BY x DESC)'),
+  metricCase('aggregate', 'm_apx_dc', 'COUNT(DISTINCT x)'),
+  metricCase('aggregate', 'm_apx_p', 'PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY x ASC)'),
+
+  // --- Layer 2 SQL query over calculated field (#47) ---
+  {
+    id: 'query/group-by-substring',
+    group: 'query',
+    ossieSql: 'SELECT f_sub3 FROM ossie_expr.items GROUP BY ALL ORDER BY f_sub3 NULLS LAST',
+    sql: 'SELECT f_sub3 FROM ossie_expr.items GROUP BY ALL ORDER BY f_sub3 NULLS LAST',
+    referenceSql: 'SELECT SUBSTRING(s, 2, 3) AS f_sub3 FROM items GROUP BY ALL ORDER BY f_sub3 NULLS LAST',
+  },
+];

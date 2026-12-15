@@ -22,10 +22,10 @@ const queryText = id => {
 // One for each engine, its version the one CI runs (none for a service), with the query plan it is given (DuckDB unnests the correlated plan
 // itself; the others are given it unnested, src/passes/unnest.js).
 const ENGINES = [
-  { engine: 'DuckDB', path: 'correlated', pathDetail: 'Correlated plan (LATERAL / subqueries); DuckDB unnests it itself', version: '2.0.1', artifact: 'plan-report', report: 'plan-correlated.json', times: 'duckdb-correlated-times.json', scaleArtifact: 'scale-report-duckdb', scaleReport: 'duckdb.json', sqlbiArtifact: 'sqlbi-report-duckdb', sqlbiReport: 'duckdb.json', sqlbiStorage: 'Local' },
-  { engine: 'Fabric DWH', path: 'temp tables', pathDetail: 'Unnested by the compiler; multi-read CTEs materialized into temp tables', version: '', artifact: 'tsql-report', report: 'tsql.json', times: 'tsql-times.json', scaleArtifact: 'scale-report-tsql', scaleReport: 'tsql.json' },
-  { engine: 'Polars', path: 'unnested', pathDetail: 'Unnested by the compiler; CTEs for deep nesting', version: 'main', artifact: 'polars-report', report: 'polars.json', times: 'polars-times.json', scaleArtifact: 'scale-report-polars', scaleReport: 'polars.json', sqlbiArtifact: 'sqlbi-report-polars', sqlbiReport: 'polars.json', sqlbiStorage: 'Local' },
-  { engine: 'LakeSail', path: 'unnested', pathDetail: 'Unnested by the compiler; Spark SQL (strict ANSI) on LakeSail Sail', version: '0.8', artifact: 'sparksql-report', report: 'sparksql.json', times: 'sparksql-times.json', scaleArtifact: 'scale-report-sparksql', scaleReport: 'sparksql.json', sqlbiArtifact: 'sqlbi-report-sparksql', sqlbiReport: 'sparksql.json', sqlbiStorage: 'Local' },
+  { engine: 'DuckDB', path: 'correlated', pathDetail: 'Correlated plan (LATERAL / subqueries); DuckDB unnests it itself', version: '2.0.1', artifact: 'plan-report', report: 'plan-correlated.json', times: 'duckdb-correlated-times.json', ossieArtifact: 'ossie-report-duckdb', ossieReport: 'ossie-duckdb.json', scaleArtifact: 'scale-report-duckdb', scaleReport: 'duckdb.json', sqlbiArtifact: 'sqlbi-report-duckdb', sqlbiReport: 'duckdb.json', sqlbiStorage: 'Local' },
+  { engine: 'Fabric DWH', path: 'temp tables', pathDetail: 'Unnested by the compiler; multi-read CTEs materialized into temp tables', version: '', artifact: 'tsql-report', report: 'tsql.json', times: 'tsql-times.json', ossieArtifact: 'tsql-report', ossieReport: 'ossie-tsql.json', scaleArtifact: 'scale-report-tsql', scaleReport: 'tsql.json' },
+  { engine: 'Polars', path: 'unnested', pathDetail: 'Unnested by the compiler; CTEs for deep nesting', version: 'main', artifact: 'polars-report', report: 'polars.json', times: 'polars-times.json', ossieArtifact: 'polars-report', ossieReport: 'ossie-polars.json', scaleArtifact: 'scale-report-polars', scaleReport: 'polars.json', sqlbiArtifact: 'sqlbi-report-polars', sqlbiReport: 'polars.json', sqlbiStorage: 'Local' },
+  { engine: 'LakeSail', path: 'unnested', pathDetail: 'Unnested by the compiler; Spark SQL (strict ANSI) on LakeSail Sail', version: '0.8', artifact: 'sparksql-report', report: 'sparksql.json', times: 'sparksql-times.json', ossieArtifact: 'sparksql-report', ossieReport: 'ossie-sparksql.json', scaleArtifact: 'scale-report-sparksql', scaleReport: 'sparksql.json', sqlbiArtifact: 'sqlbi-report-sparksql', sqlbiReport: 'sparksql.json', sqlbiStorage: 'Local' },
 ];
 
 // Contoso V2 10M (50 SQLBI DAX Patterns queries): auto-generated SQL from DAX vs manually written
@@ -134,5 +134,24 @@ for (const b of BENCHMARKS) {
   });
 }
 
-writeFileSync(out, JSON.stringify({ built: new Date().toISOString(), engines: rows, benchmarks, sqlbiDax: Object.fromEntries(sqlbiDax), badges }));
-console.log(`${rows.length} engines: ${rows.map(r => `${r.engine} ${r.match}/${r.queries}`).join('; ')} | ${benchmarks.length} Contoso 10M benchmarks`);
+// OSSIE_SQL_2026 expression conformance per engine (conformance/ossie/run.mjs).
+const ossie = [];
+for (const e of ENGINES) {
+  const o = e.ossieArtifact ? read(join(dir, e.ossieArtifact, e.ossieReport)) : null;
+  if (!o || !Array.isArray(o.queries)) continue;
+  const misses = o.queries.filter(q => q.outcome !== 'match').map(q => ({
+    id: q.id,
+    kind: q.kind ?? null,
+    detail: String(q.detail ?? '').split('\n')[0].slice(0, 400),
+    sql: q.ossieSql ?? null,
+    timeout: q.kind ? q.kind === 'timeout' : timedOut(String(q.detail ?? '')),
+  }));
+  ossie.push({
+    engine: e.engine, version: e.version, path: e.path, pathDetail: e.pathDetail,
+    queries: o.queries.length, match: o.queries.length - misses.length, notMatch: misses.length,
+    maxSqlBytes: o.maxSqlBytes ?? null, maxSqlId: o.maxSqlId ?? null, misses,
+  });
+}
+
+writeFileSync(out, JSON.stringify({ built: new Date().toISOString(), engines: rows, ossie, benchmarks, sqlbiDax: Object.fromEntries(sqlbiDax), badges }));
+console.log(`${rows.length} engines: ${rows.map(r => `${r.engine} ${r.match}/${r.queries}`).join('; ')} | ${ossie.length} Ossie SQL: ${ossie.map(r => `${r.engine} ${r.match}/${r.queries}`).join('; ')} | ${benchmarks.length} Contoso 10M benchmarks`);

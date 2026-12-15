@@ -101,11 +101,12 @@ const views = $$('section.view');
 let drawModelLines = () => {};
 const CONF_SUB = {
   suite: "The conformance suite's queries, each answered by Power BI, compiled by dax-sql and run on each engine (the latest CI run of each). Choose an engine to inspect any mismatches.",
+  ossie: 'Apache Ossie OSSIE_SQL_2026 expression conformance (strings, regex, math, trig, dates, casts, windows, and aggregates) compiled from Ossie 0.3.0.dev0 YAML and run on each engine.',
   bugs: 'Bugs dax-sql found in the engines and specs it compiles to, each reported upstream with the smallest query that shows it. Fixed means closed as completed on GitHub.',
 };
 let confMode = 'suite';
 function setConfTab(k) {
-  confMode = k === 'bugs' ? 'bugs' : 'suite';
+  confMode = k === 'bugs' ? 'bugs' : k === 'ossie' ? 'ossie' : 'suite';
   for (const b of $$('#conf-tabs button')) b.setAttribute('aria-selected', String(b.dataset.k === confMode));
   for (const p of $$('[data-conf-pane]')) p.hidden = p.dataset.confPane !== confMode;
   $('#conf-sub').textContent = CONF_SUB[confMode];
@@ -116,11 +117,12 @@ $('#conf-tabs').addEventListener('click', e => { const b = e.target.closest('but
 
 function show() {
   let id = (location.hash || '#play').slice(1);
-  let openBugs = false;
+  let confTab = null;
   if (id === 'limits' || id === 'limitations') id = 'about';
   else if (id === 'contoso') id = 'benchmark';
   else if (id === 'engines' || id === 'dialects') id = 'conformance';
-  else if (id === 'bugs') { id = 'conformance'; openBugs = true; }
+  else if (id === 'ossie') { id = 'conformance'; confTab = 'ossie'; }
+  else if (id === 'bugs') { id = 'conformance'; confTab = 'bugs'; }
   const view = views.find(v => v.id === id) ?? views.find(v => v.id === 'play');
   for (const v of views) v.classList.toggle('on', v === view);
   for (const a of $$('.toplinks a[href^="#"]')) {
@@ -129,7 +131,7 @@ function show() {
   if (view.id === 'play') { loadEngine(); pgUpdate(); }
   if (view.id === 'model') { loadEngine(); requestAnimationFrame(() => drawModelLines()); }
   if (view.id === 'benchmark') loadEngines();
-  if (view.id === 'conformance') setConfTab(openBugs ? 'bugs' : confMode);
+  if (view.id === 'conformance') setConfTab(confTab ?? confMode);
   if (view.id === 'how') showHow();
 }
 
@@ -170,7 +172,7 @@ async function loadBugs() {
 }
 
 // ---------------------------------------------------------------- the engines & Contoso 10M (CI's results)
-let engines = null, benchmarks = null, benchDax = {};
+let engines = null, ossieEngines = null, benchmarks = null, benchDax = {};
 
 const fmtMs = ms => (ms == null ? '—' : ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(2)} s`);
 const fmtSql = n => (n == null ? '—' : n < 1000 ? `${n} B` : n < 1e6 ? `${(n / 1000).toFixed(1)} KB` : `${(n / 1e6).toFixed(2)} MB`);
@@ -178,28 +180,40 @@ const fmtSql = n => (n == null ? '—' : n < 1000 ? `${n} B` : n < 1e6 ? `${(n /
 async function loadEngines() {
   if (engines) return;
   engines = [];
+  ossieEngines = [];
   benchmarks = [];
   const body = $('#eng-table tbody');
+  const obody = $('#ossie-table tbody');
   const bbody = $('#bench-table tbody');
   try {
     const j = await (await fetch('results.json', { cache: 'no-cache' })).json();
     // By how many queries do not match Power BI's answer, fewest first (a results.json from before
     // the Power BI row was dropped still carries it: left out).
     engines = (j.engines ?? []).filter(e => !e.reference).sort((x, y) => x.notMatch - y.notMatch);
+    ossieEngines = (j.ossie ?? []).sort((x, y) => x.notMatch - y.notMatch);
     benchmarks = j.benchmarks ?? [];
     benchDax = j.sqlbiDax ?? {};
   } catch {
     body.innerHTML = '<tr><td colspan="7">No results yet: CI writes them when the site is deployed.</td></tr>';
+    obody.innerHTML = '<tr><td colspan="7">No Ossie SQL results yet: CI writes them when the site is deployed.</td></tr>';
     bbody.innerHTML = '<tr><td colspan="9">No benchmark results yet: CI writes them when SQLBI Benchmark completes.</td></tr>';
     return;
   }
-  body.innerHTML = engines.map((e, i) => {
+  const renderRows = list => list.map((e, i) => {
     const planTitle = e.pathDetail ? ` title="${esc(e.pathDetail)}"` : '';
     const sqlTitle = e.maxSqlBytes == null ? '' : ` title="${esc(`${e.maxSqlBytes.toLocaleString('en-US')} chars${e.maxSqlId ? ` (${e.maxSqlId})` : ''}`)}"`;
     return `<tr data-i="${i}"><td><b>${esc(e.engine)}</b></td><td>${esc(e.version ?? '')}</td><td${planTitle}><small>${esc(e.path ?? '')}</small></td><td class="n sep">${e.queries ?? e.match + e.notMatch}</td>
       <td class="n"><b>${e.match}</b></td><td class="n${e.notMatch ? ' bad' : ''}"><b>${e.notMatch}</b></td><td class="n"${sqlTitle}>${fmtSql(e.maxSqlBytes)}</td></tr>`;
   }).join('');
+  body.innerHTML = renderRows(engines);
   for (const tr of body.querySelectorAll('tr')) tr.addEventListener('click', () => engDetail(+tr.dataset.i));
+
+  if (!ossieEngines.length) {
+    obody.innerHTML = '<tr><td colspan="7">No Ossie SQL results yet: CI writes them after Ossie queries / dialect workflows run.</td></tr>';
+  } else {
+    obody.innerHTML = renderRows(ossieEngines);
+    for (const tr of obody.querySelectorAll('tr')) tr.addEventListener('click', () => ossieDetail(+tr.dataset.i));
+  }
 
   if (!benchmarks.length) {
     bbody.innerHTML = '<tr><td colspan="9">No Contoso 10M benchmark results yet.</td></tr>';
@@ -262,15 +276,21 @@ function classifyMiss(m) {
   return { key: 'other', title: 'Other', why: 'Query did not match Power BI.' };
 }
 function engDetail(i) {
-  const detail = $('#eng-detail');
-  const rows = $$('#eng-table tbody tr');
+  showEngineDetail(engines, '#eng-table tbody tr', '#eng-detail', i, 'conformance queries');
+}
+function ossieDetail(i) {
+  showEngineDetail(ossieEngines, '#ossie-table tbody tr', '#ossie-detail', i, 'OSSIE_SQL_2026 cases');
+}
+function showEngineDetail(list, rowSel, detailSel, i, label) {
+  const detail = $(detailSel);
+  const rows = $$(rowSel);
   const same = rows.find(tr => +tr.dataset.i === i)?.getAttribute('aria-selected') === 'true';
   for (const tr of rows) tr.setAttribute('aria-selected', String(!same && +tr.dataset.i === i));
   if (same) { detail.hidden = true; detail.innerHTML = ''; return; }
   detail.hidden = false;
-  const e = engines[i];
+  const e = list[i];
   if (!e.misses.length) {
-    detail.innerHTML = `<h4>${esc(e.engine)}</h4><p class="sub">Every one of the ${e.queries} conformance queries matched.</p>`;
+    detail.innerHTML = `<h4>${esc(e.engine)}</h4><p class="sub">Every one of the ${e.queries} ${label} matched.</p>`;
     return;
   }
   const groups = new Map();
@@ -280,7 +300,7 @@ function engDetail(i) {
     groups.get(g.key).items.push(m);
   }
   const ordered = [...groups.values()].sort((a, b) => b.items.length - a.items.length || a.title.localeCompare(b.title));
-  const item = m => `<li><span class="chip differs"><i>≠</i>${m.timeout ? 'timeout' : m.kind === 'differs' ? 'different answer' : m.kind === 'error' ? 'error' : 'does not work'}</span> <code>${esc(m.id)}</code>${m.detail ? `<span class="why">${esc(m.detail)}</span>` : ''}${m.dax ? `<details class="eng-dax"><summary>DAX</summary>${daxBlock(m.dax)}</details>` : ''}</li>`;
+  const item = m => `<li><span class="chip differs"><i>≠</i>${m.timeout ? 'timeout' : m.kind === 'differs' ? 'different answer' : m.kind === 'error' ? 'error' : 'does not work'}</span> <code>${esc(m.id)}</code>${m.detail ? `<span class="why">${esc(m.detail)}</span>` : ''}${m.dax ? `<details class="eng-dax"><summary>DAX</summary>${daxBlock(m.dax)}</details>` : ''}${m.sql ? `<details class="eng-dax"><summary>OSSIE_SQL_2026</summary>${sqlBlock(m.sql)}</details>` : ''}</li>`;
   const parts = [`${e.misses.length} conformance ${e.misses.length === 1 ? 'miss' : 'misses'}`];
   detail.innerHTML = `<h4>${esc(e.engine)}: ${parts.join(' · ')}</h4>`
     + `<div class="subtabs eng-tabs" role="tablist">${ordered.map((g, k) => `<button type="button" role="tab" data-g="${k}" aria-selected="false">${esc(g.title)} <span class="cnt">${g.items.length}</span></button>`).join('')}</div>`

@@ -161,6 +161,7 @@ export function wideToSql(doc, query, { binding = 'sql' } = {}) {
     const window = WINDOW.test(f);
     let tree;
     try { tree = parse(window ? withoutWindows(f) : f); } catch (e) { fail('E_INVALID_QUERY', `the filter does not parse: ${e.message}`); }
+    walk(tree, n => { if (n.k === 'call' && String(n.fn).toUpperCase() === 'METRIC') fail('E_INVALID_QUERY', 'METRIC() is reserved in OSSIE_SQL_2026'); });
     return { text: f, tree, window };
   });
   // 2. E_DEFERRED_MULTIPLE_FILTERS
@@ -217,6 +218,9 @@ export function wideToSql(doc, query, { binding = 'sql' } = {}) {
     const window = WINDOW.test(text), plain = window ? withoutWindows(text) : text;
     let tree;
     try { tree = parse(plain); } catch (err) { fail('E_INVALID_QUERY', `metric ${e.ref} does not parse: ${err.message}`); }
+    if (e.r.def.expression?.sql != null) {
+      walk(tree, n => { if (n.k === 'call' && String(n.fn).toUpperCase() === 'METRIC') fail('E_INVALID_QUERY', `metric ${e.ref}: METRIC() is reserved in OSSIE_SQL_2026`); });
+    }
     const aggs = [], outside = [];
     walk(tree, (x, inAgg) => {
       if (x.k === 'name' && !inAgg) outside.push(x.parts.join('.'));

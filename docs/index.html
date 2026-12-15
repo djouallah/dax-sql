@@ -383,12 +383,12 @@ svg.pgx.grab { cursor: grabbing; }
 .bg-list td.st { white-space: nowrap; }
 .bg-list td.st.fixed { color: var(--good-ink); }
 .bg-list td.st.open { color: var(--warn-ink); }
-#eng-table td.n.bad, #bench-table td.n.bad { color: var(--crit); font-weight: 700; }
-#eng-table th, #eng-table td, #bench-table th, #bench-table td { padding: 7px 6px; }
-#eng-table th.n, #bench-table th.n { font-size: 11px; }
-#eng-table th.grp, #bench-table th.grp { text-align: center; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); border-bottom: 1px solid var(--line); }
-#eng-table .sep, #bench-table .sep { border-left: 1px solid var(--line); }
-#eng-table td:first-child, #bench-table td:first-child { padding-left: 10px; }
+#eng-table td.n.bad, #ossie-table td.n.bad, #bench-table td.n.bad { color: var(--crit); font-weight: 700; }
+#eng-table th, #eng-table td, #ossie-table th, #ossie-table td, #bench-table th, #bench-table td { padding: 7px 6px; }
+#eng-table th.n, #ossie-table th.n, #bench-table th.n { font-size: 11px; }
+#eng-table th.grp, #ossie-table th.grp, #bench-table th.grp { text-align: center; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); border-bottom: 1px solid var(--line); }
+#eng-table .sep, #ossie-table .sep, #bench-table .sep { border-left: 1px solid var(--line); }
+#eng-table td:first-child, #ossie-table td:first-child, #bench-table td:first-child { padding-left: 10px; }
 #bench-table tr.floor td { background: color-mix(in srgb, var(--sunken) 65%, transparent); }
 .enghead { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .enghead h2 { margin: 0; }
@@ -575,13 +575,14 @@ svg.pgx.grab { cursor: grabbing; }
   </div>
 </section>
 
-<!-- ============================== 4. Conformance (8,430 Power BI tests + upstream bugs) -->
+<!-- ============================== 4. Conformance (Power BI DAX + OSSIE_SQL_2026 + upstream bugs) -->
 <section id="conformance" class="view">
   <div class="engbar">
     <div class="enghead">
       <h2>Conformance</h2>
       <div class="subtabs" id="conf-tabs" role="tablist">
         <button type="button" role="tab" data-k="suite" aria-selected="true">Test suite</button>
+        <button type="button" role="tab" data-k="ossie" aria-selected="false">Ossie SQL</button>
         <button type="button" role="tab" data-k="bugs" aria-selected="false">Upstream bugs</button>
       </div>
     </div>
@@ -590,6 +591,10 @@ svg.pgx.grab { cursor: grabbing; }
   <div class="engstack" data-conf-pane="suite">
     <div class="engl tw"><table id="eng-table"><thead><tr><th>Engine</th><th>Version</th><th title="How the query plan is lowered to SQL for this engine">Plan</th><th class="n sep" title="The queries the latest run asked: match plus not match">Total</th><th class="n">Match</th><th class="n" title="Queries whose answer is not Power BI's: other rows, an error, or refused">Not match</th><th class="n" title="Maximum generated SQL statement text length across the conformance suite">Max SQL</th></tr></thead><tbody></tbody></table></div>
     <div class="engr" id="eng-detail" hidden></div>
+  </div>
+  <div class="engstack" data-conf-pane="ossie" hidden>
+    <div class="engl tw"><table id="ossie-table"><thead><tr><th>Engine</th><th>Version</th><th title="How the query plan is lowered to SQL for this engine">Plan</th><th class="n sep" title="OSSIE_SQL_2026 expression cases run: match plus not match">Total</th><th class="n">Match</th><th class="n" title="Cases whose answer does not match the OSSIE_SQL_2026 specification">Not match</th><th class="n" title="Maximum generated SQL statement text length across the Ossie SQL suite">Max SQL</th></tr></thead><tbody></tbody></table></div>
+    <div class="engr" id="ossie-detail" hidden></div>
   </div>
   <div class="engstack" data-conf-pane="bugs" hidden>
     <div class="card plain bugs">

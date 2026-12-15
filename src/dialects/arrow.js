@@ -57,6 +57,13 @@ export class ArrowDialect extends Dialect {
       case 'extract_dow': return `CAST(EXTRACT(DOW FROM ${x}) AS BIGINT)`;
       case 'make_date': return `make_date(${a.map(v => `CAST(${v} AS INTEGER)`).join(', ')})`;
       case 'split_part': return `split_part(${x}, ${y}, CAST(${z} AS INTEGER))`;
+      case 'trim': if (a.length === 2) return `TRIM(BOTH ${y} FROM ${x})`; break;
+      case 'ltrim': return a.length === 2 ? `ltrim(${x}, ${y})` : `ltrim(${x})`;
+      case 'rtrim': return a.length === 2 ? `rtrim(${x}, ${y})` : `rtrim(${x})`;
+      case 'like': return `(${x} LIKE ${y})`;
+      case 'regexp_like': return `regexp_like(${x}, ${y})`;
+      case 'regexp_extract': return `CASE WHEN regexp_like(${x}, ${y}) THEN regexp_extract(${x}, ${y}) END`;
+      case 'regexp_count': return `CAST(length(regexp_replace(${x}, ${y}, 'X', 'g')) - length(regexp_replace(${x}, ${y}, '', 'g')) AS BIGINT)`;
       case 'date_diff_microsecond': return `CAST(round((EXTRACT(EPOCH FROM ${y}) - EXTRACT(EPOCH FROM ${x})) * 1000000) AS BIGINT)`;
       case 'add_microseconds': return `(${x} + ${y} * INTERVAL '1 microsecond')`;
       // Whole-number division.

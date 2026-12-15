@@ -7,10 +7,13 @@
 //   node conformance/tools/substrait-plans.mjs <out dir>
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { parse } from 'yaml';
 import { createCompiler } from '../../src/index.js';
 import { tmslToModel } from '../../formats/tmsl.js';
+import { ossieToTmsl } from '../../formats/ossie.js';
 import { loadQueries, modelDir } from './suite.mjs';
 import { roundTrip, MODES } from './substrait-roundtrip.mjs';
+import { MODEL_PATH as OSSIE_MODEL, CASES as OSSIE_CASES } from '../ossie/cases.mjs';
 // The caller, as the Oracle's app is to Power BI: a name, which no row of the suite's data holds.
 const ORACLE_USER = 'oracle@dax-sql.invalid';
 
@@ -35,6 +38,20 @@ for (const q of loadQueries()) {
     let diff;
     try { diff = roundTrip(compilers.get(k), q.dax, mode); } catch (e) { diff = `the round trip throws: ${e.message}`; }
     if (diff) lost.push(`${q.model}/${q.family}/${q.id} (${mode}): ${diff}`);
+  }
+}
+// OSSIE_SQL_2026 conformance suite (conformance/ossie/): standard Substrait plans + round trip.
+const ossieCompiler = createCompiler(tmslToModel(ossieToTmsl(parse(readFileSync(OSSIE_MODEL, 'utf8')))), { columnNames: 'dax' });
+for (const c of OSSIE_CASES) {
+  const dax = c.dax ?? ossieCompiler.sqlToDax(c.sql).dax;
+  for (const mode of Object.keys(MODES)) {
+    let diff;
+    try { diff = roundTrip(ossieCompiler, dax, mode); } catch (e) { diff = `the round trip throws: ${e.message}`; }
+    if (diff) lost.push(`ossie/${c.id} (${mode}): ${diff}`);
+    let plan;
+    try { ({ plan } = ossieCompiler.substrait(dax, MODES[mode])); } catch { refused++; continue; }
+    writeFileSync(join(out, `ossie__expr__${c.id}__${mode}.json`), JSON.stringify(plan));
+    n++;
   }
 }
 console.log(`${n} plans written (${refused} queries the plan refuses); ${n - lost.length} of ${n} come back the same from Substrait`);

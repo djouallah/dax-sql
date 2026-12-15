@@ -35,8 +35,14 @@ for (const [name, bim] of bims) {
   write(join(models, `${name}.yaml`), tmslToOssie(bim, name));
   write(join(models, `${name}.named.yaml`), tmslToOssie(bim, name, { source: t => `lake.dbo.${t.name}` }));
 }
-// The file kept here, unless a published dax-sql is checked: it is this checkout's.
-if (at < 0) write(join(models, 'aac.kept.yaml'), read('conformance/models/aac/ossie.yaml'));
+// The files kept here, unless a published dax-sql is checked: they are this checkout's.
+if (at < 0) {
+  write(join(models, 'aac.kept.yaml'), read('conformance/models/aac/ossie.yaml'));
+  const exprText = read('conformance/ossie/expressions.ossie.yaml');
+  write(join(models, 'ossie-expressions.yaml'), exprText);
+  const exprDoc = parse(exprText);
+  write(join(models, 'ossie-expressions.roundtrip.yaml'), tmslToOssie(ossieToTmsl(exprDoc), exprDoc.name));
+}
 
 const ladder = join(ossie, 'compliance', 'portability');
 const back = join(out, 'portability');

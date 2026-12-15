@@ -550,4 +550,17 @@ export const scalar = {
   DATEVALUE: (c, args, env) => ir.fn('start_of', [castTo('datetime')(c, args, env), ir.lit('day', 'string')], 'datetime', { strict: true }), TIMEVALUE: unsupportedFn('TIMEVALUE'),
 };
 
+// Standard Substrait string primitives for SQL / Ossie expressions that have no Power BI DAX
+// built-in (kept outside SCALAR so INFO.FUNCTIONS() remains Power BI's own).
+export const sqlScalar = {
+  'SQL.TRIM': plain('sql_trim', 'string', { arity: 1 }),
+  'SQL.LTRIM': plain('ltrim', 'string', { arity: 1 }),
+  'SQL.RTRIM': plain('rtrim', 'string', { arity: 1 }),
+  'SQL.LIKE': plain('like', 'bool', { arity: 2 }),
+  'SQL.REGEXP_LIKE': plain('regexp_like', 'bool', { arity: 2 }),
+  'SQL.REGEXP_EXTRACT': plain('regexp_extract', 'string', { arity: 2 }),
+  'SQL.REGEXP_REPLACE': plain('regexp_replace', 'string', { arity: 3 }),
+  'SQL.REGEXP_COUNT': plain('regexp_count', 'int', { arity: 2 }),
+};
+
 function unsupportedFn(name) { return () => { throw unsupported(name); }; }

@@ -584,10 +584,10 @@ function leavesOf(from) {
   return [...leavesOf(from.l), { rel: from.r, type: from.type, on: from.on }];
 }
 // A measure that counts: 0 over no rows in SQL, where DAX's count is blank.
-const COUNTS = /^\s*(?:COUNTROWS|COUNTA?|COUNTAX|COUNTX|DISTINCTCOUNT|DISTINCTCOUNTNOBLANK)\s*\(/i;
+const COUNTS = /^\s*(?:COUNTROWS|COUNTA?|COUNTAX|COUNTX|DISTINCTCOUNT|DISTINCTCOUNTNOBLANK|APPROXIMATEDISTINCTCOUNT)\s*\(/i;
 // Whether a measure is a count, 0 over no rows over datasets: its SQL's COUNT when it was read
 // from SQL (an Ossie metric: NULLIF(COUNT(..), 0) is NULL there), else its DAX's.
-const isCount = m => (m.sql != null ? /^\s*COUNT\s*\(/i.test(m.sql) : COUNTS.test(m.text));
+const isCount = m => (m.sql != null ? /^\s*(?:COUNT|APPROX_COUNT_DISTINCT)\s*\(/i.test(m.sql) : COUNTS.test(m.text));
 // Whether a DAX tree can be other than blank where what it aggregates is: a COALESCE, IF,
 // SWITCH or ISBLANK in it.
 const fills = x => !!x && typeof x === 'object' && ((x.k === 'call' && ['COALESCE', 'IF', 'SWITCH', 'ISBLANK'].includes(x.fn))

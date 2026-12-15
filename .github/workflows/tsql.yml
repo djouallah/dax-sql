@@ -62,6 +62,9 @@ jobs:
         run: |
           node conformance/runner/run.mjs --adapter "node conformance/engines/dax-sql-tsql/adapter.mjs ." \
             --report "$RUNNER_TEMP/tsql.json"
+      - name: OSSIE_SQL_2026 expression conformance on Fabric T-SQL
+        if: always()
+        run: node conformance/ossie/run.mjs --dialect tsql --report "$RUNNER_TEMP/ossie-tsql.json"
       - name: The slowest queries
         if: always()
         run: |
@@ -78,3 +81,5 @@ jobs:
           path: |
             ${{ runner.temp }}/tsql.json
             ${{ runner.temp }}/tsql-times.json
+            ${{ runner.temp }}/ossie-tsql.json
+          if-no-files-found: ignore

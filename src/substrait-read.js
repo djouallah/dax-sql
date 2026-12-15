@@ -18,7 +18,7 @@ const key = (f, n) => `${f}:${n}`;
 const INV_OPS = new Map(Object.entries(OPS).map(([op, [f, n]]) => [key(f, n), op]));
 const INV_FNS = new Map(Object.entries(FNS).map(([name, [f, n]]) => [key(f, n), name]));
 // The plan's functions written as lambdas, and its operators.
-const CALL = /^(extract|date_trunc|date_diff)_\w+$|^(extract_dow|add_microseconds|make_date|trunc|idiv|split_part|substring_from|add_days|add_months|error|today|now|utctoday|utcnow|variant_number|variant_text)$/;
+const CALL = /^(extract|date_trunc|date_diff)_\w+$|^(extract_dow|add_microseconds|make_date|trunc|idiv|split_part|substring_from|regexp_like|add_days|add_months|error|today|now|utctoday|utcnow|variant_number|variant_text)$/;
 const ARITH = new Set(['add', 'sub', 'mul', 'div', 'neg']);
 const lit = (v, t) => ({ k: 'lit', v, t, nn: v !== null });
 
@@ -220,7 +220,8 @@ export function readSubstrait(plan, model, options = {}) {
     }
     if (e.ifThen) {
       const w = e.ifThen.ifs.map(c => [ex(c.if, cs), ex(c.then, cs)]);
-      return { k: 'case', w, e: ex(e.ifThen.else, cs), t: w[0][1].t, nn: false };
+      const els = ex(e.ifThen.else, cs);
+      return { k: 'case', w, e: els, t: w.map(c => c[1].t).find(t => t !== 'blank') ?? els.t, nn: false };
     }
     if (e.cast) { const { t, nn } = kindOf(e.cast.type); return { k: 'pop', op: 'cast', to: t, a: [ex(e.cast.input, cs)], t, nn }; }
     if (e.singularOrList) return { k: 'pop', op: 'in', a: [ex(e.singularOrList.value, cs), ...e.singularOrList.options.map(o => ex(o, cs))], t: 'bool', nn: true };

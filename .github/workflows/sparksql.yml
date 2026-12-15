@@ -84,6 +84,11 @@ jobs:
           tail -40 "$RUNNER_TEMP/run.txt"
           grep -E ": (timeout|crash)" "$RUNNER_TEMP/run.txt"
           exit $status
+      - name: OSSIE_SQL_2026 expression conformance on Spark SQL (LakeSail Sail)
+        if: ${{ always() && !inputs.grep }}
+        env:
+          PY: python
+        run: node conformance/ossie/run.mjs --dialect sparksql --report "$RUNNER_TEMP/ossie-sparksql.json"
       - name: Summary
         if: always()
         run: |
@@ -117,4 +122,5 @@ jobs:
             ${{ runner.temp }}/sparksql.json
             ${{ runner.temp }}/run.txt
             ${{ runner.temp }}/sparksql-times.json
+            ${{ runner.temp }}/ossie-sparksql.json
           if-no-files-found: ignore

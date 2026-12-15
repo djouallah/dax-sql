@@ -448,8 +448,11 @@ export function ossieToTmsl(doc, { onSkip = () => {}, catalog = null, columnsOf 
       let def;
       if (code != null) def = { type: 'calculated', expression: code };
       else if (source != null || e.type) def = { sourceColumn: source ?? sql };
-      else {
-        try { def = { type: 'calculated', expression: fieldDax(sql, d.name, dataColumns) }; }
+      else if (sql == null) {
+        onSkip({ kind: 'field', name: f.name, dataset: d.name, why: `field '${d.name}.${f.name}' has no DAX expression and no SQL` });
+        return [];
+      } else {
+        try { def = { type: 'calculated', expression: fieldDax(sql, d.name, dataColumns, d.primary_key) }; }
         catch (err) {
           onSkip({ kind: 'field', name: f.name, dataset: d.name, why: `field '${d.name}.${f.name}': its SQL is beyond what dax-sql reads: ${err.message}` });
           return [];
@@ -591,7 +594,7 @@ const PUBLISH = { version: '0.2.0.dev0', dialects: ['DAX', 'ANSI_SQL', 'SNOWFLAK
 const freeze = xs => Object.freeze([...xs]);
 export const OSSIE = Object.freeze({
   version: VERSION,
-  commit: '8edad4f7f82fd959cf6968726f0eb1474e77f809',
+  commit: '46a93eef02d449396b127e195529ab20cc87da3f',
   reads: freeze(READS),
   fabric: freeze(FABRIC_VERSIONS),
   dialects: Object.freeze({ reads: freeze(['DAX', 'OSSIE_SQL_2026', 'ANSI_SQL']), writes: freeze(['DAX', 'OSSIE_SQL_2026']), standard: 'OSSIE_SQL_2026' }),

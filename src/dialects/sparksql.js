@@ -199,7 +199,13 @@ export class SparkSqlDialect extends Dialect {
       case 'make_date': return `MAKE_DATE(${a.map(v => `CAST(${v} AS INT)`).join(', ')})`;
       case 'split_part': return `SPLIT_PART(${x}, ${y}, CAST(GREATEST(${z}, 1) AS INT))`;
       case 'regexp_replace': return `REGEXP_REPLACE(${x}, ${y}, ${z})`;
-      case 'rtrim': return `TRIM(TRAILING ' ' FROM ${x})`;
+      case 'trim': if (a.length === 2) return `TRIM(BOTH ${y} FROM ${x})`; break;
+      case 'ltrim': return a.length === 2 ? `TRIM(LEADING ${y} FROM ${x})` : `LTRIM(${x})`;
+      case 'rtrim': return a.length === 2 ? `TRIM(TRAILING ${y} FROM ${x})` : `TRIM(TRAILING ' ' FROM ${x})`;
+      case 'like': return `(${x} LIKE ${y})`;
+      case 'regexp_like': return `RLIKE(${x}, ${y})`;
+      case 'regexp_extract': return `CASE WHEN RLIKE(${x}, ${y}) THEN REGEXP_EXTRACT(${x}, ${y}, 0) END`;
+      case 'regexp_count': return `CAST(LENGTH(REGEXP_REPLACE(${x}, ${y}, 'X')) - LENGTH(REGEXP_REPLACE(${x}, ${y}, '')) AS BIGINT)`;
       case 'trunc': return `(SIGNUM(CAST(${x} AS DOUBLE)) * FLOOR(ABS(CAST(${x} AS DOUBLE))))`;
       case 'mod': return `(CAST(${x} AS BIGINT) % NULLIF(CAST(${y} AS BIGINT), 0L))`;
       case 'date_diff_microsecond': return `(UNIX_MICROS(CAST(${y} AS TIMESTAMP)) - UNIX_MICROS(CAST(${x} AS TIMESTAMP)))`;

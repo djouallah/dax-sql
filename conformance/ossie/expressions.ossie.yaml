@@ -1,0 +1,493 @@
+# OSSIE_SQL_2026 expression conformance model (Apache Ossie 0.3.0.dev0).
+# Exercises every scalar, date/time, string, regex, math, trigonometric, cast, predicate,
+# window, and aggregate function defined in apache/ossie core-spec/expression_language.md.
+version: 0.3.0.dev0
+name: ossie_expr
+description: OSSIE_SQL_2026 expression conformance model
+datasets:
+  - name: items
+    source: items
+    primary_key: [id]
+    fields:
+      # Base source columns
+      - name: id
+        datatype: Integer
+        expression: { sql: id }
+      - name: grp
+        datatype: String
+        expression: { sql: grp }
+      - name: s
+        datatype: String
+        expression: { sql: s }
+      - name: x
+        datatype: Float
+        expression: { sql: x }
+      - name: y
+        datatype: Float
+        expression: { sql: y }
+      - name: n
+        datatype: Integer
+        expression: { sql: n }
+      - name: d
+        datatype: Date
+        expression: { sql: d }
+      - name: ts
+        datatype: DateTime
+        expression: { sql: ts }
+      - name: dstr
+        datatype: String
+        expression: { sql: dstr }
+      - name: tstr
+        datatype: String
+        expression: { sql: tstr }
+
+      # Strings: manipulation, search, pattern matching, regex
+      - name: f_sub3
+        datatype: String
+        expression: { sql: "SUBSTRING(s, 2, 3)" }
+      - name: f_sub2
+        datatype: String
+        expression: { sql: "SUBSTRING(s, 3)" }
+      - name: f_sub_ff
+        datatype: String
+        expression: { sql: SUBSTRING(s FROM 2 FOR 3) }
+      - name: f_sub_f
+        datatype: String
+        expression: { sql: SUBSTRING(s FROM 3) }
+      - name: f_substr
+        datatype: String
+        expression: { sql: "SUBSTR(s, 1, 2)" }
+      - name: f_upper
+        datatype: String
+        expression: { sql: UPPER(s) }
+      - name: f_lower
+        datatype: String
+        expression: { sql: LOWER(s) }
+      - name: f_len
+        datatype: Integer
+        expression: { sql: LENGTH(s) }
+      - name: f_trim
+        datatype: String
+        expression: { sql: TRIM(s) }
+      - name: f_ltrim
+        datatype: String
+        expression: { sql: LTRIM(s) }
+      - name: f_rtrim
+        datatype: String
+        expression: { sql: RTRIM(s) }
+      - name: f_trim_both
+        datatype: String
+        expression: { sql: "TRIM(BOTH 'x' FROM TRIM(s))" }
+      - name: f_trim_lead
+        datatype: String
+        expression: { sql: "TRIM(LEADING 'x' FROM TRIM(s))" }
+      - name: f_trim_trail
+        datatype: String
+        expression: { sql: "TRIM(TRAILING 'x' FROM TRIM(s))" }
+      - name: f_left
+        datatype: String
+        expression: { sql: "LEFT(TRIM(s), 3)" }
+      - name: f_right
+        datatype: String
+        expression: { sql: "RIGHT(TRIM(s), 3)" }
+      - name: f_replace
+        datatype: String
+        expression: { sql: "REPLACE(TRIM(s), 'a', 'X')" }
+      - name: f_concat
+        datatype: String
+        expression: { sql: "CONCAT('[', TRIM(s), ']')" }
+      - name: f_pipe
+        datatype: String
+        expression: { sql: "TRIM(s) || '!'" }
+      - name: f_split
+        datatype: String
+        expression: { sql: "SPLIT_PART(TRIM(s), ',', 2)" }
+      - name: f_split_oob
+        datatype: String
+        expression: { sql: "SPLIT_PART(TRIM(s), ',', 9)" }
+      - name: f_pos
+        datatype: Integer
+        expression: { sql: "POSITION('b' IN TRIM(s))" }
+      - name: f_cidx
+        datatype: Integer
+        expression: { sql: "CHARINDEX('b', TRIM(s))" }
+      - name: f_contains
+        datatype: Boolean
+        expression: { sql: "CONTAINS(TRIM(s), 'a1')" }
+      - name: f_starts
+        datatype: Boolean
+        expression: { sql: "STARTSWITH(TRIM(s), 'a1')" }
+      - name: f_ends
+        datatype: Boolean
+        expression: { sql: "ENDSWITH(TRIM(s), 'c3')" }
+      - name: f_like_p
+        datatype: Boolean
+        expression: { sql: "TRIM(s) LIKE 'a1%'" }
+      - name: f_like_w
+        datatype: Boolean
+        expression: { sql: "TRIM(s) LIKE 'a_b%'" }
+      - name: f_ilike_w
+        datatype: Boolean
+        expression: { sql: "TRIM(s) ILIKE 'A_B%'" }
+      - name: f_rlike
+        datatype: Boolean
+        expression: { sql: "REGEXP_LIKE(s, '[0-9]+')" }
+      - name: f_rext
+        datatype: String
+        expression: { sql: "REGEXP_EXTRACT(s, '[0-9]+')" }
+      - name: f_rrep
+        datatype: String
+        expression: { sql: "REGEXP_REPLACE(TRIM(s), '[0-9]+', '#')" }
+      - name: f_rcnt
+        datatype: Integer
+        expression: { sql: "REGEXP_COUNT(s, '[0-9]+')" }
+
+      # Conditionals, null handling, predicates
+      - name: f_coal
+        datatype: String
+        expression: { sql: "COALESCE(s, 'none')" }
+      - name: f_ifnull
+        datatype: String
+        expression: { sql: "IFNULL(s, 'none')" }
+      - name: f_nvl
+        datatype: String
+        expression: { sql: "NVL(s, 'none')" }
+      - name: f_nvl2
+        datatype: String
+        expression: { sql: "NVL2(s, 'yes', 'no')" }
+      - name: f_zifn
+        datatype: Integer
+        expression: { sql: ZEROIFNULL(n) }
+      - name: f_nifz
+        datatype: Integer
+        expression: { sql: NULLIFZERO(n) }
+      - name: f_nullif
+        datatype: String
+        expression: { sql: "NULLIF(TRIM(s), 'Ab123')" }
+      - name: f_if
+        datatype: String
+        expression: { sql: "IF(n > 0, 'pos', 'nonpos')" }
+      - name: f_iff
+        datatype: String
+        expression: { sql: "IFF(n < 0, 'neg', 'nonneg')" }
+      - name: f_scase
+        datatype: String
+        expression: { sql: "CASE grp WHEN 'A' THEN 'Alpha' WHEN 'B' THEN 'Beta' ELSE 'Other' END" }
+      - name: f_case
+        datatype: String
+        expression: { sql: "CASE WHEN n IS NULL THEN 'null' WHEN n = 0 THEN 'zero' ELSE 'nz' END" }
+      - name: f_bet
+        datatype: Boolean
+        expression: { sql: "n BETWEEN -7 AND 0" }
+      - name: f_in
+        datatype: Boolean
+        expression: { sql: "grp IN ('A', 'B')" }
+      - name: f_nin
+        datatype: Boolean
+        expression: { sql: "grp NOT IN ('A')" }
+      - name: f_isd
+        datatype: Boolean
+        expression: { sql: "s IS DISTINCT FROM NULL" }
+      - name: f_isnd
+        datatype: Boolean
+        expression: { sql: "s IS NOT DISTINCT FROM NULL" }
+      - name: f_not
+        datatype: Boolean
+        expression: { sql: "NOT n = 0" }
+
+      # Math, comparison, trigonometric
+      - name: f_abs
+        datatype: Float
+        expression: { sql: ABS(x) }
+      - name: f_round
+        datatype: Float
+        expression: { sql: "ROUND(x, 1)" }
+      - name: f_floor
+        datatype: Integer
+        expression: { sql: FLOOR(x) }
+      - name: f_ceil
+        datatype: Integer
+        expression: { sql: CEIL(x) }
+      - name: f_ceiling
+        datatype: Integer
+        expression: { sql: CEILING(x) }
+      - name: f_trunc
+        datatype: Float
+        expression: { sql: "TRUNC(x, 1)" }
+      - name: f_mod
+        datatype: Integer
+        expression: { sql: "MOD(n, 3)" }
+      - name: f_pct
+        datatype: Integer
+        expression: { sql: "n % 3" }
+      - name: f_sign
+        datatype: Integer
+        expression: { sql: SIGN(n) }
+      - name: f_pow
+        datatype: Float
+        expression: { sql: "POWER(ABS(n), 2)" }
+      - name: f_sqrt
+        datatype: Float
+        expression: { sql: "ROUND(SQRT(ABS(n)), 6)" }
+      - name: f_exp
+        datatype: Float
+        expression: { sql: "ROUND(EXP(0), 4)" }
+      - name: f_ln
+        datatype: Float
+        expression: { sql: "ROUND(LN(EXP(1)), 4)" }
+      - name: f_log
+        datatype: Float
+        expression: { sql: "ROUND(LOG(2, 8), 4)" }
+      - name: f_log10
+        datatype: Float
+        expression: { sql: "ROUND(LOG10(100), 4)" }
+      - name: f_pi
+        datatype: Float
+        expression: { sql: "ROUND(PI(), 6)" }
+      - name: f_great
+        datatype: Float
+        expression: { sql: "GREATEST(x, y)" }
+      - name: f_least
+        datatype: Float
+        expression: { sql: "LEAST(x, y, 5)" }
+      - name: f_sin
+        datatype: Float
+        expression: { sql: "ROUND(SIN(RADIANS(30)), 6)" }
+      - name: f_cos
+        datatype: Float
+        expression: { sql: "ROUND(COS(RADIANS(60)), 6)" }
+      - name: f_tan
+        datatype: Float
+        expression: { sql: "ROUND(TAN(RADIANS(45)), 6)" }
+      - name: f_asin
+        datatype: Float
+        expression: { sql: "ROUND(DEGREES(ASIN(0.5)), 4)" }
+      - name: f_acos
+        datatype: Float
+        expression: { sql: "ROUND(DEGREES(ACOS(0.5)), 4)" }
+      - name: f_atan
+        datatype: Float
+        expression: { sql: "ROUND(DEGREES(ATAN(1)), 4)" }
+      - name: f_atan2
+        datatype: Float
+        expression: { sql: "ROUND(DEGREES(ATAN2(y, x)), 4)" }
+
+      # Date / time & casts
+      - name: f_year
+        datatype: Integer
+        expression: { sql: YEAR(d) }
+      - name: f_qtr
+        datatype: Integer
+        expression: { sql: QUARTER(d) }
+      - name: f_mon
+        datatype: Integer
+        expression: { sql: MONTH(d) }
+      - name: f_day
+        datatype: Integer
+        expression: { sql: DAY(d) }
+      - name: f_doy
+        datatype: Integer
+        expression: { sql: DAYOFYEAR(d) }
+      - name: f_dow
+        datatype: Integer
+        expression: { sql: EXTRACT(DAYOFWEEK FROM d) }
+      - name: f_wk
+        datatype: Integer
+        expression: { sql: EXTRACT(WEEK FROM d) }
+      - name: f_hr
+        datatype: Integer
+        expression: { sql: HOUR(ts) }
+      - name: f_min
+        datatype: Integer
+        expression: { sql: MINUTE(ts) }
+      - name: f_sec
+        datatype: Integer
+        expression: { sql: SECOND(ts) }
+      - name: f_ms
+        datatype: Integer
+        expression: { sql: EXTRACT(MILLISECOND FROM ts) }
+      - name: f_ty
+        datatype: Date
+        expression: { sql: "DATE_TRUNC('year', d)" }
+      - name: f_tq
+        datatype: Date
+        expression: { sql: "DATE_TRUNC('quarter', d)" }
+      - name: f_tm
+        datatype: Date
+        expression: { sql: "DATE_TRUNC('month', d)" }
+      - name: f_tw
+        datatype: Date
+        expression: { sql: "DATE_TRUNC('week', d)" }
+      - name: f_td
+        datatype: Date
+        expression: { sql: "DATE_TRUNC('day', ts)" }
+      - name: f_th
+        datatype: DateTime
+        expression: { sql: "DATE_TRUNC('hour', ts)" }
+      - name: f_tmin
+        datatype: DateTime
+        expression: { sql: "DATE_TRUNC('minute', ts)" }
+      - name: f_tsec
+        datatype: DateTime
+        expression: { sql: "DATE_TRUNC('second', ts)" }
+      - name: f_dadd_d
+        datatype: Date
+        expression: { sql: "DATEADD(day, 7, d)" }
+      - name: f_dadd_m
+        datatype: Date
+        expression: { sql: "DATEADD(month, 1, d)" }
+      - name: f_ddiff_d
+        datatype: Integer
+        expression: { sql: "DATEDIFF(day, DATE '2024-01-01', d)" }
+      - name: f_ddiff_w
+        datatype: Integer
+        expression: { sql: "DATEDIFF(week, DATE '2024-01-01', d)" }
+      - name: f_ddiff_m
+        datatype: Integer
+        expression: { sql: "DATEDIFF(month, DATE '2024-01-01', d)" }
+      - name: f_todate
+        datatype: Date
+        expression: { sql: "TO_DATE('2024-03-15')" }
+      - name: f_todate_f
+        datatype: Date
+        expression: { sql: "TO_DATE(dstr, 'DD/MM/YYYY')" }
+      - name: f_tots
+        datatype: DateTime
+        expression: { sql: "TO_TIMESTAMP('2024-03-15 10:30:00')" }
+      - name: f_tots_f
+        datatype: DateTime
+        expression: { sql: "TO_TIMESTAMP('15-JAN-2024 14:30:05', 'DD-MON-YYYY HH24:MI:SS')" }
+      - name: f_tchar
+        datatype: String
+        expression: { sql: "TO_CHAR(ts, 'YYYY-MM-DD HH24:MI:SS')" }
+      - name: f_tchar12
+        datatype: String
+        expression: { sql: "TO_CHAR(ts, 'MON DD, YYYY HH12:MI AM')" }
+      - name: f_cast_v
+        datatype: String
+        expression: { sql: CAST(n AS VARCHAR(10)) }
+      - name: f_cast_d
+        datatype: Date
+        expression: { sql: CAST(ts AS DATE) }
+      - name: f_cast_t
+        datatype: Time
+        expression: { sql: CAST(tstr AS TIME) }
+      - name: f_cast_ntz
+        datatype: DateTime
+        expression: { sql: "CAST('2024-01-15 10:30:00' AS TIMESTAMP_NTZ)" }
+      - name: f_try_i
+        datatype: Integer
+        expression: { sql: TRY_CAST(TRIM(s) AS INTEGER) }
+      - name: f_lit_ts
+        datatype: DateTime
+        expression: { sql: "TIMESTAMP_NTZ '2024-01-15 10:30:00'" }
+      - name: f_lit_t
+        datatype: Time
+        expression: { sql: "TIME '10:30:00'" }
+      - name: f_curd_ok
+        datatype: Integer
+        expression: { sql: "DATEDIFF(day, CURRENT_DATE, CURRENT_DATE)" }
+      - name: f_curts_ok
+        datatype: Integer
+        expression: { sql: "DATEDIFF(second, CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP())" }
+      - name: f_curt_ok
+        datatype: Boolean
+        expression: { sql: HOUR(CURRENT_TIME()) BETWEEN 0 AND 23 }
+
+      # Window functions
+      - name: w_rn
+        datatype: Integer
+        expression: { sql: ROW_NUMBER() OVER (PARTITION BY grp ORDER BY id ASC) }
+      - name: w_rank
+        datatype: Integer
+        expression: { sql: RANK() OVER (PARTITION BY grp ORDER BY x ASC) }
+      - name: w_drank
+        datatype: Integer
+        expression: { sql: DENSE_RANK() OVER (PARTITION BY grp ORDER BY x ASC) }
+      - name: w_ntile
+        datatype: Integer
+        expression: { sql: NTILE(2) OVER (PARTITION BY grp ORDER BY id ASC) }
+      - name: w_prank
+        datatype: Float
+        expression: { sql: PERCENT_RANK() OVER (PARTITION BY grp ORDER BY x ASC) }
+      - name: w_cdist
+        datatype: Float
+        expression: { sql: CUME_DIST() OVER (PARTITION BY grp ORDER BY x ASC) }
+      - name: w_lag
+        datatype: Float
+        expression: { sql: LAG(x) OVER (PARTITION BY grp ORDER BY id ASC) }
+      - name: w_lag3
+        datatype: Float
+        expression: { sql: "LAG(x, 1, -99) OVER (PARTITION BY grp ORDER BY id ASC)" }
+      - name: w_lead3
+        datatype: Float
+        expression: { sql: "LEAD(x, 1, -88) OVER (PARTITION BY grp ORDER BY id ASC)" }
+      - name: w_fv
+        datatype: Float
+        expression: { sql: FIRST_VALUE(x) OVER (PARTITION BY grp ORDER BY id ASC) }
+      - name: w_lv
+        datatype: Float
+        expression: { sql: LAST_VALUE(x) OVER (PARTITION BY grp ORDER BY id ASC ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) }
+      - name: w_nv
+        datatype: Float
+        expression: { sql: "NTH_VALUE(x, 2) OVER (PARTITION BY grp ORDER BY id ASC ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)" }
+      - name: w_rsum
+        datatype: Float
+        expression: { sql: SUM(x) OVER (PARTITION BY grp ORDER BY id ASC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) }
+      - name: w_psum
+        datatype: Float
+        expression: { sql: SUM(x) OVER (PARTITION BY grp) }
+      - name: w_tsum
+        datatype: Float
+        expression: { sql: SUM(x) OVER () }
+
+    metrics:
+      # Core, distinct, filtered, statistical, percentile, and approximate aggregates
+      - name: m_sum
+        expression: { sql: SUM(x) }
+      - name: m_avg
+        expression: { sql: AVG(x) }
+      - name: m_min
+        expression: { sql: MIN(x) }
+      - name: m_max
+        expression: { sql: MAX(x) }
+      - name: m_cnt_star
+        expression: { sql: "COUNT(*)" }
+      - name: m_cnt
+        expression: { sql: COUNT(x) }
+      - name: m_cnt_d
+        expression: { sql: COUNT(DISTINCT x) }
+      - name: m_sum_d
+        expression: { sql: SUM(DISTINCT x) }
+      - name: m_sum_f
+        expression: { sql: "SUM(x) FILTER (WHERE n > 0)" }
+      - name: m_cnt_f
+        expression: { sql: "COUNT(*) FILTER (WHERE n > 0)" }
+      - name: m_cnt_df
+        expression: { sql: "COUNT(DISTINCT x) FILTER (WHERE x > 10)" }
+      - name: m_sd_s
+        expression: { sql: STDDEV(x) }
+      - name: m_sd_s2
+        expression: { sql: STDDEV_SAMP(x) }
+      - name: m_sd_p
+        expression: { sql: STDDEV_POP(x) }
+      - name: m_var_s
+        expression: { sql: VARIANCE(x) }
+      - name: m_var_s2
+        expression: { sql: VAR_SAMP(x) }
+      - name: m_var_p
+        expression: { sql: VAR_POP(x) }
+      - name: m_med
+        expression: { sql: MEDIAN(x) }
+      - name: m_pcont
+        expression: { sql: PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY x) }
+      - name: m_pcont_d
+        expression: { sql: PERCENTILE_CONT(0.25) WITHIN GROUP (ORDER BY x DESC) }
+      - name: m_pdisc
+        expression: { sql: PERCENTILE_DISC(0.5) WITHIN GROUP (ORDER BY x) }
+      - name: m_pdisc_d
+        expression: { sql: PERCENTILE_DISC(0.5) WITHIN GROUP (ORDER BY x DESC) }
+      - name: m_apx_dc
+        expression: { sql: APPROX_COUNT_DISTINCT(x) }
+      - name: m_apx_p
+        expression: { sql: "APPROX_PERCENTILE(x, 0.5)" }

@@ -278,7 +278,7 @@ function textBool(v) {
     return new RegExp(NUMBER).test(s) ? lit(Number(s) !== 0, 'bool') : error(NOT_BOOL, 'bool');
   }
   const t = bind(call('lower', [v.nn ? v : coalesce(v, S(''))], 'string'), 'bt');
-  const isNumber = bind(cond('eq', [call('regexp_replace', [t, S(NUMBER), S('')], 'string'), S('')]), 'bn');
+  const isNumber = bind(cond('and', [cond('ne', [t, S('')]), cond('eq', [call('regexp_replace', [t, S(NUMBER), S('')], 'string'), S('')])]), 'bn');
   // (Cast only what is a number: an engine may compute a branch's constant it does not take.)
   const n = cast(caseOf([[isNumber, t]], lit(null, 'string'), 'string'), 'double');
   return caseOf([
@@ -593,7 +593,7 @@ function textValue(p) {
   const raw = bind(p, 'vraw');
   const parsed = bind(P.defined('parse_number', [raw], (() => {
     const t = bind(call('trim', [raw], 'string'), 'vt');
-    const is = (x, re) => cond('eq', [call('regexp_replace', [x, S(re), S('')], 'string'), S('')]);
+    const is = (x, re) => cond('and', [cond('ne', [x, S('')]), cond('eq', [call('regexp_replace', [x, S(re), S('')], 'string'), S('')])]);
     const grab = (re, k = '\\1') => call('regexp_replace', [t, S(re), S(k)], 'string');
     const s1 = bind(call('replace', [call('replace', [t, S(','), S('')], 'string'), S('$'), S('')], 'string'), 'vs');
     const neg = bind(is(s1, '^\\(.*\\)$'), 'vneg');
@@ -818,6 +818,13 @@ function fn(x) {
     case 'trim_ends': return call('trim', [T(0)], 'string');
     // DAX's TRIM: the spaces at the ends gone, and each run of them inside one space.
     case 'trim': return call('regexp_replace', [call('trim', [T(0)], 'string'), lit(' {2,}', 'string'), lit(' ', 'string')], 'string');
+    // Standard Substrait SQL string primitives (SQL.TRIM / LTRIM / RTRIM / LIKE / REGEXP_*).
+    case 'sql_trim': return call('trim', [T(0), a[1] ? T(1) : lit(' \t\r\n', 'string')], 'string');
+    case 'ltrim': case 'rtrim': return call(x.name, [T(0), a[1] ? T(1) : lit(' \t\r\n', 'string')], 'string');
+    case 'like': case 'regexp_like': return call(x.name, [T(0), T(1)], 'bool');
+    case 'regexp_extract': return call('regexp_extract', [T(0), T(1)], 'string');
+    case 'regexp_replace': return call('regexp_replace', [T(0), T(1), T(2)], 'string');
+    case 'regexp_count': return call('regexp_count', [T(0), T(1)], 'int');
     // EXACT: named, as T-SQL's (its = takes no trailing spaces, by its collation) is its own.
     case 'exact': return P.defined('exact', [T(0), T(1)], cond('eq', [coalesce(T(0), lit('', 'string')), coalesce(T(1), lit('', 'string'))]));
     case 'containsstringexact': return call('contains', [coalesce(T(0), lit('', 'string')), coalesce(T(1), lit('', 'string'))], 'bool', true);

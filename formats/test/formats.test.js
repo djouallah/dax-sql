@@ -20,7 +20,7 @@ import { createCompiler } from '../../src/index.js';
 import { tmslToModel, directLakeTables, unplacedTables, storageMode } from '../tmsl.js';
 import { tmslToOssie, ossieToTmsl, ossieToModel, ossieSources, tmslType, OSSIE, fabricRefusals } from '../ossie.js';
 import { compileWide } from '../ossie-wide.js';
-import { metricDax } from '../ossie-sql.js';
+import { metricDax, fieldDax, dialectSourceOf, sourceColumnOf } from '../ossie-sql.js';
 import { readModel, formatOf, modelFiles } from '../model.js';
 import { stringify } from 'yaml';
 import { bim as contoso, setup as contosoData } from '../../test/fixtures/contoso.js';
@@ -600,7 +600,7 @@ test("an Ossie metric comes back where it was, as its SQL while its DAX is what 
 
 test('a metric with neither DAX nor SQL dax-sql reads is left out, saying why', () => {
   const doc = tmslToOssie(contoso);
-  doc.metrics = [{ name: 'x', expression: { sql: 'MEDIAN(Sales.Amount)' } }];
+  doc.metrics = [{ name: 'x', expression: { sql: 'UNKNOWN_AGG(Sales.Amount)' } }];
   let skipped = [];
   const measures = d => ossieToTmsl(d, { onSkip: s => skipped.push(s) }).model.tables.flatMap(t => (t.measures ?? []).map(m => m.name));
   assert.ok(!measures(doc).includes('x'));
@@ -1167,3 +1167,520 @@ test('Ossie main (#704, #933): structured table sources and SQL:2023 T054 GREATE
     db.closeSync();
   }
 });
+
+// Issue #47 (djouallah/dax-sql-duckdb#19): OSSIE_SQL_2026 SUBSTRING() calculated fields and
+// unparseable SQL expressions in dialectSourceOf.
+test('issue #47: OSSIE_SQL_2026 SUBSTRING/SUBSTR forms (3-arg, 2-arg, FROM/FOR) preserve NULL and run on DuckDB', async () => {
+  const doc = parse(`
+version: 0.2.0.dev0
+name: model
+description: Contoso semantic model
+datasets:
+  - name: model
+    source: "CityTarget"
+    primary_key: ["City"]
+    unique_keys:
+      - ["City"]
+    description: City Targets
+    fields:
+      - name: City
+        expression:
+          dialects:
+            - dialect: OSSIE_SQL_2026
+              expression: "City"
+        datatype: String
+      - name: Target
+        expression:
+          dialects:
+            - dialect: OSSIE_SQL_2026
+              expression: "Target"
+        datatype: String
+      - name: City_1
+        expression:
+          dialects:
+            - dialect: OSSIE_SQL_2026
+              expression: substring("City", 1, 1)
+        datatype: String
+      - name: City_from_for
+        expression:
+          dialects:
+            - dialect: OSSIE_SQL_2026
+              expression: substring("City" from 1 for 1)
+        datatype: String
+      - name: City_tail
+        expression:
+          dialects:
+            - dialect: OSSIE_SQL_2026
+              expression: substring("City", 2)
+        datatype: String
+      - name: City_from
+        expression:
+          dialects:
+            - dialect: OSSIE_SQL_2026
+              expression: substring("City" from 2)
+        datatype: String
+      - name: City_substr
+        expression:
+          dialects:
+            - dialect: OSSIE_SQL_2026
+              expression: substr("City", 2, 2)
+        datatype: String
+`);
+  const skipped = [];
+  const bim = ossieToTmsl(doc, { onSkip: s => skipped.push(s) });
+  assert.deepEqual(skipped, []);
+  const cols = new Map(bim.model.tables[0].columns.map(c => [c.name, c]));
+  for (const name of ['City_1', 'City_from_for', 'City_tail', 'City_from', 'City_substr']) {
+    assert.equal(cols.get(name)?.type, 'calculated', name);
+    assert.equal(cols.get(name)?.sourceColumn, undefined, name);
+  }
+  assert.equal(cols.get('City_1').expression, "IF(ISBLANK('model'[City]), BLANK(), MID('model'[City], 1, 1))");
+  assert.equal(cols.get('City_from_for').expression, cols.get('City_1').expression);
+
+  // Round-trip preserves the authored expressions.
+  const back = tmslToOssie(bim, doc.name);
+  assert.equal(back.datasets[0].fields.find(f => f.name === 'City_1').expression.nonportable_dialects[0].expression, 'substring("City", 1, 1)');
+
+  const db = await DuckDBInstance.create(':memory:');
+  const con = await db.connect();
+  try {
+    await con.run(`CREATE TABLE "CityTarget" ("City" VARCHAR, "Target" VARCHAR);
+      INSERT INTO "CityTarget" VALUES ('Paris', '100'), ('Lyon', '200'), ('', '0'), (NULL, '50');`);
+    const c = createCompiler(tmslToModel(bim));
+    // Exact query from djouallah/dax-sql-duckdb#19
+    const { sql: grpSql } = c.compileStatement('select "City_1" from model group by all order by "City_1" nulls last', 'model');
+    const grpRows = (await con.runAndReadAll(grpSql)).getRowsJS();
+    assert.deepEqual(grpRows, [[''], ['L'], ['P'], [null]]);
+
+    const { sql } = c.compile(`EVALUATE SELECTCOLUMNS('model', "city", 'model'[City], "c1", 'model'[City_1], "cff", 'model'[City_from_for], "tail", 'model'[City_tail], "cf", 'model'[City_from], "sub", 'model'[City_substr])`);
+    const rows = (await con.runAndReadAll(sql)).getRowsJS().sort((a, b) => String(a[0] ?? '\uffff').localeCompare(String(b[0] ?? '\uffff')));
+    assert.deepEqual(rows, [
+      ['', '', '', '', '', ''],
+      ['Lyon', 'L', 'L', 'yon', 'yon', 'yo'],
+      ['Paris', 'P', 'P', 'aris', 'aris', 'ar'],
+      [null, null, null, null, null, null],
+    ]);
+  } finally {
+    con.closeSync();
+    db.closeSync();
+  }
+});
+
+test('OSSIE_SQL_2026 scalar functions, casts, predicates and NULL semantics in calculated fields on DuckDB', async () => {
+  const doc = {
+    version: OSSIE.version,
+    name: 'scalars',
+    datasets: [{
+      name: 't',
+      source: 't',
+      primary_key: ['id'],
+      fields: [
+        { name: 'id', datatype: 'Integer', expression: { sql: 'id' } },
+        { name: 's', datatype: 'String', expression: { sql: 's' } },
+        { name: 'x', datatype: 'Float', expression: { sql: 'x' } },
+        { name: 'n', datatype: 'Integer', expression: { sql: 'n' } },
+        { name: 'd', datatype: 'Date', expression: { sql: 'd' } },
+        // Strings
+        { name: 'f_upper', datatype: 'String', expression: { sql: 'UPPER(s) -- upper' } },
+        { name: 'f_lower', datatype: 'String', expression: { sql: 'LOWER(s)' } },
+        { name: 'f_len', datatype: 'Integer', expression: { sql: 'LENGTH(s)' } },
+        { name: 'f_trim', datatype: 'String', expression: { sql: 'TRIM(s)' } },
+        { name: 'f_trim_both', datatype: 'String', expression: { sql: 'TRIM(BOTH FROM s)' } },
+        { name: 'f_left', datatype: 'String', expression: { sql: 'LEFT(s, 3)' } },
+        { name: 'f_right', datatype: 'String', expression: { sql: 'RIGHT(s, 3)' } },
+        { name: 'f_replace', datatype: 'String', expression: { sql: "REPLACE(s, 'a', 'X')" } },
+        { name: 'f_concat', datatype: 'String', expression: { sql: "CONCAT('[', s, ']')" } },
+        { name: 'f_pipe', datatype: 'String', expression: { sql: "s || '!'" } },
+        { name: 'f_pos', datatype: 'Integer', expression: { sql: "POSITION('ar' IN s)" } },
+        { name: 'f_cidx', datatype: 'Integer', expression: { sql: "CHARINDEX('ar', s)" } },
+        { name: 'f_contains', datatype: 'Boolean', expression: { sql: "CONTAINS(s, 'Pa')" } },
+        { name: 'f_starts', datatype: 'Boolean', expression: { sql: "STARTSWITH(TRIM(s), 'Pa')" } },
+        { name: 'f_ends', datatype: 'Boolean', expression: { sql: "ENDSWITH(TRIM(s), 'is')" } },
+        { name: 'f_like', datatype: 'Boolean', expression: { sql: "TRIM(s) LIKE 'Pa%'" } },
+        { name: 'f_ilike', datatype: 'Boolean', expression: { sql: "TRIM(s) ILIKE 'pa%'" } },
+        // Conditionals & nulls
+        { name: 'f_coal', datatype: 'String', expression: { sql: "COALESCE(s, 'none')" } },
+        { name: 'f_ifnull', datatype: 'String', expression: { sql: "IFNULL(s, 'none')" } },
+        { name: 'f_nvl', datatype: 'String', expression: { sql: "NVL(s, 'none')" } },
+        { name: 'f_nvl2', datatype: 'String', expression: { sql: "NVL2(s, 'yes', 'no')" } },
+        { name: 'f_zifn', datatype: 'Integer', expression: { sql: 'ZEROIFNULL(n)' } },
+        { name: 'f_nifz', datatype: 'Integer', expression: { sql: 'NULLIFZERO(n)' } },
+        { name: 'f_nullif', datatype: 'String', expression: { sql: "NULLIF(TRIM(s), 'Lyon')" } },
+        { name: 'f_iff', datatype: 'String', expression: { sql: "IFF(n > 0, 'pos', 'nonpos')" } },
+        { name: 'f_scase', datatype: 'String', expression: { sql: "CASE TRIM(s) WHEN 'Paris' THEN 'FR-P' WHEN 'Lyon' THEN 'FR-L' ELSE 'OTHER' END" } },
+        // Math
+        { name: 'f_abs', datatype: 'Float', expression: { sql: 'ABS(x)' } },
+        { name: 'f_floor', datatype: 'Integer', expression: { sql: 'FLOOR(x)' } },
+        { name: 'f_ceil', datatype: 'Integer', expression: { sql: 'CEIL(x)' } },
+        { name: 'f_trunc', datatype: 'Float', expression: { sql: 'TRUNC(x, 1)' } },
+        { name: 'f_mod', datatype: 'Integer', expression: { sql: 'MOD(n, 3)' } },
+        { name: 'f_pct', datatype: 'Integer', expression: { sql: 'n % 3' } },
+        { name: 'f_sign', datatype: 'Integer', expression: { sql: 'SIGN(n)' } },
+        { name: 'f_pow', datatype: 'Float', expression: { sql: 'POWER(ABS(n), 2)' } },
+        { name: 'f_sqrt', datatype: 'Float', expression: { sql: 'SQRT(ABS(n))' } },
+        { name: 'f_exp', datatype: 'Float', expression: { sql: 'ROUND(EXP(0), 2) /* inline */' } },
+        { name: 'f_log', datatype: 'Float', expression: { sql: 'ROUND(LOG(2, 8) + LOG10(100) + LN(EXP(1)), 4)' } },
+        // Dates, casts, predicates
+        { name: 'f_dadd_d', datatype: 'Date', expression: { sql: 'DATEADD(day, 7, d)' } },
+        { name: 'f_dadd_m', datatype: 'Date', expression: { sql: 'DATEADD(month, 1, d)' } },
+        { name: 'f_todate', datatype: 'Date', expression: { sql: "TO_DATE('2024-03-15')" } },
+        { name: 'f_cast_v', datatype: 'String', expression: { sql: 'CAST(n AS VARCHAR(10))' } },
+        { name: 'f_try_i', datatype: 'Integer', expression: { sql: 'TRY_CAST(TRIM(s) AS INTEGER)' } },
+        { name: 'f_bet', datatype: 'Boolean', expression: { sql: 'n BETWEEN -7 AND 0' } },
+        { name: 'f_in', datatype: 'Boolean', expression: { sql: "TRIM(s) IN ('Paris', 'Lyon')" } },
+        { name: 'f_nin', datatype: 'Boolean', expression: { sql: "TRIM(s) NOT IN ('Paris')" } },
+        { name: 'f_isd', datatype: 'Boolean', expression: { sql: "s IS DISTINCT FROM NULL" } },
+        { name: 'f_isnd', datatype: 'Boolean', expression: { sql: "s IS NOT DISTINCT FROM NULL" } },
+        { name: 'f_not', datatype: 'Boolean', expression: { sql: 'NOT n = 0' } },
+        { name: 'f_curd', datatype: 'Date', expression: { sql: 'CURRENT_DATE' } },
+        { name: 'f_curts', datatype: 'DateTime', expression: { sql: 'CURRENT_TIMESTAMP()' } },
+        { name: 'f_time', datatype: 'Time', expression: { sql: "TIME '10:30:00'" } },
+      ],
+      metrics: [
+        { name: 'cnt_pos', expression: { sql: 'COUNT(*) FILTER (WHERE n > 0)' } },
+      ],
+    }],
+  };
+  const skipped = [];
+  const bim = ossieToTmsl(doc, { onSkip: s => skipped.push(s) });
+  assert.deepEqual(skipped, []);
+
+  const db = await DuckDBInstance.create(':memory:');
+  const con = await db.connect();
+  try {
+    await con.run(`CREATE TABLE t (id INT, s VARCHAR, x DOUBLE, n INT, d DATE);
+      INSERT INTO t VALUES
+        (1, ' Paris ', -2.78, -7, DATE '2024-01-31'),
+        (2, 'Lyon', 2.34, 0, DATE '2024-06-15'),
+        (3, '42', 4.0, 9, DATE '2024-03-01'),
+        (4, NULL, NULL, NULL, NULL);`);
+    const c = createCompiler(tmslToModel(bim));
+    const q1 = c.compile(`EVALUATE SELECTCOLUMNS('t',
+      "id", 't'[id], "u", 't'[f_upper], "lo", 't'[f_lower], "ln", 't'[f_len], "tr", 't'[f_trim], "tb", 't'[f_trim_both],
+      "lf", 't'[f_left], "rt", 't'[f_right], "rp", 't'[f_replace], "cc", 't'[f_concat], "pp", 't'[f_pipe],
+      "ps", 't'[f_pos], "ci", 't'[f_cidx], "cn", 't'[f_contains], "sw", 't'[f_starts], "ew", 't'[f_ends],
+      "lk", 't'[f_like], "il", 't'[f_ilike]) ORDER BY [id]`);
+    const r1 = (await con.runAndReadAll(q1.sql)).getRowsJS();
+    assert.deepEqual(r1[0].map(v => typeof v === 'bigint' ? Number(v) : v),
+      [1, ' PARIS ', ' paris ', 7, 'Paris', 'Paris', ' Pa', 'is ', ' PXris ', '[ Paris ]', ' Paris !', 3, 3, true, true, true, true, true]);
+    assert.deepEqual(r1[1].map(v => typeof v === 'bigint' ? Number(v) : v),
+      [2, 'LYON', 'lyon', 4, 'Lyon', 'Lyon', 'Lyo', 'yon', 'Lyon', '[Lyon]', 'Lyon!', 0, 0, false, false, false, false, false]);
+    // NULL row: strict string functions yield NULL; CONCAT skips NULL
+    assert.deepEqual(r1[3].map(v => typeof v === 'bigint' ? Number(v) : v),
+      [4, null, null, null, null, null, null, null, null, '[]', null, null, null, null, null, null, null, null]);
+
+    const q2 = c.compile(`EVALUATE SELECTCOLUMNS('t',
+      "id", 't'[id], "co", 't'[f_coal], "in", 't'[f_ifnull], "nv", 't'[f_nvl], "n2", 't'[f_nvl2],
+      "zf", 't'[f_zifn], "nz", 't'[f_nifz], "nf", 't'[f_nullif], "if", 't'[f_iff], "sc", 't'[f_scase]) ORDER BY [id]`);
+    const r2 = (await con.runAndReadAll(q2.sql)).getRowsJS().map(r => r.map(v => typeof v === 'bigint' ? Number(v) : v));
+    assert.deepEqual(r2, [
+      [1, ' Paris ', ' Paris ', ' Paris ', 'yes', -7, -7, 'Paris', 'nonpos', 'FR-P'],
+      [2, 'Lyon', 'Lyon', 'Lyon', 'yes', 0, null, null, 'nonpos', 'FR-L'],
+      [3, '42', '42', '42', 'yes', 9, 9, '42', 'pos', 'OTHER'],
+      [4, 'none', 'none', 'none', 'no', 0, null, null, 'nonpos', 'OTHER'],
+    ]);
+
+    const q3 = c.compile(`EVALUATE SELECTCOLUMNS('t',
+      "id", 't'[id], "ab", 't'[f_abs], "fl", 't'[f_floor], "ce", 't'[f_ceil], "tr", 't'[f_trunc],
+      "md", 't'[f_mod], "pc", 't'[f_pct], "sg", 't'[f_sign], "pw", 't'[f_pow], "sq", 't'[f_sqrt],
+      "ex", 't'[f_exp], "lg", 't'[f_log]) ORDER BY [id]`);
+    const r3 = (await con.runAndReadAll(q3.sql)).getRowsJS().map(r => r.map(v => typeof v === 'bigint' ? Number(v) : v));
+    assert.deepEqual(r3[0], [1, 2.78, -3, -2, -2.7, -1, -1, -1, 49, Math.sqrt(7), 1, 6]);
+    assert.deepEqual(r3[1], [2, 2.34, 2, 3, 2.3, 0, 0, 0, 0, 0, 1, 6]);
+    assert.deepEqual(r3[2], [3, 4, 4, 4, 4, 0, 0, 1, 81, 3, 1, 6]);
+    assert.deepEqual(r3[3], [4, null, null, null, null, null, null, null, null, null, 1, 6]);
+
+    const q4 = c.compile(`EVALUATE SELECTCOLUMNS('t',
+      "id", 't'[id], "dd", 't'[f_dadd_d], "dm", 't'[f_dadd_m], "td", 't'[f_todate],
+      "cv", 't'[f_cast_v], "ti", 't'[f_try_i], "bt", 't'[f_bet], "in", 't'[f_in],
+      "ni", 't'[f_nin], "isd", 't'[f_isd], "isnd", 't'[f_isnd], "nt", 't'[f_not]) ORDER BY [id]`);
+    const iso = v => (v == null ? null : typeof v === 'bigint' ? Number(v) : v instanceof Date ? v.toISOString().slice(0, 10)
+      : typeof v === 'object' && 'days' in v ? new Date(v.days * 86400000).toISOString().slice(0, 10)
+      : typeof v === 'object' && 'micros' in v ? new Date(Number(v.micros) / 1000).toISOString().slice(0, 10) : v);
+    const r4 = (await con.runAndReadAll(q4.sql)).getRowsJS().map(r => r.map(iso));
+    assert.deepEqual(r4[0], [1, '2024-02-07', '2024-02-29', '2024-03-15', '-7', null, true, true, false, true, false, true]);
+    assert.deepEqual(r4[1], [2, '2024-06-22', '2024-07-15', '2024-03-15', '0', null, true, true, true, true, false, false]);
+    assert.deepEqual(r4[2], [3, '2024-03-08', '2024-04-01', '2024-03-15', '9', 42, false, false, true, true, false, true]);
+    assert.deepEqual(r4[3], [4, null, null, '2024-03-15', null, null, null, null, null, false, true, false]);
+
+    // CURRENT_DATE, CURRENT_TIMESTAMP, TIME literal, and COUNT(*) FILTER (WHERE ...) compile and execute
+    const q5 = c.compile(`EVALUATE ROW("d", MAX('t'[f_curd]), "ts", MAX('t'[f_curts]), "tm", MAX('t'[f_time]), "cp", [cnt_pos])`);
+    const r5 = (await con.runAndReadAll(q5.sql)).getRowsJS();
+    assert.equal(r5.length, 1);
+    assert.equal(Number(r5[0][3]), 1);
+  } finally {
+    con.closeSync();
+    db.closeSync();
+  }
+});
+
+test('dialectSourceOf never misclassifies unparseable SQL expressions or missing SQL as source columns', () => {
+  // Single identifiers (bare or quoted)
+  assert.equal(dialectSourceOf('City'), 'City');
+  assert.equal(dialectSourceOf('"City"'), 'City');
+  assert.equal(dialectSourceOf('"Order Date"'), 'Order Date');
+  assert.equal(sourceColumnOf('"Order Date"'), 'Order Date');
+  // Legacy unquoted column names with spaces from earlier drafts
+  assert.equal(dialectSourceOf('Order Date'), 'Order Date');
+  assert.equal(dialectSourceOf('Unit Price'), 'Unit Price');
+  assert.equal(dialectSourceOf('Item #1'), 'Item #1');
+  assert.equal(sourceColumnOf('Order Date'), null);
+  // Parsed and unparseable SQL expressions must NEVER become literal sourceColumn names
+  for (const expr of [
+    'substring("City", 1, 1)',
+    'substring("City" from 1 for 1)',
+    'OVERLAY("City" PLACING \'X\' FROM 1 FOR 1)',
+    'TRIM(LEADING \' \' FROM "City")',
+    'foo("City" bar 1 baz 2)',
+    'City::VARCHAR',
+    'SELECT City FROM t',
+    'CASE WHEN City = 1',
+    'INTERVAL 1 DAY',
+    '1 +',
+    '   ',
+    null,
+    undefined,
+  ]) {
+    assert.equal(dialectSourceOf(expr), null, String(expr));
+    assert.equal(sourceColumnOf(expr), null, String(expr));
+  }
+
+  // End-to-end: unparseable OSSIE_SQL_2026 and vendor-only fields are skipped via onSkip, not registered as physical columns.
+  const skipped = [];
+  const doc = {
+    version: '0.2.0.dev0',
+    name: 'm',
+    datasets: [{
+      name: 't',
+      source: 't',
+      fields: [
+        { name: 'City', datatype: 'String', expression: { dialects: [{ dialect: 'OSSIE_SQL_2026', expression: 'City' }] } },
+        { name: 'BadExpr', datatype: 'String', expression: { dialects: [{ dialect: 'OSSIE_SQL_2026', expression: "OVERLAY(\"City\" PLACING 'X' FROM 1 FOR 1)" }] } },
+        { name: 'VendorOnly', datatype: 'String', expression: { dialects: [{ dialect: 'SNOWFLAKE', expression: 'INITCAP(City)' }] } },
+      ],
+    }],
+  };
+  const bim = ossieToTmsl(doc, { onSkip: s => skipped.push(s) });
+  assert.deepEqual(bim.model.tables[0].columns.map(c => c.name), ['City']);
+  assert.deepEqual(skipped.map(s => [s.kind, s.name]), [['field', 'BadExpr'], ['field', 'VendorOnly']]);
+});
+
+test('Ossie main (#1023): reserved METRIC() calls are rejected in OSSIE_SQL_2026 and Layer 3', () => {
+  const skipped = [];
+  const doc = {
+    version: OSSIE.version,
+    name: 'm',
+    datasets: [{
+      name: 'sales',
+      source: 'sales',
+      primary_key: ['id'],
+      fields: [
+        { name: 'id', datatype: 'Integer', expression: { sql: 'id' } },
+        { name: 'amount', datatype: 'Integer', expression: { sql: 'amount' } },
+      ],
+      metrics: [
+        { name: 'ok', expression: { sql: 'SUM(amount)' } },
+        { name: 'bad', expression: { sql: 'METRIC(SUM(amount))' } },
+      ],
+    }],
+    metrics: [
+      { name: 'bad_model', expression: { sql: 'METRIC(SUM(sales.amount))' } },
+    ],
+  };
+  const bim = ossieToTmsl(doc, { onSkip: s => skipped.push(s) });
+  assert.deepEqual(bim.model.tables[0].measures.map(m => m.name), ['ok']);
+  assert.deepEqual(skipped.map(s => s.name), ['bad', 'bad_model']);
+  assert.ok(skipped.every(s => /METRIC\(\) is reserved/.test(s.why)));
+  assert.throws(() => compileWide(doc, { dimensions: ['sales.id'], metrics: ['sales.ok'], filters: ['METRIC(sales.amount) > 0'] }),
+    e => e.wide === 'E_INVALID_QUERY');
+  assert.throws(() => compileWide(doc, { metrics: ['bad_model'] }),
+    e => e.wide === 'E_INVALID_QUERY');
+});
+
+test('OSSIE_SQL_2026 complete function coverage: stats/percentiles/approx/distinct/FILTER, windows, regex/trim/split/LIKE, trig, date/time on DuckDB & all 4 dialects', async () => {
+  const doc = {
+    version: OSSIE.version,
+    name: 'full_ossie',
+    datasets: [{
+      name: 't',
+      source: 't',
+      primary_key: ['id'],
+      fields: [
+        { name: 'id', datatype: 'Integer', expression: { sql: 'id' } },
+        { name: 'grp', datatype: 'String', expression: { sql: 'grp' } },
+        { name: 's', datatype: 'String', expression: { sql: 's' } },
+        { name: 'x', datatype: 'Float', expression: { sql: 'x' } },
+        { name: 'y', datatype: 'Float', expression: { sql: 'y' } },
+        { name: 'ts', datatype: 'DateTime', expression: { sql: 'ts' } },
+        { name: 'dstr', datatype: 'String', expression: { sql: 'dstr' } },
+        // Strings: LTRIM, RTRIM, TRIM (preserving internal spaces + LEADING/TRAILING/chars), SPLIT_PART, REGEXP_*, general LIKE/ILIKE
+        { name: 'f_trim', datatype: 'String', expression: { sql: 'TRIM(s)' } },
+        { name: 'f_ltrim', datatype: 'String', expression: { sql: 'LTRIM(s)' } },
+        { name: 'f_rtrim', datatype: 'String', expression: { sql: 'RTRIM(s)' } },
+        { name: 'f_trim_c', datatype: 'String', expression: { sql: "TRIM(BOTH 'x' FROM TRIM(s))" } },
+        { name: 'f_trim_l', datatype: 'String', expression: { sql: "TRIM(LEADING 'x' FROM TRIM(s))" } },
+        { name: 'f_trim_r', datatype: 'String', expression: { sql: "TRIM(TRAILING 'x' FROM TRIM(s))" } },
+        { name: 'f_split', datatype: 'String', expression: { sql: "SPLIT_PART(TRIM(s), ',', 2)" } },
+        { name: 'f_split_oob', datatype: 'String', expression: { sql: "SPLIT_PART(TRIM(s), ',', 9)" } },
+        { name: 'f_rlike', datatype: 'Boolean', expression: { sql: "REGEXP_LIKE(s, '[0-9]+')" } },
+        { name: 'f_rext', datatype: 'String', expression: { sql: "REGEXP_EXTRACT(s, '[0-9]+')" } },
+        { name: 'f_rrep', datatype: 'String', expression: { sql: "REGEXP_REPLACE(TRIM(s), '[0-9]+', '#')" } },
+        { name: 'f_rcnt', datatype: 'Integer', expression: { sql: "REGEXP_COUNT(s, '[0-9]+')" } },
+        { name: 'f_like_w', datatype: 'Boolean', expression: { sql: "TRIM(s) LIKE 'a_b%'" } },
+        { name: 'f_ilike_w', datatype: 'Boolean', expression: { sql: "TRIM(s) ILIKE 'A_B%'" } },
+        // Trig
+        { name: 'f_sin', datatype: 'Float', expression: { sql: 'ROUND(SIN(RADIANS(30)), 6)' } },
+        { name: 'f_cos', datatype: 'Float', expression: { sql: 'ROUND(COS(RADIANS(60)), 6)' } },
+        { name: 'f_tan', datatype: 'Float', expression: { sql: 'ROUND(TAN(RADIANS(45)), 6)' } },
+        { name: 'f_asin', datatype: 'Float', expression: { sql: 'ROUND(DEGREES(ASIN(0.5)), 4)' } },
+        { name: 'f_acos', datatype: 'Float', expression: { sql: 'ROUND(DEGREES(ACOS(0.5)), 4)' } },
+        { name: 'f_atan', datatype: 'Float', expression: { sql: 'ROUND(DEGREES(ATAN(1)), 4)' } },
+        { name: 'f_atan2', datatype: 'Float', expression: { sql: 'ROUND(DEGREES(ATAN2(y, x)), 4)' } },
+        // Date/time extras
+        { name: 'f_wk', datatype: 'Integer', expression: { sql: 'EXTRACT(WEEK FROM ts)' } },
+        { name: 'f_ms', datatype: 'Integer', expression: { sql: 'EXTRACT(MILLISECOND FROM ts)' } },
+        { name: 'f_th', datatype: 'DateTime', expression: { sql: "DATE_TRUNC('hour', ts)" } },
+        { name: 'f_tm', datatype: 'DateTime', expression: { sql: "DATE_TRUNC('minute', ts)" } },
+        { name: 'f_ts', datatype: 'DateTime', expression: { sql: "DATE_TRUNC('second', ts)" } },
+        { name: 'f_ctime', datatype: 'Time', expression: { sql: 'CURRENT_TIME()' } },
+        { name: 'f_cast_t', datatype: 'Time', expression: { sql: "CAST('10:30:45' AS TIME)" } },
+        { name: 'f_tchar', datatype: 'String', expression: { sql: "TO_CHAR(ts, 'YYYY-MM-DD HH24:MI:SS')" } },
+        { name: 'f_tchar12', datatype: 'String', expression: { sql: "TO_CHAR(ts, 'MON DD, YYYY HH12:MI AM')" } },
+        { name: 'f_tdate_f', datatype: 'Date', expression: { sql: "TO_DATE(dstr, 'DD/MM/YYYY')" } },
+        { name: 'f_tts_f', datatype: 'DateTime', expression: { sql: "TO_TIMESTAMP('15-JAN-2024 14:30:05', 'DD-MON-YYYY HH24:MI:SS')" } },
+        // Windows: NTILE, PERCENT_RANK, CUME_DIST, FIRST_VALUE, LAST_VALUE, NTH_VALUE, 3-arg LAG/LEAD
+        { name: 'w_ntile', datatype: 'Integer', expression: { sql: 'NTILE(2) OVER (PARTITION BY grp ORDER BY x ASC, id ASC)' } },
+        { name: 'w_prank', datatype: 'Float', expression: { sql: 'PERCENT_RANK() OVER (PARTITION BY grp ORDER BY x ASC)' } },
+        { name: 'w_cdist', datatype: 'Float', expression: { sql: 'CUME_DIST() OVER (PARTITION BY grp ORDER BY x ASC)' } },
+        { name: 'w_fv', datatype: 'Float', expression: { sql: 'FIRST_VALUE(x) OVER (PARTITION BY grp ORDER BY id ASC)' } },
+        { name: 'w_lv', datatype: 'Float', expression: { sql: 'LAST_VALUE(x) OVER (PARTITION BY grp ORDER BY id ASC ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)' } },
+        { name: 'w_nv', datatype: 'Float', expression: { sql: 'NTH_VALUE(x, 2) OVER (PARTITION BY grp ORDER BY id ASC ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)' } },
+        { name: 'w_lag3', datatype: 'Float', expression: { sql: 'LAG(x, 1, -99) OVER (PARTITION BY grp ORDER BY id ASC)' } },
+        { name: 'w_lead3', datatype: 'Float', expression: { sql: 'LEAD(x, 1, -88) OVER (PARTITION BY grp ORDER BY id ASC)' } },
+      ],
+      metrics: [
+        { name: 'm_sd_s', expression: { sql: 'STDDEV(x)' } },
+        { name: 'm_sd_s2', expression: { sql: 'STDDEV_SAMP(x)' } },
+        { name: 'm_sd_p', expression: { sql: 'STDDEV_POP(x)' } },
+        { name: 'm_var_s', expression: { sql: 'VARIANCE(x)' } },
+        { name: 'm_var_s2', expression: { sql: 'VAR_SAMP(x)' } },
+        { name: 'm_var_p', expression: { sql: 'VAR_POP(x)' } },
+        { name: 'm_med', expression: { sql: 'MEDIAN(x)' } },
+        { name: 'm_pcont', expression: { sql: 'PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY x)' } },
+        { name: 'm_pcont_d', expression: { sql: 'PERCENTILE_CONT(0.25) WITHIN GROUP (ORDER BY x DESC)' } },
+        { name: 'm_pdisc', expression: { sql: 'PERCENTILE_DISC(0.5) WITHIN GROUP (ORDER BY x)' } },
+        { name: 'm_pdisc_d', expression: { sql: 'PERCENTILE_DISC(0.5) WITHIN GROUP (ORDER BY x DESC)' } },
+        { name: 'm_apx_dc', expression: { sql: 'APPROX_COUNT_DISTINCT(x)' } },
+        { name: 'm_apx_p', expression: { sql: 'APPROX_PERCENTILE(x, 0.5)' } },
+        { name: 'm_sum_d', expression: { sql: 'SUM(DISTINCT x)' } },
+        { name: 'm_cnt_df', expression: { sql: 'COUNT(DISTINCT x) FILTER (WHERE x > 10)' } },
+        { name: 'm_cnt_case', expression: { sql: 'COUNT(CASE WHEN x >= 20 THEN 1 END)' } },
+      ],
+    }],
+  };
+  const skipped = [];
+  const bim = ossieToTmsl(doc, { onSkip: s => skipped.push(s) });
+  assert.deepEqual(skipped, []);
+
+  // Verify every single field and metric compiles cleanly across ALL 4 dialects (including Substrait round-trip).
+  const model = tmslToModel(bim);
+  const allColsQ = `EVALUATE SELECTCOLUMNS('t', "id", 't'[id],
+    "tr", 't'[f_trim], "lt", 't'[f_ltrim], "rt", 't'[f_rtrim], "tc", 't'[f_trim_c], "tl", 't'[f_trim_l], "tr2", 't'[f_trim_r],
+    "sp", 't'[f_split], "spo", 't'[f_split_oob], "rl", 't'[f_rlike], "re", 't'[f_rext], "rr", 't'[f_rrep], "rc", 't'[f_rcnt],
+    "lw", 't'[f_like_w], "iw", 't'[f_ilike_w],
+    "sn", 't'[f_sin], "cs", 't'[f_cos], "tn", 't'[f_tan], "as", 't'[f_asin], "ac", 't'[f_acos], "at", 't'[f_atan], "a2", 't'[f_atan2],
+    "wk", 't'[f_wk], "ms", 't'[f_ms], "th", 't'[f_th], "tm", 't'[f_tm], "ts", 't'[f_ts], "ct", 't'[f_ctime], "c2", 't'[f_cast_t],
+    "tc1", 't'[f_tchar], "tc2", 't'[f_tchar12], "tdf", 't'[f_tdate_f], "ttf", 't'[f_tts_f]) ORDER BY [id]`;
+  const winQ = `EVALUATE SELECTCOLUMNS('t', "id", 't'[id], "nt", 't'[w_ntile], "pr", 't'[w_prank], "cd", 't'[w_cdist],
+    "fv", 't'[w_fv], "lv", 't'[w_lv], "nv", 't'[w_nv], "l3", 't'[w_lag3], "d3", 't'[w_lead3]) ORDER BY [id]`;
+  const aggQ = `EVALUATE SUMMARIZECOLUMNS('t'[grp],
+    "sds", [m_sd_s], "sds2", [m_sd_s2], "sdp", [m_sd_p], "vs", [m_var_s], "vs2", [m_var_s2], "vp", [m_var_p],
+    "med", [m_med], "pc", [m_pcont], "pcd", [m_pcont_d], "pd", [m_pdisc], "pdd", [m_pdisc_d],
+    "adc", [m_apx_dc], "ap", [m_apx_p], "sd", [m_sum_d], "cdf", [m_cnt_df], "cc", [m_cnt_case]) ORDER BY 't'[grp]`;
+
+  for (const dialect of ['duckdb', 'tsql', 'polars', 'sparksql']) {
+    const c = createCompiler(model, { dialect });
+    for (const q of [allColsQ, winQ, aggQ]) {
+      const { sql } = c.compile(q);
+      assert.match(sql, /select/i, `${dialect}: ${q.slice(0, 40)}`);
+    }
+  }
+
+  // Execute on DuckDB and verify exact results!
+  const db = await DuckDBInstance.create(':memory:');
+  const con = await db.connect();
+  try {
+    await con.run(`CREATE TABLE t (id INT, grp VARCHAR, s VARCHAR, x DOUBLE, y DOUBLE, ts TIMESTAMP, dstr VARCHAR);
+      INSERT INTO t VALUES
+        (1, 'A', '  a1b,22,c3  ', 10, 10, TIMESTAMP '2024-01-15 14:30:45.123', '15/01/2024'),
+        (2, 'A', 'xxa|b,two,xx', 20, 0, TIMESTAMP '2024-07-04 08:05:09.500', '04/07/2024'),
+        (3, 'A', '  a  b  ', 20, -20, TIMESTAMP '2024-12-31 00:00:00.000', '31/12/2024'),
+        (4, 'A', 'Ab123', 30, -30, TIMESTAMP '2024-01-01 23:59:59.000', '01/01/2024'),
+        (5, 'B', NULL, 100, 0, NULL, NULL);`);
+    const c = createCompiler(model);
+    const num = v => (v == null ? null : typeof v === 'bigint' ? Number(v) : v);
+
+    // 1. String + trig + date/time scalars
+    const r1 = (await con.runAndReadAll(c.compile(allColsQ).sql)).getRowsJS();
+    // Row 1: '  a1b,22,c3  '
+    assert.deepEqual(r1[0].slice(1, 15).map(num),
+      ['a1b,22,c3', 'a1b,22,c3  ', '  a1b,22,c3', 'a1b,22,c3', 'a1b,22,c3', 'a1b,22,c3', '22', '', true, '1', 'a#b,#,c#', 3, true, true]);
+    // Row 2: 'xxa|b,two,xx' -> TRIM(BOTH 'x'), SPLIT_PART handles '|' inside string
+    assert.deepEqual(r1[1].slice(4, 15).map(num),
+      ['a|b,two,', 'a|b,two,xx', 'xxa|b,two,', 'two', '', false, null, 'xxa|b,two,xx', 0, false, false]);
+    // Row 3: '  a  b  ' -> SQL TRIM preserves internal double spaces!
+    assert.equal(r1[2][1], 'a  b');
+    // Row 4: 'Ab123' -> LIKE is case-sensitive (false), ILIKE is case-insensitive (false for 'A_B%' since 'b' is pos 2)
+    assert.equal(r1[3][13], false);
+    assert.equal(r1[3][10], '123');
+    // Row 5: NULL propagates across all strict functions
+    assert.deepEqual(r1[4].slice(1, 15), Array(14).fill(null));
+
+    // Trig: SIN(30)=0.5, COS(60)=0.5, TAN(45)=1, ASIN(0.5)=30, ACOS(0.5)=60, ATAN(1)=45, ATAN2(10,10)=45, ATAN2(-20,20)=-45
+    assert.deepEqual(r1[0].slice(15, 22), [0.5, 0.5, 1, 30, 60, 45, 45]);
+    assert.equal(r1[2][21], -45);
+    assert.equal(r1[4][21], 0); // ATAN2(0, 100) = 0
+
+    // Dates: 2024-01-15 14:30:45.123 -> ISO week 3, ms 123, TO_CHAR 24h & 12h, TO_DATE('15/01/2024','DD/MM/YYYY')
+    assert.equal(Number(r1[0][22]), 3);
+    assert.equal(Number(r1[0][23]), 123);
+    assert.equal(r1[0][29], '2024-01-15 14:30:45');
+    assert.equal(r1[0][30], 'Jan 15, 2024 02:30 PM');
+    const isoDate = v => (v instanceof Date ? v.toISOString().slice(0, 10) : new Date(v.days * 86400000).toISOString().slice(0, 10));
+    assert.equal(isoDate(r1[0][31]), '2024-01-15');
+    assert.equal(r1[4][22], null);
+    assert.equal(r1[4][29], null);
+    assert.equal(r1[4][31], null);
+
+    // 2. Window functions
+    const rw = (await con.runAndReadAll(c.compile(winQ).sql)).getRowsJS().map(r => r.map(num));
+    assert.deepEqual(rw, [
+      [1, 1, 0, 0.25, 10, 30, 20, -99, 20],
+      [2, 1, 1 / 3, 0.75, 10, 30, 20, 10, 20],
+      [3, 2, 1 / 3, 0.75, 10, 30, 20, 20, 30],
+      [4, 2, 1, 1, 10, 30, 20, 20, -88],
+      [5, 1, 0, 1, 100, 100, null, -99, -88],
+    ]);
+
+    // 3. Aggregates: group A = [10, 20, 20, 30], group B = [100] (single row: sample stddev/var = NULL, pop = 0)
+    const ra = (await con.runAndReadAll(c.compile(aggQ).sql)).getRowsJS().map(r => r.map(v => (typeof v === 'number' ? Number(v.toPrecision(9)) : num(v))));
+    assert.deepEqual(ra[0], [
+      'A',
+      Number(Math.sqrt(200 / 3).toPrecision(9)), Number(Math.sqrt(200 / 3).toPrecision(9)), Number(Math.sqrt(50).toPrecision(9)),
+      Number((200 / 3).toPrecision(9)), Number((200 / 3).toPrecision(9)), 50,
+      20, 20, 22.5, 20, 20,
+      3, 20, 60, 2, 3,
+    ]);
+    assert.deepEqual(ra[1], [
+      'B',
+      null, null, 0,
+      null, null, 0,
+      100, 100, 100, 100, 100,
+      1, 100, 100, 1, 1,
+    ]);
+  } finally {
+    con.closeSync();
+    db.closeSync();
+  }
+});
+

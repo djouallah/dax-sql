@@ -50,7 +50,7 @@ for (const c of OSSIE_CASES) {
     if (diff) lost.push(`ossie/${c.id} (${mode}): ${diff}`);
     let plan;
     try { ({ plan } = ossieCompiler.substrait(dax, MODES[mode])); } catch { refused++; continue; }
-    writeFileSync(join(out, `ossie__expr__${c.id}__${mode}.json`), JSON.stringify(plan));
+    writeFileSync(join(out, `ossie__expr__${c.id.replaceAll('/', '__')}__${mode}.json`), JSON.stringify(plan));
     n++;
   }
 }

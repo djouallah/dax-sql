@@ -19,6 +19,25 @@ const MODELS = readdirSync(new URL('../../conformance/models/', import.meta.url)
 const script = bim => tmslToTmdl(bim);
 const folder = bim => tmslToTmdl(bim, { folder: true });
 
+for (const write of [script, folder]) {
+  test(`${write.name}: import partitions retain multiline Power Query source`, () => {
+    const expression = ['let', '    x = #table({"X"}, {{1}})', 'in x'];
+    const partition = { name: 'T', mode: 'import', source: { type: 'm', expression } };
+    const bim = { model: { tables: [{ name: 'T', columns: [{ name: 'X', dataType: 'int64', sourceColumn: 'X' }], partitions: [partition] }] } };
+    const [out] = tmdlToTmsl(write(bim)).model.tables[0].partitions;
+    assert.equal(out.mode, 'import');
+    assert.equal(out.source.type, 'm');
+    assert.equal([out.source.expression].flat().join('\n'), expression.join('\n'));
+  });
+
+  test(`${write.name}: source column names survive property parsing literally`, () => {
+    const names = ['true', 'false', ' padded ', '"quoted"', 'normal'];
+    const columns = names.map((sourceColumn, i) => ({ name: `C${i}`, dataType: 'string', sourceColumn }));
+    const bim = { model: { tables: [{ name: 'T', columns }] } };
+    assert.deepEqual(tmdlToTmsl(write(bim)).model.tables[0].columns.map(c => c.sourceColumn), names);
+  });
+}
+
 for (const { name, bim } of MODELS) {
   test(`${name}: its model written as TMDL, in one file and as a folder, reads as its model.bim does`, () => {
     const want = tmslToModel(bim);

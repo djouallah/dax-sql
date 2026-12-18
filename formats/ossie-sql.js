@@ -1246,7 +1246,7 @@ function toDax(root, resolve, metric = () => null, keysOf = () => [], { winRel =
         if (e.op === '*' && ((isDec(e.l) && isDbl(e.r)) || (isDbl(e.l) && isDec(e.r)))) {
           return `${asDouble(e.l) ?? wrap(e.l)} * ${asDouble(e.r) ?? wrap(e.r)}`;
         }
-        if (winRel && (e.op === '+' || e.op === '-')) {
+        if (e.op === '+' || e.op === '-') {
           if (e.l.k === 'null' || e.r.k === 'null') return 'BLANK()';
           const lc0 = isConstNonNull(e.l), rc0 = isConstNonNull(e.r);
           if (!lc0 && !rc0) {

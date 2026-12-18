@@ -989,6 +989,36 @@ test('ossieToTmsl: a document that lacks what the reader goes by, or names a typ
   assert.deepEqual(cols.map(c => c.dataType), ['dateTime', undefined]);
 });
 
+test('Ossie SQL: NULL arithmetic and integer GROUPING flags in a mixed model', async () => {
+  const model = ossieToModel({
+    version: OSSIE.version, name: 'targets',
+    datasets: [{
+      name: 'targets', source: 'targets', primary_key: ['city'],
+      fields: [
+        { name: 'city', datatype: 'String', expression: { sql: 'city' } },
+        { name: 'target', datatype: 'Integer', expression: { sql: 'target' } },
+        { name: 'missing', datatype: 'Integer', expression: { sql: 'NULL - 1' } },
+        { name: 'adjusted', datatype: 'Integer', expression: { sql: 'target - 1' } },
+      ],
+      metrics: [{ name: 'native', expression: { nonportable_dialects: [{ dialect: 'DAX', expression: 'BLANK() - 1' }] } }],
+    }],
+  }, { onSkip: s => { throw new Error(s.why); } });
+  const db = await DuckDBInstance.create(':memory:');
+  const con = await db.connect();
+  try {
+    await con.run(`CREATE TABLE targets(city VARCHAR, target BIGINT); INSERT INTO targets VALUES ('A', NULL), ('B', 5)`);
+    const c = createCompiler(model);
+    const run = async text => (await con.runAndReadAll(c.compileStatement(text, 'm').sql)).getRowsJS();
+    assert.deepEqual(await run('SELECT city, missing, adjusted, AGG(native) AS n FROM m GROUP BY ALL ORDER BY city'),
+      [['A', null, null, -1], ['B', null, 4n, -1]]);
+    assert.deepEqual(await run('SELECT city, GROUPING(city) AS g FROM m GROUP BY ROLLUP(city) ORDER BY g, city'),
+      [['A', 0n], ['B', 0n], [null, 1n]]);
+  } finally {
+    con.closeSync();
+    db.closeSync();
+  }
+});
+
 test('Ossie SQL: CASE skips UNKNOWN comparisons of nullable aggregates (#60)', async () => {
   const matched = 'CASE WHEN MIN(d1) = MIN(d2) THEN SUM(qty) END';
   const fallback = 'CASE WHEN MIN(d1) = MIN(d2) THEN SUM(qty) ELSE -1 END';

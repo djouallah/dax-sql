@@ -1508,11 +1508,14 @@ export class SqlTranslator {
         });
       }
     }
-    const itemRef = it => it.col ? D.col(it.col) : it.constant ?? D.ref(it.name);
+    const groupings = new Map(rollups.flat().flatMap(l => {
+      const bit = D.call('IF', D.ref(l.flag.name), D.num(1), D.num(0));
+      return l.cols.map(c => [c, bit]);
+    }));
+    const itemRef = it => it.grouping ? groupings.get(it.grouping) : it.col ? D.col(it.col) : it.constant ?? D.ref(it.name);
     const zeroRef = it => (it.count ? D.call('COALESCE', itemRef(it), D.num(0)) : itemRef(it));
     const aliases = new Map(items.filter(it => !it.windowMeasures).map(it => [lc(it.name), zeroRef(it)]));
     const aggItems = new Map(aggs.map(it => [it.key, zeroRef(it)]));
-    const groupings = new Map(rollups.flat().flatMap(l => l.cols.map(c => [c, D.ref(l.flag.name)])));
     const having = q.having && this.dax(q.having, { mode: 'having', groups: grouped, aliases, items: aggItems, groupings, zero: !!ossie });
 
     // Post-aggregation windowed Ossie metrics: validate required GROUP BY columns and extract

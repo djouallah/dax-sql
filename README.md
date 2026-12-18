@@ -8,7 +8,13 @@ Compiles a DAX or SQL query over a semantic model to one SQL `SELECT` for DuckDB
 
 ## Compiler behavior
 
-- blank + 1 = 1, blank × 2 = blank, blank = 0 is true
+Each expression follows its own language, even in a mixed model. Adding a DAX measure does not change how an Ossie SQL field is evaluated.
+
+- **Ossie SQL expressions** follow Ossie SQL semantics: `NULL - 1` is `NULL`.
+- **DAX expressions** follow Power BI semantics: `BLANK() - 1` is `-1`, blank × 2 = blank, blank = 0 is true.
+- **Surrounding SQL queries** use SQL conventions: `GROUPING()` returns `0` for detail rows and `1` when the column is rolled up.
+
+The DAX engine handles filter context, relationships and totals:
 - every dimension has its [blank row](DESIGN.md#the-blank-row) unless its relationships rely on referential integrity, as Direct Lake does
 - a blank key joins to a blank key
 

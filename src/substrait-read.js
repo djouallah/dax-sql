@@ -272,7 +272,12 @@ export function readSubstrait(plan, model, options = {}) {
   let inner = top.input, limit = null, keysOf = null;
   if (inner.fetch) {
     const f = inner.fetch;
-    limit = { n: f.countExpr ? Number(f.countExpr.literal.i64) : null, offset: f.offsetExpr ? Number(f.offsetExpr.literal.i64) : null };
+    const i64 = expr => {
+      if (!expr) return null;
+      const v = BigInt(expr.literal.i64);
+      return v >= BigInt(Number.MIN_SAFE_INTEGER) && v <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(v) : v;
+    };
+    limit = { n: i64(f.countExpr), offset: i64(f.offsetExpr) };
     inner = f.input;
   }
   if (inner.sort) { keysOf = inner.sort; inner = inner.sort.input.project.input; }

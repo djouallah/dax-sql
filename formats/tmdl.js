@@ -335,6 +335,13 @@ const W = (() => {
   const text = e => (Array.isArray(e) ? e.join('\n') : String(e));
   // An expression after `=`: on its line, or on the lines below at depth `at`.
   const after = (e, at) => (text(e).includes('\n') ? '\n' + text(e).split('\n').map(l => T(at) + l).join('\n') : ' ' + text(e));
+  const propVal = v => {
+    if (typeof v !== 'string') return String(v);
+    if (v === '' || v === 'true' || v === 'false' || v === '```' || /^\s|\s$/.test(v) || /^".*"$/.test(v) || /^'.*'$/.test(v)) {
+      return `"${v.replace(/"/g, '""')}"`;
+    }
+    return v;
+  };
   const SKIP = new Set(['name', 'description', 'type', 'expression', 'columns', 'measures', 'partitions', 'calculationGroup',
     'calculationItems', 'annotations', 'extendedProperties', 'tablePermissions', 'columnPermissions', 'filterExpression', 'kind',
     'tables', 'relationships', 'roles', 'expressions', 'calendars', 'calendarColumnGroups', 'hierarchies', 'levels', 'perspectives', 'cultures']);
@@ -345,7 +352,7 @@ const W = (() => {
       if (SKIP.has(k) || v == null || (v === false && k.startsWith('is') && k !== 'isActive' && k !== 'isNullable')) continue;
       if (v === true) out += `${T(d + 1)}${k}\n`;
       else if (typeof v === 'object' && !Array.isArray(v) && v.expression != null) out += `${T(d + 1)}${k} =${after(v.expression, d + 2)}\n`;
-      else if (typeof v !== 'object') out += `${T(d + 1)}${k}: ${v}\n`;
+      else if (typeof v !== 'object') out += `${T(d + 1)}${k}: ${propVal(v)}\n`;
     }
     return out + '\n' + kids.join('');
   }
@@ -355,10 +362,14 @@ const W = (() => {
   const measure = (m, d) => obj(d, 'measure', m.name, m.expression, m, (m.annotations ?? []).map(a => note(a, d + 1)));
   function partition(p, d) {
     const s = p.source ?? {};
-    if (s.type === 'calculated') return obj(d, 'partition', p.name, 'calculated', { source: { expression: s.expression } });
-    if (s.type === 'calculationGroup') return obj(d, 'partition', p.name, 'calculationGroup');
+    if (s.type === 'calculated') return obj(d, 'partition', p.name, 'calculated', { mode: p.mode, source: { expression: s.expression } });
+    if (s.type === 'calculationGroup') return obj(d, 'partition', p.name, 'calculationGroup', { mode: p.mode });
+    if (s.expression != null && Object.keys(s).every(k => k === 'type' || k === 'expression')) {
+      return obj(d, 'partition', p.name, s.type ?? 'm', { mode: p.mode, source: { expression: s.expression } });
+    }
     const { type, ...where } = s;
-    return obj(d, 'partition', p.name, type ?? 'entity', { mode: p.mode }, [obj(d + 1, 'source', null, null, where)]);
+    const srcProps = where.expression != null ? { ...where, expression: { expression: where.expression } } : where;
+    return obj(d, 'partition', p.name, type ?? 'entity', { mode: p.mode }, [obj(d + 1, 'source', null, null, srcProps)]);
   }
   const calculationGroup = (g, d) => obj(d, 'calculationGroup', null, null, g,
     (g.calculationItems ?? []).map(it => obj(d + 1, 'calculationItem', it.name, it.expression, it)));

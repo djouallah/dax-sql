@@ -268,7 +268,9 @@ class Parser {
     const t = this.tok;
     if (t?.t !== 'num' || !/^\d+$/.test(t.v)) throw this.err('expected a whole number');
     this.i++;
-    return Number(t.v);
+    const n = BigInt(t.v);
+    if (n > 9223372036854775807n) throw sqlSemantic(`${t.v} is past the 64-bit integer limit`);
+    return n <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(n) : n;
   }
   name1() {
     const t = this.tok;
@@ -690,7 +692,7 @@ export class SqlTranslator {
   // `ctx.items` (having) maps the DAX of the SELECT's aggregates to their columns.
   dax(e, ctx) {
     if (ctx.items && hasAgg(e)) {
-      const hit = ctx.items.get(printDax(this.dax(e, { ...ctx, items: null, zero: false })));
+      const hit = ctx.items.get(printDax(this.dax(e, { ...ctx, items: null, zero: false, noCalc: true })));
       if (hit) return hit;
     }
     const sub = x => this.dax(x, ctx);
@@ -765,8 +767,12 @@ export class SqlTranslator {
         return D.let(sq.captures.map(x => [x.name, D.col(x.col)]), D.call('CALCULATE', v, D.call('REMOVEFILTERS')));
       }
       case 'insub': {
-        const x = { k: 'in', e: sub(e.e), set: this.inSet(e) };
-        return e.not ? D.not(x) : x;
+        const { set, captures } = this.inSet(e);
+        let x = { k: 'in', e: sub(e.e), set };
+        if (e.not) x = D.not(x);
+        if (!captures.length) return x;
+        if (ctx.mode !== 'where') throw sqlUnsupported(`a correlated subquery outside WHERE (${e.src})`);
+        return D.let(captures.map(c => [c.name, D.col(c.col)]), x);
       }
       case 'call': {
         if (e.withinGroup) throw sqlUnsupported('WITHIN GROUP');
@@ -847,7 +853,8 @@ export class SqlTranslator {
   inSet(e) {
     const sq = this.subquery(e.q, { distinct: true });
     if (sq.names.length !== 1) throw sqlSemantic(`IN (SELECT ...) has one column: ${e.src}`);
-    return D.call('SELECTCOLUMNS', sq.table, D.str(sq.names[0]), D.ref(sq.names[0]));
+    const t = D.call('SELECTCOLUMNS', sq.table, D.str(sq.names[0]), D.ref(sq.names[0]));
+    return { set: sq.captures.length ? t : this.variable(t), captures: sq.captures };
   }
 
   nameDax(e, ctx) {
@@ -926,6 +933,7 @@ export class SqlTranslator {
     } else {
       out = zero(D.call(AGGS[e.fn], D.col(c)));
     }
+    if (ctx.mode === 'having' && !ctx.noCalc) out = D.call('CALCULATE', out);
     return ctx.baseAggSlot ? D.ref(ctx.baseAggSlot(out)) : out;
   }
 
@@ -946,8 +954,9 @@ export class SqlTranslator {
   }
   datasetOf(parts) { return this.model.hasTable(parts[parts.length - 1]) ? this.model.table(parts[parts.length - 1]) : null; }
 
-  // A query of its own, inside this one: { table, names, oneRow }. LIMIT is TOPN, so it keeps
-  // the rows tied with the last one.
+  // A query of its own, inside this one: { table, names, oneRow }. LIMIT uses WINDOW with
+  // absolute bounds so it caps rows strictly without keeping boundary ties (WITH TIES is
+  // already lowered to TOPN inside the subquery).
   subquery(q, { distinct = false } = {}) {
     // From the translator itself: not the names of the query around it.
     const t = Object.create(this.base);
@@ -962,7 +971,12 @@ export class SqlTranslator {
     if (r.offset != null) throw sqlUnsupported('OFFSET in a subquery');
     if (r.limit != null) {
       if (!ev.order.length) throw sqlUnsupported('LIMIT with no ORDER BY in a subquery');
-      table = D.call('TOPN', D.num(r.limit), table, ...ev.order.flatMap(o => [o.e, D.word(o.desc ? 'DESC' : 'ASC')]));
+      if (r.limit === 0 || r.limit === 0n) table = D.call('FILTER', table, D.call('FALSE'));
+      else {
+        const ord = r.topOrder ?? ev.order;
+        table = D.call('WINDOW', D.num(1), D.word('ABS'), D.num(r.limit), D.word('ABS'), table,
+          D.call('ORDERBY', ...ord.flatMap(o => [o.e, D.word(o.desc ? 'DESC' : 'ASC')])));
+      }
     }
     return { table, names: r.names, oneRow: r.oneRow, captures: t.outer.captures };
   }
@@ -1330,16 +1344,24 @@ export class SqlTranslator {
     const out = items.map(it => (it.group ? D.ref(it.group.name) : g.dax(it.e, { mode: 'agg' })));
     const having = q.having && g.dax(q.having, { mode: 'having' });
     const orderBy = q.orderAll ? items.map((_, i) => ({ e: { k: 'num', v: String(i + 1), src: String(i + 1) }, ...q.orderAll })) : q.orderBy;
-    const order = orderBy.flatMap(o => {
+    const orderKeys = orderBy.map(o => {
       let i = -1;
       if (o.e.k === 'num' && /^\d+$/.test(o.e.v)) i = Number(o.e.v) - 1;
       else if (o.e.k === 'name' && o.e.parts.length === 1) i = items.findIndex(it => lc(it.name) === lc(o.e.parts[0]));
       if (i < 0) { const d = printDax(g.dax(o.e, { mode: 'agg' })); i = out.findIndex(x => printDax(x) === d); }
       if (i < 0 || i >= items.length) throw sqlUnsupported(`ORDER BY ${o.e.src}: order by a column of the result`);
-      const key = { e: D.ref(items[i].name), desc: o.desc };
+      return { o, key: { e: D.ref(items[i].name), desc: o.desc } };
+    });
+    const order = orderKeys.flatMap(({ o, key }) => {
       if (!o.nulls || o.nulls === (o.desc ? 'last' : 'first')) return [key];
       return [{ e: D.call('ISBLANK', key.e), desc: o.nulls === 'first' }, key];
     });
+    // DAX TOPN / WINDOW DEFAULT ranks numeric BLANK as 0 (after negatives), so explicit ISBLANK
+    // ordering preserves SQL NULLS FIRST / NULLS LAST semantics even below negative values.
+    const topOrder = orderKeys.flatMap(({ o, key }) => [
+      { e: D.call('ISBLANK', key.e), desc: o.nulls ? o.nulls === 'first' : !o.desc },
+      key,
+    ]);
 
     // Each measure, on each group: its relation's keys among the group's rows, none padded.
     const value = x => {
@@ -1356,11 +1378,11 @@ export class SqlTranslator {
     // FETCH FIRST n ROWS WITH TIES, as over one relation.
     if (q.ties != null) {
       if (!order.length) throw sqlSemantic('FETCH … WITH TIES needs an ORDER BY');
-      table = D.call('TOPN', D.num(q.ties), table, ...order.flatMap(o => [o.e, D.word(o.desc ? 'DESC' : 'ASC')]));
+      table = D.call('TOPN', D.num(q.ties), table, ...topOrder.flatMap(o => [o.e, D.word(o.desc ? 'DESC' : 'ASC')]));
     }
     return {
       query: { defines: [], evaluates: [{ e: table, order, start: [] }] }, limit: q.limit, offset: q.offset,
-      names: items.map(it => it.name), oneRow: !groups.length && !q.having,
+      topOrder, names: items.map(it => it.name), oneRow: !groups.length && !q.having,
     };
   }
   // A join's ON as [{ other, y }] when it is equalities of a column of `alias` (y) to a column
@@ -1558,6 +1580,7 @@ export class SqlTranslator {
 
     // WHERE: one filter of CALCULATETABLE per condition joined by AND, each on the columns of
     // one table or, if not, of the columns it names.
+    let whereFilters = ossie?.filters ?? [];
     if (q.where) {
       const conj = [];
       const split = e => (e.k === 'bin' && e.op === 'AND' ? (split(e.l), split(e.r)) : conj.push(e));
@@ -1586,7 +1609,8 @@ export class SqlTranslator {
         const all = c => D.call('ALL', D.col(c));
         return D.call('FILTER', cols.length === 1 ? all(cols[0]) : D.call('CROSSJOIN', ...cols.map(all)), dax);
       });
-      table = D.call('CALCULATETABLE', table, ...filters, ...(ossie?.filters ?? []));
+      whereFilters = [...filters, ...(ossie?.filters ?? [])];
+      table = D.call('CALCULATETABLE', table, ...whereFilters);
     } else if (ossie?.filters.length) table = D.call('CALCULATETABLE', table, ...ossie.filters);
 
     if (winMeasures.length) {
@@ -1615,29 +1639,35 @@ export class SqlTranslator {
       ? items.map((_, i) => ({ e: { k: 'num', v: String(i + 1), src: String(i + 1) }, ...q.orderAll }))
       : q.orderBy;
     const allAggs = [...aggs, ...winItems];
-    const order = orderBy.flatMap(o => {
-      const key = this.orderKey(o, { items, dims, aggs: allAggs, outRef });
+    const orderKeys = orderBy.map(o => ({ o, key: this.orderKey(o, { items, dims, aggs: allAggs, outRef, whereFilters }) }));
+    const order = orderKeys.flatMap(({ o, key }) => {
       // NULLS FIRST or LAST, where DAX sorts blanks the other way: by ISBLANK first.
       if (!o.nulls || o.nulls === (o.desc ? 'last' : 'first')) return [key];
       if (!ossie) throw sqlUnsupported(`NULLS ${o.nulls.toUpperCase()} with ${o.desc ? 'DESC' : 'ASC'} (blanks sort first ascending, last descending)`);
       return [{ e: D.call('ISBLANK', key.e), desc: o.nulls === 'first' }, key];
     });
+    // DAX TOPN / WINDOW DEFAULT ranks numeric BLANK as 0 (after negatives), so explicit ISBLANK
+    // ordering preserves SQL NULLS FIRST / NULLS LAST semantics even below negative values.
+    const topOrder = orderKeys.flatMap(({ o, key }) => [
+      { e: D.call('ISBLANK', key.e), desc: o.nulls ? o.nulls === 'first' : !o.desc },
+      key,
+    ]);
 
     // FETCH FIRST n ROWS WITH TIES: TOPN, which keeps the rows tied with the n-th on the ORDER BY.
     if (q.ties != null) {
       if (!order.length) throw sqlSemantic('FETCH … WITH TIES needs an ORDER BY');
-      table = D.call('TOPN', D.num(q.ties), table, ...order.flatMap(o => [o.e, D.word(o.desc ? 'DESC' : 'ASC')]));
+      table = D.call('TOPN', D.num(q.ties), table, ...topOrder.flatMap(o => [o.e, D.word(o.desc ? 'DESC' : 'ASC')]));
     }
 
     return {
       query: { defines: [], evaluates: [{ e: table, order, start: [] }] }, limit: q.limit, offset: q.offset,
-      names: items.map(it => it.name), oneRow: !grouped.length && !q.groupBy && !q.having,
+      topOrder, names: items.map(it => it.name), oneRow: !grouped.length && !q.groupBy && !q.having,
     };
   }
 
   // An ORDER BY key: a SELECT item (its name, its position, or the same expression), or an
   // aggregate on the result's rows.
-  orderKey({ e, desc }, { items, dims, aggs, outRef }) {
+  orderKey({ e, desc }, { items, dims, aggs, outRef, whereFilters = [] }) {
     let it = null;
     if (e.k === 'num' && /^\d+$/.test(e.v)) {
       it = items[Number(e.v) - 1];
@@ -1656,7 +1686,8 @@ export class SqlTranslator {
         }
         const outAliases = new Map(items.map(x => [lc(x.name), outRef(x)]));
         const outItems = new Map(aggs.map(a => [a.key, D.ref(a.name)]));
-        return { e: this.dax(e, { mode: 'having', groups: dims.map(x => x.col), aliases: outAliases, items: outItems }), desc };
+        const expr = this.dax(e, { mode: 'having', groups: dims.map(x => x.col), aliases: outAliases, items: outItems });
+        return { e: whereFilters.length ? D.call('CALCULATE', expr, ...whereFilters) : expr, desc };
       }
     } else throw sqlUnsupported(`ORDER BY ${e.src}: order by a column of the result`);
     return { e: outRef(it), desc };

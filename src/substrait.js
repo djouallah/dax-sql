@@ -385,8 +385,18 @@ export function toSubstrait(plan, options = {}) {
     switch (r.k) {
       case 'scan': {
         const schema = tableSchema(r.table);
-        const map = r.cols.map(c => { const i = schema.findIndex(s => s.name === (c.lineage.source ?? c.lineage.name)); if (i < 0) throw new Error(`substrait: ${r.table.name} has no stored column ${c.lineage.source}`); return i; });
-        return { read: { common: { ...emitOf(map), hint: { alias: r.table.name } }, baseSchema: { names: schema.map(s => s.name), struct: { types: schema.map(s => type(s.type)), nullability: REQ } }, namedTable: { names: [tableName(r.table)] } } };
+        const names = [], byName = new Map();
+        for (let i = 0; i < schema.length; i++) {
+          const n = schema[i].name;
+          names.push(n);
+          if (!byName.has(n)) byName.set(n, i);
+        }
+        const map = r.cols.map(c => {
+          const i = byName.get(c.lineage.source ?? c.lineage.name);
+          if (i === undefined) throw new Error(`substrait: ${r.table.name} has no stored column ${c.lineage.source}`);
+          return i;
+        });
+        return { read: { common: { ...emitOf(map), hint: { alias: r.table.name } }, baseSchema: { names, struct: { types: schema.map(s => type(s.type)), nullability: REQ } }, namedTable: { names: [tableName(r.table)] } } };
       }
       case 'values': {
         const schema = { names: r.cols.map(c => `c${c.id}`), struct: { types: r.cols.map(c => typeOf(c.t, c.nn)), nullability: REQ } };

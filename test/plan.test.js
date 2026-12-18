@@ -11,10 +11,35 @@ import assert from 'node:assert/strict';
 import { createCompiler } from '../src/index.js';
 import { tmslToModel } from '../formats/tmsl.js';
 import { checkPlan } from '../src/check.js';
+import { readSubstrait } from '../src/substrait-read.js';
 import { roundTrip, MODES } from '../conformance/tools/substrait-roundtrip.mjs';
 import { bim } from './fixtures/contoso.js';
 
 const c = createCompiler(tmslToModel(bim));
+
+test('Substrait fetch reads exact i64 values supplied by a host', () => {
+  const { plan, columns } = c.substrait('SELECT Color FROM model GROUP BY Color LIMIT 1 OFFSET 1');
+  const fetch = plan.relations.at(-1).root.input.project.input.fetch;
+  fetch.countExpr.literal.i64 = '9007199254740993';
+  fetch.offsetExpr.literal.i64 = '9007199254740995';
+  const { limit } = readSubstrait(plan, c.model, { columns, castOutput: true });
+  assert.deepEqual([String(limit.n), String(limit.offset)], ['9007199254740993', '9007199254740995']);
+});
+
+test('doubling scan width does not quadruple schema name lookups', () => {
+  function reads(n) {
+    const columns = Array.from({ length: n }, (_, i) => ({ name: `C${i}`, type: 'int' }));
+    const wide = createCompiler({ tables: [{ name: 'Wide', columns }] });
+    let count = 0;
+    wide.substrait('EVALUATE Wide', {
+      tableSchema: () => columns.map(c => ({ get name() { count++; return c.name; }, type: 'i64' })),
+    });
+    return count;
+  }
+  const small = reads(128), large = reads(256);
+  assert.ok(large <= 3 * small, `128 columns: ${small} reads; 256 columns: ${large} reads`);
+});
+
 const QUERIES = [
   'EVALUATE ROW("s", [Sales Amount])',
   'EVALUATE SUMMARIZECOLUMNS(Category[Category], Customer[City], "s", [Sales Amount], "o", [Orders])',

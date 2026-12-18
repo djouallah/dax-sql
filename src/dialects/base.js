@@ -69,8 +69,9 @@ export class Dialect {
   // a = b, a blank equal to a blank; t, where it is known, the DAX type both are of (a join's key).
   isNotDistinct(a, b) { return `${a} IS NOT DISTINCT FROM ${b}`; }
 
-  // A query's LIMIT and OFFSET, after its ORDER BY.
+  // A query's LIMIT and OFFSET, after its ORDER BY (and limitSql to apply them to a SELECT body).
   limit(n, offset) { return `${n != null ? ` LIMIT ${n}` : ''}${offset ? ` OFFSET ${offset}` : ''}`; }
+  limitSql(body, n, offset, ordered = false) { return body + this.limit(n, offset, ordered); }
 
   // body(...vals): SQL that names each of `vals` more than once. An engine that has no way to
   // name a value once (T-SQL) writes the ones that are more than a column or a constant once,

@@ -208,7 +208,7 @@ export class PlanSql {
     })
       .filter(({ x }) => !seen.has(x) && seen.add(x));
     if (order.length) sql += ` ORDER BY ${order.map(o => this.orderBy(o.v, o.desc)).join(', ')}`;
-    if (root.limit) sql += this.d.limit(root.limit.n, root.limit.offset, root.order.length > 0);
+    if (root.limit) sql = this.d.limitSql(sql, root.limit.n, root.limit.offset, root.order.length > 0);
     if (this.d.rewriteCtes && this.ctes.length && this.d.rewriteCtes(this.ctes, p => this.alias(p))) this.recursive = true;
     // The definitions, each evaluated once. The same as its CTEs and the SELECT that reads them
     // (parts), for an engine that cannot nest a WITH (compileStatement lifts them).

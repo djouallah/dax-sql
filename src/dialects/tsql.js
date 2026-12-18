@@ -238,10 +238,15 @@ export class TSqlDialect extends Dialect {
     return { int: 'BIGINT', double: 'FLOAT', decimal: 'DECIMAL(19,4)', string: 'VARCHAR(MAX)', bool: 'BIT', datetime: 'DATETIME2(6)', date: 'DATE' }[t];
   }
   div(a, b) { return `(${fl(a)} / NULLIF(${b}, 0))`; }
-  // OFFSET needs an ORDER BY: none, when the query has none.
+  // OFFSET needs an ORDER BY: none, when the query has none. FETCH NEXT 0 is invalid in T-SQL,
+  // so limitSql uses SELECT TOP (0) to return an empty result preserving the column schema.
   limit(n, offset, ordered = false) {
     if (n == null && !offset) return '';
     return `${ordered ? '' : ' ORDER BY (SELECT NULL)'} OFFSET ${offset ?? 0} ROWS${n != null ? ` FETCH NEXT ${n} ROWS ONLY` : ''}`;
+  }
+  limitSql(body, n, offset, ordered = false) {
+    if (n === 0 || n === 0n) return body.replace(/^SELECT(\s+DISTINCT)?\b/i, 'SELECT$1 TOP (0)');
+    return body + this.limit(n, offset, ordered);
   }
 
   // A value more than a column or a constant, written once in a row the body reads, as the

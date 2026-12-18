@@ -280,20 +280,22 @@ export function createCompiler(input, options = {}) {
       };
       probed = applyProbes(trimmed, { compileProbe, probes: opts.probes, ...(opts.maxKeys != null ? { maxKeys: opts.maxKeys } : {}) });
     }
-    const plan = finalize(probed ? probed.plan : trimmed, p.columns, options.castOutput);
+    const rawPlan = probed ? probed.plan : trimmed;
+    if (opts.limit) rawPlan.limit = opts.limit;
+    const plan = finalize(rawPlan, p.columns, options.castOutput);
     const ps = new PlanSql(model, dialect, o);
     const sql = ps.query({ ...p, plan });
     // Its size (the smaller of a calculation group's two forms is kept): the plan's, after the passes.
-    return { sql, ctes: ps.parts.ctes, body: ps.parts.body, aliases: ps.n, ordered: p.ordered, columns: p.columns, size, ...(probed ? { probes: probed.probes } : {}) };
+    return { sql, ctes: ps.parts.ctes, body: ps.parts.body, aliases: ps.n, ordered: p.ordered, limited: !!opts.limit, columns: p.columns, size, ...(probed ? { probes: probed.probes } : {}) };
   });
   // `dax`: the query's text, or its tree (keyed by `key`, the text it was built from).
-  // `extra`: options of this compilation only (aliasStart, probes, maxKeys).
+  // `extra`: options of this compilation only (aliasStart, probes, maxKeys, limit).
   function compileAll(dax, key = dax, extra = null) {
     query(dax);
     if (rolesError) throw semantic(rolesError);
     const opts = extra ? { ...options, ...extra } : options;
     const useCache = !extra?.probes;
-    if (useCache && extra) key = `${key}\u0000${JSON.stringify(extra)}`;
+    if (useCache && extra) key = `${key}\u0000${JSON.stringify(extra, (_, v) => (typeof v === 'bigint' ? `${v}n` : v))}`;
     if (useCache) {
       const hit = cache.get(key);
       if (hit) return hit;
@@ -320,10 +322,9 @@ export function createCompiler(input, options = {}) {
   const sqlTranslator = new SqlTranslator(model);
   function translateSql(text, extra = null) {
     const t = sqlTranslator.translate(text);
-    const [out] = compileAll(t.query, `SQL ${text}`, extra);
-    if (t.limit == null && t.offset == null) return { ...t, out };
-    const limit = dialect.limit(t.limit, t.offset, out.ordered);
-    return { ...t, out: { ...out, sql: out.sql + limit, body: out.body + limit, limited: true } };
+    const limit = t.limit != null || t.offset != null ? { n: t.limit, offset: t.offset } : null;
+    const [out] = compileAll(t.query, `SQL ${text}`, limit ? { ...(extra ?? {}), limit } : extra);
+    return { ...t, out };
   }
   const compileSql = (text, extra = null) => translateSql(text, extra).out;
   // Any SQL with SELECTs over the model in it: each one's SQL in its place, the rest as written.

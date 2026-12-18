@@ -113,8 +113,7 @@ export class SparkSqlDialect extends Dialect {
     return `(${a} IS NOT DISTINCT FROM ${b})`;
   }
   limit(n, offset) {
-    if (n != null) return ` LIMIT ${n}${offset ? ` OFFSET ${offset}` : ''}`;
-    return offset ? ` LIMIT 2147483647 OFFSET ${offset}` : '';
+    return `${n != null ? ` LIMIT ${n}` : ''}${offset ? ` OFFSET ${offset}` : ''}`;
   }
   rowNumber() { return 'ROW_NUMBER() OVER (ORDER BY 1)'; }
   windowOrder(terms) { return terms.length ? `ORDER BY ${terms.join(', ')}` : 'ORDER BY 1'; }

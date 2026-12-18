@@ -19,7 +19,7 @@ import { DuckDBInstance } from '@duckdb/node-api';
 import { createCompiler } from '../../src/index.js';
 import { tmslToModel, directLakeTables, unplacedTables, storageMode } from '../tmsl.js';
 import { tmslToOssie, ossieToTmsl, ossieToModel, ossieSources, tmslType, OSSIE, fabricRefusals } from '../ossie.js';
-import { compileWide } from '../ossie-wide.js';
+import { compileWide, wideToSql } from '../ossie-wide.js';
 import { metricDax, fieldDax, dialectSourceOf, sourceColumnOf } from '../ossie-sql.js';
 import { readModel, formatOf, modelFiles } from '../model.js';
 import { stringify } from 'yaml';
@@ -1678,6 +1678,224 @@ test('OSSIE_SQL_2026 complete function coverage: stats/percentiles/approx/distin
       100, 100, 100, 100, 100,
       1, 100, 100, 1, 1,
     ]);
+  } finally {
+    con.closeSync();
+    db.closeSync();
+  }
+});
+
+test('Ossie main (#1010, #1072, #1082, #1083): IS DISTINCT FROM filters, WITHIN GROUP Layer 3 lowering, reserved JSON names, empty quoted identifiers', async () => {
+  // #1083: empty quoted identifiers ("") are rejected in OSSIE_SQL_2026.
+  assert.throws(() => fieldDax('""', 't', [{ name: 'a', source: 'a' }]), /unexpected/);
+  assert.equal(sourceColumnOf('""'), null);
+
+  // #1082: JSON result binding quotes SQL reserved identifiers (e.g., metric named "order").
+  const oddDoc = {
+    version: '0.3.0.dev0',
+    name: 'odd_model',
+    datasets: [{ name: 'orders', source: 'orders', fields: [{ name: 'amount', expression: { sql: 'amount' }, datatype: 'Decimal' }] }],
+    metrics: [{ name: 'order', expression: { sql: 'SUM(orders.amount)' }, datatype: 'Decimal' }],
+  };
+  assert.deepEqual(wideToSql(oddDoc, { metrics: ['order'] }, { binding: 'json' }).columns, [
+    { name: '"order"', expression: '"order"', sql_name: 'order' },
+  ]);
+
+  // #1072: WITHIN GROUP (ORDER BY ...) and FILTER (WHERE ...) stay attached to their aggregate in Layer 3 lowering.
+  const wgDoc = {
+    version: '0.3.0.dev0',
+    name: 'shop_wg',
+    datasets: [
+      { name: 'orders', source: 'orders', fields: [
+        { name: 'amount', expression: { sql: 'amount' }, datatype: 'Decimal' },
+        { name: 'cid', expression: { sql: 'cid' }, datatype: 'Integer' },
+      ] },
+      { name: 'customers', source: 'customers', fields: [
+        { name: 'cid', expression: { sql: 'cid' }, datatype: 'Integer' },
+        { name: 'region', expression: { sql: 'region' }, datatype: 'String' },
+      ] },
+    ],
+    relationships: [{ name: 'r', from: 'orders', to: 'customers', from_columns: ['cid'], to_columns: ['cid'] }],
+    metrics: [
+      { name: 'p50', expression: { sql: 'PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY orders.amount)' } },
+      { name: 'p50f', expression: { sql: 'PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY orders.amount) FILTER (WHERE orders.amount > 50)' } },
+      { name: 'bad_filter', expression: { sql: "PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY orders.amount) FILTER (WHERE customers.region = 'EAST')" } },
+    ],
+  };
+  assert.match(compileWide(wgDoc, { dimensions: ['customers.region'], metrics: ['p50', 'p50f'] }).sql, /SELECT/i);
+  assert.throws(() => wideToSql(wgDoc, { dimensions: ['customers.region'], metrics: ['bad_filter'] }), e => e.wide === 'E_AMBIGUOUS_MEASURE_GRAIN');
+
+  // #1010 (a33): IS DISTINCT FROM in a wide-table filter keeps unmatched/NULL rows.
+  const db = await DuckDBInstance.create(':memory:');
+  const con = await db.connect();
+  try {
+    await con.run(`
+      CREATE TABLE customers (cid INT, region VARCHAR);
+      INSERT INTO customers VALUES (1, 'EAST'), (2, 'WEST'), (3, NULL);
+      CREATE TABLE orders (oid INT, cid INT, amount INT);
+      INSERT INTO orders VALUES (1, 1, 100), (2, 2, 200), (3, 3, 40), (4, 99, 25);
+    `);
+    const qDoc = {
+      version: '0.3.0.dev0',
+      name: 'dist_model',
+      datasets: [
+        { name: 'orders', source: 'orders', fields: [
+          { name: 'oid', expression: { sql: 'oid' }, datatype: 'Integer' },
+          { name: 'cid', expression: { sql: 'cid' }, datatype: 'Integer' },
+          { name: 'amount', expression: { sql: 'amount' }, datatype: 'Integer' },
+        ], metrics: [{ name: 'total', expression: { sql: 'SUM(amount)' }, datatype: 'Integer' }] },
+        { name: 'customers', source: 'customers', primary_key: ['cid'], fields: [
+          { name: 'cid', expression: { sql: 'cid' }, datatype: 'Integer' },
+          { name: 'region', expression: { sql: 'region' }, datatype: 'String' },
+        ] },
+      ],
+      relationships: [{ name: 'r', from: 'orders', to: 'customers', from_columns: ['cid'], to_columns: ['cid'] }],
+    };
+    const { sql } = compileWide(qDoc, { metrics: ['orders.total'], filters: ["customers.region IS DISTINCT FROM 'WEST'"] });
+    const rows = (await con.runAndReadAll(sql)).getRowsJS();
+    assert.equal(Number(rows[0][0]), 165);
+  } finally {
+    con.closeSync();
+    db.closeSync();
+  }
+});
+
+test('Ossie windowed SQL metrics (cumulative_sales, brand_rank_in_store, monthly_sales_change, OVER (), PARTITION BY) compile, execute across all plans, round-trip, and validate GROUP BY', async () => {
+  const doc = {
+    version: '0.3.0.dev0',
+    name: 'tpcds_win',
+    datasets: [
+      { name: 'store_sales', source: 'store_sales', primary_key: ['ss_item_sk', 'ss_ticket_number'], fields: [
+        { name: 'ss_item_sk', expression: { sql: 'ss_item_sk' }, datatype: 'Integer' },
+        { name: 'ss_ticket_number', expression: { sql: 'ss_ticket_number' }, datatype: 'Integer' },
+        { name: 'ss_sold_date_sk', expression: { sql: 'ss_sold_date_sk' }, datatype: 'Integer' },
+        { name: 'ss_store_sk', expression: { sql: 'ss_store_sk' }, datatype: 'Integer' },
+        { name: 'ss_quantity', expression: { sql: 'ss_quantity' }, datatype: 'Integer' },
+        { name: 'ss_ext_sales_price', expression: { sql: 'ss_ext_sales_price' }, datatype: 'Decimal' },
+      ], metrics: [
+        { name: 'total_qty', expression: { sql: 'SUM(ss_quantity)' }, datatype: 'Integer' },
+      ] },
+      { name: 'date_dim', source: 'date_dim', primary_key: ['d_date_sk'], fields: [
+        { name: 'd_date_sk', expression: { sql: 'd_date_sk' }, datatype: 'Integer' },
+        { name: 'd_date', expression: { sql: 'd_date' }, datatype: 'Date' },
+        { name: 'd_year', expression: { sql: 'd_year' }, datatype: 'Integer' },
+        { name: 'd_moy', expression: { sql: 'd_moy' }, datatype: 'Integer' },
+      ] },
+      { name: 'item', source: 'item', primary_key: ['i_item_sk'], fields: [
+        { name: 'i_item_sk', expression: { sql: 'i_item_sk' }, datatype: 'Integer' },
+        { name: 'i_brand', expression: { sql: 'i_brand' }, datatype: 'String' },
+      ] },
+      { name: 'store', source: 'store', primary_key: ['s_store_sk'], fields: [
+        { name: 's_store_sk', expression: { sql: 's_store_sk' }, datatype: 'Integer' },
+      ] },
+    ],
+    relationships: [
+      { name: 'r_d', from: 'store_sales', to: 'date_dim', from_columns: ['ss_sold_date_sk'], to_columns: ['d_date_sk'] },
+      { name: 'r_i', from: 'store_sales', to: 'item', from_columns: ['ss_item_sk'], to_columns: ['i_item_sk'] },
+      { name: 'r_s', from: 'store_sales', to: 'store', from_columns: ['ss_store_sk'], to_columns: ['s_store_sk'] },
+    ],
+    metrics: [
+      { name: 'total_sales', expression: { sql: 'SUM(store_sales.ss_ext_sales_price)' }, datatype: 'Decimal' },
+      { name: 'cumulative_sales', expression: { sql: 'SUM(SUM(store_sales.ss_ext_sales_price)) OVER (ORDER BY date_dim.d_date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)' }, datatype: 'Decimal' },
+      { name: 'brand_rank_in_store', expression: { sql: 'RANK() OVER (PARTITION BY store.s_store_sk ORDER BY SUM(store_sales.ss_ext_sales_price) DESC)' }, datatype: 'Integer' },
+      { name: 'monthly_sales_change', expression: { sql: 'SUM(store_sales.ss_ext_sales_price) - LAG(SUM(store_sales.ss_ext_sales_price), 1) OVER (ORDER BY date_dim.d_year, date_dim.d_moy)' }, datatype: 'Decimal' },
+      { name: 'share_of_total', expression: { sql: 'SUM(store_sales.ss_ext_sales_price) / SUM(SUM(store_sales.ss_ext_sales_price)) OVER ()' }, datatype: 'Float' },
+      { name: 'share_of_store', expression: { sql: 'SUM(store_sales.ss_ext_sales_price) / SUM(SUM(store_sales.ss_ext_sales_price)) OVER (PARTITION BY store.s_store_sk)' }, datatype: 'Float' },
+      { name: 'cum_qty', expression: { sql: 'SUM(AGG(store_sales.total_qty)) OVER (ORDER BY date_dim.d_date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)' }, datatype: 'Integer' },
+    ],
+  };
+
+  const skipped = [];
+  const bim = ossieToTmsl(doc, { onSkip: s => skipped.push(s) });
+  assert.deepEqual(skipped, []);
+
+  // Round-trip preserves original Ossie SQL expressions losslessly.
+  const back = tmslToOssie(bim, doc.name);
+  assert.deepEqual(
+    back.metrics.map(m => [m.name, m.expression]),
+    doc.metrics.map(m => [m.name, m.expression]),
+  );
+
+  // Layer 3 wide-table compliance still rejects windowed model-scoped metrics.
+  assert.throws(() => wideToSql(doc, { dimensions: ['date_dim.d_date'], metrics: ['cumulative_sales'] }), e => e.wide === 'E_DEFERRED_WINDOWED_METRIC');
+
+  const model = tmslToModel(bim);
+  const compiler = createCompiler(model, { dialect: 'duckdb' });
+
+  // describe() reports accurate types without failing.
+  const types = Object.fromEntries(compiler.describe().measures.map(m => [m.name, m.type]));
+  assert.equal(types.cumulative_sales, 'decimal');
+  assert.equal(types.brand_rank_in_store, 'int');
+  assert.equal(types.monthly_sales_change, 'decimal');
+  assert.equal(types.share_of_total, 'double');
+
+  const db = await DuckDBInstance.create(':memory:');
+  const con = await db.connect();
+  try {
+    await con.run(`
+      CREATE TABLE date_dim (d_date_sk INT, d_date DATE, d_year INT, d_moy INT);
+      INSERT INTO date_dim VALUES (1, DATE '2024-01-10', 2024, 1), (2, DATE '2024-02-10', 2024, 2), (3, DATE '2024-03-10', 2024, 3);
+      CREATE TABLE item (i_item_sk INT, i_brand VARCHAR);
+      INSERT INTO item VALUES (1, 'Alpha'), (2, 'Beta'), (3, 'Gamma');
+      CREATE TABLE store (s_store_sk INT);
+      INSERT INTO store VALUES (10), (20);
+      CREATE TABLE store_sales (ss_item_sk INT, ss_ticket_number INT, ss_sold_date_sk INT, ss_store_sk INT, ss_quantity INT, ss_ext_sales_price DECIMAL(10,2));
+      INSERT INTO store_sales VALUES
+        (1, 100, 1, 10, 2, 100.00), (2, 101, 1, 10, 3, 250.00), (3, 102, 1, 10, 4, 250.00),
+        (1, 103, 2, 10, 1, 50.00),  (2, 104, 2, 20, 5, 400.00),
+        (1, 105, 3, 20, 2, 120.00), (3, 106, 3, 20, 3, 80.00);
+    `);
+
+    const norm = rs => rs.map(r => r.map(v => {
+      if (v == null) return null;
+      if (typeof v === 'bigint') return Number(v);
+      if (typeof v === 'object' && 'days' in v) return new Date(v.days * 86400000).toISOString().slice(0, 10);
+      if (typeof v === 'object' && 'value' in v && 'scale' in v) return Number(v.value) / 10 ** v.scale;
+      return typeof v === 'number' ? Math.round(v * 1e9) / 1e9 : v;
+    }));
+
+    const cases = [
+      ['cumulative_sales',
+        'SELECT date_dim.d_date, AGG(cumulative_sales) AS cum FROM tpcds_win GROUP BY date_dim.d_date ORDER BY date_dim.d_date',
+        'SELECT d.d_date, SUM(SUM(s.ss_ext_sales_price)) OVER (ORDER BY d.d_date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) FROM store_sales s JOIN date_dim d ON s.ss_sold_date_sk = d.d_date_sk GROUP BY d.d_date ORDER BY d.d_date'],
+      ['brand_rank_in_store (store + brand)',
+        'SELECT store.s_store_sk, item.i_brand, AGG(total_sales) AS sales, AGG(brand_rank_in_store) AS rk FROM tpcds_win GROUP BY ALL ORDER BY store.s_store_sk, item.i_brand',
+        'SELECT st.s_store_sk, i.i_brand, SUM(s.ss_ext_sales_price), RANK() OVER (PARTITION BY st.s_store_sk ORDER BY SUM(s.ss_ext_sales_price) DESC NULLS FIRST) FROM store_sales s JOIN store st ON s.ss_store_sk = st.s_store_sk JOIN item i ON s.ss_item_sk = i.i_item_sk GROUP BY st.s_store_sk, i.i_brand ORDER BY st.s_store_sk, i.i_brand'],
+      ['brand_rank_in_store (store only)',
+        'SELECT store.s_store_sk, AGG(brand_rank_in_store) AS rk FROM tpcds_win GROUP BY ALL ORDER BY store.s_store_sk',
+        'SELECT st.s_store_sk, RANK() OVER (PARTITION BY st.s_store_sk ORDER BY SUM(s.ss_ext_sales_price) DESC NULLS FIRST) FROM store_sales s JOIN store st ON s.ss_store_sk = st.s_store_sk GROUP BY st.s_store_sk ORDER BY st.s_store_sk'],
+      ['monthly_sales_change (SQL NULL propagation)',
+        'SELECT date_dim.d_year, date_dim.d_moy, AGG(monthly_sales_change) AS chg FROM tpcds_win GROUP BY ALL ORDER BY date_dim.d_year, date_dim.d_moy',
+        'SELECT d.d_year, d.d_moy, SUM(s.ss_ext_sales_price) - LAG(SUM(s.ss_ext_sales_price), 1) OVER (ORDER BY d.d_year ASC NULLS LAST, d.d_moy ASC NULLS LAST) FROM store_sales s JOIN date_dim d ON s.ss_sold_date_sk = d.d_date_sk GROUP BY d.d_year, d.d_moy ORDER BY d.d_year, d.d_moy'],
+      ['share_of_total OVER () + share_of_store PARTITION BY',
+        'SELECT store.s_store_sk, item.i_brand, AGG(share_of_total) AS stot, AGG(share_of_store) AS sstore FROM tpcds_win GROUP BY ALL ORDER BY store.s_store_sk, item.i_brand',
+        'SELECT st.s_store_sk, i.i_brand, CAST(SUM(s.ss_ext_sales_price) AS DOUBLE) / SUM(SUM(s.ss_ext_sales_price)) OVER (), CAST(SUM(s.ss_ext_sales_price) AS DOUBLE) / SUM(SUM(s.ss_ext_sales_price)) OVER (PARTITION BY st.s_store_sk) FROM store_sales s JOIN store st ON s.ss_store_sk = st.s_store_sk JOIN item i ON s.ss_item_sk = i.i_item_sk GROUP BY st.s_store_sk, i.i_brand ORDER BY st.s_store_sk, i.i_brand'],
+      ['cum_qty (AGG(ds.metric)) + WHERE + HAVING + scalar wrapper',
+        'SELECT date_dim.d_date, ROUND(AGG(cum_qty) * 1.5, 2) AS q15 FROM tpcds_win WHERE date_dim.d_moy >= 2 GROUP BY ALL HAVING AGG(total_sales) > 100 ORDER BY date_dim.d_date',
+        'SELECT d.d_date, ROUND(SUM(SUM(s.ss_quantity)) OVER (ORDER BY d.d_date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) * 1.5, 2) FROM store_sales s JOIN date_dim d ON s.ss_sold_date_sk = d.d_date_sk WHERE d.d_moy >= 2 GROUP BY d.d_date HAVING SUM(s.ss_ext_sales_price) > 100 ORDER BY d.d_date'],
+    ];
+
+    for (const [label, q, refSql] of cases) {
+      const want = norm((await con.runAndReadAll(refSql)).getRowsJS());
+      for (const planOpt of [{ correlated: true }, { unnest: true }, {}]) {
+        const { sql } = compiler.planSql(compiler.sqlToDax(q).dax, planOpt);
+        const got = norm((await con.runAndReadAll(sql)).getRowsJS());
+        assert.deepEqual(got, want, label);
+      }
+    }
+
+    // All 4 built-in dialects compile every windowed metric query cleanly.
+    for (const dialect of ['duckdb', 'tsql', 'polars', 'sparksql']) {
+      const dc = createCompiler(model, { dialect });
+      for (const [, q] of cases) assert.match(dc.compile(q).sql, /SELECT/i, dialect);
+    }
+
+    // Validation & error messages.
+    assert.throws(() => compiler.compile('SELECT AGG(cumulative_sales) FROM tpcds_win'), /requires date_dim\.d_date in GROUP BY/);
+    assert.throws(() => compiler.compile('SELECT item.i_brand, AGG(brand_rank_in_store) FROM tpcds_win GROUP BY ALL'), /requires store\.s_store_sk in GROUP BY/);
+    assert.throws(() => compiler.compile('SELECT date_dim.d_date, AGG(cumulative_sales) AS c FROM tpcds_win GROUP BY ALL HAVING c > 100'), /cannot be used in HAVING/);
+    assert.throws(() => compiler.compile('SELECT date_dim.d_date, AGG(cumulative_sales) FROM tpcds_win GROUP BY ROLLUP(date_dim.d_date)'), /ROLLUP/);
+    assert.throws(() => compiler.compile('SELECT date_dim.d_date, AGG(total_sales) FROM tpcds_win GROUP BY ALL ORDER BY AGG(cumulative_sales)'), /select windowed metric cumulative_sales/);
+    assert.throws(() => compiler.compile('EVALUATE ROW("x", [cumulative_sales])'), /requires a SQL GROUP BY query/);
   } finally {
     con.closeSync();
     db.closeSync();

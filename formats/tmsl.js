@@ -9,16 +9,18 @@ const TYPES = { string: 'string', int64: 'int', double: 'double', decimal: 'deci
 
 const text = e => (Array.isArray(e) ? e.join('\n') : e ?? '');
 const expr = e => (e == null ? null : text(e.expression ?? e));
-// The SQL of the Apache Ossie metric a measure was read from (formats/ossie.js keeps it in an
-// `Ossie` annotation), while its DAX is still the one it was read as: a query over the model's
-// datasets follows its rules (a COUNT is 0 over no rows, NULLIF(COUNT(..), 0) is not).
-function ossieSql(m) {
+// The SQL and optional post-aggregation window spec of the Apache Ossie metric a measure was read
+// from (formats/ossie.js keeps them in an `Ossie` annotation), while its DAX is still the one it
+// was read as: a query over the model's datasets follows its rules (a COUNT is 0 over no rows,
+// NULLIF(COUNT(..), 0) is not; windowed metrics lower over the query's GROUP BY relation).
+function ossieMeta(m) {
   const a = (m.annotations ?? []).find(x => x.name === 'Ossie');
   let was;
-  try { was = a ? JSON.parse(a.value) : null; } catch { return null; }
+  try { was = a ? JSON.parse(a.value) : null; } catch { return { sql: null, window: null }; }
   const e = was?.expression;
-  if (!e || was.dax !== text(m.expression)) return null;
-  return e.sql ?? (e.nonportable_dialects ?? e.dialects)?.find(d => d.dialect !== 'DAX')?.expression ?? null;
+  if (!e || was.dax !== text(m.expression)) return { sql: null, window: null };
+  const sql = e.sql ?? (e.nonportable_dialects ?? e.dialects)?.find(d => d.dialect !== 'DAX')?.expression ?? null;
+  return { sql, window: was.window ?? null };
 }
 
 // What a model's user sees of an object (describe() lists it): its description, display folder,
@@ -60,10 +62,10 @@ function table(t) {
     ...(c.formatString ? { formatString: c.formatString } : {}),
   }));
   out.measures = (t.measures ?? []).map(m => {
-    const sql = ossieSql(m);
+    const { sql, window } = ossieMeta(m);
     const dyn = expr(m.formatStringDefinition), detail = expr(m.detailRowsDefinition);
     return { name: m.name, dax: text(m.expression), formatString: m.formatString ?? null, ...(dyn != null ? { formatExpression: dyn } : {}),
-      ...(detail != null ? { detailRows: detail } : {}), ...(sql != null ? { sql } : {}), ...shown(m) };
+      ...(detail != null ? { detailRows: detail } : {}), ...(sql != null ? { sql } : {}), ...(window != null ? { window } : {}), ...shown(m) };
   });
   // User hierarchies (INFO.HIERARCHIES, INFO.LEVELS): their levels in order, each of a column.
   if (t.hierarchies?.length) out.hierarchies = t.hierarchies.map(h => ({ name: h.name, ...(h.isHidden ? { hidden: true } : {}),

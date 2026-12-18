@@ -280,6 +280,7 @@ export class Compiler {
     return x.decl ? { ...x, dax: x.decl } : x;
   }
   measureBody(m, env) {
+    if (m.window) throw semantic(`windowed metric '${m.name}' requires a SQL GROUP BY query`);
     m.ast ??= parse(m.text, `measure [${m.name}]`);
     return this.scalar(m.ast, { ...env, cg: null, vars: m.query ? (env.queryVarsTop ?? new Map()) : new Map(), stack: [...env.stack, m], modelExpr: !m.query });
   }

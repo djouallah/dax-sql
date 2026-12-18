@@ -150,6 +150,7 @@ export class Model {
   // `shown`: what a model's user sees of it (hidden, description, displayFolder).
   addMeasure(table, name, expression, formatString = null, sql = null, shown = {}) {
     this.measures.set(lc(name), { name, table, text: expression, ast: null, formatString: formatString ?? null, sql: sql ?? null,
+      window: shown.window ?? null,
       hidden: !!shown.hidden, description: shown.description ?? null, displayFolder: shown.displayFolder ?? null,
       formatExpression: shown.formatExpression ?? null, detailRows: shown.detailRows ?? null });
   }

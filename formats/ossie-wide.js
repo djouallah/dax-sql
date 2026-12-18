@@ -236,9 +236,18 @@ export function wideToSql(doc, query, { binding = 'sql' } = {}) {
   for (const e of modelMetrics) {
     for (const x of analyzed.get(e).aggs) {
       const sets = [];
-      walk(x.args, y => { if (y.k === 'name' && y.parts.length === 2 && !sets.includes(lc(y.parts[0]))) sets.push(lc(y.parts[0])); });
+      const addSet = y => { if (y.k === 'name' && y.parts.length === 2 && !sets.includes(lc(y.parts[0]))) sets.push(lc(y.parts[0])); };
+      walk(x.args, addSet);
+      if (x.withinGroup) walk(x.withinGroup, addSet);
       if (sets.length !== 1) {
         fail('E_AMBIGUOUS_MEASURE_GRAIN', `in metric ${e.ref}, the arguments of ${x.src} read ${sets.length ? `datasets ${sets.map(d => model.datasets.get(d)?.name ?? d).join(', ')}` : 'no dataset'}`);
+      }
+      if (x.filter) {
+        const fsets = [];
+        walk(x.filter, y => { if (y.k === 'name' && y.parts.length === 2 && !fsets.includes(lc(y.parts[0]))) fsets.push(lc(y.parts[0])); });
+        if (fsets.some(s => s !== sets[0])) {
+          fail('E_AMBIGUOUS_MEASURE_GRAIN', `in metric ${e.ref}, FILTER of ${x.src} reads datasets ${fsets.map(d => model.datasets.get(d)?.name ?? d).join(', ')} instead of ${model.datasets.get(sets[0])?.name ?? sets[0]}`);
+        }
       }
       x.home = sets[0];
     }
@@ -302,9 +311,10 @@ export function wideToSql(doc, query, { binding = 'sql' } = {}) {
     if (k > 1) fail('E_AMBIGUOUS_PATH', `${k} paths lead from ${dsName(b.home)} to ${dsName(t)}`);
   }
 
-  // Section 3.8.2 JSON result binding: column names use alias or model-spelled reference, and
-  // collisions raise E_NAME_COLLISION AFTER all Section 8 errors have been checked (apache/ossie#778).
-  const spell = n => (/^[A-Za-z_][A-Za-z0-9_]*$/.test(n) ? n : `"${String(n).replace(/"/g, '""')}"`);
+  // Section 3.8.2 JSON result binding: column names use alias or model-spelled reference
+  // (quoting irregular and SQL reserved names, apache/ossie#1082), and collisions raise
+  // E_NAME_COLLISION AFTER all Section 8 errors have been checked (apache/ossie#778).
+  const spell = n => sqlName(n);
   const refSpell = e => (e.r.ds != null ? `${spell(dsName(e.r.ds))}.${spell(e.r.name)}` : spell(e.r.name));
   const columns = [...dims, ...mets].map(e => {
     const expression = refSpell(e);

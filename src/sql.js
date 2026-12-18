@@ -25,6 +25,7 @@
 // back in its place ($n for the n-th ?, so that it can be written more than once), of the type
 // of what it is compared with (x = ?, x IN (?, ?), x BETWEEN ? AND ?), or CAST(? AS type)'s.
 import { DaxError } from './errors.js';
+import { parseExpression } from './parser.js';
 
 const lc = s => String(s).toLowerCase();
 const sqlSyntax = (msg, pos, src) => new DaxError(`SQL syntax: ${msg}`, { code: 'SYNTAX', pos, src });
@@ -303,6 +304,10 @@ class Parser {
     }
     if (this.eatKw('IS')) {
       const not = this.eatKw('NOT');
+      if (this.eatKw('DISTINCT')) {
+        this.needKw('FROM');
+        return this.node({ k: 'isdistinct', l, r: this.add(), not }, at);
+      }
       this.needKw('NULL');
       return this.node({ k: 'isnull', e: l, not }, at);
     }
@@ -437,8 +442,29 @@ class Parser {
         if (this.isOp('*')) { this.i++; star = true; }
         else if (!this.isOp(')')) do args.push(this.expr()); while (this.eat(','));
         this.need(')');
+        let withinGroup = null, filter = null;
+        if (this.isKw('WITHIN') && this.isKw('GROUP', this.toks[this.i + 1]) && this.isOp('(', this.toks[this.i + 2])) {
+          this.i += 3;
+          this.needKw('ORDER');
+          this.needKw('BY');
+          withinGroup = [];
+          do {
+            const e = this.expr();
+            const desc = this.eatKw('DESC') ? true : (this.eatKw('ASC'), false);
+            let nulls = null;
+            if (this.eatKw('NULLS')) nulls = this.eatKw('FIRST') ? 'first' : (this.needKw('LAST'), 'last');
+            withinGroup.push({ e, desc, nulls });
+          } while (this.eat(','));
+          this.need(')');
+        }
+        if (this.isKw('FILTER') && this.isOp('(', this.toks[this.i + 1])) {
+          this.i += 2;
+          this.needKw('WHERE');
+          filter = this.expr();
+          this.need(')');
+        }
         if (this.isKw('OVER')) throw sqlUnsupported('a window function');
-        return this.node({ k: 'call', fn: up, args, distinct, star }, at);
+        return this.node({ k: 'call', fn: up, args, distinct, star, ...(withinGroup ? { withinGroup } : {}), ...(filter ? { filter } : {}) }, at);
       }
       if (KEYWORDS.has(up)) { this.i--; throw this.err(`unexpected ${t.v}`); }
       return this.dotted(t.v, at);
@@ -528,12 +554,12 @@ export const printDaxQuery = q => (q.defines?.length ? `DEFINE\n${q.defines.map(
 
 function kids(e) {
   switch (e.k) {
-    case 'bin': return [e.l, e.r];
+    case 'bin': case 'isdistinct': return [e.l, e.r];
     case 'not': case 'neg': case 'isnull': case 'cast': case 'insub': return [e.e];
     case 'in': return [e.e, ...e.list];
     case 'between': return [e.e, e.lo, e.hi];
     case 'like': return [e.e, e.pat];
-    case 'call': return e.args;
+    case 'call': return [...e.args, ...(e.withinGroup ? e.withinGroup.map(o => o.e) : []), ...(e.filter ? [e.filter] : [])];
     case 'row': return e.items;
     case 'case': return [e.base, ...e.whens.flat(), e.else].filter(Boolean);
     default: return [];
@@ -551,12 +577,12 @@ function mapExpr(e, f) {
   if (hit) return hit;
   const m = x => mapExpr(x, f);
   switch (e.k) {
-    case 'bin': return { ...e, l: m(e.l), r: m(e.r) };
+    case 'bin': case 'isdistinct': return { ...e, l: m(e.l), r: m(e.r) };
     case 'not': case 'neg': case 'isnull': case 'cast': case 'insub': return { ...e, e: m(e.e) };
     case 'in': return { ...e, e: m(e.e), list: e.list.map(m) };
     case 'between': return { ...e, e: m(e.e), lo: m(e.lo), hi: m(e.hi) };
     case 'like': return { ...e, e: m(e.e), pat: m(e.pat) };
-    case 'call': return { ...e, args: e.args.map(m) };
+    case 'call': return { ...e, args: e.args.map(m), ...(e.withinGroup ? { withinGroup: e.withinGroup.map(o => ({ ...o, e: m(o.e) })) } : {}), ...(e.filter ? { filter: m(e.filter) } : {}) };
     case 'row': return { ...e, items: e.items.map(m) };
     case 'case': return { ...e, base: m(e.base), whens: e.whens.map(([w, t]) => [m(w), m(t)]), else: m(e.else) };
     default: return e;
@@ -592,6 +618,25 @@ const isCount = m => (m.sql != null ? /^\s*(?:COUNT|APPROX_COUNT_DISTINCT)\s*\(/
 // SWITCH or ISBLANK in it.
 const fills = x => !!x && typeof x === 'object' && ((x.k === 'call' && ['COALESCE', 'IF', 'SWITCH', 'ISBLANK'].includes(x.fn))
   || Object.values(x).some(v => (Array.isArray(v) ? v.some(fills) : fills(v))));
+
+// Rebinds a windowed Ossie metric's DAX AST to the query's base table variable (`baseVar`) and
+// its deduplicated inner aggregate slot names (`slotMap`: '__a1' -> '__wa1').
+function rewriteWindowAst(n, baseVar, slotMap) {
+  if (!n || typeof n !== 'object') return n;
+  if (n.k === 'name' && n.name === '__base') return { ...n, name: baseVar };
+  if (n.k === 'col' && n.table == null && slotMap.has(n.name)) return { ...n, name: slotMap.get(n.name) };
+  const r = x => rewriteWindowAst(x, baseVar, slotMap);
+  switch (n.k) {
+    case 'call': return { ...n, args: n.args.map(r) };
+    case 'bin': return { ...n, l: r(n.l), r: r(n.r) };
+    case 'neg': case 'not': return { ...n, e: r(n.e) };
+    case 'in': return { ...n, e: r(n.e), set: r(n.set) };
+    case 'row': return { ...n, items: n.items.map(r) };
+    case 'table': return { ...n, rows: n.rows.map(row => row.map(r)) };
+    case 'var': return { ...n, defs: n.defs.map(d => ({ ...d, e: r(d.e) })), body: r(n.body) };
+    default: return n;
+  }
+}
 
 export class SqlTranslator {
   constructor(model) { this.model = model; this.base = this; this.defines = []; }
@@ -673,6 +718,10 @@ export class SqlTranslator {
         return e.op === '%' ? remainder(l, r) : D.bin({ AND: '&&', OR: '||', '||': '&' }[e.op] ?? e.op, l, r);
       }
       case 'isnull': return e.not ? D.not(D.call('ISBLANK', sub(e.e))) : D.call('ISBLANK', sub(e.e));
+      case 'isdistinct': {
+        const eq = D.bin('==', sub(e.l), sub(e.r));
+        return e.not ? eq : D.not(eq);
+      }
       case 'in': {
         const x = D.in(sub(e.e), e.list.map(sub));
         return e.not ? D.not(x) : x;
@@ -720,6 +769,8 @@ export class SqlTranslator {
         return e.not ? D.not(x) : x;
       }
       case 'call': {
+        if (e.withinGroup) throw sqlUnsupported('WITHIN GROUP');
+        if (e.filter) throw sqlUnsupported('FILTER (WHERE ...)');
         if (isAggCall(e)) return this.aggDax(e, ctx);
         if (isGrouping(e)) {
           const a = ctx.mode === 'having' && e.args.length === 1 && e.args[0].k === 'name' ? ctx.groupings?.get(this.column(e.args[0].parts)) : null;
@@ -828,6 +879,21 @@ export class SqlTranslator {
     return v.name;
   }
 
+  windowMeasuresIn(e) {
+    const out = [];
+    const walk = x => {
+      if (!x) return;
+      if (x.k === 'call' && (x.fn === 'AGG' || x.fn === 'MEASURE') && x.args.length === 1 && !x.distinct && x.args[0].k === 'name') {
+        const m = this.measure(x.args[0].parts);
+        if (m?.window && !out.includes(m)) out.push(m);
+        return;
+      }
+      kids(x).forEach(walk);
+    };
+    walk(e);
+    return out;
+  }
+
   aggDax(e, ctx) {
     if (ctx.mode === 'where') throw sqlSemantic(`an aggregate in WHERE (${e.src}): use HAVING`);
     if (ctx.inAgg) throw sqlSemantic(`an aggregate inside an aggregate (${e.src})`);
@@ -836,6 +902,12 @@ export class SqlTranslator {
       if (e.args.length !== 1 || e.distinct || arg.k !== 'name') throw sqlSemantic(`${e.fn} takes a measure: ${e.src}`);
       const m = this.measure(arg.parts);
       if (!m) throw sqlSemantic(`the model has no measure ${arg.src}`);
+      if (ctx.winColOf) {
+        if (m.window) return D.ref(ctx.winColOf.get(m));
+        const ref = this.measureRef(m);
+        const val = ctx.zero && isCount(m) ? D.call('COALESCE', ref, D.num(0)) : ref;
+        return D.ref(ctx.baseAggSlot(val));
+      }
       const ref = this.measureRef(m);
       return ctx.zero && isCount(m) ? D.call('COALESCE', ref, D.num(0)) : ref;
     }
@@ -847,11 +919,14 @@ export class SqlTranslator {
       throw sqlSemantic(`the model has no column ${arg.src}`);
     }
     const zero = x => (ctx.zero && e.fn === 'COUNT' ? D.call('COALESCE', x, D.num(0)) : x);
+    let out;
     if (e.distinct) {
       if (e.fn !== 'COUNT') throw sqlUnsupported(`${e.fn}(DISTINCT …)`);
-      return zero(D.call('DISTINCTCOUNTNOBLANK', D.col(c)));
+      out = zero(D.call('DISTINCTCOUNTNOBLANK', D.col(c)));
+    } else {
+      out = zero(D.call(AGGS[e.fn], D.col(c)));
     }
-    return zero(D.call(AGGS[e.fn], D.col(c)));
+    return ctx.baseAggSlot ? D.ref(ctx.baseAggSlot(out)) : out;
   }
 
   // The query -> { query (the DAX query's tree), limit, offset }.
@@ -1184,6 +1259,7 @@ export class SqlTranslator {
       if (e.args.length !== 1 || e.distinct || arg.k !== 'name') throw sqlSemantic(`${e.fn} takes a measure: ${e.src}`);
       const hit = measureOf(arg.parts);
       if (!hit) throw sqlSemantic(`no relation of the FROM has a measure ${arg.src}`);
+      if (hit.m.window) throw sqlUnsupported(`windowed metric ${hit.m.name} over an explicit JOIN`);
       const key = `${lc(hit.r.alias)}|${lc(hit.m.name)}`;
       let x = measures.find(y => y.key === key);
       if (!x) measures.push(x = { key, name: `__m${measures.length + 1}`, ...hit });
@@ -1325,6 +1401,10 @@ export class SqlTranslator {
       }
       const plain = this.dax(e, { mode: 'agg' });
       const m = isAggCall(e) && (e.fn === 'AGG' || e.fn === 'MEASURE') ? this.measure(e.args[0].parts) : null;
+      const windowMeasures = this.windowMeasuresIn(e);
+      if (windowMeasures.length) {
+        return { e, windowMeasures, key: printDax(plain), name: alias ?? m?.name ?? e.src };
+      }
       // Over datasets, a count is 0 over no rows (SQL's). An item that is one: 0 in the result,
       // as in SUMMARIZECOLUMNS it stays blank, so that the groups are those of the rows. A count
       // inside an expression: 0 there, and the expression blank where the group has no rows.
@@ -1337,6 +1417,7 @@ export class SqlTranslator {
       names.add(lc(it.name));
     }
     const dims = items.filter(it => it.col), flags = items.filter(it => it.grouping), aggs = items.filter(it => it.ast);
+    const winItems = items.filter(it => it.windowMeasures);
     const constants = items.filter(it => it.constant);
 
     // The groups, and the ROLLUPs: each one ROLLUPADDISSUBTOTAL, whose levels are a column or
@@ -1391,28 +1472,88 @@ export class SqlTranslator {
     for (const f of flags) if (!rolled.includes(f.grouping)) throw sqlSemantic(`${f.e.src}: ${f.grouping.name} is not rolled up by a ROLLUP`);
     for (const c of rolled) if (groups.includes(c)) throw sqlSemantic(`${c.name} is both grouped and rolled up`);
 
-    // HAVING's names: the SELECT's, on the groups' rows.
+    // HAVING's names: the SELECT's, on the groups' rows. Windowed metrics are evaluated after HAVING.
+    if (q.having) {
+      const havingWm = this.windowMeasuresIn(q.having);
+      if (havingWm.length) throw sqlSemantic(`windowed metric ${havingWm[0].name} cannot be used in HAVING`);
+      if (winItems.length) {
+        const winNames = new Set(winItems.map(it => lc(it.name)));
+        someExpr(q.having, x => {
+          if (x.k === 'name' && x.parts.length === 1 && winNames.has(lc(x.parts[0])) && !this.column(x.parts)) {
+            throw sqlSemantic(`windowed metric ${x.parts[0]} cannot be used in HAVING`);
+          }
+          return false;
+        });
+      }
+    }
     const itemRef = it => it.col ? D.col(it.col) : it.constant ?? D.ref(it.name);
     const zeroRef = it => (it.count ? D.call('COALESCE', itemRef(it), D.num(0)) : itemRef(it));
-    const aliases = new Map(items.map(it => [lc(it.name), zeroRef(it)]));
+    const aliases = new Map(items.filter(it => !it.windowMeasures).map(it => [lc(it.name), zeroRef(it)]));
     const aggItems = new Map(aggs.map(it => [it.key, zeroRef(it)]));
     const groupings = new Map(rollups.flat().flatMap(l => l.cols.map(c => [c, D.ref(l.flag.name)])));
     const having = q.having && this.dax(q.having, { mode: 'having', groups: grouped, aliases, items: aggItems, groupings, zero: !!ossie });
 
+    // Post-aggregation windowed Ossie metrics: validate required GROUP BY columns and extract
+    // their inner aggregates into the base SUMMARIZECOLUMNS before hoisting into a DEFINE VAR.
+    const winMeasures = [], winColOf = new Map(), measureSlots = new Map();
+    const winAggByDax = new Map(), winAggArgs = [], extraBaseByDax = new Map(), extraBaseArgs = [];
+    for (const it of aggs) extraBaseByDax.set(it.key, it.name);
+    if (winItems.length) {
+      if (rollups.length) throw sqlUnsupported('windowed metric with ROLLUP');
+      for (const it of winItems) {
+        for (const m of it.windowMeasures) {
+          if (!winColOf.has(m)) {
+            for (const req of m.window.requiredCols) {
+              const c = this.model.findColumn(req.table, req.column);
+              if (!c || !grouped.includes(c)) {
+                throw sqlSemantic(`metric ${m.name} requires ${req.table}.${req.column} in GROUP BY`);
+              }
+            }
+            winMeasures.push(m);
+            winColOf.set(m, `__wm${winMeasures.length}`);
+            const sm = new Map();
+            for (const a of m.window.aggs) {
+              let slot = winAggByDax.get(a.dax);
+              if (!slot) {
+                slot = `__wa${winAggByDax.size + 1}`;
+                winAggByDax.set(a.dax, slot);
+                winAggArgs.push(D.str(slot), parseExpression(a.dax));
+              }
+              sm.set(a.id, slot);
+            }
+            measureSlots.set(m, sm);
+          }
+        }
+      }
+      const baseAggSlot = ast => {
+        const k = printDax(ast);
+        let slot = extraBaseByDax.get(k);
+        if (!slot) {
+          slot = `__wb${extraBaseArgs.length / 2 + 1}`;
+          extraBaseByDax.set(k, slot);
+          extraBaseArgs.push(D.str(slot), ast);
+        }
+        return slot;
+      };
+      for (const it of winItems) {
+        it.postDax = this.dax(it.e, { mode: 'agg', zero: !!ossie, winColOf, baseAggSlot });
+      }
+    }
+
     // An expression that is not blank over no rows (a count made 0, COALESCE): blank where the
     // group has none of the root's rows, so that it makes no group of its own.
     const guard = it => (it.filled && grouped.length ? D.call('IF', D.call('ISBLANK', D.call('COUNTROWS', D.table(ossie.root.name))), D.call('BLANK'), it.ast) : it.ast);
-    const aggArgs = aggs.flatMap(it => [D.str(it.name), guard(it)]);
+    const aggArgs = [...aggs.flatMap(it => [D.str(it.name), guard(it)]), ...winAggArgs, ...extraBaseArgs];
     const rollupArgs = rollups.map(levels => D.call('ROLLUPADDISSUBTOTAL', ...levels.flatMap(l => [
       l.cols.length > 1 ? D.call('ROLLUPGROUP', ...l.cols.map(D.col)) : D.col(l.cols[0]), D.str(l.flag.name)])));
     // Over datasets, a group is one the rows have: the root's rows counted beside the
     // aggregates, so that a group whose aggregates are all blank is kept.
     const ROWS = '__rows';
     const rowsArgs = ossie && grouped.length ? [D.str(ROWS), D.call('COUNTROWS', D.table(ossie.root.name))] : [];
-    let table = grouped.length || (q.groupBy && !aggs.length && !constants.length)
+    let table = grouped.length || (q.groupBy && !aggArgs.length && !constants.length && !winItems.length)
       ? D.call('SUMMARIZECOLUMNS', ...groups.map(D.col), ...rollupArgs, ...rowsArgs, ...aggArgs)
-      // Nothing to group or aggregate: the one row is the constants'.
-      : D.call('ROW', ...(aggArgs.length ? aggArgs : constants.flatMap(it => [D.str(it.name), it.constant])));
+      // Nothing to group or aggregate: the one row is the constants' (or a 1-row base for OVER ()).
+      : D.call('ROW', ...(aggArgs.length ? aggArgs : constants.length ? constants.flatMap(it => [D.str(it.name), it.constant]) : [D.str('__all'), D.num(1)]));
     if (having) table = D.call('FILTER', table, having);
 
     // WHERE: one filter of CALCULATETABLE per condition joined by AND, each on the columns of
@@ -1448,11 +1589,20 @@ export class SqlTranslator {
       table = D.call('CALCULATETABLE', table, ...filters, ...(ossie?.filters ?? []));
     } else if (ossie?.filters.length) table = D.call('CALCULATETABLE', table, ...ossie.filters);
 
+    if (winMeasures.length) {
+      const baseVar = this.variable(table);
+      const addArgs = winMeasures.flatMap(m => [
+        D.str(winColOf.get(m)),
+        rewriteWindowAst(parseExpression(m.window.expr), baseVar.name, measureSlots.get(m)),
+      ]);
+      table = D.call('ADDCOLUMNS', baseVar, ...addArgs);
+    }
+
     // The result's columns in the SELECT's order and names; over datasets, a count blank over
     // no rows is 0.
     const scOrder = [...groups.map(g => dims.find(d => d.col === g)), ...aggs];
-    const same = !ossie && !rollups.length && scOrder.length === items.length && scOrder.every((it, i) => it === items[i]) && !dims.some(d => d.renamed);
-    const outItem = it => (it.count ? D.call('COALESCE', itemRef(it), D.num(0)) : itemRef(it));
+    const same = !ossie && !rollups.length && !winItems.length && scOrder.length === items.length && scOrder.every((it, i) => it === items[i]) && !dims.some(d => d.renamed);
+    const outItem = it => (it.windowMeasures ? it.postDax : it.count ? D.call('COALESCE', itemRef(it), D.num(0)) : itemRef(it));
     if (!same) table = D.call('SELECTCOLUMNS', table, ...items.flatMap(it => [D.str(it.name), outItem(it)]));
 
     // ORDER BY: a SELECT item (its name, its position, or the same expression), or an
@@ -1464,8 +1614,9 @@ export class SqlTranslator {
     const orderBy = q.orderAll
       ? items.map((_, i) => ({ e: { k: 'num', v: String(i + 1), src: String(i + 1) }, ...q.orderAll }))
       : q.orderBy;
+    const allAggs = [...aggs, ...winItems];
     const order = orderBy.flatMap(o => {
-      const key = this.orderKey(o, { items, dims, aggs, outRef });
+      const key = this.orderKey(o, { items, dims, aggs: allAggs, outRef });
       // NULLS FIRST or LAST, where DAX sorts blanks the other way: by ISBLANK first.
       if (!o.nulls || o.nulls === (o.desc ? 'last' : 'first')) return [key];
       if (!ossie) throw sqlUnsupported(`NULLS ${o.nulls.toUpperCase()} with ${o.desc ? 'DESC' : 'ASC'} (blanks sort first ascending, last descending)`);
@@ -1499,6 +1650,10 @@ export class SqlTranslator {
       const d = printDax(this.dax(e, { mode: 'agg' }));
       it = aggs.find(a => a.key === d);
       if (!it) {
+        for (const m of this.windowMeasuresIn(e)) {
+          const refKey = printDax(this.measureRef(m));
+          if (!aggs.some(a => a.key === refKey)) throw sqlUnsupported(`ORDER BY ${e.src}: select windowed metric ${m.name} to order by it`);
+        }
         const outAliases = new Map(items.map(x => [lc(x.name), outRef(x)]));
         const outItems = new Map(aggs.map(a => [a.key, D.ref(a.name)]));
         return { e: this.dax(e, { mode: 'having', groups: dims.map(x => x.col), aliases: outAliases, items: outItems }), desc };

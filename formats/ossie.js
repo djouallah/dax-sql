@@ -386,7 +386,7 @@ const measureDax = (m, dataset, datasets) => {
   if (code != null) return { dax: code, table: null };
   const sql = sqlOf(m);
   if (sql == null) return { skip: `metric '${m.name}' has no DAX expression and no SQL` };
-  try { return metricDax(sql, dataset, datasets); }
+  try { return metricDax(sql, dataset, datasets, { name: m.name, datatype: m.datatype }); }
   catch (e) { return { skip: `metric '${m.name}' has no DAX expression, and its SQL is beyond what dax-sql reads: ${e.message}` }; }
 };
 
@@ -484,13 +484,13 @@ export function ossieToTmsl(doc, { onSkip = () => {}, catalog = null, columnsOf 
     }, keyNote.length ? Object.fromEntries(Object.entries(extra).filter(([k]) => k !== 'annotations')) : extra);
   });
   const byName = new Map(tables.map(t => [t.name.toLowerCase(), t]));
-  const place = (m, table, code, dataset) => {
+  const place = (m, table, code, dataset, window = null) => {
     const home = table == null ? tables[0] : byName.get(String(table).toLowerCase());
     if (!home) throw badDoc(`metric '${m.name}': the model has no table '${table}'`);
     const { table: named, ...extra } = powerBi(m);
     // Its SQL, kept to write back: alone, it was read as DAX; beside a DAX, the DAX is read.
     const sql = sqlOf(m);
-    const was = { dataset, home: home.name, ...(sql != null ? { expression: m.expression, dax: code, ...optional('datatype', m.datatype) } : {}),
+    const was = { dataset, home: home.name, ...(sql != null ? { expression: m.expression, dax: code, ...optional('datatype', m.datatype), ...(window ? { window } : {}) } : {}),
       ...(sql != null && dataset == null && named != null ? { placed: true } : {}) };
     extra.annotations = [...(extra.annotations ?? []).filter(a => a.name !== NOTE), { name: NOTE, value: JSON.stringify(was) }];
     const { summarizeBy, ...seen } = unshown(m);
@@ -498,15 +498,15 @@ export function ossieToTmsl(doc, { onSkip = () => {}, catalog = null, columnsOf 
   };
   for (const d of datasets) {
     for (const m of d.metrics ?? []) {
-      const { dax: code, skip } = measureDax(m, d, datasets);
+      const { dax: code, window, skip } = measureDax(m, d, datasets);
       if (skip) onSkip({ kind: 'metric', name: m.name, dataset: d.name, why: skip });
-      else place(m, powerBi(m).table ?? d.name, code, d.name);
+      else place(m, powerBi(m).table ?? d.name, code, d.name, window);
     }
   }
   for (const m of doc.metrics ?? []) {
-    const { dax: code, table, skip } = measureDax(m, null, datasets);
+    const { dax: code, table, window, skip } = measureDax(m, null, datasets);
     if (skip) onSkip({ kind: 'metric', name: m.name, dataset: null, why: skip });
-    else place(m, powerBi(m).table ?? table, code, null);
+    else place(m, powerBi(m).table ?? table, code, null, window);
   }
   const relationships = doc.relationships?.map(r => tmsl({ name: r.name, ...side(r) }, powerBi(r)));
   // A Power BI model (V3), which Power BI imports from JSON, unless the extension says otherwise.
@@ -594,7 +594,7 @@ const PUBLISH = { version: '0.2.0.dev0', dialects: ['DAX', 'ANSI_SQL', 'SNOWFLAK
 const freeze = xs => Object.freeze([...xs]);
 export const OSSIE = Object.freeze({
   version: VERSION,
-  commit: '46a93eef02d449396b127e195529ab20cc87da3f',
+  commit: '3b324c072294e011abe5c6550325c5036ccb19d6',
   reads: freeze(READS),
   fabric: freeze(FABRIC_VERSIONS),
   dialects: Object.freeze({ reads: freeze(['DAX', 'OSSIE_SQL_2026', 'ANSI_SQL']), writes: freeze(['DAX', 'OSSIE_SQL_2026']), standard: 'OSSIE_SQL_2026' }),

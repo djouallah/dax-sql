@@ -229,7 +229,8 @@ export const parseDax = text => {
 
 function lexSql(src) {
   const out = [];
-  const re = /\s+|--[^\r\n]*|\/\*[\s\S]*?\*\/|("(?:[^"]|"")*")|('(?:[^']|'')*')|(\d+(?:\.\d*)?(?:[eE][-+]?\d+)?|\.\d+(?:[eE][-+]?\d+)?)|([A-Za-z_][A-Za-z0-9_$]*)|(<>|!=|<=|>=|\|\||[-+*/%(),.=<>])/y;
+  // Empty quoted identifiers ("") are invalid in OSSIE_SQL_2026 (apache/ossie#1083).
+  const re = /\s+|--[^\r\n]*|\/\*[\s\S]*?\*\/|("(?:[^"]|"")+")|('(?:[^']|'')*')|(\d+(?:\.\d*)?(?:[eE][-+]?\d+)?|\.\d+(?:[eE][-+]?\d+)?)|([A-Za-z_][A-Za-z0-9_$]*)|(<>|!=|<=|>=|\|\||[-+*/%(),.=<>])/y;
   let m;
   re.lastIndex = 0;
   while (re.lastIndex < src.length) {
@@ -595,8 +596,14 @@ function parseDateFormatDax(s, fmt, withTime) {
 // `resolve(parts)`: the { table, column } an identifier names, or null. `metric(parts)`: the
 // { dataset, name } of the dataset's metric AGG evaluates, or null. `keysOf(table)`: base key/data
 // column names of `table` so window functions preserve row identity without circular dependencies.
-function toDax(root, resolve, metric = () => null, keysOf = () => []) {
+// `winRel`: when set (e.g. '__base'), translates a post-aggregation windowed metric expression over
+// the grouped base relation, recording every grouping column referenced in `requiredCols` and
+// preserving SQL NULL propagation on +/-.
+function toDax(root, resolve, metric = () => null, keysOf = () => [], { winRel = null } = {}) {
   const tables = new Set();
+  const requiredCols = [];
+  const reqSeen = new Set();
+  let varSeq = 0;
   const col = e => {
     const c = e?.k === 'id' ? resolve(e.parts) : null;
     if (c) tables.add(c.table);
@@ -626,6 +633,7 @@ function toDax(root, resolve, metric = () => null, keysOf = () => []) {
   // CAST to DECIMAL, and + or - of those and whole numbers.
   const isDec = e => {
     if (!e) return false;
+    if (e.k === 'slot') return !!e.dec;
     if (e.k === 'id') return col(e)?.type === 'Decimal';
     if (e.k === 'call') return ['SUM', 'MIN', 'MAX'].includes(e.fn) && e.args.length === 1 && !e.distinct && !e.filter && isDec(e.args[0]);
     if (e.k === 'cast') return e.type === 'DECIMAL' || e.type === 'NUMERIC';
@@ -642,7 +650,7 @@ function toDax(root, resolve, metric = () => null, keysOf = () => []) {
   // AVG of a fixed decimal is SQL's, a double not rounded: the average of its doubles.
   const avgArg = (fn, a) => {
     const x = aggArg(a);
-    return fn === 'AVG' && x.k === 'id' && col(x)?.type === 'Decimal' ? { k: 'cast', e: x, type: 'DOUBLE' } : x;
+    return fn === 'AVG' && ((x.k === 'id' && col(x)?.type === 'Decimal') || (x.k === 'slot' && x.dec)) ? { k: 'cast', e: x, type: 'DOUBLE' } : x;
   };
   function count(e) {
     if (e?.k !== 'call' || e.fn !== 'COUNT') return null;
@@ -686,9 +694,14 @@ function toDax(root, resolve, metric = () => null, keysOf = () => []) {
       case 'num': return e.v;
       case 'str': return daxStr(e.v);
       case 'neg': return `-${wrap(e.e)}`;
+      case 'slot': return `[${e.id}]`;
       case 'id': {
         const c = col(e);
         if (!c) throw new Error(`no field ${e.parts.join('.')}`);
+        if (winRel) {
+          const k = `${lc(c.table)}\0${lc(c.column)}`;
+          if (!reqSeen.has(k)) { reqSeen.add(k); requiredCols.push({ table: c.table, column: c.column }); }
+        }
         return daxCol(c.table, c.column);
       }
       case 'date': {
@@ -750,29 +763,37 @@ function toDax(root, resolve, metric = () => null, keysOf = () => []) {
         // Window expression: fn(...) OVER ([PARTITION BY ...] [ORDER BY ...] [ROWS|RANGE ...]).
         if (e.over) {
           const { part, order, frame } = e.over;
-          const t = (e.args.length ? firstTable(e.args[0]) : null) ?? order.map(o => firstTable(o.e)).find(Boolean) ?? part.map(firstTable).find(Boolean) ?? home();
-          const cols = [], seen = new Set();
-          const addCol = ref => { if (!seen.has(ref)) { seen.add(ref); cols.push(ref); } };
-          const collectCols = node => {
-            if (!node || typeof node !== 'object') return;
-            if (node.k === 'id') {
-              const c = col(node);
-              if (c && c.table === t) addCol(daxCol(c.table, c.column));
-              return;
+          let rel;
+          if (winRel) {
+            for (const p of part) {
+              if (p?.k !== 'id') throw new Error('window metric PARTITION BY requires a field reference');
             }
-            for (const v of Object.values(node)) {
-              if (Array.isArray(v)) v.forEach(collectCols);
-              else if (v && typeof v === 'object') collectCols(v);
+            rel = winRel;
+          } else {
+            const t = (e.args.length ? firstTable(e.args[0]) : null) ?? order.map(o => firstTable(o.e)).find(Boolean) ?? part.map(firstTable).find(Boolean) ?? home();
+            const cols = [], seen = new Set();
+            const addCol = ref => { if (!seen.has(ref)) { seen.add(ref); cols.push(ref); } };
+            const collectCols = node => {
+              if (!node || typeof node !== 'object') return;
+              if (node.k === 'id') {
+                const c = col(node);
+                if (c && c.table === t) addCol(daxCol(c.table, c.column));
+                return;
+              }
+              for (const v of Object.values(node)) {
+                if (Array.isArray(v)) v.forEach(collectCols);
+                else if (v && typeof v === 'object') collectCols(v);
+              }
+            };
+            part.forEach(collectCols);
+            order.forEach(o => collectCols(o.e));
+            if (['LAG', 'LEAD', 'FIRST_VALUE', 'LAST_VALUE', 'NTH_VALUE'].includes(e.fn) || AGG[e.fn] || STAT_AGG[e.fn] || e.fn === 'COUNT' || e.fn === 'MEDIAN') {
+              e.args.slice(0, 1).forEach(collectCols);
             }
-          };
-          part.forEach(collectCols);
-          order.forEach(o => collectCols(o.e));
-          if (['LAG', 'LEAD', 'FIRST_VALUE', 'LAST_VALUE', 'NTH_VALUE'].includes(e.fn) || AGG[e.fn] || STAT_AGG[e.fn] || e.fn === 'COUNT' || e.fn === 'MEDIAN') {
-            e.args.slice(0, 1).forEach(collectCols);
+            // Include base key/data columns so ALL(...) preserves row identity without referencing calculated columns.
+            for (const k of keysOf(t)) addCol(daxCol(t, k));
+            rel = cols.length ? `ALL(${cols.join(', ')})` : `ALL(${daxTable(t)})`;
           }
-          // Include base key/data columns so ALL(...) preserves row identity without referencing calculated columns.
-          for (const k of keysOf(t)) addCol(daxCol(t, k));
-          const rel = cols.length ? `ALL(${cols.join(', ')})` : `ALL(${daxTable(t)})`;
           // OSSIE_SQL_2026 window ORDER BY NULL placement (apache/ossie#587): explicit NULLS FIRST/LAST,
           // or NULL as largest value when omitted (LAST for ASC, FIRST for DESC).
           const nullsOf = o => o.nulls ?? (o.desc ? 'FIRST' : 'LAST');
@@ -1225,6 +1246,21 @@ function toDax(root, resolve, metric = () => null, keysOf = () => []) {
         if (e.op === '*' && ((isDec(e.l) && isDbl(e.r)) || (isDbl(e.l) && isDec(e.r)))) {
           return `${asDouble(e.l) ?? wrap(e.l)} * ${asDouble(e.r) ?? wrap(e.r)}`;
         }
+        if (winRel && (e.op === '+' || e.op === '-')) {
+          if (e.l.k === 'null' || e.r.k === 'null') return 'BLANK()';
+          const lc0 = isConstNonNull(e.l), rc0 = isConstNonNull(e.r);
+          if (!lc0 && !rc0) {
+            const id = ++varSeq;
+            return `(VAR __wl${id} = ${dax(e.l)} VAR __wr${id} = ${dax(e.r)} RETURN IF(ISBLANK(__wl${id}) || ISBLANK(__wr${id}), BLANK(), __wl${id} ${e.op} __wr${id}))`;
+          }
+          if (!lc0 || !rc0) {
+            const id = ++varSeq;
+            const v = `__wv${id}`;
+            return !lc0
+              ? `(VAR ${v} = ${dax(e.l)} RETURN IF(ISBLANK(${v}), BLANK(), ${v} ${e.op} ${wrap(e.r)}))`
+              : `(VAR ${v} = ${dax(e.r)} RETURN IF(ISBLANK(${v}), BLANK(), ${wrap(e.l)} ${e.op} ${v}))`;
+          }
+        }
         const ops = { '*': '*', '+': '+', '-': '-', '=': '=', '<>': '<>', '<': '<', '<=': '<=', '>': '>', '>=': '>=', AND: '&&', OR: '||' };
         if (!ops[e.op]) throw new Error(`the operator ${e.op}`);
         return `${wrap(e.l)} ${ops[e.op]} ${wrap(e.r)}`;
@@ -1301,17 +1337,41 @@ function toDax(root, resolve, metric = () => null, keysOf = () => []) {
   return {
     run(dataset) {
       home = () => dataset ?? firstTable(root) ?? (() => { throw new Error('COUNT(*) of a model-scoped metric names no dataset'); })();
-      return { dax: dax(root), tables };
+      return { dax: dax(root), tables, requiredCols };
     },
   };
 }
+
+const WINDOW_METRIC_AGG = new Set(['SUM', 'AVG', 'MIN', 'MAX', 'COUNT', 'AGG', 'MEDIAN',
+  'STDDEV', 'STDDEV_SAMP', 'STDDEV_POP', 'VARIANCE', 'VAR_SAMP', 'VAR_POP',
+  'PERCENTILE_CONT', 'PERCENTILE_DISC', 'APPROX_COUNT_DISTINCT', 'APPROX_PERCENTILE']);
+const OSSIE_TO_MODEL_TYPE = {
+  String: 'string', Integer: 'int', Decimal: 'decimal', Float: 'double',
+  Boolean: 'bool', Date: 'datetime', Time: 'datetime', DateTime: 'datetime', DateTimeTz: 'datetime',
+};
+const hasOver = n => {
+  if (!n || typeof n !== 'object') return false;
+  if (n.k === 'call' && n.over) return true;
+  for (const v of Object.values(n)) {
+    if (Array.isArray(v) ? v.some(hasOver) : hasOver(v)) return true;
+  }
+  return false;
+};
+const isDecimalAgg = (n, resolve) => {
+  if (!n || n.k !== 'call') return false;
+  if (!['SUM', 'MIN', 'MAX'].includes(n.fn) || n.args.length !== 1 || n.distinct || n.filter) return false;
+  const a = n.args[0];
+  return a?.k === 'id' && resolve(a.parts)?.type === 'Decimal';
+};
 
 // A metric's SQL as DAX. `dataset`: the dataset it is declared on ({ name, fields }), or null
 // for a model-scoped one; `datasets`: every dataset. Its home table is the dataset's, or else
 // the first one it reads. In a dataset's metric, source.column is the field that is that column
 // of the source (unless the dataset has a field named source); in the model's, AGG(dataset.metric)
-// is that measure. Throws when the SQL is beyond this subset.
-export function metricDax(sql, dataset, datasets) {
+// is that measure. Post-aggregation windowed metrics (`OVER (...)`) return a `window` spec that
+// SqlTranslator lowers at SQL query time over the grouped base relation (`__base`).
+// Throws when the SQL is beyond this subset.
+export function metricDax(sql, dataset, datasets, { name = null, datatype = null } = {}) {
   const fieldIn = (d, name) => (d.fields ?? []).find(f => lc(f.name) === lc(name));
   const byName = new Map(datasets.map(d => [lc(d.name), d]));
   const sourceField = (d, column) => (d.fields ?? []).find(f => lc(sourceColumnOf(f.expression?.sql ?? '') ?? '') === lc(column));
@@ -1348,7 +1408,59 @@ export function metricDax(sql, dataset, datasets) {
     if (d.primary_key?.length) return d.primary_key;
     return (d.fields ?? []).filter(f => sourceColumnOf(f.expression?.sql) != null || dialectSourceOf(f.expression?.dialects?.[0]?.expression) != null).map(f => f.name);
   };
-  const { dax, tables } = toDax(parseSql(sql), resolve, metric, keysOf).run(dataset?.name);
+  const ast = parseSql(sql);
+  if (hasOver(ast)) {
+    const aggs = [], aggByDax = new Map(), tables = new Set();
+    const extractAggs = n => {
+      if (!n || typeof n !== 'object') return n;
+      if (n.k === 'call' && !n.over && WINDOW_METRIC_AGG.has(n.fn)) {
+        if (hasOver(n)) throw new Error('window function inside an aggregate');
+        const sub = toDax(n, resolve, metric, keysOf).run(dataset?.name);
+        for (const t of sub.tables) tables.add(t);
+        let id = aggByDax.get(sub.dax);
+        if (!id) {
+          id = `__a${aggs.length + 1}`;
+          aggByDax.set(sub.dax, id);
+          aggs.push({ id, dax: sub.dax });
+        }
+        return { k: 'slot', id, dec: isDecimalAgg(n, resolve) };
+      }
+      if (n.k === 'call') {
+        return {
+          ...n,
+          args: n.args.map(extractAggs),
+          ...(n.filter ? { filter: extractAggs(n.filter) } : {}),
+          ...(n.withinGroup ? { withinGroup: n.withinGroup.map(o => ({ ...o, e: extractAggs(o.e) })) } : {}),
+          ...(n.over ? {
+            over: {
+              ...n.over,
+              part: n.over.part.map(extractAggs),
+              order: n.over.order.map(o => ({ ...o, e: extractAggs(o.e) })),
+            },
+          } : {}),
+        };
+      }
+      if (n.k === 'bin' || n.k === 'isdistinct') return { ...n, l: extractAggs(n.l), r: extractAggs(n.r) };
+      if (n.k === 'not' || n.k === 'neg' || n.k === 'isnull' || n.k === 'cast') return { ...n, e: extractAggs(n.e) };
+      if (n.k === 'in') return { ...n, e: extractAggs(n.e), list: n.list.map(extractAggs) };
+      if (n.k === 'between') return { ...n, e: extractAggs(n.e), lo: extractAggs(n.lo), hi: extractAggs(n.hi) };
+      if (n.k === 'like') return { ...n, e: extractAggs(n.e), pat: extractAggs(n.pat) };
+      if (n.k === 'case') return { ...n, base: n.base ? extractAggs(n.base) : null, whens: n.whens.map(w => ({ when: extractAggs(w.when), then: extractAggs(w.then) })), else: n.else ? extractAggs(n.else) : null };
+      return n;
+    };
+    const outerAst = extractAggs(ast);
+    const outer = toDax(outerAst, resolve, metric, keysOf, { winRel: '__base' }).run(dataset?.name);
+    for (const t of outer.tables) tables.add(t);
+    const type = (datatype && OSSIE_TO_MODEL_TYPE[datatype])
+      ?? (ast.k === 'call' && ast.over && ['RANK', 'DENSE_RANK', 'ROW_NUMBER', 'NTILE', 'COUNT'].includes(ast.fn) ? 'int' : 'double');
+    const label = name ? ` '${name}'` : '';
+    return {
+      dax: `ERROR(${daxStr(`windowed metric${label} requires a SQL GROUP BY query`)})`,
+      table: dataset?.name ?? [...tables][0] ?? null,
+      window: { aggs, expr: outer.dax, requiredCols: outer.requiredCols, type },
+    };
+  }
+  const { dax, tables } = toDax(ast, resolve, metric, keysOf).run(dataset?.name);
   return { dax, table: dataset?.name ?? [...tables][0] ?? null };
 }
 

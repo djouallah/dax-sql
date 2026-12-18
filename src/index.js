@@ -397,7 +397,8 @@ export function createCompiler(input, options = {}) {
   const measureType = m => {
     if (!measureTypes.has(m)) {
       let t;
-      try { t = onePlan(`EVALUATE ROW("v", [${m.name.replace(/]/g, ']]')}])`).columns[0].type; } catch { t = 'variant'; }
+      if (m.window?.type) t = m.window.type;
+      else try { t = onePlan(`EVALUATE ROW("v", [${m.name.replace(/]/g, ']]')}])`).columns[0].type; } catch { t = 'variant'; }
       measureTypes.set(m, TYPES.has(t) ? t : 'variant');
     }
     return measureTypes.get(m);

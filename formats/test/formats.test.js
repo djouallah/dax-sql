@@ -16,7 +16,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { parse } from 'yaml';
 import { DuckDBInstance } from '@duckdb/node-api';
-import { createCompiler } from '../../src/index.js';
+import { createCompiler, createViews } from '../../src/index.js';
 import { tmslToModel, directLakeTables, unplacedTables, storageMode } from '../tmsl.js';
 import { tmslToOssie, ossieToTmsl, ossieToModel, ossieSources, tmslType, OSSIE, fabricRefusals } from '../ossie.js';
 import { compileWide, wideToSql } from '../ossie-wide.js';
@@ -1896,6 +1896,200 @@ test('Ossie windowed SQL metrics (cumulative_sales, brand_rank_in_store, monthly
     assert.throws(() => compiler.compile('SELECT date_dim.d_date, AGG(cumulative_sales) FROM tpcds_win GROUP BY ROLLUP(date_dim.d_date)'), /ROLLUP/);
     assert.throws(() => compiler.compile('SELECT date_dim.d_date, AGG(total_sales) FROM tpcds_win GROUP BY ALL ORDER BY AGG(cumulative_sales)'), /select windowed metric cumulative_sales/);
     assert.throws(() => compiler.compile('EVALUATE ROW("x", [cumulative_sales])'), /requires a SQL GROUP BY query/);
+  } finally {
+    con.closeSync();
+    db.closeSync();
+  }
+});
+
+test('dax-sql-duckdb#22: TPC-DS windowed Ossie SQL metrics via readModel + createViews (exact queries, SHOW/DESCRIBE, whole-partition WINDOW without icu_sort_key)', async () => {
+  const yamlText = `
+version: 0.3.0.dev0
+name: ossie_model
+datasets:
+  - name: store_sales
+    source: store_sales
+    primary_key: [ss_item_sk, ss_ticket_number]
+    fields:
+      - name: ss_item_sk
+        expression: { sql: ss_item_sk }
+        datatype: Integer
+      - name: ss_ticket_number
+        expression: { sql: ss_ticket_number }
+        datatype: Integer
+      - name: ss_sold_date_sk
+        expression: { sql: ss_sold_date_sk }
+        datatype: Integer
+      - name: ss_store_sk
+        expression: { sql: ss_store_sk }
+        datatype: Integer
+      - name: ss_ext_sales_price
+        expression: { sql: ss_ext_sales_price }
+        datatype: Decimal
+  - name: date_dim
+    source: date_dim
+    primary_key: [d_date_sk]
+    fields:
+      - name: d_date_sk
+        expression: { sql: d_date_sk }
+        datatype: Integer
+      - name: d_date
+        expression: { sql: d_date }
+        datatype: Date
+      - name: d_year
+        expression: { sql: d_year }
+        datatype: Integer
+      - name: d_moy
+        expression: { sql: d_moy }
+        datatype: Integer
+  - name: item
+    source: item
+    primary_key: [i_item_sk]
+    fields:
+      - name: i_item_sk
+        expression: { sql: i_item_sk }
+        datatype: Integer
+      - name: i_brand
+        expression: { sql: i_brand }
+        datatype: String
+  - name: store
+    source: store
+    primary_key: [s_store_sk]
+    fields:
+      - name: s_store_sk
+        expression: { sql: s_store_sk }
+        datatype: Integer
+relationships:
+  - name: r_date
+    from: store_sales
+    from_columns: [ss_sold_date_sk]
+    to: date_dim
+    to_columns: [d_date_sk]
+  - name: r_item
+    from: store_sales
+    from_columns: [ss_item_sk]
+    to: item
+    to_columns: [i_item_sk]
+  - name: r_store
+    from: store_sales
+    from_columns: [ss_store_sk]
+    to: store
+    to_columns: [s_store_sk]
+metrics:
+  - name: total_sales
+    expression:
+      sql: SUM(store_sales.ss_ext_sales_price)
+    datatype: Decimal
+  - name: cumulative_sales
+    expression:
+      sql: SUM(SUM(store_sales.ss_ext_sales_price)) OVER (ORDER BY date_dim.d_date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+    datatype: Decimal
+  - name: brand_rank_in_store
+    expression:
+      sql: RANK() OVER (PARTITION BY store.s_store_sk ORDER BY SUM(store_sales.ss_ext_sales_price) DESC)
+    datatype: Integer
+  - name: monthly_sales_change
+    expression:
+      sql: SUM(store_sales.ss_ext_sales_price) - LAG(SUM(store_sales.ss_ext_sales_price), 1) OVER (ORDER BY date_dim.d_year, date_dim.d_moy)
+    datatype: Decimal
+  - name: share_of_total
+    expression:
+      sql: SUM(store_sales.ss_ext_sales_price) / SUM(SUM(store_sales.ss_ext_sales_price)) OVER ()
+    datatype: Float
+  - name: share_of_store
+    expression:
+      sql: SUM(store_sales.ss_ext_sales_price) / SUM(SUM(store_sales.ss_ext_sales_price)) OVER (PARTITION BY store.s_store_sk)
+    datatype: Float
+`;
+  const { bim, skipped } = readModel('tpcds_semantic_model.yaml', yamlText, { parseYaml: parse });
+  assert.deepEqual(skipped, []);
+  const views = createViews({ dialect: 'duckdb' });
+  views.define('ossie_model', tmslToModel(bim));
+
+  const db = await DuckDBInstance.create(':memory:');
+  const con = await db.connect();
+  try {
+    await con.run(`
+      CREATE TABLE date_dim (d_date_sk INT, d_date DATE, d_year INT, d_moy INT);
+      INSERT INTO date_dim VALUES (1, DATE '2024-01-10', 2024, 1), (2, DATE '2024-02-10', 2024, 2), (3, DATE '2024-03-10', 2024, 3);
+      CREATE TABLE item (i_item_sk INT, i_brand VARCHAR);
+      INSERT INTO item VALUES (1, 'Alpha'), (2, 'Beta'), (3, 'Gamma');
+      CREATE TABLE store (s_store_sk INT);
+      INSERT INTO store VALUES (10), (20);
+      CREATE TABLE store_sales (ss_sold_date_sk INT, ss_item_sk INT, ss_ticket_number INT, ss_store_sk INT, ss_ext_sales_price DECIMAL(10,2));
+      INSERT INTO store_sales VALUES
+        (1, 1, 100, 10, 100.00), (1, 2, 101, 10, 250.00), (1, 3, 102, 10, 250.00),
+        (2, 1, 103, 10, 50.00),  (2, 2, 104, 20, 400.00),
+        (3, 1, 105, 20, 120.00), (3, 3, 106, 20, 80.00);
+    `);
+
+    const norm = rs => rs.map(r => r.map(v => {
+      if (v == null) return null;
+      if (typeof v === 'bigint') return Number(v);
+      if (v instanceof Date) return v.toISOString().slice(0, 10);
+      if (typeof v === 'object' && 'days' in v) return new Date(v.days * 86400000).toISOString().slice(0, 10);
+      if (typeof v === 'object' && 'micros' in v) return new Date(Number(v.micros) / 1000).toISOString().slice(0, 10);
+      if (typeof v === 'object' && 'value' in v && 'scale' in v) return Number(v.value) / 10 ** v.scale;
+      return typeof v === 'number' ? Math.round(v * 1e4) / 1e4 : v;
+    }));
+    const runView = async sql => {
+      const [out] = views.rewrite(sql);
+      assert.ok(out?.sql, sql);
+      return { sql: out.sql, rows: norm((await con.runAndReadAll(out.sql)).getRowsJS()) };
+    };
+
+    // SHOW SEMANTIC METRICS and DESCRIBE SEMANTIC VIEW expose every windowed metric without errors.
+    const shown = await runView('SHOW SEMANTIC METRICS IN ossie_model');
+    assert.equal(shown.rows.length, 6);
+    const described = await runView(`SELECT column_name, column_type FROM (DESCRIBE SEMANTIC VIEW ossie_model)
+      WHERE column_name IN ('cumulative_sales', 'brand_rank_in_store', 'monthly_sales_change', 'share_of_total')
+      ORDER BY column_name`);
+    assert.deepEqual(described.rows, [
+      ['brand_rank_in_store', 'BIGINT'],
+      ['cumulative_sales', 'DOUBLE'],
+      ['monthly_sales_change', 'DOUBLE'],
+      ['share_of_total', 'DOUBLE'],
+    ]);
+
+    // Exact query 1 from djouallah/dax-sql-duckdb#22 (metric first, explicit GROUP BY date_dim.d_date).
+    const q1 = await runView('SELECT * FROM (select agg(cumulative_sales), date_dim.d_date from ossie_model group by date_dim.d_date) ORDER BY 2');
+    assert.deepEqual(q1.rows, [[600, '2024-01-10'], [1050, '2024-02-10'], [1250, '2024-03-10']]);
+
+    // Exact query 2 from djouallah/dax-sql-duckdb#22 (metric first, store only, GROUP BY ALL).
+    const q2 = await runView('SELECT * FROM (select agg(brand_rank_in_store), store.s_store_sk from ossie_model group by all) ORDER BY 2');
+    assert.deepEqual(q2.rows, [[1, 10], [1, 20]]);
+
+    // brand_rank_in_store at (store, brand) grain preserves ties (1, 1, 3).
+    const q3 = await runView('SELECT * FROM (SELECT store.s_store_sk, item.i_brand, AGG(total_sales) AS sales, AGG(brand_rank_in_store) AS rk FROM ossie_model GROUP BY ALL) ORDER BY 1, 2');
+    assert.deepEqual(q3.rows, [
+      [10, 'Alpha', 150, 3], [10, 'Beta', 250, 1], [10, 'Gamma', 250, 1],
+      [20, 'Alpha', 120, 2], [20, 'Beta', 400, 1], [20, 'Gamma', 80, 3],
+    ]);
+
+    // monthly_sales_change: first month has no prior month -> NULL.
+    const q4 = await runView('SELECT * FROM (SELECT date_dim.d_year, date_dim.d_moy, AGG(monthly_sales_change) AS chg FROM ossie_model GROUP BY ALL) ORDER BY 1, 2');
+    assert.deepEqual(q4.rows, [[2024, 1, null], [2024, 2, -150], [2024, 3, -250]]);
+
+    // Whole-partition OVER () and OVER (PARTITION BY ...) grouped by string column item.i_brand
+    // must NOT synthesize ROW_NUMBER() or icu_sort_key() (breaks DuckDB builds without ICU).
+    const q5 = await runView(`SELECT * FROM (
+      SELECT store.s_store_sk, item.i_brand, AGG(share_of_total) AS stot, AGG(share_of_store) AS sstore
+      FROM ossie_model GROUP BY ALL
+    ) ORDER BY 1, 2`);
+    assert.doesNotMatch(q5.sql, /\bicu_sort_key\b/i, 'whole-partition WINDOW must not emit icu_sort_key');
+    assert.doesNotMatch(q5.sql, /\bROW_NUMBER\s*\(/i, 'whole-partition WINDOW must not emit ROW_NUMBER()');
+    assert.deepEqual(q5.rows, [
+      [10, 'Alpha', 0.12, 0.2308], [10, 'Beta', 0.2, 0.3846], [10, 'Gamma', 0.2, 0.3846],
+      [20, 'Alpha', 0.096, 0.2],   [20, 'Beta', 0.32, 0.6667], [20, 'Gamma', 0.064, 0.1333],
+    ]);
+
+    // WHERE filter applies before post-aggregation windowing.
+    const q6 = await runView('SELECT * FROM (SELECT date_dim.d_date, AGG(cumulative_sales) AS cum FROM ossie_model WHERE date_dim.d_moy >= 2 GROUP BY ALL) ORDER BY 1');
+    assert.deepEqual(q6.rows, [['2024-02-10', 450], ['2024-03-10', 650]]);
+
+    // Error cases through views.rewrite.
+    assert.throws(() => views.rewrite('SELECT AGG(cumulative_sales) FROM ossie_model'), /requires date_dim\.d_date in GROUP BY/);
+    assert.throws(() => views.rewrite('SELECT date_dim.d_date, AGG(cumulative_sales) AS cum FROM ossie_model GROUP BY ALL HAVING cum > 500'), /cannot be used in HAVING/);
   } finally {
     con.closeSync();
     db.closeSync();

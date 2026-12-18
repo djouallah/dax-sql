@@ -1029,6 +1029,34 @@ export class Lowerer {
       b.open = false;
       return b;
     }
+    // Whole-partition WINDOW(1|0, ABS, -1, ABS, ...): every row of the matched partition(s)
+    // qualifies regardless of ordering, so skip ROW_NUMBER(), COUNT(*), and ORDER BY (avoiding
+    // unnecessary sorts and string collation keys on full-partition aggregates).
+    if (x.fn === 'window' && x.fromAbs && x.toAbs
+      && x.from.k === 'lit' && (x.from.v === 1 || x.from.v === 0)
+      && x.to.k === 'lit' && x.to.v === -1
+      && x.order.every(o => o.expr.k === 'col')) {
+      const partRel = () => {
+        const b0 = this.open(this.table(x.rel, scope)), base = b0.outList(), s2 = withRow(scope, x.row, b0.res);
+        const ps = x.parts.map(p => this.scalar(p, s2, b0));
+        b0.setOut([...x.rel.cols, ...ps.map((_, i) => ({ name: `p${i}` }))], [...base.map(o => o.expr), ...ps]);
+        const r0 = b0.render(), n = x.rel.cols.length;
+        return { rel: r0.rel, own: r0.list.slice(0, n).map(o => o.expr), parts: r0.list.slice(n).map(o => o.expr) };
+      };
+      const r0 = partRel();
+      let b0;
+      if (x.needCur) {
+        const cn = partRel();
+        let cur = this.currentRows(x, scope, cn);
+        cur = P.distinct(P.project(cur, cn.parts.length ? cn.parts.map((p, i) => ({ name: `p${i}`, expr: p })) : [{ name: 'one', expr: ir.lit(1) }]));
+        const parts = cn.parts.length ? cur.cols.map(col => P.ref(col)) : [];
+        b0 = new Block(this, P.join('cross', r0.rel, cur), x.rel.cols);
+        b0.where.push(...r0.parts.map((p, i) => P.same(p, parts[i])));
+      } else b0 = new Block(this, r0.rel, x.rel.cols);
+      b0.setOut(x.rel.cols, r0.own);
+      b0.open = false;
+      return b0;
+    }
     const r = this.numbered(x, scope);
     let b, c = null;
     if (x.needCur) {

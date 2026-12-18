@@ -12,10 +12,12 @@ const FLOAT = new Set(['sum', 'avg']);
 // Rounding/truncation functions are discontinuous at half/integer boundaries, where floating-point
 // addition order can flip a tie (e.g. 569694.5500000003 vs 569694.5499999991 under ROUND(..., 1)).
 const ROUND_FN = new Set(['round', 'floor', 'ceil', 'trunc']);
+const ROUND_WRAP = new Set(['round', 'floor', 'ceil', 'trunc', 'sign']);
 
 export function exact(root) {
   // What makes each column: an aggregate's, or the columns an expression or a pick reads.
   const made = new Map();
+  const exprOf = new Map();
   const seen = new Set();
   const index = r => {
     if (seen.has(r)) return;
@@ -25,12 +27,12 @@ export function exact(root) {
     switch (r.k) {
       case 'aggregate':
         r.aggs.forEach(a => made.set(a.col, { agg: a }));
-        r.keys.forEach(k => { if (!(k.expr.k === 'ref' && k.expr.col === k.col)) made.set(k.col, { reads: refs(k.expr) }); });
+        r.keys.forEach(k => { if (!(k.expr.k === 'ref' && k.expr.col === k.col)) { made.set(k.col, { reads: refs(k.expr) }); exprOf.set(k.col, k.expr); } });
         break;
       case 'project':
         // Skip identity pass-through projections (`{ col: c, expr: ref(c) }`) so they never
         // overwrite an inner aggregate producer with a self-loop `c -> c`.
-        r.items.forEach(i => { if (!(i.expr.k === 'ref' && i.expr.col === i.col)) made.set(i.col, { reads: refs(i.expr) }); });
+        r.items.forEach(i => { if (!(i.expr.k === 'ref' && i.expr.col === i.col)) { made.set(i.col, { reads: refs(i.expr) }); exprOf.set(i.col, i.expr); } });
         break;
       case 'shared': index(r.def.rel); r.cols.forEach((c, i) => made.set(c, { reads: [r.picks[i]] })); break;
       case 'union': r.cols.forEach((c, i) => made.set(c, { reads: r.picks.map(p => p[i]) })); break;
@@ -59,9 +61,36 @@ export function exact(root) {
     return out;
   };
   const setExact = g => { g.extra = { ...g.extra, t: g.extra?.t ?? g.col.t, exact: true }; };
+  // Float sums also read outside rounding/truncation functions (e.g. returned raw or compared
+  // directly to a constant like 0.1 + 0.2 = 0.3) must keep IEEE-754 addition semantics.
+  const nonRound = new Set(), nrSeen = new Set();
+  const markNonRoundCol = col => {
+    if (nrSeen.has(col)) return;
+    nrSeen.add(col);
+    const m = made.get(col);
+    if (!m) return;
+    if (m.agg) {
+      if (FLOAT.has(m.agg.fn) && (m.agg.extra?.t ?? col.t) === 'double') nonRound.add(m.agg);
+      if (m.agg.arg) markNonRound(m.agg.arg);
+    } else if (exprOf.has(col)) {
+      markNonRound(exprOf.get(col));
+    } else {
+      m.reads.forEach(markNonRoundCol);
+    }
+  };
+  const markNonRound = x => {
+    if (!x || typeof x !== 'object') return;
+    if (x.k === 'pop' && x.op === 'call' && ROUND_WRAP.has(x.name)) return;
+    if (x.k === 'ref') { markNonRoundCol(x.col); return; }
+    if (x.k === 'case') { x.w.forEach(([c, v]) => { markNonRound(c); markNonRound(v); }); markNonRound(x.e); return; }
+    if (Array.isArray(x.a)) x.a.forEach(markNonRound);
+  };
+  const roundCandidates = new Set();
   const mark = x => walk(x, y => {
     if (y.k === 'pop' && y.op === 'call' && ROUND_FN.has(y.name) && y.a.length >= 1) {
-      for (const g of sums(y.a[0], true)) setExact(g);
+      const shallow = sums(y.a[0], false), deep = sums(y.a[0], true);
+      if (deep.size > shallow.size) for (const g of deep) setExact(g);
+      else for (const g of deep) roundCandidates.add(g);
       return;
     }
     if ((y.k !== 'pop' && y.k !== 'op') || !COMPARE.has(y.op) || y.a.length !== 2) return;
@@ -77,11 +106,15 @@ export function exact(root) {
     for (const x of scalarsOf(r)) existsOf(x).forEach(visit);
     if (r.k === 'shared') visit(r.def.rel);
     scalarsOf(r).forEach(mark);
+    if (r.k === 'select' || r.k === 'join') scalarsOf(r).forEach(markNonRound);
     // A ranking (TOPN's ties, RANK's) compares the values it orders by: each of their sums exact.
     if (r.k === 'window') for (const f of r.fns) for (const o of f.order) for (const g of sums(o.expr, true)) setExact(g);
   };
   for (const d of root.defs ?? []) visit(d.rel);
   visit(root.src);
+  for (const i of root.items ?? []) markNonRound(i.expr);
+  for (const o of root.order ?? []) markNonRound(o.expr);
+  for (const g of roundCandidates) if (!nonRound.has(g)) setExact(g);
   // Explicit ORDER BY keys on a float sum can tie and be broken by secondary keys: sum exact.
   for (const o of root.order ?? []) if (o.explicit) for (const g of sums(o.expr, true)) setExact(g);
   return root;

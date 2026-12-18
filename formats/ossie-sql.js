@@ -1325,7 +1325,13 @@ function toDax(root, resolve, metric = () => null, keysOf = () => [], { winRel =
             return `DIVIDE(${dax(unCast(div.l))}, ${dax(b)}, ${dax(e.whens[0].then)})`;
           }
         }
-        return `SWITCH(TRUE(), ${e.whens.map(x => `${dax(x.when)}, ${dax(x.then)}`).join(', ')}${e.else ? `, ${dax(e.else)}` : ''})`;
+        // A SQL WHEN comparison with a NULL operand is UNKNOWN, so skip that branch.
+        const condition = p => {
+          if (p.k !== 'bin' || !['=', '<>', '<', '<=', '>', '>='].includes(p.op)) return dax(p);
+          const l = wrap(p.l), r = wrap(p.r);
+          return nullGuard([p.l, p.r], [l, r], `${l} ${p.op} ${r}`);
+        };
+        return `SWITCH(TRUE(), ${e.whens.map(x => `${condition(x.when)}, ${dax(x.then)}`).join(', ')}${e.else ? `, ${dax(e.else)}` : ''})`;
       }
       case 'null': return 'BLANK()';
       case 'bool': return e.v ? 'TRUE()' : 'FALSE()';

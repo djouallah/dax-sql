@@ -989,6 +989,35 @@ test('ossieToTmsl: a document that lacks what the reader goes by, or names a typ
   assert.deepEqual(cols.map(c => c.dataType), ['dateTime', undefined]);
 });
 
+test('Ossie SQL: CASE skips UNKNOWN comparisons of nullable aggregates (#60)', async () => {
+  const matched = 'CASE WHEN MIN(d1) = MIN(d2) THEN SUM(qty) END';
+  const fallback = 'CASE WHEN MIN(d1) = MIN(d2) THEN SUM(qty) ELSE -1 END';
+  const model = ossieToModel({
+    version: OSSIE.version, name: 'dates',
+    datasets: [{
+      name: 'events', source: 'events', primary_key: ['id'],
+      fields: [['id', 'Integer'], ['d1', 'Date'], ['d2', 'Date'], ['qty', 'Integer']]
+        .map(([name, datatype]) => ({ name, datatype, expression: { sql: name } })),
+      metrics: [{ name: 'matched', expression: { sql: matched } }, { name: 'fallback', expression: { sql: fallback } }],
+    }],
+  }, { onSkip: s => { throw new Error(s.why); } });
+  const db = await DuckDBInstance.create(':memory:');
+  const con = await db.connect();
+  try {
+    await con.run(`CREATE TABLE events(id BIGINT, d1 DATE, d2 DATE, qty BIGINT);
+      INSERT INTO events VALUES (1, NULL, NULL, 5), (2, NULL, DATE '1899-12-30', 5),
+        (3, DATE '1899-12-30', NULL, 5), (4, DATE '2026-01-01', DATE '2026-01-01', 5),
+        (5, DATE '2026-01-02', DATE '2026-01-01', 5)`);
+    const { sql } = createCompiler(model).planSql(`EVALUATE SUMMARIZECOLUMNS(
+      events[id], "a", [matched], "b", [fallback]) ORDER BY events[id]`);
+    const expected = await con.runAndReadAll(`SELECT id, ${matched}, ${fallback} FROM events GROUP BY id ORDER BY id`);
+    assert.deepEqual((await con.runAndReadAll(sql)).getRowsJS(), expected.getRowsJS());
+  } finally {
+    con.closeSync();
+    db.closeSync();
+  }
+});
+
 test('Ossie main (#868, #848, #816, #753): opaque OSSIE_SQL_2026 in nonportable_dialects, ISO DAYOFWEEK, boundary DATEDIFF, DATE_TRUNC week', async () => {
   const skipped = [];
   const doc = {

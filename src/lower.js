@@ -2643,7 +2643,7 @@ function walkFiltering(x, model, kid) {
     if (Array.isArray(y)) { y.forEach(walk); return; }
     if (y.k === 'col' && y.row) { if (kid == null) out.add(y.row.id); else if (y.row.id === kid) out.add(y.ref); return; }
     for (const [k, v] of Object.entries(y)) {
-      if (k === 'row' || k === 'lrow' || k === 'cols' || k === 'table' || k === 'base' || k === 'lineage') continue;
+      if (k === 'row' || k === 'lrow' || k === 'cols' || (k === 'table' && !v?.k) || k === 'base' || k === 'lineage') continue;
       if (k === 'ctx' && v?.filters) {
         const state = y.k === 'scan' ? model.state(v.mods) : null;
         for (const g of v.filters) if (!state || g.cols.some(c => model.reaches(c.table, y.table, state))) walk(g);

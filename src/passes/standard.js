@@ -204,6 +204,12 @@ const cond = (op, a) => pop(op, a, 'bool', true);
 const call = (name, a, t, nn = false) => pop('call', a, t, nn, { name });
 // DAX's runtime error: the query fails with the message.
 const error = (msg, t) => call('error', [lit(msg, 'string')], t);
+const mayRaise = x => {
+  if (!x || typeof x !== 'object') return false;
+  if (x.k === 'pop' && x.op === 'call' && (x.name === 'error' || x.name === 'parse_number')) return true;
+  if (x.k === 'case') return x.w.some(([c, v]) => mayRaise(c) || mayRaise(v)) || mayRaise(x.e);
+  return Array.isArray(x.a) && x.a.some(mayRaise);
+};
 // A constant text as Power BI holds it (UTF-16 units), through LEFT, RIGHT and MID of constants;
 // else undefined.
 function utf16Of(x) {
@@ -740,15 +746,20 @@ function fn(x) {
     // Two fixed decimals: their ten-thousandths divided, as whole numbers (exact as doubles), so
     // the quotient is rounded once, as Power BI's is (TPC-DS SF1 fuzz3-0126: 25.56359375, its
     // doubles' quotient a tick off on a 9-digit boundary).
-    case 'divide': if (x.a[0]?.t === 'decimal' && x.a[1]?.t === 'decimal') {
-      const ticks = v => cast(cast(call('round', [pop('mul', [v, lit(10000, 'int')], 'double'), lit(0, 'int')], 'double'), 'int'), 'double');
-      const [tp, tq] = [ticks(p), ticks(q)];
-      return a.length === 2 ? pop('div', [tp, pop('nullif', [tq, lit(0, 'int')], 'double')], x.t)
-        : caseOf([[cond('isnull', [p]), lit(null, x.t)], [cond('eq', [coalesce(q, lit(0, 'int')), lit(0, 'int')]), s]], pop('div', [tp, tq], x.t), x.t);
-    }
-      return a.length === 2 ? pop('div', [p, pop('nullif', [q, lit(0, 'int')], q.t)], x.t)
+    // Power BI: DIVIDE(BLANK(), b) is BLANK without reading b; guard with CASE WHEN p IS NULL
+    // whenever b may raise a runtime error so SQL `/` cannot evaluate b eagerly on mixed chunks.
+    case 'divide': {
+      const guardBlank = body => (!p.nn && mayRaise(q) ? caseOf([[cond('isnull', [p]), lit(null, x.t)]], body, x.t) : body);
+      if (x.a[0]?.t === 'decimal' && x.a[1]?.t === 'decimal') {
+        const ticks = v => cast(cast(call('round', [pop('mul', [v, lit(10000, 'int')], 'double'), lit(0, 'int')], 'double'), 'int'), 'double');
+        const [tp, tq] = [ticks(p), ticks(q)];
+        return a.length === 2 ? guardBlank(pop('div', [tp, pop('nullif', [tq, lit(0, 'int')], 'double')], x.t))
+          : caseOf([[cond('isnull', [p]), lit(null, x.t)], [cond('eq', [coalesce(q, lit(0, 'int')), lit(0, 'int')]), s]], pop('div', [tp, tq], x.t), x.t);
+      }
+      return a.length === 2 ? guardBlank(pop('div', [p, pop('nullif', [q, lit(0, 'int')], q.t)], x.t))
       // (A blank numerator: a blank, whatever the alternative: DIVIDE(BLANK(), 0, 5) is blank.)
-      : caseOf([[cond('isnull', [p]), lit(null, x.t)], [cond('eq', [coalesce(q, lit(0, 'int')), lit(0, 'int')]), s]], pop('div', [p, q], x.t), x.t);
+        : caseOf([[cond('isnull', [p]), lit(null, x.t)], [cond('eq', [coalesce(q, lit(0, 'int')), lit(0, 'int')]), s]], pop('div', [p, q], x.t), x.t);
+    }
     // A fixed decimal over a whole number: the exact quotient of ten-thousandths, rounded half
     // away from zero, in whole numbers (|n| div |d|, and one more when twice the remainder is at
     // least |d|). Over 0 (or, for DIVIDE, a blank): as / and DIVIDE do with any number.

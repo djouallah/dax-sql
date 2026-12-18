@@ -506,7 +506,7 @@ export function rowRefs(x, rowId, out = new Set(), seen = new Set()) {
   // A column holds no expression; its ref may be the model's column, whose table reaches parsed DAX.
   if (x.k === 'col') { if (x.row.id === rowId) out.add(x.ref); return out; }
   for (const [k, v] of Object.entries(x)) {
-    if (k === 'row' || k === 'lrow' || k === 'cols' || k === 'table' || k === 'base' || k === 'lineage') continue;
+    if (k === 'row' || k === 'lrow' || k === 'cols' || (k === 'table' && !v?.k) || k === 'base' || k === 'lineage') continue;
     if (k === 'ctx') { for (const f of v.filters) rowRefs(f, rowId, out, seen); continue; }
     if (Array.isArray(v)) v.forEach(y => rowRefs(y, rowId, out, seen));
     else if (v && typeof v === 'object') rowRefs(v, rowId, out, seen);

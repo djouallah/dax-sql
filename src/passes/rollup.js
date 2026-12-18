@@ -3645,16 +3645,22 @@ function fuseSiblingJoins(root) {
 
       if (step.kind === 'cross' && isOneRow(step.right)) {
         const cRight = canonExpanded(step.right, canonMemo);
-        // 2a. Identical 1-row CROSS JOIN deduplication.
+        // 2a. Identical 1-row CROSS JOIN deduplication (only when every exposed column maps into `dup`).
         const dup = kept.find(k => k.kind === 'cross' && k.cRight?.key === cRight.key);
         if (dup) {
+          const dupMap = [];
+          let allMapped = true;
           for (const rc of step.right.cols) {
             const idx = cRight.idxOf.get(rc);
-            const match = [...dup.cRight.idxOf.entries()].find(([, j]) => j === idx)?.[0];
-            if (match) substMap.set(rc, match);
+            const match = idx == null ? null : [...dup.cRight.idxOf.entries()].find(([, j]) => j === idx)?.[0];
+            if (!match) { allMapped = false; break; }
+            dupMap.push([rc, match]);
           }
-          changed = true;
-          continue;
+          if (allMapped) {
+            for (const [rc, match] of dupMap) substMap.set(rc, match);
+            changed = true;
+            continue;
+          }
         }
         // 2b. Merge sibling 0-key CROSS JOIN aggregates over the exact same canonical source.
         const { rel: aggRight, colMap: aggRightMap } = unwrapRefProject(step.right);
@@ -3665,26 +3671,35 @@ function fuseSiblingJoins(root) {
             const srcMap = new Map();
             for (const sc of aggRight.src.cols) {
               const idx = cSrc.idxOf.get(sc);
-              const match = [...sib.cAggSrc.idxOf.entries()].find(([, j]) => j === idx)?.[0];
+              const match = idx == null ? null : [...sib.cAggSrc.idxOf.entries()].find(([, j]) => j === idx)?.[0];
               if (match) srcMap.set(sc, match);
             }
-            const mergedAggs = [...sib.aggNode.aggs];
-            for (const a of aggRight.aggs) {
-              const newArg = a.arg ? subst(a.arg, srcMap) : null;
-              const newExtra = a.extra ? { ...a.extra } : {};
-              mergedAggs.push({ col: a.col, fn: a.fn, arg: newArg, extra: newExtra });
+            const srcSet = new Set(aggRight.src.cols);
+            const allRefsMapped = aggRight.aggs.every(a => [...aggRefs(a)].every(c => !srcSet.has(c) || srcMap.has(c)));
+            if (allRefsMapped) {
+              const mergedAggs = [...sib.aggNode.aggs];
+              for (const a of aggRight.aggs) {
+                const newArg = a.arg ? subst(a.arg, srcMap) : null;
+                const newExtra = a.extra ? {
+                  ...a.extra,
+                  ...(a.extra.delim ? { delim: subst(a.extra.delim, srcMap) } : {}),
+                  ...(a.extra.k ? { k: subst(a.extra.k, srcMap) } : {}),
+                  ...(a.extra.order ? { order: a.extra.order.map(o => ({ ...o, expr: subst(o.expr, srcMap) })) } : {}),
+                } : {};
+                mergedAggs.push({ col: a.col, fn: a.fn, arg: newArg, extra: newExtra });
+              }
+              sib.aggNode = { ...sib.aggNode, aggs: mergedAggs, cols: mergedAggs.map(a => a.col) };
+              // Expose both `sib`'s original output cols and `step.right`'s output cols through a ref project.
+              const sibProjItems = [
+                ...sib.right.cols.map(c => ({ col: c, expr: P.ref(sib.aggOutMap.get(c) ?? c) })),
+                ...step.right.cols.map(c => ({ col: c, expr: P.ref(aggRightMap.get(c)) })),
+              ];
+              for (const c of step.right.cols) { sib.aggOutMap.set(c, aggRightMap.get(c)); availCols.add(c); }
+              sib.right = P.projectAs(sib.aggNode, sibProjItems);
+              sib.cRight = canonExpanded(sib.right, canonMemo);
+              changed = true;
+              continue;
             }
-            sib.aggNode = { ...sib.aggNode, aggs: mergedAggs, cols: mergedAggs.map(a => a.col) };
-            // Expose both `sib`'s original output cols and `step.right`'s output cols through a ref project.
-            const sibProjItems = [
-              ...sib.right.cols.map(c => ({ col: c, expr: P.ref(sib.aggOutMap.get(c) ?? c) })),
-              ...step.right.cols.map(c => ({ col: c, expr: P.ref(aggRightMap.get(c)) })),
-            ];
-            for (const c of step.right.cols) { sib.aggOutMap.set(c, aggRightMap.get(c)); availCols.add(c); }
-            sib.right = P.projectAs(sib.aggNode, sibProjItems);
-            sib.cRight = canonExpanded(sib.right, canonMemo);
-            changed = true;
-            continue;
           }
           kept.push({ ...step, cRight, aggNode: aggRight, aggOutMap: new Map(aggRightMap), cAggSrc: cSrc });
           for (const c of step.right.cols) availCols.add(c);

@@ -9,6 +9,9 @@ import { kids, scalarsOf, existsOf } from './decorrelate.js';
 
 const COMPARE = new Set(['eq', 'ne', 'lt', 'le', 'gt', 'ge', 'key']);
 const FLOAT = new Set(['sum', 'avg']);
+// Rounding/truncation functions are discontinuous at half/integer boundaries, where floating-point
+// addition order can flip a tie (e.g. 569694.5500000003 vs 569694.5499999991 under ROUND(..., 1)).
+const ROUND_FN = new Set(['round', 'floor', 'ceil', 'trunc']);
 
 export function exact(root) {
   // What makes each column: an aggregate's, or the columns an expression or a pick reads.
@@ -22,9 +25,13 @@ export function exact(root) {
     switch (r.k) {
       case 'aggregate':
         r.aggs.forEach(a => made.set(a.col, { agg: a }));
-        r.keys.forEach(k => made.set(k.col, { reads: refs(k.expr) }));
+        r.keys.forEach(k => { if (!(k.expr.k === 'ref' && k.expr.col === k.col)) made.set(k.col, { reads: refs(k.expr) }); });
         break;
-      case 'project': r.items.forEach(i => made.set(i.col, { reads: refs(i.expr) })); break;
+      case 'project':
+        // Skip identity pass-through projections (`{ col: c, expr: ref(c) }`) so they never
+        // overwrite an inner aggregate producer with a self-loop `c -> c`.
+        r.items.forEach(i => { if (!(i.expr.k === 'ref' && i.expr.col === i.col)) made.set(i.col, { reads: refs(i.expr) }); });
+        break;
       case 'shared': index(r.def.rel); r.cols.forEach((c, i) => made.set(c, { reads: [r.picks[i]] })); break;
       case 'union': r.cols.forEach((c, i) => made.set(c, { reads: r.picks.map(p => p[i]) })); break;
     }
@@ -51,11 +58,16 @@ export function exact(root) {
     }
     return out;
   };
+  const setExact = g => { g.extra = { ...g.extra, t: g.extra?.t ?? g.col.t, exact: true }; };
   const mark = x => walk(x, y => {
+    if (y.k === 'pop' && y.op === 'call' && ROUND_FN.has(y.name) && y.a.length >= 1) {
+      for (const g of sums(y.a[0], true)) setExact(g);
+      return;
+    }
     if ((y.k !== 'pop' && y.k !== 'op') || !COMPARE.has(y.op) || y.a.length !== 2) return;
     const a = sums(y.a[0], true), b = sums(y.a[1], true);
     if (!a.size || !b.size) return;
-    for (const g of [...a, ...b]) g.extra = { ...g.extra, exact: true };
+    for (const g of [...a, ...b]) setExact(g);
   });
   const done = new Set();
   const visit = r => {
@@ -66,12 +78,12 @@ export function exact(root) {
     if (r.k === 'shared') visit(r.def.rel);
     scalarsOf(r).forEach(mark);
     // A ranking (TOPN's ties, RANK's) compares the values it orders by: each of their sums exact.
-    if (r.k === 'window') for (const f of r.fns) for (const o of f.order) for (const g of sums(o.expr, true)) g.extra = { ...g.extra, exact: true };
+    if (r.k === 'window') for (const f of r.fns) for (const o of f.order) for (const g of sums(o.expr, true)) setExact(g);
   };
   for (const d of root.defs ?? []) visit(d.rel);
   visit(root.src);
   // Explicit ORDER BY keys on a float sum can tie and be broken by secondary keys: sum exact.
-  for (const o of root.order ?? []) if (o.explicit) for (const g of sums(o.expr, true)) g.extra = { ...g.extra, exact: true };
+  for (const o of root.order ?? []) if (o.explicit) for (const g of sums(o.expr, true)) setExact(g);
   return root;
 }
 

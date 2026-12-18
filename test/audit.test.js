@@ -187,3 +187,40 @@ test('a relationship written from its one side is the same relationship', () => 
   assert.equal(sql({ from: { table: 'D', column: 'k' }, to: { table: 'F', column: 'k' }, fromCardinality: 'one', toCardinality: 'many' }),
     sql({ from: { table: 'F', column: 'k' }, to: { table: 'D', column: 'k' } }));
 });
+
+test('agree-daily regressions: rollup shared CROSS JOIN merge, exact pass through identity projects & ROUND, DIVIDE(BLANK, error), window unbound rowRefs', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { tmslToModel } = await import('../formats/tmsl.js');
+  const { checkPlan } = await import('../src/check.js');
+
+  // 1. rollup fuseSiblingJoins: sibling 0-key CROSS JOIN aggregates picking different columns of a shared CTE.
+  const contoso = tmslToModel(JSON.parse(readFileSync(new URL('../conformance/models/contoso/model.bim', import.meta.url), 'utf8')));
+  const cc = createCompiler(contoso, { roles: ['RedOnly'] });
+  const q1 = `EVALUATE SUMMARIZECOLUMNS('Date'[Year], 'Date'[Quarter], "m0", CALCULATE(VAR v = [Red Sales Kept] RETURN v * 2 + [Quantity], DATESBETWEEN('Date'[Date], DATE(2023, 3, 22), DATE(2023, 11, 8))))`;
+  for (const o of [{ correlated: true }, { unnest: true }, {}]) checkPlan(cc.plan(q1, o), 'agree-1');
+
+  // 2 & 3. exact.js: preserves aggregate producers across identity pass-through projections and marks float sums inside ROUND as exact.
+  const patterns = tmslToModel(JSON.parse(readFileSync(new URL('../conformance/models/patterns/model.bim', import.meta.url), 'utf8')));
+  const cp = createCompiler(patterns);
+  const q2 = `EVALUATE SUMMARIZECOLUMNS(FILTER(ALL('Customer'[Country]), 'Customer'[Country] <> "United States"), "m1", CALCULATE(ROUND(SUM('Sales'[Net Price]), 1), FILTER(ALL('Product'[Color]), 'Product'[Color] <> "Yellow"), PARALLELPERIOD('Date'[Date], -1, YEAR)))`;
+  assert.match(cp.planSql(q2).sql, /DECIMAL\(38,\s*15\)/i);
+
+  const edges = tmslToModel(JSON.parse(readFileSync(new URL('../conformance/models/edges/model.bim', import.meta.url), 'utf8')));
+  const ce = createCompiler(edges);
+  const q3 = `EVALUATE SUMMARIZECOLUMNS('Date'[Month], 'Date'[Quarter], 'StoreProfile'[Format], "m0", CALCULATE(ABS(AVERAGE('Sales'[Unit Price])), ALLSELECTED('Product'[Brand])), "m1", MAX(IF(HASONEVALUE('Date'[Quarter]), [Sales YoY %]), [Sales YTD]))`;
+  assert.match(ce.compile(q3).sql, /DECIMAL\(38,\s*15\)/i);
+
+  // 4. standard.js DIVIDE: blank numerator short-circuits without evaluating error-raising divisor across chunk orders.
+  await con.run(`CREATE TABLE DivErr(k BIGINT, b BOOLEAN, txt VARCHAR); INSERT INTO DivErr VALUES (1, TRUE, NULL), (2, FALSE, 'High');`);
+  const cd = createCompiler({ tables: [{ name: 'DivErr', columns: [
+    { name: 'k', type: 'int', key: true }, { name: 'b', type: 'bool' }, { name: 'txt', type: 'string' },
+  ] }] });
+  const q4 = `EVALUATE ADDCOLUMNS(DivErr, "r", DIVIDE(IF(DivErr[b], 10), MAX(1, DivErr[txt]))) ORDER BY DivErr[k]`;
+  for (const o of [{ correlated: true }, { unnest: true }, {}]) {
+    assert.deepEqual((await con.runAndReadAll(cd.planSql(q4, o).sql)).getRows(), [[1n, true, null, 10], [2n, false, 'High', null]]);
+  }
+
+  // 5. lower.js walkFiltering & ir.js rowRefs: walk window.unbound.table so Fusion sees outer row refs inside OFFSET filters.
+  const q5 = `EVALUATE SUMMARIZECOLUMNS('Time Intelligence'[Time Intelligence], 'Date'[Year], "m0", CALCULATE([Visual Prev Month Sales], PARALLELPERIOD('Date'[Date], -1, QUARTER)))`;
+  for (const o of [{ correlated: true }, { unnest: true }, {}]) checkPlan(cp.plan(q5, o), 'agree-5');
+});

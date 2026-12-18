@@ -1287,7 +1287,8 @@ LIMIT 10
   (`ROLLUPADDISSUBTOTAL(b, "name")`); a level in parentheses rolls its columns up together
   (`ROLLUP((b, c))`, `ROLLUPGROUP`), and several levels are DAX's hierarchy of them. Each level
   is named by a `GROUPING(col) AS name` of the SELECT, `col` one of its columns: the subtotal
-  flag is Boolean inside DAX and returned as SQL's 1/0. A level the SELECT has no `GROUPING`
+  flag is Boolean for standalone model queries (`compile`, like DAX). In surrounding SQL
+  (`compileStatement` and semantic views), `GROUPING` returns integer 1/0. A level the SELECT has no `GROUPING`
   of has a flag of its own, left out of the result.
 - **HAVING** is a `FILTER` of the groups. It reads the SELECT's names and aggregates, the
   groups' columns, and measures the SELECT leaves out, on each group (context transition).

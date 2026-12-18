@@ -320,10 +320,12 @@ export function createCompiler(input, options = {}) {
   // A SELECT over the model: the DAX query's tree it builds, compiled as DAX's is (no DAX text
   // between them), with its LIMIT and OFFSET.
   const sqlTranslator = new SqlTranslator(model);
-  function translateSql(text, extra = null) {
-    const t = sqlTranslator.translate(text);
+  const statementTranslator = new SqlTranslator(model, { integerGrouping: true });
+  function translateSql(text, extra = null, translator = sqlTranslator) {
+    const t = translator.translate(text);
     const limit = t.limit != null || t.offset != null ? { n: t.limit, offset: t.offset } : null;
-    const [out] = compileAll(t.query, `SQL ${text}`, limit ? { ...(extra ?? {}), limit } : extra);
+    const key = translator === statementTranslator ? `STATEMENT ${text}` : `SQL ${text}`;
+    const [out] = compileAll(t.query, key, limit ? { ...(extra ?? {}), limit } : extra);
     return { ...t, out };
   }
   const compileSql = (text, extra = null) => translateSql(text, extra).out;
@@ -339,7 +341,7 @@ export function createCompiler(input, options = {}) {
     if (/^\s*(DEFINE|EVALUATE)\b/i.test(text)) throw new DaxError('SQL: a DAX query is not SQL', { code: 'ERROR' });
     const relation = t => {
       const ex = dialect.nestedWith ? extra : { ...(extra ?? {}), aliasStart: aliases };
-      const { query, out } = translateSql(t, ex);
+      const { query, out } = translateSql(t, ex, statementTranslator);
       aliases = out.aliases;
       return { text: t, dax: printDaxQuery(query), sql: out.sql, ctes: out.ctes, body: out.body, ordered: out.ordered && !out.limited, ...(out.probes ? { probes: out.probes } : {}) };
     };

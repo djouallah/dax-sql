@@ -1011,8 +1011,10 @@ test('Ossie SQL: NULL arithmetic and integer GROUPING flags in a mixed model', a
     const run = async text => (await con.runAndReadAll(c.compileStatement(text, 'm').sql)).getRowsJS();
     assert.deepEqual(await run('SELECT city, missing, adjusted, AGG(native) AS n FROM m GROUP BY ALL ORDER BY city'),
       [['A', null, null, -1], ['B', null, 4n, -1]]);
-    assert.deepEqual(await run('SELECT city, GROUPING(city) AS g FROM m GROUP BY ROLLUP(city) ORDER BY g, city'),
-      [['A', 0n], ['B', 0n], [null, 1n]]);
+    const rollup = 'SELECT city, GROUPING(city) AS g FROM m GROUP BY ROLLUP(city) ORDER BY g, city';
+    assert.deepEqual((await con.runAndReadAll(c.compile(rollup).sql)).getRowsJS(),
+      [['A', false], ['B', false], [null, true]]);
+    assert.deepEqual(await run(rollup), [['A', 0n], ['B', 0n], [null, 1n]]);
   } finally {
     con.closeSync();
     db.closeSync();

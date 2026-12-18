@@ -641,7 +641,12 @@ function rewriteWindowAst(n, baseVar, slotMap) {
 }
 
 export class SqlTranslator {
-  constructor(model) { this.model = model; this.base = this; this.defines = []; }
+  constructor(model, { integerGrouping = false } = {}) {
+    this.model = model;
+    this.base = this;
+    this.defines = [];
+    this.integerGrouping = integerGrouping;
+  }
 
   // A column by its parts: [table, column] or [column], of the one table that has it. Over the
   // datasets of a FROM (`scope`), [alias, column] or [column] of one of them.
@@ -1509,8 +1514,9 @@ export class SqlTranslator {
       }
     }
     const groupings = new Map(rollups.flat().flatMap(l => {
-      const bit = D.call('IF', D.ref(l.flag.name), D.num(1), D.num(0));
-      return l.cols.map(c => [c, bit]);
+      const flag = D.ref(l.flag.name);
+      const value = this.integerGrouping ? D.call('IF', flag, D.num(1), D.num(0)) : flag;
+      return l.cols.map(c => [c, value]);
     }));
     const itemRef = it => it.grouping ? groupings.get(it.grouping) : it.col ? D.col(it.col) : it.constant ?? D.ref(it.name);
     const zeroRef = it => (it.count ? D.call('COALESCE', itemRef(it), D.num(0)) : itemRef(it));

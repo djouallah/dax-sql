@@ -39,7 +39,7 @@ const PAIRS = [
   [`SELECT Category.Category, Product.Color, AGG("Sales Amount") AS s, GROUPING(Product.Color) AS sub FROM m
     GROUP BY Category.Category, ROLLUP(Product.Color)`,
     `EVALUATE SELECTCOLUMNS(SUMMARIZECOLUMNS(Category[Category], ROLLUPADDISSUBTOTAL(Product[Color], "sub"), "s", [Sales Amount]),
-      "Category", Category[Category], "Color", Product[Color], "s", [s], "sub", IF([sub], 1, 0))`],
+      "Category", Category[Category], "Color", Product[Color], "s", [s], "sub", [sub])`],
   // A ROLLUP the SELECT has no GROUPING of: its flags left out of the result.
   [`SELECT Category.Category, Product.Color, AGG("Sales Amount") AS s FROM m GROUP BY ROLLUP(Category.Category, Product.Color)`,
     `EVALUATE SELECTCOLUMNS(SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Category[Category], "a", Product[Color], "b"), "s", [Sales Amount]),
@@ -47,7 +47,7 @@ const PAIRS = [
   [`SELECT Category, Color, AGG(Orders) o, GROUPING(Category) "all" FROM m WHERE Customer.City <> 'Paris'
     GROUP BY ROLLUP((Category, Color)) HAVING o > 1`,
     `EVALUATE SELECTCOLUMNS(CALCULATETABLE(FILTER(SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(ROLLUPGROUP(Category[Category], Product[Color]), "all"), "o", [Orders]), [o] > 1),
-      Customer[City] <> "Paris"), "Category", Category[Category], "Color", Product[Color], "o", [o], "all", IF([all], 1, 0))`],
+      Customer[City] <> "Paris"), "Category", Category[Category], "Color", Product[Color], "o", [o], "all", [all])`],
   // CASE, a date, an expression of aggregates.
   [`SELECT 'Date'[Month], CASE WHEN AGG(Orders) > 2 THEN 'many' ELSE 'few' END AS n,
       AGG("Sales Amount") / AGG(Orders) AS per

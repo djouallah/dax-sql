@@ -989,6 +989,41 @@ test('ossieToTmsl: a document that lacks what the reader goes by, or names a typ
   assert.deepEqual(cols.map(c => c.dataType), ['dateTime', undefined]);
 });
 
+test('Ossie reader: one-argument LAST_DAY in a field and an aggregate metric', async () => {
+  const skipped = [];
+  const model = ossieToModel({
+    version: OSSIE.version, name: 'dates',
+    datasets: [{
+      name: 'events', source: 'events', primary_key: ['id'],
+      fields: [
+        { name: 'id', datatype: 'Integer', expression: { sql: 'id' } },
+        { name: 'd', datatype: 'Date', expression: { sql: 'd' } },
+        { name: 'month_end', datatype: 'Date', expression: { sql: 'last_day(d)' } },
+      ],
+      metrics: [
+        { name: 'last_end', expression: { sql: 'LAST_DAY(MAX(d))' } },
+        { name: 'n', expression: { sql: 'COUNT(*)' } },
+      ],
+    }],
+  }, { onSkip: s => skipped.push(s) });
+  assert.deepEqual(skipped, []);
+  const db = await DuckDBInstance.create(':memory:');
+  const con = await db.connect();
+  try {
+    await con.run(`CREATE TABLE events (id BIGINT, d DATE);
+      INSERT INTO events VALUES (1, DATE '2024-02-10'), (2, DATE '2025-02-28'),
+        (3, DATE '2026-12-01'), (4, NULL);`);
+    const { sql } = createCompiler(model).planSql(`EVALUATE SUMMARIZECOLUMNS(
+      events[id], events[month_end], "last", [last_end], "n", [n]) ORDER BY events[id]`);
+    const expected = await con.runAndReadAll(`SELECT id, last_day(d), last_day(max(d)), count(*)
+      FROM events GROUP BY id, d ORDER BY id`);
+    assert.deepEqual((await con.runAndReadAll(sql)).getRowsJS(), expected.getRowsJS());
+  } finally {
+    con.closeSync();
+    db.closeSync();
+  }
+});
+
 test('Ossie main (#868, #848, #816, #753): opaque OSSIE_SQL_2026 in nonportable_dialects, ISO DAYOFWEEK, boundary DATEDIFF, DATE_TRUNC week', async () => {
   const skipped = [];
   const doc = {

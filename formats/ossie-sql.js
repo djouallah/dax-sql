@@ -933,6 +933,11 @@ function toDax(root, resolve, metric = () => null, keysOf = () => [], { winRel =
         if ((e.fn === 'EXTRACT' || e.fn === 'DATE_PART') && e.args.length === 2 && !e.distinct && e.args[0].k === 'str') {
           return datePart(e.args[0].v.toUpperCase(), e.args[1]);
         }
+        // Accept month-end expressions from SQL tools on input only.
+        if (e.fn === 'LAST_DAY' && e.args.length === 1 && !e.distinct) {
+          const d = dax(e.args[0]);
+          return nullGuard(e.args, [d], `EOMONTH(${d}, 0)`);
+        }
         if (e.fn === 'DATE_TRUNC' && e.args.length === 2 && !e.distinct && e.args[0].k === 'str') {
           const d = dax(e.args[1]), unit = e.args[0].v.toLowerCase();
           const start = {

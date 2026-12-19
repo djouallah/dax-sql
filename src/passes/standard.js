@@ -749,16 +749,18 @@ function fn(x) {
     // Power BI: DIVIDE(BLANK(), b) is BLANK without reading b; guard with CASE WHEN p IS NULL
     // whenever b may raise a runtime error so SQL `/` cannot evaluate b eagerly on mixed chunks.
     case 'divide': {
-      const guardBlank = body => (!p.nn && mayRaise(q) ? caseOf([[cond('isnull', [p]), lit(null, x.t)]], body, x.t) : body);
+      const bp = (!p.nn && mayRaise(q)) || a.length > 2 ? bind(p, 'dn') : p;
+      const bq = a.length > 2 && !mayRaise(q) ? bind(q, 'dd') : q;
+      const guardBlank = body => (!bp.nn && mayRaise(q) ? caseOf([[cond('isnull', [bp]), lit(null, x.t)]], body, x.t) : body);
       if (x.a[0]?.t === 'decimal' && x.a[1]?.t === 'decimal') {
         const ticks = v => cast(cast(call('round', [pop('mul', [v, lit(10000, 'int')], 'double'), lit(0, 'int')], 'double'), 'int'), 'double');
-        const [tp, tq] = [ticks(p), ticks(q)];
+        const [tp, tq] = [ticks(bp), ticks(bq)];
         return a.length === 2 ? guardBlank(pop('div', [tp, pop('nullif', [tq, lit(0, 'int')], 'double')], x.t))
-          : caseOf([[cond('isnull', [p]), lit(null, x.t)], [cond('eq', [coalesce(q, lit(0, 'int')), lit(0, 'int')]), s]], pop('div', [tp, tq], x.t), x.t);
+          : caseOf([[cond('isnull', [bp]), lit(null, x.t)], [cond('eq', [coalesce(bq, lit(0, 'int')), lit(0, 'int')]), s]], pop('div', [tp, tq], x.t), x.t);
       }
-      return a.length === 2 ? guardBlank(pop('div', [p, pop('nullif', [q, lit(0, 'int')], q.t)], x.t))
+      return a.length === 2 ? guardBlank(pop('div', [bp, pop('nullif', [bq, lit(0, 'int')], bq.t)], x.t))
       // (A blank numerator: a blank, whatever the alternative: DIVIDE(BLANK(), 0, 5) is blank.)
-        : caseOf([[cond('isnull', [p]), lit(null, x.t)], [cond('eq', [coalesce(q, lit(0, 'int')), lit(0, 'int')]), s]], pop('div', [p, q], x.t), x.t);
+        : caseOf([[cond('isnull', [bp]), lit(null, x.t)], [cond('eq', [coalesce(bq, lit(0, 'int')), lit(0, 'int')]), s]], pop('div', [bp, bq], x.t), x.t);
     }
     // A fixed decimal over a whole number: the exact quotient of ten-thousandths, rounded half
     // away from zero, in whole numbers (|n| div |d|, and one more when twice the remainder is at

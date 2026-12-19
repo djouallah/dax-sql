@@ -76,25 +76,19 @@ class Builder {
     if (this.inline || !this.stages.length) return tr(`(${expr})`);
     const hint = this.spark ? '/*+ COALESCE(1) */ ' : '';
     const ctes = [`dax_b0 AS (SELECT ${hint}${this.stages[0].items.join(', ')})`];
-    let since = 0;
     for (let i = 1; i < this.stages.length; i++) {
       const st = this.stages[i];
       if (st.sum) {
         const carry = st.prevCols.map(c => `MAX(${c}) AS ${c}`).join(', ');
         ctes.push(`dax_b${i} AS (SELECT ${carry}, SUM(${st.term}) AS ${st.name} FROM (SELECT *, UNNEST(range(CAST(0 AS BIGINT), CAST(${st.n} AS BIGINT))) AS dax_k FROM dax_b${i - 1}))`);
-        since = 0;
-      } else {
-        const heavy = this.spark && (++since >= 4 || st.items.some(it => it.includes('AGGREGATE(') || it.length > 300));
-        if (heavy) since = 0;
-        ctes.push(`dax_b${i} AS (SELECT ${heavy ? hint : ''}*, ${st.items.join(', ')} FROM dax_b${i - 1})`);
-      }
+      } else ctes.push(`dax_b${i} AS (SELECT ${hint}*, ${st.items.join(', ')} FROM dax_b${i - 1})`);
     }
     return tr(`(WITH ${ctes.join(', ')} SELECT ${expr} FROM dax_b${this.stages.length - 1})`);
   }
   lift(expr, src, rid, alias, addCte) {
     const tr = s => (this.tsql ? asTsql(s) : this.spark ? asSpark(s) : s);
     const hint = this.spark ? '/*+ COALESCE(1) */ ' : '';
-    let prev = alias('st'), sumCount = 0, since = 0;
+    let prev = alias('st'), sumCount = 0;
     addCte({ name: prev, sql: `SELECT ${hint}${rid}, ${this.stages[0].items.map((it, idx) => (idx < this.argCount ? it : tr(it))).join(', ')} FROM ${src}` });
     for (let i = 1; i < this.stages.length; i++) {
       const st = this.stages[i], next = alias('st');
@@ -105,12 +99,7 @@ class Builder {
           ? `(SELECT _p.*, _g.value AS dax_k FROM ${prev} AS _p CROSS APPLY GENERATE_SERIES(CAST(0 AS BIGINT), COALESCE(CAST(${st.n} AS BIGINT), CAST(1 AS BIGINT)) - 1) AS _g) AS _u`
           : `(SELECT *, UNNEST(range(CAST(0 AS BIGINT), COALESCE(CAST(${st.n} AS BIGINT), CAST(1 AS BIGINT)))) AS dax_k FROM ${prev}) AS _u`;
         addCte({ name: next, sql: tr(`SELECT ${rid}, ${carry}, SUM(${st.term}) AS ${st.name} FROM ${gen} GROUP BY ${rid}`), temp: this.tsql && sumCount === 2 });
-        since = 0;
-      } else {
-        const heavy = this.spark && (++since >= 4 || st.items.some(it => it.includes('AGGREGATE(') || it.length > 300));
-        if (heavy) since = 0;
-        addCte({ name: next, sql: tr(`SELECT ${heavy ? hint : ''}*, ${st.items.join(', ')} FROM ${prev}`) });
-      }
+      } else addCte({ name: next, sql: tr(`SELECT ${hint}*, ${st.items.join(', ')} FROM ${prev}`) });
       prev = next;
     }
     const res = alias('st');
@@ -131,6 +120,32 @@ function gammaP(b, a, x) {
 
 // Regularized incomplete beta I_x(a, b) via power series on the rapidly converging side.
 function betaCDF(b, a, bb, x) {
+  if (b.spark && b.inline) {
+    const body = `ELEMENT_AT(TRANSFORM(ARRAY(NAMED_STRUCT('a', GREATEST(${a}, 1e-15), 'b', GREATEST(${bb}, 1e-15), 'x', CAST(${x} AS DOUBLE))), _b0 ->
+      ELEMENT_AT(TRANSFORM(ARRAY(NAMED_STRUCT('a', _b0.a, 'b', _b0.b, 'x', _b0.x, 'f', CASE WHEN _b0.x > (_b0.a + 1e0) / (_b0.a + _b0.b + 2e0) THEN 1 ELSE 0 END)), _b1 ->
+        ELEMENT_AT(TRANSFORM(ARRAY(NAMED_STRUCT(
+          'A', CASE WHEN _b1.f = 1 THEN _b1.b ELSE _b1.a END,
+          'B', CASE WHEN _b1.f = 1 THEN _b1.a ELSE _b1.b END,
+          'X', CASE WHEN _b1.x <= 0e0 OR _b1.x >= 1e0 THEN 0.5e0 WHEN _b1.f = 1 THEN 1e0 - _b1.x ELSE _b1.x END,
+          'x', _b1.x, 'f', _b1.f
+        )), _b2 ->
+          ELEMENT_AT(TRANSFORM(ARRAY(NAMED_STRUCT(
+            'A', _b2.A, 'B', _b2.B, 'x', _b2.x, 'f', _b2.f,
+            'lx', LN(_b2.X), 'l1x', LN(1e0 - _b2.X), 'lgB', ${lgammaInline('_b2.B')}
+          )), _b3 ->
+            ELEMENT_AT(TRANSFORM(ARRAY(AGGREGATE(
+              CASE WHEN CAST(GREATEST(LEAST(CEIL(45e0 / (-_b3.lx) + 3e0 * (_b3.A + _b3.B) + 50e0), 500000e0), 1e0) AS BIGINT) > 0
+                THEN SEQUENCE(CAST(0 AS BIGINT), CAST(GREATEST(LEAST(CEIL(45e0 / (-_b3.lx) + 3e0 * (_b3.A + _b3.B) + 50e0), 500000e0), 1e0) AS BIGINT) - 1)
+                ELSE CAST(ARRAY() AS ARRAY<BIGINT>) END,
+              CAST(0 AS DOUBLE),
+              (dax_acc, dax_k) -> dax_acc + EXP(_b3.A * _b3.lx + _b3.B * _b3.l1x + CAST(dax_k AS DOUBLE) * _b3.lx + ${lgammaInline('(_b3.A + _b3.B + CAST(dax_k AS DOUBLE))')} - ${lgPosInline('(_b3.A + CAST(dax_k AS DOUBLE) + 1e0)')} - _b3.lgB)
+            )), _s -> CASE WHEN _b3.x <= 0e0 THEN 0e0 WHEN _b3.x >= 1e0 THEN 1e0 WHEN _b3.f = 1 THEN 1e0 - LEAST(_s, 1e0) ELSE LEAST(_s, 1e0) END), 1)
+          ), 1)
+        ), 1)
+      ), 1)
+    ), 1)`;
+    return `(${body})`;
+  }
   const a0 = b.let(`GREATEST(${a}, 1e-15)`, 'ba');
   const b0 = b.let(`GREATEST(${bb}, 1e-15)`, 'bb');
   const flip = b.let(`CASE WHEN (${x}) > (${a0} + 1e0) / (${a0} + ${b0} + 2e0) THEN 1 ELSE 0 END`, 'bf');
@@ -186,6 +201,18 @@ function newton(b, x0, p, F, f, space = 'x') {
   const from = { x: u => u, log: u => `EXP(LEAST(GREATEST(${u}, -700e0), 700e0))`, logit: u => `(1e0 / (1e0 + EXP(-LEAST(GREATEST(${u}, -700e0), 700e0))))` }[space];
   const dxdu = { x: () => '1e0', log: x => x, logit: x => `(${x} * (1e0 - ${x}))` }[space];
   let u = b.let(to(x0), 'nu');
+  if (b.spark && !b.inline) {
+    const saved = b.inline;
+    b.inline = true;
+    let step;
+    try {
+      const x = from('dax_u');
+      const fx = F(x);
+      step = `(dax_u - (${fx} - ${p}) / NULLIF(${f(x)} * ${dxdu(x)}, 0e0))`;
+    } finally { b.inline = saved; }
+    u = b.let(`AGGREGATE(SEQUENCE(1, 4), CAST(${u} AS DOUBLE), (dax_u, dax_it) -> ${step})`, 'nu');
+    return b.let(from(u), 'nr');
+  }
   const steps = b.inline ? 1 : 4;
   for (let i = 0; i < steps; i++) {
     const x = b.let(from(u), 'nx');

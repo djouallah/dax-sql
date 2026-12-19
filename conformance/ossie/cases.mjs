@@ -119,7 +119,7 @@ export const CASES = [
   fieldCase('trig', 'f_atan', 'ROUND(DEGREES(ATAN(1)), 4)'),
   fieldCase('trig', 'f_atan2', 'CASE WHEN x IS NULL OR y IS NULL THEN NULL ELSE ROUND(DEGREES(ATAN2(y, x)), 4) END'),
 
-  // --- Date / time & casts (40) ---
+  // --- Date / time & casts (44) ---
   fieldCase('date', 'f_year', 'YEAR(d)'),
   fieldCase('date', 'f_qtr', 'QUARTER(d)'),
   fieldCase('date', 'f_mon', 'MONTH(d)'),
@@ -144,6 +144,10 @@ export const CASES = [
   fieldCase('date', 'f_ddiff_d', "DATE_DIFF('day', DATE '2024-01-01', d)"),
   fieldCase('date', 'f_ddiff_w', "DATE_DIFF('day', DATE_TRUNC('week', DATE '2024-01-01'), DATE_TRUNC('week', d)) // 7"),
   fieldCase('date', 'f_ddiff_m', "DATE_DIFF('month', DATE '2024-01-01', d)"),
+  fieldCase('date', 'f_day_null', 'CAST(NULL AS BIGINT)'),
+  fieldCase('date', 'f_ext_day_null', 'CAST(NULL AS BIGINT)'),
+  fieldCase('date', 'f_trunc_null', 'CAST(NULL AS DATE)'),
+  fieldCase('date', 'f_ddiff_null', 'CAST(NULL AS BIGINT)'),
   fieldCase('date', 'f_todate', "DATE '2024-03-15'"),
   fieldCase('date', 'f_todate_f', "CAST(STRPTIME(dstr, '%d/%m/%Y') AS DATE)"),
   fieldCase('date', 'f_tots', "TIMESTAMP '2024-03-15 10:30:00'"),

@@ -12,7 +12,7 @@ Black-box conformance for Apache Ossie's portable expression language (`OSSIE_SQ
 - [data/items.csv](data/items.csv): deterministic 9-row fixture covering NULL propagation, empty
   strings, internal whitespace, delimiters, rounding ties, leap/boundary dates, milliseconds,
   and single-row / all-NULL groups.
-- [cases.mjs](cases.mjs): 155 atomic conformance cases (one per `OSSIE_SQL_2026` field/metric
+- [cases.mjs](cases.mjs): 159 atomic conformance cases (one per `OSSIE_SQL_2026` field/metric
   expression plus SQL `GROUP BY ALL`) and their native DuckDB reference SQL encoding
   `expression_language.md` semantics.
 - [run.mjs](run.mjs): compiles `expressions.ossie.yaml` through `formats/ossie.js` + `src/`

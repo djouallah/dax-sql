@@ -345,6 +345,18 @@ datasets:
       - name: f_ddiff_m
         datatype: Integer
         expression: { sql: "DATEDIFF(month, DATE '2024-01-01', d)" }
+      - name: f_day_null
+        datatype: Integer
+        expression: { sql: "DAY(CASE WHEN id > 0 THEN NULL END)" }
+      - name: f_ext_day_null
+        datatype: Integer
+        expression: { sql: "EXTRACT(DAY FROM CASE WHEN id > 0 THEN NULL END)" }
+      - name: f_trunc_null
+        datatype: Date
+        expression: { sql: "DATE_TRUNC('month', CASE WHEN id > 0 THEN NULL END)" }
+      - name: f_ddiff_null
+        datatype: Integer
+        expression: { sql: "DATEDIFF(day, CASE WHEN id > 0 THEN NULL END, CASE WHEN id > 0 THEN NULL END)" }
       - name: f_todate
         datatype: Date
         expression: { sql: "TO_DATE('2024-03-15')" }

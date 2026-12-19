@@ -438,12 +438,28 @@ export function free(r) {
   let f = _free.get(r);
   if (f) return f;
   f = new Set();
-  const mine = made(r);
-  const add = c => { if (!mine.has(c)) f.add(c); };
-  for (const k of kids(r)) free(k).forEach(add);
+  const children = kids(r);
+  let mine = _made.get(r);
+  const add = c => {
+    // Most references are direct inputs. Only build the full subtree set for deeper reads.
+    if (!mine) {
+      for (const child of children) if (child.cols.includes(c)) return;
+      mine = made(r);
+    }
+    if (!mine.has(c)) f.add(c);
+  };
+  for (const k of children) free(k).forEach(add);
+  let subqueries;
+  const collect = y => {
+    if (y.k === 'ref') add(y.col);
+    else if (y.k === 'exists') (subqueries ??= []).push(y.rel);
+  };
   for (const x of scalarsOf(r)) {
-    refsOf(x).forEach(add);
-    for (const rel of existsOf(x)) free(rel).forEach(add);
+    walk(x, collect);
+    if (subqueries?.length) {
+      for (const rel of subqueries) free(rel).forEach(add);
+      subqueries.length = 0;
+    }
   }
   _free.set(r, f);
   return f;

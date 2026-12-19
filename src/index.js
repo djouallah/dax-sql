@@ -257,7 +257,7 @@ export function createCompiler(input, options = {}) {
       if (!x || typeof x !== 'object' || seen.has(x)) return;
       seen.add(x);
       if (x.k === 'pop' && x.op === 'defined' && own.has(x.name)) { x.a[x.argc] = { k: 'lit', v: null, t: x.t, nn: false }; found = true; }
-      for (const [k, v] of Object.entries(x)) if (k !== 'lineage' && k !== 'table' && k !== 'base') walk(v);
+      for (const k in x) if (k !== 'lineage' && k !== 'table' && k !== 'base' && Object.hasOwn(x, k)) walk(x[k]);
     };
     walk(plan);
     return found ? prune(plan) : plan;

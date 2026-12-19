@@ -76,19 +76,25 @@ class Builder {
     if (this.inline || !this.stages.length) return tr(`(${expr})`);
     const hint = this.spark ? '/*+ COALESCE(1) */ ' : '';
     const ctes = [`dax_b0 AS (SELECT ${hint}${this.stages[0].items.join(', ')})`];
+    let since = 0;
     for (let i = 1; i < this.stages.length; i++) {
       const st = this.stages[i];
       if (st.sum) {
         const carry = st.prevCols.map(c => `MAX(${c}) AS ${c}`).join(', ');
         ctes.push(`dax_b${i} AS (SELECT ${carry}, SUM(${st.term}) AS ${st.name} FROM (SELECT *, UNNEST(range(CAST(0 AS BIGINT), CAST(${st.n} AS BIGINT))) AS dax_k FROM dax_b${i - 1}))`);
-      } else ctes.push(`dax_b${i} AS (SELECT ${hint}*, ${st.items.join(', ')} FROM dax_b${i - 1})`);
+        since = 0;
+      } else {
+        const heavy = this.spark && (++since >= 4 || st.items.some(it => it.includes('AGGREGATE(') || it.length > 300));
+        if (heavy) since = 0;
+        ctes.push(`dax_b${i} AS (SELECT ${heavy ? hint : ''}*, ${st.items.join(', ')} FROM dax_b${i - 1})`);
+      }
     }
     return tr(`(WITH ${ctes.join(', ')} SELECT ${expr} FROM dax_b${this.stages.length - 1})`);
   }
   lift(expr, src, rid, alias, addCte) {
     const tr = s => (this.tsql ? asTsql(s) : this.spark ? asSpark(s) : s);
     const hint = this.spark ? '/*+ COALESCE(1) */ ' : '';
-    let prev = alias('st'), sumCount = 0;
+    let prev = alias('st'), sumCount = 0, since = 0;
     addCte({ name: prev, sql: `SELECT ${hint}${rid}, ${this.stages[0].items.map((it, idx) => (idx < this.argCount ? it : tr(it))).join(', ')} FROM ${src}` });
     for (let i = 1; i < this.stages.length; i++) {
       const st = this.stages[i], next = alias('st');
@@ -99,7 +105,12 @@ class Builder {
           ? `(SELECT _p.*, _g.value AS dax_k FROM ${prev} AS _p CROSS APPLY GENERATE_SERIES(CAST(0 AS BIGINT), COALESCE(CAST(${st.n} AS BIGINT), CAST(1 AS BIGINT)) - 1) AS _g) AS _u`
           : `(SELECT *, UNNEST(range(CAST(0 AS BIGINT), COALESCE(CAST(${st.n} AS BIGINT), CAST(1 AS BIGINT)))) AS dax_k FROM ${prev}) AS _u`;
         addCte({ name: next, sql: tr(`SELECT ${rid}, ${carry}, SUM(${st.term}) AS ${st.name} FROM ${gen} GROUP BY ${rid}`), temp: this.tsql && sumCount === 2 });
-      } else addCte({ name: next, sql: tr(`SELECT ${hint}*, ${st.items.join(', ')} FROM ${prev}`) });
+        since = 0;
+      } else {
+        const heavy = this.spark && (++since >= 4 || st.items.some(it => it.includes('AGGREGATE(') || it.length > 300));
+        if (heavy) since = 0;
+        addCte({ name: next, sql: tr(`SELECT ${heavy ? hint : ''}*, ${st.items.join(', ')} FROM ${prev}`) });
+      }
       prev = next;
     }
     const res = alias('st');

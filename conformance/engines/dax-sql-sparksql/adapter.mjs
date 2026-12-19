@@ -6,7 +6,7 @@
 //   PY=python node conformance/engines/dax-sql-sparksql/adapter.mjs . <request.json>
 //
 // SPARKSQL_WORKERS: parallel Sail workers (defaults to min(4, CPU cores)).
-// SPARKSQL_TIMEOUT_MS: per-query timeout in ms (default 60000).
+// SPARKSQL_TIMEOUT_MS: per-query timeout in ms (default 30000).
 // SPARKSQL_PARTITIONS: spark.sql.shuffle.partitions for each worker (default 1 for conformance).
 // DAXSQL_TIMES: write per-query timings (ms, bytes) to this JSON file.
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -81,7 +81,7 @@ const modelsFile = join(work, 'models.json');
 writeFileSync(modelsFile, JSON.stringify(models));
 
 const PY = process.env.PY || 'python';
-const TIMEOUT_MS = Number(process.env.SPARKSQL_TIMEOUT_MS || 60000);
+const TIMEOUT_MS = Number(process.env.SPARKSQL_TIMEOUT_MS || 30000);
 const WORKERS = Math.max(1, Number(process.env.SPARKSQL_WORKERS || Math.min(4, availableParallelism())));
 const PARTITIONS = process.env.SPARKSQL_PARTITIONS || '1';
 const times = [];

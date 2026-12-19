@@ -19,6 +19,7 @@ import { cultureNamed } from '../format.js';
 // in hand (a join's condition, a row of constants), written where it is read.
 let lets = null;
 let inTry = 0;      // inside IFERROR or ISERROR: a value that holds an error not bound (they split it)
+let inBranch = 0;   // inside a CASE/IF result branch: do not hoist raising expressions out of it
 let seen = null;   // the scalars of this relation already written (a value read twice is bound the second time)
 function bind(expr, name = 'v') {
   // (Not a value that holds DAX's error: IFERROR splits the value from its errors, which a
@@ -252,7 +253,11 @@ function L0(x, pred) {
     case 'fn': return fn(x);
     // Values of different kinds together (a number or a text): as text, as DAX writes them.
     case 'case': {
-      const V = v => x.nativeVariant ? call('dax_variant', [L(v)], 'variant', v.nn) : x.t === 'variant' ? asText(L(v)) : L(v);
+      const V = v => {
+        inBranch++;
+        try { return x.nativeVariant ? call('dax_variant', [L(v)], 'variant', v.nn) : x.t === 'variant' ? asText(L(v)) : L(v); }
+        finally { inBranch--; }
+      };
       const C = c => { const p = L(c, true); return isNum(p.t) || p.t === 'string' ? bool(p, true) : p; };
       return { ...x, w: x.w.map(([c, v]) => [C(c), V(v)]), e: V(x.e) };
     }
@@ -750,8 +755,11 @@ function fn(x) {
     // whenever b may raise a runtime error so SQL `/` cannot evaluate b eagerly on mixed chunks.
     case 'divide': {
       const bp = (!p.nn && mayRaise(q)) || a.length > 2 ? bind(p, 'dn') : p;
-      const bq = a.length > 2 && !mayRaise(q) ? bind(q, 'dd') : q;
-      const guardBlank = body => (!bp.nn && mayRaise(q) ? caseOf([[cond('isnull', [bp]), lit(null, x.t)]], body, x.t) : body);
+      const bq = !mayRaise(q) ? bind(q, 'dd')
+        : inBranch ? q
+        : !bp.nn ? bind(caseOf([[cond('notnull', [bp]), q]], lit(null, q.t), q.t), 'dd')
+        : bind(q, 'dd');
+      const guardBlank = body => (!bp.nn && mayRaise(bq) ? caseOf([[cond('isnull', [bp]), lit(null, x.t)]], body, x.t) : body);
       if (x.a[0]?.t === 'decimal' && x.a[1]?.t === 'decimal') {
         const ticks = v => cast(cast(call('round', [pop('mul', [v, lit(10000, 'int')], 'double'), lit(0, 'int')], 'double'), 'int'), 'double');
         const [tp, tq] = [ticks(bp), ticks(bq)];

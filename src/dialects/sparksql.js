@@ -49,9 +49,7 @@ function pow10Exp(bt) {
   }
   return d === 0 ? m[1].trim() : null;
 }
-const safeDiv = (num, den) => (den.length > 200
-  ? `ELEMENT_AT(TRANSFORM(ARRAY(NAMED_STRUCT('n', ${num}, 'd', ${den})), _q -> CASE WHEN _q.d IS NULL OR _q.d = 0.0e0 THEN CAST(NULL AS DOUBLE) ELSE (_q.n / CASE WHEN _q.d IS NULL OR _q.d = 0.0e0 THEN 1.0e0 ELSE _q.d END) END), 1)`
-  : `(CASE WHEN ${den} IS NULL OR ${den} = 0.0e0 THEN CAST(NULL AS DOUBLE) ELSE (${num} / CASE WHEN ${den} IS NULL OR ${den} = 0.0e0 THEN 1.0e0 ELSE ${den} END) END)`);
+const safeDiv = (num, den) => `(CASE WHEN ${den} IS NULL OR ${den} = 0.0e0 THEN CAST(NULL AS DOUBLE) ELSE (${num} / CASE WHEN ${den} IS NULL OR ${den} = 0.0e0 THEN 1.0e0 ELSE ${den} END) END)`;
 export const SERIES_STEPS = 1000000;
 
 export class SparkSqlDialect extends Dialect {
@@ -133,16 +131,13 @@ export class SparkSqlDialect extends Dialect {
     if (exp) {
       return `(${fl(a)} / POWER(10.0e0, GREATEST(COALESCE(CAST(${exp} AS DOUBLE), 0.0e0), -300.0e0)))`;
     }
-    const m = /^NULLIF\((.+),\s*0(?:L|\.0e0)?\)$/i.exec(bt);
+    const m = /^(?:CAST\s*\(\s*)?NULLIF\((.+),\s*0(?:L|\.0e0)?\)(?:\s+AS\s+DOUBLE\s*\))?$/i.exec(bt);
     if (m) {
       const inner = m[1].trim();
       if (NONZERO_LIT.test(inner) || CONST_POW10.test(inner)) return `(${fl(a)} / ${fl(inner)})`;
       return safeDiv(fl(a), fl(inner));
     }
     const da = fl(a), db = fl(b);
-    if (da.length + db.length > 300) {
-      return `ELEMENT_AT(TRANSFORM(ARRAY(NAMED_STRUCT('a', ${da}, 'b', ${db})), _q -> CASE WHEN _q.b IS NULL THEN CAST(NULL AS DOUBLE) WHEN _q.b = 0.0e0 THEN SIGNUM(_q.a) * CAST('Infinity' AS DOUBLE) ELSE (_q.a / CASE WHEN _q.b IS NULL OR _q.b = 0.0e0 THEN 1.0e0 ELSE _q.b END) END), 1)`;
-    }
     return `(CASE WHEN ${db} IS NULL THEN CAST(NULL AS DOUBLE) WHEN ${db} = 0.0e0 THEN SIGNUM(${da}) * CAST('Infinity' AS DOUBLE) ELSE (${da} / CASE WHEN ${db} IS NULL OR ${db} = 0.0e0 THEN 1.0e0 ELSE ${db} END) END)`;
   }
 

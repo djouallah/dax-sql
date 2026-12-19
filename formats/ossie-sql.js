@@ -229,8 +229,9 @@ export const parseDax = text => {
 
 function lexSql(src) {
   const out = [];
-  // Empty quoted identifiers ("") are invalid in OSSIE_SQL_2026 (apache/ossie#1083).
-  const re = /\s+|--[^\r\n]*|\/\*[\s\S]*?\*\/|("(?:[^"]|"")+")|('(?:[^']|'')*')|(\d+(?:\.\d*)?(?:[eE][-+]?\d+)?|\.\d+(?:[eE][-+]?\d+)?)|([A-Za-z_][A-Za-z0-9_$]*)|(<>|!=|<=|>=|\|\||[-+*/%(),.=<>])/y;
+  // Empty quoted identifiers ("") are invalid (apache/ossie#1083); regular identifiers accept
+  // Unicode letters, combining marks, and decimal digits (apache/ossie#1085).
+  const re = /\s+|--[^\r\n]*|\/\*[\s\S]*?\*\/|("(?:[^"]|"")+")|('(?:[^']|'')*')|(\d+(?:\.\d*)?(?:[eE][-+]?\d+)?|\.\d+(?:[eE][-+]?\d+)?)|([\p{L}_][\p{L}\p{Mn}\p{Mc}\p{Nd}_$]*)|(<>|!=|<=|>=|\|\||[-+*/%(),.=<>])/yu;
   let m;
   re.lastIndex = 0;
   while (re.lastIndex < src.length) {
@@ -478,7 +479,12 @@ function parseSql(src) {
             else if (op(')')) depth--;
             i++;
           }
-          frame = toks.slice(start, i).map(x => x.up ?? x.v).join(' ');
+          const frameToks = toks.slice(start, i);
+          // The portable frameClause ends at its last bound, even for EXCLUDE NO OTHERS (apache/ossie#1100).
+          if (frameToks.some(x => x.t === 'id' && !x.q && x.up === 'EXCLUDE')) {
+            throw new Error('EXCLUDE in a window frame is not part of OSSIE_SQL_2026');
+          }
+          frame = frameToks.map(x => x.up ?? x.v).join(' ');
         }
         need(')');
         over = { part, order, frame };

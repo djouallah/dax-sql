@@ -278,3 +278,23 @@ test("RANKX's two sides add floating-point values exactly: the same sum wherever
   assert.equal(ranks[0], 1);
   assert.ok(ranks.every(r => r >= 1 && r <= ranks.length));
 });
+
+test('dax-sql-duckdb#23: DuckDB date extract, trunc, diff and interval functions cast untyped NULLs', async () => {
+  const rows = await h.run(`EVALUATE SELECTCOLUMNS(TOPN(1, Product, Product[ProductKey], ASC),
+    "d", DAY(IF(Product[Price] > 0, BLANK())),
+    "y", YEAR(IF(Product[Price] > 0, BLANK())),
+    "m", MONTH(IF(Product[Price] > 0, BLANK())),
+    "q", QUARTER(IF(Product[Price] > 0, BLANK())),
+    "h", HOUR(IF(Product[Price] > 0, BLANK())),
+    "mi", MINUTE(IF(Product[Price] > 0, BLANK())),
+    "s", SECOND(IF(Product[Price] > 0, BLANK())),
+    "wd", WEEKDAY(IF(Product[Price] > 0, BLANK())),
+    "wn", WEEKNUM(IF(Product[Price] > 0, BLANK())),
+    "eo", EOMONTH(IF(Product[Price] > 0, BLANK()), 1),
+    "ed", EDATE(IF(Product[Price] > 0, BLANK()), 1),
+    "dd", DATEDIFF(IF(Product[Price] > 0, BLANK()), IF(Product[Price] > 0, BLANK()), DAY),
+    "dw", DATEDIFF(IF(Product[Price] > 0, BLANK()), IF(Product[Price] > 0, BLANK()), WEEK)
+  )`);
+  assert.equal(rows.length, 1);
+  for (const v of Object.values(rows[0])) assert.equal(v, null);
+});

@@ -27,6 +27,12 @@ const enUsDate = (last, v = 'dax_d') => `CASE WHEN regexp_full_match(${v}, '[0-9
 // Safe to repeat inline instead of allocating a per-row [body FOR x IN [v]][1] list wrapper:
 // DuckDB 2.0 CSEs repeated flat expressions without list allocation overhead.
 const safeInline = s => s.length <= 160 && !/\b(random|SELECT)\b/i.test(s);
+// DuckDB overloads date/time functions across DATE/TIMESTAMP and INTERVAL, so untyped NULL
+// (SQLNULL) fails binder resolution ("Could not choose a best candidate function").
+const isTypedDate = n => (n?.k === 'lit' && n.v !== null && (n.t === 'date' || n.t === 'datetime'))
+  || (n?.k === 'pop' && n.op === 'cast' && (n.to === 'date' || n.to === 'datetime'));
+const tsArg = (v, n) => (isTypedDate(n) && n.t !== 'date' ? v : `CAST(${v} AS TIMESTAMP)`);
+const dateArg = (v, n) => (isTypedDate(n) ? v : `CAST(${v} AS ${n?.t === 'date' ? 'DATE' : 'TIMESTAMP'})`);
 
 export class DuckDBDialect extends Dialect {
   // DuckDB orders no window by a volatile expression, and error() is one (blind20261205-0019:
@@ -55,6 +61,7 @@ export class DuckDBDialect extends Dialect {
     if (typeof v === 'number' && t === 'double' && Number.isFinite(v) && !Object.is(v, -0)) { const s = this.num(v); return /e/i.test(s) ? s : `${s}e0`; }
     return super.literal(v, t);
   }
+  nullOf(t) { return t === 'date' || t === 'datetime' ? `CAST(NULL AS ${this.type(t)})` : 'NULL'; }
   // A value of any kind is a VARIANT: it stays one among values of other kinds.
   variantType = true;
   // Text's MIN and MAX in its order: the value at the least or greatest sort key, the key of each
@@ -75,13 +82,16 @@ export class DuckDBDialect extends Dialect {
       case 'variant_text': return nodes[0]?.t === 'variant' ? `CASE WHEN variant_typeof(${x}) = 'VARCHAR' THEN CAST(${x} AS VARCHAR) END` : undefined;
       // Whole-number division.
       case 'idiv': return `(${x} // ${y})`;
+      case 'extract_dow': return `dayofweek(${dateArg(x, nodes[0])})`;
+      case 'date_diff_microsecond': return `date_diff('microsecond', ${tsArg(x, nodes[0])}, ${tsArg(y, nodes[1])})`;
+      case 'add_microseconds': return `(${tsArg(x, nodes[0])} + to_microseconds(${y}))`;
       // The last day of a month (EOMONTH, the end of a period: the month's start, q months on, a day
       // back) as last_day, which DuckDB pushes below a join as a condition on the column (the month
       // ends of SAMEPERIODLASTYEAR: 1.2 million rows tested after a join, 39 thousand so).
       case 'add_days': {
         const [m, k] = nodes, call = (v, n) => v?.k === 'pop' && v.op === 'call' && v.name === n;
         if (k?.k === 'lit' && k.v === -1 && call(m, 'add_months') && call(m.a[0], 'date_trunc_month')) {
-          const p = scalar(m.a[0].a[0]), q = m.a[1];
+          const pNode = m.a[0].a[0], p = dateArg(scalar(pNode), pNode), q = m.a[1];
           return q.k === 'lit' && q.v === 1 ? `last_day(${p})` : `last_day(${p} + to_months(CAST(round(${scalar(q)}) - 1 AS INTEGER)))`;
         }
       }
@@ -295,36 +305,49 @@ export class DuckDBDialect extends Dialect {
         const z0 = "TIMESTAMP '1899-12-30'", T = v => `COALESCE(CAST(${v} AS TIMESTAMP), ${z0})`;
         return `CASE WHEN ${x} IS NULL AND ${y} IS NULL THEN NULL ELSE ${T(x)} + (${T(y)} - ${z0}) END`;
       }
-      case 'year': case 'month': case 'day': case 'hour': case 'minute': case 'second': case 'quarter':
-        return `${name}(${x})`;
-      case 'weekday': return `CASE CAST(${y} AS INTEGER) WHEN 2 THEN isodow(${x}) WHEN 3 THEN isodow(${x}) - 1 ELSE dayofweek(${x}) + 1 END`;
-      case 'weeknum': return `CASE WHEN CAST(${y} AS INTEGER) = 21 THEN weekofyear(${x})
-        WHEN CAST(${y} AS INTEGER) = 2 THEN CAST(floor((dayofyear(${x}) - 1 + isodow(make_date(year(${x}), 1, 1)) - 1) / 7) + 1 AS BIGINT)
-        ELSE CAST(floor((dayofyear(${x}) - 1 + dayofweek(make_date(year(${x}), 1, 1))) / 7) + 1 AS BIGINT) END`;
-      case 'eomonth': return `last_day(${x} + to_months(CAST(round(${y}) AS INTEGER)))`;
+      case 'year': case 'month': case 'day': case 'quarter':
+        return `${name}(${dateArg(x, nodes[0])})`;
+      case 'hour': case 'minute': case 'second':
+        return `${name}(${tsArg(x, nodes[0])})`;
+      case 'weekday': {
+        const d = dateArg(x, nodes[0]);
+        return `CASE CAST(${y} AS INTEGER) WHEN 2 THEN isodow(${d}) WHEN 3 THEN isodow(${d}) - 1 ELSE dayofweek(${d}) + 1 END`;
+      }
+      case 'weeknum': {
+        const d = dateArg(x, nodes[0]);
+        return `CASE WHEN CAST(${y} AS INTEGER) = 21 THEN weekofyear(${d})
+          WHEN CAST(${y} AS INTEGER) = 2 THEN CAST(floor((dayofyear(${d}) - 1 + isodow(make_date(year(${d}), 1, 1)) - 1) / 7) + 1 AS BIGINT)
+          ELSE CAST(floor((dayofyear(${d}) - 1 + dayofweek(make_date(year(${d}), 1, 1))) / 7) + 1 AS BIGINT) END`;
+      }
+      case 'eomonth': return `last_day(${dateArg(x, nodes[0])} + to_months(CAST(round(${y}) AS INTEGER)))`;
       case 'add_interval': {
         const u = unit(z);
         // A date moved by days or months stays a DATE (DATE + INTERVAL is a TIMESTAMP, and a
         // TIMESTAMP compared with a date column casts the column, which no hash join takes).
+        const d = u === 'HOUR' || u === 'MINUTE' || u === 'SECOND' ? tsArg(x, nodes[0]) : dateArg(x, nodes[0]);
         const asDate = v => (nodes[0]?.t === 'date' ? `CAST(${v} AS DATE)` : v);
-        if (u === 'DAY') return asDate(`(${x} + to_days(CAST(${y} AS INTEGER)))`);
-        if (u === 'WEEK') return asDate(`(${x} + to_days(7 * CAST(${y} AS INTEGER)))`);
-        if (u === 'MONTH' || u === 'QUARTER' || u === 'YEAR') return asDate(`(${x} + to_months(${u === 'YEAR' ? 12 : u === 'QUARTER' ? 3 : 1} * CAST(round(${y}) AS INTEGER)))`);
-        return `(${x} + INTERVAL (${y}) ${u})`;
+        if (u === 'DAY') return asDate(`(${d} + to_days(CAST(${y} AS INTEGER)))`);
+        if (u === 'WEEK') return asDate(`(${d} + to_days(7 * CAST(${y} AS INTEGER)))`);
+        if (u === 'MONTH' || u === 'QUARTER' || u === 'YEAR') return asDate(`(${d} + to_months(${u === 'YEAR' ? 12 : u === 'QUARTER' ? 3 : 1} * CAST(round(${y}) AS INTEGER)))`);
+        return `(${d} + INTERVAL (${y}) ${u})`;
       }
       case 'datediff': {
         const u = unit(z).toLowerCase();
         // Weeks that start on Sunday (as SQL Server's DATEDIFF counts them).
-        if (u === 'week') return `(date_diff('day', CAST(${x} AS DATE) - CAST(dayofweek(${x}) AS INTEGER), CAST(${y} AS DATE) - CAST(dayofweek(${y}) AS INTEGER)) // 7)`;
-        return `date_diff('${u}', ${x}, ${y})`;
+        if (u === 'week') {
+          const dx = dateArg(x, nodes[0]), dy = dateArg(y, nodes[1]);
+          return `(date_diff('day', CAST(${x} AS DATE) - CAST(dayofweek(${dx}) AS INTEGER), CAST(${y} AS DATE) - CAST(dayofweek(${dy}) AS INTEGER)) // 7)`;
+        }
+        const arg = u === 'hour' || u === 'minute' || u === 'second' ? tsArg : dateArg;
+        return `date_diff('${u}', ${arg(x, nodes[0])}, ${arg(y, nodes[1])})`;
       }
       // (Of a blank constant, the error IFERROR takes out of DATEVALUE's: DuckDB types no NULL.)
-      case 'start_of': return x === 'NULL' ? 'CAST(NULL AS DATE)' : `CAST(date_trunc('${unit(y).toLowerCase()}', ${x}) AS DATE)`;
+      case 'start_of': return x === 'NULL' ? 'CAST(NULL AS DATE)' : `CAST(date_trunc('${unit(y).toLowerCase()}', ${dateArg(x, nodes[0])}) AS DATE)`;
       case 'end_of': {
         const u = unit(y);
-        if (u === 'MONTH') return `last_day(${x})`;
+        if (u === 'MONTH') return `last_day(${dateArg(x, nodes[0])})`;
         if (u === 'DAY') return `CAST(${x} AS DATE)`;
-        return `CAST(date_trunc('${u.toLowerCase()}', ${x}) + to_months(${u === 'YEAR' ? 12 : 3}) - to_days(1) AS DATE)`;
+        return `CAST(date_trunc('${u.toLowerCase()}', ${dateArg(x, nodes[0])}) + to_months(${u === 'YEAR' ? 12 : 3}) - to_days(1) AS DATE)`;
       }
       case 'today': return 'current_date';
       case 'now': return 'CAST(now() AS TIMESTAMP)';

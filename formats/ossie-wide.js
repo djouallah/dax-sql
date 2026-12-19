@@ -27,7 +27,7 @@ const fail = (wide, msg) => {
 };
 const lc = s => String(s).toLowerCase();
 const AGGREGATES = new Set(['SUM', 'COUNT', 'AVG', 'MIN', 'MAX', 'AGG', 'MEDIAN', 'STDDEV', 'STDDEV_SAMP', 'STDDEV_POP',
-  'VARIANCE', 'VAR_SAMP', 'VAR_POP', 'ANY_VALUE', 'LISTAGG', 'STRING_AGG', 'PERCENTILE_CONT', 'PERCENTILE_DISC', 'APPROX_COUNT_DISTINCT']);
+  'VARIANCE', 'VAR_SAMP', 'VAR_POP', 'ANY_VALUE', 'LISTAGG', 'STRING_AGG', 'PERCENTILE_CONT', 'PERCENTILE_DISC', 'APPROX_COUNT_DISTINCT', 'APPROX_PERCENTILE']);
 const WINDOW = /\bOVER\s*\(/i;
 // A window's OVER (...) taken out, so that what it is over can be read.
 const withoutWindows = s => s.replace(/\bOVER\s*\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)/gi, '');
@@ -221,18 +221,26 @@ export function wideToSql(doc, query, { binding = 'sql' } = {}) {
     if (e.r.def.expression?.sql != null) {
       walk(tree, n => { if (n.k === 'call' && String(n.fn).toUpperCase() === 'METRIC') fail('E_INVALID_QUERY', `metric ${e.ref}: METRIC() is reserved in OSSIE_SQL_2026`); });
     }
-    const aggs = [], outside = [];
+    const aggs = [], outside = [], nested = [];
     walk(tree, (x, inAgg) => {
       if (x.k === 'name' && !inAgg) outside.push(x.parts.join('.'));
-      if (!inAgg && x.k === 'call' && AGGREGATES.has(String(x.fn).toUpperCase())) aggs.push(x);
+      if (x.k === 'call' && AGGREGATES.has(String(x.fn).toUpperCase())) {
+        if (inAgg) nested.push(x);
+        else aggs.push(x);
+      }
     });
-    analyzed.set(e, { text: plain, window, aggs, outside });
+    analyzed.set(e, { text: plain, window, aggs, outside, nested });
   }
   for (const e of modelMetrics) {
     const a = analyzed.get(e);
     if (a.outside.length) fail('E_UNAGGREGATED_FINER_GRAIN_REFERENCE', `metric ${e.ref} has ${a.outside[0]} outside every aggregate`);
   }
   for (const e of modelMetrics) if (analyzed.get(e).window) fail('E_DEFERRED_WINDOWED_METRIC', `metric ${e.ref} has a window function`);
+  for (const e of modelMetrics) {
+    // Same-level nested aggregates (including inside FILTER) are invalid (apache/ossie#1087).
+    const bad = analyzed.get(e).nested[0];
+    if (bad) fail('E_INVALID_QUERY', `metric ${e.ref} has a nested aggregate: ${bad.src}`);
+  }
   for (const e of modelMetrics) {
     for (const x of analyzed.get(e).aggs) {
       const sets = [];

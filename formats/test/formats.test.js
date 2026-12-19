@@ -2157,3 +2157,73 @@ metrics:
   }
 });
 
+test('Ossie main (#1085, #1100, #1102, #1087) and dax-sql-duckdb#23: Unicode identifiers, window EXCLUDE, Layer 3 APPROX_PERCENTILE & nested aggregates, NULL date extract on DuckDB', async () => {
+  // #1085: Unicode letters in regular identifiers (café, größe) parse in OSSIE_SQL_2026.
+  const skipped = [];
+  const doc = {
+    version: OSSIE.version,
+    name: 'ossie_1ecb',
+    datasets: [{
+      name: 'sales',
+      source: 'sales',
+      primary_key: ['id'],
+      fields: [
+        { name: 'id', datatype: 'Integer', expression: { sql: 'id' } },
+        { name: 'café', datatype: 'Float', expression: { sql: 'café' } },
+        { name: 'größe', datatype: 'Float', expression: { sql: 'größe' } },
+        { name: 'd', datatype: 'Date', expression: { sql: 'd' } },
+        { name: 'sum_unicode', datatype: 'Float', expression: { sql: 'café + größe' } },
+        // #1100: EXCLUDE in portable window frames is rejected.
+        { name: 'bad_excl_row', datatype: 'Float', expression: { sql: 'SUM(café) OVER (ORDER BY id ROWS 2 PRECEDING EXCLUDE CURRENT ROW)' } },
+        { name: 'bad_excl_no', datatype: 'Float', expression: { sql: 'SUM(café) OVER (ORDER BY id RANGE UNBOUNDED PRECEDING EXCLUDE NO OTHERS)' } },
+        // dax-sql-duckdb#23: date extract/trunc/diff on untyped NULL expressions.
+        { name: 'day_null', datatype: 'Integer', expression: { sql: 'DAY(CASE WHEN id > 0 THEN NULL END)' } },
+        { name: 'ext_day_null', datatype: 'Integer', expression: { sql: 'EXTRACT(DAY FROM CASE WHEN id > 0 THEN NULL END)' } },
+        { name: 'trunc_null', datatype: 'Date', expression: { sql: "DATE_TRUNC('month', CASE WHEN id > 0 THEN NULL END)" } },
+        { name: 'diff_null', datatype: 'Integer', expression: { sql: "DATEDIFF('day', CASE WHEN id > 0 THEN NULL END, CASE WHEN id > 0 THEN NULL END)" } },
+      ],
+      metrics: [
+        { name: 'total_cafe', datatype: 'Float', expression: { sql: 'SUM(café)' } },
+      ],
+    }],
+    metrics: [
+      { name: 'p50_cafe', datatype: 'Float', expression: { sql: 'APPROX_PERCENTILE(sales.café, 0.5)' } },
+      { name: 'nested_agg', datatype: 'Float', expression: { sql: 'SUM(MAX(sales.café))' } },
+      { name: 'nested_filter_agg', datatype: 'Float', expression: { sql: 'SUM(sales.café) FILTER (WHERE COUNT(sales.id) > 1)' } },
+      { name: 'win_agg', datatype: 'Float', expression: { sql: 'SUM(SUM(sales.café)) OVER ()' } },
+    ],
+  };
+
+  const tmsl = ossieToTmsl(doc, { onSkip: s => skipped.push(s) });
+  assert.deepEqual(skipped.map(s => s.name).sort(), ['bad_excl_no', 'bad_excl_row']);
+  for (const s of skipped) assert.match(s.why, /EXCLUDE/);
+
+  // #1102: Layer 3 recognizes APPROX_PERCENTILE in model metrics and rejects it in WHERE.
+  const lowered = wideToSql(doc, { metrics: ['p50_cafe'] });
+  assert.match(lowered.sql, /AGG\(sales\.__c1\)/);
+  assert.throws(() => wideToSql(doc, { metrics: ['sales.total_cafe'], filters: ['APPROX_PERCENTILE(sales.café, 0.5) > 1'] }),
+    e => e.wide === 'E_AGGREGATE_IN_WHERE');
+
+  // #1087: Layer 3 rejects same-level nested aggregates (including in FILTER), while windowed metrics still raise E_DEFERRED_WINDOWED_METRIC.
+  assert.throws(() => wideToSql(doc, { metrics: ['nested_agg'] }), e => e.wide === 'E_INVALID_QUERY' && /nested aggregate/.test(e.message));
+  assert.throws(() => wideToSql(doc, { metrics: ['nested_filter_agg'] }), e => e.wide === 'E_INVALID_QUERY' && /nested aggregate/.test(e.message));
+  assert.throws(() => wideToSql(doc, { metrics: ['win_agg'] }), e => e.wide === 'E_DEFERRED_WINDOWED_METRIC');
+
+  // Execute Unicode field/metric and NULL date extract fields on DuckDB.
+  const db = await DuckDBInstance.create(':memory:');
+  const con = await db.connect();
+  try {
+    await con.run(`CREATE TABLE sales (id BIGINT, "café" DOUBLE, "größe" DOUBLE, d DATE);
+      INSERT INTO sales VALUES (1, 10.5, 2.5, DATE '2024-03-15');`);
+    const compiler = createCompiler(tmslToModel(tmsl), { dialect: 'duckdb' });
+    const { sql } = compiler.compile(`EVALUATE SELECTCOLUMNS(sales,
+      "u", sales[sum_unicode], "dn", sales[day_null], "en", sales[ext_day_null], "tn", sales[trunc_null], "dfn", sales[diff_null])`);
+    const res = await con.runAndReadAll(sql);
+    const [row] = res.getRows();
+    assert.deepEqual(row, [13, null, null, null, null]);
+  } finally {
+    con.closeSync();
+    db.closeSync();
+  }
+});
+

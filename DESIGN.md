@@ -389,8 +389,10 @@ same table, relationship state, keys, and other filters (the filters compared as
 
 - **Filters of their own.** Aggregates by the same keys over the same tables whose filters
   differ only on the tables the scan joins share the scan: the filters they all have are its
-  `WHERE`, each one's others its `FILTER`. The filters on the scanned table's own columns
-  must be the same: they are what lets the engine skip rows. By keys, only aggregates that
+  `WHERE`, each one's others its `FILTER`. Different filters on the scanned table's own
+  columns normally keep separate scans so the engine can skip rows. When the query also
+  asks for an unrestricted aggregate, fusion considers it before its fact slices, even if
+  the total comes last in the result. By keys, only aggregates that
   are blank over no rows join such a group (not `count0`, `dcount0`, `hasone`): the group
   has a row for a key where only another aggregate has rows, and there each of them must be
   blank, as its own group would have no row.

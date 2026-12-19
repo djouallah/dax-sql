@@ -954,7 +954,7 @@ export class Lowerer {
       const fusion = new Fusion(this, null, [], []);
       this.fusions.push(fusion);
       let vals;
-      try { vals = x.rows[0].map(v => this.scalar(v, scope, b)); } finally { this.fusions.pop(); }
+      try { vals = fusion.scalars(x.rows[0], scope, b); } finally { this.fusions.pop(); }
       fusion.finish(b, () => null);
       b.setOut(x.cols, vals);
       b.open = false;
@@ -1148,7 +1148,7 @@ export class Lowerer {
       }
     }
     let items;
-    try { items = [...L.items, ...extras.map(e => ({ expr: e.e }))].map(i => this.scalar(i.expr, s, kb)); } finally { this.fusions.pop(); this.levels.pop(); }
+    try { items = fusion.scalars([...L.items.map(i => i.expr), ...extras.map(e => e.e)], s, kb); } finally { this.fusions.pop(); this.levels.pop(); }
     const cols = extras.length ? [...x.cols, ...extras.map((e, j) => ({ name: `ghost_${j}`, lineage: null, t: e.e.t }))] : x.cols;
     // The groups: from the fused aggregates when every expression is blank without their rows,
     // and those rows are under all the filters that decide the combinations (an expression that
@@ -1717,6 +1717,24 @@ class Fusion {
     this.src = o.src ?? null;
     this.outerRows = o.outerRows ?? null;   // the rows around the iterator: the only ones an outer key can read
     this.groups = [];
+  }
+
+  // Seed a scan with an already requested unrestricted aggregate before its fact slices.
+  // Only change lowering order; add/condsOn still decide compatibility and the output stays in place.
+  scalars(exprs, scope, blk) {
+    const result = new Array(exprs.length);
+    const slices = new Set();
+    for (const [i, x] of exprs.entries()) {
+      if (x.k !== 'agg' || x.src.k !== 'scan' || !MERGES.has(x.fn) || !NULL_EMPTY.has(x.fn)) continue;
+      const { table, ctx } = x.src;
+      if (ctx.filters.some(f => f.kind === 'pred' && f.cols.some(c => c.table === table))) {
+        slices.add(table);
+      } else if (slices.has(table) && ctx.filters.every(f => f.kind === 'bind' && f.val.k === 'col' && f.val.row === this.keyRow)) {
+        result[i] = this.lw.scalar(x, scope, blk);
+        slices.delete(table);
+      }
+    }
+    return exprs.map((x, i) => result[i] ?? this.lw.scalar(x, scope, blk));
   }
 
   // The mapping of filter f (a table filter, on its column c, reading keys `refs` of the key

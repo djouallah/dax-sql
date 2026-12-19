@@ -29,6 +29,26 @@ test("by a column two joins away (Sales > Product > Category), and a min and a m
   assert.deepEqual(got.map(Object.values), want.map(Object.values));
 });
 
+test("a total shares its fact scan with quantity slices in any output position", async () => {
+  const slices = [1, 2, 3, 4].map(n => `"q${n}", CALCULATE([Sales Amount], Sales[Qty] = ${n})`);
+  const want = sorted(await h.sql(`SELECT City, SUM(Amount) AS total,
+    SUM(Amount) FILTER (Qty = 1) AS q1, SUM(Amount) FILTER (Qty = 2) AS q2,
+    SUM(Amount) FILTER (Qty = 3) AS q3, SUM(Amount) FILTER (Qty = 4) AS q4
+    FROM Sales LEFT JOIN Customer USING (CustomerKey) GROUP BY City`));
+  for (const pos of [0, 2, 4]) {
+    const measures = slices.slice();
+    measures.splice(pos, 0, '"total", [Sales Amount]');
+    const q = `EVALUATE SUMMARIZECOLUMNS(Customer[City], ${measures.join(', ')})`;
+    const { sql } = h.dax.compile(q);
+    const rows = await h.sql(sql);
+    assert.equal(Object.keys(rows[0])[pos + 1], 'total');
+    assert.deepEqual(sorted(rows.map(({ City, total, q1, q2, q3, q4 }) => ({ City, total, q1, q2, q3, q4 }))), want);
+    const [{ explain_value }] = await h.sql(`EXPLAIN (FORMAT JSON) ${sql}`);
+    const scans = nodes => nodes.reduce((n, op) => n + Number(/(^|\.)Sales$/i.test(op.extra_info.Table)) + scans(op.children), 0);
+    assert.equal(scans(JSON.parse(explain_value)), 1, sql);
+  }
+});
+
 test("a distinct count is not added up from groups: written as it was", async () => {
   const q = `EVALUATE SUMMARIZECOLUMNS(Product[Color], "c", [Customers])`;
   h.dax.compile(q);

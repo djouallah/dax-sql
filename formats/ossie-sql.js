@@ -453,8 +453,9 @@ function parseSql(src) {
         need(')');
       }
       // fn(...) OVER ([PARTITION BY ...] [ORDER BY ...] [ROWS|RANGE ...]): portable window expression.
-      if (kw('OVER') && toks[i + 1]?.t === 'op' && toks[i + 1].v === '(') {
-        i += 2;
+      if (eat('OVER')) {
+        if (t.up === 'AGG') throw new Error('AGG does not take an OVER clause');
+        if (!eat('(')) throw new Error('a window must be written inline in OSSIE_SQL_2026');
         const part = [], order = [];
         let frame = null;
         if (eat('PARTITION')) {
@@ -471,20 +472,22 @@ function parseSql(src) {
             order.push({ e, desc, nulls });
           } while (eat(','));
         }
-        if (kw('ROWS') || kw('RANGE') || kw('GROUPS')) {
-          const start = i;
-          let depth = 0;
-          while (i < toks.length && !(depth === 0 && op(')'))) {
-            if (op('(')) depth++;
-            else if (op(')')) depth--;
-            i++;
-          }
-          const frameToks = toks.slice(start, i);
-          // The portable frameClause ends at its last bound, even for EXCLUDE NO OTHERS (apache/ossie#1100).
-          if (frameToks.some(x => x.t === 'id' && !x.q && x.up === 'EXCLUDE')) {
-            throw new Error('EXCLUDE in a window frame is not part of OSSIE_SQL_2026');
-          }
-          frame = frameToks.map(x => x.up ?? x.v).join(' ');
+        if (kw('GROUPS')) throw new Error('a window frame must use ROWS or RANGE');
+        if (kw('ROWS') || kw('RANGE')) {
+          const unit = toks[i++].up;
+          // Check the bounds even for functions like ROW_NUMBER that ignore the frame.
+          const bound = () => {
+            if (eat('CURRENT')) { need('ROW'); return { current: true }; }
+            const offset = eat('UNBOUNDED') ? null : expr();
+            if (eat('PRECEDING')) return { offset, preceding: true };
+            if (eat('FOLLOWING')) return { offset, preceding: false };
+            throw new Error('a window frame offset needs PRECEDING or FOLLOWING');
+          };
+          const between = eat('BETWEEN');
+          const start = bound();
+          if (between) need('AND');
+          frame = { unit, start, end: between ? bound() : { current: true } };
+          if (kw('EXCLUDE')) throw new Error('EXCLUDE in a window frame is not part of OSSIE_SQL_2026');
         }
         need(')');
         over = { part, order, frame };
@@ -658,12 +661,23 @@ function toDax(root, resolve, metric = () => null, keysOf = () => [], { winRel =
     const x = aggArg(a);
     return fn === 'AVG' && ((x.k === 'id' && col(x)?.type === 'Decimal') || (x.k === 'slot' && x.dec)) ? { k: 'cast', e: x, type: 'DOUBLE' } : x;
   };
+  // A metric's FILTER iterates the aggregate's input, not the dataset of its predicate.
+  // RELATED resolves a dimension field from that row through the active relationships.
+  let filterTable = null;
+  function filtered(table, predicate, nonblank = null) {
+    const source = daxTable(table);
+    const keep = nonblank == null ? null : `NOT ISBLANK(${nonblank})`;
+    if (!predicate) return keep ? `FILTER(${source}, ${keep})` : source;
+    const outer = filterTable;
+    filterTable = table;
+    try {
+      const condition = dax(predicate);
+      return `FILTER(${source}, ${keep ? `(${condition}) && ${keep}` : condition})`;
+    } finally { filterTable = outer; }
+  }
   function count(e) {
     if (e?.k !== 'call' || e.fn !== 'COUNT') return null;
-    if (e.star) {
-      const t = home();
-      return e.filter ? `COUNTROWS(FILTER(${daxTable(t)}, ${dax(e.filter)}))` : `COUNTROWS(${daxTable(t)})`;
-    }
+    if (e.star) return `COUNTROWS(${filtered(home(), e.filter)})`;
     const arg = unCast(e.args[0]);
     const c = arg?.k === 'id' ? col(arg) : null;
     if (c && !e.filter) {
@@ -671,12 +685,8 @@ function toDax(root, resolve, metric = () => null, keysOf = () => [], { winRel =
     }
     const t = firstTable(arg) ?? (e.filter && firstTable(e.filter)) ?? home();
     const x = dax(arg);
-    const rows = e.filter ? `FILTER(${daxTable(t)}, ${dax(e.filter)})` : daxTable(t);
-    if (e.distinct) {
-      const kept = e.filter ? `FILTER(${daxTable(t)}, (${dax(e.filter)}) && NOT ISBLANK(${x}))` : `FILTER(${daxTable(t)}, NOT ISBLANK(${x}))`;
-      return `COUNTROWS(DISTINCT(SELECTCOLUMNS(${kept}, "__v", ${x})))`;
-    }
-    return `COUNTAX(${rows}, ${x})`;
+    if (e.distinct) return `COUNTROWS(DISTINCT(SELECTCOLUMNS(${filtered(t, e.filter, x)}, "__v", ${x})))`;
+    return `COUNTAX(${filtered(t, e.filter)}, ${x})`;
   }
   // COUNT(*) has no column to say its table: the dataset's, or the one other columns are in.
   let home = () => { throw new Error('COUNT(*) of a model-scoped metric names no dataset'); };
@@ -708,7 +718,8 @@ function toDax(root, resolve, metric = () => null, keysOf = () => [], { winRel =
           const k = `${lc(c.table)}\0${lc(c.column)}`;
           if (!reqSeen.has(k)) { reqSeen.add(k); requiredCols.push({ table: c.table, column: c.column }); }
         }
-        return daxCol(c.table, c.column);
+        const ref = daxCol(c.table, c.column);
+        return filterTable && c.table !== filterTable ? `RELATED(${ref})` : ref;
       }
       case 'date': {
         const m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?$/.exec(e.v.trim());
@@ -752,7 +763,7 @@ function toDax(root, resolve, metric = () => null, keysOf = () => [], { winRel =
             const arg = unCast(ord.e), x = dax(arg);
             const c = arg.k === 'id' ? col(arg) : null;
             const t = c?.table ?? firstTable(arg) ?? (e.filter && firstTable(e.filter)) ?? home();
-            const kept = e.filter ? `FILTER(${daxTable(t)}, (${dax(e.filter)}) && NOT ISBLANK(${x}))` : `FILTER(${daxTable(t)}, NOT ISBLANK(${x}))`;
+            const kept = filtered(t, e.filter, x);
             if (e.fn === 'PERCENTILE_CONT') {
               const pEff = ord.desc ? `(1 - (${pDax}))` : pDax;
               const body = c && !e.filter && !ord.desc
@@ -807,24 +818,15 @@ function toDax(root, resolve, metric = () => null, keysOf = () => [], { winRel =
           const ob = mkOb(order);
           const pb = part.length ? `PARTITIONBY(${part.map(dax).join(', ')})` : null;
           const clauses = [rel, ...(ob ? [ob] : []), ...(pb ? [pb] : [])].join(', ');
-          const parseFrame = (defFrom = '1, ABS', defTo = '0, REL') => {
-            let fromPos = defFrom, toPos = defTo;
-            if (frame) {
-              const m = /^(?:ROWS|RANGE)\s+BETWEEN\s+(.+?)\s+AND\s+(.+)$/.exec(frame);
-              const bound = b => {
-                if (b === 'UNBOUNDED PRECEDING') return '1, ABS';
-                if (b === 'UNBOUNDED FOLLOWING') return '-1, ABS';
-                if (b === 'CURRENT ROW') return '0, REL';
-                const n = /^(\d+)\s+(PRECEDING|FOLLOWING)$/.exec(b);
-                if (n) return `${n[2] === 'PRECEDING' ? -Number(n[1]) : Number(n[1])}, REL`;
-                throw new Error(`window frame ${frame}`);
-              };
-              if (m) { fromPos = bound(m[1]); toPos = bound(m[2]); }
-              else if (/^(?:ROWS|RANGE)\s+UNBOUNDED PRECEDING$/.test(frame)) { fromPos = '1, ABS'; toPos = '0, REL'; }
-              else if (/^(?:ROWS|RANGE)\s+CURRENT ROW$/.test(frame)) { fromPos = '0, REL'; toPos = '0, REL'; }
-              else throw new Error(`window frame ${frame}`);
-            }
-            return [fromPos, toPos];
+          const parseFrame = () => {
+            if (!frame) return ['1, ABS', '0, REL'];
+            const bound = b => {
+              if (b.current) return '0, REL';
+              if (!b.offset) return b.preceding ? '1, ABS' : '-1, ABS';
+              if (b.offset.k !== 'num' || !/^\d+$/.test(b.offset.v)) throw new Error(`${frame.unit} window frame needs an integer offset`);
+              return `${b.preceding ? -Number(b.offset.v) : Number(b.offset.v)}, REL`;
+            };
+            return [bound(frame.start), bound(frame.end)];
           };
           if (e.fn === 'LAG' || e.fn === 'LEAD') {
             if (e.args.length < 1 || e.args.length > 3 || !ob) throw new Error(`${e.fn}() OVER requires an expression and ORDER BY`);
@@ -897,12 +899,12 @@ function toDax(root, resolve, metric = () => null, keysOf = () => [], { winRel =
           if (e.fn === 'APPROX_COUNT_DISTINCT' && e.args.length === 1 && !e.distinct) {
             const arg = unCast(e.args[0]), x = dax(arg);
             const t = firstTable(arg) ?? firstTable(e.filter) ?? home();
-            return `COUNTROWS(DISTINCT(SELECTCOLUMNS(FILTER(${daxTable(t)}, (${dax(e.filter)}) && NOT ISBLANK(${x})), "__v", ${x})))`;
+            return `COUNTROWS(DISTINCT(SELECTCOLUMNS(${filtered(t, e.filter, x)}, "__v", ${x})))`;
           }
           if (e.fn === 'APPROX_PERCENTILE' && e.args.length === 2 && !e.distinct) {
             const arg = unCast(e.args[0]), x = dax(arg), pDax = dax(e.args[1]);
             const t = firstTable(arg) ?? firstTable(e.filter) ?? home();
-            return nullGuard([e.args[1]], [pDax], `PERCENTILEX.INC(FILTER(${daxTable(t)}, (${dax(e.filter)}) && NOT ISBLANK(${x})), ${x}, ${pDax})`);
+            return nullGuard([e.args[1]], [pDax], `PERCENTILEX.INC(${filtered(t, e.filter, x)}, ${x}, ${pDax})`);
           }
           const names = AGG[e.fn], stat = STAT_AGG[e.fn];
           if ((names || stat || e.fn === 'MEDIAN') && e.args.length === 1) {
@@ -910,15 +912,15 @@ function toDax(root, resolve, metric = () => null, keysOf = () => [], { winRel =
             const t = firstTable(arg) ?? firstTable(e.filter) ?? home();
             const x = dax(arg);
             if (e.distinct) {
-              const dist = `DISTINCT(SELECTCOLUMNS(FILTER(${daxTable(t)}, (${dax(e.filter)}) && NOT ISBLANK(${x})), "__v", ${x}))`;
+              const dist = `DISTINCT(SELECTCOLUMNS(${filtered(t, e.filter, x)}, "__v", ${x}))`;
               if (names) return `${names[1]}(${dist}, [__v])`;
               if (stat) return stat[2] ? `(VAR __d = ${dist} RETURN IF(COUNTROWS(__d) < 2, BLANK(), ${stat[1]}(__d, [__v])))` : `${stat[1]}(${dist}, [__v])`;
               return `MEDIANX(${dist}, [__v])`;
             }
-            const rows = `FILTER(${daxTable(t)}, ${dax(e.filter)})`;
+            const rows = filtered(t, e.filter, e.fn === 'MEDIAN' ? x : null);
             if (names) return `${names[1]}(${rows}, ${x})`;
             if (stat) return stat[2] ? `(VAR __r = ${rows} RETURN IF(COUNTAX(__r, ${x}) < 2, BLANK(), ${stat[1]}(__r, ${x})))` : `${stat[1]}(${rows}, ${x})`;
-            return `MEDIANX(FILTER(${daxTable(t)}, (${dax(e.filter)}) && NOT ISBLANK(${x})), ${x})`;
+            return `MEDIANX(${rows}, ${x})`;
           }
           throw new Error(`${e.fn}(${e.distinct ? 'DISTINCT ' : ''}...) FILTER (WHERE ...)`);
         }
@@ -1180,7 +1182,7 @@ function toDax(root, resolve, metric = () => null, keysOf = () => [], { winRel =
             const x = aggArg(a.args[0]);
             const c = x.k === 'id' && col(x)?.type === 'Decimal' ? col(x) : null;
             if (c && !a.filter) return `AVERAGE(${daxCol(c.table, c.column)})`;
-            if (c) return `AVERAGEX(FILTER(${daxTable(c.table)}, ${dax(a.filter)}), ${daxCol(c.table, c.column)})`;
+            if (c) return `AVERAGEX(${filtered(c.table, a.filter)}, ${daxCol(c.table, c.column)})`;
           }
           if (a.k === 'bin' && a.op === '/' && isDec(unCast(a.l))) {
             const l = unCast(a.l);
@@ -1269,13 +1271,15 @@ function toDax(root, resolve, metric = () => null, keysOf = () => [], { winRel =
         }
         const ops = { '*': '*', '+': '+', '-': '-', '=': '=', '<>': '<>', '<': '<', '<=': '<=', '>': '>', '>=': '>=', AND: '&&', OR: '||' };
         if (!ops[e.op]) throw new Error(`the operator ${e.op}`);
-        return `${wrap(e.l)} ${ops[e.op]} ${wrap(e.r)}`;
+        const l = wrap(e.l), r = wrap(e.r), body = `${l} ${ops[e.op]} ${r}`;
+        // A missing related row is NULL: even <> must not select it.
+        return filterTable && ['=', '<>', '<', '<=', '>', '>='].includes(e.op) ? nullGuard([e.l, e.r], [l, r], body) : body;
       }
       case 'not': {
         const pred = ['isnull', 'isdistinct', 'in', 'between', 'like', 'not'].includes(e.e.k)
           || (e.e.k === 'bin' && ['=', '<>', '<', '<=', '>', '>=', 'AND', 'OR'].includes(e.e.op));
         const de = dax(e.e);
-        return pred ? `NOT (${de})` : nullGuard([e.e], [de], `NOT (${de})`);
+        return pred && !filterTable ? `NOT (${de})` : nullGuard([e.e], [de], `NOT (${de})`);
       }
       case 'isdistinct': {
         const eq = `(${wrap(e.l)} == ${wrap(e.r)})`;

@@ -12,6 +12,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
+import { parseAnswer } from './answers.mjs';
 
 export const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const sha = s => createHash('sha1').update(s).digest('hex');
@@ -96,5 +97,20 @@ export function loadQueries({ model: only, probes = false } = {}) {
 
 export function loadGoldens(model, family, dir = join(ROOT, 'golden')) {
   const file = join(dir, model, `${family}.json`);
-  return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
+  if (!existsSync(file)) return {};
+  const goldens = parseAnswer(readFileSync(file, 'utf8'));
+  // Older exports passed through JS Number. If a column contains more digits than
+  // Number can reproduce, the oracle preserved whole numbers: compare the entire column exactly.
+  for (const g of Object.values(goldens)) for (const { rows } of g.results ?? [g]) {
+    if (!rows) continue;
+    const exact = new Set(), large = [];
+    for (const row of rows) for (let j = 0; j < row.length; j++) {
+      const v = row[j];
+      if (typeof v !== 'bigint') continue;
+      large.push([row, j]);
+      if (String(Number(v)) !== String(v)) exact.add(j);
+    }
+    for (const [row, j] of large) if (!exact.has(j)) row[j] = Number(row[j]);
+  }
+  return goldens;
 }

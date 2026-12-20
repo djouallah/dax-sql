@@ -10,6 +10,16 @@ import { createCompiler } from '../src/index.js';
 let h;
 before(async () => { h = await harness(bim, setup); });
 
+test('calculation item filters ignore ASCII case for equality, IN and TREATAS', async () => {
+  const [r] = await h.run(`EVALUATE ROW("base", [Sales Amount],
+    "direct", CALCULATE([Sales Amount], DATESYTD('Date'[Date])),
+    "eq", CALCULATE([Sales Amount], 'Time Calc'[Time Calc] = "ytd"),
+    "member", CALCULATE([Sales Amount], 'Time Calc'[Time Calc] IN {"YtD"}),
+    "bound", CALCULATE([Sales Amount], TREATAS({"ytD"}, 'Time Calc'[Time Calc])))`);
+  assert.notEqual(r.base, r.direct);
+  assert.deepEqual([r.eq, r.member, r.bound], [r.direct, r.direct, r.direct]);
+});
+
 test('table serialization keeps TOPN heap order and caps data rather than rowCount', async () => {
   const [r] = await h.run(`EVALUATE VAR t = TOPN(4,{(4,"A"),(7,"B"),(1,"C"),(3,"D"),(9,"E")},[Value1],ASC)
     RETURN ROW("doc", TOJSON(t,2), "csv", TOCSV({"a,b"},1))`);

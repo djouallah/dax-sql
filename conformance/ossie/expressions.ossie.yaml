@@ -446,6 +446,9 @@ datasets:
       - name: w_rsum
         datatype: Float
         expression: { sql: SUM(x) OVER (PARTITION BY grp ORDER BY id ASC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) }
+      - name: w_rows2
+        datatype: Float
+        expression: { sql: SUM(x) OVER (PARTITION BY grp ORDER BY id ROWS 2 PRECEDING) }
       - name: w_psum
         datatype: Float
         expression: { sql: SUM(x) OVER (PARTITION BY grp) }

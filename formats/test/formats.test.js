@@ -989,6 +989,53 @@ test('ossieToTmsl: a document that lacks what the reader goes by, or names a typ
   assert.deepEqual(cols.map(c => c.dataType), ['dateTime', undefined]);
 });
 
+test('Ossie SQL: an aggregate FILTER can read a related dimension without filtering other metrics (dax-sql-duckdb#24)', async () => {
+  const doc = {
+    version: OSSIE.version, name: 'tpcds_semantic_model',
+    datasets: [
+      { name: 'store_sales', source: 'store_sales', fields: [
+        { name: 'ss_customer_sk', datatype: 'Integer', expression: { sql: 'ss_customer_sk' } },
+        { name: 'ss_sales_price', datatype: 'Decimal', expression: { sql: 'ss_sales_price' } },
+      ] },
+      { name: 'customer', source: 'customer', primary_key: ['c_customer_sk'], fields: [
+        { name: 'c_customer_sk', datatype: 'Integer', expression: { sql: 'c_customer_sk' } },
+        { name: 'c_first_name', datatype: 'String', expression: { sql: 'c_first_name' } },
+      ] },
+    ],
+    relationships: [{ name: 'buyer', from: 'store_sales', to: 'customer', from_columns: ['ss_customer_sk'], to_columns: ['c_customer_sk'] }],
+    metrics: [
+      { name: 'dans', datatype: 'Decimal', expression: { dialects: [
+        { dialect: 'OSSIE_SQL_2026', expression: "SUM (store_sales.ss_sales_price) filter(where (customer.c_first_name = 'Dan'))" },
+      ] } },
+      { name: 'buyers', expression: { sql: `COUNT(DISTINCT store_sales.ss_customer_sk)
+        FILTER (WHERE UPPER(customer.c_first_name) = 'DAN' AND store_sales.ss_sales_price > 10)` } },
+      { name: 'others', expression: { sql: "SUM(store_sales.ss_sales_price) FILTER (WHERE customer.c_first_name <> 'Dan')" } },
+      { name: 'total', expression: { sql: 'SUM(store_sales.ss_sales_price)' } },
+    ],
+  };
+  const c = createCompiler(ossieToModel(doc, { onSkip: s => { throw new Error(s.why); } }));
+  const db = await DuckDBInstance.create(':memory:');
+  const con = await db.connect();
+  try {
+    await con.run(`CREATE TABLE customer(c_customer_sk INT, c_first_name VARCHAR);
+      INSERT INTO customer VALUES (1, 'Dan'), (2, 'Jo'), (3, 'Dan');
+      CREATE TABLE store_sales(ss_customer_sk INT, ss_sales_price DECIMAL(10,2));
+      INSERT INTO store_sales VALUES (1, 12.50), (1, 14), (2, 20), (3, 5), (99, 4);`);
+    const run = async sql => (await con.runAndReadAll(c.compileStatement(sql, doc.name).sql)).getRowsJS();
+    assert.deepEqual(await run('select agg(dans) from tpcds_semantic_model group by all;'), [[31.5]]);
+    assert.deepEqual(await run('SELECT AGG(buyers), AGG(others), AGG(total) FROM tpcds_semantic_model GROUP BY ALL'), [[1n, 20, 55.5]]);
+    assert.deepEqual(await run(`SELECT store_sales.ss_customer_sk, AGG(dans), AGG(total)
+      FROM tpcds_semantic_model GROUP BY ALL ORDER BY 1`),
+      [[1n, 26.5, 26.5], [2n, null, 20], [3n, 5, 5], [99n, null, 4]]);
+  } finally {
+    con.closeSync();
+    db.closeSync();
+  }
+  const disconnected = createCompiler(ossieToModel({ ...doc, relationships: [] }));
+  assert.throws(() => disconnected.compile('SELECT AGG(dans) FROM tpcds_semantic_model GROUP BY ALL'),
+    e => e.code === 'SEMANTIC' && /customer/.test(e.message));
+});
+
 test('Ossie SQL: NULL arithmetic and integer GROUPING flags in a mixed model', async () => {
   const model = ossieToModel({
     version: OSSIE.version, name: 'targets',
@@ -2155,6 +2202,25 @@ metrics:
     con.closeSync();
     db.closeSync();
   }
+});
+
+test('Ossie SQL validates inline window frames even when the function ignores the frame', () => {
+  const skipped = [];
+  const fields = [
+    'ROW_NUMBER() OVER (ORDER BY id GROUPS 2 PRECEDING)',
+    'ROW_NUMBER() OVER (ORDER BY id ROWS BETWEEN 1 PRECEDING AND 2)',
+    'SUM(id) OVER (ROWS 1)',
+    'SUM(id) OVER w',
+    'SUM(id) OVER (w ORDER BY id)',
+  ].map((sql, i) => ({ name: `bad${i}`, datatype: 'Integer', expression: { sql } }));
+  ossieToTmsl({
+    name: 'frames', version: OSSIE.version,
+    datasets: [{ name: 't', source: 't', fields: [{ name: 'id', datatype: 'Integer', expression: { sql: 'id' } }, ...fields],
+      metrics: [{ name: 'total', expression: { sql: 'SUM(id)' } }] }],
+    metrics: [{ name: 'bad_agg', expression: { sql: 'AGG(t.total) OVER w' } }],
+  }, { onSkip: s => skipped.push(s) });
+  assert.deepEqual(skipped.map(s => s.name), [...fields.map(f => f.name), 'bad_agg']);
+  assert.match(skipped.at(-1).why, /AGG does not take an OVER/);
 });
 
 test('Ossie main (#1085, #1100, #1102, #1087) and dax-sql-duckdb#23: Unicode identifiers, window EXCLUDE, Layer 3 APPROX_PERCENTILE & nested aggregates, NULL date extract on DuckDB', async () => {

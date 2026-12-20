@@ -15,7 +15,8 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { engine, value } from '../dax-sql/db.mjs';
+import { engine, answerValue } from '../dax-sql/db.mjs';
+import { stringifyAnswer } from '../../tools/answers.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const bimNames = new Map();
@@ -51,7 +52,7 @@ for (const q of request.queries) {
       const results = [];
       for (let i = 0; i < statements.count; i++) {
         const reader = await (await statements.prepare(i)).runAndReadAll();
-        results.push({ columns: reader.columnNames(), rows: reader.getRowsJS().map(r => r.map(value)) });
+        results.push({ columns: reader.columnNames(), rows: reader.getRowsJS().map(r => r.map(answerValue)) });
       }
       const ms = Math.round(performance.now() - t0);
       times.push({ id: q.id, ms, bytes: sql.length });
@@ -60,6 +61,6 @@ for (const q of request.queries) {
       answer = { id: q.id, error: timeout && /interrupt/i.test(err.message) ? `timeout (${timeout / 1000} s)` : err.message.split('\n')[0] };
     } finally { clearTimeout(timer); }
   }
-  process.stdout.write(`${JSON.stringify(answer)}\n`);
+  process.stdout.write(`${stringifyAnswer(answer)}\n`);
 }
 if (process.env.DAXSQL_TIMES) writeFileSync(process.env.DAXSQL_TIMES, JSON.stringify(times.sort((a, b) => b.ms - a.ms), null, 1));

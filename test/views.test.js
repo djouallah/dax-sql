@@ -158,6 +158,25 @@ test('fullNames: a statement reaches a view by its whole name and no other', asy
   assert.equal(strict.get('prod.contoso').sqlName, 'prod.contoso');
 });
 
+test('the same schema and view name in two databases have independent lifecycles', () => {
+  const v = createViews({ fullNames: true, db: 'east' });
+  const model = tmslToModel(bim);
+  v.define('sales', model, { schema: 'prod', path: 'east.bim' });
+  const create = db => v.rewrite(`CREATE SEMANTIC VIEW ${db}.prod.sales FROM 'x.bim'`)[0].create;
+  assert.equal(create('EAST').exists, true);
+  assert.equal(create('west').exists, false);
+  assert.equal(v.define('sales', model, { db: 'west', schema: 'prod', mode: 'if_not_exists' }), 'created');
+  v.define('sales', model, { db: 'west', schema: 'prod', mode: 'replace', path: 'west.bim' });
+  assert.throws(() => v.get('prod.sales'), /ambiguous.*east\.prod\.sales.*west\.prod\.sales/);
+  const { refresh } = v.rewrite('REFRESH SEMANTIC VIEW prod.sales')[0];
+  assert.equal(v.get(refresh.name).path, 'east.bim');
+  const { drop } = v.rewrite('DROP SEMANTIC VIEW WEST.prod.sales')[0];
+  assert.equal(v.get(drop.name).path, 'west.bim');
+  v.drop(drop.name);
+  assert.equal(create('west').exists, false);
+  assert.equal(v.get('prod.sales').path, 'east.bim');
+});
+
 test('compileStatement takes a qualified model name, as text or as parts', () => {
   const c = views.get('contoso').compiler;
   const text = 'SELECT Color, AGG(Orders) AS o FROM ws.contoso GROUP BY ALL';
@@ -257,6 +276,7 @@ REFRESH SEMANTIC VIEW ws.fourth_semanticmodel; SELECT * FROM (DESCRIBE x.fifth_s
     { parts: ['x', 'fifth_semanticmodel'], view: false },
   ]);
   assert.ok(v.names(sql).some(n => n.parts.join('.') === 't'), 'without match, every relation');
+  assert.deepEqual(v.names('SELECT a IS DISTINCT FROM b, c IS NOT DISTINCT FROM d FROM t'), [{ parts: ['t'], view: false }]);
   // ws.model is read in db onelake: no host rewrite of the text first.
   assert.ok(v.rewrite('SELECT AGG(Orders) FROM ws.sales_semanticmodel')[0].sql);
   assert.throws(() => v.names(sql, { match: 1 }), e => e.code === 'INPUT' && /match is a function/.test(e.message));

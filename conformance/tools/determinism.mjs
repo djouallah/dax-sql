@@ -12,6 +12,7 @@
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { sameRows } from './rows.mjs';
+import { parseAnswer, stringifyAnswer } from './answers.mjs';
 
 const tables = x => (x.error != null ? null : x.results ?? [x]);
 const same = (x, y) => {
@@ -21,7 +22,7 @@ const same = (x, y) => {
   return tx.length === ty.length && tx.every((t, i) => JSON.stringify(t.columns) === JSON.stringify(ty[i].columns)
     && Array.isArray(t.rows) && Array.isArray(ty[i].rows) && sameRows(t.rows, ty[i].rows, x.ordered));
 };
-const show = x => (!x ? 'no answer' : x.error != null ? `error: ${String(x.error).slice(0, 200)}` : JSON.stringify(tables(x).map(t => t.rows)).slice(0, 300));
+const show = x => (!x ? 'no answer' : x.error != null ? `error: ${String(x.error).slice(0, 200)}` : stringifyAnswer(tables(x).map(t => t.rows)).slice(0, 300));
 
 // The queries whose answers differ: [{ id, a, b }] (a and b shown short).
 export function differences(a, b) {
@@ -30,7 +31,7 @@ export function differences(a, b) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const [a, b] = process.argv.slice(2).map(f => JSON.parse(readFileSync(f, 'utf8')));
+  const [a, b] = process.argv.slice(2).map(f => parseAnswer(readFileSync(f, 'utf8')));
   const { total, differ } = differences(a, b);
   for (const d of differ) console.log(`DIFFERS ${d.id}\n    a: ${d.a}\n    b: ${d.b}`);
   console.log(`${total - differ.length} of ${total} the same, ${differ.length} differ`);

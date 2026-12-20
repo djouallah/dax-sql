@@ -796,6 +796,11 @@ export class SqlTranslator {
           return D.call('IF', D.bin('==', a, b), D.call('BLANK'), a);
         }
         const orBlank = (xs, body) => D.call('IF', xs.map(x => D.call('ISBLANK', x)).reduce((a, b) => D.bin('||', a, b)), D.call('BLANK'), body);
+        if ((e.fn === 'STARTSWITH' || e.fn === 'ENDSWITH') && e.args.length === 2) {
+          const [text, part] = e.args.map(sub);
+          const edge = D.call(e.fn === 'STARTSWITH' ? 'LEFT' : 'RIGHT', text, D.call('LEN', part));
+          return orBlank([text, part], D.call('EXACT', edge, part));
+        }
         const datePart = (part, x) => {
           // OSSIE_SQL_2026 DAYOFWEEK is ISO 8601 (Monday=1..Sunday=7, apache/ossie#848).
           if (part === 'DAYOFWEEK') return orBlank([x], D.call('WEEKDAY', x, D.num(2)));
@@ -1068,6 +1073,17 @@ export class SqlTranslator {
       return { alias: [...alias][0],
         dax: D.call('TREATAS', D.call('SELECTCOLUMNS', sq.table, ...s.pairs.flatMap(p => [D.str(name(p.y)), D.ref(name(p.y))])), ...cols.map(D.col)) };
     });
+    const list = [...rels.values()];
+    // A projection reads every row, including duplicates. IN and semijoin subqueries
+    // that only need distinct values still use the grouping path below.
+    if (rels.size === 1 && !this.distinctOk && !flat.groupBy && !flat.having && !flat.select.some(s => hasAgg(s.e))) {
+      const row = e => t.dax(e, { mode: 'where' });
+      const items = flat.select.map(s => ({ name: itemName(s), e: s.e }));
+      let rows = D.table(list[0].table.name);
+      if (filters.length) rows = D.call('CALCULATETABLE', rows, ...filters.map(f => f.dax));
+      if (flat.where) rows = D.call('FILTER', rows, row(flat.where));
+      return t.projectResult(flat, rows, items, items.map(it => row(it.e)), row, false);
+    }
     // One dataset, or a star of them (star()), grouped by their columns: SUMMARIZECOLUMNS.
     // Anything else: the joined rows.
     const plain = e => e.k === 'name' || hasAgg(e) || isConstant(e) || isGrouping(e);
@@ -1075,7 +1091,6 @@ export class SqlTranslator {
     const simple = flat.select.every(s => plain(s.e)) && byColumns;
     const star = simple && rels.size > 1 ? this.star(rels, flat) : null;
     if (!simple || (rels.size > 1 && !star)) return t.joined(flat, rels, filters);
-    const list = [...rels.values()];
     t.ossie = { root: (star?.root ?? list[0]).table, filters: [...filters.map(f => f.dax), ...(star?.filters ?? [])], distinctOk: !!this.distinctOk };
     if (star) {
       // Each AGG(r.m) as the star reads it.
@@ -1310,11 +1325,8 @@ export class SqlTranslator {
     // The items, and the groups: GROUP BY's expressions, each named by the item it is.
     const itemName = s => s.alias ?? (s.e.k === 'name' ? s.e.parts[s.e.parts.length - 1] : s.e.src);
     const items = q.select.map(s => ({ e: s.e, name: itemName(s), agg: hasAgg(s.e), constant: isConstant(s.e) }));
-    const seen = new Set();
     for (const it of items) {
       if (isGrouping(it.e)) throw sqlUnsupported(`${it.e.src}: GROUPING over a join`);
-      if (seen.has(lc(it.name))) throw sqlSemantic(`two columns of the result are named ${it.name}`);
-      seen.add(lc(it.name));
     }
     if (!q.groupBy && !q.having && !items.some(it => it.agg)) throw sqlUnsupported('the rows of a join, with no aggregate');
     const fields = items.filter(it => !it.agg && !it.constant);
@@ -1348,12 +1360,33 @@ export class SqlTranslator {
 
     const out = items.map(it => (it.group ? D.ref(it.group.name) : g.dax(it.e, { mode: 'agg' })));
     const having = q.having && g.dax(q.having, { mode: 'having' });
+
+    // Each measure, on each group: its relation's keys among the group's rows, none padded.
+    const value = x => {
+      const ks = keysOf(x.r);
+      const padded = ks.map(c => D.call('ISBLANK', D.ref(jn(x.r, c)))).reduce((a, b) => D.bin('&&', a, b));
+      const cond = [D.not(padded), ...groups.map(gr => D.bin('==', gr.dax, D.ref(gr.name)))].reduce((a, b) => D.bin('&&', a, b));
+      const keys = D.call('SELECTCOLUMNS', D.call('FILTER', rows, cond), ...ks.flatMap((c, i) => [D.str(`__k${i + 1}`), D.ref(jn(x.r, c))]));
+      const v = D.call('CALCULATE', this.measureRef(x.m), D.call('REMOVEFILTERS'), D.call('TREATAS', keys, ...ks.map(D.col)));
+      return isCount(x.m) ? D.call('COALESCE', v, D.num(0)) : v;
+    };
+    let table = D.call('ADDCOLUMNS', spine, ...measures.flatMap(x => [D.str(x.name), value(x)]));
+    if (having) table = D.call('FILTER', table, having);
+    return this.projectResult(q, table, items, out, e => g.dax(e, { mode: 'agg' }), !groups.length && !q.having);
+  }
+
+  projectResult(q, table, items, out, orderExpr, oneRow) {
+    const seen = new Set();
+    for (const it of items) {
+      if (seen.has(lc(it.name))) throw sqlSemantic(`two columns of the result are named ${it.name}`);
+      seen.add(lc(it.name));
+    }
     const orderBy = q.orderAll ? items.map((_, i) => ({ e: { k: 'num', v: String(i + 1), src: String(i + 1) }, ...q.orderAll })) : q.orderBy;
     const orderKeys = orderBy.map(o => {
       let i = -1;
       if (o.e.k === 'num' && /^\d+$/.test(o.e.v)) i = Number(o.e.v) - 1;
       else if (o.e.k === 'name' && o.e.parts.length === 1) i = items.findIndex(it => lc(it.name) === lc(o.e.parts[0]));
-      if (i < 0) { const d = printDax(g.dax(o.e, { mode: 'agg' })); i = out.findIndex(x => printDax(x) === d); }
+      if (i < 0) { const d = printDax(orderExpr(o.e)); i = out.findIndex(x => printDax(x) === d); }
       if (i < 0 || i >= items.length) throw sqlUnsupported(`ORDER BY ${o.e.src}: order by a column of the result`);
       return { o, key: { e: D.ref(items[i].name), desc: o.desc } };
     });
@@ -1368,17 +1401,6 @@ export class SqlTranslator {
       key,
     ]);
 
-    // Each measure, on each group: its relation's keys among the group's rows, none padded.
-    const value = x => {
-      const ks = keysOf(x.r);
-      const padded = ks.map(c => D.call('ISBLANK', D.ref(jn(x.r, c)))).reduce((a, b) => D.bin('&&', a, b));
-      const cond = [D.not(padded), ...groups.map(gr => D.bin('==', gr.dax, D.ref(gr.name)))].reduce((a, b) => D.bin('&&', a, b));
-      const keys = D.call('SELECTCOLUMNS', D.call('FILTER', rows, cond), ...ks.flatMap((c, i) => [D.str(`__k${i + 1}`), D.ref(jn(x.r, c))]));
-      const v = D.call('CALCULATE', this.measureRef(x.m), D.call('REMOVEFILTERS'), D.call('TREATAS', keys, ...ks.map(D.col)));
-      return isCount(x.m) ? D.call('COALESCE', v, D.num(0)) : v;
-    };
-    let table = D.call('ADDCOLUMNS', spine, ...measures.flatMap(x => [D.str(x.name), value(x)]));
-    if (having) table = D.call('FILTER', table, having);
     table = D.call('SELECTCOLUMNS', table, ...items.flatMap((it, k) => [D.str(it.name), out[k]]));
     // FETCH FIRST n ROWS WITH TIES, as over one relation.
     if (q.ties != null) {
@@ -1387,7 +1409,7 @@ export class SqlTranslator {
     }
     return {
       query: { defines: [], evaluates: [{ e: table, order, start: [] }] }, limit: q.limit, offset: q.offset,
-      topOrder, names: items.map(it => it.name), oneRow: !groups.length && !q.having,
+      topOrder, names: items.map(it => it.name), oneRow,
     };
   }
   // A join's ON as [{ other, y }] when it is equalities of a column of `alias` (y) to a column
@@ -1833,6 +1855,12 @@ export function spliceStatement(text, relations, dialect) {
   return sql;
 }
 
+// Both statement scanners see FROM in a null-safe comparison as well as in a FROM clause.
+export function fromClause(toks, k) {
+  const word = (i, w) => toks[i]?.t === 'word' && toks[i].v.toUpperCase() === w;
+  return word(k, 'FROM') && !(word(k - 1, 'DISTINCT') && (word(k - 2, 'IS') || (word(k - 2, 'NOT') && word(k - 3, 'IS'))));
+}
+
 export function modelRelations(src, name = 'model') {
   const toks = scan(src);
   const kw = (t, w) => t?.t === 'word' && t.v.toUpperCase() === w;
@@ -1855,7 +1883,7 @@ export function modelRelations(src, name = 'model') {
   // Whether the SELECT at toks[s] reads the model: its own FROM, at its own depth.
   const readsModel = s => {
     const d = toks[s].depth;
-    for (let k = s + 1; k < toks.length && toks[k].depth >= d; k++) if (toks[k].depth === d && kw(toks[k], 'FROM')) return isModelAt(k + 1);
+    for (let k = s + 1; k < toks.length && toks[k].depth >= d; k++) if (toks[k].depth === d && fromClause(toks, k)) return isModelAt(k + 1);
     return false;
   };
   const setOp = toks.some(t => t.depth === 0 && ['UNION', 'INTERSECT', 'EXCEPT'].some(w => kw(t, w)));
@@ -1894,7 +1922,7 @@ export function modelRelations(src, name = 'model') {
       k = e;
       continue;
     }
-    if ((kw(t, 'FROM') || kw(t, 'JOIN')) && isModelAt(k + 1))
+    if ((fromClause(toks, k) || kw(t, 'JOIN')) && isModelAt(k + 1))
       throw new DaxError(`SQL: the model is not a table: ask it in a SELECT ... FROM ${nameParts(name).join('.')} in parentheses (a subquery, or a WITH's query)`,
         { code: 'SEMANTIC', pos: toks[k + 1].at, src });
   }

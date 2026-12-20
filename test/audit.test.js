@@ -37,6 +37,15 @@ test('DATE gives the same century for a constant and a row-derived year', async 
   assert.deepEqual(await run('EVALUATE ROW("a",YEAR(DATE(99,1,1)),"b",YEAR(DATE(MAX(T[y]),1,1)),"c",YEAR(DATE(MAX(T[y])+1,1,1)))'), [[1999n, 1999n, 100n]]);
 });
 
+test('text ordering uses the model culture for literals as well as columns', async () => {
+  await con.run(`CREATE TABLE Words AS SELECT '\u00e4' AS word`);
+  for (const [culture, beforeZ] of [['en-US', true], ['sv-SE', false]]) {
+    const compiler = createCompiler({ culture, tables: [{ name: 'Words', columns: [{ name: 'word', type: 'string' }] }] });
+    const { sql } = compiler.compile(`EVALUATE SELECTCOLUMNS(Words, "literal", "\u00e4" < "z", "column", Words[word] < "z")`);
+    assert.deepEqual((await con.runAndReadAll(sql)).getRows(), [[beforeZ, beforeZ]], culture);
+  }
+});
+
 test('MINA and MAXA of a logical column are numbers; ISNUMBER of a date is true', async () => {
   assert.deepEqual(await run('EVALUATE ROW("lo",MINA(T[flag]) & "","hi",MAXA(T[flag]) & "")'), [['0', '1']]);
   assert.deepEqual(await run('EVALUATE ROW("n",COUNTROWS(FILTER(DimDate,NOT(ISNUMBER(DimDate[d]))))+0)'), [[0n]]);
@@ -54,6 +63,14 @@ test('a failed calculated-column bind does not become a cycle on retry', () => {
 test('an invalid model is refused with a classified error', () => {
   for (const m of [{ tables: [{}] }, { tables: [null] }, { tables: [], relationships: [{}] }])
     assert.throws(() => createCompiler(m), e => e.name === 'DaxError' && ['SEMANTIC', 'INPUT'].includes(e.code));
+});
+
+test('model names cannot silently replace an existing table, column or measure', () => {
+  for (const tables of [
+    [{ name: 'T' }, { name: 't' }],
+    [{ name: 'T', columns: [{ name: 'K' }, { name: 'k' }] }],
+    [{ name: 'T', measures: [{ name: 'Total', dax: '1' }] }, { name: 'U', measures: [{ name: 'total', dax: '2' }] }],
+  ]) assert.throws(() => createCompiler({ tables }), e => e.code === 'SEMANTIC' && /already/.test(e.message));
 });
 
 test('PARTITIONBY on a related table\'s column is an error', () => {

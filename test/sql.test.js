@@ -191,6 +191,9 @@ test('a SELECT over the model is a relation of any SQL', async () => {
   // A whole SELECT over the model is compiled as compile does; SQL without the model is left as it is.
   const whole = `SELECT Color, AGG(Orders) FROM model GROUP BY ALL LIMIT 2`;
   assert.equal(st(whole).sql, h.dax.compile(whole).sql);
+  const projected = `SELECT Color IS DISTINCT FROM 'Red' AS other FROM model.Product`;
+  assert.deepEqual(sorted(await run(`SELECT * FROM (${projected}) AS p`)),
+    sorted(await h.sql(`SELECT "Color" IS DISTINCT FROM 'Red' AS other FROM "Product"`)));
   for (const plain of [`SELECT 'FROM model' AS x -- FROM model\n/* (SELECT a FROM model) */`, `SELECT "model" FROM (SELECT 1 AS "model")`])
     assert.deepEqual(st(plain), { sql: plain, relations: [] });
 });

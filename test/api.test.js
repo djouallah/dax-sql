@@ -28,6 +28,20 @@ test('createCompiler takes its documented options and refuses any other, or a va
   inputError(() => createCompiler(model(), []));
 });
 
+test('compiling the same query reads changed and removed parameters', async () => {
+  const params = { p: 1 };
+  const c = createCompiler(model(), { params });
+  const query = 'EVALUATE ROW("x", @P)';
+  const run = () => h.sql(c.compile(query).sql);
+  assert.deepEqual(await run(), [{ x: 1 }]);
+  params.p = 2;
+  assert.deepEqual(await run(), [{ x: 2 }]);
+  params.p = null;
+  assert.deepEqual(await run(), [{ x: null }]);
+  delete params.p;
+  assert.throws(() => c.compile(query), e => e.code === 'SEMANTIC' && /parameter @P has no value/.test(e.message));
+});
+
 test('planSqlAll: each EVALUATE\'s planSql, in order; planSql takes one', () => {
   const c = createCompiler(model());
   const two = `${Q}\n${Q}`;

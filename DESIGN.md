@@ -459,7 +459,8 @@ and the levels of several are crossed.
 **Text:** `=`, `<>` and `IN` on text compare each side with its ASCII letters in upper case
 (`Dialect.asciiUpper`: "black" is "Black", "é" is no "É"), on every engine; before and after
 compare the texts' sort keys (`textSortKey`; T-SQL's order is its collation's). DuckDB text ordering, including MIN/MAX and CONCATENATEX's order,
-uses ICU word-sort keys for the model culture (en-US by default). `DISTINCT` and grouping
+uses ICU word-sort keys for the model culture (en-US by default), including when both
+operands of an ordering comparison are literals. `DISTINCT` and grouping
 of text a query makes (a constant, a row of `ROW` or `{ }`, an expression; not a model
 column's values) fold its ASCII letters' case, and keep a group's first spelling, as Power BI
 does (`foldText`): `DISTINCT(UNION(ROW("c", "RED"), ROW("c", "red")))` is one row, "RED".
@@ -541,7 +542,9 @@ What the README leaves out: the API, what the compiler does, and how.
 
 ### The model
 
-`createCompiler` takes dax-sql's model object, which is no file format. Each model holds:
+`createCompiler` takes dax-sql's model object, which is no file format. Table names and measure
+names must each be unique across the model, and column names within a table. A duplicate,
+including one differing only in case, is a `SEMANTIC` error. Each model holds:
 
 - `tables`: `{ name, source: { schema, entity }, dax, hidden, dataCategory, columns,
   measures, calculationGroup }`. A table has a `source` (a table of the lakehouse; its name
@@ -669,7 +672,13 @@ A file is read into a model object by a reader in `formats/`, exported as `dax-s
   `ROUND(.., 4)` read as DAX's fixed decimal again. A measure made only of measures
   that are such metrics, a ratio of two tables' measures say, is the model's own metric, each of
   them `AGG(dataset.metric)`. Back, a metric or a field in that
-  SQL reads as DAX, so a model another tool wrote in SQL opens too. A metric or a field with no
+  SQL reads as DAX, so a model another tool wrote in SQL opens too. As an extension to
+  portable Ossie SQL, an aggregate's `FILTER (WHERE ...)` in a semantic view metric can
+  read a dimension through `RELATED` from the aggregate's input rows. It filters only that
+  aggregate. Layer 3 still requires the predicate and arguments to read the same dataset.
+  Portable windows are inline. A single `ROWS n PRECEDING` bound ends at the current row;
+  an offset needs a direction even when the window function ignores the frame.
+  A metric or a field with no
   DAX and no SQL dax-sql reads (another engine's dialect alone, say) is left out, not the model
   refused: `ossieToTmsl(doc, { onSkip })` calls `onSkip({ kind, name, dataset, why })` for each. Such a measure keeps, in an
   `Ossie` annotation, its SQL, the DAX it read as and where it was (a dataset, or the model's
@@ -854,6 +863,8 @@ settings), so every host speaks the same statements.
 
 A view is named in full or in part: `sales` reaches `db.schema.sales` while it's the only one of that name. A view
 of the schema `main` is reached with `main` written too (`main.sales`, `memory.main.sales`).
+Two databases may each have a `schema.sales`. When both are open, `DROP` and `REFRESH` return
+the database-qualified name so the host acts on the right view.
 `createViews({ fullNames: true })` is for a host whose names are a contract: a statement reaches a view only
 by `db.schema.name`, and a shorter name goes to the engine as written.
 
@@ -922,7 +933,7 @@ SELECT * FROM (SHOW SEMANTIC METRICS IN sales) WHERE ...;   -- each one reads as
 | `user` | The value of `USERNAME()` and `USERPRINCIPALNAME()` (`CUSTOMDATA()` is blank: no connection sets custom data). |
 | `userObjectId` | The value of `USEROBJECTID()`: the caller's Entra ID object id. |
 | `roles` | A role name, or several: row-level security, each table keeping the rows that at least one of the roles keeps; and object-level security, a table or column hidden when every role hides it. A hidden object is no name for the query (naming it, a measure that reads it, a measure of a hidden table: an error, as the model lacked it), while the model still reads it: relationships, joins, and calculated columns computed from it, which stay visible. A table result leaves its hidden columns out. Roles that hide objects together with roles that filter rows are an error, as in Power BI; one role can do both. |
-| `params` | The values of the query's parameters (`@name`), by name: numbers, text, booleans, `Date`s or `null` (blank). |
+| `params` | The values of the query's parameters (`@name`), by name: numbers, text, booleans, `Date`s or `null` (blank). Each compilation reads the current values, even for a repeated query. |
 | `facts` | What `factsCheck().read` gives, `{ orphans: { [rel.key]: bool }, trailingSpaces: { [column.key]: bool } }` (its `orphanSample` taken and ignored): the `orphans` and `trailingSpaces` options as plain data, which a host stores with a view and compares between runs. Given with either function, an `INPUT` error. |
 
 Errors are `DaxError` with a `code`:
@@ -1093,7 +1104,8 @@ and gives each aggregate the filters that reach its table.
   `CALENDARAUTO` takes the years of the model's dates.
 - **Calculation groups:**
   - The item the filter context selects replaces a measure, with `SELECTEDMEASURE()` standing
-    for the measure. Several groups apply from the highest precedence, outermost.
+    for the measure. Item names compare without regard to ASCII case, like other text filters.
+    Several groups apply from the highest precedence, outermost.
   - When the selection is only known at run time, the measure has a branch for each item that
     can be selected there. For example, iterating `VALUES` of the group's column under a
     filter of some items has branches for those items only.
@@ -1315,6 +1327,9 @@ relations of Apache Ossie's
 each table's measures are columns of it, evaluated by `AGG(e.m)`. The rules are SQL's, where
 they differ from a DAX query's:
 
+- Over one dataset, a `SELECT` without grouping or aggregates projects each matching row,
+  including duplicates. `IS [NOT] DISTINCT FROM` treats NULL as a value, and `STARTSWITH`
+  and `ENDSWITH` compare literal text, not `LIKE` patterns.
 - The groups are those of the rows: a group whose measures are all blank is kept. A measure
   that counts (`COUNTROWS`, `COUNT`, `DISTINCTCOUNT`, ...; an Ossie metric whose SQL is a
   `COUNT`) is 0 over no rows, not blank, in the result and inside an expression or `HAVING`

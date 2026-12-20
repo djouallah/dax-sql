@@ -392,23 +392,15 @@ function op(x, pred) {
 // DAX compares a blank as the other side's default (0, "", FALSE); a comparison is never blank.
 // The kinds of value DAX does not compare a text with (Power BI's names for them).
 const KIND = { string: 'Text', int: 'Integer', double: 'Number', decimal: 'Currency', datetime: 'Date', date: 'Date', bool: 'True/False' };
-// Two texts as Power BI compares them: without regard to case, with regard to accents, ß as ss
-// and æ as ae, a hyphen or an apostrophe left out but after the same text without it (Power BI:
-// "Ünïcorn" = "ünïcorn", "ß" = "ss", "æ" = "ae", "é" <> "e", "a-b" > "ab": adv-ty-text-compare-collation,
-// adv-ty-compare-accented-case).
-const TEXT_ORDER = new Intl.Collator('en', { sensitivity: 'accent' });
+// Equality of two constants ignores case but not accents (adv-ty-compare-accented-case).
+// Leave ordering to the same culture-aware sort keys as a column comparison.
+const TEXT_EQUALITY = new Intl.Collator('en', { sensitivity: 'accent' });
 const EXPAND = s => s.normalize('NFC').replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/Æ/g, 'AE').replace(/œ/g, 'oe').replace(/Œ/g, 'OE');
-function textOrder(a, b) {
-  const word = s => EXPAND(s).replace(/['-]/g, '');
-  const c = TEXT_ORDER.compare(word(a), word(b));
-  if (c) return Math.sign(c);
-  const ha = word(a) !== EXPAND(a), hb = word(b) !== EXPAND(b);
-  return ha === hb ? Math.sign(TEXT_ORDER.compare(EXPAND(a), EXPAND(b))) : ha ? 1 : -1;
-}
-const TEST = { eq: c => c === 0, ne: c => c !== 0, lt: c => c < 0, le: c => c <= 0, gt: c => c > 0, ge: c => c >= 0 };
 function compare(o, l, r, pred) {
-  // Two text constants: compared here, as Power BI compares texts.
-  if (l.k === 'lit' && r.k === 'lit' && typeof l.v === 'string' && typeof r.v === 'string') return lit(TEST[o](textOrder(l.v, r.v)), 'bool');
+  if ((o === 'eq' || o === 'ne') && l.k === 'lit' && r.k === 'lit' && typeof l.v === 'string' && typeof r.v === 'string') {
+    const equal = TEXT_EQUALITY.compare(EXPAND(l.v), EXPAND(r.v)) === 0;
+    return lit(o === 'eq' ? equal : !equal, 'bool');
+  }
   // A text and a number or a date: DAX's error where the comparison is evaluated, not where it
   // is written (a branch of SWITCH that is never taken compares nothing: patterns
   // blind20261206x47653105119-0037), and not of a blank (BLANK() < 100 is true). A value of two
@@ -829,7 +821,8 @@ function fn(x) {
     // of function 'LEFT' has the wrong data type or has an invalid value").
     case 'left': case 'right': {
       const n = q ?? int(1), v = call(x.name, [T(0), n], 'string');
-      return n.k === 'lit' && n.v >= 0 ? v : caseOf([[cond('lt', [n, int(0)]), error(`DAX: ${x.name.toUpperCase()}: the number of characters is negative`, 'string')]], v, 'string');
+      if ((n.k === 'lit' && n.v >= 0) || (n.k === 'pop' && n.op === 'call' && n.name === 'length')) return v;
+      return caseOf([[cond('lt', [n, int(0)]), error(`DAX: ${x.name.toUpperCase()}: the number of characters is negative`, 'string')]], v, 'string');
     }
     case 'mid': {
       const v = call('substring', [T(0), q, s], 'string');

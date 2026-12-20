@@ -1,17 +1,21 @@
-// OSSIE_SQL_2026 expression conformance cases over expressions.ossie.yaml and data/items.csv.
-// One atomic case per OSSIE_SQL_2026 field or metric expression (plus SQL GROUP BY ALL) so
+// OSSIE_SQL_2026 expression conformance cases over the model files and data/items.csv.
+// One atomic case per OSSIE_SQL_2026 field or metric expression (plus SQL queries) so
 // every engine's conformance table pinpoints exact function-level passes and misses.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 
-export const MODEL_PATH = fileURLToPath(new URL('./expressions.ossie.yaml', import.meta.url));
 export const DATA_DIR = fileURLToPath(new URL('./data', import.meta.url));
 
-const doc = parse(readFileSync(MODEL_PATH, 'utf8'));
-const ds = doc.datasets[0];
+const read = name => parse(readFileSync(new URL(name, import.meta.url), 'utf8'));
+export const MODEL = {
+  'expressions.ossie.yaml': read('expressions.ossie.yaml'),
+  'related-filter.ossie.yaml': read('related-filter.ossie.yaml'),
+};
+const ds = MODEL['expressions.ossie.yaml'].datasets[0];
 const fieldSql = new Map(ds.fields.map(f => [f.name, f.expression.sql]));
 const metricSql = new Map(ds.metrics.map(m => [m.name, m.expression.sql]));
+const relatedSql = new Map(MODEL['related-filter.ossie.yaml'].metrics.map(m => [m.name, m.expression.dialects[0].expression]));
 
 // Half-away-from-zero ROUND(x, d) matching OSSIE_SQL_2026 Numeric Semantics (apache/ossie#687).
 const roundHalfAway = (x, d) => {
@@ -33,6 +37,19 @@ const metricCase = (group, name, refExpr) => ({
   ossieSql: metricSql.get(name),
   sql: `SELECT grp, AGG(${name}) AS v FROM ossie_expr.items GROUP BY grp ORDER BY grp`,
   referenceSql: `SELECT grp, ${refExpr} FROM items GROUP BY grp ORDER BY grp`,
+});
+
+const relatedCase = (name, sql, referenceSql) => ({
+  id: `related-filter/${name}`,
+  group: 'related-filter',
+  ossieSql: relatedSql.get(name),
+  sql,
+  referenceSql,
+});
+const parentJoin = 'FROM items LEFT JOIN items AS p ON items.n = p.id';
+
+const queryCase = (name, sql, referenceSql) => ({
+  id: `query/${name}`, group: 'query', ossieSql: sql, sql, referenceSql,
 });
 
 export const CASES = [
@@ -165,7 +182,7 @@ export const CASES = [
   fieldCase('date', 'f_curts_ok', '0'),
   fieldCase('date', 'f_curt_ok', 'TRUE'),
 
-  // --- Window functions (15) ---
+  // --- Window functions (16) ---
   fieldCase('window', 'w_rn', 'ROW_NUMBER() OVER (PARTITION BY grp ORDER BY id ASC NULLS LAST)'),
   fieldCase('window', 'w_rank', 'RANK() OVER (PARTITION BY grp ORDER BY x ASC NULLS LAST)'),
   fieldCase('window', 'w_drank', 'DENSE_RANK() OVER (PARTITION BY grp ORDER BY x ASC NULLS LAST)'),
@@ -179,6 +196,7 @@ export const CASES = [
   fieldCase('window', 'w_lv', 'LAST_VALUE(x) OVER (PARTITION BY grp ORDER BY id ASC NULLS LAST ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)'),
   fieldCase('window', 'w_nv', 'NTH_VALUE(x, 2) OVER (PARTITION BY grp ORDER BY id ASC NULLS LAST ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)'),
   fieldCase('window', 'w_rsum', 'SUM(x) OVER (PARTITION BY grp ORDER BY id ASC NULLS LAST ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)'),
+  fieldCase('window', 'w_rows2', 'SUM(x) OVER (PARTITION BY grp ORDER BY id ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)'),
   fieldCase('window', 'w_psum', 'SUM(x) OVER (PARTITION BY grp)'),
   fieldCase('window', 'w_tsum', 'SUM(x) OVER ()'),
 
@@ -207,6 +225,34 @@ export const CASES = [
   metricCase('aggregate', 'm_pdisc_d', 'PERCENTILE_DISC(0.5) WITHIN GROUP (ORDER BY x DESC)'),
   metricCase('aggregate', 'm_apx_dc', 'COUNT(DISTINCT x)'),
   metricCase('aggregate', 'm_apx_p', 'PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY x ASC)'),
+
+  // A dimension predicate belongs to its aggregate, not the query (dax-sql-duckdb#24).
+  relatedCase('m_related_sum',
+    'SELECT AGG(m_related_sum) FROM ossie_expr GROUP BY ALL',
+    `SELECT SUM(items.x) FILTER (WHERE p.grp = 'A') ${parentJoin}`),
+  // Over the dataset, SQL retains group C with a zero count even when no row qualifies.
+  relatedCase('m_related_count',
+    'SELECT items.grp, AGG(m_related_count) FROM ossie_expr.items GROUP BY ALL ORDER BY 1',
+    `SELECT items.grp, COUNT(DISTINCT items.x) FILTER (WHERE p.grp = 'A' AND items.x > 10) ${parentJoin} GROUP BY 1 ORDER BY 1`),
+  relatedCase('m_related_other',
+    'SELECT items.grp, AGG(m_related_other), AGG(m_sum), AGG(m_cnt_star) FROM ossie_expr GROUP BY ALL ORDER BY 1',
+    `SELECT items.grp, SUM(items.x) FILTER (WHERE p.s <> 'Ab123'), SUM(items.x), COUNT(*) ${parentJoin} GROUP BY 1 ORDER BY 1`),
+  relatedCase('m_related_missing',
+    'SELECT parent.grp, AGG(m_related_missing), AGG(m_sum), AGG(m_cnt_star) FROM ossie_expr GROUP BY ALL ORDER BY 1',
+    `SELECT p.grp, SUM(items.x) FILTER (WHERE p.s IS NULL), SUM(items.x), COUNT(*) ${parentJoin} GROUP BY 1 ORDER BY 1 NULLS FIRST`),
+
+  // Layer 2 expression cases from apache/ossie#1121 and apache/ossie#1122.
+  queryCase('distinct-from',
+    'SELECT id, n IS DISTINCT FROM 0 AS nz, 0 IS DISTINCT FROM n AS zn, n IS DISTINCT FROM NULL AS present FROM ossie_expr.items ORDER BY id',
+    'SELECT id, n IS DISTINCT FROM 0, 0 IS DISTINCT FROM n, n IS NOT NULL FROM items ORDER BY id'),
+  queryCase('distinct-from-filter',
+    'SELECT grp FROM ossie_expr.items WHERE n IS DISTINCT FROM 0 ORDER BY grp',
+    'SELECT grp FROM items WHERE n IS NULL OR n <> 0 ORDER BY grp'),
+  queryCase('literal-prefix-suffix',
+    `SELECT id, STARTSWITH(s, 'Ab') AS prefix, STARTSWITH(s, 'A_') AS underscore, STARTSWITH(s, 'A%') AS pct,
+       ENDSWITH(s, '3') AS suffix, ENDSWITH(s, '%3') AS pct3 FROM ossie_expr.items ORDER BY id`,
+    `SELECT id, starts_with(s, 'Ab'), starts_with(s, 'A_'), starts_with(s, 'A%'),
+       ends_with(s, '3'), ends_with(s, '%3') FROM items ORDER BY id`),
 
   // --- Layer 2 SQL query over calculated field (#47) ---
   {

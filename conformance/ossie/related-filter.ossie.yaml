@@ -1,0 +1,46 @@
+# Semantic-view extension (dax-sql-duckdb#24), not portable Layer 3 SQL.
+# Read items a second time as a lookup table: n names a parent id or has no match.
+version: 0.3.0.dev0
+name: ossie_expr
+datasets:
+  - name: parent
+    source: items
+    primary_key: [id]
+    fields:
+      - name: id
+        datatype: Integer
+        expression: { sql: id }
+      - name: grp
+        datatype: String
+        expression: { sql: grp }
+      - name: label
+        datatype: String
+        expression: { sql: s }
+relationships:
+  - name: item_parent
+    from: items
+    to: parent
+    from_columns: [n]
+    to_columns: [id]
+    cardinality: ManyToOne
+metrics:
+  - name: m_related_sum
+    expression:
+      dialects:
+        - dialect: OSSIE_SQL_2026
+          expression: SUM(items.x) FILTER (WHERE parent.grp = 'A')
+  - name: m_related_count
+    expression:
+      dialects:
+        - dialect: OSSIE_SQL_2026
+          expression: COUNT(DISTINCT items.x) FILTER (WHERE parent.grp = 'A' AND items.x > 10)
+  - name: m_related_other
+    expression:
+      dialects:
+        - dialect: OSSIE_SQL_2026
+          expression: SUM(items.x) FILTER (WHERE parent.label <> 'Ab123')
+  - name: m_related_missing
+    expression:
+      dialects:
+        - dialect: OSSIE_SQL_2026
+          expression: SUM(items.x) FILTER (WHERE parent.label IS NULL)

@@ -5,7 +5,7 @@
 // through the dialect's methods. No rewrite: the SQL says what the plan says.
 import * as P from './plan.js';
 import { isCondOp } from './plan.js';
-import { isNum, qualifiedName } from './ir.js';
+import { asciiUpper, isNum, qualifiedName } from './ir.js';
 import { free, refsOf } from './passes/decorrelate.js';
 import { DaxError } from './errors.js';
 import { oldDatesOf, OLD_DATE, LOAD_TEXT } from './passes/trim.js';
@@ -85,7 +85,7 @@ function unfolded(r, c) { return stored(r, c) || distinctFolds(texts(r, c)); }
 function unfoldedExpr(x, src) { return x.k === 'ref' ? unfolded(src, x.col) : distinctFolds(textsOf([x], src, { left: 64 })); }
 function distinctFolds(s) {
   if (!s) return false;
-  const f = new Set([...s].map(v => (v == null ? v : v.replace(/[a-z]+/g, m => m.toUpperCase()))));
+  const f = new Set([...s].map(v => (v == null ? v : asciiUpper(v))));
   return f.size === s.size;
 }
 // Whether a scalar is no NaN: built of finite constants, model columns as stored, date

@@ -113,11 +113,13 @@ export class Model {
   }
 
   addTable(t) {
+    if (this.tables.has(lc(t.name))) throw semantic(`the model already has a table '${t.name}'`);
     const table = { name: t.name, columns: [], colMap: new Map(), key: null, dataCategory: t.dataCategory ?? null,
       source: { schema: t.source?.schema ?? null, entity: t.source?.entity ?? t.name }, hidden: !!t.hidden,
       description: t.description ?? null, autoDate: !!t.autoDate };
     if (t.dax != null) table.calc = t.dax;
     for (const c of t.columns ?? []) {
+      if (table.colMap.has(lc(c.name))) throw semantic(`'${t.name}' already has a column [${c.name}]`);
       const col = {
         table, name: c.name, id: `${lc(t.name)}[${lc(c.name)}]`,
         type: TYPES.has(c.type) ? c.type : 'variant',
@@ -149,6 +151,7 @@ export class Model {
 
   // `shown`: what a model's user sees of it (hidden, description, displayFolder).
   addMeasure(table, name, expression, formatString = null, sql = null, shown = {}) {
+    if (this.measures.has(lc(name))) throw semantic(`the model already has a measure [${name}]`);
     this.measures.set(lc(name), { name, table, text: expression, ast: null, formatString: formatString ?? null, sql: sql ?? null,
       window: shown.window ?? null,
       hidden: !!shown.hidden, description: shown.description ?? null, displayFolder: shown.displayFolder ?? null,

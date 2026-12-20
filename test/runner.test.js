@@ -5,6 +5,62 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { engine } from '../conformance/engines/dax-sql/db.mjs';
+import { parseAnswer, stringifyAnswer } from '../conformance/tools/answers.mjs';
+import { sameRows } from '../conformance/tools/rows.mjs';
+
+test('the DuckDB adapter preserves time of day even past the first MiB of a CSV', async t => {
+  const tmp = mkdtempSync(join(tmpdir(), 'dax-timestamp-'));
+  t.after(() => rmSync(tmp, { recursive: true, maxRetries: 5 }));
+  const bim = join(tmp, 'model.bim');
+  writeFileSync(bim, JSON.stringify({ model: { tables: [{
+    name: 'Events', columns: [{ name: 'Stamp', dataType: 'dateTime' }],
+    partitions: [{ source: { type: 'entity', entityName: 'Events' } }],
+  }] } }));
+  const csv = join(tmp, 'Events.csv');
+  writeFileSync(csv, 'Stamp\n' + '2025-01-01\n'.repeat(96000) + '2025-01-02 13:45:00\n');
+  const e = await engine(fileURLToPath(new URL('..', import.meta.url)));
+  const { con } = await e.database(bim, tmp);
+  t.after(() => con.closeSync());
+  assert.deepEqual((await con.runAndReadAll('SELECT CAST(MAX(Stamp) AS VARCHAR) FROM Events')).getRows(), [['2025-01-02 13:45:00']]);
+});
+
+test('the DuckDB adapter and runner keep adjacent BIGINT keys distinct as JSON numbers', t => {
+  const tmp = mkdtempSync(join(tmpdir(), 'dax-bigint-'));
+  t.after(() => rmSync(tmp, { recursive: true, maxRetries: 5 }));
+  const root = fileURLToPath(new URL('..', import.meta.url));
+  const runner = join(root, 'conformance', 'runner', 'run.mjs');
+  const id = 'limits/limits/limits-detailrows-big';
+  const answers = join(tmp, 'answers.json');
+  const run = adapter => {
+    const r = spawnSync(process.execPath, [runner, '--model', 'limits', '--grep', `${id}$`,
+      '--adapter', `"${process.execPath}" ${adapter}`, '--answers', answers], {
+      cwd: root, encoding: 'utf8', env: { ...process.env, TMP: tmp, TEMP: tmp, TMPDIR: tmp },
+    });
+    assert.ifError(r.error);
+    return r;
+  };
+  const ok = run(`"${join(root, 'conformance', 'engines', 'dax-sql', 'adapter.mjs')}" .`);
+  assert.equal(ok.status, 0, ok.stdout + ok.stderr);
+  assert.match(readFileSync(answers, 'utf8'), /"rows":\[\[9007199254740992\],\[9007199254740992\],\[9007199254740993\]\]/);
+  const rounded = join(tmp, 'rounded.cjs');
+  writeFileSync(rounded, `console.log(JSON.stringify({ id: '${id}', columns: ['K'], rows: Array(3).fill([9007199254740992]) }));`);
+  const wrong = run(`"${rounded}"`);
+  assert.equal(wrong.status, 1, wrong.stdout + wrong.stderr);
+  assert.match(wrong.stdout, /Power BI 9007199254740993, engine 9007199254740992/);
+});
+
+test('large integer answers stay distinct from text and do not tighten double comparisons', () => {
+  const a = 9007199254740992n, b = a + 1n;
+  const rows = [[a, String(b), Number(a)], [b, String(b), Number(a)]];
+  const got = parseAnswer(stringifyAnswer(rows));
+  assert.deepEqual(got, rows);
+  assert.ok(sameRows(got, [rows[1], rows[0]], false));
+  assert.ok(!sameRows(got, [rows[0], rows[0]], false));
+  assert.ok(!sameRows([[b]], [[String(b)]], true));
+  assert.ok(sameRows([[Number(a)]], [[Number(a) + 2]], true));
+  assert.ok(sameRows([[a, 'z'], [b, 'a']], [[Number(a), 'a'], [Number(a), 'z']], false));
+});
 
 test('the runner scores each answer match or not match', t => {
   const tmp = mkdtempSync(join(tmpdir(), 'strict-score-'));

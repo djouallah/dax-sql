@@ -3,17 +3,32 @@
 // equal within 1e-9 of their size (whole numbers exactly).
 import { createHash } from 'node:crypto';
 
+const numeric = v => typeof v === 'bigint' ? Number(v) : v;
+const rounded = (v, digits) => {
+  const x = numeric(v);
+  return Number.isFinite(x) ? Number(x.toPrecision(digits)) : v;
+};
 export const close = (a, b) => {
   if (a === b) return true;
-  // Two whole numbers are counts or keys: equal or not, within safe-integer precision (floats >= 2^53 use relative tolerance).
-  if (Number.isSafeInteger(a) && Number.isSafeInteger(b)) return false;
+  if ((typeof a === 'bigint' || Number.isSafeInteger(a)) && (typeof b === 'bigint' || Number.isSafeInteger(b))) return false;
+  // A double (including older exports of large whole numbers) retains its relative tolerance.
+  a = numeric(a);
+  b = numeric(b);
   if (typeof a === 'number' && typeof b === 'number') return Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
   return false;
 };
 // (A blank sorts apart from an empty text: a column holding both was matched by the order its
 // rows came in.)
 export const sortRows = rows => {
-  const key = r => JSON.stringify(r.map(v => (v === null ? [0] : typeof v === 'number' ? Number(v.toPrecision(12)) : v)));
+  // Keep the same primary order as a rounded reference, breaking ties on exact integers.
+  const key = r => {
+    const exact = [];
+    const values = r.map(v => {
+      if (typeof v === 'bigint') exact.push(v);
+      return v === null ? [0] : rounded(v, 12);
+    });
+    return JSON.stringify(values) + exact.join(',');
+  };
   return rows.map(r => [key(r), r]).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([, r]) => r);
 };
 export const sameRows = (got, want, ordered) => {
@@ -24,7 +39,7 @@ export const sameRows = (got, want, ordered) => {
 // An answer too large to keep (Power BI's at a scale factor: oracle/oracle.py --max-rows): its
 // count of rows and a hash of them, numbers to 9 significant digits, sorted unless ordered. One
 // row a line, so an answer of millions is hashed as it is read (oracle/digest.mjs).
-export const rowKey = r => JSON.stringify(r.map(v => (typeof v === 'number' && Number.isFinite(v) ? Number(v.toPrecision(9)) : v)));
+export const rowKey = r => JSON.stringify(r.map(v => rounded(v, 9)));
 export const digestKeys = (keys, ordered) => {
   const h = createHash('sha1');
   for (const k of ordered ? keys : keys.sort()) h.update(`${k}\n`);
@@ -37,7 +52,7 @@ export const ordered = dax => /\bORDER\s+BY\b/i.test(dax.replace(/\/\/.*$/gm, ''
 // (the site's Engines tab): the rows both have are set aside, each of Power BI's rows left is paired
 // with the engine's row that shares most cells, and a pair is told by its first differing column.
 const IEEE = new Set(['Infinity', '-Infinity', 'NaN']);
-const kindOf = v => (v === null ? 'blank' : typeof v === 'number' || IEEE.has(v) ? 'number' : typeof v === 'boolean' ? 'true/false' : 'text');
+const kindOf = v => (v === null ? 'blank' : typeof v === 'number' || typeof v === 'bigint' || IEEE.has(v) ? 'number' : typeof v === 'boolean' ? 'true/false' : 'text');
 const show = (v, typed) => {
   const s = v === null ? 'blank' : IEEE.has(v) ? v : typeof v === 'string' ? JSON.stringify(v.length > 40 ? `${v.slice(0, 40)}…` : v) : String(v);
   return typed && v !== null ? `${s} (${kindOf(v)})` : s;

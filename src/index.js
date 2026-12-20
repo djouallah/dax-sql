@@ -294,7 +294,8 @@ export function createCompiler(input, options = {}) {
     query(dax);
     if (rolesError) throw semantic(rolesError);
     const opts = extra ? { ...options, ...extra } : options;
-    const useCache = !extra?.probes;
+    // Parameters are read from the caller's live object and inlined into the SQL.
+    const useCache = !extra?.probes && opts.params == null;
     if (useCache && extra) key = `${key}\u0000${JSON.stringify(extra, (_, v) => (typeof v === 'bigint' ? `${v}n` : v))}`;
     if (useCache) {
       const hit = cache.get(key);

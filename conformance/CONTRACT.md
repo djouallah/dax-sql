@@ -44,7 +44,7 @@ must reject it too.
 **An answer** is the query's result: its columns, in order, and its rows, each a list of
 values in the columns' order:
 
-- numbers as numbers;
+- numbers as numbers, including whole numbers past 2^53 (write the exact digits, not text);
 - text as text;
 - booleans as `true`/`false`;
 - a blank as `null`;
@@ -76,8 +76,10 @@ is answered `{ "id": ..., "results": [{ "columns": [...], "rows": [...] }, ...] 
 
 ### How answers are compared
 
-- **Values:** numbers are equal within a relative 1e-9. Everything else must be exactly
-  equal.
+- **Values:** whole numbers compare exactly. Some older answers were written through
+  JavaScript doubles. Where a column's large integers all round-trip through `Number`,
+  they retain the relative 1e-9 tolerance of doubles. If any integer would lose digits,
+  the runner compares the column's integers exactly. Everything else must be exactly equal.
 - **Order:** rows are compared in order when the query has `ORDER BY`, and as a multiset
   otherwise.
 - **Errors:** when Power BI rejects a query that says `expect: error`, an error from the engine
@@ -102,7 +104,7 @@ The engines tested here are under `engines/`.
 
 | Engine | Adapter | Run |
 |---|---|---|
-| dax-sql (this repo) | `engines/dax-sql/adapter.mjs <repo root>`: compiles each query with that checkout and runs the SQL on DuckDB | the `Conformance` workflow (repo root), on every push |
+| dax-sql (this repo) | `engines/dax-sql/adapter.mjs <repo root>`: compiles each query with that checkout and runs the SQL on DuckDB. Model `dateTime` columns load as `TIMESTAMP`, even when the first rows contain dates only. | The `Conformance` workflow (repo root), on every push |
 | dax-sql, T-SQL | `engines/dax-sql-tsql/adapter.mjs <repo root>`: compiles each query as T-SQL and runs it on a Fabric lakehouse's SQL endpoint, over the suite's data as the lakehouse's Delta tables (`lakehouse.py`) | `tsql.yml`, on a push that changes the compiler or the suite, through the Oracle's federated login |
 
 ## Power BI, the oracle

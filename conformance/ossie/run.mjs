@@ -1,23 +1,22 @@
 // OSSIE_SQL_2026 expression conformance runner (separate from Power BI DAX conformance).
-// Compiles conformance/ossie/expressions.ossie.yaml via formats/ossie.js and executes every
+// Compiles the Ossie model files via formats/ossie.js and executes every
 // case against DuckDB, Polars, Spark SQL (LakeSail Sail), or T-SQL (Fabric), comparing each
 // result row-for-row against native DuckDB reference SQL implementing expression_language.md.
 //
 //   node conformance/ossie/run.mjs [--dialect duckdb|polars|sparksql|tsql] [--plan correlated|unnest|optimized|all] [--report-plan plan] [--grep regex] [--report file]
-import { appendFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execSync, spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
-import { parse } from 'yaml';
 import { DuckDBInstance } from '@duckdb/node-api';
 import { createCompiler } from '../../src/index.js';
 import { ossieToTmsl } from '../../formats/ossie.js';
 import { tmslToModel } from '../../formats/tmsl.js';
 import { value as duckValue } from '../engines/dax-sql/db.mjs';
-import { MODEL_PATH, DATA_DIR, CASES } from './cases.mjs';
+import { MODEL, DATA_DIR, CASES } from './cases.mjs';
 
 const args = process.argv.slice(2);
 const flag = (k, dflt) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : dflt; };
@@ -32,9 +31,8 @@ const PLAN_OPTS = { correlated: { correlated: true }, unnest: { unnest: true }, 
 for (const p of PLANS) if (!(p in PLAN_OPTS)) throw new Error(`unknown --plan ${p}`);
 
 // 1. Read Ossie model (must skip 0 fields and 0 metrics).
-const doc = parse(readFileSync(MODEL_PATH, 'utf8'));
 const skipped = [];
-const bim = ossieToTmsl(doc, { onSkip: s => skipped.push(s) });
+const bim = ossieToTmsl(MODEL, { onSkip: s => skipped.push(s) });
 if (skipped.length) {
   console.error('OSSIE_SQL_2026 conformance: skipped model elements:', skipped);
   process.exit(1);

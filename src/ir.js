@@ -45,6 +45,7 @@ export const rowOf = (src, kind) => newRow(src.cols, kind ?? (src.base ? 'scan' 
 
 export const NUMERIC = new Set(['int', 'double', 'decimal']);
 export const isNum = t => NUMERIC.has(t);
+export const asciiUpper = s => s.replace(/[a-z]+/g, m => m.toUpperCase());
 
 // The type of values of several types together, as a CASE gives them: numbers widen (whole
 // to decimal to double); different kinds (a number and a text) are a variant.

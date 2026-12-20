@@ -22,6 +22,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { loadQueries, loadGoldens, modelDir } from '../tools/suite.mjs';
 import { sameRows, ordered, digestRows, explainRows } from '../tools/rows.mjs';
+import { parseAnswer, stringifyAnswer } from '../tools/answers.mjs';
 
 const args = process.argv.slice(2);
 const opt = name => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined; };
@@ -88,7 +89,7 @@ const runAdapter = list => new Promise((done, fail) => {
   const take = line => {
     if (!line.trim()) return;
     let a;
-    try { a = JSON.parse(line); } catch { return; }
+    try { a = parseAnswer(line); } catch (err) { console.error(`invalid adapter JSON: ${err.message}`); return; }
     if (!a?.id) return;
     answered++;
     if (a.error) errors++;
@@ -148,7 +149,7 @@ function outcome(q) {
   // or timeout (for site-results.mjs, the site's Engines tab).
   const no = (detail, kind = 'error') => ({ match: false, detail, kind: kind === 'error' && /^(ETIMEOUT: )?timeout/i.test(detail) ? 'timeout' : kind });
   // A wrong answer: what differs in words on the first line, the rows themselves after it.
-  const differs = (prefix, got, want) => no(`${prefix}${explainRows(got, want.rows, want.columns, ordered(q.dax))}\n    got ${JSON.stringify(got).slice(0, 400)}\n    want ${JSON.stringify(want.rows).slice(0, 400)}`, 'differs');
+  const differs = (prefix, got, want) => no(`${prefix}${explainRows(got, want.rows, want.columns, ordered(q.dax))}\n    got ${stringifyAnswer(got).slice(0, 400)}\n    want ${stringifyAnswer(want.rows).slice(0, 400)}`, 'differs');
   if (!g || g.hash !== q.hash) return no(`no Power BI answer for this version of the query yet (engine: ${a.error ?? `${a.rows?.length} rows`})`);
   if (g.error) {
     if (q.expect !== 'error') return no(`Power BI rejects the query, which does not say expect: error: ${g.error}`);
@@ -194,7 +195,7 @@ const notMatch = report.filter(q => q.outcome === 'notMatch');
 for (const q of notMatch) console.log(`NOT MATCH ${q.id}: ${q.detail}`);
 const total = { match: report.length - notMatch.length, notMatch: notMatch.length };
 console.log(`match ${total.match}, not match ${total.notMatch}`);
-if (opt('answers')) writeFileSync(opt('answers'), JSON.stringify(Object.fromEntries(queries.map(q => {
+if (opt('answers')) writeFileSync(opt('answers'), stringifyAnswer(Object.fromEntries(queries.map(q => {
   const { id, ...a } = answers.get(q.key) ?? { error: 'no answer from the adapter' };
   return [q.key, { ordered: ordered(q.dax), ...a }];
 }))));

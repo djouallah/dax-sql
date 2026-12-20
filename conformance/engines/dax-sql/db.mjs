@@ -8,18 +8,12 @@
 // formats/tmsl.js (a checkout from before formats/ took the TMSL itself); one given as an
 // Apache Ossie YAML file is read as the TMSL it stands for (formats/ossie.js; `yaml` from the
 // checkout).
-import { readFileSync, existsSync, openSync, readSync, closeSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-// The first 1 MB of a file, as text.
-function head(file) {
-  const fd = openSync(file, 'r'), buf = Buffer.alloc(1 << 20);
-  try { return buf.toString('utf8', 0, readSync(fd, buf, 0, buf.length, 0)); } finally { closeSync(fd); }
-}
-
-const DUCK_TYPE = { int64: 'BIGINT', double: 'DOUBLE', decimal: 'DECIMAL(18,4)', string: 'VARCHAR', boolean: 'BOOLEAN' };
+const DUCK_TYPE = { int64: 'BIGINT', double: 'DOUBLE', decimal: 'DECIMAL(18,4)', string: 'VARCHAR', boolean: 'BOOLEAN', dateTime: 'TIMESTAMP' };
 const sqlString = s => `'${String(s).replace(/'/g, "''")}'`;
 const ident = s => `"${String(s).replace(/"/g, '""')}"`;
 
@@ -51,15 +45,8 @@ export async function engine(dir, { DuckDBInstance: duck } = {}) {
         if (s?.type !== 'entity') continue;
         const file = join(dataDir, `${s.entityName}.csv`);
         if (!existsSync(file)) throw new Error(`no data for ${t.name}: ${file}`);
-        // Its first rows, enough to tell a date from a date and time (a table at SF10 is past the
-        // longest string Node holds).
-        const text = head(file);
         const cols = t.columns.filter(c => !c.type || c.type === 'data');
-        const types = cols.map(c => {
-          if (c.dataType !== 'dateTime') return DUCK_TYPE[c.dataType] ?? 'VARCHAR';
-          return /\d{4}-\d\d-\d\d[ T]\d/.test(text) ? 'TIMESTAMP' : 'DATE';
-        });
-        const columns = `{${cols.map((c, i) => `${sqlString(c.sourceColumn ?? c.name)}: ${sqlString(types[i])}`).join(', ')}}`;
+        const columns = `{${cols.map(c => `${sqlString(c.sourceColumn ?? c.name)}: ${sqlString(DUCK_TYPE[c.dataType] ?? 'VARCHAR')}`).join(', ')}}`;
         await con.run(`CREATE TABLE ${ident(s.entityName)} AS SELECT * FROM read_csv(${sqlString(file)}, header = true, columns = ${columns}, nullstr = '', allow_quoted_nulls = false, quote = '"', escape = '"')`);
       }
     }
@@ -68,7 +55,10 @@ export async function engine(dir, { DuckDBInstance: duck } = {}) {
   return { root, createCompiler, DuckDBInstance, database };
 }
 
-// A DuckDB value as the suite's answers hold it.
+// The adapters write large integers directly, before the in-memory Number conversion.
+export const answerValue = v => typeof v === 'bigint' && !Number.isSafeInteger(Number(v)) ? v : value(v);
+
+// A DuckDB value for tools comparing JS numbers in memory.
 export function value(v) {
   if (typeof v === 'bigint') return Number(v);
   if (v instanceof Date) {

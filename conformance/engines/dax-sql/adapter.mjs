@@ -13,7 +13,8 @@
 // (trailingSpacesCheck) and given to it (the trailingSpaces option), as a host does: read trimmed,
 // as Power BI loads them. DAXSQL_TRIM=0: not.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { engine, value } from './db.mjs';
+import { engine, answerValue } from './db.mjs';
+import { stringifyAnswer } from '../../tools/answers.mjs';
 // The caller, as the Oracle's app is to Power BI: a name, which no row of the suite's data holds.
 const ORACLE_USER = 'oracle@dax-sql.invalid';
 const ORACLE_OBJECT_ID = '00000000-0000-0000-0000-000000000000';
@@ -60,12 +61,12 @@ for (const q of request.queries) {
       const t0 = performance.now();
       const reader = await db.con.runAndReadAll(sql);
       times.push({ id: q.id, ms: Math.round(performance.now() - t0), bytes: sql.length });
-      results.push({ columns: columns.map(c => c.name), rows: reader.getRowsJS().map(r => r.map(value)) });
+      results.push({ columns: columns.map(c => c.name), rows: reader.getRowsJS().map(r => r.map(answerValue)) });
     }
     answer = results.length === 1 ? { id: q.id, ...results[0] } : { id: q.id, results };
   } catch (err) {
     answer = { id: q.id, error: `${err.code ? `${err.code}: ` : ''}${err.message.split('\n')[0]}` };
   }
-  process.stdout.write(`${JSON.stringify(answer)}\n`);
+  process.stdout.write(`${stringifyAnswer(answer)}\n`);
 }
 if (process.env.DAXSQL_TIMES) writeFileSync(process.env.DAXSQL_TIMES, JSON.stringify(times.sort((a, b) => b.ms - a.ms), null, 1));

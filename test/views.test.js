@@ -6,6 +6,7 @@ import { harness, sorted } from './helpers.js';
 import { bim, setup } from './fixtures/contoso.js';
 import { createViews, DaxError } from '../src/index.js';
 import { tmslToModel } from '../formats/tmsl.js';
+import { ossieToModel } from '../formats/ossie.js';
 
 let h, views;
 before(async () => {
@@ -347,4 +348,117 @@ test('views.rewrite(sql, { probes }): 2-stage key pruning through semantic views
   assert.deepEqual(sortRows(await h.sql(r2[0].sql)), sortRows(await h.sql(plain[0].sql)));
   assert.throws(() => v.rewrite(q, { probes: 123 }), e => e.code === 'INPUT');
 });
+
+test('SHOW SEMANTIC DIMENSIONS and METRICS expose comment, hidden, and format_string (Ossie, TMSL, FOR METRIC, T-SQL)', async () => {
+  const ossie = {
+    version: '0.3.0.dev0',
+    name: 'demo',
+    datasets: [
+      {
+        name: 'orders',
+        source: 'orders',
+        fields: [
+          { name: 'city', datatype: 'String', description: 'Delivery city', expression: { sql: 'city' } },
+          { name: 'units', datatype: 'Integer', expression: { sql: 'units' } },
+          { name: 'internal_id', datatype: 'Integer', description: "Order's internal key", extended_metadata: { hidden: true }, expression: { sql: 'internal_id' } },
+        ],
+        metrics: [
+          { name: 'units_sold', description: 'Total units sold', expression: { sql: 'SUM(units)' } },
+          { name: 'hidden_rows', extended_metadata: { hidden: true }, expression: { sql: 'COUNT(*)' } },
+        ],
+      },
+      {
+        name: 'unrelated',
+        source: 'unrelated',
+        fields: [{ name: 'note', datatype: 'String', description: 'Unrelated note', expression: { sql: 'note' } }],
+      },
+    ],
+    metrics: [
+      { name: 'double_units', description: 'Twice units sold', expression: { sql: 'AGG(orders.units_sold) * 2' } },
+    ],
+  };
+
+  const v = createViews();
+  v.define('demo', ossieToModel(ossie));
+  const query = async sql => h.sql(v.rewrite(sql)[0].sql);
+
+  assert.deepEqual(
+    await query('SELECT name, hidden, "comment" FROM (SHOW SEMANTIC DIMENSIONS IN demo) ORDER BY name'),
+    [
+      { name: 'city', hidden: false, comment: 'Delivery city' },
+      { name: 'internal_id', hidden: true, comment: "Order's internal key" },
+      { name: 'note', hidden: false, comment: 'Unrelated note' },
+      { name: 'units', hidden: false, comment: null },
+    ],
+  );
+  assert.deepEqual(
+    await query('SELECT name, hidden, "comment" FROM (SHOW SEMANTIC DIMENSIONS IN demo FOR METRIC units_sold) ORDER BY name'),
+    [
+      { name: 'city', hidden: false, comment: 'Delivery city' },
+      { name: 'internal_id', hidden: true, comment: "Order's internal key" },
+      { name: 'units', hidden: false, comment: null },
+    ],
+  );
+  assert.deepEqual(
+    await query('SELECT name, hidden, "comment" FROM (SHOW SEMANTIC METRICS IN demo) ORDER BY name'),
+    [
+      { name: 'double_units', hidden: false, comment: 'Twice units sold' },
+      { name: 'hidden_rows', hidden: true, comment: null },
+      { name: 'units_sold', hidden: false, comment: 'Total units sold' },
+    ],
+  );
+
+  // TMSL: column format_string, column-level hidden, table-level hidden, and measure hidden/comment/format_string.
+  const metaBim = {
+    model: {
+      tables: [
+        {
+          name: 'Sales',
+          columns: [
+            { name: 'Amount', dataType: 'decimal', sourceColumn: 'Amount', formatString: '$#,0.00', description: 'Gross sale amount' },
+            { name: 'RowId', dataType: 'int64', sourceColumn: 'RowId', isHidden: true, formatString: '0', description: 'Surrogate key' },
+            { name: 'Plain', dataType: 'string', sourceColumn: 'Plain' },
+          ],
+          measures: [
+            { name: 'Revenue', expression: 'SUM(Sales[Amount])', formatString: '$#,0', description: 'Total revenue' },
+            { name: 'Internal', expression: 'COUNTROWS(Sales)', isHidden: true, formatString: '#,0', description: "Row's count" },
+          ],
+        },
+        {
+          name: 'HiddenDim',
+          isHidden: true,
+          columns: [{ name: 'Code', dataType: 'string', sourceColumn: 'Code', description: 'From hidden table' }],
+        },
+      ],
+    },
+  };
+  v.define('meta', tmslToModel(metaBim));
+  assert.deepEqual(
+    await query('SELECT table_name, name, format_string, hidden, "comment" FROM (SHOW SEMANTIC DIMENSIONS IN meta) ORDER BY table_name, name'),
+    [
+      { table_name: 'HiddenDim', name: 'Code', format_string: null, hidden: true, comment: 'From hidden table' },
+      { table_name: 'Sales', name: 'Amount', format_string: '$#,0.00', hidden: false, comment: 'Gross sale amount' },
+      { table_name: 'Sales', name: 'Plain', format_string: null, hidden: false, comment: null },
+      { table_name: 'Sales', name: 'RowId', format_string: '0', hidden: true, comment: 'Surrogate key' },
+    ],
+  );
+  assert.deepEqual(
+    await query('SELECT name, format_string, hidden, "comment" FROM (SHOW SEMANTIC METRICS IN meta) ORDER BY name'),
+    [
+      { name: 'Internal', format_string: '#,0', hidden: true, comment: "Row's count" },
+      { name: 'Revenue', format_string: '$#,0', hidden: false, comment: 'Total revenue' },
+    ],
+  );
+
+  // T-SQL dialect: non-null comment/format_string as N'...' with escaped quotes and hidden as BIT.
+  const tv = createViews({ dialect: 'tsql' });
+  tv.define('meta', tmslToModel(metaBim));
+  const tDims = tv.rewrite('SHOW SEMANTIC DIMENSIONS IN meta')[0].sql;
+  const tMetrics = tv.rewrite('SHOW SEMANTIC METRICS IN meta')[0].sql;
+  assert.match(tDims, /N'\$#,0\.00', CAST\(0 AS BIT\), N'Gross sale amount'/);
+  assert.match(tDims, /N'0', CAST\(1 AS BIT\), N'Surrogate key'/);
+  assert.match(tDims, /CAST\(NULL AS VARCHAR\(8000\)\), CAST\(1 AS BIT\), N'From hidden table'/);
+  assert.match(tMetrics, /N'#,0', CAST\(1 AS BIT\), N'Row''s count'/);
+});
+
 

@@ -198,12 +198,12 @@ const measureType = (v, m) => m.type;
 
 // (What a host may list of a model is the compiler's describe(): the views read nothing else.)
 function dimensions(v, tables = v.compiler.describe().tables) {
-  return tables.flatMap(t => t.columns.map(c => [v.db, v.schema, v.name, t.name, c.name, duckType(c.type), c.expression, null, t.hidden, null]));
+  return tables.flatMap(t => t.columns.map(c => [v.db, v.schema, v.name, t.name, c.name, duckType(c.type), c.expression, c.formatString, t.hidden || c.hidden, c.description]));
 }
 
 function metrics(v) {
   return v.compiler.describe().measures.map(m =>
-    [v.db, v.schema, v.name, m.table, m.name, duckType(measureType(v, m)), m.expression, m.formatString, false, null]);
+    [v.db, v.schema, v.name, m.table, m.name, duckType(measureType(v, m)), m.expression, m.formatString, m.hidden, m.description]);
 }
 
 function describe(v, tsql) {

@@ -104,7 +104,7 @@ The engines tested here are under `engines/`.
 
 | Engine | Adapter | Run |
 |---|---|---|
-| dax-sql (this repo) | `engines/dax-sql/adapter.mjs <repo root>`: compiles each query with that checkout and runs the SQL on DuckDB. Model `dateTime` columns load as `TIMESTAMP`, even when the first rows contain dates only. | The `Conformance` workflow (repo root), on every push |
+| dax-sql (this repo) | `engines/dax-sql/adapter.mjs <repo root>`: compiles each query with that checkout and runs the SQL on DuckDB. Model `dateTime` columns load as `TIMESTAMP` and narrow to `DATE` for day arithmetic only if no row has a time of day. | The `Conformance` workflow (repo root), on every push |
 | dax-sql, T-SQL | `engines/dax-sql-tsql/adapter.mjs <repo root>`: compiles each query as T-SQL and runs it on a Fabric lakehouse's SQL endpoint, over the suite's data as the lakehouse's Delta tables (`lakehouse.py`) | `tsql.yml`, on a push that changes the compiler or the suite, through the Oracle's federated login |
 
 ## Power BI, the oracle

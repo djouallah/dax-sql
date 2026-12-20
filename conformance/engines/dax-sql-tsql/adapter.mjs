@@ -20,6 +20,7 @@ import { createRequire } from 'node:module';
 import { join, resolve, dirname, basename } from 'node:path';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
+import { parseAnswer, stringifyAnswer } from '../../tools/answers.mjs';
 // The caller, as the Oracle's app is to Power BI: a name, which no row of the suite's data holds.
 const ORACLE_USER = 'oracle@dax-sql.invalid';
 const ORACLE_OBJECT_ID = '00000000-0000-0000-0000-000000000000';
@@ -132,7 +133,8 @@ async function database({ run }, modelPath, dataDir) {
 function value(v, type) {
   if (v === null || v === undefined) return null;
   // A BIGINT (IntN of 8 bytes) and a DECIMAL come as text.
-  if (typeof v === 'string' && /Int|Decimal|Numeric|Money/i.test(type)) return Number(v);
+  if (typeof v === 'string' && /Int/i.test(type)) return BigInt(v);
+  if (typeof v === 'string' && /Decimal|Numeric|Money/i.test(type)) return Number(v);
   if (v instanceof Date) {
     const iso = v.toISOString();
     return iso.endsWith('T00:00:00.000Z') ? iso.slice(0, 10) : iso.slice(0, 19).replace('T', ' ');
@@ -163,7 +165,7 @@ async function answer(ses, q) {
       results.push({ columns: columns.map(c => c.name), rows: r.rows.map(row => row.map((v, i) => {
         const val = value(v, r.cols[i]);
         if (columns[i]?.type !== 'variant' || typeof val !== 'string') return val;
-        try { return JSON.parse(val); } catch { return val; }
+        try { return parseAnswer(val); } catch { return val; }
       })) });
     }
     return results.length === 1 ? { id: q.id, ...results[0] } : { id: q.id, results };
@@ -181,7 +183,7 @@ const request = JSON.parse(readFileSync(process.argv[3], 'utf8'));
 const queue = [...request.queries].sort((a, b) => (a.model < b.model ? -1 : a.model > b.model ? 1 : 0));
 const sessions = await Promise.all(Array.from({ length: Math.min(SESSIONS, queue.length || 1) }, session));
 await Promise.all(sessions.map(async ses => {
-  for (let q; (q = queue.shift());) process.stdout.write(`${JSON.stringify(await answer(ses, q))}\n`);
+  for (let q; (q = queue.shift());) process.stdout.write(`${stringifyAnswer(await answer(ses, q))}\n`);
 }));
 sessions.forEach(s => s.close());
 const timesFile = process.env.TSQL_TIMES || process.env.DAXSQL_TIMES;

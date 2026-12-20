@@ -17,6 +17,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { parseAnswer, stringifyAnswer } from '../../tools/answers.mjs';
 // The caller, as the Oracle's app is to Power BI: a name, which no row of the suite's data holds.
 const ORACLE_USER = 'oracle@dax-sql.invalid';
 const ORACLE_OBJECT_ID = '00000000-0000-0000-0000-000000000000';
@@ -32,7 +33,7 @@ const PLAN = process.env.POLARS_PLAN === 'correlated' ? { correlated: true } : {
 function worker(dir, name) {
   const p = spawn(PY, [join(here, 'worker.py'), dir, name], { stdio: ['pipe', 'pipe', 'inherit'] });
   const waiting = [];
-  createInterface({ input: p.stdout }).on('line', l => waiting.shift()?.(JSON.parse(l)));
+  createInterface({ input: p.stdout }).on('line', l => waiting.shift()?.(parseAnswer(l)));
   p.on('exit', () => { while (waiting.length) waiting.shift()({ error: 'the Polars worker ended' }); });
   const ask = (msg, ms) => new Promise(done => {
     const t = setTimeout(() => done({ timeout: true }), ms);
@@ -49,7 +50,7 @@ for (const q of request.queries) {
   if (!byModel.has(q.model)) byModel.set(q.model, []);
   byModel.get(q.model).push(q);
 }
-const out = a => process.stdout.write(`${JSON.stringify(a)}\n`);
+const out = a => process.stdout.write(`${stringifyAnswer(a)}\n`);
 const failed = (q, err) => out({ id: q.id, error: `${err.code ? `${err.code}: ` : ''}${String(err.message ?? err).split('\n')[0]}` });
 
 for (const [modelPath, qs] of byModel) {
@@ -97,7 +98,7 @@ for (const [modelPath, qs] of byModel) {
       times.push({ id: q.id, ms: Math.round(performance.now() - t0), bytes: sql.length, ...(/\bLATERAL\b/.test(sql) ? { lateral: true } : {}) });
       if (got.error) { bad = new Error(got.error); break; }
       const varCols = columns.map(c => c.type === 'variant');
-      const rows = varCols.some(Boolean) ? got.rows.map(r => r.map((v, i) => { if (!varCols[i] || typeof v !== 'string') return v; try { return JSON.parse(v); } catch { return v; } })) : got.rows;
+      const rows = varCols.some(Boolean) ? got.rows.map(r => r.map((v, i) => { if (!varCols[i] || typeof v !== 'string') return v; try { return parseAnswer(v); } catch { return v; } })) : got.rows;
       results.push({ columns: columns.map(c => c.name), rows });
     }
     if (bad) { failed(q, bad); continue; }

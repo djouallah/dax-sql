@@ -1457,7 +1457,8 @@ dialect's (unnested): the dialect says how to write what differs (conditions and
 - **Text:** compared as the database's collation compares it (a lakehouse's text is binary
   UTF-8, so by case there), and exactly whatever the collation (FIND, SUBSTITUTE, EXACT) with
   `Latin1_General_100_BIN2_UTF8`. A literal with trailing spaces is cast: Fabric drops them
-  otherwise, in a query over a table.
+  otherwise, in a query over a table. For `<`, `<=`, `>` and `>=`, ties under the text sort
+  collation are broken by the number of trailing spaces, which T-SQL's comparison pads away.
 - **The rest:** `OUTER`/`CROSS APPLY` for `LATERAL`; a CASE inside an aggregate for `FILTER`;
   `OFFSET … FETCH` for `LIMIT`; typed blanks (`IN` over an untyped NULL keeps nothing on Fabric).
 

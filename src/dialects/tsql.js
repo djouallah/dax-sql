@@ -97,6 +97,12 @@ export class TSqlDialect extends Dialect {
     if (k) return k;
     return `(${a} = ${b} AND LEN(${a} + '.') = LEN(${b} + '.'))`;
   };
+  // T-SQL pads both sides for ordering too. Break collation ties by trailing spaces only:
+  // LEN omits them, so appending a dot adds their count plus one.
+  compareText(a, b, op) {
+    const spaces = s => `(LEN(${s} + '.') - LEN(${s}))`;
+    return `(${a} ${op[0]} ${b} OR (${a} = ${b} AND ${spaces(a)} ${op} ${spaces(b)}))`;
+  }
 
   // Text in Power BI's order: case aside, hyphens and apostrophes aside first (a word sort), as
   // the endpoint's Windows collation sorts it; its MIN and MAX too.

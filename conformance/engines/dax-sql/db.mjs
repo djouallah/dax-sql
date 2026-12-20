@@ -47,7 +47,17 @@ export async function engine(dir, { DuckDBInstance: duck } = {}) {
         if (!existsSync(file)) throw new Error(`no data for ${t.name}: ${file}`);
         const cols = t.columns.filter(c => !c.type || c.type === 'data');
         const columns = `{${cols.map(c => `${sqlString(c.sourceColumn ?? c.name)}: ${sqlString(DUCK_TYPE[c.dataType] ?? 'VARCHAR')}`).join(', ')}}`;
-        await con.run(`CREATE TABLE ${ident(s.entityName)} AS SELECT * FROM read_csv(${sqlString(file)}, header = true, columns = ${columns}, nullstr = '', allow_quoted_nulls = false, quote = '"', escape = '"')`);
+        const table = ident(s.entityName);
+        await con.run(`CREATE TABLE ${table} AS SELECT * FROM read_csv(${sqlString(file)}, header = true, columns = ${columns}, nullstr = '', allow_quoted_nulls = false, quote = '"', escape = '"')`);
+        // The hand-written SQL uses DATE arithmetic. Narrow only after checking every timestamp.
+        const dates = cols.filter(c => c.dataType === 'dateTime').map(c => ident(c.sourceColumn ?? c.name));
+        if (dates.length) {
+          const checks = dates.map(c => `bool_or(${c} <> ${c}::DATE)`);
+          const [hasTime] = (await con.runAndReadAll(`SELECT ${checks.join(', ')} FROM ${table}`)).getRowsJS();
+          for (const [i, col] of dates.entries()) {
+            if (!hasTime[i]) await con.run(`ALTER TABLE ${table} ALTER COLUMN ${col} TYPE DATE`);
+          }
+        }
       }
     }
     return { bim, model: tmslToModel(bim), con };

@@ -738,10 +738,11 @@ export class PlanSql {
       const exact = same && (x.op === 'eq' ? same(A[0], A[1]) : x.op === 'ne' ? `(NOT ${same(A[0], A[1])})` : `(${A.slice(1).map(v => same(A[0], v)).join(' OR ')})`);
       const pad = this.d.padSpace && (x.op === 'eq' || x.op === 'ne' || x.op === 'in') && x.a.some(spaced) ? this.d.padSpace : null;
       const P = pad ? A.map(pad) : A;
+      const order = op => x.a[0]?.t === 'string' && this.d.compareText ? this.d.compareText(a, b, op) : `(${a} ${op} ${b})`;
       const s0 = exact || {
         eq: () => `(${P[0]} = ${P[1]})`, ne: () => `(${P[0]} <> ${P[1]})`, key: () => this.d.isNotDistinct(a, b, x.a[0].t),
         isnull: () => `(${a} IS NULL)`, notnull: () => `(${a} IS NOT NULL)`,
-        lt: () => `(${a} < ${b})`, le: () => `(${a} <= ${b})`, gt: () => `(${a} > ${b})`, ge: () => `(${a} >= ${b})`,
+        lt: () => order('<'), le: () => order('<='), gt: () => order('>'), ge: () => order('>='),
         and: () => `(${a} AND ${b})`, or: () => `(${a} OR ${b})`, not: () => `(NOT ${a})`,
         in: () => {
           if (!pad) return `(${a} IN (${A.slice(1).join(', ')}))`;

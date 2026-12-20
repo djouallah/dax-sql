@@ -73,6 +73,14 @@ test("a whole-number blank is typed, and text compares as Power BI's does (ASCII
   assert.match(nonAscii, /TRANSLATE\(CAST\(\w+ AS VARCHAR\(MAX\)\) COLLATE Latin1_General_100_BIN2_UTF8/);
 });
 
+test('T-SQL breaks text ordering ties by trailing spaces, including for non-strict comparisons', () => {
+  const sql = compileAs('contoso', `EVALUATE ROW("a", "" < " ", "b", "a " <= "a", "c", "x " >= "x")`);
+  for (const op of ['<', '<=', '>=']) {
+    assert.ok(sql.includes(`_UTF8 ${op[0]} CAST(`));
+    assert.ok(sql.includes(`_UTF8)) ${op} (LEN(`));
+  }
+});
+
 test('the default is DuckDB', () => {
   const bim = { model: { tables: [{ name: 'T', columns: [{ name: 'a', dataType: 'string', sourceColumn: 'a' }], partitions: [{ source: { type: 'entity', entityName: 'T' } }] }] } };
   assert.equal(createCompiler(tmslToModel(bim)).dialect.name, 'duckdb');

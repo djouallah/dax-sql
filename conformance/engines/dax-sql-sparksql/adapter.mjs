@@ -16,6 +16,7 @@ import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { engine } from '../dax-sql/db.mjs';
+import { parseAnswer, stringifyAnswer } from '../../tools/answers.mjs';
 
 const ORACLE_USER = 'oracle@dax-sql.invalid';
 const ORACLE_OBJECT_ID = '00000000-0000-0000-0000-000000000000';
@@ -95,7 +96,7 @@ function spawnWorker() {
   createInterface({ input: p.stdout }).on('line', l => {
     const fn = waiting.shift();
     if (!fn) return;
-    try { fn(JSON.parse(l)); } catch { fn({ error: `malformed worker output: ${l.slice(0, 120)}` }); }
+    try { fn(parseAnswer(l)); } catch { fn({ error: `malformed worker output: ${l.slice(0, 120)}` }); }
   });
   p.on('exit', (code, sig) => {
     while (waiting.length) waiting.shift()({ crashed: true, error: `crash: Sail worker ended (${sig ?? `exit code ${code}`})` });
@@ -140,7 +141,7 @@ async function runWorker(mine) {
       continue;
     }
     const rows = job.varCols?.some(Boolean)
-      ? got.rows.map(r => r.map((v, i) => { if (!job.varCols[i] || typeof v !== 'string') return v; try { return JSON.parse(v); } catch { return v; } }))
+      ? got.rows.map(r => r.map((v, i) => { if (!job.varCols[i] || typeof v !== 'string') return v; try { return parseAnswer(v); } catch { return v; } }))
       : got.rows;
     answers.set(job.id, { id: job.id, columns: job.columns, rows });
   }
@@ -159,7 +160,7 @@ try {
     answers.set(id, failed ? { id, error: failed.error } : { id, results: parts.map(x => ({ columns: x.columns, rows: x.rows })) });
   }
   for (const q of request.queries) {
-    process.stdout.write(`${JSON.stringify(answers.get(q.id) ?? { id: q.id, error: 'no answer from Spark SQL' })}\n`);
+    process.stdout.write(`${stringifyAnswer(answers.get(q.id) ?? { id: q.id, error: 'no answer from Spark SQL' })}\n`);
   }
   if (process.env.DAXSQL_TIMES) {
     writeFileSync(process.env.DAXSQL_TIMES, JSON.stringify(times.sort((a, b) => (b.ms ?? Infinity) - (a.ms ?? Infinity)), null, 1));

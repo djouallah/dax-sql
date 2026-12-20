@@ -9,20 +9,21 @@ import { engine } from '../conformance/engines/dax-sql/db.mjs';
 import { parseAnswer, stringifyAnswer } from '../conformance/tools/answers.mjs';
 import { sameRows } from '../conformance/tools/rows.mjs';
 
-test('the DuckDB adapter preserves time of day even past the first MiB of a CSV', async t => {
+test('the DuckDB adapter keeps date arithmetic and preserves times past the first MiB of a CSV', async t => {
   const tmp = mkdtempSync(join(tmpdir(), 'dax-timestamp-'));
   t.after(() => rmSync(tmp, { recursive: true, maxRetries: 5 }));
   const bim = join(tmp, 'model.bim');
   writeFileSync(bim, JSON.stringify({ model: { tables: [{
-    name: 'Events', columns: [{ name: 'Stamp', dataType: 'dateTime' }],
+    name: 'Events', columns: [{ name: 'Stamp', dataType: 'dateTime' }, { name: 'Day', dataType: 'dateTime' }],
     partitions: [{ source: { type: 'entity', entityName: 'Events' } }],
   }] } }));
   const csv = join(tmp, 'Events.csv');
-  writeFileSync(csv, 'Stamp\n' + '2025-01-01\n'.repeat(96000) + '2025-01-02 13:45:00\n');
+  writeFileSync(csv, 'Stamp,Day\n' + '2025-01-01,2025-01-01\n'.repeat(48000) + '2025-01-02 13:45:00,2025-01-02\n');
   const e = await engine(fileURLToPath(new URL('..', import.meta.url)));
   const { con } = await e.database(bim, tmp);
   t.after(() => con.closeSync());
   assert.deepEqual((await con.runAndReadAll('SELECT CAST(MAX(Stamp) AS VARCHAR) FROM Events')).getRows(), [['2025-01-02 13:45:00']]);
+  assert.deepEqual((await con.runAndReadAll('SELECT MAX(Day) - MIN(Day) FROM Events')).getRowsJS(), [[1n]]);
 });
 
 test('the DuckDB adapter and runner keep adjacent BIGINT keys distinct as JSON numbers', t => {

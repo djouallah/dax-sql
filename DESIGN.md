@@ -835,15 +835,16 @@ const { sql, columns } = dax.compile(`
   the table appended only its added rows are checked; anything else is checked again. Which tables
   changed, and how, is the host's to say.
   dax-sql runs nothing: the host runs `sql`, and keeps the facts with the view.
-- `describe()`: the model as a host lists it, `{ name, description, tables: [{ name, hidden, description, autoDate,
-  columns: [{ name, type, calculated, expression, nullable, unique, hidden, description,
+- `describe()`: the model as a host lists it, `{ name, description, aiContext, tables: [{ name, hidden, description, aiContext, autoDate,
+  columns: [{ name, type, calculated, expression, nullable, unique, hidden, description, aiContext,
   formatString, displayFolder }] }], measures: [{ name, table, expression, formatString, type,
-  hidden, description, displayFolder }], relationships: [{ name, from: { table, column }, to:
+  hidden, description, aiContext, displayFolder }], relationships: [{ name, from: { table, column }, to:
   { table, column }, fromCardinality, toCardinality, crossFilter, active }] }`, a measure's
   `type` the one `compile` gives it alone (`variant` when it cannot be compiled); `autoDate` a
   Power BI auto date/time table (its annotation, else its `LocalDateTable_<guid>` /
   `DateTableTemplate_<guid>` name); the model's `name` the document's (TMSL's, a TMDL database's,
-  an Ossie document's) and its `description`, `null` when it has none; a relationship's
+  an Ossie document's), its `description` and its `aiContext` (an Ossie document's `ai_context`
+  string or object, on the model, dataset, field or metric), each `null` when absent; a relationship's
   cardinalities `many` or `one`, `crossFilter` `single` or `both`, a table's to itself not
   active. `dimensionsOf(measure)`: the tables whose filters reach the measure's, as
   `describe()` lists them (`SHOW SEMANTIC DIMENSIONS … FOR METRIC`).
@@ -892,7 +893,7 @@ SELECT * FROM (SHOW SEMANTIC METRICS IN sales) WHERE ...;   -- each one reads as
   by default (`memory` without), and under `fullNames` the one a name of one part fewer than
   `db.schema.name` is read in (`ws.model` as `onelake.ws.model`); `dialect` as `createCompiler` takes it, for
   the views' queries and the statements that list them; `viewColumns`, `[[name, SQL type]]`, a
-  host's own columns of `SHOW SEMANTIC VIEWS` after the five (the DuckDB extension's
+  host's own columns of `SHOW SEMANTIC VIEWS` after the built-in columns (the DuckDB extension's
   `data_as_of`), nested too, NULL where a view has no value.
 - `annotate(name, values)`: a view's values of the host's columns, changed after `define` (those
   given replace theirs; the compiler is not built again).
@@ -913,9 +914,10 @@ SELECT * FROM (SHOW SEMANTIC METRICS IN sales) WHERE ...;   -- each one reads as
   `{ sql }` to run. In `sql`, each model query is compiled in place (`compileStatement`) and each
   `SHOW SEMANTIC …` or `DESCRIBE <view>` is its rows, as a `SELECT` over `VALUES`.
 - The `SHOW SEMANTIC DIMENSIONS` and `METRICS` columns are `database_name, schema_name,
-  view_name, table_name, name, data_type, expression, format_string, hidden, comment`;
-  `SHOW SEMANTIC VIEWS` gives `database_name, schema_name, view_name, path, tables_from`, then the
-  host's `viewColumns`;
+  view_name, table_name, name, data_type, expression, format_string, hidden, comment, ai_context`;
+  `SHOW SEMANTIC VIEWS` gives `database_name, schema_name, view_name, path, tables_from, comment,
+  ai_context` (`ai_context` typed as `JSON` on DuckDB, `NVARCHAR(MAX)` on T-SQL, `VARCHAR`
+  otherwise; `NULL` when absent), then the host's `viewColumns`;
   `DESCRIBE` gives DuckDB's `column_name, column_type, null, key, default, extra`, with `extra`
   `column` or `measure`.
 - Errors are `DaxError`: `SYNTAX` for a statement that does not read, `CATALOG` for a view that

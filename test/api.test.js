@@ -133,12 +133,12 @@ test('describe() and dimensionsOf(): the model as a host lists it', () => {
   const d = c.describe();
   const sales = d.tables.find(t => t.name === 'Sales');
   assert.equal(typeof sales.hidden, 'boolean');
-  assert.deepEqual(Object.keys(sales).sort(), ['autoDate', 'columns', 'description', 'hidden', 'name']);
+  assert.deepEqual(Object.keys(sales).sort(), ['aiContext', 'autoDate', 'columns', 'description', 'hidden', 'name']);
   for (const col of sales.columns) {
-    assert.deepEqual(Object.keys(col).sort(), ['calculated', 'description', 'displayFolder', 'expression', 'formatString', 'hidden', 'name', 'nullable', 'type', 'unique']);
+    assert.deepEqual(Object.keys(col).sort(), ['aiContext', 'calculated', 'description', 'displayFolder', 'expression', 'formatString', 'hidden', 'name', 'nullable', 'type', 'unique']);
   }
   const m = d.measures.find(x => x.name === 'Sales Amount');
-  assert.deepEqual(m, { name: 'Sales Amount', table: 'Sales', expression: 'SUM(Sales[Amount])', formatString: null, type: 'decimal', hidden: false, description: null, displayFolder: null });
+  assert.deepEqual(m, { name: 'Sales Amount', table: 'Sales', expression: 'SUM(Sales[Amount])', formatString: null, type: 'decimal', hidden: false, description: null, aiContext: null, displayFolder: null });
   // Relationships, with their cardinality and direction (#43 of a client: not all many-to-one).
   for (const r of d.relationships) assert.deepEqual(Object.keys(r).sort(), ['active', 'crossFilter', 'from', 'fromCardinality', 'name', 'to', 'toCardinality']);
   assert.ok(d.relationships.some(r => r.from.table === 'Sales' && r.to.table === 'Product' && r.fromCardinality === 'many' && r.toCardinality === 'one'));
@@ -152,10 +152,10 @@ test('describe() and dimensionsOf(): the model as a host lists it', () => {
     { name: 'U', columns: [{ name: 'k', dataType: 'int64', sourceColumn: 'k' }] },
     { name: 'LocalDateTable_0f3a1c2e-1111-2222-3333-444455556666', columns: [{ name: 'Date', dataType: 'dateTime', sourceColumn: 'Date' }] },
   ], relationships: [{ name: 'r', fromTable: 'T', fromColumn: 'k', toTable: 'U', toColumn: 'k', fromCardinality: 'one', crossFilteringBehavior: 'bothDirections', isActive: false }] } })).describe();
-  assert.deepEqual(shown.tables[0].columns[0], { name: 'k', type: 'int', calculated: false, expression: null, nullable: true, unique: true, hidden: true, description: 'key', formatString: '0', displayFolder: 'Keys' });
+  assert.deepEqual(shown.tables[0].columns[0], { name: 'k', type: 'int', calculated: false, expression: null, nullable: true, unique: true, hidden: true, description: 'key', aiContext: null, formatString: '0', displayFolder: 'Keys' });
   assert.equal(shown.tables[0].description, 'the facts');
   assert.deepEqual(shown.tables.map(t => t.autoDate), [false, false, true]);
-  assert.deepEqual(shown.measures[0], { name: 'N', table: 'T', expression: 'COUNTROWS(T)', formatString: '#,0', type: 'int', hidden: true, description: 'rows', displayFolder: 'Counts' });
+  assert.deepEqual(shown.measures[0], { name: 'N', table: 'T', expression: 'COUNTROWS(T)', formatString: '#,0', type: 'int', hidden: true, description: 'rows', aiContext: null, displayFolder: 'Counts' });
   assert.deepEqual(shown.relationships, [{ name: 'r', from: { table: 'T', column: 'k' }, to: { table: 'U', column: 'k' }, fromCardinality: 'one', toCardinality: 'one', crossFilter: 'both', active: false }]);
   // A measure's type is compile's for it alone.
   for (const x of d.measures) assert.equal(x.type, (() => { try { return c.compile(`EVALUATE ROW("v", [${x.name}])`).columns[0].type; } catch { return 'variant'; } })(), x.name);
@@ -270,8 +270,8 @@ test('nameParts: a dotted SQL name as its names', async () => {
   assert.deepEqual(nameParts(['x', 'y']), ['x', 'y']);
 });
 
-// The model's own name and description (#37), from TMSL, TMDL and Ossie alike.
-test('describe(): the model\'s name and description, whatever its format', async () => {
+// The model's own name, description and aiContext (#37, dax-sql-duckdb#26), from TMSL, TMDL and Ossie alike.
+test('describe(): the model\'s name, description and aiContext, whatever its format', async () => {
   const { tmslToTmdl, tmdlToModel } = await import('../formats/tmdl.js');
   const { tmslToOssie, ossieToModel } = await import('../formats/ossie.js');
   const bim = { name: 'nem', model: { description: 'the market', tables: [{ name: 'T', columns: [{ name: 'a', dataType: 'int64', sourceColumn: 'a' }],
@@ -280,10 +280,32 @@ test('describe(): the model\'s name and description, whatever its format', async
     const d = createCompiler(m).describe();
     assert.equal(d.name, 'nem', what);
     assert.equal(d.description, 'the market', what);
+    assert.equal(d.aiContext, null, what);
   }
   const none = createCompiler(tmslToModel({ model: { tables: bim.model.tables } })).describe();
   assert.equal(none.name, null);
   assert.equal(none.description, null);
+  assert.equal(none.aiContext, null);
+
+  // Model, dataset, field and metric aiContext (object and string) are preserved and cloned on describe().
+  const ctx = { instructions: 'Line 1\nLine 2', examples: ['SELECT 1;', 'SELECT 2;'], synonyms: ['vol'], extra: { flag: true } };
+  const baseOssie = tmslToOssie(bim, 'nem');
+  baseOssie.datasets[0].ai_context = { synonyms: ['table_syn'] };
+  baseOssie.datasets[0].fields[0].ai_context = { synonyms: ['col_syn'] };
+  baseOssie.datasets[0].metrics = [{ name: 'M', expression: { sql: 'SUM(a)' }, ai_context: 'Metric note' }];
+  const cObj = createCompiler(ossieToModel({ ...baseOssie, ai_context: ctx }));
+  const dObj = cObj.describe();
+  assert.deepEqual(dObj.aiContext, ctx);
+  assert.deepEqual(dObj.tables[0].aiContext, { synonyms: ['table_syn'] });
+  assert.deepEqual(dObj.tables[0].columns[0].aiContext, { synonyms: ['col_syn'] });
+  assert.equal(dObj.measures[0].aiContext, 'Metric note');
+  dObj.aiContext.examples.push('mutated');
+  dObj.tables[0].columns[0].aiContext.synonyms.push('mutated');
+  assert.deepEqual(cObj.describe().aiContext, ctx, 'describe() returns a cloned model aiContext');
+  assert.deepEqual(cObj.describe().tables[0].columns[0].aiContext, { synonyms: ['col_syn'] }, 'describe() returns a cloned column aiContext');
+
+  const cStr = createCompiler(ossieToModel({ ...tmslToOssie(bim, 'nem'), ai_context: 'Plain guidance' }));
+  assert.equal(cStr.describe().aiContext, 'Plain guidance');
 });
 
 // Mutable setFacts() and scoped orphanCheck({ only }) (#42): lazy orphan discovery without rebuilding Model.

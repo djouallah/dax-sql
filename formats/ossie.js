@@ -92,13 +92,27 @@ const checkSource = d => {
     throw badDoc(`dataset '${d.name}': table source identifier must be a non-empty list of non-empty strings`);
   }
 };
+const checkAiContext = (v, where) => {
+  if (v == null) return undefined;
+  if (typeof v !== 'string' && (typeof v !== 'object' || Array.isArray(v))) {
+    throw badDoc(`${where}: ai_context must be a string or an object`);
+  }
+  return JSON.parse(JSON.stringify(v));
+};
 const checkShape = doc => {
   if (!Array.isArray(doc.datasets)) throw badDoc('the document has no datasets list');
+  checkAiContext(doc.ai_context, 'the document');
   for (const d of doc.datasets) {
     if (typeof d?.name !== 'string' || !d.name) throw badDoc('a dataset has no name');
     checkSource(d);
-    for (const f of d.fields ?? []) if (typeof f?.name !== 'string' || !f.name) throw badDoc(`dataset '${d.name}': a field has no name`);
+    checkAiContext(d.ai_context, `dataset '${d.name}'`);
+    for (const f of d.fields ?? []) {
+      if (typeof f?.name !== 'string' || !f.name) throw badDoc(`dataset '${d.name}': a field has no name`);
+      checkAiContext(f.ai_context, `field '${d.name}.${f.name}'`);
+    }
+    for (const m of d.metrics ?? []) checkAiContext(m?.ai_context, `metric '${d.name}.${m?.name ?? ''}'`);
   }
+  for (const m of doc.metrics ?? []) checkAiContext(m?.ai_context, `metric '${m?.name ?? ''}'`);
   for (const r of doc.relationships ?? []) {
     const where = `relationship '${r?.name ?? ''}'`;
     for (const k of ['from', 'to']) if (typeof r?.[k] !== 'string' || !r[k]) throw badDoc(`${where}: no ${k} dataset`);
@@ -188,6 +202,7 @@ function field(c, table) {
     expression,
     ...optional('datatype', type),
     ...optional('description', text(c.description)),
+    ...optional('ai_context', was?.ai_context),
     ...shown(c),
     ...ext(left),
   };
@@ -200,10 +215,12 @@ function metric(ms, home, sql, modelScoped = false) {
   const left = pick(ms, ['formatString', 'formatStringDefinition']);
   // A measure kept on a table other than the one it reads, or on no dataset.
   if (modelScoped || (sql && lc(sql.table) !== lc(home))) left.table = home;
+  const was = fromOssie(ms);
   return {
     name: ms.name,
     expression: sql ? current(sql.expression) ?? { sql: sql.sql } : { nonportable_dialects: [{ dialect: 'DAX', expression: text(ms.expression) ?? '' }] },
     ...optional('description', text(ms.description)),
+    ...optional('ai_context', was?.ai_context),
     ...(sql && TO_TMSL[sql.type] ? { datatype: sql.type } : {}),
     ...shown({ isHidden: ms.isHidden, displayFolder: ms.displayFolder }),
     ...ext(left),
@@ -301,6 +318,7 @@ export function tmslToOssie(bim, name = 'model', { source = () => null } = {}) {
       for (const p of t.partitions) if (p.source?.expressionSource) expressionsUsed.add(p.source.expressionSource);
     }
     const metrics = metricsOf.get(lc(t.name));
+    const wasTable = fromOssie(t);
     return {
       name: t.name,
       // The table's name a name of SQL (quoted where it needs to be: "DUID list"), after the
@@ -308,6 +326,7 @@ export function tmslToOssie(bim, name = 'model', { source = () => null } = {}) {
       source: named.get(t) ?? (s?.entityName ? (s.schemaName ? `${s.schemaName}.${sqlName(s.entityName)}` : sqlName(s.entityName)) : sqlName(t.name)),
       ...(keys.length ? { primary_key: keys } : {}),
       ...optional('description', text(t.description)),
+      ...optional('ai_context', wasTable?.ai_context),
       fields: (t.columns ?? []).filter(c => c.type !== 'rowNumber').map(c => field(c, tables.get(lc(t.name)))),
       ...(metrics.length ? { metrics } : {}),
       ...ext(left),
@@ -341,10 +360,12 @@ export function tmslToOssie(bim, name = 'model', { source = () => null } = {}) {
     ...(r.tablePermissions?.length ? { tablePermissions: r.tablePermissions.map(p => pick(p, ['name', 'filterExpression', 'metadataPermission', 'columnPermissions'])) } : {}),
   }));
   if (roles.length) model.roles = roles;
+  const wasModel = fromOssie(m);
   return {
     version: VERSION,
     name: bim.name ?? name,
     ...optional('description', text(m.description)),
+    ...optional('ai_context', wasModel?.ai_context),
     datasets,
     ...(relationships ? { relationships } : {}),
     ...(modelMetrics.length ? { metrics: modelMetrics } : {}),
@@ -463,25 +484,34 @@ export function ossieToTmsl(doc, { onSkip = () => {}, catalog = null, columnsOf 
       const same = def.sourceColumn != null && !e.type ? f.expression?.sql === sqlName(def.sourceColumn) && !dialectsOf(f.expression)
         : code != null && Object.keys(f.expression).length === 1 && dialectsOf(f.expression)?.length === 1;
       const col = tmsl({ name: f.name, description: f.description, dataType: tmslTypeOf(f, `field '${d.name}.${f.name}'`), ...def }, {});
+      const fieldAi = checkAiContext(f.ai_context, `field '${d.name}.${f.name}'`);
+      const note = (!same || fieldAi !== undefined)
+        ? { ...(same ? {} : { expression: f.expression, as: readAs(col) }), ...(fieldAi !== undefined ? { ai_context: fieldAi } : {}) }
+        : null;
+      const colNotes = note ? [...(e.annotations ?? []).filter(a => a.name !== NOTE), { name: NOTE, value: JSON.stringify(note) }] : null;
+      const colExtra = colNotes ? Object.fromEntries(Object.entries(e).filter(([k]) => k !== 'annotations')) : e;
       return [tmsl({
         ...col,
         ...unshown(f),
         // A key of one column is the column's isKey; Power BI has no key of several (a table's
         // annotation PrimaryKey says it, for dax-sql and the way back).
         ...(keys.size === 1 && keys.has(f.name) ? { isKey: true } : {}),
-        ...(same ? {} : { annotations: [{ name: NOTE, value: JSON.stringify({ expression: f.expression, as: readAs(col) }) }] }),
-      }, e)];
+        ...(colNotes ? { annotations: colNotes } : {}),
+      }, colExtra)];
     });
     const partition = { name: d.name, ...(own.mode ? { mode: own.mode } : {}),
       source: tmsl({ type: 'entity', entityName, schemaName: schema, expressionSource: own.expressionSource }, {}) };
+    const datasetAi = checkAiContext(d.ai_context, `dataset '${d.name}'`);
     const keyNote = keys.size > 1 ? [{ name: PRIMARY_KEY, value: JSON.stringify([...keys]) }] : [];
+    const aiNote = datasetAi !== undefined ? [{ name: NOTE, value: JSON.stringify({ ai_context: datasetAi }) }] : [];
+    const tableNotes = [...keyNote, ...aiNote];
     return tmsl({
       name: d.name,
       description: d.description,
       columns,
       ...(extra.partitions ? {} : { partitions: [partition] }),
-      ...(keyNote.length ? { annotations: [...(extra.annotations ?? []), ...keyNote] } : {}),
-    }, keyNote.length ? Object.fromEntries(Object.entries(extra).filter(([k]) => k !== 'annotations')) : extra);
+      ...(tableNotes.length ? { annotations: [...(extra.annotations ?? []).filter(a => !(aiNote.length && a.name === NOTE)), ...tableNotes] } : {}),
+    }, tableNotes.length ? Object.fromEntries(Object.entries(extra).filter(([k]) => k !== 'annotations')) : extra);
   });
   const byName = new Map(tables.map(t => [t.name.toLowerCase(), t]));
   const place = (m, table, code, dataset, window = null) => {
@@ -490,8 +520,10 @@ export function ossieToTmsl(doc, { onSkip = () => {}, catalog = null, columnsOf 
     const { table: named, ...extra } = powerBi(m);
     // Its SQL, kept to write back: alone, it was read as DAX; beside a DAX, the DAX is read.
     const sql = sqlOf(m);
+    const metricAi = checkAiContext(m.ai_context, `metric '${m.name}'`);
     const was = { dataset, home: home.name, ...(sql != null ? { expression: m.expression, dax: code, ...optional('datatype', m.datatype), ...(window ? { window } : {}) } : {}),
-      ...(sql != null && dataset == null && named != null ? { placed: true } : {}) };
+      ...(sql != null && dataset == null && named != null ? { placed: true } : {}),
+      ...(metricAi !== undefined ? { ai_context: metricAi } : {}) };
     extra.annotations = [...(extra.annotations ?? []).filter(a => a.name !== NOTE), { name: NOTE, value: JSON.stringify(was) }];
     const { summarizeBy, ...seen } = unshown(m);
     (home.measures ??= []).push(tmsl({ name: m.name, description: m.description, expression: code, ...seen }, extra));
@@ -509,12 +541,16 @@ export function ossieToTmsl(doc, { onSkip = () => {}, catalog = null, columnsOf 
     else place(m, powerBi(m).table ?? table, code, null, window);
   }
   const relationships = doc.relationships?.map(r => tmsl({ name: r.name, ...side(r) }, powerBi(r)));
+  const aiContext = checkAiContext(doc.ai_context, 'the document');
+  const modelMeta = aiContext !== undefined
+    ? { ...modelExtra, annotations: [...(modelExtra.annotations ?? []).filter(a => a.name !== NOTE), { name: NOTE, value: JSON.stringify({ ai_context: aiContext }) }] }
+    : modelExtra;
   // A Power BI model (V3), which Power BI imports from JSON, unless the extension says otherwise.
   return tmsl({
     name: doc.name,
     compatibilityLevel: 1604,
     ...docExtra,
-    model: tmsl({ culture: 'en-US', defaultPowerBIDataSourceVersion: 'powerBI_V3', description: doc.description, tables, relationships }, modelExtra),
+    model: tmsl({ culture: 'en-US', defaultPowerBIDataSourceVersion: 'powerBI_V3', description: doc.description, tables, relationships }, modelMeta),
   }, {});
 }
 
@@ -625,13 +661,14 @@ const LIST_OF = { dataset: 'datasets', relationship: 'relationships', metric: 'm
 function fabricMerge(input, onSkip) {
   const files = fabricFiles(input);
   const all = { datasets: [], relationships: [], metrics: [] };
-  let name = null, description = null;
+  let name = null, description = null, aiContext;
   for (const [file, doc] of files) {
     if (!FABRIC_VERSIONS.includes(String(doc.version))) {
       throw fabricBad(`${file} is version ${doc.version ?? '(none)'}: a Fabric semantic view is ${FABRIC_VERSIONS.join(' or ')}`);
     }
     name ??= doc.name ?? null;
     description ??= doc.description ?? null;
+    if (aiContext === undefined && doc.ai_context != null) aiContext = checkAiContext(doc.ai_context, file);
     for (const key of Object.keys(all)) all[key].push(...(doc[key] ?? []).map((x, i) => ({ x, file, i })));
   }
   // Said to onSkip, at its path in its file (below the item: `at`); false, whatever onSkip returns.
@@ -673,7 +710,7 @@ function fabricMerge(input, onSkip) {
     if (!d) return skip('metric', it, 'it has no DAX dialect (Fabric leaves it out too)', ['expression']), [];
     return [{ m: it.x, dax: String(text(d.expression)) }];
   });
-  return { name, description, datasets: datasets.map(({ x }) => x), relationships: relationships.map(({ x }) => x), metrics, kept };
+  return { name, description, aiContext, datasets: datasets.map(({ x }) => x), relationships: relationships.map(({ x }) => x), metrics, kept };
 }
 
 // What Fabric's Publish refuses in a semantic view, by where it is: [{ file, path, why }], `path`
@@ -766,23 +803,32 @@ function fabricView(input, { onSkip, catalog, columnsOf }) {
       throw new DaxError(`Fabric semantic view: the dataset ${d.name}: its source ${d.source} is no table, or has no column a model can hold`, { code: 'INPUT' });
     }
     const schemaName = catalog != null ? `${quoteName(catalog)}.${quoteName(schema)}` : schema;
+    const datasetAi = checkAiContext(d.ai_context, `dataset '${d.name}'`);
     return tmsl({ name: d.name, description: d.description, columns,
+      ...(datasetAi !== undefined ? { annotations: [{ name: NOTE, value: JSON.stringify({ ai_context: datasetAi }) }] } : {}),
       partitions: [{ name: d.name, mode: 'directLake', source: { type: 'entity', entityName, schemaName } }] }, {});
   });
   if (view.metrics.length) {
     tables.push({ name: FABRIC_METRICS, columns: [],
-      measures: view.metrics.map(({ m, dax: code }) => tmsl({ name: String(m.name), description: m.description, expression: code }, {})) });
+      measures: view.metrics.map(({ m, dax: code }) => {
+        const metricAi = checkAiContext(m.ai_context, `metric '${m.name}'`);
+        return tmsl({ name: String(m.name), description: m.description, expression: code,
+          ...(metricAi !== undefined ? { annotations: [{ name: NOTE, value: JSON.stringify({ ai_context: metricAi }) }] } : {}) }, {});
+      }) });
   }
   const nameOf = n => view.kept.get(lc(n)).name;
   const relationships = view.relationships.map(r => {
     const t = side(r);
     return { name: String(r.name), ...t, fromTable: nameOf(t.fromTable), toTable: nameOf(t.toTable), fromColumn: String(t.fromColumn), toColumn: String(t.toColumn) };
   });
+  const modelNotes = view.aiContext !== undefined
+    ? { annotations: [{ name: NOTE, value: JSON.stringify({ ai_context: view.aiContext }) }] }
+    : {};
   return tmsl({
     name: view.name,
     compatibilityLevel: 1604,
     model: tmsl({ culture: 'en-US', defaultPowerBIDataSourceVersion: 'powerBI_V3', description: view.description, tables,
-      ...(relationships.length ? { relationships } : {}) }, {}),
+      ...(relationships.length ? { relationships } : {}), ...modelNotes }, {}),
   }, {});
 }
 
@@ -849,6 +895,13 @@ export function ossieFolder(files) {
       if (merged.description != null && merged.description !== doc.description) throw bad(`${path}'s description differs from another file's (one description for the view)`);
       merged.description = doc.description;
     }
+    if (doc.ai_context != null) {
+      const ctx = checkAiContext(doc.ai_context, `Ossie folder: ${path}`);
+      if (merged.ai_context !== undefined && JSON.stringify(merged.ai_context) !== JSON.stringify(ctx)) {
+        throw bad(`${path}'s ai_context differs from another file's (one ai_context for the view)`);
+      }
+      merged.ai_context = ctx;
+    }
     for (const [key, value] of Object.entries(doc)) {
       if (LISTS.includes(key)) {
         if (!Array.isArray(value)) throw bad(`${path}: ${key} is not a list`);
@@ -859,7 +912,7 @@ export function ossieFolder(files) {
           defined.set(id, path);
         }
         merged[key] = [...(merged[key] ?? []), ...value];
-      } else if (key !== 'description' && !(key in merged)) merged[key] = value;
+      } else if (key !== 'description' && key !== 'ai_context' && !(key in merged)) merged[key] = value;
     }
   }
   merged.datasets ??= [];

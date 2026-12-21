@@ -9,18 +9,21 @@ const TYPES = { string: 'string', int64: 'int', double: 'double', decimal: 'deci
 
 const text = e => (Array.isArray(e) ? e.join('\n') : e ?? '');
 const expr = e => (e == null ? null : text(e.expression ?? e));
+function ossieNote(o) {
+  const a = (o.annotations ?? []).find(x => x.name === 'Ossie');
+  try { return a ? JSON.parse(a.value) : null; } catch { return null; }
+}
 // The SQL and optional post-aggregation window spec of the Apache Ossie metric a measure was read
 // from (formats/ossie.js keeps them in an `Ossie` annotation), while its DAX is still the one it
 // was read as: a query over the model's datasets follows its rules (a COUNT is 0 over no rows,
 // NULLIF(COUNT(..), 0) is not; windowed metrics lower over the query's GROUP BY relation).
 function ossieMeta(m) {
-  const a = (m.annotations ?? []).find(x => x.name === 'Ossie');
-  let was;
-  try { was = a ? JSON.parse(a.value) : null; } catch { return { sql: null, window: null }; }
+  const was = ossieNote(m);
+  const aiContext = was?.ai_context ?? null;
   const e = was?.expression;
-  if (!e || was.dax !== text(m.expression)) return { sql: null, window: null };
+  if (!e || was.dax !== text(m.expression)) return { sql: null, window: null, aiContext };
   const sql = e.sql ?? (e.nonportable_dialects ?? e.dialects)?.find(d => d.dialect !== 'DAX')?.expression ?? null;
-  return { sql, window: was.window ?? null };
+  return { sql, window: was.window ?? null, aiContext };
 }
 
 // What a model's user sees of an object (describe() lists it): its description, display folder,
@@ -38,6 +41,8 @@ const autoDate = t => (t.annotations ?? []).some(a => a.name === '__PBI_LocalDat
 function table(t) {
   const out = { name: t.name, hidden: !!t.isHidden };
   if (t.description != null) out.description = text(t.description);
+  const tableAi = ossieNote(t)?.ai_context;
+  if (tableAi != null) out.aiContext = tableAi;
   if (autoDate(t)) out.autoDate = true;
   if (t.dataCategory) out.dataCategory = t.dataCategory;
   if (t.partitions?.[0]?.name) out.partition = t.partitions[0].name;
@@ -46,26 +51,31 @@ function table(t) {
   else if (s?.type === 'entity' || s?.entityName) out.source = { schema: s.schemaName ?? null, entity: s.entityName };
   // A key of several columns: Ossie's (formats/ossie.js), its names in the table's PrimaryKey.
   const keyOf = JSON.parse((t.annotations ?? []).find(x => x.name === 'PrimaryKey')?.value ?? '[]');
-  out.columns = (t.columns ?? []).filter(c => c.type !== 'rowNumber').map(c => ({
-    name: c.name,
-    type: TYPES[c.dataType] ?? 'variant',
-    source: c.sourceColumn ?? c.name,
-    ...(c.type === 'calculated' ? { dax: text(c.expression) } : {}),
-    key: !!c.isKey || keyOf.includes(c.name),
-    nullable: c.isNullable !== false,
-    ...(c.dataCategory ? { dataCategory: c.dataCategory } : {}),
-    // Power BI marks the fields column of a field parameter in its extended properties.
-    fieldParameter: (c.extendedProperties ?? []).some(p => p.name === 'ParameterMetadata'),
-    ...(c.sortByColumn ? { sortBy: c.sortByColumn } : {}),
-    ...(c.extendedProperties?.length ? { extendedProperties: c.extendedProperties.map(p => ({ name: p.name, type: p.type ?? 'string', value: p.value })) } : {}),
-    ...shown(c),
-    ...(c.formatString ? { formatString: c.formatString } : {}),
-  }));
+  out.columns = (t.columns ?? []).filter(c => c.type !== 'rowNumber').map(c => {
+    const colAi = ossieNote(c)?.ai_context;
+    return {
+      name: c.name,
+      type: TYPES[c.dataType] ?? 'variant',
+      source: c.sourceColumn ?? c.name,
+      ...(c.type === 'calculated' ? { dax: text(c.expression) } : {}),
+      key: !!c.isKey || keyOf.includes(c.name),
+      nullable: c.isNullable !== false,
+      ...(c.dataCategory ? { dataCategory: c.dataCategory } : {}),
+      // Power BI marks the fields column of a field parameter in its extended properties.
+      fieldParameter: (c.extendedProperties ?? []).some(p => p.name === 'ParameterMetadata'),
+      ...(c.sortByColumn ? { sortBy: c.sortByColumn } : {}),
+      ...(c.extendedProperties?.length ? { extendedProperties: c.extendedProperties.map(p => ({ name: p.name, type: p.type ?? 'string', value: p.value })) } : {}),
+      ...shown(c),
+      ...(colAi != null ? { aiContext: colAi } : {}),
+      ...(c.formatString ? { formatString: c.formatString } : {}),
+    };
+  });
   out.measures = (t.measures ?? []).map(m => {
-    const { sql, window } = ossieMeta(m);
+    const { sql, window, aiContext } = ossieMeta(m);
     const dyn = expr(m.formatStringDefinition), detail = expr(m.detailRowsDefinition);
     return { name: m.name, dax: text(m.expression), formatString: m.formatString ?? null, ...(dyn != null ? { formatExpression: dyn } : {}),
-      ...(detail != null ? { detailRows: detail } : {}), ...(sql != null ? { sql } : {}), ...(window != null ? { window } : {}), ...shown(m) };
+      ...(detail != null ? { detailRows: detail } : {}), ...(sql != null ? { sql } : {}), ...(window != null ? { window } : {}),
+      ...(aiContext != null ? { aiContext } : {}), ...shown(m) };
   });
   // User hierarchies (INFO.HIERARCHIES, INFO.LEVELS): their levels in order, each of a column.
   if (t.hierarchies?.length) out.hierarchies = t.hierarchies.map(h => ({ name: h.name, ...(h.isHidden ? { hidden: true } : {}),
@@ -120,12 +130,14 @@ export function tmslToModel(bim) {
   if (!Array.isArray(m?.tables)) throw new Error('not a TMSL model: it has no tables');
   // The model's name: the document's (a database's, an Ossie document's), else its model's.
   const name = (bim.model ? bim.name : null) ?? m.name ?? null;
+  const aiContext = ossieNote(m)?.ai_context;
   return {
     ...(name != null ? { name: String(name) } : {}),
     ...(m.culture ? { culture: m.culture } : {}),
     ...(bim.compatibilityLevel != null ? { compatibilityLevel: bim.compatibilityLevel } : {}),
     ...(m.discourageImplicitMeasures != null ? { discourageImplicitMeasures: !!m.discourageImplicitMeasures } : {}),
     ...(m.description != null ? { description: text(m.description) } : {}),
+    ...(aiContext != null ? { aiContext } : {}),
     tables: m.tables.map(table),
     // Perspectives (INFO.PERSPECTIVE*): each table's columns, measures and hierarchies by name.
     ...(m.perspectives?.length ? { perspectives: m.perspectives.map(p => ({ name: p.name, tables: (p.tables ?? []).map(t => ({ name: t.name,

@@ -717,7 +717,7 @@ export function createCompiler(input, options = {}) {
     },
     fieldParameters: () => fieldParameters(model),
     // The model as a host lists it (SHOW, DESCRIBE, a field list, a diagram), so it needs
-    // nothing of the compiler's own objects: { name, description, tables: [{ name, hidden, description, autoDate,
+    // nothing of the compiler's own objects: { name, description, aiContext, tables: [{ name, hidden, description, autoDate,
     // columns: [{ name, type, calculated, expression, nullable, unique, hidden, description,
     // formatString, displayFolder }] }], measures: [{ name, table, expression, formatString,
     // type, hidden, description, displayFolder }], relationships: [{ name, from: { table,
@@ -728,12 +728,13 @@ export function createCompiler(input, options = {}) {
     // none).
     describe() {
       return {
-        // The model's own: its name (the document's) and description, null when it has none.
+        // The model's own: its name (the document's), description and aiContext, null when absent.
         name: model.name ?? null,
         description: model.description ?? null,
+        aiContext: cloneAi(model.aiContext),
         tables: [...model.tables.values()].map(describeTable),
         measures: [...model.measures.values()].map(m => ({ name: m.name, table: m.table.name, expression: m.text, formatString: m.formatString ?? null,
-          type: measureType(m), hidden: !!m.hidden, description: m.description ?? null, displayFolder: m.displayFolder ?? null })),
+          type: measureType(m), hidden: !!m.hidden, description: m.description ?? null, aiContext: cloneAi(m.aiContext), displayFolder: m.displayFolder ?? null })),
         relationships: model.relationships.map(r => ({ name: r.name, from: { table: r.from.table.name, column: r.from.name }, to: { table: r.to.table.name, column: r.to.name },
           fromCardinality: r.fromCard, toCardinality: r.toCard, crossFilter: r.cross, active: r.active })),
       };
@@ -760,10 +761,12 @@ export function createCompiler(input, options = {}) {
 // The contract's type names (DESIGN.md, Contract).
 const TYPES = new Set(['int', 'double', 'decimal', 'string', 'datetime', 'bool', 'variant', 'blank']);
 
+const cloneAi = v => (v != null ? JSON.parse(JSON.stringify(v)) : null);
+
 // A table as describe() lists it.
-const describeTable = t => ({ name: t.name, hidden: !!t.hidden, description: t.description ?? null, autoDate: !!t.autoDate,
+const describeTable = t => ({ name: t.name, hidden: !!t.hidden, description: t.description ?? null, aiContext: cloneAi(t.aiContext), autoDate: !!t.autoDate,
   columns: t.columns.map(c => ({ name: c.name, type: c.type, calculated: !!c.expr, expression: c.expr ?? null, nullable: !!c.nullable, unique: !!c.unique,
-    hidden: !!c.hidden, description: c.description ?? null, formatString: c.formatString ?? null, displayFolder: c.displayFolder ?? null })) });
+    hidden: !!c.hidden, description: c.description ?? null, aiContext: cloneAi(c.aiContext), formatString: c.formatString ?? null, displayFolder: c.displayFolder ?? null })) });
 
 // The field parameters of the model: calculated tables like
 //   { ("Sales", NAMEOF('Sales'[Sales Amount]), 0), ... }

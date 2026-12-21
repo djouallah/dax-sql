@@ -55,13 +55,13 @@ test('drop forgets a view', () => {
 
 test('SHOW SEMANTIC VIEWS', async () => {
   assert.deepEqual(await run('SHOW SEMANTIC VIEWS'),
-    [{ database_name: 'memory', schema_name: 'main', view_name: 'contoso', path: 'contoso/model.bim', tables_from: 'search path' }]);
+    [{ database_name: 'memory', schema_name: 'main', view_name: 'contoso', path: 'contoso/model.bim', tables_from: 'search path', comment: null, ai_context: null }]);
 });
 
 test('SHOW SEMANTIC METRICS: every measure, with its DAX and its type', async () => {
   const rows = await run('SHOW SEMANTIC METRICS IN contoso');
   assert.deepEqual(Object.keys(rows[0]), ['database_name', 'schema_name', 'view_name', 'table_name', 'name', 'data_type',
-    'expression', 'format_string', 'hidden', 'comment']);
+    'expression', 'format_string', 'hidden', 'comment', 'ai_context']);
   const orders = rows.find(r => r.name === 'Orders');
   assert.ok(orders, 'Orders is listed');
   assert.equal(orders.data_type, 'BIGINT');
@@ -207,7 +207,7 @@ test('a host\'s own SHOW SEMANTIC VIEWS columns, given at define and annotated a
   v.define('contoso', tmslToModel(bim), { path: 'c.bim', columns: { data_as_of: 'current data' } });
   v.annotate('contoso', { pinned: 15 });
   const [{ sql }] = v.rewrite('SHOW SEMANTIC VIEWS');
-  assert.deepEqual(await h.sql(sql), [{ database_name: 'memory', schema_name: 'main', view_name: 'contoso', path: 'c.bim', tables_from: 'search path', data_as_of: 'current data', pinned: 15 }]);
+  assert.deepEqual(await h.sql(sql), [{ database_name: 'memory', schema_name: 'main', view_name: 'contoso', path: 'c.bim', tables_from: 'search path', comment: null, ai_context: null, data_as_of: 'current data', pinned: 15 }]);
   const [nested] = v.rewrite('SELECT data_as_of, pinned FROM (SHOW SEMANTIC VIEWS)');
   assert.deepEqual(await h.sql(nested.sql), [{ data_as_of: 'current data', pinned: 15 }]);
   v.annotate('contoso', { data_as_of: null });
@@ -460,5 +460,251 @@ test('SHOW SEMANTIC DIMENSIONS and METRICS expose comment, hidden, and format_st
   assert.match(tDims, /CAST\(NULL AS VARCHAR\(8000\)\), CAST\(1 AS BIT\), N'From hidden table'/);
   assert.match(tMetrics, /N'#,0', CAST\(1 AS BIT\), N'Row''s count'/);
 });
+
+test('SHOW SEMANTIC VIEWS, DIMENSIONS and METRICS expose model and member comment and ai_context JSON (dax-sql-duckdb#26)', async () => {
+  const { parse } = await import('yaml');
+  const { readModel } = await import('../formats/model.js');
+  const yamlText = `
+version: 0.3.0.dev0
+name: demo
+description: Parcel dispatches
+datasets:
+  - name: parcels
+    source: parcels
+    fields:
+      - name: zone
+        datatype: String
+        description: Delivery zone
+        ai_context:
+          synonyms: [region, delivery zone]
+          instructions: Keep uppercase zone codes.
+        expression: {sql: zone}
+      - {name: qty, datatype: Integer, expression: {sql: qty}}
+    metrics:
+      - name: dispatched
+        description: Parcels dispatched
+        ai_context:
+          synonyms: [parcel volume, shipments]
+          instructions: Primary volume KPI.
+        expression: {sql: 'SUM(qty)'}
+metrics:
+  - name: double_dispatched
+    description: Twice parcels dispatched
+    ai_context: "Use for stress scenarios."
+    expression: {sql: 'AGG(parcels.dispatched) * 2'}
+ai_context:
+  instructions: |
+    Use dispatched for parcel volume.
+    Keep zone codes unchanged.
+    Preserve 'quotes' and \\backslashes.
+  examples:
+    - |
+      -- Total parcel volume
+      SELECT AGG(dispatched) FROM demo;
+    - |
+      -- Volume by zone
+      SELECT zone, AGG(dispatched) FROM demo GROUP BY ALL;
+  synonyms:
+    - parcel volume
+    - shipments
+  owner_meta:
+    team: logistics
+    tier: 1
+`;
+  const { bim: demoBim } = readModel('ai-context-repro.yaml', yamlText, { parseYaml: parse });
+  const baseDatasets = [{
+    name: 'parcels', source: 'parcels',
+    fields: [{ name: 'zone', datatype: 'String', expression: { sql: 'zone' } }, { name: 'qty', datatype: 'Integer', expression: { sql: 'qty' } }],
+    metrics: [{ name: 'dispatched', expression: { sql: 'SUM(qty)' } }],
+  }];
+  const stringCtxDoc = {
+    version: '0.3.0.dev0', name: 'str_ctx', description: "String's context", datasets: baseDatasets,
+    ai_context: "Always use dispatched.\nKeep 'W' & \\path intact.",
+  };
+  const emptyStrDoc = { version: '0.3.0.dev0', name: 'empty_str', datasets: baseDatasets, ai_context: '' };
+  const emptyObjDoc = { version: '0.3.0.dev0', name: 'empty_obj', datasets: baseDatasets, ai_context: {} };
+  const absentDoc = { version: '0.3.0.dev0', name: 'absent', datasets: baseDatasets };
+  const tmslWithDesc = {
+    name: 'tmsl_desc',
+    model: {
+      description: 'TMSL model description',
+      tables: [{ name: 'parcels', columns: [{ name: 'zone', dataType: 'string', sourceColumn: 'zone' }, { name: 'qty', dataType: 'int64', sourceColumn: 'qty' }],
+        measures: [{ name: 'dispatched', expression: 'SUM(parcels[qty])' }] }],
+    },
+  };
+
+  // Empty SHOW SEMANTIC VIEWS returns typed comment and JSON ai_context columns with 0 rows.
+  const emptyViews = createViews({ viewColumns: [['data_as_of', 'VARCHAR']] });
+  const emptyRes = await h.con.runAndReadAll(emptyViews.rewrite('SHOW SEMANTIC VIEWS')[0].sql);
+  assert.deepEqual(emptyRes.columnNames(), ['database_name', 'schema_name', 'view_name', 'path', 'tables_from', 'comment', 'ai_context', 'data_as_of']);
+  assert.equal(emptyRes.getRowObjectsJS().length, 0);
+
+  const v = createViews({ viewColumns: [['data_as_of', 'VARCHAR']] });
+  v.define('demo', tmslToModel(demoBim), { path: 'ai-context-repro.yaml', columns: { data_as_of: 'current data' } });
+  v.define('Parcel Alias', tmslToModel(demoBim), { path: 'ai-context-repro.yaml', columns: { data_as_of: 'current data' } });
+  v.define('str_ctx', ossieToModel(stringCtxDoc), { path: 'str.yaml' });
+  v.define('empty_str', ossieToModel(emptyStrDoc), { path: 'empty-str.yaml' });
+  v.define('empty_obj', ossieToModel(emptyObjDoc), { path: 'empty-obj.yaml' });
+  v.define('absent', ossieToModel(absentDoc), { path: 'absent.yaml' });
+  v.define('tmsl_desc', tmslToModel(tmslWithDesc), { path: 'tmsl.bim' });
+  v.define('broken', null, { path: 'broken.yaml', mode: 'restore', error: 'unreadable' });
+
+  const query = async sql => h.sql(v.rewrite(sql)[0].sql);
+  const shown = await query(`
+    SELECT view_name, "comment", typeof(ai_context) AS col_type, json_type(ai_context) AS jtype, ai_context, data_as_of
+    FROM (SHOW SEMANTIC VIEWS)
+    ORDER BY view_name
+  `);
+  const byView = Object.fromEntries(shown.map(r => [r.view_name, r]));
+
+  // Object-valued ai_context: JSON column preserving multiline instructions, ordered examples, synonyms, custom keys.
+  assert.equal(byView.demo.comment, 'Parcel dispatches');
+  assert.equal(byView.demo.col_type, 'JSON');
+  assert.equal(byView.demo.jtype, 'OBJECT');
+  assert.equal(byView.demo.data_as_of, 'current data');
+  const wantModelAi = {
+    instructions: "Use dispatched for parcel volume.\nKeep zone codes unchanged.\nPreserve 'quotes' and \\backslashes.\n",
+    examples: [
+      '-- Total parcel volume\nSELECT AGG(dispatched) FROM demo;\n',
+      '-- Volume by zone\nSELECT zone, AGG(dispatched) FROM demo GROUP BY ALL;\n',
+    ],
+    synonyms: ['parcel volume', 'shipments'],
+    owner_meta: { team: 'logistics', tier: 1 },
+  };
+  assert.deepEqual(JSON.parse(byView.demo.ai_context), wantModelAi);
+
+  // Member-level ai_context on SHOW SEMANTIC DIMENSIONS (plain and FOR METRIC) and SHOW SEMANTIC METRICS (dataset + model scoped).
+  const dims = await query(`
+    SELECT name, "comment", typeof(ai_context) AS col_type, ai_context
+    FROM (SHOW SEMANTIC DIMENSIONS IN demo)
+    ORDER BY name
+  `);
+  assert.deepEqual(dims.map(r => ({ name: r.name, comment: r.comment, col_type: r.col_type, ai: r.ai_context ? JSON.parse(r.ai_context) : null })), [
+    { name: 'qty', comment: null, col_type: 'JSON', ai: null },
+    { name: 'zone', comment: 'Delivery zone', col_type: 'JSON', ai: { synonyms: ['region', 'delivery zone'], instructions: 'Keep uppercase zone codes.' } },
+  ]);
+  const dimsFor = await query(`
+    SELECT name, ai_context FROM (SHOW SEMANTIC DIMENSIONS IN demo FOR METRIC dispatched) ORDER BY name
+  `);
+  assert.deepEqual(dimsFor.map(r => [r.name, r.ai_context ? JSON.parse(r.ai_context) : null]), [
+    ['qty', null],
+    ['zone', { synonyms: ['region', 'delivery zone'], instructions: 'Keep uppercase zone codes.' }],
+  ]);
+  const mets = await query(`
+    SELECT name, "comment", typeof(ai_context) AS col_type, json_type(ai_context) AS jtype, ai_context
+    FROM (SHOW SEMANTIC METRICS IN demo)
+    ORDER BY name
+  `);
+  assert.deepEqual(mets.map(r => ({ name: r.name, comment: r.comment, col_type: r.col_type, jtype: r.jtype, ai: r.ai_context ? JSON.parse(r.ai_context) : null })), [
+    { name: 'dispatched', comment: 'Parcels dispatched', col_type: 'JSON', jtype: 'OBJECT', ai: { synonyms: ['parcel volume', 'shipments'], instructions: 'Primary volume KPI.' } },
+    { name: 'double_dispatched', comment: 'Twice parcels dispatched', col_type: 'JSON', jtype: 'VARCHAR', ai: 'Use for stress scenarios.' },
+  ]);
+
+  // Consumer acceptance check: describe once via one composed SQL query using a quoted SQL alias different from document name,
+  // then run multiple queries against live data, then replace the view with changed context.
+  const composed = await query(`
+    SELECT v.view_name, v."comment" AS model_comment, v.ai_context AS model_ai,
+           m.kind, m.table_name, m.name, m.data_type, m."comment" AS member_comment, m.ai_context AS member_ai
+    FROM (SHOW SEMANTIC VIEWS) v
+    JOIN (
+      SELECT 'dimension' AS kind, view_name, table_name, name, data_type, "comment", ai_context FROM (SHOW SEMANTIC DIMENSIONS IN "Parcel Alias")
+      UNION ALL
+      SELECT 'metric' AS kind, view_name, table_name, name, data_type, "comment", ai_context FROM (SHOW SEMANTIC METRICS IN "Parcel Alias")
+    ) m ON m.view_name = v.view_name
+    ORDER BY m.kind, m.name
+  `);
+  assert.equal(composed.length, 4);
+  for (const r of composed) {
+    assert.equal(r.view_name, 'Parcel Alias');
+    assert.equal(r.model_comment, 'Parcel dispatches');
+    assert.deepEqual(JSON.parse(r.model_ai), wantModelAi);
+  }
+  assert.deepEqual(composed.map(r => [r.kind, r.name, r.member_ai ? JSON.parse(r.member_ai) : null]), [
+    ['dimension', 'qty', null],
+    ['dimension', 'zone', { synonyms: ['region', 'delivery zone'], instructions: 'Keep uppercase zone codes.' }],
+    ['metric', 'dispatched', { synonyms: ['parcel volume', 'shipments'], instructions: 'Primary volume KPI.' }],
+    ['metric', 'double_dispatched', 'Use for stress scenarios.'],
+  ]);
+
+  await h.con.run(`CREATE TEMP TABLE parcels(zone VARCHAR, qty INTEGER); INSERT INTO parcels VALUES ('W', 3);`);
+  try {
+    assert.deepEqual(await query('SELECT AGG(dispatched) AS d FROM "Parcel Alias"'), [{ d: 3 }]);
+    assert.deepEqual(await query('SELECT zone, AGG(dispatched) AS d, AGG(double_dispatched) AS d2 FROM "Parcel Alias" GROUP BY ALL'), [{ zone: 'W', d: 3, d2: 6 }]);
+  } finally {
+    await h.con.run('DROP TABLE parcels');
+  }
+
+  // Replacing a view updates model and member ai_context immediately.
+  v.define('Parcel Alias', ossieToModel({
+    version: '0.3.0.dev0', name: 'demo', description: 'Updated parcels',
+    ai_context: { instructions: 'Updated rule.', examples: ['SELECT AGG(dispatched) FROM "Parcel Alias";'] },
+    datasets: [{ name: 'parcels', source: 'parcels',
+      fields: [{ name: 'zone', datatype: 'String', ai_context: { synonyms: ['area'] }, expression: { sql: 'zone' } }, { name: 'qty', datatype: 'Integer', expression: { sql: 'qty' } }],
+      metrics: [{ name: 'dispatched', expression: { sql: 'SUM(qty)' } }] }],
+  }), { path: 'ai-context-repro.yaml', mode: 'replace' });
+  const [replacedView] = await query(`SELECT "comment", ai_context FROM (SHOW SEMANTIC VIEWS) WHERE view_name = 'Parcel Alias'`);
+  assert.equal(replacedView.comment, 'Updated parcels');
+  assert.deepEqual(JSON.parse(replacedView.ai_context), { instructions: 'Updated rule.', examples: ['SELECT AGG(dispatched) FROM "Parcel Alias";'] });
+  const [replacedZone] = await query(`SELECT ai_context FROM (SHOW SEMANTIC DIMENSIONS IN "Parcel Alias") WHERE name = 'zone'`);
+  assert.deepEqual(JSON.parse(replacedZone.ai_context), { synonyms: ['area'] });
+
+  // SQL JSON operators work directly on the ai_context column.
+  const [extracted] = await query(`
+    SELECT
+      ai_context->>'$.instructions' AS instructions,
+      ai_context->>'$.examples[0]' AS ex0,
+      ai_context->>'$.examples[1]' AS ex1,
+      ai_context->'$.synonyms' AS synonyms,
+      ai_context->'$.owner_meta'->>'$.team' AS team
+    FROM (SHOW SEMANTIC VIEWS)
+    WHERE view_name = 'demo'
+  `);
+  assert.equal(extracted.instructions, wantModelAi.instructions);
+  assert.equal(extracted.ex0, wantModelAi.examples[0]);
+  assert.equal(extracted.ex1, wantModelAi.examples[1]);
+  assert.deepEqual(JSON.parse(extracted.synonyms), ['parcel volume', 'shipments']);
+  assert.equal(extracted.team, 'logistics');
+
+  // String-valued ai_context (including empty string), empty object, absent, TMSL, and restored error view.
+  assert.equal(byView.str_ctx.comment, "String's context");
+  assert.equal(byView.str_ctx.jtype, 'VARCHAR');
+  assert.equal(JSON.parse(byView.str_ctx.ai_context), "Always use dispatched.\nKeep 'W' & \\path intact.");
+  assert.equal(byView.empty_str.jtype, 'VARCHAR');
+  assert.equal(JSON.parse(byView.empty_str.ai_context), '');
+  assert.equal(byView.empty_obj.jtype, 'OBJECT');
+  assert.deepEqual(JSON.parse(byView.empty_obj.ai_context), {});
+  assert.equal(byView.absent.comment, null);
+  assert.equal(byView.absent.ai_context, null);
+  assert.equal(byView.absent.jtype, null);
+  assert.equal(byView.tmsl_desc.comment, 'TMSL model description');
+  assert.equal(byView.tmsl_desc.ai_context, null);
+  assert.equal(byView.broken.comment, null);
+  assert.equal(byView.broken.ai_context, null);
+
+  // DESCRIBE SEMANTIC VIEW contract is unchanged.
+  const descRows = await query('DESCRIBE SEMANTIC VIEW demo');
+  assert.deepEqual(Object.keys(descRows[0]), ['column_name', 'column_type', 'null', 'key', 'default', 'extra']);
+  assert.deepEqual(descRows.map(r => [r.column_name, r.extra]), [['parcels.zone', 'column'], ['parcels.qty', 'column'], ['dispatched', 'measure'], ['double_dispatched', 'measure']]);
+
+  // T-SQL uses NVARCHAR(MAX) for ai_context across VIEWS, DIMENSIONS, and METRICS; other dialects fall back to VARCHAR.
+  const tv = createViews({ dialect: 'tsql' });
+  tv.define('demo', tmslToModel(demoBim));
+  tv.define('absent', ossieToModel(absentDoc));
+  const tSql = tv.rewrite('SHOW SEMANTIC VIEWS')[0].sql;
+  assert.match(tSql, /N'Parcel dispatches', CAST\(N'\{.*"instructions":.*Preserve ''quotes''.* AS NVARCHAR\(MAX\)\)/);
+  assert.match(tSql, /CAST\(NULL AS VARCHAR\(8000\)\), CAST\(NULL AS NVARCHAR\(MAX\)\)/);
+  assert.match(tv.rewrite('SHOW SEMANTIC DIMENSIONS IN demo')[0].sql, /N'Delivery zone', CAST\(N'\{.*"synonyms":\["region","delivery zone"\].* AS NVARCHAR\(MAX\)\)/);
+  assert.match(tv.rewrite('SHOW SEMANTIC METRICS IN demo')[0].sql, /N'Twice parcels dispatched', CAST\(N'"Use for stress scenarios\."' AS NVARCHAR\(MAX\)\)/);
+  assert.match(createViews({ dialect: 'tsql' }).rewrite('SHOW SEMANTIC VIEWS')[0].sql, /CAST\(NULL AS NVARCHAR\(MAX\)\)/);
+
+  const pv = createViews({ dialect: 'polars' });
+  pv.define('demo', tmslToModel(demoBim));
+  pv.define('absent', ossieToModel(absentDoc));
+  const pSql = pv.rewrite('SHOW SEMANTIC VIEWS')[0].sql;
+  assert.doesNotMatch(pSql, /\bAS JSON\b|::JSON\b/);
+  assert.match(pSql, /NULL::VARCHAR\)/);
+  assert.doesNotMatch(pv.rewrite('SHOW SEMANTIC DIMENSIONS IN demo')[0].sql, /\bAS JSON\b|::JSON\b/);
+});
+
 
 

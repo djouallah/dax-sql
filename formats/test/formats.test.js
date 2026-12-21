@@ -2293,3 +2293,114 @@ test('Ossie main (#1085, #1100, #1102, #1087) and dax-sql-duckdb#23: Unicode ide
   }
 });
 
+test('Ossie model, dataset, field and metric ai_context round-trips through TMSL/Model, validates shape, and merges across folders and Fabric views (dax-sql-duckdb#26)', () => {
+  const base = {
+    version: OSSIE.version,
+    name: 'demo',
+    description: 'Parcel dispatches',
+    datasets: [{
+      name: 'parcels',
+      source: 'dbo.parcels',
+      fields: [
+        { name: 'zone', datatype: 'String', expression: { sql: 'zone' } },
+        { name: 'qty', datatype: 'Integer', expression: { sql: 'qty' } },
+      ],
+      metrics: [{ name: 'dispatched', expression: { sql: 'SUM(qty)' } }],
+    }],
+  };
+
+  // Object ai_context on model, dataset, source & calculated fields, SQL & DAX metrics, and model-scoped metrics.
+  const aiObj = {
+    instructions: 'Use dispatched for parcel volume.\nKeep zone codes unchanged.\n',
+    examples: ['-- Total\nSELECT AGG(dispatched) FROM demo;\n', '-- By zone\nSELECT zone, AGG(dispatched) FROM demo GROUP BY ALL;\n'],
+    synonyms: ['parcel volume'],
+    custom_guidance: { audience: 'analysts', strict: true },
+  };
+  const docFull = {
+    ...base,
+    ai_context: aiObj,
+    datasets: [{
+      ...base.datasets[0],
+      ai_context: { synonyms: ['shipments_table'] },
+      fields: [
+        { name: 'zone', datatype: 'String', ai_context: { synonyms: ['region'] }, expression: { sql: 'zone' } },
+        { name: 'qty', datatype: 'Integer', expression: { sql: 'qty' } },
+        { name: 'big_qty', datatype: 'Integer', ai_context: 'Calculated qty', expression: { sql: 'qty * 2' } },
+      ],
+      metrics: [
+        { name: 'dispatched', ai_context: { synonyms: ['volume'] }, expression: { sql: 'SUM(qty)' } },
+        { name: 'dax_only', ai_context: { instructions: 'DAX metric note' }, expression: { nonportable_dialects: [{ dialect: 'DAX', expression: 'COUNTROWS(parcels)' }] } },
+      ],
+    }],
+    metrics: [
+      { name: 'double_dispatched', ai_context: 'Model metric note', expression: { sql: 'AGG(parcels.dispatched) * 2' } },
+    ],
+  };
+  const bimObj = ossieToTmsl(docFull);
+  const modelObj = tmslToModel(bimObj);
+  assert.deepEqual(modelObj.aiContext, aiObj);
+  assert.deepEqual(modelObj.tables[0].aiContext, { synonyms: ['shipments_table'] });
+  assert.deepEqual(modelObj.tables[0].columns.find(c => c.name === 'zone').aiContext, { synonyms: ['region'] });
+  assert.equal(modelObj.tables[0].columns.find(c => c.name === 'qty').aiContext, undefined);
+  assert.equal(modelObj.tables[0].columns.find(c => c.name === 'big_qty').aiContext, 'Calculated qty');
+  assert.deepEqual(modelObj.tables[0].measures.find(m => m.name === 'dispatched').aiContext, { synonyms: ['volume'] });
+  assert.deepEqual(modelObj.tables[0].measures.find(m => m.name === 'dax_only').aiContext, { instructions: 'DAX metric note' });
+  assert.equal(modelObj.tables[0].measures.find(m => m.name === 'double_dispatched').aiContext, 'Model metric note');
+
+  const round = tmslToOssie(bimObj, 'demo');
+  assert.deepEqual(round.ai_context, aiObj);
+  assert.deepEqual(round.datasets[0].ai_context, { synonyms: ['shipments_table'] });
+  assert.deepEqual(round.datasets[0].fields.find(f => f.name === 'zone').ai_context, { synonyms: ['region'] });
+  assert.equal('ai_context' in round.datasets[0].fields.find(f => f.name === 'qty'), false);
+  assert.equal(round.datasets[0].fields.find(f => f.name === 'big_qty').ai_context, 'Calculated qty');
+  assert.deepEqual(round.datasets[0].metrics.find(m => m.name === 'dispatched').ai_context, { synonyms: ['volume'] });
+  assert.deepEqual(round.datasets[0].metrics.find(m => m.name === 'dax_only').ai_context, { instructions: 'DAX metric note' });
+  assert.equal(round.metrics.find(m => m.name === 'double_dispatched').ai_context, 'Model metric note');
+
+  // String-valued ai_context (including empty string) round-trips verbatim.
+  for (const s of ['Keep zone codes unchanged.', '']) {
+    const bimStr = ossieToTmsl({ ...base, ai_context: s });
+    assert.equal(tmslToModel(bimStr).aiContext, s);
+    assert.equal(tmslToOssie(bimStr, 'demo').ai_context, s);
+  }
+
+  // Absent ai_context adds no model annotation and generates no defaults.
+  const bimNone = ossieToTmsl(base);
+  assert.equal(bimNone.model.annotations, undefined);
+  assert.equal(tmslToModel(bimNone).aiContext, undefined);
+  assert.equal('ai_context' in tmslToOssie(bimNone, 'demo'), false);
+
+  // Invalid ai_context types are rejected as INPUT errors at model, dataset, field, and metric levels.
+  for (const bad of [[1, 2], 42, true]) {
+    assert.throws(() => ossieToTmsl({ ...base, ai_context: bad }), e => e.code === 'INPUT' && /ai_context must be a string or an object/.test(e.message));
+  }
+  assert.throws(() => ossieToTmsl({ ...base, datasets: [{ ...base.datasets[0], ai_context: 7 }] }), e => e.code === 'INPUT' && /dataset 'parcels': ai_context/.test(e.message));
+  assert.throws(() => ossieToTmsl({ ...base, datasets: [{ ...base.datasets[0], fields: [{ name: 'zone', datatype: 'String', ai_context: [], expression: { sql: 'zone' } }] }] }),
+    e => e.code === 'INPUT' && /field 'parcels\.zone': ai_context/.test(e.message));
+  assert.throws(() => ossieToTmsl({ ...base, datasets: [{ ...base.datasets[0], metrics: [{ name: 'dispatched', ai_context: false, expression: { sql: 'SUM(qty)' } }] }] }),
+    e => e.code === 'INPUT' && /metric 'parcels\.dispatched': ai_context/.test(e.message));
+
+  // Ossie folder: preserves ai_context from one file (even if another has null), accepts identical copies, rejects conflicts.
+  const f1 = { version: OSSIE.version, name: 'demo', ai_context: null, datasets: base.datasets };
+  const f2 = { version: OSSIE.version, name: 'demo', ai_context: aiObj };
+  const f3 = { version: OSSIE.version, name: 'demo', ai_context: aiObj };
+  const fConflict = { version: OSSIE.version, name: 'demo', ai_context: 'different' };
+  assert.deepEqual(tmslToModel(ossieToTmsl({ 'a.yaml': f1, 'b.yaml': f2, 'c.yaml': f3 })).aiContext, aiObj);
+  assert.throws(() => ossieToTmsl({ 'a.yaml': f2, 'b.yaml': fConflict }), e => e.code === 'INPUT' && /ai_context differs/.test(e.message));
+
+  // Fabric semantic view (as: 'fabric') also preserves model, dataset, and metric ai_context.
+  const fabDoc = {
+    version: '0.2.0.dev0',
+    name: 'demo',
+    description: 'Parcel dispatches',
+    ai_context: aiObj,
+    datasets: [{ name: 'parcels', source: 'dbo.parcels', ai_context: { synonyms: ['shipments'] } }],
+    metrics: [{ name: 'dispatched', ai_context: { synonyms: ['volume'] }, expression: { dialects: [{ dialect: 'DAX', expression: 'SUM(parcels[qty])' }] } }],
+  };
+  const fabModel = tmslToModel(ossieToTmsl({ 'model.yaml': fabDoc }, { as: 'fabric', columnsOf: () => [{ name: 'zone', type: 'VARCHAR' }, { name: 'qty', type: 'INT' }] }));
+  assert.deepEqual(fabModel.aiContext, aiObj);
+  assert.deepEqual(fabModel.tables.find(t => t.name === 'parcels').aiContext, { synonyms: ['shipments'] });
+  assert.deepEqual(fabModel.tables.find(t => t.name === 'Metrics').measures[0].aiContext, { synonyms: ['volume'] });
+});
+
+

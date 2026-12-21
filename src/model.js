@@ -14,7 +14,7 @@
 //
 // The model object is no file format: a reader turns one into it (formats/: TMSL, Apache
 // Ossie). Its shape (DESIGN.md, "The model"), every property optional unless said:
-//   { name, description, culture, compatibilityLevel, discourageImplicitMeasures,
+//   { name, description, aiContext, culture, compatibilityLevel, discourageImplicitMeasures,
 //     tables: [{ name (required), source: { schema, entity }, dax (a calculated table),
 //       hidden, dataCategory, description, autoDate (Power BI's auto date/time table),
 //       partition (the name of its partition),
@@ -89,6 +89,7 @@ export class Model {
     this.name = model.name ?? null;
     this.culture = model.culture ?? 'en-US';
     this.description = model.description ?? null;
+    this.aiContext = model.aiContext ?? null;
     this.tables = new Map();
     this.measures = new Map();
     this.calendars = new Map();
@@ -116,7 +117,7 @@ export class Model {
     if (this.tables.has(lc(t.name))) throw semantic(`the model already has a table '${t.name}'`);
     const table = { name: t.name, columns: [], colMap: new Map(), key: null, dataCategory: t.dataCategory ?? null,
       source: { schema: t.source?.schema ?? null, entity: t.source?.entity ?? t.name }, hidden: !!t.hidden,
-      description: t.description ?? null, autoDate: !!t.autoDate };
+      description: t.description ?? null, aiContext: t.aiContext ?? null, autoDate: !!t.autoDate };
     if (t.dax != null) table.calc = t.dax;
     for (const c of t.columns ?? []) {
       if (table.colMap.has(lc(c.name))) throw semantic(`'${t.name}' already has a column [${c.name}]`);
@@ -127,7 +128,7 @@ export class Model {
         expr: c.dax ?? null,
         unique: !!c.key, nullable: c.nullable !== false, dataCategory: c.dataCategory ?? null,
         fieldParameter: !!c.fieldParameter,
-        hidden: !!c.hidden, description: c.description ?? null, formatString: c.formatString ?? null, displayFolder: c.displayFolder ?? null,
+        hidden: !!c.hidden, description: c.description ?? null, aiContext: c.aiContext ?? null, formatString: c.formatString ?? null, displayFolder: c.displayFolder ?? null,
       };
       if (c.key) { table.key = col; (table.keys ??= []).push(col); }
       table.columns.push(col);
@@ -154,7 +155,7 @@ export class Model {
     if (this.measures.has(lc(name))) throw semantic(`the model already has a measure [${name}]`);
     this.measures.set(lc(name), { name, table, text: expression, ast: null, formatString: formatString ?? null, sql: sql ?? null,
       window: shown.window ?? null,
-      hidden: !!shown.hidden, description: shown.description ?? null, displayFolder: shown.displayFolder ?? null,
+      hidden: !!shown.hidden, description: shown.description ?? null, aiContext: shown.aiContext ?? null, displayFolder: shown.displayFolder ?? null,
       formatExpression: shown.formatExpression ?? null, detailRows: shown.detailRows ?? null });
   }
 

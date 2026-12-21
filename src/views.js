@@ -12,7 +12,8 @@
 //   SHOW SEMANTIC VIEWS
 //   SHOW SEMANTIC DIMENSIONS IN v [FOR METRIC m]
 //   SHOW SEMANTIC METRICS IN v
-//   DESCRIBE v
+//   DESCRIBE v                          DuckDB's column list
+//   DESCRIBE SEMANTIC VIEW v            the view and its members, with context and SQL references
 //   any other statement: each model query compiled in place (compileStatement), and each
 //   (DESCRIBE v) or (SHOW SEMANTIC ...) in it replaced by its rows, so they read as subqueries
 //
@@ -192,6 +193,9 @@ const VIEW_COLUMNS = [['database_name', 'VARCHAR'], ['schema_name', 'VARCHAR'], 
   ['tables_from', 'VARCHAR'], ['comment', 'VARCHAR'], ['ai_context', 'VARCHAR']];
 const DESCRIBE_COLUMNS = [['column_name', 'VARCHAR'], ['column_type', 'VARCHAR'], ['null', 'VARCHAR'], ['key', 'VARCHAR'],
   ['default', 'VARCHAR'], ['extra', 'VARCHAR']];
+const SEMANTIC_COLUMNS = [...DESCRIBE_COLUMNS, ['database_name', 'VARCHAR'], ['schema_name', 'VARCHAR'], ['view_name', 'VARCHAR'],
+  ['table_name', 'VARCHAR'], ['name', 'VARCHAR'], ['format_string', 'VARCHAR'], ['hidden', 'BOOLEAN'],
+  ['comment', 'VARCHAR'], ['ai_context', 'VARCHAR'], ['sql_reference', 'VARCHAR']];
 
 // A measure's type: describe()'s, the compiler's for the measure alone.
 const measureType = (v, m) => m.type;
@@ -207,14 +211,34 @@ function metrics(v) {
     [v.db, v.schema, v.name, m.table, m.name, duckType(measureType(v, m)), m.expression, m.formatString, m.hidden, m.description, jsonOf(m.aiContext)]);
 }
 
-function describe(v, tsql) {
+function describe(v, tsql, viewRef = null) {
   const list = [];
   const d = v.compiler.describe();
-  for (const t of d.tables) {
-    for (const c of t.columns) list.push([`${t.name}.${c.name}`, duckType(c.type), c.nullable ? 'YES' : 'NO', c.unique ? 'PRI' : null, null, 'column']);
+  const counts = new Map();
+  if (viewRef != null) {
+    list.push([v.name, null, null, null, null, 'view', v.db, v.schema, v.name, null, v.name, null, null,
+      d.description, jsonOf(d.aiContext), viewRef]);
+    // Hidden columns still participate in name resolution.
+    for (const t of d.tables) for (const c of t.columns) counts.set(lc(c.name), (counts.get(lc(c.name)) ?? 0) + 1);
   }
-  for (const m of d.measures) list.push([m.name, duckType(measureType(v, m)), 'YES', null, null, 'measure']);
-  return rows(DESCRIBE_COLUMNS, list, tsql);
+  for (const t of d.tables) {
+    for (const c of t.columns) {
+      const row = [`${t.name}.${c.name}`, duckType(c.type), c.nullable ? 'YES' : 'NO', c.unique ? 'PRI' : null, null, 'column'];
+      if (viewRef != null) {
+        const prefix = counts.get(lc(c.name)) > 1 ? `${ident(t.name)}.` : '';
+        row.push(v.db, v.schema, v.name, t.name, c.name, c.formatString, t.hidden || c.hidden,
+          c.description, jsonOf(c.aiContext), prefix + ident(c.name));
+      }
+      list.push(row);
+    }
+  }
+  for (const m of d.measures) {
+    const row = [m.name, duckType(measureType(v, m)), 'YES', null, null, 'measure'];
+    if (viewRef != null) row.push(v.db, v.schema, v.name, m.table, m.name, m.formatString, m.hidden,
+      m.description, jsonOf(m.aiContext), `AGG(${ident(m.name)})`);
+    list.push(row);
+  }
+  return rows(viewRef == null ? DESCRIBE_COLUMNS : SEMANTIC_COLUMNS, list, tsql);
 }
 
 // Where a statement's query starts when something comes before it (EXPLAIN, DESCRIBE,
@@ -476,7 +500,9 @@ export function makeViews(createCompiler, options = {}) {
       if (r.words('SEMANTIC', 'VIEW')) {
         const parts = r.qualified();
         r.end();
-        return { sql: describe(usable(view(parts)), tsql) };
+        const v = usable(view(parts));
+        const ref = [...parts.slice(0, -1), v.name].map(ident).join('.');
+        return { sql: describe(v, tsql, ref) };
       }
       let parts;
       try {

@@ -216,11 +216,36 @@ test('a host\'s own SHOW SEMANTIC VIEWS columns, given at define and annotated a
   assert.throws(() => v.define('x', tmslToModel(bim), { columns: { data_as_of: {} } }), e => e.code === 'INPUT');
 });
 
-test('DESCRIBE | DESC SEMANTIC VIEW v, as DESCRIBE v, and an error for none (#17)', async () => {
+test('DESCRIBE | DESC SEMANTIC VIEW extends plain DESCRIBE and gives usable SQL references', async () => {
   const want = await run('DESCRIBE contoso');
-  for (const s of ['DESCRIBE SEMANTIC VIEW contoso', 'DESC SEMANTIC VIEW memory.main.contoso']) assert.deepEqual(await run(s), want, s);
-  assert.deepEqual(await run('SELECT * FROM (DESC SEMANTIC VIEW main.contoso)'), want);
+  const all = await run('DESCRIBE SEMANTIC VIEW contoso');
+  assert.deepEqual(all.filter(r => r.extra === 'view').map(r => r.sql_reference), ['"contoso"']);
+  assert.deepEqual(await run(`SELECT column_name, column_type, "null", "key", "default", extra
+    FROM (DESC SEMANTIC VIEW main.contoso) WHERE extra <> 'view'`), want);
+  const full = await run('DESC SEMANTIC VIEW memory.main.contoso');
+  const ref = name => full.find(r => r.column_name === name).sql_reference;
+  assert.equal(ref('contoso'), '"memory"."main"."contoso"');
+  assert.equal(ref('Product.ProductKey'), '"Product"."ProductKey"');
+  assert.equal(ref('Sales Amount'), 'AGG("Sales Amount")');
+  assert.deepEqual(sorted(await run(`SELECT ${ref('Product.ProductKey')}, ${ref('Orders')} AS n FROM ${ref('contoso')} GROUP BY ALL`)),
+    sorted(await run('SELECT Product.ProductKey, AGG(Orders) AS n FROM contoso GROUP BY ALL')));
   assert.throws(() => views.rewrite('DESCRIBE SEMANTIC VIEW nothing_here'), e => e.code === 'CATALOG' && /semantic view nothing_here does not exist/.test(e.message));
+});
+
+test('semantic references quote keywords and embedded quotes and resolve hidden case-insensitive collisions', async () => {
+  const v = createViews();
+  v.define('Odd "Alias"', tmslToModel({ model: { tables: [
+    { name: 'Order Lines', columns: [
+      { name: 'Key', dataType: 'int64', sourceColumn: 'k' },
+      { name: 'select', dataType: 'string', sourceColumn: 's' },
+    ], measures: [{ name: 'Count "all"', expression: "COUNTROWS('Order Lines')" }] },
+    { name: 'Other', isHidden: true, columns: [{ name: 'KEY', dataType: 'int64', sourceColumn: 'k' }] },
+  ] } }));
+  const rows = await h.sql(v.rewrite('DESCRIBE SEMANTIC VIEW "Odd ""Alias"""')[0].sql);
+  assert.deepEqual(rows.map(r => [r.sql_reference, r.hidden]), [
+    ['"Odd ""Alias"""', null], ['"Order Lines"."Key"', false], ['"select"', false], ['"Other"."KEY"', true],
+    ['AGG("Count ""all""")', false],
+  ]);
 });
 
 test('a view kept with its error when its model does not read (restore, #18)', () => {
@@ -433,6 +458,12 @@ test('SHOW SEMANTIC DIMENSIONS and METRICS expose comment, hidden, and format_st
     },
   };
   v.define('meta', tmslToModel(metaBim));
+  assert.deepEqual(await query(`SELECT name, format_string, hidden FROM (DESC SEMANTIC VIEW meta)
+    WHERE name IN ('Amount', 'Code', 'Internal') ORDER BY name`), [
+    { name: 'Amount', format_string: '$#,0.00', hidden: false },
+    { name: 'Code', format_string: null, hidden: true },
+    { name: 'Internal', format_string: '#,0', hidden: true },
+  ]);
   assert.deepEqual(
     await query('SELECT table_name, name, format_string, hidden, "comment" FROM (SHOW SEMANTIC DIMENSIONS IN meta) ORDER BY table_name, name'),
     [
@@ -600,8 +631,15 @@ ai_context:
     { name: 'double_dispatched', comment: 'Twice parcels dispatched', col_type: 'VARCHAR', jtype: 'VARCHAR', ai: 'Use for stress scenarios.' },
   ]);
 
-  // Consumer acceptance check: describe once via one composed SQL query using a quoted SQL alias different from document name,
-  // then run multiple queries against live data, then replace the view with changed context.
+  // A single description supplies the same context as all three SHOWs, under the registered alias.
+  const [view, ...members] = await query('DESCRIBE SEMANTIC VIEW "Parcel Alias"');
+  assert.equal(view.extra, 'view');
+  assert.equal(view.view_name, 'Parcel Alias');
+  assert.equal(view.comment, 'Parcel dispatches');
+  assert.deepEqual(JSON.parse(view.ai_context), wantModelAi);
+  assert.deepEqual(members.map(r => [r.name, r.comment, r.ai_context]).sort(),
+    [...dims, ...mets].map(r => [r.name, r.comment, r.ai_context]).sort());
+  const ref = name => members.find(r => r.name === name).sql_reference;
   const composed = await query(`
     SELECT v.view_name, v."comment" AS model_comment, v.ai_context AS model_ai,
            m.kind, m.table_name, m.name, m.data_type, m."comment" AS member_comment, m.ai_context AS member_ai
@@ -629,7 +667,8 @@ ai_context:
   await h.con.run(`CREATE TEMP TABLE parcels(zone VARCHAR, qty INTEGER); INSERT INTO parcels VALUES ('W', 3);`);
   try {
     assert.deepEqual(await query('SELECT AGG(dispatched) AS d FROM "Parcel Alias"'), [{ d: 3 }]);
-    assert.deepEqual(await query('SELECT zone, AGG(dispatched) AS d, AGG(double_dispatched) AS d2 FROM "Parcel Alias" GROUP BY ALL'), [{ zone: 'W', d: 3, d2: 6 }]);
+    assert.deepEqual(await query(`SELECT ${ref('zone')}, ${ref('dispatched')} AS d, ${ref('double_dispatched')} AS d2
+      FROM ${view.sql_reference} GROUP BY ALL`), [{ zone: 'W', d: 3, d2: 6 }]);
   } finally {
     await h.con.run('DROP TABLE parcels');
   }
@@ -647,6 +686,9 @@ ai_context:
   assert.deepEqual(JSON.parse(replacedView.ai_context), { instructions: 'Updated rule.', examples: ['SELECT AGG(dispatched) FROM "Parcel Alias";'] });
   const [replacedZone] = await query(`SELECT ai_context FROM (SHOW SEMANTIC DIMENSIONS IN "Parcel Alias") WHERE name = 'zone'`);
   assert.deepEqual(JSON.parse(replacedZone.ai_context), { synonyms: ['area'] });
+  const [updated, updatedZone] = await query('DESC SEMANTIC VIEW "Parcel Alias"');
+  assert.equal(updated.ai_context, replacedView.ai_context);
+  assert.equal(updatedZone.ai_context, replacedZone.ai_context);
 
   // SQL JSON operators work directly on the ai_context column.
   const [extracted] = await query(`
@@ -681,8 +723,11 @@ ai_context:
   assert.equal(byView.broken.comment, null);
   assert.equal(byView.broken.ai_context, null);
 
-  // DESCRIBE SEMANTIC VIEW contract is unchanged.
-  const descRows = await query('DESCRIBE SEMANTIC VIEW demo');
+  for (const name of ['str_ctx', 'empty_str', 'empty_obj', 'absent']) {
+    const [model] = await query(`DESCRIBE SEMANTIC VIEW ${name}`);
+    assert.equal(model.ai_context, byView[name].ai_context);
+  }
+  const descRows = await query('DESCRIBE demo');
   assert.deepEqual(Object.keys(descRows[0]), ['column_name', 'column_type', 'null', 'key', 'default', 'extra']);
   assert.deepEqual(descRows.map(r => [r.column_name, r.extra]), [['parcels.zone', 'column'], ['parcels.qty', 'column'], ['dispatched', 'measure'], ['double_dispatched', 'measure']]);
 

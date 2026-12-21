@@ -875,11 +875,18 @@ DROP SEMANTIC VIEW [IF EXISTS] sales;
 SHOW SEMANTIC VIEWS;
 SHOW SEMANTIC DIMENSIONS IN sales [FOR METRIC m];   -- FOR METRIC: the columns that filter m
 SHOW SEMANTIC METRICS IN sales;
-DESCRIBE sales;
-DESCRIBE | DESC SEMANTIC VIEW sales;                -- the same, an error when there is no such view
+DESCRIBE sales;                                    -- DuckDB's six columns
+DESCRIBE | DESC SEMANTIC VIEW sales;               -- view and members, an error when there is no such view
 REFRESH SEMANTIC VIEW sales;                       -- for the host: it reads the data again
 SELECT * FROM (SHOW SEMANTIC METRICS IN sales) WHERE ...;   -- each one reads as a subquery
 ```
+
+`DESCRIBE SEMANTIC VIEW` adds one row for the registered view (`extra = 'view'`) before the
+ordinary `column` and `measure` rows. After the six `DESCRIBE` columns it returns `database_name`,
+`schema_name`, `view_name`, `table_name`, `name`, `format_string`, `hidden`, `comment`, `ai_context`
+(JSON text as in `SHOW`) and `sql_reference`. The latter is ready to use in `FROM` for a view,
+or `SELECT` for a member: identifiers are quoted, ambiguous columns qualified, measures wrapped
+in `AGG`. The view reference keeps the qualification used in the command.
 
 - `define(name, model, { path, db, schema, mode, tablesFrom, columns, error, ...options })`: a view
   of a model (the readers in `formats/` make one), compiled with `createCompiler(model, options)`.

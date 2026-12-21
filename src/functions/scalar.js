@@ -165,11 +165,16 @@ function round(name) {
   };
 }
 
-function convert(c, args, env) {
+function convert(c, args, env, ast) {
   const x = s(c, args[0], env);
   const to = args[1]?.k === 'name' ? args[1].name.toUpperCase() : null;
   const map = { INTEGER: 'int', INT64: 'int', DOUBLE: 'double', DECIMAL: 'decimal', CURRENCY: 'decimal', STRING: 'string',
     BOOLEAN: 'bool', DATETIME: 'datetime' };
+  if (ast.fn === 'SQL.TRY_CAST') {
+    const type = to === 'DATE' ? 'date' : map[to];
+    if (!type || args.length !== 2) throw semantic('SQL.TRY_CAST(value, type)');
+    return ir.fn('try_cast', [x, ir.lit(type, 'string')], type, { strict: true });
+  }
   if (!map[to]) throw semantic('CONVERT(value, INTEGER | DOUBLE | CURRENCY | STRING | BOOLEAN | DATETIME)');
   // Text as a number is read as VALUE reads it: "abc" is DAX's error (IFERROR takes it).
   const v = x.t === 'string' && ir.isNum(map[to]) ? ir.fn('value', [x], 'double', { strict: true }) : x;
@@ -531,7 +536,7 @@ export const scalar = {
   CONCATENATE: concatenate, COMBINEVALUES: combineValues, LEFT: plain('left', 'string', { counts: [1] }), RIGHT: plain('right', 'string', { counts: [1] }),
   MID: plain('mid', 'string', { arity: 3, counts: [1, 2] }), LEN: plain('len', 'int'), UPPER: plain('upper', 'string'), LOWER: plain('lower', 'string'),
   // TRIM from SQL (`ends`): the ends only, as SQL's.
-  TRIM: (c, args, env, ast) => plain(ast?.ends ? 'trim_ends' : 'trim', 'string')(c, args, env), SUBSTITUTE: substitute, REPLACE: plain('replace', 'string', { arity: 4, counts: [1, 2] }),
+  TRIM: plain('trim', 'string'), SUBSTITUTE: substitute, REPLACE: plain('replace', 'string', { arity: 4, counts: [1, 2] }),
   SEARCH: search('search'), FIND: search('find'), REPT: plain('rept', 'string'),
   EXACT: plain('exact', 'bool', { strict: false, nn: true }), UNICHAR: unicharOf, UNICODE: plain('unicode', 'int'),
   CONTAINSSTRING: plain('containsstring', 'bool', { strict: false, nn: true }),
@@ -550,9 +555,10 @@ export const scalar = {
   DATEVALUE: (c, args, env) => ir.fn('start_of', [castTo('datetime')(c, args, env), ir.lit('day', 'string')], 'datetime', { strict: true }), TIMEVALUE: unsupportedFn('TIMEVALUE'),
 };
 
-// Standard Substrait string primitives for SQL / Ossie expressions that have no Power BI DAX
+// Standard Substrait primitives for SQL / Ossie expressions that have no Power BI DAX
 // built-in (kept outside SCALAR so INFO.FUNCTIONS() remains Power BI's own).
 export const sqlScalar = {
+  'SQL.TRY_CAST': convert,
   'SQL.TRIM': plain('sql_trim', 'string', { arity: 1 }),
   'SQL.LTRIM': plain('ltrim', 'string', { arity: 1 }),
   'SQL.RTRIM': plain('rtrim', 'string', { arity: 1 }),

@@ -223,7 +223,11 @@ export function readSubstrait(plan, model, options = {}) {
       const els = ex(e.ifThen.else, cs);
       return { k: 'case', w, e: els, t: w.map(c => c[1].t).find(t => t !== 'blank') ?? els.t, nn: false };
     }
-    if (e.cast) { const { t, nn } = kindOf(e.cast.type); return { k: 'pop', op: 'cast', to: t, a: [ex(e.cast.input, cs)], t, nn }; }
+    if (e.cast) {
+      const { t, nn } = kindOf(e.cast.type), a = [ex(e.cast.input, cs)];
+      if (e.cast.failureBehavior === 'FAILURE_BEHAVIOR_RETURN_NULL') return { k: 'pop', op: 'call', name: 'try_cast', a, t, nn };
+      return { k: 'pop', op: 'cast', to: t, a, t, nn };
+    }
     if (e.singularOrList) return { k: 'pop', op: 'in', a: [ex(e.singularOrList.value, cs), ...e.singularOrList.options.map(o => ex(o, cs))], t: 'bool', nn: true };
     if (e.subquery) {
       const q = e.subquery;
@@ -293,7 +297,7 @@ export function readSubstrait(plan, model, options = {}) {
   const items = top.expressions.map((e, i) => {
     const name = root.names[i];
     if (by) return { name, expr: ex(e, src.cols), by: by[options.columns?.[i]?.type] ?? null, cast: null };
-    if (e.cast) return { name, expr: ex(e.cast.input, src.cols), by: null, cast: kindOf(e.cast.type).t };
+    if (e.cast && e.cast.failureBehavior !== 'FAILURE_BEHAVIOR_RETURN_NULL') return { name, expr: ex(e.cast.input, src.cols), by: null, cast: kindOf(e.cast.type).t };
     return { name, expr: ex(e, src.cols), by: null, cast: null };
   });
   const out = P.output(src, items, order, defs);

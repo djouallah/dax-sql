@@ -107,7 +107,7 @@ function lex(src) {
 //   { k:'name', parts }  { k:'call', fn, args, distinct, star }  { k:'bin', op, l, r }
 //   { k:'not', e }  { k:'neg', e }  { k:'in', e, list, not }  { k:'between', e, lo, hi, not }
 //   { k:'isnull', e, not }  { k:'like', e, pat, not }  { k:'case', base, whens, else }
-//   { k:'cast', e, type }  { k:'marker', v } (a parameter marker, $1 or $name)
+//   { k:'cast', e, type, try }  { k:'marker', v } (a parameter marker, $1 or $name)
 // Each node has `pos`, and `src`, the text it was written as.
 
 const KEYWORDS = new Set(['SELECT', 'FROM', 'WHERE', 'GROUP', 'BY', 'HAVING', 'ORDER', 'LIMIT', 'OFFSET', 'AS', 'AND',
@@ -426,14 +426,14 @@ class Parser {
         this.need(')');
         return this.node({ k: 'call', fn: field, args: [e], distinct: false, star: false }, at);
       }
-      if (up === 'CAST' && this.isOp('(')) {
+      if ((up === 'CAST' || up === 'TRY_CAST') && this.isOp('(')) {
         this.i++;
         const e = this.expr();
         this.needKw('AS');
         const type = this.name1();
         if (this.eat('(')) { while (!this.isOp(')') && this.tok) this.i++; this.need(')'); }
         this.need(')');
-        return this.node({ k: 'cast', e, type }, at);
+        return this.node({ k: 'cast', e, type, ...(up === 'TRY_CAST' ? { try: true } : {}) }, at);
       }
       if (this.isOp('(')) {
         this.i++;
@@ -505,7 +505,8 @@ export function parseSql(src) { return new Parser(src).query(); }
 // tree as DAX (what sqlToDax returns, for a log to show), and parsing that gives the same tree.
 
 const AGGS = { SUM: 'SUM', AVG: 'AVERAGE', AVERAGE: 'AVERAGE', MIN: 'MIN', MAX: 'MAX', COUNT: 'COUNTA' };
-const FUNCS = { LENGTH: 'LEN', CHAR_LENGTH: 'LEN', SUBSTRING: 'MID', SUBSTR: 'MID', CEIL: 'CEILING' };
+const FUNCS = { LENGTH: 'LEN', CHAR_LENGTH: 'LEN', SUBSTRING: 'MID', SUBSTR: 'MID', CEIL: 'CEILING',
+  TRIM: 'SQL.TRIM', LTRIM: 'SQL.LTRIM', RTRIM: 'SQL.RTRIM' };
 const CASTS = { INT: 'INTEGER', INTEGER: 'INTEGER', BIGINT: 'INTEGER', SMALLINT: 'INTEGER', TINYINT: 'INTEGER',
   DOUBLE: 'DOUBLE', FLOAT: 'DOUBLE', REAL: 'DOUBLE', DECIMAL: 'DOUBLE', NUMERIC: 'DOUBLE',
   VARCHAR: 'STRING', TEXT: 'STRING', STRING: 'STRING', CHAR: 'STRING', BOOLEAN: 'BOOLEAN', BOOL: 'BOOLEAN',
@@ -747,13 +748,18 @@ export class SqlTranslator {
         return D.call('SWITCH', e.base ? sub(e.base) : D.call('TRUE'), ...parts);
       }
       case 'cast': {
-        const t = CASTS[e.type.toUpperCase()];
-        if (!t) throw sqlUnsupported(`CAST to ${e.type}`);
+        const type = e.type.toUpperCase(), t = CASTS[type];
+        if (!t) throw sqlUnsupported(`${e.try ? 'TRY_CAST' : 'CAST'} to ${e.type}`);
+        if (e.try) {
+          // Bind an untyped parameter as text so a bad value reaches the fallible cast.
+          const x = e.e.k === 'marker' ? { k: 'marker', v: e.e.v, type: 'STRING' } : sub(e.e);
+          return D.call('SQL.TRY_CAST', x, D.word(type === 'DATE' ? 'DATE' : t));
+        }
         // A parameter of the type: what the engine binds is cast to it.
         if (e.e.k === 'marker') return { k: 'marker', v: e.e.v, type: t };
         const x = sub(e.e);
         // CAST(x AS DATE): the day, its time dropped.
-        if (e.type.toUpperCase() === 'DATE') {
+        if (type === 'DATE') {
           return D.call('IF', D.call('ISBLANK', x), D.call('BLANK'), D.call('DATE', D.call('YEAR', x), D.call('MONTH', x), D.call('DAY', x)));
         }
         return D.call('CONVERT', x, D.word(t));
@@ -838,8 +844,6 @@ export class SqlTranslator {
         }
         // LOG(b, x): SQL's base comes first, DAX's last.
         if (e.fn === 'LOG' && e.args.length === 2) return D.call('LOG', sub(e.args[1]), sub(e.args[0]));
-        // SQL's TRIM trims the ends only (DAX's also makes each run of spaces inside one space).
-        if (e.fn === 'TRIM') return { ...D.call('TRIM', ...e.args.map(sub)), ends: true };
         return D.call(FUNCS[e.fn] ?? e.fn, ...e.args.map(sub));
       }
     }

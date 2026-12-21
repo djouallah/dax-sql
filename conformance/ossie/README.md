@@ -18,7 +18,7 @@ extensions, kept separate from `conformance/queries/` and
 - [data/items.csv](data/items.csv): deterministic 9-row fixture covering NULL propagation, empty
   strings, internal whitespace, delimiters, rounding ties, leap/boundary dates, milliseconds,
   and single-row / all-NULL groups.
-- [cases.mjs](cases.mjs): 167 cases covering field and metric expressions and Layer 2 SQL
+- [cases.mjs](cases.mjs): 169 cases covering field and metric expressions and Layer 2 SQL
   queries, with independent native DuckDB reference SQL.
 - [run.mjs](run.mjs): compiles both model files together through `formats/ossie.js` + `src/`
   (Substrait round-trip) and checks actual executed rows on DuckDB, Polars, Spark SQL (LakeSail

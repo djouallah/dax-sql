@@ -1311,9 +1311,10 @@ LIMIT 10
   `LIMIT n`. **`FETCH FIRST n ROWS WITH TIES`** is `TOPN(n, …)` on the ORDER BY's keys, which
   keeps the rows tied with the n-th.
 - Conditions: comparisons, `AND`, `OR`, `NOT`, `IN`, `BETWEEN`, `IS NULL` (`ISBLANK`), `LIKE`
-  (`'x'`, `'x%'`, `'%x'`, `'%x%'`), `CASE`, `CAST` (`AS DATE` drops the time), `DATE '…'`,
+  (`'x'`, `'x%'`, `'%x'`, `'%x%'`), `CASE`, `CAST` (`AS DATE` drops the time),
+  `TRY_CAST` (a failed conversion returns NULL without dropping the row), `DATE '…'`,
   `TIMESTAMP '…'`, `||` (below `+` and `-`, as in DuckDB), `%` (SQL's remainder, the sign of
-  the dividend), `LOG(base, x)`, `TRIM` (the ends only, as SQL's); other functions are DAX's of
+  the dividend), `LOG(base, x)`, `TRIM`, `LTRIM`, `RTRIM` (the ends only); other functions are DAX's of
   the same name. Values compare as in DAX: text by case (as the engine compares it), a blank
   equal to 0 or `""`.
 - A measure keeps its definition: nothing changes the filter context but `WHERE`. Over the

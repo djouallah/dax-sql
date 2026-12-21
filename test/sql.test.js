@@ -243,6 +243,8 @@ test('a parameter marker (?, $1, $name) is bound by the engine as the value writ
     `SELECT Product.Color, AGG("Sales Amount") AS s FROM model WHERE Product.ProductKey BETWEEN 1 AND 3 GROUP BY ALL HAVING s > 1000`);
   await same(`SELECT AGG(Orders) AS o FROM model WHERE Customer.City = CAST(? AS VARCHAR)`, ['London'],
     `SELECT AGG(Orders) AS o FROM model WHERE Customer.City = 'London'`);
+  await same(`SELECT AGG(Orders) AS o FROM model WHERE Product.ProductKey = TRY_CAST(? AS INTEGER)`, ['bad'],
+    `SELECT AGG(Orders) AS o FROM model WHERE Product.ProductKey = NULL`);
   // A blank bound is DAX's blank: = BLANK() keeps the blank (and empty) values.
   await same(`SELECT AGG(Orders) AS o FROM model WHERE Customer.City = ?`, [null], `SELECT AGG(Orders) AS o FROM model WHERE Customer.City IS NULL OR Customer.City = ''`);
   // The statement's own ? after the model's, numbered across it; the model's written twice is one.

@@ -352,6 +352,7 @@ export function toSubstrait(plan, options = {}) {
     error: (p, x) => ({ cast: { type: typeOf(x.t), input: { cast: { type: typeOf('int'), input: p[0], failureBehavior: 'FAILURE_BEHAVIOR_THROW_EXCEPTION' } }, failureBehavior: 'FAILURE_BEHAVIOR_THROW_EXCEPTION' } }),
   };
   const named = (x, S) => {
+    if (x.name === 'try_cast') return { cast: { type: typeOf(x.t), input: S(x.a[0]), failureBehavior: 'FAILURE_BEHAVIOR_RETURN_NULL' } };
     if (x.name.startsWith('dax_')) return call(['dax', x.name], x.a.map(S), x.t, x.nn);
     if (FNS[x.name]) return call(FNS[x.name], x.a.map(S), x.t, x.nn);
     const m = /^(extract|date_trunc|date_diff)_(\w+)$/.exec(x.name);

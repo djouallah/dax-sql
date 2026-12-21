@@ -253,6 +253,15 @@ export const CASES = [
        ENDSWITH(s, '3') AS suffix, ENDSWITH(s, '%3') AS pct3 FROM ossie_expr.items ORDER BY id`,
     `SELECT id, starts_with(s, 'Ab'), starts_with(s, 'A_'), starts_with(s, 'A%'),
        ends_with(s, '3'), ends_with(s, '%3') FROM items ORDER BY id`),
+  // Layer 2: distinguish the ends trimmed and keep rows whose conversion fails (apache/ossie#1139, apache/ossie#1138).
+  queryCase('trim-spaces',
+    `SELECT '[' || TRIM('  A  B ') || ']' AS both_ends, '[' || LTRIM('  A  B ') || ']' AS left_end,
+       '[' || RTRIM('  A  B ') || ']' AS right_end FROM ossie_expr.items WHERE id = 1`,
+    `SELECT '[A  B]', '[A  B ]', '[  A  B]'`),
+  queryCase('try-cast',
+    `SELECT id, TRY_CAST(CASE WHEN id = 1 THEN '42' WHEN id = 4 THEN s ELSE NULL END AS INTEGER) AS converted
+       FROM ossie_expr.items WHERE id IN (1, 4, 8) ORDER BY id`,
+    `SELECT id, CASE WHEN id = 1 THEN 42 END FROM items WHERE id IN (1, 4, 8) ORDER BY id`),
 
   // --- Layer 2 SQL query over calculated field (#47) ---
   {

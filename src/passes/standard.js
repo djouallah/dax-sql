@@ -829,7 +829,6 @@ function fn(x) {
       const bad = [...(q.k === 'lit' && q.v >= 1 ? [] : [cond('lt', [q, int(1)])]), ...(s.k === 'lit' && s.v >= 0 ? [] : [cond('lt', [s, int(0)])])];
       return bad.length ? caseOf(bad.map(b => [b, error('DAX: MID: the start is before the first character, or the length negative', 'string')]), v, 'string') : v;
     }
-    case 'trim_ends': return call('trim', [T(0)], 'string');
     // DAX's TRIM: the spaces at the ends gone, and each run of them inside one space.
     case 'trim': return call('regexp_replace', [call('trim', [T(0)], 'string'), lit(' {2,}', 'string'), lit(' ', 'string')], 'string');
     // Standard Substrait SQL string primitives (SQL.TRIM / LTRIM / RTRIM / LIKE / REGEXP_*).
@@ -970,6 +969,7 @@ function fn(x) {
       // (A number's time to 1/300 of a second first, then its parts: SECOND(59.6 / 86400) is 59,
       // HOUR(0.999999) 23 and HOUR(0.99999999) the next day's 0: Power BI's answers.)
       return call(`extract_${x.name}`, [asDatetime(p)], 'int');
+    case 'try_cast': return call('try_cast', [p], x.t);
     case 'cast': {
       const to = q?.v;
       // Text as a date: an ISO literal (YYYY-MM-DD) a cast; else parse_datetime (DAX's en-US

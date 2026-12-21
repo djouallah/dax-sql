@@ -803,6 +803,7 @@ export class PlanSql {
         if (when?.length > GUARDS) return d.nullOf(t);
         return d.err ? d.err(x, t, when) : d.fn('error', a, nodes);
       }
+      case 'try_cast': return `TRY_CAST(${x} AS ${d.type(t)})`;
       // A value of mixed kinds written as text (variant()): a number when it reads as one.
       case 'variant_number': return `TRY_CAST(${x} AS ${d.type('double')})`;
       case 'variant_text': return `CASE WHEN TRY_CAST(${x} AS ${d.type('double')}) IS NULL THEN ${x} END`;

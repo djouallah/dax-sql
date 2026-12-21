@@ -916,8 +916,9 @@ SELECT * FROM (SHOW SEMANTIC METRICS IN sales) WHERE ...;   -- each one reads as
 - The `SHOW SEMANTIC DIMENSIONS` and `METRICS` columns are `database_name, schema_name,
   view_name, table_name, name, data_type, expression, format_string, hidden, comment, ai_context`;
   `SHOW SEMANTIC VIEWS` gives `database_name, schema_name, view_name, path, tables_from, comment,
-  ai_context` (`ai_context` typed as `JSON` on DuckDB, `NVARCHAR(MAX)` on T-SQL, `VARCHAR`
-  otherwise; `NULL` when absent), then the host's `viewColumns`;
+  ai_context` (`ai_context` as JSON-encoded `VARCHAR`, `NULL` when absent, usable directly with
+  DuckDB's JSON operators without requiring the `json` extension to inspect views), then the
+  host's `viewColumns`;
   `DESCRIBE` gives DuckDB's `column_name, column_type, null, key, default, extra`, with `extra`
   `column` or `measure`.
 - Errors are `DaxError`: `SYNTAX` for a statement that does not read, `CATALOG` for a view that

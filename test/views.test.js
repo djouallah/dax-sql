@@ -557,9 +557,9 @@ ai_context:
   `);
   const byView = Object.fromEntries(shown.map(r => [r.view_name, r]));
 
-  // Object-valued ai_context: JSON column preserving multiline instructions, ordered examples, synonyms, custom keys.
+  // Object-valued ai_context: JSON-encoded VARCHAR preserving multiline instructions, ordered examples, synonyms, custom keys.
   assert.equal(byView.demo.comment, 'Parcel dispatches');
-  assert.equal(byView.demo.col_type, 'JSON');
+  assert.equal(byView.demo.col_type, 'VARCHAR');
   assert.equal(byView.demo.jtype, 'OBJECT');
   assert.equal(byView.demo.data_as_of, 'current data');
   const wantModelAi = {
@@ -580,8 +580,8 @@ ai_context:
     ORDER BY name
   `);
   assert.deepEqual(dims.map(r => ({ name: r.name, comment: r.comment, col_type: r.col_type, ai: r.ai_context ? JSON.parse(r.ai_context) : null })), [
-    { name: 'qty', comment: null, col_type: 'JSON', ai: null },
-    { name: 'zone', comment: 'Delivery zone', col_type: 'JSON', ai: { synonyms: ['region', 'delivery zone'], instructions: 'Keep uppercase zone codes.' } },
+    { name: 'qty', comment: null, col_type: 'VARCHAR', ai: null },
+    { name: 'zone', comment: 'Delivery zone', col_type: 'VARCHAR', ai: { synonyms: ['region', 'delivery zone'], instructions: 'Keep uppercase zone codes.' } },
   ]);
   const dimsFor = await query(`
     SELECT name, ai_context FROM (SHOW SEMANTIC DIMENSIONS IN demo FOR METRIC dispatched) ORDER BY name
@@ -596,8 +596,8 @@ ai_context:
     ORDER BY name
   `);
   assert.deepEqual(mets.map(r => ({ name: r.name, comment: r.comment, col_type: r.col_type, jtype: r.jtype, ai: r.ai_context ? JSON.parse(r.ai_context) : null })), [
-    { name: 'dispatched', comment: 'Parcels dispatched', col_type: 'JSON', jtype: 'OBJECT', ai: { synonyms: ['parcel volume', 'shipments'], instructions: 'Primary volume KPI.' } },
-    { name: 'double_dispatched', comment: 'Twice parcels dispatched', col_type: 'JSON', jtype: 'VARCHAR', ai: 'Use for stress scenarios.' },
+    { name: 'dispatched', comment: 'Parcels dispatched', col_type: 'VARCHAR', jtype: 'OBJECT', ai: { synonyms: ['parcel volume', 'shipments'], instructions: 'Primary volume KPI.' } },
+    { name: 'double_dispatched', comment: 'Twice parcels dispatched', col_type: 'VARCHAR', jtype: 'VARCHAR', ai: 'Use for stress scenarios.' },
   ]);
 
   // Consumer acceptance check: describe once via one composed SQL query using a quoted SQL alias different from document name,
@@ -686,24 +686,18 @@ ai_context:
   assert.deepEqual(Object.keys(descRows[0]), ['column_name', 'column_type', 'null', 'key', 'default', 'extra']);
   assert.deepEqual(descRows.map(r => [r.column_name, r.extra]), [['parcels.zone', 'column'], ['parcels.qty', 'column'], ['dispatched', 'measure'], ['double_dispatched', 'measure']]);
 
-  // T-SQL uses NVARCHAR(MAX) for ai_context across VIEWS, DIMENSIONS, and METRICS; other dialects fall back to VARCHAR.
+  // DuckDB SQL emits plain VARCHAR (no dependency on the json extension); T-SQL uses N'...' / VARCHAR(8000).
+  assert.doesNotMatch(v.rewrite('SHOW SEMANTIC VIEWS')[0].sql, /\bAS JSON\b|::JSON\b/);
+  assert.doesNotMatch(v.rewrite('SHOW SEMANTIC DIMENSIONS IN demo')[0].sql, /\bAS JSON\b|::JSON\b/);
   const tv = createViews({ dialect: 'tsql' });
   tv.define('demo', tmslToModel(demoBim));
   tv.define('absent', ossieToModel(absentDoc));
   const tSql = tv.rewrite('SHOW SEMANTIC VIEWS')[0].sql;
-  assert.match(tSql, /N'Parcel dispatches', CAST\(N'\{.*"instructions":.*Preserve ''quotes''.* AS NVARCHAR\(MAX\)\)/);
-  assert.match(tSql, /CAST\(NULL AS VARCHAR\(8000\)\), CAST\(NULL AS NVARCHAR\(MAX\)\)/);
-  assert.match(tv.rewrite('SHOW SEMANTIC DIMENSIONS IN demo')[0].sql, /N'Delivery zone', CAST\(N'\{.*"synonyms":\["region","delivery zone"\].* AS NVARCHAR\(MAX\)\)/);
-  assert.match(tv.rewrite('SHOW SEMANTIC METRICS IN demo')[0].sql, /N'Twice parcels dispatched', CAST\(N'"Use for stress scenarios\."' AS NVARCHAR\(MAX\)\)/);
-  assert.match(createViews({ dialect: 'tsql' }).rewrite('SHOW SEMANTIC VIEWS')[0].sql, /CAST\(NULL AS NVARCHAR\(MAX\)\)/);
-
-  const pv = createViews({ dialect: 'polars' });
-  pv.define('demo', tmslToModel(demoBim));
-  pv.define('absent', ossieToModel(absentDoc));
-  const pSql = pv.rewrite('SHOW SEMANTIC VIEWS')[0].sql;
-  assert.doesNotMatch(pSql, /\bAS JSON\b|::JSON\b/);
-  assert.match(pSql, /NULL::VARCHAR\)/);
-  assert.doesNotMatch(pv.rewrite('SHOW SEMANTIC DIMENSIONS IN demo')[0].sql, /\bAS JSON\b|::JSON\b/);
+  assert.match(tSql, /N'Parcel dispatches', N'\{.*"instructions":.*Preserve ''quotes''/);
+  assert.match(tSql, /CAST\(NULL AS VARCHAR\(8000\)\), CAST\(NULL AS VARCHAR\(8000\)\)/);
+  assert.match(tv.rewrite('SHOW SEMANTIC DIMENSIONS IN demo')[0].sql, /N'Delivery zone', N'\{.*"synonyms":\["region","delivery zone"\]/);
+  assert.match(tv.rewrite('SHOW SEMANTIC METRICS IN demo')[0].sql, /N'Twice parcels dispatched', N'"Use for stress scenarios\."'/);
+  assert.match(createViews({ dialect: 'tsql' }).rewrite('SHOW SEMANTIC VIEWS')[0].sql, /CAST\(NULL AS VARCHAR\(8000\)\)\)/);
 });
 
 

@@ -169,14 +169,10 @@ const duckType = t => DUCK_TYPES[t] ?? 'VARCHAR';
 
 // Rows as a SELECT over VALUES; with none, the columns typed and no row. In T-SQL (`tsql`), which
 // has no ::, no BOOLEAN and no FALSE, and drops a literal's trailing spaces unless it is N'...'.
-function rows(columns, list, dialect = 'duckdb') {
-  const tsql = dialect === 'tsql';
-  const duckdb = dialect === 'duckdb';
+function rows(columns, list, tsql = false) {
   const names = columns.map(([n]) => ident(n)).join(', ');
-  const type = t => (tsql
-    ? (t === 'BOOLEAN' ? 'BIT' : t === 'VARCHAR' ? 'VARCHAR(8000)' : t === 'JSON' ? 'NVARCHAR(MAX)' : t)
-    : (!duckdb && t === 'JSON' ? 'VARCHAR' : t));
-  const blank = t => (tsql ? `CAST(NULL AS ${type(t)})` : `NULL::${type(t)}`);
+  const type = t => (!tsql ? t : t === 'BOOLEAN' ? 'BIT' : t === 'VARCHAR' ? 'VARCHAR(8000)' : t);
+  const blank = t => (tsql ? `CAST(NULL AS ${type(t)})` : `NULL::${t}`);
   if (!list.length) {
     const nulls = columns.map(([, t]) => blank(t)).join(', ');
     return `SELECT * FROM (VALUES (${nulls})) t(${names}) WHERE ${tsql ? '1 = 0' : 'false'}`;
@@ -184,21 +180,16 @@ function rows(columns, list, dialect = 'duckdb') {
   const bool = x => (tsql ? `CAST(${x ? 1 : 0} AS BIT)` : x ? 'true' : 'false');
   // (A host's column of another type, viewColumns': its value cast from text.)
   const text = x => (tsql ? `N${str(x)}` : str(x));
-  const cell = (x, t) => {
-    if (x == null) return blank(t);
-    if (t === 'BOOLEAN') return bool(x);
-    if (t === 'VARCHAR' || (!duckdb && !tsql && t === 'JSON')) return text(x);
-    return `CAST(${text(String(x))} AS ${type(t)})`;
-  };
+  const cell = (x, t) => (x == null ? blank(t) : t === 'BOOLEAN' ? bool(x) : t === 'VARCHAR' ? text(x) : `CAST(${text(String(x))} AS ${type(t)})`);
   const values = list.map(r => `(${r.map((x, i) => cell(x, columns[i][1])).join(', ')})`).join(',\n  ');
   return `SELECT * FROM (VALUES\n  ${values}) t(${names})`;
 }
 
 const ITEM_COLUMNS = [['database_name', 'VARCHAR'], ['schema_name', 'VARCHAR'], ['view_name', 'VARCHAR'], ['table_name', 'VARCHAR'],
   ['name', 'VARCHAR'], ['data_type', 'VARCHAR'], ['expression', 'VARCHAR'], ['format_string', 'VARCHAR'], ['hidden', 'BOOLEAN'],
-  ['comment', 'VARCHAR'], ['ai_context', 'JSON']];
+  ['comment', 'VARCHAR'], ['ai_context', 'VARCHAR']];
 const VIEW_COLUMNS = [['database_name', 'VARCHAR'], ['schema_name', 'VARCHAR'], ['view_name', 'VARCHAR'], ['path', 'VARCHAR'],
-  ['tables_from', 'VARCHAR'], ['comment', 'VARCHAR'], ['ai_context', 'JSON']];
+  ['tables_from', 'VARCHAR'], ['comment', 'VARCHAR'], ['ai_context', 'VARCHAR']];
 const DESCRIBE_COLUMNS = [['column_name', 'VARCHAR'], ['column_type', 'VARCHAR'], ['null', 'VARCHAR'], ['key', 'VARCHAR'],
   ['default', 'VARCHAR'], ['extra', 'VARCHAR']];
 
@@ -216,14 +207,14 @@ function metrics(v) {
     [v.db, v.schema, v.name, m.table, m.name, duckType(measureType(v, m)), m.expression, m.formatString, m.hidden, m.description, jsonOf(m.aiContext)]);
 }
 
-function describe(v, dialect) {
+function describe(v, tsql) {
   const list = [];
   const d = v.compiler.describe();
   for (const t of d.tables) {
     for (const c of t.columns) list.push([`${t.name}.${c.name}`, duckType(c.type), c.nullable ? 'YES' : 'NO', c.unique ? 'PRI' : null, null, 'column']);
   }
   for (const m of d.measures) list.push([m.name, duckType(measureType(v, m)), 'YES', null, null, 'measure']);
-  return rows(DESCRIBE_COLUMNS, list, dialect);
+  return rows(DESCRIBE_COLUMNS, list, tsql);
 }
 
 // Where a statement's query starts when something comes before it (EXPLAIN, DESCRIBE,
@@ -255,7 +246,7 @@ const part = s => (/^[A-Za-z_][A-Za-z0-9_]*$/.test(s) ? s : ident(s));
 // (they change after it is defined), NULL where none is.
 export function makeViews(createCompiler, options = {}) {
   const { fullNames = false, dialect = 'duckdb', viewColumns = [], db: home = null } = checkOptions('createViews', options, VIEWS);
-  const dialectName = typeof dialect === 'string' ? dialect : dialect?.name ?? 'duckdb';
+  const tsql = (typeof dialect === 'string' ? dialect : dialect?.name) === 'tsql';
   const own = new Set(viewColumns.map(([n]) => lc(n)));
   const showColumns = [...VIEW_COLUMNS, ...viewColumns.map(([n, t]) => [n, String(t).toUpperCase()])];
   // A view's values of the host's columns, checked: only those columns, each a text, number or
@@ -452,7 +443,7 @@ export function makeViews(createCompiler, options = {}) {
           const m = v.compiler?.model;
           return [v.db, v.schema, v.name, v.path, v.tablesFrom, m?.description ?? null, jsonOf(m?.aiContext), ...viewColumns.map(([n]) => v.columns?.[lc(n)] ?? null)];
         });
-        return { sql: rows(showColumns, list, dialectName) };
+        return { sql: rows(showColumns, list, tsql) };
       }
       const dims = r.word('DIMENSIONS');
       if (!dims) r.expect('METRICS');
@@ -460,16 +451,16 @@ export function makeViews(createCompiler, options = {}) {
       const v = usable(view(r.qualified()));
       if (!dims) {
         r.end();
-        return { sql: rows(ITEM_COLUMNS, metrics(v), dialectName) };
+        return { sql: rows(ITEM_COLUMNS, metrics(v), tsql) };
       }
       if (r.words('FOR', 'METRIC')) {
         const name = r.name();
         r.end();
         if (!v.compiler.describe().measures.some(m => lc(m.name) === lc(name))) throw fail(`semantic view ${v.name} has no metric ${name}`, 'CATALOG');
-        return { sql: rows(ITEM_COLUMNS, dimensions(v, v.compiler.dimensionsOf(name)), dialectName) };
+        return { sql: rows(ITEM_COLUMNS, dimensions(v, v.compiler.dimensionsOf(name)), tsql) };
       }
       r.end();
-      return { sql: rows(ITEM_COLUMNS, dimensions(v), dialectName) };
+      return { sql: rows(ITEM_COLUMNS, dimensions(v), tsql) };
     }
     // REFRESH SEMANTIC VIEW v: for the host, which reads the data again and defines the view anew.
     if (r.word('REFRESH')) {
@@ -485,7 +476,7 @@ export function makeViews(createCompiler, options = {}) {
       if (r.words('SEMANTIC', 'VIEW')) {
         const parts = r.qualified();
         r.end();
-        return { sql: describe(usable(view(parts)), dialectName) };
+        return { sql: describe(usable(view(parts)), tsql) };
       }
       let parts;
       try {
@@ -496,7 +487,7 @@ export function makeViews(createCompiler, options = {}) {
       }
       const v = named(parts);
       if (!v) return null;
-      return { sql: describe(usable(v), dialectName) };
+      return { sql: describe(usable(v), tsql) };
     }
     return null;
   }

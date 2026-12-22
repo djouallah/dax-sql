@@ -62,6 +62,9 @@ export class Dialect {
   // `a`: the arguments' SQL; `nodes`: their plan scalars; `t`: the result's type; `scalar(v)`:
   // a plan scalar's SQL.
   standard() {}
+  // Whether a SQL query of a model with no DAX compares text as the engine does (index.js sqlText),
+  // not as Power BI: = and grouping by its collation, before and after by its order.
+  engineText = false;
 
   // a / b as a number with a fraction.
   div(a, b) { return `(CAST(${a} AS DOUBLE PRECISION) / ${b})`; }

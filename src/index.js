@@ -99,8 +99,8 @@ function planSize(root) {
   for (const d of root.defs ?? []) R(d.rel);
   return n;
 }
-const makeCorrelated = (sharePass, rollupPass = rollup) => pipe([['ownRows', ownRows], ['fuseApplies', fuseApplies], ['standard', standard], ['unnestWindows', unnestWindows], ['closed', closed], ['semijoins', semijoins], ['outer', outer], ['prune', prune], ['joins', joins], ['rollup', rollupPass], ['outer', outer], ['share', sharePass], ['inline', inline], ['renames', renames], ['share', sharePass], ['inline', inline], ['renames', renames], ['prune', prune], ['exact', exact]]);
-const makeUnnested = (sharePass, rollupPass = rollup) => pipe([['ownRows', ownRows], ['fuseApplies', fuseApplies], ['standard', standard], ['unnest', unnest], ['joins', joins], ['fuse', fuse], ['outer', outer], ['prune', prune], ['joins', joins], ['rollup', rollupPass], ['outer', outer], ['share', sharePass], ['inline', inline], ['renames', renames], ['share', sharePass], ['inline', inline], ['renames', renames], ['prune', prune], ['exact', exact]]);
+const makeCorrelated = (sharePass, rollupPass = rollup, standardPass = standard) => pipe([['ownRows', ownRows], ['fuseApplies', fuseApplies], ['standard', standardPass], ['unnestWindows', unnestWindows], ['closed', closed], ['semijoins', semijoins], ['outer', outer], ['prune', prune], ['joins', joins], ['rollup', rollupPass], ['outer', outer], ['share', sharePass], ['inline', inline], ['renames', renames], ['share', sharePass], ['inline', inline], ['renames', renames], ['prune', prune], ['exact', exact]]);
+const makeUnnested = (sharePass, rollupPass = rollup, standardPass = standard) => pipe([['ownRows', ownRows], ['fuseApplies', fuseApplies], ['standard', standardPass], ['unnest', unnest], ['joins', joins], ['fuse', fuse], ['outer', outer], ['prune', prune], ['joins', joins], ['rollup', rollupPass], ['outer', outer], ['share', sharePass], ['inline', inline], ['renames', renames], ['share', sharePass], ['inline', inline], ['renames', renames], ['prune', prune], ['exact', exact]]);
 const correlated = makeCorrelated(share);
 // The correlated plan unnested (passes/unnest.js), for an engine that does not unnest: no apply,
 // no correlated EXISTS; the σ over × it leaves joins, the measures over the same rows one grouping.
@@ -108,7 +108,7 @@ const unnested = makeUnnested(share);
 // The plan read back from Substrait, checked as any pass's (DAXSQL_CHECK).
 const readBack = checked('the Substrait read back', x => x, { final: true });
 import { explain as drawPlan } from './explain.js';
-import { optimize } from './passes/index.js';
+import { optimize, PASSES } from './passes/index.js';
 import { checkOptions, input as inputError, COMPILER, PLAN, SUBSTRAIT, FACTS_CHECK, ORPHAN_CHECK, COMPILE } from './options.js';
 
 export { DaxError } from './errors.js';
@@ -241,6 +241,15 @@ export function createCompiler(input, options = {}) {
   const corrPipe = makeCorrelated(sharePass, rollupPass);
   const unnestPipe = makeUnnested(sharePass, rollupPass);
   const pipeline = dialect.name === 'duckdb' ? corrPipe : unnestPipe;
+  // A SQL query of a model with no DAX in it (sqlOnly: an Apache Ossie document of SQL alone)
+  // compares text as the engine does: by its collation, binary on DuckDB unless default_collation
+  // says otherwise. Any DAX, in the model or the query, and text is Power BI's throughout.
+  const sqlText = model.sqlOnly && dialect.engineText;
+  const sqlStandard = root => standard(root, { sqlText: true });
+  const sqlCorrPipe = sqlText ? makeCorrelated(sharePass, rollupPass, sqlStandard) : corrPipe;
+  const sqlUnnestPipe = sqlText ? makeUnnested(sharePass, rollupPass, sqlStandard) : unnestPipe;
+  const sqlOptimize = sqlText ? pipe(PASSES.map(p => [p.name, p === standard ? sqlStandard : p])) : optimize;
+  const sqlPipeline = dialect.name === 'duckdb' ? sqlCorrPipe : sqlUnnestPipe;
   // The text columns the caller says hold trailing spaces, read trimmed (passes/trim.js).
   let padded = paddedOf(options);
   const baseOrphans = options.orphans, baseTrailing = options.trailingSpaces;
@@ -268,7 +277,7 @@ export function createCompiler(input, options = {}) {
   const planned = opts => statements => statements.map(s => {
     const o = { ...opts, calcColumn, calcTable, security, duckdbSemantics: dialect.name === 'duckdb', variantType: !!dialect.variantType, daxDates: true, financialFns: dialect.financialFns ?? false, daxFns: dialect.daxFns };
     const lw = new Lowerer(model, o), p = lw.query(s);
-    const passed = pipeline(p.plan);
+    const passed = (opts.sqlText ? sqlPipeline : pipeline)(p.plan);
     const size = planSize(passed);
     const trimmed = trimScans(passed, padded);
     let probed = null;
@@ -320,13 +329,13 @@ export function createCompiler(input, options = {}) {
   }
   // A SELECT over the model: the DAX query's tree it builds, compiled as DAX's is (no DAX text
   // between them), with its LIMIT and OFFSET.
-  const sqlTranslator = new SqlTranslator(model);
-  const statementTranslator = new SqlTranslator(model, { integerGrouping: true });
+  const sqlTranslator = new SqlTranslator(model, { sqlText });
+  const statementTranslator = new SqlTranslator(model, { integerGrouping: true, sqlText });
   function translateSql(text, extra = null, translator = sqlTranslator) {
     const t = translator.translate(text);
     const limit = t.limit != null || t.offset != null ? { n: t.limit, offset: t.offset } : null;
     const key = translator === statementTranslator ? `STATEMENT ${text}` : `SQL ${text}`;
-    const [out] = compileAll(t.query, key, limit ? { ...(extra ?? {}), limit } : extra);
+    const [out] = compileAll(t.query, key, limit || sqlText ? { ...(extra ?? {}), ...(limit ? { limit } : {}), ...(sqlText ? { sqlText } : {}) } : extra);
     return { ...t, out };
   }
   const compileSql = (text, extra = null) => translateSql(text, extra).out;
@@ -392,10 +401,11 @@ export function createCompiler(input, options = {}) {
     const t = sqlTranslator.translate(text);
     const [p] = lower(t.query);
     if (t.limit != null || t.offset != null) p.plan.limit = { n: t.limit, offset: t.offset };
-    return [p];
+    return [sqlText ? { ...p, sqlText } : p];
   }
   // The plan a call asks for: { unnest }, { correlated }, { optimize: false } (as lowered), or optimized.
-  const pick = (plan, o) => (o.unnest ? unnestPipe(plan) : o.correlated ? corrPipe(plan) : o.optimize === false ? plan : optimize(plan));
+  const pick = ({ plan, sqlText }, o) => (o.unnest ? (sqlText ? sqlUnnestPipe : unnestPipe)(plan) : o.correlated ? (sqlText ? sqlCorrPipe : corrPipe)(plan)
+    : o.optimize === false ? plan : (sqlText ? sqlOptimize : optimize)(plan));
   // A measure's type alone: the type of its query's one column, as lowered (no SQL written).
   const measureTypes = new Map();
   const measureType = m => {
@@ -506,8 +516,8 @@ export function createCompiler(input, options = {}) {
   };
   // A statement's plan -> { sql, columns }: written as Substrait and read back when DAXSQL_CHECK is set.
   const sqlOf = (p, o) => {
-    const plan = finalize(trimScans(pick(p.plan, o), padded), p.columns, options.castOutput);
-    return { sql: new PlanSql(model, dialect, options).query({ ...p, plan }), columns: p.columns };
+    const plan = finalize(trimScans(pick(p, o), padded), p.columns, options.castOutput);
+    return { sql: new PlanSql(model, dialect, p.sqlText ? { ...options, sqlText } : options).query({ ...p, plan }), columns: p.columns };
   };
   const onePlan = text => {
     const out = plans(text);
@@ -519,9 +529,9 @@ export function createCompiler(input, options = {}) {
     dialect,
     // One EVALUATE, or a SELECT over the model -> its query plan (plan.js, made by lower.js and
     // the passes/). { optimize: false }: before the passes (the reference CI checks them with).
-    plan: (text, o = {}) => pick(onePlan(text).plan, checkOptions('plan', o, PLAN)),
+    plan: (text, o = {}) => pick(onePlan(text), checkOptions('plan', o, PLAN)),
     // The query plan drawn as a tree, one per EVALUATE.
-    explain: (text, o = {}) => { o = checkOptions('explain', o, PLAN); return plans(text).map(p => drawPlan(pick(p.plan, o))).join('\n\n'); },
+    explain: (text, o = {}) => { o = checkOptions('explain', o, PLAN); return plans(text).map(p => drawPlan(pick(p, o))).join('\n\n'); },
     // The query plan's SQL: { sql, columns }, as compile gives.
     // correlated: the plan before decorrelation, its scalars standard (its applies LATERAL or
     // scalar subqueries, its EXISTS EXISTS: for an engine that unnests them, as DuckDB does).
@@ -546,7 +556,7 @@ export function createCompiler(input, options = {}) {
       const p = onePlan(text);
       // unnest, correlated, or optimized: the plan planSql writes its SQL from.
       if (o.optimize === false) throw new DaxError('substrait: the plan as lowered (DAX functions in it) has no Substrait', { code: 'ERROR' });
-      const result = toSubstrait(trimScans(pick(p.plan, o), padded), o);
+      const result = toSubstrait(trimScans(pick(p, o), padded), o);
       if (result.dax.length && !o.duckdbExtensions) throw new DaxError(`substrait: this plan requires DuckDB extensions: ${result.dax.join(', ')}`, { code: 'ERROR' });
       return { ...result, columns: p.columns };
     },
@@ -765,7 +775,7 @@ const cloneAi = v => (v != null ? JSON.parse(JSON.stringify(v)) : null);
 
 // A table as describe() lists it.
 const describeTable = t => ({ name: t.name, hidden: !!t.hidden, description: t.description ?? null, aiContext: cloneAi(t.aiContext), autoDate: !!t.autoDate,
-  columns: t.columns.map(c => ({ name: c.name, type: c.type, calculated: !!c.expr, expression: c.expr ?? null, nullable: !!c.nullable, unique: !!c.unique,
+  columns: t.columns.filter(c => !c.internal).map(c => ({ name: c.name, type: c.type, calculated: !!c.expr, expression: c.expr ?? null, nullable: !!c.nullable, unique: !!c.unique,
     hidden: !!c.hidden, description: c.description ?? null, aiContext: cloneAi(c.aiContext), formatString: c.formatString ?? null, displayFolder: c.displayFolder ?? null })) });
 
 // The field parameters of the model: calculated tables like

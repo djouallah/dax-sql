@@ -15,6 +15,7 @@
 // The model object is no file format: a reader turns one into it (formats/: TMSL, Apache
 // Ossie). Its shape (DESIGN.md, "The model"), every property optional unless said:
 //   { name, description, aiContext, culture, compatibilityLevel, discourageImplicitMeasures,
+//     sqlOnly (its expressions are SQL's, none DAX: a SQL query of it compares text as the engine),
 //     tables: [{ name (required), source: { schema, entity }, dax (a calculated table),
 //       hidden, dataCategory, description, autoDate (Power BI's auto date/time table),
 //       partition (the name of its partition),
@@ -22,6 +23,7 @@
 //         source (the stored column; its name by default), dax (a calculated column), key,
 //         nullable, dataCategory, fieldParameter (the fields column of a field parameter),
 //         hidden, description, formatString, displayFolder, sortBy (a column of its table),
+//         internal (read by the model's own expressions; no name in SQL, listed nowhere),
 //         extendedProperties: [{ name, type: json|string, value }] }],
 //       measures: [{ name (required), dax (required), formatString, formatExpression (a
 //         dynamic format string: DAX), detailRows (its detail rows expression: DAX, a table),
@@ -90,6 +92,7 @@ export class Model {
     this.culture = model.culture ?? 'en-US';
     this.description = model.description ?? null;
     this.aiContext = model.aiContext ?? null;
+    this.sqlOnly = model.sqlOnly === true;
     this.tables = new Map();
     this.measures = new Map();
     this.calendars = new Map();
@@ -129,6 +132,7 @@ export class Model {
         unique: !!c.key, nullable: c.nullable !== false, dataCategory: c.dataCategory ?? null,
         fieldParameter: !!c.fieldParameter,
         hidden: !!c.hidden, description: c.description ?? null, aiContext: c.aiContext ?? null, formatString: c.formatString ?? null, displayFolder: c.displayFolder ?? null,
+        internal: !!c.internal,
       };
       if (c.key) { table.key = col; (table.keys ??= []).push(col); }
       table.columns.push(col);

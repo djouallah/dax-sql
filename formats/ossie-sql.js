@@ -705,6 +705,8 @@ function toDax(root, resolve, metric = () => null, keysOf = () => [], { winRel =
     const m = `MOD(${da}, ${db})`;
     return nullGuard([a, b], [da, db], `IF(${m} <> 0 && SIGN(${m}) <> SIGN(${da}), ${m} - (${db}), ${m})`);
   };
+  // An aggregate of no field: the name in it that is none, where it has one.
+  const noField = (fn, arg) => { try { dax(arg); } catch (e) { return e; } return new Error(`${fn} reads no field`); };
   function dax(e) {
     switch (e.k) {
       case 'num': return e.v;
@@ -966,6 +968,8 @@ function toDax(root, resolve, metric = () => null, keysOf = () => [], { winRel =
           if (unit === 'WEEK') return nullGuard([e.args[1], e.args[2]], [a, b], `DATEDIFF((${a}) - 1, (${b}) - 1, WEEK)`);
           return nullGuard([e.args[1], e.args[2]], [a, b], `DATEDIFF(${a}, ${b}, ${unit})`);
         }
+        // (A source column no field declares, given a day added to: a date, its type not known otherwise.)
+        if (e.fn === 'DATEADD' && e.args[2]?.k === 'id') resolve(e.args[2].parts, 'dateTime');
         if (e.fn === 'DATEADD' && e.args.length === 3 && !e.distinct
           && ((e.args[0].k === 'id' && e.args[0].parts.length === 1) || e.args[0].k === 'str')) {
           const unit = (e.args[0].k === 'str' ? e.args[0].v : e.args[0].parts[0]).toUpperCase();
@@ -1227,13 +1231,13 @@ function toDax(root, resolve, metric = () => null, keysOf = () => [], { winRel =
           const c = arg.k === 'id' ? col(arg) : null;
           if (e.distinct) {
             const t = c?.table ?? firstTable(arg);
-            if (!t) throw new Error(`${e.fn} reads no field`);
+            if (!t) throw noField(e.fn, arg);
             const x = dax(arg);
             return `${names[1]}(DISTINCT(SELECTCOLUMNS(FILTER(${daxTable(t)}, NOT ISBLANK(${x})), "__v", ${x})), [__v])`;
           }
           if (c) return `${names[0]}(${daxCol(c.table, c.column)})`;
           const t = firstTable(arg);
-          if (!t) throw new Error(`${e.fn} reads no field`);
+          if (!t) throw noField(e.fn, arg);
           return `${names[1]}(${daxTable(t)}, ${dax(arg)})`;
         }
         throw new Error(`${e.fn}()`);
@@ -1384,20 +1388,22 @@ const isDecimalAgg = (n, resolve) => {
 // for a model-scoped one; `datasets`: every dataset. Its home table is the dataset's, or else
 // the first one it reads. In a dataset's metric, source.column is the field that is that column
 // of the source (unless the dataset has a field named source); in the model's, AGG(dataset.metric)
-// is that measure. Post-aggregation windowed metrics (`OVER (...)`) return a `window` spec that
+// is that measure. `sourceOf(dataset, column)`: the column of the table that is a source column
+// no field declares (ossie.js adds it). Post-aggregation windowed metrics (`OVER (...)`) return a `window` spec that
 // SqlTranslator lowers at SQL query time over the grouped base relation (`__base`).
 // Throws when the SQL is beyond this subset.
-export function metricDax(sql, dataset, datasets, { name = null, datatype = null } = {}) {
+export function metricDax(sql, dataset, datasets, { name = null, datatype = null, sourceOf = () => null } = {}) {
   const fieldIn = (d, name) => (d.fields ?? []).find(f => lc(f.name) === lc(name));
   const byName = new Map(datasets.map(d => [lc(d.name), d]));
-  const sourceField = (d, column) => (d.fields ?? []).find(f => lc(sourceColumnOf(f.expression?.sql ?? '') ?? '') === lc(column));
-  const resolve = parts => {
+  const sourceField = (d, column) => (d.fields ?? []).find(f => lc((f.expression?.sql != null ? sourceColumnOf(f.expression.sql)
+    : dialectSourceOf(f.expression?.dialects?.find(x => x.dialect !== 'DAX')?.expression)) ?? '') === lc(column));
+  const resolve = (parts, type) => {
     if (parts.length === 1 && dataset) {
       const f = fieldIn(dataset, parts[0]);
       return f ? { table: dataset.name, column: f.name, type: f.datatype } : null;
     }
     if (parts.length === 2 && dataset && lc(parts[0]) === 'source' && !fieldIn(dataset, 'source')) {
-      const f = sourceField(dataset, parts[1]);
+      const f = sourceField(dataset, parts[1]) ?? sourceOf(dataset.name, parts[1], type);
       return f ? { table: dataset.name, column: f.name, type: f.datatype } : null;
     }
     // A model-scoped metric's bare name: the field of that name, when one dataset has it.
@@ -1480,17 +1486,29 @@ export function metricDax(sql, dataset, datasets, { name = null, datatype = null
   return { dax, table: dataset?.name ?? [...tables][0] ?? null };
 }
 
+// A date part written bare (DATE_TRUNC(month, d)) as its text: a name in a field is a source column.
+const DATE_PART_FIRST = new Set(['DATE_TRUNC', 'DATEDIFF', 'DATEADD']);
+function unitsAsText(n) {
+  if (!n || typeof n !== 'object') return n;
+  if (Array.isArray(n)) return n.map(unitsAsText);
+  const out = Object.fromEntries(Object.entries(n).map(([k, v]) => [k, unitsAsText(v)]));
+  const u = out.k === 'call' && DATE_PART_FIRST.has(out.fn) ? out.args[0] : null;
+  if (u?.k === 'id' && u.parts.length === 1) out.args = [{ k: 'str', v: u.parts[0] }, ...out.args.slice(1)];
+  return out;
+}
+
 // A field's SQL as the DAX of a calculated column of `dataset`: its identifiers are source
-// columns, each the source of one of `columns` ({ name, source }), the table's data columns.
-export function fieldDax(sql, table, columns, primaryKey = []) {
-  const resolve = parts => {
+// columns, each the source of one of `columns` ({ name, source }), the table's data columns, or
+// else the column `sourceOf(table, column)` gives (a field declares no other: they are not fields).
+export function fieldDax(sql, table, columns, primaryKey = [], sourceOf = () => null) {
+  const resolve = (parts, type) => {
     if (parts.length !== 1) return null;
-    const c = columns.find(x => lc(x.source) === lc(parts[0]));
+    const c = columns.find(x => lc(x.source) === lc(parts[0])) ?? sourceOf(table, parts[0], type);
     return c ? { table, column: c.name } : null;
   };
   const keys = primaryKey?.length ? primaryKey.filter(k => columns.some(c => lc(c.name) === lc(k))) : [];
   const baseCols = keys.length ? keys : columns.map(c => c.name);
-  return toDax(parseSql(sql), resolve, () => null, t => (lc(t) === lc(table) ? baseCols : [])).run(table).dax;
+  return toDax(unitsAsText(parseSql(sql)), resolve, () => null, t => (lc(t) === lc(table) ? baseCols : [])).run(table).dax;
 }
 
 // A legacy unquoted column name with spaces (e.g., "Order Date", "Unit #1") contains no SQL

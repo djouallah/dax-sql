@@ -498,7 +498,7 @@ test('AGG(dataset.metric), source.column and ROUND read as DAX', () => {
   assert.deepEqual(back.metrics.map(m => [m.name, m.expression]), doc.metrics.map(m => [m.name, m.expression]));
   assert.deepEqual(back.datasets[0].metrics.map(m => [m.name, m.expression]), doc.datasets[0].metrics.map(m => [m.name, m.expression]));
   assert.ok(createCompiler(tmslToModel(bim)).compile('EVALUATE ROW("a", [average], "r", [return rate])').sql);
-  // AGG is the model's alone, takes one dataset.metric and no FILTER; source.column is a declared field's column.
+  // AGG is the model's alone, takes one dataset.metric and no FILTER; source.column is a column of the source, declared or not.
   // Each is left out, the model read without it, and onSkip says why.
   const refused = (where, sql) => {
     const d = JSON.parse(JSON.stringify(doc));
@@ -515,7 +515,74 @@ test('AGG(dataset.metric), source.column and ROUND read as DAX', () => {
   refused('dataset', 'AGG(orders.total)');
   refused('model', 'AGG(orders.amount)');
   refused('model', 'AGG(orders.total) FILTER (WHERE orders.amount > 1)');
-  refused('dataset', 'SUM(source.missing)');
+  refused('model', 'SUM(orders.missing)');
+});
+
+// dax-sql-duckdb#27: Ossie's Name Resolution.
+test('a field\'s names, and source.column, are the source\'s columns, whether a field declares them or not', async () => {
+  const f = (name, sql, datatype) => ({ name, expression: { sql }, datatype });
+  const doc = { version: '0.3.0.dev0', name: 'm', datasets: [{ name: 't', source: 'src', primary_key: ['id'], fields: [
+    f('id', 'id', 'Integer'), f('v', 'v * 100', 'Integer'), f('w', 'v + 1', 'Integer'), f('initial', 'SUBSTRING(s, 1, 1)', 'String'),
+    f('next_day', "DATEADD('day', 1, d)", 'Date'), f('month', 'DATE_TRUNC(month, d)', 'Date'), f('of_field', 'w + 1', 'Integer'), f('bad', 'NO_SUCH(v)', 'Integer'),
+  ], metrics: [
+    { name: 'of_source', expression: { sql: 'SUM(source.v)' }, datatype: 'Integer' },
+    { name: 'of_field_v', expression: { sql: 'SUM(v)' }, datatype: 'Integer' },
+    { name: 'flagged', expression: { sql: 'SUM(source.dc) FILTER (WHERE source.b)' }, datatype: 'Decimal' },
+  ] }] };
+  const skipped = [];
+  const bim = ossieToTmsl(doc, { onSkip: s => skipped.push(s.name) });
+  assert.deepEqual(skipped, ['bad']);
+  // Back: the fields that were declared, as they were written.
+  assert.deepEqual(tmslToOssie(bim).datasets[0].fields.map(x => [x.name, x.expression.sql]), doc.datasets[0].fields.filter(x => x.name !== 'bad').map(x => [x.name, x.expression.sql]));
+  const dax = createCompiler(tmslToModel(bim));
+  assert.deepEqual(dax.describe().tables[0].columns.map(c => c.name), ['id', 'v', 'w', 'initial', 'next_day', 'month', 'of_field']);
+  assert.deepEqual(dax.compile('EVALUATE t').columns.length, 7);
+  assert.throws(() => dax.compile('SELECT "source.v" FROM t'), /no column/);
+  const con = await (await DuckDBInstance.create(':memory:')).connect();
+  await con.run("CREATE TABLE src AS SELECT * FROM (VALUES (1, 10, 'ab', DATE '2024-02-29', 1.50::DECIMAL(9,2), true), (2, 20, 'cd', DATE '2023-12-31', 2.25::DECIMAL(9,2), false)) t(id, v, s, d, dc, b)");
+  const rows = async q => (await con.runAndReadAll(dax.compile(q).sql)).getRowsJson().map(r => r.map(v => String(v).replace(/ 00:00:00$/, '')));
+  assert.deepEqual(await rows('SELECT id, v, w, initial, next_day, month FROM t ORDER BY id'),
+    [['1', '1000', '11', 'a', '2024-03-01', '2024-02-01'], ['2', '2000', '21', 'c', '2024-01-01', '2023-12-01']]);
+  assert.deepEqual((await rows('SELECT AGG(of_source), AGG(of_field_v), AGG(flagged) FROM t')).map(r => r.map(Number)), [[30, 3000, 1.5]]);
+  await assert.rejects(rows('SELECT id, of_field FROM t'), /"?w"?/);
+  con.closeSync();
+});
+
+// dax-sql-duckdb#28: any DAX, in the model or the query, and text is Power BI's.
+test('a SQL query of a model with no DAX compares text as DuckDB; with any DAX, as Power BI', async () => {
+  const doc = { version: '0.3.0.dev0', name: 'm', datasets: [{ name: 't', source: 'src', primary_key: ['city'], fields: [
+    { name: 'city', expression: { sql: 'city' }, datatype: 'String' }, { name: 'v', expression: { sql: 'v' }, datatype: 'Integer' },
+  ], metrics: [
+    { name: 'total', expression: { sql: 'SUM(v)' }, datatype: 'Integer' },
+    { name: 'paris', expression: { sql: "SUM(v) FILTER (WHERE city = 'paris')" }, datatype: 'Integer' },
+    { name: 'least', expression: { sql: 'MIN(city)' }, datatype: 'String' },
+  ] }] };
+  const withDax = JSON.parse(JSON.stringify(doc));
+  withDax.datasets[0].metrics.push({ name: 'd', expression: { nonportable_dialects: [{ dialect: 'DAX', expression: 'SUM(t[v])' }] } });
+  const bims = [ossieToTmsl(doc), ossieToTmsl(withDax)];
+  // A measure Power BI added since is DAX too.
+  const edited = JSON.parse(JSON.stringify(bims[0]));
+  edited.model.tables[0].measures.push({ name: 'added', expression: 'SUM(t[v])' });
+  const [sql, dax, later] = [...bims, edited].map(b => createCompiler(tmslToModel(b)));
+  assert.deepEqual([sql, dax, later].map(c => c.model.sqlOnly), [true, false, false]);
+  const con = await (await DuckDBInstance.create(':memory:')).connect();
+  await con.run("INSTALL icu; LOAD icu; CREATE TABLE src AS SELECT * FROM (VALUES ('Paris', 10), ('paris', 20), ('Lyon', 30), ('LYON', 40)) t(city, v)");
+  const rows = async (c, q) => (await con.runAndReadAll(c.compile(q).sql)).getRowsJson().map(r => r.map(x => (x == null ? null : String(x)))).sort();
+  const cases = [
+    ["SELECT AGG(total), AGG(paris), AGG(least) FROM t", [['100', '20', 'LYON']], null],
+    ["SELECT AGG(total) FROM t WHERE city = 'PARIS'", [[null]], [['30']]],
+    ["SELECT AGG(total) FROM t WHERE city LIKE '%ON%'", [['40']], [['70']]],
+    ["SELECT AGG(total) FROM t WHERE 'a' = 'A'", [[null]], [['100']]],
+    ['SELECT LOWER(city) AS c, AGG(total) AS n FROM t GROUP BY LOWER(city)', [['lyon', '70'], ['paris', '30']], [['lyon', '70'], ['paris', '30']]],
+  ];
+  for (const [q, binary, powerBi] of cases) {
+    assert.deepEqual(await rows(sql, q), binary, q);
+    if (powerBi) assert.deepEqual(await rows(dax, q), powerBi, q);
+  }
+  // Spellings of one text are one group in Power BI, each row counted once.
+  assert.deepEqual((await rows(dax, 'SELECT SUBSTRING(city, 1, 1) AS c, AGG(total) AS n FROM t GROUP BY SUBSTRING(city, 1, 1)')).map(r => r[1]).sort(), ['30', '70']);
+  assert.deepEqual(await rows(sql, 'EVALUATE ROW("v", CALCULATE([total], t[city] = "PARIS"))'), [['30']]);
+  con.closeSync();
 });
 
 test('an Ossie file whose metrics and fields are SQL reads as DAX', () => {
@@ -2364,9 +2431,9 @@ test('Ossie model, dataset, field and metric ai_context round-trips through TMSL
     assert.equal(tmslToOssie(bimStr, 'demo').ai_context, s);
   }
 
-  // Absent ai_context adds no model annotation and generates no defaults.
+  // Absent ai_context is not in the model's annotation (that it has no DAX is) and generates no defaults.
   const bimNone = ossieToTmsl(base);
-  assert.equal(bimNone.model.annotations, undefined);
+  assert.deepEqual(bimNone.model.annotations, [{ name: 'Ossie', value: '{"sqlOnly":true}' }]);
   assert.equal(tmslToModel(bimNone).aiContext, undefined);
   assert.equal('ai_context' in tmslToOssie(bimNone, 'demo'), false);
 

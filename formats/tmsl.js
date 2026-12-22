@@ -26,6 +26,23 @@ function ossieMeta(m) {
   return { sql, window: was.window ?? null, aiContext };
 }
 
+// Whether a model has DAX in it: an expression that is not the SQL an Apache Ossie document wrote
+// (a measure's or a calculated column's, as ossieMeta tells), a format string or detail rows of a
+// measure's, a role's filter, a calculated table, a calculation group. One with none, that an Ossie
+// document wrote (`sqlOnly` in the model's `Ossie` note), compares text as SQL does (src/index.js).
+const DAX_TABLE = t => !!t.calculationGroup || (t.partitions ?? []).some(p => p.source?.type === 'calculated');
+const wroteDax = e => (e?.nonportable_dialects ?? e?.dialects ?? []).some(d => d.dialect === 'DAX');
+export function holdsDax(m) {
+  const measure = x => ossieMeta(x).sql == null || wroteDax(ossieNote(x)?.expression) || x.formatStringDefinition != null || x.detailRowsDefinition != null;
+  const column = c => {
+    if (c.type !== 'calculated') return false;
+    const was = ossieNote(c);
+    return !was?.expression || wroteDax(was.expression) || was.as?.expression !== text(c.expression);
+  };
+  return m.tables.some(t => DAX_TABLE(t) || (t.measures ?? []).some(measure) || (t.columns ?? []).some(column))
+    || (m.roles ?? []).some(r => (r.tablePermissions ?? []).some(p => text(p.filterExpression).trim()));
+}
+
 // What a model's user sees of an object (describe() lists it): its description, display folder,
 // format string and whether it is hidden, where the TMSL says.
 const shown = o => ({
@@ -52,7 +69,7 @@ function table(t) {
   // A key of several columns: Ossie's (formats/ossie.js), its names in the table's PrimaryKey.
   const keyOf = JSON.parse((t.annotations ?? []).find(x => x.name === 'PrimaryKey')?.value ?? '[]');
   out.columns = (t.columns ?? []).filter(c => c.type !== 'rowNumber').map(c => {
-    const colAi = ossieNote(c)?.ai_context;
+    const note = ossieNote(c), colAi = note?.ai_context;
     return {
       name: c.name,
       type: TYPES[c.dataType] ?? 'variant',
@@ -67,6 +84,7 @@ function table(t) {
       ...(c.extendedProperties?.length ? { extendedProperties: c.extendedProperties.map(p => ({ name: p.name, type: p.type ?? 'string', value: p.value })) } : {}),
       ...shown(c),
       ...(colAi != null ? { aiContext: colAi } : {}),
+      ...(note?.internal === true ? { internal: true } : {}),
       ...(c.formatString ? { formatString: c.formatString } : {}),
     };
   });
@@ -130,7 +148,7 @@ export function tmslToModel(bim) {
   if (!Array.isArray(m?.tables)) throw new Error('not a TMSL model: it has no tables');
   // The model's name: the document's (a database's, an Ossie document's), else its model's.
   const name = (bim.model ? bim.name : null) ?? m.name ?? null;
-  const aiContext = ossieNote(m)?.ai_context;
+  const note = ossieNote(m), aiContext = note?.ai_context;
   return {
     ...(name != null ? { name: String(name) } : {}),
     ...(m.culture ? { culture: m.culture } : {}),
@@ -138,6 +156,7 @@ export function tmslToModel(bim) {
     ...(m.discourageImplicitMeasures != null ? { discourageImplicitMeasures: !!m.discourageImplicitMeasures } : {}),
     ...(m.description != null ? { description: text(m.description) } : {}),
     ...(aiContext != null ? { aiContext } : {}),
+    ...(note?.sqlOnly === true && !holdsDax(m) ? { sqlOnly: true } : {}),
     tables: m.tables.map(table),
     // Perspectives (INFO.PERSPECTIVE*): each table's columns, measures and hierarchies by name.
     ...(m.perspectives?.length ? { perspectives: m.perspectives.map(p => ({ name: p.name, tables: (p.tables ?? []).map(t => ({ name: t.name,

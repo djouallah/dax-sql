@@ -26,7 +26,7 @@
 // full (tmslToOssie's `source`, a catalog's name such as lakehouse.schema.table): then
 // that name says where the data is, and the partition and the expression it read are not kept.
 // Back, such a source is the partition's schema (all of it but the table) and entity.
-import { tmslToModel } from './tmsl.js';
+import { tmslToModel, holdsDax } from './tmsl.js';
 import { DaxError } from '../src/errors.js';
 import { measureSql, columnSql, parseDax, metricDax, fieldDax, sourceColumnOf, dialectSourceOf, sqlName } from './ossie-sql.js';
 
@@ -228,7 +228,7 @@ function metric(ms, home, sql, modelScoped = false) {
 }
 
 export function tmslToOssie(bim, name = 'model', { source = () => null } = {}) {
-  const m = bim.model;
+  const m = { ...bim.model, tables: bim.model.tables.map(t => (t.columns?.some(isInternal) ? { ...t, columns: t.columns.filter(c => !isInternal(c)) } : t)) };
   // A table the caller names in full, by its single entity partition: name -> its name.
   const named = new Map(m.tables.map(t => [t, entity(t) ? source(t) ?? null : null]).filter(([, n]) => n));
   // What the translator knows of each table, and every measure (a measure it inlines).
@@ -402,14 +402,42 @@ function lastDot(name) {
   }
   return at;
 }
-const measureDax = (m, dataset, datasets) => {
+const measureDax = (m, dataset, datasets, sourceOf) => {
   const code = dax(m);
   if (code != null) return { dax: code, table: null };
   const sql = sqlOf(m);
   if (sql == null) return { skip: `metric '${m.name}' has no DAX expression and no SQL` };
-  try { return metricDax(sql, dataset, datasets, { name: m.name, datatype: m.datatype }); }
+  try { return metricDax(sql, dataset, datasets, { name: m.name, datatype: m.datatype, sourceOf }); }
   catch (e) { return { skip: `metric '${m.name}' has no DAX expression, and its SQL is beyond what dax-sql reads: ${e.message}` }; }
 };
+
+// The source columns a dataset's SQL reads that no field declares (Ossie's Name Resolution: a
+// field's names, and a metric's source.column, are columns of the source, not fields): each a
+// column of the table the model reads and does not show (`internal` in its note). `taken`: the
+// fields' names. `reading(f)` runs f and keeps the columns it asked for, none when it throws.
+function undeclared(taken) {
+  const names = new Set(taken.map(lc)), bySource = new Map(), columns = [];
+  let asked = [];
+  return {
+    columns,
+    of(source, type) {
+      const have = bySource.get(lc(source)) ?? asked.find(c => lc(c.sourceColumn) === lc(source));
+      if (have) { if (type) have.dataType ??= type; return have; }
+      let name = `source.${source}`;
+      while (names.has(lc(name))) name = `_${name}`;
+      const c = { name, ...(type ? { dataType: type } : {}), isHidden: true, sourceColumn: source, annotations: [{ name: NOTE, value: JSON.stringify({ internal: true }) }] };
+      asked.push(c);
+      return c;
+    },
+    reading(f) {
+      asked = [];
+      const out = f();
+      if (!out?.skip) for (const c of asked) { bySource.set(lc(c.sourceColumn), c); columns.push(c); }
+      return out;
+    },
+  };
+}
+const isInternal = c => fromOssie(c)?.internal === true;
 
 // What a Fabric semantic view leaves to the platform, given by the host (it reads the data and
 // knows where the view is):
@@ -436,6 +464,8 @@ export function ossieToTmsl(doc, { onSkip = () => {}, catalog = null, columnsOf 
   const { model: modelExtra = {}, partition: defaults = {}, ...docExtra } = powerBi(doc);
   // A dataset with no fields has its source's (columnsOf): for its table and for its metrics alike.
   const datasets = doc.datasets.map(d => (d.fields?.length ? d : { ...d, fields: sourceFields(d, doc, columnsOf, onSkip, catalog) }));
+  const internals = new Map(datasets.map(d => [d.name, undeclared((d.fields ?? []).map(f => f.name))]));
+  const sourceOf = (dataset, column, type) => internals.get(dataset).of(column, type);
   const tables = datasets.map(d => {
     const keys = new Set(d.primary_key ?? []);
     const extra = powerBi(d);
@@ -473,7 +503,7 @@ export function ossieToTmsl(doc, { onSkip = () => {}, catalog = null, columnsOf 
         onSkip({ kind: 'field', name: f.name, dataset: d.name, why: `field '${d.name}.${f.name}' has no DAX expression and no SQL` });
         return [];
       } else {
-        try { def = { type: 'calculated', expression: fieldDax(sql, d.name, dataColumns, d.primary_key) }; }
+        try { def = { type: 'calculated', expression: internals.get(d.name).reading(() => fieldDax(sql, d.name, dataColumns, d.primary_key, sourceOf)) }; }
         catch (err) {
           onSkip({ kind: 'field', name: f.name, dataset: d.name, why: `field '${d.name}.${f.name}': its SQL is beyond what dax-sql reads: ${err.message}` });
           return [];
@@ -530,7 +560,7 @@ export function ossieToTmsl(doc, { onSkip = () => {}, catalog = null, columnsOf 
   };
   for (const d of datasets) {
     for (const m of d.metrics ?? []) {
-      const { dax: code, window, skip } = measureDax(m, d, datasets);
+      const { dax: code, window, skip } = internals.get(d.name).reading(() => measureDax(m, d, datasets, sourceOf));
       if (skip) onSkip({ kind: 'metric', name: m.name, dataset: d.name, why: skip });
       else place(m, powerBi(m).table ?? d.name, code, d.name, window);
     }
@@ -540,10 +570,13 @@ export function ossieToTmsl(doc, { onSkip = () => {}, catalog = null, columnsOf 
     if (skip) onSkip({ kind: 'metric', name: m.name, dataset: null, why: skip });
     else place(m, powerBi(m).table ?? table, code, null, window);
   }
+  for (const t of tables) t.columns.push(...internals.get(t.name).columns);
   const relationships = doc.relationships?.map(r => tmsl({ name: r.name, ...side(r) }, powerBi(r)));
   const aiContext = checkAiContext(doc.ai_context, 'the document');
-  const modelMeta = aiContext !== undefined
-    ? { ...modelExtra, annotations: [...(modelExtra.annotations ?? []).filter(a => a.name !== NOTE), { name: NOTE, value: JSON.stringify({ ai_context: aiContext }) }] }
+  // A document with no DAX in it says so: its text compares as SQL's, not Power BI's (holdsDax).
+  const note = { ...(aiContext !== undefined ? { ai_context: aiContext } : {}), ...(holdsDax({ ...modelExtra, tables }) ? {} : { sqlOnly: true }) };
+  const modelMeta = Object.keys(note).length
+    ? { ...modelExtra, annotations: [...(modelExtra.annotations ?? []).filter(a => a.name !== NOTE), { name: NOTE, value: JSON.stringify(note) }] }
     : modelExtra;
   // A Power BI model (V3), which Power BI imports from JSON, unless the extension says otherwise.
   return tmsl({

@@ -46,6 +46,7 @@ function catalog(model) {
     const add = c => { c.hierarchy = id(); c.storage = id(); T.columns.push(c); cat.columns.push(c); };
     add({ id: id(), table: T, name: ROW_NUMBER, kind: 'rownumber', type: 'int', isKey: !keyed, def: {} });
     for (const cd of td.columns ?? []) {
+      if (cd.internal) continue;
       const kind = cd.dax != null ? 'calculated' : td.dax != null ? 'calctable' : 'data';
       const c = { id: id(), table: T, name: cd.name, kind, type: DATA_TYPE[cd.type] ? cd.type : 'variant', isKey: !!cd.key, def: cd, col: t.colMap.get(lc(cd.name)) };
       add(c);

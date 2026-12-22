@@ -39,6 +39,7 @@ export class DuckDBDialect extends Dialect {
   // TOPN by a currency value, its overflow check): such a key is computed below the window.
   windowKeyBelow(sql) { return /\berror\(/.test(sql); }
   name = 'duckdb';
+  engineText = true;
   // The plan's defined functions DuckDB has its own of (FORMAT's, UNICODE: unicode()).
   nativeFns = new Set(['format_number', 'format_date', 'dax_format_number', 'dax_format_date', 'unicode', 'exact', 'parse_datetime']);
   // The financial functions (duckdb-financial.js).
@@ -77,9 +78,10 @@ export class DuckDBDialect extends Dialect {
     const [x, y] = a;
     switch (name) {
       case 'dax_variant': return `CAST(${x} AS VARIANT)`;
-      // A VARIANT's number or text, by the kind it holds.
-      case 'variant_number': return nodes[0]?.t === 'variant' ? `CASE WHEN regexp_matches(variant_typeof(${x}), '^(U?INT|HUGEINT|UHUGEINT|FLOAT|DOUBLE|DECIMAL)') THEN CAST(${x} AS DOUBLE) END` : undefined;
-      case 'variant_text': return nodes[0]?.t === 'variant' ? `CASE WHEN variant_typeof(${x}) = 'VARCHAR' THEN CAST(${x} AS VARCHAR) END` : undefined;
+      // A VARIANT's number or text, by the kind it holds. (A column of no known type is stored as
+      // its own: a VARIANT for its kind to be read.)
+      case 'variant_number': return nodes[0]?.t === 'variant' ? `CASE WHEN regexp_matches(variant_typeof(CAST(${x} AS VARIANT)), '^(U?INT|HUGEINT|UHUGEINT|FLOAT|DOUBLE|DECIMAL)') THEN CAST(${x} AS DOUBLE) END` : undefined;
+      case 'variant_text': return nodes[0]?.t === 'variant' ? `CASE WHEN variant_typeof(CAST(${x} AS VARIANT)) = 'VARCHAR' THEN CAST(${x} AS VARCHAR) END` : undefined;
       // Whole-number division.
       case 'idiv': return `(${x} // ${y})`;
       case 'extract_dow': return `dayofweek(${dateArg(x, nodes[0])})`;

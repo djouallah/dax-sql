@@ -53,6 +53,30 @@ function stored(r, c) {
     default: return true;
   }
 }
+// Whether column c of r is known to hold a model column's values as stored (stored(), which takes
+// what it cannot trace for stored, asked the other way).
+function isStored(r, c) {
+  switch (r.k) {
+    case 'scan': return r.cols.includes(c);
+    case 'project': { const i = r.items.find(i => i.col === c); return !!i && i.expr.k === 'ref' && isStored(r.src, i.expr.col); }
+    case 'select': case 'distinct': case 'window': return r.src.cols.includes(c) && isStored(r.src, c);
+    case 'aggregate': { const k = r.keys.find(k => k.col === c); return !!k && k.expr.k === 'ref' && isStored(r.src, k.expr.col); }
+    case 'join': return r.left.cols.includes(c) ? isStored(r.left, c) : isStored(r.right, c);
+    case 'shared': { const i = r.cols.indexOf(c); return i >= 0 && isStored(r.def.rel, r.picks[i]); }
+    default: return false;
+  }
+}
+// Whether r holds each combination of its columns once, c among them.
+function inSet(r, c) {
+  switch (r.k) {
+    case 'distinct': return r.cols.includes(c);
+    case 'aggregate': return r.keys.some(k => k.col === c);
+    case 'select': return inSet(r.src, c);
+    case 'project': { const i = r.items.find(i => i.col === c); return i?.expr.k === 'ref' && inSet(r.src, i.expr.col); }
+    case 'shared': { const i = r.cols.indexOf(c); return i >= 0 && inSet(r.def.rel, r.picks[i]); }
+    default: return false;
+  }
+}
 // The texts a column of relation r can hold, where they are a few constants (a CASE's, a VALUES
 // row's, a union's branches'): a Set, or null where not known.
 function texts(r, c, n = { left: 64 }) {
@@ -124,7 +148,9 @@ export class PlanSql {
   constructor(model, dialect, options = {}) {
     this.model = model;
     // The dialect, with this statement's aliases for what it declares itself (bind).
-    this.d = Object.create(dialect, { alias: { value: p => this.alias(p) } });
+    // (`sqlText`: text compared, grouped and sorted by the engine, with none of Power BI's rules.)
+    this.d = Object.create(dialect, { alias: { value: p => this.alias(p) },
+      ...(options.sqlText ? Object.fromEntries(['asciiUpper', 'asciiEq', 'foldText', 'textSortKey', 'textMinMax'].map(k => [k, { value: undefined }])) : {}) });
     this.options = options;
     this.oldDates = oldDatesOf(options);
     this.n = options.aliasStart ?? 0;   // aliases go on from here (compileStatement: one numbering for all)
@@ -133,6 +159,9 @@ export class PlanSql {
     // The conditions of the CASE branches being written (an engine that computes every branch:
     // a DAX error fails the query only where a row takes its branch), in this relation's row.
     this.guards = [];
+    // The text comparisons of joins written as they are, and folded (on).
+    this.exactText = new Set();
+    this.foldedKeys = new Set();
   }
 
   alias(p) { return `${p}${++this.n}`; }
@@ -665,8 +694,27 @@ export class PlanSql {
   // A value as a column of type col.t: a blank typed as its column (a UNION reads it).
   val(v, col) { return v.k === 'lit' && v.v === null ? this.d.nullOf(col.t) : this.scalar(v, EMPTY); }
 
-  // A join's condition.
-  on(r) { return this.scalar(r.on, EMPTY, true); }
+  // A join's condition. Text of two columns in it, where the dialect folds it:
+  //   - a model column's values as stored joined to a set of the same column's (a distinct's or a
+  //     grouping's, where 'Paris' and 'paris' are two): as they are, or a row meets both and counts twice;
+  //   - a group's key read back (key) that a query made: folded, as each side may keep its own spelling.
+  on(r) {
+    if (r.on && this.d.foldText) {
+      const side = c => (r.left.cols.includes(c) ? r.left : r.right);
+      const visit = x => {
+        if (x?.k !== 'pop') return;
+        if (x.op === 'and') { x.a.forEach(visit); return; }
+        if (x.op !== 'eq' && x.op !== 'key' || x.a[0].t !== 'string' || !x.a.every(v => v.k === 'ref')) return;
+        const cols = x.a.map(v => v.col), rels = cols.map(side);
+        if (rels[0] === rels[1]) return;
+        const kept = cols.every((c, i) => c.lineage && c.lineage === cols[0].lineage && isStored(rels[i], c));
+        if (x.op === 'eq' && kept && cols.some((c, i) => inSet(rels[i], c))) this.exactText.add(x);
+        else if (x.op === 'key' && !cols.every((c, i) => unfolded(rels[i], c))) this.foldedKeys.add(x);
+      };
+      visit(r.on);
+    }
+    return this.scalar(r.on, EMPTY, true);
+  }
 
   // --- the plan's own scalars ----------------------------------------------------------------
 
@@ -699,7 +747,7 @@ export class PlanSql {
       if (((this.d.asciiUpper && equalities.has(x.op)) || (this.d.textSortKey && textComparisons.has(x.op) && !equalities.has(x.op))) && x.a[0]?.t === 'string'
         // (IS NOT DISTINCT FROM of two columns: a group's key read back, grouped as it is; collated it
         // keeps DuckDB from decorrelating, 2x slower)
-        && !(x.op === 'key' && x.a.every(v => v.k === 'ref'))) {
+        && !(x.op === 'key' && x.a.every(v => v.k === 'ref') && !this.foldedKeys.has(x)) && !this.exactText.has(x)) {
         const plain = x.a[0].k === 'lit' || x.a[0].k === 'ref' && x.a.every(v => v.k === 'ref');
         // Equal as Power BI has text equal: whatever the case of a letter of ASCII, but é is no É
         // ("ünïcorn" is no "Ünïcorn", "black" is "Black"): each side with its ASCII letters upper.

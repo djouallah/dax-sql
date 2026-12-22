@@ -18,7 +18,8 @@ read from a `.bim`, TMDL, or an [Apache Ossie](https://github.com/apache/ossie) 
   they land so the plan stays clean and free of unnecessary wrappers.
 - **Power BI decides the answer.** A query that returns anything other than Power BI's answer is
   a bug, with no waivers. If a semantic is unclear, write probe queries and run them through
-  the Oracle rather than guessing.
+  the Oracle rather than guessing. One exception: a SQL query of an Ossie model with no DAX in it
+  has no Power BI answer for how text compares, so it follows the engine (DESIGN.md, Text).
 
 ## The mission
 

@@ -46,9 +46,14 @@ function hoist(r, out, bound) {
   return { ...out, src };
 }
 
-export function standard(root) {
-  for (const d of root.defs ?? []) d.rel = R(d.rel);
-  return { ...R(root), defs: root.defs };
+// `sqlText`: two constant texts are left for the engine to compare, by its collation.
+let sqlText = false;
+export function standard(root, o = {}) {
+  sqlText = !!o.sqlText;
+  try {
+    for (const d of root.defs ?? []) d.rel = R(d.rel);
+    return { ...R(root), defs: root.defs };
+  } finally { sqlText = false; }
 }
 
 function R(r) {
@@ -397,7 +402,7 @@ const KIND = { string: 'Text', int: 'Integer', double: 'Number', decimal: 'Curre
 const TEXT_EQUALITY = new Intl.Collator('en', { sensitivity: 'accent' });
 const EXPAND = s => s.normalize('NFC').replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/Æ/g, 'AE').replace(/œ/g, 'oe').replace(/Œ/g, 'OE');
 function compare(o, l, r, pred) {
-  if ((o === 'eq' || o === 'ne') && l.k === 'lit' && r.k === 'lit' && typeof l.v === 'string' && typeof r.v === 'string') {
+  if (!sqlText && (o === 'eq' || o === 'ne') && l.k === 'lit' && r.k === 'lit' && typeof l.v === 'string' && typeof r.v === 'string') {
     const equal = TEXT_EQUALITY.compare(EXPAND(l.v), EXPAND(r.v)) === 0;
     return lit(o === 'eq' ? equal : !equal, 'bool');
   }

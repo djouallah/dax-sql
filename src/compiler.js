@@ -127,11 +127,12 @@ export class Compiler {
     const c = this;
     return q.evaluates.map(ev => {
       let table = c.table(ev.e, env0);
-      // A model column object-level security hides is not a column of the result (EVALUATE of
-      // its table: the other columns).
-      if (table.cols.some(x => x.lineage && c.model.isHidden(x.lineage))) {
+      // A model column object-level security hides, or an internal one, is not a column of the
+      // result (EVALUATE of its table: the other columns).
+      const unseen = x => x.lineage && (x.lineage.internal || c.model.isHidden(x.lineage));
+      if (table.cols.some(unseen)) {
         const r = ir.rowOf(table, 'table');
-        table = ir.project(table, r, table.cols.map((x, i) => [x, i]).filter(([x]) => !(x.lineage && c.model.isHidden(x.lineage))).map(([, i]) => ir.itemOf(r, i)));
+        table = ir.project(table, r, table.cols.map((x, i) => [x, i]).filter(([x]) => !unseen(x)).map(([, i]) => ir.itemOf(r, i)));
       }
       // A column of numbers of either kind (ir.kindOf, `varies`): its kind a hidden last column,
       // ordered by after it (Power BI: a fixed decimal 4350 after a decimal number 4350, descending:

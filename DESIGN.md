@@ -467,6 +467,13 @@ does (`foldText`): `DISTINCT(UNION(ROW("c", "RED"), ROW("c", "red")))` is one ro
 `SEARCH` and
 `CONTAINSSTRING` are without regard to case, as they are defined.
 
+A SQL query of a model with no DAX in it is the exception, on DuckDB (`Dialect.engineText`): there
+is no Power BI answer to match, so its text is compared, grouped and sorted by the engine, with
+plain operators (`sqlText`, index.js), and `LIKE` is by case. Such a model is an Apache Ossie
+document whose metrics and fields are all SQL (`sqlOnly`; `holdsDax`, formats/tmsl.js). Any DAX in
+the model or the query, and every text in the query is compared as Power BI does: one rule a query,
+so that its filters, groups and joins agree.
+
 **NaN:** DuckDB orders NaN above every number and equal to itself; a comparison of a computed
 double there is false with NaN (`<>` true), as in Power BI (`nanCompare`). A model column as
 stored is compared as it is.

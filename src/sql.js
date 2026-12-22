@@ -641,12 +641,16 @@ function rewriteWindowAst(n, baseVar, slotMap) {
   }
 }
 
+// A table's column a query names: not one the model alone reads (`internal`).
+const named = (table, name) => { const c = table?.colMap.get(lc(name)); return c && !c.internal ? c : undefined; };
+
 export class SqlTranslator {
-  constructor(model, { integerGrouping = false } = {}) {
+  constructor(model, { integerGrouping = false, sqlText = false } = {}) {
     this.model = model;
     this.base = this;
     this.defines = [];
     this.integerGrouping = integerGrouping;
+    this.sqlText = sqlText;
   }
 
   // A column by its parts: [table, column] or [column], of the one table that has it. Over the
@@ -656,16 +660,16 @@ export class SqlTranslator {
       const rels = [...this.scope.rels.values()];
       if (parts.length === 2) {
         const r = this.scope.rels.get(lc(parts[0]));
-        return r ? r.table.colMap.get(lc(parts[1])) ?? null : null;
+        return r ? named(r.table, parts[1]) ?? null : null;
       }
       if (parts.length !== 1) return null;
-      const found = rels.map(r => ({ r, c: r.table.colMap.get(lc(parts[0])) })).filter(x => x.c);
+      const found = rels.map(r => ({ r, c: named(r.table, parts[0]) })).filter(x => x.c);
       if (found.length > 1) throw sqlSemantic(`column ${parts[0]} is in several relations (${found.map(x => x.r.alias).join(', ')}); name its relation`);
       return found[0]?.c ?? null;
     }
-    if (parts.length === 2) return this.model.findColumn(parts[0], parts[1]);
+    if (parts.length === 2) { const c = this.model.findColumn(parts[0], parts[1]); return c?.internal ? null : c; }
     if (parts.length !== 1) return null;
-    const found = [...this.model.tables.values()].map(t => t.colMap.get(lc(parts[0]))).filter(c => c && !c.query);
+    const found = [...this.model.tables.values()].map(t => named(t, parts[0])).filter(c => c && !c.query);
     if (found.length > 1) throw sqlSemantic(`column ${parts[0]} is in several tables (${found.map(c => c.table.name).join(', ')}); name its table`);
     return found[0] ?? null;
   }
@@ -859,7 +863,9 @@ export class SqlTranslator {
     const starts = p.startsWith('%'), ends = p.length > 1 && p.endsWith('%');
     // (CONTAINSSTRING's own: a blank holds nothing and ? * ~ are wildcards; LIKE's: a blank is "",
     // the pattern's characters themselves.)
-    const c = starts && ends ? D.call('CONTAINSSTRING', D.bin('&', x, D.str('')), D.str(inner.replace(/[?*~]/g, '~$&'))) : ends ? D.bin('=', D.call('LEFT', x, n), s)
+    // (`sqlText`: SQL's LIKE, by case.)
+    const c = starts && ends && this.sqlText ? D.call('CONTAINSSTRINGEXACT', x, s)
+      : starts && ends ? D.call('CONTAINSSTRING', D.bin('&', x, D.str('')), D.str(inner.replace(/[?*~]/g, '~$&'))) : ends ? D.bin('=', D.call('LEFT', x, n), s)
       : starts ? D.bin('=', D.call('RIGHT', x, n), s) : D.bin('=', x, s);
     return { x, c };
   }
@@ -890,7 +896,7 @@ export class SqlTranslator {
     if (!this.outer?.scope || e.parts.length !== 2 || this.scope?.rels.has(lc(e.parts[0]))) return null;
     const r = this.outer.scope.rels.get(lc(e.parts[0]));
     if (!r) return null;
-    const c = r.table.colMap.get(lc(e.parts[1]));
+    const c = named(r.table, e.parts[1]);
     if (!c) throw sqlSemantic(`${e.src}: ${r.alias} has no column ${e.parts[1]}`);
     let v = this.outer.captures.find(x => x.col === c);
     if (!v) {
@@ -1128,10 +1134,10 @@ export class SqlTranslator {
     if ([...q.select.map(s => s.e), q.having, ...q.orderBy.map(o => o.e)].some(e => e && plainAgg(e))) return null;
     const colRel = parts => {
       if (parts.length === 2) {
-        const r = rels.get(lc(parts[0])), c = r?.table.colMap.get(lc(parts[1]));
+        const r = rels.get(lc(parts[0])), c = named(r?.table, parts[1]);
         return c ? { r, c } : null;
       }
-      const found = parts.length === 1 ? list.map(r => ({ r, c: r.table.colMap.get(lc(parts[0])) })).filter(x => x.c) : [];
+      const found = parts.length === 1 ? list.map(r => ({ r, c: named(r.table, parts[0]) })).filter(x => x.c) : [];
       return found.length === 1 ? found[0] : null;
     };
     const conjuncts = e => {
@@ -1232,11 +1238,11 @@ export class SqlTranslator {
     const jn = (r, c) => `${r.alias}.${c.name}`;
     const colOf = parts => {
       if (parts.length === 2) {
-        const r = rels.get(lc(parts[0])), c = r?.table.colMap.get(lc(parts[1]));
+        const r = rels.get(lc(parts[0])), c = named(r?.table, parts[1]);
         return c ? { r, c } : null;
       }
       if (parts.length !== 1) return null;
-      const found = list.map(r => ({ r, c: r.table.colMap.get(lc(parts[0])) })).filter(x => x.c);
+      const found = list.map(r => ({ r, c: named(r.table, parts[0]) })).filter(x => x.c);
       if (found.length > 1) throw sqlSemantic(`column ${parts[0]} is in several relations (${found.map(x => x.r.alias).join(', ')}); name its relation`);
       return found[0] ?? null;
     };

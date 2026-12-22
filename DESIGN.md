@@ -324,10 +324,12 @@ projections, filters (each one D's too where it reads their columns) and groupin
 cross join's two sides crossed, but a left join with columns of F on both sides read itself (a
 fact's rows to its dimensions: their values crossed are their sizes multiplied, 1,097 dates × 16
 titles × 47 colors × 4 currencies where the rows have some thousands). `EXISTS(σ a ≡ x (R))`, x
-the row's column and R reading nothing else of the row, is a join to R's distinct values of a, not a
-count of R for each row (a
+the row's column, or a date or a whole number worked out of its columns, and R reading nothing else
+of the row, is a join to R's distinct values of a, not a count of R for each row (a
 LASTNONBLANK's date matched to each rate row: R computed once for each value of D, not for each
-pair). A grouping of no key is grouped by F and left-joined from L, a count over no rows 0. An apply inside the right is pushed into its left and unnested there, its
+pair; DATEADD's month ends, each matched by the day before it, with no D of theirs). A grouping of
+no key is grouped by F and left-joined from L, a count over no rows 0. An apply inside the right is
+pushed into its left and unnested there, its
 D carrying the columns of every level. Nothing stays an apply. Then joins, outer joins, fusion,
 sharing, inlining, renames and pruning. CI holds it to the contract (`operators.mjs`) and runs
 the suite through it on DuckDB, Fabric, Polars and DataFusion.

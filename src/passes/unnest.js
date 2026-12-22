@@ -95,26 +95,27 @@ function toMarks(x, ms) {
   });
 }
 // src ⋈ δ(π_a R) on x ≡ a (or =), under src's columns, for the condition EXISTS(σ a ≡ x ∧ rest
-// (R)) of src's rows: x a column of theirs, a of R's, R and rest reading none of theirs (a
+// (R)) of src's rows: x a column of theirs, or a date or a whole number made of them (the day
+// before a month's last, of DATEADD; repeatable), a of R's, R and rest reading none of theirs (a
 // column of the rows around them, they may). Null when the condition is not of that kind.
 function semi(src, c) {
   if (c.k !== 'exists' || c.rel.k !== 'select') return null;
   const mine = new Set(src.cols), R = c.rel.src, theirs = new Set(R.cols);
   const cs = conjuncts(c.rel.pred);
-  const side = (x, set) => x.k === 'ref' && set.has(x.col);
-  const ofR = x => !existsOf(x).length && refsOf(x).size > 0 && [...refsOf(x)].every(col => theirs.has(col));
+  const of = (x, set) => !existsOf(x).length && refsOf(x).size > 0 && [...refsOf(x)].every(col => set.has(col));
+  const ofSrc = x => of(x, mine) && (x.k === 'ref' || (/^(datetime|date|int)$/.test(x.t) && repeatable(x)));
   for (let i = 0; i < cs.length; i++) {
     const e = cs[i];
     const m = e.k === 'op' && e.op === 'eqs' ? P.key : e.k === 'pop' && (e.op === 'eq' || e.op === 'key') ? (e.op === 'eq' ? P.eq : P.key) : null;
     if (!m) continue;
     const [l, r] = e.a;
-    const [x, a] = side(l, mine) && ofR(r) ? [l, r] : side(r, mine) && ofR(l) ? [r, l] : [null, null];
+    const [x, a] = ofSrc(l) && of(r, theirs) ? [l, r] : ofSrc(r) && of(l, theirs) ? [r, l] : [null, null];
     if (!x) continue;
     const rest = cs.filter((_, k) => k !== i);
     const inner = rest.length ? P.select(R, P.and(rest)) : R;
     if ([...free(inner)].some(col => mine.has(col))) continue;
-    const vals = P.distinct(P.project(marks(inner), [{ name: x.col.name, expr: a, t: x.col.t }]));
-    const j = P.join('inner', src, vals, m(P.ref(x.col), P.ref(vals.cols[0])));
+    const vals = P.distinct(P.project(marks(inner), [{ name: [...refsOf(x)][0].name, expr: a, t: x.k === 'ref' ? x.col.t : x.t }]));
+    const j = P.join('inner', src, vals, m(x, P.ref(vals.cols[0])));
     return P.projectAs(j, src.cols.map(col => ({ col, expr: P.ref(col) })));
   }
   return null;

@@ -66,6 +66,15 @@ test("a filter of the outer rows is one of the values a measure is computed for,
   assert.equal(count(drawn, /random\(\)/g), count(sql(`EVALUATE ${alone}`), /random\(\)/g), drawn);
 });
 
+test('a row matched by a date worked out of its own is joined to those dates, its values read once', async () => {
+  // DATEADD's month ends, each kept where the day before it is one of the dates.
+  const q = `EVALUATE CALCULATETABLE(VALUES('Date'[Date]), DATEADD('Date'[Date], -1, YEAR))`;
+  const { sql } = h.dax.compile(q);
+  assert.equal((sql.match(/WHERE \(COALESCE\((_c\d+), DATE '1899-12-30'\) = COALESCE\(last_day\(CAST\(\1 AS TIMESTAMP\)\), /g) ?? []).length, 1, sql);
+  assert.doesNotMatch(sql, /GROUP BY/, sql);
+  assert.deepEqual(sorted(await h.sql(sql)), await optimized(q), q);
+});
+
 test('a count of the rows a key matches is not tested where every row left has one', async () => {
   for (const q of [
     // The products of a rank, joined to the sales: a match is the join's.

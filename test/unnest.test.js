@@ -61,3 +61,21 @@ test("a filter of the outer rows is one of the values a measure is computed for,
   const drawn = sql(`EVALUATE ADDCOLUMNS(${alone}, "n", COUNTROWS(FILTER(ALL(Product), Product[Price] <= EARLIER(Product[Price]))))`);
   assert.equal(count(drawn, /random\(\)/g), count(sql(`EVALUATE ${alone}`), /random\(\)/g), drawn);
 });
+
+test('a count of the rows a key matches is not tested where every row left has one', async () => {
+  for (const q of [
+    // The products of a rank, joined to the sales: a match is the join's.
+    `EVALUATE SUMMARIZECOLUMNS(Product[Color], "best", CALCULATE([Sales Amount],
+      FILTER(VALUES(Product[ProductKey]), RANKX(ALL(Product), [Sales Amount]) <= 3)))`,
+    'EVALUATE FILTER(VALUES(Customer[City]), NOT ISEMPTY(CALCULATETABLE(Sales, Product[Color] = "Red")))',
+  ]) {
+    const { sql } = h.dax.planSql(q, { unnest: true });
+    assert.doesNotMatch(sql, /COUNT\(\*\)|> 0\)/, sql);
+    assert.deepEqual(sorted(await h.sql(sql)), sorted(await h.run(q)), q);
+  }
+  // (Where none is a row too, it is.)
+  const empty = 'EVALUATE FILTER(VALUES(Customer[City]), ISEMPTY(CALCULATETABLE(Sales, Product[Color] = "Red")))';
+  const { sql } = h.dax.planSql(empty, { unnest: true });
+  assert.match(sql, /COUNT\(\*\)/, sql);
+  assert.deepEqual(sorted(await h.sql(sql)), sorted(await h.run(empty)), empty);
+});

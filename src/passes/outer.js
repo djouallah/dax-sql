@@ -1,4 +1,4 @@
-// Outer joins and cross joins, for every engine. Two classic rewrites, each giving the same rows:
+// Outer joins and cross joins, for every engine. Classic rewrites, each giving the same rows:
 //
 // - A filter that rejects the rows whose right side is all NULL (the measures of a
 //   SUMMARIZECOLUMNS' groups, a row kept when one is not blank) over a left join: the join is
@@ -6,10 +6,13 @@
 // - An inner join of a cross join X × Y with G, on conditions between X and G and between Y and
 //   G: (X ⋈ G) ⋈ Y, each side matched on its own keys (the groups of two tables' columns
 //   crossed, then matched to the measures' grouping: the cross product never made).
+// - A count of rows > 0 (a correlated EXISTS, unnested) where the join left only rows that have
+//   one: no condition. (One over a join, the `last` time only: the groupings below a join that
+//   passes/rollup.js makes of it are another measure's too.)
 import * as P from '../plan.js';
 import { mapKids, mapScalars } from './decorrelate.js';
 
-export function outer(root) {
+export function outer(root, last = false) {
   const memo = new WeakMap();
   const S = x => {
     if (!x || typeof x !== 'object') return x;
@@ -33,6 +36,7 @@ export function outer(root) {
       if (x.op === 'not' && a[0].k === 'pop') {
         if (a[0].op === 'false') return P.TRUE;
         if (a[0].op === 'true') return P.FALSE;
+        if (a[0].op === 'not') return a[0].a[0];
       }
       if (x.op === 'and') {
         if (a.some(y => y.k === 'pop' && y.op === 'false') && a.every(y => !hasError(y))) return P.FALSE;
@@ -63,8 +67,9 @@ export function outer(root) {
     } else if (r.k === 'select') {
       // The left joins below a filter (through projections, filters and inner joins) whose added
       // rows it drops.
-      const src = inner(r.src, r.pred);
-      const sel = src === r.src ? r : { ...r, src, cols: src.cols };
+      const src = inner(r.src, r.pred), cs = conjuncts(r.pred), left = cs.filter(c => !counted(c, src, last));
+      if (!left.length) { memo.set(orig, src); return src; }
+      const sel = src === r.src && left.length === cs.length ? r : { ...r, src, pred: P.and(left), cols: src.cols };
       // Over an inner or cross join (or one just made so): its condition (no EXISTS in it).
       res = sel.src.k === 'join' && (sel.src.kind === 'inner' || sel.src.kind === 'cross') && !hasExists(sel.pred)
         ? uncross(P.join('inner', sel.src.left, sel.src.right, sel.src.on ? P.and([sel.src.on, sel.pred]) : sel.pred))
@@ -76,6 +81,30 @@ export function outer(root) {
   };
   for (const d of root.defs ?? []) d.rel = O(d.rel);
   return { ...root, src: O(root.src) };
+}
+
+// Whether every row of r has a count > 0: a grouping's COUNT(*) (of a key, one row at least), with
+// no left join above it to add a row without.
+function counted(c, r, last) {
+  if (c.k !== 'pop' || c.op !== 'gt' || c.a[1].k !== 'lit' || c.a[1].v !== 0) return false;
+  let x = c.a[0];
+  for (;;) {
+    if (x.k === 'pop' && x.op === 'coalesce') x = x.a[0];
+    if (x.k !== 'ref' || !r.cols.includes(x.col)) return false;
+    const { col } = x;
+    switch (r.k) {
+      case 'aggregate': return r.keys.length > 0 && !r.sets && (last || r.src.k !== 'join') && r.aggs.some(a => a.col === col && a.fn === 'count_star');
+      case 'project': x = r.items.find(i => i.col === col).expr; r = r.src; break;
+      case 'select': case 'distinct': case 'window': r = r.src; break;
+      case 'join': {
+        const mine = r.left.cols.includes(col);
+        if (!mine && r.kind === 'left') return false;
+        r = mine ? r.left : r.right;
+        break;
+      }
+      default: return false;
+    }
+  }
 }
 
 // r with the left joins whose added rows the condition `pred` over r's columns drops made inner.

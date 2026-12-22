@@ -311,16 +311,16 @@ way to SQL: no fallback, no option to another writer. Speed (`perf.yml`) holds e
 **The correlated plan, unnested** (`unnest.js`, `planSql(query, { unnest: true })`): DuckDB's plan
 (fused, its scalars standard) with no apply and no correlated EXISTS, for an engine that does not
 unnest. It is a second decorrelation, beside the optimizer's, and is top down (Neumann, BTW 2025).
-A correlated EXISTS is a count of its rows (> 0). Each apply, from the top, has its right pushed
-down operator by operator. A condition `F = x` binds the outer column F to the rows' own x, with
-no D. Where nothing binds F, D = δ(π_F L) is joined in at the operator that reads it, on the
-condition when that is a range. D is read off the relations inside L that have its values: down
+A correlated EXISTS is a count of its rows (> 0), and no condition where the join leaves only rows
+with one (`outer.js`). Each apply, from the top, has its right pushed down operator by operator. A
+condition `F = x` binds the outer column F to the rows' own x, with no D. Where nothing binds F,
+D = δ(π_F L) is joined in at the operator that reads it, on the condition when that is a range. D is read off the relations inside L that have its values: down
 projections, filters (each one D's too where it reads their columns) and groupings, an inner or
 cross join's two sides crossed, but a left join with columns of F on both sides read itself (a
 fact's rows to its dimensions: their values crossed are their sizes multiplied, 1,097 dates × 16
 titles × 47 colors × 4 currencies where the rows have some thousands). `EXISTS(σ a ≡ x (R))`, x
-the row's column and R reading nothing else
-of the row, is a join to R's distinct values of a, not a count of R for each row (a
+the row's column and R reading nothing else of the row, is a join to R's distinct values of a, not a
+count of R for each row (a
 LASTNONBLANK's date matched to each rate row: R computed once for each value of D, not for each
 pair). A grouping of no key is grouped by F and left-joined from L, a count over no rows 0. An apply inside the right is pushed into its left and unnested there, its
 D carrying the columns of every level. Nothing stays an apply. Then joins, outer joins, fusion,

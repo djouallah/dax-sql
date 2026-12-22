@@ -95,7 +95,7 @@ test('a cast after a left join keeps the unmatched row on every plan route', asy
   const u = createCompiler({ tables: [{ name: 'U', columns: [{ name: 'k', type: 'int' }, { name: 'b', type: 'int' }] }] });
   const q = `EVALUATE FILTER(GENERATEALL(SELECTCOLUMNS({1,2,99},"x",[Value]),
     VAR v=[x] RETURN SELECTCOLUMNS(FILTER(U,U[k]==v),"y",U[b])), CONVERT(COALESCE([y],0),STRING)="0") ORDER BY [x]`;
-  for (const sql of [u.compile(q).sql, u.planSql(q).sql, u.planSql(q, { unnest: true }).sql])
+  for (const sql of [u.compile(q).sql, u.planSql(q, { optimize: true }).sql, u.planSql(q, { unnest: true }).sql])
     assert.deepEqual((await con.runAndReadAll(sql)).getRows(), [[2n, 0n], [99n, null]]);
 });
 
@@ -162,7 +162,7 @@ test('T-SQL: a text that says COALESCE((SELECT ..)) is left as written', () => {
 test('a series whose bounds read the row unnests: each row its own range, on every plan route', async () => {
   const q = 'EVALUATE GENERATE(SELECTCOLUMNS({1,3},"x",[Value]),GENERATESERIES(1,[x])) ORDER BY [x],[Value]';
   const want = [[1n, 1n], [3n, 1n], [3n, 2n], [3n, 3n]];
-  for (const o of [{}, { unnest: true }]) assert.deepEqual((await con.runAndReadAll(c.planSql(q, o).sql)).getRows(), want);
+  for (const o of [{ optimize: true }, { unnest: true }]) assert.deepEqual((await con.runAndReadAll(c.planSql(q, o).sql)).getRows(), want);
   assert.doesNotThrow(() => createCompiler({ tables: [] }, { dialect: 'tsql' }).compile(q));
 });
 
@@ -214,13 +214,13 @@ test('agree-daily regressions: rollup shared CROSS JOIN merge, exact pass throug
   const contoso = tmslToModel(JSON.parse(readFileSync(new URL('../conformance/models/contoso/model.bim', import.meta.url), 'utf8')));
   const cc = createCompiler(contoso, { roles: ['RedOnly'] });
   const q1 = `EVALUATE SUMMARIZECOLUMNS('Date'[Year], 'Date'[Quarter], "m0", CALCULATE(VAR v = [Red Sales Kept] RETURN v * 2 + [Quantity], DATESBETWEEN('Date'[Date], DATE(2023, 3, 22), DATE(2023, 11, 8))))`;
-  for (const o of [{ unnest: true }, {}]) checkPlan(cc.plan(q1, o), 'agree-1');
+  for (const o of [{ unnest: true }, { optimize: true }]) checkPlan(cc.plan(q1, o), 'agree-1');
 
   // 2 & 3. exact.js: preserves aggregate producers across identity pass-through projections and marks float sums inside ROUND as exact.
   const patterns = tmslToModel(JSON.parse(readFileSync(new URL('../conformance/models/patterns/model.bim', import.meta.url), 'utf8')));
   const cp = createCompiler(patterns);
   const q2 = `EVALUATE SUMMARIZECOLUMNS(FILTER(ALL('Customer'[Country]), 'Customer'[Country] <> "United States"), "m1", CALCULATE(ROUND(SUM('Sales'[Net Price]), 1), FILTER(ALL('Product'[Color]), 'Product'[Color] <> "Yellow"), PARALLELPERIOD('Date'[Date], -1, YEAR)))`;
-  assert.match(cp.planSql(q2).sql, /DECIMAL\(38,\s*15\)/i);
+  for (const o of [{ unnest: true }, { optimize: true }]) assert.match(cp.planSql(q2, o).sql, /DECIMAL\(38,\s*15\)/i);
 
   const edges = tmslToModel(JSON.parse(readFileSync(new URL('../conformance/models/edges/model.bim', import.meta.url), 'utf8')));
   const ce = createCompiler(edges);
@@ -233,11 +233,11 @@ test('agree-daily regressions: rollup shared CROSS JOIN merge, exact pass throug
     { name: 'k', type: 'int', key: true }, { name: 'b', type: 'bool' }, { name: 'txt', type: 'string' },
   ] }] });
   const q4 = `EVALUATE ADDCOLUMNS(DivErr, "r", DIVIDE(IF(DivErr[b], 10), MAX(1, DivErr[txt]))) ORDER BY DivErr[k]`;
-  for (const o of [{ unnest: true }, {}]) {
+  for (const o of [{ unnest: true }, { optimize: true }]) {
     assert.deepEqual((await con.runAndReadAll(cd.planSql(q4, o).sql)).getRows(), [[1n, true, null, 10], [2n, false, 'High', null]]);
   }
 
   // 5. lower.js walkFiltering & ir.js rowRefs: walk window.unbound.table so Fusion sees outer row refs inside OFFSET filters.
   const q5 = `EVALUATE SUMMARIZECOLUMNS('Time Intelligence'[Time Intelligence], 'Date'[Year], "m0", CALCULATE([Visual Prev Month Sales], PARALLELPERIOD('Date'[Date], -1, QUARTER)))`;
-  for (const o of [{ unnest: true }, {}]) checkPlan(cp.plan(q5, o), 'agree-5');
+  for (const o of [{ unnest: true }, { optimize: true }]) checkPlan(cp.plan(q5, o), 'agree-5');
 });

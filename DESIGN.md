@@ -275,8 +275,11 @@ in CI, and counts the operators the plans use.
 A table VAR and a calculated table are definitions (▭ V1, drawn below the tree): evaluated
 once, as DAX does, and read at each use.
 
-The optimizer (`src/passes/`) rewrites the plan into one that means the same, for every engine.
-Its first pass is decorrelation: an apply, and
+The passes (`src/passes/`) rewrite the plan into one that means the same, for every engine. There are
+two ways through them: the one `compile` writes every engine's SQL from, and `plan`, `explain`,
+`planSql` and `substrait` give (unnested, below); and the optimizer's own (`{ optimize: true }`),
+which decorrelates the plan another way and which CI holds the first to, query by query.
+The optimizer's first pass is decorrelation: an apply, and
 an EXISTS a row reads, become joins and groupings. An aggregate whose rows match the outer row
 on equal values is its rows grouped by those values, left-joined to the outer rows (the plan
 above: one γ by Category, and TREATAS a γ by its value); any other is unnested in general
@@ -309,7 +312,7 @@ group's two forms, the smaller plan after the passes is kept. A column is named 
 the query (`_c1`, `_c2`, …), so a query compiles to the same SQL each time. There is no other
 way to SQL: no fallback, no option to another writer. Speed (`perf.yml`) holds each push's SQL to the commit before's.
 
-**The plan, unnested** (`unnest.js`, `planSql(query, { unnest: true })`): the lowered plan
+**The plan, unnested** (`unnest.js`): the lowered plan
 (fused, its scalars standard) with no apply and no correlated EXISTS. It is a second
 decorrelation, beside the optimizer's, and is top down (Neumann, BTW 2025).
 A correlated EXISTS is a count of its rows (> 0), and no condition where the join leaves only rows
@@ -802,7 +805,7 @@ const { sql, columns } = dax.compile(`
   `planSql(query)` its SQL, `{ sql, columns }` as `compile` gives; `planSqlAll(query)` each
   `EVALUATE`'s, in order, as `compileAll` gives. Each takes a SQL `SELECT`
   over the model too; `plan` and `explain` take `{ optimize: false }` for the plan before the
-  optimizer's passes (which has no SQL).
+  passes (which has no SQL), each `{ optimize: true }` for the one the optimizer's own passes make.
 - `orphanCheck()`: the statement that answers the `orphans` option for every relationship,
   `{ sql, rels }`. `sql` is one `SELECT` of one row, in the compiler's dialect and with its
   `tableSource`, with a boolean for each entry of `rels` (`true`: that relationship's many
@@ -858,8 +861,8 @@ const { sql, columns } = dax.compile(`
   active. `dimensionsOf(measure)`: the tables whose filters reach the measure's, as
   `describe()` lists them (`SHOW SEMANTIC DIMENSIONS … FOR METRIC`).
 - `plan`, `explain`, `planSql`, `planSqlAll` take `{ optimize, correlated, unnest }`; `substrait` also
-  `{ inline, tableName, tableSchema }`. `correlated` is from when DuckDB was given a plan of its own:
-  it gives the same plan as `unnest`, the one `compile` writes its SQL from.
+  `{ inline, tableName, tableSchema }`. `unnest` and `correlated` are from when each was a plan of its
+  own: they give the one there is with no option, which `compile` writes its SQL from.
 - `model`: the model as read; `dialect`: the dialect it writes (neither is the contract: read
   `describe()`).
 

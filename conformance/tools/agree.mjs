@@ -22,7 +22,7 @@ const args = process.argv.slice(2);
 const opt = (name, d) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : d; };
 const COUNT = Number(opt('count', 300)), SEED = Number(opt('seed', 1)), MUTATIONS = Number(opt('mutations', 300));
 const MODELS = opt('models', Object.keys(CONFIG).join(',')).split(',');
-const MODES = { unnest: { unnest: true }, optimized: {} };
+const MODES = { unnest: { unnest: true }, optimized: { optimize: true } };
 const OTHER = ['tsql', 'polars', 'sparksql'];
 
 const e = await engine(join(ROOT, '..'));

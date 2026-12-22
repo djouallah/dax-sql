@@ -9,8 +9,10 @@ before(async () => { h = await harness(bim, setup); });
 
 const Q = 'EVALUATE SUMMARIZECOLUMNS(Category[Category], TREATAS({2024}, \'Date\'[Year]), "Sales", [Sales Amount])';
 
-test('explain draws the query plan: the single fused grouping supplies the groups directly (blank rows dropped), TREATAS a list of its values', () => {
+test('explain draws the query plan, the one the SQL is written from: the single fused grouping supplies the groups directly (blank rows dropped), TREATAS a list of its values', () => {
   const tree = h.dax.explain(Q);
+  assert.equal(tree, h.dax.explain(Q, { unnest: true }));
+  assert.equal(h.dax.planSql(Q).sql, h.dax.compile(Q).sql);
   assert.doesNotMatch(tree, /Apply|∃/);
   // The single fused grouping supplies the groups directly (no self-join), blank rows dropped.
   assert.match(tree, /^π {2}Category = g0, Sales = sum\n└─ σ {2}sum ≠ BLANK\n/);
@@ -35,7 +37,7 @@ test('the query plan\'s SQL answers as the compiled SQL does: unnested and optim
     // Two measures over the same tables by two relationships: not one grouping.
     'EVALUATE SUMMARIZECOLUMNS(\'Date\'[Year], "o", [Sales Amount], "s", CALCULATE([Sales Amount], USERELATIONSHIP(Sales[ShipDate], \'Date\'[Date])))']) {
     const want = sorted(await h.run(q));
-    for (const o of [{ unnest: true }, {}]) assert.deepEqual(sorted(await h.sql(h.dax.planSql(q, o).sql)), want, `${q} (${JSON.stringify(o)})`);
+    for (const o of [{ unnest: true }, { optimize: true }]) assert.deepEqual(sorted(await h.sql(h.dax.planSql(q, o).sql)), want, `${q} (${JSON.stringify(o)})`);
   }
 });
 

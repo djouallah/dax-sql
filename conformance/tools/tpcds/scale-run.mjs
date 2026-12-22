@@ -128,7 +128,7 @@ for (const q of queries) {
   if (answersFile && a.rows) answers[r.id] = { rows: a.n, hash: createHash('sha1').update(norm(a.rows).join('\n')).digest('hex') };
   if (r.ms > 2000) console.log(`slow ${r.id}: ${r.ms} ms`);
   if (agree && sqls.length === 1) {
-    const b = await run(compiler(q.roles).planSql(q.dax).sql);
+    const b = await run(compiler(q.roles).planSql(q.dax, { optimize: true }).sql);
     r.otherMs = Math.round(b.ms);
     if (b.error) r.otherError = b.error;
     else if (a.rows && b.rows && !same(a.rows, b.rows)) r.differs = true;

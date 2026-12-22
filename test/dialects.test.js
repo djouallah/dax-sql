@@ -34,7 +34,7 @@ for (const dialect of ['polars', 'sparksql']) {
 test('every conformance query\'s plan draws: as lowered, unnested and optimized', () => {
   const of = compilerFor('duckdb'), raw = [];
   for (const q of queries) {
-    for (const o of [{ optimize: false }, { unnest: true }, {}]) {
+    for (const o of [{ optimize: false }, { unnest: true }, { optimize: true }]) {
       try { assert.equal(typeof of(q).explain(q.dax, o), 'string'); } catch (e) { if (!(e instanceof DaxError)) raw.push(`${q.model}/${q.family}/${q.id} ${JSON.stringify(o)}: ${e.message.split('\n')[0]}`); }
     }
   }

@@ -190,7 +190,7 @@ for (const q of queries) {
   r.ms = a.ms;
   if (a.error) { r.error = a.error; continue; }
   r.rows = a.rows?.length ?? null;
-  const u = await run(compiler.planSql(v.dax).sql);
+  const u = await run(compiler.planSql(v.dax, { optimize: true }).sql);
   r.optimized = u.error ? `error: ${u.error}` : same(a.rows, u.rows) === false ? 'differs' : 'same';
   if (v.hand != null) {
     const b = await run(v.hand, false);

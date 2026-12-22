@@ -41,7 +41,7 @@ const QUERIES = [
 ];
 
 // The answer of the optimizer's plan.
-const optimized = async q => sorted(await h.sql(h.dax.planSql(q).sql));
+const optimized = async q => sorted(await h.sql(h.dax.planSql(q, { optimize: true }).sql));
 
 test('the unnested plan holds no apply and no correlated EXISTS, and answers as the optimized plan', async () => {
   for (const q of QUERIES) {

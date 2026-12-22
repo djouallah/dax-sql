@@ -32,7 +32,7 @@ const EVERY = Number(opt('every', 1)), INSTANCES = Number(opt('instances', 4)), 
 const MAX = Number(opt('max-queries', Infinity));
 const LEAN = opt('lean', join(REPO, 'formal', '.lake', 'build', 'bin', process.platform === 'win32' ? 'planeval.exe' : 'planeval'));
 const ORACLE_USER = 'oracle@dax-sql.invalid';
-const PIPELINES = { optimized: {}, unnested: { unnest: true } };
+const PIPELINES = { optimized: { optimize: true }, unnested: { unnest: true } };
 
 const src = f => new URL(`../../${f}`, import.meta.url);
 const { createCompiler } = await import(src('src/index.js'));
@@ -379,7 +379,7 @@ for (const [model, qs] of byModel) {
     }
     // Its SQL each way (a way that does not compile is not this check's: agree.mjs's).
     const sqls = DUCKDB ? Object.fromEntries(Object.entries({ compile: () => compiler(q.roles).compile(q.dax).sql,
-      optimized: () => compiler(q.roles).planSql(q.dax, {}).sql,
+      optimized: () => compiler(q.roles).planSql(q.dax, { optimize: true }).sql,
       unnested: () => compiler(q.roles).planSql(q.dax, { unnest: true }).sql }).map(([k, f]) => { try { return [k, { sql: f() }]; } catch { return [k, {}]; } })) : null;
     // Tables for this query: the model's, its values those of the type and the plan's constants.
     const lowered = Object.values(steps)[0]?.[0]?.[1];

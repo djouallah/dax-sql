@@ -401,10 +401,11 @@ export function createCompiler(input, options = {}) {
     if (t.limit != null || t.offset != null) p.plan.limit = { n: t.limit, offset: t.offset };
     return [sqlText ? { ...p, sqlText } : p];
   }
-  // The plan a call asks for: { unnest } or { correlated } (compile's), { optimize: false } (as
-  // lowered), or optimized.
-  const pick = ({ plan, sqlText }, o) => (o.unnest || o.correlated ? (sqlText ? sqlUnnestPipe : unnestPipe)(plan)
-    : o.optimize === false ? plan : (sqlText ? sqlOptimize : optimize)(plan));
+  // The plan a call asks for: with no option compile's, which every engine's SQL is written from
+  // ({ unnest } and { correlated } say so too); { optimize: false } as lowered; { optimize: true } as
+  // the optimizer's own passes make it (passes/index.js), which CI holds compile's to.
+  const pick = ({ plan, sqlText }, o) => (o.unnest || o.correlated || o.optimize == null ? (sqlText ? sqlUnnestPipe : unnestPipe)(plan)
+    : o.optimize ? (sqlText ? sqlOptimize : optimize)(plan) : plan);
   // A measure's type alone: the type of its query's one column, as lowered (no SQL written).
   const measureTypes = new Map();
   const measureType = m => {
@@ -527,11 +528,11 @@ export function createCompiler(input, options = {}) {
     model,
     dialect,
     // One EVALUATE, or a SELECT over the model -> its query plan (plan.js, made by lower.js and
-    // the passes/). { optimize: false }: before the passes (the reference CI checks them with).
+    // the passes/), the one compile writes its SQL from. { optimize: false }: before the passes.
     plan: (text, o = {}) => pick(onePlan(text), checkOptions('plan', o, PLAN)),
     // The query plan drawn as a tree, one per EVALUATE.
     explain: (text, o = {}) => { o = checkOptions('explain', o, PLAN); return plans(text).map(p => drawPlan(pick(p, o))).join('\n\n'); },
-    // The query plan's SQL: { sql, columns } (compile's, with { unnest: true }).
+    // The query plan's SQL: { sql, columns }, as compile gives.
     // Its SQL is written from the plan as Substrait (substrait.js), read back (substrait-read.js):
     // nothing reaches the SQL that the Substrait does not carry (the plan as lowered, which
     // holds DAX's own functions, has no SQL).
@@ -551,7 +552,6 @@ export function createCompiler(input, options = {}) {
     substrait(text, o = {}) {
       o = checkOptions('substrait', o, SUBSTRAIT);
       const p = onePlan(text);
-      // unnest, or optimized: the plan planSql writes its SQL from.
       if (o.optimize === false) throw new DaxError('substrait: the plan as lowered (DAX functions in it) has no Substrait', { code: 'ERROR' });
       const result = toSubstrait(trimScans(pick(p, o), padded), o);
       if (result.dax.length && !o.duckdbExtensions) throw new DaxError(`substrait: this plan requires DuckDB extensions: ${result.dax.join(', ')}`, { code: 'ERROR' });

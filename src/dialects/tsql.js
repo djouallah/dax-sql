@@ -720,9 +720,9 @@ export class TSqlDialect extends Dialect {
       });
       case 'eomonth': return `EOMONTH(${x}, ${int(y)})`;
       case 'add_interval': {
-        const u = unit(z);
-        if (u === 'WEEK') return `DATEADD(DAY, 7 * ${int(y)}, ${x})`;
-        return `DATEADD(${u}, ${int(y)}, ${x})`;
+        const u = unit(z), n = /^-?\d{1,9}$/.test(y) ? y : int(y);
+        if (u === 'WEEK') return `DATEADD(DAY, 7 * ${n}, ${x})`;
+        return `DATEADD(${u}, ${n}, ${x})`;
       }
       // DATEDIFF counts weeks that start on Sunday, as DAX does.
       case 'datediff': return `DATEDIFF_BIG(${unit(z)}, ${x}, ${y})`;

@@ -33,8 +33,10 @@ const DATES = new Set(['start_of', 'end_of', 'today', 'utctoday']);
 // A whole number the plan gives as a constant (a literal, or one negated): its value, else null.
 const constInt = n => (n?.k === 'lit' && Number.isInteger(n.v) ? n.v
   : n?.k === 'pop' && n.op === 'neg' && n.a[0]?.k === 'lit' && Number.isInteger(n.a[0].v) ? -n.a[0].v : null);
-// A constant number of months: an INTERVAL (of months it is, of the month's last day at most).
-const months = (x, k) => (k === 0 ? x : `(${x} ${k > 0 ? '+' : '-'} INTERVAL '${Math.abs(k)} months')`);
+// A date moved by a constant number of days, or of months: an INTERVAL (of months it is, of the
+// month's last day at most).
+const shifted = (x, k, of) => (k === 0 ? x : `(${x} ${k > 0 ? '+' : '-'} INTERVAL '${Math.abs(k)} ${of}')`);
+const months = (x, k) => shifted(x, k, 'months');
 
 
 export class PolarsDialect extends ArrowDialect {
@@ -295,10 +297,10 @@ export class PolarsDialect extends ArrowDialect {
         return `CAST(last_day(${x} + ${int(y)} * INTERVAL '1 month') AS TIMESTAMP)`;
       }
       case 'add_interval': {
-        const u = unit(z);
-        if (u === 'DAY') return `(${x} + ${int(y)} * INTERVAL '1 day')`;
+        const u = unit(z), k = constInt(nodes[1]);
+        if (u === 'DAY') return k != null ? shifted(x, k, 'days') : `(${x} + ${int(y)} * INTERVAL '1 day')`;
         if (u === 'WEEK') return `(${x} + 7 * ${int(y)} * INTERVAL '1 day')`;
-        const per = u === 'YEAR' ? 12 : u === 'QUARTER' ? 3 : 1, k = constInt(nodes[1]);
+        const per = u === 'YEAR' ? 12 : u === 'QUARTER' ? 3 : 1;
         if ((u === 'MONTH' || u === 'QUARTER' || u === 'YEAR') && k != null) return months(x, per * k);
         if (u === 'MONTH' || u === 'QUARTER' || u === 'YEAR') return `(${x} + ${per} * ${int(y)} * INTERVAL '1 month')`;
         if (u === 'SECOND') return `(${x} + CAST(round(CAST(${y} AS NUMERIC) * 1000000) AS BIGINT) * INTERVAL '1 microsecond')`;

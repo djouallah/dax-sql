@@ -94,7 +94,8 @@ export class DuckDBDialect extends Dialect {
         const [m, k] = nodes, call = (v, n) => v?.k === 'pop' && v.op === 'call' && v.name === n;
         if (k?.k === 'lit' && k.v === -1 && call(m, 'add_months') && call(m.a[0], 'date_trunc_month')) {
           const pNode = m.a[0].a[0], p = dateArg(scalar(pNode), pNode), q = m.a[1];
-          return q.k === 'lit' && q.v === 1 ? `last_day(${p})` : `last_day(${p} + to_months(CAST(round(${scalar(q)}) - 1 AS INTEGER)))`;
+          const by = q.k === 'lit' && Number.isInteger(q.v) ? q.v - 1 : null;
+          return by === 0 ? `last_day(${p})` : `last_day(${p} + to_months(${by ?? `CAST(round(${scalar(q)}) - 1 AS INTEGER)`}))`;
         }
       }
     }
@@ -335,9 +336,12 @@ export class DuckDBDialect extends Dialect {
         // TIMESTAMP compared with a date column casts the column, which no hash join takes).
         const d = u === 'HOUR' || u === 'MINUTE' || u === 'SECOND' ? tsArg(x, nodes[0]) : dateArg(x, nodes[0]);
         const asDate = v => (nodes[0]?.t === 'date' ? `CAST(${v} AS DATE)` : v);
-        if (u === 'DAY') return asDate(`(${d} + to_days(CAST(${y} AS INTEGER)))`);
-        if (u === 'WEEK') return asDate(`(${d} + to_days(7 * CAST(${y} AS INTEGER)))`);
-        if (u === 'MONTH' || u === 'QUARTER' || u === 'YEAR') return asDate(`(${d} + to_months(${u === 'YEAR' ? 12 : u === 'QUARTER' ? 3 : 1} * CAST(round(${y}) AS INTEGER)))`);
+        // (A constant number of them as it is.)
+        const whole = v => (/^-?\d{1,9}$/.test(y) ? y : `CAST(${v} AS INTEGER)`), months = whole(`round(${y})`);
+        if (u === 'DAY') return asDate(`(${d} + to_days(${whole(y)}))`);
+        if (u === 'WEEK') return asDate(`(${d} + to_days(7 * ${whole(y)}))`);
+        if (u === 'MONTH') return asDate(`(${d} + to_months(${months}))`);
+        if (u === 'QUARTER' || u === 'YEAR') return asDate(`(${d} + to_months(${u === 'YEAR' ? 12 : 3} * ${months}))`);
         return `(${d} + INTERVAL (${y}) ${u})`;
       }
       case 'datediff': {

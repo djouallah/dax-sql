@@ -56,7 +56,7 @@ test("a filter of the outer rows is one of the values a measure is computed for,
   // The month ends alone, not every date, beside every date: the days of the month up to each.
   const ends = sql(`EVALUATE ADDCOLUMNS(FILTER(ALL('Date'[Date]), 'Date'[Date] = EOMONTH('Date'[Date], 0)),
     "n", VAR d = 'Date'[Date] RETURN COUNTROWS(DATESINPERIOD('Date'[Date], d, -1, MONTH)))`);
-  assert.equal(count(ends, /= COALESCE\(last_day\(CAST\(_c\d+ AS TIMESTAMP\) \+/g), 2, ends);
+  assert.equal(count(ends, /WHERE \(COALESCE\((_c\d+), DATE '1899-12-30'\) = COALESCE\(last_day\(CAST\(\1 AS TIMESTAMP\)\), /g), 2, ends);
   const rows = (await h.sql(ends)).filter(r => r.Date != null);
   assert.equal(rows.length, 24);
   for (const r of rows) assert.equal(r.n, Number(r.Date.slice(8)), r.Date);

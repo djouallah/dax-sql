@@ -464,12 +464,12 @@ export class SparkSqlDialect extends Dialect {
       case 'add_interval': {
         const u = unit(z);
         const asDate = v => `CAST(${v} AS TIMESTAMP)`;
-        if (u === 'DAY') return nodes[0]?.t === 'date' ? asDate(`DATE_ADD(CAST(${x} AS DATE), CAST(${int(y)} AS INT))`) : `TIMESTAMP_MICROS(UNIX_MICROS(CAST(${x} AS TIMESTAMP)) + CAST(${int(y)} AS BIGINT) * 86400000000L)`;
-        if (u === 'WEEK') return nodes[0]?.t === 'date' ? asDate(`DATE_ADD(CAST(${x} AS DATE), CAST(7 * ${int(y)} AS INT))`) : `TIMESTAMP_MICROS(UNIX_MICROS(CAST(${x} AS TIMESTAMP)) + CAST(${int(y)} AS BIGINT) * 604800000000L)`;
-        if (u === 'MONTH' || u === 'QUARTER' || u === 'YEAR') {
-          const mul = u === 'YEAR' ? 12 : u === 'QUARTER' ? 3 : 1;
-          return asDate(`ADD_MONTHS(CAST(${x} AS DATE), CAST(${mul} * ${int(y)} AS INT))`);
-        }
+        // (A constant number of them as it is.)
+        const k = /^(-?\d{1,9})L?$/.exec(y)?.[1], n = k ?? `CAST(${int(y)} AS INT)`, big = k ? `${k}L` : `CAST(${int(y)} AS BIGINT)`;
+        if (u === 'DAY') return nodes[0]?.t === 'date' ? asDate(`DATE_ADD(CAST(${x} AS DATE), ${n})`) : `TIMESTAMP_MICROS(UNIX_MICROS(CAST(${x} AS TIMESTAMP)) + ${big} * 86400000000L)`;
+        if (u === 'WEEK') return nodes[0]?.t === 'date' ? asDate(`DATE_ADD(CAST(${x} AS DATE), CAST(7 * ${int(y)} AS INT))`) : `TIMESTAMP_MICROS(UNIX_MICROS(CAST(${x} AS TIMESTAMP)) + ${big} * 604800000000L)`;
+        if (u === 'MONTH') return asDate(`ADD_MONTHS(CAST(${x} AS DATE), ${n})`);
+        if (u === 'QUARTER' || u === 'YEAR') return asDate(`ADD_MONTHS(CAST(${x} AS DATE), CAST(${u === 'YEAR' ? 12 : 3} * ${int(y)} AS INT))`);
         if (u === 'SECOND') return `TIMESTAMP_MICROS(UNIX_MICROS(CAST(${x} AS TIMESTAMP)) + CAST(ROUND(CAST(${y} AS DOUBLE) * 1000000.0e0, 0) AS BIGINT))`;
         const mult = u === 'HOUR' ? 3600000000 : 60000000;
         return `TIMESTAMP_MICROS(UNIX_MICROS(CAST(${x} AS TIMESTAMP)) + CAST(${int(y)} AS BIGINT) * ${mult})`;

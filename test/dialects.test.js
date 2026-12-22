@@ -31,6 +31,19 @@ for (const dialect of ['polars', 'sparksql']) {
   });
 }
 
+test('a date moved by a constant number of months or days: that number alone, on every engine', () => {
+  const moved = (n, unit) => ({ model: 'contoso', dax: `EVALUATE CALCULATETABLE(VALUES('Date'[Date]), DATEADD('Date'[Date], ${n}, ${unit}))` });
+  for (const [dialect, year, days] of [
+    ['duckdb', /to_months\(-12\)/, /to_days\(2\)/],
+    ['tsql', /DATEADD\(MONTH, -12, /, /DATEADD\(DAY, 2, /],
+    ['polars', /_c\d+ - INTERVAL '12 months'/, /_c\d+ \+ INTERVAL '2 days'/],
+    ['sparksql', /ADD_MONTHS\(CAST\(_c\d+ AS DATE\), -12\)/, /\+ 2L \* 86400000000L\)/],
+  ]) {
+    const of = compilerFor(dialect);
+    for (const [q, text] of [[moved(-1, 'YEAR'), year], [moved(2, 'DAY'), days]]) assert.match(of(q).compile(q.dax).sql, text, `${dialect}: ${q.dax}`);
+  }
+});
+
 test('every conformance query\'s plan draws: as lowered, unnested and optimized', () => {
   const of = compilerFor('duckdb'), raw = [];
   for (const q of queries) {

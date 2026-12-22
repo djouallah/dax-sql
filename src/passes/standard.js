@@ -205,7 +205,15 @@ function plainAggregates(r) {
 
 // --- the plan's standard operators -------------------------------------------------------
 const lit = (v, t) => ({ k: 'lit', v, t, nn: v !== null });
-const pop = (op, a, t, nn = false, extra = {}) => ({ k: 'pop', op, a, t, nn, ...extra });
+// (A whole number worked out of constants is one: 12 months times -1, a month and one more.)
+const FOLD = { add: (a, b) => a + b, sub: (a, b) => a - b, mul: (a, b) => a * b, neg: a => -a };
+const pop = (op, a, t, nn = false, extra = {}) => {
+  if (t === 'int' && FOLD[op] && a.every(x => x.k === 'lit' && x.t === 'int' && Number.isSafeInteger(x.v))) {
+    const v = FOLD[op](...a.map(x => x.v));
+    if (Number.isSafeInteger(v)) return lit(v + 0, 'int');
+  }
+  return { k: 'pop', op, a, t, nn, ...extra };
+};
 const cond = (op, a) => pop(op, a, 'bool', true);
 const call = (name, a, t, nn = false) => pop('call', a, t, nn, { name });
 // DAX's runtime error: the query fails with the message.
@@ -1009,7 +1017,7 @@ function fn(x) {
       const next = call('add_months', [call(`date_trunc_${u}`, [p], 'date'), lit(u === 'year' ? 12 : u === 'quarter' ? 3 : 1, 'int')], 'date');
       return call('add_days', [next, lit(-1, 'int')], 'date');
     }
-    case 'eomonth': return call('add_days', [call('add_months', [call('date_trunc_month', [p], 'date'), pop('add', [cast(q, 'int'), lit(1, 'int')], 'int')], 'date'), lit(-1, 'int')], 'date');
+    case 'eomonth': return call('add_days', [call('add_months', [call('date_trunc_month', [p], 'date'), pop('add', [q.k === 'lit' && q.t === 'int' ? q : cast(q, 'int'), lit(1, 'int')], 'int')], 'date'), lit(-1, 'int')], 'date');
     // Weeks that start on Sunday (as SQL Server's DATEDIFF counts them).
     case 'datediff': {
       if (UNIT(s) === 'week') return call('idiv', [call('date_diff_day', [call('add_days', [p, pop('neg', [dow(p)], 'int')], 'date'), call('add_days', [q, pop('neg', [dow(q)], 'int')], 'date')], 'int'), int(7)], 'int');

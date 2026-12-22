@@ -1553,9 +1553,10 @@ is read, and a blank-safe key is `IS NOT DISTINCT FROM`. Where it differs from D
 
 ### Polars
 
-`dialect: 'polars'` writes `arrow.js`'s SQL as Polars' SQLContext reads it (Polars 2.2), over
-the query plan unnested, as every engine's: Polars main does not unnest every correlated subquery
-yet (pola-rs/polars#31372, #31373). Where it differs from `arrow.js`'s:
+`dialect: 'polars'` writes `arrow.js`'s SQL as Polars' SQLContext reads it: Polars main's, at the
+commit in `conformance/engines/dax-sql-polars/polars.ref`. A release is behind it: 2.2.0 has no
+`ERROR`, `LAST_DAY`, `ASCII`, `LOG` of one argument, nor a number times an interval. Where it
+differs from `arrow.js`'s:
 
 - No `MATERIALIZED`. Each relation a SELECT reads is a CTE of its own (`flatSql`): Polars runs the
   suite 13% faster so than with relations nested.
@@ -1564,15 +1565,14 @@ yet (pola-rs/polars#31372, #31373). Where it differs from `arrow.js`'s:
 - A date is a `TIMESTAMP` at midnight, as a DAX date is a date and time: a Polars `DATE` takes no
   time of day. A difference of dates in days is the days since 1970 (a date less a date is a
   duration).
-- An interval is of a fixed length: a constant number of months is `INTERVAL 'k months'`, any
-  other number made of the date's parts.
+- A constant number of days or months is `INTERVAL 'k months'`, any other `n * INTERVAL '1 month'`.
 - A blank-safe key is `IS NOT DISTINCT FROM` (no `ARRAY = ARRAY`, no `ROW()::record`).
 - `ROUND`'s places are a constant. Whole numbers are 64 bits: Polars computes a `CASE`'s
   branches no row takes, and a failing cast there fails the query.
 
 `conformance/engines/dax-sql-polars/adapter.mjs` runs the suite on Polars over the CSVs
-(`worker.py`, one process for each model), each query matching Power BI or not. `polars.yml` runs it on each push that changes the
-compiler or the suite, on Polars 2.2.0 from pip.
+(`worker.py`, one process for each model), each query matching Power BI or not. `polars.yml` runs
+it, by hand, on that commit of Polars main, or on a release from PyPI (`version`).
 
 ### Tests
 

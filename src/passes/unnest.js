@@ -540,38 +540,55 @@ function bind(c, F, dc) {
 // join's side has its values and maybe more), both sides of an inner or cross join that each has
 // some (a cross join's values are its sides' crossed; an inner join's, some of them), a
 // definition's rows. A left join with values of F on both sides is a part itself. More values than L's are no harm: each row R' has for a value L has not is dropped by the join
-// to L. [{ rel, map: F -> its column there }].
+// to L. The filters passed are the part's where it has the columns they read: the rows of a measure
+// for each month's last day are those of 37 dates, not of the table's 1,097 (patterns
+// time-datesinperiod-from-month-ends). [{ rel, map: F -> its column there }].
 function domain(L, F) {
-  const walk = (r, map) => {
+  const down = (r, map, conds) => {
     for (;;) {
-      const cols = [...map.values()];
-      const through = (src, m) => (cols.every(c => src.cols.includes(m.get(c) ?? c)) ? { src, m } : null);
+      // The relation below, where it has the columns of F as they are; at: a column's there.
+      const to = (src, at) => ([...map.values()].every(c => src.cols.includes(at(c))) ? { src, at } : null);
+      const same = src => to(src, c => (src.cols.includes(c) ? c : undefined));
       let next = null;
       if (r.k === 'project' || r.k === 'aggregate') {
         const by = new Map((r.k === 'project' ? r.items : r.keys).map(i => [i.col, i.expr]));
-        if (cols.every(c => by.get(c)?.k === 'ref')) next = through(r.src, new Map(cols.map(c => [c, by.get(c).col])));
-      } else if (r.k === 'distinct' || r.k === 'window' || r.k === 'select') next = through(r.src, new Map());
-      else if (r.k === 'join') {
-        next = through(r.left, new Map()) ?? (r.kind === 'left' ? null : through(r.right, new Map()));
+        next = to(r.src, c => (by.get(c)?.k === 'ref' ? by.get(c).col : undefined));
+      } else if (r.k === 'distinct' || r.k === 'window' || r.k === 'select') {
+        next = same(r.src);
+        if (r.k === 'select') conds = [...conds, ...conjuncts(r.pred).filter(repeatable)];
+      } else if (r.k === 'join') {
+        next = same(r.left) ?? (r.kind === 'left' ? null : same(r.right));
         if (!next) {
           const side = rel => new Map([...map].filter(([, c]) => rel.cols.includes(c)));
+          const of = rel => conds.filter(c => [...refsOf(c)].every(x => rel.cols.includes(x)));
           const a = side(r.left), b = side(r.right);
           // A left join's right: its values, and a blank (a left row it has none for).
-          const right = r.kind === 'left' ? walk(r.right, b).map(p => ({ ...p, blank: true })) : null;
+          const right = r.kind === 'left' ? down(r.right, b, of(r.right)).map(p => ({ ...p, blank: true })) : null;
           if (!a.size && right) return right;
           // A left join's values of both sides: its own, not its sides' crossed (a fact's rows to
           // its dimensions: the dimensions' sizes multiplied, 1,097 dates × 16 titles × 47 colors
           // × 4 currencies where the rows have some thousands; a date's values crossed with the
           // fact's others, millions of rows for a range on dates).
-          if (!right && a.size && b.size && a.size + b.size === map.size) return [...walk(r.left, a), ...walk(r.right, b)];
+          if (!right && a.size && b.size && a.size + b.size === map.size) return [...down(r.left, a, of(r.left)), ...down(r.right, b, of(r.right))];
         }
-      } else if (r.k === 'shared') next = through(r.def.rel, new Map(r.cols.map((c, i) => [c, r.picks[i]])));
-      if (!next) return [{ rel: r, map }];
-      map = new Map([...map].map(([f, c]) => [f, next.m.get(c) ?? c]));
-      r = next.src;
+      } else if (r.k === 'shared') next = to(r.def.rel, c => r.picks[r.cols.indexOf(c)]);
+      if (!next) return [{ rel: conds.length ? P.select(r, P.and(conds)) : r, map }];
+      const { src, at } = next;
+      map = new Map([...map].map(([f, c]) => [f, at(c)]));
+      conds = conds.filter(c => [...refsOf(c)].every(x => src.cols.includes(at(x)))).map(c => subst(c, new Map([...refsOf(c)].map(x => [x, at(x)]))));
+      r = src;
     }
   };
-  return walk(L, new Map(F.map(f => [f, f])));
+  return down(L, new Map(F.map(f => [f, f])), []);
+}
+// Whether a condition on a row's columns can be tested on more rows than it was: no subquery, nothing
+// that raises an error or that is another value each time (RAND).
+function repeatable(c) {
+  let ok = refsOf(c).size > 0;
+  walk(c, x => {
+    if (x.k === 'exists' || x.op === 'defined' || (x.op === 'cast' && x.a[0].t === 'string') || (x.op === 'call' && /^(error$|parse_number$|dax_)/.test(x.name))) ok = false;
+  });
+  return ok;
 }
 
 // --- scalars -------------------------------------------------------------------------------

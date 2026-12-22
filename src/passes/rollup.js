@@ -713,7 +713,8 @@ function optimizeFanoutDcount(root, model) {
     return x;
   };
 
-  // Match `M` as a monotonic range mapping: `DISTINCT?(PROJECT?(APPLY(P_bounds, SELECT(SCAN D, d op bound))))`.
+  // Match `M` as a monotonic range mapping: `DISTINCT?(PROJECT?(APPLY(P_bounds, SELECT(SCAN D, d op bound))))`,
+  // or, unnested, `DISTINCT?(PROJECT?(P_bounds JOIN SCAN D ON d op bound))`.
   // Returns { def, pBounds, dScan, dCol, op, boundExpr, colToP: Map<mCol, pCol>, mDateCol } or null.
   const matchMonotonicMap = (mRel, mDateCol, keyMCols) => {
     let cur = mRel, def = null;
@@ -738,9 +739,10 @@ function optimizeFanoutDcount(root, model) {
       }
       break;
     }
-    if (cur.k !== 'apply' || cur.right.k !== 'select' || cur.right.src.k !== 'scan') return null;
-    const pBounds = cur.left, sel = cur.right, dScan = sel.src;
-    if (free(pBounds).size) return null;
+    let pBounds, dScan, pred;
+    if (cur.k === 'apply' && cur.right.k === 'select') { pBounds = cur.left; dScan = cur.right.src; pred = cur.right.pred; }
+    else if (cur.k === 'join' && cur.kind === 'inner') { [pBounds, dScan] = cur.right.k === 'scan' ? [cur.left, cur.right] : [cur.right, cur.left]; pred = cur.on; }
+    if (dScan?.k !== 'scan' || free(pBounds).size) return null;
     const dCol = toInner.get(mDateCol);
     if (!dCol || !dScan.cols.includes(dCol) || !MONO_T.has(dCol.t)) return null;
     const pSet = new Set(pBounds.cols);
@@ -750,7 +752,6 @@ function optimizeFanoutDcount(root, model) {
       if (!pc || !pSet.has(pc)) return null;
       colToP.set(kc, pc);
     }
-    const pred = sel.pred;
     if (pred?.k !== 'pop' || !INEQ.has(pred.op) || pred.a.length !== 2) return null;
     const isDateSide = x => {
       if (x.k === 'ref' && x.col === dCol) return true;

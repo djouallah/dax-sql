@@ -45,3 +45,19 @@ test('the unnested plan holds no apply and no correlated EXISTS, and answers as 
     assert.deepEqual(sorted(await h.sql(h.dax.planSql(q, { unnest: true }).sql)), sorted(await h.run(q)), q);
   }
 });
+
+test("a filter of the outer rows is one of the values a measure is computed for, unless it is another each time", async () => {
+  const sql = q => h.dax.planSql(q, { unnest: true }).sql;
+  const count = (s, re) => (s.match(re) ?? []).length;
+  // The month ends alone, not every date, beside every date: the days of the month up to each.
+  const ends = sql(`EVALUATE ADDCOLUMNS(FILTER(ALL('Date'[Date]), 'Date'[Date] = EOMONTH('Date'[Date], 0)),
+    "n", VAR d = 'Date'[Date] RETURN COUNTROWS(DATESINPERIOD('Date'[Date], d, -1, MONTH)))`);
+  assert.equal(count(ends, /= COALESCE\(last_day\(CAST\(_c\d+ AS TIMESTAMP\) \+/g), 2, ends);
+  const rows = (await h.sql(ends)).filter(r => r.Date != null);
+  assert.equal(rows.length, 24);
+  for (const r of rows) assert.equal(r.n, Number(r.Date.slice(8)), r.Date);
+  // RAND is drawn once for each row, not again for its values.
+  const alone = 'FILTER(VALUES(Product[Price]), RAND() >= 0)';
+  const drawn = sql(`EVALUATE ADDCOLUMNS(${alone}, "n", COUNTROWS(FILTER(ALL(Product), Product[Price] <= EARLIER(Product[Price]))))`);
+  assert.equal(count(drawn, /random\(\)/g), count(sql(`EVALUATE ${alone}`), /random\(\)/g), drawn);
+});

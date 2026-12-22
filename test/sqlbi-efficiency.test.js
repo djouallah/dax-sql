@@ -698,6 +698,11 @@ test('general-purpose opts: dim-leaf sortKey lift, TOPN FD attr deferral, FD joi
     WHERE t.td IS NOT NULL OR m.m IS NOT NULL ORDER BY 1, 2
   `);
   assert.deepEqual(gotAsof.map(Object.values), wantAsof.map(Object.values));
+  // (Unnested, the mapping is a join on the range: the plan of every other dialect.)
+  const unnestedAsof = createCompiler(model, { dialect: 'duckdb' }).planSql(asofDax, { unnest: true }).sql;
+  assert.match(unnestedAsof, /\bMIN\(/i, `unnested as-of DISTINCTCOUNT should compute MIN(date) per key:\n${unnestedAsof}`);
+  assert.deepEqual((await runSql(unnestedAsof)).map(Object.values), wantAsof.map(Object.values));
+  for (const dialect of ['tsql', 'polars', 'sparksql']) assert.match(createCompiler(model, { dialect }).compile(asofDax).sql, /\bMIN\(/i, dialect);
 
   // 6. 09 & 10 Pareto cumulative & total collapse to single-pass OVER () + OVER (ORDER BY ...) with 0 CTEs on all 4 dialects.
   for (const prefix of ['09-', '10-']) {

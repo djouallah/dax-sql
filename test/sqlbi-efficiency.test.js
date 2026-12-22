@@ -492,7 +492,7 @@ test('efficiency: post-rollup outer+pushdown filters "product" before joining "s
   assert.equal(countSalesScans(dk07), 3, `07 [duckdb default] should have only 1 work scan + 2 orphan checks (3 total):\n${dk07}`);
   // Default mode: 23 pushes DISTINCT(CustomerKey) below LEFT JOIN customer and replaces COUNT(DISTINCT) with COUNT.
   const dk23 = dkDef.compile(queryById('23-').dax).sql;
-  assert.match(dk23, /FROM\s+\(SELECT\s+DISTINCT\s+\*\s+FROM\s+\(SELECT\s+t\d+\."CustomerKey"[^)]+FROM\s+"sales"/i,
+  assert.match(dk23, /FROM\s+\(SELECT\s+DISTINCT\s+t\d+\."CustomerKey"\s+AS\s+\w+\s+FROM\s+"sales"/i,
     `23 [duckdb default] should push DISTINCT(CustomerKey) below LEFT JOIN customer:\n${dk23}`);
   // Default mode: 25 & 41 keep selective date filters pushed onto sales (do not drop WHERE into full scan).
   const dk41 = dkDef.compile(queryById('41-').dax).sql;
@@ -522,7 +522,7 @@ test('efficiency: 23, 20, and 47 eliminate nested LATERAL, PK DISTINCT, stacked 
     const q = queryById(prefix);
     const dkSql = compiler10M.compile(q.dax).sql;
     assert.doesNotMatch(dkSql, /\bLATERAL\b/i, `${q.id} [duckdb] still emits nested LATERAL:\n${dkSql}`);
-    assert.doesNotMatch(dkSql, /SELECT\s+DISTINCT\s+\*\s+FROM\s+\(SELECT[^()]*"CustomerKey"/i, `${q.id} [duckdb] runs redundant DISTINCT over PK CustomerKey:\n${dkSql}`);
+    assert.doesNotMatch(dkSql, /SELECT\s+DISTINCT\s+(?:\*\s+FROM\s+\(SELECT\s+)?[^()]*"CustomerKey"/i, `${q.id} [duckdb] runs redundant DISTINCT over PK CustomerKey:\n${dkSql}`);
     assert.doesNotMatch(dkSql, /GROUP\s+BY\s+_c\d+\)\s+AS\s+\w+\s+GROUP\s+BY\s+_c\d+/i, `${q.id} [duckdb] emits stacked identical GROUP BY:\n${dkSql}`);
     const tsSql = ts.compile(q.dax).sql;
     assert.doesNotMatch(tsSql, /ON\s+\(\(_c\d+\s*=\s*_c\d+\)\s+AND\s+\([^)]*DATALENGTH/i,
@@ -716,8 +716,10 @@ test('general-purpose opts: dim-leaf sortKey lift, TOPN FD attr deferral, FD joi
 
   // 7. 35 fuses sibling RANK + DENSE_RANK windows into one LEFT JOIN and fuses sibling CROSS JOIN count aggregates.
   const q35Sql = createCompiler(model, { dialect: 'duckdb' }).compile(queryById('35-').dax).sql;
-  assert.equal((q35Sql.match(/\bFROM v19\b/g) ?? []).length, 2, `35 should reference v19 twice (1 fused window join + 1 fused count agg):\n${q35Sql}`);
-  assert.doesNotMatch(q35Sql, /\bv30\b|\bv32\b/, `35 should drop redundant v30/v32 CTEs:\n${q35Sql}`);
+  const ctes = [...q35Sql.matchAll(/^(?:WITH )?(v\d+) AS (?:MATERIALIZED )?\(/gm)].map(m => m[1]);
+  assert.equal(ctes.length, 5, `35 should drop its redundant CTEs (${ctes.join(', ')}):\n${q35Sql}`);
+  // (The fourth: the brands with their measures, which the windows rank.)
+  assert.equal((q35Sql.match(new RegExp(`\\bFROM ${ctes[3]}\\b`, 'g')) ?? []).length, 2, `35 should reference ${ctes[3]} twice (1 fused window join + 1 fused count agg):\n${q35Sql}`);
 });
 
 

@@ -291,7 +291,8 @@ grouping), joins (`joins.js`: a filter over a cross join, a join), the standard 
 a running total's, has them added as decimals, the same in any order) and sharing (`share.js`:
 a subtree held more than once, up to its columns' ids, one definition read where each was),
 inlining (`inline.js`: a definition read once, its relation where it is read), renames
-(`renames.js`: a projection that only names its input's columns anew, dropped) and
+(`renames.js`: a projection that only names its input's columns anew, dropped; one of columns and
+their COALESCE with a constant, written into the projection above it) and
 pruning (`prune.js`: each relation keeps the columns something above it reads; a distinct all
 its columns, a grouping all its keys).
 `planSql(query)` writes the query plan in a dialect's SQL.

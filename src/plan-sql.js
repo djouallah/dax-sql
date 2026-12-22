@@ -500,6 +500,8 @@ export class PlanSql {
         }
         // Over a projection: SELECT DISTINCT of its values.
         if (r.src.k === 'project' && r.src.items.length) return `SELECT DISTINCT ${r.src.items.map(i => `${this.val(i.expr, i.col)} AS ${cn(i.col)}`).join(', ')} FROM ${read(r.src.src)}`;
+        // Over a table: of its columns.
+        if (r.src.k === 'scan') return this.rel(r.src).replace('SELECT', 'SELECT DISTINCT');
         return `SELECT DISTINCT * FROM ${read(r.src)}`;
       }
       case 'aggregate': {

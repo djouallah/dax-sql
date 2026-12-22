@@ -99,6 +99,23 @@ test('a cast after a left join keeps the unmatched row on every plan route', asy
     assert.deepEqual((await con.runAndReadAll(sql)).getRows(), [[2n, 0n], [99n, null]]);
 });
 
+test('text equal to a constant: whatever the case of an ASCII letter, no other letter taken for one', async () => {
+  await con.run("CREATE TABLE Txt(k BIGINT, c VARCHAR); INSERT INTO Txt VALUES (1,'Audio'),(2,'AUDIO'),(3,'audıo'),(4,'Été'),(5,'ÉTÉ'),(6,'été'),(7,''),(8,NULL),(9,'ſale'),(10,'Sale')");
+  const t = createCompiler({ tables: [{ name: 'Txt', columns: [{ name: 'k', type: 'int', key: true }, { name: 'c', type: 'string' }] }] });
+  for (const [p, want] of [
+    ['Txt[c] = "audio"', [1, 2]],
+    ['Txt[c] <> "SALE"', [1, 2, 3, 4, 5, 6, 7, 8, 9]],
+    ['Txt[c] IN {"audio", "sale"}', [1, 2, 10]],
+    ['NOT Txt[c] IN {"audio", "sale"}', [3, 4, 5, 6, 7, 8, 9]],
+    ['Txt[c] = "Été"', [4]],
+  ]) {
+    const { sql } = t.compile(`EVALUATE SELECTCOLUMNS(FILTER(Txt, ${p}), "k", Txt[k]) ORDER BY [k]`);
+    assert.deepEqual((await con.runAndReadAll(sql)).getRows().map(r => Number(r[0])), want, `${p}\n${sql}`);
+    // A constant of ASCII alone needs no translate().
+    if (!/É/.test(p)) assert.doesNotMatch(sql, /translate\(/, sql);
+  }
+});
+
 test('ALLEXCEPT keeps a calculated column of the current row under context transition', async () => {
   await con.run('CREATE TABLE V(k BIGINT); INSERT INTO V VALUES (1),(2),(3)');
   const v = createCompiler({ tables: [{ name: 'V', columns: [{ name: 'k', type: 'int', key: true }, { name: 'Bucket', type: 'int', dax: 'MOD(V[k],2)' }] }] });

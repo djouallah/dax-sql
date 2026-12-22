@@ -84,6 +84,13 @@ test('a count of the rows a key matches is not tested where every row left has o
   assert.deepEqual(sorted(await h.sql(sql)), await optimized(empty), empty);
 });
 
+test('a count over no rows is a blank in one step, not a 0 the projection above makes blank', async () => {
+  const q = 'EVALUATE SUMMARIZECOLUMNS(Product[Color], "n", CALCULATE(COUNTROWS(Customer), Sales))';
+  const { sql } = h.dax.compile(q);
+  assert.doesNotMatch(sql, /COALESCE\(_c\d+, 0\) AS/, sql);
+  assert.deepEqual(sorted(await h.sql(sql)), await optimized(q), q);
+});
+
 test('a key matched to itself and TRUE are no conditions: the groups and their measures one read of the fact', async () => {
   const q = `EVALUATE SUMMARIZE(Sales, Product[Color], Customer[City], "n", COUNTROWS(ALL(Product)), "m", MIN(Sales[Amount]))`;
   const { sql } = h.dax.compile(q);

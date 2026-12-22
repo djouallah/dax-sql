@@ -157,6 +157,7 @@ async function answer(ses, q) {
     const results = [];
     for (const { sql, columns } of all) {
       if (process.env.TSQL_SHOW) console.error(`${q.id}\n${sql}\n`);
+      if (process.env.TSQL_PLANS) await plan(ses, q.id, sql);
       const t0 = performance.now();
       const r = await ses.run(sql);
       times.push({ id: q.id, ms: Math.round(performance.now() - t0), bytes: sql.length });
@@ -171,6 +172,19 @@ async function answer(ses, q) {
     const said = e.message || (e.errors ?? []).map(x => x.message).join('; ') || String(e);
     return { id: q.id, error: `${e.code ? `${e.code}: ` : ''}${said.split('\n')[0]}` };
   }
+}
+
+// With TSQL_PLANS, each query's estimated plan (SHOWPLAN_XML) and its SQL, written to that folder.
+async function plan(ses, id, sql) {
+  const file = join(process.env.TSQL_PLANS, id.replace(/\W+/g, '_'));
+  writeFileSync(`${file}.sql`, sql);
+  try {
+    await ses.run('SET SHOWPLAN_XML ON');
+    writeFileSync(`${file}.xml`, (await ses.run(sql)).rows.map(r => r[0]).join('\n'));
+  } catch (e) {
+    writeFileSync(`${file}.txt`, String(e.message ?? e));
+  }
+  await ses.run('SET SHOWPLAN_XML OFF').catch(() => {});
 }
 
 // With TSQL_TIMES, each query's time to answer (ms) and its SQL's length, written to that file.

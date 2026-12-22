@@ -1,16 +1,24 @@
 # A change's SQL against its base's, timed on one runner (conformance/tools/tpcds/scale-ab.mjs):
 # across two runs of scale.yml a runner can be a third slower or faster. A measure, not a gate.
+# Or on Fabric (engine: tsql), each commit's SQL in turn (conformance/tools/tpcds/fabric-ab.mjs).
 name: A/B
 
 on:
   workflow_dispatch:
     inputs:
       base:
-        description: "The commit to compare with"
+        description: "The commit to compare with (on Fabric, one or more, by spaces)"
         required: true
       head:
         description: "The commit compared (by default the ref run)"
         default: ""
+      engine:
+        description: "duckdb, or tsql on Fabric (SF1, and a grep)"
+        type: choice
+        default: duckdb
+        options:
+          - duckdb
+          - tsql
       sf:
         description: "TPC-DS scale factor"
         default: "10"
@@ -30,7 +38,67 @@ permissions:
   contents: read
 
 jobs:
+  # The login is main's alone, so each commit is one of main's history.
+  fabric:
+    if: inputs.engine == 'tsql'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    concurrency:
+      group: tsql
+    permissions:
+      contents: read
+      id-token: write   # OIDC federated login to Azure
+    env:
+      COMMITS: ${{ inputs.base }} ${{ inputs.head || github.sha }}
+      GREP: ${{ inputs.grep }}
+      TSQL_HOST: ${{ vars.TSQL_HOST }}
+      TSQL_DB: ${{ vars.TSQL_DB }}
+      TSQL_TIMEOUT_MS: "120000"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
+        working-directory: conformance/engines/dax-sql-tsql
+      - name: The commits' checkouts
+        run: |
+          for c in $COMMITS; do
+            sha=$(git rev-parse --verify "$c^{commit}")
+            git merge-base --is-ancestor "$sha" origin/main || { echo "::error::$c is not a commit of main's"; exit 1; }
+            dir="$RUNNER_TEMP/at/${sha:0:8}"
+            git worktree add "$dir" "$sha"
+            ln -s "$GITHUB_WORKSPACE/node_modules" "$dir/node_modules"
+            echo "$dir" >> "$RUNNER_TEMP/dirs"
+          done
+      - name: Azure federated login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+      - name: Mint the SQL endpoint's token
+        run: |
+          TOKEN=$(az account get-access-token --resource https://database.windows.net --query accessToken -o tsv)
+          echo "::add-mask::$TOKEN"
+          echo "TSQL_TOKEN=$TOKEN" >> "$GITHUB_ENV"
+      - name: Each commit's SQL on Fabric at SF${{ env.SF }}
+        run: |
+          export TSQL_MODEL="tpcds_sf$(echo "$SF" | tr . _)"
+          mapfile -t dirs < "$RUNNER_TEMP/dirs"
+          node conformance/tools/tpcds/fabric-ab.mjs --grep "$GREP" --report "$RUNNER_TEMP/ab/fabric.json" --plans "$RUNNER_TEMP/ab/plans" "${dirs[@]}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ab-fabric
+          path: ${{ runner.temp }}/ab
+
   ab:
+    if: inputs.engine != 'tsql'
     runs-on: ubuntu-latest
     timeout-minutes: 300
     steps:

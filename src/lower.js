@@ -1923,7 +1923,7 @@ class Fusion {
       // mapping is of the tuples, the scan's row joined on each of them.)
       const T = f.cols[0]?.table;
       // (Not the scanned table's own columns, a row matched by its identity: the semi-join of its
-      // rows, passes/semijoins.js, is that.)
+      // rows is that.)
       const c = f.cols.length === 1 ? f.cols[0] : !f.cols.every(y => y.table === T) ? null : T.key && f.cols.includes(T.key) ? T.key : !T.calc && T !== S.table ? [...f.cols] : null;
       const cT = Array.isArray(c) ? c[0]?.table : c?.table;
       if (f.kind !== 'rel' || !c || via.length || !NULL_EMPTY.has(x.fn) || !exp.has(cT.name)

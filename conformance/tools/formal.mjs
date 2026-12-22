@@ -8,8 +8,8 @@
 //   - DAX's operators and functions before `standard` (and any function the plan does not define)
 //     are uninterpreted: a function of their name and arguments, made up anew for each instance. A
 //     pass that does not rewrite them keeps the answer whatever they mean. `standard` gives them
-//     their meaning, so it is the one pass not compared; every other is, and the three pipelines'
-//     plans after it (optimized, correlated, unnested) with each other.
+//     their meaning, so it is the one pass not compared; every other is, and the two pipelines'
+//     plans after it (optimized, unnested) with each other.
 //   - An answer the plan leaves open (ROW_NUMBER among ties, a limit inside ties) is not compared.
 //   - --duckdb: on DuckDB over the same tables, compile's SQL and planSql's of each pipeline give
 //     the same rows (agree.mjs's check, on tables made to break a plan); and the optimized plan's
@@ -32,7 +32,7 @@ const EVERY = Number(opt('every', 1)), INSTANCES = Number(opt('instances', 4)), 
 const MAX = Number(opt('max-queries', Infinity));
 const LEAN = opt('lean', join(REPO, 'formal', '.lake', 'build', 'bin', process.platform === 'win32' ? 'planeval.exe' : 'planeval'));
 const ORACLE_USER = 'oracle@dax-sql.invalid';
-const PIPELINES = { optimized: {}, correlated: { correlated: true }, unnested: { unnest: true } };
+const PIPELINES = { optimized: {}, unnested: { unnest: true } };
 
 const src = f => new URL(`../../${f}`, import.meta.url);
 const { createCompiler } = await import(src('src/index.js'));
@@ -379,7 +379,7 @@ for (const [model, qs] of byModel) {
     }
     // Its SQL each way (a way that does not compile is not this check's: agree.mjs's).
     const sqls = DUCKDB ? Object.fromEntries(Object.entries({ compile: () => compiler(q.roles).compile(q.dax).sql,
-      optimized: () => compiler(q.roles).planSql(q.dax, {}).sql, correlated: () => compiler(q.roles).planSql(q.dax, { correlated: true }).sql,
+      optimized: () => compiler(q.roles).planSql(q.dax, {}).sql,
       unnested: () => compiler(q.roles).planSql(q.dax, { unnest: true }).sql }).map(([k, f]) => { try { return [k, { sql: f() }]; } catch { return [k, {}]; } })) : null;
     // Tables for this query: the model's, its values those of the type and the plan's constants.
     const lowered = Object.values(steps)[0]?.[0]?.[1];
@@ -423,7 +423,7 @@ for (const [model, qs] of byModel) {
         else {
           const got = {};
           for (const [k, v] of Object.entries(sqls)) if (v.sql) got[k] = await runSql(v.sql);
-          for (const k of ['optimized', 'correlated', 'unnested']) {
+          for (const k of ['optimized', 'unnested']) {
             if (!got.compile || !got[k]) continue;
             agreeing.compared++;
             if (agrees(got.compile, got[k], q.dax)) continue;
@@ -485,7 +485,7 @@ const summary = [
   `### The plan's passes against its Lean semantics (formal.mjs, seed ${SEED})`, '',
   `${tally.queries} queries (every ${EVERY}${MODELS ? ` of ${MODELS.join(', ')}` : ''}), ${INSTANCES} instances of tiny tables: ${tally.plans} plans evaluated, ${tally.compared} pairs compared, ${tally.open} left open (ties, not modeled). ${tally.mismatches} mismatch${tally.mismatches === 1 ? '' : 'es'}.`, '',
   ...(MUTANTS ? [`Mutants (the optimized plan broken on purpose): ${[...killed.values()].filter(Boolean).length} of ${killed.size} told apart. ${Object.entries([...killed].reduce((m, [k, v]) => { const kind = k.split('|')[2]; m[kind] ??= [0, 0]; m[kind][1]++; if (v) m[kind][0]++; return m; }, {})).map(([k, [a, n]]) => `${k}: ${a}/${n}`).join('; ')}.`, ''] : []),
-  ...(DUCKDB ? [`DuckDB on the same tables, compile's SQL against planSql's (optimized, correlated, unnested): ${agreeing.compared} compared; ${agreeing.failures.length} differ.`, '',
+  ...(DUCKDB ? [`DuckDB on the same tables, compile's SQL against planSql's (optimized, unnested): ${agreeing.compared} compared; ${agreeing.failures.length} differ.`, '',
     ...agreeing.failures.slice(0, 30).map(f => `- ${f.model} ${f.query}: **${f.plan}**, instance ${f.instance}, ${Object.values(f.tables).reduce((n, t) => n + t.rows.length, 0)} rows\n  compile: \`${f.compile.slice(0, 200)}\`\n  ${f.plan}: \`${f.other.slice(0, 200)}\``), ''] : []),
   ...(DUCKDB ? [`DuckDB (planSql over the same tables) against the plan's answer: ${duck.compared} compared, ${duck.skipped} not (a function the evaluator makes up, or an answer left open); ${duck.failures.length} differ.`, '',
     ...duck.failures.slice(0, 30).map(f => `- ${f.model} ${f.query}, instance ${f.instance}

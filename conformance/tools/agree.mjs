@@ -1,7 +1,7 @@
 // dax-sql held to itself, with no Power BI: random queries (fuzz-grammar.mjs, extended) over each
 // model and its data, each compiled every way its SQL can be written and run on DuckDB:
-//   - compile() (the correlated plan, as DuckDB is given it), and planSql's correlated, unnested
-//     and optimized plans: the same rows (rows.mjs), or the same failure;
+//   - compile() (the plan unnested, every engine's), and planSql's unnested and optimized plans
+//     (decorrelated by two passes of their own): the same rows (rows.mjs), or the same failure;
 //   - the T-SQL, Polars and DataFusion SQL: written, or refused with a DaxError;
 //   - with DAXSQL_CHECK set, every pass's plan checked (src/check.js);
 //   - queries broken on purpose (mutate.mjs): SQL or a DaxError on every dialect.
@@ -22,7 +22,7 @@ const args = process.argv.slice(2);
 const opt = (name, d) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : d; };
 const COUNT = Number(opt('count', 300)), SEED = Number(opt('seed', 1)), MUTATIONS = Number(opt('mutations', 300));
 const MODELS = opt('models', Object.keys(CONFIG).join(',')).split(',');
-const MODES = { correlated: { correlated: true }, unnest: { unnest: true }, optimized: {} };
+const MODES = { unnest: { unnest: true }, optimized: {} };
 const OTHER = ['tsql', 'polars', 'sparksql'];
 
 const e = await engine(join(ROOT, '..'));
@@ -76,7 +76,7 @@ for (const model of MODELS) {
 
 const summary = [
   `### dax-sql against itself (agree.mjs, seed ${SEED})`, '',
-  `${tally.queries} random queries over ${MODELS.join(', ')}: ${tally.answered} answered, ${tally.refused} refused (a DaxError), each compiled and run four ways (compile, correlated, unnested, optimized) and written for ${OTHER.join(', ')}; ${tally.mutations} broken on purpose on five dialects. ${failures.length} disagree.`, '',
+  `${tally.queries} random queries over ${MODELS.join(', ')}: ${tally.answered} answered, ${tally.refused} refused (a DaxError), each compiled and run three ways (compile, unnested, optimized) and written for ${OTHER.join(', ')}; ${tally.mutations} broken on purpose on five dialects. ${failures.length} disagree.`, '',
   ...failures.slice(0, 40).map(f => `- ${f.model}: ${f.what.split('\n')[0]}\n  \`${f.dax.replace(/\s+/g, ' ').slice(0, 300)}\``),
 ].join('\n');
 console.log(summary);

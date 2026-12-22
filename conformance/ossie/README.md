@@ -42,6 +42,6 @@ node conformance/ossie/run.mjs --dialect tsql
 - **Substrait validation** (`.github/workflows/conformance.yml`): round-trips every case
   (`substrait-roundtrip.mjs`) and validates plans that need no DuckDB extensions against
   `substrait-io/substrait` `main` (`substrait_check.py`).
-- **Execution conformance**: DuckDB (`correlated`, `unnest`, `optimized`) is gated on every push
+- **Execution conformance**: DuckDB (`unnest`, `optimized`) is gated on every push
   in `.github/workflows/ossie-query.yml`; Polars, Spark SQL (LakeSail), and T-SQL (Fabric) run
   in `polars.yml`, `sparksql.yml`, and `tsql.yml`.

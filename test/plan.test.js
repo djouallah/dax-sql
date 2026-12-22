@@ -1,5 +1,5 @@
 // The query plan's structure (src/check.js) and its Substrait round trip, on the contoso fixture:
-//   - every query's plan, as lowered and after each pipeline (correlated, unnested, optimized),
+//   - every query's plan, as lowered and after each pipeline (unnested, optimized),
 //     is a well-formed plan, with no DAX operator left once the passes ran;
 //   - the check finds a plan that is not (a column read that no input has, a relation's columns
 //     not its operator's, a union's or a definition's columns that are not its branches');
@@ -78,7 +78,7 @@ test('every plan is well formed: as lowered, and after each pipeline, with no DA
   }
 });
 
-test('every plan comes back from Substrait as it went: correlated, unnested, optimized', () => {
+test('every plan comes back from Substrait as it went: unnested, optimized', () => {
   for (const q of QUERIES) for (const mode of Object.keys(MODES)) assert.equal(roundTrip(c, q, mode), null, `${q} (${mode})`);
 });
 
@@ -123,7 +123,7 @@ test('the check finds a union or a definition read wrong, and a DAX operator lef
   const U = 'EVALUATE UNION(VALUES(Product[Color]), VALUES(Customer[City]))';
   assert.throws(broken(U, 'unnest', p => { const u = find(p, 'union'); u.picks[1] = u.picks[0]; }), /union: branch 2 gives a column it does not have/);
   const V = 'EVALUATE VAR t = FILTER(VALUES(Product[Color]), [Sales Amount] > 0) RETURN ADDCOLUMNS(t, "n", COUNTROWS(t))';
-  assert.throws(broken(V, 'correlated', p => { const s = find(p, 'shared'); s.def = { rel: s.def.rel, n: 99 }; }), /a use of a definition the query does not have/);
+  assert.throws(broken(V, 'unnest', p => { const s = find(p, 'shared'); s.def = { rel: s.def.rel, n: 99 }; }), /a use of a definition the query does not have/);
   assert.throws(broken(Q, 'unnest', p => { p.items[1] = { ...p.items[1], expr: { k: 'fn', name: 'SUM', a: [], t: 'int' } }; }), /output still has DAX's fn SUM/);
   assert.throws(() => checkPlan({ k: 'project', cols: [] }), /the root is project, not output/);
 });

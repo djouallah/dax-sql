@@ -1,4 +1,4 @@
-// Fusion in the correlated plan: the measures of a SUMMARIZECOLUMNS (and of a row of an iterator)
+// Fusion before the plan is unnested: the measures of a SUMMARIZECOLUMNS (and of a row of an iterator)
 // are a chain of applies, each a grouping of no key (one row) over the rows its filter keeps:
 //
 //   (L ×ᴬ γ_a(σ_p R)) ×ᴬ γ_b(σ_{p ∧ q} R')

@@ -45,7 +45,7 @@ test('compiling the same query reads changed and removed parameters', async () =
 test('planSqlAll: each EVALUATE\'s planSql, in order; planSql takes one', () => {
   const c = createCompiler(model());
   const two = `${Q}\n${Q}`;
-  for (const o of [{}, { correlated: true }, { unnest: true }]) {
+  for (const o of [{}, { unnest: true }]) {
     const all = c.planSqlAll(two, o), one = c.planSql(Q, o);
     assert.equal(all.length, 2);
     for (const r of all) assert.deepEqual(r, one);
@@ -56,9 +56,9 @@ test('planSqlAll: each EVALUATE\'s planSql, in order; planSql takes one', () => 
 
 test('the methods\' options and the views\' are checked the same way', () => {
   const c = createCompiler(model());
-  for (const o of [{ optimize: false }, { correlated: true }, { unnest: true }]) c.plan(Q, o);
-  c.substrait(Q, { correlated: true, inline: true });
-  for (const f of [() => c.plan(Q, { optimise: false }), () => c.explain(Q, { correlated: 'yes' }), () => c.planSql(Q, { inline: true }), () => c.planSqlAll(Q, { inline: true }), () => c.substrait(Q, { x: 1 })]) inputError(f);
+  for (const o of [{ optimize: false }, { unnest: true }]) c.plan(Q, o);
+  c.substrait(Q, { unnest: true, inline: true });
+  for (const f of [() => c.plan(Q, { optimise: false }), () => c.explain(Q, { unnest: 'yes' }), () => c.planSql(Q, { inline: true }), () => c.planSqlAll(Q, { inline: true }), () => c.substrait(Q, { x: 1 })]) inputError(f);
   const v = createViews({ fullNames: true, dialect: 'duckdb' });
   assert.equal(v.define('m', model(), { path: 'm.bim', db: 'memory', schema: 'main', mode: 'replace', tablesFrom: 'search path', orphans: () => undefined }), 'created');
   // null is no value (OneLake Studio's tablesFrom when its model reads no lakehouse): kept as it is.

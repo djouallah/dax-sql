@@ -5,7 +5,7 @@
 // nothing of the SQL. Each constant a column is compared with (T[c] IN {…}, TREATAS({…}, T[c]),
 // T[c] = v, DATESBETWEEN's dates) becomes one of the column's most frequent values (the dates a
 // range the sales cover), in the DAX and in the hand-written SQL alike (conformance/engines/hand);
-// both are run and timed, their answers compared, and dax-sql's held to its plan unnested too.
+// both are run and timed, their answers compared, and dax-sql's held to its optimized plan's (planSql) too.
 //   node tools/tpcds/scale-variants.mjs <sf.duckdb> [--timeout 120] [--grep regex] [--report out.json]
 // A hand-written file that does not name a constant the DAX does (it wrote what the data makes of
 // it: "AND false" for a brand no item has) is not run: the variant has no hand-written answer.
@@ -190,8 +190,8 @@ for (const q of queries) {
   r.ms = a.ms;
   if (a.error) { r.error = a.error; continue; }
   r.rows = a.rows?.length ?? null;
-  const u = await run(compiler.planSql(v.dax, { unnest: true }).sql);
-  r.unnested = u.error ? `error: ${u.error}` : same(a.rows, u.rows) === false ? 'differs' : 'same';
+  const u = await run(compiler.planSql(v.dax).sql);
+  r.optimized = u.error ? `error: ${u.error}` : same(a.rows, u.rows) === false ? 'differs' : 'same';
   if (v.hand != null) {
     const b = await run(v.hand, false);
     r.handMs = b.ms;
@@ -202,10 +202,10 @@ for (const q of queries) {
 
 const timed = results.filter(r => r.ms != null && r.handMs != null && r.hand === 'same');
 const bad = timed.filter(r => r.ms >= 5 * r.handMs && r.ms - r.handMs >= 500).sort((a, b) => b.ms / b.handMs - a.ms / a.handMs);
-const wrong = results.filter(r => r.compileError || r.error || r.unnested !== 'same' || r.hand === 'differs' || r.hand?.startsWith('error'));
+const wrong = results.filter(r => r.compileError || r.error || r.optimized !== 'same' || r.hand === 'differs' || r.hand?.startsWith('error'));
 const esc = s => String(s ?? '').replaceAll('|', '\\|').slice(0, 160);
-const line = r => `| ${r.id} | ${r.ms ?? ''} | ${r.handMs ?? ''} | ${r.ms != null && r.handMs ? (r.ms / Math.max(r.handMs, 1)).toFixed(1) : ''} | ${esc(r.compileError ?? r.error ?? r.hand)} | ${esc(r.unnested)} | ${esc(r.changes.join('; '))} |`;
-const head = '| query | dax-sql ms | hand ms | × hand | hand | unnested | constants |\n|---|---|---|---|---|---|---|';
+const line = r => `| ${r.id} | ${r.ms ?? ''} | ${r.handMs ?? ''} | ${r.ms != null && r.handMs ? (r.ms / Math.max(r.handMs, 1)).toFixed(1) : ''} | ${esc(r.compileError ?? r.error ?? r.hand)} | ${esc(r.optimized)} | ${esc(r.changes.join('; '))} |`;
+const head = '| query | dax-sql ms | hand ms | × hand | hand | optimized | constants |\n|---|---|---|---|---|---|---|';
 const sum = xs => (xs.reduce((s, r) => s + r, 0) / 1000).toFixed(1);
 const summary = [
   `### tpcds with other constants (${file.replace(/\\/g, '/').split('/').pop()}): ${results.length} variants`, '',

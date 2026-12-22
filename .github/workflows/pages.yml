@@ -98,7 +98,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           A="$RUNNER_TEMP/reports"; mkdir -p "$A"
-          for pair in conformance.yml:plan-report ossie-query.yml:ossie-report-duckdb tsql.yml:tsql-report polars.yml:polars-report sparksql.yml:sparksql-report; do
+          for pair in conformance.yml:dax-sql-report ossie-query.yml:ossie-report-duckdb tsql.yml:tsql-report polars.yml:polars-report sparksql.yml:sparksql-report; do
             wf=${pair%%:*}; art=${pair#*:}
             for id in $(gh run list -R "$GITHUB_REPOSITORY" --workflow "$wf" --branch main --status completed --limit 10 --json databaseId -q '.[].databaseId'); do
               gh run download "$id" -R "$GITHUB_REPOSITORY" -n "$art" -D "$A/$art" >/dev/null 2>&1 && break
@@ -140,8 +140,8 @@ jobs:
           const { planTree } = await import(`${s}/src/explain.js`);
           const cs = Object.fromEntries(['duckdb', 'tsql', 'polars', 'sparksql'].map(d => [d, createCompiler(tmslToModel(bim), { dialect: d })]));
           for (const [, q] of ex.playground) {
-            for (const o of [{ optimize: false }, { correlated: true }, { unnest: true }]) planTree(cs.duckdb.plan(q, o));
-            for (const o of [{ correlated: true }, { unnest: true }]) cs.duckdb.substrait(q, { ...o, duckdbExtensions: true });
+            for (const o of [{ optimize: false }, { unnest: true }]) planTree(cs.duckdb.plan(q, o));
+            cs.duckdb.substrait(q, { unnest: true, duckdbExtensions: true });
             for (const c of Object.values(cs)) c.compile(q);
           }
           console.log(`${all.length} examples compile, ${wide.length} with a Layer 3 form`);

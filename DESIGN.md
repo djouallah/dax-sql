@@ -15,8 +15,8 @@ that a query it has not seen comes out right.
 
 ## The approach
 
-The approach chosen is the filter context as a value at compile time, with SQL that is
-correlated and then fused. Two alternatives were set aside:
+The approach chosen is the filter context as a value at compile time, with a plan that is
+correlated, then fused and unnested. Two alternatives were set aside:
 
 - **A cost-based planner**, which splits work into formula-engine and storage-engine queries
   as VertiPaq does. It would write faster SQL, but at several times the work.
@@ -41,7 +41,7 @@ keeps, aggregated".
 A filter constrains some model columns (`context.js`) in one of three ways:
 
 - **`bind`**: a column equals a value. Context transition and group keys produce these. The
-  value can be an outer row's column, so the SQL is correlated.
+  value can be an outer row's column, so the plan is correlated until it is unnested.
 - **`pred`**: a predicate on the columns, for a boolean CALCULATE filter like `T[c] > 5`. It
   is `FILTER(ALL(T[c]), …)` read on each row.
 - **`rel`**: the rows of a table, matched on its columns' lineage, for a table filter
@@ -376,8 +376,8 @@ WHERE.
   key's dimension key is blank.
 - A `rel` filter is `IN` for one column and `EXISTS` for more.
 
-**An aggregate** is a scalar subquery over its table's block, correlated to the rows it reads.
-DuckDB decorrelates these.
+**An aggregate** is a value over its table's block, correlated to the rows it reads.
+`passes/unnest.js` makes it a grouping joined to them.
 
 **Fusion.** In a SUMMARIZECOLUMNS level, or a ROW, an aggregate over a scan joins a fused
 group when the scan reads no row except the group's keys. Each fused group is one CTE:
@@ -857,7 +857,7 @@ const { sql, columns } = dax.compile(`
   cardinalities `many` or `one`, `crossFilter` `single` or `both`, a table's to itself not
   active. `dimensionsOf(measure)`: the tables whose filters reach the measure's, as
   `describe()` lists them (`SHOW SEMANTIC DIMENSIONS … FOR METRIC`).
-- `plan`, `explain`, `planSql`, `planSqlAll` take `{ optimize, correlated, unnest }`; `substrait` also
+- `plan`, `explain`, `planSql`, `planSqlAll` take `{ optimize, unnest }`; `substrait` also
   `{ inline, tableName, tableSchema }`.
 - `model`: the model as read; `dialect`: the dialect it writes (neither is the contract: read
   `describe()`).
@@ -1442,8 +1442,8 @@ SELECT m.*, p.n FROM m JOIN (SELECT "Color", COUNT(*) AS n FROM "Product" GROUP 
 
 The SQL it writes:
 
-- An aggregate is a scalar subquery over its table's rows under its filters, correlated to the
-  rows it reads; DuckDB decorrelates those subqueries.
+- An aggregate is a grouping of its table's rows under its filters, by the columns it is
+  read at, joined to the rows that read it.
 - The aggregates of SUMMARIZECOLUMNS and ROW are fused where they can be. Those over the same
   table under the same filters become one `GROUP BY` in a CTE, joined to the groups.
 - `VALUES` of a column the context binds to one value is that value, not a scan. That turns
@@ -1549,10 +1549,8 @@ is read, and a blank-safe key is `IS NOT DISTINCT FROM`. Where it differs from D
 ### Polars
 
 `dialect: 'polars'` writes `arrow.js`'s SQL as Polars' SQLContext reads it (Polars 2.2), over
-the query plan unnested, as T-SQL's: Polars main does not unnest every correlated subquery yet
-(pola-rs/polars#31372, #31373). What it fails on correlated is a Polars bug to file.
-`polars.yml` runs the correlated plan beside, as a measure.
-Where it differs from `arrow.js`'s:
+the query plan unnested, as every engine's: Polars main does not unnest every correlated subquery
+yet (pola-rs/polars#31372, #31373). Where it differs from `arrow.js`'s:
 
 - No `MATERIALIZED`. Each relation a SELECT reads is a CTE of its own (`flatSql`): Polars runs the
   suite 13% faster so than with relations nested.
@@ -1592,7 +1590,7 @@ npm test
 - `views.test.js`: semantic views' statements, run on DuckDB.
 - `explain.test.js`: the query plan as drawn, and its SQL answering as the compiled SQL does.
 - `dialects.test.js`: every conformance query is Polars and DataFusion SQL, or a
-  `DaxError`; every plan draws (as lowered, correlated, unnested, optimized).
+  `DaxError`; every plan draws (as lowered, unnested, optimized).
 - `errors.test.js`: any text is SQL or a `DaxError`: every function and modifier with 0 to 4
   arguments of each kind on every dialect (too few is DAX's error, `minArgs` in
   `functions/index.js`), the suite's queries broken on purpose (`conformance/tools/mutate.mjs`),
@@ -1610,8 +1608,8 @@ npm test
 In CI:
 
 - `conformance.yml`: the suite against Power BI's goldens (`conformance/`). A release waits for
-  it. Its `plan` job runs the suite through the plan's other forms (correlated, unnested,
-  optimized: `DAXSQL_PLAN`), each written from Substrait, each query matching or not, with
+  it. Its `plan` job runs the suite through the plan the optimizer makes (`DAXSQL_PLAN=1`,
+  decorrelated by a pass of its own: a second opinion on the one every engine is given), with
   `DAXSQL_CHECK` set: each pass's plan checked (`src/check.js`: its columns its operator's, every
   column read one its inputs have, no DAX operator left after `standard`); its `substrait` job
   parses every plan with Substrait main's protos, and reads each back and writes it again, the
@@ -1619,7 +1617,7 @@ In CI:
   report what of `src/` the suite and the unit tests reach (c8). Its `agree` job
   (`conformance/tools/agree.mjs`, and `agree-daily.yml` with the date as its seed) holds
   dax-sql to itself with no Power BI: random queries (`fuzz-grammar.mjs`) over every model, each
-  compiled and run four ways on DuckDB (the same rows or the same failure) and written for every
+  compiled and run three ways on DuckDB (the same rows or the same failure) and written for every
   dialect, and queries broken on purpose, SQL or a `DaxError` everywhere.
 - `perf.yml` (`conformance/engines/dax-sql/bench.mjs`): every query timed by the commit and by
   the one before, on one runner, the fastest of three rounds each: more than 10% slower in all,

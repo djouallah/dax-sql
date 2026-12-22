@@ -5,9 +5,6 @@
 //
 //   PY=<python with polars> node engines/dax-sql-polars/adapter.mjs <dax-sql checkout> <request.json>
 //
-// POLARS_PLAN=correlated: the plan correlated instead (planSql { correlated: true }: Polars
-// unnests it itself, as DuckDB does), a measure beside it: a query that matches unnested and not
-// correlated is a Polars bug.
 // POLARS_TIMEOUT_MS: a query's time (30 s); past it the worker is stopped and another started.
 // DAXSQL_TIMES: each query's time (ms), to that file. The text columns that hold trailing
 // spaces are found with trailingSpacesCheck on Polars and given to the compiler (trailingSpaces);
@@ -28,7 +25,6 @@ const { createCompiler } = await import(pathToFileURL(join(root, 'src', 'index.j
 const { tmslToModel } = await import(pathToFileURL(join(root, 'formats', 'tmsl.js')));
 const PY = process.env.PY || 'python';
 const TIMEOUT_MS = Number(process.env.POLARS_TIMEOUT_MS || 30000);
-const PLAN = process.env.POLARS_PLAN === 'correlated' ? { correlated: true } : { unnest: true };
 
 function worker(dir, name) {
   const p = spawn(PY, [join(here, 'worker.py'), dir, name], { stdio: ['pipe', 'pipe', 'inherit'] });
@@ -82,7 +78,7 @@ for (const [modelPath, qs] of byModel) {
   for (const q of qs) {
     // Each EVALUATE of the query, in order: one is the answer itself, several its results.
     let all;
-    try { all = compiler(q.roles).planSqlAll(q.dax, PLAN); } catch (err) { failed(q, err); continue; }
+    try { all = compiler(q.roles).planSqlAll(q.dax, { unnest: true }); } catch (err) { failed(q, err); continue; }
     const results = [];
     let bad = null;
     for (const { sql, columns } of all) {
@@ -95,7 +91,7 @@ for (const [modelPath, qs] of byModel) {
         await w.ask(null, 300000);
         break;
       }
-      times.push({ id: q.id, ms: Math.round(performance.now() - t0), bytes: sql.length, ...(/\bLATERAL\b/.test(sql) ? { lateral: true } : {}) });
+      times.push({ id: q.id, ms: Math.round(performance.now() - t0), bytes: sql.length });
       if (got.error) { bad = new Error(got.error); break; }
       const varCols = columns.map(c => c.type === 'variant');
       const rows = varCols.some(Boolean) ? got.rows.map(r => r.map((v, i) => { if (!varCols[i] || typeof v !== 'string') return v; try { return parseAnswer(v); } catch { return v; } })) : got.rows;

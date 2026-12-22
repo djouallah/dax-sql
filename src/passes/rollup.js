@@ -1,14 +1,12 @@
 // Relational rollup & scan sharing pass (pure relational algebra, engine-neutral, Substrait-clean):
-//   1. liftEqui: lifts closed equi-correlated 0-key aggregates and DISTINCTs into closed grouped
-//      subtrees so `share` can deduplicate repeated correlated evaluations (e.g. repeated TOPN sums).
-//   2. coalesceFilteredDistincts: merges >= 2 closed DISTINCT(key) scans over the same base join
+//   1. coalesceFilteredDistincts: merges >= 2 closed DISTINCT(key) scans over the same base join
 //      that differ only by a literal equality filter on the same dimension column (or reuses an
 //      existing unfiltered DISTINCT(key, filterCol)).
-//   3. rollupFromFiner: rewrites coarser groupings / COUNT(DISTINCT) over a base relation to roll
+//   2. rollupFromFiner: rewrites coarser groupings / COUNT(DISTINCT) over a base relation to roll
 //      up from an already-computed finer closed DISTINCT or GROUP BY over the same base relation
 //      (or over row-preserving many-to-one LEFT JOINs, or reusing a pre-aggregated FK grouping).
-//   4. dedupUnderInequalityDcount: inserts DISTINCT on narrow non-key fact scans feeding duplicate-
-//      insensitive aggregates (COUNT(DISTINCT), MIN, MAX) under a correlated inequality filter.
+//   3. dedupUnderInequalityDcount: inserts DISTINCT on narrow non-key fact scans feeding duplicate-
+//      insensitive aggregates (COUNT(DISTINCT), MIN, MAX) under an inequality filter.
 import * as P from '../plan.js';
 import { kids, mapKids, mapScalars, scalarsOf, conjuncts, free, refsOf, subst, existsOf } from './decorrelate.js';
 import { canon, text } from './fuse.js';
@@ -107,18 +105,6 @@ function lineageExprKey(x) {
   return null;
 }
 
-// Match an equality conjunct `innerCol (key|eq) outerExpr` where innerCol belongs to `innerCols`
-// and outerExpr references no column of `innerCols` and no EXISTS.
-function matchOuterEq(c, innerCols) {
-  if (c.k !== 'pop' || (c.op !== 'key' && c.op !== 'eq')) return null;
-  const [l, r] = c.a;
-  const isInner = e => e.k === 'ref' && innerCols.has(e.col);
-  const isOuter = e => refsOf(e).size > 0 && [...refsOf(e)].every(col => !innerCols.has(col)) && !hasExists(e);
-  if (isInner(l) && isOuter(r)) return { col: l.col, op: c.op, outer: r };
-  if (isInner(r) && isOuter(l)) return { col: r.col, op: c.op, outer: l };
-  return null;
-}
-
 // --- 0. Non-null predicate simplification (strip redundant COALESCE / IS NULL guards) -------
 
 const NON_NULL_CALLS = new Set(['date_trunc_day', 'date_trunc_month', 'date_trunc_quarter', 'date_trunc_year']);
@@ -192,117 +178,6 @@ function simplifyNullGuards(root) {
       return pred === r.pred ? r : { ...r, pred };
     }
     return mapScalars(r, walkScalar);
-  };
-  for (const d of root.defs ?? []) d.rel = R(d.rel);
-  return { ...root, src: R(root.src) };
-}
-
-// --- 1. Lift closed equi-correlated 0-key aggregates and DISTINCTs -------------------------
-
-function liftEqui(root) {
-  const liftScalar = x => {
-    if (!x || typeof x !== 'object') return x;
-    if (x.k === 'exists') return { ...x, rel: R(x.rel) };
-    if (x.k === 'pop' || x.k === 'op' || x.k === 'fn') return { ...x, a: x.a.map(liftScalar) };
-    if (x.k === 'case') return { ...x, w: x.w.map(([c, v]) => [liftScalar(c), liftScalar(v)]), e: liftScalar(x.e) };
-    return x;
-  };
-  const R = r => {
-    r = mapKids(r, R);
-    r = mapScalars(r, liftScalar);
-
-    // Case 1a: γ [] aggs (σ_{eqs ∧ closed} src) where src is closed and hasWork(src).
-    if (r.k === 'aggregate' && !r.keys.length && r.src.k === 'select') {
-      const src = r.src.src;
-      if (!free(src).size && hasWork(src)) {
-        const innerCols = new Set(src.cols);
-        const eqs = [], closed = [], other = [];
-        for (const c of conjuncts(r.src.pred)) {
-          const m = matchOuterEq(c, innerCols);
-          if (m) eqs.push(m);
-          else if ([...refsOf(c)].every(col => innerCols.has(col)) && !hasExists(c)) closed.push(c);
-          else other.push(c);
-        }
-        const hasMax = r.aggs.some(a => a.fn === 'max');
-        const rollableAgg = a => !hasExtraExpr(a)
-          && (a.fn === 'sum' || a.fn === 'min' || a.fn === 'max' || (a.fn === 'count_distinct' && hasMax))
-          && (!a.arg || [...refsOf(a.arg)].every(col => innerCols.has(col)) && !hasExists(a.arg));
-        if (eqs.length && !other.length && r.aggs.length && r.aggs.every(rollableAgg)) {
-          // Deduplicate eq keys on the same inner column.
-          // Note: do NOT filter innerSrc with `e.col IS NOT NULL` for `op === 'eq'` — outerCond's
-          // `P.eq(key, outer)` already rejects NULL keys, and keeping the inner grouping unfiltered
-          // lets sibling queries (e.g. DISTINCTCOUNT) reuse it as a complete distinct provider.
-          const keyMap = new Map(); // src col -> key spec
-          const innerKeys = [];
-          const innerPreds = [...closed];
-          for (const e of eqs) {
-            if (!keyMap.has(e.col)) {
-              const gcol = P.newCol(e.col.name, e.col.t, { lineage: e.col.lineage, table: e.col.table, nn: e.col.nn });
-              keyMap.set(e.col, gcol);
-              innerKeys.push({ col: gcol, expr: P.ref(e.col) });
-            }
-          }
-          const innerSrc = innerPreds.length ? P.select(src, P.and(innerPreds)) : src;
-          const innerAggs = [], outerAggs = [];
-          for (const a of r.aggs) {
-            const ic = P.newCol(a.col.name, a.col.t, { nn: a.col.nn });
-            innerAggs.push({ col: ic, fn: a.fn, arg: a.arg, extra: a.extra });
-            // grouped is keyed by every column equated in outerCond, so P.select(grouped, outerCond)
-            // yields 0 or 1 row: MAX(ic) returns NULL on 0 rows and bit-identical ic on 1 row
-            // (avoiding double-rounding exact float sums through DECIMAL(38,15)).
-            outerAggs.push({ col: a.col, fn: 'max', arg: P.ref(ic), extra: {} });
-          }
-          const grouped = { k: 'aggregate', src: innerSrc, keys: innerKeys, aggs: innerAggs, cols: [...innerKeys.map(k => k.col), ...innerAggs.map(a => a.col)] };
-          const outerCond = P.and(eqs.map(e => (e.op === 'key' ? P.key : P.eq)(P.ref(keyMap.get(e.col)), e.outer)));
-          return { k: 'aggregate', src: P.select(grouped, outerCond), keys: [], aggs: outerAggs, cols: outerAggs.map(a => a.col) };
-        }
-      }
-    }
-
-    // Case 1b: δ Distinct (π items (σ_{eqs ∧ closed} src)) where src is closed and hasWork(src).
-    if (r.k === 'distinct' && r.src.k === 'project' && r.src.src.k === 'select') {
-      const proj = r.src, sel = proj.src, src = sel.src;
-      if (!free(src).size && hasWork(src)) {
-        const innerCols = new Set(src.cols);
-        const eqs = [], closed = [], other = [];
-        for (const c of conjuncts(sel.pred)) {
-          const m = matchOuterEq(c, innerCols);
-          if (m) eqs.push(m);
-          else if ([...refsOf(c)].every(col => innerCols.has(col)) && !hasExists(c)) closed.push(c);
-          else other.push(c);
-        }
-        const itemsClean = proj.items.every(i => [...refsOf(i.expr)].every(col => innerCols.has(col)) && !hasExists(i.expr));
-        if (eqs.length && !other.length && itemsClean) {
-          const innerPreds = [...closed];
-          const innerItems = proj.items.map(i => ({
-            col: P.newCol(i.col.name, i.col.t, { lineage: i.col.lineage, table: i.col.table, nn: i.col.nn }),
-            expr: i.expr,
-            origCol: i.col,
-          }));
-          const eqCols = new Map();
-          for (const e of eqs) {
-            if (e.op === 'eq') innerPreds.push(P.notNull(P.ref(e.col)));
-            if (!eqCols.has(e.col)) {
-              // Reuse an existing projected item if it already outputs e.col directly.
-              const existing = innerItems.find(it => it.expr.k === 'ref' && it.expr.col === e.col);
-              if (existing) eqCols.set(e.col, existing.col);
-              else {
-                const ec = P.newCol(e.col.name, e.col.t, { lineage: e.col.lineage, table: e.col.table, nn: e.col.nn });
-                eqCols.set(e.col, ec);
-                innerItems.push({ col: ec, expr: P.ref(e.col), origCol: null });
-              }
-            }
-          }
-          const innerSrc = innerPreds.length ? P.select(src, P.and(innerPreds)) : src;
-          const closedProj = P.projectAs(innerSrc, innerItems.map(i => ({ col: i.col, expr: i.expr })));
-          const closedDist = P.distinct(closedProj);
-          const outerCond = P.and(eqs.map(e => (e.op === 'key' ? P.key : P.eq)(P.ref(eqCols.get(e.col)), e.outer)));
-          return P.projectAs(P.select(closedDist, outerCond), innerItems.filter(i => i.origCol).map(i => ({ col: i.origCol, expr: P.ref(i.col) })));
-        }
-      }
-    }
-
-    return r;
   };
   for (const d of root.defs ?? []) d.rel = R(d.rel);
   return { ...root, src: R(root.src) };
@@ -636,7 +511,7 @@ function pushAdditiveAggBelowJoin(root, model, tableRows) {
     // work (e.g. SQLBI 12 & 50 TOPN semi-joins) so the fact pre-aggregate matches plain `GROUP BY fk`.
     const relHasSubOrWin = node => {
       if (!node || typeof node !== 'object') return false;
-      if (node.k === 'window' || node.k === 'apply') return true;
+      if (node.k === 'window') return true;
       if (scalarsOf(node).some(hasExists)) return true;
       return kids(node).some(relHasSubOrWin);
     };
@@ -713,8 +588,7 @@ function optimizeFanoutDcount(root, model) {
     return x;
   };
 
-  // Match `M` as a monotonic range mapping: `DISTINCT?(PROJECT?(APPLY(P_bounds, SELECT(SCAN D, d op bound))))`,
-  // or, unnested, `DISTINCT?(PROJECT?(P_bounds JOIN SCAN D ON d op bound))`.
+  // Match `M` as a monotonic range mapping: `DISTINCT?(PROJECT?(P_bounds JOIN SCAN D ON d op bound))`.
   // Returns { def, pBounds, dScan, dCol, op, boundExpr, colToP: Map<mCol, pCol>, mDateCol } or null.
   const matchMonotonicMap = (mRel, mDateCol, keyMCols) => {
     let cur = mRel, def = null;
@@ -739,10 +613,9 @@ function optimizeFanoutDcount(root, model) {
       }
       break;
     }
-    let pBounds, dScan, pred;
-    if (cur.k === 'apply' && cur.right.k === 'select') { pBounds = cur.left; dScan = cur.right.src; pred = cur.right.pred; }
-    else if (cur.k === 'join' && cur.kind === 'inner') { [pBounds, dScan] = cur.right.k === 'scan' ? [cur.left, cur.right] : [cur.right, cur.left]; pred = cur.on; }
-    if (dScan?.k !== 'scan' || free(pBounds).size) return null;
+    if (cur.k !== 'join' || cur.kind !== 'inner') return null;
+    const [pBounds, dScan] = cur.right.k === 'scan' ? [cur.left, cur.right] : [cur.right, cur.left], pred = cur.on;
+    if (dScan.k !== 'scan' || free(pBounds).size) return null;
     const dCol = toInner.get(mDateCol);
     if (!dCol || !dScan.cols.includes(dCol) || !MONO_T.has(dCol.t)) return null;
     const pSet = new Set(pBounds.cols);
@@ -2119,12 +1992,7 @@ function dedupUnderInequalityDcount(root) {
     r = mapScalars(r, rewriteScalar);
     if (r.k === 'aggregate' && r.aggs.length && r.aggs.some(a => a.fn === 'count_distinct')
       && r.aggs.every(a => DUP_INSENSITIVE.has(a.fn))) {
-      // Correlated form: σ_{ineq}(scan ×ᴬ outer)
-      if (r.src.k === 'select' && hasInequality(r.src.pred) && r.src.src.k === 'apply' && canDedup(r.src.src.left)) {
-        const dedup = P.distinct(r.src.src.left);
-        return { ...r, src: { ...r.src, src: { ...r.src.src, left: dedup } } };
-      }
-      // Unnested form: σ_{ineq}(π?(L × scan)) or L ⋈_{ineq} scan (or scan on left).
+      // σ_{ineq}(π?(L × scan)) or L ⋈_{ineq} scan (or scan on left).
       if (r.src.k === 'select' && hasInequality(r.src.pred)) {
         const unwrapProj = n => (n.k === 'project' && n.items.every(i => i.expr.k === 'ref') ? { proj: n, join: n.src } : { proj: null, join: n });
         const { proj, join: j } = unwrapProj(r.src.src);
@@ -2915,10 +2783,6 @@ function simplifyRelAlgebra(root, model) {
           const left = N(r.left, union(w, on)), right = N(r.right, union(w, on));
           return { ...r, left, right, on: r.on && S(r.on), cols: [...left.cols, ...right.cols] };
         }
-        case 'apply': {
-          const left = N(r.left, union(w, free(r.right))), right = N(r.right, w);
-          return { ...r, left, right, cols: [...left.cols, ...right.cols] };
-        }
         case 'union': {
           const srcs = r.srcs.map((s, k) => N(s, new Set(r.picks[k])));
           return { ...r, srcs };
@@ -3014,7 +2878,7 @@ function uniqueOnCols(r, keyCols) {
   }
 }
 
-// --- 5e. Collapse self-window join/apply: `L ⟕_{K} γ_{K; MAX(w)}(window(L'))` or `L ×ᴬ γ MAX(w)(σ_{K} window(L'))` -> `window(L)` (37, 38) ---
+// --- 5e. Collapse self-window join: `L ⟕_{K} γ_{K; MAX(w)}(window(L'))` -> `window(L)` (37, 38) ---
 function collapseSelfWindow(root) {
   const walkScalar = x => {
     if (!x || typeof x !== 'object') return x;
@@ -3023,7 +2887,7 @@ function collapseSelfWindow(root) {
     if (Array.isArray(x.a)) return { ...x, a: x.a.map(walkScalar) };
     return x;
   };
-  // Unwrap `γ_{K; MAX(w)}(π?(window(src)))` (unnested) or `γ_{MAX(w)}(σ_{K≡outer}(π?(window(src))))` (correlated).
+  // Unwrap `γ_{K; MAX(w)}(π?(window(src)))`.
   const unwrapWindow = node => {
     let cur = node, colMap = new Map(node.cols.map(c => [c, c]));
     while (cur.k === 'project' && cur.items.every(i => i.expr.k === 'ref')) {
@@ -3061,48 +2925,7 @@ function collapseSelfWindow(root) {
     r = mapKids(r, R);
     r = mapScalars(r, walkScalar);
 
-    // Correlated form (DuckDB): `L ×ᴬ γ_{MAX(w) → out} (σ_{winKeys ≡ lKeys} (π?(window(L'))))`
-    // (Also handles after liftEqui: `L ×ᴬ γ_{MAX(ic) → out} (σ_{gKeys ≡ lKeys} (γ_{gKeys; MAX(w) → ic} (window(L'))))`)
-    if (r.k === 'apply' && r.right.k === 'aggregate' && !r.right.keys.length && r.right.aggs.length === 1
-      && r.right.aggs[0].fn === 'max' && r.right.aggs[0].arg?.k === 'ref' && r.right.src.k === 'select') {
-      const outCol = r.right.aggs[0].col;
-      const sel = r.right.src;
-      let winNode = sel.src, wRef = r.right.aggs[0].arg.col, eqKeyMap = null;
-      if (winNode.k === 'aggregate' && winNode.aggs.length === 1 && winNode.aggs[0].fn === 'max'
-        && winNode.aggs[0].col === wRef && winNode.aggs[0].arg?.k === 'ref'
-        && winNode.keys.every(k => k.expr.k === 'ref')) {
-        eqKeyMap = new Map(winNode.keys.map(k => [k.col, k.expr.col]));
-        wRef = winNode.aggs[0].arg.col;
-        winNode = winNode.src;
-      }
-      const uw = unwrapWindow(winNode);
-      if (uw) {
-        const wCol = uw.colMap.get(wRef);
-        const wFn = uw.win.fns.find(f => f.col === wCol);
-        if (wFn) {
-          const lSet = new Set(r.left.cols), cs = conjuncts(sel.pred);
-          const lKeys = [], wKeys = [];
-          let ok = cs.length > 0;
-          for (const c of cs) {
-            if (c.k !== 'pop' || c.op !== 'key' || c.a[0]?.k !== 'ref' || c.a[1]?.k !== 'ref') { ok = false; break; }
-            const [a, b] = c.a;
-            const [lc, wc] = lSet.has(a.col) ? [a.col, b.col] : lSet.has(b.col) ? [b.col, a.col] : [null, null];
-            if (!lc) { ok = false; break; }
-            const rawWc = eqKeyMap ? eqKeyMap.get(wc) : wc;
-            const mappedWc = uw.colMap.get(rawWc);
-            if (!mappedWc || !uw.win.src.cols.includes(mappedWc)) { ok = false; break; }
-            lKeys.push(lc);
-            wKeys.push(mappedWc);
-          }
-          if (ok) {
-            const fused = inlineWindow(r.left, uw.win, wFn, lKeys, wKeys, outCol);
-            if (fused) return fused;
-          }
-        }
-      }
-    }
-
-    // Unnested form (T-SQL, Polars, DataFusion): `L ⟕_{lKeys ≡ aggKeys} γ_{aggKeys; MAX(w) → out} (π?(window(L')))`
+    // `L ⟕_{lKeys ≡ aggKeys} γ_{aggKeys; MAX(w) → out} (π?(window(L')))`
     if (r.k === 'join' && r.kind === 'left' && r.on && r.right.k === 'aggregate' && r.right.keys.length
       && r.right.aggs.length === 1 && r.right.aggs[0].fn === 'max' && r.right.aggs[0].arg?.k === 'ref'
       && r.right.keys.every(k => k.expr.k === 'ref')) {
@@ -3423,13 +3246,11 @@ function collapseRollupUnion(root) {
   return { ...root, src: R(root.src) };
 }
 
-// --- 5g. Fuse sibling joins, unique-key APPLY lookups, and single-pass cumulative/total windows ---
-//   1. Unique-key APPLY -> LEFT JOIN: `A ×ᴬ γ_{MAX/MIN/SUM(B.v)}(σ_{B.k ≡ A.k} B)` where B is closed
-//      and unique on B.k -> `A ⟕_{B.k ≡ A.k} B` (turns correlated lookups into hash LEFT JOINs).
-//   2. Sibling join fusion: deduplicates identical 1-row CROSS JOINs, merges sibling 0-key CROSS JOIN
+// --- 5g. Fuse sibling joins, and single-pass cumulative/total windows ---
+//   1. Sibling join fusion: deduplicates identical 1-row CROSS JOINs, merges sibling 0-key CROSS JOIN
 //      aggregates over the same canonical source, and fuses sibling LEFT JOINs on the same key whose
 //      right sides are window stacks over the same canonical unique-on-key base (e.g. SQLBI 35 RANKX).
-//   3. Single-pass cumulative & total window rewrite: rewrites `SUMX(FILTER(ALL(T), [M] >= curM), [M])`
+//   2. Single-pass cumulative & total window rewrite: rewrites `SUMX(FILTER(ALL(T), [M] >= curM), [M])`
 //      self-joins into `SUM(m) OVER (ORDER BY COALESCE(m, 0) DESC)` and superset `CROSS JOIN SUM(v)`
 //      totals into `SUM(m) OVER ()` (e.g. SQLBI 09 & 10: 4 fact scans -> 1, O(N^2) -> O(N log N)).
 
@@ -3531,42 +3352,6 @@ function fuseSiblingJoins(root) {
     if (x.k === 'case') return { ...x, w: x.w.map(([c, v]) => [walkScalar(fn, c), walkScalar(fn, v)]), e: walkScalar(fn, x.e) };
     if (Array.isArray(x.a)) return { ...x, a: x.a.map(y => walkScalar(fn, y)) };
     return x;
-  };
-
-  // Step 1: Convert closed unique-key scalar APPLY into LEFT JOIN.
-  const applyToLeftJoin = r => {
-    if (r.k !== 'apply' || r.right.k !== 'aggregate' || r.right.keys.length || r.right.sets || !r.right.aggs.length) return null;
-    if (r.right.src.k !== 'select') return null;
-    const A = r.left, B = r.right.src.src;
-    if (free(B).size) return null;
-    const aSet = new Set(A.cols), bSet = new Set(B.cols);
-    const eqs = [], bOnly = [];
-    for (const c of conjuncts(r.right.src.pred)) {
-      if (hasExists(c)) return null;
-      const rs = deepRefs(c);
-      if ([...rs].every(col => bSet.has(col))) { bOnly.push(c); continue; }
-      if (c.k === 'pop' && (c.op === 'eq' || c.op === 'key') && c.a.length === 2) {
-        const [x, y] = c.a;
-        const xInB = x.k === 'ref' && bSet.has(x.col), yInB = y.k === 'ref' && bSet.has(y.col);
-        if (xInB && !yInB && [...deepRefs(y)].every(col => aSet.has(col))) { eqs.push({ op: c.op, bCol: x.col, aExpr: y }); continue; }
-        if (yInB && !xInB && [...deepRefs(x)].every(col => aSet.has(col))) { eqs.push({ op: c.op, bCol: y.col, aExpr: x }); continue; }
-      }
-      return null;
-    }
-    if (!eqs.length) return null;
-    const bKeyCols = [...new Set(eqs.map(e => e.bCol))];
-    if (!uniqueOnCols(B, bKeyCols)) return null;
-    const aggs = r.right.aggs;
-    if (!aggs.every(a => (a.fn === 'max' || a.fn === 'min' || a.fn === 'sum') && !hasExtraExpr(a)
-      && a.arg?.k === 'ref' && bSet.has(a.arg.col) && a.col.t === a.arg.col.t)) return null;
-    const rightRel = bOnly.length ? P.select(B, P.and(bOnly)) : B;
-    const on = P.and(eqs.map(e => (e.op === 'key' ? P.key : P.eq)(P.ref(e.bCol), e.aExpr)));
-    const joined = P.join('left', A, rightRel, on);
-    const items = [
-      ...A.cols.map(c => ({ col: c, expr: P.ref(c) })),
-      ...aggs.map(a => ({ col: a.col, expr: P.ref(a.arg.col) })),
-    ];
-    return P.projectAs(joined, items);
   };
 
   // Unwrap a stack of 0+ windows (+ ref-only projects) over a base relation.
@@ -3798,11 +3583,6 @@ function fuseSiblingJoins(root) {
   };
 
   const canonMemo = new WeakMap();
-  const R1 = r => {
-    r = mapKids(r, R1);
-    r = mapScalars(r, x => walkScalar(R1, x));
-    return applyToLeftJoin(r) ?? r;
-  };
   // Walk join chains TOP-DOWN so an N-join chain is fused once in O(N) rather than O(N^2).
   const R2 = r => {
     if (r.k === 'join' && (r.kind === 'left' || r.kind === 'cross')) {
@@ -3831,8 +3611,8 @@ function fuseSiblingJoins(root) {
     }
     return R2(r);
   };
-  for (const d of root.defs ?? []) d.rel = R2(R1(d.rel));
-  return { ...root, src: R2(R1(root.src)) };
+  for (const d of root.defs ?? []) d.rel = R2(d.rel);
+  return { ...root, src: R2(root.src) };
 }
 
 function collapseCumulativeWindow(root, model) {
@@ -3996,49 +3776,9 @@ function collapseCumulativeWindow(root, model) {
     return x;
   };
 
-  // Rewrite 1: Cumulative-by-measure APPLY (correlated) OR LEFT JOIN (unnested) -> `SUM(m) OVER (ORDER BY key DESC|ASC)`.
+  // Rewrite 1: Cumulative-by-measure LEFT JOIN -> `SUM(m) OVER (ORDER BY key DESC|ASC)`.
   const tryCumulative = r => {
-    // Form A (correlated): `L ×ᴬ γ_{SUM(innerM)}(σ_{keyInner >=|<= keyOuter} innerRel)`
-    if (r.k === 'apply' && r.right.k === 'aggregate' && !r.right.keys.length && !r.right.sets && r.right.aggs.length === 1) {
-      const agg = r.right.aggs[0];
-      if (agg.fn !== 'sum' || hasExtraExpr(agg) || agg.arg?.k !== 'ref') return null;
-      if (r.right.src.k !== 'select') return null;
-      const innerRel = r.right.src.src;
-      if (free(innerRel).size) return null;
-      const innerM = agg.arg.col;
-      const innerSet = new Set(innerRel.cols);
-      if (!innerSet.has(innerM)) return null;
-      const cmp = unwrapNanGuard(r.right.src.pred);
-      if (cmp.k !== 'pop' || (cmp.op !== 'ge' && cmp.op !== 'le') || cmp.a.length !== 2) return null;
-      const lSet = new Set(r.left.cols);
-      const lhs = matchKeyForm(cmp.a[0], innerSet);
-      const rhs = matchKeyForm(cmp.a[1], lSet);
-      if (!lhs || !rhs || lhs.col !== innerM) return null;
-      if ((lhs.lit == null) !== (rhs.lit == null)) return null;
-      if (lhs.lit && (lhs.lit.v !== rhs.lit.v || lhs.lit.t !== rhs.lit.t)) return null;
-
-      const { base: lBase, map: lMap } = rowMultisetBase(r.left);
-      const outerM = rhs.col;
-      const outerMInBase = lMap.get(outerM);
-      if (!outerMInBase) return null;
-      const cInner = canonExpanded(innerRel), cBase = canonExpanded(lBase);
-      if (cInner.key !== cBase.key) return null;
-      if (cInner.idxOf.get(innerM) !== cBase.idxOf.get(outerMInBase)) return null;
-      if (!noNaNCol(outerM)) return null;
-
-      const desc = cmp.op === 'ge';
-      const orderExpr = cmp.a[1];
-      const winFn = {
-        col: agg.col,
-        fn: 'sum',
-        a: [P.ref(outerM)],
-        order: [{ expr: orderExpr, desc, mode: 'term', blanks: desc ? 'last' : 'first', t: orderExpr.t }],
-        t: agg.col.t,
-      };
-      return { k: 'window', src: r.left, part: [], fns: [winFn], cols: [...r.left.cols, agg.col] };
-    }
-
-    // Form B (unnested): `L ⟕_{outerM ≡ k} γ_{k; SUM(innerM)}(dom(k) ⋈_{keyInner >=|<= keyDom} innerRel)`
+    // `L ⟕_{outerM ≡ k} γ_{k; SUM(innerM)}(dom(k) ⋈_{keyInner >=|<= keyDom} innerRel)`
     if (r.k === 'join' && r.kind === 'left' && r.on?.k === 'pop' && r.on.op === 'key' && r.on.a.length === 2) {
       const { rel: R, colMap: rOutMap } = unwrapRefProject(r.right);
       if (R.k !== 'aggregate' || R.keys.length !== 1 || R.sets || R.aggs.length !== 1) return null;
@@ -4247,7 +3987,6 @@ export function rollup(root, options = {}) {
   const model = options?.model ?? null;
   const tableRows = options?.tableRows ?? null;
   let r = simplifyNullGuards(root);
-  r = liftEqui(r);
   r = deferFdJoins(r, model);
   r = dedupUnderInequalityDcount(r);
   r = stripIdentityDimJoin(r, model);

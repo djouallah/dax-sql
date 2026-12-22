@@ -71,7 +71,7 @@ test('the suite\'s queries broken on purpose: SQL or a DaxError on every dialect
       if (typeof o !== 'string') bad.push(`${d}, ${m.how}: ${o.constructor.name}: ${o.message.split('\n')[0]}\n  ${m.dax}`);
       else if (o === 'sql' && d === 'duckdb') {
         compiled++;
-        for (const p of [{ correlated: true }, { unnest: true }, {}]) {
+        for (const p of [{ unnest: true }, {}]) {
           try { checkPlan(cs.duckdb.plan(m.dax, p), { stage: JSON.stringify(p), final: true }); } catch (e) { bad.push(`${e.message}\n  ${m.dax}`); }
         }
       }

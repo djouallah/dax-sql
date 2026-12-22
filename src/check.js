@@ -5,8 +5,8 @@
 // What it holds a plan to, whatever its passes:
 //   - each relation's columns are what its operator makes of its inputs' (a join's the left's
 //     then the right's, a window's its input's then its functions', ...);
-//   - each column read is one of its relation's inputs', or an enclosing apply's left (the
-//     correlated plan), or an enclosing relation's (an EXISTS in its scalars);
+//   - each column read is one of its relation's inputs', or an enclosing apply's left (before
+//     it is unnested), or an enclosing relation's (an EXISTS in its scalars);
 //   - no relation has a column twice (so a join of two inputs never has the same column from both:
 //     a column is named by its identity, and a rewrite may make one again where it replaces it);
 //   - a union reads columns of each branch, as many as it has; a definition's use reads its

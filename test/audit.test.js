@@ -162,7 +162,7 @@ test('T-SQL: a text that says COALESCE((SELECT ..)) is left as written', () => {
 test('a series whose bounds read the row unnests: each row its own range, on every plan route', async () => {
   const q = 'EVALUATE GENERATE(SELECTCOLUMNS({1,3},"x",[Value]),GENERATESERIES(1,[x])) ORDER BY [x],[Value]';
   const want = [[1n, 1n], [3n, 1n], [3n, 2n], [3n, 3n]];
-  for (const o of [{ correlated: true }, {}, { unnest: true }]) assert.deepEqual((await con.runAndReadAll(c.planSql(q, o).sql)).getRows(), want);
+  for (const o of [{}, { unnest: true }]) assert.deepEqual((await con.runAndReadAll(c.planSql(q, o).sql)).getRows(), want);
   assert.doesNotThrow(() => createCompiler({ tables: [] }, { dialect: 'tsql' }).compile(q));
 });
 
@@ -214,7 +214,7 @@ test('agree-daily regressions: rollup shared CROSS JOIN merge, exact pass throug
   const contoso = tmslToModel(JSON.parse(readFileSync(new URL('../conformance/models/contoso/model.bim', import.meta.url), 'utf8')));
   const cc = createCompiler(contoso, { roles: ['RedOnly'] });
   const q1 = `EVALUATE SUMMARIZECOLUMNS('Date'[Year], 'Date'[Quarter], "m0", CALCULATE(VAR v = [Red Sales Kept] RETURN v * 2 + [Quantity], DATESBETWEEN('Date'[Date], DATE(2023, 3, 22), DATE(2023, 11, 8))))`;
-  for (const o of [{ correlated: true }, { unnest: true }, {}]) checkPlan(cc.plan(q1, o), 'agree-1');
+  for (const o of [{ unnest: true }, {}]) checkPlan(cc.plan(q1, o), 'agree-1');
 
   // 2 & 3. exact.js: preserves aggregate producers across identity pass-through projections and marks float sums inside ROUND as exact.
   const patterns = tmslToModel(JSON.parse(readFileSync(new URL('../conformance/models/patterns/model.bim', import.meta.url), 'utf8')));
@@ -233,11 +233,11 @@ test('agree-daily regressions: rollup shared CROSS JOIN merge, exact pass throug
     { name: 'k', type: 'int', key: true }, { name: 'b', type: 'bool' }, { name: 'txt', type: 'string' },
   ] }] });
   const q4 = `EVALUATE ADDCOLUMNS(DivErr, "r", DIVIDE(IF(DivErr[b], 10), MAX(1, DivErr[txt]))) ORDER BY DivErr[k]`;
-  for (const o of [{ correlated: true }, { unnest: true }, {}]) {
+  for (const o of [{ unnest: true }, {}]) {
     assert.deepEqual((await con.runAndReadAll(cd.planSql(q4, o).sql)).getRows(), [[1n, true, null, 10], [2n, false, 'High', null]]);
   }
 
   // 5. lower.js walkFiltering & ir.js rowRefs: walk window.unbound.table so Fusion sees outer row refs inside OFFSET filters.
   const q5 = `EVALUATE SUMMARIZECOLUMNS('Time Intelligence'[Time Intelligence], 'Date'[Year], "m0", CALCULATE([Visual Prev Month Sales], PARALLELPERIOD('Date'[Date], -1, QUARTER)))`;
-  for (const o of [{ correlated: true }, { unnest: true }, {}]) checkPlan(cp.plan(q5, o), 'agree-5');
+  for (const o of [{ unnest: true }, {}]) checkPlan(cp.plan(q5, o), 'agree-5');
 });

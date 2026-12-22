@@ -19,10 +19,10 @@ const queryText = id => {
   return null;
 };
 
-// One for each engine, its version the one CI runs (none for a service), with the query plan it is given (DuckDB unnests the correlated plan
-// itself; the others are given it unnested, src/passes/unnest.js).
+// One for each engine, its version the one CI runs (none for a service), with the query plan it is given (one plan for
+// all, unnested: src/passes/unnest.js).
 const ENGINES = [
-  { engine: 'DuckDB', path: 'correlated', pathDetail: 'Correlated plan (LATERAL / subqueries); DuckDB unnests it itself', version: '2.0.1', artifact: 'plan-report', report: 'plan-correlated.json', times: 'duckdb-correlated-times.json', ossieArtifact: 'ossie-report-duckdb', ossieReport: 'ossie-duckdb.json', scaleArtifact: 'scale-report-duckdb', scaleReport: 'duckdb.json', sqlbiArtifact: 'sqlbi-report-duckdb', sqlbiReport: 'duckdb.json', sqlbiStorage: 'Local' },
+  { engine: 'DuckDB', path: 'unnested', pathDetail: 'Unnested by the compiler', version: '2.0.1', artifact: 'dax-sql-report', report: 'dax-sql.json', times: 'duckdb-times.json', ossieArtifact: 'ossie-report-duckdb', ossieReport: 'ossie-duckdb.json', scaleArtifact: 'scale-report-duckdb', scaleReport: 'duckdb.json', sqlbiArtifact: 'sqlbi-report-duckdb', sqlbiReport: 'duckdb.json', sqlbiStorage: 'Local' },
   { engine: 'Fabric DWH', path: 'temp tables', pathDetail: 'Unnested by the compiler; multi-read CTEs materialized into temp tables', version: '', artifact: 'tsql-report', report: 'tsql.json', times: 'tsql-times.json', ossieArtifact: 'tsql-report', ossieReport: 'ossie-tsql.json', scaleArtifact: 'scale-report-tsql', scaleReport: 'tsql.json' },
   { engine: 'Polars', path: 'unnested', pathDetail: 'Unnested by the compiler; CTEs for deep nesting', version: 'main', artifact: 'polars-report', report: 'polars.json', times: 'polars-times.json', ossieArtifact: 'polars-report', ossieReport: 'ossie-polars.json', scaleArtifact: 'scale-report-polars', scaleReport: 'polars.json', sqlbiArtifact: 'sqlbi-report-polars', sqlbiReport: 'polars.json', sqlbiStorage: 'Local' },
   { engine: 'LakeSail', path: 'unnested', pathDetail: 'Unnested by the compiler; Spark SQL (strict ANSI) on LakeSail Sail', version: '0.8', artifact: 'sparksql-report', report: 'sparksql.json', times: 'sparksql-times.json', ossieArtifact: 'sparksql-report', ossieReport: 'ossie-sparksql.json', scaleArtifact: 'scale-report-sparksql', scaleReport: 'sparksql.json', sqlbiArtifact: 'sqlbi-report-sparksql', sqlbiReport: 'sparksql.json', sqlbiStorage: 'Local' },
@@ -32,7 +32,7 @@ const ENGINES = [
 // SQL baseline on Local Parquet.
 const BENCHMARKS = [
   { engine: 'DuckDB (manual)', version: '2.0.1', mode: 'manual', modeDetail: 'Manually written DuckDB SQL for all 50 Contoso V2 10M queries (local baseline)', storage: 'Local', isFloor: true, artifact: 'sqlbi-report-hand-duckdb', report: 'hand-duckdb.json' },
-  { engine: 'DuckDB', version: '2.0.1', mode: 'auto-generated', modeDetail: 'Auto-generated DuckDB SQL from DAX (correlated plan)', storage: 'Local', isFloor: false, artifact: 'sqlbi-report-duckdb', report: 'duckdb.json' },
+  { engine: 'DuckDB', version: '2.0.1', mode: 'auto-generated', modeDetail: 'Auto-generated DuckDB SQL from DAX (unnested plan)', storage: 'Local', isFloor: false, artifact: 'sqlbi-report-duckdb', report: 'duckdb.json' },
   { engine: 'Polars', version: 'main', mode: 'auto-generated', modeDetail: 'Auto-generated Polars SQL from DAX (unnested plan)', storage: 'Local', isFloor: false, artifact: 'sqlbi-report-polars', report: 'polars.json' },
   { engine: 'LakeSail', version: '0.8', mode: 'auto-generated', modeDetail: 'Auto-generated Spark SQL (strict ANSI) from DAX on LakeSail Sail (unnested plan)', storage: 'Local', isFloor: false, artifact: 'sqlbi-report-sparksql', report: 'sparksql.json' },
 ];

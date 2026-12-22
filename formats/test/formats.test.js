@@ -2051,7 +2051,7 @@ test('Ossie windowed SQL metrics (cumulative_sales, brand_rank_in_store, monthly
 
     for (const [label, q, refSql] of cases) {
       const want = norm((await con.runAndReadAll(refSql)).getRowsJS());
-      for (const planOpt of [{ correlated: true }, { unnest: true }, {}]) {
+      for (const planOpt of [{ unnest: true }, {}]) {
         const { sql } = compiler.planSql(compiler.sqlToDax(q).dax, planOpt);
         const got = norm((await con.runAndReadAll(sql)).getRowsJS());
         assert.deepEqual(got, want, label);

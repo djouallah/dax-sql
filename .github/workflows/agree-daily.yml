@@ -1,7 +1,7 @@
 name: Agree (daily)
 
 # conformance/tools/agree.mjs every morning with the day's date as its seed: new random queries
-# each day, dax-sql held to itself (its four plans on DuckDB, its five dialects), no Power BI.
+# each day, dax-sql held to itself (its plans on DuckDB, its four dialects), no Power BI.
 # A failure prints its seed and queries: minimize one by hand and add it to the suite.
 
 on:

@@ -1,5 +1,6 @@
-// The correlated plan unnested (src/passes/unnest.js): no apply and no correlated EXISTS left,
-// and the same answers as the compiled SQL.
+// The plan unnested (src/passes/unnest.js), which every engine is given: no apply and no correlated
+// EXISTS left, and the same answers as the plan the optimizer decorrelates another way
+// (src/passes/decorrelate.js).
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { harness, sorted } from './helpers.js';
@@ -39,15 +40,18 @@ const QUERIES = [
   'EVALUATE GENERATE(VALUES(Product[Color]), TOPN(1, VALUES(Product[Name]), [Sales Amount]))',
 ];
 
-test('the unnested plan holds no apply and no correlated EXISTS, and answers as the compiled SQL', async () => {
+// The answer of the optimizer's plan.
+const optimized = async q => sorted(await h.sql(h.dax.planSql(q).sql));
+
+test('the unnested plan holds no apply and no correlated EXISTS, and answers as the optimized plan', async () => {
   for (const q of QUERIES) {
     assert.equal(left(h.dax.plan(q, { unnest: true })), 0, q);
-    assert.deepEqual(sorted(await h.sql(h.dax.planSql(q, { unnest: true }).sql)), sorted(await h.run(q)), q);
+    assert.deepEqual(sorted(await h.run(q)), await optimized(q), q);
   }
 });
 
 test("a filter of the outer rows is one of the values a measure is computed for, unless it is another each time", async () => {
-  const sql = q => h.dax.planSql(q, { unnest: true }).sql;
+  const sql = q => h.dax.compile(q).sql;
   const count = (s, re) => (s.match(re) ?? []).length;
   // The month ends alone, not every date, beside every date: the days of the month up to each.
   const ends = sql(`EVALUATE ADDCOLUMNS(FILTER(ALL('Date'[Date]), 'Date'[Date] = EOMONTH('Date'[Date], 0)),
@@ -69,21 +73,21 @@ test('a count of the rows a key matches is not tested where every row left has o
       FILTER(VALUES(Product[ProductKey]), RANKX(ALL(Product), [Sales Amount]) <= 3)))`,
     'EVALUATE FILTER(VALUES(Customer[City]), NOT ISEMPTY(CALCULATETABLE(Sales, Product[Color] = "Red")))',
   ]) {
-    const { sql } = h.dax.planSql(q, { unnest: true });
+    const { sql } = h.dax.compile(q);
     assert.doesNotMatch(sql, /COUNT\(\*\)|> 0\)/, sql);
-    assert.deepEqual(sorted(await h.sql(sql)), sorted(await h.run(q)), q);
+    assert.deepEqual(sorted(await h.sql(sql)), await optimized(q), q);
   }
   // (Where none is a row too, it is.)
   const empty = 'EVALUATE FILTER(VALUES(Customer[City]), ISEMPTY(CALCULATETABLE(Sales, Product[Color] = "Red")))';
-  const { sql } = h.dax.planSql(empty, { unnest: true });
+  const { sql } = h.dax.compile(empty);
   assert.match(sql, /COUNT\(\*\)/, sql);
-  assert.deepEqual(sorted(await h.sql(sql)), sorted(await h.run(empty)), empty);
+  assert.deepEqual(sorted(await h.sql(sql)), await optimized(empty), empty);
 });
 
 test('a key matched to itself and TRUE are no conditions: the groups and their measures one read of the fact', async () => {
   const q = `EVALUATE SUMMARIZE(Sales, Product[Color], Customer[City], "n", COUNTROWS(ALL(Product)), "m", MIN(Sales[Amount]))`;
-  const { sql } = h.dax.planSql(q, { unnest: true });
+  const { sql } = h.dax.compile(q);
   assert.doesNotMatch(sql, /\b(_c\d+) IS NOT DISTINCT FROM \1\b|WHERE TRUE/, sql);
   assert.equal(sql.match(/FROM "Sales"/g).length, 1, sql);
-  assert.deepEqual(sorted(await h.sql(sql)), sorted(await h.sql(h.dax.planSql(q).sql)), q);
+  assert.deepEqual(sorted(await h.sql(sql)), await optimized(q), q);
 });

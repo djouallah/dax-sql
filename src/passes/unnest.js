@@ -1,7 +1,7 @@
-// Unnesting, top down: the correlated plan (the plan DuckDB is given, its measures fused, its
-// scalars standard) with every apply a join and every correlated EXISTS a count, for an engine
-// that does not unnest (Neumann, "Improving Unnesting of Complex Queries", BTW 2025; the
-// decorrelation of the optimizer's own pass, decorrelate.js, is bottom up and stays as it is).
+// Unnesting, top down: the plan (its measures fused, its scalars standard) with every apply a
+// join and every correlated EXISTS a count: the plan every engine is given (Neumann, "Improving
+// Unnesting of Complex Queries", BTW 2025; the decorrelation of the optimizer's own pass,
+// decorrelate.js, is bottom up and stays as it is).
 //
 //   L ×ᴬ R(F)  =  L ⋈_{F ≡ F'} R'        R' = R with each read of F a column F' of its own rows
 //
@@ -15,7 +15,7 @@
 // its D carrying the columns of every level above: an apply is unnested once, from the top, and
 // no apply is left.
 import * as P from '../plan.js';
-import { mapKids, mapScalars, scalarsOf, subst, refsOf, conjuncts, free } from './decorrelate.js';
+import { mapKids, mapScalars, subst, refsOf, conjuncts, free } from './decorrelate.js';
 import { clone } from './clone.js';
 
 export function unnest(root) {
@@ -28,99 +28,6 @@ export function unnest(root) {
   defs.forEach((d, i) => { d.n = i + 1; });
   return out;
 }
-
-// The correlated plan with some of its applies unnested: those a subquery of which (an apply's
-// right) holds a window over rows that read fewer of the columns from outside it than the
-// subquery does, the outermost apply around it that reads nothing from outside. An engine that
-// unnests (DuckDB) joins a subquery's rows to the distinct values of every column it reads from
-// outside, and its window's too: a running sum over a state's customers, read at each customer's
-// own value, is partitioned by the state and that value, each customer's rows again for each
-// (adv-r2-pareto-customers-80-by-state at TPC-DS SF1: past 120 s, 0.5 s unnested).
-export function unnestWindows(root) {
-  const windows = r => { const out = []; const walk = y => { if (y.k === 'window') out.push(y); if (y.k !== 'shared') kids(y).forEach(walk); }; walk(r); return out; };
-  const existsIn = r => {
-    const out = [];
-    const ex = x => { if (!x || typeof x !== 'object') return; if (x.k === 'exists') { out.push(x.rel); return; } if (x.k === 'case') { x.w.forEach(([c, v]) => { ex(c); ex(v); }); ex(x.e); return; } if (Array.isArray(x.a)) x.a.forEach(ex); };
-    const walk = y => { if (y.k === 'shared') return; scalarsOf(y).forEach(ex); kids(y).forEach(walk); };
-    walk(r);
-    return out;
-  };
-  // Detect a 2-level nested correlated apply where an outer aggregate applies an inner 0-key
-  // equi-correlated aggregate reading both the outer apply's left and the inner apply's left
-  // (e.g. SUMMARIZECOLUMNS(Continent, COUNTROWS(FILTER(VALUES(CustomerKey), [Orders] = 1)))).
-  // DuckDB fails to flatten 2-level correlated LATERAL + scalar subqueries cleanly (SQLBI 23: 9.8x).
-  const nestedCorrelatedAgg = (rel, outerFree) => {
-    let top = rel;
-    while (top.k === 'project') top = top.src;
-    if (top.k !== 'aggregate' || top.keys.length) return false;
-    let found = false;
-    const walk = n => {
-      if (found || !n || n.k === 'shared') return;
-      if (n.k === 'apply') {
-        let ir = n.right;
-        while (ir.k === 'project') ir = ir.src;
-        if (ir.k === 'aggregate' && !ir.keys.length && ir.src.k === 'select') {
-          const ifr = free(ir);
-          const readsOuter = [...ifr].some(c => outerFree.has(c));
-          const readsInner = n.left.cols.some(c => ifr.has(c));
-          const cs = conjuncts(ir.src.pred);
-          const hasEqui = cs.length > 0 && cs.every(c => c.k === 'pop' && (c.op === 'eq' || c.op === 'key'));
-          if (readsOuter && readsInner && hasEqui && !existsIn(ir).length) { found = true; return; }
-        }
-      }
-      kids(n).forEach(walk);
-    };
-    walk(top.src);
-    return found;
-  };
-  // Also unnest a 0-key aggregate over an inequality filter that attaches an outer-only apply
-  // (e.g. OpenOrders: MAX(Date) per month attached inside a 10M-row sales scan -> SQLBI 06).
-  const ineqWithOuterApply = (rel, outerFree) => {
-    let top = rel;
-    while (top.k === 'project') top = top.src;
-    if (top.k !== 'aggregate' || top.keys.length || top.src.k !== 'select') return false;
-    if (top.src.src.k !== 'apply' || top.src.src.left.k !== 'scan') return false;
-    const innerR = top.src.src.right;
-    const ifr = free(innerR);
-    if (!ifr.size || ![...ifr].every(c => outerFree.has(c))) return false;
-    const hasIneq = x => {
-      if (!x || typeof x !== 'object') return false;
-      if (x.k === 'pop' && (x.op === 'lt' || x.op === 'le' || x.op === 'gt' || x.op === 'ge')) return true;
-      if (x.k === 'case') return x.w.some(([c, v]) => hasIneq(c) || hasIneq(v)) || hasIneq(x.e);
-      return Array.isArray(x.a) && x.a.some(hasIneq);
-    };
-    return hasIneq(top.src.pred);
-  };
-  const narrow = r => {
-    let found = false;
-    const walk = y => {
-      if (found || y.k === 'shared') return;
-      if (y.k === 'apply') {
-        const fr = free(y.right);
-        if (fr.size && (windows(y.right).some(w => { const fw = free(w); return fw.size && [...fr].some(c => !fw.has(c)); })
-          || existsIn(y.right).some(e => { const fe = free(e); return [...fe].some(c => fr.has(c)) && [...fe].some(c => !fr.has(c)); })
-          || nestedCorrelatedAgg(y.right, fr)
-          || ineqWithOuterApply(y.right, fr))) { found = true; return; }
-      }
-      kids(y).forEach(walk);
-    };
-    walk(r);
-    return found;
-  };
-  const u = new Unnest();
-  u.defs = [];
-  let changed = false;
-  const walk = r => {
-    if (r.k === 'apply' && !free(r).size && narrow(r)) { changed = true; return u.U(marks(r)); }
-    return r.k === 'shared' ? r : mapKids(r, walk);
-  };
-  const src = walk(root.src);
-  if (!changed) return root;
-  const defs = [...(root.defs ?? []), ...u.defs];
-  defs.forEach((d, i) => { d.n = i + 1; });
-  return { ...root, src, defs };
-}
-const kids = r => { const out = []; mapKids(r, k => { out.push(k); return k; }); return out; };
 
 // An AND of none: TRUE.
 const AND = xs => (xs.length ? P.and(xs) : P.TRUE);

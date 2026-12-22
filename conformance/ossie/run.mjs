@@ -3,7 +3,7 @@
 // case against DuckDB, Polars, Spark SQL (LakeSail Sail), or T-SQL (Fabric), comparing each
 // result row-for-row against native DuckDB reference SQL implementing expression_language.md.
 //
-//   node conformance/ossie/run.mjs [--dialect duckdb|polars|sparksql|tsql] [--plan correlated|unnest|optimized|all] [--report-plan plan] [--grep regex] [--report file]
+//   node conformance/ossie/run.mjs [--dialect duckdb|polars|sparksql|tsql] [--plan unnest|optimized|all] [--report-plan plan] [--grep regex] [--report file]
 import { appendFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -26,8 +26,8 @@ const reportPlan = flag('--report-plan', null);
 const grepRe = flag('--grep', null) ? new RegExp(flag('--grep', null)) : null;
 const reportPath = flag('--report', null);
 
-const PLANS = planArg === 'all' ? ['correlated', 'unnest', 'optimized'] : [planArg];
-const PLAN_OPTS = { correlated: { correlated: true }, unnest: { unnest: true }, optimized: {} };
+const PLANS = planArg === 'all' ? ['unnest', 'optimized'] : [planArg];
+const PLAN_OPTS = { unnest: { unnest: true }, optimized: {} };
 for (const p of PLANS) if (!(p in PLAN_OPTS)) throw new Error(`unknown --plan ${p}`);
 
 // 1. Read Ossie model (must skip 0 fields and 0 metrics).

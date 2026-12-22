@@ -5,8 +5,7 @@
 //   node engines/dax-sql/adapter.mjs <dax-sql checkout> <request.json>
 //
 // The checkout and the models are read by db.mjs. Every SQL is written from the plan as
-// Substrait. DAXSQL_PLAN=1: the plan optimized (planSql); DAXSQL_PLAN=correlated: the plan before decorrelation, its scalars standard (DuckDB unnests it);
-// DAXSQL_PLAN=unnest: that plan unnested (passes/unnest.js: no apply, for an engine that does not unnest).
+// Substrait. DAXSQL_PLAN=1: the plan optimized (planSql), not compile()'s (unnested).
 // DAXSQL_ORPHANS=1: the compiler told, for each relationship, whether its many side holds a key the
 // one side lacks (the orphans option), as the data says: the answers must be those without it.
 // The text columns that hold trailing spaces are found with the compiler's own statement
@@ -55,7 +54,7 @@ for (const q of request.queries) {
     const c = db.compilers.get(roles);
     // Each EVALUATE of the query, in order (compileAll); one is the answer itself, several its
     // results. A SELECT (the SQL front end) is one.
-    const all = PLAN ? c.planSqlAll(q.dax, PLAN === 'correlated' ? { correlated: true } : PLAN === 'unnest' ? { unnest: true } : {}) : c.isSql(q.dax) ? [c.compile(q.dax)] : c.compileAll(q.dax);
+    const all = PLAN ? c.planSqlAll(q.dax) : c.isSql(q.dax) ? [c.compile(q.dax)] : c.compileAll(q.dax);
     const results = [];
     for (const { sql, columns } of all) {
       const t0 = performance.now();

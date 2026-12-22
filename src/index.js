@@ -65,14 +65,12 @@ import { toSubstrait } from './substrait.js';
 import { readSubstrait } from './substrait-read.js';
 import { standard } from './passes/standard.js';
 import { fuseApplies } from './passes/fuse-applies.js';
-import { semijoins } from './passes/semijoins.js';
-import { closed } from './passes/closed.js';
 import { share } from './passes/share.js';
 import { inline } from './passes/inline.js';
 import { prune } from './passes/prune.js';
 import { renames } from './passes/renames.js';
 import { exact } from './passes/exact.js';
-import { unnest, unnestWindows } from './passes/unnest.js';
+import { unnest } from './passes/unnest.js';
 import { fuse } from './passes/fuse.js';
 import { joins } from './passes/joins.js';
 import { outer } from './passes/outer.js';
@@ -83,8 +81,6 @@ import { applyProbes } from './passes/probes.js';
 import * as P from './plan.js';
 import { kids, scalarsOf } from './passes/decorrelate.js';
 import { pipe, checked, checking } from './check.js';
-// The correlated plan: the plan before decorrelation, its scalars standard, its measures fused,
-// a subtree held more than once one definition.
 // A plan's size: its operators and its scalars' nodes, its definitions' once each.
 function planSize(root) {
   let n = 0;
@@ -99,12 +95,10 @@ function planSize(root) {
   for (const d of root.defs ?? []) R(d.rel);
   return n;
 }
-const makeCorrelated = (sharePass, rollupPass = rollup, standardPass = standard) => pipe([['ownRows', ownRows], ['fuseApplies', fuseApplies], ['standard', standardPass], ['unnestWindows', unnestWindows], ['closed', closed], ['semijoins', semijoins], ['outer', outer], ['prune', prune], ['joins', joins], ['rollup', rollupPass], ['outer', r => outer(r, true)], ['share', sharePass], ['inline', inline], ['renames', renames], ['share', sharePass], ['inline', inline], ['renames', renames], ['prune', prune], ['exact', exact]]);
+// The passes of the plan every engine is given: its measures fused, its scalars standard, then
+// unnested (passes/unnest.js): no apply, no correlated EXISTS; the σ over × it leaves joins, the
+// measures over the same rows one grouping, a subtree held more than once one definition.
 const makeUnnested = (sharePass, rollupPass = rollup, standardPass = standard) => pipe([['ownRows', ownRows], ['fuseApplies', fuseApplies], ['standard', standardPass], ['unnest', unnest], ['joins', joins], ['fuse', fuse], ['outer', outer], ['prune', prune], ['joins', joins], ['rollup', rollupPass], ['outer', r => outer(r, true)], ['share', sharePass], ['inline', inline], ['renames', renames], ['share', sharePass], ['inline', inline], ['renames', renames], ['prune', prune], ['exact', exact]]);
-const correlated = makeCorrelated(share);
-// The correlated plan unnested (passes/unnest.js), for an engine that does not unnest: no apply,
-// no correlated EXISTS; the σ over × it leaves joins, the measures over the same rows one grouping.
-const unnested = makeUnnested(share);
 // The plan read back from Substrait, checked as any pass's (DAXSQL_CHECK).
 const readBack = checked('the Substrait read back', x => x, { final: true });
 import { explain as drawPlan } from './explain.js';
@@ -238,14 +232,12 @@ export function createCompiler(input, options = {}) {
   // Substrait does not carry; when unset (QuickJS / production hosts), skip the JSON round-trip.
   const sharePass = options.tableRows ? r => share(r, { tableRows: options.tableRows, model }) : share;
   const rollupPass = r => rollup(r, { model, tableRows: options.tableRows });
-  const corrPipe = makeCorrelated(sharePass, rollupPass);
   const unnestPipe = makeUnnested(sharePass, rollupPass);
   // A SQL query of a model with no DAX in it (sqlOnly: an Apache Ossie document of SQL alone)
   // compares text as the engine does: by its collation, binary on DuckDB unless default_collation
   // says otherwise. Any DAX, in the model or the query, and text is Power BI's throughout.
   const sqlText = model.sqlOnly && dialect.engineText;
   const sqlStandard = root => standard(root, { sqlText: true });
-  const sqlCorrPipe = sqlText ? makeCorrelated(sharePass, rollupPass, sqlStandard) : corrPipe;
   const sqlUnnestPipe = sqlText ? makeUnnested(sharePass, rollupPass, sqlStandard) : unnestPipe;
   const sqlOptimize = sqlText ? pipe(PASSES.map(p => [p.name, p === standard ? sqlStandard : p])) : optimize;
   // The text columns the caller says hold trailing spaces, read trimmed (passes/trim.js).
@@ -409,8 +401,8 @@ export function createCompiler(input, options = {}) {
     if (t.limit != null || t.offset != null) p.plan.limit = { n: t.limit, offset: t.offset };
     return [sqlText ? { ...p, sqlText } : p];
   }
-  // The plan a call asks for: { unnest }, { correlated }, { optimize: false } (as lowered), or optimized.
-  const pick = ({ plan, sqlText }, o) => (o.unnest ? (sqlText ? sqlUnnestPipe : unnestPipe)(plan) : o.correlated ? (sqlText ? sqlCorrPipe : corrPipe)(plan)
+  // The plan a call asks for: { unnest } (compile's), { optimize: false } (as lowered), or optimized.
+  const pick = ({ plan, sqlText }, o) => (o.unnest ? (sqlText ? sqlUnnestPipe : unnestPipe)(plan)
     : o.optimize === false ? plan : (sqlText ? sqlOptimize : optimize)(plan));
   // A measure's type alone: the type of its query's one column, as lowered (no SQL written).
   const measureTypes = new Map();
@@ -538,9 +530,7 @@ export function createCompiler(input, options = {}) {
     plan: (text, o = {}) => pick(onePlan(text), checkOptions('plan', o, PLAN)),
     // The query plan drawn as a tree, one per EVALUATE.
     explain: (text, o = {}) => { o = checkOptions('explain', o, PLAN); return plans(text).map(p => drawPlan(pick(p, o))).join('\n\n'); },
-    // The query plan's SQL: { sql, columns }, as compile gives.
-    // correlated: the plan before decorrelation, its scalars standard (its applies LATERAL or
-    // scalar subqueries, its EXISTS EXISTS: for an engine that unnests them, as DuckDB does).
+    // The query plan's SQL: { sql, columns } (compile's, with { unnest: true }).
     // Its SQL is written from the plan as Substrait (substrait.js), read back (substrait-read.js):
     // nothing reaches the SQL that the Substrait does not carry (the plan as lowered, which
     // holds DAX's own functions, has no SQL).
@@ -560,7 +550,7 @@ export function createCompiler(input, options = {}) {
     substrait(text, o = {}) {
       o = checkOptions('substrait', o, SUBSTRAIT);
       const p = onePlan(text);
-      // unnest, correlated, or optimized: the plan planSql writes its SQL from.
+      // unnest, or optimized: the plan planSql writes its SQL from.
       if (o.optimize === false) throw new DaxError('substrait: the plan as lowered (DAX functions in it) has no Substrait', { code: 'ERROR' });
       const result = toSubstrait(trimScans(pick(p, o), padded), o);
       if (result.dax.length && !o.duckdbExtensions) throw new DaxError(`substrait: this plan requires DuckDB extensions: ${result.dax.join(', ')}`, { code: 'ERROR' });

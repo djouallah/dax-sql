@@ -278,12 +278,7 @@ kbd { font: 11px var(--mono); border: 1px solid var(--line-2); border-bottom-wid
 .ra { flex: none; width: 22px; height: 2px; margin: 0 3px; background: linear-gradient(90deg, var(--line-2) 50%, transparent 0) 0 0 / 8px 2px repeat-x; animation: flow 1s linear infinite; position: relative; }
 .ra::after { content: ""; position: absolute; right: -2px; top: -3px; border: 4px solid transparent; border-left-color: var(--line-2); }
 @keyframes flow { to { background-position: 8px 0; } }
-.rfork { flex: none; width: 18px; height: 70px; border: 2px solid var(--line-2); border-right: 0; border-radius: 10px 0 0 10px; margin-left: 4px; }
-.rbs { display: grid; gap: 8px; flex: none; }
-.rb { display: flex; align-items: center; }
 .rp { font: 11px var(--mono); padding: 3px 8px; border-radius: 999px; border: 1px dashed var(--line-2); color: var(--ink-2); cursor: help; flex: none; }
-.rb-correlated .rn.big { border-left: 3px solid var(--k-ir); }
-.rb-unnested .rn.big { border-left: 3px solid var(--k-sql); }
 .rds { display: flex; gap: 4px; }
 .rail .rd { padding: 5px 9px; } .rail .rd { font-size: 12.5px; font-weight: 600; color: var(--ink); }
 .cmpbtn.on { color: var(--ink); border-color: var(--k-ctx); box-shadow: 0 0 16px -6px var(--k-ctx); }
@@ -454,7 +449,7 @@ svg.pgx.grab { cursor: grabbing; }
     <button class="btn run" type="button" id="how-watch">&#9654; Watch it compile</button>
     <button class="btn" type="button" id="how-rec" title="Records a tour, a simple aggregate then a measure that changes the filter through every stage, and downloads it as MP4 (WebM in Firefox). Share this tab when asked; press F first for a full-screen video. A click or a key stops it.">&#9679; Record video</button>
     <button class="btn" type="button" id="how-open">Open in playground</button>
-    <button class="btn cmpbtn" type="button" id="how-cmp">&#8644; Compare correlated and unnested</button>
+    <button class="btn cmpbtn" type="button" id="how-cmp">&#8644; Compare before and after the passes</button>
     <span class="sub howsub" title="One query through the compiler, in this tab. Every graph below is the compiler's own output for it.">Every graph: the compiler's own output, in this tab.</span>
   </div>
   <div class="rail" id="how-rail"></div>

@@ -1,5 +1,5 @@
 // Every suite query's query plan as Substrait (substrait.js), the plans every dialect's SQL is
-// written from (correlated: DuckDB's; unnested: the other engines'; optimized: planSql's), one
+// written from (unnested: every engine's; optimized: planSql's by default), one
 // JSON file each, for substrait_check.py to read against the Substrait specification. Each is
 // also read back and written again, and must come back the same (substrait-roundtrip.mjs): a
 // plan that does not fails the run.

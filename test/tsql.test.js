@@ -225,7 +225,7 @@ test('range-filtered VALUES under EXCEPT and INTERSECT pre-aggregates MIN(Date) 
   };
   for (const dialect of ['duckdb', 'tsql']) {
     const c = createCompiler(tmslToModel(bim), { dialect });
-    const { sql } = c.planSql(dax, dialect === 'duckdb' ? { correlated: true } : { unnest: true });
+    const { sql } = c.compile(dax);
     // One shared CTE computes MIN(COALESCE(Date, ...)) per CustKey for both New and Returning.
     assert.equal((sql.match(/\bMIN\(COALESCE\(/g) ?? []).length, 1, `${dialect}:\n${sql}`);
   }

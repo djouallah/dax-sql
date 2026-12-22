@@ -1,5 +1,5 @@
-// The query plan's contract: every query of the suite, optimized and unnested (the correlated
-// plan through passes/unnest.js), is made of the plan's simple
+// The query plan's contract: every query of the suite, optimized and unnested (the plan every
+// engine is given, passes/unnest.js), is made of the plan's simple
 // operators only (src/plan.js): no apply, no correlated EXISTS, no DAX operator, function or
 // aggregate (src/passes/standard.js writes them all as standard ones, or refuses them), nothing
 // else. Writes how many
@@ -108,7 +108,7 @@ for (const q of loadQueries({})) {
     opt = compilers.get(key).plan(q.dax, { optimize: true });
   } catch { refused++; continue; }   // a DAX error, as compile gives
   planned++;
-  // The correlated plan unnested (passes/unnest.js): the same contract.
+  // The plan unnested (passes/unnest.js): the same contract.
   let un;
   try { un = compilers.get(key).plan(q.dax, { unnest: true }); } catch (err) { broken.push(`unnest ${q.model}/${q.family}/${q.id}: ${err.message.split('\n')[0]}`); }
   for (const [mode, p] of [['raw', raw], ['opt', opt], ['unnest', un]]) {

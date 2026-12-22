@@ -50,7 +50,7 @@ jobs:
       - name: The wide table cases that raise an error
         run: node formats/test/ossie-wide.mjs .ossie
       - name: OSSIE_SQL_2026 expression conformance on DuckDB
-        run: node conformance/ossie/run.mjs --dialect duckdb --plan all --report "$RUNNER_TEMP/ossie-duckdb.json" --report-plan correlated
+        run: node conformance/ossie/run.mjs --dialect duckdb --plan all --report "$RUNNER_TEMP/ossie-duckdb.json" --report-plan unnest
       - uses: actions/upload-artifact@v4
         if: always()
         with:

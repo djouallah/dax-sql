@@ -488,15 +488,15 @@ test('efficiency: post-rollup outer+pushdown filters "product" before joining "s
   assert.doesNotMatch(pl40, /REGEXP_REPLACE|EXISTS/i, `40 [polars default] should eliminate REGEXP_REPLACE and impossible EXISTS:\n${pl40}`);
   // Default mode: 07 & 08 strip redundant date self-join and merge DISTINCT + MIN(Date) into one sales work scan.
   const dkDef = createCompiler(model, { dialect: 'duckdb' });
-  const dk07 = dkDef.planSql(queryById('07-').dax, { correlated: true }).sql;
+  const dk07 = dkDef.compile(queryById('07-').dax).sql;
   assert.equal(countSalesScans(dk07), 3, `07 [duckdb default] should have only 1 work scan + 2 orphan checks (3 total):\n${dk07}`);
   // Default mode: 23 pushes DISTINCT(CustomerKey) below LEFT JOIN customer and replaces COUNT(DISTINCT) with COUNT.
-  const dk23 = dkDef.planSql(queryById('23-').dax, { correlated: true }).sql;
+  const dk23 = dkDef.compile(queryById('23-').dax).sql;
   assert.match(dk23, /FROM\s+\(SELECT\s+DISTINCT\s+\*\s+FROM\s+\(SELECT\s+t\d+\."CustomerKey"[^)]+FROM\s+"sales"/i,
     `23 [duckdb default] should push DISTINCT(CustomerKey) below LEFT JOIN customer:\n${dk23}`);
   // Default mode: 25 & 41 keep selective date filters pushed onto sales (do not drop WHERE into full scan).
-  const dk41 = dkDef.planSql(queryById('41-').dax, { correlated: true }).sql;
-  assert.match(dk41, /FROM\s+"sales"[^)]*\)\s+AS\s+\w+\s+WHERE\s+EXISTS/i,
+  const dk41 = dkDef.compile(queryById('41-').dax).sql;
+  assert.match(dk41, /FROM\s+"sales"[^)]*\)\s+AS\s+\w+\s+JOIN\s+\(SELECT\s+DISTINCT\b/i,
     `41 [duckdb default] should push DATESBETWEEN filter onto sales:\n${dk41}`);
 });
 
@@ -505,7 +505,7 @@ test('efficiency: 16 rollup fuses PY Sales and collapses into single-pass GROUPI
   for (const dialect of ['duckdb', 'tsql', 'polars', 'sparksql']) {
     // Test default mode (no orphans hint, matching sqlbi/run.mjs)
     const c = createCompiler(model, { dialect });
-    const { sql } = c.planSql(q16.dax, dialect === 'duckdb' ? { correlated: true } : { unnest: true });
+    const { sql } = c.compile(q16.dax);
     assert.equal(countSalesScans(sql), 1, `16 [${dialect}] scans "sales" ${countSalesScans(sql)} times (target 1)`);
     assert.match(sql, /GROUP BY GROUPING SETS/i, `16 [${dialect}] should collapse rollup UNION ALL into GROUPING SETS:\n${sql}`);
   }
@@ -698,10 +698,6 @@ test('general-purpose opts: dim-leaf sortKey lift, TOPN FD attr deferral, FD joi
     WHERE t.td IS NOT NULL OR m.m IS NOT NULL ORDER BY 1, 2
   `);
   assert.deepEqual(gotAsof.map(Object.values), wantAsof.map(Object.values));
-  // (Unnested, the mapping is a join on the range: the plan of every other dialect.)
-  const unnestedAsof = createCompiler(model, { dialect: 'duckdb' }).planSql(asofDax, { unnest: true }).sql;
-  assert.match(unnestedAsof, /\bMIN\(/i, `unnested as-of DISTINCTCOUNT should compute MIN(date) per key:\n${unnestedAsof}`);
-  assert.deepEqual((await runSql(unnestedAsof)).map(Object.values), wantAsof.map(Object.values));
   for (const dialect of ['tsql', 'polars', 'sparksql']) assert.match(createCompiler(model, { dialect }).compile(asofDax).sql, /\bMIN\(/i, dialect);
 
   // 6. 09 & 10 Pareto cumulative & total collapse to single-pass OVER () + OVER (ORDER BY ...) with 0 CTEs on all 4 dialects.

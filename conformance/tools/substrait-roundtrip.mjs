@@ -7,7 +7,7 @@
 import { toSubstrait } from '../../src/substrait.js';
 import { readSubstrait } from '../../src/substrait-read.js';
 
-export const MODES = { correlated: { correlated: true }, unnest: { unnest: true }, optimized: {} };
+export const MODES = { unnest: { unnest: true }, optimized: {} };
 
 // A plan with what names its columns for a reader left out, and its ids numbered in order.
 function canon(x) {

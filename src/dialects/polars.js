@@ -1,7 +1,6 @@
 // Polars SQL (pl.SQLContext, Polars main): arrow.js's SQL, as Polars reads it, over the
 // query plan unnested, as T-SQL's: Polars main does not unnest every correlated subquery yet
-// (pola-rs/polars#31372, #31373); what it fails on correlated is its bug to file (polars.yml
-// measures the correlated plan beside).
+// (pola-rs/polars#31372, #31373); what it fails on correlated is its bug to file.
 // As arrow.js writes it, for Polars: WITH has no MATERIALIZED (a CTE is a lazy frame, computed
 // once where it is read); each relation a SELECT reads a CTE of its own (the suite in 111.6 s so,
 // 125.9 s nested); a blank-safe key is IS NOT DISTINCT FROM (as fast as = since

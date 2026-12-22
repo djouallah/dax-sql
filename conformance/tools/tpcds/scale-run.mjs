@@ -1,7 +1,7 @@
 // Every tpcds query of the suite on the model's tables at a TPC-DS scale factor (a DuckDB file
 // tools/tpcds/scale.mjs writes): each compiled by this checkout and run on DuckDB, timed, and its
-// answer held to the same query through the plan unnested (passes/unnest.js: no correlated
-// subquery left), a second SQL of the same plan that DuckDB runs another way.
+// answer held to the same query through the plan the optimizer makes (planSql, decorrelated by
+// another pass), a second SQL of the same query that DuckDB runs another way.
 //   node tools/tpcds/scale-run.mjs <sf.duckdb> [--timeout 120] [--grep regex] [--no-agree] [--report out.json] [--gate]
 //   [--answers out.json] [--max-rows 100000]
 // --answers: each query's answer as a count of rows and a hash of them (as norm() writes them), for
@@ -128,9 +128,9 @@ for (const q of queries) {
   if (answersFile && a.rows) answers[r.id] = { rows: a.n, hash: createHash('sha1').update(norm(a.rows).join('\n')).digest('hex') };
   if (r.ms > 2000) console.log(`slow ${r.id}: ${r.ms} ms`);
   if (agree && sqls.length === 1) {
-    const b = await run(compiler(q.roles).planSql(q.dax, { unnest: true }).sql);
-    r.unnestMs = Math.round(b.ms);
-    if (b.error) r.unnestError = b.error;
+    const b = await run(compiler(q.roles).planSql(q.dax).sql);
+    r.otherMs = Math.round(b.ms);
+    if (b.error) r.otherError = b.error;
     else if (a.rows && b.rows && !same(a.rows, b.rows)) r.differs = true;
   }
   if (results.length % 100 === 0) console.log(`… ${results.length}/${queries.length}, ${((performance.now() - t0) / 1000).toFixed(0)} s`);
@@ -139,19 +139,19 @@ for (const q of queries) {
 const ran = results.filter(r => r.ms != null && !r.error);
 const total = ran.reduce((s, r) => s + r.ms, 0);
 const pct = p => { const v = ran.map(r => r.ms).sort((a, b) => a - b); return v.length ? v[Math.min(v.length - 1, Math.floor(p * v.length))] : 0; };
-const line = r => `| ${r.id} | ${r.ms ?? ''} | ${r.unnestMs ?? ''} | ${r.rows ?? ''} | ${(r.compileError ?? r.error ?? r.unnestError ?? (r.daxError ? `DAX's error: ${r.daxError}` : '') ?? '') || (r.differs ? 'the two answers differ' : '').replaceAll('|', '\\|').slice(0, 160)} |`;
-const bad = results.filter(r => r.compileError || r.error || r.unnestError || r.differs);
+const line = r => `| ${r.id} | ${r.ms ?? ''} | ${r.otherMs ?? ''} | ${r.rows ?? ''} | ${(r.compileError ?? r.error ?? r.otherError ?? (r.daxError ? `DAX's error: ${r.daxError}` : '') ?? '') || (r.differs ? 'the two answers differ' : '').replaceAll('|', '\\|').slice(0, 160)} |`;
+const bad = results.filter(r => r.compileError || r.error || r.otherError || r.differs);
 // Rows multiplied: an operator producing twice the largest table's rows or more, in a query of half
 // a second or more (rows per row read only says how many operators read the same rows: not a flag).
 const multiplied = ran.filter(r => r.blowup >= 2 && r.ms >= 500).sort((a, b) => b.blowup - a.blowup);
 const M = x => (x == null ? '' : x >= 1e6 ? `${(x / 1e6).toFixed(1)} M` : x >= 1e3 ? `${(x / 1e3).toFixed(0)} k` : `${x}`);
 const mline = r => `| ${r.id} | ${r.ms} | ${M(r.read)} | ${M(r.produced)} | ${r.perRow ?? ''} | ${r.blowup ?? ''} |`;
-const head = '| query | ms | unnested ms | rows | |\n|---|---|---|---|---|';
+const head = '| query | ms | optimized ms | rows | |\n|---|---|---|---|---|';
 const summary = [
   `### tpcds at scale (${file.replace(/\\/g, '/').split('/').pop()}): ${queries.length} queries`, '',
   `${ran.length} ran in ${(total / 1000).toFixed(1)} s (median ${pct(0.5)} ms, p90 ${pct(0.9)} ms, p99 ${pct(0.99)} ms, max ${pct(1)} ms); `
     + `${results.filter(r => r.compileError).length} refused by the compiler, ${results.filter(r => r.error).length} failed or timed out on DuckDB, ${results.filter(r => r.daxError).length} raised DAX's error`
-    + (agree ? `, ${results.filter(r => r.differs).length} answer otherwise unnested, ${results.filter(r => r.unnestError).length} fail unnested` : ''), '',
+    + (agree ? `, ${results.filter(r => r.differs).length} answer otherwise optimized, ${results.filter(r => r.otherError).length} fail optimized` : ''), '',
   '#### The slowest 25', '', head, ...[...ran].sort((a, b) => b.ms - a.ms).slice(0, 25).map(line), '',
   ...(bad.length ? ['#### Errors and disagreements', '', head, ...bad.map(line), ''] : []),
   `#### Rows multiplied: ${multiplied.length} (an operator with twice the largest table's rows or more, in 500 ms or more)`, '',
@@ -164,7 +164,7 @@ if (answersFile) writeFileSync(answersFile, JSON.stringify(answers));
 if (gate) {
   const goldens = new Map();
   const golden = id => { const [family, q] = id.split('/'); if (!goldens.has(family)) goldens.set(family, loadGoldens('tpcds', family)); return goldens.get(family)[q]; };
-  const failed = results.filter(r => r.error || r.unnestError || r.differs || (r.compileError && !golden(r.id)?.error));
-  for (const r of failed) console.log(`::error::${r.id}: ${r.error ?? r.unnestError ?? (r.differs ? 'the two answers differ' : `refused, Power BI answers it: ${r.compileError}`)}`);
+  const failed = results.filter(r => r.error || r.otherError || r.differs || (r.compileError && !golden(r.id)?.error));
+  for (const r of failed) console.log(`::error::${r.id}: ${r.error ?? r.otherError ?? (r.differs ? 'the two answers differ' : `refused, Power BI answers it: ${r.compileError}`)}`);
   process.exit(failed.length ? 1 : 0);
 }

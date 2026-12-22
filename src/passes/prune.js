@@ -53,7 +53,7 @@ export function prune(root) {
         return { ...r, left, right, on: r.on && S(r.on), cols: [...left.cols, ...right.cols] };
       }
       case 'apply': {
-        // The correlated plan's: the right for each row of the left. One row for each (a grouping
+        // One left in the plan: the right for each row of the left. One row for each (a grouping
         // of no key) that nothing reads is no work; the left keeps what the right reads of it.
         const one = x => (x.k === 'aggregate' && !x.keys.length) || (x.k === 'project' && one(x.src));
         if (one(r.right) && !r.right.cols.some(c => want.has(c))) return N(r.left, want, unique);

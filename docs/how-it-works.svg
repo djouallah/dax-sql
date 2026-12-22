@@ -82,7 +82,7 @@
   <rect class="plan" x="760" y="191" width="150" height="80" rx="12"/>
   <text class="dax-t" x="835" y="222" text-anchor="middle">Query plan</text>
   <text class="plan-s" x="835" y="244" text-anchor="middle">Substrait,</text>
-  <text class="plan-s" x="835" y="259" text-anchor="middle">correlated subqueries</text>
+  <text class="plan-s" x="835" y="259" text-anchor="middle">joins and groupings</text>
   <path class="edge" d="M720 231 L758 231" marker-end="url(#a)"/>
 
   <!-- the SQL writer -->

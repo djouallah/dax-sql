@@ -38,6 +38,8 @@ export function outer(root, last = false) {
         if (a[0].op === 'true') return P.FALSE;
         if (a[0].op === 'not') return a[0].a[0];
       }
+      // (A row's key matched twice, once bound to the rows' own: that column to itself.)
+      if (x.op === 'key' && a[0].k === 'ref' && a[0].col === a[1].col) return P.TRUE;
       if (x.op === 'and') {
         if (a.some(y => y.k === 'pop' && y.op === 'false') && a.every(y => !hasError(y))) return P.FALSE;
         const kept = a.filter(y => !(y.k === 'pop' && y.op === 'true'));
@@ -67,7 +69,7 @@ export function outer(root, last = false) {
     } else if (r.k === 'select') {
       // The left joins below a filter (through projections, filters and inner joins) whose added
       // rows it drops.
-      const src = inner(r.src, r.pred), cs = conjuncts(r.pred), left = cs.filter(c => !counted(c, src, last));
+      const src = inner(r.src, r.pred), cs = conjuncts(r.pred), left = cs.filter(c => c.op !== 'true' && !counted(c, src, last));
       if (!left.length) { memo.set(orig, src); return src; }
       const sel = src === r.src && left.length === cs.length ? r : { ...r, src, pred: P.and(left), cols: src.cols };
       // Over an inner or cross join (or one just made so): its condition (no EXISTS in it).

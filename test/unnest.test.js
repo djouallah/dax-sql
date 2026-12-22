@@ -79,3 +79,11 @@ test('a count of the rows a key matches is not tested where every row left has o
   assert.match(sql, /COUNT\(\*\)/, sql);
   assert.deepEqual(sorted(await h.sql(sql)), sorted(await h.run(empty)), empty);
 });
+
+test('a key matched to itself and TRUE are no conditions: the groups and their measures one read of the fact', async () => {
+  const q = `EVALUATE SUMMARIZE(Sales, Product[Color], Customer[City], "n", COUNTROWS(ALL(Product)), "m", MIN(Sales[Amount]))`;
+  const { sql } = h.dax.planSql(q, { unnest: true });
+  assert.doesNotMatch(sql, /\b(_c\d+) IS NOT DISTINCT FROM \1\b|WHERE TRUE/, sql);
+  assert.equal(sql.match(/FROM "Sales"/g).length, 1, sql);
+  assert.deepEqual(sorted(await h.sql(sql)), sorted(await h.sql(h.dax.planSql(q).sql)), q);
+});

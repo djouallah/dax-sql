@@ -262,13 +262,21 @@ export function createCompiler(input, options = {}) {
     if (!own?.size) return plan;
     const seen = new Set();
     let found = false;
-    const walk = x => {
+    const S = x => {
       if (!x || typeof x !== 'object' || seen.has(x)) return;
       seen.add(x);
       if (x.k === 'pop' && x.op === 'defined' && own.has(x.name)) { x.a[x.argc] = { k: 'lit', v: null, t: x.t, nn: false }; found = true; }
-      for (const k in x) if (k !== 'lineage' && k !== 'table' && k !== 'base' && Object.hasOwn(x, k)) walk(x[k]);
+      if (x.k === 'exists') R(x.rel);
+      else if (x.k === 'case') { x.w.forEach(([c, v]) => { S(c); S(v); }); S(x.e); } else x.a?.forEach(S);
     };
-    walk(plan);
+    const R = r => {
+      if (seen.has(r)) return;
+      seen.add(r);
+      scalarsOf(r).forEach(S);
+      kids(r).forEach(R);
+    };
+    R(plan);
+    plan.defs?.forEach(d => R(d.rel));
     return found ? prune(plan) : plan;
   };
   const finalize = (plan, columns, castOutput) => (checking

@@ -240,7 +240,6 @@ export function createCompiler(input, options = {}) {
   const rollupPass = r => rollup(r, { model, tableRows: options.tableRows });
   const corrPipe = makeCorrelated(sharePass, rollupPass);
   const unnestPipe = makeUnnested(sharePass, rollupPass);
-  const pipeline = dialect.name === 'duckdb' ? corrPipe : unnestPipe;
   // A SQL query of a model with no DAX in it (sqlOnly: an Apache Ossie document of SQL alone)
   // compares text as the engine does: by its collation, binary on DuckDB unless default_collation
   // says otherwise. Any DAX, in the model or the query, and text is Power BI's throughout.
@@ -249,7 +248,6 @@ export function createCompiler(input, options = {}) {
   const sqlCorrPipe = sqlText ? makeCorrelated(sharePass, rollupPass, sqlStandard) : corrPipe;
   const sqlUnnestPipe = sqlText ? makeUnnested(sharePass, rollupPass, sqlStandard) : unnestPipe;
   const sqlOptimize = sqlText ? pipe(PASSES.map(p => [p.name, p === standard ? sqlStandard : p])) : optimize;
-  const sqlPipeline = dialect.name === 'duckdb' ? sqlCorrPipe : sqlUnnestPipe;
   // The text columns the caller says hold trailing spaces, read trimmed (passes/trim.js).
   let padded = paddedOf(options);
   const baseOrphans = options.orphans, baseTrailing = options.trailingSpaces;
@@ -285,7 +283,7 @@ export function createCompiler(input, options = {}) {
   const planned = opts => statements => statements.map(s => {
     const o = { ...opts, calcColumn, calcTable, security, duckdbSemantics: dialect.name === 'duckdb', variantType: !!dialect.variantType, daxDates: true, financialFns: dialect.financialFns ?? false, daxFns: dialect.daxFns };
     const lw = new Lowerer(model, o), p = lw.query(s);
-    const passed = (opts.sqlText ? sqlPipeline : pipeline)(p.plan);
+    const passed = (opts.sqlText ? sqlUnnestPipe : unnestPipe)(p.plan);
     const size = planSize(passed);
     const trimmed = trimScans(passed, padded);
     let probed = null;
@@ -629,7 +627,7 @@ export function createCompiler(input, options = {}) {
         want = k => set.has(k);
       }
       const p = new Lowerer(model, o).orphanCheck(() => true, want);
-      const plan = finalize(trimScans(pipeline(p.plan), padded), p.columns, false);
+      const plan = finalize(trimScans(unnestPipe(p.plan), padded), p.columns, false);
       return { sql: new PlanSql(model, dialect, o).query({ ...p, plan }), rels: p.rels };
     },
     // The trailingSpaces option's answers, as one statement to run on the data: { sql, columns }.
@@ -640,7 +638,7 @@ export function createCompiler(input, options = {}) {
     trailingSpacesCheck() {
       const { items, columns } = trailingParts();
       const p = { plan: P.output(P.oneRow(), items, [], []), ordered: false, columns: items.map(i => ({ name: i.name, dax: null, type: 'bool', lineage: null })) };
-      const plan = finalize(pipeline(p.plan), p.columns, false);
+      const plan = finalize(unnestPipe(p.plan), p.columns, false);
       return { sql: new PlanSql(model, dialect, options).query({ ...p, plan }), columns };
     },
     // Both checks in one statement, and what its row says as plain data (the facts option):
@@ -682,7 +680,7 @@ export function createCompiler(input, options = {}) {
       }
       // Each half through the passes alone: the orphans' keys read trimmed where trailingSpaces
       // says (as Power BI loads them), the trailing spaces' values as stored.
-      const a = trimScans(pipeline(op.plan), padded), b = pipeline(P.output(P.oneRow(), tp.items, [], []));
+      const a = trimScans(unnestPipe(op.plan), padded), b = unnestPipe(P.output(P.oneRow(), tp.items, [], []));
       const items = [...a.items, ...b.items];
       const columns = items.map(i => ({ name: i.name, dax: null, type: /^sample\d/.test(i.name) ? 'string' : 'bool', lineage: null }));
       const joined = { ...a, items, defs: [...(a.defs ?? []), ...(b.defs ?? [])] };

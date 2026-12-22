@@ -362,7 +362,7 @@ test('DuckDB dialect: inlines non-volatile short expressions and keeps list bind
   assert.match(vol, /\bFOR dax_l IN \[/);
   // Direct SQL matches Substrait round-trip SQL (#41).
   const direct = c.compile(Q).sql;
-  const viaPlanSql = c.planSql(Q, { correlated: true }).sql;
+  const viaPlanSql = c.planSql(Q, { unnest: true }).sql;
   assert.equal(direct, viaPlanSql);
 });
 

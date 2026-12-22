@@ -301,16 +301,17 @@ of each dimension's condition that a blank fails, a DAX `=` of a constant other 
 "" or FALSE included (`Fuel = "Rooftop solar"`); the same for an iterator's, a FILTER's and an
 ADDCOLUMNS' rows, VALUES' and ALL's with the blank row too),
 writes the plan as Substrait (`substrait.js`), reads it back (`substrait-read.js`) and writes the
-dialect's SQL from what it read. DuckDB is given the plan correlated, before decorrelation, and
-unnests its applies and EXISTS itself (correlated fusion, the standard scalars, exact sums,
-sharing, inlining, renames and pruning); every other engine the plan unnested. Of a calculation
+dialect's SQL from what it read. Every engine is given the same plan, unnested: its measures
+fused, its scalars standard, no apply and no correlated EXISTS left to it (DuckDB unnests them
+itself, but over the suite it is faster given none, and one plan is one to check); then exact sums,
+sharing, inlining, renames and pruning. Of a calculation
 group's two forms, the smaller plan after the passes is kept. A column is named by its order in
 the query (`_c1`, `_c2`, …), so a query compiles to the same SQL each time. There is no other
 way to SQL: no fallback, no option to another writer. Speed (`perf.yml`) holds each push's SQL to the commit before's.
 
-**The correlated plan, unnested** (`unnest.js`, `planSql(query, { unnest: true })`): DuckDB's plan
-(fused, its scalars standard) with no apply and no correlated EXISTS, for an engine that does not
-unnest. It is a second decorrelation, beside the optimizer's, and is top down (Neumann, BTW 2025).
+**The plan, unnested** (`unnest.js`, `planSql(query, { unnest: true })`): the lowered plan
+(fused, its scalars standard) with no apply and no correlated EXISTS. It is a second
+decorrelation, beside the optimizer's, and is top down (Neumann, BTW 2025).
 A correlated EXISTS is a count of its rows (> 0), and no condition where the join leaves only rows
 with one (`outer.js`). Each apply, from the top, has its right pushed down operator by operator. A
 condition `F = x` binds the outer column F to the rows' own x, with no D. Where nothing binds F,

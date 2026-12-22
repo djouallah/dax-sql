@@ -57,7 +57,6 @@ const model = tmslToModel(bim);
 const isTsql = engineName === 'tsql' || engineName === 'hand-tsql';
 const dialect = (engineName === 'duckdb' || engineName === 'hand-duckdb')
   ? 'duckdb' : engineName === 'polars' ? 'polars' : isTsql ? 'tsql' : 'sparksql';
-const planOpts = dialect === 'duckdb' ? { correlated: true } : { unnest: true };
 const tsqlModel = opt('--tsql-model', 'sqlbi_10m');
 const tsqlTable = name => `"daxconf"."${tsqlModel}_${name.toLowerCase()}"`;
 const tableSource = dialect === 'tsql' ? (t => tsqlTable(t.source?.entity ?? t.name)) : undefined;
@@ -75,7 +74,7 @@ const compiled = QUERIES.map(q => {
     if (!sql) throw new Error(`Missing hand-tsql SQL for ${q.id}`);
     return { ...q, sql, columns: [], ordered: ordered(q.dax), bytes: sql.length };
   }
-  const { sql, columns } = compiler.planSql(q.dax, planOpts);
+  const { sql, columns } = compiler.planSql(q.dax, { unnest: true });
   return { ...q, sql, columns: columns.map(c => c.name), ordered: ordered(q.dax), bytes: sql.length };
 });
 

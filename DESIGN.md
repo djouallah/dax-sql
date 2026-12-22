@@ -857,8 +857,9 @@ const { sql, columns } = dax.compile(`
   cardinalities `many` or `one`, `crossFilter` `single` or `both`, a table's to itself not
   active. `dimensionsOf(measure)`: the tables whose filters reach the measure's, as
   `describe()` lists them (`SHOW SEMANTIC DIMENSIONS … FOR METRIC`).
-- `plan`, `explain`, `planSql`, `planSqlAll` take `{ optimize, unnest }`; `substrait` also
-  `{ inline, tableName, tableSchema }`.
+- `plan`, `explain`, `planSql`, `planSqlAll` take `{ optimize, correlated, unnest }`; `substrait` also
+  `{ inline, tableName, tableSchema }`. `correlated` is from when DuckDB was given a plan of its own:
+  it gives the same plan as `unnest`, the one `compile` writes its SQL from.
 - `model`: the model as read; `dialect`: the dialect it writes (neither is the contract: read
   `describe()`).
 

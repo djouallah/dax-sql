@@ -48,7 +48,8 @@ export const COMPILER = {
   { says: '{ orphans: { key: true or false }, trailingSpaces: { key: true or false } }, as factsCheck().read gives it' }),
 };
 
-export const PLAN = { optimize: bool, unnest: bool };
+// (correlated: from when DuckDB was given a plan of its own; the same as unnest.)
+export const PLAN = { optimize: bool, correlated: bool, unnest: bool };
 export const ORPHAN_CHECK = {
   only: Object.assign(v => Array.isArray(v) && v.every(str), { says: "a list of relationship keys (orphanCheck().rels' keys)" }),
 };

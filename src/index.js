@@ -401,8 +401,9 @@ export function createCompiler(input, options = {}) {
     if (t.limit != null || t.offset != null) p.plan.limit = { n: t.limit, offset: t.offset };
     return [sqlText ? { ...p, sqlText } : p];
   }
-  // The plan a call asks for: { unnest } (compile's), { optimize: false } (as lowered), or optimized.
-  const pick = ({ plan, sqlText }, o) => (o.unnest ? (sqlText ? sqlUnnestPipe : unnestPipe)(plan)
+  // The plan a call asks for: { unnest } or { correlated } (compile's), { optimize: false } (as
+  // lowered), or optimized.
+  const pick = ({ plan, sqlText }, o) => (o.unnest || o.correlated ? (sqlText ? sqlUnnestPipe : unnestPipe)(plan)
     : o.optimize === false ? plan : (sqlText ? sqlOptimize : optimize)(plan));
   // A measure's type alone: the type of its query's one column, as lowered (no SQL written).
   const measureTypes = new Map();

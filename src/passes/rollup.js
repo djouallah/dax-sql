@@ -16,6 +16,7 @@ import { simplifyFunctionalRangeJoin } from './rollup/simplify-functional-range-
 import { simplifyRelAlgebra } from './rollup/simplify-rel-algebra.js';
 import { collapseSelfWindow } from './rollup/collapse-self-window.js';
 import { collapseRollupUnion } from './rollup/collapse-rollup-union.js';
+import { mergeFilteredCounts } from './rollup/merge-filtered-counts.js';
 import { fuseSiblingJoins } from './rollup/fuse-sibling-joins.js';
 import { collapseCumulativeWindow } from './rollup/collapse-cumulative-window.js';
 import { canonicalizeLeftJoins } from './rollup/canonicalize-left-joins.js';
@@ -39,6 +40,7 @@ export function rollupSteps(model, tableRows = null) {
     step(simplifyRelAlgebra),
     step(simplifyFunctionalRangeJoin, '2'),
     step(simplifyRelAlgebra, '2'),
+    step(mergeFilteredCounts),
     step(deferDimAttrsAndLift),
     step(fuseSiblingJoins),
     step(canonicalizeLeftJoins),

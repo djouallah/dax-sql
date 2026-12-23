@@ -111,3 +111,30 @@ test('finer sums: a sum by two dimensions is read off one that keeps the key of 
   assert.equal(rows.length, 36);
   assert.deepEqual(rows.map(r => r.map(String)), want.map(r => r.map(String)));
 });
+
+test('counts of the rows matched and of those not: one pass, each group as it was', async () => {
+  const con = await (await DuckDBInstance.create(':memory:')).connect();
+  await con.run(`CREATE TABLE C(k BIGINT, area VARCHAR); INSERT INTO C SELECT i, CASE WHEN i % 5 <> 0 THEN 'a' || i % 3 END FROM range(1, 41) t(i);
+    CREATE TABLE D(d DATE, y BIGINT); INSERT INTO D SELECT x, year(x) FROM (SELECT CAST(DATE '2021-01-01' + CAST(i AS INTEGER) AS DATE) AS x FROM range(0, 1461) t(i));
+    CREATE TABLE S AS SELECT CAST(DATE '2021-01-01' + CAST(i * 131 % 1461 AS INTEGER) AS DATE) AS d, 1 + i * 7 % 40 AS k FROM range(0, 90) t(i)`);
+  const customers = op => `VAR cur = VALUES(S[k]) VAR prev = CALCULATETABLE(VALUES(S[k]), FILTER(ALL(D[d]), D[d] < MIN(D[d]))) RETURN COUNTROWS(${op}(cur, prev))`;
+  const model = { tables: [
+    { name: 'C', columns: [{ name: 'k', type: 'int', key: true }, { name: 'area', type: 'string' }] },
+    { name: 'D', columns: [{ name: 'd', type: 'datetime', key: true }, { name: 'y', type: 'int' }] },
+    { name: 'S', columns: [{ name: 'd', type: 'datetime' }, { name: 'k', type: 'int' }],
+      measures: [{ name: 'New', dax: customers('EXCEPT') }, { name: 'Back', dax: customers('INTERSECT') }] },
+  ], relationships: [
+    { from: { table: 'S', column: 'k' }, to: { table: 'C', column: 'k' } },
+    { from: { table: 'S', column: 'd' }, to: { table: 'D', column: 'd' } },
+  ] };
+  const q = 'EVALUATE SUMMARIZECOLUMNS(C[area], D[y], "new", [New], "back", [Back])';
+  const want = (await con.runAndReadAll(`SELECT area, y, NULLIF(COUNT(*) FILTER (WHERE y = f), 0), NULLIF(COUNT(*) FILTER (WHERE y > f), 0)
+    FROM (SELECT DISTINCT k, year(d) AS y, MIN(year(d)) OVER (PARTITION BY k) AS f FROM S) JOIN C USING (k) GROUP BY area, y`)).getRows();
+  const text = rows => rows.map(r => r.map(String).join('|')).sort();
+  assert.ok(want.some(r => r[2] === null) || want.some(r => r[3] === null));   // a group with none of one kind
+  for (const options of [{}, { orphans: () => false }]) {
+    const c = createCompiler(model, options), { sql } = c.compile(q);
+    assert.deepEqual(text((await con.runAndReadAll(sql)).getRows()), text(want));
+    assert.match(c.explain(q), /COUNT\(CASE WHEN ¬COALESCE.*COUNT\(CASE WHEN COALESCE|COUNT\(CASE WHEN COALESCE.*COUNT\(CASE WHEN ¬COALESCE/);
+  }
+});

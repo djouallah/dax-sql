@@ -1100,7 +1100,7 @@ function columnStatistics(c, args, env) {
   const values = rows.map(r => r.map(x => c.scalar(parseExpression(x), e)));
   // Min and Max of columns of several types: each its own value, a number a number and a text a
   // text (Power BI: a whole number column's Min is 1, not "1"), where the engine has a variant.
-  if (c.options.duckdbSemantics) for (const i of [2, 3]) {
+  for (const i of [2, 3]) {
     const ts = new Set(values.map(r => r[i].t).filter(t => t !== 'blank'));
     if (ts.size > 1) for (const r of values) r[i] = r[i].t === 'variant' ? r[i] : ir.fn('dax_variant', [r[i]], 'variant', { strict: true });
   }

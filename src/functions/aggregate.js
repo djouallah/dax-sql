@@ -426,7 +426,7 @@ function rankX(c, args, env) {
 // different binary64 reductions, not the identical sum that `same` protects.
 function hierarchyRank(c, args, env, { src, row, arg }) {
   const col = args[0]?.args?.[0];
-  if (!c.options.duckdbSemantics || !env.hierarchy?.size || args[0].fn !== 'ALLSELECTED' ||
+  if (!env.hierarchy?.size || args[0].fn !== 'ALLSELECTED' ||
       args[0].args.length !== 1 || col.k !== 'col' || !col.table || (args[2] && args[2].k !== 'empty')) return null;
   const child = env.hierarchy.get(c.model.findColumn(col.table, col.name));
   if (!child || arg.k !== 'agg' || arg.fn !== 'sum' || arg.src.k !== 'scan' || arg.t !== 'double') return null;

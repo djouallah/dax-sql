@@ -100,8 +100,11 @@ test('finer sums: a sum by two dimensions is read off one that keeps the key of 
     { from: { table: 'S', column: 'd' }, to: { table: 'D', column: 'd' } },
   ] };
   const q = `EVALUATE SUMMARIZECOLUMNS(P[cat], D[y], D[q], "s", [Sales], "mat", CALCULATE([Sales], DATESINPERIOD(D[d], MAX(D[d]), -12, MONTH)), "py", CALCULATE([Sales], SAMEPERIODLASTYEAR(D[d]))) ORDER BY P[cat], D[y], D[q]`;
+  // (With row counts that make grouping the fact by its keys first no gain, and without.)
   const { sql } = createCompiler(model, { orphans: () => false }).compile(q);
-  assert.equal(sql.match(/FROM "S"/g).length, 1);
+  const counted = createCompiler(model, { orphans: () => false, tableRows: t => ({ P: 2517, D: 4018, S: 1e7 })[t.name] }).compile(q).sql;
+  for (const x of [sql, counted]) assert.equal(x.match(/FROM "S"/g).length, 1);
+  assert.deepEqual((await con.runAndReadAll(counted)).getRows().map(String), (await con.runAndReadAll(sql)).getRows().map(String));
   // (The date table's blank row has a total of its own: DATESINPERIOD of a blank date.)
   const rows = (await con.runAndReadAll(sql)).getRows().filter(r => r[1] !== null);
   const want = (await con.runAndReadAll(`SELECT cat, y, q, SUM(v), (SELECT SUM(v) FROM S JOIN P p2 USING (k) WHERE p2.cat = g.cat AND S.d > last_day(g.last - INTERVAL 12 MONTH) AND S.d <= g.last),

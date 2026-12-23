@@ -111,9 +111,18 @@ function matchCoarseStarSum(r, model) {
 
 // A star SUM whose fact is grouped by its foreign keys below the joins, whatever their number:
 //   γ by G; SUM(inner_sum) ((γ by fk1, fk2, ..; SUM(expr) (scan(fact))) ⟕ dim1 ⟕ dim2 ..)
-// -> { table, argKey, joins: [{ right, dimCol, fkLin, sig }] }, each join by one of those keys.
+// or the fact's rows themselves joined (a host's row counts can say that grouping saves nothing).
+// -> { table, argKey, joins: [{ right, dimCol, fkLin, sig }] }, each join by one of the fact's keys.
 function matchPreaggregatedStar(r, model) {
-  if (r.k !== 'aggregate' || r.sets || !r.keys.length || r.aggs.length !== 1 || r.aggs[0].fn !== 'sum' || r.aggs[0].arg?.k !== 'ref' || hasExtraExpr(r.aggs[0])) return null;
+  if (r.k !== 'aggregate' || r.sets || !r.keys.length || r.aggs.length !== 1 || r.aggs[0].fn !== 'sum' || !r.aggs[0].arg || hasExtraExpr(r.aggs[0])) return null;
+  const direct = starShape(r.src, model);
+  if (direct) {
+    const own = new Set(direct.base.cols), argKey = lineageExprKey(r.aggs[0].arg);
+    if (!argKey || !direct.joins.length || direct.joins.some(j => !own.has(j.leftCol) || !joinEdgeSig(j.leftCol, j.dimCol))) return null;
+    return { table: direct.base.table, argKey, fkOf: new Map(),
+      joins: direct.joins.map(j => ({ right: j.right, dimCol: j.dimCol, fkLin: j.leftCol.lineage, sig: joinEdgeSig(j.leftCol, j.dimCol) })) };
+  }
+  if (r.aggs[0].arg.k !== 'ref') return null;
   const joins = [];
   let cur = r.src;
   while (cur.k === 'join' && cur.kind === 'left' && cur.right.k === 'scan' && cur.on?.k === 'pop' && cur.on.op === 'eq') {
@@ -420,12 +429,13 @@ export function rollupFromFiner(root, model) {
 
     // 3c2: The same from a finer SUM that lacks some of its dimensions but keeps their foreign keys
     // (sales by category and year from sales by category and date): those joined to it, no fact read.
-    if (starProviders.length && !providerNodes.has(r)) {
+    // (A provider itself may be read off one of fewer joins: a chain of those ends.)
+    if (starProviders.length) {
       const star = matchPreaggregatedStar(r, model);
       for (const sp of star ? starProviders : []) {
         if (sp.table !== star.table || sp.argKey !== star.argKey || !sp.joinSigs.size || containsNode(r, sp.node)) continue;
         const have = star.joins.filter(j => sp.joinSigs.has(j.sig)), extra = star.joins.filter(j => !sp.joinSigs.has(j.sig));
-        if (have.length !== sp.joinSigs.size) continue;
+        if (have.length !== sp.joinSigs.size || !extra.length) continue;
         const at = sig => sp.keySigs.indexOf(sig);
         const nameOf = lin => `${lin.table.name}.${lin.name}`;
         if (extra.some(j => at(nameOf(j.fkLin)) < 0)) continue;

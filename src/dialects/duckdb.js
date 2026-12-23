@@ -122,10 +122,11 @@ export class DuckDBDialect extends Dialect {
     return sql.length > 160 ? t : `CASE WHEN strlen(${sql}) = length(${sql}) THEN upper(${sql}) ELSE ${t} END`;
   }
   // Equal to constants of ASCII alone: text as many bytes as characters (ASCII too) whose upper()
-  // is theirs. (upper() alone makes an I of ı and an S of ſ.)
+  // is theirs. (upper() alone makes an I of ı and an S of ſ. It is asked first: the lengths are then
+  // of the few rows it keeps, where a CASE for each constant reads every row of a fact.)
   asciiEq(op, col, lits) {
     const x = this.comparedText(col), up = lits.map(v => this.str(v.toUpperCase()));
-    const eq = `(strlen(${x}) = length(${x}) AND upper(${x}) ${op === 'in' ? `IN (${up.join(', ')})` : `= ${up[0]}`})`;
+    const eq = `(upper(${x}) ${op === 'in' ? `IN (${up.join(', ')})` : `= ${up[0]}`} AND strlen(${x}) = length(${x}))`;
     return op === 'ne' ? `(NOT ${eq})` : eq;
   }
   // Text grouped as Power BI compares it (DISTINCT and GROUP BY of text a query makes), and a

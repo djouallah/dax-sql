@@ -4,7 +4,8 @@
 //
 //   node conformance/tools/sqlbi/run.mjs --engine duckdb|polars|sparksql --parquet-dir <dir>
 //     [--answers <duckdb.json>] [--report <out.json>] [--timeout 120] [--facts]
-// --facts (duckdb): compiled as a host does that ran factsCheck() on the data first; its time is
+// --facts (duckdb): compiled as a host does that ran factsCheck() on the data first and knows how
+// many rows each table has (tableRows); the check's time is
 // in the summary, not in the queries'.
 import { appendFileSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -63,7 +64,8 @@ const dialect = (engineName === 'duckdb' || engineName === 'hand-duckdb')
 const tsqlModel = opt('--tsql-model', 'sqlbi_10m');
 const tsqlTable = name => `"daxconf"."${tsqlModel}_${name.toLowerCase()}"`;
 const tableSource = dialect === 'tsql' ? (t => tsqlTable(t.source?.entity ?? t.name)) : undefined;
-const compiler = createCompiler(model, { dialect, ...(tableSource ? { tableSource } : {}) });
+const tableRows = new Map();
+const compiler = createCompiler(model, { dialect, ...(tableSource ? { tableSource } : {}), ...(withFacts ? { tableRows: t => tableRows.get(t.name.toLowerCase()) } : {}) });
 const handTsqlMap = engineName === 'hand-tsql' ? handTsql(tsqlTable) : null;
 
 const compileAll = () => QUERIES.map(q => {
@@ -108,7 +110,7 @@ if (engineName === 'duckdb' || engineName === 'hand-duckdb') {
     await con.run(`CREATE VIEW "${t}" AS SELECT * FROM read_parquet('${spec}')`);
   }
   // Warm OS page cache across all Parquet files before timing.
-  for (const t of Object.keys(tablePaths)) await con.runAndReadAll(`SELECT COUNT(*) FROM "${t}"`);
+  for (const t of Object.keys(tablePaths)) tableRows.set(t, Number((await con.runAndReadAll(`SELECT COUNT(*) FROM "${t}"`)).getRows()[0][0]));
   if (withFacts) {
     const check = compiler.factsCheck(), t0 = performance.now();
     compiler.setFacts(check.read((await con.runAndReadAll(check.sql)).getRowsJS()[0]));

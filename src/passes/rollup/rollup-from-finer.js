@@ -109,6 +109,32 @@ function matchCoarseStarSum(r, model) {
   return null;
 }
 
+// A star SUM whose fact is grouped by its foreign keys below the joins, whatever their number:
+//   γ by G; SUM(inner_sum) ((γ by fk1, fk2, ..; SUM(expr) (scan(fact))) ⟕ dim1 ⟕ dim2 ..)
+// -> { table, argKey, joins: [{ right, dimCol, fkLin, sig }] }, each join by one of those keys.
+function matchPreaggregatedStar(r, model) {
+  if (r.k !== 'aggregate' || r.sets || !r.keys.length || r.aggs.length !== 1 || r.aggs[0].fn !== 'sum' || r.aggs[0].arg?.k !== 'ref' || hasExtraExpr(r.aggs[0])) return null;
+  const joins = [];
+  let cur = r.src;
+  while (cur.k === 'join' && cur.kind === 'left' && cur.right.k === 'scan' && cur.on?.k === 'pop' && cur.on.op === 'eq') {
+    const [a, b] = cur.on.a;
+    if (a.k !== 'ref' || b.k !== 'ref') return null;
+    const right = new Set(cur.right.cols);
+    const [dim, fk] = right.has(a.col) ? [a.col, b.col] : [b.col, a.col];
+    if (!right.has(dim) || right.has(fk) || !isOneSideKey(dim.lineage, model)) return null;
+    joins.push({ right: cur.right, dimCol: dim, fk });
+    cur = cur.left;
+  }
+  const inner = cur;
+  if (!joins.length || inner.k !== 'aggregate' || inner.sets || inner.src.k !== 'scan' || inner.aggs.length !== 1 || inner.aggs[0].fn !== 'sum'
+    || !inner.aggs[0].arg || hasExtraExpr(inner.aggs[0]) || inner.aggs[0].col !== r.aggs[0].arg.col) return null;
+  const fkOf = new Map(inner.keys.filter(k => k.expr.k === 'ref' && k.expr.col.lineage).map(k => [k.col, k.expr.col]));
+  const argKey = lineageExprKey(inner.aggs[0].arg);
+  if (!argKey || joins.some(j => !fkOf.has(j.fk))) return null;
+  return { table: inner.src.table, argKey, fkOf,
+    joins: joins.reverse().map(j => ({ right: j.right, dimCol: j.dimCol, fkLin: fkOf.get(j.fk).lineage, sig: joinEdgeSig(fkOf.get(j.fk), j.dimCol) })) };
+}
+
 function containsNode(r, target, seen = new Set()) {
   if (!r || typeof r !== 'object') return false;
   if (r === target) return true;
@@ -391,6 +417,28 @@ export function rollupFromFiner(root, model) {
     // 3b2: Reuse a closed DISTINCT(scan(T, C)) scan under duplicate-insensitive aggregates (06).
     const dsRewritten = tryReuseDistScan(r);
     if (dsRewritten) return dsRewritten;
+
+    // 3c2: The same from a finer SUM that lacks some of its dimensions but keeps their foreign keys
+    // (sales by category and year from sales by category and date): those joined to it, no fact read.
+    if (starProviders.length && !providerNodes.has(r)) {
+      const star = matchPreaggregatedStar(r, model);
+      for (const sp of star ? starProviders : []) {
+        if (sp.table !== star.table || sp.argKey !== star.argKey || !sp.joinSigs.size || containsNode(r, sp.node)) continue;
+        const have = star.joins.filter(j => sp.joinSigs.has(j.sig)), extra = star.joins.filter(j => !sp.joinSigs.has(j.sig));
+        if (have.length !== sp.joinSigs.size) continue;
+        const at = sig => sp.keySigs.indexOf(sig);
+        const nameOf = lin => `${lin.table.name}.${lin.name}`;
+        if (extra.some(j => at(nameOf(j.fkLin)) < 0)) continue;
+        // Each key read off a joined dimension, or one of the finer SUM's own.
+        const own = new Set(extra.flatMap(j => j.right.cols));
+        const colAt = c => at(nameOf((star.fkOf.get(c) ?? c).lineage ?? { table: {} }));
+        if (r.keys.some(k => k.expr.k !== 'ref' || (!own.has(k.expr.col) && colAt(k.expr.col) < 0))) continue;
+        const copy = clone(sp.node), out = i => P.ref(copy.map.get(sp.keyCols[i]));
+        const src = extra.reduce((l, j) => P.join('left', l, j.right, P.eq(P.ref(j.dimCol), out(at(nameOf(j.fkLin))))), copy.rel);
+        return { ...r, src, keys: r.keys.map(k => (own.has(k.expr.col) ? k : { ...k, expr: out(colAt(k.expr.col)) })),
+          aggs: [{ ...r.aggs[0], arg: P.ref(copy.map.get(sp.sumCol)) }] };
+      }
+    }
 
     // 3c: Roll up a coarser star SUM `γ by G; SUM(expr)` from a finer closed `γ by K_F; SUM(expr)` (45).
     if (r.k === 'aggregate' && starProviders.length && !providerNodes.has(r)) {

@@ -84,3 +84,30 @@ test('probes: an answer read whole or not used, and a blank kept unless there is
   assert.deepEqual(shape(P.key, { min: null, max: null, count: 0 }), ['false']);
   assert.deepEqual(shape(P.eq, { min: null, max: null }), ['false']);
 });
+
+test('finer sums: a sum by two dimensions is read off one that keeps the key of the second', async () => {
+  const con = await (await DuckDBInstance.create(':memory:')).connect();
+  await con.run(`CREATE TABLE P(k BIGINT, cat VARCHAR); INSERT INTO P SELECT i, 'c' || i % 3 FROM range(1, 10) t(i);
+    CREATE TABLE D(d DATE, y BIGINT, q BIGINT); INSERT INTO D SELECT x, year(x), quarter(x) FROM (SELECT CAST(DATE '2022-01-01' + CAST(i AS INTEGER) AS DATE) AS x FROM range(0, 1096) t(i));
+    CREATE TABLE S AS SELECT CAST(DATE '2022-01-01' + CAST(i * 37 % 1095 AS INTEGER) AS DATE) AS d, 1 + i % 9 AS k, i % 11 AS v FROM range(0, 5000) t(i) WHERE i % 9 <> 4 OR i % 2 = 0`);
+  const model = { tables: [
+    { name: 'P', columns: [{ name: 'k', type: 'int', key: true }, { name: 'cat', type: 'string' }] },
+    { name: 'D', dateTable: true, columns: [{ name: 'd', type: 'datetime', key: true }, { name: 'y', type: 'int' }, { name: 'q', type: 'int' }] },
+    { name: 'S', columns: [{ name: 'd', type: 'datetime' }, { name: 'k', type: 'int' }, { name: 'v', type: 'int' }],
+      measures: [{ name: 'Sales', dax: 'SUM(S[v])' }] },
+  ], relationships: [
+    { from: { table: 'S', column: 'k' }, to: { table: 'P', column: 'k' } },
+    { from: { table: 'S', column: 'd' }, to: { table: 'D', column: 'd' } },
+  ] };
+  const q = `EVALUATE SUMMARIZECOLUMNS(P[cat], D[y], D[q], "s", [Sales], "mat", CALCULATE([Sales], DATESINPERIOD(D[d], MAX(D[d]), -12, MONTH)), "py", CALCULATE([Sales], SAMEPERIODLASTYEAR(D[d]))) ORDER BY P[cat], D[y], D[q]`;
+  const { sql } = createCompiler(model, { orphans: () => false }).compile(q);
+  assert.equal(sql.match(/FROM "S"/g).length, 1);
+  // (The date table's blank row has a total of its own: DATESINPERIOD of a blank date.)
+  const rows = (await con.runAndReadAll(sql)).getRows().filter(r => r[1] !== null);
+  const want = (await con.runAndReadAll(`SELECT cat, y, q, SUM(v), (SELECT SUM(v) FROM S JOIN P p2 USING (k) WHERE p2.cat = g.cat AND S.d > last_day(g.last - INTERVAL 12 MONTH) AND S.d <= g.last),
+      (SELECT SUM(v) FROM S JOIN P p2 USING (k) JOIN D d2 USING (d) WHERE p2.cat = g.cat AND d2.y = g.y - 1 AND d2.q = g.q)
+    FROM (SELECT cat, y, q, MAX(d) AS last FROM P, D GROUP BY ALL) g JOIN (SELECT cat AS c, y AS yy, q AS qq, v FROM S JOIN P USING (k) JOIN D USING (d)) ON c = cat AND yy = y AND qq = q
+    GROUP BY cat, y, q, last ORDER BY cat, y, q`)).getRows();
+  assert.equal(rows.length, 36);
+  assert.deepEqual(rows.map(r => r.map(String)), want.map(r => r.map(String)));
+});

@@ -17,8 +17,40 @@ on:
       - ".github/workflows/pages.yml"
       - ".github/workflows/reports.yml"
   workflow_dispatch:
+    inputs:
+      compare:
+        description: "Optional base SHA: compare emitted SQL at each commit since this ref"
+        default: ""
 jobs:
+  parity:
+    if: inputs.compare != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm ci --no-audit --no-fund
+      - name: Compare every query with the preceding revision
+        env:
+          BASE: ${{ inputs.compare }}
+        run: |
+          [[ "$BASE" =~ ^[0-9a-f]{7,40}$ ]]
+          git merge-base --is-ancestor "$BASE" HEAD
+          for rev in "$BASE" $(git rev-list --reverse --first-parent "$BASE..HEAD" -- src); do
+            echo "Compiling $rev"
+            mkdir "$rev"
+            git archive "$rev" src package.json | tar -x -C "$rev"
+            node conformance/tools/sql-parity.mjs "$rev" > "$RUNNER_TEMP/$rev"
+            if [[ -n "${previous:-}" ]]; then
+              diff -u "$RUNNER_TEMP/$previous" "$RUNNER_TEMP/$rev"
+            fi
+            previous="$rev"
+          done
   test:
+    if: inputs.compare == ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

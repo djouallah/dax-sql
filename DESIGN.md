@@ -1290,6 +1290,9 @@ and gives each aggregate the filters that reach its table.
   scan of its table a projection of it with `left`, after the passes, so the plan reaches
   Substrait and every dialect with it); any other is read as the data has it.
   `trailingSpacesCheck()` is the statement that finds them.
+  [Direct Lake probe](https://github.com/djouallah/dax-sql/actions/runs/51349190875):
+  sorting the cut column, `LEFT(column, 32764)` or `column & ""` raises the page-size
+  error. Sorting `LEFT(column, 32763)` succeeds.
 
 ### SQL
 

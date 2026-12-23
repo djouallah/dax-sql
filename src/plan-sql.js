@@ -20,16 +20,22 @@ const lc = s => String(s).toLowerCase();
 // Whether a column of relation r holds a model column's values as stored (read through references
 // alone), or may (a relation not traced). Text that a query makes (a constant, a VALUES row, an
 // expression) is not: Power BI groups it as it compares it, whatever the case of its ASCII letters.
-// Whether a column of relation r is a model text column read cut to LOAD_TEXT (trim.js: the
-// column holds a longer value), through references alone.
+// Direct Lake raises for a sorted LEFT at the load limit whether the query
+// or trimScans supplied it. Appending empty text preserves that boundary.
+function cutExpr(r, x) {
+  if (x.k === 'ref') return cut(r, x.col);
+  if (x.k !== 'pop') return false;
+  if (x.op === 'call' && x.name === 'left' && x.a[1]?.k === 'lit' && x.a[1].v === LOAD_TEXT && x.a[0]?.k === 'ref') return true;
+  if (x.op !== 'concat' || x.a[1]?.v !== '') return false;
+  const l = x.a[0];
+  return cutExpr(r, l.op === 'coalesce' && l.a.length === 2 && l.a[1].v === '' ? l.a[0] : l);
+}
+
 function cut(r, c) {
   switch (r.k) {
     case 'project': {
       const i = r.items.find(i => i.col === c);
-      if (!i) return false;
-      const x = i.expr;
-      if (x.k === 'pop' && x.op === 'call' && x.name === 'left' && x.a[1]?.k === 'lit' && x.a[1].v === LOAD_TEXT && x.a[0]?.k === 'ref') return true;
-      return x.k === 'ref' && cut(r.src, x.col);
+      return !!i && cutExpr(r.src, i.expr);
     }
     case 'select': case 'distinct': case 'window': return r.src.cols.includes(c) && cut(r.src, c);
     case 'aggregate': { const k = r.keys.find(k => k.col === c); return !!k && k.expr.k === 'ref' && cut(r.src, k.expr.col); }

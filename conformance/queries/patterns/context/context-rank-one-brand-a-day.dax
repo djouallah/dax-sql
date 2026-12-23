@@ -1,0 +1,7 @@
+// note: a RANKX over the selected brands on days when one brand sold: its sales, equal to themselves, rank 1 though the day's total is added from other groups
+EVALUATE
+CALCULATETABLE(
+    ADDCOLUMNS(VALUES('Date'[Date]), "Rank", [Context Brand Rank]),
+    'Date'[Date] IN { DATE(2023, 2, 19), DATE(2023, 12, 26) }
+)
+ORDER BY 'Date'[Date]

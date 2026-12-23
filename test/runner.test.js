@@ -8,6 +8,15 @@ import { fileURLToPath } from 'node:url';
 import { engine } from '../conformance/engines/dax-sql/db.mjs';
 import { parseAnswer, stringifyAnswer } from '../conformance/tools/answers.mjs';
 import { sameRows } from '../conformance/tools/rows.mjs';
+import { changes, outcomes } from '../conformance/tools/tsql-summary.mjs';
+
+test('Fabric reports distinguish regressions from existing misses and suite changes', () => {
+  const queries = ['match', 'notMatch', 'notMatch', 'match'].map((outcome, i) => ({ id: String(i), outcome }));
+  const before = outcomes({ queries, total: { match: 2, notMatch: 2 } });
+  assert.equal(outcomes({ queries, total: { match: 3, notMatch: 2 } }), null);
+  assert.deepEqual(changes(before, new Map([['2', 'notMatch'], ['0', 'notMatch'], ['1', 'match'], ['4', 'notMatch']])),
+    { Regressions: ['0'], Recovered: ['1'], 'Still missing': ['2'], Added: ['4 (notMatch)'], Removed: ['3'] });
+});
 
 test('the DuckDB adapter keeps date arithmetic and preserves times past the first MiB of a CSV', async t => {
   const tmp = mkdtempSync(join(tmpdir(), 'dax-timestamp-'));

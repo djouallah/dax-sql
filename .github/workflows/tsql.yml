@@ -21,6 +21,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
+  actions: read
   contents: read
   id-token: write   # OIDC federated login to Azure
 
@@ -57,6 +58,11 @@ jobs:
         run: |
           node conformance/runner/run.mjs --adapter "node conformance/engines/dax-sql-tsql/adapter.mjs ." \
             --report "$RUNNER_TEMP/tsql.json"
+      - name: Compare with the last complete Fabric report
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node conformance/tools/tsql-summary.mjs
       - name: OSSIE_SQL_2026 expression conformance on Fabric T-SQL
         if: always()
         run: node conformance/ossie/run.mjs --dialect tsql --report "$RUNNER_TEMP/ossie-tsql.json"

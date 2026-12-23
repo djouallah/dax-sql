@@ -85,6 +85,12 @@ def model_folder(out, model, table, host, endpoint, safe):
 
 def queries(model, pattern):
     rx = re.compile(pattern)
+    if model == "features":
+        for label, expr in [("raw", "Edge[Long Text]"), ("left-32763", "LEFT(Edge[Long Text], 32763)"),
+                            ("left-32764", "LEFT(Edge[Long Text], 32764)"), ("concat", 'Edge[Long Text] & ""')]:
+            qid = f"probe-sort-{label}"
+            if rx.search(qid):
+                yield None, qid, f'EVALUATE SELECTCOLUMNS(Edge, "v", {expr}) ORDER BY [v]'
     for f in sorted((SUITE / "queries" / model).glob("*/*.dax")):
         if rx.search(f.stem):
             yield f.parent.name, f.stem, f.read_text(encoding="utf-8")
@@ -109,11 +115,17 @@ def main():
 
     report, lines = [], [f"### Direct Lake ({name}) against the goldens (Import)", ""]
     for family, qid, dax in queries(model, pattern):
-        gold = json.loads((SUITE / "golden" / model / f"{family}.json").read_text(encoding="utf-8")).get(qid, {})
         try:
             answer = oracle.ask(conn, dax)
         except Exception as e:  # noqa: BLE001
             answer = {"error": str(e).strip().splitlines()[0][:500]}
+        if family is None:
+            report.append({"id": qid, "directLake": answer})
+            result = answer["error"] if "error" in answer else f"{len(answer['rows'])} rows"
+            lines.append(f"- `{qid}`: {result}")
+            print(lines[-1], flush=True)
+            continue
+        gold = json.loads((SUITE / "golden" / model / f"{family}.json").read_text(encoding="utf-8")).get(qid, {})
         same = {k: v for k, v in gold.items() if k != "hash"} == answer
         report.append({"id": f"{family}/{qid}", "same": same, "directLake": answer, "import": {k: v for k, v in gold.items() if k != "hash"}})
         lines.append(f"- `{qid}`: {'same as Import' if same else 'DIFFERS'}")

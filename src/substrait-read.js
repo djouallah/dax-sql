@@ -14,6 +14,7 @@ import * as P from './plan.js';
 import { URN, OPS, FNS, AGGS, WINDOWS, kindOf, sortZero } from './substrait.js';
 
 const FAMILY = Object.fromEntries(Object.entries(URN).map(([f, u]) => [u, f]));
+FAMILY['extension:dax-sql:duckdb_scalar'] = 'dax';
 const key = (f, n) => `${f}:${n}`;
 const INV_OPS = new Map(Object.entries(OPS).map(([op, [f, n]]) => [key(f, n), op]));
 const INV_FNS = new Map(Object.entries(FNS).map(([name, [f, n]]) => [key(f, n), name]));

@@ -2,7 +2,7 @@
 // in its JSON form: what every dialect's SQL is written from (substrait-read.js reads it back).
 // Each relation and scalar is a Substrait relation or expression, each function one of
 // Substrait's own extension functions (comparison, boolean, arithmetic, rounding, logarithmic,
-// string, datetime, aggregate, table), except for the explicitly namespaced DuckDB scalar extensions.
+// string, datetime, aggregate, table), except for the explicitly namespaced DAX scalar extensions.
 //
 // A plan function no single standard function means (DATEDIFF, TRUNC, EDATE, a part of a text,
 // FORMAT, ...) is a named lambda (Plan.named_lambdas): its body is its definition in standard
@@ -29,7 +29,7 @@
 
 export const VERSION = { minorNumber: 110, producer: 'dax-sql' };
 export const URN = {
-  dax: 'extension:dax-sql:duckdb_scalar',
+  dax: 'extension:dax-sql:dax_scalar',
   comparison: 'extension:io.substrait:functions_comparison',
   boolean: 'extension:io.substrait:functions_boolean',
   arithmetic: 'extension:io.substrait:functions_arithmetic',

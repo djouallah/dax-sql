@@ -16,7 +16,7 @@
 // agg(fn, arg, extra) the aggregates of ir.js: sum avg min max count countrows dcount dcountnb
 //   countblank product median pct_inc pct_exc pctx_inc pctx_exc stdev_s stdev_p var_s var_p concat
 //   hasone count0 dcount0 sum_currency
-import { DaxError } from '../errors.js';
+import { DaxError, unsupported } from '../errors.js';
 
 export class Dialect {
   name = 'ansi';
@@ -155,7 +155,13 @@ export class Dialect {
   // `outer`, a row with none of them is kept, blank in their columns.
   lateral(sql, alias, outer) { return outer ? ` LEFT JOIN LATERAL (${sql}) AS ${alias} ON TRUE` : `, LATERAL (${sql}) AS ${alias}`; }
 
-  fn(name) { throw new Error(`${this.name}: function ${name} is not implemented`); }
+  fn(name) {
+    if (name.startsWith('dax_')) {
+      const fn = name.startsWith('dax_json_') ? 'TOJSON' : name.startsWith('dax_csv_') ? 'TOCSV' : name.slice(4).toUpperCase();
+      throw unsupported(`function ${fn} on ${this.name}`);
+    }
+    throw new Error(`${this.name}: function ${name} is not implemented`);
+  }
   agg(name) { throw new Error(`${this.name}: aggregate ${name} is not implemented`); }
 }
 

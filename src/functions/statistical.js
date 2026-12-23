@@ -191,10 +191,6 @@ function linest(c, args, env) {
   return regression(src, row, ir.col(row, cols[0]), cols.slice(1).map(col => ir.col(row, col)), given ?? true);
 }
 
-const duckOnly = handlers => Object.fromEntries(Object.entries(handlers).map(([name, handler]) => [name, (c, args, env) => {
-  if (!c.writes(name)) throw unsupported(`function ${name}`);
-  return handler(c, args, env);
-}]));
-export const statistical = duckOnly({ ...dist, GEOMEAN: geomean(false), GEOMEANX: geomean(true), 'RANK.EQ': rankEq,
-  FIRSTNONBLANKVALUE: endValue(false), LASTNONBLANKVALUE: endValue(true) });
-export const statisticalTables = duckOnly({ LINESTX: linestX, LINEST: linest });
+export const statistical = { ...dist, GEOMEAN: geomean(false), GEOMEANX: geomean(true), 'RANK.EQ': rankEq,
+  FIRSTNONBLANKVALUE: endValue(false), LASTNONBLANKVALUE: endValue(true) };
+export const statisticalTables = { LINESTX: linestX, LINEST: linest };

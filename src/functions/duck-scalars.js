@@ -1,5 +1,5 @@
 import * as ir from '../ir.js';
-import { semantic, unsupported } from '../errors.js';
+import { semantic } from '../errors.js';
 import { daxName } from '../plan-sql.js';
 
 const arities = {
@@ -9,7 +9,6 @@ const arities = {
   TIMEVALUE: 1, NETWORKDAYS: [2, 4], YEARFRAC: [2, 3],
 };
 export const duckScalars = Object.fromEntries(Object.entries(arities).map(([name, count]) => [name, (c, args, env) => {
-  if (!c.writes(name)) throw unsupported(`function ${name}`);
   const [min, max] = Array.isArray(count) ? count : [count, count];
   if (args.length < min || args.length > max) throw semantic(`${name} expects ${min === max ? min : `${min} to ${max}`} arguments`);
   const a = (name === 'NETWORKDAYS' ? args.slice(0, 3) : args).map((v, i) => v.k === 'empty' && i >= min ? ir.lit(name === 'NETWORKDAYS' ? 1 : 0) : c.scalar(v, env));
@@ -36,7 +35,6 @@ duckScalars.EVALUATEANDLOG = (c, args, env) => {
 
 for (const name of ['TOCSV', 'TOJSON']) duckScalars[name] = (c, args, env) => {
   const json = name === 'TOJSON';
-  if (!c.options.duckdbSemantics) throw unsupported(name);
   if (!args.length || args.length > (json ? 2 : 4)) throw semantic(`invalid arguments to ${name}`);
   const src = c.table(args[0], env);
   let input = src;

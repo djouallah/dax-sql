@@ -270,11 +270,31 @@ export function createCompiler(input, options = {}) {
     const json = JSON.parse(JSON.stringify(toSubstrait(plan).plan));
     return readBack(engine(readSubstrait(json, model, { columns, castOutput })));
   };
-  const planned = opts => statements => statements.map(s => {
+  // Compare the same post-pass plans for SQL and export. Ties keep the split form.
+  function choose(dax, make) {
+    const split = base.query(dax, make);
+    if (!base.splitOne || dialect.splitOneGroup !== 'smaller') return split;
+    const size = ps => ps.reduce((n, p) => n + p.size, 0);
+    base.noSplit = true;
+    try {
+      const whole = base.query(dax, make);
+      return size(whole) < size(split) ? whole : split;
+    } finally { base.noSplit = false; }
+  }
+  const planned = (opts, render, mode = {}) => statements => statements.map(s => {
     const o = { ...opts, calcColumn, calcTable, security, duckdbSemantics: dialect.name === 'duckdb', variantType: !!dialect.variantType, daxDates: true, financialFns: dialect.financialFns ?? false, daxFns: dialect.daxFns };
-    const lw = new Lowerer(model, o), p = lw.query(s);
-    const passed = (opts.sqlText ? sqlUnnestPipe : unnestPipe)(p.plan);
-    const size = planSize(passed);
+    const lower = () => new Lowerer(model, o).query(s);
+    const p = lower(), pass = opts.sqlText ? sqlUnnestPipe : unnestPipe;
+    // Diagnostic pipelines need the untouched input. Score a separate lowering only
+    // when a calculation group actually has two candidates.
+    if (!mode.unnest && !mode.correlated && mode.optimize != null) {
+      if (base.splitOne || base.noSplit) p.size = planSize(pass(lower().plan));
+      if (mode.optimize) p.plan = (opts.sqlText ? sqlOptimize : optimize)(p.plan);
+      return p;
+    }
+    const passed = pass(p.plan);
+    const size = render || base.splitOne || base.noSplit ? planSize(passed) : 0;
+    if (!render) return { ...p, plan: passed, size };
     const trimmed = trimScans(passed, padded);
     let probed = null;
     if (opts.probes) {
@@ -306,17 +326,7 @@ export function createCompiler(input, options = {}) {
       const hit = cache.get(key);
       if (hit) return hit;
     }
-    const make = planned(opts);
-    let out = base.query(dax, make);
-    if (base.splitOne && dialect.splitOneGroup === 'smaller') {
-      // The smaller: the plan's size (as plans keeps), else the SQL's.
-      const size = o => o.reduce((n, x) => n + (x.size ?? (x.sql ?? '').length), 0);
-      base.noSplit = true;
-      try {
-        const whole = base.query(dax, make);
-        if (size(whole) < size(out)) out = whole;
-      } finally { base.noSplit = false; }
-    }
+    const out = choose(dax, planned(opts, true));
     if (useCache) {
       if (cache.size >= 500) cache.clear();
       cache.set(key, out);
@@ -372,45 +382,23 @@ export function createCompiler(input, options = {}) {
       ...(extra?.probes ? { probes: mergeProbes(out) } : {}),
     };
   }
-  // The query plan: what an engine has to do for the query, as relational algebra (lower.js),
-  // with no rewrite; one per EVALUATE. -> [{ plan, columns, ordered }]
-  function plans(text) {
+  // One plan per EVALUATE. Only the diagnostic modes use a different pipeline.
+  function plans(text, mode) {
     query(text);
     if (rolesError) throw semantic(rolesError);
-    const opts = { ...options, calcColumn, calcTable, security, duckdbSemantics: dialect.name === 'duckdb', variantType: !!dialect.variantType, daxDates: true, financialFns: dialect.financialFns ?? false, daxFns: dialect.daxFns };
-    // A table's blank row is the model's (Direct Lake's: a relationship that does not rely on
-    // integrity), whatever tables the statement reads.
-    const lower1 = q => base.query(q, statements => statements.map(s => new Lowerer(model, opts).query(s)));
-    // SUMMARIZECOLUMNS by one calculation group's column: a level for each item, or one for all
-    // of them; the smaller plan, as compileAll keeps the smaller SQL.
-    const lower = q => {
-      const out = lower1(q);
-      if (!base.splitOne) return out;
-      base.noSplit = true;
-      try {
-        const whole = lower1(q);
-        const size = ps => ps.reduce((n, p) => n + planSize(p.plan), 0);
-        return size(whole) < size(out) ? whole : out;
-      } finally { base.noSplit = false; }
-    };
-    if (!isSqlQuery(text)) return lower(text);
+    if (!isSqlQuery(text)) return choose(text, planned(options, false, mode));
     const t = sqlTranslator.translate(text);
-    const [p] = lower(t.query);
+    const [p] = choose(t.query, planned({ ...options, sqlText }, false, mode));
     if (t.limit != null || t.offset != null) p.plan.limit = { n: t.limit, offset: t.offset };
     return [sqlText ? { ...p, sqlText } : p];
   }
-  // The plan a call asks for: with no option compile's, which every engine's SQL is written from
-  // ({ unnest } and { correlated } say so too); { optimize: false } as lowered; { optimize: true } as
-  // the optimizer's own passes make it (passes/index.js), which CI holds compile's to.
-  const pick = ({ plan, sqlText }, o) => (o.unnest || o.correlated || o.optimize == null ? (sqlText ? sqlUnnestPipe : unnestPipe)(plan)
-    : o.optimize ? (sqlText ? sqlOptimize : optimize)(plan) : plan);
   // A measure's type alone: the type of its query's one column, as lowered (no SQL written).
   const measureTypes = new Map();
   const measureType = m => {
     if (!measureTypes.has(m)) {
       let t;
       if (m.window?.type) t = m.window.type;
-      else try { t = onePlan(`EVALUATE ROW("v", [${m.name.replace(/]/g, ']]')}])`).columns[0].type; } catch { t = 'variant'; }
+      else try { t = onePlan(`EVALUATE ROW("v", [${m.name.replace(/]/g, ']]')}])`, { optimize: false }).columns[0].type; } catch { t = 'variant'; }
       measureTypes.set(m, TYPES.has(t) ? t : 'variant');
     }
     return measureTypes.get(m);
@@ -513,12 +501,12 @@ export function createCompiler(input, options = {}) {
     return { items, columns };
   };
   // A statement's plan -> { sql, columns } through the same Substrait readback as compile.
-  const sqlOf = (p, o) => {
-    const plan = finalize(trimScans(pick(p, o), padded), p.columns, options.castOutput);
+  const sqlOf = p => {
+    const plan = finalize(trimScans(p.plan, padded), p.columns, options.castOutput);
     return { sql: new PlanSql(model, dialect, p.sqlText ? { ...options, sqlText } : options).query({ ...p, plan }), columns: p.columns };
   };
-  const onePlan = text => {
-    const out = plans(text);
+  const onePlan = (text, o) => {
+    const out = plans(text, o);
     if (out.length !== 1) throw new DaxError(`the query has ${out.length} EVALUATE statements`);
     return out[0];
   };
@@ -527,9 +515,9 @@ export function createCompiler(input, options = {}) {
     dialect,
     // One EVALUATE, or a SELECT over the model -> its query plan (plan.js, made by lower.js and
     // the passes/), the one compile writes its SQL from. { optimize: false }: before the passes.
-    plan: (text, o = {}) => pick(onePlan(text), checkOptions('plan', o, PLAN)),
+    plan: (text, o = {}) => onePlan(text, checkOptions('plan', o, PLAN)).plan,
     // The query plan drawn as a tree, one per EVALUATE.
-    explain: (text, o = {}) => { o = checkOptions('explain', o, PLAN); return plans(text).map(p => drawPlan(pick(p, o))).join('\n\n'); },
+    explain: (text, o = {}) => plans(text, checkOptions('explain', o, PLAN)).map(p => drawPlan(p.plan)).join('\n\n'),
     // The query plan's SQL: { sql, columns }, as compile gives.
     // Its SQL is written from the plan as Substrait (substrait.js), read back (substrait-read.js):
     // nothing reaches the SQL that the Substrait does not carry (the plan as lowered, which
@@ -537,21 +525,21 @@ export function createCompiler(input, options = {}) {
     planSql(text, o = {}) {
       o = checkOptions('planSql', o, PLAN);
       if (o.optimize === false) throw new DaxError('planSql: the plan as lowered (DAX functions in it) has no Substrait, and so no SQL', { code: 'ERROR' });
-      return sqlOf(onePlan(text), o);
+      return sqlOf(onePlan(text, o));
     },
     // Each EVALUATE's planSql, in order, as compileAll gives: [{ sql, columns }]. Its options planSql's.
     planSqlAll(text, o = {}) {
       o = checkOptions('planSqlAll', o, PLAN);
       if (o.optimize === false) throw new DaxError('planSqlAll: the plan as lowered (DAX functions in it) has no Substrait, and so no SQL', { code: 'ERROR' });
-      return plans(text).map(p => sqlOf(p, o));
+      return plans(text, o).map(sqlOf);
     },
     // The query plan as a Substrait plan (substrait.js): { plan (its JSON form), dax (dax-sql's
     // functions it uses), columns }. o: optimize, inline, tableName, tableSchema.
     substrait(text, o = {}) {
       o = checkOptions('substrait', o, SUBSTRAIT);
-      const p = onePlan(text);
+      const p = onePlan(text, o);
       if (o.optimize === false) throw new DaxError('substrait: the plan as lowered (DAX functions in it) has no Substrait', { code: 'ERROR' });
-      const result = toSubstrait(trimScans(pick(p, o), padded), o);
+      const result = toSubstrait(trimScans(p.plan, padded), o);
       if (result.dax.length && !o.duckdbExtensions) throw new DaxError(`substrait: this plan requires DuckDB extensions: ${result.dax.join(', ')}`, { code: 'ERROR' });
       return { ...result, columns: p.columns };
     },

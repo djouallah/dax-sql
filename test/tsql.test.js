@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createCompiler } from '../src/index.js';
+import { createCompiler, DuckDBDialect, TSqlDialect } from '../src/index.js';
 import { tmslToModel } from '../formats/tmsl.js';
 import { loadQueries, modelDir } from '../conformance/tools/suite.mjs';
 import { QUERIES as SQLBI_QUERIES } from '../conformance/tools/sqlbi/queries.mjs';
@@ -152,10 +152,21 @@ test('T-SQL: FORMAT with a pattern rounds as a DECIMAL and reads a date through 
   assert.match(sql, /'#,0', 'en-US'\)/);
 });
 
-test('SUMMARIZECOLUMNS by one calculation group: split by item only when that is the smaller SQL', () => {
+test('SUMMARIZECOLUMNS by one calculation group: compilation and export select the same plan', () => {
   // Every measure sets the group's filter itself: split, a copy of each for each of the six items.
   const q = query('segmentation-calc-group-name-filter-ordinal-grouped');
-  for (const dialect of ['tsql', null]) assert.ok(compileAs(q.model, q.dax, dialect).length < 20000);
+  const bim = JSON.parse(readFileSync(`${modelDir(q.model)}/model.bim`, 'utf8'));
+  for (const dialect of [new TSqlDialect(), new DuckDBDialect()]) {
+    const c = createCompiler(tmslToModel(bim), { dialect });
+    const sql = c.compile(q.dax).sql;
+    assert.ok(sql.length < 20000);
+    assert.equal(c.planSql(q.dax).sql, sql);
+    dialect.splitOneGroup = 'split';
+    const split = createCompiler(tmslToModel(bim), { dialect });
+    const splitSql = split.compile(q.dax).sql;
+    assert.notEqual(splitSql, sql);
+    assert.equal(split.planSql(q.dax).sql, splitSql);
+  }
 });
 
 test('T-SQL: a statement with model queries in it has one WITH at the top, an ordered one OFFSET, a UNION arm a name', () => {

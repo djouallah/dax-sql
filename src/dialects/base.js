@@ -133,7 +133,7 @@ export class Dialect {
   // exactly: a character after it (a comparison with a text constant that ends in a space).
   padSpace = null;
   // SUMMARIZECOLUMNS by one calculation group's column: 'split' (a level for each item) or
-  // 'smaller' (that or one level of CASEs, whichever SQL is smaller; index.js).
+  // 'smaller' (that or one level of CASEs, whichever plan is smaller after the passes; index.js).
   splitOneGroup = 'smaller';
   // The statement as the engine is to run it, from the SQL plan-sql.js wrote.
   finish(sql) { return sql; }

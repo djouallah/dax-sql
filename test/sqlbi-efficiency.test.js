@@ -722,5 +722,20 @@ test('general-purpose opts: dim-leaf sortKey lift, TOPN FD attr deferral, FD joi
   assert.equal((q35Sql.match(new RegExp(`\\bFROM ${ctes[3]}\\b`, 'g')) ?? []).length, 2, `35 should reference ${ctes[3]} twice (1 fused window join + 1 fused count agg):\n${q35Sql}`);
 });
 
+// With a host's row counts the fact is not grouped first, so 40's three brand conditions are asked of
+// every fact row: each asks upper() first, and the lengths of the rows it keeps alone.
+test('efficiency: 40-keepfilters-multi-brand-comparison reads a text\'s lengths only where its upper() matches', async () => {
+  const { sql } = compiler10M.compile(queryById('40').dax);
+  assert.equal(countSalesScans(sql), 1);
+  assert.equal(sql.match(/GROUP BY/g).length, 1);
+  assert.equal(sql.match(/CASE WHEN \(upper\([^=]*= '[A-Z]+' AND strlen\(/g)?.length, 3);
+  assert.doesNotMatch(sql, /CASE WHEN \(?strlen\(/);
 
-
+  // The lengths still decide: upper() makes an S of ſ and an I of ı, which are other letters to Power BI.
+  const con = await (await DuckDBInstance.create(':memory:')).connect();
+  await con.run(`CREATE TABLE T(b VARCHAR); INSERT INTO T VALUES ('is'), ('IS'), ('iſ'), ('ıs'), ('x'), (NULL)`);
+  const c = createCompiler({ tables: [{ name: 'T', columns: [{ name: 'b', type: 'string' }] }] });
+  const n = cond => `COUNTROWS(FILTER(T, ${cond}))`;
+  const q = `EVALUATE ROW("eq", ${n('T[b] = "is"')}, "ne", ${n('T[b] <> "is"')}, "in", ${n('T[b] IN {"Is", "X"}')})`;
+  assert.deepEqual((await con.runAndReadAll(c.compile(q).sql)).getRows().map(r => r.map(Number)), [[2, 4, 3]]);
+});

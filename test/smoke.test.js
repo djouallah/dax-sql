@@ -248,14 +248,16 @@ test('trailing spaces kept, as Direct Lake keeps them; a value past 32,764 chara
     const { sql } = createCompiler(model, { trailingSpaces: c => c.key === 'Product|Color' }).compile(long);
     const [cut] = await h.sql(sql);
     assert.equal(Number(Object.values(cut)[0]), 32764);
-    for (const opts of [{}, { trailingSpaces: c => c.key === 'Product|Color' }]) {
-      const compiler = createCompiler(model, opts);
-      const sort = expr => h.sql(compiler.compile(`EVALUATE SELECTCOLUMNS(Product, "v", ${expr}) ORDER BY [v]`).sql);
-      await sort('LEFT(Product[Color], 32763)');
-      await assert.rejects(sort('LEFT(Product[Color], 32764)'), /larger than the page size/);
-      if (opts.trailingSpaces) await assert.rejects(sort('Product[Color] & ""'), /larger than the page size/);
-    }
   } finally { await h.sql('ROLLBACK'); }
+  // Each expected error aborts an open DuckDB transaction.
+  const tableSource = () => `(SELECT repeat('R', 32800) AS "Color" UNION ALL SELECT 'Red')`;
+  for (const opts of [{}, { trailingSpaces: c => c.key === 'Product|Color' }]) {
+    const compiler = createCompiler(model, { tableSource, ...opts });
+    const sort = expr => h.sql(compiler.compile(`EVALUATE SELECTCOLUMNS(Product, "v", ${expr}) ORDER BY [v]`).sql);
+    await sort('LEFT(Product[Color], 32763)');
+    await assert.rejects(sort('LEFT(Product[Color], 32764)'), /larger than the page size/);
+    if (opts.trailingSpaces) await assert.rejects(sort('Product[Color] & ""'), /larger than the page size/);
+  }
 });
 
 test('text given as a date is the date it reads as', async () => {

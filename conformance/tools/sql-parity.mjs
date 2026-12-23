@@ -22,5 +22,5 @@ for (const q of loadQueries({})) {
     if (!(e instanceof DaxError)) throw e;
     result = JSON.stringify([e.code, e.message]);
   }
-  console.log(q.key, result);
+  console.log(`${q.model}/${q.family}/${q.id}`, result);
 }

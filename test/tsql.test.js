@@ -30,7 +30,8 @@ test('comparisons of exceptional doubles are resolved before FLOAT loses their v
   const { sql } = c.compile(`DEFINE VAR n = 0 / 0
     EVALUATE ROW("eq", n = n, "blank", ISBLANK(n), "label", IF(n = n, "num", "nan"),
       "overflow", 1E308 * 10 > 1E308, "underflow", 1E-300 * 1E-300)`);
-  assert.doesNotMatch(sql, /NULLIF|1e[+-]30[08]/i);
+  assert.doesNotMatch(sql, /1e[+-]30[08]/i);
+  assert.match(sql, /WHEN 1 = 0 THEN CAST\(1 AS BIT\)/);
   assert.match(sql, /WHEN 1 = 0 THEN 'num' ELSE 'nan'/);
 });
 

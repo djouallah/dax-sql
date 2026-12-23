@@ -2223,6 +2223,23 @@
    ]
   ]
  },
+ "context-rank-one-brand-a-day": {
+  "hash": "b8e99b33cd32b7f945522beccdd67210a18b4b8a",
+  "columns": [
+   "Date[Date]",
+   "[Rank]"
+  ],
+  "rows": [
+   [
+    "2023-02-19",
+    1
+   ],
+   [
+    "2023-12-26",
+    1
+   ]
+  ]
+ },
  "context-rankx-allselected-brand": {
   "hash": "e9ad843bc813278b4f5b41323db3e1e7e22ef93d",
   "columns": [

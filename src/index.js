@@ -143,7 +143,7 @@ export function createCompiler(input, options = {}) {
   const model = input instanceof Model ? input : new Model(input);
   const dialect = options.dialect instanceof Dialect ? options.dialect : DIALECTS[options.dialect ?? 'duckdb']?.();
   if (!dialect) throw inputError(`createCompiler: no dialect ${options.dialect} (one of ${Object.keys(DIALECTS).join(', ')}, or a Dialect)`);
-  const base = new Compiler(model, { ...options, duckdbSemantics: dialect.name === 'duckdb', variantType: !!dialect.variantType, daxDates: true, financialFns: dialect.financialFns ?? false, daxFns: dialect.daxFns });
+  const base = new Compiler(model, { ...options, duckdbSemantics: dialect.duckdbSemantics, variantType: !!dialect.variantType, daxDates: true, financialFns: dialect.financialFns ?? false, daxFns: dialect.daxFns });
 
   // A calculated column: its expression on a row of its table, in an empty filter context.
   const calc = new Map();
@@ -187,8 +187,9 @@ export function createCompiler(input, options = {}) {
   };
 
   // Row-level security: each role's table filters, as predicates on a row of their table.
+  // Compiled again when setFacts changes the facts a predicate is compiled with.
   const roleNames = options.roles == null ? [] : [options.roles].flat();
-  const security = roleNames.map(name => {
+  const compileSecurity = () => roleNames.map(name => {
     const role = model.roles.find(r => r.name.toLowerCase() === String(name).toLowerCase());
     if (!role) throw semantic(`the model has no role ${name}`);
     return {
@@ -210,6 +211,7 @@ export function createCompiler(input, options = {}) {
     ctx: new Ctx(role.filters.map(f => ({ kind: 'pred', cols: f.table.columns, row: f.row, pred: f.pred })),
       { security: true, active: new Map(), cross: new Map() }),
   }));
+  let security = compileSecurity();
 
   // Object-level security: what every role hides (one shows what another hides), as the names a
   // query writes see it (Model.fork). Roles that hide objects together with others that filter
@@ -282,7 +284,7 @@ export function createCompiler(input, options = {}) {
     } finally { base.noSplit = false; }
   }
   const planned = (opts, render, mode = {}) => statements => statements.map(s => {
-    const o = { ...opts, calcColumn, calcTable, security, duckdbSemantics: dialect.name === 'duckdb', variantType: !!dialect.variantType, daxDates: true, financialFns: dialect.financialFns ?? false, daxFns: dialect.daxFns };
+    const o = { ...opts, calcColumn, calcTable, security, duckdbSemantics: dialect.duckdbSemantics, variantType: !!dialect.variantType, daxDates: true, financialFns: dialect.financialFns ?? false, daxFns: dialect.daxFns };
     const lower = () => new Lowerer(model, o).query(s);
     const p = lower(), pass = opts.sqlText ? sqlUnnestPipe : unnestPipe;
     // Diagnostic pipelines need the untouched input. Score a separate lowering only
@@ -576,6 +578,7 @@ export function createCompiler(input, options = {}) {
         base.padded = null;
         calc.clear();
         tables.clear();
+        security = compileSecurity();
       }
       cache.clear();
     },

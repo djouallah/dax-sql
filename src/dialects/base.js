@@ -158,3 +158,55 @@ export class Dialect {
   fn(name) { throw new Error(`${this.name}: function ${name} is not implemented`); }
   agg(name) { throw new Error(`${this.name}: aggregate ${name} is not implemented`); }
 }
+
+// The hooks a dialect may have: null is the common writing. (On the prototype, not as fields: a
+// base field would hide a subclass's method of the same name.)
+Object.assign(Dialect.prototype, {
+  // What the compiler asks (compiler.js, functions/).
+  duckdbSemantics: false,   // DuckDB's functions, every one, and the plans only it is given
+  variantType: false,       // a value of any kind stays one among values of other kinds
+  financialFns: false,      // the financial functions it writes: true for all, or their names
+  daxFns: null,             // Set: DAX's functions past the common plan it writes
+
+  // Functions of the plan (plan-sql.js).
+  nativeFns: null,          // Set: the plan's defined functions it has its own of
+  valueFns: null,           // Set: functions written as a boolean value, not a condition
+  liftCalls: null,          // Set: calls computed as rows of their own (liftCall, or liftExpr)
+  liftCall: null,           // (name, args, src, rid, alias, addCte, nodes) => { cte, col, recursive }
+  liftExpr: null,           // (name, args, nodes) => such a call as an expression, or nothing
+  neg: null,                // (sql, type) => -x
+  operand: null,            // (sql, from, to, op) => an operand of arithmetic, as op needs it
+  result: null,             // (sql, op, type) => arithmetic's result, as its type needs it
+  nanCompare: null,         // (cmp, operands, ne) => a comparison one of whose operands may be NaN
+
+  // Text, as Power BI compares and orders it.
+  asciiUpper: null,         // (sql, constant) => its ASCII letters upper
+  asciiEq: null,            // (op, column, constants) => equal to constants of ASCII alone
+  comparedText: null,       // (sql) => an equality's first side, read as text
+  sameText: null,           // (a, b) => exactly the same text
+  compareText: null,        // (a, b, op) => a before or after b
+  foldText: null,           // (sql) => the text DISTINCT and GROUP BY group by
+  firstOf: null,            // (sql, order) => a group's first spelling (with foldText)
+  distinctOn: null,         // (on, cols, inner, order) => the first row of each `on`
+  textSortKey: null,        // (sql, culture) => what ORDER BY, MIN and MAX, < and > compare
+  textMinMax: null,         // (fn, sql, key, extra, keyOf) => MIN or MAX by that key
+  unionText: false,         // a column of text and numbers (UNION, VALUES) is written as text
+
+  // Relations.
+  flatSql: false,           // nested SELECTs past a depth are CTEs: true (6), or the depth
+  valuesList: false,        // a long list of constant rows is a VALUES list
+  rowNumber: null,          // () => a row's number, in no order asked for
+  existsSql: null,          // (sql) => whether a subquery has a row
+  subqueryInOn: true,       // an inner join's ON can hold a subquery
+  oneAggOrder: false,       // a SELECT can hold ordered aggregates of one order only
+  computesEveryBranch: false,         // a CASE's branches no row takes are computed too
+  seriesBoundsAsSubqueries: false,    // a series' bounds read off a row by scalar subqueries
+  windowKeyBelow: null,     // (sql) => whether a window's key is computed below the window
+  windowSum: null,          // (arg, type, over, frame, rowBound) => SUM over a ROWS frame, or nothing
+  argReadTwice: null,       // (fn, extra) => whether it names an aggregate's argument twice
+
+  // The statement.
+  materializeCte: null,     // (cte, info) => whether a CTE is written `materialized`
+  rewriteCtes: null,        // (ctes, alias) => changes them in place; true: WITH RECURSIVE
+  statements: null,         // (ctes, body, bodyReads) => the query as a batch, or nothing
+});

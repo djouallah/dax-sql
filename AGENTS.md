@@ -13,6 +13,9 @@ then T-SQL, Polars, Spark SQL.
   the round trip is a bug.
 - **Power BI is the answer.** A query matches Power BI or it is a bug. No waivers, no "by design".
   When DAX's behavior is unclear, probe Power BI; don't guess.
+- **Power BI's text limit is real.** Direct Lake keeps the first 32,764 characters of a text (an
+  Import, 32,766), and sorting a longer one raises Power BI's page-size error. `LOAD_TEXT` in
+  [src/passes/trim.js](src/passes/trim.js) is that limit, not an arbitrary number.
 - **Don't touch the suite to pass it.** Queries and goldens (`conformance/`) are not edited to make
   dax-sql match.
 - **DuckDB first**, then the other dialects.

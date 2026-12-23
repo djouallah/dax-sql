@@ -27,7 +27,7 @@ name: Stable
 # The baseline is computed in this run from the stable commit, not read from an earlier run. The
 # answer: conformance/tools/stable-answer.mjs. The summary lists the commits since stable; each move is tagged
 # stable-<date>-<time>, so a host can see which stable it is on and go back to the one before.
-# Scope: only DuckDB is gated. Polars, T-SQL and DataFusion are not; stable promises nothing for
+# Scope: only DuckDB is gated. Polars, T-SQL and Spark SQL are not; stable promises nothing for
 # them. The first stable commit, 199fb58, was set by hand, not by this workflow.
 
 on:

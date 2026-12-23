@@ -5,11 +5,18 @@
 // are tsql.test.js's.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createCompiler, DaxError } from '../src/index.js';
+import { readFileSync } from 'node:fs';
+import { createCompiler, DaxError, Dialect } from '../src/index.js';
 import { tmslToModel } from '../formats/tmsl.js';
 import { loadQueries, readBim } from '../conformance/tools/suite.mjs';
 
 const queries = loadQueries({});
+
+test('every hook the SQL writer asks a dialect for is declared in dialects/base.js', () => {
+  const d = new Dialect(), src = readFileSync(new URL('../src/plan-sql.js', import.meta.url), 'utf8');
+  const asked = new Set([...src.matchAll(/\bthis\.d\.(\w+)/g)].map(m => m[1]));
+  assert.deepEqual([...asked].filter(k => !(k in d)), []);
+});
 const compilerFor = dialect => {
   const cs = new Map();
   return q => {

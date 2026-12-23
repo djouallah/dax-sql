@@ -338,6 +338,23 @@ test('setFacts() and orphanCheck({ only }): update facts in place matching creat
   assert.equal(withTrim, freshBoth);
 });
 
+test('setFacts() with roles: a role filter is compiled with the new facts', () => {
+  const m = tmslToModel({ ...bim, model: { ...bim.model, roles: [{ name: 'R', modelPermission: 'read', tablePermissions: [{ name: 'Product', filterExpression: 'COUNTROWS(TOPN(1, Product, Product[Color])) = 1' }] }] } });
+  const facts = { orphans: {}, trailingSpaces: { 'Product|Color': true } }, q = 'EVALUATE ROW("s", [Sales Amount])';
+  const c = createCompiler(m, { roles: ['R'] });
+  c.compile(q);
+  c.setFacts(facts);
+  const { sql } = c.compile(q);
+  assert.match(sql, /error\(/, 'sorting a text past the limit is Power BI\'s error');
+  assert.equal(sql, createCompiler(m, { roles: ['R'], facts }).compile(q).sql);
+});
+
+test('a dialect that extends DuckDB under a name of its own keeps its functions', () => {
+  class Named extends DuckDBDialect { name = 'mine'; }
+  const q = 'EVALUATE ROW("j", TOJSON(VALUES(Product[Color])))';
+  assert.equal(createCompiler(model(), { dialect: new Named() }).compile(q).sql, createCompiler(model()).compile(q).sql);
+});
+
 // Optional tableRows cardinality hint (#44): skips counterproductive pre-aggregation when near fact grain.
 test('tableRows: skips belowJoins pre-aggregation when FK dimension grain approaches fact rows (#44)', async () => {
   const m = model();

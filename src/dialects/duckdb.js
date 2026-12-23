@@ -40,6 +40,7 @@ export class DuckDBDialect extends Dialect {
   windowKeyBelow(sql) { return /\berror\(/.test(sql); }
   name = 'duckdb';
   engineText = true;
+  duckdbSemantics = true;
   // The plan's defined functions DuckDB has its own of (FORMAT's, UNICODE: unicode()).
   nativeFns = new Set(['format_number', 'format_date', 'dax_format_number', 'dax_format_date', 'unicode', 'exact', 'parse_datetime']);
   // The financial functions (duckdb-financial.js).

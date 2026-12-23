@@ -247,7 +247,7 @@ is expected (a scalar subquery's table), a percentile's rank outside 1..n are an
 in the branch of a CASE that takes them. Substrait has no error function: it is a named lambda
 whose body casts the message (a text no number reads as) to a number, which fails. Each dialect
 writes its own (DuckDB's `error()`, a failing cast on T-SQL); Polars and
-DataFusion compute a CASE's branches no row takes, so there it is a blank (a mismatch there). The optimizer's last pass (`passes/standard.js`) writes DAX's operators,
+Spark SQL compute a CASE's branches no row takes, so there it is a blank (a mismatch there). The optimizer's last pass (`passes/standard.js`) writes DAX's operators,
 functions and aggregates with those: a blank compared as 0 is a COALESCE, DIVIDE a NULLIF, a count of no rows
 a NULLIF of COUNT, DISTINCTCOUNT a COUNT(DISTINCT) and a count of the blank, a fixed decimal a
 round to four places, a date's serial number microseconds from day zero, a percentile the
@@ -332,7 +332,7 @@ no key is grouped by F and left-joined from L, a count over no rows 0. An apply 
 pushed into its left and unnested there, its
 D carrying the columns of every level. Nothing stays an apply. Then joins, outer joins, fusion,
 sharing, inlining, renames and pruning. CI holds it to the contract (`operators.mjs`) and runs
-the suite through it on DuckDB, Fabric, Polars and DataFusion.
+the suite through it on DuckDB, Fabric, Polars and Spark SQL.
 
 **Substrait is the plan the SQL is written from** (`substrait.js`, `substrait-read.js`):
 `planSql` writes the plan as Substrait (the specification on main) and reads it back, and every
@@ -744,7 +744,7 @@ What a caller may rely on:
   codes.
 - **The SQL**: one `SELECT` in the compiler's dialect, with no `;`, that its engine runs as a
   subquery (and under its `EXPLAIN`), the same for the same input.
-- **The dialects**: `duckdb`, `tsql`, `polars` and `datafusion`, each with the same API and Power
+- **The dialects**: `duckdb`, `tsql`, `polars` and `sparksql`, each with the same API and Power
   BI's answers on its engine. DuckDB comes first; the others are supported.
 - **The Ossie read**: `OSSIE` (`formats/ossie.js`) says it: `version` (the spec's, which
   `tmslToOssie` writes), `commit` (the apache/ossie commit last checked against), `reads` (the
@@ -950,7 +950,7 @@ in `AGG`. The view reference keeps the qualification used in the command.
 | Option | |
 |---|---|
 | `tableSource` | `(table, fallback) => SQL` naming a model table's rows, or `undefined` / `null` for the default: its partition's entity, `"schema"."entity"`, a schema of a path (`"lh"."dbo"`, `lh.dbo`) a name each (a host places only the tables it reads itself). `fallback` is that default's SQL, quoted as the dialect quotes, for a host to wrap or qualify (`"shop".${fallback}`: a view's tables in another database). Anything else is an `INPUT` error. |
-| `dialect` | `'duckdb'` (default), `'tsql'` (the Fabric SQL endpoint and Warehouse; see T-SQL below), `'polars'` (Polars SQL; see below), `'datafusion'` (Apache DataFusion; see below), or an instance of a `Dialect` subclass. |
+| `dialect` | `'duckdb'` (default), `'tsql'` (the Fabric SQL endpoint and Warehouse; see T-SQL below), `'polars'` (Polars SQL; see below), `'sparksql'` (Spark SQL, tested on LakeSail Sail; see below), or an instance of a `Dialect` subclass. |
 | `columnNames` | `'short'` (default): the column's or the expression's name. `'dax'`: `Table[Column]`, `[Measure]`. |
 | `castOutput` | `true` (default): whole numbers as `BIGINT`, other numbers as `DOUBLE`. Or an object, by the column's type (`int`, `double`, `decimal`, `datetime`, `string`, `bool`), of a function of its SQL: `{ int: s => \`CAST(${s} AS INTEGER)\` }`; a type it leaves out is not cast. |
 | `assumeIntegrity` | `true`: every relationship relies on referential integrity, so a dimension key is read off the fact's foreign key without a join. TMSL's `relyOnReferentialIntegrity` is DirectQuery's and is not read this way: an import model has the blank row whatever it says. It also leaves out DAX's blank row (no check of the facts for keys a dimension lacks). |
@@ -1444,7 +1444,7 @@ SELECT m.*, p.n FROM m JOIN (SELECT "Color", COUNT(*) AS n FROM "Product" GROUP 
 | `passes/` | the optimizer: passes over the query plan (`decorrelate.js`, `fuse.js`, `fuse-applies.js`, `joins.js`, `outer.js`, `standard.js`, `exact.js`, `share.js`, `inline.js`, `renames.js`, `prune.js`) |
 | `plan-sql.js`, `explain.js` | the query plan as SQL; drawn as a tree |
 | `format.js` | FORMAT's patterns, read into what a dialect writes |
-| `dialects/` | what differs between SQL engines: `base.js` (the interface), `duckdb.js`, `duckdb-format.js`, `tsql.js`, `tsql-format.js`, `arrow.js` and `arrow-format.js` (the SQL Polars and DataFusion read), `polars.js`, `datafusion.js` |
+| `dialects/` | what differs between SQL engines: `base.js` (the interface), `duckdb.js`, `duckdb-format.js`, `tsql.js`, `tsql-format.js`, `arrow.js` and `arrow-format.js` (what `polars.js` is written on), `polars.js`, `sparksql.js`, `sparksql-format.js` |
 | `errors.js` | `DaxError` and its codes |
 
 The SQL it writes:
@@ -1468,7 +1468,7 @@ The SQL it writes:
   with its `FILTER`.
 
 To add an engine, extend `Dialect` in `src/dialects/base.js` (it lists the functions and
-aggregates to write) and pass an instance as `dialect`.
+aggregates to write, and the hooks a dialect may have) and pass an instance as `dialect`.
 
 ### T-SQL
 
@@ -1534,12 +1534,11 @@ What T-SQL has no function for is written with what it has:
 `conformance/engines/dax-sql-tsql` runs the suite on a Fabric lakehouse's SQL endpoint, over the suite's data as the
 lakehouse's own Delta tables (`lakehouse.py` writes them with delta-rs, in schema `daxconf`):
 the tables a model reads, run by Fabric's distributed engine. It has its own driver, so the
-package depends on nothing new. `tsql.yml` runs it on each push that changes the compiler or the
-suite, signed in as the Oracle is (an OIDC federated login); a query has 30 s to answer.
+package depends on nothing new. `tsql.yml` runs it, by hand, signed in as the Oracle is (an OIDC federated login); a query has 30 s to answer.
 
-### Arrow engines' SQL
+### Arrow SQL
 
-`dialects/arrow.js` writes the SQL Polars and DataFusion read; it is not a
+`dialects/arrow.js` writes the SQL the Polars dialect is built on; it is not a
 dialect of its own. It has what DuckDB has but `QUALIFY` (a SELECT around the window) and lists;
 each relation a SELECT reads is a CTE of its own (no `MATERIALIZED`), a value is written where it
 is read, and a blank-safe key is `IS NOT DISTINCT FROM`. Where it differs from DuckDB's:
@@ -1576,6 +1575,12 @@ differs from `arrow.js`'s:
 (`worker.py`, one process for each model), each query matching Power BI or not. `polars.yml` runs
 it, by hand, on that commit of Polars main, or on a release from PyPI (`version`).
 
+### Spark SQL
+
+`dialect: 'sparksql'` (`dialects/sparksql.js`) writes Spark SQL, tested on LakeSail Sail.
+`conformance/engines/dax-sql-sparksql/adapter.mjs` runs the suite on it; `sparksql.yml` runs that,
+by hand.
+
 ### Tests
 
 ```sh
@@ -1596,7 +1601,7 @@ npm test
   (NULLs, joins, `IN` and `LIKE`, `CAST`, `%`, `WITH TIES`).
 - `views.test.js`: semantic views' statements, run on DuckDB.
 - `explain.test.js`: the query plan as drawn, and its SQL answering as the compiled SQL does.
-- `dialects.test.js`: every conformance query is Polars and DataFusion SQL, or a
+- `dialects.test.js`: every conformance query is Polars and Spark SQL, or a
   `DaxError`; every plan draws (as lowered, unnested, optimized).
 - `errors.test.js`: any text is SQL or a `DaxError`: every function and modifier with 0 to 4
   arguments of each kind on every dialect (too few is DAX's error, `minArgs` in

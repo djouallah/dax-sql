@@ -1514,7 +1514,9 @@ engine can apply as it scans.
 
 Where T-SQL can't do what DAX does (each a mismatch, a bug):
 
-- `1 / BLANK()` is blank: T-SQL has no infinity.
+- T-SQL FLOAT cannot return infinity or NaN. Direct results still come back blank.
+  Where a comparison or a cap consumes the quotient, the dialect can decide the
+  zero-denominator case before division, retaining a finite result and its row.
 - A sum (and an average) of floating-point values is an exact decimal sum, the same in any
   order: Fabric adds FLOATs in an order of its own each time, so one measure written twice (a
   RANKX's row and the rows it ranks) could differ in its last digit. 0.1 + 0.2 is 0.3 here.

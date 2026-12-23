@@ -266,7 +266,8 @@ export function createCompiler(input, options = {}) {
     };
     R(plan);
     plan.defs?.forEach(d => R(d.rel));
-    return found ? prune(plan) : plan;
+    const prepared = dialect.prepareSql?.(plan) ?? plan;
+    return found || prepared !== plan ? prune(prepared) : plan;
   };
   const finalize = (plan, columns, castOutput) => {
     const json = JSON.parse(JSON.stringify(toSubstrait(plan).plan));

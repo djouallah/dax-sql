@@ -25,6 +25,15 @@ const LACKS = [
 
 const ALL_QUERIES = loadQueries({});
 
+test('comparisons of exceptional doubles are resolved before FLOAT loses their values', () => {
+  const c = createCompiler({ tables: [] }, { dialect: 'tsql' });
+  const { sql } = c.compile(`DEFINE VAR n = 0 / 0
+    EVALUATE ROW("eq", n = n, "blank", ISBLANK(n), "label", IF(n = n, "num", "nan"),
+      "overflow", 1E308 * 10 > 1E308, "underflow", 1E-300 * 1E-300)`);
+  assert.doesNotMatch(sql, /NULLIF|1e[+-]30[08]/i);
+  assert.match(sql, /WHEN 1 = 0 THEN 'num' ELSE 'nan'/);
+});
+
 test('every conformance query is T-SQL with nothing Fabric lacks, or refused by name', () => {
   const compilers = new Map();
   let compiled = 0;

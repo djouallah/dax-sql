@@ -8,6 +8,7 @@ import { formatNumber, formatDate } from './tsql-format.js';
 import { financialSQL } from './tsql-financial.js';
 import { mathSQL, NAN, over } from './tsql-math.js';
 import { statisticalSQL, liftStatistical, STATISTICAL } from './tsql-statistical.js';
+import { finiteResults } from './tsql-double.js';
 
 const safePow = (base, exp) => {
   const b = `CAST(${base} AS FLOAT)`, lg = `(${exp}) * LOG(CASE WHEN (${b}) > 0.0 THEN ${b} ELSE 1.0 END)`;
@@ -52,6 +53,7 @@ const fl = x => `CAST(${x} AS FLOAT)`;
 const g15 = v => `CAST(FORMAT(CAST(${v} AS FLOAT), 'G15') AS FLOAT)`;
 
 export class TSqlDialect extends Dialect {
+  prepareSql = finiteResults;
   name = 'tsql';
   variantType = true;
   boolValues = false;

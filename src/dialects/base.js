@@ -208,5 +208,6 @@ Object.assign(Dialect.prototype, {
   // The statement.
   materializeCte: null,     // (cte, info) => whether a CTE is written `materialized`
   rewriteCtes: null,        // (ctes, alias) => changes them in place; true: WITH RECURSIVE
+  prepareSql: null,         // (plan) => adapt the read-back plan for SQL printing only
   statements: null,         // (ctes, body, bodyReads) => the query as a batch, or nothing
 });

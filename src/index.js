@@ -80,7 +80,7 @@ import { rollup } from './passes/rollup.js';
 import { applyProbes } from './passes/probes.js';
 import * as P from './plan.js';
 import { kids, scalarsOf } from './passes/decorrelate.js';
-import { pipe, checked, checking } from './check.js';
+import { pipe, checked } from './check.js';
 // A plan's size: its operators and its scalars' nodes, its definitions' once each.
 function planSize(root) {
   let n = 0;
@@ -227,9 +227,6 @@ export function createCompiler(input, options = {}) {
   }
 
   const cache = new Map();
-  // Every dialect's SQL is the query plan's (lower.js). When DAXSQL_CHECK is enabled, it round-trips
-  // through Substrait JSON (substrait.js -> substrait-read.js) to verify nothing reaches SQL that
-  // Substrait does not carry; when unset (QuickJS / production hosts), skip the JSON round-trip.
   const sharePass = options.tableRows ? r => share(r, { tableRows: options.tableRows, model }) : share;
   const rollupPass = r => rollup(r, { model, tableRows: options.tableRows });
   const unnestPipe = makeUnnested(sharePass, rollupPass);
@@ -269,9 +266,10 @@ export function createCompiler(input, options = {}) {
     plan.defs?.forEach(d => R(d.rel));
     return found ? prune(plan) : plan;
   };
-  const finalize = (plan, columns, castOutput) => (checking
-    ? readBack(engine(readSubstrait(JSON.parse(JSON.stringify(toSubstrait(plan).plan)), model, { columns, castOutput })))
-    : engine(plan));
+  const finalize = (plan, columns, castOutput) => {
+    const json = JSON.parse(JSON.stringify(toSubstrait(plan).plan));
+    return readBack(engine(readSubstrait(json, model, { columns, castOutput })));
+  };
   const planned = opts => statements => statements.map(s => {
     const o = { ...opts, calcColumn, calcTable, security, duckdbSemantics: dialect.name === 'duckdb', variantType: !!dialect.variantType, daxDates: true, financialFns: dialect.financialFns ?? false, daxFns: dialect.daxFns };
     const lw = new Lowerer(model, o), p = lw.query(s);
@@ -467,7 +465,7 @@ export function createCompiler(input, options = {}) {
     const added = new Set([...addedOf.values()].map(lc).filter(t => !readsWhole.has(t)));
     const tableSource = options.tableSource;
     const sub = check.length
-      ? createCompilerFrom({ tableSource: t => (added.has(lc(t.name)) ? opts.rowsAdded(t) : tableSource ? tableSource(t) : undefined) })
+      ? createCompilerFrom({ tableSource: (t, fallback) => (added.has(lc(t.name)) ? opts.rowsAdded(t) : tableSource?.(t, fallback)) })
         .factsCheck({ ...(opts.tables ? { tables: opts.tables } : {}), only: check })
       : null;
     const tables = { orphans: {}, trailingSpaces: {} };
@@ -514,7 +512,7 @@ export function createCompiler(input, options = {}) {
     }
     return { items, columns };
   };
-  // A statement's plan -> { sql, columns }: written as Substrait and read back when DAXSQL_CHECK is set.
+  // A statement's plan -> { sql, columns } through the same Substrait readback as compile.
   const sqlOf = (p, o) => {
     const plan = finalize(trimScans(pick(p, o), padded), p.columns, options.castOutput);
     return { sql: new PlanSql(model, dialect, p.sqlText ? { ...options, sqlText } : options).query({ ...p, plan }), columns: p.columns };

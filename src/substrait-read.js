@@ -11,7 +11,7 @@
 //   readSubstrait(plan, model, { columns, castOutput }) -> the plan's output relation
 //     columns     the query's columns ({ type }), for castOutput given by type (lower.js)
 import * as P from './plan.js';
-import { URN, OPS, FNS, AGGS, WINDOWS, kindOf } from './substrait.js';
+import { URN, OPS, FNS, AGGS, WINDOWS, kindOf, sortZero } from './substrait.js';
 
 const FAMILY = Object.fromEntries(Object.entries(URN).map(([f, u]) => [u, f]));
 const key = (f, n) => `${f}:${n}`;
@@ -166,11 +166,17 @@ export function readSubstrait(plan, model, options = {}) {
       const next = ss[i + 1];
       const f = s.expr.scalarFunction && fnOf.get(s.expr.scalarFunction.functionReference);
       const g = next?.expr.scalarFunction && fnOf.get(next.expr.scalarFunction.functionReference);
-      if (f?.name === 'coalesce' && g?.name === 'is_null' && JSON.stringify(s.expr.scalarFunction.arguments[0]) === JSON.stringify(next.expr.scalarFunction.arguments[0])) {
-        const v = ex(s.expr.scalarFunction.arguments[0].value, cs);
-        out.push({ expr: v, desc: m[1] === 'DESC', mode: 'term', blanks: 'default', t: v.t });
-        i++;
-        continue;
+      if (f?.name === 'coalesce' && g?.name === 'is_null' && m[2] === 'LAST'
+          && next.direction === (m[1] === 'ASC' ? 'SORT_DIRECTION_DESC_NULLS_LAST' : 'SORT_DIRECTION_ASC_NULLS_LAST')) {
+        const args = s.expr.scalarFunction.arguments, other = next.expr.scalarFunction.arguments;
+        if (args.length === 2 && other.length === 1 && JSON.stringify(args[0]) === JSON.stringify(other[0])) {
+          const v = ex(args[0].value, cs);
+          if (JSON.stringify(args[1].value) === JSON.stringify(sortZero(v.t))) {
+            out.push({ expr: v, desc: m[1] === 'DESC', mode: 'term', blanks: 'default', t: v.t });
+            i++;
+            continue;
+          }
+        }
       }
       const v = ex(s.expr, cs);
       out.push({ expr: v, desc: m[1] === 'DESC', mode: 'term', blanks: m[2].toLowerCase(), t: v.t });
@@ -315,8 +321,8 @@ function literalOf(l) {
   if ('date' in l) return lit(new Date(l.date * 86400000).toISOString().slice(0, 10), 'date');
   if ('precisionTimestamp' in l) {
     // (A date alone is a date literal: this one has its time.)
-    const us = BigInt(l.precisionTimestamp.value), ms = us / 1000n, frac = Number(((us % 1000000n) + 1000000n) % 1000000n);
-    const iso = new Date(Number(ms)).toISOString();
+    const us = BigInt(l.precisionTimestamp.value), frac = ((us % 1000000n) + 1000000n) % 1000000n;
+    const iso = new Date(Number((us - frac) / 1000n)).toISOString();
     return lit(`${iso.slice(0, 10)} ${iso.slice(11, 19)}${frac ? `.${String(frac).padStart(6, '0').replace(/0+$/, '')}` : ''}`, 'datetime');
   }
   if ('decimal' in l) {

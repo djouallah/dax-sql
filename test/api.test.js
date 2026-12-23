@@ -360,7 +360,7 @@ test('DuckDB dialect: inlines non-volatile short expressions and keeps list bind
   assert.doesNotMatch(cy, /\bFOR dax_(c|l|d) IN \[/);
   const vol = c.compile('EVALUATE ROW("r", LEN(FORMAT(RAND(), "0.00")))').sql;
   assert.match(vol, /\bFOR dax_l IN \[/);
-  // Direct SQL matches Substrait round-trip SQL (#41).
+  // Both plan options produce compile's SQL.
   const direct = c.compile(Q).sql;
   for (const o of [{ correlated: true }, { unnest: true }]) assert.equal(c.planSql(Q, o).sql, direct, JSON.stringify(o));
 });

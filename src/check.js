@@ -112,7 +112,6 @@ export function checkPlan(root, { stage = 'plan', final = false } = {}) {
 
 // The check on a pass, when DAXSQL_CHECK is set (off: the pass as it is).
 const ON = typeof process !== 'undefined' && !!process.env?.DAXSQL_CHECK;
-export const checking = ON;
 export function checked(name, pass, { final = false } = {}) {
   if (!ON) return pass;
   return plan => checkPlan(pass(plan), { stage: `after ${name}`, final });

@@ -8,6 +8,9 @@
 // CI also runs the suite with DAXSQL_CHECK set (conformance.yml), every pass's plan checked.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import * as P from '../src/plan.js';
+import { toSubstrait } from '../src/substrait.js';
 import { createCompiler } from '../src/index.js';
 import { tmslToModel } from '../formats/tmsl.js';
 import { checkPlan } from '../src/check.js';
@@ -16,6 +19,44 @@ import { roundTrip, MODES } from '../conformance/tools/substrait-roundtrip.mjs';
 import { bim } from './fixtures/contoso.js';
 
 const c = createCompiler(tmslToModel(bim));
+
+test('pass validation does not change the SQL rendered by any dialect', () => {
+  const script = `
+    import { createCompiler } from './src/index.js';
+    import { tmslToModel } from './formats/tmsl.js';
+    import { bim } from './test/fixtures/contoso.js';
+    for (const dialect of ['duckdb', 'tsql', 'polars', 'sparksql']) {
+      const c = createCompiler(tmslToModel(bim), { dialect });
+      console.log(c.compile('EVALUATE TOPN(2, SUMMARIZECOLUMNS(Product[Color], "s", [Sales Amount]), [s], DESC) ORDER BY [s] DESC').sql);
+      console.log(c.compile('SELECT Color FROM model GROUP BY Color LIMIT 1 OFFSET 1').sql);
+    }`;
+  const run = check => execFileSync(process.execPath, ['--input-type=module', '-e', script], {
+    cwd: new URL('../', import.meta.url), env: { ...process.env, DAXSQL_CHECK: check }, encoding: 'utf8',
+  });
+  assert.equal(run(''), run('1'));
+});
+
+test('Substrait preserves distinct microsecond keys on both sides of the epoch', () => {
+  const keys = ['1969-12-31 23:59:59.999999', '2024-01-15 12:00:00.123456', '2024-01-15 12:00:00.123457'];
+  const items = keys.map((v, i) => ({ name: `k${i}`, expr: { k: 'lit', v, t: 'datetime', nn: true } }));
+  const { plan } = toSubstrait(P.output(P.oneRow(), items, []));
+  assert.deepEqual(readSubstrait(plan, c.model).items.map(i => i.expr.v), keys);
+});
+
+test('window readback folds only the numeric blank ordering pair', () => {
+  const src = P.oneRow(), expr = P.ref(src.cols[0]);
+  const w = P.window(src, [], [{ name: 'r', fn: 'rank', order: [{ expr, t: 'int', mode: 'term', desc: false }] }]);
+  const { plan } = toSubstrait(P.output(w, [{ name: 'r', expr: P.ref(w.fns[0].col) }], []));
+  const order = () => readSubstrait(plan, c.model).src.fns[0].order;
+  const sorts = plan.relations.at(-1).root.input.project.input.project.expressions[0].windowFunction.sorts;
+  assert.equal(order().length, 1);
+  const zero = sorts[0].expr.scalarFunction.arguments[1].value.literal;
+  zero.i64 = '99';
+  assert.equal(order()[0].expr.a[1].v, 99);
+  zero.i64 = '0';
+  sorts[1].direction = sorts[0].direction;
+  assert.deepEqual(order().map(o => o.desc), [false, false]);
+});
 
 test('Substrait fetch reads exact i64 values supplied by a host', () => {
   const { plan, columns } = c.substrait('SELECT Color FROM model GROUP BY Color LIMIT 1 OFFSET 1');

@@ -43,6 +43,17 @@ async function incremental(was, now, changes, added = {}) {
 }
 const v0 = { F: 'SELECT * FROM f0', D: 'SELECT * FROM d0' };
 
+test('incremental checks preserve the default relation for full scans alongside added rows', async () => {
+  const previous = await fullCheck(v0);
+  const c = createCompiler(model, { tableSource: (t, fallback) => {
+    assert.equal(fallback, `"${t.name}"`);
+    return rel(v0[t.name]);
+  } });
+  const f = c.factsCheck({ previous, changes: { F: 'appended', D: 'same' }, rowsAdded: () => '(SELECT 3 AS k, 99 AS p)' });
+  assert.deepEqual(f.added, { [REL]: 'F' });
+  assert.equal(f.read((await h.sql(f.sql))[0]).orphans[REL], true);
+});
+
 test('nothing changed: no SQL, every answer settled as it was', async () => {
   const { f, facts } = await incremental(v0, v0, { F: 'same', D: 'same' });
   assert.equal(f.sql, null);

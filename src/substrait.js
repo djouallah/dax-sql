@@ -78,6 +78,12 @@ export function type(kind, nn = false) {
   return { [kind]: { nullability } };
 }
 const typeOf = (t, nn) => type(KIND[t] ?? 'string', nn);
+export function sortZero(t) {
+  const zero = { literal: { i64: '0' } };
+  if (t === 'int') return zero;
+  if (t === 'double' || t === 'decimal') return { cast: { type: typeOf(t), input: zero, failureBehavior: 'FAILURE_BEHAVIOR_THROW_EXCEPTION' } };
+  return null;
+}
 // The plan type a Substrait type reads back as.
 export function kindOf(ty) {
   const [k, v] = Object.entries(ty)[0];
@@ -522,8 +528,8 @@ export function toSubstrait(plan, options = {}) {
   const sort = (o, cols) => {
     const v = E(o.expr, cols), dir = o.desc ? 'DESC' : 'ASC';
     if (o.mode === 'plain') return [{ expr: v, direction: 'SORT_DIRECTION_ASC_NULLS_FIRST' }];
-    if (o.mode === 'term' && o.blanks !== 'first' && o.blanks !== 'last' && ['int', 'double', 'decimal'].includes(o.t)) {
-      const zero = o.t === 'int' ? I(0) : { cast: { type: typeOf(o.t), input: I(0), failureBehavior: 'FAILURE_BEHAVIOR_THROW_EXCEPTION' } };
+    const zero = o.mode === 'term' && o.blanks !== 'first' && o.blanks !== 'last' && sortZero(o.t);
+    if (zero) {
       return [{ expr: call(OPS.coalesce, [v, zero], o.t, true), direction: `SORT_DIRECTION_${dir}_NULLS_LAST` },
         { expr: call(OPS.isnull, [v], 'bool', true), direction: `SORT_DIRECTION_${o.desc ? 'ASC' : 'DESC'}_NULLS_LAST` }];
     }
@@ -593,10 +599,10 @@ export function literal(v, t) {
     case 'datetime': {
       const s = String(v);
       if (/^\d{4}-\d\d-\d\d$/.test(s)) return literal(s, 'date');
-      // A date and time, as the plan's datetime is (a date alone at midnight). Its text as
-      // written is kept beside it (a date alone, a time): the value's own form.
-      const at = /^\d{4}-\d\d-\d\d$/.test(s) ? `${s}T00:00:00Z` : `${s.replace(' ', 'T')}Z`;
-      return { literal: { precisionTimestamp: { precision: 6, value: String(Date.parse(at) * 1000) } } };
+      // Parse whole seconds only: Date.parse loses sub-millisecond probe keys.
+      const [at, fraction = ''] = s.split('.');
+      const us = BigInt(Date.parse(`${at.replace(' ', 'T')}Z`)) * 1000n + BigInt(fraction.slice(0, 6).padEnd(6, '0'));
+      return { literal: { precisionTimestamp: { precision: 6, value: String(us) } } };
     }
   }
   return { literal: { string: String(v) } };

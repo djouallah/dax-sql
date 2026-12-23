@@ -500,15 +500,17 @@ export class SparkSqlDialect extends Dialect {
     const cond = extra.filter;
     const masked = v => (cond ? `CASE WHEN ${cond} THEN ${v} END` : v);
     const condAnd = c => (cond ? `(${c}) AND (${cond})` : c);
+    // An exact sum's value: a decimal already where it is another exact sum's (extra.decimal).
+    const exact = () => masked(extra.decimal ? x : `CAST(${x} + 0.0e0 AS DECIMAL(38,15))`);
     switch (fn) {
-      case 'sum': return extra.exact && extra.t === 'double'
-        ? `CAST(SUM(${masked(`CAST(${x} + 0.0e0 AS DECIMAL(38,15))`)}) AS DOUBLE)` : `SUM(${masked(x)})`;
+      case 'sum': return extra.keep ? `SUM(${exact()})` : extra.exact && extra.t === 'double'
+        ? `CAST(SUM(${exact()}) AS DOUBLE)` : `SUM(${masked(x)})`;
       case 'sum_currency': {
         const mx = `MAX(${masked(`ABS(${x})`)})`;
         return `CASE WHEN ${mx} >= 922337203685477.5808 THEN ${this.err(this.str(ERR_FIXED), 'decimal', `${mx} >= 922337203685477.5808`)} ELSE SUM(${masked(`ROUND(CAST(${x} AS DECIMAL(38,10)), 4)`)}) END`;
       }
       case 'avg': return extra.exact && extra.t === 'double'
-        ? `CAST(AVG(${masked(`CAST(${x} + 0.0e0 AS DECIMAL(38,15))`)}) AS DOUBLE)` : `AVG(${masked(x)})`;
+        ? `CAST(AVG(${exact()}) AS DOUBLE)` : `AVG(${masked(x)})`;
       case 'min': return `MIN(${masked(x)})`;
       case 'max': return `MAX(${masked(x)})`;
       case 'count': return `NULLIF(COUNT(${masked(x)}), 0)`;

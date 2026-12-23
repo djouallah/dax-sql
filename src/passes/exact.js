@@ -117,9 +117,61 @@ export function exact(root) {
   for (const g of roundCandidates) if (!nonRound.has(g)) setExact(g);
   // Explicit ORDER BY keys on a float sum can tie and be broken by secondary keys: sum exact.
   for (const o of root.order ?? []) if (o.explicit) for (const g of sums(o.expr, true)) setExact(g);
+  keepDecimals(root);
   return root;
 }
 
+// An exact sum that another exact sum adds up (a fact grouped by its keys, then by a dimension's)
+// stays the decimal it is (extra.keep), a double where anything else reads it. Made a double and a
+// decimal again between the two, it can lose its last digit, and equal the same rows added at once
+// no more: a value ranked below itself.
+function keepDecimals(root) {
+  const isExact = a => (a.fn === 'sum' || a.fn === 'avg') && a.extra?.exact && a.extra.t === 'double';
+  // Each column's names (a projection's or a use's of it), what reads it, and those read whole.
+  const names = new Map(), readers = new Map(), whole = new Set(), added = new Set(), inner = [], seen = new Set();
+  const put = (map, k, v) => { if (map.has(k)) map.get(k).push(v); else map.set(k, [v]); };
+  const reads = x => {
+    walk(x, y => { if (y.k === 'ref') put(readers, y.col, y); });
+    existsOf(x).forEach(visit);
+  };
+  const visit = r => {
+    if (seen.has(r)) return;
+    seen.add(r);
+    kids(r).forEach(visit);
+    if (r.k === 'project') {
+      for (const i of r.items) if (i.expr.k !== 'ref') reads(i.expr); else if (i.expr.col !== i.col) put(names, i.expr.col, i.col);
+    } else if (r.k === 'shared') {
+      visit(r.def.rel);
+      r.cols.forEach((c, i) => put(names, r.picks[i], c));
+    } else if (r.k === 'aggregate') {
+      r.keys.forEach(k => reads(k.expr));
+      for (const a of r.aggs) {
+        if (a.fn === 'sum' && isExact(a) && !a.extra.order?.length) inner.push(a);
+        if (isExact(a) && a.arg.k === 'ref') added.add(a.arg.col); else if (a.arg) reads(a.arg);
+        for (const x of [a.extra?.delim, a.extra?.k, ...(a.extra?.order ?? []).map(o => o.expr)]) if (x) reads(x);
+      }
+    } else {
+      if (r.k === 'distinct') r.cols.forEach(c => whole.add(c));
+      if (r.k === 'union') r.picks.flat().forEach(c => whole.add(c));
+      scalarsOf(r).forEach(reads);
+    }
+  };
+  for (const d of root.defs ?? []) visit(d.rel);
+  visit(root.src);
+  for (const x of [...(root.items ?? []), ...(root.order ?? [])]) reads(x.expr);
+  for (const a of inner) {
+    const cols = new Set([a.col]);
+    for (const c of cols) for (const n of names.get(c) ?? []) cols.add(n);
+    if (![...cols].some(c => added.has(c)) || [...cols].some(c => whole.has(c))) continue;
+    a.extra = { ...a.extra, keep: true };
+    for (const c of cols) for (const x of readers.get(c) ?? []) {
+      if (x.k !== 'ref') continue;
+      const { col, t, nn } = x;
+      delete x.col;
+      Object.assign(x, { k: 'pop', op: 'cast', to: 'double', a: [{ k: 'ref', col, t, nn }] });
+    }
+  }
+}
 function walk(x, f) {
   if (!x || typeof x !== 'object') return;
   f(x);

@@ -515,14 +515,14 @@ export function toSubstrait(plan, options = {}) {
   };
   const countRows = () => ({ functionReference: fn(AGGS.count_star), arguments: [], outputType: typeOf('int', true), phase: 'AGGREGATION_PHASE_INITIAL_TO_RESULT', invocation: 'AGGREGATION_INVOCATION_ALL' });
   // An aggregate. An exact sum or average of floating-point values (passes/exact.js: the same in
-  // any order) is of their values as decimals.
+  // any order) is of their values as decimals; one that only exact sums read is a decimal itself.
   const measure = (a, cols) => {
     const f = AGGS[a.fn === 'ordered_sum' ? 'sum' : a.fn];
     if (!f) throw new Error(`substrait: aggregate ${a.fn}`);
     let args = a.fn === 'count_star' ? [] : [E(a.arg, cols)];
     if (a.extra?.exact && (a.fn === 'sum' || a.fn === 'avg') && a.extra.t === 'double') args = [{ cast: { type: type('decimal(38,15)'), input: args[0], failureBehavior: 'FAILURE_BEHAVIOR_THROW_EXCEPTION' } }];
     if (a.fn === 'string_agg') args.push(E(a.extra.delim, cols));
-    const m = { functionReference: fn(f), arguments: args.map(value => ({ value })), outputType: typeOf(a.col.t, a.col.nn), phase: 'AGGREGATION_PHASE_INITIAL_TO_RESULT',
+    const m = { functionReference: fn(f), arguments: args.map(value => ({ value })), outputType: a.extra?.keep ? type('decimal(38,15)', a.col.nn) : typeOf(a.col.t, a.col.nn), phase: 'AGGREGATION_PHASE_INITIAL_TO_RESULT',
       invocation: a.fn === 'count_distinct' ? 'AGGREGATION_INVOCATION_DISTINCT' : 'AGGREGATION_INVOCATION_ALL' };
     if (/^(stdev|var)_/.test(a.fn)) m.options = [{ name: 'distribution', preference: [a.fn.endsWith('_s') ? 'SAMPLE' : 'POPULATION'] }];
     if (a.extra.order?.length) m.sorts = a.extra.order.map(o => ({ expr: E(o.expr, cols), direction: o.desc ? 'SORT_DIRECTION_DESC_NULLS_LAST' : 'SORT_DIRECTION_ASC_NULLS_FIRST' }));

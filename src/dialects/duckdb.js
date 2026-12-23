@@ -372,10 +372,11 @@ export class DuckDBDialect extends Dialect {
     switch (fn) {
       case 'ordered_sum': return `SUM(${x} ORDER BY ${extra.order.join(', ')})${f}`;
       // extra.exact: a sum of floating-point values as a DECIMAL's, the same in any order (a
-      // measure written twice and compared: a RANKX's row and the rows it ranks).
+      // measure written twice and compared: a RANKX's row and the rows it ranks); extra.keep: left
+      // the DECIMAL it is, for another exact sum to add.
       case 'sum': if (extra.order?.length) return `SUM(${x} ORDER BY ${extra.order.join(', ')})${f}`;
         return extra.exact && extra.t === 'double'
-        ? `CAST(SUM(CAST(${x} AS DECIMAL(38,15)))${f} AS DOUBLE)`
+        ? (extra.keep ? `SUM(CAST(${x} AS DECIMAL(38,15)))${f}` : `CAST(SUM(CAST(${x} AS DECIMAL(38,15)))${f} AS DOUBLE)`)
         : `SUM(${x})${f}`;
       // A sum of fixed decimals (x is the value before it is made one): each rounded to four
       // places, and an error if one is out of range, as currency() does row by row; the range

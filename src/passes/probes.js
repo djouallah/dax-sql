@@ -43,10 +43,12 @@ function normalizeValue(v, t) {
       s = String(v).trim();
     }
     // Normalize ISO-8601 timestamps like '2024-01-15T00:00:00.000Z' -> '2024-01-15' (or 'YYYY-MM-DD HH:MM:SS').
-    const m = /^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}:\d{2}(?:\.\d+)?))?/.exec(s);
+    // Any other text (an offset from UTC, a time not read whole) is no value: the query is left as it is.
+    const m = /^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2})(:\d{2}(?:\.\d+)?)?(?:Z|\+00(?::?00)?)?)?$/.exec(s);
     if (!m) return null;
-    if (t === 'date' || !m[2] || /^00:00:00(?:\.0+)?$/.test(m[2])) return m[1];
-    return `${m[1]} ${m[2]}`;
+    const time = m[2] && `${m[2]}${m[3] ?? ':00'}`;
+    if (t === 'date' || !time || /^00:00:00(?:\.0+)?$/.test(time)) return m[1];
+    return `${m[1]} ${time}`;
   }
   return null;
 }
@@ -96,11 +98,10 @@ function buildPred(x, isKeyOp, answer, maxKeys) {
   }
 
   if (typeof answer === 'object' && Object.hasOwn(answer, 'min') && Object.hasOwn(answer, 'max')) {
-    const nullMatch = isKeyOp && Boolean(answer.hasNull);
+    // MIN and MAX leave blanks out: unless the answer says there is none, a key may match one.
+    const nullMatch = isKeyOp && answer.hasNull !== false && answer.count !== 0;
     if (answer.min == null && answer.max == null) {
-      if (nullMatch) return { exact: true, pred: P.isNull(x) };
-      if (answer.count === 0 || !answer.hasNull) return { exact: true, pred: P.FALSE };
-      return { exact: false, pred: null };
+      return nullMatch ? { exact: answer.hasNull === true, pred: P.isNull(x) } : { exact: true, pred: P.FALSE };
     }
     if (!RANGE_TYPES.has(t)) return { exact: false, pred: null };
     const lo = makeLit(answer.min, t), hi = makeLit(answer.max, t);

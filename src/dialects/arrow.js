@@ -290,7 +290,7 @@ export class ArrowDialect extends Dialect {
       // extra.exact: a sum of floating-point values as a DECIMAL's, the same in any order
       // (duckdb.js).
       case 'sum': return extra.exact && extra.t === 'double'
-        ? `CAST(SUM(CAST(${x} AS DECIMAL(38,15)))${f} AS DOUBLE PRECISION)` : `SUM(${x})${f}`;
+        ? (extra.keep ? `SUM(CAST(${x} AS DECIMAL(38,15)))${f}` : `CAST(SUM(CAST(${x} AS DECIMAL(38,15)))${f} AS DOUBLE PRECISION)`) : `SUM(${x})${f}`;
       // A sum of fixed decimals: each rounded to four places, and an error if one is out of
       // range, the range checked once, on the largest.
       case 'sum_currency': return `CASE WHEN MAX(abs(${x}))${f} >= 922337203685477.5808 THEN ${this.err(this.str(ERR_FIXED), 'decimal', `MAX(abs(${x}))${f} >= 922337203685477.5808`)} ELSE SUM(round(CAST(${x} AS NUMERIC), 4))${f} END`;

@@ -33,78 +33,88 @@ function uniqueOnKey(r, keyCol, model) {
   }
 }
 
-// Collect the canonical definition keys that produce `col` inside `rel` (tracking shared defs and
-// LEFT JOINs to shared defs) so we can prove `T` covers every value `L` can hold for `lCols`.
-function defSourcesOf(rel, targetCols) {
-  const found = new Set();
-  const walk = (r, want) => {
-    if (!r || !want.size) return;
-    if (r.k === 'shared') {
-      if (r.cols.some(c => want.has(c))) {
-        found.add(canon(r.def.rel, true).key);
-        // Also record defs inside r.def.rel producing the picked columns (e.g. V2 = V1_keys ⟕ V1).
-        const subWant = new Set();
-        r.cols.forEach((c, i) => { if (want.has(c)) subWant.add(r.picks[i]); });
-        walk(r.def.rel, subWant);
-      }
-      return;
-    }
-    if (r.k === 'project') {
-      const next = new Set();
-      for (const it of r.items) if (want.has(it.col)) for (const c of refsOf(it.expr)) next.add(c);
-      walk(r.src, next);
-      return;
-    }
-    if (r.k === 'distinct' || r.k === 'select') { walk(r.src, want); return; }
-    if (r.k === 'join') {
-      const lw = new Set([...want].filter(c => r.left.cols.includes(c)));
-      const rw = new Set([...want].filter(c => r.right.cols.includes(c)));
-      walk(r.left, lw);
-      walk(r.right, rw);
-    }
-  };
-  walk(rel, new Set(targetCols));
-  return found;
-}
+const refsOnly = r => r.k === 'project' && r.items.every(i => i.expr.k === 'ref');
 
-function coversDomain(T, tCols, L, lCols) {
-  const lDefs = defSourcesOf(L, lCols);
-  if (!lDefs.size) return false;
-  // Unwrap self-join `T1 ⋈_{a ≡ b} T2` over the same def (08 Returning's V4 ⋈ V4).
-  const unwrapSelfJoin = x => {
-    let cur = x;
-    while (cur.k === 'distinct' || (cur.k === 'project' && cur.items.every(i => i.expr.k === 'ref'))) cur = cur.src;
-    if (cur.k === 'join' && cur.kind === 'inner') {
-      let l = cur.left, r = cur.right;
-      while (l.k === 'project' && l.items.every(i => i.expr.k === 'ref')) l = l.src;
-      while (r.k === 'project' && r.items.every(i => i.expr.k === 'ref')) r = r.src;
-      if (l.k === 'shared' && r.k === 'shared' && canon(l.def.rel, true).key === canon(r.def.rel, true).key) return l;
-    }
-    return cur;
-  };
-  // Case 1: T is `shared(d)` (or self-join / ref-only project/distinct over it) and L gets `lCols` from the same def.
-  const cur = unwrapSelfJoin(T);
-  if (cur.k === 'shared' && lDefs.has(canon(cur.def.rel, true).key)) return true;
-  // Case 2: T is `union([branch1, Values({NULL})])` (single col), where branch1 reads a def in `lDefs`.
-  if (tCols.length === 1 && cur.k === 'union' && cur.srcs.length === 2) {
-    const isNullVal = s => s.k === 'values' && s.rows.length === 1 && s.rows[0].length === 1 && s.rows[0][0].k === 'lit' && s.rows[0][0].v === null;
-    const other = isNullVal(cur.srcs[0]) ? cur.srcs[1] : isNullVal(cur.srcs[1]) ? cur.srcs[0] : null;
-    if (other) {
-      let o = other;
-      while (o.k === 'distinct' || (o.k === 'project' && o.items.every(i => i.expr.k === 'ref'))) o = o.src;
-      if (o.k === 'shared') {
-        const k = canon(o.def.rel, true).key;
-        if (lDefs.has(k)) return true;
-        // Unwrap single-projection defs like V3 = π min (V1).
-        let inner = o.def.rel;
-        while (inner.k === 'project' && inner.items.every(i => i.expr.k === 'ref')) inner = inner.src;
-        if (inner.k === 'shared' && lDefs.has(canon(inner.def.rel, true).key)) return true;
-      }
-    }
+// Where the values of `cols`, read together from `rel`, come from: a signature (a definition's
+// relation and the places of those columns in it) for each definition on the way down. Every tuple
+// rel holds is one of each definition's, but for blanks a left join adds (`blanks`).
+function originsOf(rel, cols, blanks = false, out = []) {
+  if (cols.some(c => !c || !rel.cols.includes(c))) return out;
+  if (rel.k === 'shared') {
+    const picks = cols.map(c => rel.picks[rel.cols.indexOf(c)]);
+    const def = canon(rel.def.rel, true);
+    out.push({ sig: `${def.key}|${picks.map(c => def.cols.indexOf(c)).join(',')}`, blanks });
+    return originsOf(rel.def.rel, picks, blanks, out);
   }
-  return false;
+  if (rel.k === 'project') {
+    const exprs = cols.map(c => rel.items.find(i => i.col === c).expr);
+    return exprs.every(e => e.k === 'ref') ? originsOf(rel.src, exprs.map(e => e.col), blanks, out) : out;
+  }
+  if (rel.k === 'distinct' || rel.k === 'select') return originsOf(rel.src, cols, blanks, out);
+  if (rel.k === 'join') {
+    if (cols.every(c => rel.left.cols.includes(c))) return originsOf(rel.left, cols, blanks, out);
+    if (cols.every(c => rel.right.cols.includes(c))) return originsOf(rel.right, cols, blanks || rel.kind === 'left', out);
+  }
+  return out;
 }
 
+// The definitions whose every tuple of `cols` is in T: T is a definition's rows, or those joined to
+// themselves on the same columns, through projections of columns and distincts alone.
+function heldBy(T, cols) {
+  let cur = T;
+  const out = new Set();
+  for (;;) {
+    if (cur.k === 'distinct') { cur = cur.src; continue; }
+    if (refsOnly(cur)) {
+      cols = cols.map(c => cur.items.find(i => i.col === c)?.expr.col);
+      cur = cur.src;
+      continue;
+    }
+    if (cur.k === 'join' && cur.kind === 'inner' && cur.on) {
+      const side = r => {
+        let s = r;
+        let at = new Map(r.cols.map(c => [c, c]));
+        while (refsOnly(s)) { const m = new Map(s.items.map(i => [i.col, i.expr.col])); at = new Map([...at].map(([c, v]) => [c, m.get(v)])); s = s.src; }
+        return s.k === 'shared' ? { s, key: canon(s.def.rel, true).key, at: c => canon(s.def.rel, true).cols.indexOf(s.picks[s.cols.indexOf(at.get(c))]) } : null;
+      };
+      const l = side(cur.left), r = side(cur.right);
+      if (!l || !r || l.key !== r.key) return out;
+      const place = c => (cur.left.cols.includes(c) ? l.at(c) : cur.right.cols.includes(c) ? r.at(c) : -1);
+      // A row joins itself: each condition a blank-safe equality of one column with itself.
+      if (!conjuncts(cur.on).every(c => c.k === 'pop' && c.op === 'key' && c.a.every(x => x.k === 'ref') && place(c.a[0].col) >= 0 && place(c.a[0].col) === place(c.a[1].col))) return out;
+      const places = cols.map(place);
+      if (places.every(i => i >= 0)) out.add(`${l.key}|${places.join(',')}`);
+      return out;
+    }
+    if (cur.k !== 'shared' || cols.some(c => !cur.cols.includes(c))) return out;
+    const def = canon(cur.def.rel, true);
+    cols = cols.map(c => cur.picks[cur.cols.indexOf(c)]);
+    out.add(`${def.key}|${cols.map(c => def.cols.indexOf(c)).join(',')}`);
+    cur = cur.def.rel;
+  }
+}
+
+// Whether every tuple L holds in lCols is one T holds in tCols, column for column.
+function coversDomain(T, tCols, L, lCols) {
+  const origins = originsOf(L, lCols);
+  if (!origins.length) return false;
+  let cur = T, cols = tCols, blank = false;
+  while (cur.k === 'distinct' || refsOnly(cur)) {
+    if (cur.k === 'project') cols = cols.map(c => cur.items.find(i => i.col === c)?.expr.col);
+    cur = cur.src;
+  }
+  // One column's values and a blank.
+  if (cols.length === 1 && cur.k === 'union' && cur.srcs.length === 2) {
+    const isBlank = s => s.k === 'values' && s.rows.length === 1 && s.rows[0].length === 1 && s.rows[0][0].k === 'lit' && s.rows[0][0].v === null;
+    const at = cur.srcs.findIndex(s => !isBlank(s)), i = cur.cols.indexOf(cols[0]);
+    if (at < 0 || !isBlank(cur.srcs[1 - at]) || i < 0) return false;
+    cols = [cur.picks[at][i]];
+    cur = cur.srcs[at];
+    blank = true;
+  }
+  const held = heldBy(cur, cols);
+  return origins.some(o => held.has(o.sig) && (blank || !o.blanks));
+}
 // Unpack M = δ(π [...](R ⋈_{rangeOn} T)) (peeling nested δ / ref-only π wrappers).
 function matchRangeMap(node, model) {
   let cur = node;

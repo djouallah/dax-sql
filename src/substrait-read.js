@@ -50,6 +50,14 @@ export function readSubstrait(plan, model, options = {}) {
   // The rows outer references read: a relation's anchor, its input's columns.
   const anchors = new Map();
   const anchor = (body, cs) => { if (body.common?.relAnchor) anchors.set(body.common.relAnchor, cs); };
+  // The columns that hold an exact sum as the decimal it is (a measure whose output is one), under
+  // each name they are read by.
+  const decimals = new Set();
+  const keepDecimal = r => {
+    if (r.k === 'shared') r.cols.forEach((c, i) => { if (decimals.has(r.picks[i])) decimals.add(c); });
+    else for (const i of r.items) if (i.expr.k === 'ref' && decimals.has(i.expr.col)) decimals.add(i.col);
+    return r;
+  };
   // A lambda's parameters (the innermost last).
   const params = [];
 
@@ -81,19 +89,19 @@ export function readSubstrait(plan, model, options = {}) {
       case 'reference': {
         const d = defs[b.subtreeOrdinal];
         const map = b.common?.emit?.outputMapping ?? d.rel.cols.map((_, i) => i);
-        return { k: 'shared', def: d, picks: map.map(i => d.rel.cols[i]), cols: out() };
+        return keepDecimal({ k: 'shared', def: d, picks: map.map(i => d.rel.cols[i]), cols: out() });
       }
       case 'project': {
         if (aliasOf(b) === 'series') return series(b, out());
         const input = b.input;
         if (input.reference && !input.reference.common) {
           const d = defs[input.reference.subtreeOrdinal];
-          return { k: 'shared', def: d, picks: b.expressions.map(e => d.rel.cols[fieldOf(e)]), cols: out() };
+          return keepDecimal({ k: 'shared', def: d, picks: b.expressions.map(e => d.rel.cols[fieldOf(e)]), cols: out() });
         }
         const src = rd(input);
         anchor(b, src.cols);
         if (b.expressions.length && b.expressions.every(e => e.windowFunction)) return window(b, src, out());
-        return P.projectAs(src, b.expressions.map((e, i) => ({ col: col(names[i]), expr: ex(e, src.cols) })));
+        return keepDecimal(P.projectAs(src, b.expressions.map((e, i) => ({ col: col(names[i]), expr: ex(e, src.cols) }))));
       }
       case 'aggregate': {
         const src = rd(b.input);
@@ -103,6 +111,7 @@ export function readSubstrait(plan, model, options = {}) {
         const cs = out();
         const keys = (b.groupingExpressions ?? []).map((e, i) => ({ col: cs[i], expr: ex(e, src.cols) }));
         const aggs = (b.measures ?? []).map((m, j) => ({ col: cs[keys.length + j], ...measure(m.measure, src.cols) }));
+        for (const a of aggs) if (a.extra.keep) decimals.add(a.col);
         const sets = b.groupings?.length > 1 ? b.groupings.map(g => g.expressionReferences ?? []) : null;
         const setCol = sets ? cs[keys.length + aggs.length] : null;
         return { k: 'aggregate', src, keys, aggs, ...(sets ? { sets, setCol } : {}), cols: cs };
@@ -195,7 +204,7 @@ export function readSubstrait(plan, model, options = {}) {
     if ((fn === 'sum' || fn === 'avg') && a0?.cast?.type?.decimal?.precision === 38) { exact = true; a0 = a0.cast.input; }
     const arg = a0 && fn !== 'count_star' ? ex(a0, cs) : null;
     if (fn === 'count_star' || fn === 'count_values' || fn === 'count_distinct') return { fn, arg, extra: {} };
-    const extra = { t: arg?.t, ...(exact ? { exact: true } : {}) };
+    const extra = { t: arg?.t, ...(exact ? { exact: true } : {}), ...(exact && m.outputType?.decimal?.precision === 38 ? { keep: true } : {}), ...(arg?.k === 'ref' && decimals.has(arg.col) ? { decimal: true } : {}) };
     // (a sum with sorts stays the standard sum, its order in extra)
     if ((fn === 'sum' && m.sorts?.length) || fn === 'string_agg') extra.order = (m.sorts ?? []).map(s => ({ expr: ex(s.expr, cs), desc: /DESC/.test(s.direction) }));
     if (fn === 'string_agg') {

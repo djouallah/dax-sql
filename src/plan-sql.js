@@ -675,7 +675,7 @@ export class PlanSql {
     if (fn === 'count_values') return this.d.agg('count0', x, {});
     if (fn === 'count_distinct') return this.d.agg('dcount0', x, {});
     if (fn === 'string_agg') fn = 'concat';
-    const e = { t: extra.t, argT: arg?.t, ...(extra.exact ? { exact: true } : {}) };
+    const e = { t: extra.t, argT: arg?.t, ...(extra.exact ? { exact: true } : {}), ...(extra.keep ? { keep: true } : {}), ...(extra.decimal ? { decimal: true } : {}) };
     if (extra.delim) e.delim = this.scalar(extra.delim, EMPTY);
     if (extra.order) {
       // (A value ordered by twice once, as in a query's ORDER BY.)

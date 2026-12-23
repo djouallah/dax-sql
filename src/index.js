@@ -48,16 +48,14 @@
 //                  (object-level security)
 //   params         the values of query parameters (@name), by name
 import { Model } from './model.js';
-import { Compiler } from './compiler.js';
+import { compilerState } from './compiler-state.js';
 import { parseExpression } from './parser.js';
 import { DuckDBDialect } from './dialects/duckdb.js';
 import { TSqlDialect } from './dialects/tsql.js';
 import { PolarsDialect } from './dialects/polars.js';
 import { SparkSqlDialect } from './dialects/sparksql.js';
 import { Dialect } from './dialects/base.js';
-import { newRow } from './ir.js';
 import { DaxError, semantic, unsupported } from './errors.js';
-import { Ctx } from './context.js';
 import { SqlTranslator, isSql, isSqlQuery, printDaxQuery, modelRelations, spliceStatement, numberMarkers } from './sql.js';
 import { Lowerer } from './lower.js';
 import { PlanSql } from './plan-sql.js';
@@ -74,11 +72,11 @@ import { unnest } from './passes/unnest.js';
 import { fuse } from './passes/fuse.js';
 import { joins } from './passes/joins.js';
 import { outer } from './passes/outer.js';
-import { trimScans, paddedOf, LOAD_TEXT, FIRST_DAY } from './passes/trim.js';
+import { trimScans } from './passes/trim.js';
 import { ownRows } from './passes/own-rows.js';
 import { rollupSteps } from './passes/rollup.js';
 import { applyProbes } from './passes/probes.js';
-import * as P from './plan.js';
+import { factChecks } from './facts.js';
 import { kids, scalarsOf } from './passes/decorrelate.js';
 import { pipe, checked } from './check.js';
 // A plan's size: its operators and its scalars' nodes, its definitions' once each.
@@ -109,7 +107,7 @@ const makeUnnested = (sharePass, rollups, standardPass = standard) => pipe([
 const readBack = checked('the Substrait read back', x => x, { final: true });
 import { explain as drawPlan } from './explain.js';
 import { optimize, PASSES } from './passes/index.js';
-import { checkOptions, input as inputError, COMPILER, PLAN, SUBSTRAIT, FACTS_CHECK, ORPHAN_CHECK, COMPILE } from './options.js';
+import { checkOptions, input as inputError, COMPILER, PLAN, SUBSTRAIT, COMPILE } from './options.js';
 
 export { DaxError } from './errors.js';
 export { Dialect } from './dialects/base.js';
@@ -149,92 +147,9 @@ export function createCompiler(input, options = {}) {
   const model = input instanceof Model ? input : new Model(input);
   const dialect = options.dialect instanceof Dialect ? options.dialect : DIALECTS[options.dialect ?? 'duckdb']?.();
   if (!dialect) throw inputError(`createCompiler: no dialect ${options.dialect} (one of ${Object.keys(DIALECTS).join(', ')}, or a Dialect)`);
-  const base = new Compiler(model, { ...options, duckdbSemantics: dialect.duckdbSemantics, variantType: !!dialect.variantType, daxDates: true, financialFns: dialect.financialFns ?? false, daxFns: dialect.daxFns });
-
-  // A calculated column: its expression on a row of its table, in an empty filter context.
-  const calc = new Map();
-  const calcColumn = col => {
-    // One the query defines (DEFINE COLUMN) was compiled with the query.
-    if (col.query) return col.query;
-    let c = calc.get(col);
-    if (!c) {
-      const row = newRow(col.table.columns.filter(x => !x.query).map(x => ({ name: x.name, lineage: x, t: x.type })), 'scan', { base: col.table });
-      calc.set(col, { busy: true });
-      let ast;
-      try { ast = parseExpression(col.expr); } catch (e) {
-        calc.delete(col);
-        if (e instanceof DaxError) e.message = `calculated column '${col.table.name}'[${col.name}]: ${e.message}`;
-        throw e;
-      }
-      try { c = { row, expr: base.scalar(ast, base.env({ rows: [row] })) }; } catch (e) { calc.delete(col); throw e; }
-      calc.set(col, c);
-    }
-    if (c.busy) throw new DaxError(`calculated column '${col.table.name}'[${col.name}] refers to itself`);
-    return c;
-  };
-
-  // A calculated table: its expression in an empty filter context.
-  const tables = new Map();
-  const calcTable = table => {
-    // A table the query defines: its expression compiled with the query (Compiler.compile).
-    if (table.queryIr) return table.queryIr;
-    let t = tables.get(table);
-    if (t === 'busy') throw new DaxError(`calculated table '${table.name}' refers to itself`);
-    if (!t) {
-      tables.set(table, 'busy');
-      try { t = base.table(parseExpression(table.calc), base.env()); } catch (e) {
-        tables.delete(table);
-        if (e instanceof DaxError) e.message = `calculated table '${table.name}': ${e.message}`;
-        throw e;
-      }
-      tables.set(table, t);
-    }
-    return t;
-  };
-
-  // Row-level security: each role's table filters, as predicates on a row of their table.
-  // Compiled again when setFacts changes the facts a predicate is compiled with.
-  const roleNames = options.roles == null ? [] : [options.roles].flat();
-  const compileSecurity = () => roleNames.map(name => {
-    const role = model.roles.find(r => r.name.toLowerCase() === String(name).toLowerCase());
-    if (!role) throw semantic(`the model has no role ${name}`);
-    return {
-      name: role.name,
-      filters: role.filters.map(f => {
-        const row = newRow(f.table.columns.map(x => ({ name: x.name, lineage: x, t: x.type })), 'scan', { base: f.table });
-        let ast;
-        try { ast = parseExpression(f.text); } catch (e) {
-          if (e instanceof DaxError) e.message = `role ${role.name}, '${f.table.name}': ${e.message}`;
-          throw e;
-        }
-        return { table: f.table, row, pred: base.scalar(ast, base.env({ rows: [row] })) };
-      }),
-    };
-  }).map(role => ({
-    ...role,
-    // As a filter context: each table filter a predicate on its table's columns, moving along
-    // the relationships as security does.
-    ctx: new Ctx(role.filters.map(f => ({ kind: 'pred', cols: f.table.columns, row: f.row, pred: f.pred })),
-      { security: true, active: new Map(), cross: new Map() }),
-  }));
-  let security = compileSecurity();
-
-  // Object-level security: what every role hides (one shows what another hides), as the names a
-  // query writes see it (Model.fork). Roles that hide objects together with others that filter
-  // rows are an error in Power BI; one role can do both.
-  const roles = roleNames.map(name => model.roles.find(r => r.name.toLowerCase() === String(name).toLowerCase()));
-  // The error is a query's, as in Power BI: the compiler is made, each query refused.
-  const rolesError = roles.length > 1 && roles.some(r => r.hidden.length) && roles.some(r => r.filters.length)
-    ? 'The combination of active roles results in a dynamic security configuration that is currently not supported' : null;
-  if (roles.length && roles.every(r => r.hidden.length)) {
-    const hides = (r, t, c) => r.hidden.some(h => h.table === t || (c && h.column === c));
-    base.hidden = {
-      tables: new Set([...model.tables.values()].filter(t => roles.every(r => hides(r, t)))),
-      columns: new Set([...model.tables.values()].flatMap(t => t.columns).filter(c => roles.every(r => hides(r, c.table, c)))),
-    };
-  }
-
-  const cache = new Map();
+  const defaults = options;
+  let merged = {};
+  let state = compilerState(model, dialect, options);
   const sharePass = options.tableRows ? r => share(r, { tableRows: options.tableRows, model }) : share;
   const rollups = rollupSteps(model, options.tableRows);
   const unnestPipe = makeUnnested(sharePass, rollups);
@@ -245,10 +160,6 @@ export function createCompiler(input, options = {}) {
   const sqlStandard = root => standard(root, { sqlText: true });
   const sqlUnnestPipe = sqlText ? makeUnnested(sharePass, rollups, sqlStandard) : unnestPipe;
   const sqlOptimize = sqlText ? pipe(PASSES.map(p => [p.name, p === standard ? sqlStandard : p])) : optimize;
-  // The text columns the caller says hold trailing spaces, read trimmed (passes/trim.js).
-  let padded = paddedOf(options);
-  const baseOrphans = options.orphans, baseTrailing = options.trailingSpaces;
-  const mergedOrphans = {}, mergedTrailing = {};
   // The engine's pass, after the Substrait is read: a function the plan defines that the dialect
   // writes as its own (DuckDB's FORMAT) its arguments alone, and what only its definition read
   // pruned. (In place: the plan is the one just read.)
@@ -281,6 +192,7 @@ export function createCompiler(input, options = {}) {
   };
   // Compare the same post-pass plans for SQL and export. Ties keep the split form.
   function choose(dax, make) {
+    const { base } = state;
     const split = base.query(dax, make);
     if (!base.splitOne || dialect.splitOneGroup !== 'smaller') return split;
     const size = ps => ps.reduce((n, p) => n + p.size, 0);
@@ -291,6 +203,7 @@ export function createCompiler(input, options = {}) {
     } finally { base.noSplit = false; }
   }
   const planned = (opts, render, mode = {}) => statements => statements.map(s => {
+    const { base, calcColumn, calcTable, security } = state;
     const o = { ...opts, calcColumn, calcTable, security, duckdbSemantics: dialect.duckdbSemantics, variantType: !!dialect.variantType, daxDates: true, financialFns: dialect.financialFns ?? false, daxFns: dialect.daxFns };
     const lower = () => new Lowerer(model, o).query(s);
     const p = lower(), pass = opts.sqlText ? sqlUnnestPipe : unnestPipe;
@@ -304,7 +217,7 @@ export function createCompiler(input, options = {}) {
     const passed = pass(p.plan);
     const size = render || base.splitOne || base.noSplit ? planSize(passed) : 0;
     if (!render) return { ...p, plan: passed, size };
-    const trimmed = trimScans(passed, padded);
+    const trimmed = trimScans(passed, state.padded);
     let probed = null;
     if (opts.probes) {
       const probeOpts = { ...o, aliasStart: 0, castOutput: false };
@@ -326,19 +239,19 @@ export function createCompiler(input, options = {}) {
   // `extra`: options of this compilation only (aliasStart, probes, maxKeys, limit).
   function compileAll(dax, key = dax, extra = null) {
     query(dax);
-    if (rolesError) throw semantic(rolesError);
+    if (state.rolesError) throw semantic(state.rolesError);
     const opts = extra ? { ...options, ...extra } : options;
     // Parameters are read from the caller's live object and inlined into the SQL.
     const useCache = !extra?.probes && opts.params == null;
     if (useCache && extra) key = `${key}\u0000${JSON.stringify(extra, (_, v) => (typeof v === 'bigint' ? `${v}n` : v))}`;
     if (useCache) {
-      const hit = cache.get(key);
+      const hit = state.cache.get(key);
       if (hit) return hit;
     }
     const out = choose(dax, planned(opts, true));
     if (useCache) {
-      if (cache.size >= 500) cache.clear();
-      cache.set(key, out);
+      if (state.cache.size >= 500) state.cache.clear();
+      state.cache.set(key, out);
     }
     return out;
   }
@@ -394,7 +307,7 @@ export function createCompiler(input, options = {}) {
   // One plan per EVALUATE. Only the diagnostic modes use a different pipeline.
   function plans(text, mode) {
     query(text);
-    if (rolesError) throw semantic(rolesError);
+    if (state.rolesError) throw semantic(state.rolesError);
     if (!isSqlQuery(text)) return choose(text, planned(options, false, mode));
     const t = sqlTranslator.translate(text);
     const [p] = choose(t.query, planned({ ...options, sqlText }, false, mode));
@@ -412,106 +325,9 @@ export function createCompiler(input, options = {}) {
     }
     return measureTypes.get(m);
   };
-  // The incremental facts check (#40): given the last answers (`previous`), what happened to each
-  // table since (`changes`: 'same', 'appended' (rows only added: rowsAdded(table) names them),
-  // 'kept' (rewritten with every row it had), else 'other'), the answers that still hold
-  // (`settled`) and one statement for the rest. A table not in changes is 'other'.
-  //   orphans, true (keys missing):  hold when the many side kept its rows (same, appended, kept)
-  //                                  and the one side is the same; else checked again
-  //   orphans, false (none missing): hold when the one side kept its rows and the many side is the
-  //                                  same; the many side appended: its added rows checked against
-  //                                  the whole one side; else checked again
-  //   trailing spaces (and text past 32,764 characters), true: hold when the table kept its rows;
-  //                                  false: hold when the table is the same; appended: its added
-  //                                  rows checked; else checked again
-  // A table read whole by one fact and by its added rows in another is read whole for both (one
-  // statement reads a table one way). A fact with no previous answer is checked.
-  function incremental(opts) {
-    const lc = v => String(v).toLowerCase();
-    // A compiler of this model and these options, some of them changed.
-    const createCompilerFrom = extra => createCompiler(model, { ...options, ...extra });
-    const change = t => opts.changes?.[Object.keys(opts.changes ?? {}).find(k => lc(k) === lc(t))] ?? 'other';
-    const keptRows = c => c === 'same' || c === 'appended' || c === 'kept';
-    const full = createCompilerFrom({}).factsCheck({ ...(opts.tables ? { tables: opts.tables } : {}), ...(opts.only ? { only: opts.only } : {}) });
-    const prev = { orphans: opts.previous?.orphans ?? {}, trailingSpaces: opts.previous?.trailingSpaces ?? {} };
-    const settled = { orphans: {}, trailingSpaces: {} };
-    const check = [], addedOf = new Map();   // key -> table read by its added rows
-    const rels = new Map();
-    for (const [key, ts] of Object.entries(full.tables.orphans)) {
-      const [manyName, oneName] = [key.split('|')[1], ts.find(t => lc(t) !== lc(key.split('|')[1])) ?? ts[0]];
-      const p = prev.orphans[key], cm = change(manyName), co = change(oneName);
-      if (p === true && keptRows(cm) && co === 'same') settled.orphans[key] = true;
-      else if (p === false && keptRows(co) && cm === 'same') settled.orphans[key] = false;
-      else if (p === false && keptRows(co) && cm === 'appended' && opts.rowsAdded) { check.push(key); addedOf.set(key, manyName); }
-      else check.push(key);
-      rels.set(key, { manyName, oneName });
-    }
-    for (const [key, [table]] of Object.entries(full.tables.trailingSpaces)) {
-      const p = prev.trailingSpaces[key], c = change(table);
-      if (p === true && keptRows(c)) settled.trailingSpaces[key] = true;
-      else if (p === false && c === 'same') settled.trailingSpaces[key] = false;
-      else if (p === false && c === 'appended' && opts.rowsAdded) { check.push(key); addedOf.set(key, table); }
-      else check.push(key);
-    }
-    // A table read by its added rows only when no fact to check reads it whole.
-    const readsWhole = new Set();
-    for (const key of check) {
-      const tables = full.tables.orphans[key] ?? full.tables.trailingSpaces[key];
-      for (const t of tables) if (lc(addedOf.get(key) ?? '') !== lc(t)) readsWhole.add(lc(t));
-    }
-    const added = new Set([...addedOf.values()].map(lc).filter(t => !readsWhole.has(t)));
-    const tableSource = options.tableSource;
-    const sub = check.length
-      ? createCompilerFrom({ tableSource: (t, fallback) => (added.has(lc(t.name)) ? opts.rowsAdded(t) : tableSource?.(t, fallback)) })
-        .factsCheck({ ...(opts.tables ? { tables: opts.tables } : {}), only: check })
-      : null;
-    const tables = { orphans: {}, trailingSpaces: {} };
-    for (const k of check) for (const kind of ['orphans', 'trailingSpaces']) if (full.tables[kind][k]) tables[kind][k] = full.tables[kind][k];
-    return {
-      settled,
-      sql: sub?.sql ?? null,
-      tables,
-      // Which checked facts read a table by its added rows: { [key]: table }.
-      added: Object.fromEntries(check.filter(k => addedOf.has(k) && added.has(lc(addedOf.get(k)))).map(k => [k, addedOf.get(k)])),
-      read(row) {
-        const got = sub ? sub.read(row) : { orphans: {}, trailingSpaces: {} };
-        const out = { orphans: { ...settled.orphans }, trailingSpaces: { ...settled.trailingSpaces } };
-        // (A fact checked on the added rows only had none before: none there is none, some is some.)
-        for (const [k, v] of Object.entries(got.orphans)) out.orphans[k] = v;
-        for (const [k, v] of Object.entries(got.trailingSpaces)) out.trailingSpaces[k] = v;
-        if (got.orphanSample) out.orphanSample = got.orphanSample;
-        return out;
-      },
-    };
-  }
-  // The trailing spaces test of each stored text column: { items, columns } (trailingSpacesCheck).
-  const trailingParts = (keep = () => true, want = () => true) => {
-    const columns = [], items = [];
-    for (const t of model.tables.values()) {
-      if (t.calc || t.calcGroup || !keep(t)) continue;
-      for (const c of t.columns) {
-        if (c.expr || (c.type !== 'string' && c.type !== 'datetime') || !want(`${t.name}|${c.name}`)) continue;
-        const scan = P.scan(t), col = scan.cols.find(x => x.lineage === c);
-        if (!col) continue;
-        if (c.type === 'datetime') {
-          // A date before Power BI's first day (FIRST_DAY, trim.js): Direct Lake does not load the column.
-          const old = P.cmp('lt', P.ref(col), { k: 'lit', v: FIRST_DAY, t: 'datetime', nn: true });
-          items.push({ name: `s${items.length}`, expr: P.exists(P.select(scan, old)), by: null, cast: null });
-          columns.push({ key: `${t.name}|${c.name}`, table: t.name, column: c.name });
-          continue;
-        }
-        // A value past the longest text Power BI keeps (LOAD_TEXT, trim.js).
-        const long = P.cmp('gt', { k: 'pop', op: 'call', name: 'length', a: [P.ref(col)], t: 'int', nn: false }, { k: 'lit', v: LOAD_TEXT, t: 'int', nn: true });
-        // (Trailing spaces are kept, as Direct Lake keeps them: only a value past LOAD_TEXT counts.)
-        items.push({ name: `s${items.length}`, expr: P.exists(P.select(scan, long)), by: null, cast: null });
-        columns.push({ key: `${t.name}|${c.name}`, table: t.name, column: c.name });
-      }
-    }
-    return { items, columns };
-  };
   // A statement's plan -> { sql, columns } through the same Substrait readback as compile.
   const sqlOf = p => {
-    const plan = finalize(trimScans(p.plan, padded), p.columns, options.castOutput);
+    const plan = finalize(trimScans(p.plan, state.padded), p.columns, options.castOutput);
     return { sql: new PlanSql(model, dialect, p.sqlText ? { ...options, sqlText } : options).query({ ...p, plan }), columns: p.columns };
   };
   const onePlan = (text, o) => {
@@ -548,7 +364,7 @@ export function createCompiler(input, options = {}) {
       o = checkOptions('substrait', o, SUBSTRAIT);
       const p = onePlan(text, o);
       if (o.optimize === false) throw new DaxError('substrait: the plan as lowered (DAX functions in it) has no Substrait', { code: 'ERROR' });
-      const result = toSubstrait(trimScans(p.plan, padded), o);
+      const result = toSubstrait(trimScans(p.plan, state.padded), o);
       if (result.dax.length && !o.duckdbExtensions) throw new DaxError(`substrait: this plan requires DuckDB extensions: ${result.dax.join(', ')}`, { code: 'ERROR' });
       return { ...result, columns: p.columns };
     },
@@ -567,143 +383,33 @@ export function createCompiler(input, options = {}) {
       return compileAll(dax, dax, extra);
     },
     // Merge newly discovered data facts (orphans, trailingSpaces) into this compiler without
-    // rebuilding Model or measureTypes, clearing only the compiled SQL cache.
+    // rebuilding Model or measureTypes. Publish the new state only after its role filters compile.
     setFacts(facts) {
       if (facts == null || typeof facts !== 'object' || Array.isArray(facts)) {
         throw inputError('setFacts: facts is { orphans: { key: true or false }, trailingSpaces: { key: true or false } }');
       }
       checkOptions('setFacts', { facts }, { facts: COMPILER.facts });
+      const next = { ...options }, values = { ...merged };
       if (facts.orphans) {
-        Object.assign(mergedOrphans, facts.orphans);
-        options.orphans = r => (Object.hasOwn(mergedOrphans, r.key) ? mergedOrphans[r.key] : baseOrphans?.(r));
+        const o = values.orphans = { ...merged.orphans, ...facts.orphans };
+        next.orphans = r => Object.hasOwn(o, r.key) ? o[r.key] : defaults.orphans?.(r);
       }
       if (facts.trailingSpaces) {
-        Object.assign(mergedTrailing, facts.trailingSpaces);
-        options.trailingSpaces = c => (Object.hasOwn(mergedTrailing, c.key) ? mergedTrailing[c.key] === true : baseTrailing?.(c) === true);
-        padded = paddedOf(options);
-        base.options.trailingSpaces = options.trailingSpaces;
-        base.padded = null;
-        calc.clear();
-        tables.clear();
-        security = compileSecurity();
+        const t = values.trailingSpaces = { ...merged.trailingSpaces, ...facts.trailingSpaces };
+        next.trailingSpaces = c => Object.hasOwn(t, c.key) ? t[c.key] === true : defaults.trailingSpaces?.(c) === true;
       }
-      cache.clear();
+      state = compilerState(model, dialect, next);
+      options = next;
+      merged = values;
     },
     // Swap the tableSource resolver in place without rebuilding Model, clearing only the SQL cache.
     setTableSource(fn) {
       if (fn != null && typeof fn !== 'function') throw inputError('setTableSource: tableSource is a function');
       if (fn == null) delete options.tableSource;
       else options.tableSource = fn;
-      cache.clear();
+      state.cache.clear();
     },
-    // The orphans option's answers, as one statement to run on the data: { sql, rels }. sql is a
-    // SELECT of one row, a boolean column for each entry of rels (true: that relationship's many
-    // side holds a key its one side lacks, a NULL or empty one too); rels are what orphans
-    // receives ({ key, name, many, one }), so a caller keys its answers by rel.key. In this
-    // compiler's dialect and with its tableSource. It reads the tables as the blank row's own test
-    // does: without row-level security. A relationship on a calculated column is not listed.
-    // `only`: check only the listed relationship keys.
-    orphanCheck(opts) {
-      opts = checkOptions('orphanCheck', opts, ORPHAN_CHECK);
-      const o = { ...options, calcColumn, calcTable, security };
-      let want = () => true;
-      if (opts.only != null) {
-        const all = new Set(new Lowerer(model, o).orphanCheck().rels.map(r => r.key));
-        for (const k of opts.only) if (!all.has(k)) throw inputError(`orphanCheck: no relationship ${k} (only takes keys of orphanCheck().rels)`);
-        const set = new Set(opts.only);
-        want = k => set.has(k);
-      }
-      const p = new Lowerer(model, o).orphanCheck(() => true, want);
-      const plan = finalize(trimScans(unnestPipe(p.plan), padded), p.columns, false);
-      return { sql: new PlanSql(model, dialect, o).query({ ...p, plan }), rels: p.rels };
-    },
-    // The trailingSpaces option's answers, as one statement to run on the data: { sql, columns }.
-    // sql is a SELECT of one row, a boolean for each entry of columns ({ key, table, column }, what
-    // trailingSpaces receives): true where a value of that text column ends in a space. In this
-    // compiler's dialect and with its tableSource; without row-level security. Calculated
-    // tables, calculation groups and calculated columns are not listed.
-    trailingSpacesCheck() {
-      const { items, columns } = trailingParts();
-      const p = { plan: P.output(P.oneRow(), items, [], []), ordered: false, columns: items.map(i => ({ name: i.name, dax: null, type: 'bool', lineage: null })) };
-      const plan = finalize(unnestPipe(p.plan), p.columns, false);
-      return { sql: new PlanSql(model, dialect, options).query({ ...p, plan }), columns };
-    },
-    // Both checks in one statement, and what its row says as plain data (the facts option):
-    // { sql, read(row) -> facts, tables }. sql is one SELECT of one row: the orphans test of each
-    // relationship (as orphanCheck's) and the trailing spaces test of each text column (as
-    // trailingSpacesCheck's, of the values as stored), so an engine can share the tables' scans.
-    // read takes that row, an array or an object by column, its values booleans or 'true' /
-    // 'false' text, and gives { orphans: { [rel.key]: bool }, trailingSpaces: { [column.key]:
-    // true } } (a value that is neither is no answer: tested in the SQL). tables: the tables each
-    // answer reads, { orphans: { [key]: [tables] }, trailingSpaces: { [key]: [table] } }, so a host
-    // ties the facts to the snapshots it read. dax-sql runs nothing: the host runs sql.
-    // `tables`: the model tables the host vouches for (its pinned snapshots); only the facts that
-    // read nothing else are checked and read. A name the model lacks is an INPUT error. When no
-    // fact is left, sql is null: nothing to run, and read gives no answer.
-    // `only`: the fact keys to check (the keys of `tables`), the rest left out; a key the model has
-    // no fact of is an INPUT error. read() gives each checked relationship true or false, each
-    // checked text column true or false (absent: no answer), and orphanSample (when any relationship
-    // has orphans): for each such relationship, up to 5 of its missing keys as text, so that a host can test those alone when
-    // the one side changes.
-    factsCheck(opts) {
-      opts = checkOptions('factsCheck', opts, FACTS_CHECK);
-      if (opts.previous || opts.changes) return incremental(opts);
-      let keep = () => true;
-      if (opts.tables != null) {
-        for (const n of opts.tables) if (!model.hasTable(n)) throw inputError(`factsCheck: the model has no table ${n}`);
-        const named = new Set(opts.tables.map(n => model.table(n)));
-        keep = t => named.has(t);
-      }
-      const o = { ...options, calcColumn, calcTable, security };
-      const only = opts.only ? new Set(opts.only) : null;
-      if (only) {
-        const all = new Set([...new Lowerer(model, o).orphanCheck(keep).rels.map(r => r.key), ...trailingParts(keep).columns.map(c => c.key)]);
-        for (const k of only) if (!all.has(k)) throw inputError(`factsCheck: no fact ${k} (only takes the keys of factsCheck().tables)`);
-      }
-      const want = k => !only || only.has(k);
-      const op = new Lowerer(model, o).orphanCheck(keep, want, 5), tp = trailingParts(t => keep(t), want);
-      if (!op.rels.length && !tp.columns.length) {
-        return { sql: null, tables: { orphans: {}, trailingSpaces: {} }, read: () => ({ orphans: {}, trailingSpaces: {} }) };
-      }
-      // Each half through the passes alone: the orphans' keys read trimmed where trailingSpaces
-      // says (as Power BI loads them), the trailing spaces' values as stored.
-      const a = trimScans(unnestPipe(op.plan), padded), b = unnestPipe(P.output(P.oneRow(), tp.items, [], []));
-      const items = [...a.items, ...b.items];
-      const columns = items.map(i => ({ name: i.name, dax: null, type: /^sample\d/.test(i.name) ? 'string' : 'bool', lineage: null }));
-      const joined = { ...a, items, defs: [...(a.defs ?? []), ...(b.defs ?? [])] };
-      const plan = finalize(joined, columns, false);
-      const sql = new PlanSql(model, dialect, o).query({ plan, ordered: false, columns });
-      const rels = op.rels, cols = tp.columns, names = columns.map(c => c.name), tpNames = b.items.map(i => i.name);
-      const answer = v => (v === true || v === false ? v
-        : typeof v === 'string' && /^\s*(true|false)\s*$/i.test(v) ? /true/i.test(v) : undefined);
-      return {
-        sql,
-        tables: {
-          orphans: Object.fromEntries(rels.map(r => [r.key, [...new Set([r.many.table, r.one.table])]])),
-          trailingSpaces: Object.fromEntries(cols.map(c => [c.key, [c.table]])),
-        },
-        read(row) {
-          if (row === null || typeof row !== 'object') throw inputError('factsCheck().read: the row is an array or an object by column');
-          if (Array.isArray(row) && row.length !== names.length) throw inputError(`factsCheck().read: the row has ${row.length} values, the statement ${names.length}`);
-          const at = i => answer(Array.isArray(row) ? row[i] : row[names[i]]);
-          const facts = { orphans: {}, trailingSpaces: {}, orphanSample: {} };
-          const raw = i => (Array.isArray(row) ? row[i] : row[names[i]]);
-          const sampleAt = names.findIndex(n => /^sample\d/.test(n));
-          rels.forEach((r, i) => {
-            const v = at(i);
-            if (v !== undefined) facts.orphans[r.key] = v;
-            const s = sampleAt >= 0 ? raw(sampleAt + i) : null;
-            if (v === true && typeof s === 'string' && s !== '') facts.orphanSample[r.key] = s.split('\u001f');
-          });
-          // Each checked text column true or false; absent when the row gave no answer for it.
-          const at2 = j => answer(raw(names.indexOf(tpNames[j])));
-          cols.forEach((c, j) => { const v = at2(j); if (v !== undefined) facts.trailingSpaces[c.key] = v; });
-          // (orphanSample only when there is one: no orphans, no key of it.)
-          if (!Object.keys(facts.orphanSample).length) delete facts.orphanSample;
-          return facts;
-        },
-      };
-    },
+    ...factChecks(model, dialect, unnestPipe, finalize, () => ({ ...state, options }), createCompiler),
     // Any SQL in which a SELECT over the model (FROM `name`, 'model' by default) is a relation in
     // parentheses -> { sql, relations: [{ text, dax, sql }] }: each SELECT's SQL in its place, the
     // rest as written. A text that is one SELECT over the model is compiled whole.

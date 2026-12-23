@@ -21,6 +21,9 @@ on:
       compare:
         description: "Optional base SHA: compare emitted SQL at each commit since this ref"
         default: ""
+      through:
+        description: "Last SHA to compare (default: workflow revision)"
+        default: ""
 jobs:
   parity:
     if: inputs.compare != ''
@@ -36,10 +39,13 @@ jobs:
       - name: Compare every query with the preceding revision
         env:
           BASE: ${{ inputs.compare }}
+          LAST: ${{ inputs.through || github.sha }}
         run: |
           [[ "$BASE" =~ ^[0-9a-f]{7,40}$ ]]
-          git merge-base --is-ancestor "$BASE" HEAD
-          for rev in "$BASE" $(git rev-list --reverse --first-parent "$BASE..HEAD" -- src); do
+          [[ "$LAST" =~ ^[0-9a-f]{7,40}$ ]]
+          git merge-base --is-ancestor "$BASE" "$LAST"
+          git merge-base --is-ancestor "$LAST" HEAD
+          for rev in "$BASE" $(git rev-list --reverse --first-parent "$BASE..$LAST" -- src); do
             echo "Compiling $rev"
             mkdir "$rev"
             git archive "$rev" src package.json | tar -x -C "$rev"

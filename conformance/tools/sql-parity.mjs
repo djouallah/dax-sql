@@ -10,12 +10,15 @@ const { createCompiler, DaxError } = await import(pathToFileURL(resolve(process.
 const compilers = new Map();
 for (const q of loadQueries({})) {
   const key = JSON.stringify([q.model, q.roles]);
-  if (!compilers.has(key)) {
-    const model = tmslToModel(JSON.parse(readFileSync(resolve(modelDir(q.model), 'model.bim'), 'utf8')));
-    compilers.set(key, createCompiler(model, q.roles ? { roles: q.roles } : {}));
-  }
   let result;
   try {
+    if (!compilers.has(key)) {
+      const model = tmslToModel(JSON.parse(readFileSync(resolve(modelDir(q.model), 'model.bim'), 'utf8')));
+      compilers.set(key, createCompiler(model, {
+        columnNames: 'dax', user: 'oracle@dax-sql.invalid', userObjectId: '00000000-0000-0000-0000-000000000000',
+        ...(q.roles ? { roles: q.roles } : {}),
+      }));
+    }
     const sql = compilers.get(key).compileAll(q.dax).map(s => s.sql);
     result = createHash('sha256').update(JSON.stringify(sql)).digest('hex');
   } catch (e) {

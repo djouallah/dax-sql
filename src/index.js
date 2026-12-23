@@ -149,14 +149,14 @@ export function createCompiler(input, options = {}) {
   if (!dialect) throw inputError(`createCompiler: no dialect ${options.dialect} (one of ${Object.keys(DIALECTS).join(', ')}, or a Dialect)`);
   const defaults = options;
   let merged = {};
-  let state = compilerState(model, dialect, options);
+  let state = compilerState(model, options);
   const sharePass = options.tableRows ? r => share(r, { tableRows: options.tableRows, model }) : share;
   const rollups = rollupSteps(model, options.tableRows);
   const unnestPipe = makeUnnested(sharePass, rollups);
   // A SQL query of a model with no DAX in it (sqlOnly: an Apache Ossie document of SQL alone)
   // compares text as the engine does: by its collation, binary on DuckDB unless default_collation
   // says otherwise. Any DAX, in the model or the query, and text is Power BI's throughout.
-  const sqlText = model.sqlOnly && dialect.engineText;
+  const sqlText = model.sqlOnly;
   const sqlStandard = root => standard(root, { sqlText: true });
   const sqlUnnestPipe = sqlText ? makeUnnested(sharePass, rollups, sqlStandard) : unnestPipe;
   const sqlOptimize = sqlText ? pipe(PASSES.map(p => [p.name, p === standard ? sqlStandard : p])) : optimize;
@@ -204,7 +204,7 @@ export function createCompiler(input, options = {}) {
   }
   const planned = (opts, render, mode = {}) => statements => statements.map(s => {
     const { base, calcColumn, calcTable, security } = state;
-    const o = { ...opts, calcColumn, calcTable, security, duckdbSemantics: dialect.duckdbSemantics, variantType: !!dialect.variantType, daxDates: true, financialFns: dialect.financialFns ?? false, daxFns: dialect.daxFns };
+    const o = { ...opts, calcColumn, calcTable, security, daxDates: true };
     const lower = () => new Lowerer(model, o).query(s);
     const p = lower(), pass = opts.sqlText ? sqlUnnestPipe : unnestPipe;
     // Diagnostic pipelines need the untouched input. Score a separate lowering only
@@ -398,7 +398,7 @@ export function createCompiler(input, options = {}) {
         const t = values.trailingSpaces = { ...merged.trailingSpaces, ...facts.trailingSpaces };
         next.trailingSpaces = c => Object.hasOwn(t, c.key) ? t[c.key] === true : defaults.trailingSpaces?.(c) === true;
       }
-      state = compilerState(model, dialect, next);
+      state = compilerState(model, next);
       options = next;
       merged = values;
     },

@@ -123,10 +123,26 @@ test('every plan comes back from Substrait as it went: unnested, optimized', () 
   for (const q of QUERIES) for (const mode of Object.keys(MODES)) assert.equal(roundTrip(c, q, mode), null, `${q} (${mode})`);
 });
 
-test('portable exports do not silently require DuckDB functions', () => {
+test('portable exports do not silently require DAX extensions', () => {
   const q = 'EVALUATE ROW("s", SIN(1))';
   assert.throws(() => c.substrait(q), e => e.code === 'ERROR' && /dax_sin/.test(e.message));
   assert.deepEqual(c.substrait(q, { duckdbExtensions: true }).dax, ['dax_sin']);
+});
+
+test('the plan is independent of which dialect will print it', () => {
+  const model = { tables: [{ name: 'T', columns: [{ name: 'K', type: 'int' }] }] };
+  const compilers = ['duckdb', 'tsql', 'polars', 'sparksql'].map(dialect => createCompiler(model, { dialect }));
+  for (const expr of ['ROW("v", TOJSON(VALUES(T[K])))', 'ROW("v", TOCSV(VALUES(T[K])))',
+    'ADDCOLUMNS(VALUES(T[K]), "v", FIXED(1.5, T[K]))', 'ROW("v", SIN(1), "x", IF(TRUE(), 1, "x"))']) {
+    const q = `EVALUATE ${expr}`;
+    const plan = compiler => JSON.stringify(compiler.substrait(q, { duckdbExtensions: true }).plan);
+    const expected = plan(compilers[0]);
+    for (const compiler of compilers.slice(1)) {
+      assert.ok(plan(compiler) === expected, `${compiler.dialect.name}: ${expr}`);
+      const fn = expr.match(/TOJSON|TOCSV/)?.[0];
+      if (fn) assert.throws(() => compiler.compile(q), e => e.code === 'ERROR' && e.message.includes(fn));
+    }
+  }
 });
 
 // A plan broken one way, and what the check says of it.

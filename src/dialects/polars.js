@@ -15,8 +15,8 @@
 import { ArrowDialect } from './arrow.js';
 import { generalNumber } from './arrow-format.js';
 import { formatNumber } from './polars-format.js';
-import { POLARS_MATH, polarsMath } from './polars-math.js';
-import { POLARS_STATISTICAL, LIFT_STATISTICAL, polarsStatisticalSQL, liftPolarsStatistical } from './polars-statistical.js';
+import { polarsMath } from './polars-math.js';
+import { LIFT_STATISTICAL, polarsStatisticalSQL, liftPolarsStatistical } from './polars-statistical.js';
 import { textKey, textMinMax } from './text-key.js';
 import { financialSQL, INLINE_FINANCIAL, DATED_FINANCIAL, POLARS_DATES } from './duckdb-financial.js';
 
@@ -42,14 +42,11 @@ const months = (x, k) => shifted(x, k, 'months');
 export class PolarsDialect extends ArrowDialect {
   name = 'polars';
   nativeFns = new Set(['unicode', 'exact', 'format_number', 'dax_format_number']);
-  // DAX's functions the plan writes from its common operators (functions/statistical.js).
-  daxFns = new Set(['GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX', 'FORMAT LOCALE', 'FORMAT 37 DECIMALS', 'NETWORKDAYS', 'RAND', 'RANDBETWEEN', 'GCD', 'LCM', 'HASH', ...POLARS_MATH, ...POLARS_STATISTICAL]);
   // The financial functions of closed forms (duckdb-financial.js, inlined: no LATERAL), their dates
   // in Polars' arithmetic, their lists in its array_* lambdas. Those of a loop are not: a WITH
   // RECURSIVE reads no outer row in a subquery (pola-rs/polars#31415; RATE, YIELD, ODDFYIELD,
   // AMORDEGRC, XIRR), and XIRR needs array_reduce and array_position too (pola-rs/polars#31416).
   // (XNPV's cash flows as `amount|date` text, not JSON: Polars SQL parses none.)
-  financialFns = FINANCIAL;
   liftCalls = new Set(['dax_xirr', ...LIFT_STATISTICAL]);
   liftCall(name, args, src, rid, alias, addCte) {
     if (name !== 'dax_xirr') return liftPolarsStatistical(name, args, src, rid, alias, addCte);

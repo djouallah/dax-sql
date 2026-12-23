@@ -260,8 +260,8 @@ out), COMBINEVALUES, SUBSTITUTE's instance number, text read as a date (en-US fo
 TODAY, NOW, UTCTODAY and UTCNOW are Substrait's execution context (its current date, its
 current timestamp read in the session's zone or in UTC, once for the plan), each named for the
 engine's own. RAND, RANDBETWEEN, GCD, LCM and UNICHAR have no function or expression in Substrait:
-each is a `dax_*` call (`extension:dax-sql:duckdb_scalar`, below) on the engines whose dialect
-writes it (`Dialect.daxFns`; DuckDB, every one), an `ERROR` on the others and in a portable
+each is a `dax_*` call (`extension:dax-sql:dax_scalar`, below) in the shared plan.
+A dialect that cannot write it reports an `ERROR`, as does a portable
 `substrait()`. UNICHAR of a constant is its character, a constant too.
 A value a definition reads more than once is bound: a column of a projection the standard pass
 puts below the relation whose scalars read it. A double is never cast to text (engines each write
@@ -348,11 +348,13 @@ FORMAT). Hints carry what the reader needs and no consumer does: each relation's
 (`alias`). CI checks that every plan parses as a `Plan` message of Substrait main's protos with
 each function one its extension file declares (`substrait_check.py`).
 
-DuckDB SQL can also execute typed scalar calls under `extension:dax-sql:duckdb_scalar`
+The engines share typed scalar calls under `extension:dax-sql:dax_scalar`
 for semantics without a portable lowering. Portable `substrait()` export rejects a plan
 that needs these calls. Consumers that implement them can explicitly request
 `substrait(query, { duckdbExtensions: true })`; the returned `dax` list names every required
-extension. Other SQL dialects do not depend on these DuckDB implementations.
+extension. The option keeps its original name and the reader accepts the old
+`extension:dax-sql:duckdb_scalar` URN. Row-dependent FIXED has the same 37-place
+plan everywhere; only the Fabric SQL printer limits its CASE to 22 places.
 
 ### The intermediate form
 
@@ -385,7 +387,12 @@ WHERE.
 **An aggregate** is a value over its table's block, correlated to the rows it reads.
 `passes/unnest.js` makes it a grouping joined to them.
 
-**Fusion.** In a SUMMARIZECOLUMNS level, or a ROW, an aggregate over a scan joins a fused
+**Fusion.** The below-join and below-mapping rewrites live in `passes/preaggregate.js`.
+They run while lowering still distinguishes mappings from ordinary joins. Scan sharing
+and grouping selection still need the open blocks and row scopes of the lowerer.
+The later relational rollup rewrites are individually traced and checked in pipeline order.
+
+In a SUMMARIZECOLUMNS level, or a ROW, an aggregate over a scan joins a fused
 group when the scan reads no row except the group's keys. Each fused group is one CTE:
 
 ```sql
@@ -475,7 +482,7 @@ does (`foldText`): `DISTINCT(UNION(ROW("c", "RED"), ROW("c", "red")))` is one ro
 `SEARCH` and
 `CONTAINSSTRING` are without regard to case, as they are defined.
 
-A SQL query of a model with no DAX in it is the exception, on DuckDB (`Dialect.engineText`): there
+A SQL query of a model with no DAX in it is the exception: there
 is no Power BI answer to match, so its text is compared, grouped and sorted by the engine, with
 plain operators (`sqlText`, index.js), and `LIKE` is by case. Such a model is an Apache Ossie
 document whose metrics and fields are all SQL (`sqlOnly`; `holdsDax`, formats/tmsl.js). Any DAX in

@@ -7,8 +7,8 @@ import { unsupported, semantic } from '../errors.js';
 import { formatNumber, formatDate } from './tsql-format.js';
 import { financialSQL } from './tsql-financial.js';
 import { mathSQL, NAN, over } from './tsql-math.js';
-import { statisticalSQL, liftStatistical, STATISTICAL } from './tsql-statistical.js';
-import { finiteResults } from './tsql-double.js';
+import { statisticalSQL, liftStatistical } from './tsql-statistical.js';
+import { prepareTsql } from './tsql-double.js';
 
 const safePow = (base, exp) => {
   const b = `CAST(${base} AS FLOAT)`, lg = `(${exp}) * LOG(CASE WHEN (${b}) > 0.0 THEN ${b} ELSE 1.0 END)`;
@@ -53,7 +53,7 @@ const fl = x => `CAST(${x} AS FLOAT)`;
 const g15 = v => `CAST(FORMAT(CAST(${v} AS FLOAT), 'G15') AS FLOAT)`;
 
 export class TSqlDialect extends Dialect {
-  prepareSql = finiteResults;
+  prepareSql = prepareTsql;
   name = 'tsql';
   variantType = true;
   boolValues = false;
@@ -76,14 +76,6 @@ export class TSqlDialect extends Dialect {
     if (res.local) this._localStat.set(res.cte, res.local);
     return res;
   }
-  // The financial functions (tsql-financial.js).
-  financialFns = true;
-  // DAX's functions past the common plan it writes (Compiler.writes): its dax_* functions
-  // (tsql-math.js) and the plans checked on it.
-  daxFns = new Set(['SIN', 'COS', 'TAN', 'ASIN', 'ACOS', 'ATAN', 'COT', 'ACOT', 'SINH', 'COSH', 'TANH', 'ASINH', 'ACOSH', 'ATANH',
-    'COTH', 'ACOTH', 'DEGREES', 'RADIANS', 'SQRTPI', 'BITAND', 'BITOR', 'BITXOR', 'BITLSHIFT', 'BITRSHIFT', 'COMBIN', 'COMBINA',
-    'PERMUT', 'TIMEVALUE', 'NETWORKDAYS', 'YEARFRAC', 'GCD', 'LCM', 'RAND', 'RANDBETWEEN', 'UNICHAR', 'HASH',
-    'GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX', 'FORMAT LOCALE', 'FORMAT 37 DECIMALS', ...STATISTICAL]);
   subqueryInCase = false;
   subqueryInAggregate = false;
   padSpace = s => `(${s} + '.')`;

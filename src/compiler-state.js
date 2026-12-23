@@ -6,8 +6,8 @@ import { DaxError, semantic } from './errors.js';
 import { paddedOf } from './passes/trim.js';
 
 // Calculated objects, role predicates and cached SQL all belong to one snapshot.
-export function compilerState(model, dialect, options) {
-  const base = new Compiler(model, { ...options, duckdbSemantics: dialect.duckdbSemantics, variantType: !!dialect.variantType, daxDates: true, financialFns: dialect.financialFns ?? false, daxFns: dialect.daxFns });
+export function compilerState(model, options) {
+  const base = new Compiler(model, { ...options, daxDates: true });
 
   // A calculated column: its expression on a row of its table, in an empty filter context.
   const calc = new Map();

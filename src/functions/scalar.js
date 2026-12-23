@@ -3,7 +3,7 @@
 import * as ir from '../ir.js';
 import { semantic, unsupported } from '../errors.js';
 import { dateLit } from '../ir.js';
-import { numberFormat, dateFormat, formatKind, isNamedDate, fracDigits, culture, culturePattern } from '../format.js';
+import { numberFormat, dateFormat, formatKind, isNamedDate, culture, culturePattern } from '../format.js';
 
 const s = (c, a, env) => c.scalar(a, env);
 const opt = (c, a, env, dflt) => (a && a.k !== 'empty' ? c.scalar(a, env) : dflt);
@@ -251,10 +251,10 @@ function format(c, args, env) {
   const p = s(c, args[1], env);
   const l = args[2] && args[2].k !== 'empty' ? s(c, args[2], env) : null;
   const byCulture = (l, fmt) => {
-    if (!l) return formatValue(x, fmt, null, c.options.duckdbSemantics, c.writes('FORMAT LOCALE'), c.writes('FORMAT 37 DECIMALS'));
+    if (!l) return formatValue(x, fmt, null);
     if (l.k === 'case') return ir.kase(l.w.map(([cond, v]) => [cond, byCulture(v, fmt)]), byCulture(l.e, fmt), 'string');
     if (l.k !== 'lit' || typeof l.v !== 'string') throw unsupported('FORMAT with a nonconstant locale');
-    return formatValue(x, fmt, culture(l.v), c.options.duckdbSemantics, c.writes('FORMAT LOCALE'), c.writes('FORMAT 37 DECIMALS'));
+    return formatValue(x, fmt, culture(l.v));
   };
   // A pattern built by row of constants and REPT of a constant ("0." & REPT("0", n)): each one it
   // can be, up to REPEATS repeats, the one the row's equals (one past them DAX's error here).
@@ -282,10 +282,10 @@ function format(c, args, env) {
 // In a culture other than en-US (cul): its named formats, its separators, its names; written
 // as en-US is where they are en-US's, else by the dialect's dax_format_* (DuckDB, T-SQL:
 // cultures).
-function formatValue(x, fmt, cul, duck, cultures = duck, decimals37 = duck) {
+function formatValue(x, fmt, cul) {
   if (x.t === 'blank') return ir.lit('', 'string');
   // Values of several kinds (IF(c, 1.5, "x")): each branch formatted as its kind.
-  if (x.k === 'case' && x.t === 'variant') return ir.kase(x.w.map(([c, v]) => [c, formatValue(v, fmt, cul, duck, cultures, decimals37)]), formatValue(x.e, fmt, cul, duck, cultures, decimals37), 'string');
+  if (x.k === 'case' && x.t === 'variant') return ir.kase(x.w.map(([c, v]) => [c, formatValue(v, fmt, cul)]), formatValue(x.e, fmt, cul), 'string');
   if (x.t === 'string' || x.t === 'variant') return ir.fn('coalesce', [x, ir.lit('', 'string')], 'string', { nn: true });
   // "@" alone, the text placeholder: a number's text (Power BI: FORMAT(12, "@") is "12").
   if (fmt === '@' && ir.isNum(x.t)) return ir.fn('coalesce', [ir.fn('cast', [x, ir.lit('string')], 'string', { strict: true }), ir.lit('', 'string')], 'string', { nn: true });
@@ -297,12 +297,10 @@ function formatValue(x, fmt, cul, duck, cultures = duck, decimals37 = duck) {
   const isDate = x.t === 'datetime' || x.t === 'date', fn = isDate ? 'format_date' : 'format_number';
   if (cul) fmt = culturePattern(fmt, cul);
   const spec = isDate ? dateFormat(fmt) : numberFormat(fmt);
-  if (!isDate && !duck && !decimals37 && fracDigits(spec) > 22) throw unsupported('FORMAT with more than 22 decimal places');
   if (cul && isDate && !cul.dates && spec.some(t => ['c', 'ddddd', 'dddddd'].includes(t.t))) throw unsupported(`FORMAT of a General Date in ${cul.name}`);
   // Written as en-US: the same separators and names, no General Date (or General Number) of its own.
   const asUs = !cul || (cul.decimal === '.' && cul.group === ',' && cul.names !== 'intl'
     && (isDate ? !spec.some(t => t.t === 'c' || t.t === 'ddddd' || t.t === 'dddddd') : true));
-  if (!asUs && !cultures) throw unsupported(`FORMAT locale ${cul.name}`);
   return ir.fn(asUs ? fn : `dax_${fn}`, [x, ir.lit(JSON.stringify(spec), 'string'), ...(asUs ? [] : [ir.lit(cul.name)])], 'string', { nn: true });
 }
 
@@ -318,9 +316,7 @@ function fixed(c, args, env) {
     if (v.k !== 'lit') throw unsupported(`FIXED with ${what} that is not a constant`);
     return v.v;
   };
-  // (Decimals from the row: a CASE of each count, to 22 unless DuckDB's, 37: more made Fabric's
-  // expression too large, limits-fixed-by-row.)
-  const plainDigits = !!k(args[2], false, 'no_commas'), most = c.writes('FORMAT 37 DECIMALS') ? 37 : 22, mostByRow = c.options.duckdbSemantics ? 37 : 22;
+  const plainDigits = !!k(args[2], false, 'no_commas'), most = 37;
   if (x.t === 'blank') x = ir.lit(0);
   else if (!x.nn) x = ir.fn('coalesce', [x, ir.lit(0)], x.t, { nn: true });
   const places = n => {
@@ -338,8 +334,8 @@ function fixed(c, args, env) {
   const left = ir.fn('format_number', [ir.fn('round', [x, n], 'double', { strict: true }),
     ir.lit(JSON.stringify(numberFormat(plainDigits ? '0' : '#,##0')), 'string')], 'string', { nn: true });
   const w = [[ir.op('le', n, ir.lit(0)), left]];
-  for (let i = 1; i <= mostByRow; i++) w.push([ir.op('eq', n, ir.lit(i)), places(i)]);
-  return ir.kase(w, ir.fn('error', [ir.lit(`FIXED with more than ${mostByRow} decimal places does not work yet`, 'string')], 'string'), 'string');
+  for (let i = 1; i <= most; i++) w.push([ir.op('eq', n, ir.lit(i)), places(i)]);
+  return ir.kase(w, ir.fn('error', [ir.lit(`FIXED with more than ${most} decimal places does not work yet`, 'string')], 'string'), 'string');
 }
 
 // PATH(T[key], T[parent]): the keys from the hierarchy's root down to the row's, joined by
@@ -375,12 +371,6 @@ function pathType(c, a, env) {
 }
 
 function blankFn() { return ir.BLANK; }
-// A function Substrait (every SQL is written from its plan) has nothing for, of its standard
-// functions and expressions: refused, by name.
-const noSubstrait = (name, what) => () => { throw unsupported(`${name} (Substrait has no function or expression of ${what})`); };
-// A function Substrait has nothing for that DuckDB has (GCD, RAND, the character of a code): on
-// DuckDB, its own function, of the namespaced DuckDB scalars (dax_*); elsewhere refused, by name.
-const duckOr = (name, what, build) => (c, args, env) => (c.writes(name) ? build(c, args, env) : noSubstrait(name, what)());
 const rangeError = name => `An argument of function '${name}' has the wrong data type or the result is too large or too small`;
 // UNICHAR of a number rounded to a whole one (UNICHAR(65.9) is "B"); a code outside 1 to 0x10FFFF
 // is DAX's error, and so is a number below 1 before it is rounded (Power BI: UNICHAR(0.6) raises).
@@ -391,7 +381,6 @@ function unicharOf(c, args, env) {
     if (raw.v >= 1 && x.v <= 0x10ffff) return ir.lit(String.fromCodePoint(x.v), 'string');
     return ir.fn('error', [ir.lit(rangeError('UNICHAR'), 'string')], 'string');
   }
-  if (!c.writes('UNICHAR')) return noSubstrait('UNICHAR', 'the character of a code')();
   const bad = ir.op('or', ir.op('lt', raw, ir.lit(1)), ir.op('gt', x, ir.lit(0x10ffff)));
   return guard('UNICHAR', bad, ir.fn('dax_unichar', [x], 'string', { strict: true }));
 }
@@ -478,7 +467,6 @@ function isType(test) { return (c, args, env) => ir.lit(test(s(c, args[0], env).
 // (HASH(1) is not HASH("1") nor HASH(TRUE())). Written by the dialect (dax_hash).
 function hash(c, args, env) {
   if (!args.length) throw semantic('HASH needs a value');
-  if (!c.writes('HASH')) throw unsupported('function HASH');
   return ir.fn('dax_hash', args.map(a => s(c, a, env)), 'int', { nn: true });
 }
 // USEROBJECTID(): the caller's object id (Entra ID), as the host gives it (options.userObjectId).
@@ -528,9 +516,9 @@ export const scalar = {
   INT: plain('int', 'int', { numeric: true }), TRUNC: round('trunc'), CEILING: plain('ceiling', 'double', { dates: true }), FLOOR: plain('floor', 'double', { dates: true }),
   // ISO.CEILING: to the multiple's size, whatever its sign.
   'ISO.CEILING': (c, args, env) => ir.fn('ceiling', [s(c, args[0], env), ...(args[1] && args[1].k !== 'empty' ? [ir.fn('abs', [s(c, args[1], env)], 'double', { strict: true })] : [])], 'double', { strict: true }), MROUND: plain('mround', 'double', { dates: true }), PI: () => ir.lit(Math.PI, 'double'),
-  RAND: duckOr('RAND', 'a random number', () => ir.fn('dax_rand', [], 'double', { nn: true })),
-  RANDBETWEEN: duckOr('RANDBETWEEN', 'a random number', randBetween),
-  GCD: duckOr('GCD', 'a greatest common divisor', gcdLcm('GCD')), LCM: duckOr('LCM', 'a least common multiple', gcdLcm('LCM')), FACT: plain('fact', 'double'), EVEN: plain('even', 'int', { dates: true }), ODD: plain('odd', 'int', { dates: true }),
+  RAND: () => ir.fn('dax_rand', [], 'double', { nn: true }),
+  RANDBETWEEN: randBetween,
+  GCD: gcdLcm('GCD'), LCM: gcdLcm('LCM'), FACT: plain('fact', 'double'), EVEN: plain('even', 'int', { dates: true }), ODD: plain('odd', 'int', { dates: true }),
   CONVERT: convert, CURRENCY: castTo('decimal'), VALUE: plain('value', 'double'), FIXED: fixed,
   // text
   CONCATENATE: concatenate, COMBINEVALUES: combineValues, LEFT: plain('left', 'string', { counts: [1] }), RIGHT: plain('right', 'string', { counts: [1] }),

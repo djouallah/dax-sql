@@ -62,9 +62,6 @@ export class Dialect {
   // `a`: the arguments' SQL; `nodes`: their plan scalars; `t`: the result's type; `scalar(v)`:
   // a plan scalar's SQL.
   standard() {}
-  // Whether a SQL query of a model with no DAX compares text as the engine does (index.js sqlText),
-  // not as Power BI: = and grouping by its collation, before and after by its order.
-  engineText = false;
 
   // a / b as a number with a fraction.
   div(a, b) { return `(CAST(${a} AS DOUBLE PRECISION) / ${b})`; }
@@ -169,10 +166,7 @@ export class Dialect {
 // base field would hide a subclass's method of the same name.)
 Object.assign(Dialect.prototype, {
   // What the compiler asks (compiler.js, functions/).
-  duckdbSemantics: false,   // DuckDB's functions, every one, and the plans only it is given
   variantType: false,       // a value of any kind stays one among values of other kinds
-  financialFns: false,      // the financial functions it writes: true for all, or their names
-  daxFns: null,             // Set: DAX's functions past the common plan it writes
 
   // Functions of the plan (plan-sql.js).
   nativeFns: null,          // Set: the plan's defined functions it has its own of

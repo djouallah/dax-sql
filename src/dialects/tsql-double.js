@@ -53,7 +53,14 @@ function fold(x, constants) {
   return { k: 'case', w: [[zero, literal(yes, 'bool')]], e: x, t: 'bool', nn: x.nn };
 }
 
-export function finiteResults(plan) {
+// The 37-place row-dependent FIXED expansion exceeds Fabric's expression limit.
+// Restrict only that dispatch, not constant formats or arbitrary long CASEs.
+function fixedByRow(x) {
+  return x.w.length > 23 && x.e?.name === 'error' && x.e.a[0]?.v === `FIXED with more than ${x.w.length - 1} decimal places does not work yet`
+    && x.w.every(([c, v], i) => c.op === (i ? 'eq' : 'le') && c.a[1].v === i && v.name === 'format_number');
+}
+
+export function prepareTsql(plan) {
   let changed = false;
   const visit = rel => {
     const r = mapKids(rel, visit);
@@ -66,7 +73,13 @@ export function finiteResults(plan) {
       if (n !== undefined && !Number.isFinite(n)) constants.set(i.col, n);
     }
     const scalar = x => {
-      if (x.k === 'case') return { ...x, w: x.w.map(([c, v]) => [scalar(c), scalar(v)]), e: x.e && scalar(x.e) };
+      if (x.k === 'case') {
+        if (fixedByRow(x)) {
+          changed = true;
+          x = { ...x, w: x.w.slice(0, 23), e: { ...x.e, a: [literal('FIXED with more than 22 decimal places does not work yet', 'string')] } };
+        }
+        return { ...x, w: x.w.map(([c, v]) => [scalar(c), scalar(v)]), e: x.e && scalar(x.e) };
+      }
       if (x.k !== 'pop') return x;
       const value = fold(x, constants);
       if (value) { changed = true; return value; }

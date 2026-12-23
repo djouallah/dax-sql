@@ -4,8 +4,8 @@
 // DATEDIFF, RANGE/SEQUENCE/TRANSFORM/AGGREGATE, and native FORMAT via PRINTF/DATE_FORMAT).
 import { Dialect } from './base.js';
 import { KEEP_UPPER } from './arrow.js';
-import { POLARS_MATH, polarsMath } from './polars-math.js';
-import { POLARS_STATISTICAL, LIFT_STATISTICAL, polarsStatisticalSQL, liftPolarsStatistical } from './polars-statistical.js';
+import { polarsMath } from './polars-math.js';
+import { LIFT_STATISTICAL, polarsStatisticalSQL, liftPolarsStatistical } from './polars-statistical.js';
 import { textKey, textMinMax } from './text-key.js';
 import { financialSQL, INLINE_FINANCIAL, DATED_SIMPLE_FINANCIAL, SPARK_DATES, LIFT_FINANCIAL } from './duckdb-financial.js';
 import { formatNumber, formatDate, sparkGeneralNumber, sparkGeneralDate } from './sparksql-format.js';
@@ -57,8 +57,6 @@ export class SparkSqlDialect extends Dialect {
   variantType = true;
   valuesList = true;
   nativeFns = new Set(['unicode', 'exact', 'format_number', 'format_date', 'dax_format_number', 'dax_format_date', 'general_number', 'parse_number', 'parse_datetime']);
-  daxFns = new Set(['GEOMEAN', 'GEOMEANX', 'RANK.EQ', 'FIRSTNONBLANKVALUE', 'LASTNONBLANKVALUE', 'LINEST', 'LINESTX', 'FORMAT LOCALE', 'FORMAT 37 DECIMALS', 'GCD', 'LCM', 'HASH', 'NETWORKDAYS', 'RAND', 'RANDBETWEEN', ...POLARS_MATH, ...POLARS_STATISTICAL]);
-  financialFns = FINANCIAL;
   liftCalls = new Set(['dax_xnpv', 'dax_xirr', ...LIFT_STATISTICAL, ...LIFT_FINANCIAL]);
 
   materialized = '';

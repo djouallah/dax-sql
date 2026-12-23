@@ -39,12 +39,8 @@ export class DuckDBDialect extends Dialect {
   // TOPN by a currency value, its overflow check): such a key is computed below the window.
   windowKeyBelow(sql) { return /\berror\(/.test(sql); }
   name = 'duckdb';
-  engineText = true;
-  duckdbSemantics = true;
   // The plan's defined functions DuckDB has its own of (FORMAT's, UNICODE: unicode()).
   nativeFns = new Set(['format_number', 'format_date', 'dax_format_number', 'dax_format_date', 'unicode', 'exact', 'parse_datetime']);
-  // The financial functions (duckdb-financial.js).
-  financialFns = true;
   // Reserve MATERIALIZED for chained, >=3-use, or multi-read large-fact CTEs (>= 250k rows);
   // leave 2-read small leaf CTEs un-fenced so DuckDB 2.0 can push filters and projections across them.
   materialized = 'MATERIALIZED ';

@@ -1,6 +1,6 @@
 {
  "reporter": "djouallah",
- "updated": "2026-12-08T05:48:32Z",
+ "updated": "2026-12-23T05:48:31Z",
  "items": [
   {
    "engine": "Polars",
@@ -362,8 +362,8 @@
    "title": "SQL: a correlated subquery cannot read the outer row through nested derived tables, a UNION ALL, or a LATERAL (\"unable to find column\")",
    "author": "djouallah",
    "opened": "2026-12-04",
-   "closed": null,
-   "state": "open"
+   "closed": "2026-12-22",
+   "state": "fixed"
   },
   {
    "engine": "Polars",
@@ -373,8 +373,8 @@
    "title": "SQL: a correlated EXISTS inside another correlated EXISTS is refused (\"not currently supported in this position\")",
    "author": "djouallah",
    "opened": "2026-12-04",
-   "closed": null,
-   "state": "open"
+   "closed": "2026-12-22",
+   "state": "fixed"
   },
   {
    "engine": "Polars",

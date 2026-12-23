@@ -90,8 +90,6 @@ export function kindOf(ty) {
   const t = { i64: 'int', i32: 'int', fp64: 'double', string: 'string', bool: 'bool', precisionTimestamp: 'datetime', date: 'date', decimal: 'decimal' }[k] ?? 'string';
   return { t, nn: v?.nullability === REQ };
 }
-// A column's name as its relation outputs it (a hint): name#id:type, ! when never blank.
-export const colName = c => `${c.name}#${c.id}:${c.t}${c.nn ? '!' : ''}`;
 const field = i => ({ selection: { directReference: { structField: i ? { field: i } : {} }, rootReference: {} } });
 const range = (from, n) => Array.from({ length: n }, (_, i) => from + i);
 const FIRST_DAY = -719162;   // 0001-01-01, in days from 1970-01-01
@@ -125,6 +123,13 @@ export function readType(x) {
 }
 
 export function toSubstrait(plan, options = {}) {
+  // Number columns within this export, not by the process-wide allocation order.
+  const columns = new Map();
+  const columnId = c => {
+    if (!columns.has(c)) columns.set(c, columns.size + 1);
+    return columns.get(c);
+  };
+  const colName = c => `${c.name}#${columnId(c)}:${c.t}${c.nn ? '!' : ''}`;
   const tableName = options.tableName ?? (t => t.source?.entity ?? t.name);
   const tableSchema = options.tableSchema ?? (t => t.columns.filter(c => !c.expr).map(c => ({ name: c.source ?? c.name, type: KIND[c.type] ?? 'string' })));
   const urns = new Map(), fns = new Map();
@@ -406,7 +411,7 @@ export function toSubstrait(plan, options = {}) {
         return { read: { common: { ...emitOf(map), hint: { alias: r.table.name } }, baseSchema: { names, struct: { types: schema.map(s => type(s.type)), nullability: REQ } }, namedTable: { names: [tableName(r.table)] } } };
       }
       case 'values': {
-        const schema = { names: r.cols.map(c => `c${c.id}`), struct: { types: r.cols.map(c => typeOf(c.t, c.nn)), nullability: REQ } };
+        const schema = { names: r.cols.map(c => `c${columnId(c)}`), struct: { types: r.cols.map(c => typeOf(c.t, c.nn)), nullability: REQ } };
         return { read: { baseSchema: schema, virtualTable: { expressions: r.rows.map(row => ({ fields: row.map(v => E(v, [])) })) } } };
       }
       case 'select': { const input = R(r.src); return { filter: { input, condition: E(r.pred, r.src.cols) } }; }

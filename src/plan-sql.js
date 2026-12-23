@@ -53,17 +53,18 @@ function stored(r, c) {
     default: return true;
   }
 }
-// Whether column c of r is known to hold a model column's values as stored (stored(), which takes
-// what it cannot trace for stored, asked the other way).
-function isStored(r, c) {
+// Only scans carry model lineage after Substrait readback. Follow unchanged keys to their scan.
+function storedColumn(r, c) {
   switch (r.k) {
-    case 'scan': return r.cols.includes(c);
-    case 'project': { const i = r.items.find(i => i.col === c); return !!i && i.expr.k === 'ref' && isStored(r.src, i.expr.col); }
-    case 'select': case 'distinct': case 'window': return r.src.cols.includes(c) && isStored(r.src, c);
-    case 'aggregate': { const k = r.keys.find(k => k.col === c); return !!k && k.expr.k === 'ref' && isStored(r.src, k.expr.col); }
-    case 'join': return r.left.cols.includes(c) ? isStored(r.left, c) : isStored(r.right, c);
-    case 'shared': { const i = r.cols.indexOf(c); return i >= 0 && isStored(r.def.rel, r.picks[i]); }
-    default: return false;
+    case 'scan': return r.cols.includes(c) ? c.lineage : null;
+    case 'project': case 'aggregate': {
+      const item = (r.k === 'project' ? r.items : r.keys).find(i => i.col === c);
+      return item?.expr.k === 'ref' ? storedColumn(r.src, item.expr.col) : null;
+    }
+    case 'select': case 'distinct': case 'window': return storedColumn(r.src, c);
+    case 'join': return storedColumn(r.left.cols.includes(c) ? r.left : r.right, c);
+    case 'shared': { const i = r.cols.indexOf(c); return i >= 0 ? storedColumn(r.def.rel, r.picks[i]) : null; }
+    default: return null;
   }
 }
 // Whether r holds each combination of its columns once, c among them.
@@ -709,8 +710,10 @@ export class PlanSql {
         if (x.op !== 'eq' && x.op !== 'key' || x.a[0].t !== 'string' || !x.a.every(v => v.k === 'ref')) return;
         const cols = x.a.map(v => v.col), rels = cols.map(side);
         if (rels[0] === rels[1]) return;
-        const kept = cols.every((c, i) => c.lineage && c.lineage === cols[0].lineage && isStored(rels[i], c));
-        if (x.op === 'eq' && kept && cols.some((c, i) => inSet(rels[i], c))) this.exactText.add(x);
+        if (x.op === 'eq' && cols.some((c, i) => inSet(rels[i], c))) {
+          const source = storedColumn(rels[0], cols[0]);
+          if (source && source === storedColumn(rels[1], cols[1])) this.exactText.add(x);
+        }
         else if (x.op === 'key' && !cols.every((c, i) => unfolded(rels[i], c))) this.foldedKeys.add(x);
       };
       visit(r.on);

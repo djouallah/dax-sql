@@ -44,6 +44,12 @@ test('a date moved by a constant number of months or days: that number alone, on
   }
 });
 
+test('sparksql: a distribution\'s log-gammas are written once each (LakeSail takes 0.3 s to plan one)', () => {
+  const q = { model: 'contoso', dax: 'EVALUATE ROW("t", T.DIST(1.96, 10, TRUE), "tinv", T.INV(0.75, 2), "chi", CHISQ.DIST(0.5, 1, TRUE), "beta", BETA.DIST(2, 8, 10, TRUE, 1, 3))' };
+  const { sql } = compilerFor('sparksql')(q).compile(q.dax);
+  assert.equal(sql.match(/676\.5203681218851/g).length, 2 + 2 + 1 + 3, sql);
+});
+
 test('every conformance query\'s plan draws: as lowered, unnested and optimized', () => {
   const of = compilerFor('duckdb'), raw = [];
   for (const q of queries) {

@@ -10,18 +10,13 @@ const fl = x => `CAST(${x} AS DOUBLE PRECISION)`;
 const NAN = "CAST('NaN' AS DOUBLE PRECISION)";
 
 const LANCZOS = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059,
-  12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
-const HALF_LOG_2PI = 0.9189385332046727;
+  12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7].map(c => (/e/.test(String(c)) ? String(c) : `${c}e0`));
 
-// Inline log Γ(x) (no nested lambdas: safe inside array_transform(range(...))).
-const lgPosInline = x => {
-  const v = `GREATEST(${x}, 0.5e0)`;
-  return `(${HALF_LOG_2PI} + (${v} - 0.5e0) * LN(${v} + 6.5e0) - (${v} + 6.5e0) + LN(${LANCZOS[0]}${LANCZOS.slice(1).map((c, i) => ` + ${c} / (${v} + ${i})`).join('')}))`;
-};
-const lgammaInline = x => {
-  const s = `LEAST(GREATEST(${x}, 1e-15), 0.499999999999999)`;
-  return `(CASE WHEN (${x}) >= 0.5e0 THEN ${lgPosInline(x)} ELSE LN(PI() / SIN(PI() * ${s})) - ${lgPosInline(`(1e0 - ${s})`)} END)`;
-};
+// log Γ(x) of an x above 0 (in every branch, taken or not), inline (no nested lambdas: safe inside
+// array_transform(range(...))): Lanczos's sum for Γ(x + 1), over x.
+const lgamma = x => `(0.9189385332046727e0 + (${x} + 0.5e0) * LN(${x} + 7.5e0) - (${x} + 7.5e0) + LN((${LANCZOS[0]}${LANCZOS.slice(1).map((c, i) => ` + ${c} / (${x} + ${i + 1}e0)`).join('')}) / ${x}))`;
+const LG_HALF = '0.5723649429247001e0'; // log Γ(1/2)
+const logBeta = (x, y) => `(${lgamma(`(${x} + ${y})`)} - ${lgamma(x)} - ${lgamma(y)})`; // log Γ(x + y) - log Γ(x) - log Γ(y)
 
 const TSQL_NAN = 'CAST(-1.7976931348623157E+308 AS FLOAT)';
 const asTsql = s => s
@@ -47,10 +42,19 @@ class Builder {
     this.layerCols = [];
     this.n = 0;
   }
+  // The function's arguments, each a column of its own (two RAND() are two draws). From then on an
+  // expression met again is the column it was.
+  args(xs, cast) {
+    const vs = xs.map((x, i) => this.let(cast(x), `a${i}`));
+    this.known = new Map();
+    return vs;
+  }
   let(expr, p = 's') {
     if (this.inline) return `(${expr})`;
     if (/^[a-zA-Z_]\w*$/.test(expr)) return expr;
+    if (this.known?.has(expr)) return this.known.get(expr);
     const name = `dax_${p}${++this.n}`;
+    this.known?.set(expr, name);
     const last = this.stages.at(-1);
     if (!last || last.sum || this.layerCols.some(c => expr.includes(c))) {
       this.stages.push({ items: [`${expr} AS ${name}`] });
@@ -109,12 +113,13 @@ class Builder {
   }
 }
 
-// Regularized lower incomplete gamma P(a, x) = e^-x x^a sum_{k=0}^n x^k / Γ(a + k + 1).
+// Regularized lower incomplete gamma P(a, x) = e^-x x^a sum_{k=0}^n x^k / Γ(a + k + 1). lgA: log Γ(a),
+// where it is had already (a above 0).
 function gammaP(b, a, x, lgA = null) {
   if (b.spark) {
     const A = lgA ? a : b.let(`GREATEST(${a}, 1e-15)`, 'ga');
     const X = b.let(`CASE WHEN (${x}) > 0e0 THEN (${x}) ELSE 1e0 END`, 'gx');
-    const front = b.let(`EXP(${A} * LN(${X}) - ${X} - ${lgA ?? lgammaInline(A)})`, 'gf');
+    const front = b.let(`EXP(${A} * LN(${X}) - ${X} - ${lgA ?? lgamma(A)})`, 'gf');
     const steps = `SEQUENCE(CAST(LEAST(CEIL(48e0 + 14e0 * SQRT(${A})), 32768e0) AS BIGINT), 1L, -1L)`;
     const p = `(${front} / ${A} * AGGREGATE(${steps}, 1.0e0, (dax_s, dax_i) -> 1.0e0 + ${X} * dax_s / (${A} + CAST(dax_i AS DOUBLE))))`;
     const q = `(${front} / (${X} + 1.0e0 - ${A} + AGGREGATE(${steps}, 0.0e0, (dax_s, dax_i) -> CAST(dax_i AS DOUBLE) * (${A} - CAST(dax_i AS DOUBLE)) / (${X} + 1.0e0 - ${A} + 2.0e0 * CAST(dax_i AS DOUBLE) + dax_s))))`;
@@ -124,12 +129,13 @@ function gammaP(b, a, x, lgA = null) {
   const X = b.let(`CASE WHEN (${x}) > 0e0 THEN (${x}) ELSE 1e0 END`, 'gx');
   const lnX = b.let(`LN(${X})`, 'glx');
   const n = b.let(`CAST(GREATEST(LEAST(CEIL(${X} + 10e0 * SQRT(${X}) + 50e0), 200000e0), 1e0) AS BIGINT)`, 'gn');
-  const s = b.sum(n, `EXP(${A} * ${lnX} - ${X} + CAST(dax_k AS DOUBLE PRECISION) * ${lnX} - ${lgPosInline(`(${A} + CAST(dax_k AS DOUBLE PRECISION) + 1e0)`)})`, 'gs');
+  const s = b.sum(n, `EXP(${A} * ${lnX} - ${X} + CAST(dax_k AS DOUBLE PRECISION) * ${lnX} - ${lgamma(`(${A} + CAST(dax_k AS DOUBLE PRECISION) + 1e0)`)})`, 'gs');
   return b.let(`CASE WHEN (${x}) <= 0e0 THEN 0e0 WHEN (${x}) > ${A} + 40e0 * SQRT(${A}) + 100e0 THEN 1e0 ELSE LEAST(${s}, 1e0) END`, 'gp');
 }
 
 // Regularized incomplete beta I_x(a, b) via continued fraction (Spark) or power series (Polars/T-SQL).
-function betaCDF(b, a, bb, x, lgBeta = null) {
+// lgBeta: log Γ(a + b) - log Γ(a) - log Γ(b), for the continued fraction.
+function betaCDF(b, a, bb, x, lgBeta) {
   if (b.spark) {
     const a0 = b.let(`GREATEST(${a}, 1e-15)`, 'ba');
     const b0 = b.let(`GREATEST(${bb}, 1e-15)`, 'bb');
@@ -143,8 +149,7 @@ function betaCDF(b, a, bb, x, lgBeta = null) {
     const even = `(CAST(dax_m AS DOUBLE) * (${B} - CAST(dax_m AS DOUBLE)) * ${X} / ((${d} - 1.0e0) * ${d}))`;
     const odd = `(-(${A} + CAST(dax_m AS DOUBLE) - 1.0e0) * (${A} + ${B} + CAST(dax_m AS DOUBLE) - 1.0e0) * ${X} / ((${d} - 2.0e0) * (${d} - 1.0e0)))`;
     const cf = `AGGREGATE(${steps}, 1.0e0, (dax_f, dax_m) -> 1.0e0 + ${odd} / (1.0e0 + ${even} / dax_f))`;
-    const lg = lgBeta ?? `(${lgammaInline(`(${A} + ${B})`)} - ${lgammaInline(A)} - ${lgammaInline(B)})`;
-    const tail = `(EXP(${lg} + ${A} * LN(${X}) + ${B} * LN(1.0e0 - ${X})) / (${A} * ${cf}))`;
+    const tail = `(EXP(${lgBeta} + ${A} * LN(${X}) + ${B} * LN(1.0e0 - ${X})) / (${A} * ${cf}))`;
     return `(CASE WHEN ${x0} <= 0e0 THEN 0e0 WHEN ${x0} >= 1e0 THEN 1e0 ELSE ABS(CAST(${flip} AS DOUBLE) - LEAST(GREATEST(${tail}, 0e0), 1e0)) END)`;
   }
   const a0 = b.let(`GREATEST(${a}, 1e-15)`, 'ba');
@@ -155,15 +160,15 @@ function betaCDF(b, a, bb, x, lgBeta = null) {
   const X = b.let(`CASE WHEN (${x}) <= 0e0 OR (${x}) >= 1e0 THEN 0.5e0 WHEN ${flip} = 1 THEN 1e0 - (${x}) ELSE (${x}) END`, 'bX');
   const lnX = b.let(`LN(${X})`, 'blx');
   const ln1X = b.let(`LN(1e0 - ${X})`, 'bl1x');
-  const lgB = b.let(lgammaInline(B), 'blgb');
+  const lgB = b.let(lgamma(B), 'blgb');
   const n = b.let(`CAST(GREATEST(LEAST(CEIL(45e0 / (-${lnX}) + 3e0 * (${A} + ${B}) + 50e0), 500000e0), 1e0) AS BIGINT)`, 'bn');
-  const sum = b.sum(n, `EXP(${A} * ${lnX} + ${B} * ${ln1X} + CAST(dax_k AS DOUBLE PRECISION) * ${lnX} + ${lgammaInline(`(${A} + ${B} + CAST(dax_k AS DOUBLE PRECISION))`)} - ${lgPosInline(`(${A} + CAST(dax_k AS DOUBLE PRECISION) + 1e0)`)} - ${lgB})`, 'bs');
+  const sum = b.sum(n, `EXP(${A} * ${lnX} + ${B} * ${ln1X} + CAST(dax_k AS DOUBLE PRECISION) * ${lnX} + ${lgamma(`(${A} + ${B} + CAST(dax_k AS DOUBLE PRECISION))`)} - ${lgamma(`(${A} + CAST(dax_k AS DOUBLE PRECISION) + 1e0)`)} - ${lgB})`, 'bs');
   return b.let(`CASE WHEN (${x}) <= 0e0 THEN 0e0 WHEN (${x}) >= 1e0 THEN 1e0 WHEN ${flip} = 1 THEN 1e0 - LEAST(${sum}, 1e0) ELSE LEAST(${sum}, 1e0) END`, 'bc');
 }
 
 const phi = (b, z) => {
   const v = b.let(z, 'pz');
-  const g = gammaP(b, '0.5e0', `(${v} * ${v} / 2e0)`);
+  const g = gammaP(b, '0.5e0', `(${v} * ${v} / 2e0)`, LG_HALF);
   return b.let(`CASE WHEN ${v} >= 9e0 THEN 1e0 WHEN ${v} <= -39e0 THEN 0e0 ELSE (0.5e0 + ${b.sign}(${v}) * 0.5e0 * ${g}) END`, 'phi');
 };
 const pdfNormal = z => `(EXP(-0.5e0 * (${z}) * (${z})) / SQRT(2e0 * PI()))`;
@@ -211,28 +216,28 @@ function newton(b, x0, p, F, f, space = 'x') {
   return b.let(from(u), 'nr');
 }
 
-const tTails = (b, x, df, lgBeta = null) => betaCDF(b, `(${df} / 2e0)`, '0.5e0', `(${df} / (${df} + (${x}) * (${x})))`, lgBeta);
-const tCDF = (b, x, df, rt = false, lgBeta = null) => {
+// log Γ((df + 1)/2) and log Γ(df/2), df 1 or more, and what the density and the tails take of them.
+const tGammas = (b, df) => [b.let(lgamma(`((${df} + 1e0) / 2e0)`), 'tlg1'), b.let(lgamma(`(${df} / 2e0)`), 'tlg2')];
+const tTails = (b, x, df) => {
+  const lgBeta = b.spark ? `(${tGammas(b, df).join(' - ')} - ${LG_HALF})` : null;
+  return betaCDF(b, `(${df} / 2e0)`, '0.5e0', `(${df} / (${df} + (${x}) * (${x})))`, lgBeta);
+};
+const tCDF = (b, x, df, rt = false) => {
   if (b.spark) {
-    return `(ABS((CASE WHEN (${x}) ${rt ? '>=' : '<'} 0e0 THEN 0e0 ELSE 1e0 END) - 0.5e0 * ${tTails(b, x, df, lgBeta)}))`;
+    return `(ABS((CASE WHEN (${x}) ${rt ? '>=' : '<'} 0e0 THEN 0e0 ELSE 1e0 END) - 0.5e0 * ${tTails(b, x, df)}))`;
   }
   const v = b.let(`(0.5e0 * ${tTails(b, x, df)})`, 'tc');
   return b.let(`CASE WHEN (${x}) ${rt ? '>=' : '<'} 0e0 THEN ${v} ELSE 1e0 - ${v} END`, 'tcf');
 };
 const tPDF = (b, x, df) => {
-  const lg1 = b.let(lgammaInline(`((${df} + 1e0) / 2e0)`), 'tlg1');
-  const lg2 = b.let(lgammaInline(`(${df} / 2e0)`), 'tlg2');
+  const [lg1, lg2] = tGammas(b, df);
   return `EXP(${lg1} - ${lg2} - 0.5e0 * LN(${df} * PI()) - ((${df} + 1e0) / 2e0) * LN(1e0 + (${x}) * (${x}) / ${df}))`;
 };
 
 function tInv(b, p, df) {
   const z = acklam(b, p);
   const t0 = b.let(`(${z} + (POWER(${z}, 3e0) + ${z}) / (4e0 * ${df}) + (5e0 * POWER(${z}, 5e0) + 16e0 * POWER(${z}, 3e0) + 3e0 * ${z}) / (96e0 * POWER(${df}, 2e0)) + (3e0 * POWER(${z}, 7e0) + 19e0 * POWER(${z}, 5e0) + 17e0 * POWER(${z}, 3e0) - 15e0 * ${z}) / (384e0 * POWER(${df}, 3e0)))`, 't0');
-  const lg1 = b.let(lgammaInline(`((${df} + 1e0) / 2e0)`), 'tlg1');
-  const lg2 = b.let(lgammaInline(`(${df} / 2e0)`), 'tlg2');
-  const lgBeta = b.spark ? `(${lg1} - ${lg2} - 0.5723649429247001e0)` : null;
-  const pdf = x => `EXP(${lg1} - ${lg2} - 0.5e0 * LN(${df} * PI()) - ((${df} + 1e0) / 2e0) * LN(1e0 + (${x}) * (${x}) / ${df}))`;
-  const res = newton(b, t0, p, x => tCDF(b, x, df, false, lgBeta), pdf);
+  const res = newton(b, t0, p, x => tCDF(b, x, df), x => tPDF(b, x, df));
   return `CASE WHEN (${p}) = 0.5e0 THEN 0e0 ELSE ${res} END`;
 }
 
@@ -240,8 +245,8 @@ function chisqInv(b, p, k) {
   const z = acklam(b, p);
   const x0 = b.let(`(${k} * POWER(GREATEST(1e0 - 2e0 / (9e0 * ${k}) + ${z} * SQRT(2e0 / (9e0 * ${k})), 0.05e0), 3e0))`, 'cx0');
   const a = b.let(`(${k} / 2e0)`, 'ca');
-  const lga = b.let(lgammaInline(a), 'clga');
-  return newton(b, x0, p, x => gammaP(b, a, `(${x} / 2e0)`, b.spark ? lga : null), x => `(0.5e0 * EXP((${a} - 1e0) * LN(GREATEST(${x} / 2e0, 1e-300)) - ${x} / 2e0 - ${lga}))`, 'log');
+  const lga = b.let(lgamma(a), 'clga');
+  return newton(b, x0, p, x => gammaP(b, a, `(${x} / 2e0)`, lga), x => `(0.5e0 * EXP((${a} - 1e0) * LN(GREATEST(${x} / 2e0, 1e-300)) - ${x} / 2e0 - ${lga}))`, 'log');
 }
 
 function betaInv(b, p, a, bb) {
@@ -257,9 +262,9 @@ function betaInv(b, p, a, bb) {
   const mu = b.let(`(EXP(${sb} * LN(${sb} / (${sa} + ${sb}))) / ${sb})`, 'bmu');
   const small = `CASE WHEN ${cp} < ${mt} / (${mt} + ${mu}) THEN POWER(GREATEST(${sa} * (${mt} + ${mu}) * ${cp}, 1e-300), 1e0 / ${sa}) ELSE 1e0 - POWER(GREATEST(${sb} * (${mt} + ${mu}) * (1e0 - ${cp}), 1e-300), 1e0 / ${sb}) END`;
   const x0 = b.let(`LEAST(GREATEST(CASE WHEN ${sa} >= 1e0 AND ${sb} >= 1e0 THEN ${big} ELSE ${small} END, 1e-300), 1e0 - 1e-16)`, 'bx0');
-  const lgC = b.let(`(${lgammaInline(`(${sa} + ${sb})`)} - ${lgammaInline(sa)} - ${lgammaInline(sb)})`, 'blgc');
+  const lgC = b.let(logBeta(sa, sb), 'blgc');
   const pdf = x => `EXP((${sa} - 1e0) * LN(GREATEST(${x}, 1e-300)) + (${sb} - 1e0) * LN(GREATEST(1e0 - ${x}, 1e-300)) + ${lgC})`;
-  return newton(b, x0, cp, x => betaCDF(b, sa, sb, x, b.spark ? lgC : null), pdf, 'logit');
+  return newton(b, x0, cp, x => betaCDF(b, sa, sb, x, lgC), pdf, 'logit');
 }
 
 const emitters = {
@@ -272,15 +277,16 @@ const emitters = {
   expon_dist: (_b, [x, rate, cum]) => domain(`${x} >= 0e0 AND ${rate} > 0e0`, `CASE WHEN ${cum} <> 0e0 THEN 1e0 - EXP(-${rate} * ${x}) ELSE ${rate} * EXP(-${rate} * ${x}) END`),
   poisson_dist: (b, [x, mean, cum]) => {
     const k = b.let(`GREATEST(${round0(b, x)}, 0e0)`, 'pk');
-    const g = gammaP(b, `(${k} + 1e0)`, mean);
+    const lgk = b.let(lgamma(`(${k} + 1e0)`), 'plg');
+    const g = gammaP(b, `(${k} + 1e0)`, mean, lgk);
     return domain(`${x} >= 0e0 AND ${mean} >= 0e0`, `CASE WHEN ${mean} = 0e0 THEN CASE WHEN ${cum} <> 0e0 OR ${k} = 0e0 THEN 1e0 ELSE 0e0 END
       WHEN ${cum} <> 0e0 THEN 1e0 - ${g}
-      ELSE EXP(${k} * LN(GREATEST(${mean}, 1e-300)) - ${mean} - ${lgPosInline(`(${k} + 1e0)`)}) END`);
+      ELSE EXP(${k} * LN(GREATEST(${mean}, 1e-300)) - ${mean} - ${lgk}) END`);
   },
   beta_dist: (b, [v, a, bb, cum, lo = '0e0', hi = '1e0']) => {
     const x = b.let(`((${v} - ${lo}) / NULLIF(${hi} - ${lo}, 0e0))`, 'bdx');
-    const c = betaCDF(b, a, bb, x);
-    const lgC = b.let(`(${lgammaInline(`(GREATEST(${a}, 1e-15) + GREATEST(${bb}, 1e-15))`)} - ${lgammaInline(`GREATEST(${a}, 1e-15)`)} - ${lgammaInline(`GREATEST(${bb}, 1e-15)`)})`, 'bdlg');
+    const lgC = b.let(logBeta(b.let(`GREATEST(${a}, 1e-15)`, 'ba'), b.let(`GREATEST(${bb}, 1e-15)`, 'bb')), 'bdlg');
+    const c = betaCDF(b, a, bb, x, lgC);
     return domain(`${a} > 0e0 AND ${bb} > 0e0 AND ${hi} > ${lo} AND ${v} BETWEEN ${lo} AND ${hi}`,
       `CASE WHEN ${cum} <> 0e0 THEN ${c}
         WHEN ${x} = 0e0 THEN CASE WHEN ${a} = 1e0 THEN ${bb} / (${hi} - ${lo}) WHEN ${a} > 1e0 THEN 0e0 ELSE CAST('Infinity' AS DOUBLE PRECISION) END
@@ -330,8 +336,8 @@ for (const name of ['chisq_dist', 'chisq_dist_rt']) {
   emitters[name] = (b, [x, degrees, cum]) => {
     const df = b.let(`GREATEST(${round0(b, degrees)}, 1e0)`, 'cdf');
     const a = b.let(`(${df} / 2e0)`, 'ca');
-    const lower = gammaP(b, a, `(${x} / 2e0)`);
-    const lga = b.let(lgammaInline(a), 'clga');
+    const lga = b.let(lgamma(a), 'clga');
+    const lower = gammaP(b, a, `(${x} / 2e0)`, lga);
     const pdf = `CASE WHEN ${x} = 0e0 THEN CASE WHEN ${df} = 2e0 THEN 0.5e0 WHEN ${df} > 2e0 THEN 0e0 ELSE CAST('Infinity' AS DOUBLE PRECISION) END
       ELSE 0.5e0 * EXP((${a} - 1e0) * LN(GREATEST(${x} / 2e0, 1e-300)) - ${x} / 2e0 - ${lga}) END`;
     return domain(`${round0(b, degrees)} BETWEEN 1e0 AND 1e10 AND ${x} >= 0e0`, name === 'chisq_dist_rt' ? `(1e0 - ${lower})` : `CASE WHEN ${cum} <> 0e0 THEN ${lower} ELSE ${pdf} END`);
@@ -353,7 +359,7 @@ export function liftPolarsStatistical(name, args, src, rid, alias, addCte, { df 
   const b = new Builder(false, df, tsql, spark);
   b.argCount = args.length;
   const castFlt = tsql ? (x => `CAST(${x} AS FLOAT)`) : spark ? (x => `CAST(${x} AS DOUBLE)`) : fl;
-  const vs = args.map((a, i) => b.let(castFlt(a), `a${i}`));
+  const vs = b.args(args, castFlt);
   return b.lift(emit(b, vs), src, rid, alias, addCte);
 }
 
@@ -363,6 +369,6 @@ export function polarsStatisticalSQL(name, args, { df = false, spark = false } =
   const hasCol = args.some(a => /\b_c\d+\b/.test(a));
   const b = new Builder(hasCol, df, false, spark);
   const castFlt = spark ? (x => `CAST(${x} AS DOUBLE)`) : fl;
-  const vs = args.map((a, i) => b.let(castFlt(a), `a${i}`));
+  const vs = b.args(args, castFlt);
   return b.finish(emit(b, vs));
 }

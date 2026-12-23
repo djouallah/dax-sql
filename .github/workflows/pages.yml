@@ -104,10 +104,10 @@ jobs:
               gh run download "$id" -R "$GITHUB_REPOSITORY" -n "$art" -D "$A/$art" >/dev/null 2>&1 && break
             done
           done
+          # (Polars', Spark SQL's and Fabric's are by hand: the newest there is, however many runs since.)
           for art in report-duckdb report-polars report-sparksql report-tsql; do
-            for id in $(gh run list -R "$GITHUB_REPOSITORY" --workflow scale.yml --branch main --status completed --limit 20 --json databaseId -q '.[].databaseId'); do
-              gh run download "$id" -R "$GITHUB_REPOSITORY" -n "$art" -D "$A/scale-$art" >/dev/null 2>&1 && break
-            done
+            id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$art&per_page=100" -q '[.artifacts[] | select((.expired | not) and .workflow_run.head_branch == "main")] | sort_by(.created_at) | last | .workflow_run.id // empty')
+            if [ -n "$id" ]; then gh run download "$id" -R "$GITHUB_REPOSITORY" -n "$art" -D "$A/scale-$art" >/dev/null 2>&1 || true; fi
           done
           for art in sqlbi-report-duckdb sqlbi-report-hand-duckdb sqlbi-report-polars sqlbi-report-sparksql; do
             for id in $(gh run list -R "$GITHUB_REPOSITORY" --workflow sqlbi.yml --branch main --status completed --limit 10 --json databaseId -q '.[].databaseId'); do

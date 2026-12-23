@@ -1,17 +1,11 @@
 import * as P from '../../plan.js';
 import { mapKids, mapScalars, subst } from '../decorrelate.js';
-import { deepRefs, extractJoinChain, buildJoinChain, matchFdStep, aggRefs, innerJoinKeyCols } from './helpers.js';
+import { deepRefs, extractJoinChain, buildJoinChain, matchFdStep, aggRefs, innerJoinKeyCols, mapExists } from './helpers.js';
 
 export function deferFdJoins(root, model) {
   if (!model) return root;
   const joinCols = innerJoinKeyCols(root);
-  const walkScalar = x => {
-    if (!x || typeof x !== 'object') return x;
-    if (x.k === 'exists') return { ...x, rel: R(x.rel) };
-    if (x.k === 'case') return { ...x, w: x.w.map(([c, v]) => [walkScalar(c), walkScalar(v)]), e: walkScalar(x.e) };
-    if (Array.isArray(x.a)) return { ...x, a: x.a.map(walkScalar) };
-    return x;
-  };
+  const walkScalar = x => mapExists(x, R);
 
   const tryDeferAgg = r => {
     if (r.k !== 'aggregate' || !r.keys.length) return null;

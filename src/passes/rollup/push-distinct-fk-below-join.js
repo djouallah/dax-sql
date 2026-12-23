@@ -1,6 +1,6 @@
 import * as P from '../../plan.js';
 import { mapKids, mapScalars, subst } from '../decorrelate.js';
-import { hasExists, hasExtraExpr, deepRefs, extractJoinChain, matchFdStep, isNullFlagExpr } from './helpers.js';
+import { hasExists, hasExtraExpr, deepRefs, extractJoinChain, matchFdStep, isNullFlagExpr, mapExists } from './helpers.js';
 
 // Push `SELECT DISTINCT fk FROM base` below a many-to-one LEFT JOIN chain when the aggregate
 // only computes `COUNT(DISTINCT fk)` (+ optional `MAX(isNull(fk))`) and reads no other column of
@@ -9,13 +9,7 @@ import { hasExists, hasExtraExpr, deepRefs, extractJoinChain, matchFdStep, isNul
 // Runs AFTER `rollupFromFiner` so an existing `GROUP BY fk` provider still wins (1 scan vs 2).
 export function pushDistinctFkBelowJoin(root, model) {
   if (!model) return root;
-  const walkScalar = x => {
-    if (!x || typeof x !== 'object') return x;
-    if (x.k === 'exists') return { ...x, rel: R(x.rel) };
-    if (x.k === 'case') return { ...x, w: x.w.map(([c, v]) => [walkScalar(c), walkScalar(v)]), e: walkScalar(x.e) };
-    if (Array.isArray(x.a)) return { ...x, a: x.a.map(walkScalar) };
-    return x;
-  };
+  const walkScalar = x => mapExists(x, R);
   const tryPush = r => {
     if (r.k !== 'aggregate' || r.sets || !r.keys.length || !r.aggs.length || r.aggs.length > 2) return null;
     const { base, steps } = extractJoinChain(r.src);

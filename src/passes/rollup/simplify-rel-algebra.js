@@ -1,6 +1,6 @@
 import * as P from '../../plan.js';
 import { mapKids, mapScalars, conjuncts } from '../decorrelate.js';
-import { hasExtraExpr, deepRefs, isOneSideKey, aggRefs } from './helpers.js';
+import { hasExtraExpr, deepRefs, isOneSideKey, aggRefs, mapExists } from './helpers.js';
 
 // Extract dimension lookups available on a relation `r`:
 // Map<table, Array<{ keyCol, viaLeftJoin, attrs: Map<lineage, col> }>>
@@ -104,13 +104,7 @@ function dimLookups(r, model, memo = new WeakMap()) {
 export function simplifyRelAlgebra(root, model) {
   if (!model) return root;
   const lookMemo = new WeakMap();
-  const walkScalar = x => {
-    if (!x || typeof x !== 'object') return x;
-    if (x.k === 'exists') return { ...x, rel: R(x.rel) };
-    if (x.k === 'case') return { ...x, w: x.w.map(([c, v]) => [walkScalar(c), walkScalar(v)]), e: walkScalar(x.e) };
-    if (Array.isArray(x.a)) return { ...x, a: x.a.map(walkScalar) };
-    return x;
-  };
+  const walkScalar = x => mapExists(x, R);
   const R = r => {
     r = mapKids(r, R);
     r = mapScalars(r, walkScalar);

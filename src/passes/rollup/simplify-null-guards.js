@@ -1,5 +1,6 @@
 import * as P from '../../plan.js';
 import { mapKids, mapScalars, conjuncts } from '../decorrelate.js';
+import { mapExists } from './helpers.js';
 
 const NON_NULL_CALLS = new Set(['date_trunc_day', 'date_trunc_month', 'date_trunc_quarter', 'date_trunc_year']);
 
@@ -49,13 +50,7 @@ export function simplifyNullGuards(root) {
     }
     return { ...x, a };
   };
-  const walkScalar = x => {
-    if (!x || typeof x !== 'object') return x;
-    if (x.k === 'exists') return { ...x, rel: R(x.rel) };
-    if (x.k === 'case') return { ...x, w: x.w.map(([c, v]) => [walkScalar(c), walkScalar(v)]), e: walkScalar(x.e) };
-    if (Array.isArray(x.a)) return { ...x, a: x.a.map(walkScalar) };
-    return x;
-  };
+  const walkScalar = x => mapExists(x, R);
   const R = r => {
     r = mapKids(r, R);
     if (r.k === 'select') {

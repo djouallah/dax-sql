@@ -33,6 +33,7 @@ const ENGINES = [
 const BENCHMARKS = [
   { engine: 'DuckDB (manual)', version: '2.0.1', mode: 'manual', modeDetail: 'Manually written DuckDB SQL for all 50 Contoso V2 10M queries (local baseline)', storage: 'Local', isFloor: true, artifact: 'sqlbi-report-hand-duckdb', report: 'hand-duckdb.json' },
   { engine: 'DuckDB', version: '2.0.1', mode: 'auto-generated', modeDetail: 'Auto-generated DuckDB SQL from DAX (unnested plan)', storage: 'Local', isFloor: false, artifact: 'sqlbi-report-duckdb', report: 'duckdb.json' },
+  { engine: 'DuckDB (facts known)', version: '2.0.1', mode: 'auto-generated', modeDetail: 'Auto-generated DuckDB SQL from DAX, compiled after one factsCheck() of the data (which keys have no row), as a host does; the check is not in the times', storage: 'Local', isFloor: false, artifact: 'sqlbi-report-duckdb-facts', report: 'duckdb-facts.json' },
   { engine: 'Polars', version: 'main', mode: 'auto-generated', modeDetail: 'Auto-generated Polars SQL from DAX (unnested plan)', storage: 'Local', isFloor: false, artifact: 'sqlbi-report-polars', report: 'polars.json' },
   { engine: 'LakeSail', version: '0.8', mode: 'auto-generated', modeDetail: 'Auto-generated Spark SQL (strict ANSI) from DAX on LakeSail Sail (unnested plan)', storage: 'Local', isFloor: false, artifact: 'sqlbi-report-sparksql', report: 'sparksql.json' },
 ];

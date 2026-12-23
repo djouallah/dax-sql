@@ -13,6 +13,15 @@ export const hasWork = r => {
   return v;
 };
 
+// A scalar with the relation of each EXISTS in it rewritten by `R`.
+export function mapExists(x, R) {
+  if (!x || typeof x !== 'object') return x;
+  if (x.k === 'exists') return { ...x, rel: R(x.rel) };
+  if (x.k === 'case') return { ...x, w: x.w.map(([c, v]) => [mapExists(c, R), mapExists(v, R)]), e: mapExists(x.e, R) };
+  if (Array.isArray(x.a)) return { ...x, a: x.a.map(y => mapExists(y, R)) };
+  return x;
+}
+
 export const hasExists = x => existsOf(x).length > 0;
 
 export const hasExtraExpr = a => Boolean(a.extra?.order?.length || a.extra?.delim || a.extra?.k);
@@ -159,7 +168,7 @@ export function innerJoinKeyCols(root) {
     }
     for (const s of shareds) {
       for (let i = 0; i < s.cols.length; i++) {
-        if (cols.has(s.cols[i]) && !cols.has(s.def.rel.cols[i])) { cols.add(s.def.rel.cols[i]); changed = true; }
+        if (cols.has(s.cols[i]) && !cols.has(s.picks[i])) { cols.add(s.picks[i]); changed = true; }
       }
     }
   }

@@ -70,3 +70,18 @@ jobs:
       - name: Coverage of the unit tests
         if: always()
         run: node conformance/tools/coverage.mjs "$RUNNER_TEMP/cov/coverage-summary.json" "Coverage of the unit tests (npm test)"
+  # The package as npm installs it (package.json's files, no devDependency), on the oldest Node it
+  # says it runs on: every export loads, and a query compiles on every dialect.
+  package:
+    if: inputs.compare == ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "18"
+      - run: |
+          npm pack --pack-destination "$RUNNER_TEMP"
+          mkdir "$RUNNER_TEMP/host" && cd "$RUNNER_TEMP/host"
+          npm init -y > /dev/null && npm install --no-audit --no-fund "$RUNNER_TEMP"/dax-sql-*.tgz
+          cp "$GITHUB_WORKSPACE/conformance/tools/package-check.mjs" . && node package-check.mjs

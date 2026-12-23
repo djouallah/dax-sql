@@ -1,7 +1,7 @@
 import * as P from '../../plan.js';
 import { mapKids, mapScalars, free, subst } from '../decorrelate.js';
 import { clone } from '../clone.js';
-import { hasExists, hasExtraExpr, INEQ, deepRefs, aggRefs, isNullFlagExpr, uniqueOnCols } from './helpers.js';
+import { hasExists, hasExtraExpr, INEQ, deepRefs, aggRefs, isNullFlagExpr, uniqueOnCols, mapExists } from './helpers.js';
 
 // Optimize cumulative monotonic `COUNT(DISTINCT k)` over a period-to-date mapping (`d <= max_d(p)` or
 // `d >= min_d(p)`) via `first_seen = γ_{k; MIN/MAX(d)}(σ_{d IS NOT NULL} L)` -> `by_date = γ_{d; COUNT(k), MAX(k IS NULL)}`
@@ -13,13 +13,7 @@ export function optimizeFanoutDcount(root, model) {
   if (!model) return root;
   const FLIP = { le: 'ge', lt: 'gt', ge: 'le', gt: 'lt' };
   const MONO_T = new Set(['date', 'datetime', 'int']);
-  const walkScalar = x => {
-    if (!x || typeof x !== 'object') return x;
-    if (x.k === 'exists') return { ...x, rel: R(x.rel) };
-    if (x.k === 'case') return { ...x, w: x.w.map(([c, v]) => [walkScalar(c), walkScalar(v)]), e: walkScalar(x.e) };
-    if (Array.isArray(x.a)) return { ...x, a: x.a.map(walkScalar) };
-    return x;
-  };
+  const walkScalar = x => mapExists(x, R);
 
   // Match `M` as a monotonic range mapping: `DISTINCT?(PROJECT?(P_bounds JOIN SCAN D ON d op bound))`.
   // Returns { def, pBounds, dScan, dCol, op, boundExpr, colToP: Map<mCol, pCol>, mDateCol } or null.

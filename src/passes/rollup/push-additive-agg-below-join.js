@@ -1,6 +1,6 @@
 import * as P from '../../plan.js';
 import { kids, mapKids, mapScalars, scalarsOf, free, subst, existsOf } from '../decorrelate.js';
-import { hasExists, hasExtraExpr, deepRefs, isOneSideKey, extractJoinChain, uniqueOnCols } from './helpers.js';
+import { hasExists, hasExtraExpr, deepRefs, isOneSideKey, extractJoinChain, uniqueOnCols, mapExists } from './helpers.js';
 
 // Push closed 1-FK additive aggregates below a join chain (`(fact [⋈ semi]* ⟕ dim [⋈ map]*) γ_{K; aggs}`
 // -> `((fact [⋈ semi]*) γ_{fk; aggs}) ⟕ dim [⋈ map]* γ_{K; outerAggs}`), mirroring lower.js:belowJoins
@@ -9,13 +9,7 @@ import { hasExists, hasExtraExpr, deepRefs, isOneSideKey, extractJoinChain, uniq
 export function pushAdditiveAggBelowJoin(root, model, tableRows) {
   if (!model) return root;
   const OVER = { sum: 'sum', min: 'min', max: 'max', count_values: 'sum', count_star: 'sum' };
-  const walkScalar = x => {
-    if (!x || typeof x !== 'object') return x;
-    if (x.k === 'exists') return { ...x, rel: R(x.rel) };
-    if (x.k === 'case') return { ...x, w: x.w.map(([c, v]) => [walkScalar(c), walkScalar(v)]), e: walkScalar(x.e) };
-    if (Array.isArray(x.a)) return { ...x, a: x.a.map(walkScalar) };
-    return x;
-  };
+  const walkScalar = x => mapExists(x, R);
   const isOneToOneSemi = (step, fkCol) => {
     if (step.kind !== 'inner' || step.on?.k !== 'pop' || step.on.op !== 'eq') return false;
     const rs = new Set(step.right.cols);

@@ -1,18 +1,12 @@
 import * as P from '../../plan.js';
 import { mapKids, mapScalars, subst } from '../decorrelate.js';
-import { hasExtraExpr, deepRefs, isOneSideKey, aggRefs } from './helpers.js';
+import { hasExtraExpr, deepRefs, isOneSideKey, aggRefs, mapExists } from './helpers.js';
 
 // Strip redundant identity self-join on a dimension's unique PK (`(L ⋈_{d1.pk = fk} σ?(D)) ⋈_{d1.pk = d2.pk} D`
 // where d2 only outputs d2.pk) and redundant `d1.pk IS NOT NULL` under `INNER JOIN ON d1.pk = fk`.
 export function stripIdentityDimJoin(r, model) {
   if (!model) return r;
-  const walkScalar = x => {
-    if (!x || typeof x !== 'object') return x;
-    if (x.k === 'exists') return { ...x, rel: R(x.rel) };
-    if (x.k === 'case') return { ...x, w: x.w.map(([c, v]) => [walkScalar(c), walkScalar(v)]), e: walkScalar(x.e) };
-    if (Array.isArray(x.a)) return { ...x, a: x.a.map(walkScalar) };
-    return x;
-  };
+  const walkScalar = x => mapExists(x, R);
   const nonNullFromDimScan = (rel, col) => {
     if (rel.k === 'join' && rel.kind === 'inner' && rel.on?.k === 'pop' && rel.on.op === 'eq') {
       const [a, b] = rel.on.a;

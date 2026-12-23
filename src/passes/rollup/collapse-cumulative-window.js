@@ -1,6 +1,6 @@
 import * as P from '../../plan.js';
 import { kids, mapKids, mapScalars, scalarsOf, free, existsOf } from '../decorrelate.js';
-import { hasExtraExpr, uniqueOnCols, isOneRow, canonExpanded, unwrapRefProject } from './helpers.js';
+import { hasExtraExpr, uniqueOnCols, isOneRow, canonExpanded, unwrapRefProject, mapExists } from './helpers.js';
 
 export function collapseCumulativeWindow(root, model) {
   const canonMemo = new WeakMap();
@@ -155,13 +155,7 @@ export function collapseCumulativeWindow(root, model) {
     return hasAllD && hasOrphan;
   };
 
-  const walkScalar = x => {
-    if (!x || typeof x !== 'object') return x;
-    if (x.k === 'exists') return { ...x, rel: R(x.rel) };
-    if (x.k === 'case') return { ...x, w: x.w.map(([c, v]) => [walkScalar(c), walkScalar(v)]), e: walkScalar(x.e) };
-    if (Array.isArray(x.a)) return { ...x, a: x.a.map(walkScalar) };
-    return x;
-  };
+  const walkScalar = x => mapExists(x, R);
 
   // Rewrite 1: Cumulative-by-measure LEFT JOIN -> `SUM(m) OVER (ORDER BY key DESC|ASC)`.
   const tryCumulative = r => {

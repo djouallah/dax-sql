@@ -1,17 +1,11 @@
 import * as P from '../../plan.js';
 import { mapKids, mapScalars, conjuncts, subst } from '../decorrelate.js';
 import { canon } from '../fuse.js';
-import { uniqueOnCols } from './helpers.js';
+import { uniqueOnCols, mapExists } from './helpers.js';
 
 // --- 5e. Collapse self-window join: `L ⟕_{K} γ_{K; MAX(w)}(window(L'))` -> `window(L)` (37, 38) ---
 export function collapseSelfWindow(root) {
-  const walkScalar = x => {
-    if (!x || typeof x !== 'object') return x;
-    if (x.k === 'exists') return { ...x, rel: R(x.rel) };
-    if (x.k === 'case') return { ...x, w: x.w.map(([c, v]) => [walkScalar(c), walkScalar(v)]), e: walkScalar(x.e) };
-    if (Array.isArray(x.a)) return { ...x, a: x.a.map(walkScalar) };
-    return x;
-  };
+  const walkScalar = x => mapExists(x, R);
   // Unwrap `γ_{K; MAX(w)}(π?(window(src)))`.
   const unwrapWindow = node => {
     let cur = node, colMap = new Map(node.cols.map(c => [c, c]));

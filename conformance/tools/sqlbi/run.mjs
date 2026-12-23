@@ -3,7 +3,9 @@
 // or Spark SQL (LakeSail Sail).
 //
 //   node conformance/tools/sqlbi/run.mjs --engine duckdb|polars|sparksql --parquet-dir <dir>
-//     [--answers <duckdb.json>] [--report <out.json>] [--timeout 120]
+//     [--answers <duckdb.json>] [--report <out.json>] [--timeout 120] [--facts]
+// --facts (duckdb): compiled as a host does that ran factsCheck() on the data first; its time is
+// in the summary, not in the queries'.
 import { appendFileSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -18,6 +20,7 @@ import { HAND_DUCKDB } from './hand-duckdb.mjs';
 import { handTsql } from './hand-tsql.mjs';
 
 const args = process.argv.slice(2);
+const withFacts = args.includes('--facts');
 const opt = (name, d) => { const i = args.indexOf(name); return i < 0 ? d : args.splice(i, 2)[1]; };
 const engineName = opt('--engine', 'duckdb');
 const parquetDir = opt('--parquet-dir', null);
@@ -63,7 +66,7 @@ const tableSource = dialect === 'tsql' ? (t => tsqlTable(t.source?.entity ?? t.n
 const compiler = createCompiler(model, { dialect, ...(tableSource ? { tableSource } : {}) });
 const handTsqlMap = engineName === 'hand-tsql' ? handTsql(tsqlTable) : null;
 
-const compiled = QUERIES.map(q => {
+const compileAll = () => QUERIES.map(q => {
   if (engineName === 'hand-duckdb') {
     const sql = HAND_DUCKDB[q.id];
     if (!sql) throw new Error(`Missing hand-duckdb SQL for ${q.id}`);
@@ -77,6 +80,7 @@ const compiled = QUERIES.map(q => {
   const { sql, columns } = compiler.planSql(q.dax, { unnest: true });
   return { ...q, sql, columns: columns.map(c => c.name), ordered: ordered(q.dax), bytes: sql.length };
 });
+let compiled = compileAll(), factsMs = null;
 
 const normCell = v => {
   if (v === null || v === undefined) return null;
@@ -105,6 +109,12 @@ if (engineName === 'duckdb' || engineName === 'hand-duckdb') {
   }
   // Warm OS page cache across all Parquet files before timing.
   for (const t of Object.keys(tablePaths)) await con.runAndReadAll(`SELECT COUNT(*) FROM "${t}"`);
+  if (withFacts) {
+    const check = compiler.factsCheck(), t0 = performance.now();
+    compiler.setFacts(check.read((await con.runAndReadAll(check.sql)).getRowsJS()[0]));
+    factsMs = Math.round(performance.now() - t0);
+    compiled = compileAll();
+  }
   for (const q of compiled) {
     const timer = setTimeout(() => con.interrupt(), timeoutSec * 1000);
     const t0 = performance.now();
@@ -294,7 +304,7 @@ const totalMs = timed.reduce((s, v) => s + v, 0);
 const maxBytes = Math.max(...results.map(r => r.bytes ?? 0));
 const same = results.filter(r => r.outcome === 'same').length;
 const summary = [
-  `### SQLBI Contoso V2 — ${engineName}: ${same}/${results.length} matched (${(totalMs / 1000).toFixed(1)} s total · p50 ${pct(0.5)} ms · p90 ${pct(0.9)} ms · p99 ${pct(0.99)} ms · max SQL ${(maxBytes / 1000).toFixed(1)} KB)`,
+  `### SQLBI Contoso V2 — ${engineName}: ${same}/${results.length} matched (${(totalMs / 1000).toFixed(1)} s total · p50 ${pct(0.5)} ms · p90 ${pct(0.9)} ms · p99 ${pct(0.99)} ms · max SQL ${(maxBytes / 1000).toFixed(1)} KB)${factsMs == null ? '' : ` · facts known, checked once in ${factsMs} ms`}`,
   '',
   '| query | group | rows | ms | KB | outcome |',
   '|---|---|---:|---:|---:|---|',

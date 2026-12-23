@@ -105,9 +105,6 @@ function sections(fmt) {
   return out;
 }
 
-// The most decimal places a pattern's sections show.
-export const fracDigits = spec => Math.max(0, ...(spec.sections ?? []).map(x => x?.nFrac ?? 0));
-
 export function numberFormat(fmt) {
   const named = NUMBER_NAMES[fmt.trim().toLowerCase()];
   if (named && typeof named === 'object') return named;

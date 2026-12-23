@@ -1,5 +1,5 @@
 import { mapKids, mapScalars, refsOf } from '../decorrelate.js';
-import { hasExists, extractJoinChain, buildJoinChain } from './helpers.js';
+import { hasExists, extractJoinChain, buildJoinChain, mapExists } from './helpers.js';
 
 // Canonicalize independent scan-right LEFT JOIN order under aggregate/project nodes so identical
 // star-schema join chains (e.g. Sales ⟕ Date ⟕ Product vs Sales ⟕ Product ⟕ Date) produce the
@@ -55,13 +55,7 @@ export function canonicalizeLeftJoins(root) {
     }
     return changed ? buildJoinChain(base, out, -1) : src;
   };
-  const walkScalar = x => {
-    if (!x || typeof x !== 'object') return x;
-    if (x.k === 'exists') return { ...x, rel: R(x.rel) };
-    if (x.k === 'case') return { ...x, w: x.w.map(([c, v]) => [walkScalar(c), walkScalar(v)]), e: walkScalar(x.e) };
-    if (Array.isArray(x.a)) return { ...x, a: x.a.map(walkScalar) };
-    return x;
-  };
+  const walkScalar = x => mapExists(x, R);
   const R = r => {
     r = mapKids(r, R);
     r = mapScalars(r, walkScalar);

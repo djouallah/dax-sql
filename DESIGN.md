@@ -824,9 +824,10 @@ const { sql, columns } = dax.compile(`
   tables without row-level security, as the blank row's own test does. A relationship on a
   calculated column is not listed (its test stays in the SQL).
 - `trailingSpacesCheck()`: the statement that answers the `trailingSpaces` option,
-  `{ sql, columns }`: one `SELECT` of one row with a boolean for each text column of the
-  model's stored tables (`{ key, table, column }`, what `trailingSpaces` receives), `true` where
-  a value ends in a space. In the compiler's dialect, without row-level security.
+  `{ sql, columns }`: one `SELECT` of one row with a boolean for each text
+  and date column of the model's stored tables (`{ key, table, column }`, what `trailingSpaces`
+  receives), `true` where a text is past 32,764 characters or a date before 1899-12-30. In the
+  compiler's dialect, without row-level security.
 - `factsCheck()`: both checks in one statement, read as plain data: `{ sql, read(row), tables }`.
   `sql` is one `SELECT` of one row answering both (each table's scans shared where the engine can):
   the orphans tests with keys read as `orphanCheck`'s, the trailing spaces tests of the values as
@@ -963,11 +964,19 @@ in `AGG`. The view reference keeps the qualification used in the command.
 | `assumeIntegrity` | `true`: every relationship relies on referential integrity, so a dimension key is read off the fact's foreign key without a join. TMSL's `relyOnReferentialIntegrity` is DirectQuery's and is not read this way: an import model has the blank row whatever it says. It also leaves out DAX's blank row (no check of the facts for keys a dimension lacks). |
 | `trailingSpaces` | a function of a text column, `({ key, table, column }) => true`: the column holds a value past 32,764 characters (as the data holds it now), so it is read cut there, as Direct Lake reads it (its trailing spaces are kept, as Direct Lake keeps them). The others, and every column without the option, are read as stored. `trailingSpacesCheck()` writes the statement that answers it. |
 | `orphans` | a function of a relationship, `(rel) => true, false or undefined`, rel `{ name, many: { table, column }, one: { table, column } }`: what the caller knows of a relationship's keys as the data holds them now. `false`: the many side holds no key the one side lacks (NULL and empty included), so its foreign key stands for the key and none of its rows is a member the one side lacks; `true` or `undefined`: it may hold one. It does not decide a table's blank row, which is the model's (Direct Lake has it whatever the keys: [the blank row](#the-blank-row)). Not a departure from DAX when it says what the data holds; a caller computes it once per relationship and table version. |
+| `tableRows` | `(table) => number or undefined`: about how many rows a model table holds. A hint for speed that changes no answer: a fact is not grouped by a key almost as fine as its own rows. |
 | `user` | The value of `USERNAME()` and `USERPRINCIPALNAME()` (`CUSTOMDATA()` is blank: no connection sets custom data). |
 | `userObjectId` | The value of `USEROBJECTID()`: the caller's Entra ID object id. |
 | `roles` | A role name, or several: row-level security, each table keeping the rows that at least one of the roles keeps; and object-level security, a table or column hidden when every role hides it. A hidden object is no name for the query (naming it, a measure that reads it, a measure of a hidden table: an error, as the model lacked it), while the model still reads it: relationships, joins, and calculated columns computed from it, which stay visible. A table result leaves its hidden columns out. Roles that hide objects together with roles that filter rows are an error, as in Power BI; one role can do both. |
 | `params` | The values of the query's parameters (`@name`), by name: numbers, text, booleans, `Date`s or `null` (blank). Each compilation reads the current values, even for a repeated query. |
 | `facts` | What `factsCheck().read` gives, `{ orphans: { [rel.key]: bool }, trailingSpaces: { [column.key]: bool } }` (its `orphanSample` taken and ignored): the `orphans` and `trailingSpaces` options as plain data, which a host stores with a view and compares between runs. Given with either function, an `INPUT` error. |
+
+`compile`, `compileAll` and `compileStatement` take options of one call:
+
+| Option | |
+|---|---|
+| `probes` | An object or a `Map` of answers by key, empty at first: asks for the keys a filtered dimension keeps, so that the fact is filtered by them with no join. The result then has `probes`, `[{ key, kind: 'keys', type, sql }]`, those not answered yet: the host runs each `sql`, puts its answer under `key` and compiles again. An answer is the list of the keys (`null` a blank), or `{ min, max, hasNull, count }`, or `{ skip: true }`. A value not read whole (a time with an offset from UTC) leaves the query as it is, and so does a blank not ruled out (`hasNull: false`) in a range. The answers are the data's as it is now. |
+| `maxKeys` | The longest list of keys written in the SQL (1,000); a longer one is its range, the join kept. |
 
 Errors are `DaxError` with a `code`:
 

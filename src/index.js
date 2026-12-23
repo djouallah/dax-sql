@@ -55,7 +55,7 @@ import { TSqlDialect } from './dialects/tsql.js';
 import { PolarsDialect } from './dialects/polars.js';
 import { SparkSqlDialect } from './dialects/sparksql.js';
 import { Dialect } from './dialects/base.js';
-import { DaxError, semantic, unsupported } from './errors.js';
+import { DaxError, semantic } from './errors.js';
 import { SqlTranslator, isSql, isSqlQuery, printDaxQuery, modelRelations, spliceStatement, numberMarkers } from './sql.js';
 import { Lowerer } from './lower.js';
 import { PlanSql } from './plan-sql.js';

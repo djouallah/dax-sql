@@ -2,7 +2,7 @@ import * as P from '../../plan.js';
 import { kids, mapKids, mapScalars, scalarsOf, free, refsOf, subst } from '../decorrelate.js';
 import { text } from '../fuse.js';
 import { clone } from '../clone.js';
-import { hasExtraExpr } from './helpers.js';
+import { hasExtraExpr, mapExists } from './helpers.js';
 
 // --- 5f. Collapse ROLLUP UNION ALL over a shared base aggregate into GROUPING SETS (16, etc.) ---
 // When every branch of a UNION ALL reads the same shared aggregate B (either B directly or an
@@ -257,13 +257,7 @@ export function collapseRollupUnion(root) {
     return sharedOuterPred ? P.select(proj, sharedOuterPred) : proj;
   };
 
-  const walkScalar = x => {
-    if (!x || typeof x !== 'object') return x;
-    if (x.k === 'exists') return { ...x, rel: R(x.rel) };
-    if (x.k === 'case') return { ...x, w: x.w.map(([c, v]) => [walkScalar(c), walkScalar(v)]), e: walkScalar(x.e) };
-    if (Array.isArray(x.a)) return { ...x, a: x.a.map(walkScalar) };
-    return x;
-  };
+  const walkScalar = x => mapExists(x, R);
   const R = r => {
     r = mapKids(r, R);
     r = mapScalars(r, walkScalar);

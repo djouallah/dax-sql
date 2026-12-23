@@ -90,6 +90,14 @@ jobs:
             --parquet-dir "$RUNNER_TEMP/sqlbi-$SIZE" \
             --timeout "$TIMEOUT" \
             --report "$RUNNER_TEMP/duckdb.json"
+      - name: Run 50 SQLBI DAX Patterns queries on DuckDB (auto-generated, facts known)
+        continue-on-error: true
+        run: |
+          node conformance/tools/sqlbi/run.mjs --engine duckdb --facts \
+            --parquet-dir "$RUNNER_TEMP/sqlbi-$SIZE" \
+            --answers "$RUNNER_TEMP/duckdb.json" \
+            --timeout "$TIMEOUT" \
+            --report "$RUNNER_TEMP/duckdb-facts.json"
       - name: Run 50 SQLBI DAX Patterns queries on DuckDB (manual baseline)
         continue-on-error: true
         run: |
@@ -123,6 +131,11 @@ jobs:
         with:
           name: sqlbi-report-duckdb
           path: ${{ runner.temp }}/duckdb.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sqlbi-report-duckdb-facts
+          path: ${{ runner.temp }}/duckdb-facts.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

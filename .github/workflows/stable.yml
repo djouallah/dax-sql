@@ -1,10 +1,16 @@
 name: Stable
 
 # Run by hand, on main. Every check in one run, each against the commit `stable` is at, and one
-# answer: `stable` moves to this commit only when all of them pass.
+# answer: `stable` moves to this commit only when all of them pass. On another branch it answers
+# and moves nothing.
 #   test         the unit tests (npm test)
 #   ossie        the Ossie dax-sql writes, by Ossie's own tools (ossie.yml)
-#   substrait    every query's plan, a valid Substrait plan that comes back the same
+#   queries      Ossie's wide table errors and its SQL expressions on DuckDB (ossie-query.yml)
+#   checks       all of conformance.yml: the suite with every pass's plan checked, the suite through
+#                the optimized plan, the plan's operators, Substrait's round trip, agree's fixed seed
+#   agree        random queries, dax-sql held to itself (agree.mjs), with the seeds of the last seven
+#                mornings (agree-daily.yml's) run on this commit: a query that disagreed in the week
+#                stops stable until it is fixed, whatever the day stable is run
 #   speed        the suite timed against the stable commit on one runner (bench.mjs): no more
 #                than 10% slower in all, no query 1.5 times as slow; the queries the stable commit
 #                answered otherwise than Power BI left out (a right answer may cost more); timed
@@ -63,9 +69,21 @@ jobs:
   ossie:
     uses: ./.github/workflows/ossie.yml
 
-  substrait:
+  queries:
+    uses: ./.github/workflows/ossie-query.yml
+
+  checks:
+    uses: ./.github/workflows/conformance.yml
+
+  agree:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        days_ago: [0, 1, 2, 3, 4, 5, 6]
+    env:
+      DAXSQL_CHECK: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -73,13 +91,11 @@ jobs:
           node-version: "24"
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: pip install -q grpcio-tools pyyaml
-      - run: git clone -q --depth 1 https://github.com/substrait-io/substrait "$RUNNER_TEMP/substrait"
-      - run: node --max-old-space-size=12288 conformance/tools/substrait-plans.mjs "$RUNNER_TEMP/plans"
-      - run: python conformance/tools/substrait_check.py "$RUNNER_TEMP/substrait" "$RUNNER_TEMP/plans"
+      # The counts are agree-daily.yml's: another count would be other queries.
+      - name: That morning's random queries, on this commit
+        run: |
+          seed=$(date -u -d "${{ matrix.days_ago }} days ago" +%Y%m%d)
+          node conformance/tools/agree.mjs --count 400 --seed "$seed" --mutations 600
 
   speed:
     runs-on: ubuntu-latest
@@ -142,7 +158,10 @@ jobs:
             run --compiler "$RUNNER_TEMP/compiler" --report "$RUNNER_TEMP/scale-stable.json"
           fi
           run --report "$RUNNER_TEMP/scale-this.json"
-          [ -f "$RUNNER_TEMP/scale-stable.json" ] || cp "$RUNNER_TEMP/scale-this.json" "$RUNNER_TEMP/scale-stable.json"
+          # This commit is its own baseline only when there is no stable yet: a stable run that wrote
+          # no report is a failure, not a pass.
+          git rev-parse --verify -q origin/stable >/dev/null || cp "$RUNNER_TEMP/scale-this.json" "$RUNNER_TEMP/scale-stable.json"
+          test -f "$RUNNER_TEMP/scale-stable.json" && test -f "$RUNNER_TEMP/scale-this.json"
       - uses: actions/upload-artifact@v4
         with:
           name: scale
@@ -204,7 +223,7 @@ jobs:
             ${{ runner.temp }}/answers-${{ matrix.compiler }}-${{ matrix.facts }}.json
 
   stable:
-    needs: [test, ossie, substrait, speed, scale, conformance]
+    needs: [test, ossie, queries, checks, agree, speed, scale, conformance]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -257,6 +276,7 @@ jobs:
             { echo "### Commits since stable $(git rev-parse --short origin/stable)"; git log --oneline --no-decorate origin/stable..HEAD | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Move stable, and tag the move
+        if: github.ref == 'refs/heads/main'
         run: |
           set -euo pipefail
           git push origin HEAD:refs/heads/stable

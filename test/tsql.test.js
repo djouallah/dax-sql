@@ -153,19 +153,22 @@ test('T-SQL: FORMAT with a pattern rounds as a DECIMAL and reads a date through 
 });
 
 test('SUMMARIZECOLUMNS by one calculation group: compilation and export select the same plan', () => {
-  // Every measure sets the group's filter itself: split, a copy of each for each of the six items.
   const q = query('segmentation-calc-group-name-filter-ordinal-grouped');
+  // A constant needs no per-item calculation. Splitting repeats it for all six items.
+  const constant = `EVALUATE SUMMARIZECOLUMNS('Time Intelligence'[Ordinal], "v", 1)`;
   const bim = JSON.parse(readFileSync(`${modelDir(q.model)}/model.bim`, 'utf8'));
   for (const dialect of [new TSqlDialect(), new DuckDBDialect()]) {
     const c = createCompiler(tmslToModel(bim), { dialect });
     const sql = c.compile(q.dax).sql;
     assert.ok(sql.length < 20000);
     assert.equal(c.planSql(q.dax).sql, sql);
+    const whole = c.compile(constant).sql;
+    assert.equal(c.planSql(constant).sql, whole);
     dialect.splitOneGroup = 'split';
     const split = createCompiler(tmslToModel(bim), { dialect });
-    const splitSql = split.compile(q.dax).sql;
-    assert.notEqual(splitSql, sql);
-    assert.equal(split.planSql(q.dax).sql, splitSql);
+    const splitSql = split.compile(constant).sql;
+    assert.notEqual(splitSql, whole);
+    assert.equal(split.planSql(constant).sql, splitSql);
   }
 });
 

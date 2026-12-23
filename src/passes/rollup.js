@@ -3983,32 +3983,30 @@ function canonicalizeLeftJoins(root) {
   return { ...root, src: R(root.src) };
 }
 
-export function rollup(root, options = {}) {
-  const model = options?.model ?? null;
-  const tableRows = options?.tableRows ?? null;
-  let r = simplifyNullGuards(root);
-  r = deferFdJoins(r, model);
-  r = dedupUnderInequalityDcount(r);
-  r = stripIdentityDimJoin(r, model);
-  r = mergeDistinctAndMinMax(r, model);
-  r = coalesceFilteredDistincts(r, model);
-  r = rollupFromFiner(r, model);
-  r = pushAdditiveAggBelowJoin(r, model, tableRows);
-  r = pushDistinctFkBelowJoin(r, model);
-  r = rollupCoarserDistincts(r, model);
-  r = optimizeFanoutDcount(r, model);
-  r = splitInequalityDcount(r);
-  // Prune dead project items first (without dropping FD join keys yet), then simplify range joins,
-  // then run full relational cleanup (FD join-key pruning + dead 1-side LEFT JOIN removal).
-  r = simplifyFunctionalRangeJoin(r, model);
-  r = simplifyRelAlgebra(r, model);
-  r = simplifyFunctionalRangeJoin(r, model);
-  r = simplifyRelAlgebra(r, model);
-  r = deferDimAttrsAndLift(r, model);
-  r = fuseSiblingJoins(r);
-  r = canonicalizeLeftJoins(r);
-  r = collapseCumulativeWindow(r, model);
-  r = collapseSelfWindow(r);
-  r = collapseRollupUnion(r);
-  return r;
+export function rollupSteps(model, tableRows = null) {
+  const step = (rewrite, suffix = '') => [rewrite.name + suffix, root => rewrite(root, model)];
+  return [
+    step(simplifyNullGuards),
+    step(deferFdJoins),
+    step(dedupUnderInequalityDcount),
+    step(stripIdentityDimJoin),
+    step(mergeDistinctAndMinMax),
+    step(coalesceFilteredDistincts),
+    step(rollupFromFiner),
+    ['pushAdditiveAggBelowJoin', r => pushAdditiveAggBelowJoin(r, model, tableRows)],
+    step(pushDistinctFkBelowJoin),
+    step(rollupCoarserDistincts),
+    step(optimizeFanoutDcount),
+    step(splitInequalityDcount),
+    step(simplifyFunctionalRangeJoin),
+    step(simplifyRelAlgebra),
+    step(simplifyFunctionalRangeJoin, '2'),
+    step(simplifyRelAlgebra, '2'),
+    step(deferDimAttrsAndLift),
+    step(fuseSiblingJoins),
+    step(canonicalizeLeftJoins),
+    step(collapseCumulativeWindow),
+    step(collapseSelfWindow),
+    step(collapseRollupUnion),
+  ];
 }

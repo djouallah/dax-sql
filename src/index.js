@@ -76,7 +76,7 @@ import { joins } from './passes/joins.js';
 import { outer } from './passes/outer.js';
 import { trimScans, paddedOf, LOAD_TEXT, FIRST_DAY } from './passes/trim.js';
 import { ownRows } from './passes/own-rows.js';
-import { rollup } from './passes/rollup.js';
+import { rollupSteps } from './passes/rollup.js';
 import { applyProbes } from './passes/probes.js';
 import * as P from './plan.js';
 import { kids, scalarsOf } from './passes/decorrelate.js';
@@ -98,7 +98,13 @@ function planSize(root) {
 // The passes of the plan every engine is given: its measures fused, its scalars standard, then
 // unnested (passes/unnest.js): no apply, no correlated EXISTS; the σ over × it leaves joins, the
 // measures over the same rows one grouping, a subtree held more than once one definition.
-const makeUnnested = (sharePass, rollupPass = rollup, standardPass = standard) => pipe([['ownRows', ownRows], ['fuseApplies', fuseApplies], ['standard', standardPass], ['unnest', unnest], ['joins', joins], ['fuse', fuse], ['outer', outer], ['prune', prune], ['joins', joins], ['rollup', rollupPass], ['outer', r => outer(r, true)], ['share', sharePass], ['inline', inline], ['renames', renames], ['share', sharePass], ['inline', inline], ['renames', renames], ['prune', prune], ['exact', exact]]);
+const makeUnnested = (sharePass, rollups, standardPass = standard) => pipe([
+  ['ownRows', ownRows], ['fuseApplies', fuseApplies], ['standard', standardPass], ['unnest', unnest],
+  ['joins', joins], ['fuse', fuse], ['outer', outer], ['prune', prune], ['joins', joins],
+  ...rollups,
+  ['outer', r => outer(r, true)], ['share', sharePass], ['inline', inline], ['renames', renames],
+  ['share', sharePass], ['inline', inline], ['renames', renames], ['prune', prune], ['exact', exact],
+]);
 // The plan read back from Substrait, checked as any pass's (DAXSQL_CHECK).
 const readBack = checked('the Substrait read back', x => x, { final: true });
 import { explain as drawPlan } from './explain.js';
@@ -230,14 +236,14 @@ export function createCompiler(input, options = {}) {
 
   const cache = new Map();
   const sharePass = options.tableRows ? r => share(r, { tableRows: options.tableRows, model }) : share;
-  const rollupPass = r => rollup(r, { model, tableRows: options.tableRows });
-  const unnestPipe = makeUnnested(sharePass, rollupPass);
+  const rollups = rollupSteps(model, options.tableRows);
+  const unnestPipe = makeUnnested(sharePass, rollups);
   // A SQL query of a model with no DAX in it (sqlOnly: an Apache Ossie document of SQL alone)
   // compares text as the engine does: by its collation, binary on DuckDB unless default_collation
   // says otherwise. Any DAX, in the model or the query, and text is Power BI's throughout.
   const sqlText = model.sqlOnly && dialect.engineText;
   const sqlStandard = root => standard(root, { sqlText: true });
-  const sqlUnnestPipe = sqlText ? makeUnnested(sharePass, rollupPass, sqlStandard) : unnestPipe;
+  const sqlUnnestPipe = sqlText ? makeUnnested(sharePass, rollups, sqlStandard) : unnestPipe;
   const sqlOptimize = sqlText ? pipe(PASSES.map(p => [p.name, p === standard ? sqlStandard : p])) : optimize;
   // The text columns the caller says hold trailing spaces, read trimmed (passes/trim.js).
   let padded = paddedOf(options);

@@ -171,6 +171,11 @@ test('DuckDB word sorting uses the model culture and distinguishes a hyphen on t
   assert.deepEqual(rows.map(r => Object.values(r)[0]), ['7', '-7', '\u00c5', 'A1', 'a-2', 'B']);
 });
 
+test('a number minus a datetime subtracts its serial value including the time', async () => {
+  const [r] = await h.run('EVALUATE ROW("days", 10 - dt"1900-01-01 12:00:00")');
+  assert.deepEqual(Object.values(r), [7.5]);
+});
+
 test('a date difference is a timestamp until used as a number', async () => {
   const delta = '((DATE(2024,1,2)+0.25)-(DATE(2024,1,1)+0.75))';
   const [r] = await h.run(`EVALUATE ROW("year",YEAR(${delta}),"hour",HOUR(${delta}),"days",1.0*${delta},"abs",ABS(${delta}),"whole",INT(${delta}))`);

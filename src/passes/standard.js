@@ -323,7 +323,9 @@ function wrapped(o, args) {
 
 function op(x, pred) {
   const keep = () => ({ ...x, a: x.a.map(a => L(a)) });
-  const [l, r] = x.a.map(a => L(a, pred && (x.op === 'and' || x.op === 'or')));
+  const [l, right] = x.a.map(a => L(a, pred && (x.op === 'and' || x.op === 'or')));
+  // Number minus date is numeric. Use the normal subtraction rules for blank operands.
+  const r = x.op === 'sub' && isNum(l.t) && isDate(right.t) ? serialOf(right) : right;
   if (INT_OPS[x.op] && x.t === 'int' && intLit(l) && (x.op === 'neg' || intLit(r))) return wrapped(x.op, x.op === 'neg' ? [l] : [l, r]);
   switch (x.op) {
     case 'add': case 'sub': {

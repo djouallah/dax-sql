@@ -342,7 +342,7 @@ export class Lowerer {
   // Whether the many side `many` of a relationship holds a key its one side `one` lacks (a NULL or
   // an empty one too): a row of it that finds no row there. As at refresh: no filter, no security.
   orphanTest(one, many) {
-    const M = this.source(many.table), O = this.source(one.table);
+    const M = this.keySource(many), O = this.keySource(one);
     const mk = colOf(M, many), ok = colOf(O, one);
     return P.exists(P.select(P.join('left', M, O, P.eq(P.ref(ok), P.ref(mk))), P.isNull(P.ref(ok))));
   }
@@ -417,6 +417,19 @@ export class Lowerer {
       return P.values(rows, cols.map(c => P.newCol(c.name, c.type, { lineage: c, table })));
     }
     return P.scan(table);
+  }
+
+  // Compute a relationship key on the input rows, before a left join can add a row of blanks.
+  keySource(key) {
+    const table = key.table, rel = this.source(table);
+    if (!key.expr) return rel;
+    const b = new Block(this, rel, []);
+    b.res = new ScanRes(this, b, table, rel, this.model.state(null));
+    const value = b.res.meta(key);
+    return P.project(b.body(), [
+      ...rel.cols.map(c => ({ name: c.name, expr: P.ref(c), lineage: c.lineage, table })),
+      { name: key.name, expr: value, lineage: key, t: key.type, table },
+    ]);
   }
 
   // Row-level security on a scan of `table`: a row is kept when some role keeps it.
@@ -601,7 +614,7 @@ export class Lowerer {
   // Null when the table has its blank row, or cannot have the ghost.
   ghostRow(t, kctx, cols, scope = new Map()) {
     if (this.options.assumeIntegrity || this.hasBlankRow(t)) return null;
-    const sides = this.model.oneSides(t).filter(({ rel, one, many }) => !(rel.fromCard === 'many' && rel.toCard === 'many') && !one.expr && !many.expr && this.hint(rel, one, many) !== false);
+    const sides = this.model.oneSides(t).filter(({ rel, one, many }) => !(rel.fromCard === 'many' && rel.toCard === 'many') && this.hint(rel, one, many) !== false);
     if (!sides.length) return null;
     let dyn = null;
     for (const f of kctx.filters) {
@@ -648,10 +661,10 @@ export class Lowerer {
         const sub = sb.render(), k = sub.list[0].expr, here = res.meta(e.here);
         // A many-to-many relationship matches a blank with a blank.
         const mm = e.rel.fromCard === 'many' && e.rel.toCard === 'many';
-        if (res.blankRow && !mm && !e.here.expr) {
+        if (res.blankRow && !mm) {
           // The blank row is reached by the rows kept whose key the table lacks (a blank one too):
           // a sale of a customer Customer lacks filters Customer to its blank row.
-          const O = this.source(e.here.table), ok = colOf(O, e.here);
+          const O = this.keySource(e.here), ok = colOf(O, e.here);
           out.push(P.exists(P.select(P.join('left', sub.rel, O, P.eq(P.ref(ok), k)), P.isNull(P.ref(ok)))));
           continue;
         }
@@ -1241,7 +1254,7 @@ export class Lowerer {
   ghostTables(x, L) {
     if (this.options.assumeIntegrity) return [];
     return [...new Set(L.active.map(c => c.table))].filter(t => !this.hasBlankRow(t)
-      && this.model.oneSides(t).some(({ rel, one, many }) => !one.expr && !many.expr && this.hint(rel, one, many) !== false));
+      && this.model.oneSides(t).some(({ rel, one, many }) => this.hint(rel, one, many) !== false));
   }
 
   // The filters that decide which values the grouping columns of table t take;
@@ -3173,7 +3186,7 @@ class Res {
     const from = path.length === 1 ? this.own(path[0].from) : this.physical(this.join(path.slice(0, -1)), path.at(-1).from);
     const hop = path.at(-1);
     if (!this.block) throw semantic(`'${hop.to.table.name}' cannot be joined here`);
-    const rel = this.lw.source(hop.to.table);
+    const rel = this.lw.keySource(hop.to);
     const to = P.ref(colOf(rel, hop.to));
     this.block.joins.push({ kind: 'left', rel, on: P.eq(to, from) });
     this.joinRel.set(key, rel);
@@ -3182,6 +3195,8 @@ class Res {
   }
   physical(rel, m) {
     if (!m.expr) return P.ref(colOf(rel, m));
+    const projected = rel.cols.find(c => c.lineage === m);
+    if (projected) return P.ref(projected);
     // A calculated column: its expression on this row, in an empty filter context and without
     // row-level security (one the query defines: under it). Blank where a join found no row.
     const { row, expr } = this.lw.options.calcColumn(m);

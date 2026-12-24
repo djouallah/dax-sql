@@ -559,11 +559,20 @@ test('Ossie relationships join on the values of named fields, including expressi
         { name: 'orders', source: 'orders', fields: [field('seq', 'seq'), field('buyer', from)] },
         { name: 'customers', source: 'customers', primary_key: ['id'], fields: [field('id', to), field('score', 'score')] },
       ], relationships: [{ name: 'buyer', from: 'orders', to: 'customers', from_columns: ['buyer'], to_columns: ['id'] }] };
-      const dax = createCompiler(tmslToModel(ossieToTmsl(doc)));
+      const model = tmslToModel(ossieToTmsl(doc));
+      const dax = createCompiler(model);
       const rows = async sql => (await con.runAndReadAll(sql)).getRowsJS().map(r => r.map(v => v == null ? null : Number(v)));
       const query = 'EVALUATE SELECTCOLUMNS(orders, "n", orders[seq], "v", RELATED(customers[score])) ORDER BY [n]';
       assert.deepEqual(await rows(dax.compile(query).sql),
         await rows(`SELECT seq, score FROM orders LEFT JOIN customers ON ${from} = ${to} ORDER BY seq`), `${from} = ${to}`);
+      const grouped = 'EVALUATE SUMMARIZECOLUMNS(customers[score], "n", COUNTROWS(orders)) ORDER BY customers[score]';
+      assert.deepEqual(await rows(dax.compile(grouped).sql),
+        await rows(`SELECT score, COUNT(*) FROM orders LEFT JOIN customers ON ${from} = ${to} GROUP BY score ORDER BY score NULLS FIRST`), `${from} = ${to}`);
+      for (const dialect of ['tsql', 'polars', 'sparksql']) {
+        const compiler = createCompiler(model, { dialect });
+        compiler.compile(query);
+        compiler.compile(grouped);
+      }
     }
   } finally { con.closeSync(); }
 });

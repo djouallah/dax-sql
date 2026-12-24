@@ -548,6 +548,26 @@ test('a field\'s names, and source.column, are the source\'s columns, whether a 
   con.closeSync();
 });
 
+test('Ossie relationships join on the values of named fields, including expressions', async () => {
+  const con = await (await DuckDBInstance.create(':memory:')).connect();
+  const field = (name, sql) => ({ name, datatype: 'Integer', expression: { sql } });
+  try {
+    await con.run('CREATE TABLE orders AS SELECT * FROM (VALUES (1, 1), (2, 2), (3, 9), (4, NULL)) t(seq, fk)');
+    await con.run('CREATE TABLE customers AS SELECT * FROM (VALUES (1, 10), (2, 20), (3, 30)) t(pk, score)');
+    for (const [from, to] of [['fk', 'pk'], ['fk + 1', 'pk'], ['fk', 'pk + 1'], ['fk + 2', 'pk + 1']]) {
+      const doc = { version: '0.3.0.dev0', name: 'm', datasets: [
+        { name: 'orders', source: 'orders', fields: [field('seq', 'seq'), field('buyer', from)] },
+        { name: 'customers', source: 'customers', primary_key: ['id'], fields: [field('id', to), field('score', 'score')] },
+      ], relationships: [{ name: 'buyer', from: 'orders', to: 'customers', from_columns: ['buyer'], to_columns: ['id'] }] };
+      const dax = createCompiler(tmslToModel(ossieToTmsl(doc)));
+      const rows = async sql => (await con.runAndReadAll(sql)).getRowsJS().map(r => r.map(v => v == null ? null : Number(v)));
+      const query = 'EVALUATE SELECTCOLUMNS(orders, "n", orders[seq], "v", RELATED(customers[score])) ORDER BY [n]';
+      assert.deepEqual(await rows(dax.compile(query).sql),
+        await rows(`SELECT seq, score FROM orders LEFT JOIN customers ON ${from} = ${to} ORDER BY seq`), `${from} = ${to}`);
+    }
+  } finally { con.closeSync(); }
+});
+
 // dax-sql-duckdb#28: any DAX, in the model or the query, and text is Power BI's.
 test('a SQL query of a model with no DAX compares text as DuckDB; with any DAX, as Power BI', async () => {
   const doc = { version: '0.3.0.dev0', name: 'm', datasets: [{ name: 't', source: 'src', primary_key: ['city'], fields: [

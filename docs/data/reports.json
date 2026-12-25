@@ -1,6 +1,6 @@
 {
  "reporter": "djouallah",
- "updated": "2026-12-23T05:48:31Z",
+ "updated": "2026-12-25T05:48:10Z",
  "items": [
   {
    "engine": "Polars",
@@ -340,8 +340,8 @@
    "title": "`log10()` / `log(10)` of an exact power of ten is one ulp low (`log10(1000)` = 2.9999999999999996); SQL `log10`/`log` too",
    "author": "djouallah",
    "opened": "2026-12-03",
-   "closed": null,
-   "state": "open"
+   "closed": "2026-12-24",
+   "state": "fixed"
   },
   {
    "engine": "Polars",

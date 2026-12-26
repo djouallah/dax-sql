@@ -20,7 +20,8 @@ import { MODEL, DATA_DIR, CASES } from './cases.mjs';
 
 const args = process.argv.slice(2);
 const flag = (k, dflt) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : dflt; };
-const dialect = flag('--dialect', 'duckdb');
+const engine = flag('--engine', flag('--dialect', 'duckdb'));
+const dialect = engine === 'iceblood' ? 'duckdb' : engine;
 const planArg = flag('--plan', dialect === 'duckdb' ? 'all' : 'unnest');
 const reportPlan = flag('--report-plan', null);
 const grepRe = flag('--grep', null) ? new RegExp(flag('--grep', null)) : null;
@@ -91,6 +92,11 @@ function diffRows(got, want) {
 
 // 3. Engine runners.
 async function makeRunner() {
+  if (engine === 'iceblood') {
+    const { open } = await import('../engines/dax-sql-iceblood/adapter.mjs');
+    const session = await open(duckCon);
+    return { run: async sql => normDuck(await session.run(sql)), close: session.close };
+  }
   if (dialect === 'duckdb') {
     return {
       tableSource: null,
@@ -279,7 +285,7 @@ const pass = results.filter(r => r.outcome === 'match').length;
 const fail = results.length - pass;
 const failedRows = results.filter(r => r.outcome !== 'match');
 const summary = [
-  `### OSSIE_SQL_2026 conformance (${dialect}, plans: ${PLANS.join(', ')}): ${pass} of ${results.length} match`, '',
+  `### OSSIE_SQL_2026 conformance (${engine}, plans: ${PLANS.join(', ')}): ${pass} of ${results.length} match`, '',
   ...(failedRows.length
     ? ['| case | plan | outcome | ms | detail |', '|---|---|---|---|---|',
       ...failedRows.slice(0, 60).map(r => `| ${r.id} | ${r.plan} | ${r.outcome} | ${r.ms} | ${r.detail.replaceAll('|', '\\|')} |`), '']
@@ -299,7 +305,7 @@ if (reportPath) {
     }
   }
   writeFileSync(reportPath, JSON.stringify({
-    dialect,
+    dialect, engine,
     plan: chosenPlan,
     plans: PLANS,
     total: { match: repPass, notMatch: repRows.length - repPass },

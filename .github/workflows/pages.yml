@@ -10,7 +10,7 @@ on:
   # The "Engines" tab: the engines' latest results, deployed again when one has new ones;
   # the Bugs tab: reports.yml's commit of reports.json (its token's push starts no workflow).
   workflow_run:
-    workflows: [Conformance, Ossie queries, T-SQL, Polars, Spark SQL, Scale, SQLBI Benchmark, Bug reports]
+    workflows: [Conformance, Ossie queries, T-SQL, Polars, Spark SQL, Iceblood, Scale, SQLBI Benchmark, Bug reports]
     types: [completed]
     branches: [main]
   workflow_dispatch:
@@ -98,7 +98,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           A="$RUNNER_TEMP/reports"; mkdir -p "$A"
-          for pair in conformance.yml:dax-sql-report ossie-query.yml:ossie-report-duckdb tsql.yml:tsql-report polars.yml:polars-report sparksql.yml:sparksql-report; do
+          for pair in conformance.yml:dax-sql-report ossie-query.yml:ossie-report-duckdb tsql.yml:tsql-report polars.yml:polars-report sparksql.yml:sparksql-report iceblood.yml:iceblood-report; do
             wf=${pair%%:*}; art=${pair#*:}
             for id in $(gh run list -R "$GITHUB_REPOSITORY" --workflow "$wf" --branch main --status completed --limit 10 --json databaseId -q '.[].databaseId'); do
               gh run download "$id" -R "$GITHUB_REPOSITORY" -n "$art" -D "$A/$art" >/dev/null 2>&1 && break

@@ -1,0 +1,87 @@
+name: Iceblood
+
+on:
+  workflow_dispatch:
+    inputs:
+      grep:
+        description: "Only matching DAX query keys (diagnostics, not published)"
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iceblood-${{ github.ref }}-${{ inputs.grep && 'grep' || 'suite' }}
+  cancel-in-progress: true
+
+jobs:
+  iceblood:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GREP: ${{ inputs.grep }}
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Install and check Iceblood
+        run: |
+          npm install --no-save --no-audit --no-fund iceblood@0.1.5
+          npm ls iceblood | tee -a "$GITHUB_STEP_SUMMARY"
+          node --input-type=module <<'JS'
+          import { DuckDBInstance } from '@duckdb/node-api';
+          import { open } from './conformance/engines/dax-sql-iceblood/adapter.mjs';
+          import assert from 'node:assert/strict';
+          const duck = await (await DuckDBInstance.create(':memory:')).connect();
+          await duck.run(`CREATE TABLE "Test Data" AS SELECT 9007199254740993::BIGINT AS id, 1.25::DECIMAL(18,4) AS price`);
+          const session = await open(duck);
+          try {
+            assert.deepEqual(await session.run('SELECT id, price FROM "Test Data"'), [[9007199254740993n, 1.25]]);
+          } finally { await session.close(); }
+          JS
+      - name: DAX on Iceblood
+        id: dax
+        env:
+          DAXSQL_TIMES: ${{ runner.temp }}/iceblood-times.json
+        run: |
+          set -o pipefail
+          if [ -n "$GREP" ]; then set -- --grep "$GREP"; fi
+          node conformance/runner/run.mjs --adapter "node conformance/engines/dax-sql/adapter.mjs . --iceblood" \
+            "$@" --report "$RUNNER_TEMP/iceblood.json" 2>&1 | tee "$RUNNER_TEMP/run.txt"
+      - name: Ossie on Iceblood
+        if: ${{ !cancelled() && !inputs.grep && steps.dax.outcome != 'skipped' }}
+        run: node conformance/ossie/run.mjs --engine iceblood --plan all --report-plan unnest --report "$RUNNER_TEMP/ossie-iceblood.json"
+      - name: Check baseline completeness
+        id: baseline
+        if: ${{ !cancelled() && steps.dax.outcome != 'skipped' }}
+        run: |
+          node --input-type=module <<'JS'
+          import { readFileSync, appendFileSync } from 'node:fs';
+          import { loadQueries } from './conformance/tools/suite.mjs';
+          import { CASES } from './conformance/ossie/cases.mjs';
+          import assert from 'node:assert/strict';
+          const check = (name, ids) => {
+            const { queries, total } = JSON.parse(readFileSync(`${process.env.RUNNER_TEMP}/${name}.json`));
+            assert.ok(queries.length);
+            assert.equal(total.match + total.notMatch, queries.length);
+            if (ids) assert.deepEqual(queries.map(q => q.id).sort(), ids.sort());
+            appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${name}: ${total.match} match, ${total.notMatch} not match\n\n`);
+          };
+          check('iceblood', process.env.GREP ? null : loadQueries({}).filter(q => !q.probe).map(q => `${q.model}/${q.family}/${q.id}`));
+          if (!process.env.GREP) check('ossie-iceblood', CASES.map(c => c.id));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.dax.outcome != 'skipped' }}
+        with:
+          name: ${{ !inputs.grep && steps.baseline.outcome == 'success' && 'iceblood-report' || 'iceblood-debug' }}
+          path: |
+            ${{ runner.temp }}/iceblood.json
+            ${{ runner.temp }}/iceblood-times.json
+            ${{ runner.temp }}/ossie-iceblood.json
+            ${{ runner.temp }}/run.txt

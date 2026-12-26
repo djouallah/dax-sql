@@ -2,7 +2,7 @@
 // query with the dax-sql checkout it is given and runs the SQL on DuckDB over that data, and
 // writes one JSON answer per line: { id, columns, rows } or { id, error }.
 //
-//   node engines/dax-sql/adapter.mjs <dax-sql checkout> <request.json>
+//   node engines/dax-sql/adapter.mjs <dax-sql checkout> [--iceblood] <request.json>
 //
 // The checkout and the models are read by db.mjs. Every SQL is written from the plan as
 // Substrait. DAXSQL_PLAN=1: the plan the optimizer's own passes make, not compile()'s.
@@ -23,7 +23,8 @@ const PLAN = process.env.DAXSQL_PLAN;
 
 // With DAXSQL_TIMES, each query's time to answer (ms, as the T-SQL adapter measures it), to that file.
 const times = [];
-const request = JSON.parse(readFileSync(process.argv[3], 'utf8'));
+const iceblood = process.argv[3] === '--iceblood' ? await import('../dax-sql-iceblood/adapter.mjs') : null;
+const request = JSON.parse(readFileSync(process.argv[iceblood ? 4 : 3], 'utf8'));
 const dbs = new Map();
 // Whether each relationship's many side holds a key its one side lacks, read from the data with the
 // compiler's own statement (orphanCheck): a map of rel.key to true or false.
@@ -46,7 +47,8 @@ for (const q of request.queries) {
       const d = await e.database(q.model, q.data);
       const known = process.env.DAXSQL_ORPHANS ? await orphansOf(d) : null;
       const padded = process.env.DAXSQL_TRIM === '0' ? null : await paddedOf(d);
-      dbs.set(key, { ...d, compilers: new Map(), orphans: known && (rel => known.get(rel.key)), padded: padded?.size ? (c => padded.has(c.key)) : null });
+      const executor = iceblood && await iceblood.open(d.con);
+      dbs.set(key, { ...d, executor, compilers: new Map(), orphans: known && (rel => known.get(rel.key)), padded: padded?.size ? (c => padded.has(c.key)) : null });
     }
     const db = dbs.get(key);
     const roles = JSON.stringify(q.roles ?? null);
@@ -58,9 +60,10 @@ for (const q of request.queries) {
     const results = [];
     for (const { sql, columns } of all) {
       const t0 = performance.now();
-      const reader = await db.con.runAndReadAll(sql);
+      const result = db.executor ? await db.executor.run(sql) : await db.con.runAndReadAll(sql);
       times.push({ id: q.id, ms: Math.round(performance.now() - t0), bytes: sql.length });
-      results.push({ columns: columns.map(c => c.name), rows: reader.getRowsJS().map(r => r.map(answerValue)) });
+      const rows = db.executor ? result : result.getRowsJS();
+      results.push({ columns: columns.map(c => c.name), rows: rows.map(r => r.map(answerValue)) });
     }
     answer = results.length === 1 ? { id: q.id, ...results[0] } : { id: q.id, results };
   } catch (err) {
@@ -68,4 +71,5 @@ for (const q of request.queries) {
   }
   process.stdout.write(`${stringifyAnswer(answer)}\n`);
 }
+for (const db of dbs.values()) await db.executor?.close();
 if (process.env.DAXSQL_TIMES) writeFileSync(process.env.DAXSQL_TIMES, JSON.stringify(times.sort((a, b) => b.ms - a.ms), null, 1));

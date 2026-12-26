@@ -10,6 +10,10 @@ query in; the engine's rows out, compared with what Power BI answers.
 
 Details, and how to run it: [CONTRACT.md](CONTRACT.md).
 
+The manual [Iceblood workflow](../.github/workflows/iceblood.yml) runs unchanged DuckDB SQL
+on Iceblood over Parquet. DuckDB prepares the input, not the candidate answers. Leave `grep`
+empty for DAX and Ossie results on Pages; a filter runs DAX diagnostics only.
+
 ## Known limitations
 
 - A golden is what Power BI answered on the day the Oracle ran; a service update can change it.

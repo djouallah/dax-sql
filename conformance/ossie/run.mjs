@@ -308,6 +308,7 @@ if (reportPath) {
     dialect, engine,
     plan: chosenPlan,
     plans: PLANS,
+    allPlansMatch: fail === 0,
     total: { match: repPass, notMatch: repRows.length - repPass },
     maxSqlBytes,
     maxSqlId,

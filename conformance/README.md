@@ -12,7 +12,8 @@ Details, and how to run it: [CONTRACT.md](CONTRACT.md).
 
 The manual [Iceblood workflow](../.github/workflows/iceblood.yml) runs unchanged DuckDB SQL
 on Iceblood over Parquet. DuckDB prepares the input, not the candidate answers. Leave `grep`
-empty for DAX and Ossie results on Pages; a filter runs DAX diagnostics only.
+empty for full DAX and Ossie reports; a filter runs DAX diagnostics only. Pages lists
+Iceblood only when the full run matches every DAX query and both plans of every Ossie case.
 
 ## Known limitations
 

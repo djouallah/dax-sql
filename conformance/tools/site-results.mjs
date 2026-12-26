@@ -26,8 +26,15 @@ const ENGINES = [
   { engine: 'Fabric DWH', path: 'temp tables', pathDetail: 'Unnested by the compiler; multi-read CTEs materialized into temp tables', version: '', artifact: 'tsql-report', report: 'tsql.json', times: 'tsql-times.json', ossieArtifact: 'tsql-report', ossieReport: 'ossie-tsql.json', scaleArtifact: 'scale-report-tsql', scaleReport: 'tsql.json' },
   { engine: 'Polars', path: 'unnested', pathDetail: 'Unnested by the compiler; CTEs for deep nesting', version: 'main', artifact: 'polars-report', report: 'polars.json', times: 'polars-times.json', ossieArtifact: 'polars-report', ossieReport: 'ossie-polars.json', scaleArtifact: 'scale-report-polars', scaleReport: 'polars.json', sqlbiArtifact: 'sqlbi-report-polars', sqlbiReport: 'polars.json', sqlbiStorage: 'Local' },
   { engine: 'LakeSail', path: 'unnested', pathDetail: 'Unnested by the compiler; Spark SQL (strict ANSI) on LakeSail Sail', version: '0.8', artifact: 'sparksql-report', report: 'sparksql.json', times: 'sparksql-times.json', ossieArtifact: 'sparksql-report', ossieReport: 'ossie-sparksql.json', scaleArtifact: 'scale-report-sparksql', scaleReport: 'sparksql.json', sqlbiArtifact: 'sqlbi-report-sparksql', sqlbiReport: 'sparksql.json', sqlbiStorage: 'Local' },
-  { engine: 'Iceblood', path: 'unnested', pathDetail: 'Unchanged DuckDB SQL executed by Iceblood', version: '0.1.5', artifact: 'iceblood-report', report: 'iceblood.json', times: 'iceblood-times.json', ossieArtifact: 'iceblood-report', ossieReport: 'ossie-iceblood.json' },
 ];
+
+// Only complete, unfiltered runs produce iceblood-report. Publish both tables or neither.
+const iceblood = read(join(dir, 'iceblood-report', 'iceblood.json'));
+const icebloodOssie = read(join(dir, 'iceblood-report', 'ossie-iceblood.json'));
+if (icebloodOssie?.allPlansMatch && [iceblood, icebloodOssie].every(r =>
+  r?.queries?.length && r.queries.every(q => q.outcome === 'match'))) {
+  ENGINES.push({ engine: 'Iceblood', path: 'unnested', pathDetail: 'Unchanged DuckDB SQL executed by Iceblood', version: '0.1.5', artifact: 'iceblood-report', report: 'iceblood.json', times: 'iceblood-times.json', ossieArtifact: 'iceblood-report', ossieReport: 'ossie-iceblood.json' });
+}
 
 // Contoso V2 10M (50 SQLBI DAX Patterns queries): auto-generated SQL from DAX vs manually written
 // SQL baseline on Local Parquet.

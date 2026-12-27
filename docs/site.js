@@ -116,14 +116,14 @@ function setConfTab(k) {
 $('#conf-tabs').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b) setConfTab(b.dataset.k); });
 
 function show() {
-  let id = (location.hash || '#play').slice(1);
+  let id = (location.hash || '#conformance').slice(1);
   let confTab = null;
   if (id === 'limits' || id === 'limitations') id = 'about';
   else if (id === 'contoso') id = 'benchmark';
   else if (id === 'engines' || id === 'dialects') id = 'conformance';
   else if (id === 'ossie') { id = 'conformance'; confTab = 'ossie'; }
   else if (id === 'bugs') { id = 'conformance'; confTab = 'bugs'; }
-  const view = views.find(v => v.id === id) ?? views.find(v => v.id === 'play');
+  const view = views.find(v => v.id === id) ?? views.find(v => v.id === 'conformance');
   for (const v of views) v.classList.toggle('on', v === view);
   for (const a of $$('.toplinks a[href^="#"]')) {
     if (a.getAttribute('href') === `#${view.id}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');

@@ -4,8 +4,10 @@
 // (of them, how many ran out of time: no answer at all).
 //
 //   node conformance/tools/site-results.mjs <artifacts dir> <out.json>
+//
+// Beside it, engines.svg: the README's badges, one for each engine there are results of.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { QUERIES as SQLBI_QUERIES } from './sqlbi/queries.mjs';
 
 const [dir, out] = process.argv.slice(2);
@@ -88,7 +90,7 @@ for (const e of ENGINES) {
     .map(q => ({ id: q.id, kind: q.kind ?? null, detail: String(q.detail ?? '').split('\n')[0].slice(0, 400), dax: queryText(q.id), timeout: q.kind ? q.kind === 'timeout' : timedOut(String(q.detail ?? '')) }));
   rows.push({ engine: e.engine, version: e.version, path: e.path, pathDetail: e.pathDetail, queries: r.queries.length, match: r.queries.length - misses.length, notMatch: misses.length, p90Ms, p99Ms, maxSqlBytes, maxSqlId, sqlbi, misses });
 }
-// One line per engine for the README's badges (shields.io reads a path, not a filter).
+// One line per engine for the badges of the READMEs published on npm (shields.io reads a path, not a filter).
 const n = x => x.toLocaleString('en-US');
 const badges = Object.fromEntries(rows.map(r => [r.engine.replace(/\W/g, ''), `${n(r.match)} of ${n(r.queries)} match, ${n(r.notMatch)} do not`]));
 
@@ -163,5 +165,23 @@ for (const e of ENGINES) {
   });
 }
 
+// The README's badges as one image, in rows no wider than GitHub's column.
+const enginesSvg = engines => {
+  const width = text => Math.round(text.length * 6.6) + 12;
+  let x = 0, y = 0, right = 0;
+  const badges = engines.map(r => {
+    const label = r.engine, text = `${n(r.match)} of ${n(r.queries)} match`;
+    const a = width(label), b = width(text);
+    if (x && x + a + b > 780) { x = 0; y += 26; }
+    const g = `<g transform="translate(${x} ${y})"><rect width="${a + b}" height="20" rx="3" fill="#0b6fa4"/><path d="M3 0h${a - 3}v20H3a3 3 0 0 1-3-3V3a3 3 0 0 1 3-3z" fill="#444"/>`
+      + `<text x="${a / 2}" y="14" textLength="${a - 12}">${label}</text><text x="${a + b / 2}" y="14" textLength="${b - 12}">${text}</text></g>`;
+    x += a + b + 6;
+    right = Math.max(right, x - 6);
+    return g;
+  });
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${right}" height="${y + 20}" viewBox="0 0 ${right} ${y + 20}" role="img" aria-label="Queries matching Power BI, by engine">`
+    + `<g fill="#fff" text-anchor="middle" font-family="Verdana,DejaVu Sans,Geneva,sans-serif" font-size="11">${badges.join('')}</g></svg>\n`;
+};
+writeFileSync(join(dirname(out), 'engines.svg'), enginesSvg(rows));
 writeFileSync(out, JSON.stringify({ built: new Date().toISOString(), engines: rows, ossie, benchmarks, sqlbiDax: Object.fromEntries(sqlbiDax), badges }));
 console.log(`${rows.length} engines: ${rows.map(r => `${r.engine} ${r.match}/${r.queries}`).join('; ')} | ${ossie.length} Ossie SQL: ${ossie.map(r => `${r.engine} ${r.match}/${r.queries}`).join('; ')} | ${benchmarks.length} Contoso 10M benchmarks`);

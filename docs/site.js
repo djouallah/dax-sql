@@ -116,7 +116,7 @@ function setConfTab(k) {
 $('#conf-tabs').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b) setConfTab(b.dataset.k); });
 
 function show() {
-  let id = (location.hash || '#conformance').slice(1);
+  let id = (location.hash || (new URLSearchParams(location.search).has('run') ? '#play' : '#conformance')).slice(1);
   let confTab = null;
   if (id === 'limits' || id === 'limitations') id = 'about';
   else if (id === 'contoso') id = 'benchmark';

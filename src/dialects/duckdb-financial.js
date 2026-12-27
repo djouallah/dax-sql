@@ -90,6 +90,18 @@ function bind(inputs, stages, body, inline = false, lift = null) {
       prev = next;
     }
     const res = alias('fin');
+    if (body && typeof body === 'object' && body.recursive && !D.spark) {
+      // Newton's steps of every row at once, each row's by its number.
+      const { name, valid, guess, value, derivative, floor, failure, result = 'z', wrap = e => e } = body;
+      const root = alias('fin'), last = alias('fin'), step = `(z-(${value})/nullif(${derivative},0e0))`;
+      addCte({ name: `${root}(i, ${rid}, z, delta)`, sql: `SELECT CAST(0 AS BIGINT), ${rid}, CAST(CASE WHEN ${valid} THEN ${guess} END AS DOUBLE), CAST(1e308 AS DOUBLE) FROM ${prev}
+        UNION ALL SELECT i+1, fin_r.${rid}, CASE WHEN ${step} <= ${floor} THEN (z+(${floor}))/2e0 ELSE ${step} END, CASE WHEN ${step} <= ${floor} THEN CAST(1e308 AS DOUBLE) ELSE abs(${step}-z) END
+        FROM ${root} AS fin_r JOIN ${prev} AS fin_p ON fin_r.${rid} = fin_p.${rid} WHERE i<100 AND delta>1e-12*(1+abs(z)) AND z IS NOT NULL AND abs(z) < 1e308` });
+      addCte({ name: last, sql: `SELECT ${rid}, z, delta FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY ${rid} ORDER BY i DESC) AS rn FROM ${root}) AS fin_n WHERE rn = 1` });
+      const ans = `CASE WHEN delta<=1e-12*(1+abs(z)) AND z IS NOT NULL AND abs(z) < 1e308 THEN ${result} ELSE ${failure} END`;
+      addCte({ name: res, sql: `SELECT fin_p.${rid}, ${checked(name, valid, wrap(ans))} AS val FROM ${prev} AS fin_p JOIN ${last} AS fin_l ON fin_p.${rid} = fin_l.${rid}` });
+      return { cte: res, col: 'val', recursive: true };
+    }
     if (body && typeof body === 'object' && body.recursive) {
       const { name, valid, guess, value, derivative, floor, failure, result = 'z', wrap = e => e } = body;
       const valZ = value.replace(/\bz\b/g, 'dax_st.z'), drvZ = derivative.replace(/\bz\b/g, 'dax_st.z');
@@ -120,7 +132,7 @@ function bind(inputs, stages, body, inline = false, lift = null) {
   return `(SELECT ${body} FROM ${from})`;
 }
 
-// Uncorrelated CTE staging with a recursive solver CTE (Polars) or Spark AGGREGATE loop (Spark SQL).
+// A call that is not lifted: uncorrelated CTE staging with a recursive solver CTE (Polars) or Spark AGGREGATE loop (Spark SQL).
 function stagedRecursive(inputs, stages, { name, valid, guess, value, derivative, floor, failure, result = 'z', wrap = e => e }) {
   const ctes = [`fin_in AS (SELECT ${inputs.join(', ')})`];
   let prev = 'fin_in';

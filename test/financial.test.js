@@ -25,6 +25,17 @@ test('zero-rate payments and a zero or positive solved rate in row context', asy
   assert.ok(Math.abs(rows[0][2]) < 1e-10 && Math.abs(rows[1][2] - 1) < 1e-10);
 });
 
+// Each stage a CTE, its names read there: inlined, MDURATION's schedule was 648 KB of SQL.
+test('Polars lifts a bond function, and one solved by iteration, into CTEs over every row', () => {
+  const polars = createCompiler({ tables: [] }, { dialect: 'polars' });
+  const sql = dax => polars.compile(`EVALUATE ${dax}`).sql;
+  const md = sql('ADDCOLUMNS({4,5},"d",MDURATION(DATE(2020,1,15),DATE(2030,3,31),[Value]/100,0.05,2,1))');
+  assert.ok(md.length < 12000, String(md.length));
+  const rate = sql('ADDCOLUMNS({100,200},"r",RATE(1,0,-100,[Value]))');
+  assert.match(rate, /WITH RECURSIVE/);
+  assert.match(rate, /ON fin_r\.(_rid\w*) = fin_p\.\1/);
+});
+
 test('VDB can switch to straight-line depreciation or keep declining balance', async () => {
   assert.deepEqual(await run('ROW("s",VDB(1000,0,4,2,4),"n",VDB(1000,0,4,2,4,2,TRUE()))'), [[250, 187.5]]);
 });

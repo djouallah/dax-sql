@@ -4,10 +4,11 @@
 // As arrow.js writes it, for Polars: WITH has no MATERIALIZED (a CTE is a lazy frame, computed
 // once where it is read); each relation a SELECT reads a CTE of its own (the suite in 111.6 s so,
 // 125.9 s nested); a blank-safe key is IS NOT DISTINCT FROM (as fast as = since
-// pola-rs/polars#31049); a value is bound in a row of its own, read by a derived table's
-// subquery (since pola-rs/polars#31067); a series whose
-// bounds are a row's reads them by scalar subqueries. What it writes differently:
-// - ROUND's places a constant; log10 is log10; a sum in no order (SUM takes no ORDER BY).
+// pola-rs/polars#31049); a value is written where it is read, not bound in a subquery's row (Polars
+// main since pola-rs/polars#31385 answers one, but slowly: 345 ms, not 1.6, for a division
+// of 2M rows); a series whose bounds are a row's reads them by scalar subqueries. What it writes
+// differently:
+// - ROUND's places a constant; a sum in no order (SUM takes no ORDER BY).
 // - A date is a TIMESTAMP at midnight, as a DAX date is a date and time (worker.py reads each
 //   date column so): a Polars DATE takes no time of day (a fraction of a day added, FORMAT's
 //   hours: "`nanosecond` operation not supported for dtype `date`").
@@ -18,7 +19,7 @@ import { formatNumber } from './polars-format.js';
 import { polarsMath } from './polars-math.js';
 import { LIFT_STATISTICAL, polarsStatisticalSQL, liftPolarsStatistical } from './polars-statistical.js';
 import { textKey, textMinMax } from './text-key.js';
-import { financialSQL, INLINE_FINANCIAL, DATED_FINANCIAL, POLARS_DATES } from './duckdb-financial.js';
+import { financialSQL, INLINE_FINANCIAL, DATED_FINANCIAL, POLARS_DATES, LIFT_FINANCIAL } from './duckdb-financial.js';
 
 const FINANCIAL = new Set([...INLINE_FINANCIAL, ...DATED_FINANCIAL, 'XIRR']);
 
@@ -43,12 +44,13 @@ export class PolarsDialect extends ArrowDialect {
   name = 'polars';
   nativeFns = new Set(['unicode', 'exact', 'format_number', 'dax_format_number']);
   // The financial functions of closed forms (duckdb-financial.js, inlined: no LATERAL), their dates
-  // in Polars' arithmetic, their lists in its array_* lambdas. Those of a loop are not: a WITH
-  // RECURSIVE reads no outer row in a subquery (pola-rs/polars#31415; RATE, YIELD, ODDFYIELD,
-  // AMORDEGRC, XIRR), and XIRR needs array_reduce and array_position too (pola-rs/polars#31416).
+  // in Polars' arithmetic, their lists in its array_* lambdas. Those of many stages, or of a loop,
+  // are lifted: a CTE for each stage, over every row at once (MDURATION's SQL 10 KB, 648 KB with its
+  // stages inlined; a WITH RECURSIVE reads no outer row in a subquery, pola-rs/polars#31415).
   // (XNPV's cash flows as `amount|date` text, not JSON: Polars SQL parses none.)
-  liftCalls = new Set(['dax_xirr', ...LIFT_STATISTICAL]);
-  liftCall(name, args, src, rid, alias, addCte) {
+  liftCalls = new Set(['dax_xirr', ...LIFT_STATISTICAL, ...LIFT_FINANCIAL]);
+  liftCall(name, args, src, rid, alias, addCte, nodes = []) {
+    if (LIFT_FINANCIAL.has(name)) return financialSQL(name, args, nodes, { inline: true, fns: FINANCIAL, dates: POLARS_DATES, lift: { src, rid, alias, addCte } });
     if (name !== 'dax_xirr') return liftPolarsStatistical(name, args, src, rid, alias, addCte);
     const [flows, rate, alt] = args;
     const f0 = alias('x'), f1 = alias('x'), f2 = alias('x'), fjb = alias('x'), f3 = alias('x'), bis = alias('x'), res = alias('x');

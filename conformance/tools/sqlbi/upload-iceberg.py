@@ -36,7 +36,7 @@ def rows_in(table):
 def main():
     size, root = sys.argv[1], Path(sys.argv[2])
     cat, con = catalog(), duckdb.connect()
-    con.sql("SET TimeZone = 'UTC'")
+    con.execute("SET TimeZone = 'UTC'")
     bim = json.loads((HERE / "model.bim").read_text(encoding="utf-8"))
     columns = {}
     for t in bim["model"]["tables"]:
@@ -45,7 +45,7 @@ def main():
     for name, cols in columns.items():
         p = find_table(root, name)
         src = f"read_parquet('{p.as_posix()}{'/*.parquet' if p.is_dir() else ''}')"
-        want = con.sql(f"SELECT COUNT(*) FROM {src}").fetchone()[0]
+        want = con.execute(f"SELECT COUNT(*) FROM {src}").fetchone()[0]
         ident = (SCHEMA, f"sqlbi_{size}_iceberg_{name}")
         if cat.table_exists(ident):
             if rows_in(cat.load_table(ident)) == want:
@@ -54,9 +54,9 @@ def main():
             cat.drop_table(ident)
         # A date is stored as DATE: no time of day may be lost.
         for c in (c for c, t in cols.items() if t == "dateTime"):
-            if con.sql(f'SELECT COUNT(*) FROM {src} WHERE "{c}"::TIMESTAMP <> "{c}"::DATE').fetchone()[0]:
+            if con.execute(f'SELECT COUNT(*) FROM {src} WHERE "{c}"::TIMESTAMP <> "{c}"::DATE').fetchone()[0]:
                 raise SystemExit(f"{name}.{c} holds a time of day")
-        data = con.sql(f"""SELECT {", ".join(f'"{c}"::{DUCK[t]} AS "{c}"' for c, t in cols.items())} FROM {src}""").to_arrow_table()
+        data = con.execute(f"""SELECT {", ".join(f'"{c}"::{DUCK[t]} AS "{c}"' for c, t in cols.items())} FROM {src}""").to_arrow_table()
         cat.create_table(ident, schema=data.schema).append(data)
         got = rows_in(cat.load_table(ident))
         if got != want:

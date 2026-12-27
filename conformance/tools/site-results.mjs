@@ -31,9 +31,10 @@ const ENGINES = [
 // Only complete, unfiltered runs produce iceblood-report. Publish both tables or neither.
 const iceblood = read(join(dir, 'iceblood-report', 'iceblood.json'));
 const icebloodOssie = read(join(dir, 'iceblood-report', 'ossie-iceblood.json'));
-if (icebloodOssie?.allPlansMatch && [iceblood, icebloodOssie].every(r =>
-  r?.queries?.length && r.queries.every(q => q.outcome === 'match'))) {
-  ENGINES.push({ engine: 'Iceblood', path: 'unnested', pathDetail: 'Unchanged DuckDB SQL executed by Iceblood', version: '0.3.0', artifact: 'iceblood-report', report: 'iceblood.json', times: 'iceblood-times.json', ossieArtifact: 'iceblood-report', ossieReport: 'ossie-iceblood.json' });
+const icebloodMatches = icebloodOssie?.allPlansMatch && [iceblood, icebloodOssie].every(r =>
+  r?.queries?.length && r.queries.every(q => q.outcome === 'match'));
+if (icebloodMatches) {
+  ENGINES.push({ engine: 'Iceblood', path: 'unnested', pathDetail: 'Unchanged DuckDB SQL executed by Iceblood', version: '0.3.0', artifact: 'iceblood-report', report: 'iceblood.json', times: 'iceblood-times.json', ossieArtifact: 'iceblood-report', ossieReport: 'ossie-iceblood.json', sqlbiArtifact: 'sqlbi-report-iceblood', sqlbiReport: 'iceblood.json', sqlbiStorage: 'Local' });
 }
 
 // Contoso V2 10M (50 SQLBI DAX Patterns queries): auto-generated SQL from DAX vs manually written
@@ -42,6 +43,7 @@ const BENCHMARKS = [
   { engine: 'DuckDB (manual)', version: '2.0.1', mode: 'manual', modeDetail: 'Manually written DuckDB SQL for all 50 Contoso V2 10M queries (local baseline)', storage: 'Local', isFloor: true, artifact: 'sqlbi-report-hand-duckdb', report: 'hand-duckdb.json' },
   { engine: 'DuckDB', version: '2.0.1', mode: 'auto-generated', modeDetail: 'Auto-generated DuckDB SQL from DAX (unnested plan)', storage: 'Local', isFloor: false, artifact: 'sqlbi-report-duckdb', report: 'duckdb.json' },
   { engine: 'DuckDB (facts known)', version: '2.0.1', mode: 'auto-generated', modeDetail: 'Auto-generated DuckDB SQL from DAX, compiled after one factsCheck() of the data (which keys have no row), as a host does; the check is not in the times', storage: 'Local', isFloor: false, artifact: 'sqlbi-report-duckdb-facts', report: 'duckdb-facts.json' },
+  ...(icebloodMatches ? [{ engine: 'Iceblood', version: '0.3.0', mode: 'auto-generated', modeDetail: 'Auto-generated DuckDB SQL from DAX, unchanged, on Iceblood (unnested plan)', storage: 'Local', isFloor: false, artifact: 'sqlbi-report-iceblood', report: 'iceblood.json' }] : []),
   { engine: 'Polars', version: 'main', mode: 'auto-generated', modeDetail: 'Auto-generated Polars SQL from DAX (unnested plan)', storage: 'Local', isFloor: false, artifact: 'sqlbi-report-polars', report: 'polars.json' },
   { engine: 'LakeSail', version: '0.8', mode: 'auto-generated', modeDetail: 'Auto-generated Spark SQL (strict ANSI) from DAX on LakeSail Sail (unnested plan)', storage: 'Local', isFloor: false, artifact: 'sqlbi-report-sparksql', report: 'sparksql.json' },
 ];

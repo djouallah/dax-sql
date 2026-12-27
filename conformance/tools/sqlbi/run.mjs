@@ -1,8 +1,8 @@
 // Runs the 50 canonical SQLBI DAX Patterns queries over SQLBI's Contoso V2 Parquet dataset
-// (https://github.com/sql-bi/Contoso-Data-Generator-V2-Data, MIT License) on DuckDB, Polars,
-// or Spark SQL (LakeSail Sail).
+// (https://github.com/sql-bi/Contoso-Data-Generator-V2-Data, MIT License) on DuckDB, Iceblood
+// (DuckDB's SQL, unchanged), Polars, or Spark SQL (LakeSail Sail).
 //
-//   node conformance/tools/sqlbi/run.mjs --engine duckdb|polars|sparksql --parquet-dir <dir>
+//   node conformance/tools/sqlbi/run.mjs --engine duckdb|iceblood|polars|sparksql --parquet-dir <dir>
 //     [--answers <duckdb.json>] [--report <out.json>] [--timeout 120] [--facts]
 // --facts (duckdb): compiled as a host does that ran factsCheck() on the data first and knows how
 // many rows each table has (tableRows); the check's time is
@@ -11,7 +11,7 @@ import { appendFileSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmS
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
-import { tmpdir } from 'node:os';
+import { availableParallelism, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createCompiler } from '../../../src/index.js';
 import { tmslToModel } from '../../../formats/tmsl.js';
@@ -29,7 +29,7 @@ const answersFile = opt('--answers', null);
 const reportFile = opt('--report', null);
 const timeoutSec = Number(opt('--timeout', 120));
 if (!parquetDir && engineName !== 'tsql' && engineName !== 'hand-tsql') {
-  throw new Error('usage: run.mjs --engine duckdb|hand-duckdb|polars|sparksql|tsql|hand-tsql --parquet-dir <dir> [--answers file] [--report file]');
+  throw new Error('usage: run.mjs --engine duckdb|hand-duckdb|iceblood|polars|sparksql|tsql|hand-tsql --parquet-dir <dir> [--answers file] [--report file]');
 }
 
 const TABLES = ['sales', 'product', 'customer', 'store', 'date', 'currencyexchange'];
@@ -59,7 +59,7 @@ const tablePaths = parquetDir ? Object.fromEntries(TABLES.map(t => {
 const bim = JSON.parse(readFileSync(new URL('./model.bim', import.meta.url), 'utf8'));
 const model = tmslToModel(bim);
 const isTsql = engineName === 'tsql' || engineName === 'hand-tsql';
-const dialect = (engineName === 'duckdb' || engineName === 'hand-duckdb')
+const dialect = (engineName === 'duckdb' || engineName === 'hand-duckdb' || engineName === 'iceblood')
   ? 'duckdb' : engineName === 'polars' ? 'polars' : isTsql ? 'tsql' : 'sparksql';
 const tsqlModel = opt('--tsql-model', 'sqlbi_10m');
 const tsqlTable = name => `"daxconf"."${tsqlModel}_${name.toLowerCase()}"`;
@@ -97,6 +97,8 @@ const normCell = v => {
   return v;
 };
 const normRows = rows => rows.map(r => r.map(normCell));
+// The files of a table, as DuckDB's read_parquet takes them.
+const parquetSpec = p => (statSync(p).isDirectory() ? `${p.replace(/\\/g, '/')}/*.parquet` : p.replace(/\\/g, '/'));
 
 let results = [];
 
@@ -106,8 +108,7 @@ if (engineName === 'duckdb' || engineName === 'hand-duckdb') {
   const db = await DuckDBInstance.create(':memory:');
   const con = await db.connect();
   for (const [t, p] of Object.entries(tablePaths)) {
-    const spec = statSync(p).isDirectory() ? `${p.replace(/\\/g, '/')}/*.parquet` : p.replace(/\\/g, '/');
-    await con.run(`CREATE VIEW "${t}" AS SELECT * FROM read_parquet('${spec}')`);
+    await con.run(`CREATE VIEW "${t}" AS SELECT * FROM read_parquet('${parquetSpec(p)}')`);
   }
   // Warm OS page cache across all Parquet files before timing.
   for (const t of Object.keys(tablePaths)) tableRows.set(t, Number((await con.runAndReadAll(`SELECT COUNT(*) FROM "${t}"`)).getRows()[0][0]));
@@ -137,6 +138,26 @@ if (engineName === 'duckdb' || engineName === 'hand-duckdb') {
       results.push({ id: q.id, group: q.group, ms: null, bytes: q.bytes, outcome: /interrupt/i.test(e.message) ? 'timeout' : 'error', error: e.message.split('\n')[0] });
     }
   }
+} else if (engineName === 'iceblood') {
+  const { session } = await import('../../engines/dax-sql-iceblood/adapter.mjs');
+  const views = Object.entries(tablePaths).map(([t, p]) => `CREATE TEMP VIEW "${t}" AS SELECT * FROM read_parquet('${parquetSpec(p)}')`);
+  const s = session(views, { workers: availableParallelism(), timeoutSec });
+  try {
+    for (const t of Object.keys(tablePaths)) await s.run(`SELECT COUNT(*) FROM "${t}"`);
+    for (const q of compiled) {
+      const t0 = performance.now();
+      try {
+        const got = await s.run(q.sql);
+        const ms = Math.round(performance.now() - t0);
+        const rows = normRows(got);
+        results.push({ id: q.id, group: q.group, ms, bytes: q.bytes, rows: rows.length, hash: digestRows(rows, q.ordered), _rows: rows, outcome: 'same' });
+      } catch (e) {
+        results.push({ id: q.id, group: q.group, ms: null, bytes: q.bytes, outcome: e.code === 'ETIMEOUT' ? 'timeout' : 'error', error: e.message.split('\n')[0] });
+        // A stopped engine starts again here, not in the next query's time.
+        await s.run('SELECT 1');
+      }
+    }
+  } finally { await s.close(); }
 } else if (engineName === 'polars') {
   const work = mkdtempSync(join(tmpdir(), 'sqlbi-polars-'));
   try {

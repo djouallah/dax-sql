@@ -2,7 +2,7 @@ name: SQLBI Benchmark
 
 # Runs 50 canonical SQLBI DAX Patterns queries (conformance/tools/sqlbi/) over SQLBI's official
 # Contoso V2 Parquet dataset (https://github.com/sql-bi/Contoso-Data-Generator-V2-Data, MIT License)
-# on DuckDB (auto-generated SQL and hand-written SQL baseline), Polars, and Spark SQL (LakeSail Sail).
+# on DuckDB (auto-generated SQL and hand-written SQL baseline), Iceblood, Polars, and Spark SQL (LakeSail Sail).
 
 on:
   workflow_dispatch:
@@ -29,7 +29,7 @@ permissions:
   actions: read
 
 jobs:
-  # Run all 4 Local Parquet engines sequentially on the exact same VM so comparisons against the
+  # Run all the Local Parquet engines sequentially on the exact same VM so comparisons against the
   # hand-written DuckDB baseline have zero cross-VM CPU SKU variance.
   benchmark:
     runs-on: ubuntu-latest
@@ -106,6 +106,15 @@ jobs:
             --answers "$RUNNER_TEMP/duckdb.json" \
             --timeout "$TIMEOUT" \
             --report "$RUNNER_TEMP/hand-duckdb.json"
+      - name: Run 50 SQLBI DAX Patterns queries on Iceblood (DuckDB's SQL)
+        continue-on-error: true
+        run: |
+          npm install --no-save --no-audit --no-fund iceblood@0.3.0
+          node conformance/tools/sqlbi/run.mjs --engine iceblood \
+            --parquet-dir "$RUNNER_TEMP/sqlbi-$SIZE" \
+            --answers "$RUNNER_TEMP/duckdb.json" \
+            --timeout "$TIMEOUT" \
+            --report "$RUNNER_TEMP/iceblood.json"
       - name: Run 50 SQLBI DAX Patterns queries on Polars main
         continue-on-error: true
         env:
@@ -141,6 +150,11 @@ jobs:
         with:
           name: sqlbi-report-hand-duckdb
           path: ${{ runner.temp }}/hand-duckdb.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sqlbi-report-iceblood
+          path: ${{ runner.temp }}/iceblood.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

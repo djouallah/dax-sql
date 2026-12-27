@@ -1,6 +1,6 @@
 {
  "reporter": "djouallah",
- "updated": "2026-12-25T05:48:10Z",
+ "updated": "2026-12-27T11:21:03Z",
  "items": [
   {
    "engine": "Polars",
@@ -473,6 +473,61 @@
    "title": "SQL: dividing by a decimal literal keeps only 6 decimal places (`152 / 365.0` = 0.416438); PostgreSQL and DuckDB keep the precision",
    "author": "djouallah",
    "opened": "2026-12-06",
+   "closed": null,
+   "state": "open"
+  },
+  {
+   "engine": "Polars",
+   "id": "pola-rs/polars#31848",
+   "kind": "issue",
+   "url": "https://github.com/pola-rs/polars/issues/31848",
+   "title": "SQL: `FIRST(CASE ...)` with GROUP BY raises `error()` from a branch no row takes; slice pushdown moves `first()` into the branches",
+   "author": "djouallah",
+   "opened": "2026-12-27",
+   "closed": null,
+   "state": "open"
+  },
+  {
+   "engine": "Polars",
+   "id": "pola-rs/polars#31849",
+   "kind": "issue",
+   "url": "https://github.com/pola-rs/polars/issues/31849",
+   "title": "SQL: a scalar subquery over a one-row derived table becomes a join when the derived table has a constant or a function call (~170x slower)",
+   "author": "djouallah",
+   "opened": "2026-12-27",
+   "closed": null,
+   "state": "open"
+  },
+  {
+   "engine": "Polars",
+   "id": "pola-rs/polars#31850",
+   "kind": "issue",
+   "url": "https://github.com/pola-rs/polars/issues/31850",
+   "title": "SQL: support window frames with `<n> FOLLOWING`, and `<n> PRECEDING AND UNBOUNDED FOLLOWING`",
+   "author": "djouallah",
+   "opened": "2026-12-27",
+   "closed": null,
+   "state": "open"
+  },
+  {
+   "engine": "Polars",
+   "id": "pola-rs/polars#31851",
+   "kind": "issue",
+   "url": "https://github.com/pola-rs/polars/issues/31851",
+   "title": "SQL: support a subquery in GROUP BY",
+   "author": "djouallah",
+   "opened": "2026-12-27",
+   "closed": null,
+   "state": "open"
+  },
+  {
+   "engine": "Polars",
+   "id": "pola-rs/polars#31852",
+   "kind": "issue",
+   "url": "https://github.com/pola-rs/polars/issues/31852",
+   "title": "SQL: an aggregate of the outer query inside a scalar subquery fails (unable to find column)",
+   "author": "djouallah",
+   "opened": "2026-12-27",
    "closed": null,
    "state": "open"
   },

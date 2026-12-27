@@ -32,8 +32,6 @@ export class ArrowDialect extends Dialect {
   subqueryInCase = true;
   // A CASE's branches no row takes are computed too: DAX's runtime errors are blanks.
   computesEveryBranch = true;
-  // A series whose bounds are a row's: read off that row by scalar subqueries.
-  seriesBoundsAsSubqueries = true;
   isNotDistinct(a, b) { return `(${a} IS NOT DISTINCT FROM ${b})`; }
   standard(name, a, nodes) {
     const [x, y, z] = a;
@@ -151,7 +149,7 @@ export class ArrowDialect extends Dialect {
       case 'row': return `ROW(${a.join(', ')})`;
       // math
       case 'abs': case 'sign': case 'sqrt': case 'exp': case 'ln': return `${name}(${x})`;
-      case 'log10': return `log(${x})`;
+      case 'log10': return `log10(${x})`;
       case 'gcd': case 'lcm': return `${name}(${a.map(v => `CAST(${v} AS BIGINT)`).join(', ')})`;
       case 'log': return `(ln(${x}) / ln(${y}))`;
       case 'power': return `power(${fl(x)}, ${y})`;

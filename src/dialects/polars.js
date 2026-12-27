@@ -3,14 +3,9 @@
 // As arrow.js writes it, for Polars: WITH has no MATERIALIZED (a CTE is a lazy frame, computed
 // once where it is read); each relation a SELECT reads a CTE of its own (the suite in 111.6 s so,
 // 125.9 s nested); a blank-safe key is IS NOT DISTINCT FROM (as fast as = since
-// pola-rs/polars#31049); a value is written where it is read, not bound in a subquery's row (Polars
-// main since pola-rs/polars#31385 answers one, but slowly: 345 ms, not 1.6, for a division
-// of 2M rows); a series whose bounds are a row's reads them by scalar subqueries. What it writes
-// differently:
+// pola-rs/polars#31049); a number written as text is bound once, in a subquery's row (since
+// pola-rs/polars#31385), a short value written where it is read. What it writes differently:
 // - ROUND's places a constant; a sum in no order (SUM takes no ORDER BY).
-// - A date is a TIMESTAMP at midnight, as a DAX date is a date and time (worker.py reads each
-//   date column so): a Polars DATE takes no time of day (a fraction of a day added, FORMAT's
-//   hours: "`nanosecond` operation not supported for dtype `date`").
 // What each is for, on the Polars it runs on: conformance/engines/dax-sql-polars/repros.py.
 import { ArrowDialect } from './arrow.js';
 import { generalNumber } from './arrow-format.js';
@@ -28,14 +23,12 @@ const UNITS = { day: 'DAY', week: 'WEEK', month: 'MONTH', quarter: 'QUARTER', ye
 const unit = u => UNITS[String(u).replace(/'/g, '').toLowerCase()] ?? String(u).replace(/'/g, '').toUpperCase();
 const part = (f, x) => `CAST(EXTRACT(${f} FROM ${x}) AS BIGINT)`;
 
-const DATES = new Set(['start_of', 'end_of', 'today', 'utctoday']);
-
 // A whole number the plan gives as a constant (a literal, or one negated): its value, else null.
 const constInt = n => (n?.k === 'lit' && Number.isInteger(n.v) ? n.v
   : n?.k === 'pop' && n.op === 'neg' && n.a[0]?.k === 'lit' && Number.isInteger(n.a[0].v) ? -n.a[0].v : null);
 // A date moved by a constant number of days, or of months: an INTERVAL (of months it is, of the
 // month's last day at most).
-const shifted = (x, k, of) => (k === 0 ? x : `(${x} ${k > 0 ? '+' : '-'} INTERVAL '${Math.abs(k)} ${of}')`);
+const shifted = (x, k, of) => (k === 0 ? x : `(${x} + INTERVAL '${k} ${of}')`);
 const months = (x, k) => shifted(x, k, 'months');
 
 
@@ -70,6 +63,8 @@ export class PolarsDialect extends ArrowDialect {
   // An inner join's condition that holds a subquery in a WHERE: Polars refuses it in ON
   // ("subqueries are not currently supported in the JOIN ... ON clause": pola-rs/polars#31413).
   subqueryInOn = false;
+  // A key that binds a value in a subquery's row: Polars groups by none, a column below.
+  subqueryInAggregate = false;
   // Text as Power BI compares it equal (whatever the case of an ASCII letter, but é is no É): a key
   // equal for two texts exactly then, Polars having no TRANSLATE: the text upper, and its letters
   // past ASCII as they are (UPPER raises those too). A constant's computed here.
@@ -96,7 +91,7 @@ export class PolarsDialect extends ArrowDialect {
         const f = `ROWS BETWEEN ${rowBoundSql(start, true)} AND ${rowBoundSql(end, false)}`;
         return `SUM(CAST(${argSql} AS DOUBLE)) OVER (${[overSpec, f].filter(Boolean).join(' ')})`;
       }
-    } else if (argType === 'decimal' && !(start == null && end === 0)) {
+    } else if (argType === 'decimal' && (start == null ? end > 0 : start !== 0)) {
       const f = `ROWS BETWEEN ${rowBoundSql(start, true)} AND ${rowBoundSql(end, false)}`;
       return `SUM(CAST(${argSql} AS DOUBLE)) OVER (${[overSpec, f].filter(Boolean).join(' ')})`;
     }
@@ -138,26 +133,24 @@ export class PolarsDialect extends ArrowDialect {
     return fn === 'var_p' ? v : `sqrt(${v})`;
   }
 
-  // Polars main supports error(msg) natively (pola-rs/polars#31182); guard with `when` when inside
-  // an aggregate or CASE branch that Polars evaluates eagerly.
+  // Polars main supports error(msg) natively (pola-rs/polars#31182); guarded with `when`: under
+  // GROUP BY, FIRST of a CASE raises one of a branch no row takes, where its own condition holds and
+  // an earlier branch's does too (repros.py).
   err(msg, t = 'double', when) {
     const e = when ? `CASE WHEN ${when} THEN error(${msg}) END` : `error(${msg})`;
     const ty = this.type(t);
     return ty ? `CAST(${e} AS ${ty})` : e;
   }
 
-  // A date: a TIMESTAMP (a cast to one at midnight), a constant one too.
-  type(t) { return t === 'date' ? 'TIMESTAMP' : super.type(t); }
   // A number to a fixed decimal as Power BI: ten-thousandths as a double, rounded half away from
   // zero (CURRENCY(1.00005) is 1.0001; Polars' CAST cuts it, its round goes half to even).
   cast(sql, t, from) {
     // Text (or variant stored as text) to a date or a number: TRY_CAST, Polars computing a CASE's
     // branches no row takes too (VALUE("abc") or variant 'Sales Amount' fails a plain CAST).
     if ((from === 'string' || from === 'variant') && (t === 'datetime' || t === 'date' || t === 'int' || t === 'double' || t === 'decimal')) {
-      const ty = t === 'date' || t === 'datetime' ? 'TIMESTAMP' : this.type(t);
+      const ty = this.type(t);
       return `TRY_CAST(${sql} AS ${ty})`;
     }
-    if (t === 'date') return `CAST(CAST(${sql} AS DATE) AS TIMESTAMP)`;
     // A number to a whole number rounded half away from zero, as DAX (Polars' CAST cuts: EOMONTH by -1.5 months is -2).
     // TRY_CAST avoids failing on ±Infinity/NaN in an untaken CASE branch Polars evaluates eagerly.
     if (t === 'int' && (from === 'double' || from === 'decimal')) return `TRY_CAST(SIGN(${sql}) * FLOOR(ABS(${sql}) + 0.5) AS BIGINT)`;
@@ -172,8 +165,6 @@ export class PolarsDialect extends ArrowDialect {
   // "-0", 1 / -0.0 is -Infinity).
   neg(sql, t) { return t === 'double' ? `(${sql} * -1)` : `(-${sql})`; }
   literal(v, t) { return Object.is(v, -0) && t === 'double' ? '(CAST(0 AS DOUBLE PRECISION) * -1)' : super.literal(v, t); }
-  datetime(v) { return /\d:\d/.test(v) ? `TIMESTAMP ${this.str(v)}` : `TIMESTAMP ${this.str(`${v} 00:00:00`)}`; }
-  blankOf(t) { return t === 'datetime' || t === 'date' ? "TIMESTAMP '1899-12-30 00:00:00'" : super.blankOf(t); }
   // generate_series as a table (its scalar form is a list); dates by a step of n days
   // (pola-rs/polars#31054).
   series(start, end, step, t) {
@@ -259,9 +250,6 @@ export class PolarsDialect extends ArrowDialect {
     // The time in UTC as a TIMESTAMP: Polars' timezone('UTC', now()) keeps the zone (now() a
     // naive timestamp: pola-rs/polars#31355), which no TIMESTAMP compares with.
     if (name === 'utcnow') return "CAST(timezone('UTC', now()) AS TIMESTAMP)";
-    if (name === 'utctoday') return "CAST(CAST(timezone('UTC', now()) AS DATE) AS TIMESTAMP)";
-    // The functions of a date that give a DATE: a TIMESTAMP.
-    if (DATES.has(name)) return `CAST(${super.fn(name, a, nodes)} AS TIMESTAMP)`;
     const [x, y, z] = a;
     switch (name) {
       case 'round': {
@@ -298,8 +286,8 @@ export class PolarsDialect extends ArrowDialect {
       }
       case 'eomonth': {
         const k = constInt(nodes[1]);
-        if (k != null) return `CAST(last_day(${months(x, k)}) AS TIMESTAMP)`;
-        return `CAST(last_day(${x} + ${int(y)} * INTERVAL '1 month') AS TIMESTAMP)`;
+        if (k != null) return `last_day(${months(x, k)})`;
+        return `last_day(${x} + ${int(y)} * INTERVAL '1 month')`;
       }
       case 'add_interval': {
         const u = unit(z), k = constInt(nodes[1]);

@@ -43,7 +43,7 @@ test('a date moved by a constant number of months or days: that number alone, on
   for (const [dialect, year, days] of [
     ['duckdb', /to_months\(-12\)/, /to_days\(2\)/],
     ['tsql', /DATEADD\(MONTH, -12, /, /DATEADD\(DAY, 2, /],
-    ['polars', /_c\d+ - INTERVAL '12 months'/, /_c\d+ \+ INTERVAL '2 days'/],
+    ['polars', /_c\d+ \+ INTERVAL '-12 months'/, /_c\d+ \+ INTERVAL '2 days'/],
     ['sparksql', /ADD_MONTHS\(CAST\(_c\d+ AS DATE\), -12\)/, /\+ 2L \* 86400000000L\)/],
   ]) {
     const of = compilerFor(dialect);

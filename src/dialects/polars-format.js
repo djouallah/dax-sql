@@ -3,6 +3,7 @@
 // Uses Polars's printf('%.14e', ...) + DECIMAL(38,n) half-away-from-zero rounding, guarding every
 // CAST / log10 / repeat against eager CASE branch evaluation.
 import { cultureNamed } from '../format.js';
+import { bindAs } from './arrow-format.js';
 
 const q = s => `'${String(s).replace(/'/g, "''")}'`;
 const cat = parts => (parts.length ? (parts.length === 1 ? parts[0] : `(${parts.join(' || ')})`) : "''");
@@ -14,9 +15,9 @@ const cat = parts => (parts.length ? (parts.length === 1 ? parts[0] : `(${parts.
 export function polarsGeneralNumber(x, t) {
   if (t === 'int') return `CAST(${x} AS TEXT)`;
   if (t === 'bool') return `CASE ${x} WHEN TRUE THEN 'True' WHEN FALSE THEN 'False' END`;
-  const d = `CAST(${x} AS DOUBLE PRECISION)`;
+  const d = 'dax_gd';
   const ad = `abs(${d})`;
-  const pe = `printf('%.14e', ${ad})`;
+  const pe = 'dax_gp';
   const e = `COALESCE(TRY_CAST(split_part(${pe}, 'e', 2) AS INTEGER), 0)`;
   const mant = `rtrim(rtrim(split_part(${pe}, 'e', 1), '0'), '.')`;
   const digs = `replace(${mant}, '.', '')`;
@@ -26,7 +27,8 @@ export function polarsGeneralNumber(x, t) {
   const sci = `(${sign} || ${mant} || 'E' || CASE WHEN ${e} < 0 THEN '-' ELSE '+' END || ${expStr})`;
   const sub1 = `(${sign} || '0.' || repeat('0', LEAST(GREATEST(-(${e}) - 1, 0), 15)) || ${digs})`;
   const ge1 = `(${sign} || CASE WHEN ${k} <= (${e} + 1) THEN ${digs} || repeat('0', LEAST(GREATEST((${e} + 1) - ${k}, 0), 15)) ELSE left(${digs}, LEAST(GREATEST(${e} + 1, 1), 15)) || '.' || substr(${digs}, LEAST(GREATEST(${e} + 2, 2), 16)) END)`;
-  return `CASE WHEN ${d} IS NULL THEN NULL WHEN (${d} = 'NaN'::float8) THEN 'NaN' WHEN ${ad} = CAST('Infinity' AS DOUBLE PRECISION) THEN CASE WHEN ${d} < 0 THEN '-Infinity' ELSE 'Infinity' END WHEN ${d} = 0 THEN CASE WHEN left(CAST(${d} AS TEXT), 1) = '-' THEN '-0' ELSE '0' END WHEN (${e} < 0 AND (${k} - ${e}) > 16) OR ${e} >= 15 THEN ${sci} WHEN ${e} < 0 THEN ${sub1} ELSE ${ge1} END`;
+  const body = `CASE WHEN ${d} IS NULL THEN NULL WHEN (${d} = 'NaN'::float8) THEN 'NaN' WHEN ${ad} = CAST('Infinity' AS DOUBLE PRECISION) THEN CASE WHEN ${d} < 0 THEN '-Infinity' ELSE 'Infinity' END WHEN ${d} = 0 THEN CASE WHEN left(CAST(${d} AS TEXT), 1) = '-' THEN '-0' ELSE '0' END WHEN (${e} < 0 AND (${k} - ${e}) > 16) OR ${e} >= 15 THEN ${sci} WHEN ${e} < 0 THEN ${sub1} ELSE ${ge1} END`;
+  return bindAs(d, `CAST(${x} AS DOUBLE PRECISION)`, bindAs(pe, `printf('%.14e', ${ad})`, body));
 }
 
 // m >= 0 rounded to n decimal places as exact DECIMAL text ("1234.50" or "1235").
@@ -138,17 +140,17 @@ export function formatNumber(x, spec, t, locale) {
   if (t === 'bool') { x = `CAST(${x} AS BIGINT)`; t = 'int'; }
   if (spec.bool) return `CASE WHEN (${x}) IS NULL THEN '' WHEN (${x}) <> 0 THEN ${q(spec.bool[0])} ELSE ${q(spec.bool[1])} END`;
   const vt = t === 'int' ? 'int' : 'double';
-  const v = vt === 'int' ? `(${x})` : `CAST(${x} AS DOUBLE PRECISION)`;
+  const v = 'dax_fv', bound = body => bindAs(v, vt === 'int' ? x : `CAST(${x} AS DOUBLE PRECISION)`, body);
   const [pos, neg, zero] = spec.sections;
   const z = zeroLiteral(zero ?? pos, separators);
   if (!neg) {
     const a = `abs(${v})`, body = section(pos, a, vt, separators);
     const sign = `CASE WHEN ${v} < 0 THEN '-' ELSE '' END || `;
     const rz = roundsToZero(pos, a, vt);
-    return `CASE WHEN ${v} IS NULL THEN '' WHEN ${v} = 0 OR ${rz} THEN ${z} ELSE ${sign}${body} END`;
+    return bound(`CASE WHEN ${v} IS NULL THEN '' WHEN ${v} = 0 OR ${rz} THEN ${z} ELSE ${sign}${body} END`);
   }
   const minus = `(-${v})`;
   const negText = `CASE WHEN ${roundsToZero(neg, minus, vt)} THEN ${z} ELSE ${section(neg, minus, vt, separators)} END`;
   const posText = zero ? `CASE WHEN ${roundsToZero(pos, v, vt)} THEN ${z} ELSE ${section(pos, v, vt, separators)} END` : section(pos, v, vt, separators);
-  return `CASE WHEN ${v} IS NULL THEN '' WHEN ${v} > 0 THEN ${posText} WHEN ${v} = 0 THEN ${z} ELSE ${negText} END`;
+  return bound(`CASE WHEN ${v} IS NULL THEN '' WHEN ${v} > 0 THEN ${posText} WHEN ${v} = 0 THEN ${z} ELSE ${negText} END`);
 }

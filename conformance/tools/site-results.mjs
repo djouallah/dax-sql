@@ -33,7 +33,7 @@ const iceblood = read(join(dir, 'iceblood-report', 'iceblood.json'));
 const icebloodOssie = read(join(dir, 'iceblood-report', 'ossie-iceblood.json'));
 if (icebloodOssie?.allPlansMatch && [iceblood, icebloodOssie].every(r =>
   r?.queries?.length && r.queries.every(q => q.outcome === 'match'))) {
-  ENGINES.push({ engine: 'Iceblood', path: 'unnested', pathDetail: 'Unchanged DuckDB SQL executed by Iceblood', version: '0.1.5', artifact: 'iceblood-report', report: 'iceblood.json', times: 'iceblood-times.json', ossieArtifact: 'iceblood-report', ossieReport: 'ossie-iceblood.json' });
+  ENGINES.push({ engine: 'Iceblood', path: 'unnested', pathDetail: 'Unchanged DuckDB SQL executed by Iceblood', version: '0.3.0', artifact: 'iceblood-report', report: 'iceblood.json', times: 'iceblood-times.json', ossieArtifact: 'iceblood-report', ossieReport: 'ossie-iceblood.json' });
 }
 
 // Contoso V2 10M (50 SQLBI DAX Patterns queries): auto-generated SQL from DAX vs manually written

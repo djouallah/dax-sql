@@ -2,8 +2,10 @@
 // (https://github.com/sql-bi/Contoso-Data-Generator-V2-Data, MIT License) on DuckDB, Iceblood
 // (DuckDB's SQL, unchanged), Polars, or Spark SQL (LakeSail Sail).
 //
-//   node conformance/tools/sqlbi/run.mjs --engine duckdb|iceblood|polars|sparksql --parquet-dir <dir>
+//   node conformance/tools/sqlbi/run.mjs --engine duckdb|iceblood|polars|sparksql --parquet-dir <dir> | --iceberg <size>
 //     [--answers <duckdb.json>] [--report <out.json>] [--timeout 120] [--facts]
+// --iceberg: the tables upload-iceberg.py wrote, read through OneLake's Iceberg REST catalog
+// (ONELAKE_WAREHOUSE=<workspace id>/<lakehouse id>, ONELAKE_TOKEN) in place of local Parquet.
 // --facts (duckdb): compiled as a host does that ran factsCheck() on the data first and knows how
 // many rows each table has (tableRows); the check's time is
 // in the summary, not in the queries'.
@@ -13,6 +15,7 @@ import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
 import { availableParallelism, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createCompiler } from '../../../src/index.js';
 import { tmslToModel } from '../../../formats/tmsl.js';
 import { digestRows, explainRows, ordered, sameRows } from '../rows.mjs';
@@ -25,11 +28,12 @@ const withFacts = args.includes('--facts');
 const opt = (name, d) => { const i = args.indexOf(name); return i < 0 ? d : args.splice(i, 2)[1]; };
 const engineName = opt('--engine', 'duckdb');
 const parquetDir = opt('--parquet-dir', null);
+const icebergSize = opt('--iceberg', null);
 const answersFile = opt('--answers', null);
 const reportFile = opt('--report', null);
 const timeoutSec = Number(opt('--timeout', 120));
-if (!parquetDir && engineName !== 'tsql' && engineName !== 'hand-tsql') {
-  throw new Error('usage: run.mjs --engine duckdb|hand-duckdb|iceblood|polars|sparksql|tsql|hand-tsql --parquet-dir <dir> [--answers file] [--report file]');
+if (!parquetDir && !icebergSize && engineName !== 'tsql' && engineName !== 'hand-tsql') {
+  throw new Error('usage: run.mjs --engine duckdb|hand-duckdb|iceblood|polars|sparksql|tsql|hand-tsql --parquet-dir <dir> | --iceberg <size> [--answers file] [--report file]');
 }
 
 const TABLES = ['sales', 'product', 'customer', 'store', 'date', 'currencyexchange'];
@@ -55,6 +59,12 @@ const tablePaths = parquetDir ? Object.fromEntries(TABLES.map(t => {
   if (!p) throw new Error(`Could not find parquet for table "${t}" under ${parquetDir}`);
   return [t, p];
 })) : {};
+
+// The same tables in OneLake, and what every engine attaches their catalog with.
+const ICEBERG_ENDPOINT = 'https://onelake.table.fabric.microsoft.com/iceberg';
+const { ONELAKE_WAREHOUSE: warehouse, ONELAKE_TOKEN: token } = process.env;
+if (icebergSize && !(warehouse && token)) throw new Error('--iceberg needs ONELAKE_WAREHOUSE and ONELAKE_TOKEN');
+const icebergTables = icebergSize ? Object.fromEntries(TABLES.map(t => [t, `daxconf.sqlbi_${icebergSize}_iceberg_${t}`])) : null;
 
 const bim = JSON.parse(readFileSync(new URL('./model.bim', import.meta.url), 'utf8'));
 const model = tmslToModel(bim);
@@ -99,6 +109,10 @@ const normCell = v => {
 const normRows = rows => rows.map(r => r.map(normCell));
 // The files of a table, as DuckDB's read_parquet takes them.
 const parquetSpec = p => (statSync(p).isDirectory() ? `${p.replace(/\\/g, '/')}/*.parquet` : p.replace(/\\/g, '/'));
+// Each table's name and the FROM that DuckDB's SQL reads it with.
+const sources = icebergTables
+  ? Object.entries(icebergTables).map(([t, name]) => [t, `onelake.${name}`])
+  : Object.entries(tablePaths).map(([t, p]) => [t, `read_parquet('${parquetSpec(p)}')`]);
 
 let results = [];
 
@@ -107,11 +121,17 @@ if (engineName === 'duckdb' || engineName === 'hand-duckdb') {
   const { DuckDBInstance } = require('@duckdb/node-api');
   const db = await DuckDBInstance.create(':memory:');
   const con = await db.connect();
-  for (const [t, p] of Object.entries(tablePaths)) {
-    await con.run(`CREATE VIEW "${t}" AS SELECT * FROM read_parquet('${parquetSpec(p)}')`);
+  if (icebergTables) {
+    // (The azure extension's own transport fails OneLake's TLS handshake on Linux.)
+    await con.run(`INSTALL iceberg; LOAD iceberg; INSTALL azure; LOAD azure;
+      SET GLOBAL azure_transport_option_type = 'curl';
+      CREATE SECRET onelake_storage (TYPE azure, PROVIDER access_token, ACCESS_TOKEN '${token}');
+      ATTACH '${warehouse}' AS onelake (TYPE iceberg, URI '${ICEBERG_ENDPOINT}', TOKEN '${token}',
+        ACCESS_DELEGATION_MODE 'none', MAX_TABLE_STALENESS '60 minutes')`);
   }
-  // Warm OS page cache across all Parquet files before timing.
-  for (const t of Object.keys(tablePaths)) tableRows.set(t, Number((await con.runAndReadAll(`SELECT COUNT(*) FROM "${t}"`)).getRows()[0][0]));
+  for (const [t, from] of sources) await con.run(`CREATE VIEW "${t}" AS SELECT * FROM ${from}`);
+  // Each table opened (and counted) before timing.
+  for (const t of TABLES) tableRows.set(t, Number((await con.runAndReadAll(`SELECT COUNT(*) FROM "${t}"`)).getRows()[0][0]));
   if (withFacts) {
     const check = compiler.factsCheck(), t0 = performance.now();
     compiler.setFacts(check.read((await con.runAndReadAll(check.sql)).getRowsJS()[0]));
@@ -140,10 +160,14 @@ if (engineName === 'duckdb' || engineName === 'hand-duckdb') {
   }
 } else if (engineName === 'iceblood') {
   const { session } = await import('../../engines/dax-sql-iceblood/adapter.mjs');
-  const views = Object.entries(tablePaths).map(([t, p]) => `CREATE TEMP VIEW "${t}" AS SELECT * FROM read_parquet('${parquetSpec(p)}')`);
-  const s = session(views, { workers: availableParallelism(), timeoutSec });
+  const setup = [
+    ...(icebergTables ? [`ATTACH '${warehouse}' AS onelake (TYPE iceberg, URI '${ICEBERG_ENDPOINT}', TOKEN getenv('AZURE_STORAGE_TOKEN'))`] : []),
+    ...sources.map(([t, from]) => `CREATE TEMP VIEW "${t}" AS SELECT * FROM ${from}`),
+  ];
+  const env = icebergTables ? { AZURE_STORAGE_ACCOUNT: 'onelake', AZURE_STORAGE_ENDPOINT: 'https://onelake.blob.fabric.microsoft.com', AZURE_STORAGE_TOKEN: token } : undefined;
+  const s = session(setup, { workers: availableParallelism(), timeoutSec, env });
   try {
-    for (const t of Object.keys(tablePaths)) await s.run(`SELECT COUNT(*) FROM "${t}"`);
+    for (const t of TABLES) await s.run(`SELECT COUNT(*) FROM "${t}"`);
     for (const q of compiled) {
       const t0 = performance.now();
       try {
@@ -163,15 +187,20 @@ if (engineName === 'duckdb' || engineName === 'hand-duckdb') {
   try {
     const jobsFile = join(work, 'jobs.json');
     const outFile = join(work, 'out.json');
-    writeFileSync(jobsFile, JSON.stringify({ tables: tablePaths, queries: compiled.map(q => ({ id: q.id, group: q.group, sql: q.sql, bytes: q.bytes })) }));
+    writeFileSync(jobsFile, JSON.stringify({ tables: tablePaths, iceberg: icebergTables, queries: compiled.map(q => ({ id: q.id, group: q.group, sql: q.sql, bytes: q.bytes })) }));
     const py = `
 import datetime, json, os, sys, time
 import polars as pl
 jobs = json.load(open(sys.argv[1], encoding="utf-8"))
 ctx = pl.SQLContext()
-for name, p in jobs["tables"].items():
-    spec = os.path.join(p, "*.parquet") if os.path.isdir(p) else p
-    lf = pl.scan_parquet(spec)
+if jobs["iceberg"]:
+    sys.path.insert(0, sys.argv[3])
+    from onelake import catalog
+    cat, storage = catalog(), {"bearer_token": os.environ["ONELAKE_TOKEN"]}
+    scans = {name: pl.scan_iceberg(t, catalog=cat, storage_options=storage) for name, t in jobs["iceberg"].items()}
+else:
+    scans = {name: pl.scan_parquet(os.path.join(p, "*.parquet") if os.path.isdir(p) else p) for name, p in jobs["tables"].items()}
+for name, lf in scans.items():
     schema = lf.collect_schema()
     casts = [pl.col(c).cast(pl.Datetime("us")) for c, dt in schema.items() if dt == pl.Date]
     if casts:
@@ -195,7 +224,7 @@ for q in jobs["queries"]:
         out.append({"id": q["id"], "group": q["group"], "ms": None, "bytes": q["bytes"], "error": str(e).splitlines()[0][:300]})
 json.dump(out, open(sys.argv[2], "w", encoding="utf-8"))
 `;
-    const r = spawnSync(process.env.PY || 'python', ['-c', py, jobsFile, outFile], { stdio: 'inherit', timeout: timeoutSec * 1000 * compiled.length });
+    const r = spawnSync(process.env.PY || 'python', ['-c', py, jobsFile, outFile, fileURLToPath(new URL('.', import.meta.url))], { stdio: 'inherit', timeout: timeoutSec * 1000 * compiled.length });
     if (r.status !== 0) throw new Error(`Polars worker exited with ${r.status}`);
     const raw = JSON.parse(readFileSync(outFile, 'utf8'));
     const qById = new Map(compiled.map(q => [q.id, q]));
@@ -212,9 +241,15 @@ json.dump(out, open(sys.argv[2], "w", encoding="utf-8"))
   const work = mkdtempSync(join(tmpdir(), 'sqlbi-sparksql-'));
   try {
     const modelsFile = join(work, 'models.json');
-    writeFileSync(modelsFile, JSON.stringify({ '': tablePaths }));
+    writeFileSync(modelsFile, JSON.stringify({ '': icebergTables ? Object.fromEntries(Object.entries(icebergTables).map(([t, name]) => [t, `table:${name}`])) : tablePaths }));
+    const env = icebergTables ? {
+      ...process.env,
+      AZURE_STORAGE_TOKEN: token,
+      SAIL_CATALOG__LIST: `[{type="onelake", name="onelake", url="${warehouse}", api="iceberg", bearer_token="${token}", table_cache_type="session", table_cache_ttl_secs=3600, database_cache_type="session", database_cache_ttl_secs=3600}]`,
+      RUST_LOG: 'warn,sail_iceberg::lake_source=error',
+    } : process.env;
     const spawnWorker = () => {
-      const p = spawn(process.env.PY || 'python', [workerPy, modelsFile], { stdio: ['pipe', 'pipe', 'inherit'] });
+      const p = spawn(process.env.PY || 'python', [workerPy, modelsFile], { stdio: ['pipe', 'pipe', 'inherit'], env });
       const waiting = [];
       createInterface({ input: p.stdout }).on('line', l => {
         const fn = waiting.shift();
@@ -232,7 +267,7 @@ json.dump(out, open(sys.argv[2], "w", encoding="utf-8"))
     let w = spawnWorker();
     const ready = await w.ask(null, 120000);
     if (!ready.ready) throw new Error(ready.error ?? 'Sail worker failed to start');
-    for (const name of Object.keys(tablePaths)) await w.ask({ sql: `SELECT COUNT(*) FROM \`${name}\`` }, 120000);
+    for (const name of TABLES) await w.ask({ sql: `SELECT COUNT(*) FROM \`${name}\`` }, 120000);
     for (const q of compiled) {
       const got = await w.ask({ sql: q.sql }, timeoutSec * 1000);
       if (got.timeout || got.crashed) {

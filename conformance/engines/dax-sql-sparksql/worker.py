@@ -1,7 +1,7 @@
 # Runs Spark SQL queries on LakeSail Sail (pysail + pyspark Spark Connect), one query per stdin
 # JSON line, for adapter.mjs.
 #   python worker.py <models.json>
-# Registers each model's Parquet files as temp views `<model>__<table>`, prints {"ready": true},
+# Registers each model's Parquet files (or, as `table:<name>`, a catalog's tables) as temp views `<model>__<table>`, prints {"ready": true},
 # then reads {"sql": "..."} per line and writes {"rows": [...], "ms": N} or {"error": "..."}.
 import datetime
 import decimal
@@ -84,7 +84,7 @@ def main():
     for model_name, tables in models.items():
         for tbl_name, path in tables.items():
             view_name = f"{model_name}__{tbl_name}" if model_name else tbl_name
-            df = spark.read.parquet(path)
+            df = spark.table(path[6:]) if path.startswith("table:") else spark.read.parquet(path)
             cols = [
                 F.col(f"`{f.name}`").cast("timestamp").alias(f.name)
                 if f.dataType.simpleString() == "date"

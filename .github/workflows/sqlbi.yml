@@ -1,8 +1,11 @@
 name: SQLBI Benchmark
 
 # Runs 50 canonical SQLBI DAX Patterns queries (conformance/tools/sqlbi/) over SQLBI's official
-# Contoso V2 Parquet dataset (https://github.com/sql-bi/Contoso-Data-Generator-V2-Data, MIT License)
-# on DuckDB, Iceblood (the baseline), Polars, and Spark SQL (LakeSail Sail).
+# Contoso V2 dataset (https://github.com/sql-bi/Contoso-Data-Generator-V2-Data, MIT License) as
+# Iceberg tables in OneLake (written once by upload-iceberg.py), on DuckDB, Iceblood (the baseline),
+# Polars, and Spark SQL (LakeSail Sail), each through OneLake's Iceberg REST catalog.
+#
+# The identity is the Oracle's OIDC federated login (oracle.yml); the lakehouse is TSQL_DB of WS_ID.
 
 on:
   workflow_dispatch:
@@ -27,9 +30,13 @@ env:
 permissions:
   contents: read
   actions: read
+  id-token: write   # OIDC federated login to Azure
+
+concurrency:
+  group: sqlbi
 
 jobs:
-  # Run all the Local Parquet engines sequentially on the exact same VM so comparisons against the
+  # Run all the engines sequentially on the exact same VM so comparisons against the
   # Iceblood baseline have zero cross-VM CPU SKU variance.
   benchmark:
     runs-on: ubuntu-latest
@@ -84,17 +91,38 @@ jobs:
           curl -fsSL "$URL" -o "$RUNNER_TEMP/sqlbi.7z"
           7z x "$RUNNER_TEMP/sqlbi.7z" -o"$RUNNER_TEMP/sqlbi-$SIZE" -y >/dev/null
           rm -f "$RUNNER_TEMP/sqlbi.7z"
+      - run: pip install -q "duckdb>=2.0.1" "pyiceberg[pyarrow,adlfs]>=0.12.0"
+      - name: Azure federated login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+      - name: The lakehouse and OneLake's token
+        env:
+          WS_ID: ${{ vars.WS_ID }}
+          TSQL_DB: ${{ vars.TSQL_DB }}
+        run: |
+          LH=$(az rest --resource https://api.fabric.microsoft.com --url "https://api.fabric.microsoft.com/v1/workspaces/$WS_ID/lakehouses" \
+            --query "value[?displayName=='$TSQL_DB'].id | [0]" -o tsv)
+          test -n "$LH"
+          TOKEN=$(az account get-access-token --resource https://storage.azure.com --query accessToken -o tsv)
+          echo "::add-mask::$TOKEN"
+          echo "ONELAKE_WAREHOUSE=$WS_ID/$LH" >> "$GITHUB_ENV"
+          echo "ONELAKE_TOKEN=$TOKEN" >> "$GITHUB_ENV"
+      - name: Contoso V2 as Iceberg tables in OneLake
+        run: python conformance/tools/sqlbi/upload-iceberg.py "$SIZE" "$RUNNER_TEMP/sqlbi-$SIZE"
       - name: Run 50 SQLBI DAX Patterns queries on DuckDB (auto-generated)
         run: |
           node conformance/tools/sqlbi/run.mjs --engine duckdb \
-            --parquet-dir "$RUNNER_TEMP/sqlbi-$SIZE" \
+            --iceberg "$SIZE" \
             --timeout "$TIMEOUT" \
             --report "$RUNNER_TEMP/duckdb.json"
       - name: Run 50 SQLBI DAX Patterns queries on DuckDB (auto-generated, facts known)
         continue-on-error: true
         run: |
           node conformance/tools/sqlbi/run.mjs --engine duckdb --facts \
-            --parquet-dir "$RUNNER_TEMP/sqlbi-$SIZE" \
+            --iceberg "$SIZE" \
             --answers "$RUNNER_TEMP/duckdb.json" \
             --timeout "$TIMEOUT" \
             --report "$RUNNER_TEMP/duckdb-facts.json"
@@ -103,7 +131,7 @@ jobs:
         run: |
           npm install --no-save --no-audit --no-fund iceblood@0.3.0
           node conformance/tools/sqlbi/run.mjs --engine iceblood \
-            --parquet-dir "$RUNNER_TEMP/sqlbi-$SIZE" \
+            --iceberg "$SIZE" \
             --answers "$RUNNER_TEMP/duckdb.json" \
             --timeout "$TIMEOUT" \
             --report "$RUNNER_TEMP/iceblood.json"
@@ -113,7 +141,7 @@ jobs:
           PY: python
         run: |
           node conformance/tools/sqlbi/run.mjs --engine polars \
-            --parquet-dir "$RUNNER_TEMP/sqlbi-$SIZE" \
+            --iceberg "$SIZE" \
             --answers "$RUNNER_TEMP/duckdb.json" \
             --timeout "$TIMEOUT" \
             --report "$RUNNER_TEMP/polars.json"
@@ -123,32 +151,32 @@ jobs:
           PY: python
         run: |
           node conformance/tools/sqlbi/run.mjs --engine sparksql \
-            --parquet-dir "$RUNNER_TEMP/sqlbi-$SIZE" \
+            --iceberg "$SIZE" \
             --answers "$RUNNER_TEMP/duckdb.json" \
             --timeout "$TIMEOUT" \
             --report "$RUNNER_TEMP/sparksql.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: sqlbi-report-duckdb
+          name: sqlbi-iceberg-duckdb
           path: ${{ runner.temp }}/duckdb.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: sqlbi-report-duckdb-facts
+          name: sqlbi-iceberg-duckdb-facts
           path: ${{ runner.temp }}/duckdb-facts.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: sqlbi-report-iceblood
+          name: sqlbi-iceberg-iceblood
           path: ${{ runner.temp }}/iceblood.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: sqlbi-report-polars
+          name: sqlbi-iceberg-polars
           path: ${{ runner.temp }}/polars.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: sqlbi-report-sparksql
+          name: sqlbi-iceberg-sparksql
           path: ${{ runner.temp }}/sparksql.json

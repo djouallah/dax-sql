@@ -60,7 +60,9 @@ const tablePaths = parquetDir ? Object.fromEntries(TABLES.map(t => {
   return [t, p];
 })) : {};
 
-// The same tables in OneLake, and what every engine attaches their catalog with.
+// The same tables in OneLake, and what every engine attaches their catalog with. Each engine keeps its
+// own defaults, and none a catalog answer past its query (DuckDB's MAX_TABLE_STALENESS), which not
+// every engine can.
 const ICEBERG_ENDPOINT = 'https://onelake.table.fabric.microsoft.com/iceberg';
 const { ONELAKE_WAREHOUSE: warehouse, ONELAKE_TOKEN: token } = process.env;
 if (icebergSize && !(warehouse && token)) throw new Error('--iceberg needs ONELAKE_WAREHOUSE and ONELAKE_TOKEN');
@@ -127,7 +129,7 @@ if (engineName === 'duckdb' || engineName === 'hand-duckdb') {
       SET GLOBAL azure_transport_option_type = 'curl';
       CREATE SECRET onelake_storage (TYPE azure, PROVIDER access_token, ACCESS_TOKEN '${token}');
       ATTACH '${warehouse}' AS onelake (TYPE iceberg, URI '${ICEBERG_ENDPOINT}', TOKEN '${token}',
-        ACCESS_DELEGATION_MODE 'none', MAX_TABLE_STALENESS '60 minutes')`);
+        ACCESS_DELEGATION_MODE 'none')`);
   }
   for (const [t, from] of sources) await con.run(`CREATE VIEW "${t}" AS SELECT * FROM ${from}`);
   // Each table opened (and counted) before timing.
@@ -150,7 +152,7 @@ if (engineName === 'duckdb' || engineName === 'hand-duckdb') {
         id: q.id, group: q.group, ms, bytes: q.bytes, rows: rows.length,
         hash: digestRows(rows, q.ordered),
         ...(engineName === 'duckdb' && rows.length <= 5000 ? { data: rows } : {}),
-        ...(engineName === 'hand-duckdb' ? { _rows: rows } : {}),
+        ...(answersFile ? { _rows: rows } : {}),
         outcome: 'same',
       });
     } catch (e) {
@@ -245,7 +247,7 @@ json.dump(out, open(sys.argv[2], "w", encoding="utf-8"))
     const env = icebergTables ? {
       ...process.env,
       AZURE_STORAGE_TOKEN: token,
-      SAIL_CATALOG__LIST: `[{type="onelake", name="onelake", url="${warehouse}", api="iceberg", bearer_token="${token}", table_cache_type="session", table_cache_ttl_secs=3600, database_cache_type="session", database_cache_ttl_secs=3600}]`,
+      SAIL_CATALOG__LIST: `[{type="onelake", name="onelake", url="${warehouse}", api="iceberg", bearer_token="${token}"}]`,
       RUST_LOG: 'warn,sail_iceberg::lake_source=error',
     } : process.env;
     const spawnWorker = () => {

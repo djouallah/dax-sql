@@ -562,7 +562,7 @@ svg.pgx.grab { cursor: grabbing; }
     <div class="enghead">
       <h2>Benchmark</h2>
     </div>
-    <span class="sub">50 SQLBI DAX Patterns queries on <a href="#model">Contoso V2</a> 10M (Local Parquet, single 2-vCPU runner): auto-generated SQL from DAX, with Iceblood as the baseline. Choose a row to inspect per-query timings or open any query in the Playground.</span>
+    <span class="sub">50 SQLBI DAX Patterns queries on <a href="#model">Contoso V2</a> 10M (Iceberg tables in OneLake, read over the network from one GitHub runner): auto-generated SQL from DAX, with Iceblood as the baseline. Choose a row to inspect per-query timings or open any query in the Playground.</span>
   </div>
   <div class="engstack">
     <div class="engl tw"><table id="bench-table"><thead><tr><th>Engine</th><th>Version</th><th class="n sep" title="Queries matching DuckDB on SQLBI Contoso V2 10M">Pass</th><th class="n" title="Total execution time across all matched queries">Total</th><th class="n" title="Median query latency">p50</th><th class="n" title="90th percentile query latency">p90</th><th class="n" title="99th percentile query latency">p99</th><th class="n" title="Total time relative to Iceblood">vs Iceblood</th></tr></thead><tbody></tbody></table></div>

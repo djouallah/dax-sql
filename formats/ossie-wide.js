@@ -107,6 +107,36 @@ function resolve(model, ref) {
   return null;
 }
 
+// The results of a value that is one of others (CASE, COALESCE, IF, NVL2, NULLIF) and the
+// conditions it tests; null for any other expression.
+function resultsOf(n) {
+  if (n.k === 'case') return [...n.whens.flatMap(([w, v]) => (n.base ? [v] : [w, v])), ...(n.else ? [n.else] : [])];
+  if (n.k !== 'call') return null;
+  switch (String(n.fn).toUpperCase()) {
+    case 'COALESCE': return n.args;
+    case 'IF': return n.args.length === 3 ? n.args : null;
+    case 'NVL2': return n.args.length === 3 ? n.args.slice(1) : null;
+    case 'NULLIF': return n.args.slice(0, 1);
+  }
+  return null;
+}
+const CONDITION_FNS = new Set(['STARTS_WITH', 'ENDS_WITH', 'CONTAINS', 'ISNULL', 'ISNOTNULL', 'REGEXP_LIKE']);
+// Whether an expression can be a filter by its form (a column is one: its datatype says, below).
+function isCondition(n) {
+  if (['name', 'bool', 'null', 'isnull', 'isdistinct', 'in', 'insub', 'between', 'like'].includes(n.k)) return true;
+  if (n.k === 'not') return isCondition(n.e);
+  if (n.k === 'bin') return n.op === 'AND' || n.op === 'OR' ? isCondition(n.l) && isCondition(n.r) : ['=', '<>', '<', '<=', '>', '>='].includes(n.op);
+  if (n.k === 'call' && CONDITION_FNS.has(String(n.fn).toUpperCase())) return true;
+  const rs = resultsOf(n);
+  return !!rs?.length && rs.every(isCondition);
+}
+// The columns a filter uses as conditions, not as what a comparison compares.
+function conditionColumns(n) {
+  if (n.k === 'name') return [n];
+  if (n.k === 'not') return conditionColumns(n.e);
+  if (n.k === 'bin') return n.op === 'AND' || n.op === 'OR' ? [...conditionColumns(n.l), ...conditionColumns(n.r)] : [];
+  return (resultsOf(n) ?? []).flatMap(conditionColumns);
+}
 // Row 1: the query's shape (Section 3.7).
 function entries(q, part, key) {
   const v = q[part];
@@ -162,6 +192,8 @@ export function wideToSql(doc, query, { binding = 'sql' } = {}) {
     let tree;
     try { tree = parse(window ? withoutWindows(f) : f); } catch (e) { fail('E_INVALID_QUERY', `the filter does not parse: ${e.message}`); }
     walk(tree, n => { if (n.k === 'call' && String(n.fn).toUpperCase() === 'METRIC') fail('E_INVALID_QUERY', 'METRIC() is reserved in OSSIE_SQL_2026'); });
+    // (A window's own code is row 8's.)
+    if (!window && !isCondition(tree)) fail('E_INVALID_QUERY', `filter is not a boolean expression: ${f}`);
     return { text: f, tree, window };
   });
   // 2. E_DEFERRED_MULTIPLE_FILTERS
@@ -192,6 +224,9 @@ export function wideToSql(doc, query, { binding = 'sql' } = {}) {
     walk(filterTree, n => { if (n.k === 'call' && AGGREGATES.has(String(n.fn).toUpperCase())) agg = true; });
     if (agg) fail('E_AGGREGATE_IN_WHERE', `filter has an aggregate: ${filter}`);
     if (filterWindow) fail('E_WINDOW_IN_WHERE', `filter has a window function: ${filter}`);
+    for (const n of conditionColumns(filterTree)) {
+      if (resolve(model, n.parts.join('.')).def.datatype !== 'Boolean') fail('E_INVALID_QUERY', `filter is not a boolean expression: ${filter}`);
+    }
   }
   // 8. The filter's fields of one dataset at most.
   const filterSets = [...new Set(filterRefs.map(r => r.ds))];

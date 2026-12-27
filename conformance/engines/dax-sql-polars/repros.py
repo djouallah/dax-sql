@@ -56,7 +56,7 @@ REPROS = [
     ("array_min (pola-rs/polars#31416)", "SELECT array_min([3, 1, 2]) AS lo", "array_lower"),
     ("array_reduce (pola-rs/polars#31416)", "SELECT array_reduce([1, 2, 3], lambda a, b: a + b) AS s", "array_sum"),
     ("a whole number over a decimal literal (pola-rs/polars#31418)", "SELECT 152 / 365.0 AS x", "a DOUBLE 365 in XNPV"),
-    ("a column over one value (by its reciprocal, by design: pola-rs/polars#23741, #30136)", "SELECT COUNT(*) AS wrong FROM (SELECT x / 10000.0e0 AS q, x / y AS r FROM (SELECT CAST(i * 7919 AS DOUBLE PRECISION) AS x, CAST(10000 + 0 * i AS DOUBLE PRECISION) AS y FROM generate_series(1, 1000) AS g(i)) AS s) AS z WHERE q <> r", "none: a quotient's last bit may be off"),
+    ("a column over one value (by its reciprocal, by design: pola-rs/polars#23741, #30136)", "SELECT COUNT(*) AS wrong FROM (SELECT x / 10000.0e0 AS q, x / y AS r FROM (SELECT CAST(i * 7919 AS DOUBLE PRECISION) AS x, CAST(10000 + 0 * i AS DOUBLE PRECISION) AS y FROM generate_series(1, 1000) AS g(i)) AS s) AS z WHERE q <> r", "the divisor times a 1 that is a column's"),
     ("WITH ... AS MATERIALIZED", "WITH x AS MATERIALIZED (SELECT a FROM t) SELECT * FROM x", "no MATERIALIZED"),
     ("ORDER BY inside SUM", "SELECT SUM(a ORDER BY a DESC) AS s FROM t", "SUM without ORDER BY"),
     ("error(msg)", "SELECT CASE WHEN a > 5 THEN error('boom') ELSE a END AS r FROM t", "none needed"),

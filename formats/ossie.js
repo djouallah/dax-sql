@@ -663,7 +663,7 @@ const PUBLISH = { version: '0.2.0.dev0', dialects: ['DAX', 'ANSI_SQL', 'SNOWFLAK
 const freeze = xs => Object.freeze([...xs]);
 export const OSSIE = Object.freeze({
   version: VERSION,
-  commit: 'fe4af51f8f33f5d9936db7256e81eb1b29fb37bd',
+  commit: 'f04ba81e3ba6ada74d7f19208af8709bedb10252',
   reads: freeze(READS),
   fabric: freeze(FABRIC_VERSIONS),
   dialects: Object.freeze({ reads: freeze(['DAX', 'OSSIE_SQL_2026', 'ANSI_SQL']), writes: freeze(['DAX', 'OSSIE_SQL_2026']), standard: 'OSSIE_SQL_2026' }),

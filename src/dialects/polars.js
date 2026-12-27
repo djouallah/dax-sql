@@ -1,6 +1,5 @@
 // Polars SQL (pl.SQLContext, Polars main): arrow.js's SQL, as Polars reads it, over the
-// query plan unnested, as T-SQL's: Polars main does not unnest every correlated subquery yet
-// (pola-rs/polars#31372, #31373); what it fails on correlated is its bug to file.
+// query plan unnested, as T-SQL's.
 // As arrow.js writes it, for Polars: WITH has no MATERIALIZED (a CTE is a lazy frame, computed
 // once where it is read); each relation a SELECT reads a CTE of its own (the suite in 111.6 s so,
 // 125.9 s nested); a blank-safe key is IS NOT DISTINCT FROM (as fast as = since
@@ -190,7 +189,14 @@ export class PolarsDialect extends ArrowDialect {
   // DECIMAL(38,10), by design: pola-rs/polars#29520), so that at scale the digits past it are
   // lost (tpcds fuzz3-0126 at SF1: 111.77739, DuckDB 111.777384). TRY_CAST avoids failing on
   // untaken string branches of variant CASEs (blind20261206x47654918857-0011).
-  div(a, b) { return `(TRY_CAST(${a} AS DOUBLE PRECISION) / TRY_CAST(${b} AS DOUBLE PRECISION))`; }
+  // Over one value (a constant, a total cross-joined) Polars multiplies a column by its reciprocal,
+  // whose last bit may be off (1889509.4000000001 for 18895094000 / 10000; by design:
+  // pola-rs/polars#23741, #30136), so that equal quotients do not tie. The divisor times a 1 that
+  // is a column's, the dividend's own: divided row by row, exactly.
+  div(a, b, cols = () => []) {
+    const of = cols(), d = `TRY_CAST(${b} AS DOUBLE PRECISION)`;
+    return `(TRY_CAST(${a} AS DOUBLE PRECISION) / ${of.length ? `(${d} * (1 + CAST((${of.map(c => `${c} IS NULL`).join(' OR ')}) AS DOUBLE PRECISION) * 0))` : d})`;
+  }
   // A decimal in arithmetic whose result is a double (a fixed decimal times a double): a double, as
   // DAX computes it. Polars keeps it a decimal, exactly (85.719 * 0.25 is 21.42975, where a double's
   // 21.429749999999998 rounds to 21.4297 as a fixed decimal, as Power BI has it).

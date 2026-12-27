@@ -1582,13 +1582,15 @@ differs from `arrow.js`'s:
 
 - No `MATERIALIZED`. Each relation a SELECT reads is a CTE of its own (`flatSql`): Polars runs the
   suite 13% faster so than with relations nested.
-- A value is written where it is read, not bound in a subquery's row, which Polars at that commit
-  refuses for a function's value and a later one computes far slower. A financial function of many stages (bonds, `RATE`,
+- A value is written where it is read, not bound in a subquery's row, which Polars computes far
+  slower. A financial function of many stages (bonds, `RATE`,
   `VDB`) is lifted instead: a CTE for each stage, over every row at once.
 - A date is a `TIMESTAMP` at midnight, as a DAX date is a date and time: a Polars `DATE` takes no
   time of day. A difference of dates in days is the days since 1970 (a date less a date is a
   duration).
 - A constant number of days or months is `INTERVAL 'k months'`, any other `n * INTERVAL '1 month'`.
+- A division's divisor is multiplied by a 1 that is a column's: over one value Polars multiplies by
+  the reciprocal, whose last bit may be off.
 - A blank-safe key is `IS NOT DISTINCT FROM` (no `ARRAY = ARRAY`, no `ROW()::record`).
 - `ROUND`'s places are a constant. Whole numbers are 64 bits: Polars computes a `CASE`'s
   branches no row takes, and a failing cast there fails the query.

@@ -154,6 +154,11 @@ test("polars FORMAT General Number uses Power BI leading-zeros + sig-digits <= 1
   assert.doesNotMatch(sql, /BETWEEN -4 AND 14/);
 });
 
+test('polars divides a column by one value exactly: the divisor times a 1 of the column\'s', async () => {
+  const { createCompiler } = await import('../src/index.js');
+  const c = createCompiler({ tables: [{ name: 'T', columns: [{ name: 'v', type: 'double' }] }] }, { dialect: 'polars' });
+  assert.match(c.compile('EVALUATE SELECTCOLUMNS(T, "x", T[v] / 10000)').sql, /\/ \(TRY_CAST\(.*\) \* \(1 \+ CAST\(\(\S+ IS NULL\) AS DOUBLE PRECISION\) \* 0\)\)/);
+});
 test("polars add_microseconds rounds in f64 (no NUMERIC corruption) and double->int uses TRY_CAST", async () => {
   const { createCompiler } = await import('../src/index.js');
   const c = createCompiler({ tables: [{ name: 'T', columns: [{ name: 'd', type: 'datetime' }, { name: 'q', type: 'int' }] }] }, { dialect: 'polars' });

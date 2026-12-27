@@ -809,7 +809,7 @@ export class PlanSql {
           const exact = A.slice(1).filter((_, i) => spaced(x.a[i + 1])).map(v => `${P[0]} = ${pad(v)}`);
           return `(${[...(rest.length ? [`${a} IN (${rest.join(', ')})`] : []), ...exact].join(' OR ')})`;
         },
-        add: () => `(${a} + ${b})`, sub: () => `(${a} - ${b})`, mul: () => `(${a} * ${b})`, div: () => this.d.div(a, b), neg: () => (this.d.neg ? this.d.neg(a, x.t) : `(-${a})`),
+        add: () => `(${a} + ${b})`, sub: () => `(${a} - ${b})`, mul: () => `(${a} * ${b})`, div: () => this.d.div(a, b, () => [...refsOf(x.a[0])].map(c => this.cn(c))), neg: () => (this.d.neg ? this.d.neg(a, x.t) : `(-${a})`),
         coalesce: () => `COALESCE(${A.join(', ')})`, nullif: () => `NULLIF(${a}, ${b})`,
         cast: () => this.d.cast(a, x.to, x.a[0].t), concat: () => this.d.concat(a, b),
         call: () => this.call(x.name, A, x.a, x.t),

@@ -1259,6 +1259,19 @@ test('Ossie main (#868, #848, #816, #753): opaque OSSIE_SQL_2026 in nonportable_
   }
 });
 
+test('Ossie Layer 3 (#990): a filter is a boolean expression', () => {
+  const doc = { version: OSSIE.version, name: 'shop', datasets: [{ name: 'orders', source: 'orders', fields: [
+    { name: 'id', datatype: 'String', expression: { sql: 'id' } }, { name: 'amount', datatype: 'Integer', expression: { sql: 'amount' } },
+    { name: 'is_urgent', datatype: 'Boolean', expression: { sql: 'is_urgent' } }, { name: 'flag', expression: { sql: 'is_urgent' } },
+  ], metrics: [{ name: 'total', expression: { sql: 'SUM(amount)' } }] }] };
+  const code = f => { try { wideToSql(doc, { metrics: ['orders.total'], filters: [f] }); return null; } catch (e) { return e.wide; } };
+  for (const f of ['orders.is_urgent', 'NOT orders.is_urgent', 'COALESCE(orders.is_urgent, FALSE)', 'NULLIF(orders.is_urgent, orders.amount)', 'orders.amount > 1 AND orders.is_urgent',
+    'CASE WHEN orders.amount > 100 THEN orders.is_urgent ELSE FALSE END', "STARTS_WITH(orders.id, 'O')", 'IF(orders.amount > 1, TRUE, FALSE)', 'NVL2(orders.id, TRUE, FALSE)', 'ISNULL(orders.id)']) assert.equal(code(f), null, f);
+  for (const f of ['orders.amount', 'orders.flag', 'orders.amount - 100', 'COALESCE(orders.amount, 0)', 'NULLIF(orders.amount, 0)', 'SUM(orders.amount)',
+    'CASE WHEN orders.amount > 100 THEN 1 ELSE 0 END', 'orders.is_urgent AND orders.amount']) assert.equal(code(f), 'E_INVALID_QUERY', f);
+  assert.equal(code('orders.missing'), 'E_NAME_NOT_FOUND');
+  assert.equal(code('orders.total'), 'E_AGGREGATE_IN_WHERE');
+});
 test('Ossie Layer 3 (#881): equal output column names allowed in single-branch and multi-branch queries', async () => {
   const doc = {
     version: OSSIE.version,

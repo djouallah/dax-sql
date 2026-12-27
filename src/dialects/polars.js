@@ -4,7 +4,8 @@
 // once where it is read); each relation a SELECT reads a CTE of its own (the suite in 111.6 s so,
 // 125.9 s nested); a blank-safe key is IS NOT DISTINCT FROM (as fast as = since
 // pola-rs/polars#31049); a number written as text is bound once, in a subquery's row (since
-// pola-rs/polars#31385), a short value written where it is read. What it writes differently:
+// pola-rs/polars#31385), a short value written where it is read (a row
+// with a constant or a function in it is a join: pola-rs/polars#31849). What it writes differently:
 // - ROUND's places a constant; a sum in no order (SUM takes no ORDER BY).
 // What each is for, on the Polars it runs on: conformance/engines/dax-sql-polars/repros.py.
 import { ArrowDialect } from './arrow.js';
@@ -63,7 +64,7 @@ export class PolarsDialect extends ArrowDialect {
   // An inner join's condition that holds a subquery in a WHERE: Polars refuses it in ON
   // ("subqueries are not currently supported in the JOIN ... ON clause": pola-rs/polars#31413).
   subqueryInOn = false;
-  // A key that binds a value in a subquery's row: Polars groups by none, a column below.
+  // A key that binds a value in a subquery's row: Polars groups by none, a column below (pola-rs/polars#31851).
   subqueryInAggregate = false;
   // Text as Power BI compares it equal (whatever the case of an ASCII letter, but é is no É): a key
   // equal for two texts exactly then, Polars having no TRANSLATE: the text upper, and its letters
@@ -135,7 +136,7 @@ export class PolarsDialect extends ArrowDialect {
 
   // Polars main supports error(msg) natively (pola-rs/polars#31182); guarded with `when`: under
   // GROUP BY, FIRST of a CASE raises one of a branch no row takes, where its own condition holds and
-  // an earlier branch's does too (repros.py).
+  // an earlier branch's does too (pola-rs/polars#31848).
   err(msg, t = 'double', when) {
     const e = when ? `CASE WHEN ${when} THEN error(${msg}) END` : `error(${msg})`;
     const ty = this.type(t);

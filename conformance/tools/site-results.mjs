@@ -37,15 +37,14 @@ if (icebloodMatches) {
   ENGINES.push({ engine: 'Iceblood', path: 'unnested', pathDetail: 'Unchanged DuckDB SQL executed by Iceblood', version: '0.3.0', artifact: 'iceblood-report', report: 'iceblood.json', times: 'iceblood-times.json', ossieArtifact: 'iceblood-report', ossieReport: 'ossie-iceblood.json', sqlbiArtifact: 'sqlbi-report-iceblood', sqlbiReport: 'iceblood.json', sqlbiStorage: 'Local' });
 }
 
-// Contoso V2 10M (50 SQLBI DAX Patterns queries): auto-generated SQL from DAX vs manually written
-// SQL baseline on Local Parquet.
+// Contoso V2 10M (50 SQLBI DAX Patterns queries): auto-generated SQL from DAX on
+// Local Parquet, each engine's time against Iceblood's.
 const BENCHMARKS = [
-  { engine: 'DuckDB (manual)', version: '2.0.1', mode: 'manual', modeDetail: 'Manually written DuckDB SQL for all 50 Contoso V2 10M queries (local baseline)', storage: 'Local', isFloor: true, artifact: 'sqlbi-report-hand-duckdb', report: 'hand-duckdb.json' },
-  { engine: 'DuckDB', version: '2.0.1', mode: 'auto-generated', modeDetail: 'Auto-generated DuckDB SQL from DAX (unnested plan)', storage: 'Local', isFloor: false, artifact: 'sqlbi-report-duckdb', report: 'duckdb.json' },
-  { engine: 'DuckDB (facts known)', version: '2.0.1', mode: 'auto-generated', modeDetail: 'Auto-generated DuckDB SQL from DAX, compiled after one factsCheck() of the data (which keys have no row), as a host does; the check is not in the times', storage: 'Local', isFloor: false, artifact: 'sqlbi-report-duckdb-facts', report: 'duckdb-facts.json' },
-  ...(icebloodMatches ? [{ engine: 'Iceblood', version: '0.3.0', mode: 'auto-generated', modeDetail: 'Auto-generated DuckDB SQL from DAX, unchanged, on Iceblood (unnested plan)', storage: 'Local', isFloor: false, artifact: 'sqlbi-report-iceblood', report: 'iceblood.json' }] : []),
-  { engine: 'Polars', version: 'main', mode: 'auto-generated', modeDetail: 'Auto-generated Polars SQL from DAX (unnested plan)', storage: 'Local', isFloor: false, artifact: 'sqlbi-report-polars', report: 'polars.json' },
-  { engine: 'LakeSail', version: '0.8', mode: 'auto-generated', modeDetail: 'Auto-generated Spark SQL (strict ANSI) from DAX on LakeSail Sail (unnested plan)', storage: 'Local', isFloor: false, artifact: 'sqlbi-report-sparksql', report: 'sparksql.json' },
+  ...(icebloodMatches ? [{ engine: 'Iceblood', version: '0.3.0', modeDetail: 'Auto-generated DuckDB SQL from DAX, unchanged, on Iceblood (unnested plan)', storage: 'Local', isFloor: true, artifact: 'sqlbi-report-iceblood', report: 'iceblood.json' }] : []),
+  { engine: 'DuckDB', version: '2.0.1', modeDetail: 'Auto-generated DuckDB SQL from DAX (unnested plan)', storage: 'Local', isFloor: false, artifact: 'sqlbi-report-duckdb', report: 'duckdb.json' },
+  { engine: 'DuckDB (facts known)', version: '2.0.1', modeDetail: 'Auto-generated DuckDB SQL from DAX, compiled after one factsCheck() of the data (which keys have no row), as a host does; the check is not in the times', storage: 'Local', isFloor: false, artifact: 'sqlbi-report-duckdb-facts', report: 'duckdb-facts.json' },
+  { engine: 'Polars', version: 'main', modeDetail: 'Auto-generated Polars SQL from DAX (unnested plan)', storage: 'Local', isFloor: false, artifact: 'sqlbi-report-polars', report: 'polars.json' },
+  { engine: 'LakeSail', version: '0.8', modeDetail: 'Auto-generated Spark SQL (strict ANSI) from DAX on LakeSail Sail (unnested plan)', storage: 'Local', isFloor: false, artifact: 'sqlbi-report-sparksql', report: 'sparksql.json' },
 ];
 
 // A query the engine did not answer in time: the adapters' errors that start with "timeout" (T-SQL's
@@ -93,7 +92,7 @@ for (const e of ENGINES) {
 const n = x => x.toLocaleString('en-US');
 const badges = Object.fromEntries(rows.map(r => [r.engine.replace(/\W/g, ''), `${n(r.match)} of ${n(r.queries)} match, ${n(r.notMatch)} do not`]));
 
-// Build dedicated Contoso V2 10M benchmark rows, referencing each storage group's hand-written floor.
+// Build dedicated Contoso V2 10M benchmark rows, referencing each storage group's baseline (isFloor).
 const floorByStorage = new Map();
 for (const b of BENCHMARKS) {
   if (!b.isFloor) continue;
@@ -137,7 +136,7 @@ for (const b of BENCHMARKS) {
     ...(x.outcome !== 'same' ? { detail: String(x.error || x.detail || x.outcome).split('\n')[0].slice(0, 400), dax: sqlbiDax.get(x.id) ?? null } : {}),
   }));
   benchmarks.push({
-    engine: b.engine, version: b.version, mode: b.mode, modeDetail: b.modeDetail,
+    engine: b.engine, version: b.version, modeDetail: b.modeDetail,
     storage: b.storage, isFloor: b.isFloor,
     pass: sbOk.length, total: sb.length, totalMs,
     p50Ms: pctOf(sbMs, 0.5), p90Ms: pctOf(sbMs, 0.9), p99Ms: pctOf(sbMs, 0.99),

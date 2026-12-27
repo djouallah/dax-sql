@@ -1,5 +1,5 @@
 // Hand-written optimal DuckDB SQL for all 50 SQLBI Contoso V2 benchmark queries.
-// Serves as the local DuckDB performance floor alongside compiled dax-sql plans.
+// For tuning by hand (run.mjs --engine hand-duckdb); CI and the site do not run it.
 export const HAND_DUCKDB = {
   '01-sales-by-category-year': `
 SELECT

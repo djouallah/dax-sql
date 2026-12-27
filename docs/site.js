@@ -196,7 +196,7 @@ async function loadEngines() {
   } catch {
     body.innerHTML = '<tr><td colspan="7">No results yet: CI writes them when the site is deployed.</td></tr>';
     obody.innerHTML = '<tr><td colspan="7">No Ossie SQL results yet: CI writes them when the site is deployed.</td></tr>';
-    bbody.innerHTML = '<tr><td colspan="9">No benchmark results yet: CI writes them when SQLBI Benchmark completes.</td></tr>';
+    bbody.innerHTML = '<tr><td colspan="8">No benchmark results yet: CI writes them when SQLBI Benchmark completes.</td></tr>';
     return;
   }
   const renderRows = list => list.map((e, i) => {
@@ -216,7 +216,7 @@ async function loadEngines() {
   }
 
   if (!benchmarks.length) {
-    bbody.innerHTML = '<tr><td colspan="9">No Contoso 10M benchmark results yet.</td></tr>';
+    bbody.innerHTML = '<tr><td colspan="8">No Contoso 10M benchmark results yet.</td></tr>';
     return;
   }
   bbody.innerHTML = benchmarks.map((b, i) => {
@@ -224,7 +224,7 @@ async function loadEngines() {
     const bad = b.pass < b.total;
     const failTitle = b.fails?.length ? ` title="${esc(b.fails.map(f => `${f.id}: ${f.detail}`).join('\n'))}"` : '';
     const ratio = b.vsFloor == null ? '—' : b.isFloor ? '1.00x (baseline)' : `${b.vsFloor.toFixed(2)}x`;
-    return `<tr data-bi="${i}"${b.isFloor ? ' class="floor"' : ''}><td><b>${esc(b.engine)}</b></td><td>${esc(b.version ?? '')}</td><td${modeTitle}><small>${esc(b.mode ?? '')}</small></td><td class="n sep${bad ? ' bad' : ''}"${failTitle}><b>${b.pass}/${b.total}</b></td><td class="n">${fmtMs(b.totalMs)}</td><td class="n">${fmtMs(b.p50Ms)}</td><td class="n">${fmtMs(b.p90Ms)}</td><td class="n">${fmtMs(b.p99Ms)}</td><td class="n"><b>${esc(ratio)}</b></td></tr>`;
+    return `<tr data-bi="${i}"${b.isFloor ? ' class="floor"' : ''}><td${modeTitle}><b>${esc(b.engine)}</b></td><td>${esc(b.version ?? '')}</td><td class="n sep${bad ? ' bad' : ''}"${failTitle}><b>${b.pass}/${b.total}</b></td><td class="n">${fmtMs(b.totalMs)}</td><td class="n">${fmtMs(b.p50Ms)}</td><td class="n">${fmtMs(b.p90Ms)}</td><td class="n">${fmtMs(b.p99Ms)}</td><td class="n"><b>${esc(ratio)}</b></td></tr>`;
   }).join('');
   for (const tr of bbody.querySelectorAll('tr[data-bi]')) tr.addEventListener('click', () => benchDetail(+tr.dataset.bi));
 }
@@ -238,10 +238,10 @@ function benchDetail(i) {
   detail.hidden = false;
   const b = benchmarks[i];
   const qs = [...(b.queries ?? [])].sort((a, c) => (c.ms ?? 1e9) - (a.ms ?? 1e9));
-  const summary = `${b.pass}/${b.total} matched · total ${fmtMs(b.totalMs)} · p50 ${fmtMs(b.p50Ms)} · p90 ${fmtMs(b.p90Ms)} · p99 ${fmtMs(b.p99Ms)}${b.vsFloor != null && !b.isFloor ? ` · ${b.vsFloor.toFixed(2)}x manual baseline` : ''}`;
+  const summary = `${b.pass}/${b.total} matched · total ${fmtMs(b.totalMs)} · p50 ${fmtMs(b.p50Ms)} · p90 ${fmtMs(b.p90Ms)} · p99 ${fmtMs(b.p99Ms)}${b.vsFloor != null && !b.isFloor ? ` · ${b.vsFloor.toFixed(2)}x Iceblood` : ''}`;
   const engDialect = /polars/i.test(b.engine) ? 'polars' : /spark|sail/i.test(b.engine) ? 'sparksql' : /fabric|tsql/i.test(b.engine) ? 'tsql' : 'duckdb';
   detail.innerHTML = `<h4>${esc(b.engine)}</h4><p class="sub">${esc(summary)}</p>`
-    + `<div class="tw"><table class="bq-table"><thead><tr><th>Query</th><th>Group</th><th class="n">Time</th><th class="n">Manual</th><th class="n">vs Manual</th><th>Status</th></tr></thead><tbody>`
+    + `<div class="tw"><table class="bq-table"><thead><tr><th>Query</th><th>Group</th><th class="n">Time</th><th class="n">Iceblood</th><th class="n">vs Iceblood</th><th>Status</th></tr></thead><tbody>`
     + qs.map(q => {
       const ratio = q.ms != null && q.floorMs ? `${(q.ms / q.floorMs).toFixed(2)}x` : '—';
       const st = q.outcome === 'same' ? 'ok' : esc(q.detail || q.outcome);

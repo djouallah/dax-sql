@@ -61,6 +61,6 @@
   "devDependencies": {
     "@duckdb/node-api": "^2.0.1-r.1",
     "c8": "^12.0.0",
-    "yaml": "2.8.1"
+    "yaml": "2.9.1"
   }
 }

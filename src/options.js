@@ -28,6 +28,7 @@ export function checkOptions(what, options, spec) {
   return options;
 }
 
+export const FACTS = ['orphans', 'trailingSpaces', 'mixedCase'];
 export const COMPILER = {
   tableSource: fn,
   tableRows: fn,
@@ -37,15 +38,17 @@ export const COMPILER = {
   assumeIntegrity: bool,
   trailingSpaces: fn,
   orphans: fn,
+  mixedCase: fn,
   user: str,
   userObjectId: str,
   roles: Object.assign(v => str(v) || (Array.isArray(v) && v.every(str)), { says: 'a role name or a list of them' }),
   params: object,
-  // factsCheck().read's: { orphans: { [rel.key]: bool }, trailingSpaces: { [column.key]: bool } }.
+  // factsCheck().read's: { orphans: { [rel.key]: bool }, trailingSpaces: { [column.key]: bool },
+  // mixedCase: { [rel.key]: bool } }.
   // (Its orphanSample, the missing keys it found, is the host's: taken and left unread here.)
-  facts: Object.assign(v => object(v) && Object.keys(v).every(k => k === 'orphans' || k === 'trailingSpaces' || k === 'orphanSample')
-    && ['orphans', 'trailingSpaces'].every(k => v[k] == null || (object(v[k]) && Object.values(v[k]).every(bool))),
-  { says: '{ orphans: { key: true or false }, trailingSpaces: { key: true or false } }, as factsCheck().read gives it' }),
+  facts: Object.assign(v => object(v) && Object.keys(v).every(k => FACTS.includes(k) || k === 'orphanSample')
+    && FACTS.every(k => v[k] == null || (object(v[k]) && Object.values(v[k]).every(bool))),
+  { says: '{ orphans: { key: true or false }, trailingSpaces: { key: true or false }, mixedCase: { key: true or false } }, as factsCheck().read gives it' }),
 };
 
 // (unnest and correlated name the plan there is with no option, from when each was one of its own.)
@@ -57,7 +60,7 @@ export const FACTS_CHECK = {
   tables: Object.assign(v => Array.isArray(v) && v.every(str), { says: 'a list of the model\'s table names' }),
   only: Object.assign(v => Array.isArray(v) && v.every(str), { says: 'a list of fact keys (factsCheck().tables\' keys)' }),
   // The incremental check (#40): the last answers, what happened to each table since, and its added rows.
-  previous: Object.assign(v => object(v) && ['orphans', 'trailingSpaces'].every(k => v[k] == null || (object(v[k]) && Object.values(v[k]).every(bool))),
+  previous: Object.assign(v => object(v) && FACTS.every(k => v[k] == null || (object(v[k]) && Object.values(v[k]).every(bool))),
     { says: '{ orphans: { key: bool }, trailingSpaces: { key: bool } }, the last answers (orphanSample taken and ignored)' }),
   changes: Object.assign(v => object(v) && Object.values(v).every(c => ['same', 'appended', 'kept', 'other'].includes(c)),
     { says: "{ table: 'same' | 'appended' | 'kept' | 'other' }" }),

@@ -7,7 +7,8 @@
 // The checkout and the models are read by db.mjs. Every SQL is written from the plan as
 // Substrait. DAXSQL_PLAN=1: the plan the optimizer's own passes make, not compile()'s.
 // DAXSQL_ORPHANS=1: the compiler told, for each relationship, whether its many side holds a key the
-// one side lacks (the orphans option), as the data says: the answers must be those without it.
+// one side lacks (the orphans option), and whether its text keys meet by ignoring case alone
+// (mixedCase), as the data says: the answers must be those without it.
 // The text columns that hold trailing spaces are found with the compiler's own statement
 // (trailingSpacesCheck) and given to it (the trailingSpaces option), as a host does: read trimmed,
 // as Power BI loads them. DAXSQL_TRIM=0: not.
@@ -35,9 +36,9 @@ async function paddedOf(db) {
   return new Set(columns.filter((c, i) => row[i] === true).map(c => c.key));
 }
 async function orphansOf(db) {
-  const { sql, rels } = e.createCompiler(db.model).orphanCheck();
-  const row = (await db.con.runAndReadAll(sql)).getRowsJS()[0];
-  return new Map(rels.map((r, i) => [r.key, row[i] === true]));
+  const c = e.createCompiler(db.model), only = c.orphanCheck().rels.map(r => r.key);
+  const { sql, read } = c.factsCheck({ only });
+  return sql ? read((await db.con.runAndReadAll(sql)).getRowsJS()[0]) : { orphans: {} };
 }
 for (const q of request.queries) {
   let answer;
@@ -48,11 +49,11 @@ for (const q of request.queries) {
       const known = process.env.DAXSQL_ORPHANS ? await orphansOf(d) : null;
       const padded = process.env.DAXSQL_TRIM === '0' ? null : await paddedOf(d);
       const executor = iceblood && await iceblood.open(d.con);
-      dbs.set(key, { ...d, executor, compilers: new Map(), orphans: known && (rel => known.get(rel.key)), padded: padded?.size ? (c => padded.has(c.key)) : null });
+      dbs.set(key, { ...d, executor, compilers: new Map(), known: known && { orphans: rel => known.orphans[rel.key], ...(known.mixedCase ? { mixedCase: rel => known.mixedCase[rel.key] } : {}) }, padded: padded?.size ? (c => padded.has(c.key)) : null });
     }
     const db = dbs.get(key);
     const roles = JSON.stringify(q.roles ?? null);
-    if (!db.compilers.has(roles)) db.compilers.set(roles, e.createCompiler(db.model, { columnNames: 'dax', user: ORACLE_USER, userObjectId: ORACLE_OBJECT_ID, ...(q.roles ? { roles: q.roles } : {}), ...(db.orphans ? { orphans: db.orphans } : {}), ...(db.padded ? { trailingSpaces: db.padded } : {}) }));
+    if (!db.compilers.has(roles)) db.compilers.set(roles, e.createCompiler(db.model, { columnNames: 'dax', user: ORACLE_USER, userObjectId: ORACLE_OBJECT_ID, ...(q.roles ? { roles: q.roles } : {}), ...(db.known ?? {}), ...(db.padded ? { trailingSpaces: db.padded } : {}) }));
     const c = db.compilers.get(roles);
     // Each EVALUATE of the query, in order (compileAll); one is the answer itself, several its
     // results. A SELECT (the SQL front end) is one.

@@ -170,6 +170,7 @@ export class SparkSqlDialect extends Dialect {
   }
 
   asciiUpper(sql, v) { return typeof v === 'string' ? this.str(v.replace(/[a-z]+/g, m => m.toUpperCase())) : `TRANSLATE(${sql}, 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')`; }
+  binaryText = true;
   foldText(sql) { return this.asciiUpper(sql); }
   firstOf(sql, order) { return `SUBSTRING(MIN(CASE WHEN ${sql} IS NOT NULL THEN CONCAT(LPAD(CAST(${order} AS STRING), 19, '0'), ${sql}) END), 20)`; }
   textSortKey(sql) { return textKey(sql, { spark: true }); }

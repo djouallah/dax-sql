@@ -185,10 +185,12 @@ Object.assign(Dialect.prototype, {
   comparedText: null,       // (sql) => an equality's first side, read as text
   sameText: null,           // (a, b) => exactly the same text
   compareText: null,        // (a, b, op) => a before or after b
+  binaryText: false,        // its text's = is of the same characters, whatever the database
   foldText: null,           // (sql) => the text DISTINCT and GROUP BY group by
   firstOf: null,            // (sql, order) => a group's first spelling (with foldText)
   distinctOn: null,         // (on, cols, inner, order) => the first row of each `on`
   textSortKey: null,        // (sql, culture) => what ORDER BY, MIN and MAX, < and > compare
+  keyTextsOnce: false,      // ORDER BY computes the key of each distinct text, not of each row
   textMinMax: null,         // (fn, sql, key, extra, keyOf) => MIN or MAX by that key
   unionText: false,         // a column of text and numbers (UNION, VALUES) is written as text
 

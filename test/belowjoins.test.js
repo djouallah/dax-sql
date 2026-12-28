@@ -194,6 +194,12 @@ test('a bound read off one row is tested where the fact is scanned, on DuckDB', 
   const { sql } = c.compile(q);
   assert.match(sql, /> COALESCE\(\(SELECT MAX/, sql);
   assert.deepEqual((await g.sql(sql)).map(Object.values), [['Coal', 34], ['Wind', 68]]);
+  // Read twice (by unit's fuel, and by day), one definition the engine takes apart no further.
+  const twice = createCompiler(grains(false), { assumeIntegrity: true }).compile(`EVALUATE ROW(
+    "f", MAXX(VALUES(U[fuel]), [Total]), "d", MAXX(SUMMARIZE(Fine, Fine[d], U[fuel]), [Total]))`).sql;
+  assert.match(twice, /MATERIALIZED \(SELECT \* FROM \(SELECT [^()]* FROM "Fine" AS \w+\) AS \w+ WHERE \(COALESCE\(\w+, DATE '1899-12-30'\) > COALESCE\(\(SELECT/, twice);
+  assert.equal(twice.match(/> COALESCE\(\(SELECT/g).length, 1, twice);
+  assert.deepEqual((await g.sql(twice)).map(Object.values), [[68, 64]]);
   // The plan is every engine's: no scalar subquery in it.
   assert.doesNotMatch(createCompiler(grains(false), { assumeIntegrity: true, dialect: 'polars' }).compile(q).sql, /> COALESCE\(\(SELECT MAX/);
 });
@@ -216,4 +222,69 @@ test("a subtotal's blank date leaves the column's dates dates", async () => {
   const { sql } = createCompiler(grains(false), { assumeIntegrity: true }).compile(
     'EVALUATE SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Daily[d], "all"), "t", DIVIDE([Total], [Day]))');
   assert.deepEqual(await g.sql(`SELECT DISTINCT typeof(d) AS t FROM (${sql})`), [{ t: 'DATE' }]);
+});
+
+// Text keys and their spellings (#68): joined as stored where the caller knows no two meet by
+// ignoring case alone, folded otherwise; factsCheck finds out.
+const spelled = { name: 's', tables: [
+  { name: 'Dim', columns: [{ name: 'id', type: 'string', key: true }, { name: 'grp', type: 'string' }] },
+  { name: 'Fact', columns: [{ name: 'id', type: 'string' }, { name: 'v', type: 'int' }], measures: [{ name: 'V', dax: 'SUM(Fact[v])' }] },
+], relationships: [{ name: 'r', from: { table: 'Fact', column: 'id' }, to: { table: 'Dim', column: 'id' } }] };
+const REL = 'r|Fact|id', FOLDS = /\b(upper|translate)\(/i;
+const DIM = "(SELECT * FROM (VALUES ('A1', 'x'), ('B2', 'y'), ('É3', 'z')) t(id, grp))";
+const factOf = (...ids) => `(SELECT * FROM (VALUES ${ids.map((id, i) => `('${id}', ${i + 1})`).join(', ')}) t(id, v))`;
+const from = (fact, dim = DIM) => ({ tableSource: t => (t.name === 'Dim' ? dim : fact) });
+const factsOf = async (fact, o = {}) => { const f = createCompiler(spelled, { ...from(fact), ...o }).factsCheck(); return f.read((await h.sql(f.sql))[0]); };
+
+test('mixedCase: text keys joined as stored where it is false, with the same answer', async () => {
+  const queries = ['EVALUATE SUMMARIZECOLUMNS(Dim[grp], "v", [V])', 'EVALUATE ROW("v", CALCULATE([V], Dim[grp] = "x"))',
+    'EVALUATE SELECTCOLUMNS(Fact, "v", Fact[v], "g", RELATED(Dim[grp]))'];
+  for (const [ids, mixed] of [[['A1', 'B2', 'A1', 'É3'], false], [['a1', 'B2', 'A1'], true], [['é3', 'B2'], false]]) {
+    const fact = factOf(...ids), facts = await factsOf(fact);
+    assert.deepEqual(facts.mixedCase, { [REL]: mixed }, ids.join());
+    for (const q of queries) {
+      const plainSql = createCompiler(spelled, from(fact)).compile(q).sql;
+      const c = createCompiler(spelled, { ...from(fact), facts });
+      const { sql } = c.compile(q);
+      assert.deepEqual(sorted(await h.sql(sql)), sorted(await h.sql(plainSql)), q);
+      if (mixed) assert.match(sql, FOLDS);
+      else assert.doesNotMatch(sql.replace(/upper\(CAST\(\w+ AS VARCHAR\)\) = 'X'/g, ''), FOLDS, q);
+      const late = createCompiler(spelled, { ...from(fact), facts: { orphans: facts.orphans } });
+      late.setFacts({ mixedCase: facts.mixedCase });
+      assert.equal(late.compile(q).sql, sql);
+    }
+  }
+  // One given that no longer holds is not what the check joins by.
+  assert.equal((await factsOf(factOf('a1'), { facts: { mixedCase: { [REL]: false } } })).mixedCase[REL], true);
+  // T-SQL's = is its collation's: never checked, nor read.
+  const ts = createCompiler(spelled, { dialect: 'tsql' });
+  assert.equal(ts.factsCheck().tables.mixedCase, undefined);
+  assert.equal(createCompiler(spelled, { dialect: 'tsql', facts: { mixedCase: { [REL]: false } } }).compile(queries[2]).sql, ts.compile(queries[2]).sql);
+});
+
+test('mixedCase: the incremental check answers as the full one', async () => {
+  const dim2 = DIM.replace("('B2', 'y')", "('B2', 'y'), ('c4', 'w')");
+  for (const [was, now, wasDim, nowDim, changes, added] of [
+    [['A1'], ['A1', 'a1'], DIM, DIM, { Fact: 'appended', Dim: 'same' }, factOf('a1')],
+    [['A1'], ['A1', 'B2'], DIM, DIM, { Fact: 'appended', Dim: 'same' }, factOf('B2')],
+    [['a1'], ['a1', 'B2'], DIM, DIM, { Fact: 'appended', Dim: 'same' }, factOf('B2')],
+    [['a1', 'Q'], ['a1', 'Q', 'B2'], DIM, dim2, { Fact: 'appended', Dim: 'appended' }, factOf('B2')],
+    [['A1', 'C4'], ['A1', 'C4'], DIM, dim2, { Fact: 'same', Dim: 'appended' }, factOf('A1')],
+    [['A1'], ['A1'], DIM, DIM, { Fact: 'same', Dim: 'same' }, factOf('A1')],
+  ]) {
+    const { orphanSample: _a, ...previous } = await factsOf(factOf(...was), from(factOf(...was), wasDim));
+    const o = from(factOf(...now), nowDim), { orphanSample: _b, ...want } = await factsOf('', o);
+    const f = createCompiler(spelled, o).factsCheck({ previous, changes, rowsAdded: t => (t.name === 'Fact' ? added : nowDim) });
+    const { orphanSample: _c, ...got } = f.sql ? f.read((await h.sql(f.sql))[0]) : f.read({});
+    assert.deepEqual(got, want, `${was} -> ${now}`);
+  }
+});
+
+test("ORDER BY a text column: its sort key once for each text, in the order there was", async () => {
+  const fact = factOf('b2', "a-1", 'A1', 'É3', 'a1', 'e3', 'B2'), c = createCompiler(spelled, from(fact));
+  const { sql } = c.compile('EVALUATE SELECTCOLUMNS(Fact, "id", Fact[id], "v", Fact[v]) ORDER BY [id] DESC, [v]');
+  assert.match(sql, /icu_sort_key.*FROM \(SELECT DISTINCT/s);
+  const key = createCompiler(spelled).compile('EVALUATE {"a"} ORDER BY [Value]');
+  assert.ok(key.sql);
+  assert.deepEqual((await h.sql(sql)).map(r => r.id), ['É3', 'e3', 'b2', 'B2', 'a-1', 'A1', 'a1']);
 });

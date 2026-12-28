@@ -346,6 +346,12 @@ export class Lowerer {
     const mk = colOf(M, many), ok = colOf(O, one);
     return P.exists(P.select(P.join('left', M, O, P.eq(P.ref(ok), P.ref(mk))), P.isNull(P.ref(ok))));
   }
+  // Whether a key of `many` and one of `one` are equal as DAX has text equal, and not the same text.
+  mixedTest(one, many) {
+    const keys = m => { const S = this.source(m.table); return P.distinct(P.project(S, [{ name: 'k', expr: P.ref(colOf(S, m)), lineage: m, t: m.type }])); };
+    const M = keys(many), O = keys(one), m = P.ref(M.cols[0]), o = P.ref(O.cols[0]);
+    return P.exists(P.select(P.join('inner', M, O, P.eq(o, m)), P.not(P.defined('exact', [o, m], P.eq(o, m)))));
+  }
   // The many side's first n keys (in order) the one side lacks, as text joined by U+001F; a blank
   // key is no orphan (it reads the blank row).
   orphanSample(one, many, n) {
@@ -367,8 +373,10 @@ export class Lowerer {
   // `only(key)`: whether that relationship is checked (factsCheck's only). With `sample`, each
   // relationship's first `sample` keys its one side lacks (in order) too, as text joined by U+001F:
   // a host that keeps them can test those alone against a new one side.
-  orphanCheck(keep = () => true, only = () => true, sample = 0) {
-    const rels = [], items = [], samples = [];
+  // `mixed`: whether each relationship of text keys has some that meet by ignoring case alone too
+  // (mixedTest; its key in `mixedKeys`), after the samples.
+  orphanCheck(keep = () => true, only = () => true, sample = 0, mixed = false) {
+    const rels = [], items = [], samples = [], tests = [], mixedKeys = [];
     for (const t of this.model.tables.values()) {
       for (const { rel, one, many } of this.model.oneSides(t)) {
         if (one.expr || many.expr) continue;
@@ -377,6 +385,7 @@ export class Lowerer {
         if (!only(side.key)) continue;
         items.push({ name: `o${rels.length}`, expr: this.orphanTest(one, many), by: null, cast: null });
         if (sample) samples.push(this.orphanSample(one, many, sample));
+        if (mixed && one.type === 'string' && many.type === 'string') { tests.push(this.mixedTest(one, many)); mixedKeys.push(side.key); }
         rels.push(side);
       }
     }
@@ -386,11 +395,12 @@ export class Lowerer {
       src = P.join('cross', src, s);
       items.push({ name: `sample${i}`, expr: P.ref(s.cols[0]), by: null, cast: null });
     });
+    tests.forEach((expr, i) => items.push({ name: `m${i}`, expr, by: null, cast: null }));
     return {
       plan: P.output(src, items, [], this.defs),
       ordered: false,
       columns: items.map(i => ({ name: i.name, dax: null, type: 'bool', lineage: null })),
-      rels,
+      rels, mixedKeys,
     };
   }
 

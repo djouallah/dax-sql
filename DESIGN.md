@@ -396,6 +396,7 @@ The later relational rollup rewrites are individually traced and checked in pipe
 plan joins it like any relation; DuckDB's dialect prints it as a scalar subquery in the fact scan's
 own filter (`prepareSql`, `dialects/duckdb-bounds.js`). DuckDB takes a join it finds twice in a
 statement as one shared subplan, without the bound: 20.6 million rows joined, then all dropped (#68).
+A bounded scan read more than once is therefore one `MATERIALIZED` definition of its own.
 
 In a SUMMARIZECOLUMNS level, or a ROW, an aggregate over a scan joins a fused
 group when the scan reads no row except the group's keys. Each fused group is one CTE:
@@ -484,6 +485,12 @@ operands of an ordering comparison are literals. `DISTINCT` and grouping
 of text a query makes (a constant, a row of `ROW` or `{ }`, an expression; not a model
 column's values) fold its ASCII letters' case, and keep a group's first spelling, as Power BI
 does (`foldText`): `DISTINCT(UNION(ROW("c", "RED"), ROW("c", "red")))` is one row, "RED".
+An `ORDER BY` of a text column computes its key once for each distinct text and joins it back
+(`keyTextsOnce`, DuckDB): an ICU key a row was half the time of a chart of 40,000 rows and 500 names.
+A relationship's text keys are joined as they are stored where the caller knows that none is another
+only by ignoring case (`mixedCase`; `spelledAlike`, plan-sql.js): the engine then hashes the column
+and skips the rows its statistics rule out. So are two facts' keys of one table, where one of them has
+all its keys there. Not on T-SQL (`binaryText`), whose `=` is its collation's.
 `SEARCH` and
 `CONTAINSSTRING` are without regard to case, as they are defined.
 
@@ -841,7 +848,9 @@ const { sql, columns } = dax.compile(`
   { [column.key]: bool } }`, a key for each fact checked and answered (a value of neither kind is
   no answer: tested in the SQL), which the `facts` option takes. When a relationship has orphans,
   `orphanSample: { [rel.key]: [keys] }` too: up to 5 of the keys its one side lacks, as text, so a
-  host can test those alone against a new one side (the `facts` option ignores it). A text column's
+  host can test those alone against a new one side (the `facts` option ignores it). Where a
+  relationship checked is of text keys, `mixedCase: { [rel.key]: bool }` too, and in `tables` (not on
+  T-SQL); `only` with that key asks for both of its facts. A text column's
   answer is true also when it holds a value past 32,764 characters (read cut to it, as Direct Lake
   loads it). `tables` says the tables each answer reads, `{ orphans: { [key]: [tables] },
   trailingSpaces: { [key]: [table] } }`, so a host ties the facts to the snapshots it read.
@@ -860,7 +869,9 @@ const { sql, columns } = dax.compile(`
   its rows and the one side is the same; one of none when the one side kept its rows and the many
   side is the same, and with the many side appended only its added rows are checked; a text
   column's true holds when its table kept its rows, its false when the table is the same, and with
-  the table appended only its added rows are checked; anything else is checked again. Which tables
+  the table appended only its added rows are checked; a mixed case's true holds when both sides kept
+  their rows, its false when both are the same, and with the many side alone appended only its added
+  rows are checked; anything else is checked again. Which tables
   changed, and how, is the host's to say.
   dax-sql runs nothing: the host runs `sql`, and keeps the facts with the view.
 - `describe()`: the model as a host lists it, `{ name, description, aiContext, tables: [{ name, hidden, description, aiContext, autoDate,
@@ -967,6 +978,7 @@ in `AGG`. The view reference keeps the qualification used in the command.
 | `columnNames` | `'short'` (default): the column's or the expression's name. `'dax'`: `Table[Column]`, `[Measure]`. |
 | `castOutput` | `true` (default): whole numbers as `BIGINT`, other numbers as `DOUBLE`. Or an object, by the column's type (`int`, `double`, `decimal`, `datetime`, `string`, `bool`), of a function of its SQL: `{ int: s => \`CAST(${s} AS INTEGER)\` }`; a type it leaves out is not cast. |
 | `assumeIntegrity` | `true`: every relationship relies on referential integrity, so a dimension key is read off the fact's foreign key without a join. TMSL's `relyOnReferentialIntegrity` is DirectQuery's and is not read this way: an import model has the blank row whatever it says. It also leaves out DAX's blank row (no check of the facts for keys a dimension lacks). |
+| `mixedCase` | a function of a relationship, as `orphans` takes: `false`, no key on one side is a key on the other only by ignoring the case of its letters (`abc` and `ABC`), so its text keys are joined as stored, which is faster and gives the same answer; `true` or `undefined`, joined whatever their case, as Power BI does. `factsCheck()` answers it. Not read on T-SQL. |
 | `trailingSpaces` | a function of a text column, `({ key, table, column }) => true`: the column holds a value past 32,764 characters (as the data holds it now), so it is read cut there, as Direct Lake reads it (its trailing spaces are kept, as Direct Lake keeps them). The others, and every column without the option, are read as stored. `trailingSpacesCheck()` writes the statement that answers it. |
 | `orphans` | a function of a relationship, `(rel) => true, false or undefined`, rel `{ name, many: { table, column }, one: { table, column } }`: what the caller knows of a relationship's keys as the data holds them now. `false`: the many side holds no key the one side lacks (NULL and empty included), so its foreign key stands for the key and none of its rows is a member the one side lacks; `true` or `undefined`: it may hold one. It does not decide a table's blank row, which is the model's (Direct Lake has it whatever the keys: [the blank row](#the-blank-row)). Not a departure from DAX when it says what the data holds; a caller computes it once per relationship and table version. |
 | `tableRows` | `(table) => number or undefined`: about how many rows a model table holds. A hint for speed that changes no answer: a fact is not grouped by a key almost as fine as its own rows. A table whose key the model declares (Ossie's `primary_key`, of one column or several) needs no hint for a grouping by that key. |
@@ -974,7 +986,7 @@ in `AGG`. The view reference keeps the qualification used in the command.
 | `userObjectId` | The value of `USEROBJECTID()`: the caller's Entra ID object id. |
 | `roles` | A role name, or several: row-level security, each table keeping the rows that at least one of the roles keeps; and object-level security, a table or column hidden when every role hides it. A hidden object is no name for the query (naming it, a measure that reads it, a measure of a hidden table: an error, as the model lacked it), while the model still reads it: relationships, joins, and calculated columns computed from it, which stay visible. A table result leaves its hidden columns out. Roles that hide objects together with roles that filter rows are an error, as in Power BI; one role can do both. |
 | `params` | The values of the query's parameters (`@name`), by name: numbers, text, booleans, `Date`s or `null` (blank). Each compilation reads the current values, even for a repeated query. |
-| `facts` | What `factsCheck().read` gives, `{ orphans: { [rel.key]: bool }, trailingSpaces: { [column.key]: bool } }` (its `orphanSample` taken and ignored): the `orphans` and `trailingSpaces` options as plain data, which a host stores with a view and compares between runs. Given with either function, an `INPUT` error. |
+| `facts` | What `factsCheck().read` gives, `{ orphans: { [rel.key]: bool }, trailingSpaces: { [column.key]: bool } }` (its `orphanSample` taken and ignored): and `mixedCase: { [rel.key]: bool }`: the `orphans`, `trailingSpaces` and `mixedCase` options as plain data, which a host stores with a view and compares between runs. Given with one of those functions, an `INPUT` error. |
 
 `compile`, `compileAll` and `compileStatement` take options of one call:
 
@@ -1622,7 +1634,8 @@ npm test
   compile and run on DuckDB, with and without roles; errors carry their codes; the SQL keeps
   its shape (a filter inline on the fact, a selected total read off the groups).
 - `belowjoins.test.js`: a fact's sums and counts grouped by its keys before its joins answer
-  as the joins do, and are not where that groups nothing; a one-row bound tested at the scan.
+  as the joins do, and are not where that groups nothing; a one-row bound tested at the scan;
+  text keys joined as stored where `mixedCase` is false; a text sorted by one key a text.
 - `sql.test.js`: each SQL query answers what its DAX query answers; its errors carry their
   codes; `compileStatement`.
 - `datasets.test.js`: SQL over the datasets answers what plain SQL over the same tables does

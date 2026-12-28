@@ -1,4 +1,4 @@
-import { checkOptions, input as inputError, FACTS_CHECK, ORPHAN_CHECK } from './options.js';
+import { checkOptions, input as inputError, FACTS, FACTS_CHECK, ORPHAN_CHECK } from './options.js';
 import { Lowerer } from './lower.js';
 import { PlanSql } from './plan-sql.js';
 import { trimScans, LOAD_TEXT, FIRST_DAY } from './passes/trim.js';
@@ -17,6 +17,10 @@ export function factChecks(model, dialect, unnestPipe, finalize, current, create
   //   trailing spaces (and text past 32,764 characters), true: hold when the table kept its rows;
   //                                  false: hold when the table is the same; appended: its added
   //                                  rows checked; else checked again
+  //   mixed case, true (keys that meet by ignoring case alone): hold when both sides kept their rows
+  //   mixed case, false: hold when both are the same; the many side appended and the one side the
+  //                                  same: its added rows checked; else checked again
+  // A relationship's two facts are checked together, over the same rows.
   // A table read whole by one fact and by its added rows in another is read whole for both (one
   // statement reads a table one way). A fact with no previous answer is checked.
   function incremental(opts, options) {
@@ -26,16 +30,26 @@ export function factChecks(model, dialect, unnestPipe, finalize, current, create
     const change = t => opts.changes?.[Object.keys(opts.changes ?? {}).find(k => lc(k) === lc(t))] ?? 'other';
     const keptRows = c => c === 'same' || c === 'appended' || c === 'kept';
     const full = createCompilerFrom({}).factsCheck({ ...(opts.tables ? { tables: opts.tables } : {}), ...(opts.only ? { only: opts.only } : {}) });
-    const prev = { orphans: opts.previous?.orphans ?? {}, trailingSpaces: opts.previous?.trailingSpaces ?? {} };
-    const settled = { orphans: {}, trailingSpaces: {} };
+    const prev = { orphans: opts.previous?.orphans ?? {}, trailingSpaces: opts.previous?.trailingSpaces ?? {}, mixedCase: opts.previous?.mixedCase ?? {} };
+    const settled = { orphans: {}, trailingSpaces: {}, ...(full.tables.mixedCase ? { mixedCase: {} } : {}) };
     const check = [], addedOf = new Map();   // key -> table read by its added rows
     for (const [key, ts] of Object.entries(full.tables.orphans)) {
       const [manyName, oneName] = [key.split('|')[1], ts.find(t => lc(t) !== lc(key.split('|')[1])) ?? ts[0]];
       const p = prev.orphans[key], cm = change(manyName), co = change(oneName);
+      // Each of its facts: settled, or whether the added rows are enough to check it.
+      const open = [];
       if (p === true && keptRows(cm) && co === 'same') settled.orphans[key] = true;
       else if (p === false && keptRows(co) && cm === 'same') settled.orphans[key] = false;
-      else if (p === false && keptRows(co) && cm === 'appended' && opts.rowsAdded) { check.push(key); addedOf.set(key, manyName); }
-      else check.push(key);
+      else open.push(p === false && keptRows(co) && cm === 'appended');
+      if (full.tables.mixedCase?.[key]) {
+        const m = prev.mixedCase[key];
+        if (m === true && keptRows(cm) && keptRows(co)) settled.mixedCase[key] = true;
+        else if (m === false && cm === 'same' && co === 'same') settled.mixedCase[key] = false;
+        else open.push(m === false && cm === 'appended' && co === 'same');
+      }
+      if (!open.length) continue;
+      check.push(key);
+      if (opts.rowsAdded && open.every(Boolean)) addedOf.set(key, manyName);
     }
     for (const [key, [table]] of Object.entries(full.tables.trailingSpaces)) {
       const p = prev.trailingSpaces[key], c = change(table);
@@ -57,7 +71,7 @@ export function factChecks(model, dialect, unnestPipe, finalize, current, create
         .factsCheck({ ...(opts.tables ? { tables: opts.tables } : {}), only: check })
       : null;
     const tables = { orphans: {}, trailingSpaces: {} };
-    for (const k of check) for (const kind of ['orphans', 'trailingSpaces']) if (full.tables[kind][k]) tables[kind][k] = full.tables[kind][k];
+    for (const k of check) for (const kind of FACTS) if (full.tables[kind]?.[k]) (tables[kind] ??= {})[k] = full.tables[kind][k];
     return {
       settled,
       sql: sub?.sql ?? null,
@@ -66,10 +80,10 @@ export function factChecks(model, dialect, unnestPipe, finalize, current, create
       added: Object.fromEntries(check.filter(k => addedOf.has(k) && added.has(lc(addedOf.get(k)))).map(k => [k, addedOf.get(k)])),
       read(row) {
         const got = sub ? sub.read(row) : { orphans: {}, trailingSpaces: {} };
-        const out = { orphans: { ...settled.orphans }, trailingSpaces: { ...settled.trailingSpaces } };
-        // (A fact checked on the added rows only had none before: none there is none, some is some.)
-        for (const [k, v] of Object.entries(got.orphans)) out.orphans[k] = v;
-        for (const [k, v] of Object.entries(got.trailingSpaces)) out.trailingSpaces[k] = v;
+        // (A fact checked on the added rows only had none before: none there is none, some is some. A
+        // settled one is settled, whatever the rows read for the relationship's other fact say.)
+        const out = {};
+        for (const kind of FACTS) if (settled[kind]) out[kind] = { ...got[kind], ...settled[kind] };
         if (got.orphanSample) out.orphanSample = got.orphanSample;
         return out;
       },
@@ -144,6 +158,9 @@ export function factChecks(model, dialect, unnestPipe, finalize, current, create
     // true } } (a value that is neither is no answer: tested in the SQL). tables: the tables each
     // answer reads, { orphans: { [key]: [tables] }, trailingSpaces: { [key]: [table] } }, so a host
     // ties the facts to the snapshots it read. dax-sql runs nothing: the host runs sql.
+    // mixedCase: { [rel.key]: bool } too, where a relationship checked is of text keys (not on T-SQL):
+    // whether a key of one side is one of the other only by ignoring its letters' case, as the
+    // mixedCase option says it; its tables in `tables`, under the same keys.
     // `tables`: the model tables the host vouches for (its pinned snapshots); only the facts that
     // read nothing else are checked and read. A name the model lacks is an INPUT error. When no
     // fact is left, sql is null: nothing to run, and read gives no answer.
@@ -162,14 +179,15 @@ export function factChecks(model, dialect, unnestPipe, finalize, current, create
         keep = t => named.has(t);
       }
       const { options, calcColumn, calcTable, security, padded } = current();
-      const o = { ...options, calcColumn, calcTable, security };
+      // (Without the mixedCase already known: joined by it, the test would find none.)
+      const o = { ...options, calcColumn, calcTable, security, mixedCase: undefined };
       const only = opts.only ? new Set(opts.only) : null;
       if (only) {
         const all = new Set([...new Lowerer(model, o).orphanCheck(keep).rels.map(r => r.key), ...trailingParts(keep).columns.map(c => c.key)]);
         for (const k of only) if (!all.has(k)) throw inputError(`factsCheck: no fact ${k} (only takes the keys of factsCheck().tables)`);
       }
       const want = k => !only || only.has(k);
-      const op = new Lowerer(model, o).orphanCheck(keep, want, 5), tp = trailingParts(t => keep(t), want);
+      const op = new Lowerer(model, o).orphanCheck(keep, want, 5, !!dialect.binaryText), tp = trailingParts(t => keep(t), want);
       if (!op.rels.length && !tp.columns.length) {
         return { sql: null, tables: { orphans: {}, trailingSpaces: {} }, read: () => ({ orphans: {}, trailingSpaces: {} }) };
       }
@@ -181,7 +199,7 @@ export function factChecks(model, dialect, unnestPipe, finalize, current, create
       const joined = { ...a, items, defs: [...(a.defs ?? []), ...(b.defs ?? [])] };
       const plan = finalize(joined, columns, false);
       const sql = new PlanSql(model, dialect, o).query({ plan, ordered: false, columns });
-      const rels = op.rels, cols = tp.columns, names = columns.map(c => c.name), tpNames = b.items.map(i => i.name);
+      const mixed = op.mixedKeys, rels = op.rels, cols = tp.columns, names = columns.map(c => c.name), tpNames = b.items.map(i => i.name);
       const answer = v => (v === true || v === false ? v
         : typeof v === 'string' && /^\s*(true|false)\s*$/i.test(v) ? /true/i.test(v) : undefined);
       return {
@@ -189,6 +207,7 @@ export function factChecks(model, dialect, unnestPipe, finalize, current, create
         tables: {
           orphans: Object.fromEntries(rels.map(r => [r.key, [...new Set([r.many.table, r.one.table])]])),
           trailingSpaces: Object.fromEntries(cols.map(c => [c.key, [c.table]])),
+          ...(mixed.length ? { mixedCase: Object.fromEntries(rels.filter(r => mixed.includes(r.key)).map(r => [r.key, [...new Set([r.many.table, r.one.table])]])) } : {}),
         },
         read(row) {
           if (row === null || typeof row !== 'object') throw inputError('factsCheck().read: the row is an array or an object by column');
@@ -206,6 +225,8 @@ export function factChecks(model, dialect, unnestPipe, finalize, current, create
           // Each checked text column true or false; absent when the row gave no answer for it.
           const at2 = j => answer(raw(names.indexOf(tpNames[j])));
           cols.forEach((c, j) => { const v = at2(j); if (v !== undefined) facts.trailingSpaces[c.key] = v; });
+          if (mixed.length) facts.mixedCase = {};
+          mixed.forEach((k, i) => { const v = answer(raw(names.indexOf(`m${i}`))); if (v !== undefined) facts.mixedCase[k] = v; });
           // (orphanSample only when there is one: no orphans, no key of it.)
           if (!Object.keys(facts.orphanSample).length) delete facts.orphanSample;
           return facts;

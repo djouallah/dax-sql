@@ -48,10 +48,11 @@ async function dbOf(q) {
     const b = await base.database(resolve(dir, 'model.bim'), resolve(dir, 'data'), h.con);
     const orphansOf = async (e, model) => {
       if (!knowOrphans) return {};
-      const { sql, rels } = e.createCompiler(model).orphanCheck();
-      const row = (await h.con.runAndReadAll(sql)).getRowsJS()[0];
-      const known = new Map(rels.map((r, i) => [r.key, row[i] === true]));
-      return { orphans: rel => known.get(rel.key) };
+      const c = e.createCompiler(model), only = c.orphanCheck().rels.map(r => r.key);
+      const { sql, read } = c.factsCheck({ only });
+      if (!sql) return {};
+      const { orphans, mixedCase } = read((await h.con.runAndReadAll(sql)).getRowsJS()[0]);
+      return { orphans: rel => orphans[rel.key], ...(mixedCase ? { mixedCase: rel => mixedCase[rel.key] } : {}) };
     };
     dbs.set(dir, { con: h.con, models: { head: h.model, base: b.model }, facts: { head: await orphansOf(head, h.model), base: await orphansOf(base, b.model) }, compilers: new Map() });
   }

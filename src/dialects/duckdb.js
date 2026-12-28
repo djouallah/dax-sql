@@ -101,6 +101,9 @@ export class DuckDBDialect extends Dialect {
       }
     }
   }
+  binaryText = true;
+  // (An ICU key costs more than a join: half the time of a chart's 40,000 rows of 500 names, #68.)
+  keyTextsOnce = true;
   textSortKey(sql, culture) {
     // ASCII's symbols in their code points' order, as Power BI sorts them (" leading", "#tag",
     // "$5", "(x)", "@at", "~t": adv-ty-sort-text-punctuation): each as the symbol ICU ranks in

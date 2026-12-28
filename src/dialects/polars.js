@@ -71,6 +71,7 @@ export class PolarsDialect extends ArrowDialect {
   // past ASCII as they are (UPPER raises those too). A constant's computed here.
   // Text a query makes grouped as Power BI compares it (plan-sql: DISTINCT and GROUP BY), and a
   // group's first spelling (Polars keeps the rows' order).
+  binaryText = true;
   foldText(sql) { return this.asciiUpper(sql); }
   firstOf(sql) { return `FIRST(${sql})`; }
   // Text in Power BI's order (text-key.js): ORDER BY, MIN and MAX, < and >.

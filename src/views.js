@@ -409,7 +409,7 @@ export function makeViews(createCompiler, options = {}) {
     if (Object.hasOwn(given ?? {}, 'tableSource') && v.compiler) v.compiler.setTableSource(tableSource);
   }
 
-  // Merge newly discovered data facts (orphans, trailingSpaces) into a view's compiler in place.
+  // Merge newly discovered data facts (orphans, trailingSpaces, mixedCase) into a view's compiler in place.
   function setFacts(name, facts) {
     const v = resolve(name);
     if (!v) throw fail(`semantic view ${nameParts(name).join('.')} does not exist`, 'CATALOG');

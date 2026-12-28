@@ -5,9 +5,12 @@
 //
 // DuckDB orders the joins itself, and where it finds F ⋈ D twice in a statement makes it one shared
 // subplan without the bound: every row of F joined and kept, twice, for the bound to drop them all
-// (0.2 s was 4). A scalar subquery in the scan's own filter stays with the scan.
+// (0.2 s was 4). A scalar subquery in the scan's own filter mostly stays with the scan; a bounded
+// scan read more than once, what that sharing needs, is one definition of its own, MATERIALIZED,
+// which DuckDB takes apart no further.
 import * as P from '../plan.js';
 import { kids, mapKids, scalarsOf, conjuncts, refsOf } from '../passes/decorrelate.js';
+import { canon, text } from '../passes/fuse.js';
 
 const COMPARES = new Set(['eq', 'lt', 'le', 'gt', 'ge']);
 const TYPES = new Set(['date', 'datetime', 'int']);
@@ -82,5 +85,46 @@ export function scalarBounds(plan) {
   };
   for (const d of plan.defs ?? []) d.rel = visit(d.rel);
   const out = visit(plan);
-  return changed ? out : plan;
+  return changed ? shareBounded(out) : plan;
+}
+
+const isBounded = r => r.k === 'select' && r.src.k === 'scan' && conjuncts(r.pred).some(holdsScalar);
+const holdsScalar = x => x.k === 'scalar' || !!x.a?.some(holdsScalar);
+
+// The bounded scans the plan has more than once (one table, the same conditions): one definition.
+function shareBounded(plan) {
+  const defs = plan.defs ?? [], groups = new Map();
+  const collect = (r, at) => {
+    if (isBounded(r)) {
+      const names = new Map(r.src.cols.map(c => [c, c.lineage.id]));
+      const say = x => (x.k === 'scalar' ? `scalar(${canon(x.rel, true).key})` : x.k === 'pop' ? `${x.op}${x.name ?? ''}(${x.a.map(say).join(',')})` : text(x, names));
+      const key = `${r.src.table.name}|${conjuncts(r.pred).map(say).sort().join('|')}`;
+      if (!groups.has(key)) groups.set(key, { at, reads: [] });
+      groups.get(key).reads.push(r);
+    }
+    kids(r).forEach(k => collect(k, at));
+  };
+  defs.forEach((d, i) => collect(d.rel, i));
+  collect(plan, defs.length);
+  const put = new Map(), made = [];
+  for (const { at, reads } of groups.values()) {
+    if (reads.length < 2) continue;
+    // Its columns: every reader's, by the model column each is.
+    const [first] = reads, by = new Map(first.src.cols.map(c => [c.lineage, c]));
+    for (const r of reads) for (const c of r.src.cols) if (!by.has(c.lineage)) by.set(c.lineage, c);
+    const cols = [...by.values()], def = P.definition(P.select({ ...first.src, cols }, first.pred), 0);
+    def.fence = true;
+    made.push({ at, def });
+    for (const r of reads) {
+      const s = P.shared(def);
+      put.set(r, P.projectAs(s, r.src.cols.map(c => ({ col: c, expr: P.ref(s.cols[cols.indexOf(by.get(c.lineage))]) }))));
+    }
+  }
+  if (!made.length) return plan;
+  const swap = r => put.get(r) ?? mapKids(r, swap);
+  for (const d of defs) d.rel = swap(d.rel);
+  const out = swap(plan);
+  // Each before the first that reads it, after what its bound reads.
+  out.defs = [...defs, null].flatMap((d, i) => [...made.filter(m => m.at === i).map(m => m.def), ...(d ? [d] : [])]);
+  return out;
 }

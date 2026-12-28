@@ -6,6 +6,7 @@
 import * as P from './plan.js';
 import { isCondOp } from './plan.js';
 import { asciiUpper, isNum, qualifiedName } from './ir.js';
+import { caseHint, orphanHint } from './model.js';
 import { free, refsOf } from './passes/decorrelate.js';
 import { DaxError } from './errors.js';
 import { oldDatesOf, OLD_DATE, LOAD_TEXT } from './passes/trim.js';
@@ -47,6 +48,10 @@ function cut(r, c) {
 }
 // Power BI's error sorting such a column's cut value (adv-fe-data-long-text-sort-3).
 const PAGE = 'Memory error: While attempting to store a string, a string was found that was larger than the page size selected. The operation cannot be completed.';
+function hasScan(r) {
+  if (r.k === 'shared') return hasScan(r.def.rel);
+  return r.k === 'scan' || [r.src, r.left, r.right, ...(r.srcs ?? [])].some(x => x && hasScan(x));
+}
 function stored(r, c) {
   switch (r.k) {
     case 'values': return false;
@@ -70,6 +75,24 @@ function storedColumn(r, c) {
     case 'select': case 'distinct': case 'window': return storedColumn(r.src, c);
     case 'join': return storedColumn(r.left.cols.includes(c) ? r.left : r.right, c);
     case 'shared': { const i = r.cols.indexOf(c); return i >= 0 ? storedColumn(r.def.rel, r.picks[i]) : null; }
+    default: return null;
+  }
+}
+// The model columns whose values as stored column c of r holds (a union's: each branch's), or null.
+function sourcesOf(r, c) {
+  switch (r.k) {
+    case 'scan': return r.cols.includes(c) && c.lineage ? [c.lineage] : null;
+    case 'project': case 'aggregate': {
+      const item = (r.k === 'project' ? r.items : r.keys).find(i => i.col === c);
+      return item?.expr.k === 'ref' ? sourcesOf(r.src, item.expr.col) : null;
+    }
+    case 'select': case 'distinct': case 'window': return r.src.cols.includes(c) ? sourcesOf(r.src, c) : null;
+    case 'join': case 'apply': return sourcesOf(r.left.cols.includes(c) ? r.left : r.right, c);
+    case 'shared': { const i = r.cols.indexOf(c); return i >= 0 ? sourcesOf(r.def.rel, r.picks[i]) : null; }
+    case 'union': {
+      const i = r.cols.indexOf(c), all = i < 0 ? [null] : r.srcs.map((s, j) => sourcesOf(s, r.picks[j][i]));
+      return all.every(Boolean) ? [...new Set(all.flat())] : null;
+    }
     default: return null;
   }
 }
@@ -172,6 +195,25 @@ export class PlanSql {
   }
 
   alias(p) { return `${p}${++this.n}`; }
+
+  // Whether text columns a (of relation l) and b (of r) hold no two values equal only by ignoring
+  // case, by what the caller knows of the relationships' keys (mixedCase): the two ends of one; or
+  // two many sides of one column, one of them with all its keys there (a key equal to it is then
+  // spelled as the one side's own).
+  spelledAlike(l, a, r, b) {
+    if (!this.d.binaryText || typeof this.options.mixedCase !== 'function') return false;
+    if (!this.links) {
+      const mixed = caseHint(this.options), orphans = orphanHint(this.options);
+      this.links = [...this.model.tables.values()].flatMap(t => this.model.oneSides(t))
+        .filter(({ rel, one, many }) => mixed(rel, one, many) === false)
+        .map(({ rel, one, many }) => ({ one, many, whole: !!this.options.assumeIntegrity || orphans(rel, one, many) === false }));
+    }
+    if (!this.links.length) return false;
+    const A = sourcesOf(l, a), B = A && sourcesOf(r, b);
+    const alike = (x, y) => this.links.some(k => (k.many === x && k.one === y) || (k.many === y && k.one === x)
+      || (k.many === x && this.links.some(j => j.many === y && j.one === k.one && (j.whole || k.whole))));
+    return !!B && A.every(x => B.every(y => alike(x, y)));
+  }
   ident(n) { return this.d.ident(n); }
   sortValue(v, t) {
     return t === 'string' && this.d.textSortKey ? this.d.textSortKey(v, this.model.culture) : v;
@@ -214,7 +256,7 @@ export class PlanSql {
     this.recursive = false;
     // (Each definition's references to definitions, as written: this.reads.)
     for (const d of root.defs) {
-      const e = { name: this.alias('v'), reads: [], rel: d.rel };
+      const e = { name: this.alias('v'), reads: [], rel: d.rel, once: d.fence };
       this.defs.set(d, e);
       this.reads = e.reads;
       e.sql = this.rel(d.rel);
@@ -228,7 +270,7 @@ export class PlanSql {
       else if (i.cast) s = this.d.cast(s, i.cast);
       return `${s} AS ${this.ident(i.name)}`;
     });
-    let sql = `SELECT ${items.join(', ') || '1 AS one'} FROM (${this.rel(root.src)}) AS ${a}`;
+    const rows = this.rel(root.src);
     // A value ordered by twice (the query's ORDER BY, then every column for ties) once: the second
     // orders nothing, and T-SQL refuses it.
     const seen = new Set();
@@ -240,9 +282,23 @@ export class PlanSql {
         const len = this.scalar({ k: 'pop', op: 'call', name: 'length', a: [o.expr], t: 'int', nn: false }, EMPTY);
         x = `CASE WHEN ${len} >= ${LOAD_TEXT} THEN ${this.d.fn('error', [this.d.str(PAGE)], [])} ELSE ${x} END`;
       }
-      return { x, v: this.sortValue(x, o.expr.t), desc: o.desc };
+      return { x, v: this.sortValue(x, o.expr.t), desc: o.desc, text: o.expr.k === 'ref' && o.expr.t === 'string' && x === this.cn(o.expr.col) };
     })
       .filter(({ x }) => !seen.has(x) && seen.add(x));
+    // A text's costly sort key, once for each text of the rows (a table's: a constant's are few):
+    // the rows a definition, joined to its texts and their keys.
+    let from = `(${rows}) AS ${a}`;
+    const texts = this.d.keyTextsOnce && this.d.textSortKey && hasScan(root.src) ? order.filter(o => o.text) : [];
+    if (texts.length) {
+      this.ctes.push({ name: a, sql: rows, once: true });
+      from = a;
+      for (const o of texts) {
+        const k = this.alias('k');
+        from += ` LEFT JOIN (SELECT ${o.x} AS dax_u, ${o.v} AS dax_k FROM (SELECT DISTINCT ${o.x} FROM ${a})) AS ${k} ON ${k}.dax_u = ${a}.${o.x}`;
+        o.v = `${k}.dax_k`;
+      }
+    }
+    let sql = `SELECT ${items.join(', ') || '1 AS one'} FROM ${from}`;
     if (order.length) sql += ` ORDER BY ${order.map(o => this.orderBy(o.v, o.desc)).join(', ')}`;
     if (root.limit) sql = this.d.limitSql(sql, root.limit.n, root.limit.offset, root.order.length > 0);
     if (this.d.rewriteCtes && this.ctes.length && this.d.rewriteCtes(this.ctes, p => this.alias(p))) this.recursive = true;
@@ -294,6 +350,7 @@ export class PlanSql {
     };
     const mat = d => {
       if (!this.d.materialized) return '';
+      if (d.once) return this.d.materialized;
       if (!this.d.materializeCte) return this.d.materialized;
       const info = cteInfo(d.rel);
       return this.d.materializeCte(d, {
@@ -390,12 +447,12 @@ export class PlanSql {
           const saved = this.sideLift;
           this.sideLift = leaves;
           try {
-            const w = this.scalar(x.pred, EMPTY, true), b = body(x.src);
+            const w = this.where(x), b = body(x.src);
             return { from: b.from, where: [...b.where, w], lifted: b.lifted || [...leaves.values()].some(v => v.out.length) };
           } finally { this.sideLift = saved; }
         }
         const b = body(x.src);
-        return { from: b.from, where: [...b.where, this.scalar(x.pred, EMPTY, true)], lifted: b.lifted };
+        return { from: b.from, where: [...b.where, this.where(x)], lifted: b.lifted };
       }
       return { from: from(x), where: [] };
     };
@@ -703,10 +760,18 @@ export class PlanSql {
   // A value as a column of type col.t: a blank typed as its column (a UNION reads it).
   val(v, col) { return v.k === 'lit' && v.v === null ? this.d.nullOf(col.t) : this.scalar(v, EMPTY); }
 
+  // A filter's condition, over the rows it reads (row: what a membership in it compares).
+  where(r) {
+    const { row } = this;
+    this.row = r.src;
+    try { return this.scalar(r.pred, EMPTY, true); } finally { this.row = row; }
+  }
+
   // A join's condition. Text of two columns in it, where the dialect folds it:
   //   - a model column's values as stored joined to a set of the same column's (a distinct's or a
   //     grouping's, where 'Paris' and 'paris' are two): as they are, or a row meets both and counts twice;
-  //   - a group's key read back (key) that a query made: folded, as each side may keep its own spelling.
+  //   - a group's key read back (key) that a query made: folded, as each side may keep its own spelling;
+  //   - a relationship's keys the caller knows are spelled alike: as they are (spelledAlike).
   on(r) {
     if (r.on && this.d.foldText) {
       const side = c => (r.left.cols.includes(c) ? r.left : r.right);
@@ -716,7 +781,8 @@ export class PlanSql {
         if (x.op !== 'eq' && x.op !== 'key' || x.a[0].t !== 'string' || !x.a.every(v => v.k === 'ref')) return;
         const cols = x.a.map(v => v.col), rels = cols.map(side);
         if (rels[0] === rels[1]) return;
-        if (x.op === 'eq' && cols.some((c, i) => inSet(rels[i], c))) {
+        if (x.op === 'eq' && this.spelledAlike(rels[0], cols[0], rels[1], cols[1])) this.exactText.add(x);
+        else if (x.op === 'eq' && cols.some((c, i) => inSet(rels[i], c))) {
           const source = storedColumn(rels[0], cols[0]);
           if (source && source === storedColumn(rels[1], cols[1])) this.exactText.add(x);
         }
@@ -923,7 +989,8 @@ export class PlanSql {
           const [col, v] = terms[at].a;
           const where = rest.length ? ` WHERE ${rest.map(c => this.scalar(c, EMPTY, true)).join(' AND ')}` : '';
           // (Text equal as Power BI has it equal: the dialect's asciiUpper of each side.)
-          const fold = (sql, c) => (col.t === 'string' && this.d.asciiUpper ? this.d.asciiUpper(sql, c?.k === 'lit' ? c.v : undefined) : sql);
+          const exact = v.k === 'ref' && this.row?.cols.includes(v.col) && this.spelledAlike(this.row, v.col, r.src, col.col);
+          const fold = (sql, c) => (col.t === 'string' && this.d.asciiUpper && !exact ? this.d.asciiUpper(sql, c?.k === 'lit' ? c.v : undefined) : sql);
           const s = `${fold(this.scalar(v, EMPTY), v)} IN (SELECT ${fold(this.cn(col.col))} FROM (${this.rel(r.src)}) AS ${this.alias('i')}${where})`;
           return pred ? `(${s})` : this.d.orFalse(s);
         }

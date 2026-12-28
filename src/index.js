@@ -33,6 +33,11 @@
 //                  Lake has the row whatever the keys. Not a departure from DAX when it says what
 //                  the data holds. orphanCheck() writes the statement that answers it for every
 //                  relationship
+//   mixedCase      (as orphans) => true | false | undefined: false: no key on one side of that
+//                  relationship is a key on the other only by ignoring the case of its letters
+//                  ("abc" and "ABC"), so its text keys are joined as they are stored, which an
+//                  engine does faster; true or undefined: joined whatever their case, as Power BI
+//                  does. factsCheck() answers it. Not read on T-SQL, whose = is its collation's
 //   trailingSpaces ({ key, table, column }) => true: the text column holds a value past 32,764
 //                  characters, so it is read cut there, as Direct Lake reads it (its trailing
 //                  spaces kept, as Direct Lake keeps them): its value, length, filters and
@@ -136,12 +141,13 @@ export function createCompiler(input, options = {}) {
   // kind, is an INPUT error. What the compiler passes itself (the blank row's, the aliases') is
   // added to a copy, never taken from the caller.
   options = { ...checkOptions('createCompiler', options, COMPILER) };
-  // facts (factsCheck().read's plain data) is the orphans and trailingSpaces options as data.
+  // facts (factsCheck().read's plain data) is the orphans, trailingSpaces and mixedCase options as data.
   if (options.facts) {
-    if (options.orphans || options.trailingSpaces) throw inputError('createCompiler: facts, or orphans and trailingSpaces: one of the two');
-    const { orphans: o, trailingSpaces: s } = options.facts;
+    if (options.orphans || options.trailingSpaces || options.mixedCase) throw inputError('createCompiler: facts, or orphans, trailingSpaces and mixedCase: one of the two');
+    const { orphans: o, trailingSpaces: s, mixedCase: m } = options.facts;
     if (o) options.orphans = r => (Object.hasOwn(o, r.key) ? o[r.key] : undefined);
     if (s) options.trailingSpaces = c => Object.hasOwn(s, c.key) && s[c.key] === true;
+    if (m) options.mixedCase = r => (Object.hasOwn(m, r.key) ? m[r.key] : undefined);
     delete options.facts;
   }
   const model = input instanceof Model ? input : new Model(input);
@@ -382,7 +388,7 @@ export function createCompiler(input, options = {}) {
       const extra = o && Object.keys(checkOptions('compileAll', o, COMPILE)).length ? o : null;
       return compileAll(dax, dax, extra);
     },
-    // Merge newly discovered data facts (orphans, trailingSpaces) into this compiler without
+    // Merge newly discovered data facts (orphans, trailingSpaces, mixedCase) into this compiler without
     // rebuilding Model or measureTypes. Publish the new state only after its role filters compile.
     setFacts(facts) {
       if (facts == null || typeof facts !== 'object' || Array.isArray(facts)) {
@@ -397,6 +403,10 @@ export function createCompiler(input, options = {}) {
       if (facts.trailingSpaces) {
         const t = values.trailingSpaces = { ...merged.trailingSpaces, ...facts.trailingSpaces };
         next.trailingSpaces = c => Object.hasOwn(t, c.key) ? t[c.key] === true : defaults.trailingSpaces?.(c) === true;
+      }
+      if (facts.mixedCase) {
+        const m = values.mixedCase = { ...merged.mixedCase, ...facts.mixedCase };
+        next.mixedCase = r => Object.hasOwn(m, r.key) ? m[r.key] : defaults.mixedCase?.(r);
       }
       state = compilerState(model, next);
       options = next;

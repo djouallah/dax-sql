@@ -475,8 +475,11 @@ function calcGroupOf(g, table) {
 // The caller's orphans option (index.js), memoized for one compilation: for a relationship, read
 // from its many side `many` to its one side `one`, true when the many side holds a key the one side
 // lacks (a NULL or empty one too), false when it holds none, undefined when it is not known.
-export function orphanHint(options) {
-  const f = options?.orphans;
+export const orphanHint = options => relHint(options?.orphans);
+// The mixedCase option, the same way: false when no key on one side is a key on the other only by
+// ignoring the case of its letters.
+export const caseHint = options => relHint(options?.mixedCase);
+function relHint(f) {
   if (typeof f !== 'function') return () => undefined;
   const memo = new Map();
   return (rel, one, many) => {

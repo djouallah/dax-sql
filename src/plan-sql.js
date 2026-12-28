@@ -930,6 +930,7 @@ export class PlanSql {
       }
       return this.d.existsSql ? this.d.existsSql(this.rel(x.rel)) : `EXISTS (${this.rel(x.rel)})`;
     }
+    if (x.k === 'scalar') return `(${this.rel(x.rel)})`;
     if (x.k === 'lit') return this.d.literal(x.v, x.t);
     if (x.k === 'param') return this.d.param(x.v, x.t);
     if (x.k === 'case') {

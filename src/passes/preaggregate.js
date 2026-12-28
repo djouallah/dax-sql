@@ -71,7 +71,7 @@ function fanoutBelow(j, unique) {
 // Only for sums, counts, mins and maxes of the scan's own columns, under conditions on its own
 // columns or on the joined tables alone, over joins to the one side of its expanded table (each
 // row meets at most one row of each, so it is counted once).
-export function belowJoins(g, owns, oneSideOf, tableRows, blankFails) {
+export function belowJoins(g, owns, oneSideOf, tableRows, blankFails, model) {
   const b = g.block;
   if (!g.plain || b.from?.k !== 'scan' || !g.keyExprs.length || !b.joins.length || b.applies.length) return null;
   if (!b.joins.every(j => j.kind === 'left')) return null;
@@ -125,16 +125,20 @@ export function belowJoins(g, owns, oneSideOf, tableRows, blankFails) {
   }
   const cols = [...new Set([...g.keyExprs, ...keptJoins.map(j => j.on)].flatMap(e => [...R(e).cols].filter(c => base.has(c))))];
   if (!cols.length) return null;
+  // Grouping by the table's key (of one column or several) is one group a row.
+  const { table } = b.from, reads = k => cols.some(c => c.lineage === k);
+  if (cols.some(c => c.lineage?.unique) || (table.key && reads(table.key)) || (table.keys?.length && table.keys.every(reads))) return null;
   // When tableRows cardinality hints are provided, skip fact pre-aggregation if the inner GROUP BY
   // grain is near the fact table's row count (pre-grouping barely collapses rows and adds hash cost).
   if (typeof tableRows === 'function') {
     const factRows = tableRows(b.from.table);
     if (typeof factRows === 'number' && factRows > 0) {
-      if (cols.some(c => c.lineage && (c.lineage.unique || b.from.table.key === c.lineage))) return null;
       const fkTables = new Set();
       for (const c of cols) {
         const j = keptJoins.find(x => x.on?.k === 'pop' && x.on.op === 'eq' && x.on.a.some(a => a.k === 'ref' && a.col === c));
-        if (j?.rel.k === 'scan') fkTables.add(j.rel.table);
+        // (A key grouped by and not joined, a fact's date: its table's rows too.)
+        const to = j ? (j.rel.k === 'scan' ? j.rel.table : null) : model.relationships.find(r => r.from === c.lineage && r.toCard === 'one')?.to.table;
+        if (to) fkTables.add(to);
       }
       if (fkTables.size) {
         let est = 1, known = 0;

@@ -137,7 +137,8 @@ function refs(x, out = new Set()) {
 }
 function mapExists(x, f) {
   if (!x || typeof x !== 'object') return x;
-  if (x.k === 'exists') return { ...x, rel: f(x.rel) };
+  // (scalar: a one-row relation's value, a dialect's own: duckdb-bounds.js.)
+  if (x.k === 'exists' || x.k === 'scalar') return { ...x, rel: f(x.rel) };
   if (x.k === 'case') return { ...x, w: x.w.map(([c, v]) => [mapExists(c, f), mapExists(v, f)]), e: mapExists(x.e, f) };
   if (Array.isArray(x.a)) return { ...x, a: x.a.map(y => mapExists(y, f)) };
   return x;

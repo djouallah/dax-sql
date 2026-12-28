@@ -2166,7 +2166,7 @@ class Fusion {
       if (a.fn === 'countrows') return { col: a.col, fn: 'count', arg: when([[q, ir.lit(1, 'int')]], ir.lit(null, 'int'), 'int'), extra: { t: 'int' } };
       return { col: a.col, fn: a.fn, arg: when([[q, a.arg]], ir.lit(null, a.arg.t), a.arg.t), extra: a.extra };
     });
-    const below = belowJoins(g, owns, (one, many) => this.lw.oneSideOf(one, many), this.lw.options.tableRows, blankFails);
+    const below = belowJoins(g, owns, (one, many) => this.lw.oneSideOf(one, many), this.lw.options.tableRows, blankFails, this.lw.model);
     if (!below) this.semis(g);
     g.rel = below ?? (owns.some(o => o.length) ? null : belowMappings(g, aggs)) ?? P.aggregate(g.block.body(), g.keyExprs.map((e, j) => ({ name: `g${j}`, expr: e })), aggs);
     return g.rel;

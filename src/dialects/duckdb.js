@@ -4,6 +4,7 @@ import { mathSQL } from './duckdb-math.js';
 import { serializeSQL } from './duckdb-serialize.js';
 import { financialSQL } from './duckdb-financial.js';
 import { statisticalSQL } from './duckdb-statistical.js';
+import { scalarBounds } from './duckdb-bounds.js';
 
 // ASCII's symbols (not the space, hyphen, apostrophe or underscore, which word sorting places),
 // by code point, and as ICU orders them (en_US).
@@ -41,6 +42,7 @@ export class DuckDBDialect extends Dialect {
   name = 'duckdb';
   // The plan's defined functions DuckDB has its own of (FORMAT's, UNICODE: unicode()).
   nativeFns = new Set(['format_number', 'format_date', 'dax_format_number', 'dax_format_date', 'unicode', 'exact', 'parse_datetime']);
+  prepareSql = scalarBounds;
   // Reserve MATERIALIZED for chained, >=3-use, or multi-read large-fact CTEs (>= 250k rows);
   // leave 2-read small leaf CTEs un-fenced so DuckDB 2.0 can push filters and projections across them.
   materialized = 'MATERIALIZED ';
@@ -59,7 +61,9 @@ export class DuckDBDialect extends Dialect {
     if (typeof v === 'number' && t === 'double' && Number.isFinite(v) && !Object.is(v, -0)) { const s = this.num(v); return /e/i.test(s) ? s : `${s}e0`; }
     return super.literal(v, t);
   }
-  nullOf(t) { return t === 'date' || t === 'datetime' ? `CAST(NULL AS ${this.type(t)})` : 'NULL'; }
+  // (A blank date as a DATE: beside a DATE column in a UNION it stays one, beside a TIMESTAMP it is
+  // one. As a TIMESTAMP it made the column's dates timestamps: a subtotal's blank date.)
+  nullOf(t) { return t === 'date' || t === 'datetime' ? 'CAST(NULL AS DATE)' : 'NULL'; }
   // A value of any kind is a VARIANT: it stays one among values of other kinds.
   variantType = true;
   // Text's MIN and MAX in its order: the value at the least or greatest sort key, the key of each

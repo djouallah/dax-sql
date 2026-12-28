@@ -392,6 +392,11 @@ They run while lowering still distinguishes mappings from ordinary joins. Scan s
 and grouping selection still need the open blocks and row scopes of the lowerer.
 The later relational rollup rewrites are individually traced and checked in pipeline order.
 
+**A bound read off one row, on DuckDB** (the fine fact's rows after the daily one's last day): the
+plan joins it like any relation; DuckDB's dialect prints it as a scalar subquery in the fact scan's
+own filter (`prepareSql`, `dialects/duckdb-bounds.js`). DuckDB takes a join it finds twice in a
+statement as one shared subplan, without the bound: 20.6 million rows joined, then all dropped (#68).
+
 In a SUMMARIZECOLUMNS level, or a ROW, an aggregate over a scan joins a fused
 group when the scan reads no row except the group's keys. Each fused group is one CTE:
 
@@ -964,7 +969,7 @@ in `AGG`. The view reference keeps the qualification used in the command.
 | `assumeIntegrity` | `true`: every relationship relies on referential integrity, so a dimension key is read off the fact's foreign key without a join. TMSL's `relyOnReferentialIntegrity` is DirectQuery's and is not read this way: an import model has the blank row whatever it says. It also leaves out DAX's blank row (no check of the facts for keys a dimension lacks). |
 | `trailingSpaces` | a function of a text column, `({ key, table, column }) => true`: the column holds a value past 32,764 characters (as the data holds it now), so it is read cut there, as Direct Lake reads it (its trailing spaces are kept, as Direct Lake keeps them). The others, and every column without the option, are read as stored. `trailingSpacesCheck()` writes the statement that answers it. |
 | `orphans` | a function of a relationship, `(rel) => true, false or undefined`, rel `{ name, many: { table, column }, one: { table, column } }`: what the caller knows of a relationship's keys as the data holds them now. `false`: the many side holds no key the one side lacks (NULL and empty included), so its foreign key stands for the key and none of its rows is a member the one side lacks; `true` or `undefined`: it may hold one. It does not decide a table's blank row, which is the model's (Direct Lake has it whatever the keys: [the blank row](#the-blank-row)). Not a departure from DAX when it says what the data holds; a caller computes it once per relationship and table version. |
-| `tableRows` | `(table) => number or undefined`: about how many rows a model table holds. A hint for speed that changes no answer: a fact is not grouped by a key almost as fine as its own rows. |
+| `tableRows` | `(table) => number or undefined`: about how many rows a model table holds. A hint for speed that changes no answer: a fact is not grouped by a key almost as fine as its own rows. A table whose key the model declares (Ossie's `primary_key`, of one column or several) needs no hint for a grouping by that key. |
 | `user` | The value of `USERNAME()` and `USERPRINCIPALNAME()` (`CUSTOMDATA()` is blank: no connection sets custom data). |
 | `userObjectId` | The value of `USEROBJECTID()`: the caller's Entra ID object id. |
 | `roles` | A role name, or several: row-level security, each table keeping the rows that at least one of the roles keeps; and object-level security, a table or column hidden when every role hides it. A hidden object is no name for the query (naming it, a measure that reads it, a measure of a hidden table: an error, as the model lacked it), while the model still reads it: relationships, joins, and calculated columns computed from it, which stay visible. A table result leaves its hidden columns out. Roles that hide objects together with roles that filter rows are an error, as in Power BI; one role can do both. |
@@ -1617,7 +1622,7 @@ npm test
   compile and run on DuckDB, with and without roles; errors carry their codes; the SQL keeps
   its shape (a filter inline on the fact, a selected total read off the groups).
 - `belowjoins.test.js`: a fact's sums and counts grouped by its keys before its joins answer
-  as the joins do.
+  as the joins do, and are not where that groups nothing; a one-row bound tested at the scan.
 - `sql.test.js`: each SQL query answers what its DAX query answers; its errors carry their
   codes; `compileStatement`.
 - `datasets.test.js`: SQL over the datasets answers what plain SQL over the same tables does

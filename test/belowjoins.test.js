@@ -3,6 +3,7 @@
 // the blank group, Power BI's blank row.
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
+import { createCompiler } from '../src/index.js';
 import { harness, sorted } from './helpers.js';
 import { bim, setup } from './fixtures/contoso.js';
 
@@ -168,3 +169,51 @@ test("polars add_microseconds rounds in f64 (no NUMERIC corruption) and double->
   assert.match(sql, /TRY_CAST\(SIGN\(/);
 });
 
+// Two facts at two grains, the finer one read after the coarser one's last day, and grouped by a
+// table's columns: DuckDB joined the finer fact whole before the bound dropped its rows (#68).
+const grains = keys => ({ name: 'g', tables: [
+  { name: 'U', columns: [{ name: 'id', type: 'string', key: true }, { name: 'fuel', type: 'string' }] },
+  { name: 'C', columns: [{ name: 'd', type: 'datetime', key: true }] },
+  { name: 'Fine', columns: [{ name: 'd', type: 'datetime' }, { name: 'id', type: 'string' }, { name: 'v', type: 'double' }] },
+  { name: 'Daily', columns: [{ name: 'd', type: 'datetime', key: keys }, { name: 'id', type: 'string', key: keys }, { name: 'v', type: 'double' }],
+    measures: [{ name: 'Total', dax: 'VAR last = CALCULATE(MAX(Daily[d]), ALL(Daily)) RETURN SUM(Daily[v]) + CALCULATE(SUM(Fine[v]), KEEPFILTERS(Fine[d] > last))' }, { name: 'Day', dax: 'SUM(Daily[v])' }] },
+], relationships: ['Fine', 'Daily'].flatMap(t => [
+  { from: { table: t, column: 'id' }, to: { table: 'U', column: 'id' } },
+  { from: { table: t, column: 'd' }, to: { table: 'C', column: 'd' } },
+]) });
+const grainRows = `
+  CREATE TABLE "U" AS SELECT * FROM (VALUES ('a', 'Wind'), ('b', 'Wind'), ('c', 'Coal')) t(id, fuel);
+  CREATE TABLE "C" AS SELECT CAST(d AS DATE) AS d FROM range(DATE '2026-01-01', DATE '2026-01-06', INTERVAL 1 DAY) t(d);
+  CREATE TABLE "Fine" AS SELECT d, id, 1.0::DOUBLE AS v FROM "C", "U", range(2);
+  CREATE TABLE "Daily" AS SELECT d, id, 10.0::DOUBLE AS v FROM "C", "U" WHERE d <= DATE '2026-01-03';`;
+
+test('a bound read off one row is tested where the fact is scanned, on DuckDB', async () => {
+  const g = await harness({ model: { tables: [] } }, grainRows);
+  const q = 'EVALUATE SUMMARIZECOLUMNS(U[fuel], "t", [Total]) ORDER BY U[fuel]';
+  const c = createCompiler(grains(false), { assumeIntegrity: true });
+  const { sql } = c.compile(q);
+  assert.match(sql, /> COALESCE\(\(SELECT MAX/, sql);
+  assert.deepEqual((await g.sql(sql)).map(Object.values), [['Coal', 34], ['Wind', 68]]);
+  // The plan is every engine's: no scalar subquery in it.
+  assert.doesNotMatch(createCompiler(grains(false), { assumeIntegrity: true, dialect: 'polars' }).compile(q).sql, /> COALESCE\(\(SELECT MAX/);
+});
+
+test('a fact is not grouped before its joins by its own key, or by tables as fine as it is', async () => {
+  const g = await harness({ model: { tables: [] } }, grainRows);
+  const q = `EVALUATE SUMMARIZECOLUMNS(Daily[d], "w", CALCULATE([Day], U[fuel] = "Wind"), "t", CALCULATE([Day], U[fuel] <> "Wind")) ORDER BY Daily[d]`;
+  const compile = (keys, o = {}) => createCompiler(grains(keys), { assumeIntegrity: true, ...o }).compile(q).sql;
+  const groups = sql => (sql.match(/\bGROUP BY\b/g) ?? []).length;
+  const rows = fact => ({ tableRows: t => ({ U: 500, C: 4000, Daily: fact })[t.name] });
+  const grouped = compile(false), byKey = compile(true);
+  assert.ok(groups(byKey) < groups(grouped), byKey);
+  assert.equal(compile(false, rows(800_000)), byKey);
+  assert.equal(compile(false, rows(100_000_000)), grouped);
+  for (const sql of [grouped, byKey]) assert.deepEqual((await g.sql(sql)).map(Object.values), ['01', '02', '03'].map(d => [`2026-01-${d}`, 20, 10]));
+});
+
+test("a subtotal's blank date leaves the column's dates dates", async () => {
+  const g = await harness({ model: { tables: [] } }, grainRows);
+  const { sql } = createCompiler(grains(false), { assumeIntegrity: true }).compile(
+    'EVALUATE SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Daily[d], "all"), "t", DIVIDE([Total], [Day]))');
+  assert.deepEqual(await g.sql(`SELECT DISTINCT typeof(d) AS t FROM (${sql})`), [{ t: 'DATE' }]);
+});

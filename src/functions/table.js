@@ -400,10 +400,14 @@ function sampleAxis(c, args, env) {
   return c.table(parseExpression(text), { ...env, vars });
 }
 
-function topN(c, args, env) {
+function topCount(n) {
   // The count rounded to a whole number (TOPN(2.5, ...) is 3 rows).
-  let n = c.scalar(args[0], env);
-  if (n.k === 'lit' && typeof n.v === 'number' && !Number.isInteger(n.v)) n = ir.lit(Math.sign(n.v) * Math.round(Math.abs(n.v)), 'int');
+  return n.k === 'lit' && typeof n.v === 'number' && !Number.isInteger(n.v)
+    ? ir.lit(Math.sign(n.v) * Math.round(Math.abs(n.v)), 'int') : n;
+}
+
+function topN(c, args, env) {
+  let n = topCount(c.scalar(args[0], env));
   let src = c.table(args[1], env);
   // A column of numbers of either kind (ir.kindOf, `varies`): its kind a column too, to order by next.
   const shown = src.cols, items = src.items ?? [];
@@ -447,9 +451,26 @@ function orderBy(c, args, from, env, desc) {
   return order;
 }
 
-// TOPNSKIP: a Direct Lake model refuses it (Power BI's answers: every TOPNSKIP an error).
-function topNSkip() {
-  throw semantic('The TOPNSKIP function is incompatible with the DirectQuery data source, as it does not support skipping rows before returning results.');
+// Import can page a scan and its stored columns, not a calculation or a grouping.
+// VALUES of a key needs no grouping. Its generated blank is added after the page.
+function topNSkip(c, args, env) {
+  const incompatible = () => semantic('The TOPNSKIP function is incompatible with the DirectQuery data source, as it does not support skipping rows before returning results.');
+  if (c.options.semantics !== 'import' || args.length > 5) throw incompatible();
+  const input = c.table(args[2], env);
+  const src = input.k === 'withblank' ? input.src : input;
+  let scan = src;
+  if (scan.k === 'distinct' && (scan.base || scan.cols.some(x => x.lineage?.unique))) scan = scan.src;
+  if (scan.k === 'project' && !scan.keep && scan.items.every(i => i.lineage && !i.lineage.expr)) scan = scan.src;
+  if (scan.k === 'filter') scan = scan.src;
+  if (scan.k !== 'scan') throw incompatible();
+  const row = ir.rowOf(src), order = orderBy(c, args, 3, c.iter(env, row), true);
+  if (order.length > 1 || order.some(o => o.expr.k !== 'col' || o.expr.row !== row)) throw incompatible();
+  for (const o of order) o.blanks = o.desc ? 'last' : 'first';
+  const n = topCount(c.scalar(args[0], env)), skip = c.scalar(args[1], env);
+  // Even 1.0 as the skip yields no stored rows: the skip must be a whole number.
+  const page = skip.t !== 'int' && skip.t !== 'blank' ? ir.filter(src, row, ir.FALSE)
+    : { k: 'topn', src, row, order, n, skip, cols: src.cols, base: src.base };
+  return input.k === 'withblank' ? { ...input, src: page } : page;
 }
 
 // The columns two tables join on, as [left position, right position]: those of the same

@@ -168,6 +168,16 @@ export class Lowerer {
       }
       case 'group': return this.group(x, scope);
       case 'topn': {
+        if (x.skip) {
+          // TOPNSKIP counts rows, not ranks: a tie does not extend the page.
+          const rk = this.ranked(x.src, x.row, x.order, scope, 'row_number');
+          const b = this.fromList(rk.rel, rk.list, x.cols);
+          const n = this.scalar(x.n, scope, b), k = this.scalar(x.skip, scope, b);
+          const skip = when([[P.cmp('gt', k, int(0)), k]], int(0), 'int'), rn = P.ref(rk.rn);
+          b.where.push(P.cmp('gt', rn, skip), P.or([P.cmp('lt', n, int(0)), P.cmp('le', P.sub(rn, skip), n)]));
+          b.open = false;
+          return b;
+        }
         const b = this.open(this.table(x.src, scope));
         const s2 = withRow(scope, x.row, b.res);
         // TOPN ranks a blank number as 0 (above a negative one), as Power BI does

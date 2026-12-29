@@ -50,6 +50,11 @@ test('constant dates use 300 ticks per second, including elapsed time across mid
   }
   assert.deepEqual(await run(`EVALUATE SELECTCOLUMNS({0.000001}, "eq",
     DATE(2024,1,1) + [Value] == DATE(2024,1,1) + 26/25920000)`), [[false]]);
+  assert.deepEqual(await run(`EVALUATE VAR d = DATE(2024,1,1) + 1 RETURN ROW(
+    "next", d + 0.000001 == DATE(2024,1,2) + 26/25920000,
+    "eq", d + 0.49/25920000 = d, "ne", d + 0.49/25920000 <> d,
+    "above", d + 0.51/25920000 <> d)`), [[true, true, false, true]]);
+  assert.deepEqual(await run(row('DATE(2024,1,1) + (4294967296 * 4294967296) / 86400 == DATE(2024,1,1)')), [[true]]);
 });
 
 test('text ordering uses the model culture for literals as well as columns', async () => {

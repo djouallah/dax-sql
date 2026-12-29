@@ -7,7 +7,6 @@
 // a date, UNICODE); FORMAT is a named function of the plan's that each dialect writes
 // (format_number, format_date).
 import * as P from '../plan.js';
-import { valueOf } from '../ir.js';
 import { semantic, unsupported } from '../errors.js';
 import { mapKids, mapScalars } from './decorrelate.js';
 import { clone } from './clone.js';
@@ -322,6 +321,18 @@ function wrapped(o, args) {
   return lit(n >= BigInt(Number.MIN_SAFE_INTEGER) && n <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(n) : n, 'int');
 }
 
+// Read only lowered constants: integer subexpressions have already wrapped in
+// int64. Leave casts, blanks and errors we cannot fold to the engine.
+function dayOffset(v) {
+  if (intLit(v)) return Number(v.v);
+  if (v.k === 'lit' && v.t === 'double' && typeof v.v === 'number') return v.v;
+  if (v.k !== 'pop') return NaN;
+  if (v.op === 'cast' && v.to === 'int' && intLit(v.a[0])) return Number(v.a[0].v);
+  if (v.t !== 'double') return NaN;
+  if (v.op === 'div') return dayOffset(v.a[0]) / dayOffset(v.a[1]);
+  return FOLD[v.op] ? FOLD[v.op](...v.a.map(dayOffset)) : NaN;
+}
+
 function op(x, pred) {
   const keep = () => ({ ...x, a: x.a.map(a => L(a)) });
   const [l, right] = x.a.map(a => L(a, pred && (x.op === 'and' || x.op === 'or')));
@@ -332,11 +343,12 @@ function op(x, pred) {
     case 'add': case 'sub': {
       const name = x.op;
       // Power BI rounds a folded datetime, not each row's floating-point arithmetic.
-      if ((isDate(l.t) && r.t === 'double') || (name === 'add' && l.t === 'double' && isDate(r.t))) {
-        const i = isDate(l.t) ? 1 : 0, day = litTicks(i ? l : r);
+      if ((isDate(l.t) && isNum(r.t)) || (name === 'add' && isNum(l.t) && isDate(r.t))) {
+        const day = litTicks(isDate(l.t) ? l : r);
         if (Number.isFinite(day)) {
-          const delta = valueOf(x.a[i]);
-          if (Number.isFinite(delta)) return fromSerial(lit(day / TICKS + (name === 'sub' ? -delta : delta), 'double'));
+          const delta = dayOffset(isDate(l.t) ? r : l);
+          const value = day / TICKS + (name === 'sub' ? -delta : delta);
+          if (value >= 0 && value < 2958466) return fromSerial(lit(value, 'double'));
         }
       }
       if (name === 'sub' && isDate(l.t) && isDate(r.t)) {
@@ -425,7 +437,7 @@ const KIND = { string: 'Text', int: 'Integer', double: 'Number', decimal: 'Curre
 const TEXT_EQUALITY = new Intl.Collator('en', { sensitivity: 'accent' });
 const EXPAND = s => s.normalize('NFC').replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/Æ/g, 'AE').replace(/œ/g, 'oe').replace(/Œ/g, 'OE');
 function compare(o, l, r, pred) {
-  if (!sqlText && (o === 'eq' || o === 'ne') && l.k === 'lit' && r.k === 'lit' && typeof l.v === 'string' && typeof r.v === 'string') {
+  if (!sqlText && (o === 'eq' || o === 'ne') && l.k === 'lit' && r.k === 'lit' && l.t === 'string' && r.t === 'string' && l.v != null && r.v != null) {
     const equal = TEXT_EQUALITY.compare(EXPAND(l.v), EXPAND(r.v)) === 0;
     return lit(o === 'eq' ? equal : !equal, 'bool');
   }

@@ -236,7 +236,7 @@ def main():
         try:
             if key not in conns:
                 conns[key] = connect(workspace_name, names[q["model"]], list(key[1]))
-            answer = ask(conns[key], q["dax"], max_rows, spill_dir / f"{q['model']}-{q['family']}-{q['id']}")
+            answer = ask(conns[key], q["dax"], max_rows, spill_dir / (str(n) if answers_file else f"{q['model']}-{q['family']}-{q['id']}"))
             print(f"{where}: {sum(len(r['rows']) if 'rows' in r else 0 for r in answer.get('results', [answer]))} rows"
                   f"{' (past --max-rows: spilled)' if any('spill' in r for r in answer.get('results', [answer])) else ''}", flush=True)
         except Exception as e:  # noqa: BLE001  (a .NET exception: its text is the evidence)

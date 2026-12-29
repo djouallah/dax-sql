@@ -1,0 +1,2 @@
+// note: a date plus a time of day, either way round: its hour, and the hours to another date
+EVALUATE ROW("hours", (DATE(2024, 3, 1) + TIME(18, 30, 0) - DATE(2024, 2, 28)) * 24, "same", TIME(6, 0, 0) + DATE(2024, 1, 1) = DATE(2024, 1, 1) + TIME(6, 0, 0), "hour", HOUR(DATE(2024, 1, 1) + TIME(23, 59, 59)), "day", DAY(DATE(2024, 1, 31) + TIME(23, 59, 59)))

@@ -57,7 +57,9 @@ is a bug.
   not a test: it does not go in the suite. Rewrite it so the answer is deterministic, or leave
   it out.
 - Never edit a query or a golden to make dax-sql pass. Fix the compiler instead.
-- CI is the check. Push your work, read the workflows, and treat `stable` as the commit CI
-  vouches for.
+- CI is the check. Every change to main is a pull request that `PR verdict` found safe: main's own
+  suite and tests on its code, and Power BI's answer where it changes one
+  ([CONTRIBUTING.md](CONTRIBUTING.md)).
+- The suite is held on Import models too (`conformance/golden-import`), at 100% as Direct Lake is.
 
 The plan rules are in [AGENTS.md](AGENTS.md), and the design is in [DESIGN.md](DESIGN.md).

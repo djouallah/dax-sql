@@ -1,0 +1,3 @@
+// note: year to date by month, each month's filter replaced by the tagged day's
+EVALUATE SUMMARIZECOLUMNS(Days[Mo], "ytd", TOTALYTD(COUNTROWS(Days), Days[Stamp]), "mtd", TOTALMTD(COUNTROWS(Days), Days[Stamp]), "flag", CALCULATE(COUNTROWS(Days), DATESYTD(Days[Stamp]), Days[Flag] = 1))
+ORDER BY Days[Mo]

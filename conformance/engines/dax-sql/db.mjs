@@ -3,6 +3,8 @@
 //   const e = await engine('<dax-sql checkout>');
 //   const db = await e.database(modelPath, dataDir);   // { bim, model, con }
 //   const { sql, columns } = e.createCompiler(db.model, options).compile(dax);
+//   const options = await e.hostOptions(db);          // what a host passes: facts of the data
+//   const answer = await answerOf(compiler, dax, run); // { columns, rows }, { results } or { error }
 // The compiler and DuckDB both come from the checkout (its src/ and its node_modules), so a
 // check tests whichever commit is there. The model is read from the TMSL with the checkout's
 // formats/tmsl.js (a checkout from before formats/ took the TMSL itself); one given as an
@@ -62,7 +64,47 @@ export async function engine(dir, { DuckDBInstance: duck } = {}) {
     }
     return { bim, model: tmslToModel(bim), con };
   }
-  return { root, createCompiler, DuckDBInstance, database };
+  // The options a host passes, read from the data with the compiler's own statements. The text
+  // columns to read cut (trailingSpacesCheck), as Power BI loads them; with `orphans`, whether each
+  // relationship's many side holds a key its one side lacks, and whether its text keys meet by
+  // ignoring case alone (factsCheck): facts true of the data, which change no answer.
+  async function hostOptions(db, { orphans = false, trim = true, semantics = null } = {}) {
+    const mode = semantics ? { semantics } : {}, c = createCompiler(db.model, mode), options = { ...mode };
+    const row = async sql => (await db.con.runAndReadAll(sql)).getRowsJS()[0];
+    if (orphans) {
+      const { sql, read } = c.factsCheck({ only: c.orphanCheck().rels.map(r => r.key) });
+      const known = sql ? read(await row(sql)) : { orphans: {} };
+      options.orphans = rel => known.orphans[rel.key];
+      if (known.mixedCase) options.mixedCase = rel => known.mixedCase[rel.key];
+    }
+    if (trim) {
+      const { sql, columns } = c.trailingSpacesCheck();
+      const cut = columns.length ? await row(sql) : [];
+      const padded = new Set(columns.filter((_, i) => cut[i] === true).map(x => x.key));
+      if (padded.size) options.trailingSpaces = x => padded.has(x.key);
+    }
+    return options;
+  }
+  return { root, createCompiler, DuckDBInstance, database, hostOptions };
+}
+
+// The caller, as the Oracle's app is to Power BI: a name, which no row of the suite's data holds.
+export const ORACLE_USER = 'oracle@dax-sql.invalid';
+export const CALLER = { columnNames: 'dax', user: ORACLE_USER, userObjectId: '00000000-0000-0000-0000-000000000000' };
+
+// A query's answer as the suite holds it, its SQL run by `run(sql)` (rows of DuckDB's values).
+// Each EVALUATE of the query, in order (compileAll); one is the answer itself, several its
+// results. A SELECT (the SQL front end) is one. optimize: the plan the optimizer's own passes
+// make, not compile()'s.
+export async function answerOf(c, dax, run, { optimize = false } = {}) {
+  try {
+    const all = optimize ? c.planSqlAll(dax, { optimize: true }) : c.isSql(dax) ? [c.compile(dax)] : c.compileAll(dax);
+    const results = [];
+    for (const { sql, columns } of all) results.push({ columns: columns.map(x => x.name), rows: (await run(sql)).map(r => r.map(answerValue)) });
+    return results.length === 1 ? results[0] : { results };
+  } catch (err) {
+    return { error: `${err.code ? `${err.code}: ` : ''}${err.message.split('\n')[0]}` };
+  }
 }
 
 // The adapters write large integers directly, before the in-memory Number conversion.

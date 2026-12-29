@@ -95,6 +95,15 @@ export function loadQueries({ model: only, probes = false } = {}) {
   return out;
 }
 
+// Power BI's answers when the model is an Import one (golden-import/, the Oracle's too): only where
+// they are not Direct Lake's; { hash, same: true } says they are.
+export const IMPORT_GOLDENS = join(ROOT, 'golden-import');
+export function loadImportGoldens(model, family) {
+  const lake = loadGoldens(model, family);
+  return Object.fromEntries(Object.entries(loadGoldens(model, family, IMPORT_GOLDENS))
+    .map(([id, g]) => [id, g.same ? (lake[id]?.hash === g.hash ? lake[id] : undefined) : g]).filter(([, g]) => g));
+}
+
 export function loadGoldens(model, family, dir = join(ROOT, 'golden')) {
   const file = join(dir, model, `${family}.json`);
   if (!existsSync(file)) return {};

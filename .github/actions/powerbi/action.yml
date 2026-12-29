@@ -1,0 +1,44 @@
+name: Power BI
+description: >
+  What the Oracle needs to ask Power BI (conformance/oracle/): Python with fabric-cicd and pythonnet, the
+  ADOMD.NET client (ADOMD_DIR), an OIDC login to Azure and a Power BI token (POWERBI_TOKEN). The job
+  needs id-token: write, and must never run a pull request's code.
+inputs:
+  client-id:
+    required: true
+  tenant-id:
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+    - shell: bash
+      run: pip install -q "fabric-cicd==1.3.0" "pythonnet==3.1.0" "duckdb>=2.0.1" pyarrow deltalake
+    - name: Install the ADOMD.NET client
+      # The .NET Core build runs on Linux under pythonnet; publishing a throwaway project
+      # that references it puts the DLL and what it depends on in one folder.
+      shell: bash
+      run: |
+        set -euo pipefail
+        proj="$RUNNER_TEMP/adomd"
+        mkdir -p "$proj" && cd "$proj"
+        dotnet new console -o . --force >/dev/null
+        dotnet add package Microsoft.AnalysisServices.AdomdClient.NetCore.retail.amd64 --version 19.84.1 >/dev/null
+        dotnet publish -c Release -o publish >/dev/null
+        test -f "$proj/publish/Microsoft.AnalysisServices.AdomdClient.dll"
+        echo "ADOMD_DIR=$proj/publish" >> "$GITHUB_ENV"
+        echo "PYTHONNET_RUNTIME=coreclr" >> "$GITHUB_ENV"
+    - name: Azure federated login
+      uses: azure/login@v2
+      with:
+        client-id: ${{ inputs.client-id }}
+        tenant-id: ${{ inputs.tenant-id }}
+        allow-no-subscriptions: true
+    - name: Mint Power BI token
+      shell: bash
+      run: |
+        TOKEN=$(az account get-access-token --resource https://analysis.windows.net/powerbi/api --query accessToken -o tsv)
+        echo "::add-mask::$TOKEN"
+        echo "POWERBI_TOKEN=$TOKEN" >> "$GITHUB_ENV"

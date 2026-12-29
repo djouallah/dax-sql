@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(subprocess.check_output(["git", "rev-parse", "--show-toplevel"], text=True).strip())
-GOLDEN = "conformance/golden"
+GOLDENS = ("conformance/golden", "conformance/golden-import")
 
 
 def at(commit, path):
@@ -27,7 +27,7 @@ def at(commit, path):
 def main():
     base = sys.argv[1]
     changed = {}
-    for f in sorted((ROOT / GOLDEN).glob("*/*.json")):
+    for f in sorted(p for g in GOLDENS for p in (ROOT / g).glob("*/*.json")):
         rel = f.relative_to(ROOT).as_posix()
         ours, was = json.loads(f.read_text(encoding="utf-8")), at(base, rel)
         diff = {k: v for k, v in ours.items() if was.get(k) != v}

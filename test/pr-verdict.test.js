@@ -1,0 +1,115 @@
+// The rules a pull request is judged by (conformance/tools/pr): what is green, what is not, and what
+// may be sent to Power BI.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { classify, isolation, question, isQueryCode } from '../conformance/tools/pr/rules.mjs';
+import { verdict, comment, questions, JOBS } from '../conformance/tools/pr/verdict.mjs';
+
+const pass = Object.fromEntries(Object.keys(JOBS).map(j => [j, 'success']));
+const src = [{ filename: 'src/compiler.js', status: 'modified' }];
+const facts = { contract: {}, tests: {}, random: { asked: 100, total: 0, changed: [] }, added: [], unreached: [], engines: {} };
+const answer = v => ({ columns: ['[v]'], rows: [[v]] });
+const judge = o => verdict({ files: src, jobs: pass, facts, ...o });
+const kinds = v => v.reasons.map(r => r.kind);
+// A pull request with one new query: Power BI's answer, main's and its own.
+const added = (powerbi, main, pr, more = {}) => ({
+  added: [{ key: 'edges/x/q', model: 'edges', dax: 'EVALUATE {1}' }],
+  facts: { ...facts, tests: { behavior: ['t'] }, added: [{ key: 'edges/x/q', ...Object.fromEntries(['directlake', 'import'].map(m => [m, { main: answer(main), pr: { plain: answer(pr), optimized: answer(pr), ...more } }])) }] },
+  powerbi: powerbi === undefined ? null : { 'added|directlake|edges/x/q': answer(powerbi), 'added|import|edges/x/q': answer(powerbi) },
+});
+
+test('a change that alters no answer is green once every check has passed', () => {
+  assert.equal(judge({}).state, 'success');
+  assert.equal(verdict({ files: [{ filename: 'README.md', status: 'modified' }] }).state, 'success');
+});
+
+test('nothing missing is ever green', () => {
+  assert.equal(judge({ jobs: null }).state, 'pending');
+  assert.equal(judge({ facts: null }).state, 'pending');
+  for (const j of Object.keys(JOBS)) for (const r of [undefined, 'cancelled', 'skipped']) assert.equal(judge({ jobs: { ...pass, [j]: r } }).state, 'pending', `${j} ${r}`);
+  for (const accepted of [false, true]) assert.equal(judge({ ...added(undefined, 1, 2), accepted }).state, 'pending');
+  const silent = added(2, 1, 2);
+  silent.powerbi['added|import|edges/x/q'] = { unanswered: 'the capacity is paused' };
+  assert.equal(judge(silent).state, 'pending');
+  assert.equal(judge({ stale: true }).state, 'pending');
+});
+
+test('a failed check is broken, which the label does not accept, unless main fails it too', () => {
+  for (const [j, why] of Object.entries(JOBS)) if (why) assert.equal(judge({ jobs: { ...pass, [j]: 'failure' }, accepted: true }).state, 'failure', j);
+  const upstream = { ...pass, 'ossie / ossie': 'failure', 'ossie-main / ossie': 'failure' };
+  assert.equal(judge({ jobs: upstream }).state, 'success');
+  assert.equal(judge({ jobs: { ...upstream, 'ossie-main / ossie': 'success' } }).state, 'failure');
+});
+
+test('a new answer is proven by Power BI alone', () => {
+  const claimed = judge({ facts: { ...facts, tests: { behavior: ['calendar days'] } } });
+  assert.deepEqual([claimed.state, kinds(claimed)], ['failure', ['unproven']]);
+  const right = judge(added(2, 1, 2));
+  assert.deepEqual([right.state, right.proofs.length], ['success', 2]);
+  // Its query is one main answers already: no proof of the change.
+  assert.deepEqual(kinds(judge(added(2, 2, 2))), ['unproven']);
+  assert.deepEqual([judge({ ...added(1, 1, 2), accepted: true }).state, kinds(judge(added(1, 1, 2)))[0]], ['failure', 'broken']);
+  // Right as compiled, wrong through the optimized plan.
+  assert.equal(judge(added(2, 1, 2, { optimized: answer(3) })).state, 'failure');
+});
+
+test('a random query that changes is asked, and Power BI says who is right', () => {
+  const changed = (powerbi, main, pr) => judge({
+    facts: { ...facts, random: { asked: 100, total: 1, changed: [{ model: 'edges', semantics: 'directlake', dax: 'EVALUATE {1}', main: answer(main), pr: answer(pr) }] } },
+    powerbi: powerbi && { 'random|0': powerbi },
+  });
+  assert.equal(changed(null, 1, 2).state, 'pending');
+  assert.equal(changed(answer(2), 1, 2).state, 'success');
+  assert.deepEqual(kinds(changed(answer(1), 1, 2)), ['broken', 'unproven']);
+  assert.deepEqual(kinds(changed(answer(3), 1, 2)), ['unproven']);
+  assert.deepEqual(kinds(changed({ error: 'no' }, 1, 2)), ['unproven']);
+});
+
+test('what no check can judge is the owner\'s to accept', () => {
+  for (const filename of ['.github/workflows/pr.yml', 'conformance/golden/edges/text.json', 'conformance/runner/run.mjs', 'package-lock.json', 'docs/site.js', 'conformance/models/edges/model.bim']) {
+    const files = [...src, { filename, status: 'modified' }];
+    assert.deepEqual([judge({ files }).state, judge({ files, accepted: true }).state], ['failure', 'success'], filename);
+  }
+  const query = status => classify([{ filename: 'conformance/queries/edges/text/a.dax', status }]);
+  assert.deepEqual([query('added').queries.length, query('modified').owner.length, query('removed').owner.length], [1, 1, 1]);
+  assert.equal(classify([{ filename: 'NOTES.md', previous_filename: 'conformance/golden/edges/text.json', status: 'renamed' }]).owner.length, 1);
+  for (const f of [{ tests: { promises: ['old test'] } }, { contract: { added: ['.x = 1'] } }, { unreached: [{ file: 'src/ir.js', line: 1, text: 'x()' }] }]) {
+    assert.deepEqual([judge({ facts: { ...facts, ...f } }).state, judge({ facts: { ...facts, ...f }, accepted: true }).state], ['failure', 'success']);
+  }
+  assert.equal(judge({ facts: { ...facts, contract: { removed: ['.x = 1'] } }, accepted: true }).state, 'failure');
+  assert.equal(judge({ isolation: ['src/ir.js: process'] }).state, 'failure');
+});
+
+test('the compiler reaching outside itself is seen, its comments and names are not', () => {
+  const was = { 'src/check.js': 'const ON = process.env.X;' };
+  assert.deepEqual(isolation({ 'src/check.js': 'const ON = process.env.X; // the process', 'src/a.js': "// eval, fetch(x)\nimport { b } from './b.js';\nfetchRows(1);" }, was), []);
+  for (const s of ["import fs from 'node:fs';", "import {\n  a,\n} from 'https://x/y.js';", "export * from 'pkg';", 'globalThis.x', "await import('./x.js')", "f.constructor('return 1')()", "f['constructor']", 'fetch(u)', 'process.env.TOKEN', 'new Function("x")', '(0, eval)(s)']) {
+    assert.equal(isolation({ 'src/a.js': s }).length, 1, s);
+  }
+  assert.equal(isolation({ 'src/check.js': 'const ON = process.env.X;\nprocess.exit()' }, was).length, 1);
+});
+
+test('only a DAX query that reads the model is sent to Power BI', () => {
+  for (const q of ['EVALUATE {1}', '// note: x\n/* y */ define measure T[m] = 1 evaluate ROW("USERNAME", [INFO.TABLES])', "EVALUATE 'INFO'"]) assert.equal(question(q), null, q);
+  for (const q of ['', '{ "delete": { "object": { "database": "x" } } }', '<Batch xmlns="x"/>', '// EVALUATE\n{ "refresh": {} }', 'SELECT * FROM $SYSTEM.DISCOVER_SESSIONS', 'DEFINE MEASURE T[m] = 1',
+    'EVALUATE INFO.PARTITIONS()', 'EVALUATE info.view.tables()', 'EVALUATE { userprincipalname() }', 'EVALUATE {@p}', 'EVALUATE { "x }']) assert.notEqual(question(q), null, q);
+});
+
+test('Power BI is asked for new queries on both kinds of model, never for a refused one', () => {
+  const q = { key: 'edges/x/q', model: 'edges', dax: 'EVALUATE {1}' };
+  assert.deepEqual(questions({ facts, added: [q, { ...q, key: 'edges/x/r', refused: 'no' }] }).map(x => x.key), ['added|directlake|edges/x/q', 'added|import|edges/x/q']);
+  assert.deepEqual(kinds(judge({ added: [{ ...q, refused: 'no' }] })), ['unproven']);
+});
+
+test('the comment says the state, the reasons and what the owner can do', () => {
+  const v = judge({ facts: { ...facts, tests: { behavior: ['calendar days'] } } });
+  const text = comment(v, { state: { head: 'abc' } });
+  assert.match(text, /^<!-- pr-verdict \{"head":"abc"\} -->\n### 🔴 Not proven safe/);
+  assert.match(text, /calendar days/);
+  assert.match(text, /label `accepted`/);
+  assert.doesNotMatch(comment(judge({ jobs: { ...pass, 'test / test': 'failure' } })), /label `accepted`/);
+});
+
+test('code the suite cannot reach is told apart', () => {
+  assert.deepEqual(['src/passes/standard.js', 'src/dialects/duckdb.js', 'src/dialects/polars.js', 'formats/ossie.js', 'src/views.js'].map(isQueryCode), [true, true, false, false, false]);
+});

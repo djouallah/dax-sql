@@ -9,6 +9,9 @@ name: Oracle
 # --no-publish: ri-ghost-top-iterators, ri-ghost-filter-table), and every state of a published
 # model gives one (oracle-state.yml: cold, again, any query order, framed again, published again).
 #
+# With `import`: the same queries asked of each model published as an Import one, its answers in
+# conformance/golden-import/ (only those that are not Direct Lake's are written out: import_same.mjs).
+#
 # Manual only: it creates or updates a Fabric item and costs the capacity's CU. The identity is
 # an OIDC federated login to Azure (repository variables AZURE_CLIENT_ID, AZURE_TENANT_ID,
 # WS_ID); it can create items in the workspace, whose capacity has XMLA read enabled, and the
@@ -23,6 +26,10 @@ on:
         default: false
       repeat:
         description: "Ask every query again and check Power BI gives the committed answers (commits nothing)"
+        type: boolean
+        default: false
+      import:
+        description: "Ask Import models, for conformance/golden-import, in place of the Direct Lake ones"
         type: boolean
         default: false
       replace:
@@ -44,7 +51,7 @@ permissions:
 jobs:
   oracle:
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ (inputs.all || inputs.repeat) && 240 || 90 }}
+    timeout-minutes: ${{ (inputs.all || inputs.repeat || inputs.import) && 240 || 90 }}
     env:
       WS_ID: ${{ vars.WS_ID }}
       TSQL_DB: ${{ vars.TSQL_DB }}
@@ -55,55 +62,36 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - run: pip install -q "fabric-cicd==1.3.0" "pythonnet==3.1.0" "duckdb>=2.0.1" pyarrow deltalake
-      - name: Install the ADOMD.NET client
-        # The .NET Core build runs on Linux under pythonnet; publishing a throwaway project
-        # that references it puts the DLL and what it depends on in one folder.
-        run: |
-          set -euo pipefail
-          proj="$RUNNER_TEMP/adomd"
-          mkdir -p "$proj" && cd "$proj"
-          dotnet new console -o . --force >/dev/null
-          dotnet add package Microsoft.AnalysisServices.AdomdClient.NetCore.retail.amd64 --version 19.84.1 >/dev/null
-          dotnet publish -c Release -o publish >/dev/null
-          test -f "$proj/publish/Microsoft.AnalysisServices.AdomdClient.dll"
-          echo "ADOMD_DIR=$proj/publish" >> "$GITHUB_ENV"
-      - name: Azure federated login
-        uses: azure/login@v2
+      - uses: ./.github/actions/powerbi
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          allow-no-subscriptions: true
-      - name: Mint Power BI token
-        run: |
-          TOKEN=$(az account get-access-token --resource https://analysis.windows.net/powerbi/api --query accessToken -o tsv)
-          echo "::add-mask::$TOKEN"
-          echo "POWERBI_TOKEN=$TOKEN" >> "$GITHUB_ENV"
       - name: The data in the lakehouse, as Delta tables
+        if: ${{ !inputs.import }}
         run: python conformance/oracle/lakehouse_env.py
       - name: Ask Power BI
         env:
-          PYTHONNET_RUNTIME: coreclr
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          node conformance/oracle/export.mjs "$RUNNER_TEMP/oracle"
-          python conformance/oracle/oracle.py "$RUNNER_TEMP/oracle" \
+          # The answers waiting on main for an open pull request's queries (tools/pr/sweep.mjs) are kept.
+          export OPEN_PRS=$(gh pr list -R "$GITHUB_REPOSITORY" --limit 200 --json number -q 'map(.number) | join(",")')
+          node conformance/oracle/export.mjs "$RUNNER_TEMP/oracle" ${{ inputs.import && '--import' || '' }}
+          python conformance/oracle/oracle.py "$RUNNER_TEMP/oracle" ${{ inputs.import && '--golden=conformance/golden-import' || '' }} \
             ${{ (inputs.all || inputs.repeat) && '--all' || '' }} ${{ inputs.replace && '--replace' || '' }}
+          ${{ inputs.import && 'node conformance/oracle/import_same.mjs' || '' }}
       # repeat: the answers asked again held to the committed ones (conformance/tools/oracle-repeat.mjs):
       # a golden Power BI does not give twice is no answer to hold an engine to.
       - name: Power BI's answers again, against the goldens
-        if: inputs.repeat
+        if: inputs.repeat && !inputs.import
         run: |
           set -o pipefail
           node conformance/tools/oracle-repeat.mjs | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Commit the goldens
-        if: ${{ !inputs.repeat }}
+        if: ${{ !inputs.repeat || inputs.import }}
         run: |
           set -euo pipefail
-          git add conformance/golden
+          git add conformance/golden $(ls -d conformance/golden-import 2>/dev/null || true)
           if git diff --cached --quiet; then echo "no golden changed"; exit 0; fi
           # Who commits, for the rebase too (main may have moved while Power BI answered).
           git config user.name "github-actions[bot]"
@@ -118,8 +106,9 @@ jobs:
             git rebase --abort 2>/dev/null || true
             git reset -q --soft "$base"
             python conformance/oracle/merge_goldens.py "$base"
+            ${{ inputs.import && 'node conformance/oracle/import_same.mjs' || '' }}
             base=$(git rev-parse HEAD)
-            git add conformance/golden
+            git add conformance/golden $(ls -d conformance/golden-import 2>/dev/null || true)
             git commit -q -m "$msg"
           done
           exit 1

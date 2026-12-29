@@ -134,13 +134,15 @@ jobs:
         run: |
           node conformance/runner/run.mjs --adapter "node conformance/engines/dax-sql/adapter.mjs ." --family "$FAMILY" \
             --report "$RUNNER_TEMP/blind.json" --answers "$RUNNER_TEMP/answers.json"
-      # The last round's run.mjs and rows.mjs (where a match is decided) over this checkout's suite.
+      # The last round's run.mjs, rows.mjs and outcome.mjs (where a match is decided) over this checkout's suite.
       - name: The same queries, scored by the last round's runner
         continue-on-error: true
         run: |
           s="$RUNNER_TEMP/scorer"; mkdir -p "$s/runner" "$s/tools"
           cp "$RUNNER_TEMP/prev/conformance/runner/run.mjs" "$s/runner/"
-          cp "$RUNNER_TEMP/prev/conformance/tools/rows.mjs" "$s/tools/"
+          for f in rows outcome answers; do
+            if [ -f "$RUNNER_TEMP/prev/conformance/tools/$f.mjs" ]; then cp "$RUNNER_TEMP/prev/conformance/tools/$f.mjs" "$s/tools/"; fi
+          done
           ln -s "$GITHUB_WORKSPACE/conformance/tools/suite.mjs" "$s/tools/suite.mjs"
           node "$s/runner/run.mjs" --adapter "node conformance/engines/dax-sql/adapter.mjs ." --family "$FAMILY" --report "$RUNNER_TEMP/pinned.json"
       - name: First contact

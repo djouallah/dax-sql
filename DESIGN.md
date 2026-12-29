@@ -165,7 +165,15 @@ and lists it in `VALUES`, `ALL` and the groups of SUMMARIZECOLUMNS. So does dax-
 `blankexists`; `Lowerer.blankRow`), under the filters, row-level security and the row's own
 blanks; option `assumeIntegrity` leaves it out. A fact row whose key the table lacks (a blank one
 too) belongs to it. `DISTINCTCOUNT` is `COUNTROWS(DISTINCT(...))`: it does not count it. The
-`orphans` facts no longer decide whether the row is there: no scan for missing keys is needed.
+`orphans` facts do not decide whether the row is there in Direct Lake: no scan for missing keys is needed.
+
+With `semantics: 'import'` a missing key on any regular relationship adds the row, even
+on an inactive relationship. The blank itself can add a missing key one table further up.
+The test reads unfiltered keys, as at refresh; security and query filters apply to the
+resulting blank row. Without `orphans` facts the SQL checks the keys at execution, so a
+compiled statement follows changes to the data. `assumeIntegrity` skips the checks and
+the blank row. Import reads stored text with trailing spaces removed and a 32,766 character
+limit regardless of `trailingSpaces`. The option does not emulate Import storage metadata.
 
 A blank in a table filter must match the fact rows that have no row of the table, and a NULL
 stored in a column, so membership (`member`) is null-safe where both sides can be blank
@@ -980,7 +988,8 @@ in `AGG`. The view reference keeps the qualification used in the command.
 | `assumeIntegrity` | `true`: every relationship relies on referential integrity, so a dimension key is read off the fact's foreign key without a join. TMSL's `relyOnReferentialIntegrity` is DirectQuery's and is not read this way: an import model has the blank row whatever it says. It also leaves out DAX's blank row (no check of the facts for keys a dimension lacks). |
 | `mixedCase` | a function of a relationship, as `orphans` takes: `false`, no key on one side is a key on the other only by ignoring the case of its letters (`abc` and `ABC`), so its text keys are joined as stored, which is faster and gives the same answer; `true` or `undefined`, joined whatever their case, as Power BI does. `factsCheck()` answers it. Not read on T-SQL. |
 | `trailingSpaces` | a function of a text column, `({ key, table, column }) => true`: the column holds a value past 32,764 characters (as the data holds it now), so it is read cut there, as Direct Lake reads it (its trailing spaces are kept, as Direct Lake keeps them). The others, and every column without the option, are read as stored. `trailingSpacesCheck()` writes the statement that answers it. |
-| `orphans` | a function of a relationship, `(rel) => true, false or undefined`, rel `{ name, many: { table, column }, one: { table, column } }`: what the caller knows of a relationship's keys as the data holds them now. `false`: the many side holds no key the one side lacks (NULL and empty included), so its foreign key stands for the key and none of its rows is a member the one side lacks; `true` or `undefined`: it may hold one. It does not decide a table's blank row, which is the model's (Direct Lake has it whatever the keys: [the blank row](#the-blank-row)). Not a departure from DAX when it says what the data holds; a caller computes it once per relationship and table version. |
+| `semantics` | `directlake` (default) or `import`. Import checks for a missing key before adding a dimension's blank row, including inactive relationships. Without `orphans` the check runs with the SQL. It also trims trailing spaces on physical text columns and uses the Import text limit (32,766). Choose explicitly; only pass `storageMode(bim)` for these two modes. |
+| `orphans` | A function of a relationship, `(rel) => true, false or undefined`, rel `{ name, many: { table, column }, one: { table, column } }`. With Import semantics `true` means a missing key exists, `false` means none, `undefined` checks at execution. Refresh supplied facts on every data change. In Direct Lake this is an optimization only and does not decide the blank row. |
 | `tableRows` | `(table) => number or undefined`: about how many rows a model table holds. A hint for speed that changes no answer: a fact is not grouped by a key almost as fine as its own rows. A table whose key the model declares (Ossie's `primary_key`, of one column or several) needs no hint for a grouping by that key. |
 | `user` | The value of `USERNAME()` and `USERPRINCIPALNAME()` (`CUSTOMDATA()` is blank: no connection sets custom data). |
 | `userObjectId` | The value of `USEROBJECTID()`: the caller's Entra ID object id. |

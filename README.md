@@ -15,7 +15,8 @@ Each expression follows its own language, even in a mixed model. Adding a DAX me
 - **Surrounding SQL queries** use SQL conventions: `GROUPING()` returns `0` for detail rows and `1` when the column is rolled up.
 
 The DAX engine handles filter context, relationships and totals:
-- every dimension has its [blank row](DESIGN.md#the-blank-row) unless its relationships rely on referential integrity, as Direct Lake does
+- by default every dimension has its [blank row](DESIGN.md#the-blank-row) unless its relationships rely on referential integrity, as Direct Lake does
+- `createCompiler(model, { semantics: 'import' })` adds the blank row only for unmatched keys and reads stored text as Import does. This changes the answers, not where the data is stored.
 - a blank key joins to a blank key
 
 ## Generated SQL

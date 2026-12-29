@@ -315,7 +315,10 @@ export class Lowerer {
 
   // DAX's blank row: the row of blanks Power BI adds to a table on the one side of a
   // relationship whose many side holds keys the table lacks (model.oneSides).
-  hasBlankRow(table) { return !this.options.assumeIntegrity && this.model.blankCapable(table); }
+  hasBlankRow(table) {
+    return !this.options.assumeIntegrity && (this.options.semantics === 'import'
+      ? this.model.oneSides(table).length > 0 : this.model.blankCapable(table));
+  }
 
   // The blank row under the filter context, when the table has one: a block over one row of
   // NULLs, which the filters hold of as of any row, and which is there when some row of a many
@@ -337,7 +340,22 @@ export class Lowerer {
   // integrity (Power BI's Direct Lake models: contoso's Product has it though every sale's product
   // is a product; tpcds's store, whose relationships rely on integrity, has none; its item, the one
   // side of an inactive relationship that does not, has it: adv-info-blank-row-per-dimension).
-  hasOrphans(table) { return this.model.blankCapable(table) ? P.TRUE : P.FALSE; }
+  hasOrphans(table) {
+    if (this.options.semantics !== 'import') return this.model.blankCapable(table) ? P.TRUE : P.FALSE;
+    // Import checks the unfiltered data, including inactive relationships. Without a
+    // fact the test stays in the SQL, so reusing a compiled query sees refreshed keys.
+    // A generated blank on a many side is itself a missing key further up the chain.
+    const tables = new Set([table]), tests = [];
+    for (const t of tables) {
+      for (const { rel, one, many } of this.model.oneSides(t)) {
+        const known = this.hint(rel, one, many);
+        if (known === true) return P.TRUE;
+        if (known == null) tests.push(this.orphanTest(one, many));
+        tables.add(many.table);
+      }
+    }
+    return tests.length ? P.or(tests) : P.FALSE;
+  }
 
   // Whether the many side `many` of a relationship holds a key its one side `one` lacks (a NULL or
   // an empty one too): a row of it that finds no row there. As at refresh: no filter, no security.

@@ -502,6 +502,7 @@ export class Compiler {
   // a value past LOAD_TEXT: the trailingSpaces option), Power BI's error at a cut value
   // (adv-fe-data-long-text-topn-all, -sort-and-rank).
   cutText(x) {
+    if (this.options.semantics === 'import') return false;
     if (x.k !== 'col' || x.t !== 'string') return false;
     const m = typeof x.ref === 'number' ? x.row.cols[x.ref]?.lineage : x.ref;
     this.padded ??= paddedOf(this.options) ?? (() => false);
@@ -520,6 +521,7 @@ export class Compiler {
   // whose other side may hold keys it lacks (model.oneSides).
   blankRowRels(table) {
     if (this.options.assumeIntegrity) return [];
+    if (this.options.semantics === 'import') return this.model.oneSides(table);
     return this.model.blankCapable(table) ? this.model.oneSides(table) : [];
   }
 

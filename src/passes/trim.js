@@ -12,6 +12,7 @@ export const LOAD_TEXT = 32764;
 
 // The option as a test of a model column, memoized for one compilation.
 export function paddedOf(options) {
+  if (options?.semantics === 'import') return importText;
   const f = options?.trailingSpaces;
   if (typeof f !== 'function') return null;
   const memo = new Map();
@@ -29,6 +30,7 @@ export function paddedOf(options) {
 export const FIRST_DAY = '1899-12-30';
 export const OLD_DATE = "A DateTime value is outside of the transportation protocol's supported range. Dates must be between '1899-12-30T00:00:00' and '9999-12-31T23:59:59'.";
 export function oldDatesOf(options) {
+  if (options?.semantics === 'import') return null;
   const f = options?.trailingSpaces;
   if (typeof f !== 'function') return null;
   const memo = new Map();
@@ -40,6 +42,8 @@ export function oldDatesOf(options) {
   };
 }
 
+const importText = c => c?.type === 'string' && !c.expr;
+
 export function trimScans(plan, padded) {
   if (!padded) return plan;
   const seen = new Set();
@@ -50,10 +54,15 @@ export function trimScans(plan, padded) {
       // (Marked: a plan trimmed once, kept and written again, is not trimmed twice.)
       const src = { k: 'scan', trimmed: true, table: x.table, cols: x.cols.map(c => P.newCol(c.name, c.t, { nn: c.nn, lineage: c.lineage, table: c.table })) };
       seen.add(src);
-      const items = x.cols.map((c, i) => ({
-        col: c,
-        expr: padded(c.lineage) ? { k: 'pop', op: 'call', name: 'left', a: [P.ref(src.cols[i]), { k: 'lit', v: LOAD_TEXT, t: 'int', nn: true }], t: 'string', nn: !!c.nn } : P.ref(src.cols[i]),
-      }));
+      const items = x.cols.map((c, i) => {
+        let expr = P.ref(src.cols[i]);
+        if (padded(c.lineage)) {
+          const call = (name, arg) => ({ k: 'pop', op: 'call', name, a: [expr, arg], t: 'string', nn: !!c.nn });
+          if (padded === importText) expr = call('rtrim', { k: 'lit', v: ' ', t: 'string', nn: true });
+          expr = call('left', { k: 'lit', v: padded === importText ? 32766 : LOAD_TEXT, t: 'int', nn: true });
+        }
+        return { col: c, expr };
+      });
       // In place: every reader of the scan reads the trimmed columns (the same column objects).
       delete x.table;
       Object.assign(x, { k: 'project', src, items });

@@ -278,7 +278,7 @@ export class PlanSql {
       let x = this.scalar(o.expr, EMPTY);
       // A column read cut (it holds a value past LOAD_TEXT) the query sorts by: Power BI's error
       // where a cut value is sorted (not a column that only breaks ties: adv-fe-data-long-text-group-32764).
-      if (i < orderKeys && o.expr.k === 'ref' && cut(root.src, o.expr.col)) {
+      if (this.options.semantics !== 'import' && i < orderKeys && o.expr.k === 'ref' && cut(root.src, o.expr.col)) {
         const len = this.scalar({ k: 'pop', op: 'call', name: 'length', a: [o.expr], t: 'int', nn: false }, EMPTY);
         x = `CASE WHEN ${len} >= ${LOAD_TEXT} THEN ${this.d.fn('error', [this.d.str(PAGE)], [])} ELSE ${x} END`;
       }
@@ -637,6 +637,9 @@ export class PlanSql {
         if (below.length) src = `(SELECT *, ${below.join(', ')} FROM ${src}) AS ${this.alias('s')}`;
         const by = keys.map((k, i) => (folded[i] ? this.d.foldText(k) : k));
         if (r.sets) {
+          // A rolled-up key is blank, not the first spelling in the subtotal.
+          for (let i = 0; i < keys.length; i++) if (folded[i] && r.sets.some(s => !s.includes(i)))
+            sel[i] = `CASE WHEN GROUPING(${by[i]}) = 0 THEN ${this.d.firstOf(keys[i], o)} END AS ${cn(r.keys[i].col)}`;
           const gs = r.sets.map(s => `(${s.map(i => by[i]).join(', ')})`).join(', ');
           const setExpr = `CASE ${r.sets.slice(0, -1).map((s, idx) => `WHEN ${by.map((b, i) => `GROUPING(${b}) = ${s.includes(i) ? 0 : 1}`).join(' AND ')} THEN ${idx}`).join(' ')} ELSE ${r.sets.length - 1} END`;
           sel.push(`${setExpr} AS ${cn(r.setCol)}`);
@@ -731,7 +734,11 @@ export class PlanSql {
     // The standard aggregates, under the names the dialect knows them by.
     if (fn === 'count_star') return 'COUNT(*)';
     if (fn === 'count_values') return this.d.agg('count0', x, {});
-    if (fn === 'count_distinct') return this.d.agg('dcount0', x, {});
+    if (fn === 'count_distinct') {
+      // Import's trimmed text is grouped by its folded spelling, as in DISTINCT.
+      if (this.options.semantics === 'import' && arg.t === 'string' && this.d.foldText) x = this.d.foldText(x);
+      return this.d.agg('dcount0', x, {});
+    }
     if (fn === 'string_agg') fn = 'concat';
     const e = { t: extra.t, argT: arg?.t, ...(extra.exact ? { exact: true } : {}), ...(extra.keep ? { keep: true } : {}), ...(extra.decimal ? { decimal: true } : {}) };
     if (extra.delim) e.delim = this.scalar(extra.delim, EMPTY);

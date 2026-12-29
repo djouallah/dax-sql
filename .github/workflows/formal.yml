@@ -4,7 +4,7 @@ name: Formal
 # on a sorry), and every pass of the three pipelines held to the plan's meaning on tiny tables
 # (conformance/tools/formal.mjs), and the SQL written for the optimized plan run on DuckDB over the
 # same tables against it. A mismatch names the pass and the fewest rows that show it.
-# On a push: every 25th query of the suite; nightly and by hand: more of it.
+# On a push and a pull request: every 25th query of the suite; nightly and by hand: more of it.
 
 on:
   push:
@@ -16,6 +16,16 @@ on:
       - ".github/workflows/formal.yml"
   schedule:
     - cron: "41 3 * * *"
+  # Called by pr.yml on a pull request: `code`, whose code is judged (tools/pr/tree.sh); `replay`, a
+  # change made in the runner instead (pr-selftest.yml).
+  workflow_call:
+    inputs:
+      code:
+        type: string
+        default: ""
+      replay:
+        type: string
+        default: ""
   workflow_dispatch:
     inputs:
       every:
@@ -29,6 +39,7 @@ on:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  PR_REPLAY: ${{ inputs.replay }}
 
 permissions:
   contents: read
@@ -39,6 +50,10 @@ jobs:
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: ${{ inputs.code && 2 || 1 }}
+      - if: inputs.code
+        run: bash conformance/tools/pr/tree.sh "${{ inputs.code }}"
       - name: Lean (elan, the toolchain formal/lean-toolchain pins)
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
@@ -64,12 +79,12 @@ jobs:
       - name: Every pass keeps the plan's meaning
         run: |
           every="${{ inputs.every }}"; instances="${{ inputs.instances }}"
-          if [ "${{ github.event_name }}" = "push" ]; then every=25; instances=3; fi
+          if [ "${{ github.event_name }}" = "push" ] || [ -n "${{ inputs.code }}" ]; then every=25; instances=3; fi
           if [ "${{ github.event_name }}" = "schedule" ]; then every=4; instances=4; fi
           node conformance/tools/formal.mjs --every "${every:-4}" --instances "${instances:-4}" \
             --mutants --duckdb --report "$RUNNER_TEMP/formal.json" --out "$RUNNER_TEMP/formal-diagnostics"
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && !inputs.code
         with:
           name: formal-report
           path: |

@@ -19,5 +19,5 @@
  "time-previousmonth": {"hash":"69c1a9fd9e03a216c481de24393457e31669882a","same":true},
  "time-previousyear-nextyear-end-of-december": {"hash":"c4b1e494eac32d26f50fc04d914a2e83446bbe22","same":true},
  "time-sameperiodlastyear-by-year": {"hash":"09d2e58febe19bb88441c0c4e7fce1b72974361a","same":true},
- "time-totalytd-by-month": {"hash":"f0580d485a46627a33f9372d3b5a909be2c69d1e","columns":["Date[Month]","[s]","[ytd]"],"rows":[[1,2000,2000],[2,300,2300],[3,800,3100],[6,1000,4100],[7,20,4120],[4,null,3100],[5,null,3100],[8,null,4120],[9,null,4120],[10,null,4120],[11,null,4120],[12,null,4120]]}
+ "time-totalytd-by-month": {"hash":"f0580d485a46627a33f9372d3b5a909be2c69d1e","same":true}
 }

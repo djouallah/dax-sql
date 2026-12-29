@@ -1,18 +1,18 @@
 {
- "adv-ctx-allselected-pct-in-iterator-of-summarizecolumns": {"hash":"f76271a5cadc046f0729afa31e01b65a1ee48f3f","columns":["Category[Category]","[Pct]","[Best Sub Pct]"],"rows":[["Accessories",0.020672786846766638,1],["Bikes",0.6481356242878901,0.5332528789167451],["Clothing",0.03080409006318223,0.616484338225564],["Components",0.3003874988021612,0.487751807878475]]},
+ "adv-ctx-allselected-pct-in-iterator-of-summarizecolumns": {"hash":"f76271a5cadc046f0729afa31e01b65a1ee48f3f","same":true},
  "adv-ctx-bridge-account-iscrossfiltered-customer": {"hash":"a728db482598ca23aa69d6f2dc6c937b47af60f1","same":true},
- "adv-ctx-bridge-account-type-grouped": {"hash":"f6477a3d26c035cad21afb253997f8de3ff711bf","columns":["Account[Account Type]","[Is Total]","[Sales]","[Customers]","[Accounts]"],"rows":[["Joint",false,650218.4099999999,24,10],["Single",false,408524.61,16,20],[null,true,3363847.6299999966,121,30]]},
- "adv-ctx-bridge-account-type-not-additive": {"hash":"18618b98f46c0be9800f54d8d94fd200d2efc8f7","columns":["[Total]","[Sum Of Types]","[Sum Of Accounts]","[Via Iteration]","[Without Bridge]"],"rows":[[3363847.6299999966,1058743.02,1199369.0000000002,1199369.0000000002,2419166.1299999985]]},
+ "adv-ctx-bridge-account-type-grouped": {"hash":"f6477a3d26c035cad21afb253997f8de3ff711bf","same":true},
+ "adv-ctx-bridge-account-type-not-additive": {"hash":"18618b98f46c0be9800f54d8d94fd200d2efc8f7","same":true},
  "adv-ctx-bridge-customer-country-to-account": {"hash":"c0fa66287059a546692821199d202a655fa89fe9","columns":["Customer[Country]","[Accounts Plain]","[Accounts Held]","[Bridge Rows]","[CF Account]"],"rows":[["Australia",30,5,5,false],["France",30,14,15,false],["Germany",30,11,14,false],["United States",30,10,11,false]]},
  "adv-ctx-budget-m2m-by-day-of-month": {"hash":"e425c1eb0f1070d1c9878f49864faaf9fe13691c","same":true},
  "adv-ctx-budget-m2m-by-weekday-and-date": {"hash":"3ee233937ffc4dc944c7cd4bd0c427c590509ec2","same":true},
- "adv-ctx-calcgroup-yoy-pct-sideways-two-levels": {"hash":"e765867f9839c99e9eb91c3f3fe3d2ac057b69d4","columns":["Date[Year]","Time Intelligence[Time Intelligence]","[Margin]","[Orders]"],"rows":[[2023,"PY",95829.33000000003,70],[2023,"YoY",322751.0999999982,310],[2023,"YoY %",3.3679782588482885,4.428571428571429],[2024,"PY",418580.4300000004,380],[2024,"YoY",533348.6699999995,423],[2024,"YoY %",1.2741844381018934,1.1131578947368421]]},
+ "adv-ctx-calcgroup-yoy-pct-sideways-two-levels": {"hash":"e765867f9839c99e9eb91c3f3fe3d2ac057b69d4","same":true},
  "adv-ctx-calcgroup-ytd-on-measure-with-removefilters-date": {"hash":"d5a986665c4b23174452262c33650e7959cea71b","same":true},
  "adv-ctx-crossfilter-chain-subcategory-by-country": {"hash":"7293a5ceddb5efdea5a81618c4fde6a883b72138","same":true},
- "adv-ctx-delivery-userelationship-and-order-filter": {"hash":"aedeb13f10d52bada5561f774f7520d5c72b26cf","columns":["Date[Year]","[Ordered]","[Delivered]","[Delivered Treatas]","[Ordered And Delivered]"],"rows":[[2022,218245.30000000005,205309.32000000004,205309.31999999995,205309.32000000004],[2023,972681.8599999993,948348.4499999991,948348.4500000003,935412.4699999993],[2024,2172920.470000001,2210189.860000003,2210189.859999998,2172920.470000001]]},
+ "adv-ctx-delivery-userelationship-and-order-filter": {"hash":"aedeb13f10d52bada5561f774f7520d5c72b26cf","same":true},
  "adv-ctx-earlier-rank-within-subcategory": {"hash":"ef08c90c2dfa595ff7c987fb0335d3246d86feee","same":true},
- "adv-ctx-keepfilters-in-iterator-over-colors": {"hash":"e2b247515946034140956b6d637e53f4d21df8c4","columns":["[Kept]","[Iterated Kept]","[Iterated]","[Selected]"],"rows":[[716918.9199999981,1115965.099999998,3363847.629999998,1115965.099999999]]},
- "adv-ctx-rls-bikes-removefilters-product-values": {"hash":"6322a9e52bdbecc94aa0cf4b8c595089f9f91b25","columns":["[Sales]","[Product Values]","[Blank Product Sales]","[Removefilters]"],"rows":[[1913841.8799999978,11,null,1913841.8799999978]]},
+ "adv-ctx-keepfilters-in-iterator-over-colors": {"hash":"e2b247515946034140956b6d637e53f4d21df8c4","same":true},
+ "adv-ctx-rls-bikes-removefilters-product-values": {"hash":"6322a9e52bdbecc94aa0cf4b8c595089f9f91b25","same":true},
  "adv-ctx-rls-bikes-subcategory-upstream": {"hash":"cba0dca3621bb9bb1762f66e917116733649f337","same":true},
- "adv-ctx-summarize-extension-date-all": {"hash":"76024d255bf124c0455459270671a5f6ab245705","columns":["Date[Year]","[In Summarize]","[In Addcolumns]"],"rows":[[2022,218245.30000000005,3363847.6299999966],[2023,972681.8599999993,3363847.6299999966],[2024,2172920.470000001,3363847.6299999966]]}
+ "adv-ctx-summarize-extension-date-all": {"hash":"76024d255bf124c0455459270671a5f6ab245705","same":true}
 }

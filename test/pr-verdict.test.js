@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { classify, isolation, question, isQueryCode } from '../conformance/tools/pr/rules.mjs';
 import { verdict, comment, questions, JOBS } from '../conformance/tools/pr/verdict.mjs';
+import { addedLines, reach, dark } from '../conformance/tools/pr/facts.mjs';
 
 const pass = Object.fromEntries(Object.keys(JOBS).map(j => [j, 'success']));
 const src = [{ filename: 'src/compiler.js', status: 'modified' }];
@@ -108,6 +109,20 @@ test('the comment says the state, the reasons and what the owner can do', () => 
   assert.match(text, /calendar days/);
   assert.match(text, /label `accepted`/);
   assert.doesNotMatch(comment(judge({ jobs: { ...pass, 'test / test': 'failure' } })), /label `accepted`/);
+});
+
+test('a new line that did not run is found, inside a line too; comments and closing braces are not', () => {
+  assert.deepEqual(addedLines('+++ b/src/a.js\n@@ -1,0 +2,2 @@\n+x\n+y\n@@ -9 +12 @@\n-z\n+w\n+++ /dev/null\n@@ -1 +0,0 @@\n'), { 'src/a.js': [2, 3, 12] });
+  const text = ['if (a) b();', '// never(a)', 'else if (c) d(); // e', '/* f', 'g */ h();', '}', 'i();', 'j();'].join('\n');
+  const ran = (...missed) => { const at = missed.map(s => ({ count: 0, startOffset: text.indexOf(s), endOffset: text.indexOf(s) + s.length })); return reach(new Uint8Array(text.length), [{ ranges: [{ startOffset: 0, endOffset: text.length, count: 1 }, ...at] }], text.length); };
+  const lines = [1, 2, 3, 4, 5, 6, 7, 8];
+  assert.deepEqual(dark(text, lines, ran()), []);
+  assert.deepEqual(dark(text, lines, ran('never', '// e', 'g', '}', 'd();')).map(d => d.line), [3]);
+  assert.deepEqual(dark(text, lines, ran('i();\nj();')), [{ line: 7, lines: 2, text: 'i();' }]);
+  assert.deepEqual(dark(text, [1], ran('i();')), []);
+  // A file that nothing loaded; and one run that reached what another did not.
+  assert.deepEqual(dark(text, lines, undefined).map(d => d.line), [1, 3, 5, 7]);
+  assert.deepEqual(dark(text, lines, reach(ran('d();'), [{ ranges: [{ startOffset: 0, endOffset: text.length, count: 1 }] }], text.length)), []);
 });
 
 test('code the suite cannot reach is told apart', () => {

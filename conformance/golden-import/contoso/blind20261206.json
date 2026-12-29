@@ -4,7 +4,7 @@
  "blind20261206-0009": {"hash":"90e69e9eb81449115ea6ef52f4cb74752f999b85","same":true},
  "blind20261206-0014": {"hash":"9c38b5eadcd0982f9675d52fdc018a552a2bbbe9","columns":["[m0]","[m1]","[m2]"],"rows":[[12,4,null]]},
  "blind20261206-0026": {"hash":"942329e11bc5a8cdf09fd2a0b04a278b5eb6f420","same":true},
- "blind20261206-0027": {"hash":"772a53b1d55b56c486d2da7dcea7932f9e970dbb","columns":["Product[Color]","Product[Name]","[m0]","[m1]"],"rows":[["Red","Road Bike",4000,1333.33],["Red","Jersey",350,116.67],["Black","Mountain Bike",1600,800],["Blue","Cap",180,60]]},
+ "blind20261206-0027": {"hash":"772a53b1d55b56c486d2da7dcea7932f9e970dbb","same":true},
  "blind20261206-0028": {"hash":"c743eee4d9a22c12733a605f37edcf0ebc59ee0f","columns":["Date[Year]","[m0]"],"rows":[[2023,2],[2024,2]]},
  "blind20261206-0029": {"hash":"c11685bc5a4246892db731302dcc062c71aea939","same":true},
  "blind20261206-0030": {"hash":"f2cf5cc5525b97e6496ba2f3f8bd21890225f72f","same":true},

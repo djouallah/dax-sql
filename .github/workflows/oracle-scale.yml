@@ -37,6 +37,7 @@ concurrency:
 
 permissions:
   contents: write   # commits the goldens
+  statuses: write   # its own commit's, for main to take it (push-main.sh)
   id-token: write   # OIDC federated login to Azure
 
 jobs:
@@ -114,6 +115,8 @@ jobs:
             fs.writeFileSync(process.argv[1] + "/source.json", JSON.stringify({ sf: Number(process.env.SF), source: h.digest("hex") }, null, 1) + "\n");
           ' "$GOLDEN"
       - name: Commit the goldens
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           du -sh "$GOLDEN"
@@ -122,5 +125,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -q -m "golden at SF$SF: Power BI's answers (oracle-scale run ${{ github.run_id }})"
-          for attempt in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
+          for attempt in 1 2 3; do git pull --rebase -q && bash .github/push-main.sh && exit 0; sleep 5; done
           exit 1

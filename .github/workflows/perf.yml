@@ -14,18 +14,21 @@ on:
       - "conformance/tools/reports.mjs"
       - ".github/workflows/pages.yml"
       - ".github/workflows/reports.yml"
-  pull_request:
-    paths-ignore:
-      - "docs/**"
-      - "blog/**"
-      - "conformance/tools/site-results.mjs"
-      - "conformance/tools/reports.mjs"
-      - ".github/workflows/pages.yml"
-      - ".github/workflows/reports.yml"
+  # Called by pr.yml on a pull request: `code`, whose code is judged (tools/pr/tree.sh); `replay`, a
+  # change made in the runner instead (pr-selftest.yml).
+  workflow_call:
+    inputs:
+      code:
+        type: string
+        default: ""
+      replay:
+        type: string
+        default: ""
   workflow_dispatch:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  PR_REPLAY: ${{ inputs.replay }}
 
 permissions:
   contents: read
@@ -39,11 +42,14 @@ jobs:
         with:
           fetch-depth: 0
           path: head
+      - if: inputs.code
+        working-directory: head
+        run: bash conformance/tools/pr/tree.sh "${{ inputs.code }}"
       - name: The commit before
         id: base
         run: |
           set -euo pipefail
-          before="${{ github.event.pull_request.base.sha || github.event.before }}"
+          before="${{ !inputs.code && github.event.before || '' }}"
           if [ -z "$before" ] || ! git -C head cat-file -e "$before^{commit}" 2>/dev/null; then before=$(git -C head rev-parse HEAD~1); fi
           git -C head worktree add --detach ../base "$before"
           echo "Against $(git -C base log -1 --format='%h %s')" | tee -a "$GITHUB_STEP_SUMMARY"

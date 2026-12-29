@@ -9,6 +9,6 @@
  "context-self-join-rows-treatas-keys": {"hash":"624c7cb32f95f6050e3111103d23a25a6b7d27ab","same":true},
  "context-summarize-cluster-allselected-parallelperiod": {"hash":"2bf5442f691bf0ef673c6fdee96f76099060b94e","same":true},
  "context-time-intelligence-in-date-row": {"hash":"6f9bb229d47bb1034d3e54f7ab5b8bfdb9de5051","same":true},
- "context-transition-every-column": {"hash":"f0828934778244f8acc4d1da1cf5d72c1f446bb5","columns":["[Customer]","[city]","[noKey]"],"rows":[["Alice",4260,2000],["Chloe",4260,2260],["Bob",1850,1850],["Dan",null,null],["Erin",20,20]]},
+ "context-transition-every-column": {"hash":"f0828934778244f8acc4d1da1cf5d72c1f446bb5","same":true},
  "context-transition-maxx-customers": {"hash":"8fdf0d75c055ca4eb4cd5956828bf3b325829f15","same":true}
 }

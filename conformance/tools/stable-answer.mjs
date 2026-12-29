@@ -19,6 +19,8 @@ import { existsSync, readFileSync, appendFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { differences } from './determinism.mjs';
 import { slowdowns } from '../engines/dax-sql/bench-verdict.mjs';
+import { surfaceDiff } from './contract-diff.mjs';
+import { failed, regressions } from './tpcds/scale-regress.mjs';
 
 const [suiteDir, scaleDir, contractDir, speedDir] = process.argv.slice(2);
 const needs = JSON.parse(process.env.RESULTS ?? '{}');
@@ -68,18 +70,8 @@ for (const facts of ['plain', 'orphans']) {
   const now = read(join(scaleDir, 'scale-this.json')), base = read(join(scaleDir, 'scale-stable.json'));
   if (!now || !base || needs.scale?.result !== 'success') { out.push(`| scale | ${needs.scale?.result ?? 'missing'}: no SF1 results |`); fail.push('scale'); }
   else {
-    // A query Power BI rejects (expect: error) refused by the compiler: that is its answer, no regression.
-    const rejects = id => { const f = join('conformance/queries/tpcds', `${id}.dax`); return existsSync(f) && /^\/\/ expect: error\b/m.test(readFileSync(f, 'utf8')); };
-    const bad = r => !!(r.error || (r.compileError && !rejects(r.id)));
-    const sound = new Map(base.filter(r => !bad(r)).map(r => [r.id, r.ms]));
-    const byId = new Map(now.map(r => [r.id, r]));
-    const lost = [...sound].flatMap(([id, ms]) => {
-      const r = byId.get(id);
-      if (!r) return [`${id}: missing from this commit's report`];
-      if (bad(r)) return [`${id}: ${r.error ?? r.compileError} (stable: ${ms} ms)`];
-      return r.ms > 2 * ms && r.ms - ms > 1000 ? [`${id}: ${r.ms} ms (stable: ${ms} ms)`] : [];
-    });
-    out.push(`| scale | SF1: ${now.length - now.filter(bad).length} of ${now.length} run within 30 s (stable: ${base.length - base.filter(bad).length}); ${lost.length} regressed |`);
+    const lost = regressions(base, now);
+    out.push(`| scale | SF1: ${now.length - now.filter(failed).length} of ${now.length} run within 30 s (stable: ${base.length - base.filter(failed).length}); ${lost.length} regressed |`);
     if (lost.length) { fail.push('scale'); notes.push('', 'Regressed at SF1 (ran at the stable commit):', ...lost.map(x => `- ${x}`)); }
   }
 }
@@ -89,9 +81,7 @@ for (const facts of ['plain', 'orphans']) {
   const now = read(join(contractDir, 'contract-this.json')), base = read(join(contractDir, 'contract-stable.json'));
   if (!now || !base) { out.push('| contract | no surface to compare |'); fail.push('contract'); }
   else {
-    const flat = (v, p = '') => (v && typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => flat(x, `${p}${Array.isArray(v) ? `[${k}]` : `.${k}`}`)) : [`${p} = ${JSON.stringify(v)}`]);
-    const a = new Set(flat(base)), b = new Set(flat(now));
-    const removed = [...a].filter(x => !b.has(x)), added = [...b].filter(x => !a.has(x));
+    const { removed, added } = surfaceDiff(base, now);
     const changed = removed.length + added.length;
     out.push(`| contract | ${changed ? `${changed} change(s)${accept ? ', accepted' : ''}` : 'unchanged'} |`);
     if (changed && !accept) fail.push('contract');

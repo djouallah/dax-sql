@@ -13,7 +13,7 @@
  "functions-firstnonblankvalue-by-year": {"hash":"25fb8e1dda797c860f52f02d4d46abf4643106b2","same":true},
  "functions-geomean-by-category": {"hash":"ed002901367b447862c3af915ad73eca822496f1","same":true},
  "functions-isonorafter": {"hash":"ae746883b3760876eb17fb7b13c91e88acbda4bc","same":true},
- "functions-linestx": {"hash":"0c47d4b36c11e05b65f3b26ff47e464cc036be88","columns":["[Slope]","[Intercept]","[R2]"],"rows":[[-145.49999999999997,848.2727272727273,0.1077251784450417]]},
+ "functions-linestx": {"hash":"0c47d4b36c11e05b65f3b26ff47e464cc036be88","same":true},
  "functions-networkdays-yearfrac": {"hash":"54fadd932604b254b108f3a7f28e0fbbc8bc4449","same":true},
  "functions-normal-distribution": {"hash":"9ec8b0a9df701a96a87cab5f620ff37045b5ebf9","same":true},
  "functions-rank-eq": {"hash":"414079f41c3764c9bd2edb2b94db4e8675783bee","columns":["Product[Name]","[Price]","[Rank Desc]","[Rank Asc]"],"rows":[["Cap",20,5,1],["Helmet",60,3,3],["Jersey",50,4,2],["Mountain Bike",800,2,4],["Road Bike",1000,1,5]]},

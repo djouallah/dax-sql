@@ -1,0 +1,154 @@
+name: PR checks
+
+# Everything a pull request goes through on its own code: no secret, a token that only reads. What it
+# finds is read by pr-verdict.yml, which runs main's code alone, asks Power BI and says green or red
+# (the `PR verdict` status, the one check main requires). A pull request is judged with main's suite,
+# goldens, runner, tests and dependencies, and its own src/ and formats/ (tools/pr/tree.sh); its own
+# tests run too.
+#   test           its unit tests, its package
+#   conformance    the suite: as compiled, through the optimized plan, keys known, any row order, as
+#                  Import models; Substrait's round trip; the compiler against itself
+#   speed          the suite timed against main; large data: TPC-DS at SF1 against main
+#   ossie, formal  as on a push. Ossie's and Substrait's main move on their own: the *-main jobs run the
+#                  same check on main, so that a pull request is not blamed for it
+#   compare        main and it side by side (tools/pr/compare.sh)
+# pr-selftest.yml calls it on changes made on purpose.
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_call:
+    inputs:
+      replay:
+        type: string
+        default: ""
+
+concurrency:
+  group: pr-checks-${{ inputs.replay || github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  PR_REPLAY: ${{ inputs.replay }}
+
+permissions:
+  contents: read
+
+jobs:
+  # Only text changed: nothing to run (verdict.mjs knows by GitHub's own list of files).
+  what:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.what.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - run: bash conformance/tools/pr/tree.sh all
+      - id: what
+        run: |
+          git diff --name-only HEAD^1 HEAD | tee "$RUNNER_TEMP/files"
+          if grep -qvE '\.md$|^blog/' "$RUNNER_TEMP/files"; then echo "code=true" >> "$GITHUB_OUTPUT"; fi
+
+  test:
+    needs: what
+    if: needs.what.outputs.code
+    uses: ./.github/workflows/test.yml
+    with: { code: all, replay: "${{ inputs.replay }}" }
+
+  conformance:
+    needs: what
+    if: needs.what.outputs.code
+    uses: ./.github/workflows/conformance.yml
+    with: { code: pr, replay: "${{ inputs.replay }}" }
+  substrait-main:
+    needs: what
+    if: needs.what.outputs.code
+    uses: ./.github/workflows/conformance.yml
+    with: { code: main, only: substrait, replay: "${{ inputs.replay }}" }
+
+  speed:
+    needs: what
+    if: needs.what.outputs.code
+    uses: ./.github/workflows/perf.yml
+    with: { code: pr, replay: "${{ inputs.replay }}" }
+
+  ossie:
+    needs: what
+    if: needs.what.outputs.code
+    uses: ./.github/workflows/ossie.yml
+    with: { code: pr, replay: "${{ inputs.replay }}" }
+  ossie-main:
+    needs: what
+    if: needs.what.outputs.code
+    uses: ./.github/workflows/ossie.yml
+    with: { code: main, replay: "${{ inputs.replay }}" }
+  ossie-queries:
+    needs: what
+    if: needs.what.outputs.code
+    uses: ./.github/workflows/ossie-query.yml
+    with: { code: pr, replay: "${{ inputs.replay }}" }
+  ossie-queries-main:
+    needs: what
+    if: needs.what.outputs.code
+    uses: ./.github/workflows/ossie-query.yml
+    with: { code: main, replay: "${{ inputs.replay }}" }
+
+  formal:
+    needs: what
+    if: needs.what.outputs.code
+    uses: ./.github/workflows/formal.yml
+    with: { code: pr, replay: "${{ inputs.replay }}" }
+
+  large:
+    name: large data
+    needs: what
+    if: needs.what.outputs.code
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - run: bash conformance/tools/pr/tree.sh pr
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: TPC-DS SF1, cached as scale.yml caches it
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/tpcds
+          key: tpcds-sf1-${{ hashFiles('conformance/tools/tpcds/scale.mjs', 'conformance/models/tpcds/model.bim') }}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: node conformance/tools/tpcds/scale.mjs 1 "$RUNNER_TEMP/tpcds/tpcds.duckdb" --model-dir "$RUNNER_TEMP/tpcds/model"
+      # Both on this one runner, one after the other: their times are comparable.
+      - name: Main's compiler, then the pull request's
+        run: |
+          git worktree add -q --detach "$RUNNER_TEMP/main" HEAD^1
+          ln -s "$PWD/node_modules" "$RUNNER_TEMP/main/node_modules"
+          run() { node conformance/tools/tpcds/scale-run.mjs "$RUNNER_TEMP/tpcds/tpcds.duckdb" --no-agree --timeout 30 "$@" > /dev/null || true; }
+          run --compiler "$RUNNER_TEMP/main" --report "$RUNNER_TEMP/before.json"
+          run --report "$RUNNER_TEMP/now.json"
+          node conformance/tools/tpcds/scale-regress.mjs "$RUNNER_TEMP/before.json" "$RUNNER_TEMP/now.json" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  compare:
+    needs: what
+    if: needs.what.outputs.code
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: bash conformance/tools/pr/compare.sh "$RUNNER_TEMP/compare" $(( (GITHUB_RUN_ID + GITHUB_RUN_ATTEMPT) % 2147483647 ))
+      - uses: actions/upload-artifact@v4
+        with:
+          name: facts-${{ inputs.replay || 'pr' }}
+          path: ${{ runner.temp }}/compare/facts.json

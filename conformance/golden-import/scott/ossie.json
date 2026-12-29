@@ -2,7 +2,7 @@
  "ossie-a1": {"hash":"f5df2dc96309f8f5767163a778909ce97f8d0504","same":true},
  "ossie-a10": {"hash":"cb71600e48bd5bb21f62f20b2677dd4483ae39cb","same":true},
  "ossie-a11": {"hash":"85c445f53f24e2719e5a2a2d237c37ec71b636ed","same":true},
- "ossie-a12-1": {"hash":"effba3b3209c4cfa3db97d44ce363715e4d554e3","columns":["[deptno]","[dept_sal]"],"rows":[[20,10875],[30,9400],[10,8750]]},
+ "ossie-a12-1": {"hash":"effba3b3209c4cfa3db97d44ce363715e4d554e3","same":true},
  "ossie-a12-2": {"hash":"0eda64b06ade15caf72aa3c11e5b898e6f0018f1","same":true},
  "ossie-a14": {"hash":"27d18677400c382dea274f6ce1815ffcf0258911","same":true},
  "ossie-a15": {"hash":"0f638804d8c8c033bf949f3e10fae84193d8e217","same":true},

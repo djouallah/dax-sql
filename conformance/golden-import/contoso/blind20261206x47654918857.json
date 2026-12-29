@@ -1,7 +1,7 @@
 {
  "blind20261206x47654918857-0005": {"hash":"b02d53ee3a1f90a1cc26d64f4ef28d6810f7d201","same":true},
  "blind20261206x47654918857-0011": {"hash":"a0725630300a2cbd01fd500914ef20b1c14197c9","same":true},
- "blind20261206x47654918857-0019": {"hash":"0f54e2c36d17fadc415701dc3bbd15f068015ebe","columns":["Product[Color]","[m0]"],"rows":[["Red",2043.3333],["Black",3065],["Blue",3065]]},
+ "blind20261206x47654918857-0019": {"hash":"0f54e2c36d17fadc415701dc3bbd15f068015ebe","same":true},
  "blind20261206x47654918857-0028": {"hash":"d886e1b15913c7723fa3b8da4b837725e21a5311","columns":["[m0]","[m1]"],"rows":[[22,10]]},
  "blind20261206x47654918857-0030": {"hash":"40c528bdc3fbe14097b4c205a73c93afa3358aae","same":true},
  "blind20261206x47654918857-0031": {"hash":"f8960d92d3f3ccd374ca40591ff101ac95a73967","same":true},
@@ -15,7 +15,7 @@
  "blind20261206x47654918857-0055": {"hash":"7c2c6a785178bf62dd93d9989b5d47786243754e","same":true},
  "blind20261206x47654918857-0072": {"hash":"749168ad14642472aae5777d9c602c86fb62d219","columns":["Product[Name]","Date[Month]","[m0]"],"rows":[["Road Bike",1,null],["Mountain Bike",1,null],["Jersey",1,null],["Cap",1,null],["Helmet",1,null],["Road Bike",2,null],["Mountain Bike",2,null],["Jersey",2,null],["Cap",2,null],["Helmet",2,null],["Road Bike",3,null],["Mountain Bike",3,null],["Jersey",3,null],["Cap",3,null],["Helmet",3,null],["Road Bike",4,null],["Mountain Bike",4,null],["Jersey",4,null],["Cap",4,null],["Helmet",4,null],["Road Bike",5,null],["Mountain Bike",5,null],["Jersey",5,null],["Cap",5,null],["Helmet",5,null],["Road Bike",6,null],["Mountain Bike",6,null],["Jersey",6,null],["Cap",6,null],["Helmet",6,null],["Road Bike",7,null],["Mountain Bike",7,null],["Jersey",7,null],["Cap",7,null],["Helmet",7,null],["Road Bike",8,null],["Mountain Bike",8,null],["Jersey",8,null],["Cap",8,null],["Helmet",8,null],["Road Bike",9,null],["Mountain Bike",9,null],["Jersey",9,null],["Cap",9,null],["Helmet",9,null],["Road Bike",10,null],["Mountain Bike",10,null],["Jersey",10,null],["Cap",10,null],["Helmet",10,null],["Road Bike",11,null],["Mountain Bike",11,null],["Jersey",11,null],["Cap",11,null],["Helmet",11,null],["Road Bike",12,null],["Mountain Bike",12,null],["Jersey",12,null],["Cap",12,null],["Helmet",12,null]]},
  "blind20261206x47654918857-0073": {"hash":"0c887f3bb624866c3e44d008b75e462e078abc2d","same":true},
- "blind20261206x47654918857-0081": {"hash":"cd9112f499feb55e9acb76b38ee9b56df2b748c7","columns":["Product[Name]","[m0]"],"rows":[["Road Bike",1],["Mountain Bike",1],["Jersey",1],["Cap",1],["Helmet",1]]},
+ "blind20261206x47654918857-0081": {"hash":"cd9112f499feb55e9acb76b38ee9b56df2b748c7","same":true},
  "blind20261206x47654918857-0092": {"hash":"e5ca869fdabdc2f96f18d3bfbd6733aada490517","same":true},
  "blind20261206x47654918857-0095": {"hash":"0f7dc48f2d2e74f3e058387ec2d960451573eb39","same":true}
 }

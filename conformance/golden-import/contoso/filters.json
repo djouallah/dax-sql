@@ -1,8 +1,8 @@
 {
  "filters-all-column-keeps-other-filters": {"hash":"233e563e81739632bd3c96774f533f582a73ce65","same":true},
  "filters-all-fact-table": {"hash":"4f4b45dfa0235ca35341ec3f9b47603d97814efc","columns":["Product[Color]","[all]"],"rows":[["Red",6130],["Black",6130],["Blue",6130]]},
- "filters-allexcept-share-by-name-only": {"hash":"aabb7ef38ec24c78e3b57e0169c3e92d1b0756d6","columns":["Product[Name]","[share]"],"rows":[["Road Bike",0.6525285481239804],["Mountain Bike",0.26101141924959215],["Jersey",0.057096247960848286],["Cap",0.02936378466557912]]},
- "filters-allexcept-share-of-category": {"hash":"57e9ec3b6b6a648c69e5b66ab385604378de26de","columns":["Category[Category]","Product[Name]","[share]"],"rows":[["Bikes","Road Bike",0.7142857142857143],["Bikes","Mountain Bike",0.2857142857142857],["Clothing","Jersey",0.660377358490566],["Clothing","Cap",0.33962264150943394]]},
+ "filters-allexcept-share-by-name-only": {"hash":"aabb7ef38ec24c78e3b57e0169c3e92d1b0756d6","same":true},
+ "filters-allexcept-share-of-category": {"hash":"57e9ec3b6b6a648c69e5b66ab385604378de26de","same":true},
  "filters-allselected-customer-blank-city-group": {"hash":"5b5a04d904d7762b1695ee4aabdaa226801ed9a4","columns":["Customer[City]","[s]","[tot]"],"rows":[["Paris",4260,6130],["London",1850,6130],["Rome",20,6130],["Berlin",null,6130]]},
  "filters-allselected-grouped-column-other-filter": {"hash":"417a662d668e585d5c27f9f7aad37527896d717b","columns":["Product[Name]","[n]"],"rows":[["Road Bike",5],["Jersey",5]]},
  "filters-allselected-grouped-column-own-filter": {"hash":"cd51fabd64f1447fcf9fe5c28169db9196f1411a","same":true},

@@ -30,8 +30,16 @@ on:
   schedule:
     - cron: "17 5 * * *"
   workflow_dispatch:
+  # Called by pr.yml on a pull request: `code`, whose code is judged (tools/pr/tree.sh); `replay`, a
+  # change made in the runner instead (pr-selftest.yml).
   workflow_call:
     inputs:
+      code:
+        type: string
+        default: ""
+      replay:
+        type: string
+        default: ""
       version:
         description: "A published dax-sql to check instead of this checkout"
         type: string
@@ -39,6 +47,7 @@ on:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  PR_REPLAY: ${{ inputs.replay }}
 
 permissions:
   contents: read
@@ -52,6 +61,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: djouallah/dax-sql
+          fetch-depth: ${{ inputs.code && 2 || 1 }}
+      - if: inputs.code
+        run: bash conformance/tools/pr/tree.sh "${{ inputs.code }}"
       - uses: actions/checkout@v4
         with:
           repository: apache/ossie

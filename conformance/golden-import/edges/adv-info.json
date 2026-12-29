@@ -20,7 +20,7 @@
  "adv-info-roles-filters": {"hash":"185d264a2353f42f90293299dd6e089359a88cf9","same":true},
  "adv-info-tables-described": {"hash":"2ce68056358e155ba98caf023b5e9d0b8b404251","same":true},
  "adv-info-view-columns-date": {"hash":"cba518c802c02bbda39e0d9b455567424e7929f5","same":true},
- "adv-info-view-measures-per-region": {"hash":"fa5c08028388a0ee29b86089d060e37b00891097","columns":["Region[Region]","[Measures]","[Sales]"],"rows":[[null,20,233.99],["Africa",20,null],["Americas",20,23021.44],["Antarctica",20,null],["Asia Pacific",20,1258800.5300000003],["Europe",20,33373.07]]},
+ "adv-info-view-measures-per-region": {"hash":"fa5c08028388a0ee29b86089d060e37b00891097","same":true},
  "adv-info-view-relationships": {"hash":"71b8572187af0b301836a39fa67795f4a5ade9c2","same":true},
  "adv-info-view-tables-description": {"hash":"28375d031cc56312049538399714412c99365e6a","same":true}
 }

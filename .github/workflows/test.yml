@@ -8,14 +8,16 @@ on:
       - "conformance/tools/reports.mjs"
       - ".github/workflows/pages.yml"
       - ".github/workflows/reports.yml"
-  pull_request:
-    paths-ignore:
-      - "docs/**"
-      - "blog/**"
-      - "conformance/tools/site-results.mjs"
-      - "conformance/tools/reports.mjs"
-      - ".github/workflows/pages.yml"
-      - ".github/workflows/reports.yml"
+  # Called by pr.yml on a pull request: `code`, whose code is judged (tools/pr/tree.sh); `replay`, a
+  # change made in the runner instead (pr-selftest.yml).
+  workflow_call:
+    inputs:
+      code:
+        type: string
+        default: ""
+      replay:
+        type: string
+        default: ""
   workflow_dispatch:
     inputs:
       compare:
@@ -24,9 +26,13 @@ on:
       through:
         description: "Last SHA to compare (default: workflow revision)"
         default: ""
+env:
+  PR_REPLAY: ${{ inputs.replay }}
+permissions:
+  contents: read
 jobs:
   parity:
-    if: inputs.compare != ''
+    if: inputs.compare
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -56,10 +62,14 @@ jobs:
             previous="$rev"
           done
   test:
-    if: inputs.compare == ''
+    if: ${{ !inputs.compare }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: ${{ inputs.code && 2 || 1 }}
+      - if: inputs.code
+        run: bash conformance/tools/pr/tree.sh "${{ inputs.code }}"
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
@@ -73,10 +83,14 @@ jobs:
   # The package as npm installs it (package.json's files, no devDependency), on the oldest Node it
   # says it runs on: every export loads, and a query compiles on every dialect.
   package:
-    if: inputs.compare == ''
+    if: ${{ !inputs.compare }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: ${{ inputs.code && 2 || 1 }}
+      - if: inputs.code
+        run: bash conformance/tools/pr/tree.sh "${{ inputs.code }}"
       - uses: actions/setup-node@v4
         with:
           node-version: "18"

@@ -15,7 +15,8 @@ import { sameRows } from './rows.mjs';
 import { parseAnswer, stringifyAnswer } from './answers.mjs';
 
 const tables = x => (x.error != null ? null : x.results ?? [x]);
-const same = (x, y) => {
+// (The column names too: an answer renamed is another.)
+export const same = (x, y) => {
   if ((x.error != null) !== (y.error != null)) return false;
   if (x.error != null) return true;
   const tx = tables(x), ty = tables(y);

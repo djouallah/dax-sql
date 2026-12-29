@@ -1,0 +1,141 @@
+name: PR verdict
+
+# Whether each open pull request is safe to merge: the `PR verdict` status main requires, and one comment
+# that says why (conformance/tools/pr/verdict.mjs: the rules; sweep.mjs: this workflow's work). It runs
+# main's code only. A pull request's files are read as text, never run: this is where Power BI's login
+# and the right to write are. pr.yml, which runs its code, has neither.
+#   pending   a pull request opened or pushed to: the status, at once, and the label `accepted` taken off
+#   collect   every open pull request whose checks have ended and whose verdict is not final
+#   powerbi   its new queries and the random ones it changes, asked of Power BI (tools/pr/rules.mjs
+#             question(): what may be asked), on models of its own
+#   verdict   the status and the comment; when green, Power BI's answers to its new queries go to main
+#             first, so that main stays green once it is merged
+# Each run looks at every pull request, so one that is cancelled or fails loses nothing: the next one
+# does its work (every three hours at the latest, when Power BI did not answer).
+
+on:
+  workflow_run:
+    workflows: [PR checks]
+    types: [completed]
+  pull_request_target:
+    types: [opened, reopened, synchronize, labeled, unlabeled]
+  push:
+    branches: [main]
+    paths: ["src/**", "formats/*.js", "conformance/queries/**", "conformance/models/**", "conformance/runner/**"]
+  schedule:
+    - cron: "23 */3 * * *"
+  workflow_dispatch:
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  GH_TOKEN: ${{ github.token }}
+
+# One sweep at a time, and one waiting: a sweep does what the ones it replaced would have.
+concurrency:
+  group: >-
+    ${{ github.event_name == 'pull_request_target' && !contains(fromJSON('["labeled", "unlabeled"]'), github.event.action)
+    && format('pr-pending-{0}', github.run_id) || 'pr-verdict' }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  pending:
+    if: github.event_name == 'pull_request_target' && contains(fromJSON('["opened", "reopened", "synchronize"]'), github.event.action)
+    runs-on: ubuntu-latest
+    permissions:
+      statuses: write
+      pull-requests: write
+      issues: write
+    env:
+      SHA: ${{ github.event.pull_request.head.sha }}
+      PR: ${{ github.event.pull_request.number }}
+    steps:
+      - run: |
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f state=pending -f context="PR verdict" -f description="Running the checks" > /dev/null
+          gh api -X DELETE "repos/$GITHUB_REPOSITORY/issues/$PR/labels/accepted" > /dev/null 2>&1 || true
+
+  collect:
+    if: >-
+      github.event_name != 'pull_request_target' ||
+      (contains(fromJSON('["labeled", "unlabeled"]'), github.event.action) && github.event.label.name == 'accepted')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+      issues: read
+    outputs:
+      prs: ${{ steps.collect.outputs.prs }}
+      questions: ${{ steps.collect.outputs.questions }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - id: collect
+        run: node conformance/tools/pr/sweep.mjs collect "$RUNNER_TEMP/pr"
+      - uses: actions/upload-artifact@v4
+        if: steps.collect.outputs.prs != '0'
+        with:
+          name: collected
+          path: ${{ runner.temp }}/pr
+
+  powerbi:
+    needs: collect
+    if: needs.collect.outputs.questions != '0'
+    uses: ./.github/workflows/pr-powerbi.yml
+    permissions:
+      contents: read
+      id-token: write
+
+  verdict:
+    needs: [collect, powerbi]
+    if: ${{ !cancelled() && needs.collect.result == 'success' && needs.collect.outputs.prs != '0' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write        # Power BI's answers, to main
+      statuses: write
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: actions/download-artifact@v4
+        with:
+          name: collected
+          path: ${{ runner.temp }}/pr
+      - uses: actions/download-artifact@v4
+        if: needs.powerbi.result == 'success'
+        with:
+          name: powerbi
+          path: ${{ runner.temp }}/pr
+      - run: node conformance/tools/pr/sweep.mjs judge "$RUNNER_TEMP/pr"
+      - name: Power BI's answers to the new queries of the green ones
+        id: goldens
+        continue-on-error: true
+        run: |
+          test -f "$RUNNER_TEMP/pr/goldens.json" || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            python conformance/oracle/put_goldens.py "$RUNNER_TEMP/pr/goldens.json"
+            node conformance/oracle/import_same.mjs
+            git add conformance/golden conformance/golden-import
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -q -m "golden: Power BI's answers for open pull requests (pr-verdict run $GITHUB_RUN_ID)"
+            bash .github/push-main.sh && exit 0
+            git fetch -q origin main && git reset -q --hard origin/main
+          done
+          exit 1
+      - run: node conformance/tools/pr/sweep.mjs post "$RUNNER_TEMP/pr"
+        env:
+          GOLDENS: ${{ steps.goldens.outcome }}

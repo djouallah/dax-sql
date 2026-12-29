@@ -15,25 +15,31 @@ on:
       - "conformance/tools/reports.mjs"
       - ".github/workflows/pages.yml"
       - ".github/workflows/reports.yml"
-  pull_request:
-    paths-ignore:
-      - "docs/**"
-      - "blog/**"
-      - "conformance/tools/site-results.mjs"
-      - "conformance/tools/reports.mjs"
-      - ".github/workflows/pages.yml"
-      - ".github/workflows/reports.yml"
   workflow_dispatch:
+  # Called by pr.yml on a pull request: `code`, whose code is judged (tools/pr/tree.sh); `replay`, a
+  # change made in the runner instead (pr-selftest.yml).
   workflow_call:
+    inputs:
+      only:
+        type: string
+        default: ""
+      code:
+        type: string
+        default: ""
+      replay:
+        type: string
+        default: ""
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  PR_REPLAY: ${{ inputs.replay }}
 
 permissions:
   contents: read
 
 jobs:
   dax-sql:
+    if: ${{ !inputs.only || inputs.only == 'dax-sql' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # Every pass's plan checked (src/check.js): a pass that breaks a plan fails its query there.
@@ -44,6 +50,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: djouallah/dax-sql
+          fetch-depth: ${{ inputs.code && 2 || 1 }}
+      - if: inputs.code
+        run: bash conformance/tools/pr/tree.sh "${{ inputs.code }}"
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
@@ -82,7 +91,7 @@ jobs:
             console.log(`${t.length} queries, ${sum.toFixed(1)} s added up`);
           ' "$RUNNER_TEMP/duckdb-times.json"
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && !inputs.code
         with:
           name: dax-sql-report
           path: |
@@ -90,16 +99,53 @@ jobs:
             ${{ runner.temp }}/duckdb-times.json
 
 
+  # The suite once more, each way an answer could move or a host could ask:
+  #   orphans    the compiler told which keys are missing (facts true of the data: no answer changes)
+  #   unordered  DuckDB free to give rows in any order where the SQL sets none
+  #   import     the models as Import ones, held to what Power BI answers over an Import model
+  #              (conformance/golden-import)
+  legs:
+    if: ${{ !inputs.only || inputs.only == 'legs' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        leg: [orphans, unordered, import]
+    env:
+      DAXSQL_ORPHANS: ${{ matrix.leg == 'orphans' && '1' || '' }}
+      DAXSQL_UNORDERED: ${{ matrix.leg == 'unordered' && '1' || '' }}
+      DAXSQL_THREADS: ${{ matrix.leg == 'unordered' && '2' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: djouallah/dax-sql
+          fetch-depth: ${{ inputs.code && 2 || 1 }}
+      - if: inputs.code
+        run: bash conformance/tools/pr/tree.sh "${{ inputs.code }}"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: |
+          node conformance/runner/run.mjs --adapter "node conformance/engines/dax-sql/adapter.mjs ." \
+            ${{ matrix.leg == 'import' && '--import' || '' }}
+
   # Every query's plan as Substrait, read against the specification on main (substrait-io/
   # substrait, cloned at its latest commit): each a Plan message of its protos, each function one
   # of its extension files'; and each read back and written again, the same plan (the round trip).
   substrait:
+    if: ${{ !inputs.only || inputs.only == 'substrait' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
           repository: djouallah/dax-sql
+          fetch-depth: ${{ inputs.code && 2 || 1 }}
+      - if: inputs.code
+        run: bash conformance/tools/pr/tree.sh "${{ inputs.code }}"
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
@@ -115,6 +161,7 @@ jobs:
         run: python conformance/tools/substrait_check.py "$RUNNER_TEMP/substrait" "$RUNNER_TEMP/plans"
 
   plan:
+    if: ${{ !inputs.only || inputs.only == 'plan' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -124,6 +171,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: djouallah/dax-sql
+          fetch-depth: ${{ inputs.code && 2 || 1 }}
+      - if: inputs.code
+        run: bash conformance/tools/pr/tree.sh "${{ inputs.code }}"
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
@@ -139,7 +189,7 @@ jobs:
           node conformance/runner/run.mjs --adapter "node conformance/engines/dax-sql/adapter.mjs ." \
             --report "$RUNNER_TEMP/plan.json"
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && !inputs.code
         with:
           name: plan-report
           path: |
@@ -148,12 +198,16 @@ jobs:
   # What of src/ the suite reaches (c8 over the adapter, compile and the optimized plan, merged),
   # beside the unit tests' (test.yml). A measure, not a gate: the jobs above gate.
   coverage:
+    if: ${{ !inputs.code }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
           repository: djouallah/dax-sql
+          fetch-depth: ${{ inputs.code && 2 || 1 }}
+      - if: inputs.code
+        run: bash conformance/tools/pr/tree.sh "${{ inputs.code }}"
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
@@ -175,6 +229,7 @@ jobs:
   # DaxError on every dialect. A fixed seed here; agree-daily.yml runs it every morning with the
   # date as its seed.
   agree:
+    if: ${{ !inputs.only || inputs.only == 'agree' }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
@@ -183,6 +238,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: djouallah/dax-sql
+          fetch-depth: ${{ inputs.code && 2 || 1 }}
+      - if: inputs.code
+        run: bash conformance/tools/pr/tree.sh "${{ inputs.code }}"
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
@@ -191,7 +249,7 @@ jobs:
       - name: Every plan and dialect agrees
         run: node conformance/tools/agree.mjs --count 200 --seed 20261125 --mutations 300 --report "$RUNNER_TEMP/agree.json"
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && !inputs.code
         with:
           name: agree-report
           path: ${{ runner.temp }}/agree.json

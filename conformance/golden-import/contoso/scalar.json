@@ -24,7 +24,7 @@
  "scalar-names-quotes-comments-case": {"hash":"83193e4b5fc714627352552d76e328ce652036f2","same":true},
  "scalar-rounding-decimal-places": {"hash":"89e5f32d53ae5873a68b1c89647ca71f43bbdb41","same":true},
  "scalar-row-in-empty-table": {"hash":"94d176f4eadb6db053c8f7db8e46b9d322f98e64","same":true},
- "scalar-selectedvalue-alternate": {"hash":"8579f3f7d2981281fa3796ed4c4d971072cc3da2","columns":["Product[Color]","[name]"],"rows":[["Red","many"],["Black","many"],["Blue","Cap"]]},
+ "scalar-selectedvalue-alternate": {"hash":"8579f3f7d2981281fa3796ed4c4d971072cc3da2","same":true},
  "scalar-text-as-date-en-us": {"hash":"c405b4eb43ef09ebc8115b44ca56a1f54dda3987","same":true},
  "scalar-text-as-date-iso": {"hash":"bcd4844a2b3e182ee77d60015279b9127b233250","same":true},
  "scalar-text-column-gt-number": {"hash":"d60c1627104f45bd63be7f237da8b2d8af8a2547","same":true},

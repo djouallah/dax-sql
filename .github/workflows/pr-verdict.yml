@@ -4,7 +4,9 @@ name: PR verdict
 # that says why (conformance/tools/pr/verdict.mjs: the rules; sweep.mjs: this workflow's work). It runs
 # main's code only. A pull request's files are read as text, never run: this is where Power BI's login
 # and the right to write are. pr.yml, which runs its code, has neither.
-#   pending   a pull request opened or pushed to: the status, at once, and the label `accepted` taken off
+# (No pull_request_target: GitHub refuses it on a public repository unless told otherwise, and there is
+# no need of it. A workflow_run is main's workflow too.)
+#   pending   the checks of a pull request have begun: the status, at once
 #   collect   every open pull request whose checks have ended and whose verdict is not final
 #   powerbi   its new queries and the random ones it changes, asked of Power BI (tools/pr/rules.mjs
 #             question(): what may be asked), on models of its own
@@ -15,10 +17,8 @@ name: PR verdict
 
 on:
   workflow_run:
-    workflows: [PR checks]
-    types: [completed]
-  pull_request_target:
-    types: [opened, reopened, synchronize, labeled, unlabeled]
+    workflows: [PR checks, PR label]
+    types: [requested, completed]
   push:
     branches: [main]
     paths: ["src/**", "formats/*.js", "conformance/queries/**", "conformance/models/**", "conformance/runner/**"]
@@ -32,33 +32,24 @@ env:
 
 # One sweep at a time, and one waiting: a sweep does what the ones it replaced would have.
 concurrency:
-  group: >-
-    ${{ github.event_name == 'pull_request_target' && !contains(fromJSON('["labeled", "unlabeled"]'), github.event.action)
-    && format('pr-pending-{0}', github.run_id) || 'pr-verdict' }}
+  group: ${{ github.event.action == 'requested' && format('pr-pending-{0}', github.run_id) || 'pr-verdict' }}
   cancel-in-progress: false
 
 permissions: {}
 
 jobs:
   pending:
-    if: github.event_name == 'pull_request_target' && contains(fromJSON('["opened", "reopened", "synchronize"]'), github.event.action)
+    if: github.event.action == 'requested' && github.event.workflow_run.name == 'PR checks' && github.event.workflow_run.event == 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       statuses: write
-      pull-requests: write
-      issues: write
     env:
-      SHA: ${{ github.event.pull_request.head.sha }}
-      PR: ${{ github.event.pull_request.number }}
+      SHA: ${{ github.event.workflow_run.head_sha }}
     steps:
-      - run: |
-          gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f state=pending -f context="PR verdict" -f description="Running the checks" > /dev/null
-          gh api -X DELETE "repos/$GITHUB_REPOSITORY/issues/$PR/labels/accepted" > /dev/null 2>&1 || true
+      - run: gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f state=pending -f context="PR verdict" -f description="Running the checks" > /dev/null
 
   collect:
-    if: >-
-      github.event_name != 'pull_request_target' ||
-      (contains(fromJSON('["labeled", "unlabeled"]'), github.event.action) && github.event.label.name == 'accepted')
+    if: github.event.action != 'requested'
     runs-on: ubuntu-latest
     permissions:
       contents: read

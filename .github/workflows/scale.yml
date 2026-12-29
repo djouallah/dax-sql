@@ -23,6 +23,7 @@ name: Scale
 
 on:
   push:
+    branches: [main]   # a pull request: pr.yml
     paths:
       - "src/**"
       - "formats/**"

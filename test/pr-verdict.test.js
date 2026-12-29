@@ -2,7 +2,7 @@
 // may be sent to Power BI.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { classify, isolation, question, isQueryCode } from '../conformance/tools/pr/rules.mjs';
+import { acceptedBy, classify, isolation, question, isQueryCode } from '../conformance/tools/pr/rules.mjs';
 import { verdict, comment, questions, JOBS } from '../conformance/tools/pr/verdict.mjs';
 import { addedLines, reach, dark } from '../conformance/tools/pr/facts.mjs';
 
@@ -88,6 +88,14 @@ test('the compiler reaching outside itself is seen, its comments and names are n
     assert.equal(isolation({ 'src/a.js': s }).length, 1, s);
   }
   assert.equal(isolation({ 'src/check.js': 'const ON = process.env.X;\nprocess.exit()' }, was).length, 1);
+});
+
+test("the label counts when the owner put it on, for the checks it is about", () => {
+  const run = { created_at: '2026-12-29T10:00:00Z' }, put = (login, created_at) => ({ actor: { login }, created_at });
+  assert.equal(acceptedBy(put('djouallah', '2026-12-29T10:05:00Z'), run), true);
+  assert.equal(acceptedBy(put('djouallah', '2026-12-29T09:59:00Z'), run), false);
+  assert.equal(acceptedBy(put('someone', '2026-12-29T10:05:00Z'), run), false);
+  assert.equal(acceptedBy(undefined, run), false);
 });
 
 test('only a DAX query that reads the model is sent to Power BI', () => {

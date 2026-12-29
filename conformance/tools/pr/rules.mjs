@@ -28,6 +28,11 @@ export function classify(files) {
   return out;
 }
 
+// Whether the label `accepted`, put on by the event `put` (GitHub's), lets the checks `run` through: by the
+// owner of the repository, after they began.
+export const OWNER = 'djouallah';
+export const acceptedBy = (put, run) => put?.actor?.login === OWNER && Date.parse(put.created_at) >= Date.parse(run.created_at);
+
 // The compiler is text in, text out: it reads no file, no network, no environment. Each way out,
 // where the pull request's file has it more often than main's (src/check.js reads one variable).
 const WAYS_OUT = [

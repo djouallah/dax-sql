@@ -171,10 +171,15 @@ jobs:
         with:
           node-version: "24"
       - uses: actions/download-artifact@v4
-        with:
-          pattern: part-${{ inputs.replay || 'pr' }}-*
-          merge-multiple: true
-          path: ${{ runner.temp }}/compare/data
+        with: { name: "part-${{ inputs.replay || 'pr' }}-suite", path: "${{ runner.temp }}/compare/parts/suite" }
+      - uses: actions/download-artifact@v4
+        with: { name: "part-${{ inputs.replay || 'pr' }}-random", path: "${{ runner.temp }}/compare/parts/random" }
+      - uses: actions/download-artifact@v4
+        with: { name: "part-${{ inputs.replay || 'pr' }}-own", path: "${{ runner.temp }}/compare/parts/own" }
+      - uses: actions/download-artifact@v4
+        with: { name: "part-${{ inputs.replay || 'pr' }}-theirs", path: "${{ runner.temp }}/compare/parts/theirs" }
+      - uses: actions/download-artifact@v4
+        with: { name: "part-${{ inputs.replay || 'pr' }}-crossed", path: "${{ runner.temp }}/compare/parts/crossed" }
       - run: bash conformance/tools/pr/compare.sh "$RUNNER_TEMP/compare" facts
       - uses: actions/upload-artifact@v4
         with:

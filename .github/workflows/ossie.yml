@@ -20,6 +20,7 @@ name: Ossie
 
 on:
   push:
+    branches: [main]   # a pull request: pr.yml
     paths-ignore:
       - "docs/**"
       - "blog/**"

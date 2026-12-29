@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # pr.yml's comparison of main and the pull request, a part a job so that they run side by side, on the
-# merge commit checked out with fetch-depth 2. Each part leaves its files in <dir>/data; `facts`, with
-# all of them there, makes them one (facts.mjs).
+# merge commit checked out with fetch-depth 2. Each part leaves its files in <dir>/data; `facts` finds
+# them in <dir>/parts/<part>, and makes them one (facts.mjs). It takes of each part what is that part's:
+# the pull request's tests, which can do anything in their job, speak for themselves alone.
 #   compare.sh <dir> <part> [seed]
 #     suite     the suite on its code, for what of the code it runs (the suite's own jobs hold its answers)
 #     random    random and new queries on both (compare.mjs)
@@ -48,7 +49,10 @@ case "$part" in
     files=$(tests_of d)
     if [ -n "$files" ]; then (cd "$out/crossed" && node $names $files > "$data/own-tests-on-main.jsonl") || true; test -s "$data/own-tests-on-main.jsonl"; fi ;;
   facts)
-    for p in suite random own theirs crossed; do test -f "$data/$p.done" || { echo "compare.sh: no $p"; exit 1; }; done
+    take() { local p="$1"; shift; test -f "$out/parts/$p/$p.done" || { echo "compare.sh: no $p"; exit 1; }
+      for f in "$@"; do if [ -e "$out/parts/$p/$f" ]; then mv "$out/parts/$p/$f" "$data/"; fi; done; }
+    take suite queries-suite; take random queries-random compare.json; take own own-tests.jsonl units
+    take theirs main-tests.jsonl; take crossed own-tests-on-main.jsonl
     beside main HEAD^1; beside pr HEAD
     node conformance/tools/contract.mjs "$out/main" > "$data/contract-main.json"
     node conformance/tools/contract.mjs . > "$data/contract-pr.json"

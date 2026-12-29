@@ -18,7 +18,7 @@ import { createCompiler } from '../../../src/index.js';
 import { tmslToModel } from '../../../formats/tmsl.js';
 import { loadQueries, modelDir, readBim } from '../suite.mjs';
 import { parseAnswer, stringifyAnswer } from '../answers.mjs';
-import { classify, isolation, parseQueryPath, question } from './rules.mjs';
+import { acceptedBy, classify, isolation, parseQueryPath, question } from './rules.mjs';
 import { comment, questions, verdict } from './verdict.mjs';
 import { CHANGES } from './selftest.mjs';
 
@@ -96,6 +96,14 @@ const checked = facts => {
 
 // --- collect ----------------------------------------------------------------------------------------
 
+// The label `accepted`: the owner's own, and put on after these checks began. One from before was for
+// another version of the pull request: it is taken off (post).
+async function acceptance(pr, run) {
+  if (!pr.labels.some(l => l.name === 'accepted')) return {};
+  const put = (await all(`issues/${pr.number}/events`)).filter(e => e.event === 'labeled' && e.label?.name === 'accepted').at(-1);
+  return acceptedBy(put, run) ? { accepted: true } : { expired: true };
+}
+
 async function collect() {
   const prs = [], ask = [];
   for (const pr of await all('pulls?state=open&base=main')) {
@@ -105,7 +113,7 @@ async function collect() {
     const said = (await all(`issues/${number}/comments`)).find(c => c.user.login === 'github-actions[bot]' && c.body.startsWith(MARK));
     let was = {};
     try { was = JSON.parse(said.body.slice(MARK.length, said.body.indexOf(' -->'))); } catch { /* none yet */ }
-    const key = `${run.id}.${run.run_attempt}`, accepted = pr.labels.some(l => l.name === 'accepted');
+    const key = `${run.id}.${run.run_attempt}`, { accepted = false, expired = false } = await acceptance(pr, run);
     const same = was.head === head && was.key === key;
 
     git('fetch', '-q', 'origin', `refs/pull/${number}/head`);
@@ -120,7 +128,7 @@ async function collect() {
     if (files.length < count) files.push({ filename: `${count - files.length} files past the ${files.length} GitHub lists`, status: 'modified' });
     const kinds = classify(files), code = kinds.code.filter(f => show(head, f) !== null);
     const entry = {
-      number, head, key, accepted, stale, files, facts, comment: said?.id ?? null, answers: same ? was.answers ?? null : null,
+      number, head, key, accepted, expired, stale, files, facts, comment: said?.id ?? null, answers: same ? was.answers ?? null : null,
       isolation: isolation(Object.fromEntries(code.map(f => [f, show(head, f)])), Object.fromEntries(code.map(f => [f, show('origin/main', f) ?? '']))),
       added: newQueries(kinds.queries, p => show(head, p) ?? ''),
       jobs: Object.fromEntries((await all(`actions/runs/${run.id}/jobs?filter=latest`, 'jobs')).map(j => [j.name, j.conclusion ?? j.status])),
@@ -180,7 +188,7 @@ function judge() {
       goldens.push({ dir: to, model: q.model, family: q.family, id: q.id, golden: { hash: q.hash, pr: pr.number, ...powerbi[`added|${m}|${q.key}`] } });
     }
     const state = { head: pr.head, key: pr.key, accepted: !!pr.accepted, stale: !!pr.stale, state: v.state, done: !silent, at: Date.now(), answers: pr.asked && answers ? RUN : pr.answers ?? null };
-    return { number: pr.number, head: pr.head, comment: pr.comment, goldens: v.state === 'success' && pr.added.length > 0, state, v, text: comment(v, { accepted: pr.accepted, state }) };
+    return { number: pr.number, head: pr.head, expired: pr.expired, comment: pr.comment, goldens: v.state === 'success' && pr.added.length > 0, state, v, text: comment(v, { accepted: pr.accepted, state }) };
   });
   write(join(dir, 'verdicts.json'), prs);
   if (goldens.length) write(join(dir, 'goldens.json'), goldens);
@@ -193,6 +201,7 @@ async function post() {
   for (const p of read(join(dir, 'verdicts.json'))) {
     // Green, but main would not be after the merge: Power BI's answers did not get there.
     if (p.goldens && lost) Object.assign(p, { v: { ...p.v, state: 'pending', title: "Waiting: Power BI's answers did not reach main yet" }, state: { ...p.state, done: false, state: 'pending' } });
+    if (p.expired) await api(`issues/${p.number}/labels/accepted`, { method: 'DELETE' });
     const body = comment(p.v, { accepted: p.state.accepted, state: p.state });
     const c = p.comment ? await api(`issues/comments/${p.comment}`, { method: 'PATCH', body: { body } }) : await api(`issues/${p.number}/comments`, { method: 'POST', body: { body } });
     await api(`statuses/${p.head}`, { method: 'POST', body: { state: p.v.state, context: 'PR verdict', description: p.v.title.slice(0, 140), target_url: c.html_url } });

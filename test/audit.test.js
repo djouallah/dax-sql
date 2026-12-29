@@ -95,9 +95,17 @@ test('QUOTIENT divides as doubles before truncating, even for two whole numbers'
     "den",QUOTIENT(9007199254740992,9007199254740993),"neg",QUOTIENT(-7,2),"blank",QUOTIENT(BLANK(),1))`),
     [[9007199254740992n, false, -3002399751580330n, 1n, -3n, null]]);
   assert.deepEqual(await run('EVALUATE SELECTCOLUMNS(N,"q",QUOTIENT(N[k],1))'), Array(3).fill([9007199254740992n]));
+  assert.deepEqual(await run(`EVALUATE ROW("odd",QUOTIENT(4503599627370497,1),
+    "negative",QUOTIENT(-4503599627370497,1),"even",QUOTIENT(4503599627370498,1),
+    "last",QUOTIENT(9223372036854774784,1))`),
+    [[4503599627370498n, -4503599627370498n, 4503599627370498n, 9223372036854774784n]]);
   assert.deepEqual(await run(row('QUOTIENT(BLANK(),0)')), [[null]]);
   await assert.rejects(run(row('QUOTIENT(7,0)')), /QUOTIENT/);
-  await assert.rejects(run(row('QUOTIENT(9223372036854775807,1)')));
+  for (const n of ['9223372036854775807', '-9223372036854775807']) {
+    const q = `QUOTIENT(${n},1)`;
+    await assert.rejects(run(row(q)), /QUOTIENT/);
+    assert.deepEqual(await run(`EVALUATE ROW("error",ISERROR(${q}),"fallback",IFERROR(${q},-1))`), [[true, -1n]]);
+  }
 });
 
 test('a cast after a left join keeps the unmatched row on every plan route', async () => {

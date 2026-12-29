@@ -679,10 +679,14 @@ function textInteger(p) {
     const odd = cond('ne', [call('mod', [base, int(2)], 'int'), int(0)]);
     const up = cond('or', [cond('gt', [tail, S('5')]), cond('and', [cond('eq', [tail, S('5')]), odd])]);
     const step = caseOf([[sign, int(-1)]], int(1), 'int');
+    // A carry past either endpoint is a DAX error, not an engine overflow:
+    // IFERROR must be able to take it, even on engines evaluating both arms.
+    const limit = caseOf([[sign, int(-9223372036854775808n)]], int(9223372036854775807n), 'int');
+    const next = pop('add', [pop('nullif', [base, limit], 'int'), step], 'int');
     result = caseOf([
       [cond('or', [cond('eq', [d, S('')]), cond('lt', [point, int(0)])]), int(0)],
       [cond('or', [cond('gt', [point, int(19)]), cond('isnull', [base])]), bad],
-      [up, pop('add', [base, step], 'int')],
+      [up, caseOf([[cond('eq', [base, limit]), bad]], next, 'int')],
     ], base, 'int');
   }
   const v = bind(textValue(numeric ? caseOf([[numeric, S(null)]], p, 'string') : p), 'number');

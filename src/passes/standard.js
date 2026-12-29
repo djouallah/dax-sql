@@ -899,7 +899,7 @@ function fn(x) {
       const r = pop('div', [halfAway(pop('mul', [p, k], 'double')), k], 'double');
       return x.t === 'double' ? r : cast(r, x.t);
     }
-    case 'value': return p.t === 'string' ? textValue(p) : cast(p, 'double');
+    case 'value': return x.t === 'int' ? textInteger(p) : p.t === 'string' ? textValue(p) : cast(p, 'double');
     case 'greatest': case 'least': return call(x.name, x.t === 'variant' ? a.map(asText) : a, x.t);
     case 'upper': case 'lower': return call(x.name, [T(0)], 'string');
     case 'len': return call('length', [T(0)], 'int');
@@ -1058,7 +1058,6 @@ function fn(x) {
     case 'try_cast': return call('try_cast', [p], x.t);
     case 'cast': {
       const to = q?.v;
-      if (to === 'int' && p.t === 'string') return textInteger(p);
       // Text as a date: an ISO literal (YYYY-MM-DD) a cast; else parse_datetime (DAX's en-US
       // forms too: 3/5/2024, March 5, 2024), as each dialect reads it.
       // A literal of a day no month has (2024-02-30) is DAX's error, as the conversion raises it

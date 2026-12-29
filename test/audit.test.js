@@ -114,6 +114,10 @@ test('CONVERT reads whole-number text without passing through a double', async (
     "9.007199254740993e15","90071992547409930e-1","-9007199254740992.5"},"n",CONVERT([Value],INTEGER)) ORDER BY [n]`),
     [[-9007199254740992n], [9007199254740993n], [9007199254740993n], [9007199254740993n], [9007199254740994n]]);
   assert.deepEqual(await run(row('CONVERT(MAXX({"1","9007199254740993"},[Value]),INTEGER)')), [[9007199254740993n]]);
+  // PATHITEM already has integer keys; it needs a cast, not a numeric text parser.
+  const path = row('PATHITEM("1|9007199254740993",2,INTEGER)');
+  assert.doesNotMatch(c.explain(path, { optimize: true }), /regexp_replace/i);
+  assert.deepEqual(await run(path), [[9007199254740993n]]);
   const accounting = `EVALUATE SELECTCOLUMNS({"(9007199254740993)","($9,007,199,254,740,993)","(1.5)"},
     "n",CONVERT([Value],INTEGER)) ORDER BY [n]`;
   assert.deepEqual(await run(accounting), [[-9007199254740993n], [-9007199254740993n], [-2n]]);

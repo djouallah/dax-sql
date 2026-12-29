@@ -176,7 +176,8 @@ function convert(c, args, env, ast) {
     return ir.fn('try_cast', [x, ir.lit(type, 'string')], type, { strict: true });
   }
   if (!map[to]) throw semantic('CONVERT(value, INTEGER | DOUBLE | CURRENCY | STRING | BOOLEAN | DATETIME)');
-  // Keep integer text out of VALUE: its double cannot hold every whole number.
+  // Read integer text directly: VALUE's usual double cannot hold every whole number.
+  if (x.t === 'string' && map[to] === 'int') return ir.fn('value', [x], 'int', { strict: true });
   const v = x.t === 'string' && ['double', 'decimal'].includes(map[to]) ? ir.fn('value', [x], 'double', { strict: true }) : x;
   return ir.fn('cast', [v, ir.lit(map[to], 'string')], map[to], { strict: true });
 }

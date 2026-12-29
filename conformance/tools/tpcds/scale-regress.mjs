@@ -1,6 +1,6 @@
 // The tpcds queries at a scale factor by two compilers on one runner (scale-run.mjs --report): those
 // that ran by the first and by the second fail, time out, are missing, or take more than twice as long
-// and 1 s more. For stable's answer (stable-answer.mjs) and a pull request's (pr.yml).
+// and 1 s more. For a pull request (pr.yml).
 //   node conformance/tools/tpcds/scale-regress.mjs <before.json> <now.json>   (exit 1 when any)
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';

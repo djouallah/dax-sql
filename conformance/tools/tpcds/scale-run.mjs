@@ -36,7 +36,7 @@ const agree = !flag('--no-agree');
 const maxRows = Number(opt('--max-rows', 100000));
 const gate = flag('--gate');
 const answersFile = opt('--answers', null);
-// --compiler <dir>: another dax-sql checkout's compiler (Stable: the stable commit's), run on this
+// --compiler <dir>: another dax-sql checkout's compiler (pr.yml: main's), run on this
 // one's queries and data.
 const compilerDir = opt('--compiler', null);
 const answers = {};

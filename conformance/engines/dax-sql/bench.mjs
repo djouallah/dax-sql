@@ -9,7 +9,7 @@
 // query takes more than 1.5 times as long and 50 ms more (with no change, a query moves up to
 // 1.3 times and 30 ms) (bench-verdict.mjs). The slowest changes are in the report.
 // --report: every query's times, { timed: [[key, { base, head }]] }; --no-fail: exit 0 whatever
-// the times (stable.yml judges them in its answer, leaving out the queries stable answered wrong).
+// the times.
 // --orphans: each side's compilers told which relationships' many sides hold keys their one side
 // lacks, as the data says (createCompiler's orphans, found by its orphanCheck): a Direct Lake host's
 // queries, which pass them; without, the plan allows for the ghost member wherever it may be.

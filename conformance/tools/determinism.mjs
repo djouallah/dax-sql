@@ -1,8 +1,8 @@
 // Whether the engine gives the same answer on every run: two runs' answers (runner/run.mjs
-// --answers) held to be the same, query by query. Stable (stable-answer.mjs) holds this commit's
-// plain answers to those with the orphans known (facts true of the data change no answer) and to
-// those with DuckDB free to give rows in any order where the SQL sets none (preserve_insertion_order
-// off, DAXSQL_UNORDERED). Rows the same in order where the query orders them (an ORDER BY's ties
+// --answers) held to be the same, query by query: plain and with the orphans known (facts true of the
+// data change no answer), or with DuckDB free to give rows in any order where the SQL sets none
+// (preserve_insertion_order off, DAXSQL_UNORDERED). Power BI asked twice is held so (oracle-repeat.mjs).
+// Rows the same in order where the query orders them (an ORDER BY's ties
 // are in the answer), as a multiset where it does not; every value the same (a text exactly, a
 // number within 1e-9 of its size: a sum's last digits move with the order it adds in); an error in
 // both or in neither. Power BI's answer is one: an engine whose answer moves matches it by chance,

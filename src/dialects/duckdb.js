@@ -44,7 +44,7 @@ export class DuckDBDialect extends Dialect {
   windowKeyBelow(sql) { return /\berror\(/.test(sql); }
   name = 'duckdb';
   // The plan's defined functions DuckDB has its own of (FORMAT's, UNICODE: unicode()).
-  nativeFns = new Set(['format_number', 'format_date', 'dax_format_number', 'dax_format_date', 'unicode', 'exact', 'parse_datetime']);
+  nativeFns = new Set(['format_number', 'format_date', 'dax_format_number', 'dax_format_date', 'unicode', 'exact', 'parse_datetime', 'checked_currency']);
   prepareSql = scalarBounds;
   // Reserve MATERIALIZED for chained, >=3-use, or multi-read large-fact CTEs (>= 250k rows);
   // leave 2-read small leaf CTEs un-fenced so DuckDB 2.0 can push filters and projections across them.
@@ -234,6 +234,7 @@ export class DuckDBDialect extends Dialect {
       case 'quotient': return `CAST(trunc(${x} / ${y}) AS BIGINT)`;
       case 'round': return `round(${x}, CAST(${y} AS INTEGER))`;
       // A fixed decimal: four places, within a 64-bit count of ten-thousandths.
+      case 'checked_currency': return x; // result() already wrapped the product.
       case 'currency': {
         const body = v => `CASE WHEN abs(${v}) >= 922337203685477.5808 THEN error('DAX: the result of a conversion or arithmetic operation is too large or too small for a fixed decimal number')
         ELSE round(${v}, 4) END`;

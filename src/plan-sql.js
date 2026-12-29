@@ -685,7 +685,8 @@ export class PlanSql {
           const call = f.fn === 'sum' ? `SUM(${this.scalar(f.a[0], EMPTY)})` : { row_number: 'ROW_NUMBER()', rank: 'RANK()', dense_rank: 'DENSE_RANK()', count: 'COUNT(*)' }[f.fn];
           const frameSql = f.frame?.type === 'rows' ? `ROWS BETWEEN ${rowBoundSql(f.frame.start, true)} AND ${rowBoundSql(f.frame.end, false)}` : '';
           const over = [overNoFrame, frameSql].filter(Boolean).join(' ');
-          return `${call} OVER (${over}) AS ${cn(f.col)}`;
+          const sql = `${call} OVER (${over})`;
+          return `${f.fn === 'sum' && this.d.result ? this.d.result(sql, 'sum', f.col.t) : sql} AS ${cn(f.col)}`;
         });
         if (!below.length) return `SELECT *, ${fns.join(', ')} FROM ${read(r.src)}`;
         return `SELECT ${r.src.cols.map(cn).join(', ')}, ${fns.join(', ')} FROM (SELECT *, ${below.join(', ')} FROM ${read(r.src)}) AS ${this.alias('s')}`;

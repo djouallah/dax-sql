@@ -169,6 +169,18 @@ test('currency addition and subtraction wrap a signed count of ten-thousandths',
   assert.deepEqual(await text('EVALUATE ROW("x",SUM(Money[v]))'), [['-922337203685477.5808']]);
   assert.deepEqual(await text('EVALUATE SELECTCOLUMNS(Money,"x",Money[v]+CURRENCY(0.0001)) ORDER BY [x]'),
     [['-922337203685477.5808'], ['0.0001'], ['0.0002']]);
+  assert.deepEqual(await text(`EVALUATE VAR t=VALUES(Money[v])
+    RETURN ADDCOLUMNS(t,"x",VAR cur=[v] RETURN SUMX(FILTER(t,[v]>=cur),[v])) ORDER BY [v] DESC`),
+    [['922337203685477.5807'], ['-922337203685477.5808'], ['-922337203685477.5808']]);
+  const product = 'EVALUATE ROW("x",MIN(Money[v])*1000000000000000)';
+  assert.deepEqual(await text(product), [['100000000000.0000']]);
+  // The SQL reader uses the lambda arguments, but a Substrait consumer runs its body.
+  const { lambda } = m.substrait(product).plan.namedLambdas.find(l => l.name === 'mul/2:decimal');
+  const d = lambda.body.scalarFunction.arguments[1].value.cast.type.decimal;
+  assert.ok(d.precision - d.scale >= 19);
+  assert.deepEqual(await run(row('ISERROR(CURRENCY(90000000000000)*20)')), [[false]]);
+  for (const dialect of ['tsql', 'polars', 'sparksql'])
+    assert.match(createCompiler({ tables: [] }, { dialect }).compile(row('CURRENCY(90000000000000)*20')).sql, /922337203685477/);
 });
 
 test('DIVIDE of a fixed decimal by a whole number keeps its last ten-thousandth', async () => {

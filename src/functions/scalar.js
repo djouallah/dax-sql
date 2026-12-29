@@ -420,7 +420,7 @@ const byZero = (name, t) => (c, args, env) => {
   // MOD of a quotient of 1.1259E12 or more, whatever the dividend: DAX's error (Power BI:
   // MOD(1125899999999, 1), MOD(5E12, 7) and MOD(9E12, 1000) answer, MOD(1.1259E12, 1),
   // MOD(8E12, 7) and MOD(1E12, 0.1) raise).
-  if (name !== 'mod') return v;
+  if (name !== 'mod') return a[0].nn ? v : ir.kase([[ir.fn('isblank', [a[0]], 'bool', { nn: true }), ir.lit(null, 'int')]], v, 'int');
   const quotient = ir.fn('abs', [ir.op('div', ir.fn('cast', [a[0], ir.lit('double', 'string')], 'double', { strict: true }), a[1])], 'double', { strict: true });
   return guard('MOD', ir.op('and', ir.op('ne', a[1], ir.lit(0)), ir.op('ge', quotient, ir.lit(1.1259e12, 'double'))), v);
 };

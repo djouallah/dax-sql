@@ -819,7 +819,8 @@ function fn(x) {
       }
       return pop('sub', [p, pop('mul', [q, call('floor', [pop('div', [p, q], 'double')], 'double')], x.t)], x.t);
     }
-    case 'quotient': if (p.t === 'int' && q.t === 'int') return call('idiv', [p, q], 'int'); return cast(call('trunc', [pop('div', [p, q], 'double')], 'double'), 'int');
+    // QUOTIENT loses the low bits of whole numbers before division, unlike MOD.
+    case 'quotient': return cast(call('trunc', [pop('div', [cast(p, 'double'), cast(q, 'double')], 'double')], 'double'), 'int');
     case 'int': return cast(call('floor', [p], 'double'), 'int');
     // Half away from zero, of the value read to 15 digits (ROUND(1.005, 2) is 1.01: 1.005 is
     // 1.00499… in binary, which an engine's round takes down).

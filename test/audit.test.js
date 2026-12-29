@@ -37,6 +37,21 @@ test('DATE gives the same century for a constant and a row-derived year', async 
   assert.deepEqual(await run('EVALUATE ROW("a",YEAR(DATE(99,1,1)),"b",YEAR(DATE(MAX(T[y]),1,1)),"c",YEAR(DATE(MAX(T[y])+1,1,1)))'), [[1999n, 1999n, 100n]]);
 });
 
+test('constant dates use 300 ticks per second, including elapsed time across midnight', async () => {
+  const q = `EVALUATE VAR d = DATE(2024,1,1) RETURN ROW(
+    "eq", d + 0.000001 == d + 26/25920000,
+    "below", d + 0.49/25920000 == d, "above", d + 0.51/25920000 == d,
+    "positive", (d + 0.000001 - d)*86400, "negative", (d - 0.000001 - d)*86400,
+    "blank", d + BLANK() == d)`;
+  for (const { sql } of [c.compile(q), c.planSql(q, { optimize: true })]) {
+    const [[eq, below, above, positive, negative, blank]] = (await con.runAndReadAll(sql)).getRows();
+    assert.deepEqual([eq, below, above, blank], [true, true, false, true]);
+    assert.ok(Math.abs(positive - 26/300) < 1e-10 && Math.abs(negative + 26/300) < 1e-10);
+  }
+  assert.deepEqual(await run(`EVALUATE SELECTCOLUMNS({0.000001}, "eq",
+    DATE(2024,1,1) + [Value] == DATE(2024,1,1) + 26/25920000)`), [[false]]);
+});
+
 test('text ordering uses the model culture for literals as well as columns', async () => {
   await con.run(`CREATE TABLE Words AS SELECT '\u00e4' AS word`);
   for (const [culture, beforeZ] of [['en-US', true], ['sv-SE', false]]) {

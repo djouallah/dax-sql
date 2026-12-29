@@ -165,7 +165,15 @@ and lists it in `VALUES`, `ALL` and the groups of SUMMARIZECOLUMNS. So does dax-
 `blankexists`; `Lowerer.blankRow`), under the filters, row-level security and the row's own
 blanks; option `assumeIntegrity` leaves it out. A fact row whose key the table lacks (a blank one
 too) belongs to it. `DISTINCTCOUNT` is `COUNTROWS(DISTINCT(...))`: it does not count it. The
-`orphans` facts no longer decide whether the row is there: no scan for missing keys is needed.
+`orphans` facts do not decide whether the row is there in Direct Lake: no scan for missing keys is needed.
+
+With `semantics: 'import'` a missing key on any regular relationship adds the row, even
+on an inactive relationship. The blank itself can add a missing key one table further up.
+The test reads unfiltered keys, as at refresh; security and query filters apply to the
+resulting blank row. Without `orphans` facts the SQL checks the keys at execution, so a
+compiled statement follows changes to the data. `assumeIntegrity` skips the checks and
+the blank row. Import reads stored text with trailing spaces removed and a 32,766 character
+limit regardless of `trailingSpaces`. The option does not emulate Import storage metadata.
 
 A blank in a table filter must match the fact rows that have no row of the table, and a NULL
 stored in a column, so membership (`member`) is null-safe where both sides can be blank

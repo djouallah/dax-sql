@@ -354,7 +354,7 @@ export class Lowerer {
         tables.add(many.table);
       }
     }
-    return P.or(tests);
+    return tests.length ? P.or(tests) : P.FALSE;
   }
 
   // Whether the many side `many` of a relationship holds a key its one side `one` lacks (a NULL or

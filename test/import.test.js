@@ -1,11 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { harness } from './helpers.js';
+import { createCompiler } from '../src/index.js';
+import { tmslToModel } from '../formats/tmsl.js';
 
 const tables = ['Dim', 'Fact'].map(name => ({ name, columns: [{ name: 'K', dataType: 'string' }] }));
 const rel = { name: 'link', fromTable: 'Fact', fromColumn: 'K', toTable: 'Dim', toColumn: 'K' };
 const setup = `CREATE TABLE Dim AS SELECT 'x ' AS K; CREATE TABLE Fact AS SELECT 'x' AS K`;
 const q = 'EVALUATE ROW("n",COUNTROWS(VALUES(Dim[K])),"a",COUNTROWS(ALL(Dim)),"k",MAX(Dim[K]))';
+const bim = { model: { tables, relationships: [rel] } };
 
 for (const [semantics, link] of [[undefined, rel], ['directlake', rel], ['import', rel],
   ['import', { ...rel, isActive: false, relyOnReferentialIntegrity: true }]]) {
@@ -21,3 +24,51 @@ for (const [semantics, link] of [[undefined, rel], ['directlake', rel], ['import
     assert.deepEqual(await h.sql(sql), [clean]);
   });
 }
+
+test('Import follows generated blanks up a chain, including when physical keys match', async t => {
+  const parent = { ...tables[0], name: 'Parent' };
+  const up = { ...rel, name: 'up', fromTable: 'Dim', toTable: 'Parent' };
+  const model = { tables: [...tables, parent], relationships: [rel, up] };
+  const h = await harness({ model }, `${setup}; CREATE TABLE Parent AS SELECT 'x' AS K`, { semantics: 'import' });
+  t.after(h.close);
+  const dax = 'EVALUATE ROW("n",COUNTROWS(VALUES(Parent[K])))';
+  const { sql } = h.dax.planSql(dax, { optimize: true });
+  assert.deepEqual(await h.sql(sql), [{ n: 1 }]);
+  await h.con.run("INSERT INTO Fact VALUES ('missing')");
+  assert.deepEqual(await h.sql(sql), [{ n: 2 }]);
+  const known = createCompiler(tmslToModel({ model }), { semantics: 'import', orphans: r => r.name === 'link' });
+  assert.deepEqual(await h.sql(known.compile(dax).sql), [{ n: 2 }]);
+});
+
+test('Import checks all keys before applying security to the blank row', async t => {
+  for (const name of ['Fact', 'Dim']) {
+    const roles = [{ name: 'R', modelPermission: 'read', tablePermissions: [{ name, filterExpression: `${name}[K]="x"` }] }];
+    const h = await harness({ model: { ...bim.model, roles } }, `${setup}; INSERT INTO Fact VALUES ('missing')`, { semantics: 'import', roles: 'R' });
+    t.after(h.close);
+    const n = name === 'Dim' ? 1 : 2;
+    assert.deepEqual(await h.run(q), [{ n, a: n, k: 'x' }]);
+    if (name === 'Dim') assert.deepEqual(await h.run('EVALUATE SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Dim[K],"Total"),"x",1) ORDER BY [Total] DESC'),
+      [{ K: null, Total: true, x: 1 }, { K: 'x', Total: false, x: 1 }]);
+  }
+});
+
+test('Import trims stored text, not expressions, and uses its own text limit', async t => {
+  const h = await harness(bim, `${setup}; INSERT INTO Dim VALUES (repeat('z',33000))`, { semantics: 'import', trailingSpaces: () => false });
+  t.after(h.close);
+  assert.deepEqual(await h.run('EVALUATE SELECTCOLUMNS(Dim,"stored",LEN(Dim[K]),"expr",LEN(Dim[K]&" ")) ORDER BY [stored]'),
+    [{ stored: 1, expr: 2 }, { stored: 32766, expr: 32767 }]);
+});
+
+test('Direct Lake stays the default; Import accepts integrity and missing-key facts', async t => {
+  const m = tmslToModel(bim);
+  for (const dialect of ['duckdb', 'tsql', 'polars', 'sparksql']) {
+    const compile = semantics => createCompiler(m, { semantics, dialect }).compile(q);
+    assert.equal(compile().sql, compile('directlake').sql);
+    assert.deepEqual(compile('import').columns, compile().columns);
+  }
+  const h = await harness(bim, setup, { semantics: 'import', orphans: () => false });
+  t.after(h.close);
+  assert.deepEqual(await h.run(q), [{ n: 1, a: 1, k: 'x' }]);
+  const trusted = createCompiler(m, { semantics: 'import', assumeIntegrity: true });
+  assert.deepEqual(await h.sql(trusted.compile(q).sql), [{ n: 1, a: 1, k: 'x' }]);
+});

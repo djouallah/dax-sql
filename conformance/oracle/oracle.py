@@ -128,14 +128,16 @@ def value(v):
 
 
 # An error of the service or the capacity, not of the query.
-NO_ANSWER = re.compile(r"capacity|throttl|timed? ?out|timeout|cancel|try again|temporar|unavailable|connection|transport|"
-                       r"unauthori[sz]ed|token|not enough memory|resource|internal error|unexpected", re.I)
+NO_ANSWER = re.compile(r"capacity|throttl|timed? ?out|\bcancell?ed\b|try again|temporaril|service (is )?unavailable|connection|"
+                       r"unauthori[sz]ed|access token|expired|not enough memory|memory (limit|allocation)|resource govern|"
+                       r"internal error|unexpected (error|exception)", re.I)
 
 
 def no_answer(e):
-    """Whether an exception is Power BI not answering, rather than its answer: only an error response
-    of the server to the query is one."""
-    return "AdomdErrorResponseException" not in type(e).__name__ or bool(NO_ANSWER.search(str(e)))
+    """Whether an exception is Power BI not answering, rather than its answer. An error of the query is
+    the server's (a .NET exception, whatever pythonnet calls it), and says what is wrong with the query."""
+    kind = type(e).__name__
+    return type(e).__module__ == "builtins" or "Connection" in kind or bool(NO_ANSWER.search(str(e)))
 
 
 def ask(conn, dax, max_rows=None, spill=None):

@@ -23,10 +23,11 @@ function pairs(args, from, what) {
 }
 
 // An item of SELECTCOLUMNS or ADDCOLUMNS: a plain column keeps its lineage.
-function item(c, name, ast, env) {
+function item(c, name, ast, env, named = true) {
   const expr = c.scalar(ast, env);
-  const lineage = expr.k === 'col' ? (typeof expr.ref === 'number' ? expr.row.cols[expr.ref].lineage : expr.ref) : null;
-  return { name, expr, lineage, t: expr.t };
+  const src = expr.k === 'col' && typeof expr.ref === 'number' ? expr.row.cols[expr.ref] : null;
+  const lineage = expr.k === 'col' ? (src ? src.lineage : expr.ref) : null;
+  return { name, expr, lineage, t: expr.t, named: named || src?.named };
 }
 
 // --- reading the model ------------------------------------------------------------------
@@ -236,7 +237,7 @@ function selectColumns(c, args, env) {
     }
     // SELECTCOLUMNS(t, T[c]): named after the column.
     if (args[i].k !== 'col') throw semantic('SELECTCOLUMNS expects "name", expression pairs');
-    items.push(item(c, args[i].name, args[i], inner));
+    items.push(item(c, args[i].name, args[i], inner, false));
     i++;
   }
   uniqueNames('SELECTCOLUMNS', items.map(x => x.name));
@@ -287,7 +288,7 @@ function summarize(c, args, env) {
   const level = j => {
     const on = keys.filter((_, n) => roll[n] < j);
     const grouped = on.length
-      ? { k: 'group', src, row, keys: on, items: [], cols: on.map(k => ({ name: k.name, lineage: k.lineage, t: k.t })), base: null }
+      ? { k: 'group', src, row, keys: on, items: [], cols: on.map(k => ({ name: k.name, lineage: k.lineage, t: k.t, named: k.named })), base: null }
       // No column left: one row, when the table has one.
       : ir.distinct(ir.project(src, row, []));
     if (!ext.length) return { grouped, on };
@@ -331,7 +332,7 @@ function summarize(c, args, env) {
     const g = grow ?? ir.rowOf(grouped, 'table');
     const cols = keys.map(k => {
       const n = on.indexOf(k);
-      return { name: k.name, expr: n >= 0 ? ir.col(g, n) : ir.lit(null, k.t), lineage: k.lineage, t: k.t };
+      return { ...k, expr: n >= 0 ? ir.col(g, n) : ir.lit(null, k.t) };
     });
     parts.push(ir.project(grouped, g, [...cols, ...items]));
   }
@@ -352,7 +353,7 @@ function groupBy(c, args, env) {
     const expr = c.scalar(x, inner);
     return { name: n, expr, t: expr.t };
   });
-  return { k: 'group', src, row, keys, items, cols: [...keys, ...items].map(k => ({ name: k.name, lineage: k.lineage ?? null, t: k.t })), base: null };
+  return { k: 'group', src, row, keys, items, cols: [...keys, ...items].map(k => ({ name: k.name, lineage: k.lineage ?? null, t: k.t, named: k.named })), base: null };
 }
 
 function currentGroup(c, args, env) {
@@ -683,7 +684,7 @@ function treatAs(c, args, env, ast) {
   if (cols.length !== t.cols.length) throw semantic(`TREATAS: the table has ${t.cols.length} column(s) and ${cols.length} are named`);
   // Its columns are those it is treated as, their names too (Power BI's: adv-tb-treatas-column-names,
   // a CROSSJOIN of two TREATAS of table constructors).
-  const out = { ...t, cols: t.cols.map((x, i) => ({ ...x, name: cols[i].name, lineage: cols[i] })), base: null };
+  const out = { ...t, cols: t.cols.map((x, i) => ({ ...x, name: cols[i].name, lineage: cols[i], named: false })), base: null };
   // As a filter, a value the columns do not hold selects nothing, so the rows are left as they are;
   // as a table its rows are those that exist in the columns.
   if (cols.some(x => x.table !== cols[0].table)) return out;

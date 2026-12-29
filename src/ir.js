@@ -342,6 +342,7 @@ export const filter = (src, row, pred) => isLit(pred, true) ? src : ({ k: 'filte
 
 export function project(src, row, items, keep = false) {
   const cols = [...(keep ? src.cols : []), ...items.map(i => ({ name: i.name, lineage: i.lineage ?? null, t: i.t ?? i.expr.t,
+    ...(i.named && i.lineage ? { named: true } : {}),
     ...(i.expr?.dax ? { dax: i.expr.dax } : {}) }))];
   return { k: 'project', src, row, items, keep, cols, base: keep ? src.base : null };
 }
@@ -351,7 +352,7 @@ export const distinct = src => src.k === 'distinct' ? src : ({ k: 'distinct', sr
 // A column of a row as an item: it keeps its lineage.
 export const itemOf = (row, ref, name) => {
   const c = typeof ref === 'number' ? row.cols[ref] : null;
-  return { name: name ?? (c ? c.name : ref.name), expr: col(row, ref), lineage: c ? c.lineage : ref, t: c ? c.t : ref.type };
+  return { name: name ?? (c ? c.name : ref.name), expr: col(row, ref), lineage: c ? c.lineage : ref, t: c ? c.t : ref.type, named: c?.named };
 };
 
 // The values of some model columns that the filter context keeps (VALUES, SUMMARIZE).

@@ -638,7 +638,7 @@ function textValue(p) {
 function textInteger(p) {
   const S = v => lit(v, 'string');
   const bad = error('DAX: the result of a conversion is too large or too small', 'int');
-  let numeric, result;
+  let direct, numeric, result;
   if (p.k === 'lit') {
     const s = p.v?.replace(/^ +| +$/g, '').replaceAll(',', '').replaceAll('$', '').replace(/^\((.*)\)$/, '-$1');
     if (new RegExp(NUMBER_TEXT).test(s)) {
@@ -656,10 +656,15 @@ function textInteger(p) {
     }
   } else {
     const strip = (v, re) => call('regexp_replace', [v, S(re), S('')], 'string');
+    const matches = (v, re) => cond('and', [cond('ne', [v, S('')]), cond('eq', [strip(v, re), S('')])]);
     const len = v => call('length', [v], 'int');
+    // Plain integer text needs no decimal shift. Keep it out of both parsers.
+    const plain = matches(p, '^[-+]?[0-9]+$');
+    direct = bind(call('try_cast', [caseOf([[plain, p]], S(null), 'string')], 'int'), 'direct');
+    p = bind(caseOf([[cond('isnull', [direct]), p]], S(null), 'string'), 'other');
     const clean = strip(call('trim', [p], 'string'), '[,$]');
     const s = bind(call('regexp_replace', [clean, S('^\\((.*)\\)$'), S('-\\1')], 'string'), 'digits');
-    numeric = bind(cond('and', [cond('ne', [s, S('')]), cond('eq', [strip(s, NUMBER_TEXT), S('')])]), 'numeric');
+    numeric = bind(matches(s, NUMBER_TEXT), 'numeric');
     const sign = cond('eq', [call('left', [s, int(1)], 'string'), S('-')]);
     const mantissa = bind(strip(s, '^[-+]|[eE].*$'), 'mantissa');
     const d = bind(strip(strip(mantissa, '[.]'), '^0+'), 'coefficient');
@@ -695,7 +700,7 @@ function textInteger(p) {
   const odd = cond('ne', [call('mod', [cast(fl, 'int'), int(2)], 'int'), int(0)]);
   const even = caseOf([[odd, pop('add', [fl, int(1)], 'double')]], fl, 'double');
   const rounded = cast(caseOf([[half, even]], v, 'double'), 'int');
-  return numeric ? caseOf([[numeric, result]], rounded, 'int') : rounded;
+  return numeric ? caseOf([[cond('notnull', [direct]), direct], [numeric, result]], rounded, 'int') : rounded;
 }
 
 // Text as a date and time: an ISO constant (YYYY-MM-DD) a cast, or DAX's error where it is no

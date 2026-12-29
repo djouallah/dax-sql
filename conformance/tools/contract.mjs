@@ -1,5 +1,5 @@
-// The public surface of a dax-sql checkout, as JSON: what a host builds against, and what Stable
-// holds main to (a change to it stops stable moving, unless the run is told it is meant).
+// The public surface of a dax-sql checkout, as JSON: what a host builds against, and what a
+// pull request may not take away (pr.yml).
 //   exports      the package's exports and their kinds
 //   compiler     a compiler's methods, and the shape of what compileStatement returns
 //   views        createViews()' methods, and the shape of what rewrite() returns for fixed

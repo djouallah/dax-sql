@@ -22,4 +22,4 @@ then T-SQL, Polars, Spark SQL.
 - **Don't touch the suite to pass it.** Queries and goldens (`conformance/`) are not edited to make
   dax-sql match.
 - **DuckDB first**, then the other dialects.
-- **CI is the check.** Push and read the workflows; `stable` is the commit CI vouches for.
+- **CI is the check.** Push and read the workflows.

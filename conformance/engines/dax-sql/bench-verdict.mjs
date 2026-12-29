@@ -1,4 +1,4 @@
-// bench.mjs's rule, for it and for stable's answer (conformance/tools/stable-answer.mjs): the head
+// bench.mjs's rule: the head
 // fails when the whole suite is more than 10% slower, or a query takes more than 1.5 times as
 // long and 50 ms more (with no change, a query moves up to 1.3 times and 30 ms).
 // timed: [key, { base, head }] (ms). Returns the slowdowns, each a line.

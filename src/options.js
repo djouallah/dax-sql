@@ -36,6 +36,7 @@ export const COMPILER = {
   columnNames: oneOf('short', 'dax'),
   castOutput: Object.assign(v => bool(v) || (object(v) && Object.values(v).every(fn)), { says: 'true, false or an object of functions by type' }),
   assumeIntegrity: bool,
+  semantics: oneOf('directlake', 'import'),
   trailingSpaces: fn,
   orphans: fn,
   mixedCase: fn,

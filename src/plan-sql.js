@@ -637,6 +637,9 @@ export class PlanSql {
         if (below.length) src = `(SELECT *, ${below.join(', ')} FROM ${src}) AS ${this.alias('s')}`;
         const by = keys.map((k, i) => (folded[i] ? this.d.foldText(k) : k));
         if (r.sets) {
+          // A rolled-up text key is blank, not the first spelling in the subtotal.
+          for (let i = 0; i < keys.length; i++) if (folded[i] && r.sets.some(s => !s.includes(i)))
+            sel[i] = `CASE WHEN GROUPING(${by[i]}) = 0 THEN ${this.d.firstOf(keys[i], o)} END AS ${cn(r.keys[i].col)}`;
           const gs = r.sets.map(s => `(${s.map(i => by[i]).join(', ')})`).join(', ');
           const setExpr = `CASE ${r.sets.slice(0, -1).map((s, idx) => `WHEN ${by.map((b, i) => `GROUPING(${b}) = ${s.includes(i) ? 0 : 1}`).join(' AND ')} THEN ${idx}`).join(' ')} ELSE ${r.sets.length - 1} END`;
           sel.push(`${setExpr} AS ${cn(r.setCol)}`);

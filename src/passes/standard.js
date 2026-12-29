@@ -629,14 +629,14 @@ const domainError = (name, bad, v, t) => caseOf([[bad, error(`DAX: An argument o
 // thousands separators and a dollar sign left out, (5) as -5, an exponent; a date (2024-01-01,
 // 6/30/2024) its serial number, a time (12:00, 3:00 PM) its fraction of a day; anything else
 // ("", "abc", "10%") DAX's error.
+const NUMBER_TEXT = '^[-+]?([0-9]+[.]?[0-9]*|[.][0-9]+)([eE][-+]?[0-9]+)?$';
 function textValue(p) {
   const S = v => lit(v, 'string');
-  const number = '^[-+]?([0-9]+[.]?[0-9]*|[.][0-9]+)([eE][-+]?[0-9]+)?$';
   // A constant that reads as a number: its value, here (the SQL below for it is long).
   if (p.k === 'lit' && typeof p.v === 'string') {
     const s = p.v.replace(/^ +| +$/g, '').replaceAll(',', '').replaceAll('$', '');
     const neg = /^\(.*\)$/.test(s), inner = neg ? s.slice(1, -1) : s;
-    if (new RegExp(number).test(inner)) return lit(neg ? -Number(inner) : Number(inner), 'double');
+    if (new RegExp(NUMBER_TEXT).test(inner)) return lit(neg ? -Number(inner) : Number(inner), 'double');
     // Else the branch below it takes, chosen here: a date's, a time's, or DAX's error.
     const tt = p.v.replace(/^ +| +$/g, '');
     if (/^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}$/.test(tt) || /^[0-9]{1,2}\/[0-9]{1,2}\/[0-9]{4}$/.test(tt)) { const d = lit(tt, 'string'); return serialOf(P.defined('parse_datetime', [d], DEF.parseDatetime(d))); }
@@ -650,7 +650,7 @@ function textValue(p) {
     const s1 = bind(call('replace', [call('replace', [t, S(','), S('')], 'string'), S('$'), S('')], 'string'), 'vs');
     const neg = bind(is(s1, '^\\(.*\\)$'), 'vneg');
     const inner = bind(caseOf([[neg, call('substring', [s1, int(2), pop('sub', [call('length', [s1], 'int'), int(2)], 'int')], 'string')]], s1, 'string'), 'vin');
-    const isNumber = bind(is(inner, number), 'visn');
+    const isNumber = bind(is(inner, NUMBER_TEXT), 'visn');
     const n = bind(cast(caseOf([[isNumber, inner]], lit(null, 'string'), 'string'), 'double'), 'vn');
     const h = cast(grab('^([0-9]+):[\\s\\S]*$'), 'int'), m = cast(grab('^[0-9]+:([0-9]+)[\\s\\S]*$'), 'int');
     const sec = caseOf([[is(t, '^[0-9]+:[0-9]+:[0-9]+[\\s\\S]*$'), cast(grab('^[0-9]+:[0-9]+:([0-9]+)[\\s\\S]*$'), 'int')]], int(0), 'int');
@@ -665,6 +665,77 @@ function textValue(p) {
     ], lit(null, 'double'), 'double');
   })()), 'vp');
   return caseOf([[cond('and', [cond('notnull', [raw]), cond('isnull', [parsed])]), error('DAX: Cannot convert value of type Text to type Number', 'double')]], parsed, 'double');
+}
+
+// Shift the point on the digits themselves, not a double. Text rounds a half to
+// even, unlike conversion of a number (CONVERT("12.5", INTEGER) is 12, not 13).
+function textInteger(p) {
+  const S = v => lit(v, 'string');
+  const bad = error('DAX: the result of a conversion is too large or too small', 'int');
+  let direct, numeric, result;
+  if (p.k === 'lit') {
+    const s = p.v?.replace(/^ +| +$/g, '').replaceAll(',', '').replaceAll('$', '').replace(/^\((.*)\)$/, '-$1');
+    if (new RegExp(NUMBER_TEXT).test(s)) {
+      const m = /^([-+]?)(\d*)(?:[.](\d*))?(?:[eE]([-+]?\d+))?$/.exec(s);
+      const [, sign, a, b = '', exp = '0'] = m;
+      const d = (a + b).replace(/^0+/, '');
+      const point = d.length - b.length + Number(exp);
+      if (!d || point < 0) return int(0);
+      if (point > 19) return bad;
+      let n = BigInt(d.slice(0, point).padEnd(point, '0'));
+      const fraction = d.slice(point).replace(/0+$/, '');
+      if (fraction > '5' || (fraction === '5' && n % 2n)) n++;
+      if (sign === '-') n = -n;
+      return BigInt.asIntN(64, n) === n ? int(n) : bad;
+    }
+  } else {
+    const strip = (v, re) => call('regexp_replace', [v, S(re), S('')], 'string');
+    const matches = (v, re) => cond('and', [cond('ne', [v, S('')]), cond('eq', [strip(v, re), S('')])]);
+    const len = v => call('length', [v], 'int');
+    // Plain integer text needs no decimal shift. Keep it out of both parsers.
+    const plain = matches(p, '^[-+]?[0-9]+$');
+    direct = bind(call('try_cast', [caseOf([[plain, p]], S(null), 'string')], 'int'), 'direct');
+    p = bind(caseOf([[cond('isnull', [direct]), p]], S(null), 'string'), 'other');
+    const clean = bind(strip(call('trim', [p], 'string'), '[,$]'), 'clean');
+    const negative = tcat(S('-'), strip(clean, '^[(]|[)]$'));
+    const s = bind(caseOf([[matches(clean, '^[(].*[)]$'), negative]], clean, 'string'), 'digits');
+    numeric = bind(matches(s, NUMBER_TEXT), 'numeric');
+    const sign = cond('eq', [call('left', [s, int(1)], 'string'), S('-')]);
+    const mantissa = bind(strip(s, '^[-+]|[eE].*$'), 'mantissa');
+    const d = bind(strip(strip(mantissa, '[.]'), '^0+'), 'coefficient');
+    const exp = bind(strip(s, '^[-+0-9.]*[eE]?'), 'exponent');
+    // Only the position, never the coefficient, can go through floating point.
+    // Even an exponent outside int64 just puts the point beyond either end.
+    const shift = coalesce(call('try_cast', [exp], 'double'), int(0));
+    const frac = strip(mantissa, '^[0-9]*[.]?');
+    const point = bind(pop('add', [pop('sub', [len(d), len(frac)], 'int'), shift], 'double'), 'point');
+    // Bound the substring even where the engine evaluates a branch it does not take.
+    const within = cond('and', [cond('ge', [point, int(0)]), cond('le', [point, int(19)])]);
+    const n = bind(cast(caseOf([[within, point]], int(0), 'double'), 'int'), 'places');
+    const whole = call('left', [tcat(d, S('0000000000000000000')), n], 'string');
+    const signed = tcat(caseOf([[sign, S('-0')]], S('0'), 'string'), whole);
+    const base = bind(call('try_cast', [signed], 'int'), 'integer');
+    const tail = bind(strip(call('substring_from', [d, pop('add', [n, int(1)], 'int')], 'string'), '0+$'), 'fraction');
+    const odd = cond('ne', [call('mod', [base, int(2)], 'int'), int(0)]);
+    const up = cond('or', [cond('gt', [tail, S('5')]), cond('and', [cond('eq', [tail, S('5')]), odd])]);
+    const step = caseOf([[sign, int(-1)]], int(1), 'int');
+    // A carry past either endpoint is a DAX error, not an engine overflow:
+    // IFERROR must be able to take it, even on engines evaluating both arms.
+    const limit = caseOf([[sign, int(-9223372036854775808n)]], int(9223372036854775807n), 'int');
+    const next = pop('add', [pop('nullif', [base, limit], 'int'), step], 'int');
+    result = caseOf([
+      [cond('or', [cond('eq', [d, S('')]), cond('lt', [point, int(0)])]), int(0)],
+      [cond('or', [cond('gt', [point, int(19)]), cond('isnull', [base])]), bad],
+      [up, caseOf([[cond('eq', [base, limit]), bad]], next, 'int')],
+    ], base, 'int');
+  }
+  const v = bind(textValue(numeric ? caseOf([[numeric, S(null)]], p, 'string') : p), 'number');
+  const fl = bind(call('floor', [v], 'double'), 'floor');
+  const half = cond('eq', [pop('sub', [v, fl], 'double'), lit(0.5, 'double')]);
+  const odd = cond('ne', [call('mod', [cast(fl, 'int'), int(2)], 'int'), int(0)]);
+  const even = caseOf([[odd, pop('add', [fl, int(1)], 'double')]], fl, 'double');
+  const rounded = cast(caseOf([[half, even]], v, 'double'), 'int');
+  return numeric ? caseOf([[cond('notnull', [direct]), direct], [numeric, result]], rounded, 'int') : rounded;
 }
 
 // Text as a date and time: an ISO constant (YYYY-MM-DD) a cast, or DAX's error where it is no
@@ -882,7 +953,7 @@ function fn(x) {
       const r = pop('div', [halfAway(pop('mul', [p, k], 'double')), k], 'double');
       return x.t === 'double' ? r : cast(r, x.t);
     }
-    case 'value': return p.t === 'string' ? textValue(p) : cast(p, 'double');
+    case 'value': return x.t === 'int' ? textInteger(p) : p.t === 'string' ? textValue(p) : cast(p, 'double');
     case 'greatest': case 'least': return call(x.name, x.t === 'variant' ? a.map(asText) : a, x.t);
     case 'upper': case 'lower': return call(x.name, [T(0)], 'string');
     case 'len': return call('length', [T(0)], 'int');

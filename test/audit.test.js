@@ -137,6 +137,38 @@ test('a cast after a left join keeps the unmatched row on every plan route', asy
     assert.deepEqual((await con.runAndReadAll(sql)).getRows(), [[2n, 0n], [99n, null]]);
 });
 
+test('CONVERT reads whole-number text without passing through a double', async () => {
+  assert.deepEqual(await run(`EVALUATE ROW("v",CONVERT("9007199254740993",INTEGER),
+    "eq",CONVERT("9007199254740993",INTEGER)==9007199254740993,
+    "min",CONVERT("-9223372036854775808",INTEGER),"max",CONVERT("9223372036854775807",INTEGER))`),
+    [[9007199254740993n, true, -9223372036854775808n, 9223372036854775807n]]);
+  assert.deepEqual(await run(`EVALUATE ROW("e",CONVERT("9.007199254740993E15",INTEGER),
+    "f",CONVERT("9007199254740993.4",INTEGER),"tie",CONVERT("9007199254740992.5",INTEGER))`),
+    [[9007199254740993n, 9007199254740993n, 9007199254740992n]]);
+  const q = `EVALUATE SELECTCOLUMNS({"9007199254740992","-9007199254740993"," 9,007,199,254,740,993 ",
+    "9223372036854775807","-2.5","1.5",BLANK()},"n",CONVERT([Value],INTEGER)) ORDER BY [n]`;
+  assert.deepEqual(await run(q), [[null], [-9007199254740993n], [-2n], [2n], [9007199254740992n], [9007199254740993n], [9223372036854775807n]]);
+  assert.deepEqual(await run(`EVALUATE SELECTCOLUMNS({"9007199254740993.4","9007199254740993.5",
+    "9.007199254740993e15","90071992547409930e-1","-9007199254740992.5"},"n",CONVERT([Value],INTEGER)) ORDER BY [n]`),
+    [[-9007199254740992n], [9007199254740993n], [9007199254740993n], [9007199254740993n], [9007199254740994n]]);
+  assert.deepEqual(await run(row('CONVERT(MAXX({"1","9007199254740993"},[Value]),INTEGER)')), [[9007199254740993n]]);
+  // PATHITEM already has integer keys; it needs a cast, not a numeric text parser.
+  const path = row('PATHITEM("1|9007199254740993",2,INTEGER)');
+  assert.doesNotMatch(c.explain(path, { optimize: true }), /regexp_replace/i);
+  assert.deepEqual(await run(path), [[9007199254740993n]]);
+  const accounting = `EVALUATE SELECTCOLUMNS({"(9007199254740993)","($9,007,199,254,740,993)","(1.5)"},
+    "n",CONVERT([Value],INTEGER)) ORDER BY [n]`;
+  assert.deepEqual(await run(accounting), [[-9007199254740993n], [-9007199254740993n], [-2n]]);
+  assert.doesNotMatch(createCompiler({ tables: [] }, { dialect: 'sparksql' }).compile(accounting).sql, /-\\+1/);
+  assert.deepEqual(await run(`EVALUATE SELECTCOLUMNS({"",BLANK(),"+12","0"},"n",IFERROR(CONVERT([Value],INTEGER),123)) ORDER BY [n]`),
+    [[null], [0n], [12n], [123n]]);
+  assert.deepEqual(await run(`EVALUATE SELECTCOLUMNS({"9223372036854775807.4","9223372036854775807.5",
+    "-9223372036854775808.5","-9223372036854775808.6"},"n",IFERROR(CONVERT([Value],INTEGER),123)) ORDER BY [n]`),
+    [[-9223372036854775808n], [123n], [123n], [9223372036854775807n]]);
+  for (const s of ['9223372036854775808', '-9223372036854775809'])
+    await assert.rejects(run(row(`CONVERT("${s}",INTEGER)`)));
+});
+
 test('text equal to a constant: whatever the case of an ASCII letter, no other letter taken for one', async () => {
   await con.run("CREATE TABLE Txt(k BIGINT, c VARCHAR); INSERT INTO Txt VALUES (1,'Audio'),(2,'AUDIO'),(3,'audıo'),(4,'Été'),(5,'ÉTÉ'),(6,'été'),(7,''),(8,NULL),(9,'ſale'),(10,'Sale')");
   const t = createCompiler({ tables: [{ name: 'Txt', columns: [{ name: 'k', type: 'int', key: true }, { name: 'c', type: 'string' }] }] });

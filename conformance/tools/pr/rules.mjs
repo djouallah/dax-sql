@@ -28,6 +28,14 @@ export function classify(files) {
   return out;
 }
 
+// A job's result (GitHub's job): `setup failed` where it never came to its check, as when a download
+// failed. That says nothing of the pull request: no result, and never a pass.
+const SETUP = /^(Set up job|Initialize containers|(Run )?(actions|astral-sh)\/|Run (npm ci|pip install|git clone|git fetch)\b|Lean \(|TPC-DS SF1, cached)/;
+export function resultOf({ conclusion, status, steps = [] }) {
+  const first = steps.find(s => s.conclusion === 'failure');
+  return conclusion === 'failure' && first && SETUP.test(first.name) ? 'setup failed' : conclusion ?? status;
+}
+
 // Whether the label `accepted`, put on by the event `put` (GitHub's), lets the checks `run` through: by the
 // owner of the repository, after they began.
 export const OWNER = 'djouallah';

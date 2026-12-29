@@ -18,7 +18,7 @@ import { createCompiler } from '../../../src/index.js';
 import { tmslToModel } from '../../../formats/tmsl.js';
 import { loadQueries, modelDir, readBim } from '../suite.mjs';
 import { parseAnswer, stringifyAnswer } from '../answers.mjs';
-import { acceptedBy, classify, isolation, parseQueryPath, question } from './rules.mjs';
+import { acceptedBy, classify, isolation, parseQueryPath, question, resultOf } from './rules.mjs';
 import { comment, questions, verdict } from './verdict.mjs';
 import { CHANGES } from './selftest.mjs';
 
@@ -37,7 +37,7 @@ async function api(path, { method = 'GET', body } = {}) {
   const r = await fetch(`https://api.github.com/repos/${REPO}/${path}`, { method, body: body && JSON.stringify(body),
     headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${GH_TOKEN}`, 'X-GitHub-Api-Version': '2022-11-28' } });
   if (!r.ok) throw new Error(`${method} ${path}: ${r.status} ${(await r.text()).slice(0, 300)}`);
-  return r.status === 204 ? null : r.json();
+  return r.status === 204 || method === 'POST' && r.status === 201 && path.endsWith('rerun-failed-jobs') ? null : r.json();
 }
 async function all(path, key) {
   const out = [];
@@ -131,8 +131,14 @@ async function collect() {
       number, head, key, accepted, expired, stale, files, facts, comment: said?.id ?? null, answers: same ? was.answers ?? null : null,
       isolation: isolation(Object.fromEntries(code.map(f => [f, show(head, f)])), Object.fromEntries(code.map(f => [f, show('origin/main', f) ?? '']))),
       added: newQueries(kinds.queries, p => show(head, p) ?? ''),
-      jobs: Object.fromEntries((await all(`actions/runs/${run.id}/jobs?filter=latest`, 'jobs')).map(j => [j.name, j.conclusion ?? j.status])),
+      jobs: Object.fromEntries((await all(`actions/runs/${run.id}/jobs?filter=latest`, 'jobs')).map(j => [j.name, resultOf(j)])),
     };
+    // A check that never began is begun again, twice at most: its end starts the next sweep.
+    if (Object.values(entry.jobs).includes('setup failed') && run.run_attempt < 3) {
+      await api(`actions/runs/${run.id}/rerun-failed-jobs`, { method: 'POST' });
+      console.log(`#${number}: a check could not be set up: run again`);
+      continue;
+    }
     if (entry.answers) entry.powerbi = artifact(entry.answers, 'powerbi', 'powerbi.json');
     wanted(entry, `${number}`, ask);
     prs.push(entry);
@@ -159,7 +165,7 @@ async function replays() {
   const jobs = await all(`actions/runs/${RUN}/jobs?filter=latest`, 'jobs'), prs = [], ask = [];
   for (const name of JSON.parse(process.env.REPLAYS)) {
     const facts = checked(read(join(from, `facts-${name}`, 'facts.json'))), prefix = `replay (${name}) / `;
-    const own = Object.fromEntries(jobs.filter(j => j.name.startsWith(prefix)).map(j => [j.name.slice(prefix.length), j.conclusion ?? j.status]));
+    const own = Object.fromEntries(jobs.filter(j => j.name.startsWith(prefix)).map(j => [j.name.slice(prefix.length), resultOf(j)]));
     const { files = CHANGES[name] && !facts ? [{ filename: 'README.md', status: 'modified' }] : [], now = {}, was = {} } = facts?.replay ?? {};
     const kinds = classify(files), only = o => Object.fromEntries(kinds.code.map(f => [f, o[f] ?? '']));
     // (Only text: pr.yml runs nothing, and says so by skipping compare.)

@@ -2,7 +2,7 @@
 // may be sent to Power BI.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { acceptedBy, classify, isolation, question, isQueryCode } from '../conformance/tools/pr/rules.mjs';
+import { acceptedBy, classify, isolation, question, isQueryCode, resultOf } from '../conformance/tools/pr/rules.mjs';
 import { verdict, comment, questions, JOBS } from '../conformance/tools/pr/verdict.mjs';
 import { addedLines, reach, dark } from '../conformance/tools/pr/facts.mjs';
 
@@ -88,6 +88,14 @@ test('the compiler reaching outside itself is seen, its comments and names are n
     assert.equal(isolation({ 'src/a.js': s }).length, 1, s);
   }
   assert.equal(isolation({ 'src/check.js': 'const ON = process.env.X;\nprocess.exit()' }, was).length, 1);
+});
+
+test('a check that could not be set up is no result: not broken, and not green', () => {
+  const job = name => ({ conclusion: 'failure', steps: [{ name: 'Set up job', conclusion: 'success' }, { name, conclusion: 'failure' }, { name: 'Upload', conclusion: 'skipped' }] });
+  for (const s of ['Lean (elan, the toolchain formal/lean-toolchain pins)', 'Run actions/checkout@v4', 'Run npm ci --no-audit --no-fund']) assert.equal(resultOf(job(s)), 'setup failed', s);
+  for (const s of ['Every pass keeps the plan\'s meaning', 'Run npx c8 --all npm test', 'Run node conformance/runner/run.mjs']) assert.equal(resultOf(job(s)), 'failure', s);
+  assert.deepEqual([resultOf({ conclusion: 'success', steps: [] }), resultOf({ conclusion: null, status: 'queued' }), resultOf({ conclusion: 'failure' })], ['success', 'queued', 'failure']);
+  assert.equal(judge({ jobs: { ...pass, 'formal / formal': 'setup failed' }, accepted: true }).state, 'pending');
 });
 
 test("the label counts when the owner put it on, for the checks it is about", () => {

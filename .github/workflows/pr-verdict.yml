@@ -53,7 +53,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      actions: read
+      actions: write         # a check that could not be set up, run again
       pull-requests: read
       issues: read
     outputs:

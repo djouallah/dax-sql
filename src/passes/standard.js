@@ -633,6 +633,42 @@ function textValue(p) {
   return caseOf([[cond('and', [cond('notnull', [raw]), cond('isnull', [parsed])]), error('DAX: Cannot convert value of type Text to type Number', 'double')]], parsed, 'double');
 }
 
+// Whole-number text goes straight to int64. Other VALUE forms round a half to even,
+// unlike conversion of a number (CONVERT("12.5", INTEGER) is 12, not 13).
+function textInteger(p) {
+  const S = v => lit(v, 'string'), whole = '^[-+]?[0-9]+$';
+  const bad = error('DAX: the result of a conversion is too large or too small', 'int');
+  let digits;
+  if (p.k === 'lit') {
+    const s = p.v?.replace(/^ +| +$/g, '').replaceAll(',', '').replaceAll('$', '');
+    const m = /^([-+]?)(\d+)(?:[.](\d*))?(?:[eE]([-+]?\d+))?$/.exec(s);
+    if (m) {
+      const [, sign, a, b = '', exp = '0'] = m;
+      const d = (a + b).replace(/^0+/, '');
+      const point = d.length - b.length + Number(exp);
+      if (!d || point < 0) return int(0);
+      if (point > 19) return bad;
+      let n = BigInt(d.slice(0, point).padEnd(point, '0'));
+      const fraction = d.slice(point).replace(/0+$/, '');
+      if (fraction > '5' || (fraction === '5' && n % 2n)) n++;
+      if (sign === '-') n = -n;
+      return BigInt.asIntN(64, n) === n ? int(n) : bad;
+    }
+  } else {
+    const clean = call('replace', [call('replace', [call('trim', [p], 'string'), S(','), S('')], 'string'), S('$'), S('')], 'string');
+    const s = bind(call('regexp_replace', [clean, S('([.]0+)?[eE][-+]?0+$|[.]0+$'), S('')], 'string'), 'digits');
+    const isWhole = cond('and', [cond('ne', [s, S('')]), cond('eq', [call('regexp_replace', [s, S(whole), S('')], 'string'), S('')])]);
+    digits = bind(caseOf([[isWhole, s]], S(null), 'string'), 'whole');
+  }
+  const v = bind(textValue(digits ? caseOf([[cond('notnull', [digits]), S(null)]], p, 'string') : p), 'number');
+  const fl = bind(call('floor', [v], 'double'), 'floor');
+  const half = cond('eq', [pop('sub', [v, fl], 'double'), lit(0.5, 'double')]);
+  const odd = cond('ne', [call('mod', [cast(fl, 'int'), int(2)], 'int'), int(0)]);
+  const even = caseOf([[odd, pop('add', [fl, int(1)], 'double')]], fl, 'double');
+  const rounded = cast(caseOf([[half, even]], v, 'double'), 'int');
+  return digits ? caseOf([[cond('notnull', [digits]), coalesce(call('try_cast', [digits], 'int'), bad)]], rounded, 'int') : rounded;
+}
+
 // Text as a date and time: an ISO constant (YYYY-MM-DD) a cast, or DAX's error where it is no
 // date (2023-02-29); else parse_datetime (DAX's en-US forms too: 3/5/2024, March 5, 2024),
 // named, as an engine with its own parser of dates writes it. A text it reads as no date is
@@ -987,6 +1023,7 @@ function fn(x) {
     case 'try_cast': return call('try_cast', [p], x.t);
     case 'cast': {
       const to = q?.v;
+      if (to === 'int' && p.t === 'string') return textInteger(p);
       // Text as a date: an ISO literal (YYYY-MM-DD) a cast; else parse_datetime (DAX's en-US
       // forms too: 3/5/2024, March 5, 2024), as each dialect reads it.
       // A literal of a day no month has (2024-02-30) is DAX's error, as the conversion raises it

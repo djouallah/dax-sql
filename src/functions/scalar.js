@@ -176,15 +176,8 @@ function convert(c, args, env, ast) {
     return ir.fn('try_cast', [x, ir.lit(type, 'string')], type, { strict: true });
   }
   if (!map[to]) throw semantic('CONVERT(value, INTEGER | DOUBLE | CURRENCY | STRING | BOOLEAN | DATETIME)');
-  // Text as a number is read as VALUE reads it: "abc" is DAX's error (IFERROR takes it).
-  const v = x.t === 'string' && ir.isNum(map[to]) ? ir.fn('value', [x], 'double', { strict: true }) : x;
-  // Text to a whole number: a half to the even one (Power BI: CONVERT("12.5", INTEGER) is 12,
-  // "13.5" 14, "-12.5" -12; of a number, 12.5 is 13).
-  if (x.t === 'string' && map[to] === 'int') {
-    const fl = ir.fn('int', [v], 'int', { strict: true });
-    const half = ir.op('eq', ir.op('sub', v, fl), ir.lit(0.5, 'double'));
-    return ir.kase([[half, ir.op('add', fl, ir.fn('mod', [fl, ir.lit(2)], 'int', { strict: true }))]], ir.fn('cast', [v, ir.lit('int', 'string')], 'int', { strict: true }), 'int');
-  }
+  // Keep integer text out of VALUE: its double cannot hold every whole number.
+  const v = x.t === 'string' && ['double', 'decimal'].includes(map[to]) ? ir.fn('value', [x], 'double', { strict: true }) : x;
   return ir.fn('cast', [v, ir.lit(map[to], 'string')], map[to], { strict: true });
 }
 const castTo = t => (c, args, env) => ir.fn('cast', [s(c, args[0], env), ir.lit(t, 'string')], t, { strict: true });

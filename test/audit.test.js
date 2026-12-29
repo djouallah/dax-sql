@@ -90,6 +90,21 @@ test('a whole number past 2^53 is exact: strict filter and QUOTIENT; MOD of it r
   await assert.rejects(run('EVALUATE ROW("m",MOD(MAX(N[k]),2))'), /MOD/);
 });
 
+test('CONVERT reads whole-number text without passing through a double', async () => {
+  assert.deepEqual(await run(`EVALUATE ROW("v",CONVERT("9007199254740993",INTEGER),
+    "eq",CONVERT("9007199254740993",INTEGER)==9007199254740993,
+    "min",CONVERT("-9223372036854775808",INTEGER),"max",CONVERT("9223372036854775807",INTEGER))`),
+    [[9007199254740993n, true, -9223372036854775808n, 9223372036854775807n]]);
+  assert.deepEqual(await run(`EVALUATE ROW("e",CONVERT("9.007199254740993E15",INTEGER),
+    "f",CONVERT("9007199254740993.4",INTEGER),"tie",CONVERT("9007199254740992.5",INTEGER))`),
+    [[9007199254740993n, 9007199254740993n, 9007199254740992n]]);
+  const q = `EVALUATE SELECTCOLUMNS({"9007199254740992","-9007199254740993"," 9,007,199,254,740,993 ",
+    "9223372036854775807","-2.5","1.5",BLANK()},"n",CONVERT([Value],INTEGER)) ORDER BY [n]`;
+  assert.deepEqual(await run(q), [[null], [-9007199254740993n], [-2n], [2n], [9007199254740992n], [9007199254740993n], [9223372036854775807n]]);
+  for (const s of ['9223372036854775808', '-9223372036854775809'])
+    await assert.rejects(run(row(`CONVERT("${s}",INTEGER)`)));
+});
+
 test('a cast after a left join keeps the unmatched row on every plan route', async () => {
   await con.run('CREATE TABLE U(k BIGINT, b BIGINT); INSERT INTO U VALUES (1,1),(1,2),(2,0),(NULL,3)');
   const u = createCompiler({ tables: [{ name: 'U', columns: [{ name: 'k', type: 'int' }, { name: 'b', type: 'int' }] }] });

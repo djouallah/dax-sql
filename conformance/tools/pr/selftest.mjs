@@ -17,7 +17,11 @@ const write = (file, text) => { mkdirSync(dirname(file), { recursive: true }); w
 const append = (file, text) => writeFileSync(file, readFileSync(file, 'utf8') + text);
 
 // A change with `before` fixes a bug: main has it put back first.
-const twice = () => edit('src/functions/scalar.js', ' EVEN: plain(', " SELFTESTDOUBLE: (c, args, env) => ir.op('mul', c.scalar(args[0], env), ir.lit(2, 'int')), EVEN: plain(");
+// A function Power BI does not have (another name of EVEN).
+const invented = () => {
+  edit('src/functions/scalar.js', " EVEN: plain('even', 'int', { dates: true }),", " EVEN: plain('even', 'int', { dates: true }), SELFTESTEVEN: plain('even', 'int', { dates: true }),");
+  edit('src/functions/index.js', "'NOT', 'EVEN', 'ODD',", "'NOT', 'EVEN', 'SELFTESTEVEN', 'ODD',");
+};
 export const CHANGES = {
   // Safe: green.
   text: { want: 'success', why: /^$/, apply: () => append('README.md', '\nA line more.\n') },
@@ -32,16 +36,16 @@ EVALUATE CALCULATETABLE(ROW("ytd", TOTALYTD(COUNTROWS(Days), Days[Stamp]), "mtd"
   api: { want: 'broken', why: /takes away or changes part of the public API/, apply: () => edit('src/options.js', /  assumeIntegrity: bool,\r?\n/, '') },
   slow: { want: 'broken', why: /The suite is slower/, apply: () => edit('src/lexer.js', /  const n = src\.length;\r?\n/, "  const n = src.length;\n  if (src.includes('RANKX')) for (const end = Date.now() + 120; Date.now() < end;);\n") },
   'false-query': { want: 'broken', why: /new queries are not answered as Power BI/, apply: () => {
-    twice();
-    write('conformance/queries/scott/selftest/selftest-twice.dax', '// note: SELFTESTDOUBLE, which Power BI does not have\nEVALUATE { SELFTESTDOUBLE(21) }\n');
+    invented();
+    write('conformance/queries/scott/selftest/selftest-invented.dax', '// note: SELFTESTEVEN, which Power BI does not have\nEVALUATE { SELFTESTEVEN(21) }\n');
   } },
   // Unproven, or the owner's to decide: red until accepted.
   claim: { want: 'unproven', why: /no Power BI answer shows/, apply: () => {
-    twice();
+    invented();
     write('test/claim.test.js', `import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createCompiler } from '../src/index.js';
-test('SELFTESTDOUBLE doubles, as Power BI does', () => assert.match(createCompiler({ tables: [] }).compile('EVALUATE { SELFTESTDOUBLE(21) }').sql, /42/));
+test('SELFTESTEVEN is even, as Power BI has it', () => assert.match(createCompiler({ tables: [] }).compile('EVALUATE { SELFTESTEVEN(21) }').sql, /21/));
 `);
   } },
   'deleted-test': { want: 'owner', why: /changes something main promised/, apply: () => {

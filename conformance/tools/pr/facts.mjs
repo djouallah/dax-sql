@@ -5,7 +5,7 @@
 //   unreached  its new lines of code that nothing ran: no query of the suite, none of its own, no
 //              random one; for code no query reaches (rules.mjs isQueryCode), no unit test
 //
-//   node conformance/tools/pr/facts.mjs <dir compare.sh wrote> <out file>
+//   node conformance/tools/pr/facts.mjs <what compare.sh's parts left> <the pull request's tree> <out file>
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
@@ -76,7 +76,8 @@ export function dark(text, lines, ran) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const [dir, out] = process.argv.slice(2);
+  const [dir, tree, out] = process.argv.slice(2);
+  const ran = (kind, root) => readdirSync(dir).filter(d => d.startsWith(kind)).map(d => [join(dir, d), root]);
   const lines = f => (existsSync(join(dir, f)) ? readFileSync(join(dir, f), 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)) : []);
   const json = f => JSON.parse(readFileSync(join(dir, f), 'utf8'));
   const id = t => `${t.file}: ${t.name}`;
@@ -92,7 +93,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     behavior: onMain.filter(t => !t.ok && (passes.has(id(t)) || (t.name.startsWith('(') && loads.has(t.file)))).map(id),
   };
 
-  const queried = coverage([[join(dir, 'queries'), '.']]), tested = coverage([[join(dir, 'queries'), '.'], [join(dir, 'units'), join(dir, 'pr')]]);
+  const queried = coverage(ran('queries', '.')), tested = coverage([...ran('queries', '.'), ...ran('units', tree)]);
+  if (!queried.size) throw new Error('the suite left no coverage');
   const unreached = Object.entries(addedLines(git('diff', '-U0', '--no-color', '--no-renames', 'HEAD^1', 'HEAD', '--', 'src', ':(glob)formats/*.js')))
     .flatMap(([file, ls]) => dark(readFileSync(file, 'utf8'), ls, (isQueryCode(file) ? queried : tested).get(file)).map(x => ({ file, ...x })));
 

@@ -202,7 +202,9 @@ async function post() {
 
 function expected() {
   const rows = read(join(dir, 'verdicts.json')).map(({ number: name, v }) => {
-    const worst = ['broken', 'unproven', 'owner', 'wait'].find(k => v.reasons.some(r => r.kind === k)) ?? v.state, c = CHANGES[name];
+    // (Unproven and the owner's are one here: red until accepted.)
+    const kind = k => (k === 'unproven' ? 'owner' : k), c = CHANGES[name] && { ...CHANGES[name], want: kind(CHANGES[name].want) };
+    const worst = kind(['broken', 'unproven', 'owner', 'wait'].find(k => v.reasons.some(r => r.kind === k)) ?? v.state);
     const texts = v.reasons.map(r => r.text), ok = !!c && worst === c.want && (c.want === 'success' || texts.some(t => c.why.test(t)));
     return { name, ok, worst, want: c?.want, texts };
   });

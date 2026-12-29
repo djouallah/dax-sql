@@ -9,9 +9,9 @@ name: PR checks
 #   conformance    the suite: as compiled, through the optimized plan, keys known, any row order, as
 #                  Import models; Substrait's round trip; the compiler against itself
 #   speed          the suite timed against main; large data: TPC-DS at SF1 against main
-#   ossie, formal  as on a push. Ossie's and Substrait's main move on their own: the *-main jobs run the
-#                  same check on main, so that a pull request is not blamed for it
-#   compare        main and it side by side (tools/pr/compare.sh)
+#   ossie, formal  as on a push. Ossie's and Substrait's main move on their own: where such a check
+#                  fails, the *-main job runs it on main, so that a pull request is not blamed for it
+#   compare        main and it side by side, in parts (tools/pr/compare.sh)
 # pr-selftest.yml calls it on changes made on purpose.
 
 on:
@@ -62,8 +62,8 @@ jobs:
     uses: ./.github/workflows/conformance.yml
     with: { code: pr, replay: "${{ inputs.replay }}" }
   substrait-main:
-    needs: what
-    if: needs.what.outputs.code
+    needs: [what, conformance]
+    if: ${{ !cancelled() && needs.conformance.result == 'failure' }}
     uses: ./.github/workflows/conformance.yml
     with: { code: main, only: substrait, replay: "${{ inputs.replay }}" }
 
@@ -79,8 +79,8 @@ jobs:
     uses: ./.github/workflows/ossie.yml
     with: { code: pr, replay: "${{ inputs.replay }}" }
   ossie-main:
-    needs: what
-    if: needs.what.outputs.code
+    needs: [what, ossie]
+    if: ${{ !cancelled() && needs.ossie.result == 'failure' }}
     uses: ./.github/workflows/ossie.yml
     with: { code: main, replay: "${{ inputs.replay }}" }
   ossie-queries:
@@ -89,8 +89,8 @@ jobs:
     uses: ./.github/workflows/ossie-query.yml
     with: { code: pr, replay: "${{ inputs.replay }}" }
   ossie-queries-main:
-    needs: what
-    if: needs.what.outputs.code
+    needs: [what, ossie-queries]
+    if: ${{ !cancelled() && needs.ossie-queries.result == 'failure' }}
     uses: ./.github/workflows/ossie-query.yml
     with: { code: main, replay: "${{ inputs.replay }}" }
 
@@ -134,11 +134,16 @@ jobs:
           run --report "$RUNNER_TEMP/now.json"
           node conformance/tools/tpcds/scale-regress.mjs "$RUNNER_TEMP/before.json" "$RUNNER_TEMP/now.json" | tee -a "$GITHUB_STEP_SUMMARY"
 
-  compare:
+  parts:
+    name: compare ${{ matrix.part }}
     needs: what
     if: needs.what.outputs.code
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [suite, random, own, theirs, crossed]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -147,7 +152,30 @@ jobs:
         with:
           node-version: "24"
           cache: npm
-      - run: bash conformance/tools/pr/compare.sh "$RUNNER_TEMP/compare" $(( (GITHUB_RUN_ID + GITHUB_RUN_ATTEMPT) % 2147483647 ))
+      - run: bash conformance/tools/pr/compare.sh "$RUNNER_TEMP/compare" ${{ matrix.part }} $(( (GITHUB_RUN_ID + GITHUB_RUN_ATTEMPT) % 2147483647 ))
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ inputs.replay || 'pr' }}-${{ matrix.part }}
+          path: ${{ runner.temp }}/compare/data
+
+  compare:
+    needs: [what, parts]
+    if: needs.what.outputs.code
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part-${{ inputs.replay || 'pr' }}-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/compare/data
+      - run: bash conformance/tools/pr/compare.sh "$RUNNER_TEMP/compare" facts
       - uses: actions/upload-artifact@v4
         with:
           name: facts-${{ inputs.replay || 'pr' }}

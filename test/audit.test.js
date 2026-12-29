@@ -253,11 +253,35 @@ test('currency addition and subtraction wrap a signed count of ten-thousandths',
     assert.match(createCompiler({ tables: [] }, { dialect }).compile(row('CURRENCY(90000000000000)*20')).sql, /922337203685477/);
 });
 
-test('DIVIDE of a fixed decimal by a whole number keeps its last ten-thousandth', async () => {
+test('currency division rounds a double count of ten-thousandths, not a double amount', async () => {
   await con.run('CREATE TABLE M(money DECIMAL(19,4)); INSERT INTO M VALUES (9000000000000.0001)');
-  const m = createCompiler({ tables: [{ name: 'M', columns: [{ name: 'money', type: 'decimal' }] }] });
+  const m = createCompiler({ tables: [{ name: 'M', columns: [{ name: 'money', type: 'decimal' }] }] }, { castOutput: false });
   const sql = m.compile('EVALUATE ROW("n",CONVERT((DIVIDE(MAX(M[money]),1)-9000000000000)*10000,INTEGER))').sql;
-  assert.deepEqual((await con.runAndReadAll(sql)).getRows(), [[1n]]);
+  assert.deepEqual((await con.runAndReadAll(sql)).getRows(), [[0n]]);
+  const q = `EVALUATE VAR a = CURRENCY(900719925474099) + CURRENCY(0.1234)
+    RETURN ROW("half",a/2,"neg",DIVIDE(a,-2),"real",a/1.1,"small",CURRENCY(1.0001)/2,"ratio",CURRENCY(1)/CURRENCY(3))`;
+  for (const { sql } of [m.compile(q), m.planSql(q, { optimize: true })]) {
+    const r = await con.runAndReadAll(sql);
+    assert.deepEqual(r.getRows()[0].map(String), ['450359962737049.5488', '-450359962737049.5488', '818836295885544.5504', '0.5001', String(1 / 3)]);
+  }
+  assert.deepEqual(await run(`EVALUATE VAR a = CURRENCY(900719925474099) + CURRENCY(0.1234)
+    RETURN ROW("ticks",(a/2-CURRENCY(450359962737049))*10000)`), [[5488]]);
+  await con.run(`INSERT INTO M VALUES (450359962737.0497), (900719925474.0991), (900719925474.0993), (-0.0001), (NULL)`);
+  const cols = m.compile('EVALUATE SELECTCOLUMNS(M,"v",M[money]/1,"x",DIVIDE(M[money],2)) ORDER BY [v]').sql;
+  assert.deepEqual((await con.runAndReadAll(cols)).getRows().map(r => r.map(String)), [
+    ['null', 'null'], ['-0.0001', '-0.0001'], ['450359962737.0498', '225179981368.5249'],
+    ['900719925474.0992', '450359962737.0496'], ['900719925474.0992', '450359962737.0496'],
+    ['9000000000000.0000', '4500000000000.0000'],
+  ]);
+  const sums = m.compile('EVALUATE ROW("a",SUMX(M,M[money]/2),"b",SUMX(M,DIVIDE(M[money],2)))').sql;
+  assert.deepEqual((await con.runAndReadAll(sums)).getRows()[0].map(String), ['5625899906842.6240', '5625899906842.6240']);
+});
+
+test('a currency quotient handles blanks, zero, overflow and DIVIDE alternatives', async () => {
+  assert.deepEqual(await run(`EVALUATE ROW("a",DIVIDE(CURRENCY(1),0),"b",DIVIDE(CURRENCY(1),0,1.23456),
+    "c",CURRENCY(BLANK())/0,"d",CURRENCY(1)/CURRENCY(0),"e",IFERROR(CURRENCY(1)/0,4))`), [[null, 1.2346, null, Infinity, 4]]);
+  for (const d of ['0', 'BLANK()', '0.0']) await assert.rejects(run(row(`CURRENCY(1)/${d}`)), /division by zero/);
+  await assert.rejects(run(row('CURRENCY(922337203685477)/0.5')), /too large or too small/);
 });
 
 test('an iterator over KEEPFILTERS keeps the tuple restriction of the filters on its columns', async () => {

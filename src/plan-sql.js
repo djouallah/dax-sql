@@ -608,9 +608,10 @@ export class PlanSql {
           this.sideLift = aggLeaves;
         }
         this.keyLift = this.d.textSortKey ? { local, seen: new Map(), lift(k) { if (!this.seen.has(k)) { const c = alias('x'); keyBelow.push(`${k} AS ${c}`); this.seen.set(k, c); } return this.seen.get(k); } } : null;
+        const aggs = this.d.printAgg ? r.aggs.map(a => this.d.printAgg(a)) : r.aggs;
         let args, src;
         try {
-          args = r.aggs.map(a => {
+          args = aggs.map(a => {
             const x = a.arg ? this.scalar(a.arg, EMPTY, false, a.extra?.t === 'decimal' ? a.fn : null) : null;
             // An argument the dialect reads more than once (DuckDB's sum of doubles, tested for -0s),
             // not a column: a column below, its expression written and planned once
@@ -632,7 +633,7 @@ export class PlanSql {
         const o = folded.some(Boolean) ? this.alias('_o') : null;
         if (o) below.push(`${this.d.rowNumber ? this.d.rowNumber() : 'row_number() OVER ()'} AS ${o}`);
         const lift = x => { const c = this.alias('x'); below.push(`${x} AS ${c}`); return c; };
-        const sel = [...keys.map((k, i) => `${folded[i] ? this.d.firstOf(k, o) : k} AS ${cn(r.keys[i].col)}`), ...r.aggs.map((a, i) => `${this.aggSql(a, args[i], lift)} AS ${cn(a.col)}`)];
+        const sel = [...keys.map((k, i) => `${folded[i] ? this.d.firstOf(k, o) : k} AS ${cn(r.keys[i].col)}`), ...aggs.map((a, i) => `${this.aggSql(a, args[i], lift)} AS ${cn(a.col)}`)];
         if (keyBelow.length) src = `(SELECT *, ${keyBelow.join(', ')} FROM ${src}) AS ${this.alias('s')}`;
         if (below.length) src = `(SELECT *, ${below.join(', ')} FROM ${src}) AS ${this.alias('s')}`;
         const by = keys.map((k, i) => (folded[i] ? this.d.foldText(k) : k));

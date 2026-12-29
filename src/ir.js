@@ -141,7 +141,7 @@ export function op(o, ...a) {
       return { ...v, kinds: sumKind(l, r, kl, kr) };
     }
   }
-  if (fx && o === 'div' && r.t === 'int') return currency(fn('cydiv', a, 'double', { strict: true }));
+  if (o === 'div' && l.t === 'decimal' && (fx || r.t === 'blank')) return fn('cydiv', a, 'decimal', { strict: true });
   return fx && t !== 'decimal' ? currency(x) : x;
 }
 // A quotient or product of kind k (kindOf): a fixed decimal's four places where k is one, its
@@ -168,8 +168,7 @@ function sumKind(l, r, kl, kr) {
 // A fixed decimal (currency) with a number, as DAX types it: + and - with a whole number or
 // another fixed decimal are one; * by a whole or decimal number (either side), and / by one,
 // are one too, rounded to its four places (half away from zero).
-// Divided by a whole number, the quotient rounded is the exact one (`cydiv`, of
-// ten-thousandths), not a decimal number's that can fall just short of a half. Two of them
+// Division rounds a quotient of ten-thousandths (`cydiv`), not of amounts. Two of them
 // multiplied or divided, and one with a decimal number added, give a decimal number.
 const fixed = (o, a, b) => {
   const n = t => t === 'int' || t === 'double';

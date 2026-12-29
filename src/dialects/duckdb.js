@@ -44,7 +44,7 @@ export class DuckDBDialect extends Dialect {
   windowKeyBelow(sql) { return /\berror\(/.test(sql); }
   name = 'duckdb';
   // The plan's defined functions DuckDB has its own of (FORMAT's, UNICODE: unicode()).
-  nativeFns = new Set(['format_number', 'format_date', 'dax_format_number', 'dax_format_date', 'unicode', 'exact', 'parse_datetime', 'checked_currency']);
+  nativeFns = new Set(['format_number', 'format_date', 'dax_format_number', 'dax_format_date', 'unicode', 'exact', 'parse_datetime', 'checked_currency', 'currency_from_ticks']);
   prepareSql = scalarBounds;
   // Reserve MATERIALIZED for chained, >=3-use, or multi-read large-fact CTEs (>= 250k rows);
   // leave 2-read small leaf CTEs un-fenced so DuckDB 2.0 can push filters and projections across them.
@@ -235,6 +235,8 @@ export class DuckDBDialect extends Dialect {
       case 'round': return `round(${x}, CAST(${y} AS INTEGER))`;
       // A fixed decimal: four places, within a 64-bit count of ten-thousandths.
       case 'checked_currency': return x; // result() already wrapped the product.
+      // The signed count already fits. No second wrap of the rescaled amount.
+      case 'currency_from_ticks': return `CAST((${x} * 0.0001) AS DECIMAL(19,4))`;
       case 'currency': {
         const body = v => `CASE WHEN abs(${v}) >= 922337203685477.5808 THEN error('DAX: the result of a conversion or arithmetic operation is too large or too small for a fixed decimal number')
         ELSE round(${v}, 4) END`;
@@ -388,6 +390,12 @@ export class DuckDBDialect extends Dialect {
     return super.fn(name, a);
   }
 
+  // SUM(BIGINT) has a 128-bit accumulator. Rescale once per group, not once per row.
+  printAgg(a) {
+    return a.fn === 'sum' && a.extra?.t === 'decimal' && a.arg?.op === 'defined' && a.arg.name === 'currency_from_ticks'
+      ? { ...a, fn: 'sum_ticks', arg: a.arg.a[0] } : a;
+  }
+
   agg(fn, x, extra = {}) {
     const f = extra.filter ? ` FILTER (WHERE ${extra.filter})` : '';
     switch (fn) {
@@ -395,6 +403,7 @@ export class DuckDBDialect extends Dialect {
       // extra.exact: a sum of floating-point values as a DECIMAL's, the same in any order (a
       // measure written twice and compared: a RANKX's row and the rows it ranks); extra.keep: left
       // the DECIMAL it is, for another exact sum to add.
+      case 'sum_ticks': return currency(`(SUM(${x})${f} * 0.0001)`);
       case 'sum': if (extra.t === 'decimal') return currency(`SUM(${x}${extra.order?.length ? ` ORDER BY ${extra.order.join(', ')}` : ''})${f}`);
         if (extra.order?.length) return `SUM(${x} ORDER BY ${extra.order.join(', ')})${f}`;
         return extra.exact && extra.t === 'double'

@@ -206,6 +206,7 @@ Object.assign(Dialect.prototype, {
   windowKeyBelow: null,     // (sql) => whether a window's key is computed below the window
   windowSum: null,          // (arg, type, over, frame, rowBound) => SUM over a ROWS frame, or nothing
   argReadTwice: null,       // (fn, extra) => whether it names an aggregate's argument twice
+  printAgg: null,           // (aggregate) => equivalent aggregate for printing only
 
   // The statement.
   materializeCte: null,     // (cte, info) => whether a CTE is written `materialized`

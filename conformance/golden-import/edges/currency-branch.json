@@ -1,0 +1,13 @@
+{
+ "currency-branch-inline-switch": {"hash":"09c9ec52696232001693accd6bf8d32e68bbd94e","same":true},
+ "currency-branch-literal-double": {"hash":"415e9ace5b46f222f43b80b1a3d3ad1f719ebb74","same":true},
+ "currency-branch-measure-double": {"hash":"c0700bca5a97456f91a69f1bb4962bc969aa3896","same":true},
+ "currency-branch-measure-plain": {"hash":"194a31948def3af7ac9e1aa85667fadbbc0c4c60","same":true},
+ "currency-branch-measure-switch": {"hash":"b9b23fefc49f19e9b07b2d85017cfafd3058eab9","same":true},
+ "currency-branch-plus-double": {"hash":"e70d5d0aef7a7498c890eca76ca03b4ebb2570c0","same":true},
+ "currency-branch-plus-int": {"hash":"a5c37cfd4fa8d610a6cce8e63d1b66a4e39e5617","same":true},
+ "currency-branch-runtime-if-currency": {"hash":"a9182dc000632d1d25eaf0b39a7f778755c60db5","same":true},
+ "currency-branch-runtime-if-double": {"hash":"4a7e4eb7ac668a49c0e3343cf0708fcfd1498b09","same":true},
+ "currency-branch-runtime-if-int": {"hash":"ec389791a545a7ebbd51915e28f89399224eca83","same":true},
+ "currency-branch-runtime-switch-int": {"hash":"053f6821dca7cb39486776b503793d8342af8e92","same":true}
+}

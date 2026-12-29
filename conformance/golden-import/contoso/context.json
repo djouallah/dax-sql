@@ -1,0 +1,14 @@
+{
+ "context-all-undoes-transition": {"hash":"8a3830d1504714e83bf52e190075f45b6cfb074d","columns":["[x]"],"rows":[[18390]]},
+ "context-earlier-cheaper-products": {"hash":"b9677636882b65fceb23a28899ce1083f5c49a40","columns":["Product[Price]","[cheaper]"],"rows":[[20,null],[50,1],[60,2],[800,3],[1000,4]]},
+ "context-filter-products-with-sales": {"hash":"9ab515ce9ebf08bab23cbd38663ef093c3cbca21","same":true},
+ "context-generate-topn-ties": {"hash":"25e5521defc7675ec954668a8eba9ce4a9971260","columns":["Product[Color]","Customer[Customer]"],"rows":[["Red","Chloe"],["Black","Alice"],["Black","Bob"],["Blue","Alice"]]},
+ "context-isinscope-two-levels-under-calculate": {"hash":"6fec76820eacff01e3ac092afe3193c4fa80c1ce","columns":["Customer[City]","Customer[Customer]","[cityAfterCustomer]","[customerAfterCity]","[treatasOne]","[sumIfInScope]"],"rows":[["Paris","Alice",true,true,false,2],["London","Bob",true,true,false,2],["Paris","Chloe",true,true,false,2],["Berlin","Dan",true,true,false,2],["Rome","Erin",true,true,false,2]]},
+ "context-isinscope-under-calculate-filters": {"hash":"31ff474d682a35e32090e9acfa9a2c61b2ab1a07","columns":["Customer[Customer]","[plain]","[replaced]","[replacedOne]","[kept]","[all]","[allTable]","[otherColumn]"],"rows":[["Alice",true,false,false,true,false,false,true],["Bob",true,false,false,true,false,false,true],["Chloe",true,false,false,true,false,false,true],["Dan",true,false,false,true,false,false,true],["Erin",true,false,false,true,false,false,true]]},
+ "context-self-join-rows-transition-kept": {"hash":"841e9c5964d889fd01eecfbf93b817b2f8b75a20","same":true},
+ "context-self-join-rows-treatas-keys": {"hash":"624c7cb32f95f6050e3111103d23a25a6b7d27ab","same":true},
+ "context-summarize-cluster-allselected-parallelperiod": {"hash":"2bf5442f691bf0ef673c6fdee96f76099060b94e","same":true},
+ "context-time-intelligence-in-date-row": {"hash":"6f9bb229d47bb1034d3e54f7ab5b8bfdb9de5051","same":true},
+ "context-transition-every-column": {"hash":"f0828934778244f8acc4d1da1cf5d72c1f446bb5","columns":["[Customer]","[city]","[noKey]"],"rows":[["Alice",4260,2000],["Chloe",4260,2260],["Bob",1850,1850],["Dan",null,null],["Erin",20,20]]},
+ "context-transition-maxx-customers": {"hash":"8fdf0d75c055ca4eb4cd5956828bf3b325829f15","same":true}
+}

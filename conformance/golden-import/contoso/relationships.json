@@ -1,0 +1,15 @@
+{
+ "relationships-calculatetable-userelationship-as-filter": {"hash":"154533b709d5159120b4493945a9ba0b0d6c1508","same":true},
+ "relationships-crossfilter-both-count-customers": {"hash":"b24436040c09de3f375341faa2a5140299116171","same":true},
+ "relationships-crossfilter-both-customers-by-color": {"hash":"f2c8af95fab43525eede22255831d9db26c64f99","columns":["Product[Color]","[c]","[n]"],"rows":[["Black",2,5],["Blue",3,5],["Red",3,5]]},
+ "relationships-crossfilter-none-oneway-related": {"hash":"474825b324dff18c8314db8e9526c0360607ad35","same":true},
+ "relationships-crossfilter-number-0-1-2": {"hash":"bb841aa74a57149795942c887b1229dad44e8775","same":true},
+ "relationships-crossfilter-number-3": {"hash":"a578731f630f5d0feaf3a42b61935d9cc31c1142","same":true},
+ "relationships-crossfilter-number-4": {"hash":"5461ac8ca99806599c3f4e63175135c26752439d","same":true},
+ "relationships-many-to-many-target-by-customer": {"hash":"fca48139665eeb99cb778c666c9d5123613f56a6","columns":["Customer[Customer]","[t]"],"rows":[["Chloe",5000],["Alice",5000],["Bob",2000],["Erin",1000]]},
+ "relationships-many-to-many-target-not-from-product": {"hash":"eb1bc1aaafbff7f2a1494aa2f5f2d97e03c44864","same":true},
+ "relationships-many-to-many-target-paris": {"hash":"f930cc3fd71ab5c985e94ab92de57e95b0386463","same":true},
+ "relationships-return-rate-by-product": {"hash":"b41ce926cc9dd5b8f166962591c5c6f33b12d89b","columns":["Product[Name]","[rr]"],"rows":[["Mountain Bike",0.5],["Jersey",0.14285714285714285],["Cap",0.2222222222222222]]},
+ "relationships-two-facts-by-year": {"hash":"e3bbbdb7e923f65cddd3d6a1d3d88011779d0428","same":true},
+ "relationships-userelationship-ship-date": {"hash":"584548a244c5cf421bfa435710fabb574a0880e3","same":true}
+}

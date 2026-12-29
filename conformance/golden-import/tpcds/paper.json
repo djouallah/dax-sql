@@ -1,0 +1,20 @@
+{
+ "paper-q1-distinct-count-ar": {"hash":"f3da817311ad00c00e2d0a2eb448f18e5ca0e662","same":true},
+ "paper-q1-distinct-count-ca": {"hash":"c0ee6c09afa87a8ac71d12d41c1c99770f5f1c00","same":true},
+ "paper-q1-distinct-count-co": {"hash":"b51aac5eb66cd20b0a9f40b8034a1de90cead0d7","same":true},
+ "paper-q2-profit-share-ar": {"hash":"447f4ff7009738ebd6aa5139ef182af6fa844983","same":true},
+ "paper-q2-profit-share-ca": {"hash":"ad7e9b00172cbb23077b03efdbf5d74348828a58","same":true},
+ "paper-q2-profit-share-co": {"hash":"098776e5d48e89979b2442c10815aef059a780a8","same":true},
+ "paper-q3-revenue-rank-ar": {"hash":"51ce9cfb3f01004a0a692aee1b99d586f9150447","same":true},
+ "paper-q3-revenue-rank-ar-bounds": {"hash":"f7494e137dabc7b6982fa64ed35d29ab6406be43","same":true},
+ "paper-q3-revenue-rank-ca": {"hash":"2ec95a99b6c5455d25dbda92bbf0f2a397d1932a","same":true},
+ "paper-q3-revenue-rank-ca-bounds": {"hash":"4fce06e9c29e0016c0547d25f1014ba452f4c4b4","same":true},
+ "paper-q3-revenue-rank-co": {"hash":"684c4baf9bb210791849f5c0e3b80e8bb05bc5c1","same":true},
+ "paper-q3-revenue-rank-co-bounds": {"hash":"3a1ecebba0f7bbd8c426646e59c12fccf5135fa3","same":true},
+ "paper-q4-catalog-yoy-ar": {"hash":"7263be0e4d1f258b089befb5963e04e424747bab","same":true},
+ "paper-q4-catalog-yoy-ca": {"hash":"06e8e5d7d11be3a83f9a7580c0e838c10c7061ef","same":true},
+ "paper-q4-catalog-yoy-co": {"hash":"e764a99daf9ced29526d172a3990ac822f645e0b","same":true},
+ "paper-q5-store-yoy-ytd-ar": {"hash":"ca6c4623ef9fdd813ef7e8d2027bf10b33320245","same":true},
+ "paper-q5-store-yoy-ytd-ca": {"hash":"f64f0874f5d255af81df500f9fae0b1355936494","same":true},
+ "paper-q5-store-yoy-ytd-co": {"hash":"2cde0f171dc7f1bca7905cbe8ff9abac6499ce0a","same":true}
+}

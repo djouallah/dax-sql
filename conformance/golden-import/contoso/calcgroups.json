@@ -1,0 +1,14 @@
+{
+ "calcgroups-filter-by-ordinal": {"hash":"afa7898a5d22a4d976f121f10e1b04abd5f60aa4","same":true},
+ "calcgroups-grouped-by-item-sideways-recursion": {"hash":"bf8f27962c853dce6dfbb922f2fe8b5ef2ec3429","same":true},
+ "calcgroups-item-by-name-on-other-ordinal-row": {"hash":"579c4dfbfd5313d60890e942653675ea0d1e1361","same":true},
+ "calcgroups-item-naming-measure-applied-once": {"hash":"d4f21da854a3f27eeabb91a327630e33e1ffe952","same":true},
+ "calcgroups-name-filter-keeps-row-ordinal": {"hash":"4eef1837620c89d4bab9cb948b93307b08e72210","same":true},
+ "calcgroups-precedence-plus1-around-ytd": {"hash":"756e151980730c0298b340e607a24803dc2e7a34","same":true},
+ "calcgroups-precedence-scale-around-py": {"hash":"98ebab1143edb253ae27ff605565711c16460c91","same":true},
+ "calcgroups-selectedmeasurename": {"hash":"816d047b070c8a645baa0a1af547b15e74cfd2f0","same":true},
+ "calcgroups-several-items-selected": {"hash":"2d074ceb1b2a8f11216ec6794464f8c942ce6731","same":true},
+ "calcgroups-sumx-over-items": {"hash":"cafa886dc34b25cfdd719b8ff0eed9b0f81f62e9","same":true},
+ "calcgroups-sumx-table-constructor-names": {"hash":"750cd3d61af2fb12c8a1b756f31540e235eafe17","same":true},
+ "calcgroups-ytd-item-replaces-measures": {"hash":"5648179f9e0839bb911928dfa09d2ecf335f9882","same":true}
+}

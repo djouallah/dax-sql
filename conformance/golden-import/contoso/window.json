@@ -1,0 +1,21 @@
+{
+ "window-index-first": {"hash":"d49ad7ef62daaaea6c8f625ada10d994b2805312","same":true},
+ "window-index-last": {"hash":"e3919c2c3330b5788dffab3fbbab2cf0fd1934fb","columns":["Product[Name]","Product[Price]"],"rows":[["Cap",20]]},
+ "window-index-partitionby-category": {"hash":"41851fae84306ea1bd71357968fceb2341104841","columns":["Product[Name]","Product[CategoryKey]","Product[Price]"],"rows":[["Mountain Bike",1,800],["Cap",2,20],["Helmet",3,60]]},
+ "window-index-partitionby-every-partition": {"hash":"3c48061632a955d26bf6f31f021e6f2e2d1fbc10","columns":["Customer[Customer]","Product[Name]","[s]"],"rows":[["Alice","Road Bike",1000],["Bob","Road Bike",1000],["Chloe","Road Bike",2000],["Erin","Cap",20]]},
+ "window-moving-sum-of-three": {"hash":"8c9888dd5acaedf5e8fca1372633203d01c42d3d","columns":["Product[Price]","[n]"],"rows":[[20,70],[50,130],[60,910],[800,1860],[1000,1800]]},
+ "window-offset-no-current-row": {"hash":"37f4c105f7f85febdb98831e65a95a269721f405","same":true},
+ "window-offset-partitionby-related-column": {"hash":"69669f262ee29c7df906b8e6b2f30ffec6684941","same":true},
+ "window-offset-previous-month": {"hash":"b2ca130d2b2ee56dbc3e4c652c41388265d2d412","columns":["Date[Year]","Date[Month]","[s]","[prev]"],"rows":[[2023,1,1000,null],[2024,1,2000,50],[2023,2,900,1000],[2024,2,300,2000],[2024,3,800,300],[2023,6,60,null],[2024,6,1000,null],[2024,7,20,1000],[2023,12,50,null],[2023,3,null,900],[2024,4,null,800],[2023,7,null,60],[2024,8,null,20]]},
+ "window-rank-blanks-last": {"hash":"af502ba57352dc8d04ec77a1a16522e48196965e","columns":["Product[Name]","[r]"],"rows":[["Road Bike",4],["Mountain Bike",3],["Jersey",2],["Cap",1],["Helmet",5]]},
+ "window-rank-by-orderby-columns-only": {"hash":"79507b3055a545aee06fdc5bd07b3d185bc18724","columns":["Product[Color]","[r]"],"rows":[["Blue",2]]},
+ "window-rank-no-relation-blank-row": {"hash":"ed6e94cd16e1bddf542a01610ba14616f0790072","columns":["Customer[Customer]","[r]"],"rows":[["Alice",1],["Bob",2],["Chloe",3],["Dan",4],["Erin",5]]},
+ "window-rank-orderby-added-partitionby-model-column": {"hash":"f8e98a01ece15fca3da91df7a4ebbbb08ff925d8","columns":["Product[Name]","[Band]","[s]","[r]"],"rows":[["Road Bike","High",4000,1],["Mountain Bike","High",1600,1],["Jersey",null,350,1],["Cap",null,180,1],["Helmet",null,null,1]]},
+ "window-rank-rownumber": {"hash":"d2220e03a575ab3ab9f7dbd4d431186e31b5440f","columns":["Product[Name]","[rank]","[rn]"],"rows":[["Road Bike",1,5],["Mountain Bike",2,4],["Jersey",3,3],["Cap",4,1],["Helmet",5,2]]},
+ "window-rank-table-variable-added-column": {"hash":"4071442e35421affa94af02f327400dcdb715a9b","columns":["Product[Name]","[@s]","[r]"],"rows":[["Road Bike",4000,1],["Mountain Bike",1600,2],["Jersey",350,3],["Cap",180,4],["Helmet",null,5]]},
+ "window-rankx-asc-blank-first": {"hash":"ef6d94abc14397a7a871a56453e44bf54c077533","columns":["Product[Name]","[skip]","[dense]"],"rows":[["Road Bike",5,5],["Mountain Bike",4,4],["Jersey",3,3],["Cap",2,2],["Helmet",1,1]]},
+ "window-rankx-blank-and-zero-tie": {"hash":"4463a065e64c3be85fa86dbf0220a353e3c36d6c","columns":["Product[Name]","[skip]","[dense]"],"rows":[["Road Bike",5,4],["Mountain Bike",4,3],["Jersey",3,2],["Cap",1,1],["Helmet",1,1]]},
+ "window-rankx-blank-ranked-last": {"hash":"d758adad1e0643b2210be504b4c4456fe2b629b9","columns":["Product[Name]","[rank]"],"rows":[["Road Bike",1],["Mountain Bike",2],["Jersey",3],["Cap",4],["Helmet",5]]},
+ "window-running-total-by-name": {"hash":"47498b53b55373955d225af9d2bee4d7c79fb0f5","columns":["Product[Name]","[running]"],"rows":[["Road Bike",6130],["Mountain Bike",2130],["Jersey",530],["Cap",180],["Helmet",180]]},
+ "window-whole-partition-once": {"hash":"2ef6f4170f59560f04ef49e6b4e8b1bca62ea9dc","columns":["[n]"],"rows":[[5]]}
+}

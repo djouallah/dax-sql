@@ -1,0 +1,22 @@
+{
+ "adv-r2-abc-items-within-category-selection": {"hash":"408f8fbe93722002c284324340c156606bea1102","same":true},
+ "adv-r2-asof-customers-to-date": {"hash":"8f7376dcd0b1a99ac3f80697a7eb58e3f1c32824","same":true},
+ "adv-r2-basket-items-in-both-channels": {"hash":"c1799a7a76376d887195698009d0ef1acaa9feca","same":true},
+ "adv-r2-deep-iterators-state-category-quarter": {"hash":"a835ece7e577707b5f79eb9bb0d71bac7fd5665d","same":true},
+ "adv-r2-deep-measure-chain-store-category": {"hash":"5d8c94ddbf8fccb10a8da0425e63aaeadf796718","same":true},
+ "adv-r2-define-column-brand-family": {"hash":"d4a955047d800a533ac663b74ef0adf3df0a616f","same":true},
+ "adv-r2-define-column-fact-price-band": {"hash":"4fba4ac245bd70461248fb36a62d8945090fe3f3","same":true},
+ "adv-r2-define-measure-override-revenue-dependents": {"hash":"45620cb99ac586fa448b04dc978a60fb336d2353","same":true},
+ "adv-r2-new-customers-by-quarter": {"hash":"adc14b944f2817d80303cf564b7166f6477dc897","same":true},
+ "adv-r2-pareto-customers-80-window": {"hash":"1e82b095aeda1c0dc76fa88087e4cb13de0fa2a8","same":true},
+ "adv-r2-running-quarter-name-partition-year": {"hash":"4f125f869ce02013ece5632277015d430170142b","same":true},
+ "adv-r2-running-text-brand-names": {"hash":"2e9356cdf0c2931501cb31b4f14ed1ac35afaebe","same":true},
+ "adv-r2-segmentation-customers-revenue-bands": {"hash":"dcc40d88590452dbbe94283097aea8df76436689","same":true},
+ "adv-r2-semi-last-day-revenue-by-quarter": {"hash":"bf94676ad802d2886b4acce641f67ce528850f96","same":true},
+ "adv-r2-two-facts-yoy-category-rollup": {"hash":"3e9fb927dc17ef1d70927fa1e693413f866718a3","same":true},
+ "adv-r2-udf-pct-of-all-items-both-facts": {"hash":"d379f04c8037d3ed0f8ac3d7247741bc06980113","same":true},
+ "adv-r2-userelationship-promotion-item-count": {"hash":"7e845ed2210cc31e04439d4f94c9d010eee42e43","same":true},
+ "adv-r2-userelationship-ship-vs-bill-address": {"hash":"46e58d8914a2baf0d49cb94fc5f779878706d515","same":true},
+ "adv-r2-var-table-reused-ship-mode-filter": {"hash":"485730c1002cbdcaf03823d651cd4dc1bb252b35","same":true},
+ "adv-r2-var-table-top-stores-reused": {"hash":"66871e30db3a9d60a1dcb14b695b00b6f867d01e","same":true}
+}

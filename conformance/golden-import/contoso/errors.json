@@ -1,0 +1,15 @@
+{
+ "errors-boolean-filter-two-tables": {"hash":"b4fb8c5e3cb3411b539d8ef35cc2d352eb0d2c91","same":true},
+ "errors-column-not-in-model": {"hash":"067981d9eb5d7771463333ad6d513fda30fdbe8b","same":true},
+ "errors-column-without-row-context": {"hash":"42ee0a54dea2efbacf13a06a812622d03a9ec58c","same":true},
+ "errors-naturalinnerjoin-text-vs-number": {"hash":"2b4e225cdf773ee766cb7d57b0106f5ea77a16f5","same":true},
+ "errors-naturalleftouterjoin-variant-vs-text": {"hash":"b279005a9c83159793c7dc4c6ad30e6352336504","same":true},
+ "errors-nonvisual-in-calculate": {"hash":"263c55eb72b4ac47e6ea1622882c5a594ac72f8a","same":true},
+ "errors-partitionby-added-column": {"hash":"e0d07b97e505c80109c583f663f030c9cef3ff5c","same":true},
+ "errors-percentile-exc-k-below-range": {"hash":"063291ed532b745984927fdbe353ea0c477e8059","same":true},
+ "errors-percentile-inc-k-above-one": {"hash":"80b88157c381c079f752037f4b281770e911b092","same":true},
+ "errors-rls-crossfilter-secured-table-filters-itself": {"hash":"0c2797b3f11a6ec855002c399ae9d93ce8428fef","same":true},
+ "errors-selectcolumns-name-without-expression": {"hash":"e9d32364a9cae2c5fe10691a11b080a78751d9de","same":true},
+ "errors-syntax-unclosed-parenthesis": {"hash":"53be72cae29dba73fa81e98e8c10c236ee17ca3c","same":true},
+ "errors-unknown-measure": {"hash":"c9d0946b060276ca0aac8ae38d7f760ba75797a7","same":true}
+}

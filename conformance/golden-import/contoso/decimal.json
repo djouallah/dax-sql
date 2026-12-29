@@ -1,0 +1,9 @@
+{
+ "decimal-allocation-sums-rounded-shares": {"hash":"8f29f3664eb8a4facf91cd6db30acc7792cc751b","same":true},
+ "decimal-constant-if-branch-types": {"hash":"04430e35ab6b7090d2e4653d41949a1920f46124","same":true},
+ "decimal-divide-multiply-by-number": {"hash":"fb6b68358b7339b49b5f94b5b64360edecec8773","columns":["Product[Color]","[d]","[q]","[m]","[n]"],"rows":[["Red",621.4286,621.4286,1450,13050],["Black",228.5714,228.5714,533.3333,4800],["Blue",25.7143,25.7143,60,540]]},
+ "decimal-if-branches-decimal-divide": {"hash":"e56931e46b719a3eacd5943ecc7c2f5839b32bc8","columns":["Product[Color]","[a]"],"rows":[["Red",621.4286],["Black",228.5714],["Blue",25.7143]]},
+ "decimal-round-max-var-divided": {"hash":"bbf54aff8a9f8d1429b5b9e381a72e698889f8f9","same":true},
+ "decimal-tie-whole-vs-double-divisor": {"hash":"f136adc20d55eff14b1fc96527373ffe84acd32d","same":true},
+ "decimal-two-decimals-divided": {"hash":"90e3b4581e08ecb858b66cdb6a9dbfba7c10dfb4","same":true}
+}

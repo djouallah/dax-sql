@@ -1,0 +1,11 @@
+{
+ "format-custom-number-patterns": {"hash":"5c010cf43fdbaf338bd7c0404ff33339bd95ce00","same":true},
+ "format-dates-and-times": {"hash":"3db172e3296db505297c0573c1b1c5f699c98049","same":true},
+ "format-implicit-text-conversion": {"hash":"1768bc1d722f963f8caef7f206950f21f938a9c8","same":true},
+ "format-locale-fr-de": {"hash":"301ec45beb58ac1a1454c59a617517db1d9e9b4b","same":true},
+ "format-measure-never-blank": {"hash":"5675cdb6197ec99857058d8be177861db2cd5266","columns":["Customer[City]","[s]"],"rows":[["Paris","4,260"],["London","1,850"],["Berlin",""],["Rome","20"]]},
+ "format-named-number-formats": {"hash":"63735870e663a83ddf2048a2e561848087705b67","same":true},
+ "format-over-columns": {"hash":"4a551c231122b6c75d0ac5f6110659f95c0c9215","same":true},
+ "format-pattern-from-a-column": {"hash":"7c2349c9642434cde6bd54a5758e881a1b50765e","same":true},
+ "format-time-variant-combinevalues": {"hash":"6a30dfc1467fe5f0621bf47feab8466b68e95406","same":true}
+}

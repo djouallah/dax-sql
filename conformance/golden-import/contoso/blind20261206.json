@@ -1,0 +1,15 @@
+{
+ "blind20261206-0001": {"hash":"e9ef72b1f2382d753d06ab632120249b29d1b027","same":true},
+ "blind20261206-0003": {"hash":"ce79faf479acc973e1a439149188496c9019014f","columns":["Date[Year]","[m0]","[m1]"],"rows":[[2023,0.004,26]]},
+ "blind20261206-0009": {"hash":"90e69e9eb81449115ea6ef52f4cb74752f999b85","same":true},
+ "blind20261206-0014": {"hash":"9c38b5eadcd0982f9675d52fdc018a552a2bbbe9","columns":["[m0]","[m1]","[m2]"],"rows":[[12,4,null]]},
+ "blind20261206-0026": {"hash":"942329e11bc5a8cdf09fd2a0b04a278b5eb6f420","same":true},
+ "blind20261206-0027": {"hash":"772a53b1d55b56c486d2da7dcea7932f9e970dbb","columns":["Product[Color]","Product[Name]","[m0]","[m1]"],"rows":[["Red","Road Bike",4000,1333.33],["Red","Jersey",350,116.67],["Black","Mountain Bike",1600,800],["Blue","Cap",180,60]]},
+ "blind20261206-0028": {"hash":"c743eee4d9a22c12733a605f37edcf0ebc59ee0f","columns":["Date[Year]","[m0]"],"rows":[[2023,2],[2024,2]]},
+ "blind20261206-0029": {"hash":"c11685bc5a4246892db731302dcc062c71aea939","same":true},
+ "blind20261206-0030": {"hash":"f2cf5cc5525b97e6496ba2f3f8bd21890225f72f","same":true},
+ "blind20261206-0035": {"hash":"c9542cafae8fff79c3e6bcd7197c99cee03fe490","columns":["Customer[Customer]","[m0]","[m1]"],"rows":[["Alice",1,null],["Bob",1,null],["Chloe",1,null],["Dan",null,null],["Erin",1,null]]},
+ "blind20261206-0040": {"hash":"d259d7ecbc99a7150406c4b30e3233b98bc0ccf5","same":true},
+ "blind20261206-0041": {"hash":"a1f8e84d66f0ee3e863f2cb208f40531a229b722","columns":["Date[Month]","[m0]","[m1]"],"rows":[[1,4,6],[2,4,6],[3,4,6],[4,3,6],[5,3,6],[6,4,6],[7,4,6],[8,3,6],[9,3,6],[10,3,6],[11,3,6],[12,4,6]]},
+ "blind20261206-0050": {"hash":"a507b306c0d7e514151ff4dc165c92512fe1b820","same":true}
+}

@@ -1,0 +1,16 @@
+{
+ "blind20261207x47749403849-0012": {"hash":"ef78f7c40f9c35c1c73909d569efd46c740fc6f6","same":true},
+ "blind20261207x47749403849-0022": {"hash":"a652921da43df46c86823279f77922fbf195fa85","columns":["Category[Category]","[m0]","[m1]"],"rows":[["Bikes",-6128,0.0005357142857142857],["Clothing",-6129,0.005660377358490566],["Accessories",-6129,null]]},
+ "blind20261207x47749403849-0027": {"hash":"24aa3beff8e7d4ff8067a72153476408977383a8","same":true},
+ "blind20261207x47749403849-0029": {"hash":"1bd06f4ed0449cb6c11d2f9f306501a333a9fbab","same":true},
+ "blind20261207x47749403849-0036": {"hash":"8b5fb57d015a8b8a129d7edd906a91f448408ce9","same":true},
+ "blind20261207x47749403849-0037": {"hash":"a5e4af778e850bd25fb568f88b8834ef329ae598","same":true},
+ "blind20261207x47749403849-0039": {"hash":"d7d1199dc7a9c485d983615ed94e6463d66187d8","columns":["Date[Year]","[m0]","[m1]"],"rows":[[2023,26,1],[2024,26,1]]},
+ "blind20261207x47749403849-0049": {"hash":"eab2ab4913314947c44b5195ae9c55d914ebb598","columns":["Customer[City]","Product[Price]","[m0]","[m1]"],"rows":[["Paris",20,3,60],["Rome",20,1,20],["Paris",50,4,200],["Paris",1000,2,2000],["London",50,1,50],["London",800,1,800],["London",1000,1,1000],["Berlin",20,2,null],["Berlin",50,1,null],["Berlin",800,1,null]]},
+ "blind20261207x47749403849-0052": {"hash":"544f1765a00b63f85f76acafefb38a2623bc8594","same":true},
+ "blind20261207x47749403849-0056": {"hash":"174381638753dc0ab2c86469cae03f2a63f4d1c7","same":true},
+ "blind20261207x47749403849-0071": {"hash":"ee0487dcf8ee22dc9cf7879f52b2b6b1324ccac1","same":true},
+ "blind20261207x47749403849-0087": {"hash":"5555d6bdbc3f72404f66ee7b051bbe227e564ecb","columns":["Date[Month]","Product[Name]","[m0]","[m1]","[m2]"],"rows":[[11,"Road Bike",1,5,0],[11,"Cap",1,3,0],[11,"Jersey",1,5,0],[11,"Mountain Bike",1,5,0],[11,"Helmet",null,5,0]]},
+ "blind20261207x47749403849-0092": {"hash":"cfed737aab0f5e58ed6c14c17e220043e2dfc400","columns":["[m0]","[m1]","[m2]"],"rows":[[12,3000,2000]]},
+ "blind20261207x47749403849-0098": {"hash":"2dd4466ceab1b42d8cac90bec556be31bceee839","columns":["Product[Price]","Category[Category]","[m0]","[m1]"],"rows":[[20,"Bikes",2,null],[50,"Bikes",2,null],[60,"Bikes",2,null],[800,"Bikes",2,-799],[1000,"Bikes",2,-999],[20,"Clothing",2,-19],[50,"Clothing",2,-49],[60,"Clothing",2,null],[800,"Clothing",2,null],[1000,"Clothing",2,null],[20,"Accessories",2,null],[50,"Accessories",2,null],[60,"Accessories",2,-60],[800,"Accessories",2,null],[1000,"Accessories",2,null]]}
+}

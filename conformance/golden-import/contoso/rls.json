@@ -1,0 +1,9 @@
+{
+ "rls-define-column-ignores-security": {"hash":"2914cd092914dad0fedb9329834f31818c7ab87d","same":true},
+ "rls-paris-all-does-not-restore": {"hash":"8bd5fad94592040333264afac5f8fa3de0ff1963","same":true},
+ "rls-paris-countrows-customer": {"hash":"cbbd956d456e71b327a2175091cb28d4f260e48d","same":true},
+ "rls-paris-many-to-many-target": {"hash":"ea19fcf9d457d1554bea8454de4fe6718f494b20","same":true},
+ "rls-paris-sales-by-customer": {"hash":"5213ac625a1c683724b773417d32d216cfd93bbc","same":true},
+ "rls-redonly-crossfilter-both-customer": {"hash":"5310bcdb100d86193e2f41391a5b0041f7dd81d8","same":true},
+ "rls-two-roles-union": {"hash":"acbf30f2f12d7c487c7715392014a7ca548226b4","same":true}
+}

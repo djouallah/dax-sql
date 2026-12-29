@@ -1,0 +1,18 @@
+{
+ "ols-hidden-column-as-filter": {"hash":"0e596b484c9341093fbc8b68630d72e17a54f97a","same":true},
+ "ols-hidden-column-define-measure": {"hash":"89e684d1e2b23bff84ee95a39d19f3bcae5d3715","same":true},
+ "ols-hidden-column-in-row-context": {"hash":"ed7f8a6af460a10783611c90a8326ca473c4d681","same":true},
+ "ols-hidden-column-named": {"hash":"66d1f78aaaca2b2958243a4f30bcc8639c1f0846","same":true},
+ "ols-hidden-table-named": {"hash":"0e6cddebb1e1b0d2c93a8c272cf396cbf903a270","same":true},
+ "ols-hidden-table-others-unaffected": {"hash":"d0083be8cd6923900739a221ae6cad3295d34f93","same":true},
+ "ols-iterate-table-with-hidden-column": {"hash":"15a38f335b2612978d708ac61f397a5f2f754293","same":true},
+ "ols-model-measure-of-hidden-table": {"hash":"6317e6779c27d87c56d5662b6c29d3a63b825537","same":true},
+ "ols-model-measure-over-hidden-column": {"hash":"823f5853d0beda0d2596c7a4bc2dc011551aae94","same":true},
+ "ols-roles-mixing-row-and-object-security": {"hash":"b7d34e1d1e21c0c16bc61c6b6d7a09a020aebffc","same":true},
+ "ols-row-and-object-security-one-role": {"hash":"2c897e6f3743e18c50979cbad2c1c14ab8c81da6","same":true},
+ "ols-row-and-object-security-one-role-hidden": {"hash":"add6bc6bbfed3aa7b8dfb43e52a2021c96ab2d19","same":true},
+ "ols-two-roles-each-hiding-something": {"hash":"ab9c7b826cb310a910a65d9f440b99bdd54f8a0e","same":true},
+ "ols-two-roles-visible-only": {"hash":"0b34da6b90488ce9edbe930001333343cc0d7e50","same":true},
+ "ols-visible-columns-of-a-secured-table": {"hash":"e9287c89d2e7e1bc92fe63edfc99dce9d2de9c4d","same":true},
+ "ols-whole-table-with-hidden-column": {"hash":"dfcabcb12d3958a5df9f5f87794474ec0faba4bb","same":true}
+}

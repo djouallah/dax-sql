@@ -1,0 +1,17 @@
+{
+ "blind20261207-0004": {"hash":"796b9b534fa6b37c3ef79ec16594e7ce5196ad4b","columns":["promotion[p_promo_name]","[m0]"],"rows":[["able",535.29],["eing",null],["n st",null],["ought",null],["ese",null],["cally",null],["barought",null],["pri",null],["anti",null],["bar",null]]},
+ "blind20261207-0007": {"hash":"ded8550dfbd1ed3677850e82d8d6e93efff7b61f","columns":["customer_demographics[cd_marital_status]","[m0]"],"rows":[["M",692],["S",663]]},
+ "blind20261207-0008": {"hash":"b3682a05887cebc52cf3c91c4819dd9b2838ed43","same":true},
+ "blind20261207-0010": {"hash":"148e4f6f5c4eff08aaf963f91078e569371e58df","columns":["item[i_class]","[m0]","[m1]","[m2]"],"rows":[["accessories",204640.46,null,18],["classical",156358.98,null,18],["pants",306402.62,null,18],["dresses",248155.94,null,18],["rock",98336.78,null,18],["fiction",104963.86,null,18]]},
+ "blind20261207-0011": {"hash":"a600a0771102bfd0261be58280f18cd2206be8a6","columns":["item[i_color]","[m0]","[m1]"],"rows":[["plum",3,0.3926553672316384],["snow",3,0.5934579439252337],["blue",3,0.09607843137254903],["olive",3,0.057494866529774126],["navy",3,1.3563218390804597],["almond",3,0.05291005291005291],["coral",3,0.2536231884057971],["khaki",3,0.4852941176470588]]},
+ "blind20261207-0033": {"hash":"0b30cec8df420918bef08fd0753994a65e4eb185","columns":["promotion[p_promo_name]","[m0]","[m1]","[m2]"],"rows":[["ought",7541.24,1616.63,27],["able",7746.74,1573.74,29],["pri",9783.17,1353.98,30],["ese",11971.13,2265.08,32],["anti",16484.9,1881.57,33],["cally",11360.65,2157.29,26],["eing",6511.78,1384.51,25],["n st",9644.58,1740.27,30],["bar",8155.09,1617.89,35],["barought",8970.87,2201.57,32]]},
+ "blind20261207-0044": {"hash":"8fa4589df4f40db0af190e1fa6b0454d5f924393","same":true},
+ "blind20261207-0048": {"hash":"9988d60d9cb0a691af5c0f6c702f5cd8e28da1e3","same":true},
+ "blind20261207-0063": {"hash":"8317c3149709a1db3842c1fc79f3a78bba61a942","same":true},
+ "blind20261207-0066": {"hash":"7437673941774d01245d7cb133b275df712d49c5","columns":["date_dim[d_qoy]","store[s_store_name]","[m0]","[m1]","[m2]"],"rows":[[1,"ought",298666.09,1,1222.66],[1,"able",298676.51,1,-793.48],[1,"pri",298524.25,1,-706.8],[1,"ese",298684.77,1,1195.22],[1,"anti",298694.03,1,708.66],[1,"cally",298713.88,1,1272.04],[2,"ought",289719.55,1,566.36],[2,"able",289729.97,1,627.4],[2,"pri",289577.71,1,627.18],[2,"ese",289738.23,1,2232.72],[2,"anti",289747.49,1,961.28],[2,"cally",289767.34,1,142.8],[3,"ought",250558.35,1,1932.44],[3,"able",250568.77,1,2764.58],[3,"pri",250416.51,1,-1099.76],[3,"ese",250577.03,1,571.98],[3,"anti",250586.29,1,155.22],[3,"cally",250606.14,1,193.48],[4,"ought",323096.21,1,-1289.82],[4,"able",323106.63,1,3371.46],[4,"pri",322954.37,1,-284.48],[4,"ese",323114.89,1,-573.68],[4,"anti",323124.15,1,1539.52],[4,"cally",323144,1,3311.62]]},
+ "blind20261207-0069": {"hash":"91427f7becbbf80ebadc3d6e692bd527ecd7868a","same":true},
+ "blind20261207-0079": {"hash":"35ef6a1ac95aeec37c759084d9d9d4d5c9436a69","same":true},
+ "blind20261207-0092": {"hash":"6d7892183b638afdaaff1b9c6e97a35f2d44d26b","same":true},
+ "blind20261207-0099": {"hash":"f995e50c26a5f1dc73a197522a865e577a230664","same":true},
+ "blind20261207-0100": {"hash":"3c09a83b6dd8a73377bde4c0408db6fe7667d7a3","columns":["date_dim[d_qoy]","[m0]","[m1]"],"rows":[[4,null,null],[1,null,null],[3,null,null],[2,null,null]]}
+}

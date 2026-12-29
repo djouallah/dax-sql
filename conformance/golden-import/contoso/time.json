@@ -1,0 +1,23 @@
+{
+ "time-closing-opening-balance-month": {"hash":"2fcfffb6727d763405dfe899287fc5dfcf7ab59a","same":true},
+ "time-closingbalancemonth-fact-date-keeps-filters": {"hash":"f1bdc609b9652d9e57bcbce50577d0a0836da20d","same":true},
+ "time-closingbalancemonth-filter-on-date-table": {"hash":"9fd2a9141fc14f538018d34d9a5d6080cee21db1","same":true},
+ "time-dateadd-partial-month": {"hash":"fdd84feaf5959e454302f3fbc8945fc285e51371","same":true},
+ "time-dateadd-whole-month-to-month-end": {"hash":"dc2271e7aab92b8f1a18a8daf146d48e9bd828ba","same":true},
+ "time-datesbetween": {"hash":"a63b84ffa55654ffd673cef9c756ccc3a4663408","same":true},
+ "time-datesinperiod-from-month-end": {"hash":"efa35aa221c39289124b47a483d8b237c0dc9718","same":true},
+ "time-datesinperiod-three-months-back": {"hash":"48bc39445dcdd479d96f0def35699067bd67d3b2","same":true},
+ "time-firstnonblank-from-date": {"hash":"4d633a7d3d7c8284fb9491115ce7f57e6c634cf6","same":true},
+ "time-firstnonblank-nothing-found": {"hash":"000e859201436d59d9e52c1d54a97d4e99e7d10e","same":true},
+ "time-fiscal-closingbalanceyear-march": {"hash":"e2a7743ac8ed67bf5ca2d62f5e8712794a1a0505","same":true},
+ "time-fiscal-closingbalanceyear-past-table": {"hash":"36182c5e19fbd7d8d5b4cab56ed35bb361028366","same":true},
+ "time-fiscal-endofyear-past-table": {"hash":"c04897921391a1a68eaca6462b0051ecf99e7aa2","same":true},
+ "time-fiscal-previousyear-startofyear-endofyear": {"hash":"00ecd83ab287a716cc59a43f0be882024a940348","same":true},
+ "time-lastnonblank-date-replaces-month": {"hash":"96aae1de6b66b120917a9db2844e2d76b5ca7262","same":true},
+ "time-parallelperiod-startof-endof": {"hash":"bd3ca8e1f7b1350d30376e1fc75fc146fd9bed89","same":true},
+ "time-previous-next-across-year-end": {"hash":"583f420a43f9de9d01e92c8af6c840ffb668c42a","same":true},
+ "time-previousmonth": {"hash":"69c1a9fd9e03a216c481de24393457e31669882a","same":true},
+ "time-previousyear-nextyear-end-of-december": {"hash":"c4b1e494eac32d26f50fc04d914a2e83446bbe22","same":true},
+ "time-sameperiodlastyear-by-year": {"hash":"09d2e58febe19bb88441c0c4e7fce1b72974361a","same":true},
+ "time-totalytd-by-month": {"hash":"f0580d485a46627a33f9372d3b5a909be2c69d1e","columns":["Date[Month]","[s]","[ytd]"],"rows":[[1,2000,2000],[2,300,2300],[3,800,3100],[6,1000,4100],[7,20,4120],[4,null,3100],[5,null,3100],[8,null,4120],[9,null,4120],[10,null,4120],[11,null,4120],[12,null,4120]]}
+}

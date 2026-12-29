@@ -1,0 +1,14 @@
+{
+ "blind20261207-0007": {"hash":"f7ead0fd4e80dd9de6ddf152d2567bde17dbe8ea","same":true},
+ "blind20261207-0009": {"hash":"499522e805fa15815217242996781e0b06fdba85","same":true},
+ "blind20261207-0012": {"hash":"dbb62f5b7a57b8caa9bdb04d65c4bc8c4708ca27","columns":["Date[Year]","[m0]"],"rows":[[2023,557.2727],[2024,557.2727]]},
+ "blind20261207-0020": {"hash":"b50caaf8af849f215948a874a028a99c50b78f8d","same":true},
+ "blind20261207-0022": {"hash":"59e330a52d7a75e4b46cb43a25d8f90d92b7e598","columns":["Date[Quarter]","Product[Price]","[m0]"],"rows":[[1,20,null],[2,20,null],[3,20,null],[4,20,null],[1,50,null],[2,50,null],[3,50,null],[4,50,null],[1,60,null],[2,60,null],[3,60,null],[4,60,null],[1,800,null],[2,800,null],[3,800,null],[4,800,null],[1,1000,null],[2,1000,null],[3,1000,null],[4,1000,null]]},
+ "blind20261207-0042": {"hash":"d5fc2863fe9769b622d2d88df35a5ed5f439d65c","same":true},
+ "blind20261207-0048": {"hash":"f381ba54f4721aef79fc08942ea24c33aca9a696","columns":["Category[Category]","Date[Quarter]","Date[Year]","[m0]","[m1]","[m2]"],"rows":[["Bikes",1,2023,2,1000,2],["Clothing",1,2023,0,100,2],["Accessories",1,2023,0,null,2],["Bikes",1,2024,2,2000,2],["Clothing",1,2024,1,200,2],["Accessories",1,2024,0,null,2],["Bikes",2,2023,2,null,2],["Clothing",2,2023,0,60,2],["Accessories",2,2023,0,null,2],["Bikes",2,2024,3,1000,2],["Clothing",2,2024,1,null,2],["Accessories",2,2024,0,null,2],["Bikes",3,2023,2,null,2],["Clothing",3,2023,0,null,2],["Accessories",3,2023,0,null,2],["Bikes",3,2024,3,null,2],["Clothing",3,2024,1,20,2],["Accessories",3,2024,0,null,2],["Bikes",4,2023,2,null,2],["Clothing",4,2023,0,50,2],["Accessories",4,2023,0,null,2],["Bikes",4,2024,3,null,2],["Clothing",4,2024,1,null,2],["Accessories",4,2024,0,null,2]]},
+ "blind20261207-0054": {"hash":"a26e503f80aa1807c5633147eec78468c7b89fbb","columns":["Product[Name]","[m0]"],"rows":[["Cap",0.0125],["Mountain Bike",0.000625],["Jersey",0.01]]},
+ "blind20261207-0058": {"hash":"73f1422f3398c6ed052de061ed6253c00d8b8a29","same":true},
+ "blind20261207-0063": {"hash":"a25d16eb72d0f73574085cc0c6d8c461e9356229","columns":["Customer[Customer]","[m0]","[m1]"],"rows":[["Alice",1532.5,3],["Bob",1532.5,3],["Chloe",1532.5,3],["Dan",1532.5,3],["Erin",1532.5,3]]},
+ "blind20261207-0077": {"hash":"268f6a6dc5c19f8c50f273f81da68db2aab46fdc","same":true},
+ "blind20261207-0100": {"hash":"2cb25db9dc14d2b1f66ed1559a3a3dcf5b078644","same":true}
+}

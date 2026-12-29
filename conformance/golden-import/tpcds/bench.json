@@ -1,0 +1,18 @@
+{
+ "bench-catalog-by-page-type": {"hash":"4cdec2099c136c1a3fb59bca0f74a4441c317e98","columns":["catalog_page[cp_type]","[Revenue]","[Profit]"],"rows":[["quarterly",252391.72,11000.25],["monthly",142241.6,-3557.47],["bi-annual",160395.5,-4381.59]]},
+ "bench-catalog-by-ship-mode-x-year": {"hash":"074c092ed83c2df291337e99c0389b74908cc595","columns":["ship_mode[sm_type]","date_dim[d_year]","[Revenue]","[Qty]"],"rows":[["EXPRESS",2024,24136.17,318],["EXPRESS",2025,59328.86,896],["EXPRESS",2026,87454.35,1101],["REGULAR",2024,13369.59,189],["REGULAR",2025,40512.34,566],["REGULAR",2026,23292.34,339],["NEXT DAY",2024,29179.03,431],["NEXT DAY",2025,40368.17,496],["NEXT DAY",2026,20386.59,197],["OVERNIGHT",2024,27091.43,358],["OVERNIGHT",2025,52136.82,739],["OVERNIGHT",2026,49261.82,490],["TWO DAY",2024,27046.54,367],["TWO DAY",2025,31750.63,438],["TWO DAY",2026,29714.14,371]]},
+ "bench-narrow-one-measure": {"hash":"7f401910d862ecd8f2a0c0c83af19c13c6beedf7","columns":["date_dim[d_year]","[a]"],"rows":[[2024,26326.63],[2025,71843.52],[2026,69397.34]]},
+ "bench-probe-customer": {"hash":"a4199a228ccd36485691876659d0cccad61e3a87","same":true},
+ "bench-probe-ext-sales-price": {"hash":"9a7af9cfa39b818151b727a9c9a7b8aed7c5b1b6","same":true},
+ "bench-probe-item": {"hash":"3eb22cd80514549d161a43dfdcbb54019fa1aceb","same":true},
+ "bench-probe-quantity": {"hash":"e774da714b8566ad0a49f6e6db13e1aa31b6fa2e","same":true},
+ "bench-probe-rowcount": {"hash":"00bb9cf79da96e15b23296d3a373e78f7b283acb","same":true},
+ "bench-probe-sold-date": {"hash":"9a9403104cdec27a7bd822f10f2c1e21416f6c0b","same":true},
+ "bench-probe-store": {"hash":"1d8f8624cfa06711d1b4a88977c652783a1a6a46","same":true},
+ "bench-raw-archive-log": {"hash":"200c3592ef1795bc670e0d0b997e328bef27f022","same":true},
+ "bench-sel-1mo": {"hash":"caf90536d95677a11dfe5f5b8f1362d5d910f2ed","same":true},
+ "bench-sel-1store": {"hash":"a256ad51cf584aea78c6cce754cea79055cc496f","same":true},
+ "bench-sel-1store-1mo": {"hash":"c77e16033cd51736cc41798277432dd4c92c6e8b","same":true},
+ "bench-sel-1yr": {"hash":"99f9bcf3524e3a2bf343c4fffaec5dbf7e5bfd50","same":true},
+ "bench-wide-all-measures": {"hash":"e57f871ffcb83126d2d364d272a15d90469989b9","columns":["date_dim[d_year]","[a]","[b]","[c]","[d]","[e]"],"rows":[[2024,26326.63,-483.2,32,120822.76,1663],[2025,71843.52,3143.69,40,224096.82,3135],[2026,69397.34,4647.81,38,210109.24,2498]]}
+}

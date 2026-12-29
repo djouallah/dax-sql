@@ -1,0 +1,16 @@
+{
+ "blind20261207x47740273037-0001": {"hash":"3db4e56b8042323278352e6b04a94b6ddb2918bf","columns":["Date[Quarter]","Category[Category]","[m0]","[m1]"],"rows":[[1,"Bikes",900,2],[2,"Bikes",900,2],[3,"Clothing",35,2],[1,"Clothing",35,2],[2,"Clothing",35,2],[4,"Clothing",35,2],[3,"Bikes",8,2],[4,"Bikes",8,2],[1,"Accessories",8,1],[2,"Accessories",8,1],[3,"Accessories",8,1],[4,"Accessories",8,1]]},
+ "blind20261207x47740273037-0003": {"hash":"547da5c54c8a1fb9b1de4950a1c06abde008d3ee","columns":["Date[Year]","[m0]"],"rows":[[2023,25],[2024,30]]},
+ "blind20261207x47740273037-0006": {"hash":"21b84318c209f08b23e6971cbdfa3f10bd4f5537","same":true},
+ "blind20261207x47740273037-0016": {"hash":"7c8a3d89020a3fb73375a43218ff75ec08bf9011","same":true},
+ "blind20261207x47740273037-0019": {"hash":"b0d7b3238fdc8ad7f30df45b63ff0bbbef0550c8","columns":["Customer[City]","[m0]","[m1]"],"rows":[["Paris",2260,6],["London",1850,6],["Berlin",null,6],["Rome",20,6]]},
+ "blind20261207x47740273037-0033": {"hash":"6ad840f23b4c850a58e030318c73b2ab9398b5c4","columns":["[m0]","[m1]","[m2]"],"rows":[[1.3333333333333333,8000,3]]},
+ "blind20261207x47740273037-0054": {"hash":"b38ef028ecf50ac7432779b16f9bab54b611b580","same":true},
+ "blind20261207x47740273037-0063": {"hash":"bbf66a3371f08dce942454b979986f6fd7701ace","columns":["Product[Price]","Date[Month]","[m0]"],"rows":[[50,2,1],[20,2,1],[800,3,1]]},
+ "blind20261207x47740273037-0084": {"hash":"001b33df48a5d0a495baf0e1e26e64d426ac4218","same":true},
+ "blind20261207x47740273037-0089": {"hash":"d109aa179806e84890b5f6d7f32d26e28f9c31a6","columns":["Product[Price]","Category[Category]","[m0]","[m1]","[m2]"],"rows":[[20,"Bikes",null,0,null],[50,"Bikes",null,0,null],[60,"Bikes",null,0,null],[800,"Bikes",null,0,null],[1000,"Bikes",null,1,1],[20,"Clothing",null,1,60],[50,"Clothing",null,0,null],[60,"Clothing",null,0,null],[800,"Clothing",null,0,null],[1000,"Clothing",null,0,null],[20,"Accessories",null,0,null],[50,"Accessories",null,0,null],[60,"Accessories",null,0,null],[800,"Accessories",null,0,null],[1000,"Accessories",null,0,null]]},
+ "blind20261207x47740273037-0094": {"hash":"ee71cc247d7d2a591b48822d9534e297637677f4","same":true},
+ "blind20261207x47740273037-0095": {"hash":"e27b9585883e6756122e6f2cadea7b60ee0361bd","same":true},
+ "blind20261207x47740273037-0098": {"hash":"6369f484bb116aef17430a8b756722074d1d87d5","columns":["Product[Price]","Date[Quarter]","[m0]","[m1]"],"rows":[[20,1,1,1],[50,1,1,2],[60,1,1,null],[800,1,1,2],[1000,1,1,2],[20,2,1,1],[50,2,1,null],[60,2,1,null],[800,2,1,null],[1000,2,1,1],[20,3,1,1],[50,3,1,null],[60,3,1,null],[800,3,1,null],[1000,3,1,null],[20,4,1,null],[50,4,1,1],[60,4,1,null],[800,4,1,null],[1000,4,1,null]]},
+ "blind20261207x47740273037-0100": {"hash":"46ffa888c9882b8d7410c863111f32b28d303b60","same":true}
+}

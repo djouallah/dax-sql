@@ -90,6 +90,15 @@ test('a whole number past 2^53 is exact: strict filter and QUOTIENT; MOD of it r
   await assert.rejects(run('EVALUATE ROW("m",MOD(MAX(N[k]),2))'), /MOD/);
 });
 
+test('a cast after a left join keeps the unmatched row on every plan route', async () => {
+  await con.run('CREATE TABLE U(k BIGINT, b BIGINT); INSERT INTO U VALUES (1,1),(1,2),(2,0),(NULL,3)');
+  const u = createCompiler({ tables: [{ name: 'U', columns: [{ name: 'k', type: 'int' }, { name: 'b', type: 'int' }] }] });
+  const q = `EVALUATE FILTER(GENERATEALL(SELECTCOLUMNS({1,2,99},"x",[Value]),
+    VAR v=[x] RETURN SELECTCOLUMNS(FILTER(U,U[k]==v),"y",U[b])), CONVERT(COALESCE([y],0),STRING)="0") ORDER BY [x]`;
+  for (const sql of [u.compile(q).sql, u.planSql(q, { optimize: true }).sql, u.planSql(q, { unnest: true }).sql])
+    assert.deepEqual((await con.runAndReadAll(sql)).getRows(), [[2n, 0n], [99n, null]]);
+});
+
 test('CONVERT reads whole-number text without passing through a double', async () => {
   assert.deepEqual(await run(`EVALUATE ROW("v",CONVERT("9007199254740993",INTEGER),
     "eq",CONVERT("9007199254740993",INTEGER)==9007199254740993,
@@ -104,17 +113,9 @@ test('CONVERT reads whole-number text without passing through a double', async (
   assert.deepEqual(await run(`EVALUATE SELECTCOLUMNS({"9007199254740993.4","9007199254740993.5",
     "9.007199254740993e15","90071992547409930e-1","-9007199254740992.5"},"n",CONVERT([Value],INTEGER)) ORDER BY [n]`),
     [[-9007199254740992n], [9007199254740993n], [9007199254740993n], [9007199254740993n], [9007199254740994n]]);
+  assert.deepEqual(await run(row('CONVERT(MAXX({"1","9007199254740993"},[Value]),INTEGER)')), [[9007199254740993n]]);
   for (const s of ['9223372036854775808', '-9223372036854775809'])
     await assert.rejects(run(row(`CONVERT("${s}",INTEGER)`)));
-});
-
-test('a cast after a left join keeps the unmatched row on every plan route', async () => {
-  await con.run('CREATE TABLE U(k BIGINT, b BIGINT); INSERT INTO U VALUES (1,1),(1,2),(2,0),(NULL,3)');
-  const u = createCompiler({ tables: [{ name: 'U', columns: [{ name: 'k', type: 'int' }, { name: 'b', type: 'int' }] }] });
-  const q = `EVALUATE FILTER(GENERATEALL(SELECTCOLUMNS({1,2,99},"x",[Value]),
-    VAR v=[x] RETURN SELECTCOLUMNS(FILTER(U,U[k]==v),"y",U[b])), CONVERT(COALESCE([y],0),STRING)="0") ORDER BY [x]`;
-  for (const sql of [u.compile(q).sql, u.planSql(q, { optimize: true }).sql, u.planSql(q, { unnest: true }).sql])
-    assert.deepEqual((await con.runAndReadAll(sql)).getRows(), [[2n, 0n], [99n, null]]);
 });
 
 test('text equal to a constant: whatever the case of an ASCII letter, no other letter taken for one', async () => {

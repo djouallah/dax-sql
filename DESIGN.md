@@ -1096,6 +1096,9 @@ and gives each aggregate the filters that reach its table.
     the values, first in the order: a rank on a blank is blank, and between a blank and a
     value the blank is 0. `PERCENTILE.INC/EXC` and `MEDIAN` of a column leave its blanks out.
     A `k` out of range (for EXC, outside 1/(n + 1)..n/(n + 1)) is an error.
+- **Constant datetimes** are rounded to 300 ticks per second before comparing them or
+  subtracting them. A difference uses those ticks, not the microseconds of the SQL timestamp.
+  Power BI does not round each row's fractional day addition this way.
 - **Fixed decimal numbers** (currency) keep their type as DAX types them: `+` and `-` with a
   whole number or another fixed decimal; `*` by a whole or decimal number; `/` and `DIVIDE`
   by one. A product or quotient is rounded to four places, half away from zero, so an amount

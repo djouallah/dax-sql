@@ -321,6 +321,18 @@ function wrapped(o, args) {
   return lit(n >= BigInt(Number.MIN_SAFE_INTEGER) && n <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(n) : n, 'int');
 }
 
+// Read only lowered constants: integer subexpressions have already wrapped in
+// int64. Leave casts, blanks and errors we cannot fold to the engine.
+function dayOffset(v) {
+  if (intLit(v)) return Number(v.v);
+  if (v.k === 'lit' && v.t === 'double' && typeof v.v === 'number') return v.v;
+  if (v.k !== 'pop') return NaN;
+  if (v.op === 'cast' && v.to === 'int' && intLit(v.a[0])) return Number(v.a[0].v);
+  if (v.t !== 'double') return NaN;
+  if (v.op === 'div') return dayOffset(v.a[0]) / dayOffset(v.a[1]);
+  return FOLD[v.op] ? FOLD[v.op](...v.a.map(dayOffset)) : NaN;
+}
+
 function op(x, pred) {
   const keep = () => ({ ...x, a: x.a.map(a => L(a)) });
   const [l, right] = x.a.map(a => L(a, pred && (x.op === 'and' || x.op === 'or')));
@@ -330,6 +342,19 @@ function op(x, pred) {
   switch (x.op) {
     case 'add': case 'sub': {
       const name = x.op;
+      // Power BI rounds a folded datetime, not each row's floating-point arithmetic.
+      if ((isDate(l.t) && isNum(r.t)) || (name === 'add' && isNum(l.t) && isDate(r.t))) {
+        const day = litTicks(isDate(l.t) ? l : r);
+        if (Number.isFinite(day)) {
+          const delta = dayOffset(isDate(l.t) ? r : l);
+          const value = day / TICKS + (name === 'sub' ? -delta : delta);
+          if (value >= 0 && value < 2958466) return fromSerial(lit(value, 'double'));
+        }
+      }
+      if (name === 'sub' && isDate(l.t) && isDate(r.t)) {
+        const ticks = litTicks(l) - litTicks(r);
+        if (Number.isFinite(ticks)) return lit(ticks / TICKS, 'double');
+      }
       // A date and a number, either blank where it is computed (a measure): the blank is 0 (day
       // zero for the date), the result blank only when both are (patterns
       // blind20261206x47654918857-0044: a first purchase less a blank sales measure is the date).
@@ -412,7 +437,7 @@ const KIND = { string: 'Text', int: 'Integer', double: 'Number', decimal: 'Curre
 const TEXT_EQUALITY = new Intl.Collator('en', { sensitivity: 'accent' });
 const EXPAND = s => s.normalize('NFC').replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/Æ/g, 'AE').replace(/œ/g, 'oe').replace(/Œ/g, 'OE');
 function compare(o, l, r, pred) {
-  if (!sqlText && (o === 'eq' || o === 'ne') && l.k === 'lit' && r.k === 'lit' && typeof l.v === 'string' && typeof r.v === 'string') {
+  if (!sqlText && (o === 'eq' || o === 'ne') && l.k === 'lit' && r.k === 'lit' && l.t === 'string' && r.t === 'string' && l.v != null && r.v != null) {
     const equal = TEXT_EQUALITY.compare(EXPAND(l.v), EXPAND(r.v)) === 0;
     return lit(o === 'eq' ? equal : !equal, 'bool');
   }
@@ -485,20 +510,29 @@ const Z0 = lit('1899-12-30 00:00:00', 'datetime');
 const MICRO = lit(86400000000, 'int');
 // (Of a constant date or date and time: its serial number, here.)
 const DAY0 = Date.UTC(1899, 11, 30);
-const litMs = v => (v.k === 'lit' && typeof v.v === 'string' && /^\d{4}-\d\d-\d\d( \d\d:\d\d:\d\d)?$/.test(v.v) ? Date.parse(`${v.v.length === 10 ? `${v.v}T00:00:00` : v.v.replace(' ', 'T')}Z`) : NaN);
-const serial = v => (Number.isFinite(litMs(v)) ? lit(((litMs(v) - DAY0) * 1000) / 86400000000, 'double') : pop('div', [call('date_diff_microsecond', [Z0, v], 'int'), MICRO], 'double'));
+const TICKS = 86400 * 300;
+function litTicks(v) {
+  if (v.k !== 'lit' || typeof v.v !== 'string' || !/^\d{4}-\d\d-\d\d( \d\d:\d\d:\d\d([.]\d+)?)?$/.test(v.v)) return NaN;
+  const ms = Date.parse(`${v.v.length === 10 ? `${v.v}T00:00:00` : v.v.replace(' ', 'T')}Z`);
+  return Math.round((ms - DAY0) * 0.3);
+}
+function serial(v) {
+  const ticks = litTicks(v);
+  return Number.isFinite(ticks) ? lit(ticks / TICKS, 'double') : pop('div', [call('date_diff_microsecond', [Z0, v], 'int'), MICRO], 'double');
+}
 // Arithmetic of serial numbers, of two constants here.
 const serialOp = (name, a, b) => (a.k === 'lit' && b.k === 'lit' && typeof a.v === 'number' && typeof b.v === 'number'
   ? lit(name === 'add' ? a.v + b.v : a.v - b.v, 'double') : pop(name, [a, b], 'double'));
 // A date's serial number, keeping a blank one blank.
-const serialOf = v => serial(v.t === 'date' && !Number.isFinite(litMs(v)) ? cast(v, 'datetime') : v);
+const serialOf = v => serial(v.t === 'date' && !Number.isFinite(litTicks(v)) ? cast(v, 'datetime') : v);
 // Before day zero, a serial number's whole part counts days back and its fraction the time
 // forward (OLE dates: -1.5 is 1899-12-29 12:00): 2 * trunc(n) - n days from day zero.
 const fromSerial = n => {
-  // (A constant of whole seconds, from day zero on: the date and time, here.)
-  if (n.k === 'lit' && typeof n.v === 'number' && n.v >= 0) {
-    const us = Math.round(n.v * 86400000000);
-    if (us % 1000000 === 0 && us < 2958466 * 86400000000) return lit(new Date(DAY0 + us / 1000).toISOString().slice(0, 19).replace('T', ' '), 'datetime');
+  if (n.k === 'lit' && typeof n.v === 'number' && n.v >= 0 && n.v < 2958466) {
+    const day = Math.floor(n.v), ticks = Math.round((n.v - day) * TICKS);
+    const at = new Date(DAY0 + day * 86400000 + Math.floor(ticks / 300) * 1000);
+    const us = Math.round((ticks % 300) * 1000000 / 300);
+    return lit(at.toISOString().slice(0, 19).replace('T', ' ') + (us ? `.${String(us).padStart(6, '0')}` : ''), 'datetime');
   }
   const days = n.k === 'lit' && typeof n.v === 'number' && n.v >= 0 ? n
     : caseOf([[cond('lt', [n, int(0)]), pop('sub', [pop('mul', [int(2), call('trunc', [n], 'double')], 'double'), n], 'double')]], n, 'double');
@@ -691,6 +725,9 @@ function weeknum(d, type) {
 
 function fn(x) {
   if (x.name === 'iferror' || x.name === 'iserror') return tryOf(x);
+  // A date difference used as a number is a signed duration, not a date before day zero.
+  if (x.name === 'date_serial' && x.a[0].k === 'fn' && x.a[0].name === 'serial_date' && x.a[0].a[0].op === 'sub')
+    return L(x.a[0].a[0]);
   const a = x.a.map(v => L(v));
   if (x.name.startsWith('dax_') && x.name !== 'dax_format_number' && x.name !== 'dax_format_date') {
     const v = call(x.name, a, x.t, x.nn), bad = DOMAIN[x.name]?.(a[0]);
@@ -962,7 +999,7 @@ function fn(x) {
       const over = [p, q, s].filter(a => !(a.k === 'lit' && typeof a.v === 'number' && a.v <= 32767)).map(a => cond('gt', [a, int(32767)]));
       return over.length ? domainError('TIME', over.reduce((x, y) => cond('or', [x, y])), v, 'datetime') : v;
     }
-    case 'date_serial': return serial(cast(p, 'datetime'));
+    case 'date_serial': return serialOf(p);
     case 'serial_date': return fromSerial(p);
     case 'roundup': { const k = call('power', [int(10), q], 'double'); return pop('div', [pop('mul', [call('sign', [p], 'int'), call('ceil', [g15(pop('mul', [call('abs', [p], 'double'), k], 'double'))], 'double')], 'double'), k], 'double'); }
     case 'rounddown': case 'trunc': { const k = call('power', [int(10), q], 'double'); return pop('div', [call('trunc', [g15(pop('mul', [p, k], 'double'))], 'double'), k], 'double'); }

@@ -1,0 +1,4 @@
+{
+ "tables-rollup-text-last": {"hash":"918cdae8fe247126d70c5163a6def873bc53c7ef","columns":["Product[Brand]","[Total]","[last]","[n]"],"rows":[[null,true,"Ünïcorn",4],[null,false,null,1],["Contoso",false,"Contoso",1],["Fabrikam",false,"Fabrikam",1],["Ünïcorn",false,"Ünïcorn",1]]},
+ "tables-text-length-stored": {"hash":"b12a5c67cfa1c5135094ced3d9dd49a43adf98cc","columns":["Product[Product]","[stored]","[added]"],"rows":[[null,null,1],["",0,1],[" Spaced Lamp",12,13],["Ångström Gauge",14,15],["Café Crème Mug",14,15],["Container Ship",14,15],["Crème Brûlée Torch",18,19],["Desk Fan",8,9],["Dust Mote",9,10],["Free Sample",11,12],["Gadget",6,7],["Naïve Notebook",14,15],["Never Sold",10,11],["Šunka Slicer",12,13],["Twin A",6,7],["Twin B",6,7],["Zero Price Promo",16,17]]}
+}

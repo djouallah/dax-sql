@@ -1,0 +1,11 @@
+{
+ "limits-bigint-keys": {"hash":"539d945d8f180f5e15beadc63f7ac8b74e4973ef","same":true},
+ "limits-calc-item-format-applied": {"hash":"857e5b42c19ac2033d47358b811e4cc525fc7efd","same":true},
+ "limits-calc-item-format-string": {"hash":"35d2ff17bdcc6638165a8f2b419ab82ddc41a7de","same":true},
+ "limits-detailrows": {"hash":"ffc993a94c2358ad1825866eb3db949b0df495a0","same":true},
+ "limits-detailrows-big": {"hash":"6be6d5bc0286336fe90b865906d0e05c4aa83c78","same":true},
+ "limits-detailrows-filtered": {"hash":"fc46abe535184b2bcaefc083ad3a14c5d86f0312","same":true},
+ "limits-multi-evaluate-limits": {"hash":"1df4e6423cc57f01cdaffff5afb397bf82862bad","same":true},
+ "limits-path-deep": {"hash":"07a92b3aa048fcc91505dff8fd8f93dcba897122","same":true},
+ "limits-quotient-of-stored-bigint": {"hash":"e764f5e7449e14636b75f1fae66656218f735910","error":"Query (2, 50) An argument of function 'MOD' has the wrong data type or the result is too large or too small."}
+}

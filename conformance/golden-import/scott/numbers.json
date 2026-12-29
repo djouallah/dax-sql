@@ -1,0 +1,16 @@
+{
+ "numbers-currency-divided": {"hash":"bea19c11047146a3355d0d8dc99b758d8a2e0f59","columns":["[half]","[negative]","[decimal]","[one]"],"rows":[[5488,-5488,5504,0.0976]]},
+ "numbers-currency-divided-small": {"hash":"b99341819667ef4daf20448620664f5264d7e3c7","columns":["[a]","[b]","[c]","[d]","[e]","[f]","[g]","[h]"],"rows":[[0.5001,-0.5001,0.3333333333333333,0.3333,null,1.2346,null,0.9999]]},
+ "numbers-currency-over-currency-zero": {"hash":"acf78a50ac7f5892fb8bda246315730e9cb0a308","columns":["[a]"],"rows":[["Infinity"]]},
+ "numbers-currency-over-zero": {"hash":"67a913268906514b506bd18c537f91ef0aac95f9","columns":["[a]","[b]","[c]"],"rows":[[4,5,null]]},
+ "numbers-currency-over-zero-raises": {"hash":"a45b6c6148e22e6cb1c80b02b8c4a6bc85ba157f","error":"Query (2, 19) A division by zero has been encountered."},
+ "numbers-currency-sum-wraps": {"hash":"b1579e34d97a1c19c7199f95ea51ac0196bd85d8","columns":["[sum]","[two]","[least]"],"rows":[[-644674407370955.1,800000000000000,644674407370955.1]]},
+ "numbers-currency-wraps": {"hash":"7624361e4184af507b1e70745615d7148ffad421","columns":["[negative]","[sum]","[less]","[times]","[whole]"],"rows":[[true,-922337203685477.1,922337203685477.1,-44674407370955.164,-922337203685477.1]]},
+ "numbers-datetime-300th-of-a-second": {"hash":"3269d98c34da4ad291611aa76a50842d1d92e2fa","columns":["[same]","[seconds]","[less]","[tiny]"],"rows":[[true,0.08666666666666666,-0.08666666666243827,0]]},
+ "numbers-datetime-elapsed": {"hash":"0254f985715043dd439d82b15fb9463e435db334","columns":["[a]","[b]","[c]","[d]","[e]"],"rows":[[1,-1,6,true,45293]]},
+ "numbers-quotient-past-2-53": {"hash":"3986741d02e31f989613c3a279811edd74945304","columns":["[a]","[b]","[c]","[d]","[e]"],"rows":[[9007199254740992,-9007199254740992,9007199254740996,1,1]]},
+ "numbers-quotient-signs-and-blanks": {"hash":"f78ba831e1eceaffebb176acf7865d5a8b89d726","columns":["[a]","[b]","[c]","[d]","[e]","[f]","[g]"],"rows":[[-3,-3,4,null,-1,-1,-1]]},
+ "numbers-text-to-integer-digits": {"hash":"fea6888cd6290b604b00fa41b101193f79ed95bf","columns":["[a]","[b]","[c]","[d]"],"rows":[[1,0,1,-1]]},
+ "numbers-text-to-integer-empty": {"hash":"e406f76903ac8bfef4f8a2f8020757883afc4476","columns":["[n]","[b]"],"rows":[[-999,null]]},
+ "numbers-text-to-integer-forms": {"hash":"b14cef7140fbb211d9936d8832898147aff46db9","columns":["[text]","[n]"],"rows":[[" 7 ",7],["(5)",-5],["+8",8],["0.5",0],["1,234",1234],["12.4999",12],["1e3",1000],["2.5",2],["-2.5",-2],["3.5",4],["abc",-999]]}
+}

@@ -17,7 +17,6 @@ on:
 
 permissions:
   contents: write
-  statuses: write   # its own commit's, for main to take it (push-main.sh)
 
 jobs:
   install:
@@ -36,11 +35,10 @@ jobs:
           git diff --stat
       - name: Commit
         env:
-          GH_TOKEN: ${{ github.token }}
           PKG: ${{ inputs.package }}
         run: |
           git diff --quiet && { echo "nothing to change"; exit 0; }
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -am "Dependency: $PKG (npm install on a runner, the real registry)"
-          bash .github/push-main.sh
+          git push

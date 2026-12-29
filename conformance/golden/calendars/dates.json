@@ -5,7 +5,6 @@
  },
  "dates-day-filter-by-month": {
   "hash": "fd618f5c1bd2a30c8065ebe8bb63ccec85dfa182",
-  "pr": 83,
   "columns": [
    "Days[Mo]",
    "[ytd]",

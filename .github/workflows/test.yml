@@ -9,16 +9,7 @@ on:
       - "conformance/tools/reports.mjs"
       - ".github/workflows/pages.yml"
       - ".github/workflows/reports.yml"
-  # Called by pr.yml on a pull request: `code`, whose code is judged (tools/pr/tree.sh); `replay`, a
-  # change made in the runner instead (pr-selftest.yml).
-  workflow_call:
-    inputs:
-      code:
-        type: string
-        default: ""
-      replay:
-        type: string
-        default: ""
+  workflow_call:   # pr.yml
   workflow_dispatch:
     inputs:
       compare:
@@ -27,8 +18,6 @@ on:
       through:
         description: "Last SHA to compare (default: workflow revision)"
         default: ""
-env:
-  PR_REPLAY: ${{ inputs.replay }}
 permissions:
   contents: read
 jobs:
@@ -67,10 +56,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: ${{ inputs.code && 2 || 1 }}
-      - if: inputs.code
-        run: bash conformance/tools/pr/tree.sh "${{ inputs.code }}"
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
@@ -88,10 +73,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: ${{ inputs.code && 2 || 1 }}
-      - if: inputs.code
-        run: bash conformance/tools/pr/tree.sh "${{ inputs.code }}"
       - uses: actions/setup-node@v4
         with:
           node-version: "18"

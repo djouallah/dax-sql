@@ -42,7 +42,6 @@ concurrency:
 
 permissions:
   contents: write   # commits the round
-  statuses: write   # its own commit's, for main to take it (push-main.sh)
   id-token: write   # OIDC federated login to Azure
 
 jobs:
@@ -178,8 +177,6 @@ jobs:
             ${{ runner.temp }}/answers.json
             ${{ runner.temp }}/pinned.json
       - name: Commit the round
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           git add conformance/queries/*/"$FAMILY" conformance/golden/*/"$FAMILY.json" conformance/blind/history.jsonl
@@ -190,7 +187,7 @@ jobs:
           # those are the Oracle's to commit, and left here they stop the rebase.
           git reset -q --hard HEAD && git clean -fdq
           for attempt in 1 2 3; do
-            if git pull --rebase -q && bash .github/push-main.sh; then exit 0; fi
+            if git pull --rebase -q && git push -q; then exit 0; fi
             git rebase --abort 2>/dev/null || true
           done
           exit 1

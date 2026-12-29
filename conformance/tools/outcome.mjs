@@ -1,5 +1,4 @@
-// Whether an engine's answer is Power BI's: the rule of the suite (runner/run.mjs) and of a pull
-// request's verdict (tools/pr/verdict.mjs). q: { dax, hash, expect }; g: Power BI's answer (a
+// Whether an engine's answer is Power BI's: the rule of the suite (runner/run.mjs). q: { dax, hash, expect }; g: Power BI's answer (a
 // golden); a: the engine's. Rows are compared by rows.mjs: as a multiset unless the query has an
 // ORDER BY, numbers within 1e-9.
 import { sameRows, ordered, digestRows, explainRows } from './rows.mjs';

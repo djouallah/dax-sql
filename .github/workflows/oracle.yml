@@ -46,7 +46,6 @@ concurrency:
 
 permissions:
   contents: write   # commits the goldens
-  statuses: write   # its own commit's, for main to take it (push-main.sh)
   id-token: write   # OIDC federated login to Azure
 
 jobs:
@@ -71,12 +70,8 @@ jobs:
         if: ${{ !inputs.import }}
         run: python conformance/oracle/lakehouse_env.py
       - name: Ask Power BI
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          # The answers waiting on main for an open pull request's queries (tools/pr/sweep.mjs) are kept.
-          export OPEN_PRS=$(gh pr list -R "$GITHUB_REPOSITORY" --limit 200 --json number -q 'map(.number) | join(",")')
           node conformance/oracle/export.mjs "$RUNNER_TEMP/oracle" ${{ inputs.import && '--import' || '' }}
           python conformance/oracle/oracle.py "$RUNNER_TEMP/oracle" ${{ inputs.import && '--golden=conformance/golden-import' || '' }} \
             ${{ (inputs.all || inputs.repeat) && '--all' || '' }} ${{ inputs.replace && '--replace' || '' }}
@@ -89,8 +84,6 @@ jobs:
           set -o pipefail
           node conformance/tools/oracle-repeat.mjs | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Commit the goldens
-        env:
-          GH_TOKEN: ${{ github.token }}
         if: ${{ !inputs.repeat || inputs.import }}
         run: |
           set -euo pipefail
@@ -105,7 +98,7 @@ jobs:
           # Main may have changed the same goldens meanwhile (another run, a pruned query): then
           # this run's answers are put on main's query by query (oracle/merge_goldens.py).
           for attempt in 1 2 3; do
-            if git pull --rebase -q && bash .github/push-main.sh; then exit 0; fi
+            if git pull --rebase -q && git push -q; then exit 0; fi
             git rebase --abort 2>/dev/null || true
             git reset -q --soft "$base"
             python conformance/oracle/merge_goldens.py "$base"

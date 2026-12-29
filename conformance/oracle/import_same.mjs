@@ -18,7 +18,7 @@ for (const model of readdirSync(IMPORT_GOLDENS)) for (const file of readdirSync(
     const l = lake[id], by = { ordered: inOrder.get(`${model}/${file.slice(0, -5)}/${id}`) ?? true };
     const is = g.same || (l?.hash === g.hash && alike({ ...g, ...by }, { ...l, ...by }));
     if (is) same++; else other++;
-    return ` ${JSON.stringify(id)}: ${stringifyAnswer(is ? { hash: g.hash, same: true, ...(g.pr && { pr: g.pr }) } : g)}`;
+    return ` ${JSON.stringify(id)}: ${stringifyAnswer(is ? { hash: g.hash, same: true } : g)}`;
   });
   writeFileSync(path, `{\n${lines.join(',\n')}\n}\n`);
 }

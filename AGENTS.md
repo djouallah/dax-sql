@@ -22,9 +22,4 @@ then T-SQL, Polars, Spark SQL.
 - **Don't touch the suite to pass it.** Queries and goldens (`conformance/`) are not edited to make
   dax-sql match.
 - **DuckDB first**, then the other dialects.
-- **Every change is a pull request; `PR verdict` decides.** Main takes no direct push. Work on a short
-  branch, `gh pr create --fill`, then `gh pr merge --auto --merge`: it merges itself when green, and the
-  branch goes. Red says why: fix that ([CONTRIBUTING.md](CONTRIBUTING.md)). An answer that changes needs a
-  query main gets wrong. The label `accepted` is the owner's alone: an agent never sets it.
-- **The gate is code too.** A change to it (`conformance/tools/pr`, `pr*.yml`) is followed by a run of
-  `pr-selftest.yml`, which puts bad changes through it.
+- **CI is the check.** Push and read the workflows; `stable` is the commit CI vouches for.

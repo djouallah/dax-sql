@@ -126,8 +126,6 @@ A golden whose hash differs is stale.
 hashes: `{ hash, same: true }` where that is the Direct Lake answer, else the answer itself. About one query
 in seven differs, mostly by the blank row. `node runner/run.mjs --import` holds an engine to them.
 
-A golden with a `pr` number is Power BI's answer to a query of an open pull request, there before the query is.
-
 The `Oracle` workflow (manual, since it costs capacity) does the rest:
 
 1. It writes each model's rows to the lakehouse `TSQL_DB` as Delta tables

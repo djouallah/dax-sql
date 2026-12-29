@@ -8,7 +8,7 @@
 // ALLSELECTED, AND / OR / NOT, text (CONCATENATEX, LEN, LEFT, UPPER), DATESINPERIOD and
 // PARALLELPERIOD, INDEX, tables (SUMMARIZE, CROSSJOIN, UNION, GENERATE), calculation groups, and
 // the model's row-level roles. Without it, a seed draws what it always drew (fuzz, fuzz2).
-// `wide` (agree.mjs, a pull request's comparison: tools/pr/compare.mjs) adds to that: fixed decimals
+// `wide` (agree.mjs) adds to that: fixed decimals
 // and CONVERT, QUOTIENT, MOD, IFERROR, FORMAT, and the model's calendars. Without it, a seed of
 // `extended` draws what it always drew.
 import { readFileSync } from 'node:fs';

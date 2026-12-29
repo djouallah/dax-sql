@@ -144,11 +144,9 @@ function divide(c, args, env) {
     const exact = b.t === 'int' && !b.kinds ? ir.fn('cydivide', args, 'double') : raw;
     return { ...ir.fixedIf(k, exact, raw), kinds: k, ...(a.varies || b.varies ? { varies: true } : {}) };
   }
-  // A fixed decimal divided by a number is one, as with /: by a whole number, the exact
-  // quotient rounded (cydivide).
-  const fixed = a.t === 'decimal' && (b.t === 'int' || b.t === 'double') && (!alt || ['int', 'decimal', 'blank'].includes(alt.t));
-  const q = ir.fn(fixed && b.t === 'int' ? 'cydivide' : 'divide', alt ? [a, b, alt] : [a, b], 'double');
-  return fixed ? ir.currency(q) : q;
+  // A fixed decimal divided by a number is one, as with /.
+  const fixed = a.t === 'decimal' && ['int', 'double', 'blank'].includes(b.t) && (!alt || ir.isNum(alt.t) || alt.t === 'blank');
+  return ir.fn(fixed ? 'cydivide' : 'divide', alt ? [a, b, alt] : [a, b], fixed ? 'decimal' : 'double');
 }
 
 function isBlank(c, args, env) { return ir.fn('isblank', [s(c, args[0], env)], 'bool', { nn: true }); }

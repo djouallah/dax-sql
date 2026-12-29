@@ -1110,10 +1110,11 @@ and gives each aggregate the filters that reach its table.
   Power BI does not round each row's fractional day addition this way.
 - **Fixed decimal numbers** (currency) keep their type as DAX types them: `+` and `-` with a
   whole number or another fixed decimal; `*` by a whole or decimal number; `/` and `DIVIDE`
-  by one. A product or quotient is rounded to four places, half away from zero, so an amount
-  spread by shares sums the rounded shares. Divided by a whole number, the quotient rounded is
-  the exact one, worked in ten-thousandths: a decimal number's quotient can fall just short of
-  a half (1.0001 / 2 is 0.50005, which rounds to 0.5001, not 0.5000). Two fixed decimals
+  by one. A product or quotient is rounded to four places, so an amount spread by shares sums
+  the rounded shares. Division works in ten-thousandths as doubles, adding half a unit with
+  the quotient's sign before truncating (1.0001 / 2 gives 0.5001). Large counts can lose
+  precision even when dividing by one. Use `castOutput: false` to keep the fixed decimal
+  rather than casting the final result to a double. Two fixed decimals
   multiplied or divided, or one plus a decimal number, are a decimal number. `AVERAGE(X)` of
   fixed decimals is one, rounded the same way. On DuckDB, addition, subtraction, sums
   and multiplication or conversion by a whole number wrap as a signed 64-bit count of

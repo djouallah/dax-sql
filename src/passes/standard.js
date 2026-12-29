@@ -893,27 +893,26 @@ function fn(x) {
       // (A blank numerator: a blank, whatever the alternative: DIVIDE(BLANK(), 0, 5) is blank.)
         : caseOf([[cond('isnull', [bp]), lit(null, x.t)], [cond('eq', [coalesce(bq, lit(0, 'int')), lit(0, 'int')]), s]], pop('div', [bp, bq], x.t), x.t);
     }
-    // A fixed decimal over a whole number: the exact quotient of ten-thousandths, rounded half
-    // away from zero, in whole numbers (|n| div |d|, and one more when twice the remainder is at
-    // least |d|). Over 0 (or, for DIVIDE, a blank): as / and DIVIDE do with any number.
+    // Divide the count of ten-thousandths as a double. Power BI adds a signed half
+    // before truncating: even an odd whole count just above 2^52 rounds up.
     case 'cydiv': case 'cydivide': {
-      // (The ten-thousandths bound once: the quotient names them six times.)
-      const n = bind(cast(call('round', [pop('mul', [p, lit(10000, 'int')], 'double'), lit(0, 'int')], 'double'), 'int'), 'cyn'), d = cast(q, 'int');
-      const an = call('abs', [n], 'int'), ad = call('abs', [d], 'int');
-      const up = caseOf([[cond('ge', [pop('mul', [lit(2, 'int'), call('mod', [an, ad], 'int')], 'int'), ad]), lit(1, 'int')]], lit(0, 'int'), 'int');
-      const signed = pop('mul', [pop('mul', [call('sign', [n], 'int'), call('sign', [d], 'int')], 'int'), pop('add', [call('idiv', [an, ad], 'int'), up], 'int')], 'int');
-      const zero = x.name === 'cydiv' ? pop('div', [cast(call('sign', [n], 'int'), 'double'), lit(0, 'int')], 'double') : (s ?? lit(null, 'double'));
-      // DIVIDE's quotient stays exact: its whole part and its ten-thousandths as fixed decimals, added
-      // (a double holds no 17 digits: 9000000000000.0001 / 1 lost its last tick).
-      if (x.name === 'cydivide') {
-        const sg = pop('mul', [call('sign', [n], 'int'), call('sign', [d], 'int')], 'int');
-        const m = pop('add', [call('idiv', [an, ad], 'int'), up], 'int');
-        const whole = pop('mul', [sg, call('idiv', [m, lit(10000, 'int')], 'int')], 'int');
-        const ticks = pop('mul', [sg, call('mod', [m, lit(10000, 'int')], 'int')], 'int');
-        const exact = pop('add', [cast(whole, 'decimal'), cast(pop('div', [ticks, lit(10000, 'int')], 'double'), 'decimal')], 'decimal');
-        return caseOf([[cond('eq', [coalesce(d, lit(0, 'int')), lit(0, 'int')]), cast(zero, 'decimal')]], exact, 'decimal');
+      const amount = bind(p, 'cya');
+      const divisor = !amount.nn && mayRaise(q) ? caseOf([[cond('notnull', [amount]), q]], lit(null, q.t), q.t) : q;
+      const nonzero = q.k === 'lit' && !!q.v;
+      const d = nonzero ? q : bind(coalesce(divisor, int(0)), 'cyd');
+      const ticks = cast(call('round', [pop('mul', [amount, int(10000)], 'double'), int(0)], 'double'), 'double');
+      const v = bind(pop('div', [ticks, nonzero ? d : pop('nullif', [d, int(0)], d.t)], 'double'), 'cyq');
+      const half = pop('mul', [call('sign', [v], 'double'), lit(0.5, 'double')], 'double');
+      let n = cast(call('trunc', [pop('add', [v, half], 'double')], 'double'), 'int');
+      // A divisor greater than one in magnitude brings even the largest count back into range.
+      if (!(nonzero && Math.abs(Number(q.v)) > 1)) {
+        n = caseOf([[cond('ge', [v, lit(2 ** 63, 'double')]), error(FIXED, 'int')],
+          [cond('lt', [v, lit(-(2 ** 63), 'double')]), error(FIXED, 'int')]], n, 'int');
       }
-      return caseOf([[cond('eq', [coalesce(d, lit(0, 'int')), lit(0, 'int')]), zero]], pop('div', [signed, lit(10000, 'int')], 'double'), 'double');
+      const fixed = P.defined('currency_from_ticks', [n], pop('mul', [n, lit(0.0001, 'decimal')], 'decimal'));
+      if (nonzero || (x.name === 'cydivide' && !s)) return fixed;
+      const zero = s ? cast(s, 'decimal') : error('A division by zero has been encountered.', 'decimal');
+      return caseOf([[cond('isnull', [amount]), lit(null, 'decimal')], [cond('eq', [d, int(0)]), zero]], fixed, 'decimal');
     }
     // The number rounded to a whole one, a blank as 0 (Power BI: ISEVEN(2.9) is false,
     // ISEVEN(BLANK()) true).

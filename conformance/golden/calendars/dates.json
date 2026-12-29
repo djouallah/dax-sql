@@ -3,6 +3,36 @@
   "hash": "f6a8f432d55e1747cbca3fc5fee0a3a1773b45d2",
   "error": "Query (2, 29) An invalid numeric representation of a date value was encountered."
  },
+ "dates-day-filter-by-month": {
+  "hash": "fd618f5c1bd2a30c8065ebe8bb63ccec85dfa182",
+  "pr": 83,
+  "columns": [
+   "Days[Mo]",
+   "[ytd]",
+   "[mtd]",
+   "[flag]"
+  ],
+  "rows": [
+   [
+    202401,
+    1,
+    1,
+    null
+   ],
+   [
+    202402,
+    3,
+    2,
+    2
+   ],
+   [
+    202403,
+    4,
+    1,
+    3
+   ]
+  ]
+ },
  "dates-day-filter-tagged": {
   "hash": "443fedeffc6c5a50dfe39196b31fce55a37f6fad",
   "columns": [

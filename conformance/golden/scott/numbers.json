@@ -141,6 +141,24 @@
    ]
   ]
  },
+ "numbers-datetime-plus-time-of-day": {
+  "hash": "66a681b48e53ddf30a9568d1940a946b44f57b05",
+  "pr": 83,
+  "columns": [
+   "[hours]",
+   "[same]",
+   "[hour]",
+   "[day]"
+  ],
+  "rows": [
+   [
+    66.5,
+    true,
+    23,
+    31
+   ]
+  ]
+ },
  "numbers-quotient-past-2-53": {
   "hash": "3986741d02e31f989613c3a279811edd74945304",
   "columns": [

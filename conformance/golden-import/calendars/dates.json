@@ -1,13 +1,14 @@
 {
- "dates-datesbetween-beside-9999": {"hash":"f6a8f432d55e1747cbca3fc5fee0a3a1773b45d2","error":"Query (2, 29) An invalid numeric representation of a date value was encountered."},
- "dates-day-filter-tagged": {"hash":"443fedeffc6c5a50dfe39196b31fce55a37f6fad","columns":["[ytd]","[qtd]","[mtd]","[dates]","[keep]","[flag]"],"rows":[[3,3,2,3,2,2]]},
- "dates-day-filter-untagged": {"hash":"48146b1849e5b015d7b3faedff189828ffad9ad8","columns":["[ytd]","[qtd]","[mtd]","[dates]","[keep]","[flag]"],"rows":[[2,2,2,2,2,2]]},
- "dates-day-transition-tagged": {"hash":"53b3232695d3ebc8a84b7320eba75978262dd858","columns":["[iter]","[equals]"],"rows":[[4,1]]},
- "dates-day-transition-untagged": {"hash":"b97f932edc96b6e652ac0378f7e8219582d7adcb","columns":["[iter]","[equals]"],"rows":[[2,null]]},
- "dates-endofmonth-beside-9999": {"hash":"a5b51a8ba9948aa4f15e168c6a5307933f877c0e","error":"Query (2, 24) An invalid numeric representation of a date value was encountered."},
- "dates-firstdate-beside-9998": {"hash":"b6ec301380290d5066af6be5baa53f1c26f31b3e","columns":["[d]"],"rows":[["2024-02-29"]]},
- "dates-firstdate-beside-9999": {"hash":"209a24678d0e7aabf21227569e856dfb283a835b","error":"Query (2, 29) An invalid numeric representation of a date value was encountered."},
- "dates-minmax-9999": {"hash":"1062bd57fd437e5740c312678203ba7db420728f","columns":["[lo]","[hi]","[n]"],"rows":[["1900-10-14","9999-01-01",1]]},
+ "dates-datesbetween-beside-9999": {"hash":"f6a8f432d55e1747cbca3fc5fee0a3a1773b45d2","same":true},
+ "dates-day-filter-by-month": {"hash":"fd618f5c1bd2a30c8065ebe8bb63ccec85dfa182","same":true,"pr":83},
+ "dates-day-filter-tagged": {"hash":"443fedeffc6c5a50dfe39196b31fce55a37f6fad","same":true},
+ "dates-day-filter-untagged": {"hash":"48146b1849e5b015d7b3faedff189828ffad9ad8","same":true},
+ "dates-day-transition-tagged": {"hash":"53b3232695d3ebc8a84b7320eba75978262dd858","same":true},
+ "dates-day-transition-untagged": {"hash":"b97f932edc96b6e652ac0378f7e8219582d7adcb","same":true},
+ "dates-endofmonth-beside-9999": {"hash":"a5b51a8ba9948aa4f15e168c6a5307933f877c0e","same":true},
+ "dates-firstdate-beside-9998": {"hash":"b6ec301380290d5066af6be5baa53f1c26f31b3e","same":true},
+ "dates-firstdate-beside-9999": {"hash":"209a24678d0e7aabf21227569e856dfb283a835b","same":true},
+ "dates-minmax-9999": {"hash":"1062bd57fd437e5740c312678203ba7db420728f","same":true},
  "dates-topnskip-pages": {"hash":"f57c51d93ce767303e102a23da5693460dcbc273","columns":["Days[Stamp]","Days[Yr]","Days[Qtr]","Days[Mo]","Days[Flag]"],"rows":[["2024-02-01",2024,20241,202402,1],["2024-02-29",2024,20241,202402,1]]},
  "dates-topnskip-tie": {"hash":"b3fc7145f281916530afbff376bbcc30a3b7d6a7","columns":["[n]"],"rows":[[1]]}
 }

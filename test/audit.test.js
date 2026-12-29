@@ -22,6 +22,30 @@ const c = createCompiler({ tables: [
 const run = async q => (await con.runAndReadAll(c.compile(q).sql)).getRows();
 const row = e => `EVALUATE ROW("n",${e})`;
 
+test('a calendar day filter replaces tagged periods, not unrelated filters', async () => {
+  await con.run(`CREATE TABLE Dates AS SELECT d AS Stamp, year(d) AS Yr, 20241 AS Qtr,
+    year(d)*100+month(d) AS Mo, IF(day(d)=31,0,1) AS Flag FROM
+    (VALUES (TIMESTAMP '2024-01-31'), ('2024-02-01'), ('2024-02-29'), ('2024-03-01')) t(d)`);
+  const columns = ['Stamp', 'Yr', 'Qtr', 'Mo', 'Flag'].map(name => ({ name, type: name === 'Stamp' ? 'datetime' : 'int' }));
+  const groups = Object.entries({ date: 'Stamp', year: 'Yr', quarter: 'Qtr', month: 'Mo' }).map(([unit, primary]) => ({ unit, primary }));
+  const q = `EVALUATE CALCULATETABLE(ROW(
+    "y",TOTALYTD(COUNTROWS(Dates),Dates[Stamp]),
+    "q",TOTALQTD(COUNTROWS(Dates),Dates[Stamp]),
+    "m",TOTALMTD(COUNTROWS(Dates),Dates[Stamp]),
+    "dates",CALCULATE(COUNTROWS(Dates),DATESYTD(Dates[Stamp])),
+    "keep",CALCULATE(COUNTROWS(Dates),KEEPFILTERS(DATESYTD(Dates[Stamp]))),
+    "flag",CALCULATE(TOTALYTD(COUNTROWS(Dates),Dates[Stamp]),Dates[Flag]=1),
+    "iter",SUMX(ALL(Dates[Stamp]),CALCULATE(COUNTROWS(Dates)))),Dates[Mo]=202402)`;
+  for (const semantics of ['import', 'directlake']) {
+    for (const tagged of [true, false]) {
+      const calendars = tagged ? [{ name: 'Periods', groups }] : [];
+      const dax = createCompiler({ tables: [{ name: 'Dates', columns, calendars }] }, { semantics });
+      const r = await con.runAndReadAll(dax.compile(q).sql);
+      assert.deepEqual(r.getRows(), [tagged ? [3n, 3n, 2n, 3n, 2n, 2n, 4n] : [2n, 2n, 2n, 2n, 2n, 2n, 2n]]);
+    }
+  }
+});
+
 test('DATESYTD starts on the first day of the fiscal year, for every year-end month', async () => {
   const counts = [];
   for (let month = 1; month <= 12; month++) {

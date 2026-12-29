@@ -525,6 +525,14 @@ export class Compiler {
     return this.model.blankCapable(table) ? this.model.oneSides(table) : [];
   }
 
+  // A date key replaces the whole table's filters. A calendar day on its own
+  // replaces the tagged units, not time-related or unrelated columns.
+  replaceColumn(replaced, col) {
+    replaced.add(col);
+    if (isDateKey(this.model, col)) for (const x of col.table.columns) replaced.add(x);
+    else if (col.table.unitOf?.get(col) === 'date') for (const x of col.table.unitOf.keys()) replaced.add(x);
+  }
+
   // Context transition: each row context becomes filters on its columns.
   transition(env, ctx = env.ctx) {
     for (const row of env.rows) ctx = this.transitionRow(ctx, row);
@@ -555,12 +563,14 @@ export class Compiler {
       }
       return ctx;
     }
-    // Each column's value replaces the filters on it; a date table's date, like a filter
-    // argument on it, replaces the filters on the rest of that table too.
+    // Each column's value replaces filters as a CALCULATE filter on it would.
     row.open = false;
     const cols = new Map(row.cols.map((c, i) => [c.lineage, i]).filter(([l]) => l));
-    const dates = new Set([...cols.keys()].filter(l => isDateKey(this.model, l)).map(l => l.table));
-    if (!row.src?.keep) ctx = ctx.remove(x => cols.has(x) || dates.has(x.table));
+    if (!row.src?.keep) {
+      const replaced = new Set();
+      for (const col of cols.keys()) this.replaceColumn(replaced, col);
+      ctx = ctx.remove(x => replaced.has(x));
+    }
     for (const [l, i] of cols) ctx = ctx.add({ kind: 'bind', cols: [l], val: ir.col(row, row.kind === 'virtual' ? l : i) });
     return ctx;
   }
@@ -820,15 +830,11 @@ export class Compiler {
     const replaced = new Set();
     for (const { filter: f, keep } of filters) {
       if (keep) continue;
-      for (const c of f.cols) {
-        replaced.add(c);
-        // A filter on a date table's date removes the filters on the rest of that table. One
-        // on a calculation group's name does not remove the one on its ordinal: grouped by
-        // both, the row's ordinal stays, and the item applied follows the name (selection).
-        // A calendar's dates clear what the calendar says (f.clears), not the whole table.
-        if (!f.clears && isDateKey(this.model, c)) for (const x of c.table.columns) replaced.add(x);
-      }
-      if (f.clears) for (const x of f.clears) replaced.add(x);
+      // A calendar argument has its own clearing rules, unlike a date column.
+      if (f.clears) {
+        for (const c of f.cols) replaced.add(c);
+        for (const c of f.clears) replaced.add(c);
+      } else for (const c of f.cols) this.replaceColumn(replaced, c);
     }
     if (replaced.size) ctx = ctx.remove(c => replaced.has(c));
     for (const { filter: f } of filters) ctx = ctx.add(f);

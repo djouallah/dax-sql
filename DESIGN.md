@@ -65,7 +65,9 @@ CALCULATE (`compiler.js`, `calculateCtx`) works in four steps:
 
 A filter on a date table's date column also clears the rest of that table: the unique date
 column of a table marked as a date table, or any date column on the one side of an active
-relationship (`model.js`, `isDateKey`). One on a
+relationship (`model.js`, `isDateKey`). A day tagged by a calendar without such a key
+replaces filters on the table's tagged units, but leaves its other columns filtered. This
+also applies in context transition. A filter on a
 calculation group's name does not clear its ordinal: grouped by both, the row's ordinal stays
 in the context, while the item applied follows the name (see calculation groups below).
 

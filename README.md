@@ -23,6 +23,10 @@ The DAX engine handles filter context, relationships and totals:
 
 The compiler never looks at the data, so a query can return the right answer and still be slow, sometimes very slow :) Generating good SQL is very hard, even for AI, but it will get better.
 
+## Contributing
+
+Pull requests are checked against Power BI by themselves: [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Credits & third-party datasets
 
 - **SQLBI** — [Contoso Data Generator V2](https://github.com/sql-bi/Contoso-Data-Generator-V2-Data) (MIT License) for the Contoso V2 Parquet benchmark datasets, and [DAX Patterns](https://www.daxpatterns.com/) for the canonical DAX patterns used in the `patterns` and `sqlbi` benchmark suites.

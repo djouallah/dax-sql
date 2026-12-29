@@ -71,6 +71,9 @@ It writes one JSON object per line to stdout, one for each query, in any order:
 { "id": "patterns/gaps/gaps-path", "error": "DAX: function PATH" }
 ```
 
+A request may give a query a `semantics`: `"import"`, the model held as an Import one (the runner's
+`--import`). An engine that has only one way of holding a model can ignore it.
+
 Column names are informative. Answers are compared by position. A query of several `EVALUATE`s
 is answered `{ "id": ..., "results": [{ "columns": [...], "rows": [...] }, ...] }`, one for each, in order.
 
@@ -119,6 +122,12 @@ depends on:
 
 A golden whose hash differs is stale.
 
+`golden-import/` holds what Power BI answers when the same model is an Import one, by the same ids and
+hashes: `{ hash, same: true }` where that is the Direct Lake answer, else the answer itself. About one query
+in seven differs, mostly by the blank row. `node runner/run.mjs --import` holds an engine to them.
+
+A golden with a `pr` number is Power BI's answer to a query of an open pull request, there before the query is.
+
 The `Oracle` workflow (manual, since it costs capacity) does the rest:
 
 1. It writes each model's rows to the lakehouse `TSQL_DB` as Delta tables
@@ -129,6 +138,8 @@ The `Oracle` workflow (manual, since it costs capacity) does the rest:
 2. It refreshes (frames) the model, and asks it over XMLA every query whose golden is missing, stale or an error
    (`oracle/oracle.py`).
 3. It commits the goldens.
+
+With `import`, it asks Import models instead, for `golden-import/`.
 
 Goldens are never written by hand.
 

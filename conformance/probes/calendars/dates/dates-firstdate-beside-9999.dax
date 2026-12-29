@@ -1,0 +1,2 @@
+// note: FIRSTDATE of a column that holds the year 9999, filtered to 2024
+EVALUATE ROW("d", CALCULATE(FIRSTDATE(Far[D]), Far[D] = dt"2024-02-29"))

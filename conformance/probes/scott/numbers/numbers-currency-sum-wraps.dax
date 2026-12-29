@@ -1,0 +1,2 @@
+// note: a sum of fixed decimals past the largest one, by SUMX
+EVALUATE ROW("sum", SUMX({ 1, 2, 3 }, CURRENCY(400000000000000)), "two", SUMX({ 1, 2 }, CURRENCY(400000000000000)), "least", SUMX({ 1, 2, 3 }, CURRENCY(-400000000000000)))

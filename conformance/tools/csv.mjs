@@ -27,6 +27,7 @@ export function parseCsv(text, typeOf) {
   const types = header.map(typeOf);
   const value = (v, type) => {
     if (v == null) return null;
+    if (type === 'int64' && !Number.isSafeInteger(Number(v))) return BigInt(v);
     if (type === 'int64' || type === 'double' || type === 'decimal') return Number(v);
     if (type === 'boolean') return v === 'true';
     return v;

@@ -88,6 +88,10 @@ export async function engine(dir, { DuckDBInstance: duck } = {}) {
   return { root, createCompiler, DuckDBInstance, database, hostOptions };
 }
 
+// The model under the name the Oracle deploys it by (INFO.CATALOGS says it): as the suite names it, or
+// as an Import one (oracle/export.mjs --import).
+export const deployed = (model, semantics) => (semantics === 'import' && model.name ? { ...model, name: model.name.replace(/^dax-conformance-/, '$&import-') } : model);
+
 // The caller, as the Oracle's app is to Power BI: a name, which no row of the suite's data holds.
 export const ORACLE_USER = 'oracle@dax-sql.invalid';
 export const CALLER = { columnNames: 'dax', user: ORACLE_USER, userObjectId: '00000000-0000-0000-0000-000000000000' };

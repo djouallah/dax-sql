@@ -1099,8 +1099,8 @@ function detailRows(c, args, env) {
 // least and greatest, how many distinct ones it holds (a blank one of them), and a text's
 // greatest length, and one for the table's RowNumber column. A Direct Lake model lists its
 // calculated tables and calculation groups alone, not the lake's tables (Power BI: Fields, Scale
-// and Time Calc of contoso, 10 rows: adv-fn-columnstatistics-direct-lake-rows); the RowNumber
-// row's statistics are blank here.
+// and Time Calc of contoso, 10 rows: adv-fn-columnstatistics-direct-lake-rows); an Import model
+// lists them all. The RowNumber row's statistics are blank here.
 function columnStatistics(c, args, env) {
   if (args.length) throw semantic('COLUMNSTATISTICS takes no argument');
   // As Power BI: under a filter (adv-fn-columnstatistics-in-filter), its error.
@@ -1108,7 +1108,7 @@ function columnStatistics(c, args, env) {
   const str = v => `"${String(v).replace(/"/g, '""')}"`;
   const rows = [];
   for (const t of c.model.tables.values()) {
-    if (!t.calc && !t.calcGroup) continue;
+    if (!t.calc && !t.calcGroup && c.options.semantics !== 'import') continue;
     for (const col of t.columns) {
       const ref = `'${t.name.replace(/'/g, "''")}'[${col.name.replace(/]/g, ']]')}]`, all = x => `CALCULATE(${x}, REMOVEFILTERS())`;
       const len = col.type === 'string' ? all(`MAXX(VALUES(${ref}), LEN(${ref}))`) : 'BLANK()';

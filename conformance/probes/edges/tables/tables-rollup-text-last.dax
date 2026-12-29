@@ -1,0 +1,2 @@
+// note: the greatest text beside a rolled-up text key
+EVALUATE SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Product[Brand], "Total"), "last", MAX(Product[Brand]), "n", COUNTROWS(VALUES(Product[Brand]))) ORDER BY [Total] DESC, Product[Brand]

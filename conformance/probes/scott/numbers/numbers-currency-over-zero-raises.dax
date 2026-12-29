@@ -1,0 +1,2 @@
+// note: a fixed decimal over a zero
+EVALUATE ROW("a", CURRENCY(1) / 0)

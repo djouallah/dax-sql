@@ -1,0 +1,2 @@
+// note: text converted to a whole number: halves, parentheses, separators, an exponent, spaces, no number
+EVALUATE SELECTCOLUMNS({ "2.5", "3.5", "-2.5", "0.5", "(5)", "1,234", "1e3", " 7 ", "+8", "12.4999", "abc" }, "text", [Value], "n", IFERROR(CONVERT([Value], INTEGER), -999)) ORDER BY [text]

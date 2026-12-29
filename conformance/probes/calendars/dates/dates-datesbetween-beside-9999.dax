@@ -1,0 +1,2 @@
+// note: DATESBETWEEN over a column that holds the year 9999
+EVALUATE ROW("n", COUNTROWS(DATESBETWEEN(Far[D], dt"2024-01-01", dt"2024-12-31")))

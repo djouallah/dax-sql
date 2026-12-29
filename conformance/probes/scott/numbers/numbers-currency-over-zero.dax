@@ -1,0 +1,2 @@
+// note: a fixed decimal over a zero, caught
+EVALUATE ROW("a", IFERROR(CURRENCY(1) / 0, 4), "b", IFERROR(CURRENCY(1) / BLANK(), 5), "c", IFERROR(CURRENCY(BLANK()) / 0, 6))

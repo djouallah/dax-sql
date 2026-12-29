@@ -45,7 +45,8 @@ const mValue = (v, type) => {
     return `#datetime(${y},${mo},${d},${h},${mi},${s})`;
   }
   if (type === 'boolean') return v ? 'true' : 'false';
-  return String(v);
+  // (An M number is a double: a whole number past 2^53 keeps its digits as a decimal alone.)
+  return typeof v === 'bigint' ? `Decimal.From("${v}")` : String(v);
 };
 
 // A column's name in its Delta table, as engines/dax-sql-tsql/lakehouse.py writes it (safe()).

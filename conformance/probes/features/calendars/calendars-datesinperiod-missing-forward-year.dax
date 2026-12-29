@@ -1,0 +1,2 @@
+// note: DATESINPERIOD with a calendar, 1 YEAR from a day (missing in the data)
+EVALUATE ROW("n", COUNTROWS(DATESINPERIOD('Gregorian Calendar', DATE(2025, 2, 10), 1, YEAR)), "first", MINX(DATESINPERIOD('Gregorian Calendar', DATE(2025, 2, 10), 1, YEAR), 'Date'[Date]), "last", MAXX(DATESINPERIOD('Gregorian Calendar', DATE(2025, 2, 10), 1, YEAR), 'Date'[Date]))

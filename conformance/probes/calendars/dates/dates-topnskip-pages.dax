@@ -1,0 +1,3 @@
+// note: TOPNSKIP: a page of a table by one column
+// expect: error
+EVALUATE TOPNSKIP(2, 1, Days, Days[Stamp], ASC) ORDER BY Days[Stamp]

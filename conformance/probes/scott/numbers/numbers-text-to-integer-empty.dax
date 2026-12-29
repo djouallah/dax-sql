@@ -1,0 +1,2 @@
+// note: an empty text converted to a whole number
+EVALUATE ROW("n", IFERROR(CONVERT("", INTEGER), -999), "b", CONVERT(BLANK(), INTEGER))

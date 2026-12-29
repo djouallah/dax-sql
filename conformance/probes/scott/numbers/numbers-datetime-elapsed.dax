@@ -1,0 +1,2 @@
+// note: the time between two times: across midnight, backwards, and of a blank
+EVALUATE ROW("a", (DATE(2024, 1, 2) - (DATE(2024, 1, 1) + TIME(23, 59, 59))) * 86400, "b", (DATE(2024, 1, 1) - DATE(2024, 1, 2)) * 1, "c", (DATE(2024, 1, 1) + TIME(6, 0, 0) - DATE(2024, 1, 1)) * 24, "d", DATE(2024, 1, 1) + BLANK() = DATE(2024, 1, 1), "e", INT(DATE(2024, 1, 1) + 0.99999999))

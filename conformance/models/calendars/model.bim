@@ -1,0 +1,165 @@
+{
+  "name": "dax-conformance-calendars",
+  "compatibilityLevel": 1701,
+  "model": {
+    "name": "Model",
+    "culture": "en-US",
+    "discourageImplicitMeasures": true,
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "tables": [
+      {
+        "name": "Days",
+        "columns": [
+          {
+            "name": "Stamp",
+            "dataType": "dateTime",
+            "sourceColumn": "Stamp"
+          },
+          {
+            "name": "Yr",
+            "dataType": "int64",
+            "sourceColumn": "Yr"
+          },
+          {
+            "name": "Qtr",
+            "dataType": "int64",
+            "sourceColumn": "Qtr"
+          },
+          {
+            "name": "Mo",
+            "dataType": "int64",
+            "sourceColumn": "Mo"
+          },
+          {
+            "name": "Flag",
+            "dataType": "int64",
+            "sourceColumn": "Flag"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Days",
+            "mode": "import",
+            "source": {
+              "type": "entity",
+              "entityName": "Days"
+            }
+          }
+        ],
+        "calendars": [
+          {
+            "name": "Periods",
+            "calendarColumnGroups": [
+              {
+                "timeUnit": "year",
+                "primaryColumn": "Yr"
+              },
+              {
+                "timeUnit": "quarter",
+                "primaryColumn": "Qtr"
+              },
+              {
+                "timeUnit": "month",
+                "primaryColumn": "Mo"
+              },
+              {
+                "timeUnit": "date",
+                "primaryColumn": "Stamp"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Plain",
+        "columns": [
+          {
+            "name": "Stamp",
+            "dataType": "dateTime",
+            "sourceColumn": "Stamp"
+          },
+          {
+            "name": "Yr",
+            "dataType": "int64",
+            "sourceColumn": "Yr"
+          },
+          {
+            "name": "Qtr",
+            "dataType": "int64",
+            "sourceColumn": "Qtr"
+          },
+          {
+            "name": "Mo",
+            "dataType": "int64",
+            "sourceColumn": "Mo"
+          },
+          {
+            "name": "Flag",
+            "dataType": "int64",
+            "sourceColumn": "Flag"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Plain",
+            "mode": "import",
+            "source": {
+              "type": "entity",
+              "entityName": "Plain"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Far",
+        "columns": [
+          {
+            "name": "D",
+            "dataType": "dateTime",
+            "sourceColumn": "D"
+          },
+          {
+            "name": "N",
+            "dataType": "int64",
+            "sourceColumn": "N"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Far",
+            "mode": "import",
+            "source": {
+              "type": "entity",
+              "entityName": "Far"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Near",
+        "columns": [
+          {
+            "name": "D",
+            "dataType": "dateTime",
+            "sourceColumn": "D"
+          },
+          {
+            "name": "N",
+            "dataType": "int64",
+            "sourceColumn": "N"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Near",
+            "mode": "import",
+            "source": {
+              "type": "entity",
+              "entityName": "Near"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

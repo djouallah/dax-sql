@@ -1,0 +1,4 @@
+// note: a fixed decimal past 2^53 ten-thousandths divided: by a whole number, a negative one, a decimal
+EVALUATE
+	VAR a = CURRENCY(900719925474099) + CURRENCY(0.1234)
+	RETURN ROW("half", (a / 2 - CURRENCY(450359962737049)) * 10000, "negative", (DIVIDE(a, -2) + CURRENCY(450359962737049)) * 10000, "decimal", (a / 1.1 - CURRENCY(818836295885544)) * 10000, "one", (CURRENCY(900719925474099) + CURRENCY(0.1233)) / 1 - CURRENCY(900719925474099))

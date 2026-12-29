@@ -1,0 +1,3 @@
+// note: TOPNSKIP by a column of ties: how many rows
+// expect: error
+EVALUATE ROW("n", COUNTROWS(TOPNSKIP(1, 1, Days, Days[Mo], ASC)))

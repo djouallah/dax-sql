@@ -1,0 +1,2 @@
+// note: DATESINPERIOD with a calendar, -5 DAY from a day (missing in the data)
+EVALUATE ROW("n", COUNTROWS(DATESINPERIOD('Gregorian Calendar', DATE(2025, 3, 15), -5, DAY)), "first", MINX(DATESINPERIOD('Gregorian Calendar', DATE(2025, 3, 15), -5, DAY), 'Date'[Date]), "last", MAXX(DATESINPERIOD('Gregorian Calendar', DATE(2025, 3, 15), -5, DAY), 'Date'[Date]))

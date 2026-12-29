@@ -1,0 +1,2 @@
+// note: FIRSTDATE of a column that holds 31 December 9998, filtered to 2024
+EVALUATE ROW("d", CALCULATE(FIRSTDATE(Near[D]), Near[D] = dt"2024-02-29"))

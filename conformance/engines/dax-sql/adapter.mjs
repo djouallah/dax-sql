@@ -14,7 +14,7 @@
 // as Power BI loads them. DAXSQL_TRIM=0: not. A query with `semantics` (the runner's --import) is
 // compiled for that kind of model.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { engine, answerOf, CALLER } from './db.mjs';
+import { engine, answerOf, deployed, CALLER } from './db.mjs';
 import { stringifyAnswer } from '../../tools/answers.mjs';
 
 const e = await engine(process.argv[2]);
@@ -35,7 +35,7 @@ for (const q of request.queries) {
     const db = dbs.get(key), semantics = q.semantics ?? null;
     if (!db.options.has(semantics)) db.options.set(semantics, await e.hostOptions(db, { orphans: !!process.env.DAXSQL_ORPHANS, trim: process.env.DAXSQL_TRIM !== '0', semantics }));
     const k = JSON.stringify([semantics, q.roles ?? null]);
-    if (!db.compilers.has(k)) db.compilers.set(k, e.createCompiler(db.model, { ...CALLER, ...(q.roles ? { roles: q.roles } : {}), ...db.options.get(semantics) }));
+    if (!db.compilers.has(k)) db.compilers.set(k, e.createCompiler(deployed(db.model, semantics), { ...CALLER, ...(q.roles ? { roles: q.roles } : {}), ...db.options.get(semantics) }));
     answer = await answerOf(db.compilers.get(k), q.dax, async sql => {
       const t0 = performance.now();
       const result = db.executor ? await db.executor.run(sql) : await db.con.runAndReadAll(sql);

@@ -1,0 +1,8 @@
+// note: a filter on the day, February outside: what it clears of the tagged columns
+EVALUATE CALCULATETABLE(ROW(
+    "ytd", TOTALYTD(COUNTROWS(Days), Days[Stamp]),
+    "qtd", TOTALQTD(COUNTROWS(Days), Days[Stamp]),
+    "mtd", TOTALMTD(COUNTROWS(Days), Days[Stamp]),
+    "dates", CALCULATE(COUNTROWS(Days), DATESYTD(Days[Stamp])),
+    "keep", CALCULATE(COUNTROWS(Days), KEEPFILTERS(DATESYTD(Days[Stamp]))),
+    "flag", CALCULATE(TOTALYTD(COUNTROWS(Days), Days[Stamp]), Days[Flag] = 1)), Days[Mo] = 202402)

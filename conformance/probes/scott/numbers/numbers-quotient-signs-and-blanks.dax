@@ -1,0 +1,2 @@
+// note: QUOTIENT: signs, fractions, blanks, a zero and an overflow caught
+EVALUATE ROW("a", QUOTIENT(-7, 2), "b", QUOTIENT(7, -2), "c", QUOTIENT(7.9, 1.9), "d", QUOTIENT(BLANK(), 3), "e", IFERROR(QUOTIENT(3, 0), -1), "f", IFERROR(QUOTIENT(3, BLANK()), -1), "g", IFERROR(QUOTIENT(1E300, 1), -1))

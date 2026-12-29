@@ -229,13 +229,15 @@ const formatStringsRows = cat => [
   ...cat.items.filter(it => it.format).map(it => ({ ID: it.format.id, ObjectID: it.id, ObjectType: 47, Expression: it.format.text, State: 1 })),
 ];
 
-const partitionsRows = cat => cat.tables.map(T => {
+const imported = c => c.options.semantics === 'import';
+const partitionsRows = (cat, c) => cat.tables.map(T => {
   // A table of the lake: an entity partition in Direct Lake mode (5, 5), as Power BI's Direct Lake
-  // model has it; a calculated table's (2) and a calculation group's (7) in the default mode.
-  const type = T.def.dax != null ? 2 : T.group ? 7 : 5;
+  // model has it; an Import model's, an M one in import mode (4, 0); a calculated table's (2) and a
+  // calculation group's (7) in the default mode.
+  const type = T.def.dax != null ? 2 : T.group ? 7 : imported(c) ? 4 : 5;
   return {
     ID: T.partition.id, TableID: T.id, Name: T.partition.name, Description: null, QueryDefinition: T.def.dax ?? null, State: 1,
-    Type: type, Mode: type === 5 ? 5 : 2, SystemFlags: 0, RetainDataTillForceCalculate: false,
+    Type: type, Mode: { 4: 0, 5: 5 }[type] ?? 2, SystemFlags: 0, RetainDataTillForceCalculate: false,
   };
 });
 
@@ -275,7 +277,7 @@ const modelRows = (cat, c) => {
 // The INFO.VIEW functions: names for IDs, and words for codes.
 const viewTablesRows = (cat, c) => roleTables(c, cat).map(T => ({
   ID: T.id, Name: T.name, Model: c.model.def.name ?? 'Model', DataCategory: T.def.dataCategory ?? 'Regular', Description: T.def.description || null,
-  IsHidden: !!T.def.hidden, IsPrivate: false, ShowAsVariationsOnly: false, StorageMode: T.def.dax == null && !T.group ? 'Direct Lake' : 'Import',
+  IsHidden: !!T.def.hidden, IsPrivate: false, ShowAsVariationsOnly: false, StorageMode: T.def.dax == null && !T.group && !imported(c) ? 'Direct Lake' : 'Import',
   CalculationGroupPrecedence: T.group?.precedence ?? null, Expression: T.def.dax ?? null, ExcludeFromModelRefresh: false,
 }));
 const VIEW_TYPE = { data: 'Data', calculated: 'Calculated', rownumber: 'RowNumber', calctable: 'CalculatedTableColumn' };
@@ -574,12 +576,14 @@ const FUNCTIONS = {
 // A restriction's value against a row's: numbers as numbers, the rest as text, in any case.
 const same = (a, b) => (a == null ? b == null : typeof a === 'number' || typeof b === 'number' ? Number(a) === Number(b) : lc(a) === lc(b));
 
-// The storage views (storage): Power BI's Direct Lake model raises an internal error on them.
+// The storage views (storage): Power BI's Direct Lake model raises an internal error on them. An Import
+// model has none of the lake's own objects (LAKE_ONLY); of its other storage dax-sql knows nothing.
+const LAKE_ONLY = new Set(['INFO.PARQUETFILESTORAGES', 'INFO.DELTATABLEMETADATASTORAGES', 'INFO.GENERALSEGMENTMAPSEGMENTMETADATASTORAGES']);
 const STORAGE = "An unexpected error occurred (file 'xldc.cpp', line 4012, function 'XLAggImpl_Set<11,1>::Accumulate').";
 function infoFunction(name, spec, rowsOf, { view = false, restrict = null, level = 0, storage = false } = {}) {
   const columns = Array.isArray(spec) ? spec : cols(spec);
   return (c, args, env) => {
-    if (storage) throw semantic(STORAGE);
+    if (storage && !(imported(c) && LAKE_ONLY.has(name))) throw semantic(STORAGE);
     if (view && args.length) throw semantic(`Too many arguments were passed to the ${name} function. The maximum argument count for the function is 0.`);
     if (args.length % 2) throw semantic(`The '${name}' function requires an even number of arguments, consisting of pairs of restriction names and their corresponding values.`);
     const roles = [c.options.roles ?? []].flat();

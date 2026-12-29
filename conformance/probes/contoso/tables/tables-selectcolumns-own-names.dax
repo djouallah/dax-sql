@@ -1,0 +1,2 @@
+// note: SELECTCOLUMNS naming a column anew, and the same column twice
+EVALUATE SELECTCOLUMNS(Product, "Y", Product[Color], "Z", Product[Color], "Color", Product[Name]) ORDER BY [Color]

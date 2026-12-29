@@ -1,0 +1,2 @@
+// note: QUOTIENT and MOD of a stored whole number past 2^53
+EVALUATE ROW("q", QUOTIENT(MAX(Big[K]), 1), "m", MOD(MAX(Big[K]), 10), "same", QUOTIENT(MAX(Big[K]), 1) = MAX(Big[K]))

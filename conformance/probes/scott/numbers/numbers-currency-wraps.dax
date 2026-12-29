@@ -1,0 +1,2 @@
+// note: fixed decimals past the largest one: added, taken away, multiplied by a whole number
+EVALUATE ROW("negative", CURRENCY(922337203685477) + CURRENCY(1) < 0, "sum", CURRENCY(922337203685477) + CURRENCY(1), "less", CURRENCY(-922337203685477) - CURRENCY(1), "times", CURRENCY(90000000000000) * 20, "whole", CURRENCY(922337203685477) + 1)

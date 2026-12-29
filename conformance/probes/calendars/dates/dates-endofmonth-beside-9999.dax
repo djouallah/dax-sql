@@ -1,0 +1,2 @@
+// note: ENDOFMONTH over a column that holds the year 9999
+EVALUATE ROW("d", MAXX(ENDOFMONTH(Far[D]), Far[D]))

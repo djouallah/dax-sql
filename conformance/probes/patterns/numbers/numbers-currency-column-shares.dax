@@ -1,0 +1,2 @@
+// note: a fixed decimal column divided row by row, then added
+EVALUATE ROW("thirds", SUMX(Budget, CURRENCY(Budget[Budget]) / 3), "divide", SUMX(Budget, DIVIDE(CURRENCY(Budget[Budget]), 7)), "decimal", SUMX(Budget, CURRENCY(Budget[Budget]) / 2.5))

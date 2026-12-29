@@ -1,0 +1,2 @@
+// note: context transition on the day, February outside: tagged columns
+EVALUATE CALCULATETABLE(ROW("iter", SUMX(ALL(Days[Stamp]), CALCULATE(COUNTROWS(Days))), "equals", CALCULATE(COUNTROWS(Days), Days[Stamp] = dt"2024-01-31")), Days[Mo] = 202402)

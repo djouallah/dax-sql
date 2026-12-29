@@ -1,0 +1,2 @@
+// note: the length of stored texts, and of the same with a space added
+EVALUATE SUMMARIZECOLUMNS(Product[Product], "stored", LEN(MAX(Product[Product])), "added", LEN(MAX(Product[Product]) & " ")) ORDER BY Product[Product]

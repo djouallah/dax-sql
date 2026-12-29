@@ -1,0 +1,2 @@
+// note: a date and a fraction of a second: kept to 1/300 of one
+EVALUATE ROW("same", DATE(2024, 1, 1) + 0.000001 == DATE(2024, 1, 1) + 26 / 25920000, "seconds", (DATE(2024, 1, 1) + 0.000001 - DATE(2024, 1, 1)) * 86400, "less", (DATE(2024, 1, 1) - 0.000001 - DATE(2024, 1, 1)) * 86400, "tiny", (DATE(2024, 1, 1) + 0.00000001 - DATE(2024, 1, 1)) * 86400)

@@ -1,0 +1,2 @@
+// note: small fixed decimals divided: halves of a ten-thousandth, by another fixed decimal, a blank, DIVIDE's alternative
+EVALUATE ROW("a", CURRENCY(1.0001) / 2, "b", CURRENCY(-1.0001) / 2, "c", CURRENCY(1) / CURRENCY(3), "d", DIVIDE(CURRENCY(1), 3), "e", DIVIDE(CURRENCY(1), 0), "f", DIVIDE(CURRENCY(1), 0, 1.23456), "g", CURRENCY(BLANK()) / 2, "h", CURRENCY(1) / 3 * 3)

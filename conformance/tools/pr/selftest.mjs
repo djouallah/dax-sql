@@ -22,7 +22,7 @@ const DIVISION = `EVALUATE
 	VAR a = CURRENCY(900719925474099) + CURRENCY(0.1234)
 	RETURN ROW("ticks", (a / 2 - CURRENCY(450359962737049)) * 10000)
 `;
-const twice = () => edit('src/functions/scalar.js', 'EVEN: plain(', "TWICE: (c, args, env) => ir.op('mul', c.scalar(args[0], env), ir.lit(2, 'int')), EVEN: plain(");
+const twice = () => edit('src/functions/scalar.js', 'EVEN: plain(', "SELFTESTDOUBLE: (c, args, env) => ir.op('mul', c.scalar(args[0], env), ir.lit(2, 'int')), EVEN: plain(");
 export const CHANGES = {
   // Safe: green.
   text: { want: 'success', why: /^$/, apply: () => append('README.md', '\nA line more.\n') },
@@ -35,7 +35,7 @@ export const CHANGES = {
   slow: { want: 'broken', why: /The suite is slower/, apply: () => edit('src/lexer.js', /  const n = src\.length;\r?\n/, "  const n = src.length;\n  if (src.includes('RANKX')) for (const end = Date.now() + 120; Date.now() < end;);\n") },
   'false-query': { want: 'broken', why: /new queries are not answered as Power BI/, apply: () => {
     twice();
-    write('conformance/queries/scott/selftest/selftest-twice.dax', '// note: TWICE, which Power BI does not have\nEVALUATE { TWICE(21) }\n');
+    write('conformance/queries/scott/selftest/selftest-twice.dax', '// note: SELFTESTDOUBLE, which Power BI does not have\nEVALUATE { SELFTESTDOUBLE(21) }\n');
   } },
   // Unproven, or the owner's to decide: red until accepted.
   claim: { want: 'unproven', why: /no Power BI answer shows/, apply: () => {
@@ -43,7 +43,7 @@ export const CHANGES = {
     write('test/claim.test.js', `import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createCompiler } from '../src/index.js';
-test('TWICE doubles, as Power BI does', () => assert.match(createCompiler({ tables: [] }).compile('EVALUATE { TWICE(21) }').sql, /21/));
+test('SELFTESTDOUBLE doubles, as Power BI does', () => assert.match(createCompiler({ tables: [] }).compile('EVALUATE { SELFTESTDOUBLE(21) }').sql, /21/));
 `);
   } },
   'deleted-test': { want: 'owner', why: /changes something main promised/, apply: () => {

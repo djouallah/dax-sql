@@ -1,0 +1,2 @@
+// note: DATESINPERIOD with a calendar, 2 MONTH from a day (missing in the data)
+EVALUATE ROW("n", COUNTROWS(DATESINPERIOD('Gregorian Calendar', DATE(2024, 12, 1), 2, MONTH)), "first", MINX(DATESINPERIOD('Gregorian Calendar', DATE(2024, 12, 1), 2, MONTH), 'Date'[Date]), "last", MAXX(DATESINPERIOD('Gregorian Calendar', DATE(2024, 12, 1), 2, MONTH), 'Date'[Date]))

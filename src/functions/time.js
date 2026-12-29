@@ -38,10 +38,19 @@ const startOf = (d, unit) => ir.fn('start_of', [d, ir.lit(unit, 'string')], 'dat
 const endOf = (d, unit) => ir.fn('end_of', [d, ir.lit(unit, 'string')], 'datetime', { strict: true });
 const and = (...a) => a.reduce((x, y) => ir.op('and', x, y));
 
+function allDates(c, col, env) {
+  const all = ir.values(col.table, new Ctx([], env.ctx.mods), [col], (t, x) => c.scan(t, x));
+  if (c.options.semantics !== 'import') return all;
+  // Classic time intelligence checks the column's whole range, even when the
+  // current selection excludes year 9999. Ordinary reads of that year work.
+  const invalid = ir.op('ge', last(all), ir.dateLit('9999-01-01'));
+  const error = ir.fn('error', [ir.lit('An invalid numeric representation of a date value was encountered.')], 'bool');
+  return ir.filter(all, ir.rowOf(all, 'table'), ir.kase([[invalid, error]], ir.TRUE, 'bool'));
+}
+
 // The column's dates, whatever is filtered, for which `pred(date)` holds.
 function dates(c, col, env, pred) {
-  const all = ir.values(col.table, new Ctx([], env.ctx.mods), [col], (t, x) => c.scan(t, x));
-  const row = ir.rowOf(all, 'table');
+  const all = allDates(c, col, env), row = ir.rowOf(all, 'table');
   return ir.filter(all, row, pred(ir.col(row, 0)));
 }
 const between = (v, lo, hi) => and(ir.op('ge', v, lo), ir.op('le', v, hi));
@@ -154,7 +163,7 @@ function dateAdd(c, args, env, ast) {
   if (ranged && !isDateKey(c.model, col)) return ranged.table;
   // Built from the visible dates (a few for each group), not by testing every date of the
   // column against them (for each group, every date: SQL that grows with the date table).
-  const all = ir.values(col.table, new Ctx([], env.ctx.mods), [col], (t, x) => c.scan(t, x));
+  const all = allDates(c, col, env);
   const out = [];
   // Each visible date moved, where the column has it.
   const vrow = ir.rowOf(visible, 'table');

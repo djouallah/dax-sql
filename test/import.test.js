@@ -10,6 +10,44 @@ const setup = `CREATE TABLE Dim AS SELECT 'x ' AS K; CREATE TABLE Fact AS SELECT
 const q = 'EVALUATE ROW("n",COUNTROWS(VALUES(Dim[K])),"a",COUNTROWS(ALL(Dim)),"k",MAX(Dim[K]))';
 const bim = { model: { tables, relationships: [rel] } };
 
+test('Import TOPNSKIP pages stored rows, without extending a tie or counting the generated blank', async t => {
+  const h = await harness(bim, `CREATE TABLE Dim AS SELECT * FROM (VALUES ('a'), ('b'), ('c'), ('d')) t(K);
+    CREATE TABLE Fact AS SELECT * FROM (VALUES ('a'), ('b'), ('b'), ('x')) t(K)`, { semantics: 'import' });
+  t.after(h.close);
+  const page = 'EVALUATE TOPNSKIP(2,1,SELECTCOLUMNS(Dim,"v",Dim[K]),[v],ASC) ORDER BY [v]';
+  assert.deepEqual(await h.run(page), [{ v: 'b' }, { v: 'c' }]);
+  assert.deepEqual(await h.run('EVALUATE TOPNSKIP(1,1,Fact,Fact[K],ASC)'), [{ K: 'b' }]);
+  assert.deepEqual(await h.run('EVALUATE TOPNSKIP(1,1.0,Fact,Fact[K])'), []);
+  assert.deepEqual(await h.run('EVALUATE TOPNSKIP(1,-1,Fact,Fact[K])'), [{ K: 'x' }]);
+  const keys = 'EVALUATE TOPNSKIP(1,1,VALUES(Dim[K]),Dim[K]) ORDER BY Dim[K]';
+  assert.deepEqual(await h.run(keys), [{ K: null }, { K: 'c' }]);
+  await h.con.run("DELETE FROM Fact WHERE K='x'");
+  assert.deepEqual(await h.sql(h.dax.planSql(keys, { optimize: true }).sql), [{ K: 'c' }]);
+  assert.throws(() => h.dax.compile('EVALUATE TOPNSKIP(1,1,VALUES(Fact[K]),Fact[K])'), /incompatible/);
+  assert.throws(() => h.dax.compile('EVALUATE TOPNSKIP(1,1,ADDCOLUMNS(Dim,"s",COUNTROWS(Fact)),[s])'), /incompatible/);
+  assert.throws(() => createCompiler(tmslToModel(bim)).compile(page), /incompatible/);
+});
+
+test('Import classic time intelligence checks the whole date column for year 9999, even under a filter', async t => {
+  const dates = { name: 'Events', columns: [{ name: 'D', dataType: 'dateTime' }] };
+  const h = await harness({ model: { tables: [dates] } },
+    `CREATE TABLE Events AS SELECT * FROM (VALUES (TIMESTAMP '1066-10-14'), ('2024-02-29'), ('9998-12-31')) t(D)`,
+    { semantics: 'import' });
+  t.after(h.close);
+  const q = 'EVALUATE ROW("d",CALCULATE(FIRSTDATE(Events[D]),Events[D]=dt"2024-02-29"))';
+  const sql = h.dax.compile(q).sql;
+  assert.deepEqual(await h.sql(sql), [{ d: '2024-02-29' }]);
+  const period = n => `DATESINPERIOD(Events[D],dt"2024-02-29",${n})`;
+  assert.deepEqual(await h.run(`EVALUATE ROW("n",COUNTROWS(${period('-1,YEAR')}),
+    "a",MINX(${period('-1,YEAR')},Events[D]),"b",MINX(${period('-12,MONTH')},Events[D]))`),
+    [{ n: 1, a: '2024-02-29', b: '2024-02-29' }]);
+  await h.con.run("INSERT INTO Events VALUES ('9999-01-01')");
+  await assert.rejects(h.sql(sql), /invalid numeric representation/);
+  await assert.rejects(h.run('EVALUATE ENDOFMONTH(Events[D])'), /invalid numeric representation/);
+  await assert.rejects(h.run('EVALUATE DATESBETWEEN(Events[D],dt"2024-01-01",dt"2024-12-31")'), /invalid numeric representation/);
+  assert.deepEqual(await h.run('EVALUATE ROW("lo",MIN(Events[D]),"hi",MAX(Events[D]))'), [{ lo: '1066-10-14', hi: '9999-01-01' }]);
+});
+
 for (const [semantics, link] of [[undefined, rel], ['directlake', rel], ['import', rel],
   ['import', { ...rel, isActive: false, relyOnReferentialIntegrity: true }]]) {
   test(`${semantics ?? 'default'}: blank row and stored text (active: ${link.isActive ?? true})`, async t => {

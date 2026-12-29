@@ -1,6 +1,6 @@
 {
  "reporter": "djouallah",
- "updated": "2026-12-27T11:21:03Z",
+ "updated": "2026-12-29T05:49:27Z",
  "items": [
   {
    "engine": "Polars",
@@ -296,8 +296,8 @@
    "title": "SQL: `now()` is a naive timestamp, so `timezone('UTC', now())` / `now() AT TIME ZONE 'UTC'` is zone-aware and cannot be compared with a TIMESTAMP",
    "author": "djouallah",
    "opened": "2026-12-03",
-   "closed": null,
-   "state": "open"
+   "closed": "2026-12-28",
+   "state": "fixed"
   },
   {
    "engine": "Polars",
@@ -329,8 +329,8 @@
    "title": "Float64 to Decimal cast rounds the wrong way when x * 10^scale lands on a tie",
    "author": "djouallah",
    "opened": "2026-10-19",
-   "closed": null,
-   "state": "open"
+   "closed": "2026-12-28",
+   "state": "fixed"
   },
   {
    "engine": "Polars",

@@ -1,10 +1,10 @@
 {
  "dates-datesbetween-beside-9999": {
-  "hash": "9835f3fe52fb977adcc5fa2c87d1108f216b4122",
-  "error": "A DateTime value is outside of the transportation protocol's supported range. Dates must be between '1899-12-30T00:00:00' and '9999-12-31T23:59:59'."
+  "hash": "f6a8f432d55e1747cbca3fc5fee0a3a1773b45d2",
+  "error": "Query (2, 29) An invalid numeric representation of a date value was encountered."
  },
  "dates-day-filter-tagged": {
-  "hash": "f57544cd656d599c8d6bf55639a04068bb31b3ba",
+  "hash": "443fedeffc6c5a50dfe39196b31fce55a37f6fad",
   "columns": [
    "[ytd]",
    "[qtd]",
@@ -25,7 +25,7 @@
   ]
  },
  "dates-day-filter-untagged": {
-  "hash": "6dda52e3acb1eb45a4ddc13dfb4474d2476044e5",
+  "hash": "48146b1849e5b015d7b3faedff189828ffad9ad8",
   "columns": [
    "[ytd]",
    "[qtd]",
@@ -46,7 +46,7 @@
   ]
  },
  "dates-day-transition-tagged": {
-  "hash": "a65c2283310af4262fd3d5944a858f338cfafc09",
+  "hash": "53b3232695d3ebc8a84b7320eba75978262dd858",
   "columns": [
    "[iter]",
    "[equals]"
@@ -59,7 +59,7 @@
   ]
  },
  "dates-day-transition-untagged": {
-  "hash": "bea4dc722e6ab9b7a1d63aa356e091abfaac2b2f",
+  "hash": "b97f932edc96b6e652ac0378f7e8219582d7adcb",
   "columns": [
    "[iter]",
    "[equals]"
@@ -72,27 +72,45 @@
   ]
  },
  "dates-endofmonth-beside-9999": {
-  "hash": "3f6334c87293f0833670a6bcb46c0c015c16afbb",
-  "error": "A DateTime value is outside of the transportation protocol's supported range. Dates must be between '1899-12-30T00:00:00' and '9999-12-31T23:59:59'."
+  "hash": "a5b51a8ba9948aa4f15e168c6a5307933f877c0e",
+  "error": "Query (2, 24) An invalid numeric representation of a date value was encountered."
  },
  "dates-firstdate-beside-9998": {
-  "hash": "57a7af81455e6db3fbe57e75562f57794f4f6739",
-  "error": "A DateTime value is outside of the transportation protocol's supported range. Dates must be between '1899-12-30T00:00:00' and '9999-12-31T23:59:59'."
+  "hash": "b6ec301380290d5066af6be5baa53f1c26f31b3e",
+  "columns": [
+   "[d]"
+  ],
+  "rows": [
+   [
+    "2024-02-29"
+   ]
+  ]
  },
  "dates-firstdate-beside-9999": {
-  "hash": "2549eac0b848f0dcfeb3a20e9f0381929a647124",
-  "error": "A DateTime value is outside of the transportation protocol's supported range. Dates must be between '1899-12-30T00:00:00' and '9999-12-31T23:59:59'."
+  "hash": "209a24678d0e7aabf21227569e856dfb283a835b",
+  "error": "Query (2, 29) An invalid numeric representation of a date value was encountered."
  },
  "dates-minmax-9999": {
-  "hash": "11fba289bba1fe9497dd966bee1837610e7b7909",
-  "error": "A DateTime value is outside of the transportation protocol's supported range. Dates must be between '1899-12-30T00:00:00' and '9999-12-31T23:59:59'."
+  "hash": "1062bd57fd437e5740c312678203ba7db420728f",
+  "columns": [
+   "[lo]",
+   "[hi]",
+   "[n]"
+  ],
+  "rows": [
+   [
+    "1900-10-14",
+    "9999-01-01",
+    1
+   ]
+  ]
  },
  "dates-topnskip-pages": {
-  "hash": "f502d9f02d7dad5b4688456f54dbaf7d936e5089",
+  "hash": "f57c51d93ce767303e102a23da5693460dcbc273",
   "error": "Query cannot be executed as attribute hierarchy for the '<oii>Stamp (26)</oii>' column is not processed."
  },
  "dates-topnskip-tie": {
-  "hash": "9fe5b0b9aa35e66d4a71e28c0dd3fe9680ce1dc1",
+  "hash": "b3fc7145f281916530afbff376bbcc30a3b7d6a7",
   "error": "Query cannot be executed as attribute hierarchy for the '<oii>Mo (29)</oii>' column is not processed."
  }
 }

@@ -68,8 +68,8 @@
   ]
  },
  "numbers-currency-over-zero-raises": {
-  "hash": "a45b6c6148e22e6cb1c80b02b8c4a6bc85ba157f",
-  "error": "Query (2, 19) A division by zero has been encountered."
+  "hash": "515021d0a083dbc4753135351c4c2b778bb26545",
+  "error": "Query (3, 19) A division by zero has been encountered."
  },
  "numbers-currency-sum-wraps": {
   "hash": "b1579e34d97a1c19c7199f95ea51ac0196bd85d8",

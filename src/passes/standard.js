@@ -781,6 +781,14 @@ function fn(x) {
     // away from zero (0.50005, a double a hair below it, is 5000.5 ten-thousandths: 0.5001, where
     // round(v, 4) gives 0.5 on DuckDB 2.0.1).
     case 'currency': {
+      // A whole multiplier preserves the four places. Check the exact product
+      // on engines that don't already wrap it to a signed count of ticks.
+      if (p.k === 'pop' && p.op === 'mul' && p.a.some(v => v.t === 'decimal') && p.a.some(v => v.t === 'int')) {
+        const v = bind({ ...p, t: 'decimal' }, 'cy');
+        const limit = s => cast(lit(s, 'string'), 'decimal');
+        const outside = cond('or', [cond('lt', [v, limit('-922337203685477.5808')]), cond('gt', [v, limit('922337203685477.5807')])]);
+        return P.defined('checked_currency', [v], caseOf([[outside, error(FIXED, 'decimal')]], v, 'decimal'));
+      }
       const v = bind(p, 'cy');
       const four = v.t === 'double'
         ? pop('div', [call('round', [pop('mul', [v, lit(10000, 'int')], 'double'), lit(0, 'int')], 'double'), lit(10000, 'int')], 'decimal')

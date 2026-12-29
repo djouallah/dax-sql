@@ -16,6 +16,9 @@ const UNIT_SQL = { day: 'DAY', week: 'WEEK', month: 'MONTH', quarter: 'QUARTER',
 
 // A value to 15 significant digits.
 const g15 = v => `CAST(printf('%.15g', CAST(${v} AS DOUBLE)) AS DOUBLE)`;
+// Currency wraps in signed 64-bit ten-thousandths. DuckDB's remainder keeps the
+// dividend's sign: reduce first, then shift by a period and a half before reducing again.
+const currency = v => `CAST((((CAST(${v} AS DECIMAL(38,4)) % 1844674407370955.1616 + 2767011611056432.7424) % 1844674407370955.1616) - 922337203685477.5808) AS DECIMAL(19,4))`;
 // The forms of a date as text, after ISO's (strptime takes a month or a day of one digit).
 const EN_US_DATES = ['%m/%d/%Y', '%m/%d/%Y %I:%M:%S %p', '%m/%d/%Y %I:%M %p', '%m/%d/%Y %H:%M:%S', '%m/%d/%Y %H:%M',
   '%B %d, %Y', '%b %d, %Y', '%B %d, %Y %I:%M:%S %p', '%B %d, %Y %I:%M %p', '%B %d, %Y %H:%M:%S', '%B %d, %Y %H:%M',
@@ -41,7 +44,7 @@ export class DuckDBDialect extends Dialect {
   windowKeyBelow(sql) { return /\berror\(/.test(sql); }
   name = 'duckdb';
   // The plan's defined functions DuckDB has its own of (FORMAT's, UNICODE: unicode()).
-  nativeFns = new Set(['format_number', 'format_date', 'dax_format_number', 'dax_format_date', 'unicode', 'exact', 'parse_datetime']);
+  nativeFns = new Set(['format_number', 'format_date', 'dax_format_number', 'dax_format_date', 'unicode', 'exact', 'parse_datetime', 'checked_currency']);
   prepareSql = scalarBounds;
   // Reserve MATERIALIZED for chained, >=3-use, or multi-read large-fact CTEs (>= 250k rows);
   // leave 2-read small leaf CTEs un-fenced so DuckDB 2.0 can push filters and projections across them.
@@ -53,7 +56,16 @@ export class DuckDBDialect extends Dialect {
   type(t) { return t === 'double' ? 'DOUBLE' : super.type(t); }
   // A double to a whole number half away from zero, as DAX converts one (CONVERT(2.5, INTEGER)
   // is 3, of -0.5 -1): DuckDB's cast takes a half to the even number.
-  cast(sql, t, from) { return t === 'int' && from === 'double' ? `CAST(round(${sql}) AS BIGINT)` : super.cast(sql, t); }
+  cast(sql, t, from) {
+    if (t === 'decimal' && from === 'int' && !/^-?\d{1,14}$/.test(sql)) return currency(sql);
+    return t === 'int' && from === 'double' ? `CAST(round(${sql}) AS BIGINT)` : super.cast(sql, t);
+  }
+  neg(sql, t) { return t === 'decimal' ? currency(`(-${sql})`) : `(-${sql})`; }
+  result(sql, op, t, aggregate) {
+    // A direct SUM of fixed sums/differences needs just one wrap, after the grouping.
+    if (t !== 'decimal' || op === 'div') return sql;
+    return aggregate === 'sum' && op !== 'mul' ? sql : currency(sql);
+  }
   // A number with a fraction as a DOUBLE (0.1e0): DuckDB reads 0.1 as a DECIMAL, its sums exact
   // (0.1 + 0.2 = 0.3, which DAX's doubles are not). A whole one too (-1e0): DuckDB reads -1 as an
   // INTEGER, and [Value] * 0 * -1.0 a whole 0, not DAX's -0 (adv-ty-negative-zero-aggregate-probe).
@@ -222,6 +234,7 @@ export class DuckDBDialect extends Dialect {
       case 'quotient': return `CAST(trunc(${x} / ${y}) AS BIGINT)`;
       case 'round': return `round(${x}, CAST(${y} AS INTEGER))`;
       // A fixed decimal: four places, within a 64-bit count of ten-thousandths.
+      case 'checked_currency': return x; // result() already wrapped the product.
       case 'currency': {
         const body = v => `CASE WHEN abs(${v}) >= 922337203685477.5808 THEN error('DAX: the result of a conversion or arithmetic operation is too large or too small for a fixed decimal number')
         ELSE round(${v}, 4) END`;
@@ -382,7 +395,8 @@ export class DuckDBDialect extends Dialect {
       // extra.exact: a sum of floating-point values as a DECIMAL's, the same in any order (a
       // measure written twice and compared: a RANKX's row and the rows it ranks); extra.keep: left
       // the DECIMAL it is, for another exact sum to add.
-      case 'sum': if (extra.order?.length) return `SUM(${x} ORDER BY ${extra.order.join(', ')})${f}`;
+      case 'sum': if (extra.t === 'decimal') return currency(`SUM(${x}${extra.order?.length ? ` ORDER BY ${extra.order.join(', ')}` : ''})${f}`);
+        if (extra.order?.length) return `SUM(${x} ORDER BY ${extra.order.join(', ')})${f}`;
         return extra.exact && extra.t === 'double'
         ? (extra.keep ? `SUM(CAST(${x} AS DECIMAL(38,15)))${f}` : `CAST(SUM(CAST(${x} AS DECIMAL(38,15)))${f} AS DOUBLE)`)
         : `SUM(${x})${f}`;

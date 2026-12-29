@@ -243,7 +243,12 @@ export function toSubstrait(plan, options = {}) {
     // of one type: its divide of two integers is the integer quotient).
     if (asLambda(x)) {
       const ps = x.a.map(y => typeOf(readType(y)));
-      const body = call(OPS[x.op], x.a.map((y, i) => (KIND[readType(y)] === KIND[x.t] ? param(i) : { cast: { type: typeOf(x.t), input: param(i), failureBehavior: 'FAILURE_BEHAVIOR_THROW_EXCEPTION' } })), x.t, x.nn);
+      const body = call(OPS[x.op], x.a.map((y, i) => {
+        if (KIND[readType(y)] === KIND[x.t]) return param(i);
+        // A whole multiplier needs all 19 integer digits, not a currency's 15.
+        const target = x.op === 'mul' && x.t === 'decimal' && readType(y) === 'int' ? type('decimal(19,0)') : typeOf(x.t);
+        return { cast: { type: target, input: param(i), failureBehavior: 'FAILURE_BEHAVIOR_THROW_EXCEPTION' } };
+      }), x.t, x.nn);
       return invoke(`${x.op}/${x.a.length}:${x.t}`, ps, body, x.a.map(S));
     }
     if (OPS[x.op]) return call(OPS[x.op], x.a.map(S), x.t, x.nn);

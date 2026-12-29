@@ -191,6 +191,36 @@ test('a column a query defines is not visible to another compilation made in its
   assert.throws(() => other.compile('EVALUATE VALUES(T[OnlyHere])'), { code: 'SEMANTIC' });
 });
 
+test('currency addition and subtraction wrap a signed count of ten-thousandths', async () => {
+  const q = `EVALUATE VAR a = CURRENCY(922337203685477) VAR u = CURRENCY(0.0001)
+    VAR hi = a + CURRENCY(0.5807) VAR lo = hi + u
+    RETURN ROW("reported",a+CURRENCY(1)<0,"max",hi>0,"min",lo<0,"under",lo-u==hi,
+      "mixed",a+1<0,"double",a+1.0>0,"blank",a+BLANK()==a,"sum",SUMX({1,2},a),
+      "product",a*2,"cast",CURRENCY(922337203685478)<0)`;
+  for (const { sql } of [c.compile(q), c.planSql(q, { optimize: true })])
+    assert.deepEqual((await con.runAndReadAll(sql)).getRows(), [[true, true, true, true, true, true, true, -1.1616, -1.1616, true]]);
+
+  await con.run(`CREATE TABLE Money AS SELECT v::DECIMAL(19,4) AS v FROM
+    (VALUES (922337203685477.5807), (0.0001), (NULL)) t(v)`);
+  const m = createCompiler({ tables: [{ name: 'Money', columns: [{ name: 'v', type: 'decimal' }] }] }, { castOutput: false });
+  const text = async q => (await con.runAndReadAll(`SELECT CAST(x AS VARCHAR) FROM (${m.compile(q).sql})`)).getRows();
+  assert.deepEqual(await text('EVALUATE ROW("x",SUM(Money[v]))'), [['-922337203685477.5808']]);
+  assert.deepEqual(await text('EVALUATE SELECTCOLUMNS(Money,"x",Money[v]+CURRENCY(0.0001)) ORDER BY [x]'),
+    [['-922337203685477.5808'], ['0.0001'], ['0.0002']]);
+  assert.deepEqual(await text(`EVALUATE VAR t=VALUES(Money[v])
+    RETURN ADDCOLUMNS(t,"x",VAR cur=[v] RETURN SUMX(FILTER(t,[v]>=cur),[v])) ORDER BY [v] DESC`),
+    [['922337203685477.5807'], ['-922337203685477.5808'], ['-922337203685477.5808']]);
+  const product = 'EVALUATE ROW("x",MIN(Money[v])*1000000000000000)';
+  assert.deepEqual(await text(product), [['100000000000.0000']]);
+  // The SQL reader uses the lambda arguments, but a Substrait consumer runs its body.
+  const { lambda } = m.substrait(product).plan.namedLambdas.find(l => l.name === 'mul/2:decimal');
+  const d = lambda.body.scalarFunction.arguments[1].value.cast.type.decimal;
+  assert.ok(d.precision - d.scale >= 19);
+  assert.deepEqual(await run(row('ISERROR(CURRENCY(90000000000000)*20)')), [[false]]);
+  for (const dialect of ['tsql', 'polars', 'sparksql'])
+    assert.match(createCompiler({ tables: [] }, { dialect }).compile(row('CURRENCY(90000000000000)*20')).sql, /922337203685477/);
+});
+
 test('DIVIDE of a fixed decimal by a whole number keeps its last ten-thousandth', async () => {
   await con.run('CREATE TABLE M(money DECIMAL(19,4)); INSERT INTO M VALUES (9000000000000.0001)');
   const m = createCompiler({ tables: [{ name: 'M', columns: [{ name: 'money', type: 'decimal' }] }] });

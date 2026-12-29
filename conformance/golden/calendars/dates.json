@@ -1,0 +1,98 @@
+{
+ "dates-datesbetween-beside-9999": {
+  "hash": "9835f3fe52fb977adcc5fa2c87d1108f216b4122",
+  "error": "A DateTime value is outside of the transportation protocol's supported range. Dates must be between '1899-12-30T00:00:00' and '9999-12-31T23:59:59'."
+ },
+ "dates-day-filter-tagged": {
+  "hash": "f57544cd656d599c8d6bf55639a04068bb31b3ba",
+  "columns": [
+   "[ytd]",
+   "[qtd]",
+   "[mtd]",
+   "[dates]",
+   "[keep]",
+   "[flag]"
+  ],
+  "rows": [
+   [
+    3,
+    3,
+    2,
+    3,
+    2,
+    2
+   ]
+  ]
+ },
+ "dates-day-filter-untagged": {
+  "hash": "6dda52e3acb1eb45a4ddc13dfb4474d2476044e5",
+  "columns": [
+   "[ytd]",
+   "[qtd]",
+   "[mtd]",
+   "[dates]",
+   "[keep]",
+   "[flag]"
+  ],
+  "rows": [
+   [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ]
+  ]
+ },
+ "dates-day-transition-tagged": {
+  "hash": "a65c2283310af4262fd3d5944a858f338cfafc09",
+  "columns": [
+   "[iter]",
+   "[equals]"
+  ],
+  "rows": [
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "dates-day-transition-untagged": {
+  "hash": "bea4dc722e6ab9b7a1d63aa356e091abfaac2b2f",
+  "columns": [
+   "[iter]",
+   "[equals]"
+  ],
+  "rows": [
+   [
+    2,
+    null
+   ]
+  ]
+ },
+ "dates-endofmonth-beside-9999": {
+  "hash": "3f6334c87293f0833670a6bcb46c0c015c16afbb",
+  "error": "A DateTime value is outside of the transportation protocol's supported range. Dates must be between '1899-12-30T00:00:00' and '9999-12-31T23:59:59'."
+ },
+ "dates-firstdate-beside-9998": {
+  "hash": "57a7af81455e6db3fbe57e75562f57794f4f6739",
+  "error": "A DateTime value is outside of the transportation protocol's supported range. Dates must be between '1899-12-30T00:00:00' and '9999-12-31T23:59:59'."
+ },
+ "dates-firstdate-beside-9999": {
+  "hash": "2549eac0b848f0dcfeb3a20e9f0381929a647124",
+  "error": "A DateTime value is outside of the transportation protocol's supported range. Dates must be between '1899-12-30T00:00:00' and '9999-12-31T23:59:59'."
+ },
+ "dates-minmax-9999": {
+  "hash": "11fba289bba1fe9497dd966bee1837610e7b7909",
+  "error": "A DateTime value is outside of the transportation protocol's supported range. Dates must be between '1899-12-30T00:00:00' and '9999-12-31T23:59:59'."
+ },
+ "dates-topnskip-pages": {
+  "hash": "f502d9f02d7dad5b4688456f54dbaf7d936e5089",
+  "error": "Query cannot be executed as attribute hierarchy for the '<oii>Stamp (26)</oii>' column is not processed."
+ },
+ "dates-topnskip-tie": {
+  "hash": "9fe5b0b9aa35e66d4a71e28c0dd3fe9680ce1dc1",
+  "error": "Query cannot be executed as attribute hierarchy for the '<oii>Mo (29)</oii>' column is not processed."
+ }
+}

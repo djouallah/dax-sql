@@ -370,5 +370,9 @@
     1
    ]
   ]
+ },
+ "limits-quotient-of-stored-bigint": {
+  "hash": "e764f5e7449e14636b75f1fae66656218f735910",
+  "error": "Query (2, 50) An argument of function 'MOD' has the wrong data type or the result is too large or too small."
  }
 }

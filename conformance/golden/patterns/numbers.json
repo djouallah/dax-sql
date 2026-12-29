@@ -1,0 +1,17 @@
+{
+ "numbers-currency-column-shares": {
+  "hash": "84f9462a5b961f2ec22af56820b8c4bfa48fef8a",
+  "columns": [
+   "[thirds]",
+   "[divide]",
+   "[decimal]"
+  ],
+  "rows": [
+   [
+    1066570.6666,
+    457101.7146,
+    1279884.8
+   ]
+  ]
+ }
+}

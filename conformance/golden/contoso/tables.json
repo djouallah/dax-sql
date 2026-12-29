@@ -446,6 +446,41 @@
    ]
   ]
  },
+ "tables-selectcolumns-own-names": {
+  "hash": "5754407598c9981ab0b8de76277efd5975065f26",
+  "columns": [
+   "[Y]",
+   "[Z]",
+   "[Color]"
+  ],
+  "rows": [
+   [
+    "Blue",
+    "Blue",
+    "Cap"
+   ],
+   [
+    "Black",
+    "Black",
+    "Helmet"
+   ],
+   [
+    "Red",
+    "Red",
+    "Jersey"
+   ],
+   [
+    "Black",
+    "Black",
+    "Mountain Bike"
+   ],
+   [
+    "Red",
+    "Red",
+    "Road Bike"
+   ]
+  ]
+ },
  "tables-start-at-asc-decimal-measure": {
   "hash": "3f26c44e058023b7b4918b8cdcc6420ce9807709",
   "columns": [

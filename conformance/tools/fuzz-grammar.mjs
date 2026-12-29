@@ -8,6 +8,9 @@
 // ALLSELECTED, AND / OR / NOT, text (CONCATENATEX, LEN, LEFT, UPPER), DATESINPERIOD and
 // PARALLELPERIOD, INDEX, tables (SUMMARIZE, CROSSJOIN, UNION, GENERATE), calculation groups, and
 // the model's row-level roles. Without it, a seed draws what it always drew (fuzz, fuzz2).
+// `wide` (agree.mjs, a pull request's comparison: tools/pr/compare.mjs) adds to that: fixed decimals
+// and CONVERT, QUOTIENT, MOD, IFERROR, FORMAT, and the model's calendars. Without it, a seed of
+// `extended` draws what it always drew.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { modelDir, readBim } from './suite.mjs';
@@ -60,6 +63,19 @@ export const CONFIG = {
     calc: ['Adjust[Adjust]'],
     roles: ['Retail', 'Europe'],
   },
+  features: {
+    dims: ['Product[Product]', 'Product[Category]', 'Product[Color]', 'Store[Store]', 'Store[City]', 'Store[Country]', 'Date[Year]', 'Date[Quarter]', 'Date[Month]', 'Date[Month Name]', 'Date[Week]', 'Date[Day Name]', 'Date[Working Day]'],
+    date: 'Date[Date]',
+    facts: ['Sales[Quantity]', 'Sales[Amount]', 'Sales[Cost]'],
+    countTables: ['Sales', 'Product', 'Store', 'Date'],
+    tables: ['Product', 'Store', 'Date', 'Sales'],
+    inactive: ['Sales[Date]', 'Date[Date]'],
+    factTables: ['Sales'],
+    calc: ['Fmt[Fmt]'],
+    roles: [],
+    calendars: ['Gregorian Calendar', 'ISO Week Calendar'],
+    notNumbers: ['Level'],
+  },
 };
 
 // mulberry32: a seeded generator.
@@ -93,7 +109,7 @@ export function csv(model, table) {
   return { cols: split(head), rows: rows.map(split) };
 }
 
-export function generator(model, seed, { extended = false } = {}) {
+export function generator(model, seed, { extended = false, wide = false } = {}) {
   const cfg = CONFIG[model];
   if (!cfg) throw new Error(`fuzz: no config for model ${model}`);
   const rand = seeded(seed);
@@ -106,7 +122,7 @@ export function generator(model, seed, { extended = false } = {}) {
   const types = new Map(), measures = [];
   for (const t of bim.model.tables) {
     for (const c of t.columns ?? []) types.set(`${t.name}[${c.name}]`, c.dataType);
-    for (const m of t.measures ?? []) measures.push(m.name);
+    for (const m of t.measures ?? []) if (!cfg.notNumbers?.includes(m.name)) measures.push(m.name);
   }
   const valueCache = new Map();
   const parts = ref => { const m = /^(.*)\[(.*)\]$/.exec(ref); return { table: m[1], col: m[2] }; };
@@ -145,7 +161,7 @@ export function generator(model, seed, { extended = false } = {}) {
   // --- filters (CALCULATE's arguments) ---
   function filter() {
     const d = pick(cfg.dims), c = col(d);
-    const k = int(0, extended ? 17 : 13);
+    const k = int(0, wide ? 20 : extended ? 17 : 13);
     switch (k) {
       case 0: return `${c} = ${value(d)}`;
       case 1: return `${c} <> ${value(d)}`;
@@ -165,9 +181,14 @@ export function generator(model, seed, { extended = false } = {}) {
       case 14: return `NOT(${c} IN { ${someValues(d, int(1, 2)).join(', ')} })`;
       case 15: return `PARALLELPERIOD(${col(cfg.date)}, ${pick([-1, 1, -4])}, ${pick(['MONTH', 'QUARTER', 'YEAR'])})`;
       case 16: return `DATESINPERIOD(${col(cfg.date)}, ${value(cfg.date)}, ${pick([-1, -3, -6, -12])}, ${pick(['DAY', 'MONTH', 'QUARTER', 'YEAR'])})`;
-      default: return `ALLSELECTED(${chance(0.5) ? c : tbl(pick(cfg.tables))})`;
+      case 17: return `ALLSELECTED(${chance(0.5) ? c : tbl(pick(cfg.tables))})`;
+      // wide
+      case 18: return `${col(cfg.date)} = ${value(cfg.date)}`;
+      case 19: return `${pick(['DATESYTD', 'DATESQTD', 'DATESMTD', 'SAMEPERIODLASTYEAR'])}(${calendar()})`;
+      default: return `DATEADD(${calendar()}, ${pick([-1, 1, -2])}, ${pick(['MONTH', 'QUARTER', 'YEAR'])})`;
     }
   }
+  const calendar = () => (cfg.calendars && chance(0.6) ? `'${pick(cfg.calendars)}'` : col(cfg.date));
 
   // --- scalars (a number) ---
   function leaf() {
@@ -185,7 +206,8 @@ export function generator(model, seed, { extended = false } = {}) {
   function scalar(depth) {
     if (depth <= 0 || chance(0.25)) return leaf();
     const e = () => scalar(depth - 1), d = pick(cfg.dims), c = col(d), k = pick([0, 1, 10, 100, 1000]);
-    const n = int(0, extended ? 27 : 19);
+    const n = int(0, wide ? 35 : extended ? 27 : 19);
+    if (n >= 28) return wider(n, e);
     if (n >= 20) return more(n, e, d, c, k);
     switch (n) {
       case 0: case 1: case 2: return `CALCULATE(${e()}, ${Array.from({ length: int(1, 2) }, filter).join(', ')})`;
@@ -206,6 +228,20 @@ export function generator(model, seed, { extended = false } = {}) {
       case 17: return `ABS(${e()})`;
       case 18: return `IF(ISINSCOPE(${c}), ${e()}, ${e()})`;
       default: return `MAX(${e()}, ${e()})`;
+    }
+  }
+  // The wide grammar's.
+  function wider(n, e) {
+    const f = pick(cfg.facts), by = pick([2, 3, 7, 1.1, -4]);
+    switch (n) {
+      case 28: return `CURRENCY(${e()})`;
+      case 29: return `QUOTIENT(${e()}, ${pick([2, 3, 7, -4])})`;
+      case 30: return `CONVERT(${e()}, ${pick(['INTEGER', 'DOUBLE', 'CURRENCY'])})`;
+      case 31: return pick([`DIVIDE(SUM(${col(f)}), ${by})`, `SUM(${col(f)}) / ${by}`, `SUMX(${tbl(pick(cfg.factTables))}, CURRENCY(${pick([1.5, 0.3333, 12])}) / ${by})`]);
+      case 32: return `${pick(['TOTALYTD', 'TOTALQTD', 'TOTALMTD'])}(${e()}, ${calendar()})`;
+      case 33: return `MOD(INT(${e()}), ${pick([2, 7, -3])})`;
+      case 34: return `IFERROR(${e()} / ${e()}, ${pick([0, 'BLANK()', -1])})`;
+      default: return `LEN(FORMAT(${e()}, ${pick(['"#,0.00"', '"0.0%"', '"0"'])}))`;
     }
   }
   // The extended grammar's scalars.
@@ -243,7 +279,7 @@ export function generator(model, seed, { extended = false } = {}) {
     const depth = int(1, 3);
     const named = n => Array.from({ length: n }, (_, i) => `"m${i}", ${scalar(depth)}`).join(', ');
     const sc = (g, f, m) => `SUMMARIZECOLUMNS(${[...dimsOf(g).map(col), ...Array.from({ length: f }, tableFilter), named(m)].join(', ')})`;
-    switch (int(0, extended ? 10 : 6)) {
+    switch (int(0, extended || wide ? 10 : 6)) {
       case 0: case 1: case 2: return `EVALUATE ${sc(int(0, 3), chance(0.4) ? int(1, 2) : 0, int(1, 3))}`;
       case 3: return `EVALUATE ROW(${named(int(1, 3))})`;
       case 4: { const d = pick(cfg.dims); return `EVALUATE ADDCOLUMNS(VALUES(${col(d)}), ${named(int(1, 2))})`; }
@@ -262,7 +298,7 @@ export function generator(model, seed, { extended = false } = {}) {
     query() {
       const text = dax();
       // A row-level role now and then (extended): the rows it keeps.
-      const roles = extended && cfg.roles.length && chance(0.1) ? [pick(cfg.roles)] : null;
+      const roles = (extended || wide) && cfg.roles.length && chance(0.1) ? [pick(cfg.roles)] : null;
       return { dax: text, roles };
     },
   };

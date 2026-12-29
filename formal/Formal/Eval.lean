@@ -197,6 +197,12 @@ def castV (to : String) (v : Value) : Value :=
   | .str s, "string" => .str s
   | .bool b, "bool" => .bool b
   | .str s, "datetime" => .str s
+  | .num f, "int" =>
+    -- To the nearest whole number. A half is left open (a double's goes to the even one, a
+    -- decimal's away from zero), and one past a BIGINT is uninterpreted.
+    if f.isNaN || Float.abs f >= 9223372036854775808.0 then standIn "" "cast:int" to true false [v]
+    else if f - Float.floor f == 0.5 then .err "UNMODELED: a half as a whole number"
+    else .int (floatToInt (Float.round f))
   | _, _ => standIn "" ("cast:" ++ to) to true false [v]
 
 -- --- dates and the standard functions the evaluator knows ------------------------------------------

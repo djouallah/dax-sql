@@ -1,4 +1,4 @@
-// dax-sql held to itself, with no Power BI: random queries (fuzz-grammar.mjs, extended) over each
+// dax-sql held to itself, with no Power BI: random queries (fuzz-grammar.mjs, wide) over each
 // model and its data, each compiled every way its SQL can be written and run on DuckDB:
 //   - compile() (the plan unnested, every engine's), and planSql's unnested and optimized plans
 //     (decorrelated by two passes of their own): the same rows (rows.mjs), or the same failure;
@@ -45,7 +45,7 @@ for (const model of MODELS) {
     try { sql = write(); } catch (err) { return { error: message(err), dax: err instanceof DaxError, raw: !(err instanceof DaxError) }; }
     try { return { rows: (await db.con.runAndReadAll(sql)).getRowsJS().map(r => r.map(value)) }; } catch (err) { return { error: `DuckDB: ${err.message.split('\n')[0]}`, engine: true }; }
   };
-  const g = generator(model, SEED, { extended: true }), made = [];
+  const g = generator(model, SEED, { wide: true }), made = [];
   for (let i = 0; i < COUNT; i++) {
     const { dax, roles } = g.query();
     made.push(dax);

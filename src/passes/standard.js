@@ -819,7 +819,16 @@ function fn(x) {
       }
       return pop('sub', [p, pop('mul', [q, call('floor', [pop('div', [p, q], 'double')], 'double')], x.t)], x.t);
     }
-    case 'quotient': if (p.t === 'int' && q.t === 'int') return call('idiv', [p, q], 'int'); return cast(call('trunc', [pop('div', [p, q], 'double')], 'double'), 'int');
+    // QUOTIENT divides as doubles. Power BI adds half to the truncated magnitude
+    // before converting it: even an odd integer above 2^52 rounds up that way.
+    case 'quotient': {
+      const den = pop('nullif', [cast(q, 'double'), int(0)], 'double');
+      const v = bind(call('trunc', [pop('div', [cast(p, 'double'), den], 'double')], 'double'), 'quotient');
+      const magnitude = call('abs', [v], 'double');
+      const rounded = call('floor', [pop('add', [magnitude, lit(0.5, 'double')], 'double')], 'double');
+      const signed = pop('mul', [call('sign', [v], 'double'), rounded], 'double');
+      return domainError('QUOTIENT', cond('ge', [magnitude, lit(2 ** 63, 'double')]), call('try_cast', [signed], 'int'), 'int');
+    }
     case 'int': return cast(call('floor', [p], 'double'), 'int');
     // Half away from zero, of the value read to 15 digits (ROUND(1.005, 2) is 1.01: 1.005 is
     // 1.00499… in binary, which an engine's round takes down).

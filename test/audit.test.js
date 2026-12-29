@@ -82,12 +82,30 @@ test('PARTITIONBY on a related table\'s column is an error', () => {
   assert.throws(() => createCompiler(m).compile(row('COUNTROWS(INDEX(1, ALL(F), ORDERBY(F[amount]), PARTITIONBY(D[id])))')), { code: 'SEMANTIC' });
 });
 
-test('a whole number past 2^53 is exact: strict filter and QUOTIENT; MOD of it raises, as Power BI\'s', async () => {
+test('a whole number past 2^53 stays exact in a strict filter; MOD of it raises', async () => {
   assert.deepEqual(await run(row('CALCULATE(COUNTROWS(N),N[k] == 9007199254740993)')), [[1n]]);
-  assert.deepEqual(await run('EVALUATE ROW("q",QUOTIENT(MAX(N[k]),1),"m2",MOD(-7,3),"m3",MOD(7,-3),"q2",QUOTIENT(-7,2))'),
-    [[9007199254740993n, 2n, -2n, -3n]]);
+  assert.deepEqual(await run('EVALUATE ROW("m2",MOD(-7,3),"m3",MOD(7,-3))'), [[2n, -2n]]);
   // A quotient past 2^40 (limits-mod-past-2-53: Power BI's MOD(9007199254740993, 2) raises).
   await assert.rejects(run('EVALUATE ROW("m",MOD(MAX(N[k]),2))'), /MOD/);
+});
+
+test('QUOTIENT divides as doubles before truncating, even for two whole numbers', async () => {
+  assert.deepEqual(await run(`EVALUATE ROW("q",QUOTIENT(MAX(N[k]),1),
+    "same",QUOTIENT(9007199254740993,1)==9007199254740993,"third",QUOTIENT(-9007199254740993,3),
+    "den",QUOTIENT(9007199254740992,9007199254740993),"neg",QUOTIENT(-7,2),"blank",QUOTIENT(BLANK(),1))`),
+    [[9007199254740992n, false, -3002399751580330n, 1n, -3n, null]]);
+  assert.deepEqual(await run('EVALUATE SELECTCOLUMNS(N,"q",QUOTIENT(N[k],1))'), Array(3).fill([9007199254740992n]));
+  assert.deepEqual(await run(`EVALUATE ROW("odd",QUOTIENT(4503599627370497,1),
+    "negative",QUOTIENT(-4503599627370497,1),"even",QUOTIENT(4503599627370498,1),
+    "last",QUOTIENT(9223372036854774784,1))`),
+    [[4503599627370498n, -4503599627370498n, 4503599627370498n, 9223372036854774784n]]);
+  assert.deepEqual(await run(row('QUOTIENT(BLANK(),0)')), [[null]]);
+  await assert.rejects(run(row('QUOTIENT(7,0)')), /QUOTIENT/);
+  for (const n of ['9223372036854775807', '-9223372036854775807']) {
+    const q = `QUOTIENT(${n},1)`;
+    await assert.rejects(run(row(q)), /QUOTIENT/);
+    assert.deepEqual(await run(`EVALUATE ROW("error",ISERROR(${q}),"fallback",IFERROR(${q},-1))`), [[true, -1n]]);
+  }
 });
 
 test('a cast after a left join keeps the unmatched row on every plan route', async () => {

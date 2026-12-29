@@ -20,7 +20,7 @@ const append = (file, text) => writeFileSync(file, readFileSync(file, 'utf8') + 
 // A function Power BI does not have (another name of EVEN).
 const invented = () => {
   edit('src/functions/scalar.js', " EVEN: plain('even', 'int', { dates: true }),", " EVEN: plain('even', 'int', { dates: true }), SELFTESTEVEN: plain('even', 'int', { dates: true }),");
-  edit('src/functions/index.js', "'NOT', 'EVEN', 'ODD',", "'NOT', 'EVEN', 'SELFTESTEVEN', 'ODD',");
+  edit('src/functions/index.js', "'FACT', 'EVEN', 'ODD',", "'FACT', 'EVEN', 'SELFTESTEVEN', 'ODD',");
 };
 export const CHANGES = {
   // Safe: green.

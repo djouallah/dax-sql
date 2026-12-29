@@ -57,6 +57,29 @@ test('Import trims stored text, not expressions, and uses its own text limit', a
   t.after(h.close);
   assert.deepEqual(await h.run('EVALUATE SELECTCOLUMNS(Dim,"stored",LEN(Dim[K]),"expr",LEN(Dim[K]&" ")) ORDER BY [stored]'),
     [{ stored: 1, expr: 2 }, { stored: 32766, expr: 32767 }]);
+  for (const [expr, length] of [['Dim[K]', 32766], ['LEFT(Dim[K],32764)', 32764]]) {
+    const rows = await h.run(`EVALUATE SELECTCOLUMNS(Dim,"v",${expr}) ORDER BY [v]`);
+    assert.deepEqual(rows.map(r => r.v.length), [1, length]);
+  }
+  assert.deepEqual(await h.run('EVALUATE ROW("n",MAXX(TOPN(1,Dim,Dim[K],DESC),LEN(Dim[K])))'), [{ n: 32766 }]);
+  assert.deepEqual(await h.run('EVALUATE SELECTCOLUMNS(Dim,"r",RANKX(ALL(Dim),Dim[K],,ASC)) ORDER BY [r]'), [{ r: 1 }, { r: 2 }]);
+});
+
+test('Import counts the same spellings together as DISTINCT', async t => {
+  const h = await harness({ model: { tables } }, `${setup}; INSERT INTO Dim VALUES ('X'),(NULL)`, { semantics: 'import' });
+  t.after(h.close);
+  assert.equal((await h.run('EVALUATE DISTINCT(Dim[K])')).length, 2);
+  assert.deepEqual(await h.run(`EVALUATE ROW("n",DISTINCTCOUNT(Dim[K]),"d",COUNTROWS(DISTINCT(Dim[K])),
+    "nb",DISTINCTCOUNTNOBLANK(Dim[K]))`), [{ n: 2, d: 2, nb: 1 }]);
+});
+
+test('a rolled-up text key has no first spelling in either mode', async t => {
+  for (const semantics of ['import', 'directlake']) {
+    const h = await harness({ model: { tables } }, `${setup}; INSERT INTO Dim VALUES ('z')`, { semantics, trailingSpaces: () => true });
+    t.after(h.close);
+    const rows = await h.run('EVALUATE SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(Dim[K],"Total"),"last",MAX(Dim[K])) ORDER BY [Total] DESC');
+    assert.deepEqual(rows[0], { K: null, Total: true, last: 'z' });
+  }
 });
 
 test('Direct Lake stays the default; Import accepts integrity and missing-key facts', async t => {

@@ -242,11 +242,17 @@ const PLAIN_POPS = new Set(['and', 'or', 'not', 'eq', 'ne', 'key', 'lt', 'le', '
 const NUM = new Set(['int', 'double', 'decimal', 'currency']);
 // The standard functions the evaluator gives their meaning (Eval.lean: callKnown).
 const KNOWN_CALLS = new Set(['error', 'abs', 'floor', 'length', 'least', 'date_trunc_day', 'date_trunc_year', 'add_days', 'date_diff_day']);
+// Text of more than letters, digits and spaces: its place in Power BI's order is not modeled
+// (Value.lean), so a plan that holds one and compares text by order is not held to DuckDB's.
+const UNORDERED_TEXT = /[^A-Za-z0-9 ]/;
+const ORDER_POPS = new Set(['lt', 'le', 'gt', 'ge']);
 function interpreted(text) {
-  let ok = true;
+  let ok = true, textOrder = false, unordered = false;
   const walk = x => {
     if (!ok || !x || typeof x !== 'object') return;
     if (Array.isArray(x)) { x.forEach(walk); return; }
+    if (x.k === 'lit' && x.t === 'string' && UNORDERED_TEXT.test(x.v ?? '')) unordered = true;
+    if (x.k === 'pop' && ORDER_POPS.has(x.op) && x.a.some(y => y.t === 'string')) textOrder = true;
     if (x.k === 'op' || x.k === 'fn' || (typeof x.k === 'string' && x.k.startsWith('unmodeled'))) ok = false;
     else if (x.k === 'pop' && !PLAIN_POPS.has(x.op)
       && !(x.op === 'call' && KNOWN_CALLS.has(x.name))
@@ -256,7 +262,7 @@ function interpreted(text) {
     for (const v of Object.values(x)) walk(v);
   };
   walk(JSON.parse(text));
-  return ok;
+  return ok && !(textOrder && unordered);
 }
 // A DuckDB value as the evaluator writes it (Value.lean: canon).
 const canonOf = v => {
@@ -277,7 +283,7 @@ function sameAsLean(lean, rows) {
   if (got.length !== x.rows.length) return false;
   // (Ordered by text of more than letters, digits and spaces: in Power BI's order, which the
   // evaluator does not model; the rows in any order.)
-  if (!x.ordered || x.keys.flat().some(k => /^'.*[^A-Za-z0-9 ].*'$/.test(k))) return bag(got) === bag(x.rows);
+  if (!x.ordered || x.keys.flat().some(k => /^'.*'$/.test(k) && UNORDERED_TEXT.test(k.slice(1, -1)))) return bag(got) === bag(x.rows);
   let i = 0;
   while (i < x.rows.length) {
     let j = i + 1;

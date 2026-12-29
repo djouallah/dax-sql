@@ -7,5 +7,5 @@
  "limits-detailrows-filtered": {"hash":"fc46abe535184b2bcaefc083ad3a14c5d86f0312","same":true},
  "limits-multi-evaluate-limits": {"hash":"1df4e6423cc57f01cdaffff5afb397bf82862bad","same":true},
  "limits-path-deep": {"hash":"07a92b3aa048fcc91505dff8fd8f93dcba897122","same":true},
- "limits-quotient-of-stored-bigint": {"hash":"e764f5e7449e14636b75f1fae66656218f735910","error":"Query (2, 50) An argument of function 'MOD' has the wrong data type or the result is too large or too small."}
+ "limits-quotient-of-stored-bigint": {"hash":"434dbb88e66eccd237f3359327661fa99e35ad66","columns":["[q]","[less]","[same]"],"rows":[[9007199254740992,3002399751580330,false]]}
 }

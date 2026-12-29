@@ -22,7 +22,7 @@
  "tables-naturalleftouterjoin-measure-if-maxx": {"hash":"41c183fde426342d82a59b455da23762948fa7bf","same":true},
  "tables-naturalleftouterjoin-measure-maxx": {"hash":"17388c0aa1bb6366366610a1f4afe20f1bcdebf5","same":true},
  "tables-order-by-measure-desc": {"hash":"21992b08c2c88311a68e9f0552cd4fb243e01dcc","same":true},
- "tables-selectcolumns-own-names": {"hash":"5754407598c9981ab0b8de76277efd5975065f26","columns":["[Y]","[Z]","[Color]"],"rows":[["Blue","Blue","Cap"],["Black","Black","Helmet"],["Red","Red","Jersey"],["Black","Black","Mountain Bike"],["Red","Red","Road Bike"]]},
+ "tables-selectcolumns-own-names": {"hash":"5754407598c9981ab0b8de76277efd5975065f26","same":true},
  "tables-start-at-asc-decimal-measure": {"hash":"3f26c44e058023b7b4918b8cdcc6420ce9807709","same":true},
  "tables-start-at-before-first": {"hash":"c90ac1d10f4af9b9c343a524656a3236be6cfcfe","same":true},
  "tables-start-at-desc-decimal-literal": {"hash":"cedb1df5e340c0d927fc179621b765cb000af57d","same":true},

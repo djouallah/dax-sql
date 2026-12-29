@@ -1,10 +1,10 @@
 {
- "calendars-datesinperiod-after-all": {"hash":"8fe0a306cbcd75d8c169739c35e59cc43b9e44a3","columns":["[n]","[first]","[last]"],"rows":[[84,"2024-01-01","2025-03-30"]]},
+ "calendars-datesinperiod-after-all": {"hash":"8fe0a306cbcd75d8c169739c35e59cc43b9e44a3","same":true},
  "calendars-datesinperiod-before-all": {"hash":"ad23906bc87565a05db84787fac1b273f5fa1f34","columns":["[n]","[first]","[last]"],"rows":[[84,"2024-01-01","2025-03-30"]]},
- "calendars-datesinperiod-missing-back-days": {"hash":"1b87e74112fda118fb71a771b1694c0c7425a9bf","columns":["[n]","[first]","[last]"],"rows":[[84,"2024-01-01","2025-03-30"]]},
+ "calendars-datesinperiod-missing-back-days": {"hash":"1b87e74112fda118fb71a771b1694c0c7425a9bf","same":true},
  "calendars-datesinperiod-missing-forward-days": {"hash":"78c3429dcb7cdb4f241a9c053fd925554358390c","columns":["[n]","[first]","[last]"],"rows":[[84,"2024-01-01","2025-03-30"]]},
  "calendars-datesinperiod-missing-forward-months": {"hash":"154720e6807137f01ea4b531f24f676bdcc125f0","columns":["[n]","[first]","[last]"],"rows":[[84,"2024-01-01","2025-03-30"]]},
  "calendars-datesinperiod-missing-forward-year": {"hash":"873a34b1f5974b835381e826bb3a1d8f0d1fe010","columns":["[n]","[first]","[last]"],"rows":[[84,"2024-01-01","2025-03-30"]]},
- "calendars-datesinperiod-present-back-days": {"hash":"76bc0aa666a6a1488bd004a1609c33076d757b17","columns":["[n]","[first]","[last]"],"rows":[[3,"2025-03-26","2025-03-28"]]},
- "calendars-datesinperiod-present-forward-months": {"hash":"f70cacff83caa46800899fbcae61a745353733b3","columns":["[n]","[first]","[last]"],"rows":[[26,"2025-01-05","2025-02-27"]]}
+ "calendars-datesinperiod-present-back-days": {"hash":"76bc0aa666a6a1488bd004a1609c33076d757b17","same":true},
+ "calendars-datesinperiod-present-forward-months": {"hash":"f70cacff83caa46800899fbcae61a745353733b3","same":true}
 }

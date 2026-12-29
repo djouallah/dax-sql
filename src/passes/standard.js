@@ -662,8 +662,9 @@ function textInteger(p) {
     const plain = matches(p, '^[-+]?[0-9]+$');
     direct = bind(call('try_cast', [caseOf([[plain, p]], S(null), 'string')], 'int'), 'direct');
     p = bind(caseOf([[cond('isnull', [direct]), p]], S(null), 'string'), 'other');
-    const clean = strip(call('trim', [p], 'string'), '[,$]');
-    const s = bind(call('regexp_replace', [clean, S('^\\((.*)\\)$'), S('-\\1')], 'string'), 'digits');
+    const clean = bind(strip(call('trim', [p], 'string'), '[,$]'), 'clean');
+    const negative = tcat(S('-'), strip(clean, '^[(]|[)]$'));
+    const s = bind(caseOf([[matches(clean, '^[(].*[)]$'), negative]], clean, 'string'), 'digits');
     numeric = bind(matches(s, NUMBER_TEXT), 'numeric');
     const sign = cond('eq', [call('left', [s, int(1)], 'string'), S('-')]);
     const mantissa = bind(strip(s, '^[-+]|[eE].*$'), 'mantissa');

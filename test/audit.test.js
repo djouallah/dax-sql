@@ -114,6 +114,10 @@ test('CONVERT reads whole-number text without passing through a double', async (
     "9.007199254740993e15","90071992547409930e-1","-9007199254740992.5"},"n",CONVERT([Value],INTEGER)) ORDER BY [n]`),
     [[-9007199254740992n], [9007199254740993n], [9007199254740993n], [9007199254740993n], [9007199254740994n]]);
   assert.deepEqual(await run(row('CONVERT(MAXX({"1","9007199254740993"},[Value]),INTEGER)')), [[9007199254740993n]]);
+  const accounting = `EVALUATE SELECTCOLUMNS({"(9007199254740993)","($9,007,199,254,740,993)","(1.5)"},
+    "n",CONVERT([Value],INTEGER)) ORDER BY [n]`;
+  assert.deepEqual(await run(accounting), [[-9007199254740993n], [-9007199254740993n], [-2n]]);
+  assert.doesNotMatch(createCompiler({ tables: [] }, { dialect: 'sparksql' }).compile(accounting).sql, /-\\+1/);
   assert.deepEqual(await run(`EVALUATE SELECTCOLUMNS({"",BLANK(),"+12","0"},"n",IFERROR(CONVERT([Value],INTEGER),123)) ORDER BY [n]`),
     [[null], [0n], [12n], [123n]]);
   assert.deepEqual(await run(`EVALUATE SELECTCOLUMNS({"9223372036854775807.4","9223372036854775807.5",

@@ -88,6 +88,23 @@ test('compile gives { sql, columns } with the contract\'s type names; the SQL is
   assert.ok(Array.isArray(s.relations));
 });
 
+test('explicit projection names are independent of the source column lineage', async () => {
+  const q = 'EVALUATE SELECTCOLUMNS(Product, "Y", Product[Color], "Color", Product[Color], Product[ProductKey])';
+  const names = ['[Y]', '[Color]', 'Product[ProductKey]'];
+  for (const dialect of ['duckdb', 'tsql', 'polars', 'sparksql']) {
+    const c = createCompiler(model(), { dialect, columnNames: 'dax' });
+    const { sql, columns } = c.compile(q);
+    assert.deepEqual(columns.map(x => x.name), names);
+    assert.equal(columns[0].lineage, "'Product'[Color]");
+    assert.equal(columns[0].dax, '[Y]');
+    if (dialect === 'duckdb') assert.deepEqual((await h.con.runAndReadAll(sql)).columnNames(), names);
+  }
+  assert.deepEqual(h.dax.compile(q).columns.map(x => x.name), ['Y', 'Color', 'ProductKey']);
+  const c = createCompiler(model(), { columnNames: 'dax' });
+  const defined = 'DEFINE TABLE T = DATATABLE("X", INTEGER, {{1}}) EVALUATE SELECTCOLUMNS(T,"Y",T[X])';
+  assert.deepEqual(await h.sql(c.compile(defined).sql), [{ '[Y]': 1 }]);
+});
+
 test('every built-in dialect compiles to one SELECT with the same columns', () => {
   const duck = createCompiler(model()).compile(Q).columns.map(c => [c.name, c.type]);
   for (const dialect of ['duckdb', 'tsql', 'polars', 'sparksql']) {

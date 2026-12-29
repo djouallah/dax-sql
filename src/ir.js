@@ -342,6 +342,7 @@ export const filter = (src, row, pred) => isLit(pred, true) ? src : ({ k: 'filte
 
 export function project(src, row, items, keep = false) {
   const cols = [...(keep ? src.cols : []), ...items.map(i => ({ name: i.name, lineage: i.lineage ?? null, t: i.t ?? i.expr.t,
+    ...(i.named && i.lineage ? { named: true } : {}),
     ...(i.expr?.dax ? { dax: i.expr.dax } : {}) }))];
   return { k: 'project', src, row, items, keep, cols, base: keep ? src.base : null };
 }

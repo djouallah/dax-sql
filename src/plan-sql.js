@@ -1058,13 +1058,12 @@ function uniqNames(names) {
 // A result column's name in DAX ('Table'[Column], [Name]), and the names a query's columns are
 // output under: DAX's (columnNames: 'dax'), or short ones, where two collide the later ones
 // saying their table.
-export function daxName(c) {
-  const q = c.lineage ? null : qualifiedName(c.name);
-  return c.lineage ? `'${c.lineage.table.name}'[${c.lineage.name}]` : q ? `'${q.table}'[${q.name}]` : `[${c.name}]`;
+export function daxName(c, quote = true) {
+  const q = c.lineage && !c.named ? { table: c.lineage.table.name, name: c.lineage.name } : qualifiedName(c.name);
+  return q ? `${quote ? `'${q.table}'` : q.table}[${q.name}]` : `[${c.name}]`;
 }
 export function outputNames(cols, style) {
-  const named = c => { const q = c.lineage ? null : qualifiedName(c.name); return q ? `${q.table}[${q.name}]` : `[${c.name}]`; };
-  if (style === 'dax') return uniqNames(cols.map(c => (c.lineage ? `${c.lineage.table.name}[${c.lineage.name}]` : named(c))));
+  if (style === 'dax') return uniqNames(cols.map(c => daxName(c, false)));
   const seen = new Set();
   return uniqNames(cols.map(c => {
     let n = c.name;

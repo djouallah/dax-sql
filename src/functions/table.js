@@ -23,10 +23,11 @@ function pairs(args, from, what) {
 }
 
 // An item of SELECTCOLUMNS or ADDCOLUMNS: a plain column keeps its lineage.
-function item(c, name, ast, env) {
+function item(c, name, ast, env, named = true) {
   const expr = c.scalar(ast, env);
-  const lineage = expr.k === 'col' ? (typeof expr.ref === 'number' ? expr.row.cols[expr.ref].lineage : expr.ref) : null;
-  return { name, expr, lineage, t: expr.t };
+  const src = expr.k === 'col' && typeof expr.ref === 'number' ? expr.row.cols[expr.ref] : null;
+  const lineage = expr.k === 'col' ? (src ? src.lineage : expr.ref) : null;
+  return { name, expr, lineage, t: expr.t, named: named || src?.named };
 }
 
 // --- reading the model ------------------------------------------------------------------
@@ -236,7 +237,7 @@ function selectColumns(c, args, env) {
     }
     // SELECTCOLUMNS(t, T[c]): named after the column.
     if (args[i].k !== 'col') throw semantic('SELECTCOLUMNS expects "name", expression pairs');
-    items.push(item(c, args[i].name, args[i], inner));
+    items.push(item(c, args[i].name, args[i], inner, false));
     i++;
   }
   uniqueNames('SELECTCOLUMNS', items.map(x => x.name));

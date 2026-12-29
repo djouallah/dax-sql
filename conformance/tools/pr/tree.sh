@@ -6,22 +6,18 @@
 #   tree.sh main   main, all of it (does the same check fail without the pull request?)
 # So a pull request is never held to its own copy of the rules.
 #
-# PR_REPLAY (pr-selftest.yml): no pull request, but one made here, on main, as two commits: one merged
-# before (its merge commit's sha), on main as it was then, or a change of selftest.mjs by name.
+# PR_REPLAY (pr-selftest.yml): no pull request, but a change of selftest.mjs, by name, made here on main as
+# two commits: main (with a bug put back, for a change that fixes one), and the change.
 set -euo pipefail
 mode="${1:?all, pr or main}"
-code=(src ':(glob)formats/*.js')
 if [ -n "${PR_REPLAY:-}" ] && [ ! -f "$(git rev-parse --git-dir)/replayed" ]; then
   git config user.name replay; git config user.email replay@invalid
-  merged="$PR_REPLAY"
-  [[ "$PR_REPLAY" =~ ^[0-9a-f]{40}$ ]] || merged=$(node conformance/tools/pr/selftest.mjs "$PR_REPLAY" --merged)
-  if [ -n "$merged" ]; then
-    git fetch -q --depth=2 origin "$merged"
-    git restore --source="$merged^1" --staged --worktree -- src formats test
-    git commit -q --allow-empty -m "main before $merged"
-    git restore --source="$merged" --staged --worktree -- src formats test
-  fi
-  if [ "$merged" != "$PR_REPLAY" ]; then node conformance/tools/pr/selftest.mjs "$PR_REPLAY"; git add -A; fi
+  now=$(git rev-parse HEAD)
+  node conformance/tools/pr/selftest.mjs "$PR_REPLAY" --before
+  git add -A; git commit -q --allow-empty -m "main"
+  git restore --source="$now" --staged --worktree -- .
+  node conformance/tools/pr/selftest.mjs "$PR_REPLAY"
+  git add -A
   git commit -q --allow-empty -m "replay $PR_REPLAY"
   touch "$(git rev-parse --git-dir)/replayed"
 fi

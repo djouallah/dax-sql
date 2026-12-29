@@ -203,8 +203,8 @@ async function post() {
 function expected() {
   const rows = read(join(dir, 'verdicts.json')).map(({ number: name, v }) => {
     const worst = ['broken', 'unproven', 'owner', 'wait'].find(k => v.reasons.some(r => r.kind === k)) ?? v.state, c = CHANGES[name];
-    const texts = v.reasons.map(r => r.text), ok = !c || (worst === c.want && (c.want === 'success' || texts.some(t => c.why.test(t))));
-    return { name, ok, worst, want: c?.want ?? '(a pull request merged before)', texts };
+    const texts = v.reasons.map(r => r.text), ok = !!c && worst === c.want && (c.want === 'success' || texts.some(t => c.why.test(t)));
+    return { name, ok, worst, want: c?.want, texts };
   });
   say(['### The gate on changes made on purpose', '', '| change | it says | it should | |', '|---|---|---|---|',
     ...rows.map(r => `| ${r.name} | ${r.worst} | ${r.want} | ${r.ok ? '' : '**wrong**: '}${r.texts.join('; ')} |`)].join('\n'));

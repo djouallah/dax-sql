@@ -351,9 +351,11 @@ function op(x, pred) {
           if (value >= 0 && value < 2958466) return fromSerial(lit(value, 'double'));
         }
       }
-      if (name === 'sub' && isDate(l.t) && isDate(r.t)) {
-        const ticks = litTicks(l) - litTicks(r);
-        if (Number.isFinite(ticks)) return lit(ticks / TICKS, 'double');
+      if (isDate(l.t) && isDate(r.t)) {
+        const ticks = name === 'sub' ? litTicks(l) - litTicks(r) : litTicks(l) + litTicks(r);
+        if (Number.isFinite(ticks) && name === 'sub') return lit(ticks / TICKS, 'double');
+        // (A date and a time of day: DATE(..) + TIME(..).)
+        if (ticks >= 0 && ticks < 2958466 * TICKS) return fromSerial(lit(ticks / TICKS, 'double'));
       }
       // A date and a number, either blank where it is computed (a measure): the blank is 0 (day
       // zero for the date), the result blank only when both are (patterns

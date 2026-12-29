@@ -1,2 +1,3 @@
 // note: a fixed decimal over a zero
+// expect: error
 EVALUATE ROW("a", CURRENCY(1) / 0)

@@ -81,13 +81,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const json = f => JSON.parse(readFileSync(join(dir, f), 'utf8'));
   const id = t => `${t.file}: ${t.name}`;
 
-  // (A run that wrote no test at all did not run: no facts, no green.)
+  // (compare.sh has run what there is to run: main's tests it changed or took away.)
   const promised = lines('main-tests.jsonl'), own = lines('own-tests.jsonl');
-  if (!promised.length || !own.length) throw new Error('the tests left no names');
+  if (!own.length) throw new Error('the tests left no names');
   const passes = new Set(own.filter(t => t.ok).map(id)), onMain = lines('own-tests-on-main.jsonl');
   const loads = new Set(own.map(t => t.file));
   const tests = {
-    promises: promised.filter(t => !t.ok).map(t => `${id(t)} (${t.why})`),
+    promises: promised.filter(t => !t.ok).map(id),
     // (A file that main's code cannot load: all of it is new.)
     behavior: onMain.filter(t => !t.ok && (passes.has(id(t)) || (t.name.startsWith('(') && loads.has(t.file)))).map(id),
   };

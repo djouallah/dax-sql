@@ -1,2 +1,2 @@
-// note: the least and greatest of a column that holds 1066 and 9999
+// note: the least and greatest of a column that holds 1900 and 9999
 EVALUATE ROW("lo", MIN(Far[D]), "hi", MAX(Far[D]), "n", COUNTROWS(FILTER(Far, Far[D] > dt"2025-01-01")))

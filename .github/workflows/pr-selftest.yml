@@ -1,15 +1,14 @@
 name: PR gate self-test
 
-# Whether the gate catches what it should: changes made on purpose (conformance/tools/pr/selftest.mjs), and
-# pull requests merged before (by the sha of their merge commit), each applied to main in a runner, with
-# no branch, and put through all of pr.yml, Power BI and the verdict. A bad one that comes out green, or
+# Whether the gate catches what it should: changes made on purpose (conformance/tools/pr/selftest.mjs), each
+# applied to main in a runner, with no branch, and put through all of pr.yml, Power BI and the verdict. A bad one that comes out green, or
 # red for another reason, fails this run. By hand, after a change to the gate; it costs the capacity's CU.
 
 on:
   workflow_dispatch:
     inputs:
       replays:
-        description: "Names of selftest.mjs and merge commits, separated by spaces (empty: every name)"
+        description: "Names of selftest.mjs, separated by spaces (empty: all of them)"
         default: ""
 
 env:

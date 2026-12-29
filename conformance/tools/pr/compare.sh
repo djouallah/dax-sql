@@ -26,16 +26,17 @@ wait
 if [ -s "$out/added.txt" ]; then xargs -a "$out/added.txt" git restore --source=HEAD --worktree --; fi
 NODE_V8_COVERAGE="$out/queries" node --max-old-space-size=8192 conformance/tools/pr/compare.mjs "$out/main" . --added "$out/added.txt" --seed "$seed" --out "$out/compare.json"
 
-# The tests, by name: main's on its code, its own, and its own on main's code (those it changed).
+# The tests, by name: its own on its code; of those it changed, main's on its code and its own on
+# main's. (One it did not change is the same test in both.)
 names="--test --test-reporter=$here/conformance/tools/pr/names.mjs"
 if [ -s "$out/added.txt" ]; then xargs -a "$out/added.txt" rm -f --; fi
-node $names test/*.test.js formats/test/*.test.js > "$out/main-tests.jsonl" || true
 (cd "$out/pr" && NODE_V8_COVERAGE="$out/units" node $names test/*.test.js formats/test/*.test.js > "$out/own-tests.jsonl") || true
-changed=$(git diff --name-only --diff-filter=d --no-renames HEAD^1 HEAD -- test formats/test)
-if [ -n "$changed" ]; then
-  # (A helper or a fixture changed: every test may be another.)
-  files=$(echo "$changed" | grep -E '\.test\.js$' || true)
-  if echo "$changed" | grep -qvE '\.test\.js$'; then files="test/*.test.js formats/test/*.test.js"; fi
-  (cd "$out/crossed" && node $names $files > "$out/own-tests-on-main.jsonl") || true
-fi
+# (A helper or a fixture changed: every test may be another.)
+tests_of() {
+  local changed; changed=$(git diff --name-only --diff-filter="$1" --no-renames HEAD^1 HEAD -- test formats/test)
+  if echo "$changed" | grep -v '^$' | grep -qvE '\.test\.js$'; then echo "test/*.test.js formats/test/*.test.js"; else echo "$changed"; fi
+}
+theirs=$(tests_of a); ours=$(tests_of d)
+if [ -n "$theirs" ]; then node $names $theirs > "$out/main-tests.jsonl" || true; test -s "$out/main-tests.jsonl"; fi
+if [ -n "$ours" ]; then (cd "$out/crossed" && node $names $ours > "$out/own-tests-on-main.jsonl") || true; test -s "$out/own-tests-on-main.jsonl"; fi
 node conformance/tools/pr/facts.mjs "$out" "$out/facts.json"

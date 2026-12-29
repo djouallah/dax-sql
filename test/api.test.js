@@ -103,6 +103,13 @@ test('explicit projection names are independent of the source column lineage', a
   const c = createCompiler(model(), { columnNames: 'dax' });
   const defined = 'DEFINE TABLE T = DATATABLE("X", INTEGER, {{1}}) EVALUATE SELECTCOLUMNS(T,"Y",T[X])';
   assert.deepEqual(await h.sql(c.compile(defined).sql), [{ '[Y]': 1 }]);
+  const projected = 'SELECTCOLUMNS(Product, "Y", Product[Color])';
+  for (const f of ['GROUPBY', 'SUMMARIZE']) {
+    const { columns } = c.compile(`EVALUATE ${f}(${projected}, [Y])`);
+    assert.equal(columns[0].name, '[Y]');
+    assert.equal(columns[0].lineage, "'Product'[Color]");
+  }
+  assert.equal(c.compile(`EVALUATE TREATAS(${projected}, Product[Color])`).columns[0].name, 'Product[Color]');
 });
 
 test('every built-in dialect compiles to one SELECT with the same columns', () => {

@@ -352,7 +352,7 @@ export const distinct = src => src.k === 'distinct' ? src : ({ k: 'distinct', sr
 // A column of a row as an item: it keeps its lineage.
 export const itemOf = (row, ref, name) => {
   const c = typeof ref === 'number' ? row.cols[ref] : null;
-  return { name: name ?? (c ? c.name : ref.name), expr: col(row, ref), lineage: c ? c.lineage : ref, t: c ? c.t : ref.type };
+  return { name: name ?? (c ? c.name : ref.name), expr: col(row, ref), lineage: c ? c.lineage : ref, t: c ? c.t : ref.type, named: c?.named };
 };
 
 // The values of some model columns that the filter context keeps (VALUES, SUMMARIZE).

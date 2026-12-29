@@ -167,8 +167,8 @@ function sumKind(l, r, kl, kr) {
 }
 // A fixed decimal (currency) with a number, as DAX types it: + and - with a whole number or
 // another fixed decimal are one; * by a whole or decimal number (either side), and / by one,
-// are one too, rounded to its four places (half away from zero; past a fixed decimal's range,
-// an error). Divided by a whole number, the quotient rounded is the exact one (`cydiv`, of
+// are one too, rounded to its four places (half away from zero).
+// Divided by a whole number, the quotient rounded is the exact one (`cydiv`, of
 // ten-thousandths), not a decimal number's that can fall just short of a half. Two of them
 // multiplied or divided, and one with a decimal number added, give a decimal number.
 const fixed = (o, a, b) => {

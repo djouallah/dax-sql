@@ -611,7 +611,7 @@ export class PlanSql {
         let args, src;
         try {
           args = r.aggs.map(a => {
-            const x = a.arg ? this.scalar(a.arg, EMPTY) : null;
+            const x = a.arg ? this.scalar(a.arg, EMPTY, false, a.extra?.t === 'decimal' ? a.fn : null) : null;
             // An argument the dialect reads more than once (DuckDB's sum of doubles, tested for -0s),
             // not a column: a column below, its expression written and planned once
             // (patterns adv-ty-yearfrac-sum-bases).
@@ -795,7 +795,7 @@ export class PlanSql {
 
   // --- the plan's own scalars ----------------------------------------------------------------
 
-  scalar(x, scope = EMPTY, pred = false) {
+  scalar(x, scope = EMPTY, pred = false, aggregate = null) {
     // A function defined as standard ones: the dialect's own of that name, else its body.
     if (x.k === 'pop' && x.op === 'defined') {
       if (!this.d.nativeFns?.has(x.name)) return this.scalar(x.a[x.argc], scope, pred);
@@ -891,7 +891,7 @@ export class PlanSql {
       const s1 = nan.length ? this.d.nanCompare(s0, nan, x.op === 'ne') : s0;
       // And their result as the dialect holds one of its type (result: a quotient that is a fixed
       // decimal, which Polars computes as a double).
-      const s = arith && this.d.result ? this.d.result(s1, x.op, x.t) : s1;
+      const s = arith && this.d.result ? this.d.result(s1, x.op, x.t, aggregate) : s1;
       if (this.d.boolValues) return s;
       // Where a condition is no value (T-SQL): a condition asked for as a value is one; a
       // boolean value (COALESCE of conditions, a CASE) asked for as a condition is one too.

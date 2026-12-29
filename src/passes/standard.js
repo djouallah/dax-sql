@@ -744,6 +744,10 @@ function fn(x) {
     // away from zero (0.50005, a double a hair below it, is 5000.5 ten-thousandths: 0.5001, where
     // round(v, 4) gives 0.5 on DuckDB 2.0.1).
     case 'currency': {
+      // A fixed decimal times a whole number already has four places. Its
+      // ten-thousandths wrap like addition, not like a conversion from double.
+      if (p.k === 'pop' && p.op === 'mul' && p.a.some(v => v.t === 'decimal') && p.a.some(v => v.t === 'int'))
+        return { ...p, t: 'decimal' };
       const v = bind(p, 'cy');
       const four = v.t === 'double'
         ? pop('div', [call('round', [pop('mul', [v, lit(10000, 'int')], 'double'), lit(0, 'int')], 'double'), lit(10000, 'int')], 'decimal')

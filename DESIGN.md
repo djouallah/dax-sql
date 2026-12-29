@@ -1103,8 +1103,9 @@ and gives each aggregate the filters that reach its table.
   the exact one, worked in ten-thousandths: a decimal number's quotient can fall just short of
   a half (1.0001 / 2 is 0.50005, which rounds to 0.5001, not 0.5000). Two fixed decimals
   multiplied or divided, or one plus a decimal number, are a decimal number. `AVERAGE(X)` of
-  fixed decimals is one, rounded the same way. A fixed decimal past its range (a 64-bit count
-  of ten-thousandths) is an error.
+  fixed decimals is one, rounded the same way. On DuckDB, addition, subtraction, sums
+  and multiplication or conversion by a whole number wrap as a signed 64-bit count of
+  ten-thousandths. A sum of fixed sums or differences can wrap once per group.
 - **`IF` and `SWITCH` are typed by all their branches**, before anything is evaluated: a
   fixed decimal in one branch and a decimal number in another make a decimal number, also
   where the compiler knows the condition (`ISFILTERED`, `ISINSCOPE`) and keeps one branch

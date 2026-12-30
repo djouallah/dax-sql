@@ -301,6 +301,20 @@ test('currency division rounds a double count of ten-thousandths, not a double a
   assert.deepEqual((await con.runAndReadAll(sums)).getRows()[0].map(String), ['5625899906842.6240', '5625899906842.6240']);
 });
 
+test('currency division evaluates only the selected IF and SWITCH branches', async () => {
+  const query = expr => `EVALUATE SELECTCOLUMNS({"2","bad"},"v",${expr}) ORDER BY [v]`;
+  const div = 'DIVIDE(CURRENCY(1),VALUE([Value]))';
+  assert.deepEqual(await run(query(`IF([Value]="2",${div},0)`)), [[0], [0.5]]);
+  assert.deepEqual(await run(query('SWITCH([Value],"2",CURRENCY(1)/VALUE([Value]),0)')), [[0], [0.5]]);
+  await assert.rejects(run(query(`IF([Value]="bad",${div},0)`)), /Cannot convert/);
+});
+
+test('the floating-point row of a mixed quotient does not evaluate the currency error', async () => {
+  const q = d => `EVALUATE SELECTCOLUMNS({1,2},"v",
+    MAX(CURRENCY(1),IF([Value]=1,BLANK(),1.5))/IF([Value]=1,2,${d})) ORDER BY [v]`;
+  for (const d of ['0', 'BLANK()']) assert.deepEqual(await run(q(d)), [[0.5], [Infinity]]);
+});
+
 test('a currency quotient handles blanks, zero, overflow and DIVIDE alternatives', async () => {
   assert.deepEqual(await run(`EVALUATE ROW("a",DIVIDE(CURRENCY(1),0),"b",DIVIDE(CURRENCY(1),0,1.23456),
     "c",CURRENCY(BLANK())/0,"d",CURRENCY(1)/CURRENCY(0),"e",IFERROR(CURRENCY(1)/0,4))`), [[null, 1.2346, null, Infinity, 4]]);

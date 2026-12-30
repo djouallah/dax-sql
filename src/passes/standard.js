@@ -224,6 +224,7 @@ const mayRaise = x => {
   if (x.k === 'case') return x.w.some(([c, v]) => mayRaise(c) || mayRaise(v)) || mayRaise(x.e);
   return Array.isArray(x.a) && x.a.some(mayRaise);
 };
+const bindCurrency = (v, name) => inBranch && mayRaise(v) ? v : bind(v, name);
 // A constant text as Power BI holds it (UTF-16 units), through LEFT, RIGHT and MID of constants;
 // else undefined.
 function utf16Of(x) {
@@ -798,6 +799,8 @@ function weeknum(d, type) {
 
 function fn(x) {
   if (x.name === 'iferror' || x.name === 'iserror') return tryOf(x);
+  // A fixed decimal's branch can raise where the floating-point branch would not.
+  if (x.name === 'fixedif') return L0(caseOf([[x.a[0], x.a[1]]], x.a[2], 'double'), false);
   // A date difference used as a number is a signed duration, not a date before day zero.
   if (x.name === 'date_serial' && x.a[0].k === 'fn' && x.a[0].name === 'serial_date' && x.a[0].a[0].op === 'sub')
     return L(x.a[0].a[0]);
@@ -857,20 +860,18 @@ function fn(x) {
       // A whole multiplier preserves the four places. Check the exact product
       // on engines that don't already wrap it to a signed count of ticks.
       if (p.k === 'pop' && p.op === 'mul' && p.a.some(v => v.t === 'decimal') && p.a.some(v => v.t === 'int')) {
-        const v = bind({ ...p, t: 'decimal' }, 'cy');
+        const v = bindCurrency({ ...p, t: 'decimal' }, 'cy');
         const limit = s => cast(lit(s, 'string'), 'decimal');
         const outside = cond('or', [cond('lt', [v, limit('-922337203685477.5808')]), cond('gt', [v, limit('922337203685477.5807')])]);
         return P.defined('checked_currency', [v], caseOf([[outside, error(FIXED, 'decimal')]], v, 'decimal'));
       }
-      const v = bind(p, 'cy');
+      const v = bindCurrency(p, 'cy');
       const four = v.t === 'double'
         ? pop('div', [call('round', [pop('mul', [v, lit(10000, 'int')], 'double'), lit(0, 'int')], 'double'), lit(10000, 'int')], 'decimal')
         : call('round', [v, lit(4, 'int')], 'decimal');
       return caseOf([[cond('ge', [pop('sub', [call('abs', [v], v.t), lit(922337203685477, 'int')], v.t), lit(0.5808, 'double')]), error(FIXED, 'decimal')]],
         four, 'decimal');
     }
-    // A fixed decimal's four places where the value is one (ir.fixedIf), else the decimal number.
-    case 'fixedif': return caseOf([[bool(p, true), q]], s, 'double');
     // Values of different kinds together (a number or a text): as text, as DAX writes them.
     case 'coalesce': return x.t === 'variant' ? coalesce(...a.map(asText)) : coalesce(...a);
     // Two fixed decimals: their ten-thousandths divided, as whole numbers (exact as doubles), so
@@ -898,12 +899,12 @@ function fn(x) {
     // Divide the count of ten-thousandths as a double. Power BI adds a signed half
     // before truncating: even an odd whole count just above 2^52 rounds up.
     case 'cydiv': case 'cydivide': {
-      const amount = bind(p, 'cya');
+      const amount = bindCurrency(p, 'cya');
       const divisor = !amount.nn && mayRaise(q) ? caseOf([[cond('notnull', [amount]), q]], lit(null, q.t), q.t) : q;
       const nonzero = q.k === 'lit' && !!q.v;
-      const d = nonzero ? q : bind(coalesce(divisor, int(0)), 'cyd');
+      const d = nonzero ? q : bindCurrency(coalesce(divisor, int(0)), 'cyd');
       const ticks = cast(call('round', [pop('mul', [amount, int(10000)], 'double'), int(0)], 'double'), 'double');
-      const v = bind(pop('div', [ticks, nonzero ? d : pop('nullif', [d, int(0)], d.t)], 'double'), 'cyq');
+      const v = bindCurrency(pop('div', [ticks, nonzero ? d : pop('nullif', [d, int(0)], d.t)], 'double'), 'cyq');
       const half = pop('mul', [call('sign', [v], 'double'), lit(0.5, 'double')], 'double');
       let n = cast(call('trunc', [pop('add', [v, half], 'double')], 'double'), 'int');
       // A divisor greater than one in magnitude brings even the largest count back into range.

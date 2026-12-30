@@ -28,6 +28,18 @@ test('Import TOPNSKIP pages stored rows, without extending a tie or counting the
   assert.throws(() => createCompiler(tmslToModel(bim)).compile(page), /incompatible/);
 });
 
+test('Import TOPNSKIP takes neither the count nor the skip from an outer row', async t => {
+  const tables = ['Paging', 'Fact'].map(name => ({ name, columns: [{ name: 'K', dataType: 'int64' }] }));
+  const h = await harness({ model: { tables } },
+    'CREATE TABLE Paging AS SELECT i AS K FROM range(1,3) t(i); CREATE TABLE Fact AS SELECT i AS K FROM range(1,5) t(i)',
+    { semantics: 'import' });
+  t.after(h.close);
+  const query = args => `EVALUATE ROW("n",SUMX(VALUES(Paging[K]),COUNTROWS(TOPNSKIP(${args},Fact,Fact[K],ASC))))`;
+  assert.deepEqual(await h.run(query('1,1')), [{ n: 2 }]);
+  assert.throws(() => h.dax.compile(query('1,Paging[K]')), /TOPNSKIP/);
+  assert.throws(() => h.dax.compile(query('Paging[K],1')), /TOPNSKIP/);
+});
+
 test('Import classic time intelligence checks the whole date column for year 9999, even under a filter', async t => {
   const dates = { name: 'Events', columns: [{ name: 'D', dataType: 'dateTime' }] };
   const h = await harness({ model: { tables: [dates] } },

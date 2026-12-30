@@ -342,6 +342,14 @@ test('a currency quotient handles blanks, zero, overflow and DIVIDE alternatives
     "c",CURRENCY(BLANK())/0,"d",CURRENCY(1)/CURRENCY(0),"e",IFERROR(CURRENCY(1)/0,4))`), [[null, 1.2346, null, Infinity, 4]]);
   for (const d of ['0', 'BLANK()', '0.0']) await assert.rejects(run(row(`CURRENCY(1)/${d}`)), /division by zero/);
   await assert.rejects(run(row('CURRENCY(922337203685477)/0.5')), /too large or too small/);
+  for (const alt of ['950000000000000.5', '-950000000000000.5']) {
+    await assert.rejects(run(row(`DIVIDE(CURRENCY(1),0,${alt})`)), /too large or too small/);
+    assert.deepEqual(await run(row(`DIVIDE(CURRENCY(1),2,${alt})`)), [[0.5]]);
+    assert.deepEqual(await run(row(`DIVIDE(CURRENCY(BLANK()),0,${alt})`)), [[null]]);
+  }
+  const exact = createCompiler({ tables: [] }, { castOutput: false });
+  const sql = exact.compile(row('DIVIDE(CURRENCY(1),0,950000000000000)')).sql;
+  assert.equal(String((await con.runAndReadAll(sql)).getRows()[0][0]), '-894674407370955.1616');
 });
 
 test('an iterator over KEEPFILTERS keeps the tuple restriction of the filters on its columns', async () => {

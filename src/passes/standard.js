@@ -243,6 +243,9 @@ const FIXED = 'DAX: the result of a conversion or arithmetic operation is too la
 const cast = (x, to) => pop('cast', [x], to, x.nn, { to });
 const coalesce = (...a) => pop('coalesce', a, a.find(x => x.t && x.t !== 'blank')?.t ?? a[0].t, a.some(x => x.nn));
 const caseOf = (w, e, t) => ({ k: 'case', w, e, t, nn: false });
+const checkCurrency = (v, result) => caseOf([
+  [cond('ge', [pop('sub', [call('abs', [v], v.t), lit(922337203685477, 'int')], v.t), lit(0.5808, 'double')]), error(FIXED, 'decimal')],
+], result, 'decimal');
 const isNum = t => t === 'int' || t === 'double' || t === 'decimal';
 const isDate = t => t === 'datetime' || t === 'date';
 // A blank's value where DAX compares it: the type's default.
@@ -893,8 +896,7 @@ function fn(x) {
       const four = v.t === 'double'
         ? pop('div', [call('round', [pop('mul', [v, lit(10000, 'int')], 'double'), lit(0, 'int')], 'double'), lit(10000, 'int')], 'decimal')
         : call('round', [v, lit(4, 'int')], 'decimal');
-      return caseOf([[cond('ge', [pop('sub', [call('abs', [v], v.t), lit(922337203685477, 'int')], v.t), lit(0.5808, 'double')]), error(FIXED, 'decimal')]],
-        four, 'decimal');
+      return checkCurrency(v, four);
     }
     case 'fixedif': return caseOf([[bool(p, true), q]], s, 'double');
     // Values of different kinds together (a number or a text): as text, as DAX writes them.
@@ -939,7 +941,9 @@ function fn(x) {
       }
       const fixed = P.defined('currency_from_ticks', [n], pop('mul', [n, lit(0.0001, 'decimal')], 'decimal'));
       if (nonzero || (x.name === 'cydivide' && !s)) return fixed;
-      const zero = s ? cast(s, 'decimal') : error('A division by zero has been encountered.', 'decimal');
+      // Power BI checks a double alternative, but a whole number wraps as it converts to currency.
+      let zero = s ? cast(s, 'decimal') : error('A division by zero has been encountered.', 'decimal');
+      if (s?.t === 'double') zero = checkCurrency(s, zero);
       return caseOf([[cond('isnull', [amount]), lit(null, 'decimal')], [cond('eq', [d, int(0)]), zero]], fixed, 'decimal');
     }
     // The number rounded to a whole one, a blank as 0 (Power BI: ISEVEN(2.9) is false,

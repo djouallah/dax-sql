@@ -83,7 +83,12 @@ export class DuckDBDialect extends Dialect {
   standard(name, a, nodes, t, scalar) {
     const [x, y] = a;
     switch (name) {
-      case 'dax_variant': return `CAST(${x} AS VARIANT)`;
+      // (A number of the type its own column is written as: a SUM's HUGEINT, and a DECIMAL, are decimals
+      // in a VARIANT, text to a client that gives decimals as text, Iceblood's.)
+      case 'dax_variant': {
+        const as = { int: 'BIGINT', decimal: 'DOUBLE' }[nodes[0]?.t];
+        return `CAST(${as ? `CAST(${x} AS ${as})` : x} AS VARIANT)`;
+      }
       // A VARIANT's number or text, by the kind it holds. (A column of no known type is stored as
       // its own: a VARIANT for its kind to be read.)
       case 'variant_number': return nodes[0]?.t === 'variant' ? `CASE WHEN regexp_matches(variant_typeof(CAST(${x} AS VARIANT)), '^(U?INT|HUGEINT|UHUGEINT|FLOAT|DOUBLE|DECIMAL)') THEN CAST(${x} AS DOUBLE) END` : undefined;

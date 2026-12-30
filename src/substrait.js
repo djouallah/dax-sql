@@ -69,7 +69,7 @@ export const WINDOWS = { row_number: ['arithmetic', 'row_number'], rank: ['arith
 
 const N = 'NULLABILITY_NULLABLE', REQ = 'NULLABILITY_REQUIRED';
 // The plan's types as Substrait's; a blank or a variant (none in Substrait) is a text.
-export const KIND = { int: 'i64', double: 'fp64', decimal: 'decimal(19,4)', string: 'string', bool: 'bool', datetime: 'timestamp', date: 'date', blank: 'string', variant: 'string' };
+export const KIND = { int: 'i64', double: 'fp64', decimal: 'decimal(19,4)', wideDecimal: 'decimal(23,4)', string: 'string', bool: 'bool', datetime: 'timestamp', date: 'date', blank: 'string', variant: 'string' };
 export function type(kind, nn = false) {
   const nullability = nn ? REQ : N;
   const m = /^decimal\((\d+),(\d+)\)$/.exec(kind);
@@ -246,7 +246,7 @@ export function toSubstrait(plan, options = {}) {
       const body = call(OPS[x.op], x.a.map((y, i) => {
         if (KIND[readType(y)] === KIND[x.t]) return param(i);
         // A whole multiplier needs all 19 integer digits, not a currency's 15.
-        const target = x.op === 'mul' && x.t === 'decimal' && readType(y) === 'int' ? type('decimal(19,0)') : typeOf(x.t);
+        const target = x.op === 'mul' && (x.t === 'decimal' || x.t === 'wideDecimal') && readType(y) === 'int' ? type('decimal(19,0)') : typeOf(x.t);
         return { cast: { type: target, input: param(i), failureBehavior: 'FAILURE_BEHAVIOR_THROW_EXCEPTION' } };
       }), x.t, x.nn);
       return invoke(`${x.op}/${x.a.length}:${x.t}`, ps, body, x.a.map(S));

@@ -20,6 +20,22 @@ import { bim } from './fixtures/contoso.js';
 
 const c = createCompiler(tmslToModel(bim));
 
+test('currency division scales the decimal before converting the tick count to a double', () => {
+  const tables = [{ name: 'T', columns: [{ name: 'Money', type: 'decimal' }] }];
+  const q = 'EVALUATE SELECTCOLUMNS(T,"v",T[Money]/2,"d",DIVIDE(T[Money],2))';
+  const compiler = createCompiler({ tables });
+  const { plan } = compiler.substrait(q);
+  const scale = plan.namedLambdas.find(l => l.name.startsWith('mul/') && l.lambda.parameters.types[0].decimal);
+  const product = scale.lambda.body.scalarFunction;
+  assert.ok(product.outputType.decimal?.precision - product.outputType.decimal?.scale >= 19);
+  assert.ok(product.arguments.every(a => !a.value.cast?.type.fp64));
+  for (const mode of Object.keys(MODES)) assert.equal(roundTrip(compiler, q, mode), null);
+  for (const dialect of ['polars', 'sparksql']) {
+    const { sql } = createCompiler({ tables }, { dialect }).compile(q);
+    assert.match(sql, /_c\d+ \* 10000/);
+  }
+});
+
 test('pass validation does not change the SQL rendered by any dialect', () => {
   const script = `
     import { createCompiler } from './src/index.js';

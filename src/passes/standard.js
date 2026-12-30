@@ -812,8 +812,19 @@ function weeknum(d, type) {
 
 function fn(x) {
   if (x.name === 'iferror' || x.name === 'iserror') return tryOf(x);
-  // A fixed decimal's branch can raise where the floating-point branch would not.
-  if (x.name === 'fixedif') return L0(caseOf([[x.a[0], x.a[1]]], x.a[2], 'double'), false);
+  if (x.name === 'fixedif') {
+    const [test, fixed, raw] = x.a;
+    const exact = fixed.name === 'currency' ? fixed.a[0] : fixed;
+    // When only the rounding differs, both arms read the same value. Tick
+    // division shares the numerator but must guard its own zero/overflow errors.
+    if (exact !== raw) {
+      const split = (a, b) => L0(caseOf([[test, a]], b, 'double'), false);
+      if (!lets || !raw.a?.length || exact.a?.[0] !== raw.a[0]) return split(fixed, raw);
+      const n = bind(L(raw.a[0]), 'dn');
+      const withN = v => ({ ...v, a: [n, ...v.a.slice(1)] });
+      return split(fixed === exact ? withN(exact) : { ...fixed, a: [withN(exact)] }, withN(raw));
+    }
+  }
   // A date difference used as a number is a signed duration, not a date before day zero.
   if (x.name === 'date_serial' && x.a[0].k === 'fn' && x.a[0].name === 'serial_date' && x.a[0].a[0].op === 'sub')
     return L(x.a[0].a[0]);
@@ -885,6 +896,7 @@ function fn(x) {
       return caseOf([[cond('ge', [pop('sub', [call('abs', [v], v.t), lit(922337203685477, 'int')], v.t), lit(0.5808, 'double')]), error(FIXED, 'decimal')]],
         four, 'decimal');
     }
+    case 'fixedif': return caseOf([[bool(p, true), q]], s, 'double');
     // Values of different kinds together (a number or a text): as text, as DAX writes them.
     case 'coalesce': return x.t === 'variant' ? coalesce(...a.map(asText)) : coalesce(...a);
     // Two fixed decimals: their ten-thousandths divided, as whole numbers (exact as doubles), so

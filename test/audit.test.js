@@ -307,6 +307,9 @@ test('currency division evaluates only the selected IF and SWITCH branches', asy
   assert.deepEqual(await run(query(`IF([Value]="2",${div},0)`)), [[0], [0.5]]);
   assert.deepEqual(await run(query('SWITCH([Value],"2",CURRENCY(1)/VALUE([Value]),0)')), [[0], [0.5]]);
   await assert.rejects(run(query(`IF([Value]="bad",${div},0)`)), /Cannot convert/);
+  const nested = n => `EVALUATE SELECTCOLUMNS({1,2},"v",IF([Value]=1,CURRENCY(1)${'/IF([Value]=1,2,0)'.repeat(n)},0)) ORDER BY [v]`;
+  assert.ok(c.compile(nested(4)).sql.length < 3 * c.compile(nested(2)).sql.length);
+  assert.deepEqual(await run(nested(4)), [[0], [0.0625]]);
 });
 
 test('the floating-point row of a mixed quotient does not evaluate the currency error', async () => {

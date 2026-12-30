@@ -19,7 +19,7 @@ import { cultureNamed } from '../format.js';
 // in hand (a join's condition, a row of constants), written where it is read.
 let lets = null;
 let inTry = 0;      // inside IFERROR or ISERROR: a value that holds an error not bound (they split it)
-let inBranch = 0;   // inside a CASE/IF result branch: do not hoist raising expressions out of it
+let inBranch = null;   // wrap a binding in the CASE branches that select it
 let seen = null;   // the scalars of this relation already written (a value read twice is bound the second time)
 function bind(expr, name = 'v') {
   // (Not a value that holds DAX's error: IFERROR splits the value from its errors, which a
@@ -58,7 +58,8 @@ export function standard(root, o = {}) {
 
 function R(r) {
   r = mapKids(r, R);
-  const outer = lets, outerSeen = seen;
+  const outer = lets, outerSeen = seen, outerBranch = inBranch;
+  inBranch = null;
   lets = SCOPED.has(r.k) ? [] : null;
   seen = lets ? new Map() : null;
   let out;
@@ -76,7 +77,7 @@ function R(r) {
       }) };
     } else out = mapScalars(r, x => L(x, false));
     if (lets?.length) out = hoist(r, out, lets);
-  } finally { lets = outer; seen = outerSeen; }
+  } finally { lets = outer; seen = outerSeen; inBranch = outerBranch; }
   return out.k === 'aggregate' ? aggregates(out) : out;
 }
 
@@ -224,7 +225,13 @@ const mayRaise = x => {
   if (x.k === 'case') return x.w.some(([c, v]) => mayRaise(c) || mayRaise(v)) || mayRaise(x.e);
   return Array.isArray(x.a) && x.a.some(mayRaise);
 };
-const bindCurrency = (v, name) => inBranch && mayRaise(v) ? v : bind(v, name);
+function bindCurrency(v, name) {
+  if (inBranch && mayRaise(v)) {
+    if (!lets || inTry) return v;
+    v = inBranch(v);
+  }
+  return bind(v, name);
+}
 // A constant text as Power BI holds it (UTF-16 units), through LEFT, RIGHT and MID of constants;
 // else undefined.
 function utf16Of(x) {
@@ -255,8 +262,8 @@ export function L(x, pred = false) {
   // second reading is a column bound once, not the expression written again.
   if (!seen || pred || (x.k !== 'op' && x.k !== 'fn' && x.k !== 'case')) return L0(x, pred);
   const prior = seen.get(x);
-  if (prior) { if (!prior.ref) prior.ref = bind(prior.out, 'v'); return prior.ref; }
-  const entry = { out: null, ref: null };
+  if (prior && prior.branch === inBranch) { if (!prior.ref) prior.ref = bindCurrency(prior.out, 'v'); return prior.ref; }
+  const entry = { out: null, ref: null, branch: inBranch };
   seen.set(x, entry);
   entry.out = L0(x, pred);
   return entry.out;
@@ -267,13 +274,25 @@ function L0(x, pred) {
     case 'fn': return fn(x);
     // Values of different kinds together (a number or a text): as text, as DAX writes them.
     case 'case': {
-      const V = v => {
-        inBranch++;
+      const outer = inBranch, previous = [];
+      const V = (v, test) => {
+        // Share a raising value without evaluating it on a row that chose another arm.
+        inBranch = value => {
+          const blank = lit(null, value.t), w = previous.map(c => [c, blank]);
+          if (test) w.push([test, value]);
+          const guarded = caseOf(w, test ? blank : value, value.t);
+          return outer ? outer(guarded) : guarded;
+        };
         try { return x.nativeVariant ? call('dax_variant', [L(v)], 'variant', v.nn) : x.t === 'variant' ? asText(L(v)) : L(v); }
-        finally { inBranch--; }
+        finally { inBranch = outer; }
       };
       const C = c => { const p = L(c, true); return isNum(p.t) || p.t === 'string' ? bool(p, true) : p; };
-      return { ...x, w: x.w.map(([c, v]) => [C(c), V(v)]), e: V(x.e) };
+      const w = x.w.map(([c, v]) => {
+        const test = C(c), value = V(v, test);
+        previous.push(test);
+        return [test, value];
+      });
+      return { ...x, w, e: V(x.e) };
     }
     case 'pop': return { ...x, a: x.a.map(a => L(a, pred && (x.op === 'and' || x.op === 'or'))) };
     case 'exists': return { ...x, rel: R(x.rel) };

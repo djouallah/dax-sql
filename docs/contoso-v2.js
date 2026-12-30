@@ -1,6 +1,6 @@
 // Contoso V2 semantic model (matching conformance/tools/sqlbi/model.bim) and a compact, realistic
 // 2018-2020 DuckDB dataset so every playground example and all 50 SQLBI Contoso V2 benchmark
-// queries run live in DuckDB-WASM in the browser.
+// queries run live in the browser.
 
 export const bim = {
   name: 'contoso',
@@ -151,8 +151,15 @@ export const bim = {
 // Realistic miniature Contoso V2 dataset (2018-2020): exercises every SQLBI pattern including
 // YTD/PY/YoY/MAT, inactive DeliveryDate, open orders across month boundaries, new/returning/churned
 // customers, multi-order repeat frequency, high-value buckets, multi-brand & 3-way basket overlap.
-export const setup = `
-CREATE TABLE "date" AS
+// Views, each a statement: Iceblood makes no tables in a browser.
+const view = (name, columns, rows) => {
+  const cols = columns.split(',').map(c => c.trim().split(' '));
+  return `CREATE TEMP VIEW "${name}" AS
+SELECT ${cols.map(([c, type]) => `${c}::${type} AS ${c}`).join(', ')}
+FROM (VALUES${rows}) AS t(${cols.map(([c]) => c).join(', ')})`;
+};
+export const setup = [
+`CREATE TEMP VIEW "date" AS
 SELECT
   d::DATE AS "Date",
   strftime(d, '%Y%m%d') AS "DateKey",
@@ -171,15 +178,13 @@ SELECT
   (dayofweek(d) + 1)::BIGINT AS "DayofWeekNumber",
   CASE WHEN dayofweek(d) IN (0, 6) THEN 0 ELSE 1 END::BIGINT AS "WorkingDay",
   CASE WHEN dayofweek(d) IN (0, 6) THEN 0 ELSE 1 END::BIGINT AS "WorkingDayNumber"
-FROM generate_series(DATE '2018-01-01', DATE '2020-12-31', INTERVAL 1 DAY) t(d);
+FROM generate_series(DATE '2018-01-01', DATE '2020-12-31', INTERVAL 1 DAY) t(d)`,
 
-CREATE TABLE "product" (
+view('product', `
   "ProductKey" BIGINT, "ProductCode" VARCHAR, "ProductName" VARCHAR, "Manufacturer" VARCHAR,
   "Brand" VARCHAR, "Color" VARCHAR, "WeightUnit" VARCHAR, "Weight" DOUBLE,
   "Cost" DOUBLE, "Price" DOUBLE, "CategoryKey" BIGINT, "CategoryName" VARCHAR,
-  "SubCategoryKey" BIGINT, "SubCategoryName" VARCHAR
-);
-INSERT INTO "product" VALUES
+  "SubCategoryKey" BIGINT, "SubCategoryName" VARCHAR`, `
   (1,  'P01', 'Contoso Studio Speaker',   'Contoso',       'Contoso',       'Black',  'kg', 1.2,   48.0,   120.0, 1, 'Audio',          11, 'Speakers'),
   (2,  'P02', 'Contoso ANC Headset',      'Contoso',       'Contoso',       'Silver', 'kg', 0.4,   85.0,   210.0, 1, 'Audio',          12, 'Headsets'),
   (3,  'P03', 'Fabrikam Ultrabook 14',    'Fabrikam',      'Fabrikam',      'Black',  'kg', 1.4,  480.0,  1100.0, 2, 'Computers',      21, 'Laptops'),
@@ -189,14 +194,12 @@ INSERT INTO "product" VALUES
   (7,  'P07', 'Adventure Mirror Camera',  'Adventure',     'Adventure',     'Black',  'kg', 0.7,  340.0,   820.0, 4, 'Cameras',        41, 'Digital Cameras'),
   (8,  'P08', 'Northwind Action Cam',     'Northwind',     'Northwind',     'Silver', 'kg', 0.3,   90.0,   240.0, 4, 'Cameras',        42, 'Camcorders'),
   (9,  'P09', 'Proseware Wireless Dock',  'Proseware',     'Proseware',     'Black',  'kg', 0.3,   30.0,    75.0, 2, 'Computers',      23, 'Accessories'),
-  (10, 'P10', 'Tailspin Mini Earbuds',    'Tailspin Toys', 'Tailspin Toys', 'Blue',   'kg', 0.1,   20.0,    60.0, 1, 'Audio',          12, 'Headsets');
+  (10, 'P10', 'Tailspin Mini Earbuds',    'Tailspin Toys', 'Tailspin Toys', 'Blue',   'kg', 0.1,   20.0,    60.0, 1, 'Audio',          12, 'Headsets')`),
 
-CREATE TABLE "customer" (
+view('customer', `
   "CustomerKey" BIGINT, "GeoAreaKey" BIGINT, "Continent" VARCHAR, "Gender" VARCHAR,
   "GivenName" VARCHAR, "Surname" VARCHAR, "City" VARCHAR, "State" VARCHAR, "StateFull" VARCHAR,
-  "Country" VARCHAR, "CountryFull" VARCHAR, "Age" BIGINT, "Occupation" VARCHAR, "Company" VARCHAR
-);
-INSERT INTO "customer" VALUES
+  "Country" VARCHAR, "CountryFull" VARCHAR, "Age" BIGINT, "Occupation" VARCHAR, "Company" VARCHAR`, `
   (1, 1, 'Europe',        'F', 'Alice',  'Martin',  'Paris',   'IDF', 'Ile-de-France', 'FR', 'France',        26, 'Engineer',   'Helios'),
   (2, 1, 'Europe',        'M', 'Lukas',  'Weber',   'Berlin',  'BE',  'Berlin',        'DE', 'Germany',       44, 'Director',   'Nordic'),
   (3, 2, 'North America', 'F', 'Carol',  'Chen',    'Seattle', 'WA',  'Washington',    'US', 'United States', 35, 'Architect',  'Cascade'),
@@ -204,36 +207,30 @@ INSERT INTO "customer" VALUES
   (5, 2, 'North America', 'F', 'Sofia',  'Roy',     'Toronto', 'ON',  'Ontario',       'CA', 'Canada',        29, 'Analyst',    'Maple'),
   (6, 3, 'Asia',          'F', 'Yuki',   'Sato',    'Tokyo',   'TK',  'Tokyo',         'JP', 'Japan',         39, 'PM',         'Sakura'),
   (7, 3, 'Asia',          'M', 'Arjun',  'Patel',   'Sydney',  'NSW', 'New South Wales','AU','Australia',     52, 'Consultant', 'Harbour'),
-  (8, 1, 'Europe',        'F', 'Claire', 'Dupont',  'Lyon',    'ARA', 'Auvergne',      'FR', 'France',        24, 'Designer',   'Atelier');
+  (8, 1, 'Europe',        'F', 'Claire', 'Dupont',  'Lyon',    'ARA', 'Auvergne',      'FR', 'France',        24, 'Designer',   'Atelier')`),
 
-CREATE TABLE "store" (
+view('store', `
   "StoreKey" BIGINT, "StoreCode" BIGINT, "CountryCode" VARCHAR, "CountryName" VARCHAR,
   "State" VARCHAR, "OpenDate" DATE, "CloseDate" DATE, "Description" VARCHAR,
-  "SquareMeters" BIGINT, "Status" VARCHAR
-);
-INSERT INTO "store" VALUES
+  "SquareMeters" BIGINT, "Status" VARCHAR`, `
   (1, 101, 'US', 'United States', 'WA', DATE '2015-03-01', NULL, 'Seattle Flagship', 1200, 'Active'),
   (2, 102, 'FR', 'France',        'IDF',DATE '2016-06-15', NULL, 'Paris Central',     900, 'Active'),
   (3, 103, 'DE', 'Germany',       'BE', DATE '2017-09-01', NULL, 'Berlin Mitte',      800, 'Active'),
-  (4, 104, 'JP', 'Japan',         'TK', DATE '2019-02-01', NULL, 'Tokyo Shibuya',     650, 'Active');
+  (4, 104, 'JP', 'Japan',         'TK', DATE '2019-02-01', NULL, 'Tokyo Shibuya',     650, 'Active')`),
 
-CREATE TABLE "currencyexchange" (
-  "Date" DATE, "FromCurrency" VARCHAR, "ToCurrency" VARCHAR, "Exchange" DOUBLE
-);
-INSERT INTO "currencyexchange" VALUES
+view('currencyexchange', `
+  "Date" DATE, "FromCurrency" VARCHAR, "ToCurrency" VARCHAR, "Exchange" DOUBLE`, `
   (DATE '2018-01-01', 'USD', 'USD', 1.00),
   (DATE '2018-01-01', 'EUR', 'USD', 1.18),
   (DATE '2019-01-01', 'EUR', 'USD', 1.12),
   (DATE '2020-01-01', 'EUR', 'USD', 1.15),
-  (DATE '2019-01-01', 'JPY', 'USD', 0.0092);
+  (DATE '2019-01-01', 'JPY', 'USD', 0.0092)`),
 
-CREATE TABLE "sales" (
+view('sales', `
   "OrderKey" BIGINT, "LineNumber" BIGINT, "OrderDate" DATE, "DeliveryDate" DATE,
   "CustomerKey" BIGINT, "StoreKey" BIGINT, "ProductKey" BIGINT,
   "Quantity" BIGINT, "UnitPrice" DOUBLE, "NetPrice" DOUBLE, "UnitCost" DOUBLE,
-  "CurrencyCode" VARCHAR, "ExchangeRate" DOUBLE
-);
-INSERT INTO "sales" VALUES
+  "CurrencyCode" VARCHAR, "ExchangeRate" DOUBLE`, `
   -- 2018 orders (including multi-line basket orders & month-boundary deliveries)
   (1001, 1, DATE '2018-01-14', DATE '2018-01-19', 1, 2, 1,  3,  120.0,  110.0,  48.0, 'EUR', 1.18),
   (1001, 2, DATE '2018-01-14', DATE '2018-01-19', 1, 2, 3,  2, 1100.0, 1050.0, 480.0, 'EUR', 1.18),
@@ -269,5 +266,5 @@ INSERT INTO "sales" VALUES
   (3004, 1, DATE '2020-05-20', DATE '2020-05-25', 5, 1, 5,  4,  540.0,  520.0, 210.0, 'USD', 1.00),
   (3005, 1, DATE '2020-07-14', DATE '2020-07-20', 6, 4, 7,  3,  820.0,  785.0, 340.0, 'JPY', 0.0092),
   (3006, 1, DATE '2020-09-29', DATE '2020-10-05', 1, 2, 1,  4,  120.0,  112.0,  48.0, 'EUR', 1.15),
-  (3007, 1, DATE '2020-11-18', DATE '2020-11-24', 3, 1, 4,  2, 1650.0, 1600.0, 720.0, 'USD', 1.00);
-`;
+  (3007, 1, DATE '2020-11-18', DATE '2020-11-24', 3, 1, 4,  2, 1650.0, 1600.0, 720.0, 'USD', 1.00)`),
+];

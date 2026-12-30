@@ -508,17 +508,14 @@ export function highlightDax(dax) {
   return out;
 }
 
-// A result's rows from an Arrow table (DuckDB-WASM), as plain values.
+// A result's rows from an Arrow table, as plain values.
 export function arrowRows(table) {
   const fields = table.schema.fields;
   const conv = fields.map(f => {
     const t = String(f.type);
     if (/^Date/.test(t)) return v => v == null ? null : new Date(Number(v)).toISOString().slice(0, 10);
-    if (/^Timestamp/.test(t)) {
-      const unit = f.type.unit ?? 1; // 0 s, 1 ms, 2 us, 3 ns
-      const div = [1e-3, 1, 1e3, 1e6][unit];
-      return v => v == null ? null : new Date(Number(v) / div).toISOString().replace('T', ' ').replace(/\.000Z$|Z$/, '');
-    }
+    // (Arrow gives a time in milliseconds, whatever its unit.)
+    if (/^Timestamp/.test(t)) return v => v == null ? null : new Date(Number(v)).toISOString().replace('T', ' ').replace(/\.000Z$|Z$/, '');
     if (/^Decimal/.test(t)) {
       const scale = f.type.scale;
       return v => v == null ? null : Number(String(v)) / 10 ** scale;

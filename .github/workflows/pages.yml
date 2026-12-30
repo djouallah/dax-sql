@@ -6,7 +6,7 @@ name: Pages
 on:
   push:
     branches: [main]
-    paths: ['docs/**', 'src/**', 'formats/tmsl.js', 'formats/ossie.js', 'formats/ossie-sql.js', 'formats/ossie-wide.js', 'conformance/tools/site-results.mjs', '.github/workflows/pages.yml']
+    paths: ['docs/**', 'src/**', 'formats/tmsl.js', 'formats/ossie.js', 'formats/ossie-sql.js', 'formats/ossie-wide.js', 'conformance/tools/site-results.mjs', 'conformance/tools/site-check.mjs', '.github/workflows/pages.yml']
   # The "Engines" tab: the engines' latest results, deployed again when one has new ones;
   # the Bugs tab: reports.yml's commit of reports.json (its token's push starts no workflow).
   workflow_run:
@@ -25,15 +25,67 @@ concurrency:
   group: pages
   cancel-in-progress: true
 
+env:
+  # The Iceblood the site runs (docs/engine.js): main, with nicosuave/iceblood#1878, which 0.4.2 lacks. Once an
+  # iceblood-wasm on npm has it, docs/engine.js imports that release, and the iceblood job goes.
+  ICEBLOOD_COMMIT: 76992a68cdb6cae6ab9615cfc6d79adc9f29e620
+
 jobs:
+  # Iceblood's npm package for browsers, as its own release job makes it (its wheels.yml): built once a commit.
+  # Its checkout is this job's root, where its actions expect it, and its scripts get no more than a read token.
+  iceblood:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - id: built
+        uses: actions/cache/restore@v4
+        with:
+          path: npm
+          key: iceblood-wasm-${{ env.ICEBLOOD_COMMIT }}
+      - if: steps.built.outputs.cache-hit != 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: nicosuave/iceblood
+          ref: ${{ env.ICEBLOOD_COMMIT }}
+          persist-credentials: false
+      - if: steps.built.outputs.cache-hit != 'true'
+        uses: ./.github/actions/blood
+      - if: steps.built.outputs.cache-hit != 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the module and pack it
+        if: steps.built.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends lld-18
+          sudo ln -sf /usr/bin/wasm-ld-18 /usr/local/bin/wasm-ld
+          tests/wasm/all.sh --no-check
+          node wasm/build.mjs apps/web/js/iceblood.wasm npm
+      - if: steps.built.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: npm
+          key: iceblood-wasm-${{ env.ICEBLOOD_COMMIT }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iceblood-wasm
+          path: npm
+          if-no-files-found: error
+          retention-days: 7
+
   # Built in one job, deployed in another: the deploy reads the artifact once it is listed.
   build:
+    needs: iceblood
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
       - name: The site
         run: |
           mkdir -p _site/formats _site/data
@@ -43,6 +95,23 @@ jobs:
           cp -r src _site/src
           cp formats/tmsl.js formats/ossie.js formats/ossie-sql.js formats/ossie-wide.js _site/formats/
           touch _site/.nojekyll
+      - uses: actions/download-artifact@v4
+        with:
+          name: iceblood-wasm
+          path: ${{ runner.temp }}/iceblood
+      # The package as two files, with the Arrow it imports: a page has no bundler to find it.
+      - name: Iceblood
+        run: |
+          out="$PWD/_site/iceblood"
+          cd "$RUNNER_TEMP/iceblood"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund ./iceblood-wasm-*.tgz apache-arrow@21.2.0 esbuild@0.28.2
+          pkg=node_modules/iceblood-wasm
+          npx esbuild "$pkg/src/index.js" "$pkg/src/worker.js" --bundle --format=esm --minify --outdir="$out"
+          cp "$pkg/src/iceblood.wasm" "$pkg/LICENSE" "$pkg/THIRD_PARTY_NOTICES.md" "$out/"
+          for f in LICENSE NOTICE; do cp "node_modules/apache-arrow/$f.txt" "$out/apache-arrow-$f.txt"; done
+          ls -l "$out"
+          echo "iceblood.wasm: $(stat -c %s "$out/iceblood.wasm") bytes, $(gzip -c "$out/iceblood.wasm" | wc -c) with gzip" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Contoso V2 100k ZSTD Parquet for Playground (cached)
         id: contoso_data
         uses: actions/cache@v4
@@ -52,7 +121,6 @@ jobs:
       - name: Build Contoso V2 100k ZSTD Parquet
         if: steps.contoso_data.outputs.cache-hit != 'true'
         run: |
-          npm ci --no-audit --no-fund
           mkdir -p "$RUNNER_TEMP/raw-100k" "$RUNNER_TEMP/contoso-100k-zstd"
           curl -fsSL "https://github.com/sql-bi/Contoso-Data-Generator-V2-Data/releases/download/ready-to-use-data-2024/parquet-100k.7z" -o "$RUNNER_TEMP/p100k.7z"
           7z x "$RUNNER_TEMP/p100k.7z" -o"$RUNNER_TEMP/raw-100k" -y >/dev/null
@@ -147,6 +215,11 @@ jobs:
           console.log(`${all.length} examples compile, ${wide.length} with a Layer 3 form`);
           EOF
           node /tmp/check.mjs "$PWD/_site"
+      - name: Every example gives DuckDB's rows on Iceblood, in Chrome
+        run: |
+          npm install --no-save --no-audit --no-fund playwright-core@1.66.1
+          set -o pipefail
+          node conformance/tools/site-check.mjs _site 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

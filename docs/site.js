@@ -3,9 +3,10 @@
 import { createCompiler } from './src/index.js';
 import { tmslToModel } from './formats/tmsl.js';
 import { tmslToOssie } from './formats/ossie.js';
-import { bim, setup } from './contoso-v2.js';
+import { bim } from './contoso-v2.js';
+import { openEngine, queryRows } from './engine.js';
 import * as ex from './examples.js';
-import { formatSql, formatSqlText, highlightSql, formatDax, highlightDax, arrowRows, cell } from './code.js';
+import { formatSql, formatSqlText, highlightSql, formatDax, highlightDax, cell } from './code.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -338,58 +339,29 @@ function compile(query, { dialect = 'duckdb' } = {}) {
 }
 const stats = sql => ({ lines: formatSql(sql).split('\n').length, selects: (sql.match(/\bSELECT\b/gi) ?? []).length, chars: sql.length });
 
-// ---------------------------------------------------------------- the engine (DuckDB-WASM, on demand)
-const WASM = 'https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.32.0/+esm';
+// ---------------------------------------------------------------- the engine (engine.js, on demand)
 let engine = null, engineState = 'off'; // off | loading | ready | failed
 const onEngine = new Set();
 const engineChanged = () => { for (const f of onEngine) f(); };
+function startEngine() {
+  engine = openEngine();
+  engine.catch(e => { console.error(e); engine = null; engineState = 'failed'; engineChanged(); });
+  return engine;
+}
 function loadEngine() {
   if (engine) return engine;
   engineState = 'loading'; engineChanged();
-  engine = (async () => {
-    const duckdb = await import(WASM);
-    const bundle = await duckdb.selectBundle(duckdb.getJsDelivrBundles());
-    const url = URL.createObjectURL(new Blob([`importScripts("${bundle.mainWorker}");`], { type: 'text/javascript' }));
-    const db = new duckdb.AsyncDuckDB(new duckdb.ConsoleLogger(duckdb.LogLevel.WARNING), new Worker(url));
-    await db.instantiate(bundle.mainModule, bundle.pthreadWorker);
-    URL.revokeObjectURL(url);
-    const con = await db.connect();
-    // Prefer official Contoso V2 100k ZSTD Parquet hosted alongside the site (~5 MB, 100k real rows);
-    // fall back cleanly to the embedded miniature Contoso V2 dataset when running offline/locally.
-    const tables = ['sales', 'product', 'customer', 'store', 'date', 'currencyexchange'];
-    let loadedParquet = false;
-    try {
-      const probe = await fetch('data/sales.parquet', { method: 'HEAD' });
-      if (probe.ok) {
-        const bufs = await Promise.all(tables.map(async t => {
-          const res = await fetch(`data/${t}.parquet`);
-          if (!res.ok) throw new Error(`HTTP ${res.status} for ${t}.parquet`);
-          return [t, new Uint8Array(await res.arrayBuffer())];
-        }));
-        for (const [t, buf] of bufs) {
-          await db.registerFileBuffer(`${t}.parquet`, buf);
-          await con.query(`CREATE TABLE "${t}" AS SELECT * FROM read_parquet('${t}.parquet')`);
-        }
-        loadedParquet = true;
-      }
-    } catch { /* fall back to embedded sample */ }
-    if (!loadedParquet) {
-      for (const s of setup.split(';').map(x => x.trim()).filter(Boolean)) await con.query(s);
-    }
-    return con;
-  })();
-  engine.then(() => { engineState = 'ready'; engineChanged(); }, e => {
-    console.error(e); engine = null; engineState = 'failed'; engineChanged();
-  });
+  startEngine().then(() => { engineState = 'ready'; engineChanged(); }, () => {});
   return engine;
 }
 let chain = Promise.resolve();
 function run(sql) {
   const p = chain.catch(() => {}).then(async () => {
-    const con = await loadEngine();
+    let con = await loadEngine();
+    // An earlier query stopped the engine. (Not announced: each box would run its query again, that one too.)
+    if (con.closed) con = await startEngine();
     const t0 = performance.now();
-    const t = await con.query(sql);
-    return { ...arrowRows(t), ms: performance.now() - t0 };
+    return { ...await queryRows(con, sql), ms: performance.now() - t0 };
   });
   chain = p;
   return p;
@@ -412,23 +384,23 @@ function rowsBox(el, getSql, { dialect = () => 'duckdb', auto = false } = {}) {
   async function render() {
     const sql = getSql();
     const my = ++token;
-    if (dialect() !== 'duckdb') { el.innerHTML = '<p class="sub">T-SQL runs on Fabric. This page runs DuckDB: switch to DuckDB to see the rows.</p>'; return; }
+    if (dialect() !== 'duckdb') { el.innerHTML = '<p class="sub">T-SQL runs on Fabric. This page runs the DuckDB SQL: switch to DuckDB to see the rows.</p>'; return; }
     if (!sql) { el.innerHTML = ''; return; }
     if (auto && engineState === 'off') loadEngine();
     if (engineState === 'off' || engineState === 'failed') {
       el.innerHTML = `<div class="runbox"><button class="btn run" type="button">&#9654; Run it</button>
-        <span class="sub">${engineState === 'failed' ? 'DuckDB-WASM did not load. Try again?' : 'Loads DuckDB-WASM into this tab once (about 35 MB), then runs every example on this page.'}</span></div>`;
+        <span class="sub">${engineState === 'failed' ? 'Iceblood did not load. Try again?' : 'Loads Iceblood into this tab once (about 12 MB), then runs every example on this page.'}</span></div>`;
       $('button', el).onclick = () => loadEngine();
       return;
     }
-    if (engineState === 'loading') { el.innerHTML = '<p class="sub"><span class="spin"></span> Loading DuckDB-WASM&hellip;</p>'; return; }
+    if (engineState === 'loading') { el.innerHTML = '<p class="sub"><span class="spin"></span> Loading Iceblood&hellip;</p>'; return; }
     try {
       const res = await run(sql);
       if (my !== token) return;
-      el.innerHTML = `${rowsTable(res)}<p class="sub tiny">${plural(res.rows.length, 'row')} from DuckDB-WASM, in ${res.ms.toFixed(0)} ms</p>`;
+      el.innerHTML = `${rowsTable(res)}<p class="sub tiny">${plural(res.rows.length, 'row')} from Iceblood, in ${res.ms.toFixed(0)} ms</p>`;
     } catch (e) {
       if (my !== token) return;
-      el.innerHTML = errBlock({ code: 'DuckDB', message: String(e.message ?? e) });
+      el.innerHTML = errBlock({ code: 'Iceblood', message: String(e.message ?? e) });
     }
   }
   onEngine.add(render);
@@ -501,7 +473,7 @@ function rowsBox(el, getSql, { dialect = () => 'duckdb', auto = false } = {}) {
 }
 
 // ---------------------------------------------------------------- 2. the playground
-// Clean 3-surface live playground: Input [DAX | Semantic SQL], Live Data (DuckDB-WASM), and Output SQL [DuckDB | Polars | Spark SQL | T-SQL].
+// Clean 3-surface live playground: Input [DAX | Semantic SQL], Live Data (Iceblood), and Output SQL [DuckDB | Polars | Spark SQL | T-SQL].
 const pgIn = $('#pg-in'), pgEd = $('#pg-ed'), pgHi = $('#pg-hi'), pgHiCode = $('#pg-hi code'), pgEx = $('#pg-ex');
 const pg = { compiled: null, lang: 'dax', dialect: 'duckdb' };
 let ossieDoc = null;
@@ -763,7 +735,7 @@ function insert(text) {
   drawModelLines = draw;
   new ResizeObserver(draw).observe(graph);
 
-  // Each table's rows, once DuckDB is there.
+  // Each table's rows, once the engine is there.
   let counted = false;
   onEngine.add(async () => {
     if (engineState !== 'ready' || counted) return;

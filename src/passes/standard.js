@@ -19,12 +19,13 @@ import { cultureNamed } from '../format.js';
 // in hand (a join's condition, a row of constants), written where it is read.
 let lets = null;
 let inTry = 0;      // inside IFERROR or ISERROR: a value that holds an error not bound (they split it)
-let inBranch = 0;   // inside a CASE/IF result branch: do not hoist raising expressions out of it
+let inBranch = null;   // wrap a binding in the CASE branches that select it
 let seen = null;   // the scalars of this relation already written (a value read twice is bound the second time)
 function bind(expr, name = 'v') {
   // (Not a value that holds DAX's error: IFERROR splits the value from its errors, which a
   // column bound below would hide.)
   if (!lets || expr.k === 'ref' || expr.k === 'lit' || (inTry && holdsError(expr))) return expr;
+  if (inBranch && mayRaise(expr)) expr = inBranch(expr);
   const reads = refsIn(expr);
   const layer = 1 + Math.max(0, ...lets.filter(l => reads.has(l.col)).map(l => l.layer));
   const col = P.newCol(name, expr.t ?? 'string', { nn: !!expr.nn });
@@ -58,7 +59,8 @@ export function standard(root, o = {}) {
 
 function R(r) {
   r = mapKids(r, R);
-  const outer = lets, outerSeen = seen;
+  const outer = lets, outerSeen = seen, outerBranch = inBranch;
+  inBranch = null;
   lets = SCOPED.has(r.k) ? [] : null;
   seen = lets ? new Map() : null;
   let out;
@@ -76,7 +78,7 @@ function R(r) {
       }) };
     } else out = mapScalars(r, x => L(x, false));
     if (lets?.length) out = hoist(r, out, lets);
-  } finally { lets = outer; seen = outerSeen; }
+  } finally { lets = outer; seen = outerSeen; inBranch = outerBranch; }
   return out.k === 'aggregate' ? aggregates(out) : out;
 }
 
@@ -254,8 +256,8 @@ export function L(x, pred = false) {
   // second reading is a column bound once, not the expression written again.
   if (!seen || pred || (x.k !== 'op' && x.k !== 'fn' && x.k !== 'case')) return L0(x, pred);
   const prior = seen.get(x);
-  if (prior) { if (!prior.ref) prior.ref = bind(prior.out, 'v'); return prior.ref; }
-  const entry = { out: null, ref: null };
+  if (prior && prior.branch === inBranch) { if (!prior.ref) prior.ref = bind(prior.out, 'v'); return prior.ref; }
+  const entry = { out: null, ref: null, branch: inBranch };
   seen.set(x, entry);
   entry.out = L0(x, pred);
   return entry.out;
@@ -266,13 +268,25 @@ function L0(x, pred) {
     case 'fn': return fn(x);
     // Values of different kinds together (a number or a text): as text, as DAX writes them.
     case 'case': {
-      const V = v => {
-        inBranch++;
+      const outer = inBranch, previous = [];
+      const V = (v, test) => {
+        // Share a raising value without evaluating it on a row that chose another arm.
+        inBranch = value => {
+          const blank = lit(null, value.t), w = previous.map(c => [c, blank]);
+          if (test) w.push([test, value]);
+          const guarded = caseOf(w, test ? blank : value, value.t);
+          return outer ? outer(guarded) : guarded;
+        };
         try { return x.nativeVariant ? call('dax_variant', [L(v)], 'variant', v.nn) : x.t === 'variant' ? asText(L(v)) : L(v); }
-        finally { inBranch--; }
+        finally { inBranch = outer; }
       };
       const C = c => { const p = L(c, true); return isNum(p.t) || p.t === 'string' ? bool(p, true) : p; };
-      return { ...x, w: x.w.map(([c, v]) => [C(c), V(v)]), e: V(x.e) };
+      const w = x.w.map(([c, v]) => {
+        const test = C(c), value = V(v, test);
+        previous.push(test);
+        return [test, value];
+      });
+      return { ...x, w, e: V(x.e) };
     }
     case 'pop': return { ...x, a: x.a.map(a => L(a, pred && (x.op === 'and' || x.op === 'or'))) };
     case 'exists': return { ...x, rel: R(x.rel) };
@@ -798,6 +812,19 @@ function weeknum(d, type) {
 
 function fn(x) {
   if (x.name === 'iferror' || x.name === 'iserror') return tryOf(x);
+  if (x.name === 'fixedif') {
+    const [test, fixed, raw] = x.a;
+    const exact = fixed.name === 'currency' ? fixed.a[0] : fixed;
+    // When only the rounding differs, both arms read the same value. Tick
+    // division shares the numerator but must guard its own zero/overflow errors.
+    if (exact !== raw) {
+      const split = (a, b) => L0(caseOf([[test, a]], b, 'double'), false);
+      if (!lets || !raw.a?.length || exact.a?.[0] !== raw.a[0]) return split(fixed, raw);
+      const n = bind(L(raw.a[0]), 'dn');
+      const withN = v => ({ ...v, a: [n, ...v.a.slice(1)] });
+      return split(fixed === exact ? withN(exact) : { ...fixed, a: [withN(exact)] }, withN(raw));
+    }
+  }
   // A date difference used as a number is a signed duration, not a date before day zero.
   if (x.name === 'date_serial' && x.a[0].k === 'fn' && x.a[0].name === 'serial_date' && x.a[0].a[0].op === 'sub')
     return L(x.a[0].a[0]);
@@ -869,7 +896,6 @@ function fn(x) {
       return caseOf([[cond('ge', [pop('sub', [call('abs', [v], v.t), lit(922337203685477, 'int')], v.t), lit(0.5808, 'double')]), error(FIXED, 'decimal')]],
         four, 'decimal');
     }
-    // A fixed decimal's four places where the value is one (ir.fixedIf), else the decimal number.
     case 'fixedif': return caseOf([[bool(p, true), q]], s, 'double');
     // Values of different kinds together (a number or a text): as text, as DAX writes them.
     case 'coalesce': return x.t === 'variant' ? coalesce(...a.map(asText)) : coalesce(...a);

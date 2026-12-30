@@ -310,6 +310,33 @@ test('currency division rounds a double count of ten-thousandths, not a double a
   assert.deepEqual((await con.runAndReadAll(sums)).getRows()[0].map(String), ['5625899906842.6240', '5625899906842.6240']);
 });
 
+test('currency division evaluates only the selected IF and SWITCH branches', async () => {
+  const query = expr => `EVALUATE SELECTCOLUMNS({"2","bad"},"v",${expr}) ORDER BY [v]`;
+  const div = 'DIVIDE(CURRENCY(1),VALUE([Value]))';
+  assert.deepEqual(await run(query(`IF([Value]="2",${div},0)`)), [[0], [0.5]]);
+  assert.deepEqual(await run(query('SWITCH([Value],"2",CURRENCY(1)/VALUE([Value]),0)')), [[0], [0.5]]);
+  assert.deepEqual(await run(query(`SWITCH(TRUE(),[Value]="bad",0,TRUE(),${div},1)`)), [[0], [0.5]]);
+  await assert.rejects(run(query(`IF([Value]="bad",${div},0)`)), /Cannot convert/);
+  const nested = n => `EVALUATE SELECTCOLUMNS({1,2},"v",IF([Value]=1,CURRENCY(1)${'/IF([Value]=1,2,0)'.repeat(n)},0)) ORDER BY [v]`;
+  assert.ok(c.compile(nested(4)).sql.length < 3 * c.compile(nested(2)).sql.length);
+  assert.deepEqual(await run(nested(4)), [[0], [0.0625]]);
+});
+
+test('the floating-point row of a mixed quotient does not evaluate the currency error', async () => {
+  const q = d => `EVALUATE SELECTCOLUMNS({1,2},"v",
+    MAX(CURRENCY(1),IF([Value]=1,BLANK(),1.5))/IF([Value]=1,2,${d})) ORDER BY [v]`;
+  for (const d of ['0', 'BLANK()']) assert.deepEqual(await run(q(d)), [[0.5], [Infinity]]);
+});
+
+test('nested mixed quotients share the value both kinds divide', async () => {
+  for (const d of ['2', '2.0']) {
+    const expr = n => n ? `DIVIDE(${expr(n - 1)},${d})` : 'MAX(CURRENCY(1),IF([Value]=1,BLANK(),1.5))';
+    const q = n => `EVALUATE SELECTCOLUMNS({1,2},"v",${expr(n)}) ORDER BY [v]`;
+    assert.ok(c.compile(q(4)).sql.length < 3 * c.compile(q(2)).sql.length);
+    assert.deepEqual(await run(q(4)), [[0.0625], [0.09375]]);
+  }
+});
+
 test('a currency quotient handles blanks, zero, overflow and DIVIDE alternatives', async () => {
   assert.deepEqual(await run(`EVALUATE ROW("a",DIVIDE(CURRENCY(1),0),"b",DIVIDE(CURRENCY(1),0,1.23456),
     "c",CURRENCY(BLANK())/0,"d",CURRENCY(1)/CURRENCY(0),"e",IFERROR(CURRENCY(1)/0,4))`), [[null, 1.2346, null, Infinity, 4]]);

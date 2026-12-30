@@ -42,7 +42,16 @@ test('a calendar day filter replaces tagged periods, not unrelated filters', asy
       const dax = createCompiler({ tables: [{ name: 'Dates', columns, calendars }] }, { semantics });
       const r = await con.runAndReadAll(dax.compile(q).sql);
       assert.deepEqual(r.getRows(), [tagged ? [3n, 3n, 2n, 3n, 2n, 2n, 4n] : [2n, 2n, 2n, 2n, 2n, 2n, 2n]]);
+      const rank = filter => `CALCULATE(RANKX(ALL(Dates[Stamp]),CALCULATE(SUM(Dates[Yr])),,ASC,DENSE),${filter})`;
+      const ranks = `EVALUATE ROW("month",${rank('Dates[Mo]=202402')},"flag",${rank('Dates[Flag]=1')})`;
+      assert.deepEqual((await con.runAndReadAll(dax.compile(ranks).sql)).getRows(), [[tagged ? 2n : 3n, 3n]]);
     }
+    const keyed = columns.map(c => ({ ...c, key: c.name === 'Stamp' }));
+    const dax = createCompiler({ tables: [{ name: 'Dates', dataCategory: 'Time', columns: keyed }] }, { semantics });
+    const ranks = `EVALUATE CALCULATETABLE(ROW(
+      "rank",RANKX(ALL(Dates[Stamp]),CALCULATE(SUM(Dates[Yr])),,ASC,DENSE),
+      "full",RANKX(ALL(Dates[Stamp]),CALCULATE(SUM(Dates[Yr])),SUM(Dates[Yr]),ASC,DENSE)),Dates[Flag]=1)`;
+    assert.deepEqual((await con.runAndReadAll(dax.compile(ranks).sql)).getRows(), [[2n, 2n]]);
   }
 });
 

@@ -930,7 +930,10 @@ function fn(x) {
       const divisor = !amount.nn && mayRaise(q) ? caseOf([[cond('notnull', [amount]), q]], lit(null, q.t), q.t) : q;
       const nonzero = q.k === 'lit' && !!q.v;
       const d = nonzero ? q : bind(coalesce(divisor, int(0)), 'cyd');
-      const ticks = cast(call('round', [pop('mul', [amount, int(10000)], 'double'), int(0)], 'double'), 'double');
+      // The scaled decimal needs 19 integer digits. Convert only the whole count to a double.
+      const ticks = amount.t === 'decimal'
+        ? cast(cast(pop('mul', [amount, int(10000)], 'wideDecimal'), 'int'), 'double')
+        : cast(call('round', [pop('mul', [amount, int(10000)], 'double'), int(0)], 'double'), 'double');
       const v = bind(pop('div', [ticks, nonzero ? d : pop('nullif', [d, int(0)], d.t)], 'double'), 'cyq');
       const half = pop('mul', [call('sign', [v], 'double'), lit(0.5, 'double')], 'double');
       let n = cast(call('trunc', [pop('add', [v, half], 'double')], 'double'), 'int');

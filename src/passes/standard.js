@@ -25,6 +25,7 @@ function bind(expr, name = 'v') {
   // (Not a value that holds DAX's error: IFERROR splits the value from its errors, which a
   // column bound below would hide.)
   if (!lets || expr.k === 'ref' || expr.k === 'lit' || (inTry && holdsError(expr))) return expr;
+  if (inBranch && mayRaise(expr)) expr = inBranch(expr);
   const reads = refsIn(expr);
   const layer = 1 + Math.max(0, ...lets.filter(l => reads.has(l.col)).map(l => l.layer));
   const col = P.newCol(name, expr.t ?? 'string', { nn: !!expr.nn });
@@ -225,13 +226,6 @@ const mayRaise = x => {
   if (x.k === 'case') return x.w.some(([c, v]) => mayRaise(c) || mayRaise(v)) || mayRaise(x.e);
   return Array.isArray(x.a) && x.a.some(mayRaise);
 };
-function bindCurrency(v, name) {
-  if (inBranch && mayRaise(v)) {
-    if (!lets || inTry) return v;
-    v = inBranch(v);
-  }
-  return bind(v, name);
-}
 // A constant text as Power BI holds it (UTF-16 units), through LEFT, RIGHT and MID of constants;
 // else undefined.
 function utf16Of(x) {
@@ -262,7 +256,7 @@ export function L(x, pred = false) {
   // second reading is a column bound once, not the expression written again.
   if (!seen || pred || (x.k !== 'op' && x.k !== 'fn' && x.k !== 'case')) return L0(x, pred);
   const prior = seen.get(x);
-  if (prior && prior.branch === inBranch) { if (!prior.ref) prior.ref = bindCurrency(prior.out, 'v'); return prior.ref; }
+  if (prior && prior.branch === inBranch) { if (!prior.ref) prior.ref = bind(prior.out, 'v'); return prior.ref; }
   const entry = { out: null, ref: null, branch: inBranch };
   seen.set(x, entry);
   entry.out = L0(x, pred);
@@ -879,12 +873,12 @@ function fn(x) {
       // A whole multiplier preserves the four places. Check the exact product
       // on engines that don't already wrap it to a signed count of ticks.
       if (p.k === 'pop' && p.op === 'mul' && p.a.some(v => v.t === 'decimal') && p.a.some(v => v.t === 'int')) {
-        const v = bindCurrency({ ...p, t: 'decimal' }, 'cy');
+        const v = bind({ ...p, t: 'decimal' }, 'cy');
         const limit = s => cast(lit(s, 'string'), 'decimal');
         const outside = cond('or', [cond('lt', [v, limit('-922337203685477.5808')]), cond('gt', [v, limit('922337203685477.5807')])]);
         return P.defined('checked_currency', [v], caseOf([[outside, error(FIXED, 'decimal')]], v, 'decimal'));
       }
-      const v = bindCurrency(p, 'cy');
+      const v = bind(p, 'cy');
       const four = v.t === 'double'
         ? pop('div', [call('round', [pop('mul', [v, lit(10000, 'int')], 'double'), lit(0, 'int')], 'double'), lit(10000, 'int')], 'decimal')
         : call('round', [v, lit(4, 'int')], 'decimal');
@@ -918,12 +912,12 @@ function fn(x) {
     // Divide the count of ten-thousandths as a double. Power BI adds a signed half
     // before truncating: even an odd whole count just above 2^52 rounds up.
     case 'cydiv': case 'cydivide': {
-      const amount = bindCurrency(p, 'cya');
+      const amount = bind(p, 'cya');
       const divisor = !amount.nn && mayRaise(q) ? caseOf([[cond('notnull', [amount]), q]], lit(null, q.t), q.t) : q;
       const nonzero = q.k === 'lit' && !!q.v;
-      const d = nonzero ? q : bindCurrency(coalesce(divisor, int(0)), 'cyd');
+      const d = nonzero ? q : bind(coalesce(divisor, int(0)), 'cyd');
       const ticks = cast(call('round', [pop('mul', [amount, int(10000)], 'double'), int(0)], 'double'), 'double');
-      const v = bindCurrency(pop('div', [ticks, nonzero ? d : pop('nullif', [d, int(0)], d.t)], 'double'), 'cyq');
+      const v = bind(pop('div', [ticks, nonzero ? d : pop('nullif', [d, int(0)], d.t)], 'double'), 'cyq');
       const half = pop('mul', [call('sign', [v], 'double'), lit(0.5, 'double')], 'double');
       let n = cast(call('trunc', [pop('add', [v, half], 'double')], 'double'), 'int');
       // A divisor greater than one in magnitude brings even the largest count back into range.

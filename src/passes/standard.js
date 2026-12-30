@@ -20,17 +20,22 @@ import { cultureNamed } from '../format.js';
 let lets = null;
 let inTry = 0;      // inside IFERROR or ISERROR: a value that holds an error not bound (they split it)
 let inBranch = null;   // wrap a binding in the CASE branches that select it
+// The columns bound for one branch's rows, blank on the others: what reads them is that branch's too.
+const branchCols = new WeakSet();
+const ofBranch = x => mayRaise(x) || [...refsIn(x)].some(c => branchCols.has(c));
 const inside = branch => { let b = inBranch; while (b && b !== branch) b = b.outer; return b === branch; };
 let seen = null;   // the scalars of this relation already written (a value read twice is bound the second time)
 function bind(expr, name = 'v') {
   // (Not a value that holds DAX's error: IFERROR splits the value from its errors, which a
   // column bound below would hide.)
   if (!lets || expr.k === 'ref' || expr.k === 'lit' || (inTry && holdsError(expr))) return expr;
+  const local = inBranch && ofBranch(expr);
   if (inBranch && mayRaise(expr)) expr = inBranch(expr);
   const reads = refsIn(expr);
   const layer = 1 + Math.max(0, ...lets.filter(l => reads.has(l.col)).map(l => l.layer));
   const col = P.newCol(name, expr.t ?? 'string', { nn: !!expr.nn });
   lets.push({ col, expr, layer });
+  if (local) branchCols.add(col);
   return P.ref(col);
 }
 const DEF = definitions(bind);
@@ -265,9 +270,9 @@ export function L(x, pred = false) {
   // second reading is a column bound once, not the expression written again.
   if (!seen || pred || (x.k !== 'op' && x.k !== 'fn' && x.k !== 'case')) return L0(x, pred);
   // (Read first in this branch or in one around it, whose rows take it anyway: bound for those rows.
-  // One that cannot raise, in any branch: FIXED's 38 of the number it writes.)
+  // One that is no branch's own, in any branch: FIXED's 38 of the number it writes.)
   const prior = seen.get(x);
-  if (prior?.out && (inside(prior.branch) || !mayRaise(prior.out))) {
+  if (prior?.out && (inside(prior.branch) || !ofBranch(prior.out))) {
     const here = inBranch;
     inBranch = prior.branch;
     try { prior.ref ??= bind(prior.out, 'v'); } finally { inBranch = here; }

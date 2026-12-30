@@ -345,6 +345,9 @@ test('a value read again in a branch is written once', async () => {
   // Read in the test, then in the branches: MAX(a, b) names each side three times.
   const max = n => (n ? `MAX(DIVIDE(CURRENCY(6),${max(n - 1)}),[Value])` : '[Value]');
   assert.deepEqual(await run(query(`IF([Value]>0,${max(3)},0)`)), [[3], [6]]);
+  // A value made of one bound for the first branch's rows alone (d, blank on the others) is not the
+  // second branch's (edges fuzz3-0119).
+  assert.deepEqual(await run(query('VAR d=DIVIDE(CURRENCY(6),[Value]) VAR e=d+1 RETURN IF([Value]=1,d+d*0+e,e)')), [[4], [13]]);
   // Read in branches beside each other: FIXED writes its number for each count of decimals.
   const fixed = query('FIXED([Value]*1.5,[Value],TRUE())');
   for (const dialect of ['duckdb', 'tsql', 'polars', 'sparksql']) {

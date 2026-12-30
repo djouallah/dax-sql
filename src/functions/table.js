@@ -467,6 +467,7 @@ function topNSkip(c, args, env) {
   if (order.length > 1 || order.some(o => o.expr.k !== 'col' || o.expr.row !== row)) throw incompatible();
   for (const o of order) o.blanks = o.desc ? 'last' : 'first';
   const n = topCount(c.scalar(args[0], env)), skip = c.scalar(args[1], env);
+  if (ir.freeRows(n).size || ir.freeRows(skip).size) throw incompatible();
   // Even 1.0 as the skip yields no stored rows: the skip must be a whole number.
   const page = skip.t !== 'int' && skip.t !== 'blank' ? ir.filter(src, row, ir.FALSE)
     : { k: 'topn', src, row, order, n, skip, cols: src.cols, base: src.base };

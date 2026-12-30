@@ -128,7 +128,7 @@ export function op(o, ...a) {
       const k = o === 'mul' ? kase([[OR(AND(isK(kl, 1), notK(kr, 1)), AND(isK(kr, 1), notK(kl, 1))), lit(1, 'int')], [AND(isK(kl, 0), isK(kr, 0)), lit(0, 'int')]], lit(2, 'int'), 'int')
         : divKind(kl, kr);
       const raw = { ...x, t: 'double' };
-      const exact = o === 'div' && r.t === 'int' && !r.kinds ? fn('cydiv', a, 'double', { strict: true }) : raw;
+      const exact = o === 'div' && tickDivision(l, r) ? fn('cydiv', a, 'decimal', { strict: true }) : raw;
       return { ...fixedIf(k, exact, raw), kinds: k, ...varies };
     }
     // A fixed decimal and a whole number added (or a decimal number), either blank: the
@@ -149,9 +149,13 @@ export function op(o, ...a) {
 // query's: lower.js ghostVariant reads none of it.)
 export function fixedIf(k, exact, raw) {
   const test = isK(k, 1);
-  if (test.k === 'lit') return test.v ? currency(exact) : raw;
-  return fn('fixedif', [{ ...test, kind: true }, currency(exact), raw], 'double');
+  const fixed = exact.t === 'decimal' ? exact : currency(exact);
+  if (test.k === 'lit') return test.v ? fixed : raw;
+  return fn('fixedif', [{ ...test, kind: true }, fixed, raw], 'double');
 }
+// A measure selected against a whole number still holds exact ticks. A branch already
+// widened to double does not: multiplying its amount by 10000 cannot recover them.
+export const tickDivision = (a, b) => !b.kinds && (b.t === 'int' || (a.t === 'decimal' && b.t === 'double'));
 // The kind of a quotient of kinds kl and kr: a fixed decimal by a number is one, else a decimal number.
 export const divKind = (kl, kr) => kase([[AND(isK(kl, 1), notK(kr, 1)), lit(1, 'int')]], lit(2, 'int'), 'int');
 // Kinds (kindOf) compared, folded where they are constants.

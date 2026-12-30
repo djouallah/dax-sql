@@ -141,7 +141,7 @@ function divide(c, args, env) {
   if ((a.kinds || (b.kinds && b.t === 'double')) && ir.kindOf(a) && ir.kindOf(b)) {
     const k = ir.divKind(ir.kindOf(a), ir.kindOf(b)), args = alt ? [a, b, alt] : [a, b];
     const raw = ir.fn('divide', args, 'double');
-    const exact = b.t === 'int' && !b.kinds ? ir.fn('cydivide', args, 'double') : raw;
+    const exact = ir.tickDivision(a, b) ? ir.fn('cydivide', args, 'decimal') : raw;
     return { ...ir.fixedIf(k, exact, raw), kinds: k, ...(a.varies || b.varies ? { varies: true } : {}) };
   }
   // A fixed decimal divided by a number is one, as with /.

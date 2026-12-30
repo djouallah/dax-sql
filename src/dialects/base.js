@@ -175,7 +175,7 @@ Object.assign(Dialect.prototype, {
   liftCall: null,           // (name, args, src, rid, alias, addCte, nodes) => { cte, col, recursive }
   liftExpr: null,           // (name, args, nodes) => such a call as an expression, or nothing
   neg: null,                // (sql, type) => -x
-  operand: null,            // (sql, from, to, op) => an operand of arithmetic, as op needs it
+  operand: null,            // (sql, from, to, op, otherType) => an operand of arithmetic, as op needs it
   result: null,             // (sql, op, type) => arithmetic's result, as its type needs it
   nanCompare: null,         // (cmp, operands, ne) => a comparison one of whose operands may be NaN
 

@@ -91,6 +91,14 @@ test('T-SQL breaks text ordering ties by trailing spaces, including for non-stri
   }
 });
 
+test('scaling currency by a whole number keeps all 15 integer digits', () => {
+  const tables = [{ name: 'T', columns: [{ name: 'Money', type: 'decimal' }] }];
+  const c = createCompiler({ tables }, { dialect: 'tsql', castOutput: false });
+  const q = expr => c.compile(`EVALUATE SELECTCOLUMNS(T,"v",${expr})`).sql;
+  assert.doesNotMatch(q('T[Money]/1.1'), /CAST\(_c\d+ AS DECIMAL\(18,4\)\)/i);
+  assert.match(q('T[Money]*T[Money]'), /DECIMAL\(18,4\)/i);
+});
+
 test('the default is DuckDB', () => {
   const bim = { model: { tables: [{ name: 'T', columns: [{ name: 'a', dataType: 'string', sourceColumn: 'a' }], partitions: [{ source: { type: 'entity', entityName: 'T' } }] }] } };
   assert.equal(createCompiler(tmslToModel(bim)).dialect.name, 'duckdb');

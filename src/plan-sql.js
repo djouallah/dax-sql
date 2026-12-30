@@ -827,7 +827,7 @@ export class PlanSql {
       // untyped NULL is text on T-SQL, which no arithmetic takes.
       const typed = x.op === 'neg' ? (isNum(x.t) ? x.t : 'double') : (arith || x.op === 'coalesce') && isNum(x.t) ? x.t : null;
       const cmpMix = !arith && x.a.some(v => v.t === 'double') && x.a.some(v => v.t === 'decimal');
-      const A = x.a.map(v => (typed && v.k === 'lit' && v.v == null && !isNum(v.t) ? this.d.literal(null, typed) : this.scalar(v, scope, logic))).map((s, i) => ((arith || cmpMix) && this.d.operand ? this.d.operand(s, x.a[i].t, cmpMix ? 'double' : x.t, x.op) : s));
+      const A = x.a.map(v => (typed && v.k === 'lit' && v.v == null && !isNum(v.t) ? this.d.literal(null, typed) : this.scalar(v, scope, logic))).map((s, i) => ((arith || cmpMix) && this.d.operand ? this.d.operand(s, x.a[i].t, cmpMix ? 'double' : x.t, x.op, x.a[1 - i]?.t) : s));
       // A blank member's projected NULL can have an inferred integer SQL type even for a text key.
       // (T-SQL: equalities folded so, its database's collation aside; its order is the collation's.)
       if (((this.d.asciiUpper && equalities.has(x.op)) || (this.d.textSortKey && textComparisons.has(x.op) && !equalities.has(x.op))) && x.a[0]?.t === 'string'

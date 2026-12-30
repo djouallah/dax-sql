@@ -196,7 +196,8 @@ export class TSqlDialect extends Dialect {
   }
   // A fixed decimal multiplied as DECIMAL(18,4): two DECIMAL(19,4) make a precision of 39, which
   // T-SQL cuts to a scale of 7 (1.0001 * 1.0001 is 1.00020001 in Power BI).
-  operand(sql, from, to, op) { return op === 'mul' && from === 'decimal' ? `CAST(${sql} AS DECIMAL(18,4))` : sql; }
+  // With a whole multiplier the scale already fits. Keep all 15 integer digits for currency ticks.
+  operand(sql, from, to, op, otherType) { return op === 'mul' && from === 'decimal' && otherType !== 'int' ? `CAST(${sql} AS DECIMAL(18,4))` : sql; }
   // Two keys the same, blank with blank: a number, date or boolean as two plain equalities, its
   // value (a blank as a stand-in) and whether it is blank, which Fabric joins by hashing; of IS
   // NOT DISTINCT FROM, (a = b OR both NULL) or EXISTS (a INTERSECT b) it makes nested loops

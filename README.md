@@ -2,7 +2,7 @@
 
 [![Queries matching Power BI, by engine: DuckDB, Fabric DWH, Polars, LakeSail, Iceblood](https://djouallah.github.io/dax-sql/engines.svg)](https://djouallah.github.io/dax-sql/#conformance)
 
-Compiles a DAX or SQL query over a semantic model to one SQL `SELECT` for DuckDB, Polars, T-SQL (Fabric) or Spark SQL (LakeSail Sail). No dependencies. `npm install dax-sql`; API, example and everything it does in [DESIGN.md](DESIGN.md); anything not there is not implemented.
+Compiles a DAX or SQL query over a semantic model to one SQL `SELECT` for DuckDB, Polars, T-SQL (Fabric) or Spark SQL (LakeSail Sail). No dependencies. `npm install dax-sql`; API, example and everything it does in [DESIGN.md](DESIGN.md); anything not there is not implemented. What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
 ![How dax-sql works: .bim, TMDL or Ossie YAML and a DAX, SQL or Ossie query in; the DAX compiler; a Substrait plan; one SQL SELECT for DuckDB, Polars, T-SQL or Spark SQL; answers tested against Power BI's](docs/how-it-works.svg)
 

@@ -1,10 +1,16 @@
 name: Publish
 
-# Publishes dax-sql to npm when a v* tag is pushed: git tag v<version> && git push origin v<version>.
-# The tag must name the version in package.json, and these must pass first: the suite against
-# Power BI's answers, DAX and SQL, Apache Ossie's queries among it (conformance.yml); Ossie's wide
-# table cases that raise an error (ossie-query.yml); the Ossie dax-sql writes (ossie.yml); the
-# tpcds queries at TPC-DS SF1, none failing or past its timeout (scale.yml); the tests.
+# Publishes dax-sql to npm when a v* tag is pushed, then makes its GitHub release. To release: write
+# the version's section in CHANGELOG.md, set the version (npm version <version> --no-git-tag-version),
+# push to main, and once its checks are green: git tag v<version> && git push origin v<version>.
+# The tag must name the version in package.json and have its section in CHANGELOG.md, and these must
+# pass first: the suite against Power BI's answers, DAX and SQL, Apache Ossie's queries among it
+# (conformance.yml); Ossie's wide table cases that raise an error (ossie-query.yml); the Ossie dax-sql
+# writes (ossie.yml); the tpcds queries at TPC-DS SF1, none failing or past its timeout (scale.yml);
+# the tests.
+#
+# The release is that section, then what GitHub knows since the v* tag before: the pull requests, who
+# is new, the comparison. CHANGELOG.md has a paragraph a line: a release shows its line breaks.
 #
 # NO TOKEN: npm's trusted publishing trades this job's GitHub OIDC token (id-token: write) for a
 # one-time publish credential, and --provenance (publishConfig) signs "built from
@@ -23,6 +29,31 @@ permissions:
   contents: read
 
 jobs:
+  notes:
+    runs-on: ubuntu-latest
+    outputs:
+      notes: ${{ steps.notes.outputs.notes }}
+      previous: ${{ steps.notes.outputs.previous }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - name: The tag must name the version being published
+        run: |
+          want="v$(node -p "require('./package.json').version")"
+          [ "$GITHUB_REF_NAME" = "$want" ] || { echo "tag $GITHUB_REF_NAME, but package.json says $want"; exit 1; }
+      - name: The version's section of CHANGELOG.md, and the version before
+        id: notes
+        run: |
+          notes=$(awk -v version="${GITHUB_REF_NAME#v}" '/^## / { on = ($2 == version); next } on' CHANGELOG.md)
+          [ -n "${notes//[[:space:]]/}" ] || { echo "CHANGELOG.md has no section for ${GITHUB_REF_NAME#v}"; exit 1; }
+          end="END_$(openssl rand -hex 16)"
+          {
+            echo "previous=$(git describe --tags --abbrev=0 --match 'v*' "$GITHUB_REF_NAME^")"
+            printf 'notes<<%s\n%s\n%s\n' "$end" "$notes" "$end"
+          } >> "$GITHUB_OUTPUT"
+
   ossie:
     uses: ./.github/workflows/ossie.yml
 
@@ -40,7 +71,7 @@ jobs:
       id-token: write # scale.yml declares id-token: write for optional Fabric DWH OIDC
 
   publish:
-    needs: [ossie, queries, conformance, scale]
+    needs: [notes, ossie, queries, conformance, scale]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -54,9 +85,27 @@ jobs:
           registry-url: https://registry.npmjs.org
       # Trusted publishing needs npm 11.5.1 or later.
       - run: npm install -g npm@11
-      - name: The tag must name the version being published
-        run: |
-          want="v$(node -p "require('./package.json').version")"
-          [ "$GITHUB_REF_NAME" = "$want" ] || { echo "tag $GITHUB_REF_NAME, but package.json says $want"; exit 1; }
       - run: npm ci --no-audit --no-fund && npm test
       - run: npm publish
+
+  release:
+    needs: [notes, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      NOTES: ${{ needs.notes.outputs.notes }}
+      PREVIOUS: ${{ needs.notes.outputs.previous }}
+    steps:
+      - name: The GitHub release, made or (a run again) updated
+        run: |
+          generated=$(gh api "repos/$GH_REPO/releases/generate-notes" -f tag_name="$GITHUB_REF_NAME" -f previous_tag_name="$PREVIOUS" --jq .body)
+          printf '%s\n\n%s\n' "$NOTES" "$generated" > notes.md
+          title="dax-sql ${GITHUB_REF_NAME#v}"
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" --title "$title" --notes-file notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" --verify-tag --title "$title" --notes-file notes.md
+          fi

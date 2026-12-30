@@ -62,14 +62,6 @@ export class PolarsDialect extends ArrowDialect {
     addCte({ name: res, sql: `SELECT s.${rid}, COALESCE(CASE WHEN r.up THEN r.hi ELSE r.lo END - 1.0e0, s.fail) AS val FROM ${f0} AS s LEFT JOIN (SELECT ${rid}, lo, hi, up FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY ${rid} ORDER BY i DESC) AS rn FROM ${bis}) AS q WHERE rn = 1) AS r ON s.${rid} = r.${rid}` });
     return { cte: res, col: 'val', recursive: true };
   }
-  // An inner join's condition that holds a subquery in a WHERE: Polars refuses it in ON
-  // ("subqueries are not currently supported in the JOIN ... ON clause": pola-rs/polars#31413).
-  subqueryInOn = false;
-  // A key that binds a value in a subquery's row: Polars groups by none, a column below (pola-rs/polars#31851).
-  subqueryInAggregate = false;
-  // Text as Power BI compares it equal (whatever the case of an ASCII letter, but é is no É): a key
-  // equal for two texts exactly then, Polars having no TRANSLATE: the text upper, and its letters
-  // past ASCII as they are (UPPER raises those too). A constant's computed here.
   // Text a query makes grouped as Power BI compares it (plan-sql: DISTINCT and GROUP BY), and a
   // group's first spelling (Polars keeps the rows' order).
   binaryText = true;
@@ -115,25 +107,17 @@ export class PolarsDialect extends ArrowDialect {
     }
     return super.standard(name, a, nodes, t, scalar);
   }
+  // Text as Power BI compares it equal: whatever the case of an ASCII letter, but é is no É.
   asciiUpper(sql, v) {
-    if (typeof v === 'string') return this.str(`${v.toUpperCase()}\u0001${v.replace(/[A-Za-z]/g, '')}`);
-    return `(UPPER(${sql}) || CHR(1) || REGEXP_REPLACE(${sql}, '[A-Za-z]', '', 'g'))`;
+    return typeof v === 'string' ? this.str(v.replace(/[a-z]+/g, m => m.toUpperCase())) : `TRANSLATE(${sql}, 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')`;
   }
-  // Exact ASCII case-insensitive equality against pure-ASCII constants without REGEXP_REPLACE:
+  // Exact ASCII case-insensitive equality against pure-ASCII constants without TRANSLATE:
   // non-ASCII strings have OCTET_LENGTH > LENGTH and can never equal a pure-ASCII constant.
   asciiEq(op, col, lits) {
     const test = op === 'in'
       ? `(OCTET_LENGTH(${col}) = LENGTH(${col}) AND UPPER(${col}) IN (${lits.map(v => this.str(v.toUpperCase())).join(', ')}))`
       : `(OCTET_LENGTH(${col}) = LENGTH(${col}) AND UPPER(${col}) = ${this.str(lits[0].toUpperCase())})`;
     return op === 'ne' ? `(NOT ${test})` : test;
-  }
-
-  // No var_pop or stddev_pop: the sample's, times (n - 1) / n (0 for one value).
-  agg(fn, x, extra = {}) {
-    if (fn !== 'var_p' && fn !== 'stdev_p') return super.agg(fn, x, extra);
-    const f = extra.filter ? ` FILTER (WHERE ${extra.filter})` : '', n = `COUNT(${x})${f}`;
-    const v = `CASE WHEN ${n} = 1 THEN 0e0 ELSE var_samp(${x})${f} * (${n} - 1) / ${n} END`;
-    return fn === 'var_p' ? v : `sqrt(${v})`;
   }
 
   // Polars main supports error(msg) natively (pola-rs/polars#31182); guarded with `when`: under
@@ -251,9 +235,6 @@ export class PolarsDialect extends ArrowDialect {
     // UTF-16 units, as DAX counts (a character past U+FFFF is two).
     if (name === 'trim_ends') return `TRIM(BOTH ' ' FROM ${a[0]})`;
     if (name === 'len') return `(length(${a[0]}) + length(regexp_replace(${a[0]}, '[^\\x{10000}-\\x{10FFFF}]', '', 'g')))`;
-    // The time in UTC as a TIMESTAMP: Polars' timezone('UTC', now()) keeps the zone (now() a
-    // naive timestamp: pola-rs/polars#31355), which no TIMESTAMP compares with.
-    if (name === 'utcnow') return "CAST(timezone('UTC', now()) AS TIMESTAMP)";
     const [x, y, z] = a;
     switch (name) {
       case 'round': {

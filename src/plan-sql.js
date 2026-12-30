@@ -427,9 +427,6 @@ export class PlanSql {
         // in a single-use SELECT * FROM wN CTE (avoids hundreds of wrapper CTEs on multi-measure plans).
         const lb = x.left.k === 'join' && !this.sideLift?.has(x.left) ? body(x.left) : null;
         const l = lb && !lb.where.length ? lb.from : side(x.left, 'l'), rt = side(x.right, 'r');
-        // An engine that takes no subquery in a join's ON (dialect subqueryInOn false): an inner
-        // join's condition, the same rows in a WHERE over both sides.
-        if (cond !== null && x.kind !== 'left' && this.d.subqueryInOn === false && /\bSELECT\b/.test(cond)) return { from: `${l} CROSS JOIN ${rt}`, where: [cond] };
         return { from: cond === null ? `${l} CROSS JOIN ${rt}` : `${l} ${x.kind === 'left' ? 'LEFT JOIN' : 'JOIN'} ${rt} ON ${cond}`, where: [] };
       }
       if (x.k === 'select') {
@@ -842,7 +839,7 @@ export class PlanSql {
         const letterless = v => v.k === 'lit' && typeof v.v === 'string' && !/[A-Za-z]/.test(v.v);
         const asciiLit = v => v.k === 'lit' && typeof v.v === 'string' && /^[\x00-\x7f]*$/.test(v.v);
         if (equalities.has(x.op) && x.op !== 'key' && x.a.slice(1).every(letterless)) { /* compared as they are */ }
-        // (asciiEq: e.g. Polars compares a column to pure-ASCII literals via OCTET_LENGTH=LENGTH AND UPPER without REGEXP_REPLACE.)
+        // (asciiEq: e.g. Polars compares a column to pure-ASCII literals via OCTET_LENGTH=LENGTH AND UPPER without TRANSLATE.)
         else if (this.d.asciiEq && (x.op === 'eq' || x.op === 'ne' || x.op === 'in') && x.a[0].k === 'ref' && x.a.slice(1).every(asciiLit)) {
           return this.d.asciiEq(x.op, A[0], x.a.slice(1).map(v => v.v));
         }

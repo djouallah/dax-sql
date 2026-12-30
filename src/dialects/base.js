@@ -207,7 +207,6 @@ Object.assign(Dialect.prototype, {
   valuesList: false,        // a long list of constant rows is a VALUES list
   rowNumber: null,          // () => a row's number, in no order asked for
   existsSql: null,          // (sql) => whether a subquery has a row
-  subqueryInOn: true,       // an inner join's ON can hold a subquery
   oneAggOrder: false,       // a SELECT can hold ordered aggregates of one order only
   computesEveryBranch: false,         // a CASE's branches no row takes are computed too
   seriesBoundsAsSubqueries: false,    // a series' bounds read off a row by scalar subqueries

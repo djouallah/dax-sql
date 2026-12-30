@@ -20,6 +20,7 @@ import { cultureNamed } from '../format.js';
 let lets = null;
 let inTry = 0;      // inside IFERROR or ISERROR: a value that holds an error not bound (they split it)
 let inBranch = null;   // wrap a binding in the CASE branches that select it
+const inside = branch => { let b = inBranch; while (b && b !== branch) b = b.outer; return b === branch; };
 let seen = null;   // the scalars of this relation already written (a value read twice is bound the second time)
 function bind(expr, name = 'v') {
   // (Not a value that holds DAX's error: IFERROR splits the value from its errors, which a
@@ -220,8 +221,13 @@ const cond = (op, a) => pop(op, a, 'bool', true);
 const call = (name, a, t, nn = false) => pop('call', a, t, nn, { name });
 // DAX's runtime error: the query fails with the message.
 const error = (msg, t) => call('error', [lit(msg, 'string')], t);
+const RAISES = new WeakMap();
 const mayRaise = x => {
   if (!x || typeof x !== 'object') return false;
+  if (!RAISES.has(x)) RAISES.set(x, raises(x));
+  return RAISES.get(x);
+};
+const raises = x => {
   if (x.k === 'pop' && x.op === 'call' && (x.name === 'error' || x.name === 'parse_number')) return true;
   if (x.k === 'case') return x.w.some(([c, v]) => mayRaise(c) || mayRaise(v)) || mayRaise(x.e);
   return Array.isArray(x.a) && x.a.some(mayRaise);
@@ -258,8 +264,15 @@ export function L(x, pred = false) {
   // The same node of the plan read again (a DAX variable used twice, itself made of such): the
   // second reading is a column bound once, not the expression written again.
   if (!seen || pred || (x.k !== 'op' && x.k !== 'fn' && x.k !== 'case')) return L0(x, pred);
+  // (Read first in this branch or in one around it, whose rows take it anyway: bound for those rows.
+  // One that cannot raise, in any branch: FIXED's 38 of the number it writes.)
   const prior = seen.get(x);
-  if (prior && prior.branch === inBranch) { if (!prior.ref) prior.ref = bind(prior.out, 'v'); return prior.ref; }
+  if (prior?.out && (inside(prior.branch) || !mayRaise(prior.out))) {
+    const here = inBranch;
+    inBranch = prior.branch;
+    try { prior.ref ??= bind(prior.out, 'v'); } finally { inBranch = here; }
+    return prior.ref;
+  }
   const entry = { out: null, ref: null, branch: inBranch };
   seen.set(x, entry);
   entry.out = L0(x, pred);
@@ -272,24 +285,31 @@ function L0(x, pred) {
     // Values of different kinds together (a number or a text): as text, as DAX writes them.
     case 'case': {
       const outer = inBranch, previous = [];
-      const V = (v, test) => {
-        // Share a raising value without evaluating it on a row that chose another arm.
-        inBranch = value => {
-          const blank = lit(null, value.t), w = previous.map(c => [c, blank]);
+      // Share a raising value without evaluating it on a row that chose another arm: a value's rows
+      // are those its test takes, a later test's (and the ELSE's) those no earlier test took.
+      // (`outer`: the branch around it, a later test's the earlier test's: its rows are among them.)
+      let around = outer;
+      const branch = test => {
+        const taken = [...previous];
+        const guard = value => {
+          const blank = lit(null, value.t), w = taken.map(c => [c, blank]);
           if (test) w.push([test, value]);
           const guarded = caseOf(w, test ? blank : value, value.t);
           return outer ? outer(guarded) : guarded;
         };
-        try { return x.nativeVariant ? call('dax_variant', [L(v)], 'variant', v.nn) : x.t === 'variant' ? asText(L(v)) : L(v); }
-        finally { inBranch = outer; }
+        guard.outer = around;
+        return guard;
       };
+      const within = (b, f) => { inBranch = b; try { return f(); } finally { inBranch = outer; } };
+      const V = v => (x.nativeVariant ? call('dax_variant', [L(v)], 'variant', v.nn) : x.t === 'variant' ? asText(L(v)) : L(v));
       const C = c => { const p = L(c, true); return isNum(p.t) || p.t === 'string' ? bool(p, true) : p; };
       const w = x.w.map(([c, v]) => {
-        const test = C(c), value = V(v, test);
+        if (previous.length) around = branch();
+        const test = within(around, () => C(c)), value = within(branch(test), () => V(v));
         previous.push(test);
         return [test, value];
       });
-      return { ...x, w, e: V(x.e) };
+      return { ...x, w, e: within(branch(), () => V(x.e)) };
     }
     case 'pop': return { ...x, a: x.a.map(a => L(a, pred && (x.op === 'and' || x.op === 'or'))) };
     case 'exists': return { ...x, rel: R(x.rel) };
@@ -909,7 +929,6 @@ function fn(x) {
     case 'divide': {
       const bp = (!p.nn && mayRaise(q)) || a.length > 2 ? bind(p, 'dn') : p;
       const bq = !mayRaise(q) ? bind(q, 'dd')
-        : inBranch ? q
         : !bp.nn ? bind(caseOf([[cond('notnull', [bp]), q]], lit(null, q.t), q.t), 'dd')
         : bind(q, 'dd');
       const guardBlank = body => (!bp.nn && mayRaise(bq) ? caseOf([[cond('isnull', [bp]), lit(null, x.t)]], body, x.t) : body);

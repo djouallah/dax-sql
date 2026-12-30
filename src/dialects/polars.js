@@ -9,6 +9,7 @@
 // - ROUND's places a constant; a sum in no order (SUM takes no ORDER BY).
 // What each is for, on the Polars it runs on: conformance/engines/dax-sql-polars/repros.py.
 import { ArrowDialect } from './arrow.js';
+import { wrapCurrency, wrapResult } from './base.js';
 import { generalNumber } from './arrow-format.js';
 import { formatNumber } from './polars-format.js';
 import { polarsMath } from './polars-math.js';
@@ -35,7 +36,7 @@ const months = (x, k) => shifted(x, k, 'months');
 
 export class PolarsDialect extends ArrowDialect {
   name = 'polars';
-  nativeFns = new Set(['unicode', 'exact', 'format_number', 'dax_format_number']);
+  nativeFns = new Set(['unicode', 'exact', 'format_number', 'dax_format_number', 'checked_currency', 'currency_from_ticks']);
   // The financial functions of closed forms (duckdb-financial.js, inlined: no LATERAL), their dates
   // in Polars' arithmetic, their lists in its array_* lambdas. Those of many stages, or of a loop,
   // are lifted: a CTE for each stage, over every row at once (MDURATION's SQL 10 KB, 648 KB with its
@@ -160,12 +161,13 @@ export class PolarsDialect extends ArrowDialect {
       const m = `(CAST(${sql} AS DOUBLE PRECISION) * 10000)`;
       return `CAST(SIGN(${m}) * FLOOR(ABS(${m}) + 0.5) / 10000 AS DECIMAL(19,4))`;
     }
+    if (t === 'decimal' && from === 'int' && !/^-?\d{1,14}$/.test(sql)) return wrapCurrency(sql);
     return super.cast(sql, t);
   }
   // A double negated as times -1: Polars' -x of 0.0 is 0.0, not -0.0 (pola-rs/polars#31412,
   // declined: signed zero is outside Polars' data model, so this stays; Power BI: -0.0 & "" is
   // "-0", 1 / -0.0 is -Infinity).
-  neg(sql, t) { return t === 'double' ? `(${sql} * -1)` : `(-${sql})`; }
+  neg(sql, t) { return t === 'double' ? `(${sql} * -1)` : t === 'decimal' ? wrapCurrency(`(-${sql})`) : `(-${sql})`; }
   literal(v, t) { return Object.is(v, -0) && t === 'double' ? '(CAST(0 AS DOUBLE PRECISION) * -1)' : super.literal(v, t); }
   // generate_series as a table (its scalar form is a list); dates by a step of n days
   // (pola-rs/polars#31054).
@@ -197,7 +199,7 @@ export class PolarsDialect extends ArrowDialect {
   // A quotient that is a fixed decimal (a double's whole ten-thousandths over 10000): a decimal, as
   // DAX holds one, so that sums of them are exact and equal ones tie (Polars' division is a
   // double's: RANKX of costs that tie in Power BI, edges fuzz3-0118).
-  result(sql, op, t) { return op === 'div' && t === 'decimal' ? `CAST(${sql} AS DECIMAL(19,4))` : sql; }
+  result(sql, op, t, aggregate) { return t !== 'decimal' ? sql : op === 'div' ? `CAST(${sql} AS DECIMAL(19,4))` : wrapResult(sql, op, aggregate); }
 
   // NETWORKDAYS(start, end[, weekend[, holidays]]), as duckdb-math.js counts: whole weeks, then the
   // days left (7 at most) one by one; the holidays counted by the plan (holiday_workday: whether

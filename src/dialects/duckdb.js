@@ -1,5 +1,5 @@
 // DuckDB (1.1 and later; tested on 1.5).
-import { Dialect } from './base.js';
+import { Dialect, wrapCurrency as currency, wrapResult } from './base.js';
 import { mathSQL } from './duckdb-math.js';
 import { serializeSQL } from './duckdb-serialize.js';
 import { financialSQL } from './duckdb-financial.js';
@@ -16,9 +16,6 @@ const UNIT_SQL = { day: 'DAY', week: 'WEEK', month: 'MONTH', quarter: 'QUARTER',
 
 // A value to 15 significant digits.
 const g15 = v => `CAST(printf('%.15g', CAST(${v} AS DOUBLE)) AS DOUBLE)`;
-// Currency wraps in signed 64-bit ten-thousandths. DuckDB's remainder keeps the
-// dividend's sign: reduce first, then shift by a period and a half before reducing again.
-const currency = v => `CAST((((CAST(${v} AS DECIMAL(38,4)) % 1844674407370955.1616 + 2767011611056432.7424) % 1844674407370955.1616) - 922337203685477.5808) AS DECIMAL(19,4))`;
 // The forms of a date as text, after ISO's (strptime takes a month or a day of one digit).
 const EN_US_DATES = ['%m/%d/%Y', '%m/%d/%Y %I:%M:%S %p', '%m/%d/%Y %I:%M %p', '%m/%d/%Y %H:%M:%S', '%m/%d/%Y %H:%M',
   '%B %d, %Y', '%b %d, %Y', '%B %d, %Y %I:%M:%S %p', '%B %d, %Y %I:%M %p', '%B %d, %Y %H:%M:%S', '%B %d, %Y %H:%M',
@@ -61,11 +58,7 @@ export class DuckDBDialect extends Dialect {
     return t === 'int' && from === 'double' ? `CAST(round(${sql}) AS BIGINT)` : super.cast(sql, t);
   }
   neg(sql, t) { return t === 'decimal' ? currency(`(-${sql})`) : `(-${sql})`; }
-  result(sql, op, t, aggregate) {
-    // A direct SUM of fixed sums/differences needs just one wrap, after the grouping.
-    if (t !== 'decimal' || op === 'div') return sql;
-    return aggregate === 'sum' && op !== 'mul' ? sql : currency(sql);
-  }
+  result(sql, op, t, aggregate) { return t !== 'decimal' || op === 'div' ? sql : wrapResult(sql, op, aggregate); }
   // A number with a fraction as a DOUBLE (0.1e0): DuckDB reads 0.1 as a DECIMAL, its sums exact
   // (0.1 + 0.2 = 0.3, which DAX's doubles are not). A whole one too (-1e0): DuckDB reads -1 as an
   // INTEGER, and [Value] * 0 * -1.0 a whole 0, not DAX's -0 (adv-ty-negative-zero-aggregate-probe).

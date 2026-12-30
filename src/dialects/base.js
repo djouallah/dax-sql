@@ -18,6 +18,14 @@
 //   hasone count0 dcount0 sum_currency
 import { DaxError, unsupported } from '../errors.js';
 
+// Power BI holds a fixed decimal as a signed 64-bit count of ten-thousandths, which wraps around
+// (CURRENCY(922337203685477) + CURRENCY(1) is negative). A remainder keeps the dividend's sign:
+// reduce first, then shift by a period and a half before reducing again.
+export const wrapCurrency = v => `CAST((((CAST(${v} AS DECIMAL(38,4)) % 1844674407370955.1616 + 2767011611056432.7424) % 1844674407370955.1616) - 922337203685477.5808) AS DECIMAL(19,4))`;
+// Arithmetic's result where it is one. (A direct SUM of fixed sums or differences needs just one
+// wrap, after the grouping: `aggregate`.)
+export const wrapResult = (sql, op, aggregate) => (aggregate === 'sum' && op !== 'mul' ? sql : wrapCurrency(sql));
+
 export class Dialect {
   name = 'ansi';
 

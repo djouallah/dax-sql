@@ -2,7 +2,7 @@
 // (planSql { unnest: true }) using standard Spark SQL syntax (backtick identifiers, STRING/DOUBLE,
 // <=>, TRY_CAST, TRY_DIVIDE, RLIKE, 3-arg REGEXP_REPLACE with $1, DATE_ADD/ADD_MONTHS/LAST_DAY/
 // DATEDIFF, RANGE/SEQUENCE/TRANSFORM/AGGREGATE, and native FORMAT via PRINTF/DATE_FORMAT).
-import { Dialect } from './base.js';
+import { Dialect, wrapCurrency, wrapResult } from './base.js';
 import { KEEP_UPPER } from './arrow.js';
 import { polarsMath } from './polars-math.js';
 import { LIFT_STATISTICAL, polarsStatisticalSQL, liftPolarsStatistical } from './polars-statistical.js';
@@ -56,7 +56,7 @@ export class SparkSqlDialect extends Dialect {
   name = 'sparksql';
   variantType = true;
   valuesList = true;
-  nativeFns = new Set(['unicode', 'exact', 'format_number', 'format_date', 'dax_format_number', 'dax_format_date', 'general_number', 'parse_number', 'parse_datetime']);
+  nativeFns = new Set(['unicode', 'exact', 'format_number', 'format_date', 'dax_format_number', 'dax_format_date', 'general_number', 'parse_number', 'parse_datetime', 'checked_currency', 'currency_from_ticks']);
   liftCalls = new Set(['dax_xnpv', 'dax_xirr', ...LIFT_STATISTICAL, ...LIFT_FINANCIAL]);
 
   materialized = '';
@@ -84,6 +84,8 @@ export class SparkSqlDialect extends Dialect {
       const s = this.num(v);
       return /e/i.test(s) ? s : `${s}e0`;
     }
+    // (A whole double past 64 bits is a DECIMAL(19,0) as digits, which Sail reads the other side as: 1E300 a blank.)
+    if (t === 'double' && typeof v === 'number' && Math.abs(v) > Number.MAX_SAFE_INTEGER && Number.isFinite(v)) return v.toExponential().replace('e+', 'E');
     return super.literal(v, t);
   }
   // Sail 0.8.0's `a <=> b` drops NULL=NULL rows in some multi-joins, while `IS NOT DISTINCT FROM`
@@ -158,8 +160,13 @@ export class SparkSqlDialect extends Dialect {
     if ((from === 'string' || from === 'variant') && ['int', 'double', 'decimal'].includes(t)) return `TRY_CAST(${sql} AS ${this.type(t)})`;
     if (t === 'int' && (from === 'double' || from === 'decimal')) return `CAST(ROUND(CAST(${sql} AS DOUBLE), 0) AS BIGINT)`;
     if (t === 'decimal' && (from === 'double' || from === 'decimal')) return `CAST(ROUND(CAST(${sql} AS DOUBLE), 4) AS DECIMAL(19,4))`;
+    if (t === 'decimal' && from === 'int' && !/^-?\d{1,14}L?$/.test(sql)) return wrapCurrency(sql);
     return super.cast(sql, t, from);
   }
+  neg(sql, t) { return t === 'decimal' ? wrapCurrency(`(-${sql})`) : `(-${sql})`; }
+  // A quotient that is a fixed decimal as a decimal, its sums exact. (TRY_CAST: Sail computes a
+  // CASE's branches no row takes, one past the range among them.)
+  result(sql, op, t, aggregate) { return t !== 'decimal' ? sql : op === 'div' ? `TRY_CAST(${sql} AS DECIMAL(19,4))` : wrapResult(sql, op, aggregate); }
 
   text(sql, t) {
     if (t === 'double' || t === 'decimal') return sparkGeneralNumber(sql, t);
@@ -379,6 +386,8 @@ export class SparkSqlDialect extends Dialect {
         if (n?.k === 'lit' && Number.isInteger(n.v)) return `ROUND(CAST(${x} AS DOUBLE), ${n.v})`;
         return `(ROUND(CAST(${x} AS DOUBLE) * POWER(10.0e0, ${y}), 0) / POWER(10.0e0, ${y}))`;
       }
+      case 'checked_currency': return x;   // result() wrapped the product
+      case 'currency_from_ticks': return `(${x} * 0.0001)`;
       case 'currency': return `CASE WHEN ABS(${x}) >= 922337203685477.5808 THEN ${this.err(this.str(ERR_FIXED), 'decimal', `ABS(${x}) >= 922337203685477.5808`)}
         ELSE CAST(ROUND(CAST(${x} AS DECIMAL(38,10)), 4) AS DECIMAL(19,4)) END`;
       case 'roundup': return `(SIGNUM(${x}) * CEIL(${g15(`ABS(${x}) * POWER(10.0e0, ${y})`)}) / POWER(10.0e0, ${y}))`;
@@ -505,7 +514,7 @@ export class SparkSqlDialect extends Dialect {
     const exact = () => masked(extra.decimal ? x : `CAST(${x} + 0.0e0 AS DECIMAL(38,15))`);
     switch (fn) {
       case 'sum': return extra.keep ? `SUM(${exact()})` : extra.exact && extra.t === 'double'
-        ? `CAST(SUM(${exact()}) AS DOUBLE)` : `SUM(${masked(x)})`;
+        ? `CAST(SUM(${exact()}) AS DOUBLE)` : extra.t === 'decimal' ? wrapCurrency(`SUM(${masked(x)})`) : `SUM(${masked(x)})`;
       case 'sum_currency': {
         const mx = `MAX(${masked(`ABS(${x})`)})`;
         return `CASE WHEN ${mx} >= 922337203685477.5808 THEN ${this.err(this.str(ERR_FIXED), 'decimal', `${mx} >= 922337203685477.5808`)} ELSE SUM(${masked(`ROUND(CAST(${x} AS DECIMAL(38,10)), 4)`)}) END`;

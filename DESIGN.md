@@ -1118,7 +1118,7 @@ and gives each aggregate the filters that reach its table.
   precision even when dividing by one. Use `castOutput: false` to keep the fixed decimal
   rather than casting the final result to a double. Two fixed decimals
   multiplied or divided, or one plus a decimal number, are a decimal number. `AVERAGE(X)` of
-  fixed decimals is one, rounded the same way. On DuckDB, addition, subtraction, sums
+  fixed decimals is one, rounded the same way. Addition, subtraction, sums
   and multiplication or conversion by a whole number wrap as a signed 64-bit count of
   ten-thousandths. A sum of fixed sums or differences can wrap once per group.
 - **`IF` and `SWITCH` are typed by all their branches**, before anything is evaluated: a

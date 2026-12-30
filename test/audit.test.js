@@ -282,8 +282,23 @@ test('currency addition and subtraction wrap a signed count of ten-thousandths',
   const d = lambda.body.scalarFunction.arguments[1].value.cast.type.decimal;
   assert.ok(d.precision - d.scale >= 19);
   assert.deepEqual(await run(row('ISERROR(CURRENCY(90000000000000)*20)')), [[false]]);
+  // Every engine wraps, none raises.
   for (const dialect of ['tsql', 'polars', 'sparksql'])
-    assert.match(createCompiler({ tables: [] }, { dialect }).compile(row('CURRENCY(90000000000000)*20')).sql, /922337203685477/);
+    for (const e of ['CURRENCY(90000000000000)*20', 'CURRENCY(922337203685477)+1', '-CURRENCY(5)', 'SUMX({1,2,3},CURRENCY(400000000000000))']) {
+      const { sql } = createCompiler({ tables: [] }, { dialect }).compile(row(e));
+      assert.match(sql, /% 1844674407370955\.1616/, `${dialect} ${e}`);
+      assert.doesNotMatch(sql, /too large or too small/, `${dialect} ${e}`);
+    }
+});
+
+// (As doubles 1279911 ten-thousandths can add up to 1279910.99…, cut to 127.991:
+// aac blind20261207x47760853195-0031 on Fabric.)
+test('a product rounded to a fixed decimal is summed as a decimal, not a double', () => {
+  const tables = [{ name: 'T', columns: [{ name: 'Money', type: 'decimal' }, { name: 'Rate', type: 'double' }] }];
+  for (const dialect of ['tsql', 'sparksql', 'polars']) {
+    const { sql } = createCompiler({ tables }, { dialect }).compile('EVALUATE ROW("v",SUMX(T,T[Money]*T[Rate])/12)');
+    assert.match(sql, /ELSE (TRY_)?CAST\([^;]*?10000[^;]*? AS DECIMAL\(19,4\)\) END\)/, `${dialect}: ${sql}`);
+  }
 });
 
 test('currency division rounds a double count of ten-thousandths, not a double amount', async () => {
@@ -320,6 +335,24 @@ test('currency division evaluates only the selected IF and SWITCH branches', asy
   const nested = n => `EVALUATE SELECTCOLUMNS({1,2},"v",IF([Value]=1,CURRENCY(1)${'/IF([Value]=1,2,0)'.repeat(n)},0)) ORDER BY [v]`;
   assert.ok(c.compile(nested(4)).sql.length < 3 * c.compile(nested(2)).sql.length);
   assert.deepEqual(await run(nested(4)), [[0], [0.0625]]);
+  // A later test, too, is computed only on the rows the earlier ones left.
+  assert.deepEqual(await run(query(`SWITCH(TRUE(),[Value]="bad",0,${div}>5,1,${div})`)), [[0], [0.5]]);
+  assert.deepEqual(await run(query(`SWITCH(TRUE(),[Value]="bad",0,${div}>5,1,${div}>0.1,2,3)`)), [[0n], [2n]]);
+});
+
+test('a value read again in a branch is written once', async () => {
+  const query = e => `EVALUATE SELECTCOLUMNS({1,2},"v",${e}) ORDER BY [v]`;
+  // Read in the test, then in the branches: MAX(a, b) names each side three times.
+  const max = n => (n ? `MAX(DIVIDE(CURRENCY(6),${max(n - 1)}),[Value])` : '[Value]');
+  assert.deepEqual(await run(query(`IF([Value]>0,${max(3)},0)`)), [[3], [6]]);
+  // Read in branches beside each other: FIXED writes its number for each count of decimals.
+  const fixed = query('FIXED([Value]*1.5,[Value],TRUE())');
+  for (const dialect of ['duckdb', 'tsql', 'polars', 'sparksql']) {
+    const size = q => createCompiler({ tables: [] }, { dialect }).compile(q).sql.length;
+    assert.ok(size(query(`IF([Value]>0,${max(4)},0)`)) < 6 * size(query(`IF([Value]>0,${max(2)},0)`)), dialect);
+    const { sql } = createCompiler({ tables: [] }, { dialect }).compile(fixed);
+    assert.ok(sql.split(/\* 1\.5/i).length - 1 <= 2, dialect);
+  }
 });
 
 test('the floating-point row of a mixed quotient does not evaluate the currency error', async () => {

@@ -2,7 +2,7 @@
 // boolean type, no NULLS FIRST/LAST, no FILTER on an aggregate, no LIMIT, no LATERAL (APPLY), no
 // recursive CTE, and no aggregate over a subquery; but QUALIFY, ||, double-quoted names, MEDIAN,
 // PERCENTILE_CONT as an aggregate and FORMAT, which SQL Server lacks in part.
-import { Dialect } from './base.js';
+import { Dialect, wrapCurrency, wrapResult } from './base.js';
 import { unsupported, semantic } from '../errors.js';
 import { formatNumber, formatDate } from './tsql-format.js';
 import { financialSQL } from './tsql-financial.js';
@@ -64,7 +64,7 @@ export class TSqlDialect extends Dialect {
   // The plan's functions defined as standard ones that T-SQL writes with its own: FORMAT (the
   // definition, many values each read several times, is past Fabric's expression limit, which
   // merges the projections that read each once).
-  nativeFns = new Set(['format_number', 'format_date', 'dax_format_number', 'dax_format_date', 'unicode', 'exact', 'general_number', 'replace_nth', 'parse_number', 'parse_datetime']);
+  nativeFns = new Set(['format_number', 'format_date', 'dax_format_number', 'dax_format_date', 'unicode', 'exact', 'general_number', 'replace_nth', 'parse_number', 'parse_datetime', 'checked_currency', 'currency_from_ticks']);
   liftCalls = new Set(['dax_norm_inv', 'dax_norm_s_inv', 'dax_confidence_norm', 'dax_t_inv', 'dax_t_inv_2t', 'dax_chisq_inv', 'dax_chisq_inv_rt', 'dax_beta_inv', 'dax_confidence_t', 'dax_xirr', 'parse_number']);
   liftExpr(name, args, nodes) {
     return name === 'parse_number' ? `CAST(${this.fn(name, args, nodes)} AS FLOAT)` : null;
@@ -192,8 +192,14 @@ export class TSqlDialect extends Dialect {
     // Text to a date: TRY_CAST, a blank where it is no date, which the plan raises DAX's error of
     // (CAST fails the query, which IFERROR cannot take out: DATEVALUE("45292")).
     if (from === 'string' && (t === 'datetime' || t === 'date')) return `TRY_CAST(${sql} AS ${this.type('datetime')})`;
+    if (t === 'decimal' && from === 'int' && !/^-?\d{1,14}$/.test(sql)) return wrapCurrency(sql);
     return super.cast(sql, t, from);
   }
+  neg(sql, t) { return t === 'decimal' ? wrapCurrency(`(-${sql})`) : `(-${sql})`; }
+  // A quotient that is a fixed decimal (a double's whole ten-thousandths over 10000) as a decimal: a
+  // sum of them as FLOATs can fall short of its own count, 1279911 of them read as 1279910
+  // (aac blind20261207x47760853195-0031).
+  result(sql, op, t, aggregate) { return t !== 'decimal' ? sql : op === 'div' ? `CAST(${sql} AS DECIMAL(19,4))` : wrapResult(sql, op, aggregate); }
   // A fixed decimal multiplied as DECIMAL(18,4): two DECIMAL(19,4) make a precision of 39, which
   // T-SQL cuts to a scale of 7 (1.0001 * 1.0001 is 1.00020001 in Power BI).
   // With a whole multiplier the scale already fits. Keep all 15 integer digits for currency ticks.
@@ -624,6 +630,8 @@ export class TSqlDialect extends Dialect {
       case 'quotient': return `CAST(ROUND(${fl(x)} / ${y}, 0, 1) AS BIGINT)`;
       // (A constant with a fraction is a DECIMAL as wide as its digits: ROUND(-0.5, 0) overflows it.)
       case 'round': return `ROUND(${/^-?\d*\.\d+$/.test(String(x).trim()) ? `CAST(${x} AS FLOAT)` : x}, ${int(y)})`;
+      case 'checked_currency': return x;   // result() wrapped the product
+      case 'currency_from_ticks': return `(${x} * 0.0001)`;
       // A fixed decimal: four places, rounded from the value's decimal digits (a FLOAT's ROUND sees
       // 0.50005 as 0.50004999...), within a 64-bit count of ten-thousandths.
       case 'currency': return this.bind([x], x => `CASE WHEN ABS(${x}) >= 922337203685477.5808
@@ -770,7 +778,7 @@ export class TSqlDialect extends Dialect {
     switch (fn) {
       // A whole number's sum as 64 bits: SUM of an INT column is an INT, and overflows as one.
       // extra.exact: a sum/avg of floating-point values as a DECIMAL's, the same in any order.
-      case 'sum': return extra.keep ? `SUM(${exact(only(x))})` : extra.exact && extra.t === 'double' ? `CAST(SUM(${exact(only(x))}) AS FLOAT)` : extra.t === 'int' ? `SUM(CAST(${only(x)} AS BIGINT))` : `SUM(${only(x)})`;
+      case 'sum': return extra.keep ? `SUM(${exact(only(x))})` : extra.exact && extra.t === 'double' ? `CAST(SUM(${exact(only(x))}) AS FLOAT)` : extra.t === 'int' ? `SUM(CAST(${only(x)} AS BIGINT))` : extra.t === 'decimal' ? wrapCurrency(`SUM(${only(x)})`) : `SUM(${only(x)})`;
       case 'avg': return extra.exact && extra.t === 'double' ? `CAST(AVG(${exact(only(x))}) AS FLOAT)` : `AVG(${fl(only(x))})`;
       case 'min': return `MIN(${only(x)})`;
       case 'max': return `MAX(${only(x)})`;

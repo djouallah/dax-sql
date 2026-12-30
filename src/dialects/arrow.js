@@ -4,7 +4,7 @@
 // zero an error, and its own names for the date functions. Each relation a SELECT reads is a CTE
 // of its own (no MATERIALIZED), a value is written where it is read, a blank-safe key is
 // IS NOT DISTINCT FROM.
-import { Dialect } from './base.js';
+import { Dialect, wrapCurrency } from './base.js';
 import { semantic } from '../errors.js';
 import { generalNumber, generalDate, dateSerial, serialDate, e14 } from './arrow-format.js';
 
@@ -26,7 +26,7 @@ export class ArrowDialect extends Dialect {
   variantType = true;
   // The plan's defined functions it has its own of (UNICODE: ascii(), of any character; EXACT:
   // its texts' own =, which Polars' text equality, folded as Power BI compares, is not).
-  nativeFns = new Set(['unicode', 'exact']);
+  nativeFns = new Set(['unicode', 'exact', 'checked_currency', 'currency_from_ticks']);
   materialized = '';
   flatSql = true;
   subqueryInCase = true;
@@ -156,6 +156,8 @@ export class ArrowDialect extends Dialect {
       case 'mod': return this.bind([x, y], (x, y) => `(${x} - ${y} * floor(${fl(x)} / ${y}))`);
       case 'quotient': return `CAST(trunc(${fl(x)} / ${y}) AS BIGINT)`;
       case 'round': return `CAST(round(CAST(${x} AS NUMERIC), ${int(y)}) AS DOUBLE PRECISION)`;
+      case 'checked_currency': return x;   // result() wrapped the product
+      case 'currency_from_ticks': return `(${x} * 0.0001)`;
       // A fixed decimal: four places, within a 64-bit count of ten-thousandths.
       case 'currency': return this.bind([x], x => `CASE WHEN abs(${x}) >= 922337203685477.5808 THEN ${this.err(this.str(ERR_FIXED), 'decimal', `abs(${x}) >= 922337203685477.5808`)}
         ELSE CAST(round(CAST(${x} AS NUMERIC), 4) AS DECIMAL(19,4)) END`);
@@ -288,7 +290,7 @@ export class ArrowDialect extends Dialect {
       // extra.exact: a sum of floating-point values as a DECIMAL's, the same in any order
       // (duckdb.js).
       case 'sum': return extra.exact && extra.t === 'double'
-        ? (extra.keep ? `SUM(CAST(${x} AS DECIMAL(38,15)))${f}` : `CAST(SUM(CAST(${x} AS DECIMAL(38,15)))${f} AS DOUBLE PRECISION)`) : `SUM(${x})${f}`;
+        ? (extra.keep ? `SUM(CAST(${x} AS DECIMAL(38,15)))${f}` : `CAST(SUM(CAST(${x} AS DECIMAL(38,15)))${f} AS DOUBLE PRECISION)`) : extra.t === 'decimal' ? wrapCurrency(`SUM(${x})${f}`) : `SUM(${x})${f}`;
       // A sum of fixed decimals: each rounded to four places, and an error if one is out of
       // range, the range checked once, on the largest.
       case 'sum_currency': return `CASE WHEN MAX(abs(${x}))${f} >= 922337203685477.5808 THEN ${this.err(this.str(ERR_FIXED), 'decimal', `MAX(abs(${x}))${f} >= 922337203685477.5808`)} ELSE SUM(round(CAST(${x} AS NUMERIC), 4))${f} END`;

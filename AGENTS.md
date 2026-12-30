@@ -17,7 +17,7 @@ then T-SQL, Polars, Spark SQL.
   Import, 32,766), and sorting a longer one raises Power BI's page-size error. `LOAD_TEXT` in
   [src/passes/trim.js](src/passes/trim.js) is that limit, not an arbitrary number.
 - **T-SQL has no Infinity or NaN.** Fabric's `FLOAT` cannot hold either, so a query that returns one
-  comes back blank there: 7 of the suite's queries, an engine limit. They stay counted as misses.
+  comes back blank there: 8 of the suite's queries, an engine limit. They stay counted as misses.
   Settled: don't propose fixing them, or returning text or an error instead.
 - **Don't touch the suite to pass it.** Queries and goldens (`conformance/`) are not edited to make
   dax-sql match.

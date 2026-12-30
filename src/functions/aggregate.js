@@ -460,7 +460,9 @@ function pruned(c, args, env, value, desc, dense, same, allSrc, allRow) {
   if (!col || col.expr) return null;
   const T = col.table, state = c.model.state(env.ctx.mods);
   if (!blankWithout(c, args[1], T, state, new Set())) return null;
-  const src = ir.values(T, env.ctx.remove(x => x === col), [col], (tb, x) => c.scan(tb, x));
+  const replaced = new Set();
+  c.replaceColumn(replaced, col);
+  const src = ir.values(T, env.ctx.remove(x => replaced.has(x)), [col], (tb, x) => c.scan(tb, x));
   const row = ir.rowOf(src);
   const arg = same(c.scalar(args[1], c.iter(env, row)));
   const ahead = ir.op(desc ? 'gt' : 'lt', arg, value);

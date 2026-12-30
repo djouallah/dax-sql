@@ -42,6 +42,9 @@ test('a calendar day filter replaces tagged periods, not unrelated filters', asy
       const dax = createCompiler({ tables: [{ name: 'Dates', columns, calendars }] }, { semantics });
       const r = await con.runAndReadAll(dax.compile(q).sql);
       assert.deepEqual(r.getRows(), [tagged ? [3n, 3n, 2n, 3n, 2n, 2n, 4n] : [2n, 2n, 2n, 2n, 2n, 2n, 2n]]);
+      const rank = filter => `CALCULATE(RANKX(ALL(Dates[Stamp]),CALCULATE(SUM(Dates[Yr])),,ASC,DENSE),${filter})`;
+      const ranks = `EVALUATE ROW("month",${rank('Dates[Mo]=202402')},"flag",${rank('Dates[Flag]=1')})`;
+      assert.deepEqual((await con.runAndReadAll(dax.compile(ranks).sql)).getRows(), [[tagged ? 2n : 3n, 3n]]);
     }
   }
 });

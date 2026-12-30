@@ -30,19 +30,25 @@ const ENGINES = [
   { engine: 'LakeSail', path: 'unnested', pathDetail: 'Unnested by the compiler; Spark SQL (strict ANSI) on LakeSail Sail', version: '0.8', artifact: 'sparksql-report', report: 'sparksql.json', times: 'sparksql-times.json', ossieArtifact: 'sparksql-report', ossieReport: 'ossie-sparksql.json', scaleArtifact: 'scale-report-sparksql', scaleReport: 'sparksql.json', sqlbiArtifact: 'sqlbi-iceberg-10m-sparksql', sqlbiReport: 'sparksql.json', sqlbiStorage: 'OneLake Iceberg' },
 ];
 
+// Iceblood is its latest release, whichever that was when the run installed it: the version the run
+// wrote beside its report (the runs before they wrote one: 0.3.0).
+const icebloodVersion = artifact => {
+  const p = join(dir, artifact, 'iceblood-version.txt');
+  return existsSync(p) ? readFileSync(p, 'utf8').trim() : '0.3.0';
+};
 // Only complete, unfiltered runs produce iceblood-report. Publish both tables or neither.
 const iceblood = read(join(dir, 'iceblood-report', 'iceblood.json'));
 const icebloodOssie = read(join(dir, 'iceblood-report', 'ossie-iceblood.json'));
 const icebloodMatches = icebloodOssie?.allPlansMatch && [iceblood, icebloodOssie].every(r =>
   r?.queries?.length && r.queries.every(q => q.outcome === 'match'));
 if (icebloodMatches) {
-  ENGINES.push({ engine: 'Iceblood', path: 'unnested', pathDetail: 'Unchanged DuckDB SQL executed by Iceblood', version: '0.3.0', artifact: 'iceblood-report', report: 'iceblood.json', times: 'iceblood-times.json', ossieArtifact: 'iceblood-report', ossieReport: 'ossie-iceblood.json', sqlbiArtifact: 'sqlbi-iceberg-10m-iceblood', sqlbiReport: 'iceblood.json', sqlbiStorage: 'OneLake Iceberg' });
+  ENGINES.push({ engine: 'Iceblood', path: 'unnested', pathDetail: 'Unchanged DuckDB SQL executed by Iceblood', version: icebloodVersion('iceblood-report'), artifact: 'iceblood-report', report: 'iceblood.json', times: 'iceblood-times.json', ossieArtifact: 'iceblood-report', ossieReport: 'ossie-iceblood.json', sqlbiArtifact: 'sqlbi-iceberg-10m-iceblood', sqlbiReport: 'iceblood.json', sqlbiStorage: 'OneLake Iceberg' });
 }
 
 // Contoso V2 10M (50 SQLBI DAX Patterns queries): auto-generated SQL from DAX on
 // Iceberg tables in OneLake, each engine's time against Iceblood's.
 const BENCHMARKS = [
-  ...(icebloodMatches ? [{ engine: 'Iceblood', version: '0.3.0', modeDetail: 'Auto-generated DuckDB SQL from DAX, unchanged, on Iceblood (unnested plan)', storage: 'OneLake Iceberg', isFloor: true, artifact: 'sqlbi-iceberg-10m-iceblood', report: 'iceblood.json' }] : []),
+  ...(icebloodMatches ? [{ engine: 'Iceblood', version: icebloodVersion('sqlbi-iceberg-10m-iceblood'), modeDetail: 'Auto-generated DuckDB SQL from DAX, unchanged, on Iceblood (unnested plan)', storage: 'OneLake Iceberg', isFloor: true, artifact: 'sqlbi-iceberg-10m-iceblood', report: 'iceblood.json' }] : []),
   { engine: 'DuckDB', version: '2.0.1', modeDetail: 'Auto-generated DuckDB SQL from DAX (unnested plan)', storage: 'OneLake Iceberg', isFloor: false, artifact: 'sqlbi-iceberg-10m-duckdb', report: 'duckdb.json' },
   { engine: 'DuckDB (facts known)', version: '2.0.1', modeDetail: 'Auto-generated DuckDB SQL from DAX, compiled after one factsCheck() of the data (which keys have no row), as a host does; the check is not in the times', storage: 'OneLake Iceberg', isFloor: false, artifact: 'sqlbi-iceberg-10m-duckdb-facts', report: 'duckdb-facts.json' },
   { engine: 'Polars', version: 'main', modeDetail: 'Auto-generated Polars SQL from DAX (unnested plan)', storage: 'OneLake Iceberg', isFloor: false, artifact: 'sqlbi-iceberg-10m-polars', report: 'polars.json' },

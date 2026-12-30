@@ -129,7 +129,8 @@ jobs:
       - name: Run 50 SQLBI DAX Patterns queries on Iceblood (DuckDB's SQL)
         continue-on-error: true
         run: |
-          npm install --no-save --no-audit --no-fund iceblood@0.3.0
+          npm install --no-save --no-audit --no-fund iceblood@latest
+          node -p "JSON.parse(fs.readFileSync('node_modules/iceblood/package.json')).version" > "$RUNNER_TEMP/iceblood-version.txt"
           node conformance/tools/sqlbi/run.mjs --engine iceblood \
             --iceberg "$SIZE" \
             --answers "$RUNNER_TEMP/duckdb.json" \
@@ -169,7 +170,9 @@ jobs:
         if: always()
         with:
           name: sqlbi-iceberg-${{ env.SIZE }}-iceblood
-          path: ${{ runner.temp }}/iceblood.json
+          path: |
+            ${{ runner.temp }}/iceblood.json
+            ${{ runner.temp }}/iceblood-version.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:

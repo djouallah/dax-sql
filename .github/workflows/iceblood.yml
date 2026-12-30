@@ -32,7 +32,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Install and check Iceblood
         run: |
-          npm install --no-save --no-audit --no-fund iceblood@0.3.0
+          npm install --no-save --no-audit --no-fund iceblood@latest
+          node -p "JSON.parse(fs.readFileSync('node_modules/iceblood/package.json')).version" > "$RUNNER_TEMP/iceblood-version.txt"
           npm ls iceblood | tee -a "$GITHUB_STEP_SUMMARY"
           node --input-type=module <<'JS'
           import { DuckDBInstance } from '@duckdb/node-api';
@@ -82,6 +83,7 @@ jobs:
           name: ${{ !inputs.grep && steps.baseline.outcome == 'success' && 'iceblood-report' || 'iceblood-debug' }}
           path: |
             ${{ runner.temp }}/iceblood.json
+            ${{ runner.temp }}/iceblood-version.txt
             ${{ runner.temp }}/iceblood-times.json
             ${{ runner.temp }}/ossie-iceblood.json
             ${{ runner.temp }}/run.txt

@@ -3,8 +3,18 @@ name: Spark SQL
 # Runs the conformance suite on Spark SQL via LakeSail Sail (pysail + pyspark Spark Connect):
 # each query compiled with the `sparksql` dialect through the unnested query plan (Substrait
 # round-trip), executed over Parquet tables exported by DuckDB, and held to Power BI's answers.
+# On every push, beside DuckDB (conformance.yml), which it does not hold back: its own workflow.
 
 on:
+  push:
+    branches: [main]
+    paths-ignore:   # conformance.yml's
+      - "docs/**"
+      - "blog/**"
+      - "conformance/tools/site-results.mjs"
+      - "conformance/tools/reports.mjs"
+      - ".github/workflows/pages.yml"
+      - ".github/workflows/reports.yml"
   workflow_dispatch:
     inputs:
       grep:
@@ -114,8 +124,9 @@ jobs:
             fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, out.join("\n") + "\n");
             console.log(out.join("\n"));
           ' "$RUNNER_TEMP/sparksql.json" "$RUNNER_TEMP/sparksql-times.json"
+      # (Not of a run a newer push cancelled: the site would read its report, cut short.)
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: ${{ !cancelled() }}
         with:
           name: ${{ inputs.grep && 'sparksql-debug' || 'sparksql-report' }}
           path: |

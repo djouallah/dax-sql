@@ -10,7 +10,7 @@ name: T-SQL
 # CU: by hand.
 
 on:
-  # Manual only: CI runs DuckDB alone (conformance.yml) while the compiler is worked on.
+  # Manual only: a push runs DuckDB (conformance.yml) and Spark SQL (sparksql.yml).
   workflow_dispatch:
 
 env:

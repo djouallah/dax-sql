@@ -10,6 +10,15 @@ import { createCompiler } from '../src/index.js';
 let h;
 before(async () => { h = await harness(bim, setup); });
 
+test('a currency measure selected against a whole number divides its ticks by a double', async () => {
+  const q = `DEFINE MEASURE Sales[AmountToSplit] = CURRENCY(900719925474) + CURRENCY(0.0997)
+    EVALUATE SELECTCOLUMNS({1,2},"k",[Value],
+      "x",IF([Value]=1,[AmountToSplit],0)/2.0,
+      "y",DIVIDE(IF([Value]=1,[AmountToSplit],0),2.0)) ORDER BY [k]`;
+  const rows = await h.con.runAndReadAll(h.dax.compile(q).sql);
+  assert.deepEqual(rows.getRows(), [[1n, 450359962737.0498, 450359962737.0498], [2n, 0, 0]]);
+});
+
 test('calculation item filters ignore ASCII case for equality, IN and TREATAS', async () => {
   const [r] = await h.run(`EVALUATE ROW("base", [Sales Amount],
     "direct", CALCULATE([Sales Amount], DATESYTD('Date'[Date])),

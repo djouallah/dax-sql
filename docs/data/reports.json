@@ -1,6 +1,6 @@
 {
  "reporter": "djouallah",
- "updated": "2026-12-29T05:49:27Z",
+ "updated": "2026-12-31T05:48:21Z",
  "items": [
   {
    "engine": "Polars",
@@ -307,8 +307,8 @@
    "title": "SQL: `CAST(x AS INTEGER)` of a double or a decimal truncates (0.7 → 0, -0.7 → 0); PostgreSQL rounds (1, -1)",
    "author": "djouallah",
    "opened": "2026-12-03",
-   "closed": null,
-   "state": "open"
+   "closed": "2026-12-30",
+   "state": "fixed"
   },
   {
    "engine": "Polars",
@@ -318,8 +318,8 @@
    "title": "SQL: `CAST(2.00025 AS DECIMAL(19,4))` rounds a tie to even (2.0002); PostgreSQL and Polars' own ROUND give 2.0003",
    "author": "djouallah",
    "opened": "2026-12-03",
-   "closed": null,
-   "state": "open"
+   "closed": "2026-12-30",
+   "state": "fixed"
   },
   {
    "engine": "Polars",
@@ -396,8 +396,8 @@
    "title": "SQL: an EXISTS under OR in a JOIN ... ON is still refused (\"subqueries are not currently supported in the JOIN ... ON clause\"); follow-up to #30118",
    "author": "djouallah",
    "opened": "2026-12-06",
-   "closed": null,
-   "state": "open"
+   "closed": "2026-12-30",
+   "state": "fixed"
   },
   {
    "engine": "Polars",
@@ -495,8 +495,8 @@
    "title": "SQL: a scalar subquery over a one-row derived table becomes a join when the derived table has a constant or a function call (~170x slower)",
    "author": "djouallah",
    "opened": "2026-12-27",
-   "closed": null,
-   "state": "open"
+   "closed": "2026-12-30",
+   "state": "fixed"
   },
   {
    "engine": "Polars",
@@ -517,8 +517,8 @@
    "title": "SQL: support a subquery in GROUP BY",
    "author": "djouallah",
    "opened": "2026-12-27",
-   "closed": null,
-   "state": "open"
+   "closed": "2026-12-30",
+   "state": "fixed"
   },
   {
    "engine": "Polars",

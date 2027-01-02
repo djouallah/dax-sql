@@ -1,6 +1,6 @@
 {
  "reporter": "djouallah",
- "updated": "2026-12-31T05:48:21Z",
+ "updated": "2027-01-02T05:48:10Z",
  "items": [
   {
    "engine": "Polars",
@@ -473,8 +473,8 @@
    "title": "SQL: dividing by a decimal literal keeps only 6 decimal places (`152 / 365.0` = 0.416438); PostgreSQL and DuckDB keep the precision",
    "author": "djouallah",
    "opened": "2026-12-06",
-   "closed": null,
-   "state": "open"
+   "closed": "2027-01-01",
+   "state": "fixed"
   },
   {
    "engine": "Polars",
